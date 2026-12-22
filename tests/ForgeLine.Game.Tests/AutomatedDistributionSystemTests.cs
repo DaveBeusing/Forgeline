@@ -504,7 +504,7 @@ public sealed class AutomatedDistributionSystemTests
         fixture.Connect(fixture.SourceNode, fixture.DestinationNode);
         fixture.AddPolicy(
             fixture.SourceEntity,
-            minimum: 20.0,
+            minimum: 80.0,
             target: 80.0,
             maximum: 100.0,
             LogisticsStockPriority.High);
@@ -543,7 +543,7 @@ public sealed class AutomatedDistributionSystemTests
         fixture.Connect(fixture.SourceNode, fixture.DestinationNode);
         fixture.AddPolicy(
             fixture.SourceEntity,
-            minimum: 20.0,
+            minimum: 80.0,
             target: 80.0,
             maximum: 100.0,
             LogisticsStockPriority.Critical);
@@ -1213,11 +1213,11 @@ public sealed class AutomatedDistributionSystemTests
     }
 
     [Theory]
-    [InlineData(false, LogisticsStockPriority.Normal, 20)]
-    [InlineData(false, LogisticsStockPriority.Low, 40)]
-    [InlineData(true, LogisticsStockPriority.Normal, 40)]
+    [InlineData(false, LogisticsStockPriority.Normal, 60, 20)]
+    [InlineData(false, LogisticsStockPriority.Low, 60, 40)]
+    [InlineData(true, LogisticsStockPriority.Normal, 10, 40)]
     public void SourceRetentionAppliesOnlyToTheInventoryOwnedByThePolicy(
-        bool separateOutput, LogisticsStockPriority sourcePriority, double expectedLoad)
+        bool separateOutput, LogisticsStockPriority sourcePriority, double sourceMinimum, double expectedLoad)
     {
         var fixture = CreateFixture(sourceQuantity: 80);
         var exported = fixture.SourceInventory;
@@ -1230,7 +1230,7 @@ public sealed class AutomatedDistributionSystemTests
                     ProductionCapability.SteelProcessing, SimulationTick.Zero));
         }
         fixture.Connect(fixture.SourceNode, fixture.DestinationNode, capacityPerSecond: 1000);
-        fixture.AddPolicy(fixture.SourceEntity, 10, 60, 100, sourcePriority);
+        fixture.AddPolicy(fixture.SourceEntity, sourceMinimum, 60, 100, sourcePriority);
         fixture.AddPolicy(fixture.DestinationEntity, 10, 40, 100, LogisticsStockPriority.Normal);
         var truck = fixture.CreateTruck(fixture.SourcePosition);
         fixture.Simulation.AdvanceOneTick();

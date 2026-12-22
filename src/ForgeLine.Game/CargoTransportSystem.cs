@@ -734,7 +734,7 @@ public sealed class CargoTransportSystem : ISimulationSystem
             VehicleDockingService.RecordTransfer(context, entity, loadedVisit.Generation);
         if (dockRequired && loadedState.LoadedQuantity + QuantityEpsilon < order.RequestedQuantity &&
             _inventories.GetAddableQuantity(transport.CargoInventory, order.ResourceId, 1) > QuantityEpsilon &&
-            (hasAutomatedReservation ? automatedReservation.Quantity - loadQuantity : _inventories.GetAvailableQuantity(sourceInventory, order.ResourceId)) > QuantityEpsilon)
+            available - loadQuantity > QuantityEpsilon)
         {
             SetState(context.Entities, entity, loadedState);
             return;

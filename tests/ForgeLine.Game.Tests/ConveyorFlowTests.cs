@@ -306,6 +306,32 @@ public sealed class ConveyorFlowTests
     }
 
     [Fact]
+    public void ManualTruckLeavesWithAPartialLoadWhenTheSourceReachesItsMinimum()
+    {
+        var fixture = new ConveyorTestFixture(simulateTrucks: true);
+        EntityId source = fixture.AddStorage(new Vector3(212, 0, 200));
+        EntityId destination = fixture.AddStorage(new Vector3(103, 0, 80));
+        fixture.AddLoadingDock(source);
+        fixture.AddLoadingDock(destination);
+        fixture.AddRoad(source, destination);
+        fixture.Give(source, ResourceIds.FerrousOre, 100);
+        fixture.AddPolicy(source, ResourceIds.FerrousOre, 80, 80, 100);
+        EntityId truck = fixture.CreateTruck(new Vector3(212, 0, 200), capacity: 40);
+        Assert.True(fixture.Network.TryGetNodeForEntity(source, out var origin));
+        Assert.True(fixture.Network.TryGetNodeForEntity(destination, out var target));
+        Assert.True(fixture.Cargo.TryAssignOrder(fixture.Entities, truck,
+            new CargoTransportOrder(origin, target, ResourceIds.FerrousOre, 40, fixture.Simulation.CurrentTick),
+            fixture.Simulation.CurrentTick));
+
+        // One dock transfer takes the whole surplus; the rest of the request is below the reserve.
+        fixture.RunUntil(() => fixture.Cargo.Metrics.CompletedOrderCount == 1, maximumTicks: 1_600,
+            diagnostic: () => $"{fixture.Entities.GetComponent<CargoTransportRuntimeState>(truck)}");
+        Near(80, fixture.Stock(source, ResourceIds.FerrousOre));
+        Near(20, fixture.Stock(destination, ResourceIds.FerrousOre));
+        Near(100, fixture.Total(ResourceIds.FerrousOre));
+    }
+
+    [Fact]
     public void RetargetingAPolicyDoesNotMoveAnAlreadyCommittedShipment()
     {
         var fixture = new ConveyorTestFixture();

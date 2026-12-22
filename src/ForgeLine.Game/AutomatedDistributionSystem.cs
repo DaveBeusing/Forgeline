@@ -1018,8 +1018,13 @@ public sealed class AutomatedDistributionSystem
             var order = entities.GetComponent<CargoTransportOrder>(entity);
             if (!_network.TryGetNode(order.Destination, out var destination) ||
                 !TryResolveDestinationInventory(entities, destination, out var inventory)) continue;
-            bool carrying = state.LoadedQuantity > QuantityEpsilon ||
-                state.Lifecycle is CargoTransportLifecycleState.ToDestination or CargoTransportLifecycleState.Unloading;
+            // Docks load in several transfers. Until the truck leaves its origin the whole accepted
+            // load stays committed, otherwise belts could take the space of the cargo still to load.
+            bool loading = state.Lifecycle is CargoTransportLifecycleState.ToOrigin or CargoTransportLifecycleState.Loading ||
+                state.Lifecycle == CargoTransportLifecycleState.Waiting &&
+                state.WaitReason is CargoTransportWaitReason.OriginUnavailable or CargoTransportWaitReason.OriginResourceUnavailable;
+            bool carrying = !loading && (state.LoadedQuantity > QuantityEpsilon ||
+                state.Lifecycle is CargoTransportLifecycleState.ToDestination or CargoTransportLifecycleState.Unloading);
             double quantity = carrying
                 ? _inventories.Contains(transport.CargoInventory)
                     ? _inventories.GetQuantity(transport.CargoInventory, order.ResourceId) : 0
