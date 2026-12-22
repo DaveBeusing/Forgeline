@@ -362,7 +362,9 @@ public sealed partial class PlayerConstructionProductionFlowTests
                     ResourceIds.Fuel) >= 60.0 &&
                 scenario.Inventories.GetQuantity(
                     depotStorage.InventoryId,
-                    ResourceIds.Ammunition) >= 60.0,
+                    ResourceIds.Ammunition) >= 60.0 &&
+                scenario.AutomatedDistribution.Metrics
+                    .CompletedRequestCount > 0,
             maximumTicks: 4_000);
 
         Assert.True(
