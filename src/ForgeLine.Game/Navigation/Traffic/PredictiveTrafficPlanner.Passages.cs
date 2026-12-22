@@ -117,6 +117,19 @@ internal sealed partial class PredictiveTrafficPlanner
                     if (other != vehicle.Entity) { waitingFor[index] = other; break; }
             }
         }
+        // A vehicle outside this plan sees only leases, not the wait graph. An unentered
+        // admission must not stop it while its owner waits for the passage it occupies.
+        if (allowance - consumed < intents.Length * (1 + leases.Count)) return new(leases, allowance, false);
+        consumed += intents.Length * (1 + leases.Count);
+        var participants = intents.Select(static intent => intent.Binding.Requester).ToHashSet();
+        for (int index = 0; index < intents.Length; index++)
+        {
+            EntityId blocker = waitingFor[index];
+            if (waits[index] != NavigationBlockReason.ReservedCorridor || participants.Contains(blocker) ||
+                !leases.Values.Any(lease => lease.Owner == blocker && lease.Entered)) continue;
+            foreach (var lease in leases.Values.Where(lease => lease.Owner == intents[index].Binding.Requester && !lease.Entered).ToArray())
+                leases.Remove(lease.Passage.Id);
+        }
         return new(leases, consumed, true);
     }
 

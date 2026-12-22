@@ -431,13 +431,27 @@ public sealed class VehicleRoutingKernel : INavigationSearchKernel<VehicleRoutin
                 var obstacle = _grid.StaticObstacles[_state.Obstacle++];
                 float padding = _grid.Settings.StaticObstacleClearanceMeters;
                 if (obstacle.Maximum.X + padding >= _state.SweepMinimum.X && obstacle.Minimum.X - padding <= _state.SweepMaximum.X &&
-                    obstacle.Maximum.Z + padding >= _state.SweepMinimum.Y && obstacle.Minimum.Z - padding <= _state.SweepMaximum.Y)
+                    obstacle.Maximum.Z + padding >= _state.SweepMinimum.Y && obstacle.Minimum.Z - padding <= _state.SweepMaximum.Y &&
+                    !IsDepartureFrom(obstacle, padding))
                     return false;
                 return true;
             }
             complete = true;
             return true;
         }
+        // A stopped vehicle can stand legally closer to a wall than its circumscribed
+        // radius. It may leave that wall for a clear cell; motion is still swept exactly.
+        private bool IsDepartureFrom(in ForgeLine.World.AxisAlignedBounds obstacle, float padding)
+        {
+            if (_state.Stage != VehicleSearchStage.StartConnection) return false;
+            Vector3 from = Request.Start.Position, to = _grid.GetCellCenter(_grid.GetCoordinate(_state.StartIndex));
+            float reach = Request.Vehicle.HalfExtents.Length() + Request.Vehicle.ClearanceMeters + padding;
+            return Departs(from.X, to.X, obstacle.Minimum.X, obstacle.Maximum.X, reach) ||
+                Departs(from.Z, to.Z, obstacle.Minimum.Z, obstacle.Maximum.Z, reach);
+        }
+        private static bool Departs(float from, float to, float minimum, float maximum, float reach) =>
+            from >= maximum && from - maximum <= reach && to - maximum > reach ||
+            from <= minimum && minimum - from <= reach && minimum - to > reach;
         private int MinimumScanX()
         {
             Vector3 from, to;
