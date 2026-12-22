@@ -348,7 +348,7 @@ public sealed class ConveyorSimulationSystem : ISimulationSystem
                         else if (_stock.GetAddableQuantity(target.Inventory, resource, 1) <= 0)
                             Add(new(ConveyorBlockReason.DestinationFull, target.Entity, resource));
                         else if (Room(target, resource) <= 0)
-                            Add(new(ConveyorBlockReason.DestinationFull, target.Entity, resource));
+                            Add(new(ConveyorBlockReason.DestinationTargetCovered, target.Entity, resource));
                     }
                 }
             if (!moving && buffered <= 0)

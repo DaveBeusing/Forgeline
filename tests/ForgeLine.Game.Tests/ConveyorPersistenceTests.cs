@@ -243,7 +243,7 @@ public sealed class ConveyorPersistenceTests
         {
             double retain = Math.Max(1, runtime.Inventories.GetQuantity(stock, resource));
             var policy = PlayerLogisticsActionCommand.SetStockPolicy(Player, core, resource,
-                0, retain, retain, LogisticsStockPriority.Normal, true, runtime.Simulation.CurrentTick);
+                retain, retain, retain, LogisticsStockPriority.Normal, true, runtime.Simulation.CurrentTick);
             Submit(runtime, policy);
             Assert.True(policy.Accepted, policy.FailureReason.ToString());
         }

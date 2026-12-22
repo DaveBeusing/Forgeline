@@ -54,6 +54,31 @@ public sealed class CargoInboundCapacityTests
     }
 
     [Theory]
+    [InlineData(CargoTransportLifecycleState.Loading, CargoTransportWaitReason.None)]
+    [InlineData(CargoTransportLifecycleState.Waiting, CargoTransportWaitReason.OriginUnavailable)]
+    [InlineData(CargoTransportLifecycleState.Waiting, CargoTransportWaitReason.OriginResourceUnavailable)]
+    public void PartialLoadingKeepsTheWholeAcceptedLoadCommitted(
+        CargoTransportLifecycleState lifecycle, CargoTransportWaitReason waitReason)
+    {
+        var state = new Fixture();
+        var truck = state.Order(state.Node, ResourceIds.FerrousOre, 40);
+        var cargo = state.Entities.GetComponent<CargoTransport>(truck).CargoInventory;
+        Assert.True(state.Stock.Add(cargo, ResourceIds.FerrousOre, 20).Succeeded);
+        state.Entities.SetComponent(truck, CargoTransportRuntimeState.Idle with
+        {
+            Lifecycle = lifecycle, WaitReason = waitReason, LoadedQuantity = 20
+        });
+        Assert.Equal(60, state.Capture().GetAddable(state.Stock, state.Inventory, ResourceIds.Steel, 100));
+
+        // A truck that leaves with less than requested commits only what it carries.
+        state.Entities.SetComponent(truck, CargoTransportRuntimeState.Idle with
+        {
+            Lifecycle = CargoTransportLifecycleState.ToDestination, LoadedQuantity = 20
+        });
+        Assert.Equal(80, state.Capture().GetAddable(state.Stock, state.Inventory, ResourceIds.Steel, 100));
+    }
+
+    [Theory]
     [InlineData(CargoTransportLifecycleState.Failed)]
     [InlineData(CargoTransportLifecycleState.Idle)]
     public void TerminalOrdersDoNotHoldDestinationSpace(CargoTransportLifecycleState lifecycle)
