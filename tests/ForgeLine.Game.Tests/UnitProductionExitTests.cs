@@ -71,4 +71,42 @@ public sealed class UnitProductionExitTests
             Assert.Equal(0, inventories.GetQuantity(input, cost.ResourceId));
         Assert.Equal(1UL, entities.GetComponent<UnitProductionFacility>(facility).CompletedUnits);
     }
+
+    [Fact]
+    public void ProductionKeepsClearOfATruckPassingSideways()
+    {
+        var simulation = new SimulationCoordinator();
+        var entities = simulation.Entities;
+        var inventories = new InventoryStore();
+        var units = DirectorateContent.CreateUnitCatalog();
+        simulation.RegisterSystem(new UnitProductionSystem(units, inventories,
+            new UnitFactory(entities, inventories, new CargoTransportSystem(new LogisticsNetwork(), inventories))));
+        var definition = units[UnitIds.CargoTruck];
+        var input = inventories.CreateInventory(new InventorySpecification(2000));
+        foreach (var cost in definition.Costs)
+            Assert.True(inventories.Add(input, cost.ResourceId, cost.Quantity).Succeeded);
+        var owner = new PlayerId(1);
+        var facility = entities.CreateEntity();
+        entities.AddComponent(facility, new WorldTransform(new(50, 0, 50), Quaternion.Identity, new(20, 10, 20)));
+        entities.AddComponent(facility, new UnitProductionFacility(input,
+            UnitProductionCapability.Vehicle | UnitProductionCapability.Logistics, owner, new(0, 0, 18), SimulationTick.Zero));
+        entities.AddComponent(facility, new PowerConsumer(40, allocatedPower: 40, state: PowerOperationalState.Powered));
+        var passing = entities.CreateEntity();
+        var truck = new WorldTransform(new(46, 0, 68), Quaternion.CreateFromAxisAngle(Vector3.UnitY, -MathF.PI / 2),
+            definition.VisualScale);
+        entities.AddComponent(passing, truck);
+        entities.AddComponent(passing, new SpatialPresence(truck.Scale * .5f,
+            new SpatialEntryMetadata(2, 1, SpatialMobility.Mobile)));
+        simulation.SubmitCommand(new QueueUnitProductionCommand(owner, facility, definition.Id, SimulationTick.Zero),
+            simulation.CurrentTick.Next());
+        simulation.RunTicks((ulong)definition.ProductionTicks + 1, TestContext.Current.CancellationToken);
+
+        EntityId produced = default;
+        foreach (var entity in entities.Query<UnitIdentity>()) produced = entity;
+        Assert.True(produced.IsValid);
+        var pose = entities.GetComponent<WorldTransform>(produced);
+        // The passing truck's length lies along world X.
+        Assert.True(MathF.Abs(pose.Position.X - truck.Position.X) > (pose.Scale.X + truck.Scale.Z) * .5f ||
+            MathF.Abs(pose.Position.Z - truck.Position.Z) > (pose.Scale.Z + truck.Scale.X) * .5f, $"Spawned at {pose.Position}.");
+    }
 }

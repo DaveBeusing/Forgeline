@@ -482,6 +482,10 @@ public sealed partial class VehicleDockingService
         {
             if (!entities.TryGetComponent(truck, out visit)) return true;
         }
+        Vector3 forward = new(MathF.Sin(visit.Pose.Heading), 0, MathF.Cos(visit.Pose.Heading));
+        Vector3 outward = new(-forward.Z, 0, forward.X);
+        if (entities.TryGetComponent(visit.Building, out WorldTransform buildingTransform) &&
+            Vector3.Dot(outward, visit.Pose.Service - buildingTransform.Position) < 0) outward = -outward;
         PlayerId departureOwner;
         bool releasedDeparture = visit.Generation == 0 && visit.Status == VehicleDockStatus.Exiting &&
             (visit.LaneEntered || visit.ExitTurning) && visit.DepartureDistance > 0;
@@ -506,25 +510,30 @@ public sealed partial class VehicleDockingService
             }
             departureOwner = slot.Owner;
             Vector3 departureFrom = entities.GetComponent<WorldTransform>(truck).Position;
-            if (!LaneClear(entities, visit.Building, truck, visit.Pose, departureFrom))
+            if (!LaneClear(entities, visit.Building, truck, visit.Pose, departureFrom, visit.ExitTurning ? outward : forward))
             {
                 StopDockMotion(entities, truck);
                 Put(entities, truck, visit with { Status = VehicleDockStatus.Exiting, Reason = VehicleDockBlockReason.ExitBlocked });
                 return false;
             }
         }
-        Vector3 forward = new(MathF.Sin(visit.Pose.Heading), 0, MathF.Cos(visit.Pose.Heading));
         Vector3 position = entities.GetComponent<WorldTransform>(truck).Position;
         float clearance = visit.DepartureDistance > 0 ? visit.DepartureDistance : visit.Pose.HalfLength + 2;
         if (!visit.ExitTurning && Vector3.Dot(position - visit.Pose.Exit, forward) >= clearance - 0.2f &&
             entities.TryGetComponent(truck, out GroundMovementState departureMotion) && departureMotion.Velocity.LengthSquared() <= 0.05f * 0.05f)
         {
-            visit = visit with { ExitTurning = true };
+            // Traffic may have stopped beside the exit since this departure was reserved.
+            // Turning into it would trap both vehicles, so leave straight on if possible.
+            if (entities.TryGetComponent(visit.Building, out buildingTransform) &&
+                TryChooseDeparture(entities, visit.Building, truck, visit.Pose, buildingTransform.Position, out float departure, clearance) &&
+                departure > clearance + 0.2f)
+            {
+                clearance = departure;
+                visit = visit with { DepartureDistance = departure };
+            }
+            else visit = visit with { ExitTurning = true };
             StopDockMotion(entities, truck);
         }
-        Vector3 outward = new(-forward.Z, 0, forward.X);
-        if (entities.TryGetComponent(visit.Building, out WorldTransform buildingTransform) &&
-            Vector3.Dot(outward, visit.Pose.Service - buildingTransform.Position) < 0) outward = -outward;
         Vector3 target = visit.ExitTurning
             ? visit.Pose.Exit + forward * clearance + outward * (visit.Pose.HalfWidth +
                 MathF.Sqrt(visit.Pose.HalfLength * visit.Pose.HalfLength + visit.Pose.HalfWidth * visit.Pose.HalfWidth) + 8)
@@ -725,7 +734,7 @@ public sealed partial class VehicleDockingService
     }
 
     private bool TryChooseDeparture(EntityRegistry entities, EntityId building, EntityId truck, in VehicleDockPose pose,
-        Vector3 buildingPosition, out float distance)
+        Vector3 buildingPosition, out float distance, float? driveOnFrom = null)
     {
         Vector3 forward = new(MathF.Sin(pose.Heading), 0, MathF.Cos(pose.Heading));
         Vector3 outward = new(-forward.Z, 0, forward.X);
@@ -735,6 +744,7 @@ public sealed partial class VehicleDockingService
         for (int candidate = 0; candidate < 8; candidate++)
         {
             distance = pose.HalfLength + 2 + candidate * (2 * pose.HalfLength + 2 * pose.HalfWidth + 4);
+            if (driveOnFrom is float reached && distance < reached - 0.2f) continue;
             Vector3 center = pose.Exit + forward * distance + outward * offset;
             var area = new AxisAlignedBounds(center - new Vector3(radius, 12, radius), center + new Vector3(radius, 12, radius));
             if (_terrain is not null && (area.Minimum.X < _terrain.WorldBounds.Minimum.X || area.Minimum.Z < _terrain.WorldBounds.Minimum.Z ||
@@ -746,10 +756,25 @@ public sealed partial class VehicleDockingService
                 foreach (EntityId neighbor in _neighbors.Results)
                     if (neighbor != building && neighbor != truck && entities.IsAlive(neighbor)) { clear = false; break; }
             }
+            if (clear && driveOnFrom is float from && distance > from + 0.2f)
+                clear = StraightAheadClear(entities, building, truck, pose, forward, from, distance);
             if (clear) return true;
         }
         distance = 0;
         return false;
+    }
+
+    private bool StraightAheadClear(EntityRegistry entities, EntityId building, EntityId truck, in VehicleDockPose pose,
+        Vector3 forward, float from, float to)
+    {
+        if (_spatial is null) return true;
+        Vector3 start = pose.Exit + forward * from;
+        Vector3 end = pose.Exit + forward * (to + pose.HalfLength + 1);
+        Vector3 margin = new Vector3(MathF.Abs(forward.Z), 0, MathF.Abs(forward.X)) * (pose.HalfWidth + 1) + Vector3.UnitY * 12;
+        _spatial.QueryAabb(new AxisAlignedBounds(Vector3.Min(start, end) - margin, Vector3.Max(start, end) + margin), _neighbors);
+        foreach (EntityId neighbor in _neighbors.Results)
+            if (neighbor != building && neighbor != truck && entities.IsAlive(neighbor)) return false;
+        return true;
     }
 
     private static bool ReservedLanesClear(EntityRegistry entities, EntityId building, in VehicleDockPose pose)
@@ -764,7 +789,8 @@ public sealed partial class VehicleDockingService
         return true;
     }
 
-    private bool LaneClear(EntityRegistry entities, EntityId building, EntityId truck, in VehicleDockPose pose, Vector3? departureFrom = null)
+    private bool LaneClear(EntityRegistry entities, EntityId building, EntityId truck, in VehicleDockPose pose,
+        Vector3? departureFrom = null, Vector3? departureDirection = null)
     {
         var bounds = pose.CorridorBounds;
         Vector3 minimum = bounds.Minimum;
@@ -797,11 +823,12 @@ public sealed partial class VehicleDockingService
                 if (departureFrom is Vector3 departing)
                 {
                     // An exiting owner moves only forward along the dock and then outward.
-                    // An obstacle wholly behind its centre cannot block the remaining lane.
+                    // An obstacle wholly behind its centre on the current leg cannot block
+                    // the remaining lane.
                     // GroundMovement still sweeps every actual translation and rotation.
-                    Vector3 forward = new(MathF.Sin(pose.Heading), 0, MathF.Cos(pose.Heading));
-                    float maximumAlong = Vector3.Dot(obstacle.Center - departing, forward) +
-                        MathF.Abs(forward.X) * obstacle.Extents.X + MathF.Abs(forward.Z) * obstacle.Extents.Z;
+                    Vector3 travel = departureDirection ?? new(MathF.Sin(pose.Heading), 0, MathF.Cos(pose.Heading));
+                    float maximumAlong = Vector3.Dot(obstacle.Center - departing, travel) +
+                        MathF.Abs(travel.X) * obstacle.Extents.X + MathF.Abs(travel.Z) * obstacle.Extents.Z;
                     if (maximumAlong < 0) continue;
                 }
                 if (pose.IntersectsLane(obstacle)) return false;

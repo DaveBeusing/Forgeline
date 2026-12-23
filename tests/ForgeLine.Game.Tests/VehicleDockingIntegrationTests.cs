@@ -187,6 +187,37 @@ public sealed class VehicleDockingIntegrationTests
     }
 
     [Fact]
+    public void LoadedSupplyTrucksLeaveTheExitApronAndParkApart()
+    {
+        var simulation = new SimulationCoordinator();
+        var inventories = new InventoryStore();
+        var cargo = new CargoTransportSystem(new LogisticsNetwork(), inventories);
+        simulation.RegisterSystem(new GroundMovementSystem());
+        simulation.RegisterSystem(new BattlefieldSupplySystem(inventories));
+        var depot = CreateBuilding(simulation, inventories, Vector3.Zero);
+        simulation.Entities.AddComponent(depot.Entity, new SupplyDepot(depot.Inventory, new(1)));
+        Assert.True(inventories.Add(depot.Inventory, ResourceIds.Fuel, 500).Succeeded);
+        Assert.True(inventories.Add(depot.Inventory, ResourceIds.Ammunition, 500).Succeeded);
+        EntityId[] trucks = [SupplyTruckFactory.Create(simulation.Entities, inventories, new(-40, 1, 14), new(1), cargo),
+            SupplyTruckFactory.Create(simulation.Entities, inventories, new(-55, 1, 14), new(1), cargo)];
+        foreach (EntityId truck in trucks)
+            simulation.Entities.AddComponent(truck, new SupplyLoadingOrder(depot.Entity, simulation.CurrentTick));
+
+        simulation.RunTicks(3000, TestContext.Current.CancellationToken);
+
+        foreach (EntityId truck in trucks)
+        {
+            Vector3 position = simulation.Entities.GetComponent<WorldTransform>(truck).Position;
+            Assert.False(simulation.Entities.HasComponent<SupplyLoadingOrder>(truck));
+            Assert.False(simulation.Entities.HasComponent<MovementOrder>(truck));
+            // The service lane runs along Z = 14 on the depot's outer side.
+            Assert.True(position.Z > 30, $"Truck still blocks the exit at {position}.");
+        }
+        Assert.True(Vector3.Distance(simulation.Entities.GetComponent<WorldTransform>(trucks[0]).Position,
+            simulation.Entities.GetComponent<WorldTransform>(trucks[1]).Position) > 8);
+    }
+
+    [Fact]
     public void EmptyDriveTankAllowsDockedSupplyServiceButKeepsExitOccupied()
     {
         var simulation = new SimulationCoordinator();

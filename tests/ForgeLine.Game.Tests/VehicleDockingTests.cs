@@ -288,6 +288,81 @@ public sealed class VehicleDockingTests
         });
     }
 
+    [Theory]
+    [InlineData(-3f, false)]
+    [InlineData(2f, true)]
+    public void ATurnedOutTruckOnlyWaitsForObstaclesOnItsOutwardLeg(float across, bool blocks)
+    {
+        var spatial = new SpatialGridIndex();
+        var fixture = new Fixture(new VehicleDockingService(spatial: spatial));
+        var entities = fixture.Simulation.Entities;
+        fixture.Step(context =>
+        {
+            Assert.True(fixture.Docks.TryReserve(context, fixture.Truck, fixture.Building, new(1), out var visit));
+            Vector3 corner = visit.Pose.Exit + Vector3.UnitX * visit.DepartureDistance;
+            entities.SetComponent(fixture.Truck, visit with
+            { Status = VehicleDockStatus.Exiting, LaneEntered = true, ExitTurning = true });
+            fixture.SetTruck(corner + Vector3.UnitZ * 1.2f, 0, 0);
+            // The squad stands slightly further along the dock heading than the truck.
+            var squad = entities.CreateEntity();
+            var transform = new WorldTransform(corner + new Vector3(1.5f, 0, across), Quaternion.Identity, new(1.8f));
+            var presence = new SpatialPresence(transform.Scale * .5f, new(1, 0, SpatialMobility.Mobile));
+            entities.AddComponent(squad, transform);
+            entities.AddComponent(squad, presence);
+            spatial.Upsert(presence.CreateEntry(squad, transform));
+
+            Assert.False(fixture.Docks.Exit(context, fixture.Truck));
+
+            Assert.Equal(blocks ? VehicleDockBlockReason.ExitBlocked : VehicleDockBlockReason.None,
+                entities.GetComponent<VehicleDockVisit>(fixture.Truck).Reason);
+            Assert.Equal(!blocks, entities.HasComponent<MovementOrder>(fixture.Truck));
+        });
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void DepartingTruckDrivesOnWhenItsTurningAreaBecameOccupied(bool parkedBesideExit, bool blockedAhead)
+    {
+        var spatial = new SpatialGridIndex();
+        var fixture = new Fixture(new VehicleDockingService(spatial: spatial));
+        var entities = fixture.Simulation.Entities;
+        fixture.Step(context =>
+        {
+            Assert.True(fixture.Docks.TryReserve(context, fixture.Truck, fixture.Building, new(1), out var visit));
+            Vector3 corner = visit.Pose.Exit + Vector3.UnitX * visit.DepartureDistance;
+            entities.SetComponent(fixture.Truck, visit with { Status = VehicleDockStatus.Exiting, LaneEntered = true });
+            fixture.SetTruck(corner, visit.Pose.Heading, 0);
+            // Parked clear of the service lane, but where the departing truck would turn.
+            if (parkedBesideExit) Park(corner + new Vector3(-3.7f, 0, 9));
+            if (blockedAhead) Park(corner + new Vector3(9, 0, 0));
+
+            Assert.False(fixture.Docks.Exit(context, fixture.Truck));
+
+            var departing = entities.GetComponent<VehicleDockVisit>(fixture.Truck);
+            bool drivesOn = parkedBesideExit && !blockedAhead;
+            Assert.Equal(!drivesOn, departing.ExitTurning);
+            Assert.Equal(drivesOn, departing.DepartureDistance > visit.DepartureDistance);
+            if (drivesOn)
+            {
+                Vector3 target = entities.GetComponent<MovementOrder>(fixture.Truck).WorldTarget;
+                Assert.True(target.X > corner.X + 1);
+                Assert.Equal(corner.Z, target.Z, 3);
+            }
+        });
+
+        void Park(Vector3 position)
+        {
+            var parked = entities.CreateEntity();
+            var transform = new WorldTransform(position, Quaternion.Identity, new(2.6f, 1.8f, 5));
+            var presence = new SpatialPresence(transform.Scale * .5f, new(1, 0, SpatialMobility.Mobile));
+            entities.AddComponent(parked, transform);
+            entities.AddComponent(parked, presence);
+            spatial.Upsert(presence.CreateEntry(parked, transform));
+        }
+    }
+
     [Fact]
     public void PoseLossDuringServiceRequiresNewSettlingAndServiceTime()
     {
