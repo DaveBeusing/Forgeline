@@ -117,7 +117,7 @@ public sealed class VerticalSliceReadinessTests
                     SkirmishStrategicGoal.AttackObjective &&
                     current.GetOpponentState(
                         current.West.Player).ExpansionSiteCursor > 0,
-                maximumTicks: 70_000,
+                maximumTicks: 50_000,
                 TestContext.Current.CancellationToken);
 
         Assert.True(

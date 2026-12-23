@@ -1353,10 +1353,13 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
             return false;
         }
 
-        bool recoveryEscortsReleased = ReleaseSupplyEscortMovementForRecovery(
-            context,
-            controller,
-            owned);
+        // Units with a resupply order already have their provider. Stopping the
+        // escort for them would cancel each advance and strand the attack force.
+        bool recoveryEscortsReleased = recoveringUnits > activeResupplyOrders &&
+            ReleaseSupplyEscortMovementForRecovery(
+                context,
+                controller,
+                owned);
 
         if (retreatUnits.Count > 0)
         {

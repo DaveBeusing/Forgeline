@@ -796,6 +796,45 @@ public sealed class SkirmishSupplyPolicyTests
     }
 
     [Fact]
+    public void ResupplyInProgressDoesNotStopAnotherEscort()
+    {
+        using MatchRuntime scenario = CentralDivideScenario.Create(
+            CentralDivideScenario.CreateSettings(MatchScenarioProfile.Validation));
+        EntityRegistry entities = scenario.Simulation.Entities;
+        var owner = scenario.GetBase(new ForgeLine.Game.PlayerId(1)).Player;
+        UnitDefinitionCatalog units = DirectorateContent.CreateUnitCatalog();
+
+        EntityId recipient = scenario.UnitFactory.Create(units[UnitIds.RifleSquad],
+            new Vector3(420.0f, 0.0f, 1800.0f), owner);
+        UnitFuelState fuel = entities.GetComponent<UnitFuelState>(recipient);
+        Assert.True(scenario.Inventories.Remove(fuel.InventoryId, ResourceIds.Fuel,
+            scenario.Inventories.GetQuantity(fuel.InventoryId, ResourceIds.Fuel)).Succeeded);
+
+        EntityId provider = CreateLoadedTruck(new Vector3(560.0f, 0.0f, 1800.0f));
+        EntityId escort = CreateLoadedTruck(new Vector3(560.0f, 0.0f, 1900.0f));
+        entities.AddComponent(recipient, new ResupplyOrder(provider, SimulationTick.Zero, SimulationTick.Zero));
+        var destination = new Vector3(900.0f, 0.0f, 1900.0f);
+        scenario.Simulation.SubmitCommand(new MoveEntitiesCommand(owner, [escort], destination, SimulationTick.Zero),
+            SimulationTick.Zero.Next());
+
+        scenario.Simulation.RunTicks(80, TestContext.Current.CancellationToken);
+
+        Assert.True(entities.HasComponent<ResupplyOrder>(recipient));
+        Assert.Equal(provider, entities.GetComponent<ResupplyOrder>(recipient).Provider);
+        Assert.True(entities.GetComponent<WorldTransform>(escort).Position.X > 580.0f,
+            $"The escort stopped at {entities.GetComponent<WorldTransform>(escort).Position}.");
+
+        EntityId CreateLoadedTruck(Vector3 position)
+        {
+            EntityId truck = scenario.UnitFactory.Create(units[UnitIds.SupplyTruck], position, owner);
+            SupplyTruck supply = entities.GetComponent<SupplyTruck>(truck);
+            Assert.True(scenario.Inventories.Add(supply.InventoryId, ResourceIds.Fuel, supply.FuelTarget).Succeeded);
+            Assert.True(scenario.Inventories.Add(supply.InventoryId, ResourceIds.Ammunition, supply.AmmunitionTarget).Succeeded);
+            return truck;
+        }
+    }
+
+    [Fact]
     public void CombatRecoveryDoesNotCancelSupplyTruckLoadingMovement()
     {
         MatchRuntime scenario = CentralDivideScenario.Create(
