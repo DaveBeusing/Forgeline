@@ -147,7 +147,9 @@ critical condition and command acknowledgement remains available. INFORMATIONAL 
 only controls Work Completed rows. Raw current facts remain available in Operations in
 all modes. These visual preferences do not alter existing audio volume or mute settings.
 APPLY persists and applies to the running match at the next completed capture; BACK
-discards the draft. Existing display, graphics, camera, input and audio choices survive.
+discards the draft. 1X ON CRITICAL ALERT, on by default, returns a faster game to normal
+speed when a critical alert starts. The same kind of alert does so again after 30 simulated
+seconds at the earliest. Existing display, graphics, camera, input and audio choices survive.
 
 Settings → Bindings exposes NEXT ALERT. Its default is UNBOUND to preserve saved global
 keys; assigning a free key enables one retained-tap activation through the existing FOCUS

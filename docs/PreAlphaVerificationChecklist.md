@@ -60,6 +60,9 @@ See [Windows application branding](WindowsApplicationBranding.md) for the source
 - [ ] Escape exits from setup.
 - [ ] Space stops and resumes time without a menu; the PAUSED banner does not cover the battlefield.
 - [ ] Move, attack, build, production and logistics orders given while paused take effect after resuming; failed ones are reported.
+- [ ] I/O and the speed buttons select 0.5x to 4x; audio, effects and camera stay usable at 4x, and camera speed does not change.
+- [ ] At 2x and 4x, a critical alert returns the game to 1x unless the setting is off.
+- [ ] Achieved speed at 4x is recorded on both authored maps on the reference machine.
 - [ ] Escape opens the pause menu, also while time is already stopped, and closing it returns to the previous state.
 - [ ] Return to Menu tears down the active session and restores a responsive main menu without terminating or faulting the client.
 - [ ] A second match can be started after returning to the main menu.

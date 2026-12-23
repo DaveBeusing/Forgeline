@@ -208,4 +208,10 @@ The host pauses for several independent reasons. `Planning` is the one that leav
 
 A save may be captured only from a settled pause: `WaitForSettledPause` waits until planning has handed over to the menu and all queued submissions are processed.
 
+### Game speed
+
+Players run a match at 0.5x, 1x, 2x or 4x. Speed changes only how long the host waits between whole ticks. A tick keeps its 50 ms of simulated time, and speed is neither recorded nor saved, so the same commands at the same ticks give the same state at every speed. Every new match starts at 1x.
+
+The client compares completed ticks with real time over each second. When the machine misses the requested speed by more than 10 percent, the HUD shows the achieved speed beside the requested one.
+
 See [Client Execution Ownership](adr/ClientExecutionOwnership.md) for the full ownership and disposal model.
