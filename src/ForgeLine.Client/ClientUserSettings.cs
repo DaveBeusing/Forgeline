@@ -7,6 +7,7 @@ using ForgeLine.Input;
 using ForgeLine.Platform;
 using ForgeLine.Presentation;
 using ForgeLine.Graphics;
+using ForgeLine.World;
 
 namespace ForgeLine.Client;
 
@@ -150,6 +151,12 @@ internal sealed record ClientUserSettings
             Exposure =
                 SceneExposure
         };
+
+    /// <summary>Gameplay camera whose maximum distance shows the complete map.</summary>
+    public RtsCameraSettings CreateCameraSettings(
+        Vector3 initialTarget,
+        AxisAlignedBounds map) =>
+        CreateCameraSettings(initialTarget).WithOverviewOf(map);
 
     public RtsCameraSettings CreateCameraSettings(
         Vector3 initialTarget) =>
