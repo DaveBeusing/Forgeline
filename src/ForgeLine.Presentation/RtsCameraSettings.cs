@@ -1,4 +1,5 @@
 using System.Numerics;
+using ForgeLine.World;
 
 namespace ForgeLine.Presentation;
 
@@ -54,14 +55,31 @@ public sealed record RtsCameraSettings
 
     public float DragPanUnitsPerPixelAtReferenceDistance { get; init; } = 0.11f;
 
+    /// <summary>Zoom range above the tactical distances. Null keeps one pitch and one step size.</summary>
+    public RtsCameraOverview? Overview { get; init; }
+
     public bool EdgeScrollEnabled { get; init; } = true;
 
     public float EdgeScrollZonePixels { get; init; } = 18.0f;
 
     public float EdgeScrollSpeedMultiplier { get; init; } = 1.0f;
 
+    /// <summary>Lets the camera zoom out until the complete map is on screen.</summary>
+    public RtsCameraSettings WithOverviewOf(AxisAlignedBounds map)
+    {
+        var overview = new RtsCameraOverview { MapReach = (map.Maximum - map.Minimum).Length() };
+        return this with
+        {
+            Overview = overview,
+            MaximumDistance = MathF.Max(
+                MaximumDistance,
+                overview.CalculateFittingDistance(map, VerticalFieldOfViewRadians))
+        };
+    }
+
     public void Validate()
     {
+        Overview?.Validate();
         if (!IsFinite(InitialTarget))
         {
             throw new ArgumentOutOfRangeException(nameof(InitialTarget));

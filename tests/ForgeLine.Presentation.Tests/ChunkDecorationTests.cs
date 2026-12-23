@@ -96,6 +96,27 @@ public sealed class ChunkDecorationTests
     }
 
     [Fact]
+    public void TheOverviewThinsAndFinallySkipsRenderedDecoration()
+    {
+        var world = ChunkDecorationFixture.World(new ChunkDecorationSnapshot(ChunkDecorationFixture.Generate(1000, 2)));
+        var map = new AxisAlignedBounds(Vector3.Zero, new(3072, 20, 3072));
+        int Visible(float distance)
+        {
+            var camera = new RtsCamera(RtsVisualReference.CreateCameraSettings(new(256, 0, 256)).WithOverviewOf(map));
+            camera.ApplyState(camera.CaptureState() with { Distance = distance });
+            using var renderer = new SimpleInstanceRenderer(new FakeGraphicsDevice());
+            renderer.Prepare(camera, world, new(1600, 900, 1));
+            renderer.Render(new FakeGraphicsCommandContext(), camera, world, 1, 2.0);
+            return renderer.DecorationDiagnostics.Render.VisibleInstances;
+        }
+
+        Assert.Equal(1000, Visible(1200));
+        Assert.InRange(Visible(1700), 350, 650);
+        Assert.InRange(Visible(2600), 1, 150);
+        Assert.Equal(0, Visible(3000));
+    }
+
+    [Fact]
     public void CompiledMeshPivotsNormalizeEveryLodToTheSamePhysicalAnchor()
     {
         string root = Path.Combine(Path.GetTempPath(), "forgeline-decoration-anchor-" + Guid.NewGuid().ToString("N"));
