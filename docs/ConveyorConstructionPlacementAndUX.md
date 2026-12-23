@@ -40,10 +40,11 @@ through SubmitBuild. The existing paginated Build menu handles the longer list.
 
 | Gesture while conveyor placement owns input | Behavior |
 | --- | --- |
-| first click on a source building in Draw route | choose its output and anchor the route; no command or cost yet |
-| first click on a free belt output or ground | extend that output or start a standalone route |
-| pointer movement | current-tick authoritative plan, part cages and directional IN/OUT arrows |
-| second click on a destination building, belt input or ground | choose the input automatically and request the complete route only when its preview is current and valid |
+| first click on a building OUTPUT or INPUT | select the real free port in either direction; no construction command or payment yet |
+| first click on a free belt OUTPUT, free belt INPUT or ground | select the directed socket or start a standalone route |
+| pointer movement | snap to a complementary endpoint and show the current-tick **forward-flow** plan, part cages and directional IN/OUT arrows |
+| second click on the complementary building or belt endpoint | normalize OUTPUT → INPUT regardless of click order; request the same forward-moving carriers only after a current, valid preview |
+| second click on ground | connect to/from the selected directed port; open-ended routes use the existing ordinary construction validation |
 | click with a special module selected | request that individual module and automatic feet |
 | Q / E | rotate special modules by 90 degrees |
 | Tab | change the preferred bend order for equivalent automatic routes |
@@ -53,9 +54,14 @@ through SubmitBuild. The existing paginated Build menu handles the longer list.
 
 ### Shared placement grid and crossing belts
 
-Building and conveyor pointer placement share a visible **4m grid**. The local
-48m-wide grid follows the terrain around the current placement; it disappears
-when placement ends. Buildings sample their foundation at the snapped position.
+Building and conveyor placement share a visible **4m zero-origin grid**. The local
+48m-wide grid follows the terrain and disappears when placement ends. New buildings
+reserve whole 4m cells; odd cell counts use a 2m center phase, so the envelope
+edges align without resizing the real structure. The building foundation samples
+terrain at that final footprint-aware snapped pose. One 4m building service lane
+and existing truck loading corridors must remain clear. The preview displays the
+logical reservation separately from the physical mesh and uses the actual rotated
+IN/OUT sockets at the existing 5.8m conveyor tier.
 Exact compatible sockets take priority over the grid, so older freely placed
 buildings and saved layouts remain connectable. Existing scripted construction
 and recorded commands retain their original requested coordinates.
@@ -77,6 +83,27 @@ A crossing at the same height still fails the collision check. The two decks
 connect only through their own directed sockets and never mix cargo at the crossing.
 
 ### Connection feedback and snapping
+
+Draw route initially displays **SELECT INPUT OR OUTPUT**. When an adaptable
+physical position supports both roles at exactly the same location, an ordinary
+click selects OUTPUT for compatibility; **Shift + click** selects INPUT without
+creating an additional position or changing the installed adapter. The first clicked
+physical port is retained with its exact building/piece generation identity,
+authored port key or socket ordinal, height tier, role, and simulation observation
+tick. After selecting an OUTPUT the second prompt is **SELECT COMPATIBLE INPUT**;
+after selecting an INPUT it is **SELECT COMPATIBLE OUTPUT**. The preview can be
+traversed backwards by the pointer, but its source, destination, generated carriers
+and adapters always follow material flow from OUTPUT to INPUT. Both click orders
+use the existing paid, atomic command, costs and bend preference; no existing
+belt is automatically rotated or reversed.
+
+A selected starting port is checked against fresh owned visible snapshot data
+before routing. Destroyed, removed, re-used-generation or occupied adaptable
+positions invalidate that starting choice instead of silently remapping it. An
+incompatible or ambiguous second endpoint gives an explicit explanation without
+submission or payment. Individual parts, road clearance, transport material
+eligibility, terrain/supports, tier constraints and old replay commands keep their
+existing authoritative rules.
 
 The pointer catches compatible building and conveyor sockets within 28 physical
 pixels at UI scale 1 (scaled with the UI). Socket candidates are ranked by projected
@@ -236,6 +263,28 @@ obstacle synchronizer. The collision and selection render envelope is distinct
 from navigation; elevated selection cages do not become full ground barriers.
 
 ## Building ports and connectivity
+
+### Selected-building connection inspector
+
+The existing read-only selection status card, beside an open action ring, shows
+a completed owned building's authoritative conveyor connections. The summary
+lists connected/defined inputs and outputs separately, followed by physical
+socket rows with facing, actual attachment state, operational flow state and
+permitted materials. A socket counts as connected only when a single
+same-generation, same-owner complementary adapter physically mates with its
+building position and facing. Merely adjacent conveyor geometry never counts.
+
+Command Core and Storage Depot adaptable sockets are each represented once:
+unassigned physical positions are `AVAILABLE` rather than duplicate input and
+output capacity; a committed direction is counted only in its current role.
+Physical connection and flow condition are separate: an attached belt can be
+`OFFLINE`, `CONGESTED`, `DAMAGED`, `DESTROYED` or idle. Unsupported owned
+buildings show `NO CONVEYOR PORTS`; unavailable completed-building state shows
+`CONNECTION UNAVAILABLE`. Only the captured owned selection is published.
+Changes to building selection, adapters, damage and restoration appear from the
+next completed presentation snapshot, not an independent render-time scan.
+
+
 
 V1 explicitly authors four exterior sockets, in unrotated building ground space:
 

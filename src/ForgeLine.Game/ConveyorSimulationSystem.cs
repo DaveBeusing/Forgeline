@@ -151,42 +151,69 @@ public sealed class ConveyorSimulationSystem : ISimulationSystem
                     quantities[r] = _stock.GetAvailableQuantity(node.Inventory, EligibleResources[r]);
                 available[node.Inventory] = quantities;
             }
-        // This index is rebuilt from authoritative policies every tick, including full entity generations.
-        // Duplicate policies retain the former minimum input target and maximum retained output stock.
-        var targets = new Dictionary<(EntityId, ResourceId), (double Minimum, double Maximum)>();
+        // Rebuild enabled limits per tick. Input caps are shared by all ports of one physical inventory.
+        // The largest minimum reserves voluntary output; the smallest maximum bounds inbound.
+        var retained = new Dictionary<(InventoryId, ResourceId), double>();
+        var inboundMaximums = new Dictionary<(InventoryId, ResourceId), double>();
         foreach (EntityId e in entities.Query<LogisticsStockPolicy>(QueryIterationOrder.StableByEntityIndex))
         {
             var policy = entities.GetComponent<LogisticsStockPolicy>(e);
             if (!policy.Enabled) continue;
-            var key = (policy.TargetEntity, policy.ResourceId);
-            targets[key] = targets.TryGetValue(key, out var target)
-                ? (Math.Min(target.Minimum, policy.DesiredTarget), Math.Max(target.Maximum, policy.DesiredTarget))
-                : (policy.DesiredTarget, policy.DesiredTarget);
+
+            InventoryId output = ResolveInventory(entities, policy.TargetEntity, input: false);
+            if (_stock.Contains(output))
+            {
+                var retainKey = (output, policy.ResourceId);
+                retained[retainKey] = Math.Max(retained.GetValueOrDefault(retainKey), policy.DesiredMinimum);
+            }
+
+            InventoryId input = ResolveInventory(entities, policy.TargetEntity, input: true);
+            if (!_stock.Contains(input)) continue;
+            var inboundKey = (input, policy.ResourceId);
+            inboundMaximums[inboundKey] = Math.Min(
+                inboundMaximums.GetValueOrDefault(inboundKey, _stock.GetResourceCapacity(input, policy.ResourceId)),
+                policy.DesiredMaximum);
         }
         // A storage inventory may expose several physical output ports. Reserve
         // its desired stock once per resource, never once for every port.
         var retainedInventoryResources = new HashSet<(InventoryId Inventory, ResourceId Resource)>();
         foreach (var node in nodes)
         {
-            if (node.Port is not { Input: false } || ResolveInventory(entities, node.Entity, true) != node.Inventory) continue;
+            if (node.Port is not { Input: false }) continue;
             for (int r = 0; r < EligibleResources.Count; r++)
             {
                 ResourceId resource = EligibleResources[r];
                 if (!retainedInventoryResources.Add((node.Inventory, resource))) continue;
-                double retain = targets.TryGetValue((node.Entity, resource), out var target) ? target.Maximum : 0;
+                double retain = retained.GetValueOrDefault((node.Inventory, resource));
                 available[node.Inventory][r] = Math.Max(0, available[node.Inventory][r] - retain);
             }
         }
         var incomingCapacity = _distribution.CaptureInboundCapacity(entities);
-        var limits=new Dictionary<(EntityId,ResourceId),double>();
-        foreach(var node in nodes)
+        // Reachability expresses material compatibility; admission additionally requires
+        // an accepting powered sink with actual room this tick. Existing in-flight cargo
+        // remains in physical buffers and may resume when downstream capacity returns.
+        // Only completed building output ports use this mask to admit fresh stock.
+        for (int r = 0; r < EligibleResources.Count; r++)
         {
-            if (node.Port is not { Input: true }) continue;
-            foreach(var resource in EligibleResources)
-            {
-                double target = targets.TryGetValue((node.Entity, resource), out var policy) ? policy.Minimum : double.PositiveInfinity;
-                limits[(node.Entity,resource)]=target-_distribution.GetCommittedInbound(entities,node.Entity,resource);
-            }
+            ResourceId resource = EligibleResources[r];
+            int bit = 1 << r;
+            var queue = new Queue<Node>();
+            foreach (var sink in nodes)
+                if (sink.Port is { Input: true } && sink.Budget > Epsilon &&
+                    (sink.AllowedResources & bit) != 0 &&
+                    Room(sink, resource) > Epsilon &&
+                    _stock.GetAddableQuantity(sink.Inventory, resource, 1) > Epsilon)
+                {
+                    sink.DemandableDownstream |= bit;
+                    queue.Enqueue(sink);
+                }
+            while (queue.TryDequeue(out var downstream))
+                foreach (var link in downstream.Inputs)
+                    if ((link.Source.DemandableDownstream & bit) == 0)
+                    {
+                        link.Source.DemandableDownstream |= bit;
+                        queue.Enqueue(link.Source);
+                    }
         }
         // Match one incoming offer per receiver and one output per sender each round.
         // Successful transfers alone advance cursors. Blocked branches are skipped; spare capacity is reused.
@@ -321,7 +348,7 @@ public sealed class ConveyorSimulationSystem : ISimulationSystem
                         else if (_stock.GetAddableQuantity(target.Inventory, resource, 1) <= 0)
                             Add(new(ConveyorBlockReason.DestinationFull, target.Entity, resource));
                         else if (Room(target, resource) <= 0)
-                            Add(new(ConveyorBlockReason.DestinationTargetCovered, target.Entity, resource));
+                            Add(new(ConveyorBlockReason.DestinationFull, target.Entity, resource));
                     }
                 }
             if (!moving && buffered <= 0)
@@ -343,8 +370,8 @@ public sealed class ConveyorSimulationSystem : ISimulationSystem
                         if (_stock.GetAvailableQuantity(source.Inventory, resource) <= 0)
                             Add(new(ConveyorBlockReason.ReservedStock, source.Entity, resource));
                         else if (source.Port is { Input: false } &&
-                            targets.TryGetValue((source.Entity, resource), out var retained) &&
-                            _stock.GetAvailableQuantity(source.Inventory, resource) <= retained.Maximum)
+                            retained.TryGetValue((source.Inventory, resource), out double minimum) &&
+                            _stock.GetAvailableQuantity(source.Inventory, resource) <= minimum)
                             Add(new(ConveyorBlockReason.RetainedStock, source.Entity, resource));
                     }
                     if (!hasStock && source.Sent <= 0)
@@ -376,11 +403,25 @@ public sealed class ConveyorSimulationSystem : ISimulationSystem
         {
             var source = link.Source; var destination = link.Destination;
             if (source.OutRemaining <= Epsilon || destination.InRemaining <= Epsilon || source.Inventory == destination.Inventory) return -1;
+            // Preserve finite backpressure when every available material is blocked.
+            // When a genuinely demandable stream coexists, prioritize its use of
+            // the shared budget instead of admitting cargo that cannot be delivered.
+            bool hasDemandable = false;
+            if (source.Port is { Input: false })
+                for (int r = 0; r < EligibleResources.Count; r++)
+                    if ((source.AllowedResources & source.DemandableDownstream & (1 << r)) != 0 &&
+                        available[source.Inventory][r] > Epsilon)
+                    {
+                        hasDemandable = true;
+                        break;
+                    }
             for (int i = 0; i < EligibleResources.Count; i++)
             {
                 int r = (source.ResourceCursor + i) % EligibleResources.Count;
                 ResourceId id = EligibleResources[r];
-                if ((destination.AcceptedDownstream & (1 << r)) == 0) continue;
+                if ((destination.AcceptedDownstream & (1 << r)) == 0 ||
+                    hasDemandable && (destination.DemandableDownstream & (1 << r)) == 0)
+                    continue;
                 if (available[source.Inventory][r] <= Epsilon || ((source.AllowedResources & destination.AllowedResources) & (1 << r)) == 0) continue;
                 if (Room(destination, id) > Epsilon && _stock.GetAddableQuantity(destination.Inventory, id, 1) > Epsilon) return r;
             }
@@ -389,8 +430,11 @@ public sealed class ConveyorSimulationSystem : ISimulationSystem
         double Room(Node node, ResourceId resource)
         {
             if (node.Port is not { Input: true }) return double.PositiveInfinity;
-            double policyRoom = Math.Max(0, limits[(node.Entity,resource)] - _stock.GetQuantity(node.Inventory, resource));
-            return incomingCapacity.GetAddable(_stock, node.Inventory, resource, Math.Min(policyRoom, node.InRemaining));
+            double maximum = inboundMaximums.GetValueOrDefault(
+                (node.Inventory, resource), _stock.GetResourceCapacity(node.Inventory, resource));
+            double room = Math.Max(0, maximum - _stock.GetQuantity(node.Inventory, resource) -
+                incomingCapacity.GetCommittedResource(node.Inventory, resource));
+            return incomingCapacity.GetAddable(_stock, node.Inventory, resource, Math.Min(room, node.InRemaining));
         }
     }
 
@@ -558,7 +602,7 @@ public sealed class ConveyorSimulationSystem : ISimulationSystem
         public double Budget { get; }
         public double Quantum { get; }
         public double InRemaining, OutRemaining, Sent, Received;
-        public int InputCursor, OutputCursor, ResourceCursor, AcceptedDownstream;
+        public int InputCursor, OutputCursor, ResourceCursor, AcceptedDownstream, DemandableDownstream;
         public int AllowedResources=(1 << EligibleResources.Count)-1;
         public List<Link> Inputs { get; } = [];
         public List<Link> Outputs { get; } = [];
