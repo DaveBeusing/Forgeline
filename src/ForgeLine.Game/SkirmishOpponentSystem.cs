@@ -9,7 +9,7 @@ using ForgeLine.World;
 
 namespace ForgeLine.Game;
 
-public sealed class SkirmishOpponentSystem : ISimulationSystem
+public sealed partial class SkirmishOpponentSystem : ISimulationSystem
 {
     private static readonly ResourceId[] RawResources =
     [
@@ -44,6 +44,9 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
     private const int MaximumRetainedScratchCapacity = 4_096;
     private const int MaximumRecoveryPowerPlants = 6;
     private const double OffensiveFuelContinuationMargin = 0.15;
+    private const float AdvanceGroupRangeMeters = 160.0f;
+    private const int MaximumSupplyFleet = 5;
+    private const int WaitingUnitsPerSupplyTruck = 2;
     private const float ReconnaissancePursuitLeashMeters = 90.0f;
 
     private readonly IReadOnlyDictionary<PlayerId, SkirmishOpponentConfiguration>
@@ -78,8 +81,12 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
         IReadOnlyDictionary<PlayerId, SkirmishOpponentConfiguration>? configurations = null,
         HierarchicalNavigationSystem? navigation = null,
         WeaponCatalog? weapons = null,
-        TechnologyDefinitionCatalog? technologies = null)
+        TechnologyDefinitionCatalog? technologies = null,
+        ArtilleryWeaponCatalog? artillery = null,
+        VehicleDockingService? docking = null)
     {
+        _artilleryWeapons = artillery;
+        _docking = docking;
         _buildings = buildings ??
             throw new ArgumentNullException(nameof(buildings));
         _units = units ??
@@ -250,6 +257,10 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
                 owned,
                 intelligence);
 
+        bool raiding = context.Entities.TryGetComponent(controllerEntity, out SkirmishRaidState raid) && raid.IsActive;
+        if (!raiding)
+            SelectFinishingUnits(context, controller, owned, intelligence, configuration);
+        SendArtillerySpotter(context, controller, owned, intelligence, configuration);
         EnsureTacticalBehavior(
             context,
             controller,
@@ -257,6 +268,7 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
             configuration,
             _raids is not null && configuration.Raids.Enabled);
         ClearIdleDockObstruction(context, controller, owned);
+        ClearParkedGuard(context, controller, owned);
         EnsureEconomyPolicies(
             context,
             controller,
@@ -285,7 +297,9 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
                 SelectOffensiveWaypoint(controller, configuration.Aggression)))
             state = state with { DeepOffensiveCommitted = true };
 
-        if (context.Entities.TryGetComponent(controllerEntity, out SkirmishRaidState raid) && raid.IsActive)
+        MaintainAssaultSupplyEscort(context, controller, owned);
+
+        if (raiding)
             owned.CombatUnits.RemoveAll(raid.Contains);
 
         SkirmishStrategicState strategicState;
@@ -369,7 +383,7 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
             _raids?.Evaluate(context, controllerEntity, controller, owned.Units, intelligence, configuration, false);
             if (context.Entities.TryGetComponent(controllerEntity, out SkirmishRaidState selectedRaid) && selectedRaid.IsActive)
                 owned.CombatUnits.RemoveAll(selectedRaid.Contains);
-            if (TryScout(
+            if (owned.FinishingUnits.Count == 0 && TryScout(
                          context,
                          controller,
                          owned,
@@ -1301,7 +1315,8 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
             EntityId unit =
                 owned.CombatUnits[index];
 
-            if (!context.Entities.TryGetComponent(
+            if (owned.FinishingUnits.Contains(unit) ||
+                !context.Entities.TryGetComponent(
                     unit,
                     out UnitCombatReadiness readiness))
             {
@@ -1353,10 +1368,13 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
             return false;
         }
 
-        bool recoveryEscortsReleased = ReleaseSupplyEscortMovementForRecovery(
-            context,
-            controller,
-            owned);
+        // Units with a resupply order already have their provider. Stopping the
+        // escort for them would cancel each advance and strand the attack force.
+        bool recoveryEscortsReleased = recoveringUnits > activeResupplyOrders &&
+            ReleaseSupplyEscortMovementForRecovery(
+                context,
+                controller,
+                owned);
 
         if (retreatUnits.Count > 0)
         {
@@ -1721,7 +1739,8 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
                             return false;
                         }
 
-                        if (!context.Entities.TryGetComponent(
+                        if (owned.FinishingUnits.Contains(unit) ||
+                            !context.Entities.TryGetComponent(
                                 unit,
                                 out UnitCombatReadiness readiness))
                         {
@@ -1762,14 +1781,16 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
                     unitId ==
                         UnitIds.MainBattleTank);
 
-        if (attackers.Length <
-                configuration.MinimumAttackUnits ||
-            objectivePressureUnits <
-                configuration.MinimumObjectivePressureUnits ||
-            !HasOperationalAttackSupplySupport(
-                context,
-                owned,
-                protectedReconScout))
+        if (owned.FinishingUnits.Count == 0 &&
+            (attackers.Length <
+                 configuration.MinimumAttackUnits ||
+             objectivePressureUnits <
+                 configuration.MinimumObjectivePressureUnits &&
+             attackers.Length < AssaultGroupSize ||
+             !HasOperationalAttackSupplySupport(
+                 context,
+                 owned,
+                 protectedReconScout)))
         {
             return false;
         }
@@ -1779,6 +1800,21 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
             owned,
             attackers,
             protectedReconScout);
+
+        bool opening = !state.DeepOffensiveCommitted;
+        if (configuration.Aggression >= 0.70)
+        {
+            state = state with { DeepOffensiveCommitted = true };
+            owned.DeepOffensiveCommitted = true;
+        }
+
+        attackers = SelectDepartingUnits(context, controller, owned, attackers, configuration, opening);
+        attackers = DirectArtillery(context, controller, intelligence, attackers);
+        if (attackers.Length == 0)
+        {
+            objective = SelectOffensiveWaypoint(controller, configuration.Aggression);
+            return true;
+        }
 
         IntelligenceContact? identified = null;
         EntityId identifiedTarget = EntityId.Invalid;
@@ -1878,25 +1914,12 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
                             controller.HomePosition,
                             objective,
                             configuration.ObjectivePressureLeashMeters);
-                    EntityId[] approachReinforcements =
-                        SelectUnitsNeedingCombatOrder(
-                            context,
-                            approachUnits,
-                            CombatOrderKind.AttackMove,
-                            approachObjective);
-
-                    if (approachReinforcements.Length > 0)
-                    {
-                        var approach =
-                            new AttackMoveCommand(
-                                controller.Player,
-                                approachReinforcements,
-                                approachObjective,
-                                context.Tick,
-                                FormationTemplate.Column,
-                                configuration.ObjectivePressureLeashMeters);
-                        approach.Execute(context);
-                    }
+                    AdvanceInLocalGroups(
+                        context,
+                        controller,
+                        approachUnits,
+                        approachObjective,
+                        configuration);
                 }
 
                 return true;
@@ -1931,11 +1954,10 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
                 configuration.Aggression);
 
         if (!state.DeepOffensiveCommitted &&
-            (configuration.Aggression >= 0.70 ||
-             HasAttackForceReachedWaypoint(
-                 context,
-                 attackers,
-                 stagingObjective)))
+            HasAttackForceReachedWaypoint(
+                context,
+                attackers,
+                stagingObjective))
         {
             state =
                 state with
@@ -1950,28 +1972,70 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
                     controller)
                 : stagingObjective;
 
-        EntityId[] advanceReinforcements =
-            SelectUnitsNeedingCombatOrder(
-                context,
-                attackers,
-                CombatOrderKind.AttackMove,
-                objective);
-
-        if (advanceReinforcements.Length > 0)
-        {
-            var advance =
-                new AttackMoveCommand(
-                    controller.Player,
-                    advanceReinforcements,
-                    objective,
-                    context.Tick,
-                    FormationTemplate.Column,
-                    configuration.ObjectivePressureLeashMeters);
-            advance.Execute(context);
-        }
+        AdvanceInLocalGroups(
+            context,
+            controller,
+            attackers,
+            objective,
+            configuration);
 
         return true;
     }
+
+    // One formation for the whole force would pull its vanguard back across the map
+    // to meet reinforcements that are still near home.
+    private static void AdvanceInLocalGroups(
+        SimulationContext context,
+        SkirmishOpponentController controller,
+        EntityId[] units,
+        Vector3 destination,
+        SkirmishOpponentConfiguration configuration)
+    {
+        var remaining = new List<EntityId>(units);
+        var group = new List<EntityId>();
+
+        while (remaining.Count > 0)
+        {
+            group.Clear();
+            group.Add(remaining[0]);
+            remaining.RemoveAt(0);
+
+            for (int member = 0; member < group.Count; member++)
+            {
+                for (int index = 0; index < remaining.Count;)
+                {
+                    if (AreWithinGroupRange(context, group[member], remaining[index]))
+                    {
+                        group.Add(remaining[index]);
+                        remaining.RemoveAt(index);
+                    }
+                    else
+                    {
+                        index++;
+                    }
+                }
+            }
+
+            EntityId[] pending = SelectUnitsNeedingCombatOrder(
+                context, group.ToArray(), CombatOrderKind.AttackMove, destination);
+            if (pending.Length > 0)
+            {
+                new AttackMoveCommand(
+                    controller.Player,
+                    pending,
+                    destination,
+                    context.Tick,
+                    FormationTemplate.Column,
+                    configuration.ObjectivePressureLeashMeters).Execute(context);
+            }
+        }
+    }
+
+    private static bool AreWithinGroupRange(SimulationContext context, EntityId left, EntityId right) =>
+        context.Entities.TryGetComponent(left, out WorldTransform first) &&
+        context.Entities.TryGetComponent(right, out WorldTransform second) &&
+        HorizontalDistanceSquared(first.Position, second.Position) <=
+            AdvanceGroupRangeMeters * AdvanceGroupRangeMeters;
 
     private static bool ReleaseSupplyEscortMovementForRecovery(
         SimulationContext context,
@@ -1992,6 +2056,7 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
                 context.Entities.HasComponent<SupplyRescueAssignment>(
                     candidate) ||
                 context.Entities.HasComponent<SupplyLoadingOrder>(candidate) ||
+                context.Entities.HasComponent<AssaultSupplyEscort>(candidate) ||
                 IsProtectingReconScout(context, candidate, scout) ||
                 !TacticalCommandUtilities.TryGetMovementIntent(
                     context,
@@ -2180,7 +2245,8 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
                     candidate) ||
                 context.Entities.HasComponent<SupplyRescueAssignment>(
                     candidate) ||
-                context.Entities.HasComponent<SupplyLoadingOrder>(candidate))
+                context.Entities.HasComponent<SupplyLoadingOrder>(candidate) ||
+                context.Entities.HasComponent<AssaultSupplyEscort>(candidate))
             {
                 continue;
             }
@@ -2385,6 +2451,7 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
                 context.Entities.HasComponent<SupplyRescueAssignment>(
                     candidate) ||
                 context.Entities.HasComponent<SupplyLoadingOrder>(candidate) ||
+                context.Entities.HasComponent<AssaultSupplyEscort>(candidate) ||
                 IsProtectingReconScout(
                     context,
                     candidate,
@@ -2733,93 +2800,15 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
         return true;
     }
 
-    private static void TryIssueArtilleryMission(
-        SimulationContext context,
-        SkirmishOpponentController controller,
-        OwnedState owned,
-        FactionIntelligenceSnapshot intelligence,
-        SkirmishOpponentConfiguration configuration,
-        ref SkirmishOpponentState state)
-    {
-        if (state.LastArtilleryTick !=
-                SimulationTick.Zero &&
-            context.Tick.Value <
-            checked(
-                state.LastArtilleryTick.Value +
-                configuration.ArtilleryCadenceTicks))
-        {
-            return;
-        }
-
-        EntityId[] artillery =
-            owned.UnitByEntity
-                .Where(
-                    pair =>
-                        pair.Value ==
-                        UnitIds.MobileArtillery &&
-                        context.Entities.IsAlive(
-                            pair.Key))
-                .Select(
-                    static pair =>
-                        pair.Key)
-                .OrderBy(
-                    static entity =>
-                        entity)
-                .ToArray();
-
-        if (artillery.Length == 0)
-        {
-            return;
-        }
-
-        IntelligenceContact? contact =
-            intelligence.Contacts
-                .Where(
-                    static candidate =>
-                        candidate.IsCurrent &&
-                        candidate.State is
-                            IntelligenceState.Detected or
-                            IntelligenceState.Identified)
-                .OrderBy(
-                    static candidate =>
-                        candidate.ContactKey)
-                .Cast<IntelligenceContact?>()
-                .FirstOrDefault();
-
-        if (!contact.HasValue)
-        {
-            return;
-        }
-
-        var mission =
-            new FireMissionCommand(
-                controller.Player,
-                artillery,
-                contact.Value.ContactKey,
-                requestedRounds: 2,
-                context.Tick);
-        mission.Execute(context);
-
-        if (mission.AcceptedTargetCount > 0)
-        {
-            state =
-                state with
-                {
-                    LastArtilleryTick =
-                        context.Tick
-                };
-        }
-    }
-
     private void ClearIdleDockObstruction(SimulationContext context,
         SkirmishOpponentController controller, OwnedState owned)
     {
-        // A guard can obstruct admission before the bay obtains a reservation.
+        // A guard can obstruct admission before the bay obtains a reservation, or hold up a departure.
         // Inspect at most 32 owned visits and 32 idle guards; issue one ordinary order.
         for (int visitIndex = 0; visitIndex < Math.Min(32, owned.Units.Count); visitIndex++)
         {
             if (!context.Entities.TryGetComponent(owned.Units[visitIndex], out VehicleDockVisit visit) ||
-                visit.Reason != VehicleDockBlockReason.Obstructed ||
+                visit.Reason is not (VehicleDockBlockReason.Obstructed or VehicleDockBlockReason.ExitBlocked) ||
                 !context.Entities.TryGetComponent(visit.Building, out CompletedBuilding building) ||
                 building.Owner != controller.Player) continue;
             for (int index = 0; index < Math.Min(32, owned.CombatUnits.Count); index++)
@@ -2861,6 +2850,11 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
                 configuration.RetreatThreshold,
                 configuration.ObjectivePressureLeashMeters)
             { LogisticsDefenseCenter = controller.HomePosition, LogisticsDefenseRadiusMeters = deferLogisticsRaids ? configuration.DefensiveRadiusMeters : 0 };
+        var finishingBehavior =
+            new TacticalTestOpponent(
+                resupplyThreshold: 0.0,
+                configuration.RetreatThreshold,
+                configuration.ObjectivePressureLeashMeters);
         var combatResupplyPolicy =
             new AutomaticResupplyPolicy(
                 ammunitionThreshold:
@@ -2868,12 +2862,34 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
                 fuelThreshold:
                     configuration.OffensiveFuelThreshold,
                 enabled: true);
+        var finishingResupplyPolicy =
+            new AutomaticResupplyPolicy(
+                configuration.ResupplyThreshold,
+                fuelThreshold: 0.0,
+                enabled: true);
         var reconnaissanceResupplyPolicy =
             new AutomaticResupplyPolicy(
                 ammunitionThreshold:
                     configuration.ResupplyThreshold,
                 fuelThreshold:
                     configuration.ResupplyThreshold,
+                enabled: true);
+        // Top up while the truck is close. A squad that waits for an empty tank stops short of the enemy base.
+        var escortedResupplyPolicy =
+            new AutomaticResupplyPolicy(
+                configuration.ResupplyThreshold,
+                Math.Max(configuration.ResupplyThreshold, EscortedFuelThreshold),
+                enabled: true);
+        // A whole truck load fits only once the tank is nearly empty.
+        var escortedGunResupplyPolicy =
+            new AutomaticResupplyPolicy(
+                configuration.ResupplyThreshold,
+                Math.Max(configuration.ResupplyThreshold, EscortedGunFuelThreshold),
+                enabled: true);
+        var assemblyResupplyPolicy =
+            new AutomaticResupplyPolicy(
+                configuration.ResupplyThreshold,
+                Math.Max(configuration.ResupplyThreshold, AssemblyFuelThreshold),
                 enabled: true);
         var cargoResupplyPolicy =
             new AutomaticResupplyPolicy(
@@ -2903,6 +2919,7 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
                     unit,
                     out UnitId unitId);
             bool reconnaissanceRecovering = hasIdentity && unitId == UnitIds.ScoutVehicle &&
+                owned.CombatUnits.Contains(unit) &&
                 context.Entities.TryGetComponent(unit, out CombatOrderState reconnaissanceOrder) &&
                 reconnaissanceOrder.Kind is CombatOrderKind.HoldPosition or CombatOrderKind.Retreat;
             AutomaticResupplyPolicy resupplyPolicy =
@@ -2916,6 +2933,28 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
                           unitId == UnitIds.ScoutVehicle
                             ? reconnaissanceRecovering ? combatResupplyPolicy : reconnaissanceResupplyPolicy
                             : combatResupplyPolicy;
+            if (owned.FinishingUnits.Contains(unit))
+                resupplyPolicy = finishingResupplyPolicy;
+            else if (hasIdentity && unitId == UnitIds.RifleSquad && IsEscorted(context, owned, unit))
+                resupplyPolicy = escortedResupplyPolicy;
+            else if (hasIdentity && unitId == UnitIds.MobileArtillery && IsEscorted(context, owned, unit))
+                resupplyPolicy = escortedGunResupplyPolicy;
+            else if (IsAssembling(context, controller, owned, unit))
+                resupplyPolicy = assemblyResupplyPolicy;
+
+            BattlefieldSupplyPriority supplyPriority = ResolveAssaultSupplyPriority(
+                controller, owned, unit, context.Entities.GetComponent<WorldTransform>(unit).Position);
+            if (owned.CombatUnits.Contains(unit) && supplyPriority !=
+                (context.Entities.TryGetComponent(unit, out UnitSupplyPriority assigned)
+                    ? assigned.Priority
+                    : BattlefieldSupplyPriority.Normal))
+            {
+                PlayerLogisticsActionCommand.SetSupplyPriority(
+                    controller.Player,
+                    unit,
+                    supplyPriority,
+                    context.Tick).Execute(context);
+            }
 
             var policyCommand =
                 PlayerLogisticsActionCommand.SetAutomaticResupplyPolicy(
@@ -2955,13 +2994,13 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
             {
                 context.Entities.SetComponent(
                     unit,
-                    behavior);
+                    owned.FinishingUnits.Contains(unit) ? finishingBehavior : behavior);
             }
             else
             {
                 context.Entities.AddComponent(
                     unit,
-                    behavior);
+                    owned.FinishingUnits.Contains(unit) ? finishingBehavior : behavior);
             }
         }
     }
@@ -3009,6 +3048,7 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
         {
             if (!context.Entities.TryGetComponent(entity, out SupplyTruck truck) ||
                 context.Entities.HasComponent<ResupplyOrder>(entity) ||
+                context.Entities.HasComponent<AssaultSupplyEscort>(entity) ||
                 !context.Entities.TryGetComponent(entity, out WorldTransform transform))
             {
                 continue;
@@ -3479,7 +3519,7 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
                 (GetUnitCount(owned, UnitIds.SupplyTruck) < configuration.MinimumSupplyTrucks ||
                  GetUnitCount(owned, UnitIds.ScoutVehicle) < 1 ||
                  GetUnitCount(owned, UnitIds.MainBattleTank) < configuration.MinimumObjectivePressureUnits);
-            int initialInfantry = ResolveInitialInfantryTarget(configuration);
+            int initialInfantry = ResolveOffensiveInfantryTarget(owned, configuration);
             bool formingInitialForce = plannedUnit == UnitIds.RifleSquad &&
                 facility.Status == UnitProductionStatus.NoInput &&
                 context.Entities.TryGetComponent(entity, out PowerConsumer productionPower) && productionPower.State == PowerOperationalState.Powered &&
@@ -4351,6 +4391,10 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
         UnitId candidate;
         if (GetUnitCount(owned, UnitIds.ScoutVehicle) < 1)
         {
+            if (facility.Supports(UnitProductionCapability.Logistics) &&
+                GetUnitCount(owned, UnitIds.SupplyTruck) >= configuration.MinimumSupplyTrucks &&
+                GetUnitCount(owned, UnitIds.CargoTruck) < ResolveCargoFleetTarget(owned, configuration))
+                return false;
             // Preserve the first combined mobilization pipeline.
             if (GetPendingUnitCount(owned, UnitIds.ScoutVehicle) >= 1 &&
                 GetUnitCount(owned, UnitIds.MainBattleTank) < configuration.MinimumObjectivePressureUnits)
@@ -4562,8 +4606,7 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
         }
 
         int matureSupplyTarget =
-            configuration.ResolveMatureSupplyTruckTarget(
-                owned.SupplyDepots.Count);
+            configuration.ResolveMatureSupplyTruckTarget(owned.SupplyDepots.Count);
         // Queued attackers cannot yet use a mature support fleet. Grow that
         // fleet after the paid core force exists, while the live minimum above
         // continues to take priority over combat production.
@@ -4666,6 +4709,29 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
         return (int)Math.Min(int.MaxValue, required);
     }
 
+    // Tanks need several refills on the way to the enemy. A force waiting in the
+    // field for fuel therefore needs more trucks than the depot network alone suggests.
+    private static int ResolveSupplyFleetTarget(
+        SimulationContext context,
+        OwnedState owned,
+        SkirmishOpponentConfiguration configuration)
+    {
+        int target = configuration.ResolveMatureSupplyTruckTarget(owned.SupplyDepots.Count);
+        int waiting = 0;
+
+        foreach (EntityId unit in owned.CombatUnits)
+        {
+            if (context.Entities.TryGetComponent(unit, out UnitCombatReadiness readiness) &&
+                readiness.Fuel < configuration.OffensiveFuelThreshold &&
+                !context.Entities.HasComponent<ResupplyOrder>(unit))
+            {
+                waiting++;
+            }
+        }
+
+        return Math.Max(target, Math.Min(MaximumSupplyFleet, target + waiting / WaitingUnitsPerSupplyTruck));
+    }
+
     private static bool HasLiveCoreGroundForce(OwnedState owned, SkirmishOpponentConfiguration configuration) =>
         GetUnitCount(owned, UnitIds.ScoutVehicle) >= 1 &&
         GetUnitCount(owned, UnitIds.MainBattleTank) >= configuration.MinimumObjectivePressureUnits;
@@ -4682,6 +4748,14 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
         if (facility.Supports(
                 UnitProductionCapability.Vehicle))
         {
+            // Existing industry needs hauling before its first scout and
+            // expensive tank, while the live mobile-supply minimum remains ahead.
+            if (facility.Supports(UnitProductionCapability.Logistics) &&
+                GetUnitCount(owned, UnitIds.SupplyTruck) >= configuration.MinimumSupplyTrucks &&
+                GetUnitCount(owned, UnitIds.CargoTruck) + GetPendingUnitCount(owned, UnitIds.CargoTruck) <
+                    ResolveCargoFleetTarget(owned, configuration))
+                return UnitIds.CargoTruck;
+
             if (GetUnitCount(
                     owned,
                     UnitIds.ScoutVehicle) +
@@ -4692,14 +4766,6 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
             {
                 return UnitIds.ScoutVehicle;
             }
-
-            // Existing industry needs hauling before its first expensive tank,
-            // while the first scout and live mobile-supply minimum remain ahead.
-            if (facility.Supports(UnitProductionCapability.Logistics) &&
-                GetUnitCount(owned, UnitIds.SupplyTruck) >= configuration.MinimumSupplyTrucks &&
-                GetUnitCount(owned, UnitIds.CargoTruck) + GetPendingUnitCount(owned, UnitIds.CargoTruck) <
-                    ResolveCargoFleetTarget(owned, configuration))
-                return UnitIds.CargoTruck;
 
             if (GetUnitCount(
                     owned,
@@ -4727,8 +4793,7 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
                     UnitProductionCapability.Logistics))
             {
                 int matureSupplyTarget =
-                    configuration.ResolveMatureSupplyTruckTarget(
-                        owned.SupplyDepots.Count);
+                    ResolveSupplyFleetTarget(context, owned, configuration);
                 int matureSupplyCount =
                     GetUnitCount(
                         owned,
@@ -4760,8 +4825,8 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
             new Dictionary<UnitId, int>
             {
                 [UnitIds.RifleSquad] = HasLiveCoreAssaultForce(owned, configuration)
-                    ? Math.Max(6, ResolveInitialInfantryTarget(configuration))
-                    : ResolveInitialInfantryTarget(configuration),
+                    ? Math.Max(6, ResolveOffensiveInfantryTarget(owned, configuration))
+                    : ResolveOffensiveInfantryTarget(owned, configuration),
                 [UnitIds.CombatEngineer] = 1,
                 [UnitIds.ScoutVehicle] = HasLiveCoreAssaultForce(owned, configuration) ? 2 : 1,
                 [UnitIds.CargoTruck] = HasLiveCoreAssaultForce(owned, configuration)
@@ -4773,7 +4838,7 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
                         ? ResolveCargoFleetTarget(owned, configuration)
                         : ResolveEssentialCargoFleetTarget(owned, configuration),
                 [UnitIds.SupplyTruck] = HasLiveCoreAssaultForce(owned, configuration)
-                    ? configuration.ResolveMatureSupplyTruckTarget(owned.SupplyDepots.Count)
+                    ? ResolveSupplyFleetTarget(context, owned, configuration)
                     : configuration.MinimumSupplyTrucks,
                 [UnitIds.MainBattleTank] = HasLiveCoreAssaultForce(owned, configuration)
                     ? Math.Max(4, configuration.MinimumObjectivePressureUnits)
@@ -6150,11 +6215,14 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
                 protectedReconScout);
 
         SkirmishOffensiveAdmissionReason reason =
-            eligibleAttackers <
+            owned.FinishingUnits.Count > 0
+                ? SkirmishOffensiveAdmissionReason.Ready
+                : eligibleAttackers <
                 configuration.MinimumAttackUnits
                 ? SkirmishOffensiveAdmissionReason.InsufficientReadyUnits
                 : objectivePressureUnits <
-                    configuration.MinimumObjectivePressureUnits
+                    configuration.MinimumObjectivePressureUnits &&
+                    eligibleAttackers < AssaultGroupSize
                     ? SkirmishOffensiveAdmissionReason.InsufficientObjectivePressure
                     : !supplyReady
                         ? SkirmishOffensiveAdmissionReason.MissingForwardSupply
@@ -6400,6 +6468,8 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
 
         public List<EntityId> CombatUnits { get; } = new();
 
+        public HashSet<EntityId> FinishingUnits { get; } = new();
+
         public Dictionary<EntityId, UnitId> UnitByEntity { get; } = new();
 
         public Dictionary<UnitId, int> UnitCounts { get; } = new();
@@ -6433,6 +6503,7 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
             Clear(SupplyDepots);
             Clear(Units);
             Clear(CombatUnits);
+            Clear(FinishingUnits);
             Clear(UnitByEntity);
             Clear(UnitCounts);
             Clear(PendingUnitCounts);

@@ -32,6 +32,9 @@ internal sealed partial class LogisticsNavigationCoordinator
         if (!_legacyComplete || _legacyWork >= Limits.WorkPerTick ||
             !NavigationMotionCapture.TryCaptureVehicle(context.Entities, entity, _movementOptions, out var vehicle) ||
             VehicleDockingService.BlocksStagingStep(context.Entities, entity, start, end)) return false;
+        // A stalled truck can already stand inside the safety margin. Only its real body limits the way out.
+        if (context.Entities.HasComponent<StalledUnitDetour>(entity))
+            vehicle = vehicle with { Profile = vehicle.Profile with { ClearanceMeters = 0 } };
         EnsureWorld();
         var physical = CapturePhysical(context, _snapshot!, Limits.WorkPerTick - _legacyWork);
         _legacyWork += physical.Work;
@@ -244,7 +247,9 @@ internal sealed partial class LogisticsNavigationCoordinator
         if (!_protectedComplete) return false;
         if (_protectedLogistics.Count == 0) return true;
         if (!context.Entities.TryGetComponent(entity, out GroundMovement movement)) return false;
-        var profile = new NavigationVehicleProfile(start.Scale * .5f, _movementOptions.ObstacleClearanceMeters,
+        // A stalled unit can already stand inside the safety margin. Only its real body limits the way out.
+        float clearance = context.Entities.HasComponent<StalledUnitDetour>(entity) ? 0 : _movementOptions.ObstacleClearanceMeters;
+        var profile = new NavigationVehicleProfile(start.Scale * .5f, clearance,
             movement.MaximumSpeed, movement.Acceleration, movement.Deceleration, movement.TurnRateRadiansPerSecond);
         var from = new NavigationPose(start.Position, start.Rotation);
         var to = new NavigationPose(end.Position, end.Rotation);

@@ -38,6 +38,11 @@ public readonly record struct SkirmishStartingBase(
 
 public static class CentralDivideStartingBaseFactory
 {
+    private const uint CommandCoreIdentityKey = 0x7000_0000u;
+
+    internal static bool IsCommandCoreIdentity(uint identityKey) =>
+        (identityKey & 0xF000_0000u) == CommandCoreIdentityKey;
+
     public static SkirmishStartingBase Create(
         EntityRegistry entities,
         InventoryStore inventories,
@@ -172,7 +177,7 @@ public static class CentralDivideStartingBaseFactory
             new IntelligenceSignature(
                 faction,
                 checked(
-                    0x7000_0000u +
+                    CommandCoreIdentityKey +
                     (uint)start.Player.Value)));
 
         BuildingCombatInitialization.Initialize(

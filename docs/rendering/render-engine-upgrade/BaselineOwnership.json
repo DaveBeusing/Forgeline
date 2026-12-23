@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "kind": "render-baseline-ownership",
-  "baselineSha": "baa9366d371873da852d0266229dad8b82020c0b",
+  "baselineSha": "852a9c74017b06be3f178810938a75a2cbef3a82",
   "serializedVersionException": "Directory.Build.props",
   "packages": [
     {
@@ -69,7 +69,7 @@
   "ciScopeProposal": {
     "kind": "serial-baseline-contract-proposal",
     "package": "2_ResolveSceneLinearRepeatability",
-    "baseSha": "baa9366d371873da852d0266229dad8b82020c0b",
+    "baseSha": "852a9c74017b06be3f178810938a75a2cbef3a82",
     "workflow": ".github/workflows/render-qualification.yml"
   }
 }

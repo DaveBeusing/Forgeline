@@ -996,10 +996,15 @@ public sealed class AutomatedDistributionSystem
                 !_network.TryGetNode(targetNode, out var node) ||
                 !TryResolveSourceInventory(entities, node, out var inventory) ||
                 !sourceInventories.Contains(inventory)) continue;
+            // A store keeps its own refill goal from equal or less urgent requests, otherwise
+            // scarce trucks drain it again. A separate output store only keeps the minimum.
+            double retained = TryResolveDestinationInventory(entities, node, out var refilled) && refilled == inventory
+                ? policy.DesiredTarget
+                : policy.DesiredMinimum;
             for (var priority = policy.Priority; priority <= LogisticsStockPriority.Low; priority++)
             {
                 var key = (inventory, policy.ResourceId, priority);
-                targets[key] = Math.Max(targets.GetValueOrDefault(key), policy.DesiredMinimum);
+                targets[key] = Math.Max(targets.GetValueOrDefault(key), retained);
             }
         }
         return targets;
@@ -1018,8 +1023,13 @@ public sealed class AutomatedDistributionSystem
             var order = entities.GetComponent<CargoTransportOrder>(entity);
             if (!_network.TryGetNode(order.Destination, out var destination) ||
                 !TryResolveDestinationInventory(entities, destination, out var inventory)) continue;
-            bool carrying = state.LoadedQuantity > QuantityEpsilon ||
-                state.Lifecycle is CargoTransportLifecycleState.ToDestination or CargoTransportLifecycleState.Unloading;
+            // Docks load in several transfers. Until the truck leaves its origin the whole accepted
+            // load stays committed, otherwise belts could take the space of the cargo still to load.
+            bool loading = state.Lifecycle is CargoTransportLifecycleState.ToOrigin or CargoTransportLifecycleState.Loading ||
+                state.Lifecycle == CargoTransportLifecycleState.Waiting &&
+                state.WaitReason is CargoTransportWaitReason.OriginUnavailable or CargoTransportWaitReason.OriginResourceUnavailable;
+            bool carrying = !loading && (state.LoadedQuantity > QuantityEpsilon ||
+                state.Lifecycle is CargoTransportLifecycleState.ToDestination or CargoTransportLifecycleState.Unloading);
             double quantity = carrying
                 ? _inventories.Contains(transport.CargoInventory)
                     ? _inventories.GetQuantity(transport.CargoInventory, order.ResourceId) : 0

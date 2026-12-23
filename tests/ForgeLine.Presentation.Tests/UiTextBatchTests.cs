@@ -169,7 +169,7 @@ public sealed class UiTextBatchTests
         using var frontend=new FrontendOverlayRenderer(device);
         frontend.Render(new RecordingContext(),FrontendSurfaceView.MainMenu([]));
         Assert.False(frontend.TextDiagnostics.AtlasReady);
-        var region = frontend.LastLayout.Feedback;
+        var region = frontend.LastLayout.Footer;
         var context = new RecordingContext();
         Assert.Contains(MemoryMarshal.Cast<byte,SelectionOverlayRenderingTests.Vertex>(device.Buffers[^1].Bytes).ToArray(),
             v => v.Color == ForgeLineUiPalette.Warning &&

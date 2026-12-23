@@ -1,3 +1,4 @@
+using System.Numerics;
 using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Economy;
@@ -62,7 +63,10 @@ public sealed class AutomaticResupplyDecisionSystem : ISimulationSystem
             _candidates.Add(
                 new ResupplyCandidate(
                     entity,
-                    priority));
+                    priority,
+                    DistanceSquaredToNearestProvider(
+                        context.Entities,
+                        entity)));
         }
 
         _candidates.Sort(
@@ -72,8 +76,19 @@ public sealed class AutomaticResupplyDecisionSystem : ISimulationSystem
                     left.Priority.CompareTo(
                         right.Priority);
 
-                return priority != 0
-                    ? priority
+                if (priority != 0)
+                {
+                    return priority;
+                }
+
+                // Serving the nearest unit first keeps deliveries short. By entity
+                // order, trucks would drive past stranded units to distant ones.
+                int distance =
+                    left.ProviderDistanceSquared.CompareTo(
+                        right.ProviderDistanceSquared);
+
+                return distance != 0
+                    ? distance
                     : left.Entity.CompareTo(
                         right.Entity);
             });
@@ -270,6 +285,7 @@ public sealed class AutomaticResupplyDecisionSystem : ISimulationSystem
                 out SupplyProvider provider) ||
             !provider.Enabled ||
             provider.Owner != owner ||
+            AssaultSupplyEscort.Refuses(context, providerEntity, recipient) ||
             !_inventories.Contains(provider.InventoryId))
         {
             return false;
@@ -453,7 +469,37 @@ public sealed class AutomaticResupplyDecisionSystem : ISimulationSystem
 
     private readonly record struct ResupplyCandidate(
         EntityId Entity,
-        BattlefieldSupplyPriority Priority);
+        BattlefieldSupplyPriority Priority,
+        float ProviderDistanceSquared);
+
+    private static float DistanceSquaredToNearestProvider(
+        EntityRegistry entities,
+        EntityId recipient)
+    {
+        if (!entities.TryGetComponent(recipient, out WorldTransform transform) ||
+            !entities.TryGetComponent(recipient, out ControllableEntity controllable))
+        {
+            return float.PositiveInfinity;
+        }
+
+        float nearest = float.PositiveInfinity;
+
+        foreach (EntityId candidate in
+                 entities.Query<SupplyProvider, WorldTransform>(
+                     QueryIterationOrder.StableByEntityIndex))
+        {
+            SupplyProvider provider = entities.GetComponent<SupplyProvider>(candidate);
+            if (candidate == recipient || !provider.Enabled || provider.Owner != controllable.Owner)
+            {
+                continue;
+            }
+
+            Vector3 offset = entities.GetComponent<WorldTransform>(candidate).Position - transform.Position;
+            nearest = MathF.Min(nearest, offset.X * offset.X + offset.Z * offset.Z);
+        }
+
+        return nearest;
+    }
 
     private static void MarkResupplyRequested(
         SimulationContext context,

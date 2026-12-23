@@ -104,6 +104,56 @@ public sealed class VehicleDockingIntegrationTests
         Assert.False(simulation.Entities.HasComponent<VehicleDockSlot>(destination.Entity));
     }
 
+    [Fact]
+    public void QueuedLoadedTruckKeepsItsPlaceWhenTheRoadNetworkChanges()
+    {
+        var simulation = new SimulationCoordinator(20);
+        var inventories = new InventoryStore();
+        var network = new LogisticsNetwork();
+        var spatial = new SpatialGridIndex();
+        var cargo = new CargoTransportSystem(network, inventories, docking: new VehicleDockingService(spatial: spatial));
+        simulation.RegisterSystem(new GroundMovementSystem(spatialIndex: spatial));
+        simulation.RegisterSystem(new SpatialIndexSystem(new SpatialIndexSynchronizer(spatial)));
+        simulation.RegisterSystem(cargo);
+        var source = CreateBuilding(simulation, inventories, Vector3.Zero);
+        var destination = CreateBuilding(simulation, inventories, new(260, 0, 0));
+        Assert.True(inventories.Add(source.Inventory, ResourceIds.Steel, 200).Succeeded);
+        var origin = network.AddNode(source.Entity, Vector3.Zero, LogisticsNodeKind.StorageDepot, LogisticsNodeCapabilities.CargoSource);
+        var road = network.AddNode(simulation.Entities.CreateEntity(), new(80, 0, 40), LogisticsNodeKind.LogisticsHub, LogisticsNodeCapabilities.Storage);
+        var target = network.AddNode(destination.Entity, new(260, 0, 0), LogisticsNodeKind.StorageDepot, LogisticsNodeCapabilities.CargoDestination);
+        network.AddEdge(origin, road, LogisticsTransportMode.GroundRoad, 90, 60, 100);
+        network.AddEdge(road, target, LogisticsTransportMode.GroundRoad, 185, 60, 100);
+        var trucks = new EntityId[4];
+        for (int index = 0; index < trucks.Length; index++)
+        {
+            trucks[index] = CargoTruckFactory.Create(simulation.Entities, inventories, new(-50 - index * 12, 1, 14 + index * 10), new(1), cargo);
+            simulation.Entities.SetComponent(trucks[index], GroundMovementState.Stationary(MathF.PI / 2));
+            Assert.True(cargo.TryAssignOrder(simulation.Entities, trucks[index],
+                new(origin, target, ResourceIds.Steel, 40, SimulationTick.Zero), SimulationTick.Zero));
+        }
+
+        EntityId queued = EntityId.Invalid;
+        for (int tick = 0; tick < 7200 && trucks.Any(truck => simulation.Entities.HasComponent<CargoTransportOrder>(truck)); tick++)
+        {
+            simulation.AdvanceOneTick();
+            if (!queued.IsValid)
+            {
+                queued = trucks.FirstOrDefault(truck =>
+                    simulation.Entities.TryGetComponent(truck, out VehicleQueueEntry entry) &&
+                    entry.Building == destination.Entity && entry.Position >= 2 &&
+                    Vector3.Distance(simulation.Entities.GetComponent<WorldTransform>(truck).Position, entry.Target) < 30);
+                if (queued.IsValid)
+                    network.AddNode(simulation.Entities.CreateEntity(), new(300, 0, 100), LogisticsNodeKind.LogisticsHub, LogisticsNodeCapabilities.Storage);
+            }
+            else if (simulation.Entities.TryGetComponent(queued, out CargoTransportMovementTarget movement))
+                Assert.NotEqual(road, movement.NodeId);
+        }
+
+        Assert.True(queued.IsValid);
+        Assert.True(cargo.Metrics.RerouteCount > 0);
+        Assert.Equal(160, inventories.GetQuantity(destination.Inventory, ResourceIds.Steel));
+    }
+
     [Theory]
     [InlineData(10)]
     [InlineData(20)]

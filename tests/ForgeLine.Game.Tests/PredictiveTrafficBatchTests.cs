@@ -83,6 +83,34 @@ public sealed partial class PredictiveTrafficBatchTests
         Assert.True(Assert.Single(planner.CaptureState().Leases).Entered);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void UnenteredPassageYieldsWhileItsOwnerWaitsForAVehicleOutsideThePlan(bool occupied)
+    {
+        var (frame, intents) = Crossing();
+        var vehicle = frame.Vehicles[0];
+        var foreign = new EntityId(99, 1);
+        var near = new NavigationTrafficPassage(1, new(new(14, .5f, 20), Quaternion.Identity), new(1, 1, 1));
+        var far = new NavigationTrafficPassage(2, new(new(19, .5f, 20), Quaternion.Identity), new(1, 1, 1));
+        NavigationCollisionBody[] bodies = occupied
+            ? [new(NavigationReadAdapter.GetObstacleIdentity(foreign), NavigationObstacleKind.Vehicle, far.Pose, new(.5f), Vector3.Zero)]
+            : [];
+        var collision = new NavigationCollisionFrame(frame.Collision.World, 2, frame.Collision.Coverage, true, bodies, 10);
+        var captured = new NavigationTrafficFrame(new(2), collision, true, [vehicle], [], Limits(), [near, far]);
+        var planner = new PredictiveTrafficPlanner();
+        planner.RestoreState(new(3, [], occupied
+            ? [new(near, vehicle.Entity, 1, 1, 1, 1, false), new(far, foreign, 1, 1, 1, 1, true)]
+            : [new(near, vehicle.Entity, 1, 1, 1, 1, false)]));
+
+        var directive = Assert.Single(planner.PlanBatch(captured, [intents[0]], new ClearGeometry(), 3, 10000, out _));
+
+        Assert.Equal(occupied ? NavigationTrafficAction.Hold : NavigationTrafficAction.Proceed, directive.Action);
+        Assert.Equal(!occupied, planner.CaptureState().Leases.Any(lease => lease.Passage.Id == near.Id));
+        Assert.Equal(occupied, planner.TryCheckPassage(foreign, near.Pose with { Position = new(14, .5f, 24) }, near.Pose,
+            vehicle.Profile, 100, out _, out _));
+    }
+
     [Fact]
     public void FullyClearedVehicleCanContinueAwayWithoutBeingRecapturedByItsBoundingCircle()
     {
