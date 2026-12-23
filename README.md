@@ -92,7 +92,7 @@ The launcher builds the client, compiles and qualifies runtime assets, and stops
 | :--- | :--- |
 | Select / add / box-select | Left click / Shift + left click / left drag |
 | Move units | Right click |
-| Pause | Space |
+| Pause and keep giving orders / pause menu | Space / Escape |
 | Build / industrial production / unit production | B / P / U |
 | Logistics / supply / combat / technology | L / Y / K / H |
 | Strategic overlays | F10 |

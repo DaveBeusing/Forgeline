@@ -58,7 +58,9 @@ See [Windows application branding](WindowsApplicationBranding.md) for the source
 - [ ] Enter starts the match.
 - [ ] Starting or restoring a match visibly presents the loading surface before gameplay appears.
 - [ ] Escape exits from setup.
-- [ ] Space pauses and resumes an active match.
+- [ ] Space stops and resumes time without a menu; the PAUSED banner does not cover the battlefield.
+- [ ] Move, attack, build, production and logistics orders given while paused take effect after resuming; failed ones are reported.
+- [ ] Escape opens the pause menu, also while time is already stopped, and closing it returns to the previous state.
 - [ ] Return to Menu tears down the active session and restores a responsive main menu without terminating or faulting the client.
 - [ ] A second match can be started after returning to the main menu.
 - [ ] Minimize pauses simulation without busy-spinning.

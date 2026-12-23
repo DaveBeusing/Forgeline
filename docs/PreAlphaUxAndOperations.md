@@ -62,7 +62,7 @@ Returning from an active match to the main menu tears down the current session a
 
 ## Pause and Help
 
-Space toggles player pause during an active match.
+Space stops and resumes time during an active match without opening a menu. Camera, selection, orders, building and Operations stay usable, and a banner under the resource bar shows PAUSED with the number of planned orders. Escape opens the pause menu, which blocks gameplay input. See [orders during a pause](SelectionAndCommandInteraction.md#orders-during-a-pause).
 
 F1 (or F12) toggles the controls reference. Help also pauses gameplay through the same simulation control transition so a fresh player can read controls without the match advancing in the background.
 
