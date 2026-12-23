@@ -962,7 +962,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         constants.Slice(32, 3).CopyTo(highlightConstants[16..]);
         highlightConstants[19] = 0;
 
-        int draws = 0;
+        int draws = 0, highlightDraws = 0;
         int shadowSubmitted = 0, pipelineBindings = 0, textureBindings = 0;
         IGraphicsPipeline? boundPipeline = null;
         AssetId boundMaterial = default;
@@ -1053,6 +1053,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
                 drawInstances,
                 startIndex: batch.UsesRuntimeMesh ? batch.RuntimeMesh.FirstIndex : 0);
             shadowSubmitted += drawInstances;
+            if (batch.Kind is InstanceBatchKind.Silhouette or InstanceBatchKind.Outline) highlightDraws++;
             draws++;
         }
 
@@ -1063,12 +1064,12 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
                 world.InstanceCount,
                 visible,
                 world.InstanceCount - visible,
-                draws,
+                draws - highlightDraws,
                 highLod,
                 reducedLod,
                 runtimeMeshInstances,
                 texturedRuntimeMeshInstances,
-                fallbackMeshInstances) { HighlightInstances = highlightInstances, Lod1Instances = lod1Instances, Lod2Instances = lod2Instances,
+                fallbackMeshInstances) { HighlightInstances = highlightInstances, HighlightDrawCalls = highlightDraws, Lod1Instances = lod1Instances, Lod2Instances = lod2Instances,
                     AnimatedVegetationInstances = animatedVegetation, VisibleVegetationInstances = visibleVegetation, ResourceDeposits = ResourceDiagnostics, SkippedDecalResources = skippedDecalResources, ClusterTests = clusterTests, RejectedClusters = rejectedClusters, ClusterCulledInstances = clusterCulled, InstanceBoundsTests = instanceTests };
     }
 

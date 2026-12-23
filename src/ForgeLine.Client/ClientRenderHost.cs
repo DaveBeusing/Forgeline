@@ -93,6 +93,8 @@ internal readonly record struct ClientVisualQualificationSnapshot(
 
     public int FallbackMeshInstances { get; init; }
 
+    public int HighlightDrawCalls { get; init; }
+
     public float LightingDirectionX { get; init; }
 
     public float LightingDirectionY { get; init; }
@@ -1041,7 +1043,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                         $"runtimeMeshes={instanceRenderer.LastDiagnostics.RuntimeMeshInstances} " +
                         $"texturedRuntimeMeshes={instanceRenderer.LastDiagnostics.TexturedRuntimeMeshInstances} " +
                         $"fallbackMeshes={instanceRenderer.LastDiagnostics.FallbackMeshInstances} " +
-                        $"draws={terrainRenderer.LastDiagnostics.DrawCalls + instanceRenderer.LastDiagnostics.DrawCalls + gameplayOverlayRenderer.LastDiagnostics.DrawCalls + debugDrawRenderer.LastDiagnostics.DrawCalls} " +
+                        $"draws={terrainRenderer.LastDiagnostics.DrawCalls + instanceRenderer.LastDiagnostics.DrawCalls + instanceRenderer.LastDiagnostics.HighlightDrawCalls + gameplayOverlayRenderer.LastDiagnostics.DrawCalls + debugDrawRenderer.LastDiagnostics.DrawCalls} " +
                         $"debugLines={debugDrawRenderer.LastDiagnostics.RenderedLines} " +
                         $"debugCpuMs={debugOverlayCpuMilliseconds:F3} " +
                         $"pendingRetirement={graphics.Diagnostics.Health.PendingRetirementCount} " +
@@ -1216,7 +1218,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                 terrain.DrawCalls,
                 instances.DrawCalls,
                 terrain.DrawCalls +
-                instances.DrawCalls +
+                instances.DrawCalls + instances.HighlightDrawCalls +
                 gameplay.DrawCalls +
                 debug.DrawCalls + particles.DrawCalls + (graphics.Frame?.CompositeDrawCalls ?? 0) + (graphics.DirectionalShadows?.DrawCalls ?? 0),
                 instances.VisibleInstances,
@@ -1280,6 +1282,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                     instances.TexturedRuntimeMeshInstances,
                 FallbackMeshInstances =
                     instances.FallbackMeshInstances,
+                HighlightDrawCalls = instances.HighlightDrawCalls,
                 LightingDirectionX =
                     lighting.DirectionToLight.X,
                 LightingDirectionY =
@@ -1385,7 +1388,7 @@ internal sealed partial class ClientRenderHost : IDisposable
             terrain.VisibleChunks,
             terrain.TotalChunks,
             terrain.DrawCalls +
-            instances.DrawCalls +
+            instances.DrawCalls + instances.HighlightDrawCalls +
             gameplay.DrawCalls +
             debug.DrawCalls,
             instances.VisibleInstances,

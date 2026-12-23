@@ -39,6 +39,15 @@ if ($Metrics.instanceDrawCalls -le 0 -or $Metrics.instanceDrawCalls -gt $instanc
     throw "Instance draw calls exceeded the canonical LOD-aware batch budget of $instanceBatchBudget."
 }
 
+# Unit highlights reuse the mesh batches of units, at most once as silhouette and once as outline.
+$highlightDrawCalls = 0
+if ($null -ne $Metrics.PSObject.Properties['highlightDrawCalls']) {
+    $highlightDrawCalls = $Metrics.highlightDrawCalls
+    if ($highlightDrawCalls -lt 0 -or $highlightDrawCalls -gt 2 * $Metrics.instanceDrawCalls) {
+        throw 'Unit highlight draws exceeded two per instance batch.'
+    }
+}
+
 $compositeDrawCalls = 0
 if ($null -ne $Metrics.PSObject.Properties['framePasses'] -and $null -ne $Metrics.framePasses -and
     $null -ne $Metrics.framePasses.PSObject.Properties['compositeDrawCalls']) {
@@ -56,7 +65,7 @@ if ($null -ne $Metrics.PSObject.Properties['directionalShadows'] -and $null -ne 
     }
 }
 
-if ($Metrics.totalMeasuredDrawCalls -ne ($Metrics.terrainDrawCalls + $Metrics.instanceDrawCalls + $compositeDrawCalls + $shadowDrawCalls) -or
-    $Metrics.totalMeasuredDrawCalls -gt ($Metrics.visibleTerrainChunks + $instanceBatchBudget + $compositeDrawCalls + $shadowDrawCalls)) {
+if ($Metrics.totalMeasuredDrawCalls -ne ($Metrics.terrainDrawCalls + $Metrics.instanceDrawCalls + $highlightDrawCalls + $compositeDrawCalls + $shadowDrawCalls) -or
+    $Metrics.totalMeasuredDrawCalls -gt ($Metrics.visibleTerrainChunks + $instanceBatchBudget + $highlightDrawCalls + $compositeDrawCalls + $shadowDrawCalls)) {
     throw 'Measured draw calls exceeded the visible-terrain plus instance-batch budget.'
 }

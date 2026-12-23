@@ -608,6 +608,8 @@ public sealed class SimpleInstanceRendererTests : IDisposable
         Assert.Equal([GraphicsDepthTest.Visible, GraphicsDepthTest.HiddenReadOnly, GraphicsDepthTest.VisibleReadOnly, GraphicsDepthTest.Visible],
             context.DepthTests);
         Assert.Equal(11, renderer.LastDiagnostics.HighlightInstances);
+        Assert.Equal(2, renderer.LastDiagnostics.HighlightDrawCalls);
+        Assert.Equal(2, renderer.LastDiagnostics.DrawCalls);
         Assert.Equal(5, renderer.LastDiagnostics.VisibleInstances);
         Assert.Equal(5, renderer.SubmissionMetrics.SubmittedInstances);
 

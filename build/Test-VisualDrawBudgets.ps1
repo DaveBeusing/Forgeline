@@ -46,4 +46,19 @@ Reject $invalid
 $invalid = Metrics 13 1 1
 $invalid.terrainDrawCalls++
 Reject $invalid
+# Highlights have their own limit and never widen the canonical batch ceiling.
+function Highlighted([int]$Draws, [int]$Highlights) {
+    $value = Metrics $Draws 1 1
+    $value | Add-Member -NotePropertyName highlightDrawCalls -NotePropertyValue $Highlights
+    $value.totalMeasuredDrawCalls += $Highlights
+    return $value
+}
+Check (Highlighted 13 0)
+Check (Highlighted 13 26)
+Reject (Highlighted 13 27)
+Reject (Highlighted 13 -1)
+Reject (Highlighted 14 2)
+$invalid = Highlighted 13 4
+$invalid.totalMeasuredDrawCalls -= 4
+Reject $invalid
 Write-Output 'LOD-aware visual draw-budget contracts passed.'

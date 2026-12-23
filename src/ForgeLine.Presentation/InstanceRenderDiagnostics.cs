@@ -22,5 +22,7 @@ public readonly record struct InstanceRenderDiagnostics(
     public int SkippedDecalResources { get; init; }
     /// <summary>Extra mesh copies drawn for silhouettes and outlines.</summary>
     public int HighlightInstances { get; init; }
+    /// <summary>Draw calls for silhouettes and outlines. <see cref="DrawCalls"/> does not include them.</summary>
+    public int HighlightDrawCalls { get; init; }
     public ResourceDepositRenderDiagnostics ResourceDeposits { get; init; }
 }

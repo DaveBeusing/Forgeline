@@ -52,7 +52,8 @@ contrast) in eight directions, or four above 48 outlined units, so their width d
 not depend on the zoom. Both passes leave depth unchanged and bypass fog and tone
 mapping. With highlights off, the draw order and draw calls are those of a renderer
 without the feature. `InstanceRenderDiagnostics.HighlightInstances` counts the extra
-copies.
+copies. `HighlightDrawCalls` counts their draws separately from the scene batches, at most
+two per scene batch; `Validate-VisualDrawBudgets.ps1` checks both limits.
 
 ## Persistence and ownership
 
