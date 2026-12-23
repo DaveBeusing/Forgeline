@@ -13,6 +13,7 @@
 - [Minimap camera and command input](#minimap-camera-and-command-input)
 - [HUD input precedence](#hud-input-precedence)
 - [Camera State](#camera-state)
+- [Whole-map overview](#whole-map-overview)
 - [Edge Scrolling](#edge-scrolling)
 - [Projection and Picking APIs](#projection-and-picking-apis)
 - [Diagnostics](#diagnostics)
@@ -75,7 +76,7 @@ The gameplay client uses the perspective reference from `RtsVisualReference`:
 45 degrees yaw from +Z toward +X, -55 degrees engine pitch (55 degrees downward
 from the horizontal), 45 degrees vertical field of view, and zero roll.
 Camera-to-target distances are 120 m for close tactical, 420 m for normal gameplay,
-and 1,000 m for strategic review. New matches start at the 120 m close tactical bookmark. Interactive zoom remains clamped to 20–1,200 m.
+and 1,000 m for strategic review. New matches start at the 120 m close tactical bookmark. Interactive zoom starts at 20 m and ends where the complete map is on screen; see [Whole-map overview](#whole-map-overview).
 `--reference-zoom CloseTactical|NormalGameplay|Strategic` selects a launch bookmark
 without persisting a user preference. Authoring uses 2560 x 1440 at 100% render/UI
 scale; compatibility review includes 1920 x 1080, 3840 x 2160, and 3440 x 1440.
@@ -95,7 +96,7 @@ Missing unit/building reduced meshes retain the base mesh when available.
 
 These thresholds require visual qualification before production acceptance.
 
-`Home` focuses the current owned, live Command Core using the completed-tick display snapshot. If no core survives, the lowest stable owned completed-building identity is the fallback; with no eligible building it does nothing. Focus preserves yaw, pitch, zoom and selection and never submits a gameplay command. Base focus is configurable through the gameplay registry. A custom camera binding using Home takes precedence over the default gameplay shortcut; help shows CAMERA KEY until base focus is rebound.
+`Home` focuses the current owned, live Command Core using the completed-tick display snapshot. If no core survives, the lowest stable owned completed-building identity is the fallback; with no eligible building it does nothing. Focus preserves yaw, zoom and selection, returns a manually changed pitch to the pitch of the current zoom, and never submits a gameplay command. Base focus is configurable through the gameplay registry. A custom camera binding using Home takes precedence over the default gameplay shortcut; help shows CAMERA KEY until base focus is rebound.
 
 Control groups retain Ctrl+digit assignment, digit recall and Ctrl+Shift+digit clearing. Two separate unmodified presses of the same assigned digit within 350 ms recall and then focus the current visible owned surviving members' mean position. The interval is constructor-configurable for tests. Holds, modifiers, another slot, empty groups, session replacement, help/pause and display/focus transitions break the sequence. Short key presses completed between frames are retained once; operating-system repeats are ignored.
 
@@ -215,13 +216,27 @@ The game client attaches the session terrain with `RtsCamera.AttachTerrain`, whi
 
 - The target follows the ground below it. The height eases with the same smoothing as the rest of the camera, also while dragging.
 - The camera stays at least 4 m above the ground at its own position (`MinimumTerrainClearance`). Where higher ground lies behind the target, the whole view rises; yaw, pitch and distance do not change. `GroundHeight` returns the target height without this lift, and pointer-to-ground picking uses it.
-- The target stays on the map. At the minimum distance it may pass the edge by 16 m (`MapEdgeMargin`); this margin shrinks to zero at the maximum distance. Pan, edge scroll, drag, zoom, minimap and focus jumps share this limit.
+- The target stays on the map. At the minimum distance it may pass the edge by 16 m (`MapEdgeMargin`); this margin shrinks to zero at the maximum distance. In the second half of the zoom range the target also moves toward the map centre (see [Whole-map overview](#whole-map-overview)). Pan, edge scroll, drag, zoom, minimap and focus jumps share this limit.
 
 The camera only reads `ITerrainQuery`. `ApplyState` keeps the given state exactly until the next update. Cameras without attached terrain, such as the render-thread copy and reference captures, neither follow the ground nor have bounds. Buildings, trees and units do not affect the camera.
 
 General settings expose `ZOOM TO CURSOR` and `SMOOTH CAMERA`; both are on by default and apply immediately. Reduced UI motion also turns smoothing off. Opening a modal surface pauses camera motion until gameplay resumes.
 
 Pan speed scales with camera distance using configurable limits so strategic zoom remains usable without making close zoom excessively fast.
+
+## Whole-map overview
+
+`RtsCameraSettings.WithOverviewOf(map)` extends the zoom until the complete map is on screen, at every yaw and on every landscape display. The maximum distance follows from the map size: about 4,000 m for a 2,048 m map and 8,000 m for a 4,096 m map. The game client uses it for every session. Isolated tools and reference captures do not, and distances from 120 m to 1,000 m look the same with and without it.
+
+- **Pitch** follows the zoom: -40 degrees at 20 m, -55 degrees from 120 m to 1,000 m, and -80 degrees at the maximum distance. R/F adds an offset that stays while zooming; Home removes it (`ResetPitch`).
+- **Wheel steps** scale the distance by 0.88 up to 1,000 m and by 0.80 above. The whole range takes about 40 steps, and equal steps out and in return to the same distance.
+- **Pan, edge-scroll and drag speed** grow with the distance above 1,000 m, so crossing the screen takes the same time.
+- **Target**: from half the maximum distance on, the allowed area shrinks toward the map centre. At the maximum distance the view is always centred, so panning, Home and minimap clicks do not move it there.
+- **Depth**: above 1,000 m the near plane moves out by 0.1 m per metre. Without this, the depth buffer could not separate surfaces 10 m apart at 8,000 m. The far plane moves out only where the map needs it.
+- **Terrain**: maps of up to 16 x 16 chunks stay completely in GPU memory (about 57 KiB per chunk), so zooming out never waits for terrain.
+- **Detail that is too small to read** fades out. Vegetation and scattered rocks shrink away one after another from 1,200 m to 3,000 m, and shadows fade from 1,200 m to 2,400 m, because the shadow map covers only a small part of the overview. Haze keeps the strength it has at 1,200 m.
+
+With zoom to cursor, the pointed ground is exact at the end of each zoom motion. While the pitch changes as well, it can drift slightly during the motion.
 
 ## Edge Scrolling
 
