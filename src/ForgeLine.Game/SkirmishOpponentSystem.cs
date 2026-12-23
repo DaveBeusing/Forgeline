@@ -3797,8 +3797,11 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
         }
         return Math.Max(configuration.MinimumCargoTrucks, Math.Clamp(demand, 2, maximum));
     }
+    // Two trucks cannot feed the processing chain. Growing the fleet with it comes before
+    // scouts and mobile supply, which would otherwise wait for undelivered inputs.
     private static int ResolveEssentialCargoFleetTarget(OwnedState owned, SkirmishOpponentConfiguration configuration) =>
-        Math.Max(configuration.MinimumCargoTrucks, Math.Clamp(owned.SupplyDepots.Count, 2, 4));
+        Math.Max(configuration.MinimumCargoTrucks, Math.Clamp(
+            Math.Max(owned.SupplyDepots.Count, Math.Min(owned.ProductionFacilities.Count, 3)), 2, 4));
 
     private static bool RequiresCargoReplacementReserve(
         OwnedState owned,
