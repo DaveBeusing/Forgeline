@@ -92,6 +92,7 @@ internal static class SupplyRescueTravel
         if (OwnsMovement(context, provider, assignment))
         {
             TacticalCommandUtilities.ClearMovementIntent(context, provider);
+            TacticalCommandUtilities.RemoveIfPresent<StalledUnitDetour>(context, provider);
         }
 
         context.Entities.RemoveComponent<SupplyRescueAssignment>(provider);
@@ -117,6 +118,13 @@ internal static class SupplyRescueTravel
         if (context.Entities.TryGetComponent(provider, out MovementOrder movement))
         {
             if (movement == assignment.Movement)
+            {
+                return true;
+            }
+
+            // Stepping around an obstacle is part of the same trip.
+            if (context.Entities.TryGetComponent(provider, out StalledUnitDetour detour) &&
+                movement == detour.Detour && detour.Resume == assignment.Movement)
             {
                 return true;
             }

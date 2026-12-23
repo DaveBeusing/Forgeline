@@ -1,0 +1,209 @@
+using System.Numerics;
+using ForgeLine.Core;
+using ForgeLine.Combat;
+using ForgeLine.Ecs;
+using ForgeLine.Simulation;
+
+namespace ForgeLine.Game;
+
+internal readonly record struct StalledUnit(Vector3 Anchor, SimulationTick Since, int Attempts);
+internal readonly record struct StalledUnitDetour(MovementOrder Detour, MovementOrder Resume, SimulationTick Until);
+
+public sealed partial class VehicleDockingService
+{
+    // Regular waits for a crossing, queue or dock end well before this. A unit that has not
+    // moved for this long is part of a circular wait the local traffic rules cannot see.
+    private const int StallTicks = 60 * FixedTickClock.DefaultTicksPerSecond;
+    private const int DetourTicks = 10 * FixedTickClock.DefaultTicksPerSecond;
+    private const int DetourDirections = 8;
+    private const int DetourCandidates = DetourDirections * 2;
+    private const float ParkingRingMeters = 12;
+    private readonly List<EntityId> _relieved = new();
+
+    // Moves a stalled unit to free ground nearby for a moment, then continues its journey.
+    // Every movement still passes the ordinary collision sweeps.
+    internal void RelieveStalledUnits(SimulationContext context)
+    {
+        var entities = context.Entities;
+        _relieved.Clear();
+        foreach (EntityId unit in entities.Query<GroundMovement, WorldTransform>(QueryIterationOrder.StableByEntityIndex))
+            // Engineers follow their construction jobs. Pulling them aside would delay the build order.
+            if (!entities.TryGetComponent(unit, out UnitIdentity identity) || identity.UnitId != UnitIds.CombatEngineer)
+                _relieved.Add(unit);
+        foreach (EntityId unit in _relieved)
+        {
+            if (entities.TryGetComponent(unit, out StalledUnitDetour detour))
+            {
+                ContinueDetour(context, unit, detour);
+                continue;
+            }
+            bool docking = entities.TryGetComponent(unit, out VehicleDockVisit visit);
+            // Trucks leaving a dock bumper to bumper can also hold each other in place.
+            bool departing = docking && visit.Generation == 0 && visit.Status == VehicleDockStatus.Exiting;
+            if (entities.HasComponent<VehicleQueueMotion>(unit) || docking && visit.Generation > 0 ||
+                !TacticalCommandUtilities.TryGetMovementIntent(context, unit, out MovementOrder order) ||
+                order.Kind != MovementOrderKind.Strategic && !departing && !IsLaggingInFormation(entities, unit, order) ||
+                !entities.TryGetComponent(unit, out GroundMovementState motion) || motion.Status == GroundMovementStatus.OutOfFuel ||
+                IsHeldByCombat(entities, unit))
+            {
+                if (entities.HasComponent<StalledUnit>(unit)) entities.RemoveComponent<StalledUnit>(unit);
+                continue;
+            }
+            Vector3 position = entities.GetComponent<WorldTransform>(unit).Position;
+            bool known = entities.TryGetComponent(unit, out StalledUnit stalled);
+            if (!known || VehicleDockPose.HorizontalDistanceSquared(position, stalled.Anchor) > 1)
+                Put(entities, unit, new StalledUnit(position, context.Tick, known &&
+                    VehicleDockPose.HorizontalDistanceSquared(position, stalled.Anchor) < 32 * 32 ? stalled.Attempts : 0));
+            else if (context.Tick.Value - stalled.Since.Value >= StallTicks)
+                BeginDetour(context, unit, order, stalled);
+        }
+    }
+
+    private void BeginDetour(SimulationContext context, EntityId unit, in MovementOrder order, in StalledUnit stalled)
+    {
+        var entities = context.Entities;
+        if (order.Kind == MovementOrderKind.FormationLocal)
+        {
+            // A comrade may be parked in front of its slot. Let the unit reach the shared destination on its own.
+            var journey = entities.GetComponent<MovementGroupOrder>(entities.GetComponent<MovementGroupMember>(unit).Group);
+            ClearFormationMembership(entities, unit);
+            StopDockMotion(entities, unit);
+            Put(entities, unit, new MovementOrder(journey.Issuer, journey.Destination, journey.SubmittedAtTick, context.Tick));
+            Put(entities, unit, stalled with { Since = context.Tick });
+            return;
+        }
+        var transform = entities.GetComponent<WorldTransform>(unit);
+        var movement = entities.GetComponent<GroundMovement>(unit);
+        float gap = transform.Scale.Z + movement.SeparationRadius + 1;
+        for (int step = 0; step < DetourCandidates; step++)
+        {
+            int index = (stalled.Attempts + step) % DetourCandidates;
+            float heading = index % DetourDirections * MathF.Tau / DetourDirections;
+            Vector3 target = transform.Position +
+                new Vector3(MathF.Sin(heading), 0, MathF.Cos(heading)) * (gap * (1.5f + index / DetourDirections));
+            if (!QueuePlaceClear(entities, EntityId.Invalid, unit, target, transform, heading) ||
+                !StaticQueueConnectionClear(entities, EntityId.Invalid, unit, transform.Position, target, transform, preserveRoad: false) ||
+                !DetourClearOfVehicles(entities, unit, transform, target, gap)) continue;
+            if (_terrain is not null && _terrain.TrySampleHeight(target.X, target.Z, out float height)) target.Y = height + movement.HeightOffset;
+            var detour = new MovementOrder(order.Issuer, target, context.Tick, context.Tick, MovementOrderKind.LocalApproach, heading);
+            StopDockMotion(entities, unit);
+            Put(entities, unit, detour);
+            Put(entities, unit, new StalledUnitDetour(detour, order, new(context.Tick.Value + DetourTicks)));
+            Put(entities, unit, stalled with { Since = context.Tick, Attempts = index + 1 });
+            return;
+        }
+        // Boxed in: only a parked neighbour stepping aside can help now.
+        Put(entities, unit, stalled with { Since = context.Tick, Attempts = DetourCandidates });
+    }
+
+    // Finds open ground nearby where a parked unit is in nobody's way.
+    internal bool TryFindParkingPlace(EntityRegistry entities, EntityId unit, Vector3 avoid, out Vector3 place)
+    {
+        var transform = entities.GetComponent<WorldTransform>(unit);
+        for (int ring = 1; ring <= 4; ring++)
+        for (int direction = 0; direction < DetourDirections; direction++)
+        {
+            float heading = direction * MathF.Tau / DetourDirections;
+            place = transform.Position + new Vector3(MathF.Sin(heading), 0, MathF.Cos(heading)) * (ring * ParkingRingMeters);
+            // Clearly away from the vehicle, so that the unit can also back out before it turns.
+            if (Vector3.Dot(place - transform.Position, avoid - transform.Position) <=
+                    -.5f * Vector3.Distance(place, transform.Position) * Vector3.Distance(avoid, transform.Position) &&
+                VehicleDockPose.HorizontalDistanceSquared(place, avoid) >= ParkingRingMeters * ParkingRingMeters &&
+                QueuePlaceClear(entities, EntityId.Invalid, unit, place, transform, heading) &&
+                ParkingPlaceFree(entities, unit, transform with { Position = place })) return true;
+        }
+        place = default;
+        return false;
+    }
+
+    // Makes a unit leave at once, even from inside the safety margin of the vehicle beside it.
+    internal static void StepAside(SimulationContext context, PlayerId owner, EntityId unit, Vector3 place)
+    {
+        var entities = context.Entities;
+        Vector3 travel = place - entities.GetComponent<WorldTransform>(unit).Position;
+        var detour = new MovementOrder(owner, place, context.Tick, context.Tick, MovementOrderKind.LocalApproach,
+            MathF.Atan2(travel.X, travel.Z));
+        var journey = new MovementOrder(owner, place, context.Tick, context.Tick);
+        StopDockMotion(entities, unit);
+        Put(entities, unit, detour);
+        Put(entities, unit, new StalledUnitDetour(detour, journey, new(context.Tick.Value + DetourTicks)));
+    }
+
+    private static bool ParkingPlaceFree(EntityRegistry entities, EntityId unit, in WorldTransform parked)
+    {
+        var bounds = VehicleBounds(parked);
+        foreach (EntityId visitor in entities.Query<VehicleDockVisit>())
+            if (entities.GetComponent<VehicleDockVisit>(visitor).Pose.IntersectsLane(bounds)) return false;
+        foreach (EntityId other in entities.Query<GroundMovement, WorldTransform>())
+            if (other != unit && VehicleDockPose.HorizontalDistanceSquared(parked.Position,
+                entities.GetComponent<WorldTransform>(other).Position) < ParkingRingMeters * ParkingRingMeters * .5f) return false;
+        return true;
+    }
+
+    private void ContinueDetour(SimulationContext context, EntityId unit, in StalledUnitDetour detour)
+    {
+        var entities = context.Entities;
+        bool moving = TacticalCommandUtilities.TryGetMovementIntent(context, unit, out MovementOrder current);
+        if (moving && current != detour.Detour)
+        {
+            // Escort duties repeat their order regularly. Only a different destination ends the detour.
+            if (current.Kind != MovementOrderKind.Strategic || current.Issuer != detour.Resume.Issuer ||
+                VehicleDockPose.HorizontalDistanceSquared(current.WorldTarget, detour.Resume.WorldTarget) > 16 * 16)
+            {
+                entities.RemoveComponent<StalledUnitDetour>(unit);
+                return;
+            }
+            StopDockMotion(entities, unit);
+            Put(entities, unit, detour.Detour);
+            Put(entities, unit, detour with { Resume = current });
+        }
+        if (context.Tick.Value < detour.Until.Value) return;
+        var resume = entities.GetComponent<StalledUnitDetour>(unit).Resume;
+        entities.RemoveComponent<StalledUnitDetour>(unit);
+        StopDockMotion(entities, unit);
+        // A neighbour may prevent turning towards this direction. Try the remaining ones at once.
+        if (entities.TryGetComponent(unit, out StalledUnit stalled) && stalled.Attempts < DetourCandidates &&
+            VehicleDockPose.HorizontalDistanceSquared(entities.GetComponent<WorldTransform>(unit).Position, stalled.Anchor) <= 1)
+        {
+            BeginDetour(context, unit, resume, stalled);
+            if (entities.HasComponent<StalledUnitDetour>(unit)) return;
+        }
+        // Dock departures, cargo and loading duties plan their own next leg.
+        if (resume.Kind == MovementOrderKind.Strategic && !entities.HasComponent<CargoTransportOrder>(unit) && !entities.HasComponent<SupplyLoadingOrder>(unit))
+        {
+            var renewed = resume with { SubmittedAtTick = context.Tick, AcceptedAtTick = context.Tick };
+            Put(entities, unit, renewed);
+            SupplyRescueTravel.RedirectOwnedOrder(context, unit, resume, renewed);
+        }
+    }
+
+    private static bool IsHeldByCombat(EntityRegistry entities, EntityId unit) =>
+        entities.TryGetComponent(unit, out TacticalMovementConstraint tactical) && !tactical.CanMove ||
+        entities.TryGetComponent(unit, out SuppressionMovementConstraint suppression) && !suppression.CanMove;
+
+    private static bool IsLaggingInFormation(EntityRegistry entities, EntityId unit, in MovementOrder order) =>
+        order.Kind == MovementOrderKind.FormationLocal &&
+        entities.TryGetComponent(unit, out MovementGroupMember member) && entities.IsAlive(member.Group) &&
+        entities.HasComponent<MovementGroupOrder>(member.Group) &&
+        VehicleDockPose.HorizontalDistanceSquared(entities.GetComponent<WorldTransform>(unit).Position, order.WorldTarget) > 4 * 4;
+
+    private static bool DetourClearOfVehicles(EntityRegistry entities, EntityId unit, in WorldTransform vehicle, Vector3 target, float gap)
+    {
+        Vector3 travel = target - vehicle.Position; travel.Y = 0;
+        float length = travel.Length();
+        Vector3 forward = travel / length;
+        foreach (EntityId other in entities.Query<GroundMovement, WorldTransform>())
+        {
+            if (other == unit) continue;
+            var obstacle = entities.GetComponent<WorldTransform>(other);
+            if (VehicleDockPose.HorizontalDistanceSquared(target, obstacle.Position) < gap * gap) return false;
+            Vector3 offset = obstacle.Position - vehicle.Position; offset.Y = 0;
+            float along = Vector3.Dot(offset, forward);
+            if (along <= 0 || along >= length) continue;
+            float across = (offset - forward * along).Length();
+            float clearance = vehicle.Scale.X * .5f + MathF.Sqrt(obstacle.Scale.X * obstacle.Scale.X + obstacle.Scale.Z * obstacle.Scale.Z) * .5f;
+            if (across < clearance) return false;
+        }
+        return true;
+    }
+}

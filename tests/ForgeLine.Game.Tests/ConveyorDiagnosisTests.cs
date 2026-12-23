@@ -34,7 +34,7 @@ public sealed class ConveyorDiagnosisTests
         EntityId source = fixture.AddStorage(new(41, 0, 80));
         EntityId destination = fixture.AddStorage(new(103, 0, 80));
         EntityId[] line = fixture.Connect(source, destination);
-        fixture.AddPolicy(destination, ResourceIds.Steel, 0, 10, 20);
+        fixture.AddPolicy(destination, ResourceIds.Steel, 0, 10, 10);
         fixture.Give(destination, ResourceIds.Steel, 10);
         fixture.Give(source, ResourceIds.Steel, 20);
         fixture.Step(80);

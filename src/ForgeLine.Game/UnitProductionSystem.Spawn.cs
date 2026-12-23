@@ -19,7 +19,12 @@ public sealed partial class UnitProductionSystem
         {
             if (bounds.Count == 4096) return false;
             var presence = entities.GetComponent<SpatialPresence>(entity);
-            bounds.Add(presence.CreateEntry(entity, entities.GetComponent<WorldTransform>(entity)).Bounds);
+            var occupant = entities.GetComponent<WorldTransform>(entity);
+            // Mobile extents are stored in the vehicle's own axes. A truck passing sideways
+            // reaches further than its unrotated box, and overlapping vehicles never separate.
+            bounds.Add(presence.Metadata.Mobility == SpatialMobility.Mobile
+                ? RotatedBounds(occupant, presence.HalfExtents)
+                : presence.CreateEntry(entity, occupant).Bounds);
         }
         Vector3 origin = transform.Position + Vector3.Transform(facility.SpawnOffset, transform.Rotation);
         float spacing = MathF.Max(8, MathF.Max(definition.VisualScale.X, definition.VisualScale.Z) + 2);
@@ -41,5 +46,14 @@ public sealed partial class UnitProductionSystem
             return true;
         }
         return false;
+    }
+
+    private static AxisAlignedBounds RotatedBounds(in WorldTransform transform, Vector3 half)
+    {
+        Vector3 x = Vector3.Abs(Vector3.Transform(Vector3.UnitX * half.X, transform.Rotation));
+        Vector3 y = Vector3.Abs(Vector3.Transform(Vector3.UnitY * half.Y, transform.Rotation));
+        Vector3 z = Vector3.Abs(Vector3.Transform(Vector3.UnitZ * half.Z, transform.Rotation));
+        Vector3 reach = x + y + z;
+        return new(transform.Position - reach, transform.Position + reach);
     }
 }

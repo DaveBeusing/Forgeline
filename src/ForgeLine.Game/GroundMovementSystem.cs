@@ -266,7 +266,7 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
         }
 
         if (entities.TryGetComponent(entity, out CargoConvoyMotionConstraint convoyHold) &&
-            convoyHold.Hold)
+            convoyHold.Hold && !entities.HasComponent<StalledUnitDetour>(entity))
         {
             var waiting = state with
             {
@@ -474,6 +474,12 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
             desiredSpeed,
             speedChange);
 
+        // Squads and tanks can turn on the spot. An arc could lead them into the vehicle they make way for.
+        if (entities.HasComponent<StalledUnitDetour>(entity) &&
+            !entities.HasComponent<CargoTransport>(entity) && !entities.HasComponent<SupplyTruck>(entity) &&
+            MathF.Abs(GroundMovementState.NormalizeAngle(desiredHeading - heading)) > MathF.PI / 6)
+            speed = 0;
+
         Vector3 candidate = GroundMovementStep.ClampArrival(
             position,
             position + forward * (speed * deltaSeconds),
@@ -549,6 +555,26 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
                     _navigationControl.TryApproveLegacyPose(context, entity, transform, checkedDeparture))
                 {
                     candidate = reverse; candidateTransform = checkedDeparture; heading = queueHeading;
+                    motionBlocked = false;
+                }
+            }
+        }
+        // A stalled truck next to an obstacle cannot turn on the spot. Roll straight ahead
+        // or back away, whichever is free, until it can.
+        if (motionBlocked && _navigationControl is not null && entities.HasComponent<StalledUnitDetour>(entity))
+        {
+            var ahead = new Vector3(MathF.Sin(state.HeadingRadians), 0, MathF.Cos(state.HeadingRadians)) *
+                (MathF.Min(1, maximumSpeed) * deltaSeconds);
+            if (Vector3.Dot(order.WorldTarget - position, ahead) < 0) ahead = -ahead;
+            for (int attempt = 0; attempt < 2 && motionBlocked; attempt++, ahead = -ahead)
+            {
+                Vector3 roll = position + ahead;
+                if (!TryApplyTerrain(ref roll, movement)) continue;
+                var departure = transform with { Position = roll };
+                if (!VehicleDockingService.BlocksStagingStep(entities, entity, transform, departure) &&
+                    _navigationControl.TryApproveLegacyPose(context, entity, transform, departure))
+                {
+                    candidate = roll; candidateTransform = departure; heading = state.HeadingRadians;
                     motionBlocked = false;
                 }
             }

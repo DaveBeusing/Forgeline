@@ -143,17 +143,17 @@ public sealed class RtsConveyorConstructionController
         {
             bool picked = _anchor.HasValue
                 ? _endpoints.TryPick(snapshot, issuer, camera, input.PointerPosition, width, height,
-                    scale, _firstEndpoint is { } first ? !first.Input : true,
-                    out ConveyorEndpoint selected, previous: previousSnap)
+                    scale, _firstEndpoint is { } start ? !start.Input : true,
+                    out ConveyorEndpoint routeEndpoint, previous: previousSnap)
                 : _endpoints.TryPickEither(snapshot, issuer, camera, input.PointerPosition, width, height,
-                    scale, out selected, previous: previousSnap,
+                    scale, out routeEndpoint, previous: previousSnap,
                     preferInputOnTie: input.IsKeyDown(PlatformKey.LeftShift) ||
                         input.IsKeyDown(PlatformKey.RightShift));
             if (picked)
             {
-                _snappedEndpoint = selected; _endpointTick = snapshot!.Tick;
-                target = selected.Position;
-                if (!_anchor.HasValue) Tier = selected.Tier;
+                _snappedEndpoint = routeEndpoint; _endpointTick = snapshot!.Tick;
+                target = routeEndpoint.Position;
+                if (!_anchor.HasValue) Tier = routeEndpoint.Tier;
             }
         }
         else if(Edit==ConveyorEdit.Build && Module is not (ConveyorModule.Route or ConveyorModule.Support or ConveyorModule.RaisedSupport) &&

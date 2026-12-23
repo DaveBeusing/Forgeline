@@ -60,7 +60,7 @@ public sealed class GraphicalFrontendViewTests
     [Fact]
     public void LoadingFailureIsTypedAndNeverFabricatesCompletedReadiness()
     {
-        var view = FrontendPresentationAdapter.Loading(new(FrontendLoadingPhase.Failed,"Cannot read save",1,4,"Failure"));
+        var view = FrontendPresentationAdapter.Loading(new(FrontendLoadingPhase.Failed,"Startup failed",1,4,"Cannot read save"));
         Assert.True(view.IsError); Assert.Equal(.25f,view.Progress); Assert.Equal("Cannot read save",view.Status);
     }
     [Fact]

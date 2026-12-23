@@ -190,6 +190,7 @@ public sealed class CargoTransportSystem : ISimulationSystem
         if (_executedTick == context.Tick.Value) return;
         _executedTick = context.Tick.Value;
         _docks.Cleanup(context.Entities);
+        _docks.RelieveStalledUnits(context);
         CleanupDestroyedTransports(context.Entities);
 
         _transportEntities.Clear();
@@ -734,7 +735,7 @@ public sealed class CargoTransportSystem : ISimulationSystem
             VehicleDockingService.RecordTransfer(context, entity, loadedVisit.Generation);
         if (dockRequired && loadedState.LoadedQuantity + QuantityEpsilon < order.RequestedQuantity &&
             _inventories.GetAddableQuantity(transport.CargoInventory, order.ResourceId, 1) > QuantityEpsilon &&
-            (hasAutomatedReservation ? automatedReservation.Quantity - loadQuantity : _inventories.GetAvailableQuantity(sourceInventory, order.ResourceId)) > QuantityEpsilon)
+            available - loadQuantity > QuantityEpsilon)
         {
             SetState(context.Entities, entity, loadedState);
             return;
@@ -1297,7 +1298,13 @@ public sealed class CargoTransportSystem : ISimulationSystem
 
         bool loadedBuildingAnchor = context.Entities.HasComponent<CompletedBuilding>(anchor.Entity) &&
             state.LoadedQuantity > QuantityEpsilon && !context.Entities.HasComponent<VehicleDockVisit>(entity);
-        if (!loadedBuildingAnchor && !IsSettledAtNode(
+        // A loaded truck already queued at its destination keeps that place. Driving
+        // back to the last road node would cross the dock lane without admission.
+        bool queuedForDelivery = state.LoadedQuantity > QuantityEpsilon &&
+            context.Entities.TryGetComponent(entity, out VehicleQueueEntry queued) &&
+            _network.TryGetNode(order.Destination, out LogisticsNode destination) && destination.Entity == queued.Building &&
+            (!context.Entities.TryGetComponent(entity, out VehicleDockVisit queuedVisit) || queuedVisit.Generation == 0);
+        if (!loadedBuildingAnchor && !queuedForDelivery && !IsSettledAtNode(
                 context.Entities,
                 entity,
                 anchor))
@@ -1450,6 +1457,7 @@ public sealed class CargoTransportSystem : ISimulationSystem
         in CargoTransport transport,
         in LogisticsNode node, bool requireDock = true)
     {
+        if (context.Entities.HasComponent<StalledUnitDetour>(entity)) return;
         if (!context.Entities.TryGetComponent(
                 entity,
                 out WorldTransform transportTransform) ||
