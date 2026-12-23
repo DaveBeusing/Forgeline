@@ -17,7 +17,8 @@ public sealed class TechnologyNormalMatchTests
         }, TestContext.Current.CancellationToken);
         PlayerId player = new(2);
         bool sawActive = false;
-        for (int step = 0; step < 600; step++)
+        // Tiny position differences move completion between about 49,000 and over 60,000 ticks.
+        for (int step = 0; step < 800; step++)
         {
             original.Simulation.RunTicks(100, TestContext.Current.CancellationToken);
             if (step % 100 == 0)

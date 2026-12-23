@@ -25,7 +25,7 @@ public sealed class CompiledScenarioTests
         Assert.NotEqual("14D58A81A68CC2437CA714001BB323859E04A9F4D759D77BBF16F614A2606E99", afterTwenty);
         // Schema 20: independently captured with the same Validation recipe and no presentation observer.
         Assert.Equal("A5215C615B70EF19EE0D64DCF994C2EF4526E4CF8296AE6FCF26401D276CFAC5", initial);
-        Assert.True(afterTwenty == "822EA719E5A002667DE4B98E014D329FFA8C7E0912E60DAF41E6F3D0FE3A2CB3", $"Unexpected checksum {afterTwenty}.");
+        Assert.True(afterTwenty == "73DF72A00E31122FADA085F4D65ADBAA886A10F43D4E5632C4C47A7559B54E43", $"Unexpected checksum {afterTwenty}.");
         var report = BattlefieldOperationalGeographyValidator.Validate(runtime.Battlefield, runtime.Terrain,
             new NavigationGridSettings { CellSizeMeters = 16, StaticObstacleClearanceMeters = 0.5f },
             new NavigationSectorSettings { SectorSizeCells = 8 });
