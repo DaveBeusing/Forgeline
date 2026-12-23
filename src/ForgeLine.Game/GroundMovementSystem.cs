@@ -474,6 +474,12 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
             desiredSpeed,
             speedChange);
 
+        // Squads and tanks can turn on the spot. An arc could lead them into the vehicle they make way for.
+        if (entities.HasComponent<StalledUnitDetour>(entity) &&
+            !entities.HasComponent<CargoTransport>(entity) && !entities.HasComponent<SupplyTruck>(entity) &&
+            MathF.Abs(GroundMovementState.NormalizeAngle(desiredHeading - heading)) > MathF.PI / 6)
+            speed = 0;
+
         Vector3 candidate = GroundMovementStep.ClampArrival(
             position,
             position + forward * (speed * deltaSeconds),

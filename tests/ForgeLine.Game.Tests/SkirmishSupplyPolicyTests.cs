@@ -216,6 +216,33 @@ public sealed class SkirmishSupplyPolicyTests
     }
 
     [Theory]
+    [InlineData(3, 1, true)]
+    [InlineData(5, 1, true)]
+    [InlineData(5, 0, false)]
+    [InlineData(20, 1, false)]
+    public void ParkedSquadMakesWayForAVehicleItHoldsUp(float distance, int attempts, bool moves)
+    {
+        using var scenario = CentralDivideScenario.Create(CentralDivideScenario.CreateSettings(MatchScenarioProfile.Validation));
+        var entities = scenario.Simulation.Entities;
+        var side = scenario.GetBase(new PlayerId(1));
+        Vector3 position = entities.GetComponent<WorldTransform>(side.CommandCore).Position + new Vector3(200, 0, 100);
+        var catalog = DirectorateContent.CreateUnitCatalog();
+        EntityId squad = scenario.UnitFactory.Create(catalog[UnitIds.RifleSquad], position + Vector3.UnitX * distance, side.Player);
+        EntityId truck = scenario.UnitFactory.Create(catalog[UnitIds.CargoTruck], position, side.Player);
+        scenario.Simulation.SubmitCommand(new HoldPositionCommand(side.Player, [squad], scenario.Simulation.CurrentTick),
+            scenario.Simulation.CurrentTick.Next());
+        scenario.Simulation.RunTicks(300, TestContext.Current.CancellationToken);
+        Vector3 parked = entities.GetComponent<WorldTransform>(squad).Position;
+
+        Vector3 anchor = entities.GetComponent<WorldTransform>(truck).Position;
+        entities.AddComponent(truck, new StalledUnit(anchor, SimulationTick.Zero, attempts));
+        for (int tick = 0; tick < 300; tick++) scenario.Simulation.AdvanceOneTick();
+
+        float moved = Vector3.Distance(parked, entities.GetComponent<WorldTransform>(squad).Position);
+        Assert.True(moves ? moved > 8 : moved < 1, $"moved={moved}");
+    }
+
+    [Theory]
     [InlineData(700, 1.0, false)]
     [InlineData(700, 0.8, false)]
     [InlineData(700, 1.0, true)]

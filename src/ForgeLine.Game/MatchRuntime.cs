@@ -640,7 +640,7 @@ public sealed class MatchRuntime : IDisposable
                 buildingPlacement,
                 intelligence,
                 battlefield,
-                configurations, navigation, weapons, technologyDefinitions, artilleryWeapons)
+                configurations, navigation, weapons, technologyDefinitions, artilleryWeapons, docking)
             {
                 DebugCaptureEnabled =
                     runtimeSettings.EnableDebugCapture

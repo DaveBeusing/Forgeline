@@ -17,6 +17,7 @@ public sealed partial class VehicleDockingService
     private const int DetourTicks = 10 * FixedTickClock.DefaultTicksPerSecond;
     private const int DetourDirections = 8;
     private const int DetourCandidates = DetourDirections * 2;
+    private const float ParkingRingMeters = 12;
     private readonly List<EntityId> _relieved = new();
 
     // Moves a stalled unit to free ground nearby for a moment, then continues its journey.
@@ -91,7 +92,52 @@ public sealed partial class VehicleDockingService
             Put(entities, unit, stalled with { Since = context.Tick, Attempts = index + 1 });
             return;
         }
-        Put(entities, unit, stalled with { Since = context.Tick });
+        // Boxed in: only a parked neighbour stepping aside can help now.
+        Put(entities, unit, stalled with { Since = context.Tick, Attempts = DetourCandidates });
+    }
+
+    // Finds open ground nearby where a parked unit is in nobody's way.
+    internal bool TryFindParkingPlace(EntityRegistry entities, EntityId unit, Vector3 avoid, out Vector3 place)
+    {
+        var transform = entities.GetComponent<WorldTransform>(unit);
+        for (int ring = 1; ring <= 4; ring++)
+        for (int direction = 0; direction < DetourDirections; direction++)
+        {
+            float heading = direction * MathF.Tau / DetourDirections;
+            place = transform.Position + new Vector3(MathF.Sin(heading), 0, MathF.Cos(heading)) * (ring * ParkingRingMeters);
+            // Clearly away from the vehicle, so that the unit can also back out before it turns.
+            if (Vector3.Dot(place - transform.Position, avoid - transform.Position) <=
+                    -.5f * Vector3.Distance(place, transform.Position) * Vector3.Distance(avoid, transform.Position) &&
+                VehicleDockPose.HorizontalDistanceSquared(place, avoid) >= ParkingRingMeters * ParkingRingMeters &&
+                QueuePlaceClear(entities, EntityId.Invalid, unit, place, transform, heading) &&
+                ParkingPlaceFree(entities, unit, transform with { Position = place })) return true;
+        }
+        place = default;
+        return false;
+    }
+
+    // Makes a unit leave at once, even from inside the safety margin of the vehicle beside it.
+    internal static void StepAside(SimulationContext context, PlayerId owner, EntityId unit, Vector3 place)
+    {
+        var entities = context.Entities;
+        Vector3 travel = place - entities.GetComponent<WorldTransform>(unit).Position;
+        var detour = new MovementOrder(owner, place, context.Tick, context.Tick, MovementOrderKind.LocalApproach,
+            MathF.Atan2(travel.X, travel.Z));
+        var journey = new MovementOrder(owner, place, context.Tick, context.Tick);
+        StopDockMotion(entities, unit);
+        Put(entities, unit, detour);
+        Put(entities, unit, new StalledUnitDetour(detour, journey, new(context.Tick.Value + DetourTicks)));
+    }
+
+    private static bool ParkingPlaceFree(EntityRegistry entities, EntityId unit, in WorldTransform parked)
+    {
+        var bounds = VehicleBounds(parked);
+        foreach (EntityId visitor in entities.Query<VehicleDockVisit>())
+            if (entities.GetComponent<VehicleDockVisit>(visitor).Pose.IntersectsLane(bounds)) return false;
+        foreach (EntityId other in entities.Query<GroundMovement, WorldTransform>())
+            if (other != unit && VehicleDockPose.HorizontalDistanceSquared(parked.Position,
+                entities.GetComponent<WorldTransform>(other).Position) < ParkingRingMeters * ParkingRingMeters * .5f) return false;
+        return true;
     }
 
     private void ContinueDetour(SimulationContext context, EntityId unit, in StalledUnitDetour detour)

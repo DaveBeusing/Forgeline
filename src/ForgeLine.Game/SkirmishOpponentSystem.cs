@@ -82,9 +82,11 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         HierarchicalNavigationSystem? navigation = null,
         WeaponCatalog? weapons = null,
         TechnologyDefinitionCatalog? technologies = null,
-        ArtilleryWeaponCatalog? artillery = null)
+        ArtilleryWeaponCatalog? artillery = null,
+        VehicleDockingService? docking = null)
     {
         _artilleryWeapons = artillery;
+        _docking = docking;
         _buildings = buildings ??
             throw new ArgumentNullException(nameof(buildings));
         _units = units ??
@@ -266,6 +268,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             configuration,
             _raids is not null && configuration.Raids.Enabled);
         ClearIdleDockObstruction(context, controller, owned);
+        ClearParkedGuard(context, controller, owned);
         EnsureEconomyPolicies(
             context,
             controller,

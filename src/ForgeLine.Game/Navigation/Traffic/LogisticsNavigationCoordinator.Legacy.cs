@@ -32,6 +32,9 @@ internal sealed partial class LogisticsNavigationCoordinator
         if (!_legacyComplete || _legacyWork >= Limits.WorkPerTick ||
             !NavigationMotionCapture.TryCaptureVehicle(context.Entities, entity, _movementOptions, out var vehicle) ||
             VehicleDockingService.BlocksStagingStep(context.Entities, entity, start, end)) return false;
+        // A stalled truck can already stand inside the safety margin. Only its real body limits the way out.
+        if (context.Entities.HasComponent<StalledUnitDetour>(entity))
+            vehicle = vehicle with { Profile = vehicle.Profile with { ClearanceMeters = 0 } };
         EnsureWorld();
         var physical = CapturePhysical(context, _snapshot!, Limits.WorkPerTick - _legacyWork);
         _legacyWork += physical.Work;
