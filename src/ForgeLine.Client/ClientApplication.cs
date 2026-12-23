@@ -803,7 +803,8 @@ internal sealed class ClientApplication
                 {
                     _settings = PausedSettingsController.LiveSettings(_settings, applied);
                     presentationInteraction.SetNotificationPreferences(_settings.Notifications);
-                    camera.ConfigureControls(_settings.EdgeScrollEnabled, _settings.CameraPanSpeedMultiplier);
+                    camera.ConfigureControls(_settings.EdgeScrollEnabled, _settings.CameraPanSpeedMultiplier,
+                        _settings.ZoomToPointerEnabled, _settings.CameraSmoothingTimeSeconds);
                 }
             }
 
@@ -1407,7 +1408,7 @@ internal sealed class ClientApplication
                 memberFocusSelection.SetSingle(alertResult.Target);
                 if (RtsCameraFocusController.TryGroup(inputSnapshot, LocalPlayer, memberFocusSelection, out Vector3 alertTarget))
                 {
-                    camera.CenterOn(alertTarget);
+                    camera.GlideTo(alertTarget);
                     selectionController.Selection.SetSingle(alertResult.Target);
                     presentationInteraction.SetSelection(selectionController.Selection.Entities);
                     selectionController.CancelPointerInteraction();
@@ -1471,7 +1472,7 @@ internal sealed class ClientApplication
                 memberFocusSelection.SetSingle(operationsResult.Navigate);
                 if (RtsCameraFocusController.TryGroup(inputSnapshot, LocalPlayer, memberFocusSelection, out Vector3 operationsTarget))
                 {
-                    camera.CenterOn(operationsTarget);
+                    camera.GlideTo(operationsTarget);
                     selectionController.CancelPointerInteraction();
                     minimapInteraction.Reset();
                     if (operationsResult.Controls != PlayerActionPanelMode.Closed || operationsResult.BeginRally)
@@ -1504,7 +1505,7 @@ internal sealed class ClientApplication
                 if (inputSnapshot is not null && RtsCameraFocusController.TryGroup(inputSnapshot, LocalPlayer,
                     cardResult.FocusSelection ? selectionController.Selection : memberFocusSelection, out Vector3 focusTarget))
                 {
-                    camera.CenterOn(focusTarget);
+                    camera.GlideTo(focusTarget);
                     selectionController.CancelPointerInteraction();
                     minimapInteraction.Reset();
                 }
@@ -1587,22 +1588,24 @@ internal sealed class ClientApplication
                 presentationInteraction.SetStrategicOverlay(informationLayer.OverlayMode);
             }
 
+            // A captured keyboard stops camera input, but motion already started still finishes.
+            RtsCameraInputFrame cameraInput = default;
             if (!hudInteraction.KeyboardCaptured)
             {
                 // The active placement or paginated ring owns only Q/E. Other
                 // stored camera rotation bindings must remain functional.
                 bool contextOwnsQe = buildingPlacementController.IsActive ||
                     actionPanel.OwnsRadialPaging(inputSnapshot?.PlayerActions);
-                RtsCameraInputFrame cameraInput =
+                cameraInput =
                     actionMapper.Map(inputState, hudInteraction.PointerCaptured,
                         contextOwnsQe: contextOwnsQe);
-
-                camera.Update(
-                    cameraInput,
-                    cameraDeltaSeconds,
-                    window.ClientSize.Width,
-                    window.ClientSize.Height);
             }
+
+            camera.Update(
+                cameraInput,
+                cameraDeltaSeconds,
+                window.ClientSize.Width,
+                window.ClientSize.Height);
 
             _ = renderWorld.Update(
                 snapshotBuffer);

@@ -442,7 +442,7 @@ public sealed class RtsMinimapInteractionController
                 hasWorldTarget)
             {
                 _cameraDragging = true;
-                camera.CenterOn(
+                camera.GlideTo(
                     worldTarget);
             }
             else if (_cameraDragging &&
@@ -450,7 +450,7 @@ public sealed class RtsMinimapInteractionController
                      pointerInMap &&
                      hasWorldTarget)
             {
-                camera.CenterOn(
+                camera.GlideTo(
                     worldTarget);
             }
 

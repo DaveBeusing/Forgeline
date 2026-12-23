@@ -40,6 +40,12 @@ public sealed record RtsCameraSettings
 
     public float ZoomFactorPerStep { get; init; } = 0.88f;
 
+    /// <summary>Keep the ground point under the pointer fixed while zooming in either direction.</summary>
+    public bool ZoomToPointerEnabled { get; init; }
+
+    /// <summary>Time constant of camera easing in seconds. Zero applies every change immediately.</summary>
+    public float SmoothingTimeSeconds { get; init; }
+
     public float DragPanUnitsPerPixelAtReferenceDistance { get; init; } = 0.11f;
 
     public bool EdgeScrollEnabled { get; init; } = true;
@@ -85,6 +91,11 @@ public sealed record RtsCameraSettings
             !float.IsFinite(VerticalFieldOfViewRadians))
         {
             throw new ArgumentOutOfRangeException(nameof(VerticalFieldOfViewRadians));
+        }
+
+        if (!float.IsFinite(SmoothingTimeSeconds) || SmoothingTimeSeconds is < 0.0f or > 1.0f)
+        {
+            throw new ArgumentOutOfRangeException(nameof(SmoothingTimeSeconds));
         }
 
         RequirePositive(NearPlane, nameof(NearPlane));

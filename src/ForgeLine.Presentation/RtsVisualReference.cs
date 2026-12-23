@@ -21,6 +21,7 @@ public static class RtsVisualReference
     public const float CloseDistance = 120.0f;
     public const float NormalDistance = 420.0f;
     public const float StrategicDistance = 1000.0f;
+    public const float GameplaySmoothingTimeSeconds = 0.08f;
 
     public static IReadOnlyList<RtsReferenceDisplay> Displays { get; } =
         Array.AsReadOnly<RtsReferenceDisplay>([

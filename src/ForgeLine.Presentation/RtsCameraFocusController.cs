@@ -36,12 +36,12 @@ public sealed class RtsCameraFocusController(PlayerId player)
             input.IsKeyDown(PlatformKey.LeftShift) || input.IsKeyDown(PlatformKey.RightShift);
         if (home && !modified && !GameplayBindingRegistry.UsesCamera(bindings, focusKey) && TryHome(snapshot, player, out Vector3 target))
         {
-            camera.CenterOn(target);
+            camera.GlideTo(target);
             Feedback = "CAMERA FOCUSED ON HOME BASE";
         }
         else if (focusGroup && TryGroup(snapshot, player, groupSelection, out target))
         {
-            camera.CenterOn(target);
+            camera.GlideTo(target);
             Feedback = "CAMERA FOCUSED ON CONTROL GROUP";
         }
         else return false;
