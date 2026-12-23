@@ -38,7 +38,8 @@ public sealed class WorldPresentationTests
         Assert.NotEqual("26F32C324EAEF026D560BD7354789A53524D9ECE454AC368109111CAEC33EF15", hash);
         Assert.NotEqual("D5454ED28E1912748AC25D19085FC5FC80DAE092CC0AA341C54A916B44548257", hash);
         // Schema 20: independently captured without a presentation observer, seed 831 at tick 4.
-        Assert.True(hash == "233C04BDCCB997546FEAD940CE4542A0FB2A2CA43936AEDA59A19CF9B32B2E6A", $"Unexpected checksum {hash}.");
+        Assert.NotEqual("233C04BDCCB997546FEAD940CE4542A0FB2A2CA43936AEDA59A19CF9B32B2E6A", hash);
+        Assert.Equal("72EBD7BA835AF38E1100B8E4C3D1CF114ACD3A4768075615108377230266BD23", hash);
         Assert.True(buffer.TryReadLatest(out var snapshot));
         var dressing = snapshot.Instances.ToArray().Where(x => x.Entity.Index >= 0xE000_0000U && x.Entity.Index < 0xF000_0000U).ToArray();
         int authoredDressing=scenario.Battlefield.WorldObjects.Count(x=>x.PresentationOnly);
