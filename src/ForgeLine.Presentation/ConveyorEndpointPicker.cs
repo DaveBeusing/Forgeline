@@ -18,6 +18,7 @@ internal sealed class ConveyorEndpointPicker
     private readonly Dictionary<EntityId, RenderInstance> _visible = new();
     private readonly List<ConveyorSnapSelector.Candidate> _candidates = new();
     internal ConveyorSnapFailure LastFailure { get; private set; }
+    private bool _pickedBody;
     internal void ResetFailure() => LastFailure = ConveyorSnapFailure.None;
 
     internal bool TryPick(PresentationSnapshot? snapshot, PlayerId player, RtsCamera camera,
@@ -28,6 +29,7 @@ internal sealed class ConveyorEndpointPicker
         _visible.Clear();
         _candidates.Clear();
         LastFailure = ConveyorSnapFailure.None;
+        _pickedBody = false;
         if (width <= 0 || height <= 0 || !float.IsFinite(pointer.X) || !float.IsFinite(pointer.Y) ||
             snapshot is not { SessionId.IsSpecified: true, PlayerExperience: { IsMatchComplete: false } experience,
                 Conveyors: { } network } || network.Tick != snapshot.Tick || experience.Tick != snapshot.Tick ||
@@ -125,6 +127,7 @@ internal sealed class ConveyorEndpointPicker
             }
             if (!bodyFound) return false;
             endpoint = bodyEndpoint;
+            _pickedBody = true;
         }
         string materials = network.BeltMaterials;
         int allowedMask = -1;
@@ -152,9 +155,11 @@ internal sealed class ConveyorEndpointPicker
         bool outputFound = TryPick(snapshot, player, camera, pointer, width, height, scale,
             false, out ConveyorEndpoint output, previous: previous);
         ConveyorSnapFailure outputFailure = LastFailure;
+        bool bodyPicked = _pickedBody;
         bool inputFound = TryPick(snapshot, player, camera, pointer, width, height, scale,
             true, out ConveyorEndpoint input, previous: previous);
         ConveyorSnapFailure inputFailure = LastFailure;
+        bodyPicked &= _pickedBody;
 
         // An ambiguous or occupied physical position must not silently switch role.
         if (outputFailure is ConveyorSnapFailure.Ambiguous or ConveyorSnapFailure.Blocked ||
@@ -174,10 +179,11 @@ internal sealed class ConveyorEndpointPicker
             float inputDistance = Vector2.DistanceSquared(pointer,
                 camera.WorldToScreen(input.Position + Vector3.UnitY * CarrierHeight, width, height).Position);
             // Both roles at one adaptable position remain one exclusive physical
-            // socket. Output is the backward-compatible default for that tie.
-            endpoint = inputDistance < outputDistance ||
-                preferInputOnTie && MathF.Abs(inputDistance - outputDistance) <= .25f
-                ? input : output;
+            // socket, and a click on a building body names no socket at all.
+            // Output is the backward-compatible default for both ties.
+            bool tie = bodyPicked && input.Building == output.Building ||
+                MathF.Abs(inputDistance - outputDistance) <= .25f;
+            endpoint = (tie ? preferInputOnTie : inputDistance < outputDistance) ? input : output;
         }
         else if (outputFound) endpoint = output;
         else if (inputFound) endpoint = input;
