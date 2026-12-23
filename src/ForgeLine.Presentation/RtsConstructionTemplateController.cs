@@ -68,7 +68,7 @@ public sealed class RtsConstructionTemplateController
             if (input.WasKeyPressed(PlatformKey.Q)) _orientation = (BuildingOrientation)(((int)_orientation + 3) % 4);
             if (input.WasKeyPressed(PlatformKey.E)) _orientation = (BuildingOrientation)(((int)_orientation + 1) % 4);
             if (!input.HasPointerPosition || !camera.TryScreenPointToWorldOnHorizontalPlane(input.PointerPosition,
-                camera.Target.Y, width, height, out Vector3 target) || !terrain.TrySampleHeight(target.X, target.Z, out float ground))
+                camera.GroundHeight, width, height, out Vector3 target) || !terrain.TrySampleHeight(target.X, target.Z, out float ground))
             { Current = false; Preview = null; interaction.SetTemplateRequest(null); return; }
             _anchor = ConstructionGrid.Snap(target with { Y = ground });
         }

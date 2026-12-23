@@ -13,7 +13,7 @@ internal static class RtsMinimapCameraFootprint
         for (int corner=0;corner<4;corner++)
         {
             Vector2 screen = new(corner is 1 or 2 ? width : 0,corner is 2 or 3 ? height : 0);
-            if (!camera.TryScreenPointToWorldOnHorizontalPlane(screen,camera.Target.Y,width,height,out var world)) return false;
+            if (!camera.TryScreenPointToWorldOnHorizontalPlane(screen,camera.GroundHeight,width,height,out var world)) return false;
             Vector2 p = RtsMinimapModelBuilder.NormalizeWorldPosition(world,bounds);
             output[corner] = new(map.X+p.X*map.Width,map.Y+(1-p.Y)*map.Height);
         }
