@@ -151,7 +151,7 @@ internal sealed partial class D3D12GraphicsDevice
         Matrix4x4 matrix = frame.ViewProjection;
         MemoryMarshal.Cast<float, Matrix4x4>(data[..16])[0] = matrix;
         data[16] = frame.Center.X; data[17] = frame.Center.Y; data[18] = frame.Center.Z; data[19] = frame.Radius;
-        data[20] = _directionalShadows.Resolution; data[21] = frame.DepthRange; data[22] = frame.ContactStrength; data[23] = 1;
+        data[20] = _directionalShadows.Resolution; data[21] = frame.DepthRange; data[22] = frame.ContactStrength; data[23] = frame.Strength;
         _shadowConstants![_frameIndex].SetData<float>(data);
         RecordCaptureInput(MemoryMarshal.AsBytes(data));
         if (_shadowQueries is not null)

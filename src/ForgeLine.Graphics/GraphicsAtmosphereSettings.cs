@@ -15,6 +15,18 @@ public readonly record struct GraphicsAtmosphereSettings(
     public static GraphicsAtmosphereSettings Default => new(AtmosphereQuality.Disabled,
         new(0.58f, 0.66f, 0.76f), 0.0012f, 100, 0, 0.02f, 0.5f, 0.75f);
 
+    /// <summary>
+    /// Density for one zoom distance. Beyond the tactical range it falls with the distance, so
+    /// the map keeps the haze it has there instead of disappearing behind it.
+    /// </summary>
+    public float EffectiveDensity(float cameraDistance)
+    {
+        const float TacticalRange = 1200;
+        float compensation = Math.Clamp(420 / cameraDistance, 0.35f, 2);
+        float density = Density * float.Lerp(1, compensation, ZoomCompensation);
+        return cameraDistance > TacticalRange ? density * (TacticalRange / cameraDistance) : density;
+    }
+
     public void Validate()
     {
         if (!Enum.IsDefined(Quality)) throw new ArgumentOutOfRangeException(nameof(Quality));
