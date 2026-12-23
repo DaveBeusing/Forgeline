@@ -152,10 +152,12 @@ public sealed class SkirmishSupplyPolicyTests
     }
 
     [Theory]
-    [InlineData(4, 0.95, false)]
-    [InlineData(8, 0.5, false)]
-    [InlineData(8, 0.95, true)]
-    public void SquadsLeaveHomeTogetherWithFullTanks(int squadCount, double fuelShare, bool leaving)
+    [InlineData(true, 4, 0.95, false)]
+    [InlineData(true, 8, 0.5, false)]
+    [InlineData(true, 8, 0.95, true)]
+    [InlineData(false, 8, 0.5, true)]
+    public void SquadsLeaveHomeTogetherWithFullTanksAfterTheOpeningAttack(
+        bool opened, int squadCount, double fuelShare, bool leaving)
     {
         using var scenario = CentralDivideScenario.Create(CentralDivideScenario.CreateSettings(MatchScenarioProfile.Validation));
         var entities = scenario.Simulation.Entities;
@@ -177,6 +179,9 @@ public sealed class SkirmishSupplyPolicyTests
         SupplyTruck truck = entities.GetComponent<SupplyTruck>(provider);
         Assert.True(scenario.Inventories.Add(truck.InventoryId, ResourceIds.Fuel, truck.FuelTarget).Succeeded);
         Assert.True(scenario.Inventories.Add(truck.InventoryId, ResourceIds.Ammunition, truck.AmmunitionTarget).Succeeded);
+        foreach (EntityId controller in entities.Query<SkirmishOpponentState>())
+            entities.SetComponent(controller, entities.GetComponent<SkirmishOpponentState>(controller) with
+                { DeepOffensiveCommitted = opened });
 
         scenario.Simulation.RunTicks(12, TestContext.Current.CancellationToken);
 

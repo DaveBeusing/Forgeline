@@ -1798,13 +1798,14 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             attackers,
             protectedReconScout);
 
+        bool opening = !state.DeepOffensiveCommitted;
         if (configuration.Aggression >= 0.70)
         {
             state = state with { DeepOffensiveCommitted = true };
             owned.DeepOffensiveCommitted = true;
         }
 
-        attackers = SelectDepartingUnits(context, controller, owned, attackers, configuration);
+        attackers = SelectDepartingUnits(context, controller, owned, attackers, configuration, opening);
         attackers = DirectArtillery(context, controller, intelligence, attackers);
         if (attackers.Length == 0)
         {
@@ -2799,12 +2800,12 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
     private void ClearIdleDockObstruction(SimulationContext context,
         SkirmishOpponentController controller, OwnedState owned)
     {
-        // A guard can obstruct admission before the bay obtains a reservation.
+        // A guard can obstruct admission before the bay obtains a reservation, or hold up a departure.
         // Inspect at most 32 owned visits and 32 idle guards; issue one ordinary order.
         for (int visitIndex = 0; visitIndex < Math.Min(32, owned.Units.Count); visitIndex++)
         {
             if (!context.Entities.TryGetComponent(owned.Units[visitIndex], out VehicleDockVisit visit) ||
-                visit.Reason != VehicleDockBlockReason.Obstructed ||
+                visit.Reason is not (VehicleDockBlockReason.Obstructed or VehicleDockBlockReason.ExitBlocked) ||
                 !context.Entities.TryGetComponent(visit.Building, out CompletedBuilding building) ||
                 building.Owner != controller.Player) continue;
             for (int index = 0; index < Math.Min(32, owned.CombatUnits.Count); index++)

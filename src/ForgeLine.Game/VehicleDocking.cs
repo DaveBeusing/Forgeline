@@ -511,7 +511,7 @@ public sealed partial class VehicleDockingService
             }
             departureOwner = slot.Owner;
             Vector3 departureFrom = entities.GetComponent<WorldTransform>(truck).Position;
-            if (!LaneClear(entities, visit.Building, truck, visit.Pose, departureFrom, visit.ExitTurning ? outward : forward))
+            if (!LaneClear(entities, visit.Building, truck, visit.Pose, departureFrom, visit.ExitTurning ? outward : null))
             {
                 StopDockMotion(entities, truck);
                 Put(entities, truck, visit with { Status = VehicleDockStatus.Exiting, Reason = VehicleDockBlockReason.ExitBlocked });
@@ -842,6 +842,12 @@ public sealed partial class VehicleDockingService
                     float maximumAlong = Vector3.Dot(obstacle.Center - departing, travel) +
                         MathF.Abs(travel.X) * obstacle.Extents.X + MathF.Abs(travel.Z) * obstacle.Extents.Z;
                     if (maximumAlong < 0) continue;
+                    // A turning owner has already left the dock. Its body sweeps a circle
+                    // around the exit, so whatever is parked further back in the lane is clear.
+                    Vector3 ahead = new(MathF.Sin(pose.Heading), 0, MathF.Cos(pose.Heading));
+                    float reach = MathF.Sqrt(pose.HalfLength * pose.HalfLength + pose.HalfWidth * pose.HalfWidth);
+                    if (departureDirection.HasValue && Vector3.Dot(obstacle.Center - departing, ahead) +
+                        MathF.Abs(ahead.X) * obstacle.Extents.X + MathF.Abs(ahead.Z) * obstacle.Extents.Z < -reach) continue;
                 }
                 if (pose.IntersectsLane(obstacle)) return false;
             }

@@ -35,9 +35,11 @@ public sealed partial class SkirmishOpponentSystem
         SkirmishOpponentController controller,
         OwnedState owned,
         EntityId[] units,
-        SkirmishOpponentConfiguration configuration)
+        SkirmishOpponentConfiguration configuration,
+        bool opening)
     {
-        if (!owned.DeepOffensiveCommitted) return units;
+        // The opening attack meets few defenders. Waiting would only cost its surprise.
+        if (opening || !owned.DeepOffensiveCommitted) return units;
 
         EntityId[] waiting = units.Where(unit => IsAssembling(context, controller, owned, unit)).ToArray();
         if (waiting.Length == 0) return units;

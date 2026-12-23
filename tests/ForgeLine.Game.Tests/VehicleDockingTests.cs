@@ -339,9 +339,10 @@ public sealed class VehicleDockingTests
     }
 
     [Theory]
-    [InlineData(-3f, false)]
-    [InlineData(2f, true)]
-    public void ATurnedOutTruckOnlyWaitsForObstaclesOnItsOutwardLeg(float across, bool blocks)
+    [InlineData(1.5f, -3f, false)]
+    [InlineData(1.5f, 2f, true)]
+    [InlineData(-12f, 2f, false)]
+    public void ATurnedOutTruckOnlyWaitsForObstaclesOnItsOutwardLeg(float along, float across, bool blocks)
     {
         var spatial = new SpatialGridIndex();
         var fixture = new Fixture(new VehicleDockingService(spatial: spatial));
@@ -353,9 +354,9 @@ public sealed class VehicleDockingTests
             entities.SetComponent(fixture.Truck, visit with
             { Status = VehicleDockStatus.Exiting, LaneEntered = true, ExitTurning = true });
             fixture.SetTruck(corner + Vector3.UnitZ * 1.2f, 0, 0);
-            // The squad stands slightly further along the dock heading than the truck.
+            // The squad stands slightly further along the dock heading than the truck, or back in the lane.
             var squad = entities.CreateEntity();
-            var transform = new WorldTransform(corner + new Vector3(1.5f, 0, across), Quaternion.Identity, new(1.8f));
+            var transform = new WorldTransform(corner + new Vector3(along, 0, across), Quaternion.Identity, new(1.8f));
             var presence = new SpatialPresence(transform.Scale * .5f, new(1, 0, SpatialMobility.Mobile));
             entities.AddComponent(squad, transform);
             entities.AddComponent(squad, presence);
