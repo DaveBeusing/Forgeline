@@ -262,6 +262,8 @@ internal static class FrontendPresentationAdapter
                 new(GraphicsSettingsText.Get("ResetAccessibility"), "RESET DRAFT", IsFocused: focused == FrontendSettingsField.ResetAccessibility, CanDecrease: true, CanIncrease: true),
                 new(GraphicsSettingsText.Get("NotificationMode"), settings.Notifications.Mode.ToString().ToUpperInvariant(), IsFocused: focused == FrontendSettingsField.NotificationMode, CanDecrease: true, CanIncrease: true),
                 new(GraphicsSettingsText.Get("InformationalAlerts"), settings.Notifications.ShowInformational ? "ON" : "OFF", IsFocused: focused == FrontendSettingsField.InformationalAlerts, CanDecrease: true, CanIncrease: true),
+                new(GraphicsSettingsText.Get("ZoomToPointer"), settings.ZoomToPointerEnabled ? "ON" : "OFF", IsFocused: focused == FrontendSettingsField.ZoomToPointer, CanDecrease: true, CanIncrease: true),
+                new(GraphicsSettingsText.Get("CameraSmoothing"), settings.CameraSmoothingEnabled ? "ON" : "OFF", IsFocused: focused == FrontendSettingsField.CameraSmoothing, CanDecrease: true, CanIncrease: true),
             };
         interaction ??= new SettingsInteractionModel();
         foreach (var settingField in Enum.GetValues<FrontendSettingsField>())
@@ -269,6 +271,7 @@ internal static class FrontendPresentationAdapter
             var kind = settingField switch
             {
                 FrontendSettingsField.BorderlessFullscreen or FrontendSettingsField.EdgeScroll or FrontendSettingsField.Onboarding or
+                FrontendSettingsField.ZoomToPointer or FrontendSettingsField.CameraSmoothing or
                 FrontendSettingsField.HighContrast or FrontendSettingsField.WorldSoundEnabled or FrontendSettingsField.ReducedUiMotion or FrontendSettingsField.UiSoundEnabled or FrontendSettingsField.SurfaceDetail or
                 FrontendSettingsField.VegetationMotion or FrontendSettingsField.InformationalAlerts => FrontendValueKind.Toggle,
                 FrontendSettingsField.TooltipDelay or FrontendSettingsField.UiScale or FrontendSettingsField.CameraSpeed or FrontendSettingsField.UiSoundVolume or
@@ -280,6 +283,8 @@ internal static class FrontendPresentationAdapter
             {
                 FrontendSettingsField.BorderlessFullscreen => settings.BorderlessFullscreen,
                 FrontendSettingsField.EdgeScroll => settings.EdgeScrollEnabled,
+                FrontendSettingsField.ZoomToPointer => settings.ZoomToPointerEnabled,
+                FrontendSettingsField.CameraSmoothing => settings.CameraSmoothingEnabled,
                 FrontendSettingsField.InformationalAlerts => settings.Notifications.ShowInformational,
                 FrontendSettingsField.Onboarding => settings.ShowOnboarding,
                 FrontendSettingsField.ReducedUiMotion => settings.FeedbackSettings.ReducedMotion,

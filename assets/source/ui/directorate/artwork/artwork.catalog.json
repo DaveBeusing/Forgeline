@@ -31752,6 +31752,20 @@
       "role": "utility.display",
       "availability": "runtime_required",
       "dynamicLabelRequired": true
+    },
+    {
+      "domain": "FrontendSettingsField",
+      "member": "ZoomToPointer",
+      "role": "utility.general",
+      "availability": "runtime_required",
+      "dynamicLabelRequired": true
+    },
+    {
+      "domain": "FrontendSettingsField",
+      "member": "CameraSmoothing",
+      "role": "utility.general",
+      "availability": "runtime_required",
+      "dynamicLabelRequired": true
     }
   ],
   "referenceOnly": [

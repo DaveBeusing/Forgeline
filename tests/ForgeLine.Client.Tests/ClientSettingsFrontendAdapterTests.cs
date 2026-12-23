@@ -150,6 +150,47 @@ public sealed class ClientSettingsFrontendAdapterTests
         }
     }
 
+    [Fact]
+    public void CameraMotionSettingsPersistAndReducedMotionDisablesSmoothing()
+    {
+        string root = CreateTemporaryRoot();
+
+        try
+        {
+            var store = new ClientSettingsStore(root);
+            var adapter = new ClientSettingsFrontendAdapter(store);
+            SettingsModel model = adapter.Load();
+            Assert.True(model.Settings.ZoomToPointerEnabled);
+            Assert.True(model.Settings.CameraSmoothingEnabled);
+            Assert.True(store.Load().Settings.CameraSmoothingTimeSeconds > 0.0f);
+
+            var interaction = new SettingsInteractionModel();
+            interaction.Focus(FrontendSettingsField.ZoomToPointer);
+            interaction.Adjust(model, 1);
+            var shown = FrontendPresentationAdapter.Settings(model, interaction);
+            Assert.True(shown.DetailLines!.Single(line => line.Label == "ZOOM TO CURSOR").IsFocused);
+            adapter.Apply(model);
+            ClientUserSettings saved = store.Load().Settings;
+            Assert.False(saved.ZoomToPointerEnabled);
+            Assert.True(saved.CameraSmoothingEnabled);
+
+            interaction.Focus(FrontendSettingsField.CameraSmoothing);
+            interaction.Adjust(model, 1);
+            shown = FrontendPresentationAdapter.Settings(model, interaction);
+            Assert.True(shown.DetailLines!.Single(line => line.Label == "SMOOTH CAMERA").IsFocused);
+            adapter.Apply(model);
+            saved = store.Load().Settings;
+            Assert.False(saved.CameraSmoothingEnabled);
+            Assert.Equal(0.0f, saved.CameraSmoothingTimeSeconds);
+
+            Assert.Equal(0.0f, new ClientUserSettings { ReducedUiMotion = true }.CameraSmoothingTimeSeconds);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
     private static string CreateTemporaryRoot()
     {
         string path =

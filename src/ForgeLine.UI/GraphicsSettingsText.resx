@@ -6,6 +6,10 @@
 <data name="UiScale" xml:space="preserve"><value>UI SCALE</value></data>
 <data name="EdgeScroll" xml:space="preserve"><value>EDGE SCROLL</value></data>
 <data name="CameraSpeed" xml:space="preserve"><value>CAMERA SPEED</value></data>
+<data name="ZoomToPointer" xml:space="preserve"><value>ZOOM TO CURSOR</value></data>
+<data name="ZoomToPointerHelp" xml:space="preserve"><value>Zoom toward the ground under the cursor. Off zooms toward the screen center.</value></data>
+<data name="CameraSmoothing" xml:space="preserve"><value>SMOOTH CAMERA</value></data>
+<data name="CameraSmoothingHelp" xml:space="preserve"><value>Ease camera movement and jumps. Reduce UI motion also turns this off.</value></data>
 <data name="Onboarding" xml:space="preserve"><value>ONBOARDING</value></data>
 <data name="BindingAction" xml:space="preserve"><value>GAMEPLAY ACTION</value></data>
 <data name="BindingKey" xml:space="preserve"><value>GAMEPLAY KEY</value></data>

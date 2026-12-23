@@ -18,6 +18,8 @@ public readonly record struct FrontendSettingsSnapshot(
     RtsCameraBindings CameraBindings, GameplayBindings? GameplayBindings = null,
     FrontendRenderQuality RenderQuality = FrontendRenderQuality.Medium, RenderQualitySettings? GraphicsSettings = null, UiFeedbackSettings FeedbackSettings = default)
 {
+    public bool ZoomToPointerEnabled { get; init; } = true;
+    public bool CameraSmoothingEnabled { get; init; } = true;
     public WorldAudioSettings WorldAudio { get; init; } = WorldAudioSettings.Default;
     public NotificationPreferences Notifications { get; init; } = NotificationPreferences.Default;
     public HoverTooltipSettings Tooltips { get; init; } = HoverTooltipSettings.Default;
@@ -139,6 +141,9 @@ public sealed class SettingsModel
             CameraPanSpeedMultiplier = panSpeedMultiplier
         };
     }
+
+    public void SetCameraMotion(bool zoomToPointerEnabled, bool smoothingEnabled) =>
+        Settings = Settings with { ZoomToPointerEnabled = zoomToPointerEnabled, CameraSmoothingEnabled = smoothingEnabled };
 
     public void SetOnboarding(
         bool enabled)
