@@ -3797,11 +3797,8 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
         }
         return Math.Max(configuration.MinimumCargoTrucks, Math.Clamp(demand, 2, maximum));
     }
-    // Two trucks cannot feed the processing chain. Growing the fleet with it comes before
-    // scouts and mobile supply, which would otherwise wait for undelivered inputs.
     private static int ResolveEssentialCargoFleetTarget(OwnedState owned, SkirmishOpponentConfiguration configuration) =>
-        Math.Max(configuration.MinimumCargoTrucks, Math.Clamp(
-            Math.Max(owned.SupplyDepots.Count, Math.Min(owned.ProductionFacilities.Count, 3)), 2, 4));
+        Math.Max(configuration.MinimumCargoTrucks, Math.Clamp(owned.SupplyDepots.Count, 2, 4));
 
     private static bool RequiresCargoReplacementReserve(
         OwnedState owned,
@@ -4357,6 +4354,10 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
         UnitId candidate;
         if (GetUnitCount(owned, UnitIds.ScoutVehicle) < 1)
         {
+            if (facility.Supports(UnitProductionCapability.Logistics) &&
+                GetUnitCount(owned, UnitIds.SupplyTruck) >= configuration.MinimumSupplyTrucks &&
+                GetUnitCount(owned, UnitIds.CargoTruck) < ResolveCargoFleetTarget(owned, configuration))
+                return false;
             // Preserve the first combined mobilization pipeline.
             if (GetPendingUnitCount(owned, UnitIds.ScoutVehicle) >= 1 &&
                 GetUnitCount(owned, UnitIds.MainBattleTank) < configuration.MinimumObjectivePressureUnits)
@@ -4688,6 +4689,14 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
         if (facility.Supports(
                 UnitProductionCapability.Vehicle))
         {
+            // Existing industry needs hauling before its first scout and
+            // expensive tank, while the live mobile-supply minimum remains ahead.
+            if (facility.Supports(UnitProductionCapability.Logistics) &&
+                GetUnitCount(owned, UnitIds.SupplyTruck) >= configuration.MinimumSupplyTrucks &&
+                GetUnitCount(owned, UnitIds.CargoTruck) + GetPendingUnitCount(owned, UnitIds.CargoTruck) <
+                    ResolveCargoFleetTarget(owned, configuration))
+                return UnitIds.CargoTruck;
+
             if (GetUnitCount(
                     owned,
                     UnitIds.ScoutVehicle) +
@@ -4698,14 +4707,6 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
             {
                 return UnitIds.ScoutVehicle;
             }
-
-            // Existing industry needs hauling before its first expensive tank,
-            // while the first scout and live mobile-supply minimum remain ahead.
-            if (facility.Supports(UnitProductionCapability.Logistics) &&
-                GetUnitCount(owned, UnitIds.SupplyTruck) >= configuration.MinimumSupplyTrucks &&
-                GetUnitCount(owned, UnitIds.CargoTruck) + GetPendingUnitCount(owned, UnitIds.CargoTruck) <
-                    ResolveCargoFleetTarget(owned, configuration))
-                return UnitIds.CargoTruck;
 
             if (GetUnitCount(
                     owned,
