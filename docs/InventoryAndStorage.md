@@ -82,6 +82,8 @@ per building/material, with `Minimum <= Target <= Maximum`:
   transfers. Recipe consumption, production and existing source reservations retain
   their normal authority. The distributor starts replenishment below this level.
 - **Target:** desired automatic replenishment quantity; it does **not** cap inbound.
+  Automatic distribution also keeps this quantity in a replenished store when the
+  receiving request has equal or lower priority.
 - **Maximum:** hard ceiling for new logistics inbound. The actual effective ceiling
   is `min(physical per-resource capacity, enabled policy maximum)`. Shared total
   capacity remains independently binding.

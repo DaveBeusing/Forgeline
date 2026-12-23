@@ -1297,7 +1297,13 @@ public sealed class CargoTransportSystem : ISimulationSystem
 
         bool loadedBuildingAnchor = context.Entities.HasComponent<CompletedBuilding>(anchor.Entity) &&
             state.LoadedQuantity > QuantityEpsilon && !context.Entities.HasComponent<VehicleDockVisit>(entity);
-        if (!loadedBuildingAnchor && !IsSettledAtNode(
+        // A loaded truck already queued at its destination keeps that place. Driving
+        // back to the last road node would cross the dock lane without admission.
+        bool queuedForDelivery = state.LoadedQuantity > QuantityEpsilon &&
+            context.Entities.TryGetComponent(entity, out VehicleQueueEntry queued) &&
+            _network.TryGetNode(order.Destination, out LogisticsNode destination) && destination.Entity == queued.Building &&
+            (!context.Entities.TryGetComponent(entity, out VehicleDockVisit queuedVisit) || queuedVisit.Generation == 0);
+        if (!loadedBuildingAnchor && !queuedForDelivery && !IsSettledAtNode(
                 context.Entities,
                 entity,
                 anchor))
