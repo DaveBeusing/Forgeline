@@ -380,6 +380,7 @@ public sealed partial class VehicleDockingService
 
     public bool Approach(SimulationContext context, EntityId truck, EntityId building, PlayerId owner)
     {
+        if (context.Entities.HasComponent<StalledTruckDetour>(truck)) return false;
         if ((!context.Entities.TryGetComponent(truck, out VehicleDockVisit current) || current.Generation == 0) &&
             StageBeforeReservation(context, truck, building, owner)) return false;
         if (!TryReserve(context, truck, building, owner, out var visit))
@@ -754,7 +755,15 @@ public sealed partial class VehicleDockingService
             {
                 _spatial.QueryAabb(area, _neighbors);
                 foreach (EntityId neighbor in _neighbors.Results)
-                    if (neighbor != building && neighbor != truck && entities.IsAlive(neighbor)) { clear = false; break; }
+                {
+                    if (neighbor == building || neighbor == truck || !entities.IsAlive(neighbor)) continue;
+                    // Passing traffic has left the turning area by the time the truck gets there.
+                    if (driveOnFrom is float current && distance <= current + 0.2f &&
+                        entities.TryGetComponent(neighbor, out GroundMovementState passing) &&
+                        passing.Velocity.LengthSquared() > 0.5f * 0.5f) continue;
+                    clear = false;
+                    break;
+                }
             }
             if (clear && driveOnFrom is float from && distance > from + 0.2f)
                 clear = StraightAheadClear(entities, building, truck, pose, forward, from, distance);

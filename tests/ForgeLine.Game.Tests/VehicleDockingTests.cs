@@ -364,6 +364,53 @@ public sealed class VehicleDockingTests
     }
 
     [Fact]
+    public void AStalledTruckStepsAsideAndThenContinuesItsJourney()
+    {
+        var fixture = new Fixture();
+        var entities = fixture.Simulation.Entities;
+        var start = new Vector3(200, 0, 200);
+        var goal = new Vector3(500, 0, 200);
+        fixture.SetTruck(start, 0, 0);
+        entities.AddComponent(fixture.Truck, GroundMovement.CreateDefault());
+        entities.AddComponent(fixture.Truck, new SupplyTruck(new InventoryId(1), new(1), 10, 10, 100, 100));
+        // Another truck stands in the way of the first evasive direction.
+        entities.SetComponent(fixture.OtherTruck, entities.GetComponent<WorldTransform>(fixture.OtherTruck) with { Position = start + new Vector3(0, 0, 9) });
+        entities.AddComponent(fixture.OtherTruck, GroundMovement.CreateDefault());
+
+        // Replanning alternates between a waypoint and a pending path without moving the truck.
+        for (int tick = 0; tick < 1200; tick++)
+            fixture.Step(context =>
+            {
+                var journey = new MovementOrder(new(1), goal, SimulationTick.Zero, SimulationTick.Zero);
+                Assert.False(entities.HasComponent<StalledTruckDetour>(fixture.Truck));
+                VehicleDockingService.Put(entities, fixture.Truck, journey with { WorldTarget = start + Vector3.UnitX * (tick % 7) });
+                VehicleDockingService.Put(entities, fixture.Truck, new NavigationRouteState(journey, null!, 0, SimulationTick.Zero));
+                fixture.Docks.RelieveStalledTrucks(context);
+            });
+        fixture.Step(fixture.Docks.RelieveStalledTrucks);
+
+        var detour = entities.GetComponent<MovementOrder>(fixture.Truck);
+        Assert.Equal(MovementOrderKind.LocalApproach, detour.Kind);
+        Assert.True(Vector3.Distance(detour.WorldTarget, start + new Vector3(0, 0, 9)) > 10);
+        fixture.Step(context => Assert.False(fixture.Docks.Approach(context, fixture.Truck, fixture.Building, new(1))));
+        Assert.Equal(detour, entities.GetComponent<MovementOrder>(fixture.Truck));
+
+        // A repeated order to the same destination does not cancel the detour.
+        VehicleDockingService.Put(entities, fixture.Truck, new MovementOrder(new(1), goal, fixture.Simulation.CurrentTick, fixture.Simulation.CurrentTick));
+        fixture.Step(fixture.Docks.RelieveStalledTrucks);
+        Assert.Equal(detour, entities.GetComponent<MovementOrder>(fixture.Truck));
+
+        // It could not turn that way, so the next free direction follows.
+        for (int tick = 0; tick < 200; tick++) fixture.Step(fixture.Docks.RelieveStalledTrucks);
+        Assert.NotEqual(detour.WorldTarget, entities.GetComponent<MovementOrder>(fixture.Truck).WorldTarget);
+        fixture.SetTruck(entities.GetComponent<MovementOrder>(fixture.Truck).WorldTarget, 0, 0);
+        for (int tick = 0; tick < 200; tick++) fixture.Step(fixture.Docks.RelieveStalledTrucks);
+        var resumed = entities.GetComponent<MovementOrder>(fixture.Truck);
+        Assert.Equal((goal, MovementOrderKind.Strategic), (resumed.WorldTarget, resumed.Kind));
+        Assert.False(entities.HasComponent<StalledTruckDetour>(fixture.Truck));
+    }
+
+    [Fact]
     public void PoseLossDuringServiceRequiresNewSettlingAndServiceTime()
     {
         var fixture = new Fixture();

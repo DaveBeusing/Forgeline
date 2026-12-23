@@ -302,39 +302,6 @@ public sealed partial class VehicleDockingService
         if (updated != previous) Put(entities, truck, updated with { ChangedAtTick = context.Tick });
     }
 
-    // A serviced truck without another job would otherwise stay on the exit apron and
-    // stop every later visitor. Free ground beside the building is used; none found means stay.
-    internal void ClearExitApron(SimulationContext context, EntityId truck, EntityId building, PlayerId owner, in VehicleDockPose pose)
-    {
-        var entities = context.Entities;
-        if (TacticalCommandUtilities.TryGetMovementIntent(context, truck, out _) ||
-            !entities.TryGetComponent(truck, out WorldTransform transform) || !entities.TryGetComponent(truck, out GroundMovement movement) ||
-            !entities.TryGetComponent(building, out WorldTransform facility)) return;
-        Vector3 forward = new(MathF.Sin(pose.Heading), 0, MathF.Cos(pose.Heading));
-        Vector3 outward = new(-forward.Z, 0, forward.X);
-        if (Vector3.Dot(outward, pose.Service - facility.Position) < 0) outward = -outward;
-        float gap = transform.Scale.Z + movement.SeparationRadius + 2;
-        for (int index = 0; index < 24; index++)
-        {
-            // Straight on first, then alternately to either side.
-            int column = (index % 6 + 1) / 2 * (index % 2 == 0 ? -1 : 1);
-            Vector3 target = pose.Exit + outward * (gap * (2 + index / 6)) + forward * (gap * column);
-            if (!QueuePlaceClear(entities, building, truck, target, transform, pose.Heading) ||
-                !StaticQueueConnectionClear(entities, building, truck, transform.Position, target, transform, preserveRoad: false)) continue;
-            bool occupied = false;
-            foreach (EntityId other in entities.Query<GroundMovement, WorldTransform>())
-                if (other != truck && VehicleDockPose.HorizontalDistanceSquared(target,
-                    entities.GetComponent<WorldTransform>(other).Position) < gap * gap) { occupied = true; break; }
-            if (occupied) continue;
-            if (_terrain is not null && _terrain.TrySampleHeight(target.X, target.Z, out float height)) target.Y = height + movement.HeightOffset;
-            if (entities.HasComponent<MovementGroupMember>(truck)) entities.RemoveComponent<MovementGroupMember>(truck);
-            Vector3 travel = target - transform.Position;
-            Put(entities, truck, new MovementOrder(owner, target, context.Tick, context.Tick,
-                MovementOrderKind.LocalApproach, MathF.Atan2(travel.X, travel.Z)));
-            return;
-        }
-    }
-
     private bool QueuePlaceClear(EntityRegistry entities, EntityId building, EntityId truck, Vector3 point,
         in WorldTransform vehicle, float heading)
     {

@@ -244,7 +244,6 @@ public sealed class BattlefieldSupplySystem : ISimulationSystem
                     {
                         RetryAtTick = context.Tick.Value + (ulong)Math.Ceiling(1 / context.TickDuration.TotalSeconds)
                     });
-                    _docks.ClearExitApron(context, truckEntity, exit.Building, truck.Owner, exit.Pose);
                 }
                 CargoDeliveryFuelPolicy.PrepareDockMovement(context, _inventories, truckEntity);
                 continue;

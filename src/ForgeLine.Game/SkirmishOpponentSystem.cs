@@ -1999,13 +1999,12 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
                 !TacticalCommandUtilities.TryGetMovementIntent(
                     context,
                     candidate,
-                    out MovementOrder movement))
+                    out _))
             {
                 continue;
             }
 
-            if (HasSupplyLoadingMovement(context, candidate) ||
-                IsClearingDockExit(context, candidate, truck.Owner, movement.WorldTarget))
+            if (HasSupplyLoadingMovement(context, candidate))
             {
                 continue;
             }
@@ -2485,19 +2484,11 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
             retargetDistanceMeters *
             retargetDistanceMeters)
         {
-            // The escorted unit may stand exactly on the centroid. A truck sent onto an
-            // occupied point never arrives and keeps claiming the road around it.
-            Vector3 separation =
-                context.Entities.GetComponent<WorldTransform>(selected).Position - centroid;
-            separation.Y = 0.0f;
-            Vector3 besideForce = centroid +
-                Vector3.Normalize(separation) * (holdRadiusMeters - 2.0f);
-
             var command =
                 new MoveEntitiesCommand(
                     selectedTruck.Owner,
                     [selected],
-                    besideForce,
+                    centroid,
                     context.Tick);
             command.Execute(context);
         }
@@ -3203,22 +3194,6 @@ public sealed class SkirmishOpponentSystem : ISimulationSystem
             if (hasMovement) new StopMovementCommand(truck.Owner, [entity], context.Tick).Execute(context);
             VehicleDockingService.Put(context.Entities, entity, new SupplyLoadingOrder(loadingSource, context.Tick));
         }
-    }
-    // A move that starts and ends beside an own dock only frees its exit. Stopping the truck
-    // half way would leave it in the service lane.
-    private static bool IsClearingDockExit(
-        SimulationContext context, EntityId entity, PlayerId owner, Vector3 target)
-    {
-        const float yardRadiusSquared = 48.0f * 48.0f;
-        Vector3 position = context.Entities.GetComponent<WorldTransform>(entity).Position;
-        foreach (EntityId building in context.Entities.Query<BuildingLoadingDock, CompletedBuilding>())
-        {
-            if (context.Entities.GetComponent<CompletedBuilding>(building).Owner != owner ||
-                !context.Entities.TryGetComponent(building, out WorldTransform transform)) continue;
-            if (HorizontalDistanceSquared(position, transform.Position) <= yardRadiusSquared &&
-                HorizontalDistanceSquared(target, transform.Position) <= yardRadiusSquared) return true;
-        }
-        return false;
     }
     private static bool HasSupplyLoadingMovement(SimulationContext context, EntityId entity) =>
         context.Entities.HasComponent<SupplyLoadingOrder>(entity);

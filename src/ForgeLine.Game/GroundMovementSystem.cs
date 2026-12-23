@@ -553,6 +553,22 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
                 }
             }
         }
+        // A stalled truck facing its obstacle cannot turn on the spot. Back away until it can.
+        if (motionBlocked && _navigationControl is not null && entities.HasComponent<StalledTruckDetour>(entity))
+        {
+            Vector3 back = position - new Vector3(MathF.Sin(state.HeadingRadians), 0, MathF.Cos(state.HeadingRadians)) *
+                (MathF.Min(1, maximumSpeed) * deltaSeconds);
+            if (TryApplyTerrain(ref back, movement))
+            {
+                var departure = transform with { Position = back };
+                if (!VehicleDockingService.BlocksStagingStep(entities, entity, transform, departure) &&
+                    _navigationControl.TryApproveLegacyPose(context, entity, transform, departure))
+                {
+                    candidate = back; candidateTransform = departure; heading = state.HeadingRadians;
+                    motionBlocked = false;
+                }
+            }
+        }
         if (motionBlocked)
         {
             var waiting = state with { Velocity = Vector3.Zero, Status = GroundMovementStatus.TacticallyPaused,
