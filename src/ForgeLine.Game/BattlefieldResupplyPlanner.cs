@@ -382,7 +382,8 @@ public static class BattlefieldResupplyPlanner
 
         if (context.Entities.HasComponent<SupplyTruck>(candidate))
         {
-            if (context.Entities.HasComponent<CargoTransportOrder>(candidate)) return ResupplyProviderRejection.ProviderBusy;
+            if (context.Entities.HasComponent<CargoTransportOrder>(candidate) ||
+                AssaultSupplyEscort.Refuses(context, candidate, recipient)) return ResupplyProviderRejection.ProviderBusy;
             if (context.Entities.HasComponent<ResupplyOrder>(candidate))
             {
                 return ResupplyProviderRejection.ProviderRefueling;

@@ -3,6 +3,7 @@ using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Economy;
 using ForgeLine.Ecs;
+using ForgeLine.Intelligence;
 using ForgeLine.Simulation;
 using ForgeLine.World;
 using Xunit;
@@ -66,6 +67,300 @@ public sealed class SkirmishSupplyPolicyTests
             if (current > quantity) Assert.True(scenario.Inventories.Remove(inventory, resource, current - quantity).Succeeded);
             else if (current < quantity) Assert.True(scenario.Inventories.Add(inventory, resource, quantity - current).Succeeded);
         }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void SquadsNearAnUndefendedBaseFinishTheAttackWithoutWaitingForFuel(bool defended)
+    {
+        using var scenario = CentralDivideScenario.Create(CentralDivideScenario.CreateSettings(MatchScenarioProfile.Validation));
+        var entities = scenario.Simulation.Entities;
+        var side = scenario.GetBase(new PlayerId(1));
+        var enemy = scenario.GetBase(new PlayerId(2));
+        foreach (EntityId controller in entities.Query<SkirmishOpponentController, SkirmishOpponentState>())
+            if (entities.GetComponent<SkirmishOpponentController>(controller).Player == side.Player)
+                entities.SetComponent(controller, entities.GetComponent<SkirmishOpponentState>(controller) with
+                    { DeepOffensiveCommitted = true });
+        Vector3 enemyCore = entities.GetComponent<WorldTransform>(enemy.CommandCore).Position;
+        Vector3 forward = enemyCore + new Vector3(-230, 0, 250);
+        var catalog = DirectorateContent.CreateUnitCatalog();
+        var squads = new List<EntityId>();
+        for (int index = 0; index < 4; index++)
+        {
+            EntityId squad = scenario.UnitFactory.Create(catalog[UnitIds.RifleSquad], forward + Vector3.UnitX * (index * 8), side.Player);
+            UnitFuelState fuel = entities.GetComponent<UnitFuelState>(squad);
+            Assert.True(scenario.Inventories.Remove(fuel.InventoryId, ResourceIds.Fuel,
+                scenario.Inventories.GetQuantity(fuel.InventoryId, ResourceIds.Fuel) - fuel.Capacity * 0.22).Succeeded);
+            squads.Add(squad);
+        }
+        for (int index = 0; defended && index < squads.Count; index++)
+            scenario.UnitFactory.Create(catalog[UnitIds.MobileArtillery], forward + new Vector3(60, 0, -60 - index * 12), enemy.Player);
+
+        scenario.Simulation.RunTicks(12, TestContext.Current.CancellationToken);
+
+        Assert.All(squads, squad => Assert.Equal(!defended,
+            entities.TryGetComponent(squad, out CombatOrderState order) &&
+            order.Kind is CombatOrderKind.Attack or CombatOrderKind.AttackMove));
+    }
+
+    [Theory]
+    [InlineData(1, false)]
+    [InlineData(2, true)]
+    public void AdvancingSquadsKeepTheirOwnSupplyTruck(int trucks, bool escorted)
+    {
+        using var scenario = CentralDivideScenario.Create(CentralDivideScenario.CreateSettings(MatchScenarioProfile.Validation));
+        var entities = scenario.Simulation.Entities;
+        var side = scenario.GetBase(new PlayerId(1));
+        foreach (EntityId controller in entities.Query<SkirmishOpponentController, SkirmishOpponentState>())
+            if (entities.GetComponent<SkirmishOpponentController>(controller).Player == side.Player)
+                entities.SetComponent(controller, entities.GetComponent<SkirmishOpponentState>(controller) with
+                    { DeepOffensiveCommitted = true });
+        Vector3 home = entities.GetComponent<WorldTransform>(side.CommandCore).Position;
+        var catalog = DirectorateContent.CreateUnitCatalog();
+        for (int index = 0; index < 3; index++)
+            CreateWithFuel(UnitIds.RifleSquad, home + new Vector3(900, 0, 100 + index * 8), 0.4);
+        EntityId tank = CreateWithFuel(UnitIds.MainBattleTank, home + new Vector3(800, 0, 100), 0);
+        for (int index = 0; index < trucks; index++)
+        {
+            EntityId unit = scenario.UnitFactory.Create(catalog[UnitIds.SupplyTruck], home + new Vector3(150, 0, 100 + index * 20), side.Player);
+            SupplyTruck truck = entities.GetComponent<SupplyTruck>(unit);
+            Assert.True(scenario.Inventories.Add(truck.InventoryId, ResourceIds.Fuel, truck.FuelTarget).Succeeded);
+            Assert.True(scenario.Inventories.Add(truck.InventoryId, ResourceIds.Ammunition, truck.AmmunitionTarget).Succeeded);
+        }
+
+        scenario.Simulation.RunTicks(12, TestContext.Current.CancellationToken);
+
+        var escorts = new List<EntityId>();
+        foreach (EntityId unit in entities.Query<AssaultSupplyEscort>()) escorts.Add(unit);
+        Assert.Equal(escorted ? 1 : 0, escorts.Count);
+        if (!escorted) return;
+        Assert.True(entities.TryGetComponent(tank, out ResupplyOrder rescue));
+        Assert.NotEqual(escorts[0], rescue.Provider);
+
+        scenario.Simulation.RunTicks(1_600, TestContext.Current.CancellationToken);
+        Assert.True(Vector3.Distance(entities.GetComponent<WorldTransform>(escorts[0]).Position, home) > 700);
+
+        EntityId CreateWithFuel(UnitId type, Vector3 position, double share)
+        {
+            EntityId unit = scenario.UnitFactory.Create(catalog[type], position, side.Player);
+            UnitFuelState fuel = entities.GetComponent<UnitFuelState>(unit);
+            Assert.True(scenario.Inventories.Remove(fuel.InventoryId, ResourceIds.Fuel,
+                scenario.Inventories.GetQuantity(fuel.InventoryId, ResourceIds.Fuel) - fuel.Capacity * share).Succeeded);
+            return unit;
+        }
+    }
+
+    [Theory]
+    [InlineData(4, 0.95, false)]
+    [InlineData(8, 0.5, false)]
+    [InlineData(8, 0.95, true)]
+    public void SquadsLeaveHomeTogetherWithFullTanks(int squadCount, double fuelShare, bool leaving)
+    {
+        using var scenario = CentralDivideScenario.Create(CentralDivideScenario.CreateSettings(MatchScenarioProfile.Validation));
+        var entities = scenario.Simulation.Entities;
+        var side = scenario.GetBase(new PlayerId(1));
+        Vector3 home = entities.GetComponent<WorldTransform>(side.CommandCore).Position;
+        var catalog = DirectorateContent.CreateUnitCatalog();
+        var squads = new List<EntityId>();
+        for (int index = 0; index < squadCount; index++)
+        {
+            EntityId squad = scenario.UnitFactory.Create(catalog[UnitIds.RifleSquad],
+                home + new Vector3(200, 0, 100 + index * 8), side.Player);
+            UnitFuelState fuel = entities.GetComponent<UnitFuelState>(squad);
+            Assert.True(scenario.Inventories.Remove(fuel.InventoryId, ResourceIds.Fuel,
+                scenario.Inventories.GetQuantity(fuel.InventoryId, ResourceIds.Fuel)).Succeeded);
+            Assert.True(scenario.Inventories.Add(fuel.InventoryId, ResourceIds.Fuel, fuel.Capacity * fuelShare).Succeeded);
+            squads.Add(squad);
+        }
+        EntityId provider = scenario.UnitFactory.Create(catalog[UnitIds.SupplyTruck], home + new Vector3(150, 0, 60), side.Player);
+        SupplyTruck truck = entities.GetComponent<SupplyTruck>(provider);
+        Assert.True(scenario.Inventories.Add(truck.InventoryId, ResourceIds.Fuel, truck.FuelTarget).Succeeded);
+        Assert.True(scenario.Inventories.Add(truck.InventoryId, ResourceIds.Ammunition, truck.AmmunitionTarget).Succeeded);
+
+        scenario.Simulation.RunTicks(12, TestContext.Current.CancellationToken);
+
+        Assert.All(squads, squad => Assert.Equal(leaving,
+            entities.TryGetComponent(squad, out CombatOrderState order) && order.Kind == CombatOrderKind.AttackMove));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ArtilleryShellsAScoutedEnemyCoreWithoutSight(bool scouted)
+    {
+        using var scenario = CentralDivideScenario.Create(CentralDivideScenario.CreateSettings(MatchScenarioProfile.Validation));
+        var entities = scenario.Simulation.Entities;
+        var side = scenario.GetBase(new PlayerId(1));
+        EntityId core = scenario.GetBase(new PlayerId(2)).CommandCore;
+        Vector3 target = entities.GetComponent<WorldTransform>(core).Position;
+        double health = entities.GetComponent<HealthState>(core).Current;
+        EntityId gun = scenario.UnitFactory.Create(DirectorateContent.CreateUnitCatalog()[UnitIds.MobileArtillery],
+            target + new Vector3(-600, 0, 0), side.Player);
+        UnitFuelState fuel = entities.GetComponent<UnitFuelState>(gun);
+        Assert.True(scenario.Inventories.Remove(fuel.InventoryId, ResourceIds.Fuel,
+            scenario.Inventories.GetQuantity(fuel.InventoryId, ResourceIds.Fuel)).Succeeded);
+        if (scouted)
+            scenario.Intelligence.Observe(new FactionId(1), core, entities.GetComponent<IntelligenceSignature>(core),
+                target, IntelligenceState.Identified, scenario.Simulation.CurrentTick);
+
+        for (int tick = 0; tick < 1_200 && entities.GetComponent<HealthState>(core).Current == health; tick++)
+            scenario.Simulation.AdvanceOneTick();
+
+        Assert.Equal(scouted, entities.GetComponent<HealthState>(core).Current < health);
+    }
+
+    [Theory]
+    [InlineData(700, 1.0)]
+    [InlineData(700, 0.8)]
+    public void AnUnescortedScoutSpotsForArtilleryOnItsWay(float distance, double fill)
+    {
+        using var scenario = CentralDivideScenario.Create(CentralDivideScenario.CreateSettings(MatchScenarioProfile.Validation));
+        var entities = scenario.Simulation.Entities;
+        var side = scenario.GetBase(new PlayerId(1));
+        Vector3 target = entities.GetComponent<WorldTransform>(scenario.GetBase(new PlayerId(2)).CommandCore).Position;
+        var catalog = DirectorateContent.CreateUnitCatalog();
+        EntityId scout = scenario.UnitFactory.Create(catalog[UnitIds.ScoutVehicle], target + new Vector3(-distance, 0, 0), side.Player);
+        scenario.UnitFactory.Create(catalog[UnitIds.MobileArtillery], target + new Vector3(-660, 0, 60), side.Player);
+        UnitFuelState fuel = entities.GetComponent<UnitFuelState>(scout);
+        scenario.Inventories.Add(fuel.InventoryId, ResourceIds.Fuel,
+            fuel.Capacity * fill - scenario.Inventories.GetQuantity(fuel.InventoryId, ResourceIds.Fuel));
+
+        bool scouted = false;
+        for (int tick = 0; tick < 2_400 && !scouted; tick++)
+        {
+            scenario.Simulation.AdvanceOneTick();
+            scouted = scenario.Intelligence.Capture(new FactionId(1)).Contacts.Any(contact =>
+                contact.IsIdentified && CentralDivideStartingBaseFactory.IsCommandCoreIdentity(contact.IdentityKey));
+        }
+
+        Assert.True(scouted);
+    }
+
+    [Theory]
+    [InlineData(640)]
+    [InlineData(120)]
+    public void RefuelledArtilleryDrivesOnWhileSquadsStillFormUp(float distance)
+    {
+        using var scenario = CentralDivideScenario.Create(CentralDivideScenario.CreateSettings(MatchScenarioProfile.Validation));
+        var entities = scenario.Simulation.Entities;
+        var side = scenario.GetBase(new PlayerId(1));
+        Vector3 home = entities.GetComponent<WorldTransform>(side.CommandCore).Position;
+        foreach (EntityId controller in entities.Query<SkirmishOpponentController, SkirmishOpponentState>())
+            if (entities.GetComponent<SkirmishOpponentController>(controller).Player == side.Player)
+                entities.SetComponent(controller, entities.GetComponent<SkirmishOpponentState>(controller) with
+                    { DeepOffensiveCommitted = true });
+        var catalog = DirectorateContent.CreateUnitCatalog();
+        for (int index = 0; index < 4; index++)
+            scenario.UnitFactory.Create(catalog[UnitIds.RifleSquad], home + new Vector3(80, 0, index * 8), side.Player);
+        EntityId gun = scenario.UnitFactory.Create(catalog[UnitIds.MobileArtillery], home + new Vector3(distance, 0, 110), side.Player);
+        UnitFuelState fuel = entities.GetComponent<UnitFuelState>(gun);
+        scenario.Inventories.Add(fuel.InventoryId, ResourceIds.Fuel,
+            fuel.Capacity - scenario.Inventories.GetQuantity(fuel.InventoryId, ResourceIds.Fuel));
+        Vector3 start = entities.GetComponent<WorldTransform>(gun).Position;
+
+        for (int tick = 0; tick < 900; tick++) scenario.Simulation.AdvanceOneTick();
+
+        Vector3 reached = entities.GetComponent<WorldTransform>(gun).Position;
+        Assert.True(Vector3.Distance(start, reached) > 150, $"{start} -> {reached}");
+    }
+
+    [Fact]
+    public void AdvancingArtilleryKeepsItsOwnSupplyTruck()
+    {
+        using var scenario = CentralDivideScenario.Create(CentralDivideScenario.CreateSettings(MatchScenarioProfile.Validation));
+        var entities = scenario.Simulation.Entities;
+        var side = scenario.GetBase(new PlayerId(1));
+        Vector3 home = entities.GetComponent<WorldTransform>(side.CommandCore).Position;
+        foreach (EntityId controller in entities.Query<SkirmishOpponentController, SkirmishOpponentState>())
+            if (entities.GetComponent<SkirmishOpponentController>(controller).Player == side.Player)
+                entities.SetComponent(controller, entities.GetComponent<SkirmishOpponentState>(controller) with
+                    { DeepOffensiveCommitted = true });
+        var catalog = DirectorateContent.CreateUnitCatalog();
+        EntityId gun = scenario.UnitFactory.Create(catalog[UnitIds.MobileArtillery], home + new Vector3(700, 0, 110), side.Player);
+        for (int index = 0; index < 2; index++)
+        {
+            EntityId truck = scenario.UnitFactory.Create(catalog[UnitIds.SupplyTruck], home + new Vector3(560, 0, 90 + index * 20), side.Player);
+            InventoryId cargo = entities.GetComponent<SupplyTruck>(truck).InventoryId;
+            SupplyTruck supply = entities.GetComponent<SupplyTruck>(truck);
+            Assert.True(scenario.Inventories.Add(cargo, ResourceIds.Fuel, supply.FuelTarget).Succeeded);
+            Assert.True(scenario.Inventories.Add(cargo, ResourceIds.Ammunition, supply.AmmunitionTarget).Succeeded);
+        }
+
+        UnitFuelState fuel = entities.GetComponent<UnitFuelState>(gun);
+        Assert.True(scenario.Inventories.Remove(fuel.InventoryId, ResourceIds.Fuel,
+            scenario.Inventories.GetQuantity(fuel.InventoryId, ResourceIds.Fuel) - fuel.Capacity * 0.28).Succeeded);
+
+        bool escorted = false;
+        double highest = 0.0;
+        for (int tick = 0; tick < 1_800 && highest < fuel.Capacity * 0.8; tick++)
+        {
+            scenario.Simulation.AdvanceOneTick();
+            foreach (EntityId truck in entities.Query<AssaultSupplyEscort>())
+                escorted |= entities.GetComponent<AssaultSupplyEscort>(truck).Charge == gun;
+            highest = Math.Max(highest, scenario.Inventories.GetQuantity(fuel.InventoryId, ResourceIds.Fuel));
+        }
+
+        Assert.True(escorted);
+        Assert.True(highest >= fuel.Capacity * 0.8, $"fuel={highest}");
+    }
+
+    [Theory]
+    [InlineData(600)]
+    [InlineData(800)]
+    public void ArtilleryReachesItsFiringPositionAndShellsTheEnemyCore(float distance)
+    {
+        using var scenario = CentralDivideScenario.Create(CentralDivideScenario.CreateSettings(MatchScenarioProfile.Validation));
+        var entities = scenario.Simulation.Entities;
+        var side = scenario.GetBase(new PlayerId(1));
+        foreach (EntityId controller in entities.Query<SkirmishOpponentController, SkirmishOpponentState>())
+            if (entities.GetComponent<SkirmishOpponentController>(controller).Player == side.Player)
+                entities.SetComponent(controller, entities.GetComponent<SkirmishOpponentState>(controller) with
+                    { DeepOffensiveCommitted = true });
+        EntityId core = scenario.GetBase(new PlayerId(2)).CommandCore;
+        Vector3 target = entities.GetComponent<WorldTransform>(core).Position;
+        double health = entities.GetComponent<HealthState>(core).Current;
+        var catalog = DirectorateContent.CreateUnitCatalog();
+        for (int index = 0; index < 4; index++)
+            scenario.UnitFactory.Create(catalog[UnitIds.RifleSquad], target + new Vector3(-72, 0, index * 6), side.Player);
+        EntityId gun = scenario.UnitFactory.Create(catalog[UnitIds.MobileArtillery], target + new Vector3(-distance, 0, 110), side.Player);
+        UnitFuelState fuel = entities.GetComponent<UnitFuelState>(gun);
+        Assert.True(scenario.Inventories.Remove(fuel.InventoryId, ResourceIds.Fuel,
+            scenario.Inventories.GetQuantity(fuel.InventoryId, ResourceIds.Fuel) - fuel.Capacity * 0.35).Succeeded);
+
+        for (int tick = 0; tick < 2_400 && entities.GetComponent<HealthState>(core).Current == health; tick++)
+            scenario.Simulation.AdvanceOneTick();
+
+        Assert.True(entities.GetComponent<HealthState>(core).Current < health,
+            $"gun={entities.GetComponent<WorldTransform>(gun).Position}");
+    }
+
+    [Fact]
+    public void AttackingVanguardDoesNotFormUpWithDistantReinforcements()
+    {
+        using var scenario = CentralDivideScenario.Create(CentralDivideScenario.CreateSettings(MatchScenarioProfile.Validation));
+        var entities = scenario.Simulation.Entities;
+        var side = scenario.GetBase(new PlayerId(1));
+        Vector3 home = entities.GetComponent<WorldTransform>(side.CommandCore).Position;
+        var catalog = DirectorateContent.CreateUnitCatalog();
+        EntityId[] vanguard = CreatePair(home + new Vector3(900, 0, 100));
+        EntityId[] rear = CreatePair(home + new Vector3(500, 0, 100));
+        EntityId provider = scenario.UnitFactory.Create(catalog[UnitIds.SupplyTruck], home + new Vector3(150, 0, 160), side.Player);
+        SupplyTruck truck = entities.GetComponent<SupplyTruck>(provider);
+        Assert.True(scenario.Inventories.Add(truck.InventoryId, ResourceIds.Fuel, truck.FuelTarget).Succeeded);
+        Assert.True(scenario.Inventories.Add(truck.InventoryId, ResourceIds.Ammunition, truck.AmmunitionTarget).Succeeded);
+
+        scenario.Simulation.RunTicks(12, TestContext.Current.CancellationToken);
+
+        EntityId front = entities.GetComponent<MovementGroupMember>(vanguard[0]).Group;
+        Assert.Equal(front, entities.GetComponent<MovementGroupMember>(vanguard[1]).Group);
+        Assert.NotEqual(front, entities.GetComponent<MovementGroupMember>(rear[0]).Group);
+
+        EntityId[] CreatePair(Vector3 position) =>
+        [
+            scenario.UnitFactory.Create(catalog[UnitIds.MainBattleTank], position, side.Player),
+            scenario.UnitFactory.Create(catalog[UnitIds.MainBattleTank], position + Vector3.UnitZ * 20, side.Player)
+        ];
     }
 
     [Theory]

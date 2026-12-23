@@ -80,6 +80,29 @@ public sealed class AutomaticResupplyDecisionSystemTests
     }
 
     [Fact]
+    public void NearestRecipientOfEqualPriorityIsServedFirst()
+    {
+        var simulation = new SimulationCoordinator();
+        var inventories = new InventoryStore();
+        simulation.RegisterSystem(new AutomaticResupplyDecisionSystem(inventories));
+        var cargo = new CargoTransportSystem(new LogisticsNetwork(), inventories);
+        EntityId provider = SupplyTruckFactory.Create(simulation.Entities, inventories,
+            Vector3.Zero, Owner, cargo);
+        SupplyTruck truck = simulation.Entities.GetComponent<SupplyTruck>(provider);
+        Assert.True(inventories.Add(truck.InventoryId, ResourceIds.Fuel, 110.0).Succeeded);
+        EntityId distant = CreateRecipient(simulation, inventories, new Vector3(2.0f, 0.0f, 0.0f),
+            BattlefieldSupplyPriority.High);
+        EntityId near = CreateRecipient(simulation, inventories, new Vector3(1.0f, 0.0f, 0.0f),
+            BattlefieldSupplyPriority.High);
+        Assert.True(distant < near);
+
+        simulation.AdvanceOneTick();
+
+        Assert.False(simulation.Entities.HasComponent<ResupplyOrder>(distant));
+        Assert.Equal(provider, simulation.Entities.GetComponent<ResupplyOrder>(near).Provider);
+    }
+
+    [Fact]
     public void RescueWithoutItsMovementIsReplannedWithoutCreatingFuel()
     {
         var simulation = new SimulationCoordinator();
