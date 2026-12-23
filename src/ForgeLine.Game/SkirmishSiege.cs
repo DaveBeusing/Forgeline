@@ -159,7 +159,10 @@ public sealed partial class SkirmishOpponentSystem
                 continue;
             }
 
+            // A scout stranded without fuel must not keep a fresh one from going.
             if (TacticalCommandUtilities.TryGetMovementIntent(context, scout, out MovementOrder movement) &&
+                !(context.Entities.TryGetComponent(scout, out GroundMovementState motion) &&
+                    motion.Status == GroundMovementStatus.OutOfFuel) &&
                 HorizontalDistanceSquared(movement.WorldTarget, lookout) <= LookoutToleranceMeters * LookoutToleranceMeters)
             {
                 owned.CombatUnits.Remove(scout);

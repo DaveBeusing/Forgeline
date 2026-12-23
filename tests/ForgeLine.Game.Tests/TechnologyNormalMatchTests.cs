@@ -23,6 +23,7 @@ public sealed class TechnologyNormalMatchTests
             if (step % 100 == 0)
                 foreach (var diagnostic in original.Opponents.DebugSnapshot)
                     TestContext.Current.TestOutputHelper?.WriteLine($"{original.Simulation.CurrentTick}: {diagnostic.StrategicState}, {diagnostic.Economy}, {diagnostic.Force}, {diagnostic.Research}");
+            if (step % 25 == 0) WriteUnits();
             if (TechnologyStateQueries.TryGetActiveResearch(original.Simulation.Entities, player, out _, out var active) &&
                 active.MaterialsConsumed && active.ProgressTicks > 0 && !sawActive)
             {
@@ -49,6 +50,31 @@ public sealed class TechnologyNormalMatchTests
         Assert.True(TechnologyStateQueries.IsCompleted(original.Simulation.Entities, player, TechnologyIds.MechanizedSystems));
         Assert.True(HasUnit(UnitIds.MainBattleTank), $"Paid MBT missing at tick {original.Simulation.CurrentTick}.");
         Assert.True(HasUnit(UnitIds.MobileArtillery), $"Paid artillery missing at tick {original.Simulation.CurrentTick}.");
+        // A missing unit usually means that haulage stands still somewhere.
+        void WriteUnits()
+        {
+            var entities = original.Simulation.Entities;
+            foreach (EntityId entity in entities.Query<UnitIdentity, WorldTransform>())
+            {
+                if (!entities.TryGetComponent(entity, out ControllableEntity owner) || owner.Owner != player) continue;
+                entities.TryGetComponent(entity, out GroundMovementState motion);
+                string line = $"  {original.Simulation.CurrentTick} {entity} type {entities.GetComponent<UnitIdentity>(entity).UnitId.Value} " +
+                    $"at {entities.GetComponent<WorldTransform>(entity).Position:0} {motion.Status}";
+                if (entities.TryGetComponent(entity, out UnitFuelState fuel))
+                    line += $" fuel {original.Inventories.GetQuantity(fuel.InventoryId, ResourceIds.Fuel):0}/{fuel.Capacity:0}";
+                if (entities.TryGetComponent(entity, out MovementOrder order)) line += $" {order.Kind} to {order.WorldTarget:0}";
+                if (entities.TryGetComponent(entity, out CargoTransportRuntimeState cargo))
+                    line += $" {cargo.Lifecycle}/{cargo.WaitReason} {cargo.LoadedQuantity:0} since {cargo.StateChangedAtTick.Value}";
+                if (entities.TryGetComponent(entity, out CargoTransportOrder haul))
+                    line += $" resource {haul.ResourceId.Value} from {haul.Origin.Value} to {haul.Destination.Value}";
+                if (entities.TryGetComponent(entity, out VehicleDockVisit visit))
+                    line += $" dock {visit.Building} {visit.Status}/{visit.Reason} generation {visit.Generation} turning {visit.ExitTurning}";
+                if (entities.TryGetComponent(entity, out VehicleQueueEntry queue))
+                    line += $" queue {queue.Building} place {queue.Position} {queue.WaitReason} to {queue.Target:0}";
+                if (entities.TryGetComponent(entity, out ResupplyOrder resupply)) line += $" resupply {resupply.Provider}";
+                TestContext.Current.TestOutputHelper?.WriteLine(line);
+            }
+        }
         bool HasUnit(UnitId id)
         {
             foreach (EntityId entity in original.Simulation.Entities.Query<UnitIdentity, ControllableEntity>())

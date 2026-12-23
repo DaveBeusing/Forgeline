@@ -216,9 +216,10 @@ public sealed class SkirmishSupplyPolicyTests
     }
 
     [Theory]
-    [InlineData(700, 1.0)]
-    [InlineData(700, 0.8)]
-    public void AnUnescortedScoutSpotsForArtilleryOnItsWay(float distance, double fill)
+    [InlineData(700, 1.0, false)]
+    [InlineData(700, 0.8, false)]
+    [InlineData(700, 1.0, true)]
+    public void AnUnescortedScoutSpotsForArtilleryOnItsWay(float distance, double fill, bool otherStranded)
     {
         using var scenario = CentralDivideScenario.Create(CentralDivideScenario.CreateSettings(MatchScenarioProfile.Validation));
         var entities = scenario.Simulation.Entities;
@@ -226,10 +227,23 @@ public sealed class SkirmishSupplyPolicyTests
         Vector3 target = entities.GetComponent<WorldTransform>(scenario.GetBase(new PlayerId(2)).CommandCore).Position;
         var catalog = DirectorateContent.CreateUnitCatalog();
         EntityId scout = scenario.UnitFactory.Create(catalog[UnitIds.ScoutVehicle], target + new Vector3(-distance, 0, 0), side.Player);
-        scenario.UnitFactory.Create(catalog[UnitIds.MobileArtillery], target + new Vector3(-660, 0, 60), side.Player);
         UnitFuelState fuel = entities.GetComponent<UnitFuelState>(scout);
         scenario.Inventories.Add(fuel.InventoryId, ResourceIds.Fuel,
             fuel.Capacity * fill - scenario.Inventories.GetQuantity(fuel.InventoryId, ResourceIds.Fuel));
+        if (otherStranded)
+        {
+            EntityId stranded = scenario.UnitFactory.Create(catalog[UnitIds.ScoutVehicle], target + new Vector3(-900, 0, -200), side.Player);
+            UnitFuelState empty = entities.GetComponent<UnitFuelState>(stranded);
+            Assert.True(scenario.Inventories.Remove(empty.InventoryId, ResourceIds.Fuel,
+                scenario.Inventories.GetQuantity(empty.InventoryId, ResourceIds.Fuel)).Succeeded);
+            Vector3 lookout = scenario.Battlefield.Starts.Single(start => start.Player != side.Player).Position - Vector3.UnitX * 220;
+            scenario.Simulation.SubmitCommand(new MoveEntitiesCommand(side.Player, [stranded], lookout,
+                scenario.Simulation.CurrentTick), scenario.Simulation.CurrentTick.Next());
+            scenario.Simulation.RunTicks(3, TestContext.Current.CancellationToken);
+            Assert.Equal(GroundMovementStatus.OutOfFuel, entities.GetComponent<GroundMovementState>(stranded).Status);
+        }
+
+        scenario.UnitFactory.Create(catalog[UnitIds.MobileArtillery], target + new Vector3(-660, 0, 60), side.Player);
 
         bool scouted = false;
         for (int tick = 0; tick < 2_400 && !scouted; tick++)
