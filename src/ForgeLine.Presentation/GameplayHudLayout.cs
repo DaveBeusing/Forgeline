@@ -53,6 +53,19 @@ public readonly record struct GameplayHudLayout(
         return rows==0 ? default : SecondaryView with {Height=(28+43*rows)*scale};
     }
 
+    /// <summary>The control group slot whose card contains the position, or -1.</summary>
+    public int GroupSlotAt(System.Numerics.Vector2 position, CombatGroupOverviewView? groups)
+    {
+        HudRect panel = GroupOverviewBounds(groups);
+        if (groups is null || !panel.Contains(position)) return -1;
+        // Header of 18 and padding of 5 units above rows of 43 units, as drawn by the overview.
+        int row = (int)MathF.Floor((position.Y - panel.Y - 23 * GroupOverviewScale) / (43 * GroupOverviewScale));
+        if (row < 0) return -1;
+        foreach (CombatGroupSummaryReadModel group in groups.Groups)
+            if (group.IsAssigned && row-- == 0) return group.Slot;
+        return -1;
+    }
+
     private const float GameSpeedDesignWidth = 300;
 
     public float GameSpeedScale => GameSpeedBounds.Width / GameSpeedDesignWidth;

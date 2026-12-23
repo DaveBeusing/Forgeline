@@ -4,6 +4,9 @@ namespace ForgeLine.Presentation;
 
 public enum TacticalTeamPalette : byte { Standard, BlueOrange, Grayscale }
 
+/// <summary>Which units show silhouettes when hidden. Off also removes the outlines.</summary>
+public enum UnitHighlightMode : byte { All, SelectedOnly, Off }
+
 /// <summary>Presentation preferences only; never part of a simulation snapshot or command.</summary>
 public readonly record struct TacticalDisplaySettings
 {
@@ -11,12 +14,13 @@ public readonly record struct TacticalDisplaySettings
     public int Version { get; init; }
     public bool HighContrast { get; init; }
     public TacticalTeamPalette TeamPalette { get; init; }
+    public UnitHighlightMode UnitHighlights { get; init; }
 
     public TacticalDisplaySettings() => Version = CurrentVersion;
 
     public void Validate()
     {
-        if (Version != CurrentVersion || !Enum.IsDefined(TeamPalette))
+        if (Version != CurrentVersion || !Enum.IsDefined(TeamPalette) || !Enum.IsDefined(UnitHighlights))
             throw new InvalidDataException("Unsupported tactical display preferences.");
     }
 

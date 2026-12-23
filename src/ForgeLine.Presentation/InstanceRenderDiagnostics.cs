@@ -20,5 +20,7 @@ public readonly record struct InstanceRenderDiagnostics(
     public int ClusterCulledInstances { get; init; }
     public int InstanceBoundsTests { get; init; }
     public int SkippedDecalResources { get; init; }
+    /// <summary>Extra mesh copies drawn for silhouettes and outlines.</summary>
+    public int HighlightInstances { get; init; }
     public ResourceDepositRenderDiagnostics ResourceDeposits { get; init; }
 }
