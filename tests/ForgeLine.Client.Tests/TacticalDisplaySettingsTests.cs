@@ -54,6 +54,7 @@ public sealed class TacticalDisplaySettingsTests
     [Theory]
     [InlineData("{\"version\":99,\"teamPalette\":\"BlueOrange\"}")]
     [InlineData("{\"version\":1,\"teamPalette\":255}")]
+    [InlineData("{\"version\":1,\"unitHighlights\":9}")]
     [InlineData("null")]
     public void InvalidDisplayRecoversOnlyItsOwnPreferences(string display)
     {
@@ -73,10 +74,33 @@ public sealed class TacticalDisplaySettingsTests
         finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
     }
 
+    [Fact]
+    public void UnitHighlightsShowAllByDefaultPersistAndSurviveAPreset()
+    {
+        string root = Path.Combine(Path.GetTempPath(), "forgeline-highlights-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var store = new ClientSettingsStore(root);
+            var adapter = new ClientSettingsFrontendAdapter(store);
+            SettingsModel model = adapter.Load();
+            Assert.Equal(UnitHighlightMode.All, model.Settings.TacticalDisplay.UnitHighlights);
+            var interaction = new SettingsInteractionModel();
+            interaction.Focus(FrontendSettingsField.UnitHighlights);
+            interaction.Adjust(model, 1);
+            Assert.Equal("SELECTED ONLY", FrontendPresentationAdapter.Settings(model, interaction).DetailLines!
+                .Single(line => line.IsFocused).Value);
+            model.ApplyAccessibilityPreset(AccessibilityPreset.HighContrast);
+            adapter.Apply(model);
+            Assert.Equal(UnitHighlightMode.SelectedOnly, store.Load().Settings.TacticalDisplay.UnitHighlights);
+        }
+        finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
+    }
+
     [Theory]
     [InlineData(FrontendSettingsField.DisplayPreset)]
     [InlineData(FrontendSettingsField.HighContrast)]
     [InlineData(FrontendSettingsField.TeamPalette)]
+    [InlineData(FrontendSettingsField.UnitHighlights)]
     [InlineData(FrontendSettingsField.ResetAccessibility)]
     public void NewRowsRemainFocusableAndVisibleInCompactSettings(FrontendSettingsField field)
     {

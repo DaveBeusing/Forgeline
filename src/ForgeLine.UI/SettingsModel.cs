@@ -75,7 +75,7 @@ public sealed class SettingsModel
         Settings = Settings with
         {
             UiScale = preset == AccessibilityPreset.Standard ? 1f : 1.25f,
-            TacticalDisplay = new() { HighContrast = preset == AccessibilityPreset.HighContrast,
+            TacticalDisplay = Settings.TacticalDisplay with { HighContrast = preset == AccessibilityPreset.HighContrast,
                 TeamPalette = preset == AccessibilityPreset.HighContrast ? TacticalTeamPalette.BlueOrange : TacticalTeamPalette.Standard },
             FeedbackSettings = Settings.FeedbackSettings with { ReducedMotion = preset != AccessibilityPreset.Standard }
         };

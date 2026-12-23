@@ -134,7 +134,8 @@ internal readonly record struct ClientRenderFrame(
     OperationsView Operations = default, UiFeedbackSettings FeedbackSettings = default, WorldAudioSettings WorldAudio = default,
     NotificationExpansion NotificationExpansion = default, NavigationDiagnosticsView NavigationDiagnostics = default,
     TacticalDisplaySettings TacticalDisplay = default,
-    StatisticsOverlayPickerView StatisticsPicker = default);
+    StatisticsOverlayPickerView StatisticsPicker = default,
+    UnitHighlightView UnitHighlights = default);
 
 internal sealed partial class ClientRenderHost : IDisposable
 {
@@ -491,7 +492,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                 residency: qualityProfile.TerrainResidency, environment: qualityProfile.Environment);
             using var instanceRenderer = new SimpleInstanceRenderer(graphics, _runtimeAssets, lighting,
                 lodDiameterScale: qualityProfile.LodDiameterScale, textureDetail: qualityProfile.Textures, vegetationMotion: qualityProfile.VegetationMotion,
-                environment: qualityProfile.Environment, vegetation: qualityProfile.Vegetation);
+                environment: qualityProfile.Environment, vegetation: qualityProfile.Vegetation, unitHighlights: true);
             if (_referenceFixture is not null) instanceRenderer.EnableContentEvidence();
             using var particleRenderer = new ParticleVfxRenderer(graphics, _runtimeAssets, qualityProfile.Particles, lighting);
             long lastParticleFrame = Stopwatch.GetTimestamp();
@@ -836,6 +837,8 @@ internal sealed partial class ClientRenderHost : IDisposable
                     continue;
                 }
                 lastParticleFrame = now;
+                instanceRenderer.ConfigureHighlights(current.UnitHighlights with { Hovered = snapshot.Hover?.Entity ?? default },
+                    current.TacticalDisplay, RtsUiLayout.ScaleForDpi(current.Dpi) * current.UiScale * (float)qualityProfile.ResolutionScale);
                 long assetsStarted = Stopwatch.GetTimestamp();
                 if (_referenceFixture is null || !instanceRenderer.AssetsPrepared) instanceRenderer.Prepare(renderCamera, renderWorld, new(
                     worldWidth, worldHeight, renderAlpha, preparedShadow, shadowSettings.MaximumCasters,

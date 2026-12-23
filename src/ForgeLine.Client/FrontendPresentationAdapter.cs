@@ -265,6 +265,7 @@ internal static class FrontendPresentationAdapter
                 new(GraphicsSettingsText.Get("ZoomToPointer"), settings.ZoomToPointerEnabled ? "ON" : "OFF", IsFocused: focused == FrontendSettingsField.ZoomToPointer, CanDecrease: true, CanIncrease: true),
                 new(GraphicsSettingsText.Get("CameraSmoothing"), settings.CameraSmoothingEnabled ? "ON" : "OFF", IsFocused: focused == FrontendSettingsField.CameraSmoothing, CanDecrease: true, CanIncrease: true),
                 new(GraphicsSettingsText.Get("NormalSpeedOnAlert"), settings.NormalSpeedOnCriticalAlert ? "ON" : "OFF", IsFocused: focused == FrontendSettingsField.NormalSpeedOnAlert, CanDecrease: true, CanIncrease: true),
+                new(GraphicsSettingsText.Get("UnitHighlights"), GraphicsSettingsText.Get(settings.TacticalDisplay.UnitHighlights + "UnitHighlight"), IsFocused: focused == FrontendSettingsField.UnitHighlights, CanDecrease: true, CanIncrease: true),
             };
         interaction ??= new SettingsInteractionModel();
         foreach (var settingField in Enum.GetValues<FrontendSettingsField>())

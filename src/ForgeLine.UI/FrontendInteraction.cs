@@ -20,7 +20,7 @@ public enum FrontendSettingsField : byte
     SurfaceDetail = 14, VegetationMotion = 15, Atmosphere = 16, Particles = 17, ReducedUiMotion = 18, UiSoundEnabled = 19, UiSoundVolume = 20,
     WorldSoundEnabled = 21, MasterSoundVolume = 22, WorldSoundVolume = 23, AlertSoundVolume = 24, AmbienceSoundVolume = 25, TooltipDelay = 26, TooltipTextSize = 27,
     DisplayPreset = 28, HighContrast = 29, TeamPalette = 30, ResetAccessibility = 31, NotificationMode = 32, InformationalAlerts = 33,
-    ZoomToPointer = 34, CameraSmoothing = 35, NormalSpeedOnAlert = 36
+    ZoomToPointer = 34, CameraSmoothing = 35, NormalSpeedOnAlert = 36, UnitHighlights = 37
 }
 
 public enum FrontendSettingsSection : byte { General, Graphics, Audio, Bindings }
@@ -33,7 +33,7 @@ public sealed class SettingsInteractionModel
          FrontendSettingsField.EdgeScroll, FrontendSettingsField.CameraSpeed, FrontendSettingsField.ZoomToPointer, FrontendSettingsField.CameraSmoothing,
          FrontendSettingsField.Onboarding, FrontendSettingsField.ReducedUiMotion,
          FrontendSettingsField.TooltipDelay, FrontendSettingsField.TooltipTextSize,
-         FrontendSettingsField.DisplayPreset, FrontendSettingsField.HighContrast, FrontendSettingsField.TeamPalette, FrontendSettingsField.ResetAccessibility,
+         FrontendSettingsField.DisplayPreset, FrontendSettingsField.HighContrast, FrontendSettingsField.TeamPalette, FrontendSettingsField.UnitHighlights, FrontendSettingsField.ResetAccessibility,
          FrontendSettingsField.NormalSpeedOnAlert, FrontendSettingsField.NotificationMode, FrontendSettingsField.InformationalAlerts],
         [FrontendSettingsField.RenderQuality, FrontendSettingsField.ResolutionScale, FrontendSettingsField.Antialiasing,
          FrontendSettingsField.Shadows, FrontendSettingsField.Textures, FrontendSettingsField.ObjectDetail,
@@ -235,6 +235,8 @@ public sealed class SettingsInteractionModel
                 model.SetTacticalDisplay(settings.TacticalDisplay with { HighContrast = !settings.TacticalDisplay.HighContrast }); break;
             case FrontendSettingsField.TeamPalette:
                 model.SetTacticalDisplay(settings.TacticalDisplay with { TeamPalette = (TacticalTeamPalette)(((int)settings.TacticalDisplay.TeamPalette + Math.Sign(direction) + 3) % 3) }); break;
+            case FrontendSettingsField.UnitHighlights:
+                model.SetTacticalDisplay(settings.TacticalDisplay with { UnitHighlights = (UnitHighlightMode)(((int)settings.TacticalDisplay.UnitHighlights + Math.Sign(direction) + 3) % 3) }); break;
             case FrontendSettingsField.ResetAccessibility:
                 model.ResetAccessibility(); break;
             case FrontendSettingsField.UiSoundEnabled:
