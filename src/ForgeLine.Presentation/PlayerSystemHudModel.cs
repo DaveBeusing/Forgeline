@@ -9,6 +9,8 @@ internal static class PlayerSystemHudModel
     public const string OnboardingHint =
         "HOME BASE  ESC CONTROLS  SPACE PAUSE  SHIFT+F12 GUIDE";
 
+    public const string PlanningPauseHint = "SPACE RESUME  ESC MENU";
+
     public static string ResolveMatchResultLabel(
         PlayerMatchStatus status) =>
         status switch
@@ -38,7 +40,7 @@ internal static class PlayerSystemHudModel
             4 =>
                 "F10 STRATEGIC OVERLAY  F11 MINIMAP  ESC PAUSE / CONTROLS",
             5 =>
-                "ESC OR SPACE PAUSE / CONTROLS",
+                "SPACE PAUSE AND GIVE ORDERS  ESC MENU / CONTROLS",
             6 => "SHIFT+F12 EXPAND / COLLAPSE OPTIONAL MATCH GUIDE",
             7 => "HOME BASE FOCUS  CTRL+DIGIT ASSIGN  DOUBLE DIGIT GROUP FOCUS",
             8 => "SHIFT+CLICK REPEAT BUILD AFTER ACCEPTANCE  Q E ROTATE  ESC CANCEL",

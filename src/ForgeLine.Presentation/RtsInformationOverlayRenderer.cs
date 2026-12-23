@@ -957,6 +957,8 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             return;
         }
 
+        if (view.PlanningPause) EmitPausedBanner(view.PlannedOrders, layout, width, height);
+
         switch (view.Mode)
         {
             case PreAlphaUxMode.MatchSetup:
@@ -998,6 +1000,25 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
 
                 break;
         }
+    }
+
+    private void EmitPausedBanner(int plannedOrders, in GameplayHudLayout layout, int width, int height)
+    {
+        HudRect bounds = layout.PausedBannerBounds;
+        if (bounds.IsEmpty) return;
+        float scale = MathF.Min(layout.Scale, 1.5f);
+        EmitQuad(bounds.X, bounds.Y, bounds.Width, bounds.Height, GameplayHudVisualStyle.PanelBackground, width, height);
+        EmitQuad(bounds.X, bounds.Y, GameplayHudVisualStyle.StateRailThickness * scale, bounds.Height,
+            GameplayHudVisualStyle.Focus, width, height);
+        Span<char> buffer = stackalloc char[48];
+        var text = new HudTextBuilder(buffer);
+        text.Append("PAUSED / ");
+        text.Append(plannedOrders);
+        text.Append(plannedOrders == 1 ? " ORDER PLANNED" : " ORDERS PLANNED");
+        float x = bounds.X + 12 * scale, right = bounds.Right - 6 * scale;
+        EmitText(text.Written, x, bounds.Y + 7 * scale, right, GameplayHudVisualStyle.TextPrimary, scale, width, height);
+        EmitText(_bindings.Text(PlayerSystemHudModel.PlanningPauseHint), x, bounds.Y + 28 * scale, right,
+            GameplayHudVisualStyle.TextSecondary, scale * .78f, width, height);
     }
 
     private void EmitTerminalOverlay(

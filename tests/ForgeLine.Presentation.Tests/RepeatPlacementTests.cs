@@ -223,6 +223,26 @@ public sealed class RepeatPlacementTests
         Assert.Contains("Q LEFT / E RIGHT", fixture.Controller.InteractionHint);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AnAcceptedRequestCountsAsPlannedWhileTheMatchIsPaused(bool repeat)
+    {
+        var f = new Fixture();
+        f.Prime();
+        f.Click(shift: repeat);
+        Assert.True(f.Controller.TryTakePlacementRequest(out _));
+        f.Controller.ContinueWhilePaused(f.Interaction);
+        Assert.True(f.Controller.AwaitingResult);
+        f.Controller.ObserveSubmission(Fixture.Receipt(), f.Interaction);
+        f.Controller.ContinueWhilePaused(f.Interaction);
+        Assert.False(f.Controller.AwaitingResult);
+        Assert.Equal(repeat, f.Controller.IsActive);
+        // The result after resuming belongs to the plan, not to the placement in progress.
+        f.Controller.ObserveResult(Fixture.Result() with { State = PlayerCommandFeedbackState.Rejected }, f.Interaction);
+        Assert.Equal(repeat, f.Controller.IsActive);
+    }
+
     private sealed class Fixture
     {
         internal InputState Input { get; } = new();
