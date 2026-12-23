@@ -20,7 +20,7 @@ public enum FrontendSettingsField : byte
     SurfaceDetail = 14, VegetationMotion = 15, Atmosphere = 16, Particles = 17, ReducedUiMotion = 18, UiSoundEnabled = 19, UiSoundVolume = 20,
     WorldSoundEnabled = 21, MasterSoundVolume = 22, WorldSoundVolume = 23, AlertSoundVolume = 24, AmbienceSoundVolume = 25, TooltipDelay = 26, TooltipTextSize = 27,
     DisplayPreset = 28, HighContrast = 29, TeamPalette = 30, ResetAccessibility = 31, NotificationMode = 32, InformationalAlerts = 33,
-    ZoomToPointer = 34, CameraSmoothing = 35
+    ZoomToPointer = 34, CameraSmoothing = 35, NormalSpeedOnAlert = 36
 }
 
 public enum FrontendSettingsSection : byte { General, Graphics, Audio, Bindings }
@@ -33,7 +33,8 @@ public sealed class SettingsInteractionModel
          FrontendSettingsField.EdgeScroll, FrontendSettingsField.CameraSpeed, FrontendSettingsField.ZoomToPointer, FrontendSettingsField.CameraSmoothing,
          FrontendSettingsField.Onboarding, FrontendSettingsField.ReducedUiMotion,
          FrontendSettingsField.TooltipDelay, FrontendSettingsField.TooltipTextSize,
-         FrontendSettingsField.DisplayPreset, FrontendSettingsField.HighContrast, FrontendSettingsField.TeamPalette, FrontendSettingsField.ResetAccessibility, FrontendSettingsField.NotificationMode, FrontendSettingsField.InformationalAlerts],
+         FrontendSettingsField.DisplayPreset, FrontendSettingsField.HighContrast, FrontendSettingsField.TeamPalette, FrontendSettingsField.ResetAccessibility,
+         FrontendSettingsField.NormalSpeedOnAlert, FrontendSettingsField.NotificationMode, FrontendSettingsField.InformationalAlerts],
         [FrontendSettingsField.RenderQuality, FrontendSettingsField.ResolutionScale, FrontendSettingsField.Antialiasing,
          FrontendSettingsField.Shadows, FrontendSettingsField.Textures, FrontendSettingsField.ObjectDetail,
          FrontendSettingsField.SurfaceDetail, FrontendSettingsField.VegetationMotion, FrontendSettingsField.Atmosphere, FrontendSettingsField.Particles],
@@ -172,6 +173,8 @@ public sealed class SettingsInteractionModel
                 break;
             case FrontendSettingsField.ZoomToPointer:
                 model.SetCameraMotion(!settings.ZoomToPointerEnabled, settings.CameraSmoothingEnabled); break;
+            case FrontendSettingsField.NormalSpeedOnAlert:
+                model.SetNormalSpeedOnCriticalAlert(!settings.NormalSpeedOnCriticalAlert); break;
             case FrontendSettingsField.CameraSmoothing:
                 model.SetCameraMotion(settings.ZoomToPointerEnabled, !settings.CameraSmoothingEnabled); break;
             case FrontendSettingsField.BindingAction:

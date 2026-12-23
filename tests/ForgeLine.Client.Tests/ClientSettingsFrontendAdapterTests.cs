@@ -191,6 +191,30 @@ public sealed class ClientSettingsFrontendAdapterTests
         }
     }
 
+    [Fact]
+    public void ReturningToNormalSpeedOnCriticalAlertsIsOnByDefaultAndPersists()
+    {
+        string root = CreateTemporaryRoot();
+        try
+        {
+            var store = new ClientSettingsStore(root);
+            var adapter = new ClientSettingsFrontendAdapter(store);
+            SettingsModel model = adapter.Load();
+            Assert.True(model.Settings.NormalSpeedOnCriticalAlert);
+            var interaction = new SettingsInteractionModel();
+            interaction.Focus(FrontendSettingsField.NormalSpeedOnAlert);
+            interaction.Adjust(model, 1);
+            Assert.Equal("OFF", FrontendPresentationAdapter.Settings(model, interaction).DetailLines!
+                .Single(line => line.Label == "1X ON CRITICAL ALERT").Value);
+            adapter.Apply(model);
+            Assert.False(store.Load().Settings.NormalSpeedOnCriticalAlert);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
     private static string CreateTemporaryRoot()
     {
         string path =

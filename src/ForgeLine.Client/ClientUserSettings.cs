@@ -47,6 +47,8 @@ internal sealed record ClientUserSettings
     public WorldAudioSettings WorldAudio { get; init; } = WorldAudioSettings.Default;
 
     public NotificationPreferences Notifications { get; init; } = NotificationPreferences.Default;
+    /// <summary>A critical alert brings a faster game back to normal speed.</summary>
+    public bool NormalSpeedOnCriticalAlert { get; init; } = true;
     public HoverTooltipSettings Tooltips { get; init; } = HoverTooltipSettings.Default;
 
     public bool EdgeScrollEnabled { get; init; } = true;

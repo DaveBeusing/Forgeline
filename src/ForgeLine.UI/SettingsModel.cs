@@ -20,6 +20,7 @@ public readonly record struct FrontendSettingsSnapshot(
 {
     public bool ZoomToPointerEnabled { get; init; } = true;
     public bool CameraSmoothingEnabled { get; init; } = true;
+    public bool NormalSpeedOnCriticalAlert { get; init; } = true;
     public WorldAudioSettings WorldAudio { get; init; } = WorldAudioSettings.Default;
     public NotificationPreferences Notifications { get; init; } = NotificationPreferences.Default;
     public HoverTooltipSettings Tooltips { get; init; } = HoverTooltipSettings.Default;
@@ -144,6 +145,9 @@ public sealed class SettingsModel
 
     public void SetCameraMotion(bool zoomToPointerEnabled, bool smoothingEnabled) =>
         Settings = Settings with { ZoomToPointerEnabled = zoomToPointerEnabled, CameraSmoothingEnabled = smoothingEnabled };
+
+    public void SetNormalSpeedOnCriticalAlert(bool enabled) =>
+        Settings = Settings with { NormalSpeedOnCriticalAlert = enabled };
 
     public void SetOnboarding(
         bool enabled)
