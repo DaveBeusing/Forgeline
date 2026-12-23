@@ -380,7 +380,7 @@ public sealed partial class VehicleDockingService
 
     public bool Approach(SimulationContext context, EntityId truck, EntityId building, PlayerId owner)
     {
-        if (context.Entities.HasComponent<StalledTruckDetour>(truck)) return false;
+        if (context.Entities.HasComponent<StalledUnitDetour>(truck)) return false;
         if ((!context.Entities.TryGetComponent(truck, out VehicleDockVisit current) || current.Generation == 0) &&
             StageBeforeReservation(context, truck, building, owner)) return false;
         if (!TryReserve(context, truck, building, owner, out var visit))
@@ -701,6 +701,7 @@ public sealed partial class VehicleDockingService
     public bool TryRelease(EntityRegistry entities, EntityId truck, EntityId building, ulong generation)
     {
         bool continueDeparture = false;
+        bool departedCompletely = false;
         Vector3? clearedDepartureFrom = null;
         if (entities.TryGetComponent(truck, out VehicleDockVisit departure) && departure.Generation == generation &&
             departure.Building == building && departure.Status == VehicleDockStatus.Exiting)
@@ -712,9 +713,11 @@ public sealed partial class VehicleDockingService
                 if (!FullyOutsideReservedLane(departure.Pose, departed)) return false;
                 clearedDepartureFrom = departed.Position;
             }
+            // Whoever stands in the lane now is a matter for the next arrival, not for a truck that has left it.
+            else departedCompletely = FullyOutsideReservedLane(departure.Pose, departed);
         }
         if (!entities.TryGetComponent(building, out VehicleDockSlot slot) || slot.Truck != truck || slot.Generation != generation || OwnerInLane(entities, slot) ||
-            !LaneClear(entities, building, slot.Truck, slot.Pose, clearedDepartureFrom)) return false;
+            !departedCompletely && !LaneClear(entities, building, slot.Truck, slot.Pose, clearedDepartureFrom)) return false;
         entities.RemoveComponent<VehicleDockSlot>(building);
         RemoveQueueAssignment(entities, truck);
         if (entities.TryGetComponent(truck, out VehicleDockVisit visit) && visit.Building == building && visit.Generation == generation)

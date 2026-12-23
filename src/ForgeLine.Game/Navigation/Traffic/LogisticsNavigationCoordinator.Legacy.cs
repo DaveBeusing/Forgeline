@@ -244,7 +244,9 @@ internal sealed partial class LogisticsNavigationCoordinator
         if (!_protectedComplete) return false;
         if (_protectedLogistics.Count == 0) return true;
         if (!context.Entities.TryGetComponent(entity, out GroundMovement movement)) return false;
-        var profile = new NavigationVehicleProfile(start.Scale * .5f, _movementOptions.ObstacleClearanceMeters,
+        // A stalled unit can already stand inside the safety margin. Only its real body limits the way out.
+        float clearance = context.Entities.HasComponent<StalledUnitDetour>(entity) ? 0 : _movementOptions.ObstacleClearanceMeters;
+        var profile = new NavigationVehicleProfile(start.Scale * .5f, clearance,
             movement.MaximumSpeed, movement.Acceleration, movement.Deceleration, movement.TurnRateRadiansPerSecond);
         var from = new NavigationPose(start.Position, start.Rotation);
         var to = new NavigationPose(end.Position, end.Rotation);

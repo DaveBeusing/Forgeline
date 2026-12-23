@@ -1,0 +1,114 @@
+using System.Numerics;
+using ForgeLine.Core;
+using ForgeLine.Economy;
+using ForgeLine.Navigation;
+using ForgeLine.Simulation;
+using ForgeLine.World;
+using Xunit;
+namespace ForgeLine.Game.Tests;
+
+public sealed class StalledUnitReliefTests
+{
+    [Fact]
+    public void ASquadAndADepartingTruckDoNotHoldEachOtherInPlace()
+    {
+        using var scene = CentralDivideScenario.Create(CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Gameplay, 2026) with
+        { Participants = CentralDivideScenario.CreateDefaultParticipants(false, false) }, TestContext.Current.CancellationToken);
+        var entities = scene.Simulation.Entities;
+        var owner = new PlayerId(1);
+        var units = DirectorateContent.CreateUnitCatalog();
+        // Captured from a match: the squad walked into the turning truck and both waited until the end.
+        var departing = scene.UnitFactory.Create(units[UnitIds.CargoTruck], new(490.58f, 6.0818f, 1550.72f), owner);
+        entities.SetComponent(departing, new WorldTransform(new(490.58f, 6.0818f, 1550.72f),
+            Quaternion.CreateFromAxisAngle(Vector3.UnitY, .07f), new(3.2f, 2.4f, 6.4f)));
+        entities.SetComponent(departing, GroundMovementState.Stationary(.07f));
+        var squad = scene.UnitFactory.Create(units[UnitIds.RifleSquad], new(488.13f, 6.09f, 1554.88f), owner);
+        entities.SetComponent(squad, GroundMovementState.Stationary(1.68f));
+        var bay = scene.GetBase(owner).CommandCore;
+        var pose = new VehicleDockPose(new(454.8f, 6.23956f, 1550.5f), new(470, 6.17f, 1550.5f),
+            new(485.2f, 6.11201f, 1550.5f), MathF.PI / 2, 3.2f, 1.6f, new(439.4f, 6.28666f, 1550.5f));
+        entities.AddComponent(bay, new VehicleDockSlot(departing, 1, pose, owner));
+        entities.AddComponent(departing, new VehicleDockVisit(bay, 1, VehicleDockStatus.Exiting, VehicleDockBlockReason.None, pose,
+            ExitTurning: true, LaneEntered: true, DepartureDistance: 5.2f));
+        Assert.True(scene.Terrain.TrySampleHeight(688, 1664, out float ground));
+        entities.AddComponent(squad, new MovementOrder(owner, new(688, ground + 1, 1664), SimulationTick.Zero, new(1)));
+
+        for (int tick = 0; tick < 2400; tick++) scene.Simulation.AdvanceOneTick();
+
+        var position = entities.GetComponent<WorldTransform>(squad).Position;
+        Assert.True(Vector3.Distance(position, new(488.13f, 6.09f, 1554.88f)) > 50, $"squad={position}");
+    }
+
+    [Fact]
+    public void ARescueTruckKeepsItsRecipientWhileSteppingAside()
+    {
+        using var scene = CentralDivideScenario.Create(CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Gameplay, 2026) with
+        { Participants = CentralDivideScenario.CreateDefaultParticipants(false, false) }, TestContext.Current.CancellationToken);
+        var entities = scene.Simulation.Entities;
+        var owner = new PlayerId(1);
+        var units = DirectorateContent.CreateUnitCatalog();
+        Vector3 start = entities.GetComponent<WorldTransform>(scene.GetBase(owner).CommandCore).Position + new Vector3(300, 0, 100);
+        var truck = scene.UnitFactory.Create(units[UnitIds.SupplyTruck], start, owner);
+        SupplyTruck supply = entities.GetComponent<SupplyTruck>(truck);
+        Assert.True(scene.Inventories.Add(supply.InventoryId, ResourceIds.Fuel, supply.FuelTarget).Succeeded);
+        var squad = scene.UnitFactory.Create(units[UnitIds.RifleSquad], start + Vector3.UnitX * 200, owner);
+        UnitFuelState fuel = entities.GetComponent<UnitFuelState>(squad);
+        Assert.True(scene.Inventories.Remove(fuel.InventoryId, ResourceIds.Fuel,
+            scene.Inventories.GetQuantity(fuel.InventoryId, ResourceIds.Fuel)).Succeeded);
+        scene.Simulation.SubmitCommand(PlayerLogisticsActionCommand.SetAutomaticResupplyPolicy(owner, squad,
+            0.2, 0.4, enabled: true, scene.Simulation.CurrentTick), scene.Simulation.CurrentTick.Next());
+        scene.Simulation.RunTicks(40, TestContext.Current.CancellationToken);
+        MovementOrder journey = entities.GetComponent<SupplyRescueAssignment>(truck).Movement;
+        Vector3 position = entities.GetComponent<WorldTransform>(truck).Position;
+        var detour = new MovementOrder(owner, position + Vector3.UnitZ * 20, scene.Simulation.CurrentTick,
+            scene.Simulation.CurrentTick, MovementOrderKind.LocalApproach, 0);
+        if (entities.HasComponent<NavigationRouteState>(truck)) entities.RemoveComponent<NavigationRouteState>(truck);
+        entities.SetComponent(truck, detour);
+        entities.AddComponent(truck, new StalledUnitDetour(detour, journey, new(scene.Simulation.CurrentTick.Value + 200)));
+
+        for (int tick = 0; tick < 260; tick++)
+        {
+            scene.Simulation.AdvanceOneTick();
+            Assert.True(entities.TryGetComponent(truck, out SupplyRescueAssignment assignment) && assignment.Recipient == squad, $"tick={tick}");
+        }
+
+        Assert.True(entities.GetComponent<WorldTransform>(truck).Position.Z > position.Z + 5);
+        Assert.False(entities.HasComponent<StalledUnitDetour>(truck));
+        Assert.True(entities.HasComponent<ResupplyOrder>(squad));
+    }
+
+    [Fact]
+    public void ATruckBesideADockExitRollsClearOfTheDepartingTruck()
+    {
+        using var scene = CentralDivideScenario.Create(CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Gameplay, 2026) with
+        { Participants = CentralDivideScenario.CreateDefaultParticipants(false, false) }, TestContext.Current.CancellationToken);
+        var entities = scene.Simulation.Entities;
+        var owner = new PlayerId(1);
+        var units = DirectorateContent.CreateUnitCatalog();
+        // Captured from a match: neither truck could turn, so the command core stayed blocked.
+        var departing = Place(UnitIds.CargoTruck, new(493.0265f, 6.0717f, 1550.5f), MathF.PI / 2);
+        var beside = Place(UnitIds.SupplyTruck, new(495.4435f, 6.0861f, 1554.3759f), 1.47f);
+        var bay = scene.GetBase(owner).CommandCore;
+        var pose = new VehicleDockPose(new(454.8f, 6.23956f, 1550.5f), new(470, 6.17f, 1550.5f),
+            new(485.2f, 6.11201f, 1550.5f), MathF.PI / 2, 3.2f, 1.6f, new(439.4f, 6.28666f, 1550.5f));
+        entities.AddComponent(bay, new VehicleDockSlot(departing, 1, pose, owner));
+        entities.AddComponent(departing, new VehicleDockVisit(bay, 1, VehicleDockStatus.Exiting, VehicleDockBlockReason.ExitBlocked, pose,
+            ExitTurning: false, LaneEntered: true, DepartureDistance: 18.8f));
+        Assert.True(scene.Terrain.TrySampleHeight(1005, 1649, out float ground));
+        entities.AddComponent(beside, new MovementOrder(owner, new(1005, ground + 1.1f, 1649), SimulationTick.Zero, new(1)));
+
+        for (int tick = 0; tick < 2400 && entities.HasComponent<VehicleDockSlot>(bay); tick++)
+            scene.Simulation.AdvanceOneTick();
+
+        Assert.False(entities.HasComponent<VehicleDockSlot>(bay),
+            $"departing={entities.GetComponent<WorldTransform>(departing)}; beside={entities.GetComponent<WorldTransform>(beside)}");
+
+        EntityId Place(UnitId unit, Vector3 position, float heading)
+        {
+            var truck = scene.UnitFactory.Create(units[unit], position, owner);
+            entities.SetComponent(truck, new WorldTransform(position, Quaternion.CreateFromAxisAngle(Vector3.UnitY, heading), new(3.2f, 2.4f, 6.4f)));
+            entities.SetComponent(truck, GroundMovementState.Stationary(heading));
+            return truck;
+        }
+    }
+}

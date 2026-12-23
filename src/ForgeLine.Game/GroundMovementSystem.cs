@@ -266,7 +266,7 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
         }
 
         if (entities.TryGetComponent(entity, out CargoConvoyMotionConstraint convoyHold) &&
-            convoyHold.Hold)
+            convoyHold.Hold && !entities.HasComponent<StalledUnitDetour>(entity))
         {
             var waiting = state with
             {
@@ -553,18 +553,22 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
                 }
             }
         }
-        // A stalled truck facing its obstacle cannot turn on the spot. Back away until it can.
-        if (motionBlocked && _navigationControl is not null && entities.HasComponent<StalledTruckDetour>(entity))
+        // A stalled truck next to an obstacle cannot turn on the spot. Roll straight ahead
+        // or back away, whichever is free, until it can.
+        if (motionBlocked && _navigationControl is not null && entities.HasComponent<StalledUnitDetour>(entity))
         {
-            Vector3 back = position - new Vector3(MathF.Sin(state.HeadingRadians), 0, MathF.Cos(state.HeadingRadians)) *
+            var ahead = new Vector3(MathF.Sin(state.HeadingRadians), 0, MathF.Cos(state.HeadingRadians)) *
                 (MathF.Min(1, maximumSpeed) * deltaSeconds);
-            if (TryApplyTerrain(ref back, movement))
+            if (Vector3.Dot(order.WorldTarget - position, ahead) < 0) ahead = -ahead;
+            for (int attempt = 0; attempt < 2 && motionBlocked; attempt++, ahead = -ahead)
             {
-                var departure = transform with { Position = back };
+                Vector3 roll = position + ahead;
+                if (!TryApplyTerrain(ref roll, movement)) continue;
+                var departure = transform with { Position = roll };
                 if (!VehicleDockingService.BlocksStagingStep(entities, entity, transform, departure) &&
                     _navigationControl.TryApproveLegacyPose(context, entity, transform, departure))
                 {
-                    candidate = back; candidateTransform = departure; heading = state.HeadingRadians;
+                    candidate = roll; candidateTransform = departure; heading = state.HeadingRadians;
                     motionBlocked = false;
                 }
             }

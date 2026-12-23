@@ -190,7 +190,7 @@ public sealed class CargoTransportSystem : ISimulationSystem
         if (_executedTick == context.Tick.Value) return;
         _executedTick = context.Tick.Value;
         _docks.Cleanup(context.Entities);
-        _docks.RelieveStalledTrucks(context);
+        _docks.RelieveStalledUnits(context);
         CleanupDestroyedTransports(context.Entities);
 
         _transportEntities.Clear();
@@ -1457,7 +1457,7 @@ public sealed class CargoTransportSystem : ISimulationSystem
         in CargoTransport transport,
         in LogisticsNode node, bool requireDock = true)
     {
-        if (context.Entities.HasComponent<StalledTruckDetour>(entity)) return;
+        if (context.Entities.HasComponent<StalledUnitDetour>(entity)) return;
         if (!context.Entities.TryGetComponent(
                 entity,
                 out WorldTransform transportTransform) ||
