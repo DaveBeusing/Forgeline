@@ -12,14 +12,18 @@ keyboard and pointer viewport:
 - **High contrast text:** white SDF text with a black halo on frontend and player
   HUD text surfaces; occupied action-ring sectors receive opaque black backgrounds.
   Hover arcs, labels, disabled reasons and logical hit regions remain present.
-- **Minimap team colors:** Standard retains production artwork. BlueOrange and
+- **Team colors:** apply to the minimap and to unit highlights. Standard retains production artwork. BlueOrange and
   Grayscale use the existing distinct friendly, visible-enemy and detected-contact
   procedural glyphs with alternate colors. A detected contact remains a hollow
   contact glyph; no additional intelligence is exposed. Other icon roles retain
   their existing semantics and artwork.
+- **Unit highlights:** All (default) shows the shape of every visible unit in its
+  team color where trees, buildings or terrain hide it. Selected only limits this to
+  units that are selected, pointed at or part of the control group whose card is
+  pointed at. Off removes shapes and outlines. High contrast widens the outlines.
 - **Reset readability:** resets scale, contrast, team colors, reduced motion and
   tooltip preferences in the current draft. APPLY saves; BACK discards the draft.
-  Resolution, camera and gameplay bindings, graphics, onboarding and sound choices
+  Unit highlights, resolution, camera and gameplay bindings, graphics, onboarding and sound choices
   are preserved. Presets preserve tooltip choices; the explicit reset also restores
   their defaults.
 
@@ -32,6 +36,23 @@ are identical between normal and outlined rendering. The optional contrast shade
 pipeline is created once per text owner when first used and released on disposal.
 No additional glyph draw or upload is required; no GPU performance claim follows
 from that structural property.
+
+## Unit highlights
+
+`UnitHighlights` colors only units that the player's snapshot already contains, so
+fog of war and contact rules are unchanged. Wrecks and units without an owner are
+never highlighted.
+
+With highlights active, `SimpleInstanceRenderer` draws the world and its chunk
+decorations first, then silhouettes, outlines and finally the units. Silhouettes
+pass the depth test only behind that world. A unit therefore hides neither itself nor
+another unit. A tolerance of 1.5 m keeps the ground under wheels from counting as
+cover. Outlines are copies of the unit shifted by 2 design pixels (3 with high
+contrast) in eight directions, or four above 48 outlined units, so their width does
+not depend on the zoom. Both passes leave depth unchanged and bypass fog and tone
+mapping. With highlights off, the draw order and draw calls are those of a renderer
+without the feature. `InstanceRenderDiagnostics.HighlightInstances` counts the extra
+copies.
 
 ## Persistence and ownership
 
