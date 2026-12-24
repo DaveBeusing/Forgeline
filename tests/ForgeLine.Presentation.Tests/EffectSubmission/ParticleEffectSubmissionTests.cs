@@ -114,13 +114,16 @@ public sealed class ParticleEffectSubmissionTests
         RenderInstance expired = Effect(1, VfxEffectKind.ExplosionBuilding) with
         { VfxFeature = new(VfxEffectKind.ExplosionBuilding, 1, 1, false, 1) };
         RenderInstance fresh = Effect(2, VfxEffectKind.ExplosionBuilding) with
-        { VfxFeature = new(VfxEffectKind.ExplosionBuilding, 2, 1, false, 100) };
+        { VfxFeature = new(VfxEffectKind.ExplosionBuilding, 2, 1, false, 400) };
         var submission = Create(ParticleQuality.Low);
-        submission.Prepare(World([expired, fresh], tick: 100), Camera(), 1280, 720, .1, false);
-        Assert.Equal(8, submission.Diagnostics.ActiveParticles);
+        var alone = Create(ParticleQuality.Low);
+        submission.Prepare(World([expired, fresh], tick: 400), Camera(), 1280, 720, .1, false);
+        alone.Prepare(World([fresh], tick: 400), Camera(), 1280, 720, .1, false);
+        Assert.NotEmpty(submission.Particles.ToArray());
+        Assert.Equal(alone.Particles.ToArray(), submission.Particles.ToArray());
+        Assert.Equal(alone.Diagnostics.EmittedParticles, submission.Diagnostics.EmittedParticles);
         Assert.Equal(1, submission.Diagnostics.ActiveEmitters);
         Assert.Equal(1, submission.RetainedEmitterCount);
-        Assert.Equal(8UL, submission.Diagnostics.EmittedParticles);
         Assert.True(submission.Replaces(expired));
     }
 
@@ -193,12 +196,12 @@ public sealed class ParticleEffectSubmissionTests
         var submission = Create();
         var camera = Camera();
         submission.Prepare(World([source]), camera, 1280, 720, .1, false);
-        Assert.True(ParticleEmitterDescriptor.TryResolve(VfxEffectKind.ExplosionBuilding, out var descriptor));
-        Assert.Equal(descriptor.Count, submission.Particles.Length);
-        Vector4 tint = VfxPresentationCatalog.Get(source.VfxFeature.Kind).FallbackTint;
-        tint.W = .6f;
-        var expected = new List<(Vector4 Origin, Vector4 Velocity, Vector4 Color, float Phase)>();
-        for (int i = 0; i < descriptor.Count; i++)
+        // At the start only the layers without a delay are visible.
+        var layers = ParticleEffectDefinitions.All[(int)VfxEffectKind.ExplosionBuilding].Layers.Where(x => x.DelaySeconds == 0).ToArray();
+        Assert.Equal(layers.Sum(x => x.Descriptor.Count), submission.Particles.Length);
+        var expected = new List<(Vector4 Velocity, Vector4 Color, float Visual, float Phase)>();
+        foreach (var layer in layers)
+        for (int i = 0; i < layer.Descriptor.Count; i++)
         {
             uint seed = unchecked(123U ^ 747796405U ^ (uint)source.VfxFeature.Kind * 2891336453U ^ (uint)i * 277803737U);
             seed ^= seed >> 16;
@@ -206,11 +209,11 @@ public sealed class ParticleEffectSubmissionTests
             seed ^= seed >> 13;
             float angle = (seed & 65535) / 65535f * MathF.Tau;
             float spread = .3f + ((seed >> 16) & 255) / 255f * .7f;
-            Vector3 velocity = descriptor.InitialVelocity(angle, spread, Quaternion.Identity);
-            expected.Add((new(Vector3.Zero, 0), new(velocity, descriptor.LifetimeSeconds), tint, angle));
+            Vector3 velocity = layer.InitialVelocity(angle, spread, Quaternion.Identity);
+            expected.Add((new(velocity, layer.Descriptor.LifetimeSeconds), layer.Tint, (float)layer.Descriptor.Visual, angle));
         }
         foreach (GraphicsParticle particle in submission.Particles)
-            Assert.Contains((particle.OriginAge, particle.VelocityLife, particle.Color, particle.Shape.W), expected);
+            Assert.Contains((particle.VelocityLife, particle.Color, particle.Shape.Z, particle.Shape.W), expected);
     }
 
     internal static ParticleEffectSubmission Create(ParticleQuality quality = ParticleQuality.Medium)

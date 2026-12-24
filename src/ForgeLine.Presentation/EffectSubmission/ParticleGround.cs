@@ -1,0 +1,26 @@
+using System.Numerics;
+using ForgeLine.World;
+
+namespace ForgeLine.Presentation.EffectSubmission;
+
+internal readonly record struct ParticleGroundSample(Vector3 Color, Vector3 Normal, float Height);
+
+/// <summary>Static ground below an effect: the lit color of its material, its slope and its height.</summary>
+internal sealed class ParticleGround(TerrainWorld terrain, TerrainPresentationProfile materials, SceneLightingSettings lighting)
+{
+    // Below the surface lies soil. It makes up half of what an explosion throws up.
+    private const float SoilShare = .5f;
+    private static readonly Vector3 Soil = new(.23f, .165f, .1f);
+    private readonly Vector3 _light = lighting.AmbientColor * lighting.AmbientIntensity +
+        lighting.DirectionalColor * (lighting.DirectionalIntensity * MathF.Max(0, Vector3.Normalize(lighting.DirectionToLight).Y) / MathF.PI);
+
+    internal bool TrySample(Vector3 position, out ParticleGroundSample sample)
+    {
+        sample = default;
+        if (!terrain.TrySampleHeight(position.X, position.Z, out float height) ||
+            !terrain.TrySampleNormal(position.X, position.Z, out Vector3 normal)) return false;
+        Vector4 color = materials.SampleBaseColor(new(position.X, height, position.Z), normal);
+        sample = new(Vector3.Lerp(new(color.X, color.Y, color.Z), Soil, SoilShare) * _light, normal, height);
+        return true;
+    }
+}

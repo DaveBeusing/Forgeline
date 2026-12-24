@@ -2,8 +2,8 @@ using System.Numerics;
 
 namespace ForgeLine.Presentation.EffectSubmission;
 
-internal readonly record struct ParticleEffectDefinition(ParticleEmitterDescriptor Descriptor, Vector4 Tint,
-    float Reach, float MaximumDistance, int AdmissionPriority, bool Supported);
+internal readonly record struct ParticleEffectDefinition(ParticleEmitterDescriptor Descriptor, ParticleLayer[] Layers,
+    float EndSeconds, float Reach, float MeshReach, float MaximumDistance, int AdmissionPriority, bool Supported);
 
 internal static class ParticleEffectDefinitions
 {
@@ -25,13 +25,26 @@ internal static class ParticleEffectDefinitions
                 ParticleVisualKind.Fire => .48f,
                 _ => .6f
             };
-            float reach = descriptor.SpeedMetersPerSecond * descriptor.LifetimeSeconds +
-                .5f * MathF.Abs(descriptor.Gravity) * descriptor.LifetimeSeconds * descriptor.LifetimeSeconds + 16;
-            if (!supported) reach = MathF.Max(reach, source.BaseScale.Length() * 2);
-            definitions[(int)source.Kind] = new(descriptor, tint, reach, source.MaximumDistanceMeters,
+            ParticleLayer[] layers = supported ? ParticleEffectLayers.Create(descriptor, tint) : [];
+            float reach = 16, end = 0;
+            foreach (var layer in layers)
+            {
+                layer.Descriptor.Validate();
+                reach = MathF.Max(reach, layer.ReachMeters + 16);
+                end = MathF.Max(end, layer.EndSeconds);
+            }
+            definitions[(int)source.Kind] = new(descriptor, layers, end, reach, MathF.Max(16, source.BaseScale.Length() * 2), source.MaximumDistanceMeters,
                 Priority(source.Kind), supported);
         }
         return definitions;
+    }
+
+    /// <summary>Ticks for which a burst stays published, so that its last layer can finish.</summary>
+    internal static uint PublishedTicks(VfxPresentationDefinition source)
+    {
+        // Presentation snapshots are published at the fixed 20 Hz simulation rate.
+        uint particles = (uint)MathF.Ceiling(All[(int)source.Kind].EndSeconds * 20) + 1;
+        return All[(int)source.Kind].Supported ? Math.Max(source.LifetimeTicks, particles) : source.LifetimeTicks;
     }
 
     private static int Priority(VfxEffectKind kind) => kind switch

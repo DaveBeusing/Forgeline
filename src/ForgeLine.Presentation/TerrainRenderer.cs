@@ -40,6 +40,9 @@ public sealed partial class TerrainRenderer : IDisposable
     private readonly bool[] _prefetchTried, _prefetchRejected;
     private readonly TerrainMeshSettings _meshSettings;
     private readonly TerrainPresentationProfile _profile;
+
+    /// <summary>The materials that this renderer resolved for the map.</summary>
+    public TerrainPresentationProfile PresentationProfile => _profile;
     private readonly TerrainResidencySettings _residency;
     private long _generation, _uploads, _evictions;
     private int _requiredCount;
