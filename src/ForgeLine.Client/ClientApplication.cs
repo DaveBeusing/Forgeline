@@ -610,6 +610,9 @@ internal sealed class ClientApplication
         var guidanceInteraction = new GameplayGuidanceInteraction();
         var guidance = new EarlyGameGuidanceController();
         var cameraFocus = new RtsCameraFocusController(LocalPlayer);
+        var cameraFollow = new RtsCameraFollowController(LocalPlayer, scenario.Services.UnitDefinitions);
+        string CameraFeedback() => cameraFocus.Feedback.Length > 0 ? cameraFocus.Feedback : cameraFollow.Feedback;
+        long snapshotSeenAt = _platform.Clock.GetTimestamp();
         ulong pendingPlacementHostSequence = 0;
         var hoverTooltip = new HoverTooltipController();
         var modalLifetime = new FrontendInputLifetime();
@@ -697,8 +700,7 @@ internal sealed class ClientApplication
 
             simulationHost.ThrowIfFaulted();
             renderHost.ThrowIfFaulted();
-            _ = renderWorld.Update(
-                snapshotBuffer);
+            if (renderWorld.Update(snapshotBuffer)) snapshotSeenAt = _platform.Clock.GetTimestamp();
             DrainSubmissionCompletions(
                 simulationHost,
                 ref lastCommandReceipt,
@@ -1391,7 +1393,7 @@ internal sealed class ClientApplication
             transientMenus.Update(inputState, inputSnapshot, interactionLayout, selectionController.Selection,
                 actionPanel, operationsController, presentationInteraction, informationLayer.MinimapEnabled,
                 buildingPlacementController.IsActive,
-                localFeedback: buildingPlacementController.IsActive ? "" : alertController.Feedback.Length > 0 ? alertController.Feedback : actionPanel.Feedback.Length > 0 ? actionPanel.Feedback : cameraFocus.Feedback, onboarding: buildingPlacementController.IsActive ? null : guidanceInteraction.View,
+                localFeedback: buildingPlacementController.IsActive ? "" : alertController.Feedback.Length > 0 ? alertController.Feedback : actionPanel.Feedback.Length > 0 ? actionPanel.Feedback : CameraFeedback(), onboarding: buildingPlacementController.IsActive ? null : guidanceInteraction.View,
                 expansion: alertController.Expansion);
             hudInteraction.CapturePointer(transientMenus.PointerCaptured);
             actionPanel.SynchronizeObjectRing(inputState, inputSnapshot, renderWorld, selectionController.Selection, false);
@@ -1441,7 +1443,7 @@ internal sealed class ClientApplication
             var alertResult = alertController.Update(inputState, inputSnapshot, interactionLayout,
                 blocked: modalFrame || simulationPaused || !window.IsFocused || inputMatchTerminal ||
                     buildingPlacementController.IsActive || tacticalTargetingController.IsActive, seconds: frameElapsed.TotalSeconds, dockExpanded: actionPanel.DockExpanded,
-                localFeedback: buildingPlacementController.IsActive ? "" : alertController.Feedback.Length > 0 ? alertController.Feedback : actionPanel.Feedback.Length > 0 ? actionPanel.Feedback : cameraFocus.Feedback,
+                localFeedback: buildingPlacementController.IsActive ? "" : alertController.Feedback.Length > 0 ? alertController.Feedback : actionPanel.Feedback.Length > 0 ? actionPanel.Feedback : CameraFeedback(),
                 animateDetails: !_settings.ReducedUiMotion && _settings.RenderQuality.Quality != RenderQuality.Low,
                 bindings: _gameplayBindings);
             hudInteraction.CapturePointer(alertResult.Captured);
@@ -1667,8 +1669,7 @@ internal sealed class ClientApplication
                 window.ClientSize.Width,
                 window.ClientSize.Height);
 
-            _ = renderWorld.Update(
-                snapshotBuffer);
+            if (renderWorld.Update(snapshotBuffer)) snapshotSeenAt = now;
 
             PresentationSnapshot? currentSnapshot =
                 renderWorld.CurrentSnapshot;
@@ -1711,6 +1712,15 @@ internal sealed class ClientApplication
                 minimapInteraction.Reset();
                 inputState.SuppressHeldInput();
             }
+            // Follows the same positions between two ticks that the renderer shows.
+            TimeSpan snapshotAge = _platform.Clock.GetElapsedTime(snapshotSeenAt, now);
+            double gameSpeed = simulationHost.CaptureTelemetry().Speed;
+            cameraFollow.Update(inputState, renderWorld, currentSnapshot is null ? 1.0f : RenderInterpolation.CalculateAlpha(
+                    snapshotAge, gameSpeed > 0 ? currentSnapshot.TickDuration / gameSpeed : currentSnapshot.TickDuration),
+                camera, selectionController.Selection, frameElapsed,
+                blocked: !gameplayActive || simulationPaused || !window.IsFocused || hudInteraction.KeyboardCaptured ||
+                    buildingPlacementController.IsActive || tacticalTargetingController.IsActive,
+                gameplayBindings: _gameplayBindings);
             bool uiPointerCaptured = hudInteraction.PointerCaptured;
             bool reverseHeld = gameplayActive && !hudInteraction.KeyboardCaptured &&
                 inputState.IsKeyDown(_gameplayBindings.Key(GameplayAction.ReverseMove));
@@ -2054,7 +2064,7 @@ internal sealed class ClientApplication
 
             preAlphaUx = preAlphaUx with
             {
-                InteractionHint = tacticalTargetingController.Mode == TacticalTargetingMode.Rally ? "SET RALLY: LEFT WORLD GROUND / RIGHT OR ESC CANCEL / ROUTE ON SPAWN" : buildingPlacementController.IsActive ? buildingPlacementController.InteractionHint : sightPreview.IsVisible ? SightPreview.Legend(selectedSight!) : movePreview.Hint.Length > 0 ? movePreview.Hint : alertController.Feedback.Length > 0 ? alertController.Feedback : actionPanel.Feedback.Length > 0 ? actionPanel.Feedback : cameraFocus.Feedback,
+                InteractionHint = tacticalTargetingController.Mode == TacticalTargetingMode.Rally ? "SET RALLY: LEFT WORLD GROUND / RIGHT OR ESC CANCEL / ROUTE ON SPAWN" : buildingPlacementController.IsActive ? buildingPlacementController.InteractionHint : sightPreview.IsVisible ? SightPreview.Legend(selectedSight!) : movePreview.Hint.Length > 0 ? movePreview.Hint : alertController.Feedback.Length > 0 ? alertController.Feedback : actionPanel.Feedback.Length > 0 ? actionPanel.Feedback : CameraFeedback(),
                 Onboarding = guidanceInteraction.View,
                 Guidance = guidance.Update(currentSnapshot, preAlphaUx.ShowOnboarding,
                     simulationPaused || operationsController.View.Open || !window.IsFocused || selectionController.IsDragSelecting || buildingPlacementController.IsActive ||

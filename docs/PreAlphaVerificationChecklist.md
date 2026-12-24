@@ -113,6 +113,7 @@ See [Windows application branding](WindowsApplicationBranding.md) for the source
 - [ ] F10 cycles strategic overlays.
 - [ ] The front layer names each sector and its state, and shows no enemy that was never scouted.
 - [ ] F11 toggles the minimap.
+- [ ] J keeps the camera on moving selected units without visible steps; J again or panning ends it.
 - [ ] Command acceptance and rejection remain visible to the player.
 
 ## Minimal Onboarding
