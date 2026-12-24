@@ -19,7 +19,7 @@
 Starts from master 9dd75d9a4133f576e3fe1a2838584e3fa98654a1 with the integrated
 developer foundation, research and logistics changes. It is synchronized with
 master 715b513eab83374d98b5ebe8aa1971af4f5e7d48; the PR version is 0.1.481-dev. The editor subset implements
-13 existing Foundation IDs; it neither expands the shared registry nor defines a
+16 Foundation IDs, including the three test-match switches; it does not define a
 second request protocol. All implementation files reside below
 DeveloperTools/Implementation/GameplayTuning and are excluded publicly.
 The only existing gameplay implementation changed here is ConveyorSimulationSystem.
@@ -39,6 +39,9 @@ are mandatory. Unsigned fields require explicit uint values; no coercion from do
 | Key | Label | Type | Range / step | Scope | Mode |
 | --- | --- | --- | --- | --- | --- |
 | conveyor.throughput_multiplier | Conveyor throughput |double|0.25..4 /0.25|Global|NextTick|
+| test.free_materials | No material costs |bool|false/true|Global|NextTick|
+| test.free_supply | Unlimited supply |bool|false/true|Global|NextTick|
+| test.instant_work | Instant completion |bool|false/true|Global|NextTick|
 | opponent.aggression | Aggression |double|0..1 /0.01|Computer Player|NextMatch|
 | opponent.expansion_readiness | Expansion readiness |double|0..1 /0.01|Computer Player|NextMatch|
 | opponent.offensive_readiness | Offensive readiness |double|0..1 /0.01|Computer Player|NextMatch|
@@ -51,6 +54,11 @@ are mandatory. Unsigned fields require explicit uint values; no coercion from do
 | distribution.retry_delay_ticks | Distribution retry delay |uint|1..1200 /1|Global|NextMatch|
 | distribution.maximum_transport_attempts | Transport attempts |uint|1..32 /1|Global|NextMatch|
 | distribution.fairness_aging_ticks | Distribution fairness aging |uint|1..12000 /1|Global|NextMatch|
+
+The three `test.*` switches set `PlayerCostPolicy`, which the construction,
+production, research, repair, conveyor and supply systems ask before they charge or
+wait. It applies to human players only and always starts off. A match in which no
+switch was used keeps its previous state hash.
 
 Units remain the Foundation units (ratio, multiplier, ticks, boolean or attempts).
 Entity scopes, human/nonconfigured players, unknown/unsupported IDs, nonfinite or
