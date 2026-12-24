@@ -238,6 +238,17 @@ Pan speed scales with camera distance using configurable limits so strategic zoo
 
 With zoom to cursor, the pointed ground is exact at the end of each zoom motion. While the pitch changes as well, it can drift slightly during the motion.
 
+### Overview symbols
+
+Between 1,000 m and 1,300 m, symbols fade in for units, convoys, buildings and enemy contacts, and the terrain loses most of its color. Unit models shrink away from 1,300 m to 1,800 m; building models stay. Symbols take over pointer input at the middle of the fade, 1,150 m. Views without the whole-map overview have no symbols.
+
+- **Groups** are the cells of a fixed world grid. The cell size doubles with the distance, so that symbols (28 px) are at least about 44 px apart. Panning and rotating therefore never regroup, and zooming in only splits groups. Units, convoys, buildings and each enemy kind have separate groups.
+- **Limit**: at most 512 symbols. A map that would need more gets larger cells, so nothing is left out.
+- **Content**: the icon of the most frequent role (a command building always wins), the number of members, and for own units the worst health and supply state. Own symbols have an underline and enemy symbols a full frame, so the side does not depend on color.
+- **Enemies** follow the minimap rules. Hidden enemies have no symbol. Identified ones show role and count, without health. Detected and lost contacts share an anonymous symbol at the reported position; lost ones are fainter.
+- **Selection**: a click selects exactly the living own members of the symbol, and a box selects the members of every symbol whose centre is inside. Shift completes a partly selected group and removes a fully selected one. Double-click has no extra effect.
+- **Orders** work as usual for the selected units. An attack on an enemy symbol targets the nearest member that the selected units can attack; an anonymous contact only accepts a fire mission.
+
 ## Edge Scrolling
 
 Edge scrolling is optional and configured through `RtsCameraSettings`.
