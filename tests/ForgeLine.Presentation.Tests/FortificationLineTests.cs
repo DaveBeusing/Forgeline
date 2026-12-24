@@ -156,6 +156,11 @@ public sealed class FortificationLineTests
         Assert.Equal(enemy, entities.GetComponent<WeaponState>(gun).Target);
         Assert.Equal(MathF.Atan2(aim.X, aim.Z), instance.BuildingFeature.AimYawRadians, precision: 3);
         Assert.Equal(0, instance.UnitFeature.AimYawRadians);
+
+        PlayerSupplyActionReadModel supply = field.Select(gun);
+        Assert.True(supply.IsFixedGun);
+        Assert.InRange(supply.AmmunitionFraction, .01, .99);
+        Assert.DoesNotContain("TANK", LogisticsStatusCatalog.FieldSupply(supply), StringComparison.Ordinal);
     }
 
     private sealed class Field : IDisposable
@@ -215,6 +220,13 @@ public sealed class FortificationLineTests
         {
             Assert.True(_buffer.TryReadLatest(out _snapshot));
             return _snapshot!.Instances.ToArray().Single(candidate => candidate.Entity == entity);
+        }
+
+        public PlayerSupplyActionReadModel Select(EntityId entity)
+        {
+            _interaction.SetSelection([entity]);
+            Tick();
+            return Assert.NotNull(_snapshot!.PlayerActions!.Supply);
         }
 
         public void Press() => Button(PlatformInputEventKind.MouseButtonDown, PlatformMouseButton.Left);

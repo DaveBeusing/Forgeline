@@ -61,6 +61,11 @@ public static class LogisticsStatusCatalog
     public static string DriveTank(PlayerSupplyActionReadModel supply) => supply.DriveFuelCapacity > 0
         ? $"DRIVE TANK {supply.DriveFuelQuantity:0.##}/{supply.DriveFuelCapacity:0.##}" : "NO DRIVE TANK";
 
+    public static string FieldSupply(PlayerSupplyActionReadModel supply) => supply.IsFixedGun
+        ? "FIXED GUN; A SUPPLIER IN RANGE BRINGS AMMUNITION" : supply.IsSupplyTruck
+        ? $"{DriveTank(supply)}; FIELD CARGO FUEL {supply.CargoFuel:0.##} / AMMUNITION {supply.CargoAmmunition:0.##}"
+        : $"{DriveTank(supply)}; PROVIDER STOCK FUEL {supply.ProviderFuel:0.##} / AMMUNITION {supply.ProviderAmmunition:0.##}";
+
     public static string PolicyDetails(PlayerLogisticsActionReadModel logistics, PlayerStockPolicyActionReadModel stock) =>
         $"LOCAL {stock.CurrentQuantity:0.##} / FREE {stock.AvailableQuantity:0.##} / RESERVED {stock.ReservedQuantity:0.##}; " +
         $"REQUESTED {stock.RequestedQuantity:0.##} / ASSIGNED INCOMING {stock.AnnouncedQuantity:0.##}; " +

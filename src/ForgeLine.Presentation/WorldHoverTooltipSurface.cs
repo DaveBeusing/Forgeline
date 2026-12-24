@@ -449,10 +449,15 @@ internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
         {
             Line(SelectionInspectorHudModel.ResolveSupplyLabel(details.SupplyStatus));
             var builder = new TooltipTextBuilder(text);
-            builder.Append("FUEL ");
-            if (double.IsFinite(details.FuelFraction)) builder.Number(details.FuelFraction, "P0");
-            else builder.Append("N/A");
-            builder.Append(" / AMMO ");
+            // A gun in a fixed position has no tank.
+            if (details.CommonBuildingId != BuildingIds.WeaponPosition)
+            {
+                builder.Append("FUEL ");
+                if (double.IsFinite(details.FuelFraction)) builder.Number(details.FuelFraction, "P0");
+                else builder.Append("N/A");
+                builder.Append(" / ");
+            }
+            builder.Append("AMMO ");
             if (double.IsFinite(details.AmmunitionFraction)) builder.Number(details.AmmunitionFraction, "P0");
             else builder.Append("N/A");
             Line(builder.Written);

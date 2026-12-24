@@ -317,6 +317,7 @@ Infantry without an order runs into free [cover](CoverAndVisualOcclusion.md#infa
 - It takes the nearest free spot inside a cover area, at most 30 m from the place where the player left it. The way must be straight and passable. A spot more than 5 m closer to the fire is not used, because running at the shooter is worse than staying.
 - Spots lie on a 6 m grid. A squad reserves its spot until it gets another order, so two squads never share one.
 - Once in cover the squad stays there. If no spot is free it stays where it is and looks again after 5 seconds. It never moves farther than 30 m from the original place, however often it is shot at.
+- Each trench segment has room for one squad at its centre. The other rules stay the same.
 - Hold Position, Retreat, Attack, an attack move under way, a move, a formation, a queue, a resupply trip and a bridge repair always win. Any newer order also ends a run that is under way.
 - At most 32 squads search in one tick. The others follow in the next ticks.
 

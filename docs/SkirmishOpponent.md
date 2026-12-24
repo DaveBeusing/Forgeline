@@ -15,6 +15,7 @@
 - [Reconnaissance and Intelligence](#reconnaissance-and-intelligence)
 - [Combat Groups and Formations](#combat-groups-and-formations)
 - [Defense, Offense, Resupply, and Retreat](#defense-offense-resupply-and-retreat)
+  - [Field defences in the way](#field-defences-in-the-way)
 - [Configuration](#configuration)
 - [Diagnostics](#diagnostics)
 - [Headless Validation](#headless-validation)
@@ -167,6 +168,16 @@ Automatic resupply policy remains attached to units. Only BattlefieldSupplySyste
 An available loaded Supply Truck follows the current offensive centroid as mobile support. Offense does not begin without such a field-ready provider, so strategic preparation cannot knowingly launch a force into a deep objective with no physical Fuel/Ammunition support path. See [Battlefield Supply](BattlefieldSupply.md).
 
 Mobile Artillery receives fire missions only from current detected or identified contacts and respects a configurable firing-decision cadence.
+
+### Field defences in the way
+
+The opponent does not build field defences, but it can deal with them. Its route search leads around walls and weapon positions, and trenches do not stop it. Only when no route is left does the attack force open one:
+
+1. `FortificationBreachPlanner` looks for the way to the objective that has to break through the fewest field defences of other players. A detour of up to 64 cells is preferred to one more obstacle.
+2. The force moves to the last place it can still reach. Main Battle Tanks attack the obstacle once it is identified and in range. The other units cover them.
+3. When the obstacle is destroyed, the force goes on. If the next wall is also in the way, it starts again.
+
+A force without Main Battle Tanks cannot break through, because its weapons do not damage walls. Identified trenches and walls do not count as enemy forces and are no targets for artillery.
 
 ## Configuration
 

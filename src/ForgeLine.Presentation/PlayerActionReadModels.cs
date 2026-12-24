@@ -425,6 +425,8 @@ public readonly record struct PlayerSupplyActionReadModel(
     public double LocalProviderAmmunition { get; init; }
     public double CargoFuel { get; init; }
     public double CargoAmmunition { get; init; }
+    /// <summary>A gun in a fixed position. It has no tank and drives to no supplier.</summary>
+    public bool IsFixedGun { get; init; }
     public double DriveFuelQuantity { get; init; }
     public double DriveFuelCapacity { get; init; }
 }
@@ -1837,6 +1839,7 @@ internal static partial class PlayerActionSnapshotFactory
             LocalProviderAmmunition = hasLocalInventory ? scenario.Inventories.GetQuantity(localProvider.InventoryId,ResourceIds.Ammunition) : 0,
             CargoFuel = entities.TryGetComponent(entity, out SupplyTruck cargoFuel) && scenario.Inventories.Contains(cargoFuel.InventoryId)
                 ? scenario.Inventories.GetQuantity(cargoFuel.InventoryId, ResourceIds.Fuel) : 0,
+            IsFixedGun = recipient && !provider && !entities.HasComponent<UnitFuelState>(entity) && entities.HasComponent<CompletedBuilding>(entity),
             CargoAmmunition = entities.TryGetComponent(entity, out SupplyTruck cargoAmmo) && scenario.Inventories.Contains(cargoAmmo.InventoryId)
                 ? scenario.Inventories.GetQuantity(cargoAmmo.InventoryId, ResourceIds.Ammunition) : 0,
             DriveFuelQuantity = entities.TryGetComponent(entity, out UnitFuelState driveFuel) && scenario.Inventories.Contains(driveFuel.InventoryId)

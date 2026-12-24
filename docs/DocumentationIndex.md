@@ -484,6 +484,7 @@ This catalog links **all 410 Markdown documents** in the repository. Choose a to
 | [Bounded vehicle routing integration](adr/BoundedVehicleRoutingIntegration.md) | Decision | `docs/adr/BoundedVehicleRoutingIntegration.md` |
 | [Bounded world environment and terrain residency](adr/BoundedWorldEnvironmentAndTerrainResidency.md) | Decision | `docs/adr/BoundedWorldEnvironmentAndTerrainResidency.md` |
 | [Bridge combat and paid repair](adr/BridgeCombatAndPaidRepair.md) | Decision | `docs/adr/BridgeCombatAndPaidRepair.md` |
+| [Built cover outside the authored areas](adr/BuiltCoverOutsideAuthoredAreas.md) | Decision | `docs/adr/BuiltCoverOutsideAuthoredAreas.md` |
 | [Cancellable command replay verification](adr/CancellableCommandReplayVerification.md) | Decision | `docs/adr/CancellableCommandReplayVerification.md` |
 | [Client Execution Ownership](adr/ClientExecutionOwnership.md) | Decision | `docs/adr/ClientExecutionOwnership.md` |
 | [Command Core refill editing and production output stock](adr/CommandCoreRefillAndProductionStock.md) | Decision | `docs/adr/CommandCoreRefillAndProductionStock.md` |

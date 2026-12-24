@@ -12,7 +12,7 @@
       0.5,
       0.5
     ],
-    "sha256": "db34db00705e2cbd9ac276536d940c1420c9e333350002e1237b406be590b3ad",
+    "sha256": "2db0b5b76c838f125bfc26dde54949538e2a43011ce6e583d3e5da92808d17cf",
     "groups": [
       {
         "name": "body",
@@ -36,7 +36,7 @@
       0.5,
       0.5
     ],
-    "sha256": "fb96a2733013d0b6c665a6508b93f6de4353fa5516c07c9298a5e7fd0768c39b",
+    "sha256": "db21777a7ce52d0192f1facfa83a540a1a8d5990ebf5e8644cfa9045bf23ec8b",
     "groups": [
       {
         "name": "static",
@@ -60,7 +60,7 @@
       0.5,
       0.5
     ],
-    "sha256": "3abb245d2e5e03e4844b38c3b1ae1d46878f5e9375876d1852df4796bfe4b15f",
+    "sha256": "da1d5bb68bfb108b664023b5dc516f60aa5651891a39643518f486dde3b8b00e",
     "groups": [
       {
         "name": "static",
@@ -108,7 +108,7 @@
       0.32499998807907104,
       0.23250000178813934
     ],
-    "sha256": "4e14276c31c296a18b826056c453411dfde5181a0be6ebdaa680351479e95dbd",
+    "sha256": "479b5266ecb1fb1522598ce41937b98451e3cb20808234e721eb167cc83fd0ab",
     "groups": [
       {
         "name": "static",
@@ -132,7 +132,7 @@
       0.32499998807907104,
       0.5
     ],
-    "sha256": "b15360a460d92b6c3e9c50d9848acde0fccf2e6f801d52795e430d1090c4afaf",
+    "sha256": "53bb7427928baa49830a035310fff1c44d7d13ce092d6d1d24216e1a5490d925",
     "groups": [
       {
         "name": "static",
