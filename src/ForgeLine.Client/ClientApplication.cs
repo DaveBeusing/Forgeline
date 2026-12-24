@@ -1928,6 +1928,10 @@ internal sealed class ClientApplication
                     combatGroupRegistry,
                     SelectedCombatGroup.Resolve(currentSnapshot),
                     selectionController.Selection) : CombatGroupOverviewView.Empty;
+            int hoveredGroupSlot = window.IsFocused && !modalFrame && !simulationPaused && inputState.HasPointerPosition &&
+                !operationsController.ContainsSurface(inputState.PointerPosition, interactionLayout)
+                ? interactionLayout.GroupSlotAt(inputState.PointerPosition, combatGroupOverview) : -1;
+            EntityId[]? hoveredGroup = hoveredGroupSlot >= 0 ? combatGroupRegistry.GetSlot(hoveredGroupSlot).Members : null;
 
             transientMenus.SelectionCommitted(inputState, selectionController.Selection, actionPanel, operationsController, presentationInteraction);
             actionPanel.SynchronizeObjectRing(inputState, currentSnapshot, renderWorld, selectionController.Selection,
@@ -2041,7 +2045,8 @@ internal sealed class ClientApplication
                     Operations: operationsController.View, FeedbackSettings: _settings.CreateUiFeedbackSettings(), WorldAudio: _settings.WorldAudio,
                     TacticalDisplay: _settings.TacticalDisplay,
                     NotificationExpansion: alertController.Expansion, NavigationDiagnostics: navigationView,
-                    StatisticsPicker: statisticsPicker.Capture(developerSessionActive, overlayEnabled, debugOverlay.View)),
+                    StatisticsPicker: statisticsPicker.Capture(developerSessionActive, overlayEnabled, debugOverlay.View),
+                    UnitHighlights: new(LocalPlayer, Selected: selectionController.Selection.Entities.ToArray(), HoveredGroup: hoveredGroup)),
                     gameplayDraw, debugDraw, selectionController.Selection.Entities);
                 lastPublishedCamera = publicationCamera;
                 lastPublishedSnapshot = currentSnapshot;

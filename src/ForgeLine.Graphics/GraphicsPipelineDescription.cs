@@ -13,6 +13,16 @@ public enum GraphicsCullMode
     Clockwise
 }
 
+public enum GraphicsDepthTest
+{
+    /// <summary>Draws visible pixels and writes their depth.</summary>
+    Visible,
+    /// <summary>Draws visible pixels and leaves depth unchanged.</summary>
+    VisibleReadOnly,
+    /// <summary>Draws only pixels behind existing depth and leaves depth unchanged.</summary>
+    HiddenReadOnly
+}
+
 public sealed record GraphicsPipelineDescription(
     GraphicsShaderBytecode VertexShader,
     GraphicsShaderBytecode PixelShader)
@@ -32,6 +42,7 @@ public sealed record GraphicsPipelineDescription(
 
     public bool DepthEnabled { get; init; }
     public bool DepthAlwaysPass { get; init; }
+    public GraphicsDepthTest DepthTest { get; init; }
 
     public bool AlphaBlendEnabled { get; init; }
 
@@ -51,6 +62,9 @@ public sealed record GraphicsPipelineDescription(
         if (VertexConstantsInBuffer && VertexRootConstantCount == 0)
             throw new ArgumentException("Buffered vertex constants require a nonzero constant count.");
         if (DepthAlwaysPass && !DepthEnabled) throw new ArgumentException("Always-pass depth requires depth writes.");
+        if (!Enum.IsDefined(DepthTest)) throw new ArgumentOutOfRangeException(nameof(DepthTest));
+        if (DepthTest != GraphicsDepthTest.Visible && (!DepthEnabled || DepthAlwaysPass || TargetFormat == GraphicsFrameTargetFormat.Depth32Float))
+            throw new ArgumentException("Read-only depth tests require a color pipeline with depth enabled.");
         if (TargetFormat is not (GraphicsFrameTargetFormat.Rgba8Unorm or GraphicsFrameTargetFormat.Rgba16Float or GraphicsFrameTargetFormat.Depth32Float))
             throw new ArgumentOutOfRangeException(nameof(TargetFormat));
         if (TargetFormat == GraphicsFrameTargetFormat.Depth32Float && (!DepthEnabled || AlphaBlendEnabled || DirectionalShadowReceiver))

@@ -63,6 +63,10 @@ See [Windows application branding](WindowsApplicationBranding.md) for the source
 - [ ] I/O and the speed buttons select 0.5x to 4x; audio, effects and camera stay usable at 4x, and camera speed does not change.
 - [ ] At 2x and 4x, a critical alert returns the game to 1x unless the setting is off.
 - [ ] Achieved speed at 4x is recorded on both authored maps on the reference machine.
+- [ ] Units behind trees and buildings show their team color; hidden enemies outside current identification never do.
+- [ ] Selected and hovered units, and members of a hovered group card, have an outline of constant width at all zooms.
+- [ ] Unit highlights All, Selected only and Off work with every team color and with high contrast.
+- [ ] Before/after captures at three zooms and the highlight cost at 1080p Medium are recorded on the reference machine.
 - [ ] Escape opens the pause menu, also while time is already stopped, and closing it returns to the previous state.
 - [ ] Return to Menu tears down the active session and restores a responsive main menu without terminating or faulting the client.
 - [ ] A second match can be started after returning to the main menu.
