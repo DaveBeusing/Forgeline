@@ -293,6 +293,7 @@ public sealed class GameplayHudFoundationTests
             "ENTER START  ESC EXIT",
             "PAUSED",
             "ESC OR SPACE RESUME",
+            PlayerSystemHudModel.PlanningPauseHint,
             "MATCH COMPLETE",
             "R RESTART  ESC RETURN",
             "VICTORY",

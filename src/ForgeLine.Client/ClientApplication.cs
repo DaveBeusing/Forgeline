@@ -370,11 +370,13 @@ internal sealed class ClientApplication
 
         simulation.AttachTickObserver(
             commandGateway);
-        simulation.AttachTickObserver(
+        var presentationExtractor =
             new PresentationExtractor(
                 snapshotBuffer,
                 presentationExtraction,
-                runtimeAssets, loadedSession.Decorations));
+                runtimeAssets, loadedSession.Decorations);
+        simulation.AttachTickObserver(
+            presentationExtractor);
 
         sessionTransitionRenderer.Publish(ClientSessionLoadingLoop.Surface(new(loadingPhase)));
         if (!PumpSessionLoadingEvents(window, loadingInput) || loadingInput.IsKeyDown(PlatformKey.Escape))
@@ -464,7 +466,8 @@ internal sealed class ClientApplication
             new ClientSimulationHost(
                 scenario,
                 commandGateway,
-                snapshotBuffer, asynchronousStartup: true, developerAccess: developerAccess,observeWorkload:ownerObservationVersion==1);
+                snapshotBuffer, asynchronousStartup: true, developerAccess: developerAccess,observeWorkload:ownerObservationVersion==1,
+                presentation: presentationExtractor);
         bool snapshotReady = ClientSessionLoadingLoop.WaitForPresentation(
             pumpEvents: () =>
             {
@@ -611,6 +614,8 @@ internal sealed class ClientApplication
         bool pauseMenuEnterHeld = false;
         bool pauseMenuPrimaryPointerHeld = false;
         bool pauseMenuActive = false;
+        bool planningPause = false;
+        var plannedOrders = new RtsPlannedOrders();
         bool pauseControlsVisible = false;
         using var pauseSettings = new PausedSettingsController(window, _settings, CreateSettingsAdapter());
         string pauseMenuFeedback = string.Empty;
@@ -688,7 +693,7 @@ internal sealed class ClientApplication
                 buildingPlacementController,
                 presentationInteraction,
                 ref pendingPlacementHostSequence,
-                operationsController, selectionController.CommandFeedback, tacticalTargetingController.CommandFeedback, actionPanel);
+                operationsController, selectionController.CommandFeedback, tacticalTargetingController.CommandFeedback, actionPanel, plannedOrders);
 
             long now = _platform.Clock.GetTimestamp();
             TimeSpan frameElapsed = _platform.Clock.GetElapsedTime(previousFrameAt, now);
@@ -696,6 +701,7 @@ internal sealed class ClientApplication
             selectionController.CommandFeedback.Advance(frameElapsed);
             actionPanel.AdvanceFeedback(frameElapsed);
             tacticalTargetingController.CommandFeedback.Advance(frameElapsed);
+            plannedOrders.Advance(frameElapsed);
 
             float cameraDeltaSeconds = (float)Math.Min(
                 frameElapsed.TotalSeconds,
@@ -907,8 +913,16 @@ internal sealed class ClientApplication
                      (pausePressed ||
                       returnPressed))
             {
-                pauseMenuActive =
-                    !pauseMenuActive;
+                if (pausePressed)
+                {
+                    // Pause stops time without a menu. With the menu open it resumes the match.
+                    planningPause = !pauseMenuActive && !planningPause;
+                    pauseMenuActive = false;
+                }
+                else
+                {
+                    pauseMenuActive = !pauseMenuActive;
+                }
                 pauseControlsVisible =
                     false;
                 pauseMenuFeedback =
@@ -1147,15 +1161,25 @@ internal sealed class ClientApplication
                 (shouldPauseForWindow ||
                  shellBlocksGameplay);
 
+            if (inputMatchTerminal) planningPause = false;
+
             bool developerOwnsPause = false;
 #if FORGELINE_DEVELOPER_TOOLS
             developerOwnsPause = developerMenu.Model.OwnsMenuPause;
             if (developerOwnsPause) simulationPaused = simulationHost.IsPaused;
 #endif
-            if (!simulationHost.WindowPause.TrySetPaused(!inputMatchTerminal && shouldPauseForWindow) ||
-                !developerOwnsPause && !simulationHost.MenuPause.TrySetPaused(!inputMatchTerminal && shellBlocksGameplay))
+            // The menu and the developer tools take over the pause while they are open. Claim the new owner
+            // before releasing the old one, so that no tick runs in between.
+            bool planningOwnsPause = planningPause && !pauseMenuActive && !developerOwnsPause;
+            if (planningOwnsPause && !simulationHost.PlanningPause.TrySetPaused(true) ||
+                !simulationHost.WindowPause.TrySetPaused(!inputMatchTerminal && shouldPauseForWindow) ||
+                !developerOwnsPause && !simulationHost.MenuPause.TrySetPaused(!inputMatchTerminal && shellBlocksGameplay) ||
+                !planningOwnsPause && !simulationHost.PlanningPause.TrySetPaused(false))
                 throw new InvalidOperationException("Simulation pause ownership could not be updated.");
             if (!developerOwnsPause) simulationPaused = shouldPauseSimulation;
+            plannedOrders.SetPlanning(planningPause);
+            if (planningOwnsPause && simulationHost.IsPaused)
+                buildingPlacementController.ContinueWhilePaused(presentationInteraction);
 
             if(pauseMenuCommand==PauseMenuCommand.RetryPractice&&scenario.Practice is not null)
             {
@@ -1172,10 +1196,8 @@ internal sealed class ClientApplication
                     PauseMenuCommand.SaveGame or
                     PauseMenuCommand.SaveAndReturnToMenu)
             {
-                if (!simulationHost.WaitForPauseState(
-                        paused: true,
-                        timeout:
-                            PauseTransitionTimeout))
+                if (!simulationHost.WaitForSettledPause(
+                        PauseTransitionTimeout))
                 {
                     pauseMenuFeedback =
                         "SAVE FAILED - PAUSE TIMEOUT";
@@ -1198,7 +1220,7 @@ internal sealed class ClientApplication
                 TimeSpan smokeElapsed = _platform.Clock.GetElapsedTime(startedAt, now);
                 smokeRates!.Sample(smokeElapsed,
                     renderHost.LatestQualification?.Surface.PresentedFrameCount ?? 0,
-                    simulationHost.CaptureTelemetry(), !shouldPauseForWindow && !shellBlocksGameplay);
+                    simulationHost.CaptureTelemetry(), !shouldPauseForWindow && !shellBlocksGameplay && !planningPause);
                 if (!smokeCompletionRequested && smokeElapsed >= TimeSpan.FromMinutes(1))
                     throw new InvalidOperationException("Smoke qualification did not observe running presentation/tick progress within one minute.");
                 if (!smokeCompletionRequested &&
@@ -1387,7 +1409,7 @@ internal sealed class ClientApplication
                         tacticalTargetingController,
                         presentationInteraction,
                         inputSnapshot?.Tick ??
-                            SimulationTick.Zero, inputState, actionPanel);
+                            SimulationTick.Zero, inputState, actionPanel, plannedOrders);
                 }
             }
 
@@ -1455,6 +1477,7 @@ internal sealed class ClientApplication
                     ? gateway.SubmitUnitProductionCancel(LocalPlayer, productionCommand.Request, observed)
                     : gateway.SubmitUnitProductionPriority(LocalPlayer, productionCommand.Request, productionCommand.Priority, observed), out ulong productionSequence);
                 operationsController.ProductionSubmitted(submitted, productionSequence);
+                if (submitted) plannedOrders.Track(productionSequence);
             }
             if (operationsController.TryTakeRuleRequest(out PlayerActionRequest ruleRequest))
             {
@@ -1465,7 +1488,11 @@ internal sealed class ClientApplication
                         throw new InvalidOperationException("Operations rule request was not dispatched.");
                     return receipt;
                 }, out ulong sequence);
-                if (submitted) operationsController.ExpectRuleSubmission(sequence);
+                if (submitted)
+                {
+                    operationsController.ExpectRuleSubmission(sequence);
+                    plannedOrders.Track(sequence);
+                }
                 else operationsController.RuleSubmissionFailed();
             }
             if (operationsResult.Navigate.IsValid && inputSnapshot is not null)
@@ -1563,7 +1590,7 @@ internal sealed class ClientApplication
                             movementEntities,
                             minimapMovement.WorldTarget,
                             observedTick,
-                            activeFormation), selectionController.CommandFeedback, actionPanel);
+                            activeFormation), selectionController.CommandFeedback, actionPanel, plannedOrders, minimapMovement.WorldTarget);
             }
 
             if (minimapInteraction.TryTakeActionRequest(
@@ -1577,7 +1604,7 @@ internal sealed class ClientApplication
                     tacticalTargetingController,
                     presentationInteraction,
                     inputSnapshot?.Tick ??
-                        SimulationTick.Zero, inputState, actionPanel);
+                        SimulationTick.Zero, inputState, actionPanel, plannedOrders);
             }
 
             if (minimapInteraction.TryTakeOverlaySelection(
@@ -1680,7 +1707,8 @@ internal sealed class ClientApplication
                         tacticalTargetingController,
                         presentationInteraction,
                         currentSnapshot?.Tick ??
-                            SimulationTick.Zero, inputState, actionPanel);
+                            SimulationTick.Zero, inputState, actionPanel, plannedOrders,
+                        tacticalTargetingController.CommandFeedback.Position);
                 }
 
                 if (targetingWasActive && !tacticalTargetingController.IsActive &&
@@ -1692,8 +1720,9 @@ internal sealed class ClientApplication
                 {
                     var observed = currentSnapshot?.Tick ?? SimulationTick.Zero;
                     if (!simulationHost.TrySubmit(rallyPoint.Session, gateway => gateway.SubmitUnitProductionRallyPoint(
-                        LocalPlayer, rallyPoint.Factory, rallyPoint.Target, observed), out _))
+                        LocalPlayer, rallyPoint.Factory, rallyPoint.Target, observed), out ulong rallySequence))
                         tacticalTargetingController.CommandFeedback.Show(rallyPoint.Target, valid: false);
+                    else plannedOrders.Track(rallySequence, rallyPoint.Target);
                 }
                 if (!tacticalTargetingController.IsActive)
                 {
@@ -1748,7 +1777,8 @@ internal sealed class ClientApplication
                                     movementRequest.Append ? QueuedOrderEdit.Append : QueuedOrderEdit.Replace,
                                     movementRequest.Patrol, observedTick, requestedFormation)
                                 : gateway.SubmitMovement(LocalPlayer, movementEntities,
-                                    movementRequest.WorldTarget, observedTick, requestedFormation), selectionController.CommandFeedback, actionPanel);
+                                    movementRequest.WorldTarget, observedTick, requestedFormation), selectionController.CommandFeedback, actionPanel,
+                            plannedOrders, movementRequest.WorldTarget);
                     }
                 }
 
@@ -1771,7 +1801,7 @@ internal sealed class ClientApplication
                         RequireSubmission(
                             simulationHost,
                             gateway => gateway.SubmitDemolition(
-                                LocalPlayer, demolitionTargets, observedTick));
+                                LocalPlayer, demolitionTargets, observedTick), actionPanel: actionPanel, plannedOrders: plannedOrders);
                     }
                 }
 
@@ -1783,6 +1813,7 @@ internal sealed class ClientApplication
                             conveyorRequest, constructionInventory, currentSnapshot?.Tick??SimulationTick.Zero),
                         out pendingPlacementHostSequence))
                         buildingPlacementController.ObserveSubmission(null,presentationInteraction);
+                    else plannedOrders.Track(pendingPlacementHostSequence, conveyorRequest.End);
                 }
 
                 if (buildingPlacementController.TryTakePlacementRequest(
@@ -1807,6 +1838,11 @@ internal sealed class ClientApplication
                         buildingPlacementController.ObserveSubmission(null, presentationInteraction);
                         pendingPlacementHostSequence = 0;
                     }
+                    else
+                    {
+                        plannedOrders.Track(pendingPlacementHostSequence, placementRequest.Position,
+                            RtsPlannedOrders.FootprintOf(placementRequest));
+                    }
                 }
             }
             else
@@ -1822,7 +1858,7 @@ internal sealed class ClientApplication
                 presentationInteraction,
                 actionPanel,
                 scenario.Services.Resources,
-                operationsController, selectionController.CommandFeedback, tacticalTargetingController.CommandFeedback);
+                operationsController, selectionController.CommandFeedback, tacticalTargetingController.CommandFeedback, plannedOrders);
 
             TacticalTargetingView tacticalTargetingView =
                 tacticalTargetingController.CreateView(
@@ -1852,6 +1888,7 @@ internal sealed class ClientApplication
                     tacticalTargetingView,
                     terrainWorld,
                     tacticalTargetingController.CommandFeedback,
+                    plannedOrders,
                     MathF.Max(1.0f, camera.Distance * MathF.Tan(camera.Settings.VerticalFieldOfViewRadians * 0.5f) *
                         12.0f * interactionLayout.Scale / Math.Max(1, window.ClientSize.Height)),
                     informationLayer.OverlayMode,
@@ -1953,7 +1990,9 @@ internal sealed class ClientApplication
                 Guidance = guidance.Update(currentSnapshot, preAlphaUx.ShowOnboarding,
                     simulationPaused || operationsController.View.Open || !window.IsFocused || selectionController.IsDragSelecting || buildingPlacementController.IsActive ||
                     tacticalTargetingView.Mode != TacticalTargetingMode.None || inputState.IsMouseButtonDown(PlatformMouseButton.Middle), _gameplayBindings, guidanceLayout),
-                Placement = placementFeedback
+                Placement = placementFeedback,
+                PlanningPause = planningPause,
+                PlannedOrders = plannedOrders.PendingCount
             };
 
             if (publishVisualFrame)
@@ -2183,7 +2222,9 @@ internal sealed class ClientApplication
         PresentationInteractionState presentationInteraction,
         SimulationTick observedTick,
         InputState? initiatingInput = null,
-        PlayerActionPanelController? actionPanel = null)
+        PlayerActionPanelController? actionPanel = null,
+        RtsPlannedOrders? plannedOrders = null,
+        Vector3? plannedAt = null)
     {
         switch (request.Kind)
         {
@@ -2249,16 +2290,21 @@ internal sealed class ClientApplication
                 }
 
                 return receipt;
-            }, marker, actionPanel);
+            }, marker, actionPanel, plannedOrders, plannedAt ?? (request.Kind is PlayerActionRequestKind.SubmitAttackMove or
+                PlayerActionRequestKind.SubmitRetreat or PlayerActionRequestKind.SubmitFireMissionCoordinate
+                ? request.TacticalWorldTarget : null));
     }
 
     private static void RequireSubmission(
         ClientSimulationHost simulationHost,
         Func<PlayerCommandGateway, PlayerCommandSubmissionReceipt> submission,
         RtsCommandFeedback? marker = null,
-        PlayerActionPanelController? actionPanel = null)
+        PlayerActionPanelController? actionPanel = null,
+        RtsPlannedOrders? plannedOrders = null,
+        Vector3? plannedAt = null)
     {
         bool submitted = simulationHost.TrySubmit(simulationHost.SessionId, submission, out ulong sequence);
+        if (submitted) plannedOrders?.Track(sequence, plannedAt);
         if (marker is not null)
         {
             marker.TrackSubmission(sequence, simulationHost.SessionId);
@@ -2278,7 +2324,7 @@ internal sealed class ClientApplication
         ref ulong placementHostSequence,
         OperationsController operations,
         RtsCommandFeedback movementFeedback, RtsCommandFeedback tacticalFeedback,
-        PlayerActionPanelController actionPanel)
+        PlayerActionPanelController actionPanel, RtsPlannedOrders plannedOrders)
     {
         while (simulationHost.TryReadSubmissionCompletion(
                    out ClientSubmissionCompletion completion))
@@ -2286,6 +2332,7 @@ internal sealed class ClientApplication
             operations.ObserveRuleSubmission(completion.HostSequence, completion.Receipt);
             movementFeedback.ObserveSubmission(completion.HostSequence, completion.Receipt);
             tacticalFeedback.ObserveSubmission(completion.HostSequence, completion.Receipt);
+            plannedOrders.ObserveSubmission(completion.HostSequence, completion.Receipt);
             if (completion.HostSequence == placementHostSequence)
             {
                 placement.ObserveSubmission(completion.Receipt, interaction);
@@ -2453,6 +2500,7 @@ internal sealed class ClientApplication
         TacticalTargetingView tacticalTargeting,
         ITerrainQuery terrain,
         RtsCommandFeedback tacticalFeedback,
+        RtsPlannedOrders plannedOrders,
         float minimumMarkerRadius,
         StrategicOverlayMode strategicOverlayMode,
         StrategicOverlaySnapshot? strategicOverlaySnapshot,
@@ -2467,6 +2515,7 @@ internal sealed class ClientApplication
             buildingPlacementController.IsActive ||
             tacticalTargeting.HasPointerTarget ||
             tacticalFeedback.IsVisible ||
+            plannedOrders.HasMarkers ||
             selectionController.CommandFeedback.IsVisible ||
             strategicOverlayMode !=
                 StrategicOverlayMode.None;
@@ -2480,6 +2529,7 @@ internal sealed class ClientApplication
 
         selectionController.CommandFeedback.Draw(gameplayDraw);
         tacticalFeedback.Draw(gameplayDraw);
+        plannedOrders.Draw(gameplayDraw);
 
         Vector4 selectedColor = RtsSelectionVisualStyle.Selected;
         Vector4 hoveredColor = RtsSelectionVisualStyle.Hovered;
@@ -3818,7 +3868,7 @@ internal sealed class ClientApplication
         PlayerActionPanelController actionPanel,
         ResourceCatalog resources,
         OperationsController operations,
-        RtsCommandFeedback movementFeedback, RtsCommandFeedback tacticalFeedback)
+        RtsCommandFeedback movementFeedback, RtsCommandFeedback tacticalFeedback, RtsPlannedOrders plannedOrders)
     {
         while (commandGateway.Results.TryRead(
                    out PlayerCommandResultReadModel result))
@@ -3826,6 +3876,7 @@ internal sealed class ClientApplication
             operations.ObserveRuleResult(result);
             movementFeedback.ObserveResult(result);
             tacticalFeedback.ObserveResult(result);
+            plannedOrders.ObserveResult(result);
             placement.ObserveResult(result, interaction);
             if(result.Kind==PlayerCommandKind.ConveyorConstruction)
                 actionPanel.ShowDemolitionFeedback(result.State==PlayerCommandFeedbackState.Accepted?
@@ -3835,6 +3886,8 @@ internal sealed class ClientApplication
                 actionPanel.ShowDemolitionFeedback(DescribeDemolitionResult(result, resources));
             lastCommandResult = result;
         }
+        // One tick resolves the whole plan, so single messages replace each other. Sum up what failed.
+        if (plannedOrders.TryTakeSummary(out string summary)) actionPanel.ShowDemolitionFeedback(summary);
     }
 
     private static string DescribeDemolitionResult(

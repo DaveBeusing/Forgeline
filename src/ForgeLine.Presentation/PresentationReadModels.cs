@@ -45,11 +45,24 @@ internal readonly record struct PresentationInteractionRequestSnapshot(
 public sealed class PresentationInteractionState
 {
     private readonly object _gate = new();
+    private ulong _revision;
+
+    /// <summary>Rises only when a request changed, so a paused match is extracted again only when needed.</summary>
+    public ulong Revision { get { lock (_gate) return _revision; } }
+
+    // The caller holds the gate.
+    private void Assign<T>(ref T field, T value)
+    {
+        if (EqualityComparer<T>.Default.Equals(field, value)) return;
+        field = value;
+        _revision++;
+    }
+
     private NotificationPreferences _notifications = NotificationPreferences.Default;
     public void SetNotificationPreferences(NotificationPreferences preferences)
     {
         ArgumentNullException.ThrowIfNull(preferences); preferences.Validate();
-        lock (_gate) _notifications = preferences;
+        lock (_gate) Assign(ref _notifications, preferences);
     }
     private EntityId[] _selectedEntities = [];
     private BuildingPlacementPreviewRequest? _placementRequest;
@@ -64,29 +77,29 @@ public sealed class PresentationInteractionState
     private bool _operationsOpen;
     private bool _navigationDiagnosticsOpen;
     public void SetNavigationDiagnosticsOpen(bool open)
-    { lock (_gate) _navigationDiagnosticsOpen = open; }
+    { lock (_gate) Assign(ref _navigationDiagnosticsOpen, open); }
     private ConstructionTemplatePreviewRequest? _templateRequest;
     public void SetTemplateRequest(ConstructionTemplatePreviewRequest? request)
-    { lock (_gate) _templateRequest = request; }
+    { lock (_gate) Assign(ref _templateRequest, request); }
     public ConstructionTemplatePreviewRequest? CaptureTemplateRequest()
     { lock (_gate) return _templateRequest; }
     private ConveyorPreviewRequest? _conveyorRequest;
     public void SetConveyorRequest(ConveyorPreviewRequest? request)
-    { lock (_gate) _conveyorRequest=request; }
+    { lock (_gate) Assign(ref _conveyorRequest, request); }
     public ConveyorPreviewRequest? CaptureConveyorRequest()
     { lock (_gate) return _conveyorRequest; }
 
     public void SetOperationsOpen(bool open)
     {
-        lock (_gate) _operationsOpen = open;
+        lock (_gate) Assign(ref _operationsOpen, open);
     }
 
     public void SetHover(EntityId entity, SimulationSessionId sessionId)
     {
         lock (_gate)
         {
-            _hoveredEntity = entity;
-            _hoverSessionId = sessionId;
+            Assign(ref _hoveredEntity, entity);
+            Assign(ref _hoverSessionId, sessionId);
         }
     }
 
@@ -97,8 +110,10 @@ public sealed class PresentationInteractionState
 
         lock (_gate)
         {
+            if (_selectedEntities.SequenceEqual(entities)) return;
             _selectedEntities =
                 entities.ToArray();
+            _revision++;
         }
     }
 
@@ -147,6 +162,7 @@ public sealed class PresentationInteractionState
                     buildingId,
                     requestedPosition,
                     orientation);
+            _revision++;
 
             return requestId;
         }
@@ -156,7 +172,7 @@ public sealed class PresentationInteractionState
     {
         lock (_gate)
         {
-            _placementRequest = null;
+            Assign(ref _placementRequest, null);
         }
     }
 
@@ -187,12 +203,11 @@ public sealed class PresentationInteractionState
 
         lock (_gate)
         {
-            _debugEnabled =
-                view.Enabled;
-            _debugCategories =
-                view.EffectiveCategories;
-            _debugPlaneHeight =
-                planeHeight;
+            Assign(ref _debugEnabled, view.Enabled);
+            Assign(ref _debugCategories, view.EffectiveCategories);
+            // The plane follows the camera and matters only to the debug overlay.
+            if (view.Enabled) Assign(ref _debugPlaneHeight, planeHeight);
+            else _debugPlaneHeight = planeHeight;
         }
     }
 
@@ -206,7 +221,7 @@ public sealed class PresentationInteractionState
 
         lock (_gate)
         {
-            _strategicOverlay = mode;
+            Assign(ref _strategicOverlay, mode);
         }
     }
 

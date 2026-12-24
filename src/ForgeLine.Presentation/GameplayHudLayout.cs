@@ -53,6 +53,21 @@ public readonly record struct GameplayHudLayout(
         return rows==0 ? default : SecondaryView with {Height=(28+43*rows)*scale};
     }
 
+    /// <summary>The free strip under the resource bar, between the guide on the left and the alerts on the right.</summary>
+    public HudRect PausedBannerBounds
+    {
+        get
+        {
+            if (SafeArea.IsEmpty) return default;
+            float left = TopStatusBar.X, right = AlertStack.X - Gap;
+            float width = MathF.Min(360 * Scale, right - left);
+            float height = 48 * MathF.Min(Scale, 1.5f);
+            float top = TopStatusBar.Bottom + Gap;
+            return width <= 0 || top + height > SafeArea.Bottom ? default
+                : new(left + (right - left - width) * .5f, top, width, height);
+        }
+    }
+
     public HudRect OnboardingBounds => SafeArea.IsEmpty ? default : new(SafeArea.X, SafeArea.Y,
         MathF.Max(0, TopStatusBar.X - Gap - SafeArea.X),
         MathF.Min(156 * MathF.Min(Scale, 1.5f), MathF.Max(0, SecondaryView.Y - Gap - SafeArea.Y)));

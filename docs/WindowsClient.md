@@ -206,7 +206,7 @@ A normal interactive launch presents a visible boot/loading sequence followed by
 
 The frontend supports keyboard and pointer navigation. Main-menu and detail focus, primary actions, Back, seed/settings adjustment, hover/pressed feedback, and short presentation-only screen-entry transitions all use the custom Direct3D 12 frontend path. The 1920×1080 reference surface is centered and safely scaled for 16:9, 16:10, ultrawide, and smaller windows; rendering and hit testing consume the same resolved safe-area layout.
 
-After a session begins, Escape or Space opens the pause menu, which includes a Controls entry. The same Controls reference is available from the main menu, and F1 (or F12) opens the in-game controls/onboarding view.
+After a session begins, Escape opens the pause menu, which includes a Controls entry. Space stops time without a menu: the player keeps looking around and [giving orders](SelectionAndCommandInteraction.md#orders-during-a-pause). Space resumes the match from either state. Closing the menu with Escape or Resume returns to the state from before it was opened. The same Controls reference is available from the main menu, and F1 (or F12) opens the in-game controls/onboarding view.
 
 Setup, explicit player pause, help, and minimized/zero-size window state all use the existing simulation-owner pause control transition. They are combined as pause reasons so restoring the window cannot resume a match that remains explicitly paused or has help open.
 

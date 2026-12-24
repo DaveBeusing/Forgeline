@@ -136,6 +136,25 @@ public sealed class SimulationCoordinator
         }
     }
 
+    /// <summary>
+    /// Lets one observer read the last completed tick again without advancing or recording anything.
+    /// The observer must not change authoritative state.
+    /// </summary>
+    public void ObserveCompletedTick(ISimulationTickObserver observer)
+    {
+        ArgumentNullException.ThrowIfNull(observer);
+
+        if (CurrentTick == SimulationTick.Zero)
+        {
+            throw new InvalidOperationException(
+                "No simulation tick has completed yet.");
+        }
+
+        _context.Tick = CurrentTick;
+        _context.TickDuration = Clock.TickDuration;
+        observer.OnTickCompleted(_context);
+    }
+
     public void AdvanceOneTick()
     {
         _systems.Seal();

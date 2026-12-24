@@ -128,6 +128,9 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
         return instances.ToArray();
     }
 
+    /// <summary>Changes whenever another extraction of the same tick would answer a new player request.</summary>
+    public ulong InteractionRevision => _extraction?.Interaction.Revision ?? 0;
+
     public void OnTickCompleted(SimulationContext context)
     {
         ArgumentNullException.ThrowIfNull(context);

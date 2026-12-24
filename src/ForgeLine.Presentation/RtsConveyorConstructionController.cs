@@ -264,8 +264,17 @@ public sealed class RtsConveyorConstructionController
     public void ObserveResult(in PlayerCommandResultReadModel result,PresentationInteractionState interaction)
     {
         if(!_awaiting || result.SessionId!=_session || !_correlation.IsSpecified || result.CorrelationId!=_correlation)return;
+        CompleteRequest(result.State==PlayerCommandFeedbackState.Accepted?"CONVEYOR CHANGE ACCEPTED":Explain(result.ConveyorResult),interaction);
+    }
+    /// <summary>An accepted request counts as planned while no tick can answer it.</summary>
+    public void ContinueWhilePaused(PresentationInteractionState interaction)
+    {
+        if(_awaiting && _correlation.IsSpecified)CompleteRequest("CONVEYOR CHANGE PLANNED",interaction);
+    }
+    private void CompleteRequest(string feedback,PresentationInteractionState interaction)
+    {
         _awaiting=false;_correlation=default;_requested=null;_anchor=null;_anchorPointer=null;Current=false;Preview=null;
-        Feedback=result.State==PlayerCommandFeedbackState.Accepted?"CONVEYOR CHANGE ACCEPTED":Explain(result.ConveyorResult);
+        Feedback=feedback;
         _sourcePort=default;_firstEndpoint=null;_firstEndpointTick=default;
         interaction.SetConveyorRequest(null);
     }

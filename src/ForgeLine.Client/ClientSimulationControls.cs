@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using ForgeLine.Core;
 using ForgeLine.Game;
 using ForgeLine.Simulation;
@@ -5,10 +6,12 @@ using ForgeLine.Simulation;
 namespace ForgeLine.Client;
 
 [Flags]
-internal enum ClientSimulationPauseReason : byte
+internal enum ClientSimulationPauseReason : ushort
 {
     None = 0, Legacy = 1, Menu = 2, Window = 4, SessionLoading = 8, Developer = 16,
-    Terminal = 32, Faulted = 64, Stopping = 128
+    Terminal = 32, Faulted = 64, Stopping = 128,
+    /// <summary>Time stands still, but the player keeps looking around and giving orders.</summary>
+    Planning = 256
 }
 
 internal enum ClientDeveloperControlFailure : byte
@@ -70,6 +73,7 @@ internal sealed partial class ClientSimulationHost
     internal ClientSimulationPauseOwner MenuPause { get; private set; } = null!;
     internal ClientSimulationPauseOwner WindowPause { get; private set; } = null!;
     internal ClientSimulationPauseOwner SessionLoadingPause { get; private set; } = null!;
+    internal ClientSimulationPauseOwner PlanningPause { get; private set; } = null!;
     internal IDeveloperSessionController DeveloperSessions => _developerSessions;
     internal ClientSimulationControlStatus CaptureControlStatus() => Volatile.Read(ref _controlStatus);
 
@@ -79,6 +83,7 @@ internal sealed partial class ClientSimulationHost
         MenuPause = new(this, ClientSimulationPauseReason.Menu);
         WindowPause = new(this, ClientSimulationPauseReason.Window);
         SessionLoadingPause = new(this, ClientSimulationPauseReason.SessionLoading);
+        PlanningPause = new(this, ClientSimulationPauseReason.Planning);
         _developerSessions = DeveloperToolsComposition.Create().Sessions;
         InitializeDeveloperSession(access, ref _developerSessions);
         PublishControlStatus();
@@ -125,7 +130,8 @@ internal sealed partial class ClientSimulationHost
 
     internal bool TrySetOwnedPause(ClientSimulationPauseReason reason, bool paused)
     {
-        if (reason is not (ClientSimulationPauseReason.Menu or ClientSimulationPauseReason.Window or ClientSimulationPauseReason.SessionLoading)) return false;
+        if (reason is not (ClientSimulationPauseReason.Menu or ClientSimulationPauseReason.Window or
+            ClientSimulationPauseReason.SessionLoading or ClientSimulationPauseReason.Planning)) return false;
         lock (_boundaryGate)
         {
             if (_disposed || IsStopping) return false;
@@ -134,6 +140,51 @@ internal sealed partial class ClientSimulationHost
             _signal.Set();
             return true;
         }
+    }
+
+    /// <summary>
+    /// Waits until the owner thread leaves the match untouched: paused, not republishing for planning,
+    /// and with every queued submission processed. Only then may another thread capture a save.
+    /// </summary>
+    internal bool WaitForSettledPause(TimeSpan timeout)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(timeout, TimeSpan.Zero);
+        long deadline = Stopwatch.GetTimestamp() + ToStopwatchTicks(timeout);
+        lock (_progressGate)
+        {
+            while (!IsSettledPause())
+            {
+                ThrowIfFaulted();
+                long remaining = deadline - Stopwatch.GetTimestamp();
+                if (remaining <= 0) return false;
+                Monitor.Wait(_progressGate, StopwatchElapsed(0, remaining));
+            }
+            return true;
+        }
+    }
+
+    private bool IsSettledPause()
+    {
+        if (!IsPaused || (CaptureControlStatus().PauseReasons & ClientSimulationPauseReason.Planning) != 0) return false;
+        lock (_boundaryGate) return _queuedCount == 0 && _inFlightSubmissions == 0;
+    }
+
+    /// <summary>
+    /// No tick completes during a planning pause, so selection, previews and action panels would go stale.
+    /// Extract the same tick again when the player changed something that the snapshot answers.
+    /// </summary>
+    private void RefreshPlanningSnapshot()
+    {
+        if (_presentation is null || _pauseReasons != ClientSimulationPauseReason.Planning || IsTerminalFrozen) return;
+        ulong revision = _presentation.InteractionRevision;
+        if (_refreshedInteraction == revision && _refreshedPending == _commands.PendingCount) return;
+        _refreshedInteraction = revision;
+        _refreshedPending = _commands.PendingCount;
+        long observation = _workload?.Begin((int)SimulationWorkloadOperation.Bookkeeping) ?? 0;
+        bool success = false;
+        try { _simulation.ObserveCompletedTick(_presentation); success = true; }
+        finally { _workload?.End((int)SimulationWorkloadOperation.Bookkeeping, observation, success); }
+        NotifyProgress();
     }
 
     private void DrainPauseOwners()
