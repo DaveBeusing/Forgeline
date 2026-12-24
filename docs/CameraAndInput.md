@@ -110,6 +110,7 @@ Focus cancels held world/minimap gestures and shows a brief nonblocking camera m
 | Pan backward | S or Down Arrow |
 | Pan left | A or Left Arrow |
 | Pan right | D or Right Arrow |
+| [Follow the selection](#following-units) | J |
 | Rotate left | Q |
 | Rotate right | E |
 | Pitch up / shallower | R |
@@ -215,6 +216,8 @@ With `ZoomToPointerEnabled`, zooming in and out keeps the ground point under the
 
 `GlideTo` eases to a focus destination and settles within about one second. Home, control-group focus, alerts, Operations and the minimap use it. Any pan, drag, rotation, pitch or zoom input ends the glide at the displayed position.
 
+See also [Following units](#following-units).
+
 The game client attaches the session terrain with `RtsCamera.AttachTerrain`, which adds three rules to every update:
 
 - The target follows the ground below it. The height eases with the same smoothing as the rest of the camera, also while dragging.
@@ -226,6 +229,19 @@ The camera only reads `ITerrainQuery`. `ApplyState` keeps the given state exactl
 General settings expose `ZOOM TO CURSOR` and `SMOOTH CAMERA`; both are on by default and apply immediately. Reduced UI motion also turns smoothing off. Opening a modal surface pauses camera motion until gameplay resumes.
 
 Pan speed scales with camera distance using configurable limits so strategic zoom remains usable without making close zoom excessively fast.
+
+## Following units
+
+J keeps the camera on the selected units (`FollowSelection`, rebindable in the controls settings; a saved binding that already uses J keeps it). A hint shows for three seconds what is followed and how to stop, for example `FOLLOWING 4 X SCOUT VEHICLE / J OR PAN STOPS`.
+
+- **Who is followed**: the own units that were selected when the key was pressed. Later selections and orders do not change it. Buildings and enemy contacts are never followed.
+- **What stays free**: zoom, rotation and pitch. Zoom to cursor zooms around the followed units meanwhile.
+- **What ends it**: J again, panning, edge scroll, drag, every jump (Home, control group, alert, Operations, minimap), the end of the match and the loss of the last unit. The camera then stays where it is.
+- **Losing members**: the centre moves to the remaining units over about one second (`MemberLossSmoothingSeconds`) instead of jumping.
+- **Smoothness**: `RtsCameraFollowController` averages the same positions between two ticks that the renderer shows, at every game speed. `RtsCamera.Follow` hands this moving centre to the normal camera easing, so 20 ticks per second do not show as steps. The camera stays behind moving units by its smoothing time, less than 3 m at 12 m/s.
+- **Limits**: the map edge and the centring of the [whole-map overview](#whole-map-overview) still apply. At the maximum distance the view therefore does not move.
+
+Following reads only the displayed snapshot. It sends no command, and a new session never takes over followed units.
 
 ## Whole-map overview
 
