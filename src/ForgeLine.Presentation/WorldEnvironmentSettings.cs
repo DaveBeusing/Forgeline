@@ -17,6 +17,9 @@ public readonly record struct WorldEnvironmentSettings
     public float CloudCover { get; init; }
     public float Wetness { get; init; }
 
+    /// <summary>Set by the renderers when the device provides local lights; compiles them into the material shaders.</summary>
+    internal bool ReceivesLocalLights { get; init; }
+
     public void Validate()
     {
         Range(Daylight, nameof(Daylight)); Range(CloudCover, nameof(CloudCover)); Range(Wetness, nameof(Wetness));
@@ -43,7 +46,8 @@ public readonly record struct WorldEnvironmentSettings
     internal string ShaderConstants()
     {
         Validate();
-        return CloudCover == 0 && Wetness == 0 ? "" : string.Create(CultureInfo.InvariantCulture,
+        string lights = ReceivesLocalLights ? "#define LOCAL_LIGHTS 1\n" : "";
+        return CloudCover == 0 && Wetness == 0 ? lights : lights + string.Create(CultureInfo.InvariantCulture,
             $"#define WORLD_ENVIRONMENT 1\nstatic const float WorldCloudCover={CloudCover:R};\nstatic const float WorldWetness={Wetness:R};\n");
     }
 

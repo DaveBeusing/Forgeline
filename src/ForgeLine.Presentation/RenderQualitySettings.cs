@@ -19,6 +19,7 @@ public readonly record struct RenderQualitySettings
     public bool? VegetationMotion { get; init; }
     public AtmosphereQuality? Atmosphere { get; init; }
     public ParticleQuality? Particles { get; init; }
+    public bool? LocalLights { get; init; }
     public WorldEnvironmentSettings Environment { get; init; } = new();
     public VegetationRenderSettings Vegetation { get; init; } = new();
     public TerrainResidencySettings TerrainResidency { get; init; } = TerrainResidencySettings.Default;
@@ -112,6 +113,8 @@ public readonly record struct RenderQualitySettings
                 detail switch { RenderQuality.Low => .8f, RenderQuality.High => 1.1f, RenderQuality.Ultra => 1.25f, _ => 1 },
                 linear ? input.ColorGrade with { Antialiasing = aa } : GraphicsPostProcessingSettings.Neutral, fallback)
             {
+                LocalLights = new(linear && (input.LocalLights ?? true) && shadow != DirectionalShadowQuality.Disabled
+                    ? selected switch { RenderQuality.Low => 0, RenderQuality.Medium => 48, RenderQuality.High => 96, _ => GraphicsLocalLightSettings.MaximumLights } : 0),
                 ResolutionScale = linear ? input.ResolutionScale ?? 1 : 1,
                 Textures = linear ? textures : TextureDetailQuality.Quarter,
                 VegetationMotion = !limited || selected != RenderQuality.Low ? input.VegetationMotion ?? selected != RenderQuality.Low : false,
@@ -135,6 +138,7 @@ public readonly record struct RenderQualityProfile(RenderQuality Requested, Rend
     GraphicsDirectionalShadowSettings Shadows, AtmosphereQuality Atmosphere, ParticleSettings Particles,
     TerrainSurfaceDetailSettings TerrainDetail, float LodDiameterScale, GraphicsPostProcessingSettings PostProcessing, string? FallbackReason)
 {
+    public GraphicsLocalLightSettings LocalLights { get; init; }
     public float ResolutionScale { get; init; } = 1;
     public TextureDetailQuality Textures { get; init; } = TextureDetailQuality.Full;
     public bool VegetationMotion { get; init; } = true;

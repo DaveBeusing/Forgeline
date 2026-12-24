@@ -81,7 +81,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         _lodDiameterScale = lodDiameterScale;
         _vegetationMotion = vegetationMotion;
         _clusterCulling = clusterCulling;
-        WorldEnvironmentSettings appearance = environment ?? new();
+        WorldEnvironmentSettings appearance = (environment ?? new()) with { ReceivesLocalLights = graphics.LocalLights.Enabled };
         appearance.Validate();
         _vegetation = vegetation ?? new();
         _vegetation.Validate();

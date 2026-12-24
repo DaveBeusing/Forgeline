@@ -61,6 +61,7 @@ internal sealed partial class D3D12GraphicsDevice
         WaitForIdle();
         ReleaseDirectionalShadows();
         _directionalShadows = settings;
+        if (!settings.Enabled) _localLights = default;
         _shadowCpu = _shadowGpu = null;
         _shadowDraws = _shadowCasters = 0;
         _submittedShadowDraws = _submittedShadowCasters = 0;
@@ -154,6 +155,7 @@ internal sealed partial class D3D12GraphicsDevice
         data[20] = _directionalShadows.Resolution; data[21] = frame.DepthRange; data[22] = frame.ContactStrength; data[23] = frame.Strength;
         _shadowConstants![_frameIndex].SetData<float>(data);
         RecordCaptureInput(MemoryMarshal.AsBytes(data));
+        ClearLocalLights();
         if (_shadowQueries is not null)
             _commandList.EndQuery(_shadowQueries, QueryType.Timestamp, checked((uint)_frameIndex * 2));
         _commandList.ResourceBarrierTransition(_shadowTargets![_frameIndex], ShadowReadState, ResourceStates.DepthWrite);
@@ -242,5 +244,6 @@ internal sealed partial class D3D12GraphicsDevice
         _submittedShadowDraws = _shadowDraws;
         _submittedShadowCasters = _shadowCasters;
         _submittedShadowCpu = _shadowCpu;
+        _submittedLocalLights = _localLightCount;
     }
 }

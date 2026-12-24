@@ -18,6 +18,7 @@ internal static class ClientGraphicsOverrides
             ObjectDetail = EnumValue<RenderQuality>("FORGELINE_OBJECT_DETAIL") ?? saved.ObjectDetail,
             Atmosphere = EnumValue<AtmosphereQuality>("FORGELINE_ATMOSPHERE_QUALITY") ?? saved.Atmosphere,
             Particles = EnumValue<ParticleQuality>("FORGELINE_PARTICLE_QUALITY") ?? saved.Particles,
+            LocalLights = BooleanValue("FORGELINE_LOCAL_LIGHTS") ?? saved.LocalLights,
             SurfaceDetail = BooleanValue("FORGELINE_SURFACE_DETAIL") ?? saved.SurfaceDetail,
             VegetationMotion = BooleanValue("FORGELINE_VEGETATION_MOTION") ?? saved.VegetationMotion
         };

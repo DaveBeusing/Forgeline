@@ -111,7 +111,7 @@ public sealed partial class TerrainRenderer : IDisposable
         _mainLods = new int[_chunks.Count]; _shadowLods = new int[_chunks.Count];
         _residency = residency ?? TerrainResidencySettings.Eager;
         _residency.Validate();
-        WorldEnvironmentSettings appearance = environment ?? new();
+        WorldEnvironmentSettings appearance = (environment ?? new()) with { ReceivesLocalLights = graphics.LocalLights.Enabled };
         appearance.Validate();
 
         _lighting =

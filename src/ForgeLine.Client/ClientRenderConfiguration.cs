@@ -28,13 +28,14 @@ internal readonly record struct ClientRenderConfiguration(
             Lighting.ToneMapping == SceneToneMappingMode.AcesFitted, Profile.ResolutionScale);
         output.Validate(); Atmosphere.Validate(); Profile.PostProcessing.Validate(); Profile.Shadows.Validate();
         var previous = new DeviceSettings(graphics.SceneOutput, graphics.PostProcessing,
-            graphics.Atmosphere, graphics.DirectionalShadows, graphics.ParticleDepthEnabled);
+            graphics.Atmosphere, graphics.DirectionalShadows, graphics.ParticleDepthEnabled, graphics.LocalLights);
         try
         {
             Reset(graphics);
             graphics.ConfigureSceneOutput(output);
             graphics.ConfigureAtmosphere(Atmosphere);
             graphics.ConfigureDirectionalShadows(Profile.Shadows);
+            graphics.ConfigureLocalLights(graphics.SupportsLocalLights ? Profile.LocalLights : default);
             graphics.ConfigurePostProcessing(Profile.PostProcessing);
         }
         catch (Exception configurationError)
@@ -45,6 +46,7 @@ internal readonly record struct ClientRenderConfiguration(
                 graphics.ConfigureSceneOutput(previous.Output);
                 graphics.ConfigureAtmosphere(previous.Atmosphere);
                 graphics.ConfigureDirectionalShadows(previous.Shadows);
+                graphics.ConfigureLocalLights(previous.LocalLights);
                 graphics.ConfigureParticleDepth(previous.ParticleDepth);
                 graphics.ConfigurePostProcessing(previous.PostProcessing);
             }
@@ -65,11 +67,12 @@ internal readonly record struct ClientRenderConfiguration(
         // setter owns its existing fence wait, target retirement and measurement reset.
         graphics.ConfigurePostProcessing(GraphicsPostProcessingSettings.Neutral);
         graphics.ConfigureAtmosphere(GraphicsAtmosphereSettings.Default);
+        graphics.ConfigureLocalLights(default);
         graphics.ConfigureDirectionalShadows(default);
         graphics.ConfigureParticleDepth(false);
     }
 
     private readonly record struct DeviceSettings(GraphicsSceneOutputSettings Output,
         GraphicsPostProcessingSettings PostProcessing, GraphicsAtmosphereSettings Atmosphere,
-        GraphicsDirectionalShadowSettings Shadows, bool ParticleDepth);
+        GraphicsDirectionalShadowSettings Shadows, bool ParticleDepth, GraphicsLocalLightSettings LocalLights);
 }

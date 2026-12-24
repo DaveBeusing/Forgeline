@@ -500,6 +500,7 @@ internal sealed partial class ClientRenderHost : IDisposable
             else instanceRenderer.DecorationSettings = new() { MaximumResidentChunks = 256, MaximumAdmissionsPerPrepare = 256 };
             using var particleRenderer = new ParticleVfxRenderer(graphics, _runtimeAssets, qualityProfile.Particles, lighting,
                 terrain, terrainRenderer.PresentationProfile);
+            var localLights = new LocalLightRenderer(graphics, lighting);
             long lastParticleFrame = Stopwatch.GetTimestamp();
             var dockFeedback = new UiInteractionFeedback();
             var ringMotion = new ObjectActionRingMotion();
@@ -845,6 +846,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                     continue;
                 }
                 lastParticleFrame = now;
+                localLights.Steady = current.FeedbackSettings.ReducedMotion;
                 instanceRenderer.AnimateCollapses = current.FeedbackSettings.Animate(qualityProfile.Active);
                 instanceRenderer.ConfigureHighlights(current.UnitHighlights with { Hovered = snapshot.Hover?.Entity ?? default },
                     current.TacticalDisplay, RtsUiLayout.ScaleForDpi(current.Dpi) * current.UiScale * (float)qualityProfile.ResolutionScale);
@@ -857,7 +859,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                 long livePrepareEndedAt = Stopwatch.GetTimestamp();
                 Action<IGraphicsCommandContext> recordFrame = context =>
                     {
-                        var worldPasses = new ClientWorldPassRecorder(terrainRenderer, instanceRenderer, particleRenderer,
+                        var worldPasses = new ClientWorldPassRecorder(terrainRenderer, instanceRenderer, particleRenderer, localLights,
                             renderWorld, renderCamera, renderAlpha,
                             _referenceFixture?.VisualSeconds ?? (double)(renderStartedAt - visualMotionStartedAt) / Stopwatch.Frequency, particleDelta,
                             _referenceFixture is not null || current.PreAlphaUx.Mode is PreAlphaUxMode.Paused or PreAlphaUxMode.Help || !current.MetricsActive);
