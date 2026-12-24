@@ -129,7 +129,7 @@ The raid simulation-contract change introduced no payload fields. Compiled scena
 
 A save records:
 
-- Vertical Slice scenario settings;
+- Vertical Slice scenario settings, including the daylight preset when it is not clear day;
 - deterministic seed;
 - participant/start assignments;
 - relevant runtime diagnostic flags and initial entity capacity;
@@ -138,6 +138,8 @@ A save records:
 - complete supported queued/control command history from match start;
 - the authoritative checkpoint;
 - the checkpoint SHA-256 hash.
+
+The daylight preset is optional in saves and replays. A file without it loads as clear day, so older files stay readable and the payload version is unchanged. The simulation never reads it, and matches that differ only in daylight have the same checkpoint hash.
 
 The authoritative ECS snapshot is ordered by component type and entity identifier. Component values are serialized as stable checkpoint evidence rather than presentation snapshots.
 

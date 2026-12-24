@@ -10,6 +10,8 @@ Generated Map accepts an unsigned 64-bit seed: decimal 0..18446744073709551615 o
 
 The size presets are 2048, 3072 and 4096 metres square (8, 12 and 16 chunks). Temperate and Temperate / Sparse use the supported temperate recipe with scatter density 650 or 350 permille. Both retain the same gameplay profiles. Player count is fixed to two, matching the current strategic compiler. No arbitrary profile, generator version or extra participant is exposed.
 
+Both map kinds have a Time of Day row: clear day, overcast, dusk or night. On generated maps it follows the size and landscape rows; on authored maps it stands above the map-source choice. It changes only the [picture](Graphics.md#match-daylight), can be changed after validation, and is kept by saves, replays and Restart.
+
 Validate Map performs preparation without constructing a match. Generating, Verifying, Cancelling, Ready and failure states are distinct; progress is indeterminate rather than a fabricated percentage. The seed, size and preset cannot change while preparation owns a worker. Escape or Cancel requests cooperative cancellation and keeps pumping the frontend until the worker completes. Failure preserves the editable configuration and allows a retry. Completing validation never starts gameplay automatically: a new Start action is required.
 
 Before Start, the menu displays generator version and a gameplay-hash prefix. Full gameplay and visual SHA-256 values are available as four labelled 16-character rows each. Focus scrolling uses the same bounded geometry as rendering and pointer hit-testing; it keeps actions and hashes reachable at high DPI and small supported resolutions. New labels and feedback use English and German resource tables.

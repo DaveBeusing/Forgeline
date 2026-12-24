@@ -269,6 +269,16 @@ The client quality profile defaults to Medium with linear scene composition. Wor
 
 SceneLightingSettings is presentation-owned and contains the canonical defaults. Clear day is a warm sun about 38 degrees above the horizon with a weaker, cooler ambient light: sun intensity 3.0 with color 1.00/0.88/0.70, ambient intensity 0.36 with color 0.46/0.60/0.88, ground factor 0.40 and exposure 1.20. The shaders divide diffuse sunlight by pi but not ambient light, so the sun needs an intensity well above 1 for its shadows to stand out. Dawn keeps its own light in WorldEnvironmentSettings, and the menu scene has its own as well. Before and after captures: Central Divide at [120 m](evidence/clear-day/central-divide-120m.jpg), [420 m](evidence/clear-day/central-divide-420m.jpg) and [1,000 m](evidence/clear-day/central-divide-1000m.jpg), Split Basin at [120 m](evidence/clear-day/split-basin-120m.jpg). The client settings file exposes sceneExposure (validated from 0.25 through 4.0) and composes that value into the immutable scene-lighting state before the render host starts. A settings file that still holds the earlier default exposure (1.15) or haze density (0.0012) is moved to the current default when it loads; other values stay as they are. This gives development and qualification runs an explicit persisted exposure control without making exposure simulation state. Scene lighting never enters simulation state and cannot influence deterministic gameplay.
 
+### Match daylight
+
+A match has one of four presets: clear day, overcast, dusk or night. The player picks it in the New Game list under "Time of day"; it belongs to the match, not to the graphics settings. MatchDaylightPresets holds sun direction, sun color, ambient light, exposure, ground factor and haze of the other three presets. Clear day passes the settings above through unchanged. A preset multiplies the player's exposure, and it changes only the color and density of the haze: whether haze runs at all stays with the quality profile. The HUD keeps its own brightness.
+
+- Units have to stay readable on dark ground at all three zoom levels. That is why night is a bright moon with raised exposure and not a realistic one, and why dusk has strong ambient light.
+- Every preset has one sun and one set of shadows, so it adds no pass and no draw call. Only the lamps of buildings and vehicles come on at dusk and night, within the [local light](#local-lights) budget.
+- Smoke, dust and debris have fixed colors made for clear day. They are darkened by the ratio of the current light to clear day.
+
+[Four presets at three zoom levels](evidence/daylight/presets.jpg), rows from top: clear day, overcast, dusk, night. A reference capture request takes the preset in its `daylight` field; the capture key then ends with its name. Clear-day keys are unchanged.
+
 The terrain shader already uses thirteen SRV descriptor tables. D3D12 root signatures are limited to 64 DWORDs, so terrain per-layer Base Color factors are packed as RGB10 values and roughness/metallic factors as paired UNorm16 values before scene-lighting constants are appended. The resulting terrain root-signature cost remains within the existing hardware limit without adding descriptors or draw calls.
 
 Terrain, textured objects and fallback objects share GGX/Smith/Schlick direct lighting with a camera-relative view vector and bounded hemispheric ambient approximation. AO affects ambient only; emissive remains linear. Screen-space normal variance broadens small specular lobes, with a 0.045 perceptual roughness floor. Terrain uses 51 direct constants plus thirteen texture tables (64 DWORDs); instances use 35 constants. No production texture allocation or asset format changes are introduced. See [material lighting qualification](PbrFoundationQualification.md) and its ADR for model limits and evidence.
@@ -420,7 +430,7 @@ Fires, shots, explosions, welding, running smelters and building lamps light the
 | Lights at once | 0 | 48 | 96 | 128 |
 
 - Bursts fade within 0.1 to 1.7 seconds. The fire of a wreck burns down during its last 12 seconds.
-- Lamps stand before powered, finished buildings. They stay off in daylight and are fully on at night.
+- Lamps stand before powered, finished buildings. They stay off on a clear or overcast day, are partly on at dusk and fully on at night.
 - Fires flicker slightly. With reduced motion they burn steadily.
 - Local lights need directional shadows. `FORGELINE_LOCAL_LIGHTS=false` or `localLights` in the graphics settings file turns them off; the image then matches the one without the feature.
 

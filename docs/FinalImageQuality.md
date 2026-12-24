@@ -21,7 +21,8 @@ Low/Medium/High retain their existing shadow, atmosphere, LOD and particle
 budgets. Directorate targets are neutral steel/concrete, muted industrial
 paint, warm directional light with cool ambient fill, restrained atmosphere
 and distinct silhouettes. Critical state uses the existing text/symbol/state
-contracts as well as color. There is no authored night scenario to qualify.
+contracts as well as color. That baseline had no night; the later
+[match daylight presets](Graphics.md#match-daylight) are described separately.
 
 Native baseline review of BattlefieldCombat CloseTactical and IndustrialBase
 NormalGameplay shows legible full-resolution HUD/resource symbols and muted
