@@ -31896,6 +31896,21 @@
       "reason": "No building"
     },
     {
+      "domain": "BuildingId",
+      "member": "14",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "BuildingId",
+      "member": "15",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "BuildingId",
+      "member": "16",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
       "role": "cursor.*.p16",
       "reason": "Inspection-only: action badge is too small; intended cursor sizes begin at 24 pixels; no runtime definitions."
     },
