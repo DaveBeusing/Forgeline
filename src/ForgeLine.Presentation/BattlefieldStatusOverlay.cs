@@ -23,6 +23,8 @@ internal sealed class BattlefieldStatusOverlay
         if (snapshot.PlayerExperience is not { IsMatchComplete: false } player || player.Tick != snapshot.Tick ||
             !player.Player.IsSpecified || snapshot.CombatGroups is not { } units || units.Tick != snapshot.Tick || units.SessionId != snapshot.SessionId ||
             !snapshot.SessionId.IsSpecified || width <= 0 || height <= 0) return;
+        // Overview symbols carry the worst state of their group instead.
+        if (RtsOverviewDetail.ShowsSymbols(camera)) return;
 
         bool strategic = camera.Distance >= 600;
         int limit = strategic ? 32 : MaximumMarkers;

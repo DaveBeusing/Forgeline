@@ -24,7 +24,7 @@ internal sealed class UnitHighlights
         new(Diagonal, Diagonal), new(-Diagonal, Diagonal), new(Diagonal, -Diagonal), new(-Diagonal, -Diagonal),
         new(1, 0), new(-1, 0), new(0, 1), new(0, -1)
     ];
-    private static readonly Vector4 Friendly = new(.34f, .82f, .92f, 1), Enemy = new(.95f, .30f, .20f, 1);
+    internal static readonly Vector4 Friendly = new(.34f, .82f, .92f, 1), Enemy = new(.95f, .30f, .20f, 1);
 
     private readonly HashSet<EntityId> _selected = [];
     private readonly HashSet<EntityId> _pointed = [];

@@ -91,6 +91,8 @@ public static class RtsOverviewDetail
     private const float SceneryEnd = 3000.0f;
     private const float ShadowEnd = 2400.0f;
     private const float RankFade = 0.2f;
+    private const float SymbolFade = 300.0f;
+    private const float UnitFade = 500.0f;
 
     /// <summary>
     /// Share of vegetation and scattered rocks that stays. It falls with the square of the
@@ -110,6 +112,19 @@ public static class RtsOverviewDetail
     internal static float SceneryScale(float share, double rank) =>
         share >= 1.0f ? 1.0f : share <= 0.0f ? 0.0f :
         (float)Math.Clamp((share * (1.0f + RankFade) - rank) / RankFade, 0.0, 1.0);
+
+    /// <summary>Opacity of the overview symbols, and of the muted terrain behind them.</summary>
+    internal static float SymbolStrength(RtsCamera camera) => camera.Settings.Overview is { } overview
+        ? Math.Clamp((camera.Distance - overview.StartDistance) / SymbolFade, 0.0f, 1.0f)
+        : 0.0f;
+
+    /// <summary>Whether symbols replace the 3D models for pointer input and selection marks.</summary>
+    public static bool ShowsSymbols(RtsCamera camera) => SymbolStrength(camera) >= 0.5f;
+
+    /// <summary>Unit models shrink away once their symbols are complete. Buildings stay as landmarks.</summary>
+    internal static float UnitScale(RtsCamera camera) => camera.Settings.Overview is { } overview
+        ? 1.0f - Math.Clamp((camera.Distance - overview.StartDistance - SymbolFade) / UnitFade, 0.0f, 1.0f)
+        : 1.0f;
 
     /// <summary>The shadow map covers only a small part of the overview, where its edge would show.</summary>
     internal static float ShadowStrength(float distance)

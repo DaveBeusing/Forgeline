@@ -356,7 +356,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         int lod1Instances = 0;
         int lod2Instances = 0;
 
-        float sceneryShare = RtsOverviewDetail.SceneryShare(camera);
+        float sceneryShare = RtsOverviewDetail.SceneryShare(camera), unitScale = RtsOverviewDetail.UnitScale(camera);
         int index = -1;
         var candidateIndices = _spatialVisibility.Candidates();
         while (spatialCulling ? candidateIndices.MoveNext() : ++index < world.InstanceCount)
@@ -397,7 +397,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
                 {
                     continue;
                 }
-                float sceneryScale = VegetationRenderSettings.OverviewScale(instance, sceneryShare);
+                float sceneryScale = instance.UnitFeature.IsSpecified ? unitScale : VegetationRenderSettings.OverviewScale(instance, sceneryShare);
                 if (sceneryScale <= 0) continue;
 
                 if (instance.VfxFeature.IsSpecified && ++effectRequests > PresentationExtractor.MaximumSnapshotEffects) continue;
