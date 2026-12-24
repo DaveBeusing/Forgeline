@@ -58,6 +58,7 @@ internal static class TerrainMaterialPipeline
                 nointerpolation float4 SceneDirectionalAmbient : TEXCOORD11;
                 nointerpolation float4 SceneAmbientExposure : TEXCOORD12;
                 nointerpolation float2 SceneGroundTone : TEXCOORD13;
+                nointerpolation float OverviewMuting : TEXCOORD15;
             };
 
             VertexOutput VSMain(VertexInput input)
@@ -81,7 +82,9 @@ internal static class TerrainMaterialPipeline
                 output.MacroTint =
                     input.MacroTint;
                 output.DebugMode =
-                    float(DebugFlags >> 1);
+                    float((DebugFlags >> 1) & 0x7fu);
+                output.OverviewMuting =
+                    float((DebugFlags >> 8) & 0xffu) / 255.0f;
                 output.LayerUvScale01 =
                     LayerUvScale01;
                 output.LayerUvScale23 =
@@ -141,6 +144,7 @@ internal static class TerrainMaterialPipeline
                 nointerpolation float4 SceneDirectionalAmbient : TEXCOORD11;
                 nointerpolation float4 SceneAmbientExposure : TEXCOORD12;
                 nointerpolation float2 SceneGroundTone : TEXCOORD13;
+                nointerpolation float OverviewMuting : TEXCOORD15;
             };
 
             float4 NormalizeWeights(float4 weights)
@@ -364,6 +368,9 @@ internal static class TerrainMaterialPipeline
                         input.SceneAmbientExposure,
                         input.SceneGroundTone,
                         input.WorldPosition, input.WorldView);
+
+                // Quieter ground behind the overview symbols; markings and lines keep their color.
+                color = lerp(color, dot(color, float3(0.2126f, 0.7152f, 0.0722f)) * float3(0.62f, 0.68f, 0.72f), 0.65f * input.OverviewMuting);
 
                 if (input.DebugChunks > 0.5f)
                 {
