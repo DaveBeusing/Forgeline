@@ -24,8 +24,16 @@ public sealed record MatchScenarioSettings
 
     public required ulong DistributionFairnessAgingTicks { get; init; }
 
+    /// <summary>Look of the match. Clear day is not written, so older saves and replays stay readable and unchanged.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public MatchDaylight Daylight { get; init; }
+
     public void Validate()
     {
+        if (!Enum.IsDefined(Daylight))
+        {
+            throw new InvalidOperationException("Match daylight is invalid.");
+        }
         if (!Enum.IsDefined(Profile))
         {
             throw new InvalidOperationException("Match profile is invalid.");
