@@ -199,6 +199,7 @@ public static class RtsMinimapModelBuilder
                 continue;
             }
 
+            if (instance.BuildingFeature.IsCollapsing) continue;
             if (instance.BuildingFeature.IsSpecified)
             {
                 PlayerId owner =

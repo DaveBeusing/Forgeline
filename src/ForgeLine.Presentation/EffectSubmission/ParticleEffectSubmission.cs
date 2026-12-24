@@ -105,7 +105,7 @@ internal sealed class ParticleEffectSubmission
             bool useFallback = (uint)kind >= _available.Length || !_available[kind] || !definition.Supported;
             if (!useFallback) _authorized.Add(key, -1);
             if (!float.IsFinite(distance) || definition.MaximumDistance <= 0 || distance > definition.MaximumDistance) continue;
-            float reach = useFallback ? MathF.Max(definition.MeshReach, instance.Transform.Scale.Length() * 2) : definition.Reach;
+            float reach = useFallback ? MathF.Max(definition.MeshReach, instance.Transform.Scale.Length() * 2) : definition.Reach * ParticleEffectDefinitions.Scale(instance);
             if (!float.IsFinite(reach)) continue;
             var bounds = new AxisAlignedBounds(position - new Vector3(reach), position + new Vector3(reach));
             if (!frustum.Intersects(bounds)) continue;
@@ -164,6 +164,7 @@ internal sealed class ParticleEffectSubmission
             int tier = pass - candidate.Priority;
             if (tier is < 0 or > 2) continue;
             RenderInstance instance = snapshot!.GetInstance(candidate.InstanceIndex);
+            float scale = ParticleEffectDefinitions.Scale(instance);
             foreach (ref readonly ParticleLayer layer in ParticleEffectDefinitions.All[(int)candidate.Key.Kind].Layers.AsSpan())
             {
                 if (layer.Tier != tier) continue;
@@ -174,12 +175,12 @@ internal sealed class ParticleEffectSubmission
                 int active = end - first;
                 if (active <= 0) continue;
                 // Particles drift toward the camera, but a tall column must not count as if it stood right before it.
-                float nearest = MathF.Max(camera.NearPlane, candidate.Depth - MathF.Min(layer.ReachMeters + 4, candidate.Depth * .5f));
+                float nearest = MathF.Max(camera.NearPlane, candidate.Depth - MathF.Min(layer.ReachMeters * scale + 4, candidate.Depth * .5f));
                 float pixelsPerMeter = height * matrices.Projection.M22 / nearest * .5f;
-                float radius = Radius(layer, pixelsPerMeter, height);
+                float radius = Radius(layer, scale, pixelsPerMeter, height);
                 if (radius <= 0) continue;
                 // What lies outside the picture must not use up the budget of what is inside.
-                Vector3 extent = new(layer.Reach(continuous ? layer.Descriptor.LifetimeSeconds : MathF.Min(progress.Elapsed, layer.Descriptor.LifetimeSeconds)) + radius * 2 + layer.CloudHeightMeters * 2);
+                Vector3 extent = new(layer.Reach(continuous ? layer.Descriptor.LifetimeSeconds : MathF.Min(progress.Elapsed, layer.Descriptor.LifetimeSeconds)) * scale + radius * 2 + layer.CloudHeightMeters * 2);
                 if (!frustum.Intersects(new AxisAlignedBounds(instance.Transform.Position - extent, instance.Transform.Position + extent))) continue;
                 float area = 0;
                 for (int particle = first; particle < end; particle++)
@@ -195,7 +196,7 @@ internal sealed class ParticleEffectSubmission
                 if (!progress.Drawn) { progress.Drawn = true; activeEmitters++; }
                 byType[TypeIndex(layer.Descriptor.Visual)] += active;
                 coverage += area;
-                Emit(layer, candidate.Key, instance, progress, radius, count, first, end);
+                Emit(layer, candidate.Key, instance, progress, scale, radius, count, first, end);
             }
         }
         for (int i = 0; i < candidateCount; i++)
@@ -239,10 +240,10 @@ internal sealed class ParticleEffectSubmission
         return (first, end);
     }
 
-    private static float Radius(in ParticleLayer layer, float pixelsPerMeter, int height)
+    private static float Radius(in ParticleLayer layer, float scale, float pixelsPerMeter, int height)
     {
         ParticleEmitterDescriptor descriptor = layer.Descriptor;
-        float radius = descriptor.RadiusMeters;
+        float radius = MathF.Min(16, descriptor.RadiusMeters * scale);
         if (descriptor.Priority == 2 && radius * pixelsPerMeter * 2 < (descriptor.Visual == ParticleVisualKind.Debris ? 1 : 2)) return 0;
         if (descriptor.Visual is ParticleVisualKind.Explosion or ParticleVisualKind.Flash)
             radius = MathF.Min(16, MathF.Max(radius, 3 / pixelsPerMeter));
@@ -274,7 +275,7 @@ internal sealed class ParticleEffectSubmission
     }
 
     private void Emit(in ParticleLayer layer, EffectKey key, in RenderInstance instance, in Progress progress,
-        float radius, int count, int first, int end)
+        float scale, float radius, int count, int first, int end)
     {
         ParticleEmitterDescriptor descriptor = layer.Descriptor;
         bool shadow = descriptor.Visual == ParticleVisualKind.GroundShadow;
@@ -302,7 +303,7 @@ internal sealed class ParticleEffectSubmission
             uint seed = Seed(key, particle);
             float angle = (seed & 65535) / 65535f * MathF.Tau;
             float spread = .3f + ((seed >> 16) & 255) / 255f * .7f;
-            Vector3 velocity = shadow ? normal : layer.InitialVelocity(angle, spread, instance.Transform.Rotation);
+            Vector3 velocity = shadow ? normal : layer.InitialVelocity(angle, spread, instance.Transform.Rotation) * scale;
             float age = layer.Age(particle, count, progress.Elapsed, instance.VfxFeature.Continuous);
             _particles[_count++] = new(new(origin, age), new(velocity, life), tint,
                 new(radius, descriptor.Gravity, (float)descriptor.Visual, angle));

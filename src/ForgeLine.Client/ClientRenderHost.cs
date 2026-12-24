@@ -845,6 +845,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                     continue;
                 }
                 lastParticleFrame = now;
+                instanceRenderer.AnimateCollapses = current.FeedbackSettings.Animate(qualityProfile.Active);
                 instanceRenderer.ConfigureHighlights(current.UnitHighlights with { Hovered = snapshot.Hover?.Entity ?? default },
                     current.TacticalDisplay, RtsUiLayout.ScaleForDpi(current.Dpi) * current.UiScale * (float)qualityProfile.ResolutionScale);
                 long assetsStarted = Stopwatch.GetTimestamp();

@@ -6,6 +6,7 @@ using ForgeLine.Ecs;
 using ForgeLine.Economy;
 using ForgeLine.Game;
 using ForgeLine.Intelligence;
+using ForgeLine.Presentation.EffectSubmission;
 using ForgeLine.Logistics;
 using ForgeLine.Simulation;
 using ForgeLine.World;
@@ -55,6 +56,9 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
     private const ulong WreckFireTicks = 600, WreckHeavySmokeTicks = 1_800, WreckLightSmokeTicks = 3_000;
     private readonly Dictionary<EntityId, ulong> _seenWrecks = [];
     private readonly Dictionary<EntityId, UnitSupplyState> _previousSupplyStates = [];
+    // Buildings as the viewer saw them in the last capture. Only these can collapse.
+    private readonly Dictionary<EntityId, RenderInstance> _standingBuildings = [];
+    private readonly List<ActiveCollapse> _collapses = [];
 
     public PresentationExtractor(
         PresentationSnapshotBuffer buffer,
@@ -167,9 +171,11 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
         SimulationSessionId vfxSession = _extraction?.Scenario.Simulation.SessionId ?? SimulationSessionId.None;
         if (_vfxTick.HasValue && (vfxSession != _vfxSession || context.Tick.Value < _vfxTick.Value))
         {
-            _vfxPool.Reset(); _decals.Reset(); _groundMarks.Reset(); _seenWrecks.Clear(); _previousSupplyStates.Clear(); _vfxTick = null;
+            _vfxPool.Reset(); _decals.Reset(); _groundMarks.Reset(); _seenWrecks.Clear(); _standingBuildings.Clear(); _collapses.Clear(); _previousSupplyStates.Clear(); _vfxTick = null;
         }
         _decalEntities = context.Entities; _decals.BeginTick(context.Tick);
+        // A capture that starts later than the first tick comes from a save: its wrecks are old news.
+        if (_vfxTick is null && context.Tick.Value > 1) AdoptExistingWrecks(context.Entities);
         if (_vfxTick != context.Tick.Value) CaptureCombatVfx(context);
         _vfxTick = context.Tick.Value; _vfxSession = vfxSession;
         CaptureNewWreckVfx(
@@ -383,6 +389,7 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
                 fordOperational |= identity.Kind == InfrastructurePresentationKind.Ford;
             }
         }
+        _standingBuildings.Clear();
         var conveyorStates=_extraction is null?new Dictionary<EntityId,ConveyorLinkStatus>():
             ConveyorConstructionService.Capture(entities,_extraction.Player).ToDictionary(p=>p.Entity,p=>p.Status);
         foreach (EntityId entity in entities.Query<
@@ -516,6 +523,9 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
                                 ownedProductionMotion && entities.TryGetComponent(entity, out ProductionFacility motionProduction) ? motionProduction.Status : null),
                             ResolveInfantryAction(entities, entity, unitFeature, context.Tick, context.TickDuration.TotalSeconds)) : default);
 
+            if (buildingFeature.IsSpecified && !buildingFeature.IsDestroyed && !buildingFeature.IsConstruction)
+                _standingBuildings.Add(entity, baseInstances[baseIndex - 1]);
+
             CaptureWorldAudioEntity(entities, entity, transform.Position, selectable, unitFeature, buildingFeature);
 
             QueuePersistentStateVfx(
@@ -553,17 +563,18 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
         _staticDressing.CopyTo(baseInstances, baseIndex);
         baseIndex += _staticDressing.Length;
 
+        AdvanceCollapses(entities, context.Tick);
         QueueProjectileVfx(
             context);
         QueuePooledVfx();
         int decalCount = _decals.CopyVisibleTo(_decalScratch, context.Tick, this);
 
         // This fresh array is transferred to the snapshot and never reused.
-        if (!privateScratch && _queuedVfx.Count == 0 && baseIndex == baseInstances.Length && decalCount == 0)
+        if (!privateScratch && _queuedVfx.Count == 0 && _collapses.Count == 0 && baseIndex == baseInstances.Length && decalCount == 0)
             return baseInstances;
 
         if (baseIndex == 0 &&
-            _queuedVfx.Count == 0 && decalCount == 0)
+            _queuedVfx.Count == 0 && _collapses.Count == 0 && decalCount == 0)
         {
             return [];
         }
@@ -572,7 +583,7 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
             new RenderInstance[
                 checked(
                     baseIndex +
-                    _queuedVfx.Count + decalCount)];
+                    _queuedVfx.Count + decalCount + _collapses.Count)];
 
         if (baseIndex > 0)
         {
@@ -617,6 +628,9 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
         }
 
         _decalScratch.AsSpan(0, decalCount).CopyTo(instances.AsSpan(baseIndex + _queuedVfx.Count));
+        int collapseStart = baseIndex + _queuedVfx.Count + decalCount;
+        for (int index = 0; index < _collapses.Count; index++)
+            instances[collapseStart + index] = CaptureCollapse(_collapses[index], context.Tick, context.TickDuration);
         return instances;
     }
 
@@ -1362,6 +1376,14 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
         }
     }
 
+    private void AdoptExistingWrecks(EntityRegistry entities)
+    {
+        foreach (EntityId entity in entities.Query<UnitWreckPresentationIdentity, WorldTransform>(QueryIterationOrder.StableByEntityIndex))
+            _seenWrecks.TryAdd(entity, 0);
+        foreach (EntityId entity in entities.Query<BuildingWreckPresentationIdentity, WorldTransform>(QueryIterationOrder.StableByEntityIndex))
+            _seenWrecks.TryAdd(entity, 0);
+    }
+
     private void CaptureNewWreckVfx(
         SimulationContext context)
     {
@@ -1456,35 +1478,93 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
                 entities.GetComponent<WorldTransform>(
                     entity);
 
+            float size = MathF.Max(MathF.Abs(transform.Scale.X), MathF.Abs(transform.Scale.Z));
             if (IsPositionVisible(transform.Position))
             {
-                _worldAudio?.ObserveCombat(VfxEffectKind.ExplosionBuilding, entity, transform.Position, context.Tick);
+                // A small depot must not sound like a vehicle factory.
+                _worldAudio?.ObserveCombat(size < 15 ? VfxEffectKind.ExplosionVehicle : VfxEffectKind.ExplosionBuilding, entity, transform.Position, context.Tick);
                 MarkGround(GroundMarkKind.Scorch, transform.Position,
-                    MathF.Max(6, MathF.Max(MathF.Abs(transform.Scale.X), MathF.Abs(transform.Scale.Z)) * .85f), .9f);
+                    MathF.Max(6, size * .85f), .9f);
             }
+            StartCollapse(entity, entities.GetComponent<BuildingWreckPresentationIdentity>(entity).BuildingId, transform, context.Tick);
 
+            float effectScale = Math.Clamp(size / 16, 1, ParticleEffectDefinitions.MaximumScale);
             SpawnAt(
                 VfxEffectKind.ExplosionBuilding,
                 transform.Position,
-                context.Tick);
+                context.Tick, effectScale);
             SpawnAt(
                 VfxEffectKind.DestructionBuildingBurst,
                 transform.Position,
-                context.Tick);
+                context.Tick, effectScale);
             SpawnAt(
                 VfxEffectKind.DestructionDebris,
                 transform.Position,
-                context.Tick);
+                context.Tick, effectScale);
             SpawnAt(
                 VfxEffectKind.DestructionDustCloud,
                 transform.Position,
-                context.Tick);
+                context.Tick, effectScale);
             SpawnAt(
                 VfxEffectKind.DestructionSparkEmission,
                 transform.Position,
                 context.Tick);
         }
     }
+
+    private void StartCollapse(EntityId wreck, BuildingId building, in WorldTransform transform, SimulationTick tick)
+    {
+        if (_collapses.Count == BuildingCollapse.MaximumActive) return;
+        // A wreck without a building that was just visible comes from a save or from terrain that is seen again.
+        foreach (RenderInstance standing in _standingBuildings.Values)
+        {
+            if (standing.BuildingFeature.Building != building || Vector3.DistanceSquared(standing.Transform.Position, transform.Position) > .01f) continue;
+            // Indices are never reused within a session, so interpolation cannot mix two collapses.
+            _collapses.Add(new(standing, wreck, tick.Value, _collapseIdentity++));
+            return;
+        }
+    }
+
+    private void AdvanceCollapses(EntityRegistry entities, SimulationTick tick)
+    {
+        for (int i = _collapses.Count - 1; i >= 0; i--)
+        {
+            ActiveCollapse collapse = _collapses[i];
+            float duration = BuildingCollapse.DurationSeconds(collapse.Standing.Transform);
+            ulong age = tick.Value - collapse.Start, ticks = (ulong)MathF.Ceiling(duration * 20);
+            // Sight that returns later shows the wreck, not the rest of the fall.
+            if (age >= ticks || !entities.IsAlive(collapse.Wreck) || !IsVisibleToViewer(entities, collapse.Wreck))
+            {
+                _collapses.RemoveAt(i);
+                continue;
+            }
+            int bursts = BuildingCollapse.DustBursts(collapse.Standing.Transform);
+            ulong step = Math.Max(1, ticks / (ulong)bursts);
+            if (age % step == 0 && age / step < (ulong)bursts && _dustTick != tick.Value)
+                SpawnAt(VfxEffectKind.DestructionDustCloud, BuildingCollapse.DustPoint(collapse.Standing.Transform, (int)(age / step)), tick);
+        }
+        _dustTick = tick.Value;
+    }
+
+    private static RenderInstance CaptureCollapse(in ActiveCollapse collapse, SimulationTick tick, TimeSpan tickDuration)
+    {
+        RenderInstance standing = collapse.Standing;
+        float progress = (float)((tick.Value - collapse.Start) * tickDuration.TotalSeconds) / BuildingCollapse.DurationSeconds(standing.Transform);
+        uint identity = 0xD800_0000u + collapse.Identity % 0x0100_0000u;
+        return standing with
+        {
+            Entity = new EntityId(identity, 1),
+            Transform = BuildingCollapse.Evaluate(standing.BuildingFeature.Building, standing.Transform, progress),
+            DebugIdentity = identity,
+            Selectable = SelectablePresentationMetadata.None,
+            BuildingFeature = standing.BuildingFeature with { IsCollapsing = true },
+            MechanicalPose = default
+        };
+    }
+
+    private readonly record struct ActiveCollapse(RenderInstance Standing, EntityId Wreck, ulong Start, uint Identity);
+    private uint _collapseIdentity;
+    private ulong? _dustTick;
 
     private void QueueProjectileVfx(
         SimulationContext context)
@@ -1868,7 +1948,8 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
     private void SpawnAt(
         VfxEffectKind kind,
         Vector3 position,
-        SimulationTick tick)
+        SimulationTick tick,
+        float scale = 1)
     {
         VfxPresentationDefinition definition =
             VfxPresentationCatalog.Get(
@@ -1879,7 +1960,7 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
             new RenderTransform(
                 position,
                 Quaternion.Identity,
-                definition.BaseScale),
+                definition.BaseScale * scale),
             tick);
     }
 

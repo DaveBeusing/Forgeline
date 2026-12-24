@@ -3,11 +3,18 @@ using System.Numerics;
 namespace ForgeLine.Presentation.EffectSubmission;
 
 internal readonly record struct ParticleEffectDefinition(ParticleEmitterDescriptor Descriptor, ParticleLayer[] Layers,
-    float EndSeconds, float Reach, float MeshReach, float MaximumDistance, int AdmissionPriority, bool Supported);
+    float EndSeconds, float Reach, float MeshReach, float BaseScale, float MaximumDistance, int AdmissionPriority, bool Supported);
 
 internal static class ParticleEffectDefinitions
 {
+    /// <summary>Largest enlargement of an effect, for example the explosion of a large building.</summary>
+    internal const float MaximumScale = 1.6f;
+
     internal static readonly ParticleEffectDefinition[] All = Create();
+
+    /// <summary>Size of this instance against the catalog size. Effects never shrink below it.</summary>
+    internal static float Scale(in RenderInstance instance) =>
+        Math.Clamp(instance.Transform.Scale.X / All[(int)instance.VfxFeature.Kind].BaseScale, 1, MaximumScale);
 
     private static ParticleEffectDefinition[] Create()
     {
@@ -33,7 +40,7 @@ internal static class ParticleEffectDefinitions
                 reach = MathF.Max(reach, layer.ReachMeters + 16);
                 end = MathF.Max(end, layer.EndSeconds);
             }
-            definitions[(int)source.Kind] = new(descriptor, layers, end, reach, MathF.Max(16, source.BaseScale.Length() * 2), source.MaximumDistanceMeters,
+            definitions[(int)source.Kind] = new(descriptor, layers, end, reach, MathF.Max(16, source.BaseScale.Length() * 2), source.BaseScale.X, source.MaximumDistanceMeters,
                 Priority(source.Kind), supported);
         }
         return definitions;
