@@ -49,7 +49,8 @@ public static class SuppressedAreaOverlay
             // Short inward marks tell this circle from range and selection circles without color.
             if (index % 5 == 0) draw.Line(Point(index, SuppressiveFire.AreaRadiusMeters), Point(index, SuppressiveFire.AreaRadiusMeters * .8f), Color);
         }
-        draw.Label(Point(Segments / 4, SuppressiveFire.AreaRadiusMeters) + Vector3.UnitY,
+        // Beside the circle, so the impacts stay visible.
+        draw.Label(Point(Segments / 4, SuppressiveFire.AreaRadiusMeters + 6),
             string.Create(CultureInfo.InvariantCulture, $"SUPPRESS {SuppressiveFire.AreaRadiusMeters:0} M"), Color);
     }
 }
