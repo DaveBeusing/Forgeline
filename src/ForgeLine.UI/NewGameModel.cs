@@ -1,6 +1,8 @@
+using ForgeLine.Game;
+
 namespace ForgeLine.UI;
 
-public readonly record struct NewGameConfiguration(string MapName, string FactionName, ulong Seed);
+public readonly record struct NewGameConfiguration(string MapName, string FactionName, ulong Seed, MatchDaylight Daylight = MatchDaylight.ClearDay);
 public sealed record NewGameScenarioOption(string Key, string DisplayName, bool Available, string? Error = null, string Description = "");
 
 public sealed class NewGameModel
@@ -24,9 +26,11 @@ public sealed class NewGameModel
     public bool SeedSelectAll { get; set; } = true;
     public int FocusedRow { get; private set; } = 1;
     public int VisibleCapacity { get; set; } = 7;
-    public int RowCount => MapKind == SkirmishMapKind.Generated ? 18 : 4 + (string.IsNullOrEmpty(SelectedScenario.Description) ? 0 : 1);
+    public int RowCount => MapKind == SkirmishMapKind.Generated ? 19 : 5 + (string.IsNullOrEmpty(SelectedScenario.Description) ? 0 : 1);
     public int SeedRow => MapKind == SkirmishMapKind.Generated ? 1 : RowCount - 2;
     public int MapKindRow => MapKind == SkirmishMapKind.Generated ? 0 : RowCount - 1;
+    public int DaylightRow => MapKind == SkirmishMapKind.Generated ? 4 : RowCount - 3;
+    public const int RandomizeRow = 6, CopyRow = 7, PasteRow = 8;
     public int VisibleStart => Math.Clamp(FocusedRow - Math.Clamp(VisibleCapacity, 1, 7) + 1, 0, Math.Max(0, RowCount - Math.Clamp(VisibleCapacity, 1, 7)));
     public void FocusRow(int row) => FocusedRow = Math.Clamp(row, 0, RowCount - 1);
     public void MoveFocus(int direction) => FocusRow((FocusedRow + Math.Sign(direction) + RowCount) % RowCount);
@@ -41,6 +45,12 @@ public sealed class NewGameModel
     public static bool CanStart => true;
 
     public void SetSeed(ulong seed) => Configuration = Configuration with { Seed = seed };
+
+    public void AdjustDaylight(int direction)
+    {
+        int count = Enum.GetValues<MatchDaylight>().Length;
+        if (!Generated.Busy) Configuration = Configuration with { Daylight = (MatchDaylight)(((int)Configuration.Daylight + Math.Sign(direction) + count) % count) };
+    }
 
     public void RefreshScenarios(IReadOnlyList<NewGameScenarioOption> scenarios)
     {

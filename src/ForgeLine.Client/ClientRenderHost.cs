@@ -476,7 +476,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                 Particles = _renderQuality.Particles ?? (_particleSettings != ParticleSettings.Default ? _particleSettings.Quality : null)
             });
             var composition = ClientRenderConfiguration.Resolve(graphics, qualitySettings,
-                initialTarget.Width, initialTarget.Height, _sceneLighting, _referenceFixture?.Atmosphere ?? _sceneAtmosphere.Graphics);
+                initialTarget.Width, initialTarget.Height, _referenceFixture?.Lighting ?? _sceneLighting, _referenceFixture?.Atmosphere ?? _sceneAtmosphere.Graphics);
             composition.Apply(graphics);
             ConfigurePostWindowControl(liveTelemetry,composition);
             if (_referenceFixture is not null) { _fixtureComposition = composition; _fixtureDevice = graphics.Diagnostics.Device; }

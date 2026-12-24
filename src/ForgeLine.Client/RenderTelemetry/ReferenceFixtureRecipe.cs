@@ -26,6 +26,7 @@ internal sealed class ReferenceFixtureRecipe
     internal TerrainPresentationProfile TerrainProfile { get; }
     internal RenderQualitySettings Settings { get; }
     internal GraphicsAtmosphereSettings Atmosphere { get; }
+    internal SceneLightingSettings Lighting { get; }
     internal RtsReferenceDisplay Display { get; }
     internal uint RasterDpi { get; }
     internal float UiScale { get; }
@@ -59,7 +60,8 @@ internal sealed class ReferenceFixtureRecipe
         CaseKey = BuildCaseKey(fixture.Kind, request, display, quality, zoom, uiScale);
         Fixture = fixture; Display = display; RasterDpi = rasterDpi; UiScale = uiScale;
         Settings = (request.GraphicsSettings ?? new RenderQualitySettings()) with { Quality = quality };
-        Atmosphere = GraphicsAtmosphereSettings.Default with { LocalHaze = request.LocalHaze };
+        Atmosphere = MatchDaylightPresets.Atmosphere(request.Daylight, GraphicsAtmosphereSettings.Default) with { LocalHaze = request.LocalHaze };
+        Lighting = MatchDaylightPresets.Lighting(request.Daylight, SceneLightingSettings.Default);
         TerrainProfile = fixture.ResolveTerrainProfile(TerrainPresentationProfile.CreateCentralDivide(catalog));
         if (request.SurfaceMarks.Length > 0) TerrainProfile = TerrainProfile.WithSurfaceMarks(new TerrainSurfaceMarks(request.SurfaceMarks));
         CameraSettings = RtsVisualReference.CreateCameraSettings(fixture.Target, zoom) with
@@ -136,6 +138,7 @@ internal sealed class ReferenceFixtureRecipe
         RtsReferenceDisplay display, RenderQuality quality, RtsReferenceZoom zoom, float uiScale)
     {
         string key = $"{kind}-{display.Width}x{display.Height}-{quality}-{zoom}";
+        if (request.Daylight != MatchDaylight.ClearDay) key += $"-{request.Daylight}";
         if (request.RasterDpi != 0) key += $"-Dpi{request.RasterDpi}";
         if (request.YawDegrees != 45) key += "-Yaw" + request.YawDegrees.ToString(System.Globalization.CultureInfo.InvariantCulture);
         if (request.MechanicalSeconds is double seconds) key += "-MechanicalT" + seconds.ToString(System.Globalization.CultureInfo.InvariantCulture);

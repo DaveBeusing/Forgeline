@@ -63,7 +63,7 @@ public sealed class ParticleVfxRenderer : IDisposable
             }
         }
         ParticleGround? ground = terrain is null ? null : new(terrain, terrainMaterials ?? TerrainPresentationProfile.CreateCentralDivide(catalog), _lighting);
-        _submission = new(_settings, available, ground, _lighting.DirectionToLight);
+        _submission = new(_settings, available, ground, _lighting.DirectionToLight, MatchDaylightPresets.CloudLight(_lighting));
         _groundMarks = new(_settings.GroundMarkCapacity, _settings.MaximumScreenCoverage, ground);
         if (!available.Contains(true)) return;
         _stream = new GraphicsParticle[_settings.GroundMarkCapacity + _settings.Capacity];

@@ -117,19 +117,19 @@ internal sealed class NewGameSelectionController : IDisposable
         {
             _model.FocusRow(row + _model.VisibleStart); SelectAll = true;
             int adjust = layout.Geometry.Decrease(row).Contains(input.PointerPosition.X, input.PointerPosition.Y) ? -1 : 1;
-            if (_model.FocusedRow == _model.MapKindRow || generated && _model.FocusedRow is 2 or 3) Adjust(adjust);
+            if (_model.FocusedRow == _model.MapKindRow || _model.FocusedRow == _model.DaylightRow || generated && _model.FocusedRow is 2 or 3) Adjust(adjust);
             else if (!generated && _model.FocusedRow == 0) _model.MoveScenario(adjust);
             else if (!generated && _model.FocusedRow == _model.SeedRow &&
                 (layout.Geometry.Decrease(row).Contains(input.PointerPosition.X, input.PointerPosition.Y) ||
                  layout.Geometry.Increase(row).Contains(input.PointerPosition.X, input.PointerPosition.Y))) Adjust(adjust);
-            else if (generated && _model.FocusedRow is >= 5 and <= 7) Action(_model.FocusedRow);
+            else if (generated && _model.FocusedRow is >= NewGameModel.RandomizeRow and <= NewGameModel.PasteRow) Action(_model.FocusedRow);
         }
         generated = _model.MapKind == SkirmishMapKind.Generated;
         if (generated)
         {
             if (input.WasKeyPressedWithControl(PlatformKey.A)) { _model.FocusRow(1); SelectAll = true; }
-            if (input.WasKeyPressedWithControl(PlatformKey.C)) Action(6);
-            if (input.WasKeyPressedWithControl(PlatformKey.V)) { _model.FocusRow(1); Action(7); }
+            if (input.WasKeyPressedWithControl(PlatformKey.C)) Action(NewGameModel.CopyRow);
+            if (input.WasKeyPressedWithControl(PlatformKey.V)) { _model.FocusRow(1); Action(NewGameModel.PasteRow); }
             if (_model.FocusedRow == 1)
             {
                 if (input.WasKeyPressed(PlatformKey.Delete)) _model.Generated.SetSeedText(string.Empty);
@@ -149,7 +149,7 @@ internal sealed class NewGameSelectionController : IDisposable
         }
         bool primary = pointerPressed && input.HasPointerPosition && FrontendHitTesting.PrimaryAction(input.PointerPosition.X, input.PointerPosition.Y, layout);
         if (enter && _model.FocusedRow == _model.MapKindRow) { Adjust(1); return null; }
-        if (enter && generated && _model.FocusedRow is >= 5 and <= 7) { Action(_model.FocusedRow); return null; }
+        if (enter && generated && _model.FocusedRow is >= NewGameModel.RandomizeRow and <= NewGameModel.PasteRow) { Action(_model.FocusedRow); return null; }
         return enter || primary ? Primary() : null;
     }
 
@@ -160,6 +160,7 @@ internal sealed class NewGameSelectionController : IDisposable
             _model.SelectMapKind(_model.MapKind == SkirmishMapKind.Authored ? SkirmishMapKind.Generated : SkirmishMapKind.Authored);
             SelectAll = true;
         }
+        else if (_model.FocusedRow == _model.DaylightRow) _model.AdjustDaylight(direction);
         else if (_model.MapKind == SkirmishMapKind.Authored)
         {
             ulong seed = _model.Configuration.Seed;
@@ -170,13 +171,13 @@ internal sealed class NewGameSelectionController : IDisposable
     }
     private void Action(int row)
     {
-        if (row == 5)
+        if (row == NewGameModel.RandomizeRow)
         {
             ulong seed = BinaryPrimitives.ReadUInt64LittleEndian(RandomNumberGenerator.GetBytes(8));
             _model.Generated.SetSeedText(seed.ToString(System.Globalization.CultureInfo.InvariantCulture));
         }
-        if (row == 6) _model.Generated.Notify(SeededSkirmishText.Get(_clipboard.Copy(_model.Generated.SeedText) ? "Copied" : "ClipboardError"));
-        if (row == 7)
+        if (row == NewGameModel.CopyRow) _model.Generated.Notify(SeededSkirmishText.Get(_clipboard.Copy(_model.Generated.SeedText) ? "Copied" : "ClipboardError"));
+        if (row == NewGameModel.PasteRow)
         {
             if (_clipboard.Paste(out string value)) _model.Generated.SetSeedText(value.Trim());
             else { _model.Generated.SetSeedText(string.Empty); _model.Generated.Notify(SeededSkirmishText.Get("ClipboardError")); }
@@ -187,11 +188,11 @@ internal sealed class NewGameSelectionController : IDisposable
     {
         if (Busy) return null;
         if (_model.MapKind == SkirmishMapKind.Authored)
-            return _model.CanStartSelectedScenario ? ClientSessionRequest.NewGame(_model.Configuration.Seed, _model.SelectedScenario.Key) : null;
+            return _model.CanStartSelectedScenario ? ClientSessionRequest.NewGame(_model.Configuration.Seed, _model.SelectedScenario.Key) with { Daylight = _model.Configuration.Daylight } : null;
         if (!_model.Generated.TryCreateRecipe(out var recipe)) { _model.Generated.Notify(SeededSkirmishText.Get("SeedError")); return null; }
         if (_model.Generated.Ready && _prepared is not null && _recipe == recipe)
             return ClientSessionRequest.NewGame(recipe!.Terrain.Generation.Seed, _prepared.CompositionKey) with
-            { Identity = _prepared.CreateComposition().Identity, GeneratedManifestSha256 = _prepared.ManifestSha256 };
+            { Identity = _prepared.CreateComposition().Identity, GeneratedManifestSha256 = _prepared.ManifestSha256, Daylight = _model.Configuration.Daylight };
         _recipe = recipe; _prepared = null;
         _model.Generated.Begin();
         _worker = new((token, report) =>
