@@ -38,6 +38,9 @@ public static class RtsStrategicOverlayVisualization
                 all);
         }
 
+        if (snapshot.Sectors is { } sectors && (all || mode == StrategicOverlayMode.Front))
+            DrawSectors(draw, sectors, all);
+
         if (all ||
             mode ==
                 StrategicOverlayMode.Logistics)
@@ -444,6 +447,28 @@ public static class RtsStrategicOverlayVisualization
         ArgumentNullException.ThrowIfNull(draw);
         ArgumentNullException.ThrowIfNull(areas);
         DrawTacticalAreas(draw, areas, compact: false);
+    }
+
+    // Names and states belong to the front layer. With all layers on, only the front itself is drawn.
+    private static void DrawSectors(DebugDraw draw, SectorControlSnapshot sectors, bool frontOnly)
+    {
+        if (!frontOnly)
+        {
+            foreach (SectorBorderLine border in sectors.Borders) draw.Line(border.Start, border.End, new(.75f, .8f, .82f, .45f));
+            foreach (SectorControlReadModel sector in sectors.Sectors)
+                draw.Label(sector.Position, sector.Caption, SectorControlRules.Color(sector.State));
+        }
+
+        var color = new Vector4(1, .36f, .22f, .95f);
+        for (int index = 0; index < sectors.Front.Count; index++)
+        {
+            FrontLineSegment segment = sectors.Front[index];
+            var enemy = new Vector3(segment.TowardsEnemy.X, 0, segment.TowardsEnemy.Y);
+            draw.Line(segment.Start, segment.End, color);
+            draw.Line(segment.Start + enemy * 3, segment.End + enemy * 3, color);
+            // The teeth point at the enemy, like on a military map.
+            if ((index & 1) == 0) draw.Line(segment.End, segment.End + enemy * 18, color);
+        }
     }
 
     private static void DrawTacticalAreas(DebugDraw draw, IReadOnlyList<StrategicTacticalAreaReadModel> areas, bool compact)

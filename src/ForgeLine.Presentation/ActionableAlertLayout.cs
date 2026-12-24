@@ -130,13 +130,13 @@ public static class ActionableAlertLayout
     internal static AlertNotification Ordered(in PlayerExperienceSnapshot experience, int index)
     {
         int ordinal = 0;
-        for (int slot = 0; slot < 9; slot++)
+        for (int slot = 0; slot < AlertLifecycleTracker.Categories + 1; slot++)
         {
             bool feedback = slot == 4;
             // Important freight-capacity warnings precede low power, while
             // command feedback retains its established higher-priority slot.
             var kind = feedback ? default : AlertLifecycleTracker.Kind(
-                slot switch { 0 => 0, 1 => 6, 2 => 1, 3 => 2, 5 => 3, 6 => 5, 7 => 4, _ => 7 });
+                slot switch { 0 => 0, 1 => 6, 2 => 1, 3 => 2, 5 => 8, 6 => 3, 7 => 5, 8 => 4, _ => 7 });
             if (feedback ? !ResourcePowerHudModel.IsCommandFeedbackVisible(experience) : (experience.Alerts & kind) == 0) continue;
             if (ordinal++ == index) return new(kind, feedback);
         }

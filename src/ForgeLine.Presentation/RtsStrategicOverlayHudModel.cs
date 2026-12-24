@@ -2,7 +2,7 @@ namespace ForgeLine.Presentation;
 
 public static class RtsStrategicOverlayHudModel
 {
-    public const int SelectorButtonCount = 7;
+    public const int SelectorButtonCount = 8;
 
     public static string Label(StrategicOverlayMode mode) => mode switch
     {
@@ -10,7 +10,7 @@ public static class RtsStrategicOverlayHudModel
         StrategicOverlayMode.Conveyors => "LOCAL CONVEYORS", StrategicOverlayMode.Cargo => "REGIONAL CARGO",
         StrategicOverlayMode.FieldLogistics => "FIELD SERVICE ORDERS", StrategicOverlayMode.Supply => "SUPPLY",
         StrategicOverlayMode.Sensors => "SENSORS", StrategicOverlayMode.Navigation => "NAVIGATION",
-        StrategicOverlayMode.Power => "POWER", StrategicOverlayMode.All => "ALL LAYERS", _ => "OVERLAYS OFF"
+        StrategicOverlayMode.Power => "POWER", StrategicOverlayMode.Front => "FRONT LINE", StrategicOverlayMode.All => "ALL LAYERS", _ => "OVERLAYS OFF"
     };
     public static string Legend(StrategicOverlayMode mode) => mode switch
     {
@@ -22,6 +22,7 @@ public static class RtsStrategicOverlayHudModel
         StrategicOverlayMode.Sensors => "GREEN COVER / AMBER SCREEN / RANGES",
         StrategicOverlayMode.Navigation => "BOX SECTOR POINT PORTAL",
         StrategicOverlayMode.Power => "X OFF DIAMOND BROWNOUT",
+        StrategicOverlayMode.Front => "S SAFE C FIGHT T THREAT L LOST",
         StrategicOverlayMode.All => "LOCAL STATES - LOAD N/A", _ => "F10 LAYERS F11 MINIMAP"
     };
     public static bool IsCurrent(PresentationSnapshot? snapshot, StrategicOverlayMode mode) =>
@@ -46,6 +47,8 @@ public static class RtsStrategicOverlayHudModel
             5 =>
                 StrategicOverlayMode.Power,
             6 =>
+                StrategicOverlayMode.Front,
+            7 =>
                 StrategicOverlayMode.All,
             _ =>
                 StrategicOverlayMode.None
@@ -65,6 +68,8 @@ public static class RtsStrategicOverlayHudModel
                 "NAV",
             StrategicOverlayMode.Power =>
                 "PWR",
+            StrategicOverlayMode.Front =>
+                "FRT",
             StrategicOverlayMode.All =>
                 "ALL",
             _ =>
@@ -85,6 +90,8 @@ public static class RtsStrategicOverlayHudModel
                 RtsUiIcon.CommandMove,
             StrategicOverlayMode.Power =>
                 RtsUiIcon.StatusPower,
+            StrategicOverlayMode.Front =>
+                RtsUiIcon.CommandAttack,
             StrategicOverlayMode.All =>
                 RtsUiIcon.MinimapSelectedGroup,
             _ =>

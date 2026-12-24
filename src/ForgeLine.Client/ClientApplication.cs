@@ -1464,6 +1464,12 @@ internal sealed class ClientApplication
                     operationsController.OpenCategory(alertResult.Category, inputSnapshot.SessionId, presentationInteraction);
                 }
             }
+            else if (alertResult.Position is { } alertPosition)
+            {
+                camera.GlideTo(alertPosition);
+                minimapInteraction.Reset();
+                inputState.SuppressHeldInput();
+            }
             if (alertResult.OpenOperations && inputSnapshot is not null)
             {
                 if (alertResult.NotificationDetails) operationsController.OpenNotifications(inputSnapshot.SessionId, presentationInteraction);

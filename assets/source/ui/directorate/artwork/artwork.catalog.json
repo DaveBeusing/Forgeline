@@ -31694,6 +31694,12 @@
       "availability": "runtime_required"
     },
     {
+      "domain": "StrategicOverlayMode",
+      "member": "Front",
+      "role": "command.attack",
+      "availability": "runtime_required"
+    },
+    {
       "domain": "FrontendSettingsField",
       "member": "DisplayPreset",
       "role": "utility.display",

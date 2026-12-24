@@ -8,7 +8,7 @@ using ForgeLine.Simulation;
 namespace ForgeLine.Game;
 
 [Flags]
-public enum PlayerAlertState : byte
+public enum PlayerAlertState : ushort
 {
     None = 0,
     LowPower = 1 << 0,
@@ -18,7 +18,8 @@ public enum PlayerAlertState : byte
     CommandCoreDestroyed = 1 << 4,
     CargoFleetShortage = 1 << 5,
     CommandCoreUnderAttack = 1 << 6,
-    WorkCompleted = 1 << 7
+    WorkCompleted = 1 << 7,
+    SectorEndangered = 1 << 8
 }
 
 public enum PlayerCommandFeedbackKind : byte
