@@ -91,7 +91,7 @@ public sealed class EngagementGroupTests
     {
         PlayerActionSnapshot Actions(int eligible) => new(new(1), new(2), [], 0, null, null,
             tactical: new([new(1, 1)], 1, 1, 0, 0, 0, false, false, default, default, [], [], firePolicyEligibleCount: eligible));
-        Assert.Equal(14, PlayerActionDockInteractionLayout.GetItemCount(PlayerActionPanelMode.Tactical, Actions(1)));
+        Assert.Equal(17, PlayerActionDockInteractionLayout.GetItemCount(PlayerActionPanelMode.Tactical, Actions(1)));
         for (int index = 8; index < 11; index++)
         {
             Assert.NotEmpty(PlayerActionDockHudModel.ResolveRingItemTitle(PlayerActionPanelMode.Tactical, index, Actions(1), false));

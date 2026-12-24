@@ -792,6 +792,8 @@ internal sealed class ResourcePowerHudRenderer : IDisposable
                     "NO RECOVERY",
                 PlayerTacticalActionFailureReason.NoSuppressiveWeapon =>
                     "NO SUPPRESSIVE WEAPON",
+                PlayerTacticalActionFailureReason.NoSmoke =>
+                    "NO SMOKE CHARGES",
                 _ =>
                     "TACTICAL REJECTED"
             };

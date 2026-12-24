@@ -291,7 +291,8 @@ public sealed class RtsMinimapInteractionController
         bool expandOnHover = false,
         bool animateHover = false,
         bool presentationActive = true,
-        HudRect ringBounds = default)
+        HudRect ringBounds = default,
+        bool smokeTargeting = false)
     {
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(camera);
@@ -428,6 +429,7 @@ public sealed class RtsMinimapInteractionController
                     terrain.WorldBounds,
                     mapLayout,
                     formation,
+                    smokeTargeting,
                     out PlayerActionRequest request))
             {
                 _pendingAction =
@@ -644,6 +646,7 @@ public sealed class RtsMinimapInteractionController
         in AxisAlignedBounds worldBounds,
         in GameplayHudLayout layout,
         FormationTemplate formation,
+        bool smoke,
         out PlayerActionRequest request)
     {
         request = default;
@@ -687,7 +690,7 @@ public sealed class RtsMinimapInteractionController
                     PlayerActionRequest.Retreat(
                         tactical.SelectedEntities,
                         worldTarget,
-                        formation);
+                        formation) with { Smoke = smoke };
                 return true;
 
             case TacticalTargetingMode.SuppressArea:
@@ -695,7 +698,7 @@ public sealed class RtsMinimapInteractionController
                 return true;
 
             case TacticalTargetingMode.FireMission:
-                if (TryPickContact(
+                if (!smoke && TryPickContact(
                         snapshot.Intelligence,
                         worldTarget,
                         worldBounds,
@@ -721,7 +724,7 @@ public sealed class RtsMinimapInteractionController
                     PlayerActionRequest.FireMission(
                         tactical.SelectedEntities,
                         worldTarget,
-                        3);
+                        3) with { Smoke = smoke };
                 return true;
 
             default:

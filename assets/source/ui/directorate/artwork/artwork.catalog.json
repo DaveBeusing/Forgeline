@@ -30889,6 +30889,12 @@
     },
     {
       "domain": "PlayerActionRequestKind",
+      "member": "LaunchSmoke",
+      "role": "command.retreat",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "PlayerActionRequestKind",
       "member": "RequestResupply",
       "role": "command.supply",
       "availability": "runtime_required"

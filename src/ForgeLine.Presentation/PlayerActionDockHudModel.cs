@@ -54,7 +54,8 @@ internal static class PlayerActionDockHudModel
             5 => "Fire", 6 => "Cease", 7 => compact ? "Rcv" : "Recover",
             8 => "Hold fire", 9 => "Retaliate",
             10 => "Free fire", 11 => compact ? "Supp" : "Suppress",
-            12 => "Cover", 13 => "Stay put", _ => ""
+            12 => "Cover", 13 => "Stay put",
+            14 => "Smoke", 15 => compact ? "Smk ret" : "Smoke retreat", 16 => compact ? "Smk fire" : "Smoke rounds", _ => ""
         };
     }
 
@@ -352,6 +353,9 @@ internal static class PlayerActionDockHudModel
                     11 => "SUPPRESS AREA",
                     12 => "USE COVER",
                     13 => "HOLD EXACT POSITION",
+                    14 => "LAUNCH SMOKE",
+                    15 => "RETREAT WITH SMOKE",
+                    16 => "SMOKE FIRE MISSION",
                     _ =>
                         string.Empty
                 };
@@ -970,6 +974,8 @@ internal static class PlayerActionDockHudModel
                     "NO RECOVERY",
                 PlayerTacticalActionFailureReason.NoSuppressiveWeapon =>
                     "NO SUPPRESSIVE WEAPON",
+                PlayerTacticalActionFailureReason.NoSmoke =>
+                    "NO SMOKE CHARGES",
                 _ =>
                     "TACTICAL REJECTED"
             };
@@ -1333,6 +1339,9 @@ internal static class PlayerActionDockHudModel
 
         if (index is 12 or 13 && tactical.CoverEligibleCount == 0)
             return PlayerActionDockItemState.Disabled("NO INFANTRY");
+
+        if (index is 14 or 15 && tactical.SmokeReadyCount == 0)
+            return PlayerActionDockItemState.Disabled(tactical.SmokeLauncherCount == 0 ? "NO SMOKE LAUNCHER" : "SMOKE EMPTY / RESUPPLY");
 
         if (index == 0 &&
             tactical.Targets.Count == 0)
