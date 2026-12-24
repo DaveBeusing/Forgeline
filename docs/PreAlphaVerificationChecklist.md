@@ -84,6 +84,8 @@ See [Windows application branding](WindowsApplicationBranding.md) for the source
 - [ ] A/Left and the left edge move the view left, D/Right and the right edge move right, W/Up and S/Down stay correctly oriented, before and after camera rotation.
 - [ ] Repeat pan checks at 60 and 144 Hz, resized/windowed/borderless modes and 100/150/200 percent DPI. All ten controls rows and Back remain visible at each configured UI scale.
 - [ ] Leaving the client viewport stops edge pan; re-entering does not jump a drag. Wheel-up zooms in and wheel-down zooms out; neither crosses configured zoom limits or leaks through a captured HUD surface.
+- [ ] Zoom from the closest view to the whole map and back on the largest map, at 16:9 and 21:9: no loading screen, cut, flickering surfaces or popping terrain tiles. Trees, rocks and shadows fade gradually.
+- [ ] Change the pitch with R/F, then zoom: the change stays as an offset. Home returns to the normal pitch.
 - [ ] Open help during left selection drag, minimap drag, middle camera drag and building placement; close after releasing outside the window or alt-tabbing. No gesture resumes and no unintended order is submitted.
 - [ ] Shift + F1 toggles metrics during gameplay. F1 opens help even with onboarding disabled.
 - [ ] Camera pan bindings match the persisted settings.

@@ -75,7 +75,12 @@ rejected; no lazy decoration GPU allocation occurs during recording.
 
 DecorationSettings exposes the three residency/admission limits. Required
 coverage exceeding any limit fails before changing the resident generation; it
-does not silently choose an incomplete visible subset. Optional cached chunks
+does not silently choose an incomplete visible subset. Live matches raise the
+chunk limits to 256 and use a camera with the
+[whole-map overview](CameraAndInput.md#whole-map-overview). There, scenery thins
+out by stable identity above 1,200 m and is not resident at all from 3,000 m on.
+If a view would still exceed the instance limit, the client keeps a thinner even
+selection instead of failing. Optional cached chunks
 evict by least-recent use and coordinate order. No frame streaming, asynchronous
 partial population or occlusion feedback is implemented. Existing conservative
 CPU clusters and individual frustum tests remain active.

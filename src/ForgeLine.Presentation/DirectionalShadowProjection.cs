@@ -25,6 +25,6 @@ public static class DirectionalShadowProjection
         float depth = settings.Radius * 4;
         Matrix4x4 view = Matrix4x4.CreateLookAt(stabilized + direction * depth * 0.5f, stabilized, up);
         Matrix4x4 projection = Matrix4x4.CreateOrthographic(settings.Radius * 2, settings.Radius * 2, 0.1f, depth);
-        return new(view * projection, stabilized, settings.Radius, depth);
+        return new(view * projection, stabilized, settings.Radius, depth, Strength: RtsOverviewDetail.ShadowStrength(camera.Distance));
     }
 }

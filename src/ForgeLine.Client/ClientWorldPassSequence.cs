@@ -32,10 +32,12 @@ internal static class ClientWorldPassSequence
             try
             {
                 int terrainBudget = Math.Min(128, Math.Min(shadows.MaximumDraws, shadows.MaximumCasters));
-                int draws = recorder.TerrainShadow(context, shadowFrame, terrainBudget);
+                // A fully faded shadow still needs its cleared target, but no casters.
+                int draws = shadowFrame.Strength > 0 ? recorder.TerrainShadow(context, shadowFrame, terrainBudget) : 0;
                 if (draws < 0 || draws > terrainBudget)
                     throw new InvalidOperationException("Terrain shadow submission exceeded its existing draw/caster budget.");
-                recorder.InstanceShadows(context, shadowFrame, shadows.MaximumCasters - draws, shadows.MaximumDraws - draws);
+                if (shadowFrame.Strength > 0)
+                    recorder.InstanceShadows(context, shadowFrame, shadows.MaximumCasters - draws, shadows.MaximumDraws - draws);
             }
             finally { context.EndDirectionalShadowPass(); }
         }

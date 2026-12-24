@@ -91,8 +91,7 @@ internal sealed partial class D3D12GraphicsDevice
         Matrix4x4 inverse = view.InverseViewProjection;
         MemoryMarshal.Cast<Matrix4x4, float>(MemoryMarshal.CreateReadOnlySpan(ref inverse, 1)).CopyTo(values[4..20]);
         values[20] = view.CameraPosition.X; values[21] = view.CameraPosition.Y; values[22] = view.CameraPosition.Z;
-        float compensation = Math.Clamp(420 / view.CameraDistance, 0.35f, 2);
-        _recordedAtmosphereDensity = _atmosphere.Density * float.Lerp(1, compensation, _atmosphere.ZoomCompensation);
+        _recordedAtmosphereDensity = _atmosphere.EffectiveDensity(view.CameraDistance);
         values[24] = _atmosphere.Color.X; values[25] = _atmosphere.Color.Y; values[26] = _atmosphere.Color.Z;
         values[27] = _recordedAtmosphereDensity;
         values[28] = _atmosphere.StartDistance; values[29] = _atmosphere.BaseHeight;

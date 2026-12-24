@@ -491,11 +491,13 @@ internal sealed partial class ClientRenderHost : IDisposable
             }
             using var terrainRenderer = new TerrainRenderer(graphics, terrain, presentationProfile: _terrainProfile, runtimeAssets: _runtimeAssets,
                 lighting: lighting, surfaceDetail: qualityProfile.TerrainDetail, textureDetail: qualityProfile.Textures,
-                residency: qualityProfile.TerrainResidency, environment: qualityProfile.Environment);
+                residency: _referenceFixture is null ? qualityProfile.TerrainResidency.ForGameplay(terrain.Chunks.Count) : qualityProfile.TerrainResidency,
+                environment: qualityProfile.Environment);
             using var instanceRenderer = new SimpleInstanceRenderer(graphics, _runtimeAssets, lighting,
                 lodDiameterScale: qualityProfile.LodDiameterScale, textureDetail: qualityProfile.Textures, vegetationMotion: qualityProfile.VegetationMotion,
                 environment: qualityProfile.Environment, vegetation: qualityProfile.Vegetation, unitHighlights: true);
             if (_referenceFixture is not null) instanceRenderer.EnableContentEvidence();
+            else instanceRenderer.DecorationSettings = new() { MaximumResidentChunks = 256, MaximumAdmissionsPerPrepare = 256 };
             using var particleRenderer = new ParticleVfxRenderer(graphics, _runtimeAssets, qualityProfile.Particles, lighting);
             long lastParticleFrame = Stopwatch.GetTimestamp();
             var dockFeedback = new UiInteractionFeedback();

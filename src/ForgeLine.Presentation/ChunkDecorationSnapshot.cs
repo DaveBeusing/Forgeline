@@ -66,12 +66,21 @@ internal sealed class ChunkDecorationChunk
     internal readonly AxisAlignedBounds Bounds;
     internal uint FirstOrdinal;
 
+    // Population that a scenery share needs, in equal steps. The last level keeps every item.
+    internal const int DetailLevels = 8;
+    private readonly int[] _levelCounts = new int[DetailLevels + 1];
+    internal int Count(int level) => _levelCounts[level];
+    internal static int DetailLevel(float share) => (int)MathF.Ceiling(share * DetailLevels);
+    internal static bool IncludedAt(int level, in ScatterInstance item) => level == DetailLevels ||
+        RtsOverviewDetail.SceneryScale(level / (float)DetailLevels, VegetationRenderSettings.Rank(item.StableId)) > 0;
+
     internal ChunkDecorationChunk(ChunkCoordinate coordinate, ScatterSpecies[] species, ScatterInstance[] instances)
     {
         Coordinate = coordinate; Species = species; Instances = instances;
         Vector3 minimum = new(float.PositiveInfinity), maximum = new(float.NegativeInfinity);
         foreach (var item in instances)
         {
+            for (int level = 1; level <= DetailLevels; level++) if (IncludedAt(level, item)) _levelCounts[level]++;
             ScatterTransform transform = Transform(item);
             // Sphere around the supplied pivot encloses every yaw, local anchor and wind sweep.
             float radius = transform.SizeMeters.Length() * (1 + VegetationVisualMotion.MaximumAngle);

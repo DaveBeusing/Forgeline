@@ -21,6 +21,7 @@ internal static class DirectionalShadowShader
             float edge = max(abs(p.x), abs(p.y));
             float fade = 1 - smoothstep(0.82, 0.98, edge);
             fade *= 1 - smoothstep(0.8, 1, length(position.xz - ShadowCenterRadius.xz) / ShadowCenterRadius.w);
+            fade *= ShadowParameters.w;
             float bias = (0.03 + 0.1 * (1 - saturate(dot(normal, lightDirection)))) / ShadowParameters.y;
             int size = (int)ShadowParameters.x;
             float2 texel = uv * size - 0.5;

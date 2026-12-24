@@ -26,6 +26,7 @@ public sealed class RtsCamera
     private Vector3 _goalTarget;
     private float _goalYaw;
     private float _goalPitch;
+    private float _pitchOffset;
     private float _goalDistance;
     private bool _gliding;
 
@@ -86,6 +87,16 @@ public sealed class RtsCamera
     public float PitchRadians { get; private set; }
 
     public float Distance { get; private set; }
+
+    /// <summary>Near plane of the displayed view. It moves out only above the tactical distances.</summary>
+    public float NearPlane => _settings.Overview is { } overview
+        ? MathF.Max(_settings.NearPlane, (Distance - overview.StartDistance) * overview.NearPlaneShare)
+        : _settings.NearPlane;
+
+    /// <summary>Far plane of the displayed view. It moves only where a large map needs it.</summary>
+    public float FarPlane => _settings.Overview is { } overview
+        ? MathF.Max(_settings.FarPlane, Distance + overview.MapReach)
+        : _settings.FarPlane;
 
     public Vector3 Position => Target - GetViewForward() * Distance;
 
@@ -157,6 +168,7 @@ public sealed class RtsCamera
                 deltaSeconds,
                 _settings.MinimumPitchRadians,
                 _settings.MaximumPitchRadians);
+            _pitchOffset = _goalPitch - GetBasePitch(_goalDistance);
         }
 
         if (input.ZoomSteps != 0.0f)
@@ -167,19 +179,35 @@ public sealed class RtsCamera
             }
 
             float previousDistance = _goalDistance;
+            float previousPitch = _goalPitch;
             _goalDistance = Math.Clamp(
-                previousDistance * MathF.Pow(_settings.ZoomFactorPerStep, input.ZoomSteps),
+                GetZoomedDistance(previousDistance, input.ZoomSteps),
                 _settings.MinimumDistance,
                 _settings.MaximumDistance);
+            FollowPitchCurve();
+
+            // The pitch jumps with the distance and eases with it, unlike a held pitch key.
+            startPitch += _goalPitch - previousPitch;
 
             if (_settings.ZoomToPointerEnabled && input.HasPointerPosition)
             {
                 // The pointed ground point is Target + offset * Distance. Easing target and
-                // distance with the same factor therefore keeps it fixed on every frame.
-                _goalTarget += GetPointerGroundOffset(
+                // distance with the same factor therefore keeps it fixed on every frame. Where
+                // the pitch follows the distance, the point is exact once the motion ends.
+                Vector3 offset = GetPointerGroundOffset(
                     input.PointerPosition,
                     viewportWidth,
-                    viewportHeight) * (previousDistance - _goalDistance);
+                    viewportHeight,
+                    _goalPitch);
+                _goalTarget += offset * (previousDistance - _goalDistance);
+                if (previousPitch != _goalPitch)
+                {
+                    _goalTarget += (GetPointerGroundOffset(
+                        input.PointerPosition,
+                        viewportWidth,
+                        viewportHeight,
+                        previousPitch) - offset) * previousDistance;
+                }
             }
         }
 
@@ -248,8 +276,8 @@ public sealed class RtsCamera
         Matrix4x4 projection = Matrix4x4.CreatePerspectiveFieldOfView(
             _settings.VerticalFieldOfViewRadians,
             viewportWidth / (float)viewportHeight,
-            _settings.NearPlane,
-            _settings.FarPlane);
+            NearPlane,
+            FarPlane);
 
         return new CameraMatrices(view, projection, view * projection);
     }
@@ -365,6 +393,18 @@ public sealed class RtsCamera
         _gliding = true;
     }
 
+    /// <summary>Drops a manual pitch change and returns to the pitch of the current distance.</summary>
+    public void ResetPitch()
+    {
+        _pitchOffset = 0.0f;
+        FollowPitchCurve();
+        if (_settings.SmoothingTimeSeconds <= 0.0f)
+        {
+            PitchRadians = _goalPitch;
+            KeepClearOfTerrain();
+        }
+    }
+
     public RtsCameraState CaptureState() =>
         new(
             Target,
@@ -418,6 +458,7 @@ public sealed class RtsCamera
         _goalYaw = YawRadians;
         _goalPitch = PitchRadians;
         _goalDistance = Distance;
+        _pitchOffset = PitchRadians - GetBasePitch(Distance);
         _gliding = false;
     }
 
@@ -504,8 +545,21 @@ public sealed class RtsCamera
             ? _settings.MapEdgeMargin * (_settings.MaximumDistance - _goalDistance) / range
             : 0.0f;
         AxisAlignedBounds bounds = _terrain.WorldBounds;
-        target.X = Math.Clamp(target.X, bounds.Minimum.X - margin, bounds.Maximum.X + margin);
-        target.Z = Math.Clamp(target.Z, bounds.Minimum.Z - margin, bounds.Maximum.Z + margin);
+        if (_settings.Overview is { } overview && _goalDistance > overview.StartDistance)
+        {
+            // Over the second half of the range the target moves to the map centre, so that
+            // the maximum distance always shows the complete map.
+            float half = MathF.Max(_settings.MaximumDistance * 0.5f, overview.StartDistance);
+            float inset = half < _settings.MaximumDistance
+                ? Math.Clamp((_goalDistance - half) / (_settings.MaximumDistance - half), 0.0f, 1.0f)
+                : 0.0f;
+            margin -= inset * margin;
+            Vector3 limit = (bounds.Maximum - bounds.Minimum) * (0.5f * inset);
+            bounds = new AxisAlignedBounds(bounds.Minimum + limit, bounds.Maximum - limit);
+        }
+
+        target.X = Math.Clamp(target.X, bounds.Minimum.X - margin, MathF.Max(bounds.Minimum.X, bounds.Maximum.X) + margin);
+        target.Z = Math.Clamp(target.Z, bounds.Minimum.Z - margin, MathF.Max(bounds.Minimum.Z, bounds.Maximum.Z) + margin);
         if (TrySampleNearestHeight(target.X, target.Z, out float height))
         {
             target.Y = height;
@@ -526,13 +580,13 @@ public sealed class RtsCamera
     }
 
     // Offset from the target to the pointed ground point, per unit of camera distance.
-    private Vector3 GetPointerGroundOffset(Vector2 pointer, int viewportWidth, int viewportHeight)
+    private Vector3 GetPointerGroundOffset(Vector2 pointer, int viewportWidth, int viewportHeight, float pitch)
     {
         float tangent = MathF.Tan(_settings.VerticalFieldOfViewRadians * 0.5f);
         float x = ((2.0f * pointer.X / viewportWidth) - 1.0f) * tangent * viewportWidth / viewportHeight;
         float y = (1.0f - (2.0f * pointer.Y / viewportHeight)) * tangent;
 
-        Vector3 forward = GetViewForward(_goalYaw, _goalPitch);
+        Vector3 forward = GetViewForward(_goalYaw, pitch);
         Vector3 right = GetGroundRight(_goalYaw);
         Vector3 ray = forward + right * x + Vector3.Cross(right, forward) * y;
 
@@ -581,11 +635,71 @@ public sealed class RtsCamera
                 MathF.Cos(yaw) * cosPitch));
     }
 
-    private float GetZoomScale(float distance) =>
-        Math.Clamp(
+    private float GetZoomScale(float distance)
+    {
+        // The overview keeps the screen speed that the limit gives at its start.
+        float maximum = _settings.Overview is { } overview
+            ? _settings.MaximumPanSpeedScale * MathF.Max(1.0f, distance / overview.StartDistance)
+            : _settings.MaximumPanSpeedScale;
+        return Math.Clamp(
             distance / _settings.PanReferenceDistance,
             _settings.MinimumPanSpeedScale,
-            _settings.MaximumPanSpeedScale);
+            maximum);
+    }
+
+    private void FollowPitchCurve()
+    {
+        if (_settings.Overview is not null)
+        {
+            _goalPitch = Math.Clamp(
+                GetBasePitch(_goalDistance) + _pitchOffset,
+                _settings.MinimumPitchRadians,
+                _settings.MaximumPitchRadians);
+        }
+    }
+
+    // Shallow close to the ground, the initial pitch at tactical distances, steep in the overview.
+    private float GetBasePitch(float distance)
+    {
+        float pitch = _settings.InitialPitchRadians;
+        if (_settings.Overview is not { } overview)
+        {
+            return pitch;
+        }
+
+        if (distance < overview.CloseRangeDistance)
+        {
+            return Blend(overview.CloseRangeDistance, _settings.MinimumDistance, overview.ClosePitchRadians);
+        }
+
+        return distance > overview.StartDistance
+            ? Blend(overview.StartDistance, _settings.MaximumDistance, overview.PitchRadians)
+            : pitch;
+
+        float Blend(float from, float to, float end)
+        {
+            float t = from == to ? 1.0f : Math.Clamp(MathF.Log(distance / from) / MathF.Log(to / from), 0.0f, 1.0f);
+            return pitch + (end - pitch) * t * t * (3.0f - 2.0f * t);
+        }
+    }
+
+    // Steps count on one scale across both step sizes, so equal steps out and in return to
+    // the same distance.
+    private float GetZoomedDistance(float distance, float steps)
+    {
+        float plain = distance * MathF.Pow(_settings.ZoomFactorPerStep, steps);
+        if (_settings.Overview is not { } overview ||
+            distance <= overview.StartDistance && plain <= overview.StartDistance)
+        {
+            return plain;
+        }
+
+        float near = -MathF.Log(_settings.ZoomFactorPerStep);
+        float far = -MathF.Log(overview.ZoomFactorPerStep);
+        float logarithm = MathF.Log(distance / overview.StartDistance);
+        float position = logarithm / (logarithm > 0.0f ? far : near) - steps;
+        return overview.StartDistance * MathF.Exp(position * (position > 0.0f ? far : near));
+    }
 
     private Vector2 GetEdgeScroll(
         Vector2 pointer,

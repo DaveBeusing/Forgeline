@@ -32,7 +32,7 @@ public readonly record struct GraphicsDirectionalShadowSettings(DirectionalShado
     }
 }
 
-public readonly record struct GraphicsDirectionalShadowFrame(Matrix4x4 ViewProjection, Vector3 Center, float Radius, float DepthRange, float ContactStrength = 0.12f)
+public readonly record struct GraphicsDirectionalShadowFrame(Matrix4x4 ViewProjection, Vector3 Center, float Radius, float DepthRange, float ContactStrength = 0.12f, float Strength = 1)
 {
     public void Validate()
     {
@@ -42,8 +42,9 @@ public readonly record struct GraphicsDirectionalShadowFrame(Matrix4x4 ViewProje
         if (!float.IsFinite(Center.X) || !float.IsFinite(Center.Y) || !float.IsFinite(Center.Z) ||
             !float.IsFinite(Radius) || Radius <= 0 || !float.IsFinite(DepthRange) || DepthRange <= 0 ||
             !float.IsFinite(ContactStrength) || ContactStrength is < 0 or > 0.15f ||
+            !float.IsFinite(Strength) || Strength is < 0 or > 1 ||
             !Matrix4x4.Invert(ViewProjection, out Matrix4x4 inverse) || !float.IsFinite(inverse.M11))
-            throw new ArgumentException("Shadow frame must contain finite, invertible projection and bounded contact settings.");
+            throw new ArgumentException("Shadow frame must contain finite, invertible projection and bounded strengths.");
     }
 }
 

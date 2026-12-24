@@ -58,6 +58,17 @@ public sealed class ClientWorldPassSequenceTests
     }
 
     [Fact]
+    public void AFullyFadedShadowClearsItsTargetWithoutCasters()
+    {
+        var trace = new List<string>();
+        var recorder = new Recorder(trace);
+        ClientWorldPassSequence.Record(new PassContext(trace), Atmosphere, Shadow with { Strength = 0 },
+            new(DirectionalShadowQuality.Low), ref recorder);
+        Assert.Equal(ShadedWorldCalls.Where(call => !call.StartsWith("shadow.terrain", StringComparison.Ordinal) &&
+            !call.StartsWith("shadow.instances", StringComparison.Ordinal)), trace);
+    }
+
+    [Fact]
     public void InvalidCasterAccountingFailsClosedWithoutNegativeBudgets()
     {
         var trace = new List<string>();

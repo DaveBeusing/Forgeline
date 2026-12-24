@@ -407,7 +407,8 @@ internal sealed class ClientApplication
                 new Vector3(
                     localStart.Position.X,
                     targetHeight,
-                    localStart.Position.Z)));
+                    localStart.Position.Z),
+                terrainWorld.WorldBounds));
         var selectionController = new RtsSelectionController(
             new SelectionFilter(
                 LocalPlayer,

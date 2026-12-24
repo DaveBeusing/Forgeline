@@ -106,7 +106,7 @@ internal sealed class ParticleEffectSubmission
                 continue;
             }
             float radius = descriptor.RadiusMeters;
-            float nearestDepth = MathF.Max(camera.Settings.NearPlane, -Vector3.Transform(position, matrices.View).Z - reach);
+            float nearestDepth = MathF.Max(camera.NearPlane, -Vector3.Transform(position, matrices.View).Z - reach);
             float pixelsPerMeter = height * matrices.Projection.M22 / nearestDepth * .5f;
             if (descriptor.Priority == 2 && radius * pixelsPerMeter * 2 < 2) continue;
             if (descriptor.Visual == ParticleVisualKind.Explosion) radius = MathF.Min(8, MathF.Max(radius, 3 / pixelsPerMeter));

@@ -724,9 +724,9 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
 
         if (_skin.Ready)
         {
-            Span<Vector2> footprint = stackalloc Vector2[4];
-            if (RtsMinimapCameraFootprint.TryProject(camera, map, model.WorldBounds, width, height, footprint))
-                for (int edge = 0; edge < 4; edge++) EmitPixelLine(footprint[edge], footprint[(edge + 1) % 4], MathF.Max(1, scale), cameraColor, width, height);
+            Span<Vector2> footprint = stackalloc Vector2[RtsMinimapCameraFootprint.MaximumCorners];
+            int corners = RtsMinimapCameraFootprint.Project(camera, map, model.WorldBounds, width, height, footprint);
+            for (int edge = 0; edge < corners; edge++) EmitPixelLine(footprint[edge], footprint[(edge + 1) % corners], MathF.Max(1, scale), cameraColor, width, height);
         }
 
         if (view.MinimapPointerCaptured &&

@@ -53,6 +53,7 @@ internal sealed class ChunkDecorationResidency
     private Matrix4x4 _view, _shadow;
     private int _width, _height;
     private bool _hasShadow;
+    private int _level;
 
     internal void Prepare(ChunkDecorationSnapshot snapshot, SimulationSessionId session, RtsCamera camera,
         in RenderPreparationRequest request, ChunkDecorationRenderSettings settings)
@@ -64,10 +65,18 @@ internal sealed class ChunkDecorationResidency
         ViewFrustum frustum = ViewFrustum.FromViewProjection(view);
         bool hasShadow = request.Shadow.HasValue;
         ViewFrustum shadow = request.Shadow is { } frame ? ViewFrustum.FromViewProjection(frame.ViewProjection) : default;
-        var required = snapshot.Chunks.Where(c => c.Instances.Length > 0 &&
+        int level = ChunkDecorationChunk.DetailLevel(RtsOverviewDetail.SceneryShare(camera));
+        var required = level == 0 ? [] : snapshot.Chunks.Where(c => c.Instances.Length > 0 &&
             (frustum.Intersects(c.Bounds) || hasShadow && shadow.Intersects(c.Bounds))).ToArray();
-        int candidates = required.Sum(c => c.Instances.Length);
-        bool changed = !ReferenceEquals(snapshot, _snapshot) || session != _session;
+        int candidates = required.Sum(c => c.Count(level));
+        // Gameplay may look across a whole map. It thins scenery evenly rather than failing;
+        // fixed reference views keep the strict budget.
+        while (camera.Settings.Overview is not null && candidates > settings.MaximumResidentInstances && level > 1)
+        {
+            level--;
+            candidates = required.Sum(c => c.Count(level));
+        }
+        bool changed = !ReferenceEquals(snapshot, _snapshot) || session != _session || level != _level;
         int admissions = required.Count(c => changed || !_resident.ContainsKey(c.Coordinate));
         if (required.Length > settings.MaximumResidentChunks || candidates > settings.MaximumResidentInstances ||
             admissions > settings.MaximumAdmissionsPerPrepare)
@@ -75,10 +84,10 @@ internal sealed class ChunkDecorationResidency
         // Budget rejection leaves the prior generation/cache intact.
         Prepared = false;
         int evictions = changed ? _resident.Count : 0;
-        if (changed) { _resident.Clear(); _snapshot = snapshot; _session = session; }
+        if (changed) { _resident.Clear(); _snapshot = snapshot; _session = session; _level = level; }
         _use++;
         var keys = required.Select(c => c.Coordinate).ToHashSet();
-        int newInstances = required.Where(c => !_resident.ContainsKey(c.Coordinate)).Sum(c => c.Instances.Length);
+        int newInstances = required.Where(c => !_resident.ContainsKey(c.Coordinate)).Sum(c => c.Count(level));
         foreach (var pair in _resident.Where(p => !keys.Contains(p.Key)).OrderBy(p => p.Value.Use)
             .ThenBy(p => p.Key.Z).ThenBy(p => p.Key.X).ToArray())
         {
@@ -89,7 +98,7 @@ internal sealed class ChunkDecorationResidency
         foreach (var chunk in required)
         {
             if (_resident.TryGetValue(chunk.Coordinate, out var prior)) _resident[chunk.Coordinate] = prior with { Use = _use };
-            else _resident.Add(chunk.Coordinate, new(Expand(chunk), _use));
+            else _resident.Add(chunk.Coordinate, new(Expand(chunk, level), _use));
         }
         if (changed || admissions > 0 || evictions > 0)
         {
@@ -114,12 +123,15 @@ internal sealed class ChunkDecorationResidency
             throw new InvalidOperationException("Prepare decoration for this camera, viewport and shadow before recording.");
     }
 
-    private static RenderInstance[] Expand(ChunkDecorationChunk chunk)
+    private static RenderInstance[] Expand(ChunkDecorationChunk chunk, int level)
     {
-        var result = new RenderInstance[chunk.Instances.Length];
-        for (int index = 0; index < result.Length; index++)
+        var result = new RenderInstance[chunk.Count(level)];
+        int written = 0;
+        for (int index = 0; index < chunk.Instances.Length; index++)
         {
-            var item = chunk.Instances[index]; var species = chunk.Species[item.SpeciesIndex]; var transform = chunk.Transform(item);
+            var item = chunk.Instances[index];
+            if (!ChunkDecorationChunk.IncludedAt(level, item)) continue;
+            var species = chunk.Species[item.SpeciesIndex]; var transform = chunk.Transform(item);
             WorldVisualId visual = species.Classification switch
             {
                 ScatterClassification.Tree => species.AssetId.Contains("broadleaf", StringComparison.Ordinal) ? WorldVisualId.VegetationBroadleaf : WorldVisualId.VegetationConifer,
@@ -129,7 +141,7 @@ internal sealed class ChunkDecorationResidency
             };
             WorldPresentationKind kind = species.Classification is ScatterClassification.Tree or ScatterClassification.Shrub or ScatterClassification.Grass
                 ? WorldPresentationKind.Vegetation : WorldPresentationKind.Prop;
-            result[index] = new(default, new(transform.PositionMeters,
+            result[written++] = new(default, new(transform.PositionMeters,
                 Quaternion.CreateFromAxisAngle(Vector3.UnitY, transform.YawDegrees * MathF.PI / 180), transform.SizeMeters),
                 new(5000u + (uint)visual), RenderMaterialHandle.Default, RenderVisibilityMask.World, chunk.FirstOrdinal + (uint)index,
                 WorldFeature: new(visual, kind, default, Inspectable: false))

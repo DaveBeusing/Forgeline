@@ -37,6 +37,7 @@ public sealed class RtsCameraFocusController(PlayerId player)
         if (home && !modified && !GameplayBindingRegistry.UsesCamera(bindings, focusKey) && TryHome(snapshot, player, out Vector3 target))
         {
             camera.GlideTo(target);
+            camera.ResetPitch();
             Feedback = "CAMERA FOCUSED ON HOME BASE";
         }
         else if (focusGroup && TryGroup(snapshot, player, groupSelection, out target))
