@@ -74,11 +74,13 @@ public readonly record struct ReverseMovement(float HeadingRadians)
 }
 
 /// <summary>Facing and width that a movement group takes up at its destination.</summary>
-/// <remarks>The slot count is fixed on deployment. A lost unit then leaves a gap instead of shifting the line.</remarks>
-public readonly record struct MovementGroupShape(float HeadingRadians, float WidthMeters, bool Reverse, int SlotCount = 0)
-{
-    public bool Deployed => SlotCount > 0;
-}
+public readonly record struct MovementGroupShape(float HeadingRadians, float WidthMeters, bool Reverse);
+
+/// <summary>
+/// The place of one unit in a shaped group. It is fixed with the order, so a lost or detached unit
+/// leaves a gap instead of shifting the line that the player drew.
+/// </summary>
+public readonly record struct FormationPlace(Vector3 Position);
 
 internal static class MoveShapeState
 {
@@ -86,7 +88,19 @@ internal static class MoveShapeState
     public static void Clear(SimulationContext context, EntityId entity)
     {
         TacticalCommandUtilities.RemoveIfPresent<ArrivalFacing>(context, entity);
+        TacticalCommandUtilities.RemoveIfPresent<FormationPlace>(context, entity);
         EndReverse(context, entity);
+    }
+
+    public static void Measure(SimulationContext context, IReadOnlyList<EntityId> units, out float radius, out float bodyRadius)
+    {
+        radius = bodyRadius = 0;
+        for (int index = 0; index < units.Count; index++)
+        {
+            radius = MathF.Max(radius, context.Entities.GetComponent<GroundMovement>(units[index]).Radius);
+            bodyRadius = MathF.Max(bodyRadius, FormationLayout.BodyRadius(context.Entities.GetComponent<WorldTransform>(units[index]).Scale));
+        }
+        bodyRadius = MathF.Max(bodyRadius, radius);
     }
 
     public static void EndReverse(SimulationContext context, EntityId entity)

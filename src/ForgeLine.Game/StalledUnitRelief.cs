@@ -65,11 +65,8 @@ public sealed partial class VehicleDockingService
         if (order.Kind == MovementOrderKind.FormationLocal)
         {
             // A comrade may be parked in front of its slot. Let the unit reach the shared destination on its own.
-            EntityId group = entities.GetComponent<MovementGroupMember>(unit).Group;
-            var journey = entities.GetComponent<MovementGroupOrder>(group);
-            // In a deployed line every unit has a place of its own that the player chose.
-            Vector3 destination = entities.TryGetComponent(group, out MovementGroupShape shape) && shape.Deployed
-                ? order.WorldTarget : journey.Destination;
+            var journey = entities.GetComponent<MovementGroupOrder>(entities.GetComponent<MovementGroupMember>(unit).Group);
+            Vector3 destination = entities.TryGetComponent(unit, out FormationPlace place) ? place.Position : journey.Destination;
             ClearFormationMembership(entities, unit);
             StopDockMotion(entities, unit);
             Put(entities, unit, new MovementOrder(journey.Issuer, destination, journey.SubmittedAtTick, context.Tick));

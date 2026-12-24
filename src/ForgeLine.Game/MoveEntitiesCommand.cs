@@ -141,8 +141,16 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
                 CreateMovementGroup(context, formationTargets, destination);
             if (facing is { } heading)
             {
-                context.Entities.AddComponent(CreatedMovementGroup,
-                    new MovementGroupShape(heading, Shape!.Value.WidthMeters, reversing));
+                float width = Shape!.Value.WidthMeters;
+                context.Entities.AddComponent(CreatedMovementGroup, new MovementGroupShape(heading, width, reversing));
+                MoveShapeState.Measure(context, formationTargets, out float radius, out float bodyRadius);
+                Vector3[] places = FormationLayout.Places(
+                    [.. formationTargets.Select(unit => context.Entities.GetComponent<WorldTransform>(unit).Position)],
+                    Formation, radius, bodyRadius, destination, heading, width);
+                for (int index = 0; index < places.Length; index++)
+                {
+                    context.Entities.AddComponent(formationTargets[index], new FormationPlace(places[index]));
+                }
             }
         }
         else

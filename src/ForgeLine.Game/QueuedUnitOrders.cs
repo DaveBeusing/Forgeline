@@ -138,18 +138,9 @@ public sealed class QueuedOrdersCommand : ISimulationCommand
         EntityId[] units = _units.Distinct().Where(unit => QueuedOrderSystem.Eligible(context, unit, Issuer)).ToArray();
         if (units.Length < 2) return null;
         Vector3[] positions = Array.ConvertAll(units, unit => context.Entities.GetComponent<WorldTransform>(unit).Position);
-        float spacing = FormationLayout.Spacing(units.Max(unit => context.Entities.GetComponent<GroundMovement>(unit).Radius));
-        Vector3 forward = MoveShape.Forward(heading);
-        var slots = new Vector2[units.Length];
-        float rankSpacing = FormationLayout.Spacing(units.Max(unit => MathF.Max(context.Entities.GetComponent<GroundMovement>(unit).Radius,
-            FormationLayout.BodyRadius(context.Entities.GetComponent<WorldTransform>(unit).Scale))));
-        FormationLayout.GenerateDrawnLine(slots, spacing, rankSpacing, shape.WidthMeters);
-        int[] assigned = FormationLayout.AssignDrawnLine(positions, forward,
-            FormationLayout.LineFiles(units.Length, spacing, shape.WidthMeters));
-        var places = new Dictionary<EntityId, Vector3>(units.Length);
-        for (int index = 0; index < units.Length; index++)
-            places.Add(units[index], FormationLayout.ToWorld(slots[assigned[index]], Order.Destination, forward));
-        return places;
+        MoveShapeState.Measure(context, units, out float radius, out float bodyRadius);
+        Vector3[] places = FormationLayout.Places(positions, Order.Formation, radius, bodyRadius, Order.Destination, heading, shape.WidthMeters);
+        return units.Zip(places).ToDictionary(static pair => pair.First, static pair => pair.Second);
     }
 
     private QueuedUnitOrder OrderFor(EntityId unit, Dictionary<EntityId, Vector3>? places) =>

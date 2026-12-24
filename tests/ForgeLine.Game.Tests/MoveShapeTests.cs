@@ -80,11 +80,34 @@ public sealed class MoveShapeTests
     }
 
     [Fact]
+    public void LostAndDetachedUnitsDoNotShiftTheLine()
+    {
+        var match = new Field();
+        EntityId[] tanks = match.AddBlock(UnitIds.MainBattleTank, 4, new(50, 0, 50));
+        Vector3 target = new(150, 0, 150);
+        match.Order(tanks, target, new MoveShape(0, 54));
+        for (int tick = 0; tick < 20; tick++) match.Tick();
+        Vector3[] places = [.. tanks.Select(tank => match.Entities.GetComponent<FormationPlace>(tank).Position)];
+        Assert.Equal([123, 141, 159, 177], places.Select(place => (int)MathF.Round(place.X)).Order());
+
+        match.Entities.DestroyEntity(tanks[0]);
+        GroundMovementState state = match.Entities.GetComponent<GroundMovementState>(tanks[1]);
+        match.Entities.SetComponent(tanks[1], state with { Status = GroundMovementStatus.Stuck });
+        match.Tick();
+        Assert.False(match.Entities.HasComponent<MovementGroupMember>(tanks[1]));
+        match.RunUntilIdle();
+
+        for (int index = 1; index < tanks.Length; index++) AssertPose(match, tanks[index], places[index], 0, GroupDistance);
+    }
+
+    [Fact]
     public void LineAssignmentKeepsTheOrderAlongTheFront()
     {
         Vector3[] positions = [new(30, 0, 0), new(10, 0, 5), new(20, 0, -40), new(0, 0, 0), new(5, 0, -40)];
 
-        Assert.Equal([2, 1, 4, 0, 3], FormationLayout.AssignDrawnLine(positions, Vector3.UnitZ, 3));
+        // Two ranks of three and two places. The numbers below are places in this order.
+        Assert.Equal([2, 1, 4, 0, 3], FormationLayout.Assign(positions,
+            [new(-9, 0), new(0, 0), new(9, 0), new(-4.5f, -8), new(4.5f, -8)], Vector3.UnitZ));
     }
 
     [Theory]

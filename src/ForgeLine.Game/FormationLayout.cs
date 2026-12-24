@@ -41,25 +41,52 @@ public static class FormationLayout
     /// Gives the foremost units the front rank and keeps the order along the front, so that paths do not cross.
     /// Returns the slot of each position.
     /// </summary>
-    public static int[] AssignDrawnLine(ReadOnlySpan<Vector3> positions, Vector3 forward, int files)
+    public static int[] Assign(ReadOnlySpan<Vector3> positions, ReadOnlySpan<Vector2> slots, Vector3 forward)
     {
-        ArgumentOutOfRangeException.ThrowIfLessThan(files, 1);
-        var depth = new float[positions.Length];
-        var side = new float[positions.Length];
-        var order = new int[positions.Length];
-        for (int index = 0; index < positions.Length; index++)
+        ArgumentOutOfRangeException.ThrowIfNotEqual(slots.Length, positions.Length);
+        var units = new Vector2[positions.Length];
+        for (int index = 0; index < units.Length; index++)
+            units[index] = new(positions[index].X * forward.Z - positions[index].Z * forward.X,
+                positions[index].X * forward.X + positions[index].Z * forward.Z);
+        int[] slotOrder = SortedBy(slots, static slot => -slot.Y);
+        int[] unitOrder = SortedBy(units, static unit => -unit.Y);
+        var assigned = new int[units.Length];
+        for (int start = 0, end; start < slotOrder.Length; start = end)
         {
-            order[index] = index;
-            depth[index] = positions[index].X * forward.X + positions[index].Z * forward.Z;
-            side[index] = positions[index].X * forward.Z - positions[index].Z * forward.X;
+            end = start + 1;
+            while (end < slotOrder.Length && slots[slotOrder[end]].Y == slots[slotOrder[start]].Y) end++;
+            SortRange(slotOrder, start, end, slots.ToArray());
+            SortRange(unitOrder, start, end, units);
+            for (int index = start; index < end; index++) assigned[unitOrder[index]] = slotOrder[index];
         }
-        Array.Sort(order, (left, right) => depth[left] != depth[right] ? depth[right].CompareTo(depth[left]) : left.CompareTo(right));
-        for (int start = 0; start < order.Length; start += files)
-            Array.Sort(order, start, Math.Min(files, order.Length - start), Comparer<int>.Create((left, right) =>
-                side[left] != side[right] ? side[left].CompareTo(side[right]) : left.CompareTo(right)));
-        var slots = new int[positions.Length];
-        for (int slot = 0; slot < order.Length; slot++) slots[order[slot]] = slot;
-        return slots;
+        return assigned;
+    }
+
+    private static int[] SortedBy(ReadOnlySpan<Vector2> values, Func<Vector2, float> key)
+    {
+        var order = new int[values.Length];
+        var keys = new float[values.Length];
+        for (int index = 0; index < order.Length; index++) (order[index], keys[index]) = (index, key(values[index]));
+        Array.Sort(order, (left, right) => keys[left] != keys[right] ? keys[left].CompareTo(keys[right]) : left.CompareTo(right));
+        return order;
+    }
+
+    private static void SortRange(int[] order, int start, int end, Vector2[] values) =>
+        Array.Sort(order, start, end - start, Comparer<int>.Create((left, right) =>
+            values[left].X != values[right].X ? values[left].X.CompareTo(values[right].X) : left.CompareTo(right)));
+
+    /// <summary>The place of each unit when a group deploys around the anchor. A width above zero draws a line.</summary>
+    public static Vector3[] Places(ReadOnlySpan<Vector3> positions, FormationTemplate formation, float maximumRadius,
+        float maximumBodyRadius, Vector3 anchor, float headingRadians, float widthMeters)
+    {
+        var slots = new Vector2[positions.Length];
+        if (widthMeters > 0) GenerateDrawnLine(slots, Spacing(maximumRadius), Spacing(maximumBodyRadius), widthMeters);
+        else Generate(slots, formation, Spacing(maximumRadius));
+        Vector3 forward = MoveShape.Forward(headingRadians);
+        int[] assigned = Assign(positions, slots, forward);
+        var places = new Vector3[positions.Length];
+        for (int index = 0; index < places.Length; index++) places[index] = ToWorld(slots[assigned[index]], anchor, forward);
+        return places;
     }
 
     public static void Generate(Span<Vector2> slots, FormationTemplate formation, float spacing,
