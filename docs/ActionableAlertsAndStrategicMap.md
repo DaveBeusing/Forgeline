@@ -8,6 +8,7 @@
 - [Current interactive notification stack](#current-interactive-notification-stack)
 - [Current notification and context-hint presentation](#current-notification-and-context-hint-presentation)
 - [Strategic layers](#strategic-layers)
+- [Front line and sector states](#front-line-and-sector-states)
 - [Costs and qualification](#costs-and-qualification)
 - [Graphical alert integration](#graphical-alert-integration)
 - [Graphical tactical integration](#graphical-tactical-integration)
@@ -46,7 +47,7 @@ visible until resolved, with no timer-based dismissal. Older qualification
 screenshots and measurements below are historical; current-source native
 D3D12/WARP and human visual approval remain distinct gates.
 
-The alert stack keeps the existing critical/warning/information text, icons and command-result cards. Current Core Destroyed, Core Damaged, Critical Supply, Blocked Production and Constrained Power conditions have at most eight copied records including a confirmed Cargo fleet shortage, current Core Under Attack and observed Work Completed. Their identity is session, player, condition, onset tick and observed cause. Live cleared conditions disappear immediately. Attention resolution requires three seconds of completed healthy ticks; brief same-cause recurrence keeps its identity, with a five-second recurrence cooldown after confirmed resolution. Critical recurrence and a changed cause bypass that cooldown. Fresh sessions or tick rollback reset lifecycle state. Pausing preserves the last completed capture. Terminal alerts remain visible but cannot activate navigation. No history, sound, dismissal command or per-tick popup is introduced.
+The alert stack keeps the existing critical/warning/information text, icons and command-result cards. Current Core Destroyed, Core Damaged, Critical Supply, Blocked Production and Constrained Power conditions have at most nine copied records including a confirmed Cargo fleet shortage, current Core Under Attack and observed Work Completed, and a sector that became threatened or lost. Their identity is session, player, condition, onset tick and observed cause. Live cleared conditions disappear immediately. Attention resolution requires three seconds of completed healthy ticks; brief same-cause recurrence keeps its identity, with a five-second recurrence cooldown after confirmed resolution. Critical recurrence and a changed cause bypass that cooldown. Fresh sessions or tick rollback reset lifecycle state. Pausing preserves the last completed capture. Terminal alerts remain visible but cannot activate navigation. No history, sound, dismissal command or per-tick popup is introduced.
 
 ## Current notification and context-hint presentation
 
@@ -64,15 +65,54 @@ Operations remains in the left column while the right notification stack stays v
 
 ## Strategic layers
 
-The existing seven-button minimap selector remains OFF, LOG, SUP, SEN, NAV, PWR and ALL. The selected legend gives the full layer name, local captured count and shape key. F10 still cycles layers and F11 still toggles the minimap. Existing map click/drag, right-click orders and tactical targeting remain on their original paths.
+The eight-button minimap selector has OFF, LOG, SUP, SEN, NAV, PWR, FRT and ALL. The selected legend gives the full layer name, local captured count and shape key. F10 still cycles layers and F11 still toggles the minimap. Existing map click/drag, right-click orders and tactical targeting remain on their original paths.
 
 Strategic snapshots now copy read-only lists and carry player/session/tick/requested-mode identity. The legend says N/A - UPDATING and world strategic drawing is withheld while any identity differs or a match is terminal. Captured zero local items means zero captured items, not healthy global infrastructure. Unknown enemy infrastructure remains unknown: no markers, sensors or data are added to intelligence. Existing authorized local/observed extraction is reused.
 
 Routes use lines with a cross for disabled links. Route capacity is configured throughput; utilization remains N/A because this layer does not capture current capacity-window telemetry. Supply uses range rings and crosses for critical/offline states. Sensor rings show existing visual/radar ranges, not guaranteed identification or omniscient coverage. Navigation boxes/portal points reflect available observed navigation data. Power remains logical membership without fabricated wires: offline uses a cross and brownout adds a four-line diamond, alongside explicit bounded labels. Shape and text supplement color.
 
+## Front line and sector states
+
+The front layer (FRT, or F10 after Power) answers where the player is losing ground. It is an information view: sectors have no effect on income, supply or victory.
+
+![The front layer with sector names, states and the front line](evidence/front-line/front-layer.jpg)
+
+### Sectors
+
+Every map is divided into named sectors. A point belongs to the sector with the nearest center, so the sectors cover the whole map. Central Divide and Split Basin have authored centers and names. Generated maps get them from their starts, sites and contested resources. The sectors are defined in `BattlefieldSectors` and are not part of the map file, so map identities, saves and replays do not change.
+
+### States
+
+The state follows only from own units and buildings and from the own faction's contacts and visible cells.
+
+| State | Minimap | Rule |
+| --- | --- | --- |
+| Secure | `S`, sparse dots | Own units or buildings are there, or at least half of the sector is in sight, and no enemy is known. |
+| Contested | `C`, checkerboard | Both sides are there. |
+| Threatened | `T`, diagonal stripes | Both sides are there and more than 1.5 known enemy troops stand against each own one. |
+| Lost | `L`, filled | Enemies are known and nobody of the own side is there. |
+| Enemy held | `E`, filled | Like lost, for a sector that never was secure with own units or buildings in it. |
+| Unknown | `?`, no pattern | Nobody of the own side, no known enemy, and most of the sector is out of sight. |
+
+- Troops are units and structures with a weapon. Contacts that are only detected count as one unit each.
+- Trenches, walls and bridges show nobody's presence.
+- An enemy unit counts for 60 seconds after it was last seen, a building until its place is seen without it. An enemy whose last place is in sight and empty no longer counts.
+- States are evaluated twice per second. A new state shows after it held for three seconds. Threatened ends only when the enemy no longer has more troops, and a watched sector stays secure down to 40% in sight. So a unit at a border or a count at a threshold does not make a state flicker.
+- The first evaluation of a match or a loaded game takes the states as they are.
+
+### Front line
+
+The line has the same distance to the nearest own and the nearest known enemy position. It is drawn where at least one point of the line's grid square is within 600 m of both. Its teeth point at the enemy. The ALL layer shows the line without sectors.
+
+### Alert
+
+A sector that was in own hands and becomes threatened or lost raises one warning, such as `SECTOR THREATENED / NORTH BRIDGE`. FOCUS moves the camera to the middle of the known enemies at the moment of the change and does not alter the selection. The alert ends after 15 seconds or when the state changes again. If several sectors change at once, the text names the first and counts the others.
+
+`SectorControlTests` covers the rules, the thresholds, the alert, the map division and that moving hidden enemies changes nothing. One evaluation takes about 1 ms on Central Divide with 20 or 200 units per side (`SectorControlBenchmarks`, measured in a container).
+
 ## Costs and qualification
 
-Alert capture runs at the existing completed-tick cadence (20 Hz for canonical matches), scans owned controllable candidates once and retains at most eight records. Source scan cost scales with candidates; no constant-time extraction claim is made. Existing strategic capture and geometry caps are preserved. The added brownout shape adds four lines per retained brownout marker, at most 128 markers in Power or 48 in All. The retained HUD reads copied lists and performs no live ECS query.
+Alert capture runs at the existing completed-tick cadence (20 Hz for canonical matches), scans owned controllable candidates once and retains at most nine records. Source scan cost scales with candidates; no constant-time extraction claim is made. Existing strategic capture and geometry caps are preserved. The added brownout shape adds four lines per retained brownout marker, at most 128 markers in Power or 48 in All. The retained HUD reads copied lists and performs no live ECS query.
 
 `ActionableAlertTests` and `StrategicMapExperienceTests` cover deduplication, resolution/recurrence, session/rollback, destruction, ownership, lifecycle input guards, unavailable destinations, compact geometry, strategic freshness, immutable lists and brownout shape. Existing minimap, display, intelligence and client journeys remain regression gates. `--alert-map-hotpaths artifacts/alert-map-hotpaths.json` measures active-alert full HUD/minimap plus idle alert input at 1/10/100/1000 entities across all seven layers and both dock states, with five active conditions, one
 command result and one local navigation result, with 128 warmups and 256 samples. The report includes visible cards, CPU draw/vertex/upload counts. These null

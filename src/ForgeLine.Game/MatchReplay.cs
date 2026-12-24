@@ -989,6 +989,19 @@ public static class ReplayCommandCodec
                     scenario.Services.Weapons,
                     scenario.Services.ArtilleryWeapons),
 
+            PlayerTacticalActionOperation.RetreatWithSmoke =>
+                PlayerTacticalActionCommand.RetreatWithSmoke(command.Issuer, command.Entities, command.Position, submittedAtTick,
+                    command.Formation, scenario.Intelligence, scenario.Services.Weapons, scenario.Services.ArtilleryWeapons),
+            PlayerTacticalActionOperation.LaunchSmoke =>
+                PlayerTacticalActionCommand.LaunchSmoke(command.Issuer, command.Entities, submittedAtTick,
+                    scenario.Intelligence, scenario.Services.Weapons, scenario.Services.ArtilleryWeapons),
+            PlayerTacticalActionOperation.FireSmokeMission =>
+                PlayerTacticalActionCommand.FireSmokeMission(command.Issuer, command.Entities, command.Position, command.IntValue,
+                    submittedAtTick, scenario.Intelligence, scenario.Services.Weapons, scenario.Services.ArtilleryWeapons),
+            PlayerTacticalActionOperation.UseCover or PlayerTacticalActionOperation.StayInPlace =>
+                PlayerTacticalActionCommand.SetCoverUse(command.Issuer, command.Entities,
+                    command.TacticalOperation == PlayerTacticalActionOperation.UseCover,
+                    submittedAtTick, scenario.Intelligence, scenario.Services.Weapons, scenario.Services.ArtilleryWeapons),
             PlayerTacticalActionOperation.SuppressArea =>
                 PlayerTacticalActionCommand.SuppressArea(
                     command.Issuer,

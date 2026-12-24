@@ -1,0 +1,8 @@
+{
+  "id": "building.directorate.weapon_position.partial_shell",
+  "type": "mesh",
+  "source": "sources/fortifications/weapon_position_partial_shell.gltf",
+  "materialReferences": [
+    "material.directorate.building.structural"
+  ]
+}

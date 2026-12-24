@@ -30877,6 +30877,24 @@
     },
     {
       "domain": "PlayerActionRequestKind",
+      "member": "UseCover",
+      "role": "command.hold",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "PlayerActionRequestKind",
+      "member": "StayInPlace",
+      "role": "command.hold",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "PlayerActionRequestKind",
+      "member": "LaunchSmoke",
+      "role": "command.retreat",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "PlayerActionRequestKind",
       "member": "RequestResupply",
       "role": "command.supply",
       "availability": "runtime_required"
@@ -31676,6 +31694,12 @@
       "availability": "runtime_required"
     },
     {
+      "domain": "StrategicOverlayMode",
+      "member": "Front",
+      "role": "command.attack",
+      "availability": "runtime_required"
+    },
+    {
       "domain": "FrontendSettingsField",
       "member": "DisplayPreset",
       "role": "utility.display",
@@ -31870,6 +31894,21 @@
       "domain": "BuildingPresentationState",
       "member": "None",
       "reason": "No building"
+    },
+    {
+      "domain": "BuildingId",
+      "member": "14",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "BuildingId",
+      "member": "15",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "BuildingId",
+      "member": "16",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     },
     {
       "role": "cursor.*.p16",

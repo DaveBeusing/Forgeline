@@ -66,13 +66,15 @@ public sealed class NavigationWorld
         IEnumerable<AxisAlignedBounds>? staticObstacles = null,
         NavigationGridSettings? gridSettings = null,
         NavigationSectorSettings? sectorSettings = null,
-        NavigationVersion? version = null)
+        NavigationVersion? version = null,
+        IReadOnlyCollection<AxisAlignedBounds>? walls = null)
     {
         return new NavigationWorld(
             NavigationGridBuilder.Build(
                 terrain,
                 staticObstacles,
-                gridSettings),
+                gridSettings,
+                walls),
             sectorSettings,
             version);
     }

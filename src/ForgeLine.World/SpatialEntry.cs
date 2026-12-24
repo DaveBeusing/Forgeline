@@ -5,7 +5,10 @@ namespace ForgeLine.World;
 public enum SpatialMobility : byte
 {
     Static = 0,
-    Mobile = 1
+    Mobile = 1,
+
+    /// <summary>Lies in the ground. Queries find it, but it does not stand in the way of movement.</summary>
+    Passable = 2
 }
 
 public readonly record struct SpatialEntryMetadata(

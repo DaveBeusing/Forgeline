@@ -45,6 +45,7 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
     private ulong? _vfxTick;
     private SimulationSessionId _vfxSession;
     private readonly AlertLifecycleTracker _alerts = new();
+    private readonly SectorControlTracker _sectorControl = new();
     private readonly CargoFleetShortageTracker _cargoFleet = new();
     private readonly List<CombatGroupMemberReadModel> _combatGroupScratch = [];
     private CombatGroupOperationalSnapshot? _previousCombatGroups;
@@ -219,6 +220,8 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
                     _extraction,
                     interaction);
 
+        SectorControlSnapshot? sectorControl = _extraction is not null && intelligenceSnapshot is not null
+            ? _sectorControl.Update(context, _extraction, intelligenceSnapshot) : null;
         StrategicOverlaySnapshot? strategicOverlay =
             _extraction is null ||
             interaction.StrategicOverlay ==
@@ -228,7 +231,7 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
                     context,
                     _extraction,
                     interaction.StrategicOverlay,
-                    intelligenceSnapshot, instances);
+                    intelligenceSnapshot, instances, sectorControl);
 
         CombatGroupOperationalSnapshot? combatGroups =
             _extraction is null
@@ -271,7 +274,8 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
         var operationsCauses = _extraction is not null && playerExperience is { IsMatchComplete: false }
             ? OperationsCauseCapture.Capture(context, _extraction, instances) : null;
         var actionableAlerts = _extraction is not null && playerExperience is { } alertExperience
-            ? _alerts.Capture(context, _extraction, alertExperience, cargoFleet, interaction.Notifications).WithCauses(operationsCauses) : null;
+            ? _alerts.Capture(context, _extraction, alertExperience, cargoFleet, interaction.Notifications,
+                alertExperience.IsMatchComplete ? null : _sectorControl.Alert).WithCauses(operationsCauses) : null;
         if (playerExperience is { } currentExperience && actionableAlerts is not null)
         {
             PlayerAlertState currentAlerts = PlayerAlertState.None;
@@ -460,6 +464,8 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
                 ResolveBuildingPresentationState(
                     entities,
                     entity);
+            if (buildingFeature.Building == BuildingIds.WeaponPosition && !buildingFeature.IsConstruction && !buildingFeature.IsDestroyed)
+                buildingFeature = buildingFeature with { AimYawRadians = ResolveAimYaw(entities, entity) };
             InfrastructureFeaturePresentationMetadata infrastructureFeature =
                 ResolveInfrastructurePresentationState(
                     entities,
@@ -571,6 +577,7 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
         QueueProjectileVfx(
             context);
         QueuePooledVfx();
+        QueueSmokeScreens(context.Entities, context.Tick);
         int decalCount = _decals.CopyVisibleTo(_decalScratch, context.Tick, this);
 
         // This fresh array is transferred to the snapshot and never reused.
@@ -1042,7 +1049,7 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
             context.Tick,
             scenario.Simulation.Clock.TicksPerSecond);
         return experience with { Selection = PlayerTacticalProtection.Attach(context.Entities,
-            extraction.Player, experience.Selection, scenario.Battlefield.TacticalAreas) };
+            extraction.Player, experience.Selection, scenario.Services.Cover) };
     }
 
     private BuildingPlacementPreviewReadModel? CapturePlacementPreview(
@@ -1056,6 +1063,8 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
         {
             return null;
         }
+
+        if (request.LineEnd is { } lineEnd) return CaptureLinePreview(context, request, lineEnd);
 
         BuildingPlacementPreview preview =
             _extraction.Scenario.Services.BuildingPlacement.CreatePreview(
@@ -1083,6 +1092,30 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
             request.RequestId,
             context.Tick,
             preview);
+    }
+
+    // Which ground stays connected changes slowly and costs a search over the whole map.
+    private const ulong RouteCheckIntervalTicks = 20;
+    private readonly FortificationRouteCheck _routeCheck = new();
+    private FortificationRouteImpact _routeImpact;
+    private ulong _routeImpactRequest;
+    private ulong _routeImpactTick;
+
+    private BuildingPlacementPreviewReadModel CaptureLinePreview(
+        SimulationContext context, in BuildingPlacementPreviewRequest request, Vector3 end)
+    {
+        MatchRuntime scenario = _extraction!.Scenario;
+        IReadOnlyList<BuildingPlacementPreview> line = scenario.Services.BuildingPlacement.CreateLinePreview(
+            context.Entities, request.Issuer, request.BuildingId, request.RequestedPosition, end, request.Orientation);
+        if (_routeImpactRequest != request.RequestId || context.Tick.Value < _routeImpactTick ||
+            context.Tick.Value >= _routeImpactTick + RouteCheckIntervalTicks)
+        {
+            _routeImpact = _routeCheck.Evaluate(context.Entities, request.Issuer, scenario.GetBase(request.Issuer).CommandCore,
+                scenario.Services.Navigation.World.Grid, scenario.Logistics, line, scenario.Services.BuildingDefinitions[request.BuildingId]);
+            _routeImpactRequest = request.RequestId;
+            _routeImpactTick = context.Tick.Value;
+        }
+        return new(request.RequestId, context.Tick, line[0], line, _routeImpact);
     }
 
     private BuildingConstructionDebugSnapshot? CaptureConstruction(
@@ -1207,7 +1240,16 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
         bool reload = hasWeapon && weapon.ReloadUntilTick > tick;
         return new(true, feature.IsWreck, feature.IsWreck && entities.TryGetComponent(entity, out UnitWreckPresentationIdentity wreck) && _infantryDeaths.Contains(wreck.SourceEntity),
             hasWeapon && (weapon.Target.IsValid || entities.HasComponent<AreaFire>(entity)), reload, reload ? (weapon.ReloadUntilTick.Value - tick.Value) * tickSeconds : 0,
-            _infantryHits.Contains(entity), entities.TryGetComponent(entity, out SuppressionState suppression) && suppression.Level != SuppressionLevel.Normal);
+            _infantryHits.Contains(entity), ResolvePosture(entities, entity));
+    }
+
+    private InfantryPosture ResolvePosture(EntityRegistry entities, EntityId entity)
+    {
+        if (entities.TryGetComponent(entity, out SuppressionState suppression) && suppression.Level != SuppressionLevel.Normal)
+            return suppression.Level == SuppressionLevel.Pinned ? InfantryPosture.Pinned : InfantryPosture.Suppressed;
+        return _extraction is not null && entities.TryGetComponent(entity, out WorldTransform transform) &&
+            _extraction.Scenario.Services.Cover.ProtectionAt(transform.Position).DamageMultiplier < 1
+                ? InfantryPosture.Cover : InfantryPosture.Standing;
     }
 
     private void CaptureWorldAudioEntity(EntityRegistry entities, EntityId entity, Vector3 position,
@@ -1663,6 +1705,21 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
         }
     }
 
+    // The drawn cloud takes its place and size from the simulation, so it shows exactly what blocks the sight.
+    private void QueueSmokeScreens(EntityRegistry entities, SimulationTick tick)
+    {
+        foreach (EntityId entity in entities.Query<SmokeCloud>(QueryIterationOrder.StableByEntityIndex))
+        {
+            SmokeCloud cloud = entities.GetComponent<SmokeCloud>(entity);
+            float radius = cloud.RadiusAt(tick);
+            if (radius <= 0 || !IsPositionVisible(cloud.Center)) continue;
+            Vector3 position = cloud.Center;
+            if (_extraction is not null && _extraction.Scenario.Terrain.TrySampleHeight(position.X, position.Z, out float height)) position.Y = height;
+            QueueVfx(new QueuedVfxInstance(VfxEffectKind.SmokeScreen, new RenderTransform(position, Quaternion.Identity, new Vector3(radius)),
+                ((ulong)entity.Generation << 32) | entity.Index, entity.Generation, true, cloud.CreatedAt.Value));
+        }
+    }
+
     private void QueuePooledVfx()
     {
         ReadOnlySpan<VfxPooledEffect> slots =
@@ -2024,6 +2081,10 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
         string socketName,
         Vector3 fallback)
     {
+        if (socketName == "weapon_muzzle" && entities.TryGetComponent(entity, out CompletedBuilding emplacement) &&
+            emplacement.BuildingId == BuildingIds.WeaponPosition)
+            return ResolveEmplacementMuzzle(entities, entity, fallback);
+
         if (_runtimeAssets is null ||
             !entities.TryGetComponent(
                 entity,
@@ -2105,6 +2166,27 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
 
         return fallback;
     }
+
+    /// <summary>The building mesh carries only its two bearings; the barrel length completes the muzzle.</summary>
+    private Vector3 ResolveEmplacementMuzzle(EntityRegistry entities, EntityId entity, Vector3 fallback)
+    {
+        if (_runtimeAssets is null || !entities.TryGetComponent(entity, out WorldTransform transform) ||
+            !_runtimeAssets.TryGet(AssetId.Parse(BuildingPresentationCatalog.Get(BuildingIds.WeaponPosition).MeshAssetId),
+                out RuntimeAssetRecord? record) || record is null) return fallback;
+        Vector3 turret = default, gun = default;
+        foreach (AssetSocket socket in record.Sockets)
+        {
+            if (socket.Name == "motion_turret") turret = new Vector3(socket.X, socket.Y, socket.Z) * transform.Scale;
+            if (socket.Name == "motion_gun") gun = new Vector3(socket.X, socket.Y, socket.Z) * transform.Scale;
+        }
+        Vector3 barrel = Vector3.Transform(new Vector3(0, 0, WeaponPositionBarrelMeters),
+            Quaternion.CreateFromAxisAngle(Vector3.UnitX, -ResolveAimElevation(entities, entity)));
+        Vector3 local = turret + Vector3.Transform(gun - turret + barrel,
+            Quaternion.CreateFromAxisAngle(Vector3.UnitY, ResolveAimYaw(entities, entity)));
+        return transform.Position + Vector3.Transform(local, transform.Rotation);
+    }
+
+    private const float WeaponPositionBarrelMeters = 3.0f;
 
     private bool IsCombatEffectVisible(
         EntityRegistry entities,

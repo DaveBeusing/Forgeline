@@ -6,7 +6,7 @@ namespace ForgeLine.Presentation;
 
 internal sealed class RuntimeSkinBinding
 {
-    private static readonly string[] Names = ["idle","walk","run","aim","fire","reload","hit","suppression","death"];
+    private static readonly string[] Names = ["idle","walk","run","aim","fire","reload","hit","suppression","death","cover","pinned","crouch_fire","crouch_walk"];
     private readonly BoundClip?[] _clips = new BoundClip?[Names.Length];
     internal RuntimeSkinBinding(RuntimeSkinData data, IEnumerable<RuntimeAnimationData> clips)
     {
@@ -17,7 +17,7 @@ internal sealed class RuntimeSkinBinding
             if (action < 0 || _clips[action] is not null) throw new InvalidDataException("Skin clip names must uniquely identify supported infantry actions.");
             _clips[action] = new(clip, data.Bind(clip));
         }
-        if (_clips.Any(c => c is null)) throw new InvalidDataException("Infantry skins require idle/walk/run/aim/fire/reload/hit/suppression/death clips.");
+        if (_clips.Any(c => c is null)) throw new InvalidDataException($"Infantry skins require the clips {string.Join('/', Names)}.");
     }
     internal RuntimeSkinData Data { get; }
     internal BoundClip Get(InfantryAction action) => (uint)action < _clips.Length ? _clips[(int)action]! : throw new ArgumentOutOfRangeException(nameof(action));
@@ -27,7 +27,9 @@ internal sealed class RuntimeSkinBinding
 /// <summary>Frame-index-owned upload vertices; the D3D12 owner waits for that slot's fence before reuse.</summary>
 internal sealed class SkinFrameCache(IGraphicsDevice graphics) : IDisposable
 {
-    internal const int MaximumVariants = 16, MaximumFrameSlots = 4;
+    /// <summary>Beyond the shared variants, only an action that is not drawn yet in this frame gets a new one.</summary>
+    internal const int MaximumVariants = 24, SharedVariants = 12, MaximumFrameSlots = 4;
+    private const int BlendSteps = 3;
     internal const long MaximumSlotBytes = 16 * 1024 * 1024;
     private readonly Dictionary<int, Slot> _frames = [];
     private Slot? _current;
@@ -35,6 +37,8 @@ internal sealed class SkinFrameCache(IGraphicsDevice graphics) : IDisposable
     private bool _afterShadow;
     public int EvaluatedPoses { get; private set; }
     public int StaticFallbacks { get; private set; }
+    /// <summary>Squads that show the closest drawn phase of their action, because their own found no room.</summary>
+    public int ApproximatedPoses { get; private set; }
     // EvaluatedPoses retains the existing admitted-variant diagnostic contract.
     // These counters distinguish actual CPU deformation and upload work from reuse.
     public int DeformationEvaluations { get; private set; }
@@ -47,7 +51,7 @@ internal sealed class SkinFrameCache(IGraphicsDevice graphics) : IDisposable
         if (!_frames.TryGetValue(frameIndex, out var slot)) { slot = new(); _frames.Add(frameIndex, slot); }
         if (shadow || !_afterShadow || _lastIndex != frameIndex)
         {
-            slot.Lookup.Clear(); slot.Used = 0; EvaluatedPoses = 0; StaticFallbacks = 0;
+            slot.Lookup.Clear(); slot.Used = 0; EvaluatedPoses = 0; StaticFallbacks = 0; ApproximatedPoses = 0;
             DeformationEvaluations = ReusedPoses = ReusedUploads = 0;
         }
         _current = slot; _lastIndex = frameIndex; _afterShadow = shadow;
@@ -57,13 +61,22 @@ internal sealed class SkinFrameCache(IGraphicsDevice graphics) : IDisposable
         variant = -1;
         if (_current is not { } slot || mesh.Skin is not { } binding || !pose.IsSpecified || detail <= 0) return mesh;
         var bound = binding.Get(pose.Action);
-        float time = pose.Loop ? bound.Clip.LoopTime(pose.Phase) : bound.Clip.Duration * (float)Math.Clamp(pose.Phase, 0, 1);
-        int frame = (int)MathF.Floor(time * 24), blend = Math.Clamp((int)MathF.Round(detail * 3), 0, 3);
+        int frame = Frame(bound.Clip, pose.Phase, pose.Loop), blend = Math.Clamp((int)MathF.Round(detail * 3), 0, 3);
         if (blend == 0) return mesh;
-        var key = new Key(binding, meshId, pose.Action, frame, blend);
+        int fromSteps = Math.Clamp((int)MathF.Round((float)pose.FromShare * BlendSteps), 0, BlendSteps - 1);
+        var from = fromSteps > 0 ? binding.Get(pose.From) : null;
+        // The old action is frozen and coarse, so that squads which change together share their variants.
+        int fromFrame = from is null ? 0 : Frame(from.Clip, pose.FromPhase, pose.FromLoop) / 6 * 6;
+        var key = new Key(binding, meshId, pose.Action, frame, blend, from is null ? default : pose.From, fromFrame, fromSteps);
         if (slot.Lookup.TryGetValue(key, out int cached)) { variant = cached; return mesh with { VertexBuffer = slot.Pool[cached].Buffer!, MechanicalParts = null }; }
-        if (slot.Used >= MaximumVariants) { StaticFallbacks++; return mesh; }
         int count = binding.Data.Mesh.Vertices.Count; ulong bytes = checked((ulong)count * RuntimeMeshData.VertexStride);
+        bool full = slot.Used >= MaximumVariants || slot.Used == slot.Pool.Count && slot.Bytes + (long)bytes > MaximumSlotBytes;
+        if (slot.Used >= SharedVariants && FindClosest(slot, key, full) is >= 0 and int closest)
+        {
+            ApproximatedPoses++; variant = closest;
+            return mesh with { VertexBuffer = slot.Pool[closest].Buffer!, MechanicalParts = null };
+        }
+        if (full) { StaticFallbacks++; return mesh; }
         // Only unused entries may move: active batch indices and in-flight frame
         // slots keep their original buffers. Reading another slot's CPU copy is safe.
         for (int index = slot.Used; index < slot.Pool.Count; index++)
@@ -99,7 +112,8 @@ internal sealed class SkinFrameCache(IGraphicsDevice graphics) : IDisposable
         else
         {
             Span<Matrix4x4> palette = stackalloc Matrix4x4[RuntimeSkinData.MaximumJoints];
-            binding.Data.Evaluate(bound.Clip, bound.Nodes, MathF.Min(bound.Clip.Duration, frame / 24f), palette);
+            binding.Data.Evaluate(bound.Clip, bound.Nodes, MathF.Min(bound.Clip.Duration, frame / 24f),
+                from?.Clip, from?.Nodes, from is null ? 0 : MathF.Min(from.Clip.Duration, fromFrame / 24f), fromSteps / (float)BlendSteps, palette);
             binding.Data.Deform(palette, vertices);
             if (blend < 3)
             {
@@ -125,9 +139,31 @@ internal sealed class SkinFrameCache(IGraphicsDevice graphics) : IDisposable
         variant = slot.Used++; slot.Lookup.Add(key, variant); EvaluatedPoses++;
         return mesh with { VertexBuffer = upload.Buffer, MechanicalParts = null };
     }
+    private static int Frame(RuntimeAnimationData clip, double phase, bool loop) =>
+        (int)MathF.Floor((loop ? clip.LoopTime(phase) : clip.Duration * (float)Math.Clamp(phase, 0, 1)) * 24);
+    /// <summary>Finds the drawn pose that looks most like the wanted one. Another action only counts if the squad keeps equally low.</summary>
+    private static int FindClosest(Slot slot, in Key key, bool otherActions)
+    {
+        int closest = -1, distance = int.MaxValue;
+        for (int index = 0; index < slot.Used; index++)
+        {
+            if (slot.Pool[index].Content is not { } drawn || drawn.Binding != key.Binding || drawn.Mesh != key.Mesh || drawn.Action != key.Action &&
+                (!otherActions || Height(drawn.Action) != Height(key.Action))) continue;
+            int difference = (drawn.Action == key.Action ? 0 : 1000) + Math.Abs(drawn.Frame - key.Frame) + 8 * Math.Abs(drawn.FromSteps - key.FromSteps) + 8 * Math.Abs(drawn.Blend - key.Blend);
+            if (difference < distance) (closest, distance) = (index, difference);
+        }
+        return closest;
+    }
+    private static int Height(InfantryAction action) => action switch
+    {
+        InfantryAction.Cover or InfantryAction.CrouchFire or InfantryAction.Suppression or InfantryAction.CrouchWalk => 1,
+        InfantryAction.Pinned => 2,
+        InfantryAction.Death => 3,
+        _ => 0
+    };
     private Upload? FindRetainedPose(in Key key)
     {
-        // At most four frame slots of sixteen variants. Reuse the already bounded
+        // At most four frame slots of twenty-four variants. Reuse the already bounded
         // CPU arrays rather than creating a second, separately growing pose cache.
         foreach (Slot frame in _frames.Values)
             foreach (Upload upload in frame.Pool)
@@ -139,7 +175,8 @@ internal sealed class SkinFrameCache(IGraphicsDevice graphics) : IDisposable
         foreach (var slot in _frames.Values) foreach (var upload in slot.Pool) upload.Buffer?.Dispose();
         _frames.Clear(); _current = null;
     }
-    private readonly record struct Key(RuntimeSkinBinding Binding, AssetId Mesh, InfantryAction Action, int Frame, int Blend);
+    private readonly record struct Key(RuntimeSkinBinding Binding, AssetId Mesh, InfantryAction Action, int Frame, int Blend,
+        InfantryAction From, int FromFrame, int FromSteps);
     private sealed class Slot
     {
         public Dictionary<Key,int> Lookup { get; } = new(MaximumVariants);

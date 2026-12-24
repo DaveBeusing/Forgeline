@@ -12,6 +12,48 @@ public static class ConstructionGrid
         point.Y,
         MathF.Round(point.Z / CellSizeMeters) * CellSizeMeters);
 
+    /// <summary>
+    /// Walls stand on the borders between the 16 m cells of the route search. Units can then stand directly behind
+    /// a wall, and a gap of one segment stays open.
+    /// </summary>
+    public const float WallGridMeters = 16;
+
+    /// <summary>Distance between two segments of a line.</summary>
+    public static float SegmentLength(BuildingDefinition definition)
+    {
+        ArgumentNullException.ThrowIfNull(definition);
+        return MathF.Ceiling(definition.Footprint.Width / CellSizeMeters) * CellSizeMeters;
+    }
+
+    /// <summary>Snaps a building, or a segment of the field defences, to its grid.</summary>
+    public static Vector3 Snap(Vector3 point, BuildingDefinition definition, BuildingOrientation orientation)
+    {
+        ArgumentNullException.ThrowIfNull(definition);
+        if (definition.Fortification == FortificationKind.None) return SnapBuilding(point, definition.Footprint, orientation);
+        if (definition.Fortification == FortificationKind.Wall)
+        {
+            bool alongX = orientation is BuildingOrientation.North or BuildingOrientation.South;
+            return new Vector3(
+                alongX ? SnapCell(point.X, 4) : MathF.Round(point.X / WallGridMeters) * WallGridMeters,
+                point.Y,
+                alongX ? MathF.Round(point.Z / WallGridMeters) * WallGridMeters : SnapCell(point.Z, 4));
+        }
+        var cells = BuildingCells(definition.Footprint, orientation);
+        return new Vector3(SnapCell(point.X, cells.Width), point.Y, SnapCell(point.Z, cells.Depth));
+
+        static float SnapCell(float position, int cells)
+        {
+            float size = cells * CellSizeMeters;
+            return MathF.Floor(position / size) * size + size * 0.5f;
+        }
+    }
+
+    public static bool IsAligned(Vector3 point, BuildingDefinition definition, BuildingOrientation orientation)
+    {
+        Vector3 snapped = Snap(point, definition, orientation);
+        return MathF.Abs(point.X - snapped.X) <= 0.001f && MathF.Abs(point.Z - snapped.Z) <= 0.001f;
+    }
+
     // Physical building dimensions are not resized. Only the logical reservation
     // expands to complete grid cells, centered around the authored building pivot.
     public static (int Width, int Depth) BuildingCells(

@@ -10,8 +10,100 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from asset_contract import read_geometry, game_to_blender, blender_to_game
 from infantry_surface import blender_uv, packed_surface, validate_packed_surface
 
-ACTIONS = ('idle','walk','run','aim','fire','reload','hit','suppression','death')
+ACTIONS = ('idle','walk','run','aim','fire','reload','hit','suppression','death','cover','pinned','crouch_fire','crouch_walk')
 BONES = ('pelvis','spine','head','upperarm_left','forearm_left','upperarm_right','forearm_right','thigh_left','shin_left','thigh_right','shin_right')
+
+
+# Knees and hips of the low poses, in radians: one knee on the ground, and flat on the ground.
+KNEEL = {'thigh_left':-1.35,'shin_left':1.45,'thigh_right':-.05,'shin_right':1.5}
+KNEEL_DROP, PRONE_DROP = -.21, -.42
+
+
+def pose(action, bone_name, member, time):
+    """Local pitch and height of one bone. The four figures of a squad differ in phase, and in low poses also in posture."""
+    offset = member*1.7; wave = math.sin(math.tau*time + offset); phase = wave
+    angle = 0.; displacement = 0.
+    if action in ('walk','run'):
+        gain = .35 if action == 'walk' else .6
+        if bone_name.startswith('thigh'): angle = phase*gain*(1 if bone_name.endswith('left') else -1)
+        if bone_name.startswith('shin'): angle = max(0,phase*(1 if bone_name.endswith('left') else -1))*gain
+        if bone_name == 'pelvis': displacement = abs(phase)*(.012 if action == 'walk' else .025)
+    elif action == 'idle' and bone_name == 'spine': angle = wave*.018
+    elif action == 'aim' and bone_name == 'spine': angle = -.045 + wave*.006
+    elif action == 'fire' and bone_name in ('spine','upperarm_right'): angle = -.11*math.sin(math.pi*min(1,time*3)) if time < 1/3 else 0
+    elif action == 'reload' and bone_name == 'forearm_left': angle = .8*math.sin(math.pi*time)
+    elif action == 'hit' and bone_name == 'spine': angle = .2*math.sin(math.pi*time)
+    elif action == 'death' and bone_name == 'pelvis': angle = min(1,time*1.5)*1.2
+    elif action in ('suppression','cover','crouch_fire'):
+        angle = KNEEL.get(bone_name,0.)
+        if bone_name == 'pelvis': displacement = KNEEL_DROP
+        if action == 'suppression':
+            # Heads down over the weapon.
+            if bone_name == 'spine': angle = .62 + .05*member%.13 + wave*.02
+            elif bone_name == 'head': angle = .35
+        elif action == 'cover':
+            # Low and calm. One figure after the other looks up.
+            look = max(0.,wave)**3
+            if bone_name == 'spine': angle = .30 - .24*look
+            elif bone_name == 'head': angle = .12 - .20*look
+        elif bone_name in ('spine','upperarm_right'):
+            angle = -.09*math.sin(math.pi*min(1,time*3)) if time < 1/3 else 0
+    elif action == 'crouch_walk':
+        side = 1 if bone_name.endswith('left') else -1
+        if bone_name == 'pelvis': displacement = -.075 + abs(phase)*.012
+        elif bone_name.startswith('thigh'): angle = -.55 + phase*.38*side
+        elif bone_name.startswith('shin'): angle = .80 + max(0,phase*side)*.35
+        elif bone_name == 'spine': angle = .55
+        elif bone_name == 'head': angle = -.30
+    elif action == 'pinned':
+        if bone_name == 'pelvis': angle = 1.42 + .02*wave; displacement = PRONE_DROP
+        elif bone_name == 'spine': angle = .06
+        elif bone_name == 'head': angle = -.35 + .25*(member%2)
+        elif bone_name.startswith('upperarm'): angle = -1.35
+        elif bone_name.startswith('shin'): angle = .10 + .12*((member+(bone_name.endswith('left')))%2)
+    return angle, displacement
+
+
+def author_actions(rig):
+    # Keys are pose-bone local rotations; glTF exports absolute joint-local TRS with matching inverse binds.
+    rig.animation_data_create()
+    for track in list(rig.animation_data.nla_tracks): rig.animation_data.nla_tracks.remove(track)
+    rig.animation_data.action = None
+    for action in list(bpy.data.actions): bpy.data.actions.remove(action)
+    for action in ACTIONS:
+        rig.animation_data.action = None
+        for track in rig.animation_data.nla_tracks: track.mute = True
+        for bone in rig.pose.bones: bone.rotation_quaternion = Quaternion(); bone.location = (0,0,0)
+        for frame in range(0,25,3):
+            for member in range(4):
+                for bone_name in BONES:
+                    bone = rig.pose.bones[f'member_{member}_{bone_name}']
+                    angle, displacement = pose(action,bone_name,member,frame/24)
+                    bone.rotation_quaternion = Quaternion((1,0,0),angle); bone.location = (0,displacement,0)
+                    bone.keyframe_insert('rotation_quaternion',frame=frame); bone.keyframe_insert('location',frame=frame)
+        authored = rig.animation_data.action; authored.name = action
+        for layer in authored.layers:
+            for strip in layer.strips:
+                for bag in strip.channelbags:
+                    for curve in bag.fcurves:
+                        for point in curve.keyframe_points: point.interpolation = 'LINEAR'
+        track = rig.animation_data.nla_tracks.new(); track.name = action
+        strip = track.strips.new(action,0,authored); strip.name = action
+        rig.animation_data.action = None
+
+
+def reauthor_family(source, output, family):
+    """Replace only the clips of a committed master. Its geometry, skin weights and materials stay."""
+    bpy.ops.wm.open_mainfile(filepath=str(source/f'units/directorate/authoring/infantry/{family}.blend'),load_ui=False,use_scripts=False)
+    rig = bpy.data.objects['InfantryRig']; obj = bpy.data.objects['Squad']
+    author_actions(rig)
+    for track in rig.animation_data.nla_tracks: track.mute = False
+    rig.animation_data.use_nla = False
+    bpy.context.scene.frame_set(0); bpy.ops.object.select_all(action='DESELECT')
+    rig.select_set(True); obj.select_set(True); bpy.context.view_layer.objects.active = rig
+    bpy.ops.wm.save_as_mainfile(filepath=str(output/f'{family}.blend'),relative_remap=False)
+    export_rig(output/f'{family}.glb')
+    return dict(family=family,bones=len(rig.data.bones),actions=list(ACTIONS))
 
 
 def build_family(source, output, family):
@@ -80,41 +172,7 @@ def build_family(source, output, family):
             parent = bone.replace('shin','thigh'); obj.vertex_groups[f'member_{member}_{bone}'].add([i],.7,'REPLACE'); obj.vertex_groups[f'member_{member}_{parent}'].add([i],.3,'REPLACE')
     modifier = obj.modifiers.new('Infantry skin','ARMATURE'); modifier.object = rig
     scene = bpy.context.scene; scene.render.fps = 24; scene.frame_start = 0; scene.frame_end = 24
-    # Keys are pose-bone local rotations; glTF exports absolute joint-local TRS with matching inverse binds.
-    for action in ACTIONS:
-        rig.animation_data_create()
-        rig.animation_data.action = None
-        for track in rig.animation_data.nla_tracks: track.mute = True
-        for bone in rig.pose.bones: bone.rotation_quaternion = Quaternion(); bone.location = (0,0,0)
-        for frame in range(0,25,3):
-            time = frame/24; wave = math.sin(math.tau*time)
-            for member in range(4):
-                phase = math.sin(math.tau*time + member*.55)
-                for bone_name in BONES:
-                    bone = rig.pose.bones[f'member_{member}_{bone_name}']; angle = 0.; axis = 'X'; displacement = 0.
-                    if action in ('walk','run'):
-                        gain = .35 if action == 'walk' else .6
-                        if bone_name.startswith('thigh'): angle = phase*gain*(1 if bone_name.endswith('left') else -1)
-                        if bone_name.startswith('shin'): angle = max(0,phase*(1 if bone_name.endswith('left') else -1))*gain
-                        if bone_name == 'pelvis': displacement = abs(phase)*(.012 if action == 'walk' else .025)
-                    elif action == 'idle' and bone_name == 'spine': angle = wave*.018
-                    elif action == 'aim' and bone_name == 'spine': angle = -.045 + wave*.006
-                    elif action == 'fire' and bone_name in ('spine','upperarm_right'): angle = -.11*math.sin(math.pi*min(1,time*3)) if time < 1/3 else 0
-                    elif action == 'reload' and bone_name == 'forearm_left': angle = .8*math.sin(math.pi*time)
-                    elif action == 'hit' and bone_name == 'spine': angle = .2*math.sin(math.pi*time)
-                    elif action == 'suppression' and bone_name == 'spine': angle = -.16 + wave*.01
-                    elif action == 'death' and bone_name == 'pelvis': angle = min(1,time*1.5)*1.2
-                    bone.rotation_quaternion = Quaternion((1,0,0),angle); bone.location = (0,displacement,0)
-                    bone.keyframe_insert('rotation_quaternion',frame=frame); bone.keyframe_insert('location',frame=frame)
-        authored = rig.animation_data.action; authored.name = action
-        for layer in authored.layers:
-            for strip in layer.strips:
-                for bag in strip.channelbags:
-                    for curve in bag.fcurves:
-                        for point in curve.keyframe_points: point.interpolation = 'LINEAR'
-        track = rig.animation_data.nla_tracks.new(); track.name = action
-        strip = track.strips.new(action,0,authored); strip.name = action
-        rig.animation_data.action = None
+    author_actions(rig)
     for track in rig.animation_data.nla_tracks: track.mute = False
     rig.animation_data.use_nla = False
     scene.frame_set(0)
@@ -169,7 +227,8 @@ def main():
     parser=argparse.ArgumentParser();parser.add_argument('--request',required=True)
     args=parser.parse_args(sys.argv[sys.argv.index('--')+1:]);request=json.loads(Path(args.request).read_text(encoding='utf-8-sig'))
     source=Path(request['inputRoot']);output=Path(request['outputRoot'])
-    operation = reopen_family if '--reopen' in request.get('arguments',[]) else build_family
+    arguments=request.get('arguments',[])
+    operation = reopen_family if '--reopen' in arguments else reauthor_family if '--reauthor' in arguments else build_family
     reports=[operation(source,output,family) for family in ('rifle_squad','combat_engineer')]
     (output/'rig-report.json').write_text(json.dumps({'blender':bpy.app.version_string,'families':reports},indent=2)+'\n',encoding='utf-8')
 

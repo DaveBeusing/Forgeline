@@ -1,0 +1,141 @@
+{
+  "asset": {
+    "version": "2.0",
+    "generator": "ForgeLine operational building component exporter"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 2736,
+      "uri": "data:application/octet-stream;base64,mpn5vgAAAL9SuB6+mpn5vgAA4L5SuB6+mpn5vgAA4L4zMzO+mpn5vgAAAL8zMzO+mpn5PgAAAL8zMzO+mpn5PgAA4L4zMzO+mpn5PgAA4L5SuB6+mpn5PgAAAL9SuB6+mpn5vgAAAL8zMzO+mpn5PgAAAL8zMzO+mpn5PgAAAL9SuB6+mpn5vgAAAL9SuB6+mpn5vgAA4L5SuB6+mpn5PgAA4L5SuB6+mpn5PgAA4L4zMzO+mpn5vgAA4L4zMzO+mpn5vgAA4L4zMzO+mpn5PgAA4L4zMzO+mpn5PgAAAL8zMzO+mpn5vgAAAL8zMzO+mpn5vgAAAL9SuB6+mpn5PgAAAL9SuB6+mpn5PgAA4L5SuB6+mpn5vgAA4L5SuB6+mpn5vgAAAL8zMzM+mpn5vgAA4L4zMzM+mpn5vgAA4L5SuB4+mpn5vgAAAL9SuB4+mpn5PgAAAL9SuB4+mpn5PgAA4L5SuB4+mpn5PgAA4L4zMzM+mpn5PgAAAL8zMzM+mpn5vgAAAL9SuB4+mpn5PgAAAL9SuB4+mpn5PgAAAL8zMzM+mpn5vgAAAL8zMzM+mpn5vgAA4L4zMzM+mpn5PgAA4L4zMzM+mpn5PgAA4L5SuB4+mpn5vgAA4L5SuB4+mpn5vgAA4L5SuB4+mpn5PgAA4L5SuB4+mpn5PgAAAL9SuB4+mpn5vgAAAL9SuB4+mpn5vgAAAL8zMzM+mpn5PgAAAL8zMzM+mpn5PgAA4L4zMzM+mpn5vgAA4L4zMzM+mpkZPgAAAL8zM/M+mpkZPgAAgL0zM/M+mpkZPgAAgL2amZk+mpkZPgAAAL+amZk+ZmamPgAAAL+amZk+ZmamPgAAgL2amZk+ZmamPgAAgL0zM/M+ZmamPgAAAL8zM/M+mpkZPgAAAL+amZk+ZmamPgAAAL+amZk+ZmamPgAAAL8zM/M+mpkZPgAAAL8zM/M+mpkZPgAAgL0zM/M+ZmamPgAAgL0zM/M+ZmamPgAAgL2amZk+mpkZPgAAgL2amZk+mpkZPgAAgL2amZk+ZmamPgAAgL2amZk+ZmamPgAAAL+amZk+mpkZPgAAAL+amZk+mpkZPgAAAL8zM/M+ZmamPgAAAL8zM/M+ZmamPgAAgL0zM/M+mpkZPgAAgL0zM/M+AACAvwAAAIAAAACAAACAvwAAAIAAAACAAACAvwAAAIAAAACAAACAvwAAAIAAAACAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAgAAAgD8AAACAAAAAgAAAgD8AAACAAAAAgAAAgD8AAACAAAAAgAAAgD8AAACAAAAAgAAAAIAAAIC/AAAAgAAAAIAAAIC/AAAAgAAAAIAAAIC/AAAAgAAAAIAAAIC/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AACAvwAAAIAAAACAAACAvwAAAIAAAACAAACAvwAAAIAAAACAAACAvwAAAIAAAACAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAgAAAgD8AAACAAAAAgAAAgD8AAACAAAAAgAAAgD8AAACAAAAAgAAAgD8AAACAAAAAgAAAAIAAAIC/AAAAgAAAAIAAAIC/AAAAgAAAAIAAAIC/AAAAgAAAAIAAAIC/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AACAvwAAAIAAAACAAACAvwAAAIAAAACAAACAvwAAAIAAAACAAACAvwAAAIAAAACAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAACAPwAAAAAAAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAAAAAgL8AAAAAAAAAgAAAgD8AAACAAAAAgAAAgD8AAACAAAAAgAAAgD8AAACAAAAAgAAAgD8AAACAAAAAgAAAAIAAAIC/AAAAgAAAAIAAAIC/AAAAgAAAAIAAAIC/AAAAgAAAAIAAAIC/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAAAIA/ppsEP6abBD9aZDs/ppsEP1pkOz9aZDs/ppsEP1pkOz+mmwQ/ppsEP1pkOz+mmwQ/WmQ7P1pkOz+mmwQ/WmQ7P6abBD+mmwQ/WmQ7P6abBD9aZDs/WmQ7P6abBD9aZDs/ppsEP6abBD9aZDs/ppsEP1pkOz9aZDs/ppsEP1pkOz+mmwQ/ppsEP1pkOz+mmwQ/WmQ7P1pkOz+mmwQ/WmQ7P6abBD+mmwQ/WmQ7P6abBD9aZDs/WmQ7P6abBD9aZDs/ppsEP6abBD9aZDs/ppsEP1pkOz9aZDs/ppsEP1pkOz+mmwQ/ppsEP1pkOz+mmwQ/WmQ7P1pkOz+mmwQ/WmQ7P6abBD+mmwQ/WmQ7P6abBD9aZDs/WmQ7P6abBD9aZDs/ppsEP6abBD9aZDs/ppsEP1pkOz9aZDs/ppsEP1pkOz+mmwQ/ppsEP1pkOz+mmwQ/WmQ7P1pkOz+mmwQ/WmQ7P6abBD+mmwQ/WmQ7P6abBD9aZDs/WmQ7P6abBD9aZDs/pptEP6abBD9aZHs/ppsEP1pkez9aZDs/pptEP1pkOz+mm0Q/ppsEP1pkez+mmwQ/WmR7P1pkOz+mm0Q/WmQ7P6abRD+mmwQ/WmR7P6abBD9aZHs/WmQ7P6abRD9aZDs/pptEP6abBD9aZHs/ppsEP1pkez9aZDs/pptEP1pkOz+mm0Q/ppsEP1pkez+mmwQ/WmR7P1pkOz+mm0Q/WmQ7P6abRD+mmwQ/WmR7P6abBD9aZHs/WmQ7P6abRD9aZDs/AAAAAAEAAAACAAAAAAAAAAIAAAADAAAABAAAAAUAAAAGAAAABAAAAAYAAAAHAAAACAAAAAkAAAAKAAAACAAAAAoAAAALAAAADAAAAA0AAAAOAAAADAAAAA4AAAAPAAAAEAAAABEAAAASAAAAEAAAABIAAAATAAAAFAAAABUAAAAWAAAAFAAAABYAAAAXAAAAGAAAABkAAAAaAAAAGAAAABoAAAAbAAAAHAAAAB0AAAAeAAAAHAAAAB4AAAAfAAAAIAAAACEAAAAiAAAAIAAAACIAAAAjAAAAJAAAACUAAAAmAAAAJAAAACYAAAAnAAAAKAAAACkAAAAqAAAAKAAAACoAAAArAAAALAAAAC0AAAAuAAAALAAAAC4AAAAvAAAAMAAAADEAAAAyAAAAMAAAADIAAAAzAAAANAAAADUAAAA2AAAANAAAADYAAAA3AAAAOAAAADkAAAA6AAAAOAAAADoAAAA7AAAAPAAAAD0AAAA+AAAAPAAAAD4AAAA/AAAAQAAAAEEAAABCAAAAQAAAAEIAAABDAAAARAAAAEUAAABGAAAARAAAAEYAAABHAAAA"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 864,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 864,
+      "byteLength": 864,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1728,
+      "byteLength": 576,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 2304,
+      "byteLength": 432,
+      "target": 34963
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 72,
+      "type": "VEC3",
+      "min": [
+        -0.48750001192092896,
+        -0.5,
+        -0.17499999701976776
+      ],
+      "max": [
+        0.48750001192092896,
+        -0.0625,
+        0.4749999940395355
+      ]
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 72,
+      "type": "VEC3",
+      "min": [
+        -1.0,
+        -1.0,
+        -1.0
+      ],
+      "max": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 72,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5125,
+      "count": 108,
+      "type": "SCALAR"
+    }
+  ],
+  "meshes": [
+    {
+      "name": "trench_foundation",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "mode": 4
+        }
+      ]
+    }
+  ],
+  "extras": {
+    "componentHierarchy": [
+      {
+        "module": "excavation",
+        "part": "survey_board",
+        "group": "static",
+        "firstIndex": 0,
+        "indexCount": 36
+      },
+      {
+        "module": "excavation",
+        "part": "survey_board_north",
+        "group": "static",
+        "firstIndex": 36,
+        "indexCount": 36
+      },
+      {
+        "module": "excavation",
+        "part": "spoil_heap",
+        "group": "static",
+        "firstIndex": 72,
+        "indexCount": 36
+      }
+    ],
+    "axes": "+Y up, +Z forward",
+    "state": "foundation",
+    "lod": 1
+  }
+}

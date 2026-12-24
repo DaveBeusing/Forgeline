@@ -557,6 +557,8 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             }
         }
 
+        if (overlay?.Sectors is { } sectors) EmitSectors(sectors, view.OverlayMode == StrategicOverlayMode.Front, map, model.WorldBounds, scale, width, height);
+
         _skin.IconClip(map);
         for (int index = 0;
              index < model.Symbols.Count;
@@ -583,7 +585,9 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                     RtsMinimapSymbolKind.Objective or
                     RtsMinimapSymbolKind.AttackNotification
                     ? (_skin.Ready ? 14.0f : 9.0f) * scale
-                    : (_skin.Ready ? 11.0f : 6.0f) * scale;
+                    : symbol.IsFieldWork
+                        ? (_skin.Ready ? 6.0f : 4.0f) * scale
+                        : (_skin.Ready ? 11.0f : 6.0f) * scale;
 
             EmitIcon(
                 symbol.Icon,
@@ -857,7 +861,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             EmitText(
                 RtsStrategicOverlayHudModel.ResolveShortLabel(
                     mode),
-                rect.X + (_skin.Ready ? 2 : 12) * scale,
+                rect.X + (_skin.Ready ? 1 : 12) * scale,
                 rect.Y + (_skin.Ready ? 11 : 5) * scale,
                 rect.Right -
                     1.0f *
@@ -868,7 +872,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                     0.92f,
                     1.0f),
                 scale *
-                    (_skin.Ready ? .8f : .62f),
+                    (_skin.Ready ? .7f : .62f),
                 width,
                 height);
 
@@ -929,9 +933,10 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                     StrategicOverlayMode.Sensors => overlay.Sensors.Count,
                     StrategicOverlayMode.Navigation => overlay.NavigationSectors.Count,
                     StrategicOverlayMode.Power => overlay.PowerEntities.Count,
+                    StrategicOverlayMode.Front => overlay.Sectors?.Sectors.Count ?? 0,
                     _ => overlay.LogisticsNodes.Count + overlay.Supply.Count + overlay.PowerEntities.Count
                 };
-                text.Append(" SAMPLED "); text.Append(count);
+                text.Append(mode == StrategicOverlayMode.Front ? " SECTORS " : " SAMPLED "); text.Append(count);
                 if (overlay.LogisticsCapacity is { } capacity && (capacity.Omitted > 0 || capacity.ScanLimited)) text.Append(" +LIMIT");
             }
         }
@@ -1289,14 +1294,14 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         Vector4 rail = placement.State switch
         {
             PlacementContextState.Invalid => GameplayHudVisualStyle.Critical,
-            PlacementContextState.MissingMaterials or PlacementContextState.Stale => GameplayHudVisualStyle.Warning,
+            PlacementContextState.MissingMaterials or PlacementContextState.Stale or PlacementContextState.Warning => GameplayHudVisualStyle.Warning,
             PlacementContextState.Valid => GameplayHudVisualStyle.Focus,
             _ => GameplayHudVisualStyle.Border
         };
         rail.W *= opacity;
         EmitQuad(bounds.X, bounds.Y, 3 * scale, bounds.Height, rail, width, height);
         float iconSize = font;
-        EmitIcon(placement.State is PlacementContextState.Invalid or PlacementContextState.MissingMaterials
+        EmitIcon(placement.State is PlacementContextState.Invalid or PlacementContextState.MissingMaterials or PlacementContextState.Warning
             ? RtsUiIcon.StatusAlert : RtsUiIcon.CommandBuild, bounds.X + padding,
             bounds.Y + (bounds.Height - iconSize) * .5f, iconSize, width, height, opacity);
         Span<char> buffer = stackalloc char[512];

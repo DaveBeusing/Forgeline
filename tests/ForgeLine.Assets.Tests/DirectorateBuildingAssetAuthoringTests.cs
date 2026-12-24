@@ -21,7 +21,10 @@ public sealed class DirectorateBuildingAssetAuthoringTests
         "logistics_hub",
         "ammunition_plant",
         "barracks",
-        "radar"
+        "radar",
+        "trench",
+        "barrier_wall",
+        "weapon_position"
     ];
 
     [Fact]
@@ -86,7 +89,7 @@ public sealed class DirectorateBuildingAssetAuthoringTests
             RuntimeMeshData ReadCommandMesh(string suffix) => RuntimeMeshData.FromPayload(
                 catalog.Read(AssetId.Parse("building.directorate.command_core" + suffix)).Payload);
 
-            foreach (string family in new[] { "vehicle_factory", "power_plant", "barracks", "radar" })
+            foreach (string family in new[] { "vehicle_factory", "power_plant", "barracks", "radar", "trench", "barrier_wall", "weapon_position" })
             {
                 string id = "building.directorate." + family;
                 RuntimeMeshData Read(string suffix) => RuntimeMeshData.FromPayload(catalog.Read(AssetId.Parse(id + suffix)).Payload);
@@ -124,6 +127,17 @@ public sealed class DirectorateBuildingAssetAuthoringTests
                 }
                 if (family == "radar")
                     Assert.Contains(primary.MechanicalParts, p => p.Motion == MechanicalMotionKind.Radar);
+                if (family == "weapon_position")
+                {
+                    int turret = primary.MechanicalParts.ToList().FindIndex(p => p.Motion == MechanicalMotionKind.TurretYaw);
+                    MechanicalMeshPart gun = Assert.Single(primary.MechanicalParts, p => p.Motion == MechanicalMotionKind.Cannon);
+                    // The gun lifts on the turntable, and the turntable turns above the ring of gabions.
+                    Assert.Equal(turret, gun.Parent);
+                    Assert.All(Vertices(gun), v => Assert.InRange((v.Y + .5f) * 3, 1.5f, 2.6f));
+                    Assert.Equal(3, Vertices(gun).Max(v => v.Z) * 6.9f, precision: 3);
+                    IEnumerable<RuntimeMeshVertex> Vertices(MechanicalMeshPart part) =>
+                        lods[0].Indices.Skip(part.FirstIndex).Take(part.IndexCount).Select(index => lods[0].Vertices[(int)index]);
+                }
                 if (family == "power_plant")
                     Assert.Contains(primary.MechanicalParts, p => p.Motion == MechanicalMotionKind.Fan);
                 Assert.Empty(catalog.Get(AssetId.Parse(id + ".lod1")).MechanicalParts);

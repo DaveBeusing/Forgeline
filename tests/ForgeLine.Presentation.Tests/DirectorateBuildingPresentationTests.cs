@@ -88,7 +88,10 @@ public sealed class DirectorateBuildingPresentationTests
             BuildingIds.LogisticsHub,
             BuildingIds.AmmunitionPlant,
             BuildingIds.Barracks,
-            BuildingIds.Radar
+            BuildingIds.Radar,
+            BuildingIds.Trench,
+            BuildingIds.BarrierWall,
+            BuildingIds.WeaponPosition
         ];
 
         foreach (BuildingId building in

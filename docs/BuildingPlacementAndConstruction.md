@@ -19,6 +19,10 @@
 - [Construction diagnostics](#construction-diagnostics)
 - [Extractor placement](#extractor-placement)
 - [Tests and invariants](#tests-and-invariants)
+- [Field defences](#field-defences)
+  - [Drawing a line](#drawing-a-line)
+  - [Walls and routes](#walls-and-routes)
+  - [Limits and cost](#limits-and-cost)
 - [Current boundaries](#current-boundaries)
 - [Player action boundary](#player-action-boundary)
 - [Production presentation boundary](#production-presentation-boundary)
@@ -80,8 +84,11 @@ The current durability values are shared by normal construction and starting bui
 | Barracks | 800 | 0 |
 | Vehicle Factory | 1,100 | 0 |
 | Radar | 500 | 0 |
+| Trench | 300 | 0 |
+| Barrier Wall | 800 | 0 |
+| Weapon Position | 700 | 0 |
 
-All thirteen current definitions leave `ArmorProfileId` unspecified and retain the existing unarmored damage resolution. A content definition can declare an armor profile without changing the construction or damage pipeline.
+All sixteen current definitions leave `ArmorProfileId` unspecified and retain the existing unarmored damage resolution. A content definition can declare an armor profile without changing the construction or damage pipeline.
 
 ## Placement grid and visible access
 
@@ -345,14 +352,56 @@ The critical invariants are:
 - capability activation occurs once;
 - construction remains runnable without graphics, audio, UI, or a window.
 
+## Field defences
+
+The build menu offers three field defences.
+
+| Structure | Cost | Build time | Effect |
+| --- | --- | --- | --- |
+| Trench, 8 m × 4 m | free | 10 s | Infantry inside takes 40% less direct damage and suppression. Everyone can walk and drive across it. |
+| Barrier Wall, 14.9 m × 2.9 m | 20 Steel | 10 s | Closes the way for all ground units. It does not stop shots. |
+| Weapon Position, 6.9 m × 6.9 m | 60 Steel, 40 Ammunition | 15 s | An autocannon that turns by itself. Its magazine holds 120 rounds and starts with 40. |
+
+A field defence can stand in the own building areas or within 60 m of an own armed unit, but never in the base of another player. A Weapon Position takes ammunition from the same suppliers as units: a Command Core or Supply Depot in range, or a Supply Truck. Without a supplier it falls silent when the magazine is empty. Its fire policy is the same as for units.
+
+Weapons ignore trenches and walls until the player gives an explicit attack order. A group order does not pick them either. A damaged field defence follows the same rules as any other building: it can be demolished for a refund, but not repaired.
+
+### Drawing a line
+
+Press the left button, drag and release. The line runs along the longer axis and has up to 16 segments. Every segment is checked on its own, so one blocked place leaves a gap instead of stopping the line. The status line names the number of segments and the total cost. Only segments that the Command Core can pay for are requested, starting at the first point. The first `Esc` or right click drops the line, the second one puts the tool away. The tool stays active after a line, so the next one can follow at once.
+
+![Two wall segments are being drawn between two trenches](evidence/fortifications/line-preview.jpg)
+
+### Walls and routes
+
+Navigation cells are 16 m wide in a match. A wall that blocked its whole cell could not protect anyone, so walls snap to the border between two cells and close only that border. `NavigationBarriers` holds the closed borders, and the route search, local search, vehicle routing and spawn search ask it before every step. The Validation profile uses 32 m cells. A wall that does not stand on a border there blocks its cells.
+
+Before a line is built, `FortificationRouteCheck` compares the ground that can be reached from the Command Core with and without it, for vehicles and for infantry. The status line warns when the line cuts off own units, cuts off buildings with a loading dock or crosses an own supply road. The warning does not forbid the line. It looks only at own units and buildings and therefore says nothing about the enemy. A single Weapon Position is checked the same way.
+
+A closed wall never leaves a unit without an answer. Its route fails with a reason, and a gap or a demolished segment opens the way again. The computer opponent [breaks through](SkirmishOpponent.md#field-defences-in-the-way).
+
+### Limits and cost
+
+A player can own 128 field defences of all kinds, including those under construction. `FortificationBenchmarks` measures Central Divide with the settings of a match in a Linux container:
+
+| Work | When | No walls | 256 walls |
+| --- | --- | ---: | ---: |
+| Rebuild the navigation data | once in a tick in which any building appears or disappears | 7.0 ms | 7.0 ms |
+| Check a line of 16 segments | every tick while a line is drawn | 0.04 ms | 0.04 ms |
+| Check the routes for that line | when the line changes, and once a second | 2.1 ms | 1.9 ms |
+
+The rebuild cost is the same as for every other building. Walls that finish in the same tick share one rebuild.
+
+```powershell
+dotnet run --project benchmarks/ForgeLine.Navigation.Benchmarks --configuration Release -- --filter "*Fortification*"
+```
+
 ## Current boundaries
 
 This slice intentionally does not implement:
 
 - builder-unit animation or pathing;
-- walls;
 - roads or rail construction;
-- defensive structures;
 - building repair or automatic rebuilding;
 - blueprint copy/paste;
 - terrain deformation;

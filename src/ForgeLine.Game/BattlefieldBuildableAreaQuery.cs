@@ -17,6 +17,18 @@ public sealed class BattlefieldBuildableAreaQuery : IBuildableAreaQuery
             throw new ArgumentNullException(nameof(battlefield));
     }
 
+    public bool IsInForeignBase(
+        PlayerId issuer,
+        in AxisAlignedBounds footprintBounds)
+    {
+        foreach (BattlefieldStartPosition start in _battlefield.Starts)
+            if (start.Player != issuer &&
+                footprintBounds.Maximum.X >= start.BuildArea.Minimum.X && footprintBounds.Minimum.X <= start.BuildArea.Maximum.X &&
+                footprintBounds.Maximum.Z >= start.BuildArea.Minimum.Z && footprintBounds.Minimum.Z <= start.BuildArea.Maximum.Z)
+                return true;
+        return false;
+    }
+
     public bool IsBuildable(
         PlayerId issuer,
         in AxisAlignedBounds footprintBounds)

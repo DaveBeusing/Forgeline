@@ -71,7 +71,8 @@ public sealed class TacticalAreaSet
         position.X >= bounds.Minimum.X && position.X <= bounds.Maximum.X &&
         position.Z >= bounds.Minimum.Z && position.Z <= bounds.Maximum.Z;
 
-    private static bool Intersects(AxisAlignedBounds bounds, Vector3 start, Vector3 end)
+    /// <summary>Whether a line touches the area, seen from above.</summary>
+    public static bool Intersects(AxisAlignedBounds bounds, Vector3 start, Vector3 end)
     {
         float low = 0, high = 1;
         return Clip(start.X, end.X - start.X, bounds.Minimum.X, bounds.Maximum.X, ref low, ref high) &&

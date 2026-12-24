@@ -114,6 +114,7 @@ internal sealed partial class LogisticsNavigationCoordinator
             { complete = false; break; }
             var transform = context.Entities.GetComponent<WorldTransform>(entity);
             var presence = context.Entities.GetComponent<SpatialPresence>(entity);
+            if (presence.Metadata.Mobility == SpatialMobility.Passable) continue;
             // Recapture from current components after legacy movement, never certify an old spatial entry.
             if (!NavigationMotionCapture.TryCaptureBody(context.Entities, presence.CreateEntry(entity, transform), out var body))
             { complete = false; continue; }

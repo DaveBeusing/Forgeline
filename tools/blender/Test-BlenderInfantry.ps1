@@ -10,7 +10,7 @@ if (-not ($root+[IO.Path]::DirectorySeparatorChar).StartsWith($allowed,[StringCo
 if(Test-Path -LiteralPath $root){throw 'Use a fresh evidence directory.'}
 $compiler=[IO.Path]::GetFullPath($CompilerPath,$repo)
 New-Item -ItemType Directory -Path $root | Out-Null
-$actions=@('idle','walk','run','aim','fire','reload','hit','suppression','death')
+$actions=@('idle','walk','run','aim','fire','reload','hit','suppression','death','cover','pinned','crouch_fire','crouch_walk')
 $results=@()
 foreach($run in @('committed','export-a','export-b','edited')) {
     if($run -in @('export-a','export-b')) {

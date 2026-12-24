@@ -1,3 +1,4 @@
+using System.Numerics;
 using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Economy;
@@ -11,21 +12,26 @@ public enum AlertSeverity : byte { Information, Warning, Critical }
 public readonly record struct AlertIdentity(SimulationSessionId Session, PlayerAlertState Kind, SimulationTick Started, PlayerId Player = default, ulong Cause = 0);
 public readonly record struct ActionableAlert(AlertIdentity Identity, AlertSeverity Severity, EntityId Target,
     string Label, OperationsCategory Operations, RtsUiIcon Icon,
-    CargoFleetCapacityObservation? Fleet = null);
+    CargoFleetCapacityObservation? Fleet = null)
+{
+    /// <summary>The place for FOCUS when the alert is about an area and not about one entity.</summary>
+    public Vector3? Position { get; init; }
+    public bool CanFocus => Target.IsValid || Position.HasValue;
+}
 
 /// <summary>Current conditions only; immutable, bounded and authorized at the completed tick.</summary>
 public enum AlertChangeKind : byte { Started, CauseChanged, Resolved }
 public readonly record struct AlertChange(AlertIdentity Identity, AlertChangeKind Kind, SimulationTick Tick);
 /// <summary>Adapter input must contain only current, player-authorized completed-tick facts.</summary>
-public readonly record struct AlertObservation(PlayerAlertState Kind, ulong Cause, string Label);
+public readonly record struct AlertObservation(PlayerAlertState Kind, ulong Cause, string Label, Vector3? Position = null);
 
 public sealed class ActionableAlertSnapshot
 {
     public ActionableAlertSnapshot(SimulationSessionId session, SimulationTick tick, PlayerId player, IReadOnlyList<ActionableAlert> alerts, IReadOnlyList<AlertChange>? changes = null, NotificationPreferences? preferences = null)
     {
         Session = session; Tick = tick; Player = player;
-        Alerts = Array.AsReadOnly(alerts.Take(8).ToArray());
-        Changes = Array.AsReadOnly((changes ?? []).Take(8).ToArray());
+        Alerts = Array.AsReadOnly(alerts.Take(AlertLifecycleTracker.Categories).ToArray());
+        Changes = Array.AsReadOnly((changes ?? []).Take(AlertLifecycleTracker.Categories).ToArray());
         Preferences = preferences ?? NotificationPreferences.Default;
     }
     public SimulationSessionId Session { get; }
@@ -50,13 +56,14 @@ public sealed class ActionableAlertSnapshot
         alerts.Player == experience.Player ? alerts : null;
 }
 
-/// <summary>Eight live categories and tick-based attention transitions; no persistent incident log.</summary>
+/// <summary>Nine live categories and tick-based attention transitions; no persistent incident log.</summary>
 public sealed class AlertLifecycleTracker
 {
-    private readonly SimulationTick[] _started = new SimulationTick[8], _lastSeen = new SimulationTick[8], _resolvedAt = new SimulationTick[8];
-    private readonly bool[] _active = new bool[8], _known = new bool[8], _resolved = new bool[8];
-    private readonly ulong[] _causes = new ulong[8];
-    private readonly AlertObservation[] _observations = new AlertObservation[4];
+    public const int Categories = 9;
+    private readonly SimulationTick[] _started = new SimulationTick[Categories], _lastSeen = new SimulationTick[Categories], _resolvedAt = new SimulationTick[Categories];
+    private readonly bool[] _active = new bool[Categories], _known = new bool[Categories], _resolved = new bool[Categories];
+    private readonly ulong[] _causes = new ulong[Categories];
+    private readonly AlertObservation[] _observations = new AlertObservation[5];
     private SimulationSessionId _session;
     private PlayerId _player;
     private SimulationTick _tick, _producerTick;
@@ -72,6 +79,7 @@ public sealed class AlertLifecycleTracker
         2 => PlayerAlertState.SupplyCritical, 3 => PlayerAlertState.ProductionBlocked,
         4 => PlayerAlertState.LowPower, 5 => PlayerAlertState.CargoFleetShortage,
         6 => PlayerAlertState.CommandCoreUnderAttack, 7 => PlayerAlertState.WorkCompleted,
+        8 => PlayerAlertState.SectorEndangered,
         _ => PlayerAlertState.None
     };
     public static AlertSeverity Severity(PlayerAlertState kind) => kind switch
@@ -98,17 +106,22 @@ public sealed class AlertLifecycleTracker
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(ticksPerSecond, 1);
         Prepare(session, experience.Player, experience.Tick);
-        var alerts = new List<ActionableAlert>(8);
-        var changes = new List<AlertChange>(8);
+        var alerts = new List<ActionableAlert>(Categories);
+        var changes = new List<AlertChange>(Categories);
         ulong recovery = 3UL * (ulong)ticksPerSecond, cooldown = 5UL * (ulong)ticksPerSecond;
-        for (int i = 0; i < 8; i++)
+        for (int i = 0; i < Categories; i++)
         {
             var kind = Kind(i);
             bool active = (experience.Alerts & kind) != 0;
             ulong cause = 0;
             string label = Label(kind);
-            for (int item = 0; item < Math.Min(8, observations.Length); item++)
-                if (observations[item].Kind == kind) { cause = observations[item].Cause; label = observations[item].Label; break; }
+            Vector3? position = null;
+            for (int item = 0; item < Math.Min(Categories, observations.Length); item++)
+                if (observations[item].Kind == kind)
+                {
+                    cause = observations[item].Cause; label = observations[item].Label; position = observations[item].Position;
+                    break;
+                }
             if (active)
             {
                 bool changedCause = _known[i] && cause != _causes[i];
@@ -124,7 +137,7 @@ public sealed class AlertLifecycleTracker
                 _known[i] = true; _causes[i] = cause; _lastSeen[i] = experience.Tick; _resolved[i] = false;
                 alerts.Add(new(new(session, kind, _started[i], experience.Player, cause), Severity(kind),
                     targets.Length > i ? targets[i] : default, label, Category(kind), Icon(kind),
-                    kind == PlayerAlertState.CargoFleetShortage ? fleet : null));
+                    kind == PlayerAlertState.CargoFleetShortage ? fleet : null) { Position = position });
             }
             else if (_known[i] && !_resolved[i] && experience.Tick.Value - _lastSeen[i].Value >= recovery)
             {
@@ -144,6 +157,7 @@ public sealed class AlertLifecycleTracker
         PlayerAlertState.SupplyCritical => "SUPPLY CRITICAL",
         PlayerAlertState.ProductionBlocked => "PRODUCTION BLOCKED",
         PlayerAlertState.CargoFleetShortage => "INSUFFICIENT CARGO TRANSPORT CAPACITY",
+        PlayerAlertState.SectorEndangered => "SECTOR ENDANGERED",
         _ => "POWER CONSTRAINED"
     };
     public static OperationsCategory Category(PlayerAlertState kind) => kind switch
@@ -167,12 +181,13 @@ public sealed class AlertLifecycleTracker
     };
 
     internal ActionableAlertSnapshot Capture(SimulationContext context, PresentationExtractionContext extraction,
-        in PlayerExperienceSnapshot experience, CargoFleetCapacityObservation? fleet = null, NotificationPreferences? preferences = null)
+        in PlayerExperienceSnapshot experience, CargoFleetCapacityObservation? fleet = null, NotificationPreferences? preferences = null,
+        SectorAlert? sector = null)
     {
         var session = extraction.Scenario.Simulation.SessionId;
         Prepare(session, experience.Player, context.Tick);
         int rate = extraction.Scenario.Simulation.Clock.TicksPerSecond;
-        Span<EntityId> targets = stackalloc EntityId[8];
+        Span<EntityId> targets = stackalloc EntityId[Categories];
         targets.Clear();
         ulong productionCause = 0, powerCause = 0, supplyCause = 0;
         foreach (var entity in context.Entities.Query<ControllableEntity>(QueryIterationOrder.StableByEntityIndex))
@@ -209,6 +224,12 @@ public sealed class AlertLifecycleTracker
         observations[1] = new(PlayerAlertState.LowPower, powerCause, powerCause == 1 ? "POWER BROWNOUT" : powerCause == 2 ? "POWER OFFLINE" : "POWER CONSTRAINED / MULTIPLE STATES");
         observations[2] = new(PlayerAlertState.SupplyCritical, supplyCause, supplyCause == 2 ? "SUPPLY CRITICAL / UNSUPPLIED" : "SUPPLY CRITICAL");
         observations[3] = new(PlayerAlertState.WorkCompleted, _completionCause, _completionLabel);
+        observations[4] = default;
+        if (sector is { } endangered)
+        {
+            effective = effective with { Alerts = effective.Alerts | PlayerAlertState.SectorEndangered };
+            observations[4] = new(PlayerAlertState.SectorEndangered, endangered.Cause, endangered.Label, endangered.Position);
+        }
         return Capture(session, effective, targets, fleet, observations, rate, preferences);
     }
     internal PlayerExperienceSnapshot AdaptEvents(SimulationSessionId session, in PlayerExperienceSnapshot experience,

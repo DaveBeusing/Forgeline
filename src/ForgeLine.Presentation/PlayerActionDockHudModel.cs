@@ -53,7 +53,9 @@ internal static class PlayerActionDockHudModel
             2 => "Stop", 3 => "Hold", 4 => compact ? "Ret" : "Retreat",
             5 => "Fire", 6 => "Cease", 7 => compact ? "Rcv" : "Recover",
             8 => "Hold fire", 9 => "Retaliate",
-            10 => "Free fire", 11 => compact ? "Supp" : "Suppress", _ => ""
+            10 => "Free fire", 11 => compact ? "Supp" : "Suppress",
+            12 => "Cover", 13 => "Stay put",
+            14 => "Smoke", 15 => compact ? "Smk ret" : "Smoke retreat", 16 => compact ? "Smk fire" : "Smoke rounds", _ => ""
         };
     }
 
@@ -349,6 +351,11 @@ internal static class PlayerActionDockHudModel
                     9 => "RETURN FIRE",
                     10 => "FIRE AT WILL",
                     11 => "SUPPRESS AREA",
+                    12 => "USE COVER",
+                    13 => "HOLD EXACT POSITION",
+                    14 => "LAUNCH SMOKE",
+                    15 => "RETREAT WITH SMOKE",
+                    16 => "SMOKE FIRE MISSION",
                     _ =>
                         string.Empty
                 };
@@ -862,6 +869,16 @@ internal static class PlayerActionDockHudModel
                 "NO BUILD AREA",
             BuildingPlacementFailureReason.ResourceDepositRequired =>
                 "DEPOSIT REQUIRED",
+            BuildingPlacementFailureReason.LoadingCorridorUnavailable =>
+                "LOADING LANE BLOCKED",
+            BuildingPlacementFailureReason.GridAlignmentRequired =>
+                "OFF GRID",
+            BuildingPlacementFailureReason.ServiceLaneUnavailable =>
+                "TOO CLOSE TO A BUILDING",
+            BuildingPlacementFailureReason.FortificationLimitReached =>
+                "FIELD DEFENCE LIMIT REACHED",
+            BuildingPlacementFailureReason.TroopsRequired =>
+                "OWN TROOPS REQUIRED NEARBY",
             _ =>
                 "INVALID"
         };
@@ -967,6 +984,8 @@ internal static class PlayerActionDockHudModel
                     "NO RECOVERY",
                 PlayerTacticalActionFailureReason.NoSuppressiveWeapon =>
                     "NO SUPPRESSIVE WEAPON",
+                PlayerTacticalActionFailureReason.NoSmoke =>
+                    "NO SMOKE CHARGES",
                 _ =>
                     "TACTICAL REJECTED"
             };
@@ -1319,7 +1338,7 @@ internal static class PlayerActionDockHudModel
                 "NO ELIGIBLE UNITS");
         }
 
-        if (index is 8 or 9 or 10 && tactical.RequestedSelectionCount > 1024)
+        if (index is 8 or 9 or 10 or 12 or 13 && tactical.RequestedSelectionCount > 1024)
             return PlayerActionDockItemState.Disabled("SELECTION LIMIT 1024");
 
         if (index is 8 or 9 or 10 && tactical.FirePolicyEligibleCount == 0)
@@ -1327,6 +1346,12 @@ internal static class PlayerActionDockHudModel
 
         if (index == 11 && tactical.SuppressiveCount == 0)
             return PlayerActionDockItemState.Disabled("NO SUPPRESSIVE WEAPON");
+
+        if (index is 12 or 13 && tactical.CoverEligibleCount == 0)
+            return PlayerActionDockItemState.Disabled("NO INFANTRY");
+
+        if (index is 14 or 15 && tactical.SmokeReadyCount == 0)
+            return PlayerActionDockItemState.Disabled(tactical.SmokeLauncherCount == 0 ? "NO SMOKE LAUNCHER" : "SMOKE EMPTY / RESUPPLY");
 
         if (index == 0 &&
             tactical.Targets.Count == 0)

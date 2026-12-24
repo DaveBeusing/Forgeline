@@ -20,7 +20,12 @@ public enum PlayerTacticalActionOperation : byte
     HoldFire = 10,
     ReturnFire = 11,
     FireAtWill = 12,
-    SuppressArea = 13
+    SuppressArea = 13,
+    UseCover = 14,
+    StayInPlace = 15,
+    RetreatWithSmoke = 16,
+    LaunchSmoke = 17,
+    FireSmokeMission = 18
 }
 
 public enum PlayerTacticalActionFailureReason : byte
@@ -36,7 +41,8 @@ public enum PlayerTacticalActionFailureReason : byte
     ArtilleryTargetUnavailable = 8,
     ArtilleryOutOfRange = 9,
     NoRecoveryProvider = 10,
-    NoSuppressiveWeapon = 11
+    NoSuppressiveWeapon = 11,
+    NoSmoke = 12
 }
 
 public sealed class PlayerTacticalActionCommand : ISimulationCommand
@@ -86,6 +92,8 @@ public sealed class PlayerTacticalActionCommand : ISimulationCommand
                 PlayerTacticalActionOperation.AttackMove or
                 PlayerTacticalActionOperation.Retreat or
                 PlayerTacticalActionOperation.SuppressArea or
+                PlayerTacticalActionOperation.RetreatWithSmoke or
+                PlayerTacticalActionOperation.FireSmokeMission or
                 PlayerTacticalActionOperation.FireMissionCoordinate)
         {
             TacticalCommandUtilities.ValidatePosition(
@@ -111,6 +119,7 @@ public sealed class PlayerTacticalActionCommand : ISimulationCommand
 
         if (operation is
                 PlayerTacticalActionOperation.FireMissionCoordinate or
+                PlayerTacticalActionOperation.FireSmokeMission or
                 PlayerTacticalActionOperation.FireMissionContact)
         {
             ArgumentOutOfRangeException.ThrowIfLessThan(
@@ -390,6 +399,70 @@ public sealed class PlayerTacticalActionCommand : ISimulationCommand
             issuer, units, default, default, default, FormationTemplate.Compact, 0, tick,
             intelligence, weapons, artilleryWeapons);
 
+    /// <summary>The same as Retreat, and vehicles first put smoke between them and the enemy.</summary>
+    public static PlayerTacticalActionCommand RetreatWithSmoke(PlayerId issuer, ReadOnlySpan<EntityId> units,
+        Vector3 destination, SimulationTick tick, FormationTemplate formation, FactionIntelligenceStore intelligence,
+        WeaponCatalog weapons, ArtilleryWeaponCatalog artilleryWeapons) =>
+        new(PlayerTacticalActionOperation.RetreatWithSmoke, issuer, units, default, destination, default,
+            formation, 0, tick, intelligence, weapons, artilleryWeapons);
+
+    public static PlayerTacticalActionCommand LaunchSmoke(PlayerId issuer, ReadOnlySpan<EntityId> units,
+        SimulationTick tick, FactionIntelligenceStore intelligence, WeaponCatalog weapons, ArtilleryWeaponCatalog artilleryWeapons) =>
+        new(PlayerTacticalActionOperation.LaunchSmoke, issuer, units, default, default, default,
+            FormationTemplate.Compact, 0, tick, intelligence, weapons, artilleryWeapons);
+
+    public static PlayerTacticalActionCommand FireSmokeMission(PlayerId issuer, ReadOnlySpan<EntityId> artillery,
+        Vector3 coordinate, int requestedRounds, SimulationTick tick, FactionIntelligenceStore intelligence,
+        WeaponCatalog weapons, ArtilleryWeaponCatalog artilleryWeapons) =>
+        new(PlayerTacticalActionOperation.FireSmokeMission, issuer, artillery, default, coordinate, default,
+            FormationTemplate.Compact, requestedRounds, tick, intelligence, weapons, artilleryWeapons);
+
+    // Toward the nearest enemy the player knows about. Without one, behind a retreating unit or ahead of a standing one.
+    private int LaunchSmoke(SimulationContext context, Vector3? retreatTarget)
+    {
+        IReadOnlyList<IntelligenceContact> contacts = TryResolveIssuerFaction(out FactionId faction)
+            ? _intelligence.Capture(faction).Contacts : [];
+        int launched = 0;
+        foreach (EntityId unit in TacticalCommandUtilities.FilterOwnedCombatUnits(context, Issuer, _units, out _))
+        {
+            Vector3 position = context.Entities.GetComponent<WorldTransform>(unit).Position;
+            Vector3 fallback = retreatTarget is { } target ? position - target : Vector3.Zero;
+            if (SmokeLauncher.TryLaunch(context, unit, SmokeLauncher.TowardEnemy(contacts, position, fallback))) launched++;
+        }
+        return launched;
+    }
+
+    private void AcceptSmoke(int launched)
+    {
+        AcceptedTargetCount = launched;
+        RejectedTargetCount = _units.Length - launched;
+        if (launched == 0) FailureReason = PlayerTacticalActionFailureReason.NoSmoke;
+    }
+
+    public static PlayerTacticalActionCommand SetCoverUse(PlayerId issuer, ReadOnlySpan<EntityId> units,
+        bool useCover, SimulationTick tick, FactionIntelligenceStore intelligence,
+        WeaponCatalog weapons, ArtilleryWeaponCatalog artilleryWeapons) =>
+        new(useCover ? PlayerTacticalActionOperation.UseCover : PlayerTacticalActionOperation.StayInPlace,
+            issuer, units, default, default, default, FormationTemplate.Compact, 0, tick,
+            intelligence, weapons, artilleryWeapons);
+
+    private void ExecuteCoverUse(SimulationContext context)
+    {
+        foreach (EntityId unit in TacticalCommandUtilities.FilterOwnedCombatUnits(context, Issuer, _units, out _))
+        {
+            if (!context.Entities.HasComponent<SuppressionProfile>(unit)) continue;
+            TacticalCommandUtilities.RemoveIfPresent<StayInPlace>(context, unit);
+            if (Operation == PlayerTacticalActionOperation.StayInPlace)
+            {
+                InfantryCoverSystem.Cancel(context, unit);
+                context.Entities.AddComponent(unit, new StayInPlace(context.Tick));
+            }
+            AcceptedTargetCount++;
+        }
+        RejectedTargetCount = _units.Length - AcceptedTargetCount;
+        if (AcceptedTargetCount == 0) FailureReason = PlayerTacticalActionFailureReason.NoEligibleUnits;
+    }
+
     private void ExecuteFirePolicy(SimulationContext context)
     {
         FirePolicy policy = Operation switch { PlayerTacticalActionOperation.HoldFire => FirePolicy.HoldFire,
@@ -430,6 +503,13 @@ public sealed class PlayerTacticalActionCommand : ISimulationCommand
             case PlayerTacticalActionOperation.FireAtWill:
                 ExecuteFirePolicy(context);
                 break;
+            case PlayerTacticalActionOperation.LaunchSmoke:
+                AcceptSmoke(LaunchSmoke(context, retreatTarget: null));
+                break;
+            case PlayerTacticalActionOperation.UseCover:
+            case PlayerTacticalActionOperation.StayInPlace:
+                ExecuteCoverUse(context);
+                break;
             case PlayerTacticalActionOperation.SuppressArea:
                 ExecuteSuppressArea(context);
                 break;
@@ -449,6 +529,11 @@ public sealed class PlayerTacticalActionCommand : ISimulationCommand
                 ExecuteHold(context);
                 break;
 
+            case PlayerTacticalActionOperation.RetreatWithSmoke:
+                LaunchSmoke(context, WorldTarget);
+                ExecuteRetreat(context);
+                break;
+
             case PlayerTacticalActionOperation.Retreat:
                 ExecuteRetreat(context);
                 break;
@@ -458,6 +543,7 @@ public sealed class PlayerTacticalActionCommand : ISimulationCommand
                 break;
 
             case PlayerTacticalActionOperation.FireMissionCoordinate:
+            case PlayerTacticalActionOperation.FireSmokeMission:
             case PlayerTacticalActionOperation.FireMissionContact:
                 ExecuteFireMission(context);
                 break;
@@ -764,6 +850,8 @@ public sealed class PlayerTacticalActionCommand : ISimulationCommand
                 continue;
             }
 
+            if (Operation == PlayerTacticalActionOperation.FireSmokeMission && definition.SmokeRadiusMeters <= 0) continue;
+
             ownedArtillery++;
 
             if (!definition.IsInRange(
@@ -800,7 +888,7 @@ public sealed class PlayerTacticalActionCommand : ISimulationCommand
                     accepted.ToArray(),
                     WorldTarget,
                     RequestedRounds,
-                    SubmittedAtTick);
+                    SubmittedAtTick) { Smoke = Operation == PlayerTacticalActionOperation.FireSmokeMission };
 
         command.Execute(context);
 

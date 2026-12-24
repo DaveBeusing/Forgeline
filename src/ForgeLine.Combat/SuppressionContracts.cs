@@ -1,3 +1,4 @@
+using System.Numerics;
 using ForgeLine.Simulation;
 
 namespace ForgeLine.Combat;
@@ -116,6 +117,9 @@ public readonly record struct SuppressionState(
     SimulationTick LastImpactTick,
     SimulationTick UpdatedAtTick)
 {
+    /// <summary>Flight direction of the last shot that suppressed the unit. Zero while none is known.</summary>
+    public Vector3 FireDirection { get; init; }
+
     public static SuppressionState Clear =>
         new(
             0.0,
@@ -197,7 +201,7 @@ public static class SuppressionRules
             value,
             profile.ResolveLevel(value),
             tick,
-            tick);
+            tick) { FireDirection = current.FireDirection };
     }
 
     public static SuppressionState Decay(
@@ -226,6 +230,6 @@ public static class SuppressionRules
             value,
             profile.ResolveLevel(value),
             current.LastImpactTick,
-            tick);
+            tick) { FireDirection = current.FireDirection };
     }
 }

@@ -63,6 +63,7 @@ internal static class ParticleEffectDefinitions
         VfxEffectKind.ImpactExplosive or VfxEffectKind.ExplosionSmall or VfxEffectKind.ExplosionMedium or
         VfxEffectKind.ExplosionVehicle or VfxEffectKind.ExplosionBuilding or VfxEffectKind.ExplosionAmmunitionSecondary or
         VfxEffectKind.DestructionVehicleBurst or VfxEffectKind.DestructionBuildingBurst => 0,
+        VfxEffectKind.SmokeScreen or
         VfxEffectKind.PersistentLightSmoke or VfxEffectKind.PersistentHeavySmoke or VfxEffectKind.PersistentFire or
         VfxEffectKind.DestructionPersistentFire or VfxEffectKind.LogisticsLoading or VfxEffectKind.LogisticsUnloading or
         VfxEffectKind.LogisticsResourceTransfer or VfxEffectKind.LogisticsSupplyTransfer or

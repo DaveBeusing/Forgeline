@@ -425,6 +425,8 @@ public readonly record struct PlayerSupplyActionReadModel(
     public double LocalProviderAmmunition { get; init; }
     public double CargoFuel { get; init; }
     public double CargoAmmunition { get; init; }
+    /// <summary>A gun in a fixed position. It has no tank and drives to no supplier.</summary>
+    public bool IsFixedGun { get; init; }
     public double DriveFuelQuantity { get; init; }
     public double DriveFuelCapacity { get; init; }
 }
@@ -478,7 +480,10 @@ public sealed class PlayerTacticalActionReadModel
         RetreatRecoveryReason retreatReason = RetreatRecoveryReason.None,
         EntityId retreatProvider = default,
         int firePolicyEligibleCount = 0,
-        int suppressiveCount = 0)
+        int suppressiveCount = 0,
+        int coverEligibleCount = 0,
+        int smokeLauncherCount = 0,
+        int smokeReadyCount = 0)
     {
         _selectedEntities =
             Array.AsReadOnly(
@@ -522,6 +527,9 @@ public sealed class PlayerTacticalActionReadModel
         RetreatProvider = retreatProvider;
         FirePolicyEligibleCount = firePolicyEligibleCount;
         SuppressiveCount = suppressiveCount;
+        CoverEligibleCount = coverEligibleCount;
+        SmokeLauncherCount = smokeLauncherCount;
+        SmokeReadyCount = smokeReadyCount;
         HasCommonOrder = hasCommonOrder;
         MixedOrderState = mixedOrderState;
         CurrentOrder = currentOrder;
@@ -533,12 +541,22 @@ public sealed class PlayerTacticalActionReadModel
     /// <summary>Selected units that can keep an area under fire.</summary>
     public int SuppressiveCount { get; }
 
+    /// <summary>Selected infantry, which can look for cover by itself.</summary>
+    public int CoverEligibleCount { get; }
+
+    public int SmokeLauncherCount { get; }
+
+    /// <summary>Selected vehicles with at least one smoke charge.</summary>
+    public int SmokeReadyCount { get; }
+
     /// <summary>Selected units that one item of the combat ring applies to.</summary>
     public int EligibleCount(int itemIndex) => itemIndex switch
     {
-        5 or 6 => Artillery.Count,
+        5 or 6 or 16 => Artillery.Count,
         8 or 9 or 10 => FirePolicyEligibleCount,
         11 => SuppressiveCount,
+        12 or 13 => CoverEligibleCount,
+        14 => SmokeReadyCount,
         _ => CombatEligibleCount
     };
 
@@ -1084,6 +1102,9 @@ internal static partial class PlayerActionSnapshotFactory
         int pinned = 0;
         int repairing = 0;
         int suppressiveUnits = 0;
+        int infantryUnits = 0;
+        int smokeLaunchers = 0;
+        int smokeReady = 0;
         bool observedRetreatRecovery = false;
         bool mixedRetreatRecovery = false;
         RetreatRecoveryReason retreatReason =
@@ -1123,6 +1144,12 @@ internal static partial class PlayerActionSnapshotFactory
             if (isCombatEligible)
             {
                 combatEligible.Add(entity);
+                if (entities.HasComponent<SuppressionProfile>(entity)) infantryUnits++;
+                if (entities.TryGetComponent(entity, out SmokeLauncher smoke))
+                {
+                    smokeLaunchers++;
+                    if (smoke.Charges > 0) smokeReady++;
+                }
                 if (entities.HasComponent<WeaponState>(entity) && entities.HasComponent<FirePolicyState>(entity) &&
                     (!entities.TryGetComponent(entity, out HealthState policyHealth) || !policyHealth.IsDepleted)) firePolicyEligible++;
                 if (entities.TryGetComponent(entity, out WeaponState armed) &&
@@ -1388,7 +1415,10 @@ internal static partial class PlayerActionSnapshotFactory
                 ? retreatProvider
                 : EntityId.Invalid,
             firePolicyEligible,
-            suppressiveUnits);
+            suppressiveUnits,
+            infantryUnits,
+            smokeLaunchers,
+            smokeReady);
     }
 
     private static PlayerLogisticsActionReadModel? CaptureLogistics(
@@ -1809,6 +1839,7 @@ internal static partial class PlayerActionSnapshotFactory
             LocalProviderAmmunition = hasLocalInventory ? scenario.Inventories.GetQuantity(localProvider.InventoryId,ResourceIds.Ammunition) : 0,
             CargoFuel = entities.TryGetComponent(entity, out SupplyTruck cargoFuel) && scenario.Inventories.Contains(cargoFuel.InventoryId)
                 ? scenario.Inventories.GetQuantity(cargoFuel.InventoryId, ResourceIds.Fuel) : 0,
+            IsFixedGun = recipient && !provider && !entities.HasComponent<UnitFuelState>(entity) && entities.HasComponent<CompletedBuilding>(entity),
             CargoAmmunition = entities.TryGetComponent(entity, out SupplyTruck cargoAmmo) && scenario.Inventories.Contains(cargoAmmo.InventoryId)
                 ? scenario.Inventories.GetQuantity(cargoAmmo.InventoryId, ResourceIds.Ammunition) : 0,
             DriveFuelQuantity = entities.TryGetComponent(entity, out UnitFuelState driveFuel) && scenario.Inventories.Contains(driveFuel.InventoryId)

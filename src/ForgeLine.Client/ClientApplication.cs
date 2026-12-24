@@ -1464,6 +1464,12 @@ internal sealed class ClientApplication
                     operationsController.OpenCategory(alertResult.Category, inputSnapshot.SessionId, presentationInteraction);
                 }
             }
+            else if (alertResult.Position is { } alertPosition)
+            {
+                camera.GlideTo(alertPosition);
+                minimapInteraction.Reset();
+                inputState.SuppressHeldInput();
+            }
             if (alertResult.OpenOperations && inputSnapshot is not null)
             {
                 if (alertResult.NotificationDetails) operationsController.OpenNotifications(inputSnapshot.SessionId, presentationInteraction);
@@ -1583,7 +1589,8 @@ internal sealed class ClientApplication
                     renderHost.LatestQualification?.QualityProfile.Active ?? RenderQuality.Low),
                 presentationActive: window.IsFocused && !window.IsMinimized &&
                     !simulationPaused && !modalFrame,
-                ringBounds: actionPanel.PresentedRingBounds);
+                ringBounds: actionPanel.PresentedRingBounds,
+                smokeTargeting: tacticalTargetingController.IsSmoke);
             hudInteraction.CapturePointer(
                 minimapInteraction.PointerCaptured);
 
@@ -1910,6 +1917,7 @@ internal sealed class ClientApplication
                 (inputState.IsKeyDown(PlatformKey.LeftShift) || inputState.IsKeyDown(PlatformKey.RightShift)) &&
                 RtsTacticalTargetingController.TryResolveTerrainTarget(camera, terrainWorld, inputState.PointerPosition,
                     window.ClientSize.Width, window.ClientSize.Height, out sightPointer);
+            if (sightHeld) sightPreview.SetSmoke(currentSnapshot);
             bool sightChanged = sightPreview.Update(sightHeld, selectedSight, sightAtPointer ? sightPointer : null);
 
             Vector3? moveTarget = null;
@@ -1987,7 +1995,7 @@ internal sealed class ClientApplication
                     _settings.UiScale);
             PlacementContextFeedbackView placementFeedback = buildingPlacementController.IsActive && !simulationPaused && window.IsFocused
                 ? PlacementContextFeedback.Resolve(buildingPlacementController, currentSnapshot) : default;
-            bool placementValid = placementFeedback.State == PlacementContextState.Valid;
+            bool placementValid = placementFeedback.State is PlacementContextState.Valid or PlacementContextState.Warning;
             RtsCursorKind cursor =
                 minimapInteraction.PointerCaptured
                     ? minimapInteraction.View.Cursor
@@ -2627,6 +2635,9 @@ internal sealed class ClientApplication
                 placementInvalidColor);
         }
 
+        if (buildingPlacementController.IsDrawingLines)
+            BuildingConstructionDebugVisualization.DrawLine(gameplayDraw, buildingPlacementController.Line,
+                placementValidColor, new Vector4(1.0f, 0.72f, 0.18f, 1.0f), placementInvalidColor);
         buildingPlacementController.Templates.Draw(gameplayDraw);
         buildingPlacementController.Conveyor.Draw(gameplayDraw);
         ConveyorNetworkOverlay.Draw(gameplayDraw,renderWorld.CurrentSnapshot,selectionController.Selection.Entities,
@@ -2662,6 +2673,7 @@ internal sealed class ClientApplication
             if (tacticalTargeting.Mode == TacticalTargetingMode.SuppressArea)
                 SuppressedAreaOverlay.DrawPreview(gameplayDraw, terrain, tacticalTargeting.PointerWorldTarget);
         }
+        SmokeScreenOverlay.Draw(gameplayDraw, terrain, renderWorld.CurrentSnapshot);
         SuppressedAreaOverlay.DrawOrders(gameplayDraw, terrain, renderWorld.CurrentSnapshot,
             selectionController.Selection.Entities);
 

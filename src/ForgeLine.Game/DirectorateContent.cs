@@ -49,7 +49,10 @@ public static class DirectorateContent
                 new(BuildingIds.VehicleFactory, ContentAvailabilityTier.IndustrialFoundation),
                 new(BuildingIds.AmmunitionPlant, ContentAvailabilityTier.IndustrialFoundation),
                 new(BuildingIds.SupplyDepot, ContentAvailabilityTier.IndustrialFoundation),
-                new(BuildingIds.Radar, ContentAvailabilityTier.IndustrialFoundation)
+                new(BuildingIds.Radar, ContentAvailabilityTier.IndustrialFoundation),
+                new(BuildingIds.Trench, ContentAvailabilityTier.Bootstrap),
+                new(BuildingIds.BarrierWall, ContentAvailabilityTier.IndustrialFoundation),
+                new(BuildingIds.WeaponPosition, ContentAvailabilityTier.IndustrialFoundation)
             ],
             Units =
             [
@@ -179,7 +182,8 @@ public static class DirectorateContent
                 effectiveness:
                     new WeaponEffectiveness(
                         TargetClassMask.All,
-                        penetration: 125.0)));
+                        penetration: 125.0),
+                smokeRadiusMeters: 16.0f));
 
         return catalog;
     }
@@ -358,6 +362,7 @@ public static class DirectorateContent
             RadarUpdateIntervalTicks = 2,
             FuelCapacity = 100.0,
             AmmunitionCapacity = 80.0,
+            SmokeCharges = 2,
             FuelConsumptionPerMeter = 0.075,
             InitialFuelFraction = 0.6,
             InitialAmmunitionFraction = 0.5,
@@ -403,6 +408,7 @@ public static class DirectorateContent
             VisualSensorRangeMeters = 250.0f,
             FuelCapacity = 180.0,
             AmmunitionCapacity = 40.0,
+            SmokeCharges = 2,
             FuelConsumptionPerMeter = 0.18,
             InitialFuelFraction = 0.6,
             InitialAmmunitionFraction = 0.5,

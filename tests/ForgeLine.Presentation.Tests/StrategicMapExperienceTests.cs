@@ -15,6 +15,7 @@ public sealed class StrategicMapExperienceTests
     [InlineData(StrategicOverlayMode.Sensors, "SENSORS", "RANGE")]
     [InlineData(StrategicOverlayMode.Navigation, "NAVIGATION", "SECTOR")]
     [InlineData(StrategicOverlayMode.Power, "POWER", "BROWNOUT")]
+    [InlineData(StrategicOverlayMode.Front, "FRONT LINE", "THREAT")]
     [InlineData(StrategicOverlayMode.All, "ALL LAYERS", "LOCAL")]
     [InlineData(StrategicOverlayMode.None, "OVERLAYS OFF", "F10")]
     public void VisibleLayerNamesAndShapeLegendDoNotImplyUnavailableTelemetryIsHealthy(StrategicOverlayMode mode, string label, string legend)

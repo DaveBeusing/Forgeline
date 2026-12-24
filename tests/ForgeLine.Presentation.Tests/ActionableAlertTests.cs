@@ -42,7 +42,7 @@ public sealed class ActionableAlertTests
         Assert.Equal(5, alerts.Alerts.Count);
         Assert.All(alerts.Alerts.Take(3), row => Assert.Equal(AlertSeverity.Critical, row.Severity));
         Assert.All(alerts.Alerts.Skip(3), row => Assert.Equal(AlertSeverity.Warning, row.Severity));
-        Assert.Equal(8, new ActionableAlertSnapshot(new(1), new(4), new(1), Enumerable.Repeat(alerts.Alerts[0], 1000).ToArray()).Alerts.Count);
+        Assert.Equal(AlertLifecycleTracker.Categories, new ActionableAlertSnapshot(new(1), new(4), new(1), Enumerable.Repeat(alerts.Alerts[0], 1000).ToArray()).Alerts.Count);
     }
     [Fact]
     public void OwnedCoreDestinationIsRetainedAndDestroyedTargetIsUnavailable()
@@ -294,7 +294,7 @@ public sealed class ActionableAlertTests
         new(new(tick), TimeSpan.FromSeconds(.05), 0, [], sessionId: new(session), playerExperience: Experience(tick,
             alerts.Alerts.Aggregate(PlayerAlertState.None, (flags, row) => flags | row.Identity.Kind)) with
         { Player = new(player), MatchStatus = terminal ? PlayerMatchStatus.Defeat : PlayerMatchStatus.Active }, alerts: alerts);
-    private static void Click(InputState input, HudRect rect)
+    internal static void Click(InputState input, HudRect rect)
     {
         input.BeginFrame(); int x = (int)(rect.X + rect.Width / 2), y = (int)(rect.Y + rect.Height / 2);
         input.Apply(PlatformInputEvent.MouseButtonChanged(PlatformInputEventKind.MouseButtonDown, PlatformMouseButton.Left, x, y));

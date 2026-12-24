@@ -64,7 +64,7 @@ internal static class ResourcePowerHudModel
                 HudAlertSeverity.Critical,
             PlayerAlertState.ProductionBlocked =>
                 HudAlertSeverity.Warning,
-            PlayerAlertState.CargoFleetShortage =>
+            PlayerAlertState.CargoFleetShortage or PlayerAlertState.SectorEndangered =>
                 HudAlertSeverity.Warning,
             PlayerAlertState.LowPower =>
                 HudAlertSeverity.Warning,
@@ -121,6 +121,7 @@ internal static class ResourcePowerHudModel
 
         if (HasAlert(alerts, PlayerAlertState.CommandCoreUnderAttack)) count++;
         if (HasAlert(alerts, PlayerAlertState.WorkCompleted)) count++;
+        if (HasAlert(alerts, PlayerAlertState.SectorEndangered)) count++;
         return count;
     }
 
@@ -513,7 +514,7 @@ internal sealed class ResourcePowerHudRenderer : IDisposable
                 string label = collapsedMore || item.Feedback || item.Local ? "MORE" : "OPS";
                 if (!collapsedMore && alerts is not null)
                     for (int a = 0; a < alerts.Alerts.Count; a++)
-                        if (alerts.Alerts[a].Identity.Kind == item.Kind && alerts.Alerts[a].Target.IsValid) label = "FOCUS";
+                        if (alerts.Alerts[a].Identity.Kind == item.Kind && alerts.Alerts[a].CanFocus) label = "FOCUS";
                 HudRect movingAction = card.Action with { X = card.Action.X + shift };
                 if (movingAction.Right <= layout.SafeArea.Right)
                     EmitNotificationAction(label, movingAction, stack.FontSize, width, height, visibility);
@@ -702,25 +703,7 @@ internal sealed class ResourcePowerHudRenderer : IDisposable
         if (feedback.PlacementFailure !=
             BuildingPlacementFailureReason.None)
         {
-            return feedback.PlacementFailure switch
-            {
-                BuildingPlacementFailureReason.UnknownBuilding =>
-                    "UNKNOWN BUILDING",
-                BuildingPlacementFailureReason.TerrainUnavailable =>
-                    "NO TERRAIN",
-                BuildingPlacementFailureReason.OutsideWorldBounds =>
-                    "OUT OF BOUNDS",
-                BuildingPlacementFailureReason.SlopeTooSteep =>
-                    "SLOPE",
-                BuildingPlacementFailureReason.Obstructed =>
-                    "OBSTRUCTED",
-                BuildingPlacementFailureReason.OutsideBuildableArea =>
-                    "NO BUILD AREA",
-                BuildingPlacementFailureReason.ResourceDepositRequired =>
-                    "DEPOSIT REQUIRED",
-                _ =>
-                    "PLACEMENT"
-            };
+            return PlayerActionDockHudModel.ResolvePlacementFailureLabel(feedback.PlacementFailure);
         }
 
         if (feedback.BuildRejection !=
@@ -792,6 +775,8 @@ internal sealed class ResourcePowerHudRenderer : IDisposable
                     "NO RECOVERY",
                 PlayerTacticalActionFailureReason.NoSuppressiveWeapon =>
                     "NO SUPPRESSIVE WEAPON",
+                PlayerTacticalActionFailureReason.NoSmoke =>
+                    "NO SMOKE CHARGES",
                 _ =>
                     "TACTICAL REJECTED"
             };

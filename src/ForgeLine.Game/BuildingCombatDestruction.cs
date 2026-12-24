@@ -1,3 +1,4 @@
+using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Economy;
 using ForgeLine.Ecs;
@@ -51,6 +52,8 @@ public sealed class BuildingCombatDestruction
         }
         if (entities.TryGetComponent(building, out UnitProductionFacility units))
             AddInventory(units.InputInventory);
+        if (entities.TryGetComponent(building, out AmmunitionState ammunition))
+            AddInventory(ammunition.InventoryId);
         _ownedInventories.Sort();
 
         // Owners release their reservations while the original inventory still exists.

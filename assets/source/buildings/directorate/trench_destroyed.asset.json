@@ -1,0 +1,8 @@
+{
+  "id": "building.directorate.trench.destroyed",
+  "type": "mesh",
+  "source": "sources/fortifications/trench_destroyed.gltf",
+  "materialReferences": [
+    "material.directorate.building.destroyed"
+  ]
+}

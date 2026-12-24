@@ -22,7 +22,7 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
     private readonly WeaponCatalog? _weapons;
     private readonly ArmorCatalog? _armor;
     private readonly ArtilleryWeaponCatalog? _artilleryWeapons;
-    private readonly TacticalAreaSet _tacticalAreas;
+    private readonly CoverMap _cover;
     private readonly SpatialGridIndex? _spatialIndex;
     private readonly SpatialQueryBuffer _nearFireQuery = new(64);
     private int _impactsSearched;
@@ -39,7 +39,7 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
         WeaponCatalog? weapons = null,
         ArmorCatalog? armor = null,
         ArtilleryWeaponCatalog? artilleryWeapons = null,
-        TacticalAreaSet? tacticalAreas = null,
+        CoverMap? cover = null,
         SpatialGridIndex? spatialIndex = null)
     {
         _runtime = runtime ??
@@ -47,7 +47,7 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
         _weapons = weapons;
         _armor = armor;
         _artilleryWeapons = artilleryWeapons;
-        _tacticalAreas = tacticalAreas ?? TacticalAreaSet.Empty;
+        _cover = cover ?? new CoverMap(TacticalAreaSet.Empty);
         _spatialIndex = spatialIndex;
     }
 
@@ -112,7 +112,7 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
                 targetable.Class == TargetClass.Infantry &&
                 context.Entities.TryGetComponent(request.Target, out WorldTransform pose))
             {
-                double multiplier = _tacticalAreas.ProtectionAt(pose.Position).DamageMultiplier;
+                double multiplier = _cover.ProtectionAt(pose.Position).DamageMultiplier;
                 if (multiplier < 1) resolvedDamage = new DamagePayload(resolvedDamage.Amount * multiplier);
             }
 
@@ -272,11 +272,11 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
             context.Entities.TryGetComponent(request.Target, out WorldTransform pose))
         {
             SuppressionState nearby = SuppressionRules.Raise(current, profile,
-                nearFire.PerShot * _tacticalAreas.ProtectionAt(pose.Position).DamageMultiplier, context.Tick);
+                nearFire.PerShot * _cover.ProtectionAt(pose.Position).DamageMultiplier, context.Tick);
             if (nearby.Value > updated.Value) updated = nearby;
         }
 
-        if (updated != current) StoreSuppression(context, request.Target, updated);
+        if (updated != current) StoreSuppression(context, request.Target, updated with { FireDirection = request.IncomingDirection });
     }
 
     /// <summary>Suppresses enemy infantry around an impact and along the last meters of the shot.</summary>
@@ -327,7 +327,8 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
             double amount = nearFire.At(SuppressiveFire.DistanceToShot(pose.Position, impact, direction));
             if (amount <= 0) continue;
             StoreSuppression(context, candidate, SuppressionRules.Raise(current, profile,
-                amount * _tacticalAreas.ProtectionAt(pose.Position).DamageMultiplier, context.Tick));
+                amount * _cover.ProtectionAt(pose.Position).DamageMultiplier, context.Tick)
+                with { FireDirection = direction });
         }
     }
 

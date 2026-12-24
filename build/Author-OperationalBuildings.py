@@ -16,7 +16,18 @@ SOURCE = ROOT / 'assets/source/buildings/directorate'
 Mesh = SourceFileLoader('operational_primitives', str(ROOT/'build/Author-CommandCore.py')).load_module().Mesh
 STATES = ('foundation','structural_frame','partial_shell','unpowered','damaged','critical','destroyed')
 
+def turn(points, degrees):
+    angle=np.deg2rad(degrees);c,s=np.cos(angle),np.sin(angle)
+    return np.asarray(points)@np.array([[c,0,s],[0,1,0],[-s,0,c]]).T
+
 def emit(mesh, part, lod):
+    if part.get('yaw'):
+        # Rings of straight parts: author one segment, turn it about the ground centre.
+        first=len(mesh.positions)
+        emit(mesh,{key:value for key,value in part.items() if key!='yaw'},lod)
+        mesh.positions[first:]=turn(mesh.positions[first:],part['yaw'])
+        mesh.normals[first:]=turn(mesh.normals[first:],part['yaw'])
+        return
     kind, cell = part['kind'], part['cell']
     if kind == 'box':
         mesh.box(part['min'],part['max'],cell,part.get('bevel',0) if lod==0 else 0)
@@ -31,6 +42,8 @@ def emit(mesh, part, lod):
             return centre+radius*(np.array([1,0,0])*np.cos(a)+np.array([0,.6,-.8])*np.sin(a))+.45*radius*n
         for k in range(part['sides'][lod]):
             mesh.face([rim(k),rim(k)-.004*n,rim(k+1)-.004*n,rim(k+1)],1,rim(k)-centre)
+    elif kind == 'ramp':
+        mesh.ramp(part)
     elif kind == 'gable':
         x0,x1=part['width'];z0,z1=part['depth'];base,eave,ridge=part['heights'];x=(x0+x1)/2
         vertices=np.array([[x0,base,z0],[x1,base,z0],[x1,base,z1],[x0,base,z1],
@@ -49,6 +62,22 @@ def emit(mesh, part, lod):
     else:
         raise ValueError(f'Unsupported component: {kind}')
 
+def normalize(mesh,size):
+    """Metres from the ground centre to the unit cube that the building size scales."""
+    size=np.asarray(size,float)
+    mesh.positions=list(np.asarray(mesh.positions)/size-np.array([0,.5,0]))
+    normals=np.asarray(mesh.normals)*size
+    mesh.normals=list(normals/np.linalg.norm(normals,axis=1)[:,None])
+
+def motion_of(family,name):
+    motion=dict(family['motion'][name])
+    if 'size' in family:
+        size=family['size']
+        motion['pivot']=[round(value/size[axis]-(.5 if axis==1 else 0),6) for axis,value in enumerate(motion['pivot'])]
+        # A gun recoils along +Z; a door lifts along +Y.
+        motion['travel']=round(motion['travel']/size[1 if motion['motion']=='door' else 2],6)
+    return motion
+
 def assemble(family,lod,state):
     mesh=Mesh(); hierarchy=[]; groups=[]
     names=['body']+list(family['motion']) if state=='intact' and lod==0 else ['static']
@@ -62,7 +91,10 @@ def assemble(family,lod,state):
                 start=len(mesh.indices);emit(mesh,part,lod)
                 hierarchy.append(dict(module=module['name'],part=part['name'],group=group,firstIndex=start,indexCount=len(mesh.indices)-start))
         count=len(mesh.indices)-first
-        if count:groups.append(dict(name=group,firstIndex=first,indexCount=count,parent=-1))
+        parent=family['motion'].get(group,{}).get('parent')
+        if count:groups.append(dict(name=group,firstIndex=first,indexCount=count,
+            parent=-1 if parent is None else [g['name'] for g in groups].index(parent)))
+    if 'size' in family:normalize(mesh,family['size'])
     return mesh,hierarchy,groups
 
 def validate(mesh):
@@ -77,6 +109,7 @@ def validate(mesh):
 def author(recipe,output,update):
     kit=json.loads(recipe.read_text(encoding='utf-8-sig'));report={}
     for name,family in kit['families'].items():
+        motions={group:motion_of(family,group) for group in family['motion']}
         for state,lod in [('intact',i) for i in range(3)]+[(s,1) for s in STATES]:
             mesh,hierarchy,groups=assemble(family,lod,state);validate(mesh)
             suffix=f'lod{lod}' if state=='intact' else state
@@ -86,7 +119,7 @@ def author(recipe,output,update):
             path.write_text(json.dumps(gltf,indent=2)+'\n',encoding='utf-8', newline='\n')
             entry['sha256']=hashlib.sha256(path.read_bytes()).hexdigest()
             for group in groups:
-                motion=family['motion'].get(group['name']) if state=='intact' and lod==0 else None
+                motion=motions.get(group['name']) if state=='intact' and lod==0 else None
                 group.update({k:motion[k] for k in ('motion','socket','rate','travel')} if motion else dict(motion='static'))
             entry['groups']=groups
             report[f'{name}.{suffix}']=entry
@@ -96,14 +129,14 @@ def author(recipe,output,update):
                 d['source']=path.relative_to(SOURCE).as_posix()
                 d['materialReferences']=['material.directorate.building.'+(state if state in ('unpowered','damaged','critical','destroyed') else 'structural')]
                 d.pop('mechanicalParts',None)
-                if state=='intact' and lod==0 and family['motion']:
-                    d['sockets']=[dict(name=m['socket'],x=m['pivot'][0],y=m['pivot'][1],z=m['pivot'][2]) for m in family['motion'].values()]
+                if state=='intact' and lod==0 and motions:
+                    d['sockets']=[dict(name=m['socket'],x=m['pivot'][0],y=m['pivot'][1],z=m['pivot'][2]) for m in motions.values()]
                     for group in groups:
-                        motion=family['motion'].get(group['name'])
+                        motion=motions.get(group['name'])
                         group.update({k:motion[k] for k in ('motion','socket','rate','travel')} if motion else dict(motion='static'))
                     d['mechanicalParts']=groups
                 meta.write_text(json.dumps(d,indent=2)+'\n',encoding='utf-8', newline='\n')
-    (output/'operational.exports.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8', newline='\n')
+    (output/f'{output.name}.exports.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8', newline='\n')
     print(json.dumps({name:entry['triangles'] for name,entry in report.items()},indent=2))
 
 if __name__=='__main__':

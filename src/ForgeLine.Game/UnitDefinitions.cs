@@ -133,6 +133,9 @@ public sealed record UnitDefinition
 
     public double FuelConsumptionPerMeter { get; init; }
 
+    /// <summary>Smoke charges of the vehicle's launcher. 0 means that it has none.</summary>
+    public int SmokeCharges { get; init; }
+
     public double InitialFuelFraction { get; init; } = 1.0;
 
     public double InitialAmmunitionFraction { get; init; } = 1.0;

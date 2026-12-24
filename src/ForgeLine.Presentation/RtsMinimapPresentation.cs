@@ -49,7 +49,11 @@ public readonly record struct RtsMinimapSymbol(
     EntityId Entity,
     bool IsCurrent,
     bool IsSelected,
-    bool IsActiveGroup = false);
+    bool IsActiveGroup = false)
+{
+    /// <summary>Lines of trenches and walls stay readable as small marks instead of a row of building icons.</summary>
+    public bool IsFieldWork { get; init; }
+}
 
 public sealed class RtsMinimapModel
 {
@@ -226,7 +230,8 @@ public static class RtsMinimapModelBuilder
                         instance.Transform.Position,
                         instance.Entity,
                         true,
-                        isSelected));
+                        isSelected)
+                    { IsFieldWork = building == BuildingIds.Trench || building == BuildingIds.BarrierWall });
 
                 if (building == BuildingIds.CommandCore)
                 {
@@ -478,6 +483,8 @@ public sealed class RtsInformationLayerController
                 StrategicOverlayMode.Navigation =>
                     StrategicOverlayMode.Power,
                 StrategicOverlayMode.Power =>
+                    StrategicOverlayMode.Front,
+                StrategicOverlayMode.Front =>
                     StrategicOverlayMode.All,
                 _ =>
                     StrategicOverlayMode.None

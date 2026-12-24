@@ -213,7 +213,7 @@ internal static class SelectedUnitOrderSnapshotFactory
             CombatOrderStatus phase = entities.TryGetComponent(id, out TacticalCombatState liveCombat)
                 ? liveCombat.Status : CombatOrderStatus.Pending;
             if (phase is CombatOrderStatus.Complete or CombatOrderStatus.Cancelled)
-                return View(SelectedUnitOrderKind.Idle, "IDLE");
+                return View(SelectedUnitOrderKind.Idle, IdleStatus(entities, id));
 
             string status = phase switch
             {
@@ -276,12 +276,20 @@ internal static class SelectedUnitOrderSnapshotFactory
                 failure.OriginalOrder.WorldTarget,
                 failure.OriginalOrder.Kind == MovementOrderKind.Strategic);
         else if (!entities.TryGetComponent(id, out movement))
-            return View(SelectedUnitOrderKind.Idle, "IDLE");
+            return View(SelectedUnitOrderKind.Idle, IdleStatus(entities, id));
 
         if (movement.Kind != MovementOrderKind.Strategic)
             return View(SelectedUnitOrderKind.Idle, "IDLE");
+        if (entities.TryGetComponent(id, out CoverReaction cover) && cover.Status == CoverReactionStatus.Moving)
+            return View(SelectedUnitOrderKind.Move, "TAKING COVER", movement.WorldTarget, true);
         return View(SelectedUnitOrderKind.Move, "MOVE", movement.WorldTarget, true);
     }
+
+    // Says why a squad is not where the player left it, and that it will not move by itself.
+    private static string IdleStatus(EntityRegistry entities, EntityId id) =>
+        entities.HasComponent<StayInPlace>(id) ? "IDLE — HOLDS EXACT POSITION"
+        : entities.TryGetComponent(id, out CoverReaction cover) && cover.Status == CoverReactionStatus.InCover ? "IDLE — TOOK COVER"
+        : "IDLE";
 
     private static string Summary(List<SelectedUnitOrderView> orders)
     {

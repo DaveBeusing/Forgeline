@@ -202,6 +202,8 @@ public sealed partial class StrategicInfrastructureSystem
     private readonly List<EntityId> _infrastructure = new();
     private List<AxisAlignedBounds> _liveObstacles = new();
     private List<AxisAlignedBounds> _observedObstacles = new();
+    private List<AxisAlignedBounds> _liveWalls = new();
+    private List<AxisAlignedBounds> _observedWalls = new();
     private bool _initialized;
     private long _disableCount;
     private long _restoreStartedCount;
@@ -410,6 +412,7 @@ public sealed partial class StrategicInfrastructureSystem
     private bool RefreshStaticObstacles(EntityRegistry entities)
     {
         _observedObstacles.Clear();
+        _observedWalls.Clear();
         foreach (EntityId entity in entities.Query<WorldTransform, SpatialPresence>(
                      QueryIterationOrder.StableByEntityIndex))
         {
@@ -422,15 +425,17 @@ public sealed partial class StrategicInfrastructureSystem
             }
 
             WorldTransform transform = entities.GetComponent<WorldTransform>(entity);
-            _observedObstacles.Add(presence.CreateEntry(entity, transform).Bounds);
+            bool isWall = entities.TryGetComponent(entity, out Fortification fortification) && fortification.Kind == FortificationKind.Wall;
+            (isWall ? _observedWalls : _observedObstacles).Add(presence.CreateEntry(entity, transform).Bounds);
         }
 
-        if (_liveObstacles.SequenceEqual(_observedObstacles))
+        if (_liveObstacles.SequenceEqual(_observedObstacles) && _liveWalls.SequenceEqual(_observedWalls))
         {
             return false;
         }
 
         (_liveObstacles, _observedObstacles) = (_observedObstacles, _liveObstacles);
+        (_liveWalls, _observedWalls) = (_observedWalls, _liveWalls);
         return true;
     }
 
@@ -505,7 +510,8 @@ public sealed partial class StrategicInfrastructureSystem
                 blockers,
                 _gridSettings,
                 _sectorSettings,
-                version);
+                version,
+                _liveWalls);
         _navigation.UpdateWorld(world);
     }
 

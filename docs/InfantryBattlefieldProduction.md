@@ -80,7 +80,7 @@ mapping remains Operational/intact, Restoring/damaged, Disabled/destroyed.
 ## Motion, state and intelligence
 
 LOD0 now uses the [bounded skeletal path](InfantrySkinAssets.md), with eleven
-joints per figure and nine shared action clips. Existing component recipes and
+joints per figure and thirteen shared action clips. Existing component recipes and
 static bind exports remain available for reconstruction; LOD1/2 and discarded
 equipment stay static. The original rigid stride/elevation ranges have been
 removed from the two skinned LOD0 definitions. Gameplay authority stays at squad

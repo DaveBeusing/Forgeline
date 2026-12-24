@@ -45,6 +45,9 @@ public static class BuildingIds
     public static readonly BuildingId Barracks = new(11);
     public static readonly BuildingId VehicleFactory = new(12);
     public static readonly BuildingId Radar = new(13);
+    public static readonly BuildingId Trench = new(14);
+    public static readonly BuildingId BarrierWall = new(15);
+    public static readonly BuildingId WeaponPosition = new(16);
 }
 
 public enum BuildingOrientation : byte
@@ -221,6 +224,17 @@ public sealed record BuildingDefinition
 
     public int RadarUpdateIntervalTicks { get; init; } = 4;
 
+    public FortificationKind Fortification { get; init; }
+
+    public WeaponId WeaponId { get; init; }
+
+    public double AmmunitionCapacity { get; init; }
+
+    /// <summary>Ammunition in place at completion. It is part of <see cref="Costs"/>.</summary>
+    public double InitialAmmunition { get; init; }
+
+    public float VisualSensorRangeMeters { get; init; }
+
     public void Validate()
     {
         if (!Id.IsSpecified)
@@ -291,7 +305,26 @@ public sealed record BuildingDefinition
                 $"Building '{Key}' contains invalid radar ranges.");
         }
 
-        if (Costs.Count == 0)
+        if (!Enum.IsDefined(Fortification) ||
+            WeaponId.IsSpecified != (Fortification == FortificationKind.WeaponPosition))
+        {
+            throw new InvalidOperationException(
+                $"Building '{Key}' has a fortification kind that does not match its weapon.");
+        }
+
+        if (WeaponId.IsSpecified
+                ? !double.IsFinite(AmmunitionCapacity) || AmmunitionCapacity <= 0.0 ||
+                  !(InitialAmmunition >= 0.0 && InitialAmmunition <= AmmunitionCapacity) ||
+                  InitialAmmunition > Costs.Where(cost => cost.ResourceId == ResourceIds.Ammunition).Sum(cost => cost.Quantity) ||
+                  !float.IsFinite(VisualSensorRangeMeters) || VisualSensorRangeMeters <= 0.0f
+                : AmmunitionCapacity != 0.0 || InitialAmmunition != 0.0 || VisualSensorRangeMeters != 0.0f)
+        {
+            throw new InvalidOperationException(
+                $"Building '{Key}' contains invalid weapon values.");
+        }
+
+        // Digging a trench only takes time.
+        if (Costs.Count == 0 && Fortification != FortificationKind.Trench)
         {
             throw new InvalidOperationException(
                 $"Building '{Key}' requires at least one construction resource.");
@@ -769,6 +802,54 @@ public static class InitialBuildingDefinitions
                     RadarDetectionRangeMeters = 600.0f,
                     RadarIdentificationRangeMeters = 180.0f,
                     RadarUpdateIntervalTicks = 4
+                },
+                new BuildingDefinition
+                {
+                    Id = BuildingIds.Trench,
+                    MaximumHealth = 300.0,
+                    Key = "building.trench",
+                    DisplayName = "Trench",
+                    VisualId = 114,
+                    Footprint = new BuildingFootprint(8.0f, 4.0f, 0.8f),
+                    ConstructionTicks = 200,
+                    Costs = [],
+                    MaximumSlopeDegrees = 20.0f,
+                    Fortification = FortificationKind.Trench
+                },
+                new BuildingDefinition
+                {
+                    Id = BuildingIds.BarrierWall,
+                    MaximumHealth = 800.0,
+                    Key = "building.barrier_wall",
+                    DisplayName = "Barrier Wall",
+                    VisualId = 115,
+                    Footprint = new BuildingFootprint(14.9f, 2.9f, 2.6f),
+                    ConstructionTicks = 200,
+                    Costs = [new BuildingResourceCost(ResourceIds.Steel, 20.0)],
+                    MaximumSlopeDegrees = 20.0f,
+                    Fortification = FortificationKind.Wall
+                },
+                new BuildingDefinition
+                {
+                    Id = BuildingIds.WeaponPosition,
+                    MaximumHealth = 700.0,
+                    TargetPriority = 45,
+                    Key = "building.weapon_position",
+                    DisplayName = "Weapon Position",
+                    VisualId = 116,
+                    Footprint = new BuildingFootprint(6.9f, 6.9f, 3.0f),
+                    ConstructionTicks = 300,
+                    Costs =
+                    [
+                        new BuildingResourceCost(ResourceIds.Steel, 60.0),
+                        new BuildingResourceCost(ResourceIds.Ammunition, 40.0)
+                    ],
+                    MaximumSlopeDegrees = 15.0f,
+                    Fortification = FortificationKind.WeaponPosition,
+                    WeaponId = DirectorateContent.WeaponIds.ScoutAutocannon,
+                    AmmunitionCapacity = 120.0,
+                    InitialAmmunition = 40.0,
+                    VisualSensorRangeMeters = 180.0f
                 }
             ]);
     }

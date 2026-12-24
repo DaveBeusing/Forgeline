@@ -46,7 +46,8 @@ public enum VfxEffectKind : byte
     LogisticsRefuel = 35,
     LogisticsRearm = 36,
     IndustrialSteam = 37,
-    IndustrialWelding = 38
+    IndustrialWelding = 38,
+    SmokeScreen = 39
 }
 
 public readonly record struct VfxPresentationDefinition(
@@ -499,6 +500,19 @@ public static class VfxPresentationCatalog
                 0.21f,
                 0.20f,
                 0.88f));
+        // Its instances are scaled to the radius of the simulated cloud. This mound has
+        // a radius of about one, so it fills the cloud where no particles are drawn.
+        AddPersistent(
+            VfxEffectKind.SmokeScreen,
+            "vfx.combat.persistent.smoke_screen",
+            "material.vfx.smoke_screen",
+            Vector3.One,
+            2_000.0f,
+            new Vector4(
+                0.78f,
+                0.79f,
+                0.78f,
+                0.92f));
         AddPersistent(
             VfxEffectKind.PersistentHeavySmoke,
             "vfx.combat.persistent.heavy_smoke",

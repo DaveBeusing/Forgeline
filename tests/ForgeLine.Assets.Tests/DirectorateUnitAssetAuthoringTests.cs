@@ -117,7 +117,7 @@ public sealed class DirectorateUnitAssetAuthoringTests
                 Assert.Equal("skin.directorate." + family, primary.SkinReference);
                 var skinRecord = catalog.Get(AssetId.Parse(primary.SkinReference!));
                 var skin = RuntimeSkinData.FromPayload(catalog.Read(AssetId.Parse(skinRecord.Id)).Payload);
-                Assert.Equal(44, skin.Joints.Count); Assert.Equal(9, skinRecord.AnimationReferences.Count);
+                Assert.Equal(44, skin.Joints.Count); Assert.Equal(13, skinRecord.AnimationReferences.Count);
                 foreach (string clipId in skinRecord.AnimationReferences)
                     Assert.Equal(44, skin.Bind(RuntimeAnimationData.FromPayload(catalog.Read(AssetId.Parse(clipId)).Payload)).Length);
                 int leftArm = skin.Joints.ToList().FindIndex(j => j.Name == "member_0_forearm_left");

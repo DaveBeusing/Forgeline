@@ -20,11 +20,13 @@ Labeled rings show the exact ranges. Artillery fires over terrain, so it only sh
 
 The preview asks VisualOcclusionPolicy and TerrainLineOfFirePolicy, the same rules as the simulation, in its own instances on the client thread. It reads only public map data and the copied ranges of the own unit, so it uses nothing from the sensors' trace budget and reveals nothing about enemies. It checks 96 directions with 32 steps each, at most 512 cells per client update, and shows a new picture once it is complete. Targets are assumed to be as low as the lowest unit (0.9 m), so taller units can be visible where the preview shows blocked ground, but never the other way round. At the longest range a cell is about 10 m by 21 m, so the edges of blocked ground are approximate.
 
-Move units through the existing movement commands. A single owned unit's selection-status or hover tooltip reports its current cover and screen from a completed simulation tick. No new stance, resource, order queue or UI-owned protection state is introduced. An infantry unit in cover shows its direct-damage reduction; a vehicle in the same region explicitly has no infantry protection. A screen at an owned unit's position is not a promise that every opposing observer is blocked.
+Move units through the existing movement commands. A single owned unit's selection-status or hover tooltip reports its current cover and screen from a completed simulation tick. Idle infantry under fire [runs into cover nearby](CombatOrdersAndReadiness.md#idle-infantry-takes-cover) by itself unless it is set to hold its exact position. No other stance, resource, order queue or UI-owned protection state is introduced. An infantry unit in cover shows its direct-damage reduction; a vehicle in the same region explicitly has no infantry protection. A screen at an owned unit's position is not a promise that every opposing observer is blocked.
 
 ## Infantry cover rule
 
 TacticalAreaDefinition is explicit authored World data. A covered Infantry target receives the strongest overlapping multiplier, never their product. Current maps author a 0.65 multiplier: 35% less direct weapon damage. The lookup uses authoritative horizontal target position at damage resolution. It is an omnidirectional occupation rule, including fire from within the same area, rather than wall-facing or ballistic simulation.
+
+Completed [trenches](BuildingPlacementAndConstruction.md#field-defences) are cover as well, with a multiplier of 0.6. `CoverMap` combines them with the authored areas and always uses the stronger protection. They do not count towards the limit of 32 areas and never hide anything. See [the decision](adr/BuiltCoverOutsideAuthoredAreas.md).
 
 The existing damage owner applies this after directional armor and before Health, suppression, retaliation and destruction. Suppression from damage consequently follows the actual reduced health loss. Suppression from [shots that land nearby](CombatOrdersAndReadiness.md#suppressive-fire) is multiplied by the same value, taken at the position of the infantry that is suppressed. Each path applies cover once: damage carries it through the lost health, nearby fire carries it directly, and a unit that is hit takes the stronger of the two instead of their sum. Only normal known direct weapons participate. Artillery/area damage, vehicles, buildings, bridges and developer damage do not receive this modifier. Cover neither blocks a projectile nor adds weapon accuracy, morale, movement or supply effects.
 
@@ -48,9 +50,17 @@ Radar identification still requires its configured/technology-enabled identifica
 
 Terrain fog cells retain the existing explored/range-coverage semantics. A Visible terrain cell does not authorize an enemy entity: current Identified contact state remains the presentation/selection/direct-target gate. Hidden enemy health, inventory, readiness, cover occupancy and other private state are never added to these read models.
 
+## Smoke
+
+[Smoke clouds](CombatOrdersAndReadiness.md#smoke) act like authored screens that come and go. `SmokeScreenSet` holds the circles of the current tick. A sight line that touches one is blocked with `SmokeOccluded`, except within 32 m horizontally. Like a screen, a cloud has no height, does not affect radar detection and does not stop projectiles.
+
+A target behind new smoke is lost at the next scheduled scan of the observer. From then on it follows the rules for last known positions, so direct fire at it stops while coordinate artillery can still use the old position. The [sight preview](CameraAndInput.md) of a selected unit includes the visible smoke.
+
 ## Bounds and ordering
 
-A TacticalAreaSet copies, validates and ordinally sorts at most 32 unique areas. Bounds and multipliers are finite; multipliers lie between 0.5 and 1. Areas must fit the map. A direct infantry impact performs at most 32 area checks, and so does each infantry unit that nearby fire suppresses. Sight traces perform at most 32 screen checks and 64 interior terrain samples at nominal 8 m spacing. Longer terrain traces or missing samples do not grant visibility.
+A TacticalAreaSet copies, validates and ordinally sorts at most 32 unique areas. Bounds and multipliers are finite; multipliers lie between 0.5 and 1. Areas must fit the map. A direct infantry impact performs at most 32 area checks and one lookup of built cover, and so does each infantry unit that nearby fire suppresses. Sight traces perform at most 32 screen checks, 64 smoke checks and 64 interior terrain samples at nominal 8 m spacing. Longer terrain traces or missing samples do not grant visibility.
+
+`SmokeSightBenchmarks` measures the most sight checks of one tick (2,048) in a Linux container. They take 3.2 ms without smoke and 3.7 ms with the maximum of 64 clouds.
 
 New trace work is capped at 2,048 attempts per simulation tick and 128 per sensor, shared with radar-identification checks. A deterministic rotating sensor-slot window divides admission across current visual/radar components; inactive or not-due slots can leave work unused. Spatial candidate starts rotate by scheduled scan ordinal and stable source index; the existing spatial query remains the broad phase and the retained bridge list contains at most 32 entries. There is no growing admission history or new persisted cursor. Index-free compositions retain the existing fallback candidate enumeration. Budget pressure may delay exact acquisition; exhaustion means no new identification, never proof that a location is clear.
 
@@ -67,8 +77,8 @@ Both registered maps use map revision 2 and artifact format 4. Existing terrain 
 
 Registered map SHA-256:
 
-- Central Divide: `d85f060127ec4ddae37483161c756d28de4268394cfc77eff30f3cf99cd138d4`
-- Split Basin: `738db40a45e7a4193a91c3dd28c1bcb0fbe2b784a24cf17bc757eb258b1656a7`
+- Central Divide: `16d5ec84d015f468d4bd3933b8106071892ee35b92b207b01ef09d8b3e8b17c9`
+- Split Basin: `03852b8a51b5b55cc09a122ec18c550a4b9994543a809422795b8ea5b1230c3c`
 
 Artifact capture, reconstruction and authoring comparison include tactical areas and map revision. The runtime JSON, mandatory sidecars and registered identities change together. Format 3 and earlier compiled maps are explicitly rejected; no reader silently supplies tactical rules to an old registered artifact.
 

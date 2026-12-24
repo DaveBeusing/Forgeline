@@ -56,6 +56,7 @@ public sealed class RtsTacticalTargetingController
     private const int DefaultFireMissionRounds = 3;
 
     private EntityId[] _entities = [];
+    private bool _smoke;
     private PlayerActionRequest? _pendingRequest;
     private SimulationSessionId _sessionId;
     private ulong _leftPressSequence;
@@ -71,6 +72,9 @@ public sealed class RtsTacticalTargetingController
 
     public bool IsActive =>
         Mode != TacticalTargetingMode.None;
+
+    /// <summary>The order being aimed is a retreat behind smoke or a fire mission with smoke rounds.</summary>
+    public bool IsSmoke => IsActive && _smoke;
 
     public bool PointerCaptured =>
         _pointerCaptured;
@@ -108,6 +112,7 @@ public sealed class RtsTacticalTargetingController
             request.TacticalEntities.ToArray();
         _sessionId = sessionId;
         Mode = mode;
+        _smoke = request.Smoke;
         _pendingRequest = null;
         CommandFeedback.Clear();
         _leftPressSequence = initiatingInput?.MousePressSequence(PlatformMouseButton.Left) ?? 0;
@@ -417,7 +422,7 @@ public sealed class RtsTacticalTargetingController
                         PlayerActionRequest.Retreat(
                             _entities,
                             retreatTarget,
-                            formation);
+                            formation) with { Smoke = _smoke };
                     Complete();
                 }
 
@@ -433,7 +438,8 @@ public sealed class RtsTacticalTargetingController
                 break;
 
             case TacticalTargetingMode.FireMission:
-                if (TryPickContact(
+                // Smoke goes to a place, not onto a unit.
+                if (!_smoke && TryPickContact(
                         camera,
                         snapshot?.Intelligence,
                         pointer,
@@ -462,7 +468,7 @@ public sealed class RtsTacticalTargetingController
                         PlayerActionRequest.FireMission(
                             _entities,
                             fireMissionTarget,
-                            DefaultFireMissionRounds);
+                            DefaultFireMissionRounds) with { Smoke = _smoke };
                     Complete();
                 }
 

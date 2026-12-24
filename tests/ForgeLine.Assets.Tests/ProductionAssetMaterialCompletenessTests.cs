@@ -128,6 +128,12 @@ public sealed class ProductionAssetMaterialCompletenessTests
             {
                 RuntimeMaterialData material = RuntimeMaterialData.FromPayload(
                     catalog.Read(AssetId.Parse(record.Id)).Payload);
+                // The mound that stands in for smoke particles is one even colour. A texture made it look like a rock.
+                if (record.Id == "material.vfx.smoke_screen")
+                {
+                    Assert.Null(material.BaseColorTexture);
+                    continue;
+                }
                 Assert.NotNull(material.BaseColorTexture);
                 Assert.InRange(material.UvOffset.X, 0f, 1f - material.UvScale.X);
                 Assert.InRange(material.UvOffset.Y, 0f, 1f - material.UvScale.Y);

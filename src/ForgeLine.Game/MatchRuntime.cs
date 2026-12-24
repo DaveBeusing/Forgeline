@@ -391,7 +391,9 @@ public sealed class MatchRuntime : IDisposable
                     CellSizeMeters = 32.0f
                 });
         var tacticalAreas = battlefield.TacticalAreas;
-        var visualOcclusion = new VisualOcclusionPolicy(terrain, tacticalAreas);
+        var cover = new CoverMap(tacticalAreas);
+        var smokeScreens = new SmokeScreenSet();
+        var visualOcclusion = new VisualOcclusionPolicy(terrain, tacticalAreas, smokeScreens);
         var battlefieldIntelligence =
             new BattlefieldIntelligenceSystem(
                 intelligence,
@@ -537,7 +539,7 @@ public sealed class MatchRuntime : IDisposable
                 combatRuntime,
                 weapons,
                 armor,
-                artilleryWeapons, tacticalAreas, spatialIndex);
+                artilleryWeapons, cover, spatialIndex);
         var buildingDestruction = new BuildingCombatDestruction(
             inventories, buildingConstruction, production, unitProduction,
             technologyResearch, cargoTransport, automatedDistribution);
@@ -555,6 +557,7 @@ public sealed class MatchRuntime : IDisposable
                 DebugCaptureEnabled =
                     runtimeSettings.EnableDebugCapture
             };
+        var infantryCover = new InfantryCoverSystem(terrain, cover, navigation, spatialIndex);
         var combatDebugSnapshots =
             new CombatDebugSnapshotSystem(
                 weapons,
@@ -666,6 +669,9 @@ public sealed class MatchRuntime : IDisposable
             tacticalPreparation,
             suppression,
             automaticResupply,
+            new FieldCoverSystem(cover),
+            infantryCover,
+            new SmokeSystem(smokeScreens),
             formationMovement,
             cargoConvoys,
             navigation,
@@ -753,6 +759,8 @@ public sealed class MatchRuntime : IDisposable
         services.StrategicInfrastructure = strategicInfrastructure;
         services.Conveyors = conveyors;
         services.ConveyorFlow = conveyorFlow;
+        services.InfantryCover = infantryCover;
+        services.Cover = cover;
 
         var runtime = new MatchRuntime(
             runtimeSettings,

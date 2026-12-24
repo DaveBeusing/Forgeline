@@ -22,6 +22,7 @@
 - [Unit Readiness](#unit-readiness)
 - [Group Readiness](#group-readiness)
 - [Suppression and Recovery](#suppression-and-recovery)
+  - [Smoke](#smoke)
 - [Read Models and Diagnostics](#read-models-and-diagnostics)
 - [Tactical Test Opponent](#tactical-test-opponent)
 - [Development Battle](#development-battle)
@@ -102,6 +103,7 @@ InputCommands
 OrderProcessing
     QueuedOrderSystem (bounded deferred intent)
     TacticalOrderPreparationSystem
+    InfantryCoverSystem (idle infantry under fire)
         ↓
 AiDecisions
     TacticalTestOpponentSystem
@@ -261,6 +263,7 @@ Infantry units carry `SuppressionProfile` and `SuppressionState`. Applied combat
 - Normal infantry has no suppression movement constraint.
 - Suppressed infantry remains mobile at reduced maximum speed.
 - Pinned infantry cannot move or fire.
+- Suppressed squads kneel, pinned squads lie flat. See [postures](InfantrySkinAssets.md#postures).
 - Suppression decays on fixed simulation ticks and naturally returns through Suppressed to Normal when no further impacts arrive.
 
 ### Suppressive Fire
@@ -305,6 +308,49 @@ Computer against computer on Central Divide, validation profile, at most 80,000 
 | 2028 | player 1 wins at tick 63,939 | 8,568 |
 
 All 50 recorded metrics are identical. A count of the first 40,000 ticks shows why: the opponents fire about 35 shots, some 10 of them hit infantry, and none lands near a second squad. These matches therefore say nothing about the balance of large infantry fights.
+
+### Idle Infantry Takes Cover
+
+Infantry without an order runs into free [cover](CoverAndVisualOcclusion.md#infantry-cover-rule) nearby when it comes under fire. `InfantryCoverSystem` decides this in the simulation, so players and computer opponents follow the same rule.
+
+- A squad reacts to a hit or a near shot of the last 2 seconds if it stands in the open, is not pinned and has nothing to do. Stopped squads and squads whose attack or attack move is over count as idle.
+- It takes the nearest free spot inside a cover area, at most 30 m from the place where the player left it. The way must be straight and passable. A spot more than 5 m closer to the fire is not used, because running at the shooter is worse than staying.
+- Spots lie on a 6 m grid. A squad reserves its spot until it gets another order, so two squads never share one.
+- Once in cover the squad stays there. If no spot is free it stays where it is and looks again after 5 seconds. It never moves farther than 30 m from the original place, however often it is shot at.
+- Each trench segment has room for one squad at its centre. The other rules stay the same.
+- Hold Position, Retreat, Attack, an attack move under way, a move, a formation, a queue, a resupply trip and a bridge repair always win. Any newer order also ends a run that is under way.
+- At most 32 squads search in one tick. The others follow in the next ticks.
+
+The combat ring has two settings for it (`K`, fourth page): `USE COVER`, the default, and `HOLD EXACT POSITION`, which keeps a squad where it stands until the setting is changed back. The status of a selected squad reads `TAKING COVER` with a line to the spot, then `IDLE — TOOK COVER`, or `IDLE — HOLDS EXACT POSITION`.
+
+The current maps have few cover areas, so most fights happen too far away from one to trigger this.
+
+![A squad is ordered out of cover and runs back on its own](evidence/infantry-cover/returns-to-cover.jpg)
+
+In this test scene the selected squad gets a move order into the open (left). It counts as under fire there and runs back into cover (right).
+
+### Smoke
+
+Smoke blocks sight for a short time. It does not stop shots, movement or radar. `SmokeSystem` owns the clouds in the simulation, and the [sight checks](CoverAndVisualOcclusion.md#smoke) and the picture both read the same circles.
+
+| Source | Clouds | Radius | Place | Duration |
+| --- | ---: | ---: | --- | ---: |
+| Launcher of tanks and scouts, one charge | 3 | 10 m | wall 26 m in front of the vehicle | 20 s |
+| Artillery smoke round | 1 per round | 16 m | impact | 30 s |
+
+![A tank launched a wall of three smoke clouds](evidence/smoke/smoke-wall.jpg)
+
+A cloud grows for 2 seconds and shrinks for the last 3. All sides see and are blocked by the same smoke.
+
+The combat ring has three orders for it (`K`, fourth and fifth page):
+
+- `LAUNCH SMOKE` puts the wall toward the nearest known enemy within 300 m, otherwise straight ahead. The current order of the vehicle continues.
+- `RETREAT WITH SMOKE` launches in the same way and retreats to the chosen place. Selected units without a charge just retreat.
+- `SMOKE FIRE MISSION` is an artillery mission whose rounds make smoke instead of damage. It costs the normal ammunition.
+
+A vehicle carries 2 charges. Vehicles closer than 10 m to a wall of the same tick share it and keep their charge. A [supply provider](BattlefieldSupply.md#smoke-charges) refills them. At most 64 clouds exist at once; a new one then replaces the cloud that would end first.
+
+The computer opponents do not use smoke yet.
 
 `RepairRecoverySystem` runs in the Supply phase after damage resolution. Owned damaged units inside an owned `RepairProvider` radius consume physical Steel from that provider's authoritative inventory and restore bounded Health. Command Cores and completed Supply Depots are the first recovery providers. Repair never creates material implicitly: a provider can restore Health only from Steel that physically exists in its inventory, so recovery remains coupled to the existing production/logistics economy without adding automatic high-priority transport demand.
 
@@ -371,17 +417,25 @@ Automated tests cover:
 
 ## Performance Coverage
 
-The simulation BenchmarkDotNet host includes 100- and 1,000-unit tactical acquisition/coordination workloads exercising preparation, spatial target acquisition, current intelligence validation, Fire Policy/weapon compatibility, group candidate construction, and deterministic target spreading. Combined-arms coverage also includes 100/1,000-check terrain line-of-fire workloads and 100/1,000-unit suppression updates.
+The simulation BenchmarkDotNet host includes 100- and 1,000-unit tactical acquisition/coordination workloads exercising preparation, spatial target acquisition, current intelligence validation, Fire Policy/weapon compatibility, group candidate construction, and deterministic target spreading. Combined-arms coverage also includes 100/1,000-check terrain line-of-fire workloads and 100/1,000-unit suppression updates. `InfantryCoverBenchmarks` measures one tick of the cover search for 100 and 1,000 squads.
+
+| Squads: 1,000 | Mean per tick |
+| --- | ---: |
+| Nobody under fire | 0.05 ms |
+| 32 squads find a spot | 0.24 ms |
+| 32 squads search in vain | 0.16 ms |
+
+Measured on a shared 4-core Linux container with other work running (15 iterations). A tick lasts 50 ms.
 
 Benchmark timing remains measurement evidence rather than a hardware-sensitive CI gate.
 
 ## Deferred Work
 
-The first tactical layer deliberately leaves strategic/campaign opponent planning, morale beyond the current suppression model, veterancy, advanced semantic cover tactics, dedicated maintenance resources, mobile repair specialization, faction-specific doctrine, multiplayer, and final combat-command UI polish to later work.
+The first tactical layer deliberately leaves strategic/campaign opponent planning, morale beyond the current suppression model, veterancy, moving between covers, flanking, dedicated maintenance resources, mobile repair specialization, faction-specific doctrine, multiplayer, and final combat-command UI polish to later work.
 
 ## Human Player Tactical Controls
 
-The human player uses the same authoritative tactical commands as the simulation systems: Attack, AttackMove, Stop, Hold Position, Retreat, Retreat to Recovery, and Suppress Area. `K` opens the combat section of the shared action palette. `Tab` selects an action and `Enter` activates it. Attack, AttackMove, Retreat, Fire Mission, and Suppress Area enter an explicit target mode; Stop, Hold Position, Retreat to Recovery, and fire-mission cancellation submit immediately. The optional Formation binding starts unbound; another permitted key can cycle Compact, Line, Column and Wedge. F3-F9 are retired. The selected formation remains preserved for AttackMove and Retreat.
+The human player uses the same authoritative tactical commands as the simulation systems: Attack, AttackMove, Stop, Hold Position, Retreat, Retreat to Recovery, Suppress Area, and the cover settings. `K` opens the combat section of the shared action palette. `Tab` selects an action and `Enter` activates it. Attack, AttackMove, Retreat, Fire Mission, and Suppress Area enter an explicit target mode; Stop, Hold Position, Retreat to Recovery, and fire-mission cancellation submit immediately. The optional Formation binding starts unbound; another permitted key can cycle Compact, Line, Column and Wedge. F3-F9 are retired. The selected formation remains preserved for AttackMove and Retreat.
 
 `PlayerActionRequestDispatcher` and `PlayerActionRequest` live in the cross-platform game layer and are shared by the Windows client, interaction tests, and the bounded headless player-acceptance flow. They submit resolved player actions through `PlayerCommandGateway`; simulation commands remain the only tactical state authority. The gateway reports accepted, partial, and rejected target counts plus a causal tactical failure such as missing current identification, incompatible target class, unavailable artillery target, or range failure.
 

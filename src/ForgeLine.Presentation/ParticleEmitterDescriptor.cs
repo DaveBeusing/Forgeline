@@ -30,7 +30,7 @@ public readonly record struct ParticleEmitterDescriptor(int Version, VfxEffectKi
         ParticleVisualKind visual;
         switch (source.MaterialAssetId)
         {
-            case "material.vfx.smoke": visual = ParticleVisualKind.Smoke; break;
+            case "material.vfx.smoke" or "material.vfx.smoke_screen": visual = ParticleVisualKind.Smoke; break;
             case "material.vfx.dust": case "material.vfx.impact.dirt": visual = ParticleVisualKind.Dust; break;
             case "material.vfx.spark": case "material.vfx.impact.metal": visual = ParticleVisualKind.Spark; break;
             case "material.vfx.explosion": visual = ParticleVisualKind.Explosion; break;

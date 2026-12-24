@@ -88,8 +88,11 @@ internal static class HoverTooltipResolver
             if (instance.Entity == world.Entity && (instance.Visibility & RenderVisibilityMask.World) != 0)
             { visible = true; break; }
         if (!visible) return null;
+        BuildingId building = world.OwnedDetails.CommonBuildingId;
         string role = world.Category switch
         {
+            PlayerHoverCategory.Building when building == BuildingIds.Trench || building == BuildingIds.BarrierWall ||
+                building == BuildingIds.WeaponPosition => "FIELD DEFENCE",
             PlayerHoverCategory.Conveyor => "CONVEYOR INFRASTRUCTURE",
             PlayerHoverCategory.Deposit => "RESOURCE DEPOSIT",
             PlayerHoverCategory.Construction => "CONSTRUCTION",
@@ -103,7 +106,8 @@ internal static class HoverTooltipResolver
             if (selected.Logistics is { } logistics && logistics.Entity == world.Entity && logistics.Cargo is { } cargo)
                 explanation = $"REGIONAL CARGO / {cargo.ResourceName} / ORDER {cargo.RequestedQuantity:0.##} / LOADED {cargo.CargoQuantity:0.##} / SOURCE {cargo.SourceName} / DESTINATION {cargo.DestinationName}; AUTOMATIC TARGET DEMAND ASSIGNS WORK. " + LogisticsStatusCatalog.ServiceDetails(logistics.Service);
             else if (selected.Supply is { } supply && supply.Entity == world.Entity)
-                explanation = $"{LogisticsStatusCatalog.DriveTank(supply)}; {(supply.IsSupplyTruck ? "FIELD CARGO" : "PROVIDER STOCK")} FUEL {(supply.IsSupplyTruck ? supply.CargoFuel : supply.ProviderFuel):0.##} / AMMUNITION {(supply.IsSupplyTruck ? supply.CargoAmmunition : supply.ProviderAmmunition):0.##}. " + LogisticsStatusCatalog.ServiceDetails(supply.Service);
+                explanation = supply.IsFixedGun ? LogisticsStatusCatalog.FieldSupply(supply)
+                    : $"{LogisticsStatusCatalog.FieldSupply(supply)}. {LogisticsStatusCatalog.ServiceDetails(supply.Service)}";
         }
         if(world.Category==PlayerHoverCategory.Conveyor) explanation=world.Requirement;
         return new(world.DisplayName, role, world.ExtractionState, hint, world, Explanation: explanation,
@@ -227,7 +231,7 @@ internal static class HoverTooltipResolver
                         requirement = supply.HasLocalProviderInventory ? $"LOCAL PROVIDER FUEL {supply.LocalProviderFuel:0.##} / AMMUNITION {supply.LocalProviderAmmunition:0.##}" : "LOCAL PROVIDER INVENTORY UNAVAILABLE";
                         hint = "LOGISTICS / APPLY POLICY REPLENISHES LOCAL PROVIDER STOCK"; break;
                     }
-                    requirement = $"{LogisticsStatusCatalog.DriveTank(supply)}; {(supply.IsSupplyTruck ? "FIELD CARGO" : "PROVIDER STOCK")} FUEL {(supply.IsSupplyTruck ? supply.CargoFuel : supply.ProviderFuel):0.##} / AMMUNITION {(supply.IsSupplyTruck ? supply.CargoAmmunition : supply.ProviderAmmunition):0.##}";
+                    requirement = LogisticsStatusCatalog.FieldSupply(supply);
                     hint = LogisticsStatusCatalog.ServiceDetails(supply.Service);
                     break;
                 case PlayerActionPanelMode.Technology:

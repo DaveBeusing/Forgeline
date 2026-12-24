@@ -14,7 +14,11 @@
     "animation.directorate.combat_engineer.reload",
     "animation.directorate.combat_engineer.hit",
     "animation.directorate.combat_engineer.suppression",
-    "animation.directorate.combat_engineer.death"
+    "animation.directorate.combat_engineer.death",
+    "animation.directorate.combat_engineer.cover",
+    "animation.directorate.combat_engineer.pinned",
+    "animation.directorate.combat_engineer.crouch_fire",
+    "animation.directorate.combat_engineer.crouch_walk"
   ],
   "sockets": [
     {
