@@ -41,6 +41,32 @@ public sealed class VfxPresentationTests
     }
 
     [Fact]
+    public void WrecksSmolderForAWhileAndFallenInfantryDoesNotBurn()
+    {
+        var simulation = new SimulationCoordinator();
+        var snapshots = new PresentationSnapshotBuffer();
+        simulation.RegisterTickObserver(new PresentationExtractor(snapshots));
+        var tank = simulation.Entities.CreateEntity();
+        AddRenderable(simulation, tank);
+        simulation.Entities.AddComponent(tank, new UnitWreckPresentationIdentity(UnitIds.MainBattleTank, new(2)));
+        HashSet<VfxEffectKind> At(ulong tick)
+        {
+            while (simulation.CurrentTick.Value < tick) simulation.AdvanceOneTick();
+            Assert.True(snapshots.TryReadLatest(out var snapshot));
+            return snapshot.Instances.ToArray().Where(x => x.VfxFeature.IsSpecified && x.VfxFeature.Continuous).Select(x => x.VfxFeature.Kind).ToHashSet();
+        }
+        Assert.Equal([VfxEffectKind.PersistentHeavySmoke, VfxEffectKind.PersistentFire], At(20));
+        Assert.Equal([VfxEffectKind.PersistentHeavySmoke], At(700));
+        Assert.Equal([VfxEffectKind.PersistentLightSmoke], At(1_900));
+        Assert.Empty(At(3_100));
+
+        var infantry = simulation.Entities.CreateEntity();
+        AddRenderable(simulation, infantry);
+        simulation.Entities.AddComponent(infantry, new UnitWreckPresentationIdentity(UnitIds.RifleSquad, new(2)));
+        Assert.Empty(At(3_105));
+    }
+
+    [Fact]
     public void VehicleDustRequiresContiguousMovementAndStopsAtIdleOrTeleport()
     {
         var simulation = new SimulationCoordinator();
@@ -191,16 +217,17 @@ public sealed class VfxPresentationTests
                 new SimulationTick(
                     1)));
 
+        ulong expiry = pool.Slots[0].ExpiresAtTick.Value;
         pool.BeginTick(
             new SimulationTick(
-                7));
+                expiry));
 
         Assert.True(
             pool.TrySpawn(
                 VfxEffectKind.ExplosionSmall,
                 transform,
                 new SimulationTick(
-                    7)));
+                    expiry)));
 
         VfxPresentationMetrics metrics =
             pool.Metrics;

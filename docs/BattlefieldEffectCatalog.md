@@ -42,12 +42,53 @@ or parallax deficiency and profiling establishes a target/time/memory budget.
 A future alternative must reuse graphics-owned depth/lifetime contracts;
 neither a second scheduler nor gameplay-affecting debris is justified here.
 
+## Layered explosions
+
+An explosion is a list of layers in `ParticleEffectLayers`. All layers share one
+emitter clock; each has its own delay, count, lifetime, radius, speed and launch
+direction. Smoke starts its particles one after the other, which draws a column.
+
+| Class | Effect kind | What the player sees | Lasts |
+| --- | --- | --- | ---: |
+| Small arms | `ImpactDirt` | a small puff of earth | 1.5 s |
+| Tank gun | `ExplosionSmall`, `ImpactExplosive` | a short flash, a spark of fire, a kick of earth | 3.2 s |
+| Artillery | `ExplosionMedium` | a dark fountain of earth and a wide dust ring, little fire | 6.5 s |
+| Vehicle loss | `ExplosionVehicle`, `ExplosionAmmunitionSecondary` | a fireball that leaves a black column | 10.2 s |
+| Building loss | `ExplosionBuilding` | the largest flash and fire, a low dust cloud, the tallest column | 14.6 s |
+
+Earth, dust and debris clouds take half of their color from the terrain material
+below and half from soil, lit by the scene light. Thrown-up earth is darker than the
+ground and settled dust lighter. The ground is sampled once per effect, and again
+when a moving source has gone four meters.
+
+Clouds from artillery upward, wreck smoke and building smoke darken the ground with
+one soft disc. It follows the terrain normal and lies on the side away from the sun.
+It is a billboard in the same draw, so it needs no shadow map and no extra pass.
+
+Bursts stay published until their last layer ends. If particles are disabled or
+unavailable, the mesh fallback keeps its original short lifetime. All positions pass
+the same visibility checks as before, on every tick.
+
+| Budget | Low | Medium | High |
+| --- | ---: | ---: | ---: |
+| Particles | 512 | 2,048 | 4,096 |
+| Summed quad area | 0.5 frames | 1 frame | 2 frames |
+
+Low halves the count of every layer. A building loss uses 90 particles over its
+lifetime on Medium, a vehicle loss 53. `EffectsBarrage` starts 256 building losses at
+once and stays inside these limits; frame time on the reference machine has not been
+measured for this version.
+
+Captures: [the five classes at 420 m after 0.2, 0.5 and 2.7 seconds, before (left) and after](evidence/layered-explosions/classes-420m.jpg);
+[tank gun, artillery, vehicle and building at 120 m after 0.4 and 1.1 seconds](evidence/layered-explosions/classes-120m.jpg).
+
 ## Implemented refinement
 
-Smoke uses slow upward drift and a 2.8-second cycle; dust uses a low radial
+Light and industrial smoke uses slow upward drift and a 2.8-second cycle; wreck
+and building smoke rises for 6 and 8 seconds and leans with a light breeze. Dust uses a low radial
 spread; sparks use a 0.45-second gravity arc and faster opacity decay. Heavy
 muzzles use a 0.15-second cone aligned to visible aim. Blast size grows to
-twice its admitted radius while hot color transitions to charcoal. Fire uses
+twice its admitted radius while hot color transitions to soot. Fire uses
 a staggered 1.2-second upward cycle. All velocities are normalized before
 applying the declared speed, so conservative reach estimates bound motion.
 Existing curl and maximum twofold size growth remain included in fill limits.

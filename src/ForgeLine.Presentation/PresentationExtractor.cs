@@ -50,7 +50,9 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
     public const int MaximumSnapshotEffects = 4096;
     private readonly List<QueuedVfxInstance> _queuedVfx = new(256);
     private int _droppedQueuedVfx;
-    private readonly HashSet<EntityId> _seenWrecks = [];
+    // Wrecks smolder for a while from the tick in which they first exist, seen or not.
+    private const ulong WreckFireTicks = 600, WreckHeavySmokeTicks = 1_800, WreckLightSmokeTicks = 3_000;
+    private readonly Dictionary<EntityId, ulong> _seenWrecks = [];
     private readonly Dictionary<EntityId, UnitSupplyState> _previousSupplyStates = [];
 
     public PresentationExtractor(
@@ -519,7 +521,8 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
                 entity,
                 transform,
                 unitFeature,
-                buildingFeature);
+                buildingFeature,
+                context.Tick);
             if (unitFeature.IsSpecified && !unitFeature.IsWreck &&
                 entities.TryGetComponent(entity, out UnitIdentity movingUnit) &&
                 movingUnit.UnitId != UnitIds.RifleSquad && movingUnit.UnitId != UnitIds.CombatEngineer &&
@@ -1370,8 +1373,8 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
                      WorldTransform>(
                          QueryIterationOrder.StableByEntityIndex))
         {
-            if (!_seenWrecks.Add(
-                    entity) ||
+            if (!_seenWrecks.TryAdd(
+                    entity, context.Tick.Value) ||
                 !IsVisibleToViewer(
                     entities,
                     entity))
@@ -1436,8 +1439,8 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
                      WorldTransform>(
                          QueryIterationOrder.StableByEntityIndex))
         {
-            if (!_seenWrecks.Add(
-                    entity) ||
+            if (!_seenWrecks.TryAdd(
+                    entity, context.Tick.Value) ||
                 !IsVisibleToViewer(
                     entities,
                     entity))
@@ -1589,7 +1592,8 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
         EntityId entity,
         in WorldTransform transform,
         in UnitFeaturePresentationMetadata unit,
-        in BuildingFeaturePresentationMetadata building)
+        in BuildingFeaturePresentationMetadata building,
+        SimulationTick tick)
     {
         Vector3 anchor =
             transform.Position +
@@ -1626,13 +1630,9 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
                         anchor, entity);
                     break;
 
-                case UnitPresentationDamageState.Wreck:
-                    QueueAt(
-                        VfxEffectKind.PersistentHeavySmoke,
-                        anchor, entity);
-                    QueueAt(
-                        VfxEffectKind.PersistentFire,
-                        anchor, entity);
+                case UnitPresentationDamageState.Wreck
+                    when unit.Unit != UnitIds.RifleSquad && unit.Unit != UnitIds.CombatEngineer:
+                    QueueSmoldering(VfxEffectKind.PersistentHeavySmoke, VfxEffectKind.PersistentFire, anchor, entity, tick);
                     break;
             }
         }
@@ -1660,15 +1660,18 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
                     break;
 
                 case BuildingPresentationState.Destroyed:
-                    QueueAt(
-                        VfxEffectKind.DestructionSmokePlume,
-                        anchor, entity);
-                    QueueAt(
-                        VfxEffectKind.DestructionPersistentFire,
-                        anchor, entity);
+                    QueueSmoldering(VfxEffectKind.DestructionSmokePlume, VfxEffectKind.DestructionPersistentFire, anchor, entity, tick);
                     break;
             }
         }
+    }
+
+    private void QueueSmoldering(VfxEffectKind smoke, VfxEffectKind fire, Vector3 anchor, EntityId wreck, SimulationTick tick)
+    {
+        ulong age = _seenWrecks.TryGetValue(wreck, out ulong since) && tick.Value > since ? tick.Value - since : 0;
+        if (age < WreckFireTicks) QueueAt(fire, anchor, wreck);
+        if (age < WreckHeavySmokeTicks) QueueAt(smoke, anchor, wreck);
+        else if (age < WreckLightSmokeTicks) QueueAt(VfxEffectKind.PersistentLightSmoke, anchor, wreck);
     }
 
     private void QueueLogisticsVfx(

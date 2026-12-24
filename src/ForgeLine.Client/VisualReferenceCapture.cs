@@ -241,7 +241,8 @@ internal static class VisualReferenceCapture
                     try
                     {
                     if (sharedFixture is not null) meshes.EnableContentEvidence();
-                    using var particles = new ParticleVfxRenderer(graphics, catalog, profile.Particles, lighting);
+                    using var particles = new ParticleVfxRenderer(graphics, catalog, profile.Particles, lighting,
+                        terrain, ground.PresentationProfile);
                     try
                     {
                     using var hud = new GameplayHudRenderer(graphics, catalog);

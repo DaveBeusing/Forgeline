@@ -11,9 +11,9 @@ public readonly record struct GraphicsParticle(Vector4 OriginAge, Vector4 Veloci
 {
     internal void Validate()
     {
-        if (!Finite(OriginAge) || OriginAge.W < 0 || !Finite(VelocityLife) || VelocityLife.W is < .05f or > 4 ||
+        if (!Finite(OriginAge) || OriginAge.W < 0 || !Finite(VelocityLife) || VelocityLife.W is < .05f or > 15 ||
             !Finite(Color) || Color.W is < 0 or > 1 || Color.X < 0 || Color.Y < 0 || Color.Z < 0 ||
-            !Finite(Shape) || Shape.X is <= 0 or > 8 || MathF.Abs(Shape.Y) > 20 || Shape.Z is < 0 or > 5)
+            !Finite(Shape) || Shape.X is <= 0 or > 16 || MathF.Abs(Shape.Y) > 20 || Shape.Z is < 0 or > 8)
             throw new ArgumentException("Particle initial conditions must be finite and bounded.");
     }
     private static bool Finite(Vector4 value) => float.IsFinite(value.X) && float.IsFinite(value.Y) && float.IsFinite(value.Z) && float.IsFinite(value.W);
@@ -53,22 +53,40 @@ public sealed class GpuParticleRenderer : IDisposable
                 float age = p.OriginAge.w; float fraction = saturate(age / p.VelocityLife.w);
                 float3 position = p.OriginAge.xyz + p.VelocityLife.xyz * age;
                 position.y += .5 * p.Shape.y * age * age;
-                if (p.Shape.z < 1.5) position.xz += sin(age * 2 + p.Shape.w) * age * .3;
-                float size = p.Shape.x * (p.Shape.z < 1.5 ? 1 + fraction : p.Shape.z == 3 ? .5 + 1.5 * fraction : 1 - fraction * .3);
+                if (p.Shape.z < 1.5) position.xz += sin(age * 2 + p.Shape.w) * min(age, 3) * .3;
+                float size = p.Shape.x * (p.Shape.z < 1.5 ? 1 + fraction : p.Shape.z == 3 ? .5 + 1.5 * fraction :
+                    p.Shape.z >= 7 ? 1 : 1 - fraction * .3);
                 float2 corner = corners[vertex];
-                Output o; o.Position = mul(float4(position + (Right.xyz * corner.x + Up.xyz * corner.y) * size,1), VP);
+                float3 right = Right.xyz, up = Up.xyz;
+                if (p.Shape.z == 8) {
+                    // A ground shadow lies on the slope; its velocity slot holds the surface normal.
+                    position = p.OriginAge.xyz;
+                    right = normalize(cross(p.VelocityLife.xyz, float3(0,0,1)));
+                    up = cross(right, p.VelocityLife.xyz);
+                }
+                Output o; o.Position = mul(float4(position + (right * corner.x + up * corner.y) * size,1), VP);
                 o.Uv = corner; o.Color = p.Color;
-                float fadeIn = p.Shape.z == 2 || p.Shape.z == 5 ? 1 : smoothstep(0,.08,fraction);
+                float fadeIn = p.Shape.z == 2 || (p.Shape.z >= 5 && p.Shape.z < 7.5) ? 1 : smoothstep(0,.08,fraction);
                 o.Color.a *= fadeIn * (1-fraction) * (p.Shape.z == 2 ? 1-fraction : 1);
+                if (p.Shape.z == 6) o.Color.a *= 1 - fraction;
+                if (p.Shape.z == 7) o.Color.a = p.Color.a * saturate((1 - fraction) * 4);
+                if (p.Shape.z == 8) { float wave = sin(fraction * 3.14159265); o.Color.a = p.Color.a * wave * wave; }
                 if (p.Shape.z == 3 || p.Shape.z == 5)
-                    o.Color.rgb = lerp(p.Color.rgb, float3(.13,.12,.11), smoothstep(.08,.65,fraction));
+                    o.Color.rgb = lerp(p.Color.rgb, p.Shape.z == 3 ? float3(.055,.045,.04) : float3(.13,.12,.11), smoothstep(.08,.65,fraction));
+                if (p.Shape.z == 3) o.Color.rgb *= 1 + 1.6 * (1 - smoothstep(0,.4,fraction));
                 if (p.Shape.z == 4)
                     o.Color.rgb = lerp(float3(1.1,.48,.12), float3(.22,.09,.035), fraction);
                 if (p.Shape.z == 0) o.Color.rgb *= .7 + .3 * fraction;
-                o.Shape = p.Shape; o.DepthSettings = DepthSettings; o.OutputSettings = OutputSettings; return o;
+                o.Shape = p.Shape; o.DepthSettings = float4(DepthSettings.xy, fraction, 0); o.OutputSettings = OutputSettings; return o;
             }
             """, GraphicsShaderStage.Vertex, "VSMain", "ParticleVertex.hlsl");
         var pixel = compiler.Compile(shared + """
+            float Hash(float2 cell) { return frac(sin(dot(cell, float2(127.1,311.7))) * 43758.5453); }
+            float Billow(float2 p) {
+                float2 cell = floor(p), part = frac(p); part = part * part * (3 - 2 * part);
+                return lerp(lerp(Hash(cell), Hash(cell + float2(1,0)), part.x),
+                    lerp(Hash(cell + float2(0,1)), Hash(cell + float2(1,1)), part.x), part.y);
+            }
             Texture2D<float> SceneDepth : register(t15);
             float4 PSMain(Output input) : SV_Target0 {
                 float radius = dot(input.Uv,input.Uv); clip(1-radius);
@@ -78,9 +96,22 @@ public sealed class GpuParticleRenderer : IDisposable
                 float particleZ = input.DepthSettings.y / (input.Position.z-input.DepthSettings.x);
                 float fade = depth >= .999999 ? 1 : saturate((sceneZ-particleZ) / .8);
                 float coverage = pow(saturate(1-radius), input.Shape.z == 2 ? 1 : 2);
-                if (input.Shape.z < 1.5) coverage *= .8 + .2 * sin(input.Uv.x * 9 + input.Uv.y * 7 + input.Shape.w);
-                float alpha = input.Color.a * coverage * fade; clip(alpha-.001);
                 float3 value = input.Color.rgb;
+                if (input.Shape.z < 1.5 || input.Shape.z == 3) {
+                    // Ragged, slowly churning edges and a brighter crown give the puff volume.
+                    float2 place = input.Uv * 1.7 + input.Shape.w * float2(5.3, 2.9) - float2(0, input.DepthSettings.z * 1.2);
+                    float billow = Billow(place) * .65 + Billow(place * 2.3 + 4.1) * .35;
+                    coverage = smoothstep(.12, .75, (1 - radius) * 1.15 + (billow - .5) * .9);
+                    coverage *= saturate((1 - radius) * 4);
+                    if (input.Shape.z < 1.5) value *= .72 + .34 * (input.Uv.y * .5 + .5) + (billow - .5) * .5;
+                    else {
+                        // Soot eats into the fire from its cooler patches.
+                        value *= .55 + billow * .9;
+                        value = lerp(value, float3(.05,.042,.038), smoothstep(.55, .95, billow + input.DepthSettings.z * .9 - .1));
+                    }
+                }
+                if (input.Shape.z == 7) coverage = saturate((1 - radius) * 3);
+                float alpha = input.Color.a * coverage * fade; clip(alpha-.001);
                 if (input.OutputSettings.z < .5) {
                     value *= input.OutputSettings.x;
                     if (input.OutputSettings.y > .5) value = saturate((value*(2.51*value+.03))/(value*(2.43*value+.59)+.14));

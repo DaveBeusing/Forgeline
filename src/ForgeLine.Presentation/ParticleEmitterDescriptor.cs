@@ -3,7 +3,7 @@ using System.Numerics;
 namespace ForgeLine.Presentation;
 
 public enum ParticleQuality { Disabled, Low, Medium, High }
-public enum ParticleVisualKind { Smoke, Dust, Spark, Explosion, Fire, Muzzle }
+public enum ParticleVisualKind { Smoke, Dust, Spark, Explosion, Fire, Muzzle, Flash, Debris, GroundShadow }
 
 public readonly record struct ParticleEmitterDescriptor(int Version, VfxEffectKind Effect, string MeshAssetId,
     string MaterialAssetId, ParticleVisualKind Visual, int Count, float LifetimeSeconds, float RadiusMeters,
@@ -16,8 +16,8 @@ public readonly record struct ParticleEmitterDescriptor(int Version, VfxEffectKi
         VfxPresentationDefinition source = VfxPresentationCatalog.Get(Effect);
         if (source.MeshAssetId != MeshAssetId || source.MaterialAssetId != MaterialAssetId)
             throw new ArgumentException("Particle descriptors must retain the existing effect asset identity.");
-        if (!float.IsFinite(LifetimeSeconds) || LifetimeSeconds is < .05f or > 4 ||
-            !float.IsFinite(RadiusMeters) || RadiusMeters is <= 0 or > 8 ||
+        if (!float.IsFinite(LifetimeSeconds) || LifetimeSeconds is < .05f or > 15 ||
+            !float.IsFinite(RadiusMeters) || RadiusMeters is <= 0 or > 16 ||
             !float.IsFinite(SpeedMetersPerSecond) || SpeedMetersPerSecond is < 0 or > 40 ||
             !float.IsFinite(Gravity) || MathF.Abs(Gravity) > 20)
             throw new ArgumentException("Particle motion parameters exceed the visual budget.");

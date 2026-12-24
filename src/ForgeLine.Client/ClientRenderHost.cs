@@ -498,7 +498,8 @@ internal sealed partial class ClientRenderHost : IDisposable
                 environment: qualityProfile.Environment, vegetation: qualityProfile.Vegetation, unitHighlights: true);
             if (_referenceFixture is not null) instanceRenderer.EnableContentEvidence();
             else instanceRenderer.DecorationSettings = new() { MaximumResidentChunks = 256, MaximumAdmissionsPerPrepare = 256 };
-            using var particleRenderer = new ParticleVfxRenderer(graphics, _runtimeAssets, qualityProfile.Particles, lighting);
+            using var particleRenderer = new ParticleVfxRenderer(graphics, _runtimeAssets, qualityProfile.Particles, lighting,
+                terrain, terrainRenderer.PresentationProfile);
             long lastParticleFrame = Stopwatch.GetTimestamp();
             var dockFeedback = new UiInteractionFeedback();
             var ringMotion = new ObjectActionRingMotion();

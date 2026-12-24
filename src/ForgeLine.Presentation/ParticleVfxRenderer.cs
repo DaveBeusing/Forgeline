@@ -2,6 +2,7 @@ using System.Numerics;
 using ForgeLine.Assets;
 using ForgeLine.Graphics;
 using ForgeLine.Presentation.EffectSubmission;
+using ForgeLine.World;
 
 namespace ForgeLine.Presentation;
 
@@ -25,7 +26,7 @@ public sealed class ParticleVfxRenderer : IDisposable
     private bool _disposed;
 
     public ParticleVfxRenderer(IGraphicsDevice graphics, RuntimeAssetCatalog? catalog, ParticleSettings? settings = null,
-        SceneLightingSettings? lighting = null)
+        SceneLightingSettings? lighting = null, TerrainWorld? terrain = null, TerrainPresentationProfile? terrainMaterials = null)
     {
         ArgumentNullException.ThrowIfNull(graphics);
         _settings = settings ?? ParticleSettings.Default; _settings.Validate();
@@ -57,7 +58,8 @@ public sealed class ParticleVfxRenderer : IDisposable
                 }
             }
         }
-        _submission = new(_settings, available);
+        ParticleGround? ground = terrain is null ? null : new(terrain, terrainMaterials ?? TerrainPresentationProfile.CreateCentralDivide(catalog), _lighting);
+        _submission = new(_settings, available, ground, _lighting.DirectionToLight);
         if (available.Contains(true)) _renderer = new(graphics, _settings.Capacity);
     }
 

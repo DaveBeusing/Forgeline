@@ -130,7 +130,7 @@ public sealed class ParticleVfxRendererTests : IDisposable
         Assert.Equal(effect,world.GetInterpolatedInstance(0,1));
         Assert.Throws<ArgumentOutOfRangeException>(()=>renderer.Prepare(world,camera,1280,720,double.NaN));
         Assert.Throws<ArgumentOutOfRangeException>(()=>renderer.Prepare(world,camera,0,720,0));
-        for(int i=0;i<10;i++) renderer.Prepare(world,camera,1280,720,.1);
+        for(int i=0;i<160;i++) renderer.Prepare(world,camera,1280,720,.1);
         Assert.Empty(renderer.Particles.ToArray());
         Assert.True(renderer.Replaces(effect));
         Assert.Equal(emitted,renderer.Diagnostics.EmittedParticles);
@@ -148,7 +148,7 @@ public sealed class ParticleVfxRendererTests : IDisposable
         Assert.Empty(renderer.Particles.ToArray());Assert.False(renderer.Replaces(effect));
         renderer.Prepare(World([effect],2),camera,1280,720,.1);
         Assert.Equal(initial,renderer.Particles.ToArray());
-        Assert.Equal(8UL,renderer.Diagnostics.EmittedParticles);
+        Assert.Equal(14UL,renderer.Diagnostics.EmittedParticles);
     }
 
     [Theory]
@@ -232,7 +232,7 @@ public sealed class ParticleVfxRendererTests : IDisposable
         renderer.Prepare(World([effect]),new RtsCamera(),1280,720,.1);
         Assert.False(renderer.Replaces(effect));
         var old=Effect(2,VfxEffectKind.ExplosionMedium) with { VfxFeature=new(VfxEffectKind.ExplosionMedium,2,1,false,1) };
-        renderer.Prepare(World([old],tick:100),new RtsCamera(),1280,720,.1);
+        renderer.Prepare(World([old],tick:200),new RtsCamera(),1280,720,.1);
         Assert.Empty(renderer.Particles.ToArray());Assert.True(renderer.Replaces(old));
     }
 

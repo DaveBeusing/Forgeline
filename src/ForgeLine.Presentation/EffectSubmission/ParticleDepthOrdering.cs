@@ -53,11 +53,14 @@ internal static class ParticleDepthOrdering
         float age = particle.OriginAge.W;
         float depth = -(particle.OriginAge.X * view.M13 + particle.OriginAge.Y * view.M23 +
             particle.OriginAge.Z * view.M33 + view.M43);
+        // A ground shadow stores its surface normal instead of a velocity. It draws before the cloud above it.
+        if (particle.Shape.Z >= (float)ParticleVisualKind.GroundShadow)
+            return float.IsFinite(depth) ? depth + particle.Shape.X : float.NegativeInfinity;
         depth -= age * (particle.VelocityLife.X * view.M13 + particle.VelocityLife.Y * view.M23 + particle.VelocityLife.Z * view.M33);
         depth -= .5f * particle.Shape.Y * age * age * view.M23;
         if (particle.Shape.Z < 1.5f)
         {
-            float curl = MathF.Sin(age * 2 + particle.Shape.W) * age * .3f;
+            float curl = MathF.Sin(age * 2 + particle.Shape.W) * MathF.Min(age, 3) * .3f;
             depth -= curl * (view.M13 + view.M33);
         }
         return float.IsFinite(depth) ? depth : float.NegativeInfinity;

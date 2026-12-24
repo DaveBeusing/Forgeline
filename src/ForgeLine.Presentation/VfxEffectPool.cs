@@ -1,3 +1,4 @@
+using ForgeLine.Presentation.EffectSubmission;
 using ForgeLine.Simulation;
 using System.Numerics;
 
@@ -108,7 +109,7 @@ public sealed class VfxEffectPool
         ulong expiresAt =
             checked(
                 tick.Value +
-                definition.LifetimeTicks);
+                ParticleEffectDefinitions.PublishedTicks(definition));
 
         _slots[slot] =
             new VfxPooledEffect(
