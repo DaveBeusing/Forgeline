@@ -45,6 +45,7 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
     private ulong? _vfxTick;
     private SimulationSessionId _vfxSession;
     private readonly AlertLifecycleTracker _alerts = new();
+    private readonly SectorControlTracker _sectorControl = new();
     private readonly CargoFleetShortageTracker _cargoFleet = new();
     private readonly List<CombatGroupMemberReadModel> _combatGroupScratch = [];
     private CombatGroupOperationalSnapshot? _previousCombatGroups;
@@ -219,6 +220,8 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
                     _extraction,
                     interaction);
 
+        SectorControlSnapshot? sectorControl = _extraction is not null && intelligenceSnapshot is not null
+            ? _sectorControl.Update(context, _extraction, intelligenceSnapshot) : null;
         StrategicOverlaySnapshot? strategicOverlay =
             _extraction is null ||
             interaction.StrategicOverlay ==
@@ -228,7 +231,7 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
                     context,
                     _extraction,
                     interaction.StrategicOverlay,
-                    intelligenceSnapshot, instances);
+                    intelligenceSnapshot, instances, sectorControl);
 
         CombatGroupOperationalSnapshot? combatGroups =
             _extraction is null
@@ -271,7 +274,8 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
         var operationsCauses = _extraction is not null && playerExperience is { IsMatchComplete: false }
             ? OperationsCauseCapture.Capture(context, _extraction, instances) : null;
         var actionableAlerts = _extraction is not null && playerExperience is { } alertExperience
-            ? _alerts.Capture(context, _extraction, alertExperience, cargoFleet, interaction.Notifications).WithCauses(operationsCauses) : null;
+            ? _alerts.Capture(context, _extraction, alertExperience, cargoFleet, interaction.Notifications,
+                alertExperience.IsMatchComplete ? null : _sectorControl.Alert).WithCauses(operationsCauses) : null;
         if (playerExperience is { } currentExperience && actionableAlerts is not null)
         {
             PlayerAlertState currentAlerts = PlayerAlertState.None;

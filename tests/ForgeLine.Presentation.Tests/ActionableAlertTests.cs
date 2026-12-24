@@ -294,7 +294,7 @@ public sealed class ActionableAlertTests
         new(new(tick), TimeSpan.FromSeconds(.05), 0, [], sessionId: new(session), playerExperience: Experience(tick,
             alerts.Alerts.Aggregate(PlayerAlertState.None, (flags, row) => flags | row.Identity.Kind)) with
         { Player = new(player), MatchStatus = terminal ? PlayerMatchStatus.Defeat : PlayerMatchStatus.Active }, alerts: alerts);
-    private static void Click(InputState input, HudRect rect)
+    internal static void Click(InputState input, HudRect rect)
     {
         input.BeginFrame(); int x = (int)(rect.X + rect.Width / 2), y = (int)(rect.Y + rect.Height / 2);
         input.Apply(PlatformInputEvent.MouseButtonChanged(PlatformInputEventKind.MouseButtonDown, PlatformMouseButton.Left, x, y));

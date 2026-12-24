@@ -679,7 +679,7 @@ public sealed class RtsMinimapInteractionTests
     }
 
     [Fact]
-    public void OverlayCycleIncludesPowerBeforeAll()
+    public void OverlayCycleIncludesPowerAndFrontBeforeAll()
     {
         var controller =
             new RtsInformationLayerController();
@@ -698,6 +698,8 @@ public sealed class RtsMinimapInteractionTests
             StrategicOverlayMode.Power,
             controller.OverlayMode);
 
+        controller.CycleOverlay();
+        Assert.Equal(StrategicOverlayMode.Front, controller.OverlayMode);
         controller.CycleOverlay();
 
         Assert.Equal(

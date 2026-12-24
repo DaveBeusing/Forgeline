@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Numerics;
 using System.Text;
 using ForgeLine.Core;
 using ForgeLine.Game;
@@ -10,7 +11,11 @@ namespace ForgeLine.Presentation;
 
 public readonly record struct AlertNotification(PlayerAlertState Kind, bool Feedback = false, int Hidden = 0, bool Local = false);
 public readonly record struct AlertActivation(bool Captured, EntityId Target = default, bool OpenOperations = false,
-    OperationsCategory Category = OperationsCategory.Blocked, bool NotificationDetails = false);
+    OperationsCategory Category = OperationsCategory.Blocked, bool NotificationDetails = false)
+{
+    /// <summary>Set instead of a target when the alert is about an area.</summary>
+    public Vector3? Position { get; init; }
+}
 
 /// <summary>Presentation-only identity, page and reversible expansion progress. Never grants target authority.</summary>
 public readonly record struct NotificationExpansion(AlertNotification Item, AlertIdentity Identity, ulong Revision,
@@ -38,6 +43,7 @@ public sealed class ActionableAlertController
     private NotificationStackLayout _pressedStack;
     private bool _details;
     private EntityId _target;
+    private Vector3? _position;
     private AlertIdentity _focusCursor;
     private int _focusRevision;
     private bool _hasFocusCursor;
@@ -123,11 +129,11 @@ public sealed class ActionableAlertController
             _pressFocus = !_details && !card.Action.IsEmpty && card.Action.Contains(origin);
             _pressPaging = !card.ExpansionBounds.IsEmpty && card.ExpansionBounds.Contains(origin);
             _pending = true;
-            _target = default;
+            _target = default; _position = null;
             if (alerts is not null)
                 for (int i = 0; i < alerts.Alerts.Count; i++)
                     if (alerts.Alerts[i].Identity.Kind == _item.Kind)
-                    { _identity = alerts.Alerts[i].Identity; _target = alerts.Alerts[i].Target; }
+                    { _identity = alerts.Alerts[i].Identity; _target = alerts.Alerts[i].Target; _position = alerts.Alerts[i].Position; }
         }
         if (!_pending || input.IsMouseButtonDown(PlatformMouseButton.Left)) return new(captured);
         _pending = false;
@@ -182,7 +188,7 @@ public sealed class ActionableAlertController
                 return new(true, member, Category: OperationsCategory.Power);
             }
         }
-        if (!_target.IsValid)
+        if (!_target.IsValid && !_position.HasValue)
         {
             Unavailable();
             return new(true, OpenOperations: true, Category: AlertLifecycleTracker.Category(item.Kind));
@@ -208,12 +214,12 @@ public sealed class ActionableAlertController
             if (candidate.Feedback || candidate.Kind == PlayerAlertState.None) continue;
             for (int a = 0; a < alerts.Alerts.Count; a++)
                 if (alerts.Alerts[a].Identity.Kind == candidate.Kind &&
-                    alerts.Alerts[a].Target.IsValid)
+                    alerts.Alerts[a].CanFocus)
                 {
                     _focusCursor = alerts.Alerts[a].Identity;
                     _hasFocusCursor = true;
                     _focusRevision = plain.Revision;
-                    return new(true, alerts.Alerts[a].Target, Category: alerts.Alerts[a].Operations);
+                    return new(true, alerts.Alerts[a].Target, Category: alerts.Alerts[a].Operations) { Position = alerts.Alerts[a].Position };
                 }
         }
         _hasFocusCursor = false;
@@ -234,10 +240,10 @@ public sealed class ActionableAlertController
             var candidate = ActionableAlertLayout.Ordered(experience, (start + offset) % count);
             if (candidate.Feedback) continue;
             foreach (var alert in alerts.Alerts)
-                if (alert.Identity.Kind == candidate.Kind && alert.Target.IsValid)
+                if (alert.Identity.Kind == candidate.Kind && alert.CanFocus)
                 {
                     _focusCursor = alert.Identity; _hasFocusCursor = true; _focusRevision = revision;
-                    return new(false, alert.Target, Category: alert.Operations);
+                    return new(false, alert.Target, Category: alert.Operations) { Position = alert.Position };
                 }
         }
         Unavailable();
@@ -308,9 +314,10 @@ public sealed class ActionableAlertController
             item.Kind == PlayerAlertState.ProductionBlocked ? experience.BlockedProductionFacilities : 0;
         text.Append("AFFECTED: ").AppendLine(affected > 0 ? affected.ToString(CultureInfo.InvariantCulture) : "N/A");
         text.Append("ONSET TICK: ").AppendLine(source?.Identity.Started.Value.ToString(CultureInfo.InvariantCulture) ?? "N/A");
-        text.Append("FOCUS: ").AppendLine(source is { Target.IsValid: true } ? source.Value.Target.ToString() : "N/A");
+        text.Append("FOCUS: ").AppendLine(source is { Target.IsValid: true } ? source.Value.Target.ToString() :
+            source is { Position: not null } ? "KNOWN ENEMY POSITION" : "N/A");
         text.Append("NEXT ACTION: ").AppendLine(source is { Target.IsValid: true } ?
-            "FOCUS AFFECTED ENTITY" : "OPEN OPERATIONS DETAILS");
+            "FOCUS AFFECTED ENTITY" : source is { Position: not null } ? "FOCUS THE SECTOR OR OPEN THE FRONT LAYER" : "OPEN OPERATIONS DETAILS");
         return text.ToString();
     }
 

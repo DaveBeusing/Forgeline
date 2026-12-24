@@ -597,6 +597,8 @@ public sealed class RtsInformationLayerTests
             StrategicOverlayMode.Power,
             controller.OverlayMode);
         controller.CycleOverlay();
+        Assert.Equal(StrategicOverlayMode.Front, controller.OverlayMode);
+        controller.CycleOverlay();
         Assert.Equal(
             StrategicOverlayMode.All,
             controller.OverlayMode);

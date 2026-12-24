@@ -173,6 +173,7 @@ public sealed class StrategicOverlaySnapshot
     }
 
     public StrategicLogisticsCapacitySnapshot? LogisticsCapacity { get; init; }
+    public SectorControlSnapshot? Sectors { get; init; }
 
     public SimulationTick Tick { get; }
     public SimulationSessionId Session { get; }
@@ -212,7 +213,7 @@ internal static class StrategicOverlaySnapshotFactory
         SimulationContext context,
         PresentationExtractionContext extraction,
         StrategicOverlayMode mode,
-        FactionIntelligenceSnapshot? intelligence, RenderInstance[] instances)
+        FactionIntelligenceSnapshot? intelligence, RenderInstance[] instances, SectorControlSnapshot? sectors = null)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(extraction);
@@ -279,6 +280,7 @@ internal static class StrategicOverlaySnapshotFactory
             powerNetworks, extraction.Scenario.Simulation.SessionId, extraction.Player)
         { LogisticsCapacity = all || StrategicLogisticsCapacityFilters.IsLogistics(mode)
             ? StrategicLogisticsCapacityCapture.Capture(context, extraction, instances) : null,
+          Sectors = all || mode == StrategicOverlayMode.Front ? sectors : null,
           TacticalAreas = all || mode == StrategicOverlayMode.Sensors
             ? Array.AsReadOnly(CaptureTacticalAreas(extraction.Scenario.Terrain, extraction.Scenario.Battlefield.TacticalAreas)) : Array.Empty<StrategicTacticalAreaReadModel>() };
     }

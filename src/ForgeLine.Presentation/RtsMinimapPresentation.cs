@@ -483,6 +483,8 @@ public sealed class RtsInformationLayerController
                 StrategicOverlayMode.Navigation =>
                     StrategicOverlayMode.Power,
                 StrategicOverlayMode.Power =>
+                    StrategicOverlayMode.Front,
+                StrategicOverlayMode.Front =>
                     StrategicOverlayMode.All,
                 _ =>
                     StrategicOverlayMode.None

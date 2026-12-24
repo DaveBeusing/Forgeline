@@ -175,7 +175,8 @@ public enum StrategicOverlayMode : byte
     All,
     Conveyors,
     Cargo,
-    FieldLogistics
+    FieldLogistics,
+    Front
 }
 
 public enum RtsMinimapSymbolKind : byte

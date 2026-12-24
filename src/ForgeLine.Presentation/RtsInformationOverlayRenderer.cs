@@ -557,6 +557,8 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             }
         }
 
+        if (overlay?.Sectors is { } sectors) EmitSectors(sectors, view.OverlayMode == StrategicOverlayMode.Front, map, model.WorldBounds, scale, width, height);
+
         _skin.IconClip(map);
         for (int index = 0;
              index < model.Symbols.Count;
@@ -931,6 +933,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                     StrategicOverlayMode.Sensors => overlay.Sensors.Count,
                     StrategicOverlayMode.Navigation => overlay.NavigationSectors.Count,
                     StrategicOverlayMode.Power => overlay.PowerEntities.Count,
+                    StrategicOverlayMode.Front => overlay.Sectors?.Sectors.Count ?? 0,
                     _ => overlay.LogisticsNodes.Count + overlay.Supply.Count + overlay.PowerEntities.Count
                 };
                 text.Append(" SAMPLED "); text.Append(count);
