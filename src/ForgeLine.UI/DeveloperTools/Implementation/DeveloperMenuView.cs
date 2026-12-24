@@ -24,10 +24,29 @@ public static class DeveloperMenuView
         var p = model.Providers;
         foreach (var (name, status) in new[] { ("Menu", p.Menu.Status), ("Session", p.Sessions.Status), ("Actions", p.Actions.Status),
             ("Parameters", p.Parameters.Status), ("Presets", p.Presets.Status) })
-            Info(name + " provider", status.Availability == DeveloperProviderAvailability.Available ? "Available" : "Unavailable: " + status.Reason,
+            if (model.Section != DeveloperMenuSection.Testing || status.Availability != DeveloperProviderAvailability.Available)
+                Info(name + " provider", status.Availability == DeveloperProviderAvailability.Available ? "Available" : "Unavailable: " + status.Reason,
                 status.Availability != DeveloperProviderAvailability.Available);
         switch (model.Section)
         {
+            case DeveloperMenuSection.Testing:
+                void Switch(string label, DeveloperParameterId id) =>
+                    Check(label, model.TestSwitch(id) == true, () => model.ToggleTestSwitch(id), writable && model.TestSwitch(id).HasValue);
+                bool actions = writable && p.Actions.Status.Availability == DeveloperProviderAvailability.Available;
+                Switch("NO MATERIAL COSTS", DeveloperParameterId.FreeMaterials);
+                Switch("UNLIMITED SUPPLY", DeveloperParameterId.FreeSupply);
+                Switch("INSTANT COMPLETION", DeveloperParameterId.InstantWork);
+                Control("PLAYER", model.TestOwner is { } owner ? owner.Player.Value + (owner.IsComputerControlled ? " / COMPUTER" : " / YOU") : "Unavailable",
+                    () => model.CycleTestOwner(1), actions && model.TestOwner is not null, model.CycleTestOwner);
+                Control("UNIT", model.TestUnit?.Label ?? "Unavailable", () => model.CycleTestUnit(1), actions && model.TestUnit is not null, model.CycleTestUnit);
+                Control("NUMBER OF UNITS", model.TestCount.ToString(CultureInfo.InvariantCulture), () => model.AdjustTestCount(1), actions, model.AdjustTestCount);
+                Control("SPAWN UNITS", "At the center of the view", model.SpawnTestUnits, actions && model.HasViewCenter && model.TestUnit is not null && model.TestOwner is not null);
+                Control("RESOURCE", model.TestResource?.Label ?? "All resources", () => model.CycleTestResource(1), actions, model.CycleTestResource);
+                Control("AMOUNT", model.TestAmount.ToString("N0", CultureInfo.InvariantCulture), () => model.AdjustTestAmount(1), actions, model.AdjustTestAmount);
+                Control("ADD TO COMMAND CORE", "Of the player above", () => model.GrantTestResource(false), actions && model.TestOwner is not null);
+                Control("ADD TO SELECTION", model.Inspector.Entity.IsValid ? model.Inspector.Type : "Select one building or vehicle first",
+                    () => model.GrantTestResource(true), actions && model.Inspector.Entity.IsValid);
+                break;
             case DeveloperMenuSection.Session:
                 Info("MATCH", model.MatchStatus);
                 Info("HOST", model.HostPaused ? "Confirmed paused" : "Confirmed running");

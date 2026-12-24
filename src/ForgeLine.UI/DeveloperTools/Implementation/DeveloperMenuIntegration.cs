@@ -1,9 +1,10 @@
+using System.Numerics;
 using ForgeLine.Game;
 using ForgeLine.Simulation;
 
 namespace ForgeLine.UI;
 
-public enum DeveloperMenuSection : byte { Session, Parameters, Actions, Visualization, Presets }
+public enum DeveloperMenuSection : byte { Session, Parameters, Actions, Visualization, Presets, Testing }
 public enum DeveloperPresetIntent : byte { Import, Export, RestartSameSeed, ReturnToBasis, SaveCurrentValues, RestartSelected }
 public sealed record DeveloperMenuChoice(string Label, DeveloperValue Value);
 public sealed record DeveloperMenuActionField(string Label, DeveloperValue Default, DeveloperValue Minimum, DeveloperValue Maximum, DeveloperValue Step, IReadOnlyList<DeveloperMenuChoice>? Choices = null);
@@ -80,6 +81,8 @@ public interface IDeveloperMenuBackend
     void AcquireMenuOwnership() { }
     DeveloperMenuBackendSnapshot? Capture();
     IReadOnlyList<DeveloperMenuActionForm> ActionForms { get; }
+    /// <summary>The ground position in the middle of the view, where spawned units appear.</summary>
+    Vector3? ViewCenter => null;
     // The session adapter owns separate window/focus and menu pause reasons and cancels steps while blocked.
     void SetWindowBlocked(bool blocked);
     void ReleaseMenuOwnership();

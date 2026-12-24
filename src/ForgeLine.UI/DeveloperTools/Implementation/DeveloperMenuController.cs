@@ -58,6 +58,7 @@ public sealed class DeveloperMenuController : IDisposable
     private void Rebuild()
     {
         var hash = new HashCode(); hash.Add(Model.Section); hash.Add(Model.Feedback); hash.Add(Model.HostPaused);
+        hash.Add(Model.TestUnit); hash.Add(Model.TestOwner); hash.Add(Model.TestResource); hash.Add(Model.TestCount); hash.Add(Model.TestAmount);
         hash.Add(Model.Inspector); hash.Add(Model.Observation?.Tick); hash.Add(Model.Observation?.Loading); hash.Add(Model.WriteBlocked);
         hash.Add(Model.SessionWriteBlocked); hash.Add(Model.Observation?.PresetAvailability);
         foreach (var toggle in Model.VisualizationSwitches) { hash.Add(toggle.Read()); hash.Add(toggle.Available?.Invoke()); }

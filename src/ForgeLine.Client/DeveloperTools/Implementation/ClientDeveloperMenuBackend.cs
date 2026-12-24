@@ -1,3 +1,4 @@
+using System.Numerics;
 using ForgeLine.Game;
 using ForgeLine.UI;
 
@@ -35,6 +36,8 @@ internal sealed class ClientDeveloperMenuBackend : IDeveloperMenuBackend, IDevel
         : new(DeveloperProviderAvailability.Unavailable, DeveloperFailureReason.SessionNotActivated);
     public IReadOnlyList<DeveloperOperationDescriptor> Operations { get; }
     public IReadOnlyList<DeveloperMenuActionForm> ActionForms { get; }
+    internal Func<Vector3>? ViewCenterSource { get; init; }
+    public Vector3? ViewCenter => ViewCenterSource?.Invoke();
     public IReadOnlyList<DeveloperParameterDescriptor> Descriptors => _runtime.Services.DeveloperParameters.Descriptors;
     DeveloperParameterReadResult IDeveloperParameterProvider.Capture() => _runtime.Services.DeveloperParameters.Capture();
     public IReadOnlyList<DeveloperResult> CaptureResults() => _host.CaptureRuntimeDeveloperResults();
@@ -167,7 +170,7 @@ internal sealed class ClientDeveloperMenuBackend : IDeveloperMenuBackend, IDevel
         var weapons = runtime.Services.Weapons.Definitions.Take(64).Select(d => new DeveloperMenuChoice("Weapon " + d.Id.Value, DeveloperValue.FromUInt32(d.Id.Value))).ToArray();
         return Array.AsReadOnly(new[]
         {
-            new DeveloperMenuActionForm(DeveloperOperation.GrantResource, [Choice("Resource", resources), Choice("Inventory", [new("Building stock", DeveloperValue.FromUInt32(1)), new("Cargo", DeveloperValue.FromUInt32(2))]), Real("Quantity", 1, 1)]),
+            new DeveloperMenuActionForm(DeveloperOperation.GrantResource, [Choice("Resource", resources), Choice("Inventory", [new("Automatic", DeveloperValue.FromUInt32(0)), new("Building stock", DeveloperValue.FromUInt32(1)), new("Cargo", DeveloperValue.FromUInt32(2))]), Real("Quantity", 100, 1, step: 100)]),
             new DeveloperMenuActionForm(DeveloperOperation.SpawnUnit, [Choice("Unit", units), Real("World X", 0, -1_000_000, step: 4), Real("World Y", 0, -1_000_000, step: 4), Real("World Z", 0, -1_000_000, step: 4)]),
             new DeveloperMenuActionForm(DeveloperOperation.RepairEntity, [Real("Health points", 1, 1)]),
             new DeveloperMenuActionForm(DeveloperOperation.RefillUnit, [Real("Fuel", 1), Real("Ammunition", 1)]),
