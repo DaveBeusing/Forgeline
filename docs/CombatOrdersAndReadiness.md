@@ -323,6 +323,10 @@ The combat ring has two settings for it (`K`, fourth page): `USE COVER`, the def
 
 The current maps have few cover areas, so most fights happen too far away from one to trigger this.
 
+![A squad is ordered out of cover and runs back on its own](evidence/infantry-cover/returns-to-cover.jpg)
+
+In this test scene the selected squad gets a move order into the open (left). It counts as under fire there and runs back into cover (right).
+
 ### Smoke
 
 Smoke blocks sight for a short time. It does not stop shots, movement or radar. `SmokeSystem` owns the clouds in the simulation, and the [sight checks](CoverAndVisualOcclusion.md#smoke) and the picture both read the same circles.

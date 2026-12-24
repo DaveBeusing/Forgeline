@@ -776,7 +776,7 @@ public sealed class OperationsTests
     }
     // The runtime sometimes allocates on the measuring thread for itself: its process-wide type-cast cache grows on
     // whichever thread misses it, by 24 KiB for example. That happens once. Allocations of the measured code come every time.
-    private static long LowestAllocation(Action action)
+    internal static long LowestAllocation(Action action)
     {
         long lowest = long.MaxValue;
         for (int attempt = 0; attempt < 5 && lowest != 0; attempt++)
