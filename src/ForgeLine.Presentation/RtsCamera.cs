@@ -1,5 +1,6 @@
 using System.Numerics;
 using ForgeLine.Input;
+using ForgeLine.World;
 
 namespace ForgeLine.Presentation;
 
@@ -27,6 +28,11 @@ public sealed class RtsCamera
     private float _goalPitch;
     private float _goalDistance;
     private bool _gliding;
+
+    // With terrain attached, the lift is the part of Target.Y that only keeps the camera
+    // clear of the ground. It is recomputed every update and never eased or carried over.
+    private ITerrainQuery? _terrain;
+    private float _clearanceLift;
 
     public RtsCamera(RtsCameraSettings? settings = null)
     {
@@ -56,10 +62,24 @@ public sealed class RtsCamera
             ZoomToPointerEnabled = zoomToPointerEnabled, SmoothingTimeSeconds = smoothingTimeSeconds };
         settings.Validate();
         _settings = settings;
-        if (smoothingTimeSeconds <= 0.0f) Settle();
+        if (smoothingTimeSeconds <= 0.0f)
+        {
+            Settle();
+            KeepClearOfTerrain();
+        }
     }
 
+    /// <summary>
+    /// Follows this terrain and stays inside its bounds from the next update on. Applied
+    /// states are kept exactly, so a camera that only replays states needs no terrain.
+    /// </summary>
+    public void AttachTerrain(ITerrainQuery terrain) =>
+        _terrain = terrain ?? throw new ArgumentNullException(nameof(terrain));
+
     public Vector3 Target { get; private set; }
+
+    /// <summary>Height of the ground plane under the target, without any clearance lift.</summary>
+    public float GroundHeight => Target.Y - _clearanceLift;
 
     public float YawRadians { get; private set; }
 
@@ -91,6 +111,8 @@ public sealed class RtsCamera
             _hasPointerPosition = true;
             _pointerPosition = input.PointerPosition;
         }
+
+        RemoveClearanceLift();
 
         bool smooth = _settings.SmoothingTimeSeconds > 0.0f;
         Vector2 pan = input.Pan;
@@ -162,6 +184,7 @@ public sealed class RtsCamera
         }
 
         // Discrete zoom changes the goal at once; panning moves it evenly over the frame.
+        _goalTarget = PlaceOnTerrain(_goalTarget);
         Vector3 startTarget = _goalTarget;
         if (pan != Vector2.Zero && deltaSeconds > 0.0f)
         {
@@ -175,6 +198,7 @@ public sealed class RtsCamera
                 (GetGroundRight(_goalYaw) * pan.X + GetGroundForward(_goalYaw) * pan.Y) *
                 panSpeed *
                 deltaSeconds;
+            _goalTarget = PlaceOnTerrain(_goalTarget);
         }
 
         Vector3 drag = Vector3.Zero;
@@ -194,17 +218,25 @@ public sealed class RtsCamera
             Ease(startTarget, startYaw, startPitch, deltaSeconds);
         }
 
-        // Dragging holds the ground, so it never lags behind the pointer.
-        _goalTarget += drag;
+        // Dragging holds the ground, so it never lags behind the pointer. Only the ground
+        // height below the new position is eased.
+        Vector3 beforeDrag = _goalTarget;
+        if (dragged)
+        {
+            _goalTarget = PlaceOnTerrain(_goalTarget + drag);
+        }
+
         if (smooth)
         {
-            Target += drag;
+            Target += new Vector3(_goalTarget.X - beforeDrag.X, 0.0f, _goalTarget.Z - beforeDrag.Z);
             SettleWhenClose();
         }
         else
         {
             Settle();
         }
+
+        KeepClearOfTerrain();
     }
 
     public CameraMatrices GetMatrices(int viewportWidth, int viewportHeight)
@@ -309,9 +341,10 @@ public sealed class RtsCamera
         Vector3 target)
     {
         RequireFinite(target);
-        Target = target;
-        _goalTarget = target;
+        Target = PlaceOnTerrain(target);
+        _goalTarget = Target;
         _gliding = false;
+        KeepClearOfTerrain();
     }
 
     /// <summary>
@@ -380,6 +413,7 @@ public sealed class RtsCamera
 
     private void AdoptDisplayedState()
     {
+        _clearanceLift = 0.0f;
         _goalTarget = Target;
         _goalYaw = YawRadians;
         _goalPitch = PitchRadians;
@@ -389,6 +423,7 @@ public sealed class RtsCamera
 
     private void Settle()
     {
+        _clearanceLift = 0.0f;
         Target = _goalTarget;
         YawRadians = _goalYaw;
         PitchRadians = _goalPitch;
@@ -429,6 +464,65 @@ public sealed class RtsCamera
         {
             Settle();
         }
+    }
+
+    private void RemoveClearanceLift()
+    {
+        Target -= new Vector3(0.0f, _clearanceLift, 0.0f);
+        _clearanceLift = 0.0f;
+    }
+
+    // Raises the whole view where the ground behind the target is higher than the camera.
+    private void KeepClearOfTerrain()
+    {
+        RemoveClearanceLift();
+        if (_terrain is null)
+        {
+            return;
+        }
+
+        Vector3 position = Position;
+        if (TrySampleNearestHeight(position.X, position.Z, out float height))
+        {
+            _clearanceLift = MathF.Max(0.0f, height + _settings.MinimumTerrainClearance - position.Y);
+            Target += new Vector3(0.0f, _clearanceLift, 0.0f);
+        }
+    }
+
+    // Limits a target to the map and puts it on the ground. Close up, it may pass the edge
+    // by the full margin, which leaves room around border positions; the margin closes
+    // toward the maximum distance, where the surrounding view already shows the edge.
+    private Vector3 PlaceOnTerrain(Vector3 target)
+    {
+        if (_terrain is null)
+        {
+            return target;
+        }
+
+        float range = _settings.MaximumDistance - _settings.MinimumDistance;
+        float margin = range > 0.0f
+            ? _settings.MapEdgeMargin * (_settings.MaximumDistance - _goalDistance) / range
+            : 0.0f;
+        AxisAlignedBounds bounds = _terrain.WorldBounds;
+        target.X = Math.Clamp(target.X, bounds.Minimum.X - margin, bounds.Maximum.X + margin);
+        target.Z = Math.Clamp(target.Z, bounds.Minimum.Z - margin, bounds.Maximum.Z + margin);
+        if (TrySampleNearestHeight(target.X, target.Z, out float height))
+        {
+            target.Y = height;
+        }
+
+        return target;
+    }
+
+    private bool TrySampleNearestHeight(float x, float z, out float height)
+    {
+        // The maximum edge itself belongs to the next, missing chunk.
+        const float Inset = 0.01f;
+        AxisAlignedBounds bounds = _terrain!.WorldBounds;
+        return _terrain.TrySampleHeight(
+            Math.Clamp(x, bounds.Minimum.X, bounds.Maximum.X - Inset),
+            Math.Clamp(z, bounds.Minimum.Z, bounds.Maximum.Z - Inset),
+            out height);
     }
 
     // Offset from the target to the pointed ground point, per unit of camera distance.

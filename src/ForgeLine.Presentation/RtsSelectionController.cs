@@ -249,7 +249,7 @@ public sealed class RtsSelectionController
             Selection.Count > 0)
         {
             _lastClickEntity = EntityId.Invalid;
-            if (camera.TryScreenPointToWorldOnHorizontalPlane(pointer, camera.Target.Y,
+            if (camera.TryScreenPointToWorldOnHorizontalPlane(pointer, camera.GroundHeight,
                     viewportWidth, viewportHeight, out Vector3 fallbackTarget))
             {
                 CommandFeedback.Show(PointerMovementTargetValid ? worldTarget : fallbackTarget, PointerMovementTargetValid);
@@ -425,7 +425,7 @@ public sealed class RtsSelectionController
     {
         if (!camera.TryScreenPointToWorldOnHorizontalPlane(
                 pointer,
-                camera.Target.Y,
+                camera.GroundHeight,
                 viewportWidth,
                 viewportHeight,
                 out Vector3 horizontalTarget) ||

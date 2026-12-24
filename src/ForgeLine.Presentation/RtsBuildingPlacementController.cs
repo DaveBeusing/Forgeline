@@ -501,7 +501,7 @@ public sealed class RtsBuildingPlacementController
     {
         if (!camera.TryScreenPointToWorldOnHorizontalPlane(
                 pointer,
-                camera.Target.Y,
+                camera.GroundHeight,
                 viewportWidth,
                 viewportHeight,
                 out Vector3 horizontalTarget))
