@@ -34,4 +34,5 @@ public readonly record struct PreAlphaUxView(
     /// <summary>Time stands still while the player looks around and gives orders.</summary>
     public bool PlanningPause { get; init; }
     public int PlannedOrders { get; init; }
+    public GameSpeedView GameSpeed { get; init; }
 }

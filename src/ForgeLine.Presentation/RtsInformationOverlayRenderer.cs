@@ -957,6 +957,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             return;
         }
 
+        if (view.GameSpeed.Visible) EmitGameSpeed(view.GameSpeed, layout, width, height);
         if (view.PlanningPause) EmitPausedBanner(view.PlannedOrders, layout, width, height);
 
         switch (view.Mode)
@@ -1000,6 +1001,33 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
 
                 break;
         }
+    }
+
+    private void EmitGameSpeed(in GameSpeedView speed, in GameplayHudLayout layout, int width, int height)
+    {
+        HudRect row = layout.GameSpeedBounds;
+        if (row.IsEmpty) return;
+        float scale = layout.GameSpeedScale;
+        for (int step = 0; step < GameSpeed.Steps.Length; step++)
+        {
+            HudRect button = layout.GameSpeedStepBounds(step);
+            bool selected = GameSpeed.Steps[step] == speed.Requested;
+            EmitQuad(button.X, button.Y, button.Width, button.Height, selected ? GameplayHudVisualStyle.PanelSelected :
+                step == speed.HoveredStep ? GameplayHudVisualStyle.PanelHovered : GameplayHudVisualStyle.PanelBackground, width, height);
+            // The underline keeps the choice readable without color.
+            if (selected) EmitQuad(button.X, button.Bottom - 3 * scale, button.Width, 3 * scale,
+                GameplayHudVisualStyle.Focus, width, height);
+            EmitText(GameSpeed.Labels[step], button.X + 6 * scale, button.Y + 6 * scale, button.Right,
+                selected ? GameplayHudVisualStyle.TextPrimary : GameplayHudVisualStyle.TextSecondary, scale, width, height);
+        }
+        if (!speed.IsBehind) return;
+        Span<char> buffer = stackalloc char[32];
+        var text = new HudTextBuilder(buffer);
+        text.Append("ACTUAL ");
+        text.Append(speed.Achieved.GetValueOrDefault());
+        text.Append("X");
+        EmitText(text.Written, layout.GameSpeedStepBounds(GameSpeed.Steps.Length - 1).Right + 8 * scale, row.Y + 6 * scale,
+            row.Right, GameplayHudVisualStyle.Warning, scale, width, height);
     }
 
     private void EmitPausedBanner(int plannedOrders, in GameplayHudLayout layout, int width, int height)

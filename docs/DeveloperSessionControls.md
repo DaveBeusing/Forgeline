@@ -121,7 +121,9 @@ are **0.25x, 0.5x, 1x, 2x and 4x**, supplied as one real-number value. Host inte
 are respectively **200, 100, 50, 25 and 12.5 ms**. Monotonic `TimeProvider`
 timestamps use checked arithmetic and positive intervals rounded up to the
 provider's precision. An actual resume or speed change begins a full interval.
-Identical requests keep the current deadline. Pausing accumulates no time debt.
+Identical requests keep the current deadline. Players choose 0.5x to 4x through the
+separate `TrySetPlayerSpeed`, which needs and grants no developer access; 0.25x stays
+a developer speed. Both paths set the same host value, and the latest request wins. Pausing accumulates no time debt.
 Catch-up remains bounded to five ticks; controls are drained between ticks.
 
 `CaptureControlStatus()` returns an immutable copied record: session/revision,

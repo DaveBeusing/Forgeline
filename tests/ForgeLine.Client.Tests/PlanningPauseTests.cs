@@ -143,13 +143,59 @@ public sealed class PlanningPauseTests
         Assert.True(Move().Accepted);
     }
 
+    [Fact]
+    public void TheSameCommandsAtTheSameTicksGiveTheSameStateAtEveryPlayerSpeed()
+    {
+        string? expected = null;
+        foreach (double speed in GameSpeed.Steps.ToArray())
+        {
+            using var match = new Match(started: runtime =>
+            {
+                EntityId unit = runtime.GetBase(Player).StartingUnits[0];
+                Vector3 position = runtime.Simulation.Entities.GetComponent<WorldTransform>(unit).Position;
+                foreach (ulong tick in new ulong[] { 5, 12 })
+                    runtime.Simulation.SubmitCommand(new MoveEntitiesCommand(Player, [unit],
+                        position + new Vector3(tick * 4, 0, 20), SimulationTick.Zero), new SimulationTick(tick));
+            });
+            Assert.True(match.Host.TrySetPlayerSpeed(speed));
+            Assert.True(match.Host.WaitForTickAtLeast(new(20), Timeout));
+            Assert.Equal(speed, match.Host.CaptureControlStatus().RequestedSpeed);
+            match.Host.Dispose();
+            Assert.True(match.Runtime.Simulation.CurrentTick.Value <= 60);
+            match.Runtime.Simulation.RunTicks(60 - match.Runtime.Simulation.CurrentTick.Value, TestContext.Current.CancellationToken);
+            string actual = Hash(match.Runtime);
+            expected ??= actual;
+            Assert.Equal(expected, actual);
+        }
+    }
+
+    [Fact]
+    public void PlayersMayChooseOnlyTheOfferedSpeeds()
+    {
+        using var match = new Match();
+        // Offered to developers only, or not at all.
+        Assert.False(match.Host.TrySetPlayerSpeed(.25));
+        Assert.False(match.Host.TrySetPlayerSpeed(3));
+        Assert.False(match.Host.TrySetPlayerSpeed(double.NaN));
+        Assert.Equal(1, match.Host.CaptureControlStatus().RequestedSpeed);
+        Assert.False(match.Host.CaptureControlStatus().DeveloperActivated);
+
+        // A choice made during a pause applies without letting time run.
+        SimulationTick paused = match.PauseForPlanning();
+        Assert.True(match.Host.TrySetPlayerSpeed(4));
+        Assert.True(SpinWait.SpinUntil(() => match.Host.CaptureControlStatus().RequestedSpeed == 4, Timeout));
+        Assert.Equal(paused, match.Host.CurrentTick);
+        Assert.Equal(4, match.Host.CaptureTelemetry().Speed);
+        Assert.Equal(TimeSpan.FromMilliseconds(50), match.Host.CaptureControlStatus().TickDuration);
+    }
+
     private static string Hash(MatchRuntime runtime) => MatchAuthoritativeSnapshot.Capture(runtime).ComputeSha256();
 
     private sealed class Match : IDisposable
     {
         private readonly MatchComposition _composition;
 
-        internal Match(int maximumOutstanding = 32)
+        internal Match(int maximumOutstanding = 32, Action<MatchRuntime>? started = null)
         {
             MatchRuntimeSettings settings = CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Validation, 7472);
             MatchComposition basis = settings.Composition;
@@ -182,6 +228,7 @@ public sealed class PlanningPauseTests
                 new PresentationExtractionContext(Runtime, Player, Interaction, gateway));
             Runtime.Simulation.RegisterTickObserver(gateway);
             Runtime.Simulation.RegisterTickObserver(extractor);
+            started?.Invoke(Runtime);
             Host = new ClientSimulationHost(Runtime, gateway, Snapshots, presentation: extractor);
             Vector3 core = Runtime.Simulation.Entities.GetComponent<WorldTransform>(Runtime.GetBase(Player).CommandCore).Position;
             Destination = core + new Vector3(80, 0, 40);

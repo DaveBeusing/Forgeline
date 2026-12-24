@@ -9,4 +9,6 @@ internal readonly record struct ClientSimulationTelemetry(
     RuntimeSimulationState State)
 {
     internal OwnerWorkloadSnapshot Workload { get; init; }
+    /// <summary>Requested host speed. Zero in a default value means normal speed.</summary>
+    internal double Speed { get; init; }
 }

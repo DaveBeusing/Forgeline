@@ -31740,6 +31740,18 @@
       "availability": "runtime_required"
     },
     {
+      "domain": "GameplayAction",
+      "member": "SlowerGame",
+      "role": "utility.decrease",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "GameplayAction",
+      "member": "FasterGame",
+      "role": "utility.increase",
+      "availability": "runtime_required"
+    },
+    {
       "domain": "FrontendSettingsField",
       "member": "NotificationMode",
       "role": "utility.display",
@@ -31763,6 +31775,13 @@
     {
       "domain": "FrontendSettingsField",
       "member": "CameraSmoothing",
+      "role": "utility.general",
+      "availability": "runtime_required",
+      "dynamicLabelRequired": true
+    },
+    {
+      "domain": "FrontendSettingsField",
+      "member": "NormalSpeedOnAlert",
       "role": "utility.general",
       "availability": "runtime_required",
       "dynamicLabelRequired": true

@@ -144,7 +144,7 @@ internal sealed partial class ClientSimulationHost : IDisposable
         checked((ulong)Volatile.Read(ref _completedTicks)),
         IsTerminalFrozen ? RuntimeSimulationState.Stopped :
         IsPaused ? RuntimeSimulationState.Paused : RuntimeSimulationState.Running)
-        { Workload = _workload?.Capture() ?? default };
+        { Workload = _workload?.Capture() ?? default, Speed = CaptureControlStatus().RequestedSpeed };
 
     private void AdvanceOneTick()
     {
@@ -646,6 +646,7 @@ internal sealed partial class ClientSimulationHost : IDisposable
         try
         {
         DrainPauseOwners();
+        DrainPlayerSpeed();
         DrainDeveloperAccess();
         int budget = _capacity;
         while (budget-- > 0 && _messages.TryDequeue(
