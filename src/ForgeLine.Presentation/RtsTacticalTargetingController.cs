@@ -609,16 +609,17 @@ public sealed class RtsTacticalTargetingController
         return contactKey.IsSpecified;
     }
 
-    private static bool TryResolveTerrainTarget(
+    /// <summary>Ground position under the pointer.</summary>
+    public static bool TryResolveTerrainTarget(
         RtsCamera camera,
         ITerrainQuery terrain,
-        Vector2 pointer,
+        Vector2 screenPoint,
         int viewportWidth,
         int viewportHeight,
         out Vector3 worldTarget)
     {
         if (!camera.TryScreenPointToWorldOnHorizontalPlane(
-                pointer,
+                screenPoint,
                 camera.GroundHeight,
                 viewportWidth,
                 viewportHeight,
