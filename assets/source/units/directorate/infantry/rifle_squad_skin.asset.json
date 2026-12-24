@@ -14,7 +14,11 @@
     "animation.directorate.rifle_squad.reload",
     "animation.directorate.rifle_squad.hit",
     "animation.directorate.rifle_squad.suppression",
-    "animation.directorate.rifle_squad.death"
+    "animation.directorate.rifle_squad.death",
+    "animation.directorate.rifle_squad.cover",
+    "animation.directorate.rifle_squad.pinned",
+    "animation.directorate.rifle_squad.crouch_fire",
+    "animation.directorate.rifle_squad.crouch_walk"
   ],
   "sockets": [
     {
