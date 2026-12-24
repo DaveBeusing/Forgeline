@@ -237,13 +237,13 @@ Quality is persisted as `particles.quality` in client settings; `FORGELINE_PARTI
 | Quality | Particle limit | Maximum conservative screen coverage | Upload payload, 3 frame streams plus indices |
 | --- | ---: | ---: | ---: |
 | Disabled | 0 | 0 | 0 |
-| Low | 512 | 0.5 frame areas | 98,316 bytes |
-| Medium (default) | 2,048 | 1 frame area | 393,228 bytes |
-| High | 4,096 | 2 frame areas | 786,444 bytes |
+| Low | 512 | 0.5 frame areas | 196,620 bytes |
+| Medium (default) | 2,048 | 1 frame area | 786,444 bytes |
+| High | 4,096 | 2 frame areas | 1,572,876 bytes |
 
 At most 2,048 emitter identities are retained. Candidate admission prioritizes large explosions, then smoke/dust, then sparks; effects closer to the middle of the picture win within a priority, with stable-ID tie breaking. Explosions are admitted in passes: first the flash, fire and thrown earth of every event, then smoke and shadows together with persistent effects, then debris and ground dust. A crowded battle therefore loses detail before it loses explosions. The inherited maximum-distance rules remain. Sub-two-pixel sparks disappear; explosions retain a three-pixel projected radius where the sixteen-metre radius cap permits. The projected size uses a nearest-depth estimate that includes the motion of the layer, up to half the distance to the camera. The initial radius of an explosion layer is limited to 5–10% of the picture height (20% for ground shadows, 24 pixels for all other effects), and the summed quad area at the current age stays inside the tier's fill budget. Layers outside the picture do not count. Supported particle effects rejected by capacity, distance or fill budget are suppressed for that frame. Only disabled, unsupported or unavailable particle mappings retain mesh fallback, capped at 32/64/128 instances for Low/Medium/High and 128 when Disabled. Snapshot publication is capped at 4,096 effects.
 
-Initial conditions occupy 64 bytes per particle. Graphics owns one indexed quad, fixed synchronized frame upload streams and one alpha-blended draw. Velocity, gravity, bounded smoke curl, lifetime fade and billboard expansion are evaluated in the vertex shader. CPU emission/sorting reuses fixed scratch arrays and emits no per-frame allocation after warmup. There is no UAV, indirect dispatch, particle texture, additional render target or GPU particle readback.
+The upload also holds up to 512/2,048/4,096 [lasting ground marks](CombatIndustrialRendering.md#lasting-ground-marks). Initial conditions occupy 64 bytes per particle. Graphics owns one indexed quad, fixed synchronized frame upload streams and one alpha-blended draw. Velocity, gravity, bounded smoke curl, lifetime fade and billboard expansion are evaluated in the vertex shader. CPU emission/sorting reuses fixed scratch arrays and emits no per-frame allocation after warmup. There is no UAV, indirect dispatch, particle texture, additional render target or GPU particle readback.
 
 The pixel shader rejects sprites behind opaque scene depth and fades intersections over 0.8m. It never writes depth. Particles compose after opaque world and before output/overlay; linear output receives exposure/ACES once. Atmosphere can share the same depth descriptor. Atmospheric extinction still uses opaque depth, and far-to-near sorting uses particle centers, so translucent layering/fog is approximate. See [the architecture decision](adr/BoundedAnalyticGpuParticles.md).
 
