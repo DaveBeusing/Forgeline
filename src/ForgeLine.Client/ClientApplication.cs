@@ -622,6 +622,8 @@ internal sealed class ClientApplication
         bool planningPause = false;
         var plannedOrders = new RtsPlannedOrders();
         var sightPreview = new SightPreview(terrainWorld, prototypeBattlefield.TacticalAreas);
+        var movePreview = new MoveOrderPreview(terrainWorld, prototypeBattlefield.StaticNavigationObstacles,
+            scenario.RuntimeSettings.Scenario.NavigationCellSizeMeters);
         StrategicTacticalAreaReadModel[] coverAreas = StrategicTacticalAreaReadModel.CaptureCover(terrainWorld, prototypeBattlefield.TacticalAreas);
         var gameSpeedControl = new GameSpeedControl();
         var gameSpeedMonitor = new GameSpeedMonitor();
@@ -1703,6 +1705,8 @@ internal sealed class ClientApplication
                 inputState.SuppressHeldInput();
             }
             bool uiPointerCaptured = hudInteraction.PointerCaptured;
+            bool reverseHeld = gameplayActive && !hudInteraction.KeyboardCaptured &&
+                inputState.IsKeyDown(_gameplayBindings.Key(GameplayAction.ReverseMove));
 
             if (gameplayActive)
             {
@@ -1781,7 +1785,8 @@ internal sealed class ClientApplication
                         renderAlpha,
                         hudInteraction.PointerCaptured,
                         interactionLayout.Scale,
-                        elapsed: frameElapsed);
+                        elapsed: frameElapsed,
+                        reverse: reverseHeld);
 
                     if (selectionController.TryTakeMovementRequest(
                             out MovementOrderRequest movementRequest))
@@ -1799,9 +1804,9 @@ internal sealed class ClientApplication
                                 ? gateway.SubmitQueuedOrders(LocalPlayer, movementEntities,
                                     movementRequest.WorldTarget, EntityId.Invalid, QueuedOrderKind.Move,
                                     movementRequest.Append ? QueuedOrderEdit.Append : QueuedOrderEdit.Replace,
-                                    movementRequest.Patrol, observedTick, requestedFormation)
+                                    movementRequest.Patrol, observedTick, requestedFormation, movementRequest.Shape)
                                 : gateway.SubmitMovement(LocalPlayer, movementEntities,
-                                    movementRequest.WorldTarget, observedTick, requestedFormation), selectionController.CommandFeedback, actionPanel,
+                                    movementRequest.WorldTarget, observedTick, requestedFormation, movementRequest.Shape), selectionController.CommandFeedback, actionPanel,
                             plannedOrders, movementRequest.WorldTarget);
                     }
                 }
@@ -1907,8 +1912,18 @@ internal sealed class ClientApplication
                     window.ClientSize.Width, window.ClientSize.Height, out sightPointer);
             bool sightChanged = sightPreview.Update(sightHeld, selectedSight, sightAtPointer ? sightPointer : null);
 
+            Vector3? moveTarget = null;
+            MoveShape moveShape = default;
+            if (gameplayActive && !modalFrame && !buildingPlacementController.IsActive && !tacticalTargetingController.IsActive)
+            {
+                if (selectionController.IsMoveDragging) (moveTarget, moveShape) = selectionController.DraggedMove(renderWorld, reverseHeld);
+                else if (reverseHeld && !uiPointerCaptured && selectionController.PointerMovementTargetValid)
+                    (moveTarget, moveShape) = (selectionController.PointerMovementTarget, new MoveShape(Reverse: true));
+            }
+            bool moveChanged = movePreview.Update(selectionController.Selection.ToArray(), renderWorld, renderAlpha, moveTarget, moveShape, activeFormation);
+
             RtsCameraState publicationCamera = camera.CaptureState();
-            bool publishVisualFrame = renderHost.NeedsFramePublication || receivedInput || sightChanged ||
+            bool publishVisualFrame = renderHost.NeedsFramePublication || receivedInput || sightChanged || moveChanged ||
                 publicationCamera != lastPublishedCamera || currentDisplay != lastPublishedDisplay ||
                 selectionController.Selection.Revision != lastPublishedSelection ||
                 !ReferenceEquals(currentSnapshot, lastPublishedSnapshot);
@@ -1932,6 +1947,7 @@ internal sealed class ClientApplication
                     camera.GetMatrices(Math.Max(1,window.ClientSize.Width),Math.Max(1,window.ClientSize.Height)).ViewProjection,
                     RtsOverviewDetail.ShowsSymbols(camera));
                 if (sightPreview.IsVisible) sightPreview.DrawRanges(gameplayDraw);
+                movePreview.Draw(gameplayDraw);
                 if (selectedSight is { SelectionHasInfantry: true } &&
                     informationLayer.OverlayMode is not (StrategicOverlayMode.Sensors or StrategicOverlayMode.All))
                     RtsStrategicOverlayVisualization.DrawAreas(gameplayDraw, coverAreas);
@@ -2023,14 +2039,14 @@ internal sealed class ClientApplication
             HoverTooltipView tooltipView = hoverTooltip.Update(inputState, currentSnapshot,
                 selectionController.HoveredEntity, camera, interactionLayout, actionPanelView,
                 selectionController.IsDragSelecting || buildingPlacementController.IsActive ||
-                tacticalTargetingView.Mode != TacticalTargetingMode.None || simulationPaused || sightPreview.IsVisible ||
+                tacticalTargetingView.Mode != TacticalTargetingMode.None || simulationPaused || sightPreview.IsVisible || movePreview.IsVisible ||
                 !window.IsFocused || window.IsMinimized,
                 hudInteraction.PointerCaptured, frameElapsed);
             presentationInteraction.SetHover(tooltipView.Entity, tooltipView.SessionId);
 
             preAlphaUx = preAlphaUx with
             {
-                InteractionHint = tacticalTargetingController.Mode == TacticalTargetingMode.Rally ? "SET RALLY: LEFT WORLD GROUND / RIGHT OR ESC CANCEL / ROUTE ON SPAWN" : buildingPlacementController.IsActive ? buildingPlacementController.InteractionHint : sightPreview.IsVisible ? SightPreview.Legend(selectedSight!) : alertController.Feedback.Length > 0 ? alertController.Feedback : actionPanel.Feedback.Length > 0 ? actionPanel.Feedback : cameraFocus.Feedback,
+                InteractionHint = tacticalTargetingController.Mode == TacticalTargetingMode.Rally ? "SET RALLY: LEFT WORLD GROUND / RIGHT OR ESC CANCEL / ROUTE ON SPAWN" : buildingPlacementController.IsActive ? buildingPlacementController.InteractionHint : sightPreview.IsVisible ? SightPreview.Legend(selectedSight!) : movePreview.Hint.Length > 0 ? movePreview.Hint : alertController.Feedback.Length > 0 ? alertController.Feedback : actionPanel.Feedback.Length > 0 ? actionPanel.Feedback : cameraFocus.Feedback,
                 Onboarding = guidanceInteraction.View,
                 Guidance = guidance.Update(currentSnapshot, preAlphaUx.ShowOnboarding,
                     simulationPaused || operationsController.View.Open || !window.IsFocused || selectionController.IsDragSelecting || buildingPlacementController.IsActive ||
