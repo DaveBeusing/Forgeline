@@ -273,7 +273,7 @@ Headless execution remains fully supported.
 
 Both registered battlefields now carry an immutable, bounded World TacticalAreaSet through capture, validation, reconstruction and authoring comparison. Map definitions expose their revision explicitly. Region bounds must fit the map, keys are unique, numbers finite and cover multipliers between 0.5 and 1. No scenery classification creates an area.
 
-Runtime map JSON and mandatory sidecars are registered together at revision 2. Central Divide digest: `d85f060127ec4ddae37483161c756d28de4268394cfc77eff30f3cf99cd138d4`; Split Basin digest: `738db40a45e7a4193a91c3dd28c1bcb0fbe2b784a24cf17bc757eb258b1656a7`. Terrain recipes/catalogs are unchanged. These prepared content bytes are not a claimed MapCompiler qualification; earlier maps and terrain fingerprints retain their historical revisions.
+Runtime map JSON and mandatory sidecars are registered together at revision 2. Central Divide digest: `29abf363eb13817109be7f07a2904b73c94ad047440bc712ce96e24c3a83fc5c`; Split Basin digest: `0d000c41986806db166a3688d8eb847e737a6a4cb051c34c0e204d49bb73d951`. Terrain recipes/catalogs are unchanged. These prepared content bytes are not a claimed MapCompiler qualification; earlier maps and terrain fingerprints retain their historical revisions.
 
 Sensors/All overlays copy public outlines and labels; occupancy and hidden entity metrics are absent. [Cover and visual occlusion](CoverAndVisualOcclusion.md) specifies combat/sensing consumers, budget boundaries, schema-16 recovery and outstanding manual acceptance.
 
