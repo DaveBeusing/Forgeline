@@ -53,6 +53,9 @@ public readonly record struct BuildingFeaturePresentationMetadata(
 {
     public static BuildingFeaturePresentationMetadata None => default;
 
+    /// <summary>A falling copy above the wreck. It shows the last damage state but no longer counts as a building.</summary>
+    public bool IsCollapsing { get; init; }
+
     public bool IsSpecified =>
         Building.IsSpecified &&
         State != BuildingPresentationState.None;
@@ -64,7 +67,7 @@ public readonly record struct BuildingFeaturePresentationMetadata(
             BuildingPresentationState.ConstructionShell;
 
     public bool IsDestroyed =>
-        State == BuildingPresentationState.Destroyed;
+        IsCollapsing || State == BuildingPresentationState.Destroyed;
 }
 
 public static class BuildingPresentationCatalog

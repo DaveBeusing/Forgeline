@@ -53,6 +53,9 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
     private readonly Dictionary<string, (bool Found, RuntimeMeshBuffers Mesh, AssetId Id)> _passMeshes = new(StringComparer.Ordinal);
     private readonly Dictionary<string, RuntimeMaterialResources> _passMaterials = new(StringComparer.Ordinal);
     private int _meshResolutions, _materialResolutions;
+    /// <summary>Without animation a destroyed building changes to its wreck at once.</summary>
+    public bool AnimateCollapses { get; set; } = true;
+
     public SubmissionWorkMetrics WorkMetrics { get; private set; }
 
     private int _activeBatchCount;
@@ -387,6 +390,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
                     WorldFeature = FieldResourceFeature(rootInstance.WorldFeature, mineral),
                     DebugIdentity = 0xD000_0000U + (uint)mineral.Ordinal
                 } : rootInstance;
+                if (instance.BuildingFeature.IsCollapsing && !AnimateCollapses) continue;
                 if (shadowProjection.HasValue && (instance.VfxFeature.IsSpecified || instance.DecalFeature.IsSpecified)) continue;
 
 
