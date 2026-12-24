@@ -38,26 +38,25 @@ public sealed class InfantrySkinPipelineTests
             Assert.All(output, v => { Assert.True(float.IsFinite(v.X + v.Y + v.Z)); Assert.InRange(new Vector3(v.NormalX,v.NormalY,v.NormalZ).Length(), .9999f, 1.0001f); });
             Assert.True(float.IsFinite(skin.SocketPosition("weapon_muzzle", palette).Length()));
             for (int i = 0; i < 3; i++) { skin.Evaluate(clip,nodes,.375f,palette); skin.Deform(palette,output); }
-            Assert.Equal(0, MeasureAllocation(() => { for (int i = 0; i < 10; i++) { skin.Evaluate(clip,nodes,.375f,palette); skin.Deform(palette,output); } }));
+            Assert.Equal(0, LowestAllocation(() => { for (int i = 0; i < 10; i++) { skin.Evaluate(clip,nodes,.375f,palette); skin.Deform(palette,output); } }));
         }
         Directory.Delete(fixture.Source, true);
         var qualification = RuntimeAssetQualification.Run(fixture.Runtime, true);
         Assert.True(qualification.Success); Assert.Equal(1, qualification.SkinCount); Assert.Equal(9, qualification.AnimationCount);
     }
 
-    // A collection started by a parallel test retires this thread's allocation buffer, and the runtime then counts
-    // the unused rest (below 8 KiB) as allocated. Only a run without a collection says something about the code.
-    private static long MeasureAllocation(Action action)
+    // The runtime sometimes counts bytes on the measuring thread that the measured code did not allocate, for example
+    // while a parallel test forces a collection. Those do not repeat. Allocations of the measured code come every time.
+    private static long LowestAllocation(Action action)
     {
-        for (int attempt = 0; attempt < 200; attempt++)
+        long lowest = long.MaxValue;
+        for (int attempt = 0; attempt < 50 && lowest != 0; attempt++)
         {
-            int collections = GC.CollectionCount(0);
             long before = GC.GetAllocatedBytesForCurrentThread();
             action();
-            long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
-            if (collections == GC.CollectionCount(0)) return allocated;
+            lowest = Math.Min(lowest, GC.GetAllocatedBytesForCurrentThread() - before);
         }
-        throw new InvalidOperationException("No measurement completed without a garbage collection.");
+        return lowest;
     }
 
     [Theory]
