@@ -119,6 +119,8 @@ public sealed class PresentationSnapshot
 
     public SelectedUnitOrderSnapshot? SelectedOrders { get; init; }
 
+    public SelectedSightSnapshot? SelectedSight { get; init; }
+
     public VfxPresentationMetrics VfxMetrics { get; }
 
     public DecalPresentationMetrics DecalMetrics { get; init; }

@@ -52,7 +52,7 @@ public static class RtsStrategicOverlayVisualization
             mode ==
                 StrategicOverlayMode.Sensors)
         {
-            DrawTacticalAreas(draw, snapshot, all);
+            DrawTacticalAreas(draw, snapshot.TacticalAreas, all);
             DrawSensors(
                 draw,
                 snapshot,
@@ -438,12 +438,20 @@ public static class RtsStrategicOverlayVisualization
         }
     }
 
-    private static void DrawTacticalAreas(DebugDraw draw, StrategicOverlaySnapshot snapshot, bool compact)
+    /// <summary>Marks areas outside of the strategic layers, for example cover while infantry is selected.</summary>
+    public static void DrawAreas(DebugDraw draw, IReadOnlyList<StrategicTacticalAreaReadModel> areas)
+    {
+        ArgumentNullException.ThrowIfNull(draw);
+        ArgumentNullException.ThrowIfNull(areas);
+        DrawTacticalAreas(draw, areas, compact: false);
+    }
+
+    private static void DrawTacticalAreas(DebugDraw draw, IReadOnlyList<StrategicTacticalAreaReadModel> areas, bool compact)
     {
         int labels = 0;
-        for (int index = 0; index < Math.Min(snapshot.TacticalAreas.Count, TacticalAreaSet.MaximumAreas); index++)
+        for (int index = 0; index < Math.Min(areas.Count, TacticalAreaSet.MaximumAreas); index++)
         {
-            var area = snapshot.TacticalAreas[index];
+            var area = areas[index];
             var color = area.BlocksVisual ? new Vector4(1, .65f, .15f, .8f) : new Vector4(.25f, .9f, .35f, .8f);
             draw.Line(area.A, area.B, color); draw.Line(area.B, area.C, color);
             draw.Line(area.C, area.D, color); draw.Line(area.D, area.A, color);

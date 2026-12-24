@@ -621,6 +621,8 @@ internal sealed class ClientApplication
         bool pauseMenuActive = false;
         bool planningPause = false;
         var plannedOrders = new RtsPlannedOrders();
+        var sightPreview = new SightPreview(terrainWorld, prototypeBattlefield.TacticalAreas);
+        StrategicTacticalAreaReadModel[] coverAreas = StrategicTacticalAreaReadModel.CaptureCover(terrainWorld, prototypeBattlefield.TacticalAreas);
         var gameSpeedControl = new GameSpeedControl();
         var gameSpeedMonitor = new GameSpeedMonitor();
         var criticalAlertSpeed = new CriticalAlertSpeedTrigger();
@@ -1893,8 +1895,20 @@ internal sealed class ClientApplication
                 scenario.Battlefield.Metadata.Key, scenario.RuntimeSettings.Seed);
             presentationInteraction.SetNavigationDiagnosticsOpen(navigationView.Visible);
 
+            // The snapshot can still belong to the previous selection for a moment.
+            SelectedSightSnapshot? selectedSight = currentSnapshot?.SelectedSight is { } sight &&
+                sight.Session == simulationHost.SessionId && selectionController.Selection.Contains(sight.Entity) ? sight : null;
+            bool sightHeld = gameplayActive && !simulationPaused && !modalFrame && window.IsFocused && !hudInteraction.KeyboardCaptured &&
+                !buildingPlacementController.IsActive && inputState.IsKeyDown(_gameplayBindings.Key(GameplayAction.SightPreview));
+            Vector3 sightPointer = default;
+            bool sightAtPointer = sightHeld && !uiPointerCaptured && inputState.HasPointerPosition &&
+                (inputState.IsKeyDown(PlatformKey.LeftShift) || inputState.IsKeyDown(PlatformKey.RightShift)) &&
+                RtsTacticalTargetingController.TryResolveTerrainTarget(camera, terrainWorld, inputState.PointerPosition,
+                    window.ClientSize.Width, window.ClientSize.Height, out sightPointer);
+            bool sightChanged = sightPreview.Update(sightHeld, selectedSight, sightAtPointer ? sightPointer : null);
+
             RtsCameraState publicationCamera = camera.CaptureState();
-            bool publishVisualFrame = renderHost.NeedsFramePublication || receivedInput ||
+            bool publishVisualFrame = renderHost.NeedsFramePublication || receivedInput || sightChanged ||
                 publicationCamera != lastPublishedCamera || currentDisplay != lastPublishedDisplay ||
                 selectionController.Selection.Revision != lastPublishedSelection ||
                 !ReferenceEquals(currentSnapshot, lastPublishedSnapshot);
@@ -1917,6 +1931,10 @@ internal sealed class ClientApplication
                     RtsStrategicOverlayHudModel.IsCurrent(currentSnapshot, informationLayer.OverlayMode) ? currentSnapshot?.StrategicOverlay : null,
                     camera.GetMatrices(Math.Max(1,window.ClientSize.Width),Math.Max(1,window.ClientSize.Height)).ViewProjection,
                     RtsOverviewDetail.ShowsSymbols(camera));
+                if (sightPreview.IsVisible) sightPreview.DrawRanges(gameplayDraw);
+                if (selectedSight is { SelectionHasInfantry: true } &&
+                    informationLayer.OverlayMode is not (StrategicOverlayMode.Sensors or StrategicOverlayMode.All))
+                    RtsStrategicOverlayVisualization.DrawAreas(gameplayDraw, coverAreas);
 
                 BuildDevelopmentDebugOverlay(
                     debugDraw,
@@ -2005,14 +2023,14 @@ internal sealed class ClientApplication
             HoverTooltipView tooltipView = hoverTooltip.Update(inputState, currentSnapshot,
                 selectionController.HoveredEntity, camera, interactionLayout, actionPanelView,
                 selectionController.IsDragSelecting || buildingPlacementController.IsActive ||
-                tacticalTargetingView.Mode != TacticalTargetingMode.None || simulationPaused ||
+                tacticalTargetingView.Mode != TacticalTargetingMode.None || simulationPaused || sightPreview.IsVisible ||
                 !window.IsFocused || window.IsMinimized,
                 hudInteraction.PointerCaptured, frameElapsed);
             presentationInteraction.SetHover(tooltipView.Entity, tooltipView.SessionId);
 
             preAlphaUx = preAlphaUx with
             {
-                InteractionHint = tacticalTargetingController.Mode == TacticalTargetingMode.Rally ? "SET RALLY: LEFT WORLD GROUND / RIGHT OR ESC CANCEL / ROUTE ON SPAWN" : buildingPlacementController.IsActive ? buildingPlacementController.InteractionHint : alertController.Feedback.Length > 0 ? alertController.Feedback : actionPanel.Feedback.Length > 0 ? actionPanel.Feedback : cameraFocus.Feedback,
+                InteractionHint = tacticalTargetingController.Mode == TacticalTargetingMode.Rally ? "SET RALLY: LEFT WORLD GROUND / RIGHT OR ESC CANCEL / ROUTE ON SPAWN" : buildingPlacementController.IsActive ? buildingPlacementController.InteractionHint : sightPreview.IsVisible ? SightPreview.Legend(selectedSight!) : alertController.Feedback.Length > 0 ? alertController.Feedback : actionPanel.Feedback.Length > 0 ? actionPanel.Feedback : cameraFocus.Feedback,
                 Onboarding = guidanceInteraction.View,
                 Guidance = guidance.Update(currentSnapshot, preAlphaUx.ShowOnboarding,
                     simulationPaused || operationsController.View.Open || !window.IsFocused || selectionController.IsDragSelecting || buildingPlacementController.IsActive ||
@@ -2053,7 +2071,8 @@ internal sealed class ClientApplication
                     TacticalDisplay: _settings.TacticalDisplay,
                     NotificationExpansion: alertController.Expansion, NavigationDiagnostics: navigationView,
                     StatisticsPicker: statisticsPicker.Capture(developerSessionActive, overlayEnabled, debugOverlay.View),
-                    UnitHighlights: new(LocalPlayer, Selected: selectionController.Selection.Entities.ToArray(), HoveredGroup: hoveredGroup)),
+                    UnitHighlights: new(LocalPlayer, Selected: selectionController.Selection.Entities.ToArray(), HoveredGroup: hoveredGroup),
+                    SightPreview: sightPreview.Surface),
                     gameplayDraw, debugDraw, selectionController.Selection.Entities);
                 lastPublishedCamera = publicationCamera;
                 lastPublishedSnapshot = currentSnapshot;

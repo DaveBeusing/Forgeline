@@ -31752,6 +31752,12 @@
       "availability": "runtime_required"
     },
     {
+      "domain": "GameplayAction",
+      "member": "SightPreview",
+      "role": "utility.overlay",
+      "availability": "runtime_required"
+    },
+    {
       "domain": "FrontendSettingsField",
       "member": "NotificationMode",
       "role": "utility.display",

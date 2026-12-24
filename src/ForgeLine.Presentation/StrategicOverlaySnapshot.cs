@@ -100,7 +100,16 @@ public readonly record struct StrategicPowerNetworkReadModel(
 }
 
 public readonly record struct StrategicTacticalAreaReadModel(
-    string Label, Vector3 A, Vector3 B, Vector3 C, Vector3 D, bool BlocksVisual);
+    string Label, Vector3 A, Vector3 B, Vector3 C, Vector3 D, bool BlocksVisual)
+{
+    /// <summary>The areas that protect infantry, from public map data.</summary>
+    public static StrategicTacticalAreaReadModel[] CaptureCover(ITerrainQuery terrain, TacticalAreaSet areas)
+    {
+        ArgumentNullException.ThrowIfNull(areas);
+        return StrategicOverlaySnapshotFactory.CaptureTacticalAreas(terrain,
+            new(areas.Areas.Where(area => area.InfantryDamageMultiplier < 1)));
+    }
+}
 
 public sealed class StrategicOverlaySnapshot
 {
@@ -271,23 +280,25 @@ internal static class StrategicOverlaySnapshotFactory
         { LogisticsCapacity = all || StrategicLogisticsCapacityFilters.IsLogistics(mode)
             ? StrategicLogisticsCapacityCapture.Capture(context, extraction, instances) : null,
           TacticalAreas = all || mode == StrategicOverlayMode.Sensors
-            ? Array.AsReadOnly(CaptureTacticalAreas(extraction.Scenario)) : Array.Empty<StrategicTacticalAreaReadModel>() };
+            ? Array.AsReadOnly(CaptureTacticalAreas(extraction.Scenario.Terrain, extraction.Scenario.Battlefield.TacticalAreas)) : Array.Empty<StrategicTacticalAreaReadModel>() };
     }
 
-    private static StrategicTacticalAreaReadModel[] CaptureTacticalAreas(MatchRuntime scenario)
+    internal static StrategicTacticalAreaReadModel[] CaptureTacticalAreas(ITerrainQuery terrain, TacticalAreaSet areas)
     {
+        ArgumentNullException.ThrowIfNull(terrain);
+        ArgumentNullException.ThrowIfNull(areas);
         var rows = new List<StrategicTacticalAreaReadModel>(TacticalAreaSet.MaximumAreas);
         Vector3 Ground(float x, float z)
         {
-            scenario.Terrain.TrySampleHeight(x, z, out float height);
+            terrain.TrySampleHeight(x, z, out float height);
             return new Vector3(x, height + .3f, z);
         }
         // Authored geography is public. No entity occupancy, identity or enemy state is copied.
-        foreach (var area in scenario.Battlefield.TacticalAreas.Areas)
+        foreach (var area in areas.Areas)
         {
             var b = area.Bounds;
-            string label = area.BlocksVisual ? area.DisplayName + " / VISUAL SCREEN" :
-                FormattableString.Invariant($"{area.DisplayName} / INFANTRY -{(1 - area.InfantryDamageMultiplier) * 100:0}% DIRECT");
+            string label = area.DisplayName + (area.BlocksVisual ? " / VISUAL SCREEN" : "") + (area.InfantryDamageMultiplier < 1
+                ? FormattableString.Invariant($" / INFANTRY -{(1 - area.InfantryDamageMultiplier) * 100:0}% DIRECT") : "");
             rows.Add(new(label, Ground(b.Minimum.X, b.Minimum.Z), Ground(b.Maximum.X, b.Minimum.Z),
                 Ground(b.Maximum.X, b.Maximum.Z), Ground(b.Minimum.X, b.Maximum.Z), area.BlocksVisual));
         }

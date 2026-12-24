@@ -122,6 +122,7 @@ Focus cancels held world/minimap gestures and shows a brief nonblocking camera m
 | Box selection | Left-drag |
 | Toggle box selection | Shift + Left-drag |
 | Movement order | Right Mouse Button |
+| [Sight and fire preview](CoverAndVisualOcclusion.md#player-operation) | Hold G; with Shift from the pointer |
 
 Camera bindings are represented by `RtsCameraBindings`. Selection conventions use the standard mouse buttons and Shift directly. Gameplay shortcuts use the shared `GameplayBindingRegistry`, with camera-aware conflict validation and cached key captions.
 
