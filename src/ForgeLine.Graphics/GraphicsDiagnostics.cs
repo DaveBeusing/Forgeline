@@ -33,6 +33,7 @@ public sealed record GraphicsDiagnostics(
     public GraphicsFrameDiagnostics? Frame { get; init; }
     public GraphicsParticleDiagnostics? Particles { get; init; }
     public GraphicsDirectionalShadowDiagnostics? DirectionalShadows { get; init; }
+    public GraphicsLocalLightDiagnostics LocalLights { get; init; }
     public GraphicsAtmosphereDiagnostics? Atmosphere { get; init; }
     public GraphicsMemoryDiagnostics? Memory { get; init; }
     public GraphicsHealthDiagnostics Health { get; init; } = new(0, 0, 0, 0, 0, 0, null);

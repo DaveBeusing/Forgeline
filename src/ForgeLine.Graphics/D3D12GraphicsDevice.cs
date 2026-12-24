@@ -262,6 +262,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
                 })
             {
                 DirectionalShadows = ShadowDiagnostics,
+                LocalLights = new(_localLights.Capacity, _submittedLocalLights),
                 Atmosphere = AtmosphereDiagnostics,
                 PostProcessing = new(true, _sceneOutput.Enabled ? _postProcessing.Antialiasing : SpatialAntialiasing.Disabled,
                     _sceneOutput.ResolutionScale, _sceneTargets?.Length ?? 0, _sceneTargets is null ? 0 : checked((long)WorldWidth * WorldHeight * 8 * _configuration.BufferCount),
@@ -837,7 +838,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         allocator.Reset();
         _commandList.Reset(allocator);
         _recording = true;
-        _constantOffset = 256;
+        _constantOffset = FirstConstantOffset;
         _shadowRecorded = _shadowRecording = _worldDrawRecorded = false;
         _particleRecording = _particleRecorded = false;
         _atmosphereView = null;

@@ -9,6 +9,12 @@ internal static class DirectionalShadowShader
             row_major float4x4 ShadowProjection;
             float4 ShadowCenterRadius;
             float4 ShadowParameters;
+        #if LOCAL_LIGHTS
+            // GraphicsLocalLightFrame: 32 x 32 cells with eight light numbers each, then 128 lights.
+            float4 LocalLightGrid;
+            uint4 LocalLightCells[512];
+            float4 LocalLightData[256];
+        #endif
         };
         float2 SampleDirectionalShadow(float3 position, float3 normal, float3 lightDirection) {
             float4 projected = mul(float4(position, 1), ShadowProjection);

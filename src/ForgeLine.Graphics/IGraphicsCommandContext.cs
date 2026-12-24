@@ -13,6 +13,8 @@ public interface IGraphicsCommandContext
 
     void BeginDirectionalShadowPass(GraphicsDirectionalShadowFrame frame) => throw new NotSupportedException();
     void EndDirectionalShadowPass() => throw new NotSupportedException();
+    // Follows the shadow pass and precedes all world draws. Without a call the frame has no local lights.
+    void SetLocalLights(GraphicsLocalLightFrame frame) => throw new NotSupportedException();
 
     // Markers preserve the direct-output submission path. World precedes Overlay;
     // repeating the current marker is harmless. Native contexts validate ordering.

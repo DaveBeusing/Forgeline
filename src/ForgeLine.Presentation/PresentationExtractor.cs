@@ -53,7 +53,8 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
     private readonly List<QueuedVfxInstance> _queuedVfx = new(256);
     private int _droppedQueuedVfx;
     // Wrecks smolder for a while from the tick in which they first exist, seen or not.
-    private const ulong WreckFireTicks = 600, WreckHeavySmokeTicks = 1_800, WreckLightSmokeTicks = 3_000;
+    internal const ulong WreckFireTicks = 600;
+    private const ulong WreckHeavySmokeTicks = 1_800, WreckLightSmokeTicks = 3_000;
     private readonly Dictionary<EntityId, ulong> _seenWrecks = [];
     private readonly Dictionary<EntityId, UnitSupplyState> _previousSupplyStates = [];
     // Buildings as the viewer saw them in the last capture. Only these can collapse.
@@ -1757,7 +1758,7 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
     private void QueueSmoldering(VfxEffectKind smoke, VfxEffectKind fire, Vector3 anchor, EntityId wreck, SimulationTick tick)
     {
         ulong age = _seenWrecks.TryGetValue(wreck, out ulong since) && tick.Value > since ? tick.Value - since : 0;
-        if (age < WreckFireTicks) QueueAt(fire, anchor, wreck);
+        if (age < WreckFireTicks) QueueAt(fire, anchor, wreck, since);
         if (age < WreckHeavySmokeTicks) QueueAt(smoke, anchor, wreck);
         else if (age < WreckLightSmokeTicks) QueueAt(VfxEffectKind.PersistentLightSmoke, anchor, wreck);
     }
@@ -1930,7 +1931,8 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
     private void QueueAt(
         VfxEffectKind kind,
         Vector3 position,
-        EntityId owner = default)
+        EntityId owner = default,
+        ulong startedAtTick = 0)
     {
         VfxPresentationDefinition definition =
             VfxPresentationCatalog.Get(
@@ -1942,7 +1944,7 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
                 new RenderTransform(
                     position,
                     Quaternion.Identity,
-                    definition.BaseScale), ((ulong)owner.Generation << 32) | owner.Index, owner.Generation, owner.IsValid));
+                    definition.BaseScale), ((ulong)owner.Generation << 32) | owner.Index, owner.Generation, owner.IsValid, startedAtTick));
     }
 
     private void SpawnAt(

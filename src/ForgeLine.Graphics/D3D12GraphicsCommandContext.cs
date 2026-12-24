@@ -69,6 +69,13 @@ internal sealed class D3D12GraphicsCommandContext : IGraphicsCommandContext
         InvalidatePipelineBindings();
     }
 
+    public void SetLocalLights(GraphicsLocalLightFrame frame)
+    {
+        ValidateRecording();
+        ArgumentNullException.ThrowIfNull(frame);
+        _owner.SetLocalLights(frame);
+    }
+
     public void EndDirectionalShadowPass()
     {
         ValidateRecording();

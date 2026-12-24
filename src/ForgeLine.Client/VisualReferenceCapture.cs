@@ -241,6 +241,7 @@ internal static class VisualReferenceCapture
                     try
                     {
                     if (sharedFixture is not null) meshes.EnableContentEvidence();
+                    var localLights = new LocalLightRenderer(graphics, lighting);
                     using var particles = new ParticleVfxRenderer(graphics, catalog, profile.Particles, lighting,
                         terrain, ground.PresentationProfile);
                     try
@@ -360,7 +361,7 @@ internal static class VisualReferenceCapture
                             materialReference.Render(context, camera);
                             return;
                         }
-                        var worldPasses = new ClientWorldPassRecorder(ground, meshes, particles, world, camera, 1,
+                        var worldPasses = new ClientWorldPassRecorder(ground, meshes, particles, localLights, world, camera, 1,
                             captureVisualSeconds, 0, true);
                         ClientWorldPassSequence.Record(context,
                             composition.Atmosphere.Enabled ? SceneAtmosphereSettings.CreateView(camera, context.Width, context.Height) : null,

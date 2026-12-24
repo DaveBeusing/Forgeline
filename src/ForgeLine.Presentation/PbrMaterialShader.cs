@@ -39,6 +39,7 @@ internal static class PbrMaterialShader
             value=max(value,0);
             return lerp(value*12.92,1.055*pow(max(value,0.0031308),1.0/2.4)-0.055,step(0.0031308.xxx,value));
         }
+        """ + "\n" + LocalLightShader.Lighting + """
         float3 ApplySceneLighting(float3 albedo,float3 worldNormal,float3 geometricNormal,float ao,float roughness,float metallic,
             float3 emissive,float4 light,float4 directionalAmbient,float4 ambientExposure,float2 groundTone,
             float3 worldPosition,float3 viewVector) {
@@ -60,6 +61,9 @@ internal static class PbrMaterialShader
             shadow.x*=1-.18*WorldCloudCover*cloud;
         #endif
             float3 direct=PbrDirect(albedo,metallic,roughness,n,v,l)*directionalAmbient.rgb*light.w*shadow.x;
+        #if LOCAL_LIGHTS
+            direct+=LocalLighting(worldPosition,albedo,metallic,roughness,n,v);
+        #endif
             float3 f0=lerp(0.04.xxx,albedo,metallic);
             float3 ambientF=f0+(max((1-roughness).xxx,f0)-f0)*PbrPow5(1-saturate(dot(n,v)));
             float hemisphere=lerp(groundTone.x,1,saturate(n.y*0.5+0.5));
