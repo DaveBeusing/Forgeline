@@ -13,7 +13,7 @@ copied, viewer-authorized instances, never combat or logistics state directly.
 | Hitscan shot followed by matching impact | one connecting tracer | both endpoints must be visible |
 | Impact | surface fragment layer plus heavy-weapon blast | impact position/target authorized independently of shooter |
 | ProjectileState / IndirectFireProjectileState | existing projectile mesh | current authorized projectile only |
-| Newly observed wreck | blast, debris, dust; sustained smoke/fire from wreck state | full entity generation, once; no collision-bearing debris |
+| Newly observed wreck | blast, debris, dust; sustained smoke/fire from wreck state | full entity generation, once; no collision-bearing debris; a building that was visible also [collapses](CombatAndLogisticsVfx.md#building-collapse) |
 | Damaged / Critical | smoke, fire and restrained sparks | only current visible read model |
 | Actual vehicle displacement | low ground dust | contiguous visible extraction history; no dust from idle/teleport |
 | Cargo Loading / Unloading | existing transfer meshes at cargo socket | authoritative lifecycle, current visible entity |

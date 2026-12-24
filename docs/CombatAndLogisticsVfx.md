@@ -109,7 +109,19 @@ vfx.destruction.spark_emission
 vfx.destruction.dust_cloud
 ```
 
-A newly observed vehicle/building wreck receives its one-shot burst layers once. Persistent wreck smoke/fire is derived from the wreck presentation state instead of replaying the destruction event every tick. A wreck burns for 30 seconds, smokes heavily until 90 seconds and lightly until 150 seconds after it first exists. Fallen infantry neither burns nor smokes. The age is presentation state: a loaded game starts it again.
+A newly observed vehicle/building wreck receives its one-shot burst layers once. Persistent wreck smoke/fire is derived from the wreck presentation state instead of replaying the destruction event every tick. A wreck burns for 30 seconds, smokes heavily until 90 seconds and lightly until 150 seconds after it first exists. Fallen infantry neither burns nor smokes. The age is presentation state. A wreck that already exists when a loaded game is first shown triggers no explosion and no collapse, and its age counts from tick 0.
+
+## Building collapse
+
+A building that the player saw in the previous tick falls for 1 to 3 seconds when it is destroyed. The wreck is there from the first moment; only a copy of the old building sinks into it. Command Core falls in two stages, Power Plant tips over, Vehicle Factory caves in from one end, and all other buildings sink with a slight tilt.
+
+- Two to eight existing dust bursts follow the fall. Their number, the size of the explosion and the duration grow with the building. Effects are at most 1.6 times their normal size. Buildings under 15 m use the vehicle explosion sound.
+- At most 32 collapses run at once. Further buildings change straight to the wreck.
+- A building that was not visible, a wreck that comes into sight later and a loaded wreck show no collapse. Losing sight ends a running one.
+- With reduced motion or the Low profile the wreck appears at once.
+- The falling copy cannot be selected and is not on the minimap. It exists only in the presentation snapshot, so simulation state and hashes do not depend on it.
+
+[Four moments of the collapse](evidence/building-collapse/phases.jpg), 0.2, 0.9, 1.6 and 2.8 seconds after destruction: Command Core, Power Plant and Vehicle Factory. The buildings are placed for the picture.
 
 ## Damage-state effects
 
