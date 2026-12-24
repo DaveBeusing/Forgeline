@@ -47,6 +47,12 @@ public sealed class RtsSelectionController
         }
     }
 
+    // Above the tactical range, symbols take pointer input for the objects they stand for.
+    private readonly OverviewSymbols _symbols = new();
+    private readonly List<EntityId> _symbolMembers = [];
+    private bool _symbolInput;
+    private int _hoveredSymbol = -1;
+
     public SelectionSet Selection { get; } = new();
 
     public RtsCommandFeedback CommandFeedback { get; } = new();
@@ -176,7 +182,22 @@ public sealed class RtsSelectionController
             return;
         }
 
-        if (SelectionPicking.TryPick(
+        _hoveredSymbol = -1;
+        _symbolInput = world.CurrentSnapshot is not null && RtsOverviewDetail.ShowsSymbols(camera);
+        if (_symbolInput)
+        {
+            _symbols.Update(world.CurrentSnapshot!, camera, _filter.Owner, viewportWidth, viewportHeight, normalizedScale);
+            _hoveredSymbol = _symbols.Pick(pointer);
+        }
+
+        if (_hoveredSymbol >= 0)
+        {
+            // An anonymous contact has no entity to offer.
+            HoveredEntity = _symbols.Symbols[_hoveredSymbol].Representative;
+            CanSelectHoveredEntity = world.TryGetInterpolatedInstance(HoveredEntity, interpolationAlpha, out RenderInstance member) &&
+                _filter.Allows(member.Selectable);
+        }
+        else if (!_symbolInput && SelectionPicking.TryPick(
                 camera,
                 world,
                 _filter,
@@ -324,7 +345,7 @@ public sealed class RtsSelectionController
 
         if (IsDragSelecting)
         {
-            EntityId[] entities = SelectionPicking.PickBox(
+            EntityId[] entities = _symbolInput ? PickSymbolBox() : SelectionPicking.PickBox(
                 camera,
                 world,
                 _filter,
@@ -348,6 +369,15 @@ public sealed class RtsSelectionController
                 InspectedEntity = EntityId.Invalid;
             }
 
+            return;
+        }
+
+        if (_hoveredSymbol >= 0 && CanSelectHoveredEntity)
+        {
+            _lastClickEntity = EntityId.Invalid;
+            _symbolMembers.Clear();
+            _symbols.AddMembers(_hoveredSymbol, _filter, _symbolMembers);
+            ApplySymbolSelection(toggle);
             return;
         }
 
@@ -413,6 +443,36 @@ public sealed class RtsSelectionController
             Selection.Clear();
             InspectedEntity = EntityId.Invalid;
         }
+    }
+
+    private EntityId[] PickSymbolBox()
+    {
+        Vector2 minimum = Vector2.Min(_selectionStart, _selectionCurrent), maximum = Vector2.Max(_selectionStart, _selectionCurrent);
+        _symbolMembers.Clear();
+        ReadOnlySpan<OverviewSymbol> symbols = _symbols.Symbols;
+        for (int i = 0; i < symbols.Length; i++)
+        {
+            Vector2 point = symbols[i].Screen;
+            if (symbols[i].OnScreen && point.X >= minimum.X && point.X <= maximum.X && point.Y >= minimum.Y && point.Y <= maximum.Y)
+                _symbols.AddMembers(i, _filter, _symbolMembers);
+        }
+        _symbolMembers.Sort();
+        return _symbolMembers.ToArray();
+    }
+
+    // Shift removes a group only when all of it is selected; otherwise it completes the group.
+    private void ApplySymbolSelection(bool toggle)
+    {
+        _symbolMembers.Sort();
+        if (!toggle) Selection.Replace(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(_symbolMembers));
+        else
+        {
+            bool complete = true;
+            foreach (EntityId entity in _symbolMembers) complete &= Selection.Contains(entity);
+            foreach (EntityId entity in _symbolMembers)
+                if (complete) Selection.Remove(entity); else Selection.Add(entity);
+        }
+        InspectedEntity = EntityId.Invalid;
     }
 
     private static bool TryResolveMovementTarget(

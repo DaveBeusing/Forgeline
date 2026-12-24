@@ -81,7 +81,9 @@ internal static class TerrainMaterialPipeline
                 output.MacroTint =
                     input.MacroTint;
                 output.DebugMode =
-                    float(DebugFlags >> 1);
+                    // The fraction carries the overview muting; the mode checks round it away.
+                    float((DebugFlags >> 1) & 0x7fu) +
+                    float((DebugFlags >> 8) & 0xffu) / 1024.0f;
                 output.LayerUvScale01 =
                     LayerUvScale01;
                 output.LayerUvScale23 =
@@ -364,6 +366,9 @@ internal static class TerrainMaterialPipeline
                         input.SceneAmbientExposure,
                         input.SceneGroundTone,
                         input.WorldPosition, input.WorldView);
+
+                // Quieter ground behind the overview symbols; markings and lines keep their color.
+                color = lerp(color, dot(color, float3(0.2126f, 0.7152f, 0.0722f)) * float3(0.62f, 0.68f, 0.72f), 0.65f * saturate(frac(input.DebugMode) * 1024.0f / 255.0f));
 
                 if (input.DebugChunks > 0.5f)
                 {

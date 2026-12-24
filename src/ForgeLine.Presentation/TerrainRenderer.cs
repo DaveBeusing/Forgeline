@@ -522,7 +522,8 @@ public sealed partial class TerrainRenderer : IDisposable
             constants[
                 TerrainBaseRootConstantCount..]);
 
-        constants[16] = BitConverter.Int32BitsToSingle(((int)DebugVisualizationMode << 1) | (DebugChunksEnabled ? 1 : 0));
+        int muting = (int)MathF.Round(RtsOverviewDetail.SymbolStrength(camera) * 255);
+        constants[16] = BitConverter.Int32BitsToSingle((muting << 8) | ((int)DebugVisualizationMode << 1) | (DebugChunksEnabled ? 1 : 0));
         constants[17] = camera.Position.X; constants[19] = camera.Position.Y; constants[50] = camera.Position.Z;
         context.SetIndexBuffer(_sharedIndices!, GraphicsIndexFormat.ThirtyTwoBit);
         foreach (TerrainChunkRenderResource resource in _resources)

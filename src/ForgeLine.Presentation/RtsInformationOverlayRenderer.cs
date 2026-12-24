@@ -101,6 +101,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         LastLogisticsCapacityItems = LastLogisticsCapacityOmitted = 0;
 
         LastBattlefieldStatusMarkers = 0;
+        LastOverviewSymbols = 0;
 
         if (context.Width <= 0 ||
             context.Height <= 0)
@@ -131,6 +132,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             EmitLogisticsCapacity(camera, snapshot, view, layout, context.Width, context.Height);
             EmitWorldArtwork(camera, snapshot, view, targeting, layout, context.Width, context.Height);
             EmitBattlefieldStatus(camera, snapshot, view, layout, context.Width, context.Height);
+            EmitOverviewSymbols(camera, snapshot, view, layout, context.Width, context.Height);
             EmitGameplayLabels(camera, gameplayOverlay, layout, context.Width, context.Height);
         }
         if (view.MinimapEnabled)
@@ -267,12 +269,13 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         var selection = experience.Selection;
         var hover = snapshot.Hover is { } candidate && candidate.SessionId == snapshot.SessionId && candidate.Tick == snapshot.Tick
             ? candidate : (PlayerHoverSummary?)null;
+        bool symbols = RtsOverviewDetail.ShowsSymbols(camera);
         // Only primary selection and current permitted hover receive corner art; the whole group retains bounded world outlines.
         foreach (ref readonly var instance in snapshot.Instances)
         {
             bool primary = selection.Count > 0 && selection.PrimaryEntity == instance.Entity && instance.Selectable.Owner == experience.Player && view.SelectedEntities is { } selected && selected.Contains(instance.Entity);
             bool hovered = hover is { } h && h.Entity == instance.Entity;
-            if ((!primary && !hovered) || (instance.Visibility & RenderVisibilityMask.World) == 0 || !instance.Mesh.IsValid || !instance.Material.IsValid) continue;
+            if ((!primary && !hovered) || symbols && instance.UnitFeature.IsSpecified || (instance.Visibility & RenderVisibilityMask.World) == 0 || !instance.Mesh.IsValid || !instance.Material.IsValid) continue;
             Vector3 extents = PresentationBounds.ResolveLocalHalfExtents(instance);
             float patchX = MathF.Min(extents.X * .6f, 3), patchZ = MathF.Min(extents.Z * .6f, 3);
             for (int corner = 0; corner < 4; corner++)

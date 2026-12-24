@@ -13,6 +13,33 @@ public sealed class IntelligencePresentationTests
     private static readonly FactionId BlueFaction = new(1);
     private static readonly FactionId RedFaction = new(2);
 
+    [Theory]
+    [InlineData(10, 1u, true)]
+    [InlineData(60, 1u, true)]
+    [InlineData(10, 2u, true)]
+    [InlineData(60, 2u, false)]
+    public void ForeignConstructionSitesAreHiddenOutsideTheViewersSight(float distance, uint owner, bool visible)
+    {
+        // A site has an owner but gets its intelligence signature only when it is complete.
+        var simulation = new SimulationCoordinator();
+        var store = new FactionIntelligenceStore(new IntelligenceGridSettings { CellSizeMeters = 8 });
+        var buffer = new PresentationSnapshotBuffer();
+        simulation.RegisterSystem(new BattlefieldIntelligenceSystem(store));
+        simulation.RegisterTickObserver(new PresentationExtractor(buffer, store, BlueFaction,
+            new AxisAlignedBounds(new(-64, -1, -64), new(64, 1, 64))));
+        EntityId sensor = simulation.Entities.CreateEntity(), site = simulation.Entities.CreateEntity();
+        simulation.Entities.AddComponent(sensor, new WorldTransform(Vector3.Zero, Quaternion.Identity, Vector3.One));
+        simulation.Entities.AddComponent(sensor, new VisualSensorState(BlueFaction, rangeMeters: 30));
+        simulation.Entities.AddComponent(site, new WorldTransform(new(distance, 0, 0), Quaternion.Identity, Vector3.One));
+        simulation.Entities.AddComponent(site, new VisualIdentity(1));
+        simulation.Entities.AddComponent(site, new ControllableEntity(new PlayerId(owner), ControllableEntityCategory.Building));
+
+        simulation.AdvanceOneTick();
+
+        Assert.True(buffer.TryReadLatest(out PresentationSnapshot snapshot));
+        Assert.Equal(visible ? 1 : 0, snapshot.InstanceCount);
+    }
+
     [Fact]
     public void EnemyRenderInstanceDisappearsWhenIdentificationIsLost()
     {

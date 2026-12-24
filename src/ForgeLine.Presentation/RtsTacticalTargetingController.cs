@@ -50,6 +50,8 @@ public sealed class RtsTacticalTargetingController
     public bool TryTakeRallyPoint(out RallyPointPlacement request)
     { request = _pendingRally ?? default; bool found = _pendingRally.HasValue; _pendingRally = null; return found; }
     private const float TargetPickRadiusPixels = 22.0f;
+    private readonly OverviewSymbols _symbols = new();
+    private float _displayScale = 1;
     private const int DefaultFireMissionRounds = 3;
 
     private EntityId[] _entities = [];
@@ -118,8 +120,10 @@ public sealed class RtsTacticalTargetingController
         int viewportWidth,
         int viewportHeight,
         FormationTemplate formation,
-        bool pointerBlocked = false)
+        bool pointerBlocked = false,
+        float displayScale = 1)
     {
+        _displayScale = displayScale;
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(camera);
         ArgumentNullException.ThrowIfNull(terrain);
@@ -452,7 +456,7 @@ public sealed class RtsTacticalTargetingController
         }
     }
 
-    private static bool TryPickAttackTarget(
+    private bool TryPickAttackTarget(
         RtsCamera camera,
         PresentationSnapshot? snapshot,
         Vector2 pointer,
@@ -468,11 +472,20 @@ public sealed class RtsTacticalTargetingController
             return false;
         }
 
+        // A click on an enemy symbol attacks the suitable member closest to the pointer.
+        int symbol = -1;
+        if (RtsOverviewDetail.ShowsSymbols(camera) && snapshot.PlayerExperience is { } experience)
+        {
+            _symbols.Update(snapshot, camera, experience.Player, viewportWidth, viewportHeight, _displayScale);
+            symbol = _symbols.Pick(pointer);
+            if (symbol >= 0 && !_symbols.Symbols[symbol].Enemy) symbol = -1;
+        }
+
         float maximumDistanceSquared =
             TargetPickRadiusPixels *
             TargetPickRadiusPixels;
         float nearestDistanceSquared =
-            maximumDistanceSquared;
+            symbol >= 0 ? float.PositiveInfinity : maximumDistanceSquared;
 
         for (int index = 0;
              index < tactical.Targets.Count;
@@ -483,7 +496,8 @@ public sealed class RtsTacticalTargetingController
 
             if (candidate.CompatibleUnitCount <= 0 ||
                 candidate.State !=
-                    IntelligenceState.Identified)
+                    IntelligenceState.Identified ||
+                symbol >= 0 && !_symbols.Contains(symbol, candidate.Entity))
             {
                 continue;
             }
