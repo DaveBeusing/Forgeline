@@ -28,7 +28,10 @@ NormalGameplay shows legible full-resolution HUD/resource symbols and muted
 world colors. Terrain repetition and saturated fallback bursts are existing
 content limitations. These observations do not justify changing shared
 exposure, white balance, fog density or introducing bloom/sharpening. Neutral
-grade and 1.15 exposure remain the reproducible controls.
+grade and 1.15 exposure remain the reproducible controls. Version 0.1.558 later
+changed the clear-day defaults, including exposure (1.20) and fog density
+(0.0005); [Graphics](Graphics.md#scene-lighting-exposure-and-output-transfer)
+lists the current values. The measurements below used the earlier ones.
 
 The current five-sample AA uses luminance alone to detect/select edges.
 An equal-luminance red/green boundary can consequently evade filtering;

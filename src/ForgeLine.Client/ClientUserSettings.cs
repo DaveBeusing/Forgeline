@@ -14,6 +14,9 @@ namespace ForgeLine.Client;
 internal sealed record ClientUserSettings
 {
     internal const int CurrentSchemaVersion = 4;
+    // Defaults before version 0.1.558. Settings files store them even if the player never chose them.
+    private const float LegacyDefaultSceneExposure = 1.15f;
+    private const float LegacyDefaultAtmosphereDensity = 0.0012f;
     private const int MinimumWindowWidth = 1_024;
     private const int MinimumWindowHeight = 720;
     private const int MaximumWindowWidth = 7_680;
@@ -76,6 +79,15 @@ internal sealed record ClientUserSettings
 
     [JsonIgnore]
     public RtsReferenceZoom ReferenceZoom { get; init; } = RtsReferenceZoom.CloseTactical;
+
+    /// <summary>Moves stored earlier daylight defaults to the current ones and keeps values the player changed.</summary>
+    internal ClientUserSettings WithCurrentDaylightDefaults() => this with
+    {
+        SceneExposure = SceneExposure == LegacyDefaultSceneExposure
+            ? SceneLightingSettings.Default.Exposure : SceneExposure,
+        SceneAtmosphere = SceneAtmosphere.Density == LegacyDefaultAtmosphereDensity
+            ? SceneAtmosphere with { Density = SceneAtmosphereSettings.Default.Density } : SceneAtmosphere
+    };
 
     public void Validate()
     {
@@ -322,6 +334,9 @@ internal sealed class ClientSettingsStore
             var normalizedCamera = settings.CameraBindings.WithoutRetiredFunctionKeys();
             migrated |= !ReferenceEquals(normalizedCamera, settings.CameraBindings);
             settings = settings with { CameraBindings = normalizedCamera };
+            var currentDaylight = settings.WithCurrentDaylightDefaults();
+            migrated |= currentDaylight != settings;
+            settings = currentDaylight;
             settings.Validate();
             string? graphicsRecovery = null;
             if (graphicsProperty is not null)

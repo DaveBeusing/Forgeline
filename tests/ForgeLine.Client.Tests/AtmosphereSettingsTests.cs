@@ -29,6 +29,30 @@ public sealed class AtmosphereSettingsTests
         finally { Directory.Delete(root,true); }
     }
 
+    [Theory]
+    [InlineData(1.15f, 0.0012f, true)]
+    [InlineData(1.35f, 0.002f, false)]
+    public void StoredEarlierDaylightDefaultsMoveToTheCurrentOnes(float exposure, float density, bool moved)
+    {
+        string root=Path.Combine(Path.GetTempPath(),"forgeline-daylight-"+Guid.NewGuid().ToString("N"));
+        try
+        {
+            var store=new ClientSettingsStore(root);
+            store.Save(new() { UiScale=1.5f, SceneExposure=exposure,
+                SceneAtmosphere=SceneAtmosphereSettings.Default with { Density=density, StartDistance=80 } });
+            for(int load=0;load<2;load++)
+            {
+                var loaded=store.Load();
+                Assert.False(loaded.RecoveredInvalidSettings);
+                Assert.Equal(moved?SceneLightingSettings.Default.Exposure:exposure,loaded.Settings.SceneExposure);
+                Assert.Equal(moved?SceneAtmosphereSettings.Default.Density:density,loaded.Settings.SceneAtmosphere.Density);
+                Assert.Equal(80,loaded.Settings.SceneAtmosphere.StartDistance);
+                Assert.Equal(1.5f,loaded.Settings.UiScale);
+            }
+        }
+        finally { Directory.Delete(root,true); }
+    }
+
     [Fact]
     public void OutOfRangeAtmosphereCannotBeSaved()
     {

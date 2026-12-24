@@ -11,7 +11,7 @@ public readonly record struct SceneAtmosphereSettings
     public float ColorRed { get; init; } = 0.58f;
     public float ColorGreen { get; init; } = 0.66f;
     public float ColorBlue { get; init; } = 0.76f;
-    public float Density { get; init; } = 0.0012f;
+    public float Density { get; init; } = 0.0005f;
     public float StartDistance { get; init; } = 100;
     public float BaseHeight { get; init; }
     public float HeightFalloff { get; init; } = 0.02f;
