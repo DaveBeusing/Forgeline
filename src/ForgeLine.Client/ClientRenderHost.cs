@@ -137,7 +137,8 @@ internal readonly record struct ClientRenderFrame(
     NotificationExpansion NotificationExpansion = default, NavigationDiagnosticsView NavigationDiagnostics = default,
     TacticalDisplaySettings TacticalDisplay = default,
     StatisticsOverlayPickerView StatisticsPicker = default,
-    UnitHighlightView UnitHighlights = default);
+    UnitHighlightView UnitHighlights = default,
+    SightPreviewSurface? SightPreview = null);
 
 internal sealed partial class ClientRenderHost : IDisposable
 {
@@ -528,6 +529,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                 _ownerCycles=new(_ownerCycleCapacity,liveTelemetry is not null,CaptureFacts);
                 if(liveTelemetry is not null){liveTelemetry.ObserveAbsoluteReadBrackets=true;liveTelemetry.OwnerCycles=_ownerCycles;}
             }
+            using var sightPreviewRenderer = new SightPreviewRenderer(graphics);
             using var gameplayOverlayRenderer =
                 new DebugDrawRenderer(
                     graphics,
@@ -866,6 +868,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                         ClientWorldPassSequence.Record(context,
                             atmosphere.Enabled ? SceneAtmosphereSettings.CreateView(renderCamera, context.Width, context.Height) : null,
                             preparedShadow, shadowSettings, ref worldPasses);
+                        sightPreviewRenderer.Render(context, renderCamera, current.SightPreview);
                         long debugStartedAt =
                             Stopwatch.GetTimestamp();
                         debugDrawRenderer.Render(
