@@ -11,7 +11,10 @@ public enum QueuedOrderKind : byte { Move, AttackMove, Attack }
 public enum QueuedOrderEdit : byte { Replace, Append, Cancel }
 public enum QueuedOrderStatus : byte { WaitingForCurrent, Running, SuspendedForSupply, Blocked, Rejected }
 public readonly record struct QueuedUnitOrder(QueuedOrderKind Kind, Vector3 Destination,
-    EntityId Target, FormationTemplate Formation, SimulationTick SubmittedAtTick);
+    EntityId Target, FormationTemplate Formation, SimulationTick SubmittedAtTick,
+    // Absent for plain orders, so that existing checkpoints keep their exact text.
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    MoveShape? Shape = null);
 
 /// <summary>Immutable bounded intent. Movement, combat and supply remain with their existing systems.</summary>
 public readonly record struct QueuedUnitOrders
@@ -57,6 +60,8 @@ public sealed class QueuedOrdersCommand : ISimulationCommand
         TacticalCommandUtilities.ValidatePosition(order.Destination, nameof(order));
         if (order.Kind == QueuedOrderKind.Attack && !order.Target.IsValid)
             throw new ArgumentException("An attack entry requires a complete target identity.", nameof(order));
+        if (order.Shape is { } shape && (!shape.IsValid || order.Kind != QueuedOrderKind.Move || patrol))
+            throw new ArgumentException("Only a finite movement entry can set a facing, a width or reverse.", nameof(order));
         if (patrol && order.Kind != QueuedOrderKind.Move)
             throw new ArgumentException("Patrol uses movement waypoints.", nameof(patrol));
         _intelligence = intelligence ?? throw new ArgumentNullException(nameof(intelligence));
@@ -82,6 +87,7 @@ public sealed class QueuedOrdersCommand : ISimulationCommand
             _intelligence.TryResolveCurrentlyIdentifiedEntity(new FactionId((uint)Issuer.Value),
                 IntelligenceContactKey.FromEntity(Order.Target), out var known) && known == Order.Target;
         var seen = new HashSet<EntityId>();
+        Dictionary<EntityId, Vector3>? places = PlacesInLine(context);
         foreach (var unit in _units)
         {
             if (!seen.Add(unit) || !QueuedOrderSystem.Eligible(context, unit, Issuer) || !knownTarget ||
@@ -106,7 +112,7 @@ public sealed class QueuedOrdersCommand : ISimulationCommand
                 var entries = queue.Repeating ? queue.Entries.ToList() : queue.Entries.Skip(queue.Cursor).ToList();
                 int cursor = queue.Repeating ? queue.Cursor : 0;
                 if (entries.Count >= QueuedUnitOrders.MaximumEntries) { RejectedTargetCount++; continue; }
-                entries.Add(Order);
+                entries.Add(OrderFor(unit, places));
                 context.Entities.SetComponent(unit, new QueuedUnitOrders(queue.Owner, entries, cursor, queue.Repeating,
                     queue.Active, queue.WaitForCurrent, queue.ResumeAfterSupply, queue.Status, queue.IssuedAt));
             }
@@ -116,7 +122,7 @@ public sealed class QueuedOrdersCommand : ISimulationCommand
                 if (Patrol && Edit == QueuedOrderEdit.Append) { RejectedTargetCount++; continue; }
                 QueuedUnitOrder[] entries = Patrol
                     ? [Order with { Destination = context.Entities.GetComponent<WorldTransform>(unit).Position }, Order]
-                    : [Order];
+                    : [OrderFor(unit, places)];
                 var next = new QueuedUnitOrders(Issuer, entries, Patrol ? 1 : 0, Patrol, false,
                     Edit == QueuedOrderEdit.Append, false, QueuedOrderStatus.WaitingForCurrent, default);
                 VehicleDockingService.Put(context.Entities, unit, next);
@@ -124,6 +130,21 @@ public sealed class QueuedOrdersCommand : ISimulationCommand
             AcceptedTargetCount++;
         }
     }
+
+    // Every unit follows its own queue, so a drawn line is split into places when the order is given.
+    private Dictionary<EntityId, Vector3>? PlacesInLine(SimulationContext context)
+    {
+        if (Edit == QueuedOrderEdit.Cancel || Order.Shape is not { WidthMeters: > 0, HeadingRadians: { } heading } shape) return null;
+        EntityId[] units = _units.Distinct().Where(unit => QueuedOrderSystem.Eligible(context, unit, Issuer)).ToArray();
+        if (units.Length < 2) return null;
+        Vector3[] positions = Array.ConvertAll(units, unit => context.Entities.GetComponent<WorldTransform>(unit).Position);
+        MoveShapeState.Measure(context, units, out float radius, out float bodyRadius);
+        Vector3[] places = FormationLayout.Places(positions, Order.Formation, radius, bodyRadius, Order.Destination, heading, shape.WidthMeters);
+        return units.Zip(places).ToDictionary(static pair => pair.First, static pair => pair.Second);
+    }
+
+    private QueuedUnitOrder OrderFor(EntityId unit, Dictionary<EntityId, Vector3>? places) =>
+        places is not null && places.TryGetValue(unit, out Vector3 place) ? Order with { Destination = place } : Order;
 }
 
 public sealed class QueuedOrderSystem(FactionIntelligenceStore intelligence, WeaponCatalog weapons,
@@ -192,6 +213,7 @@ public sealed class QueuedOrderSystem(FactionIntelligenceStore intelligence, Wea
                 mission.Status is not (FireMissionStatus.Complete or FireMissionStatus.Cancelled)) return true;
         if (context.Entities.HasComponent<MovementGroupMember>(unit) ||
             TacticalCommandUtilities.TryGetMovementIntent(context, unit, out _) ||
+            context.Entities.HasComponent<ArrivalFacing>(unit) ||
             context.Entities.HasComponent<NavigationFailureState>(unit)) return true;
         return context.Entities.HasComponent<CombatOrderState>(unit) &&
             (!context.Entities.TryGetComponent(unit, out TacticalCombatState state) ||
@@ -204,6 +226,8 @@ public sealed class QueuedOrderSystem(FactionIntelligenceStore intelligence, Wea
             return context.Entities.TryGetComponent(unit, out TacticalCombatState state) &&
                 state.Status == CombatOrderStatus.Complete;
         if (HasCurrent(context, unit)) return false;
+        // A place in a line can be blocked, and a reverse move can be shortened. Both end where the route ends.
+        if (entry.Shape is not null) return true;
         var position = context.Entities.GetComponent<WorldTransform>(unit).Position;
         return VehicleDockPose.HorizontalDistanceSquared(position, entry.Destination) <= 4;
     }
@@ -214,7 +238,8 @@ public sealed class QueuedOrderSystem(FactionIntelligenceStore intelligence, Wea
         int accepted;
         if (entry.Kind == QueuedOrderKind.Move)
         {
-            var command = new MoveEntitiesCommand(queue.Owner, [unit], entry.Destination, context.Tick, entry.Formation);
+            var command = new MoveEntitiesCommand(queue.Owner, [unit], entry.Destination, context.Tick, entry.Formation,
+                shape: entry.Shape);
             command.Execute(context); accepted = command.AcceptedTargetCount;
         }
         else

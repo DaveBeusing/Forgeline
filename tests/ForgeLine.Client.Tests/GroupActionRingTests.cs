@@ -233,11 +233,18 @@ public sealed class GroupActionRingTests
         menus.Update(input,snapshot,layout,owner.Selection,controller,operations,interaction,true,false);
         Assert.False(menus.PointerCaptured);Assert.False(controller.HasOpenMenu);
         owner.Update(input,camera,world,terrain,1920,1080,1,menus.PointerCaptured);
+        if(!coalesced)
+        {
+            // A held button may still become a drag, so the order waits for the release.
+            Assert.False(owner.TryTakeMovementRequest(out _));
+            input.BeginFrame();input.Apply(PlatformInputEvent.MouseButtonChanged(PlatformInputEventKind.MouseButtonUp,PlatformMouseButton.Right,960,450));
+            owner.Update(input,camera,world,terrain,1920,1080,1);
+        }
         Assert.True(owner.TryTakeMovementRequest(out var request));Assert.Equal(selected.ToArray(),request.Entities);
         Assert.True(camera.TryScreenPointToWorldOnHorizontalPlane(new(960,450),0,1920,1080,out var expectedTarget));
         Assert.InRange(Vector3.Distance(expectedTarget,request.WorldTarget),0,.001f);
         Assert.False(owner.TryTakeMovementRequest(out _));Assert.False(controller.TryTakeRequest(out _));
-        input.BeginFrame();input.Apply(PlatformInputEvent.MouseButtonChanged(PlatformInputEventKind.MouseButtonUp,PlatformMouseButton.Right,960,450));
+        input.BeginFrame();
         owner.Update(input,camera,world,terrain,1920,1080,1);
         Assert.False(owner.TryTakeMovementRequest(out _));
     }

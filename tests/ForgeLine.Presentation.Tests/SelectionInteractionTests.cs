@@ -272,6 +272,12 @@ public sealed class SelectionInteractionTests
                 PlatformMouseButton.Right,
                 800,
                 450));
+        input.Apply(
+            PlatformInputEvent.MouseButtonChanged(
+                PlatformInputEventKind.MouseButtonUp,
+                PlatformMouseButton.Right,
+                800,
+                450));
         controller.Update(
             input,
             camera,

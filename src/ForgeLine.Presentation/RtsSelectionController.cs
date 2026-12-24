@@ -11,6 +11,8 @@ namespace ForgeLine.Presentation;
 public sealed class RtsSelectionController
 {
     private const float DragThresholdPixels = 6.0f;
+    // A click that slips a little must not turn a unit or draw a line.
+    private const float MoveDragThresholdPixels = 14.0f;
 
     private readonly SelectionFilter _filter;
 
@@ -22,6 +24,11 @@ public sealed class RtsSelectionController
     private Vector2 _selectionStart;
     private Vector2 _selectionCurrent;
     private MovementOrderRequest? _pendingMovementRequest;
+    private bool _moveGestureActive;
+    private bool _moveDragged;
+    private Vector2 _moveStart;
+    private Vector3 _moveStartWorld;
+    private Vector3 _moveCurrentWorld;
     private SimulationSessionId _sessionId;
     private int _viewportWidth;
     private int _viewportHeight;
@@ -58,6 +65,16 @@ public sealed class RtsSelectionController
     public RtsCommandFeedback CommandFeedback { get; } = new();
 
     public bool PointerMovementTargetValid { get; private set; }
+
+    /// <summary>Ground under the pointer. Only current while <see cref="PointerMovementTargetValid"/> is true.</summary>
+    public Vector3 PointerMovementTarget { get; private set; }
+
+    /// <summary>The right button is held and has moved far enough to set a facing.</summary>
+    public bool IsMoveDragging => _moveGestureActive && _moveDragged;
+
+    /// <summary>Order that releasing the right button would give now.</summary>
+    public (Vector3 Target, MoveShape Shape) DraggedMove(RenderWorld world, bool reverse) =>
+        MoveOrderPreview.FromDrag(_moveStartWorld, _moveCurrentWorld, CountMovable(world), reverse);
 
     public EntityId HoveredEntity { get; private set; } = EntityId.Invalid;
 
@@ -101,6 +118,7 @@ public sealed class RtsSelectionController
         CommandFeedback.Clear();
         PointerMovementTargetValid = false;
         _pendingMovementRequest = null;
+        _moveGestureActive = false;
         _leftWasDown = false;
         _rightWasDown = false;
         HoveredEntity = EntityId.Invalid;
@@ -117,7 +135,8 @@ public sealed class RtsSelectionController
         float interpolationAlpha,
         bool pointerCaptured = false,
         float pointerScale = 1.0f,
-        TimeSpan elapsed = default)
+        TimeSpan elapsed = default,
+        bool reverse = false)
     {
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(camera);
@@ -142,7 +161,7 @@ public sealed class RtsSelectionController
             _lastClickEntity = EntityId.Invalid;
         _lastCamera = cameraState;
         _hasCamera = true;
-        bool displayChangedDuringGesture = _selectionGestureActive &&
+        bool displayChangedDuringGesture = (_selectionGestureActive || _moveGestureActive) &&
             (_viewportWidth != viewportWidth || _viewportHeight != viewportHeight || _pointerScale != normalizedScale);
         _viewportWidth = viewportWidth;
         _viewportHeight = viewportHeight;
@@ -155,6 +174,7 @@ public sealed class RtsSelectionController
             PointerMovementTargetValid = false;
             HoveredEntity = EntityId.Invalid;
             _selectionGestureActive = false;
+            _moveGestureActive = false;
             _leftWasDown = leftDown;
             _rightWasDown = rightDown;
             return;
@@ -167,6 +187,7 @@ public sealed class RtsSelectionController
             PointerMovementTargetValid = false;
             HoveredEntity = EntityId.Invalid;
             _selectionGestureActive = false;
+            _moveGestureActive = false;
             _leftWasDown = leftDown;
             _rightWasDown = rightDown;
             return;
@@ -228,7 +249,13 @@ public sealed class RtsSelectionController
         }
 
         bool leftPressed = input.TryGetMousePressPosition(PlatformMouseButton.Left, out Vector2 pressPosition);
-        if ((leftPressed || leftDown) && !_leftWasDown)
+        if ((leftPressed || leftDown) && !_leftWasDown && _moveGestureActive)
+        {
+            // A left click during a right drag takes the order back.
+            _moveGestureActive = false;
+            CommandFeedback.Clear();
+        }
+        else if ((leftPressed || leftDown) && !_leftWasDown)
         {
             _selectionGestureActive = true;
             _dragThresholdCrossed = false;
@@ -266,25 +293,53 @@ public sealed class RtsSelectionController
                 viewportWidth,
                 viewportHeight,
                 out Vector3 worldTarget);
-        if ((input.TryGetMousePressPosition(PlatformMouseButton.Right, out _) || rightDown) && !_rightWasDown &&
-            Selection.Count > 0)
-        {
-            _lastClickEntity = EntityId.Invalid;
-            if (camera.TryScreenPointToWorldOnHorizontalPlane(pointer, camera.GroundHeight,
-                    viewportWidth, viewportHeight, out Vector3 fallbackTarget))
-            {
-                CommandFeedback.Show(PointerMovementTargetValid ? worldTarget : fallbackTarget, PointerMovementTargetValid);
-            }
-            if (PointerMovementTargetValid)
-            {
-                _pendingMovementRequest = new MovementOrderRequest(Selection.ToArray(), worldTarget,
-                    input.IsKeyDown(PlatformKey.LeftShift) || input.IsKeyDown(PlatformKey.RightShift),
-                    input.IsKeyDown(PlatformKey.LeftControl) || input.IsKeyDown(PlatformKey.RightControl));
-            }
-        }
+        PointerMovementTarget = worldTarget;
+        UpdateMoveGesture(input, camera, world, terrain, pointer, rightDown, viewportWidth, viewportHeight, normalizedScale, reverse);
 
         _leftWasDown = leftDown;
         _rightWasDown = rightDown;
+    }
+
+    // The order is given on release, because only then it is known whether the player drags.
+    private void UpdateMoveGesture(InputState input, RtsCamera camera, RenderWorld world, ITerrainQuery terrain,
+        Vector2 pointer, bool rightDown, int viewportWidth, int viewportHeight, float scale, bool reverse)
+    {
+        bool pressed = input.TryGetMousePressPosition(PlatformMouseButton.Right, out Vector2 press);
+        if ((pressed || rightDown) && !_rightWasDown && Selection.Count > 0)
+        {
+            _lastClickEntity = EntityId.Invalid;
+            _moveStart = pressed ? press : pointer;
+            _moveDragged = false;
+            _moveGestureActive = TryResolveMovementTarget(camera, terrain, _moveStart, viewportWidth, viewportHeight, out _moveStartWorld);
+            _moveCurrentWorld = _moveStartWorld;
+            if (!_moveGestureActive && camera.TryScreenPointToWorldOnHorizontalPlane(_moveStart, camera.GroundHeight,
+                    viewportWidth, viewportHeight, out Vector3 fallbackTarget))
+                CommandFeedback.Show(fallbackTarget, valid: false);
+        }
+        if (!_moveGestureActive) return;
+
+        float threshold = MoveDragThresholdPixels * scale;
+        _moveDragged |= Vector2.DistanceSquared(_moveStart, pointer) >= threshold * threshold;
+        if (PointerMovementTargetValid) _moveCurrentWorld = PointerMovementTarget;
+        if (rightDown) return;
+
+        _moveGestureActive = false;
+        (Vector3 target, MoveShape shape) = _moveDragged
+            ? DraggedMove(world, reverse) : (_moveStartWorld, new MoveShape(Reverse: reverse));
+        if (terrain.TrySampleHeight(target.X, target.Z, out float height)) target.Y = height;
+        CommandFeedback.Show(target, valid: true);
+        _pendingMovementRequest = new MovementOrderRequest(Selection.ToArray(), target,
+            input.IsKeyDown(PlatformKey.LeftShift) || input.IsKeyDown(PlatformKey.RightShift),
+            input.IsKeyDown(PlatformKey.LeftControl) || input.IsKeyDown(PlatformKey.RightControl),
+            shape == default ? null : shape);
+    }
+
+    private int CountMovable(RenderWorld world)
+    {
+        int count = 0;
+        foreach (EntityId entity in Selection.Entities)
+            if (world.TryGetInterpolatedInstance(entity, 1, out RenderInstance instance) && MoveOrderPreview.IsMovable(instance)) count++;
+        return count;
     }
 
     public bool TryTakeMovementRequest(
@@ -329,6 +384,7 @@ public sealed class RtsSelectionController
         InspectedEntity = EntityId.Invalid;
         _pendingMovementRequest = null;
         _selectionGestureActive = false;
+        _moveGestureActive = false;
     }
 
     private void CompleteSelection(

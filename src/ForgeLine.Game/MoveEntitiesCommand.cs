@@ -16,7 +16,8 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
         Vector3 worldTarget,
         SimulationTick submittedAtTick,
         FormationTemplate formation = FormationTemplate.Compact,
-        bool preserveCombatIntent = false)
+        bool preserveCombatIntent = false,
+        MoveShape? shape = null)
     {
         if (!issuer.IsSpecified)
         {
@@ -42,8 +43,14 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
             throw new ArgumentOutOfRangeException(nameof(formation));
         }
 
+        if (shape is { IsValid: false })
+        {
+            throw new ArgumentOutOfRangeException(nameof(shape));
+        }
+
         Issuer = issuer;
         WorldTarget = worldTarget;
+        Shape = shape;
         SubmittedAtTick = submittedAtTick;
         Formation = formation;
         _preserveCombatIntent = preserveCombatIntent;
@@ -57,6 +64,8 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
     public SimulationTick SubmittedAtTick { get; }
 
     public FormationTemplate Formation { get; }
+
+    public MoveShape? Shape { get; }
 
     public bool PreserveCombatIntent => _preserveCombatIntent;
 
@@ -108,6 +117,7 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
             }
 
             ClearFormationMembership(context, entity);
+            MoveShapeState.Clear(context, entity);
 
             if (IsMovementCapable(context, entity))
             {
@@ -122,10 +132,26 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
             }
         }
 
+        // The order may shorten a reverse move, so both paths below use the resolved destination.
+        Vector3 destination = ApplyShape(context, formationTargets, out float? facing, out bool reversing);
+
         if (formationTargets.Count >= 2)
         {
             CreatedMovementGroup =
-                CreateMovementGroup(context, formationTargets);
+                CreateMovementGroup(context, formationTargets, destination);
+            if (facing is { } heading)
+            {
+                float width = Shape!.Value.WidthMeters;
+                context.Entities.AddComponent(CreatedMovementGroup, new MovementGroupShape(heading, width, reversing));
+                MoveShapeState.Measure(context, formationTargets, out float radius, out float bodyRadius);
+                Vector3[] places = FormationLayout.Places(
+                    [.. formationTargets.Select(unit => context.Entities.GetComponent<WorldTransform>(unit).Position)],
+                    Formation, radius, bodyRadius, destination, heading, width);
+                for (int index = 0; index < places.Length; index++)
+                {
+                    context.Entities.AddComponent(formationTargets[index], new FormationPlace(places[index]));
+                }
+            }
         }
         else
         {
@@ -137,7 +163,7 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
 
         for (int index = 0; index < individualTargets.Count; index++)
         {
-            SetIndividualOrder(context, individualTargets[index]);
+            SetIndividualOrder(context, individualTargets[index], destination);
         }
 
         AcceptedTargetCount = accepted;
@@ -145,16 +171,62 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
         ExecutedAtTick = context.Tick;
     }
 
+    private Vector3 ApplyShape(
+        SimulationContext context,
+        List<EntityId> units,
+        out float? facing,
+        out bool reversing)
+    {
+        facing = Shape?.HeadingRadians;
+        reversing = false;
+        if (Shape is not { } shape || units.Count == 0)
+        {
+            return WorldTarget;
+        }
+
+        Vector3 origin = Vector3.Zero;
+        Vector3 front = Vector3.Zero;
+        int backing = 0;
+        foreach (EntityId unit in units)
+        {
+            Vector3 position = context.Entities.GetComponent<WorldTransform>(unit).Position;
+            float heading = context.Entities.GetComponent<GroundMovementState>(unit).HeadingRadians;
+            if (shape.Reverse && ReverseMovement.Supports(context.Entities, unit) &&
+                ReverseMovement.CanReach(position, heading, WorldTarget))
+            {
+                context.Entities.AddComponent(unit, new ReverseMovement(heading));
+                context.Entities.AddComponent(unit, new ArrivalFacing(facing ?? heading));
+                origin += position;
+                front += MoveShape.Forward(heading);
+                backing++;
+            }
+            else if (facing is { } requested && !LogisticsNavigationCoordinator.IsLogisticsVehicle(context.Entities, unit))
+            {
+                context.Entities.AddComponent(unit, new ArrivalFacing(requested));
+            }
+        }
+
+        if (backing == 0)
+        {
+            return WorldTarget;
+        }
+
+        reversing = true;
+        facing ??= MoveShape.Heading(front);
+        return ReverseMovement.Limit(origin / backing, WorldTarget);
+    }
+
     private EntityId CreateMovementGroup(
         SimulationContext context,
-        List<EntityId> formationTargets)
+        List<EntityId> formationTargets,
+        Vector3 destination)
     {
         EntityId group = context.Entities.CreateEntity();
         context.Entities.AddComponent(
             group,
             new MovementGroupOrder(
                 Issuer,
-                WorldTarget,
+                destination,
                 Formation,
                 SubmittedAtTick,
                 context.Tick));
@@ -181,11 +253,12 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
 
     private void SetIndividualOrder(
         SimulationContext context,
-        EntityId entity)
+        EntityId entity,
+        Vector3 destination)
     {
         var order = new MovementOrder(
             Issuer,
-            WorldTarget,
+            destination,
             SubmittedAtTick,
             context.Tick);
 

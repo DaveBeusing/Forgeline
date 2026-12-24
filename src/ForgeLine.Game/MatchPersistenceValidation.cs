@@ -77,6 +77,10 @@ internal static class MatchPersistenceValidation
                     Enum.IsDefined(command.QueueEdit) && Enum.IsDefined(command.QueueKind) && Enum.IsDefined(command.Formation) &&
                     (!command.Patrol || command.QueueKind == QueuedOrderKind.Move) &&
                     (command.QueueKind != QueuedOrderKind.Attack || command.TargetEntity.IsValid), "Invalid queued order command.");
+            if (command.Shape is { } shape)
+                Require(payloadSchema >= 13 && shape.IsValid && (command.Kind == ReplayCommandKind.Movement ||
+                    command.Kind == ReplayCommandKind.QueuedOrders && command.QueueKind == QueuedOrderKind.Move && !command.Patrol),
+                    "Invalid move shape or payload version.");
             if (command.Kind == ReplayCommandKind.BridgeRepair)
                 Require(command.Issuer.IsSpecified && command.Entities.Length == 1,
                     "Invalid bridge repair command.");

@@ -215,7 +215,8 @@ public sealed class PlayerCommandGateway : ISimulationTickObserver
         ReadOnlySpan<EntityId> targets,
         Vector3 worldTarget,
         SimulationTick observedTick,
-        FormationTemplate formation)
+        FormationTemplate formation,
+        MoveShape? shape = null)
     {
         if (!TryBeginSubmission(
                 PlayerCommandKind.Movement,
@@ -235,7 +236,8 @@ public sealed class PlayerCommandGateway : ISimulationTickObserver
                 targets,
                 worldTarget,
                 observedTick,
-                formation);
+                formation,
+                shape: shape);
 
         SimulationCommandEnvelope envelope =
             _simulation.SubmitCommand(
@@ -259,7 +261,8 @@ public sealed class PlayerCommandGateway : ISimulationTickObserver
 
     public PlayerCommandSubmissionReceipt SubmitQueuedOrders(PlayerId issuer, ReadOnlySpan<EntityId> targets,
         Vector3 destination, EntityId target, QueuedOrderKind kind, QueuedOrderEdit edit,
-        bool patrol, SimulationTick observedTick, FormationTemplate formation = FormationTemplate.Compact)
+        bool patrol, SimulationTick observedTick, FormationTemplate formation = FormationTemplate.Compact,
+        MoveShape? shape = null)
     {
         if (targets.Length is < 1 or > QueuedUnitOrders.MaximumUnits)
             return new(SessionId, PlayerCommandCorrelationId.None, PlayerCommandKind.QueuedOrders,
@@ -268,7 +271,7 @@ public sealed class PlayerCommandGateway : ISimulationTickObserver
         if (!TryBeginSubmission(PlayerCommandKind.QueuedOrders, issuer, observedTick,
             out var correlation, out var targetTick, out var source, out var rejected)) return rejected;
         var command = new QueuedOrdersCommand(issuer, targets,
-            new(kind, destination, target, formation, observedTick), edit, patrol, observedTick,
+            new(kind, destination, target, formation, observedTick, shape), edit, patrol, observedTick,
             _intelligence ?? throw new InvalidOperationException("Tactical intelligence is unavailable."));
         var envelope = _simulation.SubmitCommand(command, targetTick, source);
         _pending.Add(new(correlation, PlayerCommandKind.QueuedOrders, envelope,

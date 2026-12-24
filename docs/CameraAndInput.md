@@ -121,12 +121,14 @@ Focus cancels held world/minimap gestures and shows a brief nonblocking camera m
 | Add/remove selection | Shift + Left Mouse Button |
 | Box selection | Left-drag |
 | Toggle box selection | Shift + Left-drag |
-| Movement order | Right Mouse Button |
+| Movement order | Right Mouse Button, given on release |
+| Facing (one unit) or line (group) | Right-drag; left click cancels |
+| Reverse | Hold X + Right Mouse Button |
 | [Sight and fire preview](CoverAndVisualOcclusion.md#player-operation) | Hold G; with Shift from the pointer |
 
 Camera bindings are represented by `RtsCameraBindings`. Selection conventions use the standard mouse buttons and Shift directly. Gameplay shortcuts use the shared `GameplayBindingRegistry`, with camera-aware conflict validation and cached key captions.
 
-The pre-alpha client persists the existing `RtsCameraBindings` contract in `%LOCALAPPDATA%\\FORGELINE\\settings.json`. Camera pan, rotation, pitch, and drag-pan bindings can therefore be changed without adding a second input model. Settings validation rejects unknown/no-button values and duplicate primary camera actions. Settings also exposes twenty-five gameplay actions, including dock navigation and activation. Schema 1 migrates without rewriting camera values; invalid gameplay overrides alone recover while valid camera/display settings survive. See [editing and overlap rules](GameplayInputAccessibilityAndQualification.md).
+The pre-alpha client persists the existing `RtsCameraBindings` contract in `%LOCALAPPDATA%\\FORGELINE\\settings.json`. Camera pan, rotation, pitch, and drag-pan bindings can therefore be changed without adding a second input model. Settings validation rejects unknown/no-button values and duplicate primary camera actions. Settings also exposes the gameplay actions, including dock navigation and activation. Schema 1 migrates without rewriting camera values; invalid gameplay overrides alone recover while valid camera/display settings survive. See [editing and overlap rules](GameplayInputAccessibilityAndQualification.md).
 
 Escape opens Pause and its Controls page. Unmodified F1 toggles a compact, nonmodal, semi-transparent statistics selector. Public builds expose only bounded FPS and frame-time metrics; Developer builds with an active authorized session also expose independent Rendering, Navigation, World, Logistics, Sensors, Combat and Entities overlays. Switching a category changes only the existing DebugOverlayController selection; it never writes simulation state. Closing the selector with F1, Escape or a click outside preserves selected overlays, and a panel click cannot pass through to orders or selection. The full developer console remains accessible only through Escape → DEVELOPER TOOLS in an activated Developer build. F1 does not open it. F10 continues to control strategic layers. Shift+F12 toggles the optional match guide; retired Shift+F combinations remain absent. Space stops time and leaves camera, selection and orders usable; see [orders during a pause](SelectionAndCommandInteraction.md#orders-during-a-pause).
 

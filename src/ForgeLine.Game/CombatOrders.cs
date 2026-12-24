@@ -587,6 +587,7 @@ internal static class TacticalCommandUtilities
         in CombatOrderState order)
     {
         RemoveIfPresent<QueuedUnitOrders>(context, entity);
+        MoveShapeState.Clear(context, entity);
         ClearCombatGroupMembership(
             context,
             entity);
@@ -681,6 +682,7 @@ internal static class TacticalCommandUtilities
         RemoveIfPresent<FormationMovementConstraint>(
             context,
             entity);
+        MoveShapeState.Clear(context, entity);
     }
 
     public static void ClearCombatGroupMembership(

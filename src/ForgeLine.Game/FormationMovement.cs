@@ -221,7 +221,11 @@ public sealed class FormationMovementDebugSnapshot
 
 public sealed record FormationMovementSystemOptions
 {
-    public float SpacingMarginMeters { get; init; } = 1.5f;
+    public const float DefaultSpacingMarginMeters = 1.5f;
+    public const int DefaultSplitCohortSize = 12;
+    public const float DefaultSplitCohortGapMultiplier = 2.0f;
+
+    public float SpacingMarginMeters { get; init; } = DefaultSpacingMarginMeters;
 
     public float WaypointRadiusMeters { get; init; } = 4.0f;
 
@@ -235,9 +239,12 @@ public sealed record FormationMovementSystemOptions
 
     public int CorridorScanCells { get; init; } = 8;
 
-    public int SplitCohortSize { get; init; } = 12;
+    public int SplitCohortSize { get; init; } = DefaultSplitCohortSize;
 
-    public float SplitCohortGapMultiplier { get; init; } = 2.0f;
+    public float SplitCohortGapMultiplier { get; init; } = DefaultSplitCohortGapMultiplier;
+
+    /// <summary>A shaped group takes up its final line this far ahead, plus half of the drawn width.</summary>
+    public float DeployDistanceMeters { get; init; } = 30.0f;
 
     public void Validate()
     {
@@ -279,6 +286,9 @@ public sealed record FormationMovementSystemOptions
         RequirePositiveFinite(
             SplitCohortGapMultiplier,
             nameof(SplitCohortGapMultiplier));
+        RequirePositiveFinite(
+            DeployDistanceMeters,
+            nameof(DeployDistanceMeters));
     }
 
     private static void RequirePositiveFinite(float value, string name)

@@ -57,6 +57,8 @@ public sealed class NonModalHudInteractionTests
         var f = new Fixture(); f.Open();
         f.Button(PlatformMouseButton.Right, true, 800, 450);
         if (shortClick) f.Button(PlatformMouseButton.Right, false, 800, 450);
+        f.Frame(); f.Input.BeginFrame();
+        if (!shortClick) f.Button(PlatformMouseButton.Right, false, 800, 450);
         f.Frame(); f.Input.BeginFrame(); f.Frame();
         Assert.Equal(1, f.Moves);
         Assert.False(f.Menus.HasOpenMenus(f.Dock, f.Operations));
@@ -177,6 +179,8 @@ public sealed class NonModalHudInteractionTests
         Assert.Equal(2, f.Moves);
         f.Open(); f.Button(PlatformMouseButton.Left, true, 800, 450); f.Frame();
         f.Input.BeginFrame(); f.Button(PlatformMouseButton.Right, true, 800, 450); f.Frame();
+        Assert.Equal(2, f.Moves);
+        f.Input.BeginFrame(); f.Button(PlatformMouseButton.Right, false, 800, 450); f.Frame();
         Assert.Equal(3, f.Moves);
         f.Input.BeginFrame(); f.Frame(); Assert.Equal(3, f.Moves);
     }

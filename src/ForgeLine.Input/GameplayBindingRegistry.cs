@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace ForgeLine.Input;
 
-public enum GameplayAction : byte { Build, Process, Units, Logistics, Supply, Combat, Technology, NextItem, PrimarySetting, SecondarySetting, Decrease, Increase, Activate, CancelJob, FocusBase, Formation, Overlay, Minimap, Pause, CorePlacement, PowerPlacement, ExtractorPlacement, StoragePlacement, SmelterPlacement, RotatePlacement, Demolish, Attack, AttackMove, Stop, Hold, Retreat, FireMission, CancelFireMission, RetreatToRecovery, NextAlert, SlowerGame, FasterGame, SightPreview }
+public enum GameplayAction : byte { Build, Process, Units, Logistics, Supply, Combat, Technology, NextItem, PrimarySetting, SecondarySetting, Decrease, Increase, Activate, CancelJob, FocusBase, Formation, Overlay, Minimap, Pause, CorePlacement, PowerPlacement, ExtractorPlacement, StoragePlacement, SmelterPlacement, RotatePlacement, Demolish, Attack, AttackMove, Stop, Hold, Retreat, FireMission, CancelFireMission, RetreatToRecovery, NextAlert, SlowerGame, FasterGame, SightPreview, ReverseMove }
 public enum GameplayBindingScope : byte { Global, Dock }
 public readonly record struct GameplayBindingDefinition(GameplayAction Action, PlatformKey DefaultKey, string Label, GameplayBindingScope Scope);
 public readonly record struct GameplayBindingOverride(GameplayAction Action, PlatformKey Key);
@@ -34,7 +34,7 @@ public sealed class GameplayBindingRegistry
     {
         "ESC PAUSE / CONTROLS", "ESC CANCEL / PAUSE", "LEFT SELECT / DOUBLE LEFT VISIBLE SAME TYPE",
         "SHIFT + LEFT EXTEND SELECTION / SHIFT + RIGHT APPEND",
-        "RIGHT MOVE / TARGET / CTRL + RIGHT PATROL (SHIFT EXTENDS)", "CTRL + DIGIT ASSIGN / DIGIT RECALL / DOUBLE DIGIT FOCUS",
+        "RIGHT MOVE / TARGET / CTRL + RIGHT PATROL (SHIFT EXTENDS)", "RIGHT DRAG SETS FACING / GROUP LINE", "CTRL + DIGIT ASSIGN / DIGIT RECALL / DOUBLE DIGIT FOCUS",
         "CTRL + SHIFT + DIGIT CLEAR", "SHIFT + CLICK REPEAT ACCEPTED BUILD",
         "F1 STATISTICS SELECTOR", "SHIFT + F12 GUIDE", "R RESTART TERMINAL MATCH",
         "DELETE DEMOLISH SELECTED BUILDINGS (40% MATERIAL REFUND)"
@@ -81,7 +81,8 @@ public sealed class GameplayBindingRegistry
         new(GameplayAction.NextAlert, PlatformKey.Unknown, "NEXT ALERT", GameplayBindingScope.Global),
         new(GameplayAction.SlowerGame, PlatformKey.I, "SLOWER GAME", GameplayBindingScope.Global),
         new(GameplayAction.FasterGame, PlatformKey.O, "FASTER GAME", GameplayBindingScope.Global),
-        new(GameplayAction.SightPreview, PlatformKey.G, "HOLD FOR SIGHT AND FIRE", GameplayBindingScope.Global)
+        new(GameplayAction.SightPreview, PlatformKey.G, "HOLD FOR SIGHT AND FIRE", GameplayBindingScope.Global),
+        new(GameplayAction.ReverseMove, PlatformKey.X, "HOLD TO REVERSE", GameplayBindingScope.Global)
     ];
     public static IReadOnlyList<GameplayBindingDefinition> Definitions { get; } = Array.AsReadOnly(DefinitionsArray);
     public static GameplayBindingRegistry Default { get; } = new(new());
@@ -108,7 +109,7 @@ public sealed class GameplayBindingRegistry
             _keys[(int)item.Action] = item.Key;
         }
         // These defaults came later. A saved binding that already uses the key keeps it.
-        foreach (GameplayAction added in new[] { GameplayAction.SlowerGame, GameplayAction.FasterGame, GameplayAction.SightPreview })
+        foreach (GameplayAction added in new[] { GameplayAction.SlowerGame, GameplayAction.FasterGame, GameplayAction.SightPreview, GameplayAction.ReverseMove })
             if (!seen.Contains(added) && bindings.Overrides.Any(item => item.Key == _keys[(int)added]))
                 _keys[(int)added] = PlatformKey.Unknown;
         for (int i = 0; i < _keys.Length; i++)
