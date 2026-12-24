@@ -274,17 +274,19 @@ internal static class TerrainMaterialPipeline
                 float3 bitangent = -normalize(cross(geometricNormal, tangent));
                 float3 dx = ddx(input.WorldPosition);
                 float3 dy = ddy(input.WorldPosition);
+                weights = RoughenTerrainEdges(worldXZ, weights, input.PackedPaletteSlots);
+                float3 texturePosition = BreakTerrainTiling(input.WorldPosition);
                 TerrainSurface layer0 = SampleTerrainSurface(LayerBase0, LayerNormal0, LayerOrm0,
-                    input.WorldPosition, geometricNormal, input.LayerUvScale01.xy, input.PackedPaletteSlots & 255,
+                    texturePosition, geometricNormal, input.LayerUvScale01.xy, input.PackedPaletteSlots & 255,
                     weights.x, dx, dy, tangent, bitangent);
                 TerrainSurface layer1 = SampleTerrainSurface(LayerBase1, LayerNormal1, LayerOrm1,
-                    input.WorldPosition, geometricNormal, input.LayerUvScale01.zw, (input.PackedPaletteSlots >> 8) & 255,
+                    texturePosition, geometricNormal, input.LayerUvScale01.zw, (input.PackedPaletteSlots >> 8) & 255,
                     weights.y, dx, dy, tangent, bitangent);
                 TerrainSurface layer2 = SampleTerrainSurface(LayerBase2, LayerNormal2, LayerOrm2,
-                    input.WorldPosition, geometricNormal, input.LayerUvScale23.xy, (input.PackedPaletteSlots >> 16) & 255,
+                    texturePosition, geometricNormal, input.LayerUvScale23.xy, (input.PackedPaletteSlots >> 16) & 255,
                     weights.z, dx, dy, tangent, bitangent);
                 TerrainSurface layer3 = SampleTerrainSurface(LayerBase3, LayerNormal3, LayerOrm3,
-                    input.WorldPosition, geometricNormal, input.LayerUvScale23.zw, (input.PackedPaletteSlots >> 24) & 255,
+                    texturePosition, geometricNormal, input.LayerUvScale23.zw, (input.PackedPaletteSlots >> 24) & 255,
                     weights.w, dx, dy, tangent, bitangent);
                 float3 base0 = layer0.Color * UnpackRgb10(input.LayerBaseColorPacked.x);
                 float3 base1 = layer1.Color * UnpackRgb10(input.LayerBaseColorPacked.y);
@@ -347,6 +349,7 @@ internal static class TerrainMaterialPipeline
                         weights.w) *
                     input.MacroTint.rgb;
 
+                ApplyTerrainVariation(worldXZ, weights, input.PackedPaletteSlots, color);
                 ApplyTerrainMicroDetail(input.WorldPosition, dx, dy, color, blendedNormal);
 
                 color =
