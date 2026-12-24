@@ -48,8 +48,9 @@ internal static partial class PlayerActionSnapshotFactory
         {
             var inventory = entities.GetComponent<InventoryStorage>(source).InventoryId;
             return scenario.Inventories.Contains(inventory) &&
-                scenario.Inventories.GetAvailableQuantity(inventory, ResourceIds.Steel) >= BridgeCombat.SteelCost &&
-                scenario.Inventories.GetAvailableQuantity(inventory, ResourceIds.Electronics) >= BridgeCombat.ElectronicsCost &&
+                (scenario.Services.CostPolicy.WaivesMaterials(extraction.Player) ||
+                 scenario.Inventories.GetAvailableQuantity(inventory, ResourceIds.Steel) >= BridgeCombat.SteelCost &&
+                 scenario.Inventories.GetAvailableQuantity(inventory, ResourceIds.Electronics) >= BridgeCombat.ElectronicsCost) &&
                 Distance(source) <= BridgeCombat.MaterialRange * BridgeCombat.MaterialRange;
         }
         EntityId chosen = sources.OrderByDescending(Affordable).ThenBy(Distance).ThenBy(e => e).FirstOrDefault();

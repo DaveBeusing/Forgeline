@@ -66,6 +66,7 @@ public sealed class BattlefieldSupplyDebugSnapshot
 
 public sealed class BattlefieldSupplySystem : ISimulationSystem
 {
+    internal PlayerCostPolicy CostPolicy { get; init; } = PlayerCostPolicy.Normal;
     internal GameplayProgressJournal? Progress { get; set; }
 
     private const double QuantityEpsilon = 0.000000001;
@@ -107,6 +108,7 @@ public sealed class BattlefieldSupplySystem : ISimulationSystem
         _docks.Cleanup(context.Entities);
 
         ConsumeMovementFuel(context);
+        if (CostPolicy.FreeSupply) KeepSupplied(context);
         double loadedFuel = 0.0;
         double loadedAmmunition = 0.0;
         LoadSupplyTrucks(
@@ -199,6 +201,33 @@ public sealed class BattlefieldSupplySystem : ISimulationSystem
                 fuel.WithObservedPosition(
                     transform.Position));
         }
+    }
+
+    // Test matches only: units of a human player keep full fuel, ammunition and smoke without a supplier.
+    private void KeepSupplied(SimulationContext context)
+    {
+        _fuelUnits.Clear();
+        foreach (EntityId entity in context.Entities.Query<ControllableEntity>(QueryIterationOrder.StableByEntityIndex))
+            if (CostPolicy.WaivesSupply(context.Entities.GetComponent<ControllableEntity>(entity).Owner)) _fuelUnits.Add(entity);
+
+        foreach (EntityId entity in _fuelUnits)
+        {
+            if (context.Entities.TryGetComponent(entity, out UnitFuelState fuel))
+                Fill(fuel.InventoryId, ResourceIds.Fuel, fuel.Capacity);
+            if (context.Entities.TryGetComponent(entity, out AmmunitionState ammunition))
+                Fill(ammunition.InventoryId, ResourceIds.Ammunition, ammunition.Capacity);
+            if (context.Entities.TryGetComponent(entity, out SmokeLauncher launcher) && launcher.Charges < launcher.MaximumCharges)
+                context.Entities.SetComponent(entity, launcher with { Charges = launcher.MaximumCharges });
+        }
+    }
+
+    private void Fill(InventoryId inventory, ResourceId resource, double capacity)
+    {
+        if (!_inventories.Contains(inventory)) return;
+        double missing = capacity - _inventories.GetQuantity(inventory, resource);
+        if (missing <= QuantityEpsilon) return;
+        double quantity = _inventories.GetAddableQuantity(inventory, resource, missing);
+        if (quantity > QuantityEpsilon) _inventories.Add(inventory, resource, quantity);
     }
 
     private void LoadSupplyTrucks(

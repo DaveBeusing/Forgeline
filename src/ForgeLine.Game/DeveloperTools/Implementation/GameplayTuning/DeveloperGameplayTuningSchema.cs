@@ -22,14 +22,17 @@ public static class DeveloperGameplayTuningSchema
             return DeveloperFailureReason.InvalidValue;
         return DeveloperFailureReason.None;
     }
+    /// <summary>These values act on the running match and are not part of its start settings.</summary>
+    internal static bool IsLive(DeveloperParameterId id) => id == DeveloperParameterId.ConveyorThroughputMultiplier || IsTestSwitch(id);
+    internal static bool IsTestSwitch(DeveloperParameterId id) => id is
+        DeveloperParameterId.FreeMaterials or DeveloperParameterId.FreeSupply or DeveloperParameterId.InstantWork;
     internal static MatchScenarioSettings Copy(MatchScenarioSettings source) => source with
     {
         OpponentConfigurations = new ReadOnlyDictionary<ulong, SkirmishOpponentConfiguration>(source.OpponentConfigurations
             .ToDictionary(p => p.Key, p => p.Value with { Raids = p.Value.Raids with { } }))
     };
-    internal static DeveloperValue Read(MatchScenarioSettings settings, DeveloperParameterId id, DeveloperTarget target, double multiplier = 1)
+    internal static DeveloperValue Read(MatchScenarioSettings settings, DeveloperParameterId id, DeveloperTarget target)
     {
-        if (id == DeveloperParameterId.ConveyorThroughputMultiplier) return DeveloperValue.FromDouble(multiplier);
         if (id == DeveloperParameterId.DistributionRetryDelay) return DeveloperValue.FromUInt32(checked((uint)settings.DistributionRetryDelayTicks));
         if (id == DeveloperParameterId.DistributionMaximumAttempts) return DeveloperValue.FromUInt32(settings.DistributionMaximumTransportAttempts);
         if (id == DeveloperParameterId.DistributionFairnessAging) return DeveloperValue.FromUInt32(checked((uint)settings.DistributionFairnessAgingTicks));
@@ -48,13 +51,16 @@ public static class DeveloperGameplayTuningSchema
             _ => throw new ArgumentOutOfRangeException(nameof(id))
         };
     }
-    internal static DeveloperTuningOverride[] Capture(MatchRuntimeSettings settings, double multiplier)
+    internal static DeveloperTuningOverride[] Capture(MatchRuntimeSettings settings, DeveloperInitialProfile? initial = null)
     {
         var values = new List<DeveloperTuningOverride>();
         foreach (var entry in Entries)
         {
-            if (entry.Contract.Targets == DeveloperTargetKinds.Global)
-                values.Add(new(entry.Contract.Id, DeveloperTarget.Global, Read(settings.Scenario, entry.Contract.Id, DeveloperTarget.Global, multiplier)));
+            if (IsLive(entry.Contract.Id))
+                values.Add(new(entry.Contract.Id, DeveloperTarget.Global, initial?.Parameters.FirstOrDefault(p => p.Id == entry.Contract.Id) is
+                    { Value.IsValid: true } live ? live.Value : entry.Contract.Default));
+            else if (entry.Contract.Targets == DeveloperTargetKinds.Global)
+                values.Add(new(entry.Contract.Id, DeveloperTarget.Global, Read(settings.Scenario, entry.Contract.Id, DeveloperTarget.Global)));
             else foreach (var player in settings.Participants.Where(p => p.IsComputerControlled).OrderBy(p => p.Player.Value))
             {
                 var target = DeveloperTarget.ForPlayer(player.Player);
@@ -90,6 +96,9 @@ public static class DeveloperGameplayTuningSchema
         Add(DeveloperParameterId.DistributionRetryDelay, "Distribution retry delay", 1200);
         Add(DeveloperParameterId.DistributionMaximumAttempts, "Transport attempts", 32);
         Add(DeveloperParameterId.DistributionFairnessAging, "Distribution fairness aging", 12000);
+        Add(DeveloperParameterId.FreeMaterials, "No material costs");
+        Add(DeveloperParameterId.FreeSupply, "Unlimited supply");
+        Add(DeveloperParameterId.InstantWork, "Instant completion");
         return entries.AsReadOnly();
     }
 }

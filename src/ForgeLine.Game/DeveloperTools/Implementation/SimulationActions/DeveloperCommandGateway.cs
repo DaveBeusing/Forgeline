@@ -36,6 +36,7 @@ public sealed partial class DeveloperCommandGateway : IDeveloperActionDispatcher
         {
             _tuning = new(runtime.Simulation, plan, this);
             runtime.Services.ConveyorFlow.BindDeveloperTuning(_tuning);
+            ApplyCostPolicy();
         }
         runtime.Simulation.RegisterTickObserver(this);
         runtime.Services.CombatRuntime.DeveloperDamageApplied += OnDamageApplied;
@@ -50,10 +51,10 @@ public sealed partial class DeveloperCommandGateway : IDeveloperActionDispatcher
     public int PendingCount { get { lock (_resultGate) return _pending.Count; } }
     public IReadOnlyList<DeveloperOperationDescriptor> Operations { get; } = Array.AsReadOnly(new[]
     {
-        new DeveloperOperationDescriptor(DeveloperOperation.GrantResource, DeveloperTargetKinds.Entity, "Add resource"),
+        new DeveloperOperationDescriptor(DeveloperOperation.GrantResource, DeveloperTargetKinds.Entity | DeveloperTargetKinds.Player, "Add resource"),
         new DeveloperOperationDescriptor(DeveloperOperation.RepairEntity, DeveloperTargetKinds.Entity, "Repair health"),
         new DeveloperOperationDescriptor(DeveloperOperation.RefillUnit, DeveloperTargetKinds.Entity, "Refill Fuel / Ammunition"),
-        new DeveloperOperationDescriptor(DeveloperOperation.SpawnUnit, DeveloperTargetKinds.Player, "Spawn one registered unit"),
+        new DeveloperOperationDescriptor(DeveloperOperation.SpawnUnit, DeveloperTargetKinds.Player, "Spawn units"),
         new DeveloperOperationDescriptor(DeveloperOperation.DamageEntity, DeveloperTargetKinds.Entity, "Apply combat damage")
     });
     /// <summary>The transport owner binds its actual execution thread and ephemeral permission. No settings/file creates this binding.</summary>
@@ -143,6 +144,7 @@ public sealed partial class DeveloperCommandGateway : IDeveloperActionDispatcher
                 if (auditEntries > MaximumParameterChanges - _parameterChanges.Count)
                 { Complete(request, DeveloperResult.Rejected(request, RequestRevision(request), DeveloperFailureReason.BoundaryFull)); return; }
             var application = _tuning!.ApplyAtTick(context, _access, request);
+            ApplyCostPolicy();
             if (!application.IsReplay && application.Changes.Count > 0)
             {
                 RecordHistory(new { Operation = request.Operation, request.Correlation, Tick = context.Tick.Value,
@@ -155,6 +157,12 @@ public sealed partial class DeveloperCommandGateway : IDeveloperActionDispatcher
         if (_damageRequest is not null || _revision == ulong.MaxValue)
         { Complete(request, DeveloperResult.Rejected(request, Revision, DeveloperFailureReason.InvalidApplyMode)); return; }
         ExecuteDomain(request, context);
+    }
+    private void ApplyCostPolicy()
+    {
+        var values = _tuning!.CaptureContribution().Values;
+        bool On(DeveloperParameterId id) => values.Single(v => v.Id == id).Effective.AsBoolean();
+        _runtime.Services.CostPolicy.Set(On(DeveloperParameterId.FreeMaterials), On(DeveloperParameterId.FreeSupply), On(DeveloperParameterId.InstantWork));
     }
     private void Complete(DeveloperRequest request, DeveloperResult result)
     {
@@ -206,7 +214,8 @@ public sealed partial class DeveloperCommandGateway : IDeveloperActionDispatcher
             Initial = tuning is null ? null : DeveloperInitialProfileData.Capture(tuning.InitialOverrides),
             ParametersRevision = tuning?.Revision.Value ?? 0, RecordedTick = tuning?.RecordedTick.Value ?? 0,
             Conveyor = tuning is null ? null : new { tuning.Conveyor.Multiplier, Revision = tuning.Conveyor.Revision.Value, AppliedTick = tuning.Conveyor.AppliedTick.Value },
-            Values = tuning?.Values.Select(v => new { v.Id, Target = DeveloperStoredTarget.From(v.Target), Basis = DeveloperStoredValue.From(v.Basis),
+            // Unused test switches stay out, so developer matches from before these switches keep their state hash.
+            Values = tuning?.Values.Where(v => !DeveloperGameplayTuningSchema.IsTestSwitch(v.Id) || v.Effective != v.Basis || v.Initial != v.Basis).Select(v => new { v.Id, Target = DeveloperStoredTarget.From(v.Target), Basis = DeveloperStoredValue.From(v.Basis),
                 Initial = DeveloperStoredValue.From(v.Initial), Effective = DeveloperStoredValue.From(v.Effective),
                 Pending = v.Pending.HasValue ? DeveloperStoredValue.From(v.Pending.Value) : (DeveloperStoredValue?)null, v.ApplyMode }).ToArray()
         };

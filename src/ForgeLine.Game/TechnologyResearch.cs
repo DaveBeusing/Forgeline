@@ -344,6 +344,7 @@ public static class TechnologyResearchPolicy
 
 public sealed class TechnologyResearchSystem : ISimulationSystem
 {
+    internal PlayerCostPolicy CostPolicy { get; init; } = PlayerCostPolicy.Normal;
     internal GameplayProgressJournal? Progress { get; set; }
     private readonly TechnologyDefinitionCatalog _catalog;
     private readonly InventoryStore _inventories;
@@ -439,6 +440,10 @@ public sealed class TechnologyResearchSystem : ISimulationSystem
                 continue;
             }
 
+            bool materialsConsumed =
+                request.MaterialsConsumed ||
+                CostPolicy.WaivesMaterials(request.Player);
+
             TechnologyResearchBlockReason block =
                 TechnologyResearchPolicy.Evaluate(
                     context.Entities,
@@ -448,7 +453,7 @@ public sealed class TechnologyResearchSystem : ISimulationSystem
                     definition,
                     request.Facility,
                     request.SourceInventory,
-                    request.MaterialsConsumed);
+                    materialsConsumed);
 
             if (block ==
                 TechnologyResearchBlockReason.AlreadyCompleted)
@@ -472,9 +477,6 @@ public sealed class TechnologyResearchSystem : ISimulationSystem
                 continue;
             }
 
-            bool materialsConsumed =
-                request.MaterialsConsumed;
-
             if (!materialsConsumed)
             {
                 ConsumeMaterials(
@@ -489,7 +491,8 @@ public sealed class TechnologyResearchSystem : ISimulationSystem
                     1);
 
             if (progress >=
-                definition.ResearchTicks)
+                definition.ResearchTicks ||
+                CostPolicy.FinishesInstantly(request.Player))
             {
                 Complete(
                     context,

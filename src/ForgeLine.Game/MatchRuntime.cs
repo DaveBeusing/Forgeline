@@ -295,17 +295,22 @@ public sealed class MatchRuntime : IDisposable
                 spatialIndex,
                 new BattlefieldBuildableAreaQuery(
                     battlefield));
+        var costPolicy =
+            new PlayerCostPolicy(
+                runtimeSettings.Participants
+                    .Where(participant => !participant.IsComputerControlled)
+                    .Select(participant => participant.Player));
         var buildingCommands =
             new BuildingCommandProcessingSystem(
                 buildingDefinitions,
                 buildingPlacement,
                 inventories,
-                spatialIndex);
+                spatialIndex) { CostPolicy = costPolicy };
         var buildingConstruction =
             new BuildingConstructionSystem(
                 buildingDefinitions,
                 inventories,
-                spatialIndex);
+                spatialIndex) { CostPolicy = costPolicy };
         var power =
             new PowerNetworkSystem();
         var production =
@@ -381,7 +386,8 @@ public sealed class MatchRuntime : IDisposable
             {
                 DebugCaptureEnabled =
                     runtimeSettings.EnableDebugCapture,
-                Progress = progress
+                Progress = progress,
+                CostPolicy = costPolicy
             };
 
         var intelligence =
@@ -418,12 +424,12 @@ public sealed class MatchRuntime : IDisposable
             new UnitProductionSystem(
                 unitDefinitions,
                 inventories,
-                unitFactory) { Progress = progress };
+                unitFactory) { Progress = progress, CostPolicy = costPolicy };
         progress.Work = (entities, entity) => PlayerExperienceSnapshotFactory.CaptureWork(entities, entity, production, unitProduction, unitDefinitions, buildingDefinitions);
         var technologyResearch =
             new TechnologyResearchSystem(
                 technologyDefinitions,
-                inventories) { Progress = progress };
+                inventories) { Progress = progress, CostPolicy = costPolicy };
 
         SkirmishMatchInitialization initialization =
             SkirmishMatchInitializer.Initialize(
@@ -485,11 +491,11 @@ public sealed class MatchRuntime : IDisposable
                 navigation,
                 battlefield.StaticNavigationObstacles,
                 gridSettings,
-                sectorSettings);
+                sectorSettings) { CostPolicy = costPolicy };
         strategicInfrastructure.BindBridgeRepairs(simulation, inventories, intelligence);
 
         var conveyors = new ConveyorConstructionService(simulation, terrain, spatialIndex, inventories, battlefield)
-        { NavigationChanged = strategicInfrastructure.RefreshConveyorNavigation };
+        { NavigationChanged = strategicInfrastructure.RefreshConveyorNavigation, CostPolicy = costPolicy };
         var demolition = new BuildingDemolitionSystem(
             inventories,
             spatialIndex,
@@ -582,6 +588,7 @@ public sealed class MatchRuntime : IDisposable
             new RepairRecoverySystem(
                 inventories)
             {
+                CostPolicy = costPolicy,
                 DebugCaptureEnabled =
                     runtimeSettings.EnableDebugCapture
             };
@@ -758,6 +765,7 @@ public sealed class MatchRuntime : IDisposable
 
         services.StrategicInfrastructure = strategicInfrastructure;
         services.Conveyors = conveyors;
+        services.CostPolicy = costPolicy;
         services.ConveyorFlow = conveyorFlow;
         services.InfantryCover = infantryCover;
         services.Cover = cover;

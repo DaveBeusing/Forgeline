@@ -46,7 +46,7 @@ public static class DeveloperRestartBuilder
             var opponents = scenario.OpponentConfigurations.ToDictionary(p => p.Key, p => p.Value with { Raids = p.Value.Raids with { } });
             foreach (var value in overrides)
             {
-                if (value.Id == DeveloperParameterId.ConveyorThroughputMultiplier) continue;
+                if (DeveloperGameplayTuningSchema.IsLive(value.Id)) continue;
                 if (value.Target.Kind == DeveloperTargetKinds.Global)
                 {
                     uint number = value.Value.AsUInt32();

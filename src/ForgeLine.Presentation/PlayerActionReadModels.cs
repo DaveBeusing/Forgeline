@@ -703,6 +703,7 @@ internal static partial class PlayerActionSnapshotFactory
         PlayerConstructionActionReadModel[] construction =
             CaptureConstructionActions(
                 scenario,
+                extraction.Player,
                 extraction.Side.StartingInventory);
 
         EntityId selectedFacility =
@@ -816,8 +817,10 @@ internal static partial class PlayerActionSnapshotFactory
     private static PlayerConstructionActionReadModel[]
         CaptureConstructionActions(
             MatchRuntime scenario,
+            PlayerId player,
             InventoryId constructionInventory)
     {
+        bool free = scenario.Services.CostPolicy.WaivesMaterials(player);
         var actions =
             new List<PlayerConstructionActionReadModel>();
 
@@ -825,7 +828,7 @@ internal static partial class PlayerActionSnapshotFactory
                  scenario.Services.BuildingDefinitions.Definitions)
         {
             PlayerActionResourceAmount[] costs =
-                definition.Costs
+                free ? [] : definition.Costs
                     .Select(
                         cost =>
                             CreateAmount(
@@ -847,7 +850,7 @@ internal static partial class PlayerActionSnapshotFactory
         {
             double minimum=module==ConveyorModule.Route?8:ConveyorGeometry.Cost(module);
             actions.Add(new(new BuildingId(ConveyorGeometry.MenuBase+(uint)module),
-                "Conveyor / "+ConveyorGeometry.Name(module), new[]{CreateAmount(scenario,constructionInventory,ResourceIds.Steel,minimum)},false));
+                "Conveyor / "+ConveyorGeometry.Name(module), free?[]:new[]{CreateAmount(scenario,constructionInventory,ResourceIds.Steel,minimum)},false));
         }
         for (uint template = 1; template <= 2; template++)
             actions.Add(new(new BuildingId(PaidConstructionTemplates.MenuBase + template),
@@ -984,7 +987,7 @@ internal static partial class PlayerActionSnapshotFactory
             }
 
             PlayerActionResourceAmount[] costs =
-                definition.Costs
+                scenario.Services.CostPolicy.WaivesMaterials(facility.Owner) ? [] : definition.Costs
                     .Select(
                         cost =>
                             CreateAmount(
