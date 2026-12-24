@@ -110,7 +110,8 @@ internal static class MechanicalTransforms
                 float phase = (float)Math.IEEERemainder(pose.ActiveSeconds * part.Rate, Math.Tau);
                 rotation = part.Motion switch
                 {
-                    MechanicalMotionKind.TurretYaw => Quaternion.CreateFromAxisAngle(Vector3.UnitY, instance.UnitFeature.AimYawRadians),
+                    MechanicalMotionKind.TurretYaw => Quaternion.CreateFromAxisAngle(Vector3.UnitY,
+                        instance.UnitFeature.AimYawRadians + instance.BuildingFeature.AimYawRadians),
                     MechanicalMotionKind.Cannon => Quaternion.CreateFromAxisAngle(Vector3.UnitX, -Math.Clamp(pose.Elevation, -0.15f, 0.55f)),
                     MechanicalMotionKind.InfantryStride => Quaternion.CreateFromAxisAngle(Vector3.UnitX,
                         MathF.Sin((float)Math.IEEERemainder(pose.TravelMeters * part.Rate, Math.Tau)) * part.Travel),

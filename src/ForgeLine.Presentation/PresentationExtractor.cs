@@ -460,6 +460,8 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
                 ResolveBuildingPresentationState(
                     entities,
                     entity);
+            if (buildingFeature.Building == BuildingIds.WeaponPosition && !buildingFeature.IsConstruction && !buildingFeature.IsDestroyed)
+                buildingFeature = buildingFeature with { AimYawRadians = ResolveAimYaw(entities, entity) };
             InfrastructureFeaturePresentationMetadata infrastructureFeature =
                 ResolveInfrastructurePresentationState(
                     entities,
@@ -2075,6 +2077,10 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
         string socketName,
         Vector3 fallback)
     {
+        if (socketName == "weapon_muzzle" && entities.TryGetComponent(entity, out CompletedBuilding emplacement) &&
+            emplacement.BuildingId == BuildingIds.WeaponPosition)
+            return ResolveEmplacementMuzzle(entities, entity, fallback);
+
         if (_runtimeAssets is null ||
             !entities.TryGetComponent(
                 entity,
@@ -2156,6 +2162,27 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
 
         return fallback;
     }
+
+    /// <summary>The building mesh carries only its two bearings; the barrel length completes the muzzle.</summary>
+    private Vector3 ResolveEmplacementMuzzle(EntityRegistry entities, EntityId entity, Vector3 fallback)
+    {
+        if (_runtimeAssets is null || !entities.TryGetComponent(entity, out WorldTransform transform) ||
+            !_runtimeAssets.TryGet(AssetId.Parse(BuildingPresentationCatalog.Get(BuildingIds.WeaponPosition).MeshAssetId),
+                out RuntimeAssetRecord? record) || record is null) return fallback;
+        Vector3 turret = default, gun = default;
+        foreach (AssetSocket socket in record.Sockets)
+        {
+            if (socket.Name == "motion_turret") turret = new Vector3(socket.X, socket.Y, socket.Z) * transform.Scale;
+            if (socket.Name == "motion_gun") gun = new Vector3(socket.X, socket.Y, socket.Z) * transform.Scale;
+        }
+        Vector3 barrel = Vector3.Transform(new Vector3(0, 0, WeaponPositionBarrelMeters),
+            Quaternion.CreateFromAxisAngle(Vector3.UnitX, -ResolveAimElevation(entities, entity)));
+        Vector3 local = turret + Vector3.Transform(gun - turret + barrel,
+            Quaternion.CreateFromAxisAngle(Vector3.UnitY, ResolveAimYaw(entities, entity)));
+        return transform.Position + Vector3.Transform(local, transform.Rotation);
+    }
+
+    private const float WeaponPositionBarrelMeters = 3.0f;
 
     private bool IsCombatEffectVisible(
         EntityRegistry entities,

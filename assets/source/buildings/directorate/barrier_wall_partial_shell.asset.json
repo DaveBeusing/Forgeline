@@ -1,0 +1,8 @@
+{
+  "id": "building.directorate.barrier_wall.partial_shell",
+  "type": "mesh",
+  "source": "sources/fortifications/barrier_wall_partial_shell.gltf",
+  "materialReferences": [
+    "material.directorate.building.structural"
+  ]
+}

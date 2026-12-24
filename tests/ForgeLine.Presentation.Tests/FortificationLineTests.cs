@@ -1,6 +1,8 @@
 using System.Numerics;
+using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Economy;
+using ForgeLine.Ecs;
 using ForgeLine.Game;
 using ForgeLine.Input;
 using ForgeLine.Platform;
@@ -124,6 +126,38 @@ public sealed class FortificationLineTests
         Assert.True(field.Controller.AwaitingResult);
     }
 
+    [Fact]
+    public void ABuiltGunTurnsTowardsItsTarget()
+    {
+        using var field = new Field();
+        field.Controller.SelectBuilding(BuildingIds.WeaponPosition);
+        field.PointAt(field.Start);
+        field.Press();
+        field.Release();
+        Assert.Equal(1, field.SubmitRequests());
+        field.Match.Simulation.RunTicks(330, TestContext.Current.CancellationToken);
+
+        EntityRegistry entities = field.Match.Simulation.Entities;
+        EntityId gun = default;
+        foreach (EntityId building in entities.Query<CompletedBuilding>())
+            if (entities.GetComponent<CompletedBuilding>(building).BuildingId == BuildingIds.WeaponPosition) gun = building;
+        WorldTransform source = entities.GetComponent<WorldTransform>(gun);
+        EntityId enemy = field.Match.GetBase(new PlayerId(2)).StartingUnits.First(unit => entities.HasComponent<SuppressionProfile>(unit));
+        var sight = new TerrainLineOfFirePolicy(field.Match.Terrain);
+        Vector3 place = Enumerable.Range(0, 16)
+            .Select(step => source.Position + new Vector3(MathF.Sin(step * MathF.PI / 8), 0, MathF.Cos(step * MathF.PI / 8)) * 40)
+            .Select(position => field.Match.Terrain.TrySampleHeight(position.X, position.Z, out float ground) ? position with { Y = ground + .9f } : position)
+            .First(position => sight.HasLineOfFire(gun, enemy, source.Position, position));
+        entities.SetComponent(enemy, entities.GetComponent<WorldTransform>(enemy) with { Position = place });
+        field.Match.Simulation.RunTicks(12, TestContext.Current.CancellationToken);
+
+        RenderInstance instance = field.Instance(gun);
+        Vector3 aim = Vector3.Transform(entities.GetComponent<WorldTransform>(enemy).Position - source.Position, Quaternion.Inverse(source.Rotation));
+        Assert.Equal(enemy, entities.GetComponent<WeaponState>(gun).Target);
+        Assert.Equal(MathF.Atan2(aim.X, aim.Z), instance.BuildingFeature.AimYawRadians, precision: 3);
+        Assert.Equal(0, instance.UnitFeature.AimYawRadians);
+    }
+
     private sealed class Field : IDisposable
     {
         public static readonly PlayerId Player = new(1);
@@ -175,6 +209,12 @@ public sealed class FortificationLineTests
             Assert.True(_buffer.TryReadLatest(out _snapshot));
             _input.BeginFrame();
             Update();
+        }
+
+        public RenderInstance Instance(EntityId entity)
+        {
+            Assert.True(_buffer.TryReadLatest(out _snapshot));
+            return _snapshot!.Instances.ToArray().Single(candidate => candidate.Entity == entity);
         }
 
         public void Press() => Button(PlatformInputEventKind.MouseButtonDown, PlatformMouseButton.Left);

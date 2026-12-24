@@ -1,0 +1,8 @@
+{
+  "id": "building.directorate.barrier_wall.damaged",
+  "type": "mesh",
+  "source": "sources/fortifications/barrier_wall_damaged.gltf",
+  "materialReferences": [
+    "material.directorate.building.damaged"
+  ]
+}

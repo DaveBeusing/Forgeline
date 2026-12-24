@@ -1,0 +1,742 @@
+{
+  "trench.lod0": {
+    "vertices": 5520,
+    "triangles": 2592,
+    "minimum": [
+      -0.5,
+      -0.5,
+      -0.5
+    ],
+    "maximum": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "sha256": "db34db00705e2cbd9ac276536d940c1420c9e333350002e1237b406be590b3ad",
+    "groups": [
+      {
+        "name": "body",
+        "firstIndex": 0,
+        "indexCount": 7776,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "trench.lod1": {
+    "vertices": 792,
+    "triangles": 396,
+    "minimum": [
+      -0.5,
+      -0.5,
+      -0.5
+    ],
+    "maximum": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "sha256": "fb96a2733013d0b6c665a6508b93f6de4353fa5516c07c9298a5e7fd0768c39b",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 1188,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "trench.lod2": {
+    "vertices": 216,
+    "triangles": 108,
+    "minimum": [
+      -0.5,
+      -0.5,
+      -0.5
+    ],
+    "maximum": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "sha256": "3abb245d2e5e03e4844b38c3b1ae1d46878f5e9375876d1852df4796bfe4b15f",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 324,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "trench.foundation": {
+    "vertices": 72,
+    "triangles": 36,
+    "minimum": [
+      -0.48750001192092896,
+      -0.5,
+      -0.17499999701976776
+    ],
+    "maximum": [
+      0.48750001192092896,
+      -0.0625,
+      0.4749999940395355
+    ],
+    "sha256": "0bec0e07fbb6f7d50c270a98ffb9bb56b1488c4cbcb8a71c9ffcf578895c34c7",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 108,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "trench.structural_frame": {
+    "vertices": 312,
+    "triangles": 156,
+    "minimum": [
+      -0.5,
+      -0.5,
+      -0.23250000178813934
+    ],
+    "maximum": [
+      0.5,
+      0.32499998807907104,
+      0.23250000178813934
+    ],
+    "sha256": "4e14276c31c296a18b826056c453411dfde5181a0be6ebdaa680351479e95dbd",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 468,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "trench.partial_shell": {
+    "vertices": 696,
+    "triangles": 348,
+    "minimum": [
+      -0.5,
+      -0.5,
+      -0.5
+    ],
+    "maximum": [
+      0.5,
+      0.32499998807907104,
+      0.5
+    ],
+    "sha256": "b15360a460d92b6c3e9c50d9848acde0fccf2e6f801d52795e430d1090c4afaf",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 1044,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "trench.unpowered": {
+    "vertices": 24,
+    "triangles": 12,
+    "minimum": [
+      -0.07500000298023224,
+      -0.36250001192092896,
+      -0.125
+    ],
+    "maximum": [
+      0.07500000298023224,
+      -0.30000001192092896,
+      0.125
+    ],
+    "sha256": "4534918f7e58b61102b8c8171eff21d7e86d2c6394e3fb20b5e32d99c13bf402",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 36,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "trench.damaged": {
+    "vertices": 72,
+    "triangles": 36,
+    "minimum": [
+      -0.32499998807907104,
+      -0.36250001192092896,
+      -0.17499999701976776
+    ],
+    "maximum": [
+      0.21875,
+      -0.125,
+      0.18000000715255737
+    ],
+    "sha256": "d8c46b959eb1a52d07546e4673ed887dfd809f5865ae14199ba277fc7f0732af",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 108,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "trench.critical": {
+    "vertices": 72,
+    "triangles": 36,
+    "minimum": [
+      -0.4000000059604645,
+      -0.4375,
+      -0.23749999701976776
+    ],
+    "maximum": [
+      0.38749998807907104,
+      0.25,
+      0.23749999701976776
+    ],
+    "sha256": "6686b92d4f3ffdfa0d6a55871add3f43d6088b67b85d5b34e6f07e1b5fa89362",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 108,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "trench.destroyed": {
+    "vertices": 144,
+    "triangles": 72,
+    "minimum": [
+      -0.48750001192092896,
+      -0.5,
+      -0.48750001192092896
+    ],
+    "maximum": [
+      0.48750001192092896,
+      0.0,
+      0.48750001192092896
+    ],
+    "sha256": "6874c8a896ee7ae69276fe36da2b27277b40161f5372ef4c66ec065d2232f947",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 216,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "barrier_wall.lod0": {
+    "vertices": 7512,
+    "triangles": 3636,
+    "minimum": [
+      -0.5,
+      -0.5,
+      -0.5
+    ],
+    "maximum": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "sha256": "3f01688d1247f157fd902b021112a76556db3218c9213cc63796116205594b80",
+    "groups": [
+      {
+        "name": "body",
+        "firstIndex": 0,
+        "indexCount": 10908,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "barrier_wall.lod1": {
+    "vertices": 1032,
+    "triangles": 516,
+    "minimum": [
+      -0.5,
+      -0.5,
+      -0.5
+    ],
+    "maximum": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "sha256": "a535337fe4302405c6cb90fdccbfe94c707f1f1be8dd01211cb192c86bfe1f08",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 1548,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "barrier_wall.lod2": {
+    "vertices": 96,
+    "triangles": 48,
+    "minimum": [
+      -0.5,
+      -0.5,
+      -0.5
+    ],
+    "maximum": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "sha256": "8131e713b96504d9027ee4feae72acb77a77e905f74a1da3a13faa235a350304",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 144,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "barrier_wall.foundation": {
+    "vertices": 24,
+    "triangles": 12,
+    "minimum": [
+      -0.5,
+      -0.5,
+      -0.5
+    ],
+    "maximum": [
+      0.5,
+      -0.4615384638309479,
+      0.5
+    ],
+    "sha256": "702f3a3f2f9daba2bc08e9e43c1d0617b3bff28b6c5bcb0a5ccfca42dd9dfcd5",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 36,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "barrier_wall.structural_frame": {
+    "vertices": 1032,
+    "triangles": 612,
+    "minimum": [
+      -0.5,
+      -0.5,
+      -0.5
+    ],
+    "maximum": [
+      0.5,
+      0.07692307978868484,
+      0.5
+    ],
+    "sha256": "787cb16f2074087635f6f2762564dc2c3fb5580aef4bb73c412437e002962249",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 1836,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "barrier_wall.partial_shell": {
+    "vertices": 360,
+    "triangles": 180,
+    "minimum": [
+      -0.5,
+      -0.5,
+      -0.5
+    ],
+    "maximum": [
+      0.5,
+      0.07692307978868484,
+      0.5
+    ],
+    "sha256": "2fa354e754d6a59a666bdca9486b52cf97107f8fb8b204165baf915fe401de9a",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 540,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "barrier_wall.unpowered": {
+    "vertices": 24,
+    "triangles": 12,
+    "minimum": [
+      -0.04026845470070839,
+      -0.3461538553237915,
+      0.4965517222881317
+    ],
+    "maximum": [
+      0.04026845470070839,
+      -0.11538461595773697,
+      0.5
+    ],
+    "sha256": "60c751745aa3abeb8bba43e99dc72e4d29bd3f961fcb3a351c1770bba0caa6de",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 36,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "barrier_wall.damaged": {
+    "vertices": 96,
+    "triangles": 48,
+    "minimum": [
+      -0.2281879186630249,
+      -0.4615384638309479,
+      -0.5
+    ],
+    "maximum": [
+      0.34899330139160156,
+      0.5307692289352417,
+      0.4965517222881317
+    ],
+    "sha256": "d7c1522a0e38efca17a1ac6f19a3f8c759a54c0829bb8eeb14539090d8425347",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 144,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "barrier_wall.critical": {
+    "vertices": 132,
+    "triangles": 72,
+    "minimum": [
+      -0.3758389353752136,
+      -0.4615384638309479,
+      0.27586206793785095
+    ],
+    "maximum": [
+      0.3624161183834076,
+      0.48975563049316406,
+      0.5
+    ],
+    "sha256": "dd737a35ee6876d43fbe477a69e181bb269316019ffcc2fd71dfc2734ebac4f7",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 216,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "barrier_wall.destroyed": {
+    "vertices": 264,
+    "triangles": 144,
+    "minimum": [
+      -0.5,
+      -0.5,
+      -0.5
+    ],
+    "maximum": [
+      0.5,
+      -0.09615384787321091,
+      0.5
+    ],
+    "sha256": "79d4ce9ea2c0aea341d4f517bf62308f94789bcbc18bed3caaa28585f887941b",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 432,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "weapon_position.lod0": {
+    "vertices": 7352,
+    "triangles": 3632,
+    "minimum": [
+      -0.4905797243118286,
+      -0.5,
+      -0.45756983757019043
+    ],
+    "maximum": [
+      0.4905797243118286,
+      0.30666667222976685,
+      0.4905797243118286
+    ],
+    "sha256": "47dab132c5a9f4a87cbbf7dd8523b3222055965ef49fd69fda6f630893eee94b",
+    "groups": [
+      {
+        "name": "body",
+        "firstIndex": 0,
+        "indexCount": 8304,
+        "parent": -1,
+        "motion": "static"
+      },
+      {
+        "name": "turret",
+        "firstIndex": 8304,
+        "indexCount": 1548,
+        "parent": -1,
+        "motion": "turretYaw",
+        "socket": "motion_turret",
+        "rate": 1,
+        "travel": 0.0
+      },
+      {
+        "name": "gun",
+        "firstIndex": 9852,
+        "indexCount": 1044,
+        "parent": 1,
+        "motion": "cannon",
+        "socket": "motion_gun",
+        "rate": 1,
+        "travel": 0.017391
+      }
+    ]
+  },
+  "weapon_position.lod1": {
+    "vertices": 1472,
+    "triangles": 796,
+    "minimum": [
+      -0.48695650696754456,
+      -0.5,
+      -0.45910701155662537
+    ],
+    "maximum": [
+      0.48695650696754456,
+      0.30666667222976685,
+      0.48695650696754456
+    ],
+    "sha256": "3101926dc7e3c307ff8e3117e41f5ae39419742789115c919d9daf1964a7d71e",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 2388,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "weapon_position.lod2": {
+    "vertices": 648,
+    "triangles": 336,
+    "minimum": [
+      -0.48695650696754456,
+      -0.5,
+      -0.45910701155662537
+    ],
+    "maximum": [
+      0.48695650696754456,
+      0.30666667222976685,
+      0.48695650696754456
+    ],
+    "sha256": "86ace4a54c7f3ee14f4293dd9d61cfbd98d42ea14c37f4cac11b9af5179dd592",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 1008,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "weapon_position.foundation": {
+    "vertices": 144,
+    "triangles": 88,
+    "minimum": [
+      -0.3461700677871704,
+      -0.5,
+      -0.3550724685192108
+    ],
+    "maximum": [
+      0.3461700677871704,
+      -0.4466666579246521,
+      0.3550724685192108
+    ],
+    "sha256": "8385014b5e5e60de7dc4b663ed5b3a07e409c45ab6a976dc4322359a08b9dbe0",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 264,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "weapon_position.structural_frame": {
+    "vertices": 816,
+    "triangles": 424,
+    "minimum": [
+      -0.4840579628944397,
+      -0.5,
+      -0.4550078511238098
+    ],
+    "maximum": [
+      0.4840579628944397,
+      -0.15000000596046448,
+      0.4840579628944397
+    ],
+    "sha256": "27667ece9d14a09de12a0b3cea01a5906e8fb3b77c5a7ea165b9f79b65208fda",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 1272,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "weapon_position.partial_shell": {
+    "vertices": 732,
+    "triangles": 408,
+    "minimum": [
+      -0.48695650696754456,
+      -0.5,
+      -0.45910701155662537
+    ],
+    "maximum": [
+      0.48695650696754456,
+      -0.06666667014360428,
+      0.48695650696754456
+    ],
+    "sha256": "7696ebe3c7e10582b09e13f378c86472b57ec80c6a3b4d5088fadf730812bd77",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 1224,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "weapon_position.unpowered": {
+    "vertices": 24,
+    "triangles": 12,
+    "minimum": [
+      -0.028985507786273956,
+      0.2133333384990692,
+      -0.05797101557254791
+    ],
+    "maximum": [
+      0.028985507786273956,
+      0.2266666740179062,
+      0.043478261679410934
+    ],
+    "sha256": "baddeef28573a9dbe42b003e314431994a7d3cc55193a9e60dd03b080b8c6bf1",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 36,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "weapon_position.damaged": {
+    "vertices": 72,
+    "triangles": 36,
+    "minimum": [
+      -0.4985507130622864,
+      -0.5,
+      -0.24637681245803833
+    ],
+    "maximum": [
+      0.24637681245803833,
+      -0.23333333432674408,
+      0.2721933424472809
+    ],
+    "sha256": "308b84ce54b82891a00dc4c004d73c0e2e6bf9d2b33295473cb50cd1fff66c06",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 108,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "weapon_position.critical": {
+    "vertices": 132,
+    "triangles": 72,
+    "minimum": [
+      -0.14492753148078918,
+      -0.5,
+      -0.05797101557254791
+    ],
+    "maximum": [
+      0.49275362491607666,
+      -0.09062965959310532,
+      0.4985507130622864
+    ],
+    "sha256": "064bc35ae2dd2fc71def00498852e89cae7609ce45bc352ba30ef67dff011be6",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 216,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  },
+  "weapon_position.destroyed": {
+    "vertices": 396,
+    "triangles": 220,
+    "minimum": [
+      -0.47826087474823,
+      -0.5,
+      -0.4509086608886719
+    ],
+    "maximum": [
+      0.47826087474823,
+      -0.21666666865348816,
+      0.47826087474823
+    ],
+    "sha256": "fa34e61bc4d111881f9f8c06b5801b072777f1d961d19002755196be94807cd5",
+    "groups": [
+      {
+        "name": "static",
+        "firstIndex": 0,
+        "indexCount": 660,
+        "parent": -1,
+        "motion": "static"
+      }
+    ]
+  }
+}

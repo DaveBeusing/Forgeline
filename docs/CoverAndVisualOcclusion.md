@@ -75,8 +75,8 @@ Both registered maps use map revision 2 and artifact format 4. Existing terrain 
 
 Registered map SHA-256:
 
-- Central Divide: `29abf363eb13817109be7f07a2904b73c94ad047440bc712ce96e24c3a83fc5c`
-- Split Basin: `0d000c41986806db166a3688d8eb847e737a6a4cb051c34c0e204d49bb73d951`
+- Central Divide: `16d5ec84d015f468d4bd3933b8106071892ee35b92b207b01ef09d8b3e8b17c9`
+- Split Basin: `03852b8a51b5b55cc09a122ec18c550a4b9994543a809422795b8ea5b1230c3c`
 
 Artifact capture, reconstruction and authoring comparison include tactical areas and map revision. The runtime JSON, mandatory sidecars and registered identities change together. Format 3 and earlier compiled maps are explicitly rejected; no reader silently supplies tactical rules to an old registered artifact.
 

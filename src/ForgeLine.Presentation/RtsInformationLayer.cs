@@ -371,6 +371,8 @@ public static class RtsUiIconCatalog
             var id when id == BuildingIds.SupplyDepot || id == BuildingIds.LogisticsHub =>
                 RtsUiIcon.BuildingSupply,
             var id when id == BuildingIds.PowerPlant => RtsUiIcon.BuildingPower,
+            var id when id == BuildingIds.Trench || id == BuildingIds.BarrierWall => RtsUiIcon.CommandHold,
+            var id when id == BuildingIds.WeaponPosition => RtsUiIcon.UnitArtillery,
             _ => RtsUiIcon.BuildingStorage
         };
 

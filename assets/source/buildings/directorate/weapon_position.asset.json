@@ -1,0 +1,65 @@
+{
+  "id": "building.directorate.weapon_position",
+  "type": "mesh",
+  "source": "sources/fortifications/weapon_position_lod0.gltf",
+  "materialReferences": [
+    "material.directorate.building.structural"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "building.directorate.weapon_position.lod1",
+      "maxDistance": 220
+    },
+    {
+      "level": 2,
+      "assetId": "building.directorate.weapon_position.lod2",
+      "maxDistance": 620
+    }
+  ],
+  "collisionRequired": true,
+  "collisionReference": "building.directorate.module.collision_box",
+  "sockets": [
+    {
+      "name": "motion_turret",
+      "x": 0.0,
+      "y": -0.053333,
+      "z": 0.0
+    },
+    {
+      "name": "motion_gun",
+      "x": 0.0,
+      "y": 0.133333,
+      "z": 0.0
+    }
+  ],
+  "mechanicalParts": [
+    {
+      "name": "body",
+      "firstIndex": 0,
+      "indexCount": 8304,
+      "parent": -1,
+      "motion": "static"
+    },
+    {
+      "name": "turret",
+      "firstIndex": 8304,
+      "indexCount": 1548,
+      "parent": -1,
+      "motion": "turretYaw",
+      "socket": "motion_turret",
+      "rate": 1,
+      "travel": 0.0
+    },
+    {
+      "name": "gun",
+      "firstIndex": 9852,
+      "indexCount": 1044,
+      "parent": 1,
+      "motion": "cannon",
+      "socket": "motion_gun",
+      "rate": 1,
+      "travel": 0.017391
+    }
+  ]
+}

@@ -583,7 +583,9 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                     RtsMinimapSymbolKind.Objective or
                     RtsMinimapSymbolKind.AttackNotification
                     ? (_skin.Ready ? 14.0f : 9.0f) * scale
-                    : (_skin.Ready ? 11.0f : 6.0f) * scale;
+                    : symbol.IsFieldWork
+                        ? (_skin.Ready ? 6.0f : 4.0f) * scale
+                        : (_skin.Ready ? 11.0f : 6.0f) * scale;
 
             EmitIcon(
                 symbol.Icon,

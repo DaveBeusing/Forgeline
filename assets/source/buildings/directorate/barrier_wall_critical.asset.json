@@ -1,0 +1,8 @@
+{
+  "id": "building.directorate.barrier_wall.critical",
+  "type": "mesh",
+  "source": "sources/fortifications/barrier_wall_critical.gltf",
+  "materialReferences": [
+    "material.directorate.building.critical"
+  ]
+}
