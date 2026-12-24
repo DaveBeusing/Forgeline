@@ -42,6 +42,9 @@ internal sealed partial class ClientSimulationHost : IDisposable
     private readonly PlayerCommandGateway _commands;
     private readonly PresentationSnapshotBuffer _snapshots;
     private readonly EntityId _matchStateEntity;
+    private readonly PresentationExtractor? _presentation;
+    private ulong? _refreshedInteraction;
+    private int _refreshedPending;
     private readonly ConcurrentQueue<HostMessage> _messages = new();
     private readonly ConcurrentQueue<ClientSubmissionCompletion> _completions = new();
     private readonly AutoResetEvent _signal = new(false);
@@ -71,7 +74,8 @@ internal sealed partial class ClientSimulationHost : IDisposable
         bool asynchronousStartup = false,
         TimeProvider? timeProvider = null,
         DeveloperSessionAccess? developerAccess = null,
-        bool observeWorkload = false)
+        bool observeWorkload = false,
+        PresentationExtractor? presentation = null)
     {
         _scenario =
             scenario ??
@@ -97,6 +101,7 @@ internal sealed partial class ClientSimulationHost : IDisposable
             boundaryCapacity,
             1);
 
+        _presentation = presentation;
         _capacity =
             boundaryCapacity;
         _time = timeProvider ?? TimeProvider.System;
@@ -539,6 +544,7 @@ internal sealed partial class ClientSimulationHost : IDisposable
                 if (IsPaused || _pauseReasons != ClientSimulationPauseReason.None ||
                     IsTerminalFrozen)
                 {
+                    RefreshPlanningSnapshot();
                     _signal.WaitOne(
                         TimeSpan.FromMilliseconds(16));
                     continue;

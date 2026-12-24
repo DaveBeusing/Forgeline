@@ -31,4 +31,7 @@ public readonly record struct PreAlphaUxView(
     string InteractionHint = "", GameplayBindingRegistry? Bindings = null, OnboardingPresentation? Onboarding = null)
 {
     public MatchDebriefView? Debrief { get; init; }
+    /// <summary>Time stands still while the player looks around and gives orders.</summary>
+    public bool PlanningPause { get; init; }
+    public int PlannedOrders { get; init; }
 }

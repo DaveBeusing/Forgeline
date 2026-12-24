@@ -625,7 +625,14 @@ public sealed class PlayerActionSnapshot
     public IReadOnlyList<PlayerConstructionActionReadModel> Construction =>
         _construction;
 
+    /// <summary>
+    /// Commands that the next tick resolves. Zero while the match is paused, because no tick is coming
+    /// and further orders must stay possible.
+    /// </summary>
     public int PendingCommandCount { get; }
+
+    /// <summary>The match is paused, so accepted requests are planned and take effect after resuming.</summary>
+    public bool IsPlanning { get; init; }
 
     public PlayerProductionFacilityActionReadModel? Production { get; }
 
@@ -724,11 +731,13 @@ internal static partial class PlayerActionSnapshotFactory
                 context.Entities,
                 extraction);
 
+        bool planning = scenario.GetMatchState().Lifecycle == MatchLifecyclePhase.Paused;
+
         return new PlayerActionSnapshot(
             scenario.Simulation.SessionId,
             context.Tick,
             construction,
-            extraction.Commands.PendingCount,
+            planning ? 0 : extraction.Commands.PendingCount,
             production,
             unitProduction,
             logistics,
@@ -736,7 +745,8 @@ internal static partial class PlayerActionSnapshotFactory
             tactical,
             technology,
             interaction.OperationsOpen ? CaptureRules(context, extraction, production) : null)
-        { ProductionOutput = ProductionOutputStockCapture.Capture(context, extraction, selectedFacility),
+        { IsPlanning = planning,
+            ProductionOutput = ProductionOutputStockCapture.Capture(context, extraction, selectedFacility),
             ProductionInput = ProductionInputInformationCapture.Capture(context, extraction, selectedFacility),
             BridgeRepairs = CaptureBridgeRepairs(context, extraction, selectedFacility),
             ConveyorRouting = CaptureRouting(context, extraction.Player, selectedFacility),

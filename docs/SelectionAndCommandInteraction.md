@@ -424,6 +424,19 @@ This is a presentation-only feature. It does not modify pathfinding, movement,
 production, logistics, combat execution, saving or replay state. Native animation,
 terrain/zoom contrast and DPI/UI-scale checks remain required for visual acceptance.
 
+## Orders during a pause
+
+Space stops the simulation and nothing else. Camera, selection, targeting, building, production, logistics and Operations keep working, and orders go through the same command boundary as in a running match. They all target the next tick, so they take effect together on the first tick after resuming, in the order given.
+
+- Orders and placements stay marked in amber until the simulation resolves them. The PAUSED banner shows how many are planned.
+- After resuming, every order is validated as usual. A failed order keeps a red marker for four seconds, and one message sums up how many planned orders were rejected, because a single tick resolves the whole plan and single messages would replace each other.
+- The command boundary holds at most 128 unresolved orders. The next one is refused with a message.
+- A pause checks a placement against the paused world. Buildings that are only planned neither block a site nor reserve materials yet, so overlapping or unaffordable plans are rejected after resuming.
+- Construction templates and Operations rules need the result of one step before the next. A pause accepts their first step; the rest continues after resuming.
+- Saving from the pause menu keeps planned orders. Save, load and replay treat them like any other scheduled command.
+
+While paused, `PlayerActionSnapshot.PendingCommandCount` is zero and `IsPlanning` is set, so waiting orders do not disable the action panels. `RtsPlannedOrders` only follows orders for display and never decides whether one is valid.
+
 ## Queued viewport orders and patrol
 
 Shift + right click appends Move. Hold Shift when resolving an existing Attack or Attack Move targeting gesture to append the tactical entry. Ctrl + right click starts a recurring patrol from each eligible unit's current position to the chosen point; Ctrl + Shift + right click extends an existing patrol. Normal right click and accepted manual replacement/Stop/Hold/Retreat commands clear older queue intentions. These modifiers are captured in the immutable request and pass through the ordinary simulation-owner gateway, session/tick validation and result flow.

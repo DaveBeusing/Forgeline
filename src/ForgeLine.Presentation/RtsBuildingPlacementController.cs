@@ -337,13 +337,28 @@ public sealed class RtsBuildingPlacementController
         Conveyor.ObserveResult(result,interaction);
         if (!_awaitingResult || !_correlation.IsSpecified || result.SessionId != _session ||
             result.Kind != PlayerCommandKind.Construction || result.CorrelationId != _correlation) return;
+        _minimumPreviewTick = result.ResolvedAtTick;
+        CompleteRequest(result.State == PlayerCommandFeedbackState.Accepted, interaction);
+    }
+
+    /// <summary>
+    /// No tick answers a request while the match is paused. A request that the command boundary accepted
+    /// counts as planned, so that the player can place the next building. Its result is reported after resuming.
+    /// </summary>
+    public void ContinueWhilePaused(PresentationInteractionState interaction)
+    {
+        Conveyor.ContinueWhilePaused(interaction);
+        if (_awaitingResult && _correlation.IsSpecified) CompleteRequest(accepted: true, interaction);
+    }
+
+    private void CompleteRequest(bool accepted, PresentationInteractionState interaction)
+    {
         _awaitingResult = false;
         _correlation = default;
-        _minimumPreviewTick = result.ResolvedAtTick;
         Preview = null;
         PreviewFreshness = PlacementPreviewFreshness.Unavailable;
         ResetPreviewRequest(interaction);
-        if (result.State == PlayerCommandFeedbackState.Accepted && !_repeatAtClick) Cancel(interaction, clearOrientation: false);
+        if (accepted && !_repeatAtClick) Cancel(interaction, clearOrientation: false);
         _repeatAtClick = false;
     }
 

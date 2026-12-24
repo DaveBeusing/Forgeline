@@ -202,4 +202,10 @@ Pause/resume is applied between complete ticks through a simulation-owned lifecy
 
 The Windows client uses this path for pause/resume lifecycle transitions and terminal match acknowledgement. Headless full-match execution also uses it to move an authoritative `Ending` result to `Completed` after normal gameplay ticking has stopped. Normal gameplay actions, including surrender, continue to require future-tick scheduling through the command queue.
 
+### Planning pause
+
+The host pauses for several independent reasons. `Planning` is the one that leaves the player in control: the host keeps draining submissions, which schedule commands for the next tick. No tick completes, so copied presentation state would go stale. When planning is the only pause reason, and the player's interaction requests or the number of pending commands changed, the owner calls `SimulationCoordinator.ObserveCompletedTick` for the presentation extractor alone. This advances nothing, records nothing and runs no other observer.
+
+A save may be captured only from a settled pause: `WaitForSettledPause` waits until planning has handed over to the menu and all queued submissions are processed.
+
 See [Client Execution Ownership](adr/ClientExecutionOwnership.md) for the full ownership and disposal model.

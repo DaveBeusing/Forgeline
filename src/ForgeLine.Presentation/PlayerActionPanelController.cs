@@ -195,7 +195,8 @@ public sealed partial class PlayerActionPanelController
         }
 
         bool sessionChanged = _sessionId.IsSpecified && snapshot?.SessionId != _sessionId;
-        if (_contextualActivationTick != snapshot?.Tick) _contextualActivationTick = null;
+        // A pause completes no tick, so a planned request must not block the next one.
+        if (_contextualActivationTick != snapshot?.Tick || snapshot?.PlayerActions?.IsPlanning == true) _contextualActivationTick = null;
         SynchronizeSession(
             snapshot?.SessionId ??
             SimulationSessionId.None);
