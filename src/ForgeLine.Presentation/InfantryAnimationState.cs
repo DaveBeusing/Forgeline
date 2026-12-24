@@ -4,18 +4,43 @@ using ForgeLine.World;
 
 namespace ForgeLine.Presentation;
 
-public enum InfantryAction { Idle, Walk, Run, Aim, Fire, Reload, Hit, Suppression, Death }
+public enum InfantryAction { Idle, Walk, Run, Aim, Fire, Reload, Hit, Suppression, Death, Cover, Pinned, CrouchFire, CrouchWalk }
+/// <summary>How low a squad keeps. Every value has its own silhouette, so that the state is readable without a symbol.</summary>
+internal enum InfantryPosture { Standing, Cover, Suppressed, Pinned }
 public readonly record struct InfantryAnimationPose(bool IsSpecified, InfantryAction Action, double Phase, bool Loop)
 {
+    /// <summary>Time in which a squad changes from one action to the next.</summary>
+    internal const double BlendSeconds = .25;
+    /// <summary>The action that this one replaces, frozen in the phase in which it ended.</summary>
+    public InfantryAction From { get; init; }
+    public double FromPhase { get; init; }
+    public bool FromLoop { get; init; }
+    /// <summary>Remaining share of <see cref="From"/>. 0 shows only <see cref="Action"/>.</summary>
+    public double FromShare { get; init; }
     public static InfantryAnimationPose Interpolate(InfantryAnimationPose a, InfantryAnimationPose b, float alpha) =>
         a.IsSpecified && b.IsSpecified && a.Action == b.Action && a.Loop == b.Loop && b.Phase >= a.Phase
-            ? b with { Phase = a.Phase + (b.Phase - a.Phase) * Math.Clamp(float.IsFinite(alpha) ? alpha : 1, 0, 1) } : b;
+            ? b with { Phase = Mix(a.Phase, b.Phase, alpha), FromShare = a.FromShare >= b.FromShare ? Mix(a.FromShare, b.FromShare, alpha) : b.FromShare } : b;
+    private static double Mix(double a, double b, float alpha) => a + (b - a) * Math.Clamp(float.IsFinite(alpha) ? alpha : 1, 0, 1);
 }
 internal readonly record struct InfantryActionInput(bool Enabled, bool Wreck, bool FreshDeath, bool Aiming, bool Reloading,
-    double ReloadRemainingSeconds, bool Hit, bool Suppressed);
+    double ReloadRemainingSeconds, bool Hit, InfantryPosture Posture);
 internal static class InfantryAnimationState
 {
     internal static InfantryAnimationPose Advance(InfantryAnimationPose previous, InfantryActionInput input,
+        double step, double speed, double shotAge)
+    {
+        InfantryAnimationPose next = Select(previous, input, step, speed, shotAge);
+        if (!next.IsSpecified || !previous.IsSpecified || step <= 0) return next;
+        if (next.Action == previous.Action)
+            return next with { From = previous.From, FromPhase = previous.FromPhase, FromLoop = previous.FromLoop,
+                FromShare = Math.Max(0, previous.FromShare - step / InfantryAnimationPose.BlendSeconds) };
+        // A shot and a hit must show at once.
+        if (next.Action is InfantryAction.Fire or InfantryAction.CrouchFire or InfantryAction.Hit or InfantryAction.Death) return next;
+        return next with { From = previous.Action, FromPhase = previous.Phase, FromLoop = previous.Loop,
+            FromShare = Math.Max(0, 1 - step / InfantryAnimationPose.BlendSeconds) };
+    }
+
+    private static InfantryAnimationPose Select(InfantryAnimationPose previous, InfantryActionInput input,
         double step, double speed, double shotAge)
     {
         if (!input.Enabled) return default;
@@ -27,11 +52,13 @@ internal static class InfantryAnimationState
             return default;
         }
         InfantryAction action; bool loop = false; double phase;
-        if (input.Hit) { action = InfantryAction.Hit; phase = 0; }
-        else if (previous.IsSpecified && previous.Action == InfantryAction.Hit && previous.Phase + step / .3 < 1)
+        // A low squad stays low: hits and reloading would make it stand up.
+        bool moving = speed > .05, low = input.Posture > InfantryPosture.Cover || input.Posture == InfantryPosture.Cover && !moving;
+        if (!low && input.Hit) { action = InfantryAction.Hit; phase = 0; }
+        else if (!low && previous.IsSpecified && previous.Action == InfantryAction.Hit && previous.Phase + step / .3 < 1)
         { action = InfantryAction.Hit; phase = previous.Phase + step / .3; }
-        else if (shotAge is >= 0 and < .18) { action = InfantryAction.Fire; phase = shotAge / .18; }
-        else if (input.Reloading)
+        else if (shotAge is >= 0 and < .18) { action = low ? InfantryAction.CrouchFire : InfantryAction.Fire; phase = shotAge / .18; }
+        else if (!low && input.Reloading)
         {
             action = InfantryAction.Reload;
             phase = previous.IsSpecified && previous.Action == action
@@ -40,12 +67,17 @@ internal static class InfantryAnimationState
         else
         {
             loop = true;
-            action = input.Suppressed ? InfantryAction.Suppression : speed > 3 ? InfantryAction.Run : speed > .05 ? InfantryAction.Walk : input.Aiming ? InfantryAction.Aim : InfantryAction.Idle;
-            double rate = action == InfantryAction.Walk ? speed / 1.8 : action == InfantryAction.Run ? speed / 3.2 : 1;
+            action = low ? LowAction(input.Posture, moving) : speed > 3 ? InfantryAction.Run : moving ? InfantryAction.Walk : input.Aiming ? InfantryAction.Aim : InfantryAction.Idle;
+            double rate = action is InfantryAction.Walk or InfantryAction.CrouchWalk ? speed / 1.8 : action == InfantryAction.Run ? speed / 3.2 : 1;
             phase = previous.IsSpecified && previous.Action == action ? previous.Phase + step * rate : 0;
         }
         return new(true, action, Math.Clamp(phase, 0, loop ? double.MaxValue : 1), loop);
     }
+
+    private static InfantryAction LowAction(InfantryPosture posture, bool moving) =>
+        posture == InfantryPosture.Pinned ? InfantryAction.Pinned :
+        moving ? InfantryAction.CrouchWalk :
+        posture == InfantryPosture.Suppressed ? InfantryAction.Suppression : InfantryAction.Cover;
 }
 internal static class SkinPresentationBounds
 {

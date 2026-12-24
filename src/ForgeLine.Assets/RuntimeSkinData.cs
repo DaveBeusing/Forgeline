@@ -14,17 +14,21 @@ public sealed record SkinSocketSource(string Name, string Joint);
 /// <summary>Immutable bounded skin. Clip sampling reuses the shared animation channel evaluator.</summary>
 public sealed class RuntimeSkinData
 {
-    public const int CurrentVersion = 1, MaximumJoints = 48, MaximumVertices = 32768, MaximumIndices = 98304;
+    public const int CurrentVersion = 1, MaximumJoints = 48, MaximumClips = 16, MaximumVertices = 32768, MaximumIndices = 98304;
     public const float CullingRadius = 2;
     public const int MaximumPayloadBytes = 8 * 1024 * 1024;
     private static readonly JsonSerializerOptions Options = new() { IncludeFields = true, MaxDepth = 32 };
+    // Deformation reads every vertex of a pose, so it uses the arrays behind the public lists.
+    private readonly RuntimeMeshVertex[] _vertices;
+    private readonly SkinInfluence[] _influences;
     public RuntimeSkinData(RuntimeMeshData mesh, IReadOnlyList<SkinJoint> joints,
         IReadOnlyList<SkinInfluence> influences, IReadOnlyList<SkinSocket> sockets)
     {
         ArgumentNullException.ThrowIfNull(mesh); ArgumentNullException.ThrowIfNull(joints); ArgumentNullException.ThrowIfNull(influences); ArgumentNullException.ThrowIfNull(sockets);
         if (joints.Count > MaximumJoints || influences.Count > MaximumVertices || sockets.Count > 32) throw new InvalidDataException("Skin declared collections exceed limits.");
         Mesh = mesh; Joints = Array.AsReadOnly(joints.ToArray());
-        Influences = Array.AsReadOnly(influences.ToArray()); Sockets = Array.AsReadOnly(sockets.ToArray());
+        _vertices = mesh.Vertices as RuntimeMeshVertex[] ?? mesh.Vertices.ToArray(); _influences = influences.ToArray();
+        Influences = Array.AsReadOnly(_influences); Sockets = Array.AsReadOnly(sockets.ToArray());
         Validate();
     }
     public RuntimeMeshData Mesh { get; }
@@ -124,44 +128,73 @@ public sealed class RuntimeSkinData
         }
         return map;
     }
-    public void Evaluate(RuntimeAnimationData clip, ReadOnlySpan<int> nodeMap, float time, Span<Matrix4x4> palette)
+    public void Evaluate(RuntimeAnimationData clip, ReadOnlySpan<int> nodeMap, float time, Span<Matrix4x4> palette) =>
+        Evaluate(clip, nodeMap, time, null, default, 0, 0, palette);
+
+    /// <summary>Samples a clip and moves every joint toward the pose of a second clip by the given share.</summary>
+    public void Evaluate(RuntimeAnimationData clip, ReadOnlySpan<int> nodeMap, float time,
+        RuntimeAnimationData? other, ReadOnlySpan<int> otherNodeMap, float otherTime, float otherShare, Span<Matrix4x4> palette)
     {
+        if (other is not null && otherNodeMap.Length != Joints.Count) throw new ArgumentException("Insufficient skin palette storage.");
         if (nodeMap.Length != Joints.Count || palette.Length < Joints.Count) throw new ArgumentException("Insufficient skin palette storage.");
         Span<Matrix4x4> global = stackalloc Matrix4x4[MaximumJoints];
         for (int i = 0; i < Joints.Count; i++)
         {
-            var joint = Joints[i]; Vector3 translation = joint.Translation; Quaternion rotation = joint.Rotation;
-            for (int c = 0; c < clip.Channels.Count; c++)
+            var joint = Joints[i];
+            (Vector3 translation, Quaternion rotation) = Sample(joint, clip, nodeMap[i], time);
+            if (other is not null)
             {
-                var channel = clip.Channels[c];
-                if (channel.Node != nodeMap[i]) continue;
-                var value = channel.Evaluate(time);
-                if (channel.Path == AnimationPath.Translation) translation = new(value.X, value.Y, value.Z);
-                else rotation = new(value.X, value.Y, value.Z, value.W);
+                (Vector3 otherTranslation, Quaternion otherRotation) = Sample(joint, other, otherNodeMap[i], otherTime);
+                translation = Vector3.Lerp(translation, otherTranslation, otherShare);
+                rotation = Quaternion.Slerp(rotation, otherRotation, otherShare);
             }
             global[i] = Matrix4x4.CreateFromQuaternion(rotation) * Matrix4x4.CreateTranslation(translation);
             if (joint.Parent >= 0) global[i] *= global[joint.Parent];
             palette[i] = joint.InverseBind * global[i];
         }
     }
+    private static (Vector3 Translation, Quaternion Rotation) Sample(in SkinJoint joint, RuntimeAnimationData clip, int node, float time)
+    {
+        Vector3 translation = joint.Translation; Quaternion rotation = joint.Rotation;
+        for (int c = 0; c < clip.Channels.Count; c++)
+        {
+            var channel = clip.Channels[c];
+            if (channel.Node != node) continue;
+            var value = channel.Evaluate(time);
+            if (channel.Path == AnimationPath.Translation) translation = new(value.X, value.Y, value.Z);
+            else rotation = new(value.X, value.Y, value.Z, value.W);
+        }
+        return (translation, rotation);
+    }
     public void Deform(ReadOnlySpan<Matrix4x4> palette, Span<RuntimeMeshVertex> destination)
     {
-        if (palette.Length < Joints.Count || destination.Length != Mesh.Vertices.Count) throw new ArgumentException("Invalid skinning storage.");
+        if (palette.Length < Joints.Count || destination.Length != _vertices.Length) throw new ArgumentException("Invalid skinning storage.");
         for (int i = 0; i < destination.Length; i++)
         {
-            var v = Mesh.Vertices[i]; var influence = Influences[i];
-            Vector3 p = Vector3.Zero, n = Vector3.Zero, t = Vector3.Zero;
-            for (int k = 0; k < 4; k++)
+            ref readonly RuntimeMeshVertex v = ref _vertices[i]; ref readonly SkinInfluence influence = ref _influences[i];
+            Vector3 position = new(v.X, v.Y, v.Z), normal = new(v.NormalX, v.NormalY, v.NormalZ), tangent = new(v.TangentX, v.TangentY, v.TangentZ);
+            ref readonly Matrix4x4 first = ref palette[influence.A];
+            Vector3 p, n, t;
+            if (influence.Weights.X == 1)
             {
-                float w = influence.Weights[k]; if (w == 0) continue;
-                int j = k switch { 0 => influence.A, 1 => influence.B, 2 => influence.C, _ => influence.D };
-                p += Vector3.Transform(new(v.X, v.Y, v.Z), palette[j]) * w;
-                n += Vector3.TransformNormal(new(v.NormalX, v.NormalY, v.NormalZ), palette[j]) * w;
-                t += Vector3.TransformNormal(new(v.TangentX, v.TangentY, v.TangentZ), palette[j]) * w;
+                // Most vertices of the figures belong to one joint only.
+                p = Vector3.Transform(position, first); n = Vector3.TransformNormal(normal, first); t = Vector3.TransformNormal(tangent, first);
+            }
+            else
+            {
+                p = n = t = Vector3.Zero;
+                for (int k = 0; k < 4; k++)
+                {
+                    float w = influence.Weights[k]; if (w == 0) continue;
+                    ref readonly Matrix4x4 joint = ref palette[k switch { 0 => influence.A, 1 => influence.B, 2 => influence.C, _ => influence.D }];
+                    p += Vector3.Transform(position, joint) * w;
+                    n += Vector3.TransformNormal(normal, joint) * w;
+                    t += Vector3.TransformNormal(tangent, joint) * w;
+                }
             }
             // Opposing weighted rotations can cancel a basis even for a valid skin.
             // Keep deformation finite at that singular blend instead of failing a frame.
-            if (n.LengthSquared() < 1e-12f) n = Vector3.TransformNormal(new(v.NormalX,v.NormalY,v.NormalZ), palette[influence.A]);
+            if (n.LengthSquared() < 1e-12f) n = Vector3.TransformNormal(normal, first);
             n = Vector3.Normalize(n); t -= n * Vector3.Dot(n, t);
             if (t.LengthSquared() < 1e-12f) t = Vector3.Cross(MathF.Abs(n.Y) < .9f ? Vector3.UnitY : Vector3.UnitX, n);
             t = Vector3.Normalize(t);

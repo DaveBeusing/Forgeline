@@ -4,6 +4,7 @@ using ForgeLine.Core;
 using ForgeLine.Ecs;
 using ForgeLine.Game;
 using ForgeLine.Simulation;
+using ForgeLine.World;
 using Xunit;
 
 namespace ForgeLine.Presentation.Tests;
@@ -42,6 +43,38 @@ public sealed class InfantryCoverInteractionTests
         entities.RemoveComponent<CoverReaction>(squad);
         entities.AddComponent(squad, new StayInPlace(now));
         Assert.Equal("IDLE — HOLDS EXACT POSITION", Next().Status);
+    }
+
+    [Fact]
+    public void DrawnPostureFollowsCoverAndSuppression()
+    {
+        using MatchRuntime match = WorldHoverExtractionTests.CreateScenario();
+        EntityRegistry entities = match.Simulation.Entities;
+        EntityId squad = match.GetBase(new PlayerId(1)).StartingUnits.First(entities.HasComponent<SuppressionProfile>);
+        PresentationSnapshotBuffer buffer = WorldHoverExtractionTests.Observe(match, new PresentationInteractionState());
+        InfantryAction Next()
+        {
+            match.Simulation.AdvanceOneTick();
+            Assert.True(buffer.TryReadLatest(out PresentationSnapshot snapshot));
+            return Assert.Single(snapshot.Instances.ToArray(), instance => instance.Entity == squad).MechanicalPose.Infantry.Action;
+        }
+        InfantryAction Suppress(SuppressionLevel level, double value)
+        {
+            SimulationTick now = match.Simulation.CurrentTick;
+            entities.SetComponent(squad, new SuppressionState(value, level, now, now));
+            return Next();
+        }
+
+        Assert.Equal(InfantryAction.Idle, Next());
+        Assert.Equal(InfantryAction.Pinned, Suppress(SuppressionLevel.Pinned, 1));
+        Assert.Equal(InfantryAction.Suppression, Suppress(SuppressionLevel.Suppressed, .5));
+        Assert.Equal(InfantryAction.Idle, Suppress(SuppressionLevel.Normal, 0));
+
+        TacticalAreaDefinition cover = match.Battlefield.TacticalAreas.Areas.First(area => area.InfantryDamageMultiplier < 1);
+        Vector3 spot = new((cover.Bounds.Minimum.X + cover.Bounds.Maximum.X) / 2, 0, (cover.Bounds.Minimum.Z + cover.Bounds.Maximum.Z) / 2);
+        entities.SetComponent(squad, entities.GetComponent<WorldTransform>(squad) with { Position = spot });
+        Next();
+        Assert.Equal(InfantryAction.Cover, Next());
     }
 
     [Theory]

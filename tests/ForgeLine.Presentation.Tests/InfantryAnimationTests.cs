@@ -7,7 +7,7 @@ namespace ForgeLine.Presentation.Tests;
 
 public sealed class InfantryAnimationTests
 {
-    static InfantryActionInput Live => new(true,false,false,false,false,0,false,false);
+    static InfantryActionInput Live => new(true,false,false,false,false,0,false,InfantryPosture.Standing);
     [Fact]
     public void ActionsFollowCopiedGameplayStateAndNeverWallClock()
     {
@@ -16,7 +16,6 @@ public sealed class InfantryAnimationTests
         Assert.Equal(InfantryAction.Walk,Step(Live,1.8).Action);
         Assert.Equal(InfantryAction.Run,Step(Live,3.2).Action);
         Assert.Equal(InfantryAction.Aim,Step(Live with {Aiming=true}).Action);
-        Assert.Equal(InfantryAction.Suppression,Step(Live with {Suppressed=true},3.2).Action);
         Assert.Equal(InfantryAction.Fire,Step(Live,shot:0).Action);
         Assert.Equal(InfantryAction.Reload,Step(Live with {Reloading=true,ReloadRemainingSeconds=2}).Action);
         Assert.Equal(InfantryAction.Hit,Step(Live with {Hit=true},shot:0).Action);
@@ -26,6 +25,41 @@ public sealed class InfantryAnimationTests
         var pose=new InfantryAnimationPose(true,InfantryAction.Walk,1,true);
         Assert.Equal(pose,InfantryAnimationState.Advance(pose,Live,0,1.8,-1));
         Assert.Equal(1.05,InfantryAnimationState.Advance(pose,Live,.05,1.8,-1).Phase,6);
+    }
+    [Theory]
+    [InlineData((int)InfantryPosture.Cover, InfantryAction.Cover, InfantryAction.Run)]
+    [InlineData((int)InfantryPosture.Suppressed, InfantryAction.Suppression, InfantryAction.CrouchWalk)]
+    [InlineData((int)InfantryPosture.Pinned, InfantryAction.Pinned, InfantryAction.Pinned)]
+    public void EveryLowPostureHasItsOwnActionAndStaysLowUnderFire(int posture, InfantryAction still, InfantryAction moving)
+    {
+        InfantryActionInput low = Live with { Posture = (InfantryPosture)posture };
+        InfantryAction Step(InfantryActionInput input, double speed = 0, double shot = -1) => InfantryAnimationState.Advance(default, input, .05, speed, shot).Action;
+        Assert.Equal(still, Step(low));
+        Assert.Equal(moving, Step(low, 3.2));
+        Assert.Equal(still, Step(low with { Hit = true }));
+        Assert.Equal(still, Step(low with { Reloading = true, ReloadRemainingSeconds = 2 }));
+        Assert.Equal(still, Step(low with { Aiming = true }));
+        Assert.Equal(InfantryAction.CrouchFire, Step(low, shot: 0));
+        Assert.Equal(InfantryAction.Death, Step(low with { Wreck = true, FreshDeath = true }));
+    }
+    [Fact]
+    public void ActionsChangeOverAQuarterSecondExceptForShotsAndHits()
+    {
+        var walk = new InfantryAnimationPose(true, InfantryAction.Walk, 1.4, true);
+        InfantryActionInput pinned = Live with { Posture = InfantryPosture.Pinned };
+        InfantryAnimationPose pose = InfantryAnimationState.Advance(walk, pinned, .05, 0, -1);
+        Assert.Equal((InfantryAction.Pinned, InfantryAction.Walk, 1.4, true), (pose.Action, pose.From, pose.FromPhase, pose.FromLoop));
+        Assert.Equal(.8, pose.FromShare, 6);
+        for (int tick = 0; tick < 4; tick++)
+        {
+            InfantryAnimationPose next = InfantryAnimationState.Advance(pose, pinned, .05, 0, -1);
+            Assert.Equal((pose.FromShare + next.FromShare) / 2, InfantryAnimationPose.Interpolate(pose, next, .5f).FromShare, 6);
+            Assert.True(next.FromShare < pose.FromShare);
+            pose = next;
+        }
+        Assert.Equal(0, pose.FromShare, 6);
+        Assert.Equal(0, InfantryAnimationState.Advance(walk, Live, .05, 0, 0).FromShare);
+        Assert.Equal(0, InfantryAnimationState.Advance(walk, Live with { Hit = true }, .05, 0, -1).FromShare);
     }
     [Fact]
     public void RepeatedTicksSessionsHiddenEntitiesAndReusedIdentityDoNotInheritMotion()

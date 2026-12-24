@@ -1208,7 +1208,16 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
         bool reload = hasWeapon && weapon.ReloadUntilTick > tick;
         return new(true, feature.IsWreck, feature.IsWreck && entities.TryGetComponent(entity, out UnitWreckPresentationIdentity wreck) && _infantryDeaths.Contains(wreck.SourceEntity),
             hasWeapon && (weapon.Target.IsValid || entities.HasComponent<AreaFire>(entity)), reload, reload ? (weapon.ReloadUntilTick.Value - tick.Value) * tickSeconds : 0,
-            _infantryHits.Contains(entity), entities.TryGetComponent(entity, out SuppressionState suppression) && suppression.Level != SuppressionLevel.Normal);
+            _infantryHits.Contains(entity), ResolvePosture(entities, entity));
+    }
+
+    private InfantryPosture ResolvePosture(EntityRegistry entities, EntityId entity)
+    {
+        if (entities.TryGetComponent(entity, out SuppressionState suppression) && suppression.Level != SuppressionLevel.Normal)
+            return suppression.Level == SuppressionLevel.Pinned ? InfantryPosture.Pinned : InfantryPosture.Suppressed;
+        return _extraction is not null && entities.TryGetComponent(entity, out WorldTransform transform) &&
+            _extraction.Scenario.Battlefield.TacticalAreas.ProtectionAt(transform.Position).DamageMultiplier < 1
+                ? InfantryPosture.Cover : InfantryPosture.Standing;
     }
 
     private void CaptureWorldAudioEntity(EntityRegistry entities, EntityId entity, Vector3 position,

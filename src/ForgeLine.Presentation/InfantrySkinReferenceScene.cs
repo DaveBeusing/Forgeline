@@ -22,9 +22,9 @@ internal static class InfantrySkinReferenceScene
             VisualReferenceSceneKind.InfantryRifleSingle or VisualReferenceSceneKind.InfantryEngineerSingle => 1,
             VisualReferenceSceneKind.InfantryRifleHundred or VisualReferenceSceneKind.InfantryEngineerHundred => 100,
             VisualReferenceSceneKind.InfantryRifleThousand or VisualReferenceSceneKind.InfantryEngineerThousand => 1000,
-            _ => mixed ? 1000 : 9
+            _ => mixed ? 1000 : Enum.GetValues<InfantryAction>().Length
         };
-        bool repeated = mixed || count > 9;
+        bool repeated = mixed || load && count > 1;
         bool engineer = kind is VisualReferenceSceneKind.InfantrySkinningEngineer or
             VisualReferenceSceneKind.InfantryEngineerSingle or VisualReferenceSceneKind.InfantryEngineerHundred or VisualReferenceSceneKind.InfantryEngineerThousand;
         int columns = count == 100 ? 10 : 40;
@@ -36,7 +36,7 @@ internal static class InfantrySkinReferenceScene
         {
             var family = mixed ? (i % 2 == 0 ? UnitIds.RifleSquad : UnitIds.CombatEngineer) : engineer ? UnitIds.CombatEngineer : UnitIds.RifleSquad;
             Vector3 position = target + (count == 1 ? Vector3.Zero : repeated ? new Vector3((i % columns - (columns - 1) * .5f) * 3.2f, 0, (i / columns - (count / columns - 1) * .5f) * 3.2f)
-                : new Vector3((i % 3 - 1) * 3.2f, 0, (i / 3 - 1) * 4));
+                : new Vector3((i % 4 - 1.5f) * 3.2f, 0, (i / 4 - 1.5f) * 4));
             if (!terrain.TrySampleHeight(position.X, position.Z, out float height)) throw new InvalidOperationException("Infantry reference lies outside terrain.");
             position.Y = height + .9f;
             InfantryAction action = repeated || load ? InfantryAction.Walk : (InfantryAction)i;
@@ -44,7 +44,8 @@ internal static class InfantrySkinReferenceScene
                 RenderMaterialHandle.Default, RenderVisibilityMask.World,
                 UnitFeature: new(family, UnitPresentationDamageState.Intact),
                 MechanicalPose: new MechanicalPose(true, 0, 0, 1.6, -1, 0, 0)
-                { Infantry = new(true, action, phase, action is InfantryAction.Idle or InfantryAction.Walk or InfantryAction.Run or InfantryAction.Aim or InfantryAction.Suppression) });
+                { Infantry = new(true, action, phase, action is InfantryAction.Idle or InfantryAction.Walk or InfantryAction.Run or InfantryAction.Aim or InfantryAction.Suppression or
+                    InfantryAction.Cover or InfantryAction.Pinned or InfantryAction.CrouchWalk) });
         }
         var snapshot = new PresentationSnapshot(new SimulationTick(VisualReferenceScene.FixedTick), TimeSpan.FromMilliseconds(50), 0, instances);
         string fingerprint = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new { kind, version = 1, phase, instances }, Options)));
