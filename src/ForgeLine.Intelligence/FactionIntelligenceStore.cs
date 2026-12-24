@@ -319,7 +319,7 @@ public sealed class FactionIntelligenceStore
     }
 
     public FactionIntelligenceSnapshot Capture(
-        FactionId faction, uint? excludedIdentityKey = null)
+        FactionId faction, Func<uint, bool>? isIdentityExcluded = null)
     {
         RequireFaction(faction);
 
@@ -349,7 +349,7 @@ public sealed class FactionIntelligenceStore
 
         IntelligenceContact[] contacts =
             state.Contacts.Values
-                .Where(contact => excludedIdentityKey is null || contact.IdentityKey != excludedIdentityKey.Value)
+                .Where(contact => isIdentityExcluded is null || !isIdentityExcluded(contact.IdentityKey))
                 .OrderBy(static contact => contact.ContactKey)
                 .Select(ToPublicContact)
                 .ToArray();

@@ -87,6 +87,8 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
     {
         _artilleryWeapons = artillery;
         _docking = docking;
+        _navigation = navigation;
+        _weapons = weapons;
         _buildings = buildings ??
             throw new ArgumentNullException(nameof(buildings));
         _units = units ??
@@ -399,6 +401,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             }
             else if (TryAttack(
                          context,
+                         controllerEntity,
                          controller,
                          owned,
                          intelligence,
@@ -506,7 +509,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         FactionId faction)
     {
         _intelligenceCaptures++;
-        return _intelligence.Capture(faction, excludedIdentityKey: BridgeCombat.IdentityKey);
+        return _intelligence.Capture(faction, IsIgnoredIdentity);
     }
 
     private SkirmishEconomyAssessment AssessEconomyMeasured(
@@ -1707,6 +1710,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
 
     private bool TryAttack(
         SimulationContext context,
+        EntityId controllerEntity,
         SkirmishOpponentController controller,
         OwnedState owned,
         FactionIntelligenceSnapshot intelligence,
@@ -1815,6 +1819,8 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             objective = SelectOffensiveWaypoint(controller, configuration.Aggression);
             return true;
         }
+
+        if (TryBreach(context, controllerEntity, controller, owned, attackers, configuration, out objective)) return true;
 
         IntelligenceContact? identified = null;
         EntityId identifiedTarget = EntityId.Invalid;

@@ -141,6 +141,36 @@ public sealed class FortificationTests
     }
 
     [Fact]
+    public void AnAttackerFindsTheWallThatClosesItsWay()
+    {
+        using var field = new Field();
+        Vector3 outside = field.Center + new Vector3(0, 0, 64);
+        // A chamber of one cell. The tank beside it is needed to build there.
+        EntityId crew = field.Unit(UnitIds.MainBattleTank, field.Center + new Vector3(30, 0, 8), Blue);
+        field.Entities.SetComponent(crew, new FirePolicyState(FirePolicy.HoldFire));
+        field.Run(1);
+        EntityId north = field.Build(BuildingIds.BarrierWall, field.Center + new Vector3(0, 0, 16));
+        EntityId east = field.Build(BuildingIds.BarrierWall, field.Center + new Vector3(8, 0, 8), BuildingOrientation.East);
+        EntityId other = field.Build(BuildingIds.BarrierWall, field.Center + new Vector3(-8, 0, 8), BuildingOrientation.East);
+        Vector3 inside = field.Center + new Vector3(0, 0, 8);
+        Assert.False(Breach(Red, outside, inside).IsValid);
+
+        EntityId south = field.Build(BuildingIds.BarrierWall, field.Center);
+        EntityId obstacle = Breach(Red, inside, field.Center + new Vector3(0, 0, 400));
+        Assert.Contains(obstacle, new[] { north, east, other, south });
+        // Nobody shoots at its own walls.
+        Assert.False(Breach(Blue, inside, field.Center + new Vector3(0, 0, 400)).IsValid);
+
+        EntityId Breach(PlayerId player, Vector3 from, Vector3 to)
+        {
+            bool found = FortificationBreachPlanner.TryFind(field.Entities, field.Match.Services.Navigation.World.Grid, player, from, to,
+                NavigationCapabilities.For(NavigationMovementClass.Tracked), out FortificationBreach breach);
+            Assert.Equal(found, breach.Obstacle.IsValid);
+            return breach.Obstacle;
+        }
+    }
+
+    [Fact]
     public void AWallAcrossARoadIsReported()
     {
         using var field = new Field();
@@ -181,8 +211,14 @@ public sealed class FortificationTests
         EntityId wall = field.Build(BuildingIds.BarrierWall, field.Center);
         field.Entities.DestroyEntity(field.Guard);
         EntityId tank = field.Unit(UnitIds.MainBattleTank, field.Center + new Vector3(0, 0, -60), Red);
+        EntityId second = field.Unit(UnitIds.MainBattleTank, field.Center + new Vector3(14, 0, -60), Red);
         field.Run(60);
         Assert.False(field.Entities.GetComponent<WeaponState>(tank).Target.IsValid);
+        // A group shares its targets, but it does not pick the wall either.
+        field.Submit(new AttackMoveCommand(Red, [tank, second], field.Center + new Vector3(8, 0, -40), field.Match.Simulation.CurrentTick));
+        field.Run(60);
+        Assert.False(field.Entities.GetComponent<WeaponState>(tank).Target.IsValid);
+        Assert.False(field.Entities.GetComponent<WeaponState>(second).Target.IsValid);
 
         field.Submit(new AttackCommand(Red, [tank], wall, field.Match.Simulation.CurrentTick));
         field.Run(400);

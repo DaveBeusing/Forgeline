@@ -413,6 +413,9 @@ public sealed class BuildingCommandProcessingSystem : ISimulationSystem
 
 public sealed class BuildingConstructionSystem : ISimulationSystem
 {
+    /// <summary>What a scout recognizes a finished building by.</summary>
+    public static uint IdentityKeyOf(BuildingId building) => 0x8000_0000u | checked((uint)building.Value);
+
     private readonly BuildingDefinitionCatalog _definitions;
     private readonly InventoryStore _inventories;
     private readonly SpatialGridIndex _spatialIndex;
@@ -797,7 +800,7 @@ public sealed class BuildingConstructionSystem : ISimulationSystem
             entity,
             new IntelligenceSignature(
                 owner,
-                0x8000_0000u | site.BuildingId.Value));
+                IdentityKeyOf(site.BuildingId)));
 
         if (definition.Capabilities.HasFlag(BuildingCapability.Processing))
         {

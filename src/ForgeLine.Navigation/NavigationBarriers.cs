@@ -32,6 +32,16 @@ public sealed class NavigationBarriers
             BlocksStep(new(from.X + stepX, from.Z), 0, stepZ) || BlocksStep(new(from.X, from.Z + stepZ), stepX, 0);
     }
 
+    /// <summary>Whether a wall closes a border. Every other wall blocks the cells that it covers.</summary>
+    public static bool StandsOnBorder(Vector2 origin, float cellSize, in AxisAlignedBounds wall)
+    {
+        Vector3 size = wall.Maximum - wall.Minimum;
+        float across = size.X >= size.Z ? wall.Center.Z - origin.Y : wall.Center.X - origin.X;
+        return MathF.Abs(across - BorderOf(across, cellSize) * cellSize) <= ToleranceMeters && MathF.Min(size.X, size.Z) < cellSize * 0.5f;
+    }
+
+    private static int BorderOf(float across, float cellSize) => (int)MathF.Round(across / cellSize);
+
     /// <param name="origin">The corner of the first cell.</param>
     /// <param name="width">Cells along X.</param>
     /// <param name="height">Cells along Z.</param>
@@ -51,8 +61,8 @@ public sealed class NavigationBarriers
             float across = alongX ? wall.Center.Z - origin.Y : wall.Center.X - origin.X;
             float start = alongX ? wall.Minimum.X - origin.X : wall.Minimum.Z - origin.Y;
             float end = alongX ? wall.Maximum.X - origin.X : wall.Maximum.Z - origin.Y;
-            int border = (int)MathF.Round(across / cellSize), rows = alongX ? height : width, columns = alongX ? width : height;
-            if (MathF.Abs(across - border * cellSize) > ToleranceMeters || MathF.Min(size.X, size.Z) >= cellSize * 0.5f)
+            int border = BorderOf(across, cellSize), rows = alongX ? height : width, columns = alongX ? width : height;
+            if (!StandsOnBorder(origin, cellSize, wall))
             {
                 misplaced?.Add(wall);
                 continue;
