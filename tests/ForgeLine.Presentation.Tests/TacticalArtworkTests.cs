@@ -37,15 +37,29 @@ public sealed class TacticalArtworkTests
         var layout=GameplayHudLayout.Create(width,height,dpi,scale);
         var rect=RtsMinimapInteractionLayout.GetMapRect(layout);
         var bounds=new AxisAlignedBounds(new(-500,0,-1000),new(500,20,1000));
-        Span<Vector2> points=stackalloc Vector2[4];
+        Span<Vector2> points=stackalloc Vector2[RtsMinimapCameraFootprint.MaximumCorners];
         foreach (float yaw in new[]{0f,MathF.PI/4,MathF.PI/2})
         {
             var camera=new RtsCamera(new RtsCameraSettings{InitialYawRadians=yaw});
-            Assert.True(RtsMinimapCameraFootprint.TryProject(camera,rect,bounds,width,height,points));
-            for(int i=0;i<4;i++) Assert.True(rect.Contains(points[i]));
+            int count=RtsMinimapCameraFootprint.Project(camera,rect,bounds,width,height,points);
+            Assert.InRange(count,3,8);
+            for(int i=0;i<count;i++) Assert.True(rect.Contains(points[i]));
             Assert.True(Vector2.DistanceSquared(points[0],points[1])>1);
-            Assert.True(Vector2.DistanceSquared(points[0],points[3])>1);
+            Assert.True(Vector2.DistanceSquared(points[0],points[count-1])>1);
         }
+    }
+    [Theory]
+    [InlineData(0f)] [InlineData(45f)] [InlineData(130f)]
+    public void CameraFootprintCoversTheWholeMapInTheOverview(float yaw)
+    {
+        var bounds=new AxisAlignedBounds(Vector3.Zero,new(3072,60,3072));
+        var camera=new RtsCamera(RtsVisualReference.CreateCameraSettings(new(400,0,1500)).WithOverviewOf(bounds) with {InitialYawRadians=yaw*MathF.PI/180});
+        camera.ApplyState(camera.CaptureState() with {Distance=camera.Settings.MaximumDistance});
+        Span<Vector2> points=stackalloc Vector2[RtsMinimapCameraFootprint.MaximumCorners];
+        int count=RtsMinimapCameraFootprint.Project(camera,new(100,200,300,200),bounds,1920,1080,points);
+        float area=0;
+        for(int i=0;i<count;i++) { var a=points[i]; var b=points[(i+1)%count]; area+=a.X*b.Y-a.Y*b.X; }
+        Assert.Equal(300*200,MathF.Abs(area)/2,300f);
     }
     [Fact]
     public void NativeWorldStatusRequiresCurrentOwnedSingleEntityFactsAndNeverAnAggregateOrForeignDetails()
