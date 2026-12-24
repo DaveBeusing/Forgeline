@@ -295,6 +295,18 @@ The order is in the combat ring (`K`, third page) and can get a key in the setti
 
 ![Aiming the area and the order after the click](evidence/suppressive-fire/aim-and-order.jpg)
 
+#### Effect on match pacing
+
+Computer against computer on Central Divide, validation profile, at most 80,000 ticks, before (0.1.566) and after suppressive fire:
+
+| Seed | Result before and after | Damage before and after |
+| --- | --- | ---: |
+| 2026 | no winner | 9,218 |
+| 2027 | player 1 wins at tick 45,877 | 3,405 |
+| 2028 | player 1 wins at tick 63,939 | 8,568 |
+
+All 50 recorded metrics are identical. A count of the first 40,000 ticks shows why: the opponents fire about 35 shots, some 10 of them hit infantry, and none lands near a second squad. These matches therefore say nothing about the balance of large infantry fights.
+
 ### Idle Infantry Takes Cover
 
 Infantry without an order runs into free [cover](CoverAndVisualOcclusion.md#infantry-cover-rule) nearby when it comes under fire. `InfantryCoverSystem` decides this in the simulation, so players and computer opponents follow the same rule.
