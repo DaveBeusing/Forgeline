@@ -48,9 +48,17 @@ Radar identification still requires its configured/technology-enabled identifica
 
 Terrain fog cells retain the existing explored/range-coverage semantics. A Visible terrain cell does not authorize an enemy entity: current Identified contact state remains the presentation/selection/direct-target gate. Hidden enemy health, inventory, readiness, cover occupancy and other private state are never added to these read models.
 
+## Smoke
+
+[Smoke clouds](CombatOrdersAndReadiness.md#smoke) act like authored screens that come and go. `SmokeScreenSet` holds the circles of the current tick. A sight line that touches one is blocked with `SmokeOccluded`, except within 32 m horizontally. Like a screen, a cloud has no height, does not affect radar detection and does not stop projectiles.
+
+A target behind new smoke is lost at the next scheduled scan of the observer. From then on it follows the rules for last known positions, so direct fire at it stops while coordinate artillery can still use the old position. The [sight preview](CameraAndInput.md) of a selected unit includes the visible smoke.
+
 ## Bounds and ordering
 
-A TacticalAreaSet copies, validates and ordinally sorts at most 32 unique areas. Bounds and multipliers are finite; multipliers lie between 0.5 and 1. Areas must fit the map. A direct infantry impact performs at most 32 area checks, and so does each infantry unit that nearby fire suppresses. Sight traces perform at most 32 screen checks and 64 interior terrain samples at nominal 8 m spacing. Longer terrain traces or missing samples do not grant visibility.
+A TacticalAreaSet copies, validates and ordinally sorts at most 32 unique areas. Bounds and multipliers are finite; multipliers lie between 0.5 and 1. Areas must fit the map. A direct infantry impact performs at most 32 area checks, and so does each infantry unit that nearby fire suppresses. Sight traces perform at most 32 screen checks, 64 smoke checks and 64 interior terrain samples at nominal 8 m spacing. Longer terrain traces or missing samples do not grant visibility.
+
+`SmokeSightBenchmarks` measures the most sight checks of one tick (2,048) in a Linux container. They take 3.2 ms without smoke and 3.7 ms with the maximum of 64 clouds.
 
 New trace work is capped at 2,048 attempts per simulation tick and 128 per sensor, shared with radar-identification checks. A deterministic rotating sensor-slot window divides admission across current visual/radar components; inactive or not-due slots can leave work unused. Spatial candidate starts rotate by scheduled scan ordinal and stable source index; the existing spatial query remains the broad phase and the retained bridge list contains at most 32 entries. There is no growing admission history or new persisted cursor. Index-free compositions retain the existing fallback candidate enumeration. Budget pressure may delay exact acquisition; exhaustion means no new identification, never proof that a location is clear.
 
@@ -67,8 +75,8 @@ Both registered maps use map revision 2 and artifact format 4. Existing terrain 
 
 Registered map SHA-256:
 
-- Central Divide: `d85f060127ec4ddae37483161c756d28de4268394cfc77eff30f3cf99cd138d4`
-- Split Basin: `738db40a45e7a4193a91c3dd28c1bcb0fbe2b784a24cf17bc757eb258b1656a7`
+- Central Divide: `29abf363eb13817109be7f07a2904b73c94ad047440bc712ce96e24c3a83fc5c`
+- Split Basin: `0d000c41986806db166a3688d8eb847e737a6a4cb051c34c0e204d49bb73d951`
 
 Artifact capture, reconstruction and authoring comparison include tactical areas and map revision. The runtime JSON, mandatory sidecars and registered identities change together. Format 3 and earlier compiled maps are explicitly rejected; no reader silently supplies tactical rules to an old registered artifact.
 

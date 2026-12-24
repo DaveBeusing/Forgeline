@@ -571,6 +571,7 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
         QueueProjectileVfx(
             context);
         QueuePooledVfx();
+        QueueSmokeScreens(context.Entities, context.Tick);
         int decalCount = _decals.CopyVisibleTo(_decalScratch, context.Tick, this);
 
         // This fresh array is transferred to the snapshot and never reused.
@@ -1660,6 +1661,21 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
                         CreateDirectionRotation(
                             direction),
                         definition.BaseScale)));
+        }
+    }
+
+    // The drawn cloud takes its place and size from the simulation, so it shows exactly what blocks the sight.
+    private void QueueSmokeScreens(EntityRegistry entities, SimulationTick tick)
+    {
+        foreach (EntityId entity in entities.Query<SmokeCloud>(QueryIterationOrder.StableByEntityIndex))
+        {
+            SmokeCloud cloud = entities.GetComponent<SmokeCloud>(entity);
+            float radius = cloud.RadiusAt(tick);
+            if (radius <= 0 || !IsPositionVisible(cloud.Center)) continue;
+            Vector3 position = cloud.Center;
+            if (_extraction is not null && _extraction.Scenario.Terrain.TrySampleHeight(position.X, position.Z, out float height)) position.Y = height;
+            QueueVfx(new QueuedVfxInstance(VfxEffectKind.SmokeScreen, new RenderTransform(position, Quaternion.Identity, new Vector3(radius)),
+                ((ulong)entity.Generation << 32) | entity.Index, entity.Generation, true, cloud.CreatedAt.Value));
         }
     }
 

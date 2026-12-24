@@ -158,6 +158,20 @@ public static class PlayerActionRequestDispatcher
                         observedTick);
                 return true;
 
+            case PlayerActionRequestKind.LaunchSmoke:
+                receipt = gateway.SubmitLaunchSmoke(player, request.TacticalEntities ?? [], observedTick);
+                return true;
+
+            case PlayerActionRequestKind.SubmitRetreat when request.Smoke:
+                receipt = gateway.SubmitRetreatWithSmoke(player, request.TacticalEntities ?? [], request.TacticalWorldTarget,
+                    observedTick, request.TacticalFormation);
+                return true;
+
+            case PlayerActionRequestKind.SubmitFireMissionCoordinate when request.Smoke:
+                receipt = gateway.SubmitSmokeMission(player, request.TacticalEntities ?? [], request.TacticalWorldTarget,
+                    request.TacticalRounds, observedTick);
+                return true;
+
             case PlayerActionRequestKind.UseCover:
             case PlayerActionRequestKind.StayInPlace:
                 receipt = gateway.SubmitCoverUse(player, request.TacticalEntities ?? [],

@@ -217,6 +217,10 @@ Maintenance is intentionally not part of the first battlefield supply implementa
 
 The current provider, priority, read-model, and inventory-backed transfer boundaries are designed so Maintenance can be added later without replacing Fuel/Ammunition logistics or introducing a second supply scheduler.
 
+## Smoke Charges
+
+Tanks and scouts carry 2 [smoke charges](CombatOrdersAndReadiness.md#smoke). After fuel and ammunition a provider refills one charge every 5 seconds and pays 4 ammunition from its own inventory for it. Without that ammunition the charge stays empty.
+
 ## Artillery Resupply
 
 Artillery uses the existing `AmmunitionState` inventory and is therefore a normal Battlefield Supply recipient. When an active fire mission cannot remove its configured Ammunition cost, the mission enters `NoAmmo` but remains valid. `BattlefieldSupplySystem` may replenish the artillery inventory in the normal Supply phase through a `SupplyProvider` or Supply Truck. The artillery system observes the replenished inventory on a subsequent Combat tick and continues the same mission until its requested round count completes. No artillery-specific ammunition pool or transfer path exists.

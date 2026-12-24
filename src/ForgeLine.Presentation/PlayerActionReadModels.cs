@@ -479,7 +479,9 @@ public sealed class PlayerTacticalActionReadModel
         EntityId retreatProvider = default,
         int firePolicyEligibleCount = 0,
         int suppressiveCount = 0,
-        int coverEligibleCount = 0)
+        int coverEligibleCount = 0,
+        int smokeLauncherCount = 0,
+        int smokeReadyCount = 0)
     {
         _selectedEntities =
             Array.AsReadOnly(
@@ -524,6 +526,8 @@ public sealed class PlayerTacticalActionReadModel
         FirePolicyEligibleCount = firePolicyEligibleCount;
         SuppressiveCount = suppressiveCount;
         CoverEligibleCount = coverEligibleCount;
+        SmokeLauncherCount = smokeLauncherCount;
+        SmokeReadyCount = smokeReadyCount;
         HasCommonOrder = hasCommonOrder;
         MixedOrderState = mixedOrderState;
         CurrentOrder = currentOrder;
@@ -538,13 +542,19 @@ public sealed class PlayerTacticalActionReadModel
     /// <summary>Selected infantry, which can look for cover by itself.</summary>
     public int CoverEligibleCount { get; }
 
+    public int SmokeLauncherCount { get; }
+
+    /// <summary>Selected vehicles with at least one smoke charge.</summary>
+    public int SmokeReadyCount { get; }
+
     /// <summary>Selected units that one item of the combat ring applies to.</summary>
     public int EligibleCount(int itemIndex) => itemIndex switch
     {
-        5 or 6 => Artillery.Count,
+        5 or 6 or 16 => Artillery.Count,
         8 or 9 or 10 => FirePolicyEligibleCount,
         11 => SuppressiveCount,
         12 or 13 => CoverEligibleCount,
+        14 => SmokeReadyCount,
         _ => CombatEligibleCount
     };
 
@@ -1091,6 +1101,8 @@ internal static partial class PlayerActionSnapshotFactory
         int repairing = 0;
         int suppressiveUnits = 0;
         int infantryUnits = 0;
+        int smokeLaunchers = 0;
+        int smokeReady = 0;
         bool observedRetreatRecovery = false;
         bool mixedRetreatRecovery = false;
         RetreatRecoveryReason retreatReason =
@@ -1131,6 +1143,11 @@ internal static partial class PlayerActionSnapshotFactory
             {
                 combatEligible.Add(entity);
                 if (entities.HasComponent<SuppressionProfile>(entity)) infantryUnits++;
+                if (entities.TryGetComponent(entity, out SmokeLauncher smoke))
+                {
+                    smokeLaunchers++;
+                    if (smoke.Charges > 0) smokeReady++;
+                }
                 if (entities.HasComponent<WeaponState>(entity) && entities.HasComponent<FirePolicyState>(entity) &&
                     (!entities.TryGetComponent(entity, out HealthState policyHealth) || !policyHealth.IsDepleted)) firePolicyEligible++;
                 if (entities.TryGetComponent(entity, out WeaponState armed) &&
@@ -1397,7 +1414,9 @@ internal static partial class PlayerActionSnapshotFactory
                 : EntityId.Invalid,
             firePolicyEligible,
             suppressiveUnits,
-            infantryUnits);
+            infantryUnits,
+            smokeLaunchers,
+            smokeReady);
     }
 
     private static PlayerLogisticsActionReadModel? CaptureLogistics(

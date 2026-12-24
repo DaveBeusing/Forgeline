@@ -1583,7 +1583,8 @@ internal sealed class ClientApplication
                     renderHost.LatestQualification?.QualityProfile.Active ?? RenderQuality.Low),
                 presentationActive: window.IsFocused && !window.IsMinimized &&
                     !simulationPaused && !modalFrame,
-                ringBounds: actionPanel.PresentedRingBounds);
+                ringBounds: actionPanel.PresentedRingBounds,
+                smokeTargeting: tacticalTargetingController.IsSmoke);
             hudInteraction.CapturePointer(
                 minimapInteraction.PointerCaptured);
 
@@ -1910,6 +1911,7 @@ internal sealed class ClientApplication
                 (inputState.IsKeyDown(PlatformKey.LeftShift) || inputState.IsKeyDown(PlatformKey.RightShift)) &&
                 RtsTacticalTargetingController.TryResolveTerrainTarget(camera, terrainWorld, inputState.PointerPosition,
                     window.ClientSize.Width, window.ClientSize.Height, out sightPointer);
+            if (sightHeld) sightPreview.SetSmoke(currentSnapshot);
             bool sightChanged = sightPreview.Update(sightHeld, selectedSight, sightAtPointer ? sightPointer : null);
 
             Vector3? moveTarget = null;
@@ -2662,6 +2664,7 @@ internal sealed class ClientApplication
             if (tacticalTargeting.Mode == TacticalTargetingMode.SuppressArea)
                 SuppressedAreaOverlay.DrawPreview(gameplayDraw, terrain, tacticalTargeting.PointerWorldTarget);
         }
+        SmokeScreenOverlay.Draw(gameplayDraw, terrain, renderWorld.CurrentSnapshot);
         SuppressedAreaOverlay.DrawOrders(gameplayDraw, terrain, renderWorld.CurrentSnapshot,
             selectionController.Selection.Entities);
 

@@ -19,7 +19,8 @@ public sealed class ArtilleryWeaponDefinition
         float projectileSpeedMetersPerSecond,
         float apexHeightMeters,
         float dispersionRadiusMeters = 0.0f,
-        WeaponEffectiveness? effectiveness = null)
+        WeaponEffectiveness? effectiveness = null,
+        float smokeRadiusMeters = 0.0f)
     {
         if (!id.IsSpecified)
         {
@@ -81,6 +82,10 @@ public sealed class ArtilleryWeaponDefinition
             throw new ArgumentOutOfRangeException(nameof(dispersionRadiusMeters));
         }
 
+        if (!float.IsFinite(smokeRadiusMeters) || smokeRadiusMeters is < 0.0f or > 32.0f)
+            throw new ArgumentOutOfRangeException(nameof(smokeRadiusMeters));
+
+        SmokeRadiusMeters = smokeRadiusMeters;
         Id = id;
         MinimumRangeMeters = minimumRangeMeters;
         MaximumRangeMeters = maximumRangeMeters;
@@ -121,6 +126,9 @@ public sealed class ArtilleryWeaponDefinition
     public float DispersionRadiusMeters { get; }
 
     public WeaponEffectiveness Effectiveness { get; }
+
+    /// <summary>Radius of the cloud of a smoke round. 0 means that the weapon has no smoke rounds.</summary>
+    public float SmokeRadiusMeters { get; }
 
     public bool IsInRange(Vector3 source, Vector3 target)
     {
@@ -290,6 +298,9 @@ public readonly record struct IndirectFireProjectileState
     public DamagePayload Damage { get; init; }
 
     public bool HasImpacted { get; init; }
+
+    /// <summary>Radius of the smoke that the round leaves instead of doing damage. 0 for an explosive round.</summary>
+    public float SmokeRadiusMeters { get; init; }
 
     private static bool IsFinite(Vector3 value) =>
         float.IsFinite(value.X) &&

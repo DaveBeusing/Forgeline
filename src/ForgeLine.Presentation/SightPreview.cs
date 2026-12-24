@@ -60,6 +60,10 @@ public sealed class SightPreview
     private static readonly EntityId Shooter = new(1, 1), Target = new(2, 1);
     private readonly ITerrainQuery _terrain;
     private readonly VisualOcclusionPolicy _sight;
+    private readonly SmokeScreenSet _smoke = new();
+    private readonly List<Vector4> _clouds = [];
+    private ulong _smokeTick;
+    private bool _smokeChanged;
     private readonly TerrainLineOfFirePolicy _fire;
     private Job? _job;
     private SelectedSightSnapshot? _profile;
@@ -67,12 +71,35 @@ public sealed class SightPreview
     public SightPreview(ITerrainQuery terrain, TacticalAreaSet areas)
     {
         _terrain = terrain ?? throw new ArgumentNullException(nameof(terrain));
-        _sight = new(terrain, areas);
+        _sight = new(terrain, areas, _smoke);
         _fire = new(terrain);
     }
 
     public SightPreviewSurface? Surface { get; private set; }
     public bool IsVisible => _profile is not null;
+
+    /// <summary>Takes the smoke that the player sees. Growing or shrinking by less than 2 m keeps the current picture.</summary>
+    public void SetSmoke(PresentationSnapshot? snapshot)
+    {
+        if (snapshot is null || snapshot.Tick.Value == _smokeTick) return;
+        _smokeTick = snapshot.Tick.Value;
+        int count = 0;
+        bool changed = false;
+        foreach (RenderInstance instance in snapshot.Instances)
+        {
+            if (instance.VfxFeature.Kind != VfxEffectKind.SmokeScreen || count == SmokeScreenSet.MaximumClouds) continue;
+            var cloud = new Vector4(instance.Transform.Position, instance.Transform.Scale.X);
+            if (count == _clouds.Count) { _clouds.Add(cloud); changed = true; }
+            else if (Vector4.DistanceSquared(_clouds[count], cloud) >= 4) { _clouds[count] = cloud; changed = true; }
+            count++;
+        }
+        if (count < _clouds.Count) { _clouds.RemoveRange(count, _clouds.Count - count); changed = true; }
+        if (!changed) return;
+        _smokeChanged = true;
+        _job = null;
+        _smoke.Clear();
+        foreach (Vector4 cloud in _clouds) _smoke.TryAdd(new(cloud.X, cloud.Y, cloud.Z), cloud.W);
+    }
 
     /// <summary>Continues the preview. Returns whether the picture changed.</summary>
     public bool Update(bool held, SelectedSightSnapshot? unit, Vector3? groundTarget)
@@ -92,8 +119,11 @@ public sealed class SightPreview
         _profile = unit;
         Center = source;
         if (reach <= 0) return changed;
-        if (_job is null && (Surface is null || Vector3.DistanceSquared(Surface.Source, source) > RestartDistanceMeters * RestartDistanceMeters))
+        if (_job is null && (Surface is null || _smokeChanged || Vector3.DistanceSquared(Surface.Source, source) > RestartDistanceMeters * RestartDistanceMeters))
+        {
             _job = new(source, unit.VisualRangeMeters, unit.WeaponRangeMeters, reach);
+            _smokeChanged = false;
+        }
         if (_job is null) return changed;
         Continue(_job);
         if (_job.Next < SightPreviewSurface.Rays * SightPreviewSurface.Rings) return changed;

@@ -29,11 +29,29 @@ internal readonly record struct ParticleLayer(ParticleEmitterDescriptor Descript
     /// <summary>Brightness of the ground color that replaces the tint: fresh earth is darker, dry dust lighter. 0 keeps the tint.</summary>
     internal float GroundGain { get; init; }
 
+    /// <summary>Particles stand spread over the size of the instance, which is a radius in meters, instead of leaving its middle.</summary>
+    internal bool FillsRadius { get; init; }
+
     /// <summary>Height of the cloud that casts this ground shadow, in meters.</summary>
     internal float CloudHeightMeters { get; init; }
 
     // A steady light breeze in meters per second. It is only visual and does not come from the simulation.
     private static readonly Vector3 Wind = new(3.2f, 0, 1.4f);
+
+    /// <summary>First drawn radius of a puff against the radius of the cloud. It doubles until the puff fades.</summary>
+    internal const float PuffShare = .32f;
+
+    /// <summary>
+    /// Place of a puff in a cloud. The puffs spread evenly, and each starts within the radius on the ground.
+    /// What grows beyond it is only the fading rim.
+    /// </summary>
+    internal static Vector3 PuffOffset(int puff, int count, float radius)
+    {
+        const float goldenAngle = 2.3999632f;
+        float distance = radius * (1 - PuffShare) * MathF.Sqrt((puff + .5f) / count);
+        (float sin, float cos) = MathF.SinCos(puff * goldenAngle);
+        return new(cos * distance, radius * PuffShare * .9f, sin * distance);
+    }
 
     internal float EndSeconds => DelaySeconds + StaggerSeconds * (Descriptor.Count - 1) + Descriptor.LifetimeSeconds;
 
@@ -123,6 +141,9 @@ internal static class ParticleEffectLayers
                     Debris(18, 2.4f, .6f, 21),
                     Shadow(16, 14, .45f, 16)
                 ];
+            // Smoke screen: puffs that stand inside the simulated radius.
+            case VfxEffectKind.SmokeScreen:
+                return [new(Part(ParticleVisualKind.Smoke, 22, 5, 4, .2f, 0), new(.62f, .63f, .62f, .85f)) { FillsRadius = true, MaximumHeightShare = .5f }];
             // Smoke that stays above wrecks and burning buildings.
             case VfxEffectKind.PersistentHeavySmoke:
                 return Column(12, 6, 1.5f, 3.2f, new(.055f, .052f, .05f, .7f), 6, 8, .26f);

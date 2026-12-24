@@ -941,6 +941,40 @@ public sealed class PlayerCommandGateway : ISimulationTickObserver
                 _intelligence!, _weapons!, _artilleryWeapons!));
     }
 
+    public PlayerCommandSubmissionReceipt SubmitLaunchSmoke(PlayerId issuer, ReadOnlySpan<EntityId> units, SimulationTick observedTick)
+    {
+        if (units.Length is < 1 or > 1024)
+            return new(SessionId, PlayerCommandCorrelationId.None, PlayerCommandKind.Tactical,
+                SimulationCommandSource.None, observedTick, observedTick, 0, false, PlayerCommandSubmissionFailure.BoundaryFull);
+        RequireTacticalServices();
+        return SubmitTacticalAction(PlayerCommandKind.Tactical, issuer, observedTick,
+            PlayerTacticalActionCommand.LaunchSmoke(issuer, units, observedTick, _intelligence!, _weapons!, _artilleryWeapons!));
+    }
+
+    public PlayerCommandSubmissionReceipt SubmitRetreatWithSmoke(PlayerId issuer, ReadOnlySpan<EntityId> units,
+        Vector3 destination, SimulationTick observedTick, FormationTemplate formation)
+    {
+        if (units.Length is < 1 or > 1024)
+            return new(SessionId, PlayerCommandCorrelationId.None, PlayerCommandKind.Tactical,
+                SimulationCommandSource.None, observedTick, observedTick, 0, false, PlayerCommandSubmissionFailure.BoundaryFull);
+        RequireTacticalServices();
+        return SubmitTacticalAction(PlayerCommandKind.Tactical, issuer, observedTick,
+            PlayerTacticalActionCommand.RetreatWithSmoke(issuer, units, destination, observedTick, formation,
+                _intelligence!, _weapons!, _artilleryWeapons!));
+    }
+
+    public PlayerCommandSubmissionReceipt SubmitSmokeMission(PlayerId issuer, ReadOnlySpan<EntityId> artillery,
+        Vector3 coordinate, int requestedRounds, SimulationTick observedTick)
+    {
+        if (artillery.Length is < 1 or > 1024)
+            return new(SessionId, PlayerCommandCorrelationId.None, PlayerCommandKind.Artillery,
+                SimulationCommandSource.None, observedTick, observedTick, 0, false, PlayerCommandSubmissionFailure.BoundaryFull);
+        RequireTacticalServices();
+        return SubmitTacticalAction(PlayerCommandKind.Artillery, issuer, observedTick,
+            PlayerTacticalActionCommand.FireSmokeMission(issuer, artillery, coordinate, requestedRounds, observedTick,
+                _intelligence!, _weapons!, _artilleryWeapons!));
+    }
+
     public PlayerCommandSubmissionReceipt SubmitCoverUse(PlayerId issuer, ReadOnlySpan<EntityId> units,
         bool useCover, SimulationTick observedTick)
     {

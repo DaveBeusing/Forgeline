@@ -13,7 +13,7 @@ public sealed class CompiledScenarioTests
         using var runtime = MatchRuntime.Create(CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Validation, 2026, enableDebugCapture: true), TestContext.Current.CancellationToken);
         Assert.Equal(ScenarioRegistry.CentralDivideDescriptor.Identity, runtime.RuntimeSettings.Composition.Identity);
         BattlefieldMapArtifact.Capture(CentralDivideBattlefield.Create()).ValidateMatches(runtime.Battlefield);
-        Assert.Equal(22, MatchAuthoritativeSnapshot.CurrentSchemaVersion);
+        Assert.Equal(23, MatchAuthoritativeSnapshot.CurrentSchemaVersion);
         using var independent = MatchRuntime.Create(CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Validation, 2026, enableDebugCapture: true), TestContext.Current.CancellationToken);
         string initial = MatchAuthoritativeSnapshot.Capture(runtime).ComputeSha256();
         Assert.Equal(initial, MatchAuthoritativeSnapshot.Capture(independent).ComputeSha256());
@@ -23,9 +23,9 @@ public sealed class CompiledScenarioTests
         Assert.Equal(afterTwenty, MatchAuthoritativeSnapshot.Capture(independent).ComputeSha256());
         Assert.NotEqual("E8A27383CE21EFE848672254CAA4D2E1F7ECD9912E59F174C6762E9884E0324C", initial);
         Assert.NotEqual("14D58A81A68CC2437CA714001BB323859E04A9F4D759D77BBF16F614A2606E99", afterTwenty);
-        // Schema 22: independently captured with the same Validation recipe and no presentation observer.
-        Assert.True(initial == "62090D41ACBD4658D524C9A8367EFBF429B4A4E2EE0CA894058BDF4CD0CBFA86" &&
-            afterTwenty == "66FAFD45FFD532367B1CE56C5DCD47EC1653888A1EB85A4E8F4DECEFC76A9381",
+        // Schema 23: independently captured with the same Validation recipe and no presentation observer.
+        Assert.True(initial == "B562DC503FE79A74A1C503BA92DA3881FF0E9B01B24DDE0300C23ACA9E209C27" &&
+            afterTwenty == "CEAF4ADC72338459408E70F7C64326F9AA77B2A41BB02CE954E929CE110B456E",
             $"Unexpected checksums {initial} and {afterTwenty}.");
         var report = BattlefieldOperationalGeographyValidator.Validate(runtime.Battlefield, runtime.Terrain,
             new NavigationGridSettings { CellSizeMeters = 16, StaticObstacleClearanceMeters = 0.5f },

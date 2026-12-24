@@ -22,6 +22,7 @@
 - [Unit Readiness](#unit-readiness)
 - [Group Readiness](#group-readiness)
 - [Suppression and Recovery](#suppression-and-recovery)
+  - [Smoke](#smoke)
 - [Read Models and Diagnostics](#read-models-and-diagnostics)
 - [Tactical Test Opponent](#tactical-test-opponent)
 - [Development Battle](#development-battle)
@@ -325,6 +326,29 @@ The current maps have few cover areas, so most fights happen too far away from o
 ![A squad is ordered out of cover and runs back on its own](evidence/infantry-cover/returns-to-cover.jpg)
 
 In this test scene the selected squad gets a move order into the open (left). It counts as under fire there and runs back into cover (right).
+
+### Smoke
+
+Smoke blocks sight for a short time. It does not stop shots, movement or radar. `SmokeSystem` owns the clouds in the simulation, and the [sight checks](CoverAndVisualOcclusion.md#smoke) and the picture both read the same circles.
+
+| Source | Clouds | Radius | Place | Duration |
+| --- | ---: | ---: | --- | ---: |
+| Launcher of tanks and scouts, one charge | 3 | 10 m | wall 26 m in front of the vehicle | 20 s |
+| Artillery smoke round | 1 per round | 16 m | impact | 30 s |
+
+![A tank launched a wall of three smoke clouds](evidence/smoke/smoke-wall.jpg)
+
+A cloud grows for 2 seconds and shrinks for the last 3. All sides see and are blocked by the same smoke.
+
+The combat ring has three orders for it (`K`, fourth and fifth page):
+
+- `LAUNCH SMOKE` puts the wall toward the nearest known enemy within 300 m, otherwise straight ahead. The current order of the vehicle continues.
+- `RETREAT WITH SMOKE` launches in the same way and retreats to the chosen place. Selected units without a charge just retreat.
+- `SMOKE FIRE MISSION` is an artillery mission whose rounds make smoke instead of damage. It costs the normal ammunition.
+
+A vehicle carries 2 charges. Vehicles closer than 10 m to a wall of the same tick share it and keep their charge. A [supply provider](BattlefieldSupply.md#smoke-charges) refills them. At most 64 clouds exist at once; a new one then replaces the cloud that would end first.
+
+The computer opponents do not use smoke yet.
 
 `RepairRecoverySystem` runs in the Supply phase after damage resolution. Owned damaged units inside an owned `RepairProvider` radius consume physical Steel from that provider's authoritative inventory and restore bounded Health. Command Cores and completed Supply Depots are the first recovery providers. Repair never creates material implicitly: a provider can restore Health only from Steel that physically exists in its inventory, so recovery remains coupled to the existing production/logistics economy without adding automatic high-priority transport demand.
 

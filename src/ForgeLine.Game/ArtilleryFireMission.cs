@@ -91,6 +91,9 @@ public readonly record struct FireMissionRequest
 
     public SimulationTick SubmittedAtTick { get; }
 
+    /// <summary>Fires smoke rounds, which do no damage.</summary>
+    public bool Smoke { get; init; }
+
     private static bool IsFinite(Vector3 value) =>
         float.IsFinite(value.X) &&
         float.IsFinite(value.Y) &&
@@ -106,7 +109,10 @@ public readonly record struct FireMissionState(
     SimulationTick OrderedAtTick,
     SimulationTick TargetInformationTick,
     SimulationTick AcquisitionCompleteTick,
-    SimulationTick NextFireTick);
+    SimulationTick NextFireTick)
+{
+    public bool Smoke { get; init; }
+}
 
 public sealed class FireMissionCommand : ISimulationCommand
 {
@@ -174,6 +180,9 @@ public sealed class FireMissionCommand : ISimulationCommand
 
     public SimulationTick SubmittedAtTick { get; }
 
+    /// <summary>Fires smoke rounds, which do no damage.</summary>
+    public bool Smoke { get; init; }
+
     public ReadOnlySpan<EntityId> Artillery => _artillery;
 
     public int AcceptedTargetCount { get; private set; }
@@ -216,7 +225,7 @@ public sealed class FireMissionCommand : ISimulationCommand
                         Issuer,
                         TargetCoordinate,
                         RequestedRounds,
-                        SubmittedAtTick);
+                        SubmittedAtTick) { Smoke = Smoke };
 
             if (context.Entities.HasComponent<FireMissionRequest>(entity))
             {
