@@ -37,6 +37,24 @@ public sealed class CameraFocusInteractionTests
     }
 
     [Fact]
+    public void HomeEasesASmoothCameraToTheCoreInsteadOfJumping()
+    {
+        var core = Instance(1, new(90, 2, 40), BuildingIds.CommandCore);
+        var camera = new RtsCamera(new RtsCameraSettings
+        {
+            SmoothingTimeSeconds = RtsVisualReference.GameplaySmoothingTimeSeconds
+        });
+        Vector3 start = camera.Target;
+        var input = new InputState();
+        Tap(input, PlatformKey.Home);
+        Assert.True(new RtsCameraFocusController(new PlayerId(1)).Update(
+            input, Snapshot(core), camera, new SelectionSet(), false, default));
+        Assert.Equal(start, camera.Target);
+        for (int frame = 0; frame < 60; frame++) camera.Update(default, 1f / 60, 1600, 900);
+        Assert.Equal(core.Transform.Position, camera.Target);
+    }
+
+    [Fact]
     public void BlockedOrCustomBoundHomeCannotFocusOrLeakAfterUnblocking()
     {
         var input = new InputState();

@@ -41,7 +41,7 @@ Labels and descriptions live in `ForgeLine.UI/GraphicsSettingsText.resx`; the ne
 | UI scale | Frontend preview; Pause Settings applies to the current match on Apply |
 | Window size / windowed or borderless | Immediate unsaved trial, then explicit Keep |
 | Graphics features / preset | Next session or match, after retiring the previous renderer resources |
-| Camera pan speed / edge scroll, guide, UI feedback | Immediate on Apply, including during a paused match |
+| Camera pan speed / edge scroll / zoom to cursor / smooth camera, guide, UI feedback | Immediate on Apply, including during a paused match |
 | Key bindings | Saved for the next match |
 
 Pause → Settings keeps the current match paused while editing. Back returns to Pause; Resume continues the same match. Graphics and binding rows explicitly apply next match.

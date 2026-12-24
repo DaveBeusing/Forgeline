@@ -53,6 +53,14 @@ internal sealed record ClientUserSettings
 
     public float CameraPanSpeedMultiplier { get; init; } = 1.0f;
 
+    public bool ZoomToPointerEnabled { get; init; } = true;
+
+    public bool CameraSmoothingEnabled { get; init; } = true;
+
+    [JsonIgnore]
+    public float CameraSmoothingTimeSeconds => CameraSmoothingEnabled && !ReducedUiMotion
+        ? RtsVisualReference.GameplaySmoothingTimeSeconds : 0.0f;
+
     public float SceneExposure { get; init; } =
         SceneLightingSettings.Default.Exposure;
 
@@ -148,7 +156,9 @@ internal sealed record ClientUserSettings
             BasePanSpeedUnitsPerSecond =
                 42.0f *
                 CameraPanSpeedMultiplier,
-            EdgeScrollEnabled = EdgeScrollEnabled
+            EdgeScrollEnabled = EdgeScrollEnabled,
+            ZoomToPointerEnabled = ZoomToPointerEnabled,
+            SmoothingTimeSeconds = CameraSmoothingTimeSeconds
         };
 
     private static void ValidateBindings(

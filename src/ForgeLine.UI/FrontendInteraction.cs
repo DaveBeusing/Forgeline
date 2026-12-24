@@ -19,7 +19,8 @@ public enum FrontendSettingsField : byte
     ResolutionScale = 9, Antialiasing = 10, Shadows = 11, Textures = 12, ObjectDetail = 13,
     SurfaceDetail = 14, VegetationMotion = 15, Atmosphere = 16, Particles = 17, ReducedUiMotion = 18, UiSoundEnabled = 19, UiSoundVolume = 20,
     WorldSoundEnabled = 21, MasterSoundVolume = 22, WorldSoundVolume = 23, AlertSoundVolume = 24, AmbienceSoundVolume = 25, TooltipDelay = 26, TooltipTextSize = 27,
-    DisplayPreset = 28, HighContrast = 29, TeamPalette = 30, ResetAccessibility = 31, NotificationMode = 32, InformationalAlerts = 33
+    DisplayPreset = 28, HighContrast = 29, TeamPalette = 30, ResetAccessibility = 31, NotificationMode = 32, InformationalAlerts = 33,
+    ZoomToPointer = 34, CameraSmoothing = 35
 }
 
 public enum FrontendSettingsSection : byte { General, Graphics, Audio, Bindings }
@@ -29,7 +30,8 @@ public sealed class SettingsInteractionModel
     private static readonly FrontendSettingsField[][] s_sections =
     [
         [FrontendSettingsField.OutputResolution, FrontendSettingsField.BorderlessFullscreen, FrontendSettingsField.UiScale,
-         FrontendSettingsField.EdgeScroll, FrontendSettingsField.CameraSpeed, FrontendSettingsField.Onboarding, FrontendSettingsField.ReducedUiMotion,
+         FrontendSettingsField.EdgeScroll, FrontendSettingsField.CameraSpeed, FrontendSettingsField.ZoomToPointer, FrontendSettingsField.CameraSmoothing,
+         FrontendSettingsField.Onboarding, FrontendSettingsField.ReducedUiMotion,
          FrontendSettingsField.TooltipDelay, FrontendSettingsField.TooltipTextSize,
          FrontendSettingsField.DisplayPreset, FrontendSettingsField.HighContrast, FrontendSettingsField.TeamPalette, FrontendSettingsField.ResetAccessibility, FrontendSettingsField.NotificationMode, FrontendSettingsField.InformationalAlerts],
         [FrontendSettingsField.RenderQuality, FrontendSettingsField.ResolutionScale, FrontendSettingsField.Antialiasing,
@@ -168,6 +170,10 @@ public sealed class SettingsInteractionModel
                         .5f,
                         2.5f));
                 break;
+            case FrontendSettingsField.ZoomToPointer:
+                model.SetCameraMotion(!settings.ZoomToPointerEnabled, settings.CameraSmoothingEnabled); break;
+            case FrontendSettingsField.CameraSmoothing:
+                model.SetCameraMotion(settings.ZoomToPointerEnabled, !settings.CameraSmoothingEnabled); break;
             case FrontendSettingsField.BindingAction:
                 BindingAction = (GameplayAction)(((int)BindingAction + Math.Sign(direction) + GameplayBindingRegistry.Definitions.Count) % GameplayBindingRegistry.Definitions.Count);
                 _candidate = null;

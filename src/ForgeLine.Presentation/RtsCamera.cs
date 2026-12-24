@@ -20,6 +20,14 @@ public sealed class RtsCamera
     private bool _hasPointerPosition;
     private Vector2 _pointerPosition;
 
+    // Input changes these goals; the public properties are the displayed camera that
+    // rendering, picking and placement use. Without smoothing both are always equal.
+    private Vector3 _goalTarget;
+    private float _goalYaw;
+    private float _goalPitch;
+    private float _goalDistance;
+    private bool _gliding;
+
     public RtsCamera(RtsCameraSettings? settings = null)
     {
         _settings = settings ?? new RtsCameraSettings();
@@ -35,16 +43,20 @@ public sealed class RtsCamera
             _settings.InitialDistance,
             _settings.MinimumDistance,
             _settings.MaximumDistance);
+        AdoptDisplayedState();
     }
 
     public RtsCameraSettings Settings => _settings;
 
-    public void ConfigureControls(bool edgeScrollEnabled, float panSpeedMultiplier)
+    public void ConfigureControls(bool edgeScrollEnabled, float panSpeedMultiplier,
+        bool zoomToPointerEnabled, float smoothingTimeSeconds)
     {
         var settings = _settings with { EdgeScrollEnabled = edgeScrollEnabled,
-            BasePanSpeedUnitsPerSecond = 42 * panSpeedMultiplier };
+            BasePanSpeedUnitsPerSecond = 42 * panSpeedMultiplier,
+            ZoomToPointerEnabled = zoomToPointerEnabled, SmoothingTimeSeconds = smoothingTimeSeconds };
         settings.Validate();
         _settings = settings;
+        if (smoothingTimeSeconds <= 0.0f) Settle();
     }
 
     public Vector3 Target { get; private set; }
@@ -57,11 +69,9 @@ public sealed class RtsCamera
 
     public Vector3 Position => Target - GetViewForward() * Distance;
 
-    public Vector3 GroundForward =>
-        Vector3.Normalize(new Vector3(MathF.Sin(YawRadians), 0.0f, MathF.Cos(YawRadians)));
+    public Vector3 GroundForward => GetGroundForward(YawRadians);
 
-    public Vector3 GroundRight =>
-        Vector3.Normalize(Vector3.Cross(GroundForward, Vector3.UnitY));
+    public Vector3 GroundRight => GetGroundRight(YawRadians);
 
     public void Update(
         RtsCameraInputFrame input,
@@ -82,10 +92,35 @@ public sealed class RtsCamera
             _pointerPosition = input.PointerPosition;
         }
 
+        bool smooth = _settings.SmoothingTimeSeconds > 0.0f;
+        Vector2 pan = input.Pan;
+        if (_settings.EdgeScrollEnabled &&
+            input.HasPointerPosition &&
+            IsInsideViewport(input.PointerPosition, viewportWidth, viewportHeight))
+        {
+            pan += GetEdgeScroll(
+                input.PointerPosition,
+                viewportWidth,
+                viewportHeight) *
+                _settings.EdgeScrollSpeedMultiplier;
+        }
+
+        bool dragged = input.DragPan && input.PointerDelta != Vector2.Zero;
+        if (_gliding &&
+            (pan != Vector2.Zero || dragged || input.Rotation != 0.0f ||
+             input.Pitch != 0.0f || input.ZoomSteps != 0.0f))
+        {
+            // Manual input takes over from where the camera is, not from the focus destination.
+            _gliding = false;
+            _goalTarget = Target;
+        }
+
+        float startYaw = _goalYaw;
+        float startPitch = _goalPitch;
         if (input.Rotation != 0.0f && deltaSeconds > 0.0f)
         {
-            YawRadians = NormalizeAngle(
-                YawRadians +
+            _goalYaw = NormalizeAngle(
+                _goalYaw +
                 input.Rotation *
                 _settings.RotationSpeedRadiansPerSecond *
                 deltaSeconds);
@@ -93,8 +128,8 @@ public sealed class RtsCamera
 
         if (input.Pitch != 0.0f && deltaSeconds > 0.0f)
         {
-            PitchRadians = Math.Clamp(
-                PitchRadians +
+            _goalPitch = Math.Clamp(
+                _goalPitch +
                 input.Pitch *
                 _settings.PitchSpeedRadiansPerSecond *
                 deltaSeconds,
@@ -109,26 +144,25 @@ public sealed class RtsCamera
                 throw new ArgumentOutOfRangeException(nameof(input));
             }
 
-            float zoomedDistance =
-                Distance * MathF.Pow(_settings.ZoomFactorPerStep, input.ZoomSteps);
-            Distance = Math.Clamp(
-                zoomedDistance,
+            float previousDistance = _goalDistance;
+            _goalDistance = Math.Clamp(
+                previousDistance * MathF.Pow(_settings.ZoomFactorPerStep, input.ZoomSteps),
                 _settings.MinimumDistance,
                 _settings.MaximumDistance);
+
+            if (_settings.ZoomToPointerEnabled && input.HasPointerPosition)
+            {
+                // The pointed ground point is Target + offset * Distance. Easing target and
+                // distance with the same factor therefore keeps it fixed on every frame.
+                _goalTarget += GetPointerGroundOffset(
+                    input.PointerPosition,
+                    viewportWidth,
+                    viewportHeight) * (previousDistance - _goalDistance);
+            }
         }
 
-        Vector2 pan = input.Pan;
-        if (_settings.EdgeScrollEnabled &&
-            input.HasPointerPosition &&
-            IsInsideViewport(input.PointerPosition, viewportWidth, viewportHeight))
-        {
-            pan += GetEdgeScroll(
-                input.PointerPosition,
-                viewportWidth,
-                viewportHeight) *
-                _settings.EdgeScrollSpeedMultiplier;
-        }
-
+        // Discrete zoom changes the goal at once; panning moves it evenly over the frame.
+        Vector3 startTarget = _goalTarget;
         if (pan != Vector2.Zero && deltaSeconds > 0.0f)
         {
             if (pan.LengthSquared() > 1.0f)
@@ -136,22 +170,40 @@ public sealed class RtsCamera
                 pan = Vector2.Normalize(pan);
             }
 
-            float panSpeed = _settings.BasePanSpeedUnitsPerSecond * GetZoomScale();
-            Target +=
-                (GroundRight * pan.X + GroundForward * pan.Y) *
+            float panSpeed = _settings.BasePanSpeedUnitsPerSecond * GetZoomScale(_goalDistance);
+            _goalTarget +=
+                (GetGroundRight(_goalYaw) * pan.X + GetGroundForward(_goalYaw) * pan.Y) *
                 panSpeed *
                 deltaSeconds;
         }
 
-        if (input.DragPan && input.PointerDelta != Vector2.Zero)
+        Vector3 drag = Vector3.Zero;
+        if (dragged)
         {
             float dragScale =
                 _settings.DragPanUnitsPerPixelAtReferenceDistance *
-                GetZoomScale();
+                GetZoomScale(_goalDistance);
 
-            Target +=
-                -GroundRight * input.PointerDelta.X * dragScale +
-                GroundForward * input.PointerDelta.Y * dragScale;
+            drag =
+                -GetGroundRight(_goalYaw) * input.PointerDelta.X * dragScale +
+                GetGroundForward(_goalYaw) * input.PointerDelta.Y * dragScale;
+        }
+
+        if (smooth)
+        {
+            Ease(startTarget, startYaw, startPitch, deltaSeconds);
+        }
+
+        // Dragging holds the ground, so it never lags behind the pointer.
+        _goalTarget += drag;
+        if (smooth)
+        {
+            Target += drag;
+            SettleWhenClose();
+        }
+        else
+        {
+            Settle();
         }
     }
 
@@ -252,18 +304,32 @@ public sealed class RtsCamera
         return new ScreenProjection(screen, ndc.Z, visible);
     }
 
+    /// <summary>Moves the camera to a target at once.</summary>
     public void CenterOn(
         Vector3 target)
     {
-        if (!float.IsFinite(target.X) ||
-            !float.IsFinite(target.Y) ||
-            !float.IsFinite(target.Z))
+        RequireFinite(target);
+        Target = target;
+        _goalTarget = target;
+        _gliding = false;
+    }
+
+    /// <summary>
+    /// Eases to a target when smoothing is on, otherwise moves at once. Any manual
+    /// camera input stops the motion at the displayed position.
+    /// </summary>
+    public void GlideTo(
+        Vector3 target)
+    {
+        if (_settings.SmoothingTimeSeconds <= 0.0f)
         {
-            throw new ArgumentOutOfRangeException(
-                nameof(target));
+            CenterOn(target);
+            return;
         }
 
-        Target = target;
+        RequireFinite(target);
+        _goalTarget = target;
+        _gliding = true;
     }
 
     public RtsCameraState CaptureState() =>
@@ -299,6 +365,7 @@ public sealed class RtsCamera
             _settings.MaximumDistance);
         _hasPointerPosition = state.HasPointerPosition;
         _pointerPosition = state.PointerPosition;
+        AdoptDisplayedState();
     }
 
     public RtsCameraDiagnostics GetDiagnostics() =>
@@ -311,19 +378,118 @@ public sealed class RtsCamera
             _hasPointerPosition,
             _pointerPosition);
 
-    private Vector3 GetViewForward()
+    private void AdoptDisplayedState()
     {
-        float cosPitch = MathF.Cos(PitchRadians);
-        return Vector3.Normalize(
-            new Vector3(
-                MathF.Sin(YawRadians) * cosPitch,
-                MathF.Sin(PitchRadians),
-                MathF.Cos(YawRadians) * cosPitch));
+        _goalTarget = Target;
+        _goalYaw = YawRadians;
+        _goalPitch = PitchRadians;
+        _goalDistance = Distance;
+        _gliding = false;
     }
 
-    private float GetZoomScale() =>
+    private void Settle()
+    {
+        Target = _goalTarget;
+        YawRadians = _goalYaw;
+        PitchRadians = _goalPitch;
+        Distance = _goalDistance;
+        _gliding = false;
+    }
+
+    private void Ease(Vector3 startTarget, float startYaw, float startPitch, float deltaSeconds)
+    {
+        if (deltaSeconds <= 0.0f)
+        {
+            return;
+        }
+
+        // Exact first-order response to a goal that moves evenly from start to end, so the
+        // result does not depend on how the elapsed time is divided into frames.
+        float ratio = _settings.SmoothingTimeSeconds / deltaSeconds;
+        float decay = MathF.Exp(-1.0f / ratio);
+        float carry = ratio * (1.0f - decay);
+
+        Target = _goalTarget + (Target - startTarget) * decay - (_goalTarget - startTarget) * carry;
+        Distance = _goalDistance + (Distance - _goalDistance) * decay;
+        PitchRadians = _goalPitch + (PitchRadians - startPitch) * decay - (_goalPitch - startPitch) * carry;
+        YawRadians = NormalizeAngle(
+            _goalYaw +
+            NormalizeAngle(YawRadians - startYaw) * decay -
+            NormalizeAngle(_goalYaw - startYaw) * carry);
+    }
+
+    private void SettleWhenClose()
+    {
+        // Ends the motion after a bounded time and lets an idle camera stop publishing frames.
+        float tolerance = _goalDistance * 0.00005f;
+        if (Vector3.DistanceSquared(Target, _goalTarget) <= tolerance * tolerance &&
+            MathF.Abs(Distance - _goalDistance) <= tolerance &&
+            MathF.Abs(PitchRadians - _goalPitch) <= 0.00005f &&
+            MathF.Abs(NormalizeAngle(YawRadians - _goalYaw)) <= 0.00005f)
+        {
+            Settle();
+        }
+    }
+
+    // Offset from the target to the pointed ground point, per unit of camera distance.
+    private Vector3 GetPointerGroundOffset(Vector2 pointer, int viewportWidth, int viewportHeight)
+    {
+        float tangent = MathF.Tan(_settings.VerticalFieldOfViewRadians * 0.5f);
+        float x = ((2.0f * pointer.X / viewportWidth) - 1.0f) * tangent * viewportWidth / viewportHeight;
+        float y = (1.0f - (2.0f * pointer.Y / viewportHeight)) * tangent;
+
+        Vector3 forward = GetViewForward(_goalYaw, _goalPitch);
+        Vector3 right = GetGroundRight(_goalYaw);
+        Vector3 ray = forward + right * x + Vector3.Cross(right, forward) * y;
+
+        // Rays near or above the horizon have no usable ground point; limit their pull.
+        const float MaximumOffset = 4.0f;
+        if (ray.Y >= -0.0001f)
+        {
+            Vector3 horizontal = new(ray.X, 0.0f, ray.Z);
+            return horizontal.LengthSquared() > 0.0f
+                ? Vector3.Normalize(horizontal) * MaximumOffset
+                : Vector3.Zero;
+        }
+
+        Vector3 offset = ray * (forward.Y / ray.Y) - forward;
+        offset.Y = 0.0f;
+        float length = offset.Length();
+        return length > MaximumOffset ? offset * (MaximumOffset / length) : offset;
+    }
+
+    private static void RequireFinite(Vector3 target)
+    {
+        if (!float.IsFinite(target.X) ||
+            !float.IsFinite(target.Y) ||
+            !float.IsFinite(target.Z))
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(target));
+        }
+    }
+
+    private static Vector3 GetGroundForward(float yaw) =>
+        Vector3.Normalize(new Vector3(MathF.Sin(yaw), 0.0f, MathF.Cos(yaw)));
+
+    private static Vector3 GetGroundRight(float yaw) =>
+        Vector3.Normalize(Vector3.Cross(GetGroundForward(yaw), Vector3.UnitY));
+
+    private Vector3 GetViewForward() => GetViewForward(YawRadians, PitchRadians);
+
+    private static Vector3 GetViewForward(float yaw, float pitch)
+    {
+        float cosPitch = MathF.Cos(pitch);
+        return Vector3.Normalize(
+            new Vector3(
+                MathF.Sin(yaw) * cosPitch,
+                MathF.Sin(pitch),
+                MathF.Cos(yaw) * cosPitch));
+    }
+
+    private float GetZoomScale(float distance) =>
         Math.Clamp(
-            Distance / _settings.PanReferenceDistance,
+            distance / _settings.PanReferenceDistance,
             _settings.MinimumPanSpeedScale,
             _settings.MaximumPanSpeedScale);
 

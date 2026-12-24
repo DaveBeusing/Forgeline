@@ -65,7 +65,7 @@ The camera foundation establishes the initial FORGELINE presentation convention:
 - screen coordinates use a top-left origin with +X right and +Y down
 - ground-right is `Cross(GroundForward, worldUp)`, matching the active right-handed view; at yaw zero screen-right is world **-X**
 - A/Left and the left edge move the view left; D/Right and the right edge move it right, including after camera rotation
-- dragging moves the ground with the pointer; wheel-up zooms in and wheel-down zooms out within configured limits
+- dragging moves the ground with the pointer; wheel-up zooms in and wheel-down zooms out around the pointer, within configured limits
 
 The camera target/focus point lies on arbitrary world coordinates. The Windows client initializes its target at the sampled development-terrain height near the world origin; panning then remains a presentation transform and can cross chunk boundaries without mutating world state.
 
@@ -173,7 +173,7 @@ This prevents stuck camera motion and cancels an in-progress selection gesture w
 
 The production minimap uses the same canonical X/Z world bounds as the minimap model. Pointer coordinates are normalized within the DPI-aware map rectangle and converted back to world X/Z; terrain sampling supplies the presentation target height.
 
-Left click recenters the camera and left-drag pans it continuously. This changes only `RtsCamera` presentation state. Right click with a non-empty current selection produces the existing movement-order request instead of mutating movement components directly.
+Left click moves the camera to that point and left-drag pans it continuously, both with the configured camera smoothing. This changes only `RtsCamera` presentation state. Right click with a non-empty current selection produces the existing movement-order request instead of mutating movement components directly.
 
 During Attack, Attack Move, Retreat, or Fire Mission targeting, minimap clicks use the existing tactical `PlayerActionRequest` path. Direct Attack accepts only currently `Identified` tactical targets copied into the player action snapshot. Detected contacts remain opaque intelligence contacts and cannot leak hidden entity IDs or live transforms into direct attack behavior. Fire Mission may carry an `IntelligenceContactKey` or a currently visible coordinate and is revalidated by simulation.
 
@@ -201,7 +201,17 @@ HUD capture is presentation state only. It decides which input surface receives 
 - distance/zoom
 - derived position
 
+These public values are the *displayed* camera. Rendering, picking, box selection, placement and the minimap footprint all read them, so interaction always matches the visible frame. Input changes a separate internal goal, and the displayed camera eases toward that goal.
+
 Movement uses elapsed frame time and therefore does not depend on render FPS. Zoom and drag-pan use event deltas directly because their input already represents discrete or per-frame displacement.
+
+`RtsCameraSettings.SmoothingTimeSeconds` is the time constant of the exponential easing; the game client uses 0.08 seconds (`RtsVisualReference.GameplaySmoothingTimeSeconds`). Easing integrates the goal's motion within each frame. A steady pan therefore follows the same path at every frame rate, and a mixed pan, rotation, pitch and zoom sequence ends within 0.5 m, 0.001 rad and 0.01 m of distance at 30, 60 and 144 Hz. A smoothing time of zero applies every change at once and is the default for isolated tools. Drag-pan is never delayed. `ApplyState` and `CenterOn` take effect immediately and drop pending motion.
+
+With `ZoomToPointerEnabled`, zooming in and out keeps the ground point under the pointer in place, measured on the horizontal plane through the camera target. Target and distance ease with the same factor, so the point also stays fixed during the motion. On terrain above or below the target height the point can drift. Near or above the horizon the pull is limited to four times the change in camera distance. Without a valid pointer, zoom uses the screen centre.
+
+`GlideTo` eases to a focus destination and settles within about one second. Home, control-group focus, alerts, Operations and the minimap use it. Any pan, drag, rotation, pitch or zoom input ends the glide at the displayed position.
+
+General settings expose `ZOOM TO CURSOR` and `SMOOTH CAMERA`; both are on by default and apply immediately. Reduced UI motion also turns smoothing off. Opening a modal surface pauses camera motion until gameplay resumes.
 
 Pan speed scales with camera distance using configurable limits so strategic zoom remains usable without making close zoom excessively fast.
 
@@ -271,7 +281,7 @@ Terrain remains world/presentation state rather than simulation gameplay state. 
 
 ## Navigation Regression Coverage
 
-Camera tests verify view-projected left/right and forward/backward movement after rotation, keyboard/edge equivalence, drag polarity, 60/144 Hz distance, zoom limits and resized viewport edges. Input tests cover focus loss, pointer leave/re-entry, HUD pointer capture and held-input suppression. Historical client cases cover the former help path; current F1 checkbox-menu and retired-key migration behavior still require manual input review. Selection tests cover modal drag cancellation with selection preserved. Frontend tests verify the complete controls text and footer at 1024x720, 1600x900 and 2560x1440, including raised UI scale and reusable buffer growth.
+Camera tests verify view-projected left/right and forward/backward movement after rotation, keyboard/edge equivalence, drag polarity, 60/144 Hz distance, pointer-anchored zoom within two pixels on every frame, 30/60/144 Hz smoothing equivalence, bounded and interruptible focus glides, zoom limits and resized viewport edges. Input tests cover focus loss, pointer leave/re-entry, HUD pointer capture and held-input suppression. Historical client cases cover the former help path; current F1 checkbox-menu and retired-key migration behavior still require manual input review. Selection tests cover modal drag cancellation with selection preserved. Frontend tests verify the complete controls text and footer at 1024x720, 1600x900 and 2560x1440, including raised UI scale and reusable buffer growth.
 
 Camera target navigation remains unbounded as before; zoom and pitch retain their configured bounds. No new map clamp or projection was introduced.
 
