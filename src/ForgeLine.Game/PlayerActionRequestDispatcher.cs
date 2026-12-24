@@ -207,6 +207,15 @@ public static class PlayerActionRequestDispatcher
                         request.TacticalFormation);
                 return true;
 
+            case PlayerActionRequestKind.SubmitSuppressArea:
+                receipt =
+                    gateway.SubmitSuppressArea(
+                        player,
+                        request.TacticalEntities ?? [],
+                        request.TacticalWorldTarget,
+                        observedTick);
+                return true;
+
             case PlayerActionRequestKind.SubmitRetreatToRecovery:
                 receipt =
                     gateway.SubmitRetreatToRecovery(

@@ -989,6 +989,16 @@ public static class ReplayCommandCodec
                     scenario.Services.Weapons,
                     scenario.Services.ArtilleryWeapons),
 
+            PlayerTacticalActionOperation.SuppressArea =>
+                PlayerTacticalActionCommand.SuppressArea(
+                    command.Issuer,
+                    command.Entities,
+                    command.Position,
+                    submittedAtTick,
+                    scenario.Intelligence,
+                    scenario.Services.Weapons,
+                    scenario.Services.ArtilleryWeapons),
+
             PlayerTacticalActionOperation.FireMissionCoordinate =>
                 PlayerTacticalActionCommand.FireMissionCoordinate(
                     command.Issuer,

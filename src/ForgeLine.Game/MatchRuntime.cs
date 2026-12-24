@@ -518,7 +518,8 @@ public sealed class MatchRuntime : IDisposable
                 combatRuntime,
                 spatialIndex,
                 intelligenceAvailability,
-                terrainLineOfFire);
+                terrainLineOfFire,
+                terrain);
         var artillery =
             new ArtilleryFireMissionSystem(
                 artilleryWeapons,
@@ -536,7 +537,7 @@ public sealed class MatchRuntime : IDisposable
                 combatRuntime,
                 weapons,
                 armor,
-                artilleryWeapons, tacticalAreas);
+                artilleryWeapons, tacticalAreas, spatialIndex);
         var buildingDestruction = new BuildingCombatDestruction(
             inventories, buildingConstruction, production, unitProduction,
             technologyResearch, cargoTransport, automatedDistribution);

@@ -89,6 +89,27 @@ public readonly record struct SuppressionProfile
             suppressedSpeedScale: 0.55f);
 }
 
+/// <summary>How strongly one shot suppresses infantry at its impact. The effect falls to zero at the radius.</summary>
+public sealed record WeaponSuppression
+{
+    public WeaponSuppression(double perShot, float radiusMeters)
+    {
+        if (!double.IsFinite(perShot) || perShot is <= 0.0 or > 1.0)
+            throw new ArgumentOutOfRangeException(nameof(perShot));
+        if (!float.IsFinite(radiusMeters) || radiusMeters is <= 0.0f or > 32.0f)
+            throw new ArgumentOutOfRangeException(nameof(radiusMeters));
+        PerShot = perShot;
+        RadiusMeters = radiusMeters;
+    }
+
+    public double PerShot { get; }
+
+    public float RadiusMeters { get; }
+
+    public double At(float distanceMeters) =>
+        PerShot * Math.Clamp(1.0 - distanceMeters / RadiusMeters, 0.0, 1.0);
+}
+
 public readonly record struct SuppressionState(
     double Value,
     SuppressionLevel Level,
@@ -147,11 +168,28 @@ public static class SuppressionRules
                 healthBeforeDamage.Maximum,
                 0.0,
                 1.0);
+        return Raise(
+            current,
+            profile,
+            normalizedDamage * profile.ImpactScale,
+            tick);
+    }
+
+    /// <summary>Raises suppression by an amount that does not depend on damage.</summary>
+    public static SuppressionState Raise(
+        in SuppressionState current,
+        in SuppressionProfile profile,
+        double amount,
+        SimulationTick tick)
+    {
+        if (!double.IsFinite(amount) || amount <= 0.0)
+        {
+            return current;
+        }
+
         double value =
             Math.Clamp(
-                current.Value +
-                normalizedDamage *
-                profile.ImpactScale,
+                current.Value + amount,
                 0.0,
                 1.0);
 

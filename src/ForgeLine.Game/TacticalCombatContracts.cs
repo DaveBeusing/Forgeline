@@ -10,7 +10,8 @@ public enum CombatOrderKind : byte
     AttackMove = 1,
     Stop = 2,
     HoldPosition = 3,
-    Retreat = 4
+    Retreat = 4,
+    SuppressArea = 5
 }
 
 public enum CombatOrderStatus : byte
@@ -79,7 +80,8 @@ public readonly record struct CombatOrderState
 
         if (kind is
                 CombatOrderKind.AttackMove or
-                CombatOrderKind.Retreat &&
+                CombatOrderKind.Retreat or
+                CombatOrderKind.SuppressArea &&
             !hasDestination)
         {
             throw new ArgumentException(

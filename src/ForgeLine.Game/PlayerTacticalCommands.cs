@@ -19,7 +19,8 @@ public enum PlayerTacticalActionOperation : byte
     RetreatToRecovery = 9,
     HoldFire = 10,
     ReturnFire = 11,
-    FireAtWill = 12
+    FireAtWill = 12,
+    SuppressArea = 13
 }
 
 public enum PlayerTacticalActionFailureReason : byte
@@ -34,7 +35,8 @@ public enum PlayerTacticalActionFailureReason : byte
     NoEligibleArtillery = 7,
     ArtilleryTargetUnavailable = 8,
     ArtilleryOutOfRange = 9,
-    NoRecoveryProvider = 10
+    NoRecoveryProvider = 10,
+    NoSuppressiveWeapon = 11
 }
 
 public sealed class PlayerTacticalActionCommand : ISimulationCommand
@@ -83,6 +85,7 @@ public sealed class PlayerTacticalActionCommand : ISimulationCommand
         if (operation is
                 PlayerTacticalActionOperation.AttackMove or
                 PlayerTacticalActionOperation.Retreat or
+                PlayerTacticalActionOperation.SuppressArea or
                 PlayerTacticalActionOperation.FireMissionCoordinate)
         {
             TacticalCommandUtilities.ValidatePosition(
@@ -363,6 +366,20 @@ public sealed class PlayerTacticalActionCommand : ISimulationCommand
             weapons,
             artilleryWeapons);
 
+    public static PlayerTacticalActionCommand SuppressArea(PlayerId issuer, ReadOnlySpan<EntityId> units,
+        Vector3 center, SimulationTick submittedAtTick, FactionIntelligenceStore intelligence,
+        WeaponCatalog weapons, ArtilleryWeaponCatalog artilleryWeapons) =>
+        new(PlayerTacticalActionOperation.SuppressArea, issuer, units, default, center, default,
+            FormationTemplate.Compact, 0, submittedAtTick, intelligence, weapons, artilleryWeapons);
+
+    private void ExecuteSuppressArea(SimulationContext context)
+    {
+        var command = new SuppressAreaCommand(Issuer, _units, WorldTarget, SubmittedAtTick, _weapons);
+        command.Execute(context);
+        CopyCombatResult(command.AcceptedTargetCount, command.RejectedTargetCount);
+        if (command.LacksSuitableWeapon) FailureReason = PlayerTacticalActionFailureReason.NoSuppressiveWeapon;
+    }
+
     public static PlayerTacticalActionCommand SetFirePolicy(PlayerId issuer, ReadOnlySpan<EntityId> units,
         FirePolicy policy, SimulationTick tick, FactionIntelligenceStore intelligence,
         WeaponCatalog weapons, ArtilleryWeaponCatalog artilleryWeapons) =>
@@ -412,6 +429,9 @@ public sealed class PlayerTacticalActionCommand : ISimulationCommand
             case PlayerTacticalActionOperation.ReturnFire:
             case PlayerTacticalActionOperation.FireAtWill:
                 ExecuteFirePolicy(context);
+                break;
+            case PlayerTacticalActionOperation.SuppressArea:
+                ExecuteSuppressArea(context);
                 break;
             case PlayerTacticalActionOperation.Attack:
                 ExecuteAttack(context);
