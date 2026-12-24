@@ -267,7 +267,7 @@ REQUESTS = dict(zip("BeginBuildingPlacement QueueProduction SetProductionPaused 
 REQUESTS["SubmitOperationsRule"] = "utility.settings"
 REQUESTS["RepairBridge"] = "command.repair"
 REQUESTS["SetFirePolicy"] = "command.hold"
-REQUESTS.update({"BeginSuppressAreaTargeting":"command.fire_mission","SubmitSuppressArea":"command.fire_mission"})
+REQUESTS.update({"BeginSuppressAreaTargeting":"command.fire_mission","SubmitSuppressArea":"command.fire_mission","UseCover":"command.hold","StayInPlace":"command.hold"})
 REQUESTS["SetConveyorRouting"] = "command.priority"
 UTILITY = "settings controls audio muted pause play new_game load save save_return exit return_menu credits display general bindings group rotate research next_item primary_setting secondary_setting decrease increase expand collapse scroll_up scroll_down back forward info formation overlay minimap".split()
 STATUS = "health fuel ammunition power alert damaged maintenance warning critical pending accepted rejected invalid unavailable supplied low unsupplied activate operational construction idle unpowered destroyed partial".split()

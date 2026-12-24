@@ -924,6 +924,8 @@ public sealed partial class PlayerActionPanelController
                 9 => PlayerActionRequest.SetFirePolicy(tactical.SelectedEntities, ForgeLine.Combat.FirePolicy.ReturnFire),
                 10 => PlayerActionRequest.SetFirePolicy(tactical.SelectedEntities, ForgeLine.Combat.FirePolicy.FireAtWill),
                 11 => PlayerActionRequest.BeginSuppressAreaTargeting(tactical.SelectedEntities),
+                12 => PlayerActionRequest.SetCoverUse(tactical.SelectedEntities, useCover: true),
+                13 => PlayerActionRequest.SetCoverUse(tactical.SelectedEntities, useCover: false),
                 _ =>
                     default
             };
