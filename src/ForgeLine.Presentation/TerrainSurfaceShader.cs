@@ -99,7 +99,7 @@ internal static class TerrainSurfaceShader
             // From far away a texture's own patches are what repeats. Use its smoother mips
             // there and leave the variation to ApplyTerrainVariation.
             float tileFootprint = max(length(uvDx), length(uvDy));
-            float smoothing = 1 + 3.5 * smoothstep(.008, .04, tileFootprint);
+            float smoothing = 1 + 3.5 * smoothstep(.005, .02, tileFootprint);
             uvDx *= smoothing;
             uvDy *= smoothing;
         #endif
