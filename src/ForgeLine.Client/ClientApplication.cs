@@ -612,7 +612,7 @@ internal sealed class ClientApplication
         var cameraFocus = new RtsCameraFocusController(LocalPlayer);
         var cameraFollow = new RtsCameraFollowController(LocalPlayer, scenario.Services.UnitDefinitions);
         string CameraFeedback() => cameraFocus.Feedback.Length > 0 ? cameraFocus.Feedback : cameraFollow.Feedback;
-        TimeSpan snapshotAge = default;
+        long snapshotSeenAt = _platform.Clock.GetTimestamp();
         ulong pendingPlacementHostSequence = 0;
         var hoverTooltip = new HoverTooltipController();
         var modalLifetime = new FrontendInputLifetime();
@@ -700,7 +700,7 @@ internal sealed class ClientApplication
 
             simulationHost.ThrowIfFaulted();
             renderHost.ThrowIfFaulted();
-            snapshotAge = renderWorld.Update(snapshotBuffer) ? TimeSpan.Zero : snapshotAge + frameElapsed;
+            if (renderWorld.Update(snapshotBuffer)) snapshotSeenAt = _platform.Clock.GetTimestamp();
             DrainSubmissionCompletions(
                 simulationHost,
                 ref lastCommandReceipt,
@@ -1669,7 +1669,7 @@ internal sealed class ClientApplication
                 window.ClientSize.Width,
                 window.ClientSize.Height);
 
-            if (renderWorld.Update(snapshotBuffer)) snapshotAge = TimeSpan.Zero;
+            if (renderWorld.Update(snapshotBuffer)) snapshotSeenAt = now;
 
             PresentationSnapshot? currentSnapshot =
                 renderWorld.CurrentSnapshot;
@@ -1713,6 +1713,7 @@ internal sealed class ClientApplication
                 inputState.SuppressHeldInput();
             }
             // Follows the same positions between two ticks that the renderer shows.
+            TimeSpan snapshotAge = _platform.Clock.GetElapsedTime(snapshotSeenAt, now);
             double gameSpeed = simulationHost.CaptureTelemetry().Speed;
             cameraFollow.Update(inputState, renderWorld, currentSnapshot is null ? 1.0f : RenderInterpolation.CalculateAlpha(
                     snapshotAge, gameSpeed > 0 ? currentSnapshot.TickDuration / gameSpeed : currentSnapshot.TickDuration),
