@@ -38,6 +38,7 @@ internal sealed class OverviewSymbols
     private const float SpacingPixels = 44;
     private const float SmallestCellMeters = 16;
     private const int KindShift = 56;
+    private const int SeparationPasses = 4;
     private const int TableSize = MaximumSymbols * 4;
     private const int RoleCount = RtsUiIcon.BuildingPower - RtsUiIcon.UnitInfantry + 1;
 
@@ -88,6 +89,35 @@ internal sealed class OverviewSymbols
         CellMeters = cell;
         for (int i = 0; i < groups; i++) _symbols[i] = Resolve(snapshot, camera, i, cell);
         Count = groups;
+        Separate();
+    }
+
+    // Groups of different kinds can meet at a cell border. Contacts keep their exact position.
+    private void Separate()
+    {
+        float size = (SizePixels + 2) * _scale;
+        for (int pass = 0; pass < SeparationPasses; pass++)
+        {
+            bool moved = false;
+            for (int i = 0; i < Count; i++)
+            {
+                if (!_symbols[i].OnScreen) continue;
+                for (int j = i + 1; j < Count; j++)
+                {
+                    Vector2 offset = _symbols[j].Screen - _symbols[i].Screen;
+                    float overlapX = size - MathF.Abs(offset.X), overlapY = size - MathF.Abs(offset.Y);
+                    if (overlapX <= 0 || overlapY <= 0 || !_symbols[j].OnScreen) continue;
+                    bool pinnedI = _symbols[i].Kind == OverviewSymbolKind.Contact, pinnedJ = _symbols[j].Kind == OverviewSymbolKind.Contact;
+                    if (pinnedI && pinnedJ) continue;
+                    Vector2 push = overlapX < overlapY ? new(offset.X < 0 ? -overlapX : overlapX, 0) : new(0, offset.Y < 0 ? -overlapY : overlapY);
+                    float shareI = pinnedI ? 0 : pinnedJ ? 1 : .5f;
+                    _symbols[i] = _symbols[i] with { Screen = _symbols[i].Screen - push * shareI };
+                    _symbols[j] = _symbols[j] with { Screen = _symbols[j].Screen + push * (1 - shareI) };
+                    moved = true;
+                }
+            }
+            if (!moved) return;
+        }
     }
 
     /// <summary>The symbol under a screen point, or -1.</summary>

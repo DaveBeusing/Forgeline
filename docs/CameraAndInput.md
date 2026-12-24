@@ -242,7 +242,7 @@ With zoom to cursor, the pointed ground is exact at the end of each zoom motion.
 
 Between 1,000 m and 1,300 m, symbols fade in for units, convoys, buildings and enemy contacts, and the terrain loses most of its color. Unit models shrink away from 1,300 m to 1,800 m; building models stay. Symbols take over pointer input at the middle of the fade, 1,150 m. Views without the whole-map overview have no symbols.
 
-- **Groups** are the cells of a fixed world grid. The cell size doubles with the distance, so that symbols (28 px) are at least about 44 px apart. Panning and rotating therefore never regroup, and zooming in only splits groups. Units, convoys, buildings and each enemy kind have separate groups; those of one cell sit side by side.
+- **Groups** are the cells of a fixed world grid. The cell size doubles with the distance, so that symbols (28 px) are at least about 44 px apart. Panning and rotating therefore never regroup, and zooming in only splits groups. Units, convoys, buildings and each enemy kind have separate groups; their symbols move apart where they would overlap.
 - **Limit**: at most 512 symbols. A map that would need more gets larger cells, so nothing is left out.
 - **Content**: the icon of the most frequent role (a command building always wins), the number of members, and for own units the worst health and supply state. Own symbols have an underline and enemy symbols a full frame, so the side does not depend on color.
 - **Enemies** follow the minimap rules. Hidden enemies have no symbol, and an enemy construction site appears only while its ground is in sight. Identified ones show role and count, without health. Detected and lost contacts share an anonymous symbol at the reported position; lost ones are fainter.

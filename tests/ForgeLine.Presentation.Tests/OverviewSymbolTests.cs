@@ -88,15 +88,18 @@ public sealed class OverviewSymbolTests
         Assert.Equal((RtsUiIcon.BuildingCommand, 3), (buildings.Icon, buildings.Count));
 
         // Symbols of one place never cover each other, wherever the objects stand in it.
-        symbols.Update(Snapshot([Unit(1, at + new Vector3(-40, 0, 30), Local), Unit(4, at + new Vector3(30, 0, -40), Local, UnitIds.CargoTruck),
-            Building(5, at, BuildingIds.StorageDepot)]), Camera(4000), Local, Width, Height, 1);
-        Assert.Equal(3, symbols.Count);
-        for (int i = 0; i < 3; i++)
-            for (int j = 0; j < i; j++)
-            {
-                Vector2 gap = Vector2.Abs(symbols.Symbols[i].Screen - symbols.Symbols[j].Screen);
-                Assert.True(MathF.Max(gap.X, gap.Y) >= OverviewSymbols.SizePixels);
-            }
+        foreach (Vector3 place in new[] { at, new Vector3(2048, 0, 2048) })
+        {
+            symbols.Update(Snapshot([Unit(1, place + new Vector3(-40, 0, 30), Local), Unit(4, place + new Vector3(30, 0, -40), Local, UnitIds.CargoTruck),
+                Building(5, place, BuildingIds.StorageDepot)]), Camera(4000), Local, Width, Height, 1);
+            Assert.Equal(3, symbols.Count);
+            for (int i = 0; i < 3; i++)
+                for (int j = 0; j < i; j++)
+                {
+                    Vector2 gap = Vector2.Abs(symbols.Symbols[i].Screen - symbols.Symbols[j].Screen);
+                    Assert.True(MathF.Max(gap.X, gap.Y) >= OverviewSymbols.SizePixels);
+                }
+        }
     }
 
     [Fact]
