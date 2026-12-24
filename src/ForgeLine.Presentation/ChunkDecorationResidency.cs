@@ -65,7 +65,7 @@ internal sealed class ChunkDecorationResidency
         ViewFrustum frustum = ViewFrustum.FromViewProjection(view);
         bool hasShadow = request.Shadow.HasValue;
         ViewFrustum shadow = request.Shadow is { } frame ? ViewFrustum.FromViewProjection(frame.ViewProjection) : default;
-        int level = ChunkDecorationChunk.DetailLevel(RtsOverviewDetail.SceneryShare(camera));
+        int level = ChunkDecorationChunk.DetailLevel(snapshot.DetailShare(camera));
         var required = level == 0 ? [] : snapshot.Chunks.Where(c => c.Instances.Length > 0 &&
             (frustum.Intersects(c.Bounds) || hasShadow && shadow.Intersects(c.Bounds))).ToArray();
         int candidates = required.Sum(c => c.Count(level));

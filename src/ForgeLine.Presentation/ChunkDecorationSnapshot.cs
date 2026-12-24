@@ -21,6 +21,9 @@ public sealed class ChunkDecorationSnapshot
     internal readonly ChunkDecorationChunk[] Chunks;
     public int ChunkCount => Chunks.Length;
     public int InstanceCount { get; }
+    /// <summary>Camera distance where small ground detail starts to thin out; zero keeps it up to the overview.</summary>
+    public float FadeStartMeters { get; init; }
+    public float FadeEndMeters { get; init; }
     public long CompactInstanceBytes => (long)InstanceCount * 28;
 
     public ChunkDecorationSnapshot(IEnumerable<EnvironmentScatterChunk> chunks)
@@ -53,6 +56,11 @@ public sealed class ChunkDecorationSnapshot
         uint ordinal = 1;
         foreach (var chunk in Chunks) { chunk.FirstOrdinal = ordinal; ordinal = checked(ordinal + (uint)chunk.Instances.Length); }
     }
+
+    /// <summary>Share of items that stays at this camera distance.</summary>
+    internal float DetailShare(RtsCamera camera) => MathF.Min(RtsOverviewDetail.SceneryShare(camera),
+        FadeStartMeters > 0 && FadeEndMeters > FadeStartMeters
+            ? RtsOverviewDetail.FadeShare(camera.Distance, FadeStartMeters, FadeEndMeters) : 1);
 
     public ScatterInstance[] CaptureInstances(ChunkCoordinate coordinate) =>
         Chunks.Single(c => c.Coordinate == coordinate).Instances.ToArray();

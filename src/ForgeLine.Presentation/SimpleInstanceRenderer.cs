@@ -356,7 +356,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         int lod1Instances = 0;
         int lod2Instances = 0;
 
-        float sceneryShare = RtsOverviewDetail.SceneryShare(camera), unitScale = RtsOverviewDetail.UnitScale(camera);
+        float sceneryShare = DecorationSource?.DetailShare(camera) ?? RtsOverviewDetail.SceneryShare(camera), unitScale = RtsOverviewDetail.UnitScale(camera);
         int index = -1;
         var candidateIndices = _spatialVisibility.Candidates();
         while (spatialCulling ? candidateIndices.MoveNext() : ++index < world.InstanceCount)
