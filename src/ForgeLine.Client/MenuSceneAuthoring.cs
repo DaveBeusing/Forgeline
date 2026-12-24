@@ -31,7 +31,8 @@ internal static class MenuSceneAuthoring
             using IWindow window = platform.CreateWindow(new("FORGELINE Menu Art Export", 2048, 1152));
             using var graphics = GraphicsDeviceFactory.CreateForWindow(window, new() { EnableVSync = false });
             var lighting = SceneLightingSettings.Default with { DirectionToLight = Vector3.Normalize(new Vector3(-.7f, .4f, -.3f)),
-                DirectionalColor = new(1.0f, .72f, .42f), AmbientColor = new(.35f, .48f, .62f), AmbientIntensity = .58f, DirectionalIntensity = 2.3f };
+                DirectionalColor = new(1.0f, .72f, .42f), AmbientColor = new(.35f, .48f, .62f), AmbientIntensity = .58f, DirectionalIntensity = 2.3f,
+                Exposure = 1.15f, GroundAmbientFactor = .42f };
             graphics.ConfigureSceneOutput(new(true, 1.15f, true));
             graphics.ConfigureDirectionalShadows(new(DirectionalShadowQuality.Medium));
             graphics.ConfigureAtmosphere(GraphicsAtmosphereSettings.Default with { Quality = AtmosphereQuality.Distance,

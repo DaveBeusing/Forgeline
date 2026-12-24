@@ -13,7 +13,7 @@ public readonly record struct GraphicsAtmosphereSettings(
     public GraphicsLocalHazeSettings? LocalHaze { get; init; }
     public bool Enabled => Quality != AtmosphereQuality.Disabled;
     public static GraphicsAtmosphereSettings Default => new(AtmosphereQuality.Disabled,
-        new(0.58f, 0.66f, 0.76f), 0.0012f, 100, 0, 0.02f, 0.5f, 0.75f);
+        new(0.58f, 0.66f, 0.76f), 0.0005f, 100, 0, 0.02f, 0.5f, 0.75f);
 
     /// <summary>
     /// Density for one zoom distance. Beyond the tactical range it falls with the distance, so

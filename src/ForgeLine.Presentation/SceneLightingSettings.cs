@@ -24,21 +24,21 @@ public readonly record struct SceneLightingSettings(
         new(
             Vector3.Normalize(
                 new Vector3(
-                    0.35f,
-                    0.85f,
-                    -0.25f)),
-            1.10f,
+                    0.64f,
+                    0.62f,
+                    -0.45f)),
+            3.00f,
             new Vector3(
                 1.00f,
-                0.96f,
-                0.90f),
-            0.52f,
+                0.88f,
+                0.70f),
+            0.36f,
             new Vector3(
-                0.58f,
-                0.66f,
-                0.76f),
-            1.15f,
-            0.42f,
+                0.46f,
+                0.60f,
+                0.88f),
+            1.20f,
+            0.40f,
             SceneToneMappingMode.AcesFitted);
 
     public void Validate()

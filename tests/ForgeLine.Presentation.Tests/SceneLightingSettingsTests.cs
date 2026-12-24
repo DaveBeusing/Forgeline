@@ -64,6 +64,32 @@ public sealed class SceneLightingSettingsTests
     }
 
     [Fact]
+    public void ClearDaySunOutshinesAmbientLightAndCastsLongCoolShadows()
+    {
+        SceneLightingSettings settings =
+            SceneLightingSettings.Default;
+        float elevation =
+            float.RadiansToDegrees(
+                MathF.Asin(
+                    Vector3.Normalize(settings.DirectionToLight).Y));
+
+        // Diffuse sunlight is divided by pi in the shaders and ambient light is not.
+        float sun =
+            settings.DirectionalIntensity *
+            settings.DirectionalColor.Y *
+            Vector3.Normalize(settings.DirectionToLight).Y /
+            MathF.PI;
+        float ambient =
+            settings.AmbientIntensity *
+            settings.AmbientColor.Y;
+
+        Assert.InRange(elevation, 30.0f, 45.0f);
+        Assert.True(sun > ambient * 2.0f, $"sun {sun}, ambient {ambient}");
+        Assert.True(settings.DirectionalColor.X > settings.DirectionalColor.Z);
+        Assert.True(settings.AmbientColor.Z > settings.AmbientColor.X);
+    }
+
+    [Fact]
     public void ZeroLightDirectionIsRejected()
     {
         SceneLightingSettings settings =

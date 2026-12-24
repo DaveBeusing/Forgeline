@@ -20,6 +20,7 @@ public sealed class WorldEnvironmentSettingsTests
         Assert.InRange(dawn.AmbientIntensity, .4f, .52f);
         Assert.InRange(dawn.DirectionToLight.Y, .33f, .35f);
         Assert.Equal(SceneLightingSettings.Default.Exposure, dawn.Exposure);
+        Assert.Equal(new Vector3(.58f, .66f, .76f), dawn.AmbientColor);
         var requested = new RenderQualitySettings { Quality = RenderQuality.Ultra, Environment = new() { CloudCover = 1, Wetness = 1 } };
         var software = requested.Resolve(true, true, 640, 360, 3);
         Assert.Equal(0, software.Environment.CloudCover);

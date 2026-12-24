@@ -6,6 +6,12 @@ namespace ForgeLine.Presentation;
 /// <summary>Static visual inputs; never a simulation clock or gameplay weather model.</summary>
 public readonly record struct WorldEnvironmentSettings
 {
+    // Dawn has its own light, so that tuning clear day does not change it.
+    private const float DawnDirectionalIntensity = .825f;
+    private const float DawnAmbientIntensity = .442f;
+    private static readonly Vector3 DawnDirectionalColor = new(.95f, .75f, .52f);
+    private static readonly Vector3 DawnAmbientColor = new(.58f, .66f, .76f);
+
     public WorldEnvironmentSettings() { }
     public float Daylight { get; init; } = 1;
     public float CloudCover { get; init; }
@@ -27,9 +33,10 @@ public readonly record struct WorldEnvironmentSettings
         return lighting with
         {
             DirectionToLight = Daylight == 1 ? lighting.DirectionToLight : horizontal * MathF.Cos(elevation) + Vector3.UnitY * MathF.Sin(elevation),
-            DirectionalIntensity = lighting.DirectionalIntensity * float.Lerp(.75f, 1, Daylight) * (1 - .15f * CloudCover),
-            DirectionalColor = Vector3.Lerp(new(.95f, .75f, .52f), lighting.DirectionalColor, Daylight),
-            AmbientIntensity = lighting.AmbientIntensity * float.Lerp(.85f, 1, Daylight)
+            DirectionalIntensity = float.Lerp(DawnDirectionalIntensity, lighting.DirectionalIntensity, Daylight) * (1 - .15f * CloudCover),
+            DirectionalColor = Vector3.Lerp(DawnDirectionalColor, lighting.DirectionalColor, Daylight),
+            AmbientIntensity = float.Lerp(DawnAmbientIntensity, lighting.AmbientIntensity, Daylight),
+            AmbientColor = Vector3.Lerp(DawnAmbientColor, lighting.AmbientColor, Daylight)
         };
     }
 
