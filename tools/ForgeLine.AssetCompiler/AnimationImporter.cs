@@ -21,7 +21,7 @@ internal static class AnimationImporter
             !skeletal && root.TryGetProperty("skins", out _) || root.TryGetProperty("extensionsRequired", out var required) && required.GetArrayLength() > 0)
             throw new InvalidDataException("Rigid clips require glTF 2.0 without skins or required extensions.");
         JsonElement nodes = root.GetProperty("nodes"), animations = root.GetProperty("animations");
-        if (nodes.GetArrayLength() < 1 || nodes.GetArrayLength() > (skeletal ? RuntimeAnimationData.MaximumNodes : 32) || animations.GetArrayLength() < 1 || animations.GetArrayLength() > 9 || clipName is null && animations.GetArrayLength() != 1)
+        if (nodes.GetArrayLength() < 1 || nodes.GetArrayLength() > (skeletal ? RuntimeAnimationData.MaximumNodes : 32) || animations.GetArrayLength() < 1 || animations.GetArrayLength() > RuntimeSkinData.MaximumClips || clipName is null && animations.GetArrayLength() != 1)
             throw new InvalidDataException("A clip asset requires one animation and 1..32 nodes.");
         int count = nodes.GetArrayLength(); var parents = Enumerable.Repeat(-1, count).ToArray();
         for (int i = 0; i < count; i++)

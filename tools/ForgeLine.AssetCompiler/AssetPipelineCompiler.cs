@@ -490,12 +490,12 @@ public static class AssetPipelineCompiler
                 ToRelativePath(sourceRoot, sourcePath)));
         }
 
-        if (definition.AnimationReferences.Count > (definition.Type == RuntimeAssetType.Skin ? 9 : 1) || definition.AnimationReferences.Count > 0 && definition.Type is not (RuntimeAssetType.Mesh or RuntimeAssetType.Skin))
+        if (definition.AnimationReferences.Count > (definition.Type == RuntimeAssetType.Skin ? RuntimeSkinData.MaximumClips : 1) || definition.AnimationReferences.Count > 0 && definition.Type is not (RuntimeAssetType.Mesh or RuntimeAssetType.Skin))
         {
             diagnostics.Add(new AssetCompilerDiagnostic(
                 "ASSET012",
                 AssetCompilerDiagnosticSeverity.Error,
-                "Only meshes may reference one optional rigid clip.",
+                $"A mesh may reference one rigid clip, a skin at most {RuntimeSkinData.MaximumClips} clips, and other assets none.",
                 id.Value,
                 ToRelativePath(sourceRoot, sourcePath)));
         }
