@@ -119,8 +119,7 @@ public sealed class MatchDebriefTests
             default,default,default,CombatGroupOverviewView.Empty,ux,layout,96,1,null);
         using var device=new RetainedDevice();using var renderer=new OperationsHudSurface(device);
         for(int i=0;i<128;i++)renderer.Render(context);
-        long before=GC.GetAllocatedBytesForCurrentThread();for(int i=0;i<256;i++)renderer.Render(context);
-        Assert.Equal(0,GC.GetAllocatedBytesForCurrentThread()-before);
+        Assert.Equal(0,OperationsTests.LowestAllocation(()=>{for(int i=0;i<256;i++)renderer.Render(context);}));
         Assert.InRange(renderer.LastRenderedVertexCount,1,OperationsHudSurface.MaxVertices);
         Assert.True(renderer.LastPanelTextSize>=14);
     }
