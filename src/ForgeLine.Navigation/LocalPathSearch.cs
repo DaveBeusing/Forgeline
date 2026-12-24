@@ -91,6 +91,7 @@ internal static class LocalPathSearch
                     NavigationCellCoordinate next = new(current.X + offsetX, current.Z + offsetZ);
                     if (!grid.Contains(next) ||
                         !grid.IsTraversable(next, capabilities) ||
+                        !grid.CanCross(current, next) ||
                         (corridor is not null && !corridor.Contains(graph.GetSector(next))))
                     {
                         continue;

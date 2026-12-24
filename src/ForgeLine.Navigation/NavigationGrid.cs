@@ -66,8 +66,10 @@ public sealed class NavigationGrid
         NavigationGridSettings settings,
         float chunkSizeMeters,
         NavigationCellSample[] cells,
-        IReadOnlyList<AxisAlignedBounds>? staticObstacles = null)
+        IReadOnlyList<AxisAlignedBounds>? staticObstacles = null,
+        NavigationBarriers? barriers = null)
     {
+        Barriers = barriers;
         Origin = origin;
         Width = width;
         Height = height;
@@ -79,6 +81,13 @@ public sealed class NavigationGrid
     }
 
     public bool HasExactObstacleGeometry { get; }
+
+    /// <summary>Walls on the borders between cells, or null without any.</summary>
+    public NavigationBarriers? Barriers { get; }
+
+    /// <summary>Whether no wall stands between two neighbouring cells. The cells themselves are not checked.</summary>
+    public bool CanCross(NavigationCellCoordinate from, NavigationCellCoordinate to) =>
+        Barriers is null || !Barriers.Blocks(from, to);
 
     public IReadOnlyList<AxisAlignedBounds> StaticObstacles { get; }
 
@@ -251,7 +260,8 @@ public static class NavigationGridBuilder
     public static NavigationGrid Build(
         TerrainWorld terrain,
         IEnumerable<AxisAlignedBounds>? staticObstacles = null,
-        NavigationGridSettings? settings = null)
+        NavigationGridSettings? settings = null,
+        IReadOnlyCollection<AxisAlignedBounds>? walls = null)
     {
         ArgumentNullException.ThrowIfNull(terrain);
 
@@ -280,8 +290,21 @@ public static class NavigationGridBuilder
         AxisAlignedBounds[] obstacles =
             staticObstacles?.ToArray() ?? [];
         ValidateObstacles(obstacles);
+        NavigationBarriers? barriers = null;
+        AxisAlignedBounds[] blocking = obstacles;
+        if (walls is { Count: > 0 })
+        {
+            AxisAlignedBounds[] validated = [.. walls];
+            ValidateObstacles(validated);
+            var misplaced = new List<AxisAlignedBounds>();
+            barriers = NavigationBarriers.Create(new(worldBounds.Minimum.X, worldBounds.Minimum.Z), width, height,
+                resolvedSettings.CellSizeMeters, validated, misplaced);
+            blocking = [.. obstacles, .. misplaced];
+            obstacles = [.. obstacles, .. validated];
+        }
+
         bool[] staticBlocked = RasterizeStaticObstacles(
-            worldBounds, width, height, resolvedSettings, obstacles);
+            worldBounds, width, height, resolvedSettings, blocking);
 
         var cells =
             new NavigationCellSample[checked(width * height)];
@@ -339,7 +362,7 @@ public static class NavigationGridBuilder
             height,
             resolvedSettings,
             terrain.Settings.ChunkSizeMeters,
-            cells, obstacles);
+            cells, obstacles, barriers);
     }
 
     private static bool[] RasterizeStaticObstacles(

@@ -308,7 +308,8 @@ public static class NavigationSectorGraphBuilder
                     capabilities) &&
                 grid.IsTraversable(
                     new NavigationCellCoordinate(rightX, z),
-                    capabilities);
+                    capabilities) &&
+                grid.CanCross(new(leftX, z), new(rightX, z));
 
             if (open && runStart < 0)
             {
@@ -360,7 +361,8 @@ public static class NavigationSectorGraphBuilder
                     capabilities) &&
                 grid.IsTraversable(
                     new NavigationCellCoordinate(x, bottomZ),
-                    capabilities);
+                    capabilities) &&
+                grid.CanCross(new(x, topZ), new(x, bottomZ));
 
             if (open && runStart < 0)
             {
