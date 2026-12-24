@@ -6,6 +6,20 @@
 
 Open the Sensors strategic layer (cycle layers with F10) to find authored ground gameplay areas. Green outlines mark infantry cover; amber outlines mark visual screens. The labels describe public map data, not enemy occupancy. Sensor rings remain maximum ranges rather than guarantees of identification.
 
+Hold G to see what the selected unit can see and hit, and Shift+G to see the same from the ground under the pointer before ordering the move. The key can be changed like any other gameplay key.
+
+| Ground | Meaning |
+| --- | --- |
+| Green | the unit sees a target there and can hit it |
+| Blue | it sees the target but cannot hit it: too far for the weapon, or terrain blocks the shot |
+| Yellow | it can hit the target if another unit sees it |
+| Red stripes | in range, but terrain or a screen blocks everything |
+| No color | out of range |
+
+Labeled rings show the exact ranges. Artillery fires over terrain, so it only shows its minimum and maximum range. With several units selected, the first own unit that can see or fire counts. While infantry is selected, all cover areas are outlined with their damage reduction, without opening the Sensors layer. [Preview with a screen and terrain in the way](evidence/sight-preview/screen-and-ridge.jpg).
+
+The preview asks VisualOcclusionPolicy and TerrainLineOfFirePolicy, the same rules as the simulation, in its own instances on the client thread. It reads only public map data and the copied ranges of the own unit, so it uses nothing from the sensors' trace budget and reveals nothing about enemies. It checks 96 directions with 32 steps each, at most 512 cells per client update, and shows a new picture once it is complete. Targets are assumed to be as low as the lowest unit (0.9 m), so taller units can be visible where the preview shows blocked ground, but never the other way round. At the longest range a cell is about 10 m by 21 m, so the edges of blocked ground are approximate.
+
 Move units through the existing movement commands. A single owned unit's selection-status or hover tooltip reports its current cover and screen from a completed simulation tick. No new stance, resource, order queue or UI-owned protection state is introduced. An infantry unit in cover shows its direct-damage reduction; a vehicle in the same region explicitly has no infantry protection. A screen at an owned unit's position is not a promise that every opposing observer is blocked.
 
 ## Infantry cover rule
