@@ -322,6 +322,10 @@ The combat ring has two settings for it (`K`, fourth page): `USE COVER`, the def
 
 The current maps have few cover areas, so most fights happen too far away from one to trigger this.
 
+![A squad is ordered out of cover and runs back on its own](evidence/infantry-cover/returns-to-cover.jpg)
+
+In this test scene the selected squad gets a move order into the open (left). It counts as under fire there and runs back into cover (right).
+
 `RepairRecoverySystem` runs in the Supply phase after damage resolution. Owned damaged units inside an owned `RepairProvider` radius consume physical Steel from that provider's authoritative inventory and restore bounded Health. Command Cores and completed Supply Depots are the first recovery providers. Repair never creates material implicitly: a provider can restore Health only from Steel that physically exists in its inventory, so recovery remains coupled to the existing production/logistics economy without adding automatic high-priority transport demand.
 
 Destroyed units are never repaired, and missing repair material produces an explicit `NoMaterial` recovery state.
