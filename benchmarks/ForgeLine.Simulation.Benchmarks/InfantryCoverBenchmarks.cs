@@ -35,7 +35,7 @@ public class InfantryCoverBenchmarks
             $"cover.{index}", $"Cover {index}", new AxisAlignedBounds(new(4, -10, index * 60 + 30), new(508, 10, index * 60 + 50)), .75, false))];
         var index = new SpatialGridIndex();
         _simulation = new SimulationCoordinator(ticksPerSecond: 20, seed: 1, initialEntityCapacity: UnitCount + 32);
-        _simulation.RegisterSystem(new InfantryCoverSystem(terrain, new TacticalAreaSet(areas),
+        _simulation.RegisterSystem(new InfantryCoverSystem(terrain, new CoverMap(new TacticalAreaSet(areas)),
             new HierarchicalNavigationSystem(new HierarchicalPathfinder(NavigationWorld.Build(terrain))), index));
         for (int unit = 0; unit < UnitCount; unit++)
         {

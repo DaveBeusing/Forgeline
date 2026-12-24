@@ -1,0 +1,141 @@
+{
+  "asset": {
+    "version": "2.0",
+    "generator": "ForgeLine operational building component exporter"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 2736,
+      "uri": "data:application/octet-stream;base64,ZmamvpqZub7sUTg+Zmamvs3MDL7sUTg+Zmamvs3MDL4zM7M9ZmamvpqZub4zM7M9mpl5vpqZub4zM7M9mpl5vs3MDL4zM7M9mpl5vs3MDL7sUTg+mpl5vpqZub7sUTg+ZmamvpqZub4zM7M9mpl5vpqZub4zM7M9mpl5vpqZub7sUTg+ZmamvpqZub7sUTg+Zmamvs3MDL7sUTg+mpl5vs3MDL7sUTg+mpl5vs3MDL4zM7M9Zmamvs3MDL4zM7M9Zmamvs3MDL4zM7M9mpl5vs3MDL4zM7M9mpl5vpqZub4zM7M9ZmamvpqZub4zM7M9ZmamvpqZub7sUTg+mpl5vpqZub7sUTg+mpl5vs3MDL7sUTg+Zmamvs3MDL7sUTg+zcwMPpqZub6amZm9zcwMPgAAAL6amZm9zcwMPgAAAL4zMzO+zcwMPpqZub4zMzO+AABgPpqZub4zMzO+AABgPgAAAL4zMzO+AABgPgAAAL6amZm9AABgPpqZub6amZm9zcwMPpqZub4zMzO+AABgPpqZub4zMzO+AABgPpqZub6amZm9zcwMPpqZub6amZm9zcwMPgAAAL6amZm9AABgPgAAAL6amZm9AABgPgAAAL4zMzO+zcwMPgAAAL4zMzO+zcwMPgAAAL4zMzO+AABgPgAAAL4zMzO+AABgPpqZub4zMzO+zcwMPpqZub4zMzO+zcwMPpqZub6amZm9AABgPpqZub6amZm9AABgPgAAAL6amZm9zcwMPgAAAL6amZm9ZmbmvZqZub4AAAA+ZmbmvWZmpr4AAAA+ZmbmvWZmpr7NzAy+ZmbmvZqZub7NzAy+zcxMPZqZub7NzAy+zcxMPWZmpr7NzAy+zcxMPWZmpr4AAAA+zcxMPZqZub4AAAA+ZmbmvZqZub7NzAy+zcxMPZqZub7NzAy+zcxMPZqZub4AAAA+ZmbmvZqZub4AAAA+ZmbmvWZmpr4AAAA+zcxMPWZmpr4AAAA+zcxMPWZmpr7NzAy+ZmbmvWZmpr7NzAy+ZmbmvWZmpr7NzAy+zcxMPWZmpr7NzAy+zcxMPZqZub7NzAy+ZmbmvZqZub7NzAy+ZmbmvZqZub4AAAA+zcxMPZqZub4AAAA+zcxMPWZmpr4AAAA+ZmbmvWZmpr4AAAA+AACAvwAAAIAAAACAAACAvwAAAIAAAACAAACAvwAAAIAAAACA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"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 864,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 864,
+      "byteLength": 864,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1728,
+      "byteLength": 576,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 2304,
+      "byteLength": 432,
+      "target": 34963
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 72,
+      "type": "VEC3",
+      "min": [
+        -0.32499998807907104,
+        -0.36250001192092896,
+        -0.17499999701976776
+      ],
+      "max": [
+        0.21875,
+        -0.125,
+        0.18000000715255737
+      ]
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 72,
+      "type": "VEC3",
+      "min": [
+        -1.0,
+        -1.0,
+        -1.0
+      ],
+      "max": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 72,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5125,
+      "count": 108,
+      "type": "SCALAR"
+    }
+  ],
+  "meshes": [
+    {
+      "name": "trench_damaged",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "mode": 4
+        }
+      ]
+    }
+  ],
+  "extras": {
+    "componentHierarchy": [
+      {
+        "module": "burst_sandbags",
+        "part": "fallen_bag_west",
+        "group": "static",
+        "firstIndex": 0,
+        "indexCount": 36
+      },
+      {
+        "module": "burst_sandbags",
+        "part": "fallen_bag_east",
+        "group": "static",
+        "firstIndex": 36,
+        "indexCount": 36
+      },
+      {
+        "module": "burst_sandbags",
+        "part": "scorched_boards",
+        "group": "static",
+        "firstIndex": 72,
+        "indexCount": 36
+      }
+    ],
+    "axes": "+Y up, +Z forward",
+    "state": "damaged",
+    "lod": 1
+  }
+}

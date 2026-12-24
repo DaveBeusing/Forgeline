@@ -77,6 +77,8 @@ Rail-specific movement, road bonuses, air/naval navigation, and faction-specific
 - static obstacle bounds;
 - obstacle clearance.
 
+A [barrier wall](BuildingPlacementAndConstruction.md#walls-and-routes) blocks no cell. It closes the border between two cells, and every search asks `NavigationGrid.CanCross` before it steps across. A diagonal step needs all four borders around its corner.
+
 The default cell size is 8 m and must divide the world chunk size exactly. Each cell records sampled height, slope, terrain presence, and static blockage.
 
 Traversability is evaluated per movement capability. Slope contributes a movement cost until the capability limit is exceeded.
@@ -191,7 +193,7 @@ The large-map test requires local expansion to remain below the complete high-re
 
 ## Benchmarks
 
-`ForgeLine.Navigation.Benchmarks` contains a multi-chunk long-distance route workload.
+`ForgeLine.Navigation.Benchmarks` contains a multi-chunk long-distance route workload. `FortificationBenchmarks` measures the rebuild and the route check for [field defences](BuildingPlacementAndConstruction.md#limits-and-cost).
 
 Run:
 

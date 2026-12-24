@@ -26,6 +26,8 @@ Move units through the existing movement commands. A single owned unit's selecti
 
 TacticalAreaDefinition is explicit authored World data. A covered Infantry target receives the strongest overlapping multiplier, never their product. Current maps author a 0.65 multiplier: 35% less direct weapon damage. The lookup uses authoritative horizontal target position at damage resolution. It is an omnidirectional occupation rule, including fire from within the same area, rather than wall-facing or ballistic simulation.
 
+Completed [trenches](BuildingPlacementAndConstruction.md#field-defences) are cover as well, with a multiplier of 0.6. `CoverMap` combines them with the authored areas and always uses the stronger protection. They do not count towards the limit of 32 areas and never hide anything. See [the decision](adr/BuiltCoverOutsideAuthoredAreas.md).
+
 The existing damage owner applies this after directional armor and before Health, suppression, retaliation and destruction. Suppression from damage consequently follows the actual reduced health loss. Suppression from [shots that land nearby](CombatOrdersAndReadiness.md#suppressive-fire) is multiplied by the same value, taken at the position of the infantry that is suppressed. Each path applies cover once: damage carries it through the lost health, nearby fire carries it directly, and a unit that is hit takes the stronger of the two instead of their sum. Only normal known direct weapons participate. Artillery/area damage, vehicles, buildings, bridges and developer damage do not receive this modifier. Cover neither blocks a projectile nor adds weapon accuracy, morale, movement or supply effects.
 
 Cover and screens are independent fields. A green area need not conceal anyone; an amber screen need not reduce damage. Decorative trees, rubble, materials, meshes, shadows and atmospheric fog have no implicit protection or intelligence effects.
@@ -56,7 +58,7 @@ A target behind new smoke is lost at the next scheduled scan of the observer. Fr
 
 ## Bounds and ordering
 
-A TacticalAreaSet copies, validates and ordinally sorts at most 32 unique areas. Bounds and multipliers are finite; multipliers lie between 0.5 and 1. Areas must fit the map. A direct infantry impact performs at most 32 area checks, and so does each infantry unit that nearby fire suppresses. Sight traces perform at most 32 screen checks, 64 smoke checks and 64 interior terrain samples at nominal 8 m spacing. Longer terrain traces or missing samples do not grant visibility.
+A TacticalAreaSet copies, validates and ordinally sorts at most 32 unique areas. Bounds and multipliers are finite; multipliers lie between 0.5 and 1. Areas must fit the map. A direct infantry impact performs at most 32 area checks and one lookup of built cover, and so does each infantry unit that nearby fire suppresses. Sight traces perform at most 32 screen checks, 64 smoke checks and 64 interior terrain samples at nominal 8 m spacing. Longer terrain traces or missing samples do not grant visibility.
 
 `SmokeSightBenchmarks` measures the most sight checks of one tick (2,048) in a Linux container. They take 3.2 ms without smoke and 3.7 ms with the maximum of 64 clouds.
 
@@ -75,8 +77,8 @@ Both registered maps use map revision 2 and artifact format 4. Existing terrain 
 
 Registered map SHA-256:
 
-- Central Divide: `29abf363eb13817109be7f07a2904b73c94ad047440bc712ce96e24c3a83fc5c`
-- Split Basin: `0d000c41986806db166a3688d8eb847e737a6a4cb051c34c0e204d49bb73d951`
+- Central Divide: `16d5ec84d015f468d4bd3933b8106071892ee35b92b207b01ef09d8b3e8b17c9`
+- Split Basin: `03852b8a51b5b55cc09a122ec18c550a4b9994543a809422795b8ea5b1230c3c`
 
 Artifact capture, reconstruction and authoring comparison include tactical areas and map revision. The runtime JSON, mandatory sidecars and registered identities change together. Format 3 and earlier compiled maps are explicitly rejected; no reader silently supplies tactical rules to an old registered artifact.
 

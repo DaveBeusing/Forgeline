@@ -96,7 +96,8 @@ public sealed class RenderWorld
                 currentInstance.Transform,
                 alpha),
             MechanicalPose = MechanicalPose.Interpolate(previousInstance.MechanicalPose, currentInstance.MechanicalPose, alpha),
-            UnitFeature = currentInstance.UnitFeature with { AimYawRadians = InterpolateYaw(previousInstance.UnitFeature.AimYawRadians, currentInstance.UnitFeature.AimYawRadians, alpha) }
+            UnitFeature = currentInstance.UnitFeature with { AimYawRadians = InterpolateYaw(previousInstance.UnitFeature.AimYawRadians, currentInstance.UnitFeature.AimYawRadians, alpha) },
+            BuildingFeature = currentInstance.BuildingFeature with { AimYawRadians = InterpolateYaw(previousInstance.BuildingFeature.AimYawRadians, currentInstance.BuildingFeature.AimYawRadians, alpha) }
         };
     }
 

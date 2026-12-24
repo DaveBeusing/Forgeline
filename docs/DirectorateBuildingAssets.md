@@ -62,6 +62,9 @@ The first visual baseline intentionally uses compact modular geometry. Stable as
 | Ammunition Plant | `building.directorate.ammunition_plant` | reinforced processing chambers, warning access, exhaust |
 | Barracks | `building.directorate.barracks` | repeated quarters, canvas panels, central service entry |
 | Radar | `building.directorate.radar` | raised sensor array, support tower, equipment cabinets |
+| Trench | `building.directorate.trench` | two earth and sandbag parapets, revetment, duckboards, open ends |
+| Barrier Wall | `building.directorate.barrier_wall` | two rows of earth-filled baskets on a footing |
+| Weapon Position | `building.directorate.weapon_position` | open ring of baskets around an autocannon on a turntable |
 
 The existing gameplay `BuildingId` values and building-definition keys remain authoritative. The presentation catalog maps those IDs to stable Directorate runtime assets rather than creating a second gameplay roster.
 
@@ -316,6 +319,16 @@ and gameplay footprints are retained. Door/crane sockets keep their original
 coordinates; rotor/array anchors use existing Fan/Radar motion contracts.
 See [source/state mapping, native evidence and limits](OperationalBuildingProduction.md).
 At operational qualification the catalog contained 401 assets (218 meshes, 56 textures, 127 materials).
+
+## Field defence geometry
+
+`authoring/fortifications.kit.json` contains the trench, the barrier wall and the weapon position with three LODs and seven state meshes each. The families have a `size`, so their parts are authored in metres from the ground centre and the exporter converts them to the unit cube. Parts of a ring share one segment that is turned with `yaw`. The trenches and walls reach exactly to the end of their footprint, so that neighbouring segments close.
+
+```powershell
+python build/Author-OperationalBuildings.py --recipe assets/source/buildings/directorate/authoring/fortifications.kit.json --output assets/source/buildings/directorate/sources/fortifications --update-metadata
+```
+
+The gun of the weapon position uses the existing `turretYaw` and `cannon` motions. `BuildingFeaturePresentationMetadata.AimYawRadians` carries its direction from a completed tick, and the muzzle flash starts at the end of the barrel. Only LOD0 turns. From 220 m on the gun points to the front of the position. On the minimap trenches and walls are small marks, so that a long line does not look like a row of buildings.
 
 ## Industrial production geometry
 

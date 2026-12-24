@@ -5,9 +5,9 @@ namespace ForgeLine.Game;
 // Registrations are application-owned data. Files cannot name types or introduce executable rules.
 public sealed class ScenarioRegistry
 {
-    public const string SplitBasinMapSha256 = "0d000c41986806db166a3688d8eb847e737a6a4cb051c34c0e204d49bb73d951";
-    public const string CentralDivideMapSha256 = "29abf363eb13817109be7f07a2904b73c94ad047440bc712ce96e24c3a83fc5c";
-    public const string CentralDivideContentSha256 = "6326c642f9d189da868dbf92d5cad0cff479c5ca920ccfd94fc1dc4cfea38f08";
+    public const string SplitBasinMapSha256 = "03852b8a51b5b55cc09a122ec18c550a4b9994543a809422795b8ea5b1230c3c";
+    public const string CentralDivideMapSha256 = "16d5ec84d015f468d4bd3933b8106071892ee35b92b207b01ef09d8b3e8b17c9";
+    public const string CentralDivideContentSha256 = "3168a920c6e5f8a3f4a2f3c27d39749e88916e5b208d835aa636f738f673eb56";
     public const string CentralDivideMapPath = "central-divide.flmap.json";
     private readonly string _contentRoot;
     private readonly ScenarioDescriptor[] _descriptors;

@@ -1,0 +1,8 @@
+{
+  "id": "building.directorate.weapon_position.damaged",
+  "type": "mesh",
+  "source": "sources/fortifications/weapon_position_damaged.gltf",
+  "materialReferences": [
+    "material.directorate.building.damaged"
+  ]
+}

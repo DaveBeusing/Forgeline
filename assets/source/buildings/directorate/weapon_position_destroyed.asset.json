@@ -1,0 +1,8 @@
+{
+  "id": "building.directorate.weapon_position.destroyed",
+  "type": "mesh",
+  "source": "sources/fortifications/weapon_position_destroyed.gltf",
+  "materialReferences": [
+    "material.directorate.building.destroyed"
+  ]
+}

@@ -316,7 +316,7 @@ public sealed class VehicleRoutingKernel : INavigationSearchKernel<VehicleRoutin
                     var delta = s_neighbors[_state.Neighbor++];
                     var from = _grid.GetCoordinate(_state.Current);
                     var to = new NavigationCellCoordinate(from.X + delta.X, from.Z + delta.Z);
-                    if (!_grid.IsTraversable(to, Request.Capabilities) ||
+                    if (!_grid.IsTraversable(to, Request.Capabilities) || !_grid.CanCross(from, to) ||
                         (_state.Expansion < 2 && !_state.Corridor.Contains(SectorIndex(_graph.GetSector(to))))) break;
                     _state.Next = _grid.GetIndex(to);
                     _state.NextCost = _state.Nodes[_state.Current].Cost +

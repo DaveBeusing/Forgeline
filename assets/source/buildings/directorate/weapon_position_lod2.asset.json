@@ -1,0 +1,8 @@
+{
+  "id": "building.directorate.weapon_position.lod2",
+  "type": "mesh",
+  "source": "sources/fortifications/weapon_position_lod2.gltf",
+  "materialReferences": [
+    "material.directorate.building.structural"
+  ]
+}

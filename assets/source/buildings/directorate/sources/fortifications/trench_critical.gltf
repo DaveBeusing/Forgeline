@@ -1,0 +1,141 @@
+{
+  "asset": {
+    "version": "2.0",
+    "generator": "ForgeLine operational building component exporter"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 2736,
+      "uri": "data:application/octet-stream;base64,ZmbmPQAA4L7NzMw8ZmbmPQAA4L4zM3M+ZmZmvgAA4L4zM3M+ZmZmvgAA4L7NzMw8ZmZmvgAAgD4zM3M+ZmbmPQAAgD4zM3M+ZmbmPTMzs77NzMw8ZmZmvjMzs77NzMw8ZmZmvjMzs77NzMw8ZmbmPTMzs77NzMw8ZmbmPQAA4L7NzMw8ZmZmvgAA4L7NzMw8ZmbmPQAA4L4zM3M+ZmbmPQAAgD4zM3M+ZmZmvgAAgD4zM3M+ZmZmvgAA4L4zM3M+ZmZmvgAA4L4zM3M+ZmZmvgAAgD4zM3M+ZmZmvjMzs77NzMw8ZmZmvgAA4L7NzMw8ZmbmPTMzs77NzMw8ZmbmPQAAgD4zM3M+ZmbmPQAA4L4zM3M+ZmbmPQAA4L7NzMw8ZmbGPgAA4L4zM3O+ZmbGPgAA4L7NzEy9mpmZPQAA4L7NzEy9mpmZPQAA4L4zM3O+mpmZPTMzs77NzEy9ZmbGPjMzs77NzEy9ZmbGPgAAQD4zM3O+mpmZPQAAQD4zM3O+mpmZPQAAQD4zM3O+ZmbGPgAAQD4zM3O+ZmbGPgAA4L4zM3O+mpmZPQAA4L4zM3O+ZmbGPgAA4L7NzEy9ZmbGPjMzs77NzEy9mpmZPTMzs77NzEy9mpmZPQAA4L7NzEy9mpmZPQAA4L7NzEy9mpmZPTMzs77NzEy9mpmZPQAAQD4zM3O+mpmZPQAA4L4zM3O+ZmbGPgAAQD4zM3O+ZmbGPjMzs77NzEy9ZmbGPgAA4L7NzEy9ZmbGPgAA4L4zM3O+zczMvpqZub4K16O8zczMvjMzk74K16O8zczMvjMzk76amZm9zczMvpqZub6amZm9mpkZvpqZub6amZm9mpkZvjMzk76amZm9mpkZvjMzk74K16O8mpkZvpqZub4K16O8zczMvpqZub6amZm9mpkZvpqZub6amZm9mpkZvpqZub4K16O8zczMvpqZub4K16O8zczMvjMzk74K16O8mpkZvjMzk74K16O8mpkZvjMzk76amZm9zczMvjMzk76amZm9zczMvjMzk76amZm9mpkZvjMzk76amZm9mpkZvpqZub6amZm9zczMvpqZub6amZm9zczMvpqZub4K16O8mpkZvpqZub4K16O8mpkZvjMzk74K16O8zczMvjMzk74K16O8AAAAgAAAgL8AAACAAAAAgAAAgL8AAACAAAAAgAAAgL8AAACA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"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 864,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 864,
+      "byteLength": 864,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1728,
+      "byteLength": 576,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 2304,
+      "byteLength": 432,
+      "target": 34963
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 72,
+      "type": "VEC3",
+      "min": [
+        -0.4000000059604645,
+        -0.4375,
+        -0.23749999701976776
+      ],
+      "max": [
+        0.38749998807907104,
+        0.25,
+        0.23749999701976776
+      ]
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 72,
+      "type": "VEC3",
+      "min": [
+        -1.0,
+        -1.0,
+        -1.0
+      ],
+      "max": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 72,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5125,
+      "count": 108,
+      "type": "SCALAR"
+    }
+  ],
+  "meshes": [
+    {
+      "name": "trench_critical",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "mode": 4
+        }
+      ]
+    }
+  ],
+  "extras": {
+    "componentHierarchy": [
+      {
+        "module": "collapsed_revetment",
+        "part": "slide_north",
+        "group": "static",
+        "firstIndex": 0,
+        "indexCount": 36
+      },
+      {
+        "module": "collapsed_revetment",
+        "part": "slide_south",
+        "group": "static",
+        "firstIndex": 36,
+        "indexCount": 36
+      },
+      {
+        "module": "collapsed_revetment",
+        "part": "broken_board",
+        "group": "static",
+        "firstIndex": 72,
+        "indexCount": 36
+      }
+    ],
+    "axes": "+Y up, +Z forward",
+    "state": "critical",
+    "lod": 1
+  }
+}

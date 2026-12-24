@@ -1,4 +1,5 @@
 using System.Numerics;
+using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Economy;
 using ForgeLine.Ecs;
@@ -18,7 +19,9 @@ public enum BuildingPlacementFailureReason
     ResourceDepositRequired = 7,
     LoadingCorridorUnavailable = 8,
     GridAlignmentRequired = 9,
-    ServiceLaneUnavailable = 10
+    ServiceLaneUnavailable = 10,
+    FortificationLimitReached = 11,
+    TroopsRequired = 12
 }
 
 public readonly record struct BuildingPlacementResult(
@@ -73,6 +76,11 @@ public interface IBuildableAreaQuery
     bool IsBuildable(
         PlayerId issuer,
         in AxisAlignedBounds footprintBounds);
+
+    /// <summary>Whether the place touches the base area of another player.</summary>
+    bool IsInForeignBase(
+        PlayerId issuer,
+        in AxisAlignedBounds footprintBounds) => false;
 }
 
 public sealed class WorldBoundsBuildableAreaQuery : IBuildableAreaQuery
@@ -103,6 +111,7 @@ public sealed class WorldBoundsBuildableAreaQuery : IBuildableAreaQuery
 
 public sealed class BuildingPlacementService
 {
+    private const float SegmentEdgeMeters = 0.05f;
     private readonly BuildingDefinitionCatalog _definitions;
     private readonly ITerrainQuery _terrain;
     private readonly SpatialGridIndex _spatialIndex;
@@ -135,7 +144,7 @@ public sealed class BuildingPlacementService
         bool newPlayerPlacement = false)
     {
         if (newPlayerPlacement && _definitions.TryGet(buildingId, out BuildingDefinition? selected))
-            requestedPosition = ConstructionGrid.SnapBuilding(requestedPosition, selected.Footprint, orientation);
+            requestedPosition = ConstructionGrid.Snap(requestedPosition, selected, orientation);
 
         BuildingPlacementResult result = Evaluate(
             entities,
@@ -181,6 +190,36 @@ public sealed class BuildingPlacementService
             ConveyorInput = PreviewPort(entities, result, true),
             ConveyorOutput = PreviewPort(entities, result, false)
         };
+    }
+
+    /// <summary>
+    /// Checks a line of segments between two points. The line runs along the longer axis and starts at the first point.
+    /// Each segment is checked on its own, so that one blocked segment does not stop the others.
+    /// </summary>
+    public IReadOnlyList<BuildingPlacementPreview> CreateLinePreview(
+        EntityRegistry entities,
+        PlayerId issuer,
+        BuildingId buildingId,
+        Vector3 start,
+        Vector3 end,
+        BuildingOrientation orientation)
+    {
+        BuildingDefinition definition = _definitions[buildingId];
+        if (definition.Fortification == FortificationKind.None)
+            throw new ArgumentException("Only field defences are placed in lines.", nameof(buildingId));
+
+        FortificationLine line = FortificationLine.Between(definition, start, end, orientation);
+        int free = Fortification.MaximumPerPlayer - Fortification.CountOwnedBy(entities, issuer);
+        var segments = new BuildingPlacementPreview[line.Segments.Count];
+        for (int index = 0; index < segments.Length; index++)
+        {
+            BuildingPlacementPreview segment = CreatePreview(
+                entities, issuer, buildingId, line.Segments[index], line.Orientation, newPlayerPlacement: true);
+            if (segment.IsValid && free-- <= 0)
+                segment = segment with { IsValid = false, Failure = BuildingPlacementFailureReason.FortificationLimitReached };
+            segments[index] = segment;
+        }
+        return segments;
     }
 
     private static ConveyorSocket? PreviewPort(EntityRegistry entities, in BuildingPlacementResult result, bool input)
@@ -229,7 +268,7 @@ public sealed class BuildingPlacementService
                 orientation);
         }
 
-        if (playerGrid && !ConstructionGrid.IsBuildingAligned(requestedPosition, definition.Footprint, orientation))
+        if (playerGrid && !ConstructionGrid.IsAligned(requestedPosition, definition, orientation))
             return BuildingPlacementResult.Invalid(
                 BuildingPlacementFailureReason.GridAlignmentRequired, buildingId, requestedPosition, orientation);
 
@@ -309,11 +348,17 @@ public sealed class BuildingPlacementService
                 EntityId.Invalid);
         }
 
-        if (!_buildableArea.IsBuildable(issuer, gridEnvelope ?? bounds))
+        // Combat troops can also dig in outside the building areas, but not in the base of an enemy.
+        bool isFieldDefence = definition.Fortification != FortificationKind.None;
+        AxisAlignedBounds site = gridEnvelope ?? bounds;
+        if (!_buildableArea.IsBuildable(issuer, site) &&
+            (!isFieldDefence || _buildableArea.IsInForeignBase(issuer, site) || !HasTroopsNearby(entities, issuer, groundPosition)))
         {
             return new BuildingPlacementResult(
                 false,
-                BuildingPlacementFailureReason.OutsideBuildableArea,
+                isFieldDefence && !_buildableArea.IsInForeignBase(issuer, site)
+                    ? BuildingPlacementFailureReason.TroopsRequired
+                    : BuildingPlacementFailureReason.OutsideBuildableArea,
                 buildingId,
                 groundPosition,
                 orientation,
@@ -321,8 +366,18 @@ public sealed class BuildingPlacementService
                 EntityId.Invalid);
         }
 
+        FortificationKind fortification = definition.Fortification;
+        if (fortification != FortificationKind.None &&
+            Fortification.CountOwnedBy(entities, issuer) >= Fortification.MaximumPerPlayer)
+            return new(false, BuildingPlacementFailureReason.FortificationLimitReached,
+                buildingId, groundPosition, orientation, bounds, EntityId.Invalid);
+
+        // Neighbouring segments share an edge, which is not an overlap.
+        var occupied = fortification == FortificationKind.None ? bounds : new AxisAlignedBounds(
+            bounds.Minimum + new Vector3(SegmentEdgeMeters, 0, SegmentEdgeMeters),
+            bounds.Maximum - new Vector3(SegmentEdgeMeters, 0, SegmentEdgeMeters));
         _spatialIndex.QueryAabb(
-            bounds,
+            occupied,
             _queryBuffer,
             order: SpatialQueryOrder.StableEntityId);
 
@@ -334,6 +389,16 @@ public sealed class BuildingPlacementService
             {
                 if (IsDisconnectedAdapterAtPort(entities, entity, issuer, definition,
                         groundPosition, orientation, bounds))
+                    continue;
+                // Two walls may meet at a corner. Only a wall in the same place is in the way.
+                if (fortification == FortificationKind.Wall && entities.TryGetComponent(entity, out Fortification other) &&
+                    other.Kind == FortificationKind.Wall && entities.TryGetComponent(entity, out WorldTransform wall) &&
+                    Vector2.Distance(new(wall.Position.X, wall.Position.Z), new(groundPosition.X, groundPosition.Z)) > 1)
+                    continue;
+                // Units can stand where a trench is dug.
+                if (fortification == FortificationKind.Trench &&
+                    entities.TryGetComponent(entity, out SpatialPresence standing) &&
+                    standing.Metadata.Mobility == SpatialMobility.Mobile)
                     continue;
                 return new BuildingPlacementResult(
                     false,
@@ -348,8 +413,8 @@ public sealed class BuildingPlacementService
 
         // Reserve one full grid lane around normal newly placed buildings. Existing
         // authored objects keep their original transforms and physical collision.
-        if (playerGrid && !definition.RequiresResourceDeposit &&
-            !HasServiceLane(entities, gridEnvelope!.Value, ignoredEntity))
+        if (playerGrid && !definition.RequiresResourceDeposit && fortification != FortificationKind.Trench &&
+            !HasServiceLane(entities, gridEnvelope!.Value, ignoredEntity, fortification != FortificationKind.None))
             return new(false, BuildingPlacementFailureReason.ServiceLaneUnavailable,
                 buildingId, groundPosition, orientation, bounds, EntityId.Invalid)
             { GridEnvelope = gridEnvelope };
@@ -377,10 +442,10 @@ public sealed class BuildingPlacementService
 
         // Buildings may not strand an existing bay, including a currently occupied
         // extended approach. This does not add lane shapes to navigation blockers.
-        foreach (EntityId occupied in entities.Query<VehicleDockSlot>())
+        foreach (EntityId dock in entities.Query<VehicleDockSlot>())
         {
-            var slot = entities.GetComponent<VehicleDockSlot>(occupied);
-            if (occupied != ignoredEntity && slot.Pose.IntersectsLane(bounds))
+            var slot = entities.GetComponent<VehicleDockSlot>(dock);
+            if (dock != ignoredEntity && slot.Pose.IntersectsLane(bounds))
                 return new(false, BuildingPlacementFailureReason.LoadingCorridorUnavailable, buildingId,
                     groundPosition, orientation, bounds, deposit) { LoadingCorridor = slot.Pose.CorridorBounds };
         }
@@ -426,7 +491,18 @@ public sealed class BuildingPlacementService
             deposit) { LoadingCorridor = loadingCorridor, GridEnvelope = gridEnvelope };
     }
 
-    private bool HasServiceLane(EntityRegistry entities, AxisAlignedBounds proposed, EntityId ignoredEntity)
+    private bool HasTroopsNearby(EntityRegistry entities, PlayerId issuer, Vector3 position)
+    {
+        _spatialIndex.QueryRadius(position, Fortification.TroopRadiusMeters, _queryBuffer,
+            new SpatialQueryFilter(Mobility: SpatialMobility.Mobile), SpatialQueryOrder.StableEntityId);
+        foreach (EntityId entity in _queryBuffer.Results)
+            if (entities.HasComponent<WeaponState>(entity) &&
+                entities.TryGetComponent(entity, out ControllableEntity control) && control.Owner == issuer) return true;
+        return false;
+    }
+
+    private bool HasServiceLane(EntityRegistry entities, AxisAlignedBounds proposed, EntityId ignoredEntity,
+        bool isFortification)
     {
         float lane = ConstructionGrid.CellSizeMeters;
         var search = new AxisAlignedBounds(
@@ -438,6 +514,9 @@ public sealed class BuildingPlacementService
             if (neighbor == ignoredEntity) continue;
             bool building = entities.HasComponent<ConstructionSite>(neighbor) ||
                             entities.HasComponent<CompletedBuilding>(neighbor);
+            // Segments may touch each other, and nothing needs access to a trench.
+            if (entities.TryGetComponent(neighbor, out Fortification segment) &&
+                (isFortification || segment.Kind == FortificationKind.Trench)) continue;
             if (!building || !_spatialIndex.TryGetEntry(neighbor, out SpatialEntry entry)) continue;
 
             // Legacy buildings may have arbitrary pivots; reserve around their actual

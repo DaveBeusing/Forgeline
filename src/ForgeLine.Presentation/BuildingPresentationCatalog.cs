@@ -56,6 +56,9 @@ public readonly record struct BuildingFeaturePresentationMetadata(
     /// <summary>A falling copy above the wreck. It shows the last damage state but no longer counts as a building.</summary>
     public bool IsCollapsing { get; init; }
 
+    /// <summary>Direction of a built gun, relative to its own building.</summary>
+    public float AimYawRadians { get; init; }
+
     public bool IsSpecified =>
         Building.IsSpecified &&
         State != BuildingPresentationState.None;
@@ -233,7 +236,8 @@ public static class BuildingPresentationCatalog
         new[] { BuildingIds.CommandCore, BuildingIds.Extractor, BuildingIds.Smelter,
             BuildingIds.ElectronicsPlant, BuildingIds.Refinery, BuildingIds.AmmunitionPlant,
             BuildingIds.VehicleFactory, BuildingIds.PowerPlant, BuildingIds.Barracks, BuildingIds.Radar,
-            BuildingIds.StorageDepot, BuildingIds.SupplyDepot, BuildingIds.LogisticsHub }
+            BuildingIds.StorageDepot, BuildingIds.SupplyDepot, BuildingIds.LogisticsHub,
+            BuildingIds.Trench, BuildingIds.BarrierWall, BuildingIds.WeaponPosition }
         .ToDictionary(building => building, building =>
         {
             string prefix = Get(building).MeshAssetId;
@@ -437,6 +441,9 @@ public static class BuildingPresentationCatalog
         Add(BuildingIds.AmmunitionPlant, "ammunition_plant", "processing", new Vector4(0.34f, 0.30f, 0.26f, 1.0f));
         Add(BuildingIds.Barracks, "barracks", "factory", new Vector4(0.30f, 0.32f, 0.29f, 1.0f));
         Add(BuildingIds.Radar, "radar", "command", new Vector4(0.30f, 0.32f, 0.29f, 1.0f));
+        Add(BuildingIds.Trench, "trench", "supply", new Vector4(0.36f, 0.33f, 0.24f, 1.0f));
+        Add(BuildingIds.BarrierWall, "barrier_wall", "supply", new Vector4(0.36f, 0.35f, 0.27f, 1.0f));
+        Add(BuildingIds.WeaponPosition, "weapon_position", "supply", new Vector4(0.34f, 0.34f, 0.27f, 1.0f));
 
         return result;
 

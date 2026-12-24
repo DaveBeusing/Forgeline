@@ -362,7 +362,7 @@ public sealed partial class VehicleDockingService
         {
             _spatial.QueryAabb(area, _queueNeighbors);
             foreach (EntityId neighbor in _queueNeighbors.Results)
-                if (neighbor != truck && neighbor != building && entities.IsAlive(neighbor) &&
+                if (neighbor != truck && neighbor != building && entities.IsAlive(neighbor) && !Fortification.IsTrench(entities, neighbor) &&
                     (!entities.HasComponent<GroundMovement>(neighbor) || !Operational(entities, neighbor))) return false;
         }
         int steps = Math.Max(1, (int)MathF.Ceiling(Vector3.Distance(start, end) / 2));

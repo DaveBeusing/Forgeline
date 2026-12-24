@@ -583,7 +583,9 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                     RtsMinimapSymbolKind.Objective or
                     RtsMinimapSymbolKind.AttackNotification
                     ? (_skin.Ready ? 14.0f : 9.0f) * scale
-                    : (_skin.Ready ? 11.0f : 6.0f) * scale;
+                    : symbol.IsFieldWork
+                        ? (_skin.Ready ? 6.0f : 4.0f) * scale
+                        : (_skin.Ready ? 11.0f : 6.0f) * scale;
 
             EmitIcon(
                 symbol.Icon,
@@ -1289,14 +1291,14 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         Vector4 rail = placement.State switch
         {
             PlacementContextState.Invalid => GameplayHudVisualStyle.Critical,
-            PlacementContextState.MissingMaterials or PlacementContextState.Stale => GameplayHudVisualStyle.Warning,
+            PlacementContextState.MissingMaterials or PlacementContextState.Stale or PlacementContextState.Warning => GameplayHudVisualStyle.Warning,
             PlacementContextState.Valid => GameplayHudVisualStyle.Focus,
             _ => GameplayHudVisualStyle.Border
         };
         rail.W *= opacity;
         EmitQuad(bounds.X, bounds.Y, 3 * scale, bounds.Height, rail, width, height);
         float iconSize = font;
-        EmitIcon(placement.State is PlacementContextState.Invalid or PlacementContextState.MissingMaterials
+        EmitIcon(placement.State is PlacementContextState.Invalid or PlacementContextState.MissingMaterials or PlacementContextState.Warning
             ? RtsUiIcon.StatusAlert : RtsUiIcon.CommandBuild, bounds.X + padding,
             bounds.Y + (bounds.Height - iconSize) * .5f, iconSize, width, height, opacity);
         Span<char> buffer = stackalloc char[512];

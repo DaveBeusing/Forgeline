@@ -1,3 +1,4 @@
+using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Economy;
 using ForgeLine.Ecs;
@@ -240,8 +241,18 @@ public sealed class BuildingDemolitionSystem : ISimulationSystem
                 return Fail(BuildingDemolitionFailure.InventoryNotEmpty);
 
         Dictionary<ResourceId, double> totals = [];
+        // Unlike stock of a depot, the ammunition of a weapon position goes back with the building materials.
+        if (context.Entities.TryGetComponent(entity, out AmmunitionState ammunition) &&
+            _inventories.Contains(ammunition.InventoryId))
+        {
+            double left = _inventories.GetQuantity(ammunition.InventoryId, ResourceIds.Ammunition);
+            if (left > 0.0) totals.Add(ResourceIds.Ammunition, left);
+            attachedInventories.Add(ammunition.InventoryId);
+        }
+
         foreach (BuildingResourceCost cost in paid.Items)
         {
+            if (cost.ResourceId == ResourceIds.Ammunition) continue;
             if (totals.TryGetValue(cost.ResourceId, out double previous))
                 totals[cost.ResourceId] = previous + cost.Quantity * 0.40;
             else

@@ -133,6 +133,11 @@ public sealed class TacticalTestOpponentSystem : ISimulationSystem
                 }
             }
 
+            // A unit that opens a way through the field defences finishes that first.
+            if (context.Entities.TryGetComponent(entity, out CombatOrderState breach) &&
+                breach.Kind == CombatOrderKind.Attack && context.Entities.IsAlive(breach.ExplicitTarget) &&
+                context.Entities.HasComponent<Fortification>(breach.ExplicitTarget)) continue;
+
             if (TryFindBestContact(
                     context,
                     entity,
@@ -230,7 +235,7 @@ public sealed class TacticalTestOpponentSystem : ISimulationSystem
         identifiedTarget = EntityId.Invalid;
 
         FactionIntelligenceSnapshot snapshot =
-            _intelligence.Capture(faction, excludedIdentityKey: BridgeCombat.IdentityKey);
+            _intelligence.Capture(faction, SkirmishOpponentSystem.IsIgnoredIdentity);
 
         bool found = false;
         int bestStateRank = int.MinValue;
@@ -340,7 +345,7 @@ public sealed class TacticalTestOpponentSystem : ISimulationSystem
         float distanceMeters)
     {
         FactionIntelligenceSnapshot snapshot =
-            _intelligence.Capture(faction, excludedIdentityKey: BridgeCombat.IdentityKey);
+            _intelligence.Capture(faction, SkirmishOpponentSystem.IsIgnoredIdentity);
 
         Vector3 threatCentroid = Vector3.Zero;
         int threatCount = 0;

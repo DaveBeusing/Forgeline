@@ -24,7 +24,11 @@ public sealed class BattlefieldProductionSkinTests
             Assert.Contains(packed.Sprites, sprite => sprite.Id == id);
         foreach (var definition in DirectorateContent.CreateUnitCatalog().Definitions)
             Verify(PlayerSelectionSummary.Empty with { Count = 1, Kind = PlayerSelectionKind.Unit, CommonUnitId = definition.Id }, "unit", definition.Id.Value);
-        foreach (var definition in DirectorateContent.CreateBuildingCatalog().Definitions)
+        // These buildings still wait for a portrait capture and show their role icon.
+        var waiting = new[] { BuildingIds.Trench, BuildingIds.BarrierWall, BuildingIds.WeaponPosition };
+        foreach (var id in waiting)
+            Assert.Null(GameplayHudArtwork.Portrait(PlayerSelectionSummary.Empty with { Count = 1, Kind = PlayerSelectionKind.Building, CommonBuildingId = id }, 96));
+        foreach (var definition in DirectorateContent.CreateBuildingCatalog().Definitions.Where(d => !waiting.Contains(d.Id)))
             Verify(PlayerSelectionSummary.Empty with { Count = 1, Kind = PlayerSelectionKind.Building, CommonBuildingId = definition.Id }, "building", definition.Id.Value);
         void Verify(PlayerSelectionSummary selection, string kind, uint id)
         {

@@ -460,6 +460,8 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
                 ResolveBuildingPresentationState(
                     entities,
                     entity);
+            if (buildingFeature.Building == BuildingIds.WeaponPosition && !buildingFeature.IsConstruction && !buildingFeature.IsDestroyed)
+                buildingFeature = buildingFeature with { AimYawRadians = ResolveAimYaw(entities, entity) };
             InfrastructureFeaturePresentationMetadata infrastructureFeature =
                 ResolveInfrastructurePresentationState(
                     entities,
@@ -1043,7 +1045,7 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
             context.Tick,
             scenario.Simulation.Clock.TicksPerSecond);
         return experience with { Selection = PlayerTacticalProtection.Attach(context.Entities,
-            extraction.Player, experience.Selection, scenario.Battlefield.TacticalAreas) };
+            extraction.Player, experience.Selection, scenario.Services.Cover) };
     }
 
     private BuildingPlacementPreviewReadModel? CapturePlacementPreview(
@@ -1057,6 +1059,8 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
         {
             return null;
         }
+
+        if (request.LineEnd is { } lineEnd) return CaptureLinePreview(context, request, lineEnd);
 
         BuildingPlacementPreview preview =
             _extraction.Scenario.Services.BuildingPlacement.CreatePreview(
@@ -1084,6 +1088,30 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
             request.RequestId,
             context.Tick,
             preview);
+    }
+
+    // Which ground stays connected changes slowly and costs a search over the whole map.
+    private const ulong RouteCheckIntervalTicks = 20;
+    private readonly FortificationRouteCheck _routeCheck = new();
+    private FortificationRouteImpact _routeImpact;
+    private ulong _routeImpactRequest;
+    private ulong _routeImpactTick;
+
+    private BuildingPlacementPreviewReadModel CaptureLinePreview(
+        SimulationContext context, in BuildingPlacementPreviewRequest request, Vector3 end)
+    {
+        MatchRuntime scenario = _extraction!.Scenario;
+        IReadOnlyList<BuildingPlacementPreview> line = scenario.Services.BuildingPlacement.CreateLinePreview(
+            context.Entities, request.Issuer, request.BuildingId, request.RequestedPosition, end, request.Orientation);
+        if (_routeImpactRequest != request.RequestId || context.Tick.Value < _routeImpactTick ||
+            context.Tick.Value >= _routeImpactTick + RouteCheckIntervalTicks)
+        {
+            _routeImpact = _routeCheck.Evaluate(context.Entities, request.Issuer, scenario.GetBase(request.Issuer).CommandCore,
+                scenario.Services.Navigation.World.Grid, scenario.Logistics, line, scenario.Services.BuildingDefinitions[request.BuildingId]);
+            _routeImpactRequest = request.RequestId;
+            _routeImpactTick = context.Tick.Value;
+        }
+        return new(request.RequestId, context.Tick, line[0], line, _routeImpact);
     }
 
     private BuildingConstructionDebugSnapshot? CaptureConstruction(
@@ -1216,7 +1244,7 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
         if (entities.TryGetComponent(entity, out SuppressionState suppression) && suppression.Level != SuppressionLevel.Normal)
             return suppression.Level == SuppressionLevel.Pinned ? InfantryPosture.Pinned : InfantryPosture.Suppressed;
         return _extraction is not null && entities.TryGetComponent(entity, out WorldTransform transform) &&
-            _extraction.Scenario.Battlefield.TacticalAreas.ProtectionAt(transform.Position).DamageMultiplier < 1
+            _extraction.Scenario.Services.Cover.ProtectionAt(transform.Position).DamageMultiplier < 1
                 ? InfantryPosture.Cover : InfantryPosture.Standing;
     }
 
@@ -2049,6 +2077,10 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
         string socketName,
         Vector3 fallback)
     {
+        if (socketName == "weapon_muzzle" && entities.TryGetComponent(entity, out CompletedBuilding emplacement) &&
+            emplacement.BuildingId == BuildingIds.WeaponPosition)
+            return ResolveEmplacementMuzzle(entities, entity, fallback);
+
         if (_runtimeAssets is null ||
             !entities.TryGetComponent(
                 entity,
@@ -2130,6 +2162,27 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
 
         return fallback;
     }
+
+    /// <summary>The building mesh carries only its two bearings; the barrel length completes the muzzle.</summary>
+    private Vector3 ResolveEmplacementMuzzle(EntityRegistry entities, EntityId entity, Vector3 fallback)
+    {
+        if (_runtimeAssets is null || !entities.TryGetComponent(entity, out WorldTransform transform) ||
+            !_runtimeAssets.TryGet(AssetId.Parse(BuildingPresentationCatalog.Get(BuildingIds.WeaponPosition).MeshAssetId),
+                out RuntimeAssetRecord? record) || record is null) return fallback;
+        Vector3 turret = default, gun = default;
+        foreach (AssetSocket socket in record.Sockets)
+        {
+            if (socket.Name == "motion_turret") turret = new Vector3(socket.X, socket.Y, socket.Z) * transform.Scale;
+            if (socket.Name == "motion_gun") gun = new Vector3(socket.X, socket.Y, socket.Z) * transform.Scale;
+        }
+        Vector3 barrel = Vector3.Transform(new Vector3(0, 0, WeaponPositionBarrelMeters),
+            Quaternion.CreateFromAxisAngle(Vector3.UnitX, -ResolveAimElevation(entities, entity)));
+        Vector3 local = turret + Vector3.Transform(gun - turret + barrel,
+            Quaternion.CreateFromAxisAngle(Vector3.UnitY, ResolveAimYaw(entities, entity)));
+        return transform.Position + Vector3.Transform(local, transform.Rotation);
+    }
+
+    private const float WeaponPositionBarrelMeters = 3.0f;
 
     private bool IsCombatEffectVisible(
         EntityRegistry entities,
