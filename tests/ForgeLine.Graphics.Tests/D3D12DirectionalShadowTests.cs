@@ -61,4 +61,32 @@ public sealed class D3D12DirectionalShadowTests
         Assert.Null(graphics.Diagnostics.DirectionalShadows!.Value.CpuMilliseconds);
         Assert.Equal(0UL, graphics.Diagnostics.DirectionalShadows.Value.CpuSubmission);
     }
+
+    [Fact]
+    public void LocalLightsNeedACompletedShadowPassAndStayInsideTheirLimit()
+    {
+        using var platform = new WindowsPlatform();
+        using IWindow window = platform.CreateWindow(new WindowConfiguration("FORGELINE Local Light Order Test", 320, 240));
+        using IGraphicsDevice graphics = GraphicsDeviceFactory.CreateForWindow(window, new GraphicsConfiguration
+        { EnableDebugLayer = false, EnableVSync = false, ForceSoftwareAdapter = true });
+        graphics.ConfigureDirectionalShadows(new(DirectionalShadowQuality.Low));
+        graphics.ConfigureLocalLights(new(1));
+        var lights = new GraphicsLocalLightFrame();
+        lights.Begin(Vector2.Zero, 1);
+        lights.Add(new(new(4, 0, 4), 2, Vector3.One));
+        graphics.RenderFrame(GraphicsColor.ForgeLineClear, context =>
+        {
+            Assert.Throws<InvalidOperationException>(() => context.SetLocalLights(lights));
+            context.BeginDirectionalShadowPass(new(Matrix4x4.Identity, Vector3.Zero, 1, 1));
+            Assert.Throws<InvalidOperationException>(() => context.SetLocalLights(lights));
+            context.EndDirectionalShadowPass();
+            context.SetLocalLights(lights);
+            lights.Add(new(new(9, 0, 9), 2, Vector3.One));
+            Assert.Throws<ArgumentException>(() => context.SetLocalLights(lights));
+            context.BeginPass(GraphicsFramePass.Overlay);
+        });
+        Assert.Equal(new GraphicsLocalLightDiagnostics(1, 1), graphics.Diagnostics.LocalLights);
+        graphics.ConfigureDirectionalShadows(default);
+        Assert.False(graphics.LocalLights.Enabled);
+    }
 }
