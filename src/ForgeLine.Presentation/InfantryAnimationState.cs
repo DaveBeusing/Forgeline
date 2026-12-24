@@ -85,8 +85,18 @@ internal static class SkinPresentationBounds
     {
         var pose = instance.MechanicalPose.Infantry;
         if (instance.UnitFeature.IsWreck && !(pose.IsSpecified && pose.Action == InfantryAction.Death)) return 2;
+        float threshold = DetailThreshold(instance);
+        if (threshold < StandardDetailPixels && (double)diameter * scale >= threshold * (previous == 0 ? 1 : 1 + ScreenSpaceLod.Hysteresis)) return 0;
         return ScreenSpaceLod.Select(diameter, previous, diameterScale: scale);
     }
+    private const float StandardDetailPixels = 90, LowPostureDetailPixels = 30;
+    /// <summary>
+    /// Diameter on screen below which a unit shows its unposed mesh. The reduced meshes only show standing figures,
+    /// so squads that keep low stay posed for longer. Otherwise their state would vanish at normal playing distance.
+    /// </summary>
+    internal static float DetailThreshold(in RenderInstance instance) =>
+        instance.MechanicalPose.Infantry is { IsSpecified: true, Action: InfantryAction.Suppression or InfantryAction.Cover or
+            InfantryAction.Pinned or InfantryAction.CrouchFire or InfantryAction.CrouchWalk } ? LowPostureDetailPixels : StandardDetailPixels;
     internal static AxisAlignedBounds Resolve(in RenderInstance instance)
     {
         if (instance.ResourceField is { } field)

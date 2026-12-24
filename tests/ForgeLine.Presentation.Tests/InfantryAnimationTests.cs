@@ -95,6 +95,20 @@ public sealed class InfantryAnimationTests
         Assert.Equal(0,SkinPresentationBounds.SelectLod(instance,100,0,1));
         Assert.Equal(2,SkinPresentationBounds.SelectLod(instance,3,0,1));
     }
+    [Theory]
+    [InlineData(InfantryAction.Walk, false)]
+    [InlineData(InfantryAction.Pinned, true)]
+    [InlineData(InfantryAction.Suppression, true)]
+    [InlineData(InfantryAction.Cover, true)]
+    public void LowSquadsKeepTheirPoseAtNormalPlayingDistance(InfantryAction action, bool posed)
+    {
+        var instance = new RenderInstance(new EntityId(1, 1), new(Vector3.Zero, Quaternion.Identity, new(1.8f)), new(1), RenderMaterialHandle.Default,
+            RenderVisibilityMask.World, UnitFeature: new(ForgeLine.Game.UnitIds.RifleSquad, UnitPresentationDamageState.Intact),
+            MechanicalPose: new MechanicalPose(true, 0, 0, 1, -1, 0, 0) { Infantry = new(true, action, .5, true) });
+        Assert.Equal(posed ? 0 : 1, SkinPresentationBounds.SelectLod(instance, 50, 1, 1));
+        Assert.Equal(posed, SimpleInstanceRenderer.MechanicalDetailWeight(50, SkinPresentationBounds.DetailThreshold(instance), 1) > 0);
+        Assert.NotEqual(0, SkinPresentationBounds.SelectLod(instance, 25, 0, 1));
+    }
     [Fact]
     public void InterpolationClampsAndSwitchesActionsWithoutBlendingUnrelatedStates()
     {

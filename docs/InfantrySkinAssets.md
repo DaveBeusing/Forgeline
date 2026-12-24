@@ -25,7 +25,7 @@ Completed-tick snapshots copy movement speed, target, reload timing, accepted sh
 
 CPU skinning uses the existing channel sampler and instanced renderer. A shared `(mesh, action, 24 Hz phase, detail)` key produces one deformed vertex upload for all matching squads. Existing material/index resources and shadow/color pose buffers are shared. Each fence-owned frame slot retains at most twenty-four variants and 16 MiB GPU upload vertices; at most four slots are accepted. Overflow follows the [limits](#limits) below. Renderer skin CPU resources are session-cached at most eight assets/32 MiB payload, alongside the existing 128-clip/16 MiB cache. CPU vertex scratch is bounded by those upload pools; two 48-matrix stack spans serve evaluation. Deformation and sampling allocate no managed memory after storage is supplied. The separate shot-socket reader caches at most eight bounded skins and fire clips; the two production roles reuse their immutable CPU skin data without per-entity resource creation. Resource and submission diagnostics expose renderer skin bytes, evaluated poses and fallback counts.
 
-Detail fades through three weights to bind geometry near the existing 90-pixel projected threshold (LOD1/2 retain the existing 90/28-pixel selection with hysteresis). Actual reduced meshes remain static. The `weapon_muzzle` socket follows the right forearm palette at the completed-tick fire pose; authoritative hit trajectories remain independent. There is no foot IK, individual cover position, ragdoll or per-soldier controller.
+Detail fades through three weights to bind geometry near the existing 90-pixel projected threshold (LOD1/2 retain the existing 90/28-pixel selection with hysteresis). Squads that keep low stay posed down to 30 pixels, because the reduced meshes only show standing figures. Actual reduced meshes remain static. The `weapon_muzzle` socket follows the right forearm palette at the completed-tick fire pose; authoritative hit trajectories remain independent. There is no foot IK, individual cover position, ragdoll or per-soldier controller.
 
 ### Postures
 
@@ -40,6 +40,8 @@ A squad shows its state by how low it keeps. No symbol is needed to tell the sta
 
 The posture comes from the suppression level and the [cover area](CoverAndVisualOcclusion.md#infantry-cover-rule) at the squad's position in the completed tick. While a squad keeps low, hits and reloading do not make it stand up. The four figures of a squad move out of step.
 
+![Left from top to bottom: normal, pinned, suppressed, normal and in cover at about 90 m. Right: normal, pinned and in cover up close](evidence/infantry-postures/postures.jpg)
+
 Changes between actions take a quarter of a second. During that time each joint moves from the frozen old pose to the new one in three steps. Shots, hits and deaths show at once.
 
 ### Limits
@@ -52,6 +54,8 @@ Each of the four frame slots holds at most 24 different poses and 16 MiB. The fi
 | --- | --- | --- | --- |
 | All squads walk in step | 2 | 0.7 ms | 1.3 MB |
 | Every squad has its own action, phase and change | 24 | 8.6 ms | 15.0 MB |
+
+The detailed meshes have 5,120 triangles (rifle squad) and 7,424 triangles (combat engineers), so 200 low squads in view draw at most 1.5 million.
 
 The second row is the most that a frame can cost. The earlier limit of 16 poses took 0.57 ms per pose, now it is 0.36 ms. The clips have 24 steps per second, so at higher frame rates most frames reuse the poses of the last one.
 
