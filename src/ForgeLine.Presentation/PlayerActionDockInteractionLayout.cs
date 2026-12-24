@@ -24,6 +24,9 @@ internal readonly record struct PlayerActionDockHitTarget(
 
 internal static class PlayerActionDockInteractionLayout
 {
+    /// <summary>Orders 0 to 7, the engagement settings 8 to 10 and suppress area.</summary>
+    public const int TacticalItemCount = 12;
+
     public static int GetItemCount(
         PlayerActionPanelMode mode,
         PlayerActionSnapshot? actions) =>
@@ -54,7 +57,7 @@ internal static class PlayerActionDockInteractionLayout
             PlayerActionPanelMode.Tactical =>
                 actions?.Tactical is null
                     ? 0
-                    : 11,
+                    : TacticalItemCount,
             PlayerActionPanelMode.Technology =>
                 actions?.Technology.Count ??
                 0,

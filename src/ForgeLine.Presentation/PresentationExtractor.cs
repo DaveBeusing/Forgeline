@@ -722,7 +722,7 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
                 weapon.Target,
                 out WorldTransform target))
         {
-            return TryReadArtilleryAim(entities, entity, out Vector3 missionDirection, out _)
+            return TryReadGroundAim(entities, entity, out Vector3 missionDirection, out _)
                 ? MathF.Atan2(missionDirection.X, missionDirection.Z) : 0.0f;
         }
 
@@ -768,12 +768,21 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
             !entities.TryGetComponent(entity, out WorldTransform source) ||
             !entities.TryGetComponent(weapon.Target, out WorldTransform target))
         {
-            if (!TryReadArtilleryAim(entities, entity, out Vector3 missionDirection, out float launchRise)) return 0;
+            if (!TryReadGroundAim(entities, entity, out Vector3 missionDirection, out float launchRise)) return 0;
             return Math.Clamp(MathF.Atan2(missionDirection.Y + launchRise,
                 MathF.Sqrt(missionDirection.X * missionDirection.X + missionDirection.Z * missionDirection.Z)), -0.15f, 0.55f);
         }
         Vector3 direction = Vector3.Transform(target.Position - source.Position, Quaternion.Inverse(source.Rotation));
         return Math.Clamp(MathF.Atan2(direction.Y, MathF.Sqrt(direction.X * direction.X + direction.Z * direction.Z)), -0.15f, 0.55f);
+    }
+    /// <summary>Aim of a weapon that fires at a place, not at a unit.</summary>
+    private bool TryReadGroundAim(EntityRegistry entities, EntityId entity, out Vector3 direction, out float launchRise)
+    {
+        if (!entities.TryGetComponent(entity, out AreaFire area) || !entities.TryGetComponent(entity, out WorldTransform source))
+            return TryReadArtilleryAim(entities, entity, out direction, out launchRise);
+        launchRise = 0;
+        direction = Vector3.Transform(area.Center - source.Position, Quaternion.Inverse(source.Rotation));
+        return direction.X * direction.X + direction.Z * direction.Z >= .0001f;
     }
     private bool TryReadArtilleryAim(EntityRegistry entities, EntityId entity, out Vector3 direction, out float launchRise)
     {
@@ -1197,7 +1206,7 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
         bool hasWeapon = entities.TryGetComponent(entity, out WeaponState weapon);
         bool reload = hasWeapon && weapon.ReloadUntilTick > tick;
         return new(true, feature.IsWreck, feature.IsWreck && entities.TryGetComponent(entity, out UnitWreckPresentationIdentity wreck) && _infantryDeaths.Contains(wreck.SourceEntity),
-            hasWeapon && weapon.Target.IsValid, reload, reload ? (weapon.ReloadUntilTick.Value - tick.Value) * tickSeconds : 0,
+            hasWeapon && (weapon.Target.IsValid || entities.HasComponent<AreaFire>(entity)), reload, reload ? (weapon.ReloadUntilTick.Value - tick.Value) * tickSeconds : 0,
             _infantryHits.Contains(entity), entities.TryGetComponent(entity, out SuppressionState suppression) && suppression.Level != SuppressionLevel.Normal);
     }
 

@@ -163,7 +163,7 @@ internal static class HoverTooltipResolver
         IReadOnlyList<PlayerActionResourceAmount>? costs = null, outputs = null;
         uint? ticks = null;
         string requirement = mode == PlayerActionPanelMode.Tactical && panel.Ring.Group is { } selectedGroup && actions.Tactical is { } tactical
-              ? $"ELIGIBLE {(index is 5 or 6 ? tactical.Artillery.Count : tactical.CombatEligibleCount)} / SELECTED {selectedGroup.SelectedCount}; AUTHORITATIVE PARTIAL RESULTS APPLY" : string.Empty;
+              ? $"ELIGIBLE {tactical.EligibleCount(index)} / SELECTED {selectedGroup.SelectedCount}; AUTHORITATIVE PARTIAL RESULTS APPLY" : string.Empty;
         IReadOnlyList<PlayerTechnologyPrerequisiteReadModel>? prerequisites = null;
         if ((item || control == PlayerActionDockControlKind.Activate) && index >= 0 &&
             index < PlayerActionDockInteractionLayout.GetItemCount(mode, actions))

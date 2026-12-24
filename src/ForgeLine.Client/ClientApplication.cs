@@ -2310,6 +2310,7 @@ internal sealed class ClientApplication
             case PlayerActionRequestKind.BeginAttackMoveTargeting:
             case PlayerActionRequestKind.BeginRetreatTargeting:
             case PlayerActionRequestKind.BeginFireMissionTargeting:
+            case PlayerActionRequestKind.BeginSuppressAreaTargeting:
                 if (buildingPlacementController.IsActive)
                 {
                     buildingPlacementController.Cancel(
@@ -2331,10 +2332,11 @@ internal sealed class ClientApplication
 
         RtsCommandFeedback? marker = request.Kind is PlayerActionRequestKind.SubmitAttack or
             PlayerActionRequestKind.SubmitAttackMove or PlayerActionRequestKind.SubmitRetreat or
-            PlayerActionRequestKind.SubmitFireMissionCoordinate or PlayerActionRequestKind.SubmitFireMissionContact
+            PlayerActionRequestKind.SubmitFireMissionCoordinate or PlayerActionRequestKind.SubmitFireMissionContact or
+            PlayerActionRequestKind.SubmitSuppressArea
             ? tacticalTargetingController.CommandFeedback : null;
         if (request.Kind is PlayerActionRequestKind.SubmitAttackMove or PlayerActionRequestKind.SubmitRetreat or
-            PlayerActionRequestKind.SubmitFireMissionCoordinate)
+            PlayerActionRequestKind.SubmitFireMissionCoordinate or PlayerActionRequestKind.SubmitSuppressArea)
             marker!.Show(request.TacticalWorldTarget, true,
                 request.Kind != PlayerActionRequestKind.SubmitRetreat,
                 request.Kind == PlayerActionRequestKind.SubmitAttackMove);
@@ -2355,7 +2357,8 @@ internal sealed class ClientApplication
 
                 return receipt;
             }, marker, actionPanel, plannedOrders, plannedAt ?? (request.Kind is PlayerActionRequestKind.SubmitAttackMove or
-                PlayerActionRequestKind.SubmitRetreat or PlayerActionRequestKind.SubmitFireMissionCoordinate
+                PlayerActionRequestKind.SubmitRetreat or PlayerActionRequestKind.SubmitFireMissionCoordinate or
+                PlayerActionRequestKind.SubmitSuppressArea
                 ? request.TacticalWorldTarget : null));
     }
 
@@ -2656,7 +2659,11 @@ internal sealed class ClientApplication
                     0.18f,
                     0.12f,
                     1.0f));
+            if (tacticalTargeting.Mode == TacticalTargetingMode.SuppressArea)
+                SuppressedAreaOverlay.DrawPreview(gameplayDraw, terrain, tacticalTargeting.PointerWorldTarget);
         }
+        SuppressedAreaOverlay.DrawOrders(gameplayDraw, terrain, renderWorld.CurrentSnapshot,
+            selectionController.Selection.Entities);
 
         foreach (EntityId entity in
                  selectionController.Selection.Entities)

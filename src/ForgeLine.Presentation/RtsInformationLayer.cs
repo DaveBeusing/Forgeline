@@ -253,7 +253,7 @@ public static class RtsCursorResolver
             {
                 TacticalTargetingMode.Attack => RtsCursorKind.Attack,
                 TacticalTargetingMode.AttackMove => RtsCursorKind.AttackMove,
-                TacticalTargetingMode.FireMission => RtsCursorKind.Attack,
+                TacticalTargetingMode.FireMission or TacticalTargetingMode.SuppressArea => RtsCursorKind.Attack,
                 TacticalTargetingMode.Retreat or TacticalTargetingMode.Rally => RtsCursorKind.Move,
                 _ => RtsCursorKind.Default
             };

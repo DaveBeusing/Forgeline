@@ -2006,6 +2006,8 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                 "ORDER HOLD",
             CombatOrderKind.Retreat =>
                 "ORDER RETREAT",
+            CombatOrderKind.SuppressArea =>
+                "ORDER SUPPRESS AREA",
             _ =>
                 "ORDER"
         };

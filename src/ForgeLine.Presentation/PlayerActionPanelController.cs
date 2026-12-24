@@ -861,8 +861,9 @@ public sealed partial class PlayerActionPanelController
     private void UpdateTacticalShortcuts(InputState input, PlayerActionSnapshot? actions, bool blocked)
     {
         int requested = -1;
-        for (int index = 0; index < 8; index++)
+        for (int index = 0; index < PlayerActionDockInteractionLayout.TacticalItemCount; index++)
         {
+            if (!GameplayBindingRegistry.HasTacticalAction(index)) continue;
             PlatformKey key = _bindings.Key(GameplayBindingRegistry.TacticalAction(index));
             if (Pressed(input, key) && requested < 0 &&
                 !input.WasKeyPressedWithShift(key) && !input.WasKeyPressedWithControl(key)) requested = index;
@@ -886,7 +887,7 @@ public sealed partial class PlayerActionPanelController
         int index = itemIndex ?? SelectedIndex;
         if (tactical is null ||
             index < 0 ||
-            index >= 11)
+            index >= PlayerActionDockInteractionLayout.TacticalItemCount)
         {
             return;
         }
@@ -922,6 +923,7 @@ public sealed partial class PlayerActionPanelController
                 8 => PlayerActionRequest.SetFirePolicy(tactical.SelectedEntities, ForgeLine.Combat.FirePolicy.HoldFire),
                 9 => PlayerActionRequest.SetFirePolicy(tactical.SelectedEntities, ForgeLine.Combat.FirePolicy.ReturnFire),
                 10 => PlayerActionRequest.SetFirePolicy(tactical.SelectedEntities, ForgeLine.Combat.FirePolicy.FireAtWill),
+                11 => PlayerActionRequest.BeginSuppressAreaTargeting(tactical.SelectedEntities),
                 _ =>
                     default
             };

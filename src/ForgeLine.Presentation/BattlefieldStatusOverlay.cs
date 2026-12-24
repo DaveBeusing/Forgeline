@@ -120,6 +120,7 @@ internal sealed class BattlefieldStatusOverlay
             CombatOrderKind.HoldPosition => "HOLD",
             CombatOrderKind.Retreat => "RETREAT",
             CombatOrderKind.Stop => "STOP",
+            CombatOrderKind.SuppressArea => "SUPPRESS AREA",
             _ => string.Empty
         };
         return unit.HasSupply ? SelectionInspectorHudModel.ResolveSupplyLabel(unit.SupplyStatus) : string.Empty;
