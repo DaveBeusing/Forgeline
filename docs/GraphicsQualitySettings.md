@@ -70,7 +70,7 @@ At reduced world resolution, world color and depth use ceil(output × scale), wh
 
 Build the exact clean source and qualify canonical assets before capturing. Run hardware workloads sequentially; do not overlap builds or GPU tests. Existing development environment overrides remain available, including `FORGELINE_RENDER_QUALITY`. Prefer typed fixture settings for reproducible per-feature comparisons; manifests record requested settings, effective profile, fallback and actual resource dimensions.
 
-Development overrides use `FORGELINE_RENDER_SCALE` (invariant decimal 0.5–1), `FORGELINE_ANTIALIASING`, `FORGELINE_SHADOW_QUALITY`, `FORGELINE_TEXTURE_QUALITY`, `FORGELINE_OBJECT_DETAIL`, `FORGELINE_ATMOSPHERE_QUALITY`, `FORGELINE_PARTICLE_QUALITY`, `FORGELINE_SURFACE_DETAIL` and `FORGELINE_VEGETATION_MOTION`. Enum values match the typed controls above; boolean values are `true`/`false`. Invalid values fail validation before renderer construction, and environment choices do not overwrite saved preferences.
+Development overrides use `FORGELINE_RENDER_SCALE` (invariant decimal 0.5–1), `FORGELINE_ANTIALIASING`, `FORGELINE_SHADOW_QUALITY`, `FORGELINE_TEXTURE_QUALITY`, `FORGELINE_OBJECT_DETAIL`, `FORGELINE_ATMOSPHERE_QUALITY`, `FORGELINE_PARTICLE_QUALITY`, `FORGELINE_LOCAL_LIGHTS`, `FORGELINE_SURFACE_DETAIL` and `FORGELINE_VEGETATION_MOTION`. Enum values match the typed controls above; boolean values are `true`/`false`. Invalid values fail validation before renderer construction, and environment choices do not overwrite saved preferences.
 
 ```powershell
 dotnet build ForgeLine.sln --configuration Release

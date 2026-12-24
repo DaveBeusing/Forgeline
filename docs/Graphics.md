@@ -411,6 +411,21 @@ Disabled CPU means were 8.33/4.00/3.92 ms; enabled means ranged 4.48–5.31 ms a
 
 WARP regressions cover enabled/disabled pixels, hidden-caster invariance, identical static frames, direct/linear output, disable/re-enable, resize/suspend, descriptor reuse, invalid matrices and pass/configuration faults. Reference zooms 120/420/1000 m and raster scales 100/150/200% pass; raster scaling does not qualify physical monitor transitions. A 10000-instance test confirms the Low 1024-caster cap. Native production-client windowed/borderless qualification also exercises real Directorate assets with Medium shadows and linear output. Physical-monitor legibility, moving-unit/shimmer review under arbitrary camera motion, long occlusion/resize soak and actual device removal remain manual acceptance work.
 
+## Local lights
+
+Fires, shots, explosions, welding, running smelters and building lamps light the terrain and objects around them. The design is described in [Bounded local lights](adr/BoundedLocalLights.md).
+
+| | Low | Medium | High | Ultra |
+| --- | ---: | ---: | ---: | ---: |
+| Lights at once | 0 | 48 | 96 | 128 |
+
+- Bursts fade within 0.1 to 1.7 seconds. The fire of a wreck burns down during its last 12 seconds.
+- Lamps stand before powered, finished buildings. They stay off in daylight and are fully on at night.
+- Fires flicker slightly. With reduced motion they burn steadily.
+- Local lights need directional shadows. `FORGELINE_LOCAL_LIGHTS=false` or `localLights` in the graphics settings file turns them off; the image then matches the one without the feature.
+
+[Comparison](evidence/local-lights/explosions.jpg): lights off, lights on, and lights on in a trial night. GPU time on the reference machine has not been measured.
+
 ## Atmospheric fog and scene depth
 
 Atmospheric fog is optional visual state, separate from tactical fog of war. Set `FORGELINE_ATMOSPHERE_QUALITY=Distance` or `Height`, or persist `sceneAtmosphere` in the client settings file. `Disabled` is the default. Invalid profiles/ranges fail explicitly; older files retain disabled defaults. An enabled profile selects the existing linear scene output automatically. Disable atmosphere before disabling that output through the graphics API.
