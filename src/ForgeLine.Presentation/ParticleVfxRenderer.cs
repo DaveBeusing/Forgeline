@@ -12,6 +12,7 @@ public readonly record struct ParticleVfxDiagnostics(ParticleQuality Quality, in
 {
     public ParticleTypeCounts ByType { get; init; }
     public int SuppressedEffects { get; init; }
+    public int GroundMarks { get; init; }
 }
 
 public readonly record struct ParticleTypeCounts(int Smoke, int Dust, int Sparks, int Blast, int Fire, int Muzzle);
@@ -22,6 +23,8 @@ public sealed class ParticleVfxRenderer : IDisposable
     private readonly SceneLightingSettings _lighting;
     private readonly GpuParticleRenderer? _renderer;
     private readonly ParticleEffectSubmission _submission;
+    private readonly GroundMarkSubmission _groundMarks;
+    private readonly GraphicsParticle[] _stream = [];
     private readonly bool _linearOutput;
     private bool _disposed;
 
@@ -37,6 +40,7 @@ public sealed class ParticleVfxRenderer : IDisposable
         {
             if (graphics.SupportsParticleRendering) graphics.ConfigureParticleDepth(false);
             _submission = new(_settings, available);
+            _groundMarks = new(0, 0, null);
             return;
         }
         foreach (var definition in VfxPresentationCatalog.All)
@@ -60,7 +64,10 @@ public sealed class ParticleVfxRenderer : IDisposable
         }
         ParticleGround? ground = terrain is null ? null : new(terrain, terrainMaterials ?? TerrainPresentationProfile.CreateCentralDivide(catalog), _lighting);
         _submission = new(_settings, available, ground, _lighting.DirectionToLight);
-        if (available.Contains(true)) _renderer = new(graphics, _settings.Capacity);
+        _groundMarks = new(_settings.GroundMarkCapacity, _settings.MaximumScreenCoverage, ground);
+        if (!available.Contains(true)) return;
+        _stream = new GraphicsParticle[_settings.GroundMarkCapacity + _settings.Capacity];
+        _renderer = new(graphics, _stream.Length);
     }
 
     internal ReadOnlySpan<GraphicsParticle> Particles => _submission.Particles;
@@ -72,18 +79,24 @@ public sealed class ParticleVfxRenderer : IDisposable
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         _submission.Prepare(world, camera, width, height, deltaSeconds, paused);
-        Diagnostics = _submission.Diagnostics with { BufferBytes = _renderer?.BufferBytes ?? 0 };
+        _groundMarks.Prepare(world.CurrentSnapshot?.GroundMarks, camera, width, height);
+        Diagnostics = _submission.Diagnostics with { BufferBytes = _renderer?.BufferBytes ?? 0, GroundMarks = _groundMarks.Marks.Length };
     }
 
     public void Render(IGraphicsCommandContext context, RtsCamera camera)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        if (_renderer is null || Particles.IsEmpty) return;
+        int marks = _groundMarks.Marks.Length, count = marks + Particles.Length;
+        if (_renderer is null || count == 0) return;
+        // Marks lie on the ground, so they blend before every cloud above them.
+        _groundMarks.Marks.CopyTo(_stream);
+        Particles.CopyTo(_stream.AsSpan(marks));
         CameraMatrices matrices = camera.GetMatrices(context.Width, context.Height);
         Matrix4x4.Invert(matrices.View, out var inverse);
-        _renderer.Render(context, Particles, matrices.ViewProjection, new(inverse.M11, inverse.M12, inverse.M13),
+        _renderer.Render(context, _stream.AsSpan(0, count), matrices.ViewProjection, new(inverse.M11, inverse.M12, inverse.M13),
             new(inverse.M21, inverse.M22, inverse.M23), -matrices.Projection.M33, matrices.Projection.M43,
-            _lighting.Exposure, _lighting.ToneMapping == SceneToneMappingMode.AcesFitted, _linearOutput);
+            _lighting.Exposure, _lighting.ToneMapping == SceneToneMappingMode.AcesFitted, _linearOutput,
+            camera.Position, Vector3.Normalize(_lighting.DirectionToLight));
         Diagnostics = Diagnostics with { DrawCalls = 1 };
     }
 

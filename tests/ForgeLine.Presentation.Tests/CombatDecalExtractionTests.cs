@@ -50,12 +50,13 @@ public sealed class CombatDecalExtractionTests
         int count = simulation.Entities.EntityCount;
         simulation.AdvanceOneTick();
         Assert.True(buffer.TryReadLatest(out var snapshot));
-        var mark = Assert.Single(snapshot.Instances.ToArray(), x => x.DecalFeature.IsSpecified);
-        Assert.Equal(DecalKind.Crater, mark.DecalFeature.Kind);
-        Assert.Equal(.06f, mark.Transform.Position.Y);
-        Assert.False(mark.Selectable.IsSelectable);
-        Assert.False(mark.WorldFeature.Inspectable);
-        Assert.Equal(1, snapshot.DecalMetrics.Published);
+        Assert.DoesNotContain(snapshot.Instances.ToArray(), x => x.DecalFeature.IsSpecified);
+        GroundMark mark = Assert.Single(Assert.Single(snapshot.GroundMarks.Chunks).Marks.ToArray());
+        Assert.Equal(GroundMarkKind.Crater, mark.Kind);
+        Assert.Equal(Vector3.Zero, mark.Position);
+        for (int i = 0; i < 1_500; i++) simulation.AdvanceOneTick();
+        Assert.True(buffer.TryReadLatest(out var later));
+        Assert.Same(snapshot.GroundMarks, later.GroundMarks);
         Assert.Equal(count, simulation.Entities.EntityCount);
         Assert.Equal(Vector3.Zero, simulation.Entities.GetComponent<WorldTransform>(target).Position);
     }

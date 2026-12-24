@@ -38,6 +38,7 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
         (long)_combatGroupScratch.Capacity * System.Runtime.CompilerServices.Unsafe.SizeOf<CombatGroupMemberReadModel>();
     private readonly VfxEffectPool _vfxPool = new();
     private readonly DecalPool _decals = new();
+    private readonly GroundMarkField _groundMarks = new();
     private readonly RenderInstance[] _decalScratch = new RenderInstance[128];
     private EntityRegistry? _decalEntities;
     private ulong? _vfxTick;
@@ -166,7 +167,7 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
         SimulationSessionId vfxSession = _extraction?.Scenario.Simulation.SessionId ?? SimulationSessionId.None;
         if (_vfxTick.HasValue && (vfxSession != _vfxSession || context.Tick.Value < _vfxTick.Value))
         {
-            _vfxPool.Reset(); _decals.Reset(); _seenWrecks.Clear(); _previousSupplyStates.Clear(); _vfxTick = null;
+            _vfxPool.Reset(); _decals.Reset(); _groundMarks.Reset(); _seenWrecks.Clear(); _previousSupplyStates.Clear(); _vfxTick = null;
         }
         _decalEntities = context.Entities; _decals.BeginTick(context.Tick);
         if (_vfxTick != context.Tick.Value) CaptureCombatVfx(context);
@@ -298,7 +299,7 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
                 actionableAlerts) { ChunkDecorations = _decorations?.Capture(), Diagnosis = operationsDiagnosis, OperationsCauses = operationsCauses, MatchDebrief = CaptureMatchDebrief(playerExperience),
                     NavigationDiagnosis = interaction.NavigationDiagnosticsOpen ? CaptureNavigationDiagnostics(context, instances) : null,
                     ConstructionTemplate = _extraction is null ? null : ConstructionTemplatePreviewFactory.Capture(context, _extraction),
-                    Conveyors = CaptureConveyors(context, playerExperience?.Selection), DecalMetrics = _decals.Metrics, WorldAudio = _worldAudio?.Complete(playerExperience, this),
+                    Conveyors = CaptureConveyors(context, playerExperience?.Selection), DecalMetrics = _decals.Metrics, GroundMarks = _groundMarks.Capture(), WorldAudio = _worldAudio?.Complete(playerExperience, this),
                     SelectedOrders = _extraction is null || interaction.SelectedEntities.Count == 0
                         ? null
                         : SelectedUnitOrderSnapshotFactory.Capture(context, _extraction, interaction.SelectedEntities),
@@ -1409,7 +1410,10 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
             }
 
             if (IsPositionVisible(transform.Position))
+            {
                 _worldAudio?.ObserveCombat(VfxEffectKind.ExplosionVehicle, entity, transform.Position, context.Tick);
+                MarkGround(GroundMarkKind.Scorch, transform.Position, 5.5f, .9f);
+            }
 
             SpawnAt(
                 VfxEffectKind.ExplosionVehicle,
@@ -1453,7 +1457,11 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
                     entity);
 
             if (IsPositionVisible(transform.Position))
+            {
                 _worldAudio?.ObserveCombat(VfxEffectKind.ExplosionBuilding, entity, transform.Position, context.Tick);
+                MarkGround(GroundMarkKind.Scorch, transform.Position,
+                    MathF.Max(6, MathF.Max(MathF.Abs(transform.Scale.X), MathF.Abs(transform.Scale.Z)) * .85f), .9f);
+            }
 
             SpawnAt(
                 VfxEffectKind.ExplosionBuilding,
@@ -1787,23 +1795,25 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
         return true;
     }
 
+    /// <summary>Leaves a lasting trace. Callers have already checked that the viewer sees the event.</summary>
+    private void MarkGround(GroundMarkKind kind, Vector3 position, float radius, float strength)
+    {
+        Vector3 normal = Vector3.UnitY;
+        if (_extraction is not null)
+        {
+            if (_extraction.Scenario.Terrain.TrySampleHeight(position.X, position.Z, out float height)) position.Y = height;
+            if (_extraction.Scenario.Terrain.TrySampleNormal(position.X, position.Z, out Vector3 sampled) && sampled.Y > 0) normal = Vector3.Normalize(sampled);
+        }
+        _groundMarks.Add(new(kind, position, normal, MathF.Min(radius, GroundMark.MaximumRadiusMeters), strength));
+    }
+
     internal void QueueImpactDecal(EntityRegistry entities, in CombatEvent impact, TargetClass? targetClass)
     {
         if (!IsPositionVisible(impact.Position)) return;
         if (impact.Weapon == DirectorateContent.WeaponIds.MobileArtillery || impact.Weapon == DirectorateContent.WeaponIds.MainBattleCannon)
         {
-            Vector3 position = impact.Position;
-            if (_extraction is not null && _extraction.Scenario.Terrain.TrySampleHeight(position.X, position.Z, out float height)) position.Y = height;
-            Quaternion groundRotation = Quaternion.Identity;
-            if (_extraction is not null && _extraction.Scenario.Terrain.TrySampleNormal(position.X, position.Z, out Vector3 groundNormal))
-            {
-                Vector3 axis = Vector3.Cross(Vector3.UnitY, groundNormal);
-                if (axis.LengthSquared() > .000001f) groundRotation = Quaternion.CreateFromAxisAngle(Vector3.Normalize(axis), MathF.Acos(Math.Clamp(groundNormal.Y, -1, 1)));
-            }
-            position.Y += .06f;
             bool artillery = impact.Weapon == DirectorateContent.WeaponIds.MobileArtillery;
-            _decals.TrySpawn(new(artillery ? DecalKind.Crater : DecalKind.Scorch, DecalSurface.Ground,
-                new(position, groundRotation, new(artillery ? 8 : 4, 1, artillery ? 8 : 4))), impact.Tick, out _);
+            MarkGround(artillery ? GroundMarkKind.Crater : GroundMarkKind.Scorch, impact.Position, artillery ? 5 : 2.2f, artillery ? .95f : .7f);
             return;
         }
         if (targetClass is not (TargetClass.ArmoredVehicle or TargetClass.Structure) || !IsVisibleToViewer(entities, impact.Target) ||
