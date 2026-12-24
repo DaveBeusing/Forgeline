@@ -46,6 +46,12 @@ public sealed record RtsCameraSettings
     /// <summary>Time constant of camera easing in seconds. Zero applies every change immediately.</summary>
     public float SmoothingTimeSeconds { get; init; }
 
+    /// <summary>Least height of the camera above attached terrain in metres.</summary>
+    public float MinimumTerrainClearance { get; init; } = 4.0f;
+
+    /// <summary>How far the target may pass the map edge at the minimum distance, in metres.</summary>
+    public float MapEdgeMargin { get; init; } = 16.0f;
+
     public float DragPanUnitsPerPixelAtReferenceDistance { get; init; } = 0.11f;
 
     public bool EdgeScrollEnabled { get; init; } = true;
@@ -96,6 +102,12 @@ public sealed record RtsCameraSettings
         if (!float.IsFinite(SmoothingTimeSeconds) || SmoothingTimeSeconds is < 0.0f or > 1.0f)
         {
             throw new ArgumentOutOfRangeException(nameof(SmoothingTimeSeconds));
+        }
+
+        RequirePositive(MinimumTerrainClearance, nameof(MinimumTerrainClearance));
+        if (!float.IsFinite(MapEdgeMargin) || MapEdgeMargin < 0.0f)
+        {
+            throw new ArgumentOutOfRangeException(nameof(MapEdgeMargin));
         }
 
         RequirePositive(NearPlane, nameof(NearPlane));

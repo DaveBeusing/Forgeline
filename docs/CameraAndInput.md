@@ -67,7 +67,7 @@ The camera foundation establishes the initial FORGELINE presentation convention:
 - A/Left and the left edge move the view left; D/Right and the right edge move it right, including after camera rotation
 - dragging moves the ground with the pointer; wheel-up zooms in and wheel-down zooms out around the pointer, within configured limits
 
-The camera target/focus point lies on arbitrary world coordinates. The Windows client initializes its target at the sampled development-terrain height near the world origin; panning then remains a presentation transform and can cross chunk boundaries without mutating world state.
+The camera target/focus point lies on arbitrary world coordinates. The Windows client initializes its target at the sampled development-terrain height near the world origin; panning then remains a presentation transform that follows the terrain and can cross chunk boundaries without mutating world state.
 
 ## Default Controls
 
@@ -211,6 +211,14 @@ With `ZoomToPointerEnabled`, zooming in and out keeps the ground point under the
 
 `GlideTo` eases to a focus destination and settles within about one second. Home, control-group focus, alerts, Operations and the minimap use it. Any pan, drag, rotation, pitch or zoom input ends the glide at the displayed position.
 
+The game client attaches the session terrain with `RtsCamera.AttachTerrain`, which adds three rules to every update:
+
+- The target follows the ground below it. The height eases with the same smoothing as the rest of the camera, also while dragging.
+- The camera stays at least 4 m above the ground at its own position (`MinimumTerrainClearance`). Where higher ground lies behind the target, the whole view rises; yaw, pitch and distance do not change. `GroundHeight` returns the target height without this lift, and pointer-to-ground picking uses it.
+- The target stays on the map. At the minimum distance it may pass the edge by 16 m (`MapEdgeMargin`); this margin shrinks to zero at the maximum distance. Pan, edge scroll, drag, zoom, minimap and focus jumps share this limit.
+
+The camera only reads `ITerrainQuery`. `ApplyState` keeps the given state exactly until the next update. Cameras without attached terrain, such as the render-thread copy and reference captures, neither follow the ground nor have bounds. Buildings, trees and units do not affect the camera.
+
 General settings expose `ZOOM TO CURSOR` and `SMOOTH CAMERA`; both are on by default and apply immediately. Reduced UI motion also turns smoothing off. Opening a modal surface pauses camera motion until gameplay resumes.
 
 Pan speed scales with camera distance using configurable limits so strategic zoom remains usable without making close zoom excessively fast.
@@ -283,7 +291,7 @@ Terrain remains world/presentation state rather than simulation gameplay state. 
 
 Camera tests verify view-projected left/right and forward/backward movement after rotation, keyboard/edge equivalence, drag polarity, 60/144 Hz distance, pointer-anchored zoom within two pixels on every frame, 30/60/144 Hz smoothing equivalence, bounded and interruptible focus glides, zoom limits and resized viewport edges. Input tests cover focus loss, pointer leave/re-entry, HUD pointer capture and held-input suppression. Historical client cases cover the former help path; current F1 checkbox-menu and retired-key migration behavior still require manual input review. Selection tests cover modal drag cancellation with selection preserved. Frontend tests verify the complete controls text and footer at 1024x720, 1600x900 and 2560x1440, including raised UI scale and reusable buffer growth.
 
-Camera target navigation remains unbounded as before; zoom and pitch retain their configured bounds. No new map clamp or projection was introduced.
+Terrain tests pan a 20 m camera across the Central Divide ridge at 25 and 55 degrees with the view along, against and across the motion. They also check the map limit for every movement source on both authored maps and on 2,048, 3,072 and 4,096 m generated terrain. Zoom and pitch retain their configured bounds.
 
 The integrated controller journey covers keyboard/drag pan, zoom bounds, unit/building selection, commands, first-press help, focus recovery and display changes. See [Interaction qualification](InteractionQualification.md) for the state matrix, automated limits and manual display checklist.
 

@@ -621,6 +621,7 @@ internal sealed class ClientApplication
         bool smokeCompletionRequested = false;
         var smokeRates = smokeTest ? new SmokeRuntimeRateObserver() : null;
 
+        camera.AttachTerrain(terrainWorld);
         WriteWindowState("started", window);
         WriteWorldState("started", terrainWorld);
         WriteCameraState("started", camera);
@@ -823,7 +824,7 @@ internal sealed class ClientApplication
 
             presentationInteraction.SetDebugState(
                 debugOverlay.View,
-                camera.Target.Y);
+                camera.GroundHeight);
             presentationInteraction.SetStrategicOverlay(
                 informationLayer.OverlayMode);
 

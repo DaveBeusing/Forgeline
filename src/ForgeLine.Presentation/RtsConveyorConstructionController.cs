@@ -121,7 +121,7 @@ public sealed class RtsConveyorConstructionController
         if(input.WasKeyPressed(PlatformKey.T))Tier=1-Tier;
         if(input.WasKeyPressed(PlatformKey.V)){Edit=(ConveyorEdit)(((int)Edit+1)%4);_anchor=null;_anchorPointer=null;_firstEndpoint=null;_firstEndpointTick=default;}
         if(!input.HasPointerPosition || !camera.TryScreenPointToWorldOnHorizontalPlane(input.PointerPosition,
-            camera.Target.Y,width,height,out Vector3 pointer) || !terrain.TrySampleHeight(pointer.X,pointer.Z,out float ground))
+            camera.GroundHeight,width,height,out Vector3 pointer) || !terrain.TrySampleHeight(pointer.X,pointer.Z,out float ground))
         {Preview=null;Current=false;_requested=null;_snappedEndpoint=null;_smoothedSnapPosition=null;_lastFreeGrid=null;_snapWarning=ConveyorSnapFailure.None;_pointerTarget=null;interaction.SetConveyorRequest(null);return;}
         Vector3 target=ConveyorSnapSelector.SnapGrid(pointer with {Y=ground},_lastFreeGrid);
         // Grid sampling is advisory: an exact owned socket may still be valid
