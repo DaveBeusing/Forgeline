@@ -3,6 +3,6 @@
   "type": "mesh",
   "source": "sources/smoke_screen.gltf",
   "materialReferences": [
-    "material.vfx.smoke"
+    "material.vfx.smoke_screen"
   ]
 }

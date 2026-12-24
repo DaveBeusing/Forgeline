@@ -505,7 +505,7 @@ public static class VfxPresentationCatalog
         AddPersistent(
             VfxEffectKind.SmokeScreen,
             "vfx.combat.persistent.smoke_screen",
-            "material.vfx.smoke",
+            "material.vfx.smoke_screen",
             Vector3.One,
             2_000.0f,
             new Vector4(

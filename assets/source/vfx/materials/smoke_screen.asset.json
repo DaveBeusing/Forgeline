@@ -1,0 +1,5 @@
+{
+  "id": "material.vfx.smoke_screen",
+  "type": "material",
+  "source": "smoke_screen.material.json"
+}

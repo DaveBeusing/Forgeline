@@ -58,6 +58,8 @@ A target behind new smoke is lost at the next scheduled scan of the observer. Fr
 
 A TacticalAreaSet copies, validates and ordinally sorts at most 32 unique areas. Bounds and multipliers are finite; multipliers lie between 0.5 and 1. Areas must fit the map. A direct infantry impact performs at most 32 area checks, and so does each infantry unit that nearby fire suppresses. Sight traces perform at most 32 screen checks, 64 smoke checks and 64 interior terrain samples at nominal 8 m spacing. Longer terrain traces or missing samples do not grant visibility.
 
+`SmokeSightBenchmarks` measures the most sight checks of one tick (2,048) in a Linux container. They take 3.2 ms without smoke and 3.7 ms with the maximum of 64 clouds.
+
 New trace work is capped at 2,048 attempts per simulation tick and 128 per sensor, shared with radar-identification checks. A deterministic rotating sensor-slot window divides admission across current visual/radar components; inactive or not-due slots can leave work unused. Spatial candidate starts rotate by scheduled scan ordinal and stable source index; the existing spatial query remains the broad phase and the retained bridge list contains at most 32 entries. There is no growing admission history or new persisted cursor. Index-free compositions retain the existing fallback candidate enumeration. Budget pressure may delay exact acquisition; exhaustion means no new identification, never proof that a location is clear.
 
 Copied overlay geometry contains at most 32 regions, four terrain-projected corners each, 128 outline segments and at most 16 labels (eight in All). Existing rendering limits remain unchanged. No performance gain or final layout acceptance is claimed.

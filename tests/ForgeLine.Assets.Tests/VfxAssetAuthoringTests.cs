@@ -55,6 +55,7 @@ public sealed class VfxAssetAuthoringTests
         "material.vfx.impact.metal",
         "material.vfx.explosion",
         "material.vfx.smoke",
+        "material.vfx.smoke_screen",
         "material.vfx.fire",
         "material.vfx.spark",
         "material.vfx.dust",
