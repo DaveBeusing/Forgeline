@@ -20,6 +20,7 @@ internal sealed class ParticleEffectSubmission
     private readonly ParticleGroundSample[] _groundSamples = new ParticleGroundSample[EmitterCapacity];
     private readonly ParticleGround? _ground;
     private readonly Vector2 _shadowOffset;
+    private readonly Vector3 _cloudLight;
     private readonly Dictionary<EffectKey, int> _emitters = new(EmitterCapacity);
     private readonly double[] _starts = new double[EmitterCapacity];
     private readonly ulong[] _cycles = new ulong[EmitterCapacity];
@@ -38,8 +39,9 @@ internal sealed class ParticleEffectSubmission
     private bool _prepared;
 
     internal ParticleEffectSubmission(ParticleSettings settings, ReadOnlySpan<bool> available, ParticleGround? ground = null,
-        Vector3? directionToLight = null)
+        Vector3? directionToLight = null, Vector3? cloudLight = null)
     {
+        _cloudLight = cloudLight ?? Vector3.One;
         _ground = ground;
         Vector3 sun = Vector3.Normalize(directionToLight ?? Vector3.UnitY);
         _shadowOffset = new Vector2(-sun.X, -sun.Z) / MathF.Max(.4f, sun.Y);
@@ -282,6 +284,9 @@ internal sealed class ParticleEffectSubmission
         float life = descriptor.LifetimeSeconds;
         Vector3 origin = instance.Transform.Position;
         Vector4 tint = layer.Tint;
+        // Smoke, dust and debris do not glow, so at dusk and at night they darken with the scene.
+        if (descriptor.Visual is ParticleVisualKind.Smoke or ParticleVisualKind.Dust or ParticleVisualKind.Debris)
+            tint = new(new Vector3(tint.X, tint.Y, tint.Z) * _cloudLight, tint.W);
         Vector3 normal = Vector3.UnitY;
         if ((shadow || layer.GroundGain > 0) && TryGround(progress.State, origin, out ParticleGroundSample ground))
         {

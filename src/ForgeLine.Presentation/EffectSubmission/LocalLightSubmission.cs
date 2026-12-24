@@ -41,12 +41,12 @@ internal sealed class LocalLightSubmission
     /// <summary>Lights that were in the picture before the limits applied.</summary>
     internal int Candidates => _count;
 
-    /// <summary>Lamps are off in daylight and fully on when sun and sky give less than about a fifth of it.</summary>
+    /// <summary>Lamps are off by day, partly on at dusk and fully on at night.</summary>
     internal static float LampStrength(in SceneLightingSettings lighting)
     {
         float light = Luminance(lighting.DirectionalColor) * lighting.DirectionalIntensity * MathF.Max(0, Vector3.Normalize(lighting.DirectionToLight).Y) / MathF.PI +
             Luminance(lighting.AmbientColor) * lighting.AmbientIntensity;
-        return 1 - Smooth(.12f, .35f, light);
+        return 1 - Smooth(.28f, .7f, light);
     }
 
     internal void Prepare(RenderWorld world, RtsCamera camera, int width, int height, float alpha, double visualSeconds, bool steady)
