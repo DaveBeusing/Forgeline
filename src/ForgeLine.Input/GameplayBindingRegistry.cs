@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace ForgeLine.Input;
 
-public enum GameplayAction : byte { Build, Process, Units, Logistics, Supply, Combat, Technology, NextItem, PrimarySetting, SecondarySetting, Decrease, Increase, Activate, CancelJob, FocusBase, Formation, Overlay, Minimap, Pause, CorePlacement, PowerPlacement, ExtractorPlacement, StoragePlacement, SmelterPlacement, RotatePlacement, Demolish, Attack, AttackMove, Stop, Hold, Retreat, FireMission, CancelFireMission, RetreatToRecovery, NextAlert, SlowerGame, FasterGame }
+public enum GameplayAction : byte { Build, Process, Units, Logistics, Supply, Combat, Technology, NextItem, PrimarySetting, SecondarySetting, Decrease, Increase, Activate, CancelJob, FocusBase, Formation, Overlay, Minimap, Pause, CorePlacement, PowerPlacement, ExtractorPlacement, StoragePlacement, SmelterPlacement, RotatePlacement, Demolish, Attack, AttackMove, Stop, Hold, Retreat, FireMission, CancelFireMission, RetreatToRecovery, NextAlert, SlowerGame, FasterGame, SightPreview }
 public enum GameplayBindingScope : byte { Global, Dock }
 public readonly record struct GameplayBindingDefinition(GameplayAction Action, PlatformKey DefaultKey, string Label, GameplayBindingScope Scope);
 public readonly record struct GameplayBindingOverride(GameplayAction Action, PlatformKey Key);
@@ -80,7 +80,8 @@ public sealed class GameplayBindingRegistry
         new(GameplayAction.RetreatToRecovery, PlatformKey.Unknown, "RETREAT TO RECOVERY", GameplayBindingScope.Global),
         new(GameplayAction.NextAlert, PlatformKey.Unknown, "NEXT ALERT", GameplayBindingScope.Global),
         new(GameplayAction.SlowerGame, PlatformKey.I, "SLOWER GAME", GameplayBindingScope.Global),
-        new(GameplayAction.FasterGame, PlatformKey.O, "FASTER GAME", GameplayBindingScope.Global)
+        new(GameplayAction.FasterGame, PlatformKey.O, "FASTER GAME", GameplayBindingScope.Global),
+        new(GameplayAction.SightPreview, PlatformKey.G, "HOLD FOR SIGHT AND FIRE", GameplayBindingScope.Global)
     ];
     public static IReadOnlyList<GameplayBindingDefinition> Definitions { get; } = Array.AsReadOnly(DefinitionsArray);
     public static GameplayBindingRegistry Default { get; } = new(new());
@@ -107,7 +108,7 @@ public sealed class GameplayBindingRegistry
             _keys[(int)item.Action] = item.Key;
         }
         // These defaults came later. A saved binding that already uses the key keeps it.
-        foreach (GameplayAction added in new[] { GameplayAction.SlowerGame, GameplayAction.FasterGame })
+        foreach (GameplayAction added in new[] { GameplayAction.SlowerGame, GameplayAction.FasterGame, GameplayAction.SightPreview })
             if (!seen.Contains(added) && bindings.Overrides.Any(item => item.Key == _keys[(int)added]))
                 _keys[(int)added] = PlatformKey.Unknown;
         for (int i = 0; i < _keys.Length; i++)
