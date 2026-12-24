@@ -336,6 +336,8 @@ Smoke blocks sight for a short time. It does not stop shots, movement or radar. 
 | Launcher of tanks and scouts, one charge | 3 | 10 m | wall 26 m in front of the vehicle | 20 s |
 | Artillery smoke round | 1 per round | 16 m | impact | 30 s |
 
+![A tank launched a wall of three smoke clouds](evidence/smoke/smoke-wall.jpg)
+
 A cloud grows for 2 seconds and shrinks for the last 3. All sides see and are blocked by the same smoke.
 
 The combat ring has three orders for it (`K`, fourth and fifth page):
