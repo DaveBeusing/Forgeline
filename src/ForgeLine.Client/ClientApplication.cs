@@ -1709,7 +1709,8 @@ internal sealed class ClientApplication
                     window.ClientSize.Width,
                     window.ClientSize.Height,
                     activeFormation,
-                    hudInteraction.PointerCaptured);
+                    hudInteraction.PointerCaptured,
+                    interactionLayout.Scale);
 
                 hudInteraction.CapturePointer(
                     tacticalTargetingController.PointerCaptured);
@@ -1910,7 +1911,8 @@ internal sealed class ClientApplication
                         12.0f * interactionLayout.Scale / Math.Max(1, window.ClientSize.Height)),
                     informationLayer.OverlayMode,
                     RtsStrategicOverlayHudModel.IsCurrent(currentSnapshot, informationLayer.OverlayMode) ? currentSnapshot?.StrategicOverlay : null,
-                    camera.GetMatrices(Math.Max(1,window.ClientSize.Width),Math.Max(1,window.ClientSize.Height)).ViewProjection);
+                    camera.GetMatrices(Math.Max(1,window.ClientSize.Width),Math.Max(1,window.ClientSize.Height)).ViewProjection,
+                    RtsOverviewDetail.ShowsSymbols(camera));
 
                 BuildDevelopmentDebugOverlay(
                     debugDraw,
@@ -2527,7 +2529,8 @@ internal sealed class ClientApplication
         float minimumMarkerRadius,
         StrategicOverlayMode strategicOverlayMode,
         StrategicOverlaySnapshot? strategicOverlaySnapshot,
-        Matrix4x4 viewProjection)
+        Matrix4x4 viewProjection,
+        bool overviewSymbols)
     {
         gameplayDraw.Clear();
 
@@ -2627,6 +2630,8 @@ internal sealed class ClientApplication
                 continue;
             }
 
+            // The group symbol shows the selection once the models are too small.
+            if (overviewSymbols && instance.UnitFeature.IsSpecified) continue;
             RtsWorldMarkerVisualization.DrawSelected(
                 gameplayDraw,
                 instance,
@@ -2655,7 +2660,7 @@ internal sealed class ClientApplication
 
         EntityId hovered =
             selectionController.HoveredEntity;
-        if (hovered.IsValid &&
+        if (hovered.IsValid && !overviewSymbols &&
             !selectionController.Selection.Contains(
                 hovered) &&
             renderWorld.TryGetInterpolatedInstance(
