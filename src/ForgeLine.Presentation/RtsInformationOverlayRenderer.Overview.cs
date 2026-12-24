@@ -25,7 +25,8 @@ public sealed partial class RtsInformationOverlayRenderer
         if (view.SelectedEntities is { } selected)
             foreach (EntityId entity in selected) _overviewSelection.Add(entity);
 
-        var clip = new HudRect(0, layout.TopStatusBar.Bottom, width, MathF.Max(0, layout.Minimap.Y - layout.TopStatusBar.Bottom));
+        var clip = new HudRect(0, layout.TopStatusBar.Bottom, width, MathF.Max(0, height - layout.TopStatusBar.Bottom));
+        HudRect minimap = view.MinimapEnabled ? layout.Minimap : default;
         int hovered = view.HasPointer && !view.IsDragSelecting && clip.Contains(view.PointerPosition) && RtsOverviewDetail.ShowsSymbols(camera)
             ? _overviewSymbols.Pick(view.PointerPosition) : -1;
         _skin.IconClip(clip);
@@ -36,7 +37,8 @@ public sealed partial class RtsInformationOverlayRenderer
         {
             ref readonly OverviewSymbol symbol = ref symbols[i];
             float x = symbol.Screen.X - half, y = symbol.Screen.Y - half;
-            if (!symbol.OnScreen || y < clip.Y || y + size > clip.Bottom || x + size < 0 || x > width) continue;
+            if (!symbol.OnScreen || y < clip.Y || y + size > clip.Bottom || x + size < 0 || x > width ||
+                minimap.Intersects(new(x, y, size, size))) continue;
             LastOverviewSymbols++;
             float opacity = symbol.Current ? strength : strength * .6f;
             Vector4 team = _displaySettings.TeamColor(symbol.Enemy, symbol.Enemy ? UnitHighlights.Enemy : UnitHighlights.Friendly);

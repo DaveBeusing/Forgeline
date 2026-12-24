@@ -37,6 +37,7 @@ internal sealed class OverviewSymbols
     internal const float SizePixels = 28;
     private const float SpacingPixels = 44;
     private const float SmallestCellMeters = 16;
+    private const int KindShift = 56;
     private const int TableSize = MaximumSymbols * 4;
     private const int RoleCount = RtsUiIcon.BuildingPower - RtsUiIcon.UnitInfantry + 1;
 
@@ -195,19 +196,36 @@ internal sealed class OverviewSymbols
     private int Find(OverviewSymbolKind kind, Vector3 position, float cell, ref int count)
     {
         uint x = (uint)((int)MathF.Floor(position.X / cell) + (1 << 27)), z = (uint)((int)MathF.Floor(position.Z / cell) + (1 << 27));
-        ulong key = (ulong)kind << 56 | (ulong)(x & 0xfffffff) << 28 | z & 0xfffffff;
-        ulong hash = unchecked(key * 0x9e3779b97f4a7c15UL);
-        for (int slot = (int)(hash >> 53); ; slot = (slot + 1) % TableSize)
+        ulong key = (ulong)kind << KindShift | (ulong)(x & 0xfffffff) << 28 | z & 0xfffffff;
+        int slot = FindSlot(key), index = _table[slot];
+        if (index >= 0) return index;
+        if (count == MaximumSymbols) return -1;
+        _table[slot] = count;
+        _groups[count] = new() { Key = key, Kind = kind, First = -1, FirstPosition = position, Health = OverviewSymbol.Unknown };
+        Array.Clear(_roles, count * RoleCount, RoleCount);
+        return count++;
+    }
+
+    private int FindSlot(ulong key)
+    {
+        int slot = (int)(unchecked(key * 0x9e3779b97f4a7c15UL) >> 53);
+        while (_table[slot] >= 0 && _groups[_table[slot]].Key != key) slot = (slot + 1) % TableSize;
+        return slot;
+    }
+
+    // Kinds in one cell share an anchor, so that their symbols sit side by side.
+    private ref readonly Group Anchor(int index)
+    {
+        ReadOnlySpan<OverviewSymbolKind> order = _groups[index].Kind switch
         {
-            int index = _table[slot];
-            if (index >= 0 && _groups[index].Key != key) continue;
-            if (index >= 0) return index;
-            if (count == MaximumSymbols) return -1;
-            _table[slot] = count;
-            _groups[count] = new() { Key = key, Kind = kind, First = -1, FirstPosition = position, Health = OverviewSymbol.Unknown };
-            Array.Clear(_roles, count * RoleCount, RoleCount);
-            return count++;
-        }
+            OverviewSymbolKind.Contact => [],
+            >= OverviewSymbolKind.EnemyUnit => [OverviewSymbolKind.EnemyBuilding, OverviewSymbolKind.EnemyUnit],
+            _ => [OverviewSymbolKind.Building, OverviewSymbolKind.Unit, OverviewSymbolKind.Convoy]
+        };
+        ulong cell = _groups[index].Key & (1UL << KindShift) - 1;
+        foreach (OverviewSymbolKind kind in order)
+            if (_table[FindSlot((ulong)kind << KindShift | cell)] is >= 0 and var anchor) return ref _groups[anchor];
+        return ref _groups[index];
     }
 
     private OverviewSymbol Resolve(PresentationSnapshot snapshot, RtsCamera camera, int index, float cell)
@@ -215,12 +233,13 @@ internal sealed class OverviewSymbols
         ref readonly Group group = ref _groups[index];
         // Contacts stay exactly at a last known position.
         bool contact = group.Kind == OverviewSymbolKind.Contact;
-        Vector3 world = contact ? group.FirstPosition : group.Sum / group.Count;
-        if (!contact && group.Count > 1)
+        ref readonly Group anchor = ref Anchor(index);
+        Vector3 world = contact ? group.FirstPosition : anchor.Sum / anchor.Count;
+        if (!contact && anchor.Count > 1)
         {
             // The inner half of the cell keeps neighbouring groups apart.
             float quarter = cell * .25f;
-            float x = MathF.Floor(group.FirstPosition.X / cell) * cell, z = MathF.Floor(group.FirstPosition.Z / cell) * cell;
+            float x = MathF.Floor(anchor.FirstPosition.X / cell) * cell, z = MathF.Floor(anchor.FirstPosition.Z / cell) * cell;
             world.X = Math.Clamp(world.X, x + quarter, x + 3 * quarter);
             world.Z = Math.Clamp(world.Z, z + quarter, z + 3 * quarter);
         }
@@ -236,7 +255,6 @@ internal sealed class OverviewSymbols
         }
 
         ScreenProjection projection = camera.WorldToScreen(world, _width, _height);
-        // Units, convoys and buildings at the same place sit side by side.
         Vector2 offset = group.Kind switch
         {
             OverviewSymbolKind.Unit or OverviewSymbolKind.EnemyUnit => new(0, -.55f),
