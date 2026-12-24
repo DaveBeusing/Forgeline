@@ -122,6 +122,7 @@ public sealed class PresentationSnapshot
     public VfxPresentationMetrics VfxMetrics { get; }
 
     public DecalPresentationMetrics DecalMetrics { get; init; }
+    public GroundMarkSnapshot GroundMarks { get; init; } = GroundMarkSnapshot.Empty;
 
     public StrategicOverlaySnapshot? StrategicOverlay { get; }
 

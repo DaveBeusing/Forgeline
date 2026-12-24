@@ -58,7 +58,7 @@ public sealed class ParticleVfxRendererTests : IDisposable
         using var device=new Device(failBuffer:3);
         Assert.Throws<InvalidOperationException>(()=>new ParticleVfxRenderer(device,_catalog));
         Assert.Equal(0,device.LiveBuffers);
-        Assert.Throws<ArgumentOutOfRangeException>(()=>new GpuParticleRenderer(device,4097));
+        Assert.Throws<ArgumentOutOfRangeException>(()=>new GpuParticleRenderer(device,8193));
         Assert.Throws<ArgumentOutOfRangeException>(()=>new GpuParticleRenderer(device,0));
     }
 
@@ -93,6 +93,42 @@ public sealed class ParticleVfxRendererTests : IDisposable
         Assert.Equal(0,graphics.Diagnostics.Resources.TextureBindingFailureCount);
         particles.Dispose();ground.Dispose();graphics.WaitForIdle();
         Assert.Equal(0,graphics.Diagnostics.Health.PendingRetirementCount);
+    }
+
+    [Fact]
+    public void CraterChangesOnlyTheGroundBelowItAndNeedsNoEffect()
+    {
+        using var platform = new WindowsPlatform();
+        using IWindow window = platform.CreateWindow(new WindowConfiguration("FORGELINE Ground Marks", 320, 240));
+        using var graphics = (D3D12GraphicsDevice)GraphicsDeviceFactory.CreateForWindow(window, new() { ForceSoftwareAdapter = true, EnableVSync = false, EnableDebugLayer = false });
+        graphics.ConfigureSceneOutput(new(true, 1.15f, true));
+        var terrain = ForgeLine.Game.CentralDivideTerrainFactory.Create(ForgeLine.Game.CentralDivideBattlefield.Create());
+        using var ground = new TerrainRenderer(graphics, terrain) { DebugChunksEnabled = false };
+        using var particles = new ParticleVfxRenderer(graphics, _catalog, terrain: terrain, terrainMaterials: ground.PresentationProfile);
+        Assert.True(terrain.TrySampleHeight(1536, 1536, out float height));
+        Assert.True(terrain.TrySampleNormal(1536, 1536, out Vector3 normal));
+        var camera = new RtsCamera(new() { InitialTarget = new(1536, height, 1536), InitialDistance = 120 });
+        var field = new GroundMarkField();
+        byte[] Capture()
+        {
+            var snapshots = new PresentationSnapshotBuffer();
+            snapshots.Publish(new(new SimulationTick(1), TimeSpan.FromMilliseconds(50), 0, []) { GroundMarks = field.Capture() });
+            var world = new RenderWorld();
+            Assert.True(world.Update(snapshots));
+            particles.Prepare(world, camera, 320, 240, 0);
+            return graphics.CaptureFrame(GraphicsColor.ForgeLineClear, context =>
+            {
+                ground.Render(context, camera); particles.Render(context, camera); context.BeginPass(GraphicsFramePass.Overlay);
+            });
+        }
+        byte[] clean = Capture();
+        field.Add(new(GroundMarkKind.Crater, new(1536, height, 1536), Vector3.Normalize(normal), 8, 1));
+        byte[] marked = Capture();
+        Assert.Equal(1, particles.Diagnostics.GroundMarks);
+        int Difference(int x, int y) { int i = (y * 320 + x) * 4; return Math.Abs(clean[i] - marked[i]) + Math.Abs(clean[i + 1] - marked[i + 1]) + Math.Abs(clean[i + 2] - marked[i + 2]); }
+        Assert.True(Difference(160, 120) > 30, $"center {Difference(160, 120)}");
+        Assert.Equal(0, Difference(20, 20));
+        Assert.Equal(0, Difference(300, 220));
     }
 
     [Fact]

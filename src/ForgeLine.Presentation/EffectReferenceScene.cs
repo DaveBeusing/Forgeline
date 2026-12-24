@@ -40,17 +40,18 @@ internal static class EffectReferenceScene
         {
             Vector3 point = original.Target + new Vector3((i % 8 - 3.5f) * 12, 0, (i / 8 - 3.5f) * 12);
             if (terrain.TrySampleHeight(point.X, point.Z, out float height)) point.Y = height + .06f;
-            DecalKind mark = (i % 4) switch { 0 => DecalKind.Crater, 1 => DecalKind.Scorch, 2 => DecalKind.TireTrack, _ => DecalKind.TrackedVehicle };
+            DecalKind mark = i % 2 == 0 ? DecalKind.TireTrack : DecalKind.TrackedVehicle;
             pool.TrySpawn(new(mark, DecalSurface.Ground, new(point, Quaternion.Identity, new(6, 1, 6))), original.Snapshot.Tick, out _);
         }
+        GroundMarkField marks = CreateLongBattle(terrain, original.Target);
         int published = pool.CopyVisibleTo(scratch, original.Snapshot.Tick, new VisibleFootprints());
         for (int i = 0; i < published; i++) instances.Add(scratch[i]);
         var source = original.Snapshot;
         var snapshot = new PresentationSnapshot(source.Tick, source.TickDuration, source.SimulationEntityCount, instances.ToArray(),
             source.Intelligence, source.SessionId, source.PlayerExperience, playerActions: source.PlayerActions,
-            vfxMetrics: source.VfxMetrics, strategicOverlay: source.StrategicOverlay) { DecalMetrics = pool.Metrics };
+            vfxMetrics: source.VfxMetrics, strategicOverlay: source.StrategicOverlay) { DecalMetrics = pool.Metrics, GroundMarks = marks.Capture() };
         string fingerprint = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new
-            { version = 1, kind, original.Target, instances }, FingerprintOptions)));
+            { version = 2, kind, original.Target, instances }, FingerprintOptions)));
         return original with { Kind = kind, Snapshot = snapshot, Fingerprint = fingerprint };
 
         void Add(VfxEffectKind effect, Vector3 position, EntityId owner, bool continuous)
@@ -59,6 +60,33 @@ internal static class EffectReferenceScene
             instances.Add(new(new EntityId(identity++, 1), new(position, Quaternion.Identity, definition.BaseScale), new(1),
                 RenderMaterialHandle.Default, RenderVisibilityMask.World, (uint)effect,
                 VfxFeature: new(effect, ((ulong)owner.Generation << 32) | owner.Index, owner.Generation, continuous, SpawnedAtTick: original.Snapshot.Tick.Value)));
+        }
+    }
+
+    /// <summary>
+    /// Impacts of a 45-minute match around one contested place: about one artillery hit every three seconds,
+    /// tank fire in between and 60 burnt vehicles. Fixed arithmetic keeps the scene identical in every run.
+    /// </summary>
+    internal static GroundMarkField CreateLongBattle(ForgeLine.World.TerrainWorld terrain, Vector3 center)
+    {
+        var field = new GroundMarkField();
+        uint state = 0x9E37_79B9;
+        for (int i = 0; i < 1_800; i++)
+        {
+            // Two fronts, denser toward their middle.
+            float along = (Next() + Next() + Next() - 1.5f) * 260, across = (Next() + Next() - 1) * 70 + (i % 2 == 0 ? -45 : 45);
+            Vector3 position = center + new Vector3((along + across) * .7071f, 0, (across - along) * .7071f);
+            if (!terrain.TrySampleHeight(position.X, position.Z, out position.Y) || !terrain.TrySampleNormal(position.X, position.Z, out Vector3 normal)) continue;
+            field.Add(i % 30 == 0 ? new(GroundMarkKind.Scorch, position, Vector3.Normalize(normal), 5.5f, .9f)
+                : i % 2 == 0 ? new(GroundMarkKind.Crater, position, Vector3.Normalize(normal), 5, .95f)
+                : new(GroundMarkKind.Scorch, position, Vector3.Normalize(normal), 2.2f, .7f));
+        }
+        return field;
+
+        float Next()
+        {
+            state ^= state << 13; state ^= state >> 17; state ^= state << 5;
+            return (state & 0xFFFF) / 65535f;
         }
     }
 
