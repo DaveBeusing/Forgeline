@@ -101,11 +101,13 @@ public static class RtsOverviewDetail
     public static float SceneryShare(RtsCamera camera) =>
         camera.Settings.Overview is null ? 1.0f : SceneryShare(camera.Distance);
 
-    internal static float SceneryShare(float distance)
+    internal static float SceneryShare(float distance) => FadeShare(distance, FadeStart, SceneryEnd);
+
+    internal static float FadeShare(float distance, float start, float end)
     {
-        float ratio = FadeStart / MathF.Max(distance, FadeStart);
-        const float End = FadeStart / SceneryEnd * (FadeStart / SceneryEnd);
-        return Math.Clamp((ratio * ratio - End) / (1.0f - End), 0.0f, 1.0f);
+        float ratio = start / MathF.Max(distance, start);
+        float last = start / end * (start / end);
+        return Math.Clamp((ratio * ratio - last) / (1.0f - last), 0.0f, 1.0f);
     }
 
     /// <summary>Size of one item from its stable rank in [0, 1): items shrink away one after another.</summary>

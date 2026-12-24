@@ -217,7 +217,7 @@ t5-t8    layer Normal
 t9-t12   layer ORM
 ```
 
-Terrain material coordinates come from world X/Z rather than chunk-local repeating coordinates, so neighboring chunks sample the same material field at their shared edge. Each material applies its explicit tile scale. The control map remains chunk-local and clamp-sampled.
+Terrain material coordinates come from world X/Z rather than chunk-local repeating coordinates, so neighboring chunks sample the same material field at their shared edge. With surface detail enabled, three steps hide the repeating texture grid without another texture sample: smooth world-space noise bends the coordinates by up to about 50 m; textures that shrink to a few dozen pixels use smoother mips; and large dry and lush areas vary the color of natural ground, less on paved ground. The same noise frays soft material transitions, so pads and roads have worn edges. The noise uses integer world cells and is identical on both sides of a chunk border. Low quality has surface detail disabled and keeps the plain grid. Each material applies its explicit tile scale. The control map remains chunk-local and clamp-sampled.
 
 The shared `s0` world-material sampler provides anisotropic filtering and trilinear mip transitions for tiled material textures. `s1` provides linear clamp filtering for the control map. Normal maps are decoded and renormalized after weighted blending; ORM is blended linearly. Vertex color is a low-frequency macro modifier only and is no longer the primary terrain albedo.
 

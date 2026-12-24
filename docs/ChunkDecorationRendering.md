@@ -12,9 +12,27 @@ PresentationSnapshot.ChunkDecorations. Provider implementations must return
 immutable **public scenery**, never live entity or intelligence observations.
 
 The Windows client's existing SimpleInstanceRenderer preparation/render/shadow
-calls consume this property automatically. Existing scenarios do not generate
-scatter or attach a provider implicitly. Scenario/compiler integration chooses the
-source snapshot; renderer quality never calls the scatter generator.
+calls consume this property automatically. Generated maps bring their own
+scatter. For Central Divide and Split Basin the client creates a snapshot with
+AuthoredGroundDetail when it loads the session. Renderer quality never calls the
+scatter generator.
+
+## Ground detail on the authored maps
+
+AuthoredGroundDetail places grass, low scrub and stones from a fixed seed, so a map
+always looks the same. It reads the drawn terrain materials: grass grows on grass
+and mud, stones lie on dirt, rock and gravel, and paved, industrial and scorched
+ground stays empty. Roads, crossings, resources, obstacles and authored objects keep
+a clearance. Every item is lower than 1 m. Nothing blocks movement, sight or
+construction, and saves and replays do not contain it.
+
+ChunkDecorationSnapshot.FadeStartMeters and FadeEndMeters thin the items out with
+camera distance. Authored ground detail is complete up to 300 m and gone at 900 m.
+Generated maps leave both at zero and keep the fade of the whole-map overview.
+
+Captures: [ground detail in the game at 120 m](evidence/ground-detail/game-120m.jpg);
+terrain before and after at [420 m](evidence/ground-detail/central-divide-420m.jpg)
+and [1,000 m](evidence/ground-detail/central-divide-1000m.jpg).
 
 Decoration is absent from PresentationSnapshot.Instances, entity lookup,
 selectable metadata, minimap/hover/command inputs and simulation counts. The

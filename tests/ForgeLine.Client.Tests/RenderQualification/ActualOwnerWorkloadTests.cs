@@ -26,8 +26,9 @@ public sealed class ActualOwnerWorkloadTests
         Assert.True(host.TrySetPaused(false));Assert.True(host.WaitForPauseState(false,s_timeout));
         Assert.True(host.TrySubmit(host.SessionId,static _=>default));Assert.True(host.WaitForSubmissionCompletion(s_timeout,out _));
         Assert.True(host.TrySubmit(SimulationSessionId.None,static _=>default));Assert.True(host.WaitForSubmissionCompletion(s_timeout,out _));
-        var transported=host.CaptureTelemetry().Workload;
-        Assert.True(transported.Completed.Slot1>=2);Assert.True(transported.Completed.Slot3>=2);
+        // The host reports a result before it closes the observation of the operation, so the last count can follow the result.
+        var transported=initial;
+        Assert.True(SpinWait.SpinUntil(()=>{transported=host.CaptureTelemetry().Workload;return transported.Completed.Slot1>=2&&transported.Completed.Slot3>=2;},s_timeout));
         Assert.True(transported.Events.Slot0>=4);Assert.True(transported.Events.Slot1>=4);Assert.True(transported.Events.Slot4>=2);Assert.True(transported.Events.Slot5>=2);
         Assert.True(transported.TransportStarted.Slot0>=4);Assert.True(transported.TransportStarted.Slot1>=2);
         Assert.Equal(initial.NativeOwnerThread,transported.NativeOwnerThread);Assert.Equal(initial.Identity,transported.Identity);

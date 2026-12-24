@@ -6,6 +6,8 @@ namespace ForgeLine.Presentation;
 public sealed partial class SimpleInstanceRenderer
 {
     private bool _decorationPass;
+    // Set on the private decoration renderer only. Its items share one fade.
+    internal ChunkDecorationSnapshot? DecorationSource { get; set; }
     internal double DecorationCullingMilliseconds { get; private set; }
     internal double DecorationUploadMilliseconds { get; private set; }
     private readonly Dictionary<(string, bool), string> _decorationMeshes = [];
