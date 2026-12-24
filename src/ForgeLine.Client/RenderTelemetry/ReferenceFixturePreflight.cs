@@ -44,7 +44,7 @@ internal static class ReferenceFixturePreflight
             { EnableVSync = false, EnableMemoryDiagnostics = true, ForceSoftwareAdapter = request.Software, AllowSoftwareAdapterFallback = request.Software });
             var capabilities = new CapabilitySnapshot(graphics);
             var configuration = ClientRenderConfiguration.Resolve(capabilities, recipe.Settings, display.Width, display.Height,
-                SceneLightingSettings.Default, recipe.Atmosphere);
+                recipe.Lighting, recipe.Atmosphere);
             if (graphics.Diagnostics.Surface.SubmittedFrameCount != 0 || graphics.PresentedFrameCount != 0) throw new InvalidDataException("Recipe preflight must not present a frame.");
             var payloadAfter = Inventory(payloadRoot);
             if (!payloadBefore.SequenceEqual(payloadAfter) || runtime != VisualReferenceCapture.RuntimeFingerprint(request.RuntimeRoot))

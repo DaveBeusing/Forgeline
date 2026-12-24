@@ -59,6 +59,8 @@ internal sealed record VisualReferenceCaptureRequest
     ];
     public RenderQualitySettings? GraphicsSettings { get; init; }
     public GraphicsLocalHazeSettings? LocalHaze { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public MatchDaylight Daylight { get; init; }
     public TerrainSurfaceMark[] SurfaceMarks { get; init; } = [];
     public RenderQuality[] Profiles { get; init; } = Enum.GetValues<RenderQuality>();
     public RtsReferenceDisplay[] Displays { get; init; } = RtsVisualReference.Displays.ToArray();
@@ -94,6 +96,7 @@ internal sealed record VisualReferenceCaptureRequest
     {
         GraphicsSettings?.Validate();
         LocalHaze?.Validate();
+        if (!Enum.IsDefined(Daylight)) throw new ArgumentException("Unsupported daylight preset.");
         ArgumentNullException.ThrowIfNull(SurfaceMarks);
         _ = new TerrainSurfaceMarks(SurfaceMarks);
         ArgumentException.ThrowIfNullOrWhiteSpace(OutputRoot);
@@ -211,7 +214,8 @@ internal static class VisualReferenceCapture
                 graphics.RenderFrame(GraphicsColor.ForgeLineClear);
                 var settings = (request.GraphicsSettings ?? new RenderQualitySettings()) with { Quality = quality };
                 var composition = ClientRenderConfiguration.Resolve(graphics, settings, display.Width, display.Height,
-                    SceneLightingSettings.Default, GraphicsAtmosphereSettings.Default with { LocalHaze = request.LocalHaze });
+                    MatchDaylightPresets.Lighting(request.Daylight, SceneLightingSettings.Default),
+                    MatchDaylightPresets.Atmosphere(request.Daylight, GraphicsAtmosphereSettings.Default) with { LocalHaze = request.LocalHaze });
                 composition.Apply(graphics);
                 var profile = composition.Profile;
                 lighting = composition.Lighting;
@@ -272,6 +276,7 @@ internal static class VisualReferenceCapture
                     {
                     if (!platform.PumpEvents()) throw new OperationCanceledException("Reference window was closed.");
                     string key = $"{fixture.Kind}-{display.Width}x{display.Height}-{quality}-{zoom}";
+                    if (request.Daylight != MatchDaylight.ClearDay) key += $"-{request.Daylight}";
                     if (request.RasterDpi != 0) key += $"-Dpi{request.RasterDpi}";
                     if (request.YawDegrees != 45) key += $"-Yaw{request.YawDegrees.ToString(System.Globalization.CultureInfo.InvariantCulture)}";
                     if (request.MechanicalSeconds is double poseTime) key += $"-MechanicalT{poseTime.ToString(System.Globalization.CultureInfo.InvariantCulture)}";
