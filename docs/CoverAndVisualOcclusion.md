@@ -26,7 +26,7 @@ Move units through the existing movement commands. A single owned unit's selecti
 
 TacticalAreaDefinition is explicit authored World data. A covered Infantry target receives the strongest overlapping multiplier, never their product. Current maps author a 0.65 multiplier: 35% less direct weapon damage. The lookup uses authoritative horizontal target position at damage resolution. It is an omnidirectional occupation rule, including fire from within the same area, rather than wall-facing or ballistic simulation.
 
-The existing damage owner applies this after directional armor and before Health, suppression, retaliation and destruction. Suppression consequently follows the actual reduced health loss through its existing rule. Only normal known direct weapons participate. Artillery/area damage, vehicles, buildings, bridges and developer damage do not receive this modifier. Cover neither blocks a projectile nor adds weapon accuracy, morale, movement or supply effects.
+The existing damage owner applies this after directional armor and before Health, suppression, retaliation and destruction. Suppression from damage consequently follows the actual reduced health loss. Suppression from [shots that land nearby](CombatOrdersAndReadiness.md#suppressive-fire) is multiplied by the same value, taken at the position of the infantry that is suppressed. Each path applies cover once: damage carries it through the lost health, nearby fire carries it directly, and a unit that is hit takes the stronger of the two instead of their sum. Only normal known direct weapons participate. Artillery/area damage, vehicles, buildings, bridges and developer damage do not receive this modifier. Cover neither blocks a projectile nor adds weapon accuracy, morale, movement or supply effects.
 
 Cover and screens are independent fields. A green area need not conceal anyone; an amber screen need not reduce damage. Decorative trees, rubble, materials, meshes, shadows and atmospheric fog have no implicit protection or intelligence effects.
 
@@ -50,7 +50,7 @@ Terrain fog cells retain the existing explored/range-coverage semantics. A Visib
 
 ## Bounds and ordering
 
-A TacticalAreaSet copies, validates and ordinally sorts at most 32 unique areas. Bounds and multipliers are finite; multipliers lie between 0.5 and 1. Areas must fit the map. A direct infantry impact performs at most 32 area checks. Sight traces perform at most 32 screen checks and 64 interior terrain samples at nominal 8 m spacing. Longer terrain traces or missing samples do not grant visibility.
+A TacticalAreaSet copies, validates and ordinally sorts at most 32 unique areas. Bounds and multipliers are finite; multipliers lie between 0.5 and 1. Areas must fit the map. A direct infantry impact performs at most 32 area checks, and so does each infantry unit that nearby fire suppresses. Sight traces perform at most 32 screen checks and 64 interior terrain samples at nominal 8 m spacing. Longer terrain traces or missing samples do not grant visibility.
 
 New trace work is capped at 2,048 attempts per simulation tick and 128 per sensor, shared with radar-identification checks. A deterministic rotating sensor-slot window divides admission across current visual/radar components; inactive or not-due slots can leave work unused. Spatial candidate starts rotate by scheduled scan ordinal and stable source index; the existing spatial query remains the broad phase and the retained bridge list contains at most 32 entries. There is no growing admission history or new persisted cursor. Index-free compositions retain the existing fallback candidate enumeration. Budget pressure may delay exact acquisition; exhaustion means no new identification, never proof that a location is clear.
 
@@ -67,8 +67,8 @@ Both registered maps use map revision 2 and artifact format 4. Existing terrain 
 
 Registered map SHA-256:
 
-- Central Divide: `0f64c67943ddd0e399f7cc7579f65c43feded449e6bb43182de3bdd9ff4d0682`
-- Split Basin: `635ca23e5fa63285c4bb6b7e4b00b8615804af67cf638ee48e36dda21573a36e`
+- Central Divide: `d85f060127ec4ddae37483161c756d28de4268394cfc77eff30f3cf99cd138d4`
+- Split Basin: `738db40a45e7a4193a91c3dd28c1bcb0fbe2b784a24cf17bc757eb258b1656a7`
 
 Artifact capture, reconstruction and authoring comparison include tactical areas and map revision. The runtime JSON, mandatory sidecars and registered identities change together. Format 3 and earlier compiled maps are explicitly rejected; no reader silently supplies tactical rules to an old registered artifact.
 
