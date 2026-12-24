@@ -316,7 +316,7 @@ internal sealed class ParticleEffectSubmission
             float spread = .3f + ((seed >> 16) & 255) / 255f * .7f;
             Vector3 velocity = shadow ? normal : layer.InitialVelocity(angle, spread, instance.Transform.Rotation) * scale;
             float age = layer.Age(particle, count, progress.Elapsed, instance.VfxFeature.Continuous);
-            Vector3 place = layer.FillsRadius ? origin + ParticleLayer.PuffOffset(angle, spread, instance.Transform.Scale.X) : origin;
+            Vector3 place = layer.FillsRadius ? origin + ParticleLayer.PuffOffset(particle, count, instance.Transform.Scale.X) : origin;
             _particles[_count++] = new(new(place, age), new(velocity, life), tint,
                 new(radius, descriptor.Gravity, (float)descriptor.Visual, angle));
         }

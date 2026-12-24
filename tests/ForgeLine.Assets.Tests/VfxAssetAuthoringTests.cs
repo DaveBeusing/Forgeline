@@ -28,6 +28,7 @@ public sealed class VfxAssetAuthoringTests
         "vfx.combat.explosion.ammunition_secondary",
         "vfx.combat.persistent.light_smoke",
         "vfx.combat.persistent.heavy_smoke",
+        "vfx.combat.persistent.smoke_screen",
         "vfx.combat.persistent.fire",
         "vfx.combat.persistent.sparks",
         "vfx.combat.persistent.dust",

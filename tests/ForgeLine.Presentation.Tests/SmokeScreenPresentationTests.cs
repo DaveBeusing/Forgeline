@@ -41,14 +41,17 @@ public sealed class SmokeScreenPresentationTests
     }
 
     [Fact]
-    public void PuffsStayInsideTheRadius()
+    public void PuffsFillTheRadiusEvenlyAndStartInsideIt()
     {
-        for (int index = 0; index < 2000; index++)
+        const int count = 22;
+        Vector2[] offsets = [.. Enumerable.Range(0, count).Select(puff => Flat(ParticleLayer.PuffOffset(puff, count, 10)))];
+        float puffRadius = 10 * ParticleLayer.PuffShare;
+        Assert.All(offsets, offset => Assert.InRange(offset.Length() + puffRadius, 0, 10.01f));
+        for (int step = 0; step < 360; step++)
         {
-            float spread = .3f + index % 256 / 255f * .7f;
-            Vector3 offset = ParticleLayer.PuffOffset(index * .37f, spread, 10);
-            // A puff has faded to about a third when it reaches its full size at the end of its life.
-            Assert.InRange(Flat(offset).Length() + 10 * ParticleLayer.PuffShare * 1.6f, 0, 10.01f);
+            float radius = step % 8;
+            Vector2 point = radius * new Vector2(MathF.Cos(step * .0175f), MathF.Sin(step * .0175f));
+            Assert.True(offsets.Min(offset => Vector2.Distance(offset, point)) <= puffRadius, $"No puff covers {point}.");
         }
     }
 

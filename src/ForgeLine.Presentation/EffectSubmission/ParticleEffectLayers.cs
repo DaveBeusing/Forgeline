@@ -41,11 +41,15 @@ internal readonly record struct ParticleLayer(ParticleEmitterDescriptor Descript
     /// <summary>First drawn radius of a puff against the radius of the cloud. It doubles until the puff fades.</summary>
     internal const float PuffShare = .32f;
 
-    /// <summary>Place of a puff in a cloud. Even a grown puff stays within the radius on the ground.</summary>
-    internal static Vector3 PuffOffset(float angle, float spread, float radius)
+    /// <summary>
+    /// Place of a puff in a cloud. The puffs spread evenly, and each starts within the radius on the ground.
+    /// What grows beyond it is only the fading rim.
+    /// </summary>
+    internal static Vector3 PuffOffset(int puff, int count, float radius)
     {
-        float distance = radius * (1 - PuffShare * 1.6f) * MathF.Sqrt(Math.Clamp((spread - .3f) / .7f, 0, 1));
-        (float sin, float cos) = MathF.SinCos(angle);
+        const float goldenAngle = 2.3999632f;
+        float distance = radius * (1 - PuffShare) * MathF.Sqrt((puff + .5f) / count);
+        (float sin, float cos) = MathF.SinCos(puff * goldenAngle);
         return new(cos * distance, radius * PuffShare * .9f, sin * distance);
     }
 
@@ -139,7 +143,7 @@ internal static class ParticleEffectLayers
                 ];
             // Smoke screen: puffs that stand inside the simulated radius.
             case VfxEffectKind.SmokeScreen:
-                return [new(Part(ParticleVisualKind.Smoke, 14, 5, 4, .2f, 0), new(.62f, .63f, .62f, .85f)) { FillsRadius = true, MaximumHeightShare = .5f }];
+                return [new(Part(ParticleVisualKind.Smoke, 22, 5, 4, .2f, 0), new(.62f, .63f, .62f, .85f)) { FillsRadius = true, MaximumHeightShare = .5f }];
             // Smoke that stays above wrecks and burning buildings.
             case VfxEffectKind.PersistentHeavySmoke:
                 return Column(12, 6, 1.5f, 3.2f, new(.055f, .052f, .05f, .7f), 6, 8, .26f);
