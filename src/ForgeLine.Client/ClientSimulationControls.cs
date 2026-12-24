@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using ForgeLine.Core;
 using ForgeLine.Game;
+using ForgeLine.Presentation;
 using ForgeLine.Simulation;
 
 namespace ForgeLine.Client;
@@ -57,6 +58,7 @@ internal sealed partial class ClientSimulationHost
     private ClientSimulationPauseReason _pendingPauseChanges;
     private ulong _controlRevision;
     private double _requestedSpeed = 1;
+    private double? _pendingPlayerSpeed;
     private SimulationTick _lastCompletedTick;
     private ulong _pacedCompletedTicks;
     private ulong _measurementBaseTicks;
@@ -185,6 +187,44 @@ internal sealed partial class ClientSimulationHost
         try { _simulation.ObserveCompletedTick(_presentation); success = true; }
         finally { _workload?.End((int)SimulationWorkloadOperation.Bookkeeping, observation, success); }
         NotifyProgress();
+    }
+
+    /// <summary>
+    /// The player's own bounded speed choice. It needs no developer access and grants none.
+    /// The latest request wins and applies between two ticks.
+    /// </summary>
+    internal bool TrySetPlayerSpeed(double speed)
+    {
+        if (!GameSpeed.IsSupported(speed)) return false;
+        lock (_boundaryGate)
+        {
+            if (_disposed || IsStopping) return false;
+            _pendingPlayerSpeed = speed;
+            _signal.Set();
+            return true;
+        }
+    }
+
+    private void DrainPlayerSpeed()
+    {
+        double? speed;
+        lock (_boundaryGate)
+        {
+            speed = _pendingPlayerSpeed;
+            _pendingPlayerSpeed = null;
+        }
+        if (speed is { } requested) ApplyRequestedSpeed(requested);
+    }
+
+    // Speed only paces whole ticks. It is never recorded and never reaches the simulation.
+    private void ApplyRequestedSpeed(double speed)
+    {
+        if (_requestedSpeed == speed) return;
+        _requestedSpeed = speed;
+        _controlRevision = checked(_controlRevision + 1);
+        RestartPacingInterval();
+        if (_remainingSteps != 0) _measurementActive = false;
+        PublishControlStatus();
     }
 
     private void DrainPauseOwners()

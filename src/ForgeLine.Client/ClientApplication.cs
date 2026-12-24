@@ -616,6 +616,9 @@ internal sealed class ClientApplication
         bool pauseMenuActive = false;
         bool planningPause = false;
         var plannedOrders = new RtsPlannedOrders();
+        var gameSpeedControl = new GameSpeedControl();
+        var gameSpeedMonitor = new GameSpeedMonitor();
+        var criticalAlertSpeed = new CriticalAlertSpeedTrigger();
         bool pauseControlsVisible = false;
         using var pauseSettings = new PausedSettingsController(window, _settings, CreateSettingsAdapter());
         string pauseMenuFeedback = string.Empty;
@@ -1178,6 +1181,13 @@ internal sealed class ClientApplication
                 throw new InvalidOperationException("Simulation pause ownership could not be updated.");
             if (!developerOwnsPause) simulationPaused = shouldPauseSimulation;
             plannedOrders.SetPlanning(planningPause);
+            ClientSimulationControlStatus pacing = simulationHost.CaptureControlStatus();
+            gameSpeedMonitor.Update(_platform.Clock.GetElapsedTime(startedAt, now), pacing.CompletedTicks, pacing.TickDuration,
+                pacing.RequestedSpeed, running: pacing.PauseReasons == ClientSimulationPauseReason.None);
+            if (criticalAlertSpeed.Observe(inputSnapshot?.Alerts, simulation.Clock.TicksPerSecond, out string criticalAlert) &&
+                _settings.NormalSpeedOnCriticalAlert && pacing.RequestedSpeed > GameSpeed.Normal &&
+                simulationHost.TrySetPlayerSpeed(GameSpeed.Normal))
+                actionPanel.ShowDemolitionFeedback("GAME SPEED 1X - " + criticalAlert);
             if (planningOwnsPause && simulationHost.IsPaused)
                 buildingPlacementController.ContinueWhilePaused(presentationInteraction);
 
@@ -1470,6 +1480,12 @@ internal sealed class ClientApplication
                 selection: selectionController.Selection);
             hudInteraction.CapturePointer(operationsResult.Captured);
             hudInteraction.CaptureKeyboard(operationsController.HasKeyboardFocus);
+            double? chosenSpeed = gameSpeedControl.Update(inputState, interactionLayout, _gameplayBindings, pacing.RequestedSpeed,
+                blocked: modalFrame || simulationPaused || !window.IsFocused || inputMatchTerminal,
+                pointerBlocked: hudInteraction.PointerCaptured ||
+                    operationsController.ContainsSurface(inputState.PointerPosition, interactionLayout));
+            hudInteraction.CapturePointer(gameSpeedControl.PointerCaptured);
+            if (chosenSpeed is { } speed) _ = simulationHost.TrySetPlayerSpeed(speed);
             if (operationsController.TryTakeProductionCommand(out var productionCommand))
             {
                 var observed = inputSnapshot?.Tick ?? SimulationTick.Zero;
@@ -1992,7 +2008,8 @@ internal sealed class ClientApplication
                     tacticalTargetingView.Mode != TacticalTargetingMode.None || inputState.IsMouseButtonDown(PlatformMouseButton.Middle), _gameplayBindings, guidanceLayout),
                 Placement = placementFeedback,
                 PlanningPause = planningPause,
-                PlannedOrders = plannedOrders.PendingCount
+                PlannedOrders = plannedOrders.PendingCount,
+                GameSpeed = new(!inputMatchTerminal, pacing.RequestedSpeed, gameSpeedMonitor.Achieved, gameSpeedControl.HoveredStep)
             };
 
             if (publishVisualFrame)

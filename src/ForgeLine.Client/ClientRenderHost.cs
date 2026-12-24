@@ -720,10 +720,12 @@ internal sealed partial class ClientRenderHost : IDisposable
                     StopwatchElapsed(
                         snapshotObservedAt,
                         now);
+                ClientSimulationTelemetry telemetry = _simulationTelemetry?.Invoke() ?? default;
+                // Snapshots arrive faster or slower than the fixed tick duration when the game speed changes.
                 float renderAlpha =
                     RenderInterpolation.CalculateAlpha(
                         sinceSnapshot,
-                        snapshot.TickDuration);
+                        telemetry.Speed > 0 ? snapshot.TickDuration / telemetry.Speed : snapshot.TickDuration);
                 if (_referenceFixture is not null) renderAlpha = 1;
                 double particleDelta = _referenceFixture is not null ? 0 : Stopwatch.GetElapsedTime(lastParticleFrame,now).TotalSeconds;
 
@@ -786,7 +788,6 @@ internal sealed partial class ClientRenderHost : IDisposable
 
                 long renderStartedAt =
                     Stopwatch.GetTimestamp();
-                ClientSimulationTelemetry telemetry = _simulationTelemetry?.Invoke() ?? default;
                 RuntimeMetricsView runtimeMetrics = runtimeMetricsSampler.Sample(
                     TimeSpan.FromSeconds((double)renderStartedAt / Stopwatch.Frequency),
                     graphics.PresentedFrameCount, telemetry.CompletedTicks, snapshot.SessionId,

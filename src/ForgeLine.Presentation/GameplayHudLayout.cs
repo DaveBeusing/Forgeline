@@ -53,7 +53,37 @@ public readonly record struct GameplayHudLayout(
         return rows==0 ? default : SecondaryView with {Height=(28+43*rows)*scale};
     }
 
-    /// <summary>The free strip under the resource bar, between the guide on the left and the alerts on the right.</summary>
+    private const float GameSpeedDesignWidth = 300;
+
+    public float GameSpeedScale => GameSpeedBounds.Width / GameSpeedDesignWidth;
+
+    /// <summary>One row directly under the resource bar: four speed buttons and the measured speed.</summary>
+    public HudRect GameSpeedBounds
+    {
+        get
+        {
+            if (SafeArea.IsEmpty) return default;
+            float left = TopStatusBar.X, right = AlertStack.X - Gap;
+            float scale = MathF.Min(MathF.Min(Scale, 1.5f), (right - left) / GameSpeedDesignWidth);
+            return scale <= 0 ? default : new(left + (right - left - GameSpeedDesignWidth * scale) * .5f,
+                TopStatusBar.Bottom + Gap, GameSpeedDesignWidth * scale, 26 * scale);
+        }
+    }
+
+    public HudRect GameSpeedStepBounds(int step)
+    {
+        HudRect row = GameSpeedBounds;
+        return row.IsEmpty ? default : new(row.X + step * 42 * GameSpeedScale, row.Y, 40 * GameSpeedScale, row.Height);
+    }
+
+    public int GameSpeedStepAt(System.Numerics.Vector2 position)
+    {
+        for (int step = 0; step < GameSpeed.Steps.Length; step++)
+            if (GameSpeedStepBounds(step).Contains(position)) return step;
+        return -1;
+    }
+
+    /// <summary>The free strip under the speed control, between the guide on the left and the alerts on the right.</summary>
     public HudRect PausedBannerBounds
     {
         get
@@ -62,7 +92,7 @@ public readonly record struct GameplayHudLayout(
             float left = TopStatusBar.X, right = AlertStack.X - Gap;
             float width = MathF.Min(360 * Scale, right - left);
             float height = 48 * MathF.Min(Scale, 1.5f);
-            float top = TopStatusBar.Bottom + Gap;
+            float top = GameSpeedBounds.Bottom + 6 * MathF.Min(Scale, 1.5f);
             return width <= 0 || top + height > SafeArea.Bottom ? default
                 : new(left + (right - left - width) * .5f, top, width, height);
         }

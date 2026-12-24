@@ -151,15 +151,7 @@ internal sealed partial class ClientSimulationHost
         {
             if (request.Operation == DeveloperOperation.SetHostSpeed)
             {
-                double speed = request.Values[0].AsDouble();
-                if (_requestedSpeed != speed)
-                {
-                    _requestedSpeed = speed;
-                    _controlRevision = checked(_controlRevision + 1);
-                    RestartPacingInterval();
-                    if (_activeStep.HasValue) _measurementActive = false;
-                    PublishControlStatus();
-                }
+                ApplyRequestedSpeed(request.Values[0].AsDouble());
                 CompleteDeveloper(message, ClientDeveloperControlFailure.None);
                 return;
             }

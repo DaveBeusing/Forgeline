@@ -117,7 +117,7 @@ public sealed class PlannedOrdersTests
         GameplayHudLayout layout = GameplayHudLayout.Create(width, height, dpi, uiScale);
         HudRect banner = layout.PausedBannerBounds;
         Assert.False(banner.IsEmpty);
-        foreach (HudRect other in new[] { layout.TopStatusBar, layout.AlertStack, layout.Minimap, layout.SecondaryView, layout.OnboardingBounds })
+        foreach (HudRect other in new[] { layout.TopStatusBar, layout.AlertStack, layout.Minimap, layout.SecondaryView, layout.OnboardingBounds, layout.GameSpeedBounds })
             Assert.False(banner.Intersects(other));
         Assert.True(banner.Bottom < height * .4f);
     }
