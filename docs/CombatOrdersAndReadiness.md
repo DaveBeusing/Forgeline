@@ -263,6 +263,7 @@ Infantry units carry `SuppressionProfile` and `SuppressionState`. Applied combat
 - Normal infantry has no suppression movement constraint.
 - Suppressed infantry remains mobile at reduced maximum speed.
 - Pinned infantry cannot move or fire.
+- Suppressed squads kneel, pinned squads lie flat. See [postures](InfantrySkinAssets.md#postures).
 - Suppression decays on fixed simulation ticks and naturally returns through Suppressed to Normal when no further impacts arrive.
 
 ### Suppressive Fire
