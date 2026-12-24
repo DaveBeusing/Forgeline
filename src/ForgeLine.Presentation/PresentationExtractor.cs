@@ -2151,11 +2151,23 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
         EntityId entity)
     {
         if (_intelligence is null ||
-            !_viewingFaction.IsSpecified ||
-            !entities.TryGetComponent(
+            !_viewingFaction.IsSpecified)
+        {
+            return true;
+        }
+
+        if (!entities.TryGetComponent(
                 entity,
-                out IntelligenceSignature signature) ||
-            signature.Faction == _viewingFaction)
+                out IntelligenceSignature signature))
+        {
+            // Construction sites have an owner but no signature yet. A foreign one is only
+            // known where the viewer currently sees the ground.
+            return !entities.TryGetComponent(entity, out ControllableEntity control) ||
+                !control.Owner.IsSpecified || control.Owner.Value == _viewingFaction.Value ||
+                entities.TryGetComponent(entity, out WorldTransform site) && IsPositionVisible(site.Position);
+        }
+
+        if (signature.Faction == _viewingFaction)
         {
             return true;
         }
