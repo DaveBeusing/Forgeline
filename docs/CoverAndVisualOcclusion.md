@@ -48,9 +48,15 @@ Radar identification still requires its configured/technology-enabled identifica
 
 Terrain fog cells retain the existing explored/range-coverage semantics. A Visible terrain cell does not authorize an enemy entity: current Identified contact state remains the presentation/selection/direct-target gate. Hidden enemy health, inventory, readiness, cover occupancy and other private state are never added to these read models.
 
+## Smoke
+
+[Smoke clouds](CombatOrdersAndReadiness.md#smoke) act like authored screens that come and go. `SmokeScreenSet` holds the circles of the current tick. A sight line that touches one is blocked with `SmokeOccluded`, except within 32 m horizontally. Like a screen, a cloud has no height, does not affect radar detection and does not stop projectiles.
+
+A target behind new smoke is lost at the next scheduled scan of the observer. From then on it follows the rules for last known positions, so direct fire at it stops while coordinate artillery can still use the old position. The [sight preview](CameraAndInput.md) of a selected unit includes the visible smoke.
+
 ## Bounds and ordering
 
-A TacticalAreaSet copies, validates and ordinally sorts at most 32 unique areas. Bounds and multipliers are finite; multipliers lie between 0.5 and 1. Areas must fit the map. A direct infantry impact performs at most 32 area checks, and so does each infantry unit that nearby fire suppresses. Sight traces perform at most 32 screen checks and 64 interior terrain samples at nominal 8 m spacing. Longer terrain traces or missing samples do not grant visibility.
+A TacticalAreaSet copies, validates and ordinally sorts at most 32 unique areas. Bounds and multipliers are finite; multipliers lie between 0.5 and 1. Areas must fit the map. A direct infantry impact performs at most 32 area checks, and so does each infantry unit that nearby fire suppresses. Sight traces perform at most 32 screen checks, 64 smoke checks and 64 interior terrain samples at nominal 8 m spacing. Longer terrain traces or missing samples do not grant visibility.
 
 New trace work is capped at 2,048 attempts per simulation tick and 128 per sensor, shared with radar-identification checks. A deterministic rotating sensor-slot window divides admission across current visual/radar components; inactive or not-due slots can leave work unused. Spatial candidate starts rotate by scheduled scan ordinal and stable source index; the existing spatial query remains the broad phase and the retained bridge list contains at most 32 entries. There is no growing admission history or new persisted cursor. Index-free compositions retain the existing fallback candidate enumeration. Budget pressure may delay exact acquisition; exhaustion means no new identification, never proof that a location is clear.
 
