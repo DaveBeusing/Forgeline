@@ -861,7 +861,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             EmitText(
                 RtsStrategicOverlayHudModel.ResolveShortLabel(
                     mode),
-                rect.X + (_skin.Ready ? 2 : 12) * scale,
+                rect.X + (_skin.Ready ? 1 : 12) * scale,
                 rect.Y + (_skin.Ready ? 11 : 5) * scale,
                 rect.Right -
                     1.0f *
@@ -872,7 +872,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                     0.92f,
                     1.0f),
                 scale *
-                    (_skin.Ready ? .8f : .62f),
+                    (_skin.Ready ? .7f : .62f),
                 width,
                 height);
 
@@ -936,7 +936,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                     StrategicOverlayMode.Front => overlay.Sectors?.Sectors.Count ?? 0,
                     _ => overlay.LogisticsNodes.Count + overlay.Supply.Count + overlay.PowerEntities.Count
                 };
-                text.Append(" SAMPLED "); text.Append(count);
+                text.Append(mode == StrategicOverlayMode.Front ? " SECTORS " : " SAMPLED "); text.Append(count);
                 if (overlay.LogisticsCapacity is { } capacity && (capacity.Omitted > 0 || capacity.ScanLimited)) text.Append(" +LIMIT");
             }
         }

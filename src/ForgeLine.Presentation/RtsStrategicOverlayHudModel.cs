@@ -22,7 +22,7 @@ public static class RtsStrategicOverlayHudModel
         StrategicOverlayMode.Sensors => "GREEN COVER / AMBER SCREEN / RANGES",
         StrategicOverlayMode.Navigation => "BOX SECTOR POINT PORTAL",
         StrategicOverlayMode.Power => "X OFF DIAMOND BROWNOUT",
-        StrategicOverlayMode.Front => "S SECURE C CONTEST T THREAT L LOST",
+        StrategicOverlayMode.Front => "S SAFE C FIGHT T THREAT L LOST",
         StrategicOverlayMode.All => "LOCAL STATES - LOAD N/A", _ => "F10 LAYERS F11 MINIMAP"
     };
     public static bool IsCurrent(PresentationSnapshot? snapshot, StrategicOverlayMode mode) =>
