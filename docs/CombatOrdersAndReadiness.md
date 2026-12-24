@@ -102,6 +102,7 @@ InputCommands
 OrderProcessing
     QueuedOrderSystem (bounded deferred intent)
     TacticalOrderPreparationSystem
+    InfantryCoverSystem (idle infantry under fire)
         ↓
 AiDecisions
     TacticalTestOpponentSystem
@@ -294,6 +295,21 @@ The order is in the combat ring (`K`, third page) and can get a key in the setti
 
 ![Aiming the area and the order after the click](evidence/suppressive-fire/aim-and-order.jpg)
 
+### Idle Infantry Takes Cover
+
+Infantry without an order runs into free [cover](CoverAndVisualOcclusion.md#infantry-cover-rule) nearby when it comes under fire. `InfantryCoverSystem` decides this in the simulation, so players and computer opponents follow the same rule.
+
+- A squad reacts to a hit or a near shot of the last 2 seconds if it stands in the open, is not pinned and has nothing to do. Stopped squads and squads whose attack or attack move is over count as idle.
+- It takes the nearest free spot inside a cover area, at most 30 m from the place where the player left it. The way must be straight and passable. A spot more than 5 m closer to the fire is not used, because running at the shooter is worse than staying.
+- Spots lie on a 6 m grid. A squad reserves its spot until it gets another order, so two squads never share one.
+- Once in cover the squad stays there. If no spot is free it stays where it is and looks again after 5 seconds. It never moves farther than 30 m from the original place, however often it is shot at.
+- Hold Position, Retreat, Attack, an attack move under way, a move, a formation, a queue, a resupply trip and a bridge repair always win. Any newer order also ends a run that is under way.
+- At most 32 squads search in one tick. The others follow in the next ticks.
+
+The combat ring has two settings for it (`K`, fourth page): `USE COVER`, the default, and `HOLD EXACT POSITION`, which keeps a squad where it stands until the setting is changed back. The status of a selected squad reads `TAKING COVER` with a line to the spot, then `IDLE — TOOK COVER`, or `IDLE — HOLDS EXACT POSITION`.
+
+The current maps have few cover areas, so most fights happen too far away from one to trigger this.
+
 `RepairRecoverySystem` runs in the Supply phase after damage resolution. Owned damaged units inside an owned `RepairProvider` radius consume physical Steel from that provider's authoritative inventory and restore bounded Health. Command Cores and completed Supply Depots are the first recovery providers. Repair never creates material implicitly: a provider can restore Health only from Steel that physically exists in its inventory, so recovery remains coupled to the existing production/logistics economy without adding automatic high-priority transport demand.
 
 Destroyed units are never repaired, and missing repair material produces an explicit `NoMaterial` recovery state.
@@ -359,17 +375,25 @@ Automated tests cover:
 
 ## Performance Coverage
 
-The simulation BenchmarkDotNet host includes 100- and 1,000-unit tactical acquisition/coordination workloads exercising preparation, spatial target acquisition, current intelligence validation, Fire Policy/weapon compatibility, group candidate construction, and deterministic target spreading. Combined-arms coverage also includes 100/1,000-check terrain line-of-fire workloads and 100/1,000-unit suppression updates.
+The simulation BenchmarkDotNet host includes 100- and 1,000-unit tactical acquisition/coordination workloads exercising preparation, spatial target acquisition, current intelligence validation, Fire Policy/weapon compatibility, group candidate construction, and deterministic target spreading. Combined-arms coverage also includes 100/1,000-check terrain line-of-fire workloads and 100/1,000-unit suppression updates. `InfantryCoverBenchmarks` measures one tick of the cover search for 100 and 1,000 squads.
+
+| Squads: 1,000 | Mean per tick |
+| --- | ---: |
+| Nobody under fire | 0.05 ms |
+| 32 squads find a spot | 0.24 ms |
+| 32 squads search in vain | 0.16 ms |
+
+Measured on a shared 4-core Linux container with other work running (15 iterations). A tick lasts 50 ms.
 
 Benchmark timing remains measurement evidence rather than a hardware-sensitive CI gate.
 
 ## Deferred Work
 
-The first tactical layer deliberately leaves strategic/campaign opponent planning, morale beyond the current suppression model, veterancy, advanced semantic cover tactics, dedicated maintenance resources, mobile repair specialization, faction-specific doctrine, multiplayer, and final combat-command UI polish to later work.
+The first tactical layer deliberately leaves strategic/campaign opponent planning, morale beyond the current suppression model, veterancy, moving between covers, flanking, dedicated maintenance resources, mobile repair specialization, faction-specific doctrine, multiplayer, and final combat-command UI polish to later work.
 
 ## Human Player Tactical Controls
 
-The human player uses the same authoritative tactical commands as the simulation systems: Attack, AttackMove, Stop, Hold Position, Retreat, Retreat to Recovery, and Suppress Area. `K` opens the combat section of the shared action palette. `Tab` selects an action and `Enter` activates it. Attack, AttackMove, Retreat, Fire Mission, and Suppress Area enter an explicit target mode; Stop, Hold Position, Retreat to Recovery, and fire-mission cancellation submit immediately. The optional Formation binding starts unbound; another permitted key can cycle Compact, Line, Column and Wedge. F3-F9 are retired. The selected formation remains preserved for AttackMove and Retreat.
+The human player uses the same authoritative tactical commands as the simulation systems: Attack, AttackMove, Stop, Hold Position, Retreat, Retreat to Recovery, Suppress Area, and the cover settings. `K` opens the combat section of the shared action palette. `Tab` selects an action and `Enter` activates it. Attack, AttackMove, Retreat, Fire Mission, and Suppress Area enter an explicit target mode; Stop, Hold Position, Retreat to Recovery, and fire-mission cancellation submit immediately. The optional Formation binding starts unbound; another permitted key can cycle Compact, Line, Column and Wedge. F3-F9 are retired. The selected formation remains preserved for AttackMove and Retreat.
 
 `PlayerActionRequestDispatcher` and `PlayerActionRequest` live in the cross-platform game layer and are shared by the Windows client, interaction tests, and the bounded headless player-acceptance flow. They submit resolved player actions through `PlayerCommandGateway`; simulation commands remain the only tactical state authority. The gateway reports accepted, partial, and rejected target counts plus a causal tactical failure such as missing current identification, incompatible target class, unavailable artillery target, or range failure.
 
