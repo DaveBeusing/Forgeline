@@ -76,7 +76,7 @@ public sealed class RtsCameraFocusController(PlayerId player)
         return count > 0 && float.IsFinite(target.X) && float.IsFinite(target.Y) && float.IsFinite(target.Z);
     }
 
-    private static bool OwnedLive(in RenderInstance instance, PlayerId player) =>
+    internal static bool OwnedLive(in RenderInstance instance, PlayerId player) =>
         instance.Selectable.IsSelectable && instance.Selectable.Owner == player &&
         (instance.Visibility & RenderVisibilityMask.World) != 0 && !instance.UnitFeature.IsWreck &&
         !instance.BuildingFeature.IsDestroyed && float.IsFinite(instance.Transform.Position.X) &&

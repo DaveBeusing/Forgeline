@@ -31812,6 +31812,12 @@
       "availability": "runtime_required"
     },
     {
+      "domain": "GameplayAction",
+      "member": "FollowSelection",
+      "role": "utility.group",
+      "availability": "runtime_required"
+    },
+    {
       "domain": "FrontendSettingsField",
       "member": "NotificationMode",
       "role": "utility.display",

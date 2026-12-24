@@ -29,6 +29,7 @@ public sealed class RtsCamera
     private float _pitchOffset;
     private float _goalDistance;
     private bool _gliding;
+    private Vector3 _followTarget;
 
     // With terrain attached, the lift is the part of Target.Y that only keeps the camera
     // clear of the ground. It is recomputed every update and never eased or carried over.
@@ -81,6 +82,9 @@ public sealed class RtsCamera
 
     /// <summary>Height of the ground plane under the target, without any clearance lift.</summary>
     public float GroundHeight => Target.Y - _clearanceLift;
+
+    /// <summary>True from <see cref="Follow"/> until panning, a jump or <see cref="StopFollowing"/> ends it.</summary>
+    public bool IsFollowing { get; private set; }
 
     public float YawRadians { get; private set; }
 
@@ -148,6 +152,12 @@ public sealed class RtsCamera
             _goalTarget = Target;
         }
 
+        if (IsFollowing && (pan != Vector2.Zero || dragged))
+        {
+            IsFollowing = false;
+            _goalTarget = Target;
+        }
+
         float startYaw = _goalYaw;
         float startPitch = _goalPitch;
         if (input.Rotation != 0.0f && deltaSeconds > 0.0f)
@@ -189,7 +199,8 @@ public sealed class RtsCamera
             // The pitch jumps with the distance and eases with it, unlike a held pitch key.
             startPitch += _goalPitch - previousPitch;
 
-            if (_settings.ZoomToPointerEnabled && input.HasPointerPosition)
+            // A followed target stays in the middle, so it is also the centre of the zoom.
+            if (_settings.ZoomToPointerEnabled && input.HasPointerPosition && !IsFollowing)
             {
                 // The pointed ground point is Target + offset * Distance. Easing target and
                 // distance with the same factor therefore keeps it fixed on every frame. Where
@@ -214,6 +225,11 @@ public sealed class RtsCamera
         // Discrete zoom changes the goal at once; panning moves it evenly over the frame.
         _goalTarget = PlaceOnTerrain(_goalTarget);
         Vector3 startTarget = _goalTarget;
+        if (IsFollowing)
+        {
+            _goalTarget = PlaceOnTerrain(_followTarget);
+        }
+
         if (pan != Vector2.Zero && deltaSeconds > 0.0f)
         {
             if (pan.LengthSquared() > 1.0f)
@@ -372,6 +388,7 @@ public sealed class RtsCamera
         Target = PlaceOnTerrain(target);
         _goalTarget = Target;
         _gliding = false;
+        IsFollowing = false;
         KeepClearOfTerrain();
     }
 
@@ -391,6 +408,32 @@ public sealed class RtsCamera
         RequireFinite(target);
         _goalTarget = target;
         _gliding = true;
+        IsFollowing = false;
+    }
+
+    /// <summary>
+    /// Keeps a moving target in the middle. Call it with the new position before each update.
+    /// Zoom, rotation and pitch stay free; panning, dragging and every jump end following.
+    /// </summary>
+    public void Follow(
+        Vector3 target)
+    {
+        RequireFinite(target);
+        _followTarget = target;
+        _gliding = false;
+        IsFollowing = true;
+    }
+
+    /// <summary>Ends following at the displayed position.</summary>
+    public void StopFollowing()
+    {
+        if (!IsFollowing)
+        {
+            return;
+        }
+
+        IsFollowing = false;
+        _goalTarget = Target with { Y = GroundHeight };
     }
 
     /// <summary>Drops a manual pitch change and returns to the pitch of the current distance.</summary>
@@ -460,6 +503,7 @@ public sealed class RtsCamera
         _goalDistance = Distance;
         _pitchOffset = PitchRadians - GetBasePitch(Distance);
         _gliding = false;
+        IsFollowing = false;
     }
 
     private void Settle()
