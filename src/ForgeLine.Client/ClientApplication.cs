@@ -511,6 +511,10 @@ internal sealed class ClientApplication
                 window.IsMinimized ||
                 window.ClientSize.IsEmpty);
         _startup.Begin(StartupPhase.GameplayRenderer, sessionId);
+        // Saves and replays bring their own time of day in the scenario settings.
+        MatchDaylight daylight = scenario.RuntimeSettings.Scenario.Daylight;
+        SceneLightingSettings lighting = MatchDaylightPresets.Lighting(daylight, _settings.CreateSceneLightingSettings());
+        SceneAtmosphereSettings atmosphere = MatchDaylightPresets.Atmosphere(daylight, _settings.SceneAtmosphere);
         using var renderHost =
             new ClientRenderHost(
                 graphicsTarget,
@@ -518,13 +522,13 @@ internal sealed class ClientApplication
                 snapshotBuffer,
                 camera.Settings,
                 runtimeAssets,
-                _settings.CreateSceneLightingSettings(),
+                lighting,
                 _startup, asynchronousStartup: true, expectedSession: simulationHost.SessionId,
                 transitionHost: sessionTransitionRenderer, simulationTelemetry: simulationHost.CaptureTelemetry,
-                sceneAtmosphere: _settings.SceneAtmosphere, particles: _settings.Particles, renderQuality: _settings.CreateRenderQualitySettings(), terrainProfile: loadedSession.TerrainProfile,
+                sceneAtmosphere: atmosphere, particles: _settings.Particles, renderQuality: _settings.CreateRenderQualitySettings(), terrainProfile: loadedSession.TerrainProfile,
                 ownerObservationVersion:ownerObservationVersion,ownerCycleCapacity:ownerObservationVersion==1 ? OwnerObservationSettings.ReadCapacity() : 8192,platformWorkload:platformWorkload,
                 sessionOrigin: string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("FORGELINE_RENDER_TELEMETRY_OUTPUT")) ? null : LiveSessionOrigin.Create(sessionRequest, scenario.RuntimeSettings, smokeTest, renderInstanceCount,
-                    _settings.CreateRenderQualitySettings(), _settings.CreateSceneLightingSettings(), _settings.SceneAtmosphere, _settings.Particles, camera.Settings));
+                    _settings.CreateRenderQualitySettings(), lighting, atmosphere, _settings.Particles, camera.Settings));
         bool playable = ClientSessionLoadingLoop.WaitForPresentation(
             pumpEvents: () =>
             {

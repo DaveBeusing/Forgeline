@@ -10,6 +10,11 @@
 <data name="Profile" xml:space="preserve"><value>PROFILE</value></data>
 <data name="Temperate" xml:space="preserve"><value>TEMPERATE</value></data>
 <data name="Sparse" xml:space="preserve"><value>TEMPERATE / SPARSE</value></data>
+<data name="Daylight" xml:space="preserve"><value>TIME OF DAY</value></data>
+<data name="ClearDay" xml:space="preserve"><value>CLEAR DAY</value></data>
+<data name="Overcast" xml:space="preserve"><value>OVERCAST</value></data>
+<data name="Dusk" xml:space="preserve"><value>DUSK</value></data>
+<data name="Night" xml:space="preserve"><value>NIGHT</value></data>
 <data name="Players" xml:space="preserve"><value>PLAYERS</value></data>
 <data name="Randomize" xml:space="preserve"><value>RANDOMIZE SEED</value></data>
 <data name="Copy" xml:space="preserve"><value>COPY SEED</value></data>

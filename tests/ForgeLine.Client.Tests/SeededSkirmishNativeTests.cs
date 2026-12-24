@@ -38,7 +38,7 @@ public sealed class SeededSkirmishNativeTests
                 if (state == "progress") model.Generated.Begin();
                 if (state == "error") model.Generated.SetSeedText("18446744073709551616");
                 if (state is "ready" or "hash") model.Generated.Complete(new(1,package.Manifest.GameplaySha256,package.Manifest.VisualSha256));
-                if (state == "hash") model.FocusRow(13);
+                if (state == "hash") model.FocusRow(14);
                 var view = FrontendPresentationAdapter.NewGame(model) with { Layout = layout.Geometry };
                 void Draw(IGraphicsCommandContext c) { c.BeginPass(GraphicsFramePass.Overlay); renderer.Render(c,view); }
                 for (int warmup=0;warmup<3;warmup++) graphics.RenderFrame(GraphicsColor.ForgeLineClear,Draw);

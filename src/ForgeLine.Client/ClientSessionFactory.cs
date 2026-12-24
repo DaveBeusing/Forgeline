@@ -21,6 +21,9 @@ internal readonly record struct ClientSessionRequest(
     internal string? GeneratedManifestSha256 { get; init; }
     internal bool ReloadScenario { get; init; }
 
+    /// <summary>Choice for a new match. A restart or a save brings its own.</summary>
+    internal MatchDaylight Daylight { get; init; }
+
     internal static ClientSessionRequest Restart(MatchRuntimeSettings settings) =>
         NewGame(settings with { Scheduler = null, SchedulerOwnership = MatchSchedulerOwnership.None }) with { ReloadScenario = true };
 
@@ -132,6 +135,7 @@ internal static class ClientSessionFactory
         if (composition.Key != request.ScenarioKey || (request.Identity is not null && composition.Identity != request.Identity))
             throw new InvalidOperationException("Resolved scenario differs from the requested session identity.");
         MatchRuntimeSettings settings = request.RuntimeSettings ?? CentralDivideScenario.CreateClient(scheduler, request.Seed, composition: composition);
+        if (request.RuntimeSettings is null) settings = settings with { Scenario = settings.Scenario with { Daylight = request.Daylight } };
 #if FORGELINE_DEVELOPER_TOOLS
         if (settings.InitialDeveloperProfile is { } initial)
         {
@@ -144,7 +148,7 @@ internal static class ClientSessionFactory
                 throw new InvalidOperationException("Preset base identity, profile, seed or participants changed before composition.");
             MatchRuntimeSettings basis = CentralDivideScenario.CreateClient(scheduler, metadata.Seed, settings.EnableDiagnostics, composition) with
             {
-                Scenario = CentralDivideScenario.CreateSettings(metadata.Profile),
+                Scenario = CentralDivideScenario.CreateSettings(metadata.Profile) with { Daylight = settings.Scenario.Daylight },
                 Participants = Array.AsReadOnly(metadata.Participants.ToArray()),
                 EnablePhaseTiming = settings.EnablePhaseTiming,
                 EnableDebugCapture = settings.EnableDebugCapture,

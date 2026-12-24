@@ -98,12 +98,12 @@ public sealed class SeededSkirmishTests
         input.Apply(PlatformInputEvent.MouseButtonChanged(PlatformInputEventKind.MouseButtonDown, PlatformMouseButton.Left, (int)(mode.X + 20), (int)(mode.Y + 10)));
         Assert.Null(controller.Handle(input, layout, false, false, true)); Assert.Equal(SkirmishMapKind.Generated, model.MapKind);
         model.Generated.Complete(new(1, new string('a', 64), new string('b', 64)));
-        for (int row = 10; row < 18; row++)
+        for (int row = 11; row < 19; row++)
         {
             model.FocusRow(row); var view = FrontendPresentationAdapter.NewGame(model);
-            Assert.Equal(18, view.TotalDetailRows); Assert.InRange(view.DetailLines.Count, 1, layout.Geometry.VisibleDetailRows);
+            Assert.Equal(19, view.TotalDetailRows); Assert.InRange(view.DetailLines.Count, 1, layout.Geometry.VisibleDetailRows);
             var focused = Assert.Single(view.DetailLines, line => line.IsFocused);
-            Assert.Equal(new string(row < 14 ? 'a' : 'b', 16), focused.Value);
+            Assert.Equal(new string(row < 15 ? 'a' : 'b', 16), focused.Value);
             Assert.True(layout.Geometry.DetailRow(row - model.VisibleStart).Interactive);
         }
     }
@@ -118,12 +118,12 @@ public sealed class SeededSkirmishTests
         var input = new InputState(); input.Apply(PlatformInputEvent.KeyChanged(PlatformInputEventKind.KeyDown, PlatformKey.LeftControl));
         input.Apply(PlatformInputEvent.KeyChanged(PlatformInputEventKind.KeyDown, PlatformKey.V));
         controller.Handle(input, layout, false, false, false); Assert.Equal("0x11", model.Generated.SeedText);
-        model.FocusRow(6); Assert.Null(controller.Handle(new(), layout, true, false, false)); Assert.Equal("0x11", clipboard.Value);
+        model.FocusRow(NewGameModel.CopyRow); Assert.Null(controller.Handle(new(), layout, true, false, false)); Assert.Equal("0x11", clipboard.Value);
         model.FocusRow(1); input = new(); input.Apply(PlatformInputEvent.Text('9'));
         controller.Handle(input, layout, false, false, false); Assert.Equal("9", model.Generated.SeedText);
         input = new(); input.Apply(PlatformInputEvent.Text('\b'));
         controller.Handle(input, layout, false, false, false); Assert.Equal(string.Empty, model.Generated.SeedText);
-        model.FocusRow(5); controller.Handle(new(), layout, true, false, false);
+        model.FocusRow(NewGameModel.RandomizeRow); controller.Handle(new(), layout, true, false, false);
         Assert.True(model.Generated.TryCreateRecipe(out _)); Assert.False(model.Generated.Ready);
     }
 
@@ -183,6 +183,50 @@ public sealed class SeededSkirmishTests
         Assert.Null(controller.Handle(input,layout,false,false,false)); Assert.Equal(model.MapKindRow,model.FocusedRow);
         Assert.Null(controller.Handle(new(),layout,true,false,false)); Assert.Equal(SkirmishMapKind.Generated,model.MapKind);
         Assert.False(controller.Busy); Assert.False(model.CanStartSelectedScenario);
+    }
+
+    [Fact]
+    public async Task DaylightChoiceReachesTheMatchItsSaveAndItsRestart()
+    {
+        using var directory = new TemporaryMaps(); var model = new NewGameModel();
+        using var controller = new NewGameSelectionController(model, directory.Store, new Clipboard());
+        var layout = FrontendDesign.ResolveLayout(1920, 1080);
+        // The row keeps its meaning on authored and generated maps.
+        foreach (SkirmishMapKind kind in new[] { SkirmishMapKind.Authored, SkirmishMapKind.Generated })
+        {
+            model.SelectMapKind(kind); model.FocusRow(model.DaylightRow);
+            var before = model.Configuration.Daylight;
+            var input = new InputState(); input.Apply(PlatformInputEvent.KeyChanged(PlatformInputEventKind.KeyDown, PlatformKey.Left));
+            Assert.Null(controller.Handle(input, layout, false, false, false));
+            Assert.NotEqual(before, model.Configuration.Daylight);
+            var focused = Assert.Single(FrontendPresentationAdapter.NewGame(model).DetailLines, line => line.IsFocused);
+            Assert.Equal(SeededSkirmishText.Get(model.Configuration.Daylight.ToString()), focused.Value);
+        }
+        Assert.Equal(MatchDaylight.Dusk, model.Configuration.Daylight);
+        Assert.Null(controller.Primary()); await Complete(controller);
+        Assert.Equal(MatchDaylight.Dusk, controller.Primary()!.Value.Daylight);
+
+        model.SelectMapKind(SkirmishMapKind.Authored); model.AdjustDaylight(1);
+        var request = controller.Primary()!.Value;
+        using var session = ClientSessionFactory.CreateOwned(request, _ => { }, Token);
+        Assert.Equal(MatchDaylight.Night, session.Runtime.RuntimeSettings.Scenario.Daylight);
+        using var clear = ClientSessionFactory.CreateOwned(request with { Daylight = MatchDaylight.ClearDay }, _ => { }, Token);
+        session.Runtime.Simulation.RunTicks(20, Token); clear.Runtime.Simulation.RunTicks(20, Token);
+        var save = MatchPersistenceService.CaptureSave(session.Runtime); var clearSave = MatchPersistenceService.CaptureSave(clear.Runtime);
+        // The choice is only a picture: both matches are in the same state.
+        Assert.Equal(clearSave.StateSha256, save.StateSha256);
+        string path = System.IO.Path.Combine(directory.Path, "night.save.json");
+        MatchPersistenceSerializer.WriteSaveCancellable(path, save, Token);
+        using var restored = ClientSessionFactory.CreateOwned(ClientSessionRequest.Load(new("night", "night", path, 20, LoadGameEntryState.Available)), _ => { }, Token);
+        Assert.Equal(MatchDaylight.Night, restored.Runtime.RuntimeSettings.Scenario.Daylight);
+        using var restarted = ClientSessionFactory.CreateOwned(ClientSessionRequest.Restart(restored.Runtime.RuntimeSettings), _ => { }, Token);
+        Assert.Equal(MatchDaylight.Night, restarted.Runtime.RuntimeSettings.Scenario.Daylight);
+        Assert.Equal(MatchDaylight.Night, MatchPersistenceSerializer.DeserializeReplay(MatchPersistenceSerializer.SerializeReplay(
+            MatchPersistenceService.CaptureReplay(session.Runtime))).Configuration.Scenario.Daylight);
+        // A clear-day save stays as it was before the choice existed.
+        Assert.DoesNotContain("Daylight", MatchPersistenceSerializer.SerializeSave(clearSave), StringComparison.Ordinal);
+        Assert.Contains("Daylight", MatchPersistenceSerializer.SerializeSave(save), StringComparison.Ordinal);
+        Assert.Throws<InvalidOperationException>(() => (clear.Runtime.RuntimeSettings.Scenario with { Daylight = (MatchDaylight)9 }).Validate());
     }
 
     [Fact]
