@@ -18,6 +18,8 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
     private readonly SpatialQueryBuffer _neighborBuffer = new(128);
     private readonly SpatialQueryBuffer _obstacleBuffer = new(64);
     private readonly List<EntityId> _completedOrders = new();
+    private readonly List<EntityId> _finishedFacings = new();
+    private readonly List<EntityId> _finishedReverses = new();
     private readonly List<(EntityId Entity, MovementOrder Order)> _queueApproachHandoffs = new(128);
     private readonly List<GroundMovementDebugAgent> _debugAgents = new();
     private GroundMovementDebugSnapshot _lastDebugSnapshot =
@@ -58,6 +60,8 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
         }
 
         _completedOrders.Clear();
+        _finishedFacings.Clear();
+        _finishedReverses.Clear();
         _debugAgents.Clear();
         BeginOwnedQueueApproaches(context);
         _navigationControl?.BeginTick(context);
@@ -106,6 +110,11 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
                     StalledTicks = 0
                 };
 
+                if (context.Entities.TryGetComponent(entity, out ArrivalFacing facing))
+                {
+                    idleState = TurnToFacing(context, entity, transform, movement, idleState, facing, deltaSeconds);
+                }
+
                 context.Entities.SetComponent(entity, idleState);
                 AddDebugAgent(
                     entity,
@@ -150,6 +159,9 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
                 context.Entities.RemoveComponent<MovementOrder>(entity);
             }
         }
+
+        foreach (EntityId entity in _finishedFacings) TacticalCommandUtilities.RemoveIfPresent<ArrivalFacing>(context, entity);
+        foreach (EntityId entity in _finishedReverses) MoveShapeState.EndReverse(context, entity);
 
         LastDiagnostics = new GroundMovementDiagnosticsSnapshot(
             groundUnits,
@@ -391,9 +403,15 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
                 ? NormalizeHorizontal(steering)
                 : targetDirection;
 
-        float desiredHeading = MathF.Atan2(
-            desiredDirection.X,
-            desiredDirection.Z);
+        ReverseMovement backing = default;
+        bool reversing = !order.TargetHeadingRadians.HasValue &&
+            entities.TryGetComponent(entity, out backing) &&
+            ContinuesReverse(context, entity, position, distanceToTarget, order.WorldTarget, backing);
+        float desiredHeading = reversing
+            ? ReverseHeading(desiredDirection, backing)
+            : MathF.Atan2(
+                desiredDirection.X,
+                desiredDirection.Z);
         float heading = MoveTowardsAngle(
             state.HeadingRadians,
             desiredHeading,
@@ -405,6 +423,8 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
             MathF.Cos(heading));
 
         float currentSpeed = Horizontal(state.Velocity).Length();
+        // A new order always starts from a stop, because the unit waits for its route.
+        Vector3 travel = reversing ? -forward : forward;
         float remainingDistance = MathF.Max(
             0.0f,
             distanceToTarget - stopRadius);
@@ -461,6 +481,8 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
 
         if (entities.TryGetComponent(entity, out CargoConvoyMotionConstraint convoyPacing))
             maximumSpeed = MathF.Min(maximumSpeed, convoyPacing.MaximumSpeed);
+        if (reversing)
+            maximumSpeed = MathF.Min(maximumSpeed, movement.MaximumSpeed * ReverseMovement.SpeedFactor);
 
         float desiredSpeed = MathF.Min(
             maximumSpeed,
@@ -482,7 +504,7 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
 
         Vector3 candidate = GroundMovementStep.ClampArrival(
             position,
-            position + forward * (speed * deltaSeconds),
+            position + travel * (speed * deltaSeconds),
             order.WorldTarget,
             stopRadius + 0.01f);
 
@@ -523,7 +545,8 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
             (!entities.TryGetComponent(entity, out VehicleDockVisit turnVisit) || !turnVisit.LaneEntered) &&
             (!entities.TryGetComponent(entity, out VehicleQueueEntry turnQueue) || !turnQueue.ArrivedAtService))
         {
-            Vector3 straight = position + new Vector3(MathF.Sin(state.HeadingRadians), 0, MathF.Cos(state.HeadingRadians)) * (speed * deltaSeconds);
+            Vector3 straight = position + new Vector3(MathF.Sin(state.HeadingRadians), 0, MathF.Cos(state.HeadingRadians)) *
+                (speed * deltaSeconds * (reversing ? -1 : 1));
             if (TryApplyTerrain(ref straight, movement))
             {
                 var departure = transform with { Position = straight };
@@ -686,6 +709,48 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
             movement,
             order.WorldTarget,
             hasTarget: true);
+    }
+
+    /// <summary>
+    /// A target that is no longer behind the vehicle ends the reverse move. Close to the target the angle says little.
+    /// A vehicle that something blocks from behind also has to turn to get around it.
+    /// </summary>
+    private bool ContinuesReverse(SimulationContext context, EntityId entity, Vector3 position, float distance, Vector3 target, in ReverseMovement reverse)
+    {
+        bool blocked = context.Entities.TryGetComponent(entity, out StalledUnit stalled) &&
+            context.Tick.Value - stalled.Since.Value >= ReverseMovement.MaximumBlockedTicks;
+        if (!blocked && (distance <= ReverseMovement.PrecisionRangeMeters ||
+            ReverseMovement.RearAngle(position, reverse.HeadingRadians, target) <= ReverseMovement.AbandonAngleRadians)) return true;
+        _finishedReverses.Add(entity);
+        return false;
+    }
+
+    private static float ReverseHeading(Vector3 travelDirection, in ReverseMovement reverse) =>
+        reverse.HeadingRadians + Math.Clamp(
+            GroundMovementState.NormalizeAngle(MoveShape.Heading(-travelDirection) - reverse.HeadingRadians),
+            -ReverseMovement.MaximumHullTurnRadians, ReverseMovement.MaximumHullTurnRadians);
+
+    private GroundMovementState TurnToFacing(SimulationContext context, EntityId entity, in WorldTransform transform,
+        in GroundMovement movement, in GroundMovementState idle, in ArrivalFacing facing, float deltaSeconds)
+    {
+        var entities = context.Entities;
+        // Between two route legs a unit has no direct order either.
+        if (entities.HasComponent<MovementGroupMember>(entity) || entities.HasComponent<NavigationPendingPath>(entity) ||
+            entities.HasComponent<NavigationRouteState>(entity) || entities.HasComponent<NavigationFailureState>(entity) ||
+            entities.TryGetComponent(entity, out SuppressionMovementConstraint suppression) && !suppression.CanMove) return idle;
+        if (entities.HasComponent<ReverseMovement>(entity)) _finishedReverses.Add(entity);
+        float heading = MoveTowardsAngle(idle.HeadingRadians, facing.HeadingRadians, movement.TurnRateRadiansPerSecond * deltaSeconds);
+        var turned = transform with { Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, heading) };
+        if (_navigationControl is not null && !_navigationControl.TryApproveLegacyPose(context, entity, transform, turned))
+        {
+            if (facing.BlockedTicks >= ArrivalFacing.MaximumBlockedTicks) _finishedFacings.Add(entity);
+            else entities.SetComponent(entity, facing with { BlockedTicks = facing.BlockedTicks + 1 });
+            return idle;
+        }
+        entities.SetComponent(entity, turned);
+        if (MathF.Abs(GroundMovementState.NormalizeAngle(heading - facing.HeadingRadians)) <= ArrivalFacing.ToleranceRadians)
+            _finishedFacings.Add(entity);
+        return idle with { HeadingRadians = heading };
     }
 
     private Vector3 CalculateSeparationSteering(

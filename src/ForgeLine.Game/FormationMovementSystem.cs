@@ -211,7 +211,11 @@ public sealed class FormationMovementSystem : ISimulationSystem
                     transform.Position,
                     movement,
                     navigationAgent,
-                    membership.SlotIndex));
+                    membership.SlotIndex,
+                    MathF.Max(movement.Radius, FormationLayout.BodyRadius(transform.Scale)),
+                    context.Entities.HasComponent<ReverseMovement>(entity)
+                        ? movement.MaximumSpeed * ReverseMovement.SpeedFactor
+                        : movement.MaximumSpeed));
         }
     }
 
@@ -222,6 +226,8 @@ public sealed class FormationMovementSystem : ISimulationSystem
         in MovementGroupState previousState,
         List<MemberRuntime> members)
     {
+        bool shaped = context.Entities.TryGetComponent(group, out MovementGroupShape shape);
+
         // A local slot can be across an obstacle from a lagging member even
         // when the shared route is valid. Route that member from its own
         // position instead of holding the whole formation back.
@@ -243,7 +249,8 @@ public sealed class FormationMovementSystem : ISimulationSystem
             }
 
             context.Entities.SetComponent(entity,
-                new MovementOrder(order.Issuer, order.Destination, order.SubmittedAtTick, context.Tick));
+                new MovementOrder(order.Issuer, shaped && shape.Deployed ? localOrder.WorldTarget : order.Destination,
+                    order.SubmittedAtTick, context.Tick));
             members.RemoveAt(index);
         }
 
@@ -369,6 +376,13 @@ public sealed class FormationMovementSystem : ISimulationSystem
             waypointIndex++;
         }
 
+        // The first corner lies next to the group and pulls slots beside or ahead of vehicles that back up.
+        if (shaped && shape.Reverse && waypointIndex < route.Path.Waypoints.Count - 1 &&
+            IsStraightLineOpen(metrics.Centroid, route.Path.Waypoints[^1], metrics.RepresentativeCapabilities))
+        {
+            waypointIndex = route.Path.Waypoints.Count - 1;
+        }
+
         waypointIndex = AdvanceWaypoint(
             route.Path,
             waypointIndex,
@@ -385,21 +399,47 @@ public sealed class FormationMovementSystem : ISimulationSystem
         }
 
         Vector3 activeWaypoint = route.Path.Waypoints[waypointIndex];
-        Vector3 forward = ResolveForward(
-            previousState.Forward,
-            activeWaypoint - metrics.Centroid);
+        bool deploying = shaped &&
+            waypointIndex >= route.Path.Waypoints.Count - 1 &&
+            (shape.Reverse || shape.Deployed ||
+                HorizontalDistance(metrics.Centroid, activeWaypoint) <=
+                    _options.DeployDistanceMeters + shape.WidthMeters * 0.5f);
+        Vector3 forward = deploying || shaped && shape.Reverse
+            ? MoveShape.Forward(shape.HeadingRadians)
+            : ResolveForward(
+                previousState.Forward,
+                activeWaypoint - metrics.Centroid);
         Vector3 right = new(forward.Z, 0.0f, -forward.X);
 
         float spacing =
             metrics.MaximumRadius * 2.0f +
             _options.SpacingMarginMeters;
 
-        EnsureSlotCapacity(members.Count);
-        GenerateLocalSlots(
-            order.Formation,
-            members.Count,
-            spacing,
-            splitCohortCount: 1);
+        int slotCount = deploying ? Math.Max(shape.SlotCount, members.Count) : members.Count;
+        EnsureSlotCapacity(slotCount);
+        if (deploying && shape.WidthMeters > 0.0f)
+        {
+            FormationLayout.GenerateDrawnLine(
+                _localSlotBuffer.AsSpan(0, slotCount),
+                spacing,
+                FormationLayout.Spacing(metrics.MaximumBodyRadius, _options.SpacingMarginMeters),
+                shape.WidthMeters);
+        }
+        else
+        {
+            GenerateLocalSlots(
+                order.Formation,
+                slotCount,
+                spacing,
+                splitCohortCount: 1);
+        }
+
+        if (deploying && !shape.Deployed)
+        {
+            shape = shape with { SlotCount = slotCount };
+            context.Entities.SetComponent(group, shape);
+            ReleaseTravelSlots(context, group, members, shape, forward, spacing);
+        }
 
         float desiredWidth =
             CalculateDesiredWidth(
@@ -415,7 +455,8 @@ public sealed class FormationMovementSystem : ISimulationSystem
         float compressionScale = 1.0f;
         int splitCohortCount = 1;
 
-        if (float.IsFinite(corridorWidth) &&
+        // The player saw the final slots. Blocked ones are projected one by one instead.
+        if (!deploying && float.IsFinite(corridorWidth) &&
             corridorWidth < desiredWidth)
         {
             float usableWidth =
@@ -469,7 +510,7 @@ public sealed class FormationMovementSystem : ISimulationSystem
         }
 
         BuildWorldSlots(
-            members.Count,
+            slotCount,
             activeWaypoint,
             forward,
             right,
@@ -479,12 +520,14 @@ public sealed class FormationMovementSystem : ISimulationSystem
             context,
             group,
             members,
+            slotCount,
             metrics.Centroid,
             forward,
             right);
 
         float maximumSlotError = CalculateMaximumSlotError(
-            members);
+            members,
+            slotCount);
         float effectiveSpeed =
             maximumSlotError >
             spacing * _options.StretchSlowdownDistanceMultiplier
@@ -493,14 +536,14 @@ public sealed class FormationMovementSystem : ISimulationSystem
 
         bool finalWaypoint =
             waypointIndex >= route.Path.Waypoints.Count - 1;
-        bool allArrived = finalWaypoint;
+        bool allArrived = finalWaypoint && (!shaped || deploying);
 
         for (int index = 0; index < members.Count; index++)
         {
             MemberRuntime member = members[index];
             int slotIndex = member.SlotIndex;
 
-            if ((uint)slotIndex >= (uint)members.Count)
+            if ((uint)slotIndex >= (uint)slotCount)
             {
                 allArrived = false;
                 continue;
@@ -884,6 +927,7 @@ public sealed class FormationMovementSystem : ISimulationSystem
             float.NegativeInfinity,
             float.NegativeInfinity);
         float maximumRadius = 0.0f;
+        float maximumBodyRadius = 0.0f;
         float minimumSpeed = float.PositiveInfinity;
         NavigationCapabilities representative =
             members[0].NavigationAgent.Capabilities;
@@ -897,9 +941,12 @@ public sealed class FormationMovementSystem : ISimulationSystem
             maximumRadius = MathF.Max(
                 maximumRadius,
                 member.Movement.Radius);
+            maximumBodyRadius = MathF.Max(
+                maximumBodyRadius,
+                member.BodyRadius);
             minimumSpeed = MathF.Min(
                 minimumSpeed,
-                member.Movement.MaximumSpeed);
+                member.MaximumSpeed);
 
             NavigationCapabilities candidate =
                 member.NavigationAgent.Capabilities;
@@ -915,6 +962,7 @@ public sealed class FormationMovementSystem : ISimulationSystem
             minimum,
             maximum,
             maximumRadius,
+            maximumBodyRadius,
             minimumSpeed,
             representative);
     }
@@ -982,6 +1030,28 @@ public sealed class FormationMovementSystem : ISimulationSystem
         }
 
         return best;
+    }
+
+    private bool IsStraightLineOpen(
+        Vector3 start,
+        Vector3 end,
+        in NavigationCapabilities capabilities)
+    {
+        NavigationGrid grid = World.Grid;
+        int steps = Math.Max(1, (int)MathF.Ceiling(
+            HorizontalDistance(start, end) / (grid.Settings.CellSizeMeters * 0.5f)));
+        for (int step = 0; step <= steps; step++)
+        {
+            if (!IsTraversableWorldPosition(
+                    grid,
+                    Vector3.Lerp(start, end, step / (float)steps),
+                    capabilities))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private float EstimateCorridorWidth(
@@ -1079,139 +1149,54 @@ public sealed class FormationMovementSystem : ISimulationSystem
         FormationTemplate formation,
         int count,
         float spacing,
-        int splitCohortCount)
+        int splitCohortCount) =>
+        FormationLayout.Generate(
+            _localSlotBuffer.AsSpan(0, count),
+            formation,
+            spacing,
+            splitCohortCount,
+            _options.SplitCohortSize,
+            _options.SplitCohortGapMultiplier);
+
+    /// <summary>Travel slots do not fit the final layout. A drawn line keeps the units in their order along the front.</summary>
+    private void ReleaseTravelSlots(
+        SimulationContext context,
+        EntityId group,
+        List<MemberRuntime> members,
+        in MovementGroupShape shape,
+        Vector3 forward,
+        float spacing)
     {
-        FormationTemplate effectiveFormation =
-            splitCohortCount > 1
-                ? FormationTemplate.Column
-                : formation;
-
-        switch (effectiveFormation)
+        int[]? assigned = null;
+        if (shape.WidthMeters > 0.0f)
         {
-            case FormationTemplate.Line:
-                GenerateLineSlots(count, spacing);
-                break;
-            case FormationTemplate.Column:
-                GenerateColumnSlots(
-                    count,
-                    spacing,
-                    splitCohortCount);
-                break;
-            case FormationTemplate.Wedge:
-                GenerateWedgeSlots(count, spacing);
-                break;
-            case FormationTemplate.Compact:
-                GenerateCompactSlots(count, spacing);
-                break;
-            default:
-                throw new ArgumentOutOfRangeException(
-                    nameof(formation),
-                    formation,
-                    null);
+            var positions = new Vector3[members.Count];
+            for (int index = 0; index < positions.Length; index++)
+            {
+                positions[index] = members[index].Position;
+            }
+
+            assigned = FormationLayout.AssignDrawnLine(
+                positions,
+                forward,
+                FormationLayout.LineFiles(members.Count, spacing, shape.WidthMeters));
         }
 
-        RecenterSlots(count);
-    }
-
-    private void GenerateLineSlots(int count, float spacing)
-    {
-        float center = (count - 1) * 0.5f;
-
-        for (int index = 0; index < count; index++)
+        for (int index = 0; index < members.Count; index++)
         {
-            _localSlotBuffer[index] =
-                new Vector2(
-                    (index - center) * spacing,
-                    0.0f);
-        }
-    }
+            members[index] = members[index] with
+            {
+                SlotIndex = assigned?[index] ?? MovementGroupMember.UnassignedSlot
+            };
+            if (assigned is null)
+            {
+                continue;
+            }
 
-    private void GenerateColumnSlots(
-        int count,
-        float spacing,
-        int splitCohortCount)
-    {
-        float gap =
-            splitCohortCount > 1
-                ? spacing * _options.SplitCohortGapMultiplier
-                : 0.0f;
-
-        for (int index = 0; index < count; index++)
-        {
-            int cohort = index / _options.SplitCohortSize;
-            _localSlotBuffer[index] =
-                new Vector2(
-                    0.0f,
-                    -(index * spacing + cohort * gap));
-        }
-    }
-
-    private void GenerateWedgeSlots(int count, float spacing)
-    {
-        if (count == 0)
-        {
-            return;
-        }
-
-        _localSlotBuffer[0] = new Vector2(0.0f, spacing);
-
-        for (int index = 1; index < count; index++)
-        {
-            int pairIndex = index - 1;
-            int row = pairIndex / 2 + 1;
-            float side = (pairIndex & 1) == 0 ? -1.0f : 1.0f;
-
-            _localSlotBuffer[index] =
-                new Vector2(
-                    side * row * spacing,
-                    -row * spacing);
-        }
-    }
-
-    private void GenerateCompactSlots(int count, float spacing)
-    {
-        int columns = checked((int)MathF.Ceiling(MathF.Sqrt(count)));
-
-        for (int index = 0; index < count; index++)
-        {
-            int column = index % columns;
-            int row = index / columns;
-
-            _localSlotBuffer[index] =
-                new Vector2(
-                    column * spacing,
-                    -row * spacing);
-        }
-    }
-
-    private void RecenterSlots(int count)
-    {
-        if (count == 0)
-        {
-            return;
-        }
-
-        float minimumX = float.PositiveInfinity;
-        float maximumX = float.NegativeInfinity;
-        float minimumZ = float.PositiveInfinity;
-        float maximumZ = float.NegativeInfinity;
-
-        for (int index = 0; index < count; index++)
-        {
-            Vector2 slot = _localSlotBuffer[index];
-            minimumX = MathF.Min(minimumX, slot.X);
-            maximumX = MathF.Max(maximumX, slot.X);
-            minimumZ = MathF.Min(minimumZ, slot.Y);
-            maximumZ = MathF.Max(maximumZ, slot.Y);
-        }
-
-        Vector2 center = new(
-            (minimumX + maximumX) * 0.5f,
-            (minimumZ + maximumZ) * 0.5f);
-
-        for (int index = 0; index < count; index++)
-        {
-            _localSlotBuffer[index] -= center;
+            context.Entities.SetComponent(
+                members[index].Entity,
+                new MovementGroupMember(group, assigned[index]));
+            _slotReassignmentCount++;
         }
     }
 
@@ -1314,18 +1299,19 @@ public sealed class FormationMovementSystem : ISimulationSystem
         SimulationContext context,
         EntityId group,
         List<MemberRuntime> members,
+        int slotCount,
         Vector3 centroid,
         Vector3 forward,
         Vector3 right)
     {
-        Array.Clear(_claimedSlotBuffer, 0, members.Count);
+        Array.Clear(_claimedSlotBuffer, 0, slotCount);
 
         for (int index = 0; index < members.Count; index++)
         {
             MemberRuntime member = members[index];
             int slot = member.SlotIndex;
 
-            if ((uint)slot < (uint)members.Count &&
+            if ((uint)slot < (uint)slotCount &&
                 !_claimedSlotBuffer[slot])
             {
                 _claimedSlotBuffer[slot] = true;
@@ -1352,7 +1338,7 @@ public sealed class FormationMovementSystem : ISimulationSystem
             float bestDistanceSquared = float.PositiveInfinity;
 
             for (int slotIndex = 0;
-                 slotIndex < members.Count;
+                 slotIndex < slotCount;
                  slotIndex++)
             {
                 if (_claimedSlotBuffer[slotIndex])
@@ -1402,14 +1388,15 @@ public sealed class FormationMovementSystem : ISimulationSystem
     }
 
     private float CalculateMaximumSlotError(
-        IReadOnlyList<MemberRuntime> members)
+        IReadOnlyList<MemberRuntime> members,
+        int slotCount)
     {
         float maximum = 0.0f;
 
         for (int index = 0; index < members.Count; index++)
         {
             MemberRuntime member = members[index];
-            if ((uint)member.SlotIndex >= (uint)members.Count)
+            if ((uint)member.SlotIndex >= (uint)slotCount)
             {
                 continue;
             }
@@ -1599,13 +1586,16 @@ public sealed class FormationMovementSystem : ISimulationSystem
         Vector3 Position,
         GroundMovement Movement,
         NavigationAgent NavigationAgent,
-        int SlotIndex);
+        int SlotIndex,
+        float BodyRadius,
+        float MaximumSpeed);
 
     private readonly record struct GroupMetrics(
         Vector3 Centroid,
         Vector3 BoundsMinimum,
         Vector3 BoundsMaximum,
         float MaximumRadius,
+        float MaximumBodyRadius,
         float MinimumSpeed,
         NavigationCapabilities RepresentativeCapabilities);
 }

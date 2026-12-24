@@ -1,0 +1,100 @@
+using System.Numerics;
+using ForgeLine.Core;
+using ForgeLine.Ecs;
+using ForgeLine.Navigation;
+using ForgeLine.Simulation;
+
+namespace ForgeLine.Game;
+
+/// <summary>
+/// What a dragged or reversing order adds to a plain move. A width above zero deploys a group in a line
+/// that is centered on the destination and faces the heading.
+/// </summary>
+public readonly record struct MoveShape(float? HeadingRadians = null, float WidthMeters = 0, bool Reverse = false)
+{
+    public const float MaximumWidthMeters = 400;
+
+    public bool IsValid =>
+        (!HeadingRadians.HasValue || float.IsFinite(HeadingRadians.Value)) &&
+        float.IsFinite(WidthMeters) && WidthMeters is >= 0 and <= MaximumWidthMeters &&
+        (WidthMeters == 0 || HeadingRadians.HasValue);
+
+    public static Vector3 Forward(float headingRadians) => new(MathF.Sin(headingRadians), 0, MathF.Cos(headingRadians));
+
+    public static float Heading(Vector3 direction) => MathF.Atan2(direction.X, direction.Z);
+}
+
+/// <summary>Turns a unit on the spot after its move. It waits while the unit still travels.</summary>
+public readonly record struct ArrivalFacing(float HeadingRadians, int BlockedTicks = 0)
+{
+    public const float ToleranceRadians = MathF.PI / 180;
+    /// <summary>A neighbor can block the turn. The unit then keeps its heading, so that queued orders continue.</summary>
+    public const int MaximumBlockedTicks = 100;
+}
+
+/// <summary>Drives a vehicle backwards while its hull stays within the front armor arc of the original heading.</summary>
+public readonly record struct ReverseMovement(float HeadingRadians)
+{
+    public const float SpeedFactor = 0.5f;
+    public const float MaximumDistanceMeters = 80;
+    /// <summary>Equals half of the front arc in <see cref="ForgeLine.Combat.ArmorFacing"/>.</summary>
+    public const float MaximumHullTurnRadians = MathF.PI / 4;
+    /// <summary>Beyond this angle the vehicle cannot back up to its target and drives there normally.</summary>
+    public const float AbandonAngleRadians = MathF.PI / 3;
+    public const float PrecisionRangeMeters = 4;
+    public const int MaximumBlockedTicks = 40;
+
+    /// <summary>Only a target behind the vehicle can be reached in reverse.</summary>
+    public static bool CanReach(Vector3 position, float headingRadians, Vector3 target) =>
+        RearAngle(position, headingRadians, target) <= MaximumHullTurnRadians;
+
+    /// <summary>Angle between the rear of the vehicle and the direction to the target.</summary>
+    public static float RearAngle(Vector3 position, float headingRadians, Vector3 target)
+    {
+        Vector3 away = position - target;
+        return away.X * away.X + away.Z * away.Z <= 0.0001f ? 0
+            : MathF.Abs(GroundMovementState.NormalizeAngle(MoveShape.Heading(away) - headingRadians));
+    }
+
+    /// <summary>Shortens the move to the maximum distance.</summary>
+    public static Vector3 Limit(Vector3 origin, Vector3 target)
+    {
+        float x = target.X - origin.X, z = target.Z - origin.Z;
+        float distance = MathF.Sqrt(x * x + z * z);
+        return distance <= MaximumDistanceMeters ? target : Vector3.Lerp(origin, target, MaximumDistanceMeters / distance);
+    }
+
+    /// <summary>Infantry turns freely, and logistics trucks belong to their own routing.</summary>
+    public static bool Supports(NavigationMovementClass movementClass, UnitId unit) =>
+        movementClass != NavigationMovementClass.Infantry && unit != UnitIds.CargoTruck && unit != UnitIds.SupplyTruck;
+
+    internal static bool Supports(EntityRegistry entities, EntityId entity) =>
+        entities.TryGetComponent(entity, out NavigationAgent agent) &&
+        Supports(agent.Capabilities.MovementClass, entities.TryGetComponent(entity, out UnitIdentity identity) ? identity.UnitId : default);
+}
+
+/// <summary>Facing and width that a movement group takes up at its destination.</summary>
+/// <remarks>The slot count is fixed on deployment. A lost unit then leaves a gap instead of shifting the line.</remarks>
+public readonly record struct MovementGroupShape(float HeadingRadians, float WidthMeters, bool Reverse, int SlotCount = 0)
+{
+    public bool Deployed => SlotCount > 0;
+}
+
+internal static class MoveShapeState
+{
+    /// <summary>Every new order replaces the facing and reverse intent of the previous one.</summary>
+    public static void Clear(SimulationContext context, EntityId entity)
+    {
+        TacticalCommandUtilities.RemoveIfPresent<ArrivalFacing>(context, entity);
+        EndReverse(context, entity);
+    }
+
+    public static void EndReverse(SimulationContext context, EntityId entity)
+    {
+        if (!context.Entities.HasComponent<ReverseMovement>(entity)) return;
+        context.Entities.RemoveComponent<ReverseMovement>(entity);
+        // Speed is measured along the hull. Without a stop the vehicle would jump from backwards to forwards.
+        if (context.Entities.TryGetComponent(entity, out GroundMovementState state))
+            context.Entities.SetComponent(entity, state with { Velocity = Vector3.Zero });
+    }
+}

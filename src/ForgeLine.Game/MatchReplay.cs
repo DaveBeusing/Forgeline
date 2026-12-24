@@ -97,6 +97,9 @@ public sealed record RecordedSimulationCommand
 
     public bool PreserveCombatIntent { get; init; }
 
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public MoveShape? Shape { get; init; }
+
     public double Value1 { get; init; }
 
     public double Value2 { get; init; }
@@ -301,7 +304,8 @@ public static class ReplayCommandCodec
                     Issuer = command.Issuer, Entities = command.Units.ToArray(),
                     SubmittedAtTick = command.SubmittedAtTick.Value, Position = command.Order.Destination,
                     TargetEntity = command.Order.Target, Formation = command.Order.Formation,
-                    QueueKind = command.Order.Kind, QueueEdit = command.Edit, Patrol = command.Patrol
+                    QueueKind = command.Order.Kind, QueueEdit = command.Edit, Patrol = command.Patrol,
+                    Shape = command.Order.Shape
                 };
                 return true;
             case MoveEntitiesCommand command:
@@ -319,7 +323,8 @@ public static class ReplayCommandCodec
                         Formation =
                             command.Formation,
                         PreserveCombatIntent =
-                            command.PreserveCombatIntent
+                            command.PreserveCombatIntent,
+                        Shape = command.Shape
                     };
                 return true;
 
@@ -618,7 +623,7 @@ public static class ReplayCommandCodec
             ReplayCommandKind.DeveloperAction => DecodeDeveloper(command, scenario),
             ReplayCommandKind.QueuedOrders =>
                 new QueuedOrdersCommand(command.Issuer, command.Entities,
-                    new(command.QueueKind, command.Position, command.TargetEntity, command.Formation, submittedAtTick),
+                    new(command.QueueKind, command.Position, command.TargetEntity, command.Formation, submittedAtTick, command.Shape),
                     command.QueueEdit, command.Patrol, submittedAtTick, scenario.Intelligence),
             ReplayCommandKind.Movement =>
                 new MoveEntitiesCommand(
@@ -627,7 +632,8 @@ public static class ReplayCommandCodec
                     command.Position,
                     submittedAtTick,
                     command.Formation,
-                    command.PreserveCombatIntent),
+                    command.PreserveCombatIntent,
+                    command.Shape),
 
             ReplayCommandKind.Build =>
                 new BuildCommand(
