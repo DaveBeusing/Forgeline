@@ -282,7 +282,7 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
                context.Entities.HasComponent<NavigationAgent>(entity);
     }
 
-    private static void ClearCombatIntent(
+    internal static void ClearCombatIntent(
         SimulationContext context,
         EntityId entity)
     {

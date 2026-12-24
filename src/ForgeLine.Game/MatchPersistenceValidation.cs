@@ -73,6 +73,8 @@ internal static class MatchPersistenceValidation
                         "Invalid engagement policy command or payload version.");
                 if (command.TacticalOperation == PlayerTacticalActionOperation.SuppressArea)
                     Require(payloadSchema >= 14, "Suppress Area orders need a newer payload version.");
+                if (command.TacticalOperation is PlayerTacticalActionOperation.UseCover or PlayerTacticalActionOperation.StayInPlace)
+                    Require(payloadSchema >= 15, "Cover settings need a newer payload version.");
             }
             if (command.Kind == ReplayCommandKind.QueuedOrders)
                 Require(payloadSchema >= 11 && command.Issuer.IsSpecified && command.Entities.Length is > 0 and <= QueuedUnitOrders.MaximumUnits &&

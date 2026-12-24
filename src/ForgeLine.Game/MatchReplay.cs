@@ -989,6 +989,10 @@ public static class ReplayCommandCodec
                     scenario.Services.Weapons,
                     scenario.Services.ArtilleryWeapons),
 
+            PlayerTacticalActionOperation.UseCover or PlayerTacticalActionOperation.StayInPlace =>
+                PlayerTacticalActionCommand.SetCoverUse(command.Issuer, command.Entities,
+                    command.TacticalOperation == PlayerTacticalActionOperation.UseCover,
+                    submittedAtTick, scenario.Intelligence, scenario.Services.Weapons, scenario.Services.ArtilleryWeapons),
             PlayerTacticalActionOperation.SuppressArea =>
                 PlayerTacticalActionCommand.SuppressArea(
                     command.Issuer,

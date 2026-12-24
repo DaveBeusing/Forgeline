@@ -42,7 +42,9 @@ public enum PlayerActionRequestKind : byte
     RepairBridge = 32,
     SetFirePolicy = 33,
     BeginSuppressAreaTargeting = 34,
-    SubmitSuppressArea = 35
+    SubmitSuppressArea = 35,
+    UseCover = 36,
+    StayInPlace = 37
 }
 
 public readonly record struct PlayerActionRequest(
@@ -359,6 +361,9 @@ public readonly record struct PlayerActionRequest(
         CreateTactical(
             PlayerActionRequestKind.BeginFireMissionTargeting,
             entities);
+
+    public static PlayerActionRequest SetCoverUse(IReadOnlyList<EntityId> entities, bool useCover) =>
+        CreateTactical(useCover ? PlayerActionRequestKind.UseCover : PlayerActionRequestKind.StayInPlace, entities);
 
     public static PlayerActionRequest BeginSuppressAreaTargeting(
         IReadOnlyList<EntityId> entities) =>

@@ -20,7 +20,9 @@ public enum PlayerTacticalActionOperation : byte
     HoldFire = 10,
     ReturnFire = 11,
     FireAtWill = 12,
-    SuppressArea = 13
+    SuppressArea = 13,
+    UseCover = 14,
+    StayInPlace = 15
 }
 
 public enum PlayerTacticalActionFailureReason : byte
@@ -390,6 +392,30 @@ public sealed class PlayerTacticalActionCommand : ISimulationCommand
             issuer, units, default, default, default, FormationTemplate.Compact, 0, tick,
             intelligence, weapons, artilleryWeapons);
 
+    public static PlayerTacticalActionCommand SetCoverUse(PlayerId issuer, ReadOnlySpan<EntityId> units,
+        bool useCover, SimulationTick tick, FactionIntelligenceStore intelligence,
+        WeaponCatalog weapons, ArtilleryWeaponCatalog artilleryWeapons) =>
+        new(useCover ? PlayerTacticalActionOperation.UseCover : PlayerTacticalActionOperation.StayInPlace,
+            issuer, units, default, default, default, FormationTemplate.Compact, 0, tick,
+            intelligence, weapons, artilleryWeapons);
+
+    private void ExecuteCoverUse(SimulationContext context)
+    {
+        foreach (EntityId unit in TacticalCommandUtilities.FilterOwnedCombatUnits(context, Issuer, _units, out _))
+        {
+            if (!context.Entities.HasComponent<SuppressionProfile>(unit)) continue;
+            TacticalCommandUtilities.RemoveIfPresent<StayInPlace>(context, unit);
+            if (Operation == PlayerTacticalActionOperation.StayInPlace)
+            {
+                InfantryCoverSystem.Cancel(context, unit);
+                context.Entities.AddComponent(unit, new StayInPlace(context.Tick));
+            }
+            AcceptedTargetCount++;
+        }
+        RejectedTargetCount = _units.Length - AcceptedTargetCount;
+        if (AcceptedTargetCount == 0) FailureReason = PlayerTacticalActionFailureReason.NoEligibleUnits;
+    }
+
     private void ExecuteFirePolicy(SimulationContext context)
     {
         FirePolicy policy = Operation switch { PlayerTacticalActionOperation.HoldFire => FirePolicy.HoldFire,
@@ -429,6 +455,10 @@ public sealed class PlayerTacticalActionCommand : ISimulationCommand
             case PlayerTacticalActionOperation.ReturnFire:
             case PlayerTacticalActionOperation.FireAtWill:
                 ExecuteFirePolicy(context);
+                break;
+            case PlayerTacticalActionOperation.UseCover:
+            case PlayerTacticalActionOperation.StayInPlace:
+                ExecuteCoverUse(context);
                 break;
             case PlayerTacticalActionOperation.SuppressArea:
                 ExecuteSuppressArea(context);

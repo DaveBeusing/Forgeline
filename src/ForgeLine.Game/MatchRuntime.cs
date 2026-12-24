@@ -555,6 +555,7 @@ public sealed class MatchRuntime : IDisposable
                 DebugCaptureEnabled =
                     runtimeSettings.EnableDebugCapture
             };
+        var infantryCover = new InfantryCoverSystem(terrain, battlefield.TacticalAreas, navigation, spatialIndex);
         var combatDebugSnapshots =
             new CombatDebugSnapshotSystem(
                 weapons,
@@ -666,6 +667,7 @@ public sealed class MatchRuntime : IDisposable
             tacticalPreparation,
             suppression,
             automaticResupply,
+            infantryCover,
             formationMovement,
             cargoConvoys,
             navigation,
@@ -753,6 +755,7 @@ public sealed class MatchRuntime : IDisposable
         services.StrategicInfrastructure = strategicInfrastructure;
         services.Conveyors = conveyors;
         services.ConveyorFlow = conveyorFlow;
+        services.InfantryCover = infantryCover;
 
         var runtime = new MatchRuntime(
             runtimeSettings,

@@ -941,6 +941,18 @@ public sealed class PlayerCommandGateway : ISimulationTickObserver
                 _intelligence!, _weapons!, _artilleryWeapons!));
     }
 
+    public PlayerCommandSubmissionReceipt SubmitCoverUse(PlayerId issuer, ReadOnlySpan<EntityId> units,
+        bool useCover, SimulationTick observedTick)
+    {
+        if (units.Length is < 1 or > 1024)
+            return new(SessionId, PlayerCommandCorrelationId.None, PlayerCommandKind.Tactical,
+                SimulationCommandSource.None, observedTick, observedTick, 0, false, PlayerCommandSubmissionFailure.BoundaryFull);
+        RequireTacticalServices();
+        return SubmitTacticalAction(PlayerCommandKind.Tactical, issuer, observedTick,
+            PlayerTacticalActionCommand.SetCoverUse(issuer, units, useCover, observedTick,
+                _intelligence!, _weapons!, _artilleryWeapons!));
+    }
+
     public PlayerCommandSubmissionReceipt SubmitHoldPosition(
         PlayerId issuer,
         ReadOnlySpan<EntityId> units,

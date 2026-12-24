@@ -276,7 +276,7 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
             if (nearby.Value > updated.Value) updated = nearby;
         }
 
-        if (updated != current) StoreSuppression(context, request.Target, updated);
+        if (updated != current) StoreSuppression(context, request.Target, updated with { FireDirection = request.IncomingDirection });
     }
 
     /// <summary>Suppresses enemy infantry around an impact and along the last meters of the shot.</summary>
@@ -327,7 +327,8 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
             double amount = nearFire.At(SuppressiveFire.DistanceToShot(pose.Position, impact, direction));
             if (amount <= 0) continue;
             StoreSuppression(context, candidate, SuppressionRules.Raise(current, profile,
-                amount * _tacticalAreas.ProtectionAt(pose.Position).DamageMultiplier, context.Tick));
+                amount * _tacticalAreas.ProtectionAt(pose.Position).DamageMultiplier, context.Tick)
+                with { FireDirection = direction });
         }
     }
 
