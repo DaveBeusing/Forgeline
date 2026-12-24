@@ -10,7 +10,7 @@ public readonly record struct PlayerTacticalProtectionSummary(
 public static class PlayerTacticalProtection
 {
     public static PlayerSelectionSummary Attach(EntityRegistry entities, PlayerId player,
-        PlayerSelectionSummary selection, TacticalAreaSet areas)
+        PlayerSelectionSummary selection, CoverMap cover)
     {
         if (selection.Count != 1 ||
             !entities.TryGetComponent(selection.PrimaryEntity, out ControllableEntity control) || control.Owner != player ||
@@ -19,14 +19,9 @@ public static class PlayerTacticalProtection
             return selection;
         bool infantry = entities.TryGetComponent(selection.PrimaryEntity, out Targetable target) &&
             target.Class == TargetClass.Infantry;
-        var protection = areas.ProtectionAt(pose.Position);
-        string screen = areas.VisualScreenAt(pose.Position);
-        string Name(string key)
-        {
-            foreach (var area in areas.Areas) if (area.Key == key) return area.DisplayName;
-            return string.Empty;
-        }
+        var protection = cover.ProtectionAt(pose.Position);
+        string screen = cover.Areas.VisualScreenAt(pose.Position);
         return selection with { TacticalProtection = new PlayerTacticalProtectionSummary(infantry,
-            infantry ? protection.DamageMultiplier : 1, Name(protection.AreaKey), Name(screen)) };
+            infantry ? protection.DamageMultiplier : 1, cover.NameOf(protection.AreaKey), cover.NameOf(screen)) };
     }
 }

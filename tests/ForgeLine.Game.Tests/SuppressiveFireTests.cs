@@ -239,7 +239,7 @@ public sealed class SuppressiveFireTests
             Simulation.RegisterSystem(new TacticalCombatSystem(Weapons, new FactionIntelligenceStore()));
             Simulation.RegisterSystem(new CombatExecutionSystem(Weapons, _inventories, Runtime, index));
             Simulation.RegisterSystem(new CombatDamageResolutionSystem(Runtime, Weapons, DirectorateContent.CreateArmorCatalog(),
-                tacticalAreas: new TacticalAreaSet(areas), spatialIndex: index));
+                cover: new CoverMap(new TacticalAreaSet(areas)), spatialIndex: index));
         }
 
         public SimulationCoordinator Simulation { get; } = new(ticksPerSecond: 20);

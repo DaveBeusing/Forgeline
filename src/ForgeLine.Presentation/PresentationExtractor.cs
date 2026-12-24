@@ -1043,7 +1043,7 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
             context.Tick,
             scenario.Simulation.Clock.TicksPerSecond);
         return experience with { Selection = PlayerTacticalProtection.Attach(context.Entities,
-            extraction.Player, experience.Selection, scenario.Battlefield.TacticalAreas) };
+            extraction.Player, experience.Selection, scenario.Services.Cover) };
     }
 
     private BuildingPlacementPreviewReadModel? CapturePlacementPreview(
@@ -1216,7 +1216,7 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
         if (entities.TryGetComponent(entity, out SuppressionState suppression) && suppression.Level != SuppressionLevel.Normal)
             return suppression.Level == SuppressionLevel.Pinned ? InfantryPosture.Pinned : InfantryPosture.Suppressed;
         return _extraction is not null && entities.TryGetComponent(entity, out WorldTransform transform) &&
-            _extraction.Scenario.Battlefield.TacticalAreas.ProtectionAt(transform.Position).DamageMultiplier < 1
+            _extraction.Scenario.Services.Cover.ProtectionAt(transform.Position).DamageMultiplier < 1
                 ? InfantryPosture.Cover : InfantryPosture.Standing;
     }
 

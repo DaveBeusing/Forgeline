@@ -38,7 +38,10 @@ public static class GameContentValidator
         BuildingIds.VehicleFactory,
         BuildingIds.AmmunitionPlant,
         BuildingIds.SupplyDepot,
-        BuildingIds.Radar
+        BuildingIds.Radar,
+        BuildingIds.Trench,
+        BuildingIds.BarrierWall,
+        BuildingIds.WeaponPosition
     ];
 
     private static readonly UnitId[] RequiredDirectorateUnits =

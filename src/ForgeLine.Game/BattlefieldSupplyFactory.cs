@@ -105,6 +105,17 @@ public static class BattlefieldSupplyFactory
         return inventory;
     }
 
+    /// <summary>Gives a structure with a weapon its own ammunition. Supply depots and supply trucks nearby refill it.</summary>
+    internal static void AttachStructureAmmunition(
+        EntityRegistry entities, InventoryStore inventories, EntityId entity, double capacity, double initial)
+    {
+        ValidateInitialQuantity(initial, capacity, nameof(initial));
+        InventoryId inventory = inventories.CreateInventory(new InventorySpecification(capacity, [ResourceIds.Ammunition]));
+        if (initial > 0.0) EnsureAdded(inventories, inventory, ResourceIds.Ammunition, initial);
+        entities.AddComponent(entity, new AmmunitionState(inventory, capacity));
+        entities.AddComponent(entity, new UnitSupplyPriority(BattlefieldSupplyPriority.Normal));
+    }
+
     internal static BattlefieldSupplyStatus ResolveStatus(
         double fuelFraction,
         double ammunitionFraction)

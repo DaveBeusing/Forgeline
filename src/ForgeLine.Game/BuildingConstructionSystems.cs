@@ -1,4 +1,5 @@
 using System.Numerics;
+using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Economy;
 using ForgeLine.Ecs;
@@ -212,7 +213,7 @@ public sealed class BuildingCommandProcessingSystem : ISimulationSystem
             new SpatialEntryMetadata(
                 request.Issuer.Value,
                 (ulong)ControllableEntityCategory.Building,
-                SpatialMobility.Static));
+                definition.Fortification == FortificationKind.Trench ? SpatialMobility.Passable : SpatialMobility.Static));
 
         context.Entities.AddComponent(site, transform);
         context.Entities.AddComponent(site, new VisualIdentity(definition.VisualId));
@@ -222,6 +223,8 @@ public sealed class BuildingCommandProcessingSystem : ISimulationSystem
                 request.Issuer,
                 ControllableEntityCategory.Building));
         context.Entities.AddComponent(site, presence);
+        if (definition.Fortification != FortificationKind.None)
+            context.Entities.AddComponent(site, new Fortification(definition.Fortification));
         if (definition.LoadingDock is BuildingLoadingDock dock)
             context.Entities.AddComponent(site, dock);
         context.Entities.AddComponent(
@@ -778,6 +781,16 @@ public sealed class BuildingConstructionSystem : ISimulationSystem
                     definition.RadarDetectionRangeMeters,
                     definition.RadarIdentificationRangeMeters,
                     definition.RadarUpdateIntervalTicks));
+        }
+
+        if (definition.WeaponId.IsSpecified)
+        {
+            entities.AddComponent(entity, new WeaponState(definition.WeaponId, EntityId.Invalid));
+            entities.AddComponent(entity, FirePolicyState.FireAtWill);
+            entities.AddComponent(entity, AutoTargetState.EnabledByDefault);
+            entities.AddComponent(entity, new VisualSensorState(owner, definition.VisualSensorRangeMeters));
+            BattlefieldSupplyFactory.AttachStructureAmmunition(
+                entities, _inventories, entity, definition.AmmunitionCapacity, definition.InitialAmmunition);
         }
 
         entities.AddComponent(

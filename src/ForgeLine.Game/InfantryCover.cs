@@ -27,7 +27,7 @@ public readonly record struct InfantryCoverMetrics(int Evaluated, int Moving, in
 /// <see cref="StayInPlace"/> win over it. Players and computer opponents follow the same rule.
 /// </summary>
 public sealed class InfantryCoverSystem(
-    ITerrainQuery terrain, TacticalAreaSet areas, HierarchicalNavigationSystem navigation, SpatialGridIndex spatialIndex)
+    ITerrainQuery terrain, CoverMap cover, HierarchicalNavigationSystem navigation, SpatialGridIndex spatialIndex)
     : ISimulationSystem
 {
     public const float RadiusMeters = 30;
@@ -49,9 +49,9 @@ public sealed class InfantryCoverSystem(
     private readonly List<EntityId> _units = [];
     private readonly HashSet<EntityId> _repairing = [];
     private readonly HashSet<(int X, int Z)> _taken = [];
-    private readonly List<(float Distance, int X, int Z)> _spots = [];
+    private readonly List<(float Distance, Vector3 Spot)> _spots = [];
     private readonly SpatialQueryBuffer _nearby = new();
-    private readonly bool _hasCover = areas.Areas.Any(area => area.InfantryDamageMultiplier < 1);
+    private readonly bool _mapHasCover = cover.Areas.Areas.Any(area => area.InfantryDamageMultiplier < 1);
     private ulong _totalMoves;
 
     public SimulationPhase Phase => SimulationPhase.OrderProcessing;
@@ -61,7 +61,7 @@ public sealed class InfantryCoverSystem(
     public void Execute(SimulationContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        if (!_hasCover) return;
+        if (!_mapHasCover && cover.Built.Count == 0 && context.Entities.GetComponentCount<CoverReaction>() == 0) return;
         EntityRegistry entities = context.Entities;
         int moving = 0, inCover = 0, evaluated = 0;
         _taken.Clear();
@@ -132,7 +132,7 @@ public sealed class InfantryCoverSystem(
         if (reaction.Status != CoverReactionStatus.Moving) return reaction;
         if (travels && context.Tick.Value - reaction.ChangedAt.Value < MaximumTravelTicks) return reaction;
         TacticalCommandUtilities.ClearMovementIntent(context, unit);
-        bool covered = areas.ProtectionAt(entities.GetComponent<WorldTransform>(unit).Position).DamageMultiplier < 1;
+        bool covered = cover.ProtectionAt(entities.GetComponent<WorldTransform>(unit).Position).DamageMultiplier < 1;
         reaction = reaction with { Status = covered ? CoverReactionStatus.InCover : CoverReactionStatus.NoCover, ChangedAt = context.Tick };
         entities.SetComponent(unit, reaction);
         return reaction;
@@ -149,7 +149,7 @@ public sealed class InfantryCoverSystem(
             !entities.TryGetComponent(unit, out ControllableEntity control) || !control.IsControllable ||
             entities.TryGetComponent(unit, out HealthState health) && health.IsDepleted ||
             HasOrder(context, unit, ignoreMovement: false)) return false;
-        return IsCoverNear(pose.Position) && areas.ProtectionAt(pose.Position).DamageMultiplier >= 1;
+        return IsCoverNear(pose.Position) && cover.ProtectionAt(pose.Position).DamageMultiplier >= 1;
     }
 
     private bool HasOrder(SimulationContext context, EntityId unit, bool ignoreMovement)
@@ -173,14 +173,18 @@ public sealed class InfantryCoverSystem(
 
     private bool IsCoverNear(Vector3 position)
     {
-        foreach (TacticalAreaDefinition area in areas.Areas)
-        {
-            if (area.InfantryDamageMultiplier >= 1) continue;
-            float x = position.X - Math.Clamp(position.X, area.Bounds.Minimum.X, area.Bounds.Maximum.X);
-            float z = position.Z - Math.Clamp(position.Z, area.Bounds.Minimum.Z, area.Bounds.Maximum.Z);
-            if (x * x + z * z <= RadiusMeters * RadiusMeters) return true;
-        }
+        foreach (TacticalAreaDefinition area in cover.Areas.Areas)
+            if (area.InfantryDamageMultiplier < 1 && IsWithinRadius(area.Bounds, position)) return true;
+        foreach (BuiltCover trench in cover.Built)
+            if (IsWithinRadius(trench.Bounds, position)) return true;
         return false;
+    }
+
+    private static bool IsWithinRadius(in AxisAlignedBounds bounds, Vector3 position)
+    {
+        float x = position.X - Math.Clamp(position.X, bounds.Minimum.X, bounds.Maximum.X);
+        float z = position.Z - Math.Clamp(position.Z, bounds.Minimum.Z, bounds.Maximum.Z);
+        return x * x + z * z <= RadiusMeters * RadiusMeters;
     }
 
     private bool TryFindSpot(EntityRegistry entities, EntityId unit, Vector3 position, Vector3 anchor, out Vector3 spot)
@@ -201,14 +205,15 @@ public sealed class InfantryCoverSystem(
                 if (distance < .01f || Vector2.Dot(travel, Flat(fire)) < -MaximumAdvanceMeters) continue;
                 // The near edge must be covered too, because a unit stops a little before its target.
                 Vector2 back = travel / distance * EdgeMarginMeters;
-                if (areas.ProtectionAt(candidate).DamageMultiplier >= 1 ||
-                    areas.ProtectionAt(candidate - new Vector3(back.X, 0, back.Y)).DamageMultiplier >= 1) continue;
-                _spots.Add((distance, x, z));
+                if (cover.ProtectionAt(candidate).DamageMultiplier >= 1 ||
+                    cover.ProtectionAt(candidate - new Vector3(back.X, 0, back.Y)).DamageMultiplier >= 1) continue;
+                _spots.Add((distance, candidate));
             }
-        _spots.Sort();
-        foreach ((float distance, int x, int z) in _spots)
+        AddTrenchSpots(position, anchor, fire);
+        _spots.Sort(static (left, right) => (left.Distance, left.Spot.X, left.Spot.Z).CompareTo((right.Distance, right.Spot.X, right.Spot.Z)));
+        foreach ((float distance, Vector3 candidate) in _spots)
         {
-            spot = new(x * SpotSpacingMeters, position.Y, z * SpotSpacingMeters);
+            spot = candidate;
             if (!terrain.TrySampleHeight(spot.X, spot.Z, out spot.Y) || !IsDirect(position, spot, distance, capabilities) ||
                 IsOccupied(entities, unit, spot, movement.SeparationRadius)) continue;
             return true;
@@ -217,14 +222,32 @@ public sealed class InfantryCoverSystem(
         return false;
     }
 
+    // Trenches are too narrow for the regular spots. Each segment has room for one squad at its centre.
+    private void AddTrenchSpots(Vector3 position, Vector3 anchor, Vector3 fire)
+    {
+        foreach (BuiltCover trench in cover.Built)
+        {
+            Vector3 center = trench.Bounds.Center with { Y = position.Y };
+            if (Flat(center - anchor).LengthSquared() > RadiusMeters * RadiusMeters || _taken.Contains(Cell(center))) continue;
+            Vector2 travel = Flat(center - position);
+            float distance = travel.Length();
+            if (distance < .01f || Vector2.Dot(travel, Flat(fire)) < -MaximumAdvanceMeters) continue;
+            _spots.Add((distance, center));
+        }
+    }
+
     // A detour would leave the squad in the open for longer than cover is worth.
     private bool IsDirect(Vector3 start, Vector3 end, float distance, in NavigationCapabilities capabilities)
     {
         NavigationGrid grid = navigation.World.Grid;
+        if (!grid.TryWorldToCell(start, out NavigationCellCoordinate previous)) return false;
         int steps = Math.Max(1, (int)MathF.Ceiling(distance / PathStepMeters));
         for (int step = 1; step <= steps; step++)
+        {
             if (!grid.TryWorldToCell(Vector3.Lerp(start, end, step / (float)steps), out NavigationCellCoordinate cell) ||
-                !grid.IsTraversable(cell, capabilities)) return false;
+                !grid.IsTraversable(cell, capabilities) || !grid.CanCross(previous, cell)) return false;
+            previous = cell;
+        }
         return true;
     }
 
@@ -233,7 +256,8 @@ public sealed class InfantryCoverSystem(
         var reach = new Vector3(MathF.Max(radius, 1), 8, MathF.Max(radius, 1));
         spatialIndex.QueryAabb(new AxisAlignedBounds(spot - reach, spot + reach), _nearby, order: SpatialQueryOrder.StableEntityId);
         foreach (EntityId other in _nearby.Results)
-            if (other != unit && entities.IsAlive(other) && entities.HasComponent<ControllableEntity>(other)) return true;
+            if (other != unit && entities.IsAlive(other) && entities.HasComponent<ControllableEntity>(other) &&
+                !Fortification.IsTrench(entities, other)) return true;
         return false;
     }
 

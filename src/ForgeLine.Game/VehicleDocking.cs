@@ -759,7 +759,7 @@ public sealed partial class VehicleDockingService
                 _spatial.QueryAabb(area, _neighbors);
                 foreach (EntityId neighbor in _neighbors.Results)
                 {
-                    if (neighbor == building || neighbor == truck || !entities.IsAlive(neighbor)) continue;
+                    if (neighbor == building || neighbor == truck || !entities.IsAlive(neighbor) || Fortification.IsTrench(entities, neighbor)) continue;
                     // Passing traffic has left the turning area by the time the truck gets there.
                     if (driveOnFrom is float current && distance <= current + 0.2f &&
                         entities.TryGetComponent(neighbor, out GroundMovementState passing) &&
@@ -785,7 +785,7 @@ public sealed partial class VehicleDockingService
         Vector3 margin = new Vector3(MathF.Abs(forward.Z), 0, MathF.Abs(forward.X)) * (pose.HalfWidth + 1) + Vector3.UnitY * 12;
         _spatial.QueryAabb(new AxisAlignedBounds(Vector3.Min(start, end) - margin, Vector3.Max(start, end) + margin), _neighbors);
         foreach (EntityId neighbor in _neighbors.Results)
-            if (neighbor != building && neighbor != truck && entities.IsAlive(neighbor)) return false;
+            if (neighbor != building && neighbor != truck && entities.IsAlive(neighbor) && !Fortification.IsTrench(entities, neighbor)) return false;
         return true;
     }
 
@@ -816,7 +816,7 @@ public sealed partial class VehicleDockingService
         _spatial.QueryAabb(new AxisAlignedBounds(minimum, maximum), _neighbors);
         foreach (EntityId neighbor in _neighbors.Results)
         {
-            if (neighbor == building || neighbor == truck || !entities.IsAlive(neighbor)) continue;
+            if (neighbor == building || neighbor == truck || !entities.IsAlive(neighbor) || Fortification.IsTrench(entities, neighbor)) continue;
             if (entities.TryGetComponent(neighbor, out WorldTransform transform) &&
                 entities.TryGetComponent(neighbor, out SpatialPresence presence))
             {

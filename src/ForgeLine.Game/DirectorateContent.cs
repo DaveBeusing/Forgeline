@@ -49,7 +49,10 @@ public static class DirectorateContent
                 new(BuildingIds.VehicleFactory, ContentAvailabilityTier.IndustrialFoundation),
                 new(BuildingIds.AmmunitionPlant, ContentAvailabilityTier.IndustrialFoundation),
                 new(BuildingIds.SupplyDepot, ContentAvailabilityTier.IndustrialFoundation),
-                new(BuildingIds.Radar, ContentAvailabilityTier.IndustrialFoundation)
+                new(BuildingIds.Radar, ContentAvailabilityTier.IndustrialFoundation),
+                new(BuildingIds.Trench, ContentAvailabilityTier.Bootstrap),
+                new(BuildingIds.BarrierWall, ContentAvailabilityTier.IndustrialFoundation),
+                new(BuildingIds.WeaponPosition, ContentAvailabilityTier.IndustrialFoundation)
             ],
             Units =
             [
