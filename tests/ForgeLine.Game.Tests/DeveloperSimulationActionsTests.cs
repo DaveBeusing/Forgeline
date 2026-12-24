@@ -2,6 +2,7 @@
 using System.Numerics;
 using ForgeLine.Combat;
 using ForgeLine.Core;
+using ForgeLine.Ecs;
 using ForgeLine.Economy;
 using ForgeLine.Navigation;
 using ForgeLine.Simulation;
@@ -173,6 +174,160 @@ public sealed class DeveloperSimulationActionsTests
         Assert.Equal(1, replayed.Simulation.PendingCommandCount);
     }
 
+    [Fact]
+    public void TestSwitchesBuildProduceAndResearchWithoutStockForTheHumanPlayerOnly()
+    {
+        using MatchRuntime runtime = CreateRuntimeWithHumanOwner();
+        DeveloperSessionAccess access = Activate(runtime);
+        var entities = runtime.Simulation.Entities;
+        EntityId core = runtime.GetBase(Owner).CommandCore;
+        InventoryId stock = entities.GetComponent<InventoryStorage>(core).InventoryId;
+        foreach (InventoryResourceQuantity resource in runtime.Inventories.GetResourceQuantities(stock))
+            if (resource.Quantity > 0) Assert.True(runtime.Inventories.Remove(stock, resource.ResourceId, resource.Quantity).Succeeded);
+
+        Assert.False(Build(runtime, BuildingIds.PowerPlant, core).Accepted);
+        SetSwitch(runtime, access, DeveloperParameterId.FreeMaterials, true);
+        SetSwitch(runtime, access, DeveloperParameterId.InstantWork, true);
+        Assert.True(runtime.Services.CostPolicy.WaivesMaterials(Owner));
+        Assert.False(runtime.Services.CostPolicy.WaivesMaterials(new(2)));
+
+        EntityId plant = Build(runtime, BuildingIds.PowerPlant, core).CreatedSite;
+        EntityId barracks = Build(runtime, BuildingIds.Barracks, core).CreatedSite;
+        Advance(runtime, 3);
+        Assert.True(entities.HasComponent<CompletedBuilding>(plant));
+        Assert.True(entities.HasComponent<CompletedBuilding>(barracks));
+        Assert.Empty(entities.GetComponent<PaidBuildingMaterials>(barracks).Costs);
+
+        int units = CountOwnedUnits(runtime);
+        Submit(runtime, PlayerUnitProductionActionCommand.Queue(Owner, barracks, UnitIds.RifleSquad, runtime.Simulation.CurrentTick));
+        Submit(runtime, PlayerTechnologyActionCommand.Start(Owner, TechnologyIds.IndustrialStandardization, core, core,
+            runtime.Simulation.CurrentTick, runtime.Services.TechnologyDefinitions));
+        Advance(runtime, 5);
+        Assert.Equal(units + 1, CountOwnedUnits(runtime));
+        Assert.True(TechnologyStateQueries.IsCompleted(entities, Owner, TechnologyIds.IndustrialStandardization));
+
+        // A site that was started for free owes nothing after the switch is off again.
+        SetSwitch(runtime, access, DeveloperParameterId.InstantWork, false);
+        EntityId late = Build(runtime, BuildingIds.PowerPlant, core).CreatedSite;
+        SetSwitch(runtime, access, DeveloperParameterId.FreeMaterials, false);
+        Advance(runtime, checked((int)runtime.Services.BuildingDefinitions[BuildingIds.PowerPlant].ConstructionTicks));
+        Assert.True(entities.HasComponent<CompletedBuilding>(late));
+        Assert.False(Build(runtime, BuildingIds.PowerPlant, core).Accepted);
+    }
+
+    [Fact]
+    public void SaveReconstructsWorkThatWasStartedWithTestSwitches()
+    {
+        using MatchRuntime runtime = CreateRuntimeWithHumanOwner();
+        DeveloperSessionAccess access = Activate(runtime);
+        EntityId core = runtime.GetBase(Owner).CommandCore;
+        SetSwitch(runtime, access, DeveloperParameterId.FreeMaterials, true);
+        Assert.True(Build(runtime, BuildingIds.PowerPlant, core).Accepted);
+        SetSwitch(runtime, access, DeveloperParameterId.InstantWork, true);
+        SetSwitch(runtime, access, DeveloperParameterId.FreeSupply, true);
+        SetSwitch(runtime, access, DeveloperParameterId.FreeMaterials, false);
+        Assert.True(Build(runtime, BuildingIds.Barracks, core).Accepted);
+        Advance(runtime, 5);
+
+        var save = MatchPersistenceService.CaptureSave(runtime);
+        using MatchRuntime restored = MatchPersistenceService.RestoreDeveloper(save, DeveloperToolsCapability.Current,
+            cancellationToken: TestContext.Current.CancellationToken);
+        Assert.Equal(MatchAuthoritativeSnapshot.Capture(runtime).ComputeSha256(), MatchAuthoritativeSnapshot.Capture(restored).ComputeSha256());
+    }
+
+    [Fact]
+    public void UnlimitedSupplyKeepsHumanUnitsFullAndLeavesTheOpponentAlone()
+    {
+        using MatchRuntime runtime = CreateRuntimeWithHumanOwner();
+        DeveloperSessionAccess access = Activate(runtime);
+        var entities = runtime.Simulation.Entities;
+        EntityId unit = runtime.GetBase(Owner).StartingUnits.First(entity => entities.HasComponent<AmmunitionState>(entity));
+        AmmunitionState ammunition = entities.GetComponent<AmmunitionState>(unit);
+        double held = runtime.Inventories.GetQuantity(ammunition.InventoryId, ResourceIds.Ammunition);
+        if (held > 0) Assert.True(runtime.Inventories.Remove(ammunition.InventoryId, ResourceIds.Ammunition, held).Succeeded);
+
+        SetSwitch(runtime, access, DeveloperParameterId.FreeSupply, true);
+
+        Assert.Equal(ammunition.Capacity, runtime.Inventories.GetQuantity(ammunition.InventoryId, ResourceIds.Ammunition), 6);
+        Assert.False(runtime.Services.CostPolicy.WaivesSupply(new(2)));
+    }
+
+    [Fact]
+    public void GroupSpawnFindsFreePlacesAndGrantReachesTheCommandCoreWithoutASelection()
+    {
+        using MatchRuntime runtime = CreateRuntime();
+        DeveloperSessionAccess access = Activate(runtime);
+        var entities = runtime.Simulation.Entities;
+        EntityId core = runtime.GetBase(Owner).CommandCore;
+        // The middle of the Command Core is occupied, so the group appears around it.
+        Vector3 center = entities.GetComponent<WorldTransform>(core).Position;
+        int before = CountOwnedUnits(runtime);
+        DeveloperValue[] group = [DeveloperValue.FromUInt32(UnitIds.MainBattleTank.Value), DeveloperValue.FromDouble(center.X),
+            DeveloperValue.FromDouble(center.Y), DeveloperValue.FromDouble(center.Z), DeveloperValue.FromUInt32(6)];
+        DeveloperResult spawn = Apply(runtime, access, new(DeveloperRevisionDomain.Simulation, 0), DeveloperOperation.SpawnUnit,
+            DeveloperTarget.ForPlayer(Owner), group);
+        Assert.Equal(DeveloperRequestStatus.Applied, spawn.Status);
+        Assert.Equal(6, spawn.AffectedValues.Count);
+        Assert.Equal(before + 6, CountOwnedUnits(runtime));
+        Vector3[] positions = spawn.AffectedValues.Select(v => entities.GetComponent<WorldTransform>(v.Target.Entity).Position).ToArray();
+        for (int a = 0; a < positions.Length; a++)
+            for (int b = a + 1; b < positions.Length; b++)
+                Assert.True(Vector3.Distance(positions[a], positions[b]) > 2);
+
+        group[4] = DeveloperValue.FromUInt32(DeveloperCommandGateway.MaximumSpawnCount + 1);
+        var tooMany = Request(runtime, spawn.Revision, DeveloperOperation.SpawnUnit, DeveloperTarget.ForPlayer(Owner), group);
+        Assert.Equal(DeveloperFailureReason.InvalidValue,
+            runtime.Services.DeveloperActions.Submit(access, Context(runtime, spawn.Revision), tooMany).Failure);
+
+        InventoryId stock = entities.GetComponent<InventoryStorage>(core).InventoryId;
+        foreach (InventoryResourceQuantity resource in runtime.Inventories.GetResourceQuantities(stock))
+            if (resource.Quantity > resource.ReservedQuantity)
+                Assert.True(runtime.Inventories.Remove(stock, resource.ResourceId, resource.Quantity - resource.ReservedQuantity).Succeeded);
+        DeveloperResult grant = Apply(runtime, access, spawn.Revision, DeveloperOperation.GrantResource, DeveloperTarget.ForPlayer(Owner),
+            [DeveloperValue.FromUInt32(0), DeveloperValue.FromUInt32((uint)DeveloperInventoryRole.Automatic), DeveloperValue.FromDouble(1_000_000)]);
+        Assert.Equal(DeveloperRequestStatus.Applied, grant.Status);
+        Assert.True(grant.AffectedValues.Count > 1);
+        Assert.All(grant.AffectedValues, value => Assert.True(value.Value.AsDouble() > 0));
+        Assert.True(runtime.Inventories.GetTotalQuantity(stock) <= runtime.Inventories.GetTotalCapacity(stock));
+    }
+
+    private static MatchRuntime CreateRuntimeWithHumanOwner()
+    {
+        MatchRuntimeSettings settings = CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Validation, 74_2026);
+        return MatchRuntime.Create(settings with
+        {
+            Participants = settings.Participants.Select(p => new MatchParticipantConfiguration(p.Player, p.Faction, p.StartIndex, p.Player != Owner)).ToArray()
+        }, TestContext.Current.CancellationToken);
+    }
+
+    private static void SetSwitch(MatchRuntime runtime, DeveloperSessionAccess access, DeveloperParameterId id, bool on)
+    {
+        var tuning = (DeveloperGameplayTuningProvider)runtime.Services.DeveloperParameters;
+        DeveloperResult result = Apply(runtime, access, tuning.CaptureContribution().Revision, DeveloperOperation.SetParameter,
+            DeveloperTarget.Global, DeveloperValue.FromBoolean(on), parameter: id);
+        Assert.Equal(DeveloperRequestStatus.Applied, result.Status);
+    }
+
+    private static void Advance(MatchRuntime runtime, int ticks)
+    {
+        for (int i = 0; i < ticks; i++) runtime.Simulation.AdvanceOneTick();
+    }
+
+    private static void Submit(MatchRuntime runtime, ISimulationCommand command) =>
+        runtime.Simulation.SubmitCommand(command, runtime.Simulation.CurrentTick.Next(), new SimulationCommandSource(Owner.Value));
+
+    private static BuildCommandResult Build(MatchRuntime runtime, BuildingId id, EntityId payer)
+    {
+        Vector3 center = runtime.Simulation.Entities.GetComponent<WorldTransform>(payer).Position;
+        IEnumerable<int> steps = Enumerable.Range(-8, 17).Select(step => step * 24);
+        Vector3 site = steps.SelectMany(x => steps.Select(z => new Vector3(center.X + x, 0, center.Z + z))).First(position =>
+            runtime.Services.BuildingPlacement.CreatePreview(runtime.Simulation.Entities, Owner, id, position, BuildingOrientation.North).IsValid);
+        Submit(runtime, new BuildCommand(Owner, id, site, BuildingOrientation.North, payer, runtime.Simulation.CurrentTick));
+        runtime.Simulation.AdvanceOneTick();
+        Assert.True(runtime.Services.BuildingCommands.TryGetLastResult(Owner, out BuildCommandResult result));
+        return result;
+    }
+
     private static MatchRuntime CreateRuntime() => MatchRuntime.Create(
         CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Validation, 74_2026), TestContext.Current.CancellationToken);
 
@@ -189,7 +344,13 @@ public sealed class DeveloperSimulationActionsTests
     {
         DeveloperValue[] values = [first, second, third, fourth];
         int count = fourth.IsValid ? 4 : third.IsValid ? 3 : second.IsValid ? 2 : first.IsValid ? 1 : 0;
-        var request = Request(runtime, revision, operation, target, values.AsSpan(0, count), parameter);
+        return Apply(runtime, access, revision, operation, target, values[..count], parameter);
+    }
+
+    private static DeveloperResult Apply(MatchRuntime runtime, DeveloperSessionAccess access, DeveloperStateRevision revision,
+        DeveloperOperation operation, DeveloperTarget target, DeveloperValue[] values, DeveloperParameterId parameter = DeveloperParameterId.None)
+    {
+        var request = Request(runtime, revision, operation, target, values, parameter);
         DeveloperResult receipt = runtime.Services.DeveloperActions.Submit(access, Context(runtime, revision), request);
         Assert.Contains(receipt.Status, new[] { DeveloperRequestStatus.Accepted, DeveloperRequestStatus.Pending });
         runtime.Simulation.AdvanceOneTick();
