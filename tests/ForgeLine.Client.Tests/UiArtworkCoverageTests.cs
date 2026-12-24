@@ -57,7 +57,15 @@ public sealed class UiArtworkCoverageTests
         Assert.Equal(100, portraits.Length);
         foreach (UnitDefinition unit in DirectorateContent.CreateUnitCatalog().Definitions)
             Verify("unit", unit.Id.Value, unit.Key, UnitPresentationCatalog.Get(unit.Id).MeshAssetId);
-        foreach (BuildingDefinition building in DirectorateContent.CreateBuildingCatalog().Definitions)
+        // Portraits need a capture on real graphics hardware. Until then these buildings show their role icon.
+        string[] waiting = [.. document.RootElement.GetProperty("intentionalExceptions").EnumerateArray()
+            .Where(static e => e.TryGetProperty("domain", out JsonElement domain) && domain.GetString() == nameof(BuildingId))
+            .Select(static e => e.GetProperty("member").GetString()!)];
+        Assert.Equal(["14", "15", "16"], waiting);
+        Assert.DoesNotContain(portraits, p => p.GetProperty("gameplayKind").GetString() == "building" &&
+            waiting.Contains(p.GetProperty("gameplayId").GetUInt32().ToString(System.Globalization.CultureInfo.InvariantCulture)));
+        foreach (BuildingDefinition building in DirectorateContent.CreateBuildingCatalog().Definitions.Where(b =>
+            !waiting.Contains(b.Id.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))))
             Verify("building", building.Id.Value, building.Key, BuildingPresentationCatalog.Get(building.Id).MeshAssetId);
         void Verify(string kind, uint id, string key, string mesh)
         {
