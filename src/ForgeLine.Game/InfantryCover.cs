@@ -36,7 +36,7 @@ public sealed class InfantryCoverSystem(
     public const float SpotSpacingMeters = 6;
 
     /// <summary>Squads that search in one tick. The others follow in the next ticks.</summary>
-    public const int MaximumSearchesPerTick = 64;
+    public const int MaximumSearchesPerTick = 32;
 
     /// <summary>A squad does not run this far or farther toward the fire to reach cover.</summary>
     public const float MaximumAdvanceMeters = 5;
