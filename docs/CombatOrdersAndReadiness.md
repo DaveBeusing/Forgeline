@@ -294,6 +294,18 @@ The order is in the combat ring (`K`, third page) and can get a key in the setti
 
 ![Aiming the area and the order after the click](evidence/suppressive-fire/aim-and-order.jpg)
 
+#### Effect on match pacing
+
+Computer against computer on Central Divide, validation profile, at most 80,000 ticks, before (0.1.566) and after suppressive fire:
+
+| Seed | Result before and after | Damage before and after |
+| --- | --- | ---: |
+| 2026 | no winner | 9,218 |
+| 2027 | player 1 wins at tick 45,877 | 3,405 |
+| 2028 | player 1 wins at tick 63,939 | 8,568 |
+
+All 50 recorded metrics are identical. A count of the first 40,000 ticks shows why: the opponents fire about 35 shots, some 10 of them hit infantry, and none lands near a second squad. These matches therefore say nothing about the balance of large infantry fights.
+
 `RepairRecoverySystem` runs in the Supply phase after damage resolution. Owned damaged units inside an owned `RepairProvider` radius consume physical Steel from that provider's authoritative inventory and restore bounded Health. Command Cores and completed Supply Depots are the first recovery providers. Repair never creates material implicitly: a provider can restore Health only from Steel that physically exists in its inventory, so recovery remains coupled to the existing production/logistics economy without adding automatic high-priority transport demand.
 
 Destroyed units are never repaired, and missing repair material produces an explicit `NoMaterial` recovery state.
