@@ -15,6 +15,7 @@
 - [Speed Harmonization](#speed-harmonization)
 - [Choke-Point Handling](#choke-point-handling)
 - [Arrival and Member Removal](#arrival-and-member-removal)
+- [Facing, drawn line and reverse](#facing-drawn-line-and-reverse)
 - [Diagnostics](#diagnostics)
 - [Debug Visualization](#debug-visualization)
 - [Validation](#validation)
@@ -182,6 +183,35 @@ On completion:
 
 Destroying an entity automatically removes its ECS components. The next group update recalculates the member set, centroid, bounds, footprint, representative capability, and slot validity without keeping stale entity references.
 
+## Facing, drawn line and reverse
+
+A move order can carry a `MoveShape` with a final facing, a line width and a reverse flag. An order without one behaves as before.
+
+![Drawn line, blocked places, reverse preview and the group after reversing](evidence/move-order/line-and-reverse.jpg)
+
+**Facing.** After arrival the unit turns on the spot to the ordered direction, to within 1 degree. It gives up after 100 blocked ticks (5 s). Queued orders wait until the turn is finished. Cargo and Supply Trucks take no final facing.
+
+**Drawn line.** The width is 400 m at most. Units that do not fit side by side form more ranks, whose distance follows the longest vehicle.
+
+- Each unit gets its place with the order (`FormationPlace`): the foremost units take the front rank, and the order along the front is kept so that paths do not cross. A lost or detached unit leaves a gap and the other places stay where they are.
+- The group travels in its normal formation and deploys to the places within 30 m plus half the line width of the destination.
+- On open ground a unit in a group stops within 2 m of its place.
+- A place on a blocked cell is moved toward the middle of the line until it is free.
+
+**Reverse.** Every vehicle except Cargo and Supply Trucks can drive backward. It does so at half speed and keeps its front armor toward the original direction.
+
+| Rule | Value |
+| --- | --- |
+| Speed | Half of the normal maximum |
+| Distance | 80 m at most; a farther target is shortened |
+| Start | The target lies within 45 degrees of the rear |
+| Hull | Turns at most 45 degrees from the original direction |
+| End | The target is more than 60 degrees off the rear and over 4 m away, or the unit is blocked for 40 ticks (2 s) |
+
+After an early end, and when a unit cannot reverse at all, it drives to the target normally. Infantry and trucks never reverse. A reversing group goes straight to its places if the line there is open.
+
+The client preview uses the same `FormationLayout` as the simulation. It marks places blocked by terrain, authored obstacles and visible buildings, so it never reveals a hidden enemy building. See [mouse operation](SelectionAndCommandInteraction.md#movement-command-flow).
+
 ## Diagnostics
 
 `FormationMovementDiagnosticsSnapshot` exposes:
@@ -232,7 +262,8 @@ Game tests cover:
 - entity destruction while a group is active;
 - replacement commands and old-group retirement;
 - narrow-corridor split fallback;
-- concurrent movement of multiple groups.
+- concurrent movement of multiple groups;
+- final facing, drawn lines, losses while deploying, reverse limits, queues, saves and replays (`MoveShapeTests`).
 
 Recovery-aware Retreat uses this same group path. `RetreatToRecovery` resolves one support destination for the accepted selection and submits a normal Column formation move, so large retreats retain one shared strategic route rather than creating a recovery-specific pathfinder or independent long-range searches per member.
 

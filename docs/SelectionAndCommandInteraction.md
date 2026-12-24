@@ -210,7 +210,17 @@ Both paths operate on `RenderWorld`, not directly on live ECS state.
 Right click resolves a world target from the camera and current terrain query. The presentation controller produces a `MovementOrderRequest` containing:
 
 - selected stable entity IDs;
-- world-space target.
+- world-space target;
+- the optional shape: facing, line width and reverse.
+
+The order is given when the right button is **released**, so that a drag of at least 14 px (scaled with the UI) can shape it. A left click during the drag cancels the order.
+
+- **One unit:** it moves to the pressed point and faces the drag direction.
+- **Group:** the drag is the line itself. Dragging to the right makes the units face away from the camera, dragging to the left toward it.
+- **Hold X:** combat vehicles reverse to the target, with or without a drag. The binding can be changed.
+- **Shift:** appends the shaped order to the queue. A patrol (Ctrl) has no shape.
+
+The preview shows each place with its facing: green for a normal move, amber for reverse, a red cross for a blocked place. A hint states the line width, blocked places or the reverse limits. [Formation movement](FormationMovementAndGroupOrders.md#facing-drawn-line-and-reverse) lists the simulation rules.
 
 The client creates `MoveEntitiesCommand` with:
 
@@ -218,7 +228,8 @@ The client creates `MoveEntitiesCommand` with:
 - copied target entity IDs;
 - world target;
 - submission tick;
-- currently selected formation template.
+- currently selected formation template;
+- the optional shape.
 
 The client starts with `Compact`. The optional Formation action retains its stable binding ID but has no default key; F3-F9 are retired and cannot be assigned. Building and template selection stays in the Build menu, with Q/E placement rotation.
 

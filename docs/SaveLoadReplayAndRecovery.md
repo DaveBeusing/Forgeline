@@ -44,7 +44,7 @@ The current format is intentionally versioned for the current product stage. Uns
 
 ## Guided practice compatibility
 
-Current captures use envelope 1, payload 12 and authoritative schema 20. Payload 12 adds optional PracticeProgress for the three registered guided practice compositions. Practice saves require matching lesson/version/player/tick and bounded completion timestamps; ordinary skirmish saves reject practice metadata. Practice replay requires payload 12. The existing authoritative compatibility rules for ordinary historical saves remain in force.
+Current captures use envelope 1, payload 13 and authoritative schema 20. Payload 12 adds optional PracticeProgress for the three registered guided practice compositions. Practice saves require matching lesson/version/player/tick and bounded completion timestamps; ordinary skirmish saves reject practice metadata. Practice replay requires payload 12 or later. The existing authoritative compatibility rules for ordinary historical saves remain in force.
 
 The loader reconstructs the normal commands and deterministic paid setup, then verifies derived objective status, failure and timestamps before returning the candidate. Practice snapshots are observations rather than a second authoritative checkpoint; their session identity is regenerated. Hints and reading state are local UI state and cannot certify saved completion. See [guided practice](GuidedStrategyPractice.md) and [the bounded observer contract](adr/BoundedGuidedPractice.md).
 
@@ -107,13 +107,19 @@ The serializer and direct restore share runtime-free content/schema preflight. R
 
 The three version boundaries have separate responsibilities:
 
+Payload 13 adds the optional [facing, line width and reverse flag](FormationMovementAndGroupOrders.md#facing-drawn-line-and-reverse)
+of move orders. Payload 12 files still load, because their orders mean the same
+as before; the authoritative schema therefore stays at 20. An older payload that
+carries these fields is rejected as corrupt, and an older client rejects payload
+13 with the established version message.
+
 | Boundary | Current version | Contract |
 | --- | ---: | --- |
 | Document envelope | 1 | Header, document kind, serialized payload, and payload checksum |
-| Save/replay payload | 11 | Configuration, recorded command history, and checkpoint/replay metadata |
-| Authoritative simulation state | 18 | Deterministic reconstruction and checkpoint comparison |
+| Save/replay payload | 13 | Configuration, recorded command history, and checkpoint/replay metadata |
+| Authoritative simulation state | 20 | Deterministic reconstruction and checkpoint comparison |
 
-New captures before developer action persistence use payload schema 7 and authoritative schema 9. The reader accepts supported payload schemas 1 through 11, but discovery, loading and replaying now require authoritative schema 18. An older payload layout being readable does not establish simulation compatibility. The schema-1 composition migration still runs only after the envelope checksum is validated and does not upgrade an old authoritative checkpoint.
+New captures before developer action persistence use payload schema 7 and authoritative schema 9. The reader accepts supported payload schemas 1 through 13, but discovery, loading and replaying now require authoritative schema 20. An older payload layout being readable does not establish simulation compatibility. The schema-1 composition migration still runs only after the envelope checksum is validated and does not upgrade an old authoritative checkpoint.
 
 Payload schema 8 adds typed developer simulation commands, an optional initial developer parameter profile and the ordered parameter audit. Developer action payload schema 1 records the operation, complete target identity, correlation, expected revision, typed finite values and whether execution was activated at its recorded tick. Commands remain in their original full sequence even when their later result is Rejected; replay therefore preserves rejected and pending command ordering. Developer initial parameters are separate from later command-driven changes, and recovery verifies the ordered audit and authoritative `developer.state.v1` contribution. Developer Save/Replay requires a compiled Developer host and explicit `RestoreDeveloper` or `PlayDeveloperReplay` capability. Public recovery rejects these payloads before handler execution; diagnostic flags and persisted markers do not create access. Developer persistence originally retained authoritative schema 9; later compatibility changes are listed below. See [Developer simulation actions](DeveloperSimulationActions.md) for the operation and host-binding contract.
 
