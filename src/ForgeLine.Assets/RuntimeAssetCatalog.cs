@@ -94,7 +94,7 @@ public sealed class RuntimeAssetCatalog
                 ValidateReferences(record.Lods.Select(static lod => lod.AssetId), RuntimeAssetType.Mesh);
                 if (record.CollisionReference is { } collision) ValidateReferences([collision], RuntimeAssetType.Mesh);
             }
-            if (record.AnimationReferences.Count > (record.Type == RuntimeAssetType.Skin ? 9 : 1) || record.AnimationReferences.Count > 0 && record.Type is not (RuntimeAssetType.Mesh or RuntimeAssetType.Skin))
+            if (record.AnimationReferences.Count > (record.Type == RuntimeAssetType.Skin ? RuntimeSkinData.MaximumClips : 1) || record.AnimationReferences.Count > 0 && record.Type is not (RuntimeAssetType.Mesh or RuntimeAssetType.Skin))
                 throw new InvalidDataException("Mesh/skin clip reference count or owner type is invalid.");
             if (record.SkinReference is { } skinReference && (record.Type != RuntimeAssetType.Mesh || !record.Dependencies.Contains(skinReference, StringComparer.Ordinal) ||
                 !records.TryGetValue(AssetId.Parse(skinReference), out var skin) || skin.Type != RuntimeAssetType.Skin))

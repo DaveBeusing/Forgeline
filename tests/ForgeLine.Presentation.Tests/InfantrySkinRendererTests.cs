@@ -17,7 +17,7 @@ public sealed class InfantrySkinRendererTests
         var data=new RuntimeMeshData(RuntimeMeshAttributes.Normal|RuntimeMeshAttributes.Uv0|RuntimeMeshAttributes.Tangent,vertices,[0,1,2],[],[new(0,3,-1)]);
         SkinJoint[] joints=[new("root",-1,Vector3.Zero,Quaternion.Identity,Matrix4x4.Identity)];
         var skin=new RuntimeSkinData(data,joints,Enumerable.Repeat(new SkinInfluence(0,0,0,0,new(1,0,0,0)),3).ToArray(),[]);
-        var names=new[]{"idle","walk","run","aim","fire","reload","hit","suppression","death"};
+        var names=new[]{"idle","walk","run","aim","fire","reload","hit","suppression","death","cover","pinned","crouch_fire","crouch_walk"};
         var clips=names.Select(name=>new RuntimeAnimationData(name,[new AnimationNode("root",-1)],
             [new AnimationChannel(0,AnimationPath.Translation,AnimationInterpolation.Linear,[0,1],[Vector4.Zero,new(.1f,0,0,0)])],RuntimeSkinData.RigSignature(joints)));
         var device=new FakeDevice();var bindVertex=device.CreateBuffer(new(144,GraphicsBufferMemory.Upload));var index=device.CreateBuffer(new(12,GraphicsBufferMemory.Upload));
@@ -31,13 +31,35 @@ public sealed class InfantrySkinRendererTests
             cache.Begin(0,false);Assert.Same(first.VertexBuffer,cache.Resolve(id,mesh,pose,1,out _).VertexBuffer);Assert.Equal(1,cache.EvaluatedPoses);
             Assert.Same(mesh.VertexBuffer,cache.Resolve(id,mesh,pose,0,out _).VertexBuffer);
             for(int i=0;i<40;i++)cache.Resolve(id,mesh,pose with{Phase=i/48.0},1,out _);
-            Assert.Equal(SkinFrameCache.MaximumVariants,cache.EvaluatedPoses);Assert.True(cache.StaticFallbacks>0);
+            Assert.Equal(SkinFrameCache.SharedVariants,cache.EvaluatedPoses);Assert.True(cache.ApproximatedPoses>0);
+            // Actions that are not drawn yet still get their own pose, up to the fixed limit.
+            foreach(var action in Enum.GetValues<InfantryAction>())Assert.NotSame(mesh.VertexBuffer,cache.Resolve(id,mesh,pose with{Action=action},1,out _).VertexBuffer);
+            Assert.Equal(SkinFrameCache.MaximumVariants,cache.EvaluatedPoses);Assert.Equal(0,cache.StaticFallbacks);
+            Assert.Same(mesh.VertexBuffer,cache.Resolve(AssetId.Parse("unit.test.other"),mesh,pose,1,out _).VertexBuffer);Assert.Equal(1,cache.StaticFallbacks);
             var other=first.VertexBuffer;cache.Begin(1,false);Assert.NotSame(other,cache.Resolve(id,mesh,pose,1,out _).VertexBuffer);
             cache.Begin(0,false);Assert.Same(other,cache.Resolve(id,mesh,pose,1,out _).VertexBuffer);
             Assert.Throws<ArgumentOutOfRangeException>(()=>cache.Begin(4,false));
         }
         Assert.All(device.Buffers.Skip(2),b=>Assert.True(b.Disposed));Assert.False(((FakeBuffer)bindVertex).Disposed);Assert.False(((FakeBuffer)index).Disposed);
         mesh.Dispose();Assert.All(device.Buffers,b=>Assert.True(b.Disposed));
+    }
+    [Fact]
+    public void BlendedPoseLiesBetweenBothActionsAndIsSharedBySquadsThatChangeTogether()
+    {
+        var device = new FakeDevice();
+        using var mesh = CreateMesh(device, 0.6f);
+        using var cache = new SkinFrameCache(device);
+        var id = AssetId.Parse("unit.test.infantry");
+        cache.Begin(0, false);
+        float X(InfantryAnimationPose pose) => MemoryMarshal.Cast<byte, RuntimeMeshVertex>(
+            Assert.IsType<FakeBuffer>(cache.Resolve(id, mesh, pose, 1, out _).VertexBuffer).Upload)[1].X;
+        var pinned = new InfantryAnimationPose(true, InfantryAction.Pinned, 1, false) { From = InfantryAction.Walk, FromPhase = 0, FromLoop = true };
+        Assert.Equal(.6f, X(pinned), 3);
+        Assert.Equal(.4f, X(pinned with { FromShare = 1 / 3d }), 3);
+        Assert.Equal(.2f, X(pinned with { FromShare = 2 / 3d }), 3);
+        int evaluated = cache.EvaluatedPoses;
+        X(pinned with { FromShare = .7, FromPhase = .1 });
+        Assert.Equal(evaluated, cache.EvaluatedPoses);
     }
     [Fact]
     public void RetainedPoseCrossesFrameSlotsWithoutSharingUploadsAndAssetReplacementInvalidatesIt()
@@ -98,7 +120,7 @@ public sealed class InfantrySkinRendererTests
         SkinJoint[] joints = [new("root", -1, Vector3.Zero, Quaternion.Identity, Matrix4x4.Identity)];
         var skin = new RuntimeSkinData(data, joints,
             Enumerable.Repeat(new SkinInfluence(0, 0, 0, 0, new(1, 0, 0, 0)), 3).ToArray(), []);
-        string[] names = ["idle", "walk", "run", "aim", "fire", "reload", "hit", "suppression", "death"];
+        string[] names = ["idle", "walk", "run", "aim", "fire", "reload", "hit", "suppression", "death", "cover", "pinned", "crouch_fire", "crouch_walk"];
         var clips = names.Select(name => new RuntimeAnimationData(name, [new AnimationNode("root", -1)],
             [new AnimationChannel(0, AnimationPath.Translation, AnimationInterpolation.Linear, [0, 1],
                 [Vector4.Zero, new(translation, 0, 0, 0)])], RuntimeSkinData.RigSignature(joints)));

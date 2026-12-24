@@ -740,7 +740,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
                             worldMatrix);
                 }
 
-                _skinDetail = MechanicalDetailWeight(projectedDiameter, 90, _lodDiameterScale);
+                _skinDetail = MechanicalDetailWeight(projectedDiameter, SkinPresentationBounds.DetailThreshold(instance), _lodDiameterScale);
                 float motionWeight = MechanicalDetailWeight(projectedDiameter, hasBuildingDefinition ? 150 : 90, _lodDiameterScale);
                 if (highlighting) BeginHighlight(instance, viewportWidth, viewportHeight);
                 if (!preparing) AddMechanicalBatches(instance, worldMatrix, color, usesRuntimeMesh, runtimeMesh,
