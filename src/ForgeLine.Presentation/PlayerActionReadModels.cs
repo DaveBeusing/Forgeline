@@ -477,7 +477,8 @@ public sealed class PlayerTacticalActionReadModel
         int repairingCount = 0,
         RetreatRecoveryReason retreatReason = RetreatRecoveryReason.None,
         EntityId retreatProvider = default,
-        int firePolicyEligibleCount = 0)
+        int firePolicyEligibleCount = 0,
+        int suppressiveCount = 0)
     {
         _selectedEntities =
             Array.AsReadOnly(
@@ -520,6 +521,7 @@ public sealed class PlayerTacticalActionReadModel
         RetreatReason = retreatReason;
         RetreatProvider = retreatProvider;
         FirePolicyEligibleCount = firePolicyEligibleCount;
+        SuppressiveCount = suppressiveCount;
         HasCommonOrder = hasCommonOrder;
         MixedOrderState = mixedOrderState;
         CurrentOrder = currentOrder;
@@ -527,6 +529,18 @@ public sealed class PlayerTacticalActionReadModel
     }
 
     public int FirePolicyEligibleCount { get; }
+
+    /// <summary>Selected units that can keep an area under fire.</summary>
+    public int SuppressiveCount { get; }
+
+    /// <summary>Selected units that one item of the combat ring applies to.</summary>
+    public int EligibleCount(int itemIndex) => itemIndex switch
+    {
+        5 or 6 => Artillery.Count,
+        8 or 9 or 10 => FirePolicyEligibleCount,
+        11 => SuppressiveCount,
+        _ => CombatEligibleCount
+    };
 
     public IReadOnlyList<EntityId> SelectedEntities =>
         _selectedEntities;
@@ -1069,6 +1083,7 @@ internal static partial class PlayerActionSnapshotFactory
         int suppressed = 0;
         int pinned = 0;
         int repairing = 0;
+        int suppressiveUnits = 0;
         bool observedRetreatRecovery = false;
         bool mixedRetreatRecovery = false;
         RetreatRecoveryReason retreatReason =
@@ -1110,6 +1125,9 @@ internal static partial class PlayerActionSnapshotFactory
                 combatEligible.Add(entity);
                 if (entities.HasComponent<WeaponState>(entity) && entities.HasComponent<FirePolicyState>(entity) &&
                     (!entities.TryGetComponent(entity, out HealthState policyHealth) || !policyHealth.IsDepleted)) firePolicyEligible++;
+                if (entities.TryGetComponent(entity, out WeaponState armed) &&
+                    scenario.Services.Weapons.TryGet(armed.WeaponId, out WeaponDefinition? suppressive) &&
+                    SuppressiveFire.CanSuppressArea(suppressive!)) suppressiveUnits++;
 
                 if (entities.TryGetComponent(
                         entity,
@@ -1369,7 +1387,8 @@ internal static partial class PlayerActionSnapshotFactory
             !mixedRetreatRecovery
                 ? retreatProvider
                 : EntityId.Invalid,
-            firePolicyEligible);
+            firePolicyEligible,
+            suppressiveUnits);
     }
 
     private static PlayerLogisticsActionReadModel? CaptureLogistics(

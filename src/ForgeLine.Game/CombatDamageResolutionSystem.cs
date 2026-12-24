@@ -1,3 +1,4 @@
+using System.Numerics;
 using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Simulation;
@@ -15,11 +16,16 @@ public readonly record struct CombatDamageResolutionMetrics(
 
 public sealed class CombatDamageResolutionSystem : ISimulationSystem
 {
+    private const float AreaHeightMeters = 32;
+
     private readonly CombatRuntime _runtime;
     private readonly WeaponCatalog? _weapons;
     private readonly ArmorCatalog? _armor;
     private readonly ArtilleryWeaponCatalog? _artilleryWeapons;
     private readonly TacticalAreaSet _tacticalAreas;
+    private readonly SpatialGridIndex? _spatialIndex;
+    private readonly SpatialQueryBuffer _nearFireQuery = new(64);
+    private int _impactsSearched;
 
     private ulong _armoredHits;
     private ulong _frontHits;
@@ -33,7 +39,8 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
         WeaponCatalog? weapons = null,
         ArmorCatalog? armor = null,
         ArtilleryWeaponCatalog? artilleryWeapons = null,
-        TacticalAreaSet? tacticalAreas = null)
+        TacticalAreaSet? tacticalAreas = null,
+        SpatialGridIndex? spatialIndex = null)
     {
         _runtime = runtime ??
             throw new ArgumentNullException(nameof(runtime));
@@ -41,6 +48,7 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
         _armor = armor;
         _artilleryWeapons = artilleryWeapons;
         _tacticalAreas = tacticalAreas ?? TacticalAreaSet.Empty;
+        _spatialIndex = spatialIndex;
     }
 
     public SimulationPhase Phase =>
@@ -60,6 +68,11 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
         ArgumentNullException.ThrowIfNull(context);
 
         _runtime.BeginTick(context.Tick);
+        _impactsSearched = 0;
+        foreach (PendingGroundImpact impact in _runtime.PendingGroundImpacts)
+        {
+            SuppressNearby(context, impact.Source, EntityId.Invalid, impact.Weapon, impact.Position, impact.IncomingDirection);
+        }
 
         ReadOnlySpan<PendingCombatDamage> pending =
             _runtime.PendingDamage;
@@ -70,6 +83,11 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
         {
             PendingCombatDamage request =
                 pending[index];
+
+            if (request.DeveloperCorrelation == Guid.Empty)
+            {
+                SuppressNearby(context, request.Source, request.Target, request.Weapon, request.Position, request.IncomingDirection);
+            }
 
             if (!context.Entities.IsAlive(
                     request.Target) ||
@@ -103,6 +121,12 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
                     resolvedDamage,
                     out double appliedDamage);
 
+            ApplySuppression(
+                context,
+                request,
+                health,
+                appliedDamage);
+
             if (appliedDamage <= 0.0)
             {
                 continue;
@@ -111,11 +135,6 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
             context.Entities.SetComponent(
                 request.Target,
                 updated);
-            ApplySuppression(
-                context,
-                request.Target,
-                health,
-                appliedDamage);
             RecordRetaliation(
                 context,
                 request);
@@ -225,29 +244,21 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
             $"Unknown weapon definition '{weapon}' during armored damage resolution.");
     }
 
-    private static void ApplySuppression(
+    /// <summary>
+    /// The unit that was hit gets the stronger of two effects, never both: the one from its lost health, and the one
+    /// of a shot at its feet. The second also covers hits that did no damage.
+    /// </summary>
+    private void ApplySuppression(
         SimulationContext context,
-        EntityId target,
+        in PendingCombatDamage request,
         in HealthState healthBeforeDamage,
         double appliedDamage)
     {
-        if (!context.Entities.TryGetComponent(
-                target,
-                out Targetable targetable) ||
-            targetable.Class != TargetClass.Infantry ||
-            !context.Entities.TryGetComponent(
-                target,
-                out SuppressionProfile profile))
+        if (!TryGetSuppressible(context, request.Target, out SuppressionProfile profile, out SuppressionState current))
         {
             return;
         }
 
-        SuppressionState current =
-            context.Entities.TryGetComponent(
-                target,
-                out SuppressionState existing)
-                ? existing
-                : SuppressionState.Clear;
         SuppressionState updated =
             SuppressionRules.ApplyImpact(
                 current,
@@ -256,19 +267,97 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
                 appliedDamage,
                 context.Tick);
 
-        if (context.Entities.HasComponent<SuppressionState>(
-                target))
+        if (request.DeveloperCorrelation == Guid.Empty &&
+            DirectSuppression(request.Weapon) is { } nearFire &&
+            context.Entities.TryGetComponent(request.Target, out WorldTransform pose))
         {
-            context.Entities.SetComponent(
-                target,
-                updated);
+            SuppressionState nearby = SuppressionRules.Raise(current, profile,
+                nearFire.PerShot * _tacticalAreas.ProtectionAt(pose.Position).DamageMultiplier, context.Tick);
+            if (nearby.Value > updated.Value) updated = nearby;
         }
-        else
+
+        if (updated != current) StoreSuppression(context, request.Target, updated);
+    }
+
+    /// <summary>Suppresses enemy infantry around an impact and along the last meters of the shot.</summary>
+    private void SuppressNearby(
+        SimulationContext context,
+        EntityId source,
+        EntityId target,
+        WeaponId weapon,
+        Vector3 impact,
+        Vector3 direction)
+    {
+        if (_spatialIndex is null ||
+            _impactsSearched >= SuppressiveFire.MaximumImpactsPerTick ||
+            DirectSuppression(weapon) is not { } nearFire)
         {
-            context.Entities.AddComponent(
-                target,
-                updated);
+            return;
         }
+
+        // Fire never suppresses the shooter's own side. If the shooter is gone, only the side it hit reacts.
+        bool knownShooter = context.Entities.TryGetComponent(source, out Combatant shooter);
+        if (!knownShooter && !context.Entities.TryGetComponent(target, out shooter)) return;
+
+        _impactsSearched++;
+        Vector3 trail = -direction * SuppressiveFire.TrailMeters;
+        var reach = new Vector3(nearFire.RadiusMeters, AreaHeightMeters, nearFire.RadiusMeters);
+        _spatialIndex.QueryAabb(
+            new AxisAlignedBounds(
+                Vector3.Min(impact, impact + trail) - reach,
+                Vector3.Max(impact, impact + trail) + reach),
+            _nearFireQuery,
+            order: SpatialQueryOrder.StableEntityId);
+        ReadOnlySpan<EntityId> candidates = _nearFireQuery.Results;
+        if (candidates.Length > SuppressiveFire.MaximumCandidatesPerImpact)
+            candidates = candidates[..SuppressiveFire.MaximumCandidatesPerImpact];
+
+        foreach (EntityId candidate in candidates)
+        {
+            if (candidate == target ||
+                !TryGetSuppressible(context, candidate, out SuppressionProfile profile, out SuppressionState current) ||
+                !context.Entities.TryGetComponent(candidate, out Combatant combatant) ||
+                (combatant.Faction == shooter.Faction) == knownShooter ||
+                !context.Entities.TryGetComponent(candidate, out WorldTransform pose) ||
+                context.Entities.TryGetComponent(candidate, out HealthState health) && health.IsDepleted)
+            {
+                continue;
+            }
+
+            double amount = nearFire.At(SuppressiveFire.DistanceToShot(pose.Position, impact, direction));
+            if (amount <= 0) continue;
+            StoreSuppression(context, candidate, SuppressionRules.Raise(current, profile,
+                amount * _tacticalAreas.ProtectionAt(pose.Position).DamageMultiplier, context.Tick));
+        }
+    }
+
+    // Artillery keeps its own area rules and suppresses only through damage.
+    private WeaponSuppression? DirectSuppression(WeaponId weapon) =>
+        _weapons is not null && _weapons.TryGet(weapon, out WeaponDefinition? definition) ? definition!.Suppression : null;
+
+    private static bool TryGetSuppressible(
+        SimulationContext context,
+        EntityId entity,
+        out SuppressionProfile profile,
+        out SuppressionState current)
+    {
+        current = default;
+        profile = default;
+        if (!context.Entities.TryGetComponent(entity, out Targetable targetable) ||
+            targetable.Class != TargetClass.Infantry ||
+            !context.Entities.TryGetComponent(entity, out profile))
+        {
+            return false;
+        }
+
+        if (!context.Entities.TryGetComponent(entity, out current)) current = SuppressionState.Clear;
+        return true;
+    }
+
+    private static void StoreSuppression(SimulationContext context, EntityId entity, in SuppressionState state)
+    {
+        if (context.Entities.HasComponent<SuppressionState>(entity)) context.Entities.SetComponent(entity, state);
+        else context.Entities.AddComponent(entity, state);
     }
 
     private static void RecordRetaliation(

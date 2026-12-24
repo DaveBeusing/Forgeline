@@ -31,7 +31,8 @@ public sealed class SelectedCombatGroup
             : MovingCount > 0 ? MovingCount == LiveCount ? "OBJECTIVE MOVE" : "OBJECTIVE MIXED" : "OBJECTIVE NONE"
         : MixedOrder || OrderCount < CombatCount ? "OBJECTIVE MIXED" : Order switch
     { CombatOrderKind.Attack => "OBJECTIVE ATTACK", CombatOrderKind.AttackMove => "OBJECTIVE ATTACK MOVE",
-      CombatOrderKind.HoldPosition => "OBJECTIVE HOLD", CombatOrderKind.Stop => "OBJECTIVE STOP", _ => "OBJECTIVE RETREAT" };
+      CombatOrderKind.HoldPosition => "OBJECTIVE HOLD", CombatOrderKind.Stop => "OBJECTIVE STOP",
+      CombatOrderKind.SuppressArea => "OBJECTIVE SUPPRESS AREA", _ => "OBJECTIVE RETREAT" };
     public double Health { get; private set; }
     public double Readiness { get; private set; }
     public double Fuel { get; private set; }

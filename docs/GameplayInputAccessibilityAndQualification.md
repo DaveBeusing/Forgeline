@@ -104,7 +104,7 @@ Context arbitration is modal/help/settings/pause suppression first, then active 
 ## Direct tactical shortcuts and command acknowledgement
 
 Settings → Bindings includes ATTACK, ATTACK MOVE, STOP, HOLD POSITION, RETREAT,
-FIRE MISSION, CANCEL FIRE MISSION and RETREAT TO RECOVERY. These additional actions
+FIRE MISSION, CANCEL FIRE MISSION, RETREAT TO RECOVERY and SUPPRESS AREA. These additional actions
 start unbound so existing saved command and camera assignments remain valid.
 Assign a free key through the existing GAMEPLAY ACTION / GAMEPLAY KEY rows. Existing
 conflict checks, persistence and next-match application apply. The key list's DEFAULT

@@ -19,8 +19,10 @@ public sealed class CombatExecutionSystem : ISimulationSystem
     private readonly SpatialGridIndex? _spatialIndex;
     private readonly ITargetAvailabilityPolicy _targetAvailability;
     private readonly ILineOfFirePolicy _lineOfFire;
+    private readonly ITerrainQuery? _terrain;
     private readonly SpatialQueryBuffer _projectileQueryBuffer = new(128);
     private readonly List<ProjectileSpawnRequest> _projectileSpawns = new();
+    private readonly List<EntityId> _endedAreaFire = new();
 
     public CombatExecutionSystem(
         WeaponCatalog weapons,
@@ -28,7 +30,8 @@ public sealed class CombatExecutionSystem : ISimulationSystem
         CombatRuntime runtime,
         SpatialGridIndex? spatialIndex = null,
         ITargetAvailabilityPolicy? targetAvailability = null,
-        ILineOfFirePolicy? lineOfFire = null)
+        ILineOfFirePolicy? lineOfFire = null,
+        ITerrainQuery? terrain = null)
     {
         _weapons = weapons ??
             throw new ArgumentNullException(nameof(weapons));
@@ -43,6 +46,7 @@ public sealed class CombatExecutionSystem : ISimulationSystem
         _lineOfFire =
             lineOfFire ??
             UnobstructedLineOfFirePolicy.Instance;
+        _terrain = terrain;
     }
 
     public SimulationPhase Phase => SimulationPhase.Combat;
@@ -53,9 +57,11 @@ public sealed class CombatExecutionSystem : ISimulationSystem
 
         _runtime.BeginTick(context.Tick);
         _projectileSpawns.Clear();
+        _endedAreaFire.Clear();
 
         ProcessProjectiles(context);
         ProcessWeapons(context);
+        EndAreaFire(context);
         CreatePendingProjectiles(context);
 
         _runtime.SetActiveProjectiles(
@@ -180,6 +186,19 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                     MagazineInitialized = true
                 };
                 context.Entities.SetComponent(entity, state);
+            }
+
+            if (context.Entities.TryGetComponent(
+                    entity,
+                    out AreaFire area))
+            {
+                FireAtArea(
+                    context,
+                    entity,
+                    state,
+                    definition,
+                    area);
+                continue;
             }
 
             if (!state.CanAttemptFire(context.Tick))
@@ -331,41 +350,107 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                         direction));
             }
 
-            int remainingMagazineShots =
-                state.MagazineShotsRemaining - 1;
-            SimulationTick nextFireTick =
-                new(
-                    checked(
-                        context.Tick.Value +
-                        (ulong)definition.FireIntervalTicks));
-
-            SimulationTick reloadUntilTick =
-                state.ReloadUntilTick;
-
-            if (remainingMagazineShots <= 0)
-            {
-                remainingMagazineShots =
-                    definition.MagazineSize;
-
-                reloadUntilTick =
-                    definition.ReloadTicks > 0
-                        ? new SimulationTick(
-                            checked(
-                                context.Tick.Value +
-                                (ulong)definition.ReloadTicks))
-                        : context.Tick;
-            }
-
             context.Entities.SetComponent(
                 entity,
-                state with
-                {
-                    MagazineShotsRemaining =
-                        remainingMagazineShots,
-                    NextFireTick = nextFireTick,
-                    ReloadUntilTick = reloadUntilTick
-                });
+                AfterShot(
+                    state,
+                    definition,
+                    context.Tick));
         }
+    }
+
+    private void FireAtArea(
+        SimulationContext context,
+        EntityId entity,
+        in WeaponState state,
+        WeaponDefinition definition,
+        in AreaFire area)
+    {
+        // Another order or a resupply trip ends the fire without telling the weapon.
+        if (!context.Entities.TryGetComponent(entity, out CombatOrderState order) ||
+            order.Kind != CombatOrderKind.SuppressArea ||
+            context.Entities.HasComponent<ResupplyOrder>(entity))
+        {
+            _endedAreaFire.Add(entity);
+            return;
+        }
+
+        if (!state.IsReady(context.Tick) ||
+            context.Entities.TryGetComponent(entity, out SuppressionState suppression) &&
+            suppression.Level == SuppressionLevel.Pinned)
+        {
+            return;
+        }
+
+        if (!context.Entities.TryGetComponent(entity, out AmmunitionState ammunition) ||
+            !AmmunitionConsumption.TryConsume(_inventories, ammunition, definition.AmmunitionPerShot))
+        {
+            _endedAreaFire.Add(entity);
+            return;
+        }
+
+        WorldTransform transform = context.Entities.GetComponent<WorldTransform>(entity);
+        Vector3 impact = SuppressiveFire.ImpactPoint(area.Center, entity, context.Tick);
+        if (_terrain is not null && _terrain.TrySampleHeight(impact.X, impact.Z, out float height)) impact.Y = height;
+
+        _runtime.RecordShot(entity, EntityId.Invalid, definition.Id, transform.Position, definition.AmmunitionPerShot);
+        _runtime.RecordImpact(entity, EntityId.Invalid, EntityId.Invalid, definition.Id, impact);
+        _runtime.QueueGroundImpact(entity, definition.Id, impact,
+            CreateProjectileDirection(impact - transform.Position, transform.Rotation));
+        context.Entities.SetComponent(entity, AfterShot(state, definition, context.Tick));
+    }
+
+    // Runs after the weapon query, which does not allow components to be added or removed.
+    private void EndAreaFire(SimulationContext context)
+    {
+        foreach (EntityId entity in _endedAreaFire)
+        {
+            context.Entities.RemoveComponent<AreaFire>(entity);
+            if (context.Entities.TryGetComponent(entity, out CombatOrderState order) &&
+                order.Kind == CombatOrderKind.SuppressArea && !context.Entities.HasComponent<ResupplyOrder>(entity))
+            {
+                SuppressAreaCommand.HoldPosition(context, entity, order);
+            }
+        }
+    }
+
+    private static WeaponState AfterShot(
+        in WeaponState state,
+        WeaponDefinition definition,
+        SimulationTick tick)
+    {
+        int remainingMagazineShots =
+            state.MagazineShotsRemaining - 1;
+        SimulationTick nextFireTick =
+            new(
+                checked(
+                    tick.Value +
+                    (ulong)definition.FireIntervalTicks));
+
+        SimulationTick reloadUntilTick =
+            state.ReloadUntilTick;
+
+        if (remainingMagazineShots <= 0)
+        {
+            remainingMagazineShots =
+                definition.MagazineSize;
+
+            reloadUntilTick =
+                definition.ReloadTicks > 0
+                    ? new SimulationTick(
+                        checked(
+                            tick.Value +
+                            (ulong)definition.ReloadTicks))
+                    : tick;
+        }
+
+        return state with
+        {
+            MagazineShotsRemaining =
+                remainingMagazineShots,
+            NextFireTick = nextFireTick,
+            ReloadUntilTick = reloadUntilTick
+        };
     }
 
     private void CreatePendingProjectiles(

@@ -16,7 +16,8 @@ public enum TacticalTargetingMode : byte
     AttackMove = 2,
     Retreat = 3,
     FireMission = 4,
-    Rally = 5
+    Rally = 5,
+    SuppressArea = 6
 }
 
 public readonly record struct TacticalTargetingView(
@@ -90,6 +91,8 @@ public sealed class RtsTacticalTargetingController
                     TacticalTargetingMode.Retreat,
                 PlayerActionRequestKind.BeginFireMissionTargeting =>
                     TacticalTargetingMode.FireMission,
+                PlayerActionRequestKind.BeginSuppressAreaTargeting =>
+                    TacticalTargetingMode.SuppressArea,
                 _ =>
                     TacticalTargetingMode.None
             };
@@ -220,7 +223,8 @@ public sealed class RtsTacticalTargetingController
             if (_hasPointerTarget)
             {
                 CommandFeedback.Show(_pointerWorldTarget, _pointerTargetValid,
-                    Mode is TacticalTargetingMode.Attack or TacticalTargetingMode.AttackMove or TacticalTargetingMode.FireMission,
+                    Mode is TacticalTargetingMode.Attack or TacticalTargetingMode.AttackMove or
+                        TacticalTargetingMode.FireMission or TacticalTargetingMode.SuppressArea,
                     attackMove: Mode == TacticalTargetingMode.AttackMove);
             }
             TryResolveTarget(
@@ -318,6 +322,7 @@ public sealed class RtsTacticalTargetingController
                     pointer.X < viewportWidth && pointer.Y < viewportHeight &&
                     float.IsFinite(_pointerWorldTarget.X) && float.IsFinite(_pointerWorldTarget.Y) && float.IsFinite(_pointerWorldTarget.Z),
                 TacticalTargetingMode.AttackMove or
+                TacticalTargetingMode.SuppressArea or
                 TacticalTargetingMode.Retreat =>
                     _hasPointerTarget,
                 TacticalTargetingMode.FireMission =>
@@ -413,6 +418,15 @@ public sealed class RtsTacticalTargetingController
                             _entities,
                             retreatTarget,
                             formation);
+                    Complete();
+                }
+
+                break;
+
+            case TacticalTargetingMode.SuppressArea:
+                if (TryResolveTerrainTarget(camera, terrain, pointer, viewportWidth, viewportHeight, out Vector3 area))
+                {
+                    _pendingRequest = PlayerActionRequest.SuppressArea(_entities, area);
                     Complete();
                 }
 

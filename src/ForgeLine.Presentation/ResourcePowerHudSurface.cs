@@ -790,6 +790,8 @@ internal sealed class ResourcePowerHudRenderer : IDisposable
                     "OUT OF RANGE",
                 PlayerTacticalActionFailureReason.NoRecoveryProvider =>
                     "NO RECOVERY",
+                PlayerTacticalActionFailureReason.NoSuppressiveWeapon =>
+                    "NO SUPPRESSIVE WEAPON",
                 _ =>
                     "TACTICAL REJECTED"
             };

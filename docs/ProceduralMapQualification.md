@@ -4,7 +4,7 @@ The generator-v1 golden and headless contracts pass. Native production-asset cap
 
 ## Versioned seed contract
 
-[`procedural-map-seeds.json`](../tests/ForgeLine.Game.Tests/Fixtures/procedural-map-seeds.json) pins manifest, gameplay, visual, terrain, geography, biome and decoration SHA-256 identities. Its fixed `a…a` asset identity is a portable compiler fixture, not an actual asset catalog.
+[`procedural-map-seeds.json`](../tests/ForgeLine.Game.Tests/Fixtures/procedural-map-seeds.json) pins manifest, gameplay, visual, terrain, geography, biome and decoration SHA-256 identities. Its fixed `a…a` asset identity is a portable compiler fixture, not an actual asset catalog. The gameplay identity contains the unit and weapon content, and the visual and manifest identities contain the gameplay identity. A balance change therefore updates these three values while terrain, geography, biome and decoration stay the same.
 
 | Cases | Extent | Expected result |
 | --- | --- | --- |

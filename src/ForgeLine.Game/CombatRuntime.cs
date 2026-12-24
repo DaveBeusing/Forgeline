@@ -32,6 +32,13 @@ internal readonly record struct PendingCombatDamage(
     Vector3 IncomingDirection,
     DamagePayload Damage, Guid DeveloperCorrelation = default);
 
+/// <summary>A shot that hit the ground. It suppresses infantry around it but damages nothing.</summary>
+internal readonly record struct PendingGroundImpact(
+    EntityId Source,
+    WeaponId Weapon,
+    Vector3 Position,
+    Vector3 IncomingDirection);
+
 internal readonly record struct PendingCombatDestruction(
     EntityId Entity,
     EntityId Source,
@@ -43,6 +50,7 @@ public sealed class CombatRuntime
 {
     private readonly List<CombatEvent> _events = new();
     private readonly List<PendingCombatDamage> _pendingDamage = new();
+    private readonly List<PendingGroundImpact> _pendingGroundImpacts = new();
     private readonly List<PendingCombatDestruction> _pendingDestructions = new();
     private readonly HashSet<EntityId> _pendingDestructionEntities = new();
 
@@ -90,6 +98,9 @@ public sealed class CombatRuntime
 
     internal ReadOnlySpan<PendingCombatDamage> PendingDamage =>
         CollectionsMarshal.AsSpan(_pendingDamage);
+
+    internal ReadOnlySpan<PendingGroundImpact> PendingGroundImpacts =>
+        CollectionsMarshal.AsSpan(_pendingGroundImpacts);
 
     internal ReadOnlySpan<PendingCombatDestruction> PendingDestructions =>
         CollectionsMarshal.AsSpan(_pendingDestructions);
@@ -200,6 +211,20 @@ public sealed class CombatRuntime
                 damage, developerCorrelation));
     }
 
+    internal void QueueGroundImpact(
+        EntityId source,
+        WeaponId weapon,
+        Vector3 position,
+        Vector3 incomingDirection)
+    {
+        _pendingGroundImpacts.Add(
+            new PendingGroundImpact(
+                source,
+                weapon,
+                position,
+                incomingDirection));
+    }
+
     internal void RecordDamage(
         in PendingCombatDamage request,
         double appliedDamage)
@@ -266,6 +291,7 @@ public sealed class CombatRuntime
     internal void ClearPendingDamage()
     {
         _pendingDamage.Clear();
+        _pendingGroundImpacts.Clear();
     }
 
     internal void ClearPendingDestructions()

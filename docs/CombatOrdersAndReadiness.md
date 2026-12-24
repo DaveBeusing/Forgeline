@@ -263,6 +263,49 @@ Infantry units carry `SuppressionProfile` and `SuppressionState`. Applied combat
 - Pinned infantry cannot move or fire.
 - Suppression decays on fixed simulation ticks and naturally returns through Suppressed to Normal when no further impacts arrive.
 
+### Suppressive Fire
+
+Shots of direct weapons also suppress enemy infantry they do not hit. The effect is strongest at the impact and falls evenly to zero at the radius. Infantry beside the last 15 m of the shot counts by its distance to that line. Vehicles, buildings and the shooter's own side are not affected.
+
+| Weapon | Suppression per shot | Radius | Suppress Area |
+| --- | --- | --- | --- |
+| Rifle squad | 0.18 | 8 m | yes |
+| Combat engineer carbine | 0.14 | 8 m | yes |
+| Scout autocannon | 0.16 | 8 m | yes |
+| Main battle cannon | 0.40 | 12 m | no |
+
+Infantry is suppressed from 0.35 and pinned from 0.75, and loses 0.12 per second. The values are part of the weapon definitions and therefore of the content identity. Artillery keeps suppressing through its area damage only.
+
+[Cover](CoverAndVisualOcclusion.md#infantry-cover-rule) reduces both paths once. A unit that is hit takes the stronger of the damage effect and the near-fire effect, not their sum.
+
+Each impact searches the spatial index and checks at most 128 entities in stable identity order. At most 256 impacts per tick search; later impacts of the same tick only do damage. That bounds the work at 32,768 checks per tick.
+
+### Suppress Area
+
+`SuppressAreaCommand` orders units to keep firing into a circle of 10 m radius, whether or not they see an enemy there. It accepts units whose weapon hits at once, can hurt infantry and has a suppression value. The gateway reports `NoSuppressiveWeapon` if none of the selected units qualifies.
+
+- A unit drives until the center is within range and terrain does not block the shot, then stops and fires. The shots spread evenly over the circle. The same unit and tick always choose the same point, so replays match.
+- Every shot costs the weapon's normal ammunition. A unit that runs out ends the order and holds its position. A resupply trip that starts earlier interrupts the fire, and the unit returns to the area afterwards, as it does with attack orders.
+- Shots into the area do no damage themselves, even if they land beside a unit. They only suppress.
+- The unit does not pick other targets while it has the order. Any other order ends it. Hold Fire and Return Fire keep it from firing, as with every other order.
+- Pinned units pause their fire.
+
+The order is in the combat ring (`K`, third page) and can get a key in the settings. While aiming, a circle with short inward marks shows the area. It stays visible for selected units with the order, and their status reads `SUPPRESS AREA`. The minimap accepts the target as well. The computer opponents do not use the order yet, but their normal shots suppress nearby infantry under the same rules.
+
+![Aiming the area and the order after the click](evidence/suppressive-fire/aim-and-order.jpg)
+
+#### Effect on match pacing
+
+Computer against computer on Central Divide, validation profile, at most 80,000 ticks, before (0.1.566) and after suppressive fire:
+
+| Seed | Result before and after | Damage before and after |
+| --- | --- | ---: |
+| 2026 | no winner | 9,218 |
+| 2027 | player 1 wins at tick 45,877 | 3,405 |
+| 2028 | player 1 wins at tick 63,939 | 8,568 |
+
+All 50 recorded metrics are identical. A count of the first 40,000 ticks shows why: the opponents fire about 35 shots, some 10 of them hit infantry, and none lands near a second squad. These matches therefore say nothing about the balance of large infantry fights.
+
 `RepairRecoverySystem` runs in the Supply phase after damage resolution. Owned damaged units inside an owned `RepairProvider` radius consume physical Steel from that provider's authoritative inventory and restore bounded Health. Command Cores and completed Supply Depots are the first recovery providers. Repair never creates material implicitly: a provider can restore Health only from Steel that physically exists in its inventory, so recovery remains coupled to the existing production/logistics economy without adding automatic high-priority transport demand.
 
 Destroyed units are never repaired, and missing repair material produces an explicit `NoMaterial` recovery state.
@@ -338,7 +381,7 @@ The first tactical layer deliberately leaves strategic/campaign opponent plannin
 
 ## Human Player Tactical Controls
 
-The human player uses the same authoritative tactical commands as the simulation systems: Attack, AttackMove, Stop, Hold Position, Retreat, and Retreat to Recovery. `K` opens the combat section of the shared action palette. `Tab` selects an action and `Enter` activates it. Attack, AttackMove, Retreat, and Fire Mission enter an explicit target mode; Stop, Hold Position, Retreat to Recovery, and fire-mission cancellation submit immediately. The optional Formation binding starts unbound; another permitted key can cycle Compact, Line, Column and Wedge. F3-F9 are retired. The selected formation remains preserved for AttackMove and Retreat.
+The human player uses the same authoritative tactical commands as the simulation systems: Attack, AttackMove, Stop, Hold Position, Retreat, Retreat to Recovery, and Suppress Area. `K` opens the combat section of the shared action palette. `Tab` selects an action and `Enter` activates it. Attack, AttackMove, Retreat, Fire Mission, and Suppress Area enter an explicit target mode; Stop, Hold Position, Retreat to Recovery, and fire-mission cancellation submit immediately. The optional Formation binding starts unbound; another permitted key can cycle Compact, Line, Column and Wedge. F3-F9 are retired. The selected formation remains preserved for AttackMove and Retreat.
 
 `PlayerActionRequestDispatcher` and `PlayerActionRequest` live in the cross-platform game layer and are shared by the Windows client, interaction tests, and the bounded headless player-acceptance flow. They submit resolved player actions through `PlayerCommandGateway`; simulation commands remain the only tactical state authority. The gateway reports accepted, partial, and rejected target counts plus a causal tactical failure such as missing current identification, incompatible target class, unavailable artillery target, or range failure.
 

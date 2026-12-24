@@ -985,6 +985,28 @@ public sealed class PlayerCommandGateway : ISimulationTickObserver
                 _artilleryWeapons!));
     }
 
+    public PlayerCommandSubmissionReceipt SubmitSuppressArea(
+        PlayerId issuer,
+        ReadOnlySpan<EntityId> units,
+        Vector3 center,
+        SimulationTick observedTick)
+    {
+        RequireTacticalServices();
+
+        return SubmitTacticalAction(
+            PlayerCommandKind.Tactical,
+            issuer,
+            observedTick,
+            PlayerTacticalActionCommand.SuppressArea(
+                issuer,
+                units,
+                center,
+                observedTick,
+                _intelligence!,
+                _weapons!,
+                _artilleryWeapons!));
+    }
+
     public PlayerCommandSubmissionReceipt SubmitRetreatToRecovery(
         PlayerId issuer,
         ReadOnlySpan<EntityId> units,

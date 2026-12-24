@@ -40,7 +40,9 @@ public enum PlayerActionRequestKind : byte
     SubmitOperationsRule = 30,
     SetConveyorRouting = 31,
     RepairBridge = 32,
-    SetFirePolicy = 33
+    SetFirePolicy = 33,
+    BeginSuppressAreaTargeting = 34,
+    SubmitSuppressArea = 35
 }
 
 public readonly record struct PlayerActionRequest(
@@ -357,6 +359,20 @@ public readonly record struct PlayerActionRequest(
         CreateTactical(
             PlayerActionRequestKind.BeginFireMissionTargeting,
             entities);
+
+    public static PlayerActionRequest BeginSuppressAreaTargeting(
+        IReadOnlyList<EntityId> entities) =>
+        CreateTactical(
+            PlayerActionRequestKind.BeginSuppressAreaTargeting,
+            entities);
+
+    public static PlayerActionRequest SuppressArea(
+        IReadOnlyList<EntityId> entities,
+        Vector3 center) =>
+        CreateTactical(
+            PlayerActionRequestKind.SubmitSuppressArea,
+            entities,
+            tacticalWorldTarget: center);
 
     public static PlayerActionRequest CancelFireMission(
         IReadOnlyList<EntityId> entities) =>

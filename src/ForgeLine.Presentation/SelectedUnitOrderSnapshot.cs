@@ -9,7 +9,7 @@ namespace ForgeLine.Presentation;
 
 public enum SelectedUnitOrderKind : byte
 {
-    Idle, Move, Attack, AttackMove, Retreat, Hold, Cargo, Resupply, Patrol
+    Idle, Move, Attack, AttackMove, Retreat, Hold, Cargo, Resupply, Patrol, SuppressArea
 }
 
 public readonly record struct SelectedUnitOrderView(
@@ -247,6 +247,9 @@ internal static class SelectedUnitOrderSnapshotFactory
                         combat.Destination, combat.HasDestination);
                 case CombatOrderKind.Retreat:
                     return View(SelectedUnitOrderKind.Retreat, "RETREAT — " + status,
+                        combat.Destination, combat.HasDestination);
+                case CombatOrderKind.SuppressArea:
+                    return View(SelectedUnitOrderKind.SuppressArea, "SUPPRESS AREA — " + status,
                         combat.Destination, combat.HasDestination);
                 case CombatOrderKind.HoldPosition:
                     return View(SelectedUnitOrderKind.Hold, "HOLD POSITION");

@@ -53,7 +53,7 @@ internal static class PlayerActionDockHudModel
             2 => "Stop", 3 => "Hold", 4 => compact ? "Ret" : "Retreat",
             5 => "Fire", 6 => "Cease", 7 => compact ? "Rcv" : "Recover",
             8 => "Hold fire", 9 => "Retaliate",
-            10 => "Free fire", _ => ""
+            10 => "Free fire", 11 => compact ? "Supp" : "Suppress", _ => ""
         };
     }
 
@@ -348,6 +348,7 @@ internal static class PlayerActionDockHudModel
                     8 => "HOLD FIRE",
                     9 => "RETURN FIRE",
                     10 => "FIRE AT WILL",
+                    11 => "SUPPRESS AREA",
                     _ =>
                         string.Empty
                 };
@@ -964,6 +965,8 @@ internal static class PlayerActionDockHudModel
                     "OUT OF RANGE",
                 PlayerTacticalActionFailureReason.NoRecoveryProvider =>
                     "NO RECOVERY",
+                PlayerTacticalActionFailureReason.NoSuppressiveWeapon =>
+                    "NO SUPPRESSIVE WEAPON",
                 _ =>
                     "TACTICAL REJECTED"
             };
@@ -1304,7 +1307,7 @@ internal static class PlayerActionDockHudModel
         }
 
         if (index < 0 ||
-            index >= 11)
+            index >= PlayerActionDockInteractionLayout.TacticalItemCount)
         {
             return PlayerActionDockItemState.Disabled(
                 "UNAVAILABLE");
@@ -1316,11 +1319,14 @@ internal static class PlayerActionDockHudModel
                 "NO ELIGIBLE UNITS");
         }
 
-        if (index >= 8 && tactical.RequestedSelectionCount > 1024)
+        if (index is 8 or 9 or 10 && tactical.RequestedSelectionCount > 1024)
             return PlayerActionDockItemState.Disabled("SELECTION LIMIT 1024");
 
-        if (index >= 8 && tactical.FirePolicyEligibleCount == 0)
+        if (index is 8 or 9 or 10 && tactical.FirePolicyEligibleCount == 0)
             return PlayerActionDockItemState.Disabled("NO ARMED UNITS");
+
+        if (index == 11 && tactical.SuppressiveCount == 0)
+            return PlayerActionDockItemState.Disabled("NO SUPPRESSIVE WEAPON");
 
         if (index == 0 &&
             tactical.Targets.Count == 0)

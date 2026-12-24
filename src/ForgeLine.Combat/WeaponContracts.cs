@@ -47,7 +47,8 @@ public sealed class WeaponDefinition
         float projectileSpeedMetersPerSecond = 0.0f,
         float projectileRadiusMeters = 0.0f,
         int projectileLifetimeTicks = 0,
-        WeaponEffectiveness? effectiveness = null)
+        WeaponEffectiveness? effectiveness = null,
+        WeaponSuppression? suppression = null)
     {
         if (!id.IsSpecified)
         {
@@ -110,6 +111,7 @@ public sealed class WeaponDefinition
         ProjectileRadiusMeters = projectileRadiusMeters;
         ProjectileLifetimeTicks = projectileLifetimeTicks;
         Effectiveness = effectiveness ?? WeaponEffectiveness.GeneralPurpose;
+        Suppression = suppression;
     }
 
     public WeaponId Id { get; }
@@ -135,6 +137,9 @@ public sealed class WeaponDefinition
     public int ProjectileLifetimeTicks { get; }
 
     public WeaponEffectiveness Effectiveness { get; }
+
+    /// <summary>Without it, the weapon suppresses only through the damage it does.</summary>
+    public WeaponSuppression? Suppression { get; }
 }
 
 public sealed class WeaponCatalog
@@ -208,8 +213,11 @@ public readonly record struct WeaponState
     public bool MagazineInitialized { get; init; }
 
     public bool CanAttemptFire(SimulationTick tick) =>
-        FireEnabled &&
         Target.IsValid &&
+        IsReady(tick);
+
+    public bool IsReady(SimulationTick tick) =>
+        FireEnabled &&
         tick >= NextFireTick &&
         tick >= ReloadUntilTick;
 }

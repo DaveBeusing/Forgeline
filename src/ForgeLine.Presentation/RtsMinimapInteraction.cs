@@ -622,6 +622,8 @@ public sealed class RtsMinimapInteractionController
                 RtsCursorKind.AttackMove,
             TacticalTargetingMode.Retreat =>
                 RtsCursorKind.Move,
+            TacticalTargetingMode.SuppressArea =>
+                RtsCursorKind.Attack,
             TacticalTargetingMode.FireMission =>
                 HasFireMissionTarget(
                     snapshot,
@@ -686,6 +688,10 @@ public sealed class RtsMinimapInteractionController
                         tactical.SelectedEntities,
                         worldTarget,
                         formation);
+                return true;
+
+            case TacticalTargetingMode.SuppressArea:
+                request = PlayerActionRequest.SuppressArea(tactical.SelectedEntities, worldTarget);
                 return true;
 
             case TacticalTargetingMode.FireMission:

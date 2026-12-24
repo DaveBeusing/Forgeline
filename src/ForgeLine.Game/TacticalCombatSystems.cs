@@ -207,6 +207,20 @@ public sealed class TacticalOrderPreparationSystem : ISimulationSystem
                         movementPaused: false);
                     break;
 
+                case CombatOrderKind.SuppressArea:
+                    SetAutoTarget(
+                        context,
+                        entity,
+                        enabled: false);
+                    ClearWeaponTarget(
+                        context,
+                        entity);
+                    SetStateIfMissing(
+                        context,
+                        entity,
+                        CombatOrderStatus.Holding);
+                    break;
+
                 default:
                     throw new InvalidOperationException(
                         $"Unsupported combat order '{order.Kind}'.");
@@ -469,6 +483,14 @@ public sealed class TacticalCombatSystem : ISimulationSystem
                         default,
                         hasTargetPosition: false,
                         movementPaused: true);
+                    break;
+
+                case CombatOrderKind.SuppressArea:
+                    ProcessSuppressArea(
+                        context,
+                        entity,
+                        order,
+                        transform);
                     break;
 
                 default:
@@ -780,6 +802,41 @@ public sealed class TacticalCombatSystem : ISimulationSystem
             targetTransform.Position,
             hasTargetPosition: true,
             movementPaused: true);
+    }
+
+    private void ProcessSuppressArea(
+        SimulationContext context,
+        EntityId entity,
+        in CombatOrderState order,
+        in WorldTransform transform)
+    {
+        Vector3 center = order.Destination;
+        ClearWeaponTarget(context, entity);
+        bool mayFire = !context.Entities.TryGetComponent(entity, out FirePolicyState policy) ||
+            policy.Policy == FirePolicy.FireAtWill;
+        float range = context.Entities.TryGetComponent(entity, out WeaponState weapon)
+            ? _weapons.GetRequired(weapon.WeaponId).RangeMeters : 0;
+        bool ready = mayFire && Vector3.DistanceSquared(transform.Position, center) <= range * range &&
+            SuppressiveFire.HasLineOfFire(_lineOfFire, entity, transform.Position, center);
+        bool drives = mayFire && !ready && CanNavigate(context, entity);
+
+        if (ready)
+        {
+            var fire = new AreaFire(center);
+            if (!context.Entities.HasComponent<AreaFire>(entity)) context.Entities.AddComponent(entity, fire);
+            else context.Entities.SetComponent(entity, fire);
+        }
+        else
+        {
+            TacticalCommandUtilities.RemoveIfPresent<AreaFire>(context, entity);
+        }
+
+        if (drives) IssueChaseMovement(context, entity, order, center);
+        else ClearChaseMovement(context, entity);
+        SetMovementAllowed(context, entity, allowed: drives);
+        SetTacticalState(context, entity,
+            ready ? CombatOrderStatus.Engaging : drives ? CombatOrderStatus.Pursuing : CombatOrderStatus.Holding,
+            EntityId.Invalid, center, hasTargetPosition: true, movementPaused: !drives);
     }
 
     private void ProcessAttackMove(

@@ -30865,6 +30865,18 @@
     },
     {
       "domain": "PlayerActionRequestKind",
+      "member": "BeginSuppressAreaTargeting",
+      "role": "command.fire_mission",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "PlayerActionRequestKind",
+      "member": "SubmitSuppressArea",
+      "role": "command.fire_mission",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "PlayerActionRequestKind",
       "member": "RequestResupply",
       "role": "command.supply",
       "availability": "runtime_required"
@@ -31161,6 +31173,12 @@
       "domain": "TacticalTargetingMode",
       "member": "Rally",
       "role": "command.move",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "TacticalTargetingMode",
+      "member": "SuppressArea",
+      "role": "command.fire_mission",
       "availability": "runtime_required"
     },
     {
@@ -31761,6 +31779,12 @@
       "domain": "GameplayAction",
       "member": "ReverseMove",
       "role": "command.retreat",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "GameplayAction",
+      "member": "SuppressArea",
+      "role": "command.fire_mission",
       "availability": "runtime_required"
     },
     {

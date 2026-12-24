@@ -96,7 +96,8 @@ public static class DirectorateContent
                     new WeaponEffectiveness(
                         TargetClassMask.Infantry |
                         TargetClassMask.LightVehicle,
-                        penetration: 20.0)));
+                        penetration: 20.0),
+                suppression: new WeaponSuppression(perShot: 0.18, radiusMeters: 8.0f)));
 
         catalog.Add(
             new WeaponDefinition(
@@ -112,7 +113,8 @@ public static class DirectorateContent
                     new WeaponEffectiveness(
                         TargetClassMask.Infantry |
                         TargetClassMask.LightVehicle,
-                        penetration: 18.0)));
+                        penetration: 18.0),
+                suppression: new WeaponSuppression(perShot: 0.14, radiusMeters: 8.0f)));
 
         catalog.Add(
             new WeaponDefinition(
@@ -129,7 +131,8 @@ public static class DirectorateContent
                         TargetClassMask.Infantry |
                         TargetClassMask.LightVehicle |
                         TargetClassMask.ArmoredVehicle,
-                        penetration: 48.0)));
+                        penetration: 48.0),
+                suppression: new WeaponSuppression(perShot: 0.16, radiusMeters: 8.0f)));
 
         catalog.Add(
             new WeaponDefinition(
@@ -149,7 +152,8 @@ public static class DirectorateContent
                         TargetClassMask.LightVehicle |
                         TargetClassMask.ArmoredVehicle |
                         TargetClassMask.Structure,
-                        penetration: 185.0)));
+                        penetration: 185.0),
+                suppression: new WeaponSuppression(perShot: 0.4, radiusMeters: 12.0f)));
 
         return catalog;
     }
