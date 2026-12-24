@@ -391,7 +391,8 @@ public sealed class MatchRuntime : IDisposable
                     CellSizeMeters = 32.0f
                 });
         var tacticalAreas = battlefield.TacticalAreas;
-        var visualOcclusion = new VisualOcclusionPolicy(terrain, tacticalAreas);
+        var smokeScreens = new SmokeScreenSet();
+        var visualOcclusion = new VisualOcclusionPolicy(terrain, tacticalAreas, smokeScreens);
         var battlefieldIntelligence =
             new BattlefieldIntelligenceSystem(
                 intelligence,
@@ -668,6 +669,7 @@ public sealed class MatchRuntime : IDisposable
             suppression,
             automaticResupply,
             infantryCover,
+            new SmokeSystem(smokeScreens),
             formationMovement,
             cargoConvoys,
             navigation,

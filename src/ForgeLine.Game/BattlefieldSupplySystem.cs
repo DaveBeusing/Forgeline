@@ -524,7 +524,24 @@ public sealed class BattlefieldSupplySystem : ISimulationSystem
                             provider.Entity, recipient.Entity, context.Tick.Value, ResourceIds.Ammunition, actual);
                 }
             }
+
+            RefillSmoke(context, recipient, preferredProvider);
         }
+    }
+
+    // Smoke comes after fuel and ammunition, one charge at a time, from the ammunition of the provider.
+    private void RefillSmoke(SimulationContext context, in RecipientCandidate recipient, EntityId preferredProvider)
+    {
+        if (!context.Entities.TryGetComponent(recipient.Entity, out SmokeLauncher launcher) ||
+            launcher.Charges >= launcher.MaximumCharges || context.Tick < launcher.NextRefillTick ||
+            !TrySelectProvider(recipient, ResourceIds.Ammunition, preferredProvider, false, out ProviderCandidate provider) ||
+            _inventories.GetAvailableQuantity(provider.Provider.InventoryId, ResourceIds.Ammunition) < SmokeLauncher.AmmunitionPerCharge ||
+            !_inventories.Remove(provider.Provider.InventoryId, ResourceIds.Ammunition, SmokeLauncher.AmmunitionPerCharge).Succeeded) return;
+        context.Entities.SetComponent(recipient.Entity, launcher with
+        {
+            Charges = launcher.Charges + 1,
+            NextRefillTick = new(context.Tick.Value + SmokeLauncher.RefillTicks)
+        });
     }
 
     private bool TrySelectProvider(

@@ -83,6 +83,7 @@ public sealed class ArtilleryFireMissionSystem : ISimulationSystem
     private readonly List<EntityId> _impactCandidates = new();
     private readonly List<EntityId> _pendingRequestEntities = new();
     private readonly List<EntityId> _missionEntities = new();
+    private readonly List<(Vector3 Position, float Radius)> _smokeImpacts = [];
     private readonly List<ArtilleryMissionDebugEntry> _missionDebug = new();
     private readonly List<ArtilleryProjectileDebugEntry> _projectileDebug =
         new();
@@ -140,6 +141,8 @@ public sealed class ArtilleryFireMissionSystem : ISimulationSystem
         ResetTickMetrics();
 
         ProcessProjectiles(context);
+        foreach ((Vector3 position, float radius) in _smokeImpacts)
+            SmokeSystem.Create(context, position, radius, SmokeCloud.ShellDurationTicks);
         ResolvePendingRequests(context);
         ProcessMissions(context);
         UpdateMetrics(context);
@@ -259,7 +262,7 @@ public sealed class ArtilleryFireMissionSystem : ISimulationSystem
                     context.Tick,
                     informationTick,
                     acquisitionComplete,
-                    context.Tick));
+                    context.Tick) { Smoke = request.Smoke && definition.SmokeRadiusMeters > 0 });
 
             context.Entities.RemoveComponent<FireMissionRequest>(entity);
         }
@@ -393,7 +396,8 @@ public sealed class ArtilleryFireMissionSystem : ISimulationSystem
                 capability,
                 definition,
                 transform.Position,
-                dispersedTarget);
+                dispersedTarget,
+                state.Smoke);
 
             _combat.RecordShot(
                 entity,
@@ -434,6 +438,7 @@ public sealed class ArtilleryFireMissionSystem : ISimulationSystem
 
     private void ProcessProjectiles(SimulationContext context)
     {
+        _smokeImpacts.Clear();
         foreach (EntityId projectile in
                  context.Entities.Query<
                      IndirectFireProjectileState,
@@ -469,17 +474,25 @@ public sealed class ArtilleryFireMissionSystem : ISimulationSystem
                         HasImpacted = true
                     });
 
-                _combat.RecordImpact(
-                    state.Source,
-                    EntityId.Invalid,
-                    projectile,
-                    state.Weapon,
-                    state.TargetPosition);
+                if (state.SmokeRadiusMeters > 0)
+                {
+                    // No impact event, because that shows and sounds an explosion.
+                    _smokeImpacts.Add((state.TargetPosition, state.SmokeRadiusMeters));
+                }
+                else
+                {
+                    _combat.RecordImpact(
+                        state.Source,
+                        EntityId.Invalid,
+                        projectile,
+                        state.Weapon,
+                        state.TargetPosition);
 
-                QueueAreaDamage(
-                    context,
-                    projectile,
-                    state);
+                    QueueAreaDamage(
+                        context,
+                        projectile,
+                        state);
+                }
 
                 _combat.QueueProjectileRemoval(projectile);
                 _impactsThisTick++;
@@ -528,7 +541,8 @@ public sealed class ArtilleryFireMissionSystem : ISimulationSystem
         in ArtilleryCapability capability,
         ArtilleryWeaponDefinition definition,
         Vector3 launchPosition,
-        Vector3 targetPosition)
+        Vector3 targetPosition,
+        bool smoke)
     {
         float x =
             targetPosition.X -
@@ -597,7 +611,7 @@ public sealed class ArtilleryFireMissionSystem : ISimulationSystem
                 definition.ApexHeightMeters,
                 definition.AreaRadiusMeters,
                 definition.MinimumDamageFraction,
-                definition.Damage));
+                definition.Damage) { SmokeRadiusMeters = smoke ? definition.SmokeRadiusMeters : 0 });
 
         _combat.RecordProjectileSpawned(
             source,

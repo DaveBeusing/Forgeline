@@ -227,6 +227,9 @@ public sealed class UnitFactory
                     definition.ArmorProfileId));
         }
 
+        if (definition.SmokeCharges > 0)
+            _entities.AddComponent(entity, new SmokeLauncher(definition.SmokeCharges, definition.SmokeCharges, default));
+
         if (definition.HasDirectWeapon)
         {
             _entities.AddComponent(

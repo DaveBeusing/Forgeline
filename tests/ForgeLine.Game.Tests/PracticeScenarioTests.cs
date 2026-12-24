@@ -105,7 +105,7 @@ public sealed class PracticeScenarioTests
         Assert.Equal(save.StateSha256,MatchAuthoritativeSnapshot.Capture(copy).ComputeSha256());
         Assert.Equal(save.StateSha256,MatchAuthoritativeSnapshot.Capture(replay).ComputeSha256());
         Assert.Equal(Snapshot(r).CompletedAtTicks,Snapshot(copy).CompletedAtTicks);
-        Assert.Equal(22, MatchAuthoritativeSnapshot.CurrentSchemaVersion);
+        Assert.Equal(23, MatchAuthoritativeSnapshot.CurrentSchemaVersion);
     }
 
     [Fact]

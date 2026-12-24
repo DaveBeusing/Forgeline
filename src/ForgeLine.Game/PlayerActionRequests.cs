@@ -44,7 +44,8 @@ public enum PlayerActionRequestKind : byte
     BeginSuppressAreaTargeting = 34,
     SubmitSuppressArea = 35,
     UseCover = 36,
-    StayInPlace = 37
+    StayInPlace = 37,
+    LaunchSmoke = 38
 }
 
 public readonly record struct PlayerActionRequest(
@@ -80,6 +81,9 @@ public readonly record struct PlayerActionRequest(
     EntityId[]? ConvoyEscorts = null,
     EntityId ConvoyGroup = default)
 {
+    /// <summary>Retreat behind smoke, or a fire mission with smoke rounds.</summary>
+    public bool Smoke { get; init; }
+
     public ForgeLine.Combat.FirePolicy FirePolicy { get; init; }
     public static PlayerActionRequest SetFirePolicy(IReadOnlyCollection<EntityId> units, ForgeLine.Combat.FirePolicy policy) =>
         new(PlayerActionRequestKind.SetFirePolicy, BuildingId.None, default, RecipeId.None, UnitId.None,
@@ -361,6 +365,9 @@ public readonly record struct PlayerActionRequest(
         CreateTactical(
             PlayerActionRequestKind.BeginFireMissionTargeting,
             entities);
+
+    public static PlayerActionRequest LaunchSmoke(IReadOnlyList<EntityId> entities) =>
+        CreateTactical(PlayerActionRequestKind.LaunchSmoke, entities);
 
     public static PlayerActionRequest SetCoverUse(IReadOnlyList<EntityId> entities, bool useCover) =>
         CreateTactical(useCover ? PlayerActionRequestKind.UseCover : PlayerActionRequestKind.StayInPlace, entities);
