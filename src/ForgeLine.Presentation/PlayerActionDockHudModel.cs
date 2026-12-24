@@ -869,6 +869,16 @@ internal static class PlayerActionDockHudModel
                 "NO BUILD AREA",
             BuildingPlacementFailureReason.ResourceDepositRequired =>
                 "DEPOSIT REQUIRED",
+            BuildingPlacementFailureReason.LoadingCorridorUnavailable =>
+                "LOADING LANE BLOCKED",
+            BuildingPlacementFailureReason.GridAlignmentRequired =>
+                "OFF GRID",
+            BuildingPlacementFailureReason.ServiceLaneUnavailable =>
+                "TOO CLOSE TO A BUILDING",
+            BuildingPlacementFailureReason.FortificationLimitReached =>
+                "FIELD DEFENCE LIMIT REACHED",
+            BuildingPlacementFailureReason.TroopsRequired =>
+                "OWN TROOPS REQUIRED NEARBY",
             _ =>
                 "INVALID"
         };

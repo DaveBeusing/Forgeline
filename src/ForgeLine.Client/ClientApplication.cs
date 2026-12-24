@@ -1989,7 +1989,7 @@ internal sealed class ClientApplication
                     _settings.UiScale);
             PlacementContextFeedbackView placementFeedback = buildingPlacementController.IsActive && !simulationPaused && window.IsFocused
                 ? PlacementContextFeedback.Resolve(buildingPlacementController, currentSnapshot) : default;
-            bool placementValid = placementFeedback.State == PlacementContextState.Valid;
+            bool placementValid = placementFeedback.State is PlacementContextState.Valid or PlacementContextState.Warning;
             RtsCursorKind cursor =
                 minimapInteraction.PointerCaptured
                     ? minimapInteraction.View.Cursor
@@ -2629,6 +2629,9 @@ internal sealed class ClientApplication
                 placementInvalidColor);
         }
 
+        if (buildingPlacementController.IsDrawingLines)
+            BuildingConstructionDebugVisualization.DrawLine(gameplayDraw, buildingPlacementController.Line,
+                placementValidColor, new Vector4(1.0f, 0.72f, 0.18f, 1.0f), placementInvalidColor);
         buildingPlacementController.Templates.Draw(gameplayDraw);
         buildingPlacementController.Conveyor.Draw(gameplayDraw);
         ConveyorNetworkOverlay.Draw(gameplayDraw,renderWorld.CurrentSnapshot,selectionController.Selection.Entities,

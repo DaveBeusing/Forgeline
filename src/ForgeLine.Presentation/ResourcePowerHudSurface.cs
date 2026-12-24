@@ -702,25 +702,7 @@ internal sealed class ResourcePowerHudRenderer : IDisposable
         if (feedback.PlacementFailure !=
             BuildingPlacementFailureReason.None)
         {
-            return feedback.PlacementFailure switch
-            {
-                BuildingPlacementFailureReason.UnknownBuilding =>
-                    "UNKNOWN BUILDING",
-                BuildingPlacementFailureReason.TerrainUnavailable =>
-                    "NO TERRAIN",
-                BuildingPlacementFailureReason.OutsideWorldBounds =>
-                    "OUT OF BOUNDS",
-                BuildingPlacementFailureReason.SlopeTooSteep =>
-                    "SLOPE",
-                BuildingPlacementFailureReason.Obstructed =>
-                    "OBSTRUCTED",
-                BuildingPlacementFailureReason.OutsideBuildableArea =>
-                    "NO BUILD AREA",
-                BuildingPlacementFailureReason.ResourceDepositRequired =>
-                    "DEPOSIT REQUIRED",
-                _ =>
-                    "PLACEMENT"
-            };
+            return PlayerActionDockHudModel.ResolvePlacementFailureLabel(feedback.PlacementFailure);
         }
 
         if (feedback.BuildRejection !=

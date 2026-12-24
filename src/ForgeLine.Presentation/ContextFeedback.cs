@@ -3,7 +3,7 @@ using ForgeLine.Simulation;
 
 namespace ForgeLine.Presentation;
 
-public enum PlacementContextState : byte { None, Pending, Stale, Invalid, Valid, MissingMaterials }
+public enum PlacementContextState : byte { None, Pending, Stale, Invalid, Valid, MissingMaterials, Warning }
 
 public readonly record struct PlacementContextFeedbackView(
     PlacementContextState State, string Title, string Reason, string Hint,
@@ -21,6 +21,11 @@ public static class PlacementContextFeedback
         ArgumentNullException.ThrowIfNull(controller);
         if (controller.Templates.IsActive) return controller.Templates.Context(snapshot);
         if (controller.Conveyor.IsActive) return controller.Conveyor.Context(snapshot);
+        if (controller.IsDrawingLines)
+        {
+            var line = controller.Line.Context(controller.ActiveBuilding, snapshot);
+            return line with { Hint = controller.Bindings.Text(line.Hint) };
+        }
         if (controller.AwaitingResult)
             return new(PlacementContextState.Pending, "BUILDING PLACEMENT", "BUILD REQUEST PENDING",
                 "WAIT FOR THE AUTHORITATIVE RESULT", SessionId: snapshot?.SessionId ?? default, Tick: snapshot?.Tick ?? default);
@@ -45,14 +50,19 @@ public static class PlacementContextFeedback
         return view with { SessionId = snapshot?.SessionId ?? default, Tick = snapshot?.Tick ?? default, PortInformation = ports };
     }
 
+    internal static PlayerConstructionActionReadModel? FindAction(BuildingId building, PresentationSnapshot? snapshot)
+    {
+        if (snapshot?.PlayerActions is { } actions && actions.SessionId == snapshot.SessionId && actions.Tick == snapshot.Tick)
+            for (int i = 0; i < actions.Construction.Count; i++)
+                if (actions.Construction[i].BuildingId == building) return actions.Construction[i];
+        return null;
+    }
+
     private static PlacementContextFeedbackView ResolveCore(BuildingId building, PlacementPreviewFreshness freshness,
         BuildingPlacementPreview? preview, PresentationSnapshot? snapshot)
     {
         if (!building.IsSpecified) return default;
-        PlayerConstructionActionReadModel? action = null;
-        if (snapshot?.PlayerActions is { } actions && actions.SessionId == snapshot.SessionId && actions.Tick == snapshot.Tick)
-            for (int i = 0; i < actions.Construction.Count; i++)
-                if (actions.Construction[i].BuildingId == building) { action = actions.Construction[i]; break; }
+        PlayerConstructionActionReadModel? action = FindAction(building, snapshot);
         string title = action?.DisplayName ?? "BUILDING PLACEMENT";
         if (freshness == PlacementPreviewFreshness.Stale)
             return new(PlacementContextState.Stale, title, "STALE PREVIEW", "WAIT FOR THE CURRENT LOCATION CHECK");

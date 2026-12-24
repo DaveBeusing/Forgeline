@@ -1058,6 +1058,8 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
             return null;
         }
 
+        if (request.LineEnd is { } lineEnd) return CaptureLinePreview(context, request, lineEnd);
+
         BuildingPlacementPreview preview =
             _extraction.Scenario.Services.BuildingPlacement.CreatePreview(
                 context.Entities,
@@ -1084,6 +1086,30 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
             request.RequestId,
             context.Tick,
             preview);
+    }
+
+    // Which ground stays connected changes slowly and costs a search over the whole map.
+    private const ulong RouteCheckIntervalTicks = 20;
+    private readonly FortificationRouteCheck _routeCheck = new();
+    private FortificationRouteImpact _routeImpact;
+    private ulong _routeImpactRequest;
+    private ulong _routeImpactTick;
+
+    private BuildingPlacementPreviewReadModel CaptureLinePreview(
+        SimulationContext context, in BuildingPlacementPreviewRequest request, Vector3 end)
+    {
+        MatchRuntime scenario = _extraction!.Scenario;
+        IReadOnlyList<BuildingPlacementPreview> line = scenario.Services.BuildingPlacement.CreateLinePreview(
+            context.Entities, request.Issuer, request.BuildingId, request.RequestedPosition, end, request.Orientation);
+        if (_routeImpactRequest != request.RequestId || context.Tick.Value < _routeImpactTick ||
+            context.Tick.Value >= _routeImpactTick + RouteCheckIntervalTicks)
+        {
+            _routeImpact = _routeCheck.Evaluate(context.Entities, request.Issuer, scenario.GetBase(request.Issuer).CommandCore,
+                scenario.Services.Navigation.World.Grid, scenario.Logistics, line, scenario.Services.BuildingDefinitions[request.BuildingId]);
+            _routeImpactRequest = request.RequestId;
+            _routeImpactTick = context.Tick.Value;
+        }
+        return new(request.RequestId, context.Tick, line[0], line, _routeImpact);
     }
 
     private BuildingConstructionDebugSnapshot? CaptureConstruction(

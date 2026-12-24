@@ -47,10 +47,16 @@ public sealed class RtsBuildingPlacementController
 
     public RtsConveyorConstructionController Conveyor { get; } = new();
 
+    /// <summary>Draws trenches, walls and weapon positions. Active while one of them is selected.</summary>
+    public RtsFortificationLineController Line { get; }
+
+    public bool IsDrawingLines => !Templates.IsActive && !Conveyor.IsActive &&
+        BuildingDefinitions.TryGet(ActiveBuilding, out BuildingDefinition? definition) && definition.Fortification != FortificationKind.None;
+
     public GameplayBindingRegistry Bindings => _bindings;
     public bool AwaitingResult => _awaitingResult || Templates.AwaitingResult;
     public string InteractionHint => Templates.IsActive ? Templates.Hint : Conveyor.IsActive ? Conveyor.Hint : _awaitingResult ? "BUILD REQUEST PENDING" :
-        IsActive ? _placementHint : string.Empty;
+        IsDrawingLines ? "HOLD LEFT AND DRAG A LINE / Q LEFT / E RIGHT / ESC CANCEL" : IsActive ? _placementHint : string.Empty;
 
     public RtsBuildingPlacementController(PlayerId issuer, GameplayBindingRegistry? bindings = null)
     {
@@ -61,6 +67,7 @@ public sealed class RtsBuildingPlacementController
 
         _issuer = issuer;
         _bindings = bindings ?? GameplayBindingRegistry.Default;
+        Line = new(issuer);
         _placementHint = $"GRID 4 M / SHIFT + CLICK REPEAT AFTER ACCEPTANCE / Q LEFT / E RIGHT / ESC CANCEL";
         _selectionKeys.Clear();
         for (int i = (int)GameplayAction.CorePlacement; i <= (int)GameplayAction.SmelterPlacement; i++)
@@ -80,7 +87,7 @@ public sealed class RtsBuildingPlacementController
 
     public bool IsActive => ActiveBuilding.IsSpecified || Conveyor.IsActive || Templates.IsActive;
     public Vector3? GridCenter => Templates.IsActive ? Templates.GridCenter : Conveyor.IsActive ? Conveyor.GridCenter :
-        IsActive && _hasPreviewRequest ? _requestedPosition : null;
+        IsDrawingLines ? Line.End : IsActive && _hasPreviewRequest ? _requestedPosition : null;
 
     public void Update(
         InputState input,
@@ -120,10 +127,12 @@ public sealed class RtsBuildingPlacementController
         if (snapshot?.SessionId is { IsSpecified: true } currentSession) _session = currentSession;
         bool displayChanged = _width != 0 && (_width != viewportWidth || _height != viewportHeight || _displayScale != displayScale);
         _width = viewportWidth; _height = viewportHeight; _displayScale = displayScale;
+        if (sessionChanged) Line.ForgetRequests();
         if (sessionChanged || displayChanged || input.FocusLostThisFrame || snapshot?.PlayerExperience?.IsMatchComplete == true)
         {
             Cancel(interaction);
             _leftWasDown = input.IsMouseButtonDown(PlatformMouseButton.Left);
+            Line.HoldButton(_leftWasDown);
             _rotateWasDown = input.IsKeyDown(_bindings.Key(GameplayAction.RotatePlacement));
             foreach (var key in _selectionKeys.Keys) _selectionKeys[key] = input.IsKeyDown(key);
             return;
@@ -181,7 +190,9 @@ public sealed class RtsBuildingPlacementController
         if (escapeDown &&
             !_escapeWasDown)
         {
-            Cancel(interaction);
+            // The first press drops the line, the next one puts the tool away.
+            if (Line.IsDrawing) Line.Cancel(interaction);
+            else Cancel(interaction);
         }
 
         _escapeWasDown = escapeDown;
@@ -196,6 +207,16 @@ public sealed class RtsBuildingPlacementController
             Preview = null;
             PreviewFreshness = PlacementPreviewFreshness.Unavailable;
             ResetPreviewRequest(interaction);
+            Line.Cancel(interaction);
+            Line.HoldButton(leftDown);
+            _leftWasDown = leftDown;
+            return;
+        }
+
+        if (Line.IsDrawing && input.TryGetMousePressPosition(PlatformMouseButton.Right, out _))
+        {
+            Line.Cancel(interaction);
+            Line.HoldButton(leftDown);
             _leftWasDown = leftDown;
             return;
         }
@@ -209,6 +230,18 @@ public sealed class RtsBuildingPlacementController
 
         if (_awaitingResult)
         { _leftWasDown = leftDown; return; }
+
+        if (IsDrawingLines)
+        {
+            Preview = null;
+            PreviewFreshness = PlacementPreviewFreshness.Unavailable;
+            Vector3? pointer = input.HasPointerPosition && TryResolveGround(camera, terrain, input.PointerPosition,
+                viewportWidth, viewportHeight, out Vector3 ground) ? ground : null;
+            Line.Update(input, BuildingDefinitions[ActiveBuilding], Orientation, pointer, snapshot, interaction);
+            _leftWasDown = leftDown;
+            return;
+        }
+        Line.HoldButton(leftDown);
 
         if (!IsActive ||
             !input.HasPointerPosition ||
@@ -271,6 +304,7 @@ public sealed class RtsBuildingPlacementController
         ArgumentNullException.ThrowIfNull(interaction);
 
         Templates.Cancel(interaction);
+        Line.Cancel(interaction);
         Conveyor.Cancel(interaction);
         ActiveBuilding = BuildingId.None;
         Preview = null;
@@ -307,6 +341,7 @@ public sealed class RtsBuildingPlacementController
             return;
         }
         ActiveBuilding = buildingId;
+        Line.Reset();
         Orientation = _rememberedBuilding == buildingId ? _rememberedOrientation : BuildingOrientation.North;
         _rememberedBuilding = buildingId;
         _rememberedOrientation = Orientation;
@@ -365,7 +400,7 @@ public sealed class RtsBuildingPlacementController
     public bool TryTakePlacementRequest(
         out BuildingPlacementRequest request)
     {
-        if (Templates.TryTakeBuilding(out request)) return true;
+        if (Templates.TryTakeBuilding(out request) || Line.TryTake(out request)) return true;
         if (_pendingRequest is null)
         {
             request = default;
@@ -447,6 +482,7 @@ public sealed class RtsBuildingPlacementController
     {
         _hasPreviewRequest = false;
         _previewRequestId = 0;
+        Line.Reset();
         interaction.ClearPlacementPreview();
     }
 
@@ -502,6 +538,14 @@ public sealed class RtsBuildingPlacementController
 
         _selectionKeys[key] =
             down;
+    }
+
+    private static bool TryResolveGround(RtsCamera camera, ITerrainQuery terrain, Vector2 pointer, int width, int height, out Vector3 ground)
+    {
+        if (!camera.TryScreenPointToWorldOnHorizontalPlane(pointer, camera.GroundHeight, width, height, out ground) ||
+            !terrain.TrySampleHeight(ground.X, ground.Z, out float elevation)) return false;
+        ground.Y = elevation;
+        return true;
     }
 
     private static bool TryResolveWorldTarget(

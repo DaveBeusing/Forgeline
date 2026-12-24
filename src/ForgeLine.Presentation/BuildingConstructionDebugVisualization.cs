@@ -9,7 +9,8 @@ public static class BuildingConstructionDebugVisualization
         DebugDraw debugDraw,
         in BuildingPlacementPreview preview,
         Vector4 validColor,
-        Vector4 invalidColor)
+        Vector4 invalidColor,
+        bool label = true)
     {
         ArgumentNullException.ThrowIfNull(debugDraw);
 
@@ -59,6 +60,8 @@ public static class BuildingConstructionDebugVisualization
                 invalidColor);
         }
 
+        if (!label) return;
+
         string state = preview.IsValid
             ? "VALID"
             : preview.Failure.ToString();
@@ -68,6 +71,26 @@ public static class BuildingConstructionDebugVisualization
             new Vector3(0.0f, preview.Bounds.Extents.Y + 2.0f, 0.0f),
             $"{preview.DisplayName} [{state}]",
             color);
+    }
+
+    /// <summary>Draws every segment of a planned line. A warning is written at its end.</summary>
+    public static void DrawLine(
+        DebugDraw debugDraw,
+        RtsFortificationLineController line,
+        Vector4 validColor,
+        Vector4 warningColor,
+        Vector4 invalidColor)
+    {
+        ArgumentNullException.ThrowIfNull(debugDraw);
+        ArgumentNullException.ThrowIfNull(line);
+        if (line.Segments.Count == 0) return;
+
+        Vector4 color = line.Impact.HasWarning ? warningColor : validColor;
+        foreach (BuildingPlacementPreview segment in line.Segments)
+            DrawPreview(debugDraw, segment, color, invalidColor, label: false);
+        if (line.Impact.HasWarning)
+            debugDraw.Label(line.Segments[^1].Bounds.Center + new Vector3(0, line.Segments[^1].Bounds.Extents.Y + 2, 0),
+                RtsFortificationLineController.Warning(line.Impact), warningColor);
     }
 
     public static void DrawConstructionSites(

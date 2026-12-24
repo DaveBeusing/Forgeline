@@ -24,12 +24,15 @@ public readonly record struct BuildingPlacementPreviewRequest(
     PlayerId Issuer,
     BuildingId BuildingId,
     Vector3 RequestedPosition,
-    BuildingOrientation Orientation);
+    BuildingOrientation Orientation,
+    Vector3? LineEnd = null);
 
 public readonly record struct BuildingPlacementPreviewReadModel(
     ulong RequestId,
     SimulationTick CompletedTick,
-    BuildingPlacementPreview Preview);
+    BuildingPlacementPreview Preview,
+    IReadOnlyList<BuildingPlacementPreview>? Line = null,
+    FortificationRouteImpact RouteImpact = default);
 
 internal readonly record struct PresentationInteractionRequestSnapshot(
     IReadOnlyList<EntityId> SelectedEntities,
@@ -121,7 +124,8 @@ public sealed class PresentationInteractionState
         PlayerId issuer,
         BuildingId buildingId,
         Vector3 requestedPosition,
-        BuildingOrientation orientation)
+        BuildingOrientation orientation,
+        Vector3? lineEnd = null)
     {
         if (!issuer.IsSpecified)
         {
@@ -138,6 +142,11 @@ public sealed class PresentationInteractionState
             !float.IsFinite(requestedPosition.Z))
         {
             throw new ArgumentOutOfRangeException(nameof(requestedPosition));
+        }
+
+        if (lineEnd is { } end && !(float.IsFinite(end.X) && float.IsFinite(end.Y) && float.IsFinite(end.Z)))
+        {
+            throw new ArgumentOutOfRangeException(nameof(lineEnd));
         }
 
         if (!Enum.IsDefined(orientation))
@@ -161,7 +170,8 @@ public sealed class PresentationInteractionState
                     issuer,
                     buildingId,
                     requestedPosition,
-                    orientation);
+                    orientation,
+                    lineEnd);
             _revision++;
 
             return requestId;
