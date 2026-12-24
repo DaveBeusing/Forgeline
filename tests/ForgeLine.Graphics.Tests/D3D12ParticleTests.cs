@@ -111,5 +111,7 @@ public sealed class D3D12ParticleTests
         Assert.Throws<ArgumentException>(()=>new GraphicsPipelineDescription(vs,ps) { SceneDepthReceiver=true,AlphaBlendEnabled=true,DepthEnabled=true }.Validate());
         Assert.Throws<ArgumentException>(()=>new GraphicsPipelineDescription(vs,ps) { SceneDepthReceiver=true,AlphaBlendEnabled=true,VertexRootConstantCount=64 }.Validate());
         Assert.Throws<NotSupportedException>(()=>new GraphicsPipelineDescription(vs,ps) { AlphaBlendEnabled=true,TargetFormat=GraphicsFrameTargetFormat.Rgba16Float }.Validate());
+        Assert.Throws<ArgumentException>(()=>new GraphicsPipelineDescription(vs,ps) { DepthTest=GraphicsDepthTest.HiddenReadOnly }.Validate());
+        new GraphicsPipelineDescription(vs,ps) { DepthEnabled=true,DepthTest=GraphicsDepthTest.HiddenReadOnly,TargetFormat=GraphicsFrameTargetFormat.Rgba16Float }.Validate();
     }
 }

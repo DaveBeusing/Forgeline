@@ -65,7 +65,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         IGraphicsDevice graphics,
         RuntimeAssetCatalog? runtimeAssets = null,
         SceneLightingSettings? lighting = null, float lodDiameterScale = 1, TextureDetailQuality textureDetail = TextureDetailQuality.Full,
-        bool vegetationMotion = true, WorldEnvironmentSettings? environment = null, VegetationRenderSettings? vegetation = null, bool clusterCulling = true)
+        bool vegetationMotion = true, WorldEnvironmentSettings? environment = null, VegetationRenderSettings? vegetation = null, bool clusterCulling = true, bool unitHighlights = false)
     {
         ArgumentNullException.ThrowIfNull(graphics);
 
@@ -91,6 +91,11 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         {
             _pipeline = InstanceMaterialPipeline.CreatePipeline(graphics, appearance);
             if (graphics.DirectionalShadows.Enabled) _shadowPipeline = DirectionalShadowCasterPipeline.Create(graphics, true);
+            if (unitHighlights)
+            {
+                _silhouettePipeline = UnitHighlightPipeline.Create(graphics, hiddenOnly: true);
+                _outlinePipeline = UnitHighlightPipeline.Create(graphics, hiddenOnly: false);
+            }
             _runtimeAssets =
                 runtimeAssets is null
                     ? null
@@ -162,6 +167,8 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         _runtimeAssets?.Dispose();
             _pipeline?.Dispose();
             _shadowPipeline?.Dispose();
+            _silhouettePipeline?.Dispose();
+            _outlinePipeline?.Dispose();
             throw;
         }
     }
@@ -250,9 +257,10 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         if (world.CurrentSnapshot?.ChunkDecorations is not null)
             (_decorations ?? throw new InvalidOperationException("Prepare decoration before recording.")).Validate(context, camera, world);
         _runtimeAssets?.BeginRecord();
+        _decorationsRecorded = false;
         try { RenderCore(context, camera, world, alpha, presentationSeconds: presentationSeconds, particles: particles); }
         finally { _runtimeAssets?.EndRecord(); }
-        if (world.CurrentSnapshot?.ChunkDecorations is not null)
+        if (world.CurrentSnapshot?.ChunkDecorations is not null && !_decorationsRecorded)
             (_decorations ?? throw new InvalidOperationException("Prepare decoration before recording.")).Render(context, camera, world, presentationSeconds);
         if (_contentEvidence is not null) RecordMainContentEvidence(context);
     }
@@ -295,6 +303,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
             throw new ArgumentOutOfRangeException(nameof(presentationSeconds));
 
         if (!preparing) { _skinContextFrame = context!.FrameIndex; _skinContextShadow = shadowProjection.HasValue; }
+        bool highlighting = HighlightsRecorded(preparing || shadowProjection.HasValue);
         _snapshotIndexBytes = world.IndexRetainedBytes;
         if (!_vegetationMotion) presentationSeconds = null;
 
@@ -725,6 +734,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
 
                 _skinDetail = MechanicalDetailWeight(projectedDiameter, 90, _lodDiameterScale);
                 float motionWeight = MechanicalDetailWeight(projectedDiameter, hasBuildingDefinition ? 150 : 90, _lodDiameterScale);
+                if (highlighting) BeginHighlight(instance, viewportWidth, viewportHeight);
                 if (!preparing) AddMechanicalBatches(instance, worldMatrix, color, usesRuntimeMesh, runtimeMesh,
                     runtimeMeshId, usesRuntimeMaterial, runtimeMaterial, motionWeight);
                 if (hasUnitDefinition &&
@@ -850,6 +860,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
             0;
         int fallbackMeshInstances =
             0;
+        int highlightInstances = 0;
 
         for (int batchIndex = 0;
              batchIndex < _activeBatchCount;
@@ -864,6 +875,11 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
                 checked(
                     submittedInstances +
                     batchInstanceCount);
+            if (batch.Kind is InstanceBatchKind.Silhouette or InstanceBatchKind.Outline)
+            {
+                highlightInstances += batchInstanceCount;
+                continue;
+            }
 
             if (batch.UsesRuntimeMesh)
             {
@@ -941,21 +957,36 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         constants[30] = 0; constants[31] = 0;
         constants[32] = camera.Position.X; constants[33] = camera.Position.Y; constants[34] = camera.Position.Z;
 
-        int draws = 0;
+        Span<float> highlightConstants = stackalloc float[UnitHighlightPipeline.RootConstantCount];
+        constants[..16].CopyTo(highlightConstants);
+        constants.Slice(32, 3).CopyTo(highlightConstants[16..]);
+        highlightConstants[19] = 0;
+
+        int draws = 0, highlightDraws = 0;
         int shadowSubmitted = 0, pipelineBindings = 0, textureBindings = 0;
         IGraphicsPipeline? boundPipeline = null;
         AssetId boundMaterial = default;
         bool materialBound = false;
 
-        for (int batchIndex = 0;
-             batchIndex < _activeBatchCount;
-             batchIndex++)
+        // Highlights compare against the finished world without units, so that a unit never hides itself or
+        // another unit. Units then cover the inner part of their outlines.
+        int stages = highlighting ? HighlightStages.Length * _activeBatchCount : _activeBatchCount;
+        for (int step = 0; step < stages; step++)
         {
+            int batchIndex = step % _activeBatchCount;
+            InstanceBatchKind stage = highlighting ? HighlightStages[step / _activeBatchCount] : InstanceBatchKind.World;
+            if (highlighting && batchIndex == 0 && stage == InstanceBatchKind.Silhouette)
+            {
+                RecordDecorationsBeforeHighlights(context, camera, world, presentationSeconds);
+                boundPipeline = null;
+            }
             InstanceBatch batch =
                 batches[batchIndex];
-            if (batch.Instances.Count == 0) continue;
+            if (batch.Instances.Count == 0 || highlighting && batch.Kind != stage) continue;
 
             IGraphicsPipeline pipeline =
+                batch.Kind == InstanceBatchKind.Silhouette ? _silhouettePipeline! :
+                batch.Kind == InstanceBatchKind.Outline ? _outlinePipeline! :
                 shadowProjection.HasValue ? _shadowPipeline ?? throw new NotSupportedException("Object shadows were not configured at construction.") : batch.UsesRuntimeMaterial
                     ? _texturedPipeline ??
                       throw new InvalidOperationException(
@@ -964,7 +995,8 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
             if (!ReferenceEquals(boundPipeline, pipeline))
             {
                 context.SetPipeline(pipeline);
-                context.SetVertexConstants(shadowProjection.HasValue ? constants[..16] : constants);
+                context.SetVertexConstants(shadowProjection.HasValue ? constants[..16] :
+                    batch.Kind is InstanceBatchKind.Silhouette or InstanceBatchKind.Outline ? highlightConstants : constants);
                 boundPipeline = pipeline; pipelineBindings++; materialBound = false;
             }
 
@@ -1021,6 +1053,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
                 drawInstances,
                 startIndex: batch.UsesRuntimeMesh ? batch.RuntimeMesh.FirstIndex : 0);
             shadowSubmitted += drawInstances;
+            if (batch.Kind is InstanceBatchKind.Silhouette or InstanceBatchKind.Outline) highlightDraws++;
             draws++;
         }
 
@@ -1031,12 +1064,12 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
                 world.InstanceCount,
                 visible,
                 world.InstanceCount - visible,
-                draws,
+                draws - highlightDraws,
                 highLod,
                 reducedLod,
                 runtimeMeshInstances,
                 texturedRuntimeMeshInstances,
-                fallbackMeshInstances) { Lod1Instances = lod1Instances, Lod2Instances = lod2Instances,
+                fallbackMeshInstances) { HighlightInstances = highlightInstances, HighlightDrawCalls = highlightDraws, Lod1Instances = lod1Instances, Lod2Instances = lod2Instances,
                     AnimatedVegetationInstances = animatedVegetation, VisibleVegetationInstances = visibleVegetation, ResourceDeposits = ResourceDiagnostics, SkippedDecalResources = skippedDecalResources, ClusterTests = clusterTests, RejectedClusters = rejectedClusters, ClusterCulledInstances = clusterCulled, InstanceBoundsTests = instanceTests };
     }
 
@@ -1088,6 +1121,8 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         _texturedPipeline?.Dispose();
         _pipeline.Dispose();
         _shadowPipeline?.Dispose();
+        _silhouettePipeline?.Dispose();
+        _outlinePipeline?.Dispose();
         _disposed = true;
     }
 
@@ -1126,11 +1161,13 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         bool usesRuntimeMesh,
         RuntimeMeshBuffers runtimeMesh,
         bool usesRuntimeMaterial,
-        RuntimeMaterialResources runtimeMaterial)
+        RuntimeMaterialResources runtimeMaterial,
+        InstanceBatchKind kind = InstanceBatchKind.World)
     {
         if (_activeBatchCount == _batches.Count)
             _batches.Add(new InstanceBatch());
         InstanceBatch batch = _batches[_activeBatchCount++];
+        batch.Kind = kind;
         batch.UsesRuntimeMesh = usesRuntimeMesh;
         batch.RuntimeMesh = runtimeMesh;
         batch.UsesRuntimeMaterial = usesRuntimeMaterial;
@@ -1232,15 +1269,16 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
                 IndexCount = parts[geometryPart].Part.IndexCount
             } : mesh;
             var key = new InstanceBatchKey(usesMesh, meshId, usesMaterial,
-                usesMaterial ? material.MaterialId : default, geometryPart);
+                usesMaterial ? material.MaterialId : default, geometryPart, _batchKind);
             if (!_batchLookup.TryGetValue(key, out InstanceBatch? batch))
             {
-                batch = RentBatch(usesMesh, slice, usesMaterial, material);
+                batch = RentBatch(usesMesh, slice, usesMaterial, material, _batchKind);
                 _batchLookup.Add(key, batch);
             }
             if (_collectRootIndices) batch.RootIndices.Add(_renderRootIndex);
-            batch.Instances.Add(CreateInstanceRenderData(articulated ? Matrix4x4.CreateTranslation(parts[i].GeometryOffset) * transforms[i] : world,
-                color, usesMaterial, material));
+            Matrix4x4 partWorld = articulated ? Matrix4x4.CreateTranslation(parts[i].GeometryOffset) * transforms[i] : world;
+            batch.Instances.Add(CreateInstanceRenderData(partWorld, color, usesMaterial, material));
+            AddHighlights(usesMesh, slice, meshId, geometryPart, partWorld);
         }
     }
     private static bool Finite(Vector3 value) => float.IsFinite(value.X) && float.IsFinite(value.Y) && float.IsFinite(value.Z);
@@ -1420,10 +1458,13 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         AssetId RuntimeMeshId,
         bool UsesRuntimeMaterial,
         AssetId RuntimeMaterialId,
-        int PartIndex = -1);
+        int PartIndex = -1,
+        InstanceBatchKind Kind = InstanceBatchKind.World);
 
     private sealed class InstanceBatch
     {
+        public InstanceBatchKind Kind { get; set; }
+
         public bool UsesRuntimeMesh { get; set; }
 
         public RuntimeMeshBuffers RuntimeMesh { get; set; }
@@ -1440,6 +1481,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         public void Reset()
         {
             Instances.Clear(); RootIndices.Clear();
+            Kind = InstanceBatchKind.World;
             UsesRuntimeMesh = false;
             RuntimeMesh = default;
             UsesRuntimeMaterial = false;

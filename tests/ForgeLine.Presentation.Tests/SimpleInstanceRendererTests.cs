@@ -577,6 +577,61 @@ public sealed class SimpleInstanceRendererTests : IDisposable
             Assert.True(optimized.LastDiagnostics.InstanceBoundsTests < reference.LastDiagnostics.InstanceBoundsTests);
         }
     }
+
+    [Fact]
+    public void HighlightsAreDrawnBetweenTheWorldAndTheUnits()
+    {
+        _graphics.CaptureUploads = true;
+        var camera = new RtsCamera();
+        var player = new PlayerId(1);
+        RenderInstance wall = Instance(new(1, 1), camera.Target, new Vector3(9));
+        RenderInstance own = Unit(2, player), other = Unit(3, player), enemy = Unit(4, new PlayerId(2));
+        RenderInstance wreck = Unit(5, player) with
+        { UnitFeature = new(UnitIds.MainBattleTank, UnitPresentationDamageState.Wreck) };
+        var buffer = new PresentationSnapshotBuffer();
+        buffer.Publish(new(new SimulationTick(1), TimeSpan.FromMilliseconds(50), 5, [own, wall, other, enemy, wreck]));
+        var world = new RenderWorld();
+        Assert.True(world.Update(buffer));
+        using var renderer = new SimpleInstanceRenderer(_graphics, unitHighlights: true);
+
+        // Nothing is configured, so that the frame equals one without the feature.
+        var context = new FakeGraphicsCommandContext { RecordDraws = true };
+        renderer.Render(context, camera, world, 1);
+        Assert.Equal(1, context.IndexedDrawCalls);
+        Assert.Equal(0, renderer.LastDiagnostics.HighlightInstances);
+
+        renderer.ConfigureHighlights(new(player, Selected: [own.Entity]), new TacticalDisplaySettings(), 1);
+        context = new FakeGraphicsCommandContext { RecordDraws = true };
+        renderer.Render(context, camera, world, 1);
+        // Wall, three silhouettes, eight outline copies, then all units and the wreck.
+        Assert.Equal([1, 3, 8, 4], context.InstanceCounts);
+        Assert.Equal([GraphicsDepthTest.Visible, GraphicsDepthTest.HiddenReadOnly, GraphicsDepthTest.VisibleReadOnly, GraphicsDepthTest.Visible],
+            context.DepthTests);
+        Assert.Equal(11, renderer.LastDiagnostics.HighlightInstances);
+        Assert.Equal(2, renderer.LastDiagnostics.HighlightDrawCalls);
+        Assert.Equal(2, renderer.LastDiagnostics.DrawCalls);
+        Assert.Equal(5, renderer.LastDiagnostics.VisibleInstances);
+        Assert.Equal(5, renderer.SubmissionMetrics.SubmittedInstances);
+
+        renderer.ConfigureHighlights(new(player, Selected: [own.Entity]),
+            new TacticalDisplaySettings { UnitHighlights = UnitHighlightMode.SelectedOnly }, 1);
+        context = new FakeGraphicsCommandContext { RecordDraws = true };
+        renderer.Render(context, camera, world, 1);
+        Assert.Equal([1, 1, 8, 4], context.InstanceCounts);
+
+        renderer.ConfigureHighlights(new(player, Selected: [own.Entity]),
+            new TacticalDisplaySettings { UnitHighlights = UnitHighlightMode.Off }, 1);
+        context = new FakeGraphicsCommandContext { RecordDraws = true };
+        renderer.Render(context, camera, world, 1);
+        Assert.Equal([5], context.InstanceCounts);
+
+        RenderInstance Unit(uint index, PlayerId owner) => Instance(new(index, 1), camera.Target + new Vector3(index * 6, 0, 0), new Vector3(4)) with
+        {
+            Selectable = new(owner, ControllableEntityCategory.Unit),
+            UnitFeature = new(UnitIds.MainBattleTank, UnitPresentationDamageState.Intact)
+        };
+    }
+
     private static RenderInstance Instance(
         EntityId entity,
         Vector3 position,
@@ -701,6 +756,13 @@ public sealed class SimpleInstanceRendererTests : IDisposable
 
         public int LastInstanceCount { get; private set; }
 
+        // Off by default: a growing list would count as renderer allocation.
+        public bool RecordDraws { get; init; }
+
+        public List<int> InstanceCounts { get; } = [];
+
+        public List<GraphicsDepthTest> DepthTests { get; } = [];
+
         public void SetViewport(
             float x,
             float y,
@@ -719,6 +781,7 @@ public sealed class SimpleInstanceRendererTests : IDisposable
 
         public void SetPipeline(IGraphicsPipeline pipeline)
         {
+            if (RecordDraws) DepthTests.Add(((FakeGraphicsPipeline)pipeline).Description.DepthTest);
         }
 
         public void SetVertexBuffer(
@@ -765,6 +828,7 @@ public sealed class SimpleInstanceRendererTests : IDisposable
             IndexedDrawCalls++;
             LastInstanceCount =
                 instanceCount;
+            if (RecordDraws) InstanceCounts.Add(instanceCount);
         }
     }
 }

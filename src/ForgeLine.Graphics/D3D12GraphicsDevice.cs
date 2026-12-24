@@ -540,6 +540,13 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
                 depth.DepthFunc = ComparisonFunction.Always;
                 pipelineStateDescription.DepthStencilState = depth;
             }
+            if (description.DepthTest != GraphicsDepthTest.Visible)
+            {
+                var depth = DepthStencilDescription.Default;
+                depth.DepthWriteMask = DepthWriteMask.Zero;
+                if (description.DepthTest == GraphicsDepthTest.HiddenReadOnly) depth.DepthFunc = ComparisonFunction.Greater;
+                pipelineStateDescription.DepthStencilState = depth;
+            }
             if (description.SceneDepthReceiver)
             {
                 // A blended scene pixel must not retain the negative clear/debug
