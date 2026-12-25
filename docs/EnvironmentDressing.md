@@ -72,6 +72,12 @@ scrub uses two crowns and grass uses intersecting double-sided blades. High and
 reduced meshes retain Y=0..1 and a bounded horizontal envelope. Triangle counts
 are conifer 80/48, scrub 40/24 and grass 12/6. No third-party material is added.
 
+Grass and scrub normals point mostly up, so these low plants are lit like the ground around
+them. With the normals of their steep sides they turned almost black away from the sun and
+looked like holes in the ground from normal distance:
+[before and after](evidence/terrain-patches/low-plants.jpg). The staged Blender copies in
+`assets/staged/vegetation` still have the old normals; correct them before promoting those.
+
 Production extraction and reference fixtures put rooted vegetation at ground
 height without mutating legacy simulation transforms. Centered props retain
 half-height placement and decals retain their small ground offset. The fixture
