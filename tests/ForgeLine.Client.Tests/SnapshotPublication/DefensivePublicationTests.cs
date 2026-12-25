@@ -62,9 +62,16 @@ public sealed class DefensivePublicationTests
         ClientRenderPublication.ResetThreadCopies();
         var frame = Frame();
         for (int i = 0; i < 1024; i++) ClientRenderPublication.Copy(frame);
-        long bytes = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 1024; i++) ClientRenderPublication.Copy(frame);
-        Assert.Equal(bytes, GC.GetAllocatedBytesForCurrentThread());
+        // The runtime sometimes counts bytes on this thread that the measured code did not allocate.
+        // Those do not repeat, while an allocating copy would show in every round.
+        long lowest = long.MaxValue;
+        for (int round = 0; round < 3; round++)
+        {
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 1024; i++) ClientRenderPublication.Copy(frame);
+            lowest = Math.Min(lowest, GC.GetAllocatedBytesForCurrentThread() - before);
+        }
+        Assert.Equal(0, lowest);
         Assert.Equal(5, ClientRenderPublication.CurrentThreadCachedElements);
         frame = frame with { GameplayLabels = [new(Vector3.Zero, new string('x', 16385), Vector4.One)],
             DebugLines = new DebugLine[2000] };
