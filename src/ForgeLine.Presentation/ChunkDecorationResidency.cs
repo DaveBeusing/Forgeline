@@ -46,8 +46,11 @@ internal sealed class ChunkDecorationResidency
     private ChunkDecorationSnapshot? _snapshot;
     private SimulationSessionId _session;
     private ulong _use;
-    private readonly PresentationSnapshotBuffer _buffer = new();
+    // The renderer sizes every item itself, so a resident set may hold more than the zoom needs.
+    // Up to this many items the reserve is cheap, and most zoom steps do not rebuild the set.
+    internal const int ReserveInstances = 20_000;
     internal RenderWorld World { get; } = new();
+    internal bool HasShadowCasters { get; private set; }
     internal ChunkDecorationDiagnostics Diagnostics { get; private set; }
     internal bool Prepared { get; private set; }
     private Matrix4x4 _view, _shadow;
@@ -67,16 +70,24 @@ internal sealed class ChunkDecorationResidency
         ViewFrustum shadow = request.Shadow is { } frame ? ViewFrustum.FromViewProjection(frame.ViewProjection) : default;
         int level = ChunkDecorationChunk.DetailLevel(snapshot.DetailShare(camera));
         var required = level == 0 ? [] : snapshot.Chunks.Where(c => c.Instances.Length > 0 &&
-            (frustum.Intersects(c.Bounds) || hasShadow && shadow.Intersects(c.Bounds))).ToArray();
-        int candidates = required.Sum(c => c.Count(level));
+            (frustum.Intersects(c.Bounds) || hasShadow && c.HasShadowCasters && shadow.Intersects(c.Bounds))).ToArray();
+        int candidates = Population(level);
         // Gameplay may look across a whole map. It thins scenery evenly rather than failing;
         // fixed reference views keep the strict budget.
         while (camera.Settings.Overview is not null && candidates > settings.MaximumResidentInstances && level > 1)
         {
             level--;
-            candidates = required.Sum(c => c.Count(level));
+            candidates = Population(level);
         }
-        bool changed = !ReferenceEquals(snapshot, _snapshot) || session != _session || level != _level;
+        bool replaced = !ReferenceEquals(snapshot, _snapshot) || session != _session;
+        if (level > 0)
+        {
+            int reserve = Math.Min(ReserveInstances, settings.MaximumResidentInstances);
+            if (!replaced && _level >= level && Population(_level) <= Math.Max(reserve, candidates)) level = _level;
+            else while (level < ChunkDecorationChunk.DetailLevels && Population(level + 1) <= reserve) level++;
+            candidates = Population(level);
+        }
+        bool changed = replaced || level != _level;
         int admissions = required.Count(c => changed || !_resident.ContainsKey(c.Coordinate));
         if (required.Length > settings.MaximumResidentChunks || candidates > settings.MaximumResidentInstances ||
             admissions > settings.MaximumAdmissionsPerPrepare)
@@ -103,13 +114,20 @@ internal sealed class ChunkDecorationResidency
         if (changed || admissions > 0 || evictions > 0)
         {
             // Never publish into the gameplay snapshot or its picking/intelligence indices.
-            RenderInstance[] instances = _resident.OrderBy(p => p.Key.Z).ThenBy(p => p.Key.X).SelectMany(p => p.Value.Instances).ToArray();
-            _buffer.Publish(new(new SimulationTick(_use), TimeSpan.Zero, 0, instances, sessionId: session));
-            World.Update(_buffer);
+            var instances = new RenderInstance[_resident.Values.Sum(e => e.Instances.Length)];
+            int offset = 0;
+            foreach (var pair in _resident.OrderBy(p => p.Key.Z).ThenBy(p => p.Key.X))
+            {
+                pair.Value.Instances.CopyTo(instances, offset);
+                offset += pair.Value.Instances.Length;
+            }
+            World.Replace(new(instances, new SimulationTick(_use), TimeSpan.Zero, 0, sessionId: session));
+            HasShadowCasters = instances.Any(ChunkDecorationChunk.CastsShadow);
         }
         _view = view; _width = request.Width; _height = request.Height;
         _hasShadow = request.Shadow.HasValue; _shadow = request.Shadow?.ViewProjection ?? default;
         Prepared = true;
+        int Population(int detail) => required.Sum(c => c.Count(detail));
         int residentCount = _resident.Values.Sum(e => e.Instances.Length);
         Diagnostics = new(snapshot.ChunkCount, snapshot.InstanceCount, required.Length, candidates, _resident.Count,
             residentCount, admissions, evictions, (long)residentCount * Unsafe.SizeOf<RenderInstance>(), watch.Elapsed.TotalMilliseconds)

@@ -17,7 +17,7 @@ internal sealed class ChunkDecorationRenderer(SimpleInstanceRenderer renderer) :
         _residency.Prepare(decorations, snapshot.SessionId, camera, request, settings);
         if (!ReferenceEquals(decorations, _source)) renderer.ResetDecorationBindings();
         renderer.DecorationSource = decorations;
-        renderer.Prepare(camera, _residency.World, request with { Alpha = 1 });
+        renderer.Prepare(camera, _residency.World, request with { Alpha = 1, Shadow = _residency.HasShadowCasters ? request.Shadow : null });
         _source = decorations; _session = snapshot.SessionId;
         Diagnostics = _residency.Diagnostics;
     }
@@ -44,6 +44,7 @@ internal sealed class ChunkDecorationRenderer(SimpleInstanceRenderer renderer) :
         GraphicsDirectionalShadowFrame frame, int casters, int draws, double? seconds)
     {
         Validate(context, camera, source, frame.ViewProjection);
+        if (!_residency.HasShadowCasters) { Diagnostics = Diagnostics with { Shadow = default }; return; }
         renderer.RenderShadow(context, camera, _residency.World, 1, frame, casters, draws, seconds);
         Diagnostics = Diagnostics with { Shadow = renderer.LastShadowDiagnostics };
     }

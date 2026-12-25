@@ -116,6 +116,50 @@ public sealed class ChunkDecorationTests
         Assert.Equal(0, Visible(3000));
     }
 
+    [Theory]
+    [InlineData(900, 0)]
+    [InlineData(1500, 1000)]
+    public void OnlyItemsOfAtLeastOneMeterCastShadows(int heightMillimeters, int casters)
+    {
+        var world = ChunkDecorationFixture.World(new ChunkDecorationSnapshot(
+            ChunkDecorationFixture.Generate(1000, 2, heightMillimeters: heightMillimeters)));
+        var camera = ChunkDecorationFixture.Camera(new(256, 0, 256), 1200);
+        using var graphics = new FakeGraphicsDevice();
+        graphics.DirectionalShadows = new(DirectionalShadowQuality.High);
+        using var renderer = new SimpleInstanceRenderer(graphics);
+        var frame = new GraphicsDirectionalShadowFrame(camera.GetMatrices(1600, 900).ViewProjection, camera.Target, 600, 3000);
+        renderer.Prepare(camera, world, new(1600, 900, 1, frame, 8192));
+        renderer.RenderShadow(new FakeGraphicsCommandContext(), camera, world, 1, frame, 8192, 256);
+        Assert.Equal(casters, renderer.DecorationDiagnostics.Shadow.VisibleInstances);
+        renderer.Render(new FakeGraphicsCommandContext(), camera, world, 1, 2.0);
+        Assert.Equal(1000, renderer.DecorationDiagnostics.Render.VisibleInstances);
+    }
+
+    [Fact]
+    public void ZoomingRebuildsTheResidentSetRarelyAndDrawsTheSameItems()
+    {
+        var snapshot = new ChunkDecorationSnapshot(ChunkDecorationFixture.Generate(10000, 5)) { FadeStartMeters = 300, FadeEndMeters = 900 };
+        var world = ChunkDecorationFixture.World(snapshot);
+        var map = new AxisAlignedBounds(Vector3.Zero, new(1280, 20, 1280));
+        var camera = new RtsCamera(RtsVisualReference.CreateCameraSettings(new(640, 0, 640)).WithOverviewOf(map));
+        using var renderer = new SimpleInstanceRenderer(new FakeGraphicsDevice());
+        int rebuilds = 0;
+        foreach (float distance in new float[] { 880, 800, 700, 600, 500, 450, 400, 350, 320, 280, 200, 120, 200, 320, 400, 500, 600, 700, 800 })
+        {
+            camera.ApplyState(camera.CaptureState() with { Distance = distance });
+            renderer.Prepare(camera, world, new(1600, 900, 1));
+            renderer.Render(new FakeGraphicsCommandContext(), camera, world, 1, 2.0);
+            if (renderer.DecorationDiagnostics.Admissions > 0) rebuilds++;
+            using var fresh = new SimpleInstanceRenderer(new FakeGraphicsDevice());
+            fresh.Prepare(camera, world, new(1600, 900, 1));
+            fresh.Render(new FakeGraphicsCommandContext(), camera, world, 1, 2.0);
+            // A chunk that stays resident beyond the view edge may add a few items with loose bounds.
+            int drawn = fresh.DecorationDiagnostics.Render.VisibleInstances;
+            Assert.InRange(renderer.DecorationDiagnostics.Render.VisibleInstances, Math.Max(1, drawn), drawn + 3);
+        }
+        Assert.InRange(rebuilds, 1, 2);
+    }
+
     [Fact]
     public void CompiledMeshPivotsNormalizeEveryLodToTheSamePhysicalAnchor()
     {

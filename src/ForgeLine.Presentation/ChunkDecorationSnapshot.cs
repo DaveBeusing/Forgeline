@@ -74,6 +74,15 @@ internal sealed class ChunkDecorationChunk
     internal readonly AxisAlignedBounds Bounds;
     internal uint FirstOrdinal;
 
+    /// <summary>
+    /// Lower items cast no shadow. At game distance it is hardly visible, but thousands of
+    /// them would fill the shadow budget and cost more time than the rest of the frame.
+    /// </summary>
+    internal const float MinimumCasterHeightMeters = 1;
+    internal bool HasShadowCasters { get; }
+    private static bool CastsShadow(float heightMeters) => heightMeters >= MinimumCasterHeightMeters;
+    internal static bool CastsShadow(RenderInstance item) => CastsShadow(item.Transform.Scale.Y);
+
     // Population that a scenery share needs, in equal steps. The last level keeps every item.
     internal const int DetailLevels = 8;
     private readonly int[] _levelCounts = new int[DetailLevels + 1];
@@ -90,6 +99,7 @@ internal sealed class ChunkDecorationChunk
         {
             for (int level = 1; level <= DetailLevels; level++) if (IncludedAt(level, item)) _levelCounts[level]++;
             ScatterTransform transform = Transform(item);
+            HasShadowCasters |= CastsShadow(transform.SizeMeters.Y);
             // Sphere around the supplied pivot encloses every yaw, local anchor and wind sweep.
             float radius = transform.SizeMeters.Length() * (1 + VegetationVisualMotion.MaximumAngle);
             minimum = Vector3.Min(minimum, transform.PositionMeters - new Vector3(radius));

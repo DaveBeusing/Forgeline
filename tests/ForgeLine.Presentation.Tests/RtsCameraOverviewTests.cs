@@ -185,12 +185,17 @@ public sealed class RtsCameraOverviewTests
             camera.ApplyState(camera.CaptureState() with { Distance = distance });
             return camera;
         }
+        // Residents may be a reserve; the renderer gives the ones beyond the zoom no size.
+        ulong[] Drawn(RtsCamera camera) => cache.World.CurrentSnapshot!.Instances.ToArray()
+            .Where(i => VegetationRenderSettings.OverviewScale(i, snapshot.DetailShare(camera)) > 0)
+            .Select(i => i.Decoration.StableId).ToArray();
 
         cache.Prepare(snapshot, default, At(1200), new(1600, 900, 1), settings);
         Assert.InRange(cache.Diagnostics.ResidentInstances, 3000, 6000);
-        var kept = cache.World.CurrentSnapshot!.Instances.ToArray().Select(i => i.Decoration.StableId).ToHashSet();
+        var kept = Drawn(At(1200)).ToHashSet();
         cache.Prepare(snapshot, default, At(2000), new(1600, 900, 1), settings);
-        var fewer = cache.World.CurrentSnapshot!.Instances.ToArray().Select(i => i.Decoration.StableId).ToArray();
+        Assert.InRange(cache.Diagnostics.ResidentInstances, 1, 6000);
+        ulong[] fewer = Drawn(At(2000));
         Assert.InRange(fewer.Length, 1, kept.Count - 1);
         Assert.All(fewer, id => Assert.Contains(id, kept));
         cache.Prepare(snapshot, default, At(3000), new(1600, 900, 1), settings);

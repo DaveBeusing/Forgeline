@@ -24,6 +24,16 @@ public sealed class RenderWorld
 
     public int InstanceCount => _current?.InstanceCount ?? 0;
 
+    /// <summary>Shows a snapshot of things that never move: nothing is matched with the snapshot before.</summary>
+    internal void Replace(PresentationSnapshot snapshot)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+        _previous = null;
+        _current = snapshot;
+        _index.Rebuild(snapshot, null);
+        _visibility.Rebuild(snapshot, null, _index);
+    }
+
     public bool Update(PresentationSnapshotBuffer buffer)
     {
         ArgumentNullException.ThrowIfNull(buffer);

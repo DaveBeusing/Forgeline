@@ -30,6 +30,7 @@ public sealed class AuthoredGroundDetailTests
         foreach (ChunkDecorationChunk chunk in detail.Chunks)
         {
             Assert.Equal(chunk.Instances, again.CaptureInstances(chunk.Coordinate));
+            Assert.False(chunk.HasShadowCasters);
             foreach (ScatterInstance item in chunk.Instances)
             {
                 ScatterTransform transform = chunk.Transform(item);
