@@ -10,7 +10,7 @@ internal static class SettlementDecoration
     // Wild scenery uses its map cell as identity. This range lies far outside every map.
     private const ulong FirstIdentity = 0x5E00_0000_0000_0000;
 
-    internal static Dictionary<ChunkCoordinate, (ScatterSpecies[] Species, ScatterInstance[] Instances)> CreateChunks(SettlementPlan plan)
+    internal static Dictionary<ChunkCoordinate, (ScatterSpecies[] Species, ScatterInstance[] Instances)> CreateChunks(SettlementPlan plan, bool keepTrees = false)
     {
         var result = new Dictionary<ChunkCoordinate, (ScatterSpecies[], ScatterInstance[])>();
         var items = plan.Objects.Select((item, index) => (Item: item, Identity: FirstIdentity + (ulong)index));
@@ -19,7 +19,8 @@ internal static class SettlementDecoration
             ushort[] models = [.. chunk.Select(o => o.Item.Model).Distinct().Order()];
             var instances = chunk.Select(o => new ScatterInstance(o.Identity, o.Item.X % ChunkMillimeters, o.Item.Y, o.Item.Z % ChunkMillimeters,
                 (ushort)Array.BinarySearch(models, o.Item.Model), o.Item.YawCentidegrees, o.Item.ScalePermille, o.Item.Tint,
-                Classify(SettlementCatalog.Models[o.Item.Model])));
+                keepTrees && SettlementCatalog.Models[o.Item.Model].Role is SettlementRole.Tree or SettlementRole.Hedge
+                    ? ScatterClassification.Landmark : Classify(SettlementCatalog.Models[o.Item.Model])));
             result.Add(chunk.Key, ([.. models.Select(m => Species(SettlementCatalog.Models[m]))], [.. instances]));
         }
         return result;

@@ -29,6 +29,8 @@ public sealed record BattlefieldMapArtifact(
     public string StartRule { get; init; } = ScenarioContentIdentity.StartRule;
     public string ObjectiveRule { get; init; } = ScenarioContentIdentity.ObjectiveRule;
     public TacticalAreaDefinition[] TacticalAreas { get; init; } = [];
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public BattlefieldSettlement? Settlement { get; init; }
 
     private static readonly JsonSerializerOptions SerializerOptions =
         CreateSerializerOptions();
@@ -58,6 +60,7 @@ public sealed record BattlefieldMapArtifact(
         {
             MapRevision = definition.MapRevision,
             TacticalAreas = definition.TacticalAreas.Areas.ToArray(),
+            Settlement = BattlefieldSettlement.Capture(definition.Settlement),
             Terrain = (terrain ?? BattlefieldTerrainRecipe.CentralDivide()).Copy(),
             ContentSha256 = ScenarioContentIdentity.ComputeSha256(CentralDivideScenario.CreateContent())
         };
@@ -119,6 +122,7 @@ public sealed record BattlefieldMapArtifact(
         ArgumentNullException.ThrowIfNull(TacticalAreas);
         TerrainVisual.Validate();
         BattlefieldArtifactValidation.Validate(this);
+        Settlement?.Validate(Metadata, StaticNavigationObstacles.Length);
         Terrain.Validate(Metadata);
         BattlefieldValidator.ValidateDefinition(CreateDefinition());
     }
@@ -133,7 +137,8 @@ public sealed record BattlefieldMapArtifact(
         Metadata, Starts.ToArray(), Resources.ToArray(), WorldObjects.ToArray(), Sites.ToArray(),
         RoadNodes.ToArray(), RoadEdges.ToArray(), Crossings.ToArray(), Objectives.ToArray(),
         StaticNavigationObstacles.ToArray(), TerrainVisual with { MaterialAssetIds = TerrainVisual.MaterialAssetIds.ToArray() })
-        { MapRevision = MapRevision, TacticalAreas = new TacticalAreaSet(TacticalAreas) };
+        { MapRevision = MapRevision, TacticalAreas = new TacticalAreaSet(TacticalAreas),
+            Settlement = Settlement?.ToPlan(StaticNavigationObstacles) ?? SettlementPlan.Empty };
 
     public void ValidateMatches(
         BattlefieldDefinition definition)
@@ -142,6 +147,7 @@ public sealed record BattlefieldMapArtifact(
         Validate();
 
         if (MapRevision != definition.MapRevision ||
+            (Settlement?.ToPlan(StaticNavigationObstacles) ?? SettlementPlan.Empty).Sha256 != definition.Settlement.Sha256 ||
             !TacticalAreas.SequenceEqual(definition.TacticalAreas.Areas) || Metadata != definition.Metadata ||
             !Starts.SequenceEqual(definition.Starts) ||
             !Resources.SequenceEqual(definition.Resources) ||

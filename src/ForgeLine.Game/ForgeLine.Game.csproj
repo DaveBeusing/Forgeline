@@ -21,5 +21,9 @@
     <Content Include="../../assets/maps/runtime/central-divide.flmap.json.sha256" Link="maps/central-divide.flmap.json.sha256" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="../../assets/maps/runtime/split-basin.flmap.json" Link="maps/split-basin.flmap.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="../../assets/maps/runtime/split-basin.flmap.json.sha256" Link="maps/split-basin.flmap.json.sha256" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../assets/maps/runtime/central-divide-settled.flmap.json" Link="maps/central-divide-settled.flmap.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../assets/maps/runtime/central-divide-settled.flmap.json.sha256" Link="maps/central-divide-settled.flmap.json.sha256" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../assets/maps/runtime/split-basin-settled.flmap.json" Link="maps/split-basin-settled.flmap.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../assets/maps/runtime/split-basin-settled.flmap.json.sha256" Link="maps/split-basin-settled.flmap.json.sha256" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

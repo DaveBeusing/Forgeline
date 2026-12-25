@@ -175,21 +175,18 @@ internal sealed class CrossingVisualLayout
         if(RoadVisualNetwork.Create(map) is {} network)
         {
             result.AddRoadNetwork(map,network,terrain);
-            // Village and town streets lie just below the main road where they meet it.
-            for(int i=0;i<map.Settlement.Streets.Count;i++)
-            {
-                var street=map.Settlement.Streets[i];
-                result.AddRoad(FormattableString.Invariant($"street.{i}"),new(street.Start.X,0,street.Start.Y),new(street.End.X,0,street.End.Y),
-                    terrain,-RoadLevel*(1+i%2)*.5f,ShoulderDrop,street.WidthMeters);
-            }
+            result.AddStreets(map.Settlement,terrain);
             return result;
         }
+        // Where streets join a road, its shoulder must not cover them.
+        float drop=map.Settlement.Streets.Count>0?ShoulderDrop:0;
         foreach(var edge in map.RoadEdges)
         {
             if(map.Crossings.Any(x=>x.LogisticsEdgeKey==edge.Key))continue;
             result.AddRoad(edge.Key,map.RoadNodes.Single(x=>x.Key==edge.SourceNodeKey).Position,
-                map.RoadNodes.Single(x=>x.Key==edge.DestinationNodeKey).Position,terrain);
+                map.RoadNodes.Single(x=>x.Key==edge.DestinationNodeKey).Position,terrain,shoulderDrop:drop);
         }
+        result.AddStreets(map.Settlement,terrain);
         foreach(var node in map.RoadNodes)result.AddRoadNode(node.Key,Ground(node.Position),terrain);
         return result;
 
@@ -212,6 +209,17 @@ internal sealed class CrossingVisualLayout
             uint id=checked(0xE1000000u+(uint)result.Approaches.Count);
             result.Approaches.Add(new(new EntityId(id,1),new(position,rotation,scale),new(1),RenderMaterialHandle.Default,
                 RenderVisibilityMask.World,id,InfrastructureFeature:new(kind,InfrastructurePresentationState.Operational)));
+        }
+    }
+
+    // Village and town streets lie just below the main road where they meet it.
+    private void AddStreets(SettlementPlan plan,TerrainWorld terrain)
+    {
+        for(int i=0;i<plan.Streets.Count;i++)
+        {
+            var street=plan.Streets[i];
+            AddRoad(FormattableString.Invariant($"street.{i}"),new(street.Start.X,0,street.Start.Y),new(street.End.X,0,street.End.Y),
+                terrain,-RoadLevel*(1+i%2)*.5f,ShoulderDrop,street.WidthMeters);
         }
     }
 

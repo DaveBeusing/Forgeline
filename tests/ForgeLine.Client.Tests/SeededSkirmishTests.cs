@@ -42,6 +42,15 @@ public sealed class SeededSkirmishTests
     }
 
     [Fact]
+    public void MapsWithSettlementsComeFirstAndTheOldOnesLast()
+    {
+        var maps = ClientApplication.InspectScenarios();
+        Assert.All(maps, map => Assert.True(map.Available, map.Error));
+        Assert.Equal([SettledBattlefields.CentralDivideKey, SettledBattlefields.SplitBasinKey], maps.Take(2).Select(m => m.Key));
+        Assert.Equal(["Central Divide / Nature", "Split Basin / Nature"], maps.TakeLast(2).Select(m => m.DisplayName));
+    }
+
+    [Fact]
     public void SeedSizeAndProfileEditsInvalidateQualificationAndRespectCompilerBounds()
     {
         var draft = new SeededSkirmishModel();

@@ -9,11 +9,13 @@ public sealed class ScenarioRegistry
     public const string CentralDivideMapSha256 = "16d5ec84d015f468d4bd3933b8106071892ee35b92b207b01ef09d8b3e8b17c9";
     public const string CentralDivideContentSha256 = "3168a920c6e5f8a3f4a2f3c27d39749e88916e5b208d835aa636f738f673eb56";
     public const string CentralDivideMapPath = "central-divide.flmap.json";
+    public const string SettledCentralDivideMapSha256 = "5d95009c809a3ce1ff079095b18b019860ca653e847095bed7b36495ae092c4c";
+    public const string SettledSplitBasinMapSha256 = "266a6276c89b0807a381a223342c3b93711b80fc778582d0588fb2850cc8fab6";
     private readonly string _contentRoot;
     private readonly ScenarioDescriptor[] _descriptors;
 
     public static ScenarioRegistry Default => new(Path.Combine(AppContext.BaseDirectory, "maps"),
-        new[] { CentralDivideDescriptor, SplitBasinDescriptor }.Concat(PracticeLessons.All.Select(PracticeLessons.Descriptor)).ToArray());
+        [CentralDivideDescriptor, SplitBasinDescriptor, .. PracticeLessons.All.Select(PracticeLessons.Descriptor), SettledCentralDivideDescriptor, SettledSplitBasinDescriptor]);
 
     public static ScenarioDescriptor CentralDivideDescriptor => new(
         CentralDivideScenario.CompositionKey, "Central Divide", CentralDivideMapPath,
@@ -28,6 +30,20 @@ public sealed class ScenarioRegistry
             ScenarioContentIdentity.DirectorateKey, CentralDivideContentSha256,
             ScenarioContentIdentity.StartRule, ScenarioContentIdentity.ObjectiveRule))
         { Description = "2.048 KM - OPEN BASIN / OUTER ROUTE" };
+
+    public static ScenarioDescriptor SettledCentralDivideDescriptor => CentralDivideDescriptor with
+    {
+        Key = SettledBattlefields.CentralDivideKey, MapPath = "central-divide-settled.flmap.json",
+        Identity = CentralDivideDescriptor.Identity with { MapRevision = SettledBattlefields.MapRevision, MapSha256 = SettledCentralDivideMapSha256 },
+        Description = "3.072 KM - TOWNS / TWO CROSSINGS"
+    };
+
+    public static ScenarioDescriptor SettledSplitBasinDescriptor => SplitBasinDescriptor with
+    {
+        Key = SettledBattlefields.SplitBasinKey, MapPath = "split-basin-settled.flmap.json",
+        Identity = SplitBasinDescriptor.Identity with { MapRevision = SettledBattlefields.MapRevision, MapSha256 = SettledSplitBasinMapSha256 },
+        Description = "2.048 KM - VILLAGES / OUTER ROUTE"
+    };
 
     public ScenarioRegistry(string contentRoot, IReadOnlyList<ScenarioDescriptor> descriptors)
     {

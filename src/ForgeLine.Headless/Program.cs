@@ -698,7 +698,7 @@ internal static class Program
     private static void WriteUsage(TextWriter writer)
     {
         writer.WriteLine("ForgeLine.Headless");
-        writer.WriteLine("  --scenario <lightweight|central-divide|split-basin|registered composition key>");
+        writer.WriteLine("  --scenario <lightweight|central-divide|split-basin|central-divide-settled|split-basin-settled|registered composition key>");
         writer.WriteLine("                               Scenario to execute (default: lightweight).");
         writer.WriteLine("  --scenario-root <path>         Registered compiled-map root (default: executable/maps).");
         writer.WriteLine("  --generated-map <directory>   Opt in to a validated generated map package.");

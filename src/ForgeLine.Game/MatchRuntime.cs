@@ -176,7 +176,8 @@ public sealed class MatchRuntime : IDisposable
             runtimeSettings = developerPlan!.Settings;
         }
         else if (runtimeSettings.Composition.Identity is not null &&
-            (runtimeSettings.Composition.Key is CentralDivideScenario.CompositionKey or SplitBasinBattlefield.CompositionKey) &&
+            (runtimeSettings.Composition.Key is CentralDivideScenario.CompositionKey or SplitBasinBattlefield.CompositionKey or
+                SettledBattlefields.CentralDivideKey or SettledBattlefields.SplitBasinKey) &&
             ScenarioRegistry.Default.Descriptors.Any(d => d.Key == runtimeSettings.Composition.Key))
             developerPlan = DeveloperRestartBuilder.ForExisting(runtimeSettings);
 #else

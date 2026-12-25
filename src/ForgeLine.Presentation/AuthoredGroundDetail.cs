@@ -1,4 +1,5 @@
 using System.Numerics;
+using ForgeLine.Assets;
 using ForgeLine.Game;
 using ForgeLine.World;
 
@@ -39,8 +40,8 @@ public static class AuthoredGroundDetail
             HeightInChunks = terrain.Chunks.Max(c => c.Coordinate.Z) - minZ + 1
         };
         var generator = new EnvironmentScatterGenerator(recipe, Profile,
-            new GroundMaterials(terrain, TerrainPresentationProfile.CreateCentralDivide()), new ScatterClearanceIndex(Clearance(map)));
-        return new(Chunks()) { FadeStartMeters = FadeStartMeters, FadeEndMeters = FadeEndMeters };
+            new GroundMaterials(terrain, CreateTerrainProfile(map)), new ScatterClearanceIndex(Clearance(map)));
+        return new(Chunks(), map.Settlement, keepSettlementTrees: true) { FadeStartMeters = FadeStartMeters, FadeEndMeters = FadeEndMeters };
 
         IEnumerable<EnvironmentScatterChunk> Chunks()
         {
@@ -50,6 +51,14 @@ public static class AuthoredGroundDetail
                 yield return generator.GenerateChunk(chunk.Coordinate);
             }
         }
+    }
+
+    /// <summary>The ground of the authored maps, with worn earth in villages, towns and fields.</summary>
+    public static TerrainPresentationProfile CreateTerrainProfile(BattlefieldDefinition map, RuntimeAssetCatalog? assets = null)
+    {
+        ArgumentNullException.ThrowIfNull(map);
+        var profile = TerrainPresentationProfile.CreateCentralDivide(assets);
+        return map.Settlement.Grounds.Count == 0 ? profile : profile.WithRegions(TerrainInfrastructureMask.SettledGround(map.Settlement));
     }
 
     private static IEnumerable<ScatterArea> Clearance(BattlefieldDefinition map)
@@ -62,6 +71,16 @@ public static class AuthoredGroundDetail
         foreach (var resource in map.Resources)
             yield return Corridor(resource.Center, resource.Center,
                 Radius(resource.HalfExtents.X * 2, resource.HalfExtents.Z * 2) + ResourceClearanceMillimeters);
+        foreach (var street in map.Settlement.Streets)
+            yield return new(ScatterAreaKind.Corridor, street.StartX, street.StartZ, street.EndX, street.EndZ, street.Width);
+        foreach (var field in map.Settlement.Grounds.Where(g => g.Kind == SettlementGroundKind.Field))
+        {
+            // A corridor along the middle covers a field except for its corners.
+            int radius = Math.Min(field.HalfWidth, field.HalfDepth), rest = Math.Max(field.HalfWidth, field.HalfDepth) - radius;
+            float yaw = field.YawCentidegrees * MathF.PI / 18000 + (field.HalfWidth > field.HalfDepth ? MathF.PI / 2 : 0);
+            int x = (int)(MathF.Sin(yaw) * rest), z = (int)(MathF.Cos(yaw) * rest);
+            yield return new(ScatterAreaKind.Corridor, field.X - x, field.Z - z, field.X + x, field.Z + z, radius);
+        }
         foreach (var item in map.WorldObjects)
             yield return Corridor(item.Position, item.Position, Radius(item.Scale.X, item.Scale.Z));
 
