@@ -48,6 +48,7 @@ internal sealed class ChunkDecorationResidency
     private ulong _use;
     private readonly PresentationSnapshotBuffer _buffer = new();
     internal RenderWorld World { get; } = new();
+    internal bool HasShadowCasters { get; private set; }
     internal ChunkDecorationDiagnostics Diagnostics { get; private set; }
     internal bool Prepared { get; private set; }
     private Matrix4x4 _view, _shadow;
@@ -67,7 +68,7 @@ internal sealed class ChunkDecorationResidency
         ViewFrustum shadow = request.Shadow is { } frame ? ViewFrustum.FromViewProjection(frame.ViewProjection) : default;
         int level = ChunkDecorationChunk.DetailLevel(snapshot.DetailShare(camera));
         var required = level == 0 ? [] : snapshot.Chunks.Where(c => c.Instances.Length > 0 &&
-            (frustum.Intersects(c.Bounds) || hasShadow && shadow.Intersects(c.Bounds))).ToArray();
+            (frustum.Intersects(c.Bounds) || hasShadow && c.HasShadowCasters && shadow.Intersects(c.Bounds))).ToArray();
         int candidates = required.Sum(c => c.Count(level));
         // Gameplay may look across a whole map. It thins scenery evenly rather than failing;
         // fixed reference views keep the strict budget.
@@ -106,6 +107,7 @@ internal sealed class ChunkDecorationResidency
             RenderInstance[] instances = _resident.OrderBy(p => p.Key.Z).ThenBy(p => p.Key.X).SelectMany(p => p.Value.Instances).ToArray();
             _buffer.Publish(new(new SimulationTick(_use), TimeSpan.Zero, 0, instances, sessionId: session));
             World.Update(_buffer);
+            HasShadowCasters = instances.Any(ChunkDecorationChunk.CastsShadow);
         }
         _view = view; _width = request.Width; _height = request.Height;
         _hasShadow = request.Shadow.HasValue; _shadow = request.Shadow?.ViewProjection ?? default;

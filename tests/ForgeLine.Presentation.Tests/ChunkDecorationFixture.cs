@@ -6,11 +6,12 @@ namespace ForgeLine.Presentation.Tests;
 
 internal static class ChunkDecorationFixture
 {
-    internal static EnvironmentScatterChunk[] Generate(int count, int side = 2, ChunkCoordinate origin = default)
+    internal static EnvironmentScatterChunk[] Generate(int count, int side = 2, ChunkCoordinate origin = default,
+        int heightMillimeters = 16000)
     {
         var recipe = new WorldGenerationRecipe { Seed = 17, Origin = origin, WidthInChunks = side, HeightInChunks = side };
         var species = new ScatterSpecies("mesh.world.vegetation.grass_clump", ScatterClassification.Grass,
-            400, 16000, 400, 500, 1000, 1000, 0, new(0, 65535, 0, 0, 0));
+            400, heightMillimeters, 400, 500, 1000, 1000, 0, new(0, 65535, 0, 0, 0));
         var generator = new EnvironmentScatterGenerator(recipe, new("scatter.render.fixture.v1", [species], densityPermille: 1000,
             maximumTotalInstances: count), new Field(), new ScatterClearanceIndex([]));
         return Enumerable.Range(0, side).SelectMany(z => Enumerable.Range(0, side).Select(x =>

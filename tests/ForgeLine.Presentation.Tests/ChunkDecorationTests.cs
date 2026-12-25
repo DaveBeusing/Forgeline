@@ -116,6 +116,25 @@ public sealed class ChunkDecorationTests
         Assert.Equal(0, Visible(3000));
     }
 
+    [Theory]
+    [InlineData(900, 0)]
+    [InlineData(1500, 1000)]
+    public void OnlyItemsOfAtLeastOneMeterCastShadows(int heightMillimeters, int casters)
+    {
+        var world = ChunkDecorationFixture.World(new ChunkDecorationSnapshot(
+            ChunkDecorationFixture.Generate(1000, 2, heightMillimeters: heightMillimeters)));
+        var camera = ChunkDecorationFixture.Camera(new(256, 0, 256), 1200);
+        using var graphics = new FakeGraphicsDevice();
+        graphics.DirectionalShadows = new(DirectionalShadowQuality.High);
+        using var renderer = new SimpleInstanceRenderer(graphics);
+        var frame = new GraphicsDirectionalShadowFrame(camera.GetMatrices(1600, 900).ViewProjection, camera.Target, 600, 3000);
+        renderer.Prepare(camera, world, new(1600, 900, 1, frame, 8192));
+        renderer.RenderShadow(new FakeGraphicsCommandContext(), camera, world, 1, frame, 8192, 256);
+        Assert.Equal(casters, renderer.DecorationDiagnostics.Shadow.VisibleInstances);
+        renderer.Render(new FakeGraphicsCommandContext(), camera, world, 1, 2.0);
+        Assert.Equal(1000, renderer.DecorationDiagnostics.Render.VisibleInstances);
+    }
+
     [Fact]
     public void CompiledMeshPivotsNormalizeEveryLodToTheSamePhysicalAnchor()
     {

@@ -30,6 +30,10 @@ ChunkDecorationSnapshot.FadeStartMeters and FadeEndMeters thin the items out wit
 camera distance. Authored ground detail is complete up to 300 m and gone at 900 m.
 Generated maps leave both at zero and keep the fade of the whole-map overview.
 
+Items lower than 1 m cast no shadow, on every map. On the authored maps that is all
+ground detail. Before, it filled the shadow budget of 8,192 casters and cost about
+40 ms per frame close to the ground.
+
 Captures: [ground detail in the game at 120 m](evidence/ground-detail/game-120m.jpg);
 terrain before and after at [420 m](evidence/ground-detail/central-divide-420m.jpg)
 and [1,000 m](evidence/ground-detail/central-divide-1000m.jpg).

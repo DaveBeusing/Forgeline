@@ -392,7 +392,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
                 } : rootInstance;
                 if (instance.BuildingFeature.IsCollapsing && !AnimateCollapses) continue;
                 if (shadowProjection.HasValue && (instance.VfxFeature.IsSpecified || instance.DecalFeature.IsSpecified)) continue;
-
+                if (_decorationPass && shadowProjection.HasValue && !ChunkDecorationChunk.CastsShadow(instance)) continue;
 
                 if ((instance.Visibility & RenderVisibilityMask.World) == 0 ||
                     !_vegetation.Includes(instance, camera.Position) ||
