@@ -1,0 +1,86 @@
+using System.Numerics;
+using ForgeLine.Core;
+using ForgeLine.Game;
+using ForgeLine.World;
+using Xunit;
+
+namespace ForgeLine.Presentation.Tests;
+
+public sealed class ConveyorReferenceSceneTests
+{
+    [Fact]
+    public void GalleryShowsEveryModuleOnTheGround()
+    {
+        VisualReferenceScene scene = Create(VisualReferenceSceneKind.ConveyorModules);
+        var shown = Conveyors(scene).Select(feature => feature.Placement.Module).ToHashSet();
+        foreach (ConveyorModule module in ConveyorReferenceScene.GalleryModules) Assert.Contains(module, shown);
+        Assert.Contains(ConveyorModule.Endcap, shown);
+        // A raised crossing is built from ramps and a raised belt.
+        Assert.Contains(Conveyors(scene), feature => feature.Placement is { Module: ConveyorModule.Standard, Tier: 1 });
+    }
+
+    [Fact]
+    public void StatesComeFromTheRunningMatch()
+    {
+        var states = Conveyors(Create(VisualReferenceSceneKind.ConveyorStates)).Select(feature => feature.State).ToHashSet();
+        string[] expected = ["flowing", "congested", "disconnected", "blocked", "idle_no_input", "damaged", "critical",
+            "destroyed", "structural_intact"];
+        Assert.Empty(expected.Except(states));
+        Assert.DoesNotContain("unpowered", states);
+    }
+
+    [Fact]
+    public void WithoutPowerNoBeltRuns()
+    {
+        var states = Conveyors(Create(VisualReferenceSceneKind.ConveyorUnpowered)).Select(feature => feature.State).ToHashSet();
+        Assert.Contains("unpowered", states);
+        Assert.DoesNotContain("flowing", states);
+        Assert.DoesNotContain("congested", states);
+    }
+
+    public static TheoryData<string> Vehicles => new("cargo", "supply", "tank");
+
+    [Theory]
+    [MemberData(nameof(Vehicles))]
+    public void VehiclesDriveUnderTheRunningBeltWithoutTouchingIt(string vehicle)
+    {
+        UnitId unit = vehicle switch
+        {
+            "cargo" => UnitIds.CargoTruck, "supply" => UnitIds.SupplyTruck, _ => UnitIds.MainBattleTank
+        };
+        var drive = ConveyorReferenceScene.DriveUnder(unit, assets: null);
+        Vector3 size = DirectorateContent.CreateUnitCatalog()[unit].VisualScale;
+
+        // It crosses the belt line from the north to the south side in one continuous drive.
+        Assert.True(drive.Trace[0].Position.Z > ConveyorReferenceScene.Yard.Z + 15);
+        Assert.True(drive.Trace[^1].Position.Z < ConveyorReferenceScene.Yard.Z - 15);
+        Assert.All(drive.Trace.Zip(drive.Trace.Skip(1)), step =>
+            Assert.InRange(Vector3.Distance(step.First.Position, step.Second.Position), 0, 1.5f));
+
+        // Neither the belt above nor a foot beside it comes into contact with the vehicle body.
+        Assert.All(drive.Trace, pose =>
+        {
+            float reach = MathF.Max(size.X, size.Z) * .5f;
+            var body = new AxisAlignedBounds(pose.Position - new Vector3(size.X * .5f, size.Y * .5f, size.Z * .5f),
+                pose.Position + new Vector3(size.X * .5f, size.Y * .5f, size.Z * .5f));
+            foreach (ConveyorOwnedPiece piece in drive.Pieces)
+            {
+                AxisAlignedBounds bounds = piece.Piece.Placement.Bounds;
+                Vector2 offset = new(pose.Position.X - bounds.Center.X, pose.Position.Z - bounds.Center.Z);
+                if (offset.Length() > reach + 6) continue;
+                if (piece.Piece.Placement.IsSupport)
+                    Assert.True(MathF.Abs(offset.X) > size.X * .5f || MathF.Abs(offset.Y) > size.Z * .5f,
+                        $"{vehicle} touches a foot at {pose.Position}.");
+                else
+                    Assert.True(bounds.Minimum.Y > body.Maximum.Y, $"{vehicle} touches the belt at {pose.Position}.");
+            }
+        });
+    }
+
+    private static VisualReferenceScene Create(VisualReferenceSceneKind kind) =>
+        VisualReferenceScene.Create(kind, CentralDivideTerrainFactory.Create(CentralDivideBattlefield.Create()));
+
+    private static ConveyorFeaturePresentationMetadata[] Conveyors(VisualReferenceScene scene) =>
+        scene.Snapshot.Instances.ToArray().Where(instance => instance.ConveyorFeature.IsSpecified)
+            .Select(instance => instance.ConveyorFeature).ToArray();
+}
