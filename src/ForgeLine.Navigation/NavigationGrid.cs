@@ -58,6 +58,7 @@ public readonly record struct NavigationCellSample(
 public sealed class NavigationGrid
 {
     private readonly NavigationCellSample[] _cells;
+    private readonly NavigationPosts? _postLayout;
 
     internal NavigationGrid(
         Vector2 origin,
@@ -67,8 +68,12 @@ public sealed class NavigationGrid
         float chunkSizeMeters,
         NavigationCellSample[] cells,
         IReadOnlyList<AxisAlignedBounds>? staticObstacles = null,
-        NavigationBarriers? barriers = null)
+        NavigationBarriers? barriers = null,
+        NavigationPosts? postLayout = null,
+        AxisAlignedBounds[]? posts = null)
     {
+        _postLayout = postLayout;
+        Posts = Array.AsReadOnly(posts ?? []);
         Barriers = barriers;
         Origin = origin;
         Width = width;
@@ -85,9 +90,12 @@ public sealed class NavigationGrid
     /// <summary>Walls on the borders between cells, or null without any.</summary>
     public NavigationBarriers? Barriers { get; }
 
-    /// <summary>Whether no wall stands between two neighbouring cells. The cells themselves are not checked.</summary>
+    /// <summary>Thin posts that leave their cells open. Small cells treat posts as <see cref="StaticObstacles"/> instead.</summary>
+    public IReadOnlyList<AxisAlignedBounds> Posts { get; }
+
+    /// <summary>Whether no wall or post stands between two neighbouring cells. The cells themselves are not checked.</summary>
     public bool CanCross(NavigationCellCoordinate from, NavigationCellCoordinate to) =>
-        Barriers is null || !Barriers.Blocks(from, to);
+        (Barriers is null || !Barriers.Blocks(from, to)) && (_postLayout is null || !_postLayout.Blocks(from, to));
 
     public IReadOnlyList<AxisAlignedBounds> StaticObstacles { get; }
 
@@ -191,7 +199,20 @@ public sealed class NavigationGrid
         return true;
     }
 
+    /// <summary>The point that paths use in a cell: its centre, or a point beside the posts that stand there.</summary>
     public Vector3 GetCellCenter(
+        NavigationCellCoordinate coordinate)
+    {
+        if (_postLayout is not null && _postLayout.TryGetPoint(GetIndex(coordinate), out Vector2 point))
+            return new Vector3(point.X, GetCell(coordinate).Height, point.Y);
+        return GetMiddle(coordinate);
+    }
+
+    /// <summary>Whether paths use a point beside the centre of a cell, because of posts.</summary>
+    internal bool HasMovedPoint(NavigationCellCoordinate coordinate) =>
+        _postLayout is not null && _postLayout.TryGetPoint(GetIndex(coordinate), out _);
+
+    private Vector3 GetMiddle(
         NavigationCellCoordinate coordinate)
     {
         NavigationCellSample cell = GetCell(coordinate);
@@ -213,7 +234,7 @@ public sealed class NavigationGrid
             throw new ArgumentOutOfRangeException(nameof(verticalHalfExtent));
         }
 
-        Vector3 center = GetCellCenter(coordinate);
+        Vector3 center = GetMiddle(coordinate);
         float half = Settings.CellSizeMeters * 0.5f;
 
         return new AxisAlignedBounds(
@@ -261,7 +282,8 @@ public static class NavigationGridBuilder
         TerrainWorld terrain,
         IEnumerable<AxisAlignedBounds>? staticObstacles = null,
         NavigationGridSettings? settings = null,
-        IReadOnlyCollection<AxisAlignedBounds>? walls = null)
+        IReadOnlyCollection<AxisAlignedBounds>? walls = null,
+        IReadOnlyCollection<AxisAlignedBounds>? posts = null)
     {
         ArgumentNullException.ThrowIfNull(terrain);
 
@@ -302,9 +324,24 @@ public static class NavigationGridBuilder
             blocking = [.. obstacles, .. misplaced];
             obstacles = [.. obstacles, .. validated];
         }
+        AxisAlignedBounds[] standing = posts is null ? [] : [.. posts];
+        ValidateObstacles(standing);
+        if (standing.Length != 0 && resolvedSettings.CellSizeMeters < NavigationPosts.MinimumCellMeters)
+        {
+            blocking = [.. blocking, .. standing];
+            obstacles = [.. obstacles, .. standing];
+            standing = [];
+        }
 
         bool[] staticBlocked = RasterizeStaticObstacles(
             worldBounds, width, height, resolvedSettings, blocking);
+        NavigationPosts? postLayout = null;
+        if (standing.Length != 0)
+        {
+            if (staticBlocked.Length == 0) staticBlocked = new bool[checked(width * height)];
+            postLayout = NavigationPosts.Create(new(worldBounds.Minimum.X, worldBounds.Minimum.Z), width, height,
+                resolvedSettings.CellSizeMeters, standing, staticBlocked);
+        }
 
         var cells =
             new NavigationCellSample[checked(width * height)];
@@ -362,7 +399,7 @@ public static class NavigationGridBuilder
             height,
             resolvedSettings,
             terrain.Settings.ChunkSizeMeters,
-            cells, obstacles, barriers);
+            cells, obstacles, barriers, postLayout, standing);
     }
 
     private static bool[] RasterizeStaticObstacles(

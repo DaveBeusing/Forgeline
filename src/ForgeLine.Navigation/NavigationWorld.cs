@@ -67,14 +67,16 @@ public sealed class NavigationWorld
         NavigationGridSettings? gridSettings = null,
         NavigationSectorSettings? sectorSettings = null,
         NavigationVersion? version = null,
-        IReadOnlyCollection<AxisAlignedBounds>? walls = null)
+        IReadOnlyCollection<AxisAlignedBounds>? walls = null,
+        IReadOnlyCollection<AxisAlignedBounds>? posts = null)
     {
         return new NavigationWorld(
             NavigationGridBuilder.Build(
                 terrain,
                 staticObstacles,
                 gridSettings,
-                walls),
+                walls,
+                posts),
             sectorSettings,
             version);
     }
