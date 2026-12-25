@@ -77,8 +77,9 @@ The gameplay client uses the perspective reference from `RtsVisualReference`:
 from the horizontal), 45 degrees vertical field of view, and zero roll.
 Camera-to-target distances are 120 m for close tactical, 420 m for normal gameplay,
 and 1,000 m for strategic review. New matches start at the 120 m close tactical bookmark. Interactive zoom starts at 20 m and ends where the complete map is on screen; see [Whole-map overview](#whole-map-overview).
-`--reference-zoom CloseTactical|NormalGameplay|Strategic` selects a launch bookmark
-without persisting a user preference. Authoring uses 2560 x 1440 at 100% render/UI
+`--reference-zoom CloseTactical|NormalGameplay|Strategic|Overview` selects a launch bookmark
+without persisting a user preference. `Overview` starts with the complete map on screen, so that the overview can be
+measured like the other bookmarks with `--visual-qualification-output`. Authoring uses 2560 x 1440 at 100% render/UI
 scale; compatibility review includes 1920 x 1080, 3840 x 2160, and 3440 x 1440.
 The reusable `RtsCameraSettings` defaults remain available to isolated tools;
 the game client explicitly uses the reference configuration.

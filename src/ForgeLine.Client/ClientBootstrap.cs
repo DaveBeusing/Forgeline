@@ -105,11 +105,13 @@ internal static class ClientBootstrap
             Console.WriteLine($"[settings:loaded] path=\"{loaded.Path}\" createdDefaults={loaded.CreatedDefaults} recoveredInvalid={loaded.RecoveredInvalidSettings}");
             if (!string.IsNullOrWhiteSpace(loaded.RecoveryMessage))
                 Console.WriteLine($"[settings:recovery] {loaded.RecoveryMessage}");
-            RtsReferenceZoom zoom = ArgumentValue(args, "--reference-zoom") is string raw
+            string? raw = ArgumentValue(args, "--reference-zoom");
+            bool overview = string.Equals(raw, Program.OverviewZoom, StringComparison.OrdinalIgnoreCase);
+            RtsReferenceZoom zoom = raw is not null && !overview
                 ? Enum.Parse<RtsReferenceZoom>(raw, true) : loaded.Settings.ReferenceZoom;
             platform.ConfigureBootstrap(window, loaded.Settings.CreateWindowConfiguration());
             platform.UpdateBootstrap(window, "PREPARING GRAPHICS");
-            var application = new ClientApplication(platform, loaded.Settings with { ReferenceZoom = zoom },
+            var application = new ClientApplication(platform, loaded.Settings with { ReferenceZoom = zoom, StartInOverview = overview },
                 loaded.Path, diagnostics, developerNavigationDiagnostics);
             return application.Run(smokeTest, instances, qualification,
                 args.Contains("--skip-splash", StringComparer.OrdinalIgnoreCase), restart, window, menuSmoke, ArgumentValue(args, "--scenario"));
