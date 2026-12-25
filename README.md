@@ -55,7 +55,7 @@ Directorate infantry and vehicles have dedicated visual kits and damage states. 
 | :--- | :--- | :--- |
 | **Central Divide** — default authored map | 3.072 × 3.072 km; ridge, North Bridge, South Ford and contested expansion routes. | [Scenario](docs/CentralDivideScenario.md) |
 | **Split Basin** — alternate authored map | 2.048 × 2.048 km; open basin and a longer outer route. | [Battlefield](docs/SplitBasinBattlefield.md) |
-| **Generated Map** — explicit New Game choice | Two players; 2.048, 3.072 or 4.096 km square; a full unsigned 64-bit seed and supported temperate presets. | [Player flow](docs/SeededSkirmishSelection.md) · [Package contracts](docs/GeneratedBattlefieldMaps.md) |
+| **Generated Map** — explicit New Game choice | Two players; 2.048, 3.072 or 4.096 km square; a full unsigned 64-bit seed and five landscapes: countryside, town, industry and two without settlements. | [Player flow](docs/SeededSkirmishSelection.md) · [Settlements](docs/ProceduralSettlements.md) · [Package contracts](docs/GeneratedBattlefieldMaps.md) |
 
 Generated maps must pass **Validate Map** before a separate **Start** action. A rejected recipe stays editable; the client does not silently choose a replacement seed. Generated saves require their exact verified package in the generated-map cache. Authored maps continue using the registered compiled-map allowlist.
 

@@ -163,7 +163,8 @@ internal sealed class ChunkDecorationResidency
                 Quaternion.CreateFromAxisAngle(Vector3.UnitY, transform.YawDegrees * MathF.PI / 180), transform.SizeMeters),
                 new(5000u + (uint)visual), RenderMaterialHandle.Default, RenderVisibilityMask.World, chunk.FirstOrdinal + (uint)index,
                 WorldFeature: new(visual, kind, default, Inspectable: false))
-                { Decoration = new(item.StableId, species.AssetId, species.PivotHeightPermille / 1000f, transform.TintMultiplier) };
+                { Decoration = new(item.StableId, species.AssetId, species.PivotHeightPermille / 1000f, transform.TintMultiplier,
+                    item.Classification == ScatterClassification.Landmark) };
         }
         return result;
     }

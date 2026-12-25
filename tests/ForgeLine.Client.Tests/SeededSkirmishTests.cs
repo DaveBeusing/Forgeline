@@ -11,7 +11,8 @@ namespace ForgeLine.Client.Tests;
 public sealed class SeededSkirmishTests
 {
     private static readonly string Assets = new('a', 64);
-    private static readonly Lazy<GeneratedMapPackage> Package = new(() => GeneratedMapCompiler.Compile(new(), Assets));
+    private static readonly Lazy<GeneratedMapPackage> Package = new(() =>
+        GeneratedMapCompiler.Compile(new() { SettlementProfileId = SettlementGenerator.CountrysideProfile }, Assets));
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     [Theory]
@@ -52,10 +53,38 @@ public sealed class SeededSkirmishTests
         Assert.Equal(8, draft.SizeInChunks);
         draft.AdjustSize(1); draft.AdjustSize(1); draft.AdjustSize(1);
         Assert.Equal(16, draft.SizeInChunks);
-        draft.AdjustProfile(1);
+        // One step back from the first landscape is the last one.
+        draft.AdjustProfile(-1);
+        Assert.Equal(SeededSkirmishProfile.Sparse, draft.Profile);
         Assert.True(draft.TryCreateRecipe(out var recipe));
         recipe!.Validate(); Assert.Equal(350, recipe.ScatterDensityPermille); Assert.Equal(17UL, recipe.Terrain.Generation.Seed);
         Assert.Equal(2, draft.Players);
+    }
+
+    [Theory]
+    [InlineData(0, "settlement.countryside.v1")]
+    [InlineData(1, "settlement.town.v1")]
+    [InlineData(2, "settlement.industrial.v1")]
+    [InlineData(3, null)]
+    public void EachLandscapeHasATextAndSelectsItsSettlements(int steps, string? expected)
+    {
+        var draft = new SeededSkirmishModel();
+        for (int i = 0; i < steps; i++) draft.AdjustProfile(1);
+        Assert.True(draft.TryCreateRecipe(out var recipe));
+        Assert.Equal(expected, recipe!.SettlementProfileId);
+        Assert.NotEqual(draft.Profile.ToString(), SeededSkirmishText.Get(draft.Profile.ToString()));
+    }
+
+    [Theory]
+    [InlineData("settlement.countryside.v1")]
+    [InlineData("settlement.town.v1")]
+    [InlineData("settlement.industrial.v1")]
+    public void SettledMapsKeepTheGroundAndSceneryBudgets(string profile)
+    {
+        var package = GeneratedMapCompiler.Compile(new() { SettlementProfileId = profile }, Assets, Token);
+        Assert.NotNull(ClientGeneratedMapStore.CreateTerrainProfile(package, null));
+        var scenery = ClientGeneratedMapStore.CreateDecorations(package, Token).Capture();
+        Assert.Equal(package.Manifest.DecorationInstances + package.Definition.Settlement.Objects.Count, scenery.InstanceCount);
     }
 
     [Fact]
@@ -138,7 +167,7 @@ public sealed class SeededSkirmishTests
         using var session = ClientSessionFactory.CreateOwned(request.Value, _ => { }, Token, generatedMaps: directory.Store);
         Assert.Equal(model.Generated.Identity!.Value.GameplaySha256, session.Runtime.RuntimeSettings.Composition.Identity!.MapSha256);
         Assert.NotNull(session.TerrainProfile); Assert.NotNull(session.Decorations); Assert.NotNull(session.GeneratedMap);
-        Assert.Equal(session.GeneratedMap.Manifest.DecorationInstances, session.Decorations.Capture().InstanceCount);
+        Assert.Equal(session.GeneratedMap.Manifest.DecorationInstances + session.GeneratedMap.Definition.Settlement.Objects.Count, session.Decorations.Capture().InstanceCount);
         session.Runtime.Simulation.RunTicks(2, Token);
         string savePath = System.IO.Path.Combine(directory.Path, "test.save.json");
         var save = MatchPersistenceService.CaptureSave(session.Runtime);

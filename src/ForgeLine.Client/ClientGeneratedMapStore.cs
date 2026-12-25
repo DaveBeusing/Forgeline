@@ -75,7 +75,7 @@ internal sealed class ClientGeneratedMapStore(string root, string assetSha256, R
     }
 
     internal static IChunkDecorationProvider CreateDecorations(GeneratedMapPackage package, CancellationToken token) =>
-        new ChunkDecorationProvider(new ChunkDecorationSnapshot(Chunks(package, token)));
+        new ChunkDecorationProvider(new ChunkDecorationSnapshot(Chunks(package, token), package.Definition.Settlement));
 
     // Iterator is evaluated on the construction owner by the snapshot constructor, never on the platform owner.
     private static IEnumerable<EnvironmentScatterChunk> Chunks(GeneratedMapPackage package, CancellationToken token)

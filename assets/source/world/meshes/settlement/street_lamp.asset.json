@@ -1,0 +1,15 @@
+{
+  "id": "mesh.world.settlement.street_lamp",
+  "type": "mesh",
+  "source": "street_lamp.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.street_lamp_lod1",
+      "maxDistance": 240
+    }
+  ]
+}

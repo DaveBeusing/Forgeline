@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.power_pole_lod1",
+  "type": "mesh",
+  "source": "power_pole_lod1.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

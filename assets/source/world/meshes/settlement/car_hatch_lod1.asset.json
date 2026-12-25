@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.car_hatch_lod1",
+  "type": "mesh",
+  "source": "car_hatch_lod1.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

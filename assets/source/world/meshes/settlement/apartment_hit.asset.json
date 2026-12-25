@@ -1,0 +1,15 @@
+{
+  "id": "mesh.world.settlement.apartment_hit",
+  "type": "mesh",
+  "source": "apartment_hit.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.apartment_hit_lod1",
+      "maxDistance": 420
+    }
+  ]
+}

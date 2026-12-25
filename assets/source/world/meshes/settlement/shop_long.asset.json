@@ -1,0 +1,15 @@
+{
+  "id": "mesh.world.settlement.shop_long",
+  "type": "mesh",
+  "source": "shop_long.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.shop_long_lod1",
+      "maxDistance": 260
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "id": "mesh.world.settlement.tree_summer",
+  "type": "mesh",
+  "source": "tree_summer.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.tree_summer_lod1",
+      "maxDistance": 220
+    }
+  ]
+}

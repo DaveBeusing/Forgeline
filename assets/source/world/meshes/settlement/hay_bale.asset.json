@@ -1,0 +1,15 @@
+{
+  "id": "mesh.world.settlement.hay_bale",
+  "type": "mesh",
+  "source": "hay_bale.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.hay_bale_lod1",
+      "maxDistance": 160
+    }
+  ]
+}

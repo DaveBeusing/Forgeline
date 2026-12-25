@@ -1,0 +1,15 @@
+{
+  "id": "mesh.world.settlement.smokestack",
+  "type": "mesh",
+  "source": "smokestack.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.smokestack_lod1",
+      "maxDistance": 420
+    }
+  ]
+}

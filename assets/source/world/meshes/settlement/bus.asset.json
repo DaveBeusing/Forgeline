@@ -1,0 +1,15 @@
+{
+  "id": "mesh.world.settlement.bus",
+  "type": "mesh",
+  "source": "bus.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.bus_lod1",
+      "maxDistance": 200
+    }
+  ]
+}

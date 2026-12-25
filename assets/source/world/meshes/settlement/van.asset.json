@@ -1,0 +1,15 @@
+{
+  "id": "mesh.world.settlement.van",
+  "type": "mesh",
+  "source": "van.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.van_lod1",
+      "maxDistance": 160
+    }
+  ]
+}

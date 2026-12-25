@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.shop_long_lod1",
+  "type": "mesh",
+  "source": "shop_long_lod1.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

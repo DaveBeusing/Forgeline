@@ -1,6 +1,6 @@
 namespace ForgeLine.World;
 
-public enum ScatterClassification : byte { Tree = 1, Shrub = 2, Grass = 3, Rock = 4, IndustrialProp = 5 }
+public enum ScatterClassification : byte { Tree = 1, Shrub = 2, Grass = 3, Rock = 4, IndustrialProp = 5, Landmark = 6 }
 
 /// <summary>Physical sizes and conservative spacing are independent of presentation LOD.</summary>
 public sealed record ScatterSpecies(string AssetId, ScatterClassification Classification,

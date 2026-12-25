@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.tree_summer_lod1",
+  "type": "mesh",
+  "source": "tree_summer_lod1.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

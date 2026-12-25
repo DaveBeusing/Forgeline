@@ -1,0 +1,15 @@
+{
+  "id": "mesh.world.settlement.hall_store",
+  "type": "mesh",
+  "source": "hall_store.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.hall_store_lod1",
+      "maxDistance": 420
+    }
+  ]
+}
