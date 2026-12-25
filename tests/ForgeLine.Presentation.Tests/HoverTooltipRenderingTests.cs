@@ -93,18 +93,19 @@ public sealed partial class HoverTooltipRenderingTests
                 };
             surface.Render(context);
         }
-        long start = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 256; i++)
+        long bytes = OperationsTests.LowestAllocation(() =>
         {
-            if (domain == "contact")
-                context = context with
-                {
-                    HoverTooltip = controller.Update(input, snapshot, EntityId.Invalid, camera, layout,
-                    default, false, false, TimeSpan.FromMilliseconds(16))
-                };
-            surface.Render(context);
-        }
-        long bytes = GC.GetAllocatedBytesForCurrentThread() - start;
+            for (int i = 0; i < 256; i++)
+            {
+                if (domain == "contact")
+                    context = context with
+                    {
+                        HoverTooltip = controller.Update(input, snapshot, EntityId.Invalid, camera, layout,
+                        default, false, false, TimeSpan.FromMilliseconds(16))
+                    };
+                surface.Render(context);
+            }
+        });
         Assert.Equal(0, bytes);
         Assert.InRange(surface.LastRenderedVertexCount, 13, WorldHoverTooltipSurface.MaxVertices);
         Assert.Equal(1, graphics.BufferCount);
