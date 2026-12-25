@@ -2223,7 +2223,7 @@ internal sealed class ClientApplication
                     {
                         path =
                             _settingsPath,
-                        referenceZoom = _settings.ReferenceZoom.ToString(),
+                        referenceZoom = _settings.StartInOverview ? Program.OverviewZoom : _settings.ReferenceZoom.ToString(),
                         requestedMode =
                             _settings.BorderlessFullscreen
                                 ? WindowMode.BorderlessFullscreen.ToString()

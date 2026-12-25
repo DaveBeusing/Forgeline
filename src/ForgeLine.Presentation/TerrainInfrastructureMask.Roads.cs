@@ -1,4 +1,5 @@
 using System.Numerics;
+using ForgeLine.Game;
 
 namespace ForgeLine.Presentation;
 
@@ -48,6 +49,24 @@ public sealed partial class TerrainInfrastructureMask
         // feather, control-cell inflation and four-layer admission remain intact.
         void Add(RoadInterval road)=>output.Add(Road(road.Start,road.End,widthMeters+.002f,featherMeters));
     }
+
+    /// <summary>
+    /// Bare earth along the roads and around the starting bases of a generated map. Only dirt is used: natural ground needs
+    /// grass, dirt, mud and rock at most, so a chunk never exceeds its four materials.
+    /// </summary>
+    public static TerrainInfrastructureMask ForGeneratedMap(BattlefieldDefinition map)
+    {
+        ArgumentNullException.ThrowIfNull(map);
+        var regions=new List<TerrainBlendRegion>();
+        if(RoadVisualNetwork.Create(map) is {} network)
+            foreach(var line in network.Lines)
+                for(int i=1;i<line.Length;i++)
+                    regions.Add(Road(line[i-1],line[i],VergeWidth,VergeFeather) with { Slot=TerrainMaterialSlot.Dirt,Strength=.4f });
+        foreach(var start in map.Starts)
+            regions.Add(new(TerrainMaterialSlot.Dirt,new(start.CommandCorePosition.X,start.CommandCorePosition.Z),new(34,26),44,.3f,.35f));
+        return new(regions.Distinct());
+    }
+    private const float VergeWidth=16,VergeFeather=14;
 
     private readonly record struct RoadInterval(long From,long To,Vector2 Start,Vector2 End);
     private static (long X,long Z) Millimeters(Vector2 point)
