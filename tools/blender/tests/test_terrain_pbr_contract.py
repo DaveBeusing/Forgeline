@@ -48,6 +48,18 @@ class TerrainPbrContracts(unittest.TestCase):
                     target.write_text(json.dumps(data),encoding='utf-8')
                     with self.assertRaises(ValueError):binding(root,'dry_dirt')
             target.write_text(json.dumps(initial),encoding='utf-8')
+            even=root/TEXTURES/definition_name('dry_dirt','base');approved=json.loads(even.read_text())
+            for value in (None,11):
+                with self.subTest(evenPatches=value):
+                    data={k:v for k,v in approved.items() if k!='textureEvenPatches'}
+                    if value is not None:data['textureEvenPatches']=value
+                    even.write_text(json.dumps(data),encoding='utf-8')
+                    with self.assertRaises(ValueError):binding(root,'dry_dirt')
+            even.write_text(json.dumps(approved),encoding='utf-8')
+            target.write_text(json.dumps({**initial,'textureEvenPatches':12}),encoding='utf-8')
+            with self.assertRaises(ValueError):binding(root,'dry_dirt')
+            target.write_text(json.dumps(initial),encoding='utf-8')
+            binding(root,'dry_dirt')
             material=root/MATERIALS/'dirt.material.json';data=json.loads(material.read_text())
             data['normalTexture']='texture.world.terrain.bedrock_normal'
             material.write_text(json.dumps(data),encoding='utf-8')
