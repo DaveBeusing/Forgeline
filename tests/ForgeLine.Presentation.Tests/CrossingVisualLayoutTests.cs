@@ -119,6 +119,60 @@ public sealed class CrossingVisualLayoutTests
         }
     }
 
+    [Fact]
+    public void RoadsFollowTheGroundFromNodeToNodeWithoutSinkingOrFloating()
+    {
+        var map=CentralDivideBattlefield.Create();var terrain=CentralDivideTerrainFactory.Create(map);
+        var layout=CrossingVisualLayout.Create(map,terrain);
+        var edges=map.RoadEdges.Where(e=>map.Crossings.All(c=>c.LogisticsEdgeKey!=e.Key)).ToArray();
+        Assert.Equal(6,edges.Length);
+        Assert.All(edges,edge=>Assert.True(layout.IsReplacedRoad(edge.Key)&&layout.IsReplacedRoad(edge.Key+".shoulder.left")));
+        Assert.All(map.Crossings,crossing=>Assert.False(layout.IsReplacedRoad(crossing.LogisticsEdgeKey)));
+        Assert.InRange(layout.Roads.Count,18,1500);
+        Assert.Equal(layout.Roads.Count,layout.Roads.Select(x=>x.Entity).Distinct().Count());
+        Assert.Empty(layout.Roads.Select(x=>x.Entity).Intersect(layout.Approaches.Select(x=>x.Entity)));
+        foreach(var item in layout.Roads)
+        {
+            bool shoulder=item.InfrastructureFeature.Kind==InfrastructurePresentationKind.RoadShoulder;
+            var world=InfrastructurePresentationCatalog.AdjustWorldTransform(item.InfrastructureFeature,item.Transform.ToMatrix());
+            for(int i=0;i<=32;i++)
+            for(int lateral=-6;lateral<=6;lateral+=2)
+            {
+                float x=lateral*(shoulder?.08f:.5f)/6,z=i/32f-.5f;
+                Vector3 top=Vector3.Transform(new(x,shoulder?-.43f:-.42f,z),world);
+                Vector3 bottom=Vector3.Transform(new(x,shoulder?-.49f:-.5f,z),world);
+                Assert.True(terrain.TrySampleHeight(top.X,top.Z,out float ground));
+                Assert.True(top.Y>=ground+.02f,$"Road surface intersects terrain at {top}: {top.Y-ground}.");
+                Assert.True(terrain.TrySampleHeight(bottom.X,bottom.Z,out float under));
+                Assert.True(bottom.Y<=under+.02f,$"Support floats above terrain at {bottom}: {bottom.Y-under}.");
+            }
+        }
+        foreach(var node in map.RoadNodes)
+        {
+            Assert.True(terrain.TrySampleHeight(node.Position.X,node.Position.Z,out float ground));
+            var piece=layout.AlignRoadNode(new(node.Position with { Y=ground },Quaternion.CreateFromAxisAngle(Vector3.UnitY,.7f),new(18,.35f,18)),node.Key+".surface");
+            var world=InfrastructurePresentationCatalog.AdjustWorldTransform(new(InfrastructurePresentationKind.RoadJunctionT,InfrastructurePresentationState.Operational),piece.ToMatrix());
+            for(float z=-.25f;z<=.25f;z+=.05f)
+            for(float x=-.25f;x<=.25f;x+=.05f)
+            {
+                Vector3 top=Vector3.Transform(new(x,-.42f,z),world);
+                Assert.True(terrain.TrySampleHeight(top.X,top.Z,out float under));
+                Assert.InRange(top.Y-under,.01f,1.5f);
+            }
+        }
+        foreach(var edge in edges)
+        {
+            Vector3 from=map.RoadNodes.Single(n=>n.Key==edge.SourceNodeKey).Position,to=map.RoadNodes.Single(n=>n.Key==edge.DestinationNodeKey).Position;
+            for(int i=1;i<200;i++)
+            {
+                Vector3 point=Vector3.Lerp(from,to,i/200f);
+                Assert.True(layout.TryDrivingSurface(point,out float height,out _),$"{edge.Key} has a hole at {point}.");
+                Assert.True(terrain.TrySampleHeight(point.X,point.Z,out float ground));
+                Assert.InRange(height-ground,.02f,1.5f);
+            }
+        }
+    }
+
     [Theory]
     [InlineData("decal.crack.north",WorldVisualId.DecalConcreteCrack,18f,.004f)]
     [InlineData("decal.roadwear.center",WorldVisualId.DecalRoadWear,42f,-.01f)]

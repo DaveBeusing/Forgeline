@@ -18,6 +18,14 @@ internal sealed class CrossingVisualLayout
     internal Dictionary<string,RenderTransform> Crossings { get; }=new(StringComparer.Ordinal);
     internal Dictionary<string,RenderTransform> Aprons { get; }=new(StringComparer.Ordinal);
     internal List<RenderInstance> Approaches { get; }=[];
+    /// <summary>Roads without a crossing, in pieces that follow the ground.</summary>
+    internal List<RenderInstance> Roads { get; }=[];
+    private const float RoadStep=8,LongestRoadPiece=64,LargestRoadGap=.3f;
+    private readonly List<RoadSurface> _roads=[];
+    private readonly Dictionary<string,RoadNode> _roadNodes=new(StringComparer.Ordinal);
+    private readonly record struct RoadNode(Vector3 Top,Vector3 Normal,float Thickness);
+    private readonly HashSet<string> _roadKeys=new(StringComparer.Ordinal);
+    private readonly record struct RoadSurface(Vector3 Center,Vector3 Direction,float HalfLength,DrivingSurface[] Pieces);
     private readonly List<BridgeOverlay> _bridgeOverlays=[];
     private readonly record struct BridgeOverlay(WorldVisualId Visual,Vector2 Original,RenderTransform Deck,RenderTransform Ground);
 
@@ -164,6 +172,13 @@ internal sealed class CrossingVisualLayout
                 AddSurface(a,b);
             }
         }
+        foreach(var edge in map.RoadEdges)
+        {
+            if(map.Crossings.Any(x=>x.LogisticsEdgeKey==edge.Key))continue;
+            result.AddRoad(edge.Key,map.RoadNodes.Single(x=>x.Key==edge.SourceNodeKey).Position,
+                map.RoadNodes.Single(x=>x.Key==edge.DestinationNodeKey).Position,terrain);
+        }
+        foreach(var node in map.RoadNodes)result.AddRoadNode(node.Key,Ground(node.Position),terrain);
         return result;
 
         Vector3 Ground(Vector3 p)
@@ -187,6 +202,105 @@ internal sealed class CrossingVisualLayout
                 RenderVisibilityMask.World,id,InfrastructureFeature:new(kind,InfrastructurePresentationState.Operational)));
         }
     }
+
+    // One straight slab between two distant nodes would sink into hills and float over dips.
+    private void AddRoad(string key,Vector3 start,Vector3 end,TerrainWorld terrain)
+    {
+        Vector3 direction=new(end.X-start.X,0,end.Z-start.Z);
+        float length=direction.Length();
+        if(length<=.001f)return;
+        direction/=length;
+        Vector3 side=Vector3.Cross(Vector3.UnitY,direction);
+        float yaw=MathF.Atan2(direction.X,direction.Z);
+        int steps=Math.Max(1,(int)MathF.Ceiling(length/RoadStep));
+        float step=length/steps;
+        // Highest and lowest ground across the road, every half step.
+        var high=new float[steps*2+1];var low=new float[steps*2+1];
+        for(int i=0;i<high.Length;i++)
+        {
+            high[i]=float.MinValue;low[i]=float.MaxValue;
+            foreach(float lateral in CrossSamples)
+            {
+                Vector3 point=start+direction*(i*step*.5f)+side*lateral;
+                if(!terrain.TrySampleHeight(point.X,point.Z,out float height))continue;
+                high[i]=Math.Max(high[i],height);low[i]=Math.Min(low[i],height);
+            }
+            if(high[i]==float.MinValue)throw new InvalidOperationException($"Road '{key}' lies outside terrain.");
+        }
+        // A joint clears its neighbourhood, so that the chord between two joints clears the middle.
+        float Joint(int i)=>Math.Max(high[i*2],Math.Max(high[Math.Max(0,i*2-1)],high[Math.Min(steps*2,i*2+1)]))+Clearance;
+        var surfaces=new List<DrivingSurface>();
+        for(int from=0;from<steps;)
+        {
+            int to=from+1;
+            while(to<steps&&(to+1-from)*step<=LongestRoadPiece&&Fits(from,to+1))to++;
+            Vector3 a=Point(from),b=Point(to),delta=b-a;
+            Quaternion pose=Quaternion.CreateFromYawPitchRoll(yaw,-MathF.Atan2(delta.Y,(to-from)*step),0);
+            Vector3 up=Vector3.Transform(Vector3.UnitY,pose);
+            float gap=0;
+            for(int i=from*2;i<=to*2;i++)gap=Math.Max(gap,Chord(from,to,i)-low[i]);
+            float roadHeight=Math.Max(.35f,(gap+Clearance)*up.Y/.08f);
+            float shoulderHeight=Math.Max(.30f,(gap+Clearance)*up.Y/.06f);
+            Vector3 floor=(a+b)*.5f,shoulder=floor+up*(.01f*shoulderHeight-.003f);
+            Add(floor-up*(.06f*roadHeight),new(12,roadHeight,delta.Length()),InfrastructurePresentationKind.RoadSegment);
+            Add(shoulder-side*7.2f,new(15,shoulderHeight,delta.Length()),InfrastructurePresentationKind.RoadShoulder);
+            Add(shoulder+side*7.2f,new(15,shoulderHeight,delta.Length()),InfrastructurePresentationKind.RoadShoulder);
+            surfaces.Add(new(floor,direction,up,(to-from)*step*.5f,false));
+            from=to;
+
+            void Add(Vector3 position,Vector3 scale,InfrastructurePresentationKind kind)
+            {
+                uint id=checked(0xE2000000u+(uint)Roads.Count);
+                Roads.Add(new(new EntityId(id,1),new(position,pose,scale),new(1),RenderMaterialHandle.Default,
+                    RenderVisibilityMask.World,id,InfrastructureFeature:new(kind,InfrastructurePresentationState.Operational)));
+            }
+        }
+        _roads.Add(new((start+end)*.5f,direction,length*.5f,[..surfaces]));
+        _roadKeys.UnionWith([key,key+".shoulder.left",key+".shoulder.right"]);
+
+        Vector3 Point(int i)=>(start+direction*(i*step)) with { Y=Joint(i) };
+        float Chord(int from,int to,int half)=>float.Lerp(Joint(from),Joint(to),(half*.5f-from)/(to-from));
+        bool Fits(int from,int to)
+        {
+            for(int i=from*2;i<=to*2;i++)
+            {
+                float height=Chord(from,to,i)-high[i];
+                if(height<Clearance||height>LargestRoadGap)return false;
+            }
+            return true;
+        }
+    }
+
+    private void AddRoadNode(string key,Vector3 center,TerrainWorld terrain)
+    {
+        const float Reach=7;
+        float Height(float x,float z)=>terrain.TrySampleHeight(center.X+x,center.Z+z,out float height)?height:center.Y;
+        Vector3 normal=Vector3.Normalize(new(Height(-Reach,0)-Height(Reach,0),Reach*2,Height(0,-Reach)-Height(0,Reach)));
+        float above=0,below=0;
+        for(float z=-Reach;z<=Reach;z++)
+        for(float x=-Reach;x<=Reach;x++)
+        {
+            float offset=Height(x,z)-PlaneHeight(center,normal,center+new Vector3(x,0,z));
+            above=Math.Max(above,offset);below=Math.Min(below,offset);
+        }
+        // Slightly above the straight pieces that end here.
+        float lift=above+Clearance+.02f;
+        _roadNodes.Add(key+".surface",new(center+Vector3.UnitY*lift,normal,Math.Max(.35f,(lift-below)*normal.Y/.08f)));
+    }
+
+    /// <summary>Lays a curve or junction piece on the slope of its node.</summary>
+    internal RenderTransform AlignRoadNode(in RenderTransform original,string key)
+    {
+        if(!_roadNodes.TryGetValue(key,out var node))return original;
+        Vector3 axis=Vector3.Cross(Vector3.UnitY,node.Normal);
+        Quaternion tilt=axis.LengthSquared()<1e-10f?Quaternion.Identity:
+            Quaternion.CreateFromAxisAngle(Vector3.Normalize(axis),MathF.Acos(Math.Clamp(node.Normal.Y,-1,1)));
+        // The authored top lies at .07 after the catalog lift.
+        return new(node.Top-node.Normal*(.07f*node.Thickness),Quaternion.Normalize(tilt*original.Rotation),original.Scale with { Y=node.Thickness });
+    }
+
+    /// <summary>The straight road entities of the simulation, which <see cref="Roads"/> replaces on screen.</summary>
+    internal bool IsReplacedRoad(string key)=>_roadKeys.Contains(key);
 
     internal bool IsCoveredGroundWear(in RenderTransform original,WorldVisualId visual,bool bridgeOperational)
     {
@@ -228,6 +342,17 @@ internal sealed class CrossingVisualLayout
             foreach(var surface in _surfaces)
             {
                 if(surface.Bridge!=corridor.Bridge)continue;
+                if(MathF.Abs(Vector3.Dot(point-surface.Center,surface.Direction))>surface.HalfLength+.001f)continue;
+                normal=surface.Normal;height=PlaneHeight(surface.Center,normal,point);return true;
+            }
+        }
+        foreach(var road in _roads)
+        {
+            Vector3 delta=point-road.Center;
+            if(MathF.Abs(Vector3.Dot(delta,road.Direction))>road.HalfLength||
+                MathF.Abs(Vector3.Dot(delta,Vector3.Cross(Vector3.UnitY,road.Direction)))>6)continue;
+            foreach(var surface in road.Pieces)
+            {
                 if(MathF.Abs(Vector3.Dot(point-surface.Center,surface.Direction))>surface.HalfLength+.001f)continue;
                 normal=surface.Normal;height=PlaneHeight(surface.Center,normal,point);return true;
             }
