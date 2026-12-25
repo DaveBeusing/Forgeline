@@ -32,6 +32,13 @@ def author(family, reduced):
         length = math.sqrt(sum(x*x for x in n))
         assert length > 1e-8
         n = [x/length for x in n]
+        if family != 'conifer':
+            # Low plants lit by their own steep sides turn almost black away from the sun and
+            # look like holes in the ground from normal distance. Light them mostly like the ground.
+            side = .25 if family == 'grass_clump' else .6
+            n = [side*n[0], 1, side*n[2]]
+            length = math.sqrt(sum(x*x for x in n))
+            n = [x/length for x in n]
         for p, tex in zip((a, b, c), ((0, 1), (1, 1), (.5, 0))):
             indices.append(len(positions))
             positions.append(p)
