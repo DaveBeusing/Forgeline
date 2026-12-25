@@ -24,6 +24,7 @@ public readonly record struct OperationsInteraction(bool Captured, EntityId Navi
 public static class OperationsLayout
 {
     public const int PageSize = 6;
+    internal const float DesignHeight = 400;
     public static HudRect Panel(in GameplayHudLayout layout)
     {
         float gap = 8 * MathF.Min(layout.Scale, 1.25f);
@@ -31,11 +32,11 @@ public static class OperationsLayout
         float height = MathF.Max(0, layout.SafeArea.Bottom - y - gap);
         float width = MathF.Min(450 * layout.Scale,
             MathF.Max(0, layout.TopStatusBar.X - layout.SafeArea.X - gap));
-        float panelHeight = MathF.Min(height, 374 * layout.Scale);
+        float panelHeight = MathF.Min(height, DesignHeight * layout.Scale);
         return new(layout.SafeArea.X, y, width, panelHeight);
     }
     // Narrow columns fit horizontally without shrinking text and row height.
-    public static float Scale(in GameplayHudLayout layout) { var p = Panel(layout); return p.IsEmpty ? 0 : MathF.Min(layout.Scale, p.Height / 374); }
+    public static float Scale(in GameplayHudLayout layout) { var p = Panel(layout); return p.IsEmpty ? 0 : MathF.Min(layout.Scale, p.Height / DesignHeight); }
     public static HudRect Control(in GameplayHudLayout layout, int index)
     {
         var p = Panel(layout); float s = Scale(layout), x = MathF.Min(layout.Scale, p.Width / 450);
@@ -49,11 +50,11 @@ public static class OperationsLayout
             1 => new(p.X + 6 * x, p.Y + 120 * s, 210 * x, 22 * s),
             2 => new(p.X + 222 * x, p.Y + 120 * s, 222 * x, 22 * s),
             >= 3 and <= 8 => new(p.X + 6 * x, p.Y + (146 + (index - 3) * 22) * s, 438 * x, 22 * s),
-            9 => new(p.X + 6 * x, p.Y + 346 * s, 210 * x, 22 * s),
-            11 => new(p.X + 6 * x, p.Y + 316 * s, 210 * x, 22 * s),
-            13 => new(p.X + 222 * x, p.Y + 316 * s, 105 * x, 22 * s),
-            15 => new(p.X + 333 * x, p.Y + 316 * s, 111 * x, 22 * s),
-            _ => new(p.X + 222 * x, p.Y + 346 * s, 222 * x, 22 * s)
+            9 => new(p.X + 6 * x, p.Y + 372 * s, 210 * x, 22 * s),
+            11 => new(p.X + 6 * x, p.Y + 344 * s, 210 * x, 22 * s),
+            13 => new(p.X + 222 * x, p.Y + 344 * s, 105 * x, 22 * s),
+            15 => new(p.X + 333 * x, p.Y + 344 * s, 111 * x, 22 * s),
+            _ => new(p.X + 222 * x, p.Y + 372 * s, 222 * x, 22 * s)
         };
     }
     public static float NotificationTextSize(in GameplayHudLayout layout) => 14 * ActionableAlertLayout.Scale(layout);

@@ -106,29 +106,12 @@ public sealed partial class FrontendOverlayRenderer : IDisposable
         }
         else if (view.Kind == FrontendSurfaceKind.MainMenu)
             Panel(layout.PauseBackdrop, ForgeLineUiPalette.Surface);
-        else Panel(layout.SafeArea, ForgeLineUiPalette.Surface);
-        EmitBrandMark(layout.Header, MathF.Min(480 * scale, layout.Navigation.Width - 24 * scale), width, height);
+        // Loading can precede the prepared skin, so its first frames stay as calm as the finished screen.
+        else if (view.Kind != FrontendSurfaceKind.Loading) Panel(layout.SafeArea, ForgeLineUiPalette.Surface);
+        EmitBrandMark(layout.Header, scale, width, height);
         var tagline = layout.Header with { Y = layout.Header.Y + 72 * scale };
         if (view.Kind != FrontendSurfaceKind.Credits) Text("BUILD. SUPPLY. CONQUER.", tagline, ForgeLineUiPalette.TextSecondary, .75f);
         Text(view.Title, layout.Title, ForgeLineUiPalette.Accent);
-        // Decorations have their own visual-only rectangle and cannot enter a control slot.
-        if (layout.Decorative.Width > 180 * scale && view.Kind is not (FrontendSurfaceKind.Controls or FrontendSurfaceKind.Credits or FrontendSurfaceKind.PauseMenu) && _background?.Ready != true)
-        {
-            var art = layout.Decorative;
-            Panel(art, ForgeLineUiPalette.BackgroundRaised);
-            for (int i = 1; i < 8; i++)
-                Panel(art with { X = art.X + art.Width * i / 8, Width = 1 }, ForgeLineUiPalette.BorderSubtle);
-            // Retain the industrial schematic inside the reserved art viewport.
-            for (int i = 0; i < 4; i++)
-            {
-                float buildingWidth = art.Width * .15f;
-                float buildingHeight = art.Height * (.2f + (i % 3) * .08f);
-                Panel(new FrontendRegion(art.X + art.Width * (.12f + i * .2f), art.Y + art.Height * .8f - buildingHeight,
-                    buildingWidth, buildingHeight), ForgeLineUiPalette.BackgroundDeep);
-            }
-            Text("TACTICAL COMMAND", art with { X = art.X + 20 * scale, Y = art.Y + 20 * scale, Width = art.Width - 40 * scale },
-                ForgeLineUiPalette.TextSecondary, .8f);
-        }
         if (_background?.Ready == true && view.Kind == FrontendSurfaceKind.MainMenu)
             Text("DIRECTORATE / CENTRAL DIVIDE", layout.MenuArtwork with { X = layout.MenuArtwork.X + 20 * scale,
                 Y = layout.MenuArtwork.Y + 18 * scale, Width = layout.MenuArtwork.Width - 40 * scale }, ForgeLineUiPalette.TextSecondary, .72f);
@@ -279,10 +262,9 @@ public sealed partial class FrontendOverlayRenderer : IDisposable
 
     private static Vector4 WithOpacity(Vector4 color, float opacity) => new(color.X, color.Y, color.Z, opacity);
 
-    private void EmitBrandMark(FrontendRegion region, float maximumWidth, int width, int height)
+    private void EmitBrandMark(FrontendRegion region, float scale, int width, int height)
     {
-        float factor = MathF.Min(MathF.Min(region.Width, maximumWidth) / FrontendBrandMark.Width,
-            region.Height / FrontendBrandMark.Height);
+        float factor = 52 * scale / FrontendBrandMark.Height;
         if (factor <= 0) return;
         var artwork = FrontendBrandMark.Triangles;
         for (int i = 0; i < artwork.Length; i += 3)
@@ -293,6 +275,9 @@ public sealed partial class FrontendOverlayRenderer : IDisposable
             var a = Position(artwork[i]); var b = Position(artwork[i+1]); var c = Position(artwork[i+2]);
             EmitTriangle(a.X, a.Y, b.X, b.Y, c.X, c.Y, artwork[i].Color);
         }
+        float nameX = region.X + FrontendBrandMark.Width * factor + 18 * scale;
+        if (!_text.Add("FORGELINE", nameX, region.Y - 3 * scale, 48 * scale, ForgeLineUiPalette.TextPrimary, width, height, bold: true, tracking: 2.5f * scale))
+            EmitText("FORGELINE", nameX, region.Y + 10 * scale, ForgeLineUiPalette.TextPrimary, width, height, 1.5f * scale);
     }
 
     private string[] Wrap(string text, float width, float size)
@@ -382,6 +367,17 @@ public sealed partial class FrontendOverlayRenderer : IDisposable
         _vertices[_vertexCount++] = new OverlayVertex(new Vector2(ax,ay),color);
         _vertices[_vertexCount++] = new OverlayVertex(new Vector2(bx,by),color);
         _vertices[_vertexCount++] = new OverlayVertex(new Vector2(cx,cy),color);
+    }
+
+    private void EmitGradient(Vector2 topLeft, Vector2 bottomRight, Vector4 left, Vector4 right)
+    {
+        if (_vertexCount + 6 > _vertexLimit) return;
+        if (_vertexCount + 6 > _vertices.Length)
+            Array.Resize(ref _vertices, Math.Min(_vertices.Length * 2, _vertexLimit));
+        var a = new OverlayVertex(topLeft, left); var b = new OverlayVertex(new(bottomRight.X, topLeft.Y), right);
+        var c = new OverlayVertex(bottomRight, right); var d = new OverlayVertex(new(topLeft.X, bottomRight.Y), left);
+        _vertices[_vertexCount++] = a; _vertices[_vertexCount++] = b; _vertices[_vertexCount++] = c;
+        _vertices[_vertexCount++] = a; _vertices[_vertexCount++] = c; _vertices[_vertexCount++] = d;
     }
 
     private IGraphicsBuffer GetFrameVertexBuffer(int frameIndex)

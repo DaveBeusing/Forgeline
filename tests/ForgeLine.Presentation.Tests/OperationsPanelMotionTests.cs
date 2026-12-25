@@ -79,13 +79,13 @@ public sealed class OperationsPanelMotionTests
     [Fact]
     public void BackgroundOpacityIsSeparateFromMotionAndForegroundAlpha()
     {
-        Assert.Equal(.30f, OperationsPanelVisuals.BackgroundOpacity);
+        Assert.Equal(.88f, OperationsPanelVisuals.BackgroundOpacity);
         var motion = new OperationsPanelMotion();
         var layout = GameplayHudLayout.Create(1600, 900, 96);
         motion.Update(false, Session, layout, TimeSpan.Zero, true);
         motion.Update(true, Session, layout, TimeSpan.FromMilliseconds(16), true);
         float alpha = motion.Update(true, Session, layout, TimeSpan.FromMilliseconds(106), true);
-        Assert.InRange(alpha * OperationsPanelVisuals.BackgroundOpacity, .149f, .151f);
+        Assert.InRange(alpha * OperationsPanelVisuals.BackgroundOpacity, .439f, .441f);
     }
 
     [Fact]

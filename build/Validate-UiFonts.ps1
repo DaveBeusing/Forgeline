@@ -4,7 +4,7 @@ Set-StrictMode -Version Latest
 $root = Split-Path -Parent $PSScriptRoot
 $fonts = Join-Path $root 'assets/source/ui/fonts'
 $metadata = Get-Content (Join-Path $fonts 'metrics.json') -Raw | ConvertFrom-Json
-if ($metadata.version -ne 1 -or $metadata.resourceId -ne 'font.ui.dejavu_sans' -or $metadata.width -ne 2048 -or $metadata.height -ne 4096) { throw 'Unsupported UI font atlas contract.' }
+if ($metadata.version -ne 1 -or $metadata.resourceId -ne 'font.ui.inter' -or $metadata.width -ne 2048 -or $metadata.height -ne 4096) { throw 'Unsupported UI font atlas contract.' }
 foreach ($font in $metadata.sources) {
     if ((Get-FileHash (Join-Path $fonts $font.file) -Algorithm SHA256).Hash.ToLowerInvariant() -ne $font.sha256) { throw "Font source hash mismatch: $($font.file)" }
 }
@@ -18,10 +18,10 @@ try {
         if ([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($alpha)).ToLowerInvariant() -ne $metadata.alphaSha256) { throw 'UI atlas hash mismatch.' }
     } finally { $gzip.Dispose() }
 } finally { $stream.Dispose() }
-if ($metadata.glyphs.Count -ne 1448 -or $metadata.kerning.Count -ne 3524) { throw 'Unexpected bundled font coverage.' }
+if ($metadata.glyphs.Count -ne 1370 -or $metadata.kerning.Count -ne 8654) { throw 'Unexpected bundled font coverage.' }
 if ((Get-FileHash (Join-Path $fonts 'atlas.png') -Algorithm SHA256).Hash.ToLowerInvariant() -ne $metadata.pngSha256) { throw 'UI atlas PNG hash mismatch.' }
 if ($PublishRoot) {
-    $notice = Join-Path $PublishRoot 'ThirdPartyNotices/DejaVuFonts.txt'
+    $notice = Join-Path $PublishRoot 'ThirdPartyNotices/InterFont.txt'
     if (-not (Test-Path $notice) -or (Get-FileHash $notice).Hash -ne (Get-FileHash (Join-Path $fonts 'LICENSE.txt')).Hash) { throw 'Published font license missing or changed.' }
     if (@(Get-ChildItem $PublishRoot -Recurse -Filter '*.ttf').Count -ne 0) { throw 'Authoring font files must not ship.' }
 }

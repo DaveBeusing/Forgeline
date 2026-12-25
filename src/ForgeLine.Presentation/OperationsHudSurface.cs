@@ -96,8 +96,9 @@ internal sealed partial class OperationsHudSurface : IGameplayHudSurface
                     !_skin.Panel(header, "panel.raised", OperationsPanelVisuals.BackgroundOpacity * _panelOpacity))
                     Quad(header, GameplayHudVisualStyle.PanelHeader with
                         { W = OperationsPanelVisuals.BackgroundOpacity * _panelOpacity });
-                Quad(new HudRect(_bounds.X, _bounds.Y, 3 * _scale, _bounds.Height), GameplayHudVisualStyle.Focus);
-                Line(" ", true);
+                Quad(new HudRect(_bounds.X + _scale, _bounds.Y + 5 * _scale, 2 * _scale, 14 * _scale), GameplayHudVisualStyle.Focus);
+                var surface = _bounds;
+                _bounds = surface with { Y = surface.Y + 22 * _scale, Height = surface.Height - 22 * _scale };
                 Control(context.Layout, 16, "QUEUES >", selected: view.QueueEntryFocused);
                 Control(context.Layout, 0, "CLOSE");
                 Control(context.Layout, 14, "FLOW >", selected: view.MeasurementFocused);
@@ -130,7 +131,7 @@ internal sealed partial class OperationsHudSurface : IGameplayHudSurface
                     if (data.Resources.Count > 6)
                     { b = new(text); b.Append(data.Resources[6].Name); b.Append(" "); b.Number(data.Resources[6].Quantity, "0"); Line(b.Written); }
                     }
-                    _line = 0;
+                    _bounds = surface; _line = 0;
                     Control(context.Layout, 1, view.Filter switch
                     {
                         OperationsCategory.Production => "PRODUCTION",
@@ -316,7 +317,7 @@ internal sealed partial class OperationsHudSurface : IGameplayHudSurface
             if (!_skin.Panel(bounds, "control.button_compact", OperationsPanelVisuals.BackgroundOpacity * _panelOpacity))
                 Quad(bounds, (focused ? GameplayHudVisualStyle.PanelSelected : GameplayHudVisualStyle.PanelRaised)
                     with { W = OperationsPanelVisuals.BackgroundOpacity * _panelOpacity });
-            if (focused) Quad(bounds with { Width = 2 * _scale }, GameplayHudVisualStyle.Focus);
+            if (focused) Quad(Rail(bounds), GameplayHudVisualStyle.Focus);
             string label = i switch
             {
                 0 => "BACK",
@@ -390,6 +391,8 @@ internal sealed partial class OperationsHudSurface : IGameplayHudSurface
         OperationsCategory.Power => RtsUiIcon.BuildingPower,
         _ => RtsUiIcon.StatusAlert
     };
+    /// <summary>Inset state mark that follows the rounded control edge.</summary>
+    private HudRect Rail(in HudRect bounds) => new(bounds.X + _scale, bounds.Y + 4 * _scale, 2 * _scale, MathF.Max(1, bounds.Height - 8 * _scale));
     private void Control(in GameplayHudLayout layout, int index, ReadOnlySpan<char> label, bool selected = false, bool blocked = false,
         bool enabled = true, RtsUiIcon? icon = null, HudRect? bounds = null)
     {
@@ -401,7 +404,7 @@ internal sealed partial class OperationsHudSurface : IGameplayHudSurface
                 with { W = OperationsPanelVisuals.BackgroundOpacity * _panelOpacity });
         if (selected || blocked)
         {
-            var rail = new HudRect(_bounds.X, _bounds.Y, 2 * _scale, _bounds.Height);
+            var rail = Rail(_bounds);
             Quad(rail, blocked ? GameplayHudVisualStyle.Warning : GameplayHudVisualStyle.Focus);
             if (blocked) Quad(rail with { X = rail.X + 3 * _scale }, GameplayHudVisualStyle.Warning);
         }

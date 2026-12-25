@@ -3,8 +3,8 @@
 [Documentation](README.md) · [Complete catalog](DocumentationIndex.md)
 
 The title layer is an original static composition of the existing Directorate industrial
-buildings, three Main Battle Tanks and Central Divide materials. It replaces the abstract
-schematic when optional artwork is ready. It is illustrative title art, not a live match,
+buildings, three Main Battle Tanks and Central Divide materials. It sits above a
+plain dark gradient when optional artwork is ready. It is illustrative title art, not a live match,
 new mode or runtime status display. Source/export/hash/provenance live in
 `assets/source/branding/forgeline/menu/README.md`. No external imagery or new license grant
 was introduced. The current meshes remain visible in the still; it does not claim new
@@ -21,7 +21,7 @@ backend's established fence-aware ownership. No world/simulation or source compi
 on this path. The explicit offline export command is never called by player startup.
 
 Missing optional content, invalid texture/integrity data or unsupported GPU upload records
-one diagnostic and retains the existing schematic/command interface. It does not retry I/O
+one diagnostic and retains the plain gradient and the command interface. It does not retry I/O
 or allocate resources every frame. A cancelled read may finish on its CPU worker but owns no
 window/GPU resources and cannot upload after disposal. Mandatory manifest/gameplay content
 errors remain actionable startup/session failures under the existing deployment contract.
@@ -29,11 +29,12 @@ Device loss uses the existing host failure path; this change does not invent dev
 
 ## Composition and quality
 
-The shared `FrontendGeometry.MenuArtwork` region is entirely visual and stays to the right
-of `Navigation`. Secondary pages use `Decorative` where space remains. Artwork cannot cover
-controls, header, footer, warnings or buttons. Controls pages retain the readable full-width
-list. Pause preserves the battlefield and draws only its existing left-side commands and
-header. Font metrics and action geometry stay shared with the adaptive frontend.
+The still covers the whole window behind every screen except pause. One full-height sheet
+from `FrontendGeometry.Sheet` lies above it: opaque enough for text on the left, fading out
+towards the artwork on the right. Wide tables extend the sheet across the window. Artwork
+never owns input and cannot cover controls, header, footer, warnings or buttons. Pause
+preserves the battlefield and draws only its opaque left sheet. Font metrics and action
+geometry stay shared with the adaptive frontend.
 
 The source is 2048×1152, display-referred BC7 with mipmaps. The complete compiled container
 is below 4 MiB and resident image payload is 3,145,872 bytes. High/Medium/Ultra use the full

@@ -47,7 +47,7 @@ internal sealed class GameplayHudSkin : IDisposable
             {
             _core = new(graphics, catalog);
             foreach (string role in new[] { "panel.primary", "panel.resource", "panel.raised", "panel.compact", "panel.inset", "panel.portrait", "panel.tooltip", "panel.minimap",
-                "control.button_compact", "control.tab", "progress.progress_track", "progress.progress_fill",
+                "control.button_compact", "control.tab", "control.slider_thumb", "progress.progress_track", "progress.progress_fill",
                 "overlay.hover", "overlay.pressed", "overlay.focus", "overlay.selected", "overlay.disabled", "overlay.warning", "overlay.error", "overlay.pending", "overlay.accepted" })
                 _ = _core.Sprite("ui.skin.directorate." + role);
             _panels = new(graphics, _core, maximumQuads: 1024);
@@ -96,6 +96,13 @@ internal sealed class GameplayHudSkin : IDisposable
             if (hover) State(r, UiSkinState.Hover);
             if (pressed) State(r, UiSkinState.Pressed);
         }
+        return true;
+    }
+    /// <summary>Rounded, neutral coverage multiplied by an opaque identity color behind a light symbol.</summary>
+    internal bool Tile(HudRect r, Vector4 color)
+    {
+        if (_panels is null) return false;
+        _panels.Draw("ui.skin.directorate.control.slider_thumb", Rect(r), color, true);
         return true;
     }
     internal void State(HudRect r, UiSkinState state) => _panels?.Overlay(state, Rect(r), Vector4.One);

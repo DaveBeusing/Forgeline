@@ -151,9 +151,9 @@ public sealed partial class HoverTooltipRenderingTests
         Assert.InRange(surface.LastBounds.Bottom, 0, height);
         // The panel may reduce its scale to fit a high-DPI viewport.
         float fittedScale = surface.LastBounds.Width / 330;
-        Assert.True(surface.LastBounds.Height > 12 * fittedScale * 14);
+        Assert.True(surface.LastBounds.Height > 12 * fittedScale * 16);
         Assert.InRange(surface.LastBounds.Height / fittedScale,
-            16 + surface.LastLayoutLineCount * 14 - .1f, 16 + surface.LastLayoutLineCount * 14 + .1f);
+            16 + surface.LastLayoutLineCount * 16 - .1f, 16 + surface.LastLayoutLineCount * 16 + .1f);
     }
 
     private static GameplayHudRenderContext Context(IGraphicsCommandContext graphics, PresentationSnapshot snapshot,

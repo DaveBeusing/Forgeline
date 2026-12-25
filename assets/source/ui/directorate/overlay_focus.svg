@@ -1,6 +1,3 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="40" viewBox="0 0 128 40">
-<polyline points="2,9 2,2 9,2" fill="none" stroke="rgb(237, 245, 242)" stroke-opacity="1.00000000" stroke-width="2" stroke-linecap="square"/>
-<polyline points="125,9 125,2 118,2" fill="none" stroke="rgb(237, 245, 242)" stroke-opacity="1.00000000" stroke-width="2" stroke-linecap="square"/>
-<polyline points="2,30 2,37 9,37" fill="none" stroke="rgb(237, 245, 242)" stroke-opacity="1.00000000" stroke-width="2" stroke-linecap="square"/>
-<polyline points="125,30 125,37 118,37" fill="none" stroke="rgb(237, 245, 242)" stroke-opacity="1.00000000" stroke-width="2" stroke-linecap="square"/>
+<rect x="1.75" y="1.75" width="124.5" height="36.5" rx="3.25" fill="none" stroke="rgb(242, 184, 67)" stroke-opacity="0.9490" stroke-width="1.5"/>
 </svg>
