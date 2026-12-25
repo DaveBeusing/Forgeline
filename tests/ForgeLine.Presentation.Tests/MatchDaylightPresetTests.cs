@@ -39,6 +39,14 @@ public sealed class MatchDaylightPresetTests
     }
 
     [Fact]
+    public void OnlyNightGivesUnitsExtraLight()
+    {
+        float[] units = Enum.GetValues<MatchDaylight>().Select(x => MatchDaylightPresets.Lighting(x, Day).UnitLight).ToArray();
+        Assert.InRange(units[(int)MatchDaylight.Night], .03f, .12f);
+        Assert.All(new[] { MatchDaylight.ClearDay, MatchDaylight.Overcast, MatchDaylight.Dusk }, x => Assert.Equal(0, units[(int)x]));
+    }
+
+    [Fact]
     public void SmokeDarkensAndLampsComeOnTowardNight()
     {
         float[] cloud = Enum.GetValues<MatchDaylight>().Select(x => MatchDaylightPresets.CloudLight(MatchDaylightPresets.Lighting(x, Day)).Y).ToArray();

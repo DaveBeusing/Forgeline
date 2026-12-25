@@ -204,6 +204,8 @@ public sealed partial class StrategicInfrastructureSystem
     private List<AxisAlignedBounds> _observedObstacles = new();
     private List<AxisAlignedBounds> _liveWalls = new();
     private List<AxisAlignedBounds> _observedWalls = new();
+    private List<AxisAlignedBounds> _livePosts = new();
+    private List<AxisAlignedBounds> _observedPosts = new();
     private bool _initialized;
     private long _disableCount;
     private long _restoreStartedCount;
@@ -413,11 +415,13 @@ public sealed partial class StrategicInfrastructureSystem
     {
         _observedObstacles.Clear();
         _observedWalls.Clear();
+        _observedPosts.Clear();
         foreach (EntityId entity in entities.Query<WorldTransform, SpatialPresence>(
                      QueryIterationOrder.StableByEntityIndex))
         {
             SpatialPresence presence = entities.GetComponent<SpatialPresence>(entity);
-            if (entities.TryGetComponent(entity, out ConveyorPiece conveyor) && !conveyor.Placement.IsSupport)
+            bool isPost = entities.TryGetComponent(entity, out ConveyorPiece conveyor);
+            if (isPost && !conveyor.Placement.IsSupport)
                 continue;
             if (presence.Metadata.Mobility != SpatialMobility.Static)
             {
@@ -426,16 +430,18 @@ public sealed partial class StrategicInfrastructureSystem
 
             WorldTransform transform = entities.GetComponent<WorldTransform>(entity);
             bool isWall = entities.TryGetComponent(entity, out Fortification fortification) && fortification.Kind == FortificationKind.Wall;
-            (isWall ? _observedWalls : _observedObstacles).Add(presence.CreateEntry(entity, transform).Bounds);
+            (isWall ? _observedWalls : isPost ? _observedPosts : _observedObstacles).Add(presence.CreateEntry(entity, transform).Bounds);
         }
 
-        if (_liveObstacles.SequenceEqual(_observedObstacles) && _liveWalls.SequenceEqual(_observedWalls))
+        if (_liveObstacles.SequenceEqual(_observedObstacles) && _liveWalls.SequenceEqual(_observedWalls) &&
+            _livePosts.SequenceEqual(_observedPosts))
         {
             return false;
         }
 
         (_liveObstacles, _observedObstacles) = (_observedObstacles, _liveObstacles);
         (_liveWalls, _observedWalls) = (_observedWalls, _liveWalls);
+        (_livePosts, _observedPosts) = (_observedPosts, _livePosts);
         return true;
     }
 
@@ -511,7 +517,8 @@ public sealed partial class StrategicInfrastructureSystem
                 _gridSettings,
                 _sectorSettings,
                 version,
-                _liveWalls);
+                _liveWalls,
+                _livePosts);
         _navigation.UpdateWorld(world);
     }
 

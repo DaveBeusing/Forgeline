@@ -432,7 +432,10 @@ internal static class InstanceMaterialPipeline
                         roughness,
                         metallic,
                         emissive *
-                        input.Material1.x,
+                        input.Material1.x +
+                        // Sky light for units at night; zero for everything else and in daylight.
+                        input.Material1.w * input.SceneAmbientExposure.rgb *
+                        (0.25f + baseColor.rgb) * (0.35f + 0.65f * saturate(worldNormal.y)),
                         input.SceneLight,
                         input.SceneDirectionalAmbient,
                         input.SceneAmbientExposure,

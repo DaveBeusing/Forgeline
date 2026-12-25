@@ -20,6 +20,9 @@ public readonly record struct SceneLightingSettings(
 {
     internal const int ShaderConstantCount = 14;
 
+    /// <summary>Extra sky light on units only, so that dark vehicles stand out from dark ground at night.</summary>
+    public float UnitLight { get; init; }
+
     public static SceneLightingSettings Default =>
         new(
             Vector3.Normalize(

@@ -35,6 +35,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
     private readonly IGraphicsBuffer _indexBuffer;
     private readonly RenderAssetSession? _runtimeAssets;
     private readonly SceneLightingSettings _lighting;
+    private float _rootUnitLight;
     private readonly float _lodDiameterScale;
     private readonly bool _vegetationMotion;
     private readonly bool _clusterCulling;
@@ -401,6 +402,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
                 {
                     continue;
                 }
+                _rootUnitLight = instance.UnitFeature.IsSpecified && !instance.UnitFeature.IsWreck ? _lighting.UnitLight : 0;
                 float sceneryScale = instance.UnitFeature.IsSpecified ? unitScale : VegetationRenderSettings.OverviewScale(instance, sceneryShare);
                 if (sceneryScale <= 0) continue;
 
@@ -812,7 +814,8 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
                             worldMatrix,
                             color,
                             usesRuntimeMaterial,
-                            runtimeMaterial));
+                            runtimeMaterial,
+                            _rootUnitLight));
                 }
                 if (!preparing && !rootBatched) { batchedRoots++; rootBatched = true; }
             }
@@ -1285,7 +1288,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
             }
             if (_collectRootIndices) batch.RootIndices.Add(_renderRootIndex);
             Matrix4x4 partWorld = articulated ? Matrix4x4.CreateTranslation(parts[i].GeometryOffset) * transforms[i] : world;
-            batch.Instances.Add(CreateInstanceRenderData(partWorld, color, usesMaterial, material));
+            batch.Instances.Add(CreateInstanceRenderData(partWorld, color, usesMaterial, material, _rootUnitLight));
             AddHighlights(usesMesh, slice, meshId, geometryPart, partWorld);
         }
     }
@@ -1436,7 +1439,8 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         Matrix4x4 world,
         Vector4 color,
         bool usesRuntimeMaterial,
-        in RuntimeMaterialResources material) =>
+        in RuntimeMaterialResources material,
+        float unitLight) =>
         usesRuntimeMaterial
             ? new InstanceRenderData(
                 world,
@@ -1450,7 +1454,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
                     material.EmissiveMultiplier,
                     material.UvOffset.X,
                     material.UvOffset.Y,
-                    0.0f))
+                    unitLight))
             : new InstanceRenderData(
                 world,
                 color,

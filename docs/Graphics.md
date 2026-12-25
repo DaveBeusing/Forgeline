@@ -274,6 +274,7 @@ SceneLightingSettings is presentation-owned and contains the canonical defaults.
 A match has one of four presets: clear day, overcast, dusk or night. The player picks it in the New Game list under "Time of day"; it belongs to the match, not to the graphics settings. MatchDaylightPresets holds sun direction, sun color, ambient light, exposure, ground factor and haze of the other three presets. Clear day passes the settings above through unchanged. A preset multiplies the player's exposure, and it changes only the color and density of the haze: whether haze runs at all stays with the quality profile. The HUD keeps its own brightness.
 
 - Units have to stay readable on dark ground at all three zoom levels. That is why night is a bright moon with raised exposure and not a realistic one, and why dusk has strong ambient light.
+- At night, units get a little extra sky light (`UnitLight`) that ground, buildings and scenery do not get. Without it, dark vehicles disappear on dark ground at normal distance. It is an addition in the existing unit shader, zero in the other presets, and wrecks stay dark. [Comparison](evidence/daylight/night-units.jpg): before and after, close and at normal distance.
 - Every preset has one sun and one set of shadows, so it adds no pass and no draw call. Only the lamps of buildings and vehicles come on at dusk and night, within the [local light](#local-lights) budget.
 - Smoke, dust and debris have fixed colors made for clear day. They are darkened by the ratio of the current light to clear day.
 

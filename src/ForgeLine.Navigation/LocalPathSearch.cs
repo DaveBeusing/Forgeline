@@ -174,10 +174,10 @@ internal static class LocalPathSearch
             reversed.Add(grid.GetCoordinate(current));
         }
         reversed.Reverse();
-        return Simplify(reversed);
+        return Simplify(grid, reversed);
     }
 
-    private static NavigationCellCoordinate[] Simplify(List<NavigationCellCoordinate> path)
+    private static NavigationCellCoordinate[] Simplify(NavigationGrid grid, List<NavigationCellCoordinate> path)
     {
         if (path.Count <= 2) return path.ToArray();
         var simplified = new List<NavigationCellCoordinate>(path.Count);
@@ -188,7 +188,9 @@ internal static class LocalPathSearch
         {
             int nextX = Math.Sign(path[index + 1].X - path[index].X);
             int nextZ = Math.Sign(path[index + 1].Z - path[index].Z);
-            if (nextX != previousX || nextZ != previousZ)
+            // Beside posts, the points of the cells do not lie on one line. Each of them counts there.
+            if (nextX != previousX || nextZ != previousZ || grid.HasMovedPoint(path[index - 1]) ||
+                grid.HasMovedPoint(path[index]) || grid.HasMovedPoint(path[index + 1]))
             {
                 simplified.Add(path[index]);
                 previousX = nextX;
