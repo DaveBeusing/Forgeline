@@ -9,7 +9,7 @@ public static class MatchDaylightPresets
 {
     // The moon stands high and the exposure is raised, so that dark units stay readable on dark ground.
     private static readonly Preset Night = new(new(.42f, .72f, -.55f), .65f, new(.6f, .73f, 1), .28f, new(.42f, .55f, .86f), 1.75f, .6f,
-        new(.05f, .07f, .11f), .0005f);
+        new(.05f, .07f, .11f), .0005f) { UnitLight = .07f };
     private static readonly Preset Dusk = new(new(.82f, .4f, -.41f), 2.5f, new(1, .57f, .31f), .55f, new(.5f, .52f, .74f), 1.25f, .5f,
         new(.6f, .48f, .44f), .0007f);
     private static readonly Preset Overcast = new(new(.45f, .85f, -.3f), .9f, new(.88f, .94f, 1), .72f, new(.64f, .7f, .78f), 1.15f, .5f,
@@ -23,6 +23,7 @@ public static class MatchDaylightPresets
         {
             DirectionToLight = Vector3.Normalize(preset.Direction), DirectionalIntensity = preset.Sun, DirectionalColor = preset.SunColor,
             AmbientIntensity = preset.Ambient, AmbientColor = preset.AmbientColor, GroundAmbientFactor = preset.Ground,
+            UnitLight = preset.UnitLight,
             // Keeps the brightness that the player set.
             Exposure = clearDay.Exposure * preset.Exposure / SceneLightingSettings.Default.Exposure
         };
@@ -58,5 +59,8 @@ public static class MatchDaylightPresets
     };
 
     private sealed record Preset(Vector3 Direction, float Sun, Vector3 SunColor, float Ambient, Vector3 AmbientColor, float Exposure,
-        float Ground, Vector3 Haze, float HazeDensity);
+        float Ground, Vector3 Haze, float HazeDensity)
+    {
+        public float UnitLight { get; init; }
+    }
 }
