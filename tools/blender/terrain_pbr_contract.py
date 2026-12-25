@@ -13,6 +13,8 @@ FAMILIES = tuple(dict.fromkeys(SLOTS.values()))
 MAPS = dict(base=('baseColor', 'srgb', 1024), normal=('normal', 'linear', 512),
             orm=('orm', 'linear', 512))
 EVEN_PATCHES = 12
+# Hard-edged blobs make grass look like camouflage. Color and relief keep this share of their contrast.
+CONTRAST = {'rocky_scrub': {'base': .4, 'normal': .4}}
 TEXTURES = Path('world/textures/terrain')
 MATERIALS = Path('world/materials/terrain')
 TILES = dict(rocky_scrub=32, dry_dirt=32, cracked_earth=16, bedrock=32,
@@ -47,8 +49,10 @@ def binding(root, family):
         d = read(path)
         # Only base color loses its large patches: they would reveal the tiling from far away.
         even = {'textureEvenPatches'} if kind == 'base' else set()
+        contrast = CONTRAST.get(family, {}).get(kind)
+        calm = set() if contrast is None else {'textureContrast'}
         require(set(d) == {'id','type','source','textureUsage','textureColorSpace','textureMaxDimension',
-                           'textureGenerateMipmaps','textureFormat','textureCompressionQuality'} | even,
+                           'textureGenerateMipmaps','textureFormat','textureCompressionQuality'} | even | calm,
                 'Unknown/missing terrain texture field')
         require(d['source'] in (f'{family}_production_{kind}.png', f'blender/{family}/{family}_production_{kind}.png'),
                 'Unexpected/unsafe terrain texture source')
@@ -60,6 +64,7 @@ def binding(root, family):
                 d['textureFormat'] == 'bc7Unorm' and d['textureCompressionQuality'] == 'balanced',
                 'Terrain format/full mip/compression contract changed')
         require(kind != 'base' or d['textureEvenPatches'] == EVEN_PATCHES, 'Terrain patch removal changed')
+        require(d.get('textureContrast') == contrast, 'Terrain contrast changed')
         original = root / TEXTURES / f'{family}_production_{kind}.png'
         h = original.read_bytes()[:29]
         require(h[:8] == b'\x89PNG\r\n\x1a\n' and
@@ -67,8 +72,9 @@ def binding(root, family):
                 h[24] == 8 and h[25] in (2, 6), 'Original terrain master must be 4K RGB(A)8')
         policy = copy.deepcopy(d)
         policy.pop('source')
-        # Runtime compile step; the saved masters stay valid without it.
+        # Runtime compile steps; the saved masters stay valid without them.
         policy.pop('textureEvenPatches', None)
+        policy.pop('textureContrast', None)
         result['maps'][kind] = {'definition': path.relative_to(root).as_posix(),
                                'policy': policy, 'original': original.relative_to(root).as_posix(),
                                'originalSha256': digest(original)}
