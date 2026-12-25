@@ -21,11 +21,11 @@ public sealed class RadialActionVisualTests
         bool enabled, bool hovered, bool pressed, bool pending)
     {
         var material = RadialActionVisuals.Background(enabled, hovered, pressed, pending, 1);
-        Assert.Equal(.30f, material.W);
-        Assert.Equal(.15f, RadialActionVisuals.Background(enabled, hovered, pressed, pending, .5f).W);
+        Assert.Equal(.66f, material.W);
+        Assert.Equal(.33f, RadialActionVisuals.Background(enabled, hovered, pressed, pending, .5f).W);
         Assert.Equal(0, RadialActionVisuals.Background(enabled, hovered, pressed, pending, 0).W);
         Assert.Equal(0, RadialActionVisuals.Background(enabled, hovered, pressed, pending, -1).W);
-        Assert.Equal(.30f, RadialActionVisuals.Background(enabled, hovered, pressed, pending, 2).W);
+        Assert.Equal(.66f, RadialActionVisuals.Background(enabled, hovered, pressed, pending, 2).W);
     }
 
     [Fact]
@@ -41,7 +41,7 @@ public sealed class RadialActionVisualTests
         Assert.NotEqual(normal.X, disabled.X);
         Assert.NotEqual(normal.X, pending.X);
         Assert.Equal(1, GameplayHudVisualStyle.TextPrimary.W);
-        Assert.True(GameplayHudVisualStyle.TextSecondary.W > .30f);
+        Assert.True(GameplayHudVisualStyle.TextSecondary.W > .66f);
     }
 
     [Theory]
@@ -54,7 +54,7 @@ public sealed class RadialActionVisualTests
     {
         var idle = RadialActionVisuals.Background(enabled, false, pressed, pending, 1);
         var hovered = RadialActionVisuals.Background(enabled, true, pressed, pending, 1);
-        Assert.Equal(.30f, hovered.W);
+        Assert.Equal(.66f, hovered.W);
         Assert.True(hovered.X < idle.X && hovered.Y < idle.Y && hovered.Z < idle.Z);
         var outline = RadialActionVisuals.HoverArc(enabled, pressed, pending, 1);
         Assert.True(outline.W > hovered.W);

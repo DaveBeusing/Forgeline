@@ -399,70 +399,54 @@ internal sealed class ResourcePowerHudRenderer : IDisposable
         _scale = density.Scale;
         if (_scale <= 0) return;
         if (!_skin.Panel(bar, "panel.resource")) EmitQuad(bar.X, bar.Y, bar.Width, bar.Height, PanelColor, width, height);
-        EmitQuad(bar.X, bar.Bottom - _scale, bar.Width, _scale,
-            GameplayHudVisualStyle.QuietBorder, width, height);
         Span<char> buffer = stackalloc char[32];
         for (int index = 0; index < ResourcePowerHudModel.AuthoritativeResourceCount; index++)
         {
-            var cell = density.Resource(index);
             var icon = ResourcePowerHudModel.GetResourceIcon(index);
-            string label = ResourcePowerHudModel.GetResourceLabel(index);
             var value = new HudTextBuilder(buffer);
             AppendQuantity(ref value, ResourcePowerHudModel.GetResourceQuantity(experience.Resources, index));
-            float labelSize = MathF.Max(11, 12 * _scale), valueSize = 16 * _scale;
-            float textWidth = MathF.Min(cell.Width - 23 * _scale, MathF.Max(
-                UiFontMetrics.Default.MeasureLineBounds(label, labelSize).Width,
-                UiFontMetrics.Default.MeasureLineBounds(value.Written, valueSize, true).Width));
-            float groupWidth = textWidth + 17 * _scale;
-            float groupX = cell.X + (cell.Width - groupWidth) * .5f;
-            _skin.Panel(cell, "panel.resource");
-            float iconY = cell.Y + (cell.Height - 12 * _scale) * .5f;
-            if (!_skin.Icon(icon, groupX, iconY, 12 * _scale))
-                EmitIcon(icon, groupX, iconY, 12 * _scale, width, height);
-            float lineHeight = UiFontMetrics.Default.Description.LineHeight /
-                UiFontMetrics.Default.Description.PixelSize;
-            float blockHeight = (labelSize + valueSize) * lineHeight;
-            float top = cell.Y + (cell.Height - blockHeight) * .5f;
-            var labelRect = new HudRect(groupX + 17 * _scale, top, textWidth, labelSize * lineHeight);
-            var valueRect = new HudRect(labelRect.X, labelRect.Bottom, textWidth, valueSize * lineHeight);
-            if (_text.Ready)
-            {
-                _text.AddCentered(label, labelRect, labelSize, MutedTextColor, width, height);
-                _text.AddCentered(value.Written, valueRect, valueSize, TextColor, width, height, bold: true);
-            }
-            else
-            {
-                EmitText(label, labelRect.X, labelRect.Y, MutedTextColor, width, height);
-                EmitText(value.Written, valueRect.X, valueRect.Y, TextColor, width, height);
-            }
+            EmitStatusValue(density.Resource(index), icon, GameplayHudVisualStyle.ResourceTile(icon),
+                ResourcePowerHudModel.GetResourceLabel(index), MutedTextColor, value.Written, width, height);
         }
         var power = density.Power;
-        Vector4 state = experience.Power.IsConstrained ? GameplayHudVisualStyle.Warning : TextColor;
-        if (!_skin.Panel(power, "panel.resource")) EmitQuad(power.X, power.Y + 3 * _scale, power.Width, power.Height - 6 * _scale,
-            GameplayHudVisualStyle.PanelHeader, width, height);
-        EmitQuad(power.X, power.Y + 3 * _scale, 3 * _scale, power.Height - 6 * _scale,
-            state, width, height);
-        if (experience.Power.IsConstrained) _skin.State(power, UiSkinState.Warning);
-        float powerLabelSize = MathF.Max(11, 12 * _scale);
-        float labelHeight = powerLabelSize * UiFontMetrics.Default.Description.LineHeight /
-            UiFontMetrics.Default.Description.PixelSize;
-        float valueHeight = 16 * _scale * UiFontMetrics.Default.Description.LineHeight /
-            UiFontMetrics.Default.Description.PixelSize;
-        float y = power.Y + (power.Height - labelHeight - valueHeight) * .5f;
-        var labelBounds = new HudRect(power.X + 6 * _scale, y, power.Width - 12 * _scale, labelHeight);
-        var valueBounds = new HudRect(labelBounds.X, labelBounds.Bottom, labelBounds.Width, valueHeight);
+        bool constrained = experience.Power.IsConstrained;
+        Vector4 state = constrained ? GameplayHudVisualStyle.Warning : MutedTextColor;
+        EmitQuad(power.X - 4 * _scale, power.Y + 10 * _scale, MathF.Max(1, _scale), power.Height - 20 * _scale,
+            GameplayHudVisualStyle.QuietBorder, width, height);
         Span<char> powerBuffer = stackalloc char[80];
         var text = new HudTextBuilder(powerBuffer);
         text.Append("POWER / ");
         text.Append(ResourcePowerHudModel.ResolvePowerStateLabel(experience.Power));
-        if (!_text.AddCentered(text.Written, labelBounds, powerLabelSize, state, width, height))
-            EmitText(text.Written, labelBounds.X, labelBounds.Y, state, width, height);
-        text = new HudTextBuilder(powerBuffer);
-        AppendQuantity(ref text, experience.Power.Generation); text.Append(" / ");
-        AppendQuantity(ref text, experience.Power.Demand);
-        if (!_text.AddCentered(text.Written, valueBounds, 16 * _scale, TextColor, width, height, bold: true))
-            EmitText(text.Written, valueBounds.X, valueBounds.Y, TextColor, width, height);
+        var load = new HudTextBuilder(buffer);
+        AppendQuantity(ref load, experience.Power.Generation); load.Append(" / ");
+        AppendQuantity(ref load, experience.Power.Demand);
+        EmitStatusValue(power with { X = power.X + 5 * _scale, Width = power.Width - 5 * _scale }, RtsUiIcon.StatusPower,
+            constrained ? GameplayHudVisualStyle.Warning with { X = .72f, Y = .36f, Z = .10f } : new(.255f, .430f, .235f, 1),
+            text.Written, state, load.Written, width, height);
         _scale = previousScale;
+    }
+
+    /// <summary>One status reading: colored symbol tile, strong value and a quiet caption below it.</summary>
+    private void EmitStatusValue(in HudRect cell, RtsUiIcon icon, Vector4 tile, ReadOnlySpan<char> label, Vector4 labelColor,
+        ReadOnlySpan<char> value, int width, int height)
+    {
+        // Narrow cells keep the smallest tile, because the full resource name has priority.
+        float tileUnits = Math.Clamp(cell.Width / _scale - 90, 18, 28);
+        bool compact = tileUnits < 24;
+        float tileSize = tileUnits * _scale, gap = (compact ? 5 : 8) * _scale;
+        float iconSize = tileSize * (compact ? .78f : .64f);
+        float labelSize = MathF.Max(11, 12 * _scale), valueSize = 16 * _scale;
+        float lineHeight = UiFontMetrics.Default.Description.LineHeight / UiFontMetrics.Default.Description.PixelSize;
+        float top = cell.Y + (cell.Height - (labelSize + valueSize) * lineHeight) * .5f;
+        var symbol = new HudRect(cell.X + (compact ? 0 : 5) * _scale, cell.Y + (cell.Height - tileSize) * .5f, tileSize, tileSize);
+        if (!_skin.Tile(symbol, tile)) EmitQuad(symbol.X, symbol.Y, symbol.Width, symbol.Height, tile, width, height);
+        float iconX = symbol.X + (tileSize - iconSize) * .5f, iconY = symbol.Y + (tileSize - iconSize) * .5f;
+        if (!_skin.Icon(icon, iconX, iconY, iconSize)) EmitIcon(icon, iconX, iconY, iconSize, width, height);
+        float x = symbol.Right + gap, available = MathF.Max(1, cell.Right - x);
+        if (!_text.Add(value, x, top, valueSize, TextColor, width, height, available, bold: true))
+            EmitText(value, x, top, TextColor, width, height);
+        if (!_text.Add(label, x, top + valueSize * lineHeight, labelSize, labelColor, width, height, available))
+            EmitText(label, x, top + valueSize * lineHeight, labelColor, width, height);
     }
 
     private void EmitNotificationStack(PresentationSnapshot? snapshot, in PlayerExperienceSnapshot experience,
@@ -487,8 +471,9 @@ internal sealed class ResourcePowerHudRenderer : IDisposable
                 if (!_skin.Panel(incoming, "panel.raised", NotificationSurfaceVisuals.BackgroundOpacity * visibility))
                     EmitQuad(incoming.X, incoming.Y, incoming.Width, incoming.Height,
                         GameplayHudVisualStyle.PanelRaised with { W = NotificationSurfaceVisuals.BackgroundOpacity * visibility }, width, height);
-                EmitQuad(incoming.X, incoming.Y, MathF.Min(incoming.Width, color == HudAlertSeverity.Critical ? 5 : 3),
-                    incoming.Height, SeverityColor(color) with { W = visibility }, width, height);
+                float inset = MathF.Min(4 * ActionableAlertLayout.Scale(layout), incoming.Height * .25f);
+                EmitQuad(incoming.X + 2, incoming.Y + inset, MathF.Min(incoming.Width, color == HudAlertSeverity.Critical ? 4 : 2),
+                    incoming.Height - inset * 2, SeverityColor(color) with { W = visibility }, width, height);
             }
             // Foreground geometry advances with the row and becomes visible only
             // once its complete clip-safe bounds have entered from the right.
@@ -505,7 +490,7 @@ internal sealed class ResourcePowerHudRenderer : IDisposable
             HudRect movingText = card.Text with { X = card.Text.X + shift };
             if (movingText.Right <= layout.SafeArea.Right)
             {
-                if (!_text.AddCentered(visible, movingText, stack.FontSize, TextColor with { W = visibility }, width, height))
+                if (!AddRow(visible, movingText, stack.FontSize, TextColor with { W = visibility }, width, height))
                     EmitText(visible, movingText.X, movingText.Y, TextColor with { W = visibility }, width, height);
             }
             if (!card.Action.IsEmpty && item.Hidden == 0)
@@ -544,6 +529,11 @@ internal sealed class ResourcePowerHudRenderer : IDisposable
         _scale = layout.Scale;
     }
 
+    /// <summary>Left-aligned sentence on the vertical midline of its row.</summary>
+    private bool AddRow(ReadOnlySpan<char> text, in HudRect row, float size, Vector4 color, int width, int height) =>
+        _text.Add(text, row.X, row.Y + (row.Height - UiFontMetrics.Default.Description.LineHeight * size /
+            UiFontMetrics.Default.Description.PixelSize) * .5f, size, color, width, height, row.Width);
+
     private void EmitExpandedNotification(in HudRect bounds, in NotificationExpansion expansion,
         float fontSize, int width, int height)
     {
@@ -577,7 +567,7 @@ internal sealed class ResourcePowerHudRenderer : IDisposable
             {
                 var rect = new HudRect(bounds.X + padding,
                     bounds.Y + padding + (line - first) * heightPerLine, textWidth, heightPerLine);
-                if (!_text.AddCentered(value, rect, size, TextColor, width, height))
+                if (!AddRow(value, rect, size, TextColor, width, height))
                     EmitText(value, rect.X, rect.Y, TextColor, width, height);
             }
             offset += Math.Max(1, consumed);

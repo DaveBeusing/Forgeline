@@ -51,7 +51,7 @@ text atlas. Shared geometry is `FrontendGeometry` in Presentation; interaction i
 | Surface / actual states | Render owner / existing graphics | Layout and hit geometry | Required production family / migration |
 | --- | --- | --- | --- |
 | Studio splash, regular/bootstrap/fade | `ForgeLine.Client/StudioSplashVideoRenderer`, `UndefinedBehaviorStudioSplash`; existing video/embedded fallback mark | Frontend splash composition; noninteractive | retain canonical mark; bootstrap remains independent |
-| Main menu backdrop, ready/loading/missing | `FrontendOverlayRenderer`, `FrontendMenuBackground`; compiled `branding.forgeline.menu.directorate`, procedural schematic fallback | `Background`, `MenuArtwork` | retain image; panel.primary for navigation shell |
+| Main menu backdrop, ready/loading/missing | `FrontendOverlayRenderer`, `FrontendMenuBackground`; compiled `branding.forgeline.menu.directorate`, plain gradient fallback | `Background`, `MenuArtwork` | retain image; panel.primary for navigation shell |
 | Product mark, tagline, version/footer | `FrontendOverlayRenderer`, `FrontendBrandMark`; embedded canonical wordmark | `Header`, `Footer` | retain marks/live text; control.separator |
 | Main menu entries, focus/disabled/hover/press | `FrontendOverlayRenderer`; compiled skin cards and state layers | `Navigation`, `MenuRow`, `MainMenuModel` | control.button, shared overlays |
 | Loading progress, preparation, cancellation/error | `FrontendOverlayRenderer`; compiled progress and status skin | `Details`, `PrimaryAction`, `SecondaryAction`, `FrontendLoadingController` | panel.dialog, progress.*, control.button, overlay.error |

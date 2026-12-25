@@ -72,7 +72,7 @@ internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
         _line = 0;
         _measuring = false;
         float fitted = MathF.Min(_scale, MathF.Min(context.Layout.SafeArea.Width / 350,
-            context.Layout.SafeArea.Height / (16 + lines * 14)));
+            context.Layout.SafeArea.Height / (16 + lines * Leading)));
         _scale = fitted;
         if (!float.IsFinite(_scale) || _scale <= 0) return;
         if (_wrapDetails && !view.SelectionStatus)
@@ -81,7 +81,7 @@ internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
             float gap = 18 * context.Layout.Scale;
             float besidePointer = MathF.Max(MathF.Max(0, safe.Bottom - view.PointerPosition.Y - gap),
                 MathF.Max(0, view.PointerPosition.Y - gap - safe.Y));
-            _scale = MathF.Min(_scale, besidePointer / (16 + lines * 14));
+            _scale = MathF.Min(_scale, besidePointer / (16 + lines * Leading));
             if (_scale <= 0) return;
         }
         if(view.SelectionStatus)
@@ -95,20 +95,21 @@ internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
             for(int attempt=0;attempt<9;attempt++) {
                 _scale=MathF.Min(preferred,MathF.Max(.5f,preferred-attempt*.125f));
                 _bounds=HoverTooltipPlacement.BesideRing(context.ActionPanel.Ring,context.Layout,occupied,
-                    330*_scale,(16+lines*14)*_scale);
+                    330*_scale,(16+lines*Leading)*_scale);
                 if(!_bounds.IsEmpty) break;
             }
         }
-        else _bounds=HoverTooltipPlacement.Resolve(view.PointerPosition,context.Layout,330*_scale,(16+lines*14)*_scale);
+        else _bounds=HoverTooltipPlacement.Resolve(view.PointerPosition,context.Layout,330*_scale,(16+lines*Leading)*_scale);
         if (_bounds.IsEmpty) return;
-        float backgroundOpacity = view.SelectionStatus ? .38f : 1;
+        float backgroundOpacity = view.SelectionStatus ? .86f : 1;
         if (!_skin.Panel(_bounds, "panel.tooltip", backgroundOpacity))
             Quad(_bounds, GameplayHudVisualStyle.PanelBackground with { W = backgroundOpacity });
         if (!view.SelectionStatus) _skin.State(_bounds, resolved.VisualState);
         if (!_skin.Ready) Quad(new HudRect(_bounds.X, _bounds.Y, _bounds.Width, 25 * _scale),
             GameplayHudVisualStyle.PanelHeader with { W = backgroundOpacity });
-        Quad(new HudRect(_bounds.X, _bounds.Bottom - _scale, _bounds.Width, _scale), GameplayHudVisualStyle.QuietBorder);
-        Quad(new HudRect(_bounds.X, _bounds.Y, MathF.Min(2 * _scale, _bounds.Width), _bounds.Height), GameplayHudVisualStyle.TextPrimary);
+        // One short rail beside the title ties the card to its subject.
+        Quad(new HudRect(_bounds.X + _scale, _bounds.Y + 8 * _scale, MathF.Min(2 * _scale, _bounds.Width),
+            MathF.Min(14 * _scale, _bounds.Height * .5f)), GameplayHudVisualStyle.Focus);
         EmitContent(resolved);
         if (!_buffers.TryGetValue(context.Graphics.FrameIndex, out var buffer))
         {
@@ -526,6 +527,7 @@ internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
         }
     }
 
+    private const float Leading = 16;
     internal static int WrappedPrefix(ReadOnlySpan<char> text, bool primary, bool nativeText)
     {
         int fit = nativeText ? UiFontMetrics.Default.FitPrefix(text, 312, UiTypography.Style(UiTextRole.Tooltip).Size, primary) : Math.Min(48, text.Length);
@@ -555,12 +557,22 @@ internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
         if (text.IsEmpty || _line >= (_wrapDetails ? 48 : MaxLines)) return;
         if (_measuring) { _line++; return; }
         float x = _bounds.X + 8 * _scale;
-        float y = _bounds.Y + (8 + _line++ * 14) * _scale;
+        float y = _bounds.Y + (8 + _line++ * Leading) * _scale;
         if (y + 7 * _scale > _bounds.Bottom - 4 * _scale) return;
         int characters = Math.Min(48, Math.Max(0, (int)((_bounds.Width - 16 * _scale) / (6.4f * _scale))));
         var color = primary ? GameplayHudVisualStyle.TextPrimary : GameplayHudVisualStyle.TextSecondary;
-        if (_text.Add(text, x, y, UiTypography.Style(UiTextRole.Tooltip).Size * _scale, color, _width, _height,
-            _bounds.Right - 8 * _scale - x, primary)) return;
+        float size = UiTypography.Style(UiTextRole.Tooltip).Size * _scale, right = _bounds.Right - 8 * _scale;
+        // A reading such as "HEALTH: 85 %" keeps a quiet label and a strong value.
+        int split = primary ? -1 : text.IndexOf(": ");
+        if (split > 0 && _text.Ready)
+        {
+            var label = text[..(split + 2)];
+            _text.Add(label, x, y, size, color, _width, _height, right - x);
+            float valueX = x + UiFontMetrics.Default.Measure(label, size);
+            if (valueX < right) _text.Add(text[(split + 2)..], valueX, y, size, GameplayHudVisualStyle.TextPrimary, _width, _height, right - valueX);
+            return;
+        }
+        if (_text.Add(text, x, y, size, color, _width, _height, right - x, primary)) return;
         for (int i = 0; i < Math.Min(text.Length, characters); i++)
         {
             string pattern = HudOverlayPrimitives.TextGlyphPattern(char.ToUpperInvariant(text[i]));

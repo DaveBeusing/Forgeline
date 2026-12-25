@@ -10,50 +10,102 @@ from scipy.ndimage import distance_transform_edt
 ROOT = Path(__file__).resolve().parents[1]
 FONTS = ROOT / 'assets/source/ui/fonts'
 SIZE, SPREAD, WIDTH, HEIGHT = 48, 6, 2048, 4096
+# Outlines are rasterized above atlas resolution, then the exact distance is sampled at texel centers.
+OVERSAMPLE = 8
+# Pairs outside this range are rare in interface text and would only enlarge the metrics.
+KERNED = set(range(33,127)) | set(range(192,256)) | {0x2013,0x2014,0x2018,0x2019,0x201c,0x201d,0x2026}
 CODEPOINTS = sorted(set(range(32,127)) | set(range(160,384)) | set(range(0x370,0x500)) | set(map(ord,'\u2013\u2014\u2018\u2019\u201c\u201d\u2022\u2026\u2190\u2191\u2192\u2193\u21b5\u2713\ufffd')))
+
+def tabular_figures(tt):
+    """Digits use one common advance, so live quantities do not shift while they change."""
+    table = tt['GSUB'].table
+    lookups = {i for r in table.FeatureList.FeatureRecord if r.FeatureTag == 'tnum' for i in r.Feature.LookupListIndex}
+    mapping = {}
+    for index in sorted(lookups):
+        for sub in table.LookupList.Lookup[index].SubTable:
+            mapping.update(getattr(getattr(sub, 'ExtSubTable', sub), 'mapping', {}))
+    return mapping
+
+def pair_adjustments(tt, ids):
+    """Read horizontal pair kerning from the font's GPOS table."""
+    table = tt['GPOS'].table
+    lookups = {i for r in table.FeatureList.FeatureRecord if r.FeatureTag == 'kern' for i in r.Feature.LookupListIndex}
+    pairs = {}
+    for index in sorted(lookups):
+        found = {}
+        for sub in table.LookupList.Lookup[index].SubTable:
+            sub = getattr(sub, 'ExtSubTable', sub)
+            if sub.LookupType != 2: continue
+            covered = [g for g in sub.Coverage.glyphs if g in ids]
+            if sub.Format == 1:
+                for glyph in covered:
+                    for record in sub.PairSet[sub.Coverage.glyphs.index(glyph)].PairValueRecord:
+                        if record.SecondGlyph in ids:
+                            found.setdefault((glyph, record.SecondGlyph), getattr(record.Value1, 'XAdvance', 0) if record.Value1 else 0)
+            else:
+                for glyph in covered:
+                    row = sub.Class1Record[sub.ClassDef1.classDefs.get(glyph, 0)].Class2Record
+                    for second in ids:
+                        value = row[sub.ClassDef2.classDefs.get(second, 0)].Value1
+                        found.setdefault((glyph, second), getattr(value, 'XAdvance', 0) if value else 0)
+        for pair, value in found.items(): pairs[pair] = pairs.get(pair, 0) + value
+    return {(ids[a], ids[b]): value for (a, b), value in pairs.items() if value}
 
 def build():
     atlas = np.zeros((HEIGHT, WIDTH), dtype=np.uint8)
     glyphs, kern, files = [], [], []
     x = y = row_height = 0
-    for face, name in enumerate(('DejaVuSans.ttf','DejaVuSans-Bold.ttf')):
+    for face, name in enumerate(('Inter-Medium.ttf','Inter-Bold.ttf')):
         path = FONTS / name
         tt = TTFont(path)
         cmap = tt.getBestCmap()
         upem = tt['head'].unitsPerEm
-        font = ImageFont.truetype(str(path), SIZE, layout_engine=ImageFont.Layout.BASIC)
+        fine = ImageFont.truetype(str(path), SIZE * OVERSAMPLE, layout_engine=ImageFont.Layout.RAQM)
+        figures = tabular_figures(tt)
         files.append(dict(file=name,sha256=hashlib.sha256(path.read_bytes()).hexdigest(),version=tt['name'].getDebugName(5)))
         ids = {}
         for cp in CODEPOINTS:
-            if cp not in cmap: continue
-            character = chr(cp)
-            left, top, right, bottom = font.getbbox(character, anchor='ls')
-            advance = tt['hmtx'][cmap[cp]][0] * SIZE / upem
-            ids[cmap[cp]] = cp
+            replacement = cp == 0xfffd and cp not in cmap
+            if cp not in cmap and not replacement: continue
+            # Inter has no U+FFFD, so the visible marker is its question mark inside a drawn frame.
+            character = '?' if replacement else chr(cp)
+            digit = 48 <= cp <= 57
+            features = ['tnum'] if digit else []
+            glyph_name = figures.get(cmap[cp], cmap[cp]) if digit else cmap[ord(character)]
+            fine_box = fine.getbbox(character, anchor='ls', features=features)
+            left, top = (int(np.floor(v / OVERSAMPLE)) for v in fine_box[:2])
+            right, bottom = (int(np.ceil(v / OVERSAMPLE)) for v in fine_box[2:])
+            advance = tt['hmtx'][glyph_name][0] * SIZE / upem
+            if replacement: left,top,right,bottom,advance = left-6,top-5,right+6,bottom+5,advance+12
+            if cp in KERNED and not digit: ids[cmap[cp]] = cp
             if right == left or bottom == top or character.isspace():
                 glyphs.append(dict(face=face,codepoint=cp,x=0,y=0,width=0,height=0,left=0,top=0,advance=round(advance,6)))
                 continue
             w,h = right-left+2*SPREAD,bottom-top+2*SPREAD
             if x+w > WIDTH: x=0; y+=row_height+2; row_height=0
             if y+h > HEIGHT: raise RuntimeError('Atlas capacity exceeded')
-            image=Image.new('L',(w,h)); ImageDraw.Draw(image).text((SPREAD-left,SPREAD-top),character,font=font,fill=255,anchor='ls')
+            image=Image.new('L',(w*OVERSAMPLE,h*OVERSAMPLE))
+            draw=ImageDraw.Draw(image)
+            draw.text(((SPREAD-left)*OVERSAMPLE,(SPREAD-top)*OVERSAMPLE),character,font=fine,fill=255,anchor='ls',features=features)
+            if replacement:
+                edge=SPREAD*OVERSAMPLE
+                draw.rectangle((edge,edge,image.width-edge-1,image.height-edge-1),outline=255,width=3*OVERSAMPLE)
+                left+=6
             mask=np.asarray(image)>=128
-            distance=distance_transform_edt(mask)-distance_transform_edt(~mask)
+            field=(distance_transform_edt(mask)-distance_transform_edt(~mask))/OVERSAMPLE
+            middle=OVERSAMPLE//2
+            distance=(field[middle-1::OVERSAMPLE,middle-1::OVERSAMPLE]+field[middle::OVERSAMPLE,middle::OVERSAMPLE])/2
             field=np.clip(np.rint(128+distance*127/SPREAD),0,255).astype(np.uint8)
             atlas[y:y+h,x:x+w]=field
             glyphs.append(dict(face=face,codepoint=cp,x=x,y=y,width=w,height=h,left=left-SPREAD,top=top-SPREAD,advance=round(advance,6)))
             x+=w+2; row_height=max(row_height,h)
-        if 'kern' in tt:
-            pairs={}
-            for table in tt['kern'].kernTables:
-                for (a,b),value in table.kernTable.items():
-                    if a in ids and b in ids and value: pairs[(ids[a],ids[b])]=value
-            for (a,b),value in sorted(pairs.items()): kern.append(dict(face=face,left=a,right=b,adjustment=round(value*SIZE/upem,6)))
+        for (a,b),value in sorted(pair_adjustments(tt, ids).items()):
+            kern.append(dict(face=face,left=a,right=b,adjustment=round(value*SIZE/upem,6)))
         tt.close()
     alpha=atlas.tobytes()
-    metadata=dict(version=1,resourceId='font.ui.dejavu_sans',width=WIDTH,height=HEIGHT,pixelSize=SIZE,spread=SPREAD,
+    metadata=dict(version=1,resourceId='font.ui.inter',width=WIDTH,height=HEIGHT,pixelSize=SIZE,spread=SPREAD,
                   ascent=44.554688,lineHeight=55.875,alphaSha256=hashlib.sha256(alpha).hexdigest(),
-                  compositions=[dict(base=ord(parts[0]),mark=ord(parts[1]),composed=cp) for cp in CODEPOINTS if len(parts:=unicodedata.normalize("NFD",chr(cp)))==2],sourceRevision='8d64f03a1f501ba0019279bf2f8db3930d1fe33f',pillow=pillow_version,sources=files,glyphs=glyphs,kerning=kern)
+                  compositions=[dict(base=ord(parts[0]),mark=ord(parts[1]),composed=cp) for cp in CODEPOINTS if len(parts:=unicodedata.normalize("NFD",chr(cp)))==2],sourceRevision='inter-ui@4.1.1',pillow=pillow_version,sources=files,glyphs=glyphs,kerning=kern)
     rgba=np.full((HEIGHT,WIDTH,4),255,dtype=np.uint8);rgba[:,:,3]=atlas
     return alpha, metadata, Image.fromarray(rgba)
 

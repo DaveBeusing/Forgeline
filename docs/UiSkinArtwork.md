@@ -33,8 +33,8 @@ through validated compiled mapping and never reads this source JSON in the playe
 `ForgeLineUiPalette` remains the color authority. The authoring script reads its
 normalized linear RGBA tokens, including alpha; the PNGs declare linear display
 image usage. Do not interpret these numeric bytes as an sRGB color palette.
-Production sprites use dark gunmetal interiors, rectilinear chamfered corners,
-two restrained metal edge lines and occasional dim warm-metal corner accents.
+Production sprites use flat charcoal interiors, corner radii of 4 to 6 pixels,
+one hairline and a slightly lit top edge. Corner accents and bevels are not used.
 The center remains uniform behind text. No reference pixels, marks, labels,
 prices, illustrative units or population limits were copied. Canonical marks and
 `Build. Supply. Conquer.` remain owned by their existing renderers.
@@ -97,9 +97,9 @@ focus and a retained error may coexist. Warning/error/pending/accepted are
 mutually exclusive per status region; rejection reuses the error layer. Never
 reinterpret an accepted command as completed work.
 
-Focus uses bright corner brackets; selection an amber underline; warning a single
+Focus uses a closed amber outline; selection an amber underline; warning a single
 rail; error/rejection a double rail; pending a broken rail. Keep the corresponding
-live status/reason text. Disabled adds a dim layer and short edge hatching, and
+live status/reason text. Disabled adds a dim layer and
 retains a readable disabled reason. These patterns preserve meaning beyond color.
 
 Checkbox checkmarks and toggle thumbs are independent fixed sprites. Slider and

@@ -43,6 +43,15 @@ public readonly record struct FrontendGeometry
         }
     }
 
+    /// <summary>Visual sheet behind the navigation or detail column. It runs over the full viewport height.</summary>
+    public FrontendRegion Sheet(bool navigation)
+    {
+        float right = MathF.Min(Width, (navigation ? Navigation.Right : Details.Right) + 40 * Scale);
+        // A sliver of artwork beside a wide table would read as a rendering fault.
+        if (Width - right < 160 * Scale) right = Width;
+        return new(0, 0, MathF.Round(right), Height);
+    }
+
     private static FrontendRegion Rect(float x, float y, float width, float height, bool interactive = false) =>
         new(MathF.Round(x), MathF.Round(y), MathF.Max(0, MathF.Round(width)), MathF.Max(0, MathF.Round(height)), interactive);
 
@@ -58,8 +67,8 @@ public readonly record struct FrontendGeometry
         var r = DetailRow(index); float left = r.X + r.Width * .36f;
         return Rect(left, r.Y + 13 * Scale, (adjustable ? Decrease(index).X : r.Right - 20 * Scale) - left - 12 * Scale, 28 * Scale);
     }
-    public FrontendRegion Decrease(int index) { var r = DetailRow(index); return r.Width > 0 ? Rect(r.Right - 242 * Scale, r.Y, 72 * Scale, 42 * Scale, true) : default; }
-    public FrontendRegion Increase(int index) { var r = DetailRow(index); return r.Width > 0 ? Rect(r.Right - 156 * Scale, r.Y, 72 * Scale, 42 * Scale, true) : default; }
+    public FrontendRegion Decrease(int index) { var r = DetailRow(index); return r.Width > 0 ? Rect(r.Right - 106 * Scale, r.Y + (r.Height - 36 * Scale) * .5f, 46 * Scale, 36 * Scale, true) : default; }
+    public FrontendRegion Increase(int index) { var r = DetailRow(index); return r.Width > 0 ? Rect(r.Right - 54 * Scale, r.Y + (r.Height - 36 * Scale) * .5f, 46 * Scale, 36 * Scale, true) : default; }
 
     public static FrontendGeometry Resolve(float width, float height, float userScale = 1, float dpi = 96, bool controls = false)
     {

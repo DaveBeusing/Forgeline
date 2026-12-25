@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="40" viewBox="0 0 128 40">
-<polygon points="3,8 4,8 4,31 3,31" fill="rgb(245, 87, 51)" fill-opacity="1.00000000"/>
-<polygon points="7,8 8,8 8,31 7,31" fill="rgb(245, 87, 51)" fill-opacity="1.00000000"/>
+<rect x="1.5" y="1.5" width="125" height="37" rx="3.5" fill="none" stroke="rgb(237, 74, 64)" stroke-opacity="0.4510" stroke-width="1"/>
+<rect x="3" y="7" width="2" height="26" rx="1" fill="rgb(237, 74, 64)" fill-opacity="1.0000"/>
+<rect x="7" y="7" width="2" height="26" rx="1" fill="rgb(237, 74, 64)" fill-opacity="1.0000"/>
 </svg>

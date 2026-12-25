@@ -22,7 +22,7 @@ internal sealed partial class OperationsHudSurface
             if (!_skin.Panel(bounds, "control.button_compact", OperationsPanelVisuals.BackgroundOpacity * _panelOpacity))
                 Quad(bounds, (focused ? GameplayHudVisualStyle.PanelSelected : GameplayHudVisualStyle.PanelRaised)
                     with { W = OperationsPanelVisuals.BackgroundOpacity * _panelOpacity });
-            if (focused) Quad(bounds with { Width = 2 * _scale }, GameplayHudVisualStyle.Focus);
+            if (focused) Quad(Rail(bounds), GameplayHudVisualStyle.Focus);
             string label = i switch
             {
                 0 => "BACK",
