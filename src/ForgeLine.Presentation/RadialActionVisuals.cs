@@ -5,7 +5,7 @@ namespace ForgeLine.Presentation;
 /// <summary>Radial panel material alpha is independent of text, icons and the presentation fade.</summary>
 internal static class RadialActionVisuals
 {
-    internal const float BackgroundOpacity = .30f;
+    internal const float BackgroundOpacity = .66f;
 
     internal static Vector4 HoverArc(bool enabled, bool pressed, bool pending, float visibility)
     {

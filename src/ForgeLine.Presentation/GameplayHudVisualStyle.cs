@@ -80,6 +80,26 @@ internal static class GameplayHudVisualStyle
     public static readonly Vector4 Critical =
         ForgeLineUiPalette.Critical;
 
+    /// <summary>Muted identity colors for resource tiles. Icon and name still carry the meaning.</summary>
+    public static Vector4 ResourceTile(RtsUiIcon icon) => icon switch
+    {
+        RtsUiIcon.ResourceFerrousOre => new(.565f, .310f, .220f, 1),
+        RtsUiIcon.ResourceVolatiles => new(.165f, .455f, .420f, 1),
+        RtsUiIcon.ResourceSilicates => new(.510f, .435f, .290f, 1),
+        RtsUiIcon.ResourceRareElements => new(.420f, .310f, .580f, 1),
+        RtsUiIcon.ResourceSteel => new(.310f, .400f, .490f, 1),
+        RtsUiIcon.ResourceFuel => new(.620f, .395f, .125f, 1),
+        RtsUiIcon.ResourceElectronics => new(.180f, .425f, .620f, 1),
+        RtsUiIcon.ResourceAmmunition => new(.560f, .235f, .220f, 1),
+        _ => new(.300f, .310f, .325f, 1)
+    };
+
+    /// <summary>Meter color for conditions measured from empty to full.</summary>
+    public static Vector4 ConditionColor(double fraction) =>
+        fraction < .25 ? Critical : fraction < .5 ? Warning : Positive;
+
+    public static readonly Vector4 Positive = new(.475f, .725f, .400f, 1);
+
     public static float ResolveSafeMargin(float scale) =>
         MathF.Max(
             MinimumSafeMargin,

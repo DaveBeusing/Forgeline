@@ -29,9 +29,9 @@ BCnEncoder.Net 2.3.0 (MIT/Unlicense) is used only by the offline asset compiler.
 Neither that compiler nor its authoring dependency is part of the player package.
 The player package retains its required application runtime dependencies.
 
-Bundled UI text uses unmodified DejaVu Sans Regular/Bold (font version 2.35).
-Bitstream Vera and Arev redistribution notices are shipped in
-`ThirdPartyNotices/DejaVuFonts.txt`. Source revisions and SHA-256 hashes are
+Bundled UI text uses unmodified Inter Medium/Bold (font version 4.001) under the
+SIL Open Font License 1.1. The complete license is shipped in
+`ThirdPartyNotices/InterFont.txt`. Source revisions and SHA-256 hashes are
 recorded in `assets/source/ui/fonts/README.md` and `metrics.json`. Only the
 precompiled atlas/metrics are needed by the player; source TTF files and
 font-authoring libraries are excluded from the package.

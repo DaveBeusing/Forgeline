@@ -7,8 +7,8 @@ grant. Existing repository/content notices continue to govern the underlying ass
 
 Subject: three Main Battle Tanks ahead of the Directorate industrial line. The source scene
 uses the IndustrialBase and MainBattleTankProduction authored presentation snapshots,
-repositions three visible owned tanks, and uses a low, 48-metre camera with warm directional
-light, cool ambient fill, baked shadows and distance haze. It is illustrative title art, not a
+repositions three visible owned tanks, and uses a raised, 90-metre tactical camera with a low
+warm sun, cool ambient fill, shadows and light distance haze. It is illustrative title art, not a
 live match preview, runtime status display or evidence of additional available game modes.
 
 Re-export explicitly from a built development tree:
@@ -23,18 +23,18 @@ when accepting a release; native export can vary across GPUs/drivers. Stable ide
 BC7 with a mip chain. Sampling must not sRGB-decode the already tone-mapped capture.
 The complete payload stays below 4 MiB and the existing 56 MiB catalog budget is unchanged.
 
-Source PNG SHA-256: `1b70997ffa4d7a7e7cedacfa27474c3747a9c51c7e22dc9ac1ba0a7e3949246a`.
+Source PNG SHA-256: `5eb4b91ab08172fd5f3a1693184488113a54a421ed79a2c2af1bc23e29185570`.
 
 The source faithfully uses the current production meshes. It does not claim new high-detail
 Directorate models or final film-quality asset fidelity. High-detail art replacement remains a
 separate content review; geometry, interaction and fallback do not depend on such replacement.
 
 
-## Menu wordmark
+## Menu emblem
 
-`wordmark.svg` is repository-authored scalable vector menu artwork. Its stencil
-letters and accent mark are convex polygon/rectangle paths, with no embedded
-font, external image or third-party dependency. The Presentation assembly embeds
-the source and caches its triangle geometry once; the normal overlay batch
-draws it at native layout scale, independently of optional title artwork.
+`wordmark.svg` is repository-authored scalable vector menu artwork with the two-part
+Forgeline emblem. It contains convex polygon paths only, with no embedded font, external
+image or third-party dependency. The Presentation assembly embeds the source and caches its
+triangle geometry once; the normal overlay batch draws it at native layout scale. The name
+beside it is live text in the bundled interface font.
 The existing Windows application icon is not replaced or reinterpreted.

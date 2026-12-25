@@ -4,10 +4,10 @@ using System.Xml.Linq;
 
 namespace ForgeLine.Presentation;
 
-/// <summary>Embedded vector artwork, independent of fonts and runtime content loading.</summary>
+/// <summary>Embedded vector emblem, independent of fonts and runtime content loading.</summary>
 internal static class FrontendBrandMark
 {
-    internal const float Width = 640, Height = 80;
+    internal const float Width = 68, Height = 80;
     internal readonly record struct Vertex(Vector2 Position, Vector4 Color);
     internal static readonly Vertex[] Triangles = Load();
 

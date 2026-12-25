@@ -29,95 +29,129 @@ def palette():
 
 
 class Drawing:
+    """Emits one shape list twice: as editable SVG and as an antialiased PNG."""
+    OVERSAMPLE = 8
+
     def __init__(self, width, height):
-        self.image = Image.new("RGBA", (width, height))
-        self.draw = ImageDraw.Draw(self.image)
+        self.size = (width, height)
+        self.image = Image.new("RGBA", self.size)
         self.svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">']
 
-    def polygon(self, points, color):
-        self.draw.polygon(points, fill=color)
-        coordinates = " ".join(f"{x},{y}" for x, y in points)
-        self.svg.append(f'<polygon points="{coordinates}" fill="rgb{color[:3]}" fill-opacity="{color[3] / 255:.8f}"/>')
+    def _composite(self, coverage, color):
+        coverage = coverage.resize(self.size, Image.Resampling.BOX)
+        layer = Image.new("RGBA", self.size, (*color[:3], 0))
+        layer.putalpha(coverage.point(lambda value: round(value * color[3] / 255)))
+        self.image.alpha_composite(layer)
 
-    def rect(self, x, y, width, height, color):
-        if width > 0 and height > 0:
-            self.polygon([(x, y), (x + width - 1, y), (x + width - 1, y + height - 1), (x, y + height - 1)], color)
+    def _mask(self):
+        mask = Image.new("L", tuple(edge * self.OVERSAMPLE for edge in self.size))
+        return mask, ImageDraw.Draw(mask)
+
+    def _box(self, x, y, width, height):
+        k = self.OVERSAMPLE
+        return [round(x * k), round(y * k), round((x + width) * k) - 1, round((y + height) * k) - 1]
+
+    def rounded(self, x, y, width, height, radius, color):
+        mask, draw = self._mask()
+        draw.rounded_rectangle(self._box(x, y, width, height), radius * self.OVERSAMPLE, fill=255)
+        self._composite(mask, color)
+        self.svg.append(f'<rect x="{x}" y="{y}" width="{width}" height="{height}" rx="{radius}" fill="rgb{color[:3]}" fill-opacity="{color[3] / 255:.4f}"/>')
+
+    def stroke(self, x, y, width, height, radius, color, thickness=1):
+        mask, draw = self._mask()
+        draw.rounded_rectangle(self._box(x, y, width, height), radius * self.OVERSAMPLE, fill=255)
+        t = thickness
+        draw.rounded_rectangle(self._box(x + t, y + t, width - 2 * t, height - 2 * t),
+                               max(0, radius - t) * self.OVERSAMPLE, fill=0)
+        self._composite(mask, color)
+        self.svg.append(f'<rect x="{x + t / 2}" y="{y + t / 2}" width="{width - t}" height="{height - t}" rx="{max(0, radius - t / 2)}" fill="none" stroke="rgb{color[:3]}" stroke-opacity="{color[3] / 255:.4f}" stroke-width="{t}"/>')
 
     def line(self, points, color, width=1):
-        self.draw.line(points, fill=color, width=width)
+        mask, draw = self._mask()
+        k = self.OVERSAMPLE
+        scaled = [(round(x * k), round(y * k)) for x, y in points]
+        draw.line(scaled, fill=255, width=round(width * k), joint="curve")
+        for x, y in scaled:
+            r = width * k / 2
+            draw.ellipse([x - r, y - r, x + r, y + r], fill=255)
+        self._composite(mask, color)
         coordinates = " ".join(f"{x},{y}" for x, y in points)
-        self.svg.append(f'<polyline points="{coordinates}" fill="none" stroke="rgb{color[:3]}" stroke-opacity="{color[3] / 255:.8f}" stroke-width="{width}" stroke-linecap="square"/>')
+        self.svg.append(f'<polyline points="{coordinates}" fill="none" stroke="rgb{color[:3]}" stroke-opacity="{color[3] / 255:.4f}" stroke-width="{width}" stroke-linecap="round" stroke-linejoin="round"/>')
 
 
-def outline(width, height, inset, cut):
-    l, t, r, b = inset, inset, width - 1 - inset, height - 1 - inset
-    cut = min(cut, (r - l) // 2, (b - t) // 2)
-    return [(l + cut, t), (r - cut, t), (r, t + cut), (r, b - cut),
-            (r - cut, b), (l + cut, b), (l, b - cut), (l, t + cut), (l + cut, t)]
+def tint(color, alpha):
+    return (*color[:3], round(alpha * 255))
 
 
 def author(name, width, height, kind, colors, compact=False):
+    """Quiet charcoal surfaces, one hairline, small radii. Amber marks focus and selection only."""
     d = Drawing(width, height)
-    border, subtle = colors["Border"], colors["BorderSubtle"]
+    white = (255, 255, 255)
+    accent = colors["Accent"]
+    # The outermost pixel perimeter stays transparent for clean atlas filtering.
+    w, h = width - 2, height - 2
+    radius = 4 if compact or height < 48 else 6
     if kind == "overlay":
-        # Orthogonal state cues compose without repainting the text/value interior.
+        # Cues live on the edge, so live text and values keep their contrast.
         if name == "hover":
-            d.line([(10, 3), (width - 11, 3)], colors["TextSecondary"])
-            d.line([(3, 10), (3, height - 11)], colors["TextSecondary"])
+            d.stroke(1, 1, w, h, radius, tint(white, .34))
         elif name == "pressed":
-            d.line(outline(width, height, 4, 3), colors["BackgroundDeep"], 2)
-            d.line([(10, height - 5), (width - 11, height - 5)], border)
+            d.stroke(1, 1, w, h, radius, tint(accent, .55), 2)
         elif name == "focus":
-            color = colors["TextPrimary"]
-            for x, y, sx, sy in [(2, 2, 1, 1), (width - 3, 2, -1, 1),
-                                  (2, height - 3, 1, -1), (width - 3, height - 3, -1, -1)]:
-                d.line([(x, y + sy * 7), (x, y), (x + sx * 7, y)], color, 2)
+            d.stroke(1, 1, w, h, radius, tint(accent, .95), 1.5)
         elif name == "selected":
-            d.rect(7, height - 5, width - 14, 2, colors["Accent"])
+            d.rounded(7, height - 4, width - 14, 2, 1, accent)
         elif name == "disabled":
-            d.polygon(outline(width, height, 2, 4), (*colors["BackgroundDeep"][:3], 118))
-            for y in range(8, height - 6, 6):
-                d.line([(5, y), (9, y - 3)], colors["TextDisabled"])
-        elif name in ("warning", "error", "pending", "accepted"):
+            d.rounded(1, 1, w, h, radius, tint(colors["BackgroundDeep"], .46))
+        else:
             color = colors[{"warning": "Warning", "error": "Critical", "pending": "TextSecondary", "accepted": "Accent"}[name]]
-            d.rect(3, 8, 2, height - 16, color)
-            if name == "error":
-                d.rect(7, 8, 2, height - 16, color)
-            elif name == "pending":
+            d.stroke(1, 1, w, h, radius, tint(color, .45))
+            # Shape as well as color separates the states: solid, double or broken rail.
+            if name == "pending":
                 for y in range(8, height - 8, 6):
-                    d.rect(3, y, 2, 3, colors["BackgroundDeep"])
+                    d.rounded(3, y, 2, 3, 1, color)
+            else:
+                d.rounded(3, 7, 2, height - 14, 1, color)
+            if name == "error":
+                d.rounded(7, 7, 2, height - 14, 1, color)
     elif name == "checkmark":
-        d.line([(6, 12), (10, 16), (18, 7)], colors["Accent"], 3)
+        d.line([(6, 12), (10, 16), (18, 7)], accent, 2.5)
     elif name == "toggle_thumb":
-        d.polygon(outline(width, height, 2, 3), colors["TextSecondary"])
-        d.line([(8, 6), (8, height - 7)], subtle)
-        d.line([(11, 6), (11, height - 7)], subtle)
+        d.rounded(2, 2, width - 4, height - 4, (height - 4) / 2, colors["TextPrimary"])
+    elif name == "toggle_track":
+        d.rounded(1, 1, w, h, 6, colors["BackgroundDeep"])
+        d.stroke(1, 1, w, h, 6, tint(white, .24))
     elif name == "progress_fill":
-        # Neutral coverage, multiplied by the semantic bar tint by the future renderer.
-        d.rect(1, 1, width - 2, height - 2, (255, 255, 255, 255))
+        # Neutral coverage, multiplied by the semantic bar tint of the renderer.
+        d.rounded(1, 1, w, h, 1, (255, 255, 255, 255))
+    elif name in ("progress_track", "slider_track", "scrollbar_track"):
+        d.rounded(1, 1, w, h, 3, tint(colors["BackgroundDeep"], .86))
+        d.stroke(1, 1, w, h, 3, tint(white, .10))
+    elif name in ("slider_thumb", "scrollbar_thumb"):
+        color = colors["TextPrimary"] if name == "slider_thumb" else tint(white, .38)
+        d.rounded(1, 1, w, h, 3, color)
     elif name == "separator":
-        d.rect(1, 1, width - 2, 1, border)
+        d.rounded(1, 1, w, 1, 0, tint(white, .12))
+    elif name in ("portrait", "minimap"):
+        d.stroke(1, 1, w, h, radius, tint(white, .20))
+    elif name == "tab":
+        d.rounded(1, 1, w, h, radius, tint(white, .035))
+    elif name in ("row", "row_compact"):
+        d.rounded(1, 1, w, h, radius, tint(white, .045))
+    elif name in ("inset", "input", "dropdown", "checkbox"):
+        d.rounded(1, 1, w, h, radius, tint(colors["BackgroundDeep"], .80))
+        d.stroke(1, 1, w, h, radius, tint(white, .13))
+    elif name in ("button", "button_compact"):
+        d.rounded(1, 1, w, h, radius, colors["SurfaceRaised"])
+        d.stroke(1, 1, w, h, radius, tint(white, .15))
     else:
-        cut = 3 if compact or height < 32 else 6
-        hollow = name in ("portrait", "minimap")
-        if not hollow:
-            fill = colors["SurfaceRaised" if name in ("raised", "button", "button_compact", "tab", "row", "row_compact") else "Surface"]
-            if name in ("inset", "input", "dropdown", "progress_track", "slider_track", "scrollbar_track"):
-                fill = colors["BackgroundDeep"]
-            d.polygon(outline(width, height, 2, cut), fill)
-        d.line(outline(width, height, 2, cut), border)
-        d.line(outline(width, height, 4, max(1, cut - 1)), subtle)
-        d.line([(cut + 3, 3), (width - cut - 4, 3)], colors["TextMuted"])
-        if name in ("primary", "dialog", "portrait", "minimap", "banner"):
-            for x, y, sx, sy in [(5, 5, 1, 1), (width - 6, 5, -1, 1),
-                                  (5, height - 6, 1, -1), (width - 6, height - 6, -1, -1)]:
-                d.line([(x, y + sy * 8), (x + sx * 8, y)], colors["TextSecondary"])
-            # Warm metal is restricted to a corner, keeping text interiors quiet.
-            d.line([(width - 19, height - 4), (width - 10, height - 4)], colors["AccentDim"])
-        if name in ("slider_thumb", "scrollbar_thumb"):
-            mid = width // 2
-            d.line([(mid - 2, 7), (mid - 2, height - 8)], border)
-            d.line([(mid + 1, 7), (mid + 1, height - 8)], border)
+        fill = colors["SurfaceRaised"] if name in ("raised", "tooltip") else colors["Surface"]
+        if name == "dialog":
+            fill = tint(fill, .96)
+        d.rounded(1, 1, w, h, radius, fill)
+        d.stroke(1, 1, w, h, radius, tint(white, .11))
+        # A single lit top edge separates stacked translucent panels.
+        d.rounded(1 + radius, 1, w - 2 * radius, 1, 0, tint(white, .10))
     return d
 
 

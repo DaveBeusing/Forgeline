@@ -62,14 +62,14 @@ public sealed class FrontendControlAffordanceTests
         Assert.Equal(
             -1,
             FrontendHitTesting.DetailAdjust(
-                850,
+                985,
                 405,
                 FrontendDesign.ResolveLayout(1920, 1080),
                 4));
         Assert.Equal(
             1,
             FrontendHitTesting.DetailAdjust(
-                940,
+                1038,
                 405,
                 FrontendDesign.ResolveLayout(1920, 1080),
                 4));

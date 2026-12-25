@@ -13,7 +13,8 @@ AUTHORS = ('CommandCore', 'IndustrialBuildings', 'LogisticsBuildings', 'Operatio
 class ExportHashTests(unittest.TestCase):
     def test_retained_export_hashes_identify_current_source_bytes(self):
         source = ROOT / 'assets/source'
-        hashes = {hashlib.sha256(p.read_bytes()).hexdigest() for p in source.rglob('*.gltf')}
+        hashes = {hashlib.sha256(p.read_bytes()).hexdigest() for suffix in ('*.gltf', '*.glb')
+                  for p in source.rglob(suffix)}
         checked = 0
         for path in sorted(source.rglob('*exports.json')):
             report = json.loads(path.read_text(encoding='utf-8'))
