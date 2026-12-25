@@ -120,15 +120,13 @@ internal static class TerrainSurfaceShader
         void ApplyTerrainMicroDetail(float3 p, float3 dx, float3 dy, inout float3 color, inout float3 normal)
         {
         #if TERRAIN_DETAIL
-            // Fade before the repeating detail approaches a pixel, independent of camera distance.
+            // Fade before the detail approaches a pixel, independent of camera distance.
             float footprint = max(length(dx.xz), length(dy.xz)) / DetailTile;
             float fade = 1 - smoothstep(.08, .3, footprint);
-            float2 phase = p.xz * (6.2831853 / DetailTile) * float2(1, .83);
-            float2 waves = sin(phase);
-            float variation = waves.x * waves.y;
-            color *= 1 + DetailColor * fade * variation;
-            float2 gradient = cos(phase) * waves.yx;
-            float3 perturbation = float3(gradient.x, 0, gradient.y);
+            // Irregular bumps, half a detail tile apart. Regular waves show as a woven grid.
+            float2 bumps = TerrainNoise(p.xz * (2 / DetailTile) + 11.3);
+            color *= 1 + DetailColor * fade * bumps.x;
+            float3 perturbation = float3(bumps.x, 0, bumps.y);
             perturbation -= normal * dot(perturbation, normal);
             normal = normalize(normal + DetailNormal * fade * perturbation);
         #endif

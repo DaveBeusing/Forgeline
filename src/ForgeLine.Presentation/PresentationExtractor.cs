@@ -489,7 +489,9 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
                 if (_crossingLayout.IsCoveredGroundWear(renderTransform,worldFeature.Visual,bridgeOperational)) continue;
                 if (worldFeature.Visual is WorldVisualId.DecalConcreteCrack or WorldVisualId.DecalRoadWear)
                     renderTransform = _crossingLayout.AlignBridgeOverlay(renderTransform,worldFeature.Visual,bridgeOperational);
-                if (infrastructureFeature.Kind is InfrastructurePresentationKind.RoadSegment or InfrastructurePresentationKind.RoadShoulder &&
+                if (infrastructureFeature.Kind is InfrastructurePresentationKind.RoadSegment or InfrastructurePresentationKind.RoadShoulder or
+                    InfrastructurePresentationKind.RoadCurveShort or InfrastructurePresentationKind.RoadCurveLong or
+                    InfrastructurePresentationKind.RoadJunctionT or InfrastructurePresentationKind.RoadJunctionCross &&
                     entities.TryGetComponent(entity, out InfrastructurePresentationIdentity road) && _crossingLayout.IsReplacedRoad(road.Key)) continue;
                 if (infrastructureFeature.Kind is InfrastructurePresentationKind.RoadCurveShort or InfrastructurePresentationKind.RoadCurveLong or
                     InfrastructurePresentationKind.RoadJunctionT or InfrastructurePresentationKind.RoadJunctionCross &&

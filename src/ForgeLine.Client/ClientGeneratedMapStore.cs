@@ -64,7 +64,12 @@ internal sealed class ClientGeneratedMapStore(string root, string assetSha256, R
     {
         var world = package.CreateTerrain();
         var environment = TerrainVisualProfileResolver.CreateEnvironment(world, package.Manifest.Recipe.Terrain.Generation);
-        try { return TerrainVisualProfileResolver.Resolve(package.Definition.TerrainVisual, world, environment, runtimeAssets: assets); }
+        var map = package.Definition;
+        try
+        {
+            return TerrainVisualProfileResolver.Resolve(map.TerrainVisual, world, environment,
+                TerrainInfrastructureMask.ForGeneratedMap(map), assets);
+        }
         catch (InvalidOperationException error)
         { throw new InvalidDataException("Generated map qualification failed: terrain material profile is unsupported for this map.", error); }
     }

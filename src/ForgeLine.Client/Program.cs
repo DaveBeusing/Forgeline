@@ -7,6 +7,8 @@ namespace ForgeLine.Client;
 internal static class Program
 {
     private const int DefaultRenderInstanceCount = 0;
+    /// <summary>Launch zoom that shows the complete map. Its distance depends on the map size.</summary>
+    internal const string OverviewZoom = "Overview";
 
     [STAThread]
     public static int Main(string[] args)
@@ -146,9 +148,10 @@ internal static class Program
             if (string.Equals(argument, "--reference-zoom", StringComparison.OrdinalIgnoreCase))
             {
                 if (index + 1 >= args.Length ||
-                    !Enum.TryParse(args[++index], true, out RtsReferenceZoom zoom) || !Enum.IsDefined(zoom))
+                    !string.Equals(args[++index], OverviewZoom, StringComparison.OrdinalIgnoreCase) &&
+                    (!Enum.TryParse(args[index], true, out RtsReferenceZoom zoom) || !Enum.IsDefined(zoom)))
                 {
-                    Console.Error.WriteLine("--reference-zoom requires CloseTactical, NormalGameplay or Strategic.");
+                    Console.Error.WriteLine("--reference-zoom requires CloseTactical, NormalGameplay, Strategic or Overview.");
                     return false;
                 }
                 continue;
@@ -256,7 +259,7 @@ internal static class Program
             "[--visual-qualification-output <report.json>] " +
             "[--settings-root <directory>] [--scenario <central-divide|split-basin>] [--skip-splash] " +
             "[--startup-diagnostics-output <report.json>] [--startup-menu-smoke-test] " +
-            "[--reference-zoom <CloseTactical|NormalGameplay|Strategic>] [--developer-navigation-diagnostics]");
+            "[--reference-zoom <CloseTactical|NormalGameplay|Strategic|Overview>] [--developer-navigation-diagnostics]");
         writer.WriteLine("Standalone native evidence: ForgeLine.Client --reference-capture-request <request.json>");
         writer.WriteLine("Scenario integrity and recovery: ForgeLine.Client --validate-scenarios");
     }

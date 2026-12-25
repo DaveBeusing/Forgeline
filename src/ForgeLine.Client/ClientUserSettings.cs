@@ -80,6 +80,10 @@ internal sealed record ClientUserSettings
     [JsonIgnore]
     public RtsReferenceZoom ReferenceZoom { get; init; } = RtsReferenceZoom.CloseTactical;
 
+    /// <summary>Starts the match with the complete map on screen instead of at <see cref="ReferenceZoom"/>.</summary>
+    [JsonIgnore]
+    public bool StartInOverview { get; init; }
+
     /// <summary>Moves stored earlier daylight defaults to the current ones and keeps values the player changed.</summary>
     internal ClientUserSettings WithCurrentDaylightDefaults() => this with
     {
@@ -167,8 +171,11 @@ internal sealed record ClientUserSettings
     /// <summary>Gameplay camera whose maximum distance shows the complete map.</summary>
     public RtsCameraSettings CreateCameraSettings(
         Vector3 initialTarget,
-        AxisAlignedBounds map) =>
-        CreateCameraSettings(initialTarget).WithOverviewOf(map);
+        AxisAlignedBounds map)
+    {
+        RtsCameraSettings settings = CreateCameraSettings(initialTarget).WithOverviewOf(map);
+        return StartInOverview ? settings with { InitialDistance = settings.MaximumDistance } : settings;
+    }
 
     public RtsCameraSettings CreateCameraSettings(
         Vector3 initialTarget) =>
