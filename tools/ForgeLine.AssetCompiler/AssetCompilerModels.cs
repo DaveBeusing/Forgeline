@@ -55,6 +55,12 @@ public sealed record SourceAssetDefinition
     /// </summary>
     public int? TextureEvenPatches { get; init; }
 
+    /// <summary>
+    /// For tiling textures: how much of the brightness and color difference to the average
+    /// color stays, or how much relief a normal map keeps. Lower values calm a busy pattern.
+    /// </summary>
+    public float? TextureContrast { get; init; }
+
     public RuntimeTextureFormat TextureFormat { get; init; } = RuntimeTextureFormat.Rgba8Unorm;
 
     public TextureCompressionQuality TextureCompressionQuality { get; init; } = TextureCompressionQuality.Best;

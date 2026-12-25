@@ -440,6 +440,17 @@ public static class AssetPipelineCompiler
                     ToRelativePath(sourceRoot, sourcePath)));
             }
 
+            if (definition.TextureContrast is float contrast &&
+                (contrast is not (>= .1f and < 1) || definition.TextureUsage is not (RuntimeTextureUsage.BaseColor or RuntimeTextureUsage.Normal)))
+            {
+                diagnostics.Add(new AssetCompilerDiagnostic(
+                    "ASSET038",
+                    AssetCompilerDiagnosticSeverity.Error,
+                    "textureContrast must be at least 0.1 and below 1 and applies to base color and normal textures only.",
+                    id.Value,
+                    ToRelativePath(sourceRoot, sourcePath)));
+            }
+
             if (!Enum.IsDefined(definition.TextureFormat) ||
                 (definition.TextureFormat == RuntimeTextureFormat.Bc7Unorm &&
                  definition.TextureUsage is RuntimeTextureUsage.TerrainControl or RuntimeTextureUsage.GenericData))
@@ -1012,7 +1023,7 @@ public static class AssetPipelineCompiler
                 node.Definition.TextureMaxMipLevels,
                 node.Definition.TextureMaxDimension,
                 node.Definition.TextureFormat,
-                node.Definition.TextureCompressionQuality, reporter, node.Id.Value, node.Definition.TextureEvenPatches),
+                node.Definition.TextureCompressionQuality, reporter, node.Id.Value, node.Definition.TextureEvenPatches, node.Definition.TextureContrast),
             RuntimeAssetType.Material => MaterialImporter.Import(node.SourcePath),
             RuntimeAssetType.UiSkin => UiSkinImporter.Import(node.SourcePath, records, runtimeRoot),
             _ => throw new InvalidDataException(

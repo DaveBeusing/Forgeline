@@ -258,6 +258,17 @@ Following reads only the displayed snapshot. It sends no command, and a new sess
 
 With zoom to cursor, the pointed ground is exact at the end of each zoom motion. While the pitch changes as well, it can drift slightly during the motion.
 
+### Frame time in the overview
+
+Measured with version 0.1.574 on Central Divide at 1920×1080, Medium, on an NVIDIA RTX PRO 5000 Blackwell Laptop (driver 32.0.15.9653). Three alternating runs of 500 frames each; every value is the median of the three runs, in milliseconds.
+
+| View | Frame p50 / p95 / p99 | CPU work p50 / p95 | GPU p50 / p95 |
+| --- | --- | --- | --- |
+| Strategic, 1,000 m | 16.67 / 16.84 / 22.38 | 2.27 / 3.59 | 1.35 / 1.62 |
+| Overview, complete map | 16.67 / 16.83 / 22.43 | 3.01 / 4.62 | 1.13 / 1.37 |
+
+The display limit of 60 Hz sets the frame time in both views. The overview needs about 0.7 ms more CPU time and 0.2 ms less GPU time. About one frame in a hundred takes 22 ms in both views; the cause is not known. Zooming from 20 m to the overview in one go was not measured.
+
 ### Infantry markers
 
 A soldier is only a few pixels high at normal playing distance. Rifle squads and combat engineers therefore carry a small marker (16 px) with their role icon. It fades in between 90 m and 160 m, stays through the tactical range and gives way to the overview symbols between 1,000 m and 1,300 m. Vehicles have none.

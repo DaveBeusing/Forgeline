@@ -19,7 +19,7 @@ internal static class TextureImporter
         int? maxDimension = null,
         RuntimeTextureFormat format = RuntimeTextureFormat.Rgba8Unorm,
         TextureCompressionQuality compressionQuality = TextureCompressionQuality.Best,
-        AssetCompilationReporter? reporter = null, string? assetId = null, int? evenPatches = null)
+        AssetCompilationReporter? reporter = null, string? assetId = null, int? evenPatches = null, float? contrast = null)
     {
         using AssetCompilationReporter? ownedReporter = reporter is null ? new(null) : null;
         reporter ??= ownedReporter!;
@@ -51,6 +51,11 @@ internal static class TextureImporter
         if (evenPatches is int cells)
         {
             texture = reporter.Measure("texture-even-patches", () => EvenPatches(texture, cells), assetId, path, $"cells={cells}");
+        }
+
+        if (contrast is float amount)
+        {
+            texture = reporter.Measure("texture-contrast", () => usage == RuntimeTextureUsage.Normal ? FlattenNormals(texture, amount) : ReduceContrast(texture, amount), assetId, path, FormattableString.Invariant($"contrast={amount}"));
         }
 
         RuntimeTextureMipLevel[] mips =
@@ -169,6 +174,40 @@ internal static class TextureImporter
             int first = (int)Math.Floor(at);
             return ((first + cells) % cells, (first + 1) % cells, at - first);
         }
+    }
+
+    /// <summary>Moves every color towards the average color of the texture, which stays the same.</summary>
+    private static TextureData ReduceContrast(TextureData source, float contrast)
+    {
+        int count = checked(source.Width * source.Height);
+        var pixels = (byte[])source.Pixels.Clone();
+        for (int channel = 0; channel < 3; channel++)
+        {
+            double average = 0;
+            for (int pixel = 0; pixel < count; pixel++) average += SrgbToLinear(source.Pixels[pixel * 4 + channel]);
+            average /= count;
+            for (int pixel = 0; pixel < count; pixel++)
+                pixels[pixel * 4 + channel] = LinearToSrgbByte((float)double.Lerp(average, SrgbToLinear(source.Pixels[pixel * 4 + channel]), contrast));
+        }
+        return new TextureData(source.Width, source.Height, pixels);
+    }
+
+    /// <summary>Scales the slope of a tangent space normal map and keeps the normals at unit length.</summary>
+    private static TextureData FlattenNormals(TextureData source, float amount)
+    {
+        var pixels = (byte[])source.Pixels.Clone();
+        for (int at = 0; at < pixels.Length; at += 4)
+        {
+            float x = (pixels[at] / 127.5f - 1) * amount, y = (pixels[at + 1] / 127.5f - 1) * amount, z = pixels[at + 2] / 127.5f - 1;
+            float length = MathF.Sqrt(x * x + y * y + z * z);
+            if (length <= 0) continue;
+            pixels[at] = Encode(x / length);
+            pixels[at + 1] = Encode(y / length);
+            pixels[at + 2] = Encode(z / length);
+        }
+        return new TextureData(source.Width, source.Height, pixels);
+
+        static byte Encode(float value) => (byte)Math.Clamp(MathF.Round((value + 1) * 127.5f), 0, 255);
     }
 
     private static TextureData ImportPng(string path)

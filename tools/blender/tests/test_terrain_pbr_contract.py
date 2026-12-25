@@ -60,6 +60,9 @@ class TerrainPbrContracts(unittest.TestCase):
             with self.assertRaises(ValueError):binding(root,'dry_dirt')
             target.write_text(json.dumps(initial),encoding='utf-8')
             binding(root,'dry_dirt')
+            target.write_text(json.dumps({**initial,'textureContrast':.4}),encoding='utf-8')
+            with self.assertRaises(ValueError):binding(root,'dry_dirt')
+            target.write_text(json.dumps(initial),encoding='utf-8')
             material=root/MATERIALS/'dirt.material.json';data=json.loads(material.read_text())
             data['normalTexture']='texture.world.terrain.bedrock_normal'
             material.write_text(json.dumps(data),encoding='utf-8')

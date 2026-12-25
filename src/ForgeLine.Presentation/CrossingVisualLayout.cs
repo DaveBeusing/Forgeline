@@ -20,6 +20,10 @@ internal sealed class CrossingVisualLayout
     internal List<RenderInstance> Approaches { get; }=[];
     /// <summary>Roads without a crossing, in pieces that follow the ground.</summary>
     internal List<RenderInstance> Roads { get; }=[];
+    // Pieces that end exactly on each other let their dark end faces shine through as single pixels.
+    private const float PieceOverlap=.04f;
+    // Half the road and half the shoulder, less the same overlap.
+    private const float ShoulderOffset=7.2f-PieceOverlap;
     private const float RoadWidth=12,RoadStep=8,LongestRoadPiece=64,LargestRoadGap=.3f,RoadLevel=.02f,ShoulderDrop=.02f,JunctionReach=6;
     private readonly List<RoadSurface> _roads=[];
     private readonly Dictionary<string,RoadNode> _roadNodes=new(StringComparer.Ordinal);
@@ -137,7 +141,7 @@ internal sealed class CrossingVisualLayout
             }
             void EmitPath(Vector3[] path)
             {
-                for(int i=1;i<path.Length;i++)AddStrip(path[i-1],path[i]);
+                for(int i=1;i<path.Length;i++)AddStrip(path[i-1],path[i],i>1,i<path.Length-1);
             }
             Quaternion Pose(Vector3 a,Vector3 b)
             {
@@ -149,7 +153,7 @@ internal sealed class CrossingVisualLayout
                 result._surfaces.Add(new((a+b)*.5f,direction,Vector3.Transform(Vector3.UnitY,Pose(a,b)),
                     Vector2.Distance(new(a.X,a.Z),new(b.X,b.Z))*.5f,bridge));
             }
-            void AddStrip(Vector3 a,Vector3 b)
+            void AddStrip(Vector3 a,Vector3 b,bool joinsBefore=false,bool joinsAfter=false)
             {
                 Vector3 delta=b-a;
                 Quaternion pose=Pose(a,b);
@@ -164,11 +168,13 @@ internal sealed class CrossingVisualLayout
                 // Extend the existing solid slab and gravel support below the terrain, never float a thin tile.
                 float roadHeight=Math.Max(.35f,(gap+Clearance)*up.Y/.08f);
                 float shoulderHeight=Math.Max(.30f,(gap+Clearance)*up.Y/.06f);
-                Vector3 floor=(a+b)*.5f;
-                Add(floor-up*(.06f*roadHeight),pose,new(12,roadHeight,delta.Length()),InfrastructurePresentationKind.RoadSegment);
+                // Only inner joints overlap. The ends keep meeting deck, apron and road exactly.
+                float before=joinsBefore?PieceOverlap*.5f:0,after=joinsAfter?PieceOverlap*.5f:0,length=delta.Length()+before+after;
+                Vector3 floor=(a+b)*.5f+Vector3.Normalize(delta)*((after-before)*.5f);
+                Add(floor-up*(.06f*roadHeight),pose,new(12,roadHeight,length),InfrastructurePresentationKind.RoadSegment);
                 Vector3 shoulderRoot=floor+up*(.01f*shoulderHeight-.003f);
-                Add(shoulderRoot-side*7.2f,pose,new(15,shoulderHeight,delta.Length()),InfrastructurePresentationKind.RoadShoulder);
-                Add(shoulderRoot+side*7.2f,pose,new(15,shoulderHeight,delta.Length()),InfrastructurePresentationKind.RoadShoulder);
+                Add(shoulderRoot-side*ShoulderOffset,pose,new(15,shoulderHeight,length),InfrastructurePresentationKind.RoadShoulder);
+                Add(shoulderRoot+side*ShoulderOffset,pose,new(15,shoulderHeight,length),InfrastructurePresentationKind.RoadShoulder);
                 AddSurface(a,b);
             }
         }
@@ -291,10 +297,10 @@ internal sealed class CrossingVisualLayout
             float roadHeight=Math.Max(.35f,(gap+Clearance)*up.Y/.08f);
             float shoulderHeight=Math.Max(.30f,(gap+Clearance)*up.Y/.06f);
             Vector3 floor=(a+b)*.5f,shoulder=floor+up*(.01f*shoulderHeight-.003f-shoulderDrop);
-            float verge=15*width/RoadWidth,offset=width*.6f;
-            Add(floor-up*(.06f*roadHeight),new(width,roadHeight,delta.Length()),InfrastructurePresentationKind.RoadSegment);
-            Add(shoulder-side*offset,new(verge,shoulderHeight,delta.Length()),InfrastructurePresentationKind.RoadShoulder);
-            Add(shoulder+side*offset,new(verge,shoulderHeight,delta.Length()),InfrastructurePresentationKind.RoadShoulder);
+            float verge=15*width/RoadWidth,offset=width*.6f-PieceOverlap;
+            Add(floor-up*(.06f*roadHeight),new(width,roadHeight,delta.Length()+PieceOverlap),InfrastructurePresentationKind.RoadSegment);
+            Add(shoulder-side*offset,new(verge,shoulderHeight,delta.Length()+PieceOverlap),InfrastructurePresentationKind.RoadShoulder);
+            Add(shoulder+side*offset,new(verge,shoulderHeight,delta.Length()+PieceOverlap),InfrastructurePresentationKind.RoadShoulder);
             surfaces.Add(new(floor,direction,up,(to-from)*step*.5f,false));
             from=to;
 

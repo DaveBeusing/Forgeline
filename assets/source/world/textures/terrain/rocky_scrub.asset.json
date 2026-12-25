@@ -2,6 +2,7 @@
   "id": "texture.world.terrain.rocky_scrub",
   "textureColorSpace": "srgb",
   "textureEvenPatches": 12,
+  "textureContrast": 0.4,
   "textureCompressionQuality": "balanced",
   "textureFormat": "bc7Unorm",
   "textureGenerateMipmaps": true,

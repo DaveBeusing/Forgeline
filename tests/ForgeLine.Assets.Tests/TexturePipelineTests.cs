@@ -56,6 +56,40 @@ public sealed class TexturePipelineTests
     }
 
     [Fact]
+    public void ContrastCalmsColorAndReliefButKeepsTheAverageColorAndUnitNormals()
+    {
+        using var workspace = new TextureWorkspace();
+        const string color = "texture.test.color", relief = "texture.test.relief";
+        // Two colors in a checkerboard, and two opposite slopes.
+        byte[] colors = Checker([60, 90, 40, 255], [120, 150, 100, 255]), slopes = Checker([204, 128, 230, 255], [51, 128, 230, 255]);
+        workspace.WriteTexture(color, RuntimeTextureUsage.BaseColor, RuntimeTextureColorSpace.Srgb, 8, 8, colors);
+        workspace.WriteTextureDefinition(color, RuntimeTextureUsage.BaseColor, RuntimeTextureColorSpace.Srgb, false, null, contrast: .4f);
+        workspace.WriteTexture(relief, RuntimeTextureUsage.Normal, RuntimeTextureColorSpace.Linear, 8, 8, slopes);
+        workspace.WriteTextureDefinition(relief, RuntimeTextureUsage.Normal, RuntimeTextureColorSpace.Linear, false, null, contrast: .4f);
+        Assert.True(workspace.Compile().Success);
+
+        byte[] calm = workspace.ReadTexture(color).Mips[0].Pixels, flat = workspace.ReadTexture(relief).Mips[0].Pixels;
+        for (int channel = 0; channel < 3; channel++)
+        {
+            Assert.Equal(Linear(colors[channel]) + Linear(colors[4 + channel]), Linear(calm[channel]) + Linear(calm[4 + channel]), .01);
+            Assert.Equal((Linear(colors[4 + channel]) - Linear(colors[channel])) * .4, Linear(calm[4 + channel]) - Linear(calm[channel]), .01);
+        }
+        double x = flat[0] / 127.5 - 1, y = flat[1] / 127.5 - 1, z = flat[2] / 127.5 - 1;
+        Assert.Equal(.6 / .804 * .4, x / z, .02);
+        Assert.Equal(1, Math.Sqrt(x * x + y * y + z * z), .02);
+        Assert.Equal(-x, flat[4] / 127.5 - 1, .02);
+
+        workspace.WriteTextureDefinition(color, RuntimeTextureUsage.BaseColor, RuntimeTextureColorSpace.Srgb, false, null, contrast: 1);
+        AssetCompilationResult invalid = workspace.Compile();
+        Assert.False(invalid.Success);
+        Assert.Contains(invalid.Diagnostics, diagnostic => diagnostic.Code == "ASSET038");
+
+        static double Linear(byte value) => Math.Pow(value / 255.0, 2.2);
+        static byte[] Checker(byte[] first, byte[] second) =>
+            Enumerable.Range(0, 64).SelectMany(i => (i % 8 + i / 8) % 2 == 0 ? first : second).ToArray();
+    }
+
+    [Fact]
     public void EvenPatchesRemovesLargePatchesAndKeepsColorAndFineDetail()
     {
         using var workspace = new TextureWorkspace();
@@ -744,7 +778,8 @@ public sealed class TexturePipelineTests
             int? maxDimension = null,
             string? format = null,
             string? compressionQuality = null,
-            int? evenPatches = null)
+            int? evenPatches = null,
+            float? contrast = null)
         {
             string name =
                 FileName(
@@ -779,6 +814,7 @@ public sealed class TexturePipelineTests
             if (maxDimension.HasValue)
                 definition["textureMaxDimension"] = maxDimension.Value;
             if (evenPatches.HasValue) definition["textureEvenPatches"] = evenPatches.Value;
+            if (contrast.HasValue) definition["textureContrast"] = contrast.Value;
             if (format is not null) definition["textureFormat"] = format;
             if (compressionQuality is not null) definition["textureCompressionQuality"] = compressionQuality;
 
