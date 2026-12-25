@@ -1,6 +1,7 @@
 {
   "id": "texture.world.terrain.dark_ash",
   "textureColorSpace": "srgb",
+  "textureEvenPatches": 12,
   "textureCompressionQuality": "balanced",
   "textureFormat": "bc7Unorm",
   "textureGenerateMipmaps": true,
