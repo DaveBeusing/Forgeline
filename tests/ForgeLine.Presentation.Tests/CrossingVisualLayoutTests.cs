@@ -173,6 +173,32 @@ public sealed class CrossingVisualLayoutTests
         }
     }
 
+    [Fact]
+    public void NeighbouringRoadPiecesOverlapSoThatNoGapShows()
+    {
+        var map=CentralDivideBattlefield.Create();
+        var layout=CrossingVisualLayout.Create(map,CentralDivideTerrainFactory.Create(map));
+        int joints=0;
+        // Pieces come as road, left shoulder, right shoulder, in driving order.
+        for(int i=0;i<layout.Roads.Count;i+=3)
+        {
+            Assert.InRange(Reach(layout.Roads[i],.5f)+Reach(layout.Roads[i+1],.08f)-Across(layout.Roads[i],layout.Roads[i+1]),.02f,.1f);
+            Assert.InRange(Reach(layout.Roads[i],.5f)+Reach(layout.Roads[i+2],.08f)-Across(layout.Roads[i],layout.Roads[i+2]),.02f,.1f);
+            if(i+3>=layout.Roads.Count)break;
+            Vector3 end=Top(layout.Roads[i],.5f),start=Top(layout.Roads[i+3],-.5f);
+            if(Vector3.Distance(end,start)>1)continue;
+            joints++;
+            Assert.InRange(Vector3.Dot(end-start,Vector3.Transform(Vector3.UnitZ,layout.Roads[i].Transform.Rotation)),.02f,.1f);
+        }
+        Assert.InRange(joints,10,500);
+
+        static Vector3 Top(RenderInstance piece,float z)=>Vector3.Transform(new(0,-.42f,z),
+            InfrastructurePresentationCatalog.AdjustWorldTransform(piece.InfrastructureFeature,piece.Transform.ToMatrix()));
+        static float Reach(RenderInstance piece,float half)=>piece.Transform.Scale.X*half;
+        static float Across(RenderInstance a,RenderInstance b)=>
+            MathF.Abs(Vector3.Dot(b.Transform.Position-a.Transform.Position,Vector3.Transform(Vector3.UnitX,a.Transform.Rotation)));
+    }
+
     [Theory]
     [InlineData("decal.crack.north",WorldVisualId.DecalConcreteCrack,18f,.004f)]
     [InlineData("decal.roadwear.center",WorldVisualId.DecalRoadWear,42f,-.01f)]
