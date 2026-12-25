@@ -51,25 +51,28 @@ public sealed class ConveyorReferenceSceneTests
         var drive = ConveyorReferenceScene.DriveUnder(unit, assets: null);
         Vector3 size = DirectorateContent.CreateUnitCatalog()[unit].VisualScale;
 
-        // It crosses the belt line from the north to the south side in one continuous drive.
-        Assert.True(drive.Trace[0].Position.Z > ConveyorReferenceScene.Yard.Z + 15);
-        Assert.True(drive.Trace[^1].Position.Z < ConveyorReferenceScene.Yard.Z - 15);
+        // It follows the road from one side of the belt to the other in one continuous drive.
+        Vector3 belt = ConveyorReferenceScene.TrafficTarget;
+        Assert.True(drive.Trace[0].Position.X < belt.X - 30);
+        Assert.True(drive.Trace[^1].Position.X > belt.X + 30);
         Assert.All(drive.Trace.Zip(drive.Trace.Skip(1)), step =>
             Assert.InRange(Vector3.Distance(step.First.Position, step.Second.Position), 0, 1.5f));
+        WorldTransform under = drive.Trace.MinBy(pose => MathF.Abs(pose.Position.X - belt.X));
+        Assert.InRange(under.Position.Z, belt.Z - 6, belt.Z + 6);
 
         // Neither the belt above nor a foot beside it comes into contact with the vehicle body.
         Assert.All(drive.Trace, pose =>
         {
             float reach = MathF.Max(size.X, size.Z) * .5f;
-            var body = new AxisAlignedBounds(pose.Position - new Vector3(size.X * .5f, size.Y * .5f, size.Z * .5f),
-                pose.Position + new Vector3(size.X * .5f, size.Y * .5f, size.Z * .5f));
+            var body = new AxisAlignedBounds(pose.Position - new Vector3(size.Z * .5f, size.Y * .5f, size.X * .5f),
+                pose.Position + new Vector3(size.Z * .5f, size.Y * .5f, size.X * .5f));
             foreach (ConveyorOwnedPiece piece in drive.Pieces)
             {
                 AxisAlignedBounds bounds = piece.Piece.Placement.Bounds;
                 Vector2 offset = new(pose.Position.X - bounds.Center.X, pose.Position.Z - bounds.Center.Z);
                 if (offset.Length() > reach + 6) continue;
                 if (piece.Piece.Placement.IsSupport)
-                    Assert.True(MathF.Abs(offset.X) > size.X * .5f || MathF.Abs(offset.Y) > size.Z * .5f,
+                    Assert.True(MathF.Abs(offset.X) > size.Z * .5f || MathF.Abs(offset.Y) > size.X * .5f,
                         $"{vehicle} touches a foot at {pose.Position}.");
                 else
                     Assert.True(bounds.Minimum.Y > body.Maximum.Y, $"{vehicle} touches the belt at {pose.Position}.");

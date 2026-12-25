@@ -24,7 +24,9 @@ internal static class ConveyorReferenceScene
 
     // The flattest open ground of the western build area.
     internal static readonly Vector3 Yard = new(420, 0, 1724);
-    internal static readonly Vector3 TrafficTarget = Yard with { Z = 1720 };
+    
+    // The start road leaves the western base along this line.
+    internal static readonly Vector3 TrafficTarget = new(600, 0, 1536);
 
     internal static readonly ConveyorModule[] GalleryModules =
     [
@@ -84,8 +86,8 @@ internal static class ConveyorReferenceScene
     internal static void BuildStates(Session yard, bool powered)
     {
         if (powered) yard.Build(BuildingIds.PowerPlant, Yard - Vector3.UnitX * 56);
-        (_, EntityId destination) = BuildLine(yard, 0, free: double.MaxValue);
-        BuildLine(yard, 24, free: 12);
+        (_, EntityId destination) = BuildLine(yard, Yard, BuildingOrientation.North, reach: 23, free: double.MaxValue);
+        BuildLine(yard, Yard + Vector3.UnitZ * 24, BuildingOrientation.North, reach: 23, free: 12);
 
         Vector3 feeder = yard.Port(destination, "west.secondary", input: true).Position - Vector3.UnitY * PortHeight;
         yard.Execute(new(ConveyorEdit.Build, ConveyorModule.Route, feeder - Vector3.UnitX * 12, feeder,
@@ -107,19 +109,23 @@ internal static class ConveyorReferenceScene
         yard.Run(200);
     }
 
+    /// <summary>
+    /// Sends one vehicle along the road that the belt spans. Path cells of 4 m resolve the gap between the feet.
+    /// With the 16 m cells of a normal match, vehicles drive around the whole belt instead.
+    /// </summary>
     internal static Drive DriveUnder(UnitId unit, RuntimeAssetCatalog? assets)
     {
-        using var yard = new Session(assets);
+        using var yard = new Session(assets, pathCellMeters: 4);
         yard.Build(BuildingIds.PowerPlant, Yard - Vector3.UnitX * 56);
-        BuildLine(yard, 0, free: double.MaxValue);
+        BuildLine(yard, TrafficTarget, BuildingOrientation.East, reach: 27, free: double.MaxValue);
         yard.Run(100);
 
         MatchRuntime match = yard.Match;
         UnitDefinition definition = match.Services.UnitDefinitions[unit];
         EntityId vehicle = match.UnitFactory.Create(definition,
-            yard.Ground(TrafficTarget + Vector3.UnitZ * 34) + Vector3.UnitY * definition.Movement.HeightOffset, Player);
+            yard.Ground(TrafficTarget - Vector3.UnitX * 40) + Vector3.UnitY * definition.Movement.HeightOffset, Player);
         yard.Run(2);
-        yard.Submit(new MoveEntitiesCommand(Player, [vehicle], yard.Ground(TrafficTarget - Vector3.UnitZ * 34),
+        yard.Submit(new MoveEntitiesCommand(Player, [vehicle], yard.Ground(TrafficTarget + Vector3.UnitX * 40),
             match.Simulation.CurrentTick));
 
         var trace = new List<WorldTransform>();
@@ -129,13 +135,13 @@ internal static class ConveyorReferenceScene
         {
             WorldTransform current = match.Simulation.Entities.GetComponent<WorldTransform>(vehicle);
             trace.Add(current);
-            float distance = MathF.Abs(current.Position.Z - Yard.Z);
+            float distance = MathF.Abs(current.Position.X - TrafficTarget.X);
             if (distance < closest)
             {
                 closest = distance;
                 under = yard.Capture();
             }
-            if (current.Position.Z < TrafficTarget.Z - 30) break;
+            if (current.Position.X > TrafficTarget.X + 34) break;
             yard.Run(1);
         }
         return new(under ?? throw new InvalidOperationException("The vehicle was never observed."), vehicle,
@@ -143,11 +149,12 @@ internal static class ConveyorReferenceScene
     }
 
     /// <summary>Two depots and the belt between them; the second one still has room for <paramref name="free"/>.</summary>
-    private static (EntityId Source, EntityId Destination) BuildLine(Session yard, float north, double free)
+    private static (EntityId Source, EntityId Destination) BuildLine(Session yard, Vector3 center,
+        BuildingOrientation orientation, float reach, double free)
     {
-        Vector3 center = Yard + Vector3.UnitZ * north;
-        EntityId source = yard.Build(BuildingIds.StorageDepot, center - Vector3.UnitX * 23);
-        EntityId destination = yard.Build(BuildingIds.StorageDepot, center + Vector3.UnitX * 23);
+        Vector3 half = Vector3.Transform(Vector3.UnitX * reach, BuildingFootprint.GetRotation(orientation));
+        EntityId source = yard.Build(BuildingIds.StorageDepot, center - half, orientation);
+        EntityId destination = yard.Build(BuildingIds.StorageDepot, center + half, orientation);
         yard.Fill(source, ResourceIds.Steel, leave: 0);
         if (free < double.MaxValue) yard.Fill(destination, ResourceIds.Steel, leave: free);
         yard.Connect(source, "east.primary", destination, "west.primary");
@@ -171,7 +178,7 @@ internal static class ConveyorReferenceScene
     {
         private readonly PresentationSnapshotBuffer _snapshots = new();
 
-        internal Session(RuntimeAssetCatalog? assets)
+        internal Session(RuntimeAssetCatalog? assets, float? pathCellMeters = null)
         {
             MatchRuntimeSettings settings = CentralDivideScenario.CreateHeadless(
                 MatchScenarioProfile.Gameplay, VisualReferenceScene.Seed);
@@ -180,6 +187,7 @@ internal static class ConveyorReferenceScene
                 Participants = CentralDivideScenario.CreateDefaultParticipants(false, false),
                 Scenario = settings.Scenario with
                 {
+                    NavigationCellSizeMeters = pathCellMeters ?? settings.Scenario.NavigationCellSizeMeters,
                     StartingStock = SkirmishStartingStock.Standard with { Steel = 3_000 }
                 }
             });
@@ -210,9 +218,10 @@ internal static class ConveyorReferenceScene
             Match.Simulation.AdvanceOneTick();
         }
 
-        internal EntityId Build(BuildingId building, Vector3 position)
+        internal EntityId Build(BuildingId building, Vector3 position,
+            BuildingOrientation orientation = BuildingOrientation.North)
         {
-            Submit(new BuildCommand(Player, building, position, BuildingOrientation.North,
+            Submit(new BuildCommand(Player, building, position, orientation,
                 Match.GetBase(Player).CommandCore, Match.Simulation.CurrentTick));
             if (!Match.Services.BuildingCommands.TryGetLastResult(Player, out BuildCommandResult result) || !result.Accepted)
                 throw new InvalidOperationException($"{building} was rejected: {result.RejectionReason}, {result.PlacementFailure}.");
