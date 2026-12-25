@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.street_lamp_lod1",
+  "type": "mesh",
+  "source": "street_lamp_lod1.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

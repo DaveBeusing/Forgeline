@@ -1,0 +1,15 @@
+{
+  "id": "mesh.world.settlement.fence_stone",
+  "type": "mesh",
+  "source": "fence_stone.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.fence_stone_lod1",
+      "maxDistance": 160
+    }
+  ]
+}

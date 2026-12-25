@@ -1,0 +1,15 @@
+{
+  "id": "mesh.world.settlement.garage_row",
+  "type": "mesh",
+  "source": "garage_row.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.garage_row_lod1",
+      "maxDistance": 260
+    }
+  ]
+}

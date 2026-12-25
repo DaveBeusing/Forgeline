@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.smokestack_lod1",
+  "type": "mesh",
+  "source": "smokestack_lod1.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

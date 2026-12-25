@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.bus_lod1",
+  "type": "mesh",
+  "source": "bus_lod1.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

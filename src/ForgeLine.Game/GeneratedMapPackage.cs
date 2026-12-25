@@ -14,11 +14,11 @@ public sealed class GeneratedMapPackage
     private readonly BattlefieldDefinition _map;
     private readonly TerrainWorld _terrain;
     private readonly BiomeField _biomes;
-    private readonly BattlefieldScatterClearance _clearance;
+    private readonly IScatterClearance _clearance;
     private readonly byte[] _geographyBytes, _terrainBytes, _manifestBytes;
 
     internal GeneratedMapPackage(GeneratedMapManifest manifest, BattlefieldDefinition map, TerrainWorld terrain,
-        BiomeField biomes, BattlefieldScatterClearance clearance, byte[] geographyBytes, byte[] terrainBytes,
+        BiomeField biomes, IScatterClearance clearance, byte[] geographyBytes, byte[] terrainBytes,
         BattlefieldOperationalGeographyReport geography, StrategicMapAuditReport audit)
     {
         Manifest = manifest; _map = map; _terrain = terrain; _biomes = biomes; _clearance = clearance;

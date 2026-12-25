@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.church_lod1",
+  "type": "mesh",
+  "source": "church_lod1.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

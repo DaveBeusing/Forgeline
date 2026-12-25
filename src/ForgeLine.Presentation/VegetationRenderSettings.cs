@@ -43,6 +43,7 @@ public readonly record struct VegetationRenderSettings
     internal static float OverviewScale(in RenderInstance instance, float share)
     {
         if (share >= 1) return 1;
+        if (instance.Decoration.IsLandmark) return 1;
         if (instance.Decoration.IsSpecified) return RtsOverviewDetail.SceneryScale(share, Rank(instance.Decoration.StableId));
         return instance.WorldFeature.Kind == WorldPresentationKind.Vegetation
             ? RtsOverviewDetail.SceneryScale(share, Rank(instance)) : 1;

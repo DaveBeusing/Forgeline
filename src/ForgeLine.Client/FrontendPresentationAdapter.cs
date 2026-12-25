@@ -100,7 +100,7 @@ internal static class FrontendPresentationAdapter
         Add(Text("Seed"), seed, !busy);
         Add(Text("Size"), $"{draft.SizeInChunks * 256} X {draft.SizeInChunks * 256} M", !busy,
             !busy && draft.SizeInChunks > 8, !busy && draft.SizeInChunks < 16, kind: FrontendValueKind.Choice);
-        Add(Text("Profile"), Text(draft.Profile == SeededSkirmishProfile.Temperate ? "Temperate" : "Sparse"), !busy, !busy, !busy, kind: FrontendValueKind.Choice);
+        Add(Text("Profile"), Text(draft.Profile.ToString()), !busy, !busy, !busy, kind: FrontendValueKind.Choice);
         Add(Text("Daylight"), Text(model.Configuration.Daylight.ToString()), !busy, !busy, !busy, kind: FrontendValueKind.Choice);
         Add(Text("Players"), draft.Players.ToString(System.Globalization.CultureInfo.InvariantCulture));
         Add(Text("Randomize"), Text("Action"), !busy);

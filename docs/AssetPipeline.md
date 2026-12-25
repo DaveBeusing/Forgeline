@@ -697,6 +697,9 @@ limits are documented in [Main Battle Tank production](MainBattleTankProduction.
 
 ## Modular environment authoring
 
+`build/Author-Settlement.py` writes the houses, fields, vehicles and street objects for
+generated maps from `settlement.kit.json`. See [Procedural settlements](ProceduralSettlements.md).
+
 `build/Author-EnvironmentKit.py` requires Python with NumPy and reads the editable
 `assets/source/world/authoring/environment.kit.json`. `--output` exports in
 isolation; `--update-metadata` explicitly refreshes owned mesh definitions.

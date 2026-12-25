@@ -294,7 +294,7 @@ public sealed class MatchRuntime : IDisposable
                 terrain,
                 spatialIndex,
                 new BattlefieldBuildableAreaQuery(
-                    battlefield));
+                    battlefield)) { Scenery = battlefield.Settlement.Obstacles };
         var costPolicy =
             new PlayerCostPolicy(
                 runtimeSettings.Participants

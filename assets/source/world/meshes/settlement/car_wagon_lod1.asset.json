@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.car_wagon_lod1",
+  "type": "mesh",
+  "source": "car_wagon_lod1.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

@@ -166,6 +166,8 @@ public sealed class BattlefieldDefinition
 
     public int MapRevision { get; init; } = 1;
     public TacticalAreaSet TacticalAreas { get; init; } = TacticalAreaSet.Empty;
+    /// <summary>Buildings, streets and fields of a generated map. StaticNavigationObstacles already contains their walls.</summary>
+    public SettlementPlan Settlement { get; init; } = SettlementPlan.Empty;
 
     public BattlefieldMapMetadata Metadata { get; }
 

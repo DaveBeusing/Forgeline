@@ -20,7 +20,7 @@ internal sealed class CrossingVisualLayout
     internal List<RenderInstance> Approaches { get; }=[];
     /// <summary>Roads without a crossing, in pieces that follow the ground.</summary>
     internal List<RenderInstance> Roads { get; }=[];
-    private const float RoadStep=8,LongestRoadPiece=64,LargestRoadGap=.3f,RoadLevel=.02f,ShoulderDrop=.02f,JunctionReach=6;
+    private const float RoadWidth=12,RoadStep=8,LongestRoadPiece=64,LargestRoadGap=.3f,RoadLevel=.02f,ShoulderDrop=.02f,JunctionReach=6;
     private readonly List<RoadSurface> _roads=[];
     private readonly Dictionary<string,RoadNode> _roadNodes=new(StringComparer.Ordinal);
     private readonly record struct RoadNode(Vector3 Top,Vector3 Normal,float Thickness);
@@ -175,6 +175,13 @@ internal sealed class CrossingVisualLayout
         if(RoadVisualNetwork.Create(map) is {} network)
         {
             result.AddRoadNetwork(map,network,terrain);
+            // Village and town streets lie just below the main road where they meet it.
+            for(int i=0;i<map.Settlement.Streets.Count;i++)
+            {
+                var street=map.Settlement.Streets[i];
+                result.AddRoad(FormattableString.Invariant($"street.{i}"),new(street.Start.X,0,street.Start.Y),new(street.End.X,0,street.End.Y),
+                    terrain,-RoadLevel*(1+i%2)*.5f,ShoulderDrop,street.WidthMeters);
+            }
             return result;
         }
         foreach(var edge in map.RoadEdges)
@@ -238,7 +245,7 @@ internal sealed class CrossingVisualLayout
     }
 
     // One straight slab between two distant nodes would sink into hills and float over dips.
-    private void AddRoad(string key,Vector3 start,Vector3 end,TerrainWorld terrain,float lift=0,float shoulderDrop=0)
+    private void AddRoad(string key,Vector3 start,Vector3 end,TerrainWorld terrain,float lift=0,float shoulderDrop=0,float width=RoadWidth)
     {
         Vector3 direction=new(end.X-start.X,0,end.Z-start.Z);
         float length=direction.Length();
@@ -276,9 +283,10 @@ internal sealed class CrossingVisualLayout
             float roadHeight=Math.Max(.35f,(gap+Clearance)*up.Y/.08f);
             float shoulderHeight=Math.Max(.30f,(gap+Clearance)*up.Y/.06f);
             Vector3 floor=(a+b)*.5f,shoulder=floor+up*(.01f*shoulderHeight-.003f-shoulderDrop);
-            Add(floor-up*(.06f*roadHeight),new(12,roadHeight,delta.Length()),InfrastructurePresentationKind.RoadSegment);
-            Add(shoulder-side*7.2f,new(15,shoulderHeight,delta.Length()),InfrastructurePresentationKind.RoadShoulder);
-            Add(shoulder+side*7.2f,new(15,shoulderHeight,delta.Length()),InfrastructurePresentationKind.RoadShoulder);
+            float verge=15*width/RoadWidth,offset=width*.6f;
+            Add(floor-up*(.06f*roadHeight),new(width,roadHeight,delta.Length()),InfrastructurePresentationKind.RoadSegment);
+            Add(shoulder-side*offset,new(verge,shoulderHeight,delta.Length()),InfrastructurePresentationKind.RoadShoulder);
+            Add(shoulder+side*offset,new(verge,shoulderHeight,delta.Length()),InfrastructurePresentationKind.RoadShoulder);
             surfaces.Add(new(floor,direction,up,(to-from)*step*.5f,false));
             from=to;
 

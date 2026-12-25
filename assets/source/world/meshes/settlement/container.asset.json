@@ -1,0 +1,15 @@
+{
+  "id": "mesh.world.settlement.container",
+  "type": "mesh",
+  "source": "container.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.container_lod1",
+      "maxDistance": 200
+    }
+  ]
+}

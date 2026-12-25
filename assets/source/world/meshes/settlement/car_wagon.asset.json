@@ -1,0 +1,15 @@
+{
+  "id": "mesh.world.settlement.car_wagon",
+  "type": "mesh",
+  "source": "car_wagon.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.car_wagon_lod1",
+      "maxDistance": 160
+    }
+  ]
+}

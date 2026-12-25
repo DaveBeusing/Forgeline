@@ -1,0 +1,15 @@
+{
+  "id": "mesh.world.settlement.silo",
+  "type": "mesh",
+  "source": "silo.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.silo_lod1",
+      "maxDistance": 420
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+# Procedural settlements
+
+[Documentation](README.md) · [Complete catalog](DocumentationIndex.md)
+
+Generated maps contain villages, towns, housing estates, factories, farms and fields. The same recipe always builds the same places. Authored maps do not use this generator yet.
+
+![A generated map before and after](evidence/settlements/town-before-after.jpg)
+
+![A village on the same road before and after](evidence/settlements/village-before-after.jpg)
+
+![A factory](evidence/settlements/factory.jpg)
+
+## Landscapes
+
+New Game offers five landscapes for a generated map. The first three set `SettlementProfileId` in the [map recipe](GeneratedBattlefieldMaps.md):
+
+| Landscape | Profile | Contents on a 3072 m map |
+| --- | --- | --- |
+| Countryside | `settlement.countryside.v1` | 6 villages, 14 farms, about 80 fields, one factory and one housing estate |
+| Town | `settlement.town.v1` | up to 3 towns with 4 to 9 blocks, 4 estates, 2 villages, 2 factories, 6 farms |
+| Industry | `settlement.industrial.v1` | 7 factories, 3 estates, 3 villages, 6 farms |
+| Nature, Nature / Sparse | none | the terrain without settlements, as before |
+
+Other sizes scale these numbers with the area. A place is left out when the map has no free, level ground for it.
+
+A recipe without a profile does not write the property. Its manifest, hashes and saves are byte for byte the same as before settlements existed.
+
+## How a map is built
+
+`SettlementGenerator` runs after the strategic layout has passed its checks. It uses only integers and the map seed.
+
+1. It reserves the starts with their nearby deposits, the sites, all resources, the map border and the roads.
+2. It compares up to 64 candidates for each place and takes the one with the most free, level ground. Villages lie on a road and their houses follow its bends. Towns prefer the middle of the map.
+3. It places every model on a raster of 2 m cells, so nothing overlaps. Buildings also need level ground under their corners; a foundation of 1.5 m covers the rest of the slope.
+4. Ruins are most frequent between the two sides.
+5. The complete map passes the operational and strategic audit again. If buildings make the way to a deposit much longer for one side, the generator tries other places, up to eight times.
+
+## Effect in a match
+
+- Buildings are static navigation obstacles. Vehicles and infantry drive and walk around them. Opposite fronts in a town are 34 m apart, so a 16 m navigation cell always stays free between them. A turned building is split into short boxes.
+- Nothing can be built inside a building.
+- Infantry inside a village, town, estate or factory takes 15 % less damage. Farms give no cover.
+- Fences, cars, lamps, crops and trees are scenery without collision.
+- Buildings do not block shots or sight, and they cannot be destroyed.
+
+## Drawing
+
+`SettlementPlan.Objects` become instances of the [chunk decoration](ChunkDecorationRendering.md); they are not simulation entities. Buildings and fields are landmarks: they keep their size in the overview, while plants and small objects thin out. Streets use the road pieces in their own width. Yards, fields and tracks add worn earth to the ground, at most 24 areas per terrain chunk.
+
+## Models
+
+`python build/Author-Settlement.py` creates all 53 models, their coarse versions and one shared texture atlas from [`settlement.kit.json`](../assets/source/world/authoring/settlement.kit.json). It needs NumPy and Pillow. Each recipe has a seed, a size and materials, so a new variant is one more entry. After a change, copy the sizes from `exports.json` to `SettlementCatalog.cs`; a test compares both. Append new models at the end, because the order is part of the map identity.
+
+## Tests
+
+`SettlementTests` cover repeated generation, free bases and roads, foundations, plants, saved packages, the identity of maps without settlements and building placement. `SettlementPresentationTests` and `SeededSkirmishTests` cover the overview, streets, ground limits and the menu.

@@ -1,0 +1,15 @@
+{
+  "id": "mesh.world.settlement.car_hatch",
+  "type": "mesh",
+  "source": "car_hatch.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.car_hatch_lod1",
+      "maxDistance": 160
+    }
+  ]
+}

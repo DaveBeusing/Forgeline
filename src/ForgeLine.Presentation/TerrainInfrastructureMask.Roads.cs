@@ -64,7 +64,37 @@ public sealed partial class TerrainInfrastructureMask
                     regions.Add(Road(line[i-1],line[i],VergeWidth,VergeFeather) with { Slot=TerrainMaterialSlot.Dirt,Strength=.4f });
         foreach(var start in map.Starts)
             regions.Add(new(TerrainMaterialSlot.Dirt,new(start.CommandCorePosition.X,start.CommandCorePosition.Z),new(34,26),44,.3f,.35f));
+        regions.AddRange(SettledGround(map.Settlement));
         return new(regions.Distinct());
+    }
+
+    // Many small gardens or fields in one place must not use up the regions of a terrain chunk.
+    private const int MaximumSettledRegionsPerChunk=24;
+    private const float ChunkMeters=256;
+
+    private static IEnumerable<TerrainBlendRegion> SettledGround(SettlementPlan plan)
+    {
+        var used=new Dictionary<(int X,int Z),int>();
+        foreach(var ground in plan.Grounds)
+        {
+            Vector2 center=new(ground.X/1000f,ground.Z/1000f),half=new(ground.HalfWidth/1000f,ground.HalfDepth/1000f);
+            var (feather,strength)=ground.Kind switch
+            {
+                SettlementGroundKind.Field=>(5f,.62f),
+                SettlementGroundKind.Track=>(5f,.7f),
+                _=>(12f,.42f)
+            };
+            float reach=half.Length()+feather;
+            var chunks=new List<(int,int)>();
+            for(int z=(int)MathF.Floor((center.Y-reach)/ChunkMeters);z<=(int)MathF.Floor((center.Y+reach)/ChunkMeters);z++)
+            for(int x=(int)MathF.Floor((center.X-reach)/ChunkMeters);x<=(int)MathF.Floor((center.X+reach)/ChunkMeters);x++)
+                chunks.Add((x,z));
+            if(chunks.Any(c=>used.GetValueOrDefault(c)>=MaximumSettledRegionsPerChunk))continue;
+            foreach(var chunk in chunks)used[chunk]=used.GetValueOrDefault(chunk)+1;
+            // A rectangle looks the same after half a turn, and the mask turns the other way round.
+            float rotation=-(ground.YawCentidegrees%18000)*MathF.PI/18000;
+            yield return new(TerrainMaterialSlot.Dirt,center,half,feather,rotation,strength);
+        }
     }
     private const float VergeWidth=16,VergeFeather=14;
 

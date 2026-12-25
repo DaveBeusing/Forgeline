@@ -6,7 +6,8 @@ namespace ForgeLine.UI;
 
 public enum SkirmishMapKind { Authored, Generated }
 public enum SeededSkirmishState { Draft, Generating, Verifying, Cancelling, Ready, Failed }
-public enum SeededSkirmishProfile { Temperate, Sparse }
+/// <summary>Landscape of a generated map. The last two are nature without settlements.</summary>
+public enum SeededSkirmishProfile { Countryside, Town, Industrial, Temperate, Sparse }
 public readonly record struct SeededSkirmishIdentity(int GeneratorVersion, string GameplaySha256, string VisualSha256);
 
 public static class SeededSkirmishText
@@ -62,7 +63,8 @@ public sealed class SeededSkirmishModel
     public void AdjustProfile(int direction)
     {
         if (Busy || direction == 0) return;
-        Profile = Profile == SeededSkirmishProfile.Temperate ? SeededSkirmishProfile.Sparse : SeededSkirmishProfile.Temperate;
+        int count = Enum.GetValues<SeededSkirmishProfile>().Length;
+        Profile = (SeededSkirmishProfile)(((int)Profile + Math.Sign(direction) + count) % count);
         Invalidate();
     }
     public bool TryCreateRecipe(out GeneratedMapRecipe? recipe)
@@ -74,7 +76,14 @@ public sealed class SeededSkirmishModel
         {
             Terrain = defaults.Terrain with { Generation = defaults.Terrain.Generation with
             { Seed = seed, WidthInChunks = SizeInChunks, HeightInChunks = SizeInChunks } },
-            ScatterDensityPermille = Profile == SeededSkirmishProfile.Sparse ? 350 : 650
+            ScatterDensityPermille = Profile == SeededSkirmishProfile.Sparse ? 350 : 650,
+            SettlementProfileId = Profile switch
+            {
+                SeededSkirmishProfile.Countryside => SettlementGenerator.CountrysideProfile,
+                SeededSkirmishProfile.Town => SettlementGenerator.TownProfile,
+                SeededSkirmishProfile.Industrial => SettlementGenerator.IndustrialProfile,
+                _ => null
+            }
         };
         recipe.Validate();
         return true;

@@ -1,0 +1,15 @@
+{
+  "id": "mesh.world.settlement.church",
+  "type": "mesh",
+  "source": "church.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.church_lod1",
+      "maxDistance": 420
+    }
+  ]
+}

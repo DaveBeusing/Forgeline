@@ -1,0 +1,15 @@
+{
+  "id": "mesh.world.settlement.barn_dark",
+  "type": "mesh",
+  "source": "barn_dark.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.barn_dark_lod1",
+      "maxDistance": 260
+    }
+  ]
+}

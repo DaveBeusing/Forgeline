@@ -23,6 +23,7 @@ internal sealed class ProductionMeshUsage
         id.StartsWith("mesh.world.prop.", StringComparison.Ordinal) ||
         id.StartsWith("mesh.world.environment.", StringComparison.Ordinal) ||
         id.StartsWith("mesh.world.resource.", StringComparison.Ordinal) ||
+        id.StartsWith("mesh.world.settlement.", StringComparison.Ordinal) ||
         id.StartsWith("mesh.world.vegetation.", StringComparison.Ordinal);
 
     internal static ProductionMeshUsage Create(RuntimeAssetManifest manifest, JsonElement conveyorProduction)

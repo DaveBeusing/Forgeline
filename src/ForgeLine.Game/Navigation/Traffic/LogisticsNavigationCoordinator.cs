@@ -28,6 +28,7 @@ internal sealed partial class LogisticsNavigationCoordinator
     private readonly GroundMovementSystemOptions _movementOptions;
     private readonly AxisAlignedBounds[] _authored;
     private readonly bool _authoredOverflow;
+    private readonly NearbyObstacles? _nearbyAuthored;
     private readonly PredictiveTrafficPlanner _traffic = new();
     private readonly ContinuousNavigationMotionPlanner _motion = new(new(MaximumWaypoints, 16, 24, 2, 12));
     private readonly NavigationMotionArbitrator _arbitrator = new(MaximumVehicles, MaximumBodies);
@@ -67,6 +68,7 @@ internal sealed partial class LogisticsNavigationCoordinator
         ArgumentNullException.ThrowIfNull(authoredObstacles);
         _authoredOverflow = authoredObstacles.Count > MaximumBodies;
         _authored = authoredObstacles.Take(MaximumBodies).ToArray();
+        _nearbyAuthored = _authored.Length > NearbyObstacles.Threshold ? new(_authored) : null;
         _navigation = navigation; _terrain = terrain; _movementOptions = movementOptions;
         Limits.Validate();
     }
