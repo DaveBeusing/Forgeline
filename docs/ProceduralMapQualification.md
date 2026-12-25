@@ -87,7 +87,9 @@ CI runs the golden test matrix, headless qualifier, signed World scheduling test
 
 Generated roads follow the 16 m navigation cells, so a diagonal road was drawn as a staircase with a corner piece on every step. `RoadVisualNetwork` now draws them as smooth lines: it removes one of two doubled stairs, straightens the steps within 4 m and rounds the bends. No line is farther than 12 m from an original link, inside the 28 m that scenery keeps free. The road graph, vehicle movement, map hashes, saves and replays are unchanged, and the authored maps keep their road pieces.
 
-`TerrainInfrastructureMask.ForGeneratedMap` adds bare earth along these roads and around both starting bases. It uses dirt only, because natural ground already needs grass, dirt, mud and rock, and a terrain chunk holds at most four materials.
+`TerrainInfrastructureMask.ForGeneratedMap` adds bare earth along these roads and around both starting bases. It uses dirt only, because natural ground already needs grass, dirt, mud and rock, and a terrain chunk holds at most four materials. Seed 17 at 420 m: [before](evidence/generated-roads/before-420m.jpg) (Low), [after](evidence/generated-roads/after-420m.jpg) (Medium), [close](evidence/generated-roads/after-close.jpg).
+
+The fine ground detail was a product of two sine waves, 4 m apart, and showed as a woven grid on every map up to normal zoom. It now uses the irregular terrain noise with the same strength: [left before, right after](evidence/generated-roads/ground-grid-before-after.jpg), enlarged three times.
 
 Long navigation road graphs previously exceeded the existing 64-candidate visual mask budget when each short collinear piece was indexed separately. `FromRoadSegments` joins contiguous collinear intervals at deterministic millimeter precision, preserving gaps/turns and the existing budgets. Tests cover reversed/negative/duplicate input, separated intervals and normalized controls.
 
