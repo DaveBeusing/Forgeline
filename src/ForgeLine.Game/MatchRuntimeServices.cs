@@ -78,6 +78,8 @@ public sealed class MatchRuntimeServices
     public IDeveloperParameterProvider DeveloperParameters { get; internal set; } = MissingDeveloperProvider.Instance;
     public IDeveloperMenuCatalog DeveloperCatalog { get; internal set; } = MissingDeveloperProvider.Instance;
 
+    public PlayerCostPolicy CostPolicy { get; internal set; } = PlayerCostPolicy.Normal;
+
     public ResourceCatalog Resources { get; }
 
     public BuildingDefinitionCatalog BuildingDefinitions { get; }

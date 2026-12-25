@@ -89,6 +89,9 @@ public struct UnitProductionFacility
 
     public bool InputsReserved { get; internal set; }
 
+    /// <summary>The active unit was started without costs, so nothing is reserved for it.</summary>
+    internal bool InputsWaived { get; set; }
+
     public UnitProductionStatus Status { get; internal set; }
 
     public UnitProductionBlockReason BlockReason { get; internal set; }
@@ -109,6 +112,7 @@ public struct UnitProductionFacility
         ActiveUnit = unitId;
         ProgressTicks = 0;
         InputsReserved = false;
+        InputsWaived = false;
         Status = UnitProductionStatus.Idle;
         BlockReason = UnitProductionBlockReason.None;
     }
@@ -121,6 +125,7 @@ public struct UnitProductionFacility
         ActiveUnit = UnitId.None;
         ProgressTicks = 0;
         InputsReserved = false;
+        InputsWaived = false;
         Status = status;
         BlockReason = reason;
     }

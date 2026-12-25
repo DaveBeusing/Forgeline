@@ -33,7 +33,8 @@ public enum DeveloperParameterId : ushort
     RaidActiveTicks, RaidCooldownTicks, RaidSearchTicks, RaidReadiness, RaidFuelMargin,
     RaidFuelReserve, RaidMinimumShots, RaidMaximumKnownThreat,
     RaidHomeRadius, RaidMaximumDistance, RaidPursuitLeash, RaidThreatRadius,
-    DistributionRetryDelay, DistributionMaximumAttempts, DistributionFairnessAging
+    DistributionRetryDelay, DistributionMaximumAttempts, DistributionFairnessAging,
+    FreeMaterials, FreeSupply, InstantWork
 }
 
 /// <summary>Metadata only. Providers additionally validate coupled domain configuration.</summary>

@@ -16,7 +16,7 @@ public sealed class DeveloperParameterDraft
 }
 
 /// <summary>Local bounded drafts and correlated outcomes. This model never reads live ECS or advances simulation.</summary>
-public sealed class DeveloperMenuModel
+public sealed partial class DeveloperMenuModel
 {
     private readonly DeveloperToolsProviders _providers;
     private readonly DebugOverlayController _debug;
@@ -127,6 +127,7 @@ public sealed class DeveloperMenuModel
             }
         }
         foreach (var key in _drafts.Keys.Where(k => !keys.Contains(k)).ToArray()) _drafts.Remove(key);
+        RunOwedTick();
     }
     public bool Open()
     {
@@ -136,7 +137,7 @@ public sealed class DeveloperMenuModel
         return true;
     }
     public void Close() { if (Visible) _backend?.ReleaseMenuOwnership(); Visible = false; }
-    public void ChangeSection(int direction) => Section = (DeveloperMenuSection)(((int)Section + direction + 5) % 5);
+    public void ChangeSection(int direction) => Section = (DeveloperMenuSection)(((int)Section + direction + 6) % 6);
     public void CycleTarget(int direction)
     {
         var targets = new List<DeveloperTarget> { DeveloperTarget.Global };
@@ -153,6 +154,8 @@ public sealed class DeveloperMenuModel
         _action = actions[(i + direction + actions.Length) % actions.Length];
         _actionForm = _backend?.ActionForms.Take(32).FirstOrDefault(f => f.Operation == _action.Value.Operation);
         _actionValues = _actionForm?.Fields.Select(f => f.Default).ToArray() ?? [];
+        if (_action.Value.Operation == DeveloperOperation.SpawnUnit && _actionValues.Length >= 4 && _backend?.ViewCenter is { } view)
+            (_actionValues[1], _actionValues[2], _actionValues[3]) = Position(view);
         _actionRevision = Revision(DeveloperRevisionDomain.Simulation);
     }
     public void CyclePreset(int direction)

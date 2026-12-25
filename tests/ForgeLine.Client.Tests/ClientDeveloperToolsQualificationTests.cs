@@ -5,6 +5,7 @@ using ForgeLine.Economy;
 using ForgeLine.Game;
 using ForgeLine.Presentation;
 using ForgeLine.UI;
+using ForgeLine.World;
 using Xunit;
 
 namespace ForgeLine.Client.Tests;
@@ -107,6 +108,44 @@ public sealed partial class ClientSimulationHostTests
         Assert.True(SpinWait.SpinUntil(() => fixture.Host.CaptureRuntimeDeveloperResults().Any(r => r.Correlation == request.Correlation), TestTimeout));
         ExecuteControl(fixture.Host, access, DeveloperOperation.SingleStep, DeveloperValue.FromUInt32(1));
         return Assert.Single(fixture.Host.CaptureRuntimeDeveloperResults(), r => r.Correlation == request.Correlation);
+    }
+
+    [Fact]
+    public void TestingPageAppliesEachChangeWithOneTickWhileTheMenuHoldsTheMatch()
+    {
+        using var fixture = ClientHostFixture.Create(timeProvider: new ControlledHostTime());
+        var access = ActivateControls(fixture.Host);
+        var core = fixture.Scenario.GetBase(new PlayerId(1)).CommandCore;
+        var center = fixture.Scenario.Simulation.Entities.GetComponent<WorldTransform>(core).Position;
+        using var backend = new ClientDeveloperMenuBackend(fixture.Scenario, fixture.Host, access, _ => false) { ViewCenterSource = () => center };
+        var model = new DeveloperMenuModel(backend.Providers, new DebugOverlayController(), backend);
+        RefreshMenu(model, fixture, access);
+        Assert.True(model.Open());
+        model.SelectSection(DeveloperMenuSection.Testing);
+        Assert.True(SpinWait.SpinUntil(() => { RefreshMenu(model, fixture, access); return model.OwnsMenuPause; }, TestTimeout));
+        ulong tick = fixture.Host.CurrentTick.Value;
+        void Activate(string label)
+        {
+            var row = DeveloperMenuView.Build(model).Single(r => r.Line.Label == label);
+            Assert.NotNull(row.Activate);
+            row.Activate();
+            Assert.True(SpinWait.SpinUntil(() => { RefreshMenu(model, fixture, access); return !model.WriteBlocked; }, TestTimeout));
+            Assert.Equal(++tick, fixture.Host.CurrentTick.Value);
+            Assert.DoesNotContain("Rejected", string.Join('|', model.History), StringComparison.Ordinal);
+        }
+        Activate("NO MATERIAL COSTS");
+        Assert.True(fixture.Scenario.Services.CostPolicy.FreeMaterials);
+        Activate("INSTANT COMPLETION");
+        Activate("UNLIMITED SUPPLY");
+        Assert.True(fixture.Scenario.Services.CostPolicy.InstantWork && fixture.Scenario.Services.CostPolicy.FreeSupply);
+        model.AdjustTestCount(3);
+        int units = fixture.Scenario.Simulation.Entities.GetComponentCount<UnitIdentity>();
+        Activate("SPAWN UNITS");
+        Assert.Equal(units + 4, fixture.Scenario.Simulation.Entities.GetComponentCount<UnitIdentity>());
+        Activate("ADD TO COMMAND CORE");
+        Activate("NO MATERIAL COSTS");
+        Assert.False(fixture.Scenario.Services.CostPolicy.FreeMaterials);
+        model.Close();
     }
 
     [Fact]

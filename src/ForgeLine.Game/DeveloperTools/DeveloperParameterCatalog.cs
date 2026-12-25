@@ -58,6 +58,11 @@ public static class DeveloperParameterCatalog
         Add(DeveloperParameterId.DistributionMaximumAttempts, "distribution.maximum_transport_attempts", "Distribution", "attempts",
             DeveloperValue.FromUInt32(4), DeveloperValue.FromUInt32(1), DeveloperValue.FromUInt32(uint.MaxValue), DeveloperValue.FromUInt32(1), DeveloperTargetKinds.Global);
         Ticks(DeveloperParameterId.DistributionFairnessAging, "distribution.fairness_aging_ticks", 200, targets: DeveloperTargetKinds.Global);
+        void Switch(DeveloperParameterId id, string key) => Add(id, key, "Test match", "boolean", DeveloperValue.FromBoolean(false),
+            DeveloperValue.FromBoolean(false), DeveloperValue.FromBoolean(true), DeveloperValue.FromBoolean(true), DeveloperTargetKinds.Global, DeveloperApplyMode.NextTick);
+        Switch(DeveloperParameterId.FreeMaterials, "test.free_materials");
+        Switch(DeveloperParameterId.FreeSupply, "test.free_supply");
+        Switch(DeveloperParameterId.InstantWork, "test.instant_work");
         if (entries.Select(d => d.Key).Distinct(StringComparer.Ordinal).Count() != entries.Count)
             throw new InvalidOperationException("Duplicate developer parameter keys.");
         return entries.AsReadOnly();

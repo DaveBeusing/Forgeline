@@ -8,6 +8,7 @@ namespace ForgeLine.Game;
 
 public sealed partial class UnitProductionSystem : ISimulationSystem
 {
+    internal PlayerCostPolicy CostPolicy { get; init; } = PlayerCostPolicy.Normal;
     internal GameplayProgressJournal? Progress { get; set; }
 
     private const double QuantityTolerance = 1e-9;
@@ -48,7 +49,7 @@ public sealed partial class UnitProductionSystem : ISimulationSystem
     {
         if (entities.TryGetComponent(facilityEntity, out UnitProductionFacility facility))
         {
-            if (facility.InputsReserved &&
+            if (facility.InputsReserved && !facility.InputsWaived &&
                 _units.TryGet(facility.ActiveUnit, out UnitDefinition? definition))
                 ReleaseReservations(facility.InputInventory, definition);
             facility.ClearActive();
@@ -194,7 +195,7 @@ public sealed partial class UnitProductionSystem : ISimulationSystem
                     out UnitProductionFacility facility) &&
                 facility.ActiveRequest == requestEntity)
             {
-                if (facility.InputsReserved &&
+                if (facility.InputsReserved && !facility.InputsWaived &&
                     _units.TryGet(
                         facility.ActiveUnit,
                         out UnitDefinition? activeUnit))
@@ -260,7 +261,7 @@ public sealed partial class UnitProductionSystem : ISimulationSystem
                     facility.ActiveRequest,
                     out UnitProductionRequest activeRequest))
             {
-                if (facility.InputsReserved &&
+                if (facility.InputsReserved && !facility.InputsWaived &&
                     _units.TryGet(
                         facility.ActiveUnit,
                         out UnitDefinition? interruptedUnit))
@@ -397,6 +398,12 @@ public sealed partial class UnitProductionSystem : ISimulationSystem
             return;
         }
 
+        if (!facility.InputsReserved && CostPolicy.WaivesMaterials(facility.Owner))
+        {
+            facility.InputsReserved = true;
+            facility.InputsWaived = true;
+        }
+
         if (!facility.InputsReserved)
         {
             if (!InputsAvailable(
@@ -418,7 +425,11 @@ public sealed partial class UnitProductionSystem : ISimulationSystem
         facility.Status = UnitProductionStatus.Running;
         facility.BlockReason = UnitProductionBlockReason.None;
 
-        if (facility.ProgressTicks < definition.ProductionTicks)
+        if (CostPolicy.FinishesInstantly(facility.Owner))
+        {
+            facility.ProgressTicks = definition.ProductionTicks;
+        }
+        else if (facility.ProgressTicks < definition.ProductionTicks)
         {
             facility.ProgressTicks++;
         }
@@ -450,11 +461,12 @@ public sealed partial class UnitProductionSystem : ISimulationSystem
             return;
         }
 
-        ValidateReservations(
-            facility.InputInventory,
-            definition);
+        if (!facility.InputsWaived)
+            ValidateReservations(
+                facility.InputInventory,
+                definition);
 
-        for (int index = 0; index < definition.Costs.Count; index++)
+        for (int index = 0; !facility.InputsWaived && index < definition.Costs.Count; index++)
         {
             UnitResourceCost cost = definition.Costs[index];
             InventoryOperationResult result =

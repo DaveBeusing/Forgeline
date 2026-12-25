@@ -11,6 +11,8 @@ namespace ForgeLine.Game;
 
 public sealed class BuildingCommandProcessingSystem : ISimulationSystem
 {
+    internal PlayerCostPolicy CostPolicy { get; init; } = PlayerCostPolicy.Normal;
+
     private readonly BuildingDefinitionCatalog _definitions;
     private readonly BuildingPlacementService _placement;
     private readonly InventoryStore _inventories;
@@ -177,7 +179,8 @@ public sealed class BuildingCommandProcessingSystem : ISimulationSystem
             return;
         }
 
-        if (!TryReserveCosts(inventoryId, definition))
+        bool materialsWaived = CostPolicy.WaivesMaterials(request.Issuer);
+        if (!materialsWaived && !TryReserveCosts(inventoryId, definition))
         {
             Reject(
                 context,
@@ -237,7 +240,10 @@ public sealed class BuildingCommandProcessingSystem : ISimulationSystem
                 definition.ConstructionTicks,
                 progressTicks: 0,
                 extractedResourceId,
-                placement.ResourceDeposit));
+                placement.ResourceDeposit)
+            {
+                MaterialsWaived = materialsWaived
+            });
 
         _spatialIndex.Upsert(presence.CreateEntry(site, transform));
 
@@ -413,6 +419,8 @@ public sealed class BuildingCommandProcessingSystem : ISimulationSystem
 
 public sealed class BuildingConstructionSystem : ISimulationSystem
 {
+    internal PlayerCostPolicy CostPolicy { get; init; } = PlayerCostPolicy.Normal;
+
     /// <summary>What a scout recognizes a finished building by.</summary>
     public static uint IdentityKeyOf(BuildingId building) => 0x8000_0000u | checked((uint)building.Value);
 
@@ -489,7 +497,7 @@ public sealed class BuildingConstructionSystem : ISimulationSystem
                 continue;
             }
 
-            ConstructionSite advanced = site.Advance();
+            ConstructionSite advanced = site.Advance(CostPolicy.FinishesInstantly(site.Owner));
             if (!advanced.IsComplete)
             {
                 context.Entities.SetComponent(entity, advanced);
@@ -519,7 +527,8 @@ public sealed class BuildingConstructionSystem : ISimulationSystem
         in ConstructionSite site)
     {
         BuildingDefinition definition = _definitions[site.BuildingId];
-        ReleaseReservations(site.SourceInventory, definition);
+        if (!site.MaterialsWaived)
+            ReleaseReservations(site.SourceInventory, definition);
 
         _spatialIndex.Remove(entity);
         context.Entities.DestroyEntity(entity);
@@ -533,8 +542,12 @@ public sealed class BuildingConstructionSystem : ISimulationSystem
     {
         BuildingDefinition definition = _definitions[site.BuildingId];
 
-        ValidateReservations(site.SourceInventory, definition);
-        ConsumeReservations(site.SourceInventory, definition);
+        if (!site.MaterialsWaived)
+        {
+            ValidateReservations(site.SourceInventory, definition);
+            ConsumeReservations(site.SourceInventory, definition);
+        }
+
         ActivateCapabilities(
             context.Entities,
             entity,
@@ -544,7 +557,7 @@ public sealed class BuildingConstructionSystem : ISimulationSystem
 
         context.Entities.AddComponent(
             entity,
-            new PaidBuildingMaterials(definition.Costs.ToArray()));
+            new PaidBuildingMaterials(site.MaterialsWaived ? [] : definition.Costs.ToArray()));
         context.Entities.AddComponent(
             entity,
             new CompletedBuilding(

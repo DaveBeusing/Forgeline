@@ -52,19 +52,20 @@ public sealed class DeveloperToolsFoundationTests
     }
 
     [Fact]
-    public void ExplicitCatalogHasOneTickParameterAndPreservesExistingDomainLimits()
+    public void ExplicitCatalogNamesItsTickParametersAndPreservesExistingDomainLimits()
     {
         var descriptors = DeveloperParameterCatalog.Descriptors;
         Assert.Equal(Enum.GetValues<DeveloperParameterId>().Length - 1, descriptors.Count);
         Assert.Equal(descriptors.Count, descriptors.Select(d => d.Key).Distinct(StringComparer.Ordinal).Count());
-        Assert.Equal(DeveloperParameterId.ConveyorThroughputMultiplier, Assert.Single(descriptors, d => d.ApplyMode == DeveloperApplyMode.NextTick).Id);
+        Assert.Equal([DeveloperParameterId.ConveyorThroughputMultiplier, DeveloperParameterId.FreeMaterials, DeveloperParameterId.FreeSupply, DeveloperParameterId.InstantWork],
+            descriptors.Where(d => d.ApplyMode == DeveloperApplyMode.NextTick).Select(d => d.Id));
         foreach (var descriptor in descriptors)
         {
             var target = descriptor.Targets == DeveloperTargetKinds.Global ? DeveloperTarget.Global : DeveloperTarget.ForPlayer(new(2));
             Assert.True(descriptor.Accepts(descriptor.Default, target));
             Assert.True(DeveloperParameterCatalog.TryGet(descriptor.Id, out var found));
             Assert.Same(descriptor, found);
-            if (descriptor.Id != DeveloperParameterId.ConveyorThroughputMultiplier) Assert.Equal(DeveloperApplyMode.NextMatch, descriptor.ApplyMode);
+            Assert.True(descriptor.ApplyMode is DeveloperApplyMode.NextTick or DeveloperApplyMode.NextMatch);
         }
         Assert.Equal("attempts", descriptors.Single(d => d.Id == DeveloperParameterId.DistributionMaximumAttempts).Unit);
         Assert.Equal("contacts", descriptors.Single(d => d.Id == DeveloperParameterId.RaidMaximumContacts).Unit);

@@ -245,6 +245,9 @@ public sealed class ConveyorConstructionService
     private readonly BattlefieldDefinition _battlefield;
     private readonly SpatialQueryBuffer _query=new();
     internal Action<SimulationContext>? NavigationChanged { get; set; }
+    internal PlayerCostPolicy CostPolicy { get; init; } = PlayerCostPolicy.Normal;
+    private double Price(PlayerId owner,double steel)=>CostPolicy.WaivesMaterials(owner)?0:steel;
+    private bool Pay(InventoryId inventory,double steel)=>steel<=0||_stock.Remove(inventory,ResourceIds.Steel,steel).Succeeded;
     public ConveyorConstructionService(SimulationCoordinator simulation, ITerrainQuery terrain,
         SpatialGridIndex spatial, InventoryStore stock, BattlefieldDefinition battlefield)
     {
@@ -451,7 +454,7 @@ public sealed class ConveyorConstructionService
                 request=ResolveReplacementRequest(request,old);
             if (TryGetAdapterReattachment(entities, owner, request, old, out _))
             {
-                double cost = ConveyorGeometry.Cost(old.Placement);
+                double cost = Price(owner, ConveyorGeometry.Cost(old.Placement));
                 return new(_stock.GetAvailableQuantity(storage.InventoryId, ResourceIds.Steel) < cost ?
                     ConveyorFailure.InsufficientStock : ConveyorFailure.None,
                     Array.AsReadOnly(new[] { old.Placement }), cost);
@@ -495,8 +498,8 @@ public sealed class ConveyorConstructionService
                         new(old.Placement.Pivot.X,old.Placement.Pivot.Z))<.1f)))return Fail(ConveyorFailure.Obstructed);
             if (request.Edit is ConveyorEdit.Remove or ConveyorEdit.Repair)
             {
-                double cost=request.Edit==ConveyorEdit.Repair?
-                    entities.TryGetComponent(request.Target,out ForgeLine.Combat.HealthState repairState) && repairState.IsDepleted?old.PaidSteel:4:0;
+                double cost=Price(owner,request.Edit==ConveyorEdit.Repair?
+                    entities.TryGetComponent(request.Target,out ForgeLine.Combat.HealthState repairState) && repairState.IsDepleted?old.PaidSteel:4:0);
                 return new(_stock.GetAvailableQuantity(storage.InventoryId,ResourceIds.Steel)<cost?
                     ConveyorFailure.InsufficientStock:ConveyorFailure.None,Array.AsReadOnly(new[]{old.Placement}),cost)
                 { CargoRecovery = cargo };
@@ -789,7 +792,7 @@ public sealed class ConveyorConstructionService
                     BuildingOrientation.North,tier,SupportHeightMeters:supportHeight));
             }
         }
-        double price=pieces.Sum(ConveyorGeometry.Cost);
+        double price=Price(owner,pieces.Sum(ConveyorGeometry.Cost));
         if(entities.GetComponentCount<ConveyorPiece>()+pieces.Count>4096)return Fail(ConveyorFailure.LimitReached,price);
         if (request.Edit==ConveyorEdit.Replace)
         {
@@ -845,7 +848,7 @@ public sealed class ConveyorConstructionService
                     if (part.IsSupport && existing.Placement.IsSupport && existing.Owner==owner &&
                         Vector3.DistanceSquared(part.Pivot,existing.Placement.Pivot)<.01f && part.Module==existing.Placement.Module &&
                         MathF.Abs(part.Bounds.Maximum.Y-existing.Placement.Bounds.Maximum.Y)<.01f)
-                    { pieces.RemoveAt(i--); price-=ConveyorGeometry.Cost(part); break; }
+                    { pieces.RemoveAt(i--); price-=Price(owner,ConveyorGeometry.Cost(part)); break; }
                     // A graded carrier's conservative AABB includes the space below its high end.
                     // Its own exact endpoint mount is a valid contact, not an obstruction.
                     if(existing.Owner==owner && (part.RiseMeters!=0 || part.SupportHeightMeters>0 ||
@@ -994,7 +997,7 @@ public sealed class ConveyorConstructionService
         }
         else if(request.Edit==ConveyorEdit.Repair)
         {
-            if (!_stock.Remove(inventory,ResourceIds.Steel,plan.Steel).Succeeded)return ConveyorFailure.InsufficientStock;
+            if (!Pay(inventory,plan.Steel))return ConveyorFailure.InsufficientStock;
             if (context.Entities.TryGetComponent(request.Target,out ForgeLine.Combat.HealthState health))
                 context.Entities.SetComponent(request.Target,ForgeLine.Combat.HealthState.Full(health.Maximum));
             if (context.Entities.TryGetComponent(request.Target,out PowerConsumer consumer))
@@ -1002,7 +1005,7 @@ public sealed class ConveyorConstructionService
         }
         else
         {
-            if (!_stock.Remove(inventory,ResourceIds.Steel,plan.Steel).Succeeded)return ConveyorFailure.InsufficientStock;
+            if (!Pay(inventory,plan.Steel))return ConveyorFailure.InsufficientStock;
             if (context.Entities.TryGetComponent(request.Target, out ConveyorPiece adapter) &&
                 TryGetAdapterReattachment(context.Entities, owner, request, adapter, out EntityId replacementAttachment))
             {

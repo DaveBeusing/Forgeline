@@ -268,6 +268,9 @@ public readonly record struct ConstructionSite
 
     public EntityId ResourceDeposit { get; }
 
+    /// <summary>The site was started without costs, so nothing is reserved for it.</summary>
+    internal bool MaterialsWaived { get; init; }
+
     public bool IsComplete => ProgressTicks >= RequiredTicks;
 
     public float Progress =>
@@ -275,9 +278,9 @@ public readonly record struct ConstructionSite
             ? 1.0f
             : Math.Clamp((float)ProgressTicks / RequiredTicks, 0.0f, 1.0f);
 
-    public ConstructionSite Advance()
+    public ConstructionSite Advance(bool finish = false)
     {
-        uint next = ProgressTicks < RequiredTicks
+        uint next = !finish && ProgressTicks < RequiredTicks
             ? ProgressTicks + 1
             : RequiredTicks;
 
@@ -289,7 +292,10 @@ public readonly record struct ConstructionSite
             RequiredTicks,
             next,
             ExtractedResourceId,
-            ResourceDeposit);
+            ResourceDeposit)
+        {
+            MaterialsWaived = MaterialsWaived
+        };
     }
 }
 

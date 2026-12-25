@@ -6,6 +6,7 @@
 <summary>On this page</summary>
 
 - [Entry and scope](#entry-and-scope)
+- [Testing page](#testing-page)
 - [Display and requests](#display-and-requests)
 - [Targets and diagnostics](#targets-and-diagnostics)
 - [Host and adapter handoff](#host-and-adapter-handoff)
@@ -46,7 +47,7 @@ F1/F12 no longer have legacy help assignments. Shift+F12 belongs only to the
 optional match guide. F3-F9 have no default gameplay/developer assignments and
 cannot be reassigned.
 The existing frontend renderer, geometry, fonts, detail controls and focus visuals
-render the bounded scrollable surface. Use the SECTION choice to switch Session,
+render the bounded scrollable surface. Use the SECTION choice to switch Testing, Session,
 Parameters, Actions, Visualization and Presets. Up/Down or wheel move the focus;
 Left/Right adjust a choice/stepper; Enter activates the explicitly focused control.
 Pointer adjustment arrows change the local draft. APPLY sends that row once;
@@ -69,6 +70,35 @@ are enabled. These changes grant no simulation action capability. A session acti
 loss closes the full menu and statistics selector, clears privileged overlay selections,
 drafts/results/targets and disables development views.
 Player preferences never activate this permission.
+
+## Testing page
+
+The console opens on **Testing**, which gathers what a short test match needs so
+that every interaction can be tried without playing a long match first.
+
+| Row | Effect |
+| --- | --- |
+| NO MATERIAL COSTS | Buildings, conveyors, units, research, repairs and bridge repairs of human players need no materials. Their displayed costs are empty. |
+| UNLIMITED SUPPLY | Units of human players keep full fuel, ammunition and smoke charges. |
+| INSTANT COMPLETION | Construction, unit production, research and repairs of human players finish on their next working tick. |
+| PLAYER, UNIT, NUMBER OF UNITS, SPAWN UNITS | Places 1-16 units of any type for the chosen player at the center of the view, on the nearest free ground. |
+| RESOURCE, AMOUNT | Chooses one resource or all of them, in steps of 100. |
+| ADD TO COMMAND CORE | Adds the amount to the Command Core of the chosen player, up to its free capacity. |
+| ADD TO SELECTION | Adds the amount to the one selected building or vehicle, up to its free capacity. |
+
+The match stays held while the menu is open. Each change on this page runs exactly
+one simulation tick so that it takes effect at once; the line below the rows
+reports that tick or the reason for a rejection.
+
+Limits:
+
+- The three switches need the gameplay tuning provider. Generated maps have none,
+  so the switches are unavailable there; spawning and adding resources still work.
+- Computer opponents always pay and wait normally.
+- Power is still required, and production recipes such as smelting still consume
+  their inputs. Add resources to such a building instead.
+- The switches start off in every match. A save or replay repeats their recorded
+  changes and therefore needs a Developer build.
 
 ## Display and requests
 

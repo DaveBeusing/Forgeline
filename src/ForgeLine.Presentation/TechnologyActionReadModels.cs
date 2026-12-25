@@ -192,12 +192,14 @@ internal static class TechnologyActionSnapshotFactory
                 activeRequest.TechnologyId ==
                     definition.Id;
 
+            bool free =
+                scenario.Services.CostPolicy.WaivesMaterials(player);
             var costs =
                 new PlayerActionResourceAmount[
-                    definition.Costs.Count];
+                    free ? 0 : definition.Costs.Count];
 
             for (int index = 0;
-                 index < definition.Costs.Count;
+                 index < costs.Length;
                  index++)
             {
                 TechnologyResourceCost cost =
@@ -270,7 +272,7 @@ internal static class TechnologyActionSnapshotFactory
                                 definition,
                                 facility,
                                 sourceInventory,
-                                materialsConsumed: false);
+                                materialsConsumed: free);
 
             PlayerTechnologyState state;
             double progress = 0.0;

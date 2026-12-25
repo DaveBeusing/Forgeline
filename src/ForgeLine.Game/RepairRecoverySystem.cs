@@ -27,6 +27,7 @@ public readonly record struct RepairRecoveryDebugEntry(
 
 public sealed class RepairRecoverySystem : ISimulationSystem
 {
+    internal PlayerCostPolicy CostPolicy { get; init; } = PlayerCostPolicy.Normal;
     private readonly InventoryStore _inventories;
     private readonly List<EntityId> _providers = new();
     private readonly List<EntityId> _damagedCandidates = new();
@@ -133,13 +134,17 @@ public sealed class RepairRecoverySystem : ISimulationSystem
                 Math.Min(
                     missingHealth,
                     provider.HealthPerTick);
+            bool free =
+                CostPolicy.WaivesMaterials(controllable.Owner);
             double availableResource =
                 _inventories.GetAvailableQuantity(
                     provider.InventoryId,
                     provider.ResourceId);
             double affordableHealth =
-                availableResource /
-                provider.ResourcePerHealth;
+                free
+                    ? desiredHealth
+                    : availableResource /
+                      provider.ResourcePerHealth;
             double restored =
                 Math.Min(
                     desiredHealth,
@@ -167,13 +172,17 @@ public sealed class RepairRecoverySystem : ISimulationSystem
             }
 
             double consumed =
-                restored *
-                provider.ResourcePerHealth;
+                free
+                    ? 0.0
+                    : restored *
+                      provider.ResourcePerHealth;
             InventoryOperationResult removal =
-                _inventories.Remove(
-                    provider.InventoryId,
-                    provider.ResourceId,
-                    consumed);
+                free
+                    ? InventoryOperationResult.Success
+                    : _inventories.Remove(
+                        provider.InventoryId,
+                        provider.ResourceId,
+                        consumed);
 
             if (!removal.Succeeded)
             {

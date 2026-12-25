@@ -46,8 +46,10 @@ with the same correlation is rejected.
 
 All numeric values must be finite. Resource quantities and damage are positive;
 repair is positive and clamped to remaining health. A resource grant names both
-the registered resource and one explicit inventory role (`BuildingStock` or
-`Cargo`). The amount accepted by inventory capacity and reservations is reported;
+the registered resource and one inventory role (`BuildingStock`, `Cargo`, or
+automatic, which uses the inventory that the target has). A Player target means that
+player's Command Core. Resource 0 grants the amount of every resource and shares the
+free capacity between them. The amount accepted by inventory capacity and reservations is reported;
 no resource is removed from another inventory. Fuel and ammunition refill take
 two finite nonnegative amounts, require a registered unit with the corresponding
 inventory components, and respect both per-unit and aggregate inventory limits.
@@ -60,9 +62,11 @@ direction, then enters the ordinary combat damage, destruction and match
 resolution systems. It does not directly destroy an entity. Results report the
 actual health restored or damage applied after combat resolution.
 
-Spawn names one participant, one registered unit definition and a finite world
-position. Terrain grounding, world bounds, traversability and overlap are checked
-before `UnitFactory` creates exactly one fully registered unit. Rejected spawn
+Spawn names one participant, one registered unit definition, a finite world
+position and an optional count of 1-16. Without a count, terrain grounding, world
+bounds, traversability and overlap are checked at that exact position before
+`UnitFactory` creates one fully registered unit. With a count, the units take the
+nearest free places around the position. Rejected spawn
 requests do not consume an entity ID or mutate the world. A successful spawn is
 explicitly recorded as a developer intervention; it does not imply paid
 production.

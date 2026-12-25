@@ -568,7 +568,7 @@ internal sealed class ClientApplication
             settings.Validate();
             _pendingRestart = ClientSessionRequest.Restart(settings);
             return true;
-        });
+        }) { ViewCenterSource = () => camera.Target };
         var suppliedDeveloperProviders = DeveloperProviderFactory?.Invoke(scenario) ?? defaultDeveloperBackend.Providers;
         DeveloperTools = new(DeveloperToolsCapability.Current, new DeveloperMenuCatalog(suppliedDeveloperProviders.Menu), suppliedDeveloperProviders.Sessions,
             suppliedDeveloperProviders.Actions, suppliedDeveloperProviders.Parameters, suppliedDeveloperProviders.Presets);
@@ -1058,7 +1058,7 @@ internal sealed class ClientApplication
 #if FORGELINE_DEVELOPER_TOOLS
                         else if (pauseMenuCommand == PauseMenuCommand.DeveloperTools)
                         {
-                            developerMenu.Open(inputState);
+                            developerMenu.Open(inputState, DeveloperMenuSection.Testing);
                             pauseMenuCommand = null;
                         }
 #endif

@@ -11,6 +11,7 @@ namespace ForgeLine.Game;
 public sealed partial class StrategicInfrastructureSystem
 {
     private SimulationCoordinator? _bridgeOwner;
+    internal PlayerCostPolicy CostPolicy { get; init; } = PlayerCostPolicy.Normal;
     private InventoryStore? _bridgeStock;
     private FactionIntelligenceStore? _bridgeIntelligence;
 
@@ -66,8 +67,9 @@ public sealed partial class StrategicInfrastructureSystem
         var engineerPose = context.Entities.GetComponent<WorldTransform>(engineer);
         if (HorizontalDistanceSquared(engineerPose.Position, sourcePose.Position) >
             BridgeCombat.MaterialRange * BridgeCombat.MaterialRange) return BridgeRepairFailure.SourceOutOfRange;
-        return _bridgeStock.GetAvailableQuantity(storage.InventoryId, ResourceIds.Steel) < BridgeCombat.SteelCost ||
-            _bridgeStock.GetAvailableQuantity(storage.InventoryId, ResourceIds.Electronics) < BridgeCombat.ElectronicsCost
+        return !CostPolicy.WaivesMaterials(player) &&
+            (_bridgeStock.GetAvailableQuantity(storage.InventoryId, ResourceIds.Steel) < BridgeCombat.SteelCost ||
+             _bridgeStock.GetAvailableQuantity(storage.InventoryId, ResourceIds.Electronics) < BridgeCombat.ElectronicsCost)
             ? BridgeRepairFailure.MissingMaterials : BridgeRepairFailure.None;
     }
 
@@ -81,8 +83,9 @@ public sealed partial class StrategicInfrastructureSystem
         else
         {
             var storage = context.Entities.GetComponent<InventoryStorage>(source);
-            if (!_bridgeStock!.Remove(storage.InventoryId, ResourceIds.Steel, BridgeCombat.SteelCost).Succeeded ||
-                !_bridgeStock.Remove(storage.InventoryId, ResourceIds.Electronics, BridgeCombat.ElectronicsCost).Succeeded)
+            if (!CostPolicy.WaivesMaterials(player) &&
+                (!_bridgeStock!.Remove(storage.InventoryId, ResourceIds.Steel, BridgeCombat.SteelCost).Succeeded ||
+                 !_bridgeStock.Remove(storage.InventoryId, ResourceIds.Electronics, BridgeCombat.ElectronicsCost).Succeeded))
                 throw new InvalidOperationException("Bridge material consumption failed after availability validation.");
             var health = context.Entities.GetComponent<HealthState>(bridge);
             double start = Math.Max(1, health.Current);

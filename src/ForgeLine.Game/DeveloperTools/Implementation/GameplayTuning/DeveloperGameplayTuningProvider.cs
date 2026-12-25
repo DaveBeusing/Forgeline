@@ -26,10 +26,9 @@ public sealed class DeveloperGameplayTuningProvider : IDeveloperParameterProvide
         if (simulation.CurrentTick != SimulationTick.Zero && initial.InitialOverrides.Parameters.Count != 0)
             throw new InvalidOperationException("Initial overrides must be bound before the first tick.");
         _simulation = simulation; _initial = initial; _dispatcher = dispatcher; _lastConveyorReadTick = simulation.CurrentTick;
-        double multiplier = initial.InitialOverrides.Parameters.FirstOrDefault(p => p.Id == DeveloperParameterId.ConveyorThroughputMultiplier) is var live && live.Value.IsValid
-            ? live.Value.AsDouble() : 1;
-        var basis = DeveloperGameplayTuningSchema.Capture(initial.BaseSettings, 1).ToDictionary(v => (v.Id, v.Target), v => v.Value);
-        var effective = DeveloperGameplayTuningSchema.Capture(initial.Settings, multiplier);
+        var basis = DeveloperGameplayTuningSchema.Capture(initial.BaseSettings).ToDictionary(v => (v.Id, v.Target), v => v.Value);
+        var effective = DeveloperGameplayTuningSchema.Capture(initial.Settings, initial.InitialOverrides);
+        double multiplier = effective.Single(v => v.Id == DeveloperParameterId.ConveyorThroughputMultiplier).Value.AsDouble();
         var rows = effective.Select(v => new DeveloperTuningObservation(v.Id, v.Target, basis[(v.Id, v.Target)], v.Value,
             v.Value, null, DeveloperGameplayTuningSchema.Entries.Single(e => e.Contract.Id == v.Id).Contract.ApplyMode)).ToArray();
         bool modified = rows.Any(v => v.Initial != v.Basis);
@@ -139,7 +138,7 @@ public sealed class DeveloperGameplayTuningProvider : IDeveloperParameterProvide
             rows[i] = next;
             if (row.ApplyMode == DeveloperApplyMode.NextTick)
             {
-                conveyor = new(desired.AsDouble(), revision, context.Tick);
+                if (row.Id == DeveloperParameterId.ConveyorThroughputMultiplier) conveyor = new(desired.AsDouble(), revision, context.Tick);
                 modified |= desired != row.Effective;
                 if (desired != row.Effective) effects.Add(DeveloperAppliedValue.ForParameter(row.Id, row.Target, desired));
             }
