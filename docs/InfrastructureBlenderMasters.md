@@ -91,6 +91,13 @@ entities. Only drawn cargo/supply poses receive the operational crossing plane;
 original ECS transforms, movement, wheel travel, graph keys, navigation,
 traversability and infrastructure state rules remain authoritative.
 
+Roads without a crossing are drawn the same way. One straight slab between two nodes
+hundreds of metres apart sank into hills and floated over dips. The layout now lays
+pieces of 8-64 m along the ground, clears it by 3 cm across the full width and tilts
+curve and junction pieces to the slope of their node. Drawn trucks stand on that
+surface. The simulation keeps its original road entities, so saves, replays and
+traffic are unchanged.
+
 `CrossingVisualLayoutTests` checks edge alignment, unchanged map records,
 millimetre joins, physical contact, lane widths and terrain clearance. The native
 review driver is `build/Invoke-InfrastructureReview.ps1`: 145 hardware cases cover

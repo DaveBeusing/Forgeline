@@ -44,8 +44,12 @@ public sealed class WorldPresentationTests
         var dressing = snapshot.Instances.ToArray().Where(x => x.Entity.Index >= 0xE000_0000U && x.Entity.Index < 0xF000_0000U).ToArray();
         int authoredDressing=scenario.Battlefield.WorldObjects.Count(x=>x.PresentationOnly);
         Assert.Equal(authoredDressing,dressing.Count(x=>!x.InfrastructureFeature.IsSpecified));
-        Assert.Equal(234,dressing.Count(x=>x.InfrastructureFeature.IsSpecified));
-        Assert.Equal(authoredDressing+234,dressing.Length);
+        // Crossing approaches, and roads in pieces that follow the ground instead of one slab per edge.
+        int roads=CrossingVisualLayout.Create(scenario.Battlefield,scenario.Terrain).Roads.Count;
+        Assert.Equal(234+roads,dressing.Count(x=>x.InfrastructureFeature.IsSpecified));
+        Assert.Equal(authoredDressing+234+roads,dressing.Length);
+        Assert.Equal(roads,snapshot.Instances.ToArray().Count(x=>x.InfrastructureFeature.Kind is
+            InfrastructurePresentationKind.RoadSegment or InfrastructurePresentationKind.RoadShoulder)-234);
         Assert.All(dressing, item =>
         {
             Assert.False(scenario.Simulation.Entities.IsAlive(item.Entity));

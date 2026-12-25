@@ -134,6 +134,7 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
                 WorldFeature: new(item.Visual, item.Kind, default, Inspectable: false)));
         }
         instances.AddRange(layout.Approaches);
+        instances.AddRange(layout.Roads);
         return instances.ToArray();
     }
 
@@ -488,6 +489,12 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
                 if (_crossingLayout.IsCoveredGroundWear(renderTransform,worldFeature.Visual,bridgeOperational)) continue;
                 if (worldFeature.Visual is WorldVisualId.DecalConcreteCrack or WorldVisualId.DecalRoadWear)
                     renderTransform = _crossingLayout.AlignBridgeOverlay(renderTransform,worldFeature.Visual,bridgeOperational);
+                if (infrastructureFeature.Kind is InfrastructurePresentationKind.RoadSegment or InfrastructurePresentationKind.RoadShoulder &&
+                    entities.TryGetComponent(entity, out InfrastructurePresentationIdentity road) && _crossingLayout.IsReplacedRoad(road.Key)) continue;
+                if (infrastructureFeature.Kind is InfrastructurePresentationKind.RoadCurveShort or InfrastructurePresentationKind.RoadCurveLong or
+                    InfrastructurePresentationKind.RoadJunctionT or InfrastructurePresentationKind.RoadJunctionCross &&
+                    entities.TryGetComponent(entity, out InfrastructurePresentationIdentity node))
+                    renderTransform = _crossingLayout.AlignRoadNode(renderTransform, node.Key);
                 if (infrastructureFeature.Kind is InfrastructurePresentationKind.RoadBridge or InfrastructurePresentationKind.Ford &&
                     entities.TryGetComponent(entity, out InfrastructurePresentationIdentity crossingIdentity) &&
                     _crossingLayout.Crossings.TryGetValue(crossingIdentity.Key, out var crossingTransform))

@@ -92,9 +92,10 @@ public sealed class RtsCamera
 
     public float Distance { get; private set; }
 
-    /// <summary>Near plane of the displayed view. It moves out only above the tactical distances.</summary>
+    /// <summary>Near plane of the displayed view. It moves out with the camera, faster above the tactical distances.</summary>
     public float NearPlane => _settings.Overview is { } overview
-        ? MathF.Max(_settings.NearPlane, (Distance - overview.StartDistance) * overview.NearPlaneShare)
+        ? MathF.Max(_settings.NearPlane, MathF.Min(Distance, overview.StartDistance) * overview.TacticalNearPlaneShare +
+            MathF.Max(0.0f, Distance - overview.StartDistance) * overview.NearPlaneShare)
         : _settings.NearPlane;
 
     /// <summary>Far plane of the displayed view. It moves only where a large map needs it.</summary>

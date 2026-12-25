@@ -251,7 +251,7 @@ Following reads only the displayed snapshot. It sends no command, and a new sess
 - **Wheel steps** scale the distance by 0.88 up to 1,000 m and by 0.80 above. The whole range takes about 40 steps, and equal steps out and in return to the same distance.
 - **Pan, edge-scroll and drag speed** grow with the distance above 1,000 m, so crossing the screen takes the same time.
 - **Target**: from half the maximum distance on, the allowed area shrinks toward the map centre. At the maximum distance the view is always centred, so panning, Home and minimap clicks do not move it there.
-- **Depth**: above 1,000 m the near plane moves out by 0.1 m per metre. Without this, the depth buffer could not separate surfaces 10 m apart at 8,000 m. The far plane moves out only where the map needs it.
+- **Depth**: the near plane moves out by 0.05 m per metre of camera distance, and by 0.1 m per metre above 1,000 m. Without this, the depth buffer could not separate a road from the ground 3 cm below it at 420 m, or surfaces 10 m apart at 8,000 m. The far plane moves out only where the map needs it.
 - **Terrain**: maps of up to 16 x 16 chunks stay completely in GPU memory (about 57 KiB per chunk), so zooming out never waits for terrain.
 - **Detail that is too small to read** fades out. Vegetation and scattered rocks shrink away one after another from 1,200 m to 3,000 m, and shadows fade from 1,200 m to 2,400 m, because the shadow map covers only a small part of the overview. Haze keeps the strength it has at 1,200 m.
 
