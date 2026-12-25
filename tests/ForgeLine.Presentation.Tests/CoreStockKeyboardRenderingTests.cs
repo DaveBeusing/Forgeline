@@ -56,7 +56,7 @@ public sealed class CoreStockKeyboardRenderingTests
             renderer.Render(new RecordingContext(), snapshot, View() with { Ring = ring },
                 default, default, GameplayHudLayout.Create(1600, 900, 96));
             var markers = graphics.Buffers.SelectMany(b => b.Vertices)
-                .Where(v => v.Color == new Vector4(.3f, .8f, 1, 1)).ToArray();
+                .Where(v => v.Color == GameplayHudVisualStyle.Focus with { W = 1 }).ToArray();
             Assert.Equal(240, markers.Length);
             var sectors = markers.Chunk(3).Select(triangle =>
             {

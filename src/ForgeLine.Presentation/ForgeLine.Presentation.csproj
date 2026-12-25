@@ -24,6 +24,6 @@
     <EmbeddedResource Include="../../assets/source/branding/forgeline/menu/wordmark.svg" LogicalName="ForgeLine.MenuWordmark" />
     <EmbeddedResource Include="../../assets/source/ui/fonts/metrics.json" LogicalName="ForgeLine.UiFont.Metrics" />
     <EmbeddedResource Include="../../assets/source/ui/fonts/atlas.alpha.gz" LogicalName="ForgeLine.UiFont.Alpha" />
-    <None Include="../../assets/source/ui/fonts/LICENSE.txt" TargetPath="ThirdPartyNotices/DejaVuFonts.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="../../assets/source/ui/fonts/LICENSE.txt" TargetPath="ThirdPartyNotices/InterFont.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

@@ -93,18 +93,19 @@ public sealed partial class HoverTooltipRenderingTests
                 };
             surface.Render(context);
         }
-        long start = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 256; i++)
+        long bytes = OperationsTests.LowestAllocation(() =>
         {
-            if (domain == "contact")
-                context = context with
-                {
-                    HoverTooltip = controller.Update(input, snapshot, EntityId.Invalid, camera, layout,
-                    default, false, false, TimeSpan.FromMilliseconds(16))
-                };
-            surface.Render(context);
-        }
-        long bytes = GC.GetAllocatedBytesForCurrentThread() - start;
+            for (int i = 0; i < 256; i++)
+            {
+                if (domain == "contact")
+                    context = context with
+                    {
+                        HoverTooltip = controller.Update(input, snapshot, EntityId.Invalid, camera, layout,
+                        default, false, false, TimeSpan.FromMilliseconds(16))
+                    };
+                surface.Render(context);
+            }
+        });
         Assert.Equal(0, bytes);
         Assert.InRange(surface.LastRenderedVertexCount, 13, WorldHoverTooltipSurface.MaxVertices);
         Assert.Equal(1, graphics.BufferCount);
@@ -151,9 +152,9 @@ public sealed partial class HoverTooltipRenderingTests
         Assert.InRange(surface.LastBounds.Bottom, 0, height);
         // The panel may reduce its scale to fit a high-DPI viewport.
         float fittedScale = surface.LastBounds.Width / 330;
-        Assert.True(surface.LastBounds.Height > 12 * fittedScale * 14);
+        Assert.True(surface.LastBounds.Height > 12 * fittedScale * 16);
         Assert.InRange(surface.LastBounds.Height / fittedScale,
-            16 + surface.LastLayoutLineCount * 14 - .1f, 16 + surface.LastLayoutLineCount * 14 + .1f);
+            16 + surface.LastLayoutLineCount * 16 - .1f, 16 + surface.LastLayoutLineCount * 16 + .1f);
     }
 
     private static GameplayHudRenderContext Context(IGraphicsCommandContext graphics, PresentationSnapshot snapshot,

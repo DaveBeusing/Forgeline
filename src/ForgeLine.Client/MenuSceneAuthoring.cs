@@ -30,18 +30,18 @@ internal static class MenuSceneAuthoring
             using var platform = new WindowsPlatform();
             using IWindow window = platform.CreateWindow(new("FORGELINE Menu Art Export", 2048, 1152));
             using var graphics = GraphicsDeviceFactory.CreateForWindow(window, new() { EnableVSync = false });
-            var lighting = SceneLightingSettings.Default with { DirectionToLight = Vector3.Normalize(new Vector3(-.7f, .4f, -.3f)),
-                DirectionalColor = new(1.0f, .72f, .42f), AmbientColor = new(.35f, .48f, .62f), AmbientIntensity = .58f, DirectionalIntensity = 2.3f,
-                Exposure = 1.15f, GroundAmbientFactor = .42f };
+            var lighting = SceneLightingSettings.Default with { DirectionToLight = Vector3.Normalize(new Vector3(-.78f, .30f, -.36f)),
+                DirectionalColor = new(1.0f, .74f, .46f), AmbientColor = new(.44f, .50f, .58f), AmbientIntensity = .56f, DirectionalIntensity = 4.2f,
+                Exposure = 1.3f, GroundAmbientFactor = .42f };
             graphics.ConfigureSceneOutput(new(true, 1.15f, true));
             graphics.ConfigureDirectionalShadows(new(DirectionalShadowQuality.Medium));
             graphics.ConfigureAtmosphere(GraphicsAtmosphereSettings.Default with { Quality = AtmosphereQuality.Distance,
-                Color = new(.07f, .10f, .14f), Density = .0012f, StartDistance = 85, MaximumOpacity = .45f });
+                Color = new(.34f, .27f, .20f), Density = .0011f, StartDistance = 110, MaximumOpacity = .4f });
             using var ground = new TerrainRenderer(graphics, terrain, runtimeAssets: assets,
                 presentationProfile: TerrainPresentationProfile.CreateCentralDivide(assets), lighting: lighting) { DebugChunksEnabled = false };
             using var meshes = new SimpleInstanceRenderer(graphics, assets, lighting, lodDiameterScale: 1.25f);
-            var camera = new RtsCamera(new() { InitialTarget = industrial.Target + new Vector3(0, 2, -35), InitialDistance = 48,
-                InitialPitchRadians = -.12f, MaximumPitchRadians = -.1f, InitialYawRadians = -.22f, VerticalFieldOfViewRadians = .72f });
+            var camera = new RtsCamera(new() { InitialTarget = industrial.Target + new Vector3(-3, 2, -33), InitialDistance = 90,
+                InitialPitchRadians = -.62f, MaximumPitchRadians = -.1f, InitialYawRadians = -.52f, VerticalFieldOfViewRadians = .62f });
             var buffer = new PresentationSnapshotBuffer(); buffer.Publish(snapshot); var world = new RenderWorld(); world.Update(buffer);
             graphics.Resize(2048, 1152); ground.Prepare(camera, 2048, 1152);
             void Draw(IGraphicsCommandContext c)
@@ -51,8 +51,10 @@ internal static class MenuSceneAuthoring
                 c.SetAtmosphereView(SceneAtmosphereSettings.CreateView(camera, c.Width, c.Height));
                 ground.Render(c, camera); meshes.Render(c, camera, world, 1); c.BeginPass(GraphicsFramePass.Overlay);
             }
-            for (int i = 0; i < 6; i++) graphics.RenderFrame(new GraphicsColor(.055f, .075f, .10f, 1), Draw);
-            var pixels = graphics.CaptureFrame(new GraphicsColor(.055f, .075f, .10f, 1), Draw);
+            // The clear color continues the distance haze, so the horizon has no hard edge.
+            var horizon = new GraphicsColor(.34f, .27f, .20f, 1);
+            for (int i = 0; i < 6; i++) graphics.RenderFrame(horizon, Draw);
+            var pixels = graphics.CaptureFrame(horizon, Draw);
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(output))!);
             ReferenceCaptureImage.WritePng(output, 2048, 1152, pixels);
             return 0;

@@ -73,7 +73,7 @@ internal sealed class UiTextBatch : IDisposable
     }
     public void Begin() { ObjectDisposedException.ThrowIf(_disposed, this); _count = 0; _missing = 0; _dropped = 0; }
     public bool Add(ReadOnlySpan<char> text, float x, float y, float size, Vector4 color, int width, int height,
-        float maximumWidth = float.MaxValue, bool bold = false, UiTextAlignment alignment = UiTextAlignment.Left, bool baseline = false, bool centerInkBounds = false)
+        float maximumWidth = float.MaxValue, bool bold = false, UiTextAlignment alignment = UiTextAlignment.Left, bool baseline = false, bool centerInkBounds = false, float tracking = 0)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         if (!Ready) return false;
@@ -86,15 +86,17 @@ internal sealed class UiTextBatch : IDisposable
         {
             int newline = text[offset..].IndexOf('\n'); int length = newline < 0 ? text.Length - offset : newline;
             ReadOnlySpan<char> line = text.Slice(offset, length).TrimEnd('\r');
-            float measured = font.Measure(line, size, bold);
+            float measured = font.Measure(line, size, bold) + tracking * line.Length;
             bool truncate = measured > maximumWidth;
             float ellipsis = 0;
             int prefix = line.Length;
             if (truncate)
             {
                 ellipsis = font.Measure("\u2026", size, bold);
-                prefix = font.FitPrefix(line, MathF.Max(0, maximumWidth - ellipsis), size, bold);
-                measured = font.Measure(line[..prefix], size, bold) + ellipsis;
+                float fit = MathF.Max(0, maximumWidth - ellipsis);
+                prefix = font.FitPrefix(line, fit, size, bold);
+                while (tracking > 0 && prefix > 0 && font.Measure(line[..prefix], size, bold) + tracking * prefix > fit) prefix--;
+                measured = font.Measure(line[..prefix], size, bold) + tracking * prefix + ellipsis;
             }
             var bounds = centerInkBounds ? font.MeasureLineBounds(line[..prefix], size, bold) : default;
             float centeredWidth = truncate ? MathF.Max(measured, bounds.Right + ellipsis) - bounds.X : bounds.Width;
@@ -106,7 +108,7 @@ internal sealed class UiTextBatch : IDisposable
                 var glyph = font.Glyph(cp, bold, out bool missing); if (missing) _missing++;
                 cursor += font.Kern(previous, glyph.Codepoint, bold) * scale;
                 Emit(glyph, cursor, y, size, color, width, height, x + maximumWidth, baseline);
-                cursor += glyph.Advance * scale; previous = glyph.Codepoint;
+                cursor += glyph.Advance * scale + tracking; previous = glyph.Codepoint;
             }
             if (truncate && ellipsis <= maximumWidth) Emit(font.Glyph(0x2026, bold, out _), cursor, y, size, color, width, height, x + maximumWidth, baseline);
             offset += length + (newline < 0 ? 0 : 1); y += font.Description.LineHeight * scale;

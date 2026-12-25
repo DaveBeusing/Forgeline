@@ -34,7 +34,7 @@ owner resolves one physical-pixel layout and passes its exact value through
 | PrimaryAction / SecondaryAction | Existing Start, Load, Apply, Keep, Back | Present/enabled actions only |
 | Footer | Existing Back/close hint and shortcut text | Preserved secondary-screen Back shortcut |
 | Feedback | Warnings and font failure recovery | Visual only |
-| Decorative | Clipped industrial schematic, sacrificed before controls | Visual only |
+| Decorative | Space beside the content, sacrificed before controls | Visual only |
 
 Coordinates are physical client pixels; pointer positions use the same space. Hit rectangles
 are rounded once and half open: left/top included, right/bottom excluded. Gaps, ultrawide
