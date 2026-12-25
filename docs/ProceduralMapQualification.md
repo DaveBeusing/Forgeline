@@ -58,7 +58,7 @@ Both nine-case cohorts match workload and pixel fingerprints. The unchanged `Com
 
 This small preview is a lossless APNG repack of sixteen **native 320×200** forest captures, played at 8 fps. Its [`metadata`](qualification/procedural-forest-preview.json) contains the original poses and RGBA hashes. It is not a rescaled full-resolution result or a performance video. Full 1920×1080 sequences remain in the run output and can be reproduced with the same request.
 
-Sampled traversal frames show terrain-anchored trees and shadows, changing visible populations and finite-world edges. Road/approach edges visibly intersect or break into conspicuous pale pieces; canopy-covered units can be unreadable. These are review findings, not art acceptance. The sparse sequence is insufficient to certify absence of LOD popping, continuous vehicle clearance, fog behavior during exploration or sustained live 60 FPS. The 20-tick save/replay proof likewise does not establish long-term generated-map resource flow or win-rate balance. Existing navigation, logistics, persistence and terminal-match gates remain required. No gameplay stock or audit threshold is changed to hide those limits.
+Sampled traversal frames show terrain-anchored trees and shadows, changing visible populations and finite-world edges. Road/approach edges visibly intersected or broke into conspicuous pale pieces in these frames (see [Confirmed fixes](#confirmed-fixes) for the current roads); canopy-covered units can be unreadable. These are review findings, not art acceptance. The sparse sequence is insufficient to certify absence of LOD popping, continuous vehicle clearance, fog behavior during exploration or sustained live 60 FPS. The 20-tick save/replay proof likewise does not establish long-term generated-map resource flow or win-rate balance. Existing navigation, logistics, persistence and terminal-match gates remain required. No gameplay stock or audit threshold is changed to hide those limits.
 
 ## Reproduce
 
@@ -84,6 +84,10 @@ For connector-verified source snapshots, `-SourceRevision` also requires `-Sourc
 CI runs the golden test matrix, headless qualifier, signed World scheduling tests and focused road/shadow regressions, preserving JSON artifacts. Physical-GPU measurements stay separate from WARP functional CI. The existing full `build-test`, canonical scenario audits, save/replay and terminal-match requirements are retained.
 
 ## Confirmed fixes
+
+Generated roads follow the 16 m navigation cells, so a diagonal road was drawn as a staircase with a corner piece on every step. `RoadVisualNetwork` now draws them as smooth lines: it removes one of two doubled stairs, straightens the steps within 4 m and rounds the bends. No line is farther than 12 m from an original link, inside the 28 m that scenery keeps free. The road graph, vehicle movement, map hashes, saves and replays are unchanged, and the authored maps keep their road pieces.
+
+`TerrainInfrastructureMask.ForGeneratedMap` adds bare earth along these roads and around both starting bases. It uses dirt only, because natural ground already needs grass, dirt, mud and rock, and a terrain chunk holds at most four materials.
 
 Long navigation road graphs previously exceeded the existing 64-candidate visual mask budget when each short collinear piece was indexed separately. `FromRoadSegments` joins contiguous collinear intervals at deterministic millimeter precision, preserving gaps/turns and the existing budgets. Tests cover reversed/negative/duplicate input, separated intervals and normalized controls.
 

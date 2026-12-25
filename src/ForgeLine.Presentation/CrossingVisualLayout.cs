@@ -20,7 +20,7 @@ internal sealed class CrossingVisualLayout
     internal List<RenderInstance> Approaches { get; }=[];
     /// <summary>Roads without a crossing, in pieces that follow the ground.</summary>
     internal List<RenderInstance> Roads { get; }=[];
-    private const float RoadStep=8,LongestRoadPiece=64,LargestRoadGap=.3f;
+    private const float RoadStep=8,LongestRoadPiece=64,LargestRoadGap=.3f,RoadLevel=.02f,ShoulderDrop=.02f,JunctionReach=6;
     private readonly List<RoadSurface> _roads=[];
     private readonly Dictionary<string,RoadNode> _roadNodes=new(StringComparer.Ordinal);
     private readonly record struct RoadNode(Vector3 Top,Vector3 Normal,float Thickness);
@@ -172,6 +172,11 @@ internal sealed class CrossingVisualLayout
                 AddSurface(a,b);
             }
         }
+        if(RoadVisualNetwork.Create(map) is {} network)
+        {
+            result.AddRoadNetwork(map,network,terrain);
+            return result;
+        }
         foreach(var edge in map.RoadEdges)
         {
             if(map.Crossings.Any(x=>x.LogisticsEdgeKey==edge.Key))continue;
@@ -203,8 +208,37 @@ internal sealed class CrossingVisualLayout
         }
     }
 
+    private void AddRoadNetwork(BattlefieldDefinition map,RoadVisualNetwork network,TerrainWorld terrain)
+    {
+        // Roads overlap where they meet. Different heights keep their surfaces from flickering, and every shoulder lies below them.
+        var levels=new List<(Vector2 Point,int Level)>();
+        for(int index=0;index<network.Roads.Count;index++)
+        {
+            Vector2[] road=network.Roads[index];
+            int level=0;
+            while(levels.Any(x=>x.Level==level&&(x.Point==road[0]||x.Point==road[^1])))level++;
+            levels.Add((road[0],level));levels.Add((road[^1],level));
+            for(int i=1;i<road.Length;i++)
+            {
+                Vector2 direction=Vector2.Normalize(road[i]-road[i-1]);
+                Vector2 start=road[i-1]-direction*(i==1?JunctionReach:Miter(road[i-1]-road[i-2],direction));
+                Vector2 end=road[i]+direction*(i==road.Length-1?JunctionReach:Miter(direction,road[i+1]-road[i]));
+                AddRoad(FormattableString.Invariant($"network.{index}.{i}"),new(start.X,0,start.Y),new(end.X,0,end.Y),terrain,level*RoadLevel,level*RoadLevel+ShoulderDrop);
+            }
+        }
+        foreach(var edge in map.RoadEdges)_roadKeys.UnionWith([edge.Key,edge.Key+".shoulder.left",edge.Key+".shoulder.right"]);
+        foreach(var node in map.RoadNodes)_roadKeys.Add(node.Key+".surface");
+
+        // Lengthens both pieces at a bend until their outer edges meet.
+        static float Miter(Vector2 before,Vector2 after)
+        {
+            float cosine=Math.Clamp(Vector2.Dot(Vector2.Normalize(before),Vector2.Normalize(after)),-1,1);
+            return Math.Min(JunctionReach,10*MathF.Sqrt((1-cosine)/Math.Max(.0001f,1+cosine)));
+        }
+    }
+
     // One straight slab between two distant nodes would sink into hills and float over dips.
-    private void AddRoad(string key,Vector3 start,Vector3 end,TerrainWorld terrain)
+    private void AddRoad(string key,Vector3 start,Vector3 end,TerrainWorld terrain,float lift=0,float shoulderDrop=0)
     {
         Vector3 direction=new(end.X-start.X,0,end.Z-start.Z);
         float length=direction.Length();
@@ -228,7 +262,7 @@ internal sealed class CrossingVisualLayout
             if(high[i]==float.MinValue)throw new InvalidOperationException($"Road '{key}' lies outside terrain.");
         }
         // A joint clears its neighbourhood, so that the chord between two joints clears the middle.
-        float Joint(int i)=>Math.Max(high[i*2],Math.Max(high[Math.Max(0,i*2-1)],high[Math.Min(steps*2,i*2+1)]))+Clearance;
+        float Joint(int i)=>Math.Max(high[i*2],Math.Max(high[Math.Max(0,i*2-1)],high[Math.Min(steps*2,i*2+1)]))+Clearance+lift;
         var surfaces=new List<DrivingSurface>();
         for(int from=0;from<steps;)
         {
@@ -241,7 +275,7 @@ internal sealed class CrossingVisualLayout
             for(int i=from*2;i<=to*2;i++)gap=Math.Max(gap,Chord(from,to,i)-low[i]);
             float roadHeight=Math.Max(.35f,(gap+Clearance)*up.Y/.08f);
             float shoulderHeight=Math.Max(.30f,(gap+Clearance)*up.Y/.06f);
-            Vector3 floor=(a+b)*.5f,shoulder=floor+up*(.01f*shoulderHeight-.003f);
+            Vector3 floor=(a+b)*.5f,shoulder=floor+up*(.01f*shoulderHeight-.003f-shoulderDrop);
             Add(floor-up*(.06f*roadHeight),new(12,roadHeight,delta.Length()),InfrastructurePresentationKind.RoadSegment);
             Add(shoulder-side*7.2f,new(15,shoulderHeight,delta.Length()),InfrastructurePresentationKind.RoadShoulder);
             Add(shoulder+side*7.2f,new(15,shoulderHeight,delta.Length()),InfrastructurePresentationKind.RoadShoulder);
@@ -265,7 +299,7 @@ internal sealed class CrossingVisualLayout
             for(int i=from*2;i<=to*2;i++)
             {
                 float height=Chord(from,to,i)-high[i];
-                if(height<Clearance||height>LargestRoadGap)return false;
+                if(height<Clearance||height>LargestRoadGap+lift)return false;
             }
             return true;
         }
@@ -299,7 +333,7 @@ internal sealed class CrossingVisualLayout
         return new(node.Top-node.Normal*(.07f*node.Thickness),Quaternion.Normalize(tilt*original.Rotation),original.Scale with { Y=node.Thickness });
     }
 
-    /// <summary>The straight road entities of the simulation, which <see cref="Roads"/> replaces on screen.</summary>
+    /// <summary>The road entities of the simulation, which <see cref="Roads"/> replaces on screen.</summary>
     internal bool IsReplacedRoad(string key)=>_roadKeys.Contains(key);
 
     internal bool IsCoveredGroundWear(in RenderTransform original,WorldVisualId visual,bool bridgeOperational)
