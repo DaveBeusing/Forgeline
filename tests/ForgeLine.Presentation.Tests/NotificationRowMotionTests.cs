@@ -194,6 +194,6 @@ public sealed class NotificationRowMotionTests
                 Assert.True(card.Details.Right <= card.Action.X);
             }
         }
-        Assert.Equal(.30f, NotificationSurfaceVisuals.BackgroundOpacity);
+        Assert.Equal(.84f, NotificationSurfaceVisuals.BackgroundOpacity);
     }
 }

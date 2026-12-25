@@ -28,7 +28,7 @@ Radial hover is indicated by an isolated darker wedge and thin bright outer arc,
 
 The Windows frontend is rendered by `FrontendOverlayRenderer` over the existing Direct3D 12 graphics device. The UI is intentionally independent of game authority, and `ForgeLine.UI` owns navigation/focus and pointer hit testing. The gameplay HUD uses distinct, modular surfaces composed by `GameplayHudRenderer`.
 
-The frontend uses the bundled antialiased DejaVu font atlas and adaptive physical-client-pixel regions. See [UI typography](UiTypography.md) for font resources, metrics, fallback and ownership. `FrontendGeometry` supplies named regions to both drawing and input; see [layout contract](FrontendLayout.md). The battlefield HUD has a separate DPI-aware layout with named regions. Its
+The frontend uses the bundled antialiased Inter font atlas and adaptive physical-client-pixel regions. See [UI typography](UiTypography.md) for font resources, metrics, fallback and ownership. `FrontendGeometry` supplies named regions to both drawing and input; see [layout contract](FrontendLayout.md). The battlefield HUD has a separate DPI-aware layout with named regions. Its
 version-2 contract groups resources and actions on the right, reserves onboarding
 on the upper left and publishes notification bounds below the visible dock.
 Normal HUD counters are removed; diagnostics remain available through Shift+F1. These constraints are relevant to every visual change: presentation must not drift away from actual input geometry.
@@ -51,7 +51,13 @@ Normal HUD counters are removed; diagnostics remain available through Shift+F1. 
 
 ## Visual Direction
 
-The visual identity is **industrial command / tactical operations**: layered carbon and gunmetal backgrounds, legible off-white hierarchy, restrained warm-metal attention accents, readable alert colors, and strong rectilinear geometry.
+The visual identity is **industrial command / tactical operations**: calm charcoal surfaces, legible off-white hierarchy, one amber accent, readable alert colors, and quiet geometry.
+
+- Surfaces are flat and nearly opaque, with one hairline and a corner radius of 4 to 6 pixels. Frames, bevels and corner ornaments are not used.
+- Amber marks focus, selection and the primary action only. An underline or a short rail repeats the state without color.
+- Values are strong and left-aligned, with a small secondary caption beside or below them. Tracked uppercase captions name sections.
+- Resources and power use one rounded tile per kind. The tile color is a memory aid; symbol and name carry the meaning.
+- Conditions such as health, fuel and ammunition use thin meters next to their percentage.
 
 Colors are centralized in `ForgeLineUiPalette`. Prefer semantic tokens over copied RGBA literals:
 
@@ -71,9 +77,9 @@ Alpha is meaningful only when the graphics pipeline supports blending. Functiona
 
 - Use subtle vertical tonal variation rather than a flat color fill.
 - Keep a consistent logo/header, tagline, separator and low-contrast version/footer placement.
-- Make every menu row's visual boundary discoverable; focus adds a thick warm rail and explicit SELECT text while disabled actions receive a visibly different treatment.
+- Menu rows are plain text on one quiet sheet. Focus adds an amber rail, a fading row fill and the explicit ENTER hint, while disabled actions are dimmed and labelled N/A.
 - Use `Navigation` / `MenuRow` for both visible bounds and input. The 96-DPI 1080p default retains X 82–642 and Y 338 + 72×row; compact layouts change these through the shared resolver.
-- Use the authored Directorate still in the visual-only `MenuArtwork` region. The industrial schematic remains the missing/unsupported-art fallback. Neither presentation is a live match preview or runtime health indicator, and neither captures input.
+- Use the authored Directorate still in the visual-only `MenuArtwork` region. A plain dark gradient is the missing/unsupported-art fallback. Neither presentation is a live match preview or runtime health indicator, and neither captures input.
 - Do not obscure the primary commands, loading errors, or menu feedback with ornament.
 - Detail pages reserve a separate decorative region; rows, values and adjustment controls use the shared geometry.
 - Pause screens preserve the battlefield context rather than replacing it with the full frontend backdrop.
@@ -96,7 +102,7 @@ dotnet test tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.cspr
 dotnet test tests/ForgeLine.Client.Tests/ForgeLine.Client.Tests.csproj --configuration Release --filter "FullyQualifiedName~FrontendLayoutHardeningTests|FullyQualifiedName~FrontendPointerInteractionTests|FullyQualifiedName~FrontendControlAffordanceTests"
 ```
 
-Visually qualify main menu, loading, settings, controls, pause, and the battlefield HUD at 1280×720, 1920×1080, 2560×1440, 3440×1440, with 96/144/192 DPI where practical. Confirm that SELECT and disabled states remain unambiguous, every visible control matches its click target, and critical information stays legible in motion over bright and dark battlefields. Measure GPU time and vertex count before approving additional adornment.
+Visually qualify main menu, loading, settings, controls, pause, and the battlefield HUD at 1280×720, 1920×1080, 2560×1440, 3440×1440, with 96/144/192 DPI where practical. Confirm that focus and disabled states remain unambiguous, every visible control matches its click target, and critical information stays legible in motion over bright and dark battlefields. Measure GPU time and vertex count before approving additional adornment.
 
 ## Remaining Production-Quality Work
 

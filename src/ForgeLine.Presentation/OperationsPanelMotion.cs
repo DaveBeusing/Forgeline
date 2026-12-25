@@ -4,7 +4,7 @@ namespace ForgeLine.Presentation;
 
 internal static class OperationsPanelVisuals
 {
-    internal const float BackgroundOpacity = .30f;
+    internal const float BackgroundOpacity = .88f;
 }
 
 /// <summary>Presentation-only panel alpha; input ownership stays with OperationsController.</summary>

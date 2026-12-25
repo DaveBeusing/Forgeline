@@ -10,7 +10,7 @@ internal sealed partial class OperationsHudSurface
         if(_bounds.IsEmpty || _scale<=0)return;
         var panel=_bounds;_panelOpacity=1;_panelText=true;LastPanelTextSize=MathF.Max(14,14*_scale);
         if(!_skin.Panel(panel,"panel.primary",.9f))Quad(panel,GameplayHudVisualStyle.PanelBackground with {W=.9f});
-        Quad(panel with {Width=3*_scale},GameplayHudVisualStyle.Focus);
+        Quad(new HudRect(panel.X+_scale,panel.Y+6*_scale,2*_scale,18*_scale),GameplayHudVisualStyle.Focus);
         var experience=context.Snapshot.PlayerExperience!.Value;
         var report=view.Resolve(context.Snapshot);
         Span<char> text=stackalloc char[256];var b=new OperationsTextBuilder(text);
@@ -77,7 +77,7 @@ internal sealed partial class OperationsHudSurface
     {
         var previous=_bounds;_bounds=MatchDebriefLayout.Control(layout,index);_line=0;
         if(!_skin.Panel(_bounds,"control.button_compact",.85f))Quad(_bounds,(selected?GameplayHudVisualStyle.PanelSelected:GameplayHudVisualStyle.PanelRaised) with {W=.85f});
-        if(selected || view.Focus==index)Quad(_bounds with {Width=2*_scale},GameplayHudVisualStyle.Focus);
+        if(selected || view.Focus==index)Quad(Rail(_bounds),GameplayHudVisualStyle.Focus);
         Line(label,enabled);_bounds=previous;
     }
     private void DebriefLine(HudRect panel,float y,ReadOnlySpan<char> text,bool primary=false)

@@ -20,7 +20,7 @@ internal sealed partial class PlayerActionRingHudRenderer
             Vector2 end = geometry.Center + Vector2.Normalize(delta) * geometry.InnerRadius;
             Vector2 normal = Vector2.Normalize(new Vector2(-delta.Y, delta.X)) * .65f;
             RingQuad(geometry.Anchor - normal, geometry.Anchor + normal, end + normal, end - normal,
-                new(.55f, .68f, .77f, .6f * opacity), width, height);
+                GameplayHudVisualStyle.TextSecondary with { W = .6f * opacity }, width, height);
         }
         Span<char> valueBuffer = stackalloc char[96];
         for (int i = 0; i < 8; i++)
@@ -54,7 +54,7 @@ internal sealed partial class PlayerActionRingHudRenderer
             if (_displaySettings.HighContrast) fill = new(0, 0, 0, opacity);
             RingSegment(geometry, i, fill, width, height);
             if (activeStockField && !hovered)
-                RingHoverArc(geometry, i, new Vector4(.3f, .8f, 1, opacity),
+                RingHoverArc(geometry, i, GameplayHudVisualStyle.Focus with { W = opacity },
                     RadialActionVisuals.HoverArcWidth(scale), width, height);
             if (hovered)
                 RingHoverArc(geometry, i, RadialActionVisuals.HoverArc(enabled, ring.Pressed, pending, opacity),
@@ -64,7 +64,8 @@ internal sealed partial class PlayerActionRingHudRenderer
             var icon = mode ? PlayerActionDockHudModel.ResolveModeIcon(target.Mode) :
                 item ? PlayerActionDockHudModel.ResolveItemIcon(panel.Mode, target.ItemIndex, actions) :
                 PlayerActionDockHudModel.ResolveModeIcon(panel.Mode);
-            _skin.Icon(icon, center.X - iconSize / 2, center.Y - 28 * scale, iconSize,
+            // Navigation is plain text. The category symbol there would suggest a second command.
+            if (!navigation) _skin.Icon(icon, center.X - iconSize / 2, center.Y - 28 * scale, iconSize,
                 new Vector4(enabled ? 1 : .55f, enabled ? 1 : .55f, enabled ? 1 : .55f, opacity));
             bool unavailableGlobal = ring.Global && slot.Key.Kind == 255;
             string label = coreStock && target.Kind == PlayerActionDockControlKind.Activate ? "APPLY STOCK" :
@@ -96,8 +97,7 @@ internal sealed partial class PlayerActionRingHudRenderer
                 _text.AddCentered(heading.Written, new(center.X - halfWidth, center.Y - 7 * scale, halfWidth * 2, 20 * scale),
                     14 * scale, text, width, height, true);
             }
-            else _text.AddCentered(label, new(center.X - halfWidth, center.Y - 7 * scale, halfWidth * 2, 20 * scale),
-                14 * scale, text, width, height, true);
+            else EmitRingLabel(label, new(center.X - halfWidth, center.Y - 7 * scale, halfWidth * 2, 20 * scale), scale, text, width, height);
             var value = new HudTextBuilder(valueBuffer);
             if (slot.Navigation == ActionRingNavigation.GroupControl && ring.Group is { } group)
             { if (group.HasOperationalFacts && ring.GroupFactsCurrent) value.Append(group.Participants(target.ItemIndex)); else value.Append("Updating"); value.Append(" / "); value.Append(group.SelectedCount); }
@@ -243,6 +243,23 @@ internal sealed partial class PlayerActionRingHudRenderer
             _text.AddCentered(text.Written, new(selected.X - geometry.LabelHalfWidth, selected.Y + 12 * scale, geometry.LabelHalfWidth * 2, 16 * scale),
                 12 * scale, MutedTextColor with { W = MutedTextColor.W * opacity }, width, height);
         }
+    }
+
+    /// <summary>Keeps the regular size when it fits, then uses two smaller lines before any ellipsis.</summary>
+    private void EmitRingLabel(ReadOnlySpan<char> label, in HudRect line, float scale, Vector4 color, int width, int height)
+    {
+        float size = 14 * scale, compact = 11.5f * scale;
+        int split = -1;
+        if (UiFontMetrics.Default.Measure(label, size, true) > line.Width)
+        {
+            int fit = UiFontMetrics.Default.FitPrefix(label, line.Width, compact, true);
+            split = fit >= label.Length ? label.Length : label[..Math.Min(label.Length, fit + 1)].LastIndexOf(' ');
+        }
+        if (split <= 0) { _text.AddCentered(label, line, size, color, width, height, true); return; }
+        if (split == label.Length) { _text.AddCentered(label, line, compact, color, width, height, true); return; }
+        float lineHeight = 12 * scale;
+        _text.AddCentered(label[..split], new(line.X, line.Y - 2 * scale, line.Width, lineHeight), compact, color, width, height, true);
+        _text.AddCentered(label[(split + 1)..], new(line.X, line.Y - 2 * scale + lineHeight, line.Width, lineHeight), compact, color, width, height, true);
     }
 
     private static string OrderState(ForgeLine.Game.LogisticsTransportRequestState state) => state switch

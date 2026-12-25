@@ -404,7 +404,9 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             RtsMinimapInteractionLayout.GetLegendRect(
                 layout);
 
-        if (!_skin.Panel(layout.Minimap, "panel.minimap")) EmitQuad(
+        // The frame sprite is hollow, so the panel body sits underneath it.
+        if (_skin.Panel(layout.Minimap, "panel.primary")) _skin.Panel(layout.Minimap, "panel.minimap");
+        else EmitQuad(
             layout.Minimap.X,
             layout.Minimap.Y,
             layout.Minimap.Width,
@@ -441,11 +443,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             top,
             mapWidth,
             mapHeight,
-            new Vector4(
-                0.13f,
-                0.15f,
-                0.14f,
-                1.0f),
+            new Vector4(.115f, .125f, .118f, 1),
             width,
             height);
 
@@ -509,16 +507,8 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             Vector4 fogColor =
                 fog.Presentation.Pattern ==
                     RtsFogPattern.Solid
-                    ? new Vector4(
-                        0.015f,
-                        0.02f,
-                        0.02f,
-                        1.0f)
-                    : new Vector4(
-                        0.09f,
-                        0.10f,
-                        0.10f,
-                        1.0f);
+                    ? new Vector4(.034f, .037f, .041f, 1)
+                    : new Vector4(.078f, .084f, .084f, 1);
 
             EmitQuad(
                 cellLeft,
@@ -548,11 +538,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                         cellRight -
                         cellLeft),
                     1.0f,
-                    new Vector4(
-                        0.25f,
-                        0.27f,
-                        0.25f,
-                        1.0f),
+                    new Vector4(.150f, .160f, .156f, 1),
                     width,
                     height);
             }
@@ -785,116 +771,31 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         int width,
         int height)
     {
-        if (!_skin.Ready) EmitQuad(
-            selector.X,
-            selector.Y,
-            selector.Width,
-            selector.Height,
-            new Vector4(
-                0.055f,
-                0.065f,
-                0.065f,
-                0.98f),
-            width,
-            height);
-
-        for (int index = 0;
-             index <
-                 RtsStrategicOverlayHudModel.SelectorButtonCount;
-             index++)
+        const int Count = RtsStrategicOverlayHudModel.SelectorButtonCount;
+        if (!_skin.Ready) EmitQuad(selector.X, selector.Y, selector.Width, selector.Height,
+            GameplayHudVisualStyle.PanelBackground, width, height);
+        float gap = 2 * scale;
+        float buttonWidth = MathF.Max(0, (selector.Width - gap * (Count - 1)) / Count);
+        for (int index = 0; index < Count; index++)
         {
-            StrategicOverlayMode mode =
-                RtsStrategicOverlayHudModel.ModeForButton(
-                    index);
-            HudRect rect;
-            float gap =
-                2.0f *
-                scale;
-            float buttonWidth =
-                MathF.Max(
-                    0.0f,
-                    (selector.Width -
-                     gap *
-                     (RtsStrategicOverlayHudModel.SelectorButtonCount -
-                      1)) /
-                    RtsStrategicOverlayHudModel.SelectorButtonCount);
-            rect =
-                new HudRect(
-                    selector.X +
-                        index *
-                        (buttonWidth + gap),
-                    selector.Y,
-                    buttonWidth,
-                    selector.Height);
-
+            StrategicOverlayMode mode = RtsStrategicOverlayHudModel.ModeForButton(index);
+            var rect = new HudRect(selector.X + index * (buttonWidth + gap), selector.Y, buttonWidth, selector.Height);
             bool selected = mode == selectedMode || mode == StrategicOverlayMode.Logistics &&
                 StrategicLogisticsCapacityFilters.IsLogistics(selectedMode);
-            if (!_skin.Control(rect, selected: selected, role: "control.tab")) EmitQuad(
-                rect.X,
-                rect.Y,
-                rect.Width,
-                rect.Height,
-                selected
-                    ? new Vector4(
-                        0.12f,
-                        0.18f,
-                        0.19f,
-                        0.98f)
-                    : new Vector4(
-                        0.075f,
-                        0.09f,
-                        0.09f,
-                        0.98f),
-                width,
-                height);
-
-            float iconSize =
-                (_skin.Ready ? 10.0f : 8.0f) *
-                scale;
-            EmitIcon(
-                RtsStrategicOverlayHudModel.ResolveIcon(
-                    mode),
+            if (!_skin.Panel(rect, "control.tab")) EmitQuad(rect.X, rect.Y, rect.Width, rect.Height,
+                selected ? GameplayHudVisualStyle.PanelSelected : GameplayHudVisualStyle.PanelRaised, width, height);
+            float iconSize = (_skin.Ready ? 11 : 8) * scale;
+            EmitIcon(RtsStrategicOverlayHudModel.ResolveIcon(mode),
                 _skin.Ready ? rect.X + (rect.Width - iconSize) * .5f : rect.X + 2 * scale,
-                rect.Y + (_skin.Ready ? 1 : 3) * scale,
-                iconSize,
-                width,
-                height);
-            EmitText(
-                RtsStrategicOverlayHudModel.ResolveShortLabel(
-                    mode),
-                rect.X + (_skin.Ready ? 1 : 12) * scale,
-                rect.Y + (_skin.Ready ? 11 : 5) * scale,
-                rect.Right -
-                    1.0f *
-                    scale,
-                new Vector4(
-                    0.90f,
-                    0.94f,
-                    0.92f,
-                    1.0f),
-                scale *
-                    (_skin.Ready ? .7f : .62f),
-                width,
-                height);
-
-            if (selected)
-            {
-                EmitQuad(
-                    rect.X,
-                    rect.Bottom -
-                        2.0f *
-                        scale,
-                    rect.Width,
-                    2.0f *
-                        scale,
-                    new Vector4(
-                        0.90f,
-                        0.94f,
-                        0.92f,
-                        1.0f),
-                    width,
-                    height);
-            }
+                rect.Y + (_skin.Ready ? 1 : 3) * scale, iconSize, width, height, selected ? 1 : .72f);
+            string label = RtsStrategicOverlayHudModel.ResolveShortLabel(mode);
+            Vector4 color = selected ? GameplayHudVisualStyle.TextPrimary : GameplayHudVisualStyle.TextSecondary;
+            var caption = new HudRect(rect.X, rect.Y + 11 * scale, rect.Width, 11 * scale);
+            if (!_text.AddCentered(label, caption, 9.5f * scale, color, width, height, selected))
+                EmitText(label, rect.X + 12 * scale, rect.Y + 5 * scale, rect.Right - scale, color, scale * .62f, width, height);
+            // The underline keeps the active view readable without color.
+            if (selected) EmitQuad(rect.X + 2 * scale, rect.Bottom - 2 * scale, rect.Width - 4 * scale, 2 * scale,
+                GameplayHudVisualStyle.Focus, width, height);
         }
     }
 
@@ -911,11 +812,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             legend.Y,
             legend.Width,
             legend.Height,
-            new Vector4(
-                0.055f,
-                0.065f,
-                0.065f,
-                0.98f),
+            GameplayHudVisualStyle.PanelRaised,
             width,
             height);
 
@@ -942,9 +839,9 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             }
         }
         float fittedScale = MathF.Min(scale * .8f, legend.Height / 30);
-        EmitText(text.Written, legend.X + 3 * scale, legend.Y + 2 * scale, legend.Right - 3 * scale,
+        EmitText(text.Written, legend.X + 6 * scale, legend.Y + 2 * scale, legend.Right - 4 * scale,
             GameplayHudVisualStyle.TextPrimary, fittedScale, width, height);
-        EmitText(_bindings.Text(RtsStrategicOverlayHudModel.Legend(mode)), legend.X + 3 * scale, legend.Y + 15 * scale, legend.Right - 3 * scale,
+        EmitText(_bindings.Text(RtsStrategicOverlayHudModel.Legend(mode)), legend.X + 6 * scale, legend.Y + 15 * scale, legend.Right - 4 * scale,
             GameplayHudVisualStyle.TextSecondary, fittedScale, width, height);
     }
 
@@ -1020,14 +917,24 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         for (int step = 0; step < GameSpeed.Steps.Length; step++)
         {
             HudRect button = layout.GameSpeedStepBounds(step);
-            bool selected = GameSpeed.Steps[step] == speed.Requested;
-            EmitQuad(button.X, button.Y, button.Width, button.Height, selected ? GameplayHudVisualStyle.PanelSelected :
-                step == speed.HoveredStep ? GameplayHudVisualStyle.PanelHovered : GameplayHudVisualStyle.PanelBackground, width, height);
-            // The underline keeps the choice readable without color.
-            if (selected) EmitQuad(button.X, button.Bottom - 3 * scale, button.Width, 3 * scale,
-                GameplayHudVisualStyle.Focus, width, height);
-            EmitText(GameSpeed.Labels[step], button.X + 6 * scale, button.Y + 6 * scale, button.Right,
-                selected ? GameplayHudVisualStyle.TextPrimary : GameplayHudVisualStyle.TextSecondary, scale, width, height);
+            bool selected = GameSpeed.Steps[step] == speed.Requested, hovered = step == speed.HoveredStep;
+            if (_skin.Panel(button, "control.button_compact"))
+            {
+                if (hovered && !selected) _skin.State(button, UiSkinState.Hover);
+            }
+            else EmitQuad(button.X, button.Y, button.Width, button.Height, hovered && !selected ?
+                GameplayHudVisualStyle.PanelHovered : GameplayHudVisualStyle.PanelBackground, width, height);
+            // The filled segment and its underline keep the choice readable without color.
+            if (selected)
+            {
+                EmitQuad(button.X + scale, button.Y + scale, button.Width - 2 * scale, button.Height - 2 * scale,
+                    GameplayHudVisualStyle.PanelSelected, width, height);
+                EmitQuad(button.X + scale, button.Bottom - 3 * scale, button.Width - 2 * scale, 2 * scale,
+                    GameplayHudVisualStyle.Focus, width, height);
+            }
+            Vector4 color = selected ? GameplayHudVisualStyle.Focus : GameplayHudVisualStyle.TextSecondary;
+            if (!_text.AddCentered(GameSpeed.Labels[step], button, 12.5f * scale, color, width, height, selected))
+                EmitText(GameSpeed.Labels[step], button.X + 6 * scale, button.Y + 6 * scale, button.Right, color, scale, width, height);
         }
         if (!speed.IsBehind) return;
         Span<char> buffer = stackalloc char[32];
@@ -1044,9 +951,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         HudRect bounds = layout.PausedBannerBounds;
         if (bounds.IsEmpty) return;
         float scale = MathF.Min(layout.Scale, 1.5f);
-        EmitQuad(bounds.X, bounds.Y, bounds.Width, bounds.Height, GameplayHudVisualStyle.PanelBackground, width, height);
-        EmitQuad(bounds.X, bounds.Y, GameplayHudVisualStyle.StateRailThickness * scale, bounds.Height,
-            GameplayHudVisualStyle.Focus, width, height);
+        EmitSurface(bounds, scale, width, height);
         Span<char> buffer = stackalloc char[48];
         var text = new HudTextBuilder(buffer);
         text.Append("PAUSED / ");
@@ -1056,6 +961,15 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         EmitText(text.Written, x, bounds.Y + 7 * scale, right, GameplayHudVisualStyle.TextPrimary, scale, width, height);
         EmitText(_bindings.Text(PlayerSystemHudModel.PlanningPauseHint), x, bounds.Y + 28 * scale, right,
             GameplayHudVisualStyle.TextSecondary, scale * .78f, width, height);
+    }
+
+    /// <summary>Shared floating surface: raised panel with one short accent rail beside its title.</summary>
+    private void EmitSurface(in HudRect bounds, float scale, int width, int height)
+    {
+        if (!_skin.Panel(bounds, "panel.raised"))
+            EmitQuad(bounds.X, bounds.Y, bounds.Width, bounds.Height, GameplayHudVisualStyle.PanelBackground, width, height);
+        float rail = MathF.Min(22 * scale, bounds.Height * .5f);
+        EmitQuad(bounds.X + scale, bounds.Y + 8 * scale, 2 * scale, rail, GameplayHudVisualStyle.Focus, width, height);
     }
 
     private void EmitTerminalOverlay(
@@ -1108,23 +1022,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                 layout.SafeArea.Height *
                 0.24f);
 
-        EmitQuad(
-            x,
-            y,
-            panelWidth,
-            panelHeight,
-            GameplayHudVisualStyle.PanelBackground,
-            width,
-            height);
-        EmitQuad(
-            x,
-            y,
-            GameplayHudVisualStyle.StateRailThickness *
-            scale,
-            panelHeight,
-            GameplayHudVisualStyle.Focus,
-            width,
-            height);
+        EmitSurface(new HudRect(x, y, panelWidth, panelHeight), scale, width, height);
         EmitText(
             title,
             x + 18.0f * scale,
@@ -1184,24 +1082,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                  panelHeight) *
                 0.18f);
 
-        EmitQuad(
-            x,
-            y,
-            panelWidth,
-            panelHeight,
-            GameplayHudVisualStyle.PanelBackground,
-            width,
-            height);
-        EmitQuad(
-            x,
-            y,
-            panelWidth,
-            GameplayHudVisualStyle.BorderThickness *
-            scale,
-            GameplayHudVisualStyle.Focus,
-            width,
-            height);
-
+        EmitSurface(new HudRect(x, y, panelWidth, panelHeight), scale, width, height);
         EmitText(
             "CONTROLS",
             x + 16.0f * scale,
@@ -1258,7 +1139,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                 bounds.Intersects(layout.SecondaryView) || bounds.Intersects(layout.TopStatusBar) ||
                 bounds.Intersects(layout.Minimap) || bounds.Intersects(layout.OnboardingBounds)) continue;
             _worldLabelBounds[LastWorldLabels++] = bounds;
-            EmitQuad(bounds.X, bounds.Y, bounds.Width, bounds.Height, new(.025f, .035f, .04f, .82f), width, height);
+            EmitQuad(bounds.X, bounds.Y, bounds.Width, bounds.Height, GameplayHudVisualStyle.PanelBackground with { W = .82f }, width, height);
             var content = bounds with { X = bounds.X + 4 * layout.Scale, Width = bounds.Width - 8 * layout.Scale };
             if (!_text.AddCentered(visible, content, font, label.Color, width, height))
                 EmitText(visible, content.X, content.Y, content.Right, label.Color, layout.Scale, width, height);
@@ -1300,7 +1181,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             _ => GameplayHudVisualStyle.Border
         };
         rail.W *= opacity;
-        EmitQuad(bounds.X, bounds.Y, 3 * scale, bounds.Height, rail, width, height);
+        EmitQuad(bounds.X + scale, bounds.Y + padding, 2 * scale, bounds.Height - 2 * padding, rail, width, height);
         float iconSize = font;
         EmitIcon(placement.State is PlacementContextState.Invalid or PlacementContextState.MissingMaterials or PlacementContextState.Warning
             ? RtsUiIcon.StatusAlert : RtsUiIcon.CommandBuild, bounds.X + padding,
@@ -1373,7 +1254,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         float alpha = placement ? 1 : OnboardingPresentation.BackgroundAlpha;
         if (!_skin.Panel(region, "panel.compact", alpha)) EmitQuad(region.X, region.Y, region.Width, region.Height,
             GameplayHudVisualStyle.PanelBackground with { W = alpha }, width, height);
-        EmitQuad(region.X, region.Y, 3 * scale, region.Height, GameplayHudVisualStyle.Focus, width, height);
+        EmitQuad(region.X + scale, region.Y + 32 * scale, 2 * scale, 18 * scale, GameplayHudVisualStyle.Focus, width, height);
         if (!placement && !state.Tab.IsEmpty)
         {
             var contentClip = state.Clip with { X = state.Tab.Right, Width = MathF.Max(0, state.Clip.Right - state.Tab.Right) };
@@ -1657,303 +1538,107 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                 rowHeight +
             padding * 2.0f;
 
-        if (!_skin.Panel(new HudRect(region.X, region.Y, region.Width, MathF.Min(region.Height, panelHeight)), "panel.compact")) EmitQuad(
-            region.X,
-            region.Y,
-            region.Width,
-            MathF.Min(
-                region.Height,
-                panelHeight),
-            GameplayHudVisualStyle.PanelBackground,
-            width,
-            height);
+        var panel = new HudRect(region.X, region.Y, region.Width, MathF.Min(region.Height, panelHeight));
+        if (!_skin.Panel(panel, "panel.compact"))
+            EmitQuad(panel.X, panel.Y, panel.Width, panel.Height, GameplayHudVisualStyle.PanelBackground, width, height);
 
-        Span<char> headerBuffer =
-            stackalloc char[64];
-        var header =
-            new HudTextBuilder(
-                headerBuffer);
+        Span<char> buffer = stackalloc char[128];
+        var header = new HudTextBuilder(buffer);
         header.Append("COMBAT GROUPS ");
         header.Append(assigned);
-        EmitText(
-            header.Written,
-            region.X +
-                padding,
-            region.Y +
-                5.0f *
-                scale,
-            region.Right -
-                padding,
-            new Vector4(
-                0.90f,
-                0.94f,
-                0.92f,
-                1.0f),
-            scale *
-                0.70f,
-            width,
-            height);
+        float headerSize = 11 * scale;
+        if (!_text.Add(header.Written, region.X + padding + 3 * scale, region.Y + 5 * scale, headerSize,
+            GameplayHudVisualStyle.TextSecondary, width, height, region.Width * .7f, bold: true, tracking: .6f * scale))
+            EmitText(header.Written, region.X + padding, region.Y + 5 * scale, region.Right - padding,
+                GameplayHudVisualStyle.TextSecondary, scale * .7f, width, height);
 
-        float y =
-            region.Y +
-            headerHeight +
-            padding;
+        float y = region.Y + headerHeight + padding;
         int rendered = 0;
-        Span<char> primaryBuffer =
-            stackalloc char[96];
-        Span<char> statusBuffer =
-            stackalloc char[128];
-        Span<char> contextBuffer =
-            stackalloc char[96];
-
-        for (int index = 0;
-             index < overview.Groups.Count &&
-             rendered < visibleRows;
-             index++)
+        for (int index = 0; index < overview.Groups.Count && rendered < visibleRows; index++)
         {
-            CombatGroupSummaryReadModel group =
-                overview.Groups[index];
-
-            if (!group.IsAssigned)
-            {
-                continue;
-            }
-
-            Vector4 accent =
-                group.IsActive
-                    ? new Vector4(
-                        0.96f,
-                        0.76f,
-                        0.24f,
-                        1.0f)
-                    : group.IsSelected
-                        ? new Vector4(
-                            0.34f,
-                            0.82f,
-                            0.92f,
-                            1.0f)
-                        : new Vector4(
-                            0.54f,
-                            0.59f,
-                            0.58f,
-                            1.0f);
-
-            var card = new HudRect(region.X + padding, y, region.Width - padding * 2, rowHeight - 2 * scale);
-            if (!_skin.Control(card, selected: group.IsActive || group.IsSelected)) EmitQuad(
-                region.X +
-                    padding,
-                y,
-                region.Width -
-                    padding * 2.0f,
-                rowHeight -
-                    2.0f *
-                    scale,
-                GameplayHudVisualStyle.PanelRaised,
-                width,
-                height);
-            EmitQuad(
-                region.X +
-                    padding,
-                y,
-                3.0f *
-                    scale,
-                rowHeight -
-                    2.0f *
-                    scale,
-                accent,
-                width,
-                height);
-
-            var primary =
-                new HudTextBuilder(
-                    primaryBuffer);
-            primary.Append("G");
-            primary.Append(group.Slot);
-            primary.Append(" ");
-            primary.Append(group.Label);
-            primary.Append("  U");
-            primary.Append(group.MemberCount);
-
-            if (group.IsActive)
-            {
-                primary.Append("  ACTIVE");
-            }
-            else if (group.IsSelected)
-            {
-                primary.Append("  SELECTED");
-            }
-
-            EmitText(
-                primary.Written,
-                region.X +
-                    10.0f *
-                    scale,
-                y +
-                    5.0f *
-                    scale,
-                region.Right -
-                    padding,
-                accent,
-                scale *
-                    0.66f,
-                width,
-                height);
-
-            var status =
-                new HudTextBuilder(
-                    statusBuffer);
-
-            if (group.HasHealth)
-            {
-                status.Append("HP ");
-                status.Append(
-                    Percent(
-                        group.Health));
-            }
-
-            if (group.HasStrength)
-            {
-                status.Append(" STR ");
-                status.Append(
-                    Percent(
-                        group.Strength));
-            }
-
-            if (group.HasReadiness)
-            {
-                status.Append(" RDY ");
-                status.Append(
-                    Percent(
-                        group.Readiness));
-            }
-
-            if (group.HasSupply)
-            {
-                status.Append(" F ");
-                status.Append(
-                    Percent(
-                        group.Fuel));
-                status.Append(" A ");
-                status.Append(
-                    Percent(
-                        group.Ammunition));
-                status.Append(" ");
-                status.Append(
-                    ResolveGroupSupplyLabel(
-                        group.SupplyStatus));
-            }
-
-            EmitText(
-                status.Written,
-                region.X +
-                    10.0f *
-                    scale,
-                y +
-                    17.0f *
-                    scale,
-                region.Right -
-                    padding,
-                new Vector4(
-                    0.82f,
-                    0.87f,
-                    0.85f,
-                    1.0f),
-                scale *
-                    0.60f,
-                width,
-                height);
-
-            var context =
-                new HudTextBuilder(
-                    contextBuffer);
-
-            if (group.HasFormation)
-            {
-                context.Append(
-                    group.MixedFormation
-                        ? "FORM MIXED"
-                        : ResolveFormationLabel(
-                            group.Formation));
-            }
-
-            if (group.HasOrder)
-            {
-                if (context.Written.Length >
-                    0)
-                {
-                    context.Append("  ");
-                }
-
-                context.Append(
-                    group.MixedOrder
-                        ? "ORDER MIXED"
-                        : ResolveOrderLabel(
-                            group.Order));
-            }
-
-            if (context.Written.Length >
-                0)
-            {
-                EmitText(
-                    context.Written,
-                    region.X +
-                        10.0f *
-                        scale,
-                    y +
-                        29.0f *
-                        scale,
-                    region.Right -
-                        padding,
-                    new Vector4(
-                        0.62f,
-                        0.68f,
-                        0.67f,
-                        1.0f),
-                    scale *
-                        0.57f,
-                    width,
-                    height);
-            }
-
-            y +=
-                rowHeight;
+            CombatGroupSummaryReadModel group = overview.Groups[index];
+            if (!group.IsAssigned) continue;
+            EmitCombatGroup(group, new HudRect(region.X + padding, y, region.Width - padding * 2, rowHeight - 3 * scale),
+                scale, buffer, width, height);
+            y += rowHeight;
             rendered++;
         }
 
-        if (assigned >
-            visibleRows)
+        if (assigned > visibleRows)
         {
-            Span<char> overflowBuffer =
-                stackalloc char[32];
-            var overflow =
-                new HudTextBuilder(
-                    overflowBuffer);
+            var overflow = new HudTextBuilder(buffer);
             overflow.Append("+");
-            overflow.Append(
-                assigned -
-                visibleRows);
+            overflow.Append(assigned - visibleRows);
             overflow.Append(" MORE");
-
-            EmitText(
-                overflow.Written,
-                region.Right -
-                    66.0f *
-                    scale,
-                region.Y +
-                    5.0f *
-                    scale,
-                region.Right -
-                    padding,
-                new Vector4(
-                    0.72f,
-                    0.76f,
-                    0.75f,
-                    1.0f),
-                scale *
-                    0.60f,
-                width,
-                height);
+            if (!_text.Add(overflow.Written, region.Right - 70 * scale, region.Y + 5 * scale, headerSize,
+                GameplayHudVisualStyle.TextSecondary, width, height, 64 * scale, alignment: UiTextAlignment.Right))
+                EmitText(overflow.Written, region.Right - 66 * scale, region.Y + 5 * scale, region.Right - padding,
+                    GameplayHudVisualStyle.TextSecondary, scale * .6f, width, height);
         }
+    }
+
+    /// <summary>Slot number, name and size, then three labelled condition meters. Text always repeats the state.</summary>
+    private void EmitCombatGroup(in CombatGroupSummaryReadModel group, in HudRect card, float scale, Span<char> buffer,
+        int width, int height)
+    {
+        bool marked = group.IsActive || group.IsSelected;
+        if (!_skin.Control(card, selected: marked))
+            EmitQuad(card.X, card.Y, card.Width, card.Height,
+                marked ? GameplayHudVisualStyle.PanelSelected : GameplayHudVisualStyle.PanelRaised, width, height);
+        var slot = new HudRect(card.X + 5 * scale, card.Y + 5 * scale, 16 * scale, 16 * scale);
+        Vector4 slotColor = marked ? GameplayHudVisualStyle.Focus : GameplayHudVisualStyle.ResourceTile(default);
+        if (!_skin.Tile(slot, slotColor)) EmitQuad(slot.X, slot.Y, slot.Width, slot.Height, slotColor, width, height);
+        var text = new HudTextBuilder(buffer);
+        text.Append(group.Slot);
+        Vector4 slotText = marked ? ForgeLineUiPalette.BackgroundDeep : GameplayHudVisualStyle.TextPrimary;
+        if (!_text.AddCentered(text.Written, slot, 12 * scale, slotText, width, height, bold: true))
+            EmitText(text.Written, slot.X + 4 * scale, slot.Y + 4 * scale, slot.Right, slotText, scale * .7f, width, height);
+
+        float line = 12 * scale, textX = slot.Right + 6 * scale, right = card.Right - 6 * scale;
+        text = new HudTextBuilder(buffer);
+        text.Append(group.Label);
+        text.Append(" / ");
+        text.Append(group.MemberCount);
+        text.Append(group.MemberCount == 1 ? " UNIT" : " UNITS");
+        float nameRight = right;
+        string state = group.IsActive ? "ACTIVE" : group.IsSelected ? "SELECTED" : group.HasOrder ?
+            group.MixedOrder ? "MIXED ORDERS" : ResolveOrderLabel(group.Order) : "";
+        if (state.Length > 0 && _text.Ready)
+        {
+            float stateWidth = MathF.Min(card.Width * .4f, UiFontMetrics.Default.Measure(state, 10.5f * scale) + scale);
+            nameRight = right - stateWidth - 6 * scale;
+            _text.Add(state, right - stateWidth, card.Y + 6 * scale, 10.5f * scale,
+                marked ? GameplayHudVisualStyle.Focus : GameplayHudVisualStyle.TextSecondary, width, height, stateWidth);
+        }
+        if (!_text.Add(text.Written, textX, card.Y + 5 * scale, line, GameplayHudVisualStyle.TextPrimary, width, height,
+            MathF.Max(1, nameRight - textX), bold: true))
+            EmitText(text.Written, textX, card.Y + 5 * scale, right, GameplayHudVisualStyle.TextPrimary, scale * .7f, width, height);
+
+        float third = (card.Width - 10 * scale) / 3, meterY = card.Y + 23 * scale;
+        int column = 0;
+        if (group.HasHealth) EmitGroupMeter("HP", group.Health, card.X + 5 * scale + third * column++, meterY, third, scale, buffer, width, height);
+        if (group.HasSupply)
+        {
+            EmitGroupMeter("FUEL", group.Fuel, card.X + 5 * scale + third * column++, meterY, third, scale, buffer, width, height);
+            EmitGroupMeter("AMMO", group.Ammunition, card.X + 5 * scale + third * column, meterY, third, scale, buffer, width, height);
+        }
+        else if (group.HasReadiness)
+            EmitGroupMeter("READY", group.Readiness, card.X + 5 * scale + third * column, meterY, third, scale, buffer, width, height);
+    }
+
+    private void EmitGroupMeter(string label, double fraction, float x, float y, float columnWidth, float scale,
+        Span<char> buffer, int width, int height)
+    {
+        var text = new HudTextBuilder(buffer);
+        text.Append(label);
+        text.Append(" ");
+        text.Append(Percent(fraction));
+        if (!_text.Add(text.Written, x, y - 2 * scale, 9.5f * scale, GameplayHudVisualStyle.TextSecondary, width, height, columnWidth - 4 * scale))
+            EmitText(text.Written, x, y - scale, x + columnWidth, GameplayHudVisualStyle.TextSecondary, scale * .55f, width, height);
+        var bar = new HudRect(x, y + 11 * scale, columnWidth - 6 * scale, MathF.Max(2, 3 * scale));
+        EmitQuad(bar.X, bar.Y, bar.Width, bar.Height, ForgeLineUiPalette.BackgroundDeep, width, height);
+        if (double.IsFinite(fraction)) EmitQuad(bar.X, bar.Y, bar.Width * (float)Math.Clamp(fraction, 0, 1), bar.Height,
+            GameplayHudVisualStyle.ConditionColor(fraction), width, height);
     }
 
     private static int Percent(
