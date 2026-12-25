@@ -57,25 +57,39 @@ internal static class ClientBootstrap
             {
                 diagnostics.Mark(StartupPhase.StartupFailed, detail: error.GetType().Name);
                 diagnostics.Finish(error);
-                if (window.IsOpen)
-                    platform.UpdateBootstrap(window, "STARTUP FAILED\n" + error.Message +
-                        "\nClose this window or press Escape to exit. Diagnostics: " + path, failed: true);
+                bool started = !platform.BootstrapActive(window);
+                using IWindow? replacement = window.IsOpen && started ? ReplaceWindow(platform, window) : null;
+                IWindow surface = replacement ?? window;
+                if (surface.IsOpen) platform.UpdateBootstrap(surface, FailureText(started, error, path), failed: true);
                 checkpoint.Flush();
                 string? report = ClientDiagnostics.WriteCrashReport(error);
                 Console.Error.WriteLine($"[startup:failed] {error}");
                 Console.Error.Flush();
-                if (window.IsOpen)
+                if (surface.IsOpen)
                 {
-                    platform.UpdateBootstrap(window, "STARTUP FAILED\n" + error.Message +
-                        "\nClose this window or press Escape to exit. Diagnostics: " + (report ?? path), failed: true);
+                    platform.UpdateBootstrap(surface, FailureText(started, error, report ?? path), failed: true);
                     // Automation records the visible failure but does not wait for user input.
                     if (!smokeTest && !menuSmoke)
-                        while (PumpBootstrap(platform, window))
+                        while (PumpBootstrap(platform, surface))
                             platform.WaitForEvents(TimeSpan.FromMilliseconds(16));
                 }
                 return error is OperationCanceledException ? 0 : 1;
             }
         }
+    }
+
+    internal static string FailureText(bool started, Exception error, string diagnostics) =>
+        (started ? "FORGELINE STOPPED AFTER AN ERROR\n" : "STARTUP FAILED\n") + error.Message +
+        "\nClose this window or press Escape to exit. Diagnostics: " + diagnostics;
+
+    /// <summary>
+    /// A window that has shown a flip-model swap chain keeps its last frame and hides plain painting.
+    /// A failure would look like a frozen game there, so it gets a window of its own.
+    /// </summary>
+    internal static IWindow ReplaceWindow(WindowsPlatform platform, IWindow window)
+    {
+        window.Dispose();
+        return platform.CreateBootstrapWindow(new WindowConfiguration("FORGELINE", 1280, 720));
     }
 
     // Keep application composition and its JIT/dependency work behind native visibility.
