@@ -19,7 +19,7 @@ internal static class TextureImporter
         int? maxDimension = null,
         RuntimeTextureFormat format = RuntimeTextureFormat.Rgba8Unorm,
         TextureCompressionQuality compressionQuality = TextureCompressionQuality.Best,
-        AssetCompilationReporter? reporter = null, string? assetId = null)
+        AssetCompilationReporter? reporter = null, string? assetId = null, int? evenPatches = null)
     {
         using AssetCompilationReporter? ownedReporter = reporter is null ? new(null) : null;
         reporter ??= ownedReporter!;
@@ -46,6 +46,11 @@ internal static class TextureImporter
             {
                 texture = reporter.Measure("texture-resize", () => Downsample(texture, colorSpace, usage), assetId, path, $"width={texture.Width} height={texture.Height} targetMax={limit}");
             }
+        }
+
+        if (evenPatches is int cells)
+        {
+            texture = reporter.Measure("texture-even-patches", () => EvenPatches(texture, cells), assetId, path, $"cells={cells}");
         }
 
         RuntimeTextureMipLevel[] mips =
@@ -101,6 +106,69 @@ internal static class TextureImporter
                 compressLosslessly: format == RuntimeTextureFormat.Rgba8Unorm && usage == RuntimeTextureUsage.DisplayImage), assetId, path),
             null,
             []);
+    }
+
+    /// <summary>
+    /// Divides the texture by its own coarse color, measured in cells x cells wrapping boxes,
+    /// and restores the average. Detail inside a cell and seamless tiling stay.
+    /// </summary>
+    private static TextureData EvenPatches(TextureData source, int cells)
+    {
+        int width = source.Width, height = source.Height;
+        if (cells < 2 || cells > Math.Min(width, height))
+            throw new InvalidDataException("textureEvenPatches must be at least 2 and not exceed the texture dimensions.");
+        var color = new float[checked(width * height * 3)];
+        var average = new double[3];
+        for (int pixel = 0; pixel < width * height; pixel++)
+            for (int channel = 0; channel < 3; channel++)
+                average[channel] += color[pixel * 3 + channel] = (float)SrgbToLinear(source.Pixels[pixel * 4 + channel]);
+        for (int channel = 0; channel < 3; channel++) average[channel] /= width * (double)height;
+
+        // Interpolation between box averages misses a little, so a second pass removes the rest.
+        var coarse = new double[cells * cells * 3];
+        var counts = new int[cells * cells];
+        for (int pass = 0; pass < 2; pass++)
+        {
+            Array.Clear(coarse); Array.Clear(counts);
+            for (int y = 0; y < height; y++)
+                for (int x = 0; x < width; x++)
+                {
+                    int cell = y * cells / height * cells + x * cells / width;
+                    counts[cell]++;
+                    for (int channel = 0; channel < 3; channel++) coarse[cell * 3 + channel] += color[(y * width + x) * 3 + channel];
+                }
+            for (int cell = 0; cell < counts.Length; cell++)
+                for (int channel = 0; channel < 3; channel++) coarse[cell * 3 + channel] /= counts[cell];
+            for (int y = 0; y < height; y++)
+            {
+                (int top, int bottom, double down) = Neighbors(y, height);
+                for (int x = 0; x < width; x++)
+                {
+                    (int left, int right, double across) = Neighbors(x, width);
+                    for (int channel = 0; channel < 3; channel++)
+                    {
+                        double upper = double.Lerp(coarse[(top * cells + left) * 3 + channel], coarse[(top * cells + right) * 3 + channel], across);
+                        double lower = double.Lerp(coarse[(bottom * cells + left) * 3 + channel], coarse[(bottom * cells + right) * 3 + channel], across);
+                        double local = double.Lerp(upper, lower, down);
+                        if (local > 0) color[(y * width + x) * 3 + channel] *= (float)(average[channel] / local);
+                    }
+                }
+            }
+        }
+
+        var pixels = (byte[])source.Pixels.Clone();
+        for (int pixel = 0; pixel < width * height; pixel++)
+            for (int channel = 0; channel < 3; channel++)
+                pixels[pixel * 4 + channel] = LinearToSrgbByte(color[pixel * 3 + channel]);
+        return new TextureData(width, height, pixels);
+
+        // The two box centers around a texel, wrapping at the texture border.
+        (int First, int Second, double Weight) Neighbors(int position, int size)
+        {
+            double at = (position + .5) * cells / size - .5;
+            int first = (int)Math.Floor(at);
+            return ((first + cells) % cells, (first + 1) % cells, at - first);
+        }
     }
 
     private static TextureData ImportPng(string path)

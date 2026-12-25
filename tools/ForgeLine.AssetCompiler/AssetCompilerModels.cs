@@ -49,6 +49,12 @@ public sealed record SourceAssetDefinition
 
     public int? TextureMaxDimension { get; init; }
 
+    /// <summary>
+    /// For tiling textures: evens out brightness and color patches larger than 1/N of the
+    /// texture, because such patches reveal the tiling from far away.
+    /// </summary>
+    public int? TextureEvenPatches { get; init; }
+
     public RuntimeTextureFormat TextureFormat { get; init; } = RuntimeTextureFormat.Rgba8Unorm;
 
     public TextureCompressionQuality TextureCompressionQuality { get; init; } = TextureCompressionQuality.Best;
