@@ -34,6 +34,10 @@ Items lower than 1 m cast no shadow, on every map. On the authored maps that is 
 ground detail. Before, it filled the shadow budget of 8,192 casters and cost about
 40 ms per frame close to the ground.
 
+The renderer sizes every item for the current zoom. The resident set may therefore hold
+more items than the zoom needs, up to 20,000, and most zoom steps leave it alone. On
+Central Divide a zoom from 1,000 m to 60 m rebuilds it twice instead of eight times.
+
 Captures: [ground detail in the game at 120 m](evidence/ground-detail/game-120m.jpg);
 terrain before and after at [420 m](evidence/ground-detail/central-divide-420m.jpg)
 and [1,000 m](evidence/ground-detail/central-divide-1000m.jpg).
