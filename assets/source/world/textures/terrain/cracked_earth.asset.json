@@ -1,6 +1,7 @@
 {
   "id": "texture.world.terrain.cracked_earth",
   "textureColorSpace": "srgb",
+  "textureEvenPatches": 12,
   "textureCompressionQuality": "balanced",
   "textureFormat": "bc7Unorm",
   "textureGenerateMipmaps": true,

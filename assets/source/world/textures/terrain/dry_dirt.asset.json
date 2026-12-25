@@ -1,6 +1,7 @@
 {
   "id": "texture.world.terrain.dry_dirt",
   "textureColorSpace": "srgb",
+  "textureEvenPatches": 12,
   "textureCompressionQuality": "balanced",
   "textureFormat": "bc7Unorm",
   "textureGenerateMipmaps": true,

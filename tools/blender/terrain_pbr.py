@@ -10,7 +10,7 @@ import bpy
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from terrain_pbr_contract import FAMILIES, MAPS, TEXTURES, TILES, binding, controls, digest, require
+from terrain_pbr_contract import EVEN_PATCHES, FAMILIES, MAPS, TEXTURES, TILES, binding, controls, digest, require
 from pbr_png import write_png
 
 
@@ -287,6 +287,7 @@ def export(source, family, master, out):
         write_png(path,4096,4096,pixels.tobytes())
         result[kind] = {'sha256':digest(path), 'source':path.relative_to(out/'source').as_posix()}
         d = dict(record['maps'][kind]['policy'])
+        if kind == 'base': d['textureEvenPatches'] = EVEN_PATCHES
         d['source'] = 'blender/'+family+'/'+family+'_production_'+kind+'.png'
         p = out/'source'/record['maps'][kind]['definition']
         p.write_text(json.dumps(d,indent=2)+'\n',encoding='utf-8')

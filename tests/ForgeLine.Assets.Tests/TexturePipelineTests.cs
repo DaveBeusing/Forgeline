@@ -56,6 +56,52 @@ public sealed class TexturePipelineTests
     }
 
     [Fact]
+    public void EvenPatchesRemovesLargePatchesAndKeepsColorAndFineDetail()
+    {
+        using var workspace = new TextureWorkspace();
+        const string id = "texture.test.ground";
+        const int size = 128;
+        byte[] pixels = new byte[size * size * 4];
+        for (int y = 0; y < size; y++)
+        for (int x = 0; x < size; x++)
+        {
+            // One soft patch per tile, plus a fine grain of two texels.
+            double patch = 1 + .3 * Math.Sin(x * Math.Tau / size) * Math.Cos(y * Math.Tau / size);
+            double grain = (x / 2 + y / 2) % 2 == 0 ? 1.1 : .9;
+            for (int channel = 0; channel < 3; channel++)
+                pixels[(y * size + x) * 4 + channel] = (byte)Math.Round((60 + channel * 25) * patch * grain);
+            pixels[(y * size + x) * 4 + 3] = 255;
+        }
+        workspace.WriteTexture(id, RuntimeTextureUsage.BaseColor, RuntimeTextureColorSpace.Srgb, size, size, pixels);
+        workspace.WriteTextureDefinition(id, RuntimeTextureUsage.BaseColor, RuntimeTextureColorSpace.Srgb, false, null, evenPatches: 8);
+        Assert.True(workspace.Compile().Success);
+        byte[] even = workspace.ReadTexture(id).Mips[0].Pixels;
+
+        Assert.True(BlockRange(pixels) > 25);
+        Assert.True(BlockRange(even) < 5);
+        Assert.InRange(Average(even) - Average(pixels), -2.5, 2.5);
+        double grainBefore = Grain(pixels), grainAfter = Grain(even);
+        Assert.InRange(grainAfter, grainBefore * .9, grainBefore * 1.1);
+        // The tile border stays seamless: no step larger than the grain inside the tile.
+        for (int y = 0; y < size; y++)
+            Assert.InRange(Math.Abs(even[(y * size + size - 1) * 4] - even[(y * size + 1) * 4]), 0, 24);
+
+        workspace.WriteTextureDefinition(id, RuntimeTextureUsage.BaseColor, RuntimeTextureColorSpace.Srgb, false, null, evenPatches: 1);
+        AssetCompilationResult invalid = workspace.Compile();
+        Assert.False(invalid.Success);
+        Assert.Contains(invalid.Diagnostics, diagnostic => diagnostic.Code == "ASSET037");
+
+        static double Average(byte[] data) => Enumerable.Range(0, size * size).Average(i => data[i * 4]);
+        static double Grain(byte[] data) => Enumerable.Range(0, size * (size - 2)).Average(i => Math.Abs(data[i * 4] - data[(i + size * 2) * 4]));
+        static double BlockRange(byte[] data)
+        {
+            double[] blocks = Enumerable.Range(0, 64).Select(block => Enumerable.Range(0, 256).Average(i =>
+                data[((block / 8 * 16 + i / 16) * size + block % 8 * 16 + i % 16) * 4])).ToArray();
+            return blocks.Max() - blocks.Min();
+        }
+    }
+
+    [Fact]
     public void BalancedCompressionPreservesNormalDirectionAndQualityInvalidatesCache()
     {
         using var workspace = new TextureWorkspace();
@@ -697,7 +743,8 @@ public sealed class TexturePipelineTests
             int? maxMipLevels,
             int? maxDimension = null,
             string? format = null,
-            string? compressionQuality = null)
+            string? compressionQuality = null,
+            int? evenPatches = null)
         {
             string name =
                 FileName(
@@ -731,6 +778,7 @@ public sealed class TexturePipelineTests
 
             if (maxDimension.HasValue)
                 definition["textureMaxDimension"] = maxDimension.Value;
+            if (evenPatches.HasValue) definition["textureEvenPatches"] = evenPatches.Value;
             if (format is not null) definition["textureFormat"] = format;
             if (compressionQuality is not null) definition["textureCompressionQuality"] = compressionQuality;
 

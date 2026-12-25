@@ -429,6 +429,17 @@ public static class AssetPipelineCompiler
                     ToRelativePath(sourceRoot, sourcePath)));
             }
 
+            if (definition.TextureEvenPatches is int evenPatches &&
+                (evenPatches is < 2 or > 64 || definition.TextureUsage != RuntimeTextureUsage.BaseColor))
+            {
+                diagnostics.Add(new AssetCompilerDiagnostic(
+                    "ASSET037",
+                    AssetCompilerDiagnosticSeverity.Error,
+                    "textureEvenPatches must be between 2 and 64 and applies to base color textures only.",
+                    id.Value,
+                    ToRelativePath(sourceRoot, sourcePath)));
+            }
+
             if (!Enum.IsDefined(definition.TextureFormat) ||
                 (definition.TextureFormat == RuntimeTextureFormat.Bc7Unorm &&
                  definition.TextureUsage is RuntimeTextureUsage.TerrainControl or RuntimeTextureUsage.GenericData))
@@ -1001,7 +1012,7 @@ public static class AssetPipelineCompiler
                 node.Definition.TextureMaxMipLevels,
                 node.Definition.TextureMaxDimension,
                 node.Definition.TextureFormat,
-                node.Definition.TextureCompressionQuality, reporter, node.Id.Value),
+                node.Definition.TextureCompressionQuality, reporter, node.Id.Value, node.Definition.TextureEvenPatches),
             RuntimeAssetType.Material => MaterialImporter.Import(node.SourcePath),
             RuntimeAssetType.UiSkin => UiSkinImporter.Import(node.SourcePath, records, runtimeRoot),
             _ => throw new InvalidDataException(
