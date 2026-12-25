@@ -110,12 +110,15 @@ internal static class ConveyorReferenceScene
     }
 
     /// <summary>
-    /// Sends one vehicle along the road that the belt spans. Path cells of 4 m resolve the gap between the feet.
-    /// With the 16 m cells of a normal match, vehicles drive around the whole belt instead.
+    /// Sends one vehicle along the road that the belt spans.
     /// </summary>
-    internal static Drive DriveUnder(UnitId unit, RuntimeAssetCatalog? assets)
+    internal static Drive DriveUnder(UnitId unit, RuntimeAssetCatalog? assets) =>
+        DriveUnder(unit, assets, -Vector3.UnitX * 40, Vector3.UnitX * 40);
+
+    /// <summary>Drives between two points, given from the middle of the belt.</summary>
+    internal static Drive DriveUnder(UnitId unit, RuntimeAssetCatalog? assets, Vector3 start, Vector3 end)
     {
-        using var yard = new Session(assets, pathCellMeters: 4);
+        using var yard = new Session(assets);
         yard.Build(BuildingIds.PowerPlant, Yard - Vector3.UnitX * 56);
         BuildLine(yard, TrafficTarget, BuildingOrientation.East, reach: 27, free: double.MaxValue);
         yard.Run(100);
@@ -123,9 +126,9 @@ internal static class ConveyorReferenceScene
         MatchRuntime match = yard.Match;
         UnitDefinition definition = match.Services.UnitDefinitions[unit];
         EntityId vehicle = match.UnitFactory.Create(definition,
-            yard.Ground(TrafficTarget - Vector3.UnitX * 40) + Vector3.UnitY * definition.Movement.HeightOffset, Player);
+            yard.Ground(TrafficTarget + start) + Vector3.UnitY * definition.Movement.HeightOffset, Player);
         yard.Run(2);
-        yard.Submit(new MoveEntitiesCommand(Player, [vehicle], yard.Ground(TrafficTarget + Vector3.UnitX * 40),
+        yard.Submit(new MoveEntitiesCommand(Player, [vehicle], yard.Ground(TrafficTarget + end),
             match.Simulation.CurrentTick));
 
         var trace = new List<WorldTransform>();
@@ -141,7 +144,8 @@ internal static class ConveyorReferenceScene
                 closest = distance;
                 under = yard.Capture();
             }
-            if (current.Position.X > TrafficTarget.X + 34) break;
+            Vector3 remaining = current.Position - TrafficTarget - end;
+            if (new Vector2(remaining.X, remaining.Z).Length() < 4) break;
             yard.Run(1);
         }
         return new(under ?? throw new InvalidOperationException("The vehicle was never observed."), vehicle,
@@ -178,7 +182,7 @@ internal static class ConveyorReferenceScene
     {
         private readonly PresentationSnapshotBuffer _snapshots = new();
 
-        internal Session(RuntimeAssetCatalog? assets, float? pathCellMeters = null)
+        internal Session(RuntimeAssetCatalog? assets)
         {
             MatchRuntimeSettings settings = CentralDivideScenario.CreateHeadless(
                 MatchScenarioProfile.Gameplay, VisualReferenceScene.Seed);
@@ -187,7 +191,6 @@ internal static class ConveyorReferenceScene
                 Participants = CentralDivideScenario.CreateDefaultParticipants(false, false),
                 Scenario = settings.Scenario with
                 {
-                    NavigationCellSizeMeters = pathCellMeters ?? settings.Scenario.NavigationCellSizeMeters,
                     StartingStock = SkirmishStartingStock.Standard with { Steel = 3_000 }
                 }
             });

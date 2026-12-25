@@ -83,6 +83,21 @@ public sealed class ConveyorReferenceSceneTests
         });
     }
 
+    [Theory]
+    [InlineData(false, -14)]
+    [InlineData(true, -14)]
+    [InlineData(false, -40)]
+    [InlineData(true, -40)]
+    public void NoVehicleGetsStuckWhenAFootStandsInItsWay(bool tank, float start)
+    {
+        // The start and the target lie exactly in line with a foot, 8 m beside the road.
+        Vector3 end = new(14, 0, 8);
+        var drive = ConveyorReferenceScene.DriveUnder(tank ? UnitIds.MainBattleTank : UnitIds.CargoTruck, assets: null,
+            new(start, 0, 8), end);
+        Vector3 left = drive.Trace[^1].Position - ConveyorReferenceScene.TrafficTarget - end;
+        Assert.True(new Vector2(left.X, left.Z).Length() < 4, $"Stopped at {drive.Trace[^1].Position}.");
+    }
+
     private static VisualReferenceScene Create(VisualReferenceSceneKind kind) =>
         VisualReferenceScene.Create(kind, CentralDivideTerrainFactory.Create(CentralDivideBattlefield.Create()));
 
