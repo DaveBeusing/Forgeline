@@ -137,9 +137,9 @@ internal static class Program
 
             if (string.Equals(argument, "--scenario", StringComparison.OrdinalIgnoreCase))
             {
-                if (index + 1 >= args.Length || args[++index] is not ("central-divide" or "split-basin" or ForgeLine.Game.CentralDivideScenario.CompositionKey or ForgeLine.Game.SplitBasinBattlefield.CompositionKey or ForgeLine.Game.PracticeLessons.ReconKey or ForgeLine.Game.PracticeLessons.IndustryKey or ForgeLine.Game.PracticeLessons.SupplyKey))
+                if (index + 1 >= args.Length || ForgeLine.Game.SettledBattlefields.ResolveAlias(args[++index]) is null)
                 {
-                    Console.Error.WriteLine("--scenario requires central-divide, split-basin or its registered composition key.");
+                    Console.Error.WriteLine("--scenario requires central-divide, split-basin, central-divide-settled, split-basin-settled or a registered composition key.");
                     return false;
                 }
                 continue;

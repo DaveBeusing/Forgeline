@@ -72,7 +72,7 @@ public sealed partial class TerrainInfrastructureMask
     private const int MaximumSettledRegionsPerChunk=24;
     private const float ChunkMeters=256;
 
-    private static IEnumerable<TerrainBlendRegion> SettledGround(SettlementPlan plan)
+    internal static IEnumerable<TerrainBlendRegion> SettledGround(SettlementPlan plan)
     {
         var used=new Dictionary<(int X,int Z),int>();
         foreach(var ground in plan.Grounds)

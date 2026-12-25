@@ -114,24 +114,11 @@ public static class GeneratedMapCompiler
         for (int attempt = 0; ; attempt++)
         {
             var plan = SettlementGenerator.Generate(map, terrain, recipe.Terrain.Generation, profile, attempt, cancellationToken);
-            var settled = WithSettlement(map, plan);
+            var settled = SettlementGenerator.Apply(map, plan, map.MapRevision);
             try { return (settled, Qualify(settled, terrain, cancellationToken)); }
             // Buildings can make one side's routes much longer. Other places usually do not.
             catch (Exception error) when (attempt + 1 < SettlementGenerator.MaximumAttempts && error is InvalidDataException or InvalidOperationException) { }
         }
-    }
-
-    private static BattlefieldDefinition WithSettlement(BattlefieldDefinition map, SettlementPlan plan)
-    {
-        // Infantry finds cover between houses. Farms are too small for an area of their own.
-        var cover = plan.Places.Where(place => place.Kind != SettlementKind.Farm)
-            .Take(TacticalAreaSet.MaximumAreas - map.TacticalAreas.Areas.Count)
-            .Select((place, index) => new TacticalAreaDefinition(FormattableString.Invariant($"cover.settlement.{index:00}"),
-                place.Kind + " cover", place.Bounds, .85, false));
-        return new(map.Metadata, map.Starts.ToArray(), map.Resources.ToArray(), [], map.Sites.ToArray(),
-            map.RoadNodes.ToArray(), map.RoadEdges.ToArray(), map.Crossings.ToArray(), map.Objectives.ToArray(),
-            [.. map.StaticNavigationObstacles, .. plan.Obstacles], map.TerrainVisual)
-        { MapRevision = map.MapRevision, TacticalAreas = new([.. map.TacticalAreas.Areas, .. cover]), Settlement = plan };
     }
 
     private static BattlefieldDefinition WithTacticalAreas(BattlefieldDefinition map)

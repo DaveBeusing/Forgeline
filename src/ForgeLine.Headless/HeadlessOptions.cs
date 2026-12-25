@@ -90,8 +90,7 @@ internal readonly record struct HeadlessOptions(
                     scenarioWasSpecified = true;
                     string selected = GetValue(args, ref index, argument);
                     scenario = ParseScenario(selected);
-                    scenarioKey = PracticeLessons.TryGet(selected.ToLowerInvariant(),out _) ? selected.ToLowerInvariant() : selected.ToLowerInvariant() is "split-basin" or SplitBasinBattlefield.CompositionKey
-                        ? SplitBasinBattlefield.CompositionKey : CentralDivideScenario.CompositionKey;
+                    scenarioKey = SettledBattlefields.ResolveAlias(selected.ToLowerInvariant()) ?? CentralDivideScenario.CompositionKey;
                     break;
 
                 case "--pacing-thresholds":
@@ -467,7 +466,8 @@ internal readonly record struct HeadlessOptions(
             "lightweight" =>
                 HeadlessScenarioKind.Lightweight,
             PracticeLessons.ReconKey or PracticeLessons.IndustryKey or PracticeLessons.SupplyKey or
-            "central-divide" or "vertical-slice" or CentralDivideScenario.CompositionKey or "split-basin" or SplitBasinBattlefield.CompositionKey =>
+            "central-divide" or "vertical-slice" or CentralDivideScenario.CompositionKey or "split-basin" or SplitBasinBattlefield.CompositionKey or
+            "central-divide-settled" or "split-basin-settled" or SettledBattlefields.CentralDivideKey or SettledBattlefields.SplitBasinKey =>
                 HeadlessScenarioKind.Match,
             _ =>
                 throw new ArgumentException(

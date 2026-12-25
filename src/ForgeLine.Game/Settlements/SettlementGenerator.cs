@@ -27,6 +27,20 @@ public static class SettlementGenerator
         if (!IsProfile(profile)) throw new ArgumentException("Unknown settlement profile.", nameof(profile));
         return new SettlementBuilder(map, terrain, recipe, attempt, cancellationToken).Build(profile);
     }
+
+    /// <summary>Adds the places to a map: scenery, obstacles and cover.</summary>
+    internal static BattlefieldDefinition Apply(BattlefieldDefinition map, SettlementPlan plan, int mapRevision)
+    {
+        // Infantry finds cover between houses. Farms are too small for an area of their own.
+        var cover = plan.Places.Where(place => place.Kind != SettlementKind.Farm)
+            .Take(TacticalAreaSet.MaximumAreas - map.TacticalAreas.Areas.Count)
+            .Select((place, index) => new TacticalAreaDefinition(FormattableString.Invariant($"cover.settlement.{index:00}"),
+                place.Kind + " cover", place.Bounds, .85, false));
+        return new(map.Metadata, map.Starts.ToArray(), map.Resources.ToArray(), map.WorldObjects.ToArray(), map.Sites.ToArray(),
+            map.RoadNodes.ToArray(), map.RoadEdges.ToArray(), map.Crossings.ToArray(), map.Objectives.ToArray(),
+            [.. map.StaticNavigationObstacles, .. plan.Obstacles], map.TerrainVisual)
+        { MapRevision = mapRevision, TacticalAreas = new([.. map.TacticalAreas.Areas, .. cover]), Settlement = plan };
+    }
 }
 
 /// <summary>Bounded integer draws from one stream of the map seed.</summary>
@@ -48,6 +62,8 @@ internal sealed class SettlementBuilder
     private const int TownStreet = 11 * Meter, LocalStreet = 8500, VillageLane = 6500;
     /// <summary>Two opposite fronts leave a complete 16 m navigation cell free between them.</summary>
     private const int FrontDistance = 17 * Meter;
+    /// <summary>Links of generated roads are one navigation cell long.</summary>
+    private const int LongestCellLink = 24 * Meter;
     private const int FieldTile = 8 * Meter, LargestFieldStep = 450;
     private const int SlopeCell = 16;
     private const float SteepestNormal = .9925f;
@@ -178,6 +194,17 @@ internal sealed class SettlementBuilder
             Area(site.BuildArea.Minimum.X, site.BuildArea.Minimum.Z, site.BuildArea.Maximum.X, site.BuildArea.Maximum.Z, 20 * Meter);
         foreach (var deposit in _map.Resources)
             Area(deposit.Center.X - 60, deposit.Center.Z - 60, deposit.Center.X + 60, deposit.Center.Z + 60, 16 * Meter);
+        // Generated maps have none of these when their settlements are built.
+        foreach (var crossing in _map.Crossings)
+            Area(crossing.PassageBounds.Minimum.X, crossing.PassageBounds.Minimum.Z, crossing.PassageBounds.Maximum.X, crossing.PassageBounds.Maximum.Z, 60 * Meter);
+        foreach (var obstacle in _map.StaticNavigationObstacles)
+            Area(obstacle.Minimum.X, obstacle.Minimum.Z, obstacle.Maximum.X, obstacle.Maximum.Z, 20 * Meter);
+        foreach (var item in _map.WorldObjects)
+        {
+            if (item.Kind == WorldPresentationKind.Decal) continue;
+            float half = new Vector2(item.Scale.X, item.Scale.Z).Length() * .5f;
+            Area(item.Position.X - half, item.Position.Z - half, item.Position.X + half, item.Position.Z + half, Meter);
+        }
         var nodes = _map.RoadNodes.ToDictionary(n => n.Key, n => n.Position, StringComparer.Ordinal);
         foreach (var edge in _map.RoadEdges)
         {
@@ -194,6 +221,11 @@ internal sealed class SettlementBuilder
     private static List<RoadPoint[]> TraceRoads(BattlefieldDefinition map)
     {
         var positions = map.RoadNodes.ToDictionary(n => n.Key, n => (X: Millimeters(n.Position.X), Z: Millimeters(n.Position.Z)), StringComparer.Ordinal);
+        // Authored maps draw each link as one straight road between its nodes.
+        if (map.RoadEdges.Any(e => Length(positions[e.DestinationNodeKey].X - positions[e.SourceNodeKey].X,
+            positions[e.DestinationNodeKey].Z - positions[e.SourceNodeKey].Z) > LongestCellLink))
+            return [.. map.RoadEdges.Where(e => map.Crossings.All(c => c.LogisticsEdgeKey != e.Key))
+                .Select(e => Straight(positions[e.SourceNodeKey], positions[e.DestinationNodeKey]))];
         var neighbors = new SortedDictionary<string, SortedSet<string>>(StringComparer.Ordinal);
         foreach (string key in positions.Keys) neighbors.Add(key, new(StringComparer.Ordinal));
         foreach (var edge in map.RoadEdges)
@@ -222,6 +254,13 @@ internal sealed class SettlementBuilder
         return result;
 
         bool Use(string a, string b) => used.Add(string.CompareOrdinal(a, b) < 0 ? (a, b) : (b, a));
+    }
+
+    private static RoadPoint[] Straight((long X, long Z) start, (long X, long Z) end)
+    {
+        long x = end.X - start.X, z = end.Z - start.Z, count = Math.Max(1, Length(x, z) / (16 * Meter));
+        int step = SettlementFrame.Along(x, z);
+        return [.. Enumerable.Range(0, (int)count + 1).Select(i => new RoadPoint(start.X + x * i / count, start.Z + z * i / count, step))];
     }
 
     private static RoadPoint[] Smooth((long X, long Z)[] line)

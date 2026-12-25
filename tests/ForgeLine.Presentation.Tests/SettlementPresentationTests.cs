@@ -45,6 +45,20 @@ public sealed class SettlementPresentationTests
     }
 
     [Fact]
+    public void AuthoredMapsShowStreetsAndKeepPlantedTreesWithoutGroundDetail()
+    {
+        var composition = ScenarioRegistry.Default.Resolve(SettledBattlefields.SplitBasinKey);
+        var map = composition.Battlefield;
+        var roads = CrossingVisualLayout.Create(map, composition.CreateTerrain(map)).Roads;
+        Assert.All(map.Settlement.Streets, street => Assert.Contains(roads, r => r.Transform.Scale.X == street.WidthMeters));
+        var trees = map.Settlement.Objects.Count(o => SettlementCatalog.Models[o.Model].Role is SettlementRole.Tree or SettlementRole.Hedge);
+        int Kept(bool keepTrees) => SettlementDecoration.CreateChunks(map.Settlement, keepTrees).Values
+            .SelectMany(c => c.Instances).Count(i => ChunkDecorationChunk.IncludedAt(0, i));
+        Assert.NotEqual(0, trees);
+        Assert.Equal(Kept(false) + trees, Kept(true));
+    }
+
+    [Fact]
     public void StreetsAreDrawnLikeRoadsInTheirOwnWidth()
     {
         var map = Town.Value.Definition;
