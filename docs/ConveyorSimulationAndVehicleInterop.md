@@ -16,6 +16,9 @@ are recorded separately; an unreached required gate is not a pass.
 - [Activated building ports](#activated-building-ports)
 - [Trucks, stock policy and recovery](#trucks-stock-policy-and-recovery)
 - [Vehicle clearance and presentation](#vehicle-clearance-and-presentation)
+- [Conveyor reference scenes](#conveyor-reference-scenes)
+  - [Checked](#checked)
+  - [Not checked](#not-checked)
 - [Persistence and reconstruction](#persistence-and-reconstruction)
 - [Material accounting and production chains](#material-accounting-and-production-chains)
 - [Historical implementation evidence](#historical-implementation-evidence)
@@ -238,6 +241,32 @@ nominal capacity, measured utilization and local links within existing list boun
 Selecting or hovering an owned carrier adds a bounded box, output links and rate/
 buffer label from the snapshot. Headless match report schema 3 includes the same
 conveyor facts for all match participants for offline diagnosis.
+
+## Conveyor reference scenes
+
+Six reference scenes show conveyors from a real match on Central Divide (seed 2026, Gameplay profile, no computer players). Buildings, belts, repair and move orders go through the normal commands, and the shown states come from the running match. Only the depot stock and the damage are prepared. Name them in the `scenes` field of a reference capture request; `ConveyorReferenceSceneTests` checks their content without a graphics card.
+
+| Scene | Shows |
+| --- | --- |
+| `ConveyorModules` | Every module once, an end cap, and a raised crossing over another belt |
+| `ConveyorStates` | Flowing, congested, idle, blocked, disconnected, damaged, critical, destroyed and repaired belts |
+| `ConveyorUnpowered` | The same yard without a Power Plant |
+| `ConveyorTrafficCargoTruck`, `ConveyorTrafficSupplyTruck`, `ConveyorTrafficTank` | A vehicle on the start road, directly under a belt that spans the road |
+
+### Checked
+
+| Point | Result |
+| --- | --- |
+| All modules visible, on their feet and in place, close view | Passed: [modules](evidence/conveyors/modules.jpg) |
+| All ten states come from the match and reach the picture | Passed: [with power](evidence/conveyors/states.jpg), [without](evidence/conveyors/unpowered.jpg). A destroyed belt shows as a gap with two stumps; there is no debris on the ground. |
+| Cargo Truck, Supply Truck and Main Battle Tank follow the road under the belt without touching belt or feet | Passed with 4 m path cells: [tank](evidence/conveyors/tank-under-belt.jpg) |
+| The same drive with the 16 m path cells of a normal match | **Failed.** Vehicles drive around the whole line: [#524](https://github.com/DaveBeusing/Forgeline/issues/524) |
+
+The pictures were rendered in software at 1280×720, Medium quality, clear day.
+
+### Not checked
+
+Loading lanes in motion, placement previews on slopes and in full yards, brownout, fog of war, high interface scale, the tactical map, Low, High and Ultra quality, 1080p and 4K, reduced motion, and all of this on a real graphics card.
 
 ## Persistence and reconstruction
 

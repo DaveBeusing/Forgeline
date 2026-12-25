@@ -22,7 +22,10 @@ public sealed class ConveyorReferenceSceneTests
     [Fact]
     public void StatesComeFromTheRunningMatch()
     {
-        var states = Conveyors(Create(VisualReferenceSceneKind.ConveyorStates)).Select(feature => feature.State).ToHashSet();
+        var shown = Conveyors(Create(VisualReferenceSceneKind.ConveyorStates)).Select(feature => feature.State).ToArray();
+        // Two pieces were destroyed and one of them was repaired again.
+        Assert.Single(shown, "destroyed");
+        var states = shown.ToHashSet();
         string[] expected = ["flowing", "congested", "disconnected", "blocked", "idle_no_input", "damaged", "critical",
             "destroyed", "structural_intact"];
         Assert.Empty(expected.Except(states));
