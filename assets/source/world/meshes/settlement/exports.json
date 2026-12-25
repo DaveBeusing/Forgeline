@@ -1,0 +1,744 @@
+{
+  "house_cottage": {
+    "sizeMeters": [
+      10.14,
+      8.85,
+      9.347
+    ],
+    "centreMeters": [
+      0.0,
+      0.626
+    ],
+    "triangles": 164,
+    "coarseTriangles": 62,
+    "sha256": "f4d9649f0040f471a5112dd2e980912238f1df1e5caf8dbd676f8aae8de0fda9"
+  },
+  "house_farm": {
+    "sizeMeters": [
+      14.14,
+      9.45,
+      12.948
+    ],
+    "centreMeters": [
+      0.0,
+      1.926
+    ],
+    "triangles": 245,
+    "coarseTriangles": 121,
+    "sha256": "a986bc3acae2c005309d9370557f01fc0e549410f1f3f2fbc073416b4e33bd23"
+  },
+  "house_village": {
+    "sizeMeters": [
+      11.14,
+      12.15,
+      9.647
+    ],
+    "centreMeters": [
+      0.0,
+      0.277
+    ],
+    "triangles": 190,
+    "coarseTriangles": 106,
+    "sha256": "85597bf4cf6100467539d4f1221fe67478e420a961a630af0e45e5691a172de4"
+  },
+  "house_villa": {
+    "sizeMeters": [
+      13.0,
+      11.55,
+      12.3
+    ],
+    "centreMeters": [
+      0.0,
+      0.65
+    ],
+    "triangles": 202,
+    "coarseTriangles": 114,
+    "sha256": "5ef0475ff55e972b7df5fa16b3e9aeb5d8a628d4a2d0df868638d1b86b277926"
+  },
+  "house_log": {
+    "sizeMeters": [
+      9.14,
+      9.05,
+      8.851
+    ],
+    "centreMeters": [
+      0.0,
+      0.625
+    ],
+    "triangles": 164,
+    "coarseTriangles": 62,
+    "sha256": "cbd1eb5f52ebf536cbd4dac418b78fd411f5589a8b7ddf814740c7866c984949"
+  },
+  "house_blue": {
+    "sizeMeters": [
+      10.14,
+      10.05,
+      11.952
+    ],
+    "centreMeters": [
+      0.0,
+      1.424
+    ],
+    "triangles": 191,
+    "coarseTriangles": 95,
+    "sha256": "19e0b95ec191c342dcea5e843cc7f0ec3f3abf5e41209da5571cecb3ac914b61"
+  },
+  "house_row": {
+    "sizeMeters": [
+      19.14,
+      11.95,
+      9.645
+    ],
+    "centreMeters": [
+      0.0,
+      0.277
+    ],
+    "triangles": 292,
+    "coarseTriangles": 138,
+    "sha256": "1ce16c004e044824da66f0b0ca2477f614e7a023db0016d2e93124eb2d8fc67d"
+  },
+  "house_shell": {
+    "sizeMeters": [
+      10.0,
+      7.3,
+      8.0
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": 348,
+    "coarseTriangles": 204,
+    "sha256": "e1542fb387fa91c330c1c4b13fefff05ed5cc1928bcf9886dd35083a108eee55"
+  },
+  "house_shell_low": {
+    "sizeMeters": [
+      9.0,
+      4.4,
+      7.0
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": 282,
+    "coarseTriangles": 138,
+    "sha256": "94d22daacd692e4bb658affa80075273f3652cc7c1925f8d3231dd01325bec6e"
+  },
+  "apartment_long": {
+    "sizeMeters": [
+      48.2,
+      18.5,
+      13.9
+    ],
+    "centreMeters": [
+      0.0,
+      0.85
+    ],
+    "triangles": 1138,
+    "coarseTriangles": 646,
+    "sha256": "ca38584e0fb8b5c4ec570530ec5f6f9ae82126f06a0c2a187fcd16f31c2e646c"
+  },
+  "apartment_mid": {
+    "sizeMeters": [
+      30.2,
+      18.5,
+      13.9
+    ],
+    "centreMeters": [
+      0.0,
+      0.85
+    ],
+    "triangles": 756,
+    "coarseTriangles": 434,
+    "sha256": "812a271c3a3955225d1ee4575fe1b3f0cbd149230355da9d06552b070d15cc20"
+  },
+  "apartment_tower": {
+    "sizeMeters": [
+      21.2,
+      29.7,
+      16.9
+    ],
+    "centreMeters": [
+      0.0,
+      0.85
+    ],
+    "triangles": 980,
+    "coarseTriangles": 576,
+    "sha256": "9857cb3495daed952cc7a514bacda2ffcc513512a3d72f1662f72200cc8e1566"
+  },
+  "apartment_brick": {
+    "sizeMeters": [
+      27.2,
+      15.7,
+      13.9
+    ],
+    "centreMeters": [
+      0.0,
+      0.85
+    ],
+    "triangles": 600,
+    "coarseTriangles": 362,
+    "sha256": "4bb68580022d8246fcdaa45a79ed8eda34095e04ae53aa6fd1821050b5c7d5e4"
+  },
+  "apartment_hit": {
+    "sizeMeters": [
+      36.2,
+      16.8,
+      12.2
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": 864,
+    "coarseTriangles": 602,
+    "sha256": "dfad890f7d55c2870fdd511cb5255e8dbacede08cf14864a319b6893f3c887ec"
+  },
+  "shop_corner": {
+    "sizeMeters": [
+      15.24,
+      10.15,
+      13.55
+    ],
+    "centreMeters": [
+      0.0,
+      0.725
+    ],
+    "triangles": 250,
+    "coarseTriangles": 188,
+    "sha256": "237a4badb5896f52430f59db3c0b3f9eda411271d022b077ea8e6e2934ed3360"
+  },
+  "shop_long": {
+    "sizeMeters": [
+      24.24,
+      6.95,
+      13.55
+    ],
+    "centreMeters": [
+      0.0,
+      0.725
+    ],
+    "triangles": 284,
+    "coarseTriangles": 202,
+    "sha256": "4ba38c7f20e719ecd20952c252bee4d34e8fb79b9b0c65c6d11752c45d937976"
+  },
+  "shop_tall": {
+    "sizeMeters": [
+      12.24,
+      16.55,
+      13.55
+    ],
+    "centreMeters": [
+      0.0,
+      0.725
+    ],
+    "triangles": 294,
+    "coarseTriangles": 232,
+    "sha256": "57d75efac1d27f825511f5f0763da809f8584edb57ae07a17d89b3cffa3a3736"
+  },
+  "shop_plaster": {
+    "sizeMeters": [
+      18.24,
+      13.35,
+      13.55
+    ],
+    "centreMeters": [
+      0.0,
+      0.725
+    ],
+    "triangles": 314,
+    "coarseTriangles": 248,
+    "sha256": "179e07e76d0fd1a20a2326bd112b780db85c734ae0c80843ffb9ce194ae1fe2e"
+  },
+  "office": {
+    "sizeMeters": [
+      24.3,
+      24.7,
+      18.3
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": 686,
+    "coarseTriangles": 326,
+    "sha256": "be08e166a27b73863e0b7b7ed471fe35d2ded1168f32afb4d279a1862049328f"
+  },
+  "hall_works": {
+    "sizeMeters": [
+      44.94,
+      13.3,
+      22.224
+    ],
+    "centreMeters": [
+      0.0,
+      0.688
+    ],
+    "triangles": 438,
+    "coarseTriangles": 312,
+    "sha256": "63de777242a5b9ce1417ce7ef4e1a80f862269068349b697bdc56f2879f33380"
+  },
+  "hall_store": {
+    "sizeMeters": [
+      32.94,
+      10.8,
+      20.219
+    ],
+    "centreMeters": [
+      0.0,
+      0.69
+    ],
+    "triangles": 314,
+    "coarseTriangles": 204,
+    "sha256": "ce2173bddd85b9e4f1b15111d1ad5348b44d9f466d5f6d592387172537e32c39"
+  },
+  "hall_saw": {
+    "sizeMeters": [
+      40.0,
+      10.5,
+      24.0
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": 372,
+    "coarseTriangles": 332,
+    "sha256": "3a2db468009784795a106216154ebecd0d3a0a0287be51b8a7255776c8647467"
+  },
+  "hall_hit": {
+    "sizeMeters": [
+      40.12,
+      11.114,
+      18.076
+    ],
+    "centreMeters": [
+      -0.06,
+      0.0
+    ],
+    "triangles": 674,
+    "coarseTriangles": 406,
+    "sha256": "4f5db16d69e2c14ec5d7d683277bedf5eeb7ada337d5902ba43e70503e6ce876"
+  },
+  "barn_red": {
+    "sizeMeters": [
+      19.34,
+      10.23,
+      12.29
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": 140,
+    "coarseTriangles": 88,
+    "sha256": "cfaea33462ffad3bfaf7dfacf65455f74cecabf6aa07dcfe95ce6e600e81aef5"
+  },
+  "barn_dark": {
+    "sizeMeters": [
+      25.34,
+      9.03,
+      11.287
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": 158,
+    "coarseTriangles": 106,
+    "sha256": "6ecdaf1eac5d431670811a6f5a726eb77d96510894b3232fc1fea1f63350231c"
+  },
+  "shed_wood": {
+    "sizeMeters": [
+      5.5,
+      4.26,
+      4.5
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": 26,
+    "coarseTriangles": 26,
+    "sha256": "97dfa5332d7789657dc5e89cb135eab81a1aab124fc1983bd475765efd5e370f"
+  },
+  "garage_row": {
+    "sizeMeters": [
+      18.5,
+      4.26,
+      6.5
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": 88,
+    "coarseTriangles": 88,
+    "sha256": "276cd847ac03981b62619cb7b70e69e4ca81bb6c501ee31941e48877bd4c2cea"
+  },
+  "church": {
+    "sizeMeters": [
+      26.87,
+      29.5,
+      12.094
+    ],
+    "centreMeters": [
+      -0.135,
+      0.0
+    ],
+    "triangles": 304,
+    "coarseTriangles": 254,
+    "sha256": "e910a47210cf9c195ae9d3e9e976ec691ad247df0e69918498775ba909c92c0e"
+  },
+  "silo": {
+    "sizeMeters": [
+      13.0,
+      17.3,
+      6.2
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": 402,
+    "coarseTriangles": 128,
+    "sha256": "5330eb52e787569eeec54bb9cfafcaf49b5521879ad39a2899642d6d573c0404"
+  },
+  "water_tower": {
+    "sizeMeters": [
+      8.8,
+      30.5,
+      8.8
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": 304,
+    "coarseTriangles": 114,
+    "sha256": "7032702cdc6e139c12ef83478bd5fde54360eba5aa7e57a290e26cdb094cd307"
+  },
+  "smokestack": {
+    "sizeMeters": [
+      6.0,
+      37.5,
+      6.0
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": 384,
+    "coarseTriangles": 97,
+    "sha256": "0393a395fe475b157bda4fada8284e66927bbebf78a15241256973bc40c9f4a7"
+  },
+  "tank": {
+    "sizeMeters": [
+      14.5,
+      9.5,
+      12.1
+    ],
+    "centreMeters": [
+      -0.75,
+      0.0
+    ],
+    "triangles": 170,
+    "coarseTriangles": 55,
+    "sha256": "22bbb3affe5074a5031a99c13c3c58cec6c5f302c7f980dd28b72cc3b3964a5a"
+  },
+  "car_sedan": {
+    "sizeMeters": [
+      1.916,
+      1.49,
+      4.56
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": 184,
+    "coarseTriangles": 62,
+    "sha256": "32c07b409b138d77d2e9602c56584199d32ac1568dfa4d00f01ddebe793869e9"
+  },
+  "car_hatch": {
+    "sizeMeters": [
+      1.821,
+      1.489,
+      3.96
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": 184,
+    "coarseTriangles": 62,
+    "sha256": "0c2da8743930400e7ec9220b0ba41f7b9dcab667cc513fcfd0063edee4ef0a39"
+  },
+  "car_wagon": {
+    "sizeMeters": [
+      1.928,
+      1.49,
+      4.76
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": 184,
+    "coarseTriangles": 62,
+    "sha256": "29c000fbc55647df251846ed52fcf345d3c4700435ad4e3055de6b66105ef3b8"
+  },
+  "car_burnt": {
+    "sizeMeters": [
+      1.915,
+      1.291,
+      4.5
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": 144,
+    "coarseTriangles": 62,
+    "sha256": "664501e2b915428b407a81dc2ba094826874f74bb208a761013f1af1e728c48d"
+  },
+  "van": {
+    "sizeMeters": [
+      2.112,
+      2.25,
+      5.46
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": 194,
+    "coarseTriangles": 72,
+    "sha256": "8e50cf025576de561a13481e6f69d6f80256e76ffd7bc4e2ef6e7b30d40aed70"
+  },
+  "lorry": {
+    "sizeMeters": [
+      2.5,
+      3.1,
+      8.06
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": 244,
+    "coarseTriangles": 92,
+    "sha256": "5d5dadccf8bb7c088f1160b77abe3682c796225b24159878bd1c5a9647a0cd00"
+  },
+  "bus": {
+    "sizeMeters": [
+      2.6,
+      2.958,
+      11.06
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": 184,
+    "coarseTriangles": 62,
+    "sha256": "285a5d5e4d59c40ef561dd5202c724df39625f8d8264fbf22e51297770617ca0"
+  },
+  "container": {
+    "sizeMeters": [
+      2.44,
+      2.55,
+      6.06
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": 22,
+    "coarseTriangles": 18,
+    "sha256": "811690dd62d516aa811c8b01fe8b4c957768b45842ad4ac67cdf9d6799074d91"
+  },
+  "power_pole": {
+    "sizeMeters": [
+      2.3,
+      8.6,
+      0.32
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": 76,
+    "coarseTriangles": 28,
+    "sha256": "d3092c23c422e8db90106bcb1e5c9beccc60ed0d211a70329adb37fe53b73a98"
+  },
+  "street_lamp": {
+    "sizeMeters": [
+      0.32,
+      7.25,
+      2.22
+    ],
+    "centreMeters": [
+      0.0,
+      0.99
+    ],
+    "triangles": 34,
+    "coarseTriangles": 30,
+    "sha256": "1f3514a7b88e3e364f622ac0b01bde00ee53276d0c37ee25fafb5f2ad6f661b4"
+  },
+  "fence_timber": {
+    "sizeMeters": [
+      6.0,
+      1.355,
+      0.17
+    ],
+    "centreMeters": [
+      0.0,
+      0.025
+    ],
+    "triangles": 246,
+    "coarseTriangles": 66,
+    "sha256": "2f7a194efc1424532b5bb001332e73bc81ff9b9098febeac3b0f5819ddfd26d4"
+  },
+  "fence_concrete": {
+    "sizeMeters": [
+      6.24,
+      2.4,
+      0.4
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": 62,
+    "coarseTriangles": 42,
+    "sha256": "f5e460d13d11d317d2d11c05e14544ec66053ed1757fb62471fa5d691eca0769"
+  },
+  "fence_stone": {
+    "sizeMeters": [
+      6.24,
+      1.3,
+      0.4
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": 62,
+    "coarseTriangles": 42,
+    "sha256": "9bfef03eaf0470c1a5a8233404a92646b6f9e175687fb18f18355cdd165c6dd5"
+  },
+  "hedge": {
+    "sizeMeters": [
+      1.854,
+      2.052,
+      7.649
+    ],
+    "centreMeters": [
+      0.025,
+      -0.097
+    ],
+    "triangles": 258,
+    "coarseTriangles": 74,
+    "sha256": "3f3a7a43cfac87db7cb6c12b264e301ea800926021376926a04c2e84a027870a"
+  },
+  "hay_bale": {
+    "sizeMeters": [
+      1.24,
+      1.5,
+      1.5
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": 46,
+    "coarseTriangles": 26,
+    "sha256": "98af7783aa5247d0601c088c0de18706cb551641fc92580bccaa2f82196776c7"
+  },
+  "field_wheat": {
+    "sizeMeters": [
+      7.968,
+      0.85,
+      8.0
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": 112,
+    "coarseTriangles": 52,
+    "sha256": "70a61303b9b8e4b21f2ff5a61a31f4ae0557b041560a5b52e676cbf9d1ff1e48"
+  },
+  "field_crop": {
+    "sizeMeters": [
+      7.587,
+      0.5,
+      8.0
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": 134,
+    "coarseTriangles": 62,
+    "sha256": "e645c57d7695ce803a9f22c500ee7152d3942a68c321fc8cc927f78aed009485"
+  },
+  "field_furrow": {
+    "sizeMeters": [
+      8.033,
+      0.24,
+      8.0
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": 98,
+    "coarseTriangles": 62,
+    "sha256": "05d9bb1ab3e971fa244ebe53eac5e6bbd6fa816bb9409709f5138fe7c64ac810"
+  },
+  "tree_autumn": {
+    "sizeMeters": [
+      9.07,
+      10.653,
+      9.77
+    ],
+    "centreMeters": [
+      0.306,
+      0.258
+    ],
+    "triangles": 548,
+    "coarseTriangles": 202,
+    "sha256": "e50e3f94908edd2cd418897be548515a7f1548e3521da08d776c3134dd1fbe54"
+  },
+  "tree_summer": {
+    "sizeMeters": [
+      10.804,
+      11.558,
+      11.428
+    ],
+    "centreMeters": [
+      -0.049,
+      -0.037
+    ],
+    "triangles": 548,
+    "coarseTriangles": 202,
+    "sha256": "e4363244f0a2a73e07c25688d320262e9945c387a144f62ee3cce4ce5ccf87a1"
+  },
+  "tree_poplar": {
+    "sizeMeters": [
+      3.58,
+      17.68,
+      3.255
+    ],
+    "centreMeters": [
+      -0.067,
+      -0.06
+    ],
+    "triangles": 270,
+    "coarseTriangles": 118,
+    "sha256": "7052bfa73b276703d4ce8a58c010e4299a2e18eb6523ec69fcdfdafe4f557560"
+  }
+}

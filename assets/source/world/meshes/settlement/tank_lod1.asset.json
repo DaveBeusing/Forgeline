@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.tank_lod1",
+  "type": "mesh",
+  "source": "tank_lod1.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

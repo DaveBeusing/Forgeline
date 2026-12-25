@@ -1,0 +1,15 @@
+{
+  "id": "mesh.world.settlement.lorry",
+  "type": "mesh",
+  "source": "lorry.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.lorry_lod1",
+      "maxDistance": 200
+    }
+  ]
+}

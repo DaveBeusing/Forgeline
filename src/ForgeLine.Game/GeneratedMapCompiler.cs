@@ -43,7 +43,7 @@ public static class GeneratedMapCompiler
         var result = ProceduralStrategicLayoutGenerator.Generate(terrain, grid, cancellationToken: cancellationToken);
         if (result.Layout is not { } layout)
             throw new InvalidDataException("Generated map qualification failed: " + string.Join("; ", result.Attempts.Select(a => a.Code + ": " + a.Message)));
-        var map = WithTacticalAreas(layout.Definition);
+        var (map, qualified) = Settle(WithTacticalAreas(layout.Definition), terrain, recipe, cancellationToken);
 
         byte[] geographyBytes = Serialize(new
         {
@@ -64,7 +64,12 @@ public static class GeneratedMapCompiler
             ContentSha256 = contentSha, Geography = geographyBlob, Terrain = terrainBlob,
             LayoutSha256 = layout.Fingerprint.Sha256
         }));
-        var clearance = new BattlefieldScatterClearance(map, layout.Reservations);
+        IScatterClearance clearance = new BattlefieldScatterClearance(map, layout.Reservations);
+        if (recipe.SettlementProfileId is not null)
+        {
+            gameplay = Hash(Serialize(new { Base = gameplay, recipe.SettlementProfileId, SettlementSha256 = map.Settlement.Sha256 }));
+            clearance = new SettlementScatterClearance(clearance, map.Settlement);
+        }
         var scatter = new EnvironmentScatterGenerator(grid,
             EnvironmentScatterProfile.Temperate(recipe.ScatterDensityPermille, recipe.MaximumScatterInstances), biomes, clearance);
         using var decorationHash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
@@ -83,15 +88,50 @@ public static class GeneratedMapCompiler
             recipe.ScatterDensityPermille, recipe.MaximumScatterInstances,
             AssetSha256 = assetSha256, BiomeSha256 = biomeSha, DecorationSha256 = decorationSha
         }));
-        // The complete gameplay geography passes the same gates after all generation stages.
+        var manifest = new GeneratedMapManifest(1, recipe, assetSha256, contentSha, gameplay, visual,
+            biomeSha, decorationSha, instances, geographyBlob, terrainBlob);
+        return new(manifest, map, terrain, biomes, clearance, geographyBytes, terrainBytes, qualified.Geography, qualified.Audit);
+    }
+
+    private sealed record Qualification(BattlefieldOperationalGeographyReport Geography, StrategicMapAuditReport Audit);
+
+    // The complete gameplay geography passes the same gates after all generation stages.
+    private static Qualification Qualify(BattlefieldDefinition map, TerrainWorld terrain, CancellationToken cancellationToken)
+    {
         BattlefieldValidator.ValidateDefinition(map);
         var geography = BattlefieldOperationalGeographyValidator.Validate(map, terrain);
         var audit = StrategicMapAudit.Analyze(map, terrain, cancellationToken: cancellationToken);
         if (audit.ErrorCount != 0 || audit.WarningCount != 0)
-            throw new InvalidDataException("Generated map failed the complete strategic audit.");
-        var manifest = new GeneratedMapManifest(1, recipe, assetSha256, contentSha, gameplay, visual,
-            biomeSha, decorationSha, instances, geographyBlob, terrainBlob);
-        return new(manifest, map, terrain, biomes, clearance, geographyBytes, terrainBytes, geography, audit);
+            throw new InvalidDataException("Generated map failed the complete strategic audit: " +
+                audit.Diagnostics.First(d => d.Severity is "Error" or "Warning").Id);
+        return new(geography, audit);
+    }
+
+    private static (BattlefieldDefinition Map, Qualification Qualified) Settle(BattlefieldDefinition map, TerrainWorld terrain,
+        GeneratedMapRecipe recipe, CancellationToken cancellationToken)
+    {
+        if (recipe.SettlementProfileId is not { } profile) return (map, Qualify(map, terrain, cancellationToken));
+        for (int attempt = 0; ; attempt++)
+        {
+            var plan = SettlementGenerator.Generate(map, terrain, recipe.Terrain.Generation, profile, attempt, cancellationToken);
+            var settled = WithSettlement(map, plan);
+            try { return (settled, Qualify(settled, terrain, cancellationToken)); }
+            // Buildings can make one side's routes much longer. Other places usually do not.
+            catch (Exception error) when (attempt + 1 < SettlementGenerator.MaximumAttempts && error is InvalidDataException or InvalidOperationException) { }
+        }
+    }
+
+    private static BattlefieldDefinition WithSettlement(BattlefieldDefinition map, SettlementPlan plan)
+    {
+        // Infantry finds cover between houses. Farms are too small for an area of their own.
+        var cover = plan.Places.Where(place => place.Kind != SettlementKind.Farm)
+            .Take(TacticalAreaSet.MaximumAreas - map.TacticalAreas.Areas.Count)
+            .Select((place, index) => new TacticalAreaDefinition(FormattableString.Invariant($"cover.settlement.{index:00}"),
+                place.Kind + " cover", place.Bounds, .85, false));
+        return new(map.Metadata, map.Starts.ToArray(), map.Resources.ToArray(), [], map.Sites.ToArray(),
+            map.RoadNodes.ToArray(), map.RoadEdges.ToArray(), map.Crossings.ToArray(), map.Objectives.ToArray(),
+            [.. map.StaticNavigationObstacles, .. plan.Obstacles], map.TerrainVisual)
+        { MapRevision = map.MapRevision, TacticalAreas = new([.. map.TacticalAreas.Areas, .. cover]), Settlement = plan };
     }
 
     private static BattlefieldDefinition WithTacticalAreas(BattlefieldDefinition map)
@@ -109,7 +149,7 @@ public static class GeneratedMapCompiler
         map.RoadNodes.ToArray(), map.RoadEdges.ToArray(), map.Crossings.ToArray(), map.Objectives.ToArray(),
         map.StaticNavigationObstacles.ToArray(), map.TerrainVisual with
         { ProfileId = "terrain.biome.v1", MaterialAssetIds = CentralDivideBattlefield.Create().TerrainVisual.MaterialAssetIds.ToArray() })
-        { MapRevision = map.MapRevision, TacticalAreas = areas ?? map.TacticalAreas };
+        { MapRevision = map.MapRevision, TacticalAreas = areas ?? map.TacticalAreas, Settlement = map.Settlement };
 
     private static byte[] EncodeTerrain(TerrainWorld terrain)
     {

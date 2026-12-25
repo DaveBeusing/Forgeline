@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.fence_stone_lod1",
+  "type": "mesh",
+  "source": "fence_stone_lod1.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

@@ -35,7 +35,7 @@ public sealed partial class SimpleInstanceRenderer
         string result = high;
         if (reduced && _decorationCatalog is not null && _decorationCatalog.TryGet(AssetId.Parse(high), out var record))
             result = record!.Lods.Where(l => l.Level > 0).OrderBy(l => l.Level).Select(l => l.AssetId).FirstOrDefault() ?? high;
-        if (_decorationMeshes.Count == 128) throw new InvalidOperationException("Decoration LOD binding budget exceeded.");
+        if (_decorationMeshes.Count == 2 * ChunkDecorationSnapshot.MaximumAssets) throw new InvalidOperationException("Decoration LOD binding budget exceeded.");
         _decorationMeshes.Add((high, reduced), result);
         return result;
     }
@@ -48,7 +48,7 @@ public sealed partial class SimpleInstanceRenderer
         if (!_decorationCatalog.TryGet(mesh, out var record) || record!.Bounds is not { IsValid: true } box)
             throw new InvalidOperationException("Decoration requires valid compiled mesh bounds for every admitted LOD.");
         normalization = NormalizeDecorationBounds(box, decoration.PivotHeight);
-        if (_decorationNormalizations.Count == 128) throw new InvalidOperationException("Decoration normalization budget exceeded.");
+        if (_decorationNormalizations.Count == 2 * ChunkDecorationSnapshot.MaximumAssets) throw new InvalidOperationException("Decoration normalization budget exceeded.");
         _decorationNormalizations.Add((mesh, decoration.PivotHeight), normalization);
         return normalization;
     }

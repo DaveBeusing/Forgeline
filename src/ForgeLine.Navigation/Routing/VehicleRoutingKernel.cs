@@ -410,6 +410,7 @@ public sealed class VehicleRoutingKernel : INavigationSearchKernel<VehicleRoutin
             _state.SweepMaximum = new(MathF.Max(from.X, to.X) + radius, MathF.Max(from.Z, to.Z) + radius);
             _state.CellsChecked = false; _state.Obstacle = 0;
         }
+        private const int ManyObstacles = 256, ObstaclesPerStep = 64;
         private bool InspectClearance(out bool complete)
         {
             complete = false;
@@ -428,12 +429,18 @@ public sealed class VehicleRoutingKernel : INavigationSearchKernel<VehicleRoutin
             }
             if (_state.Obstacle < _grid.StaticObstacles.Count)
             {
-                var obstacle = _grid.StaticObstacles[_state.Obstacle++];
+                // Maps with villages and towns have hundreds of obstacles. One step then checks several of them.
+                int end = _grid.StaticObstacles.Count > ManyObstacles
+                    ? Math.Min(_state.Obstacle + ObstaclesPerStep, _grid.StaticObstacles.Count) : _state.Obstacle + 1;
                 float padding = _grid.Settings.StaticObstacleClearanceMeters;
-                if (obstacle.Maximum.X + padding >= _state.SweepMinimum.X && obstacle.Minimum.X - padding <= _state.SweepMaximum.X &&
-                    obstacle.Maximum.Z + padding >= _state.SweepMinimum.Y && obstacle.Minimum.Z - padding <= _state.SweepMaximum.Y &&
-                    !IsDepartureFrom(obstacle, padding))
-                    return false;
+                while (_state.Obstacle < end)
+                {
+                    var obstacle = _grid.StaticObstacles[_state.Obstacle++];
+                    if (obstacle.Maximum.X + padding >= _state.SweepMinimum.X && obstacle.Minimum.X - padding <= _state.SweepMaximum.X &&
+                        obstacle.Maximum.Z + padding >= _state.SweepMinimum.Y && obstacle.Minimum.Z - padding <= _state.SweepMaximum.Y &&
+                        !IsDepartureFrom(obstacle, padding))
+                        return false;
+                }
                 return true;
             }
             if (_state.Obstacle < _grid.StaticObstacles.Count + _grid.Posts.Count)

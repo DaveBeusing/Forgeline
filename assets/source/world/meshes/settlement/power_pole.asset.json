@@ -1,0 +1,15 @@
+{
+  "id": "mesh.world.settlement.power_pole",
+  "type": "mesh",
+  "source": "power_pole.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.power_pole_lod1",
+      "maxDistance": 300
+    }
+  ]
+}

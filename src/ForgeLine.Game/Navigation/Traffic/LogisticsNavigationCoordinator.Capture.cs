@@ -105,6 +105,7 @@ internal sealed partial class LogisticsNavigationCoordinator
         bool complete = !_authoredOverflow && _legacyComplete;
         int consumed = 0;
         float maximumSpeed = 0;
+        _nearbyAuthored?.Clear();
         var bounds = snapshot.WorldBounds;
         var coverage = new AxisAlignedBounds(new(bounds.Minimum.X, bounds.Minimum.Y - 1024, bounds.Minimum.Z),
             new(bounds.Maximum.X, bounds.Maximum.Y + 1024, bounds.Maximum.Z));
@@ -119,13 +120,19 @@ internal sealed partial class LogisticsNavigationCoordinator
             if (!NavigationMotionCapture.TryCaptureBody(context.Entities, presence.CreateEntry(entity, transform), out var body))
             { complete = false; continue; }
             bodies.Add(body);
-            if (context.Entities.TryGetComponent(entity, out GroundMovement movement)) maximumSpeed = MathF.Max(maximumSpeed, movement.MaximumSpeed);
+            if (context.Entities.TryGetComponent(entity, out GroundMovement movement))
+            {
+                maximumSpeed = MathF.Max(maximumSpeed, movement.MaximumSpeed);
+                _nearbyAuthored?.Add(transform.Position);
+            }
             maximumSpeed = MathF.Max(maximumSpeed, body.Velocity.Length());
         }
-        for (int i = 0; i < _authored.Length; i++)
+        var nearby = _nearbyAuthored?.Collect();
+        for (int n = 0; n < (nearby?.Count ?? _authored.Length); n++)
         {
             if (!NavigationMotionCapture.Spend(allowance, ref consumed) || bodies.Count == MaximumBodies)
             { complete = false; break; }
+            int i = nearby?[n] ?? n;
             var authored = _authored[i];
             float clearance = snapshot.Grid.Settings.StaticObstacleClearanceMeters;
             var body = new NavigationCollisionBody(new(NavigationObstacleSource.AuthoredGeometry, (ulong)i + 1, snapshot.Revision.Geometry.Value),
@@ -164,7 +171,9 @@ internal sealed partial class LogisticsNavigationCoordinator
             Vector3 projected = Vector3.Abs(Vector3.Transform(Vector3.UnitX, body.Pose.Rotation)) * body.HalfExtents.X +
                 Vector3.Abs(Vector3.Transform(Vector3.UnitY, body.Pose.Rotation)) * body.HalfExtents.Y +
                 Vector3.Abs(Vector3.Transform(Vector3.UnitZ, body.Pose.Rotation)) * body.HalfExtents.Z;
-            float reach = new Vector2(projected.X, projected.Z).Length() + incoming;
+            // A building never drives toward the vehicle. Counting it as incoming would fill the frame inside a town.
+            bool standing = _nearbyAuthored is not null && body.Identity.Source == NavigationObstacleSource.AuthoredGeometry;
+            float reach = new Vector2(projected.X, projected.Z).Length() + (standing ? 0 : incoming);
             if (body.Pose.Position.X + reach < coverage.Minimum.X || body.Pose.Position.X - reach > coverage.Maximum.X ||
                 body.Pose.Position.Z + reach < coverage.Minimum.Z || body.Pose.Position.Z - reach > coverage.Maximum.Z) continue;
             if (bodies.Count == MaximumLocalBodies) { complete = false; break; }

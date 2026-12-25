@@ -1,4 +1,5 @@
 using System.Numerics;
+using ForgeLine.Game;
 using ForgeLine.World;
 
 namespace ForgeLine.Presentation;
@@ -17,7 +18,7 @@ public sealed class ChunkDecorationProvider(ChunkDecorationSnapshot snapshot) : 
 
 public sealed class ChunkDecorationSnapshot
 {
-    public const int MaximumChunks = 4096, MaximumInstances = 1_000_000, MaximumAssets = 64;
+    public const int MaximumChunks = 4096, MaximumInstances = 1_000_000, MaximumAssets = 128;
     internal readonly ChunkDecorationChunk[] Chunks;
     public int ChunkCount => Chunks.Length;
     public int InstanceCount { get; }
@@ -26,25 +27,33 @@ public sealed class ChunkDecorationSnapshot
     public float FadeEndMeters { get; init; }
     public long CompactInstanceBytes => (long)InstanceCount * 28;
 
-    public ChunkDecorationSnapshot(IEnumerable<EnvironmentScatterChunk> chunks)
+    /// <param name="chunks">Wild plants and rocks.</param>
+    /// <param name="settlement">Buildings, vehicles, fields and planted trees of the same map.</param>
+    public ChunkDecorationSnapshot(IEnumerable<EnvironmentScatterChunk> chunks, SettlementPlan? settlement = null)
     {
         ArgumentNullException.ThrowIfNull(chunks);
         var copied = new List<ChunkDecorationChunk>();
         var coordinates = new HashSet<ChunkCoordinate>();
         var identities = new HashSet<ulong>();
         var assets = new HashSet<string>(StringComparer.Ordinal);
+        var built = SettlementDecoration.CreateChunks(settlement ?? SettlementPlan.Empty);
         foreach (var chunk in chunks)
         {
             ArgumentNullException.ThrowIfNull(chunk);
             if (copied.Count == MaximumChunks || !coordinates.Add(chunk.Coordinate))
                 throw new ArgumentException("Decoration chunk budget or unique ownership violated.", nameof(chunks));
-            if ((long)InstanceCount + chunk.Instances.Length > MaximumInstances)
-                throw new ArgumentException("Decoration instance budget exceeded.", nameof(chunks));
             ScatterSpecies[] species = chunk.Profile.Species.ToArray();
+            ScatterInstance[] instances = chunk.Instances.ToArray();
+            if (built.TryGetValue(chunk.Coordinate, out var settled))
+            {
+                instances = [.. instances, .. settled.Instances.Select(i => i with { SpeciesIndex = (ushort)(i.SpeciesIndex + species.Length) })];
+                species = [.. species, .. settled.Species];
+            }
+            if ((long)InstanceCount + instances.Length > MaximumInstances)
+                throw new ArgumentException("Decoration instance budget exceeded.", nameof(chunks));
             foreach (var item in species)
                 if (assets.Add(item.AssetId) && assets.Count > MaximumAssets)
-                    throw new ArgumentException("Decoration asset palette exceeds 64 entries.", nameof(chunks));
-            ScatterInstance[] instances = chunk.Instances.ToArray();
+                    throw new ArgumentException("Decoration asset palette exceeds its budget.", nameof(chunks));
             Array.Sort(instances, (a, b) => a.StableId.CompareTo(b.StableId));
             foreach (var item in instances)
                 if (!identities.Add(item.StableId))
@@ -88,7 +97,7 @@ internal sealed class ChunkDecorationChunk
     private readonly int[] _levelCounts = new int[DetailLevels + 1];
     internal int Count(int level) => _levelCounts[level];
     internal static int DetailLevel(float share) => (int)MathF.Ceiling(share * DetailLevels);
-    internal static bool IncludedAt(int level, in ScatterInstance item) => level == DetailLevels ||
+    internal static bool IncludedAt(int level, in ScatterInstance item) => level == DetailLevels || item.Classification == ScatterClassification.Landmark ||
         RtsOverviewDetail.SceneryScale(level / (float)DetailLevels, VegetationRenderSettings.Rank(item.StableId)) > 0;
 
     internal ChunkDecorationChunk(ChunkCoordinate coordinate, ScatterSpecies[] species, ScatterInstance[] instances)
@@ -118,7 +127,8 @@ internal sealed class ChunkDecorationChunk
     }
 }
 
-public readonly record struct DecorationRenderMetadata(ulong StableId, string? MeshAssetId, float PivotHeight, float Tint)
+/// <param name="IsLandmark">Keeps its full size while the overview thins out plants and small objects.</param>
+public readonly record struct DecorationRenderMetadata(ulong StableId, string? MeshAssetId, float PivotHeight, float Tint, bool IsLandmark = false)
 {
     public bool IsSpecified => MeshAssetId is not null;
 }

@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.apartment_tower_lod1",
+  "type": "mesh",
+  "source": "apartment_tower_lod1.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

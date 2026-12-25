@@ -1,0 +1,15 @@
+{
+  "id": "mesh.world.settlement.fence_timber",
+  "type": "mesh",
+  "source": "fence_timber.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.fence_timber_lod1",
+      "maxDistance": 160
+    }
+  ]
+}

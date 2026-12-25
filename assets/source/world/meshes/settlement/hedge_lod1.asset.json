@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.hedge_lod1",
+  "type": "mesh",
+  "source": "hedge_lod1.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

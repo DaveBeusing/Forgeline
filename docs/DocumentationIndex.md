@@ -135,6 +135,7 @@ This catalog links **all 410 Markdown documents** in the repository. Choose a to
 | [Central Divide modular environment kit](ModularEnvironmentKit.md) | Guide / contract | `docs/ModularEnvironmentKit.md` |
 | [Navigation and Movement Quality](NavigationMovementQuality.md) | Guide / contract | `docs/NavigationMovementQuality.md` |
 | [Procedural map qualification](ProceduralMapQualification.md) | Qualification / record | `docs/ProceduralMapQualification.md` |
+| [Procedural settlements](ProceduralSettlements.md) | Guide / contract | `docs/ProceduralSettlements.md` |
 | [Procedural strategic geography](ProceduralStrategicGeography.md) | Guide / contract | `docs/ProceduralStrategicGeography.md` |
 | [Seeded terrain landforms](ProceduralTerrain.md) | Guide / contract | `docs/ProceduralTerrain.md` |
 | [Seeded skirmish selection](SeededSkirmishSelection.md) | Guide / contract | `docs/SeededSkirmishSelection.md` |

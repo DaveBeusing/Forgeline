@@ -1,0 +1,15 @@
+{
+  "id": "mesh.world.settlement.apartment_tower",
+  "type": "mesh",
+  "source": "apartment_tower.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.apartment_tower_lod1",
+      "maxDistance": 420
+    }
+  ]
+}

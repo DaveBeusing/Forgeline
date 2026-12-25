@@ -1,0 +1,15 @@
+{
+  "id": "mesh.world.settlement.house_cottage",
+  "type": "mesh",
+  "source": "house_cottage.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.house_cottage_lod1",
+      "maxDistance": 260
+    }
+  ]
+}

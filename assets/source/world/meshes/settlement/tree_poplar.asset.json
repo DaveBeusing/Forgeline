@@ -1,0 +1,15 @@
+{
+  "id": "mesh.world.settlement.tree_poplar",
+  "type": "mesh",
+  "source": "tree_poplar.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.tree_poplar_lod1",
+      "maxDistance": 220
+    }
+  ]
+}

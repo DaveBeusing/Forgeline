@@ -1,0 +1,15 @@
+{
+  "id": "mesh.world.settlement.car_burnt",
+  "type": "mesh",
+  "source": "car_burnt.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.car_burnt_lod1",
+      "maxDistance": 160
+    }
+  ]
+}

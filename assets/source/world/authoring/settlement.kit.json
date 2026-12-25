@@ -1,0 +1,683 @@
+{
+  "version": 1,
+  "models": {
+    "house_cottage": {
+      "form": "house",
+      "seed": 1,
+      "width": 9,
+      "depth": 7,
+      "storeys": 1,
+      "wall": "plaster_cream",
+      "roof": "roof_tile_red",
+      "rise": 3.2,
+      "chimney": 0.4,
+      "porch": true
+    },
+    "house_farm": {
+      "form": "house",
+      "seed": 2,
+      "width": 13,
+      "depth": 8,
+      "storeys": 1,
+      "wall": "brick_red",
+      "roof": "roof_tile_brown",
+      "rise": 3.8,
+      "chimney": -0.5,
+      "dormers": [
+        -3,
+        3
+      ],
+      "wing": [
+        5,
+        4
+      ],
+      "wing_rise": 2,
+      "wing_right": false,
+      "step": 2
+    },
+    "house_village": {
+      "form": "house",
+      "seed": 3,
+      "width": 10,
+      "depth": 8,
+      "storeys": 2,
+      "wall": "plaster_white",
+      "roof": "roof_slate",
+      "rise": 3.6,
+      "chimney": 0.5
+    },
+    "house_villa": {
+      "form": "house",
+      "seed": 4,
+      "width": 12,
+      "depth": 10,
+      "storeys": 2,
+      "wall": "plaster_ochre",
+      "roof": "roof_tile_red",
+      "rise": 3,
+      "hip": 4.5,
+      "chimney": 0.1,
+      "porch": true
+    },
+    "house_log": {
+      "form": "house",
+      "seed": 5,
+      "width": 8,
+      "depth": 6.5,
+      "storeys": 1,
+      "wall": "wood_dark",
+      "roof": "roof_sheet_rust",
+      "rise": 3.4,
+      "chimney": -0.3,
+      "porch": true
+    },
+    "house_blue": {
+      "form": "house",
+      "seed": 6,
+      "width": 9,
+      "depth": 8,
+      "storeys": 1,
+      "wall": "plaster_blue",
+      "roof": "roof_slate",
+      "rise": 4.4,
+      "chimney": 0.45,
+      "dormers": [
+        0
+      ],
+      "wing": [
+        4,
+        3
+      ],
+      "wing_rise": 1.8
+    },
+    "house_row": {
+      "form": "house",
+      "seed": 7,
+      "width": 18,
+      "depth": 8,
+      "storeys": 2,
+      "wall": "brick_yellow",
+      "roof": "roof_tile_brown",
+      "rise": 3.4,
+      "chimney": 0,
+      "dormers": [
+        -6,
+        0,
+        6
+      ]
+    },
+    "house_shell": {
+      "form": "shell",
+      "seed": 8,
+      "width": 10,
+      "depth": 8,
+      "storeys": 2,
+      "wall": "brick_red"
+    },
+    "house_shell_low": {
+      "form": "shell",
+      "seed": 9,
+      "width": 9,
+      "depth": 7,
+      "storeys": 1,
+      "wall": "plaster_white"
+    },
+    "apartment_long": {
+      "form": "apartment",
+      "seed": 10,
+      "width": 48,
+      "depth": 12,
+      "storeys": 5,
+      "wall": "panel_grey",
+      "stairs": 4,
+      "balconies": 4,
+      "distance": 420
+    },
+    "apartment_mid": {
+      "form": "apartment",
+      "seed": 11,
+      "width": 30,
+      "depth": 12,
+      "storeys": 5,
+      "wall": "panel_beige",
+      "stairs": 2,
+      "balconies": 3,
+      "distance": 420
+    },
+    "apartment_tower": {
+      "form": "apartment",
+      "seed": 12,
+      "width": 21,
+      "depth": 15,
+      "storeys": 9,
+      "wall": "panel_grey",
+      "stairs": 1,
+      "balconies": 2,
+      "roof": "roof_gravel",
+      "distance": 420
+    },
+    "apartment_brick": {
+      "form": "apartment",
+      "seed": 13,
+      "width": 27,
+      "depth": 12,
+      "storeys": 4,
+      "wall": "brick_red",
+      "stairs": 2,
+      "balconies": 4,
+      "distance": 420
+    },
+    "apartment_hit": {
+      "form": "apartment",
+      "seed": 14,
+      "width": 36,
+      "depth": 12,
+      "storeys": 5,
+      "wall": "panel_beige",
+      "stairs": 3,
+      "broken": 12,
+      "distance": 420
+    },
+    "shop_corner": {
+      "form": "shop",
+      "seed": 15,
+      "width": 15,
+      "depth": 12,
+      "storeys": 2,
+      "wall": "brick_red",
+      "roof": "roof_gravel",
+      "awning": "awning_green"
+    },
+    "shop_long": {
+      "form": "shop",
+      "seed": 16,
+      "width": 24,
+      "depth": 12,
+      "storeys": 1,
+      "wall": "plaster_white",
+      "roof": "roof_bitumen",
+      "awning": "awning_red"
+    },
+    "shop_tall": {
+      "form": "shop",
+      "seed": 17,
+      "width": 12,
+      "depth": 12,
+      "storeys": 4,
+      "wall": "brick_yellow",
+      "roof": "roof_gravel",
+      "awning": "awning_red"
+    },
+    "shop_plaster": {
+      "form": "shop",
+      "seed": 18,
+      "width": 18,
+      "depth": 12,
+      "storeys": 3,
+      "wall": "plaster_ochre",
+      "roof": "roof_bitumen",
+      "awning": "awning_green"
+    },
+    "office": {
+      "form": "office",
+      "seed": 19,
+      "width": 24,
+      "depth": 18,
+      "storeys": 6,
+      "distance": 420
+    },
+    "hall_works": {
+      "form": "hall",
+      "seed": 20,
+      "width": 44,
+      "depth": 20,
+      "wall": "brick_red",
+      "roof": "roof_sheet_rust",
+      "eaves": 7.5,
+      "rise": 3.6,
+      "gates": [
+        2,
+        8
+      ],
+      "dark": 0.4,
+      "distance": 420
+    },
+    "hall_store": {
+      "form": "hall",
+      "seed": 21,
+      "width": 32,
+      "depth": 18,
+      "wall": "sheet_blue",
+      "roof": "roof_sheet",
+      "eaves": 6,
+      "rise": 2.6,
+      "gates": [
+        1,
+        3,
+        5
+      ],
+      "distance": 420
+    },
+    "hall_saw": {
+      "form": "hall",
+      "seed": 22,
+      "width": 40,
+      "depth": 24,
+      "wall": "brick_yellow",
+      "roof": "roof_sheet",
+      "eaves": 6,
+      "rise": 3,
+      "saw": 5,
+      "gates": [
+        4
+      ],
+      "distance": 420
+    },
+    "hall_hit": {
+      "form": "hall",
+      "seed": 23,
+      "width": 40,
+      "depth": 18,
+      "wall": "sheet_rust",
+      "roof": "roof_sheet_rust",
+      "eaves": 6.5,
+      "rise": 3,
+      "broken": 0.4,
+      "dark": 0.9,
+      "gates": [
+        2
+      ],
+      "distance": 420
+    },
+    "barn_red": {
+      "form": "barn",
+      "seed": 24,
+      "width": 18,
+      "depth": 11,
+      "wall": "wood_red",
+      "roof": "roof_sheet_rust",
+      "eaves": 4,
+      "rise": 4.6
+    },
+    "barn_dark": {
+      "form": "barn",
+      "seed": 25,
+      "width": 24,
+      "depth": 10,
+      "wall": "wood_dark",
+      "roof": "roof_tile_brown",
+      "eaves": 3.4,
+      "rise": 4
+    },
+    "shed_wood": {
+      "form": "shed",
+      "seed": 26,
+      "width": 5,
+      "depth": 4,
+      "wall": "wood_dark",
+      "front": 2.7,
+      "back": 2.2,
+      "roof": "roof_sheet_rust"
+    },
+    "garage_row": {
+      "form": "shed",
+      "seed": 27,
+      "width": 18,
+      "depth": 6,
+      "wall": "brick_yellow",
+      "front": 2.7,
+      "back": 2.4,
+      "roof": "roof_bitumen",
+      "doors": 6,
+      "door": "roller_door"
+    },
+    "church": {
+      "form": "church",
+      "seed": 28,
+      "width": 26,
+      "depth": 11,
+      "wall": "plaster_white",
+      "distance": 420
+    },
+    "silo": {
+      "form": "silo",
+      "seed": 29,
+      "distance": 420
+    },
+    "water_tower": {
+      "form": "water_tower",
+      "seed": 30,
+      "distance": 420
+    },
+    "smokestack": {
+      "form": "smokestack",
+      "seed": 31,
+      "distance": 420
+    },
+    "tank": {
+      "form": "tank",
+      "seed": 32,
+      "distance": 420
+    },
+    "car_sedan": {
+      "form": "vehicle",
+      "seed": 33,
+      "length": 4.5,
+      "width": 1.8,
+      "paint": "paint_blue",
+      "cabins": [
+        [
+          -1.5,
+          1.1,
+          0.45,
+          0.7
+        ]
+      ],
+      "distance": 160,
+      "floor": 0.3,
+      "waist": 0.92,
+      "height": 1.45,
+      "axles": [
+        -1.35,
+        1.35
+      ]
+    },
+    "car_hatch": {
+      "form": "vehicle",
+      "seed": 34,
+      "length": 3.9,
+      "width": 1.7,
+      "paint": "paint_red",
+      "cabins": [
+        [
+          -1.85,
+          0.9,
+          0.35,
+          0.65
+        ]
+      ],
+      "distance": 160,
+      "floor": 0.3,
+      "waist": 0.92,
+      "height": 1.45,
+      "axles": [
+        -1.2,
+        1.2
+      ]
+    },
+    "car_wagon": {
+      "form": "vehicle",
+      "seed": 35,
+      "length": 4.7,
+      "width": 1.8,
+      "paint": "paint_white",
+      "cabins": [
+        [
+          -2.25,
+          1.05,
+          0.25,
+          0.7
+        ]
+      ],
+      "distance": 160,
+      "floor": 0.3,
+      "waist": 0.92,
+      "height": 1.45,
+      "axles": [
+        -1.35,
+        1.35
+      ]
+    },
+    "car_burnt": {
+      "form": "vehicle",
+      "seed": 36,
+      "length": 4.5,
+      "width": 1.8,
+      "paint": "paint_burnt",
+      "cabins": [
+        [
+          -1.5,
+          1.1,
+          0.45,
+          0.7
+        ]
+      ],
+      "glass": "rubber",
+      "lamps": false,
+      "distance": 160,
+      "floor": 0.12,
+      "waist": 0.76,
+      "height": 1.25,
+      "axles": [
+        -1.35,
+        1.35
+      ],
+      "wheel": 0.2
+    },
+    "van": {
+      "form": "vehicle",
+      "seed": 37,
+      "length": 5.4,
+      "width": 2,
+      "paint": "paint_yellow",
+      "floor": 0.35,
+      "waist": 1.15,
+      "height": 2.2,
+      "cabins": [
+        [
+          1,
+          2.5,
+          0,
+          0.75
+        ]
+      ],
+      "boxes": [
+        [
+          [
+            -1,
+            0.4,
+            -2.7
+          ],
+          [
+            1,
+            2.25,
+            1.05
+          ],
+          "paint_yellow"
+        ]
+      ],
+      "axles": [
+        -1.6,
+        1.7
+      ],
+      "distance": 160
+    },
+    "lorry": {
+      "form": "vehicle",
+      "seed": 38,
+      "length": 8,
+      "width": 2.4,
+      "paint": "paint_green",
+      "floor": 0.6,
+      "waist": 1.15,
+      "height": 2.8,
+      "wheel": 0.48,
+      "cabins": [
+        [
+          2.1,
+          3.9,
+          0,
+          0.3
+        ]
+      ],
+      "boxes": [
+        [
+          [
+            -1.2,
+            1.15,
+            -4
+          ],
+          [
+            1.2,
+            3.1,
+            1.9
+          ],
+          "paint_green"
+        ]
+      ],
+      "axles": [
+        -2.7,
+        -1.6,
+        2.7
+      ],
+      "distance": 200
+    },
+    "bus": {
+      "form": "vehicle",
+      "seed": 39,
+      "length": 11,
+      "width": 2.5,
+      "paint": "paint_red",
+      "floor": 0.4,
+      "waist": 1.3,
+      "height": 2.95,
+      "wheel": 0.48,
+      "cabins": [
+        [
+          -5.45,
+          5.45,
+          0.05,
+          0.15
+        ]
+      ],
+      "axles": [
+        -3.2,
+        3.4
+      ],
+      "distance": 200
+    },
+    "container": {
+      "form": "container",
+      "seed": 40,
+      "distance": 200
+    },
+    "power_pole": {
+      "form": "power_pole",
+      "seed": 41,
+      "distance": 300
+    },
+    "street_lamp": {
+      "form": "street_lamp",
+      "seed": 42,
+      "distance": 240
+    },
+    "fence_timber": {
+      "form": "fence",
+      "seed": 43,
+      "kind": "timber",
+      "length": 6,
+      "distance": 160
+    },
+    "fence_concrete": {
+      "form": "fence",
+      "seed": 44,
+      "kind": "concrete",
+      "length": 6,
+      "distance": 160
+    },
+    "fence_stone": {
+      "form": "fence",
+      "seed": 45,
+      "kind": "stone",
+      "length": 6,
+      "distance": 160
+    },
+    "hedge": {
+      "form": "hedge",
+      "seed": 46,
+      "length": 6,
+      "width": 1.8,
+      "height": 1.9,
+      "distance": 200
+    },
+    "hay_bale": {
+      "form": "hay_bale",
+      "seed": 47,
+      "distance": 160
+    },
+    "field_wheat": {
+      "form": "strip",
+      "seed": 48,
+      "length": 8,
+      "rows": 5,
+      "gap": 1.6,
+      "height": 0.85,
+      "fill": 0.98,
+      "crown": 0.78,
+      "cell": "wheat",
+      "pieces": 3,
+      "distance": 140
+    },
+    "field_crop": {
+      "form": "strip",
+      "seed": 49,
+      "length": 8,
+      "rows": 6,
+      "gap": 1.35,
+      "height": 0.5,
+      "fill": 0.62,
+      "crown": 0.45,
+      "cell": "crop",
+      "pieces": 3,
+      "distance": 140
+    },
+    "field_furrow": {
+      "form": "strip",
+      "seed": 50,
+      "length": 8,
+      "rows": 6,
+      "gap": 1.35,
+      "height": 0.24,
+      "fill": 0.95,
+      "crown": 0.25,
+      "cell": "furrow",
+      "pieces": 2,
+      "distance": 140
+    },
+    "tree_autumn": {
+      "form": "tree",
+      "seed": 51,
+      "height": 11,
+      "spread": 9,
+      "cells": [
+        "leaf_gold",
+        "leaf_rust",
+        "leaf_olive"
+      ],
+      "distance": 220
+    },
+    "tree_summer": {
+      "form": "tree",
+      "seed": 52,
+      "height": 12,
+      "spread": 10,
+      "cells": [
+        "leaf_green",
+        "leaf_olive"
+      ],
+      "distance": 220
+    },
+    "tree_poplar": {
+      "form": "tree",
+      "seed": 53,
+      "height": 17,
+      "spread": 4,
+      "cells": [
+        "leaf_olive",
+        "leaf_green"
+      ],
+      "column": true,
+      "distance": 220
+    }
+  }
+}

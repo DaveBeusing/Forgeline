@@ -8,8 +8,11 @@
 <data name="Seed" xml:space="preserve"><value>SEED (DEZIMAL / 0x HEX)</value></data>
 <data name="Size" xml:space="preserve"><value>KARTENGROESSE</value></data>
 <data name="Profile" xml:space="preserve"><value>PROFIL</value></data>
-<data name="Temperate" xml:space="preserve"><value>GEMAESSIGT</value></data>
-<data name="Sparse" xml:space="preserve"><value>GEMAESSIGT / LOCKER</value></data>
+<data name="Countryside" xml:space="preserve"><value>LANDSTRICH</value></data>
+<data name="Town" xml:space="preserve"><value>STADT</value></data>
+<data name="Industrial" xml:space="preserve"><value>INDUSTRIE</value></data>
+<data name="Temperate" xml:space="preserve"><value>NATUR</value></data>
+<data name="Sparse" xml:space="preserve"><value>NATUR / LOCKER</value></data>
 <data name="Daylight" xml:space="preserve"><value>TAGESZEIT</value></data>
 <data name="ClearDay" xml:space="preserve"><value>KLARER TAG</value></data>
 <data name="Overcast" xml:space="preserve"><value>BEWOELKT</value></data>

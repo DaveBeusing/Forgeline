@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.garage_row_lod1",
+  "type": "mesh",
+  "source": "garage_row_lod1.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

@@ -118,6 +118,9 @@ public sealed class BuildingPlacementService
     private readonly IBuildableAreaQuery _buildableArea;
     private readonly SpatialQueryBuffer _queryBuffer = new();
 
+    /// <summary>Walls of the houses on the map. They are scenery without entities, but nothing can be built inside them.</summary>
+    public IReadOnlyList<AxisAlignedBounds> Scenery { get; init; } = [];
+
     public BuildingPlacementService(
         BuildingDefinitionCatalog definitions,
         ITerrainQuery terrain,
@@ -380,6 +383,12 @@ public sealed class BuildingPlacementService
             occupied,
             _queryBuffer,
             order: SpatialQueryOrder.StableEntityId);
+
+        foreach (AxisAlignedBounds wall in Scenery)
+            if (wall.Minimum.X < occupied.Maximum.X && wall.Maximum.X > occupied.Minimum.X &&
+                wall.Minimum.Z < occupied.Maximum.Z && wall.Maximum.Z > occupied.Minimum.Z)
+                return new(false, BuildingPlacementFailureReason.Obstructed,
+                    buildingId, groundPosition, orientation, bounds, EntityId.Invalid);
 
         ReadOnlySpan<EntityId> obstructingEntities = _queryBuffer.Results;
         for (int index = 0; index < obstructingEntities.Length; index++)

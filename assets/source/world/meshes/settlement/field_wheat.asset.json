@@ -1,0 +1,15 @@
+{
+  "id": "mesh.world.settlement.field_wheat",
+  "type": "mesh",
+  "source": "field_wheat.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.field_wheat_lod1",
+      "maxDistance": 140
+    }
+  ]
+}
