@@ -2,7 +2,7 @@
 
 [Documentation](README.md) · [Complete catalog](DocumentationIndex.md)
 
-Generated maps contain villages, towns, housing estates, factories, farms and fields. The same recipe always builds the same places. Authored maps do not use this generator yet.
+Generated maps contain villages, towns, housing estates, factories, farms and fields. The same recipe always builds the same places. The authored maps Central Divide and Split Basin [got their places](#authored-maps) from the same generator.
 
 ![A generated map before and after](evidence/settlements/town-before-after.jpg)
 
@@ -35,9 +35,33 @@ A recipe without a profile does not write the property. Its manifest, hashes and
 4. Ruins are most frequent between the two sides.
 5. The complete map passes the operational and strategic audit again. If buildings make the way to a deposit much longer for one side, the generator tries other places, up to eight times.
 
+## Authored maps
+
+New Game lists each authored map twice:
+
+| Entry | Key | Contents |
+| --- | --- | --- |
+| Central Divide | `central-divide.settled.v1` | 3 towns, 2 villages, 4 estates, 2 factories, 6 farms |
+| Split Basin | `split-basin.settled.v1` | 2 villages, one estate, one factory, 6 farms |
+| Central Divide / Nature | `central-divide.directorate.v1` | the map as before |
+| Split Basin / Nature | `split-basin.directorate.v1` | the map as before |
+
+![Central Divide before and after](evidence/settlements/central-divide-before-after.jpg)
+
+![A village on Central Divide before and after](evidence/settlements/central-divide-village-before-after.jpg)
+
+![Split Basin before and after](evidence/settlements/split-basin-before-after.jpg)
+
+The entries without settlements keep their files, digests and keys, so older saves, replays and the practice lessons load as before.
+
+`SettledBattlefields.Create` runs the generator with a fixed seed on the authored definition. It also keeps crossings, blockers and authored scenery free. The seeds were chosen so that both sides have about the same number of places and the strategic audit reports nothing new. The finished places are stored in the map file with revision 3. A match reads them from there, so a later change of the generator does not change these maps.
+
+To write the files again after an intended change, run the [map compiler](Development.md) with `--scenario central-divide.settled.v1` or `--scenario split-basin.settled.v1`, and copy the new digest to `ScenarioRegistry`.
+
 ## Effect in a match
 
 - Buildings are static navigation obstacles. Vehicles and infantry drive and walk around them. Opposite fronts in a town are 34 m apart, so a 16 m navigation cell always stays free between them. A turned building is split into short boxes.
+- With more than 256 obstacles, vehicle navigation looks only at those near moving units.
 - Nothing can be built inside a building.
 - Infantry inside a village, town, estate or factory takes 15 % less damage. Farms give no cover.
 - Fences, cars, lamps, crops and trees are scenery without collision.
@@ -53,4 +77,4 @@ A recipe without a profile does not write the property. Its manifest, hashes and
 
 ## Tests
 
-`SettlementTests` cover repeated generation, free bases and roads, foundations, plants, saved packages, the identity of maps without settlements and building placement. `SettlementPresentationTests` and `SeededSkirmishTests` cover the overview, streets, ground limits and the menu.
+`SettledBattlefieldTests` compare the stored authored maps with the generator and with the maps without settlements. `TownDriveTests` send trucks and tanks through towns. `SettlementTests` cover repeated generation, free bases and roads, foundations, plants, saved packages, the identity of maps without settlements and building placement. `SettlementPresentationTests` and `SeededSkirmishTests` cover the overview, streets, ground limits and the menu.

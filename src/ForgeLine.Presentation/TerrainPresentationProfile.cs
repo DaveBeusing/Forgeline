@@ -137,6 +137,9 @@ public sealed class TerrainPresentationProfile
         return new(_materials.Values, regions, priority, _biome);
     }
 
+    internal TerrainPresentationProfile WithRegions(IEnumerable<TerrainBlendRegion> regions) =>
+        new(_materials.Values, [.. _regions, .. regions], _surfaceMarks, _biome);
+
     public TerrainMaterialDefinition GetMaterial(
         TerrainMaterialSlot slot) =>
         _materials.TryGetValue(

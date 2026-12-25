@@ -42,7 +42,7 @@ internal static class StrategicMapAuditCommand
             reports.Add(Evidence(descriptor.Key, descriptor.Identity.MapSha256, descriptor.Identity.ContentSha256,
                 descriptor.Identity.TerrainVersion, terrain, audit));
             if (previews is not null)
-                BattlefieldMapPreview.Write(Path.Combine(previews, descriptor.Identity.MapKey + ".svg"), composition.Battlefield, terrain, audit);
+                BattlefieldMapPreview.Write(Path.Combine(previews, descriptor.Identity.MapKey + (SettledBattlefields.IsSettled(descriptor.Key) ? ".settled" : string.Empty) + ".svg"), composition.Battlefield, terrain, audit);
         }
         if (accepted.Keys.Any(key => reports.All(r => r.Audit.MapKey != key)))
             throw new ArgumentException("Exception file names an unregistered map.");

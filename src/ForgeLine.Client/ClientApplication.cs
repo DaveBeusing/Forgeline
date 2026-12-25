@@ -128,9 +128,8 @@ internal sealed class ClientApplication
 
         var newGame =
             new NewGameModel(InspectScenarios());
-        if (scenario is "split-basin" or SplitBasinBattlefield.CompositionKey) newGame.MoveScenario(1);
-        else if(PracticeLessons.TryGet(scenario??"",out _))
-            for(int i=0;i<newGame.Scenarios.Count&&newGame.SelectedScenario.Key!=scenario;i++)newGame.MoveScenario(1);
+        if (SettledBattlefields.ResolveAlias(scenario) is { } requested)
+            for (int i = 0; i < newGame.Scenarios.Count && newGame.SelectedScenario.Key != requested; i++) newGame.MoveScenario(1);
         RuntimeAssetCatalog runtimeAssets;
         IReadOnlyList<LoadGameEntry> startupSaves;
         string? splashBypassReason = ClientStartupLoop.SplashBypassReason(
@@ -3878,9 +3877,15 @@ internal sealed class ClientApplication
         return FrontendSessionSelectionResult.Exit();
     }
 
-    private static NewGameScenarioOption[] InspectScenarios() => ScenarioRegistry.Default.Inspect()
-        .Select(entry => new NewGameScenarioOption(entry.Descriptor.Key, entry.Descriptor.DisplayName, entry.Available, entry.Error, entry.Descriptor.Description))
+    /// <summary>The maps with settlements come first. The same maps without them stay available at the end.</summary>
+    internal static NewGameScenarioOption[] InspectScenarios() => ScenarioRegistry.Default.Inspect()
+        .Select(entry => new NewGameScenarioOption(entry.Descriptor.Key,
+            entry.Descriptor.DisplayName + (IsPlain(entry.Descriptor.Key) ? " / Nature" : string.Empty),
+            entry.Available, entry.Error, entry.Descriptor.Description))
+        .OrderBy(option => SettledBattlefields.IsSettled(option.Key) ? 0 : IsPlain(option.Key) ? 2 : 1)
         .ToArray();
+
+    private static bool IsPlain(string key) => key is CentralDivideScenario.CompositionKey or SplitBasinBattlefield.CompositionKey;
 
     private readonly record struct FrontendSessionSelectionResult(
         ClientSessionRequest? Session,

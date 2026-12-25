@@ -29,14 +29,15 @@ public sealed class ChunkDecorationSnapshot
 
     /// <param name="chunks">Wild plants and rocks.</param>
     /// <param name="settlement">Buildings, vehicles, fields and planted trees of the same map.</param>
-    public ChunkDecorationSnapshot(IEnumerable<EnvironmentScatterChunk> chunks, SettlementPlan? settlement = null)
+    /// <param name="keepSettlementTrees">Keeps planted trees and hedges when the small ground detail fades out.</param>
+    public ChunkDecorationSnapshot(IEnumerable<EnvironmentScatterChunk> chunks, SettlementPlan? settlement = null, bool keepSettlementTrees = false)
     {
         ArgumentNullException.ThrowIfNull(chunks);
         var copied = new List<ChunkDecorationChunk>();
         var coordinates = new HashSet<ChunkCoordinate>();
         var identities = new HashSet<ulong>();
         var assets = new HashSet<string>(StringComparer.Ordinal);
-        var built = SettlementDecoration.CreateChunks(settlement ?? SettlementPlan.Empty);
+        var built = SettlementDecoration.CreateChunks(settlement ?? SettlementPlan.Empty, keepSettlementTrees);
         foreach (var chunk in chunks)
         {
             ArgumentNullException.ThrowIfNull(chunk);
@@ -106,7 +107,7 @@ internal sealed class ChunkDecorationChunk
         Vector3 minimum = new(float.PositiveInfinity), maximum = new(float.NegativeInfinity);
         foreach (var item in instances)
         {
-            for (int level = 1; level <= DetailLevels; level++) if (IncludedAt(level, item)) _levelCounts[level]++;
+            for (int level = 0; level <= DetailLevels; level++) if (IncludedAt(level, item)) _levelCounts[level]++;
             ScatterTransform transform = Transform(item);
             HasShadowCasters |= CastsShadow(transform.SizeMeters.Y);
             // Sphere around the supplied pivot encloses every yaw, local anchor and wind sweep.

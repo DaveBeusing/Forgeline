@@ -180,7 +180,7 @@ dotnet run --project src/ForgeLine.Headless/ForgeLine.Headless.csproj --configur
 
 | Mode / option | Contract |
 | :--- | :--- |
-| **`--scenario`** | `lightweight`, `central-divide`, `split-basin` or a registered composition key. `vertical-slice` remains a Central Divide alias. |
+| **`--scenario`** | `lightweight`, `central-divide`, `split-basin`, `central-divide-settled`, `split-basin-settled` or a registered composition key. `vertical-slice` remains a Central Divide alias. |
 | **`--profile`** | `gameplay` retains player-facing tuning; `validation` uses accelerated stock/opponent and validation-specific navigation/distribution settings. |
 | **`--generated-map`** | Explicit verified generated package; requires the host asset identity. It conflicts with authored scenario/preset selection. |
 | **`--ticks`, `--seed`, `--entities`, `--tick-rate`** | Bounded run configuration; a generated map recipe seed remains separate from the simulation seed. |

@@ -13,7 +13,7 @@ public sealed class PracticeEntryTests
         var model=new NewGameModel(choices);
         Assert.Equal(CentralDivideScenario.CompositionKey,model.SelectedScenario.Key);
         Assert.True(model.CanStartSelectedScenario);
-        Assert.Equal(5,model.Scenarios.Count);
+        Assert.Equal(7,model.Scenarios.Count);
         model.MoveScenario(1);model.MoveScenario(1);
         Assert.Equal(PracticeLessons.ReconKey,model.SelectedScenario.Key);
     }

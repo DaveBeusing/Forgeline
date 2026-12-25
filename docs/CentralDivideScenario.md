@@ -37,6 +37,8 @@ Unit keys use the `directorate.unit.*` namespace. Existing building keys remain 
 
 ## Canonical battlefield
 
+New Game shows this map as "Central Divide / Nature". "Central Divide" is the same map [with towns, villages, farms and factories](ProceduralSettlements.md#authored-maps).
+
 The Directorate Vertical Slice runs on Central Divide, the canonical 3,072 m × 3,072 m operational map.
 
 Central Divide provides explicit start/base build areas, strategic expansion and forward-position build zones, bounded mining zones, finite local resources, richer contested reserves, two east-west crossings, road/logistics topology, and elevation-driven terrain. Construction outside defined strategic zones is rejected by the normal authoritative placement flow.
