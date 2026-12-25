@@ -37,6 +37,21 @@ public sealed class RtsVisualReferenceTests
     }
 
     [Fact]
+    public void ReferencePicturesResolveDepthLikeTheMatch()
+    {
+        foreach (RtsReferenceZoom zoom in Enum.GetValues<RtsReferenceZoom>())
+        {
+            var match = new RtsCamera(RtsVisualReference.CreateCameraSettings(Vector3.Zero, zoom)
+                .WithOverviewOf(new(new(-2048, 0, -2048), new(2048, 100, 2048))));
+            var picture = new RtsCamera(RtsVisualReference.CreatePictureCameraSettings(Vector3.Zero, zoom));
+            Assert.Equal(match.NearPlane, picture.NearPlane, 3);
+        }
+
+        // Close inspection must not cut off what lies before the target.
+        Assert.Equal(1, RtsVisualReference.CreatePictureCameraSettings(Vector3.Zero, RtsReferenceZoom.CloseTactical, 20).NearPlane, 3);
+    }
+
+    [Fact]
     public void ProjectionRespondsToSizeAndFovButPreservesLodAcrossDisplayResolution()
     {
         var camera = new RtsCamera(RtsVisualReference.CreateCameraSettings(Vector3.Zero));

@@ -64,10 +64,9 @@ internal sealed class ReferenceFixtureRecipe
         Lighting = MatchDaylightPresets.Lighting(request.Daylight, SceneLightingSettings.Default);
         TerrainProfile = fixture.ResolveTerrainProfile(TerrainPresentationProfile.CreateCentralDivide(catalog));
         if (request.SurfaceMarks.Length > 0) TerrainProfile = TerrainProfile.WithSurfaceMarks(new TerrainSurfaceMarks(request.SurfaceMarks));
-        CameraSettings = RtsVisualReference.CreateCameraSettings(fixture.Target, zoom) with
+        CameraSettings = RtsVisualReference.CreatePictureCameraSettings(fixture.Target, zoom, request.InspectionDistanceMeters) with
         {
-            InitialYawRadians = request.YawDegrees == 45 ? RtsVisualReference.YawRadians : request.YawDegrees * MathF.PI / 180,
-            InitialDistance = request.InspectionDistanceMeters == 0 ? RtsVisualReference.GetDistance(zoom) : request.InspectionDistanceMeters
+            InitialYawRadians = request.YawDegrees == 45 ? RtsVisualReference.YawRadians : request.YawDegrees * MathF.PI / 180
         };
         InitialCamera = new RtsCamera(CameraSettings).CaptureState();
         (Snapshot, Panel) = UiReferenceStates.Hud(fixture.Snapshot, UiReferenceScenario.World, display.Width, display.Height, rasterDpi, uiScale);

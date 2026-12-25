@@ -1,4 +1,5 @@
 using System.Numerics;
+using ForgeLine.Game;
 using ForgeLine.Graphics;
 using ForgeLine.Input;
 using ForgeLine.Presentation.RenderContracts;
@@ -222,6 +223,44 @@ public sealed class RtsCameraOverviewTests
     {
         Assert.False(TerrainResidencySettings.Default.ForGameplay(256).Enabled);
         Assert.Equal(TerrainResidencySettings.Default, TerrainResidencySettings.Default.ForGameplay(257));
+    }
+
+    [Fact]
+    public void EveryAuthoredMapCanBeZoomedOutCompletely()
+    {
+        TerrainWorld[] maps = [CentralDivideTerrainFactory.Create(CentralDivideBattlefield.Create()),
+            BattlefieldTerrainFactory.Create(SplitBasinBattlefield.Create(), SplitBasinBattlefield.CreateTerrainRecipe())];
+        foreach (TerrainWorld terrain in maps)
+        {
+            Assert.True(ZoomOut(terrain, smoothing: 0));
+            Assert.True(ZoomOut(terrain, smoothing: RtsVisualReference.GameplaySmoothingTimeSeconds));
+        }
+    }
+
+    [Fact]
+    public void ZoomingOutCompletelyWorksForAnyHeightRangeAndMapSize()
+    {
+        var random = new Random(17);
+        float Next(float low, float high) => low + random.NextSingle() * (high - low);
+        for (int i = 0; i < 2000; i++)
+        {
+            Vector3 corner = i % 2 == 0 ? new(0, Next(-60, 0), 0) : new(Next(-900, 900), Next(-60, 0), Next(-900, 900));
+            var map = new AxisAlignedBounds(corner, new(corner.X + Next(1200, 9000), Next(1, 160), corner.Z + Next(1200, 9000)));
+            Assert.True(ZoomOut(new Plain(map), smoothing: 0), $"{map.Minimum} {map.Maximum}");
+        }
+    }
+
+    private static bool ZoomOut(ITerrainQuery terrain, float smoothing)
+    {
+        AxisAlignedBounds map = terrain.WorldBounds;
+        var camera = new RtsCamera((RtsVisualReference.CreateCameraSettings(Vector3.Lerp(map.Minimum, map.Maximum, .2f)) with
+            { ZoomToPointerEnabled = true, SmoothingTimeSeconds = smoothing }).WithOverviewOf(map));
+        camera.AttachTerrain(terrain);
+        for (int i = 0; i < 60; i++)
+            camera.Update(new RtsCameraInputFrame { ZoomSteps = -1, HasPointerPosition = true, PointerPosition = new(300, 700) }, 1 / 60f, 1600, 900);
+        for (int i = 0; i < 120; i++) camera.Update(new RtsCameraInputFrame(), 1 / 60f, 1600, 900);
+        Vector2 offset = new Vector2(camera.Target.X, camera.Target.Z) - new Vector2(map.Center.X, map.Center.Z);
+        return MathF.Abs(camera.Distance - camera.Settings.MaximumDistance) < 1 && offset.Length() < 1;
     }
 
     private static AxisAlignedBounds Map(float side) => new(new(0, -20, 0), new(side, 90, side));

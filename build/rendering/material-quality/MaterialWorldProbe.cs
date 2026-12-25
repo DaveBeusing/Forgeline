@@ -34,7 +34,7 @@ foreach(var zoom in new[] {RtsReferenceZoom.NormalGameplay})
     var scene=VisualReferenceScene.Create(sceneKind,terrain,runtimeAssets:catalog);
     var buffer=new PresentationSnapshotBuffer();buffer.Publish(scene.Snapshot);
     var world=new RenderWorld();world.Update(buffer);
-    var camera=new RtsCamera(RtsVisualReference.CreateCameraSettings(scene.Target,zoom));
+    var camera=new RtsCamera(RtsVisualReference.CreatePictureCameraSettings(scene.Target,zoom));
     var cameraStart=camera.CaptureState();
     var cpu=new List<double>();var worldGpu=new List<double>();var shadowGpu=new List<double>();var totalGpu=new List<double>();
     var completedFences=new List<ulong>();var shadowFences=new List<ulong>();ulong previousFence=0;

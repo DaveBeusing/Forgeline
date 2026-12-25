@@ -41,6 +41,8 @@ public sealed class WindowsPlatform : IPlatform
     }
 
     public bool BootstrapPainted(IWindow window) => BootstrapWindow(window).BootstrapPainted;
+    /// <summary>False once graphics have taken over the window.</summary>
+    public bool BootstrapActive(IWindow window) => BootstrapWindow(window).BootstrapActive;
     public void UpdateBootstrap(IWindow window, string status, bool failed = false) =>
         BootstrapWindow(window).UpdateBootstrap(status, failed);
     public void CompleteBootstrap(IWindow window) => BootstrapWindow(window).CompleteBootstrap();

@@ -34,7 +34,7 @@ public sealed record RtsCameraOverview
     /// Near plane distance per metre up to the start distance. A fixed near plane of a few
     /// decimetres left steps of several centimetres in the depth buffer, so roads flickered.
     /// </summary>
-    public float TacticalNearPlaneShare { get; init; } = 0.05f;
+    public float TacticalNearPlaneShare { get; init; } = RtsVisualReference.NearPlaneShare;
 
     /// <summary>Longest way across the map. The far plane always lies at least this far behind the target.</summary>
     public float MapReach { get; init; }

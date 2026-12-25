@@ -26,7 +26,7 @@ internal static class ObjectActionRingRuntimeCapture
             using var platform=new WindowsPlatform(); using var window=platform.CreateWindow(new("FORGELINE Action Ring Qualification",1920,1080));
             using var graphics=GraphicsDeviceFactory.CreateForWindow(window,new() { EnableVSync=false,EnableMemoryDiagnostics=true });
             using var hud=new GameplayHudRenderer(graphics,assets);
-            var camera=new RtsCamera(RtsVisualReference.CreateCameraSettings(scene.Target,RtsReferenceZoom.NormalGameplay));
+            var camera=new RtsCamera(RtsVisualReference.CreatePictureCameraSettings(scene.Target,RtsReferenceZoom.NormalGameplay));
             var layout=GameplayHudLayout.Create(1920,1080,96);
             if (engagementOnly)
             {

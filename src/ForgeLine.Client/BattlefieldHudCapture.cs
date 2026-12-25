@@ -38,7 +38,7 @@ internal static class BattlefieldHudCapture
             foreach (var zoom in new[] { RtsReferenceZoom.NormalGameplay, RtsReferenceZoom.Strategic })
             {
                 if (timingOnly && zoom != RtsReferenceZoom.NormalGameplay) continue;
-                var camera = new RtsCamera(RtsVisualReference.CreateCameraSettings(fixture.Target, zoom));
+                var camera = new RtsCamera(RtsVisualReference.CreatePictureCameraSettings(fixture.Target, zoom));
                 foreach (var display in new[] { (1280, 720), (1920, 1080), (2560, 1440), (3440, 1440), (3840, 2160) })
                 {
                     if (accessibilityOnly && (zoom != RtsReferenceZoom.NormalGameplay || (display != (1280, 720) && display != (1920, 1080)))) continue;

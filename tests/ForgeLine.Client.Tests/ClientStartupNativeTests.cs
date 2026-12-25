@@ -23,6 +23,27 @@ public sealed class ClientStartupNativeTests
         Assert.False(window.IsOpen);
     }
 
+    [Fact]
+    public void AFailureDuringAMatchGetsItsOwnVisibleWindow()
+    {
+        using var platform = new WindowsPlatform();
+        using IWindow window = platform.CreateBootstrapWindow(new WindowConfiguration("FORGELINE", 640, 360));
+        Assert.True(platform.BootstrapActive(window));
+        platform.CompleteBootstrap(window);
+        Assert.False(platform.BootstrapActive(window));
+        using IWindow surface = ClientBootstrap.ReplaceWindow(platform, window);
+        Assert.False(window.IsOpen);
+        var error = new InvalidOperationException("Zoom failed.");
+        platform.UpdateBootstrap(surface, ClientBootstrap.FailureText(started: true, error, "crash.txt"), failed: true);
+        Assert.True(platform.BootstrapPainted(surface));
+        Assert.True(ClientBootstrap.PumpBootstrap(platform, surface));
+        Assert.StartsWith("FORGELINE STOPPED AFTER AN ERROR\nZoom failed.", ClientBootstrap.FailureText(true, error, "crash.txt"), StringComparison.Ordinal);
+        Assert.StartsWith("STARTUP FAILED\n", ClientBootstrap.FailureText(false, error, "crash.txt"), StringComparison.Ordinal);
+        _ = SendMessage(surface.NativeHandle.Value, 0x0100, 0x1B, 0);
+        Assert.False(ClientBootstrap.PumpBootstrap(platform, surface));
+        Assert.False(surface.IsOpen);
+    }
+
     [DllImport("user32.dll", EntryPoint = "SendMessageW")]
     private static extern nint SendMessage(nint window, uint message, nuint wParam, nint lParam);
 

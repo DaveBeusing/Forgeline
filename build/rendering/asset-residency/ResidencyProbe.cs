@@ -29,7 +29,7 @@ using var platform = new WindowsPlatform();
 using var window = platform.CreateWindow(new("FORGELINE Residency Probe",320,240));
 using var graphics = GraphicsDeviceFactory.CreateForWindow(window,new()
 { EnableVSync=false,AllowSoftwareAdapterFallback=false,EnableDebugLayer=false,EnableMemoryDiagnostics=true });
-var camera = new RtsCamera(RtsVisualReference.CreateCameraSettings(scene.Target));
+var camera = new RtsCamera(RtsVisualReference.CreatePictureCameraSettings(scene.Target));
 var initial = graphics.Diagnostics;
 var cycles = new List<object>();
 for (int cycle = 0; cycle < cycleCount; cycle++)

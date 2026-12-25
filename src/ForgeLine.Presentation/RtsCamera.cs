@@ -590,6 +590,8 @@ public sealed class RtsCamera
             ? _settings.MapEdgeMargin * (_settings.MaximumDistance - _goalDistance) / range
             : 0.0f;
         AxisAlignedBounds bounds = _terrain.WorldBounds;
+        float minimumX = bounds.Minimum.X, maximumX = bounds.Maximum.X;
+        float minimumZ = bounds.Minimum.Z, maximumZ = bounds.Maximum.Z;
         if (_settings.Overview is { } overview && _goalDistance > overview.StartDistance)
         {
             // Over the second half of the range the target moves to the map centre, so that
@@ -599,12 +601,16 @@ public sealed class RtsCamera
                 ? Math.Clamp((_goalDistance - half) / (_settings.MaximumDistance - half), 0.0f, 1.0f)
                 : 0.0f;
             margin -= inset * margin;
-            Vector3 limit = (bounds.Maximum - bounds.Minimum) * (0.5f * inset);
-            bounds = new AxisAlignedBounds(bounds.Minimum + limit, bounds.Maximum - limit);
+            float limitX = (maximumX - minimumX) * (0.5f * inset), limitZ = (maximumZ - minimumZ) * (0.5f * inset);
+            minimumX += limitX;
+            minimumZ += limitZ;
+            // Both sides meet in the centre, where rounding may put the minimum above the maximum.
+            maximumX = MathF.Max(minimumX, maximumX - limitX);
+            maximumZ = MathF.Max(minimumZ, maximumZ - limitZ);
         }
 
-        target.X = Math.Clamp(target.X, bounds.Minimum.X - margin, MathF.Max(bounds.Minimum.X, bounds.Maximum.X) + margin);
-        target.Z = Math.Clamp(target.Z, bounds.Minimum.Z - margin, MathF.Max(bounds.Minimum.Z, bounds.Maximum.Z) + margin);
+        target.X = Math.Clamp(target.X, minimumX - margin, maximumX + margin);
+        target.Z = Math.Clamp(target.Z, minimumZ - margin, maximumZ + margin);
         if (TrySampleNearestHeight(target.X, target.Z, out float height))
         {
             target.Y = height;
