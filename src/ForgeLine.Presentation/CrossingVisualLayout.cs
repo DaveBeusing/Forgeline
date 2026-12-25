@@ -20,6 +20,8 @@ internal sealed class CrossingVisualLayout
     internal List<RenderInstance> Approaches { get; }=[];
     /// <summary>Roads without a crossing, in pieces that follow the ground.</summary>
     internal List<RenderInstance> Roads { get; }=[];
+    // Pieces that end exactly on each other let their dark end faces shine through as single pixels.
+    private const float PieceOverlap=.04f;
     private const float RoadStep=8,LongestRoadPiece=64,LargestRoadGap=.3f,RoadLevel=.02f,ShoulderDrop=.02f,JunctionReach=6;
     private readonly List<RoadSurface> _roads=[];
     private readonly Dictionary<string,RoadNode> _roadNodes=new(StringComparer.Ordinal);
@@ -165,10 +167,10 @@ internal sealed class CrossingVisualLayout
                 float roadHeight=Math.Max(.35f,(gap+Clearance)*up.Y/.08f);
                 float shoulderHeight=Math.Max(.30f,(gap+Clearance)*up.Y/.06f);
                 Vector3 floor=(a+b)*.5f;
-                Add(floor-up*(.06f*roadHeight),pose,new(12,roadHeight,delta.Length()),InfrastructurePresentationKind.RoadSegment);
+                Add(floor-up*(.06f*roadHeight),pose,new(12,roadHeight,delta.Length()+PieceOverlap),InfrastructurePresentationKind.RoadSegment);
                 Vector3 shoulderRoot=floor+up*(.01f*shoulderHeight-.003f);
-                Add(shoulderRoot-side*7.2f,pose,new(15,shoulderHeight,delta.Length()),InfrastructurePresentationKind.RoadShoulder);
-                Add(shoulderRoot+side*7.2f,pose,new(15,shoulderHeight,delta.Length()),InfrastructurePresentationKind.RoadShoulder);
+                Add(shoulderRoot-side*7.2f,pose,new(15,shoulderHeight,delta.Length()+PieceOverlap),InfrastructurePresentationKind.RoadShoulder);
+                Add(shoulderRoot+side*7.2f,pose,new(15,shoulderHeight,delta.Length()+PieceOverlap),InfrastructurePresentationKind.RoadShoulder);
                 AddSurface(a,b);
             }
         }
@@ -276,9 +278,9 @@ internal sealed class CrossingVisualLayout
             float roadHeight=Math.Max(.35f,(gap+Clearance)*up.Y/.08f);
             float shoulderHeight=Math.Max(.30f,(gap+Clearance)*up.Y/.06f);
             Vector3 floor=(a+b)*.5f,shoulder=floor+up*(.01f*shoulderHeight-.003f-shoulderDrop);
-            Add(floor-up*(.06f*roadHeight),new(12,roadHeight,delta.Length()),InfrastructurePresentationKind.RoadSegment);
-            Add(shoulder-side*7.2f,new(15,shoulderHeight,delta.Length()),InfrastructurePresentationKind.RoadShoulder);
-            Add(shoulder+side*7.2f,new(15,shoulderHeight,delta.Length()),InfrastructurePresentationKind.RoadShoulder);
+            Add(floor-up*(.06f*roadHeight),new(12,roadHeight,delta.Length()+PieceOverlap),InfrastructurePresentationKind.RoadSegment);
+            Add(shoulder-side*7.2f,new(15,shoulderHeight,delta.Length()+PieceOverlap),InfrastructurePresentationKind.RoadShoulder);
+            Add(shoulder+side*7.2f,new(15,shoulderHeight,delta.Length()+PieceOverlap),InfrastructurePresentationKind.RoadShoulder);
             surfaces.Add(new(floor,direction,up,(to-from)*step*.5f,false));
             from=to;
 
