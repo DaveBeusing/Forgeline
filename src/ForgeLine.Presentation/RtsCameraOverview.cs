@@ -30,6 +30,12 @@ public sealed record RtsCameraOverview
     /// </summary>
     public float NearPlaneShare { get; init; } = 0.1f;
 
+    /// <summary>
+    /// Near plane distance per metre up to the start distance. A fixed near plane of a few
+    /// decimetres left steps of several centimetres in the depth buffer, so roads flickered.
+    /// </summary>
+    public float TacticalNearPlaneShare { get; init; } = 0.05f;
+
     /// <summary>Longest way across the map. The far plane always lies at least this far behind the target.</summary>
     public float MapReach { get; init; }
 
@@ -80,6 +86,11 @@ public sealed record RtsCameraOverview
         if (!float.IsFinite(NearPlaneShare) || NearPlaneShare is < 0.0f or > 0.25f)
         {
             throw new ArgumentOutOfRangeException(nameof(NearPlaneShare));
+        }
+
+        if (!float.IsFinite(TacticalNearPlaneShare) || TacticalNearPlaneShare is < 0.0f or > 0.1f)
+        {
+            throw new ArgumentOutOfRangeException(nameof(TacticalNearPlaneShare));
         }
     }
 }

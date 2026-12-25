@@ -38,7 +38,7 @@ public sealed class RtsCameraOverviewTests
         foreach (var zoom in Enum.GetValues<RtsReferenceZoom>())
         {
             var settings = RtsVisualReference.CreateCameraSettings(new(1500, 0, 1500), zoom);
-            Assert.Equal(new RtsCamera(settings).GetMatrices(2560, 1440),
+            AssertSameFraming(new RtsCamera(settings).GetMatrices(2560, 1440),
                 new RtsCamera(settings.WithOverviewOf(Map(4096))).GetMatrices(2560, 1440));
         }
 
@@ -49,7 +49,14 @@ public sealed class RtsCameraOverviewTests
         {
             reference.Update(new RtsCameraInputFrame { ZoomSteps = 1 }, 0, 1600, 900);
             gameplay.Update(new RtsCameraInputFrame { ZoomSteps = 1 }, 0, 1600, 900);
-            Assert.Equal(reference.GetMatrices(1600, 900), gameplay.GetMatrices(1600, 900));
+            AssertSameFraming(reference.GetMatrices(1600, 900), gameplay.GetMatrices(1600, 900));
+        }
+
+        // Only the depth range may differ: it never moves anything on the screen.
+        static void AssertSameFraming(CameraMatrices expected, CameraMatrices actual)
+        {
+            Assert.Equal(expected.View, actual.View);
+            Assert.Equal(expected.Projection with { M33 = 0, M43 = 0 }, actual.Projection with { M33 = 0, M43 = 0 });
         }
     }
 
@@ -118,7 +125,7 @@ public sealed class RtsCameraOverviewTests
     }
 
     [Fact]
-    public void DepthSeparatesHalfAMetreAtEveryDistance()
+    public void DepthSeparatesRoadsFromTheGroundAtEveryDistance()
     {
         RtsCamera camera = Create(Map(4096), new(2048, 0, 2048), 0);
         camera.Update(new RtsCameraInputFrame { ZoomSteps = 200 }, 0, 1600, 900);
@@ -126,7 +133,9 @@ public sealed class RtsCameraOverviewTests
         {
             Matrix4x4 projection = camera.GetMatrices(1600, 900).Projection;
             float Depth(float distance) => (projection.M33 * -distance + projection.M43) / distance;
-            Assert.True(Depth(camera.Distance + .5f) > Depth(camera.Distance), $"{camera.Distance} m");
+            // Roads lie 3 cm above the ground. The overview needs less, since its symbols replace detail.
+            float gap = camera.Distance <= 1000 ? .015f : .5f;
+            Assert.True(Depth(camera.Distance + gap) > Depth(camera.Distance), $"{camera.Distance} m");
             Assert.True(camera.NearPlane < camera.Distance * .1f);
             if (camera.Distance >= camera.Settings.MaximumDistance) break;
             camera.Update(new RtsCameraInputFrame { ZoomSteps = -1 }, 0, 1600, 900);
