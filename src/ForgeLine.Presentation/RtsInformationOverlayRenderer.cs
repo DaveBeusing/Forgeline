@@ -131,6 +131,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         {
             EmitLogisticsCapacity(camera, snapshot, view, layout, context.Width, context.Height);
             EmitWorldArtwork(camera, snapshot, view, targeting, layout, context.Width, context.Height);
+            EmitInfantryMarkers(camera, snapshot, view, layout, context.Width, context.Height);
             EmitBattlefieldStatus(camera, snapshot, view, layout, context.Width, context.Height);
             EmitOverviewSymbols(camera, snapshot, view, layout, context.Width, context.Height);
             EmitGameplayLabels(camera, gameplayOverlay, layout, context.Width, context.Height);

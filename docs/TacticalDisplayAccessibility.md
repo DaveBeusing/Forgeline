@@ -20,7 +20,8 @@ keyboard and pointer viewport:
 - **Unit highlights:** All (default) shows the shape of every visible unit in its
   team color where trees, buildings or terrain hide it. Selected only limits this to
   units that are selected, pointed at or part of the control group whose card is
-  pointed at. Off removes shapes and outlines. High contrast widens the outlines.
+  pointed at. Off removes shapes and outlines. The setting also controls the
+  [infantry markers](CameraAndInput.md#infantry-markers). High contrast widens the outlines.
 - **Reset readability:** resets scale, contrast, team colors, reduced motion and
   tooltip preferences in the current draft. APPLY saves; BACK discards the draft.
   Unit highlights, resolution, camera and gameplay bindings, graphics, onboarding and sound choices

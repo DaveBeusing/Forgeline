@@ -257,6 +257,12 @@ Following reads only the displayed snapshot. It sends no command, and a new sess
 
 With zoom to cursor, the pointed ground is exact at the end of each zoom motion. While the pitch changes as well, it can drift slightly during the motion.
 
+### Infantry markers
+
+A soldier is only a few pixels high at normal playing distance. Rifle squads and combat engineers therefore carry a small marker (16 px) with their role icon. It fades in between 90 m and 160 m, stays through the tactical range and gives way to the overview symbols between 1,000 m and 1,300 m. Vehicles have none.
+
+Own squads have an underline and enemy squads a full frame, in the colors of the chosen team palette; selected squads use the selection color. Squads that stand on the same spot of the screen share one marker, at most 256 are drawn, and enemies appear only while they are identified and in sight. The Unit Highlights setting applies: "Selected only" marks selected squads and "Off" none.
+
 ### Overview symbols
 
 Between 1,000 m and 1,300 m, symbols fade in for units, convoys, buildings and enemy contacts, and the terrain loses most of its color. Unit models shrink away from 1,300 m to 1,800 m; building models stay. Symbols take over pointer input at the middle of the fade, 1,150 m. Views without the whole-map overview have no symbols.
