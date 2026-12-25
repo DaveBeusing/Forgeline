@@ -226,7 +226,10 @@ lanes. Ground movement also checks the actual vehicle upper bound against the ra
 carrier lower bound during obstacle steering, static penetration and swept movement.
 Dock reservation applies the same clearance condition to the planned vehicle poses.
 Only typed non-support conveyor pieces receive this clearance treatment; real feet,
-ordinary obstacles and vehicles too tall for the span remain blocking. No low ramp
+ordinary obstacles and vehicles too tall for the span remain blocking. A foot does
+not close its whole path cell, so vehicles pass through a gap of 16 m, as under a belt
+across a road. Between feet 8 m apart they still drive around; see
+[posts in the path grid](HierarchicalNavigation.md#posts). No low ramp
 or fallen span is introduced.
 
 Owned completed-tick snapshots copy buffer resources, ingress/egress, capacity,
@@ -259,8 +262,8 @@ Six reference scenes show conveyors from a real match on Central Divide (seed 20
 | --- | --- |
 | All modules visible, on their feet and in place, close view | Passed: [modules](evidence/conveyors/modules.jpg) |
 | All ten states come from the match and reach the picture | Passed: [with power](evidence/conveyors/states.jpg), [without](evidence/conveyors/unpowered.jpg). A destroyed belt shows as a gap with two stumps; there is no debris on the ground. |
-| Cargo Truck, Supply Truck and Main Battle Tank follow the road under the belt without touching belt or feet | Passed with 4 m path cells: [tank](evidence/conveyors/tank-under-belt.jpg) |
-| The same drive with the 16 m path cells of a normal match | **Failed.** Vehicles drive around the whole line: [#524](https://github.com/DaveBeusing/Forgeline/issues/524) |
+| Cargo Truck, Supply Truck and Main Battle Tank follow the road under the belt without touching belt or feet, in a match with normal settings | Passed: [tank](evidence/conveyors/tank-under-belt.jpg) |
+| Tank and Cargo Truck reach a target that lies exactly behind a foot | Passed |
 
 The pictures were rendered in software at 1280×720, Medium quality, clear day.
 

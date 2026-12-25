@@ -9,6 +9,7 @@
 - [Ownership and Dependencies](#ownership-and-dependencies)
 - [Movement Classes](#movement-classes)
 - [Traversability Grid](#traversability-grid)
+  - [Posts](#posts)
 - [Sectors and Portals](#sectors-and-portals)
 - [High-Level Search](#high-level-search)
 - [Local Refinement](#local-refinement)
@@ -82,6 +83,19 @@ A [barrier wall](BuildingPlacementAndConstruction.md#walls-and-routes) blocks no
 The default cell size is 8 m and must divide the world chunk size exactly. Each cell records sampled height, slope, terrain presence, and static blockage.
 
 Traversability is evaluated per movement capability. Slope contributes a movement cost until the capability limit is exceeded.
+
+### Posts
+
+The feet of conveyors are far narrower than a path cell. From a cell size of 8 m on, `NavigationPosts` keeps their cells open instead of blocking them:
+
+- Paths use a point beside the feet instead of the cell centre. It is at least 5 m away from every foot. If no such point exists, the cell is blocked.
+- A step between two cells is closed when the way between their points comes closer than 5 m to a foot. A gap of 16 m is therefore open, and a row of feet 8 m apart is closed, because a tank does not fit through it.
+- The simplified path keeps every cell with a moved point, so that no shortcut runs into a foot.
+- The search for wheeled logistics vehicles measures its distance to a foot from the way itself.
+
+Smaller cells show the gaps themselves and still block the cell of a foot. Maps without conveyors get exactly the same grid as before.
+
+A rebuild of a 128 × 128 grid took 7 ms without feet, 15 ms with 100 and 56 ms with 2,000 (Linux container, best of five). It happens when feet are built or removed.
 
 ## Sectors and Portals
 

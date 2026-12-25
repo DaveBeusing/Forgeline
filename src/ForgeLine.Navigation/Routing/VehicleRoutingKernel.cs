@@ -436,6 +436,8 @@ public sealed class VehicleRoutingKernel : INavigationSearchKernel<VehicleRoutin
                     return false;
                 return true;
             }
+            if (_state.Obstacle < _grid.StaticObstacles.Count + _grid.Posts.Count)
+                return ClearsPost(_grid.Posts[_state.Obstacle++ - _grid.StaticObstacles.Count]);
             complete = true;
             return true;
         }
@@ -452,7 +454,21 @@ public sealed class VehicleRoutingKernel : INavigationSearchKernel<VehicleRoutin
         private static bool Departs(float from, float to, float minimum, float maximum, float reach) =>
             from >= maximum && from - maximum <= reach && to - maximum > reach ||
             from <= minimum && minimum - from <= reach && minimum - to > reach;
+        // Posts are too narrow for the box around the whole way. Measure from the way itself.
+        private bool ClearsPost(in ForgeLine.World.AxisAlignedBounds post)
+        {
+            var (from, to) = CurrentWay();
+            float distance = NavigationPosts.DistanceToSegment(new(post.Center.X, post.Center.Z), new(from.X, from.Z), new(to.X, to.Z), out float along);
+            float reach = Request.Vehicle.HalfExtents.Length() + Request.Vehicle.ClearanceMeters + MathF.Max(post.Extents.X, post.Extents.Z);
+            return distance >= reach || _state.Stage == VehicleSearchStage.StartConnection && along == 0;
+        }
         private int MinimumScanX()
+        {
+            var (from, to) = CurrentWay();
+            return (int)MathF.Floor((MathF.Min(from.X, to.X) - Request.Vehicle.HalfExtents.Length() -
+                Request.Vehicle.ClearanceMeters - _grid.Origin.X) / _grid.Settings.CellSizeMeters);
+        }
+        private (Vector3 From, Vector3 To) CurrentWay()
         {
             Vector3 from, to;
             if (_state.Stage == VehicleSearchStage.StartConnection)
@@ -461,8 +477,7 @@ public sealed class VehicleRoutingKernel : INavigationSearchKernel<VehicleRoutin
             { from = _grid.GetCellCenter(_grid.GetCoordinate(_state.GoalIndex)); to = _state.Destination; }
             else
             { from = _grid.GetCellCenter(_grid.GetCoordinate(_state.Current)); to = _grid.GetCellCenter(_grid.GetCoordinate(_state.Next)); }
-            return (int)MathF.Floor((MathF.Min(from.X, to.X) - Request.Vehicle.HalfExtents.Length() -
-                Request.Vehicle.ClearanceMeters - _grid.Origin.X) / _grid.Settings.CellSizeMeters);
+            return (from, to);
         }
         private void AppendPoint(Vector3 point)
         {
