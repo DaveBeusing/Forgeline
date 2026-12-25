@@ -98,7 +98,7 @@ internal sealed partial class OperationsHudSurface : IGameplayHudSurface
                         { W = OperationsPanelVisuals.BackgroundOpacity * _panelOpacity });
                 Quad(new HudRect(_bounds.X + _scale, _bounds.Y + 5 * _scale, 2 * _scale, 14 * _scale), GameplayHudVisualStyle.Focus);
                 var surface = _bounds;
-                _bounds = surface with { Y = surface.Y + 22 * _scale, Height = surface.Height - 22 * _scale };
+                _bounds = surface with { Y = surface.Y + 25 * _scale, Height = surface.Height - 25 * _scale };
                 Control(context.Layout, 16, "QUEUES >", selected: view.QueueEntryFocused);
                 Control(context.Layout, 0, "CLOSE");
                 Control(context.Layout, 14, "FLOW >", selected: view.MeasurementFocused);
@@ -410,21 +410,33 @@ internal sealed partial class OperationsHudSurface : IGameplayHudSurface
         }
         if (icon.HasValue && _skin.Icon(icon.Value, _bounds.X + 5 * _scale, _bounds.Y + 3 * _scale, 14 * _scale))
             _bounds = _bounds with { X = _bounds.X + 16 * _scale, Width = _bounds.Width - 16 * _scale };
-        Line(label, enabled);
+        Line(label, enabled, fit: true);
         _bounds = previous; _line = line;
     }
-    private void Line(ReadOnlySpan<char> text, bool primary = false)
+    private void Line(ReadOnlySpan<char> text, bool primary = false, bool fit = false)
     {
         if (text.IsEmpty || _line >= MaxLines) return;
-        float x = _bounds.X + 8 * _scale;
+        float padding = 8 * _scale, x = _bounds.X + padding;
         float size = _panelText ? LastPanelTextSize : 12 * _scale;
+        if (fit)
+        {
+            // Command names shrink a little before they lose letters.
+            float needed = UiFontMetrics.Default.Measure(text, size, primary);
+            if (needed > _bounds.Width - 2 * padding)
+            {
+                padding = 5 * _scale; x = _bounds.X + padding;
+                float fitted = Math.Clamp(size * (_bounds.Width - 2 * padding) / needed * .99f, size * .6f, size);
+                _bounds = _bounds with { Y = _bounds.Y + (size - fitted) / 2 };
+                size = fitted;
+            }
+        }
         float leading = _panelText ? MathF.Max(15 * _minimumTextScale, 16 * _scale) : 14 * _scale;
         float y = _bounds.Y + (_panelText ? 4 : 2) * _scale + _line++ * leading;
         if (y + size > _bounds.Bottom - (_panelText ? 2 * _scale : 0)) return;
         int characters = Math.Min(68, Math.Max(0, (int)((_bounds.Width - 16 * _scale) / (6.4f * _scale))));
         var color = primary ? GameplayHudVisualStyle.TextPrimary : GameplayHudVisualStyle.TextSecondary;
         if (_text.Add(text, x, y, size, color, _width, _height,
-            MathF.Max(0, _bounds.Right - 8f * _scale - x), bold: primary)) return;
+            MathF.Max(0, _bounds.Right - padding - x), bold: primary)) return;
         for (int i = 0; i < Math.Min(text.Length, characters); i++)
         {
             string pattern = HudOverlayPrimitives.TextGlyphPattern(char.ToUpperInvariant(text[i]));
