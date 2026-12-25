@@ -21,6 +21,8 @@ public static class RtsVisualReference
     public const float CloseDistance = 120.0f;
     public const float NormalDistance = 420.0f;
     public const float StrategicDistance = 1000.0f;
+    /// <summary>Near plane per metre of camera distance. The match camera moves by the same share, so both resolve depth alike.</summary>
+    public const float NearPlaneShare = 0.05f;
     public const float GameplaySmoothingTimeSeconds = 0.08f;
 
     public static IReadOnlyList<RtsReferenceDisplay> Displays { get; } =
@@ -40,6 +42,19 @@ public static class RtsVisualReference
             PanReferenceDistance = 180.0f,
             MaximumPanSpeedScale = 5.0f
         };
+
+    /// <summary>
+    /// Camera for pictures. It keeps its distance, so it takes the near plane that a match has there.
+    /// A match zooms and lets <see cref="RtsCameraOverview"/> move the near plane instead.
+    /// </summary>
+    /// <param name="inspectionDistance">Distance in meters that replaces the one of the zoom. Zero keeps it.</param>
+    public static RtsCameraSettings CreatePictureCameraSettings(Vector3 target, RtsReferenceZoom zoom = RtsReferenceZoom.NormalGameplay,
+        float inspectionDistance = 0)
+    {
+        RtsCameraSettings settings = CreateCameraSettings(target, zoom);
+        float distance = inspectionDistance == 0 ? settings.InitialDistance : inspectionDistance;
+        return settings with { InitialDistance = distance, NearPlane = MathF.Max(settings.NearPlane, distance * NearPlaneShare) };
+    }
 
     public static float GetDistance(RtsReferenceZoom zoom) => zoom switch
     {

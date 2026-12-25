@@ -40,7 +40,7 @@ internal static class CommandDockCapture
             using var ground = new TerrainRenderer(graphics, terrain, runtimeAssets: assets,
                 presentationProfile: TerrainPresentationProfile.CreateCentralDivide(assets)) { DebugChunksEnabled = false };
             using var meshes = new SimpleInstanceRenderer(graphics, assets);
-            var camera = new RtsCamera(RtsVisualReference.CreateCameraSettings(scene.Target, RtsReferenceZoom.NormalGameplay));
+            var camera = new RtsCamera(RtsVisualReference.CreatePictureCameraSettings(scene.Target, RtsReferenceZoom.NormalGameplay));
             var results = new List<object>();
             foreach (var display in new[] { (1280, 720), (1920, 1080), (2560, 1440), (3440, 1440), (3840, 2160) })
             {

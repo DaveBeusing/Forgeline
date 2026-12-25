@@ -35,7 +35,7 @@ internal static class UiTypographyCapture
                 presentationProfile: TerrainPresentationProfile.CreateCentralDivide(catalog))
             { DebugChunksEnabled = false };
             using var meshes = new SimpleInstanceRenderer(graphics, catalog);
-            var camera = new RtsCamera(RtsVisualReference.CreateCameraSettings(fixture.Target, RtsReferenceZoom.NormalGameplay));
+            var camera = new RtsCamera(RtsVisualReference.CreatePictureCameraSettings(fixture.Target, RtsReferenceZoom.NormalGameplay));
             var buffer = new PresentationSnapshotBuffer(); buffer.Publish(fixture.Snapshot);
             var world = new RenderWorld(); world.Update(buffer);
             var menu = FrontendSurfaceView.MainMenu([new("continue", "Continue", false, false),

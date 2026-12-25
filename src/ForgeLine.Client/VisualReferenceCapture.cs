@@ -288,9 +288,8 @@ internal static class VisualReferenceCapture
                     if (sharedFixture is not null && key != sharedFixture.CaseKey) throw new InvalidDataException("Shared world recipe key differs from native case inputs.");
                     Console.WriteLine($"[reference:capture] {key}");
                     var effectiveZoom = uiScenario == UiReferenceScenario.MinimapStrategic ? RtsReferenceZoom.Strategic : zoom;
-                    var camera = sharedFixture is not null ? new RtsCamera(sharedFixture.CameraSettings) : new RtsCamera(RtsVisualReference.CreateCameraSettings(fixture.Target, effectiveZoom) with
-                        { InitialYawRadians = request.YawDegrees == 45 ? RtsVisualReference.YawRadians : request.YawDegrees * MathF.PI / 180,
-                          InitialDistance = request.InspectionDistanceMeters == 0 ? RtsVisualReference.GetDistance(effectiveZoom) : request.InspectionDistanceMeters });
+                    var camera = sharedFixture is not null ? new RtsCamera(sharedFixture.CameraSettings) : new RtsCamera(RtsVisualReference.CreatePictureCameraSettings(fixture.Target, effectiveZoom, request.InspectionDistanceMeters) with
+                        { InitialYawRadians = request.YawDegrees == 45 ? RtsVisualReference.YawRadians : request.YawDegrees * MathF.PI / 180 });
                     double captureVisualSeconds = sharedFixture?.VisualSeconds ?? fixture.Snapshot.Tick.Value * fixture.Snapshot.TickDuration.TotalSeconds;
                     uint rasterDpi = resolvedRasterDpi;
                     var (snapshot, panel) = sharedFixture is not null ? (sharedFixture.Snapshot, sharedFixture.Panel) : UiReferenceStates.Hud(fixture.Snapshot, uiScenario, display.Width, display.Height, rasterDpi, uiScale);

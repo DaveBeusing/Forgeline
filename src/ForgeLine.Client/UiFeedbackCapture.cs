@@ -35,7 +35,7 @@ internal static class UiFeedbackCapture
             using var ground = new TerrainRenderer(graphics, terrain, runtimeAssets: assets,
                 presentationProfile: TerrainPresentationProfile.CreateCentralDivide(assets)) { DebugChunksEnabled = false };
             using var meshes = new SimpleInstanceRenderer(graphics, assets);
-            var camera = new RtsCamera(RtsVisualReference.CreateCameraSettings(scene.Target, RtsReferenceZoom.NormalGameplay));
+            var camera = new RtsCamera(RtsVisualReference.CreatePictureCameraSettings(scene.Target, RtsReferenceZoom.NormalGameplay));
             var results = new List<object>();
             foreach (var display in new[] { (1280, 720, 192u, 2f), (1920, 1080, 144u, 1f) })
             {

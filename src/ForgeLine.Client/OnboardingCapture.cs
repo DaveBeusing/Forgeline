@@ -37,7 +37,7 @@ internal static class OnboardingCapture
             using var meshes = new SimpleInstanceRenderer(graphics, assets);
             var publication = new PresentationSnapshotBuffer(); publication.Publish(snapshot);
             var world = new RenderWorld(); world.Update(publication);
-            var camera = new RtsCamera(RtsVisualReference.CreateCameraSettings(scene.Target, RtsReferenceZoom.NormalGameplay));
+            var camera = new RtsCamera(RtsVisualReference.CreatePictureCameraSettings(scene.Target, RtsReferenceZoom.NormalGameplay));
             var records = new List<object>();
             if(practice)
             {

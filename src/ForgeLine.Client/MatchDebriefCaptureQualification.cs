@@ -41,7 +41,7 @@ internal static class MatchDebriefCaptureQualification
             foreach(var display in new[]{(1280,720,96u,1f),(1280,720,192u,2f),(1920,1080,144u,1.5f),(3440,1440,192u,.75f)})
             {
                 graphics.WaitForIdle();graphics.Resize(display.Item1,display.Item2);
-                var camera=new RtsCamera(RtsVisualReference.CreateCameraSettings(fixture.Target,RtsReferenceZoom.NormalGameplay));
+                var camera=new RtsCamera(RtsVisualReference.CreatePictureCameraSettings(fixture.Target,RtsReferenceZoom.NormalGameplay));
                 ground.Prepare(camera,display.Item1,display.Item2);
                 foreach(string state in new[]{"Timeline","Details","Coverage","EmptyForces","Missing","Corrupt","Saved"})
                 {

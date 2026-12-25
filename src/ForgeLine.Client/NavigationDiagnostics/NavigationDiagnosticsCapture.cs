@@ -54,7 +54,7 @@ internal static class NavigationDiagnosticsCapture
                 presentationProfile: TerrainPresentationProfile.CreateCentralDivide(assets)) { DebugChunksEnabled = false };
             using var meshes = new SimpleInstanceRenderer(graphics, assets);
             using var debugRenderer = new DebugDrawRenderer(graphics, depthEnabled: false, maximumLines: 1024);
-            var camera = new RtsCamera(RtsVisualReference.CreateCameraSettings(pose.Position, RtsReferenceZoom.NormalGameplay));
+            var camera = new RtsCamera(RtsVisualReference.CreatePictureCameraSettings(pose.Position, RtsReferenceZoom.NormalGameplay));
             var results = new List<object>();
             foreach (var display in new[] { (1280, 720, 1f, 0), (1280, 720, 2f, 0), (1280, 720, 2f, 8), (1920, 1080, 1f, 0) })
             {
