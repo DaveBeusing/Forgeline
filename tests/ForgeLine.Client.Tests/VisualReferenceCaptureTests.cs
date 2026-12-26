@@ -3,6 +3,7 @@ using System.IO.Compression;
 using System.Text;
 using System.Reflection;
 using System.Text.Json;
+using ForgeLine.Game;
 using ForgeLine.Presentation;
 using Xunit;
 
@@ -142,5 +143,28 @@ public sealed class VisualReferenceCaptureTests
             Assert.False(File.Exists(Path.Combine(root, "invalid.png")));
         }
         finally { Directory.Delete(root, true); }
+    }
+
+    [Fact]
+    public void BattlesCaptureEveryBookmarkUnderEveryDaylightWithTheirOwnKey()
+    {
+        VisualReferenceSceneKind[] battles = [VisualReferenceSceneKind.BattleVillage, VisualReferenceSceneKind.BattleOpenField, VisualReferenceSceneKind.BattleStress];
+        var display = new RtsReferenceDisplay(1920, 1080);
+        var keys = new HashSet<string>(StringComparer.Ordinal);
+        foreach (MatchDaylight daylight in Enum.GetValues<MatchDaylight>())
+        foreach (float inspection in new[] { 40f, 0f })
+        {
+            var request = new VisualReferenceCaptureRequest
+            {
+                OutputRoot = "out", RuntimeRoot = "runtime", Commit = new string('a', 40), RepeatCaptures = 2, Daylight = daylight,
+                InspectionDistanceMeters = inspection, Scenes = battles, Profiles = [RenderQuality.Medium], Displays = [display],
+                Zooms = inspection > 0 ? [RtsReferenceZoom.CloseTactical] : Enum.GetValues<RtsReferenceZoom>()
+            };
+            request.Validate();
+            foreach (VisualReferenceSceneKind battle in battles)
+            foreach (RtsReferenceZoom zoom in request.Zooms)
+                Assert.True(keys.Add(ReferenceFixtureRecipe.BuildCaseKey(battle, request, display, RenderQuality.Medium, zoom, 1)));
+        }
+        Assert.Equal(4 * 4 * battles.Length, keys.Count);
     }
 }

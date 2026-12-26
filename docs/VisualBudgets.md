@@ -1,0 +1,69 @@
+# Visual budgets and reference battles
+
+[Documentation](README.md) · [Complete catalog](DocumentationIndex.md)
+
+Three frozen battles show how a crowded battlefield looks and what it costs. Every change of the picture is compared and measured with them, under the same conditions.
+
+## The battles
+
+All three stand on the settled Central Divide map, so houses, streets, fields, trees and ground detail are the ones of a match. Both sides have equal numbers and face each other across a front in the middle of the picture. Nobody shoots while the picture is set up; muzzle flashes and explosions are placed effects.
+
+| Scene | Place | Squads | Vehicles | Effects | Also |
+| --- | --- | ---: | ---: | ---: | --- |
+| `BattleVillage` | a village with yards | 24 | 8 | 18 | 4 wrecks, craters and scorch marks |
+| `BattleOpenField` | fields with tree lines | 10 | 22 | 16 | 10 trenches, 6 wrecks, more craters |
+| `BattleStress` | a town | 200 | 80 | 60 | 12 wrecks |
+
+Half of the effects are smoke and fire that keep burning, the other half have just started. The seeds are fixed. The camera looks at the same point from 40, 120, 420 and 1,000 m.
+
+`BattleReferenceSceneTests` checks these numbers and that the same battle is built every time. A change of a battle needs a new `Version` in `BattleReferenceScene`, new pictures and a new baseline below.
+
+## Render all pictures
+
+Build the committed revision and the runtime assets first, then run one command:
+
+```powershell
+pwsh ./build/Invoke-RtsReferenceQualification.ps1 -Battle -OutputRoot artifacts/battle
+```
+
+It renders the three battles at all four distances in 1920 x 1080 with Medium quality. Every picture is rendered twice and the run fails if a single pixel differs. `contact-sheet.html` in the output folder shows all pictures side by side with their GPU time.
+
+- All daylight presets: add `-Daylights ClearDay,Overcast,Dusk,Night`.
+- Other settings: `-Scenes`, `-Profiles`, `-Displays`, `-Samples` and the graphics options work as with `-Capture`.
+- Compare with an earlier run: add `-BaselineRoot` with its output folder.
+- Without a graphics card: add `-Software -Displays 640x360`. These pictures show the content, but give no timing.
+
+See [Native visual reference evidence](VisualReferenceEvidence.md) for what a capture records.
+
+## Budget
+
+GPU time in `BattleVillage`, 1920 x 1080, Medium, 95th percentile, on the reference machine (NVIDIA RTX PRO 5000 Blackwell Laptop):
+
+| Pass | Budget | Measured, 0.1.580, 120 m |
+| --- | ---: | ---: |
+| Shadows | 2.0 ms | 1.8 to 2.0 ms |
+| Ambient occlusion | 1.0 ms | does not exist yet |
+| Anti-aliasing | 0.8 ms | not measured alone; the whole composition pass takes 0.3 to 0.4 ms |
+| Vegetation | 2.0 ms | not measured alone |
+| Terrain and water | 1.5 ms | not measured alone |
+| Units and buildings | 2.0 ms | not measured alone |
+| Vegetation, terrain, units and buildings together | 5.5 ms | 2.2 to 2.8 ms |
+| Particles | 1.5 ms | 0.02 ms |
+| Everything together | 11 ms | 4.1 to 4.9 ms |
+
+The renderer times the world as one pass, so vegetation, terrain, units and buildings only have a common value.
+
+## Baseline
+
+95th percentile of the GPU time of the whole frame in milliseconds, clear day, two independent runs:
+
+| Scene | 40 m | 120 m | 420 m | 1,000 m |
+| --- | ---: | ---: | ---: | ---: |
+| `BattleVillage` | 4.0 / 4.0 | 4.1 / 4.9 | 0.9 / 0.9 | 1.0 / 0.7 |
+| `BattleOpenField` | 1.5 / 1.5 | 1.2 / 1.1 | 0.9 / 0.9 | 0.9 / 0.7 |
+| `BattleStress` | 11.8 / 10.6 | 16.6 / 16.4 | 1.1 / 0.9 | 1.0 / 1.0 |
+
+- The town is expensive close up because of its shadows: 8.9 to 9.9 ms at 40 m and 8.0 to 8.2 ms at 120 m. In the village they already use the whole shadow budget.
+- Measured with driver 32.0.15.9653, without vertical sync, 64 warmup frames, 512 frames per picture of which 257 to 512 returned a GPU time.
+- The GPU clock was not fixed. The median of the village at 120 m differs by 36 % between the runs (3.2 and 4.4 ms), so a change needs several runs before a small difference means anything.
+- All 12 pictures of the second run have exactly the same pixels as those of the first.
