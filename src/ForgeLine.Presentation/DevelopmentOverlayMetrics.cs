@@ -28,4 +28,7 @@ public readonly record struct DevelopmentOverlayMetrics(
     public int DebugOverlayDrawCalls { get; init; }
 
     public double DebugOverlayCpuMilliseconds { get; init; }
+
+    /// <summary>Graphics time per part of the latest completed frame.</summary>
+    public ForgeLine.Graphics.GraphicsPassTimings GraphicsPasses { get; init; }
 }
