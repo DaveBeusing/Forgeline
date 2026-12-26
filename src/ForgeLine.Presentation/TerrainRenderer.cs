@@ -37,6 +37,7 @@ public sealed partial class TerrainRenderer : IDisposable
     private readonly TerrainChunkRenderResource?[] _resident;
     private bool[] _required;
     private bool[] _mainRequired, _scratchRequired, _scratchMain;
+    private readonly float _lowestGround;
     private readonly bool[] _prefetchTried, _prefetchRejected;
     private readonly TerrainMeshSettings _meshSettings;
     private readonly TerrainPresentationProfile _profile;
@@ -107,6 +108,7 @@ public sealed partial class TerrainRenderer : IDisposable
         _chunks = world.Chunks;
         _resident = new TerrainChunkRenderResource?[_chunks.Count];
         _required = new bool[_chunks.Count];
+        _lowestGround = _chunks.Count == 0 ? 0 : _chunks.Min(chunk => chunk.Bounds.Minimum.Y);
         _mainRequired = new bool[_chunks.Count]; _scratchRequired = new bool[_chunks.Count]; _scratchMain = new bool[_chunks.Count];
         _prefetchTried = new bool[_chunks.Count]; _prefetchRejected = new bool[_chunks.Count];
         _mainLods = new int[_chunks.Count]; _shadowLods = new int[_chunks.Count * GraphicsShadowCascades.MaximumCount];
@@ -365,7 +367,9 @@ public sealed partial class TerrainRenderer : IDisposable
             {
                 bool visible = main.Intersects(_chunks[i].Bounds);
                 bool needed = visible;
-                for (int light = 0; !needed && light < lightCount; light++) needed = lights[light].Intersects(_chunks[i].Bounds);
+                for (int light = 0; !needed && light < lightCount; light++)
+                    needed = lights[light].Intersects(_chunks[i].Bounds) &&
+                        DirectionalShadowProjection.ShadowReaches(main, shadow!.Value[light].ViewProjection, _chunks[i].Bounds, _lowestGround);
                 _scratchMain[i] = visible; _scratchRequired[i] = needed;
                 if (needed) { required++; if (_resident[i] is null) missing++; }
             }
@@ -634,6 +638,7 @@ public sealed partial class TerrainRenderer : IDisposable
         foreach (TerrainChunkRenderResource resource in _resources)
         {
             if (draws >= maximumDraws) break;
+            if (_residency.Enabled && !_required[resource.ChunkIndex]) continue; // Its shadow falls outside the picture.
             if (!frustum.Intersects(resource.Bounds) || ShownEarlier(resource.Bounds, frame.Cascade)) continue;
             int level = TerrainLodSelector.Select(resource.HeightErrors, resource.NormalErrors, resource.TintErrors,
                 lightProjection, _preparation, _shadowLods[retained + resource.ChunkIndex], resource.ProtectedSurface);

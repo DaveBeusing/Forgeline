@@ -155,6 +155,49 @@ public sealed class DirectionalShadowProjectionTests
         Assert.False(DirectionalShadowProjection.Covers(new RtsCamera().GetMatrices(100, 100).ViewProjection, new(new(-1), new(1))));
     }
 
+    [Fact]
+    public void GroundWithoutAShadowInThePictureIsNotNeededAndTheRestIs()
+    {
+        const float Lowest = -5;
+        GraphicsDirectionalShadowSettings settings = new(DirectionalShadowQuality.Medium);
+        foreach (float distance in new[] { 40f, 420, 1000 })
+        foreach (float yaw in new[] { 0f, 0.8f, 2.5f, 4 })
+        {
+            RtsCameraState state = new(new Vector3(1024, 0, 1024), yaw, -55 * MathF.PI / 180, distance, false, default);
+            var camera = new RtsCamera(new() { InitialTarget = state.Target, InitialYawRadians = yaw, InitialPitchRadians = state.PitchRadians,
+                InitialDistance = distance, MaximumDistance = 2000 });
+            GraphicsShadowCascades shadow = DirectionalShadowProjection.Create(camera, 1920, 1080, SceneLightingSettings.Default, settings);
+            ViewFrustum picture = ViewFrustum.FromViewProjection(camera.GetMatrices(1920, 1080).ViewProjection);
+            Vector3 light = Vector3.Normalize(SceneLightingSettings.Default.DirectionToLight);
+            int visible = 0, withShadows = 0, unfiltered = 0;
+            for (int z = 0; z < 16; z++)
+            for (int x = 0; x < 16; x++)
+            {
+                var chunk = new AxisAlignedBounds(new(x * 128, Lowest, z * 128), new(x * 128 + 128, 30, z * 128 + 128));
+                bool seen = picture.Intersects(chunk), inView = false, needed = false;
+                for (int i = 0; i < shadow.Count; i++)
+                {
+                    bool hit = ViewFrustum.FromViewProjection(shadow[i].ViewProjection).Intersects(chunk);
+                    inView |= hit;
+                    needed |= hit && DirectionalShadowProjection.ShadowReaches(picture, shadow[i].ViewProjection, chunk, Lowest);
+                }
+                if (seen) visible++;
+                if (seen || needed) withShadows++;
+                if (seen || inView) unfiltered++;
+                for (int corner = 0; corner < 4 && !seen; corner++)
+                {
+                    Vector3 top = new(chunk.Minimum.X + (corner & 1) * 128, 30, chunk.Minimum.Z + (corner >> 1) * 128);
+                    Vector3 shade = top - light * ((top.Y - Lowest) / light.Y);
+                    if (picture.Intersects(new(shade, shade)))
+                        Assert.True(DirectionalShadowProjection.ShadowReaches(picture, shadow[0].ViewProjection, chunk, Lowest));
+                }
+            }
+            Assert.InRange(withShadows, visible, visible + 16);
+            Assert.True(withShadows <= unfiltered);
+            if (distance == 1000) Assert.True(withShadows < unfiltered, $"{visible} {withShadows} {unfiltered}");
+        }
+    }
+
     private static int NearestView(in GraphicsShadowCascades shadow, Vector3 point)
     {
         for (int i = 0; i < shadow.Count; i++)

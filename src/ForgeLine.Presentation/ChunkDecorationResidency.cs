@@ -66,11 +66,15 @@ internal sealed class ChunkDecorationResidency
         var watch = Stopwatch.StartNew();
         Matrix4x4 view = camera.GetMatrices(request.Width, request.Height).ViewProjection;
         ViewFrustum frustum = ViewFrustum.FromViewProjection(view);
+        GraphicsShadowCascades shadow = request.Shadow.GetValueOrDefault();
         var lightViews = new ViewFrustum[request.Shadow?.Count ?? 0];
-        for (int i = 0; i < lightViews.Length; i++) lightViews[i] = ViewFrustum.FromViewProjection(request.Shadow!.Value[i].ViewProjection);
+        for (int i = 0; i < lightViews.Length; i++) lightViews[i] = ViewFrustum.FromViewProjection(shadow[i].ViewProjection);
+        // Ground without scenery may lie a little lower.
+        float lowestGround = lightViews.Length == 0 || snapshot.Chunks.Length == 0 ? 0 : snapshot.Chunks.Min(c => c.Bounds.Minimum.Y) - 20;
         int level = ChunkDecorationChunk.DetailLevel(snapshot.DetailShare(camera));
         var required = snapshot.Chunks.Where(c => c.Count(level) > 0 &&
-            (frustum.Intersects(c.Bounds) || c.HasShadowCasters && lightViews.Any(light => light.Intersects(c.Bounds)))).ToArray();
+            (frustum.Intersects(c.Bounds) || c.HasShadowCasters && lightViews.Any(light => light.Intersects(c.Bounds)) &&
+                DirectionalShadowProjection.ShadowReaches(frustum, shadow[0].ViewProjection, c.Bounds, lowestGround))).ToArray();
         int candidates = Population(level);
         // Gameplay may look across a whole map. It thins scenery evenly rather than failing;
         // fixed reference views keep the strict budget.

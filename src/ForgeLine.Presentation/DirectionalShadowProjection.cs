@@ -84,6 +84,21 @@ public static class DirectionalShadowProjection
                 extent.X * MathF.Abs(view.M12) + extent.Y * MathF.Abs(view.M22) + extent.Z * MathF.Abs(view.M32) <= Limit;
     }
 
+    /// <summary>
+    /// True if the shadow of these bounds can fall into the picture. The square of a view reaches beyond the visible
+    /// ground at its corners, and nothing there has to be loaded or drawn.
+    /// </summary>
+    internal static bool ShadowReaches(in ViewFrustum camera, in Matrix4x4 view, AxisAlignedBounds bounds, float lowestGround)
+    {
+        // Depth grows along the light, so its gradient is the direction in which the shadow falls.
+        Vector3 fall = Vector3.Normalize(new(view.M13, view.M23, view.M33));
+        if (!(fall.Y < -0.02f)) return true;
+        float drop = MathF.Max(0, bounds.Maximum.Y - lowestGround);
+        Vector3 shift = fall * (drop / -fall.Y);
+        return camera.Intersects(new(Vector3.Min(bounds.Minimum, bounds.Minimum + shift with { Y = 0 }) with { Y = MathF.Min(bounds.Minimum.Y, lowestGround) },
+            Vector3.Max(bounds.Maximum, bounds.Maximum + shift with { Y = 0 })));
+    }
+
     private static Matrix4x4 View(in Matrix4x4 light, Vector3 center, float radius, float depthCenter, float reach)
     {
         // The light looks along its negative Z axis. Depth runs from 0 next to the light to 1.
