@@ -39,7 +39,7 @@ internal sealed class SubmissionFrameCache
     internal ref readonly PreparedRoot Get(RenderWorld world, int index)
     {
         int pageIndex = index / PageSize;
-        if (pageIndex >= MaximumPages) { _overflow = Prepare(world, index); return ref _overflow; }
+        if (pageIndex >= MaximumPages) { Prepare(world, index, ref _overflow); return ref _overflow; }
         Entry[]? page = _pages[pageIndex];
         if (page is null)
         {
@@ -48,23 +48,30 @@ internal sealed class SubmissionFrameCache
         }
         ref Entry entry = ref page[index % PageSize];
         if (entry.Revision == _revision) { Hits++; return ref entry.Root; }
-        entry.Root = Prepare(world, index); entry.Revision = _revision;
+        Prepare(world, index, ref entry.Root); entry.Revision = _revision;
         return ref entry.Root;
     }
-    private PreparedRoot Prepare(RenderWorld world, int index)
+    private void Prepare(RenderWorld world, int index, ref PreparedRoot root)
     {
         Interpolations++;
-        RenderInstance instance = world.GetInterpolatedInstance(index, _alpha);
-        AxisAlignedBounds bounds = instance.ResourceField is not null || instance.MechanicalPose.Infantry.IsSpecified ? SkinPresentationBounds.Resolve(instance) :
-            _seconds.HasValue ? VegetationVisualMotion.CullingBounds(instance) : SkinPresentationBounds.Resolve(instance);
-        return new(instance, bounds, instance.Transform.ToMatrix());
+        world.GetInterpolatedInstance(index, _alpha, out root.Instance);
+        ref readonly RenderInstance instance = ref root.Instance;
+        bool sways = _seconds.HasValue && instance.ResourceField is null && !instance.MechanicalPose.Infantry.IsSpecified;
+        root.Bounds = sways ? VegetationVisualMotion.CullingBounds(instance) : SkinPresentationBounds.Resolve(instance);
+        root.Transform = instance.Transform.ToMatrix();
     }
     private void ClearPages() { Array.Clear(_pages); _retainedPages = _pageHighWater = 0; _overflow = default; }
     internal void Clear() { ClearPages(); _current = _previous = null; }
     private struct Entry { internal ulong Revision; internal PreparedRoot Root; }
 }
 
-internal readonly record struct PreparedRoot(RenderInstance Instance, AxisAlignedBounds Bounds, Matrix4x4 Transform);
+// Fields instead of properties, so that nobody copies a whole instance to read or fill it.
+internal struct PreparedRoot
+{
+    internal RenderInstance Instance;
+    internal AxisAlignedBounds Bounds;
+    internal Matrix4x4 Transform;
+}
 
 public readonly record struct SubmissionWorkMetrics(int SnapshotRoots, int Candidates, int Interpolations,
     int PoseCacheHits, int BoundsTests, int MeshResolutions, int MaterialResolutions,

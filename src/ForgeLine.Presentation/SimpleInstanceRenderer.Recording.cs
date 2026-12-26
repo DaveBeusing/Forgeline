@@ -1,0 +1,277 @@
+using System.Diagnostics;
+using System.Numerics;
+using ForgeLine.Assets;
+using ForgeLine.Graphics;
+using ForgeLine.Presentation.RenderSubmission;
+
+namespace ForgeLine.Presentation;
+
+// Uploads and draws the finished lists of one view.
+public sealed partial class SimpleInstanceRenderer
+{
+    private readonly Dictionary<int, FrameInstanceBuffer> _frameInstanceBuffers = [];
+    private readonly Dictionary<int, FrameInstanceBuffer> _shadowFrameInstanceBuffers = [];
+
+    private SelectionInput DescribeSelection(RtsCamera camera, RenderWorld world, int width, int height, float alpha,
+        double? presentationSeconds, ParticleVfxRenderer? particles)
+    {
+        if (presentationSeconds is { } seconds && (!double.IsFinite(seconds) || seconds < 0))
+            throw new ArgumentOutOfRangeException(nameof(presentationSeconds));
+        return new(world, world.CurrentSnapshot, world.PreviousSnapshot, camera, camera.GetMatrices(width, height), width, height, alpha,
+            _vegetationMotion ? presentationSeconds : null, particles, particles?.Revision ?? 0, DecorationSource, AnimateCollapses);
+    }
+
+    private void RecordView(IGraphicsCommandContext context, RtsCamera camera, RenderWorld world, float alpha,
+        Matrix4x4? shadowProjection, int maximumCasters, int maximumDraws, double? presentationSeconds, ParticleVfxRenderer? particles)
+    {
+        ThrowIfDisposed();
+        ArgumentNullException.ThrowIfNull(camera);
+        ArgumentNullException.ThrowIfNull(world);
+        bool shadow = shadowProjection.HasValue;
+        if (_decorationPass) DecorationUploadMilliseconds = 0;
+        bool highlighting = HighlightsRecorded(shadow);
+        int view = ResolveView(DescribeSelection(camera, world, context.Width, context.Height, alpha, presentationSeconds, particles), shadowProjection);
+        BuildBatches(view, context.FrameIndex, highlighting, context.Width, context.Height);
+
+        SelectionView selected = _views[view];
+        ResourceDiagnostics = selected.Resources;
+        WorkMetrics = new(world.InstanceCount, selected.Candidates, _selectionInterpolations, _selectionPoseHits,
+            selected.BoundsTests, _meshResolutions, _materialResolutions, selected.Visible, 0, 0, 0, 0)
+        { PreparedRootBytes = _preparedRoots.RetainedBytes, SpatialIndexBytes = _spatialVisibility.RetainedBytes, DrawnRoots = selected.BatchedRoots };
+        if (shadow && world.CurrentSnapshot is { } snapshot && (_activeBatchCount > maximumDraws || CountInstances() > maximumCasters))
+            SelectShadowBudget(snapshot, view, maximumCasters, maximumDraws);
+        var diagnostics = new InstanceRenderDiagnostics(world.InstanceCount, selected.Visible, world.InstanceCount - selected.Visible, 0,
+            selected.HighLod, selected.ReducedLod)
+        {
+            Lod1Instances = selected.Lod1, Lod2Instances = selected.Lod2, AnimatedVegetationInstances = selected.AnimatedVegetation,
+            VisibleVegetationInstances = selected.VisibleVegetation, ResourceDeposits = selected.Resources, SkippedDecalResources = selected.SkippedDecals,
+            ClusterTests = selected.ClusterTests, RejectedClusters = selected.RejectedClusters, ClusterCulledInstances = selected.ClusterCulled,
+            InstanceBoundsTests = selected.BoundsTests
+        };
+        int submittedInstances = CountInstances();
+        if (submittedInstances == 0) { LastDiagnostics = diagnostics; return; }
+
+        long uploadStarted = _decorationPass ? Stopwatch.GetTimestamp() : 0;
+        IGraphicsBuffer instanceBuffer = GetFrameInstanceBuffer(context.FrameIndex, submittedInstances, shadow);
+        instanceBuffer.SetData<InstanceRenderData>(CollectInstances(submittedInstances));
+        if (_decorationPass) DecorationUploadMilliseconds = Stopwatch.GetElapsedTime(uploadStarted).TotalMilliseconds;
+
+        Span<float> constants =
+            stackalloc float[RootConstantCount];
+        WriteMatrix(
+            _views[view].ViewProjection,
+            constants);
+        _lighting.WriteShaderConstants(
+            constants[
+                MatrixRootConstantCount..]);
+
+        constants[30] = 0; constants[31] = 0;
+        constants[32] = camera.Position.X; constants[33] = camera.Position.Y; constants[34] = camera.Position.Z;
+
+        Span<float> highlightConstants = stackalloc float[UnitHighlightPipeline.RootConstantCount];
+        constants[..16].CopyTo(highlightConstants);
+        constants.Slice(32, 3).CopyTo(highlightConstants[16..]);
+        highlightConstants[19] = 0;
+
+        int draws = 0, highlightDraws = 0;
+        int shadowSubmitted = 0, pipelineBindings = 0, textureBindings = 0;
+        IGraphicsPipeline? boundPipeline = null;
+        AssetId boundMaterial = default;
+        bool materialBound = false;
+
+        // Highlights compare against the finished world without units, so that a unit never hides itself or
+        // another unit. Units then cover the inner part of their outlines.
+        InstanceBatchKind[] stages = highlighting ? HighlightStages : Stages;
+        for (int step = 0; step < stages.Length * _activeBatchCount; step++)
+        {
+            int batchIndex = step % _activeBatchCount;
+            InstanceBatchKind stage = stages[step / _activeBatchCount];
+            if (highlighting && batchIndex == 0 && stage == InstanceBatchKind.Silhouette)
+            {
+                RecordDecorationsBeforeHighlights(context, camera, world, presentationSeconds);
+                boundPipeline = null;
+            }
+            InstanceBatch batch =
+                _batches[batchIndex];
+            if (batch.Count == 0 || batch.Kind != stage) continue;
+
+            IGraphicsPipeline pipeline =
+                batch.Kind == InstanceBatchKind.Silhouette ? _silhouettePipeline! :
+                batch.Kind == InstanceBatchKind.Outline ? _outlinePipeline! :
+                batch.Kind == InstanceBatchKind.Decal ? _decalPipeline! :
+                shadow ? _shadowPipeline ?? throw new NotSupportedException("Object shadows were not configured at construction.") : batch.UsesRuntimeMaterial
+                    ? _texturedPipeline ??
+                      throw new InvalidOperationException(
+                          "The textured instance pipeline is unavailable.")
+                    : _pipeline;
+            if (!ReferenceEquals(boundPipeline, pipeline))
+            {
+                context.SetPipeline(pipeline);
+                context.SetVertexConstants(shadow ? constants[..16] :
+                    batch.Kind is InstanceBatchKind.Silhouette or InstanceBatchKind.Outline ? highlightConstants : constants);
+                boundPipeline = pipeline; pipelineBindings++; materialBound = false;
+            }
+
+            if (batch.UsesRuntimeMaterial && !shadow &&
+                (!materialBound || boundMaterial != batch.RuntimeMaterial.MaterialId))
+            {
+                boundMaterial = batch.RuntimeMaterial.MaterialId; materialBound = true; textureBindings += 4;
+                context.SetPixelTexture(
+                    0,
+                    batch.RuntimeMaterial.BaseColorTexture);
+                context.SetPixelTexture(
+                    1,
+                    batch.RuntimeMaterial.NormalTexture);
+                context.SetPixelTexture(
+                    2,
+                    batch.RuntimeMaterial.OrmTexture);
+                context.SetPixelTexture(
+                    3,
+                    batch.RuntimeMaterial.EmissiveTexture);
+            }
+
+            if (batch.UsesRuntimeMesh)
+            {
+                context.SetVertexBuffer(
+                    batch.RuntimeMesh.VertexBuffer,
+                    batch.RuntimeMesh.VertexStride);
+                context.SetIndexBuffer(
+                    batch.RuntimeMesh.IndexBuffer,
+                    GraphicsIndexFormat.ThirtyTwoBit);
+            }
+            else
+            {
+                context.SetVertexBuffer(
+                    _vertexBuffer,
+                    FallbackVertexStride);
+                context.SetIndexBuffer(
+                    _indexBuffer,
+                    GraphicsIndexFormat.SixteenBit);
+            }
+
+            context.SetVertexBuffer(
+                instanceBuffer,
+                InstanceStride,
+                checked(
+                    batch.InstanceOffset *
+                    InstanceStride),
+                inputSlot: 1);
+            int drawInstances = shadow ? Math.Min(batch.Count, maximumCasters - shadowSubmitted) : batch.Count;
+            if (drawInstances == 0 || draws >= maximumDraws) break;
+            context.DrawIndexedInstanced(
+                batch.UsesRuntimeMesh
+                    ? batch.RuntimeMesh.IndexCount
+                    : 36,
+                drawInstances,
+                startIndex: batch.UsesRuntimeMesh ? batch.RuntimeMesh.FirstIndex : 0);
+            shadowSubmitted += drawInstances;
+            if (batch.Kind is InstanceBatchKind.Silhouette or InstanceBatchKind.Outline) highlightDraws++;
+            draws++;
+        }
+
+        WorkMetrics = WorkMetrics with { UploadedParts = submittedInstances, DrawnParts = shadowSubmitted,
+            PipelineBindings = pipelineBindings, TextureBindings = textureBindings };
+        int meshes = 0, textured = 0, fallback = 0, copies = 0;
+        for (int batchIndex = 0; batchIndex < _activeBatchCount; batchIndex++)
+        {
+            InstanceBatch batch = _batches[batchIndex];
+            if (batch.Kind is InstanceBatchKind.Silhouette or InstanceBatchKind.Outline) copies += batch.Count;
+            else if (!batch.UsesRuntimeMesh) fallback += batch.Count;
+            else { meshes += batch.Count; if (batch.UsesRuntimeMaterial) textured += batch.Count; }
+        }
+        LastDiagnostics = diagnostics with { DrawCalls = draws - highlightDraws, RuntimeMeshInstances = meshes, TexturedRuntimeMeshInstances = textured,
+            FallbackMeshInstances = fallback, HighlightInstances = copies, HighlightDrawCalls = highlightDraws };
+    }
+
+    private int CountInstances()
+    {
+        int count = 0;
+        for (int batchIndex = 0; batchIndex < _activeBatchCount; batchIndex++) count = checked(count + _batches[batchIndex].Count);
+        return count;
+    }
+
+    private IGraphicsBuffer GetFrameInstanceBuffer(
+        int frameIndex,
+        int requiredInstances, bool shadow = false)
+    {
+        Dictionary<int, FrameInstanceBuffer> frameBuffers = shadow ? _shadowFrameInstanceBuffers : _frameInstanceBuffers;
+        ArgumentOutOfRangeException.ThrowIfNegative(
+            frameIndex);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(
+            requiredInstances);
+
+        if (!frameBuffers.TryGetValue(
+                frameIndex,
+                out FrameInstanceBuffer? frameBuffer))
+        {
+            frameBuffer =
+                new FrameInstanceBuffer();
+            frameBuffers.Add(
+                frameIndex,
+                frameBuffer);
+        }
+
+        if (frameBuffer.Buffer is not null &&
+            frameBuffer.Capacity >= requiredInstances)
+        {
+            return frameBuffer.Buffer;
+        }
+
+        int capacity =
+            Math.Max(
+                frameBuffer.Capacity,
+                MinimumInstanceCapacity);
+
+        while (capacity < requiredInstances)
+        {
+            capacity =
+                checked(
+                    capacity * 2);
+        }
+
+        IGraphicsBuffer replacement =
+            _graphics.CreateBuffer(
+                new GraphicsBufferDescription(
+                    checked(
+                        (ulong)capacity *
+                        InstanceStride),
+                    GraphicsBufferMemory.Upload));
+
+        frameBuffer.Buffer?.Dispose();
+        frameBuffer.Buffer =
+            replacement;
+        frameBuffer.Capacity =
+            capacity;
+
+        return replacement;
+    }
+
+    private static void WriteMatrix(
+        Matrix4x4 matrix,
+        Span<float> destination)
+    {
+        destination[0] = matrix.M11;
+        destination[1] = matrix.M12;
+        destination[2] = matrix.M13;
+        destination[3] = matrix.M14;
+        destination[4] = matrix.M21;
+        destination[5] = matrix.M22;
+        destination[6] = matrix.M23;
+        destination[7] = matrix.M24;
+        destination[8] = matrix.M31;
+        destination[9] = matrix.M32;
+        destination[10] = matrix.M33;
+        destination[11] = matrix.M34;
+        destination[12] = matrix.M41;
+        destination[13] = matrix.M42;
+        destination[14] = matrix.M43;
+        destination[15] = matrix.M44;
+    }
+
+    private sealed class FrameInstanceBuffer
+    {
+        public IGraphicsBuffer? Buffer { get; set; }
+
+        public int Capacity { get; set; }
+    }
+}

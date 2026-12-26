@@ -73,11 +73,14 @@ public sealed class ParticleVfxRenderer : IDisposable
     internal ReadOnlySpan<GraphicsParticle> Particles => _submission.Particles;
     public ParticleVfxDiagnostics Diagnostics { get; private set; }
     public int MaximumMeshFallbackEffects => _settings.MaximumFallbackEffects;
+    /// <summary>Changes with every <see cref="Prepare"/>, so that a choice made from <see cref="Replaces"/> can be recognized as outdated.</summary>
+    internal ulong Revision { get; private set; }
     public bool Replaces(in RenderInstance instance) => _submission.Replaces(instance);
 
     public void Prepare(RenderWorld world, RtsCamera camera, int width, int height, double deltaSeconds, bool paused = false)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
+        Revision++;
         _submission.Prepare(world, camera, width, height, deltaSeconds, paused);
         _groundMarks.Prepare(world.CurrentSnapshot?.GroundMarks, camera, width, height);
         Diagnostics = _submission.Diagnostics with { BufferBytes = _renderer?.BufferBytes ?? 0, GroundMarks = _groundMarks.Marks.Length };
