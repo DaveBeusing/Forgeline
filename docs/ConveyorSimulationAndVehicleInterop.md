@@ -247,13 +247,18 @@ conveyor facts for all match participants for offline diagnosis.
 
 ## Conveyor reference scenes
 
-Six reference scenes show conveyors from a real match on Central Divide (seed 2026, Gameplay profile, no computer players). Buildings, belts, repair and move orders go through the normal commands, and the shown states come from the running match. Only the depot stock and the damage are prepared. Name them in the `scenes` field of a reference capture request; `ConveyorReferenceSceneTests` checks their content without a graphics card.
+These reference scenes show conveyors from a real match on Central Divide (seed 2026, Gameplay profile, no computer players). Buildings, belts, repair and move orders go through the normal commands, and the shown states come from the running match. Only the depot stock and the damage are prepared. Name them in the `scenes` field of a reference capture request; `ConveyorReferenceSceneTests` checks their content without a graphics card.
 
 | Scene | Shows |
 | --- | --- |
 | `ConveyorModules` | Every module once, an end cap, and a raised crossing over another belt |
 | `ConveyorStates` | Flowing, congested, idle, blocked, disconnected, damaged, critical, destroyed and repaired belts |
 | `ConveyorUnpowered` | The same yard without a Power Plant |
+| `ConveyorBrownout` | The same yard with half the power that industry needs: belts run at half speed |
+| `ConveyorOverlay` | The same yard with the conveyor view of the logistics map |
+| `ConveyorPreviewRoad` | A route snapped to two depots, across the start road |
+| `ConveyorPreviewSlope` | A single piece on ground that is too steep, at the north-west forward base |
+| `ConveyorPreviewOccupied` | A single piece over a running belt |
 | `ConveyorTrafficCargoTruck`, `ConveyorTrafficSupplyTruck`, `ConveyorTrafficTank` | A vehicle on the start road, directly under a belt that spans the road |
 
 ### Checked

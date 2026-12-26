@@ -77,9 +77,9 @@ The gameplay client uses the perspective reference from `RtsVisualReference`:
 from the horizontal), 45 degrees vertical field of view, and zero roll.
 Camera-to-target distances are 120 m for close tactical, 420 m for normal gameplay,
 and 1,000 m for strategic review. New matches start at the 120 m close tactical bookmark. Interactive zoom starts at 20 m and ends where the complete map is on screen; see [Whole-map overview](#whole-map-overview).
-`--reference-zoom CloseTactical|NormalGameplay|Strategic|Overview` selects a launch bookmark
+`--reference-zoom CloseTactical|NormalGameplay|Strategic|Overview|Sweep` selects a launch bookmark
 without persisting a user preference. `Overview` starts with the complete map on screen, so that the overview can be
-measured like the other bookmarks with `--visual-qualification-output`. Authoring uses 2560 x 1440 at 100% render/UI
+measured like the other bookmarks with `--visual-qualification-output`. `Sweep` starts at 20 m and turns the wheel by itself, out to the complete map and back in about five seconds each way, until the client closes. Authoring uses 2560 x 1440 at 100% render/UI
 scale; compatibility review includes 1920 x 1080, 3840 x 2160, and 3440 x 1440.
 The reusable `RtsCameraSettings` defaults remain available to isolated tools;
 the game client explicitly uses the reference configuration.
@@ -271,7 +271,9 @@ The display limit of 60 Hz sets the frame time in both views. The overview needs
 
 ### Infantry markers
 
-A soldier is only a few pixels high at normal playing distance. Rifle squads and combat engineers therefore carry a small marker (16 px) with their role icon. It fades in between 90 m and 160 m, stays through the tactical range and gives way to the overview symbols between 1,000 m and 1,300 m. Vehicles have none.
+Both sides drive the same vehicles, so **every enemy unit in sight carries a marker** (16 px) with its role icon and a full frame in the enemy color, from the closest view up to the overview. An own vehicle has none.
+
+A soldier is only a few pixels high at normal playing distance. Rifle squads and combat engineers on the own side therefore carry the same marker with an underline instead of a frame. It fades in between 90 m and 160 m, stays through the tactical range and gives way to the overview symbols between 1,000 m and 1,300 m.
 
 Own squads have an underline and enemy squads a full frame, in the colors of the chosen team palette; selected squads use the selection color. Squads that stand on the same spot of the screen share one marker, at most 256 are drawn, and enemies appear only while they are identified and in sight. The Unit Highlights setting applies: "Selected only" marks selected squads and "Off" none.
 
