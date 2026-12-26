@@ -116,7 +116,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
                     : InstanceMaterialPipeline.CreateTexturedPipeline(
                         graphics, appearance);
             if (_runtimeAssets is not null)
-                _decalPipeline = InstanceMaterialPipeline.CreateTexturedPipeline(graphics, appearance, decal: true);
+                _decalPipeline = DecalMaterialPipeline.Create(graphics, appearance);
 
             SimpleVertex[] vertices =
             [

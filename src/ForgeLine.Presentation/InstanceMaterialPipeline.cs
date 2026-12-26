@@ -206,9 +206,8 @@ internal static class InstanceMaterialPipeline
             });
     }
 
-    /// <param name="decal">Blends smoothly over the ground instead of drawing a pixel raster.</param>
     internal static IGraphicsPipeline CreateTexturedPipeline(
-        IGraphicsDevice graphics, WorldEnvironmentSettings environment, bool decal = false)
+        IGraphicsDevice graphics, WorldEnvironmentSettings environment)
     {
         const string vertexShaderSource = """
             cbuffer InstanceFrame : register(b0)
@@ -360,7 +359,7 @@ internal static class InstanceMaterialPipeline
                     BaseColorTexture.Sample(
                         WorldMaterialSampler,
                         uv);
-            #if DECAL
+            #ifdef DECAL
                 clip(baseColor.a * input.Color.a - 0.004f);
             #else
                 // Ordered coverage preserves transparent sprite edges in
@@ -473,7 +472,7 @@ internal static class InstanceMaterialPipeline
                 "InstanceMaterialVertex.hlsl");
         GraphicsShaderBytecode pixelShader =
             compiler.Compile(
-                (decal ? "#define DECAL 1\n" : "#define DECAL 0\n") + environment.ShaderConstants() + (graphics.SceneOutput.Enabled ? "#define LINEAR_SCENE 1\n" : "#define LINEAR_SCENE 0\n") + (graphics.DirectionalShadows.Enabled ? DirectionalShadowShader.Source : DirectionalShadowShader.Disabled) + PbrMaterialShader.Lighting + pixelShaderSource,
+                environment.ShaderConstants() + (graphics.SceneOutput.Enabled ? "#define LINEAR_SCENE 1\n" : "#define LINEAR_SCENE 0\n") + (graphics.DirectionalShadows.Enabled ? DirectionalShadowShader.Source : DirectionalShadowShader.Disabled) + PbrMaterialShader.Lighting + pixelShaderSource,
                 GraphicsShaderStage.Pixel,
                 "PSMain",
                 "InstanceMaterialPixel.hlsl");
@@ -572,9 +571,7 @@ internal static class InstanceMaterialPipeline
                 // Imported glTF surfaces use counterclockwise outward winding.
                 CullMode = GraphicsCullMode.Clockwise,
                 DepthEnabled =
-                    true,
-                DepthTest = decal ? GraphicsDepthTest.VisibleReadOnly : GraphicsDepthTest.Visible,
-                AlphaBlendEnabled = decal
+                    true
             });
     }
 
