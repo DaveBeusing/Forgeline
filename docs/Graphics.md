@@ -119,6 +119,19 @@ The initial render surface uses:
 
 The swap-chain owner is the graphics device. Higher layers do not own back buffers or DXGI interfaces.
 
+### Even frames and input delay
+
+The swap chain has a waitable object. The render thread calls `IGraphicsDevice.WaitForPresentation` before it takes the newest published frame, so camera and input are as recent as possible. `GraphicsPresentationSettings` holds the two choices:
+
+- `VerticalSync`: on waits for the display. Off presents at once with tearing allowed, where DXGI supports it. This is what displays with a variable refresh rate need.
+- `LowDelay`: one instead of two pictures may wait for the display. With one, processor and graphics card work less in parallel, so the frame rate can fall.
+
+Both change without a new device. Resizing keeps the flags and the waitable object. `RenderFrame` works without the wait, for example in captures and tests. A wait ends after 250 ms at the latest, so a hidden window cannot stop the render thread.
+
+`FrameLimiter` in the client keeps an even distance between frames. It sleeps on a high-resolution timer and waits actively for the last millisecond. A slow frame is not made up for. Menus use at most 60 frames per second and an inactive window 30.
+
+Once per second the client writes `[render:pacing]` with the median interval, the p95 deviation from it and the p95 time from reading the input to the end of `Present`, over the last 512 frames. The time until the display shows the picture is not included.
+
 ## Frame Lifecycle
 
 Each frame follows this lifecycle:

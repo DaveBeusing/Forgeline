@@ -74,6 +74,7 @@ internal sealed record ClientUserSettings
     public SceneAtmosphereSettings SceneAtmosphere { get; init; } = SceneAtmosphereSettings.Default;
     public ParticleSettings Particles { get; init; } = ParticleSettings.Default;
     public RenderQualitySettings RenderQuality { get; init; } = new();
+    public FramePresentationSettings FramePresentation { get; init; } = FramePresentationSettings.Default;
 
     public GameplayBindings GameplayBindings { get; init; } = new();
 
@@ -146,6 +147,8 @@ internal sealed record ClientUserSettings
         SceneAtmosphere.Validate();
         Particles.Validate();
         RenderQuality.Validate();
+        if (FramePresentation is null) throw new InvalidDataException("Presentation settings are missing.");
+        FramePresentation.Validate();
         ValidateBindings(CameraBindings);
         _ = new GameplayBindingRegistry(GameplayBindings, CameraBindings);
     }
@@ -332,6 +335,9 @@ internal sealed class ClientSettingsStore
             string? displayProperty = document.Select(x => x.Key).FirstOrDefault(x => string.Equals(x, "tacticalDisplay", StringComparison.OrdinalIgnoreCase));
             JsonNode? display = displayProperty is null ? null : document[displayProperty];
             if (displayProperty is not null) document.Remove(displayProperty);
+            string? presentationProperty = document.Select(x => x.Key).FirstOrDefault(x => string.Equals(x, "framePresentation", StringComparison.OrdinalIgnoreCase));
+            JsonNode? presentation = presentationProperty is null ? null : document[presentationProperty];
+            if (presentationProperty is not null) document.Remove(presentationProperty);
             ClientUserSettings settings =
                 JsonSerializer.Deserialize<ClientUserSettings>(
                     document.ToJsonString(),
@@ -393,6 +399,21 @@ internal sealed class ClientSettingsStore
             }
             string? bindingRecovery = null;
             string? displayRecovery = null;
+            string? presentationRecovery = null;
+            if (presentationProperty is not null)
+            {
+                try
+                {
+                    var parsed = presentation?.Deserialize<FramePresentationSettings>(JsonOptions) ?? throw new InvalidDataException("Presentation settings are missing.");
+                    parsed.Validate();
+                    settings = settings with { FramePresentation = parsed };
+                }
+                catch (Exception exception) when (exception is JsonException or InvalidDataException or ArgumentException)
+                {
+                    presentationRecovery = $"Vertical sync, frame limit and low delay reset: {exception.Message} Other settings were preserved.";
+                    _ = TryQuarantineInvalidSettings();
+                }
+            }
             if (displayProperty is not null)
             {
                 try
@@ -425,15 +446,15 @@ internal sealed class ClientSettingsStore
                 }
             }
             cancellationToken.ThrowIfCancellationRequested();
-            if (migrated || bindingRecovery is not null || graphicsRecovery is not null || tooltipRecovery is not null || displayRecovery is not null) Save(settings);
+            if (migrated || bindingRecovery is not null || graphicsRecovery is not null || tooltipRecovery is not null || displayRecovery is not null || presentationRecovery is not null) Save(settings);
 
             return new ClientSettingsLoadResult(
                 settings,
                 _path,
                 CreatedDefaults: false,
-                RecoveredInvalidSettings: bindingRecovery is not null || graphicsRecovery is not null || tooltipRecovery is not null || displayRecovery is not null,
-                RecoveryMessage: graphicsRecovery is null && bindingRecovery is null && tooltipRecovery is null && displayRecovery is null ? null :
-                    string.Join(" ", new[] { graphicsRecovery, bindingRecovery, tooltipRecovery, displayRecovery }.Where(message => message is not null)));
+                RecoveredInvalidSettings: bindingRecovery is not null || graphicsRecovery is not null || tooltipRecovery is not null || displayRecovery is not null || presentationRecovery is not null,
+                RecoveryMessage: graphicsRecovery is null && bindingRecovery is null && tooltipRecovery is null && displayRecovery is null && presentationRecovery is null ? null :
+                    string.Join(" ", new[] { graphicsRecovery, bindingRecovery, tooltipRecovery, displayRecovery, presentationRecovery }.Where(message => message is not null)));
         }
         catch (Exception exception)
             when (exception is JsonException or

@@ -47,6 +47,21 @@ public sealed class D3D12PreparedPipelineTests : IDisposable
     }
 
     [Fact]
+    public void AnEmptyDriverCacheIsNoWarning()
+    {
+        using var platform = new WindowsPlatform();
+        using IWindow window = platform.CreateWindow(new WindowConfiguration("FORGELINE Empty Pipeline Cache Test", 320, 240));
+        using IGraphicsDevice graphics = GraphicsDeviceFactory.CreateForWindow(window, new GraphicsConfiguration
+        { EnableDebugLayer = true, EnableVSync = false, ForceSoftwareAdapter = true, PipelineCacheDirectory = _directory });
+        foreach (GraphicsPipelineDescription description in Descriptions())
+        {
+            using IGraphicsPipeline pipeline = graphics.CreateGraphicsPipeline(description);
+        }
+        Assert.Equal(0, graphics.Diagnostics.Debug.WarningCount);
+        Assert.Equal(0, graphics.Diagnostics.Debug.ErrorCount);
+    }
+
+    [Fact]
     public void TheSecondStartTakesStoredPipelinesAndReplacesADamagedFile()
     {
         using var platform = new WindowsPlatform();

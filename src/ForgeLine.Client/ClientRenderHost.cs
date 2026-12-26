@@ -189,6 +189,8 @@ internal sealed partial class ClientRenderHost : IDisposable
     private int _terrainPreparing;
     internal bool IsPreparingTerrain => Volatile.Read(ref _terrainPreparing) != 0;
     internal bool NeedsFramePublication => _publication.NeedsFramePublication;
+    private readonly Func<FramePresentationSettings>? _framePresentation;
+    private long _inputSampledAt;
     private long _publishedFrames;
     private long _completedFrames;
     private long _lastCompletedFrameAt;
@@ -211,8 +213,10 @@ internal sealed partial class ClientRenderHost : IDisposable
         RenderQualitySettings? renderQuality = null,
         TerrainPresentationProfile? terrainProfile = null,
         ReferenceFixtureRecipe? referenceFixture = null, LiveSessionOrigin? sessionOrigin = null,
-        int ownerObservationVersion = 0,int ownerCycleCapacity = 8192,Func<PlatformWorkloadTelemetry>? platformWorkload = null)
+        int ownerObservationVersion = 0,int ownerCycleCapacity = 8192,Func<PlatformWorkloadTelemetry>? platformWorkload = null,
+        Func<FramePresentationSettings>? framePresentation = null)
     {
+        _framePresentation = framePresentation;
         _startup = startup ?? StartupDiagnostics.Disabled;
         _asynchronousStartup = asynchronousStartup;
         _expectedSession = expectedSession;
@@ -328,6 +332,9 @@ internal sealed partial class ClientRenderHost : IDisposable
             IsBackground = true,
             Name = "ForgeLine Render"
         };
+
+    /// <summary>Time of the newest input that the published frame already contains.</summary>
+    internal void ObserveInput(long timestamp) => Volatile.Write(ref _inputSampledAt, timestamp);
 
     public bool Publish(in ClientRenderFrame frame)
     {
@@ -614,7 +621,9 @@ internal sealed partial class ClientRenderHost : IDisposable
 
             using var slowFrames = _referenceFixture is null ? SlowFrameRecorder.Create(graphics) : null;
             var observedSession = renderWorld.CurrentSnapshot?.SessionId ?? default;
-            bool presentedLastIteration = false;
+            bool presentedLastIteration = false, menu = false, active = true;
+            using var limiter = new FrameLimiter();
+            var pacing = new FramePacingStatistics();
             long terrainDeferredFrames = 0;
             bool cycleLoopCompleted=false;
             try
@@ -632,6 +641,15 @@ internal sealed partial class ClientRenderHost : IDisposable
                 {
                     break;
                 }
+
+                if (_referenceFixture is null && _framePresentation?.Invoke() is { } presentation)
+                {
+                    // Wait before the frame is taken, so that it holds the newest input and camera.
+                    graphics.ConfigurePresentation(presentation.Graphics);
+                    limiter.Wait(FrameLimiter.Resolve(presentation.FrameLimit, menu, active));
+                    graphics.WaitForPresentation();
+                }
+                long inputSampledAt = Volatile.Read(ref _inputSampledAt);
 
                 long frameStartedAt = Stopwatch.GetTimestamp();
                 FrameEvents frameEvents = FrameEvents.None;
@@ -664,11 +682,13 @@ internal sealed partial class ClientRenderHost : IDisposable
                 ClientRenderFrame current =
                     frame.Value;
                 frontendRenderer.ConfigureDisplay(current.TacticalDisplay);
+                (menu, active) = (current.Frontend.HasValue || current.PreAlphaUx.Mode != PreAlphaUxMode.None, current.MetricsActive);
 
                 if (!surface.Update(graphics, current.ViewportWidth, current.ViewportHeight, current.SurfaceSuspended, out bool surfaceChanged))
                 {
                     dockFeedback.Cancel(); frontendFeedback.Cancel(); uiAudio.StopPlayback(); worldAudio.StopPlayback();
                     runtimeMetricsSampler.Reset();
+                    pacing.Reset();
                     slowFrames?.Interrupt();
                     RejectFixtureEarlyExit("suspended");
                     CompleteLiveTelemetry(liveTelemetry, liveStart, "suspended");
@@ -1028,6 +1048,8 @@ internal sealed partial class ClientRenderHost : IDisposable
                         renderFinishedAt);
                 previousFrameAt =
                     renderFinishedAt;
+                if (graphics.PresentedFrameCount > presentedBefore) pacing.Add(inputSampledAt, renderFinishedAt);
+                else pacing.Reset();
 
                 frameTiming =
                     frameTimingTracker.Record(
@@ -1054,7 +1076,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                             Stopwatch.GetElapsedTime(terrainStarted, livePrepareEndedAt).TotalMilliseconds,
                             Stopwatch.GetElapsedTime(renderCallStartedAt, renderCallEndedAt).TotalMilliseconds,
                             selectionAfterPrepare - selectionBeforePrepare,
-                            instanceRenderer.SelectionMilliseconds - selectionAfterPrepare, submitted ? diagnostics : null)
+                            instanceRenderer.SelectionMilliseconds - selectionAfterPrepare, submitted ? diagnostics : null, submitted ? graphics.PresentationWaitMilliseconds : 0)
                     };
                     slowFrames.Add(observation, gameplay: true, submitted);
                 }
@@ -1085,6 +1107,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                         renderFinishedAt) >=
                     DiagnosticInterval)
                 {
+                    Console.WriteLine($"[render:pacing] present={diagnostics.Surface.PresentMode} {pacing.Summarize()}");
                     Console.WriteLine(
                         $"[render:frame] thread={Environment.CurrentManagedThreadId} " +
                         $"tick={snapshot.Tick.Value} fps={frameTiming.FramesPerSecond:F1} " +
@@ -1478,7 +1501,7 @@ internal sealed partial class ClientRenderHost : IDisposable
 
     /// <summary>Splits the measured spans so that no time is counted twice. Without a submitted frame the render call counts as submission.</summary>
     internal static FramePhaseTimes MeasureFramePhases(double updateMilliseconds, double prepareMilliseconds, double renderMilliseconds,
-        double selectionInPrepare, double selectionInRecord, GraphicsDiagnostics? submitted)
+        double selectionInPrepare, double selectionInRecord, GraphicsDiagnostics? submitted, double presentationWait = 0)
     {
         double recorded = 0, wait = 0, present = 0;
         if (submitted?.Frame is { } frame)
@@ -1494,7 +1517,7 @@ internal sealed partial class ClientRenderHost : IDisposable
         phases[FramePhase.Prepare] = Math.Max(0, prepareMilliseconds - selectionInPrepare);
         phases[FramePhase.Record] = Math.Max(0, recorded - selectionInRecord);
         phases[FramePhase.Submit] = Math.Max(0, renderMilliseconds - recorded - wait - present);
-        phases[FramePhase.GraphicsWait] = wait;
+        phases[FramePhase.GraphicsWait] = wait + presentationWait;
         phases[FramePhase.Present] = present;
         return phases;
     }

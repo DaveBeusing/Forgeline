@@ -25,6 +25,7 @@ public readonly record struct FrontendSettingsSnapshot(
     public NotificationPreferences Notifications { get; init; } = NotificationPreferences.Default;
     public HoverTooltipSettings Tooltips { get; init; } = HoverTooltipSettings.Default;
     public TacticalDisplaySettings TacticalDisplay { get; init; } = new();
+    public FramePresentationSettings FramePresentation { get; init; } = FramePresentationSettings.Default;
 }
 
 public enum AccessibilityPreset : byte { Standard, Readable, HighContrast }
@@ -58,6 +59,12 @@ public sealed class SettingsModel
     {
         settings.Validate();
         Settings = Settings with { TacticalDisplay = settings };
+    }
+
+    public void SetFramePresentation(FramePresentationSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings); settings.Validate();
+        Settings = Settings with { FramePresentation = settings };
     }
 
     public AccessibilityPreset? DisplayPreset => (Settings.UiScale, Settings.FeedbackSettings.ReducedMotion,
