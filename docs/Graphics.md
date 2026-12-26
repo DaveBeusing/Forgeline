@@ -280,7 +280,7 @@ A match has one of four presets: clear day, overcast, dusk or night. The player 
 
 [Four presets at three zoom levels](evidence/daylight/presets.jpg), rows from top: clear day, overcast, dusk, night. A reference capture request takes the preset in its `daylight` field; the capture key then ends with its name. Clear-day keys are unchanged.
 
-Two groups of reference scenes check light and ground. `UnitContrast` puts the same five units of both sides on grass, dirt, rock and concrete, without selection rings. `MapCentralDivide`, `MapSplitBasin` and `MapGenerated` load a whole map the way a match does, with its ground detail, roads and terrain materials, and look at the first player's base.
+Two groups of reference scenes check light and ground. `UnitContrast` puts the same five units of both sides on grass, dirt, rock and concrete, without selection rings. `MapCentralDivide`, `MapSplitBasin` and `MapGenerated` load a whole map the way a match does, with its ground detail, roads and terrain materials, and look at the first player's base. `BattleVillage`, `BattleOpenField` and `BattleStress` show crowded battles; see [Visual budgets and reference battles](VisualBudgets.md).
 
 The terrain shader already uses thirteen SRV descriptor tables. D3D12 root signatures are limited to 64 DWORDs, so terrain per-layer Base Color factors are packed as RGB10 values and roughness/metallic factors as paired UNorm16 values before scene-lighting constants are appended. The resulting terrain root-signature cost remains within the existing hardware limit without adding descriptors or draw calls.
 

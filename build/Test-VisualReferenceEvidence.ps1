@@ -35,6 +35,26 @@ try {
             Reject { & $bindScales -UiScales .5 }
         }
     } finally { [Threading.Thread]::CurrentThread.CurrentCulture=$previousCulture }
+    $bindDaylights=[scriptblock]::Create($runner.ParamBlock.Extent.Text + '; return $Daylights')
+    if ((@(& $bindDaylights) -join ',') -ne 'ClearDay' -or @(& $bindDaylights -Daylights Dusk,Night).Count -ne 2) { throw 'Daylight binding changed.' }
+    Reject { & $bindDaylights -Daylights Dawn }
+    Reject { & "$PSScriptRoot/Invoke-RtsReferenceQualification.ps1" -Battle -Zooms Strategic -OutputRoot (Join-Path $root 'battle-zoom') }
+    Reject { & "$PSScriptRoot/Invoke-RtsReferenceQualification.ps1" -Capture -Daylights Dusk,Night -OutputRoot (Join-Path $root 'two-daylights') }
+    # The overview page lists scenes by camera distance and only accepts complete evidence.
+    $sheetRoot = Join-Path $root 'battle'; $sheetRun = Join-Path $sheetRoot 'Dusk-far'
+    New-Item -ItemType Directory -Path $sheetRun | Out-Null
+    '{"daylight":"Dusk"}' | Set-Content -LiteralPath "$sheetRun.request.json"
+    $shot = @{kind='BattleVillage';requestedQuality='Medium';actualSurface=@{width=1920;height=1080};camera=@{distance=420.0};image='village.png';gpu=@{p95=1.5}}
+    foreach ($status in @('in-progress','structural-pass')) {
+        @{status=$status;commit=('a'*40);software=$false;captures=@($shot)} | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $sheetRun 'manifest.json')
+        if ($status -eq 'in-progress') { Reject { & "$PSScriptRoot/Export-VisualReferenceContactSheet.ps1" -EvidenceRoot $sheetRoot } }
+    }
+    & "$PSScriptRoot/Export-VisualReferenceContactSheet.ps1" -EvidenceRoot $sheetRoot
+    $sheet = Get-Content -LiteralPath (Join-Path $sheetRoot 'contact-sheet.html') -Raw
+    foreach ($text in @('<th>420 m</th>','BattleVillage, Dusk, Medium','src="Dusk-far/village.png"','GPU p95 1.50 ms')) {
+        if (-not $sheet.Contains($text)) { throw "Contact sheet lacks $text." }
+    }
+    Reject { & "$PSScriptRoot/Export-VisualReferenceContactSheet.ps1" -EvidenceRoot $sheetRoot }
     Write-Manifests
     $baselineManifestHash = (Get-FileHash -LiteralPath (Join-Path $baseline 'manifest.json')).Hash
     & "$PSScriptRoot/Compare-VisualReferenceEvidence.ps1" -CurrentRoot $current -BaselineRoot $baseline

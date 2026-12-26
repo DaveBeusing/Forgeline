@@ -4,6 +4,7 @@ param(
     [int]$RenderStressInstances = 1000,
     [string]$OutputRoot = 'artifacts/rts-reference',
     [switch]$Capture,
+    [switch]$Battle,
     [switch]$Software,
     [ValidateSet('Inherit','Default','Upload')][string]$StaticUploadFallback = 'Inherit',
     [ValidatePattern('^[^,]+$')][string[]]$Scenes = @('DaylightTerrain','IndustrialBase','FormationConvoy','LogisticsCorridor','DamageDestruction','BattlefieldCombat'),
@@ -23,6 +24,7 @@ param(
     [Nullable[double]]$MechanicalSeconds = $null,
     [ValidateSet('Warm','RendererCold')][string]$RunProfile = 'Warm',
     [ValidateSet('Fixed','Sweep','Traverse')][string]$CameraPath = 'Fixed',
+    [ValidateSet('ClearDay','Overcast','Dusk','Night')][string[]]$Daylights = @('ClearDay'),
     [ValidateRange(0,1)][float]$WorldDaylight = 1,
     [ValidateRange(0,1)][float]$CloudCover = 0,
     [ValidateRange(0,1)][float]$Wetness = 0,
@@ -47,7 +49,34 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $repositoryRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $referenceRoot = [IO.Path]::GetFullPath($OutputRoot, $repositoryRoot)
+if ($Battle) {
+    # The three battles at 40, 120, 420 and 1000 m, each picture rendered twice, with one overview page.
+    if ($Capture) { throw 'Battle mode already captures; use either -Battle or -Capture.' }
+    foreach ($fixed in @('Zooms','InspectionDistanceMeters')) {
+        if ($PSBoundParameters.ContainsKey($fixed)) { throw "Battle mode sets $fixed itself." }
+    }
+    if (Test-Path -LiteralPath $referenceRoot) { throw 'Use a new evidence directory; existing references are never overwritten.' }
+    $battle = @{} + $PSBoundParameters
+    foreach ($name in @('Battle','Daylights','OutputRoot','BaselineRoot')) { $battle.Remove($name) }
+    $battle.Capture = $true
+    if (-not $battle.ContainsKey('Scenes')) { $battle.Scenes = @('BattleVillage','BattleOpenField','BattleStress') }
+    if (-not $battle.ContainsKey('Profiles')) { $battle.Profiles = @('Medium') }
+    if (-not $battle.ContainsKey('Displays')) { $battle.Displays = @('1920x1080') }
+    if (-not $battle.ContainsKey('RepeatCaptures')) { $battle.RepeatCaptures = 2 }
+    foreach ($daylight in $Daylights) {
+        foreach ($part in @(@{ Name = 'near'; Zooms = @('CloseTactical'); InspectionDistanceMeters = 40 },
+            @{ Name = 'far'; Zooms = @('CloseTactical','NormalGameplay','Strategic') })) {
+            $run = @{} + $battle; $name = "$daylight-$($part.Name)"
+            foreach ($key in $part.Keys) { if ($key -ne 'Name') { $run[$key] = $part[$key] } }
+            if ($BaselineRoot) { $run.BaselineRoot = Join-Path ([IO.Path]::GetFullPath($BaselineRoot)) $name }
+            & $PSCommandPath @run -Daylights $daylight -OutputRoot (Join-Path $referenceRoot $name)
+        }
+    }
+    & "$PSScriptRoot/Export-VisualReferenceContactSheet.ps1" -EvidenceRoot $referenceRoot
+    return
+}
 if ($Capture) {
+    if ($Daylights.Count -ne 1) { throw 'One capture uses one daylight; -Battle accepts several.' }
     # Source identity and runtime payloads must represent the binaries being reviewed.
     $commit = (& git -C $repositoryRoot rev-parse HEAD).Trim()
     if ($LASTEXITCODE -ne 0) { throw 'Cannot resolve capture source identity.' }
@@ -71,7 +100,7 @@ if ($Capture) {
             @{kind='RoadWear';start=@{x=880;y=510};end=@{x=1030;y=600};widthMeters=8;strength=.35})}))
         outputRoot = $referenceRoot; commit = $commit
         runtimeRoot = $(if ($RuntimeAssetRoot) { [IO.Path]::GetFullPath($RuntimeAssetRoot) } else { Join-Path $repositoryRoot 'assets/runtime' })
-        runProfile = $RunProfile; cameraPath = $CameraPath
+        daylight = $Daylights[0]; runProfile = $RunProfile; cameraPath = $CameraPath
         driver = $drivers; software = [bool]$Software; warmups = $Warmups; samples = $Samples; repeatCaptures = $RepeatCaptures; continueAfterMismatch = [bool]$ContinueAfterMismatch; rasterDpi = $RasterDpi; yawDegrees = $YawDegrees; inspectionDistanceMeters = $InspectionDistanceMeters; mechanicalSeconds = $MechanicalSeconds
         scenes = $Scenes; profiles = $Profiles; zooms = $Zooms
         uiScenarios = $UiScenarios; uiScales = $UiScales; cinematicFrontend = [bool]$CinematicFrontend
@@ -102,7 +131,7 @@ if ($Capture) {
     & "$PSScriptRoot/Compare-VisualReferenceEvidence.ps1" -CurrentRoot $referenceRoot -BaselineRoot $BaselineRoot
     return
 }
-if ($StaticUploadFallback -ne 'Inherit' -or $null -ne $MechanicalSeconds -or $Software -or $BaselineRoot -or $RasterDpi -or $YawDegrees -ne 45 -or $InspectionDistanceMeters -ne 0 -or $RunProfile -ne 'Warm' -or $CameraPath -ne 'Fixed' -or $RuntimeAssetRoot -or $ClientPath -or $CinematicFrontend -or ($UiScenarios -join ',') -ne 'World' -or ($UiScales -join ',') -ne '1') { throw 'Capture options require explicit -Capture mode.' }
+if ($StaticUploadFallback -ne 'Inherit' -or ($Daylights -join ',') -ne 'ClearDay' -or $null -ne $MechanicalSeconds -or $Software -or $BaselineRoot -or $RasterDpi -or $YawDegrees -ne 45 -or $InspectionDistanceMeters -ne 0 -or $RunProfile -ne 'Warm' -or $CameraPath -ne 'Fixed' -or $RuntimeAssetRoot -or $ClientPath -or $CinematicFrontend -or ($UiScenarios -join ',') -ne 'World' -or ($UiScales -join ',') -ne '1') { throw 'Capture options require explicit -Capture mode.' }
 $displays = @(@(1920, 1080), @(2560, 1440), @(3840, 2160), @(3440, 1440))
 foreach ($display in $displays) {
     foreach ($zoom in @('CloseTactical', 'NormalGameplay', 'Strategic')) {
