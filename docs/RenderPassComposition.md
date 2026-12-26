@@ -31,7 +31,8 @@ separate in existing qualification diagnostics.
 `ClientWorldPassSequence` executes a fixed synchronous sequence through a stack
 value `ClientWorldPassRecorder`. This is an actual consumer of the existing
 renderers, not a feature-registration list or a new rendering backend. Terrain
-and instance asset preparation remains before command recording. Snapshot
+preparation, particle simulation and instance selection, in this order, remain
+before command recording. Snapshot
 interpolation, viewer filtering, settings persistence, simulation ownership and
 gameplay commands are unchanged.
 
@@ -42,11 +43,11 @@ gameplay commands are unchanged.
 | Quality resolution | `ClientRenderConfiguration.Resolve`, `RenderQualitySettings.Resolve` | Actual buffer count, FP16 scene support, R32 depth support, optional effect capabilities and existing budget estimate | Resolves once per renderer generation or capture profile; no adaptive budget polling |
 | Configuration | `ClientRenderConfiguration.Apply` | Neutralize postprocessing, atmosphere, shadows and particle-depth demand before scene format/scale; apply scene, atmosphere, shadow settings and postprocessing | Outside frame recording and between renderer lifetimes; restore previous settings on failure or raise a controlled session fault |
 | Renderer creation | Existing `TerrainRenderer`, `SimpleInstanceRenderer`, `ParticleVfxRenderer` constructors | Compiled runtime assets, resolved lighting, texture/detail/environment settings | Existing render-owner leases and bounded residency; no runtime authoring-source reads |
-| Preparation | Existing terrain/instance `Prepare` calls | Copied snapshot, world dimensions, camera, shadow coverage and unchanged caster limits | Synchronous before the device frame callback; existing asset readiness/submit/retire state machine remains authoritative |
+| Preparation | Terrain, particle and instance `Prepare` calls in this order | Copied snapshot, world dimensions, camera, shadow coverage and unchanged caster limits; one instance selection for the main and shadow views, after the particles have claimed their effects | Synchronous before the device frame callback; existing asset readiness/submit/retire state machine remains authoritative |
 | World marker and atmosphere view | `ClientWorldPassSequence.Record` | Scaled world dimensions; finite copied camera matrices when atmosphere is enabled | Missing shadow inputs or invalid view/frame values fail before pass submission |
 | Directional shadow | Existing terrain and instance shadow renderers | D32 depth targets, R32 shader-readable views; shadow map becomes writable for casters and returns readable for world receivers | At most 128 terrain draws within existing limits; remaining caster/draw budgets go to instances; shadow scope ends on managed recorder failure |
 | Opaque terrain | `TerrainRenderer.Render` | FP16 scene color when enabled, otherwise RGBA8 output; writable world depth | Existing terrain material/control slots, sample limits and residency remain fixed |
-| Particle preparation and opaque instances | `ParticleVfxRenderer.Prepare`, `SimpleInstanceRenderer.Render` | Copied authorized effects; shared instance mesh/material batches, with [unit highlights](TacticalDisplayAccessibility.md#unit-highlights) between world and units; world depth produced before transparent sprites | No particle-position GPU readback or simulation mutation; bounded existing mesh fallback remains |
+| Opaque instances | `SimpleInstanceRenderer.Render` | Copied authorized effects; shared instance mesh/material batches, with [unit highlights](TacticalDisplayAccessibility.md#unit-highlights) between world and units; world depth produced before transparent sprites | No particle-position GPU readback or simulation mutation; bounded existing mesh fallback remains |
 | Transparent particles | `ParticleVfxRenderer.Render` / `GpuParticleRenderer` | Existing particle pass unbinds writable depth, transitions it to shader-readable and restores depth-write afterward | One bounded particle submission; an empty/unavailable emitter set is not evidence of an active GPU effect |
 | Composition / Overlay marker | `BeginPass(Overlay)` -> existing D3D12 `ComposeScene` | Scene RT becomes shader-readable; optional sampled world depth feeds atmosphere/reconstruction; output is RGBA8 at native dimensions | Existing tone mapping, grading and spatial AA; scaled reconstruction writes native overlay depth and restores world-depth state |
 | Overlay | Existing debug, docking, selected-order, gameplay/HUD and frontend renderers | Native dimensions/DPI; native reconstructed depth where appropriate | No world submission may follow Overlay; no HUD redesign or new pass is introduced |

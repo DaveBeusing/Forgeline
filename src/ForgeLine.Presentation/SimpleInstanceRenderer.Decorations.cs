@@ -12,7 +12,7 @@ public sealed partial class SimpleInstanceRenderer
     internal double DecorationUploadMilliseconds { get; private set; }
     private readonly Dictionary<(string, bool), string> _decorationMeshes = [];
     private readonly Dictionary<(AssetId, float), Matrix4x4> _decorationNormalizations = [];
-    internal void ResetDecorationBindings() { _decorationMeshes.Clear(); _decorationNormalizations.Clear(); _worldLods.Clear(); _previousLods.Clear(); _currentLods.Clear(); }
+    internal void ResetDecorationBindings() { _decorationMeshes.Clear(); _decorationNormalizations.Clear(); _worldLods.Clear(); InvalidateSelection(); }
     private Func<SimpleInstanceRenderer>? _decorationFactory;
     private ChunkDecorationRenderer? _decorations;
     private RuntimeAssetCatalog? _decorationCatalog;
