@@ -274,11 +274,11 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
                 Temporal = TemporalDiagnostics,
                 PostProcessing = new(true, _sceneOutput.Enabled ? _postProcessing.Antialiasing : AntialiasingMode.Disabled,
                     _sceneOutput.ResolutionScale, _sceneTarget is null ? 0 : 1, _sceneTarget is null ? 0 : checked((long)WorldWidth * WorldHeight * 8),
-                    0, 0, _sceneOutput.Enabled ? (_postProcessing.EdgeBlend > 0 ? 5 : 1) * (ScaledScene ? 4 : 1) : 0, _gpuTimingFence, _compositeGpuMilliseconds),
+                    0, TemporalAntialiasing ? 2 : 0, _sceneOutput.Enabled ? (_postProcessing.EdgeBlend > 0 ? 5 : 1) * (ScaledScene ? 4 : 1) : 0, _gpuTimingFence, _compositeGpuMilliseconds),
                 Particles = new(_particleDepth, _particleGpuFence, _particleGpu, _particleDepth ? 1 : 0),
                 Frame = new GraphicsFrameDiagnostics(
                     new GraphicsFramePlan(_surfaceLifecycle.Width, _surfaceLifecycle.Height, _configuration.BufferCount, _sceneOutput.Enabled, _directionalShadows.Resolution, _atmosphere.Enabled || _particleDepth, _sceneOutput.ResolutionScale,
-                        Math.Max(1, _directionalShadows.CascadeCount), _ambientOcclusion.Enabled),
+                        Math.Max(1, _directionalShadows.CascadeCount), _ambientOcclusion.Enabled, TemporalAntialiasing),
                     _cpuTimingSubmission, _worldCpuMilliseconds, _overlayCpuMilliseconds,
                     _gpuTimingFence, _worldGpuMilliseconds, _overlayGpuMilliseconds)
                 {

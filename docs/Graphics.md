@@ -35,6 +35,7 @@ The optional [render-owner telemetry](rendering/render-engine-upgrade/Telemetry.
 - [Explicit passes and optional linear scene output](#explicit-passes-and-optional-linear-scene-output)
 - [Directional shadows and contact occlusion](#directional-shadows-and-contact-occlusion)
 - [Ambient occlusion](#ambient-occlusion)
+- [Temporal antialiasing](#temporal-antialiasing)
 - [Direction of scene depth](#direction-of-scene-depth)
 - [Atmospheric fog and scene depth](#atmospheric-fog-and-scene-depth)
 - [Depth-aware GPU particles](#depth-aware-gpu-particles)
@@ -514,6 +515,17 @@ Corners, trenches and the ground under vehicles get less light from the sky. `FO
 
 `GraphicsDiagnostics.AmbientOcclusion` reports quality and memory, and the pass timings have an entry `AmbientOcclusion`. The reasons are in [the decision record](adr/AmbientOcclusionOfTheSkyLight.md).
 
+## Temporal antialiasing
+
+`FORGELINE_ANTIALIASING=Temporal` or the setting **Anti-aliasing** blends several pictures, which calms fences, grass and other thin objects. It needs linear scene composition.
+
+- The client calls `SetTemporalView` before the world is drawn. It draws moving instances between `BeginMotionPass` and `EndMotionPass`, after the opaque world and before particles.
+- `BeginMotionPass` returns the cameras of this picture and of the one before, or nothing when there is no earlier picture.
+- A renderer writes the way back to the earlier position in shares of the picture. Everything it leaves out only moves with the camera.
+- `GraphicsDiagnostics.Temporal` reports the number of blended pictures, resets and memory, and the pass timings have an entry `TemporalAntialiasing`.
+
+The reasons are in [the decision record](adr/TemporalAntialiasing.md).
+
 ## Direction of scene depth
 
 Scene depth is one at the near plane and zero far away. This keeps surfaces that are centimeters apart separate at every camera distance. `GraphicsDepth.CreatePerspectiveFieldOfView` makes the projection, `GraphicsDepth.Background` is the value of an empty pixel, and shaders include `Depth.hlsli` for `ViewDistance` and `ShowsNothing`. A pipeline with `DepthEnabled` shows the nearest surface without naming a comparison. Shadow maps use the usual direction, from zero to one.
@@ -584,9 +596,9 @@ Two particle timestamps per synchronized frame measure the combined analytic upd
 
 The shared scene composite has a 40-DWORD vertex constant block, one scene texture table and an additional shared depth table for atmosphere or scaled overlay-depth transfer (41/42 root DWORDs). Color decoding/lighting precede FP16 world and transparent particle drawing. Atmospheric extinction, exposure/relative white balance, ACES, bounded contrast/saturation and spatial filtering precede a single sRGB output transfer. Clear/debug sentinel centers and the subsequent full-resolution Overlay pass bypass those transforms.
 
-At native world resolution, AA reads the center once plus four clamped neighbors, detects RGB contrast, chooses the direction with lower RGB difference and retains at least 70% of the original color. Isolated one-pixel details against similar opposite neighbors halve the blend, retaining at least 85% at High. Disabled AA reads one scene sample; enabled AA reads five, with at most five corresponding depth samples under fog. At reduced world resolution, four display-linear samples interpolate the final world image: four scene reads without AA, up to twenty with AA. World color/depth are scaled; output overlays and the additional overlay depth remain native. There are no intermediate/history chains, temporal resources or sharpening. Existing completed-fence composite timing measures the entire final image, including fog/AA/scaling.
+At native world resolution, spatial AA reads the center once plus four clamped neighbors, detects RGB contrast, chooses the direction with lower RGB difference and retains at least 70% of the original color. Isolated one-pixel details against similar opposite neighbors halve the blend, retaining at least 85% at High. Disabled AA reads one scene sample; enabled AA reads five, with at most five corresponding depth samples under fog. At reduced world resolution, four display-linear samples interpolate the final world image: four scene reads without AA, up to twenty with AA. World color/depth are scaled; output overlays and the additional overlay depth remain native. The spatial modes have no intermediate/history chains, temporal resources or sharpening. Existing completed-fence composite timing measures the entire final image, including fog/AA/scaling.
 
-One presentation settings resolver owns Low/Medium/High/Ultra defaults, independent overrides and construction-time budget fallback. Software selects Low and caps optional feature overrides. Available local budget, if queryable, bounds scene/depth/overlay-depth/shadow/constant-arena/particle payload plus a conservative texture allowance. Insufficient or unsupported composition falls back to the direct image and existing mesh effects. The profile remains stable during the session; existing LOD hysteresis and zoom-dependent fog/particle behavior are retained. Graphics diagnostics report actual AA, world scale, scene payload/count, zero intermediate/history targets, sample ceiling and completed-fence GPU time. The client qualification snapshot reports original settings, requested/active profile, actual texture/vegetation settings and fallback reason. Full ranges, deferred application and measured costs are in [Graphics Quality Settings](GraphicsQualitySettings.md).
+One presentation settings resolver owns Low/Medium/High/Ultra defaults, independent overrides and construction-time budget fallback. Software selects Low and caps optional feature overrides. Available local budget, if queryable, bounds scene/depth/overlay-depth/shadow/constant-arena/particle payload plus a conservative texture allowance. Insufficient or unsupported composition falls back to the direct image and existing mesh effects. The profile remains stable during the session; existing LOD hysteresis and zoom-dependent fog/particle behavior are retained. Graphics diagnostics report actual AA, world scale, scene payload/count, intermediate/history targets, sample ceiling and completed-fence GPU time. The client qualification snapshot reports original settings, requested/active profile, actual texture/vegetation settings and fallback reason. Full ranges, deferred application and measured costs are in [Graphics Quality Settings](GraphicsQualitySettings.md).
 
 Profile tables, measured costs, native color/UI/resize tests and capture reproduction are in [Postprocessing Qualification](PostProcessingQualification.md). The ownership and spatial-AA tradeoffs are recorded in [Bounded Spatial Postprocessing](adr/BoundedSpatialPostprocessing.md).
 
