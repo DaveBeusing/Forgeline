@@ -24,6 +24,28 @@ public sealed class EntityRegistryTests
     }
 
     [Fact]
+    public void RegistriesKeepTheirComponentsApartWhateverTypeWasUsedFirst()
+    {
+        var first = new EntityRegistry();
+        var second = new EntityRegistry();
+        EntityId one = first.CreateEntity(), two = second.CreateEntity();
+
+        second.AddComponent(two, new LateComponent(2));
+        Assert.False(first.TryGetComponent(one, out LateComponent _));
+        first.AddComponent(one, new EarlyComponent(1));
+        Assert.False(second.TryGetComponent(two, out EarlyComponent _));
+        first.AddComponent(one, new LateComponent(3));
+
+        Assert.Equal(new LateComponent(3), first.GetComponent<LateComponent>(one));
+        Assert.Equal(new LateComponent(2), second.GetComponent<LateComponent>(two));
+        Assert.Equal(new EarlyComponent(1), first.GetComponent<EarlyComponent>(one));
+    }
+
+    private readonly record struct EarlyComponent(int Value);
+
+    private readonly record struct LateComponent(int Value);
+
+    [Fact]
     public void ReusedSlotReceivesNewGeneration()
     {
         var registry = new EntityRegistry(initialEntityCapacity: 1);

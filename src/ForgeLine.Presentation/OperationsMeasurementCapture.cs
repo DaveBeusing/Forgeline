@@ -9,7 +9,7 @@ namespace ForgeLine.Presentation;
 internal static class OperationsMeasurementCapture
 {
     internal static OperationsDiagnosisSnapshot? Attach(SimulationContext context, PresentationExtractionContext extraction,
-        OperationsDiagnosisSnapshot? diagnosis, PlayerActionSnapshot? actions, RenderInstance[] instances, bool enabled)
+        OperationsDiagnosisSnapshot? diagnosis, PlayerActionSnapshot? actions, RenderInstanceList instances, bool enabled)
     {
         var scenario = extraction.Scenario;
         var subjects = new List<OperationsWindowSubject>();
@@ -18,7 +18,7 @@ internal static class OperationsMeasurementCapture
         bool limited = enabled && instances.Length > OperationsCauseSnapshot.MaximumScannedInstances;
         if (enabled)
             for (int i = 0; i < Math.Min(instances.Length, OperationsCauseSnapshot.MaximumScannedInstances); i++)
-                if (OperationsWorldOverlay.IsOwnedVisible(instances[i], extraction.Player)) visible.Add(instances[i].Entity);
+                if (OperationsWorldOverlay.IsOwnedVisible(instances.Core(i), extraction.Player)) visible.Add(instances.Core(i).Entity);
         if (enabled && diagnosis is not null)
         {
             // Compatible input resources remain observed across completed cycles; no demand is inferred.

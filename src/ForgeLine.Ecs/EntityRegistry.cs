@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using ForgeLine.Core;
@@ -9,6 +10,8 @@ public sealed class EntityRegistry
 {
     private readonly EntityAllocator _entities;
     private readonly Dictionary<Type, IComponentStore> _componentStores = new();
+    // The same stores by component number. Every component access goes through here, so it must not hash a type.
+    private IComponentStore?[] _storesByNumber = [];
     private ulong _structuralVersion;
 
     public EntityRegistry(int initialEntityCapacity = 256)
@@ -299,20 +302,25 @@ public sealed class EntityRegistry
 
         var store = new ComponentStore<T>(Capacity);
         _componentStores.Add(typeof(T), store);
+        int number = ComponentNumber<T>.Value;
+        if (number >= _storesByNumber.Length)
+        {
+            Array.Resize(ref _storesByNumber, Math.Max(number + 1, _storesByNumber.Length * 2));
+        }
+
+        _storesByNumber[number] = store;
         return store;
     }
 
     private bool TryGetStore<T>([NotNullWhen(true)] out ComponentStore<T>? store)
         where T : struct
     {
-        if (_componentStores.TryGetValue(typeof(T), out IComponentStore? untyped))
-        {
-            store = (ComponentStore<T>)untyped;
-            return true;
-        }
-
-        store = null;
-        return false;
+        IComponentStore?[] stores = _storesByNumber;
+        int number = ComponentNumber<T>.Value;
+        store = (uint)number < (uint)stores.Length
+            ? Unsafe.As<ComponentStore<T>>(stores[number])
+            : null;
+        return store is not null;
     }
 
     private void EnsureAlive(EntityId entity)
@@ -327,4 +335,18 @@ public sealed class EntityRegistry
             "ECS_ENTITY_NOT_ALIVE",
             $"Entity {entity} is not alive.");
     }
+}
+
+/// <summary>Numbers component types in the order of their first use in this process. Never saved and never ordered by.</summary>
+internal static class ComponentNumber
+{
+    private static int _next = -1;
+
+    internal static int Next() => Interlocked.Increment(ref _next);
+}
+
+internal static class ComponentNumber<T>
+    where T : struct
+{
+    internal static readonly int Value = ComponentNumber.Next();
 }

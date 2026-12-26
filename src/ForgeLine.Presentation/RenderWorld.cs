@@ -95,18 +95,19 @@ public sealed class RenderWorld
 
     private void Interpolate(PresentationSnapshot snapshot, int index, float alpha, out RenderInstance instance)
     {
-        ref readonly RenderInstance current = ref snapshot.GetInstance(index);
+        RenderInstance current = snapshot.GetInstance(index);
         int previousIndex = current.Decoration.IsSpecified || current.VfxFeature.IsSpecified ||
             current.DecalFeature.IsSpecified && current.DecalFeature.Surface == DecalSurface.Ground ? -1 : _index.PreviousIndex(index);
         if (_previous is null || previousIndex < 0) { instance = current; return; }
 
-        ref readonly RenderInstance previous = ref _previous.GetInstance(previousIndex);
+        ref readonly InstanceCore previous = ref _previous.GetCore(previousIndex);
+        InstanceMotion? before = previous.Motion;
         instance = current with
         {
             Transform = RenderTransform.Interpolate(previous.Transform, current.Transform, alpha),
-            MechanicalPose = MechanicalPose.Interpolate(previous.MechanicalPose, current.MechanicalPose, alpha),
-            UnitFeature = current.UnitFeature with { AimYawRadians = InterpolateYaw(previous.UnitFeature.AimYawRadians, current.UnitFeature.AimYawRadians, alpha) },
-            BuildingFeature = current.BuildingFeature with { AimYawRadians = InterpolateYaw(previous.BuildingFeature.AimYawRadians, current.BuildingFeature.AimYawRadians, alpha) }
+            MechanicalPose = MechanicalPose.Interpolate(before?.PoseAt(_previous.Instances.ClockSeconds) ?? default, current.MechanicalPose, alpha),
+            UnitFeature = current.UnitFeature with { AimYawRadians = InterpolateYaw(before?.UnitAim ?? 0, current.UnitFeature.AimYawRadians, alpha) },
+            BuildingFeature = current.BuildingFeature with { AimYawRadians = InterpolateYaw(before?.BuildingAim ?? 0, current.BuildingFeature.AimYawRadians, alpha) }
         };
     }
 

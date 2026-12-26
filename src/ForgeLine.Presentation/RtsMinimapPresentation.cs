@@ -143,8 +143,8 @@ public static class RtsMinimapModelBuilder
              index < snapshot.InstanceCount;
              index++)
         {
-            RenderInstance instance =
-                snapshot.GetInstance(index);
+            ref readonly InstanceCore instance =
+                ref snapshot.GetCore(index);
 
             if ((instance.Visibility &
                  RenderVisibilityMask.World) == 0 ||

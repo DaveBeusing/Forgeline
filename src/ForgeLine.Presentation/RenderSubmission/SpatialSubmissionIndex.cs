@@ -157,8 +157,8 @@ internal sealed class SpatialSubmissionIndex
         ForgeLine.Core.EntityId priorEntity = default;
         for (int i = 0; i < current.InstanceCount; i++)
         {
-            var entity = current.GetInstance(i).Entity;
-            if (!entity.IsValid || entity != previous.GetInstance(i).Entity || i > 0 && priorEntity.CompareTo(entity) >= 0) return false;
+            var entity = current.GetCore(i).Entity;
+            if (!entity.IsValid || entity != previous.GetCore(i).Entity || i > 0 && priorEntity.CompareTo(entity) >= 0) return false;
             priorEntity = entity;
         }
         return true;

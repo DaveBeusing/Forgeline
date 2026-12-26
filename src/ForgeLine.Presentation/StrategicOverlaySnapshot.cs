@@ -213,7 +213,7 @@ internal static class StrategicOverlaySnapshotFactory
         SimulationContext context,
         PresentationExtractionContext extraction,
         StrategicOverlayMode mode,
-        FactionIntelligenceSnapshot? intelligence, RenderInstance[] instances, SectorControlSnapshot? sectors = null)
+        FactionIntelligenceSnapshot? intelligence, RenderInstanceList instances, SectorControlSnapshot? sectors = null)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(extraction);

@@ -30,8 +30,8 @@ public sealed class CorrespondenceLookupTests
                 Assert.Equal(RenderTransform.Interpolate(prior[previous].Transform, current[i].Transform, alpha), found.Transform);
             }
         Assert.False(world.TryGetInterpolatedInstance(new(7919, 99), .5f, out _));
-        Assert.True(prior.AsSpan().SequenceEqual(before.Instances));
-        Assert.True(current.AsSpan().SequenceEqual(after.Instances));
+        Assert.True(prior.AsSpan().SequenceEqual(before.Instances.ToArray()));
+        Assert.True(current.AsSpan().SequenceEqual(after.Instances.ToArray()));
     }
 
     [Fact]

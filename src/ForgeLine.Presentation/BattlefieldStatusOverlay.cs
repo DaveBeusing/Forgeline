@@ -40,7 +40,7 @@ internal sealed class BattlefieldStatusOverlay
         // Stable priority buckets inspect membership once; no selection-by-unit Cartesian scan.
         for (int i = 0; i < inspected; i++)
         {
-            ref readonly var instance = ref snapshot.Instances[i];
+            ref readonly InstanceCore instance = ref snapshot.GetCore(i);
             if (instance.Selectable.Owner != player.Player || (instance.Visibility & RenderVisibilityMask.World) == 0 ||
                 !units.TryGet(instance.Entity, out var unit)) continue;
             bool selected = _selected.Contains(instance.Entity);
@@ -56,7 +56,7 @@ internal sealed class BattlefieldStatusOverlay
         for (int priority = 0; priority < 6 && Count < limit; priority++)
         for (int i = heads[priority]; i >= 0 && Count < limit; i = _next[i])
         {
-            ref readonly var instance = ref snapshot.Instances[i];
+            RenderInstance instance = snapshot.Instances[i];
             if (!units.TryGet(instance.Entity, out var unit)) continue;
             var world = instance.Transform.Position + Vector3.UnitY *
                 (PresentationBounds.ResolveLocalHalfExtents(instance).Y + 2);

@@ -272,8 +272,10 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             ? candidate : (PlayerHoverSummary?)null;
         bool symbols = RtsOverviewDetail.ShowsSymbols(camera);
         // Only primary selection and current permitted hover receive corner art; the whole group retains bounded world outlines.
-        foreach (ref readonly var instance in snapshot.Instances)
+        foreach (ref readonly InstanceCore core in snapshot.Instances.Cores)
         {
+            if (core.Entity != selection.PrimaryEntity && core.Entity != hover?.Entity) continue;
+            RenderInstance instance = core.ToInstance(snapshot.Instances.ClockSeconds);
             bool primary = selection.Count > 0 && selection.PrimaryEntity == instance.Entity && instance.Selectable.Owner == experience.Player && view.SelectedEntities is { } selected && selected.Contains(instance.Entity);
             bool hovered = hover is { } h && h.Entity == instance.Entity;
             if ((!primary && !hovered) || symbols && instance.UnitFeature.IsSpecified || (instance.Visibility & RenderVisibilityMask.World) == 0 || !instance.Mesh.IsValid || !instance.Material.IsValid) continue;

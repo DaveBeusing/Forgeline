@@ -30,12 +30,13 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
     private readonly Dictionary<EntityId, (WorldVisualId Visual, ResourceDepositVariantSelection Selection, Vector3 Tint)> _resourceVariants = [];
     private readonly ResourceDepositFieldComposer? _resourceFields;
     private readonly IChunkDecorationProvider? _decorations;
-    private readonly RenderInstance[] _staticDressing = [];
+    private readonly RenderInstanceList.Section _staticDressing = RenderInstanceList.Section.Empty;
     private readonly CrossingVisualLayout? _crossingLayout;
     private readonly EntityId[] _visualCrossingEntities = [];
-    private RenderInstance[] _captureScratch = [];
-    internal const int MaximumRetainedCaptureInstances = 16_384;
-    internal long CaptureScratchRetainedBytes => (long)_captureScratch.Length * System.Runtime.CompilerServices.Unsafe.SizeOf<RenderInstance>() +
+    private readonly InstanceListBuilder _instances = new();
+    private readonly Dictionary<EntityId, bool> _replacedRoads = [];
+    private readonly ConveyorNetworkCapture? _conveyors;
+    internal long CaptureScratchRetainedBytes => _instances.RetainedBytes +
         (long)_combatGroupScratch.Capacity * System.Runtime.CompilerServices.Unsafe.SizeOf<CombatGroupMemberReadModel>();
     private readonly VfxEffectPool _vfxPool = new();
     private readonly DecalPool _decals = new();
@@ -58,8 +59,6 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
     private const ulong WreckHeavySmokeTicks = 1_800, WreckLightSmokeTicks = 3_000;
     private readonly Dictionary<EntityId, ulong> _seenWrecks = [];
     private readonly Dictionary<EntityId, UnitSupplyState> _previousSupplyStates = [];
-    // Buildings as the viewer saw them in the last capture. Only these can collapse.
-    private readonly Dictionary<EntityId, RenderInstance> _standingBuildings = [];
     private readonly List<ActiveCollapse> _collapses = [];
 
     public PresentationExtractor(
@@ -110,7 +109,9 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
         _worldAudio = new();
         _crossingLayout = CrossingVisualLayout.Create(extraction.Scenario.Battlefield, extraction.Scenario.Terrain);
         _visualCrossingEntities = extraction.Scenario.BattlefieldRuntime.CrossingEntities.Values.ToArray();
-        _staticDressing = CaptureStaticDressing(extraction.Scenario, _crossingLayout);
+        _staticDressing = RenderInstanceList.From(CaptureStaticDressing(extraction.Scenario, _crossingLayout)) is { Length: > 0 } dressing
+            ? dressing.Sections[0] : RenderInstanceList.Section.Empty;
+        _conveyors = new(extraction.Player);
     }
 
     private static RenderInstance[] CaptureStaticDressing(MatchRuntime scenario, CrossingVisualLayout layout)
@@ -175,7 +176,7 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
         SimulationSessionId vfxSession = _extraction?.Scenario.Simulation.SessionId ?? SimulationSessionId.None;
         if (_vfxTick.HasValue && (vfxSession != _vfxSession || context.Tick.Value < _vfxTick.Value))
         {
-            _vfxPool.Reset(); _decals.Reset(); _groundMarks.Reset(); _seenWrecks.Clear(); _standingBuildings.Clear(); _collapses.Clear(); _previousSupplyStates.Clear(); _vfxTick = null;
+            _vfxPool.Reset(); _decals.Reset(); _groundMarks.Reset(); _seenWrecks.Clear(); _instances.Restart(); _replacedRoads.Clear(); _collapses.Clear(); _previousSupplyStates.Clear(); _vfxTick = null;
         }
         _decalEntities = context.Entities; _decals.BeginTick(context.Tick);
         // A capture that starts later than the first tick comes from a save: its wrecks are old news.
@@ -188,10 +189,8 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
         FactionIntelligenceSnapshot? intelligenceSnapshot =
             CaptureIntelligence();
 
-        RenderInstance[] instances =
-            CaptureRenderInstances(
-                context);
-        _resourceFields?.Apply(instances, context.Entities);
+        if (_extraction is not null) _conveyors!.Update(context.Entities, _extraction.Scenario.Inventories);
+        (RenderInstanceList instances, InstanceChanges changes) = CaptureRenderInstances(context);
 
         PlayerExperienceSnapshot? playerExperience =
             _extraction is null
@@ -309,7 +308,7 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
                 _extraction is null ? null : PlayerGuidanceSummaryFactory.Capture(context, _extraction, intelligenceSnapshot),
                 _extraction is not null && interaction.OperationsOpen ? OperationsSnapshotFactory.Capture(context, _extraction, instances,
                     interaction.SelectedEntities.Count == 1 ? interaction.SelectedEntities[0] : default, interaction.SelectedEntities) : null,
-                actionableAlerts) { ChunkDecorations = _decorations?.Capture(), Diagnosis = operationsDiagnosis, OperationsCauses = operationsCauses, MatchDebrief = CaptureMatchDebrief(playerExperience),
+                actionableAlerts) { Changes = changes, ChunkDecorations = _decorations?.Capture(), Diagnosis = operationsDiagnosis, OperationsCauses = operationsCauses, MatchDebrief = CaptureMatchDebrief(playerExperience),
                     NavigationDiagnosis = interaction.NavigationDiagnosticsOpen ? CaptureNavigationDiagnostics(context, instances) : null,
                     ConstructionTemplate = _extraction is null ? null : ConstructionTemplatePreviewFactory.Capture(context, _extraction),
                     Conveyors = CaptureConveyors(context, playerExperience?.Selection), DecalMetrics = _decals.Metrics, GroundMarks = _groundMarks.Capture(), WorldAudio = _worldAudio?.Complete(playerExperience, this),
@@ -337,7 +336,7 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
         double available=context.Entities.TryGetComponent(_extraction.Side.CommandCore,out InventoryStorage storage)?
             _extraction.Scenario.Inventories.GetAvailableQuantity(storage.InventoryId,ResourceIds.Steel):0;
         var scenario = _extraction.Scenario;
-        var ports = ConveyorConstructionService.CapturePorts(context.Entities, _extraction.Player);
+        var ports = _conveyors!.Ports;
         // The marker/description budget is independent of the authoritative port set.
         var information = ports.Take(128).Select(port =>
         {
@@ -345,7 +344,7 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
             return new ConveyorPortInformation(port.Building, port.Input,
                 ConveyorPortInformationCapture.Materials(scenario, mask), mask);
         }).ToArray();
-        var pieces = ConveyorConstructionService.Capture(context.Entities, _extraction.Player, scenario.Inventories);
+        var pieces = _conveyors.Pieces;
         BuildingConveyorConnectionSnapshot? selectedConnections = null;
         if (selected is { Count: 1, Kind: PlayerSelectionKind.Building } focus &&
             context.Entities.IsAlive(focus.PrimaryEntity) &&
@@ -366,26 +365,15 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
             BeltMaterials = ConveyorPortInformationCapture.Materials(scenario, (1 << ConveyorSimulationSystem.EligibleResources.Count) - 1) };
     }
 
-    private RenderInstance[] CaptureRenderInstances(
+    private (RenderInstanceList Instances, InstanceChanges Changes) CaptureRenderInstances(
         SimulationContext context)
     {
         EntityRegistry entities =
             context.Entities;
-        int transformCount =
-            entities.GetComponentCount<WorldTransform>();
-        int visualCount =
-            Math.Min(
-                transformCount,
-                entities.GetComponentCount<VisualIdentity>());
 
         _queuedVfx.Clear(); _droppedQueuedVfx = 0;
-
-        int required = checked(visualCount + _staticDressing.Length);
-        bool privateScratch = _intelligence is not null && _viewingFaction.IsSpecified;
-        var baseInstances = privateScratch ? PrepareCaptureScratch(required) :
-            required == 0 ? [] : new RenderInstance[required];
-        int baseIndex =
-            0;
+        CaptureResourceFields(entities);
+        _instances.Begin(context.Tick.Value * context.TickDuration.TotalSeconds);
 
         bool bridgeOperational = false, fordOperational = false;
         if (_extraction is not null && _crossingLayout is not null)
@@ -399,9 +387,6 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
                 fordOperational |= identity.Kind == InfrastructurePresentationKind.Ford;
             }
         }
-        _standingBuildings.Clear();
-        var conveyorStates=_extraction is null?new Dictionary<EntityId,ConveyorLinkStatus>():
-            ConveyorConstructionService.Capture(entities,_extraction.Player).ToDictionary(p=>p.Entity,p=>p.Status);
         foreach (EntityId entity in entities.Query<
                      WorldTransform,
                      VisualIdentity>(
@@ -493,7 +478,7 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
                 if (infrastructureFeature.Kind is InfrastructurePresentationKind.RoadSegment or InfrastructurePresentationKind.RoadShoulder or
                     InfrastructurePresentationKind.RoadCurveShort or InfrastructurePresentationKind.RoadCurveLong or
                     InfrastructurePresentationKind.RoadJunctionT or InfrastructurePresentationKind.RoadJunctionCross &&
-                    entities.TryGetComponent(entity, out InfrastructurePresentationIdentity road) && _crossingLayout.IsReplacedRoad(road.Key)) continue;
+                    IsReplacedRoad(entities, entity)) continue;
                 if (infrastructureFeature.Kind is InfrastructurePresentationKind.RoadCurveShort or InfrastructurePresentationKind.RoadCurveLong or
                     InfrastructurePresentationKind.RoadJunctionT or InfrastructurePresentationKind.RoadJunctionCross &&
                     entities.TryGetComponent(entity, out InfrastructurePresentationIdentity node))
@@ -510,50 +495,57 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
             if (entities.TryGetComponent(entity,out ConveyorPiece piece))
             {
                 string state=piece.Placement.IsSupport || piece.Placement.Module==ConveyorModule.Endcap?"structural_intact":"idle_no_input";
-                if(conveyorStates.TryGetValue(entity,out ConveyorLinkStatus link))state=ConveyorFeaturePresentationMetadata.Surface(link);
+                if(_conveyors is not null && _conveyors.TryGetStatus(entity,out ConveyorLinkStatus link))state=ConveyorFeaturePresentationMetadata.Surface(link);
                 if (entities.TryGetComponent(entity,out HealthState health) && health.Fraction<.7)
                     state=health.IsDepleted?"destroyed":health.Fraction<.25?"critical":"damaged";
                 conveyor=new(piece.Placement,state);
                 renderTransform=new(piece.Placement.RenderPivot,piece.Placement.Rotation,new Vector3(18)*piece.Placement.LocalScale);
             }
-            baseInstances[baseIndex++] =
-                new RenderInstance(
-                    entity,
-                    renderTransform,
-                    new RenderMeshHandle(
-                        visual.VisualId),
-                    RenderMaterialHandle.Default,
-                    visibility,
-                    entity.Index,
-                    selectable,
-                    worldFeature,
-                    unitFeature,
-                    buildingFeature,
-                    infrastructureFeature,
-                    ConveyorFeature: conveyor,
-                    MechanicalPose: conveyor.IsSpecified && conveyorStates.ContainsKey(entity) && entities.TryGetComponent(entity,out ConveyorFlowState flowPose)
-                        ? new MechanicalPose(true,0,flowPose.ActiveSeconds,context.Tick.Value*context.TickDuration.TotalSeconds,-1,0,0)
-                        : unitFeature.IsSpecified || buildingFeature.IsSpecified
-                        ? _mechanicalHistory.Capture(entity, transform.Position, transform.Rotation,
-                            unitFeature.IsSpecified && !unitFeature.IsWreck || buildingFeature.State == BuildingPresentationState.Operational,
-                            _mechanicalShots.Contains(entity), ResolveAimElevation(entities, entity),
-                            buildingFeature.State == BuildingPresentationState.Operational,
-                            MechanicalDoorPolicy.CanMove(buildingFeature.State,
-                                ownedProductionMotion && entities.TryGetComponent(entity, out UnitProductionFacility motionFactory) ? motionFactory.Status : null,
-                                ownedProductionMotion && entities.TryGetComponent(entity, out ProductionFacility motionProduction) ? motionProduction.Status : null),
-                            ResolveInfantryAction(entities, entity, unitFeature, context.Tick, context.TickDuration.TotalSeconds)) : default);
-
-            if (buildingFeature.IsSpecified && !buildingFeature.IsDestroyed && !buildingFeature.IsConstruction)
-                _standingBuildings.Add(entity, baseInstances[baseIndex - 1]);
+            InstanceDraft draft = _instances.Draft;
+            draft.ClearDetails();
+            draft.Entity = entity;
+            draft.Transform = renderTransform;
+            draft.Mesh = new RenderMeshHandle(visual.VisualId);
+            draft.Material = RenderMaterialHandle.Default;
+            draft.Visibility = visibility;
+            draft.DebugIdentity = entity.Index;
+            draft.Selectable = selectable;
+            draft.UnitFeature = unitFeature;
+            draft.BuildingFeature = buildingFeature;
+            draft.InfrastructureFeature = infrastructureFeature;
+            if (worldFeature.Kind != default || worldFeature.IsSpecified || worldFeature.Inspectable)
+            {
+                draft.HasDetails = true;
+                draft.WorldFeature = worldFeature;
+                draft.ResourceField = _resourceFields?.Find(entity);
+            }
+            if (conveyor.IsSpecified)
+            {
+                draft.HasDetails = true;
+                draft.ConveyorFeature = conveyor;
+            }
+            draft.MechanicalPose = conveyor.IsSpecified && _conveyors is not null && _conveyors.TryGetStatus(entity, out _) && entities.TryGetComponent(entity,out ConveyorFlowState flowPose)
+                ? new MechanicalPose(true,0,flowPose.ActiveSeconds,context.Tick.Value*context.TickDuration.TotalSeconds,-1,0,0)
+                : unitFeature.IsSpecified || buildingFeature.IsSpecified
+                ? _mechanicalHistory.Capture(entity, transform.Position, transform.Rotation,
+                    unitFeature.IsSpecified && !unitFeature.IsWreck || buildingFeature.State == BuildingPresentationState.Operational,
+                    _mechanicalShots.Contains(entity), ResolveAimElevation(entities, entity),
+                    buildingFeature.State == BuildingPresentationState.Operational,
+                    MechanicalDoorPolicy.CanMove(buildingFeature.State,
+                        ownedProductionMotion && entities.TryGetComponent(entity, out UnitProductionFacility motionFactory) ? motionFactory.Status : null,
+                        ownedProductionMotion && entities.TryGetComponent(entity, out ProductionFacility motionProduction) ? motionProduction.Status : null),
+                    ResolveInfantryAction(entities, entity, unitFeature, context.Tick, context.TickDuration.TotalSeconds)) : default;
+            _instances.AddDraft();
 
             CaptureWorldAudioEntity(entities, entity, transform.Position, selectable, unitFeature, buildingFeature);
 
-            QueuePersistentStateVfx(
-                entity,
-                transform,
-                unitFeature,
-                buildingFeature,
-                context.Tick);
+            if (unitFeature.IsSpecified || buildingFeature.IsSpecified)
+                QueuePersistentStateVfx(
+                    entity,
+                    transform,
+                    unitFeature,
+                    buildingFeature,
+                    context.Tick);
             if (unitFeature.IsSpecified && !unitFeature.IsWreck &&
                 entities.TryGetComponent(entity, out UnitIdentity movingUnit) &&
                 movingUnit.UnitId != UnitIds.RifleSquad && movingUnit.UnitId != UnitIds.CombatEngineer &&
@@ -580,8 +572,7 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
                 transform);
         }
 
-        _staticDressing.CopyTo(baseInstances, baseIndex);
-        baseIndex += _staticDressing.Length;
+        _instances.AddFixed(_staticDressing);
 
         AdvanceCollapses(entities, context.Tick);
         QueueProjectileVfx(
@@ -589,32 +580,6 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
         QueuePooledVfx();
         QueueSmokeScreens(context.Entities, context.Tick);
         int decalCount = _decals.CopyVisibleTo(_decalScratch, context.Tick, this);
-
-        // This fresh array is transferred to the snapshot and never reused.
-        if (!privateScratch && _queuedVfx.Count == 0 && _collapses.Count == 0 && baseIndex == baseInstances.Length && decalCount == 0)
-            return baseInstances;
-
-        if (baseIndex == 0 &&
-            _queuedVfx.Count == 0 && _collapses.Count == 0 && decalCount == 0)
-        {
-            return [];
-        }
-
-        var instances =
-            new RenderInstance[
-                checked(
-                    baseIndex +
-                    _queuedVfx.Count + decalCount + _collapses.Count)];
-
-        if (baseIndex > 0)
-        {
-            baseInstances
-                .AsSpan(
-                    0,
-                    baseIndex)
-                .CopyTo(
-                    instances);
-        }
 
         const uint SyntheticBase =
             0xF000_0000U;
@@ -630,9 +595,7 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
                     SyntheticBase +
                     (uint)index);
 
-            instances[
-                baseIndex +
-                index] =
+            _instances.Add(
                 new RenderInstance(
                     new EntityId(
                         syntheticIndex,
@@ -645,28 +608,38 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
                     (uint)queued.Kind,
                     VfxFeature:
                         new VfxFeaturePresentationMetadata(
-                            queued.Kind, queued.EmitterId, queued.Generation, queued.Continuous, queued.SpawnedAtTick));
+                            queued.Kind, queued.EmitterId, queued.Generation, queued.Continuous, queued.SpawnedAtTick)));
         }
+        _instances.EndSection();
 
-        _decalScratch.AsSpan(0, decalCount).CopyTo(instances.AsSpan(baseIndex + _queuedVfx.Count));
-        int collapseStart = baseIndex + _queuedVfx.Count + decalCount;
+        for (int index = 0; index < decalCount; index++) _instances.Add(_decalScratch[index]);
+        _instances.EndSection();
         for (int index = 0; index < _collapses.Count; index++)
-            instances[collapseStart + index] = CaptureCollapse(_collapses[index], context.Tick, context.TickDuration);
-        return instances;
+            _instances.Add(CaptureCollapse(_collapses[index], context.Tick, context.TickDuration));
+        return _instances.Finish();
     }
 
-    private RenderInstance[] PrepareCaptureScratch(int count)
+    private bool IsReplacedRoad(EntityRegistry entities, EntityId entity)
     {
-        if (_captureScratch.Length > MaximumRetainedCaptureInstances && count <= MaximumRetainedCaptureInstances)
-            _captureScratch = [];
-        if (_captureScratch.Length < count)
-        {
-            int capacity = count > MaximumRetainedCaptureInstances ? count :
-                (int)System.Numerics.BitOperations.RoundUpToPowerOf2((uint)Math.Max(16, count));
-            _captureScratch = new RenderInstance[capacity];
-        }
-        else Array.Clear(_captureScratch);
-        return _captureScratch;
+        // The key of a piece of road never changes, so its text is compared only once.
+        if (_replacedRoads.TryGetValue(entity, out bool replaced)) return replaced;
+        replaced = entities.TryGetComponent(entity, out InfrastructurePresentationIdentity road) && _crossingLayout!.IsReplacedRoad(road.Key);
+        _replacedRoads.Add(entity, replaced);
+        return replaced;
+    }
+
+    // The share of every deposit depends on how many are visible, so they are counted before the instances are built.
+    private void CaptureResourceFields(EntityRegistry entities)
+    {
+        if (_resourceFields is null) return;
+        _resourceFields.Begin(entities);
+        foreach (EntityId entity in entities.Query<ResourceDeposit, WorldTransform>(QueryIterationOrder.StableByEntityIndex))
+            if (entities.TryGetComponent(entity, out VisualIdentity visual) &&
+                ((RenderVisibilityMask)(uint)visual.Visibility & RenderVisibilityMask.World) != 0 &&
+                entities.TryGetComponent(entity, out WorldPresentationIdentity identity) &&
+                identity.Kind == WorldPresentationKind.ResourceDeposit && IsVisibleToViewer(entities, entity))
+                _resourceFields.Admit(entity);
+        _resourceFields.Compose();
     }
 
     private UnitFeaturePresentationMetadata ResolveUnitPresentationState(
@@ -1581,9 +1554,13 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
     {
         if (_collapses.Count == BuildingCollapse.MaximumActive) return;
         // A wreck without a building that was just visible comes from a save or from terrain that is seen again.
-        foreach (RenderInstance standing in _standingBuildings.Values)
+        // The last list still shows the building as the viewer saw it.
+        foreach (ref readonly InstanceCore core in _instances.Last.Cores)
         {
-            if (standing.BuildingFeature.Building != building || Vector3.DistanceSquared(standing.Transform.Position, transform.Position) > .01f) continue;
+            BuildingFeaturePresentationMetadata feature = core.Features.Building;
+            if (feature.Building != building || !feature.IsSpecified || feature.IsDestroyed || feature.IsConstruction ||
+                Vector3.DistanceSquared(core.Transform.Position, transform.Position) > .01f) continue;
+            RenderInstance standing = core.ToInstance(_instances.Last.ClockSeconds);
             // Indices are never reused within a session, so interpolation cannot mix two collapses.
             _collapses.Add(new(standing, wreck, tick.Value, _collapseIdentity++));
             return;

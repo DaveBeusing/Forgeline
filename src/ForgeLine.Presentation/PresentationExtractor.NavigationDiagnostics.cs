@@ -6,11 +6,11 @@ namespace ForgeLine.Presentation;
 
 public sealed partial class PresentationExtractor
 {
-    private NavigationDiagnosticSnapshot? CaptureNavigationDiagnostics(SimulationContext context, RenderInstance[] instances)
+    private NavigationDiagnosticSnapshot? CaptureNavigationDiagnostics(SimulationContext context, RenderInstanceList instances)
     {
         if (_extraction is null) return null;
         var visible = new List<EntityId>();
-        foreach (ref readonly var instance in instances.AsSpan())
+        foreach (ref readonly var instance in instances.Cores)
         {
             if (!instance.Selectable.IsSelectable || instance.Selectable.Owner != _extraction.Player ||
                 (instance.Visibility & RenderVisibilityMask.World) == 0 || instance.UnitFeature.IsWreck) continue;

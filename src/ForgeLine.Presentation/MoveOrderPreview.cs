@@ -161,7 +161,7 @@ public sealed class MoveOrderPreview
         else FormationLayout.Generate(local, formation, FormationLayout.Spacing(radius));
 
         _buildings.Clear();
-        foreach (ref readonly RenderInstance instance in world.CurrentSnapshot!.Instances)
+        foreach (ref readonly InstanceCore instance in world.CurrentSnapshot!.Instances.Cores)
             if ((instance.Selectable.Category & ControllableEntityCategory.Building) != 0 && instance.BuildingFeature.Building.IsSpecified)
                 _buildings.Add(BoundsOf(instance.Transform));
         Vector3 forward = MoveShape.Forward(heading);

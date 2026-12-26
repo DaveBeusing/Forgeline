@@ -54,12 +54,12 @@ public readonly record struct OperationsRoute(EntityId Source, EntityId Destinat
 
 internal static class OperationsSnapshotFactory
 {
-    public static OperationsSnapshot Capture(SimulationContext context, PresentationExtractionContext extraction, RenderInstance[]? visibleInstances = null, EntityId focused = default, IReadOnlyCollection<EntityId>? selected = null)
+    public static OperationsSnapshot Capture(SimulationContext context, PresentationExtractionContext extraction, RenderInstanceList? visibleInstances = null, EntityId focused = default, IReadOnlyCollection<EntityId>? selected = null)
     {
         var entities = context.Entities;
         var visible = new HashSet<EntityId>();
         if (visibleInstances is not null)
-            foreach (ref readonly var instance in visibleInstances.AsSpan())
+            foreach (ref readonly var instance in visibleInstances.Cores)
                 if (OperationsWorldOverlay.IsOwnedVisible(instance, extraction.Player)) visible.Add(instance.Entity);
         var scenario = extraction.Scenario;
         var inventories = new HashSet<InventoryId>();
