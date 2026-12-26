@@ -117,7 +117,7 @@ public sealed class PbrMaterialShaderTests
                     float2 uv=float2((id<<1)&2,id&2); return float4(uv*float2(2,-2)+float2(-1,1),0,1);
                 }
                 """,GraphicsShaderStage.Vertex,"VSMain","PbrContractVertex.hlsl"),
-            compiler.Compile("#define LINEAR_SCENE 1\n"+DirectionalShadowShader.Disabled+PbrMaterialShader.Lighting+pixel,
+            compiler.Compile("#define LINEAR_SCENE 1\n"+PresentationShaders.Text("NoShadow.hlsli")+PresentationShaders.Text("PbrLighting.hlsli")+pixel,
                 GraphicsShaderStage.Pixel,"PSMain","PbrContractPixel.hlsl")) { CullMode=GraphicsCullMode.None });
         return graphics.CaptureFrame(GraphicsColor.ForgeLineClear,context => { context.SetPipeline(pipeline); context.Draw(3); });
     }

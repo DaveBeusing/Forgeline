@@ -1,0 +1,104 @@
+#include "PbrTransforms.hlsli"
+
+cbuffer InstanceFrame : register(b0)
+{
+    row_major float4x4 ViewProjection;
+    float4 SceneLightDirectionIntensity;
+    float4 SceneDirectionalColorAmbientIntensity;
+    float4 SceneAmbientColorExposure;
+    float2 SceneGroundAmbientToneMapping;
+    float2 FramePadding;
+    float3 CameraPosition;
+};
+
+struct VertexInput
+{
+    float3 Position : POSITION;
+    float3 Normal : NORMAL;
+    float2 Uv : TEXCOORD0;
+    float4 Tangent : TANGENT;
+    float4 WorldRow0 : INSTANCEWORLD0;
+    float4 WorldRow1 : INSTANCEWORLD1;
+    float4 WorldRow2 : INSTANCEWORLD2;
+    float4 WorldRow3 : INSTANCEWORLD3;
+    float4 Color : INSTANCECOLOR0;
+    float4 Material0 : INSTANCEMATERIAL0;
+    float4 Material1 : INSTANCEMATERIAL1;
+};
+
+struct VertexOutput
+{
+    float4 Position : SV_Position;
+    float4 Color : COLOR0;
+    float3 WorldPosition : TEXCOORD14;
+    float3 WorldView : TEXCOORD15;
+    float2 Uv : TEXCOORD0;
+    float3 WorldNormal : TEXCOORD1;
+    float4 WorldTangent : TEXCOORD2;
+    float4 Material0 : TEXCOORD3;
+    float4 Material1 : TEXCOORD4;
+    nointerpolation float4 SceneLight : TEXCOORD5;
+    nointerpolation float4 SceneDirectionalAmbient : TEXCOORD6;
+    nointerpolation float4 SceneAmbientExposure : TEXCOORD7;
+    nointerpolation float2 SceneGroundTone : TEXCOORD8;
+};
+
+VertexOutput VSMain(VertexInput input)
+{
+    VertexOutput output;
+    row_major float4x4 world =
+        float4x4(
+            input.WorldRow0,
+            input.WorldRow1,
+            input.WorldRow2,
+            input.WorldRow3);
+    float4 worldPosition =
+        mul(
+            float4(
+                input.Position,
+                1.0f),
+            world);
+    float3x3 worldBasis =
+        (float3x3)world;
+
+    output.WorldPosition = worldPosition.xyz;
+    output.WorldView = CameraPosition - worldPosition.xyz;
+    output.Position =
+        mul(
+            worldPosition,
+            ViewProjection);
+    output.Color =
+        input.Color;
+    output.Uv =
+        input.Uv;
+    float orientation;
+    output.WorldNormal = PbrTransformNormal(input.Normal, worldBasis, orientation);
+    output.WorldTangent =
+        float4(
+            mul(
+                input.Tangent.xyz,
+                worldBasis),
+            input.Tangent.w * orientation);
+    // A negative unit light marks flat ground objects: their low sides are lit like the ground.
+    // They take their shadow from the middle of the mesh box, just above the ground. A side less than
+    // a pixel high is thinner than a shadow texel and would otherwise shade itself in dark dashes.
+    if (input.Material1.w < 0 && output.WorldNormal.y < 0.5f)
+    {
+        output.WorldNormal = float3(0, 1, 0);
+        output.WorldTangent = float4(worldBasis[0], 1);
+        output.WorldPosition = mul(float4(input.Position.x, 0, input.Position.z, 1), world).xyz;
+    }
+    output.Material0 =
+        input.Material0;
+    output.Material1 =
+        float4(input.Material1.xyz, max(input.Material1.w, 0));
+    output.SceneLight =
+        SceneLightDirectionIntensity;
+    output.SceneDirectionalAmbient =
+        SceneDirectionalColorAmbientIntensity;
+    output.SceneAmbientExposure =
+        SceneAmbientColorExposure;
+    output.SceneGroundTone =
+        SceneGroundAmbientToneMapping;
+    return output;
+}

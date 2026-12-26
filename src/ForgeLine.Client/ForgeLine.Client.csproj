@@ -35,4 +35,23 @@
     <ProjectReference Include="../ForgeLine.Presentation/ForgeLine.Presentation.csproj" />
     <ProjectReference Include="../ForgeLine.UI/ForgeLine.UI.csproj" />
   </ItemGroup>
+  <!-- Release builds bring all shaders along compiled. The compiler only runs on Windows; without a package the game
+       compiles its shaders when it starts. -->
+  <ItemGroup Condition="'$(OS)' == 'Windows_NT' and '$(Configuration)' != 'Debug'">
+    <ProjectReference Include="../../tools/ForgeLine.ShaderCompiler/ForgeLine.ShaderCompiler.csproj"
+                      ReferenceOutputAssembly="false" Private="false" SkipGetTargetFrameworkProperties="true"
+                      GlobalPropertiesToRemove="RuntimeIdentifier;SelfContained;PublishDir;OutputPath" OutputItemType="ShaderCompiler" />
+  </ItemGroup>
+  <Target Name="CompileShaders" DependsOnTargets="ResolveProjectReferences"
+          Condition="'$(OS)' == 'Windows_NT' and '$(Configuration)' != 'Debug'"
+          Inputs="@(ShaderCompiler);@(ShaderCompiler->'%(RootDir)%(Directory)ForgeLine.Graphics.dll');@(ShaderCompiler->'%(RootDir)%(Directory)ForgeLine.Presentation.dll')"
+          Outputs="$(IntermediateOutputPath)forgeline.shaders">
+    <Exec Command="&quot;$(DOTNET_HOST_PATH)&quot; &quot;%(ShaderCompiler.FullPath)&quot; &quot;$(MSBuildProjectDirectory)/$(IntermediateOutputPath)forgeline.shaders&quot;" />
+  </Target>
+  <Target Name="IncludeShaders" BeforeTargets="AssignTargetPaths" DependsOnTargets="CompileShaders"
+          Condition="'$(OS)' == 'Windows_NT' and '$(Configuration)' != 'Debug'">
+    <ItemGroup>
+      <None Include="$(IntermediateOutputPath)forgeline.shaders" Link="shaders/forgeline.shaders" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
 </Project>

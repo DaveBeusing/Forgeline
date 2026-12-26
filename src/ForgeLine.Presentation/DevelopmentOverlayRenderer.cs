@@ -42,7 +42,7 @@ public sealed class DevelopmentOverlayRenderer : IDisposable
         ArgumentNullException.ThrowIfNull(graphics);
 
         _graphics = graphics;
-        _pipeline = CreatePipeline(graphics);
+        _pipeline = FlatColorPipeline.Create(graphics);
     }
 
     public int LastRenderedVertexCount { get; private set; }
@@ -768,79 +768,6 @@ public sealed class DevelopmentOverlayRenderer : IDisposable
                 GraphicsBufferMemory.Upload));
         _vertexBuffers.Add(frameIndex, buffer);
         return buffer;
-    }
-
-    private static IGraphicsPipeline CreatePipeline(
-        IGraphicsDevice graphics)
-    {
-        const string vertexShaderSource = """
-            struct VertexInput
-            {
-                float2 Position : POSITION;
-                float4 Color : COLOR0;
-            };
-
-            struct VertexOutput
-            {
-                float4 Position : SV_Position;
-                float4 Color : COLOR0;
-            };
-
-            VertexOutput VSMain(VertexInput input)
-            {
-                VertexOutput output;
-                output.Position =
-                    float4(input.Position, 0.0f, 1.0f);
-                output.Color = input.Color;
-                return output;
-            }
-            """;
-
-        const string pixelShaderSource = """
-            struct PixelInput
-            {
-                float4 Position : SV_Position;
-                float4 Color : COLOR0;
-            };
-
-            float4 PSMain(PixelInput input) : SV_Target0
-            {
-                return input.Color;
-            }
-            """;
-
-        var compiler = new DxcShaderCompiler();
-        GraphicsShaderBytecode vertexShader = compiler.Compile(
-            vertexShaderSource,
-            GraphicsShaderStage.Vertex,
-            "VSMain",
-            "OverlayVertex.hlsl");
-        GraphicsShaderBytecode pixelShader = compiler.Compile(
-            pixelShaderSource,
-            GraphicsShaderStage.Pixel,
-            "PSMain",
-            "OverlayPixel.hlsl");
-
-        return graphics.CreateGraphicsPipeline(
-            new GraphicsPipelineDescription(vertexShader, pixelShader)
-            {
-                VertexElements =
-                [
-                    new GraphicsVertexElement(
-                        "POSITION",
-                        0,
-                        GraphicsVertexElementFormat.Float2,
-                        0),
-                    new GraphicsVertexElement(
-                        "COLOR",
-                        0,
-                        GraphicsVertexElementFormat.Float4,
-                        8)
-                ],
-                CullMode = GraphicsCullMode.None,
-                DepthEnabled = false,
-                AlphaBlendEnabled = true
-            });
     }
 
     private static string GlyphPattern(char value) =>

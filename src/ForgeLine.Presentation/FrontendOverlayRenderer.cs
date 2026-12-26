@@ -34,7 +34,7 @@ public sealed partial class FrontendOverlayRenderer : IDisposable
     {
         ArgumentNullException.ThrowIfNull(graphics);
         _graphics = graphics;
-        _pipeline = CreatePipeline(graphics);
+        _pipeline = FlatColorPipeline.Create(graphics, cullMode: GraphicsCullMode.CounterClockwise);
         _text = new UiTextBatch(graphics);
     }
 
@@ -410,22 +410,6 @@ public sealed partial class FrontendOverlayRenderer : IDisposable
         '/' => [1,2,4,8,16,0,0], '-' => [0,0,0,31,0,0,0], '+' => [0,4,4,31,4,4,0],
         '%' => [17,2,4,8,16,0,17], _ => [0,0,0,0,0,0,0]
     };
-
-    private static IGraphicsPipeline CreatePipeline(IGraphicsDevice graphics)
-    {
-        const string vs = "struct V{float2 P:POSITION;float4 C:COLOR0;}; struct O{float4 P:SV_Position;float4 C:COLOR0;}; O VSMain(V v){O o;o.P=float4(v.P,0,1);o.C=v.C;return o;}";
-        const string ps = "struct I{float4 P:SV_Position;float4 C:COLOR0;}; float4 PSMain(I i):SV_Target0{return i.C;}";
-        var compiler = new DxcShaderCompiler();
-        return graphics.CreateGraphicsPipeline(new GraphicsPipelineDescription(
-            compiler.Compile(vs,GraphicsShaderStage.Vertex,"VSMain","FrontendVertex.hlsl"),
-            compiler.Compile(ps,GraphicsShaderStage.Pixel,"PSMain","FrontendPixel.hlsl"))
-        {
-            VertexElements=[new GraphicsVertexElement("POSITION",0,GraphicsVertexElementFormat.Float2,0),new GraphicsVertexElement("COLOR",0,GraphicsVertexElementFormat.Float4,8)],
-            PrimitiveTopology=GraphicsPrimitiveTopology.TriangleList,
-            DepthEnabled=false,
-            AlphaBlendEnabled=true
-        });
-    }
 
     private readonly record struct SurfaceRect(float X, float Y, float Width, float Height)
     {

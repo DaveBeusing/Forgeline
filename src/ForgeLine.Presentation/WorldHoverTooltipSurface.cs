@@ -29,7 +29,7 @@ internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
     public WorldHoverTooltipSurface(IGraphicsDevice graphics, RuntimeAssetCatalog? runtimeAssets = null)
     {
         _graphics = graphics;
-        _pipeline = HudOverlayPrimitives.CreatePipeline(graphics, alphaBlendEnabled: true);
+        _pipeline = FlatColorPipeline.Create(graphics);
         _text = new UiTextBatch(graphics);
         try { _skin = new(graphics, runtimeAssets); }
         catch { _text.Dispose(); _pipeline.Dispose(); throw; }

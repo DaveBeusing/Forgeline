@@ -459,7 +459,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                     "Render camera settings were not configured.");
 
             using IGraphicsDevice? ownedGraphics = existingDevice is null
-                ? GraphicsDeviceFactory.CreateForWindowTarget(initialTarget, _referenceFixture is null ? null : new()
+                ? GraphicsDeviceFactory.CreateForWindowTarget(initialTarget, _referenceFixture is null ? ClientGraphicsConfiguration.Game : new()
                 { EnableVSync = false, EnableMemoryDiagnostics = true, ForceSoftwareAdapter = _referenceFixture.Software, AllowSoftwareAdapterFallback = _referenceFixture.Software }) : null;
             IGraphicsDevice graphics = existingDevice ?? ownedGraphics!;
             using var liveTelemetry = _referenceFixture is null ? LiveRenderTelemetry.FromEnvironment(graphics, _runtimeAssets)
@@ -492,6 +492,9 @@ internal sealed partial class ClientRenderHost : IDisposable
             SceneLightingSettings lighting = composition.Lighting;
             GraphicsAtmosphereSettings atmosphere = composition.Atmosphere;
             var shadowSettings = qualityProfile.Shadows;
+            // Without packaged shaders this would only compile more of them before the match.
+            if (GraphicsShaders.Default.Packaged)
+                graphics.PreparePipelines(PipelineCatalog.Describe(graphics, qualityProfile.TerrainDetail, qualityProfile.Environment));
             if (existingDevice is not null)
             {
                 graphics.WaitForIdle();

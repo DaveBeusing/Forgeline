@@ -50,6 +50,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ForgeLine.AssetCompiler", "
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ForgeLine.MapCompiler", "tools\\ForgeLine.MapCompiler\\ForgeLine.MapCompiler.csproj", "{00000000-0000-0000-0000-000000000024}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ForgeLine.ShaderCompiler", "tools\\ForgeLine.ShaderCompiler\\ForgeLine.ShaderCompiler.csproj", "{E96B6F16-57D6-5065-B036-860DF2359821}"
+EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ForgeLine.Core.Tests", "tests\\ForgeLine.Core.Tests\\ForgeLine.Core.Tests.csproj", "{00000000-0000-0000-0000-000000000025}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ForgeLine.Ecs.Tests", "tests\\ForgeLine.Ecs.Tests\\ForgeLine.Ecs.Tests.csproj", "{00000000-0000-0000-0000-000000000026}"
@@ -200,6 +202,10 @@ Global
 		{00000000-0000-0000-0000-000000000024}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{00000000-0000-0000-0000-000000000024}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{00000000-0000-0000-0000-000000000024}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E96B6F16-57D6-5065-B036-860DF2359821}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E96B6F16-57D6-5065-B036-860DF2359821}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E96B6F16-57D6-5065-B036-860DF2359821}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E96B6F16-57D6-5065-B036-860DF2359821}.Release|Any CPU.Build.0 = Release|Any CPU
 		{00000000-0000-0000-0000-000000000025}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{00000000-0000-0000-0000-000000000025}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{00000000-0000-0000-0000-000000000025}.Release|Any CPU.ActiveCfg = Release|Any CPU
