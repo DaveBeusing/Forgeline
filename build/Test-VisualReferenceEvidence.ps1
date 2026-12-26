@@ -35,6 +35,63 @@ try {
             Reject { & $bindScales -UiScales .5 }
         }
     } finally { [Threading.Thread]::CurrentThread.CurrentCulture=$previousCulture }
+    $bindDaylights=[scriptblock]::Create($runner.ParamBlock.Extent.Text + '; return $Daylights')
+    if ((@(& $bindDaylights) -join ',') -ne 'ClearDay' -or @(& $bindDaylights -Daylights Dusk,Night).Count -ne 2) { throw 'Daylight binding changed.' }
+    Reject { & $bindDaylights -Daylights Dawn }
+    Reject { & "$PSScriptRoot/Invoke-RtsReferenceQualification.ps1" -Battle -Zooms Strategic -OutputRoot (Join-Path $root 'battle-zoom') }
+    Reject { & "$PSScriptRoot/Invoke-RtsReferenceQualification.ps1" -Capture -Daylights Dusk,Night -OutputRoot (Join-Path $root 'two-daylights') }
+    # The overview page lists scenes by camera distance and only accepts complete evidence.
+    $sheetRoot = Join-Path $root 'battle'; $sheetRun = Join-Path $sheetRoot 'Dusk-far'
+    New-Item -ItemType Directory -Path $sheetRun | Out-Null
+    '{"daylight":"Dusk"}' | Set-Content -LiteralPath "$sheetRun.request.json"
+    $shot = @{kind='BattleVillage';requestedQuality='Medium';actualSurface=@{width=1920;height=1080};camera=@{distance=420.0};image='village.png';gpu=@{p95=1.5}}
+    foreach ($status in @('in-progress','structural-pass')) {
+        @{status=$status;commit=('a'*40);software=$false;captures=@($shot)} | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $sheetRun 'manifest.json')
+        if ($status -eq 'in-progress') { Reject { & "$PSScriptRoot/Export-VisualReferenceContactSheet.ps1" -EvidenceRoot $sheetRoot } }
+    }
+    & "$PSScriptRoot/Export-VisualReferenceContactSheet.ps1" -EvidenceRoot $sheetRoot
+    $sheet = Get-Content -LiteralPath (Join-Path $sheetRoot 'contact-sheet.html') -Raw
+    foreach ($text in @('<th>420 m</th>','BattleVillage, Dusk, Medium','src="Dusk-far/village.png"','GPU p95 1.50 ms')) {
+        if (-not $sheet.Contains($text)) { throw "Contact sheet lacks $text." }
+    }
+    Reject { & "$PSScriptRoot/Export-VisualReferenceContactSheet.ps1" -EvidenceRoot $sheetRoot }
+    # The complete battle command in a repository of its own, with a client that writes report-contract data instead of pictures.
+    $battleRepository = Join-Path $root 'battle-repository'
+    New-Item -ItemType Directory -Path (Join-Path $battleRepository 'build') | Out-Null
+    foreach ($name in @('Invoke-RtsReferenceQualification.ps1','Compare-VisualReferenceEvidence.ps1','Export-VisualReferenceContactSheet.ps1')) {
+        Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination (Join-Path $battleRepository 'build')
+    }
+    @'
+$request = Get-Content -LiteralPath $args[1] -Raw | ConvertFrom-Json
+New-Item -ItemType Directory -Path $request.outputRoot | Out-Null
+$captures = foreach ($scene in $request.scenes) { foreach ($zoom in $request.zooms) {
+    $key = "$scene-$zoom"
+    [ForgeLine.Client.ReferenceCaptureImage]::WritePng((Join-Path $request.outputRoot "$key.png"),1920,1080,[byte[]]::new(1920*1080*4))
+    $distance = $request.inspectionDistanceMeters
+    if ($distance -eq 0) { $distance = @{CloseTactical=120;NormalGameplay=420;Strategic=1000}[$zoom] }
+    @{key=$key;kind=$scene;requestedQuality='Medium';image="$key.png";imageSha256=(Get-FileHash -LiteralPath (Join-Path $request.outputRoot "$key.png")).Hash
+        fingerprint='stable';repeatPixelsEqual=($request.repeatCaptures -eq 2);motionImages=@();camera=@{distance=$distance}
+        actualSurface=@{width=1920;height=1080};requestedDisplay=@{width=1920;height=1080};instances=@{fallbackMeshInstances=0};materials=@{bindingFailureCount=0}
+        graphics=@{resources=@{textureBindingFailureCount=0};device=@{adapterName='report-contract'}};cpu=@{mean=2};gpu=@{mean=1;p95=1}}
+} }
+@{schemaVersion=1;status='structural-pass';commit=$request.commit;buildIdentity="0.1.1-dev+$($request.commit)";runtimeFingerprint=('b'*64);driver='contract';software=$false;captures=@($captures)} |
+    ConvertTo-Json -Depth 12 | Set-Content -LiteralPath (Join-Path $request.outputRoot 'manifest.json')
+'@ | Set-Content -LiteralPath (Join-Path $battleRepository 'client.ps1')
+    foreach ($arguments in @(@('init','-q'),@('add','-A'),@('-c','user.name=contract','-c','user.email=contract@localhost','-c','commit.gpgsign=false','commit','-q','-m','contract'))) {
+        & git -C $battleRepository @arguments
+        if ($LASTEXITCODE -ne 0) { throw 'Cannot prepare the battle contract repository.' }
+    }
+    if (-not (Get-Command Get-CimInstance -ErrorAction SilentlyContinue)) { function Get-CimInstance { } }
+    foreach ($output in @('battle-first','battle-second')) {
+        $options = @{Battle=$true;Daylights=@('ClearDay','Night');ClientPath=(Join-Path $battleRepository 'client.ps1');OutputRoot=(Join-Path $root $output)}
+        if ($output -eq 'battle-second') { $options.BaselineRoot = Join-Path $root 'battle-first' }
+        & (Join-Path $battleRepository 'build/Invoke-RtsReferenceQualification.ps1') @options
+        $sheet = Get-Content -LiteralPath (Join-Path $root "$output/contact-sheet.html") -Raw
+        if ([regex]::Matches($sheet,'<img ').Count -ne 24) { throw 'The battle command must show 3 battles at 4 distances under 2 daylights.' }
+        foreach ($text in @('<th>40 m</th>','<th>1000 m</th>','BattleStress, Night, Medium')) { if (-not $sheet.Contains($text)) { throw "Battle sheet lacks $text." } }
+    }
+    $matched = Get-Content -LiteralPath (Join-Path $root 'battle-second/Night-far/comparison.json') -Raw | ConvertFrom-Json
+    if (@($matched.captures | Where-Object comparison -EQ 'exact-file-match').Count -ne 9) { throw 'The battle command did not compare with its baseline.' }
     Write-Manifests
     $baselineManifestHash = (Get-FileHash -LiteralPath (Join-Path $baseline 'manifest.json')).Hash
     & "$PSScriptRoot/Compare-VisualReferenceEvidence.ps1" -CurrentRoot $current -BaselineRoot $baseline
