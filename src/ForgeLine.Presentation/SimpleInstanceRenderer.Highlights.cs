@@ -16,7 +16,6 @@ public sealed partial class SimpleInstanceRenderer
     private readonly IGraphicsPipeline? _silhouettePipeline;
     private readonly IGraphicsPipeline? _outlinePipeline;
     private readonly UnitHighlights _highlights = new();
-    private InstanceBatchKind _batchKind;
     private Vector4? _silhouetteColor;
     private Vector4? _outlineColor;
     private Vector2 _outlineExtent;
@@ -32,40 +31,34 @@ public sealed partial class SimpleInstanceRenderer
 
     private bool HighlightsRecorded(bool excludedPass)
     {
-        _batchKind = InstanceBatchKind.World;
         _silhouetteColor = _outlineColor = null;
         return !excludedPass && _silhouettePipeline is not null && _highlights.Active;
     }
 
-    private void BeginHighlight(in RenderInstance instance, int width, int height)
+    // Effects do not hide units either, so they are drawn together with the units in the foreground.
+    private void BeginHighlight(int root, int width, int height)
     {
-        // Effects do not hide units either, so they are drawn together with the units.
-        _batchKind = instance.UnitFeature.IsSpecified || instance.VfxFeature.IsSpecified
-            ? InstanceBatchKind.Foreground : InstanceBatchKind.World;
-        (_silhouetteColor, _outlineColor) = _highlights.Resolve(instance);
+        (_silhouetteColor, _outlineColor) = _highlights.Resolve(_preparedRoots.Get(_selectionInput.World, root).Instance);
         _outlineExtent = new Vector2(2f / width, 2f / height) * _highlights.OutlineWidth;
     }
 
-    private void AddHighlights(bool usesMesh, RuntimeMeshBuffers mesh, AssetId meshId, int part, in Matrix4x4 world)
+    private void AddHighlights(bool usesMesh, in RuntimeMeshBuffers mesh, AssetId meshId, int part, in Matrix4x4 world)
     {
         if (_silhouetteColor is { } silhouette)
-            HighlightBatch(InstanceBatchKind.Silhouette, usesMesh, mesh, meshId, part).Instances.Add(
+            HighlightBatch(InstanceBatchKind.Silhouette, usesMesh, mesh, meshId, part).Copies.Add(
                 new(world, silhouette, new(0, 0, UnitHighlights.SilhouetteDepthTolerance, 0), default));
         if (_outlineColor is not { } outline) return;
         InstanceBatch batch = HighlightBatch(InstanceBatchKind.Outline, usesMesh, mesh, meshId, part);
         foreach (Vector2 direction in _highlights.OutlineDirections)
-            batch.Instances.Add(new(world, outline,
+            batch.Copies.Add(new(world, outline,
                 new(direction * _outlineExtent, UnitHighlights.OutlineDepthTolerance, 0), default));
     }
 
-    private InstanceBatch HighlightBatch(InstanceBatchKind kind, bool usesMesh, RuntimeMeshBuffers mesh, AssetId meshId, int part)
+    private InstanceBatch HighlightBatch(InstanceBatchKind kind, bool usesMesh, in RuntimeMeshBuffers mesh, AssetId meshId, int part)
     {
         var key = new InstanceBatchKey(usesMesh, meshId, false, default, part, kind);
         if (!_batchLookup.TryGetValue(key, out InstanceBatch? batch))
-        {
-            batch = RentBatch(usesMesh, mesh, false, default, kind);
-            _batchLookup.Add(key, batch);
-        }
+            _batchLookup.Add(key, batch = RentBatch(key, mesh, default));
         return batch;
     }
 

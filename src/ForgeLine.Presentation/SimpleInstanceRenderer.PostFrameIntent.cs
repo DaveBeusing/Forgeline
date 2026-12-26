@@ -12,13 +12,11 @@ public sealed partial class SimpleInstanceRenderer
             throw new InvalidOperationException("Late instance intent requires the actual completed captured slot.");
         int maximum = _decorationPass ? GraphicsPostFrameLimits.DecorationBatches : GraphicsPostFrameLimits.MainBatches;
         if (_activeBatchCount > maximum) throw new InvalidDataException("Late retained batch capacity exceeded.");
-        var keys = new Dictionary<InstanceBatch, InstanceBatchKey>();
-        foreach (var pair in _batchLookup) keys.Add(pair.Value, pair.Key);
         int usedInstances = 0;
         for (int i = 0; i < _activeBatchCount; i++)
         {
             var batch = _batches[i];
-            if (batch.Instances.Count != 0) usedInstances = Math.Max(usedInstances, checked(batch.InstanceOffset + batch.Instances.Count));
+            if (batch.Count != 0) usedInstances = Math.Max(usedInstances, checked(batch.InstanceOffset + batch.Count));
         }
         if (usedInstances == 0) return [];
         if (!_frameInstanceBuffers.TryGetValue(actualCapturedSlot, out var frame) || frame.Buffer is null || usedInstances > frame.Capacity)
@@ -29,8 +27,8 @@ public sealed partial class SimpleInstanceRenderer
         for (int index = 0; index < _activeBatchCount; index++)
         {
             var batch = _batches[index];
-            if (batch.Instances.Count == 0) continue;
-            if (!keys.TryGetValue(batch, out var key)) throw new InvalidDataException("Final retained batch key unavailable.");
+            if (batch.Count == 0) continue;
+            var key = batch.Key;
             var references = new List<GraphicsPostFrameResourceReference>(7)
             {
                 new(instanceId, "captured-slot-instance-prefix"),
@@ -47,7 +45,7 @@ public sealed partial class SimpleInstanceRenderer
             }
             result.Add(new(result.Count, key.UsesRuntimeMesh ? key.RuntimeMeshId.Value : null,
                 key.UsesRuntimeMaterial ? key.RuntimeMaterialId.Value : null, key.PartIndex,
-                batch.Instances.Count, batch.InstanceOffset, InstanceStride,
+                batch.Count, batch.InstanceOffset, InstanceStride,
                 batch.UsesRuntimeMesh ? batch.RuntimeMesh.VertexStride : FallbackVertexStride,
                 batch.UsesRuntimeMesh ? batch.RuntimeMesh.FirstIndex : 0, batch.UsesRuntimeMesh ? batch.RuntimeMesh.IndexCount : 36,
                 batch.UsesRuntimeMesh ? "ThirtyTwoBit" : "SixteenBit",

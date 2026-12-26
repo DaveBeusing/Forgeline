@@ -9,8 +9,8 @@ public sealed class ClientWorldPassSequenceTests
     private static readonly GraphicsAtmosphereView Atmosphere = new(Matrix4x4.Identity, Vector3.Zero, 100);
     private static readonly GraphicsDirectionalShadowFrame Shadow = new(Matrix4x4.Identity, Vector3.Zero, 10, 20);
     private static readonly string[] ShadedWorldCalls = ["World", "atmosphere", "shadow.begin", "shadow.terrain:128",
-        "shadow.instances:1022:254", "shadow.end", "terrain:480", "prepare:480", "instances:480", "particles:480", "Overlay"];
-    private static readonly string[] UnshadedWorldCalls = ["World", "terrain:480", "prepare:480", "instances:480", "particles:480", "Overlay"];
+        "shadow.instances:1022:254", "shadow.end", "terrain:480", "instances:480", "particles:480", "Overlay"];
+    private static readonly string[] UnshadedWorldCalls = ["World", "terrain:480", "instances:480", "particles:480", "Overlay"];
     private static readonly string[] InvalidCasterCalls = ["World", "shadow.begin", "shadow.terrain:128", "shadow.end"];
 
     [Fact]
@@ -90,7 +90,6 @@ public sealed class ClientWorldPassSequenceTests
         public void InstanceShadows(IGraphicsCommandContext context, GraphicsDirectionalShadowFrame frame, int maximumCasters, int maximumDraws) =>
             Add("shadow.instances", $"shadow.instances:{maximumCasters}:{maximumDraws}");
         public void Terrain(IGraphicsCommandContext context) => Add("terrain", $"terrain:{context.Width}");
-        public void PrepareParticles(IGraphicsCommandContext context) => Add("prepare", $"prepare:{context.Width}");
         public void Instances(IGraphicsCommandContext context) => Add("instances", $"instances:{context.Width}");
         public void Particles(IGraphicsCommandContext context) => Add("particles", $"particles:{context.Width}");
         private void Add(string stage, string entry)

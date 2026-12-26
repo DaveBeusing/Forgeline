@@ -18,7 +18,7 @@ internal readonly struct ShadowRootBudget : IDisposable
         _costs.AsSpan(0, _count).Clear(); _selected.AsSpan(0, _count).Clear(); _eligible.AsSpan(0, _count).Fill(true);
         for (int i = 0; i < _count; i++)
         {
-            RenderInstance root = snapshot.GetInstance(i);
+            ref readonly RenderInstance root = ref snapshot.GetInstance(i);
             uint identity = root.Entity.IsValid ? root.Entity.Index * 16777619u ^ root.Entity.Generation : root.DebugIdentity;
             identity ^= identity >> 16; identity *= 0x7feb352d; identity ^= identity >> 15; identity *= 0x846ca68b; identity ^= identity >> 16;
             _priorities[i] = ((ulong)identity << 32) | (uint)i;

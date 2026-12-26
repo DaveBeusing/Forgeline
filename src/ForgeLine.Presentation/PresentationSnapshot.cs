@@ -143,5 +143,5 @@ public sealed class PresentationSnapshot
 
     public ReadOnlySpan<RenderInstance> Instances => _instances;
 
-    internal RenderInstance GetInstance(int index) => _instances[index];
+    internal ref readonly RenderInstance GetInstance(int index) => ref _instances[index];
 }

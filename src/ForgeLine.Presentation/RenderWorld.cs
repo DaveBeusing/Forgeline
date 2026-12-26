@@ -85,29 +85,28 @@ public sealed class RenderWorld
             throw new ArgumentOutOfRangeException(nameof(index));
         }
 
-        RenderInstance currentInstance = current.GetInstance(index);
+        Interpolate(current, index, alpha, out RenderInstance instance);
+        return instance;
+    }
 
-        if (currentInstance.Decoration.IsSpecified || currentInstance.VfxFeature.IsSpecified || currentInstance.DecalFeature.IsSpecified && currentInstance.DecalFeature.Surface == DecalSurface.Ground)
-        {
-            return currentInstance;
-        }
+    /// <summary>Writes straight to the destination. An instance is large, so every avoided copy counts.</summary>
+    internal void GetInterpolatedInstance(int index, float alpha, out RenderInstance instance) =>
+        Interpolate(_current!, index, alpha, out instance);
 
-        int previousIndex = _index.PreviousIndex(index);
-        if (_previous is null || previousIndex < 0)
-        {
-            return currentInstance;
-        }
+    private void Interpolate(PresentationSnapshot snapshot, int index, float alpha, out RenderInstance instance)
+    {
+        ref readonly RenderInstance current = ref snapshot.GetInstance(index);
+        int previousIndex = current.Decoration.IsSpecified || current.VfxFeature.IsSpecified ||
+            current.DecalFeature.IsSpecified && current.DecalFeature.Surface == DecalSurface.Ground ? -1 : _index.PreviousIndex(index);
+        if (_previous is null || previousIndex < 0) { instance = current; return; }
 
-        RenderInstance previousInstance = _previous.GetInstance(previousIndex);
-        return currentInstance with
+        ref readonly RenderInstance previous = ref _previous.GetInstance(previousIndex);
+        instance = current with
         {
-            Transform = RenderTransform.Interpolate(
-                previousInstance.Transform,
-                currentInstance.Transform,
-                alpha),
-            MechanicalPose = MechanicalPose.Interpolate(previousInstance.MechanicalPose, currentInstance.MechanicalPose, alpha),
-            UnitFeature = currentInstance.UnitFeature with { AimYawRadians = InterpolateYaw(previousInstance.UnitFeature.AimYawRadians, currentInstance.UnitFeature.AimYawRadians, alpha) },
-            BuildingFeature = currentInstance.BuildingFeature with { AimYawRadians = InterpolateYaw(previousInstance.BuildingFeature.AimYawRadians, currentInstance.BuildingFeature.AimYawRadians, alpha) }
+            Transform = RenderTransform.Interpolate(previous.Transform, current.Transform, alpha),
+            MechanicalPose = MechanicalPose.Interpolate(previous.MechanicalPose, current.MechanicalPose, alpha),
+            UnitFeature = current.UnitFeature with { AimYawRadians = InterpolateYaw(previous.UnitFeature.AimYawRadians, current.UnitFeature.AimYawRadians, alpha) },
+            BuildingFeature = current.BuildingFeature with { AimYawRadians = InterpolateYaw(previous.BuildingFeature.AimYawRadians, current.BuildingFeature.AimYawRadians, alpha) }
         };
     }
 

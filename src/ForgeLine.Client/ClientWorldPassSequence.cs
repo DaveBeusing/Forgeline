@@ -8,7 +8,6 @@ internal interface IClientWorldPassRecorder
     int TerrainShadow(IGraphicsCommandContext context, GraphicsDirectionalShadowFrame frame, int maximumDraws);
     void InstanceShadows(IGraphicsCommandContext context, GraphicsDirectionalShadowFrame frame, int maximumCasters, int maximumDraws);
     void Terrain(IGraphicsCommandContext context);
-    void PrepareParticles(IGraphicsCommandContext context);
     void Instances(IGraphicsCommandContext context);
     void Particles(IGraphicsCommandContext context);
 }
@@ -42,7 +41,6 @@ internal static class ClientWorldPassSequence
             finally { context.EndDirectionalShadowPass(); }
         }
         recorder.Terrain(context);
-        recorder.PrepareParticles(context);
         recorder.Instances(context);
         recorder.Particles(context);
         // D3D12 executes its existing composition draw and restores native overlay
@@ -52,8 +50,7 @@ internal static class ClientWorldPassSequence
 }
 
 internal readonly struct ClientWorldPassRecorder(TerrainRenderer terrain, SimpleInstanceRenderer instances,
-    ParticleVfxRenderer particles, LocalLightRenderer lights, RenderWorld world, RtsCamera camera, float alpha, double visualSeconds,
-    double particleDelta, bool paused) : IClientWorldPassRecorder
+    ParticleVfxRenderer particles, LocalLightRenderer lights, RenderWorld world, RtsCamera camera, float alpha, double visualSeconds) : IClientWorldPassRecorder
 {
     public int TerrainShadow(IGraphicsCommandContext context, GraphicsDirectionalShadowFrame frame, int maximumDraws) =>
         terrain.RenderShadow(context, frame, maximumDraws);
@@ -71,8 +68,6 @@ internal readonly struct ClientWorldPassRecorder(TerrainRenderer terrain, Simple
         terrain.Render(context, camera);
     }
 
-    public void PrepareParticles(IGraphicsCommandContext context) =>
-        particles.Prepare(world, camera, context.Width, context.Height, particleDelta, paused);
     public void Instances(IGraphicsCommandContext context)
     {
         context.MarkTiming(GraphicsTimingPass.Objects);
