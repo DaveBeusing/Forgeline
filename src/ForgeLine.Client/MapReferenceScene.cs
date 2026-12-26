@@ -49,8 +49,7 @@ internal static class MapReferenceScene
             Participants = CentralDivideScenario.CreateDefaultParticipants(false, false)
         }, token);
         decorations ??= new ChunkDecorationProvider(AuthoredGroundDetail.Create(match.Battlefield, match.Terrain, token));
-        profile ??= match.Battlefield.Settlement.Objects.Count > 0
-            ? AuthoredGroundDetail.CreateTerrainProfile(match.Battlefield, assets) : TerrainPresentationProfile.CreateCentralDivide(assets);
+        profile ??= AuthoredGroundDetail.CreateTerrainProfile(match.Battlefield, assets);
 
         var snapshots = new PresentationSnapshotBuffer();
         var gateway = new PlayerCommandGateway(match.Simulation, match.Services.BuildingCommands,
