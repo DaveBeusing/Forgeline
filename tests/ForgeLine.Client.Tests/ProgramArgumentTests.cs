@@ -12,6 +12,7 @@ public sealed class ProgramArgumentTests
     [InlineData("NormalGameplay", true)]
     [InlineData("Strategic", true)]
     [InlineData("Overview", true)]
+    [InlineData("Sweep", true)]
     [InlineData("invalid", false)]
     [InlineData("999", false)]
     public void ReferenceZoomValidatesPresetName(string zoom, bool expected)
@@ -108,5 +109,31 @@ public sealed class ProgramArgumentTests
         Assert.False(smokeTest);
         Assert.Equal(0, renderInstances);
         Assert.Equal("artifacts/settings", settingsRoot);
+    }
+
+    [Fact]
+    public void ASweepCoversTheWholeZoomRangeInBothDirections()
+    {
+        AxisAlignedBounds map = new(Vector3.Zero, new(3072, 80, 3072));
+        var camera = new RtsCamera((new ClientUserSettings() with { ZoomSweep = true }).CreateCameraSettings(new(1500, 0, 1500), map));
+        var sweep = new CameraZoomSweep();
+        Assert.Equal(camera.Settings.MinimumDistance, camera.Distance);
+
+        int outward = FramesUntil(() => camera.Distance >= camera.Settings.MaximumDistance * .999f);
+        int inward = FramesUntil(() => camera.Distance <= camera.Settings.MinimumDistance * 1.001f);
+        // Fast enough for a brisk hand, slow enough that no frame skips a large part of the range.
+        Assert.InRange(outward, 180, 600);
+        Assert.InRange(inward, 180, 600);
+
+        int FramesUntil(Func<bool> reached)
+        {
+            int frames = 0;
+            while (!reached() && frames < 5_000)
+            {
+                camera.Update(default(ForgeLine.Input.RtsCameraInputFrame) with { ZoomSteps = sweep.Next(1 / 60f, camera) }, 1 / 60f, 1920, 1080);
+                frames++;
+            }
+            return frames;
+        }
     }
 }
