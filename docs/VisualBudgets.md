@@ -42,7 +42,7 @@ GPU time in `BattleVillage`, 1920 x 1080, Medium, 95th percentile, on the refere
 | Pass | Budget | Measured, 120 m |
 | --- | ---: | ---: |
 | Shadows | 2.0 ms | 0.8 to 1.3 ms |
-| Ambient occlusion | 1.0 ms | does not exist yet |
+| Ambient occlusion | 1.0 ms | 0.5 ms |
 | Anti-aliasing | 0.8 ms | not measured alone; the whole composition pass takes 0.3 to 0.4 ms |
 | Vegetation | 2.0 ms | not measured alone |
 | Terrain and water | 1.5 ms | not measured alone |
@@ -51,7 +51,7 @@ GPU time in `BattleVillage`, 1920 x 1080, Medium, 95th percentile, on the refere
 | Particles | 1.5 ms | 0.02 ms |
 | Everything together | 11 ms | 2.5 to 3.6 ms |
 
-Shadows and the total are from 0.1.582, the other rows from 0.1.580. The renderer times the world as one pass, so vegetation, terrain, units and buildings only have a common value.
+Shadows, ambient occlusion and the total are from 0.1.582, the other rows from 0.1.580. The renderer times the world as one pass, so vegetation, terrain, units and buildings only have a common value.
 
 ## Baseline of 0.1.580
 
@@ -86,3 +86,22 @@ The change is described in [Shadow views along the visible ground](adr/ShadowVie
 - The town at 120 m got more expensive, in Low as well. The median in Medium is 5.8 to 6.2 ms, compared with 4.1 to 6.3 ms before. The highest value after the change comes from one run with an outlier.
 - In Low, the town at 120 m still reaches the limit of 1,024 casters, so its smallest objects have no shadow there.
 - The GPU clock was not fixed.
+
+## Ambient occlusion
+
+The effect is described in [Ambient occlusion of the sky light](adr/AmbientOcclusionOfTheSkyLight.md). Measured at 1920 x 1080 on a clear day. The values are the 95th percentile of the GPU time of the occlusion pass in milliseconds. Medium shows the lowest to highest of its two or three runs, High has one run. The preset Low has no occlusion and no cost.
+
+| Scene | Preset | 40 m | 120 m | 420 m | 1,000 m |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `BattleVillage` | Medium | 0.2 to 0.5 | 0.5 | 0.3 to 0.9 | 0.3 to 0.5 |
+| `BattleVillage` | High | 0.5 | 0.5 | 0.5 | 0.7 |
+| `BattleOpenField` | Medium | 0.2 to 0.6 | 0.4 to 0.6 | 0.4 to 0.8 | 0.2 to 0.7 |
+| `BattleOpenField` | High | 0.6 | 0.6 | 0.7 | 0.5 |
+| `BattleStress` | Medium | 0.5 | 0.4 | 0.8 | 0.7 |
+| `BattleStress` | High | 0.5 | 0.6 | 0.9 | 0.7 |
+
+- Every value is within the budget of 1.0 ms. The median is between 0.1 and 0.7 ms.
+- `BattleStress` has only one run in Medium at 120 m, 420 m and 1,000 m.
+- With 75 % resolution the pass took 0.4 to 0.5 ms at 120 m. The runs differ by more than that, so these numbers do not show a saving.
+- The GPU clock was not fixed. Two runs of the town at 120 m with the same settings took 8.9 and 18.8 ms for the whole frame (median), so the cost cannot be read from the difference of the totals.
+- Two of the three Medium runs stopped because a repeated picture differed: one and two color channels in the whole picture, by one step of 255. The cause is not known yet.
