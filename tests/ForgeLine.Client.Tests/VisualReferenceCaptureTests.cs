@@ -3,6 +3,7 @@ using System.IO.Compression;
 using System.Text;
 using System.Reflection;
 using System.Text.Json;
+using ForgeLine.Game;
 using ForgeLine.Presentation;
 using Xunit;
 
