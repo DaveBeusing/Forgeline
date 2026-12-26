@@ -244,7 +244,7 @@ internal static class VisualReferenceCapture
                     var terrainProfile = sharedFixture?.TerrainProfile ?? fixture.ResolveTerrainProfile(TerrainPresentationProfile.CreateCentralDivide(catalog));
                     if (sharedFixture is null && request.SurfaceMarks.Length > 0) terrainProfile = terrainProfile.WithSurfaceMarks(new TerrainSurfaceMarks(request.SurfaceMarks));
                     using var ground = new TerrainRenderer(graphics, terrain, runtimeAssets: catalog, lighting: lighting,
-                        surfaceDetail: profile.TerrainDetail, textureDetail: profile.Textures, residency: profile.TerrainResidency,
+                        surfaceDetail: profile.TerrainDetail, textureDetail: profile.Textures, residency: fixture.Kind == VisualReferenceSceneKind.BattleTheatre ? profile.TerrainResidency.ForGameplay(terrain.Chunks.Count) : profile.TerrainResidency,
                         environment: profile.Environment, presentationProfile: terrainProfile) { DebugChunksEnabled = false };
                     try
                     {

@@ -80,7 +80,7 @@ internal static class BattleTheatreLiveRun
         theatre.Advance();
         var terrain = theatre.Map.Terrain;
         using var ground = new TerrainRenderer(graphics, terrain, runtimeAssets: catalog, lighting: lighting, surfaceDetail: profile.TerrainDetail,
-            textureDetail: profile.Textures, residency: profile.TerrainResidency, environment: profile.Environment,
+            textureDetail: profile.Textures, residency: profile.TerrainResidency.ForGameplay(terrain.Chunks.Count), environment: profile.Environment,
             presentationProfile: theatre.Map.Profile) { DebugChunksEnabled = false };
         using var objects = new SimpleInstanceRenderer(graphics, catalog, lighting: lighting, lodDiameterScale: profile.LodDiameterScale,
             textureDetail: profile.Textures, vegetationMotion: profile.VegetationMotion, environment: profile.Environment, vegetation: profile.Vegetation);
