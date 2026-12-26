@@ -319,7 +319,8 @@ internal readonly record struct GraphicsPostFrameCompletionStamp(bool Valid, ulo
     internal object? WorldDepthWitness { get; init; }
     internal int WorldWidth { get; init; }
     internal int WorldHeight { get; init; }
-    internal int ShadowResolution { get; init; }
+    internal int ShadowWidth { get; init; }
+    internal int ShadowHeight { get; init; }
     internal bool ShadowRecorded { get; init; }
 }
 

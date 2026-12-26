@@ -147,7 +147,7 @@ public sealed class PostFrameCommandTapeNativeTests
                 duringRecording?.Invoke();
                 if (Device.DirectionalShadows.Enabled)
                 {
-                    context.BeginDirectionalShadowPass(new(Matrix4x4.Identity, Vector3.Zero, 1, 1));
+                    context.BeginDirectionalShadowPass(new GraphicsDirectionalShadowFrame(Matrix4x4.Identity, Vector3.Zero, 1, 1));
                     context.EndDirectionalShadowPass();
                 }
                 if (draw)

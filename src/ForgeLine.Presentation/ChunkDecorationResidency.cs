@@ -53,9 +53,9 @@ internal sealed class ChunkDecorationResidency
     internal bool HasShadowCasters { get; private set; }
     internal ChunkDecorationDiagnostics Diagnostics { get; private set; }
     internal bool Prepared { get; private set; }
-    private Matrix4x4 _view, _shadow;
+    private Matrix4x4 _view;
+    private GraphicsShadowCascades? _shadow;
     private int _width, _height;
-    private bool _hasShadow;
     private int _level;
 
     internal void Prepare(ChunkDecorationSnapshot snapshot, SimulationSessionId session, RtsCamera camera,
@@ -66,11 +66,11 @@ internal sealed class ChunkDecorationResidency
         var watch = Stopwatch.StartNew();
         Matrix4x4 view = camera.GetMatrices(request.Width, request.Height).ViewProjection;
         ViewFrustum frustum = ViewFrustum.FromViewProjection(view);
-        bool hasShadow = request.Shadow.HasValue;
-        ViewFrustum shadow = request.Shadow is { } frame ? ViewFrustum.FromViewProjection(frame.ViewProjection) : default;
+        var lightViews = new ViewFrustum[request.Shadow?.Count ?? 0];
+        for (int i = 0; i < lightViews.Length; i++) lightViews[i] = ViewFrustum.FromViewProjection(request.Shadow!.Value[i].ViewProjection);
         int level = ChunkDecorationChunk.DetailLevel(snapshot.DetailShare(camera));
         var required = snapshot.Chunks.Where(c => c.Count(level) > 0 &&
-            (frustum.Intersects(c.Bounds) || hasShadow && c.HasShadowCasters && shadow.Intersects(c.Bounds))).ToArray();
+            (frustum.Intersects(c.Bounds) || c.HasShadowCasters && lightViews.Any(light => light.Intersects(c.Bounds)))).ToArray();
         int candidates = Population(level);
         // Gameplay may look across a whole map. It thins scenery evenly rather than failing;
         // fixed reference views keep the strict budget.
@@ -125,7 +125,7 @@ internal sealed class ChunkDecorationResidency
             HasShadowCasters = instances.Any(ChunkDecorationChunk.CastsShadow);
         }
         _view = view; _width = request.Width; _height = request.Height;
-        _hasShadow = request.Shadow.HasValue; _shadow = request.Shadow?.ViewProjection ?? default;
+        _shadow = request.Shadow;
         Prepared = true;
         int Population(int detail) => required.Sum(c => c.Count(detail));
         int residentCount = _resident.Values.Sum(e => e.Instances.Length);
@@ -134,10 +134,10 @@ internal sealed class ChunkDecorationResidency
             { SnapshotInstanceBytes = (long)(World.InstanceCount + (World.PreviousSnapshot?.InstanceCount ?? 0)) * Unsafe.SizeOf<RenderInstance>() };
     }
 
-    internal void AssertPrepared(RtsCamera camera, int width, int height, Matrix4x4? shadow)
+    internal void AssertPrepared(RtsCamera camera, int width, int height, GraphicsDirectionalShadowFrame? shadow)
     {
         if (!Prepared || width != _width || height != _height || camera.GetMatrices(width, height).ViewProjection != _view ||
-            shadow.HasValue && (!_hasShadow || shadow.Value != _shadow))
+            shadow is { } frame && !(_shadow is { } prepared && prepared.Shows(frame.ViewProjection)))
             throw new InvalidOperationException("Prepare decoration for this camera, viewport and shadow before recording.");
     }
 

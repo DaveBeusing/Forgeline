@@ -4,6 +4,7 @@ using System.Runtime.InteropServices;
 using ForgeLine.Assets;
 using ForgeLine.Core;
 using ForgeLine.Game;
+using ForgeLine.Graphics;
 using ForgeLine.Presentation.RenderSubmission;
 using ForgeLine.World;
 
@@ -16,6 +17,7 @@ public sealed partial class SimpleInstanceRenderer
     private readonly SelectionView[] _views = new SelectionView[SpatialSubmissionIndex.MaximumViews];
     private readonly ViewFrustum[] _viewFrusta = new ViewFrustum[SpatialSubmissionIndex.MaximumViews];
     private int _viewCount;
+    private const float SmallestCasterTexels = 1.5f;
     private SelectionInput _selectionInput;
     private SelectionFrame _selectionFrame;
     private bool _selectionPrepared;
@@ -36,12 +38,12 @@ public sealed partial class SimpleInstanceRenderer
     private readonly List<RuntimeMaterialResources> _passMaterialEntries = [];
     private readonly Dictionary<AssetId, int> _passMaterialIds = [];
 
-    // Only one shadow view exists today. More of them need no other change here.
-    private void SelectPrepared(in SelectionInput input, Matrix4x4? shadow)
+    private void SelectPrepared(in SelectionInput input, in GraphicsShadowCascades? shadow)
     {
         _selectionPrepared = false;
         BeginViews(input, main: true);
-        if (shadow is { } projection) AddView(projection, main: false);
+        if (shadow is { } cascades)
+            for (int i = 0; i < cascades.Count; i++) AddView(cascades[i].ViewProjection, main: false);
         Select(input);
         _selectionPrepared = true;
     }
@@ -73,7 +75,15 @@ public sealed partial class SimpleInstanceRenderer
     private void AddView(in Matrix4x4 viewProjection, bool main)
     {
         _viewFrusta[_viewCount] = ViewFrustum.FromViewProjection(viewProjection);
-        _views[_viewCount++] = new() { ViewProjection = viewProjection, IsMain = main };
+        // Only parallel light has texels of one size.
+        bool parallel = viewProjection.M14 == 0 && viewProjection.M24 == 0 && viewProjection.M34 == 0;
+        int resolution = main || !parallel ? 0 : _graphics.DirectionalShadows.Resolution;
+        float scale = new Vector3(viewProjection.M11, viewProjection.M21, viewProjection.M31).Length() * resolution / 2;
+        _views[_viewCount++] = new()
+        {
+            ViewProjection = viewProjection, IsMain = main,
+            SmallestCaster = resolution > 0 && float.IsFinite(scale) && scale > 0 ? SmallestCasterTexels / scale : 0
+        };
     }
 
     private void Select(in SelectionInput input)
@@ -147,6 +157,15 @@ public sealed partial class SimpleInstanceRenderer
         if (_decorationPass) DecorationCullingMilliseconds = milliseconds;
     }
 
+    /// <summary>False if the shadow would be smaller than the texels of this view, or if an earlier view already shows all of it.</summary>
+    private bool CastsInto(int view, in AxisAlignedBounds bounds)
+    {
+        if ((bounds.Maximum - bounds.Minimum).LengthSquared() < _views[view].SmallestCaster * _views[view].SmallestCaster) return false;
+        for (int earlier = 0; earlier < view; earlier++)
+            if (!_views[earlier].IsMain && DirectionalShadowProjection.Covers(_views[earlier].ViewProjection, bounds)) return false;
+        return true;
+    }
+
     private void SelectRoot(in SelectionInput input, int index, int views)
     {
         ref readonly PreparedRoot root = ref _preparedRoots.Get(input.World, index);
@@ -203,7 +222,7 @@ public sealed partial class SimpleInstanceRenderer
             int bit = 1 << view;
             if ((views & bit) == 0) continue;
             _views[view].BoundsTests++;
-            if (finite && !_viewFrusta[view].Intersects(bounds)) { views &= ~bit; continue; }
+            if (finite && (!_viewFrusta[view].Intersects(bounds) || !_views[view].IsMain && !CastsInto(view, bounds))) { views &= ~bit; continue; }
             if ((rootVisible & bit) == 0) _views[view].Visible++;
             if (vegetation) _views[view].VisibleVegetation++;
         }
@@ -253,7 +272,7 @@ public sealed partial class SimpleInstanceRenderer
         {
             Root = rootIndex, Views = (byte)views, Foreground = unit || effect,
             Decal = textured && (decal || instance.WorldFeature.Kind == WorldPresentationKind.Decal),
-            Material = textured ? look.Material : -1, Color = color, Motion = motion,
+            Material = textured ? look.Material : -1, Color = color, Motion = motion, Diameter = diameter,
             Light = unit && !instance.UnitFeature.IsWreck ? _lighting.UnitLight :
                 infrastructure && !instance.InfrastructureFeature.CastsShadow ? GroundLit : 0,
             SkinDetail = instance.MechanicalPose.Infantry.IsSpecified
@@ -419,7 +438,8 @@ public sealed partial class SimpleInstanceRenderer
         ref int group = ref CollectionsMarshal.GetValueRefOrAddDefault(_partGroupLookup, key, out bool known);
         if (!known) { group = _partGroups.Count; _partGroups.Add(CreateGroup(mesh, geometryPart, source)); }
         bool skinned = source.SkinDetail >= 0 && mesh >= 0 && MeshOf(mesh).Skin is not null;
-        _selectedParts.Add(new() { Root = source.Root, Group = group, Views = source.Views, Foreground = source.Foreground, SkinDetail = skinned ? source.SkinDetail : -1 });
+        _selectedParts.Add(new() { Root = source.Root, Group = group, Views = source.Views, Foreground = source.Foreground, Diameter = source.Diameter,
+            SkinDetail = skinned ? source.SkinDetail : -1 });
         _partData.Add(CreateInstanceRenderData(transform, source.Color, source.Material >= 0,
             source.Material >= 0 ? MaterialOf(source.Material) : default, source.Light));
     }
@@ -552,6 +572,7 @@ public sealed partial class SimpleInstanceRenderer
     {
         internal Matrix4x4 ViewProjection;
         internal bool IsMain;
+        internal float SmallestCaster;
         internal int Candidates, ClusterTests, RejectedClusters, ClusterCulled, BoundsTests, Visible, BatchedRoots,
             HighLod, ReducedLod, Lod1, Lod2, AnimatedVegetation, VisibleVegetation, SkippedDecals;
         internal ResourceDepositRenderDiagnostics Resources;
@@ -571,7 +592,7 @@ public sealed partial class SimpleInstanceRenderer
         internal int Root, Material;
         internal byte Views;
         internal bool Foreground, Decal;
-        internal float Light, Motion, SkinDetail;
+        internal float Light, Motion, SkinDetail, Diameter;
         internal Vector4 Color;
     }
 
@@ -582,6 +603,8 @@ public sealed partial class SimpleInstanceRenderer
         internal byte Views;
         internal bool Foreground;
         internal float SkinDetail;
+        /// <summary>Size of the whole object on the screen, in pixels.</summary>
+        internal float Diameter;
     }
 
     private struct SelectedMesh

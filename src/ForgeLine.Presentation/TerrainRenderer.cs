@@ -47,7 +47,8 @@ public sealed partial class TerrainRenderer : IDisposable
     private long _generation, _uploads, _evictions;
     private int _requiredCount;
     private double _residencyMilliseconds;
-    private Matrix4x4? _preparedView, _preparedShadow, _planView, _planShadow;
+    private Matrix4x4? _preparedView, _planView;
+    private GraphicsShadowCascades? _preparedShadow, _planShadow;
     private int _preparedWidth, _preparedHeight, _planWidth, _planHeight, _planCursor, _missing;
     private TerrainChunkRenderResource? _oldest, _newest;
     private Vector3 _lastTarget, _prefetchTarget;
@@ -108,7 +109,7 @@ public sealed partial class TerrainRenderer : IDisposable
         _required = new bool[_chunks.Count];
         _mainRequired = new bool[_chunks.Count]; _scratchRequired = new bool[_chunks.Count]; _scratchMain = new bool[_chunks.Count];
         _prefetchTried = new bool[_chunks.Count]; _prefetchRejected = new bool[_chunks.Count];
-        _mainLods = new int[_chunks.Count]; _shadowLods = new int[_chunks.Count];
+        _mainLods = new int[_chunks.Count]; _shadowLods = new int[_chunks.Count * GraphicsShadowCascades.MaximumCount];
         _residency = residency ?? TerrainResidencySettings.Eager;
         _residency.Validate();
         WorldEnvironmentSettings appearance = (environment ?? new()) with { ReceivesLocalLights = graphics.LocalLights.Enabled };
@@ -332,7 +333,7 @@ public sealed partial class TerrainRenderer : IDisposable
     };
 
     /// <summary>Drain bounded preparation steps on the render owner before recording. No partial view is published.</summary>
-    public void Prepare(RtsCamera camera, int width, int height, GraphicsDirectionalShadowFrame? shadow = null)
+    public void Prepare(RtsCamera camera, int width, int height, GraphicsShadowCascades? shadow = null)
     {
         long started = Stopwatch.GetTimestamp();
         while (!PrepareStep(camera, width, height, shadow)) { }
@@ -342,7 +343,7 @@ public sealed partial class TerrainRenderer : IDisposable
     public bool IsPrepared => !_disposed && (!_residency.Enabled || _preparedView.HasValue);
 
     /// <summary>Admit at most the requested new chunks (also a 4 MiB/4 ms soft step limit). False forbids recording this view.</summary>
-    public bool PrepareStep(RtsCamera camera, int width, int height, GraphicsDirectionalShadowFrame? shadow = null, int maximumNewChunks = 2)
+    public bool PrepareStep(RtsCamera camera, int width, int height, GraphicsShadowCascades? shadow = null, int maximumNewChunks = 2)
     {
         ThrowIfDisposed(); ArgumentNullException.ThrowIfNull(camera);
         if (maximumNewChunks is < 1 or > 4) throw new ArgumentOutOfRangeException(nameof(maximumNewChunks));
@@ -353,27 +354,29 @@ public sealed partial class TerrainRenderer : IDisposable
         if (!_residency.Enabled) return true;
         long started = Stopwatch.GetTimestamp(); _preparationSteps++;
         HarvestOptional();
-        Matrix4x4? shadowMatrix = shadow?.ViewProjection;
-        if (_planView != matrices.ViewProjection || _planShadow != shadowMatrix || _planWidth != width || _planHeight != height)
+        if (_planView != matrices.ViewProjection || _planShadow != shadow || _planWidth != width || _planHeight != height)
         {
             ViewFrustum main = ViewFrustum.FromViewProjection(matrices.ViewProjection);
-            ViewFrustum? light = shadowMatrix.HasValue ? ViewFrustum.FromViewProjection(shadowMatrix.Value) : null;
+            int lightCount = shadow?.Count ?? 0;
+            Span<ViewFrustum> lights = stackalloc ViewFrustum[GraphicsShadowCascades.MaximumCount];
+            for (int i = 0; i < lightCount; i++) lights[i] = ViewFrustum.FromViewProjection(shadow!.Value[i].ViewProjection);
             int required = 0, missing = 0;
             for (int i = 0; i < _chunks.Count; i++)
             {
                 bool visible = main.Intersects(_chunks[i].Bounds);
-                bool needed = visible || light?.Intersects(_chunks[i].Bounds) == true;
+                bool needed = visible;
+                for (int light = 0; !needed && light < lightCount; light++) needed = lights[light].Intersects(_chunks[i].Bounds);
                 _scratchMain[i] = visible; _scratchRequired[i] = needed;
                 if (needed) { required++; if (_resident[i] is null) missing++; }
             }
             if (required > _residency.MaximumResidentChunks)
                 throw new InvalidOperationException($"Terrain view requires {required} chunks; residency limit is {_residency.MaximumResidentChunks}. Required coverage is never dropped.");
             EnsureRequiredBudgets(required); AssetPreparationScope.ThrowIfStopped();
-            _preparedView = _preparedShadow = null;
+            _preparedView = null; _preparedShadow = null;
             (_required, _scratchRequired) = (_scratchRequired, _required);
             (_mainRequired, _scratchMain) = (_scratchMain, _mainRequired);
             _requiredCount = required; _missing = missing; _planCursor = 0;
-            _planView = matrices.ViewProjection; _planShadow = shadowMatrix; _planWidth = width; _planHeight = height;
+            _planView = matrices.ViewProjection; _planShadow = shadow; _planWidth = width; _planHeight = height;
             _generation++;
             foreach (var resource in _resources)
                 if (_required[resource.ChunkIndex]) { resource.LastRequired = _generation; Touch(resource); }
@@ -405,7 +408,7 @@ public sealed partial class TerrainRenderer : IDisposable
         }
         if (_missing == 0)
         {
-            _preparedView = matrices.ViewProjection; _preparedShadow = shadowMatrix;
+            _preparedView = matrices.ViewProjection; _preparedShadow = shadow;
             _preparedWidth = width; _preparedHeight = height; ScheduleOptional();
         }
         _residencyMilliseconds = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
@@ -599,7 +602,7 @@ public sealed partial class TerrainRenderer : IDisposable
         {
             resource.Dispose();
         }
-        _resources.Clear(); Array.Clear(_resident); _oldest = _newest = null; _lodCamera = null; _preparedView = _preparedShadow = null;
+        _resources.Clear(); Array.Clear(_resident); _oldest = _newest = null; _lodCamera = null; _preparedView = null; _preparedShadow = null;
         _worker.Dispose(); _prepared.Clear(); _palettes.Clear(); _source.Patterns.ReleaseCpuIndices();
         _sharedIndices?.Dispose(); _sharedIndices = null;
         _fallbackOrm?.Dispose();
@@ -616,7 +619,7 @@ public sealed partial class TerrainRenderer : IDisposable
         ThrowIfDisposed();
         ArgumentNullException.ThrowIfNull(context);
         frame.Validate();
-        if (_residency.Enabled && _preparedShadow != frame.ViewProjection)
+        if (_residency.Enabled && !(_preparedShadow is { } prepared && prepared.Shows(frame.ViewProjection)))
             throw new InvalidOperationException("Prepare terrain shadow coverage before frame recording.");
         ArgumentOutOfRangeException.ThrowIfNegative(maximumDraws);
         context.SetPipeline(_shadowPipeline ?? throw new NotSupportedException("Terrain shadows were not configured at construction."));
@@ -624,23 +627,32 @@ public sealed partial class TerrainRenderer : IDisposable
         WriteMatrix(frame.ViewProjection, constants);
         context.SetVertexConstants(constants);
         ViewFrustum frustum = ViewFrustum.FromViewProjection(frame.ViewProjection);
-        int draws = 0; long triangles = 0; _reducedShadowChunks = 0;
+        int draws = 0, retained = frame.Cascade * _chunks.Count; long triangles = 0;
+        if (frame.Cascade == 0) { _lastShadowTriangles = 0; _reducedShadowChunks = 0; }
         context.SetIndexBuffer(_sharedIndices!, GraphicsIndexFormat.ThirtyTwoBit);
         TerrainLodProjection lightProjection = TerrainLodProjection.Shadow(frame.ViewProjection, _graphics.DirectionalShadows.Resolution);
         foreach (TerrainChunkRenderResource resource in _resources)
         {
             if (draws >= maximumDraws) break;
-            if (!frustum.Intersects(resource.Bounds)) continue;
+            if (!frustum.Intersects(resource.Bounds) || ShownEarlier(resource.Bounds, frame.Cascade)) continue;
             int level = TerrainLodSelector.Select(resource.HeightErrors, resource.NormalErrors, resource.TintErrors,
-                lightProjection, _preparation, _shadowLods[resource.ChunkIndex], resource.ProtectedSurface);
-            _shadowLods[resource.ChunkIndex] = level; if (level > 0) _reducedShadowChunks++;
+                lightProjection, _preparation, _shadowLods[retained + resource.ChunkIndex], resource.ProtectedSurface);
+            _shadowLods[retained + resource.ChunkIndex] = level; if (level > 0) _reducedShadowChunks++;
             TerrainIndexRange range = _source.Patterns.Ranges[level];
             context.SetVertexBuffer(resource.VertexBuffer, TerrainRenderVertex.SizeInBytes);
             context.DrawIndexed(range.IndexCount, range.FirstIndex); triangles += range.IndexCount / 3;
             draws++;
         }
-        _lastShadowTriangles = triangles;
+        _lastShadowTriangles += triangles;
         return draws;
+    }
+
+    private bool ShownEarlier(in AxisAlignedBounds bounds, int cascade)
+    {
+        if (_preparedShadow is not { } shadow) return false;
+        for (int earlier = 0; earlier < cascade; earlier++)
+            if (DirectionalShadowProjection.Covers(shadow[earlier].ViewProjection, bounds)) return true;
+        return false;
     }
 
     private TerrainLayerResource[] CreateLayers(

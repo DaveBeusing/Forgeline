@@ -668,7 +668,7 @@ public sealed class RtsCamera
         }
     }
 
-    private static Vector3 GetGroundForward(float yaw) =>
+    internal static Vector3 GetGroundForward(float yaw) =>
         Vector3.Normalize(new Vector3(MathF.Sin(yaw), 0.0f, MathF.Cos(yaw)));
 
     private static Vector3 GetGroundRight(float yaw) =>

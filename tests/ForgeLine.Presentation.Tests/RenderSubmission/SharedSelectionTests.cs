@@ -123,13 +123,14 @@ public sealed class SharedSelectionTests
         var world = new RenderWorld();
         Publish(buffer, world, 1);
         Publish(buffer, world, 2);
-        GraphicsDirectionalShadowFrame shadow = Shadow(camera, graphics);
+        GraphicsShadowCascades shadow = DirectionalShadowProjection.Create(camera.CaptureState(), SceneLightingSettings.Default, graphics.DirectionalShadows);
+        Assert.Equal(3, shadow.Count);
         var context = new FakeGraphicsCommandContext();
         void Frame(int index)
         {
             float alpha = index % 8 / 8f;
             renderer.Prepare(camera, world, new(1600, 900, alpha, shadow, 100000, alpha));
-            renderer.RenderShadow(context, camera, world, alpha, shadow, 100000, 100000, alpha);
+            for (int view = 0; view < shadow.Count; view++) renderer.RenderShadow(context, camera, world, alpha, shadow[view], 100000, 100000, alpha);
             renderer.Render(context, camera, world, alpha, alpha);
             renderer.Submit();
             renderer.Retire();
@@ -147,7 +148,7 @@ public sealed class SharedSelectionTests
         new(new() { InitialTarget = target ?? new(128, 0, 128), InitialDistance = distance, MaximumDistance = 8000 });
 
     private static GraphicsDirectionalShadowFrame Shadow(RtsCamera camera, FakeGraphicsDevice graphics) =>
-        DirectionalShadowProjection.Create(camera.CaptureState(), SceneLightingSettings.Default, graphics.DirectionalShadows);
+        DirectionalShadowProjection.Create(camera.CaptureState(), SceneLightingSettings.Default, graphics.DirectionalShadows)[0];
 
     private static void Record(SimpleInstanceRenderer renderer, RtsCamera camera, RenderWorld world, float alpha, double seconds,
         GraphicsDirectionalShadowFrame shadow, int budget, List<string> trace)

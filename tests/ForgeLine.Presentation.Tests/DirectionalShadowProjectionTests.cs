@@ -1,33 +1,40 @@
 using System.Numerics;
 using ForgeLine.Graphics;
+using ForgeLine.World;
 using Xunit;
 
 namespace ForgeLine.Presentation.Tests;
 
 public sealed class DirectionalShadowProjectionTests
 {
+    private const float FieldOfView = 55 * MathF.PI / 180;
+
     [Theory]
-    [InlineData(DirectionalShadowQuality.Low, 1024, 180)]
-    [InlineData(DirectionalShadowQuality.Medium, 2048, 450)]
-    [InlineData(DirectionalShadowQuality.High, 4096, 750)]
-    public void ProfilesHaveBoundedStableProjection(DirectionalShadowQuality quality, int resolution, float radius)
+    [InlineData(DirectionalShadowQuality.Low, 1024, 1)]
+    [InlineData(DirectionalShadowQuality.Medium, 2048, 3)]
+    [InlineData(DirectionalShadowQuality.High, 2048, 4)]
+    public void ProfilesHaveBoundedViewsThatStayWhereTheyAre(DirectionalShadowQuality quality, int resolution, int views)
     {
         var settings = new GraphicsDirectionalShadowSettings(quality);
-        var camera = new RtsCameraState(new Vector3(120, 4, 130), 0.3f, -1, 420, false, default);
-        GraphicsDirectionalShadowFrame frame = DirectionalShadowProjection.Create(camera, SceneLightingSettings.Default, settings);
-        frame.Validate();
-        Assert.Equal(resolution, settings.Resolution);
-        Assert.Equal(radius, frame.Radius);
-        Assert.Equal(1, settings.CascadeCount);
-        Assert.Equal((long)resolution * resolution * 4, settings.PayloadBytes);
-        Vector3 center = Vector3.Transform(frame.Center, frame.ViewProjection);
-        Assert.InRange(MathF.Abs(center.X), 0, 0.00001f);
-        Assert.InRange(MathF.Abs(center.Y), 0, 0.00001f);
-        var staticFrame = DirectionalShadowProjection.Create(camera, SceneLightingSettings.Default, settings);
-        Assert.Equal(frame, staticFrame);
-        // Zoom cannot resize the shadow footprint or change static texel alignment.
-        var zoom = DirectionalShadowProjection.Create(camera with { Distance = 1000 }, SceneLightingSettings.Default, settings);
-        Assert.Equal(frame, zoom);
+        Assert.Equal((resolution, views), (settings.Resolution, settings.CascadeCount));
+        Assert.Equal(4L * resolution * resolution * views, settings.PayloadBytes);
+        foreach (float distance in new[] { 12f, 40, 120, 420, 1000, 2300, 9000 })
+        {
+            var camera = new RtsCameraState(new Vector3(120, 4, 130), 0.3f, -1, distance, false, default);
+            GraphicsShadowCascades shadow = DirectionalShadowProjection.Create(camera, SceneLightingSettings.Default, settings);
+            shadow.Validate();
+            Assert.Equal(views, shadow.Count);
+            Assert.Equal(shadow, DirectionalShadowProjection.Create(camera, SceneLightingSettings.Default, settings));
+            for (int i = 0; i < views; i++)
+            {
+                Assert.Equal(i, shadow[i].Cascade);
+                Assert.InRange(shadow[i].Radius, i == 0 ? 0 : shadow[i - 1].Radius, settings.MaximumRadius);
+                Assert.InRange(shadow[i].DepthRange, 0, settings.MaximumDepthRange);
+                Vector3 center = Vector3.Transform(shadow[i].Center, shadow[i].ViewProjection);
+                Assert.InRange(center.Length() - center.Z, -0.001f, 0.001f);
+                Assert.InRange(center.Z, 0.499f, 0.501f);
+            }
+        }
     }
 
     [Fact]
@@ -45,16 +52,116 @@ public sealed class DirectionalShadowProjectionTests
     }
 
     [Fact]
-    public void SubTexelCameraTranslationDoesNotMoveTheShadowGrid()
+    public void ViewsOfOneFrameMustShareDirectionDepthAndStrength()
     {
-        var settings = new GraphicsDirectionalShadowSettings(DirectionalShadowQuality.Low);
-        var lighting = SceneLightingSettings.Default;
-        var camera = new RtsCameraState(Vector3.Zero, 0, -1, 420, false, default);
-        Matrix4x4 orientation = Matrix4x4.CreateLookAt(lighting.DirectionToLight, Vector3.Zero, Vector3.UnitY);
-        Matrix4x4.Invert(orientation, out Matrix4x4 inverse);
-        Vector3 delta = Vector3.TransformNormal(Vector3.UnitX * (2 * settings.Radius / settings.Resolution * 0.1f), inverse);
-        var first = DirectionalShadowProjection.Create(camera, lighting, settings);
-        var moved = DirectionalShadowProjection.Create(camera with { Target = delta }, lighting, settings);
-        Assert.InRange(Vector3.Distance(first.Center, moved.Center), 0, 0.00001f);
+        var near = new GraphicsDirectionalShadowFrame(Matrix4x4.CreateScale(0.1f, 0.1f, 0.001f), default, 10, 1000);
+        var far = near with { ViewProjection = Matrix4x4.CreateScale(0.05f, 0.05f, 0.001f), Radius = 20 };
+        new GraphicsShadowCascades([near, far]).Validate();
+        Assert.Throws<ArgumentException>(() => new GraphicsShadowCascades([near, far with { Strength = 0.5f }]).Validate());
+        Assert.Throws<ArgumentException>(() => new GraphicsShadowCascades([near, far with { DepthRange = 900 }]).Validate());
+        Assert.Throws<ArgumentException>(() => new GraphicsShadowCascades([near, far with { Radius = 21 }]).Validate());
+        Assert.Throws<ArgumentException>(() => new GraphicsShadowCascades([near,
+            far with { ViewProjection = Matrix4x4.CreateRotationZ(0.01f) * far.ViewProjection }]).Validate());
+        Assert.Throws<ArgumentException>(() => default(GraphicsShadowCascades).Validate());
+        Assert.Throws<ArgumentOutOfRangeException>(() => new GraphicsShadowCascades([]));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new GraphicsShadowCascades([near, near, near, near, near]));
+    }
+
+    [Theory]
+    [InlineData(DirectionalShadowQuality.Medium)]
+    [InlineData(DirectionalShadowQuality.High)]
+    public void ViewsCoverAllVisibleGroundAndTheNearestOnesHaveTheFinestTexels(DirectionalShadowQuality quality)
+    {
+        var settings = new GraphicsDirectionalShadowSettings(quality);
+        foreach (float distance in new[] { 12f, 40, 120, 420, 1000 })
+        foreach (float pitch in new[] { -0.8f, -1f, -1.3f })
+        foreach (float yaw in new[] { 0f, 0.7f, 2.4f, 4 })
+        {
+            var camera = new RtsCamera(new() { InitialTarget = new(300, 12, -200), InitialDistance = distance, MaximumDistance = 2000,
+                InitialPitchRadians = pitch, InitialYawRadians = yaw, VerticalFieldOfViewRadians = FieldOfView });
+            GraphicsShadowCascades shadow = DirectionalShadowProjection.Create(camera, 1920, 1080, SceneLightingSettings.Default, settings);
+            for (int y = 0; y <= 8; y++)
+            for (int x = 0; x <= 8; x++)
+            {
+                Assert.True(camera.TryScreenPointToWorldOnHorizontalPlane(new(x * 240, y * 135), camera.Target.Y, 1920, 1080, out Vector3 point));
+                int view = NearestView(shadow, point);
+                Assert.True(view >= 0, $"{distance} m, pitch {pitch}, yaw {yaw}: no shadow at {x}, {y}");
+                // One shadow texel may not be much larger than one pixel of the ground it falls on.
+                float pixel = 2 * MathF.Tan(FieldOfView / 2) * Vector3.Distance(camera.Position, point) / 1080;
+                Assert.InRange(2 * shadow[view].Radius / settings.Resolution / pixel, 0, 2.4f);
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(DirectionalShadowQuality.Low)]
+    [InlineData(DirectionalShadowQuality.High)]
+    public void CameraMovementShiftsEveryViewByWholeTexels(DirectionalShadowQuality quality)
+    {
+        var settings = new GraphicsDirectionalShadowSettings(quality);
+        var camera = new RtsCameraState(new(812, 9, -455), 0, -1, 120, false, default);
+        GraphicsShadowCascades start = DirectionalShadowProjection.Create(camera, SceneLightingSettings.Default, settings);
+        var fixedPoint = new Vector3(805, 9, -460);
+        for (int step = 1; step <= 40; step++)
+        {
+            GraphicsShadowCascades moved = DirectionalShadowProjection.Create(
+                camera with { Target = camera.Target + new Vector3(0.37f, 0, -0.21f) * step, YawRadians = step * 0.03f }, SceneLightingSettings.Default, settings);
+            for (int i = 0; i < start.Count; i++)
+            {
+                Assert.Equal(start[i].Radius, moved[i].Radius);
+                Vector3 shift = (Vector3.Transform(fixedPoint, moved[i].ViewProjection) - Vector3.Transform(fixedPoint, start[i].ViewProjection)) *
+                    settings.Resolution / 2;
+                Assert.InRange(MathF.Abs(shift.X - MathF.Round(shift.X)), 0, 0.03f);
+                Assert.InRange(MathF.Abs(shift.Y - MathF.Round(shift.Y)), 0, 0.03f);
+            }
+        }
+    }
+
+    [Fact]
+    public void ZoomChangesTheTexelSizeInFewSteps()
+    {
+        var settings = new GraphicsDirectionalShadowSettings(DirectionalShadowQuality.Medium);
+        var sizes = new HashSet<float>();
+        for (int i = 0; i <= 200; i++)
+            sizes.Add(DirectionalShadowProjection.Create(new RtsCameraState(default, 0, -1, 100 + i * 0.5f, false, default),
+                SceneLightingSettings.Default, settings)[0].Radius);
+        Assert.InRange(sizes.Count, 7, 9);
+    }
+
+    [Fact]
+    public void AnObjectIsLeftOutOnlyIfItsWholeShadowIsInTheUnblendedPartOfAnEarlierView()
+    {
+        var settings = new GraphicsDirectionalShadowSettings(DirectionalShadowQuality.Medium);
+        SceneLightingSettings lighting = SceneLightingSettings.Default;
+        GraphicsShadowCascades shadow = DirectionalShadowProjection.Create(new RtsCameraState(default, 0.4f, -1, 120, false, default), lighting, settings);
+        int leftOut = 0;
+        for (int x = -200; x <= 200; x += 8)
+        for (int z = -200; z <= 200; z += 8)
+        {
+            var bounds = new AxisAlignedBounds(new(x - 3, 0, z - 3), new(x + 3, 9, z + 3));
+            if (!DirectionalShadowProjection.Covers(shadow[0].ViewProjection, bounds)) continue;
+            leftOut++;
+            Vector3 light = Vector3.Normalize(lighting.DirectionToLight);
+            for (int corner = 0; corner < 8; corner++)
+            {
+                var top = new Vector3((corner & 1) == 0 ? x - 3 : x + 3, (corner & 2) == 0 ? 0 : 9, (corner & 4) == 0 ? z - 3 : z + 3);
+                Vector3 ground = top - light * (top.Y / light.Y);
+                Vector3 inView = Vector3.Transform(ground, shadow[0].ViewProjection);
+                Assert.InRange(MathF.Max(MathF.Abs(inView.X), MathF.Abs(inView.Y)), 0, GraphicsShadowCascades.BlendStart - 0.01f);
+            }
+        }
+        Assert.InRange(leftOut, 50, 1000);
+        // A perspective matrix has no unblended part to rely on.
+        Assert.False(DirectionalShadowProjection.Covers(new RtsCamera().GetMatrices(100, 100).ViewProjection, new(new(-1), new(1))));
+    }
+
+    private static int NearestView(in GraphicsShadowCascades shadow, Vector3 point)
+    {
+        for (int i = 0; i < shadow.Count; i++)
+        {
+            Vector3 position = Vector3.Transform(point, shadow[i].ViewProjection);
+            if (MathF.Max(MathF.Abs(position.X), MathF.Abs(position.Y)) <= GraphicsShadowCascades.BlendEnd && position.Z is > 0 and < 1) return i;
+        }
+        return -1;
     }
 }
