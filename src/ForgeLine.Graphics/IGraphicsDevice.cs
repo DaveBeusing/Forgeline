@@ -35,6 +35,13 @@ public interface IGraphicsDevice : IGraphicsPipelineFactory, IDisposable
         settings.Validate();
         if (settings.Enabled) throw new NotSupportedException("Directional shadows are unsupported by this graphics device.");
     }
+    // Ambient occlusion needs linear scene output.
+    bool SupportsAmbientOcclusion => false;
+    void ConfigureAmbientOcclusion(GraphicsAmbientOcclusionSettings settings)
+    {
+        settings.Validate();
+        if (settings.Enabled) throw new NotSupportedException("Ambient occlusion is unsupported by this graphics device.");
+    }
     // Local lights also need directional shadows to be configured first.
     bool SupportsLocalLights => false;
     void ConfigureLocalLights(GraphicsLocalLightSettings settings)

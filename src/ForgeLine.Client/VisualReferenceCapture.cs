@@ -377,7 +377,8 @@ internal static class VisualReferenceCapture
                         ClientWorldPassSequence.Record(context,
                             composition.Atmosphere.Enabled ? SceneAtmosphereSettings.CreateView(camera, context.Width, context.Height) : null,
                             profile.Shadows.Enabled ? ShadowViews() : null,
-                            profile.Shadows, ref worldPasses);
+                            profile.Shadows, ref worldPasses,
+                            graphics.AmbientOcclusion.Enabled ? GraphicsAmbientOcclusionView.From(camera.GetMatrices(context.Width, context.Height).Projection, camera.Distance) : null);
                         if (fixture.Overlay is null) selection.Render(context, camera, indicators);
                         else selection.Render(context, camera, indicators, RtsUiLayout.ScaleForDpi(rasterDpi) * uiScale);
                         if (panel.Ring.UsesRing)

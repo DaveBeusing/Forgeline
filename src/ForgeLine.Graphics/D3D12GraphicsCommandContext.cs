@@ -61,6 +61,12 @@ internal sealed partial class D3D12GraphicsCommandContext : IGraphicsCommandCont
         _owner.SetAtmosphereView(view);
     }
 
+    public void SetAmbientOcclusionView(GraphicsAmbientOcclusionView view)
+    {
+        ValidateRecording();
+        _owner.SetAmbientOcclusionView(view);
+    }
+
     public void BeginDirectionalShadowPass(GraphicsShadowCascades cascades)
     {
         ValidateRecording();

@@ -21,7 +21,7 @@ public enum FrontendSettingsField : byte
     WorldSoundEnabled = 21, MasterSoundVolume = 22, WorldSoundVolume = 23, AlertSoundVolume = 24, AmbienceSoundVolume = 25, TooltipDelay = 26, TooltipTextSize = 27,
     DisplayPreset = 28, HighContrast = 29, TeamPalette = 30, ResetAccessibility = 31, NotificationMode = 32, InformationalAlerts = 33,
     ZoomToPointer = 34, CameraSmoothing = 35, NormalSpeedOnAlert = 36, UnitHighlights = 37,
-    VerticalSync = 38, FrameLimit = 39, LowDelay = 40
+    VerticalSync = 38, FrameLimit = 39, LowDelay = 40, AmbientOcclusion = 41
 }
 
 public enum FrontendSettingsSection : byte { General, Graphics, Audio, Bindings }
@@ -37,7 +37,7 @@ public sealed class SettingsInteractionModel
          FrontendSettingsField.DisplayPreset, FrontendSettingsField.HighContrast, FrontendSettingsField.TeamPalette, FrontendSettingsField.UnitHighlights, FrontendSettingsField.ResetAccessibility,
          FrontendSettingsField.NormalSpeedOnAlert, FrontendSettingsField.NotificationMode, FrontendSettingsField.InformationalAlerts],
         [FrontendSettingsField.RenderQuality, FrontendSettingsField.VerticalSync, FrontendSettingsField.FrameLimit, FrontendSettingsField.LowDelay, FrontendSettingsField.ResolutionScale, FrontendSettingsField.Antialiasing,
-         FrontendSettingsField.Shadows, FrontendSettingsField.Textures, FrontendSettingsField.ObjectDetail,
+         FrontendSettingsField.Shadows, FrontendSettingsField.AmbientOcclusion, FrontendSettingsField.Textures, FrontendSettingsField.ObjectDetail,
          FrontendSettingsField.SurfaceDetail, FrontendSettingsField.VegetationMotion, FrontendSettingsField.Atmosphere, FrontendSettingsField.Particles],
         [FrontendSettingsField.WorldSoundEnabled, FrontendSettingsField.MasterSoundVolume, FrontendSettingsField.WorldSoundVolume,
          FrontendSettingsField.AlertSoundVolume, FrontendSettingsField.AmbienceSoundVolume, FrontendSettingsField.UiSoundEnabled, FrontendSettingsField.UiSoundVolume],
@@ -216,6 +216,8 @@ public sealed class SettingsInteractionModel
                 model.SetGraphicsSettings(graphics with { Antialiasing = Cycle(graphics.Antialiasing, direction) }); break;
             case FrontendSettingsField.Shadows:
                 model.SetGraphicsSettings(graphics with { Shadows = Cycle(graphics.Shadows, direction) }); break;
+            case FrontendSettingsField.AmbientOcclusion:
+                model.SetGraphicsSettings(graphics with { AmbientOcclusion = Cycle(graphics.AmbientOcclusion, direction) }); break;
             case FrontendSettingsField.Textures:
                 model.SetGraphicsSettings(graphics with { Textures = Cycle(graphics.Textures, direction) }); break;
             case FrontendSettingsField.ObjectDetail:

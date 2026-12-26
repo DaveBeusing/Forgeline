@@ -10,6 +10,8 @@ internal enum GameFramePass
     Particles,
     CopyScene,
     CopyWorldDepth,
+    OcclusionSearch,
+    OcclusionSmoothing,
     Composition,
     CopyComposedPicture,
     Overlay,
@@ -17,11 +19,11 @@ internal enum GameFramePass
     Present
 }
 
-internal enum GameFrameTarget { Picture, Scene, Depth, OverlayDepth, Shadows }
+internal enum GameFrameTarget { Picture, Scene, Depth, OverlayDepth, Shadows, OcclusionSearch, Occlusion }
 
 /// <summary>Everything the order of a frame depends on. Two equal keys give the same graph.</summary>
 internal readonly record struct GameFrameKey(int Width, int Height, int BufferCount, bool LinearScene, float ResolutionScale,
-    bool Atmosphere, bool ParticleDepth, int ShadowResolution, bool KeepTargets, int ShadowCascades = 1);
+    bool Atmosphere, bool ParticleDepth, int ShadowResolution, bool KeepTargets, int ShadowCascades = 1, bool AmbientOcclusion = false);
 
 /// <summary>
 /// Declares the frame of the game. Passes that copy targets for diagnostics are always declared, so they never change
@@ -37,7 +39,8 @@ internal sealed class GameFrame
         Key = key;
         Array.Fill(_passes, -1); Array.Fill(_targets, -1);
         var plan = new GraphicsFramePlan(key.Width, key.Height, key.BufferCount, key.LinearScene, key.ShadowResolution,
-            key.Atmosphere || key.ParticleDepth, key.ResolutionScale, key.ShadowCascades);
+            key.Atmosphere || key.ParticleDepth, key.ResolutionScale, key.ShadowCascades, key.AmbientOcclusion);
+        OcclusionBytes = (plan.OcclusionSearch?.PayloadBytes ?? 0) + (plan.Occlusion?.PayloadBytes ?? 0);
         var graph = new FrameGraphBuilder();
 
         FrameTargetContent picture = Target(GameFrameTarget.Picture, plan.Output, external: true);
@@ -66,9 +69,20 @@ internal sealed class GameFrame
         {
             Pass(GameFramePass.CopyScene).Reads(color, FrameTargetUse.CopySource).UsedOutsideTheFrame();
             Pass(GameFramePass.CopyWorldDepth).Reads(depth, FrameTargetUse.CopySource).UsedOutsideTheFrame();
+            FrameTargetContent? occlusion = null;
+            if (plan.OcclusionSearch is { } half && plan.Occlusion is { } full)
+            {
+                FrameTargetContent search = Target(GameFrameTarget.OcclusionSearch, half);
+                occlusion = Target(GameFrameTarget.Occlusion, full);
+                Pass(GameFramePass.OcclusionSearch, GraphicsTimingPass.AmbientOcclusion)
+                    .Reads(depth, FrameTargetUse.PixelShaderRead).Writes(search, FrameTargetUse.RenderTarget);
+                Pass(GameFramePass.OcclusionSmoothing, GraphicsTimingPass.AmbientOcclusion).Reads(depth, FrameTargetUse.PixelShaderRead)
+                    .Reads(search, FrameTargetUse.PixelShaderRead).Writes(occlusion.Value, FrameTargetUse.RenderTarget);
+            }
             var composition = Pass(GameFramePass.Composition, GraphicsTimingPass.Composition)
                 .Reads(color, FrameTargetUse.PixelShaderRead).Writes(picture, FrameTargetUse.RenderTarget);
-            if (key.Atmosphere || overlayDepth.HasValue) composition.Reads(depth, FrameTargetUse.PixelShaderRead);
+            if (occlusion is { } darkening) composition.Reads(darkening, FrameTargetUse.PixelShaderRead);
+            if (key.Atmosphere || overlayDepth.HasValue || occlusion.HasValue) composition.Reads(depth, FrameTargetUse.PixelShaderRead);
             if (overlayDepth is { } upscaled) composition.Writes(upscaled, FrameTargetUse.DepthWrite);
             Pass(GameFramePass.CopyComposedPicture).Reads(picture, FrameTargetUse.CopySource).UsedOutsideTheFrame();
         }
@@ -96,6 +110,7 @@ internal sealed class GameFrame
     }
 
     internal GameFrameKey Key { get; }
+    internal long OcclusionBytes { get; }
     internal FrameGraph Graph { get; }
     /// <summary>Index in the graph, or -1 if the current settings have no such pass.</summary>
     internal int IndexOf(GameFramePass pass) => _passes[(int)pass];
