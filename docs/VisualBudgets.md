@@ -39,3 +39,13 @@ See [Native visual reference evidence](VisualReferenceEvidence.md) for what a ca
 
 GPU time in `BattleVillage`, 1920 x 1080, Medium, 95th percentile, on the reference machine (NVIDIA RTX PRO 5000 Blackwell Laptop):
 
+| Pass | Budget | Measured in version 0.1.580 |
+| --- | ---: | ---: |
+| Shadows | 2.0 ms | not measured yet |
+| Ambient occlusion | 1.0 ms | does not exist yet |
+| Anti-aliasing | 0.8 ms | not measured yet |
+| Vegetation | 2.0 ms | not measured yet |
+| Terrain and water | 1.5 ms | not measured yet |
+| Units and buildings | 2.0 ms | not measured yet |
+| Particles | 1.5 ms | not measured yet |
+| Everything together | 11 ms | not measured yet |
