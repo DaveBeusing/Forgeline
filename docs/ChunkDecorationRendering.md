@@ -40,7 +40,8 @@ Central Divide a zoom from 1,000 m to 60 m rebuilds it twice instead of eight ti
 
 Captures: [ground detail in the game at 120 m](evidence/ground-detail/game-120m.jpg);
 terrain before and after at [420 m](evidence/ground-detail/central-divide-420m.jpg)
-and [1,000 m](evidence/ground-detail/central-divide-1000m.jpg).
+and [1,000 m](evidence/ground-detail/central-divide-1000m.jpg);
+a [generated map](evidence/ground-detail/generated-map.jpg) at 120, 420 and 1,000 m.
 
 Decoration is absent from PresentationSnapshot.Instances, entity lookup,
 selectable metadata, minimap/hover/command inputs and simulation counts. The
