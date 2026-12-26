@@ -34,6 +34,16 @@ public sealed class ClientWorldPassSequenceTests
     }
 
     [Fact]
+    public void TheOcclusionGetsItsCameraBeforeTheWorldIsDrawn()
+    {
+        List<string> trace = [];
+        var recorder = new Recorder(trace);
+        ClientWorldPassSequence.Record(new PassContext(trace), null, null, default, ref recorder, new(new(1, 1), new(0, 1), 120));
+        Assert.Single(trace, "occlusion");
+        Assert.True(trace.IndexOf("occlusion") < trace.FindIndex(static entry => entry.StartsWith("terrain", StringComparison.Ordinal)));
+    }
+
+    [Fact]
     public void MissingShadowInputFailsBeforeRecording()
     {
         var trace = new List<string>();
@@ -107,6 +117,7 @@ public sealed class ClientWorldPassSequenceTests
         public int FrameIndex => 0;
         public void BeginPass(GraphicsFramePass pass) { _pass = pass; trace.Add(pass.ToString()); }
         public void SetAtmosphereView(GraphicsAtmosphereView view) => trace.Add("atmosphere");
+        public void SetAmbientOcclusionView(GraphicsAmbientOcclusionView view) => trace.Add("occlusion");
         public void BeginDirectionalShadowPass(GraphicsShadowCascades cascades) => trace.Add("shadow.begin");
         public void SelectShadowCascade(int cascade) => trace.Add($"shadow.view:{cascade}");
         public void EndDirectionalShadowPass() => trace.Add("shadow.end");

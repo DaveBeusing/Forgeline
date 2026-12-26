@@ -49,6 +49,7 @@ gameplay commands are unchanged.
 | Opaque terrain | `TerrainRenderer.Render` | FP16 scene color when enabled, otherwise RGBA8 output; writable world depth | Existing terrain material/control slots, sample limits and residency remain fixed |
 | Opaque instances | `SimpleInstanceRenderer.Render` | Copied authorized effects; shared instance mesh/material batches, with [unit highlights](TacticalDisplayAccessibility.md#unit-highlights) between world and units; world depth produced before transparent sprites | No particle-position GPU readback or simulation mutation; bounded existing mesh fallback remains |
 | Transparent particles | `ParticleVfxRenderer.Render` / `GpuParticleRenderer` | Particle pass reads the world depth and writes only color | One bounded particle submission; an empty/unavailable emitter set is not evidence of an active GPU effect |
+| Ambient occlusion, optional | `RecordAmbientOcclusion` after the last world draw | Reads world depth; writes RG16F at half and R8 at full world resolution | Both targets are left white when no camera was set |
 | Composition / Overlay marker | `BeginPass(Overlay)` -> existing D3D12 `ComposeScene` | Scene RT becomes shader-readable; optional sampled world depth feeds atmosphere/reconstruction; output is RGBA8 at native dimensions | Existing tone mapping, grading and spatial AA; scaled reconstruction writes native overlay depth |
 | Overlay | Existing debug, docking, selected-order, gameplay/HUD and frontend renderers | Native dimensions/DPI; native reconstructed depth where appropriate | No world submission may follow Overlay; no HUD redesign or new pass is introduced |
 | Submit / retire / Present | Existing D3D12 device and instance asset session | Existing command queue, per-backbuffer fences and bounded timing query rings | No per-frame readback is added; unavailable GPU timing remains unavailable |
@@ -78,7 +79,7 @@ native-output fallback remain. Disabled native effect configuration is accepted;
 an attempt to enable an unsupported effect fails with a specific error before
 resource allocation. No advanced-capability probe enables an unimplemented path.
 
-No settings row is added for bloom, temporal AA/history, SSAO, SSR, volumetric
+No settings row is added for bloom, temporal AA/history, SSR, volumetric
 lighting, deferred rendering, indirect submission, mesh shaders or ray tracing.
 The existing [feature inventory](RendererFeatureInventory.md) remains the source
 for implemented versus specified techniques. Existing graphics controls continue

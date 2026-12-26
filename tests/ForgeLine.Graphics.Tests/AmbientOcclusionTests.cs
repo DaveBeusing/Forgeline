@@ -78,6 +78,9 @@ public sealed class AmbientOcclusionTests
         // Open ground stays as it is, and so does the far ground right behind the upper edge of the box.
         (int openX, int openY) = Project(new(-7, 0, -3));
         Assert.InRange(Share(openX, openY), 0.985, 1.001);
+        // Nothing is known outside the picture, so its border must not darken.
+        Assert.InRange(Share(0, Height / 2), 0.95, 1.001);
+        Assert.InRange(Share(100, 0), 0.9, 1.001);
         (int edgeX, int edge) = Project(new(-1, 4, 2));
         Assert.InRange(Share(edgeX, edge - 4), 0.93, 1.001);
         Assert.InRange(Share(edgeX, edge + 12), 0.97, 1.001);

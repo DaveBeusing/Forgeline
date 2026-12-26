@@ -4,14 +4,14 @@
 
 The client defaults to Medium. Settings offers Low, Medium, High and Ultra, with independent overrides for implemented features. Selecting a preset clears its overrides while retaining manual exposure, color grading, display, camera and input preferences. `PROFILE` means inherit the selected preset. Simulation and headless execution do not consume these settings.
 
-| Preset | Shadow views | Particles / fill areas | Atmosphere | Surface detail / vegetation motion | Object LOD diameter | Texture detail | Spatial AA |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Low | 1 × 1024 | 512 / 0.5 | Disabled | Disabled | 0.8 | Quarter | Disabled |
-| Medium | 3 × 2048 | 2048 / 1 | Height | Enabled | 1 | Full | Low, 20% |
-| High | 4 × 2048 | 4096 / 2 | Height | Enabled | 1.1 | Full | High, 30% |
-| Ultra | 4 × 2048 | 4096 / 2 | Height | Enabled | 1.25 | Full | High, 30% |
+| Preset | Shadow views | Ambient occlusion | Particles / fill areas | Atmosphere | Surface detail / vegetation motion | Object LOD diameter | Texture detail | Spatial AA |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Low | 1 × 1024 | Disabled | 512 / 0.5 | Disabled | Disabled | 0.8 | Quarter | Disabled |
+| Medium | 3 × 2048 | Low | 2048 / 1 | Height | Enabled | 1 | Full | Low, 20% |
+| High | 4 × 2048 | High | 4096 / 2 | Height | Enabled | 1.1 | Full | High, 30% |
+| Ultra | 4 × 2048 | High | 4096 / 2 | Height | Enabled | 1.25 | Full | High, 30% |
 
-All presets default to 100% world resolution. Ultra retains more object detail; it shares the bounded High shadow/particle/AA resources. It does not enable additional effects. Vegetation motion controls wind animation, not vegetation visibility or gameplay coverage.
+All presets default to 100% world resolution. Ultra retains more object detail; it shares the bounded High shadow/particle/AA/occlusion resources. It does not enable additional effects. Vegetation motion controls wind animation, not vegetation visibility or gameplay coverage.
 
 <details>
 <summary>On this page</summary>
@@ -26,7 +26,7 @@ All presets default to 100% world resolution. Ultra retains more object detail; 
 
 ## Independent controls and persistence
 
-`RenderQualitySettings` owns nullable overrides for `resolutionScale` (finite 0.5–1), `antialiasing` (Disabled/Low/High), `shadows` (Disabled/Low/Medium/High), `textures` (Full/Half/Quarter), `objectDetail` (Low/Medium/High/Ultra), `surfaceDetail`, `vegetationMotion`, `atmosphere` (Disabled/Distance/Height) and `particles` (Disabled/Low/Medium/High). The frontend offers resolution steps 50/75/100%; fixture requests can use the full validated range. AA is the existing bounded spatial filter; no temporal history is introduced. Cosmetic decals are implemented through the instance path and have no independent settings row. Deferred rendering techniques likewise have no settings row. The [renderer feature inventory](RendererFeatureInventory.md) maps production consumers, optional paths, tests and native qualification limits.
+`RenderQualitySettings` owns nullable overrides for `resolutionScale` (finite 0.5–1), `antialiasing` (Disabled/Low/High), `shadows` (Disabled/Low/Medium/High), `ambientOcclusion` (Disabled/Low/High), `textures` (Full/Half/Quarter), `objectDetail` (Low/Medium/High/Ultra), `surfaceDetail`, `vegetationMotion`, `atmosphere` (Disabled/Distance/Height) and `particles` (Disabled/Low/Medium/High). The frontend offers resolution steps 50/75/100%; fixture requests can use the full validated range. AA is the existing bounded spatial filter; no temporal history is introduced. Cosmetic decals are implemented through the instance path and have no independent settings row. Deferred rendering techniques likewise have no settings row. The [renderer feature inventory](RendererFeatureInventory.md) maps production consumers, optional paths, tests and native qualification limits.
 
 Texture detail selects the supplied mip chain at renderer construction, dropping at most one or two top levels. Small textures retain a usable mip; compressed top levels must preserve legal BC7 block dimensions. GPU payload decreases without changing runtime formats, material transfer functions or the compiler. This is not texture streaming, and CPU source payload is still loaded.
 
@@ -70,7 +70,7 @@ capability gates, sampled-depth particle support and configuration restoration.
 Frontend/gameplay surface suspension shares one render-owner policy. The linked
 document records the create-to-dispose trace and the native checks still OPEN.
 
-Adapter selection requires D3D12 feature level 12_0 and resource binding tier 2, with maximum supported feature level in diagnostics. Composition additionally probes FP16 texture/render-target/blend/shader-load and R32 depth shader-load support. Software adapters cap optional features to Low, including Quarter textures, no fog/AA/wind and Low shadow/particle budgets. The requested settings remain visible in diagnostics.
+Adapter selection requires D3D12 feature level 12_0 and resource binding tier 2, with maximum supported feature level in diagnostics. Composition additionally probes FP16 texture/render-target/blend/shader-load and R32 depth shader-load support. Software adapters cap optional features to Low, including Quarter textures, no fog/AA/wind/ambient occlusion and Low shadow/particle budgets. The requested settings remain visible in diagnostics.
 
 Software-cap diagnostics also report the reason when Low was already requested: explicit Full/High overrides may still be capped even though the profile name does not change.
 
@@ -82,7 +82,7 @@ At reduced world resolution, world color and depth use ceil(output × scale), wh
 
 Build the exact clean source and qualify canonical assets before capturing. Run hardware workloads sequentially; do not overlap builds or GPU tests. Existing development environment overrides remain available, including `FORGELINE_RENDER_QUALITY`. Prefer typed fixture settings for reproducible per-feature comparisons; manifests record requested settings, effective profile, fallback and actual resource dimensions.
 
-Development overrides use `FORGELINE_RENDER_SCALE` (invariant decimal 0.5–1), `FORGELINE_ANTIALIASING`, `FORGELINE_SHADOW_QUALITY`, `FORGELINE_TEXTURE_QUALITY`, `FORGELINE_OBJECT_DETAIL`, `FORGELINE_ATMOSPHERE_QUALITY`, `FORGELINE_PARTICLE_QUALITY`, `FORGELINE_LOCAL_LIGHTS`, `FORGELINE_SURFACE_DETAIL` and `FORGELINE_VEGETATION_MOTION`. Enum values match the typed controls above; boolean values are `true`/`false`. Invalid values fail validation before renderer construction, and environment choices do not overwrite saved preferences.
+Development overrides use `FORGELINE_RENDER_SCALE` (invariant decimal 0.5–1), `FORGELINE_ANTIALIASING`, `FORGELINE_SHADOW_QUALITY`, `FORGELINE_AMBIENT_OCCLUSION`, `FORGELINE_TEXTURE_QUALITY`, `FORGELINE_OBJECT_DETAIL`, `FORGELINE_ATMOSPHERE_QUALITY`, `FORGELINE_PARTICLE_QUALITY`, `FORGELINE_LOCAL_LIGHTS`, `FORGELINE_SURFACE_DETAIL` and `FORGELINE_VEGETATION_MOTION`. Enum values match the typed controls above; boolean values are `true`/`false`. Invalid values fail validation before renderer construction, and environment choices do not overwrite saved preferences.
 
 ```powershell
 dotnet build ForgeLine.sln --configuration Release
@@ -91,7 +91,7 @@ dotnet build ForgeLine.sln --configuration Release
 & ./build/Invoke-ReferencePerformance.ps1 -Profiles Medium -ResolutionScale 1 -OutputRoot artifacts/quality-performance
 ```
 
-The capture runner also accepts `-ShadowQuality`, `-AtmosphereQuality` and `-ParticleQuality`; use its validated parameter names for enum values. Pass PowerShell arrays directly when selecting multiple profiles/scenes. The performance comparer ignores informational requested-settings metadata but rejects changed effective features, scales, assets or fixture workloads. Full raw manifests retain sampled frames; the [portable qualification summary](qualification/graphics-quality-settings.json) retains distributions, pass means, allocations, draws, LODs, logical resources, DXGI budget observations and native image hashes.
+The capture runner also accepts `-ShadowQuality`, `-AmbientOcclusion`, `-AtmosphereQuality` and `-ParticleQuality`; use its validated parameter names for enum values. Pass PowerShell arrays directly when selecting multiple profiles/scenes. The performance comparer ignores informational requested-settings metadata but rejects changed effective features, scales, assets or fixture workloads. Full raw manifests retain sampled frames; the [portable qualification summary](qualification/graphics-quality-settings.json) retains distributions, pass means, allocations, draws, LODs, logical resources, DXGI budget observations and native image hashes.
 
 Measured rendering source is `be90ae0939255ac48c0e2fda107d0b0540fb1b29`, version 0.1.357; baseline is exact master `e12e913be4bfd61873545c5a19f195511e331e01`. Hardware is NVIDIA RTX PRO 5000 Blackwell Generation Laptop GPU, driver 32.0.15.9653, Windows 10.0.26300, .NET 10.0.12, Release, VSync off. Paired Medium camera runs use 32 warmups/128 CPU samples and 126 distinct completed GPU fences. The matched 15% gate passes mean/p50/p95/p99 in all four cases. CPU mean deltas range −1.18% to +0.59%; GPU −2.92% to +0.60%. These are bounded observations, not evidence of a speedup.
 

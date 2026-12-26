@@ -34,6 +34,7 @@ The optional [render-owner telemetry](rendering/render-engine-upgrade/Telemetry.
 - [Player interaction overlays](#player-interaction-overlays)
 - [Explicit passes and optional linear scene output](#explicit-passes-and-optional-linear-scene-output)
 - [Directional shadows and contact occlusion](#directional-shadows-and-contact-occlusion)
+- [Ambient occlusion](#ambient-occlusion)
 - [Direction of scene depth](#direction-of-scene-depth)
 - [Atmospheric fog and scene depth](#atmospheric-fog-and-scene-depth)
 - [Depth-aware GPU particles](#depth-aware-gpu-particles)
@@ -466,7 +467,7 @@ Terrain uses at most 128 draws per view, and objects use the rest. VFX and hidde
 
 The graphics device owns one R32 typeless target with a D32 depth view, an R32 shader-resource view and one SRV. All frames share it, like the scene target. Configure/disable, suspension, resize and fatal device-loss ownership follow the established frame contract. Its resolution does not depend on the window, but it lies in the same heap as the other targets and is created again with them. Buffered per-draw constants keep terrain within the root-signature budget; the fixed arena adds 3 MiB at three buffers, independently from depth texel payload. Neither figure is total driver VRAM.
 
-Low weights four depth comparisons bilinearly, and Medium and High weight 16 with a soft tent; receiver-plane correction and bounded bias address sloped receivers. Shadows attenuate direct light only. Local contact occlusion uses actual depth-blocker separation, fades to zero within 1.5 metres and affects ambient by at most 15% (12% default). It is separate from material AO and is not SSAO/GTAO. Hemisphere ambient, emissive, exposure and output transfer remain intact. See [Directional Shadow Depth and Contact Occlusion](adr/DirectionalShadowDepthAndContactOcclusion.md).
+Low weights four depth comparisons bilinearly, and Medium and High weight 16 with a soft tent; receiver-plane correction and bounded bias address sloped receivers. Shadows attenuate direct light only. Local contact occlusion uses actual depth-blocker separation, fades to zero within 1.5 metres and affects ambient by at most 15% (12% default). It is separate from material AO and is off while [ambient occlusion](#ambient-occlusion) is on. Hemisphere ambient, emissive, exposure and output transfer remain intact. See [Directional Shadow Depth and Contact Occlusion](adr/DirectionalShadowDepthAndContactOcclusion.md).
 
 `GraphicsDiagnostics.DirectionalShadows` and client qualification `metrics.directionalShadows` report profile, texels per view, number of views, target bytes, descriptors, successful CPU submission identity, draw/caster counts, CPU recording cost and completed-fence GPU shadow time. `Frame.Plan.Shadow` includes the target/lifetime contract. World pass timings exclude the depth pass; total GPU frame timing includes it. Asset texture residency excludes render targets, which are reported separately. Visual qualification retains the existing terrain/material budgets and adds only the explicit shadow draw/descriptor counts.
 
@@ -506,6 +507,12 @@ Fires, shots, explosions, welding, running smelters and building lamps light the
 - Local lights need directional shadows. `FORGELINE_LOCAL_LIGHTS=false` or `localLights` in the graphics settings file turns them off; the image then matches the one without the feature.
 
 [Comparison](evidence/local-lights/explosions.jpg): lights off, lights on, and lights on in a trial night. GPU time on the reference machine has not been measured.
+
+## Ambient occlusion
+
+Corners, trenches and the ground under vehicles get less light from the sky. `FORGELINE_AMBIENT_OCCLUSION=Disabled`, `Low` or `High` selects the quality; it needs linear scene composition. Two passes read the world depth after the last world draw: a search at half resolution and a smoothing at full world resolution. The composition then darkens only the share of sky light, which world shaders write to the alpha of the scene target. A new opaque world shader has to end with `SURFACE_ALPHA` from `PbrLighting.hlsli`.
+
+`GraphicsDiagnostics.AmbientOcclusion` reports quality and memory, and the pass timings have an entry `AmbientOcclusion`. The reasons are in [the decision record](adr/AmbientOcclusionOfTheSkyLight.md).
 
 ## Direction of scene depth
 
