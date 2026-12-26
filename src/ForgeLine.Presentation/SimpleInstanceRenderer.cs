@@ -35,7 +35,10 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
     private readonly IGraphicsBuffer _indexBuffer;
     private readonly RenderAssetSession? _runtimeAssets;
     private readonly SceneLightingSettings _lighting;
+    // Extra sky light of units, or GroundLit.
     private float _rootUnitLight;
+    // The low sides of a flat road take the light of the ground. Lit by themselves they turn into a broken dark line.
+    private const float GroundLit = -1;
     private readonly float _lodDiameterScale;
     private readonly bool _vegetationMotion;
     private readonly bool _clusterCulling;
@@ -404,7 +407,8 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
                 {
                     continue;
                 }
-                _rootUnitLight = instance.UnitFeature.IsSpecified && !instance.UnitFeature.IsWreck ? _lighting.UnitLight : 0;
+                _rootUnitLight = instance.UnitFeature.IsSpecified && !instance.UnitFeature.IsWreck ? _lighting.UnitLight :
+                    instance.InfrastructureFeature.IsSpecified && !instance.InfrastructureFeature.CastsShadow ? GroundLit : 0;
                 float sceneryScale = instance.UnitFeature.IsSpecified ? unitScale : VegetationRenderSettings.OverviewScale(instance, sceneryShare);
                 if (sceneryScale <= 0) continue;
 
