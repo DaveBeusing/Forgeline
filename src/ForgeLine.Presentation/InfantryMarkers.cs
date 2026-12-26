@@ -8,8 +8,10 @@ namespace ForgeLine.Presentation;
 internal readonly record struct InfantryMarker(RtsUiIcon Icon, Vector2 Screen, bool Enemy, bool Selected);
 
 /// <summary>
-/// Marks infantry at tactical distances. A soldier is only a few pixels high there, so light and
-/// color of the model alone cannot separate a squad from the ground. Vehicles do not need it.
+/// Marks infantry at tactical distances, and every enemy unit up to the overview. A soldier is only a few
+/// pixels high there, so light and color of the model alone cannot separate a squad from the ground. Both
+/// sides drive the same vehicles, so without a mark an enemy vehicle looks like an own one. Own vehicles
+/// have none: unmarked means own.
 /// </summary>
 internal sealed class InfantryMarkers
 {
@@ -20,9 +22,12 @@ internal sealed class InfantryMarkers
     internal ReadOnlySpan<InfantryMarker> Markers => _markers.AsSpan(0, Count);
     internal int Count { get; private set; }
 
-    /// <summary>Opacity: soldiers up close speak for themselves, and overview symbols take over far away.</summary>
-    internal static float Strength(RtsCamera camera) =>
-        Math.Clamp((camera.Distance - FadeStartMeters) / (FadeEndMeters - FadeStartMeters), 0, 1) *
+    /// <summary>
+    /// Opacity: own soldiers up close speak for themselves, enemies stay marked, and overview symbols take over
+    /// far away.
+    /// </summary>
+    internal static float Strength(RtsCamera camera, bool enemy) =>
+        (enemy ? 1 : Math.Clamp((camera.Distance - FadeStartMeters) / (FadeEndMeters - FadeStartMeters), 0, 1)) *
         (1 - RtsOverviewDetail.SymbolStrength(camera));
 
     /// <summary>Uses only the player's own snapshot, so hidden enemies have no marker.</summary>
@@ -30,7 +35,8 @@ internal sealed class InfantryMarkers
         UnitHighlightMode mode, HudRect clip, float scale, int width, int height)
     {
         Count = 0;
-        if (!player.IsSpecified || mode == UnitHighlightMode.Off || Strength(camera) <= 0) return;
+        if (!player.IsSpecified || mode == UnitHighlightMode.Off || Strength(camera, enemy: true) <= 0) return;
+        bool showOwn = Strength(camera, enemy: false) > 0;
         float half = SizePixels * scale * .5f, spacing = SizePixels * scale * .7f;
         ReadOnlySpan<RenderInstance> instances = snapshot.Instances;
         for (int i = 0; i < instances.Length && Count < MaximumMarkers; i++)
@@ -38,8 +44,9 @@ internal sealed class InfantryMarkers
             ref readonly RenderInstance instance = ref instances[i];
             UnitId unit = instance.UnitFeature.Unit;
             if (!instance.UnitFeature.IsSpecified || instance.UnitFeature.IsWreck || !instance.Selectable.Owner.IsSpecified ||
-                (unit != UnitIds.RifleSquad && unit != UnitIds.CombatEngineer) ||
                 (instance.Visibility & RenderVisibilityMask.World) == 0) continue;
+            bool enemy = instance.Selectable.Owner != player;
+            if (!enemy && (!showOwn || unit != UnitIds.RifleSquad && unit != UnitIds.CombatEngineer)) continue;
             bool marked = selected.Contains(instance.Entity);
             if (!marked && mode == UnitHighlightMode.SelectedOnly) continue;
             float top = PresentationBounds.ResolveLocalHalfExtents(instance).Y;
@@ -47,7 +54,6 @@ internal sealed class InfantryMarkers
             if (!anchor.IsVisible) continue;
             Vector2 screen = anchor.Position - new Vector2(0, half + 6 * scale);
             if (screen.X - half < clip.X || screen.X + half > clip.Right || screen.Y - half < clip.Y || screen.Y + half > clip.Bottom) continue;
-            bool enemy = instance.Selectable.Owner != player;
             int covered = Covering(screen, enemy, spacing);
             if (covered >= 0)
             {

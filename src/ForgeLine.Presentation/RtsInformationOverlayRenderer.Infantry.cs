@@ -13,8 +13,8 @@ public sealed partial class RtsInformationOverlayRenderer
         in GameplayHudLayout layout, int width, int height)
     {
         LastInfantryMarkers = 0;
-        float strength = InfantryMarkers.Strength(camera);
-        if (strength <= 0 || snapshot.PlayerExperience is not { IsMatchComplete: false } experience ||
+        float ownStrength = InfantryMarkers.Strength(camera, enemy: false), enemyStrength = InfantryMarkers.Strength(camera, enemy: true);
+        if (enemyStrength <= 0 || snapshot.PlayerExperience is not { IsMatchComplete: false } experience ||
             experience.Tick != snapshot.Tick) return;
         _infantrySelection.Clear();
         if (view.SelectedEntities is { } selected)
@@ -31,6 +31,7 @@ public sealed partial class RtsInformationOverlayRenderer
             float x = marker.Screen.X - size * .5f, y = marker.Screen.Y - size * .5f;
             if (minimap.Intersects(new(x, y, size, size))) continue;
             LastInfantryMarkers++;
+            float strength = marker.Enemy ? enemyStrength : ownStrength;
             Vector4 frame = marker.Selected ? RtsSelectionVisualStyle.Selected :
                 _displaySettings.TeamColor(marker.Enemy, marker.Enemy ? UnitHighlights.Enemy : UnitHighlights.Friendly);
             frame.W *= strength;
