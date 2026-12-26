@@ -20,10 +20,10 @@ internal static class BattleReferenceScene
 {
     private const int Version = 1;
     /// <summary>Lets smoke and fire reach their full size before the picture is taken.</summary>
-    private const ulong BurnTicks = 160;
-    /// <summary>Long enough for both sides to see each other.</summary>
-    private const ulong SightTicks = 3;
-    private const int MaximumMoves = 4;
+    private const ulong BurnTicks = 140;
+    /// <summary>Long enough for both sides to find each other.</summary>
+    private const ulong SightTicks = 20;
+    private const int MaximumWaitTicks = 40, MaximumMoves = 6;
     private const float MinimumStartDistanceMeters = 350;
     private static readonly PlayerId Player = new(1), Opponent = new(2);
     private static readonly JsonSerializerOptions JsonOptions = new() { IncludeFields = true };
@@ -100,23 +100,23 @@ internal static class BattleReferenceScene
             entities.AddComponent(entity, new UnitWreckPresentationIdentity(definition.Id, new(1)));
         }
         var vehicles = new List<Vector3>();
-        var opponents = new List<EntityId>();
+        var opponents = new List<(EntityId Entity, UnitId Unit)>();
         for (int i = 0; i < plan.Vehicles; i++) vehicles.Add(Unit(Vehicles[i / 2 % Vehicles.Length], i, 6));
         for (int i = 0; i < plan.Squads; i++) Unit(i % 8 < 6 ? UnitIds.RifleSquad : UnitIds.CombatEngineer, i, 3.2f);
-        PresentationSnapshot snapshot = Observe();
-        // A fold of the ground can hide an opponent. It moves until the whole battle is in the picture.
-        for (int round = 0; round < MaximumMoves; round++)
+        PresentationSnapshot snapshot = Observe(SightTicks);
+        // Sensors check only a few targets per tick, so in a crowd single opponents drop out for a moment.
+        for (int wait = 0; wait < MaximumWaitTicks && Hidden().Length > 0; wait++) snapshot = Observe(1);
+        // A fold of the ground can hide an opponent for good. It gets another place.
+        for (int round = 0; round < MaximumMoves && Hidden() is { Length: > 0 } hidden; round++)
         {
-            HashSet<EntityId> seen = [.. snapshot.Instances.ToArray().Select(instance => instance.Entity)];
-            EntityId[] hidden = [.. opponents.Where(entity => !seen.Contains(entity))];
-            if (hidden.Length == 0) break;
-            foreach (EntityId entity in hidden)
+            foreach (var item in hidden)
             {
-                WorldTransform old = entities.GetComponent<WorldTransform>(entity);
-                float offset = old.Position.Y - ground.Height(new(old.Position.X, old.Position.Z)).Y;
-                entities.SetComponent(entity, old with { Position = ground.Scatter(false, plan.Width, plan.Depth, 6) + Vector3.UnitY * offset });
+                opponents.Remove(item);
+                entities.DestroyEntity(item.Entity);
+                Unit(item.Unit, 1, 3.2f);
             }
-            snapshot = Observe();
+            snapshot = Observe(1);
+            for (int wait = 0; wait < MaximumWaitTicks && Hidden().Length > 0; wait++) snapshot = Observe(1);
         }
 
         // The number of effects is part of the scene. Effects of the match itself would change it.
@@ -157,16 +157,24 @@ internal static class BattleReferenceScene
             EntityId entity = match.UnitFactory.Create(definition, position, own ? Player : Opponent);
             entities.SetComponent(entity, entities.GetComponent<WorldTransform>(entity) with { Rotation = ground.Facing(own, .5f) });
             // Nobody falls while the picture is set up. The shots in it are effects.
-            if (entities.HasComponent<FirePolicyState>(entity)) entities.SetComponent(entity, new FirePolicyState(FirePolicy.HoldFire));
-            if (!own) opponents.Add(entity);
+            var policy = new FirePolicyState(FirePolicy.HoldFire);
+            if (entities.HasComponent<FirePolicyState>(entity)) entities.SetComponent(entity, policy);
+            else entities.AddComponent(entity, policy);
+            if (!own) opponents.Add((entity, id));
             return position;
         }
 
-        PresentationSnapshot Observe()
+        PresentationSnapshot Observe(ulong ticks)
         {
-            match.Simulation.RunTicks(SightTicks);
+            match.Simulation.RunTicks(ticks);
             return snapshots.TryReadLatest(out PresentationSnapshot? latest)
                 ? latest : throw new InvalidOperationException("The battle published no snapshot.");
+        }
+
+        (EntityId Entity, UnitId Unit)[] Hidden()
+        {
+            HashSet<EntityId> seen = [.. snapshot.Instances.ToArray().Select(instance => instance.Entity)];
+            return [.. opponents.Where(item => !seen.Contains(item.Entity))];
         }
     }
 
@@ -271,7 +279,7 @@ internal static class BattleReferenceScene
             return true;
         }
 
-        internal Vector3 Height(Vector2 point) => _match.Terrain.TrySampleHeight(point.X, point.Y, out float height)
+        private Vector3 Height(Vector2 point) => _match.Terrain.TrySampleHeight(point.X, point.Y, out float height)
             ? new(point.X, height, point.Y) : throw new InvalidOperationException("The battle lies outside the terrain.");
 
         private float Next()
