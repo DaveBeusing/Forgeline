@@ -237,6 +237,23 @@ Pipelines that declare pixel textures receive centralized static samplers: `s0` 
 
 ## Shader Compilation
 
+Shaders are `.hlsl` files in the `Shaders` folders of `ForgeLine.Graphics` and `ForgeLine.Presentation`. Files ending in `.hlsli` are shared parts. Both kinds are embedded in the assembly, and `GraphicsShaderText` puts an included file in the place of its `#include` line. Each file may be included once per shader.
+
+`PipelineCatalog` lists every pipeline of the game for every combination of quality settings. Two things use it:
+
+- **The build.** `tools/ForgeLine.ShaderCompiler` compiles all shaders of the catalog into `shaders/forgeline.shaders` next to the game. This runs in every build on Windows except debug builds. A shader that does not compile fails the build. The game finds a shader by the hash of its source text and compiler arguments, so an outdated package can never deliver a wrong one.
+- **Loading.** The game creates all pipelines of the chosen quality on several threads before the match (`IGraphicsDevice.PreparePipelines`). A renderer that creates a pipeline later takes the prepared one.
+
+Without a package, as in debug builds, the game compiles its shaders at the start. Cloud cover and wetness (`FORGELINE_CLOUD_COVER`, `FORGELINE_WORLD_WETNESS`) are free numbers written into the shader. Shaders for them are not in the package. They are compiled when the match loads, and the log names them with `[graphics:shader-compiled]`.
+
+A new pipeline needs an entry in `PipelineCatalog`. Tests fail when it is missing.
+
+### Stored pipelines
+
+The driver translates every shader again for its hardware. The game keeps the result in `%LOCALAPPDATA%\FORGELINE\Cache\Pipelines`. A file belongs to one adapter, driver version and shader package. Another driver starts a new file, a damaged file is replaced, and the four newest are kept. The folder can be deleted at any time. The log line `[graphics:pipelines-prepared]` shows how many pipelines were prepared, how many of them were stored and how long it took. Captures and measurements do not use the folder.
+
+### Compiler
+
 `DxcShaderCompiler` is the repository-standard HLSL compiler path.
 
 The current foundation:

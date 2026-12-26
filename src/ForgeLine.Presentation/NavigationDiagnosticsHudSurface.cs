@@ -52,7 +52,7 @@ internal sealed class NavigationDiagnosticsHudSurface : IGameplayHudSurface
 
     private void Background(IGraphicsCommandContext context, HudRect rect)
     {
-        _pipeline ??= HudOverlayPrimitives.CreatePipeline(_graphics, alphaBlendEnabled: true);
+        _pipeline ??= FlatColorPipeline.Create(_graphics);
         ArgumentOutOfRangeException.ThrowIfNegative(context.FrameIndex);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(context.FrameIndex, 3);
         if (!_buffers.TryGetValue(context.FrameIndex, out var buffer))

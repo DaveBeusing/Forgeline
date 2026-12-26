@@ -2,7 +2,7 @@ using ForgeLine.Graphics.RenderContracts;
 
 namespace ForgeLine.Graphics;
 
-public interface IGraphicsDevice : IDisposable
+public interface IGraphicsDevice : IGraphicsPipelineFactory, IDisposable
 {
     bool IsRecording => false;
     bool SupportsUiText => false;
@@ -19,13 +19,11 @@ public interface IGraphicsDevice : IDisposable
     }
     bool SupportsParticleRendering => false;
     void ConfigureParticleDepth(bool enabled) { if (enabled) throw new NotSupportedException("Depth-aware particles are unsupported."); }
-    GraphicsAtmosphereSettings Atmosphere => GraphicsAtmosphereSettings.Default;
     void ConfigureAtmosphere(GraphicsAtmosphereSettings settings)
     {
         settings.Validate();
         if (settings.Enabled) throw new NotSupportedException("Atmospheric depth composition is unsupported by this graphics device.");
     }
-    GraphicsDirectionalShadowSettings DirectionalShadows => default;
     void ConfigureDirectionalShadows(GraphicsDirectionalShadowSettings settings)
     {
         settings.Validate();
@@ -33,7 +31,6 @@ public interface IGraphicsDevice : IDisposable
     }
     // Local lights also need directional shadows to be configured first.
     bool SupportsLocalLights => false;
-    GraphicsLocalLightSettings LocalLights => default;
     void ConfigureLocalLights(GraphicsLocalLightSettings settings)
     {
         settings.Validate();
@@ -45,7 +42,6 @@ public interface IGraphicsDevice : IDisposable
     // the wrapper immediately; native release follows its final GPU use.
     GraphicsDiagnostics Diagnostics { get; }
 
-    GraphicsSceneOutputSettings SceneOutput => new(false, 1, true);
 
     void ConfigureSceneOutput(GraphicsSceneOutputSettings settings)
     {
@@ -57,7 +53,11 @@ public interface IGraphicsDevice : IDisposable
     // Advances only after a non-occluded successful swap-chain presentation.
     ulong PresentedFrameCount => Diagnostics.Surface.PresentedFrameCount;
 
-    IGraphicsPipeline CreateGraphicsPipeline(GraphicsPipelineDescription description);
+    /// <summary>
+    /// Starts to create pipelines on other threads. Creating one of them later takes the prepared one. A device that
+    /// cannot prepare ignores the call.
+    /// </summary>
+    void PreparePipelines(IReadOnlyList<GraphicsPipelineDescription> descriptions) { }
 
     IGraphicsBuffer CreateBuffer(GraphicsBufferDescription description);
 

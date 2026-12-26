@@ -111,13 +111,10 @@ public sealed class FrontendMenuBackground : IDisposable
         buffer.SetData<Vertex>(_vertices); context.SetPipeline(_pipeline!); context.SetPixelTexture(0, _texture);
         context.SetVertexBuffer(buffer, 16); context.Draw(6);
     }
-    private static IGraphicsPipeline CreatePipeline(IGraphicsDevice graphics)
+    internal static IGraphicsPipeline CreatePipeline(IGraphicsPipelineFactory graphics)
     {
-        const string vs = "struct V{float2 P:POSITION;float2 UV:TEXCOORD0;};struct O{float4 P:SV_Position;float2 UV:TEXCOORD0;};O VSMain(V v){O o;o.P=float4(v.P,0,1);o.UV=v.UV;return o;}";
-        const string ps = "Texture2D Image:register(t0);SamplerState LinearClamp:register(s1);struct I{float4 P:SV_Position;float2 UV:TEXCOORD0;};float4 PSMain(I i):SV_Target0{float3 c=Image.Sample(LinearClamp,i.UV).rgb;float edge=smoothstep(0,.2,i.UV.y)*smoothstep(0,.12,1-i.UV.y);return float4(c*lerp(.18,.94,edge),1);}";
-        var compiler = new DxcShaderCompiler();
-        return graphics.CreateGraphicsPipeline(new(compiler.Compile(vs, GraphicsShaderStage.Vertex, "VSMain", "MenuImageVertex.hlsl"),
-            compiler.Compile(ps, GraphicsShaderStage.Pixel, "PSMain", "MenuImagePixel.hlsl"))
+        return graphics.CreateGraphicsPipeline(new(PresentationShaders.Vertex("MenuImage.vs.hlsl", "MenuImageVertex.hlsl"),
+            PresentationShaders.Pixel("MenuImage.ps.hlsl", "MenuImagePixel.hlsl"))
         { VertexElements = [new("POSITION",0,GraphicsVertexElementFormat.Float2,0), new("TEXCOORD",0,GraphicsVertexElementFormat.Float2,8)],
             PixelTextureCount = 1, DepthEnabled = false, CullMode = GraphicsCullMode.None });
     }

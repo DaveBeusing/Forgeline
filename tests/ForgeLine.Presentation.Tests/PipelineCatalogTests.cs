@@ -1,0 +1,81 @@
+using System.Text.RegularExpressions;
+using ForgeLine.Graphics;
+using Xunit;
+
+namespace ForgeLine.Presentation.Tests;
+
+public sealed class PipelineCatalogTests
+{
+    private static readonly Lazy<IReadOnlyList<GraphicsPipelineDescription>[]> All = new(() =>
+        [.. PipelineCatalog.DescribeAll().Select(static describe => describe())]);
+
+    [Fact]
+    public void EveryShaderFileBelongsToAPipelineOfTheCatalog()
+    {
+        string[] used = [.. All.Value.SelectMany(static pipelines => pipelines)
+            .SelectMany(static pipeline => new[] { pipeline.VertexShader.SourceName, pipeline.PixelShader.SourceName }).Distinct()];
+        string source = string.Concat(SourceFiles().Select(File.ReadAllText));
+        foreach (System.Reflection.Assembly assembly in (System.Reflection.Assembly[])[typeof(PipelineCatalog).Assembly, typeof(GraphicsShaders).Assembly])
+        foreach (string file in assembly.GetManifestResourceNames().Where(static name => name.StartsWith("Shaders/", StringComparison.Ordinal) && name.EndsWith(".hlsl", StringComparison.Ordinal))
+            .Select(static name => name["Shaders/".Length..]))
+        {
+            // Material spheres are only for inspection.
+            if (file.StartsWith("MaterialReference", StringComparison.Ordinal) || file.StartsWith("SceneComposite", StringComparison.Ordinal)) continue;
+            Match use = Regex.Match(source, $"\"{Regex.Escape(file)}\"[^\"]*\"(?<name>\\w+\\.hlsl)\"|\"{Regex.Escape(file)}\"[^\"]*\"\\w+\", \"(?<name>\\w+\\.hlsl)\"");
+            Assert.True(use.Success, $"{file} is not used.");
+            Assert.True(used.Contains(use.Groups["name"].Value), $"{file} is missing from PipelineCatalog.");
+        }
+        Assert.Contains("SceneCompositePixel.hlsl", used);
+    }
+
+    [Fact]
+    public void EveryPlaceThatCreatesAPipelineIsKnown()
+    {
+        // A new place needs an entry in PipelineCatalog. Otherwise its shaders are compiled while someone plays.
+        string[] known =
+        [
+            "DebugDrawRenderer.cs", "DecalMaterialPipeline.cs", "DirectionalShadowCasterPipeline.cs", "FlatColorPipeline.cs",
+            "FrontendMenuBackground.cs", "GpuParticleRenderer.cs", "InstanceMaterialPipeline.cs", "MaterialReferenceRenderer.cs",
+            "SceneCompositeShader.cs", "SightPreviewRenderer.cs", "StudioVideoPipeline.cs", "TerrainMaterialPipeline.cs",
+            "UiSkinBatch.cs", "UiTextBatch.cs", "UnitHighlightPipeline.cs"
+        ];
+        string[] found = [.. SourceFiles().Where(static path => Regex.IsMatch(File.ReadAllText(path), @"\bgraphics\s*\.CreateGraphicsPipeline\(") &&
+            !Path.GetFileName(path).Contains("Capture", StringComparison.Ordinal)).Select(static path => Path.GetFileName(path)!).Order(StringComparer.Ordinal)];
+        Assert.Equal(known, found);
+        // Compiling elsewhere would bypass the package.
+        Assert.Empty(SourceFiles().Where(static path => File.ReadAllText(path).Contains("new DxcShaderCompiler()", StringComparison.Ordinal))
+            .Select(Path.GetFileName).Except(["GraphicsShaders.cs"]));
+    }
+
+    [Theory]
+    [InlineData(RenderQuality.Low)]
+    [InlineData(RenderQuality.Medium)]
+    [InlineData(RenderQuality.High)]
+    [InlineData(RenderQuality.Ultra)]
+    public void ThePresetsOnlyUseShadersOfTheCatalog(RenderQuality quality)
+    {
+        var packaged = All.Value.SelectMany(static pipelines => pipelines)
+            .SelectMany(static pipeline => new[] { pipeline.VertexShader, pipeline.PixelShader }).Select(Hash).ToHashSet();
+        RenderQualityProfile profile = new RenderQualitySettings { Quality = quality }.Resolve(true, false, 2560, 1440, 3);
+        var device = new GraphicsPipelineRecorder(new(profile.LinearScene, 1.4f, true, profile.ResolutionScale),
+            GraphicsAtmosphereSettings.Default with { Quality = profile.Atmosphere, Density = 0.002f }, profile.Shadows, profile.LocalLights);
+        SceneCompositeShader.CreatePipeline(device);
+        IReadOnlyList<GraphicsPipelineDescription> match = PipelineCatalog.Describe(device, profile.TerrainDetail, new() { Daylight = .3f });
+        Assert.All(match.Concat(device.Descriptions), pipeline =>
+        {
+            Assert.Contains(Hash(pipeline.VertexShader), packaged);
+            Assert.Contains(Hash(pipeline.PixelShader), packaged);
+        });
+
+        static string Hash(GraphicsShaderBytecode shader) => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(shader.Data.Span));
+    }
+
+    private static IEnumerable<string> SourceFiles()
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!File.Exists(Path.Combine(directory!.FullName, "ForgeLine.sln"))) directory = directory.Parent;
+        return ((string[])["ForgeLine.Graphics", "ForgeLine.Presentation", "ForgeLine.Client"])
+            .SelectMany(project => Directory.EnumerateFiles(Path.Combine(directory.FullName, "src", project), "*.cs", SearchOption.AllDirectories))
+            .Where(static path => !path.Replace('\\', '/').Contains("/obj/", StringComparison.Ordinal) && !path.Replace('\\', '/').Contains("/bin/", StringComparison.Ordinal));
+    }
+}
