@@ -42,6 +42,8 @@ internal sealed class ChunkDecorationRenderer(SimpleInstanceRenderer renderer) :
             UploadBytes = renderer.SubmissionMetrics.UploadBytes,
             InstanceBufferBytes = renderer.ResidentInstanceBufferBytes, SharedAssets = renderer.MaterialDiagnostics };
     }
+    internal void RenderMotion(IGraphicsCommandContext context, in GraphicsMotionCamera camera) => renderer.RenderMotion(context, camera);
+    internal void SkipMotion() => renderer.SkipMotion();
     internal void RenderShadow(IGraphicsCommandContext context, RtsCamera camera, RenderWorld source,
         GraphicsDirectionalShadowFrame frame, int casters, int draws, double? seconds)
     {

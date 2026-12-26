@@ -207,7 +207,7 @@ public sealed class TemporalAntialiasingTests
                 context.SetVertexConstants([left, -.3f, left + .2f, .3f, 0, 0, DepthAt(BlockDistance), 0, .9f, .1f, .05f, 0]);
                 Quad(context);
             }
-            if (context.BeginMotionPass())
+            if (context.BeginMotionPass() is not null)
             {
                 if (block is { } moved)
                 {

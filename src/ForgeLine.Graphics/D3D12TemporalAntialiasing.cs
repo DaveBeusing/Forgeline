@@ -49,15 +49,15 @@ internal sealed partial class D3D12GraphicsDevice
     private void SetWorldViewport() => _commandList.RSSetViewport(_worldShift.X, _worldShift.Y, WorldWidth, WorldHeight);
 
     /// <summary>Lets renderers write how far their moving objects went on the screen.</summary>
-    internal bool BeginMotionPass()
+    internal GraphicsMotionCamera? BeginMotionPass()
     {
         ValidateRecording();
-        if (_temporalView is null || _earlierTemporalView is null) return false;
+        if (_temporalView is not { } view || _earlierTemporalView is not { } earlier) return null;
         if (_shadowRecording || _motionRecording || _motionRecorded || _particleRecorded || _passState.Current != GraphicsFramePass.World)
             throw new InvalidOperationException("Motion follows the opaque world and comes before particles.");
         OpenMotion();
         _motionRecording = true;
-        return true;
+        return new(view.ViewProjection, earlier.ViewProjection);
     }
 
     internal void EndMotionPass()

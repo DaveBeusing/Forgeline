@@ -83,6 +83,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         {
             _pipeline = InstanceMaterialPipeline.CreatePipeline(graphics, appearance);
             if (graphics.DirectionalShadows.Enabled) _shadowPipeline = DirectionalShadowCasterPipeline.Create(graphics, true);
+            if (graphics.TemporalAntialiasing) _motionPipeline = InstanceMotionPipeline.Create(graphics);
             if (unitHighlights)
             {
                 _silhouettePipeline = UnitHighlightPipeline.Create(graphics, hiddenOnly: true);
@@ -163,6 +164,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
             _shadowPipeline?.Dispose();
             _silhouettePipeline?.Dispose();
             _outlinePipeline?.Dispose();
+            _motionPipeline?.Dispose();
             throw;
         }
     }
@@ -334,6 +336,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         _shadowPipeline?.Dispose();
         _silhouettePipeline?.Dispose();
         _outlinePipeline?.Dispose();
+        ReleaseMotion();
         _disposed = true;
     }
 

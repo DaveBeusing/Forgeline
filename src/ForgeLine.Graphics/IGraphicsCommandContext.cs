@@ -10,9 +10,9 @@ public interface IGraphicsCommandContext
     void SetTemporalView(GraphicsTemporalView view) => throw new NotSupportedException();
     /// <summary>
     /// Between these calls renderers draw their moving objects again and write how far each point went on the screen, in
-    /// shares of the picture. Returns false if there is no earlier picture to compare with.
+    /// shares of the picture. Returns null if there is no earlier picture to compare with.
     /// </summary>
-    bool BeginMotionPass() => false;
+    GraphicsMotionCamera? BeginMotionPass() => null;
     void EndMotionPass() => throw new NotSupportedException();
     void SetAmbientOcclusionView(GraphicsAmbientOcclusionView view) => throw new NotSupportedException();
     int Width { get; }

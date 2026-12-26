@@ -62,12 +62,12 @@ internal sealed partial class D3D12GraphicsCommandContext : IGraphicsCommandCont
     }
 
     public void SetTemporalView(GraphicsTemporalView view) { ValidateRecording(); _owner.SetTemporalView(view); }
-    public bool BeginMotionPass()
+    public GraphicsMotionCamera? BeginMotionPass()
     {
         ValidateRecording();
-        if (!_owner.BeginMotionPass()) return false;
-        InvalidatePipelineBindings();
-        return true;
+        GraphicsMotionCamera? camera = _owner.BeginMotionPass();
+        if (camera.HasValue) InvalidatePipelineBindings();
+        return camera;
     }
     public void EndMotionPass() { ValidateRecording(); _owner.EndMotionPass(); InvalidatePipelineBindings(); }
 

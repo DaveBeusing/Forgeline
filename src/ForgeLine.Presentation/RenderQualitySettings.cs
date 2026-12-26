@@ -92,6 +92,7 @@ public readonly record struct RenderQualitySettings
             var occlusion = input.AmbientOcclusion ?? (AmbientOcclusionQuality)tier;
             if (limited) occlusion = (AmbientOcclusionQuality)Math.Min((int)occlusion, tier);
             if (software || !linear || !occlusionSupported) occlusion = AmbientOcclusionQuality.Disabled;
+            // A capped preset falls back to the best mode that works on a single picture.
             if (limited)
             {
                 aa = (AntialiasingMode)Math.Min((int)aa, selected == RenderQuality.Low ? 0 : selected == RenderQuality.Medium ? 1 : 2);

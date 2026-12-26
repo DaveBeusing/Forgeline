@@ -74,4 +74,7 @@ public readonly record struct GraphicsTemporalView(Matrix4x4 ViewProjection, Vec
     }
 }
 
+/// <summary>The cameras of this picture and of the one before.</summary>
+public readonly record struct GraphicsMotionCamera(Matrix4x4 ViewProjection, Matrix4x4 EarlierViewProjection);
+
 public readonly record struct GraphicsTemporalDiagnostics(bool Enabled, bool Applied, int BlendedFrames, long Resets, long TargetBytes);

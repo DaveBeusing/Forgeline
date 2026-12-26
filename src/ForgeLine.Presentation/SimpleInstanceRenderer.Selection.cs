@@ -30,6 +30,9 @@ public sealed partial class SimpleInstanceRenderer
     private readonly List<PartGroup> _partGroups = [];
     private readonly Dictionary<PartGroupKey, int> _partGroupLookup = [];
     private readonly List<SelectedLod> _selectedLods = [];
+    // The object whose parts are being added, and how a plant stood in the last picture.
+    private (EntityId Entity, uint Identity) _partEntity;
+    private Matrix4x4? _partSway;
 
     private readonly Dictionary<string, int> _passMeshes = new(StringComparer.Ordinal);
     private readonly List<SelectedMesh> _passMeshEntries = [];
@@ -252,24 +255,38 @@ public sealed partial class SimpleInstanceRenderer
         Vector4 color = ResolveColor(instance, look.Material >= 0 ? MaterialOf(look.Material).BaseColorFactor : null);
         if (decal) color.W *= Math.Clamp(instance.DecalFeature.Opacity, 0, .65f);
         Matrix4x4 transform = baseTransform;
+        bool moves = _motionPipeline is not null && (views & frame.MainViews) != 0 && !decal && instance.Entity.IsValid &&
+            (unit || instance.BuildingFeature.IsSpecified || instance.MechanicalPose.IsSpecified);
+        Matrix4x4? swayed = null;
         if (input.PresentationSeconds is { } seconds && VegetationVisualMotion.Applies(instance))
         {
             transform = VegetationVisualMotion.Transform(instance, diameter, seconds);
+            if (_motionPipeline is not null && (views & frame.MainViews) != 0 && _motionSeconds is { } earlier)
+                swayed = VegetationVisualMotion.Transform(instance, diameter, earlier);
             if (diameter > 18)
                 for (int view = 0; view < _viewCount; view++) if ((views & 1 << view) != 0) _views[view].AnimatedVegetation++;
         }
-        if (sceneryScale < 1) transform = Matrix4x4.CreateScale(sceneryScale) * transform;
+        if (sceneryScale < 1)
+        {
+            transform = Matrix4x4.CreateScale(sceneryScale) * transform;
+            swayed = swayed is { } plant ? Matrix4x4.CreateScale(sceneryScale) * plant : null;
+        }
         if (instance.Decoration.IsSpecified)
         {
-            transform = DecorationNormalization(instance.Decoration, look.Mesh >= 0 ? _passMeshEntries[look.Mesh].Id : default) * transform;
+            Matrix4x4 normalization = DecorationNormalization(instance.Decoration, look.Mesh >= 0 ? _passMeshEntries[look.Mesh].Id : default);
+            transform = normalization * transform;
+            if (swayed is { } plant) swayed = normalization * plant;
             color *= new Vector4(instance.Decoration.Tint, instance.Decoration.Tint, instance.Decoration.Tint, 1);
         }
         bool infrastructure = instance.InfrastructureFeature.IsSpecified;
         if (infrastructure) transform = InfrastructurePresentationCatalog.AdjustWorldTransform(instance.InfrastructureFeature, transform);
 
         float motion = MechanicalDetailWeight(diameter, look.Building ? 150 : 90, _lodDiameterScale);
+        _partEntity = (instance.Entity, instance.DebugIdentity);
+        _partSway = swayed;
         var part = new PartSource
         {
+            Moves = moves || swayed.HasValue && swayed.Value != transform,
             Root = rootIndex, Views = (byte)views, Foreground = unit || effect,
             Decal = textured && (decal || instance.WorldFeature.Kind == WorldPresentationKind.Decal),
             Material = textured ? look.Material : -1, Color = color, Motion = motion, Diameter = diameter,
@@ -439,7 +456,10 @@ public sealed partial class SimpleInstanceRenderer
         if (!known) { group = _partGroups.Count; _partGroups.Add(CreateGroup(mesh, geometryPart, source)); }
         bool skinned = source.SkinDetail >= 0 && mesh >= 0 && MeshOf(mesh).Skin is not null;
         _selectedParts.Add(new() { Root = source.Root, Group = group, Views = source.Views, Foreground = source.Foreground, Diameter = source.Diameter,
-            SkinDetail = skinned ? source.SkinDetail : -1 });
+            SkinDetail = skinned ? source.SkinDetail : -1, Moving = source.Moves ? _movingParts.Count : -1 });
+        if (source.Moves)
+            _movingParts.Add(new(new(_partEntity.Entity, _partEntity.Identity, mesh >= 0 ? _passMeshEntries[mesh].Id : default, geometryPart),
+                _partSway.HasValue, _partSway ?? default));
         _partData.Add(CreateInstanceRenderData(transform, source.Color, source.Material >= 0,
             source.Material >= 0 ? MaterialOf(source.Material) : default, source.Light));
     }
@@ -535,6 +555,7 @@ public sealed partial class SimpleInstanceRenderer
     {
         // The payload is returned before a new frame uses it, so one huge frame does not keep its memory.
         if (_selectedParts.Capacity > MaximumRetainedScratchInstances) { _selectedParts.Release(); _partData.Release(); }
+        _movingParts.Clear();
         _selectedParts.Clear(); _partData.Clear(); _partGroups.Clear(); _partGroupLookup.Clear(); _selectedLods.Clear();
         _passMeshNames.Clear(); _passMaterialNames.Clear();
         _passMeshes.Clear(); _passMeshEntries.Clear(); _passMeshIds.Clear();
@@ -591,7 +612,7 @@ public sealed partial class SimpleInstanceRenderer
     {
         internal int Root, Material;
         internal byte Views;
-        internal bool Foreground, Decal;
+        internal bool Foreground, Decal, Moves;
         internal float Light, Motion, SkinDetail, Diameter;
         internal Vector4 Color;
     }
@@ -600,6 +621,8 @@ public sealed partial class SimpleInstanceRenderer
     private struct SelectedPart
     {
         internal int Root, Group;
+        /// <summary>Position in the list of moving parts, or -1.</summary>
+        internal int Moving;
         internal byte Views;
         internal bool Foreground;
         internal float SkinDetail;
