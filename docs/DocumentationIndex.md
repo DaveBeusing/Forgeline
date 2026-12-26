@@ -515,6 +515,7 @@ This catalog links **all 411 Markdown documents** in the repository. Choose a to
 | [Scalability measurement boundary](adr/ScalabilityMeasurementBoundary.md) | Decision | `docs/adr/ScalabilityMeasurementBoundary.md` |
 | [Scene Lighting, Exposure, and Output Transfer](adr/SceneLightingExposureAndOutputTransfer.md) | Decision | `docs/adr/SceneLightingExposureAndOutputTransfer.md` |
 | [Session-local policy templates](adr/SessionLocalPolicyTemplates.md) | Decision | `docs/adr/SessionLocalPolicyTemplates.md` |
+| [Small snapshots and their changes](adr/SmallSnapshotsAndTheirChanges.md) | Decision | `docs/adr/SmallSnapshotsAndTheirChanges.md` |
 | [Stock draft freshness and contextual values](adr/StockDraftFreshnessAndContext.md) | Decision | `docs/adr/StockDraftFreshnessAndContext.md` |
 | [Strategic logistics capacity projection](adr/StrategicLogisticsCapacityProjection.md) | Decision | `docs/adr/StrategicLogisticsCapacityProjection.md` |
 | [Validated graphics quality and display preview](adr/ValidatedGraphicsQualityAndDisplayPreview.md) | Decision | `docs/adr/ValidatedGraphicsQualityAndDisplayPreview.md` |

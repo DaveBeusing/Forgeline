@@ -56,13 +56,13 @@ This boundary keeps render frequency independent from the fixed simulation rate 
 
 `SimulationCoordinator` executes the complete fixed-tick phase order first, including `SnapshotEvents`. Registered `ISimulationTickObserver` instances run only after those phases complete.
 
-`PresentationExtractor` is a presentation-owned observer. It reads ECS data at that controlled post-tick point and immediately copies render-relevant values into a new immutable snapshot.
+`PresentationExtractor` is a presentation-owned observer. It reads ECS data at that controlled post-tick point and immediately copies the render-relevant values that changed into a new immutable snapshot.
 
 Simulation owns the observer hook but has no dependency on `ForgeLine.Presentation`, `ForgeLine.Graphics`, Direct3D, or the Windows client.
 
 ## Snapshot Ownership
 
-`PresentationSnapshot` owns its copied `RenderInstance` array.
+`PresentationSnapshot` is complete and immutable. Its instances are stored as small cores in pages, and pages that did not change are shared with the snapshot before. `Changes` lists what is new, changed or removed since that snapshot. Whoever missed one reads the new snapshot in full. See [Small snapshots and their changes](adr/SmallSnapshotsAndTheirChanges.md).
 
 A snapshot contains:
 
