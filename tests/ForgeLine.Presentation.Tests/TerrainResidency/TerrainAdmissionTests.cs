@@ -15,7 +15,8 @@ public sealed class TerrainAdmissionTests
         using var renderer = new TerrainRenderer(device, FlatWorld(), residency: new(true, 25),
             preparation: new() { PrefetchEnabled = false });
         var context = new TerrainTestContext(); var camera = new RtsCamera();
-        var light = new GraphicsDirectionalShadowFrame(Matrix4x4.CreateLookAt(new(0, 1000, 0), Vector3.Zero, Vector3.UnitZ) *
+        // The light is almost level, so all ground can shade the picture.
+        var light = new GraphicsDirectionalShadowFrame(Matrix4x4.CreateLookAt(new(1000, 10, 0), Vector3.Zero, Vector3.UnitY) *
             Matrix4x4.CreateOrthographic(4096, 4096, 1, 5000), Vector3.Zero, 2048, 5000);
         int steps = 0;
         while (true)

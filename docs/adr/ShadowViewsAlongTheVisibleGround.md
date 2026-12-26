@@ -15,6 +15,7 @@ One shadow map covered a fixed square around the camera target. At 40 m a texel 
 - The last part of a view blends into the next one, so there is no visible line between them.
 - Medium and High compare 16 depths per pixel instead of 4. This gives soft edges without stairs.
 - An object that lies completely inside an earlier view is not drawn into later ones. An object smaller than 1.5 texels is left out as well, because its shadow would only flicker.
+- Terrain and scenery whose shadow cannot fall into the picture are not loaded for a view. The square of a view reaches far beyond the visible ground at its corners.
 - Limits for casters and draws apply to each view. If a limit is reached, the largest objects on screen go first.
 - Low keeps one view and four comparisons and is meant for weak graphics cards.
 
