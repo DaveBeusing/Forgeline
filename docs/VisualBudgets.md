@@ -2,11 +2,11 @@
 
 [Documentation](README.md) · [Complete catalog](DocumentationIndex.md)
 
-Three frozen battles show how a crowded battlefield looks and what it costs. Every change of the picture is compared and measured with them, under the same conditions.
+Three frozen battles and one large battle show how a crowded battlefield looks and what it costs. Every change of the picture is compared and measured with them, under the same conditions.
 
 ## The battles
 
-All three stand on the settled Central Divide map, so houses, streets, fields, trees and ground detail are the ones of a match. Both sides have equal numbers and face each other across a front in the middle of the picture. Nobody shoots while the picture is set up; muzzle flashes and explosions are placed effects.
+The three frozen battles stand on the settled Central Divide map, so houses, streets, fields, trees and ground detail are the ones of a match. Both sides have equal numbers and face each other across a front in the middle of the picture. Nobody shoots while the picture is set up; muzzle flashes and explosions are placed effects.
 
 | Scene | Place | Squads | Vehicles | Effects | Also |
 | --- | --- | ---: | ---: | ---: | --- |
@@ -34,6 +34,52 @@ It renders the three battles at all four distances in 1920 x 1080 with Medium qu
 - Without a graphics card: add `-Software -Displays 640x360`. These pictures show the content, but give no timing.
 
 See [Native visual reference evidence](VisualReferenceEvidence.md) for what a capture records.
+
+## The large battle
+
+`BattleTheatre` shows what the largest map costs. It stands on a generated map of 4,096 x 4,096 m with fixed seed 585, and five fronts are fought on it at the same time.
+
+| What | Per front | On the whole map |
+| --- | ---: | ---: |
+| Squads | 120 | 600 |
+| Vehicles | 80 | 400 |
+| Units, half of them on each side | 200 | 1,000 |
+| Buildings and belts | 300 | 1,500 |
+| Effects, half of them smoke and fire that keep burning | 60 | 300 |
+
+The industry belongs to the player, so all of it is visible, and it stands without producing. Every opposing unit is shown where it was last seen or where it stands, so the picture always contains both armies. `BattleTheatreTests` checks these numbers and that the same battle is built every time.
+
+```powershell
+pwsh ./build/Invoke-RtsReferenceQualification.ps1 -Battle -Theatre -OutputRoot artifacts/theatre
+```
+
+One command makes four recordings:
+
+- `bookmarks`: a front from 120, 420 and 1,000 m. Every picture is rendered twice and must not differ in a single pixel.
+- `map`: the whole map in one picture, also rendered twice.
+- `tour`: a camera path of 60 seconds that visits every front at 120 m and rises once to the whole map. It writes the times of 3,600 frames. `-Samples` changes that number.
+- `live.json`: the same armies fight. `-LiveSeconds` sets the length, 60 seconds by default. The report has p50, p95 and p99 of the simulation tick, the extraction, the frame on the processor, the graphics time and the managed allocations.
+
+The live run computes one tick and then three frames on the same thread. It shows what each part costs, not how smooth the picture is in a match, where the simulation has its own thread.
+
+### Targets
+
+On the reference machine, 95th percentile unless stated otherwise:
+
+| Value | Target | Measured |
+| --- | ---: | --- |
+| Frame interval, Medium at 1080p | 16.7 ms, p99 20 ms | open |
+| Render thread | 4 ms | open |
+| Graphics time | 11 ms | open |
+| Simulation tick | p99 40 ms | open |
+| Longest frame after the first one | 50 ms | open |
+| Video memory at Medium | 3 GB | open |
+
+The values on the reference machine are still open and are collected in [#623](https://github.com/davebeusing/forgeline/issues/623). A first run without a graphics card, on a shared server processor, gives no valid times for the table but shows where to look:
+
+- The simulation tick took a median of 632 ms while nothing else ran, 95 % stayed below 709 ms. That is far above the target even if the reference machine is several times faster. [#610](https://github.com/davebeusing/forgeline/issues/610) works on it.
+- The extraction for the picture took 23 ms, 95 % stayed below 29 ms.
+- A tick allocates about 14 MB of managed memory together with its extraction.
 
 ## Budget
 
