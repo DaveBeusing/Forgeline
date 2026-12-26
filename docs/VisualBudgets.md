@@ -39,9 +39,9 @@ See [Native visual reference evidence](VisualReferenceEvidence.md) for what a ca
 
 GPU time in `BattleVillage`, 1920 x 1080, Medium, 95th percentile, on the reference machine (NVIDIA RTX PRO 5000 Blackwell Laptop):
 
-| Pass | Budget | Measured, 0.1.580, 120 m |
+| Pass | Budget | Measured, 120 m |
 | --- | ---: | ---: |
-| Shadows | 2.0 ms | 1.8 to 2.0 ms |
+| Shadows | 2.0 ms | 0.8 to 1.3 ms |
 | Ambient occlusion | 1.0 ms | does not exist yet |
 | Anti-aliasing | 0.8 ms | not measured alone; the whole composition pass takes 0.3 to 0.4 ms |
 | Vegetation | 2.0 ms | not measured alone |
@@ -49,11 +49,11 @@ GPU time in `BattleVillage`, 1920 x 1080, Medium, 95th percentile, on the refere
 | Units and buildings | 2.0 ms | not measured alone |
 | Vegetation, terrain, units and buildings together | 5.5 ms | 2.2 to 2.8 ms |
 | Particles | 1.5 ms | 0.02 ms |
-| Everything together | 11 ms | 4.1 to 4.9 ms |
+| Everything together | 11 ms | 2.5 to 3.6 ms |
 
-The renderer times the world as one pass, so vegetation, terrain, units and buildings only have a common value.
+Shadows and the total are from 0.1.581, the other rows from 0.1.580. The renderer times the world as one pass, so vegetation, terrain, units and buildings only have a common value.
 
-## Baseline
+## Baseline of 0.1.580
 
 95th percentile of the GPU time of the whole frame in milliseconds, clear day, two independent runs:
 
@@ -67,3 +67,22 @@ The renderer times the world as one pass, so vegetation, terrain, units and buil
 - Measured with driver 32.0.15.9653, without vertical sync, 64 warmup frames, 512 frames per picture of which 257 to 512 returned a GPU time.
 - The GPU clock was not fixed. The median of the village at 120 m differs by 36 % between the runs (3.2 and 4.4 ms), so a change needs several runs before a small difference means anything.
 - All 12 pictures of the second run have exactly the same pixels as those of the first.
+
+## Shadows with several views
+
+The change is described in [Shadow views along the visible ground](adr/ShadowViewsAlongTheVisibleGround.md). Both versions were measured on the same day at 1920 x 1080 on a clear day. The values are the 95th percentile of the GPU time of the shadow pass in milliseconds, lowest to highest run. Medium has three runs before and two after, Low has one each.
+
+| Scene, distance | Medium before | Medium after | Low before | Low after | High after |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `BattleVillage`, 40 m | 0.9 to 1.5 | 2.0 to 2.9 | 1.4 | 1.3 | 1.9 |
+| `BattleVillage`, 120 m | 1.5 to 1.9 | 0.8 to 1.3 | 1.8 | 1.2 | 1.1 |
+| `BattleOpenField`, 40 m | 0.5 to 0.6 | 0.7 to 1.1 | 0.4 | 0.1 | 0.8 |
+| `BattleOpenField`, 120 m | 0.2 | 0.1 to 0.2 | 0.2 | 0.1 | 0.2 |
+| `BattleStress`, 40 m | 5.5 to 8.7 | 2.7 to 3.4 | 7.9 | 2.1 | 4.0 |
+| `BattleStress`, 120 m | 4.4 to 6.9 | 6.4 to 11.6 | 3.4 | 4.2 | 9.1 |
+
+- At 420 m and 1,000 m the pass takes at most 0.12 ms in every scene and preset.
+- The village at 40 m exceeds the budget in one of two runs. Its median is 1.2 to 1.8 ms.
+- The town at 120 m got more expensive, in Low as well. The median in Medium is 5.8 to 6.2 ms, compared with 4.1 to 6.3 ms before. The highest value after the change comes from one run with an outlier.
+- In Low, the town at 120 m still reaches the limit of 1,024 casters, so its smallest objects have no shadow there.
+- The GPU clock was not fixed.
