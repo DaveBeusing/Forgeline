@@ -67,6 +67,7 @@ internal sealed class ClientSettingsFrontendAdapter
                 UiSoundVolume = snapshot.FeedbackSettings.SoundVolume,
                 WorldAudio = snapshot.WorldAudio,
                 Tooltips = snapshot.Tooltips,
+                FramePresentation = snapshot.FramePresentation,
                 Notifications = snapshot.Notifications
             };
 
@@ -87,6 +88,6 @@ internal sealed class ClientSettingsFrontendAdapter
             settings.ShowOnboarding,
             settings.EdgeScrollEnabled,
             settings.CameraPanSpeedMultiplier,
-            settings.CameraBindings, settings.GameplayBindings, (FrontendRenderQuality)settings.RenderQuality.Quality, settings.CreateRenderQualitySettings(), settings.CreateUiFeedbackSettings()) { ZoomToPointerEnabled = settings.ZoomToPointerEnabled, CameraSmoothingEnabled = settings.CameraSmoothingEnabled, NormalSpeedOnCriticalAlert = settings.NormalSpeedOnCriticalAlert, WorldAudio = settings.WorldAudio, Tooltips = settings.Tooltips, TacticalDisplay = settings.TacticalDisplay, Notifications = settings.Notifications };
+            settings.CameraBindings, settings.GameplayBindings, (FrontendRenderQuality)settings.RenderQuality.Quality, settings.CreateRenderQualitySettings(), settings.CreateUiFeedbackSettings()) { ZoomToPointerEnabled = settings.ZoomToPointerEnabled, CameraSmoothingEnabled = settings.CameraSmoothingEnabled, NormalSpeedOnCriticalAlert = settings.NormalSpeedOnCriticalAlert, WorldAudio = settings.WorldAudio, Tooltips = settings.Tooltips, TacticalDisplay = settings.TacticalDisplay, Notifications = settings.Notifications, FramePresentation = settings.FramePresentation };
     }
 }

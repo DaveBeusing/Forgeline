@@ -89,4 +89,10 @@
   <data name="GrayscalePalette" xml:space="preserve"><value>GRAYSCALE</value></data>
   <data name="NotificationMode" xml:space="preserve"><value>NOTIFICATIONS</value></data>
   <data name="InformationalAlerts" xml:space="preserve"><value>INFORMATIONAL ALERTS</value></data>
+  <data name="VerticalSync" xml:space="preserve"><value>VERTICAL SYNC</value></data>
+  <data name="VerticalSyncHelp" xml:space="preserve"><value>On: every picture waits for the display, without tearing. Off: pictures appear at once. Displays with a variable refresh rate then follow the game.</value></data>
+  <data name="FrameLimit" xml:space="preserve"><value>FRAME LIMIT</value></data>
+  <data name="FrameLimitHelp" xml:space="preserve"><value>Highest number of pictures per second. 141, 162 and 237 suit displays with 144, 165 and 240 Hz and a variable refresh rate. Menus use at most 60, an inactive window 30.</value></data>
+  <data name="LowDelay" xml:space="preserve"><value>LOW DELAY</value></data>
+  <data name="LowDelayHelp" xml:space="preserve"><value>Mouse and camera react sooner. Large battles can lose frames per second.</value></data>
 </root>

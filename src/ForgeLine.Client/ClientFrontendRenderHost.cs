@@ -11,6 +11,7 @@ internal sealed class ClientFrontendRenderHost : IDisposable
     private readonly object _gate = new();
     private readonly GraphicsWindowTarget _target;
     private readonly StartupDiagnostics _startup;
+    private readonly Func<FramePresentationSettings>? _framePresentation;
     private readonly bool _asynchronousStartup;
     private ulong _presentedFrames;
     private readonly AutoResetEvent _signal = new(false);
@@ -37,8 +38,10 @@ internal sealed class ClientFrontendRenderHost : IDisposable
         in GraphicsWindowTarget target,
         StartupDiagnostics? startup = null,
         FrontendSurfaceView? initialSurface = null,
-        bool asynchronousStartup = false)
+        bool asynchronousStartup = false,
+        Func<FramePresentationSettings>? framePresentation = null)
     {
+        _framePresentation = framePresentation;
         _startup = startup ?? StartupDiagnostics.Disabled;
         target.Validate();
         _target = target;
@@ -233,6 +236,7 @@ internal sealed class ClientFrontendRenderHost : IDisposable
         StudioSplashVideoRenderer? videoRenderer = null;
         bool videoAttempted = false;
         bool menuPresented = false;
+        using var limiter = new FrameLimiter();
         var feedback = new UiInteractionFeedback();
         using var uiAudio = new WaveOutUiAudio();
         try
@@ -240,6 +244,12 @@ internal sealed class ClientFrontendRenderHost : IDisposable
             while (Volatile.Read(ref _stopping) == 0)
             {
                 _signal.WaitOne(TimeSpan.FromMilliseconds(16));
+                if (_framePresentation?.Invoke() is { } presentation)
+                {
+                    graphics.ConfigurePresentation(presentation.Graphics);
+                    limiter.Wait(FrameLimiter.Resolve(presentation.FrameLimit, menu: true, active: true));
+                    graphics.WaitForPresentation();
+                }
                 FrontendSurfaceView? view;
                 long sequence;
                 RuntimeAssetCatalog? menuAssets;

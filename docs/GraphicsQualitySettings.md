@@ -34,6 +34,18 @@ Schema 3 stores preferences in `%LOCALAPPDATA%\FORGELINE\settings.json`, outside
 
 Labels and descriptions live in `ForgeLine.UI/GraphicsSettingsText.resx`; the neutral resource is English and can be localized without changing the input model. The details view scrolls its supported rows, reuses bounded vertex buffers and explains when settings apply. [Native settings capture](qualification/graphics-settings.png) records the 1280×720 software-rendered UI, not an accepted art golden.
 
+### Vertical sync, frame limit and low delay
+
+These settings are stored under `framePresentation` in the settings file and apply at once, also during a match.
+
+| Setting | Values | Default |
+| --- | --- | --- |
+| Vertical sync | on, off | on |
+| Frame limit | off, 30, 60, 75, 90, 120, 141, 162, 237 | off |
+| Low delay | on, off | off |
+
+For a display with a variable refresh rate, switch vertical sync off and choose a limit just below its refresh rate: 141 for 144 Hz, 162 for 165 Hz, 237 for 240 Hz. Menus never use more than 60 frames per second and an inactive window never more than 30.
+
 ## Applying and reverting
 
 | Change | Application |
