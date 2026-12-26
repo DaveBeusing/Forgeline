@@ -20,6 +20,7 @@ param(
     [switch]$ContinueAfterMismatch,
     [ValidateSet(0,96,120,144,192)][uint]$RasterDpi = 0,
     [ValidateRange(0,360)][float]$YawDegrees = 45,
+    [ValidateRange(0,256)][int]$SequenceFrames = 0,
     [ValidateRange(0,120)][float]$InspectionDistanceMeters = 0,
     [Nullable[double]]$MechanicalSeconds = $null,
     [ValidateSet('Warm','RendererCold')][string]$RunProfile = 'Warm',
@@ -102,7 +103,7 @@ if ($Capture) {
         outputRoot = $referenceRoot; commit = $commit
         runtimeRoot = $(if ($RuntimeAssetRoot) { [IO.Path]::GetFullPath($RuntimeAssetRoot) } else { Join-Path $repositoryRoot 'assets/runtime' })
         daylight = $Daylights[0]; runProfile = $RunProfile; cameraPath = $CameraPath
-        driver = $drivers; software = [bool]$Software; warmups = $Warmups; samples = $Samples; repeatCaptures = $RepeatCaptures; continueAfterMismatch = [bool]$ContinueAfterMismatch; rasterDpi = $RasterDpi; yawDegrees = $YawDegrees; inspectionDistanceMeters = $InspectionDistanceMeters; mechanicalSeconds = $MechanicalSeconds
+        driver = $drivers; software = [bool]$Software; warmups = $Warmups; samples = $Samples; repeatCaptures = $RepeatCaptures; continueAfterMismatch = [bool]$ContinueAfterMismatch; rasterDpi = $RasterDpi; yawDegrees = $YawDegrees; inspectionDistanceMeters = $InspectionDistanceMeters; mechanicalSeconds = $MechanicalSeconds; sequenceFrames = $SequenceFrames
         scenes = $Scenes; profiles = $Profiles; zooms = $Zooms
         uiScenarios = $UiScenarios; uiScales = $UiScales; cinematicFrontend = [bool]$CinematicFrontend
         displays = @($Displays | ForEach-Object { $parts = $_.Split('x'); @{ width = [int]$parts[0]; height = [int]$parts[1] } })
@@ -132,7 +133,7 @@ if ($Capture) {
     & "$PSScriptRoot/Compare-VisualReferenceEvidence.ps1" -CurrentRoot $referenceRoot -BaselineRoot $BaselineRoot
     return
 }
-if ($StaticUploadFallback -ne 'Inherit' -or ($Daylights -join ',') -ne 'ClearDay' -or $null -ne $MechanicalSeconds -or $Software -or $BaselineRoot -or $RasterDpi -or $YawDegrees -ne 45 -or $InspectionDistanceMeters -ne 0 -or $RunProfile -ne 'Warm' -or $CameraPath -ne 'Fixed' -or $RuntimeAssetRoot -or $ClientPath -or $CinematicFrontend -or ($UiScenarios -join ',') -ne 'World' -or ($UiScales -join ',') -ne '1') { throw 'Capture options require explicit -Capture mode.' }
+if ($StaticUploadFallback -ne 'Inherit' -or ($Daylights -join ',') -ne 'ClearDay' -or $null -ne $MechanicalSeconds -or $Software -or $BaselineRoot -or $RasterDpi -or $YawDegrees -ne 45 -or $InspectionDistanceMeters -ne 0 -or $SequenceFrames -ne 0 -or $RunProfile -ne 'Warm' -or $CameraPath -ne 'Fixed' -or $RuntimeAssetRoot -or $ClientPath -or $CinematicFrontend -or ($UiScenarios -join ',') -ne 'World' -or ($UiScales -join ',') -ne '1') { throw 'Capture options require explicit -Capture mode.' }
 $displays = @(@(1920, 1080), @(2560, 1440), @(3840, 2160), @(3440, 1440))
 foreach ($display in $displays) {
     foreach ($zoom in @('CloseTactical', 'NormalGameplay', 'Strategic')) {

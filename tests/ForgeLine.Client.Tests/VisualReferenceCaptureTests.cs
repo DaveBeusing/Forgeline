@@ -11,6 +11,16 @@ namespace ForgeLine.Client.Tests;
 
 public sealed class VisualReferenceCaptureTests
 {
+    [Fact]
+    public void ASequenceNeedsAMovingCameraAndABoundedLength()
+    {
+        var request = new VisualReferenceCaptureRequest
+        { OutputRoot = "unused", RuntimeRoot = "unused", Commit = new('a', 40), CameraPath = ReferenceCameraPath.Sweep, SequenceFrames = 48 };
+        request.Validate();
+        Assert.Throws<ArgumentOutOfRangeException>(() => (request with { CameraPath = ReferenceCameraPath.Fixed }).Validate());
+        Assert.Throws<ArgumentOutOfRangeException>(() => (request with { SequenceFrames = 257 }).Validate());
+    }
+
     [Theory]
     [InlineData(VisualReferenceSceneKind.InfantryRifleSingle)]
     [InlineData(VisualReferenceSceneKind.InfantryRifleHundred)]

@@ -48,6 +48,9 @@ internal sealed record VisualReferenceCaptureRequest
     public float InspectionDistanceMeters { get; init; }
     public ReferenceRunProfile RunProfile { get; init; }
     public ReferenceCameraPath CameraPath { get; init; }
+    /// <summary>Pictures to save one after another along the camera path. They show flicker and trails that a single picture hides.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int SequenceFrames { get; init; }
     public UiReferenceScenario[] UiScenarios { get; init; } = [UiReferenceScenario.World];
     public float[] UiScales { get; init; } = [1];
     public bool CinematicFrontend { get; init; }
@@ -117,6 +120,7 @@ internal sealed record VisualReferenceCaptureRequest
             throw new ArgumentOutOfRangeException(nameof(MechanicalSeconds));
         if(OwnerObservationVersion is not (0 or 1) || OwnerCycleCapacity is < 1 or > 65536)throw new ArgumentOutOfRangeException(nameof(OwnerObservationVersion));
         if (Warmups is < 3 or > 4096 || Samples is < 8 or > 8192) throw new ArgumentOutOfRangeException(nameof(Samples));
+        if (SequenceFrames is < 0 or > 256 || SequenceFrames != 0 && CameraPath == ReferenceCameraPath.Fixed) throw new ArgumentOutOfRangeException(nameof(SequenceFrames));
         if (RepeatCaptures is < 2 or > 128) throw new ArgumentOutOfRangeException(nameof(RepeatCaptures));
         if (RasterDpi is not (0 or 96 or 120 or 144 or 192)) throw new ArgumentOutOfRangeException(nameof(RasterDpi));
         if (!float.IsFinite(InspectionDistanceMeters) || InspectionDistanceMeters != 0 && InspectionDistanceMeters is < 20 or > 120)
@@ -654,7 +658,7 @@ internal static class VisualReferenceCapture
                     worldInputInspector?.AfterSite(WorldInputSite.NativeFixedPoseRestore,true);
                     // Restore fixed pose and settle history only after the timed window.
                     if (request.CameraPath != ReferenceCameraPath.Fixed)
-                        for (int i = 0; i < 3; i++) RecordFrame();
+                        for (int i = 0; i < (graphics.TemporalAntialiasing ? 32 : 3); i++) RecordFrame();
                     if (measured.Surface.Width != display.Width || measured.Surface.Height != display.Height)
                         throw new InvalidOperationException("Actual native surface dimensions differ from the capture request.");
                     if (measured.Resources.TextureBindingFailureCount != 0 || meshes.MaterialDiagnostics.BindingFailureCount != 0 ||
@@ -726,6 +730,19 @@ internal static class VisualReferenceCapture
                             motionImages.Add(new { image = motionImage, imageSha256 = FileHash(Path.Combine(request.OutputRoot, motionImage)), camera = camera.CaptureState() });
                         }
                         camera.ApplyState(original);
+                        PrepareTerrain();
+                    }
+                    for (int step = 0; step < request.SequenceFrames; step++)
+                    {
+                        // The recorded frame advances the picture history, the captured one shows it.
+                        camera.ApplyState(ReferencePerformanceSamples.CameraPose(initialCamera, request.CameraPath, step, request.Samples));
+                        PrepareTerrain();
+                        RecordFrame();
+                        ReferenceCaptureImage.WritePng(Path.Combine(request.OutputRoot, $"{key}-sequence-{step:D3}.png"), display.Width, display.Height, CaptureFrame());
+                    }
+                    if (request.SequenceFrames > 0)
+                    {
+                        camera.ApplyState(initialCamera);
                         PrepareTerrain();
                     }
                     var text = frontend?.TextDiagnostics ?? hud.TextDiagnostics;
