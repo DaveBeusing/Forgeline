@@ -61,6 +61,16 @@ internal sealed partial class D3D12GraphicsCommandContext : IGraphicsCommandCont
         _owner.SetAtmosphereView(view);
     }
 
+    public void SetTemporalView(GraphicsTemporalView view) { ValidateRecording(); _owner.SetTemporalView(view); }
+    public bool BeginMotionPass()
+    {
+        ValidateRecording();
+        if (!_owner.BeginMotionPass()) return false;
+        InvalidatePipelineBindings();
+        return true;
+    }
+    public void EndMotionPass() { ValidateRecording(); _owner.EndMotionPass(); InvalidatePipelineBindings(); }
+
     public void SetAmbientOcclusionView(GraphicsAmbientOcclusionView view)
     {
         ValidateRecording();

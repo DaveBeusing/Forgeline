@@ -11,7 +11,7 @@ public readonly record struct RenderQualitySettings
     public RenderQuality Quality { get; init; } = RenderQuality.Medium;
     public GraphicsPostProcessingSettings ColorGrade { get; init; } = GraphicsPostProcessingSettings.Neutral;
     public float? ResolutionScale { get; init; }
-    public SpatialAntialiasing? Antialiasing { get; init; }
+    public AntialiasingMode? Antialiasing { get; init; }
     public DirectionalShadowQuality? Shadows { get; init; }
     public AmbientOcclusionQuality? AmbientOcclusion { get; init; }
     public TextureDetailQuality? Textures { get; init; }
@@ -87,14 +87,14 @@ public readonly record struct RenderQualitySettings
                 detail = (RenderQuality)Math.Min((int)detail, (int)selected);
             }
             var atmosphere = input.Atmosphere ?? (selected == RenderQuality.Low ? AtmosphereQuality.Disabled : AtmosphereQuality.Height);
-            var aa = input.Antialiasing ?? (selected == RenderQuality.Low ? SpatialAntialiasing.Disabled :
-                selected >= RenderQuality.High ? SpatialAntialiasing.High : SpatialAntialiasing.Low);
+            var aa = input.Antialiasing ?? (selected == RenderQuality.Low ? AntialiasingMode.Disabled :
+                selected >= RenderQuality.High ? AntialiasingMode.High : AntialiasingMode.Low);
             var occlusion = input.AmbientOcclusion ?? (AmbientOcclusionQuality)tier;
             if (limited) occlusion = (AmbientOcclusionQuality)Math.Min((int)occlusion, tier);
             if (software || !linear || !occlusionSupported) occlusion = AmbientOcclusionQuality.Disabled;
             if (limited)
             {
-                aa = (SpatialAntialiasing)Math.Min((int)aa, selected == RenderQuality.Low ? 0 : selected == RenderQuality.Medium ? 1 : 2);
+                aa = (AntialiasingMode)Math.Min((int)aa, selected == RenderQuality.Low ? 0 : selected == RenderQuality.Medium ? 1 : 2);
                 if (software) atmosphere = AtmosphereQuality.Disabled;
             }
             if (!shadowsSupported && shadow != DirectionalShadowQuality.Disabled)

@@ -49,7 +49,7 @@ public sealed class CompositionProductNativeTests
         graphics.ConfigureSceneOutput(new(true, 4, true, scale));
         graphics.ConfigurePostProcessing(new()
         {
-            Antialiasing = SpatialAntialiasing.High,
+            Antialiasing = AntialiasingMode.High,
             WhiteBalance = .1f,
             Tint = -.1f,
             Contrast = 1.08f,
@@ -115,7 +115,7 @@ public sealed class CompositionProductNativeTests
         using var graphics = GraphicsDeviceFactory.CreateForWindow(window,
             new() { ForceSoftwareAdapter = true, EnableVSync = false, EnableDebugLayer = false });
         graphics.ConfigureSceneOutput(new(true, 1, false, scale));
-        graphics.ConfigurePostProcessing(new() { Antialiasing = SpatialAntialiasing.High });
+        graphics.ConfigurePostProcessing(new() { Antialiasing = AntialiasingMode.High });
         if (atmosphere)
         {
             graphics.ConfigureAtmosphere(GraphicsAtmosphereSettings.Default with

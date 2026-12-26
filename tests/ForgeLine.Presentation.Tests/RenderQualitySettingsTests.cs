@@ -14,7 +14,7 @@ public sealed class RenderQualitySettingsTests
         Assert.Equal(2048,high.Shadows.Resolution);
         Assert.Equal(4,high.Shadows.CascadeCount);
         Assert.Equal(4096,high.Particles.Capacity);
-        Assert.Equal(SpatialAntialiasing.High,high.PostProcessing.Antialiasing);
+        Assert.Equal(AntialiasingMode.High,high.PostProcessing.Antialiasing);
         var reduced=requested.Resolve(true,false,1280,720,3,140_000_000);
         Assert.Equal(RenderQuality.Medium,reduced.Active);
         Assert.NotNull(reduced.FallbackReason);
@@ -22,7 +22,7 @@ public sealed class RenderQualitySettingsTests
         Assert.False(exhausted.LinearScene);
         Assert.Equal(DirectionalShadowQuality.Disabled,exhausted.Shadows.Quality);
         Assert.Equal(AtmosphereQuality.Disabled,exhausted.Atmosphere);
-        Assert.Equal(SpatialAntialiasing.Disabled,exhausted.PostProcessing.Antialiasing);
+        Assert.Equal(AntialiasingMode.Disabled,exhausted.PostProcessing.Antialiasing);
         Assert.False(requested.Resolve(false,false,1280,720,3).LinearScene);
         Assert.Equal(RenderQuality.Low,requested.Resolve(true,true,1280,720,3).Active);
         Assert.Equal(AtmosphereQuality.Disabled,requested.Resolve(true,true,1280,720,3).Atmosphere);

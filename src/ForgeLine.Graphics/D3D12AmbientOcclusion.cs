@@ -38,6 +38,7 @@ internal sealed partial class D3D12GraphicsDevice
                 _occlusionSmoothing = (D3D12GraphicsPipeline)AmbientOcclusionShaders.CreateSmoothing(this);
             }
             if (_sceneOutput.Enabled) _sceneComposite = CreateSceneComposite();
+            ReconfigureTemporal();
         }
         catch (Exception exception)
         {
@@ -73,19 +74,19 @@ internal sealed partial class D3D12GraphicsDevice
             constants[4] = view.Radius; constants[5] = view.Radius * view.Focal.Y * WorldHeight / 2;
             constants[6] = WorldWidth; constants[7] = WorldHeight;
             RecordCaptureInput(MemoryMarshal.AsBytes(constants));
-            DrawOcclusion(_occlusionSearch!, 0, HalfOf(WorldWidth), HalfOf(WorldHeight), constants, _atmosphereDepthDescriptor);
+            DrawFullscreen(_occlusionSearch!, OcclusionRtv(0), HalfOf(WorldWidth), HalfOf(WorldHeight), constants, _atmosphereDepthDescriptor);
             _recordedOcclusion = true;
         }
         EnterFramePass(GameFramePass.OcclusionSmoothing);
         _ = DeclaredTarget(GameFrameTarget.Occlusion);
         _commandList.ClearRenderTargetView(OcclusionRtv(1), OcclusionClear);
         if (_recordedOcclusion)
-            DrawOcclusion(_occlusionSmoothing!, 1, WorldWidth, WorldHeight, constants, _atmosphereDepthDescriptor, _occlusionSearchDescriptor);
+            DrawFullscreen(_occlusionSmoothing!, OcclusionRtv(1), WorldWidth, WorldHeight, constants, _atmosphereDepthDescriptor, _occlusionSearchDescriptor);
     }
 
-    private void DrawOcclusion(D3D12GraphicsPipeline pipeline, int target, int width, int height, ReadOnlySpan<float> constants, params ReadOnlySpan<int> textures)
+    private void DrawFullscreen(D3D12GraphicsPipeline pipeline, CpuDescriptorHandle target, int width, int height, ReadOnlySpan<float> constants, params ReadOnlySpan<int> textures)
     {
-        _commandList.OMSetRenderTargets(OcclusionRtv(target));
+        _commandList.OMSetRenderTargets(target);
         _commandList.RSSetViewport(0, 0, width, height);
         _commandList.RSSetScissorRect(Vortice.Mathematics.RectI.FromLTRB(0, 0, width, height));
         UseResource(pipeline.Lifetime);
@@ -112,21 +113,21 @@ internal sealed partial class D3D12GraphicsDevice
         if (!_ambientOcclusion.Enabled) return;
         _device.CreateRenderTargetView(_occlusionSearchTarget!, null, OcclusionRtv(0));
         _device.CreateRenderTargetView(_occlusionTarget!, null, OcclusionRtv(1));
-        _occlusionSearchDescriptor = CreateView(_occlusionSearchTarget!, Format.R16G16_Float);
-        _occlusionDescriptor = CreateView(_occlusionTarget!, Format.R8_UNorm);
-        _peakShaderResourceDescriptorsUsed = Math.Max(_peakShaderResourceDescriptorsUsed, _shaderResourceDescriptors.UsedCount);
+        _occlusionSearchDescriptor = CreateTargetView(_occlusionSearchTarget!, Format.R16G16_Float);
+        _occlusionDescriptor = CreateTargetView(_occlusionTarget!, Format.R8_UNorm);
+    }
 
-        int CreateView(ID3D12Resource target, Format format)
+    private int CreateTargetView(ID3D12Resource target, Format format)
+    {
+        int descriptor = _shaderResourceDescriptors.Allocate();
+        _device.CreateShaderResourceView(target, new ShaderResourceViewDescription
         {
-            int descriptor = _shaderResourceDescriptors.Allocate();
-            _device.CreateShaderResourceView(target, new ShaderResourceViewDescription
-            {
-                Format = format, ViewDimension = Vortice.Direct3D12.ShaderResourceViewDimension.Texture2D,
-                Shader4ComponentMapping = ShaderComponentMapping.Default,
-                Texture2D = new Texture2DShaderResourceView { MipLevels = 1 }
-            }, new CpuDescriptorHandle(_shaderResourceHeap.GetCPUDescriptorHandleForHeapStart(), descriptor, _shaderResourceDescriptorSize));
-            return descriptor;
-        }
+            Format = format, ViewDimension = Vortice.Direct3D12.ShaderResourceViewDimension.Texture2D,
+            Shader4ComponentMapping = ShaderComponentMapping.Default,
+            Texture2D = new Texture2DShaderResourceView { MipLevels = 1 }
+        }, new CpuDescriptorHandle(_shaderResourceHeap.GetCPUDescriptorHandleForHeapStart(), descriptor, _shaderResourceDescriptorSize));
+        _peakShaderResourceDescriptorsUsed = Math.Max(_peakShaderResourceDescriptorsUsed, _shaderResourceDescriptors.UsedCount);
+        return descriptor;
     }
 
     private void ReleaseOcclusionViews()

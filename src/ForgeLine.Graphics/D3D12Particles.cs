@@ -46,8 +46,9 @@ internal sealed partial class D3D12GraphicsDevice
     internal void BeginParticlePass()
     {
         ValidateRecording();
-        if (!_particleDepth || _shadowRecording || _particleRecording || _particleRecorded || _passState.Current != GraphicsFramePass.World)
+        if (!_particleDepth || _shadowRecording || _motionRecording || _particleRecording || _particleRecorded || _passState.Current != GraphicsFramePass.World)
             throw new InvalidOperationException("Particles require one bounded submission after opaque world and before overlay.");
+        RecordTemporalBlend();
         _particleRecording = _particleRecorded = true;
         EnterFramePass(GameFramePass.Particles);
         if (_particleQueries is not null)

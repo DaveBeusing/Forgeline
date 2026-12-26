@@ -55,8 +55,25 @@ internal sealed partial class D3D12GraphicsDevice
         ThrowIfDisposed(); ThrowIfRecording(); settings.Validate();
         if (!_sceneOutput.Enabled && settings != GraphicsPostProcessingSettings.Neutral)
             throw new InvalidOperationException("Postprocessing requires linear scene output.");
+        bool rebuild = settings.Temporal != _postProcessing.Temporal;
+        if (!rebuild) { _postProcessing = settings; ResetFrameMeasurements(); return; }
+        WaitForIdle();
+        ReleaseRenderTargets();
+        _sceneComposite?.Dispose(); _sceneComposite = null;
         _postProcessing = settings;
         ResetFrameMeasurements();
+        try
+        {
+            CreateRenderTargets(_surfaceLifecycle.Width, _surfaceLifecycle.Height);
+            _sceneComposite = CreateSceneComposite();
+            ReconfigureTemporal();
+        }
+        catch (Exception exception)
+        {
+            ReleaseRenderTargets();
+            _failure = new GraphicsDeviceException("Antialiasing configuration failed.", exception);
+            throw;
+        }
     }
     private GraphicsSceneOutputSettings _sceneOutput = new(false, 1, true);
     // One copy is enough: frames run one after another on one queue.
@@ -169,8 +186,9 @@ internal sealed partial class D3D12GraphicsDevice
         if (!_sceneOutput.Enabled)
             return;
         long started = System.Diagnostics.Stopwatch.GetTimestamp();
+        RecordTemporalBlend();
         RecordPreCompositionCapture();
-        RecordAmbientOcclusion();
+        if (!TemporalAntialiasing) RecordAmbientOcclusion();
         EnterFramePass(GameFramePass.Composition);
         if (ScaledScene)
         {
@@ -188,10 +206,11 @@ internal sealed partial class D3D12GraphicsDevice
         _commandList.SetDescriptorHeaps(_shaderResourceHeap);
         _commandList.SetGraphicsRootDescriptorTable(1, new GpuDescriptorHandle(
             _shaderResourceHeap.GetGPUDescriptorHandleForHeapStart(), _sceneDescriptor, _shaderResourceDescriptorSize));
-        if (_ambientOcclusion.Enabled)
+        bool occlusion = _ambientOcclusion.Enabled && !TemporalAntialiasing;
+        if (occlusion)
             _commandList.SetGraphicsRootDescriptorTable(3, new GpuDescriptorHandle(
                 _shaderResourceHeap.GetGPUDescriptorHandleForHeapStart(), _occlusionDescriptor, _shaderResourceDescriptorSize));
-        if (_atmosphere.Enabled || _ambientOcclusion.Enabled || ScaledScene)
+        if (_atmosphere.Enabled || occlusion || ScaledScene)
         {
             _commandList.SetGraphicsRootDescriptorTable(2, new GpuDescriptorHandle(
                 _shaderResourceHeap.GetGPUDescriptorHandleForHeapStart(), _atmosphereDepthDescriptor, _shaderResourceDescriptorSize));
