@@ -31858,6 +31858,27 @@
       "role": "utility.display",
       "availability": "runtime_required",
       "dynamicLabelRequired": true
+    },
+    {
+      "domain": "FrontendSettingsField",
+      "member": "VerticalSync",
+      "role": "utility.display",
+      "availability": "runtime_required",
+      "dynamicLabelRequired": true
+    },
+    {
+      "domain": "FrontendSettingsField",
+      "member": "FrameLimit",
+      "role": "utility.display",
+      "availability": "runtime_required",
+      "dynamicLabelRequired": true
+    },
+    {
+      "domain": "FrontendSettingsField",
+      "member": "LowDelay",
+      "role": "utility.display",
+      "availability": "runtime_required",
+      "dynamicLabelRequired": true
     }
   ],
   "referenceOnly": [

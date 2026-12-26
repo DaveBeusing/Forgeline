@@ -20,7 +20,8 @@ public enum FrontendSettingsField : byte
     SurfaceDetail = 14, VegetationMotion = 15, Atmosphere = 16, Particles = 17, ReducedUiMotion = 18, UiSoundEnabled = 19, UiSoundVolume = 20,
     WorldSoundEnabled = 21, MasterSoundVolume = 22, WorldSoundVolume = 23, AlertSoundVolume = 24, AmbienceSoundVolume = 25, TooltipDelay = 26, TooltipTextSize = 27,
     DisplayPreset = 28, HighContrast = 29, TeamPalette = 30, ResetAccessibility = 31, NotificationMode = 32, InformationalAlerts = 33,
-    ZoomToPointer = 34, CameraSmoothing = 35, NormalSpeedOnAlert = 36, UnitHighlights = 37
+    ZoomToPointer = 34, CameraSmoothing = 35, NormalSpeedOnAlert = 36, UnitHighlights = 37,
+    VerticalSync = 38, FrameLimit = 39, LowDelay = 40
 }
 
 public enum FrontendSettingsSection : byte { General, Graphics, Audio, Bindings }
@@ -35,7 +36,7 @@ public sealed class SettingsInteractionModel
          FrontendSettingsField.TooltipDelay, FrontendSettingsField.TooltipTextSize,
          FrontendSettingsField.DisplayPreset, FrontendSettingsField.HighContrast, FrontendSettingsField.TeamPalette, FrontendSettingsField.UnitHighlights, FrontendSettingsField.ResetAccessibility,
          FrontendSettingsField.NormalSpeedOnAlert, FrontendSettingsField.NotificationMode, FrontendSettingsField.InformationalAlerts],
-        [FrontendSettingsField.RenderQuality, FrontendSettingsField.ResolutionScale, FrontendSettingsField.Antialiasing,
+        [FrontendSettingsField.RenderQuality, FrontendSettingsField.VerticalSync, FrontendSettingsField.FrameLimit, FrontendSettingsField.LowDelay, FrontendSettingsField.ResolutionScale, FrontendSettingsField.Antialiasing,
          FrontendSettingsField.Shadows, FrontendSettingsField.Textures, FrontendSettingsField.ObjectDetail,
          FrontendSettingsField.SurfaceDetail, FrontendSettingsField.VegetationMotion, FrontendSettingsField.Atmosphere, FrontendSettingsField.Particles],
         [FrontendSettingsField.WorldSoundEnabled, FrontendSettingsField.MasterSoundVolume, FrontendSettingsField.WorldSoundVolume,
@@ -237,6 +238,14 @@ public sealed class SettingsInteractionModel
                 model.SetTacticalDisplay(settings.TacticalDisplay with { TeamPalette = (TacticalTeamPalette)(((int)settings.TacticalDisplay.TeamPalette + Math.Sign(direction) + 3) % 3) }); break;
             case FrontendSettingsField.UnitHighlights:
                 model.SetTacticalDisplay(settings.TacticalDisplay with { UnitHighlights = (UnitHighlightMode)(((int)settings.TacticalDisplay.UnitHighlights + Math.Sign(direction) + 3) % 3) }); break;
+            case FrontendSettingsField.VerticalSync:
+                model.SetFramePresentation(settings.FramePresentation with { VerticalSync = !settings.FramePresentation.VerticalSync }); break;
+            case FrontendSettingsField.FrameLimit:
+                int[] limits = [.. FramePresentationSettings.FrameLimits];
+                model.SetFramePresentation(settings.FramePresentation with
+                { FrameLimit = limits[(Array.IndexOf(limits, settings.FramePresentation.FrameLimit) + Math.Sign(direction) + limits.Length) % limits.Length] }); break;
+            case FrontendSettingsField.LowDelay:
+                model.SetFramePresentation(settings.FramePresentation with { LowDelay = !settings.FramePresentation.LowDelay }); break;
             case FrontendSettingsField.ResetAccessibility:
                 model.ResetAccessibility(); break;
             case FrontendSettingsField.UiSoundEnabled:

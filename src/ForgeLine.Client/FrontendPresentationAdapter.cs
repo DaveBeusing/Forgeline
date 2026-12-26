@@ -268,6 +268,9 @@ internal static class FrontendPresentationAdapter
                 new(GraphicsSettingsText.Get("CameraSmoothing"), settings.CameraSmoothingEnabled ? "ON" : "OFF", IsFocused: focused == FrontendSettingsField.CameraSmoothing, CanDecrease: true, CanIncrease: true),
                 new(GraphicsSettingsText.Get("NormalSpeedOnAlert"), settings.NormalSpeedOnCriticalAlert ? "ON" : "OFF", IsFocused: focused == FrontendSettingsField.NormalSpeedOnAlert, CanDecrease: true, CanIncrease: true),
                 new(GraphicsSettingsText.Get("UnitHighlights"), GraphicsSettingsText.Get(settings.TacticalDisplay.UnitHighlights + "UnitHighlight"), IsFocused: focused == FrontendSettingsField.UnitHighlights, CanDecrease: true, CanIncrease: true),
+                new(GraphicsSettingsText.Get("VerticalSync"), settings.FramePresentation.VerticalSync ? "ON" : "OFF", IsFocused: focused == FrontendSettingsField.VerticalSync, CanDecrease: true, CanIncrease: true),
+                new(GraphicsSettingsText.Get("FrameLimit"), settings.FramePresentation.FrameLimit == 0 ? "OFF" : $"{settings.FramePresentation.FrameLimit}", IsFocused: focused == FrontendSettingsField.FrameLimit, CanDecrease: true, CanIncrease: true),
+                new(GraphicsSettingsText.Get("LowDelay"), settings.FramePresentation.LowDelay ? "ON" : "OFF", IsFocused: focused == FrontendSettingsField.LowDelay, CanDecrease: true, CanIncrease: true),
             };
         interaction ??= new SettingsInteractionModel();
         foreach (var settingField in Enum.GetValues<FrontendSettingsField>())
@@ -277,6 +280,7 @@ internal static class FrontendPresentationAdapter
                 FrontendSettingsField.BorderlessFullscreen or FrontendSettingsField.EdgeScroll or FrontendSettingsField.Onboarding or
                 FrontendSettingsField.ZoomToPointer or FrontendSettingsField.CameraSmoothing or FrontendSettingsField.NormalSpeedOnAlert or
                 FrontendSettingsField.HighContrast or FrontendSettingsField.WorldSoundEnabled or FrontendSettingsField.ReducedUiMotion or FrontendSettingsField.UiSoundEnabled or FrontendSettingsField.SurfaceDetail or
+                FrontendSettingsField.VerticalSync or FrontendSettingsField.LowDelay or
                 FrontendSettingsField.VegetationMotion or FrontendSettingsField.InformationalAlerts => FrontendValueKind.Toggle,
                 FrontendSettingsField.TooltipDelay or FrontendSettingsField.UiScale or FrontendSettingsField.CameraSpeed or FrontendSettingsField.UiSoundVolume or
                 FrontendSettingsField.MasterSoundVolume or FrontendSettingsField.WorldSoundVolume or FrontendSettingsField.AlertSoundVolume or FrontendSettingsField.AmbienceSoundVolume or FrontendSettingsField.ResolutionScale => FrontendValueKind.Slider,
@@ -297,6 +301,8 @@ internal static class FrontendPresentationAdapter
                 FrontendSettingsField.UiSoundEnabled => settings.FeedbackSettings.SoundEnabled,
                 FrontendSettingsField.WorldSoundEnabled => settings.WorldAudio.Enabled,
                 FrontendSettingsField.SurfaceDetail => graphics.SurfaceDetail ?? effective.TerrainDetail.Enabled,
+                FrontendSettingsField.VerticalSync => settings.FramePresentation.VerticalSync,
+                FrontendSettingsField.LowDelay => settings.FramePresentation.LowDelay,
                 FrontendSettingsField.VegetationMotion => graphics.VegetationMotion ?? effective.VegetationMotion,
                 _ => false
             };

@@ -255,6 +255,18 @@ class PostFrameSnapshotV2Tests(unittest.TestCase):
                 self.assertEqual(view['nativeBytes'],64);self.assertEqual(view['dumpBytes'],8);self.assertEqual(view['intersectionBytes'],8)
                 self.assertEqual(view['uncapturedRanges'],[dict(offset=8,bytes=56)]);self.assertFalse(view['completeViewCaptured']);self.assertFalse(view['shaderFetchCoverageProved'])
 
+    def test_targets_may_be_shared_by_all_frames_but_never_belong_to_another_frame(self):
+        shared=2**64-1
+        for scene,shadow,depth,valid in ((shared,shared,shared,True),(0,0,shared,True),(1,shared,shared,False),(shared,2,shared,False),(shared,shared,0,False)):
+            with self.subTest(slots=(scene,shadow,depth)),tempfile.TemporaryDirectory() as folder:
+                root=Path(folder);v,e=v2_fixture(root,p.MODES[1])
+                self.assertEqual(v['originalFrameReceipt']['frameIndex'],0)
+                for index,slot in zip((3,4,5),(scene,shadow,depth)):
+                    self.assertEqual(v['opaqueWitness']['identities'][index]['kind'],'RetainedTarget');v['opaqueWitness']['identities'][index]['slot']=slot
+                if valid:self.assertEqual(p.read_capture(root,persist(root,v),e,snapshot_version=2)['status'],'complete-opaque-state-and-retained-attachments')
+                else:
+                    with self.assertRaises(ValueError):p.read_capture(root,persist(root,v),e,snapshot_version=2)
+
     def test_opaque_closed_graph_mutations_refuse(self):
         for defect in ('absent','refused','pure','tuple','session','sequence','provenance','epoch','unknown-op','mask','semantic','root-hash','root-bool','wrong-id','missing-late','capacity','viewport-nan','catalog-orphan'):
             with self.subTest(defect=defect),tempfile.TemporaryDirectory() as folder:

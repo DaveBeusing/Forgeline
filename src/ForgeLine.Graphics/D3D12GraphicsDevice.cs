@@ -134,6 +134,8 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
                     target.Width <= 0 ||
                     target.Height <= 0);
 
+            _presentation = new(configuration.EnableVSync, LowDelay: false);
+            _swapChainFlags = SupportedSwapChainFlags();
             SwapChainDescription1 swapChainDescription = new()
             {
                 Width = (uint)initialWidth,
@@ -144,7 +146,8 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
                 BufferUsage = Usage.RenderTargetOutput,
                 BufferCount = (uint)configuration.BufferCount,
                 Scaling = Scaling.Stretch,
-                SwapEffect = SwapEffect.FlipDiscard
+                SwapEffect = SwapEffect.FlipDiscard,
+                Flags = _swapChainFlags
             };
 
             using (IDXGISwapChain1 swapChain = _factory.CreateSwapChainForHwnd(
@@ -158,6 +161,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
 
                 _swapChain = swapChain.QueryInterface<IDXGISwapChain3>();
             }
+            OpenPresentationSignal();
 
             _frameIndex = checked((int)_swapChain.CurrentBackBufferIndex);
 
@@ -327,8 +331,6 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
             };
         }
     }
-
-    private string PresentMode => _configuration.EnableVSync ? "VSync" : "Immediate";
 
     private GraphicsMemoryDiagnostics? _memoryBudgetSample;
     private long _memoryBudgetSampleTimestamp;
@@ -795,9 +797,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
 
         long presentStarted = System.Diagnostics.Stopwatch.GetTimestamp();
         InjectSchedulingFailure(SchedulingOperation.Present);
-        var presentResult = _swapChain.Present(
-            _configuration.EnableVSync ? 1u : 0u,
-            PresentFlags.None);
+        var presentResult = PresentFrame();
         _presentMilliseconds = System.Diagnostics.Stopwatch.GetElapsedTime(presentStarted).TotalMilliseconds;
         if (_telemetryActive) _cpuIntervals = _cpuIntervals with { Present = new(presentStarted, System.Diagnostics.Stopwatch.GetTimestamp()), Submitted = true };
 
@@ -938,6 +938,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         _shaderResourceHeap?.Dispose();
         _dsvHeap?.Dispose();
         _rtvHeap?.Dispose();
+        _presentationSignal?.Dispose();
         _swapChain?.Dispose();
         _frameFence?.Dispose();
         _frameFenceEvent?.Dispose();
@@ -1423,7 +1424,8 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
                 (uint)_configuration.BufferCount,
                 (uint)request.Width,
                 (uint)request.Height,
-                BackBufferFormat);
+                BackBufferFormat,
+                _swapChainFlags);
 
         if (resizeResult.Failure)
         {
