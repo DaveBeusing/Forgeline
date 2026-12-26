@@ -49,9 +49,9 @@ internal static class BattleReferenceScene
 
     internal static Plan GetPlan(VisualReferenceSceneKind kind) => kind switch
     {
-        VisualReferenceSceneKind.BattleVillage => new(24, 8, 18, 4, 0, 26, 62, 46),
+        VisualReferenceSceneKind.BattleVillage => new(24, 8, 18, 4, 0, 26, 44, 40),
         VisualReferenceSceneKind.BattleOpenField => new(10, 22, 16, 6, 10, 60, 90, 70),
-        VisualReferenceSceneKind.BattleStress => new(200, 80, 60, 12, 0, 120, 200, 70),
+        VisualReferenceSceneKind.BattleStress => new(200, 80, 60, 12, 0, 120, 105, 80),
         _ => throw new ArgumentOutOfRangeException(nameof(kind))
     };
 
