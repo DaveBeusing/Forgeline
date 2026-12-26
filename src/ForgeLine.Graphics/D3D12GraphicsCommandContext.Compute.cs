@@ -44,8 +44,8 @@ internal sealed partial class D3D12GraphicsCommandContext
         if (native.Description.Memory == GraphicsBufferMemory.Readback)
             throw new ArgumentException("A shader cannot read a readback buffer.", nameof(buffer));
         _ = CheckRange(native, offsetInBytes, 4);
-        _commandList.SetComputeRootShaderResourceView(pipeline.BufferParameter(slot), native.Resource.GPUVirtualAddress + (ulong)offsetInBytes);
         _owner.ComputeBindings.Buffers[slot] = native;
+        _owner.ComputeBindings.BufferAddresses[slot] = native.Resource.GPUVirtualAddress + (ulong)offsetInBytes;
     }
 
     public void SetComputeWritableBuffer(int slot, IGraphicsBuffer buffer, int offsetInBytes = 0)
@@ -54,8 +54,8 @@ internal sealed partial class D3D12GraphicsCommandContext
         CheckSlot(slot, pipeline.Description.WritableBufferCount);
         D3D12GraphicsBuffer native = RequireWritable(buffer);
         _ = CheckRange(native, offsetInBytes, 4);
-        _commandList.SetComputeRootUnorderedAccessView(pipeline.WritableBufferParameter(slot), native.Resource.GPUVirtualAddress + (ulong)offsetInBytes);
         _owner.ComputeBindings.WritableBuffers[slot] = native;
+        _owner.ComputeBindings.WritableBufferAddresses[slot] = native.Resource.GPUVirtualAddress + (ulong)offsetInBytes;
     }
 
     public void SetComputeTexture(int slot, IGraphicsTexture texture)
@@ -66,8 +66,8 @@ internal sealed partial class D3D12GraphicsCommandContext
         if (texture is not D3D12GraphicsTexture native || !ReferenceEquals(native.Owner, _owner))
             throw new ArgumentException("The graphics texture was not created by this graphics device.", nameof(texture));
         _owner.UseResource(native.Lifetime);
-        _commandList.SetComputeRootDescriptorTable(pipeline.TextureParameter(slot), native.GpuDescriptorHandle);
         _owner.ComputeBindings.Textures[slot] = native;
+        _owner.ComputeBindings.TextureViews[slot] = native.GpuDescriptorHandle;
     }
 
     public void SetComputeTexture(int slot, IGraphicsWritableTexture texture, int? mip = null)
@@ -75,8 +75,8 @@ internal sealed partial class D3D12GraphicsCommandContext
         D3D12ComputePipeline pipeline = RequireComputePipeline();
         CheckSlot(slot, pipeline.Description.TextureCount);
         D3D12WritableTexture native = ValidateTexture(texture, mip ?? 0);
-        _commandList.SetComputeRootDescriptorTable(pipeline.TextureParameter(slot), _owner.ShaderViewHandle(native.ReadDescriptor(mip)));
         _owner.ComputeBindings.Textures[slot] = native;
+        _owner.ComputeBindings.TextureViews[slot] = _owner.ShaderViewHandle(native.ReadDescriptor(mip));
         _owner.ComputeBindings.TextureMips[slot] = mip;
     }
 
@@ -85,7 +85,6 @@ internal sealed partial class D3D12GraphicsCommandContext
         D3D12ComputePipeline pipeline = RequireComputePipeline();
         CheckSlot(slot, pipeline.Description.WritableTextureCount);
         D3D12WritableTexture native = ValidateTexture(texture, mip);
-        _commandList.SetComputeRootDescriptorTable(pipeline.WritableTextureParameter(slot), _owner.ShaderViewHandle(native.WriteDescriptor(mip)));
         _owner.ComputeBindings.WritableTextures[slot] = native;
         _owner.ComputeBindings.WritableTextureMips[slot] = mip;
     }
@@ -220,6 +219,17 @@ internal sealed partial class D3D12GraphicsCommandContext
         for (int slot = 0; slot < description.WritableBufferCount; slot++) bound.WritableBuffers[slot]!.UseForWriting(_commandList);
         for (int slot = 0; slot < description.WritableTextureCount; slot++)
             bound.WritableTextures[slot]!.Use(_commandList, bound.WritableTextureMips[slot], ResourceStates.UnorderedAccess);
+
+        // An input has to be readable from the moment it is bound, so binding comes after the barriers, for every dispatch.
+        for (int slot = 0; slot < description.BufferCount; slot++)
+            _commandList.SetComputeRootShaderResourceView(pipeline.BufferParameter(slot), bound.BufferAddresses[slot]);
+        for (int slot = 0; slot < description.WritableBufferCount; slot++)
+            _commandList.SetComputeRootUnorderedAccessView(pipeline.WritableBufferParameter(slot), bound.WritableBufferAddresses[slot]);
+        for (int slot = 0; slot < description.TextureCount; slot++)
+            _commandList.SetComputeRootDescriptorTable(pipeline.TextureParameter(slot), bound.TextureViews[slot]);
+        for (int slot = 0; slot < description.WritableTextureCount; slot++)
+            _commandList.SetComputeRootDescriptorTable(pipeline.WritableTextureParameter(slot),
+                _owner.ShaderViewHandle(bound.WritableTextures[slot]!.WriteDescriptor(bound.WritableTextureMips[slot])));
     }
 
     private static void RequireBound(object?[] bound, int count, string kind)
