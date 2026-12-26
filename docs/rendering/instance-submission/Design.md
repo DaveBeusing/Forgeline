@@ -36,11 +36,24 @@ reclaims them. Overflow roots are prepared directly without extending retained
 pages. WorkMetrics reports retained page payload and spatial-index bytes;
 object headers, the small page directory and process-pool storage are separate. Only interpolated pose, conservative bounds and base
 transform are shared: camera projection, LOD/hysteresis, distance density, wind
-LOD amplitude and mechanical-detail weight remain per pass. LOD histories are isolated by weak RenderWorld and camera
+LOD amplitude and mechanical-detail weight belong to the selection. LOD histories are isolated by weak RenderWorld and camera
 identity, and reset for a changed session; another camera cannot seed hysteresis.
 
-Per-pass string-to-mesh/material maps retain stable resolved handles only inside
-one prepare or recording traversal. Every new traversal clears these maps and
+One selection answers up to eight views, the main camera and its shadow views.
+Each object is visited once and carries one bit per view that can see it. LOD,
+mesh, material, color and moving parts depend on the main camera only, so all
+views share one list of parts. Each view keeps its own counters. Recording walks
+the shared list, takes the parts of its view and builds batches from indices, not
+from copies. A caller that records without a matching preparation gets a
+selection for its single view, with the same result.
+
+Posed soldiers are the exception: their vertices live in frame memory, so they are
+resolved while recording. Decorations keep a renderer object of their own and use
+the same selection and batching code. The spatial index still visits every object
+once per snapshot.
+
+String-to-mesh/material maps retain stable resolved handles only inside
+one selection. Every new selection clears these maps and
 resolves each distinct demanded asset through RenderAssetSession. The session
 continues to own loading, validation, generation and native lifetime. Preparation
 and recording retain their original ordering; there is no new loader or queue.
@@ -51,13 +64,13 @@ FirstIndex, index count, skin variant, material and instance-buffer offsets.
 ## Scratch and budgets
 
 The normal CPU payload ceiling remains 65,536 staging/combined batch instances.
-Oversized staging and batch arrays use synchronous ArrayPool leases, returned
+Oversized part, staging and batch arrays use synchronous ArrayPool leases, returned
 before reuse and at Dispose. Stable large frames reuse warmed pool buckets;
 return to a small frame releases the oversized leases. No snapshot or GPU buffer
 uses this pool. The process pool may retain returned storage, so render-owned
 capacity and process-memory plateau must be reported separately. Unmanaged
-payload avoids cross-session references. Root-index payload adds four bytes per
-part for exact root accounting. Empty batch metadata has an escape band of
+payload avoids cross-session references. Part-index payload adds four bytes per
+part and view, and the shared part list keeps the root for exact root accounting. Empty batch metadata has an escape band of
 1,024 slots (four legacy groups of 256); payload retention remains governed by
 the original combined-instance ceiling. Larger batch peaks clear metadata at
 the next reset. GPU upload replacement and fence retirement are unchanged.

@@ -6,7 +6,14 @@ namespace ForgeLine.Presentation;
 public readonly record struct ResourceDepositRenderDiagnostics(
     int VisibleRequests, int VariantInstances, int CanonicalFallbacks,
     int InvalidSelections, int MissingResources, int RetainedHighLodInstances, int InvalidTransforms = 0,
-    int HighLodParts = 0, int ReducedLodParts = 0);
+    int HighLodParts = 0, int ReducedLodParts = 0)
+{
+    internal ResourceDepositRenderDiagnostics Plus(in ResourceDepositRenderDiagnostics other) => new(
+        VisibleRequests + other.VisibleRequests, VariantInstances + other.VariantInstances, CanonicalFallbacks + other.CanonicalFallbacks,
+        InvalidSelections + other.InvalidSelections, MissingResources + other.MissingResources,
+        RetainedHighLodInstances + other.RetainedHighLodInstances, InvalidTransforms + other.InvalidTransforms,
+        HighLodParts + other.HighLodParts, ReducedLodParts + other.ReducedLodParts);
+}
 
 public readonly record struct ResourceDepositBatchDiagnostics(
     string Mesh, string Material, int Instances, int IndicesPerInstance, long InstanceUploadBytes);
@@ -48,24 +55,21 @@ public sealed partial class SimpleInstanceRenderer
     {
         ThrowIfDisposed();
         var result = new List<ResourceDepositBatchDiagnostics>();
-        foreach (var pair in _batchLookup)
+        for (int i = 0; i < _activeBatchCount; i++)
         {
-            InstanceBatch batch = pair.Value;
-            if (batch.Instances.Count == 0 || !pair.Key.UsesRuntimeMesh ||
-                !pair.Key.RuntimeMeshId.Value.StartsWith("mesh.world.resource.", StringComparison.Ordinal)) continue;
-            result.Add(new(pair.Key.RuntimeMeshId.Value, pair.Key.RuntimeMaterialId.Value,
-                batch.Instances.Count, batch.RuntimeMesh.IndexCount, (long)batch.Instances.Count * InstanceStride));
+            InstanceBatch batch = _batches[i];
+            if (batch.Count == 0 || !batch.UsesRuntimeMesh ||
+                !batch.Key.RuntimeMeshId.Value.StartsWith("mesh.world.resource.", StringComparison.Ordinal)) continue;
+            result.Add(new(batch.Key.RuntimeMeshId.Value, batch.Key.RuntimeMaterialId.Value,
+                batch.Count, batch.RuntimeMesh.IndexCount, (long)batch.Count * InstanceStride));
         }
         return result;
     }
 
     private bool TryResolveResource(in WorldFeaturePresentationMetadata feature, WorldAssetLod requested,
-        out RuntimeMeshBuffers mesh, out AssetId meshId, out string? materialId, out WorldAssetLod actual)
+        ref ResourceDepositRenderDiagnostics observed, out int mesh, out string? materialId, out WorldAssetLod actual)
     {
-        ResourceDiagnostics = ResourceDiagnostics with { VisibleRequests = ResourceDiagnostics.VisibleRequests + 1 };
         bool validSelection = ResourceDepositVariantCatalog.TryResolve(feature, out var variant);
-        bool invalid = feature.ResourceVariant.IsSpecified && !validSelection;
-        if (invalid) ResourceDiagnostics = ResourceDiagnostics with { InvalidSelections = ResourceDiagnostics.InvalidSelections + 1 };
         // Invalid externally supplied keys are never retained as dictionary keys.
         var key = (feature.Visual, validSelection ? feature.ResourceVariant : default);
         if (!_resourceBindings.TryGetValue(key, out ResourceBinding binding))
@@ -73,26 +77,20 @@ public sealed partial class SimpleInstanceRenderer
             binding = ResolveResourceBinding(feature.Visual, validSelection ? variant : null);
             _resourceBindings.Add(key, binding);
         }
-        mesh = default; meshId = default; materialId = null; actual = requested;
-        if (!binding.Available)
+        bool reduced = requested == WorldAssetLod.Reduced && binding.Reduced >= 0;
+        actual = binding.Available && !reduced ? WorldAssetLod.High : requested;
+        mesh = binding.Available ? reduced ? binding.Reduced : binding.High : -1;
+        materialId = binding.Available ? binding.Material : null;
+        observed = new(1, 0, 0, feature.ResourceVariant.IsSpecified && !validSelection ? 1 : 0, 0, 0);
+        // Controlled missing visual; never submit the generic debug cube.
+        if (!binding.Available) { observed = observed with { MissingResources = 1 }; return false; }
+        observed = observed with
         {
-            ResourceDiagnostics = ResourceDiagnostics with { MissingResources = ResourceDiagnostics.MissingResources + 1 };
-            return false; // Controlled missing visual; never submit the generic debug cube.
-        }
-        if (binding.Variant)
-            ResourceDiagnostics = ResourceDiagnostics with { VariantInstances = ResourceDiagnostics.VariantInstances + 1 };
-        else if (feature.ResourceVariant.IsSpecified)
-            ResourceDiagnostics = ResourceDiagnostics with { CanonicalFallbacks = ResourceDiagnostics.CanonicalFallbacks + 1 };
-        bool reduced = requested == WorldAssetLod.Reduced && binding.HasReduced;
-        actual = reduced ? WorldAssetLod.Reduced : WorldAssetLod.High;
-        ResourceDiagnostics = reduced
-            ? ResourceDiagnostics with { ReducedLodParts = ResourceDiagnostics.ReducedLodParts + 1 }
-            : ResourceDiagnostics with { HighLodParts = ResourceDiagnostics.HighLodParts + 1 };
-        if (requested == WorldAssetLod.Reduced && !reduced)
-            ResourceDiagnostics = ResourceDiagnostics with { RetainedHighLodInstances = ResourceDiagnostics.RetainedHighLodInstances + 1 };
-        mesh = reduced ? binding.Reduced : binding.High;
-        meshId = reduced ? binding.ReducedId : binding.HighId;
-        materialId = binding.Material;
+            VariantInstances = binding.Variant ? 1 : 0,
+            CanonicalFallbacks = !binding.Variant && feature.ResourceVariant.IsSpecified ? 1 : 0,
+            RetainedHighLodInstances = requested == WorldAssetLod.Reduced && !reduced ? 1 : 0,
+            HighLodParts = reduced ? 0 : 1, ReducedLodParts = reduced ? 1 : 0
+        };
         return true;
     }
 
@@ -100,24 +98,28 @@ public sealed partial class SimpleInstanceRenderer
     {
         if (_runtimeAssets is null || _texturedPipeline is null) return default;
         if (variant is { } selected &&
-            ResourceMesh(selected.HighMeshAssetId, selected.CanonicalMaterialAssetId, out var high, out var highId) &&
-            ResourceMesh(selected.ReducedMeshAssetId, selected.CanonicalMaterialAssetId, out var reduced, out var reducedId) &&
-            !ResolveMaterial(selected.MaterialAssetId).UsesDevelopmentFallback)
-            return new(true, true, true, high, reduced, highId, reducedId, selected.MaterialAssetId);
+            ResourceMesh(selected.HighMeshAssetId, selected.CanonicalMaterialAssetId, out int high) &&
+            ResourceMesh(selected.ReducedMeshAssetId, selected.CanonicalMaterialAssetId, out int reduced) &&
+            !MaterialOf(FindMaterial(selected.MaterialAssetId)).UsesDevelopmentFallback)
+            return new(true, true, high, reduced, selected.MaterialAssetId);
 
         var canonical = WorldPresentationCatalog.Get(visual);
-        if (!ResourceMesh(canonical.MeshAssetId, canonical.MaterialAssetId, out high, out highId) ||
-            ResolveMaterial(canonical.MaterialAssetId).UsesDevelopmentFallback) return default;
-        bool hasReduced = ResourceMesh(canonical.ReducedLodAssetId, canonical.MaterialAssetId, out reduced, out reducedId);
-        return new(true, false, hasReduced, high, reduced, highId, reducedId, canonical.MaterialAssetId);
+        if (!ResourceMesh(canonical.MeshAssetId, canonical.MaterialAssetId, out high) ||
+            MaterialOf(FindMaterial(canonical.MaterialAssetId)).UsesDevelopmentFallback) return default;
+        return new(true, false, high, ResourceMesh(canonical.ReducedLodAssetId, canonical.MaterialAssetId, out reduced) ? reduced : -1,
+            canonical.MaterialAssetId);
     }
 
-    private bool ResourceMesh(string id, string familyMaterial, out RuntimeMeshBuffers mesh, out AssetId resolved) =>
-        TryGetMesh(id, out mesh, out resolved) && mesh.IsValid && mesh.SectionCount == 1 && !mesh.UsesDevelopmentFallback &&
-        (mesh.Attributes & RuntimeMeshAttributes.Normal) != 0 &&
-        mesh.SupportsTexturedMaterial && mesh.HasTangents && mesh.HasMaterial &&
-        string.Equals(mesh.MaterialId.Value, familyMaterial, StringComparison.Ordinal);
+    private bool ResourceMesh(string id, string familyMaterial, out int entry)
+    {
+        entry = FindMesh(id);
+        if (entry < 0) return false;
+        ref readonly RuntimeMeshBuffers mesh = ref MeshOf(entry);
+        return mesh.SectionCount == 1 && !mesh.UsesDevelopmentFallback && (mesh.Attributes & RuntimeMeshAttributes.Normal) != 0 &&
+            mesh.SupportsTexturedMaterial && mesh.HasTangents && mesh.HasMaterial &&
+            string.Equals(mesh.MaterialId.Value, familyMaterial, StringComparison.Ordinal);
+    }
 
-    private readonly record struct ResourceBinding(bool Available, bool Variant, bool HasReduced,
-        RuntimeMeshBuffers High, RuntimeMeshBuffers Reduced, AssetId HighId, AssetId ReducedId, string Material);
+    // Entries of this selection; Reduced is -1 if there is no simpler mesh.
+    private readonly record struct ResourceBinding(bool Available, bool Variant, int High, int Reduced, string Material);
 }

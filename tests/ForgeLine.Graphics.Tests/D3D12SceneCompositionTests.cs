@@ -1,3 +1,4 @@
+using System.Numerics;
 using ForgeLine.Platform;
 using ForgeLine.Platform.Windows;
 using Xunit;
@@ -76,7 +77,7 @@ public sealed class D3D12SceneCompositionTests
             Assert.InRange(Math.Abs(composed[worldPixel] - OutputByte(linear, exposure, aces)), 0, 1);
             GraphicsFrameDiagnostics frame = graphics.Diagnostics.Frame!.Value;
             Assert.NotNull(frame.Plan.Scene);
-            Assert.Equal((long)surface.Width * surface.Height * 8 * surface.BufferCount, frame.Plan.TransientPayloadBytes);
+            Assert.Equal((long)surface.Width * surface.Height * 8, frame.Plan.TransientPayloadBytes);
             Assert.NotNull(frame.CompositeCpuMilliseconds);
             Assert.Equal(1, frame.CompositeDrawCalls);
             if (graphics.Diagnostics.GpuTimingAvailable)
@@ -92,11 +93,48 @@ public sealed class D3D12SceneCompositionTests
         graphics.RenderFrame(GraphicsColor.ForgeLineClear, context => context.BeginPass(GraphicsFramePass.Overlay));
         graphics.WaitForIdle();
         Assert.Equal(400, graphics.Diagnostics.Frame!.Value.Plan.Scene!.Value.Width);
-        Assert.Equal(graphics.Diagnostics.Surface.BufferCount + 2, graphics.Diagnostics.Resources.ShaderResourceDescriptorsUsed);
+        Assert.Equal(3, graphics.Diagnostics.Resources.ShaderResourceDescriptorsUsed);
         graphics.ConfigureSceneOutput(new(false, 1, true));
         Assert.Equal(2, graphics.Diagnostics.Resources.ShaderResourceDescriptorsUsed);
         Assert.Null(graphics.Diagnostics.Frame!.Value.Plan.Scene);
         Assert.Equal(0, graphics.Diagnostics.Debug.ErrorCount);
+    }
+
+    [Theory]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    public void SharedTargetsStayCorrectWithSeveralFramesInFlightAndResizing(int buffers)
+    {
+        using var platform = new WindowsPlatform();
+        using IWindow window = platform.CreateWindow(new WindowConfiguration("FORGELINE Shared Target Test", 320, 240));
+        using var graphics = (D3D12GraphicsDevice)GraphicsDeviceFactory.CreateForWindow(window, new GraphicsConfiguration
+        { BufferCount = buffers, EnableDebugLayer = true, EnableVSync = false, ForceSoftwareAdapter = true });
+        long before = graphics.ResourceMemory.LiveResourceBytes;
+        graphics.ConfigureSceneOutput(new(true, 1, false));
+        graphics.ConfigureDirectionalShadows(new(DirectionalShadowQuality.Low));
+        Assert.Equal(320L * 240 * 8 + 1024L * 1024 * 4, graphics.Diagnostics.Frame!.Value.Plan.TransientPayloadBytes);
+        // Constants and time stamps are written or read by the processor and stay separate for each frame.
+        long perFrame = buffers * (GraphicsDirectionalShadowSettings.ConstantArenaBytesPerFrame + (graphics.Diagnostics.GpuTimingAvailable ? 16L : 0));
+        Assert.Equal(320L * 240 * 8 + 1024L * 1024 * 4, graphics.ResourceMemory.LiveResourceBytes - before - perFrame);
+        for (int size = 0; size < 4; size++)
+        {
+            for (int frame = 0; frame < 250; frame++) Render(frame);
+            // The picture belongs to this frame, not to one of the frames before it.
+            byte[] red = graphics.CaptureFrame(new(1, 0, 0, 1), Shadow), blue = graphics.CaptureFrame(new(0, 0, 1, 1), Shadow);
+            Assert.Equal((255, 0), (red[0], red[2]));
+            Assert.Equal((0, 255), (blue[0], blue[2]));
+            graphics.Resize(400 - size * 16, 300 - size * 16);
+        }
+        graphics.WaitForIdle();
+        Assert.Equal(0, graphics.Diagnostics.Debug.ErrorCount);
+
+        void Render(int frame) => graphics.RenderFrame(frame % 2 == 0 ? new(1, 0, 0, 1) : new(0, 1, 0, 1), Shadow);
+        static void Shadow(IGraphicsCommandContext context)
+        {
+            context.BeginDirectionalShadowPass(new(Matrix4x4.Identity, Vector3.Zero, 1, 1));
+            context.EndDirectionalShadowPass();
+        }
     }
 
     private static byte[] Capture(D3D12GraphicsDevice graphics, IGraphicsTexture albedo, IGraphicsTexture orm, float exposure, bool aces)

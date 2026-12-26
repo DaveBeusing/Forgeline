@@ -45,16 +45,20 @@ public sealed class ClientRenderCompositionTests
     [Fact]
     public void ActualSwapchainBufferCountDeterminesTargetAdmission()
     {
-        using var device = new CompositionDevice { Buffers = 2, AvailableMemoryBudgetBytes = 50UL * 1024 * 1024 };
+        // Targets exist once. The constants of the shadow pass exist once per buffer.
+        using var device = new CompositionDevice { Buffers = 2, AvailableMemoryBudgetBytes = 34UL * 1024 * 1024 };
         var requested = new RenderQualitySettings
         {
-            Quality = RenderQuality.High, Shadows = DirectionalShadowQuality.Disabled,
+            Quality = RenderQuality.High, Shadows = DirectionalShadowQuality.Low,
             Particles = ParticleQuality.Disabled, Textures = TextureDetailQuality.Quarter
         };
         Assert.True(ClientRenderConfiguration.Resolve(device, requested, 1920, 1080,
             SceneLightingSettings.Default, GraphicsAtmosphereSettings.Default).Profile.LinearScene);
         device.Buffers = 3;
         Assert.False(ClientRenderConfiguration.Resolve(device, requested, 1920, 1080,
+            SceneLightingSettings.Default, GraphicsAtmosphereSettings.Default).Profile.LinearScene);
+        requested = requested with { Shadows = DirectionalShadowQuality.Disabled };
+        Assert.True(ClientRenderConfiguration.Resolve(device, requested, 1920, 1080,
             SceneLightingSettings.Default, GraphicsAtmosphereSettings.Default).Profile.LinearScene);
     }
 

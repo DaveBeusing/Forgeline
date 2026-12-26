@@ -18,7 +18,7 @@ public sealed class D3D12DirectionalShadowTests
         foreach (DirectionalShadowQuality quality in new[] { DirectionalShadowQuality.Low, DirectionalShadowQuality.Medium, DirectionalShadowQuality.Low })
         {
             graphics.ConfigureDirectionalShadows(new(quality));
-            Assert.Equal(3, graphics.Diagnostics.Resources.ShaderResourceDescriptorsUsed);
+            Assert.Equal(1, graphics.Diagnostics.Resources.ShaderResourceDescriptorsUsed);
             for (int i = 0; i < 5; i++) graphics.RenderFrame(GraphicsColor.ForgeLineClear, context =>
             {
                 Assert.Throws<InvalidOperationException>(() => graphics.ConfigureDirectionalShadows(default));
@@ -32,7 +32,7 @@ public sealed class D3D12DirectionalShadowTests
         }
         graphics.ConfigureDirectionalShadows(default);
         Assert.Equal(0, graphics.Diagnostics.Resources.ShaderResourceDescriptorsUsed);
-        Assert.Equal(3, graphics.Diagnostics.Resources.PeakShaderResourceDescriptorsUsed);
+        Assert.Equal(1, graphics.Diagnostics.Resources.PeakShaderResourceDescriptorsUsed);
     }
 
     [Theory]

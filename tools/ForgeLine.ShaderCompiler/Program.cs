@@ -12,6 +12,7 @@ long started = Stopwatch.GetTimestamp();
 try
 {
     Parallel.ForEach(PipelineCatalog.DescribeAll(), static describe => describe());
+    Parallel.Invoke(static () => PipelineCatalog.DescribeCompute());
 }
 catch (AggregateException failures)
 {

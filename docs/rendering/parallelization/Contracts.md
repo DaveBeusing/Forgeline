@@ -30,14 +30,17 @@ animation or artwork implementation is released concurrently.
 ## Active product flow
 
 `ClientRenderHost` prepares terrain and then instances before `IGraphicsDevice.RenderFrame`.
-The instance stage uses the same `RenderCore` selection/resolution code as recording,
-including camera/frustum, alpha, LOD history, state attachments and a conservative
-main/shadow coverage union. The preparatory pass never rotates LOD dictionaries,
+The instance stage visits every object once and decides for the main camera and all
+shadow views together: visibility, LOD, mesh, material, color, state attachments and
+moving parts. Recording only sorts the parts of its view into batches, resolves posed
+soldiers, uploads and draws. The preparatory pass never rotates LOD dictionaries,
 changes draw diagnostics, builds instance batches or deforms skins. Existing caches
 perform actual synchronous reads/decodes and initialized geometry/texture uploads.
-Recording repeats selection to preserve current particle replacement and draw order.
-A newly needed resource can therefore still resolve synchronously while recording;
-this is a compatibility boundary, not an asynchronous streaming claim.
+Particles are prepared before the instances, because the selection depends on which
+effects they replace. Recording reuses the prepared selection only if world, snapshots,
+camera, size, alpha, time, particles and decorations are the same. Otherwise it selects
+for its own view, and a newly needed resource can then still resolve synchronously while
+recording; this is a compatibility boundary, not an asynchronous streaming claim.
 
 The creating render thread owns `RenderAssetSession`, cache access and disposal.
 The explicit CPU frame sequence is Prepare -> Record -> Submit -> Retire. Submit is
@@ -57,8 +60,7 @@ Native reference rendering uses the same preparation and completion calls for wa
 frames, cold frames, first/repeated readbacks and motion inspection. Analytic material
 controls and frontend-only frames do not manufacture an unused mesh submission.
 
-Dynamic instance-buffer uploads, skin deformation/frame buffers, particle updates
-and overlays retain their existing synchronous recording paths. These are visible
+Dynamic instance-buffer uploads, skin deformation/frame buffers and overlays retain their existing synchronous recording paths. These are visible
 remaining work, not secretly parallelized operations. Async scheduling belongs to
 subsequent owners; no borrowed span or GPU context crosses to another thread here.
 

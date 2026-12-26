@@ -168,15 +168,15 @@ function Invoke-ClientSmoke {
     if ($null -ne $metrics.PSObject.Properties['framePasses'] -and $null -ne $metrics.framePasses -and
         $null -ne $metrics.framePasses.plan.scene) {
         $sceneDescriptors = $metrics.framePasses.plan.scene.resourceCount
-        if ($sceneDescriptors -ne $surface.bufferCount) {
-            throw "Scene target count does not match the back-buffer count during '$ExpectedMode' qualification."
+        if ($sceneDescriptors -ne 1) {
+            throw "All frames must share one scene target during '$ExpectedMode' qualification."
         }
     }
     $shadowDescriptors = 0
     if ($null -ne $metrics.PSObject.Properties['directionalShadows'] -and $null -ne $metrics.directionalShadows) {
         $shadowDescriptors = $metrics.directionalShadows.shaderResourceDescriptors
-        if ($shadowDescriptors -ne 0 -and $shadowDescriptors -ne $surface.bufferCount) {
-            throw "Shadow descriptor count does not match the back-buffer count during '$ExpectedMode' qualification."
+        if ($shadowDescriptors -notin @(0, 1)) {
+            throw "All frames must share at most one shadow map during '$ExpectedMode' qualification."
         }
     }
     $atmosphereDescriptors = 0

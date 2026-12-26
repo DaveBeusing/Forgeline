@@ -7,6 +7,12 @@ public interface IGraphicsDevice : IGraphicsPipelineFactory, IDisposable
     bool IsRecording => false;
     bool SupportsUiText => false;
     ulong? AvailableMemoryBudgetBytes => null;
+    GraphicsPresentationSettings Presentation => new(VerticalSync: true, LowDelay: false);
+    void ConfigurePresentation(GraphicsPresentationSettings settings) { }
+    /// <summary>Waits until the display is ready for another picture. Read input and camera after this call.</summary>
+    void WaitForPresentation() { }
+    /// <summary>Time spent in <see cref="WaitForPresentation"/> for the last presented frame.</summary>
+    double PresentationWaitMilliseconds => 0;
     bool SupportsPostProcessing => false;
     bool SupportsAtmosphere => false;
     bool SupportsDirectionalShadows => false;
@@ -77,6 +83,9 @@ public interface IGraphicsDevice : IGraphicsPipelineFactory, IDisposable
         GraphicsTextureData texture) =>
         throw new NotSupportedException(
             "This graphics device does not support textures.");
+
+    IGraphicsWritableTexture CreateWritableTexture(GraphicsWritableTextureDescription description) =>
+        throw new NotSupportedException("This graphics device does not support writable textures.");
 
     void RenderFrame(
         GraphicsColor clearColor,

@@ -94,16 +94,19 @@ Adapter selection is explicit and deterministic relative to DXGI enumeration:
 
 1. enumerate DXGI adapters in reported order;
 2. reject adapters marked as software;
-3. choose the first hardware adapter that can create a D3D12 device at feature level 11_0 or newer;
+3. choose the first hardware adapter with feature level 12_0 and resource binding tier 2 or better;
 4. record the maximum supported feature level for diagnostics;
-5. if no suitable hardware adapter exists and software fallback is allowed, use the DXGI WARP adapter;
-6. otherwise fail startup with an actionable platform-not-supported error.
+5. if every hardware adapter is older, stop with a message in German or English that names the adapter and the requirement;
+6. if there is no hardware adapter and software fallback is allowed, use the DXGI WARP adapter;
+7. otherwise fail startup with an actionable platform-not-supported error.
 
 WARP exists primarily to keep development, remote, virtualized, and CI environments able to validate the graphics lifecycle when a hardware GPU is unavailable.
 
 ## Debug Layer
 
 Debug builds request the D3D12 debug layer before device creation. If the optional Windows Graphics Tools component is unavailable, startup continues with an explicit diagnostic message rather than silently pretending validation is active.
+
+`GraphicsConfiguration.EnableGpuValidation` also checks what shaders read and write. It is very slow and only used by tests.
 
 Debug shutdown requests live-device-object reporting after owned frame resources, command objects, swap-chain resources, and synchronization objects have been released.
 
@@ -118,6 +121,19 @@ The initial render surface uses:
 - VSync presentation by default
 
 The swap-chain owner is the graphics device. Higher layers do not own back buffers or DXGI interfaces.
+
+### Even frames and input delay
+
+The swap chain has a waitable object. The render thread calls `IGraphicsDevice.WaitForPresentation` before it takes the newest published frame, so camera and input are as recent as possible. `GraphicsPresentationSettings` holds the two choices:
+
+- `VerticalSync`: on waits for the display. Off presents at once with tearing allowed, where DXGI supports it. This is what displays with a variable refresh rate need.
+- `LowDelay`: one instead of two pictures may wait for the display. With one, processor and graphics card work less in parallel, so the frame rate can fall.
+
+Both change without a new device. Resizing keeps the flags and the waitable object. `RenderFrame` works without the wait, for example in captures and tests. A wait ends after 250 ms at the latest, so a hidden window cannot stop the render thread.
+
+`FrameLimiter` in the client keeps an even distance between frames. It sleeps on a high-resolution timer and waits actively for the last millisecond. A slow frame is not made up for. Menus use at most 60 frames per second and an inactive window 30.
+
+Once per second the client writes `[render:pacing]` with the median interval, the p95 deviation from it and the p95 time from reading the input to the end of `Present`, over the last 512 frames. The time until the display shows the picture is not included.
 
 ## Frame Lifecycle
 
@@ -229,11 +245,29 @@ The shader sample/binding budget is deliberately bounded at thirteen textures pe
 
 The returned `IGraphicsBuffer` is caller-owned and disposable. Graphics resources must be released before the graphics device is destroyed. Debug live-object reporting helps surface lifetime violations.
 
-`IGraphicsDevice.CreateTexture` accepts validated immutable 2D texture data containing width, height, format, color space, and a complete supplied mip set. D3D12 textures are created in the default heap, every supplied mip is copied through D3D12 copyable footprints, the resource transitions from `CopyDest` to `PixelShaderResource`, and the staging resource remains alive until the upload fence completes. Static textures are not uploaded per frame.
+`IGraphicsDevice.CreateTexture` accepts validated immutable 2D texture data containing width, height, format, color space, and a complete supplied mip set. D3D12 textures are created in the default heap, every supplied mip is copied through D3D12 copyable footprints, the resource transitions from `CopyDest` to a state that every shader stage can read, and the staging resource remains alive until the upload fence completes. Static textures are not uploaded per frame.
 
 Every live texture owns one shader-visible SRV descriptor. Descriptor indices are allocated from the graphics-owned heap and returned for reuse only when the texture is disposed after GPU retirement. Raw D3D12 descriptor handles never cross into simulation or gameplay state.
 
 Pipelines that declare pixel textures receive centralized static samplers: `s0` is the world-material sampler using wrap addressing, trilinear mip filtering, and anisotropic filtering; `s1` is a deliberate linear clamp sampler. Presentation code selects stable material/asset IDs and binds `IGraphicsTexture` objects; it does not create D3D12 sampler or descriptor state.
+
+## Compute work and indirect draws
+
+The command context can run compute shaders between the draws of a frame. Everything runs on the direct queue in the order of the calls.
+
+- **Buffers.** `GraphicsBufferDescription.Writable` creates a buffer in graphics memory that compute shaders, clears and copies can write. The same buffer can later be read by a shader, hold vertices or indices, or hold the arguments of indirect work. Shaders see it as a structured or byte-address buffer.
+- **Textures.** `CreateWritableTexture` creates a texture with mips. Each mip can be read and written on its own, and pixel shaders can read the whole texture.
+- **Pipelines.** `GraphicsComputePipelineDescription` states how many constants, buffers and textures a shader uses. The registers follow from these numbers.
+- **Indirect work.** `DispatchIndirect`, `DrawIndirect` and `DrawIndexedIndirect` take their numbers from a buffer. The draws accept a count buffer, and `maximumDraws` limits it.
+- **Counters and results.** A counter is a writable buffer that the shader changes with `InterlockedAdd`. `ClearBuffer` sets its start value. `CopyBuffer` and `CopyTexture` copy into a `Readback` buffer, and `GetData` reads it after the frame is complete.
+
+The context changes resource states and waits for earlier writes by itself, right before each dispatch, draw or copy. A dispatch cannot read and write the same buffer or the same mip. The context rejects missing bindings and arguments beyond the end of a buffer. It cannot check what a shader does with an index, so a shader must stay inside its buffers.
+
+Recorded frame evidence knows only direct draws. A frame that is recorded as evidence rejects compute work and indirect draws.
+
+`DepthPyramid` is the first user. It fills the mips of a depth picture with the farthest depth of each area. Nothing in the game calls it yet.
+
+The reasons are in [the decision record](adr/ComputeWorkAndMinimumGraphicsHardware.md).
 
 ## Shader Compilation
 
@@ -246,7 +280,7 @@ Shaders are `.hlsl` files in the `Shaders` folders of `ForgeLine.Graphics` and `
 
 Without a package, as in debug builds, the game compiles its shaders at the start. Cloud cover and wetness (`FORGELINE_CLOUD_COVER`, `FORGELINE_WORLD_WETNESS`) are free numbers written into the shader. Shaders for them are not in the package. They are compiled when the match loads, and the log names them with `[graphics:shader-compiled]`.
 
-A new pipeline needs an entry in `PipelineCatalog`. Tests fail when it is missing.
+A new pipeline needs an entry in `PipelineCatalog`. Compute pipelines are listed in `DescribeCompute`. They are created when their renderer starts, not in advance. Tests fail when it is missing.
 
 ### Stored pipelines
 
@@ -346,8 +380,6 @@ This foundation deliberately does not implement:
 - render extraction from ECS/game state
 - fog-of-war rendering
 - advanced culling
-- indirect rendering
-- compute workloads
 - general-purpose post-processing effects and HDR display output
 - editor rendering
 - Vulkan
@@ -378,9 +410,9 @@ Graphics pipelines expose opt-in non-premultiplied alpha blending; opaque render
 
 The client resolves persisted Low/Medium/High/Ultra quality and nullable feature overrides before world renderer construction. `FORGELINE_RENDER_QUALITY` overrides that profile for qualification; the legacy `FORGELINE_LINEAR_SCENE_OUTPUT=1` can still explicitly request composition, while 0 does not override the selected quality profile. Requested and actual quality plus any capability/budget fallback are published. Native allocation/removal failures retain the actionable session-fault path. See [graphics settings](GraphicsQualitySettings.md) for safe caps, display confirmation and application boundaries.
 
-Scene targets use R16G16B16A16_FLOAT, one target and SRV per swap-chain index, and the existing frame reuse fences. Resize recreates them only after all frames retire. Minimize/occlusion retain the existing no-submission behavior; device loss and shutdown retain the existing ownership policy. Pipeline target formats are checked against the active pass. Only opaque world pipelines are supported in the scene target. Clear/terrain debug pixels carry an output-space alpha tag, which composition preserves. Details and future-effect constraints: [Explicit Frame Passes and Scene Composition](adr/ExplicitFramePassesAndSceneComposition.md).
+The scene target uses R16G16B16A16_FLOAT. There is one target and one SRV for all frames, because one queue runs the frames one after another and every frame leaves the target readable for shaders. Only memory that the processor writes or reads exists once per frame. Resize recreates the target only after all frames retire. Minimize/occlusion retain the existing no-submission behavior; device loss and shutdown retain the existing ownership policy. Pipeline target formats are checked against the active pass. Only opaque world pipelines are supported in the scene target. Clear/terrain debug pixels carry an output-space alpha tag, which composition preserves. Details and future-effect constraints: [Explicit Frame Passes and Scene Composition](adr/ExplicitFramePassesAndSceneComposition.md).
 
-`GraphicsDiagnostics.Frame` and client qualification `metrics.FramePasses` expose the target plan, CPU submission identity, completed GPU fence, World/composition/Overlay timings and absent-feature reasons. CPU measurements cover command recording, with clear/setup included in World; they exclude allocator waits and Present. GPU measurements are delayed until fence completion and partition the measured frame. Old-size/configuration measurements are cleared. Target bytes are logical texel payload, not total driver VRAM. At three buffers, scene payload is 21.1 MiB at 1280×720, 47.5 MiB at 1920×1080 and 189.8 MiB at 3840×2160. Direct output adds zero scene bytes and zero composition draws.
+`GraphicsDiagnostics.Frame` and client qualification `metrics.FramePasses` expose the target plan with size, count and memory of `Output`, `Depth`, `OverlayDepth`, `Scene` and `Shadow`, CPU submission identity, completed GPU fence, World/composition/Overlay timings and absent-feature reasons. CPU measurements cover command recording, with clear/setup included in World; they exclude allocator waits and Present. GPU measurements are delayed until fence completion and partition the measured frame. Old-size/configuration measurements are cleared. Target bytes are logical texel payload, not total driver VRAM. At three buffers, scene payload is 21.1 MiB at 1280×720, 47.5 MiB at 1920×1080 and 189.8 MiB at 3840×2160. Direct output adds zero scene bytes and zero composition draws.
 
 Native graphics tests perform readback only on explicit qualification captures, comparing linear/sRGB material transfer, alpha, overlays, enabled/disabled composition, resize and suspension on hardware and forced WARP. Production presentation tests compare terrain, procedural objects, debug lines and terrain debug palettes at three camera distances. FP16 world precision is bounded to one 8-bit step; the tested overlay pixels are exact. New native presentation fixtures run separately from parallel CPU allocation fixtures. Existing allocation assertions remain unchanged.
 
@@ -406,16 +438,16 @@ CPU figures include frame reuse/Present overhead in the benchmark's outer frame 
 
 Set `FORGELINE_SHADOW_QUALITY=Low`, `Medium` or `High` before starting the client. Omit it or use `Disabled` for the default path with no shadow allocation or extra depth draws. Unknown profiles fail explicitly. Shadows work with direct output and optional linear scene composition; UI/debug overlays remain outside lighting. Profiles are composed before renderer construction; runtime profile changes require rebuilding the renderers.
 
-| Profile | Map resolution | Radius (m) | Maximum caster submissions | Maximum depth draws | Depth payload, three buffers |
+| Profile | Map resolution | Radius (m) | Maximum caster submissions | Maximum depth draws | Depth payload |
 | --- | --- | --- | --- | --- | --- |
 | Disabled | 0 | 0 | 0 | 0 | 0 |
-| Low | 1024² | 180 | 1024 | 256 | 12 MiB |
-| Medium | 2048² | 450 | 4096 | 256 | 48 MiB |
-| High | 4096² | 750 | 8192 | 256 | 192 MiB |
+| Low | 1024² | 180 | 1024 | 256 | 4 MiB |
+| Medium | 2048² | 450 | 4096 | 256 | 16 MiB |
+| High | 4096² | 750 | 8192 | 256 | 64 MiB |
 
 Each enabled profile uses one stable camera-relative orthographic map, the measured alternative to cascades. Coverage remains fixed as zoom changes, X/Y placement snaps to whole light-space texels, and receivers fade near the map/radius boundary. Strategic zoom therefore has deliberately limited shadow distance. Terrain uses at most 128 depth draws; objects consume the remaining budgets. VFX and hidden entities do not cast. Caster order follows the immutable authorized snapshot; dense scenes can omit later casters when capped.
 
-The graphics device owns R32 typeless targets with D32 depth/R32 shader-resource views and one SRV per back buffer. Fence reuse, configure/disable, suspension, resize and fatal device-loss ownership follow the established frame contract. Fixed-resolution targets survive window resize. Buffered per-draw constants keep terrain within the root-signature budget; the fixed arena adds 3 MiB at three buffers, independently from depth texel payload. Neither figure is total driver VRAM.
+The graphics device owns one R32 typeless target with a D32 depth view, an R32 shader-resource view and one SRV. All frames share it, like the scene target. Configure/disable, suspension, resize and fatal device-loss ownership follow the established frame contract. The fixed-resolution target survives window resize. Buffered per-draw constants keep terrain within the root-signature budget; the fixed arena adds 3 MiB at three buffers, independently from depth texel payload. Neither figure is total driver VRAM.
 
 Four bilinearly weighted depth comparisons implement PCF; receiver-plane correction and bounded bias address sloped receivers. Shadows attenuate direct light only. Local contact occlusion uses actual depth-blocker separation, fades to zero within 1.5 metres and affects ambient by at most 15% (12% default). It is separate from material AO and is not SSAO/GTAO. Hemisphere ambient, emissive, exposure and output transfer remain intact. See [Directional Shadow Depth and Contact Occlusion](adr/DirectionalShadowDepthAndContactOcclusion.md).
 
@@ -472,7 +504,7 @@ A pixel-center depth read reconstructs world position using the copied inverse v
 
 The graphics-owned depth buffer uses typeless R32 storage with D32 write and R32 sample views when enabled. The surface-owned depth payload is reused; ordered queue barriers unbind the DSV for composition, sample, return to depth-write state and restore it before overlays. Resolution changes retire/recreate the descriptor with the existing idle/fault policy. Clear-depth pixels, output-space clear/debug colors and a missing camera bypass fog. Missing camera data produces an explicit diagnostic reason; incomplete frame recording never publishes an applied submission.
 
-Enabling fog from direct output still requires the FP16 scene targets: 21.1 MiB at 1280×720, 33.0 MiB at 1600×900 or 253.1 MiB at 5120×2160 for three buffers. There is no additional fog target beyond these. `GraphicsDiagnostics.Atmosphere` and client `metrics.atmosphere` distinguish zero additional depth-target bytes, required scene payload, one depth descriptor, effective density, successful CPU submission identity and completed-fence composition GPU time. The latter includes output transfer and fog; it is not a separate arithmetic-only fog timer. `Frame.Plan.DepthShaderReadable` declares the scene-depth contract.
+Enabling fog from direct output still requires the FP16 scene target: 7.0 MiB at 1280×720, 11.0 MiB at 1600×900 or 84.4 MiB at 5120×2160. There is no additional fog target beyond it. `GraphicsDiagnostics.Atmosphere` and client `metrics.atmosphere` distinguish zero additional depth-target bytes, required scene payload, one depth descriptor, effective density, successful CPU submission identity and completed-fence composition GPU time. The latter includes output transfer and fog; it is not a separate arithmetic-only fog timer. `Frame.Plan.DepthShaderReadable` declares the scene-depth contract.
 
 HUD, minimap, tactical icons, warnings, debug lines and intelligence markers stay in the later output-space Overlay pass. Fog consumes only depth/color already rendered from authorized immutable visuals; it does not read faction data, expose hidden entities or change targetability. Existing opaque VFX keep their normal world-depth ordering. General transparent volumetric smoke/soft particles remain outside the opaque scene-composition contract. See [Atmospheric Scene Depth Composition](adr/AtmosphericSceneDepthComposition.md) and [Battlefield Intelligence](BattlefieldIntelligence.md).
 
