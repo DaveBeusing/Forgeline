@@ -31,11 +31,15 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
     private readonly IGraphicsPipeline _pipeline;
     private readonly IGraphicsPipeline? _shadowPipeline;
     private readonly IGraphicsPipeline? _texturedPipeline;
+    private readonly IGraphicsPipeline? _decalPipeline;
     private readonly IGraphicsBuffer _vertexBuffer;
     private readonly IGraphicsBuffer _indexBuffer;
     private readonly RenderAssetSession? _runtimeAssets;
     private readonly SceneLightingSettings _lighting;
+    // Extra sky light of units, or GroundLit.
     private float _rootUnitLight;
+    // The low sides of a flat road take the light of the ground. Lit by themselves they turn into a broken dark line.
+    private const float GroundLit = -1;
     private readonly float _lodDiameterScale;
     private readonly bool _vegetationMotion;
     private readonly bool _clusterCulling;
@@ -111,6 +115,8 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
                     ? null
                     : InstanceMaterialPipeline.CreateTexturedPipeline(
                         graphics, appearance);
+            if (_runtimeAssets is not null)
+                _decalPipeline = DecalMaterialPipeline.Create(graphics, appearance);
 
             SimpleVertex[] vertices =
             [
@@ -167,6 +173,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
             _indexBuffer?.Dispose();
             _vertexBuffer?.Dispose();
             _texturedPipeline?.Dispose();
+            _decalPipeline?.Dispose();
             _skinFrames?.Dispose();
         _runtimeAssets?.Dispose();
             _pipeline?.Dispose();
@@ -392,7 +399,9 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
                     DebugIdentity = 0xD000_0000U + (uint)mineral.Ordinal
                 } : rootInstance;
                 if (instance.BuildingFeature.IsCollapsing && !AnimateCollapses) continue;
-                if (shadowProjection.HasValue && (instance.VfxFeature.IsSpecified || instance.DecalFeature.IsSpecified)) continue;
+                if (shadowProjection.HasValue && (instance.VfxFeature.IsSpecified || instance.DecalFeature.IsSpecified ||
+                    instance.WorldFeature.Kind == ForgeLine.Game.WorldPresentationKind.Decal ||
+                    !instance.InfrastructureFeature.CastsShadow)) continue;
                 if (_decorationPass && shadowProjection.HasValue && !ChunkDecorationChunk.CastsShadow(instance)) continue;
 
                 if ((instance.Visibility & RenderVisibilityMask.World) == 0 ||
@@ -402,7 +411,8 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
                 {
                     continue;
                 }
-                _rootUnitLight = instance.UnitFeature.IsSpecified && !instance.UnitFeature.IsWreck ? _lighting.UnitLight : 0;
+                _rootUnitLight = instance.UnitFeature.IsSpecified && !instance.UnitFeature.IsWreck ? _lighting.UnitLight :
+                    instance.InfrastructureFeature.IsSpecified && !instance.InfrastructureFeature.CastsShadow ? GroundLit : 0;
                 float sceneryScale = instance.UnitFeature.IsSpecified ? unitScale : VegetationRenderSettings.OverviewScale(instance, sceneryShare);
                 if (sceneryScale <= 0) continue;
 
@@ -744,7 +754,10 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
 
                 _skinDetail = MechanicalDetailWeight(projectedDiameter, SkinPresentationBounds.DetailThreshold(instance), _lodDiameterScale);
                 float motionWeight = MechanicalDetailWeight(projectedDiameter, hasBuildingDefinition ? 150 : 90, _lodDiameterScale);
+                _batchKind = InstanceBatchKind.World;
                 if (highlighting) BeginHighlight(instance, viewportWidth, viewportHeight);
+                if (usesRuntimeMaterial && (instance.DecalFeature.IsSpecified ||
+                    instance.WorldFeature.Kind == ForgeLine.Game.WorldPresentationKind.Decal)) _batchKind = InstanceBatchKind.Decal;
                 if (!preparing) AddMechanicalBatches(instance, worldMatrix, color, usesRuntimeMesh, runtimeMesh,
                     runtimeMeshId, usesRuntimeMaterial, runtimeMaterial, motionWeight);
                 if (hasUnitDefinition &&
@@ -981,11 +994,11 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
 
         // Highlights compare against the finished world without units, so that a unit never hides itself or
         // another unit. Units then cover the inner part of their outlines.
-        int stages = highlighting ? HighlightStages.Length * _activeBatchCount : _activeBatchCount;
-        for (int step = 0; step < stages; step++)
+        InstanceBatchKind[] stages = highlighting ? HighlightStages : Stages;
+        for (int step = 0; step < stages.Length * _activeBatchCount; step++)
         {
             int batchIndex = step % _activeBatchCount;
-            InstanceBatchKind stage = highlighting ? HighlightStages[step / _activeBatchCount] : InstanceBatchKind.World;
+            InstanceBatchKind stage = stages[step / _activeBatchCount];
             if (highlighting && batchIndex == 0 && stage == InstanceBatchKind.Silhouette)
             {
                 RecordDecorationsBeforeHighlights(context, camera, world, presentationSeconds);
@@ -993,11 +1006,12 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
             }
             InstanceBatch batch =
                 batches[batchIndex];
-            if (batch.Instances.Count == 0 || highlighting && batch.Kind != stage) continue;
+            if (batch.Instances.Count == 0 || batch.Kind != stage) continue;
 
             IGraphicsPipeline pipeline =
                 batch.Kind == InstanceBatchKind.Silhouette ? _silhouettePipeline! :
                 batch.Kind == InstanceBatchKind.Outline ? _outlinePipeline! :
+                batch.Kind == InstanceBatchKind.Decal ? _decalPipeline! :
                 shadowProjection.HasValue ? _shadowPipeline ?? throw new NotSupportedException("Object shadows were not configured at construction.") : batch.UsesRuntimeMaterial
                     ? _texturedPipeline ??
                       throw new InvalidOperationException(
@@ -1130,6 +1144,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         _indexBuffer.Dispose();
         _vertexBuffer.Dispose();
         _texturedPipeline?.Dispose();
+        _decalPipeline?.Dispose();
         _pipeline.Dispose();
         _shadowPipeline?.Dispose();
         _silhouettePipeline?.Dispose();

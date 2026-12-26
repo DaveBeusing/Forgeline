@@ -20,6 +20,15 @@ public readonly record struct InfrastructureFeaturePresentationMetadata(
     public bool IsSpecified =>
         Enum.IsDefined(Kind) &&
         State != InfrastructurePresentationState.None;
+
+    /// <summary>
+    /// A road lies only a few centimetres above the ground. Its shadow is thinner than a pixel and shows as a
+    /// broken dark line along both edges.
+    /// </summary>
+    internal bool CastsShadow => Kind is not (InfrastructurePresentationKind.RoadSegment or
+        InfrastructurePresentationKind.RoadShoulder or InfrastructurePresentationKind.RoadCurveShort or
+        InfrastructurePresentationKind.RoadCurveLong or InfrastructurePresentationKind.RoadJunctionT or
+        InfrastructurePresentationKind.RoadJunctionCross or InfrastructurePresentationKind.RoadYardTransition);
 }
 
 public static class InfrastructurePresentationCatalog

@@ -16,7 +16,7 @@ public sealed class InfantryMarkerTests
     private static readonly HudRect Clip = new(0, 60, Width, Height - 60);
 
     [Fact]
-    public void OnlyLivingVisibleInfantryIsMarked()
+    public void LivingVisibleInfantryIsMarked()
     {
         RenderInstance hidden = Squad(6, 80, Foreign) with { Visibility = 0 };
         RenderInstance wreck = OverviewSymbolTests.Unit(7, Center - Vector3.UnitX * 80, Local, UnitIds.RifleSquad, UnitPresentationDamageState.Wreck);
@@ -33,8 +33,20 @@ public sealed class InfantryMarkerTests
     public void MarkersFadeInAboveCloseViewsAndGiveWayToOverviewSymbols()
     {
         foreach (var (distance, strength) in new[] { (60f, 0f), (90, 0), (125, .5f), (160, 1), (420, 1), (1000, 1), (1150, .5f), (1300, 0), (4000, 0) })
-            Assert.Equal(strength, InfantryMarkers.Strength(OverviewSymbolTests.Camera(distance)), 3);
+            Assert.Equal(strength, InfantryMarkers.Strength(OverviewSymbolTests.Camera(distance), enemy: false), 3);
         Assert.Empty(Update([Squad(1, 0, Local)], 60));
+    }
+
+    [Fact]
+    public void EveryEnemyUnitIsMarkedAtAllTacticalDistances()
+    {
+        foreach (var (distance, strength) in new[] { (20f, 1f), (120, 1), (1000, 1), (1150, .5f), (1300, 0) })
+            Assert.Equal(strength, InfantryMarkers.Strength(OverviewSymbolTests.Camera(distance), enemy: true), 3);
+        RenderInstance[] units = [OverviewSymbolTests.Unit(1, Center, Local), OverviewSymbolTests.Unit(2, Center + Vector3.UnitX * 12, Foreign),
+            Squad(3, 24, Foreign), OverviewSymbolTests.Unit(4, Center - Vector3.UnitX * 12, Foreign, UnitIds.MainBattleTank, UnitPresentationDamageState.Wreck)];
+        // Both sides drive the same vehicles: a marked one is always hostile.
+        foreach (float distance in new[] { 60f, 420 })
+            Assert.Equal([true, true], Update(units, distance).Select(m => m.Enemy));
     }
 
     [Fact]
@@ -44,6 +56,18 @@ public sealed class InfantryMarkerTests
         Assert.Equal([(false, true), (true, false)], markers.Select(m => (m.Enemy, m.Selected)));
         Assert.Equal(InfantryMarkers.MaximumMarkers,
             Update([.. Enumerable.Range(0, 400).Select(i => Squad((uint)i + 1, i % 20 * 14 - 140, Local, z: i / 20 * 14 - 140))], 420).Length);
+    }
+
+    [Fact]
+    public void AnEnemyInACrowdKeepsAtLeastADot()
+    {
+        InfantryMarker[] markers = Update([.. Enumerable.Range(0, 6).Select(i => OverviewSymbolTests.Unit((uint)i + 1,
+            Center + Vector3.UnitX * (i * 9), Foreign))], 1000);
+        Assert.Equal(6, markers.Length);
+        Assert.InRange(markers.Count(m => m.Small), 2, 4);
+        Assert.All(markers, m => Assert.True(m.Enemy));
+        // Own squads are told apart by their missing red, so they need no dot.
+        Assert.DoesNotContain(Update([Squad(1, 0, Local), Squad(2, 5, Local)], 1000), m => m.Small);
     }
 
     [Fact]
@@ -60,7 +84,7 @@ public sealed class InfantryMarkerTests
     {
         using var renderer = new RtsInformationOverlayRenderer(new FakeGraphicsDevice());
         var snapshot = OverviewSymbolTests.Snapshot([Squad(1, 0, Local), Squad(2, 30, Foreign)]);
-        foreach (var (distance, expected) in new[] { (420f, 2), (60, 0), (5000, 0) })
+        foreach (var (distance, expected) in new[] { (420f, 2), (60, 1), (5000, 0) })
         {
             renderer.Render(new FakeGraphicsCommandContext(), OverviewSymbolTests.Camera(distance), snapshot,
                 new AxisAlignedBounds(Vector3.Zero, new(4096, 40, 4096)), RtsInformationLayerView.Empty, CombatGroupOverviewView.Empty, 96);

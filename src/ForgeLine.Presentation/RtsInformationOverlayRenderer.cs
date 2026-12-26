@@ -134,7 +134,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             EmitInfantryMarkers(camera, snapshot, view, layout, context.Width, context.Height);
             EmitBattlefieldStatus(camera, snapshot, view, layout, context.Width, context.Height);
             EmitOverviewSymbols(camera, snapshot, view, layout, context.Width, context.Height);
-            EmitGameplayLabels(camera, gameplayOverlay, layout, context.Width, context.Height);
+            EmitGameplayLabels(camera, gameplayOverlay, ActionableAlertLayout.Resolve(snapshot, layout).PaintedBounds, layout, context.Width, context.Height);
         }
         if (view.MinimapEnabled)
         {
@@ -346,7 +346,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             EmitQuad(marker.Bounds.X, y + 10 * scale, marker.Bounds.Width, 17 * scale,
                 new(.025f, .03f, .04f, .95f), width, height);
             EmitText(marker.Label, marker.Bounds.X + 3 * scale, y + 11 * scale,
-                marker.Bounds.Right - 3 * scale, new(1, 1, 1, 1), .85f * scale, width, height);
+                marker.Bounds.Right - 3 * scale, new(1, 1, 1, 1), BattlefieldStatusOverlay.LabelScale * scale, width, height);
         }
         _text.Clip = null;
     }
@@ -1110,7 +1110,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         }
     }
 
-    private void EmitGameplayLabels(RtsCamera camera, DebugDraw? draw, in GameplayHudLayout layout, int width, int height)
+    private void EmitGameplayLabels(RtsCamera camera, DebugDraw? draw, HudRect notifications, in GameplayHudLayout layout, int width, int height)
     {
         if (draw is not { Enabled: true }) return;
         float font = 14 * layout.Scale;
@@ -1137,7 +1137,8 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             }
             if (overlaps || bounds.Y < layout.SafeArea.Y || bounds.Bottom > layout.SafeArea.Bottom ||
                 bounds.Intersects(layout.SecondaryView) || bounds.Intersects(layout.TopStatusBar) ||
-                bounds.Intersects(layout.Minimap) || bounds.Intersects(layout.OnboardingBounds)) continue;
+                bounds.Intersects(layout.Minimap) || bounds.Intersects(layout.OnboardingBounds) ||
+                bounds.Intersects(notifications)) continue;
             _worldLabelBounds[LastWorldLabels++] = bounds;
             EmitQuad(bounds.X, bounds.Y, bounds.Width, bounds.Height, GameplayHudVisualStyle.PanelBackground with { W = .82f }, width, height);
             var content = bounds with { X = bounds.X + 4 * layout.Scale, Width = bounds.Width - 8 * layout.Scale };

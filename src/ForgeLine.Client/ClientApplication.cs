@@ -638,6 +638,7 @@ internal sealed class ClientApplication
         bool simulationPaused = false;
         bool terminalAcknowledgementRequested = false;
         bool smokeCompletionRequested = false;
+        CameraZoomSweep? zoomSweep = _settings.ZoomSweep ? new() : null;
         var smokeRates = smokeTest ? new SmokeRuntimeRateObserver() : null;
 
         camera.AttachTerrain(terrainWorld);
@@ -1662,6 +1663,8 @@ internal sealed class ClientApplication
                         contextOwnsQe: contextOwnsQe);
             }
 
+            if (zoomSweep is not null)
+                cameraInput = cameraInput with { ZoomSteps = zoomSweep.Next(cameraDeltaSeconds, camera) };
             camera.Update(
                 cameraInput,
                 cameraDeltaSeconds,
@@ -2222,7 +2225,7 @@ internal sealed class ClientApplication
                     {
                         path =
                             _settingsPath,
-                        referenceZoom = _settings.StartInOverview ? Program.OverviewZoom : _settings.ReferenceZoom.ToString(),
+                        referenceZoom = _settings.ZoomSweep ? Program.SweepZoom : _settings.StartInOverview ? Program.OverviewZoom : _settings.ReferenceZoom.ToString(),
                         requestedMode =
                             _settings.BorderlessFullscreen
                                 ? WindowMode.BorderlessFullscreen.ToString()

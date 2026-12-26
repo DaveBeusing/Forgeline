@@ -61,12 +61,28 @@ public sealed partial class TerrainInfrastructureMask
         if(RoadVisualNetwork.Create(map) is {} network)
             foreach(var line in network.Lines)
                 for(int i=1;i<line.Length;i++)
-                    regions.Add(Road(line[i-1],line[i],VergeWidth,VergeFeather) with { Slot=TerrainMaterialSlot.Dirt,Strength=.4f });
-        foreach(var start in map.Starts)
-            regions.Add(new(TerrainMaterialSlot.Dirt,new(start.CommandCorePosition.X,start.CommandCorePosition.Z),new(34,26),44,.3f,.35f));
+                    regions.Add(Verge(line[i-1],line[i]));
+        regions.AddRange(BaseGround(map));
         regions.AddRange(SettledGround(map.Settlement));
         return new(regions.Distinct());
     }
+
+    /// <summary>The same bare earth for an authored map, whose links are complete road sections, and around its deposits.</summary>
+    internal static IEnumerable<TerrainBlendRegion> ForAuthoredMap(BattlefieldDefinition map)
+    {
+        ArgumentNullException.ThrowIfNull(map);
+        var nodes=map.RoadNodes.ToDictionary(n=>n.Key,n=>new Vector2(n.Position.X,n.Position.Z),StringComparer.Ordinal);
+        return map.RoadEdges.Select(e=>Verge(nodes[e.SourceNodeKey],nodes[e.DestinationNodeKey]))
+            .Concat(BaseGround(map))
+            .Concat(map.Resources.Select(r=>new TerrainBlendRegion(TerrainMaterialSlot.Dirt,new(r.Center.X,r.Center.Z),
+                new(r.HalfExtents.X*.4f,r.HalfExtents.Z*.3f),r.HalfExtents.X*.7f,.3f,.35f)))
+            .Concat(SettledGround(map.Settlement));
+    }
+
+    private static TerrainBlendRegion Verge(Vector2 from,Vector2 to)=>
+        Road(from,to,VergeWidth,VergeFeather) with { Slot=TerrainMaterialSlot.Dirt,Strength=.4f };
+    private static IEnumerable<TerrainBlendRegion> BaseGround(BattlefieldDefinition map)=>map.Starts.Select(start=>
+        new TerrainBlendRegion(TerrainMaterialSlot.Dirt,new(start.CommandCorePosition.X,start.CommandCorePosition.Z),new(34,26),44,.3f,.35f));
 
     // Many small gardens or fields in one place must not use up the regions of a terrain chunk.
     private const int MaximumSettledRegionsPerChunk=24;

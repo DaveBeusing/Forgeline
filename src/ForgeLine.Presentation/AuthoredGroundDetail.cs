@@ -14,6 +14,7 @@ public static class AuthoredGroundDetail
     /// <summary>Camera distance up to which every item is drawn, and the one where the last is gone.</summary>
     public const float FadeStartMeters = 300, FadeEndMeters = 900;
 
+    private const string CentralDivideProfileId = "central_divide.production";
     private const ulong Seed = 0x47524F554E44;
     private const int RoadClearanceMillimeters = 11_000, ResourceClearanceMillimeters = 4_000;
 
@@ -53,11 +54,16 @@ public static class AuthoredGroundDetail
         }
     }
 
-    /// <summary>The ground of the authored maps, with worn earth in villages, towns and fields.</summary>
+    /// <summary>
+    /// The ground of the authored maps, with worn earth in villages, towns and fields. Central Divide has hand-placed
+    /// yards and road traces. Every other map gets bare earth along its own roads and around its own bases and deposits.
+    /// </summary>
     public static TerrainPresentationProfile CreateTerrainProfile(BattlefieldDefinition map, RuntimeAssetCatalog? assets = null)
     {
         ArgumentNullException.ThrowIfNull(map);
         var profile = TerrainPresentationProfile.CreateCentralDivide(assets);
+        if (map.TerrainVisual.ProfileId != CentralDivideProfileId)
+            return new(profile.Materials, TerrainInfrastructureMask.ForAuthoredMap(map));
         return map.Settlement.Grounds.Count == 0 ? profile : profile.WithRegions(TerrainInfrastructureMask.SettledGround(map.Settlement));
     }
 

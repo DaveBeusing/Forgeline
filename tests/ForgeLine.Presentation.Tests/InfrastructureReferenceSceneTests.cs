@@ -66,4 +66,13 @@ public sealed class InfrastructureReferenceSceneTests
         Assert.All(result.Trace,x=>Assert.InRange(MathF.Abs(x.Position.Z-z),0,6));
         Assert.True(result.Truck.MechanicalPose.IsSpecified);
     }
+
+    [Theory]
+    [InlineData(InfrastructurePresentationKind.RoadSegment, false)]
+    [InlineData(InfrastructurePresentationKind.RoadShoulder, false)]
+    [InlineData(InfrastructurePresentationKind.RoadJunctionCross, false)]
+    [InlineData(InfrastructurePresentationKind.RoadBridge, true)]
+    [InlineData(default(InfrastructurePresentationKind), true)]
+    public void OnlyFlatRoadsCastNoShadow(InfrastructurePresentationKind kind, bool casts) =>
+        Assert.Equal(casts, new InfrastructureFeaturePresentationMetadata(kind, InfrastructurePresentationState.Operational).CastsShadow);
 }

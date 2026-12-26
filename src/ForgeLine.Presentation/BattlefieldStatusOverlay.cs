@@ -70,7 +70,7 @@ internal sealed class BattlefieldStatusOverlay
             if (bounds.X < clip.X || bounds.Right > clip.Right || bounds.Y < clip.Y || bounds.Bottom > clip.Bottom) continue;
             string label = labels > 0 ? Label(unit) : string.Empty;
             var occupied = label.Length > 0
-                ? new HudRect(bounds.X, bounds.Y, MathF.Min(330 * scale, clip.Right - bounds.X), 38 * scale)
+                ? new HudRect(bounds.X, bounds.Y, MathF.Min(LabelWidth(label, scale), clip.Right - bounds.X), 38 * scale)
                 : bounds;
             bool overlaps = false;
             for (int j = 0; j < Count; j++)
@@ -90,6 +90,12 @@ internal sealed class BattlefieldStatusOverlay
             _markers[Count++] = new(position, occupied, label, symbol, critical);
         }
     }
+
+    internal const float LabelScale = .85f;
+
+    // The backing ends where its text does.
+    private static float LabelWidth(string label, float scale) => MathF.Min(330,
+        UiFontMetrics.Default.Measure(label, UiTypography.Style(UiTextRole.Telemetry).Size * LabelScale) + 8) * scale;
 
     private static int Priority(in CombatGroupMemberReadModel unit, bool selected)
     {
