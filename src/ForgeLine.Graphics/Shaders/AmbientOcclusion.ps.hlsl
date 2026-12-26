@@ -11,7 +11,11 @@ float3 PositionAt(int2 pixel, Output input) {
     float2 clip = (float2(pixel) + 0.5) / input.Search.zw * float2(2, -2) + float2(-1, 1);
     return float3(clip * away / input.Projection.xy, away);
 }
-float3 Smaller(float3 a, float3 b) { return abs(a.z) < abs(b.z) ? a : b; }
+float3 Smaller(float3 a, float3 b) {
+    // Outside the picture there is no neighbour, and the step is zero.
+    if (dot(a, a) == 0) return b;
+    return dot(b, b) == 0 || abs(a.z) < abs(b.z) ? a : b;
+}
 float ArcCosine(float x) {
     float y = abs(x);
     float result = (-0.156583 * y + 1.570796) * sqrt(1 - y);
@@ -36,7 +40,7 @@ float2 PSMain(Output input) : SV_Target0 {
     uint2 cell = uint2(input.Position.xy) & 3;
     float turn = ((cell.x + cell.y & 3) * 4 + cell.x) / 16.0, shift = ((cell.y - cell.x) & 3) / 4.0;
     // A step off the surface keeps a flat ground from darkening itself.
-    float3 origin = center * 0.9995;
+    float3 origin = center + normal * (0.0015 * center.z);
     float visible = 0;
     for (int slice = 0; slice < SLICES; slice++) {
         float angle = (slice + turn) * Pi / SLICES;
@@ -53,7 +57,10 @@ float2 PSMain(Output input) : SV_Target0 {
             float distance = (step + shift + 0.25) / STEPS;
             float2 offset = direction * max(distance * distance * reach, step + 1);
             [unroll] for (int end = 0; end < 2; end++) {
-                float3 to = PositionAt(pixel + int2(round(end == 0 ? offset : -offset)), input) - origin;
+                int2 found = pixel + int2(round(end == 0 ? offset : -offset));
+                // Nothing is known outside the picture.
+                if (any(found < 0) || any(found >= int2(input.Search.zw))) continue;
+                float3 to = PositionAt(found, input) - origin;
                 float gap = length(to);
                 // Far samples lose their weight, so an object in front of a distant ground throws no dark halo.
                 float weight = saturate(2 - 2 * gap / radius);
@@ -68,6 +75,8 @@ float2 PSMain(Output input) : SV_Target0 {
         visible += share * (arcs.x + arcs.y) * 0.25;
     }
     visible = saturate(visible / SLICES);
+    // Vehicles and walls are small against the sky. The power makes their share as visible as it feels.
+    visible = pow(visible, 1.6);
     // Fades out where the radius covers only a few pixels.
     return float2(lerp(1, visible, saturate((reach - 2) / 2)), center.z);
 }

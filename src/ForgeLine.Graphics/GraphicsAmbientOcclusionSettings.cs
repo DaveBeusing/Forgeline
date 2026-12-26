@@ -29,7 +29,7 @@ public readonly record struct GraphicsAmbientOcclusionView(Vector2 Focal, Vector
         new(new(projection.M11, projection.M22), new(-projection.M33, projection.M43), cameraDistance);
 
     /// <summary>How far away an object may still darken a point, in meters. From high up only larger shapes are visible.</summary>
-    public float Radius => Math.Clamp(CameraDistance * 0.02f, 1.5f, 6);
+    public float Radius => Math.Clamp(CameraDistance * 0.025f, 2, 8);
 
     public void Validate()
     {
