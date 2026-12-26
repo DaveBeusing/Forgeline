@@ -242,7 +242,6 @@ internal static class FrontendPresentationAdapter
                 new(GraphicsSettingsText.Get("ResolutionScale"), graphics.ResolutionScale.HasValue ? $"{graphics.ResolutionScale.Value * 100:0}%" : GraphicsSettingsText.Get("Profile") + " / 100%", IsFocused: focused == FrontendSettingsField.ResolutionScale, CanDecrease: true, CanIncrease: true),
                 new(GraphicsSettingsText.Get("Antialiasing"), Choice(graphics.Antialiasing, effective.PostProcessing.Antialiasing), IsFocused: focused == FrontendSettingsField.Antialiasing, CanDecrease: true, CanIncrease: true),
                 new(GraphicsSettingsText.Get("Shadows"), Choice(graphics.Shadows, effective.Shadows.Quality), IsFocused: focused == FrontendSettingsField.Shadows, CanDecrease: true, CanIncrease: true),
-                new(GraphicsSettingsText.Get("AmbientOcclusion"), Choice(graphics.AmbientOcclusion, effective.AmbientOcclusion.Quality), IsFocused: focused == FrontendSettingsField.AmbientOcclusion, CanDecrease: true, CanIncrease: true),
                 new(GraphicsSettingsText.Get("Textures"), Choice(graphics.Textures, effective.Textures), IsFocused: focused == FrontendSettingsField.Textures, CanDecrease: true, CanIncrease: true),
                 new(GraphicsSettingsText.Get("ObjectDetail"), Choice(graphics.ObjectDetail, graphics.Quality), IsFocused: focused == FrontendSettingsField.ObjectDetail, CanDecrease: true, CanIncrease: true),
                 new(GraphicsSettingsText.Get("SurfaceDetail"), Toggle(graphics.SurfaceDetail, effective.TerrainDetail.Enabled), IsFocused: focused == FrontendSettingsField.SurfaceDetail, CanDecrease: true, CanIncrease: true),
@@ -272,6 +271,7 @@ internal static class FrontendPresentationAdapter
                 new(GraphicsSettingsText.Get("VerticalSync"), settings.FramePresentation.VerticalSync ? "ON" : "OFF", IsFocused: focused == FrontendSettingsField.VerticalSync, CanDecrease: true, CanIncrease: true),
                 new(GraphicsSettingsText.Get("FrameLimit"), settings.FramePresentation.FrameLimit == 0 ? "OFF" : $"{settings.FramePresentation.FrameLimit}", IsFocused: focused == FrontendSettingsField.FrameLimit, CanDecrease: true, CanIncrease: true),
                 new(GraphicsSettingsText.Get("LowDelay"), settings.FramePresentation.LowDelay ? "ON" : "OFF", IsFocused: focused == FrontendSettingsField.LowDelay, CanDecrease: true, CanIncrease: true),
+                new(GraphicsSettingsText.Get("AmbientOcclusion"), Choice(graphics.AmbientOcclusion, effective.AmbientOcclusion.Quality), IsFocused: focused == FrontendSettingsField.AmbientOcclusion, CanDecrease: true, CanIncrease: true),
             };
         interaction ??= new SettingsInteractionModel();
         foreach (var settingField in Enum.GetValues<FrontendSettingsField>())
