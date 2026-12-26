@@ -203,8 +203,7 @@ internal sealed class ClientFrontendRenderHost : IDisposable
         try
         {
             using IGraphicsDevice graphics =
-                GraphicsDeviceFactory.CreateForWindowTarget(
-                    _target);
+                GraphicsDeviceFactory.CreateForWindowTarget(_target, ClientGraphicsConfiguration.Game);
             Action<IGraphicsDevice>? nextStage = RenderFrontend(graphics);
             if (nextStage is not null) nextStage(graphics);
         }

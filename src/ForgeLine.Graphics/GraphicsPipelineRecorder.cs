@@ -1,0 +1,36 @@
+namespace ForgeLine.Graphics;
+
+/// <summary>
+/// Collects the pipelines that renderers would create for the given settings. The list is used to compile their shaders
+/// during the build and to create the pipelines before they are needed.
+/// </summary>
+public sealed class GraphicsPipelineRecorder(GraphicsSceneOutputSettings sceneOutput, GraphicsAtmosphereSettings atmosphere,
+    GraphicsDirectionalShadowSettings directionalShadows, GraphicsLocalLightSettings localLights) : IGraphicsPipelineFactory
+{
+    private readonly List<GraphicsPipelineDescription> _descriptions = [];
+
+    public GraphicsSceneOutputSettings SceneOutput { get; } = sceneOutput;
+    public GraphicsAtmosphereSettings Atmosphere { get; } = atmosphere;
+    public GraphicsDirectionalShadowSettings DirectionalShadows { get; } = directionalShadows;
+    public GraphicsLocalLightSettings LocalLights { get; } = localLights;
+    public IReadOnlyList<GraphicsPipelineDescription> Descriptions => _descriptions;
+
+    public static GraphicsPipelineRecorder For(IGraphicsPipelineFactory graphics)
+    {
+        ArgumentNullException.ThrowIfNull(graphics);
+        return new(graphics.SceneOutput, graphics.Atmosphere, graphics.DirectionalShadows, graphics.LocalLights);
+    }
+
+    public IGraphicsPipeline CreateGraphicsPipeline(GraphicsPipelineDescription description)
+    {
+        ArgumentNullException.ThrowIfNull(description);
+        description.Validate();
+        _descriptions.Add(description);
+        return new RecordedPipeline(description);
+    }
+
+    private sealed record RecordedPipeline(GraphicsPipelineDescription Description) : IGraphicsPipeline
+    {
+        public void Dispose() { }
+    }
+}

@@ -17,7 +17,6 @@ internal sealed class UiTextBatch : IDisposable
     private readonly IGraphicsDevice _graphics;
     private readonly IGraphicsPipeline? _pipeline;
     private IGraphicsPipeline? _contrastPipeline;
-    private readonly GraphicsShaderBytecode? _vertexShader;
     private readonly Atlas? _atlas;
     private readonly Dictionary<int, IGraphicsBuffer> _buffers = [];
     private Vertex[] _vertices = new Vertex[384];
@@ -36,29 +35,7 @@ internal sealed class UiTextBatch : IDisposable
         IGraphicsPipeline? pipeline = null;
         try
         {
-            var compiler = new DxcShaderCompiler();
-            var vertex = compiler.Compile("""
-                struct In { float2 Position:POSITION; float4 Color:COLOR; float2 Uv:TEXCOORD; };
-                struct Out { float4 Position:SV_Position; float4 Color:COLOR; float2 Uv:TEXCOORD; };
-                Out VSMain(In v) { Out o; o.Position=float4(v.Position,0,1); o.Color=v.Color; o.Uv=v.Uv; return o; }
-                """, GraphicsShaderStage.Vertex, "VSMain", "UiTextVertex.hlsl");
-            var pixel = compiler.Compile("""
-                Texture2D<float> Atlas:register(t0); SamplerState LinearSampler:register(s0);
-                float4 PSMain(float4 position:SV_Position,float4 color:COLOR,float2 uv:TEXCOORD):SV_Target0 {
-                    float field=Atlas.Sample(LinearSampler,uv);
-                    float edge=max(fwidth(field)*.5,1.0/255);
-                    float coverage=smoothstep(.5-edge,.5+edge,field);
-                    return float4(color.rgb,color.a*coverage);
-                }
-                """, GraphicsShaderStage.Pixel, "PSMain", "UiTextPixel.hlsl");
-            _vertexShader = vertex;
-            pipeline = graphics.CreateGraphicsPipeline(new(vertex, pixel)
-            {
-                CullMode = GraphicsCullMode.None,
-                AlphaBlendEnabled = true,
-                PixelTextureCount = 1,
-                VertexElements = [new("POSITION", 0, GraphicsVertexElementFormat.Float2, 0, 0), new("COLOR", 0, GraphicsVertexElementFormat.Float4, 8, 0), new("TEXCOORD", 0, GraphicsVertexElementFormat.Float2, 24, 0)]
-            });
+            pipeline = CreatePipeline(graphics, highContrast: false);
             _atlas = s_atlases.GetValue(graphics, static device => new Atlas(device));
             _atlas.Users++;
             _pipeline = pipeline;
@@ -158,7 +135,7 @@ internal sealed class UiTextBatch : IDisposable
             buffer?.Dispose(); buffer = replacement; _buffers[context.FrameIndex] = buffer;
         }
         buffer.SetData<Vertex>(_vertices.AsSpan(0, _count));
-        context.SetPipeline(HighContrast ? _contrastPipeline ??= CreateContrastPipeline() : _pipeline!);
+        context.SetPipeline(HighContrast ? _contrastPipeline ??= CreatePipeline(_graphics, highContrast: true) : _pipeline!);
         context.SetPixelTexture(0, _atlas!.Texture);
         context.SetVertexBuffer(buffer, 32); context.Draw(_count);
     }
@@ -169,29 +146,18 @@ internal sealed class UiTextBatch : IDisposable
         if (_atlas is not null && --_atlas.Users == 0) { _atlas.Texture.Dispose(); s_atlases.Remove(_graphics); }
         _disposed = true;
     }
-    private IGraphicsPipeline CreateContrastPipeline()
+    // High contrast reuses the SDF padding for a dark halo. Geometry, clipping, glyph capacity and
+    // upload stride stay identical; only the presentation pipeline changes.
+    internal static IGraphicsPipeline CreatePipeline(IGraphicsPipelineFactory graphics, bool highContrast) => graphics.CreateGraphicsPipeline(new(
+        PresentationShaders.Vertex("UiText.vs.hlsl", "UiTextVertex.hlsl"),
+        highContrast ? PresentationShaders.Pixel("UiTextContrast.ps.hlsl", "UiHighContrastTextPixel.hlsl")
+            : PresentationShaders.Pixel("UiText.ps.hlsl", "UiTextPixel.hlsl"))
     {
-        // Reuse the SDF padding for a dark halo. Geometry, clipping, glyph capacity and
-        // upload stride stay identical; only the presentation pipeline changes.
-        var compiler = new DxcShaderCompiler();
-        var pixel = compiler.Compile("""
-            Texture2D<float> Atlas:register(t0); SamplerState LinearSampler:register(s0);
-            float4 PSMain(float4 position:SV_Position,float4 color:COLOR,float2 uv:TEXCOORD):SV_Target0 {
-                float field=Atlas.Sample(LinearSampler,uv);
-                float edge=max(fwidth(field)*.5,1.0/255);
-                float ink=smoothstep(.5-edge,.5+edge,field);
-                float halo=smoothstep(.20-edge,.20+edge,field);
-                return float4(ink.xxx,halo*color.a);
-            }
-            """, GraphicsShaderStage.Pixel, "PSMain", "UiHighContrastTextPixel.hlsl");
-        return _graphics.CreateGraphicsPipeline(new(_vertexShader!, pixel)
-        {
-            CullMode = GraphicsCullMode.None, AlphaBlendEnabled = true, PixelTextureCount = 1,
-            VertexElements = [new("POSITION", 0, GraphicsVertexElementFormat.Float2, 0, 0),
-                new("COLOR", 0, GraphicsVertexElementFormat.Float4, 8, 0),
-                new("TEXCOORD", 0, GraphicsVertexElementFormat.Float2, 24, 0)]
-        });
-    }
+        CullMode = GraphicsCullMode.None,
+        AlphaBlendEnabled = true,
+        PixelTextureCount = 1,
+        VertexElements = [new("POSITION", 0, GraphicsVertexElementFormat.Float2, 0, 0), new("COLOR", 0, GraphicsVertexElementFormat.Float4, 8, 0), new("TEXCOORD", 0, GraphicsVertexElementFormat.Float2, 24, 0)]
+    });
     [StructLayout(LayoutKind.Sequential)] private readonly record struct Vertex(Vector2 Position, Vector4 Color, Vector2 Uv);
     private sealed class Atlas
     {

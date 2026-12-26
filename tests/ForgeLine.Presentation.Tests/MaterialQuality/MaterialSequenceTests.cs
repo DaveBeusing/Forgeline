@@ -40,7 +40,7 @@ public sealed class MaterialSequenceTests
             }
             """;
         using var before=Pipeline(oldShadow+oldLighting);
-        using var after=Pipeline(DirectionalShadowShader.Disabled+PbrMaterialShader.Lighting);
+        using var after=Pipeline(PresentationShaders.Text("NoShadow.hlsli")+PresentationShaders.Text("PbrLighting.hlsli"));
         var results=new List<object>();
         foreach(float frequency in new[] {8f,24f,56f})
         foreach(string member in new[] {"before-1","after-1","after-2","before-2"})
