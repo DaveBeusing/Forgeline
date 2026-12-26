@@ -9,7 +9,7 @@ Every mesh and texture was a resource with memory of its own. The driver had to 
 ## Decision
 
 - Meshes, textures and frame data each have a pool of 8 MiB heaps. `GraphicsMemoryBlocks` hands out places in them. It takes the smallest gap that fits and joins neighbouring gaps again.
-- Resources above 1 MiB get memory of their own. In the heaps they would leave gaps that nothing else fills. A simulation of loading and unloading kept 83 to 94 % of the heaps in use with this limit and only 58 to 79 % with 4 MiB in heaps of 32 MiB.
+- Resources above 1 MiB get memory of their own. In the heaps they would leave gaps that nothing else fills. Loading and unloading around 300 MB in random order kept 91 % of the heaps in use on average with this limit, but only 78 % with 4 MiB in heaps of 32 MiB.
 - One empty heap per pool stays for the next load. Others are released.
 - Pictures and depth that are drawn into, writable resources and readback buffers keep memory of their own. They are few and large, and compute passes may rely on zeros at the start. Graphics cards also compress them best this way.
 - Uploads run on a copy queue with its own fence. A resource belongs to its upload until the copy is complete. If a frame needs it earlier, the graphics queue waits for the copy, the processor does not.
