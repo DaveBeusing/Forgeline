@@ -197,6 +197,9 @@ internal sealed class InstanceMotion
         _followsClock == FollowsClock(instance, clockSeconds) &&
         _pose == (_followsClock ? instance.MechanicalPose with { Seconds = 0 } : instance.MechanicalPose);
 
+    /// <summary>The figures of a squad are posed one by one and reach farther than their unposed mesh.</summary>
+    internal bool IsInfantry => _pose.Infantry.IsSpecified;
+
     internal MechanicalPose PoseAt(double clockSeconds) => _followsClock ? _pose with { Seconds = clockSeconds } : _pose;
 
     private static bool FollowsClock(InstanceDraft instance, double clockSeconds) =>

@@ -6,13 +6,13 @@ namespace ForgeLine.Presentation.RenderSubmission;
 
 internal sealed class SubmissionFrameCache
 {
-    private const int PageSize = 256, MaximumPages = 256;
-    private readonly Entry[]?[] _pages = new Entry[MaximumPages][];
+    private const int PageSize = 256, UsualPages = 256;
+    // Grows with the number of objects, one page at a time as they come into view.
+    private Entry[]?[] _pages = new Entry[UsualPages][];
     private PresentationSnapshot? _current, _previous;
     private float _alpha;
     private double? _seconds;
     private ulong _revision = 1;
-    private PreparedRoot _overflow;
     private int _retainedPages, _pageHighWater;
     internal long RetainedBytes => (long)_retainedPages * PageSize * Unsafe.SizeOf<Entry>();
     internal int Interpolations { get; private set; }
@@ -24,14 +24,16 @@ internal sealed class SubmissionFrameCache
         if (ReferenceEquals(_current, world.CurrentSnapshot) && ReferenceEquals(_previous, world.PreviousSnapshot)
             && _alpha.Equals(alpha) && _seconds == seconds) return;
         if (_current?.SessionId != world.CurrentSnapshot?.SessionId) ClearPages();
-        else if (_pageHighWater > MaximumPages / 4 && world.InstanceCount <= MaximumPages * PageSize / 4)
+        else if (_pageHighWater > UsualPages / 4 && world.InstanceCount <= UsualPages * PageSize / 4)
         {
             int keep = (world.InstanceCount + PageSize - 1) / PageSize;
             for (int page = keep; page < _pageHighWater; page++)
                 if (_pages[page] is not null) { _pages[page] = null; _retainedPages--; }
-            _pageHighWater = keep; _overflow = default;
+            _pageHighWater = keep;
         }
         _current = world.CurrentSnapshot; _previous = world.PreviousSnapshot; _alpha = alpha; _seconds = seconds;
+        int pages = (world.InstanceCount + PageSize - 1) / PageSize;
+        if (_pages.Length < pages) Array.Resize(ref _pages, (int)BitOperations.RoundUpToPowerOf2((uint)pages));
         if (++_revision == 0) { ClearPages(); _revision = 1; }
     }
 
@@ -39,7 +41,6 @@ internal sealed class SubmissionFrameCache
     internal ref readonly PreparedRoot Get(RenderWorld world, int index)
     {
         int pageIndex = index / PageSize;
-        if (pageIndex >= MaximumPages) { Prepare(world, index, ref _overflow); return ref _overflow; }
         Entry[]? page = _pages[pageIndex];
         if (page is null)
         {
@@ -60,7 +61,7 @@ internal sealed class SubmissionFrameCache
         root.Bounds = sways ? VegetationVisualMotion.CullingBounds(instance) : SkinPresentationBounds.Resolve(instance);
         root.Transform = instance.Transform.ToMatrix();
     }
-    private void ClearPages() { Array.Clear(_pages); _retainedPages = _pageHighWater = 0; _overflow = default; }
+    private void ClearPages() { Array.Clear(_pages); _retainedPages = _pageHighWater = 0; }
     internal void Clear() { ClearPages(); _current = _previous = null; }
     private struct Entry { internal ulong Revision; internal PreparedRoot Root; }
 }

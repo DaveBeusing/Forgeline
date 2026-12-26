@@ -118,4 +118,7 @@ internal static class SkinPresentationBounds
             ? Vector3.Abs(instance.Transform.Scale).Length() * RuntimeSkinData.CullingRadius
             : PresentationBounds.ResolveLocalHalfExtents(instance).Length();
     }
+    /// <summary>For everything that has neither a field nor a conveyor.</summary>
+    internal static float Radius(Vector3 scale, bool posedInfantry, in UnitFeaturePresentationMetadata unit) =>
+        posedInfantry ? Vector3.Abs(scale).Length() * RuntimeSkinData.CullingRadius : PresentationBounds.ResolveLocalHalfExtents(scale, unit).Length();
 }

@@ -18,6 +18,9 @@ public enum InstanceChangeKind : byte
 
 public readonly record struct InstanceChange(int Index, InstanceChangeKind Kind);
 
+/// <summary>Instances that stand in the same order as before, starting at another index.</summary>
+public readonly record struct InstanceRun(int Index, int PreviousIndex, int Length);
+
 /// <summary>
 /// The difference between a snapshot and the one that the same source published directly before. Someone who has that
 /// one removes <see cref="Removed"/>, then takes the changed instances out of the new snapshot. Everyone else reads the
@@ -29,13 +32,15 @@ public sealed class InstanceChanges
     private readonly long _source;
     private readonly InstanceChange[] _changed;
     private readonly EntityId[] _removed;
+    private readonly InstanceRun[] _runs;
 
-    internal InstanceChanges(long source, ulong generation, InstanceChange[] changed, EntityId[] removed, bool sameOrder)
+    internal InstanceChanges(long source, ulong generation, InstanceChange[] changed, EntityId[] removed, InstanceRun[] runs, bool sameOrder)
     {
         _source = source;
         Generation = generation;
         _changed = changed;
         _removed = removed;
+        _runs = runs;
         KeepsOrder = sameOrder;
     }
 
@@ -46,6 +51,9 @@ public sealed class InstanceChanges
     public ReadOnlySpan<InstanceChange> Changed => _changed;
 
     public ReadOnlySpan<EntityId> Removed => _removed;
+
+    /// <summary>Where everything stands that was there before. Ascends in both indices.</summary>
+    public ReadOnlySpan<InstanceRun> Runs => _runs;
 
     /// <summary>Every index means the same entity as before.</summary>
     public bool KeepsOrder { get; }

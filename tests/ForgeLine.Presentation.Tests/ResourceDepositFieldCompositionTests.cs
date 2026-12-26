@@ -89,7 +89,7 @@ public sealed class ResourceDepositFieldCompositionTests
         var rendering = SkinPresentationBounds.Resolve(root);
         Assert.Equal(PresentationBounds.ResolveAxisAlignedBounds(root with { ResourceField = null }).Minimum, picking.Minimum);
         Assert.True(rendering.Minimum.X <= full.Bounds.Minimum.X && rendering.Maximum.X >= full.Bounds.Maximum.X);
-        Assert.True(InstanceVisibilityIndex.TrySweptBounds(root, null, out var swept));
+        Assert.True(ForgeLine.Presentation.RenderSubmission.SweptBounds.TryResolve(root, null, out var swept));
         Assert.True(swept.Minimum.Y <= full.Bounds.Minimum.Y && swept.Maximum.Y >= full.Bounds.Maximum.Y);
     }
 

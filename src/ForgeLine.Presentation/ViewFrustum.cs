@@ -67,6 +67,14 @@ public readonly struct ViewFrustum
                     matrix.M34 - matrix.M33,
                     matrix.M44 - matrix.M43)));
 
+    internal const int PlaneCount = 6;
+
+    /// <summary>The sides, which come first, reject most.</summary>
+    internal void CopyPlanes(Span<Plane> planes)
+    {
+        planes[0] = _left; planes[1] = _right; planes[2] = _bottom; planes[3] = _top; planes[4] = _near; planes[5] = _far;
+    }
+
     public bool Intersects(AxisAlignedBounds bounds) =>
         IsInside(_left, bounds) &&
         IsInside(_right, bounds) &&

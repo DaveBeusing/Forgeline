@@ -1,75 +1,174 @@
 using System.Numerics;
+using System.Runtime.InteropServices;
+using System.Runtime.Intrinsics;
 using ForgeLine.World;
 
 namespace ForgeLine.Presentation.RenderSubmission;
 
-// The permutation is private. Candidates are consumed in original snapshot order.
+/// <summary>
+/// The box of every instance, kept from tick to tick. Only instances that changed are touched, and a query tests
+/// eight boxes with one instruction. Results are in snapshot order.
+/// </summary>
 internal sealed class SpatialSubmissionIndex
 {
-    internal const int MaximumRetainedRoots = 262144;
-    private PresentationSnapshot? _current, _previous;
-    private ulong[] _order = [];
-    private uint[] _cellKeys = [];
     /// <summary>Views that one query can answer together: the main camera and the shadow views.</summary>
     internal const int MaximumViews = 8;
-    private int _count, _candidateCount, _viewCount;
+    internal const int GroupSize = 8;
+    // Minimum and maximum per axis, then the radius at rest.
+    private const int Maximum = 3, Radius = 6, StreamCount = 7;
+    // The final test uses other arithmetic, so a box that only just touches a plane stays a candidate.
+    private const float Slack = .01f;
+    private PresentationSnapshot? _current, _previous;
+    private float[] _streams = [], _spare = [];
+    // Instances whose box covers a movement. It has to shrink when they stop.
+    private readonly List<int> _swept = [];
+    private int _capacity, _count, _candidateCount, _viewCount;
     // Candidates of any view, and one block of the same size for every single view.
     private ulong[] _candidateWords = [], _viewWords = [];
-    private readonly int[] _rejectedClusters = new int[MaximumViews], _rejectedRoots = new int[MaximumViews];
-    private AxisAlignedBounds[] _bounds = [], _clusters = [];
-    private bool[] _finite = [], _valid = [], _visible = [];
-    internal int ClusterCount { get; private set; }
-    internal int RejectedClustersOf(int view) => _rejectedClusters[view];
+    private readonly int[] _rejectedGroups = new int[MaximumViews], _rejectedRoots = new int[MaximumViews];
+
+    internal int GroupCount => (_count + GroupSize - 1) / GroupSize;
+    internal int RejectedGroupsOf(int view) => _rejectedGroups[view];
     internal int RejectedRootsOf(int view) => _rejectedRoots[view];
+    /// <summary>How often every box was computed again.</summary>
     internal int Rebuilds { get; private set; }
-    internal int Sorts { get; private set; }
-    internal long RetainedBytes => (long)_order.Length * (8 + 24 + 1 + 4) + (long)_clusters.Length * 26 + (long)(_candidateWords.Length + _viewWords.Length) * 8;
+    /// <summary>Boxes computed by the last update.</summary>
+    internal int UpdatedRoots { get; private set; }
+    internal long RetainedBytes => (long)(_streams.Length + _spare.Length + _swept.Capacity) * 4 + (long)(_candidateWords.Length + _viewWords.Length) * 8;
 
     internal void Update(RenderWorld world)
     {
-        if (ReferenceEquals(_current, world.CurrentSnapshot) && ReferenceEquals(_previous, world.PreviousSnapshot)) return;
-        bool sort = _count != world.InstanceCount || _current?.SessionId != world.CurrentSnapshot?.SessionId;
-        _current = world.CurrentSnapshot; _previous = world.PreviousSnapshot;
-        int count = world.InstanceCount; _count = count;
-        if (_order.Length < count || _order.Length > 65536 && count <= 16384)
+        PresentationSnapshot? current = world.CurrentSnapshot, previous = world.PreviousSnapshot;
+        if (ReferenceEquals(_current, current) && ReferenceEquals(_previous, previous)) return;
+        bool follows = previous is not null && ReferenceEquals(_current, previous) && current!.Changes?.Follows(previous.Changes) == true;
+        _current = current; _previous = previous;
+        _count = current?.InstanceCount ?? 0;
+        UpdatedRoots = 0;
+        if (_capacity > 65536 && _count <= 16384) { _streams = _spare = []; _candidateWords = []; _capacity = 0; follows = false; }
+        if (follows) Apply(current!, previous!, current!.Changes!);
+        else if (current is not null) Rebuild(world, current, previous);
+        if (_candidateWords.Length != (_capacity + 63) / 64) _candidateWords = new ulong[(_capacity + 63) / 64];
+    }
+
+    private void Rebuild(RenderWorld world, PresentationSnapshot current, PresentationSnapshot? previous)
+    {
+        if (_capacity < _count) Allocate(_count);
+        _swept.Clear();
+        int index = 0;
+        foreach (ref readonly InstanceCore core in current.Instances.Cores)
         {
-            int capacity = count == 0 ? 0 : (int)System.Numerics.BitOperations.RoundUpToPowerOf2((uint)count);
-            sort = true;
-            _order = new ulong[capacity]; _cellKeys = new uint[capacity]; _bounds = new AxisAlignedBounds[capacity];
-            _finite = new bool[capacity]; _candidateWords = new ulong[(capacity + 63) / 64];
+            _streams[Radius * _capacity + index] = SweptBounds.RestRadius(core, current.Instances.ClockSeconds);
+            int match = previous is null ? -1 : world.PreviousIndex(index);
+            if (match < 0) Rest(index, core);
+            else Sweep(index, core, current, previous!.Instances.Core(match), previous);
+            index++;
         }
-        ClusterCount = (count + 31) / 32;
-        if (_clusters.Length < ClusterCount || _clusters.Length > 2048 && count <= 16384)
-        { _clusters = new AxisAlignedBounds[ClusterCount]; _valid = new bool[ClusterCount]; _visible = new bool[ClusterCount]; }
-        bool aligned = HasAlignedUniqueEntities(_current, _previous);
-        for (int i = 0; i < count; i++)
-        {
-            RenderInstance current = _current!.GetInstance(i);
-            RenderInstance endpoint = _previous is null || current.VfxFeature.IsSpecified ||
-                current.DecalFeature.IsSpecified && current.DecalFeature.Surface == DecalSurface.Ground ? current :
-                aligned ? _previous.GetInstance(i) : world.GetInterpolatedInstance(i, 0);
-            _finite[i] = InstanceVisibilityIndex.TrySweptBounds(current, endpoint, out _bounds[i]);
-            Vector3 position = current.Transform.Position;
-            uint key = Spread(Quantize(position.X)) | Spread(Quantize(position.Z)) << 1;
-            sort |= key != _cellKeys[i]; _cellKeys[i] = key;
-        }
-        if (sort)
-        {
-            for (int i = 0; i < count; i++) _order[i] = ((ulong)_cellKeys[i] << 32) | (uint)i;
-            Array.Sort(_order, 0, count); Sorts++;
-        }
-        for (int slot = 0; slot < count; slot++)
-        {
-            int source = (int)(uint)_order[slot], cluster = slot / 32;
-            if (slot % 32 == 0) { _clusters[cluster] = _bounds[source]; _valid[cluster] = _finite[source]; }
-            else
-            {
-                _clusters[cluster] = new(Vector3.Min(_clusters[cluster].Minimum, _bounds[source].Minimum),
-                    Vector3.Max(_clusters[cluster].Maximum, _bounds[source].Maximum));
-                _valid[cluster] &= _finite[source];
-            }
-        }
+        UpdatedRoots = _count;
         Rebuilds++;
+    }
+
+    private void Apply(PresentationSnapshot current, PresentationSnapshot previous, InstanceChanges changes)
+    {
+        RenderInstanceList instances = current.Instances;
+        if (!changes.KeepsOrder) MoveRuns(changes.Runs);
+        foreach (int index in _swept) Rest(index, instances.Core(index));
+        UpdatedRoots = _swept.Count;
+        _swept.Clear();
+        int run = 0;
+        foreach (InstanceChange change in changes.Changed)
+        {
+            int index = change.Index;
+            ref readonly InstanceCore core = ref instances.Core(index);
+            if ((change.Kind & InstanceChangeKind.Added) != 0)
+            {
+                _streams[Radius * _capacity + index] = SweptBounds.RestRadius(core, instances.ClockSeconds);
+                Rest(index, core);
+                UpdatedRoots++;
+                continue;
+            }
+            while (index >= changes.Runs[run].Index + changes.Runs[run].Length) run++;
+            ref readonly InstanceCore prior = ref previous.Instances.Core(index - changes.Runs[run].Index + changes.Runs[run].PreviousIndex);
+            // Aim and pose stay inside the box, apart from a figure that begins or ends to be posed.
+            if (change.Kind == InstanceChangeKind.Motion && SameSize(core, prior)) continue;
+            if (!SameSize(core, prior)) _streams[Radius * _capacity + index] = SweptBounds.RestRadius(core, instances.ClockSeconds);
+            Sweep(index, core, current, prior, previous);
+            UpdatedRoots++;
+        }
+    }
+
+    private void Sweep(int index, in InstanceCore core, PresentationSnapshot current, in InstanceCore prior, PresentationSnapshot previous)
+    {
+        // These appear where they are and are never interpolated.
+        bool fixedPlace = core.VfxFeature.IsSpecified || core.DecalFeature.IsSpecified && core.DecalFeature.Surface == DecalSurface.Ground;
+        bool sameSize = SameSize(core, prior);
+        if (fixedPlace || sameSize && core.Transform.Position == prior.Transform.Position) { Rest(index, core); return; }
+        _swept.Add(index);
+        if (sameSize)
+        {
+            var reach = new Vector3(_streams[Radius * _capacity + index]);
+            Store(index, Vector3.Min(core.Transform.Position, prior.Transform.Position) - reach,
+                Vector3.Max(core.Transform.Position, prior.Transform.Position) + reach);
+            return;
+        }
+        bool finite = SweptBounds.TryResolve(core.ToInstance(current.Instances.ClockSeconds), prior.ToInstance(previous.Instances.ClockSeconds),
+            out AxisAlignedBounds bounds);
+        if (finite) Store(index, bounds.Minimum, bounds.Maximum);
+        else Store(index, new(float.NaN), new(float.NaN));
+    }
+
+    private static bool SameSize(in InstanceCore core, in InstanceCore prior) =>
+        ReferenceEquals(core.Features, prior.Features) && core.Transform.Scale == prior.Transform.Scale &&
+        core.Motion?.IsInfantry == prior.Motion?.IsInfantry &&
+        (core.Features.Details is not { } details || details.Field is null && !details.Conveyor.IsSpecified);
+
+    private void Rest(int index, in InstanceCore core)
+    {
+        var reach = new Vector3(_streams[Radius * _capacity + index]);
+        Store(index, core.Transform.Position - reach, core.Transform.Position + reach);
+    }
+
+    private void Store(int index, Vector3 minimum, Vector3 maximum)
+    {
+        // Nobody knows where this is, so no view may drop it.
+        if (!SweptBounds.Finite(minimum) || !SweptBounds.Finite(maximum))
+        { minimum = new(float.NegativeInfinity); maximum = new(float.PositiveInfinity); }
+        float[] streams = _streams;
+        int stride = _capacity;
+        streams[index] = minimum.X; streams[stride + index] = minimum.Y; streams[2 * stride + index] = minimum.Z;
+        streams[3 * stride + index] = maximum.X; streams[4 * stride + index] = maximum.Y; streams[5 * stride + index] = maximum.Z;
+    }
+
+    // Something was added or removed: what stays moves in blocks to its new index.
+    private void MoveRuns(ReadOnlySpan<InstanceRun> runs)
+    {
+        float[] source = _streams;
+        int sourceStride = _capacity;
+        if (_capacity < _count) Allocate(_count);
+        else
+        {
+            if (_spare.Length != source.Length) _spare = new float[source.Length];
+            (_streams, _spare) = (_spare, source);
+        }
+        for (int stream = 0; stream < StreamCount; stream++)
+            foreach (InstanceRun run in runs)
+                source.AsSpan(stream * sourceStride + run.PreviousIndex, run.Length).CopyTo(_streams.AsSpan(stream * _capacity + run.Index));
+
+        int kept = 0, position = 0;
+        for (int i = 0; i < _swept.Count; i++)
+        {
+            int index = _swept[i];
+            while (position < runs.Length && index >= runs[position].PreviousIndex + runs[position].Length) position++;
+            if (position == runs.Length) break;
+            if (index >= runs[position].PreviousIndex) _swept[kept++] = index - runs[position].PreviousIndex + runs[position].Index;
+        }
+        _swept.RemoveRange(kept, _swept.Count - kept);
+    }
+
+    private void Allocate(int count)
+    {
+        _capacity = (int)BitOperations.RoundUpToPowerOf2((uint)Math.Max(count, 64));
+        _streams = new float[StreamCount * _capacity];
+        _spare = [];
     }
 
     internal void Query(in ViewFrustum frustum, int count) => Query(new ReadOnlySpan<ViewFrustum>(in frustum), count);
@@ -77,48 +176,63 @@ internal sealed class SpatialSubmissionIndex
     internal void Query(ReadOnlySpan<ViewFrustum> frusta, int count)
     {
         ArgumentOutOfRangeException.ThrowIfGreaterThan(frusta.Length, MaximumViews);
+        ArgumentOutOfRangeException.ThrowIfNotEqual(count, _count);
         _viewCount = frusta.Length;
         int words = (count + 63) / 64, stride = _candidateWords.Length;
         // One view needs no block of its own.
-        if (frusta.Length == 1) { _candidateCount = Query(frusta[0], count, 0, _candidateWords.AsSpan(0, words)); return; }
+        if (frusta.Length == 1) { _candidateCount = Query(frusta[0], 0, _candidateWords.AsSpan(0, words)); return; }
         if (_viewWords.Length != stride * frusta.Length) _viewWords = new ulong[stride * frusta.Length];
         Span<ulong> union = _candidateWords.AsSpan(0, words);
         union.Clear(); _candidateCount = 0;
         for (int view = 0; view < frusta.Length; view++)
         {
             Span<ulong> block = _viewWords.AsSpan(view * stride, words);
-            _candidateCount = Math.Max(_candidateCount, Query(frusta[view], count, view, block));
+            _candidateCount = Math.Max(_candidateCount, Query(frusta[view], view, block));
             for (int i = 0; i < words; i++) union[i] |= block[i];
         }
     }
 
-    private int Query(in ViewFrustum frustum, int count, int view, Span<ulong> words)
+    private int Query(in ViewFrustum frustum, int view, Span<ulong> words)
     {
-        int rejectedClusters = 0, rejectedRoots = 0;
-        for (int i = 0; i < ClusterCount; i++)
-        {
-            _visible[i] = !_valid[i] || frustum.Intersects(_clusters[i]);
-            if (!_visible[i]) { rejectedClusters++; rejectedRoots += Math.Min(32, count - i * 32); }
-        }
-        _rejectedClusters[view] = rejectedClusters; _rejectedRoots[view] = rejectedRoots;
-        if (rejectedClusters == 0)
-        {
-            words.Fill(ulong.MaxValue);
-            if (words.Length > 0 && count % 64 != 0) words[^1] &= (1UL << (count % 64)) - 1;
-            return count;
-        }
+        Span<Plane> planes = stackalloc Plane[ViewFrustum.PlaneCount];
+        frustum.CopyPlanes(planes);
+        Span<PlaneTest> tests = stackalloc PlaneTest[ViewFrustum.PlaneCount];
+        for (int i = 0; i < tests.Length; i++) tests[i] = new(planes[i], _capacity);
+        ref float streams = ref MemoryMarshal.GetArrayDataReference(_streams);
+        Vector256<float> limit = Vector256.Create(-Slack);
+        int groups = GroupCount, rejectedGroups = 0, accepted = 0;
         words.Clear();
-        for (int cluster = 0; cluster < ClusterCount; cluster++)
+        for (int group = 0; group < groups; group++)
         {
-            if (!_visible[cluster]) continue;
-            int end = Math.Min(count, (cluster + 1) * 32);
-            for (int slot = cluster * 32; slot < end; slot++)
+            nuint first = (nuint)(group * GroupSize);
+            uint outside = 0;
+            for (int i = 0; i < tests.Length && outside != byte.MaxValue; i++)
             {
-                int source = (int)(uint)_order[slot];
-                words[source / 64] |= 1UL << (source % 64);
+                ref readonly PlaneTest test = ref tests[i];
+                Vector256<float> distance = Vector256.LoadUnsafe(ref streams, first + test.StreamX) * test.X +
+                    Vector256.LoadUnsafe(ref streams, first + test.StreamY) * test.Y +
+                    Vector256.LoadUnsafe(ref streams, first + test.StreamZ) * test.Z + test.D;
+                // A box without a known place gives no number here and is never outside.
+                outside |= Vector256.LessThan(distance, limit).ExtractMostSignificantBits();
             }
+            uint inside = ~outside & byte.MaxValue;
+            if (group == groups - 1 && _count % GroupSize != 0) inside &= (1u << (_count % GroupSize)) - 1;
+            if (inside == 0) { rejectedGroups++; continue; }
+            words[group / 8] |= (ulong)inside << group % 8 * GroupSize;
+            accepted += BitOperations.PopCount(inside);
         }
-        return count - rejectedRoots;
+        _rejectedGroups[view] = rejectedGroups; _rejectedRoots[view] = _count - accepted;
+        return accepted;
+    }
+
+    // The corner of a box that lies farthest along the normal of the plane decides.
+    private readonly struct PlaneTest(Plane plane, int stride)
+    {
+        internal readonly Vector256<float> X = Vector256.Create(plane.Normal.X), Y = Vector256.Create(plane.Normal.Y),
+            Z = Vector256.Create(plane.Normal.Z), D = Vector256.Create(plane.D);
+        internal readonly nuint StreamX = (nuint)((plane.Normal.X >= 0 ? Maximum : 0) * stride),
+            StreamY = (nuint)((plane.Normal.Y >= 0 ? Maximum + 1 : 1) * stride),
+            StreamZ = (nuint)((plane.Normal.Z >= 0 ? Maximum + 2 : 2) * stride);
     }
 
     /// <summary>Returns one bit for every view of the last query that can see this object.</summary>
@@ -151,31 +265,10 @@ internal sealed class SpatialSubmissionIndex
         }
     }
 
-    private static bool HasAlignedUniqueEntities(PresentationSnapshot? current, PresentationSnapshot? previous)
-    {
-        if (current is null || previous is null || current.SessionId != previous.SessionId || current.InstanceCount != previous.InstanceCount) return false;
-        ForgeLine.Core.EntityId priorEntity = default;
-        for (int i = 0; i < current.InstanceCount; i++)
-        {
-            var entity = current.GetCore(i).Entity;
-            if (!entity.IsValid || entity != previous.GetCore(i).Entity || i > 0 && priorEntity.CompareTo(entity) >= 0) return false;
-            priorEntity = entity;
-        }
-        return true;
-    }
-
     internal void Clear()
     {
-        _current = _previous = null; _order = []; _cellKeys = []; _bounds = []; _clusters = []; _count = _candidateCount = 0;
-        _finite = []; _valid = []; _visible = []; _candidateWords = []; _viewWords = []; ClusterCount = _viewCount = 0;
-    }
-    private static uint Quantize(float value) =>
-        !float.IsFinite(value) ? 0 : (uint)Math.Clamp(Math.Floor((double)value / 32) + 32768, 0, 65535);
-    private static uint Spread(uint value)
-    {
-        value = (value | value << 8) & 0x00ff00ff;
-        value = (value | value << 4) & 0x0f0f0f0f;
-        value = (value | value << 2) & 0x33333333;
-        return (value | value << 1) & 0x55555555;
+        _current = _previous = null; _streams = _spare = []; _swept.Clear(); _swept.TrimExcess();
+        _candidateWords = _viewWords = [];
+        _capacity = _count = _candidateCount = _viewCount = 0;
     }
 }

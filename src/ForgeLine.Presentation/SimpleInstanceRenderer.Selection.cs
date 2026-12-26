@@ -92,19 +92,17 @@ public sealed partial class SimpleInstanceRenderer
 
         int allViews = (1 << _viewCount) - 1, mainViews = 0;
         for (int view = 0; view < _viewCount; view++) if (_views[view].IsMain) mainViews |= 1 << view;
-        bool spatialCulling = _clusterCulling && world.InstanceCount <= SpatialSubmissionIndex.MaximumRetainedRoots;
-        if (spatialCulling)
+        if (_clusterCulling)
         {
             _spatialVisibility.Update(world);
             _spatialVisibility.Query(_viewFrusta.AsSpan(0, _viewCount), world.InstanceCount);
             for (int view = 0; view < _viewCount; view++)
             {
-                _views[view].ClusterTests = _spatialVisibility.ClusterCount;
-                _views[view].RejectedClusters = _spatialVisibility.RejectedClustersOf(view);
+                _views[view].ClusterTests = _spatialVisibility.GroupCount;
+                _views[view].RejectedClusters = _spatialVisibility.RejectedGroupsOf(view);
                 _views[view].ClusterCulled = _spatialVisibility.RejectedRootsOf(view);
             }
         }
-        else if (world.InstanceCount > SpatialSubmissionIndex.MaximumRetainedRoots) _spatialVisibility.Clear();
         _snapshotIndexBytes = world.IndexRetainedBytes + _spatialVisibility.RetainedBytes;
         _preparedRoots.Begin(world, input.Alpha, input.PresentationSeconds);
 
@@ -115,28 +113,12 @@ public sealed partial class SimpleInstanceRenderer
             UnitScale = RtsOverviewDetail.UnitScale(camera),
             MainViews = mainViews
         };
-        int index = -1, clusterViews = allViews;
+        int index = -1;
         var candidates = _spatialVisibility.Candidates();
-        while (spatialCulling ? candidates.MoveNext() : ++index < world.InstanceCount)
+        while (_clusterCulling ? candidates.MoveNext() : ++index < world.InstanceCount)
         {
             int views = allViews;
-            if (spatialCulling) { index = candidates.Current; if (_viewCount > 1) views = _spatialVisibility.CandidateViews(index); }
-            else if (_clusterCulling)
-            {
-                if (index % 32 == 0)
-                {
-                    clusterViews = 0;
-                    int roots = Math.Min(32, world.InstanceCount - index);
-                    for (int view = 0; view < _viewCount; view++)
-                    {
-                        _views[view].ClusterTests++;
-                        if (world.ClusterVisible(index, _viewFrusta[view])) clusterViews |= 1 << view;
-                        else { _views[view].RejectedClusters++; _views[view].ClusterCulled += roots; }
-                    }
-                    if (clusterViews == 0) { index += roots - 1; continue; }
-                }
-                views = clusterViews;
-            }
+            if (_clusterCulling) { index = candidates.Current; if (_viewCount > 1) views = _spatialVisibility.CandidateViews(index); }
             for (int view = 0; view < _viewCount; view++) if ((views & 1 << view) != 0) _views[view].Candidates++;
             SelectRoot(input, index, views);
         }

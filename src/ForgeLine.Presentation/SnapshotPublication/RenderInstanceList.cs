@@ -61,20 +61,22 @@ public sealed class RenderInstanceList : IReadOnlyList<RenderInstance>
         if (instances.IsEmpty) return Empty;
         var pages = new InstanceCore[(instances.Length + PageMask) >> PageShift][];
         var draft = new InstanceDraft();
+        bool ascends = true;
         for (int i = 0; i < instances.Length; i++)
         {
             draft.Set(instances[i]);
+            ascends &= i == 0 || instances[i - 1].Entity < instances[i].Entity;
             if ((i & PageMask) == 0) pages[i >> PageShift] = new InstanceCore[Math.Min(PageSize, instances.Length - i)];
             // No clock: every pose keeps the time it came with.
             pages[i >> PageShift][i & PageMask] = InstanceCore.Create(draft, default, double.NegativeInfinity);
         }
-        return new([new(pages, instances.Length)], 0);
+        return new([new(pages, instances.Length, ascends)], 0);
     }
 
     /// <summary>Instances of one origin, for example everything the simulation owns, or the scenery that never moves.</summary>
-    internal readonly record struct Section(InstanceCore[][] Pages, int Count)
+    internal readonly record struct Section(InstanceCore[][] Pages, int Count, bool Ascends = false)
     {
-        internal static readonly Section Empty = new([], 0);
+        internal static readonly Section Empty = new([], 0, true);
         internal ref readonly InstanceCore this[int index] => ref Pages[index >> PageShift][index & PageMask];
     }
 

@@ -12,13 +12,15 @@ internal sealed class InstanceListBuilder
     private readonly List<InstanceCore[]> _pages = [];
     private readonly List<InstanceChange> _changed = [];
     private readonly List<EntityId> _removed = [];
+    private readonly List<InstanceRun> _runs = [];
     private InstanceCore[] _page = new InstanceCore[RenderInstanceList.PageSize];
     private RenderInstanceList.Section _before = RenderInstanceList.Section.Empty;
     private long _source = InstanceChanges.NewSource();
     private ulong _generation;
     private double _clock;
-    private int _start, _count, _cursor;
-    private bool _pageIsShared, _sameOrder;
+    private int _start, _previousStart, _count, _cursor;
+    private EntityId _lastEntity;
+    private bool _pageIsShared, _sameOrder, _ascends;
 
     /// <summary>Fill it, then call <see cref="AddDraft"/>. Details stay set until they are cleared.</summary>
     internal InstanceDraft Draft { get; } = new();
@@ -43,7 +45,8 @@ internal sealed class InstanceListBuilder
         _sections.Clear();
         _changed.Clear();
         _removed.Clear();
-        _start = 0;
+        _runs.Clear();
+        _start = _previousStart = 0;
         _sameOrder = true;
         BeginSection();
     }
@@ -60,6 +63,8 @@ internal sealed class InstanceListBuilder
         InstanceDraft instance = Draft;
         int slot = _count & RenderInstanceList.PageMask;
         if (slot == 0) _pageIsShared = true;
+        _ascends &= _count == 0 || _lastEntity < instance.Entity;
+        _lastEntity = instance.Entity;
         while (_cursor < _before.Count && _before[_cursor].Entity < instance.Entity) _removed.Add(_before[_cursor++].Entity);
         InstanceCore core;
         if (_cursor < _before.Count && _before[_cursor].Entity == instance.Entity)
@@ -73,6 +78,7 @@ internal sealed class InstanceListBuilder
             if (kind != InstanceChangeKind.None) _changed.Add(new(_start + _count, kind));
             _pageIsShared &= kind == InstanceChangeKind.None && _cursor == _count;
             _sameOrder &= _cursor == _count;
+            Match(_start + _count, _previousStart + _cursor, 1);
             _cursor++;
         }
         else
@@ -94,8 +100,10 @@ internal sealed class InstanceListBuilder
             for (int i = 0; i < section.Count; i++) _changed.Add(new(_start + i, InstanceChangeKind.Added));
         else if (!ReferenceEquals(_before.Pages, section.Pages))
             throw new InvalidOperationException("Fixed instances cannot be exchanged within a session.");
+        else Match(_start, _previousStart, section.Count);
         _sections.Add(section);
         _start += section.Count;
+        _previousStart += _before.Count;
         _before = SectionBefore(_sections.Count);
     }
 
@@ -108,8 +116,9 @@ internal sealed class InstanceListBuilder
         // The page table itself is shared as well when every page is.
         bool same = _pages.Count == _before.Pages.Length;
         for (int i = 0; same && i < _pages.Count; i++) same = ReferenceEquals(_pages[i], _before.Pages[i]);
-        _sections.Add(same ? _before : new(_pages.ToArray(), _count));
+        _sections.Add(same ? _before : new(_pages.ToArray(), _count, _ascends));
         _start += _count;
+        _previousStart += _before.Count;
         BeginSection();
     }
 
@@ -117,14 +126,22 @@ internal sealed class InstanceListBuilder
     {
         EndSection();
         Last = new(_sections.ToArray(), _clock);
-        return (Last, new(_source, ++_generation, _changed.ToArray(), _removed.ToArray(), _sameOrder));
+        return (Last, new(_source, ++_generation, _changed.ToArray(), _removed.ToArray(), _runs.ToArray(), _sameOrder));
     }
 
     private void BeginSection()
     {
         _pages.Clear();
         _count = _cursor = 0;
+        _ascends = true;
         _before = SectionBefore(_sections.Count);
+    }
+
+    private void Match(int index, int previousIndex, int length)
+    {
+        if (_runs.Count > 0 && _runs[^1] is var last && last.Index + last.Length == index && last.PreviousIndex + last.Length == previousIndex)
+            _runs[^1] = last with { Length = last.Length + length };
+        else _runs.Add(new(index, previousIndex, length));
     }
 
     private RenderInstanceList.Section SectionBefore(int index) =>

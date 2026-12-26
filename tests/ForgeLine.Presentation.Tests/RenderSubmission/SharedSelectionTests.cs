@@ -9,6 +9,8 @@ using static ForgeLine.Presentation.Tests.RenderSubmission.SubmissionReferenceTe
 
 namespace ForgeLine.Presentation.Tests.RenderSubmission;
 
+// Garbage collections of tests that run next to this one would empty the shared pools and count as allocations.
+[Collection("Instance submission allocations")]
 public sealed class SharedSelectionTests
 {
     [Theory]
@@ -96,7 +98,7 @@ public sealed class SharedSelectionTests
             var single = new SpatialSubmissionIndex();
             single.Update(world);
             single.Query(views[view], roots.Length);
-            Assert.Equal(single.RejectedClustersOf(0), shared.RejectedClustersOf(view));
+            Assert.Equal(single.RejectedGroupsOf(0), shared.RejectedGroupsOf(view));
             Assert.Equal(single.RejectedRootsOf(0), shared.RejectedRootsOf(view));
             rejected += single.RejectedRootsOf(0);
             for (int root = 0; root < roots.Length; root++)
