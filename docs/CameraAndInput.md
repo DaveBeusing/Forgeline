@@ -276,7 +276,17 @@ Zooming through the whole range was measured with version 0.1.579 in a live matc
 | Central Divide | 16.67 / 18.54 / 33.55 | 0.83 / 1.04 / 1.45 | 1 (36 ms, waiting for the display) |
 | Split Basin | 16.67 / 21.87 / 36.50 | 1.13 / 1.24 / 4.49 | 0 |
 
-In the first four seconds of a match single frames took up to 234 ms, with and without zooming. The .NET runtime was still running the quick first version of the code, because it waits for a quiet moment before it optimizes. The client now lets it optimize at once (`CallCountingDelayMs` in `ForgeLine.Client.csproj`). In a test of the first 60 frames without graphics card this cut the preparation time from 2.6 to 1.0 seconds; the effect in a live match is not measured yet.
+In the first four seconds of a match single frames took up to 234 ms in these runs, with and without zooming. The .NET runtime was still running the quick first version of the code, because it waits for a quiet moment before it optimizes. The client now lets it optimize at once (`CallCountingDelayMs` in `ForgeLine.Client.csproj`).
+
+The same live match before and after that change, same machine, one run each, frames after the 64 warmup frames:
+
+| Run | Longest frame | Frames above 33 ms | Frame p99 |
+| --- | --- | --- | --- |
+| Central Divide, sweep, 1,200 frames | 234 → 36 ms | 18 → 1 | 38.6 → 22.6 ms |
+| Split Basin, sweep, 1,200 frames | 88 → 60 ms | 26 → 5 | 39.2 → 23.0 ms |
+| Split Basin, start in the overview, 512 frames | 82 → 34 ms | 22 → 1 | 54.6 → 22.6 ms |
+
+One frame during the warmup right at the start still takes 0.4 to 0.7 seconds; its cause is not established.
 
 ### Infantry markers
 
