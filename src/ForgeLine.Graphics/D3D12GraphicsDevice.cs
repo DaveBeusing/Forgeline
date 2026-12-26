@@ -1017,6 +1017,10 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
                     _debugInfoQueue.GetMessage(
                         index);
 
+                // Asking the driver cache for a pipeline it has not seen yet is the normal first start.
+                if (message.Id == MessageId.LoadPipelineNameNotFound)
+                    continue;
+
                 if (message.Severity is MessageSeverity.Warning or MessageSeverity.Error or MessageSeverity.Corruption &&
                     _debugWarningCount + _debugErrorCount < 16)
                 {
