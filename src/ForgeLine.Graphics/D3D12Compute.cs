@@ -203,9 +203,12 @@ internal sealed class D3D12ComputeBindings
 {
     internal const int Slots = GraphicsComputePipelineDescription.MaximumSlots;
     internal readonly D3D12GraphicsBuffer?[] Buffers = new D3D12GraphicsBuffer?[Slots];
+    internal readonly ulong[] BufferAddresses = new ulong[Slots];
     internal readonly D3D12GraphicsBuffer?[] WritableBuffers = new D3D12GraphicsBuffer?[Slots];
+    internal readonly ulong[] WritableBufferAddresses = new ulong[Slots];
     // Textures from files are always readable and need only to be known.
     internal readonly object?[] Textures = new object?[Slots];
+    internal readonly GpuDescriptorHandle[] TextureViews = new GpuDescriptorHandle[Slots];
     internal readonly int?[] TextureMips = new int?[Slots];
     internal readonly D3D12WritableTexture?[] WritableTextures = new D3D12WritableTexture?[Slots];
     internal readonly int[] WritableTextureMips = new int[Slots];
