@@ -44,9 +44,9 @@ internal sealed partial class D3D12GraphicsDevice
             if ((stages & stage) == 0) continue;
             ID3D12Resource? resource = stage switch
             {
-                GraphicsCaptureStages.ShadowDepth => _directionalShadows.Enabled ? _shadowTargets![_frameIndex] : null,
+                GraphicsCaptureStages.ShadowDepth => _directionalShadows.Enabled ? _shadowTarget! : null,
                 GraphicsCaptureStages.WorldDepth => _sceneOutput.Enabled ? _depthTarget : null,
-                GraphicsCaptureStages.SceneLinear => _sceneOutput.Enabled ? _sceneTargets![_frameIndex] : null,
+                GraphicsCaptureStages.SceneLinear => _sceneOutput.Enabled ? _sceneTarget! : null,
                 GraphicsCaptureStages.ComposedColor => _sceneOutput.Enabled ? _renderTargets[_frameIndex] : null,
                 _ => _renderTargets[_frameIndex]
             };
@@ -110,10 +110,10 @@ internal sealed partial class D3D12GraphicsDevice
             ulong shadowBytes = 0;
             if (captureShadowDepth && _directionalShadows.Enabled)
             {
-                _device.GetCopyableFootprints(_shadowTargets![_frameIndex].Description, 0, 1, 0,
+                _device.GetCopyableFootprints(_shadowTarget!.Description, 0, 1, 0,
                     footprints, new uint[1], new ulong[1], out shadowBytes);
                 _captureShadowFootprint = footprints[0];
-                var description = _shadowTargets![_frameIndex].Description;
+                var description = _shadowTarget!.Description;
                 CaptureShadowLayout = new(checked((int)description.Width), checked((int)description.Height),
                     checked((int)_captureShadowFootprint.Footprint.RowPitch), _captureShadowFootprint.Offset, description.Format.ToString());
                 ID3D12Resource shadowReadback = _device.CreateCommittedResource(HeapType.Readback,
@@ -127,7 +127,7 @@ internal sealed partial class D3D12GraphicsDevice
                 _captureStages = new();
                 if (_sceneOutput.Enabled)
                 {
-                    AddStageTarget(stages, GraphicsCaptureStages.SceneLinear, _sceneTargets![_frameIndex]);
+                    AddStageTarget(stages, GraphicsCaptureStages.SceneLinear, _sceneTarget!);
                     AddStageTarget(stages, GraphicsCaptureStages.WorldDepth, _depthTarget!);
                     AddStageTarget(stages, GraphicsCaptureStages.ComposedColor, _renderTargets[_frameIndex]);
                 }
@@ -272,7 +272,7 @@ internal sealed partial class D3D12GraphicsDevice
     private void RecordPreCompositionCapture()
     {
         if (_captureStages is null) return;
-        RecordStageCapture(GraphicsCaptureStages.SceneLinear, _sceneTargets![_frameIndex], ResourceStates.PixelShaderResource);
+        RecordStageCapture(GraphicsCaptureStages.SceneLinear, _sceneTarget!, ResourceStates.PixelShaderResource);
         RecordStageCapture(GraphicsCaptureStages.WorldDepth, _depthTarget!, ResourceStates.DepthWrite);
     }
     private void RecordPreOverlayCapture()
@@ -285,7 +285,7 @@ internal sealed partial class D3D12GraphicsDevice
     {
         if (_captureShadowTarget is null) return;
         UseResource(_captureShadowLifetime!);
-        ID3D12Resource depth = _shadowTargets![_frameIndex];
+        ID3D12Resource depth = _shadowTarget!;
         _commandList.ResourceBarrierTransition(depth, ResourceStates.PixelShaderResource, ResourceStates.CopySource);
         _commandList.CopyTextureRegion(new TextureCopyLocation(_captureShadowTarget, _captureShadowFootprint), 0, 0, 0,
             new TextureCopyLocation(depth, 0));

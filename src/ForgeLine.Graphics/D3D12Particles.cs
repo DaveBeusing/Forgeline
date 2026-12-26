@@ -51,7 +51,7 @@ internal sealed partial class D3D12GraphicsDevice
         _particleRecording = _particleRecorded = true;
         if (_particleQueries is not null)
             _commandList.EndQuery(_particleQueries, QueryType.Timestamp, checked((uint)_frameIndex * 2));
-        _commandList.OMSetRenderTargets(_sceneOutput.Enabled ? SceneRtv(_frameIndex) :
+        _commandList.OMSetRenderTargets(_sceneOutput.Enabled ? SceneRtv :
             new CpuDescriptorHandle(_rtvHeap.GetCPUDescriptorHandleForHeapStart(), _frameIndex, _rtvDescriptorSize));
         _commandList.ResourceBarrierTransition(_depthTarget!, ResourceStates.DepthWrite, ResourceStates.PixelShaderResource);
     }
@@ -61,7 +61,7 @@ internal sealed partial class D3D12GraphicsDevice
         ValidateRecording();
         if (!_particleRecording) throw new InvalidOperationException("No particle submission is active.");
         _commandList.ResourceBarrierTransition(_depthTarget!, ResourceStates.PixelShaderResource, ResourceStates.DepthWrite);
-        _commandList.OMSetRenderTargets(_sceneOutput.Enabled ? SceneRtv(_frameIndex) :
+        _commandList.OMSetRenderTargets(_sceneOutput.Enabled ? SceneRtv :
             new CpuDescriptorHandle(_rtvHeap.GetCPUDescriptorHandleForHeapStart(), _frameIndex, _rtvDescriptorSize), _dsvHeap.GetCPUDescriptorHandleForHeapStart());
         if (_particleQueries is not null)
         {

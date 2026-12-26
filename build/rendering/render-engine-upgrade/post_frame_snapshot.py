@@ -467,7 +467,9 @@ def opaque_witness(root,value,causal):
             t=d['texture'];packed=t['mipCount']|({'Rgba8Unorm':1,'Bc7Unorm':2,'R8Unorm':3}[t['format']]<<8)|({'Linear':1,'Srgb':2}[t['colorSpace']]<<16)
             require(i['bytes']==0 and i['offset']==(t['width']|(t['height']<<32)) and i['stride']==packed,'Texture identity dimensions/encoding differs')
         elif kind=='implicit-buffer':require(i['slot']==o['frameIndex'] and i['bytes']==d['buffer']['sizeInBytes'],'Captured implicit arena identity differs')
-        else:require(i['slot']==(2**64-1 if d['attachment']['role']==ATTACHMENTS[2] else o['frameIndex']),'Actual target slot/shared-depth identity differs')
+        else:
+            # All frames share one target. Older captures had one scene and shadow target per frame.
+            require(i['slot']==2**64-1 or (d['attachment']['role']!=ATTACHMENTS[2] and i['slot']==o['frameIndex']),'Actual target slot/shared-depth identity differs')
     catalog=opaque_catalog(w['creations'],identities)
     states={};payloads={};draws=[];views=[];epoch=0;pass_name='Reset';proved=False;consumed=0
     scalar=('Pipeline','RootSignature','DescriptorHeap','Topology','IndexBuffer','Viewport','Scissor','RenderTarget','DepthTarget')

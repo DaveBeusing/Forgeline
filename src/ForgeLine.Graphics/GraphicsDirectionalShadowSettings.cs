@@ -14,12 +14,7 @@ public readonly record struct GraphicsDirectionalShadowSettings(DirectionalShado
     public float Radius => Quality switch { DirectionalShadowQuality.Low => 180, DirectionalShadowQuality.Medium => 450, DirectionalShadowQuality.High => 750, _ => 0 };
     public int MaximumCasters => Quality switch { DirectionalShadowQuality.Low => 1024, DirectionalShadowQuality.Medium => 4096, DirectionalShadowQuality.High => 8192, _ => 0 };
     public int MaximumDraws => Enabled ? 256 : 0;
-    public long PayloadBytes(int buffers)
-    {
-        if (buffers is < GraphicsConfiguration.MinimumBufferCount or > GraphicsConfiguration.MaximumBufferCount)
-            throw new ArgumentOutOfRangeException(nameof(buffers));
-        return checked((long)Resolution * Resolution * 4 * buffers);
-    }
+    public long PayloadBytes => (long)Resolution * Resolution * 4;
     public long ConstantUploadPayloadBytes(int buffers)
     {
         if (buffers is < GraphicsConfiguration.MinimumBufferCount or > GraphicsConfiguration.MaximumBufferCount)

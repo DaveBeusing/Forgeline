@@ -144,7 +144,7 @@ public sealed class PostProcessingTests
         Assert.Equal(400*300*4,resized.Length);
         graphics.WaitForIdle();
         Assert.Equal(0,graphics.Diagnostics.Health.PendingRetirementCount);
-        Assert.Equal(3+(atmosphere?1:0),graphics.Diagnostics.Resources.ShaderResourceDescriptorsUsed);
+        Assert.Equal(1+(atmosphere?1:0),graphics.Diagnostics.Resources.ShaderResourceDescriptorsUsed);
         graphics.ConfigurePostProcessing(GraphicsPostProcessingSettings.Neutral);
         graphics.ConfigureAtmosphere(GraphicsAtmosphereSettings.Default);
         graphics.ConfigureSceneOutput(new(false,1,false));

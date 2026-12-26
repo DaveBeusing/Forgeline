@@ -367,7 +367,7 @@ internal sealed partial class D3D12GraphicsDevice
             r.Pipeline(r.Define(pipeline.Lifetime, "pipeline", pipeline: description), description, emitted);
             if (pipeline.Description.DirectionalShadowReceiver)
                 r.ShadowReceiver(new("directional-shadow-receiver", checked((ulong)_surfaceLifecycle.AppliedResizeGeneration + 1),
-                    _frameIndex, _shadowDescriptors![_frameIndex], 1 + pipeline.Description.PixelTextureCount, 15, 0, 2 + pipeline.Description.PixelTextureCount), emitted);
+                    _frameIndex, _shadowDescriptor, 1 + pipeline.Description.PixelTextureCount, 15, 0, 2 + pipeline.Description.PixelTextureCount), emitted);
         }
         catch
         {
