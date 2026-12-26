@@ -133,43 +133,28 @@ internal sealed partial class D3D12GraphicsDevice
     private CpuDescriptorHandle SceneRtv => new(
         _rtvHeap.GetCPUDescriptorHandleForHeapStart(), _configuration.BufferCount, _rtvDescriptorSize);
 
-    private void CreateSceneTarget(int width, int height)
+    private CpuDescriptorHandle PictureRtv => new(
+        _rtvHeap.GetCPUDescriptorHandleForHeapStart(), _frameIndex, _rtvDescriptorSize);
+
+    private void CreateSceneViews()
     {
-        if (!_sceneOutput.Enabled)
+        if (_sceneTarget is null)
             return;
-        width = GraphicsFramePlan.ScaledDimension(width, _sceneOutput.ResolutionScale);
-        height = GraphicsFramePlan.ScaledDimension(height, _sceneOutput.ResolutionScale);
-        try
+        _device.CreateRenderTargetView(_sceneTarget, null, SceneRtv);
+        _sceneDescriptor = _shaderResourceDescriptors.Allocate();
+        _device.CreateShaderResourceView(_sceneTarget, new ShaderResourceViewDescription
         {
-            _sceneTarget = _device.CreateCommittedResource(HeapType.Default,
-                ResourceDescription.Texture2D(Format.R16G16B16A16_Float, checked((uint)width), checked((uint)height),
-                    mipLevels: 1, flags: ResourceFlags.AllowRenderTarget), ResourceStates.PixelShaderResource,
-                new ClearValue(Format.R16G16B16A16_Float, RenderTargetClearColor(GraphicsColor.ForgeLineClear, true)));
-            _sceneTarget.Name = "ForgeLine Linear Scene";
-            _device.CreateRenderTargetView(_sceneTarget, null, SceneRtv);
-            _sceneDescriptor = _shaderResourceDescriptors.Allocate();
-            _device.CreateShaderResourceView(_sceneTarget, new ShaderResourceViewDescription
-            {
-                Format = Format.R16G16B16A16_Float,
-                ViewDimension = Vortice.Direct3D12.ShaderResourceViewDimension.Texture2D,
-                Shader4ComponentMapping = ShaderComponentMapping.Default,
-                Texture2D = new Texture2DShaderResourceView { MipLevels = 1 }
-            }, new CpuDescriptorHandle(_shaderResourceHeap.GetCPUDescriptorHandleForHeapStart(), _sceneDescriptor,
-                _shaderResourceDescriptorSize));
-            _peakShaderResourceDescriptorsUsed = Math.Max(_peakShaderResourceDescriptorsUsed, _shaderResourceDescriptors.UsedCount);
-        }
-        catch
-        {
-            ReleaseSceneTarget();
-            throw;
-        }
+            Format = Format.R16G16B16A16_Float,
+            ViewDimension = Vortice.Direct3D12.ShaderResourceViewDimension.Texture2D,
+            Shader4ComponentMapping = ShaderComponentMapping.Default,
+            Texture2D = new Texture2DShaderResourceView { MipLevels = 1 }
+        }, new CpuDescriptorHandle(_shaderResourceHeap.GetCPUDescriptorHandleForHeapStart(), _sceneDescriptor,
+            _shaderResourceDescriptorSize));
+        _peakShaderResourceDescriptorsUsed = Math.Max(_peakShaderResourceDescriptorsUsed, _shaderResourceDescriptors.UsedCount);
     }
 
-    // Surface-owned native targets are only released after idle or confirmed removal.
-    private void ReleaseSceneTarget()
+    private void ReleaseSceneViews()
     {
-        _sceneTarget?.Dispose();
-        _sceneTarget = null;
         if (_sceneDescriptor >= 0)
             _shaderResourceDescriptors.Release(_sceneDescriptor);
         _sceneDescriptor = -1;
@@ -184,17 +169,15 @@ internal sealed partial class D3D12GraphicsDevice
         if (!_sceneOutput.Enabled)
             return;
         long started = System.Diagnostics.Stopwatch.GetTimestamp();
-        _commandList.ResourceBarrierTransition(_sceneTarget!,
-            ResourceStates.RenderTarget, ResourceStates.PixelShaderResource);
         RecordPreCompositionCapture();
-        if (_atmosphere.Enabled || ScaledScene)
+        EnterFramePass(GameFramePass.Composition);
+        if (ScaledScene)
         {
-            _commandList.OMSetRenderTargets(new CpuDescriptorHandle(_rtvHeap.GetCPUDescriptorHandleForHeapStart(),
-                _frameIndex, _rtvDescriptorSize));
-            _commandList.ResourceBarrierTransition(_depthTarget!, ResourceStates.DepthWrite, ResourceStates.PixelShaderResource);
+            // The composition also fills the depth of the overlay, in memory that another target may have used before.
+            _ = DeclaredTarget(GameFrameTarget.OverlayDepth);
+            _commandList.ClearDepthStencilView(OverlayDsv, ClearFlags.Depth, 1, 0);
         }
-        _commandList.OMSetRenderTargets(new CpuDescriptorHandle(_rtvHeap.GetCPUDescriptorHandleForHeapStart(),
-            _frameIndex, _rtvDescriptorSize), ScaledScene ? OverlayDsv : _atmosphere.Enabled ? null : _dsvHeap.GetCPUDescriptorHandleForHeapStart());
+        _commandList.OMSetRenderTargets(PictureRtv, ScaledScene ? OverlayDsv : null);
         _commandList.RSSetViewport(0, 0, _surfaceLifecycle.Width, _surfaceLifecycle.Height);
         _commandList.RSSetScissorRect(Vortice.Mathematics.RectI.FromLTRB(0, 0, _surfaceLifecycle.Width, _surfaceLifecycle.Height));
         UseResource(_sceneComposite!.Lifetime);
@@ -219,12 +202,6 @@ internal sealed partial class D3D12GraphicsDevice
         _commandList.SetGraphicsRoot32BitConstants(0, constants);
         _commandList.DrawInstanced(3, 1, 0, 0);
         RecordPreOverlayCapture();
-        if (_atmosphere.Enabled || ScaledScene)
-        {
-            _commandList.ResourceBarrierTransition(_depthTarget!, ResourceStates.PixelShaderResource, ResourceStates.DepthWrite);
-            _commandList.OMSetRenderTargets(new CpuDescriptorHandle(_rtvHeap.GetCPUDescriptorHandleForHeapStart(),
-                _frameIndex, _rtvDescriptorSize), OverlayDsv);
-        }
         _recordedCompositeCpuMilliseconds = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
     }
 }

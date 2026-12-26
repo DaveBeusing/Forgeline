@@ -26,6 +26,12 @@ public sealed record GraphicsConfiguration
 
     public bool EnableMemoryDiagnostics { get; init; }
 
+    /// <summary>Uses the newer kind of barriers if the driver has them.</summary>
+    public bool AllowEnhancedBarriers { get; init; } = true;
+
+    /// <summary>Lets targets of one frame that are never needed at the same time use the same memory.</summary>
+    public bool ShareTargetMemory { get; init; } = true;
+
     /// <summary>Folder for pipelines that the driver has already translated. Null keeps nothing.</summary>
     public string? PipelineCacheDirectory { get; init; }
 

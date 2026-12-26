@@ -37,6 +37,11 @@ internal sealed partial class D3D12GraphicsDevice
         }
         // Attachment-only stores this selection value and allocates no catalog/tape/observer arrays.
         _postFrameCoverageMode = mode;
+        if (_frameHeap is null) return;
+        // The snapshot reads targets after the frame, so they must not share memory.
+        WaitForIdle();
+        ReleaseRenderTargets();
+        CreateRenderTargets(_surfaceLifecycle.Width, _surfaceLifecycle.Height);
     }
 
     internal GraphicsPostFrameCaptureContext BeginPostFrameCapture(string mode, int repetition)
@@ -346,8 +351,11 @@ internal sealed partial class D3D12GraphicsDevice
     }
 
     private sealed record PostFrameNativeSource(ID3D12Resource Resource, GraphicsPostFrameResourceDescription Description,
-        PlacedSubresourceFootPrint[] Footprints, bool Texture, ResourceStates RestoreState = ResourceStates.PixelShaderResource,
-        uint TransitionSubresource = uint.MaxValue);
+        PlacedSubresourceFootPrint[] Footprints, bool Texture, ResourceStates RestoreState = ResourceStates.PixelShaderResource)
+    {
+        // Frame targets keep to the barriers of the frame; everything else uses RestoreState.
+        internal FrameTargetUse? FrameTargetUse { get; init; }
+    }
 
     internal GraphicsPostFrameSnapshotResult CapturePostFrameSnapshot(GraphicsPostFrameReceipt receipt,
         GraphicsPostFrameRoster roster, GraphicsPostFrameIntent intent)
@@ -473,15 +481,15 @@ internal sealed partial class D3D12GraphicsDevice
             if (stamp.CoverageMode is not null)
             {
                 AddAttachment("retained-scene-linear", (ID3D12Resource)stamp.SceneWitness!, Format.R16G16B16A16_Float,
-                    stamp.WorldWidth, stamp.WorldHeight, ResourceStates.PixelShaderResource);
+                    stamp.WorldWidth, stamp.WorldHeight, FrameTargetUse.PixelShaderRead);
                 AddAttachment("retained-shadow-depth", (ID3D12Resource)stamp.ShadowWitness!, Format.R32_Typeless,
-                    stamp.ShadowResolution, stamp.ShadowResolution, ShadowReadState);
+                    stamp.ShadowResolution, stamp.ShadowResolution, FrameTargetUse.PixelShaderRead);
                 var finalDepth = (ID3D12Resource)stamp.FinalDepthWitness!;
                 AddAttachment("retained-final-depth", finalDepth, finalDepth.Description.Format,
                     _overlayDepthTarget is null ? stamp.WorldWidth : stamp.Width,
-                    _overlayDepthTarget is null ? stamp.WorldHeight : stamp.Height, ResourceStates.DepthWrite);
+                    _overlayDepthTarget is null ? stamp.WorldHeight : stamp.Height, FrameTargetUse.DepthWrite);
             }
-            void AddAttachment(string role, ID3D12Resource actual, Format expectedFormat, int width, int height, ResourceStates state)
+            void AddAttachment(string role, ID3D12Resource actual, Format expectedFormat, int width, int height, FrameTargetUse use)
             {
                 if (plans.Count >= GraphicsPostFrameLimits.Resources || mipEntries >= GraphicsPostFrameLimits.MipEntries)
                     throw new InvalidDataException("Required attachment exceeds existing aggregate structural capacity.");
@@ -512,13 +520,13 @@ internal sealed partial class D3D12GraphicsDevice
                 {
                     Attachment = new(role, expectedFormat.ToString(), scene ? "R16G16B16A16_Float" : "R32_Float",
                         scene ? null : "D32_Float", role == "retained-shadow-depth" ? "R32_Float" : scene ? "R16G16B16A16_Float" : null,
-                        state.ToString(), width, height, stamp.FrameIndex, stamp.Submission.ResourceGeneration,
+                        D3D12FrameBarriers.StateOf(use).ToString(), width, height, stamp.FrameIndex, stamp.Submission.ResourceGeneration,
                         "Same DIRECT queue, mip0 array0 plane0 only after original capture and PNG; other backing mip contents unobserved; final depth can include overlay writes.")
                     { NativeMipLevels = native.MipLevels, ObservedMipSlice = 0, ObservedMipLevels = 1, ObservedSubresource = 0 }
                 };
                 uint targetId = _postFrameTape?.FindIdentity(actual, null, PostFrameTapeIdentityKind.RetainedTarget) ?? 0;
                 if (targetId != 0) description = description with { CausalIdentityId = targetId };
-                plans.Add(new(retainedSource, description, footprints, true, state, 0));
+                plans.Add(new(retainedSource, description, footprints, true) { FrameTargetUse = use });
             }
             GraphicsPostFrameLimits.Totals(cursor, canonical);
             GraphicsPostFrameLimits.ValidateIntent(intent, plans.Count);
@@ -536,14 +544,17 @@ internal sealed partial class D3D12GraphicsDevice
             string domain = "late-copy-fence-" + Guid.NewGuid().ToString("N");
             lease = new(parts.ToArray()); leaseLifetime = RegisterResource(lease.Dispose, checked((long)cursor));
             phase = "record";
+            D3D12FrameBarriers targetBarriers = Own(new D3D12FrameBarriers(_device, _barriers!.Enhanced));
             foreach (var plan in plans)
             {
                 if (plan.Texture)
                 {
-                    commands.ResourceBarrierTransition(plan.Resource, plan.RestoreState, ResourceStates.CopySource, plan.TransitionSubresource);
+                    if (plan.FrameTargetUse is { } use) targetBarriers.Transition(commands, plan.Resource, use, FrameTargetUse.CopySource);
+                    else commands.ResourceBarrierTransition(plan.Resource, plan.RestoreState, ResourceStates.CopySource);
                     for (int mip = 0; mip < plan.Footprints.Length; mip++)
                         commands.CopyTextureRegion(new TextureCopyLocation(readback, plan.Footprints[mip]), 0, 0, 0, new TextureCopyLocation(plan.Resource, checked((uint)mip)));
-                    commands.ResourceBarrierTransition(plan.Resource, ResourceStates.CopySource, plan.RestoreState, plan.TransitionSubresource);
+                    if (plan.FrameTargetUse is { } restored) targetBarriers.Transition(commands, plan.Resource, FrameTargetUse.CopySource, restored);
+                    else commands.ResourceBarrierTransition(plan.Resource, ResourceStates.CopySource, plan.RestoreState);
                 }
                 else commands.CopyBufferRegion(readback, plan.Description.Mips[0].PackedOffset, plan.Resource, plan.Description.SourceOffset, plan.Description.ObservedBytes);
             }
