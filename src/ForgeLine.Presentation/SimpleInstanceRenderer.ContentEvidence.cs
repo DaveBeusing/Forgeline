@@ -26,10 +26,10 @@ public sealed partial class SimpleInstanceRenderer
         var pending = source.LastSubmission ?? throw new InvalidDataException("Actual pending submission identity unavailable.");
         long started = Stopwatch.GetTimestamp();
         recorder.Begin(pending, context.FrameIndex, _graphics.PresentedFrameCount);
-        foreach (var pair in _batchLookup)
+        for (int i = 0; i < _activeBatchCount; i++)
         {
-            var key = pair.Key; var batch = pair.Value;
-            recorder.AddBatch(batch.Instances.Count, key.UsesRuntimeMesh && batch.UsesRuntimeMesh && ContentEvidenceRecorder.IsRealMesh(key.RuntimeMeshId, batch.RuntimeMesh),
+            var batch = _batches[i]; var key = batch.Key;
+            recorder.AddBatch(batch.Count, key.UsesRuntimeMesh && batch.UsesRuntimeMesh && ContentEvidenceRecorder.IsRealMesh(key.RuntimeMeshId, batch.RuntimeMesh),
                 key.UsesRuntimeMaterial && batch.UsesRuntimeMaterial && ContentEvidenceRecorder.IsRealMaterial(key.RuntimeMaterialId, batch.RuntimeMaterial), key.RuntimeMaterialId.Value, key.PartIndex);
         }
         recorder.Seal(started, Stopwatch.GetTimestamp());

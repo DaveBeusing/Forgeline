@@ -25,6 +25,14 @@ internal static partial class WindowsNative
 
     internal const int BlackBrush = 4;
 
+    internal const uint CreateWaitableTimerHighResolution = 2;
+    internal const uint TimerModifyState = 2;
+    internal const uint Synchronize = 0x00100000;
+    [LibraryImport("kernel32.dll", EntryPoint = "CreateWaitableTimerExW", SetLastError = true)]
+    internal static partial nint CreateWaitableTimer(nint attributes, nint name, uint flags, uint access);
+    [LibraryImport("kernel32.dll", EntryPoint = "SetWaitableTimer", SetLastError = true)]
+    internal static partial int SetWaitableTimer(Microsoft.Win32.SafeHandles.SafeWaitHandle timer, in long due, int period, nint completion, nint argument, int resume);
+
     [LibraryImport("gdi32.dll")]
     internal static partial nint GetStockObject(int objectIndex);
 

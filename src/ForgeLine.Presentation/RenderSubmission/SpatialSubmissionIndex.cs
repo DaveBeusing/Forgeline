@@ -10,16 +10,20 @@ internal sealed class SpatialSubmissionIndex
     private PresentationSnapshot? _current, _previous;
     private ulong[] _order = [];
     private uint[] _cellKeys = [];
-    private int _count, _candidateCount;
-    private ulong[] _candidateWords = [];
+    /// <summary>Views that one query can answer together: the main camera and the shadow views.</summary>
+    internal const int MaximumViews = 8;
+    private int _count, _candidateCount, _viewCount;
+    // Candidates of any view, and one block of the same size for every single view.
+    private ulong[] _candidateWords = [], _viewWords = [];
+    private readonly int[] _rejectedClusters = new int[MaximumViews], _rejectedRoots = new int[MaximumViews];
     private AxisAlignedBounds[] _bounds = [], _clusters = [];
     private bool[] _finite = [], _valid = [], _visible = [];
     internal int ClusterCount { get; private set; }
-    internal int RejectedClusters { get; private set; }
-    internal int RejectedRoots { get; private set; }
+    internal int RejectedClustersOf(int view) => _rejectedClusters[view];
+    internal int RejectedRootsOf(int view) => _rejectedRoots[view];
     internal int Rebuilds { get; private set; }
     internal int Sorts { get; private set; }
-    internal long RetainedBytes => (long)_order.Length * (8 + 24 + 1 + 4) + (long)_clusters.Length * 26 + (long)_candidateWords.Length * 8;
+    internal long RetainedBytes => (long)_order.Length * (8 + 24 + 1 + 4) + (long)_clusters.Length * 26 + (long)(_candidateWords.Length + _viewWords.Length) * 8;
 
     internal void Update(RenderWorld world)
     {
@@ -68,24 +72,42 @@ internal sealed class SpatialSubmissionIndex
         Rebuilds++;
     }
 
-    internal void Query(in ViewFrustum frustum, int count)
+    internal void Query(in ViewFrustum frustum, int count) => Query(new ReadOnlySpan<ViewFrustum>(in frustum), count);
+
+    internal void Query(ReadOnlySpan<ViewFrustum> frusta, int count)
     {
-        RejectedClusters = RejectedRoots = 0;
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(frusta.Length, MaximumViews);
+        _viewCount = frusta.Length;
+        int words = (count + 63) / 64, stride = _candidateWords.Length;
+        // One view needs no block of its own.
+        if (frusta.Length == 1) { _candidateCount = Query(frusta[0], count, 0, _candidateWords.AsSpan(0, words)); return; }
+        if (_viewWords.Length != stride * frusta.Length) _viewWords = new ulong[stride * frusta.Length];
+        Span<ulong> union = _candidateWords.AsSpan(0, words);
+        union.Clear(); _candidateCount = 0;
+        for (int view = 0; view < frusta.Length; view++)
+        {
+            Span<ulong> block = _viewWords.AsSpan(view * stride, words);
+            _candidateCount = Math.Max(_candidateCount, Query(frusta[view], count, view, block));
+            for (int i = 0; i < words; i++) union[i] |= block[i];
+        }
+    }
+
+    private int Query(in ViewFrustum frustum, int count, int view, Span<ulong> words)
+    {
+        int rejectedClusters = 0, rejectedRoots = 0;
         for (int i = 0; i < ClusterCount; i++)
         {
             _visible[i] = !_valid[i] || frustum.Intersects(_clusters[i]);
-            if (!_visible[i]) { RejectedClusters++; RejectedRoots += Math.Min(32, count - i * 32); }
+            if (!_visible[i]) { rejectedClusters++; rejectedRoots += Math.Min(32, count - i * 32); }
         }
-        _candidateCount = count - RejectedRoots;
-        int words = (count + 63) / 64;
-        if (RejectedClusters == 0)
+        _rejectedClusters[view] = rejectedClusters; _rejectedRoots[view] = rejectedRoots;
+        if (rejectedClusters == 0)
         {
-            _candidateWords.AsSpan(0, words).Fill(ulong.MaxValue);
-            if (words > 0 && count % 64 != 0) _candidateWords[words - 1] &= (1UL << (count % 64)) - 1;
-            return;
+            words.Fill(ulong.MaxValue);
+            if (words.Length > 0 && count % 64 != 0) words[^1] &= (1UL << (count % 64)) - 1;
+            return count;
         }
-        _candidateWords.AsSpan(0, words).Clear();
-        if (_candidateCount == 0) return;
+        words.Clear();
         for (int cluster = 0; cluster < ClusterCount; cluster++)
         {
             if (!_visible[cluster]) continue;
@@ -93,9 +115,20 @@ internal sealed class SpatialSubmissionIndex
             for (int slot = cluster * 32; slot < end; slot++)
             {
                 int source = (int)(uint)_order[slot];
-                _candidateWords[source / 64] |= 1UL << (source % 64);
+                words[source / 64] |= 1UL << (source % 64);
             }
         }
+        return count - rejectedRoots;
+    }
+
+    /// <summary>Returns one bit for every view of the last query that can see this object.</summary>
+    internal int CandidateViews(int source)
+    {
+        if (_viewCount == 1) return IsCandidate(source) ? 1 : 0;
+        int views = 0, stride = _candidateWords.Length;
+        for (int view = 0; view < _viewCount; view++)
+            views |= (int)(_viewWords[view * stride + source / 64] >> (source % 64) & 1) << view;
+        return views;
     }
     internal bool IsCandidate(int source) => (_candidateWords[source / 64] & (1UL << (source % 64))) != 0;
     internal CandidateEnumerator Candidates() => new(_candidateWords, _candidateCount == 0 ? 0 : (_count + 63) / 64);
@@ -134,7 +167,7 @@ internal sealed class SpatialSubmissionIndex
     internal void Clear()
     {
         _current = _previous = null; _order = []; _cellKeys = []; _bounds = []; _clusters = []; _count = _candidateCount = 0;
-        _finite = []; _valid = []; _visible = []; _candidateWords = []; ClusterCount = 0;
+        _finite = []; _valid = []; _visible = []; _candidateWords = []; _viewWords = []; ClusterCount = _viewCount = 0;
     }
     private static uint Quantize(float value) =>
         !float.IsFinite(value) ? 0 : (uint)Math.Clamp(Math.Floor((double)value / 32) + 32768, 0, 65535);

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+<resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+<resheader name="version"><value>2.0</value></resheader>
+  <data name="VerticalSync" xml:space="preserve"><value>VERTIKALE SYNCHRONISATION</value></data>
+  <data name="VerticalSyncHelp" xml:space="preserve"><value>An: Jedes Bild wartet auf den Bildschirm, ohne Risse. Aus: Bilder erscheinen sofort. Bildschirme mit variabler Bildrate folgen dann dem Spiel.</value></data>
+  <data name="FrameLimit" xml:space="preserve"><value>BILDBEGRENZUNG</value></data>
+  <data name="FrameLimitHelp" xml:space="preserve"><value>Hoechste Zahl der Bilder pro Sekunde. 141, 162 und 237 passen zu Bildschirmen mit 144, 165 und 240 Hz und variabler Bildrate. Menues nutzen hoechstens 60, ein inaktives Fenster 30.</value></data>
+  <data name="LowDelay" xml:space="preserve"><value>NIEDRIGE VERZOEGERUNG</value></data>
+  <data name="LowDelayHelp" xml:space="preserve"><value>Maus und Kamera reagieren schneller. Grosse Schlachten koennen Bilder pro Sekunde verlieren.</value></data>
+</root>
