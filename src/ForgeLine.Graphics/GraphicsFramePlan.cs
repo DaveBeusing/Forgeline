@@ -53,10 +53,10 @@ public readonly record struct GraphicsFramePlan
         OverlayDepth = resolutionScale < 1 ? new(width, height, GraphicsFrameTargetFormat.Depth32Float,
             GraphicsFrameTargetLifetime.Surface, 1) : null;
         Scene = linearScene ? new(worldWidth, worldHeight, GraphicsFrameTargetFormat.Rgba16Float,
-            GraphicsFrameTargetLifetime.BackBuffer, bufferCount) : null;
+            GraphicsFrameTargetLifetime.Surface, 1) : null;
         ArgumentOutOfRangeException.ThrowIfNegative(shadowResolution);
         Shadow = shadowResolution > 0 ? new(shadowResolution, shadowResolution, GraphicsFrameTargetFormat.Depth32Float,
-            GraphicsFrameTargetLifetime.BackBuffer, bufferCount) : null;
+            GraphicsFrameTargetLifetime.Surface, 1) : null;
     }
 
     public GraphicsFrameTargetDescriptor Output { get; }

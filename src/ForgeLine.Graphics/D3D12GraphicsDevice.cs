@@ -168,7 +168,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
             _rtvHeap = _device.CreateDescriptorHeap(
                 new DescriptorHeapDescription(
                     DescriptorHeapType.RenderTargetView,
-                    (uint)configuration.BufferCount * 2));
+                    (uint)configuration.BufferCount + 1));
             _rtvDescriptorSize =
                 _device.GetDescriptorHandleIncrementSize(DescriptorHeapType.RenderTargetView);
             _dsvHeap = _device.CreateDescriptorHeap(
@@ -271,7 +271,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
                 LocalLights = new(_localLights.Capacity, _submittedLocalLights),
                 Atmosphere = AtmosphereDiagnostics,
                 PostProcessing = new(true, _sceneOutput.Enabled ? _postProcessing.Antialiasing : SpatialAntialiasing.Disabled,
-                    _sceneOutput.ResolutionScale, _sceneTargets?.Length ?? 0, _sceneTargets is null ? 0 : checked((long)WorldWidth * WorldHeight * 8 * _configuration.BufferCount),
+                    _sceneOutput.ResolutionScale, _sceneTarget is null ? 0 : 1, _sceneTarget is null ? 0 : checked((long)WorldWidth * WorldHeight * 8),
                     0, 0, _sceneOutput.Enabled ? (_postProcessing.EdgeBlend > 0 ? 5 : 1) * (ScaledScene ? 4 : 1) : 0, _gpuTimingFence, _compositeGpuMilliseconds),
                 Particles = new(_particleDepth, _particleGpuFence, _particleGpu, _particleDepth ? 1 : 0),
                 Frame = new GraphicsFrameDiagnostics(
@@ -722,9 +722,9 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         _commandList.OMSetRenderTargets(rtv, dsv);
         if (_sceneOutput.Enabled)
         {
-            _commandList.ResourceBarrierTransition(_sceneTargets![_frameIndex],
+            _commandList.ResourceBarrierTransition(_sceneTarget!,
                 ResourceStates.PixelShaderResource, ResourceStates.RenderTarget);
-            rtv = SceneRtv(_frameIndex);
+            rtv = SceneRtv;
             _commandList.OMSetRenderTargets(rtv, dsv);
         }
         _commandList.ClearRenderTargetView(
@@ -1398,12 +1398,12 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
             _device.CreateDepthStencilView(_overlayDepthTarget, depthViewDescription, OverlayDsv);
         }
         CreateAtmosphereDepthView();
-        CreateSceneTargets(width, height);
+        CreateSceneTarget(width, height);
     }
 
     private void ReleaseRenderTargets()
     {
-        ReleaseSceneTargets();
+        ReleaseSceneTarget();
         ReleaseAtmosphereDepthView();
         _depthTarget?.Dispose();
         _depthTarget = null;

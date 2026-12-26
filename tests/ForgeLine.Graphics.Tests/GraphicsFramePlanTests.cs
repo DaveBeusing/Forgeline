@@ -44,13 +44,18 @@ public sealed class GraphicsFramePlanTests
         Assert.Equal(4_294_967_296L, plan.Output.PayloadBytes);
     }
 
-    [Fact]
-    public void OptionalSceneUsesOneFp16TargetPerReusableFrame()
+    [Theory]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(4)]
+    public void TargetsOfOneFrameExistOnceForEveryBufferCount(int buffers)
     {
-        var plan = new GraphicsFramePlan(1920, 1080, 3, linearScene: true);
-        Assert.Equal(49_766_400, plan.TransientPayloadBytes);
-        Assert.Equal(GraphicsFrameTargetFormat.Rgba16Float, plan.Scene!.Value.Format);
-        Assert.Equal(GraphicsFrameTargetLifetime.BackBuffer, plan.Scene.Value.Lifetime);
+        var plan = new GraphicsFramePlan(1920, 1080, buffers, linearScene: true, shadowResolution: 4096);
+        Assert.Equal(16_588_800, plan.Scene!.Value.PayloadBytes);
+        Assert.Equal(67_108_864, plan.Shadow!.Value.PayloadBytes);
+        Assert.Equal(83_697_664, plan.TransientPayloadBytes);
+        Assert.Equal(GraphicsFrameTargetFormat.Rgba16Float, plan.Scene.Value.Format);
+        Assert.Equal((GraphicsFrameTargetLifetime.Surface, GraphicsFrameTargetLifetime.Surface), (plan.Scene.Value.Lifetime, plan.Shadow.Value.Lifetime));
     }
 
     [Theory]

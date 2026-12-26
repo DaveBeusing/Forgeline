@@ -122,8 +122,9 @@ internal sealed partial class D3D12GraphicsDevice
         bool overlay = _passState.Current == GraphicsFramePass.Overlay;
         tape.Pass(_postFrameTapeInvocation, shadow ? PostFrameTapePass.Shadow : particle ? PostFrameTapePass.Particle :
             overlay ? PostFrameTapePass.Overlay : PostFrameTapePass.OpaqueWorld, true);
-        uint color = shadow ? 0 : TapeRawIdentity(overlay || !_sceneOutput.Enabled ? _renderTargets[_frameIndex] : _sceneTargets![_frameIndex], (ulong)_frameIndex);
-        uint depth = particle ? 0 : shadow ? TapeRawIdentity(_shadowTargets![_frameIndex], (ulong)_frameIndex, (ulong)_shadowDescriptors![_frameIndex]) :
+        uint color = shadow ? 0 : overlay || !_sceneOutput.Enabled ? TapeRawIdentity(_renderTargets[_frameIndex], (ulong)_frameIndex) :
+            TapeRawIdentity(_sceneTarget!, ulong.MaxValue);
+        uint depth = particle ? 0 : shadow ? TapeRawIdentity(_shadowTarget!, ulong.MaxValue, (ulong)_shadowDescriptor) :
             TapeRawIdentity(overlay && _overlayDepthTarget is not null ? _overlayDepthTarget : _depthTarget!, ulong.MaxValue);
         tape.OwnerPostcondition(_postFrameTapeInvocation, source, PostFrameTapeBinding.RenderTarget, 0, color);
         tape.OwnerPostcondition(_postFrameTapeInvocation, source, PostFrameTapeBinding.DepthTarget, 0, depth);
@@ -148,11 +149,11 @@ internal sealed partial class D3D12GraphicsDevice
             PostFrameTapeBinding.RootParameter, root, arena, 0, 256, epoch, (ulong)_frameIndex);
         tape.RootWords(_postFrameTapeInvocation, root, tape.ShadowFrameWords, true, (uint)_frameIndex, epoch, 0, arena,
             PostFrameTapeOwnerPostcondition.ShadowReceiverImplicit);
-        uint shadow = TapeRawIdentity(_shadowTargets![_frameIndex], (ulong)_frameIndex, (ulong)_shadowDescriptors![_frameIndex]);
+        uint shadow = TapeRawIdentity(_shadowTarget!, ulong.MaxValue, (ulong)_shadowDescriptor);
         tape.OwnerPostcondition(_postFrameTapeInvocation, PostFrameTapeOwnerPostcondition.ShadowReceiverImplicit,
             PostFrameTapeBinding.DescriptorHeap, 0, TapeHeapIdentity());
         tape.OwnerPostcondition(_postFrameTapeInvocation, PostFrameTapeOwnerPostcondition.ShadowReceiverImplicit,
-            PostFrameTapeBinding.TextureTable, 15, shadow, (ulong)_shadowDescriptors![_frameIndex], root + 1, TapeHeapIdentity(), 1);
+            PostFrameTapeBinding.TextureTable, 15, shadow, (ulong)_shadowDescriptor, root + 1, TapeHeapIdentity(), 1);
     }
 
     internal void TapeVertexConstants(ReadOnlySpan<float> values, bool buffered)
@@ -212,8 +213,8 @@ internal sealed partial class D3D12GraphicsDevice
         {
             CoverageMode = _postFrameCoverageMode,
             Invocation = _postFrameCoverageMode is null ? 0 : _postFrameInvocation,
-            SceneWitness = _postFrameCoverageMode is null ? null : _sceneTargets?[_captureRecordedFrameIndex],
-            ShadowWitness = _postFrameCoverageMode is null ? null : _shadowTargets?[_captureRecordedFrameIndex],
+            SceneWitness = _postFrameCoverageMode is null ? null : _sceneTarget,
+            ShadowWitness = _postFrameCoverageMode is null ? null : _shadowTarget,
             FinalDepthWitness = _postFrameCoverageMode is null ? null : _overlayDepthTarget ?? _depthTarget,
             WorldDepthWitness = _postFrameCoverageMode is null ? null : _depthTarget,
             WorldWidth = _postFrameCoverageMode is null ? 0 : WorldWidth,
@@ -237,8 +238,7 @@ internal sealed partial class D3D12GraphicsDevice
         if (stamp.CoverageMode is not null && (!GraphicsPostFrameSnapshotModes.IsSupported(stamp.CoverageMode) ||
             !_postFrameInvocationOpen || !string.Equals(stamp.CoverageMode, _postFrameCoverageMode, StringComparison.Ordinal) ||
             stamp.Invocation != _postFrameInvocation || !stamp.ShadowRecorded || stamp.SceneWitness is null || stamp.ShadowWitness is null || stamp.FinalDepthWitness is null ||
-            _sceneTargets is null || _shadowTargets is null || stamp.FrameIndex >= _sceneTargets.Length || stamp.FrameIndex >= _shadowTargets.Length ||
-            !ReferenceEquals(stamp.SceneWitness, _sceneTargets[stamp.FrameIndex]) || !ReferenceEquals(stamp.ShadowWitness, _shadowTargets[stamp.FrameIndex]) ||
+            !ReferenceEquals(stamp.SceneWitness, _sceneTarget) || !ReferenceEquals(stamp.ShadowWitness, _shadowTarget) ||
             !ReferenceEquals(stamp.FinalDepthWitness, _overlayDepthTarget ?? _depthTarget) || !ReferenceEquals(stamp.WorldDepthWitness, _depthTarget)))
             throw new InvalidOperationException("Snapshot v2 required retained attachment witnesses are missing or stale.");
         if (stamp.CoverageMode == GraphicsPostFrameSnapshotModes.OpaqueStateAndRetainedAttachments &&

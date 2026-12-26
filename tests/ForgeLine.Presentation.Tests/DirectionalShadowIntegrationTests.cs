@@ -134,8 +134,8 @@ public sealed class DirectionalShadowIntegrationTests
         var diagnostics = graphics.Diagnostics.DirectionalShadows!.Value;
         Assert.True(diagnostics.DrawCalls > 0);
         Assert.InRange(diagnostics.SubmittedCasters, 1, 1024);
-        Assert.Equal(12L * 1024 * 1024, diagnostics.TexturePayloadBytes);
-        Assert.Equal(3, diagnostics.ShaderResourceDescriptors);
+        Assert.Equal(4L * 1024 * 1024, diagnostics.TexturePayloadBytes);
+        Assert.Equal(1, diagnostics.ShaderResourceDescriptors);
         if (graphics.Diagnostics.GpuTimingAvailable) Assert.NotNull(diagnostics.GpuMilliseconds);
         ulong submitted = graphics.Diagnostics.Surface.SubmittedFrameCount;
         graphics.Resize(0, 0);
@@ -146,7 +146,7 @@ public sealed class DirectionalShadowIntegrationTests
         Capture(true, true);
         graphics.ConfigureDirectionalShadows(default);
         Assert.Equal(0, graphics.Diagnostics.DirectionalShadows!.Value.TexturePayloadBytes);
-        Assert.Equal(linear ? 3 : 0, graphics.Diagnostics.Resources.ShaderResourceDescriptorsUsed);
+        Assert.Equal(linear ? 1 : 0, graphics.Diagnostics.Resources.ShaderResourceDescriptorsUsed);
 
         byte[] Capture(bool enabled, bool includeHidden, float contactStrength = 0.12f, bool captureShadowDepth = false)
         {
