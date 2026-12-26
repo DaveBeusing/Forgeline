@@ -51,7 +51,7 @@ GPU time in `BattleVillage`, 1920 x 1080, Medium, 95th percentile, on the refere
 | Particles | 1.5 ms | 0.02 ms |
 | Everything together | 11 ms | 2.5 to 3.6 ms |
 
-Shadows and the total are from 0.1.581, the other rows from 0.1.580. The renderer times the world as one pass, so vegetation, terrain, units and buildings only have a common value.
+Shadows and the total are from 0.1.582, the other rows from 0.1.580. The renderer times the world as one pass, so vegetation, terrain, units and buildings only have a common value.
 
 ## Baseline of 0.1.580
 
