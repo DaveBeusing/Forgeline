@@ -69,6 +69,26 @@ public sealed class D3D12FrameGraphTests
         Assert.Equal(-1, graphics.Frame.IndexOf(GameFramePass.Shadows));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void PassesAllocateNextToNothing(bool enhanced)
+    {
+        using var platform = new WindowsPlatform();
+        using IWindow window = Open(platform);
+        using var graphics = (D3D12GraphicsDevice)GraphicsDeviceFactory.CreateForWindow(window,
+            Configuration with { EnableDebugLayer = false, EnableGpuValidation = false, AllowEnhancedBarriers = enhanced });
+        if (!graphics.SupportsAtmosphere) return;
+        Configure(graphics);
+        for (int i = 0; i < 30; i++) graphics.RenderFrame(GraphicsColor.ForgeLineClear, Draw);
+        const int frames = 60;
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        for (int i = 0; i < frames; i++) graphics.RenderFrame(GraphicsColor.ForgeLineClear, Draw);
+        long perFrame = (GC.GetAllocatedBytesForCurrentThread() - before) / frames;
+        TestContext.Current.TestOutputHelper?.WriteLine($"enhanced {graphics.UsesEnhancedBarriers}: {perFrame} bytes per frame");
+        Assert.True(perFrame < 1024, $"One frame allocated {perFrame} bytes.");
+    }
+
     private static GraphicsConfiguration Configuration => new()
     { EnableVSync = false, ForceSoftwareAdapter = true, EnableDebugLayer = true, EnableGpuValidation = true };
 
