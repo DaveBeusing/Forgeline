@@ -137,7 +137,7 @@ internal sealed class ClientApplication
         bool showSplash = splashBypassReason is null;
         _startup.Begin(StartupPhase.BootRenderer);
         using var bootRenderer = new ClientFrontendRenderHost(bootstrapTarget, _startup,
-            ClientStartupLoop.InitialSurface(showSplash), asynchronousStartup: true);
+            ClientStartupLoop.InitialSurface(showSplash), asynchronousStartup: true, framePresentation: () => _settings.FramePresentation);
         {
             string startupSaveDirectory = ResolveSaveDirectory();
             using var coordinator = new ClientStartupCoordinator<RuntimeAssetCatalog, IReadOnlyList<LoadGameEntry>>(
@@ -247,7 +247,7 @@ internal sealed class ClientApplication
             window.ClientSize.Width, window.ClientSize.Height, window.IsMinimized || window.ClientSize.IsEmpty);
         using var sessionTransitionRenderer = new ClientFrontendRenderHost(sessionTransitionTarget,
             initialSurface: ClientSessionLoadingLoop.Surface(new(ClientSessionLoadPhase.Configuration)),
-            asynchronousStartup: true);
+            asynchronousStartup: true, framePresentation: () => _settings.FramePresentation);
         var loadingInput = new InputState();
         ClientLoadedSession loaded;
         using (var coordinator = new ClientSessionLoadingCoordinator<ClientLoadedSession>((token, report) =>
@@ -522,7 +522,7 @@ internal sealed class ClientApplication
                 camera.Settings,
                 runtimeAssets,
                 lighting,
-                _startup, asynchronousStartup: true, expectedSession: simulationHost.SessionId,
+                _startup, asynchronousStartup: true, expectedSession: simulationHost.SessionId, framePresentation: () => _settings.FramePresentation,
                 transitionHost: sessionTransitionRenderer, simulationTelemetry: simulationHost.CaptureTelemetry,
                 sceneAtmosphere: atmosphere, particles: _settings.Particles, renderQuality: _settings.CreateRenderQualitySettings(), terrainProfile: loadedSession.TerrainProfile,
                 ownerObservationVersion:ownerObservationVersion,ownerCycleCapacity:ownerObservationVersion==1 ? OwnerObservationSettings.ReadCapacity() : 8192,platformWorkload:platformWorkload,
@@ -669,6 +669,7 @@ internal sealed class ClientApplication
         while (window.IsOpen)
         {
             inputState.BeginFrame();
+            long inputSampledAt = Stopwatch.GetTimestamp();
 
             if (!_platform.PumpEvents())
             {
@@ -2116,6 +2117,8 @@ internal sealed class ClientApplication
                 lastPublishedSelection = selectionController.Selection.Revision;
             }
 
+            renderHost.ObserveInput(inputSampledAt);
+
             // Wake immediately for Windows input; otherwise briefly yield while
             // the latest immutable frame is still waiting for its render owner.
             if (!renderHost.NeedsFramePublication)
@@ -3507,7 +3510,7 @@ internal sealed class ClientApplication
                 window.IsMinimized ||
                 window.ClientSize.IsEmpty);
         using ClientFrontendRenderHost? ownedRenderer = initialRenderer is null
-            ? new ClientFrontendRenderHost(target, _startup, asynchronousStartup: true) : null;
+            ? new ClientFrontendRenderHost(target, _startup, asynchronousStartup: true, framePresentation: () => _settings.FramePresentation) : null;
         ClientFrontendRenderHost renderer = initialRenderer ?? ownedRenderer!;
         renderer.SetMenuAssets(menuAssets);
         _startup.End(StartupPhase.Frontend);

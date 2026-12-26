@@ -369,8 +369,11 @@ internal static class VisualReferenceCapture
                             materialReference.Render(context, camera);
                             return;
                         }
+                        // Outside the world pass the context still has the size of the overlay.
+                        particles.Prepare(world, camera, Math.Max(1, (int)Math.Ceiling(context.Width * (double)profile.ResolutionScale)),
+                            Math.Max(1, (int)Math.Ceiling(context.Height * (double)profile.ResolutionScale)), 0, paused: true);
                         var worldPasses = new ClientWorldPassRecorder(ground, meshes, particles, localLights, world, camera, 1,
-                            captureVisualSeconds, 0, true);
+                            captureVisualSeconds);
                         ClientWorldPassSequence.Record(context,
                             composition.Atmosphere.Enabled ? SceneAtmosphereSettings.CreateView(camera, context.Width, context.Height) : null,
                             profile.Shadows.Enabled ? DirectionalShadowProjection.Create(camera.CaptureState(), lighting, profile.Shadows) : null,

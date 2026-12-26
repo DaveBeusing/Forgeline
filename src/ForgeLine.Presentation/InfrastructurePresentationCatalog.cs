@@ -18,8 +18,8 @@ public readonly record struct InfrastructureFeaturePresentationMetadata(
     public static InfrastructureFeaturePresentationMetadata None => default;
 
     public bool IsSpecified =>
-        Enum.IsDefined(Kind) &&
-        State != InfrastructurePresentationState.None;
+        State != InfrastructurePresentationState.None &&
+        Enum.IsDefined(Kind);
 
     /// <summary>
     /// A road lies only a few centimetres above the ground. Its shadow is thinner than a pixel and shows as a

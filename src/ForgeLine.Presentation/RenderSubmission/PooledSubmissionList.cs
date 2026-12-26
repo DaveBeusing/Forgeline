@@ -18,6 +18,7 @@ internal sealed class PooledSubmissionList<T> where T : unmanaged
     internal int Count { get; private set; }
     internal int Capacity => _items.Length;
     internal T this[int index] { get => _items[index]; set => _items[index] = value; }
+    internal ReadOnlySpan<T> Items => _items.AsSpan(0, Count);
     internal void Truncate(int count) => Count = count;
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal void Add(in T item)
@@ -35,7 +36,6 @@ internal sealed class PooledSubmissionList<T> where T : unmanaged
         if (_items.Length > 0) PoolFor(_items.Length).Return(_items);
         _items = next; _items[Count++] = item;
     }
-    internal void CopyTo(T[] destination, int offset) => _items.AsSpan(0, Count).CopyTo(destination.AsSpan(offset));
     internal void Clear() => Count = 0;
     internal void Release()
     {
