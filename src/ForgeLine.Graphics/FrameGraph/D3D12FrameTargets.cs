@@ -58,7 +58,7 @@ internal sealed partial class D3D12GraphicsDevice
             FrameTargetUse use = FirstUse(graph, i);
             ref FrameTargetSlot slot = ref _frameSlots[i];
             slot.Resource = _barriers.CreateTarget(_device, _frameHeap, checked((ulong)_frameMemory.OffsetOf(i)), descriptions[i], use,
-                use == FrameTargetUse.DepthWrite ? new ClearValue(DepthBufferFormat, 1, 0)
+                use == FrameTargetUse.DepthWrite ? new ClearValue(DepthBufferFormat, i == _frame.IndexOf(GameFrameTarget.Shadows) ? 1 : GraphicsDepth.Background, 0)
                     : new ClearValue(descriptions[i].Format, RenderTargetClearColor(GraphicsColor.ForgeLineClear, true)));
             slot.Resource.Name = $"ForgeLine {graph.Targets[i].Name}";
             slot.Use = use;

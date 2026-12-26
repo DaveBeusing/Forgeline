@@ -34,6 +34,7 @@ The optional [render-owner telemetry](rendering/render-engine-upgrade/Telemetry.
 - [Player interaction overlays](#player-interaction-overlays)
 - [Explicit passes and optional linear scene output](#explicit-passes-and-optional-linear-scene-output)
 - [Directional shadows and contact occlusion](#directional-shadows-and-contact-occlusion)
+- [Direction of scene depth](#direction-of-scene-depth)
 - [Atmospheric fog and scene depth](#atmospheric-fog-and-scene-depth)
 - [Depth-aware GPU particles](#depth-aware-gpu-particles)
 - [Final image and quality profiles](#final-image-and-quality-profiles)
@@ -265,7 +266,7 @@ The context changes resource states and waits for earlier writes by itself, righ
 
 Recorded frame evidence knows only direct draws. A frame that is recorded as evidence rejects compute work and indirect draws.
 
-`DepthPyramid` is the first user. It fills the mips of a depth picture with the farthest depth of each area. Nothing in the game calls it yet.
+`DepthPyramid` is the first user. It fills the mips of a depth picture with the farthest depth of each area, which is the smallest one in [scene depth](#direction-of-scene-depth). Nothing in the game calls it yet.
 
 The reasons are in [the decision record](adr/ComputeWorkAndMinimumGraphicsHardware.md).
 
@@ -505,6 +506,12 @@ Fires, shots, explosions, welding, running smelters and building lamps light the
 - Local lights need directional shadows. `FORGELINE_LOCAL_LIGHTS=false` or `localLights` in the graphics settings file turns them off; the image then matches the one without the feature.
 
 [Comparison](evidence/local-lights/explosions.jpg): lights off, lights on, and lights on in a trial night. GPU time on the reference machine has not been measured.
+
+## Direction of scene depth
+
+Scene depth is one at the near plane and zero far away. This keeps surfaces that are centimeters apart separate at every camera distance. `GraphicsDepth.CreatePerspectiveFieldOfView` makes the projection, `GraphicsDepth.Background` is the value of an empty pixel, and shaders include `Depth.hlsli` for `ViewDistance` and `ShowsNothing`. A pipeline with `DepthEnabled` shows the nearest surface without naming a comparison. Shadow maps use the usual direction, from zero to one.
+
+The reasons are in [the decision record](adr/ReversedDepth.md).
 
 ## Atmospheric fog and scene depth
 

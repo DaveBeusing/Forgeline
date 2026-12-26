@@ -65,11 +65,11 @@ public sealed class StageCaptureNativeTests
             recordedSlot = context.FrameIndex;
             context.BeginDirectionalShadowPass(new GraphicsDirectionalShadowFrame(Matrix4x4.Identity, Vector3.Zero, 1, 1));
             context.EndDirectionalShadowPass();
-            context.SetPipeline(world); context.SetVertexConstants([.75f]); context.Draw(3);
+            context.SetPipeline(world); context.SetVertexConstants([.25f]); context.Draw(3);
             context.BeginPass(GraphicsFramePass.Overlay);
             outputWidth = context.Width; outputHeight = context.Height;
             context.SetScissor(0, 0, context.Width / 2, context.Height);
-            context.SetPipeline(green); context.SetVertexConstants([.25f]); context.Draw(3);
+            context.SetPipeline(green); context.SetVertexConstants([.75f]); context.Draw(3);
             context.SetPipeline(blue); context.SetVertexConstants([.5f]); context.Draw(3);
         }
         for (int repetition = 0; repetition < 4; repetition++)
@@ -97,7 +97,7 @@ public sealed class StageCaptureNativeTests
             var depthLayout = actual.Stages.Single(s => s.Stage == GraphicsCaptureStages.WorldDepth).Layout!.Value;
             Assert.Equal(worldWidth, depthLayout.Width); Assert.Equal(worldHeight, depthLayout.Height);
             int worldX = worldWidth / 4, worldY = worldHeight / 2;
-            Assert.Equal(.75f, BitConverter.ToSingle(Bytes(GraphicsCaptureStages.WorldDepth), (worldY * worldWidth + worldX) * 4));
+            Assert.Equal(.25f, BitConverter.ToSingle(Bytes(GraphicsCaptureStages.WorldDepth), (worldY * worldWidth + worldX) * 4));
             var scene = Bytes(GraphicsCaptureStages.SceneLinear); int texel = (worldY * worldWidth + worldX) * 8;
             Assert.Equal((Half)1, BitConverter.ToHalf(scene, texel)); Assert.Equal((Half)0, BitConverter.ToHalf(scene, texel + 2));
             Assert.Equal(1f, BitConverter.ToSingle(Bytes(GraphicsCaptureStages.ShadowDepth), 0));

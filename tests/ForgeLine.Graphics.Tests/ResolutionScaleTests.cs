@@ -20,7 +20,7 @@ public sealed class ResolutionScaleTests
         graphics.ConfigureSceneOutput(new(true, 1, false, scale));
         var compiler = new DxcShaderCompiler();
         string vertex = "float4 VSMain(uint id:SV_VertexID):SV_Position { float2 uv=float2((id<<1)&2,id&2); return float4(uv*float2(2,-2)+float2(-1,1),DEPTH,1); }";
-        var worldVertex = compiler.Compile(vertex.Replace("DEPTH", "0.25"), GraphicsShaderStage.Vertex, "VSMain", "ScaleWorld.hlsl");
+        var worldVertex = compiler.Compile(vertex.Replace("DEPTH", "0.75"), GraphicsShaderStage.Vertex, "VSMain", "ScaleWorld.hlsl");
         var overlayVertex = compiler.Compile(vertex.Replace("DEPTH", "0.5"), GraphicsShaderStage.Vertex, "VSMain", "ScaleOverlay.hlsl");
         var worldPixel = compiler.Compile("float4 PSMain():SV_Target0 { return float4(.2,.4,.8,1); }", GraphicsShaderStage.Pixel, "PSMain", "ScaleColor.hlsl");
         var coveredPixel = compiler.Compile("float4 PSMain():SV_Target0 { return float4(0,1,0,1); }", GraphicsShaderStage.Pixel, "PSMain", "ScaleCovered.hlsl");
