@@ -62,9 +62,10 @@ internal sealed partial class D3D12GraphicsDevice
             GraphicsWritableTextureFormat.Rgba16Float => Format.R16G16B16A16_Float,
             _ => Format.R8G8B8A8_UNorm
         };
-        ID3D12Resource resource = _device.CreateCommittedResource(HeapType.Default,
+        D3D12MemoryPool.PooledResource memory = _computedMemory!.Create(
             ResourceDescription.Texture2D(format, (uint)description.Width, (uint)description.Height, mipLevels: (ushort)description.MipCount,
                 flags: ResourceFlags.AllowUnorderedAccess), ResourceStates.UnorderedAccess);
+        ID3D12Resource resource = memory.Native;
         var descriptors = new List<int>();
         try
         {
@@ -81,7 +82,7 @@ internal sealed partial class D3D12GraphicsDevice
                 bytes += (long)description.MipWidth(mip) * description.MipHeight(mip) * description.BytesPerPixel;
             GraphicsResourceRetirement.Resource lifetime = RegisterResource(() =>
             {
-                resource.Dispose();
+                memory.Dispose();
                 foreach (int index in owned) _shaderResourceDescriptors.Release(index);
             }, bytes);
             _peakShaderResourceDescriptorsUsed = Math.Max(_peakShaderResourceDescriptorsUsed, _shaderResourceDescriptors.UsedCount);
@@ -90,7 +91,7 @@ internal sealed partial class D3D12GraphicsDevice
         catch
         {
             foreach (int index in descriptors) _shaderResourceDescriptors.Release(index);
-            resource.Dispose();
+            memory.Dispose();
             throw;
         }
 
