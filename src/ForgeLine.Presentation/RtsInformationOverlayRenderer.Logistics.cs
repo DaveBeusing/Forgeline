@@ -17,7 +17,7 @@ public sealed partial class RtsInformationOverlayRenderer
         LastLogisticsCapacityOmitted = _logisticsCapacity.Omitted;
         float scale = layout.Scale;
         int labels = 0;
-        Span<char> buffer = stackalloc char[180];
+        Span<char> buffer = stackalloc char[180], titleBuffer = stackalloc char[80];
         foreach (var row in _logisticsCapacity.Items)
         {
             var item = row.Item;
@@ -55,25 +55,9 @@ public sealed partial class RtsInformationOverlayRenderer
             }
             bool selected = view.SelectedEntities is { } selectedEntities && Array.IndexOf(selectedEntities, item.Entity) >= 0;
             if (labels >= 12 || item.IsLink && !selected || labels >= 8 && !selected) continue;
-            HudRect label = default;
-            float labelWidth = 235*scale, labelHeight=34*scale;
-            for (int slot=0;slot<4;slot++)
-            {
-                float x = slot%2==0 ? center.X+10*scale : center.X-labelWidth-10*scale;
-                float y = slot<2 ? center.Y-labelHeight-10*scale : center.Y+10*scale;
-                var candidate = new HudRect(x,y,labelWidth,labelHeight);
-                if(candidate.X<layout.SafeArea.X || candidate.Right>layout.SafeArea.Right || candidate.Y<layout.SafeArea.Y || candidate.Bottom>layout.SafeArea.Bottom ||
-                    view.MinimapEnabled && Intersects(candidate,layout.Minimap))continue;
-                bool overlap=false;for(int i=0;i<labels;i++)if(Intersects(candidate,_logisticsLabels[i])){overlap=true;break;}
-                if(!overlap){label=candidate;break;}
-            }
-            if(label.IsEmpty)continue;
-            _logisticsLabels[labels]=label;
-            EmitQuad(label.X,label.Y,label.Width,label.Height,new(.025f,.035f,.04f,.88f),width,height);
+            var title = new HudTextBuilder(titleBuffer);
+            title.Append(StrategicLogisticsCapacityFilters.NetworkLabel(item.Network)); title.Append(" "); title.Append(CapacityState(item));title.Append(" / OPS");
             var text = new HudTextBuilder(buffer);
-            text.Append(StrategicLogisticsCapacityFilters.NetworkLabel(item.Network)); text.Append(" "); text.Append(CapacityState(item));text.Append(" / OPS");
-            EmitText(text.Written,label.X+3*scale,label.Y+2*scale,label.Right-3*scale,color,scale*.8f,width,height);
-            text = new HudTextBuilder(buffer);
             if (item.Network == StrategicLogisticsNetwork.Conveyor)
             {
                 text.Append("OUT "); if(item.OutputPerSecond is { } rate) text.Append(rate); else text.Append("N/A");
@@ -87,6 +71,25 @@ public sealed partial class RtsInformationOverlayRenderer
             }
             else text.Append("RATE/QUEUE N/A");
             text.Append(" DOWN N/A");
+            HudRect label = default;
+            // The backing ends where the longer line does.
+            float titleSize = UiTypography.Style(UiTextRole.Telemetry).Size*.8f, textSize = titleSize*.875f;
+            float labelWidth = MathF.Min(235, 8+MathF.Max(UiFontMetrics.Default.Measure(title.Written,titleSize),
+                UiFontMetrics.Default.Measure(text.Written,textSize)))*scale, labelHeight=34*scale;
+            for (int slot=0;slot<4;slot++)
+            {
+                float x = slot%2==0 ? center.X+10*scale : center.X-labelWidth-10*scale;
+                float y = slot<2 ? center.Y-labelHeight-10*scale : center.Y+10*scale;
+                var candidate = new HudRect(x,y,labelWidth,labelHeight);
+                if(candidate.X<layout.SafeArea.X || candidate.Right>layout.SafeArea.Right || candidate.Y<layout.SafeArea.Y || candidate.Bottom>layout.SafeArea.Bottom ||
+                    view.MinimapEnabled && Intersects(candidate,layout.Minimap))continue;
+                bool overlap=false;for(int i=0;i<labels;i++)if(Intersects(candidate,_logisticsLabels[i])){overlap=true;break;}
+                if(!overlap){label=candidate;break;}
+            }
+            if(label.IsEmpty)continue;
+            _logisticsLabels[labels]=label;
+            EmitQuad(label.X,label.Y,label.Width,label.Height,new(.025f,.035f,.04f,.88f),width,height);
+            EmitText(title.Written,label.X+3*scale,label.Y+2*scale,label.Right-3*scale,color,scale*.8f,width,height);
             EmitText(text.Written,label.X+3*scale,label.Y+17*scale,label.Right-3*scale,color,scale*.7f,width,height);
             labels++;
         }

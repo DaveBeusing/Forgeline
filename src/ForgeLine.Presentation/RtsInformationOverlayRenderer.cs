@@ -346,7 +346,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             EmitQuad(marker.Bounds.X, y + 10 * scale, marker.Bounds.Width, 17 * scale,
                 new(.025f, .03f, .04f, .95f), width, height);
             EmitText(marker.Label, marker.Bounds.X + 3 * scale, y + 11 * scale,
-                marker.Bounds.Right - 3 * scale, new(1, 1, 1, 1), .85f * scale, width, height);
+                marker.Bounds.Right - 3 * scale, new(1, 1, 1, 1), BattlefieldStatusOverlay.LabelScale * scale, width, height);
         }
         _text.Clip = null;
     }
