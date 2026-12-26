@@ -63,9 +63,9 @@ public readonly record struct RenderQualitySettings
             int w = Math.Max(1, (int)Math.Ceiling(width * (double)profile.ResolutionScale));
             int h = Math.Max(1, (int)Math.Ceiling(height * (double)profile.ResolutionScale));
             ulong textureAllowance = (64UL * 1024 * 1024) >> (2 * (int)profile.Textures);
-            return checked((ulong)w * (ulong)h * (8UL * (ulong)buffers + 4) +
+            return checked((ulong)w * (ulong)h * (8 + 4) +
                 (profile.ResolutionScale < 1 ? (ulong)width * (ulong)height * 4 : 0) + textureAllowance +
-                (ulong)profile.Shadows.PayloadBytes(buffers) + (ulong)profile.Shadows.ConstantUploadPayloadBytes(buffers) +
+                (ulong)profile.Shadows.PayloadBytes + (ulong)profile.Shadows.ConstantUploadPayloadBytes(buffers) +
                 (ulong)profile.Particles.Capacity * 64 * (ulong)buffers + 12);
         }
 

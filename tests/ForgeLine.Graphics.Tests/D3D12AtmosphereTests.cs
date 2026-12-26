@@ -67,8 +67,8 @@ public sealed class D3D12AtmosphereTests
         }
         graphics.ConfigureAtmosphere(settings with { Density = 0 });
         Assert.Equal(missing, Capture(true));
-        Assert.Equal(4, graphics.Diagnostics.Resources.ShaderResourceDescriptorsUsed);
-        Assert.Equal(4, graphics.Diagnostics.Resources.PeakShaderResourceDescriptorsUsed);
+        Assert.Equal(2, graphics.Diagnostics.Resources.ShaderResourceDescriptorsUsed);
+        Assert.Equal(2, graphics.Diagnostics.Resources.PeakShaderResourceDescriptorsUsed);
         Assert.Throws<InvalidOperationException>(() => graphics.ConfigureSceneOutput(new(false, 1, false)));
         graphics.Resize(0, 0);
         ulong submitted = graphics.Diagnostics.Surface.SubmittedFrameCount;
@@ -76,10 +76,10 @@ public sealed class D3D12AtmosphereTests
         Assert.Equal(submitted, graphics.Diagnostics.Surface.SubmittedFrameCount);
         graphics.Resize(400, 300); graphics.RenderFrame(GraphicsColor.ForgeLineClear);
         Assert.Equal(400, graphics.Diagnostics.Frame!.Value.Plan.Depth.Width);
-        Assert.Equal(4, graphics.Diagnostics.Resources.ShaderResourceDescriptorsUsed);
+        Assert.Equal(2, graphics.Diagnostics.Resources.ShaderResourceDescriptorsUsed);
         Assert.False(graphics.Diagnostics.Atmosphere!.Value.Applied);
         graphics.ConfigureAtmosphere(settings with { Quality = AtmosphereQuality.Disabled });
-        Assert.Equal(3, graphics.Diagnostics.Resources.ShaderResourceDescriptorsUsed);
+        Assert.Equal(1, graphics.Diagnostics.Resources.ShaderResourceDescriptorsUsed);
         graphics.ConfigureSceneOutput(new(false, 1, false));
         Assert.Equal(0, graphics.Diagnostics.Resources.ShaderResourceDescriptorsUsed);
 

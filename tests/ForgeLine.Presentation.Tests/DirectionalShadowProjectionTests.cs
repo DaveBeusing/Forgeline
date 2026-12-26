@@ -19,7 +19,7 @@ public sealed class DirectionalShadowProjectionTests
         Assert.Equal(resolution, settings.Resolution);
         Assert.Equal(radius, frame.Radius);
         Assert.Equal(1, settings.CascadeCount);
-        Assert.Equal((long)resolution * resolution * 12, settings.PayloadBytes(3));
+        Assert.Equal((long)resolution * resolution * 4, settings.PayloadBytes);
         Vector3 center = Vector3.Transform(frame.Center, frame.ViewProjection);
         Assert.InRange(MathF.Abs(center.X), 0, 0.00001f);
         Assert.InRange(MathF.Abs(center.Y), 0, 0.00001f);
@@ -33,7 +33,7 @@ public sealed class DirectionalShadowProjectionTests
     [Fact]
     public void DisabledProfileAllocatesNoTargetsAndInvalidProfilesAreRejected()
     {
-        Assert.Equal(0, default(GraphicsDirectionalShadowSettings).PayloadBytes(3));
+        Assert.Equal(0, default(GraphicsDirectionalShadowSettings).PayloadBytes);
         Assert.Equal(0, default(GraphicsDirectionalShadowSettings).MaximumCasters);
         Assert.Throws<ArgumentOutOfRangeException>(() => new GraphicsDirectionalShadowSettings((DirectionalShadowQuality)99).Validate());
         Assert.Throws<ArgumentException>(() => new GraphicsDirectionalShadowFrame(default, default, 1, 1).Validate());
@@ -41,7 +41,7 @@ public sealed class DirectionalShadowProjectionTests
         var invalid = Matrix4x4.Identity;
         invalid.M33 = float.NaN;
         Assert.Throws<ArgumentException>(() => new GraphicsDirectionalShadowFrame(invalid, default, 1, 1).Validate());
-        Assert.Throws<ArgumentOutOfRangeException>(() => new GraphicsDirectionalShadowSettings(DirectionalShadowQuality.Low).PayloadBytes(0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new GraphicsDirectionalShadowSettings(DirectionalShadowQuality.Low).ConstantUploadPayloadBytes(0));
     }
 
     [Fact]
