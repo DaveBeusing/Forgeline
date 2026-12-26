@@ -150,6 +150,7 @@ internal sealed partial class D3D12GraphicsDevice
         _shadowConstants![_frameIndex].SetData<float>(data);
         RecordCaptureInput(MemoryMarshal.AsBytes(data));
         ClearLocalLights();
+        MarkTiming(GraphicsTimingPass.TerrainShadows);
         if (_shadowQueries is not null)
             _commandList.EndQuery(_shadowQueries, QueryType.Timestamp, checked((uint)_frameIndex * 2));
         _commandList.ResourceBarrierTransition(_shadowTarget!, ShadowReadState, ResourceStates.DepthWrite);
@@ -176,6 +177,7 @@ internal sealed partial class D3D12GraphicsDevice
             new CpuDescriptorHandle(_rtvHeap.GetCPUDescriptorHandleForHeapStart(), _frameIndex, _rtvDescriptorSize), _dsvHeap.GetCPUDescriptorHandleForHeapStart());
         _commandList.RSSetViewport(0, 0, WorldWidth, WorldHeight);
         _commandList.RSSetScissorRect(Vortice.Mathematics.RectI.FromLTRB(0, 0, WorldWidth, WorldHeight));
+        MarkTiming(GraphicsTimingPass.Other);
         _shadowRecording = false;
         _shadowCpu = System.Diagnostics.Stopwatch.GetElapsedTime(_shadowStarted).TotalMilliseconds;
     }

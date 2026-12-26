@@ -49,6 +49,7 @@ internal sealed partial class D3D12GraphicsDevice
         if (!_particleDepth || _shadowRecording || _particleRecording || _particleRecorded || _passState.Current != GraphicsFramePass.World)
             throw new InvalidOperationException("Particles require one bounded submission after opaque world and before overlay.");
         _particleRecording = _particleRecorded = true;
+        MarkTiming(GraphicsTimingPass.Particles);
         if (_particleQueries is not null)
             _commandList.EndQuery(_particleQueries, QueryType.Timestamp, checked((uint)_frameIndex * 2));
         _commandList.OMSetRenderTargets(_sceneOutput.Enabled ? SceneRtv :
@@ -70,6 +71,7 @@ internal sealed partial class D3D12GraphicsDevice
             _commandList.ResolveQueryData(_particleQueries, QueryType.Timestamp, query, 2, _particleReadback!, checked((ulong)_frameIndex * 16));
             _particleSamples![_frameIndex] = true;
         }
+        MarkTiming(GraphicsTimingPass.Other);
         _particleRecording = false;
     }
 

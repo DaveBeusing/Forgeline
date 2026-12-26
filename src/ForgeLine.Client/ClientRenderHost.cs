@@ -452,7 +452,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                     "Render camera settings were not configured.");
 
             using IGraphicsDevice? ownedGraphics = existingDevice is null
-                ? GraphicsDeviceFactory.CreateForWindowTarget(initialTarget, _referenceFixture is null ? null : new()
+                ? GraphicsDeviceFactory.CreateForWindowTarget(initialTarget, _referenceFixture is null ? ClientGraphicsConfiguration.Game : new()
                 { EnableVSync = false, EnableMemoryDiagnostics = true, ForceSoftwareAdapter = _referenceFixture.Software, AllowSoftwareAdapterFallback = _referenceFixture.Software }) : null;
             IGraphicsDevice graphics = existingDevice ?? ownedGraphics!;
             using var liveTelemetry = _referenceFixture is null ? LiveRenderTelemetry.FromEnvironment(graphics, _runtimeAssets)
@@ -485,6 +485,9 @@ internal sealed partial class ClientRenderHost : IDisposable
             SceneLightingSettings lighting = composition.Lighting;
             GraphicsAtmosphereSettings atmosphere = composition.Atmosphere;
             var shadowSettings = qualityProfile.Shadows;
+            // Without packaged shaders this would only compile more of them before the match.
+            if (GraphicsShaders.Default.Packaged)
+                graphics.PreparePipelines(PipelineCatalog.Describe(graphics, qualityProfile.TerrainDetail, qualityProfile.Environment));
             if (existingDevice is not null)
             {
                 graphics.WaitForIdle();
@@ -588,6 +591,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                 default;
             double debugOverlayCpuMilliseconds =
                 0.0;
+            GraphicsPassTimings lastPassTimings = default;
             var surface = new ClientRenderSurface(initialTarget.Width, initialTarget.Height, initialTarget.Suspended);
 
             Action<IGraphicsCommandContext>? fixtureRecord = null;
@@ -608,6 +612,8 @@ internal sealed partial class ClientRenderHost : IDisposable
                 _startup.End(StartupPhase.GameplayRenderer, sessionId: _startup.CurrentSessionId);
             _started.Set();
 
+            using var slowFrames = _referenceFixture is null ? SlowFrameRecorder.Create(graphics) : null;
+            var observedSession = renderWorld.CurrentSnapshot?.SessionId ?? default;
             bool presentedLastIteration = false;
             long terrainDeferredFrames = 0;
             bool cycleLoopCompleted=false;
@@ -627,6 +633,8 @@ internal sealed partial class ClientRenderHost : IDisposable
                     break;
                 }
 
+                long frameStartedAt = Stopwatch.GetTimestamp();
+                FrameEvents frameEvents = FrameEvents.None;
                 int fixtureOrdinal = -1;
                 if (_referenceFixture is not null)
                 {
@@ -661,6 +669,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                 {
                     dockFeedback.Cancel(); frontendFeedback.Cancel(); uiAudio.StopPlayback(); worldAudio.StopPlayback();
                     runtimeMetricsSampler.Reset();
+                    slowFrames?.Interrupt();
                     RejectFixtureEarlyExit("suspended");
                     CompleteLiveTelemetry(liveTelemetry, liveStart, "suspended");
                     continue;
@@ -669,6 +678,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                 if (!current.MetricsActive) { dockFeedback.Cancel(); frontendFeedback.Cancel(); uiAudio.StopPlayback(); worldAudio.StopPlayback(); }
                 if (surfaceChanged)
                 {
+                    frameEvents |= FrameEvents.SurfaceChanged;
                     dockFeedback.Cancel(); frontendFeedback.Cancel(); uiAudio.StopPlayback(); worldAudio.StopPlayback();
                     runtimeMetricsSampler.Reset();
                     previousFrameAt = lastParticleFrame = Stopwatch.GetTimestamp();
@@ -685,6 +695,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                 {
                     snapshotObservedAt =
                         Stopwatch.GetTimestamp();
+                    frameEvents |= FrameEvents.SnapshotApplied;
                 }
 
                 PresentationSnapshot? snapshot =
@@ -706,11 +717,17 @@ internal sealed partial class ClientRenderHost : IDisposable
                             frontendRenderer.Render(context, loading, current.UiScale);
                     });
                     presentedLastIteration = current.MetricsActive && graphics.PresentedFrameCount > loadingPresented;
+                    slowFrames?.Add(new() { EndTick = Stopwatch.GetTimestamp(), State = "loading" }, gameplay: false, submitted: presentedLastIteration);
                     RejectFixtureEarlyExit("loading");
                     CompleteLiveTelemetry(liveTelemetry, liveStart, "loading");
                     continue;
                 }
 
+                if (snapshot.SessionId != observedSession)
+                {
+                    observedSession = snapshot.SessionId;
+                    frameEvents |= FrameEvents.SessionChanged;
+                }
                 worldAudio.Update(snapshot, current.Camera, current.WorldAudio,
                     current.MetricsActive && !current.SurfaceSuspended && current.Frontend is null && current.PreAlphaUx.Mode == PreAlphaUxMode.None &&
                     (!_expectedSession.HasValue || snapshot.SessionId == _expectedSession.Value));
@@ -790,7 +807,8 @@ internal sealed partial class ClientRenderHost : IDisposable
                         gameplayOverlayRenderer,
                         debugDrawRenderer,
                         renderWorld,
-                        debugOverlayCpuMilliseconds);
+                        debugOverlayCpuMilliseconds,
+                        lastPassTimings);
                 PlayerExperienceSnapshot playerExperience =
                     snapshot.PlayerExperience ??
                     default;
@@ -811,6 +829,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                 int worldHeight = Math.Max(1, (int)Math.Ceiling(height * (double)qualityProfile.ResolutionScale));
                 GraphicsDirectionalShadowFrame? preparedShadow = shadowSettings.Enabled
                     ? DirectionalShadowProjection.Create(current.Camera, lighting, shadowSettings) : null;
+                double selectionBeforePrepare = instanceRenderer.SelectionMilliseconds;
                 long terrainStarted = Stopwatch.GetTimestamp();
                 bool terrainReady;
                 if (_referenceFixture is not null) { terrainRenderer.Prepare(renderCamera, worldWidth, worldHeight, preparedShadow); terrainReady = true; }
@@ -843,6 +862,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                     }
                     Interlocked.Increment(ref _completedFrames);
                     Volatile.Write(ref _lastCompletedFrameAt, Stopwatch.GetTimestamp());
+                    slowFrames?.Add(new() { EndTick = Stopwatch.GetTimestamp(), State = "terrain-preparing", SimulationTick = snapshot.Tick.Value }, gameplay: false, submitted: graphics.PresentedFrameCount > presentedBefore);
                     RejectFixtureEarlyExit("terrain-preparing");
                     CompleteLiveTelemetry(liveTelemetry, liveStart, "terrain-preparing", terrainStarted, terrainEndedAt);
                     continue;
@@ -859,6 +879,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                 double assetPrepareMs = Stopwatch.GetElapsedTime(assetsStarted).TotalMilliseconds;
                 ObjectActionRingView inputRing = default;
                 long livePrepareEndedAt = Stopwatch.GetTimestamp();
+                double selectionAfterPrepare = instanceRenderer.SelectionMilliseconds;
                 Action<IGraphicsCommandContext> recordFrame = context =>
                     {
                         var worldPasses = new ClientWorldPassRecorder(terrainRenderer, instanceRenderer, particleRenderer, localLights,
@@ -965,7 +986,9 @@ internal sealed partial class ClientRenderHost : IDisposable
                         }
                     };
                 var fixtureBeforeSubmission = _referenceFixture is null ? null : (graphics as IGraphicsRenderTelemetry)?.LastSubmission;
+                long renderCallStartedAt = Stopwatch.GetTimestamp();
                 graphics.RenderFrame(GraphicsColor.ForgeLineClear, recordFrame);
+                long renderCallEndedAt = Stopwatch.GetTimestamp();
                 if (_referenceFixture is not null)
                 {
                     fixtureRecord = recordFrame;
@@ -1016,6 +1039,25 @@ internal sealed partial class ClientRenderHost : IDisposable
                 GraphicsDiagnostics diagnostics =
                     graphics.Diagnostics;
                 instanceRenderer.ObserveFrameDiagnostics(diagnostics);
+                lastPassTimings = diagnostics.PassTimings;
+                if (slowFrames is not null)
+                {
+                    bool submitted = graphics.PresentedFrameCount > presentedBefore;
+                    var observation = new FrameObservation
+                    {
+                        EndTick = renderFinishedAt, State = "gameplay", SimulationTick = snapshot.Tick.Value, Events = frameEvents,
+                        VisibleObjects = instanceRenderer.LastDiagnostics.VisibleInstances,
+                        ExtractionMilliseconds = snapshots.LastExtractionMilliseconds,
+                        PublicationMilliseconds = snapshots.LastPublicationMilliseconds,
+                        Phases = MeasureFramePhases(
+                            Stopwatch.GetElapsedTime(frameStartedAt, terrainStarted).TotalMilliseconds,
+                            Stopwatch.GetElapsedTime(terrainStarted, livePrepareEndedAt).TotalMilliseconds,
+                            Stopwatch.GetElapsedTime(renderCallStartedAt, renderCallEndedAt).TotalMilliseconds,
+                            selectionAfterPrepare - selectionBeforePrepare,
+                            instanceRenderer.SelectionMilliseconds - selectionAfterPrepare, submitted ? diagnostics : null)
+                    };
+                    slowFrames.Add(observation, gameplay: true, submitted);
+                }
                 PublishQualification(
                     diagnostics,
                     frameTiming,
@@ -1365,7 +1407,8 @@ internal sealed partial class ClientRenderHost : IDisposable
         DebugDrawRenderer gameplayOverlayRenderer,
         DebugDrawRenderer debugDrawRenderer,
         RenderWorld renderWorld,
-        double debugOverlayCpuMilliseconds)
+        double debugOverlayCpuMilliseconds,
+        in GraphicsPassTimings graphicsPasses)
     {
         TerrainRenderDiagnostics terrain =
             terrainRenderer.LastDiagnostics;
@@ -1428,8 +1471,32 @@ internal sealed partial class ClientRenderHost : IDisposable
             DebugOverlayDrawCalls =
                 debug.DrawCalls,
             DebugOverlayCpuMilliseconds =
-                debugOverlayCpuMilliseconds
+                debugOverlayCpuMilliseconds,
+            GraphicsPasses = graphicsPasses
         };
+    }
+
+    /// <summary>Splits the measured spans so that no time is counted twice. Without a submitted frame the render call counts as submission.</summary>
+    internal static FramePhaseTimes MeasureFramePhases(double updateMilliseconds, double prepareMilliseconds, double renderMilliseconds,
+        double selectionInPrepare, double selectionInRecord, GraphicsDiagnostics? submitted)
+    {
+        double recorded = 0, wait = 0, present = 0;
+        if (submitted?.Frame is { } frame)
+        {
+            recorded = frame.WorldCpuMilliseconds + (submitted.DirectionalShadows?.CpuMilliseconds ?? 0) +
+                (frame.CompositeCpuMilliseconds ?? 0) + (frame.OverlayCpuMilliseconds ?? 0);
+            wait = frame.FrameWaitMilliseconds ?? 0;
+            present = frame.PresentMilliseconds ?? 0;
+        }
+        var phases = new FramePhaseTimes();
+        phases[FramePhase.Update] = updateMilliseconds;
+        phases[FramePhase.Visibility] = selectionInPrepare + selectionInRecord;
+        phases[FramePhase.Prepare] = Math.Max(0, prepareMilliseconds - selectionInPrepare);
+        phases[FramePhase.Record] = Math.Max(0, recorded - selectionInRecord);
+        phases[FramePhase.Submit] = Math.Max(0, renderMilliseconds - recorded - wait - present);
+        phases[FramePhase.GraphicsWait] = wait;
+        phases[FramePhase.Present] = present;
+        return phases;
     }
 
     private static TimeSpan StopwatchElapsed(

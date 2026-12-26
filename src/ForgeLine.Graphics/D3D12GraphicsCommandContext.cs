@@ -86,6 +86,12 @@ internal sealed class D3D12GraphicsCommandContext : IGraphicsCommandContext
         InvalidatePipelineBindings();
     }
 
+    public void MarkTiming(GraphicsTimingPass pass)
+    {
+        ValidateRecording();
+        _owner.MarkTiming(pass);
+    }
+
     public void BeginPass(GraphicsFramePass pass)
     {
         ValidateRecording();

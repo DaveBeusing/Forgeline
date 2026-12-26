@@ -23,6 +23,14 @@ public sealed record GraphicsConfiguration
 
     public bool EnableMemoryDiagnostics { get; init; }
 
+    /// <summary>Folder for pipelines that the driver has already translated. Null keeps nothing.</summary>
+    public string? PipelineCacheDirectory { get; init; }
+
+    /// <summary>The default configuration, with the debug layer if FORGELINE_D3D12_DEBUG_LAYER is 1.</summary>
+    public static GraphicsConfiguration FromEnvironment() =>
+        string.Equals(Environment.GetEnvironmentVariable("FORGELINE_D3D12_DEBUG_LAYER"), "1", StringComparison.Ordinal)
+            ? Default with { EnableDebugLayer = true } : Default;
+
     internal void Validate()
     {
         if (ForceSoftwareAdapter && !AllowSoftwareAdapterFallback)

@@ -243,9 +243,9 @@
         "RenderPipelineParallelizationFoundation"
       ],
       "writeExact": [
-        "src/ForgeLine.Presentation/PbrMaterialShader.cs",
+        "src/ForgeLine.Presentation/Shaders/PbrLighting.hlsli",
         "src/ForgeLine.Presentation/DirectionalShadowProjection.cs",
-        "src/ForgeLine.Presentation/DirectionalShadowShader.cs",
+        "src/ForgeLine.Presentation/Shaders/DirectionalShadow.hlsli",
         "src/ForgeLine.Presentation/DirectionalShadowCasterPipeline.cs",
         "src/ForgeLine.Presentation/InstanceMaterialPipeline.cs",
         "src/ForgeLine.Presentation/TerrainMaterialPipeline.cs"

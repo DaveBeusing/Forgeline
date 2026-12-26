@@ -1,6 +1,7 @@
 using System.Numerics;
 using System.Runtime.InteropServices;
 using ForgeLine.Graphics;
+using ForgeLine.Presentation;
 
 namespace ForgeLine.Client;
 
@@ -19,19 +20,7 @@ internal sealed class StudioSplashVideoRenderer : IDisposable
     private StudioSplashVideoRenderer(IGraphicsDevice graphics, string path)
     {
         _graphics = graphics;
-        const string vs = "struct V{float2 P:POSITION;float2 UV:TEXCOORD0;float4 C:COLOR0;};struct O{float4 P:SV_Position;float2 UV:TEXCOORD0;float4 C:COLOR0;};O VSMain(V v){O o;o.P=float4(v.P,0,1);o.UV=v.UV;o.C=v.C;return o;}";
-        // Video pixels are already display-referred: do not apply an additional sRGB decode.
-        const string ps = "Texture2D Image:register(t0);SamplerState LinearClamp:register(s1);struct I{float4 P:SV_Position;float2 UV:TEXCOORD0;float4 C:COLOR0;};float4 PSMain(I i):SV_Target0{return float4(Image.Sample(LinearClamp,i.UV).rgb*i.C.a,1);}";
-        var compiler = new DxcShaderCompiler();
-        _pipeline = graphics.CreateGraphicsPipeline(new GraphicsPipelineDescription(
-            compiler.Compile(vs, GraphicsShaderStage.Vertex, "VSMain", "StudioVideoVertex.hlsl"),
-            compiler.Compile(ps, GraphicsShaderStage.Pixel, "PSMain", "StudioVideoPixel.hlsl"))
-        {
-            VertexElements = [new("POSITION", 0, GraphicsVertexElementFormat.Float2, 0),
-                new("TEXCOORD", 0, GraphicsVertexElementFormat.Float2, 8),
-                new("COLOR", 0, GraphicsVertexElementFormat.Float4, 16)],
-            PixelTextureCount = 1, DepthEnabled = false, CullMode = GraphicsCullMode.None
-        });
+        _pipeline = StudioVideoPipeline.Create(graphics);
         _decoder = new StudioVideoDecoder(path);
     }
 

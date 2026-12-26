@@ -89,7 +89,7 @@ public sealed class MaterialNumericsTests
                 return float4(all(abs(a-float2(2,3))<1e-5) && all(abs(a-b)<1e-5),
                     all(degenerate==0),abs(corrected-.51)<1e-5,1);
             }
-            """, ShadowReceiverShader.Source+DirectionalShadowShader.Disabled);
+            """, PresentationShaders.Text("ShadowReceiver.hlsli")+PresentationShaders.Text("NoShadow.hlsli"));
         Assert.Equal(new byte[] {255,255,255,255},pixels[..4]);
     }
 
@@ -159,7 +159,7 @@ internal static class MaterialCapture
         var compiler=new DxcShaderCompiler();
         using var pipeline=graphics.CreateGraphicsPipeline(new(
             compiler.Compile(Vertex,GraphicsShaderStage.Vertex,"VSMain","MaterialNumericsVertex.hlsl"),
-            compiler.Compile("#define LINEAR_SCENE 1\n"+(shadow ?? DirectionalShadowShader.Disabled)+PbrMaterialShader.Lighting+pixel,
+            compiler.Compile("#define LINEAR_SCENE 1\n"+(shadow ?? PresentationShaders.Text("NoShadow.hlsli"))+PresentationShaders.Text("PbrLighting.hlsli")+pixel,
                 GraphicsShaderStage.Pixel,"PSMain","MaterialNumericsPixel.hlsl")) {CullMode=GraphicsCullMode.None});
         return graphics.CaptureFrame(GraphicsColor.ForgeLineClear,c=> {c.SetPipeline(pipeline);c.Draw(3);});
     }

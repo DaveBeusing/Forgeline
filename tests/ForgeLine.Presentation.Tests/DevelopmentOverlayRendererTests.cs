@@ -59,6 +59,13 @@ public sealed class DevelopmentOverlayRendererTests : IDisposable
         Assert.True(
             renderer.LastRenderedVertexCount >
             hiddenVertexCount);
+
+        int withoutGraphicsTimes = renderer.LastRenderedVertexCount;
+        renderer.Render(context, metrics with { GraphicsPasses = new GraphicsPassTimings { SubmissionFence = 1 } });
+        Assert.True(renderer.LastRenderedVertexCount > withoutGraphicsTimes);
+        int development = renderer.LastRenderedVertexCount;
+        renderer.Render(context, metrics with { GraphicsPasses = new GraphicsPassTimings { SubmissionFence = 1 } }, publicMetricsOnly: true);
+        Assert.True(renderer.LastRenderedVertexCount < development);
     }
 
     [Fact]

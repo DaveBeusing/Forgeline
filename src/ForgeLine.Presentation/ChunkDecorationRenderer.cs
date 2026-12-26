@@ -32,7 +32,9 @@ internal sealed class ChunkDecorationRenderer(SimpleInstanceRenderer renderer) :
     {
         Validate(context, camera, source);
         long started = System.Diagnostics.Stopwatch.GetTimestamp();
+        context.MarkTiming(GraphicsTimingPass.Vegetation);
         renderer.Render(context, camera, _residency.World, 1, seconds);
+        context.MarkTiming(GraphicsTimingPass.Objects);
         Diagnostics = _residency.Diagnostics with { Shadow = Diagnostics.Shadow,
             CullingAndAdmissionMilliseconds = renderer.DecorationCullingMilliseconds,
             UploadPackingMilliseconds = renderer.DecorationUploadMilliseconds,
@@ -45,11 +47,14 @@ internal sealed class ChunkDecorationRenderer(SimpleInstanceRenderer renderer) :
     {
         Validate(context, camera, source, frame.ViewProjection);
         if (!_residency.HasShadowCasters) { Diagnostics = Diagnostics with { Shadow = default }; return; }
+        context.MarkTiming(GraphicsTimingPass.VegetationShadows);
         renderer.RenderShadow(context, camera, _residency.World, 1, frame, casters, draws, seconds);
+        context.MarkTiming(GraphicsTimingPass.ObjectShadows);
         Diagnostics = Diagnostics with { Shadow = renderer.LastShadowDiagnostics };
     }
     internal GraphicsPostFrameBatch[] CapturePostFrameIntent(GraphicsPostFrameRoster roster, int capturedSlot)
         => renderer.CapturePostFrameMainIntent(roster, capturedSlot);
+    internal double SelectionMilliseconds => renderer.SelectionMilliseconds;
     internal void Observe(GraphicsDiagnostics diagnostics) => renderer.ObserveFrameDiagnostics(diagnostics);
     internal void Submit() => renderer.Submit();
     internal void Retire() => renderer.Retire();
