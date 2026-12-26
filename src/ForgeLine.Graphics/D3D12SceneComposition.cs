@@ -59,7 +59,7 @@ internal sealed partial class D3D12GraphicsDevice
         ResetFrameMeasurements();
     }
     private GraphicsSceneOutputSettings _sceneOutput = new(false, 1, true);
-    // One copy is enough: frames run one after another on one queue, and every frame leaves it readable for shaders.
+    // One copy is enough: frames run one after another on one queue.
     private ID3D12Resource? _sceneTarget;
     private ID3D12Resource? _overlayDepthTarget;
     private bool ScaledScene => _sceneOutput.Enabled && _sceneOutput.ResolutionScale < 1;
