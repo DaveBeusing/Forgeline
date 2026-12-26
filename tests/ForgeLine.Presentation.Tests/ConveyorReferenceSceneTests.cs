@@ -102,10 +102,17 @@ public sealed class ConveyorReferenceSceneTests
             var placement = new ConveyorPlacement(ConveyorModule.Standard, yard.Ground(position), BuildingOrientation.North, 0);
             EntityRegistry entities = yard.Match.Simulation.Entities;
             EntityId entity = entities.CreateEntity();
-            entities.AddComponent(entity, new WorldTransform(placement.Bounds.Center, placement.Rotation, new Vector3(18) * placement.LocalScale));
+            var transform = new WorldTransform(placement.Bounds.Center, placement.Rotation, new Vector3(18) * placement.LocalScale);
+            var presence = new SpatialPresence((placement.Bounds.Maximum - placement.Bounds.Minimum) / 2,
+                new SpatialEntryMetadata(2, (ulong)ControllableEntityCategory.Logistics, SpatialMobility.Static));
+            entities.AddComponent(entity, transform);
+            entities.AddComponent(entity, presence);
+            entities.AddComponent(entity, new ControllableEntity(new PlayerId(2), ControllableEntityCategory.Logistics));
             entities.AddComponent(entity, new VisualIdentity(1));
             entities.AddComponent(entity, new ConveyorPiece(new PlayerId(2), placement, ConveyorGeometry.Cost(placement)));
             entities.AddComponent(entity, new IntelligenceSignature(new FactionId(2), 0x9000_0000u | (uint)ConveyorModule.Standard));
+            // Sensors look for targets in the spatial index, as in a match.
+            yard.Match.Services.SpatialIndex.Upsert(presence.CreateEntry(entity, transform));
             return entity;
         }
     }
