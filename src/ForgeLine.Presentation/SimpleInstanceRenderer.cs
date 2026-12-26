@@ -392,7 +392,8 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
                     DebugIdentity = 0xD000_0000U + (uint)mineral.Ordinal
                 } : rootInstance;
                 if (instance.BuildingFeature.IsCollapsing && !AnimateCollapses) continue;
-                if (shadowProjection.HasValue && (instance.VfxFeature.IsSpecified || instance.DecalFeature.IsSpecified)) continue;
+                if (shadowProjection.HasValue && (instance.VfxFeature.IsSpecified || instance.DecalFeature.IsSpecified ||
+                    !instance.InfrastructureFeature.CastsShadow)) continue;
                 if (_decorationPass && shadowProjection.HasValue && !ChunkDecorationChunk.CastsShadow(instance)) continue;
 
                 if ((instance.Visibility & RenderVisibilityMask.World) == 0 ||
