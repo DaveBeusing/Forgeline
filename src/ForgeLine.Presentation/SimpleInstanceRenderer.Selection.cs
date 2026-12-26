@@ -31,7 +31,7 @@ public sealed partial class SimpleInstanceRenderer
     private readonly Dictionary<PartGroupKey, int> _partGroupLookup = [];
     private readonly List<SelectedLod> _selectedLods = [];
     // The object whose parts are being added, and how a plant stood in the last picture.
-    private (EntityId Entity, uint Identity) _partEntity;
+    private (EntityId Entity, uint Identity, int First) _partEntity;
     private Matrix4x4? _partSway;
 
     private readonly Dictionary<string, int> _passMeshes = new(StringComparer.Ordinal);
@@ -256,7 +256,7 @@ public sealed partial class SimpleInstanceRenderer
         if (decal) color.W *= Math.Clamp(instance.DecalFeature.Opacity, 0, .65f);
         Matrix4x4 transform = baseTransform;
         bool moves = _motionPipeline is not null && (views & frame.MainViews) != 0 && !decal && instance.Entity.IsValid &&
-            (unit || instance.BuildingFeature.IsSpecified || instance.MechanicalPose.IsSpecified);
+            (unit || effect || instance.BuildingFeature.IsSpecified || instance.MechanicalPose.IsSpecified);
         Matrix4x4? swayed = null;
         if (input.PresentationSeconds is { } seconds && VegetationVisualMotion.Applies(instance))
         {
@@ -282,7 +282,7 @@ public sealed partial class SimpleInstanceRenderer
         if (infrastructure) transform = InfrastructurePresentationCatalog.AdjustWorldTransform(instance.InfrastructureFeature, transform);
 
         float motion = MechanicalDetailWeight(diameter, look.Building ? 150 : 90, _lodDiameterScale);
-        _partEntity = (instance.Entity, instance.DebugIdentity);
+        _partEntity = (instance.Entity, instance.DebugIdentity, _movingParts.Count);
         _partSway = swayed;
         var part = new PartSource
         {
@@ -458,7 +458,8 @@ public sealed partial class SimpleInstanceRenderer
         _selectedParts.Add(new() { Root = source.Root, Group = group, Views = source.Views, Foreground = source.Foreground, Diameter = source.Diameter,
             SkinDetail = skinned ? source.SkinDetail : -1, Moving = source.Moves ? _movingParts.Count : -1 });
         if (source.Moves)
-            _movingParts.Add(new(new(_partEntity.Entity, _partEntity.Identity, mesh >= 0 ? _passMeshEntries[mesh].Id : default, geometryPart),
+            _movingParts.Add(new(new(_partEntity.Entity, _partEntity.Identity, mesh >= 0 ? _passMeshEntries[mesh].Id : default, geometryPart,
+                _movingParts.Count - _partEntity.First),
                 _partSway.HasValue, _partSway ?? default));
         _partData.Add(CreateInstanceRenderData(transform, source.Color, source.Material >= 0,
             source.Material >= 0 ? MaterialOf(source.Material) : default, source.Light));

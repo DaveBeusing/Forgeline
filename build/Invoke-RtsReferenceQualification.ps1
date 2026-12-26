@@ -36,7 +36,7 @@ param(
     [switch]$SurfaceTracks,
     [ValidateRange(.5,1)][float]$ResolutionScale = 1,
     [ValidateSet('','Full','Half','Quarter')][string]$TextureQuality = '',
-    [ValidateSet('','Disabled','Low','High')][string]$Antialiasing = '',
+    [ValidateSet('','Disabled','Low','High','Temporal')][string]$Antialiasing = '',
     [ValidateSet('','Disabled','Low','Medium','High')][string]$ShadowQuality = '',
     [ValidateSet('','Disabled','Low','High')][string]$AmbientOcclusion = '',
     [ValidateSet('','Disabled','Distance','Height')][string]$AtmosphereQuality = '',

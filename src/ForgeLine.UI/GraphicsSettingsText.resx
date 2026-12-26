@@ -33,7 +33,7 @@
 <data name="DisplayPreview" xml:space="preserve"><value>ENTER KEEP DISPLAY   ESC REVERT</value></data>
 <data name="OutputResolutionHelp" xml:space="preserve"><value>WINDOW SIZE; BORDERLESS USES THE MONITOR. DISPLAY CHANGES ARE PREVIEWED.</value></data>
 <data name="ResolutionScaleHelp" xml:space="preserve"><value>WORLD RESOLUTION; HUD AND TACTICAL MARKERS STAY SHARP. NEXT MATCH.</value></data>
-<data name="AntialiasingHelp" xml:space="preserve"><value>SPATIAL EDGE SMOOTHING; NO TEMPORAL HISTORY. NEXT MATCH.</value></data>
+<data name="AntialiasingHelp" xml:space="preserve"><value>LOW AND HIGH SMOOTH EDGES IN ONE PICTURE. TEMPORAL COMBINES SEVERAL AND CALMS FENCES AND GRASS. NEXT MATCH.</value></data>
 <data name="ShadowsHelp" xml:space="preserve"><value>BOUNDED DIRECTIONAL SHADOW DETAIL. NEXT MATCH.</value></data>
 <data name="TexturesHelp" xml:space="preserve"><value>WORLD TEXTURE MIP DETAIL; UI TEXTURES KEEP FULL DETAIL. NEXT MATCH.</value></data>
 <data name="ObjectDetailHelp" xml:space="preserve"><value>MODEL DETAIL RETENTION AT A DISTANCE. NEXT MATCH.</value></data>

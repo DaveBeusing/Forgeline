@@ -111,8 +111,8 @@ public sealed partial class SimpleInstanceRenderer
         _motionPipeline?.Dispose();
     }
 
-    // A change of the detail level brings other meshes, and those start without a past.
-    private readonly record struct MotionKey(EntityId Entity, uint Identity, AssetId Mesh, int Part);
+    // A change of the detail level brings other meshes, and those start without a past. The order tells equal wheels apart.
+    private readonly record struct MotionKey(EntityId Entity, uint Identity, AssetId Mesh, int Part, int Order);
     private readonly record struct MovingPart(MotionKey Key, bool Swaying, Matrix4x4 Earlier);
 
     [StructLayout(LayoutKind.Sequential)]

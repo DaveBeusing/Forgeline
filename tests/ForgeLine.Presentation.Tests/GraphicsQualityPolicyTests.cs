@@ -74,6 +74,9 @@ public sealed class GraphicsQualityPolicyTests
         Assert.Equal(512, software.Particles.Capacity);
         Assert.Equal(TextureDetailQuality.Quarter, software.Textures);
         Assert.Equal(AntialiasingMode.Disabled, software.PostProcessing.Antialiasing);
+        RenderQualitySettings temporal = settings with { Antialiasing = AntialiasingMode.Temporal, Quality = RenderQuality.Ultra };
+        Assert.True(temporal.Resolve(true, false, 1920, 1080, 3).PostProcessing.Temporal);
+        Assert.False(temporal.Resolve(true, true, 1920, 1080, 3).PostProcessing.Temporal);
         Assert.False(software.AmbientOcclusion.Enabled);
         Assert.False(settings.Resolve(true, false, 320, 240, 3, occlusionSupported: false).AmbientOcclusion.Enabled);
         Assert.Contains("Software", software.FallbackReason);

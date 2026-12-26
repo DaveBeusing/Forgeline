@@ -67,7 +67,9 @@ public readonly record struct RenderQualitySettings
             ulong textureAllowance = (64UL * 1024 * 1024) >> (2 * (int)profile.Textures);
             return checked((ulong)w * (ulong)h * (8 + 4) +
                 (profile.ResolutionScale < 1 ? (ulong)width * (ulong)height * 4 : 0) + textureAllowance +
-                (profile.AmbientOcclusion.Enabled ? (ulong)w * (ulong)h * 2 : 0) + (ulong)profile.Shadows.PayloadBytes + (ulong)profile.Shadows.ConstantUploadPayloadBytes(buffers) +
+                (profile.AmbientOcclusion.Enabled ? (ulong)w * (ulong)h * 2 : 0) +
+                // Motion, and the smoothed picture of this frame and of the one before.
+                (profile.PostProcessing.Temporal ? (ulong)w * (ulong)h * (4 + 2 * 8) : 0) + (ulong)profile.Shadows.PayloadBytes + (ulong)profile.Shadows.ConstantUploadPayloadBytes(buffers) +
                 (ulong)profile.Particles.Capacity * 64 * (ulong)buffers + 12);
         }
 

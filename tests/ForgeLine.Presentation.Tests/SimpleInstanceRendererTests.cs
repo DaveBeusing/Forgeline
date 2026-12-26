@@ -579,6 +579,53 @@ public sealed class SimpleInstanceRendererTests : IDisposable
     }
 
     [Fact]
+    public void OnlyWhatMovedByItselfIsDrawnIntoTheMotion()
+    {
+        _graphics.CaptureUploads = true;
+        _graphics.TemporalAntialiasing = true;
+        var camera = new RtsCamera(new() { InitialDistance = 30 });
+        var motion = new GraphicsMotionCamera(Matrix4x4.Identity, Matrix4x4.Identity);
+        RenderInstance tank = Instance(new(1, 1), camera.Target, new Vector3(4)) with
+        { UnitFeature = new(UnitIds.MainBattleTank, UnitPresentationDamageState.Intact) };
+        RenderInstance parked = tank with { Entity = new(2, 1), Transform = tank.Transform with { Position = camera.Target + new Vector3(6, 0, 0) } };
+        RenderInstance wall = Instance(new(3, 1), camera.Target - new Vector3(6, 0, 0), new Vector3(3));
+        RenderInstance tree = Instance(new(4, 1), camera.Target + new Vector3(0, 0, 6), new Vector3(6)) with
+        { WorldFeature = new(WorldVisualId.VegetationConifer, WorldPresentationKind.Vegetation, default, false) };
+        using var renderer = new SimpleInstanceRenderer(_graphics);
+        var world = new RenderWorld();
+        Matrix4x4 before = tank.Transform.ToMatrix();
+
+        Draw(1, 1, tank, parked, wall, tree);
+        Assert.Equal(0, renderer.MotionInstances);
+
+        // The tank drives, the wind moves the tree.
+        tank = tank with { Transform = tank.Transform with { Position = camera.Target + new Vector3(1, 0, 0) } };
+        Draw(2, 1.5, tank, parked, wall, tree);
+        Assert.Equal(2, renderer.MotionInstances);
+        Matrix4x4[] upload = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, Matrix4x4>(_graphics.Buffers[^1].LastUpload).ToArray();
+        Assert.Contains((tank.Transform.ToMatrix(), before), new[] { (upload[0], upload[1]), (upload[2], upload[3]) });
+
+        // A paused match has no motion at all.
+        Draw(3, 1.5, tank, parked, wall, tree);
+        Assert.Equal(0, renderer.MotionInstances);
+
+        // An object that was away has no earlier position.
+        Draw(4, 1.5, parked, wall, tree);
+        Draw(5, 1.5, tank with { Transform = tank.Transform with { Position = camera.Target } }, parked, wall, tree);
+        Assert.Equal(0, renderer.MotionInstances);
+
+        void Draw(ulong tick, double seconds, params RenderInstance[] instances)
+        {
+            var buffer = new PresentationSnapshotBuffer();
+            buffer.Publish(new(new SimulationTick(tick), TimeSpan.FromMilliseconds(50), instances.Length, instances));
+            Assert.True(world.Update(buffer));
+            var context = new FakeGraphicsCommandContext();
+            renderer.Render(context, camera, world, 1, presentationSeconds: seconds);
+            renderer.RenderMotion(context, motion);
+        }
+    }
+
+    [Fact]
     public void HighlightsAreDrawnBetweenTheWorldAndTheUnits()
     {
         _graphics.CaptureUploads = true;
@@ -651,6 +698,7 @@ public sealed class SimpleInstanceRendererTests : IDisposable
     {
         public bool CaptureUploads { get; set; }
         public int FailBufferCreation { get; set; }
+        public bool TemporalAntialiasing { get; set; }
         public List<FakeGraphicsBuffer> Buffers { get; } = [];
         public List<FakeGraphicsPipeline> Pipelines { get; } = [];
         public GraphicsDiagnostics Diagnostics =>
