@@ -13,7 +13,8 @@ public sealed class PipelineCatalogTests
     public void EveryShaderFileBelongsToAPipelineOfTheCatalog()
     {
         string[] used = [.. All.Value.SelectMany(static pipelines => pipelines)
-            .SelectMany(static pipeline => new[] { pipeline.VertexShader.SourceName, pipeline.PixelShader.SourceName }).Distinct()];
+            .SelectMany(static pipeline => new[] { pipeline.VertexShader.SourceName, pipeline.PixelShader.SourceName }).Distinct(),
+            .. PipelineCatalog.DescribeCompute().Select(static pipeline => pipeline.Shader.SourceName)];
         string source = string.Concat(SourceFiles().Select(File.ReadAllText));
         foreach (System.Reflection.Assembly assembly in (System.Reflection.Assembly[])[typeof(PipelineCatalog).Assembly, typeof(GraphicsShaders).Assembly])
         foreach (string file in assembly.GetManifestResourceNames().Where(static name => name.StartsWith("Shaders/", StringComparison.Ordinal) && name.EndsWith(".hlsl", StringComparison.Ordinal))
@@ -21,6 +22,11 @@ public sealed class PipelineCatalogTests
         {
             // Material spheres are only for inspection.
             if (file.StartsWith("MaterialReference", StringComparison.Ordinal) || file.StartsWith("SceneComposite", StringComparison.Ordinal)) continue;
+            if (file.EndsWith(".cs.hlsl", StringComparison.Ordinal))
+            {
+                Assert.True(used.Contains(file), $"{file} is missing from PipelineCatalog.");
+                continue;
+            }
             Match use = Regex.Match(source, $"\"{Regex.Escape(file)}\"[^\"]*\"(?<name>\\w+\\.hlsl)\"|\"{Regex.Escape(file)}\"[^\"]*\"\\w+\", \"(?<name>\\w+\\.hlsl)\"");
             Assert.True(use.Success, $"{file} is not used.");
             Assert.True(used.Contains(use.Groups["name"].Value), $"{file} is missing from PipelineCatalog.");

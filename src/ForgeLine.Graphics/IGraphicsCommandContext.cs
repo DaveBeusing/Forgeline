@@ -48,6 +48,9 @@ public interface IGraphicsCommandContext
         throw new NotSupportedException(
             "This graphics command context does not support texture binding.");
 
+    void SetPixelTexture(int slot, IGraphicsWritableTexture texture) =>
+        throw new NotSupportedException("This graphics command context does not support writable textures.");
+
     void Draw(int vertexCount, int startVertex = 0);
 
     void DrawIndexed(
@@ -61,4 +64,35 @@ public interface IGraphicsCommandContext
         int startIndex = 0,
         int baseVertex = 0,
         int startInstance = 0);
+
+    // Draws up to maximumDraws entries of GraphicsDrawArguments or GraphicsDrawIndexedArguments. With a count buffer,
+    // its 32-bit value lowers the number; zero draws nothing. The pipeline and buffers are the ones bound for ordinary draws.
+    void DrawIndirect(IGraphicsBuffer arguments, int maximumDraws = 1, int offsetInBytes = 0,
+        IGraphicsBuffer? count = null, int countOffsetInBytes = 0) => throw ComputeUnsupported();
+    void DrawIndexedIndirect(IGraphicsBuffer arguments, int maximumDraws = 1, int offsetInBytes = 0,
+        IGraphicsBuffer? count = null, int countOffsetInBytes = 0) => throw ComputeUnsupported();
+
+    // Compute work runs between the draws, in the order of the calls. The context waits where one step reads or writes
+    // what an earlier step wrote. Setting a compute pipeline ends the graphics pipeline, its constants and textures, and the
+    // other way round. Bindings of a compute pipeline last until the next pipeline.
+    void SetComputePipeline(IGraphicsComputePipeline pipeline) => throw ComputeUnsupported();
+    void SetComputeConstants(ReadOnlySpan<uint> values) => throw ComputeUnsupported();
+    void SetComputeBuffer(int slot, IGraphicsBuffer buffer, int offsetInBytes = 0) => throw ComputeUnsupported();
+    void SetComputeWritableBuffer(int slot, IGraphicsBuffer buffer, int offsetInBytes = 0) => throw ComputeUnsupported();
+    void SetComputeTexture(int slot, IGraphicsTexture texture) => throw ComputeUnsupported();
+    // Without a mip the shader can read all of them.
+    void SetComputeTexture(int slot, IGraphicsWritableTexture texture, int? mip = null) => throw ComputeUnsupported();
+    void SetComputeWritableTexture(int slot, IGraphicsWritableTexture texture, int mip = 0) => throw ComputeUnsupported();
+    void Dispatch(int groupsX, int groupsY = 1, int groupsZ = 1) => throw ComputeUnsupported();
+    void DispatchIndirect(IGraphicsBuffer arguments, int offsetInBytes = 0) => throw ComputeUnsupported();
+
+    // Sets every 32-bit value of a writable buffer.
+    void ClearBuffer(IGraphicsBuffer buffer, uint value = 0) => throw ComputeUnsupported();
+    // The target is a writable or a readback buffer.
+    void CopyBuffer(IGraphicsBuffer source, IGraphicsBuffer target, int sizeInBytes, int sourceOffsetInBytes = 0, int targetOffsetInBytes = 0) =>
+        throw ComputeUnsupported();
+    // The description of the texture tells the row pitch and size. The offset must be a multiple of 512.
+    void CopyTexture(IGraphicsWritableTexture source, int mip, IGraphicsBuffer target, int targetOffsetInBytes = 0) => throw ComputeUnsupported();
+
+    private static NotSupportedException ComputeUnsupported() => new("This graphics command context does not support compute work.");
 }

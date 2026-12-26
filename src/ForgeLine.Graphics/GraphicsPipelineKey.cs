@@ -7,6 +7,10 @@ namespace ForgeLine.Graphics;
 /// <summary>Names a pipeline by everything that decides about it.</summary>
 internal static class GraphicsPipelineKey
 {
+    internal static string Create(GraphicsComputePipelineDescription description) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(
+        string.Create(CultureInfo.InvariantCulture, $"compute {Convert.ToHexString(SHA256.HashData(description.Shader.Data.Span))} {description.ConstantCount} ") +
+        string.Create(CultureInfo.InvariantCulture, $"{description.BufferCount} {description.WritableBufferCount} {description.TextureCount} {description.WritableTextureCount}"))));
+
     internal static string Create(GraphicsPipelineDescription description)
     {
         var text = new StringBuilder();

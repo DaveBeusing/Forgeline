@@ -36,6 +36,14 @@ public static class PipelineCatalog
         return recorder.Descriptions;
     }
 
+    /// <summary>The compute pipelines. They do not depend on the settings.</summary>
+    public static IReadOnlyList<GraphicsComputePipelineDescription> DescribeCompute()
+    {
+        var recorder = new GraphicsPipelineRecorder(new(false, 1, true), GraphicsAtmosphereSettings.Default, default, default);
+        new DepthPyramid(recorder).Dispose();
+        return recorder.ComputeDescriptions;
+    }
+
     /// <summary>
     /// The pipelines of every combination of quality settings, on capable and on limited devices. Cloud cover and wetness
     /// are freely chosen numbers and not part of any preset; their shaders are compiled when someone sets them.

@@ -8,12 +8,14 @@ public sealed class GraphicsPipelineRecorder(GraphicsSceneOutputSettings sceneOu
     GraphicsDirectionalShadowSettings directionalShadows, GraphicsLocalLightSettings localLights) : IGraphicsPipelineFactory
 {
     private readonly List<GraphicsPipelineDescription> _descriptions = [];
+    private readonly List<GraphicsComputePipelineDescription> _computeDescriptions = [];
 
     public GraphicsSceneOutputSettings SceneOutput { get; } = sceneOutput;
     public GraphicsAtmosphereSettings Atmosphere { get; } = atmosphere;
     public GraphicsDirectionalShadowSettings DirectionalShadows { get; } = directionalShadows;
     public GraphicsLocalLightSettings LocalLights { get; } = localLights;
     public IReadOnlyList<GraphicsPipelineDescription> Descriptions => _descriptions;
+    public IReadOnlyList<GraphicsComputePipelineDescription> ComputeDescriptions => _computeDescriptions;
 
     public static GraphicsPipelineRecorder For(IGraphicsPipelineFactory graphics)
     {
@@ -27,6 +29,19 @@ public sealed class GraphicsPipelineRecorder(GraphicsSceneOutputSettings sceneOu
         description.Validate();
         _descriptions.Add(description);
         return new RecordedPipeline(description);
+    }
+
+    public IGraphicsComputePipeline CreateComputePipeline(GraphicsComputePipelineDescription description)
+    {
+        ArgumentNullException.ThrowIfNull(description);
+        description.Validate();
+        _computeDescriptions.Add(description);
+        return new RecordedComputePipeline(description);
+    }
+
+    private sealed record RecordedComputePipeline(GraphicsComputePipelineDescription Description) : IGraphicsComputePipeline
+    {
+        public void Dispose() { }
     }
 
     private sealed record RecordedPipeline(GraphicsPipelineDescription Description) : IGraphicsPipeline

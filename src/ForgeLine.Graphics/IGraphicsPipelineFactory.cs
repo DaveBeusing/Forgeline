@@ -9,4 +9,7 @@ public interface IGraphicsPipelineFactory
     GraphicsLocalLightSettings LocalLights => default;
 
     IGraphicsPipeline CreateGraphicsPipeline(GraphicsPipelineDescription description);
+
+    IGraphicsComputePipeline CreateComputePipeline(GraphicsComputePipelineDescription description) =>
+        throw new NotSupportedException("This graphics device does not support compute pipelines.");
 }
