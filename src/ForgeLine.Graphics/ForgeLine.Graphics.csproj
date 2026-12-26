@@ -2,7 +2,12 @@
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
     <PlatformTarget>x64</PlatformTarget>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- Otherwise the build takes the ps in Name.ps.hlsl for a language. -->
+    <EmbeddedResource Include="Shaders/*" LogicalName="Shaders/%(Filename)%(Extension)" WithCulture="false" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Vortice.Direct3D12" />
     <PackageReference Include="Vortice.Dxc" />
@@ -14,6 +19,7 @@
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="ForgeLine.Graphics.Tests" />
+    <InternalsVisibleTo Include="ForgeLine.Client.Tests" />
     <InternalsVisibleTo Include="ForgeLine.Presentation.Tests" />
   </ItemGroup>
 </Project>

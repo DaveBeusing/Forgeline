@@ -186,21 +186,8 @@ internal sealed partial class D3D12GraphicsDevice
         _sceneDescriptors = null;
     }
 
-    private D3D12GraphicsPipeline CreateSceneComposite()
-    {
-        var compiler = new DxcShaderCompiler();
-        var vertex = compiler.Compile(SceneCompositeShader.Vertex, GraphicsShaderStage.Vertex, "VSMain", "SceneCompositeVertex.hlsl");
-        var pixel = compiler.Compile((_atmosphere.Enabled ? _atmosphere.LocalHaze?.ShaderConstants() ?? "" : "") +
-            (ScaledScene ? "#define UPSAMPLE 1\n" : "#define UPSAMPLE 0\n") +
-            (_atmosphere.Enabled ? "#define ATMOSPHERE 1\n" : "#define ATMOSPHERE 0\n") +
-            SceneCompositeShader.Pixel, GraphicsShaderStage.Pixel, "PSMain", "SceneCompositePixel.hlsl");
-        return (D3D12GraphicsPipeline)CreateGraphicsPipeline(new(vertex, pixel)
-        {
-            CullMode = GraphicsCullMode.None, PixelTextureCount = _atmosphere.Enabled || ScaledScene ? 2 : 1,
-            DepthEnabled = ScaledScene, DepthAlwaysPass = ScaledScene,
-            VertexRootConstantCount = SceneCompositeShader.ConstantCount
-        });
-    }
+    private D3D12GraphicsPipeline CreateSceneComposite() =>
+        (D3D12GraphicsPipeline)SceneCompositeShader.CreatePipeline(this);
 
     private void ComposeScene()
     {

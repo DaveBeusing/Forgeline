@@ -63,7 +63,8 @@ internal sealed class ReferencePerformanceSamples(int capacity, ulong minimumFen
             diagnostics.DirectionalShadows is { } shadow && shadow.GpuSubmissionFence == _lastFence ? shadow.GpuMilliseconds : null,
             diagnostics.Particles is { } particles && particles.GpuSubmissionFence == _lastFence ? particles.UpdateAndRenderGpuMilliseconds : null,
             diagnostics.Atmosphere is { } atmosphere && atmosphere.GpuSubmissionFence == _lastFence ? atmosphere.CompositionGpuMilliseconds : null)
-            { TimestampFrequencyHz = _frequency, ObservedAtCpuSubmission = frame.CpuSubmission });
+            { TimestampFrequencyHz = _frequency, ObservedAtCpuSubmission = frame.CpuSubmission,
+                PassTimings = diagnostics.PassTimings.SubmissionFence == _lastFence ? diagnostics.PassTimings : default });
     }
 
     internal void DrainRawGpu(IGraphicsDevice graphics)
@@ -100,6 +101,10 @@ internal sealed class ReferencePerformanceSamples(int capacity, ulong minimumFen
             composite = Values(x => x.CompositeMilliseconds), shadows = Values(x => x.ShadowMilliseconds),
             particles = Values(x => x.ParticleMilliseconds), atmosphere = Values(x => x.AtmosphereMilliseconds)
         },
+        gpuPassBreakdown = Enum.GetValues<GraphicsTimingPass>().ToDictionary(
+            pass => System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName(pass.ToString()),
+            pass => VisualReferenceCapture.Distribution(_gpu.Where(x => x.PassTimings.Available).Select(x => x.PassTimings[pass]).ToArray())),
+        gpuPassBreakdownMethod = "Consecutive timestamps on the direct queue: each part ends where the next begins, so the parts of one frame add up to its whole time. 'other' holds clears and barriers that no part claims.",
         gpuTiming = new { available = _gpu.Count > 0, timestampFrequencyHz = _frequency,
             observations = _observations, acceptedCompletions = _gpu.Count, excludedWarmupOrInvalidFence = _excluded,
             duplicateOrOlderObservations = _duplicate, missingDurationObservations = _missing,
@@ -151,6 +156,8 @@ internal sealed record ReferenceGpuSample(ulong Fence, double FrameMilliseconds,
 {
     public ulong TimestampFrequencyHz { get; init; }
     public ulong ObservedAtCpuSubmission { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public GraphicsPassTimings PassTimings { get; init; }
 }
 
 internal sealed record ReferenceCpuSample(int Index, double Milliseconds, long AllocatedBytes,

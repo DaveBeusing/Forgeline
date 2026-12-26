@@ -69,7 +69,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsRenderTelemetry
             long internalBytes = 0, internalCount = 0;
             Add(_renderTargets); AddOne(_depthTarget); Add(_sceneTargets); AddOne(_overlayDepthTarget);
             Add(_shadowTargets); Add(_shadowConstants);
-            AddOne(_timestampReadback); AddOne(_shadowReadback); AddOne(_particleReadback);
+            AddOne(_timestampReadback); AddOne(_shadowReadback); AddOne(_particleReadback); AddOne(_passReadback);
             ulong pending = 0, completed = GetCompletedFence();
             foreach (UploadBatch? batch in _uploadBatches)
                 if (batch is not null && (batch.Destinations.Count > 0 || batch.Fence == ulong.MaxValue ||

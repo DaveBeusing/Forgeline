@@ -230,6 +230,9 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
     }
     public void Retire() { _decorations?.Retire(); if (_runtimeAssets?.FrameActive == true) _runtimeAssets.Retire(); }
 
+    private double _selectionMilliseconds;
+    /// <summary>Running total of the time spent on choosing visible objects, over all views, for preparation and recording.</summary>
+    public double SelectionMilliseconds => _selectionMilliseconds + (_decorations?.SelectionMilliseconds ?? 0);
     public InstanceRenderDiagnostics LastShadowDiagnostics { get; private set; }
     public InstanceRenderDiagnostics LastDiagnostics { get; private set; }
 
@@ -303,7 +306,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         double? presentationSeconds = null, ParticleVfxRenderer? particles = null, int prepareWidth = 0, int prepareHeight = 0)
     {
         ThrowIfDisposed();
-        long cullingStarted = _decorationPass ? Stopwatch.GetTimestamp() : 0;
+        long cullingStarted = Stopwatch.GetTimestamp();
         if (_decorationPass) { DecorationCullingMilliseconds = 0; DecorationUploadMilliseconds = 0; }
         bool preparing = context is null;
         int viewportWidth = context?.Width ?? prepareWidth;
@@ -837,7 +840,9 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         WorkMetrics = new(world.InstanceCount, candidates, _preparedRoots.Interpolations, _preparedRoots.Hits,
             instanceTests, _meshResolutions, _materialResolutions, visible, 0, 0, 0, 0)
         { PreparedRootBytes = _preparedRoots.RetainedBytes, SpatialIndexBytes = _spatialVisibility.RetainedBytes };
-        if (_decorationPass) DecorationCullingMilliseconds = Stopwatch.GetElapsedTime(cullingStarted).TotalMilliseconds;
+        double selectionMilliseconds = Stopwatch.GetElapsedTime(cullingStarted).TotalMilliseconds;
+        _selectionMilliseconds += selectionMilliseconds;
+        if (_decorationPass) DecorationCullingMilliseconds = selectionMilliseconds;
         if (context is null) return;
 
         int preparedParts = 0;

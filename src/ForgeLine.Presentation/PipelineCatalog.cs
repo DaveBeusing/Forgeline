@@ -1,0 +1,87 @@
+using ForgeLine.Graphics;
+
+namespace ForgeLine.Presentation;
+
+/// <summary>
+/// Every pipeline of the game. A renderer that adds one lists it here, so that its shaders are compiled with the build
+/// and the pipeline is ready before it is first drawn.
+/// </summary>
+public static class PipelineCatalog
+{
+    /// <summary>The pipelines of a match on a device that already has its scene settings.</summary>
+    public static IReadOnlyList<GraphicsPipelineDescription> Describe(
+        IGraphicsPipelineFactory graphics, TerrainSurfaceDetailSettings terrainDetail, WorldEnvironmentSettings environment)
+    {
+        var recorder = GraphicsPipelineRecorder.For(graphics);
+        WorldEnvironmentSettings appearance = environment with { ReceivesLocalLights = recorder.LocalLights.Enabled };
+        TerrainMaterialPipeline.CreateTerrainPipeline(recorder, terrainDetail, appearance);
+        InstanceMaterialPipeline.CreatePipeline(recorder, appearance);
+        InstanceMaterialPipeline.CreateTexturedPipeline(recorder, appearance);
+        DecalMaterialPipeline.Create(recorder, appearance);
+        UnitHighlightPipeline.Create(recorder, hiddenOnly: true);
+        UnitHighlightPipeline.Create(recorder, hiddenOnly: false);
+        if (recorder.DirectionalShadows.Enabled)
+        {
+            DirectionalShadowCasterPipeline.Create(recorder, instanced: true);
+            DirectionalShadowCasterPipeline.Create(recorder, instanced: false);
+        }
+        GpuParticleRenderer.CreatePipeline(recorder);
+        foreach (bool depth in (ReadOnlySpan<bool>)[false, true])
+        {
+            DebugDrawRenderer.CreateScreenLinePipeline(recorder, depth);
+            DebugDrawRenderer.CreatePipeline(recorder, depth);
+        }
+        SightPreviewRenderer.CreatePipeline(recorder);
+        CreateInterface(recorder);
+        return recorder.Descriptions;
+    }
+
+    /// <summary>
+    /// The pipelines of every combination of quality settings, on capable and on limited devices. Cloud cover and wetness
+    /// are freely chosen numbers and not part of any preset; their shaders are compiled when someone sets them.
+    /// </summary>
+    public static IEnumerable<Func<IReadOnlyList<GraphicsPipelineDescription>>> DescribeAll()
+    {
+        var known = new HashSet<(bool Linear, bool Shadows, bool Lights, bool Atmosphere, bool Scaled, bool Detail)>();
+        foreach (RenderQuality quality in Enum.GetValues<RenderQuality>())
+        foreach (DirectionalShadowQuality? shadows in (DirectionalShadowQuality?[])[null, DirectionalShadowQuality.Disabled, DirectionalShadowQuality.Medium])
+        foreach (AtmosphereQuality? atmosphere in (AtmosphereQuality?[])[null, AtmosphereQuality.Disabled, AtmosphereQuality.Height])
+        foreach (bool? lights in (bool?[])[null, false, true])
+        foreach (bool? detail in (bool?[])[null, false, true])
+        foreach (float scale in (float[])[1, .75f])
+        foreach (bool supported in (bool[])[false, true])
+        {
+            RenderQualityProfile profile = new RenderQualitySettings
+            {
+                Quality = quality, Shadows = shadows, Atmosphere = atmosphere, LocalLights = lights, SurfaceDetail = detail, ResolutionScale = scale
+            }.Resolve(supported, software: false, 1920, 1080, 3);
+            // A device may lack local lights although the profile asks for them.
+            foreach (bool lit in profile.LocalLights.Enabled ? (bool[])[false, true] : [false])
+            {
+                if (!known.Add((profile.LinearScene, profile.Shadows.Enabled, lit, profile.Atmosphere != AtmosphereQuality.Disabled,
+                    profile.ResolutionScale < 1, profile.TerrainDetail.Enabled))) continue;
+                var settings = new GraphicsPipelineRecorder(new(profile.LinearScene, 1, true, profile.ResolutionScale),
+                    GraphicsAtmosphereSettings.Default with { Quality = profile.Atmosphere }, profile.Shadows,
+                    lit ? profile.LocalLights : default);
+                yield return () =>
+                {
+                    IReadOnlyList<GraphicsPipelineDescription> match = Describe(settings, profile.TerrainDetail, new());
+                    // The device creates its composition as soon as it gets the scene settings.
+                    if (settings.SceneOutput.Enabled) SceneCompositeShader.CreatePipeline(settings);
+                    return [.. match, .. settings.Descriptions];
+                };
+            }
+        }
+    }
+
+    private static void CreateInterface(GraphicsPipelineRecorder recorder)
+    {
+        FlatColorPipeline.Create(recorder);
+        FlatColorPipeline.Create(recorder, GraphicsCullMode.CounterClockwise);
+        UiTextBatch.CreatePipeline(recorder, highContrast: false);
+        UiTextBatch.CreatePipeline(recorder, highContrast: true);
+        UiSkinBatch.CreatePipeline(recorder);
+        FrontendMenuBackground.CreatePipeline(recorder);
+        StudioVideoPipeline.Create(recorder);
+    }
+}

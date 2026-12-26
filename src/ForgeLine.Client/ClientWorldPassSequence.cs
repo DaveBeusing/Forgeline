@@ -57,17 +57,28 @@ internal readonly struct ClientWorldPassRecorder(TerrainRenderer terrain, Simple
 {
     public int TerrainShadow(IGraphicsCommandContext context, GraphicsDirectionalShadowFrame frame, int maximumDraws) =>
         terrain.RenderShadow(context, frame, maximumDraws);
-    public void InstanceShadows(IGraphicsCommandContext context, GraphicsDirectionalShadowFrame frame, int maximumCasters, int maximumDraws) =>
+    public void InstanceShadows(IGraphicsCommandContext context, GraphicsDirectionalShadowFrame frame, int maximumCasters, int maximumDraws)
+    {
+        context.MarkTiming(GraphicsTimingPass.ObjectShadows);
         instances.RenderShadow(context, camera, world, alpha, frame, maximumCasters, maximumDraws, visualSeconds);
+    }
+
     public void Terrain(IGraphicsCommandContext context)
     {
         // Terrain is the first receiver, so the lights of this frame go in right before it.
         lights.Render(context, world, camera, alpha, visualSeconds);
+        context.MarkTiming(GraphicsTimingPass.Terrain);
         terrain.Render(context, camera);
     }
 
     public void PrepareParticles(IGraphicsCommandContext context) =>
         particles.Prepare(world, camera, context.Width, context.Height, particleDelta, paused);
-    public void Instances(IGraphicsCommandContext context) => instances.Render(context, camera, world, alpha, visualSeconds, particles);
+    public void Instances(IGraphicsCommandContext context)
+    {
+        context.MarkTiming(GraphicsTimingPass.Objects);
+        instances.Render(context, camera, world, alpha, visualSeconds, particles);
+        context.MarkTiming(GraphicsTimingPass.Other);
+    }
+
     public void Particles(IGraphicsCommandContext context) => particles.Render(context, camera);
 }

@@ -23,4 +23,7 @@ public sealed class GraphicsShaderBytecode
     public string SourceName { get; }
 
     public ReadOnlyMemory<byte> Data => _data;
+
+    internal GraphicsShaderBytecode Named(string sourceName) =>
+        sourceName == SourceName ? this : new(Stage, EntryPoint, sourceName, _data);
 }

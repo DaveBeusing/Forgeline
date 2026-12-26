@@ -2,7 +2,7 @@
 
 [Documentation hub](README.md) · [Repository overview](../README.md) · [Writing conventions](DocumentationGuide.md)
 
-This catalog links **all 410 Markdown documents** in the repository. Choose a topic below, then expand its document list. Existing filenames and historical records remain in place.
+This catalog links **all 411 Markdown documents** in the repository. Choose a topic below, then expand its document list. Existing filenames and historical records remain in place.
 
 > [!NOTE]
 > A guide can include dated measurements. A qualification record applies to its named source and environment; a runbook or plan is not proof of execution. [Project Context](ProjectContext.md#source-precedence) defines precedence, and [PR Versioning](ReleaseVersioning.md) owns the active version policy.
@@ -252,7 +252,7 @@ This catalog links **all 410 Markdown documents** in the repository. Choose a to
 ## Graphics and measurement
 
 <details>
-<summary>Browse 17 documents</summary>
+<summary>Browse 18 documents</summary>
 
 | Document | Kind | Repository path |
 | :--- | :--- | :--- |
@@ -271,6 +271,7 @@ This catalog links **all 410 Markdown documents** in the repository. Choose a to
 | [RTS visual reference qualification](RtsVisualReferenceQualification.md) | Qualification / record | `docs/RtsVisualReferenceQualification.md` |
 | [Scalability qualification](ScalabilityQualification.md) | Qualification / record | `docs/ScalabilityQualification.md` |
 | [Scalable object rendering and depth reconstruction](ScalableRendering.md) | Guide / contract | `docs/ScalableRendering.md` |
+| [Visual budgets and reference battles](VisualBudgets.md) | Guide / contract | `docs/VisualBudgets.md` |
 | [Native visual reference evidence](VisualReferenceEvidence.md) | Qualification / record | `docs/VisualReferenceEvidence.md` |
 | [Manual Windows renderer qualification](WindowsRendererQualification.md) | Runbook | `docs/WindowsRendererQualification.md` |
 
