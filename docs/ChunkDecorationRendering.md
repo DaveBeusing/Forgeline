@@ -43,6 +43,19 @@ terrain before and after at [420 m](evidence/ground-detail/central-divide-420m.j
 and [1,000 m](evidence/ground-detail/central-divide-1000m.jpg);
 a [generated map](evidence/ground-detail/generated-map.jpg) at 120, 420 and 1,000 m.
 
+Central Divide has hand-placed yards and road traces in its ground. Split Basin gets bare
+earth along its own roads and around its own bases and deposits. Up to version 0.1.578 it
+showed the traces of Central Divide.
+
+GPU time of a whole map in milliseconds, total and world pass, median of 240 frames,
+version 0.1.579, 1920×1080, Medium, NVIDIA RTX PRO 5000 Blackwell Laptop:
+
+| Map | 120 m | 420 m | 1,000 m |
+| --- | --- | --- | --- |
+| Central Divide | 0.55 / 0.43 | 0.63 / 0.49 | 0.57 / 0.46 |
+| Split Basin | 0.45 / 0.33 | 0.53 / 0.40 | 0.46 / 0.35 |
+| Generated | 0.61 / 0.45 | 0.64 / 0.49 | 0.87 / 0.71 |
+
 Decoration is absent from PresentationSnapshot.Instances, entity lookup,
 selectable metadata, minimap/hover/command inputs and simulation counts. The
 private render world uses EntityId.None for every decoration; it never reserves

@@ -275,7 +275,7 @@ A match has one of four presets: clear day, overcast, dusk or night. The player 
 
 - Units have to stay readable on dark ground at all three zoom levels. That is why night is a bright moon with raised exposure and not a realistic one, and why dusk has strong ambient light.
 - At night, units get a little extra sky light (`UnitLight`) that ground, buildings and scenery do not get. Without it, dark vehicles disappear on dark ground at normal distance. It is an addition in the existing unit shader, zero in the other presets, and wrecks stay dark. [Comparison](evidence/daylight/night-units.jpg): before and after, close and at normal distance.
-- Every preset has one sun and one set of shadows, so it adds no pass and no draw call. Only the lamps of buildings and vehicles come on at dusk and night, within the [local light](#local-lights) budget.
+- Every preset has one sun and one set of shadows, so it adds no pass and no draw call. Measured with version 0.1.579 at 1920×1080, Medium, on an NVIDIA RTX PRO 5000 Blackwell Laptop, the GPU time of all four presets lies within 0.01 ms: 0.57 ms for the battle scene and 0.55 to 0.56 ms for the convoy (median of 240 frames, two runs each). Only the lamps of buildings and vehicles come on at dusk and night, within the [local light](#local-lights) budget.
 - Smoke, dust and debris have fixed colors made for clear day. They are darkened by the ratio of the current light to clear day.
 
 [Four presets at three zoom levels](evidence/daylight/presets.jpg), rows from top: clear day, overcast, dusk, night. A reference capture request takes the preset in its `daylight` field; the capture key then ends with its name. Clear-day keys are unchanged.
@@ -540,7 +540,7 @@ World rendering combines bounded terrain residency, vegetation admission and opt
 
 ## Combat and industrial effect integration
 
-Particle admission overflow is suppressed; mesh fallback has an independent tier cap. Production perspective soft depth uses -Projection.M33. Shared ground/receiver marks reuse textured instancing, fade through ordered coverage and never cast shadows or receive selection identity. See [combat and industrial rendering](CombatIndustrialRendering.md) for contracts, diagnostics and qualification limits.
+Particle admission overflow is suppressed; mesh fallback has an independent tier cap. Production perspective soft depth uses -Projection.M33. Shared ground/receiver marks reuse textured instancing, blend smoothly into the ground after everything solid is drawn, and never cast shadows or receive selection identity. See [combat and industrial rendering](CombatIndustrialRendering.md) for contracts, diagnostics and qualification limits.
 
 ## Scalable object submission and reconstruction
 

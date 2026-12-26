@@ -267,7 +267,16 @@ Measured with version 0.1.574 on Central Divide at 1920×1080, Medium, on an NVI
 | Strategic, 1,000 m | 16.67 / 16.84 / 22.38 | 2.27 / 3.59 | 1.35 / 1.62 |
 | Overview, complete map | 16.67 / 16.83 / 22.43 | 3.01 / 4.62 | 1.13 / 1.37 |
 
-The display limit of 60 Hz sets the frame time in both views. The overview needs about 0.7 ms more CPU time and 0.2 ms less GPU time. About one frame in a hundred takes 22 ms in both views; the cause is not known. Zooming from 20 m to the overview in one go was not measured.
+The display limit of 60 Hz sets the frame time in both views. The overview needs about 0.7 ms more CPU time and 0.2 ms less GPU time. About one frame in a hundred takes 22 ms in both views; the cause is not known.
+
+Zooming through the whole range was measured with version 0.1.579 in a live match (`--reference-zoom Sweep`, 1,800 frames in 31 seconds, same machine and settings):
+
+| Map | Frame p50 / p95 / p99 | GPU p50 / p95 / max | Frames above 33 ms after the first 4 s |
+| --- | --- | --- | --- |
+| Central Divide | 16.67 / 18.54 / 33.55 | 0.83 / 1.04 / 1.45 | 1 (36 ms, waiting for the display) |
+| Split Basin | 16.67 / 21.87 / 36.50 | 1.13 / 1.24 / 4.49 | 0 |
+
+In the first four seconds of a match single frames took up to 234 ms, with and without zooming. The .NET runtime was still running the quick first version of the code, because it waits for a quiet moment before it optimizes. The client now lets it optimize at once (`CallCountingDelayMs` in `ForgeLine.Client.csproj`). In a test of the first 60 frames without graphics card this cut the preparation time from 2.6 to 1.0 seconds; the effect in a live match is not measured yet.
 
 ### Infantry markers
 
@@ -275,7 +284,7 @@ Both sides drive the same vehicles, so **every enemy unit in sight carries a mar
 
 A soldier is only a few pixels high at normal playing distance. Rifle squads and combat engineers on the own side therefore carry the same marker with an underline instead of a frame. It fades in between 90 m and 160 m, stays through the tactical range and gives way to the overview symbols between 1,000 m and 1,300 m.
 
-Own squads have an underline and enemy squads a full frame, in the colors of the chosen team palette; selected squads use the selection color. Squads that stand on the same spot of the screen share one marker, at most 256 are drawn, and enemies appear only while they are identified and in sight. The Unit Highlights setting applies: "Selected only" marks selected squads and "Off" none.
+Own squads have an underline and enemy squads a full frame, in the colors of the chosen team palette; selected squads use the selection color. Squads that stand on the same spot of the screen share one marker. An enemy that would share one with its neighbor keeps a small red dot of its own, so that it never looks like an own vehicle. At most 256 markers are drawn, and enemies appear only while they are identified and in sight. The Unit Highlights setting applies: "Selected only" marks selected squads and "Off" none.
 
 ### Overview symbols
 
