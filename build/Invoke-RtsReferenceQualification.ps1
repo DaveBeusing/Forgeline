@@ -56,17 +56,17 @@ if ($Battle) {
         if ($PSBoundParameters.ContainsKey($fixed)) { throw "Battle mode sets $fixed itself." }
     }
     if (Test-Path -LiteralPath $referenceRoot) { throw 'Use a new evidence directory; existing references are never overwritten.' }
-    $battle = @{} + $PSBoundParameters
-    foreach ($name in @('Battle','Daylights','OutputRoot','BaselineRoot')) { $battle.Remove($name) }
-    $battle.Capture = $true
-    if (-not $battle.ContainsKey('Scenes')) { $battle.Scenes = @('BattleVillage','BattleOpenField','BattleStress') }
-    if (-not $battle.ContainsKey('Profiles')) { $battle.Profiles = @('Medium') }
-    if (-not $battle.ContainsKey('Displays')) { $battle.Displays = @('1920x1080') }
-    if (-not $battle.ContainsKey('RepeatCaptures')) { $battle.RepeatCaptures = 2 }
+    $battleRun = @{} + $PSBoundParameters
+    foreach ($name in @('Battle','Daylights','OutputRoot','BaselineRoot')) { $battleRun.Remove($name) }
+    $battleRun.Capture = $true
+    if (-not $battleRun.ContainsKey('Scenes')) { $battleRun.Scenes = @('BattleVillage','BattleOpenField','BattleStress') }
+    if (-not $battleRun.ContainsKey('Profiles')) { $battleRun.Profiles = @('Medium') }
+    if (-not $battleRun.ContainsKey('Displays')) { $battleRun.Displays = @('1920x1080') }
+    if (-not $battleRun.ContainsKey('RepeatCaptures')) { $battleRun.RepeatCaptures = 2 }
     foreach ($daylight in $Daylights) {
         foreach ($part in @(@{ Name = 'near'; Zooms = @('CloseTactical'); InspectionDistanceMeters = 40 },
             @{ Name = 'far'; Zooms = @('CloseTactical','NormalGameplay','Strategic') })) {
-            $run = @{} + $battle; $name = "$daylight-$($part.Name)"
+            $run = @{} + $battleRun; $name = "$daylight-$($part.Name)"
             foreach ($key in $part.Keys) { if ($key -ne 'Name') { $run[$key] = $part[$key] } }
             if ($BaselineRoot) { $run.BaselineRoot = Join-Path ([IO.Path]::GetFullPath($BaselineRoot)) $name }
             & $PSCommandPath @run -Daylights $daylight -OutputRoot (Join-Path $referenceRoot $name)
