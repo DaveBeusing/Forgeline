@@ -191,24 +191,11 @@ public sealed class DebugDrawRenderer : IDisposable
         LastDiagnostics = new(lines.Length, vertexCount / 6, lines.Length - vertexCount / 6, vertexCount > 0 ? 1 : 0);
     }
 
-    private static IGraphicsPipeline CreateScreenLinePipeline(IGraphicsDevice graphics, bool depthEnabled)
+    internal static IGraphicsPipeline CreateScreenLinePipeline(IGraphicsPipelineFactory graphics, bool depthEnabled)
     {
-        const string source = """
-            struct VertexInput { float4 Position : POSITION; float4 Color : COLOR0; float2 Edge : TEXCOORD0; };
-            struct VertexOutput { float4 Position : SV_Position; float4 Color : COLOR0; noperspective float Edge : TEXCOORD0; };
-            VertexOutput VSMain(VertexInput input) {
-                VertexOutput output;
-                output.Position = input.Position; output.Color = input.Color; output.Edge = input.Edge.x;
-                return output;
-            }
-            float4 PSMain(VertexOutput input) : SV_Target0 {
-                return float4(input.Color.rgb, input.Color.a * (1.0f - smoothstep(0.45f, 1.0f, abs(input.Edge))));
-            }
-            """;
-        var compiler = new DxcShaderCompiler();
         return graphics.CreateGraphicsPipeline(new GraphicsPipelineDescription(
-            compiler.Compile(source, GraphicsShaderStage.Vertex, "VSMain", "PlayerWorldLineVertex.hlsl"),
-            compiler.Compile(source, GraphicsShaderStage.Pixel, "PSMain", "PlayerWorldLinePixel.hlsl"))
+            PresentationShaders.Vertex("WorldLine.hlsl", "PlayerWorldLineVertex.hlsl"),
+            PresentationShaders.Pixel("WorldLine.hlsl", "PlayerWorldLinePixel.hlsl"))
         {
             VertexElements =
             [
@@ -222,65 +209,14 @@ public sealed class DebugDrawRenderer : IDisposable
         });
     }
 
-    private static IGraphicsPipeline CreatePipeline(
-        IGraphicsDevice graphics,
+    internal static IGraphicsPipeline CreatePipeline(
+        IGraphicsPipelineFactory graphics,
         bool depthEnabled)
     {
-        const string vertexShaderSource = """
-            cbuffer DebugFrame : register(b0)
-            {
-                row_major float4x4 ViewProjection;
-            };
-
-            struct VertexInput
-            {
-                float3 Position : POSITION;
-                float4 Color : COLOR0;
-            };
-
-            struct VertexOutput
-            {
-                float4 Position : SV_Position;
-                float4 Color : COLOR0;
-            };
-
-            VertexOutput VSMain(VertexInput input)
-            {
-                VertexOutput output;
-                output.Position =
-                    mul(float4(input.Position, 1.0f), ViewProjection);
-                output.Color = input.Color;
-                return output;
-            }
-            """;
-
-        const string pixelShaderSource = """
-            struct PixelInput
-            {
-                float4 Position : SV_Position;
-                float4 Color : COLOR0;
-            };
-
-            float4 PSMain(PixelInput input) : SV_Target0
-            {
-                return input.Color;
-            }
-            """;
-
-        var compiler = new DxcShaderCompiler();
-        GraphicsShaderBytecode vertexShader = compiler.Compile(
-            vertexShaderSource,
-            GraphicsShaderStage.Vertex,
-            "VSMain",
-            "DebugLineVertex.hlsl");
-        GraphicsShaderBytecode pixelShader = compiler.Compile(
-            pixelShaderSource,
-            GraphicsShaderStage.Pixel,
-            "PSMain",
-            "DebugLinePixel.hlsl");
-
         return graphics.CreateGraphicsPipeline(
-            new GraphicsPipelineDescription(vertexShader, pixelShader)
+            new GraphicsPipelineDescription(
+                PresentationShaders.Vertex("DebugLine.vs.hlsl", "DebugLineVertex.hlsl"),
+                PresentationShaders.Pixel("FlatColor.ps.hlsl", "DebugLinePixel.hlsl"))
             {
                 VertexElements =
                 [

@@ -27,7 +27,7 @@ internal sealed partial class OperationsHudSurface : IGameplayHudSurface
     private bool _disposed;
     public OperationsHudSurface(IGraphicsDevice graphics, RuntimeAssetCatalog? runtimeAssets = null)
     {
-        _graphics = graphics; _text = new(graphics); _pipeline = HudOverlayPrimitives.CreatePipeline(graphics, alphaBlendEnabled: true);
+        _graphics = graphics; _text = new(graphics); _pipeline = FlatColorPipeline.Create(graphics);
         try { _skin = new(graphics, runtimeAssets, icons: true); }
         catch { _text.Dispose(); _pipeline.Dispose(); throw; }
     }

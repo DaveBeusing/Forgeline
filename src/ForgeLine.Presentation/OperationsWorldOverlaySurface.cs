@@ -27,7 +27,7 @@ internal sealed class OperationsWorldOverlaySurface : IGameplayHudSurface
     {
         _graphics = graphics;
         _text = new UiTextBatch(graphics);
-        try { _pipeline = HudOverlayPrimitives.CreatePipeline(graphics, alphaBlendEnabled: true); }
+        try { _pipeline = FlatColorPipeline.Create(graphics); }
         catch { _text.Dispose(); throw; }
     }
 

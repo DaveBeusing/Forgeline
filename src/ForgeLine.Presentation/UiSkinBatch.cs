@@ -42,17 +42,18 @@ public sealed class UiSkinBatch : IDisposable
         _buffers = new IGraphicsBuffer[4 * maximumFlushes];
         resources.ValidateDevice(graphics);
         _resources = resources;
-        var compiler = new DxcShaderCompiler();
-        const string vs = "struct I{float2 P:POSITION;float4 C:COLOR;float2 U:TEXCOORD;};struct O{float4 P:SV_Position;float4 C:COLOR;float2 U:TEXCOORD;};O VSMain(I i){O o;o.P=float4(i.P,0,1);o.C=i.C;o.U=i.U;return o;}";
-        // Straight source alpha; native SrcAlpha/InvSrcAlpha blending applies multiplication exactly once.
-        const string ps = "Texture2D<float4> Page:register(t0);SamplerState LinearClamp:register(s1);float4 PSMain(float4 p:SV_Position,float4 c:COLOR,float2 u:TEXCOORD):SV_Target0{return Page.Sample(LinearClamp,u)*c;}";
-        _pipeline = graphics.CreateGraphicsPipeline(new(compiler.Compile(vs, GraphicsShaderStage.Vertex, "VSMain", "UiSkinVertex.hlsl"),
-            compiler.Compile(ps, GraphicsShaderStage.Pixel, "PSMain", "UiSkinPixel.hlsl"))
-        { CullMode = GraphicsCullMode.None, DepthEnabled = false, AlphaBlendEnabled = true, PixelTextureCount = 1,
-            VertexElements = [new("POSITION",0,GraphicsVertexElementFormat.Float2,0),new("COLOR",0,GraphicsVertexElementFormat.Float4,8),new("TEXCOORD",0,GraphicsVertexElementFormat.Float2,24)] });
+        _pipeline = CreatePipeline(graphics);
         try { for (int i = 0; i < _buffers.Length; i++) _buffers[i] = graphics.CreateBuffer(new((ulong)(_vertices.Length * Stride), GraphicsBufferMemory.Upload)); }
         catch { foreach (var buffer in _buffers) buffer?.Dispose(); _pipeline.Dispose(); throw; }
     }
+    // Straight source alpha; native SrcAlpha/InvSrcAlpha blending applies multiplication exactly once.
+    internal static IGraphicsPipeline CreatePipeline(IGraphicsPipelineFactory graphics) => graphics.CreateGraphicsPipeline(new(
+        PresentationShaders.Vertex("UiSkin.vs.hlsl", "UiSkinVertex.hlsl"),
+        PresentationShaders.Pixel("UiSkin.ps.hlsl", "UiSkinPixel.hlsl"))
+    {
+        CullMode = GraphicsCullMode.None, DepthEnabled = false, AlphaBlendEnabled = true, PixelTextureCount = 1,
+        VertexElements = [new("POSITION",0,GraphicsVertexElementFormat.Float2,0),new("COLOR",0,GraphicsVertexElementFormat.Float4,8),new("TEXCOORD",0,GraphicsVertexElementFormat.Float2,24)]
+    });
     public void Begin(int width, int height, int frameIndex)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
