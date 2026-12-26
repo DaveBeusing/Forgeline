@@ -84,6 +84,9 @@ public interface IGraphicsDevice : IGraphicsPipelineFactory, IDisposable
         throw new NotSupportedException(
             "This graphics device does not support textures.");
 
+    IGraphicsWritableTexture CreateWritableTexture(GraphicsWritableTextureDescription description) =>
+        throw new NotSupportedException("This graphics device does not support writable textures.");
+
     void RenderFrame(
         GraphicsColor clearColor,
         Action<IGraphicsCommandContext>? recordCommands = null);

@@ -94,7 +94,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         {
             AttachBoundInputProvenance();
             ConfigureDred();
-            bool debugLayerEnabled = TryEnableDebugLayer(configuration.EnableDebugLayer);
+            bool debugLayerEnabled = TryEnableDebugLayer(configuration.EnableDebugLayer, configuration.EnableGpuValidation);
             _factory = DXGI.CreateDXGIFactory2<IDXGIFactory4>(debugLayerEnabled);
 
             (_device, _deviceInfo) = CreateDevice(
@@ -473,6 +473,11 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
                 initialState = ResourceStates.GenericRead;
                 break;
 
+            case GraphicsBufferMemory.Readback:
+                heapType = HeapType.Readback;
+                initialState = ResourceStates.CopyDest;
+                break;
+
             default:
                 throw new ArgumentOutOfRangeException(
                     nameof(description),
@@ -482,7 +487,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
 
         ID3D12Resource resource = _device.CreateCommittedResource(
             heapType,
-            ResourceDescription.Buffer(description.SizeInBytes),
+            ResourceDescription.Buffer(description.SizeInBytes, description.Writable ? ResourceFlags.AllowUnorderedAccess : ResourceFlags.None),
             initialState);
         _buffersCreated++;
 
@@ -690,6 +695,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         allocator.Reset();
         _commandList.Reset(allocator);
         _recording = true;
+        _recordingNumber++;
         _constantOffset = FirstConstantOffset;
         _shadowRecorded = _shadowRecording = _worldDrawRecorded = false;
         _particleRecording = _particleRecorded = false;
@@ -918,6 +924,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         ReleasePreparedPipelines();
         InvalidateTextureBindings();
         ReleaseUploadArena();
+        ReleaseCompute();
         ReleaseDirectionalShadows();
         ReleaseParticleQueries();
         if (_renderTargets is not null)
@@ -1322,7 +1329,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
             batch.Commands.CopyTextureRegion(new TextureCopyLocation(destination, checked((uint)mipIndex)),
                 0, 0, 0, new TextureCopyLocation(batch.Upload, layout));
         }
-        batch.Commands.ResourceBarrierTransition(destination, ResourceStates.CopyDest, ResourceStates.PixelShaderResource);
+        batch.Commands.ResourceBarrierTransition(destination, ResourceStates.CopyDest, ResourceStates.AllShaderResource);
         FinishUploadTransfer(batch, destinationLifetime, offset + size, size);
         if (frozenSource is not null)
         {
@@ -1596,7 +1603,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
             removedReason < 0 ? "device-removed" : "presentation-failed");
     }
 
-    private static bool TryEnableDebugLayer(bool requested)
+    private static bool TryEnableDebugLayer(bool requested, bool gpuValidation)
     {
         if (!requested)
         {
@@ -1614,6 +1621,9 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         using (debug)
         {
             debug.EnableDebugLayer();
+            // The setting belongs to the process, so a later device must be able to turn it off again.
+            using ID3D12Debug1? extended = debug.QueryInterfaceOrNull<ID3D12Debug1>();
+            extended?.SetEnableGPUBasedValidation(gpuValidation);
         }
 
         return true;
@@ -1630,6 +1640,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         bool debugLayerEnabled,
         bool forceSoftwareAdapter)
     {
+        string? unsupported = null;
         for (uint adapterIndex = 0;
              !forceSoftwareAdapter && factory.EnumAdapters1(adapterIndex, out IDXGIAdapter1? adapter).Success;
              adapterIndex++)
@@ -1637,62 +1648,36 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
             using (adapter)
             {
                 AdapterDescription1 description = adapter!.Description1;
-                if (IsSoftwareAdapter(description))
-                {
-                    continue;
-                }
-
-                if (D3D12.D3D12CreateDevice(
-                        adapter,
-                        FeatureLevel.Level_11_0,
-                        out ID3D12Device? device).Failure ||
-                    device is null)
-                {
-                    continue;
-                }
-
-                FeatureLevel featureLevel =
-                    device.CheckMaxSupportedFeatureLevel(D3D12.FeatureLevels);
-
-                return (
-                    device,
-                    new GraphicsDeviceInfo(
-                        description.Description,
-                        (ulong)description.DedicatedVideoMemory,
-                        false,
-                        featureLevel.ToString(),
-                        debugLayerEnabled));
+                if (IsSoftwareAdapter(description)) continue;
+                if (TryCreateDevice(adapter, software: false, debugLayerEnabled) is { } created) return created;
+                unsupported ??= description.Description;
             }
         }
+
+        // Drawing in software instead would run, but far too slowly to play. The reason helps more.
+        if (unsupported is not null) throw GraphicsRequirements.Unsupported(unsupported, System.Globalization.CultureInfo.CurrentUICulture);
 
         if (allowSoftwareAdapterFallback)
         {
-            using IDXGIAdapter1 warpAdapter =
-                factory.EnumWarpAdapter<IDXGIAdapter1>();
-            AdapterDescription1 description = warpAdapter.Description1;
-
-            if (D3D12.D3D12CreateDevice(
-                    warpAdapter,
-                    FeatureLevel.Level_11_0,
-                    out ID3D12Device? device).Success &&
-                device is not null)
-            {
-                FeatureLevel featureLevel =
-                    device.CheckMaxSupportedFeatureLevel(D3D12.FeatureLevels);
-
-                return (
-                    device,
-                    new GraphicsDeviceInfo(
-                        description.Description,
-                        (ulong)description.DedicatedVideoMemory,
-                        true,
-                        featureLevel.ToString(),
-                        debugLayerEnabled));
-            }
+            using IDXGIAdapter1 warpAdapter = factory.EnumWarpAdapter<IDXGIAdapter1>();
+            if (TryCreateDevice(warpAdapter, software: true, debugLayerEnabled) is { } created) return created;
         }
 
-        throw new PlatformNotSupportedException(
-            "No Direct3D 12 adapter supporting feature level 11_0 or newer is available.");
+        throw new PlatformNotSupportedException("No Direct3D 12 adapter supporting feature level 12_0 or newer is available.");
+    }
+
+    private static (ID3D12Device Device, GraphicsDeviceInfo Info)? TryCreateDevice(IDXGIAdapter1 adapter, bool software, bool debugLayerEnabled)
+    {
+        // Older cards can still create a device at a lower level, so the level decides here.
+        if (D3D12.D3D12CreateDevice(adapter, GraphicsRequirements.MinimumFeatureLevel, out ID3D12Device? device).Failure || device is null) return null;
+        FeatureLevel level = device.CheckMaxSupportedFeatureLevel(D3D12.FeatureLevels);
+        if (!GraphicsRequirements.Meets(level, device.Options.ResourceBindingTier))
+        {
+            device.Dispose();
+            return null;
+        }
+        AdapterDescription1 description = adapter.Description1;
+        return (device, new GraphicsDeviceInfo(description.Description, (ulong)description.DedicatedVideoMemory, software, level.ToString(), debugLayerEnabled));
     }
 
     private void ThrowIfDisposed()

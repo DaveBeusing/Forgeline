@@ -42,17 +42,23 @@ internal sealed unsafe class D3D12PipelineCache : IDisposable
         return null;
     }
 
-    internal ID3D12PipelineState Create(ID3D12Device device, string name, GraphicsPipelineStateDescription description)
+    internal ID3D12PipelineState Create(ID3D12Device device, string name, GraphicsPipelineStateDescription description) =>
+        Create(name, library => library.LoadGraphicsPipeline(name, description), () => device.CreateGraphicsPipelineState(description));
+
+    internal ID3D12PipelineState Create(ID3D12Device device, string name, ComputePipelineStateDescription description) =>
+        Create(name, library => library.LoadComputePipeline(name, description), () => device.CreateComputePipelineState(description));
+
+    private ID3D12PipelineState Create(string name, Func<ID3D12PipelineLibrary, ID3D12PipelineState> load, Func<ID3D12PipelineState> create)
     {
-        if (_library is not { } library) return device.CreateGraphicsPipelineState(description);
+        if (_library is not { } library) return create();
         try
         {
-            ID3D12PipelineState loaded = library.LoadGraphicsPipeline(name, description);
+            ID3D12PipelineState loaded = load(library);
             Interlocked.Increment(ref _loaded);
             return loaded;
         }
         catch (SharpGenException) { }
-        ID3D12PipelineState created = device.CreateGraphicsPipelineState(description);
+        ID3D12PipelineState created = create();
         lock (_writing)
         {
             if (_names.Add(name))

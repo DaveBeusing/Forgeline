@@ -15,6 +15,9 @@ public sealed record GraphicsConfiguration
     public bool EnableDebugLayer { get; init; }
 #endif
 
+    /// <summary>Lets the debug layer also check what shaders read and write. This is very slow and meant for tests.</summary>
+    public bool EnableGpuValidation { get; init; }
+
     public bool AllowSoftwareAdapterFallback { get; init; } = true;
 
     public bool ForceSoftwareAdapter { get; init; }

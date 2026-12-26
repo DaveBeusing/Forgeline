@@ -5,7 +5,7 @@ using Vortice.Mathematics;
 
 namespace ForgeLine.Graphics;
 
-internal sealed class D3D12GraphicsCommandContext : IGraphicsCommandContext
+internal sealed partial class D3D12GraphicsCommandContext : IGraphicsCommandContext
 {
     private readonly D3D12GraphicsDevice _owner;
     private readonly ID3D12GraphicsCommandList _commandList;
@@ -17,6 +17,7 @@ internal sealed class D3D12GraphicsCommandContext : IGraphicsCommandContext
     private void InvalidatePipelineBindings()
     {
         _pipeline = null;
+        _computePipeline = null;
         _heapBound = false;
         _owner.InvalidateTextureBindings();
         _owner.WorldBindingRecorder?.InvalidateRoot();
@@ -178,6 +179,7 @@ internal sealed class D3D12GraphicsCommandContext : IGraphicsCommandContext
         _heapBound = false;
         _owner.InvalidateTextureBindings();
         _pipeline = d3d12Pipeline;
+        _computePipeline = null;
         uint rootIdentity = tape is null ? 0 : _owner.TapePipelineIdentity(d3d12Pipeline, root: true);
         tape?.Request(_owner.ActivePostFrameTapeInvocation, PostFrameTapeBinding.RootSignature, 0, rootIdentity);
         try { _commandList.SetGraphicsRootSignature(d3d12Pipeline.RootSignature); }
@@ -224,6 +226,7 @@ internal sealed class D3D12GraphicsCommandContext : IGraphicsCommandContext
         ArgumentOutOfRangeException.ThrowIfNegative(inputSlot);
 
         ulong remaining = ValidateBufferOffset(d3d12Buffer, offsetInBytes);
+        RememberInput(inputSlot, d3d12Buffer);
         var view = new VertexBufferView(
             d3d12Buffer.Resource.GPUVirtualAddress + (ulong)offsetInBytes,
             checked((uint)remaining),
@@ -253,6 +256,7 @@ internal sealed class D3D12GraphicsCommandContext : IGraphicsCommandContext
     {
         D3D12GraphicsBuffer d3d12Buffer = ValidateBuffer(buffer);
         ulong remaining = ValidateBufferOffset(d3d12Buffer, offsetInBytes);
+        RememberInput(VertexSlots, d3d12Buffer);
 
         Format nativeFormat = format switch
         {
@@ -433,6 +437,7 @@ internal sealed class D3D12GraphicsCommandContext : IGraphicsCommandContext
             journal.Draw(false, vertexCount, 1, startVertex, 0, 0);
             _owner.BoundInputTracker?.Draw(journal.RecordedDrawCount - 1);
         }
+        PrepareWritableInputs();
         _commandList.DrawInstanced(
             checked((uint)vertexCount),
             1,
@@ -485,6 +490,7 @@ internal sealed class D3D12GraphicsCommandContext : IGraphicsCommandContext
             journal.Draw(true, indexCount, instanceCount, startIndex, baseVertex, startInstance);
             _owner.BoundInputTracker?.Draw(journal.RecordedDrawCount - 1);
         }
+        PrepareWritableInputs();
         _commandList.DrawIndexedInstanced(
             checked((uint)indexCount),
             checked((uint)instanceCount),

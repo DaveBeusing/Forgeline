@@ -94,16 +94,19 @@ Adapter selection is explicit and deterministic relative to DXGI enumeration:
 
 1. enumerate DXGI adapters in reported order;
 2. reject adapters marked as software;
-3. choose the first hardware adapter that can create a D3D12 device at feature level 11_0 or newer;
+3. choose the first hardware adapter with feature level 12_0 and resource binding tier 2 or better;
 4. record the maximum supported feature level for diagnostics;
-5. if no suitable hardware adapter exists and software fallback is allowed, use the DXGI WARP adapter;
-6. otherwise fail startup with an actionable platform-not-supported error.
+5. if every hardware adapter is older, stop with a message in German or English that names the adapter and the requirement;
+6. if there is no hardware adapter and software fallback is allowed, use the DXGI WARP adapter;
+7. otherwise fail startup with an actionable platform-not-supported error.
 
 WARP exists primarily to keep development, remote, virtualized, and CI environments able to validate the graphics lifecycle when a hardware GPU is unavailable.
 
 ## Debug Layer
 
 Debug builds request the D3D12 debug layer before device creation. If the optional Windows Graphics Tools component is unavailable, startup continues with an explicit diagnostic message rather than silently pretending validation is active.
+
+`GraphicsConfiguration.EnableGpuValidation` also checks what shaders read and write. It is very slow and only used by tests.
 
 Debug shutdown requests live-device-object reporting after owned frame resources, command objects, swap-chain resources, and synchronization objects have been released.
 
@@ -242,11 +245,29 @@ The shader sample/binding budget is deliberately bounded at thirteen textures pe
 
 The returned `IGraphicsBuffer` is caller-owned and disposable. Graphics resources must be released before the graphics device is destroyed. Debug live-object reporting helps surface lifetime violations.
 
-`IGraphicsDevice.CreateTexture` accepts validated immutable 2D texture data containing width, height, format, color space, and a complete supplied mip set. D3D12 textures are created in the default heap, every supplied mip is copied through D3D12 copyable footprints, the resource transitions from `CopyDest` to `PixelShaderResource`, and the staging resource remains alive until the upload fence completes. Static textures are not uploaded per frame.
+`IGraphicsDevice.CreateTexture` accepts validated immutable 2D texture data containing width, height, format, color space, and a complete supplied mip set. D3D12 textures are created in the default heap, every supplied mip is copied through D3D12 copyable footprints, the resource transitions from `CopyDest` to a state that every shader stage can read, and the staging resource remains alive until the upload fence completes. Static textures are not uploaded per frame.
 
 Every live texture owns one shader-visible SRV descriptor. Descriptor indices are allocated from the graphics-owned heap and returned for reuse only when the texture is disposed after GPU retirement. Raw D3D12 descriptor handles never cross into simulation or gameplay state.
 
 Pipelines that declare pixel textures receive centralized static samplers: `s0` is the world-material sampler using wrap addressing, trilinear mip filtering, and anisotropic filtering; `s1` is a deliberate linear clamp sampler. Presentation code selects stable material/asset IDs and binds `IGraphicsTexture` objects; it does not create D3D12 sampler or descriptor state.
+
+## Compute work and indirect draws
+
+The command context can run compute shaders between the draws of a frame. Everything runs on the direct queue in the order of the calls.
+
+- **Buffers.** `GraphicsBufferDescription.Writable` creates a buffer in graphics memory that compute shaders, clears and copies can write. The same buffer can later be read by a shader, hold vertices or indices, or hold the arguments of indirect work. Shaders see it as a structured or byte-address buffer.
+- **Textures.** `CreateWritableTexture` creates a texture with mips. Each mip can be read and written on its own, and pixel shaders can read the whole texture.
+- **Pipelines.** `GraphicsComputePipelineDescription` states how many constants, buffers and textures a shader uses. The registers follow from these numbers.
+- **Indirect work.** `DispatchIndirect`, `DrawIndirect` and `DrawIndexedIndirect` take their numbers from a buffer. The draws accept a count buffer, and `maximumDraws` limits it.
+- **Counters and results.** A counter is a writable buffer that the shader changes with `InterlockedAdd`. `ClearBuffer` sets its start value. `CopyBuffer` and `CopyTexture` copy into a `Readback` buffer, and `GetData` reads it after the frame is complete.
+
+The context changes resource states and waits for earlier writes by itself, right before each dispatch, draw or copy. A dispatch cannot read and write the same buffer or the same mip. The context rejects missing bindings and arguments beyond the end of a buffer. It cannot check what a shader does with an index, so a shader must stay inside its buffers.
+
+Recorded frame evidence knows only direct draws. A frame that is recorded as evidence rejects compute work and indirect draws.
+
+`DepthPyramid` is the first user. It fills the mips of a depth picture with the farthest depth of each area. Nothing in the game calls it yet.
+
+The reasons are in [the decision record](adr/ComputeWorkAndMinimumGraphicsHardware.md).
 
 ## Shader Compilation
 
@@ -259,7 +280,7 @@ Shaders are `.hlsl` files in the `Shaders` folders of `ForgeLine.Graphics` and `
 
 Without a package, as in debug builds, the game compiles its shaders at the start. Cloud cover and wetness (`FORGELINE_CLOUD_COVER`, `FORGELINE_WORLD_WETNESS`) are free numbers written into the shader. Shaders for them are not in the package. They are compiled when the match loads, and the log names them with `[graphics:shader-compiled]`.
 
-A new pipeline needs an entry in `PipelineCatalog`. Tests fail when it is missing.
+A new pipeline needs an entry in `PipelineCatalog`. Compute pipelines are listed in `DescribeCompute`. They are created when their renderer starts, not in advance. Tests fail when it is missing.
 
 ### Stored pipelines
 
@@ -359,8 +380,6 @@ This foundation deliberately does not implement:
 - render extraction from ECS/game state
 - fog-of-war rendering
 - advanced culling
-- indirect rendering
-- compute workloads
 - general-purpose post-processing effects and HDR display output
 - editor rendering
 - Vulkan

@@ -68,7 +68,7 @@ Generated maps must pass **Validate Map** before a separate **Start** action. A 
 - **Windows x64** for the interactive client.
 - **.NET SDK 10.0.402**, selected exactly by [global.json](global.json); **C# 14**.
 - **PowerShell 7** (`pwsh`) for repository scripts.
-- A **Direct3D 12** graphics environment. WARP is available for designated functional checks; it does not qualify physical-GPU performance.
+- A graphics card with **Direct3D 12**, feature level 12.0 and resource binding tier 2. WARP is available for designated functional checks; it does not qualify physical-GPU performance.
 
 Blender is needed when authoring or re-exporting Blender sources, not for an ordinary build using the checked-in source assets.
 

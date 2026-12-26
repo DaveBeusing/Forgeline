@@ -7,6 +7,10 @@ namespace ForgeLine.Graphics;
 internal sealed class D3D12GraphicsBuffer : IGraphicsBuffer
 {
     private ID3D12Resource? _resource;
+    private ResourceStates _state;
+    private ulong _stateRecording;
+    private bool _written;
+    private int _clearView = -1;
     internal GraphicsResourceRetirement.Resource Lifetime { get; }
 
     internal D3D12GraphicsBuffer(
@@ -17,7 +21,11 @@ internal sealed class D3D12GraphicsBuffer : IGraphicsBuffer
         Owner = owner;
         Description = description;
         _resource = resource;
-        try { Lifetime = owner.RegisterResource(resource.Dispose, checked((long)description.SizeInBytes)); }
+        try { Lifetime = owner.RegisterResource(() =>
+            {
+                resource.Dispose();
+                if (_clearView >= 0) owner.ReleaseClearView(_clearView);
+            }, checked((long)description.SizeInBytes)); }
         catch { resource.Dispose(); throw; }
         try { owner.RegisterBoundBuffer(Lifetime, description); }
         catch
@@ -34,6 +42,40 @@ internal sealed class D3D12GraphicsBuffer : IGraphicsBuffer
 
     internal ID3D12Resource Resource =>
         _resource ?? throw new ObjectDisposedException(nameof(D3D12GraphicsBuffer));
+
+    internal int ClearView => _clearView >= 0 ? _clearView : _clearView = Owner.CreateClearView(Resource, Description.SizeInBytes);
+
+    internal void UseForReading(ID3D12GraphicsCommandList commands) => Use(commands, ResourceStates.GenericRead);
+    internal void UseForWriting(ID3D12GraphicsCommandList commands) => Use(commands, ResourceStates.UnorderedAccess);
+    internal void UseForCopy(ID3D12GraphicsCommandList commands) => Use(commands, ResourceStates.CopyDest);
+
+    // Other buffers are never written by a shader and need no change of state.
+    private void Use(ID3D12GraphicsCommandList commands, ResourceStates state)
+    {
+        if (!Description.Writable) return;
+        if (_stateRecording != Owner.RecordingNumber)
+        {
+            _stateRecording = Owner.RecordingNumber;
+            _state = ResourceStates.Common;
+            _written = false;
+        }
+        if (_state != state) commands.ResourceBarrierTransition(Resource, _state, state);
+        else if (_written) commands.ResourceBarrierUnorderedAccessView(Resource);
+        _state = state;
+        _written = state == ResourceStates.UnorderedAccess;
+    }
+
+    public void GetData<T>(Span<T> data, int offsetInBytes = 0)
+        where T : unmanaged
+    {
+        Owner.ValidateWrite(Lifetime);
+        if (Description.Memory != GraphicsBufferMemory.Readback)
+            throw new InvalidOperationException("Only readback buffers can be read.");
+        ArgumentOutOfRangeException.ThrowIfNegative(offsetInBytes);
+        if (checked((ulong)offsetInBytes + (ulong)MemoryMarshal.AsBytes(data).Length) > Description.SizeInBytes)
+            throw new ArgumentException("The data reaches beyond the end of the buffer.", nameof(data));
+        if (!data.IsEmpty) Resource.GetData(data, offsetInBytes);
+    }
 
     public void SetData<T>(ReadOnlySpan<T> data, int offsetInBytes = 0)
         where T : unmanaged
