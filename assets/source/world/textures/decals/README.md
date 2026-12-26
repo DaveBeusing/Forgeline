@@ -12,8 +12,8 @@ retains a rough response. Source color contains no directional lighting/specular
 
 The unchanged 0.018 normalized inset, bounded mip depth and transparent gutters
 keep sampling inside each assigned cell. Transparent edges use straight alpha
-with ordered pixel coverage in the existing depth-tested instanced pass. Fully
-transparent pixels never write color or depth. Live opacity/lifetime and receiver
+and blend into the surface in the existing depth-tested instanced pass. Decals
+never write depth. Live opacity/lifetime and receiver
 visibility remain owned by the existing presentation pool.
 
 Editable geometry and exact bake reproduction: [saved masters](../../authoring/decals/README.md).

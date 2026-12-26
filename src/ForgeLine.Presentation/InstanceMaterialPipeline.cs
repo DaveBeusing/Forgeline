@@ -206,8 +206,9 @@ internal static class InstanceMaterialPipeline
             });
     }
 
+    /// <param name="decal">Blends smoothly over the ground instead of drawing a pixel raster.</param>
     internal static IGraphicsPipeline CreateTexturedPipeline(
-        IGraphicsDevice graphics, WorldEnvironmentSettings environment)
+        IGraphicsDevice graphics, WorldEnvironmentSettings environment, bool decal = false)
     {
         const string vertexShaderSource = """
             cbuffer InstanceFrame : register(b0)
@@ -359,7 +360,10 @@ internal static class InstanceMaterialPipeline
                     BaseColorTexture.Sample(
                         WorldMaterialSampler,
                         uv);
-                // Ordered coverage preserves transparent sprite/decal edges in
+            #if DECAL
+                clip(baseColor.a * input.Color.a - 0.004f);
+            #else
+                // Ordered coverage preserves transparent sprite edges in
                 // the existing depth-tested instanced pass without sorting.
                 static const float coverageThresholds[16] = {
                     0.03125f, 0.53125f, 0.15625f, 0.65625f,
@@ -370,6 +374,7 @@ internal static class InstanceMaterialPipeline
                 uint2 coveragePixel = uint2(input.Position.xy) & 3;
                 clip(baseColor.a * input.Color.a -
                     coverageThresholds[coveragePixel.y * 4 + coveragePixel.x]);
+            #endif
                 float3 tangentNormal =
                     NormalTexture.Sample(
                         WorldMaterialSampler,
@@ -468,7 +473,7 @@ internal static class InstanceMaterialPipeline
                 "InstanceMaterialVertex.hlsl");
         GraphicsShaderBytecode pixelShader =
             compiler.Compile(
-                environment.ShaderConstants() + (graphics.SceneOutput.Enabled ? "#define LINEAR_SCENE 1\n" : "#define LINEAR_SCENE 0\n") + (graphics.DirectionalShadows.Enabled ? DirectionalShadowShader.Source : DirectionalShadowShader.Disabled) + PbrMaterialShader.Lighting + pixelShaderSource,
+                (decal ? "#define DECAL 1\n" : "#define DECAL 0\n") + environment.ShaderConstants() + (graphics.SceneOutput.Enabled ? "#define LINEAR_SCENE 1\n" : "#define LINEAR_SCENE 0\n") + (graphics.DirectionalShadows.Enabled ? DirectionalShadowShader.Source : DirectionalShadowShader.Disabled) + PbrMaterialShader.Lighting + pixelShaderSource,
                 GraphicsShaderStage.Pixel,
                 "PSMain",
                 "InstanceMaterialPixel.hlsl");
@@ -567,7 +572,9 @@ internal static class InstanceMaterialPipeline
                 // Imported glTF surfaces use counterclockwise outward winding.
                 CullMode = GraphicsCullMode.Clockwise,
                 DepthEnabled =
-                    true
+                    true,
+                DepthTest = decal ? GraphicsDepthTest.VisibleReadOnly : GraphicsDepthTest.Visible,
+                AlphaBlendEnabled = decal
             });
     }
 

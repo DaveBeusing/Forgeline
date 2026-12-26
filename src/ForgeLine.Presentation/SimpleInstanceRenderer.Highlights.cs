@@ -6,10 +6,12 @@ namespace ForgeLine.Presentation;
 
 public sealed partial class SimpleInstanceRenderer
 {
-    private enum InstanceBatchKind : byte { World, Silhouette, Outline, Foreground }
+    private enum InstanceBatchKind : byte { World, Decal, Silhouette, Outline, Foreground }
 
+    // Marks on the ground blend with what is below them, so everything solid is drawn first.
+    private static readonly InstanceBatchKind[] Stages = [InstanceBatchKind.World, InstanceBatchKind.Decal];
     private static readonly InstanceBatchKind[] HighlightStages =
-        [InstanceBatchKind.World, InstanceBatchKind.Silhouette, InstanceBatchKind.Outline, InstanceBatchKind.Foreground];
+        [InstanceBatchKind.World, InstanceBatchKind.Decal, InstanceBatchKind.Silhouette, InstanceBatchKind.Outline, InstanceBatchKind.Foreground];
 
     private readonly IGraphicsPipeline? _silhouettePipeline;
     private readonly IGraphicsPipeline? _outlinePipeline;
