@@ -26,5 +26,6 @@ float PSMain(Output input) : SV_Target0 {
         float weight = saturate(1.5 - abs(found.y - away) / tolerance) + 1e-4;
         sum += float2(found.x, 1) * weight;
     }
-    return sum.x / sum.y;
+    // Vehicles and walls are small against the sky. The power makes their share as visible as it feels.
+    return pow(saturate(sum.x / sum.y), 1.6);
 }

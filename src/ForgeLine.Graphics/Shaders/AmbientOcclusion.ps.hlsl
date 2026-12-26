@@ -74,9 +74,8 @@ float2 PSMain(Output input) : SV_Target0 {
         float2 arcs = cos(tilt) + ends * sin(tilt) - cos(ends - tilt);
         visible += share * (arcs.x + arcs.y) * 0.25;
     }
-    visible = saturate(visible / SLICES);
-    // Vehicles and walls are small against the sky. The power makes their share as visible as it feels.
-    visible = pow(visible, 1.6);
+    // Single patterns may exceed one. Only their average is exact, so the smoothing limits it.
+    visible = max(visible / SLICES, 0);
     // Fades out where the radius covers only a few pixels.
     return float2(lerp(1, visible, saturate((reach - 2) / 2)), center.z);
 }
