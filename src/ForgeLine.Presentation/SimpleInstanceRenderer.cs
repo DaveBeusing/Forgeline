@@ -393,6 +393,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
                 } : rootInstance;
                 if (instance.BuildingFeature.IsCollapsing && !AnimateCollapses) continue;
                 if (shadowProjection.HasValue && (instance.VfxFeature.IsSpecified || instance.DecalFeature.IsSpecified ||
+                    instance.WorldFeature.Kind == ForgeLine.Game.WorldPresentationKind.Decal ||
                     !instance.InfrastructureFeature.CastsShadow)) continue;
                 if (_decorationPass && shadowProjection.HasValue && !ChunkDecorationChunk.CastsShadow(instance)) continue;
 
