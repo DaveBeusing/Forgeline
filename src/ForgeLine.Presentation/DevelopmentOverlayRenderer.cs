@@ -149,6 +149,7 @@ public sealed class DevelopmentOverlayRenderer : IDisposable
             metrics.DebugOverlayCpuMilliseconds,
             "F3");
         builder.Append("MS");
+        if (metrics.GraphicsPasses.Available) AppendGraphicsPasses(ref builder, metrics.GraphicsPasses);
 
         EmitReadableText(
             builder.Written,
@@ -212,6 +213,27 @@ public sealed class DevelopmentOverlayRenderer : IDisposable
         context.Draw(_vertexCount);
 
         LastRenderedVertexCount = _vertexCount;
+    }
+
+    private static void AppendGraphicsPasses(ref OverlayTextBuilder builder, in GraphicsPassTimings passes)
+    {
+        builder.NewLine();
+        Append(ref builder, "GPU MS ", passes.TotalMilliseconds);
+        Append(ref builder, " SHADOWS ", passes.Shadows);
+        Append(ref builder, " TERRAIN ", passes[GraphicsTimingPass.Terrain]);
+        Append(ref builder, " VEGETATION ", passes[GraphicsTimingPass.Vegetation]);
+        builder.NewLine();
+        Append(ref builder, "OBJECTS ", passes[GraphicsTimingPass.Objects]);
+        Append(ref builder, " PARTICLES ", passes[GraphicsTimingPass.Particles]);
+        Append(ref builder, " COMPOSITION ", passes[GraphicsTimingPass.Composition]);
+        Append(ref builder, " UI ", passes[GraphicsTimingPass.Overlay]);
+        Append(ref builder, " OTHER ", passes[GraphicsTimingPass.Other]);
+
+        static void Append(ref OverlayTextBuilder target, string label, double milliseconds)
+        {
+            target.Append(label);
+            target.Append(milliseconds, "F2");
+        }
     }
 
     private void EmitWorldLabels(

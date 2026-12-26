@@ -4,6 +4,10 @@ namespace ForgeLine.Graphics;
 
 public sealed class DxcShaderCompiler : IShaderCompiler
 {
+    private static long s_compiled;
+    /// <summary>Shaders compiled by this process so far.</summary>
+    internal static long CompiledCount => Interlocked.Read(ref s_compiled);
+
     public GraphicsShaderBytecode Compile(
         string source,
         GraphicsShaderStage stage,
@@ -56,6 +60,7 @@ public sealed class DxcShaderCompiler : IShaderCompiler
                     : errors.Trim());
         }
 
+        Interlocked.Increment(ref s_compiled);
         return new GraphicsShaderBytecode(
             stage,
             entryPoint,

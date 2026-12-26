@@ -51,6 +51,10 @@ public sealed record GraphicsDiagnostics(
 
     public double? GpuFrameMilliseconds { get; init; }
 
+    /// <summary>Graphics time per part of the frame, from the same completed frame.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public GraphicsPassTimings PassTimings { get; init; }
+
     public GraphicsDebugDiagnostics Debug { get; init; } =
         new(
             false,

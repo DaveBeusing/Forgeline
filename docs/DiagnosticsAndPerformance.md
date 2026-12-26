@@ -20,6 +20,7 @@ ForgeLine Engine treats correctness diagnostics and performance measurement as p
   - [Bounded Skirmish Progression Reports](#bounded-skirmish-progression-reports)
   - [Investigating a Nonterminal Match](#investigating-a-nonterminal-match)
 - [Headless Test Harness](#headless-test-harness)
+- [Frame times and slow frames](#frame-times-and-slow-frames)
 - [Render-owner telemetry](#render-owner-telemetry)
 - [Benchmarks](#benchmarks)
   - [Frame hot-path measurements](#frame-hot-path-measurements)
@@ -253,6 +254,22 @@ Use the test runner selected by `global.json`. The canonical full-suite command 
 ```powershell
 dotnet test --solution ForgeLine.sln --configuration Release --max-parallel-test-modules 1
 ```
+
+## Frame times and slow frames
+
+Every frame is measured, in every build. The measurement never changes the picture, allocates nothing per frame and does not wait for the graphics card.
+
+**Graphics time per part.** `GraphicsDiagnostics.PassTimings` splits the latest completed frame into terrain shadows, object shadows, vegetation shadows, terrain, vegetation, objects, particles, composition, overlay and other. A part starts with `IGraphicsCommandContext.MarkTiming` and ends where the next one starts, so the parts add up to the whole frame. "Other" holds clears and barriers that no part claims. A new part needs a new `GraphicsTimingPass` and one mark; the timestamp slots come from a pool of 48 per frame. The development overlay shows the values, and the reference performance report lists their distribution as `gpuPassBreakdown`.
+
+**Processor time per phase.** The render thread separates update, visibility, prepare, record, submit, graphics wait, present and outside. "Visibility" is the choice of visible objects for all views, taken out of preparation and recording. "Outside" is the rest up to the next frame, including time in which the thread did not run. The simulation thread reports the time to extract and to publish a snapshot.
+
+**Slow frames.** `SlowFrameRecorder` keeps the last 300 frames. When a frame of a running match takes longer than 50 ms, it writes them with the eight following frames to `%LOCALAPPDATA%\FORGELINE\Diagnostics\slow-frames`. The file names the phase that grew most compared with its usual time, and holds for each frame the phases, graphics times, garbage collections with their pause, created pipelines, compiled shaders, new buffers and textures, events and the memory budget. The files stay on the machine. At most 20 are written per run, ten seconds apart, and the newest 40 are kept.
+
+| `FORGELINE_SLOW_FRAME_MS` | Effect |
+| --- | --- |
+| not set | 50 ms, switched off for software rendering |
+| a number | this threshold, for example `22` to catch single missed images at 60 Hz |
+| `0` | switched off |
 
 ## Render-owner telemetry
 

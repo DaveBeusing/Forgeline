@@ -307,6 +307,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
                 TimestampFrequencyHz = _timestampFrequency,
                 GpuFrameMilliseconds =
                     _lastGpuFrameMilliseconds,
+                PassTimings = _latestPassTimings,
                 Health = new GraphicsHealthDiagnostics(
                     _resources.LiveCount,
                     _resources.PendingCount,
@@ -361,6 +362,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         _postFrameAttachmentClosed = true;
         ArgumentNullException.ThrowIfNull(description);
         description.Validate();
+        long creationStarted = System.Diagnostics.Stopwatch.GetTimestamp();
         if (description.VertexConstantsInBuffer && !_directionalShadows.Enabled)
             throw new NotSupportedException("Buffered frame constants require the directional shadow frame arena.");
 
@@ -599,6 +601,8 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
                     new(requiredVertexSlots, requiredTextures, requiredRoots,
                         pipelineStateDescription.DepthStencilState.DepthEnable || pipelineStateDescription.DepthStencilState.StencilEnable,
                         requiredRetainedTargets), creationRole);
+            _pipelinesCreated++;
+            _pipelineCreationTicks += System.Diagnostics.Stopwatch.GetTimestamp() - creationStarted;
             return result;
         }
         catch
@@ -641,6 +645,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
             heapType,
             ResourceDescription.Buffer(description.SizeInBytes),
             initialState);
+        _buffersCreated++;
 
         return new D3D12GraphicsBuffer(this, description, resource);
     }
@@ -1087,6 +1092,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
             allocator?.Dispose();
         }
 
+        ReleasePassTimings();
         _timestampReadback?.Dispose();
         _timestampQueryHeap?.Dispose();
         _debugInfoQueue?.Dispose();
@@ -1230,12 +1236,14 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
                     ResourceStates.CopyDest);
             _timestampReadback.Name =
                 "ForgeLine GPU Timestamp Readback";
+            InitializePassTimings(bufferCount);
             _timestampFrequency =
                 frequency;
         }
         catch (Exception exception)
         {
             _gpuTimingUnavailableReason = exception.Message;
+            ReleasePassTimings();
             _timestampReadback?.Dispose();
             _timestampReadback =
                 null;
@@ -1265,6 +1273,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
             _timestampQueryHeap,
             QueryType.Timestamp,
             queryIndex);
+        BeginPassTimings(frameIndex);
     }
 
     private void EndGpuTiming(
@@ -1280,6 +1289,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
             checked(
                 (uint)frameIndex *
                 4U);
+        EndPassTimings(frameIndex);
         _commandList.EndQuery(
             _timestampQueryHeap,
             QueryType.Timestamp,
@@ -1357,6 +1367,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         RecordRawGpuTiming(frameIndex, start, end, worldEnd, overlayStart);
         ReadCompletedShadowTiming(frameIndex);
         ReadCompletedParticleTiming(frameIndex);
+        ReadCompletedPassTimings(frameIndex);
 
         if (end >= start && _frameFenceValues[frameIndex] > _gpuTimingFence)
         {
@@ -1393,7 +1404,9 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         long now = System.Diagnostics.Stopwatch.GetTimestamp();
         _recordedWorldCpuMilliseconds = System.Diagnostics.Stopwatch.GetElapsedTime(_passStartedAt, now).TotalMilliseconds;
         WritePassBoundary();
+        MarkTiming(GraphicsTimingPass.Composition);
         ComposeScene();
+        MarkTiming(GraphicsTimingPass.Overlay);
         WriteOverlayBoundary();
         _passStartedAt = System.Diagnostics.Stopwatch.GetTimestamp();
         _frameHasOverlay[_frameIndex] = true;
@@ -1617,6 +1630,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
 
     private void ResetFrameMeasurements()
     {
+        ResetPassTimings();
         _particleGpu = null; _particleGpuFence = 0;
         if (_particleSamples is not null) Array.Clear(_particleSamples);
         _submittedAtmosphereApplied = false;

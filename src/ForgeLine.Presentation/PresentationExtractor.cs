@@ -144,6 +144,7 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
     public void OnTickCompleted(SimulationContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
+        long extractionStarted = System.Diagnostics.Stopwatch.GetTimestamp();
 
         PresentationInteractionRequestSnapshot interaction =
             _extraction?.Interaction.Capture() ??
@@ -322,7 +323,7 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
                         context.Entities, _extraction.Player, _extraction.Scenario.Terrain,
                         interaction.SelectedEntities,
                         interaction.HoverSessionId == _extraction.Scenario.Simulation.SessionId
-                            ? interaction.HoveredEntity : default) });
+                            ? interaction.HoveredEntity : default) }, extractionStarted);
         _previousCombatGroups = combatGroups;
     }
 

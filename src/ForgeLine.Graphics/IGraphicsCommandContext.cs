@@ -20,6 +20,9 @@ public interface IGraphicsCommandContext
     // repeating the current marker is harmless. Native contexts validate ordering.
     void BeginPass(GraphicsFramePass pass) { }
 
+    // Starts the graphics time of one part of the frame and ends the part before it. It never changes what is drawn.
+    void MarkTiming(GraphicsTimingPass pass) { }
+
     void SetViewport(float x, float y, float width, float height);
 
     void SetScissor(int left, int top, int right, int bottom);
