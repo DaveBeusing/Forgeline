@@ -28,6 +28,7 @@ public sealed partial class RtsInformationOverlayRenderer
         _skin.IconClip(clip);
         foreach (ref readonly InfantryMarker marker in _infantryMarkers.Markers)
         {
+            if (marker.Small) continue;
             float x = marker.Screen.X - size * .5f, y = marker.Screen.Y - size * .5f;
             if (minimap.Intersects(new(x, y, size, size))) continue;
             LastInfantryMarkers++;
@@ -45,6 +46,19 @@ public sealed partial class RtsInformationOverlayRenderer
                 EmitQuad(x + size - line, y + line, line, size - 2 * line, frame, width, height);
             }
             EmitIcon(marker.Icon, x + (size - icon) * .5f, y + scale, icon, width, height, strength);
+        }
+        // Dots come last, so that no larger sign hides them.
+        float dot = InfantryMarkers.SmallSizePixels * scale;
+        foreach (ref readonly InfantryMarker marker in _infantryMarkers.Markers)
+        {
+            if (!marker.Small) continue;
+            float x = marker.Screen.X - dot * .5f, y = marker.Screen.Y - dot * .5f;
+            if (minimap.Intersects(new(x, y, dot, dot))) continue;
+            LastInfantryMarkers++;
+            Vector4 fill = marker.Selected ? RtsSelectionVisualStyle.Selected : _displaySettings.TeamColor(true, UnitHighlights.Enemy);
+            fill.W *= enemyStrength;
+            EmitQuad(x, y, dot, dot, new(.025f, .03f, .04f, enemyStrength), width, height);
+            EmitQuad(x + scale, y + scale, dot - 2 * scale, dot - 2 * scale, fill, width, height);
         }
         _skin.IconClip(new(0, 0, width, height));
     }

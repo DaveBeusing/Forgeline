@@ -4,8 +4,11 @@ using ForgeLine.Game;
 
 namespace ForgeLine.Presentation;
 
-/// <summary>One marker above a squad, or above several squads that stand on the same spot of the screen.</summary>
-internal readonly record struct InfantryMarker(RtsUiIcon Icon, Vector2 Screen, bool Enemy, bool Selected);
+/// <summary>
+/// One marker above a squad, or above several squads that stand on the same spot of the screen. A <paramref name="Small"/>
+/// one is only a dot: it marks an enemy whose own sign would cover that of a neighbor.
+/// </summary>
+internal readonly record struct InfantryMarker(RtsUiIcon Icon, Vector2 Screen, bool Enemy, bool Selected, bool Small = false);
 
 /// <summary>
 /// Marks infantry at tactical distances, and every enemy unit up to the overview. A soldier is only a few
@@ -16,7 +19,7 @@ internal readonly record struct InfantryMarker(RtsUiIcon Icon, Vector2 Screen, b
 internal sealed class InfantryMarkers
 {
     internal const int MaximumMarkers = 256;
-    internal const float SizePixels = 16;
+    internal const float SizePixels = 16, SmallSizePixels = 6;
     internal const float FadeStartMeters = 90, FadeEndMeters = 160;
     private readonly InfantryMarker[] _markers = new InfantryMarker[MaximumMarkers];
     internal ReadOnlySpan<InfantryMarker> Markers => _markers.AsSpan(0, Count);
@@ -58,6 +61,10 @@ internal sealed class InfantryMarkers
             if (covered >= 0)
             {
                 if (marked) _markers[covered] = _markers[covered] with { Selected = true };
+                // Without any mark this enemy would look like an own vehicle.
+                Vector2 dot = anchor.Position - new Vector2(0, (SmallSizePixels * .5f + 2) * scale);
+                if (enemy && !CoveredByDot(dot, SmallSizePixels * scale * .7f))
+                    _markers[Count++] = new(default, dot, true, marked, Small: true);
                 continue;
             }
             _markers[Count++] = new(RtsUiIconCatalog.ResolveUnitRole(unit), screen, enemy, marked);
@@ -69,8 +76,15 @@ internal sealed class InfantryMarkers
         for (int i = 0; i < Count; i++)
         {
             Vector2 offset = Vector2.Abs(_markers[i].Screen - screen);
-            if (_markers[i].Enemy == enemy && offset.X < spacing && offset.Y < spacing) return i;
+            if (!_markers[i].Small && _markers[i].Enemy == enemy && offset.X < spacing && offset.Y < spacing) return i;
         }
         return -1;
+    }
+
+    private bool CoveredByDot(Vector2 screen, float spacing)
+    {
+        for (int i = 0; i < Count; i++)
+            if (_markers[i].Small && Vector2.Distance(_markers[i].Screen, screen) < spacing) return true;
+        return false;
     }
 }

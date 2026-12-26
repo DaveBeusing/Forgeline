@@ -59,6 +59,18 @@ public sealed class InfantryMarkerTests
     }
 
     [Fact]
+    public void AnEnemyInACrowdKeepsAtLeastADot()
+    {
+        InfantryMarker[] markers = Update([.. Enumerable.Range(0, 6).Select(i => OverviewSymbolTests.Unit((uint)i + 1,
+            Center + Vector3.UnitX * (i * 9), Foreign))], 1000);
+        Assert.Equal(6, markers.Length);
+        Assert.InRange(markers.Count(m => m.Small), 2, 4);
+        Assert.All(markers, m => Assert.True(m.Enemy));
+        // Own squads are told apart by their missing red, so they need no dot.
+        Assert.DoesNotContain(Update([Squad(1, 0, Local), Squad(2, 5, Local)], 1000), m => m.Small);
+    }
+
+    [Fact]
     public void TheUnitHighlightSettingLimitsMarkers()
     {
         RenderInstance[] squads = [Squad(1, 0, Local), Squad(2, 30, Local)];
