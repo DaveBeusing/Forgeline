@@ -10,6 +10,12 @@ internal static class BattleTheatreMap
 {
     private const ulong Seed = 585;
 
+    internal static VisualReferenceScene CreateScene(RuntimeAssetCatalog? assets, CancellationToken token = default)
+    {
+        using BattleTheatre theatre = Create(assets, token: token);
+        return theatre.Freeze();
+    }
+
     internal static BattleTheatre Create(RuntimeAssetCatalog? assets, int scale = 1, CancellationToken token = default)
     {
         var plan = new BattleTheatrePlan(scale);

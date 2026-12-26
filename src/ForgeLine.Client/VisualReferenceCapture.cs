@@ -46,6 +46,9 @@ internal sealed record VisualReferenceCaptureRequest
     public float YawDegrees { get; init; } = 45;
     public double? MechanicalSeconds { get; init; }
     public float InspectionDistanceMeters { get; init; }
+    /// <summary>Zooms out until the complete map of the scene is on screen.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool WholeMap { get; init; }
     public ReferenceRunProfile RunProfile { get; init; }
     public ReferenceCameraPath CameraPath { get; init; }
     public UiReferenceScenario[] UiScenarios { get; init; } = [UiReferenceScenario.World];
@@ -121,6 +124,10 @@ internal sealed record VisualReferenceCaptureRequest
         if (RasterDpi is not (0 or 96 or 120 or 144 or 192)) throw new ArgumentOutOfRangeException(nameof(RasterDpi));
         if (!float.IsFinite(InspectionDistanceMeters) || InspectionDistanceMeters != 0 && InspectionDistanceMeters is < 20 or > 120)
             throw new ArgumentOutOfRangeException(nameof(InspectionDistanceMeters));
+        if ((WholeMap || CameraPath == ReferenceCameraPath.Fronts) && Scenes is not [VisualReferenceSceneKind.BattleTheatre] ||
+            WholeMap && (Zooms is not [RtsReferenceZoom.Strategic] || CameraPath != ReferenceCameraPath.Fixed) ||
+            InspectionDistanceMeters != 0 && Scenes is not null && Scenes.Contains(VisualReferenceSceneKind.BattleTheatre))
+            throw new ArgumentException("The whole map and the way along the fronts need BattleTheatre alone, and that scene has no inspection distance.");
         if (!float.IsFinite(YawDegrees) || YawDegrees is < 0 or > 360) throw new ArgumentOutOfRangeException(nameof(YawDegrees));
         if (Scenes is null || Profiles is null || Displays is null || Zooms is null ||
             Scenes.Length is < 1 or > 14 || Profiles.Length is < 1 or > 4 || Displays.Length is < 1 or > 5 || Zooms.Length is < 1 or > 3 ||
@@ -175,7 +182,7 @@ internal static class VisualReferenceCapture
             string runtimeFingerprint = RuntimeFingerprint(request.RuntimeRoot);
             var catalog = ReferenceRuntimeSeal.Load(request.RuntimeRoot, out object runtimeSeal);
             var reviewTerrain = CentralDivideTerrainFactory.Create(CentralDivideBattlefield.Create());
-            var fixtures = request.Scenes.Select(x => MapReferenceScene.Contains(x) ? MapReferenceScene.Create(x, catalog) :
+            var fixtures = request.Scenes.Select(x => x == VisualReferenceSceneKind.BattleTheatre ? BattleTheatreMap.CreateScene(catalog) : MapReferenceScene.Contains(x) ? MapReferenceScene.Create(x, catalog) :
                 VisualReferenceScene.Create(x, reviewTerrain, runtimeAssets: catalog, mechanicalSeconds: request.MechanicalSeconds)).ToArray();
             provenanceScope = request.CaptureBoundInputProvenanceVersion == 1 ? new GraphicsBoundInputProvenanceScope() : null;
             using var capturePower = new ReferenceCapturePowerLease();
@@ -285,6 +292,7 @@ internal static class VisualReferenceCapture
                     if (request.YawDegrees != 45) key += $"-Yaw{request.YawDegrees.ToString(System.Globalization.CultureInfo.InvariantCulture)}";
                     if (request.MechanicalSeconds is double poseTime) key += $"-MechanicalT{poseTime.ToString(System.Globalization.CultureInfo.InvariantCulture)}";
                     if (request.InspectionDistanceMeters != 0) key += $"-Inspection{request.InspectionDistanceMeters.ToString(System.Globalization.CultureInfo.InvariantCulture)}";
+                    if (request.WholeMap) key += "-WholeMap";
                     if (request.RunProfile != ReferenceRunProfile.Warm) key += $"-{request.RunProfile}";
                     if (request.CameraPath != ReferenceCameraPath.Fixed) key += $"-{request.CameraPath}";
                     if (uiScenario != UiReferenceScenario.World || uiScale != 1)

@@ -77,6 +77,26 @@ public sealed record RtsCameraSettings
         };
     }
 
+    /// <summary>
+    /// Pitch that belongs to a distance: shallow close to the ground, the initial pitch at tactical distances and
+    /// steep in the overview.
+    /// </summary>
+    public float GetPitchAt(float distance)
+    {
+        if (Overview is not { } overview) return InitialPitchRadians;
+        if (distance < overview.CloseRangeDistance)
+            return Blend(overview.CloseRangeDistance, MinimumDistance, overview.ClosePitchRadians);
+        return distance > overview.StartDistance
+            ? Blend(overview.StartDistance, MaximumDistance, overview.PitchRadians)
+            : InitialPitchRadians;
+
+        float Blend(float from, float to, float end)
+        {
+            float t = from == to ? 1.0f : Math.Clamp(MathF.Log(distance / from) / MathF.Log(to / from), 0.0f, 1.0f);
+            return InitialPitchRadians + (end - InitialPitchRadians) * t * t * (3.0f - 2.0f * t);
+        }
+    }
+
     public void Validate()
     {
         Overview?.Validate();

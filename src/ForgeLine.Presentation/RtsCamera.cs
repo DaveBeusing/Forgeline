@@ -179,7 +179,7 @@ public sealed class RtsCamera
                 deltaSeconds,
                 _settings.MinimumPitchRadians,
                 _settings.MaximumPitchRadians);
-            _pitchOffset = _goalPitch - GetBasePitch(_goalDistance);
+            _pitchOffset = _goalPitch - _settings.GetPitchAt(_goalDistance);
         }
 
         if (input.ZoomSteps != 0.0f)
@@ -502,7 +502,7 @@ public sealed class RtsCamera
         _goalYaw = YawRadians;
         _goalPitch = PitchRadians;
         _goalDistance = Distance;
-        _pitchOffset = PitchRadians - GetBasePitch(Distance);
+        _pitchOffset = PitchRadians - _settings.GetPitchAt(Distance);
         _gliding = false;
         IsFollowing = false;
     }
@@ -703,34 +703,9 @@ public sealed class RtsCamera
         if (_settings.Overview is not null)
         {
             _goalPitch = Math.Clamp(
-                GetBasePitch(_goalDistance) + _pitchOffset,
+                _settings.GetPitchAt(_goalDistance) + _pitchOffset,
                 _settings.MinimumPitchRadians,
                 _settings.MaximumPitchRadians);
-        }
-    }
-
-    // Shallow close to the ground, the initial pitch at tactical distances, steep in the overview.
-    private float GetBasePitch(float distance)
-    {
-        float pitch = _settings.InitialPitchRadians;
-        if (_settings.Overview is not { } overview)
-        {
-            return pitch;
-        }
-
-        if (distance < overview.CloseRangeDistance)
-        {
-            return Blend(overview.CloseRangeDistance, _settings.MinimumDistance, overview.ClosePitchRadians);
-        }
-
-        return distance > overview.StartDistance
-            ? Blend(overview.StartDistance, _settings.MaximumDistance, overview.PitchRadians)
-            : pitch;
-
-        float Blend(float from, float to, float end)
-        {
-            float t = from == to ? 1.0f : Math.Clamp(MathF.Log(distance / from) / MathF.Log(to / from), 0.0f, 1.0f);
-            return pitch + (end - pitch) * t * t * (3.0f - 2.0f * t);
         }
     }
 

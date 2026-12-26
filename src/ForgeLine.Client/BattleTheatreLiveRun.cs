@@ -1,0 +1,173 @@
+using System.Diagnostics;
+using System.Text.Json;
+using ForgeLine.Assets;
+using ForgeLine.Graphics;
+using ForgeLine.Platform;
+using ForgeLine.Platform.Windows;
+using ForgeLine.Presentation;
+
+namespace ForgeLine.Client;
+
+internal sealed record BattleTheatreLiveRequest
+{
+    public required string OutputPath { get; init; }
+    public required string Commit { get; init; }
+    public required string RuntimeRoot { get; init; }
+    public bool Software { get; init; }
+    public int Width { get; init; } = 1920;
+    public int Height { get; init; } = 1080;
+    public RenderQuality Quality { get; init; } = RenderQuality.Medium;
+    /// <summary>Length of the measured battle in match time.</summary>
+    public double Seconds { get; init; } = BattleTheatreTour.Seconds;
+
+    internal void Validate()
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(OutputPath);
+        ArgumentException.ThrowIfNullOrWhiteSpace(RuntimeRoot);
+        if (Commit is not { Length: 40 }) throw new ArgumentException("The live battle requires a complete source commit.");
+        if (Width is < 320 or > 7680 || Height is < 240 or > 4320 || !Enum.IsDefined(Quality)) throw new ArgumentException("Unsupported picture size or quality.");
+        if (!double.IsFinite(Seconds) || Seconds is < 1 or > 600) throw new ArgumentException("The live battle lasts 1 to 600 seconds.");
+    }
+}
+
+/// <summary>
+/// The large battle in motion: both armies attack while the camera takes its tour. Every tick is followed by three
+/// pictures, as in a match with 60 pictures per second. Both run one after the other, so neither disturbs the
+/// timing of the other.
+/// </summary>
+internal static class BattleTheatreLiveRun
+{
+    private const int FramesPerTick = 3, WarmupFrames = 32;
+
+    internal static int Run(string requestPath)
+    {
+        try
+        {
+            BattleTheatreLiveRequest request = JsonSerializer.Deserialize<BattleTheatreLiveRequest>(File.ReadAllText(requestPath), VisualReferenceCapture.JsonOptions)
+                ?? throw new ArgumentException("Empty live battle request.");
+            request.Validate();
+            if (!ClientBuildIdentity.SourceRevision.Equals(request.Commit, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("Requested commit does not match the built client. Rebuild this revision.");
+            if (File.Exists(request.OutputPath)) throw new IOException("An existing measurement is never overwritten.");
+            string report = JsonSerializer.Serialize(Measure(request), VisualReferenceCapture.JsonOptions);
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(request.OutputPath))!);
+            File.WriteAllText(request.OutputPath, report);
+            return 0;
+        }
+        catch (Exception error)
+        {
+            Console.Error.WriteLine($"[battle-theatre:failure] {error.GetType().Name}: {error.Message}");
+            return 1;
+        }
+    }
+
+    private static object Measure(BattleTheatreLiveRequest request)
+    {
+        RuntimeAssetCatalog catalog = RuntimeAssetCatalog.Load(request.RuntimeRoot);
+        using var platform = new WindowsPlatform();
+        using IWindow window = platform.CreateWindow(new("FORGELINE Battle Theatre", request.Width, request.Height));
+        using IGraphicsDevice graphics = GraphicsDeviceFactory.CreateForWindow(window, new()
+        { EnableVSync = false, EnableMemoryDiagnostics = true, ForceSoftwareAdapter = request.Software, AllowSoftwareAdapterFallback = request.Software });
+        graphics.Resize(request.Width, request.Height);
+        graphics.RenderFrame(GraphicsColor.ForgeLineClear);
+        var composition = ClientRenderConfiguration.Resolve(graphics, new RenderQualitySettings { Quality = request.Quality }, request.Width, request.Height,
+            SceneLightingSettings.Default, GraphicsAtmosphereSettings.Default);
+        composition.Apply(graphics);
+        var profile = composition.Profile;
+        var lighting = composition.Lighting;
+
+        using BattleTheatre theatre = BattleTheatreMap.Create(catalog);
+        theatre.Advance();
+        var terrain = theatre.Map.Terrain;
+        using var ground = new TerrainRenderer(graphics, terrain, runtimeAssets: catalog, lighting: lighting, surfaceDetail: profile.TerrainDetail,
+            textureDetail: profile.Textures, residency: profile.TerrainResidency, environment: profile.Environment,
+            presentationProfile: theatre.Map.Profile) { DebugChunksEnabled = false };
+        using var objects = new SimpleInstanceRenderer(graphics, catalog, lighting: lighting, lodDiameterScale: profile.LodDiameterScale,
+            textureDetail: profile.Textures, vegetationMotion: profile.VegetationMotion, environment: profile.Environment, vegetation: profile.Vegetation);
+        using var particles = new ParticleVfxRenderer(graphics, catalog, profile.Particles, lighting, terrain, ground.PresentationProfile);
+        var lights = new LocalLightRenderer(graphics, lighting);
+        var world = new RenderWorld();
+        RtsCameraSettings cameraSettings = BattleTheatreTour.CreateCameraSettings(theatre.Fronts[0], terrain.WorldBounds, RtsReferenceZoom.CloseTactical, wholeMap: false);
+        var camera = new RtsCamera(cameraSettings);
+        RtsCameraState start = camera.CaptureState();
+        int width = Scaled(request.Width), height = Scaled(request.Height);
+
+        world.Update(theatre.Snapshots);
+        for (int i = 0; i < WarmupFrames; i++) Frame(1, 0);
+        graphics.WaitForIdle();
+
+        int ticks = (int)Math.Round(request.Seconds * theatre.TicksPerSecond), unitsAtStart = theatre.CountUnits();
+        var tick = new List<double>(ticks); var extraction = new List<double>(ticks); var tickBytes = new List<double>(ticks);
+        var frame = new List<double>(ticks * FramesPerTick); var frameBytes = new List<double>(ticks * FramesPerTick); var gpu = new List<double>(ticks * FramesPerTick);
+        ulong lastFence = graphics.Diagnostics.Frame?.GpuSubmissionFence ?? 0;
+        int[] collections = [GC.CollectionCount(0), GC.CollectionCount(1), GC.CollectionCount(2)];
+        double delta = 1.0 / (theatre.TicksPerSecond * FramesPerTick);
+        theatre.StartFighting();
+        for (int i = 0; i < ticks; i++)
+        {
+            // Systems also allocate on the threads of the job scheduler, so ticks count the whole process.
+            long before = GC.GetTotalAllocatedBytes(precise: true);
+            tick.Add(theatre.Advance().TotalMilliseconds);
+            tickBytes.Add(GC.GetTotalAllocatedBytes(precise: true) - before);
+            extraction.Add(theatre.LastExtraction.TotalMilliseconds);
+            for (int f = 1; f <= FramesPerTick; f++)
+            {
+                if (!platform.PumpEvents()) throw new OperationCanceledException("The window was closed.");
+                double seconds = (i * FramesPerTick + f) * delta;
+                camera.ApplyState(BattleTheatreTour.PoseAt(theatre.Fronts, cameraSettings, start, seconds));
+                long allocated = GC.GetAllocatedBytesForCurrentThread(), begin = Stopwatch.GetTimestamp();
+                if (f == 1) world.Update(theatre.Snapshots);
+                Frame(f / (float)FramesPerTick, delta);
+                frame.Add(Stopwatch.GetElapsedTime(begin).TotalMilliseconds);
+                frameBytes.Add(GC.GetAllocatedBytesForCurrentThread() - allocated);
+                Observe();
+            }
+        }
+        graphics.WaitForIdle();
+        Observe();
+        var diagnostics = graphics.Diagnostics;
+        if (diagnostics.Resources.TextureBindingFailureCount != 0 || diagnostics.Health.SubmissionFaultCount != 0 || diagnostics.Debug.Enabled && diagnostics.Debug.ErrorCount != 0)
+            throw new InvalidOperationException("The live battle was drawn with failed bindings or submissions.");
+        return new
+        {
+            schemaVersion = 1, commit = request.Commit, adapter = diagnostics.Device, request.Software, request.Width, request.Height, request.Quality,
+            matchSeconds = request.Seconds, ticks, framesPerTick = FramesPerTick, units = new { start = unitsAtStart, end = theatre.CountUnits() },
+            tickMilliseconds = Distribution(tick), extractionMilliseconds = Distribution(extraction),
+            frameMilliseconds = Distribution(frame), gpuMilliseconds = Distribution(gpu),
+            allocatedBytes = new { perTickWithExtraction = Distribution(tickBytes), perFrame = Distribution(frameBytes) },
+            collections = new { gen0 = GC.CollectionCount(0) - collections[0], gen1 = GC.CollectionCount(1) - collections[1], gen2 = GC.CollectionCount(2) - collections[2] },
+            peakWorkingSetBytes = Process.GetCurrentProcess().PeakWorkingSet64
+        };
+
+        int Scaled(int size) => Math.Max(1, (int)Math.Ceiling(size * (double)profile.ResolutionScale));
+
+        void Observe()
+        {
+            var latest = graphics.Diagnostics;
+            if (latest.Frame is not { } completed || completed.GpuSubmissionFence <= lastFence) return;
+            lastFence = completed.GpuSubmissionFence;
+            if (latest.GpuFrameMilliseconds is { } milliseconds) gpu.Add(milliseconds);
+        }
+
+        void Frame(float alpha, double elapsed)
+        {
+            GraphicsDirectionalShadowFrame? shadow = profile.Shadows.Enabled ? DirectionalShadowProjection.Create(camera.CaptureState(), lighting, profile.Shadows) : null;
+            double visualSeconds = (theatre.CurrentTick + alpha) / theatre.TicksPerSecond;
+            particles.Prepare(world, camera, width, height, elapsed);
+            ground.Prepare(camera, width, height, shadow);
+            objects.Prepare(camera, world, new(width, height, alpha, shadow, profile.Shadows.MaximumCasters, visualSeconds, true), particles);
+            graphics.RenderFrame(GraphicsColor.ForgeLineClear, context =>
+            {
+                var passes = new ClientWorldPassRecorder(ground, objects, particles, lights, world, camera, alpha, visualSeconds);
+                ClientWorldPassSequence.Record(context,
+                    composition.Atmosphere.Enabled ? SceneAtmosphereSettings.CreateView(camera, context.Width, context.Height) : null,
+                    shadow, profile.Shadows, ref passes);
+                context.BeginPass(GraphicsFramePass.Overlay);
+            });
+            objects.Submit();
+            objects.Retire();
+        }
+    }
+
+    private static object Distribution(List<double> values) => VisualReferenceCapture.Distribution([.. values]);
+}

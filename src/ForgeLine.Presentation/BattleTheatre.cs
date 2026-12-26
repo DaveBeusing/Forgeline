@@ -94,6 +94,10 @@ public sealed class BattleTheatre : IDisposable
 
     public TimeSpan LastExtraction => _extractor.Last;
 
+    public ulong CurrentTick => Match.Simulation.CurrentTick.Value;
+
+    public double TicksPerSecond => Match.Simulation.Clock.TicksPerSecond;
+
     internal MatchRuntime Match { get; }
 
     /// <summary>Both sides advance on every front and fire at will.</summary>
