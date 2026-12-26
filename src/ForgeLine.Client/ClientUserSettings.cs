@@ -84,6 +84,10 @@ internal sealed record ClientUserSettings
     [JsonIgnore]
     public bool StartInOverview { get; init; }
 
+    /// <summary>Lets the camera zoom out and in again by itself, to measure the whole zoom range.</summary>
+    [JsonIgnore]
+    public bool ZoomSweep { get; init; }
+
     /// <summary>Moves stored earlier daylight defaults to the current ones and keeps values the player changed.</summary>
     internal ClientUserSettings WithCurrentDaylightDefaults() => this with
     {
@@ -174,7 +178,8 @@ internal sealed record ClientUserSettings
         AxisAlignedBounds map)
     {
         RtsCameraSettings settings = CreateCameraSettings(initialTarget).WithOverviewOf(map);
-        return StartInOverview ? settings with { InitialDistance = settings.MaximumDistance } : settings;
+        return StartInOverview ? settings with { InitialDistance = settings.MaximumDistance } :
+            ZoomSweep ? settings with { InitialDistance = settings.MinimumDistance } : settings;
     }
 
     public RtsCameraSettings CreateCameraSettings(

@@ -174,8 +174,9 @@ internal static class VisualReferenceCapture
             outputCreated = true;
             string runtimeFingerprint = RuntimeFingerprint(request.RuntimeRoot);
             var catalog = ReferenceRuntimeSeal.Load(request.RuntimeRoot, out object runtimeSeal);
-            var terrain = CentralDivideTerrainFactory.Create(CentralDivideBattlefield.Create());
-            var fixtures = request.Scenes.Select(x => VisualReferenceScene.Create(x, terrain, runtimeAssets: catalog, mechanicalSeconds: request.MechanicalSeconds)).ToArray();
+            var reviewTerrain = CentralDivideTerrainFactory.Create(CentralDivideBattlefield.Create());
+            var fixtures = request.Scenes.Select(x => MapReferenceScene.Contains(x) ? MapReferenceScene.Create(x, catalog) :
+                VisualReferenceScene.Create(x, reviewTerrain, runtimeAssets: catalog, mechanicalSeconds: request.MechanicalSeconds)).ToArray();
             provenanceScope = request.CaptureBoundInputProvenanceVersion == 1 ? new GraphicsBoundInputProvenanceScope() : null;
             using var capturePower = new ReferenceCapturePowerLease();
             try
@@ -230,6 +231,7 @@ internal static class VisualReferenceCapture
                     long setupAllocationStart = GC.GetAllocatedBytesForCurrentThread();
                     var beforeSetup = graphics.Diagnostics;
                     uint resolvedRasterDpi = request.RasterDpi != 0 ? request.RasterDpi : display.Height == 2160 ? 192u : display.Height == 1440 ? 144u : 96u;
+                    var terrain = fixture.Map?.Terrain ?? reviewTerrain;
                     ReferenceFixtureRecipe? sharedFixture = uiScenario == UiReferenceScenario.World
                         ? new(fixture, terrain, catalog, request, display, quality, zoom, resolvedRasterDpi, uiScale, runtimeFingerprint) : null;
                     var terrainProfile = sharedFixture?.TerrainProfile ?? fixture.ResolveTerrainProfile(TerrainPresentationProfile.CreateCentralDivide(catalog));
@@ -242,6 +244,8 @@ internal static class VisualReferenceCapture
                     using var meshes = new SimpleInstanceRenderer(graphics, catalog, lighting: lighting,
                         lodDiameterScale: profile.LodDiameterScale, textureDetail: profile.Textures, vegetationMotion: profile.VegetationMotion,
                         environment: profile.Environment, vegetation: profile.Vegetation);
+                    // A picture is complete at once; the budgets that spread decoration over many frames do not apply.
+                    if (fixture.Map is not null) meshes.DecorationSettings = new() { MaximumResidentChunks = 256, MaximumAdmissionsPerPrepare = 256 };
                     try
                     {
                     if (sharedFixture is not null) meshes.EnableContentEvidence();
@@ -324,7 +328,7 @@ internal static class VisualReferenceCapture
                         Guidance = new EarlyGameGuidanceController().Update(snapshot, true, layout: GameplayHudLayout.Create(display.Width, display.Height, rasterDpi, uiScale)),
                         Onboarding = OnboardingPresentation.Resolve(GameplayHudLayout.Create(display.Width, display.Height, rasterDpi, uiScale),
                             UiReferenceStates.OnboardingCollapse(uiScenario), detailed: true)
-                    } : default;
+                    } : default(PreAlphaUxView) with { Placement = fixture.Overlay?.Placement ?? default };
                     var hover = uiScenario == UiReferenceScenario.GameplayTooltip ? new HoverTooltipView(snapshot.SessionId, default, default,
                         new(display.Width * .65f, display.Height * .6f), true, display.Width, display.Height,
                         GameplayHudLayout.Create(display.Width, display.Height, rasterDpi, uiScale).Scale,
@@ -371,7 +375,8 @@ internal static class VisualReferenceCapture
                             composition.Atmosphere.Enabled ? SceneAtmosphereSettings.CreateView(camera, context.Width, context.Height) : null,
                             profile.Shadows.Enabled ? DirectionalShadowProjection.Create(camera.CaptureState(), lighting, profile.Shadows) : null,
                             profile.Shadows, ref worldPasses);
-                        selection.Render(context, camera, indicators);
+                        if (fixture.Overlay is null) selection.Render(context, camera, indicators);
+                        else selection.Render(context, camera, indicators, RtsUiLayout.ScaleForDpi(rasterDpi) * uiScale);
                         if (panel.Ring.UsesRing)
                         {
                             var ringLayout=GameplayHudLayout.Create(context.Width,context.Height,rasterDpi,uiScale);
@@ -385,7 +390,7 @@ internal static class VisualReferenceCapture
                                 GameplayHudLayout.Create(context.Width,context.Height,rasterDpi,uiScale).Scale,
                                 SelectionStatus:true,SelectionRevision:ring.SelectionRevision,MenuRevision:ring.Revision);
                         hud.Render(context, camera, snapshot, terrain.WorldBounds, information, panel, targeting,
-                            FormationTemplate.Compact, groups, captureUx, rasterDpi, uiScale,
+                            FormationTemplate.Compact, groups, captureUx, rasterDpi, uiScale, fixture.Overlay?.Draw,
                             hoverTooltip: hover,
                             runtimeMetrics: new RuntimeMetricsView(60, 20, RuntimeSimulationState.Running),
                             showRuntimeMetrics: false, operations: operations);

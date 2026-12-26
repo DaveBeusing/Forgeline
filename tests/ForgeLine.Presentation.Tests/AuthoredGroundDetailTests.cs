@@ -22,7 +22,7 @@ public sealed class AuthoredGroundDetailTests
 
         Assert.Equal(terrain.Chunks.Count, detail.ChunkCount);
         Assert.InRange(detail.InstanceCount, terrain.Chunks.Count * 200, terrain.Chunks.Count * 1500);
-        var materials = TerrainPresentationProfile.CreateCentralDivide();
+        var materials = AuthoredGroundDetail.CreateTerrainProfile(map);
         var nodes = map.RoadNodes.ToDictionary(n => n.Key, n => new Vector2(n.Position.X, n.Position.Z));
         var roads = map.RoadEdges.Select(e => (nodes[e.SourceNodeKey], nodes[e.DestinationNodeKey])).ToArray();
         var classes = new HashSet<ScatterClassification>();
@@ -48,6 +48,32 @@ public sealed class AuthoredGroundDetailTests
             }
         }
         Assert.Equal([ScatterClassification.Shrub, ScatterClassification.Grass, ScatterClassification.Rock], classes.Order());
+    }
+
+    [Fact]
+    public void EveryMapWearsTheGroundOfItsOwnRoads()
+    {
+        Vector3[] centralDivideOnly = [new(1536, 0, 920), new(1610, 0, 1690), new(650, 0, 520), new(460, 0, 1220)];
+        var basin = AuthoredGroundDetail.CreateTerrainProfile(SplitBasinBattlefield.Create());
+        var weights = new float[TerrainPresentationProfile.MaterialSlotCount];
+        foreach (Vector3 point in centralDivideOnly)
+        {
+            basin.CalculateMaterialWeights(point, Vector3.UnitY, weights);
+            Assert.Equal(0, weights[(int)TerrainMaterialSlot.IndustrialGround] + weights[(int)TerrainMaterialSlot.Concrete] +
+                weights[(int)TerrainMaterialSlot.Scorched] + weights[(int)TerrainMaterialSlot.Gravel]);
+        }
+        Assert.True(Dirt(new(620, 0, 1024)) > Dirt(new(620, 0, 1110)) + .2f);
+
+        // Central Divide keeps its hand-placed yards.
+        AuthoredGroundDetail.CreateTerrainProfile(CentralDivideBattlefield.Create())
+            .CalculateMaterialWeights(centralDivideOnly[0], Vector3.UnitY, weights);
+        Assert.True(weights[(int)TerrainMaterialSlot.Concrete] > .8f);
+
+        float Dirt(Vector3 point)
+        {
+            basin.CalculateMaterialWeights(point, Vector3.UnitY, weights);
+            return weights[(int)TerrainMaterialSlot.Dirt];
+        }
     }
 
     [Fact]

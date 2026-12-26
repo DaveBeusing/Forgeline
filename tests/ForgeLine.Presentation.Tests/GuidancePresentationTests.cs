@@ -155,6 +155,26 @@ public sealed class GuidancePresentationTests
     }
 
     [Fact]
+    public void GameplayLabelsLeaveTheNotificationsReadable()
+    {
+        using var device = new RecordingDevice();
+        using var renderer = new RtsInformationOverlayRenderer(device);
+        var snapshot = VisualReferenceScene.Create(VisualReferenceSceneKind.ConveyorModules,
+            CentralDivideTerrainFactory.Create(CentralDivideBattlefield.Create())).Snapshot;
+        var viewport = new RecordingContext { Width = 1600, Height = 900 };
+        var camera = SameTypeSelectionTests.Camera();
+        var card = ActionableAlertLayout.Resolve(snapshot, GameplayHudLayout.Create(1600, 900, 96)).PaintedBounds;
+        Assert.False(card.IsEmpty);
+        Vector3 behind = Enumerable.Range(0, 400 * 400).Select(index => new Vector3(index % 400 - 200, 0, index / 400 - 200))
+            .First(point => camera.WorldToScreen(point, 1600, 900) is { IsVisible: true } screen && card.Contains(screen.Position));
+        var draw = new DebugDraw { Enabled = true };
+        draw.Label(behind, "IN / OUT", Vector4.One);
+        renderer.Render(viewport, camera, snapshot, default, RtsInformationLayerView.Empty,
+            CombatGroupOverviewView.Empty, 96, gameplayOverlay: draw);
+        Assert.Equal(0, renderer.LastWorldLabels);
+    }
+
+    [Fact]
     public void PointerDoesNotDrawAnAdditionalMouseCursor()
     {
         using var device = new RecordingDevice();

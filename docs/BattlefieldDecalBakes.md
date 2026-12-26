@@ -224,7 +224,8 @@ Physical performance acceptance remains open despite the two passing stress
 cohorts. See [GPU observations](evidence/battlefield-decals/gpu-observations.json)
 and [native inventory](evidence/battlefield-decals/decal-native-inventory.json).
 
-The current ordered alpha-coverage renderer remains visible in close images.
+The ordered alpha-coverage renderer remained visible in close images. Since version
+0.1.579 decals blend smoothly instead.
 Human review must still judge edge softness, oil/soot/crack differentiation,
 wet response, distant readability and temporal aliasing. Still-image repeatability
 and a moving-camera workload do not approve those visual properties. The Sweep

@@ -7,6 +7,11 @@
     <ApplicationIcon>../../assets/source/branding/forgeline/application/forgeline.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
+    <!-- The runtime starts with quick, slow code and normally waits until nothing new was compiled for 100 ms before it
+         optimizes. A match compiles new code all the time in its first seconds, so it stuttered there. -->
+    <RuntimeHostConfigurationOption Include="System.Runtime.TieredCompilation.CallCountingDelayMs" Value="0" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="Vortice.MediaFoundation" />
     <Content Include="../../assets/source/branding/undefined_behavior/splash/studio-intro.mp4" Link="assets/runtime/branding/studio-intro.mp4" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="../../assets/source/branding/undefined_behavior/splash/studio-intro.wav" Link="assets/runtime/branding/studio-intro.wav" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

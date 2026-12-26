@@ -7,6 +7,8 @@ using ForgeLine.Core;
 using ForgeLine.Economy;
 using ForgeLine.Ecs;
 using ForgeLine.Game;
+using ForgeLine.Input;
+using ForgeLine.Platform;
 using ForgeLine.Simulation;
 using ForgeLine.World;
 
@@ -25,6 +27,9 @@ internal static class ConveyorReferenceScene
     // The flattest open ground of the western build area.
     internal static readonly Vector3 Yard = new(420, 0, 1724);
     
+    // Ground of a forward operating base that is too steep for a level belt piece.
+    internal static readonly Vector3 Slope = new(1342, 0, 838);
+
     // The start road leaves the western base along this line.
     internal static readonly Vector3 TrafficTarget = new(600, 0, 1536);
 
@@ -39,11 +44,13 @@ internal static class ConveyorReferenceScene
         ConveyorOwnedPiece[] Pieces);
 
     internal static bool Contains(VisualReferenceSceneKind kind) =>
-        kind is >= VisualReferenceSceneKind.ConveyorModules and <= VisualReferenceSceneKind.ConveyorTrafficTank;
+        kind is >= VisualReferenceSceneKind.ConveyorModules and <= VisualReferenceSceneKind.ConveyorBrownout;
 
     internal static VisualReferenceScene Create(VisualReferenceSceneKind kind, RuntimeAssetCatalog? assets)
     {
-        if (kind >= VisualReferenceSceneKind.ConveyorTrafficCargoTruck)
+        if (kind is >= VisualReferenceSceneKind.ConveyorPreviewRoad and <= VisualReferenceSceneKind.ConveyorOverlay)
+            return CreateInteraction(kind, assets);
+        if (kind is >= VisualReferenceSceneKind.ConveyorTrafficCargoTruck and <= VisualReferenceSceneKind.ConveyorTrafficTank)
         {
             Drive drive = DriveUnder(kind switch
             {
@@ -56,8 +63,63 @@ internal static class ConveyorReferenceScene
 
         using var yard = new Session(assets);
         if (kind == VisualReferenceSceneKind.ConveyorModules) BuildGallery(yard);
-        else BuildStates(yard, powered: kind == VisualReferenceSceneKind.ConveyorStates);
+        else BuildStates(yard, powered: kind != VisualReferenceSceneKind.ConveyorUnpowered);
+        if (kind == VisualReferenceSceneKind.ConveyorBrownout) { yard.LimitPower(.5); yard.Run(40); }
         return Scene(kind, Yard, yard.Capture(), Array.Empty<WorldTransform>());
+    }
+
+    /// <summary>
+    /// A player at the controls: the pointer and the clicks go through the normal conveyor tool, and the
+    /// running match answers whether the place is free.
+    /// </summary>
+    private static VisualReferenceScene CreateInteraction(VisualReferenceSceneKind kind, RuntimeAssetCatalog? assets)
+    {
+        using var yard = new Session(assets);
+        var draw = new DebugDraw { Enabled = true };
+        if (kind == VisualReferenceSceneKind.ConveyorOverlay)
+        {
+            BuildStates(yard, powered: true);
+            yard.Interaction.SetStrategicOverlay(StrategicOverlayMode.Conveyors);
+            yard.Run(1);
+            return Scene(kind, Yard, yard.Capture(), []) with { Overlay = new(draw, default, StrategicOverlayMode.Conveyors) };
+        }
+
+        yard.Build(BuildingIds.PowerPlant, Yard - Vector3.UnitX * 56);
+        Vector3 target;
+        var tool = new RtsConveyorConstructionController();
+        PresentationSnapshot snapshot;
+        if (kind == VisualReferenceSceneKind.ConveyorPreviewRoad)
+        {
+            // Two depots on both sides of the start road, connected with two clicks.
+            target = TrafficTarget;
+            EntityId source = yard.Build(BuildingIds.StorageDepot, target - Vector3.UnitZ * 27, BuildingOrientation.East);
+            EntityId destination = yard.Build(BuildingIds.StorageDepot, target + Vector3.UnitZ * 27, BuildingOrientation.East);
+            tool.Begin(ConveyorModule.Route);
+            Vector3 output = yard.Capture().Conveyors!.Ports.Where(port => port.Building == source && !port.Input)
+                .MinBy(port => Vector3.Distance(port.Position, target)).Position;
+            Vector3 input = yard.Capture().Conveyors!.Ports.Where(port => port.Building == destination && port.Input)
+                .MinBy(port => Vector3.Distance(port.Position, target)).Position;
+            yard.Point(tool, target, output, click: true);
+            snapshot = yard.Point(tool, target, input);
+        }
+        else if (kind == VisualReferenceSceneKind.ConveyorPreviewSlope)
+        {
+            target = Slope;
+            tool.Begin(ConveyorModule.Standard);
+            snapshot = yard.Point(tool, target, yard.Ground(target));
+        }
+        else
+        {
+            // Over the running belt between two depots.
+            target = Yard;
+            BuildLine(yard, Yard, BuildingOrientation.North, reach: 23, free: double.MaxValue);
+            tool.Begin(ConveyorModule.Standard);
+            snapshot = yard.Point(tool, target, yard.Ground(target));
+        }
+
+        tool.Draw(draw);
+        ConveyorNetworkOverlay.Draw(draw, snapshot, [], default, showAllPorts: true);
+        return Scene(kind, target, snapshot, []) with { Overlay = new(draw, tool.Context(snapshot), StrategicOverlayMode.None) };
     }
 
     /// <summary>Every buildable module once, plus an end cap and a raised crossing over a running lane.</summary>
@@ -197,11 +259,64 @@ internal static class ConveyorReferenceScene
             var gateway = new PlayerCommandGateway(Match.Simulation, Match.Services.BuildingCommands,
                 Match.BattlefieldRuntime.MatchStateEntity);
             Match.Simulation.RegisterTickObserver(new PresentationExtractor(_snapshots,
-                new PresentationExtractionContext(Match, Player, new PresentationInteractionState(), gateway),
+                new PresentationExtractionContext(Match, Player, Interaction, gateway),
                 runtimeAssets: assets));
         }
 
         internal MatchRuntime Match { get; }
+
+        internal PresentationInteractionState Interaction { get; } = new();
+
+        /// <summary>
+        /// Moves the pointer onto a place, seen by the reference camera, and lets the match answer. The tool
+        /// keeps the answer that belongs to the returned snapshot.
+        /// </summary>
+        internal PresentationSnapshot Point(RtsConveyorConstructionController tool, Vector3 cameraTarget, Vector3 place, bool click = false)
+        {
+            const int Width = RtsVisualReference.Width, Height = RtsVisualReference.Height;
+            var camera = new RtsCamera(RtsVisualReference.CreateCameraSettings(Ground(cameraTarget), RtsReferenceZoom.CloseTactical));
+            camera.AttachTerrain(Match.Terrain);
+            Vector2 screen = camera.WorldToScreen(place, Width, Height).Position;
+            int x = (int)MathF.Round(screen.X), y = (int)MathF.Round(screen.Y);
+            Update(click: false);
+            Run(1);
+            Update(click: false);
+            if (click) Update(click: true);
+            return Capture();
+
+            void Update(bool click)
+            {
+                var input = new InputState();
+                input.BeginFrame();
+                input.Apply(PlatformInputEvent.PointerMoved(x, y));
+                if (click)
+                    input.Apply(PlatformInputEvent.MouseButtonChanged(PlatformInputEventKind.MouseButtonDown, PlatformMouseButton.Left, x, y));
+                tool.Update(input, camera, Match.Terrain, Capture(), Interaction, Player, Width, Height, captured: false, scale: 1);
+            }
+        }
+
+        /// <summary>
+        /// Weakens the generators of the network that feeds the belts until the industry on it receives the
+        /// given share of its demand.
+        /// </summary>
+        internal void LimitPower(double share)
+        {
+            EntityRegistry entities = Match.Simulation.Entities;
+            PowerNetworkId network = entities.GetComponent<PowerNetworkMembership>(
+                Pieces().First(piece => entities.HasComponent<PowerConsumer>(piece.Entity)).Entity).NetworkId;
+            double supply = 0;
+            foreach (EntityId consumer in entities.Query<PowerConsumer, PowerNetworkMembership>())
+            {
+                PowerConsumer row = entities.GetComponent<PowerConsumer>(consumer);
+                if (entities.GetComponent<PowerNetworkMembership>(consumer).NetworkId == network && row.Enabled)
+                    supply += row.Priority == PowerPriority.Critical ? row.Demand : row.Demand * share;
+            }
+            var generators = new List<EntityId>();
+            foreach (EntityId generator in entities.Query<PowerGenerator, PowerNetworkMembership>())
+                if (entities.GetComponent<PowerNetworkMembership>(generator).NetworkId == network) generators.Add(generator);
+            foreach (EntityId generator in generators)
+                entities.SetComponent(generator, new PowerGenerator(supply / generators.Count));
+        }
 
         internal void Run(ulong ticks) => Match.Simulation.RunTicks(ticks);
 

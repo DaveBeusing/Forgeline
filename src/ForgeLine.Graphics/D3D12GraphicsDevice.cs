@@ -548,6 +548,14 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
                 if (description.DepthTest == GraphicsDepthTest.HiddenReadOnly) depth.DepthFunc = ComparisonFunction.Greater;
                 pipelineStateDescription.DepthStencilState = depth;
             }
+            if (description.MarksSurface)
+            {
+                // The alpha of the surface tells the final output transform how to treat the pixel.
+                var blend = BlendDescription.NonPremultiplied;
+                blend.RenderTarget[0].SourceBlendAlpha = Blend.Zero;
+                blend.RenderTarget[0].DestinationBlendAlpha = Blend.One;
+                pipelineStateDescription.BlendState = blend;
+            }
             if (description.SceneDepthReceiver)
             {
                 // A blended scene pixel must not retain the negative clear/debug

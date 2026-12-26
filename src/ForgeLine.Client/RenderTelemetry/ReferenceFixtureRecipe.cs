@@ -72,9 +72,10 @@ internal sealed class ReferenceFixtureRecipe
         (Snapshot, Panel) = UiReferenceStates.Hud(fixture.Snapshot, UiReferenceScenario.World, display.Width, display.Height, rasterDpi, uiScale);
         SnapshotFingerprint = ReferenceSnapshotHistory.Fingerprint(fixture.Fingerprint, fixture.PreviousSnapshot);
         VisualSeconds = fixture.Snapshot.Tick.Value * fixture.Snapshot.TickDuration.TotalSeconds;
-        var selected = fixture.Snapshot.Instances.ToArray().Where(x => x.Selectable.IsSelectable).Take(3).Select(x => x.Entity).ToArray();
-        Information = RtsInformationLayerView.Empty with { SelectedEntities = selected, PointerPosition = new(display.Width * .5f, display.Height * .5f) };
-        Indicators = new DebugDraw { Enabled = true };
+        var selected = fixture.Overlay is not null ? [] : fixture.Snapshot.Instances.ToArray().Where(x => x.Selectable.IsSelectable).Take(3).Select(x => x.Entity).ToArray();
+        Information = RtsInformationLayerView.Empty with { SelectedEntities = selected, PointerPosition = new(display.Width * .5f, display.Height * .5f),
+            OverlayMode = fixture.Overlay?.Mode ?? StrategicOverlayMode.None };
+        Indicators = fixture.Overlay?.Draw ?? new DebugDraw { Enabled = true };
         foreach (var instance in fixture.Snapshot.Instances.ToArray().Where(x => selected.Contains(x.Entity)))
         {
             if (fixture.Kind is VisualReferenceSceneKind.CommandCoreProduction or VisualReferenceSceneKind.InfantryRifleProduction or VisualReferenceSceneKind.InfantryEngineerProduction or VisualReferenceSceneKind.InfantryRepeated or VisualReferenceSceneKind.InfantryBattleProduction)

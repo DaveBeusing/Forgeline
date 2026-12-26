@@ -73,6 +73,8 @@ internal static class StrategicLogisticsCapacityCapture
             var p = instance.Transform.Position;
             if (!float.IsFinite(p.X) || !float.IsFinite(p.Y) || !float.IsFinite(p.Z)) continue;
             if (positions.Count == StrategicLogisticsCapacitySnapshot.MaximumScanned) { limited = true; break; }
+            // The line runs along the belt, not through its feet.
+            if (entities.TryGetComponent(instance.Entity, out ConveyorPiece piece)) p.Y = piece.Placement.Bounds.Maximum.Y;
             positions[instance.Entity] = p;
         }
         var queues = new PriorityQueue<StrategicLogisticsCapacityItem, (int, int)>[3];

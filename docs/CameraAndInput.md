@@ -77,9 +77,9 @@ The gameplay client uses the perspective reference from `RtsVisualReference`:
 from the horizontal), 45 degrees vertical field of view, and zero roll.
 Camera-to-target distances are 120 m for close tactical, 420 m for normal gameplay,
 and 1,000 m for strategic review. New matches start at the 120 m close tactical bookmark. Interactive zoom starts at 20 m and ends where the complete map is on screen; see [Whole-map overview](#whole-map-overview).
-`--reference-zoom CloseTactical|NormalGameplay|Strategic|Overview` selects a launch bookmark
+`--reference-zoom CloseTactical|NormalGameplay|Strategic|Overview|Sweep` selects a launch bookmark
 without persisting a user preference. `Overview` starts with the complete map on screen, so that the overview can be
-measured like the other bookmarks with `--visual-qualification-output`. Authoring uses 2560 x 1440 at 100% render/UI
+measured like the other bookmarks with `--visual-qualification-output`. `Sweep` starts at 20 m and turns the wheel by itself, out to the complete map and back in about five seconds each way, until the client closes. Authoring uses 2560 x 1440 at 100% render/UI
 scale; compatibility review includes 1920 x 1080, 3840 x 2160, and 3440 x 1440.
 The reusable `RtsCameraSettings` defaults remain available to isolated tools;
 the game client explicitly uses the reference configuration.
@@ -267,13 +267,34 @@ Measured with version 0.1.574 on Central Divide at 1920×1080, Medium, on an NVI
 | Strategic, 1,000 m | 16.67 / 16.84 / 22.38 | 2.27 / 3.59 | 1.35 / 1.62 |
 | Overview, complete map | 16.67 / 16.83 / 22.43 | 3.01 / 4.62 | 1.13 / 1.37 |
 
-The display limit of 60 Hz sets the frame time in both views. The overview needs about 0.7 ms more CPU time and 0.2 ms less GPU time. About one frame in a hundred takes 22 ms in both views; the cause is not known. Zooming from 20 m to the overview in one go was not measured.
+The display limit of 60 Hz sets the frame time in both views. The overview needs about 0.7 ms more CPU time and 0.2 ms less GPU time. About one frame in a hundred takes 22 ms in both views; the cause is not known.
+
+Zooming through the whole range was measured with version 0.1.579 in a live match (`--reference-zoom Sweep`, 1,800 frames in 31 seconds, same machine and settings):
+
+| Map | Frame p50 / p95 / p99 | GPU p50 / p95 / max | Frames above 33 ms after the first 4 s |
+| --- | --- | --- | --- |
+| Central Divide | 16.67 / 18.54 / 33.55 | 0.83 / 1.04 / 1.45 | 1 (36 ms, waiting for the display) |
+| Split Basin | 16.67 / 21.87 / 36.50 | 1.13 / 1.24 / 4.49 | 0 |
+
+In the first four seconds of a match single frames took up to 234 ms in these runs, with and without zooming. The .NET runtime was still running the quick first version of the code, because it waits for a quiet moment before it optimizes. The client now lets it optimize at once (`CallCountingDelayMs` in `ForgeLine.Client.csproj`).
+
+The same live match before and after that change, same machine, one run each, frames after the 64 warmup frames:
+
+| Run | Longest frame | Frames above 33 ms | Frame p99 |
+| --- | --- | --- | --- |
+| Central Divide, sweep, 1,200 frames | 234 → 36 ms | 18 → 1 | 38.6 → 22.6 ms |
+| Split Basin, sweep, 1,200 frames | 88 → 60 ms | 26 → 5 | 39.2 → 23.0 ms |
+| Split Basin, start in the overview, 512 frames | 82 → 34 ms | 22 → 1 | 54.6 → 22.6 ms |
+
+One frame during the warmup right at the start still takes 0.4 to 0.7 seconds; its cause is not established.
 
 ### Infantry markers
 
-A soldier is only a few pixels high at normal playing distance. Rifle squads and combat engineers therefore carry a small marker (16 px) with their role icon. It fades in between 90 m and 160 m, stays through the tactical range and gives way to the overview symbols between 1,000 m and 1,300 m. Vehicles have none.
+Both sides drive the same vehicles, so **every enemy unit in sight carries a marker** (16 px) with its role icon and a full frame in the enemy color, from the closest view up to the overview. An own vehicle has none. [Example](evidence/unit-contrast/clear-day.jpg), close and at normal distance.
 
-Own squads have an underline and enemy squads a full frame, in the colors of the chosen team palette; selected squads use the selection color. Squads that stand on the same spot of the screen share one marker, at most 256 are drawn, and enemies appear only while they are identified and in sight. The Unit Highlights setting applies: "Selected only" marks selected squads and "Off" none.
+A soldier is only a few pixels high at normal playing distance. Rifle squads and combat engineers on the own side therefore carry the same marker with an underline instead of a frame. It fades in between 90 m and 160 m, stays through the tactical range and gives way to the overview symbols between 1,000 m and 1,300 m.
+
+Own squads have an underline and enemy squads a full frame, in the colors of the chosen team palette; selected squads use the selection color. Squads that stand on the same spot of the screen share one marker. An enemy that would share one with its neighbor keeps a small red dot of its own, so that it never looks like an own vehicle. At most 256 markers are drawn, and enemies appear only while they are identified and in sight. The Unit Highlights setting applies: "Selected only" marks selected squads and "Off" none.
 
 ### Overview symbols
 

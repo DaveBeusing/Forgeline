@@ -10,6 +10,9 @@ internal static class Program
     /// <summary>Launch zoom that shows the complete map. Its distance depends on the map size.</summary>
     internal const string OverviewZoom = "Overview";
 
+    /// <summary>Launch zoom that keeps moving between the closest view and the complete map.</summary>
+    internal const string SweepZoom = "Sweep";
+
     [STAThread]
     public static int Main(string[] args)
     {
@@ -149,9 +152,10 @@ internal static class Program
             {
                 if (index + 1 >= args.Length ||
                     !string.Equals(args[++index], OverviewZoom, StringComparison.OrdinalIgnoreCase) &&
+                    !string.Equals(args[index], SweepZoom, StringComparison.OrdinalIgnoreCase) &&
                     (!Enum.TryParse(args[index], true, out RtsReferenceZoom zoom) || !Enum.IsDefined(zoom)))
                 {
-                    Console.Error.WriteLine("--reference-zoom requires CloseTactical, NormalGameplay, Strategic or Overview.");
+                    Console.Error.WriteLine("--reference-zoom requires CloseTactical, NormalGameplay, Strategic, Overview or Sweep.");
                     return false;
                 }
                 continue;
@@ -259,7 +263,7 @@ internal static class Program
             "[--visual-qualification-output <report.json>] " +
             "[--settings-root <directory>] [--scenario <central-divide|split-basin>] [--skip-splash] " +
             "[--startup-diagnostics-output <report.json>] [--startup-menu-smoke-test] " +
-            "[--reference-zoom <CloseTactical|NormalGameplay|Strategic|Overview>] [--developer-navigation-diagnostics]");
+            "[--reference-zoom <CloseTactical|NormalGameplay|Strategic|Overview|Sweep>] [--developer-navigation-diagnostics]");
         writer.WriteLine("Standalone native evidence: ForgeLine.Client --reference-capture-request <request.json>");
         writer.WriteLine("Scenario integrity and recovery: ForgeLine.Client --validate-scenarios");
     }

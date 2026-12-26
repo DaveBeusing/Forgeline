@@ -146,6 +146,8 @@ public sealed class BattlefieldStatusOverlayTests
         Assert.Equal(1, overlay.Count);
         Assert.True(clip.Contains(overlay.Markers[0].Position));
         Assert.True(overlay.Markers[0].Bounds.Bottom <= clip.Bottom);
+        // The backing is as wide as its short text.
+        Assert.InRange(overlay.Markers[0].Bounds.Width, 40 * layout.Scale, (8 + 11 * overlay.Markers[0].Label.Length) * layout.Scale);
         overlay.Update(Snapshot(1, enemy: true, position: position), camera, view, clip, layout.Scale, width, height);
         Assert.Equal(0, overlay.Count);
     }

@@ -247,13 +247,18 @@ conveyor facts for all match participants for offline diagnosis.
 
 ## Conveyor reference scenes
 
-Six reference scenes show conveyors from a real match on Central Divide (seed 2026, Gameplay profile, no computer players). Buildings, belts, repair and move orders go through the normal commands, and the shown states come from the running match. Only the depot stock and the damage are prepared. Name them in the `scenes` field of a reference capture request; `ConveyorReferenceSceneTests` checks their content without a graphics card.
+These reference scenes show conveyors from a real match on Central Divide (seed 2026, Gameplay profile, no computer players). Buildings, belts, repair and move orders go through the normal commands, and the shown states come from the running match. Only the depot stock and the damage are prepared. Name them in the `scenes` field of a reference capture request; `ConveyorReferenceSceneTests` checks their content without a graphics card.
 
 | Scene | Shows |
 | --- | --- |
 | `ConveyorModules` | Every module once, an end cap, and a raised crossing over another belt |
 | `ConveyorStates` | Flowing, congested, idle, blocked, disconnected, damaged, critical, destroyed and repaired belts |
 | `ConveyorUnpowered` | The same yard without a Power Plant |
+| `ConveyorBrownout` | The same yard with half the power that industry needs: belts run at half speed |
+| `ConveyorOverlay` | The same yard with the conveyor view of the logistics map |
+| `ConveyorPreviewRoad` | A route snapped to two depots, across the start road |
+| `ConveyorPreviewSlope` | A single piece on ground that is too steep, at the north-west forward base |
+| `ConveyorPreviewOccupied` | A single piece over a running belt |
 | `ConveyorTrafficCargoTruck`, `ConveyorTrafficSupplyTruck`, `ConveyorTrafficTank` | A vehicle on the start road, directly under a belt that spans the road |
 
 ### Checked
@@ -264,6 +269,11 @@ Six reference scenes show conveyors from a real match on Central Divide (seed 20
 | All ten states come from the match and reach the picture | Passed: [with power](evidence/conveyors/states.jpg), [without](evidence/conveyors/unpowered.jpg). A destroyed belt shows as a gap with two stumps; there is no debris on the ground. |
 | Cargo Truck, Supply Truck and Main Battle Tank follow the road under the belt without touching belt or feet, in a match with normal settings | Passed: [tank](evidence/conveyors/tank-under-belt.jpg) |
 | Tank and Cargo Truck reach a target that lies exactly behind a foot | Passed |
+| Placement preview across a road and between two depot ports, on a steep slope and over a running belt | Passed: [pictures](evidence/conveyors/previews.jpg). The first one is green with its price; the other two are red and name the reason. |
+| Brownout | Passed: with half the power, belts carry half as much and none of them stops |
+| Conveyor view of the logistics map, and the interface at 200% | Passed: [pictures](evidence/conveyors/large-interface.jpg). Problem belts are marked and named. |
+| Fog of war | Passed: a foreign belt appears only where an own unit sees it, and never among the own conveyors. Own belts always stay visible. |
+| Reduced motion | Covers interface motion only. Belts keep moving, because their motion shows that they work. |
 
 The linked pictures were rendered in software at 1280×720, Medium quality, clear day.
 
@@ -274,11 +284,12 @@ Real graphics card, version 0.1.574, clear day (NVIDIA RTX PRO 5000 Blackwell La
 | Modules, states, unpowered yard and tank scene, close and normal view, 1920×1080, Medium | Passed: no part is missing, repeated captures are identical |
 | States, close view, Low, High and Ultra at 1920×1080, and Medium at 3840×2160 | Passed: complete, as readable as Medium at 1920×1080 |
 | Telling the states apart by the belt alone | **Limited.** Close up, flowing, damaged and destroyed belts are clear. Congested, blocked, idle and unpowered belts look nearly the same, and from normal distance only cargo and gaps can be seen. Hovering a belt names its state, and the logistics overlay marks and names problem belts. |
-| Road surface | **Failed.** Single dark pixels showed at the joints of the road pieces. The pieces now overlap by 4 cm; checked in software only. |
+| Road surface, version 0.1.578 | Passed: the dark pixels at the joints of the road pieces are gone. They showed in version 0.1.574. |
+| Tank, Cargo Truck and Supply Truck scenes, version 0.1.578 | Passed: every vehicle stands clear under the belt |
 
 ### Not checked
 
-Loading lanes in motion, placement previews on slopes and in full yards, brownout, fog of war, high interface scale, the tactical map, reduced motion, and belts in motion on a real graphics card (all captures are still pictures). The Cargo Truck and Supply Truck scenes were only looked at in software.
+Loading lanes in motion, and belts in motion on a real graphics card (all captures are still pictures).
 
 ## Persistence and reconstruction
 

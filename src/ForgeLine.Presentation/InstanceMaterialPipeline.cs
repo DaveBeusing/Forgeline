@@ -289,10 +289,19 @@ internal static class InstanceMaterialPipeline
                             input.Tangent.xyz,
                             worldBasis),
                         input.Tangent.w * orientation);
+                // A negative unit light marks flat ground objects: their low sides are lit like the ground.
+                // They take their shadow from the middle of the mesh box, just above the ground. A side less than
+                // a pixel high is thinner than a shadow texel and would otherwise shade itself in dark dashes.
+                if (input.Material1.w < 0 && output.WorldNormal.y < 0.5f)
+                {
+                    output.WorldNormal = float3(0, 1, 0);
+                    output.WorldTangent = float4(worldBasis[0], 1);
+                    output.WorldPosition = mul(float4(input.Position.x, 0, input.Position.z, 1), world).xyz;
+                }
                 output.Material0 =
                     input.Material0;
                 output.Material1 =
-                    input.Material1;
+                    float4(input.Material1.xyz, max(input.Material1.w, 0));
                 output.SceneLight =
                     SceneLightDirectionIntensity;
                 output.SceneDirectionalAmbient =
@@ -350,7 +359,10 @@ internal static class InstanceMaterialPipeline
                     BaseColorTexture.Sample(
                         WorldMaterialSampler,
                         uv);
-                // Ordered coverage preserves transparent sprite/decal edges in
+            #ifdef DECAL
+                clip(baseColor.a * input.Color.a - 0.004f);
+            #else
+                // Ordered coverage preserves transparent sprite edges in
                 // the existing depth-tested instanced pass without sorting.
                 static const float coverageThresholds[16] = {
                     0.03125f, 0.53125f, 0.15625f, 0.65625f,
@@ -361,6 +373,7 @@ internal static class InstanceMaterialPipeline
                 uint2 coveragePixel = uint2(input.Position.xy) & 3;
                 clip(baseColor.a * input.Color.a -
                     coverageThresholds[coveragePixel.y * 4 + coveragePixel.x]);
+            #endif
                 float3 tangentNormal =
                     NormalTexture.Sample(
                         WorldMaterialSampler,

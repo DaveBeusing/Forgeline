@@ -44,7 +44,13 @@ public sealed record GraphicsPipelineDescription(
     public bool DepthAlwaysPass { get; init; }
     public GraphicsDepthTest DepthTest { get; init; }
 
+    /// <summary>
+    /// Blends over the color already drawn. Together with <see cref="GraphicsDepthTest.VisibleReadOnly"/> it draws a
+    /// mark on a surface: the surface keeps its depth and its alpha.
+    /// </summary>
     public bool AlphaBlendEnabled { get; init; }
+
+    internal bool MarksSurface => AlphaBlendEnabled && DepthTest == GraphicsDepthTest.VisibleReadOnly;
 
     public bool SceneDepthReceiver { get; init; }
 
@@ -73,8 +79,8 @@ public sealed record GraphicsPipelineDescription(
             throw new ArgumentException("Shadow receivers use buffered frame constants and reserve texture register t15.");
         if (SceneDepthReceiver && (DepthEnabled || DirectionalShadowReceiver || PixelTextureCount > 15 || !AlphaBlendEnabled || TargetFormat == GraphicsFrameTargetFormat.Depth32Float))
             throw new ArgumentException("Scene-depth receivers require a blended color pipeline without depth writes and reserve t15.");
-        if (TargetFormat == GraphicsFrameTargetFormat.Rgba16Float && AlphaBlendEnabled && !SceneDepthReceiver)
-            throw new NotSupportedException("Linear blending requires the explicit depth-aware particle path.");
+        if (TargetFormat == GraphicsFrameTargetFormat.Rgba16Float && AlphaBlendEnabled && !SceneDepthReceiver && !MarksSurface)
+            throw new NotSupportedException("Linear blending requires the depth-aware particle path or a read-only surface mark.");
 
         if (VertexShader.Stage != GraphicsShaderStage.Vertex)
         {
