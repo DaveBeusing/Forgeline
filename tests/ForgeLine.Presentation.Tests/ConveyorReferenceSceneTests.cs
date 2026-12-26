@@ -1,6 +1,8 @@
 using System.Numerics;
 using ForgeLine.Core;
+using ForgeLine.Ecs;
 using ForgeLine.Game;
+using ForgeLine.Intelligence;
 using ForgeLine.World;
 using Xunit;
 
@@ -39,6 +41,73 @@ public sealed class ConveyorReferenceSceneTests
         Assert.Contains("unpowered", states);
         Assert.DoesNotContain("flowing", states);
         Assert.DoesNotContain("congested", states);
+    }
+
+    [Fact]
+    public void ABrownoutSlowsTheBeltsInsteadOfStoppingThem()
+    {
+        VisualReferenceScene weak = Create(VisualReferenceSceneKind.ConveyorBrownout);
+        Assert.DoesNotContain(Conveyors(weak), feature => feature.State == "unpowered");
+        double normal = Fastest(Create(VisualReferenceSceneKind.ConveyorStates)), slowed = Fastest(weak);
+        Assert.InRange(slowed, normal * .4, normal * .6);
+
+        static double Fastest(VisualReferenceScene scene) =>
+            scene.Snapshot.Conveyors!.Pieces.Max(piece => piece.Flow?.OutputPerSecond ?? 0);
+    }
+
+    [Theory]
+    [InlineData(VisualReferenceSceneKind.ConveyorPreviewRoad, PlacementContextState.Valid)]
+    [InlineData(VisualReferenceSceneKind.ConveyorPreviewSlope, PlacementContextState.Invalid)]
+    [InlineData(VisualReferenceSceneKind.ConveyorPreviewOccupied, PlacementContextState.Invalid)]
+    public void PreviewsShowTheAnswerOfTheRunningMatch(VisualReferenceSceneKind kind, PlacementContextState expected)
+    {
+        VisualReferenceScene scene = Create(kind);
+        ReferenceOverlay overlay = Assert.IsType<ReferenceOverlay>(scene.Overlay);
+        Assert.True(expected == overlay.Placement.State, overlay.Placement.ToString());
+        Assert.Equal(scene.Snapshot.Tick, overlay.Placement.Tick);
+        Assert.False(overlay.Draw.Lines.IsEmpty);
+        // The preview is lines only: nothing was built and nothing was paid.
+        if (kind == VisualReferenceSceneKind.ConveyorPreviewSlope) Assert.Empty(Conveyors(scene));
+    }
+
+    [Fact]
+    public void TheConveyorOverlayMarksTheBelts()
+    {
+        VisualReferenceScene scene = Create(VisualReferenceSceneKind.ConveyorOverlay);
+        ReferenceOverlay overlay = Assert.IsType<ReferenceOverlay>(scene.Overlay);
+        Assert.Equal(StrategicOverlayMode.Conveyors, overlay.Mode);
+        Assert.True(RtsStrategicOverlayHudModel.IsCurrent(scene.Snapshot, overlay.Mode));
+    }
+
+    [Fact]
+    public void AForeignBeltShowsOnlyWhereThePlayerCanSee()
+    {
+        using var yard = new ConveyorReferenceScene.Session(assets: null);
+        // An own scout watches one place; the other lies far away from every own sensor.
+        Vector3 near = ConveyorReferenceScene.Yard, far = new(1536, 0, 700);
+        UnitDefinition scout = yard.Match.Services.UnitDefinitions[UnitIds.ScoutVehicle];
+        yard.Match.UnitFactory.Create(scout, yard.Ground(near) + Vector3.UnitY * scout.Movement.HeightOffset, new PlayerId(1));
+        EntityId seen = Foreign(near + Vector3.UnitX * 24), hidden = Foreign(far);
+        EntityId own = yard.Place(ConveyorModule.Standard, near - Vector3.UnitX * 24);
+        yard.Run(5);
+        var shown = yard.Capture().Instances.ToArray().Select(instance => instance.Entity).ToHashSet();
+        Assert.Contains(own, shown);
+        Assert.Contains(seen, shown);
+        Assert.DoesNotContain(hidden, shown);
+        // Neither is listed among the own conveyors.
+        Assert.DoesNotContain(yard.Capture().Conveyors!.Pieces, piece => piece.Entity == seen || piece.Entity == hidden);
+
+        EntityId Foreign(Vector3 position)
+        {
+            var placement = new ConveyorPlacement(ConveyorModule.Standard, yard.Ground(position), BuildingOrientation.North, 0);
+            EntityRegistry entities = yard.Match.Simulation.Entities;
+            EntityId entity = entities.CreateEntity();
+            entities.AddComponent(entity, new WorldTransform(placement.Bounds.Center, placement.Rotation, new Vector3(18) * placement.LocalScale));
+            entities.AddComponent(entity, new VisualIdentity(1));
+            entities.AddComponent(entity, new ConveyorPiece(new PlayerId(2), placement, ConveyorGeometry.Cost(placement)));
+            entities.AddComponent(entity, new IntelligenceSignature(new FactionId(2), 0x9000_0000u | (uint)ConveyorModule.Standard));
+            return entity;
+        }
     }
 
     public static TheoryData<string> Vehicles => new("cargo", "supply", "tank");
