@@ -645,7 +645,11 @@ public sealed class SimpleInstanceRendererTests : IDisposable
         var motion = new GraphicsMotionCamera(Matrix4x4.Identity, Matrix4x4.Identity);
         RenderInstance[] before = Enumerable.Range(1, 1280).Select(index =>
             Instance(new((uint)index, 1), camera.Target + new Vector3(index % 16 * .1f, 0, index / 16 * .03f), Vector3.One) with
-            { UnitFeature = new(UnitIds.MainBattleTank, UnitPresentationDamageState.Intact) }).ToArray();
+            {
+                Selectable = new(new PlayerId(1), ControllableEntityCategory.Unit),
+                UnitFeature = new(UnitIds.MainBattleTank, UnitPresentationDamageState.Intact)
+            }).ToArray();
+        if (highlights) renderer.ConfigureHighlights(new(new PlayerId(1), Selected: [before[1].Entity]), new TacticalDisplaySettings(), 1);
         Draw(1, before);
         Assert.Equal(0, renderer.MotionInstances);
         RenderInstance[] after = before.Select(instance => instance with
@@ -673,6 +677,7 @@ public sealed class SimpleInstanceRendererTests : IDisposable
             Assert.True(world.Update(buffer));
             var context = new FakeGraphicsCommandContext();
             renderer.Render(context, camera, world, 1);
+            if (highlights && instances.Length > 0) Assert.True(renderer.LastDiagnostics.HighlightInstances > 0);
             renderer.RenderMotion(context, motion);
         }
     }

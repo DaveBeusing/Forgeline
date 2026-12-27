@@ -39,6 +39,20 @@ public sealed class ParallelSelectionTests
     }
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void EveryTeamDrawsTheSameMotionFrames(bool highlights)
+    {
+        List<string> expected = Draw(1, assets: true, highlights, mapped: false, out _, temporal: true);
+        Assert.Contains(expected, line => line.StartsWith("motion ", StringComparison.Ordinal) && line != "motion 0");
+        foreach (int size in new[] { 1, 4, 8 })
+        {
+            Assert.Equal(expected, Draw(size, assets: true, highlights, mapped: true, out int writes, temporal: true));
+            Assert.True(writes > 0);
+        }
+    }
+
+    [Theory]
     [InlineData(1)]
     [InlineData(8)]
     public void LimitOfEffectsCountsOverAllBlocks(int size)
@@ -126,22 +140,24 @@ public sealed class ParallelSelectionTests
     public void HelpersLeaveProcessorsForTheRestOfTheGame(int processors, int helpers) =>
         Assert.Equal(helpers, SimpleInstanceRenderer.HelpersFor(processors));
 
-    private static List<string> Draw(int size, bool assets, bool highlights, bool mapped, out int mappedWrites)
+    private static List<string> Draw(int size, bool assets, bool highlights, bool mapped, out int mappedWrites, bool temporal = false)
     {
         using var team = new WorkerTeam(size - 1);
         using FakeGraphicsDevice graphics = Device(mapped);
-        using var renderer = new SimpleInstanceRenderer(graphics, assets ? Assets.Value : null, unitHighlights: highlights, workers: team);
+        graphics.TemporalAntialiasing = temporal;
+        using var renderer = new SimpleInstanceRenderer(graphics, assets ? Assets.Value : null, clusterCulling: !temporal, unitHighlights: highlights, workers: team);
         Assert.Equal(size, team.Size);
         RtsCamera camera = Camera(120);
         var world = new RenderWorld();
         var buffer = new PresentationSnapshotBuffer();
         var trace = new List<string>();
         var textures = new Dictionary<IGraphicsTexture, int>(ReferenceEqualityComparer.Instance);
+        bool posedMotion = false, mechanicalMotion = false;
         int frame = 0;
         for (int tick = 1; tick <= 3; tick++)
         {
-            Publish(buffer, world, tick);
-            foreach (float distance in new[] { 90f, 420f, 1100f })
+            Publish(buffer, world, tick, temporal);
+            foreach (float distance in temporal ? new[] { 90f, 90f, 420f, 1100f } : new[] { 90f, 420f, 1100f })
             {
                 float alpha = frame % 4 / 4f;
                 double seconds = (tick + alpha) * .05;
@@ -156,7 +172,18 @@ public sealed class ParallelSelectionTests
                     bool shadowPass = cascade < shadow.Count;
                     var context = new FakeGraphicsCommandContext { CaptureDraws = true, FrameIndex = frame % 3 };
                     if (shadowPass) renderer.RenderShadow(context, camera, world, alpha, shadow[cascade], budget, 100000, seconds);
-                    else renderer.Render(context, camera, world, alpha, seconds);
+                    else
+                    {
+                        renderer.Render(context, camera, world, alpha, seconds);
+                        if (temporal)
+                        {
+                            posedMotion |= renderer.SubmissionMetrics.SkinEvaluatedPoses > 0;
+                            mechanicalMotion |= renderer.SubmissionMetrics.MechanicalPartInstances > 0;
+                            if (highlights) Assert.True(renderer.LastDiagnostics.HighlightInstances > 0);
+                            renderer.RenderMotion(context, new GraphicsMotionCamera(camera.GetMatrices(1600, 900).ViewProjection, Matrix4x4.Identity));
+                            trace.Add($"motion {renderer.MotionInstances}");
+                        }
+                    }
                     trace.Add($"pass {shadowPass} {context.IndexedDrawCalls} {context.TotalInstances}");
                     foreach (DrawRecord draw in context.Draws)
                     {
@@ -178,6 +205,11 @@ public sealed class ParallelSelectionTests
             }
         }
         mappedWrites = graphics.MappedWrites;
+        if (temporal)
+        {
+            Assert.True(posedMotion, "The motion fixture must include posed infantry.");
+            Assert.True(mechanicalMotion, "The motion fixture must include mechanical parts.");
+        }
         return trace;
     }
 
@@ -190,7 +222,7 @@ public sealed class ParallelSelectionTests
     private static GraphicsShadowCascades Shadow(RtsCamera camera, FakeGraphicsDevice graphics) =>
         DirectionalShadowProjection.Create(camera.CaptureState(), SceneLightingSettings.Default, graphics.DirectionalShadows);
 
-    private static void Publish(PresentationSnapshotBuffer buffer, RenderWorld world, int tick)
+    private static void Publish(PresentationSnapshotBuffer buffer, RenderWorld world, int tick, bool temporal = false)
     {
         UnitId[] units = [UnitIds.MainBattleTank, UnitIds.RifleSquad, UnitIds.CargoTruck, UnitIds.ScoutVehicle];
         RenderInstance[] roots = Enumerable.Range(0, Roots).Select(i =>
@@ -203,7 +235,7 @@ public sealed class ParallelSelectionTests
                 0 or 1 => root with
                 {
                     Selectable = new(new PlayerId((ulong)(1 + i / 8 % 2)), ControllableEntityCategory.Unit),
-                    UnitFeature = new(units[i / 2 % units.Length], i % 7 == 0 ? UnitPresentationDamageState.Wreck : UnitPresentationDamageState.Intact, .1f * tick),
+                    UnitFeature = new(units[(temporal ? i / 8 : i / 2) % units.Length], i % 7 == 0 ? UnitPresentationDamageState.Wreck : UnitPresentationDamageState.Intact, .1f * tick),
                     MechanicalPose = new(true, tick * .3, 1, 1, .9, .1f, 0) { Infantry = new(true, InfantryAction.Walk, i % 5 / 5d, true) }
                 },
                 2 => root with { InfrastructureFeature = new(InfrastructurePresentationKind.RoadSegment, InfrastructurePresentationState.Operational) },
