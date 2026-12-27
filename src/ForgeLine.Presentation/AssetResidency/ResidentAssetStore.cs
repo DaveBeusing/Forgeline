@@ -14,6 +14,7 @@ internal sealed class ResidentAssetStore : IDisposable
     private readonly Dictionary<AssetId, RuntimeSkinBinding> _skins = [];
     private readonly Dictionary<AssetId, RuntimeAnimationData> _clips = [];
     private readonly Dictionary<AssetId, RuntimeMeshBuffers> _meshes = [];
+    private readonly Dictionary<int, IGraphicsBuffer> _vertexPools = [];
     private readonly Dictionary<AssetId, RuntimeMaterialResources> _materials = [];
     private readonly Dictionary<AssetId, RuntimeTextureResource> _textures = [];
     private readonly IGraphicsTexture _whiteBaseColor;
@@ -264,9 +265,8 @@ internal sealed class ResidentAssetStore : IDisposable
             return false;
         }
 
-        mesh = CreateMeshBuffers(_prepared.Get(id, _prepared.Meshes), record);
+        mesh = CreateMeshBuffers(id, _prepared.Get(id, _prepared.Meshes), record);
         _meshes.Add(id, mesh);
-        _residentMeshBytes += checked((long)(mesh.VertexBuffer.Description.SizeInBytes + mesh.IndexBuffer.Description.SizeInBytes));
         resolvedAssetId =
             id;
         return true;
@@ -383,11 +383,13 @@ internal sealed class ResidentAssetStore : IDisposable
             try { resource.Dispose(); }
             catch (Exception exception) { failure ??= exception; }
         }
-        foreach (var mesh in _meshes.Values) { Release(mesh.IndexBuffer); Release(mesh.VertexBuffer); }
+        foreach (var mesh in _meshes.Values) Release(mesh.IndexBuffer);
+        // Several meshes can share one vertex buffer.
+        foreach (var vertices in _meshes.Values.Select(static mesh => mesh.VertexBuffer).Distinct()) Release(vertices);
         foreach (var texture in _textures.Values) Release(texture.Texture);
         Release(_missingBaseColor); Release(_blackEmissive); Release(_neutralOrm);
         Release(_flatNormal); Release(_whiteBaseColor);
-        _meshes.Clear(); _materials.Clear(); _textures.Clear(); _clips.Clear(); _skins.Clear();
+        _meshes.Clear(); _vertexPools.Clear(); _materials.Clear(); _textures.Clear(); _clips.Clear(); _skins.Clear();
         _prepared.Release();
         _residentMeshBytes = _residentTextureMipBytes = _residentClipBytes = _residentSkinBytes = 0;
         _disposed = true;
@@ -632,7 +634,7 @@ internal sealed class ResidentAssetStore : IDisposable
     }
 
     private RuntimeMeshBuffers CreateMeshBuffers(
-        RuntimeMeshData data, RuntimeAssetRecord record)
+        AssetId id, RuntimeMeshData data, RuntimeAssetRecord record)
     {
         MechanicalMeshValidation.Validate(record.MechanicalParts, record.Sockets, data.Indices.Count);
         MechanicalPartBinding[] parts = record.MechanicalParts.Select(part =>
@@ -663,17 +665,17 @@ internal sealed class ResidentAssetStore : IDisposable
         if (record.AnimationReferences.Count > 1) throw new InvalidDataException("Mesh supports one rigid clip.");
         foreach (string clipId in record.AnimationReferences)
         {
-            var id = AssetId.Parse(clipId);
-            if (!record.Dependencies.Contains(clipId, StringComparer.Ordinal) || _catalog.Get(id).Type != RuntimeAssetType.Animation)
+            var clipAsset = AssetId.Parse(clipId);
+            if (!record.Dependencies.Contains(clipId, StringComparer.Ordinal) || _catalog.Get(clipAsset).Type != RuntimeAssetType.Animation)
                 throw new InvalidDataException("Mesh clip must resolve to an explicit animation dependency.");
-            if (!_clips.TryGetValue(id, out clip))
+            if (!_clips.TryGetValue(clipAsset, out clip))
             {
-                var preparedClip = _prepared.Get(id, _prepared.Animations);
+                var preparedClip = _prepared.Get(clipAsset, _prepared.Animations);
                 int clipPayloadLength = preparedClip.ToPayload().Length;
                 if (_clips.Count >= MaximumLoadedClips || _residentClipBytes + clipPayloadLength > MaximumClipCacheBytes)
                     throw new InvalidDataException("Rigid clip session cache exceeds 128 assets or 16MiB.");
                 clip = preparedClip;
-                _clips.Add(id, clip);
+                _clips.Add(clipAsset, clip);
                 _residentClipBytes += clipPayloadLength;
             }
             int[] map = RigidAnimationBinding.Validate(clip, record.MechanicalParts, record.Sockets, data);
@@ -685,22 +687,20 @@ internal sealed class ResidentAssetStore : IDisposable
                 };
         }
         MechanicalGeometryBatching.Assign(data, parts);
-        RuntimeMeshVertex[] vertices =
-            data.Vertices.ToArray();
-        uint[] indices =
-            data.Indices.ToArray();
-        int vertexByteCount =
-            checked(
-                vertices.Length *
-                RuntimeMeshData.VertexStride);
+        bool pooled = _prepared.Vertices.TryGet(id, out MeshVertexPools.Mesh place);
+        uint[] indices = pooled ? place.Indices : data.Indices.ToArray();
+        IGraphicsBuffer? shared = null;
+        if (pooled) _vertexPools.TryGetValue(place.Pool, out shared);
+        ReadOnlySpan<RuntimeMeshVertex> vertices = pooled ? _prepared.Vertices.Vertices(place.Pool) : data.Vertices.ToArray();
+        long vertexByteCount = shared is null ? checked((long)vertices.Length * RuntimeMeshData.VertexStride) : 0;
         int indexByteCount =
             checked(
                 indices.Length *
                 sizeof(uint));
 
-        Reserve(checked((long)vertexByteCount + indexByteCount));
-        IGraphicsBuffer vertexBuffer = _graphics.CreateInitializedStaticBuffer(
-            new(checked((ulong)vertexByteCount), StaticGraphicsBufferUsage.Vertex), MemoryMarshal.AsBytes(vertices.AsSpan()));
+        Reserve(checked(vertexByteCount + indexByteCount));
+        IGraphicsBuffer vertexBuffer = shared ?? _graphics.CreateInitializedStaticBuffer(
+            new(checked((ulong)vertexByteCount), StaticGraphicsBufferUsage.Vertex), MemoryMarshal.AsBytes(vertices));
         IGraphicsBuffer? indexBuffer = null;
         try
         {
@@ -737,6 +737,8 @@ internal sealed class ResidentAssetStore : IDisposable
                     "[graphics:mesh] development fallback reason=\"multiple material slots require split draw support\"");
             }
 
+            _residentMeshBytes += vertexByteCount + indexByteCount;
+            if (pooled) _vertexPools[place.Pool] = vertexBuffer;
             return new RuntimeMeshBuffers(
                 vertexBuffer,
                 indexBuffer,
@@ -751,7 +753,7 @@ internal sealed class ResidentAssetStore : IDisposable
         catch
         {
             indexBuffer?.Dispose();
-            vertexBuffer.Dispose();
+            if (shared is null) vertexBuffer.Dispose();
             throw;
         }
     }
