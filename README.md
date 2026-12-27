@@ -163,6 +163,18 @@ dotnet run --project src/ForgeLine.Headless/ForgeLine.Headless.csproj --configur
 pwsh ./build/Publish-PreAlpha.ps1 -Configuration Release -VerifyReproducible
 ```
 
+For a pre-alpha demo **with Developer Tools enabled**, use the separate explicit publisher:
+
+```powershell
+pwsh ./build/Publish-DeveloperDemo.ps1 -Configuration Release -VerifyReproducible
+```
+
+The ZIP and checksum/provenance sidecars appear under `artifacts/developer-demo/`
+with `-developer-demo-win-x64` in the filename. Extract the entire ZIP and run
+`ForgeLine.Client.exe`; in a match use **Escape → Developer Tools**.
+The ordinary pre-alpha publisher remains Public-only. Neither command creates a
+GitHub Release or tag. See [demo instructions](docs/DeveloperDemoReadme.md).
+
 Packages are framework-dependent Windows ZIPs with checksums and provenance; they require the .NET 10 x64 runtime. See [save/load/replay](docs/SaveLoadReplayAndRecovery.md), [generated headless maps](docs/GeneratedBattlefieldMaps.md#compiler-and-headless-invocation) and [packaging](docs/PreAlphaUxAndOperations.md).
 
 </details>

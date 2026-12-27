@@ -53,6 +53,10 @@ jobs:
         with:
           global-json-file: global.json
 
+      - name: Developer demo packaging contracts
+        shell: pwsh
+        run: ./build/Test-DeveloperDemoContracts.ps1
+
       - name: Restore
         run: dotnet restore ForgeLine.sln
 
@@ -547,6 +551,17 @@ jobs:
         shell: pwsh
         run: ./build/Test-DeveloperToolsPackages.ps1
 
+      - name: Publish reproducible developer demo
+        shell: pwsh
+        run: ./build/Publish-DeveloperDemo.ps1 -Configuration Release -VerifyReproducible -RuntimeAssetRoot assets/runtime
+
+      - name: Extracted developer demo integrity and smoke
+        shell: pwsh
+        run: |
+          $archive = Get-ChildItem -LiteralPath artifacts/developer-demo -Filter '*-developer-demo-win-x64.zip' -File
+          if (@($archive).Count -ne 1) { throw 'Expected exactly one Developer demo archive.' }
+          ./build/Test-DeveloperDemoContracts.ps1 -PackageArchive $archive.FullName
+
       - name: Packaged client fresh-install smoke
         if: runner.os == 'Windows'
         shell: pwsh
@@ -583,6 +598,15 @@ jobs:
         with:
           name: pre-alpha-package-${{ env.FORGELINE_BUILD_VERSION }}-attempt-${{ github.run_attempt }}
           path: artifacts/prealpha/FORGELINE-*
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload developer demo package
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: developer-demo-${{ env.FORGELINE_BUILD_VERSION }}-attempt-${{ github.run_attempt }}
+          path: artifacts/developer-demo/FORGELINE-*
           if-no-files-found: error
           retention-days: 30
 

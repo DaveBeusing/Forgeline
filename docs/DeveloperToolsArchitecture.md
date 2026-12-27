@@ -67,8 +67,16 @@ mint this authority. No developer permission is added to persisted settings.
 The public Publish-PreAlpha.ps1 rejects an enabled/contradictory developer property,
 passes -p:ForgeLineEnableDeveloperTools=false explicitly and inspects actual
 ForgeLine assembly metadata with Assert-PublicBuild.ps1 before packaging.
-Provenance records buildVariant=Public and developerToolsEnabled=false. There is
-no internal artifact publication entry point or automatic distribution here.
+Provenance records buildVariant=Public and developerToolsEnabled=false. There is a
+separate opt-in `Publish-DeveloperDemo.ps1` entry point for a Developer-enabled
+pre-alpha demo. It explicitly publishes `true`, checks every ForgeLine assembly
+with `Assert-DeveloperBuild.ps1`, records Developer/true provenance and uses a
+distinct archive name/output root. Both entry points share
+`Invoke-PreAlphaPackage.ps1` for qualified assets, maps, notices, checksums and
+optional publish-tree reproducibility. The demo ZIP includes its own launch and
+Developer Tools instructions. Neither publisher creates tags or GitHub Releases;
+CI can retain the demo as an ordinary Actions artifact. There is no automatic
+release publication here.
 Full produced-package exclusion qualification belongs to the combined acceptance.
 
 ## Existing command-line entry points
