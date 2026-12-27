@@ -7,6 +7,7 @@ public interface IGraphicsPipelineFactory
     GraphicsAtmosphereSettings Atmosphere => GraphicsAtmosphereSettings.Default;
     GraphicsDirectionalShadowSettings DirectionalShadows => default;
     GraphicsLocalLightSettings LocalLights => default;
+    GraphicsAmbientOcclusionSettings AmbientOcclusion => default;
 
     IGraphicsPipeline CreateGraphicsPipeline(GraphicsPipelineDescription description);
 

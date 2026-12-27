@@ -25,6 +25,14 @@ float3 PbrEncode(float3 value) {
 
 #include "LocalLights.hlsli"
 
+#if AMBIENT_SHARE
+// Set by the lighting: how much of the color is sky light, which ambient occlusion may darken.
+static float SceneAmbientShare = 0;
+#define SURFACE_ALPHA(opacity) SceneAmbientShare
+#else
+#define SURFACE_ALPHA(opacity) (opacity)
+#endif
+
 float3 ApplySceneLighting(float3 albedo,float3 worldNormal,float3 geometricNormal,float ao,float roughness,float metallic,
     float3 emissive,float4 light,float4 directionalAmbient,float4 ambientExposure,float2 groundTone,
     float3 worldPosition,float3 viewVector) {
@@ -56,6 +64,10 @@ float3 ApplySceneLighting(float3 albedo,float3 worldNormal,float3 geometricNorma
     float3 ambient=((1-ambientF)*(1-metallic)*albedo+ambientF*(1-0.5*roughness))*
         ambientExposure.rgb*directionalAmbient.w*hemisphere*saturate(ao)*shadow.y;
     float3 color=max(0,direct+ambient+emissive);
+#if AMBIENT_SHARE
+    float3 luminance=float3(0.2126,0.7152,0.0722);
+    SceneAmbientShare=saturate(dot(ambient,luminance)/max(dot(color,luminance),1e-6));
+#endif
 #if LINEAR_SCENE
     return color;
 #else

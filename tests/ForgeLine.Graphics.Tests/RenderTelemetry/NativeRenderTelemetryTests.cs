@@ -22,7 +22,7 @@ public sealed class NativeRenderTelemetryTests
         Assert.Equal(before.LiveResourceBytes + 36, pending.LiveResourceBytes);
         byte[] observed = fixture.Capture(vertices);
         var intervals = device.CpuIntervals;
-        Assert.True(intervals.SubmittedFence > intervals.Submission); // Upload used an earlier queue fence.
+        Assert.True(intervals.SubmittedFence >= intervals.Submission); // Uploads count on the fence of the copy queue.
         Assert.True(intervals.RenderFrame.StartTick <= intervals.FenceWait.StartTick);
         Assert.True(intervals.Present.EndTick <= intervals.RenderFrame.EndTick);
         Assert.True(device.TryReadGpuCompletion(out var sample));

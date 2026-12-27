@@ -211,7 +211,9 @@ internal sealed partial class D3D12GraphicsDevice
             data[16 + i * 4] = fromFirst.X; data[17 + i * 4] = fromFirst.Y; data[18 + i * 4] = fromFirst.Z;
             data[19 + i * 4] = 2 * cascades[i].Radius / _directionalShadows.Resolution;
         }
-        data[32] = _directionalShadows.Resolution; data[33] = first.DepthRange; data[34] = first.ContactStrength; data[35] = first.Strength;
+        data[32] = _directionalShadows.Resolution; data[33] = first.DepthRange; data[35] = first.Strength;
+        // Ambient occlusion darkens the same places from more directions. Both together only cost contrast.
+        data[34] = _ambientOcclusion.Enabled ? 0 : first.ContactStrength;
         data[36] = cascades.Count; data[37] = _directionalShadows.FilterRadius;
         data[38] = GraphicsShadowCascades.BlendStart; data[39] = GraphicsShadowCascades.BlendEnd;
     }

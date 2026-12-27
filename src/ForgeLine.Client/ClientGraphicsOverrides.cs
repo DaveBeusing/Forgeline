@@ -14,6 +14,7 @@ internal static class ClientGraphicsOverrides
             Quality = EnumValue<RenderQuality>("FORGELINE_RENDER_QUALITY") ?? saved.Quality,
             Antialiasing = EnumValue<SpatialAntialiasing>("FORGELINE_ANTIALIASING") ?? saved.Antialiasing,
             Shadows = EnumValue<DirectionalShadowQuality>("FORGELINE_SHADOW_QUALITY") ?? saved.Shadows,
+            AmbientOcclusion = EnumValue<AmbientOcclusionQuality>("FORGELINE_AMBIENT_OCCLUSION") ?? saved.AmbientOcclusion,
             Textures = EnumValue<TextureDetailQuality>("FORGELINE_TEXTURE_QUALITY") ?? saved.Textures,
             ObjectDetail = EnumValue<RenderQuality>("FORGELINE_OBJECT_DETAIL") ?? saved.ObjectDetail,
             Atmosphere = EnumValue<AtmosphereQuality>("FORGELINE_ATMOSPHERE_QUALITY") ?? saved.Atmosphere,

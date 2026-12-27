@@ -294,5 +294,5 @@ float4 PSMain(PixelInput input) : SV_Target0
 
     return float4(
         color,
-        1.0f);
+        SURFACE_ALPHA(1.0f));
 }
