@@ -9,6 +9,81 @@ namespace ForgeLine.Graphics.Tests;
 public sealed class D3D12FrameGraphTests
 {
     [Fact]
+    public void DynamicBackgroundLeavesTemporalCameraAndMotionSubmissionAvailable()
+    {
+        using var platform = new WindowsPlatform();
+        using IWindow window = Open(platform);
+        using var graphics = (D3D12GraphicsDevice)GraphicsDeviceFactory.CreateForWindow(window, Configuration);
+        Configure(graphics);
+        graphics.ConfigurePostProcessing(new() { Antialiasing = AntialiasingMode.Temporal });
+        Matrix4x4 projection = GraphicsDepth.CreatePerspectiveFieldOfView(.6f, 4f / 3, .5f, 500);
+        for (int i = 0; i < 3; i++)
+            graphics.CaptureFrame(new GraphicsColor(.125f, .25f, .5f, 1) { IsSceneLight = true }, context =>
+            {
+                context.SetTemporalView(new(projection, new(-projection.M33, projection.M43), Vector3.Zero, 20, 1));
+                context.BeginDirectionalShadowPass(new GraphicsDirectionalShadowFrame(Matrix4x4.Identity, Vector3.Zero, 1, 1));
+                context.EndDirectionalShadowPass();
+                if (context.BeginMotionPass().HasValue) context.EndMotionPass();
+                context.BeginPass(GraphicsFramePass.Overlay);
+                Assert.Throws<InvalidOperationException>(() => ((D3D12GraphicsCommandContext)context).DrawSceneBackground());
+            });
+        Assert.True(graphics.Diagnostics.Temporal.Applied);
+        Assert.Equal(1, graphics.Diagnostics.Frame!.Value.BackgroundDrawCalls);
+        Assert.Equal(0, graphics.Diagnostics.Debug.WarningCount);
+        Assert.Equal(0, graphics.Diagnostics.Debug.ErrorCount);
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void ChangingSceneBackgroundKeepsTargetsAndProducesNoDebugWarnings(bool enhanced, bool share)
+    {
+        using var platform = new WindowsPlatform();
+        using IWindow window = Open(platform);
+        using var graphics = (D3D12GraphicsDevice)GraphicsDeviceFactory.CreateForWindow(window,
+            Configuration with { AllowEnhancedBarriers = enhanced, ShareTargetMemory = share });
+        Configure(graphics);
+        GameFrame frame = graphics.Frame;
+        FrameTargetMemory memory = graphics.FrameMemory;
+        GraphicsColor[] colors = [GraphicsColor.ForgeLineClear,
+            new(.125f, .25f, .5f, 1) { IsSceneLight = true },
+            new(.5f, .25f, .125f, .5f), new(2.5f, .25f, .125f, 1) { IsSceneLight = true }];
+        byte[] first = graphics.CaptureFrame(colors[0], static _ => { });
+        byte[] second = graphics.CaptureFrame(colors[1], static _ => { });
+        Assert.False(first.AsSpan().SequenceEqual(second));
+        Span<float> expected = stackalloc float[4];
+        for (int i = 0; i < 8; i++)
+        {
+            GraphicsColor color = colors[i % colors.Length];
+            GraphicsStageCapture capture = graphics.CaptureFrameDiagnostics(color, context =>
+            {
+                Draw(context);
+                // A restricted viewport/scissor from this frame must not leak into the next background.
+                context.SetViewport(0, 0, 1, 1);
+                context.SetScissor(0, 0, 1, 1);
+            }, GraphicsCaptureStages.SceneLinear | GraphicsCaptureStages.WorldDepth | GraphicsCaptureStages.FinalColor);
+            GraphicsStageReadback scene = Assert.Single(capture.Stages, s => s.Stage == GraphicsCaptureStages.SceneLinear);
+            byte[] pixels = GraphicsReadbackRows.LogicalBytes(scene.Layout!.Value, scene.RawBytes.Span);
+            expected[0] = color.Red; expected[1] = color.Green; expected[2] = color.Blue;
+            expected[3] = color.IsSceneLight ? color.Alpha : -1 - color.Alpha;
+            for (int pixel = 0; pixel < pixels.Length; pixel += 8)
+                for (int channel = 0; channel < 4; channel++)
+                    Assert.Equal(BitConverter.HalfToUInt16Bits((Half)expected[channel]),
+                        System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(pixels.AsSpan(pixel + channel * 2)));
+            GraphicsStageReadback depth = Assert.Single(capture.Stages, s => s.Stage == GraphicsCaptureStages.WorldDepth);
+            Assert.All(GraphicsReadbackRows.LogicalBytes(depth.Layout!.Value, depth.RawBytes.Span), value => Assert.Equal(0, value));
+            Assert.Equal(color == GraphicsColor.ForgeLineClear ? 0 : 1, graphics.Diagnostics.Frame!.Value.BackgroundDrawCalls);
+        }
+        Assert.Same(frame, graphics.Frame);
+        Assert.Same(memory, graphics.FrameMemory);
+        Assert.True(graphics.Diagnostics.Debug.Enabled);
+        Assert.Equal(0, graphics.Diagnostics.Debug.ErrorCount);
+        Assert.Equal(0, graphics.Diagnostics.Debug.WarningCount);
+    }
+
+    [Fact]
     public void BothKindsOfBarriersAndSharedMemoryGiveTheSamePicture()
     {
         byte[]? expected = null;

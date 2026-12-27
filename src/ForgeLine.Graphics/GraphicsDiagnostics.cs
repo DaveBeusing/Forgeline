@@ -13,6 +13,9 @@ public sealed record GraphicsResourceDiagnostics(
 
     public int PeakShaderResourceDescriptorsUsed { get; init; }
 
+    /// <summary>Used descriptors that belong to no asset texture: the material table's empty texture and views of compute and off-screen passes.</summary>
+    public int WorkDescriptorsUsed { get; init; }
+
     public long TextureUploadCount { get; init; }
 
     public long TextureReleaseCount { get; init; }
@@ -80,6 +83,7 @@ public readonly record struct GraphicsFrameDiagnostics(
     public double? PresentMilliseconds { get; init; }
     public double? CompositeCpuMilliseconds { get; init; }
     public int CompositeDrawCalls => CompositeCpuMilliseconds.HasValue ? 1 : 0;
+    public int BackgroundDrawCalls { get; init; }
     public double? CompositeGpuMilliseconds { get; init; }
     public string? GpuTimingUnavailableReason { get; init; }
     public string? IntermediateUnavailableReason { get; init; } = "Linear scene composition is disabled.";
