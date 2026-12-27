@@ -609,9 +609,10 @@ internal sealed partial class ClientRenderHost : IDisposable
                 particleRenderer.Prepare(renderWorld, renderCamera, initialTarget.Width, initialTarget.Height, 0);
                 particleRenderer.Prepare(renderWorld, renderCamera, initialTarget.Width, initialTarget.Height, .1);
                 particleRenderer.Prepare(renderWorld, renderCamera, initialTarget.Width, initialTarget.Height, .1);
-                var setupShadow = shadowSettings.Enabled ? DirectionalShadowProjection.Create(fixtureSetup.InitialCamera, lighting, shadowSettings) : (GraphicsDirectionalShadowFrame?)null;
                 int setupWidth = Math.Max(1, (int)Math.Ceiling(initialTarget.Width * (double)qualityProfile.ResolutionScale));
                 int setupHeight = Math.Max(1, (int)Math.Ceiling(initialTarget.Height * (double)qualityProfile.ResolutionScale));
+                GraphicsShadowCascades? setupShadow = shadowSettings.Enabled
+                    ? DirectionalShadowProjection.Create(renderCamera, setupWidth, setupHeight, lighting, shadowSettings) : null;
                 terrainRenderer.Prepare(renderCamera, setupWidth, setupHeight, setupShadow);
                 instanceRenderer.Prepare(renderCamera, renderWorld, new(setupWidth, setupHeight, 1, setupShadow, shadowSettings.MaximumCasters, fixtureSetup.VisualSeconds, true), particleRenderer);
             }
@@ -847,8 +848,8 @@ internal sealed partial class ClientRenderHost : IDisposable
                 ulong presentedBefore = graphics.PresentedFrameCount;
                 int worldWidth = Math.Max(1, (int)Math.Ceiling(width * (double)qualityProfile.ResolutionScale));
                 int worldHeight = Math.Max(1, (int)Math.Ceiling(height * (double)qualityProfile.ResolutionScale));
-                GraphicsDirectionalShadowFrame? preparedShadow = shadowSettings.Enabled
-                    ? DirectionalShadowProjection.Create(current.Camera, lighting, shadowSettings) : null;
+                GraphicsShadowCascades? preparedShadow = shadowSettings.Enabled
+                    ? DirectionalShadowProjection.Create(renderCamera, worldWidth, worldHeight, lighting, shadowSettings) : null;
                 double selectionBeforePrepare = instanceRenderer.SelectionMilliseconds;
                 long terrainStarted = Stopwatch.GetTimestamp();
                 bool terrainReady;

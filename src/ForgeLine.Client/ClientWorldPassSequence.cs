@@ -16,7 +16,7 @@ internal interface IClientWorldPassRecorder
 internal static class ClientWorldPassSequence
 {
     internal static void Record<T>(IGraphicsCommandContext context, GraphicsAtmosphereView? atmosphere,
-        GraphicsDirectionalShadowFrame? shadow, GraphicsDirectionalShadowSettings shadows, ref T recorder)
+        GraphicsShadowCascades? shadow, GraphicsDirectionalShadowSettings shadows, ref T recorder)
         where T : struct, IClientWorldPassRecorder
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -25,18 +25,22 @@ internal static class ClientWorldPassSequence
             throw new ArgumentException("Enabled shadows require a matching frame input; disabled shadows must not submit one.");
         context.BeginPass(GraphicsFramePass.World);
         if (atmosphere.HasValue) context.SetAtmosphereView(atmosphere.Value);
-        if (shadow is { } shadowFrame)
+        if (shadow is { } cascades)
         {
-            context.BeginDirectionalShadowPass(shadowFrame);
+            context.BeginDirectionalShadowPass(cascades);
             try
             {
                 int terrainBudget = Math.Min(128, Math.Min(shadows.MaximumDraws, shadows.MaximumCasters));
                 // A fully faded shadow still needs its cleared target, but no casters.
-                int draws = shadowFrame.Strength > 0 ? recorder.TerrainShadow(context, shadowFrame, terrainBudget) : 0;
-                if (draws < 0 || draws > terrainBudget)
-                    throw new InvalidOperationException("Terrain shadow submission exceeded its existing draw/caster budget.");
-                if (shadowFrame.Strength > 0)
-                    recorder.InstanceShadows(context, shadowFrame, shadows.MaximumCasters - draws, shadows.MaximumDraws - draws);
+                for (int i = 0; cascades.Strength > 0 && i < cascades.Count; i++)
+                {
+                    if (i > 0) context.SelectShadowCascade(i);
+                    GraphicsDirectionalShadowFrame view = cascades[i];
+                    int draws = recorder.TerrainShadow(context, view, terrainBudget);
+                    if (draws < 0 || draws > terrainBudget)
+                        throw new InvalidOperationException("Terrain shadow submission exceeded its existing draw/caster budget.");
+                    recorder.InstanceShadows(context, view, shadows.MaximumCasters - draws, shadows.MaximumDraws - draws);
+                }
             }
             finally { context.EndDirectionalShadowPass(); }
         }

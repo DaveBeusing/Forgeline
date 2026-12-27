@@ -58,7 +58,7 @@ public sealed class TerrainResidencyTests
         var camera = new RtsCamera(new() { InitialDistance = 120, MaximumDistance = 2000 });
         using var eager = new TerrainRenderer(graphics, world) { DebugChunksEnabled = false };
         using var streamed = new TerrainRenderer(graphics, world, residency: new(true, 25)) { DebugChunksEnabled = false };
-        var shadow = DirectionalShadowProjection.Create(camera.CaptureState(), SceneLightingSettings.Default, graphics.DirectionalShadows);
+        var shadow = DirectionalShadowProjection.Create(camera.CaptureState(), SceneLightingSettings.Default, graphics.DirectionalShadows)[0];
         streamed.Prepare(camera, 320, 200, shadow);
         byte[] baseline = Capture(eager);
         Assert.Equal(baseline, Capture(streamed));

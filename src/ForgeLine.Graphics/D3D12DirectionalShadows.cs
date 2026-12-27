@@ -8,9 +8,10 @@ namespace ForgeLine.Graphics;
 
 internal sealed partial class D3D12GraphicsDevice
 {
-    private const ResourceStates ShadowReadState = ResourceStates.PixelShaderResource;
+    /// <summary>Numbers per frame that every shadow receiver reads: one matrix, four views, limits and layout.</summary>
+    internal const int ShadowFrameWords = 40;
     private GraphicsDirectionalShadowSettings _directionalShadows;
-    // One copy is enough: frames run one after another on one queue, and every frame leaves the map in ShadowReadState.
+    // One copy is enough: frames run one after another on one queue.
     private ID3D12Resource? _shadowTarget;
     private ID3D12Resource[]? _shadowConstants;
     private int _shadowDescriptor = -1;
@@ -20,6 +21,7 @@ internal sealed partial class D3D12GraphicsDevice
     private bool[]? _shadowSamples;
     private bool _shadowRecording;
     private bool _shadowRecorded;
+    private int _shadowCascadeCount;
     private bool _worldDrawRecorded;
     private int _constantOffset;
     private int _shadowDraws;
@@ -60,6 +62,7 @@ internal sealed partial class D3D12GraphicsDevice
             throw new NotSupportedException("Directional shadows require depth-stencil and shader-readable R32 formats.");
         if (settings == _directionalShadows) return;
         WaitForIdle();
+        ReleaseRenderTargets();
         ReleaseDirectionalShadows();
         _directionalShadows = settings;
         if (!settings.Enabled) _localLights = default;
@@ -68,27 +71,18 @@ internal sealed partial class D3D12GraphicsDevice
         _submittedShadowDraws = _submittedShadowCasters = 0;
         _submittedShadowCpu = null;
         _shadowGpuFence = 0;
-        if (!settings.Enabled) return;
+        if (!settings.Enabled)
+        {
+            RestoreTargetsWithoutShadows(null);
+            return;
+        }
         int count = _configuration.BufferCount;
         _shadowConstants = new ID3D12Resource[count];
         _shadowSamples = new bool[count];
         try
         {
             _shadowDsvHeap = _device.CreateDescriptorHeap(new DescriptorHeapDescription(DescriptorHeapType.DepthStencilView, 1));
-            _shadowTarget = _device.CreateCommittedResource(HeapType.Default,
-                ResourceDescription.Texture2D(Format.R32_Typeless, checked((uint)settings.Resolution), checked((uint)settings.Resolution),
-                    mipLevels: 1, flags: ResourceFlags.AllowDepthStencil), ShadowReadState,
-                new ClearValue(Format.D32_Float, 1, 0));
-            _shadowTarget.Name = "ForgeLine Directional Shadow";
-            _device.CreateDepthStencilView(_shadowTarget, new DepthStencilViewDescription
-            { Format = Format.D32_Float, ViewDimension = DepthStencilViewDimension.Texture2D }, ShadowDsv);
-            _shadowDescriptor = _shaderResourceDescriptors.Allocate();
-            _device.CreateShaderResourceView(_shadowTarget, new ShaderResourceViewDescription
-            {
-                Format = Format.R32_Float, ViewDimension = ShaderResourceViewDimension.Texture2D,
-                Shader4ComponentMapping = ShaderComponentMapping.Default,
-                Texture2D = new Texture2DShaderResourceView { MipLevels = 1 }
-            }, new CpuDescriptorHandle(_shaderResourceHeap.GetCPUDescriptorHandleForHeapStart(), _shadowDescriptor, _shaderResourceDescriptorSize));
+            CreateRenderTargets(_surfaceLifecycle.Width, _surfaceLifecycle.Height);
             for (int i = 0; i < count; i++)
             {
                 // Slot zero holds shadow frame data; subsequent aligned slots hold per-draw b0 constants.
@@ -96,29 +90,58 @@ internal sealed partial class D3D12GraphicsDevice
                     ResourceDescription.Buffer(GraphicsDirectionalShadowSettings.ConstantArenaBytesPerFrame), ResourceStates.GenericRead);
                 _shadowConstants[i].Name = $"ForgeLine Shadow Frame Constants {i}";
             }
-            _peakShaderResourceDescriptorsUsed = Math.Max(_peakShaderResourceDescriptorsUsed, _shaderResourceDescriptors.UsedCount);
             if (_timestampFrequency != 0)
             {
                 _shadowQueries = _device.CreateQueryHeap<ID3D12QueryHeap>(new QueryHeapDescription(QueryHeapType.Timestamp, checked((uint)count * 2)));
                 _shadowReadback = _device.CreateCommittedResource(HeapType.Readback, ResourceDescription.Buffer(checked((ulong)count * 16)), ResourceStates.CopyDest);
             }
         }
-        catch
+        catch (Exception exception)
         {
+            ReleaseRenderTargets();
             ReleaseDirectionalShadows();
             _directionalShadows = default;
+            RestoreTargetsWithoutShadows(exception);
             throw;
         }
+    }
+
+    private void RestoreTargetsWithoutShadows(Exception? cause)
+    {
+        try { CreateRenderTargets(_surfaceLifecycle.Width, _surfaceLifecycle.Height); }
+        catch (Exception exception)
+        {
+            ReleaseRenderTargets();
+            _failure = new GraphicsDeviceException("Shadow target rollback failed.", cause ?? exception);
+            throw _failure;
+        }
+    }
+
+    private void CreateShadowViews()
+    {
+        if (_shadowTarget is null) return;
+        _device.CreateDepthStencilView(_shadowTarget, new DepthStencilViewDescription
+        { Format = Format.D32_Float, ViewDimension = DepthStencilViewDimension.Texture2D }, ShadowDsv);
+        _shadowDescriptor = _shaderResourceDescriptors.Allocate();
+        _device.CreateShaderResourceView(_shadowTarget, new ShaderResourceViewDescription
+        {
+            Format = Format.R32_Float, ViewDimension = ShaderResourceViewDimension.Texture2D,
+            Shader4ComponentMapping = ShaderComponentMapping.Default,
+            Texture2D = new Texture2DShaderResourceView { MipLevels = 1 }
+        }, new CpuDescriptorHandle(_shaderResourceHeap.GetCPUDescriptorHandleForHeapStart(), _shadowDescriptor, _shaderResourceDescriptorSize));
+        _peakShaderResourceDescriptorsUsed = Math.Max(_peakShaderResourceDescriptorsUsed, _shaderResourceDescriptors.UsedCount);
+    }
+
+    private void ReleaseShadowViews()
+    {
+        if (_shadowDescriptor >= 0) _shaderResourceDescriptors.Release(_shadowDescriptor);
+        _shadowDescriptor = -1;
     }
 
     private CpuDescriptorHandle ShadowDsv => _shadowDsvHeap!.GetCPUDescriptorHandleForHeapStart();
 
     private void ReleaseDirectionalShadows()
     {
-        _shadowTarget?.Dispose();
-        _shadowTarget = null;
-        if (_shadowDescriptor >= 0) _shaderResourceDescriptors.Release(_shadowDescriptor);
-        _shadowDescriptor = -1;
         if (_shadowConstants is not null)
             foreach (ID3D12Resource? constants in _shadowConstants) constants?.Dispose();
         _shadowConstants = null;
@@ -131,40 +154,72 @@ internal sealed partial class D3D12GraphicsDevice
         _shadowSamples = null;
     }
 
-    internal void BeginDirectionalShadowPass(GraphicsDirectionalShadowFrame frame)
+    internal void BeginDirectionalShadowPass(in GraphicsShadowCascades cascades)
     {
         ValidateRecording();
-        frame.Validate();
-        if (frame.Radius > _directionalShadows.Radius || frame.DepthRange > _directionalShadows.Radius * 4)
-            throw new ArgumentException("Shadow frame coverage exceeds the selected quality profile.", nameof(frame));
         if (!_directionalShadows.Enabled || _shadowRecorded || _shadowRecording || _worldDrawRecorded || _passState.Current != GraphicsFramePass.World)
             throw new InvalidOperationException("An enabled shadow pass must precede all world and overlay draws exactly once.");
+        cascades.Validate();
+        if (cascades.Count > _directionalShadows.CascadeCount) throw new ArgumentException("The quality profile has fewer shadow views.", nameof(cascades));
+        for (int i = 0; i < cascades.Count; i++)
+            if (cascades[i].Radius > _directionalShadows.MaximumRadius || cascades[i].DepthRange > _directionalShadows.MaximumDepthRange)
+                throw new ArgumentException("Shadow frame coverage exceeds the selected quality profile.", nameof(cascades));
         _shadowRecording = true;
         _shadowRecorded = true;
+        _shadowCascadeCount = cascades.Count;
         _shadowStarted = System.Diagnostics.Stopwatch.GetTimestamp();
-        Span<float> data = stackalloc float[24];
-        Matrix4x4 matrix = frame.ViewProjection;
-        MemoryMarshal.Cast<float, Matrix4x4>(data[..16])[0] = matrix;
-        data[16] = frame.Center.X; data[17] = frame.Center.Y; data[18] = frame.Center.Z; data[19] = frame.Radius;
-        data[20] = _directionalShadows.Resolution; data[21] = frame.DepthRange; data[22] = frame.ContactStrength; data[23] = frame.Strength;
+        Span<float> data = stackalloc float[ShadowFrameWords];
+        WriteShadowFrame(cascades, data);
         _shadowConstants![_frameIndex].SetData<float>(data);
         RecordCaptureInput(MemoryMarshal.AsBytes(data));
         ClearLocalLights();
-        MarkTiming(GraphicsTimingPass.TerrainShadows);
+        EnterFramePass(GameFramePass.Shadows);
+        _ = DeclaredTarget(GameFrameTarget.Shadows);
         if (_shadowQueries is not null)
             _commandList.EndQuery(_shadowQueries, QueryType.Timestamp, checked((uint)_frameIndex * 2));
-        _commandList.ResourceBarrierTransition(_shadowTarget!, ShadowReadState, ResourceStates.DepthWrite);
         _commandList.OMSetRenderTargets(Array.Empty<CpuDescriptorHandle>(), ShadowDsv);
         _commandList.ClearDepthStencilView(ShadowDsv, ClearFlags.Depth, 1, 0);
-        _commandList.RSSetViewport(0, 0, _directionalShadows.Resolution, _directionalShadows.Resolution);
-        _commandList.RSSetScissorRect(Vortice.Mathematics.RectI.FromLTRB(0, 0, _directionalShadows.Resolution, _directionalShadows.Resolution));
+        SetShadowViewport(0);
+    }
+
+    internal void SelectShadowCascade(int cascade)
+    {
+        ValidateRecording();
+        if (!_shadowRecording) throw new InvalidOperationException("No directional shadow pass is active.");
+        if ((uint)cascade >= (uint)_shadowCascadeCount) throw new ArgumentOutOfRangeException(nameof(cascade));
+        SetShadowViewport(cascade);
+        MarkTiming(GraphicsTimingPass.TerrainShadows);
+    }
+
+    private void SetShadowViewport(int cascade)
+    {
+        int size = _directionalShadows.Resolution, left = cascade * size;
+        _commandList.RSSetViewport(left, 0, size, size);
+        _commandList.RSSetScissorRect(Vortice.Mathematics.RectI.FromLTRB(left, 0, left + size, size));
+    }
+
+    // The layout matches the cbuffer in DirectionalShadow.hlsli.
+    private void WriteShadowFrame(in GraphicsShadowCascades cascades, Span<float> data)
+    {
+        data.Clear();
+        GraphicsDirectionalShadowFrame first = cascades[0];
+        Matrix4x4 matrix = first.ViewProjection;
+        MemoryMarshal.Cast<float, Matrix4x4>(data[..16])[0] = matrix;
+        for (int i = 0; i < cascades.Count; i++)
+        {
+            Vector3 fromFirst = cascades.FromFirst(i);
+            data[16 + i * 4] = fromFirst.X; data[17 + i * 4] = fromFirst.Y; data[18 + i * 4] = fromFirst.Z;
+            data[19 + i * 4] = 2 * cascades[i].Radius / _directionalShadows.Resolution;
+        }
+        data[32] = _directionalShadows.Resolution; data[33] = first.DepthRange; data[34] = first.ContactStrength; data[35] = first.Strength;
+        data[36] = cascades.Count; data[37] = _directionalShadows.FilterRadius;
+        data[38] = GraphicsShadowCascades.BlendStart; data[39] = GraphicsShadowCascades.BlendEnd;
     }
 
     internal void EndDirectionalShadowPass()
     {
         ValidateRecording();
         if (!_shadowRecording) throw new InvalidOperationException("No directional shadow pass is active.");
-        _commandList.ResourceBarrierTransition(_shadowTarget!, ResourceStates.DepthWrite, ShadowReadState);
         RecordShadowCapture();
         if (_shadowQueries is not null)
         {
@@ -177,7 +232,7 @@ internal sealed partial class D3D12GraphicsDevice
             new CpuDescriptorHandle(_rtvHeap.GetCPUDescriptorHandleForHeapStart(), _frameIndex, _rtvDescriptorSize), _dsvHeap.GetCPUDescriptorHandleForHeapStart());
         _commandList.RSSetViewport(0, 0, WorldWidth, WorldHeight);
         _commandList.RSSetScissorRect(Vortice.Mathematics.RectI.FromLTRB(0, 0, WorldWidth, WorldHeight));
-        MarkTiming(GraphicsTimingPass.Other);
+        EnterFramePass(GameFramePass.World);
         _shadowRecording = false;
         _shadowCpu = System.Diagnostics.Stopwatch.GetElapsedTime(_shadowStarted).TotalMilliseconds;
     }
@@ -206,8 +261,14 @@ internal sealed partial class D3D12GraphicsDevice
     {
         if (_particleRecorded && !_particleRecording && _passState.Current == GraphicsFramePass.World)
             throw new InvalidOperationException("Opaque world draws must precede particle submission.");
-        if (!_shadowRecording) { _worldDrawRecorded = true; return; }
-        if (_shadowDraws >= _directionalShadows.MaximumDraws || instances > _directionalShadows.MaximumCasters - _shadowCasters)
+        if (!_shadowRecording)
+        {
+            if (!_worldDrawRecorded && !_shadowRecorded && !_particleRecording && _passState.Current == GraphicsFramePass.World) EnterFramePass(GameFramePass.World);
+            _worldDrawRecorded = true;
+            return;
+        }
+        if (_shadowDraws >= _directionalShadows.MaximumDraws * _shadowCascadeCount ||
+            instances > _directionalShadows.MaximumCasters * _shadowCascadeCount - _shadowCasters)
             throw new InvalidOperationException("Directional shadow submissions exceed the selected quality budget.");
         _shadowDraws++;
         _shadowCasters += instances;

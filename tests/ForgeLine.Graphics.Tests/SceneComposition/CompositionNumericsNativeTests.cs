@@ -70,8 +70,8 @@ public sealed class CompositionNumericsNativeTests
     {
         const string probe = """
             float4 ProbeMain(float4 position:SV_Position):SV_Target0 {
-                static const float depths[8]={.2,.8,1,.2,.8,.202,.200001,1};
-                static const float references[8]={.2,.8,1,.8,.2,.2,.2,.999};
+                static const float depths[8]={.8,.2,0,.8,.2,.798,.799999,0};
+                static const float references[8]={.8,.2,0,.2,.8,.8,.8,.001};
                 static const float expected[8]={1,1,1,0,0,.95,.999975,0};
                 uint index=uint(position.x)%8;
                 float actual=DepthContinuity(depths[index],references[index]);

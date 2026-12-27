@@ -70,7 +70,7 @@ public sealed class AtmosphereIntegrationTests
                     context.SetAtmosphereView(SceneAtmosphereSettings.CreateView(camera,context.Width,context.Height));
                 if (shadows.Enabled)
                 {
-                    var frame = DirectionalShadowProjection.Create(camera.CaptureState(), lighting, shadows);
+                    var frame = DirectionalShadowProjection.Create(camera.CaptureState(), lighting, shadows)[0];
                     context.BeginDirectionalShadowPass(frame);
                     int count = terrainRenderer.RenderShadow(context, frame, 128);
                     objects.RenderShadow(context,camera,world,1,frame,shadows.MaximumCasters-count,shadows.MaximumDraws-count);
