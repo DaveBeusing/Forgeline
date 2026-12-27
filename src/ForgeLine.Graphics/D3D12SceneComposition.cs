@@ -221,6 +221,9 @@ internal sealed partial class D3D12GraphicsDevice
         constants[34] = _postProcessing.Contrast; constants[35] = _postProcessing.Saturation;
         constants[36] = _postProcessing.EdgeBlend;
         constants[37] = _surfaceLifecycle.Width; constants[38] = _surfaceLifecycle.Height; constants[39] = _postProcessing.Sharpening;
+        GraphicsColorLook look = _postProcessing.Look;
+        look.ShadowTint.CopyTo(constants[40..]); constants[43] = look.Contrast;
+        look.HighlightTint.CopyTo(constants[44..]); constants[47] = look.Saturation;
         RecordCaptureInput(System.Runtime.InteropServices.MemoryMarshal.AsBytes(constants));
         _commandList.SetGraphicsRoot32BitConstants(0, constants);
         _commandList.DrawInstanced(3, 1, 0, 0);

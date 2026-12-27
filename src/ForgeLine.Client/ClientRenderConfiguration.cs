@@ -17,6 +17,8 @@ internal readonly record struct ClientRenderConfiguration(
             Math.Max(1, width), Math.Max(1, height), diagnostics.Surface.BufferCount,
             graphics.AvailableMemoryBudgetBytes, graphics.SupportsParticleRendering,
             graphics.SupportsDirectionalShadows, graphics.SupportsAtmosphere, graphics.SupportsAmbientOcclusion);
+        if (profile.LinearScene) profile = profile with { PostProcessing = profile.PostProcessing with { Look = lighting.Look } };
+        if (!profile.UnitBrightening) lighting = lighting with { UnitLight = 0 };
         return new(profile, profile.Environment.ResolveLighting(lighting), atmosphere with { Quality = profile.Atmosphere });
     }
 
