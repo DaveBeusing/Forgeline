@@ -26,7 +26,7 @@ struct PixelInput
     float3 Normal : TEXCOORD1;
     float2 LocalUv : TEXCOORD2;
     float DebugChunks : TEXCOORD3;
-    float4 MacroTint : COLOR0;
+    float4 Ground : COLOR0;
     nointerpolation float DebugMode : TEXCOORD4;
     nointerpolation float4 LayerUvScale01 : TEXCOORD5;
     nointerpolation float4 LayerUvScale23 : TEXCOORD6;
@@ -173,21 +173,25 @@ float4 PSMain(PixelInput input) : SV_Target0
     weights = RoughenTerrainEdges(worldXZ, weights, input.PackedPaletteSlots);
     float3 texturePosition = BreakTerrainTiling(input.WorldPosition);
     TerrainSurface layer0 = SampleTerrainSurface(LayerBase0, LayerNormal0, LayerOrm0,
-        texturePosition, geometricNormal, input.LayerUvScale01.xy, input.PackedPaletteSlots & 255,
-        weights.x, dx, dy, tangent, bitangent);
+        texturePosition, geometricNormal, input.LayerUvScale01.xy,
+        dx, dy, tangent, bitangent);
     TerrainSurface layer1 = SampleTerrainSurface(LayerBase1, LayerNormal1, LayerOrm1,
-        texturePosition, geometricNormal, input.LayerUvScale01.zw, (input.PackedPaletteSlots >> 8) & 255,
-        weights.y, dx, dy, tangent, bitangent);
+        texturePosition, geometricNormal, input.LayerUvScale01.zw,
+        dx, dy, tangent, bitangent);
     TerrainSurface layer2 = SampleTerrainSurface(LayerBase2, LayerNormal2, LayerOrm2,
-        texturePosition, geometricNormal, input.LayerUvScale23.xy, (input.PackedPaletteSlots >> 16) & 255,
-        weights.z, dx, dy, tangent, bitangent);
+        texturePosition, geometricNormal, input.LayerUvScale23.xy,
+        dx, dy, tangent, bitangent);
     TerrainSurface layer3 = SampleTerrainSurface(LayerBase3, LayerNormal3, LayerOrm3,
-        texturePosition, geometricNormal, input.LayerUvScale23.zw, (input.PackedPaletteSlots >> 24) & 255,
-        weights.w, dx, dy, tangent, bitangent);
+        texturePosition, geometricNormal, input.LayerUvScale23.zw,
+        dx, dy, tangent, bitangent);
     float3 base0 = layer0.Color * UnpackRgb10(input.LayerBaseColorPacked.x);
     float3 base1 = layer1.Color * UnpackRgb10(input.LayerBaseColorPacked.y);
     float3 base2 = layer2.Color * UnpackRgb10(input.LayerBaseColorPacked.z);
     float3 base3 = layer3.Color * UnpackRgb10(input.LayerBaseColorPacked.w);
+    float footprint = max(length(dx.xz), length(dy.xz));
+    TerrainRows rows = FieldRows(worldXZ, input.Ground, footprint);
+    weights = WorkTerrainSoil(worldXZ, weights, rows, input.Ground.w, input.PackedPaletteSlots);
+    weights = BlendTerrainHeights(weights, float4(layer0.Orm.b, layer1.Orm.b, layer2.Orm.b, layer3.Orm.b), footprint);
     float3 blendedNormal = normalize(layer0.Normal * weights.x + layer1.Normal * weights.y
         + layer2.Normal * weights.z + layer3.Normal * weights.w);
     float3 orm = layer0.Orm * weights.x + layer1.Orm * weights.y + layer2.Orm * weights.z + layer3.Orm * weights.w;
@@ -213,23 +217,12 @@ float4 PSMain(PixelInput input) : SV_Target0
             weights.z +
         surface3.x *
             weights.w;
-    float metallicFactor =
-        surface0.y *
-            weights.x +
-        surface1.y *
-            weights.y +
-        surface2.y *
-            weights.z +
-        surface3.y *
-            weights.w;
     float roughness =
         saturate(
             orm.g *
             roughnessFactor);
-    float metallic =
-        saturate(
-            orm.b *
-            metallicFactor);
+    // No ground is metal. The third channel of its textures holds the height instead.
+    const float metallic = 0;
     float ao =
         saturate(
             orm.r);
@@ -243,10 +236,13 @@ float4 PSMain(PixelInput input) : SV_Target0
             weights.z +
          base3 *
             weights.w) *
-        input.MacroTint.rgb;
+        input.Ground.x;
 
     ApplyTerrainVariation(worldXZ, weights, input.PackedPaletteSlots, color);
     ApplyTerrainMicroDetail(input.WorldPosition, dx, dy, color, blendedNormal);
+    ApplyTerrainRows(rows, weights, input.PackedPaletteSlots, color, blendedNormal, roughness);
+    ApplyTerrainWater(worldXZ, input.Ground.w, orm.b, rows.Ridge * rows.Strength, weights, input.PackedPaletteSlots, geometricNormal,
+        color, blendedNormal, roughness);
 
     color =
         ApplySceneLighting(

@@ -63,8 +63,10 @@ public static class AuthoredGroundDetail
         ArgumentNullException.ThrowIfNull(map);
         var profile = TerrainPresentationProfile.CreateCentralDivide(assets);
         if (map.TerrainVisual.ProfileId != CentralDivideProfileId)
-            return new(profile.Materials, TerrainInfrastructureMask.ForAuthoredMap(map));
-        return map.Settlement.Grounds.Count == 0 ? profile : profile.WithRegions(TerrainInfrastructureMask.SettledGround(map.Settlement));
+            return new TerrainPresentationProfile(profile.Materials, TerrainInfrastructureMask.ForAuthoredMap(map)).WithFields(map.Settlement);
+        return profile.WithRegions(TerrainInfrastructureMask.SettledGround(map.Settlement))
+            .WithRegionsBelow([.. TerrainInfrastructureMask.BaseGround(map), .. TerrainInfrastructureMask.CrossingGround(map)])
+            .WithFields(map.Settlement);
     }
 
     private static IEnumerable<ScatterArea> Clearance(BattlefieldDefinition map)

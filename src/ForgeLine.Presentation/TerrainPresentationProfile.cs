@@ -48,6 +48,8 @@ public sealed class TerrainPresentationProfile
     private readonly TerrainBlendRegion[] _surfaceMarks = [];
     private readonly BiomeTerrainMaterialSource? _biome;
 
+    internal TerrainFieldRows FieldRows { get; init; } = TerrainFieldRows.Empty;
+
     public TerrainPresentationProfile(
         IEnumerable<TerrainMaterialDefinition> materials,
         IEnumerable<TerrainBlendRegion>? regions = null)
@@ -134,11 +136,19 @@ public sealed class TerrainPresentationProfile
         _surfaceMarks.CopyTo(priority, 0);
         for (int index = 0; index < marks.Length; index++)
             regions[_regions.Length + index] = priority[_surfaceMarks.Length + index] = marks[index].ToBlendRegion();
-        return new(_materials.Values, regions, priority, _biome);
+        return new(_materials.Values, regions, priority, _biome) { FieldRows = FieldRows };
     }
 
     internal TerrainPresentationProfile WithRegions(IEnumerable<TerrainBlendRegion> regions) =>
-        new(_materials.Values, [.. _regions, .. regions], _surfaceMarks, _biome);
+        new(_materials.Values, [.. _regions, .. regions], _surfaceMarks, _biome) { FieldRows = FieldRows };
+
+    /// <summary>Adds regions under the existing ones, so that they do not cover roads and paved yards.</summary>
+    internal TerrainPresentationProfile WithRegionsBelow(IEnumerable<TerrainBlendRegion> regions) =>
+        new(_materials.Values, [.. regions, .. _regions], _surfaceMarks, _biome) { FieldRows = FieldRows };
+
+    /// <summary>The same ground with furrows and stubble rows on the fields of the map.</summary>
+    public TerrainPresentationProfile WithFields(SettlementPlan settlement) =>
+        new(_materials.Values, _regions, _surfaceMarks, _biome) { FieldRows = new(SettlementFields.Create(settlement)) };
 
     public TerrainMaterialDefinition GetMaterial(
         TerrainMaterialSlot slot) =>

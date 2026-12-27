@@ -890,7 +890,8 @@ public sealed partial class TerrainRenderer : IDisposable
         Vector3 Position,
         Vector3 Normal,
         Vector2 LocalUv,
-        Vector4 MacroTint)
+        // Brightness, direction of field rows (see TerrainFieldRows), and wetness above zero or stubble below it.
+        Vector4 Ground)
     {
         public const int SizeInBytes = 48;
     }

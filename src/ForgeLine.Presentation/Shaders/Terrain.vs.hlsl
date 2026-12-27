@@ -23,7 +23,7 @@ struct VertexInput
     float3 Position : POSITION;
     float3 Normal : NORMAL;
     float2 LocalUv : TEXCOORD0;
-    float4 MacroTint : COLOR0;
+    float4 Ground : COLOR0;
 };
 
 struct VertexOutput
@@ -34,7 +34,7 @@ struct VertexOutput
     float3 Normal : TEXCOORD1;
     float2 LocalUv : TEXCOORD2;
     float DebugChunks : TEXCOORD3;
-    float4 MacroTint : COLOR0;
+    float4 Ground : COLOR0;
     nointerpolation float DebugMode : TEXCOORD4;
     nointerpolation float4 LayerUvScale01 : TEXCOORD5;
     nointerpolation float4 LayerUvScale23 : TEXCOORD6;
@@ -65,8 +65,8 @@ VertexOutput VSMain(VertexInput input)
         input.LocalUv;
     output.DebugChunks =
         (DebugFlags & 1) != 0 ? 1.0f : 0.0f;
-    output.MacroTint =
-        input.MacroTint;
+    output.Ground =
+        input.Ground;
     output.DebugMode =
         // The fraction carries the overview muting; the mode checks round it away.
         float((DebugFlags >> 1) & 0x7fu) +
