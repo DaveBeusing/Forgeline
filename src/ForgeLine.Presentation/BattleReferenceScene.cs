@@ -28,7 +28,7 @@ internal static class BattleReferenceScene
     private static readonly PlayerId Player = new(1), Opponent = new(2);
     private static readonly JsonSerializerOptions JsonOptions = new() { IncludeFields = true };
 
-    private static readonly UnitId[] Vehicles =
+    internal static readonly UnitId[] Vehicles =
         [UnitIds.MainBattleTank, UnitIds.MainBattleTank, UnitIds.ScoutVehicle, UnitIds.MainBattleTank, UnitIds.MobileArtillery];
 
     private static readonly VfxEffectKind[] Bursts =
@@ -71,7 +71,7 @@ internal static class BattleReferenceScene
             new ChunkDecorationProvider(AuthoredGroundDetail.Create(match.Battlefield, match.Terrain))));
         match.Simulation.RunTicks(BurnTicks);
 
-        var ground = new Ground(match, SelectTarget(kind, match.Battlefield), (uint)kind + 1);
+        var ground = new BattleGround(match, SelectTarget(kind, match.Battlefield), (uint)kind + 1);
         EntityRegistry entities = match.Simulation.Entities;
         // Trenches first: they need the longest free places and define the front of the open field.
         for (int i = 0; i < plan.Trenches; i++)
@@ -179,16 +179,15 @@ internal static class BattleReferenceScene
         }
     }
 
-    private static void AddEffects(List<RenderInstance> instances, in Plan plan, Ground ground, List<Vector3> wrecks,
-        List<Vector3> vehicles, SimulationTick tick)
+    internal static void AddEffects(List<RenderInstance> instances, in Plan plan, BattleGround ground, List<Vector3> wrecks,
+        List<Vector3> vehicles, SimulationTick tick, uint identity = 0xC000_0000)
     {
-        uint identity = 0xC000_0000;
         for (int i = 0; i < plan.Effects; i++)
         {
             // Half of the effects burn on: first on the wrecks, then in the open. The others have just started.
             bool continuous = i % 2 == 0;
             VfxEffectKind kind = continuous ? Fires[i / 2 % Fires.Length] : Bursts[i / 2 % Bursts.Length];
-            Vector3 position = kind == VfxEffectKind.MuzzleTankCannon ? vehicles[i % vehicles.Count] + Vector3.UnitY * 1.8f + Ground.Forward(i % vehicles.Count % 2 == 0) * 5
+            Vector3 position = kind == VfxEffectKind.MuzzleTankCannon ? vehicles[i % vehicles.Count] + Vector3.UnitY * 1.8f + BattleGround.Forward(i % vehicles.Count % 2 == 0) * 5
                 : continuous && i / 2 < wrecks.Count ? wrecks[i / 2] + Vector3.UnitY
                 : ground.Scatter(i % 4 < 2, plan.Width, plan.Depth, 0) + Vector3.UnitY * .5f;
             EntityId entity = new(identity++, 1);
@@ -213,80 +212,5 @@ internal static class BattleReferenceScene
             .MaxBy(candidate => settlement.Objects.Count(item => Vector2.Distance(new Vector2(item.X, item.Z) / 1000, candidate) < 90 &&
                 (field ? SettlementCatalog.Models[item.Model].Role is SettlementRole.Crop or SettlementRole.Tree or SettlementRole.Hedge
                     : SettlementCatalog.Models[item.Model].Role == SettlementRole.Building)));
-    }
-
-    /// <summary>Free places on both sides of a front that runs across the picture.</summary>
-    private sealed class Ground
-    {
-        private const float NoMansLandMeters = 9;
-        private static readonly Vector2 Across = Vector2.Normalize(new(1, -1)), Ahead = Vector2.Normalize(new(1, 1));
-        private readonly MatchRuntime _match;
-        private readonly AxisAlignedBounds[] _obstacles;
-        private readonly List<(Vector2 Position, float Radius)> _used = [];
-        private uint _state;
-
-        internal Ground(MatchRuntime match, Vector2 target, uint seed)
-        {
-            _match = match;
-            _state = seed * 0x9E37_79B9;
-            Target = Height(target);
-            _obstacles = [.. match.Battlefield.StaticNavigationObstacles.Where(o => o.Maximum.X > target.X - 400 && o.Minimum.X < target.X + 400 &&
-                o.Maximum.Z > target.Y - 400 && o.Minimum.Z < target.Y + 400)];
-        }
-
-        internal Vector3 Target { get; }
-
-        internal static Vector3 Forward(bool own) => new Vector3(Ahead.X, 0, Ahead.Y) * (own ? 1 : -1);
-
-        internal Quaternion Facing(bool own, float spread = 0) => Quaternion.CreateFromAxisAngle(Vector3.UnitY,
-            MathF.PI * (own ? .25f : 1.25f) + (Next() - .5f) * 2 * spread);
-
-        /// <summary>A place at the given distance along the front and behind it. It moves along until it is free.</summary>
-        internal Vector3 Place(bool own, float along, float behind, float clearance)
-        {
-            for (int step = 0; step < 40; step++)
-                if (TryUse(own, along, behind + step * 2, clearance, out Vector3 position)) return position;
-            throw new InvalidOperationException("The battle has no free place for its field works.");
-        }
-
-        /// <summary>A random free place. Most lie near the middle of the front.</summary>
-        internal Vector3 Scatter(bool own, float width, float depth, float clearance)
-        {
-            for (int attempt = 0; attempt < 4_000; attempt++)
-            {
-                // A crowded front grows instead of failing.
-                float growth = 1 + attempt / 1_000f;
-                float along = (Next() + Next() - 1) * width * growth, behind = NoMansLandMeters + Next() * Next() * depth * growth;
-                if (TryUse(own, along, behind, clearance, out Vector3 position)) return position;
-            }
-            throw new InvalidOperationException("The battle has no free place left.");
-        }
-
-        private bool TryUse(bool own, float along, float behind, float clearance, out Vector3 position)
-        {
-            Vector2 point = new Vector2(Target.X, Target.Z) + Across * along - Ahead * (own ? behind : -behind);
-            position = default;
-            if (!_match.Terrain.TrySampleHeight(point.X, point.Y, out _)) return false;
-            if (clearance > 0)
-            {
-                foreach (AxisAlignedBounds o in _obstacles)
-                    if (point.X > o.Minimum.X - clearance && point.X < o.Maximum.X + clearance &&
-                        point.Y > o.Minimum.Z - clearance && point.Y < o.Maximum.Z + clearance) return false;
-                foreach (var (other, radius) in _used)
-                    if (Vector2.Distance(other, point) < radius + clearance) return false;
-                _used.Add((point, clearance));
-            }
-            position = Height(point);
-            return true;
-        }
-
-        private Vector3 Height(Vector2 point) => _match.Terrain.TrySampleHeight(point.X, point.Y, out float height)
-            ? new(point.X, height, point.Y) : throw new InvalidOperationException("The battle lies outside the terrain.");
-
-        private float Next()
-        {
-            _state ^= _state << 13; _state ^= _state >> 17; _state ^= _state << 5;
-            return (_state & 0xFFFF) / 65536f;
-        }
     }
 }

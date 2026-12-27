@@ -110,6 +110,8 @@ internal sealed class GraphicsResourceRetirement
         internal long LogicalBytes { get; } = logicalBytes;
         internal ulong LastUseFence { get; set; }
         internal bool Recording { get; set; }
+        /// <summary>The upload that fills this resource, until the graphics queue may read it.</summary>
+        internal object? Upload { get; set; }
         internal bool IsDisposed { get; set; }
 
         internal void ThrowIfDisposed() => ObjectDisposedException.ThrowIf(IsDisposed, this);
