@@ -54,6 +54,12 @@ public sealed class MatchDaylightPresetTests
     {
         float[] cloud = Enum.GetValues<MatchDaylight>().Select(x => MatchDaylightPresets.CloudLight(MatchDaylightPresets.Lighting(x, Day)).Y).ToArray();
         Assert.True(cloud[(int)MatchDaylight.Night] < cloud[(int)MatchDaylight.Dusk] && cloud[(int)MatchDaylight.Dusk] < cloud[(int)MatchDaylight.ClearDay]);
+        // What a fire adds to the picture stays the same, however much a preset raises the exposure.
+        foreach (MatchDaylight daylight in Enum.GetValues<MatchDaylight>())
+        {
+            SceneLightingSettings lighting = MatchDaylightPresets.Lighting(daylight, Day);
+            Assert.Equal(Day.Exposure, lighting.Exposure * LocalLightSubmission.ExposureShare(lighting), 3);
+        }
         float[] lamps = Enum.GetValues<MatchDaylight>().Select(x => LocalLightSubmission.LampStrength(MatchDaylightPresets.Lighting(x, Day))).ToArray();
         Assert.Equal(0, lamps[(int)MatchDaylight.ClearDay]);
         Assert.Equal(0, lamps[(int)MatchDaylight.Overcast]);
