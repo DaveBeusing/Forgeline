@@ -113,10 +113,12 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
                     ? _device.QueryInterfaceOrNull<ID3D12InfoQueue>()
                     : null;
 
+            OpenMemory();
             if (configuration.PipelineCacheDirectory is { } cacheDirectory) OpenPipelineCache(cacheDirectory);
 
             _commandQueue = _device.CreateCommandQueue(CommandListType.Direct);
             _commandQueue.Name = "ForgeLine Graphics Queue";
+            OpenCopyQueue();
 
             int initialWidth =
                 Math.Max(
@@ -288,6 +290,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
                     IntermediateUnavailableReason = _sceneOutput.Enabled ? null : "Linear scene composition is disabled."
                 },
                 Memory = _configuration.EnableMemoryDiagnostics && _failure is null ? CaptureMemoryBudget() : null,
+                MemoryUse = MemoryUse,
                 Resources =
                     new GraphicsResourceDiagnostics(
                         _loadedTextureCount,
@@ -459,40 +462,10 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         ThrowIfDisposed();
         description.Validate();
 
-        HeapType heapType;
-        ResourceStates initialState;
-
-        switch (description.Memory)
-        {
-            case GraphicsBufferMemory.GpuLocal:
-                heapType = HeapType.Default;
-                initialState = ResourceStates.Common;
-                break;
-
-            case GraphicsBufferMemory.Upload:
-                heapType = HeapType.Upload;
-                initialState = ResourceStates.GenericRead;
-                break;
-
-            case GraphicsBufferMemory.Readback:
-                heapType = HeapType.Readback;
-                initialState = ResourceStates.CopyDest;
-                break;
-
-            default:
-                throw new ArgumentOutOfRangeException(
-                    nameof(description),
-                    description.Memory,
-                    "Unsupported graphics buffer memory type.");
-        }
-
-        ID3D12Resource resource = _device.CreateCommittedResource(
-            heapType,
-            ResourceDescription.Buffer(description.SizeInBytes, description.Writable ? ResourceFlags.AllowUnorderedAccess : ResourceFlags.None),
-            initialState);
+        D3D12MemoryPool.PooledResource memory = AllocateBuffer(description);
         _buffersCreated++;
 
-        return new D3D12GraphicsBuffer(this, description, resource);
+        return new D3D12GraphicsBuffer(this, description, memory);
     }
 
     public IGraphicsTexture CreateTexture(
@@ -500,6 +473,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
     {
         ThrowIfDisposed();
         ArgumentNullException.ThrowIfNull(texture);
+        long started = System.Diagnostics.Stopwatch.GetTimestamp();
 
         GraphicsTextureDescription description =
             texture.Description;
@@ -526,21 +500,19 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
             _uploadLayouts, _uploadRows, _uploadRowSizes, out ulong uploadSize);
         _ = UploadArenaLimits.Capacity(uploadSize);
 
-        ID3D12Resource? resource = null;
+        D3D12MemoryPool.PooledResource? memory = null;
         int descriptorIndex = -1;
         GraphicsResourceRetirement.Resource? lifetime = null;
         bool committed = false;
 
         try
         {
-            resource =
-                _device.CreateCommittedResource(
-                    HeapType.Default,
-                    resourceDescription,
-                    ResourceStates.CopyDest);
+            // The copy queue only knows COMMON. Copying and sampling promote the texture from there.
+            memory = _textureMemory!.Create(resourceDescription, ResourceStates.Common);
+            ID3D12Resource resource = memory.Native;
             resource.Name =
                 $"ForgeLine Texture {description.Width}x{description.Height} Mips={description.MipCount}";
-            ID3D12Resource ownedResource = resource;
+            D3D12MemoryPool.PooledResource ownedResource = memory;
             lifetime = RegisterResource(() =>
             {
                 if (committed)
@@ -602,6 +574,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
                     _shaderResourceDescriptors.UsedCount);
 
             committed = true;
+            _frameUploadTicks += System.Diagnostics.Stopwatch.GetTimestamp() - started;
             return new D3D12GraphicsTexture(
                 this,
                 description,
@@ -625,7 +598,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
             }
             else
             {
-                resource?.Dispose();
+                memory?.Dispose();
             }
             throw;
         }
@@ -669,6 +642,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
 
     private void RenderFrameCore(GraphicsColor clearColor, Action<IGraphicsCommandContext>? recordCommands)
     {
+        RetireFinishedUploads();
         _resources.Collect(GetCompletedFence());
 
         ApplyPendingResize();
@@ -785,6 +759,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         InjectSchedulingFailure(SchedulingOperation.ExecuteFrame);
         _commandQueue.ExecuteCommandList(_commandList);
         _submittedFrameCount++;
+        _frameUploadBytes = _frameUploadTicks = 0;
         SignalSubmittedFrame();
         PublishDirectionalShadowSubmission();
         _submittedAtmosphereApplied = _recordedAtmosphereApplied;
@@ -866,6 +841,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
     private void WaitForIdleCore(bool provenanceCleanup = false)
     {
         FlushUploads(provenanceCleanup);
+        FinishAllUploads();
 
         ulong fenceValue = _nextFenceValue++;
         CheckResult(_commandQueue.Signal(_frameFence, fenceValue), "fence-signal-failed");
@@ -916,6 +892,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         ReleasePreparedPipelines();
         InvalidateTextureBindings();
         ReleaseUploadArena();
+        ReleaseMemory();
         ReleaseCompute();
         ReleaseDirectionalShadows();
         ReleaseParticleQueries();
@@ -967,8 +944,8 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         _textureBindingFailureCount++;
     }
 
-    internal void ReleaseTexture(
-        ID3D12Resource resource,
+    private void ReleaseTexture(
+        D3D12MemoryPool.PooledResource resource,
         int descriptorIndex,
         long residentByteCount)
     {
@@ -1322,7 +1299,6 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
             batch.Commands.CopyTextureRegion(new TextureCopyLocation(destination, checked((uint)mipIndex)),
                 0, 0, 0, new TextureCopyLocation(batch.Upload, layout));
         }
-        batch.Commands.ResourceBarrierTransition(destination, ResourceStates.CopyDest, ResourceStates.AllShaderResource);
         FinishUploadTransfer(batch, destinationLifetime, offset + size, size);
         if (frozenSource is not null)
         {
@@ -1344,7 +1320,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         if (!texture.Description.DeferUploadWait)
         {
             FlushUploads();
-            WaitForFence(batch.Fence);
+            WaitForUpload(batch.Fence);
         }
     }
 
@@ -1687,7 +1663,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
     internal void UseResource(GraphicsResourceRetirement.Resource resource)
     {
         ValidateRecording();
-        if (_activeUploadBatch >= 0) FlushUploads();
+        if (resource.Upload is { } upload) MakeUploadVisible((UploadBatch)upload);
         _resources.Use(resource);
     }
 
@@ -1718,6 +1694,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
             resource.IsDisposed = true;
             return;
         }
+        RetireFinishedUploads();
         ulong completed = GetCompletedFence();
         _resources.Collect(completed);
         if (_resources.PendingCount == GraphicsResourceRetirement.Capacity && !_recording)
@@ -1729,9 +1706,11 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         _boundInputTracker?.Retire(resource);
     }
 
-    private ulong GetCompletedFence()
+    private ulong GetCompletedFence() => GetCompletedFence(_frameFence);
+
+    private ulong GetCompletedFence(ID3D12Fence fence)
     {
-        ulong value = _frameFence.CompletedValue;
+        ulong value = fence.CompletedValue;
         if (value == ulong.MaxValue)
         {
             throw CreateDeviceFailure("Direct3D 12 device removed during fence observation.", _device.DeviceRemovedReason.Code);
@@ -1739,21 +1718,23 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         return value;
     }
 
-    private void WaitForFence(ulong fenceValue)
+    private void WaitForFence(ulong fenceValue) => WaitForFence(_frameFence, fenceValue);
+
+    private void WaitForFence(ID3D12Fence fence, ulong fenceValue)
     {
-        if (GetCompletedFence() >= fenceValue)
+        if (GetCompletedFence(fence) >= fenceValue)
         {
             return;
         }
         _fenceWaitCount++;
-        CheckResult(_frameFence.SetEventOnCompletion(fenceValue, _frameFenceEvent), "fence-event-failed");
+        CheckResult(fence.SetEventOnCompletion(fenceValue, _frameFenceEvent), "fence-event-failed");
         long started = System.Diagnostics.Stopwatch.GetTimestamp();
-        while (GetCompletedFence() < fenceValue)
+        while (GetCompletedFence(fence) < fenceValue)
         {
             _ = _frameFenceEvent.WaitOne(100);
             // Completion can occur during the wait that reaches the deadline.
             // Observe it before classifying a timeout; no further wait is granted.
-            ulong completed = GetCompletedFence();
+            ulong completed = GetCompletedFence(fence);
             if (completed >= fenceValue) return;
             if (System.Diagnostics.Stopwatch.GetElapsedTime(started) >= TimeSpan.FromSeconds(10))
             {

@@ -115,6 +115,23 @@ public sealed class NativeUploadSchedulingTests
     }
 
     [Fact]
+    public void ReusedUploadBatchesReleaseEveryBufferTheyFilled()
+    {
+        using var fixture = new NativeFixture(false);
+        fixture.Device.WaitForIdle();
+        // The copy of a batch may finish at any moment while the next one looks for a free place.
+        for (int round = 0; round < 24; round++)
+        {
+            var buffers = new List<IGraphicsBuffer>();
+            for (int i = 0; i < UploadArenaLimits.MaximumTransfersPerBatch + 1; i++)
+                buffers.Add(fixture.Device.CreateInitializedStaticBuffer(new(36, StaticGraphicsBufferUsage.Vertex), NativeFixture.Vertices()));
+            foreach (IGraphicsBuffer buffer in buffers) buffer.Dispose();
+        }
+        fixture.Device.WaitForIdle();
+        Assert.Equal(0, fixture.Device.Diagnostics.Health.PendingRetirementCount);
+    }
+
+    [Fact]
     public void FailedStagingGrowthPreservesPreviouslyValidBuffer()
     {
         using var fixture = new NativeFixture(false);
