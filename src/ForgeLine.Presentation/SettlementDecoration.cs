@@ -26,6 +26,9 @@ internal static class SettlementDecoration
         return result;
     }
 
+    /// <summary>A crop that the ground cover grows again. Furrows keep their full depth.</summary>
+    internal static bool IsCrop(string assetId) => assetId is SettlementCatalog.AssetPrefix + "field_wheat" or SettlementCatalog.AssetPrefix + "field_crop";
+
     private static ScatterClassification Classify(SettlementModel model) => model.Role switch
     {
         SettlementRole.Tree => ScatterClassification.Tree,

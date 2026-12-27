@@ -10,6 +10,8 @@
   <data name="LowDelayHelp" xml:space="preserve"><value>Maus und Kamera reagieren schneller. Grosse Schlachten koennen Bilder pro Sekunde verlieren.</value></data>
   <data name="Antialiasing" xml:space="preserve"><value>KANTENGLAETTUNG</value></data>
   <data name="AntialiasingHelp" xml:space="preserve"><value>Low und High glaetten Kanten in einem Bild. Temporal verbindet mehrere Bilder und beruhigt Zaeune und Gras. Gilt ab dem naechsten Gefecht.</value></data>
+  <data name="GroundCover" xml:space="preserve"><value>GRAS UND GETREIDE</value></data>
+  <data name="GroundCoverHelp" xml:space="preserve"><value>Dichtes Gras, Weizen und Feldpflanzen rund um die Kamera. Kein Einfluss auf Sicht und Deckung. Gilt ab dem naechsten Gefecht.</value></data>
   <data name="UnitBrightening" xml:space="preserve"><value>EINHEITEN AUFHELLEN</value></data>
   <data name="UnitBrighteningHelp" xml:space="preserve"><value>Etwas mehr Licht und ein heller Rand heben Einheiten vom Boden ab. Gilt ab dem naechsten Gefecht.</value></data>
   <data name="AmbientOcclusion" xml:space="preserve"><value>UMGEBUNGSVERDECKUNG</value></data>

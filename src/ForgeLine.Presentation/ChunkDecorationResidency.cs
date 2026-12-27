@@ -15,6 +15,8 @@ public readonly record struct ChunkDecorationRenderSettings
     public int MaximumResidentChunks { get; init; } = 32;
     public int MaximumResidentInstances { get; init; } = 65_536;
     public int MaximumAdmissionsPerPrepare { get; init; } = 32;
+    /// <summary>Where this cover grows plants, the crop models become the low ground of the field.</summary>
+    public GroundCoverSettings GroundCover { get; init; }
     public void Validate()
     {
         if (MaximumResidentChunks is < 1 or > 256 || MaximumResidentInstances is < 1 or > 65_536 ||
@@ -168,7 +170,7 @@ internal sealed class ChunkDecorationResidency
                 new(5000u + (uint)visual), RenderMaterialHandle.Default, RenderVisibilityMask.World, chunk.FirstOrdinal + (uint)index,
                 WorldFeature: new(visual, kind, default, Inspectable: false))
                 { Decoration = new(item.StableId, species.AssetId, species.PivotHeightPermille / 1000f, transform.TintMultiplier,
-                    item.Classification == ScatterClassification.Landmark) };
+                    item.Classification == ScatterClassification.Landmark) { IsCrop = SettlementDecoration.IsCrop(species.AssetId) } };
         }
         return result;
     }

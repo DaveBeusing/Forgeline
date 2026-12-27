@@ -36,6 +36,7 @@ The optional [render-owner telemetry](rendering/render-engine-upgrade/Telemetry.
 - [Directional shadows and contact occlusion](#directional-shadows-and-contact-occlusion)
 - [Ambient occlusion](#ambient-occlusion)
 - [Temporal antialiasing](#temporal-antialiasing)
+- [Ground cover](#ground-cover)
 - [Direction of scene depth](#direction-of-scene-depth)
 - [Atmospheric fog and scene depth](#atmospheric-fog-and-scene-depth)
 - [Depth-aware GPU particles](#depth-aware-gpu-particles)
@@ -541,6 +542,21 @@ Corners, trenches and the ground under vehicles get less light from the sky. `FO
 - Some graphics cards leave the outermost pixels empty while the picture is shifted. These pixels keep their earlier color, and haze and particles use the depth of the neighbor inside (`DepthInside` in `Depth.hlsli`).
 
 The reasons are in [the decision record](adr/TemporalAntialiasing.md).
+
+## Ground cover
+
+Dense grass and crops stand around the camera. The setting **Grass and crops** or `FORGELINE_GROUND_COVER` chooses `Off`, `Low`, `Medium` or `High`. The cover is only a picture: it has no entities and no effect on sight, cover, movement or construction.
+
+- **What grows:** meadow grass and dry grass follow the drawn ground materials, and reeds grow on mud. Fields get wheat, a low crop or, after the harvest, stubble. Paved ground, rock, streets, yards with gravel and houses stay free. `GroundCoverField` decides it from the map alone, so a map always shows the same cover.
+- **How it is drawn:** a shared mesh holds the blades of 4 x 4 m. `GroundCoverRenderer` draws it once per visible patch. 64 bytes per patch hold the height of the ground, its color, and two bits for each square of half a meter: does something stand there, and does it lie flat. A background task builds the patches in cells of 32 m.
+- **Distance:** up to 45 m every blade is drawn. Further away there are fewer and wider ones. Each blade shrinks before it goes, so nothing pops up while the camera moves. At the end of the range the cover sinks into the ground and takes its color.
+- **Traces of a match:** vehicles press the cover down. Craters, buildings and roads remove it. `GroundCoverTraces` remembers this for the whole match and only knows what the player has been shown.
+- **Wind and light:** the cover moves in the wave of the trees and with short gusts. It receives shadows and the light of fires and lamps, but casts no shadows. The lower part of the blades is darker instead.
+- **Height:** no plant is higher than 0.9 m, so the upper half of a standing soldier stays visible.
+- The block models of wheat and crops become the low ground of the field where the cover grows. They rise to their full height where it ends, so distant fields keep their color.
+- The cover is timed as the pass `Vegetation`, together with trees and bushes. A capture manifest lists cells, patches and triangles in `groundCover`.
+
+The reasons are in [the decision record](adr/GroundCoverAroundTheCamera.md).
 
 ## Direction of scene depth
 

@@ -90,14 +90,14 @@ GPU time in `BattleVillage`, 1920 x 1080, Medium, 95th percentile, on the refere
 | Shadows | 2.0 ms | 0.8 to 1.3 ms |
 | Ambient occlusion | 1.0 ms | 0.5 ms |
 | Anti-aliasing | 0.8 ms | spatial: part of the composition, which takes 0.1 to 0.4 ms; temporal: 0.13 ms more |
-| Vegetation | 2.0 ms | not measured alone |
+| Vegetation | 2.0 ms | 0.4 ms with ground cover |
 | Terrain and water | 1.5 ms | not measured alone |
 | Units and buildings | 2.0 ms | not measured alone |
 | Vegetation, terrain, units and buildings together | 5.5 ms | 2.2 to 2.8 ms |
 | Particles | 1.5 ms | 0.02 ms |
 | Everything together | 11 ms | 2.5 to 3.6 ms |
 
-Shadows, ambient occlusion and the total are from 0.1.582, the other rows from 0.1.580. The renderer times the world as one pass, so vegetation, terrain, units and buildings only have a common value.
+Shadows, ambient occlusion, vegetation and the total are from 0.1.582, the other rows from 0.1.580. The renderer times the world as one pass, so terrain, units and buildings only have a common value.
 
 ## Baseline of 0.1.580
 
@@ -175,6 +175,29 @@ The next table compares `Temporal` with the spatial mode `High` in `BattleVillag
 - 39 repetitions of one picture in `BattleOpenField` at 40 m are equal.
 - Units stood still in these pictures. That moving objects leave no trail is covered by a test, not by a recording.
 
+
+## Ground cover
+
+The cover is described in [Ground cover around the camera](adr/GroundCoverAroundTheCamera.md). Measured at 1920 x 1080 on a clear day in Medium. The values are the GPU time of all vegetation in milliseconds: the higher median of two runs, and the higher 95th percentile in brackets.
+
+| Scene | Cover | 40 m | 120 m | 420 m | 1,000 m |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `BattleVillage` | Off | 0.02 (0.02) | 0.05 (0.05) | 0.09 (0.10) | 0.10 (0.10) |
+| `BattleVillage` | Medium | 0.12 (0.29) | 0.21 (0.37) | 0.09 (0.10) | 0.10 (0.10) |
+| `BattleOpenField` | Off | 0.19 (0.25) | 0.16 (0.18) | 0.13 (0.13) | 0.09 (0.10) |
+| `BattleOpenField` | Medium | 0.21 (0.25) | 0.37 (0.51) | 0.13 (0.13) | 0.09 (0.09) |
+| `BattleStress` | Off | 0.17 (0.18) | 0.23 (0.23) | 0.17 (0.17) | 0.14 (0.17) |
+| `BattleStress` | Medium | 0.35 (0.36) | 0.29 (0.30) | 0.17 (0.19) | 0.14 (0.14) |
+
+- The budget for vegetation is 2.0 ms. The cover ends before 420 m, so it costs nothing there.
+- In the village at 120 m, Low takes 0.13 ms, Medium 0.21 ms and High 0.28 ms. They draw 0.4, 0.9 and 1.3 million triangles.
+- The processor needs 0.01 to 0.04 ms for the patches while the camera rests, and 0.05 to 0.10 ms while it moves.
+- The time of the whole frame differs more between two equal runs than between Off and Medium.
+- Along the camera path `Sweep` the difference between Off and Medium changes by at most 0.08 steps of 255 from one picture to the next, so nothing appears suddenly.
+- 39 of 40 repeated pictures are equal. In one, a single color channel of one pixel differs by one step.
+- These numbers are from before the cover received the light of fires and lamps, which adds work close to them.
+
+[The village at 120 m without cover and with Medium](evidence/ground-cover/village-off-medium.jpg), drawn by the software adapter.
 
 ## Unit contrast
 

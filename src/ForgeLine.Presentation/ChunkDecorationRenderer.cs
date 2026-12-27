@@ -17,6 +17,7 @@ internal sealed class ChunkDecorationRenderer(SimpleInstanceRenderer renderer) :
         _residency.Prepare(decorations, snapshot.SessionId, camera, request, settings);
         if (!ReferenceEquals(decorations, _source)) renderer.ResetDecorationBindings();
         renderer.DecorationSource = decorations;
+        renderer.DecorationSettings = settings;
         renderer.Prepare(camera, _residency.World, request with { Alpha = 1, Shadow = _residency.HasShadowCasters ? request.Shadow : null });
         _source = decorations; _session = snapshot.SessionId;
         Diagnostics = _residency.Diagnostics;

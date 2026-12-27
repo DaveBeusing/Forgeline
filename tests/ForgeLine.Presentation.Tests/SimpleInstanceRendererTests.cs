@@ -627,6 +627,72 @@ public sealed class SimpleInstanceRendererTests : IDisposable
     }
 
     [Theory]
+    [InlineData(0, GroundCoverDensity.Off)]
+    [InlineData(3, GroundCoverDensity.Off)]
+    [InlineData(7, GroundCoverDensity.Off)]
+    [InlineData(0, GroundCoverDensity.Medium)]
+    [InlineData(3, GroundCoverDensity.Medium)]
+    [InlineData(7, GroundCoverDensity.Medium)]
+    public void CropHeightMatchesCurrentAndEarlierWindAcrossBlocks(int helpers, GroundCoverDensity density)
+    {
+        _graphics.CaptureUploads = true;
+        _graphics.TemporalAntialiasing = true;
+        using var team = new WorkerTeam(helpers);
+        using var referenceGraphics = new FakeGraphicsDevice { CaptureUploads = true };
+        using var reference = new SimpleInstanceRenderer(referenceGraphics, clusterCulling: false, workers: team);
+        using var renderer = new SimpleInstanceRenderer(_graphics, clusterCulling: false, workers: team);
+        var cover = new GroundCoverSettings(density);
+        renderer.DecorationSettings = new() { GroundCover = cover };
+        var camera = new RtsCamera(new() { InitialDistance = 30 });
+        var world = new RenderWorld();
+        var buffer = new PresentationSnapshotBuffer();
+        RenderInstance[] crops = Enumerable.Range(1, 1280).Select(index =>
+            Instance(new((uint)index, 1), camera.Target + new Vector3(index % 16 * .1f, 0, index / 16 * .03f), new Vector3(4)) with
+            {
+                WorldFeature = new(WorldVisualId.VegetationGrassClump, WorldPresentationKind.Vegetation, default, false),
+                Decoration = new((ulong)index, "mesh.world.vegetation.grass_clump", .5f, 1) { IsCrop = true }
+            }).ToArray();
+        FakeGraphicsBuffer? instances = null;
+        Matrix4x4[] earlier = [];
+        Draw(1, 1);
+        Draw(2, 1.5);
+        Draw(3, 1.5); // Pausing wind must not produce motion from a mismatched crop height.
+
+        void Draw(ulong tick, double seconds)
+        {
+            buffer.Publish(new(new SimulationTick(tick), TimeSpan.FromMilliseconds(50), crops.Length, crops));
+            Assert.True(world.Update(buffer));
+            var context = new FakeGraphicsCommandContext();
+            reference.Render(new FakeGraphicsCommandContext(), camera, world, 1, seconds);
+            renderer.Render(context, camera, world, 1, seconds);
+            instances ??= _graphics.Buffers[^1];
+            byte[] baseline = referenceGraphics.Buffers[^1].LastUpload;
+            Assert.Equal(crops.Length * 112, instances.LastUpload.Length);
+            if (density == GroundCoverDensity.Off) Assert.Equal(baseline, instances.LastUpload);
+            var current = new Matrix4x4[crops.Length];
+            for (int index = 0; index < crops.Length; index++)
+            {
+                Matrix4x4 fullHeight = System.Runtime.InteropServices.MemoryMarshal.Read<Matrix4x4>(baseline.AsSpan(index * 112));
+                current[index] = System.Runtime.InteropServices.MemoryMarshal.Read<Matrix4x4>(instances.LastUpload.AsSpan(index * 112));
+                Matrix4x4 crop = Matrix4x4.CreateScale(1, cover.CropHeight(Vector3.Distance(crops[index].Transform.Position, camera.Position)), 1);
+                Assert.Equal(crop * fullHeight, current[index]);
+            }
+            renderer.RenderMotion(context, new GraphicsMotionCamera(Matrix4x4.Identity, Matrix4x4.Identity));
+            Assert.Equal(tick == 2 ? crops.Length : 0, renderer.MotionInstances);
+            if (tick == 2)
+            {
+                Matrix4x4[] motion = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, Matrix4x4>(_graphics.Buffers[^1].LastUpload).ToArray();
+                for (int index = 0; index < crops.Length; index++)
+                {
+                    Assert.Equal(current[index], motion[index * 2]);
+                    Assert.Equal(earlier[index], motion[index * 2 + 1]);
+                }
+            }
+            earlier = current;
+        }
+    }
+
+    [Theory]
     [InlineData(0, false)]
     [InlineData(3, false)]
     [InlineData(7, false)]
