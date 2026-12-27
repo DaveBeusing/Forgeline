@@ -87,8 +87,7 @@ public sealed class RenderWorld
     private void Interpolate(PresentationSnapshot snapshot, int index, float alpha, out RenderInstance instance)
     {
         RenderInstance current = snapshot.GetInstance(index);
-        int previousIndex = current.Decoration.IsSpecified || current.VfxFeature.IsSpecified ||
-            current.DecalFeature.IsSpecified && current.DecalFeature.Surface == DecalSurface.Ground ? -1 : _index.PreviousIndex(index);
+        int previousIndex = MovesBetweenTicks(snapshot.GetCore(index)) ? _index.PreviousIndex(index) : -1;
         if (_previous is null || previousIndex < 0) { instance = current; return; }
 
         ref readonly InstanceCore previous = ref _previous.GetCore(previousIndex);
@@ -101,6 +100,10 @@ public sealed class RenderWorld
             BuildingFeature = current.BuildingFeature with { AimYawRadians = InterpolateYaw(before?.BuildingAim ?? 0, current.BuildingFeature.AimYawRadians, alpha) }
         };
     }
+
+    /// <summary>False for effects and other things that stand where the current tick puts them.</summary>
+    internal static bool MovesBetweenTicks(in InstanceCore instance) => instance.Features.Details is not { } details ||
+        !(details.Decoration.IsSpecified || details.Vfx.IsSpecified || details.Decal.IsSpecified && details.Decal.Surface == DecalSurface.Ground);
 
     public bool TryGetInterpolatedInstance(
         EntityId entity,

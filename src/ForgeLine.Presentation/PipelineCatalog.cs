@@ -1,4 +1,5 @@
 using ForgeLine.Graphics;
+using ForgeLine.Presentation.WorldTables;
 
 namespace ForgeLine.Presentation;
 
@@ -43,6 +44,10 @@ public static class PipelineCatalog
     {
         var recorder = new GraphicsPipelineRecorder(new(false, 1, true), GraphicsAtmosphereSettings.Default, default, default);
         new DepthPyramid(recorder).Dispose();
+        WorldTableShaders.CreateChanges(recorder);
+        WorldTableShaders.CreateInstances(recorder, keepsPlaces: false);
+        WorldTableShaders.CreateInstances(recorder, keepsPlaces: true);
+        WorldTableShaders.CreateMotion(recorder);
         return recorder.ComputeDescriptions;
     }
 

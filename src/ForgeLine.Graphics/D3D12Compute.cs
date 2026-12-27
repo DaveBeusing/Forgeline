@@ -147,10 +147,14 @@ internal sealed partial class D3D12GraphicsDevice
     private CpuDescriptorHandle ShaderView(int index) =>
         new(_shaderResourceHeap.GetCPUDescriptorHandleForHeapStart(), index, _shaderResourceDescriptorSize);
 
+    public bool SupportsCompute => true;
+
+    internal bool RecordsFrameEvidence => WorldBindingRecorder is not null || BoundInputTracker is not null || ActivePostFrameTape is not null;
+
     /// <summary>The recorded evidence of a frame describes only direct draws, so it cannot vouch for this work.</summary>
     internal void RejectFrameEvidence()
     {
-        if (WorldBindingRecorder is not null || BoundInputTracker is not null || ActivePostFrameTape is not null)
+        if (RecordsFrameEvidence)
             throw new NotSupportedException("Compute work and indirect draws cannot be recorded as frame evidence yet.");
     }
 

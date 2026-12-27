@@ -91,7 +91,13 @@ internal static class MechanicalMotionSpace
 internal static class MechanicalTransforms
 {
     public static void Compose(ReadOnlySpan<MechanicalPartBinding> parts, in RenderInstance instance,
-        Matrix4x4 world, Span<Matrix4x4> transforms, float weight = 1, RuntimeAnimationData? clip = null)
+        Matrix4x4 world, Span<Matrix4x4> transforms, float weight = 1, RuntimeAnimationData? clip = null) =>
+        Compose(parts, instance, world, transforms, Matrix4x4.Identity, default, weight, clip);
+
+    /// <param name="place">Where the mesh sits on its object.</param>
+    /// <param name="places">Where every part sits on the object, or empty.</param>
+    public static void Compose(ReadOnlySpan<MechanicalPartBinding> parts, in RenderInstance instance,
+        Matrix4x4 world, Span<Matrix4x4> transforms, in Matrix4x4 place, Span<Matrix4x4> places, float weight, RuntimeAnimationData? clip)
     {
         if (parts.Length > MechanicalMeshValidation.MaximumParts || transforms.Length < parts.Length)
             throw new ArgumentException("Insufficient bounded mechanical transform storage.");
@@ -139,6 +145,7 @@ internal static class MechanicalTransforms
                 : Matrix4x4.CreateFromQuaternion(rotation) * Matrix4x4.CreateTranslation(translation);
             Matrix4x4 local = Matrix4x4.CreateTranslation(-binding.Pivot) * motion * Matrix4x4.CreateTranslation(binding.Pivot);
             transforms[i] = local * (part.Parent < 0 ? world : transforms[part.Parent]);
+            if (!places.IsEmpty) places[i] = local * (part.Parent < 0 ? place : places[part.Parent]);
         }
     }
 

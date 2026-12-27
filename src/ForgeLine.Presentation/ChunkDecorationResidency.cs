@@ -31,6 +31,8 @@ public readonly record struct ChunkDecorationDiagnostics(int SourceChunks, int S
 {
     public InstanceRenderDiagnostics Render { get; init; }
     public long UploadBytes { get; init; }
+    /// <summary>All views of the picture together.</summary>
+    public long FrameUploadBytes { get; init; }
     public long InstanceBufferBytes { get; init; }
     public double CullingAndAdmissionMilliseconds { get; init; }
     public double UploadPackingMilliseconds { get; init; }

@@ -528,6 +528,7 @@ This catalog links **all 414 Markdown documents** in the repository. Choose a to
 | [Strategic logistics capacity projection](adr/StrategicLogisticsCapacityProjection.md) | Decision | `docs/adr/StrategicLogisticsCapacityProjection.md` |
 | [Temporal antialiasing](adr/TemporalAntialiasing.md) | Decision | `docs/adr/TemporalAntialiasing.md` |
 | [Validated graphics quality and display preview](adr/ValidatedGraphicsQualityAndDisplayPreview.md) | Decision | `docs/adr/ValidatedGraphicsQualityAndDisplayPreview.md` |
+| [The world stays in graphics memory](adr/WorldInGraphicsMemory.md) | Decision | `docs/adr/WorldInGraphicsMemory.md` |
 
 </details>
 

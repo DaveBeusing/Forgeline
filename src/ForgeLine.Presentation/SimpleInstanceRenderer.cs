@@ -89,7 +89,8 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
             vegetationMotion, environment, vegetation, clusterCulling, workers: workers) { _decorationPass = true };
         _graphics = graphics;
         _workers = workers;
-        _selectionWork = new(this); _gatherWork = new(this);
+        _selectionWork = new(this); _gatherWork = new(this); _tableWork = new(this);
+        _tables = new(graphics); _arena = new(graphics);
         _scratches = new SelectionScratch[workers?.Size ?? 1];
         for (int i = 0; i < _scratches.Length; i++) _scratches[i] = new();
         try
@@ -97,6 +98,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
             _pipeline = InstanceMaterialPipeline.CreatePipeline(graphics, appearance);
             if (graphics.DirectionalShadows.Enabled) _shadowPipeline = DirectionalShadowCasterPipeline.Create(graphics, true);
             if (graphics.TemporalAntialiasing) _motionPipeline = InstanceMotionPipeline.Create(graphics);
+            if (graphics.SupportsCompute) _tableViews = new(graphics, motion: _motionPipeline is not null);
             if (unitHighlights)
             {
                 _silhouettePipeline = UnitHighlightPipeline.Create(graphics, hiddenOnly: true);
@@ -178,6 +180,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
             _silhouettePipeline?.Dispose();
             _outlinePipeline?.Dispose();
             _motionPipeline?.Dispose();
+            _tableViews?.Dispose();
             throw;
         }
     }
@@ -203,6 +206,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         if (request.Width < 1 || request.Height < 1) throw new ArgumentOutOfRangeException(nameof(request));
         PrepareDecorations(camera, world, request);
         request.Shadow?.Validate();
+        _frameUploadBytes = 0;
         if (_runtimeAssets is { } assets)
         {
             assets.MetricsEnabled = request.MetricsEnabled;
@@ -244,8 +248,8 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
                 if (_batches[i].RuntimeMesh.MechanicalParts is { Length: > 0 }) mechanical += _batches[i].Count;
             int submitted = LastDiagnostics.RuntimeMeshInstances + LastDiagnostics.FallbackMeshInstances;
             return new InstanceSubmissionMetrics(_instanceStaging.Length, retained, _batches.Count,
-                submitted, (long)submitted * InstanceStride, WorkMetrics.PipelineBindings, WorkMetrics.TextureBindings)
-            { SelectedPartCapacity = SelectedPartCapacity, SnapshotIndexBytes = _snapshotIndexBytes, MechanicalPartInstances = mechanical, MechanicalTransformScratchBytes = MechanicalMeshValidation.MaximumParts * 64, SkinEvaluatedPoses = _skinFrames?.EvaluatedPoses ?? 0, SkinStaticFallbacks = _skinFrames?.StaticFallbacks ?? 0, SkinUploadBytes = _skinFrames?.ResidentBytes ?? 0 };
+                submitted, _viewUploadBytes, WorkMetrics.PipelineBindings, WorkMetrics.TextureBindings)
+            { FrameUploadBytes = _frameUploadBytes, SelectedPartCapacity = SelectedPartCapacity, SnapshotIndexBytes = _snapshotIndexBytes, MechanicalPartInstances = mechanical, MechanicalTransformScratchBytes = MechanicalMeshValidation.MaximumParts * 64, SkinEvaluatedPoses = _skinFrames?.EvaluatedPoses ?? 0, SkinStaticFallbacks = _skinFrames?.StaticFallbacks ?? 0, SkinUploadBytes = _skinFrames?.ResidentBytes ?? 0 };
         }
     }
 
@@ -350,7 +354,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         _shadowPipeline?.Dispose();
         _silhouettePipeline?.Dispose();
         _outlinePipeline?.Dispose();
-        ReleaseMotion();
+        ReleaseMotion(); ReleaseTables();
         _disposed = true;
     }
 
@@ -362,25 +366,14 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
 
     private static bool Finite(Vector3 value) => float.IsFinite(value.X) && float.IsFinite(value.Y) && float.IsFinite(value.Z);
 
-    private static Matrix4x4 CreateArticulatedTransform(
-        Matrix4x4 world,
-        Vector3 pivot,
-        float yawRadians)
+    /// <summary>Turns a mesh around its pivot, on an object with this place in the world.</summary>
+    private static Matrix4x4 CreateHinge(in Matrix4x4 world, Vector3 pivot, float yawRadians)
     {
-        float yaw =
-            float.IsFinite(
-                yawRadians)
-                ? yawRadians
-                : 0.0f;
-
+        float yaw = float.IsFinite(yawRadians) ? yawRadians : 0;
         if (!Matrix4x4.Decompose(world, out Vector3 scale, out _, out _)) scale = Vector3.One;
-        return
-            Matrix4x4.CreateTranslation(
-                -pivot) *
+        return Matrix4x4.CreateTranslation(-pivot) *
             MechanicalMotionSpace.Rotation(scale, Quaternion.CreateFromAxisAngle(Vector3.UnitY, yaw)) *
-            Matrix4x4.CreateTranslation(
-                pivot) *
-            world;
+            Matrix4x4.CreateTranslation(pivot);
     }
 
     private static Vector4 ResolveColor(

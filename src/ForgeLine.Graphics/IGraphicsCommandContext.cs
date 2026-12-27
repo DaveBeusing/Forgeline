@@ -87,6 +87,12 @@ public interface IGraphicsCommandContext
     // Compute work runs between the draws, in the order of the calls. The context waits where one step reads or writes
     // what an earlier step wrote. Setting a compute pipeline ends the graphics pipeline, its constants and textures, and the
     // other way round. Bindings of a compute pipeline last until the next pipeline.
+    /// <summary>
+    /// False while a capture or its evidence records the frame. It wants to see every value in the frame that uses it, so
+    /// the frame must neither compute anything nor rely on what earlier frames have left in writable buffers.
+    /// </summary>
+    bool MayUseEarlierFrames => false;
+
     void SetComputePipeline(IGraphicsComputePipeline pipeline) => throw ComputeUnsupported();
     void SetComputeConstants(ReadOnlySpan<uint> values) => throw ComputeUnsupported();
     void SetComputeBuffer(int slot, IGraphicsBuffer buffer, int offsetInBytes = 0) => throw ComputeUnsupported();
