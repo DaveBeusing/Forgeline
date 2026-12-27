@@ -59,6 +59,20 @@ public sealed class GraphicsFramePlanTests
     }
 
     [Theory]
+    [InlineData(1920, 1080, 1f, 4_147_200)]
+    [InlineData(1920, 1080, .5f, 1_036_800)]
+    [InlineData(641, 481, 1f, 617_765)]
+    public void OcclusionScalesWithTheWorldResolution(int width, int height, float scale, long bytes)
+    {
+        var plan = new GraphicsFramePlan(width, height, 3, linearScene: true, resolutionScale: scale, ambientOcclusion: true);
+        Assert.True(plan.DepthShaderReadable);
+        Assert.Equal((plan.Depth.Width, plan.Depth.Height), (plan.Occlusion!.Value.Width, plan.Occlusion.Value.Height));
+        Assert.Equal((plan.Depth.Width + 1) / 2, plan.OcclusionSearch!.Value.Width);
+        Assert.Equal(bytes, plan.Occlusion.Value.PayloadBytes + plan.OcclusionSearch.Value.PayloadBytes);
+        Assert.Throws<ArgumentException>(() => new GraphicsFramePlan(width, height, 3, ambientOcclusion: true));
+    }
+
+    [Theory]
     [InlineData(0.0f)]
     [InlineData(-1.0f)]
     [InlineData(float.NaN)]

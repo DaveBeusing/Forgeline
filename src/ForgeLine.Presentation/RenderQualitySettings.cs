@@ -13,6 +13,7 @@ public readonly record struct RenderQualitySettings
     public float? ResolutionScale { get; init; }
     public SpatialAntialiasing? Antialiasing { get; init; }
     public DirectionalShadowQuality? Shadows { get; init; }
+    public AmbientOcclusionQuality? AmbientOcclusion { get; init; }
     public TextureDetailQuality? Textures { get; init; }
     public RenderQuality? ObjectDetail { get; init; }
     public bool? SurfaceDetail { get; init; }
@@ -33,6 +34,7 @@ public readonly record struct RenderQualitySettings
             throw new ArgumentOutOfRangeException(nameof(ResolutionScale));
         if (Antialiasing is { } aa) Require(aa, nameof(Antialiasing));
         if (Shadows is { } shadow) Require(shadow, nameof(Shadows));
+        if (AmbientOcclusion is { } occlusion) Require(occlusion, nameof(AmbientOcclusion));
         if (Textures is { } texture) Require(texture, nameof(Textures));
         if (ObjectDetail is { } detail) Require(detail, nameof(ObjectDetail));
         if (Atmosphere is { } atmosphere) Require(atmosphere, nameof(Atmosphere));
@@ -41,7 +43,7 @@ public readonly record struct RenderQualitySettings
 
     public RenderQualityProfile Resolve(bool supported, bool software, int width, int height, int buffers,
         ulong? availableBytes = null, bool particlesSupported = true,
-        bool shadowsSupported = true, bool atmosphereSupported = true)
+        bool shadowsSupported = true, bool atmosphereSupported = true, bool occlusionSupported = true)
     {
         Validate();
         if (width <= 0 || height <= 0 || buffers is < 2 or > 4) throw new ArgumentOutOfRangeException(nameof(width));
@@ -65,7 +67,7 @@ public readonly record struct RenderQualitySettings
             ulong textureAllowance = (64UL * 1024 * 1024) >> (2 * (int)profile.Textures);
             return checked((ulong)w * (ulong)h * (8 + 4) +
                 (profile.ResolutionScale < 1 ? (ulong)width * (ulong)height * 4 : 0) + textureAllowance +
-                (ulong)profile.Shadows.PayloadBytes + (ulong)profile.Shadows.ConstantUploadPayloadBytes(buffers) +
+                (profile.AmbientOcclusion.Enabled ? (ulong)w * (ulong)h * 2 : 0) + (ulong)profile.Shadows.PayloadBytes + (ulong)profile.Shadows.ConstantUploadPayloadBytes(buffers) +
                 (ulong)profile.Particles.Capacity * 64 * (ulong)buffers + 12);
         }
 
@@ -87,6 +89,9 @@ public readonly record struct RenderQualitySettings
             var atmosphere = input.Atmosphere ?? (selected == RenderQuality.Low ? AtmosphereQuality.Disabled : AtmosphereQuality.Height);
             var aa = input.Antialiasing ?? (selected == RenderQuality.Low ? SpatialAntialiasing.Disabled :
                 selected >= RenderQuality.High ? SpatialAntialiasing.High : SpatialAntialiasing.Low);
+            var occlusion = input.AmbientOcclusion ?? (AmbientOcclusionQuality)tier;
+            if (limited) occlusion = (AmbientOcclusionQuality)Math.Min((int)occlusion, tier);
+            if (software || !linear || !occlusionSupported) occlusion = AmbientOcclusionQuality.Disabled;
             if (limited)
             {
                 aa = (SpatialAntialiasing)Math.Min((int)aa, selected == RenderQuality.Low ? 0 : selected == RenderQuality.Medium ? 1 : 2);
@@ -115,6 +120,7 @@ public readonly record struct RenderQualitySettings
             {
                 LocalLights = new(linear && (input.LocalLights ?? true) && shadow != DirectionalShadowQuality.Disabled
                     ? selected switch { RenderQuality.Low => 0, RenderQuality.Medium => 48, RenderQuality.High => 96, _ => GraphicsLocalLightSettings.MaximumLights } : 0),
+                AmbientOcclusion = new(occlusion),
                 ResolutionScale = linear ? input.ResolutionScale ?? 1 : 1,
                 Textures = linear ? textures : TextureDetailQuality.Quarter,
                 VegetationMotion = !limited || selected != RenderQuality.Low ? input.VegetationMotion ?? selected != RenderQuality.Low : false,
@@ -139,6 +145,7 @@ public readonly record struct RenderQualityProfile(RenderQuality Requested, Rend
     TerrainSurfaceDetailSettings TerrainDetail, float LodDiameterScale, GraphicsPostProcessingSettings PostProcessing, string? FallbackReason)
 {
     public GraphicsLocalLightSettings LocalLights { get; init; }
+    public GraphicsAmbientOcclusionSettings AmbientOcclusion { get; init; }
     public float ResolutionScale { get; init; } = 1;
     public TextureDetailQuality Textures { get; init; } = TextureDetailQuality.Full;
     public bool VegetationMotion { get; init; } = true;
