@@ -43,7 +43,7 @@ public sealed class PipelineCatalogTests
             "AmbientOcclusionShaders.cs", "DebugDrawRenderer.cs", "DecalMaterialPipeline.cs", "DirectionalShadowCasterPipeline.cs", "FlatColorPipeline.cs", "FoliageMaterialPipeline.cs",
             "FrontendMenuBackground.cs", "GpuParticleRenderer.cs", "GroundCoverPipeline.cs", "InstanceMaterialPipeline.cs", "InstanceMotionPipeline.cs", "MaterialReferenceRenderer.cs",
             "SceneCompositeShader.cs", "SightPreviewRenderer.cs", "StudioVideoPipeline.cs", "TemporalBlendShader.cs", "TerrainMaterialPipeline.cs",
-            "UiSkinBatch.cs", "UiTextBatch.cs", "UnitHighlightPipeline.cs"
+            "UiSkinBatch.cs", "UiTextBatch.cs", "UnitHighlightPipeline.cs", "WaterRenderer.cs"
         ];
         string[] found = [.. SourceFiles().Where(static path => Regex.IsMatch(File.ReadAllText(path), @"\bgraphics\s*\.CreateGraphicsPipeline\(") &&
             !Path.GetFileName(path).Contains("Capture", StringComparison.Ordinal)).Select(static path => Path.GetFileName(path)!).Order(StringComparer.Ordinal)];
