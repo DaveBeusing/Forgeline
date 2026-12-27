@@ -160,8 +160,16 @@ internal sealed partial class D3D12GraphicsDevice
             rootParameters.Add(new RootParameter1(new RootDescriptorTable1(new DescriptorRange1(DescriptorRangeType.ShaderResourceView, 1, 15)), ShaderVisibility.Pixel));
         }
 
+        if (description.MaterialTable)
+        {
+            rootParameters.Add(new RootParameter1(RootParameterType.ShaderResourceView, new RootDescriptor1(0, 2), ShaderVisibility.Pixel));
+            // Entries of the heap come and go while frames are recorded and drawn.
+            rootParameters.Add(new RootParameter1(new RootDescriptorTable1(new DescriptorRange1(DescriptorRangeType.ShaderResourceView, uint.MaxValue, 0, 1,
+                0, DescriptorRangeFlags.DescriptorsVolatile | DescriptorRangeFlags.DataVolatile)), ShaderVisibility.Pixel));
+        }
+
         StaticSamplerDescription[]? samplers =
-            description.PixelTextureCount > 0
+            description.PixelTextureCount > 0 || description.MaterialTable
                 ? [
                     new StaticSamplerDescription(
                         0,

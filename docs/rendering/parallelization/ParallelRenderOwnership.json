@@ -95,7 +95,7 @@
         "src/ForgeLine.Presentation/CombatGroupOperationalSnapshot.cs",
         "src/ForgeLine.Presentation/InstanceMaterialPipeline.cs",
         "src/ForgeLine.Presentation/TerrainMaterialPipeline.cs",
-        "src/ForgeLine.Presentation/InstanceVisibilityIndex.cs",
+        "src/ForgeLine.Presentation/RenderSubmission/SweptBounds.cs",
         "src/ForgeLine.Presentation/RenderAssetSession.cs",
         "src/ForgeLine.Client/ClientRenderPublication.cs",
         "src/ForgeLine.Client/VisualReferenceCapture.cs",
@@ -205,7 +205,7 @@
       ],
       "writeExact": [
         "src/ForgeLine.Presentation/SimpleInstanceRenderer.cs",
-        "src/ForgeLine.Presentation/InstanceVisibilityIndex.cs"
+        "src/ForgeLine.Presentation/RenderSubmission/SweptBounds.cs"
       ],
       "writePrefixes": [
         "src/ForgeLine.Presentation/RenderSubmission/",

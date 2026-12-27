@@ -13,6 +13,9 @@ public interface IGraphicsPipelineFactory
 
     IGraphicsPipeline CreateGraphicsPipeline(GraphicsPipelineDescription description);
 
+    /// <summary>True if compute pipelines, writable buffers and copies between buffers can be used.</summary>
+    bool SupportsCompute => false;
+
     IGraphicsComputePipeline CreateComputePipeline(GraphicsComputePipelineDescription description) =>
         throw new NotSupportedException("This graphics device does not support compute pipelines.");
 }

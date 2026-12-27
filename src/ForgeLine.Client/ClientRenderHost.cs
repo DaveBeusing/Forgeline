@@ -5,6 +5,7 @@ using System.Runtime.ExceptionServices;
 using ForgeLine.Assets;
 using ForgeLine.Game;
 using ForgeLine.Graphics;
+using ForgeLine.Jobs;
 using ForgeLine.Presentation;
 using ForgeLine.Simulation;
 using ForgeLine.World;
@@ -79,6 +80,8 @@ internal readonly record struct ClientVisualQualificationSnapshot(
 
     public int PeakShaderResourceDescriptorsUsed { get; init; }
 
+    public int WorkDescriptorsUsed { get; init; }
+
     public long TextureUploadCount { get; init; }
 
     public long TextureReleaseCount { get; init; }
@@ -94,6 +97,15 @@ internal readonly record struct ClientVisualQualificationSnapshot(
     public int FallbackMeshInstances { get; init; }
 
     public int HighlightDrawCalls { get; init; }
+
+    /// <summary>Delayed graphics-card telemetry; current draw totals count every submitted API command.</summary>
+    public int CompletedGraphicsCardDrawCalls { get; init; }
+    public int CompletedGraphicsCardHighlightDrawCalls { get; init; }
+    public int CompletedGraphicsCardLateDrawCalls { get; init; }
+    public int CompletedGraphicsCardEmptyDrawCalls { get; init; }
+
+    /// <summary>Draw calls that add objects which the last picture did not show. The total includes them.</summary>
+    public int LateInstanceDrawCalls { get; init; }
 
     public float LightingDirectionX { get; init; }
 
@@ -149,6 +161,13 @@ internal sealed partial class ClientRenderHost : IDisposable
 
     private readonly StartupDiagnostics _startup = StartupDiagnostics.Disabled;
     private bool _startupPresented;
+    /// <summary>
+    /// Complete frames that are drawn behind the loading screen before a match is shown. The first one runs all code and
+    /// creates what a frame needs, the others do the same for the next snapshot and the remaining frame buffers.
+    /// </summary>
+    internal const int HiddenStartFrames = 3;
+    private int _hiddenFramesDrawn;
+    internal int HiddenFramesDrawn => Volatile.Read(ref _hiddenFramesDrawn);
     private int _gameplayPresented;
     private readonly bool _asynchronousStartup;
     private readonly SimulationSessionId? _expectedSession;
@@ -504,9 +523,10 @@ internal sealed partial class ClientRenderHost : IDisposable
                 lighting: lighting, surfaceDetail: qualityProfile.TerrainDetail, textureDetail: qualityProfile.Textures,
                 residency: _referenceFixture is null ? qualityProfile.TerrainResidency.ForGameplay(terrain.Chunks.Count) : qualityProfile.TerrainResidency,
                 environment: qualityProfile.Environment);
+            using var frameWorkers = new WorkerTeam(SimpleInstanceRenderer.HelpersFor(Environment.ProcessorCount), "ForgeLine Frame");
             using var instanceRenderer = new SimpleInstanceRenderer(graphics, _runtimeAssets, lighting,
                 lodDiameterScale: qualityProfile.LodDiameterScale, textureDetail: qualityProfile.Textures, vegetationMotion: qualityProfile.VegetationMotion,
-                environment: qualityProfile.Environment, vegetation: qualityProfile.Vegetation, unitHighlights: true);
+                environment: qualityProfile.Environment, vegetation: qualityProfile.Vegetation, unitHighlights: true, workers: frameWorkers);
             if (_referenceFixture is not null) instanceRenderer.EnableContentEvidence();
             else instanceRenderer.DecorationSettings = new() { MaximumResidentChunks = 256, MaximumAdmissionsPerPrepare = 256 };
             instanceRenderer.DecorationSettings = instanceRenderer.DecorationSettings with { GroundCover = qualityProfile.GroundCover };
@@ -625,6 +645,9 @@ internal sealed partial class ClientRenderHost : IDisposable
 
             using var slowFrames = _referenceFixture is null ? SlowFrameRecorder.Create(graphics) : null;
             var observedSession = renderWorld.CurrentSnapshot?.SessionId ?? default;
+            // Software rendering needs seconds for a frame and stutters anyway.
+            int hiddenFrames = !_asynchronousStartup || _referenceFixture is not null ? 0
+                : graphics.Diagnostics.Device.IsSoftwareAdapter ? 1 : HiddenStartFrames;
             bool presentedLastIteration = false, menu = false, active = true;
             using var limiter = new FrameLimiter();
             var pacing = new FramePacingStatistics();
@@ -746,6 +769,10 @@ internal sealed partial class ClientRenderHost : IDisposable
                     CompleteLiveTelemetry(liveTelemetry, liveStart, "loading");
                     continue;
                 }
+
+                // The world is drawn as usual and the loading screen on top of it.
+                bool hidden = hiddenFrames > 0;
+                if (hidden && current.Frontend is null) current = current with { Frontend = ClientSessionLoadingLoop.Surface(new(ClientSessionLoadPhase.RendererReadiness)) };
 
                 if (snapshot.SessionId != observedSession)
                 {
@@ -1031,6 +1058,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                 presentedLastIteration = current.MetricsActive && graphics.PresentedFrameCount > presentedBefore;
                 if (graphics.PresentedFrameCount > presentedBefore)
                 {
+                    if (hidden) { hiddenFrames--; Interlocked.Increment(ref _hiddenFramesDrawn); }
                     Volatile.Write(ref _terrainPreparing, 0);
                     lock (_frameGate) _latestActionRing = inputRing;
                 }
@@ -1075,9 +1103,10 @@ internal sealed partial class ClientRenderHost : IDisposable
                     bool submitted = graphics.PresentedFrameCount > presentedBefore;
                     var observation = new FrameObservation
                     {
-                        EndTick = renderFinishedAt, State = "gameplay", SimulationTick = snapshot.Tick.Value, Events = frameEvents,
+                        EndTick = renderFinishedAt, State = hidden ? "hidden-start" : "gameplay", SimulationTick = snapshot.Tick.Value, Events = frameEvents,
                         VisibleObjects = instanceRenderer.LastDiagnostics.VisibleInstances,
                         ExtractionMilliseconds = snapshots.LastExtractionMilliseconds,
+                        PreparationMilliseconds = snapshots.LastPreparationMilliseconds,
                         PublicationMilliseconds = snapshots.LastPublicationMilliseconds,
                         Phases = MeasureFramePhases(
                             Stopwatch.GetElapsedTime(frameStartedAt, terrainStarted).TotalMilliseconds,
@@ -1086,7 +1115,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                             selectionAfterPrepare - selectionBeforePrepare,
                             instanceRenderer.SelectionMilliseconds - selectionAfterPrepare, submitted ? diagnostics : null, submitted ? graphics.PresentationWaitMilliseconds : 0)
                     };
-                    slowFrames.Add(observation, gameplay: true, submitted);
+                    slowFrames.Add(observation, gameplay: !hidden, submitted);
                 }
                 PublishQualification(
                     diagnostics,
@@ -1125,7 +1154,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                         $"runtimeMeshes={instanceRenderer.LastDiagnostics.RuntimeMeshInstances} " +
                         $"texturedRuntimeMeshes={instanceRenderer.LastDiagnostics.TexturedRuntimeMeshInstances} " +
                         $"fallbackMeshes={instanceRenderer.LastDiagnostics.FallbackMeshInstances} " +
-                        $"draws={terrainRenderer.LastDiagnostics.DrawCalls + instanceRenderer.LastDiagnostics.DrawCalls + instanceRenderer.LastDiagnostics.HighlightDrawCalls + gameplayOverlayRenderer.LastDiagnostics.DrawCalls + debugDrawRenderer.LastDiagnostics.DrawCalls} " +
+                        $"draws={terrainRenderer.LastDiagnostics.DrawCalls + instanceRenderer.LastDiagnostics.DrawCalls + instanceRenderer.LastDiagnostics.LateDrawCalls + instanceRenderer.LastDiagnostics.HighlightDrawCalls + gameplayOverlayRenderer.LastDiagnostics.DrawCalls + debugDrawRenderer.LastDiagnostics.DrawCalls} " +
                         $"debugLines={debugDrawRenderer.LastDiagnostics.RenderedLines} " +
                         $"debugCpuMs={debugOverlayCpuMilliseconds:F3} " +
                         $"pendingRetirement={graphics.Diagnostics.Health.PendingRetirementCount} " +
@@ -1300,7 +1329,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                 terrain.DrawCalls,
                 instances.DrawCalls,
                 terrain.DrawCalls +
-                instances.DrawCalls + instances.HighlightDrawCalls +
+                instances.DrawCalls + instances.LateDrawCalls + instances.HighlightDrawCalls +
                 gameplay.DrawCalls +
                 debug.DrawCalls + particles.DrawCalls + (graphics.Frame?.CompositeDrawCalls ?? 0) + (graphics.DirectionalShadows?.DrawCalls ?? 0),
                 instances.VisibleInstances,
@@ -1350,6 +1379,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                     graphics.Resources.PeakResidentTextureBytes,
                 PeakShaderResourceDescriptorsUsed =
                     graphics.Resources.PeakShaderResourceDescriptorsUsed,
+                WorkDescriptorsUsed = graphics.Resources.WorkDescriptorsUsed,
                 TextureUploadCount =
                     graphics.Resources.TextureUploadCount,
                 TextureReleaseCount =
@@ -1365,6 +1395,11 @@ internal sealed partial class ClientRenderHost : IDisposable
                 FallbackMeshInstances =
                     instances.FallbackMeshInstances,
                 HighlightDrawCalls = instances.HighlightDrawCalls,
+                LateInstanceDrawCalls = instances.LateDrawCalls,
+                CompletedGraphicsCardDrawCalls = instances.CompletedGraphicsCardDrawCalls,
+                CompletedGraphicsCardHighlightDrawCalls = instances.CompletedGraphicsCardHighlightDrawCalls,
+                CompletedGraphicsCardLateDrawCalls = instances.CompletedGraphicsCardLateDrawCalls,
+                CompletedGraphicsCardEmptyDrawCalls = instances.CompletedGraphicsCardEmptyDrawCalls,
                 LightingDirectionX =
                     lighting.DirectionToLight.X,
                 LightingDirectionY =
@@ -1471,7 +1506,7 @@ internal sealed partial class ClientRenderHost : IDisposable
             terrain.VisibleChunks,
             terrain.TotalChunks,
             terrain.DrawCalls +
-            instances.DrawCalls + instances.HighlightDrawCalls +
+            instances.DrawCalls + instances.LateDrawCalls + instances.HighlightDrawCalls +
             gameplay.DrawCalls +
             debug.DrawCalls,
             instances.VisibleInstances,

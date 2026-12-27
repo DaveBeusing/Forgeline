@@ -181,8 +181,8 @@ public sealed class AlertLifecycleTracker
     };
 
     internal ActionableAlertSnapshot Capture(SimulationContext context, PresentationExtractionContext extraction,
-        in PlayerExperienceSnapshot experience, CargoFleetCapacityObservation? fleet = null, NotificationPreferences? preferences = null,
-        SectorAlert? sector = null)
+        in PlayerExperienceSnapshot experience, IReadOnlyList<CombatEvent> events, SimulationTick first,
+        CargoFleetCapacityObservation? fleet = null, NotificationPreferences? preferences = null, SectorAlert? sector = null)
     {
         var session = extraction.Scenario.Simulation.SessionId;
         Prepare(session, experience.Player, context.Tick);
@@ -217,7 +217,7 @@ public sealed class AlertLifecycleTracker
                 if (!targets[4].IsValid) targets[4] = entity;
             }
         }
-        var effective = AdaptEvents(session, experience, targets[6], extraction.Scenario.Services.CombatRuntime.Events, rate, preferences);
+        var effective = AdaptEvents(session, experience, targets[6], events, rate, preferences, first);
         if (fleet is { } shortage) targets[5] = shortage.AffectedFacility;
         Span<AlertObservation> observations = _observations;
         observations[0] = new(PlayerAlertState.ProductionBlocked, productionCause, ProductionLabel(productionCause));
@@ -233,15 +233,15 @@ public sealed class AlertLifecycleTracker
         return Capture(session, effective, targets, fleet, observations, rate, preferences);
     }
     internal PlayerExperienceSnapshot AdaptEvents(SimulationSessionId session, in PlayerExperienceSnapshot experience,
-        EntityId ownedCore, IReadOnlyList<CombatEvent> events, int rate, NotificationPreferences? preferences = null)
+        EntityId ownedCore, IReadOnlyList<CombatEvent> events, int rate, NotificationPreferences? preferences = null, SimulationTick? first = null)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(rate, 1);
         Prepare(session, experience.Player, experience.Tick);
         var effective = experience;
         foreach (var item in events)
-            if (item.Tick == experience.Tick && item.Type == CombatEventType.DamageApplied &&
+            if (item.Tick >= (first ?? experience.Tick) && item.Tick <= experience.Tick && item.Type == CombatEventType.DamageApplied &&
                 item.Target == ownedCore && ownedCore.IsValid && double.IsFinite(item.Amount) && item.Amount > 0)
-                _attackUntil = Add(experience.Tick.Value, 5UL * (ulong)rate);
+                _attackUntil = Add(item.Tick.Value, 5UL * (ulong)rate);
         if (ownedCore.IsValid && experience.Tick.Value < _attackUntil) effective = effective with { Alerts = effective.Alerts | PlayerAlertState.CommandCoreUnderAttack };
         if (!_producerBaseline || _producerTick != experience.Tick)
         {

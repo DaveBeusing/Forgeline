@@ -69,19 +69,21 @@ public static class DirectionalShadowProjection
         return new(views);
     }
 
+    internal const float CoverLimit = GraphicsShadowCascades.BlendStart - 0.02f; // Room for the filter around the edge.
+    internal static bool IsParallel(in Matrix4x4 view) => view.M14 == 0 && view.M24 == 0 && view.M34 == 0 && view.M44 == 1;
+
     /// <summary>
     /// True if a view shows the whole object in the part that is never blended with the next view. Everything the object
     /// shades then lies in that part as well, so no later view has to draw it.
     /// </summary>
     internal static bool Covers(in Matrix4x4 view, in AxisAlignedBounds bounds)
     {
-        const float Limit = GraphicsShadowCascades.BlendStart - 0.02f; // Room for the filter around the edge.
-        if (view.M14 != 0 || view.M24 != 0 || view.M34 != 0 || view.M44 != 1) return false;
+        if (!IsParallel(view)) return false;
         Vector3 center = (bounds.Minimum + bounds.Maximum) * 0.5f, extent = (bounds.Maximum - bounds.Minimum) * 0.5f;
         return MathF.Abs(center.X * view.M11 + center.Y * view.M21 + center.Z * view.M31 + view.M41) +
-                extent.X * MathF.Abs(view.M11) + extent.Y * MathF.Abs(view.M21) + extent.Z * MathF.Abs(view.M31) <= Limit &&
+                extent.X * MathF.Abs(view.M11) + extent.Y * MathF.Abs(view.M21) + extent.Z * MathF.Abs(view.M31) <= CoverLimit &&
             MathF.Abs(center.X * view.M12 + center.Y * view.M22 + center.Z * view.M32 + view.M42) +
-                extent.X * MathF.Abs(view.M12) + extent.Y * MathF.Abs(view.M22) + extent.Z * MathF.Abs(view.M32) <= Limit;
+                extent.X * MathF.Abs(view.M12) + extent.Y * MathF.Abs(view.M22) + extent.Z * MathF.Abs(view.M32) <= CoverLimit;
     }
 
     /// <summary>

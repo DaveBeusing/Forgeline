@@ -126,15 +126,23 @@ internal sealed partial class D3D12GraphicsDevice
             Shader4ComponentMapping = ShaderComponentMapping.Default,
             Texture2D = new Texture2DShaderResourceView { MipLevels = 1 }
         }, new CpuDescriptorHandle(_shaderResourceHeap.GetCPUDescriptorHandleForHeapStart(), descriptor, _shaderResourceDescriptorSize));
+        _workDescriptors++;
         _peakShaderResourceDescriptorsUsed = Math.Max(_peakShaderResourceDescriptorsUsed, _shaderResourceDescriptors.UsedCount);
         return descriptor;
     }
 
     private void ReleaseOcclusionViews()
     {
-        if (_occlusionSearchDescriptor >= 0) _shaderResourceDescriptors.Release(_occlusionSearchDescriptor);
-        if (_occlusionDescriptor >= 0) _shaderResourceDescriptors.Release(_occlusionDescriptor);
-        _occlusionSearchDescriptor = _occlusionDescriptor = -1;
+        ReleaseTargetView(ref _occlusionSearchDescriptor);
+        ReleaseTargetView(ref _occlusionDescriptor);
+    }
+
+    private void ReleaseTargetView(ref int descriptor)
+    {
+        if (descriptor < 0) return;
+        _shaderResourceDescriptors.Release(descriptor);
+        _workDescriptors--;
+        descriptor = -1;
     }
 
     private void ReleaseOcclusionPipelines()

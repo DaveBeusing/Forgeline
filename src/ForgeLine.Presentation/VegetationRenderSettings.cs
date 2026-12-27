@@ -49,7 +49,7 @@ public readonly record struct VegetationRenderSettings
             ? RtsOverviewDetail.SceneryScale(share, Rank(instance)) : 1;
     }
 
-    private static double Rank(in RenderInstance instance)
+    internal static double Rank(in RenderInstance instance)
     {
         uint identity = unchecked(instance.Entity.Index * 0x85ebca6bu ^ instance.DebugIdentity * 0xc2b2ae35u ^ (uint)instance.WorldFeature.Visual);
         uint hash = unchecked(identity * 0x9e3779b9u);

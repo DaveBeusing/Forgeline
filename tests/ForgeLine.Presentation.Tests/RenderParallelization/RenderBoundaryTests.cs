@@ -125,20 +125,6 @@ public sealed class RenderBoundaryTests
         Assert.Equal(0, graphics.DiagnosticReads);
     }
 
-    [Theory]
-    [InlineData(0)] [InlineData(3)] [InlineData(32)] [InlineData(65537)]
-    public void SeparateVisibilityRetainsLegacyClusterAndCorrespondenceResults(int count)
-    {
-        var world = World(count, 1);
-        var current = world.CurrentSnapshot!;
-        var legacy = new RenderSnapshotIndex(); legacy.Rebuild(current, null);
-        var mapping = new RenderSnapshotIndex(false); mapping.Rebuild(current, null);
-        var visibility = new InstanceVisibilityIndex(); visibility.Rebuild(current, null, mapping);
-        var frustum = ViewFrustum.FromViewProjection(new RtsCamera().GetMatrices(1600, 900).ViewProjection);
-        for (int i = 0; i < count; i += 32) Assert.Equal(legacy.IsVisible(i, frustum), visibility.IsVisible(i, frustum));
-        Assert.Equal(legacy.RetainedBytes, mapping.RetainedBytes + visibility.RetainedBytes);
-    }
-
     [Fact]
     public void SessionChangeClearsPreviousCorrespondenceAndNonfiniteBoundsStayConservative()
     {
@@ -148,7 +134,9 @@ public sealed class RenderBoundaryTests
         world.Update(buffer);
         Assert.Null(world.PreviousSnapshot);
         var frustum = ViewFrustum.FromViewProjection(new RtsCamera().GetMatrices(1600, 900).ViewProjection);
-        Assert.True(world.ClusterVisible(0, frustum));
+        var index = new ForgeLine.Presentation.RenderSubmission.SpatialSubmissionIndex();
+        index.Update(world); index.Query(frustum, 32);
+        Assert.Equal(0, index.RejectedRootsOf(0));
     }
 
     [Fact]
@@ -158,8 +146,8 @@ public sealed class RenderBoundaryTests
         Assert.Equal(48, RuntimeMeshData.VertexStride);
         Assert.Equal(112, Marshal.SizeOf(typeof(SimpleInstanceRenderer).GetNestedType("InstanceRenderData", BindingFlags.NonPublic)!));
         Assert.Equal(48, Marshal.SizeOf(typeof(SimpleInstanceRenderer).GetNestedType("SimpleVertex", BindingFlags.NonPublic)!));
-        Assert.Equal(35, RenderBindingAbi.InstanceFrameConstants); Assert.Equal(51, RenderBindingAbi.TerrainFrameConstants);
-        Assert.Equal(13, RenderBindingAbi.TerrainTextureSlots); Assert.Equal(15, RenderBindingAbi.ShadowTextureSlot);
+        Assert.Equal(35, RenderBindingAbi.InstanceFrameConstants); Assert.Equal(34, RenderBindingAbi.TerrainFrameConstants);
+        Assert.Equal(80, RenderBindingAbi.TerrainChunkStride); Assert.Equal(15, RenderBindingAbi.ShadowTextureSlot);
         Assert.Equal(1, RenderBindingAbi.ShadowFrameConstantSlot);
     }
     private static RenderWorld World(int count, ulong session)

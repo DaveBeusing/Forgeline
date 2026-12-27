@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using ForgeLine.Core;
 
 namespace ForgeLine.Ecs;
@@ -9,6 +10,13 @@ internal sealed class ComponentStore<T> : IComponentStore
     private EntityId[] _entities;
     private T[] _components;
     private int _count;
+    // Rises when an entity gains or loses the component. Values change without it. The journal holds the places in
+    // the two index arrays that the last changes touched, so an earlier copy need not take over whole arrays.
+    private const int JournalLength = 256;
+    private ulong _layoutVersion;
+    private (int Sparse, int Dense)[]? _journal;
+    private ComponentStore<T>? _copiedFrom;
+    private ulong _copiedLayoutVersion;
 
     public ComponentStore(int initialCapacity)
     {
@@ -45,6 +53,7 @@ internal sealed class ComponentStore<T> : IComponentStore
         _components[denseIndex] = component;
         _sparse[(int)entity.Index] = denseIndex + 1;
         _count++;
+        Touch((int)entity.Index, denseIndex);
     }
 
     public bool Remove(EntityId entity)
@@ -63,11 +72,13 @@ internal sealed class ComponentStore<T> : IComponentStore
             _entities[denseIndex] = movedEntity;
             _components[denseIndex] = _components[lastIndex];
             _sparse[(int)movedEntity.Index] = denseIndex + 1;
+            Touch((int)movedEntity.Index, denseIndex);
         }
 
         _entities[lastIndex] = default;
         _components[lastIndex] = default;
         _count--;
+        Touch((int)entity.Index, lastIndex);
 
         return true;
     }
@@ -122,6 +133,75 @@ internal sealed class ComponentStore<T> : IComponentStore
         }
 
         return _components[denseIndex];
+    }
+
+    public IComponentStore CreateEmpty() => new ComponentStore<T>(1);
+
+    public void CopyTo(IComponentStore target)
+    {
+        var copy = (ComponentStore<T>)target;
+        if (copy._components.Length < _count)
+        {
+            copy._components = new T[_components.Length];
+        }
+
+        if (!ReferenceEquals(copy._copiedFrom, this) || copy._copiedLayoutVersion != _layoutVersion)
+        {
+            CopyLayoutTo(copy);
+        }
+
+        Array.Copy(_components, copy._components, _count);
+    }
+
+    private void CopyLayoutTo(ComponentStore<T> copy)
+    {
+        ulong missed = _layoutVersion - copy._copiedLayoutVersion;
+        if (_journal is not null && ReferenceEquals(copy._copiedFrom, this) && missed <= JournalLength &&
+            copy._entities.Length == _entities.Length && copy._sparse.Length == _sparse.Length)
+        {
+            for (ulong version = copy._copiedLayoutVersion; version != _layoutVersion; version++)
+            {
+                (int sparse, int dense) = _journal[version % JournalLength];
+                copy._sparse[sparse] = _sparse[sparse];
+                copy._entities[dense] = _entities[dense];
+            }
+        }
+        else
+        {
+            if (copy._entities.Length != _entities.Length)
+            {
+                copy._entities = new EntityId[_entities.Length];
+            }
+
+            if (copy._sparse.Length != _sparse.Length)
+            {
+                copy._sparse = new int[_sparse.Length];
+            }
+
+            Array.Copy(_sparse, copy._sparse, _sparse.Length);
+            Array.Copy(_entities, copy._entities, _entities.Length);
+            // Only stores that are copied pay for a journal.
+            _journal ??= new (int, int)[JournalLength];
+        }
+
+        if (RuntimeHelpers.IsReferenceOrContainsReferences<T>() && copy._count > _count)
+        {
+            Array.Clear(copy._components, _count, copy._count - _count);
+        }
+
+        copy._count = _count;
+        copy._copiedFrom = this;
+        copy._copiedLayoutVersion = _layoutVersion;
+    }
+
+    private void Touch(int sparse, int dense)
+    {
+        if (_journal is not null)
+        {
+            _journal[_layoutVersion % JournalLength] = (sparse, dense);
+        }
+
+        _layoutVersion++;
     }
 
     private bool TryGetDenseIndex(EntityId entity, out int denseIndex)

@@ -53,12 +53,12 @@ public class SnapshotCorrespondenceBenchmarks
         if (Order == OrderKind.CurrentReversed) Array.Reverse(current);
         _previous = Snapshot(previous, 31); _current = Snapshot(current, 32);
         _equalTickPrevious = Snapshot(previous, 32);
-        _index = new(false); _index.Rebuild(_current, _previous);
+        _index = new(); _index.Rebuild(_current, _previous);
         var buffer = new PresentationSnapshotBuffer();
-        _world = new(new NoVisibility());
+        _world = new();
         buffer.Publish(_previous); _world.Update(buffer);
         buffer.Publish(_current); _world.Update(buffer);
-        _updateBuffer = new(); _updateWorld = new(new NoVisibility());
+        _updateBuffer = new(); _updateWorld = new();
         _updateBuffer.Publish(_equalTickPrevious); _updateWorld.Update(_updateBuffer);
         // Prime both current-order and predecessor-order capacities. Cold growth
         // belongs to PrepareGrowth, not the steady-state admission samples.
@@ -89,15 +89,14 @@ public class SnapshotCorrespondenceBenchmarks
     [Benchmark]
     public long PrepareGrowth()
     {
-        var index = new RenderSnapshotIndex(false);
+        var index = new RenderSnapshotIndex();
         index.Rebuild(_current, _previous);
         return index.RetainedBytes;
     }
 
-    // Equal ticks remain supported admissions. Visibility is deliberately excluded:
-    // that separately owned implementation is not correspondence CPU preparation.
+    // Equal ticks remain supported admissions.
     [Benchmark]
-    public bool AcceptedUpdateWithoutVisibility()
+    public bool AcceptedUpdate()
     {
         _alternate = !_alternate;
         _updateBuffer.Publish(_alternate ? _current : _equalTickPrevious);
@@ -142,7 +141,7 @@ public class SnapshotCorrespondenceBenchmarks
                     for (int warmup = 0; warmup < 128; warmup++) benchmark.PrepareWarm();
                     var growth = Measure(() => benchmark.PrepareGrowth());
                     var preparation = Measure(() => benchmark.PrepareWarm());
-                    var admission = Measure(() => benchmark.AcceptedUpdateWithoutVisibility() ? 1 : 0);
+                    var admission = Measure(() => benchmark.AcceptedUpdate() ? 1 : 0);
                     foreach (int ratio in new[] { 1, 3, 7 })
                     foreach (float alpha in new[] { 0f, .25f, .5f, 1f })
                     {
@@ -183,10 +182,4 @@ public class SnapshotCorrespondenceBenchmarks
     private sealed record CpuSamples(double[] Microseconds, long[] AllocatedBytes, double Checksum);
     private static PresentationSnapshot Snapshot(RenderInstance[] values, ulong tick) =>
         new(new(tick), TimeSpan.FromMilliseconds(50), values.Length, values.AsSpan(), sessionId: new(1));
-    private sealed class NoVisibility : IInstanceVisibilityIndex
-    {
-        public long RetainedBytes => 0;
-        public void Rebuild(PresentationSnapshot current, PresentationSnapshot? previous, IRenderSnapshotCorrespondence correspondence) { }
-        public bool IsVisible(int firstIndex, in ViewFrustum frustum) => true;
-    }
 }

@@ -13,4 +13,9 @@ internal interface IComponentStore
     EntityId GetEntityAt(int denseIndex);
 
     object GetBoxedComponentAt(int denseIndex);
+
+    IComponentStore CreateEmpty();
+
+    /// <summary>Makes <paramref name="target"/>, a store of the same component type, equal to this one.</summary>
+    void CopyTo(IComponentStore target);
 }

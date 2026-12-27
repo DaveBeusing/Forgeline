@@ -57,7 +57,7 @@ public sealed class BiomeTerrainLegacyCaptureTests
                 byte[] pixels = graphics.CaptureFrame(GraphicsColor.ForgeLineClear, c => renderer.Render(c, camera));
                 Assert.Equal(640 * 360 * 4, pixels.Length);
                 Assert.Equal(pixels, graphics.CaptureFrame(GraphicsColor.ForgeLineClear, c => renderer.Render(c, camera)));
-                Assert.Equal(13, renderer.LastDiagnostics.TextureBindingsPerDraw);
+                Assert.Equal(0, renderer.LastDiagnostics.TextureBindingsPerDraw);
                 Assert.Equal(13, renderer.LastDiagnostics.MaximumTextureSamplesPerPixel);
                 Assert.True(renderer.LastDiagnostics.DrawCalls > 0);
                 string hash = Convert.ToHexStringLower(SHA256.HashData(pixels));

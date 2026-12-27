@@ -113,7 +113,7 @@ This catalog links **all 414 Markdown documents** in the repository. Choose a to
 ## World, maps and movement
 
 <details>
-<summary>Browse 28 documents</summary>
+<summary>Browse 29 documents</summary>
 
 | Document | Kind | Repository path |
 | :--- | :--- | :--- |
@@ -462,7 +462,7 @@ This catalog links **all 414 Markdown documents** in the repository. Choose a to
 ## Architecture decisions
 
 <details>
-<summary>Browse 54 documents</summary>
+<summary>Browse 57 documents</summary>
 
 | Document | Kind | Repository path |
 | :--- | :--- | :--- |
@@ -501,15 +501,20 @@ This catalog links **all 414 Markdown documents** in the repository. Choose a to
 | [Explicit engagement policies and saved control groups](adr/ExplicitEngagementPoliciesAndSavedControlGroups.md) | Decision | `docs/adr/ExplicitEngagementPoliciesAndSavedControlGroups.md` |
 | [Explicit Frame Passes and Scene Composition](adr/ExplicitFramePassesAndSceneComposition.md) | Decision | `docs/adr/ExplicitFramePassesAndSceneComposition.md` |
 | [Forest kit and woods](adr/ForestKitAndWoods.md) | Decision | `docs/adr/ForestKitAndWoods.md` |
+| [Frames prepared by several threads](adr/FramesPreparedBySeveralThreads.md) | Decision | `docs/adr/FramesPreparedBySeveralThreads.md` |
 | [GPU Resource Retirement and Fault Shutdown](adr/GpuResourceRetirementAndFaultShutdown.md) | Decision | `docs/adr/GpuResourceRetirementAndFaultShutdown.md` |
 | [GPU Terrain Sampling and Bounded Splatting](adr/GpuTerrainSamplingAndBoundedSplatting.md) | Decision | `docs/adr/GpuTerrainSamplingAndBoundedSplatting.md` |
 | [Ground cover around the camera](adr/GroundCoverAroundTheCamera.md) | Decision | `docs/adr/GroundCoverAroundTheCamera.md` |
 | [Match runtime and scenario composition](adr/MatchRuntimeAndScenarioComposition.md) | Decision | `docs/adr/MatchRuntimeAndScenarioComposition.md` |
+| [One table for materials and textures](adr/MaterialTable.md) | Decision | `docs/adr/MaterialTable.md` |
 | [Metallic-roughness lighting foundation](adr/MetallicRoughnessLightingFoundation.md) | Decision | `docs/adr/MetallicRoughnessLightingFoundation.md` |
 | [Named fair opponent policies](adr/NamedFairOpponentPolicies.md) | Decision | `docs/adr/NamedFairOpponentPolicies.md` |
 | [Native visual reference capture](adr/NativeVisualReferenceCapture.md) | Decision | `docs/adr/NativeVisualReferenceCapture.md` |
+| [Objects chosen by the graphics card](adr/ObjectsChosenByTheGraphicsCard.md) | Decision | `docs/adr/ObjectsChosenByTheGraphicsCard.md` |
+| [Objects hidden by others](adr/ObjectsHiddenByOthers.md) | Decision | `docs/adr/ObjectsHiddenByOthers.md` |
 | [Offline strategic map audit](adr/OfflineStrategicMapAudit.md) | Decision | `docs/adr/OfflineStrategicMapAudit.md` |
 | [Paid construction templates](adr/PaidConstructionTemplates.md) | Decision | `docs/adr/PaidConstructionTemplates.md` |
+| [Pictures prepared beside the tick](adr/PicturesPreparedBesideTheTick.md) | Decision | `docs/adr/PicturesPreparedBesideTheTick.md` |
 | [Precompiled runtime asset integrity](adr/PrecompiledRuntimeAssetIntegrity.md) | Decision | `docs/adr/PrecompiledRuntimeAssetIntegrity.md` |
 | [Procedural atlas source generations](adr/ProceduralAtlasSourceGenerations.md) | Decision | `docs/adr/ProceduralAtlasSourceGenerations.md` |
 | [Render frame scratch and snapshot ownership](adr/RenderFrameScratchAndSnapshotOwnership.md) | Decision | `docs/adr/RenderFrameScratchAndSnapshotOwnership.md` |
@@ -519,10 +524,14 @@ This catalog links **all 414 Markdown documents** in the repository. Choose a to
 | [Scene Lighting, Exposure, and Output Transfer](adr/SceneLightingExposureAndOutputTransfer.md) | Decision | `docs/adr/SceneLightingExposureAndOutputTransfer.md` |
 | [Session-local policy templates](adr/SessionLocalPolicyTemplates.md) | Decision | `docs/adr/SessionLocalPolicyTemplates.md` |
 | [Shadow views along the visible ground](adr/ShadowViewsAlongTheVisibleGround.md) | Decision | `docs/adr/ShadowViewsAlongTheVisibleGround.md` |
+| [Small snapshots and their changes](adr/SmallSnapshotsAndTheirChanges.md) | Decision | `docs/adr/SmallSnapshotsAndTheirChanges.md` |
+| [Smooth match start](adr/SmoothMatchStart.md) | Decision | `docs/adr/SmoothMatchStart.md` |
+| [Spatial index that follows changes](adr/SpatialIndexThatFollowsChanges.md) | Decision | `docs/adr/SpatialIndexThatFollowsChanges.md` |
 | [Stock draft freshness and contextual values](adr/StockDraftFreshnessAndContext.md) | Decision | `docs/adr/StockDraftFreshnessAndContext.md` |
 | [Strategic logistics capacity projection](adr/StrategicLogisticsCapacityProjection.md) | Decision | `docs/adr/StrategicLogisticsCapacityProjection.md` |
 | [Temporal antialiasing](adr/TemporalAntialiasing.md) | Decision | `docs/adr/TemporalAntialiasing.md` |
 | [Validated graphics quality and display preview](adr/ValidatedGraphicsQualityAndDisplayPreview.md) | Decision | `docs/adr/ValidatedGraphicsQualityAndDisplayPreview.md` |
+| [The world stays in graphics memory](adr/WorldInGraphicsMemory.md) | Decision | `docs/adr/WorldInGraphicsMemory.md` |
 
 </details>
 

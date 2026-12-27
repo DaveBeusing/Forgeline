@@ -147,16 +147,14 @@ internal sealed partial class D3D12GraphicsDevice
         {
             // Nothing wrote this target in this frame, so there is nothing to read either.
             if (!use.Fresh) return;
-            bool wait = false;
             for (int i = 0; i < _frameSlots.Length; i++)
             {
                 ref FrameTargetSlot other = ref _frameSlots[i];
                 if (!other.Active || !_frameMemory!.Overlap(use.Target, i)) continue;
                 _barriers!.LeaveMemory(_commandList, other.Resource!, other.Use, use.Use);
                 other.Active = false;
-                wait = true;
             }
-            _barriers!.TakeMemory(_commandList, slot.Resource!, slot.Use, use.Use, wait);
+            _barriers!.TakeMemory(_commandList, slot.Resource!, slot.Use, use.Use);
             slot.Active = true;
         }
         else _barriers!.Transition(_commandList, slot.Resource!, slot.Use, use.Use);
