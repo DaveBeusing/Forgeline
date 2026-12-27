@@ -134,4 +134,5 @@ internal sealed class ChunkDecorationChunk
 public readonly record struct DecorationRenderMetadata(ulong StableId, string? MeshAssetId, float PivotHeight, float Tint, bool IsLandmark = false)
 {
     public bool IsSpecified => MeshAssetId is not null;
+    public bool IsCrop { get; init; }
 }

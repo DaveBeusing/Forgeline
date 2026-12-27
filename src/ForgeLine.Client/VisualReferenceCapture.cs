@@ -250,7 +250,7 @@ internal static class VisualReferenceCapture
                         environment: profile.Environment, vegetation: profile.Vegetation);
                     // A picture is complete at once; the budgets that spread decoration over many frames do not apply.
                     if (fixture.Map is not null) meshes.DecorationSettings = new() { MaximumResidentChunks = 256, MaximumAdmissionsPerPrepare = 256 };
-                    meshes.DecorationSettings = meshes.DecorationSettings with { LowersCrops = profile.GroundCover.Enabled };
+                    meshes.DecorationSettings = meshes.DecorationSettings with { GroundCover = profile.GroundCover };
                     using var cover = new GroundCoverRenderer(graphics, terrain, ground.PresentationProfile, lighting, profile.GroundCover,
                         profile.Environment, profile.VegetationMotion) { Complete = true };
                     try

@@ -63,6 +63,23 @@ public sealed class GroundCoverTests
     }
 
     [Fact]
+    public void CropModelsRiseWhereThePlantsOfTheCoverEnd()
+    {
+        GroundCoverSettings settings = new(GroundCoverDensity.Medium);
+        Assert.Equal(.2f, settings.CropHeight(0));
+        Assert.Equal(.2f, settings.CropHeight(settings.RangeMeters * GroundCoverSettings.FadeStart), 3);
+        Assert.Equal(1, settings.CropHeight(settings.RangeMeters), 3);
+        float previous = 0;
+        for (float distance = 0; distance < 500; distance += 2)
+        {
+            float height = settings.CropHeight(distance);
+            Assert.InRange(height - previous, 0, distance == 0 ? .2f : .04f);
+            previous = height;
+        }
+        Assert.Equal(1, new GroundCoverSettings(GroundCoverDensity.Off).CropHeight(10));
+    }
+
+    [Fact]
     public void PavedAndRockyGroundGrowsNothing()
     {
         static Vector3 Growth(params (TerrainMaterialSlot Slot, float Share)[] ground)

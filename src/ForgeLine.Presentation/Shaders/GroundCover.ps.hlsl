@@ -18,7 +18,7 @@ struct PixelInput
 float4 PSMain(PixelInput input) : SV_Target0
 {
     // Sunlight is blocked between the blades like sky light, because the cover casts no shadow map.
-    float3 color = ApplySceneLighting(input.Color * input.Open, input.Normal, input.Open, .95, 0, 0,
+    float3 color = ApplySceneLighting(input.Color * input.Open, input.Normal, 1, .95, 0, 0,
         input.SceneLight, input.SceneDirectionalAmbient, input.SceneAmbientExposure, input.SceneGroundTone,
         input.WorldPosition, input.WorldView);
     return float4(color, SURFACE_ALPHA(1));

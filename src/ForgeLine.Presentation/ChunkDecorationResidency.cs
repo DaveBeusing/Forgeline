@@ -15,8 +15,8 @@ public readonly record struct ChunkDecorationRenderSettings
     public int MaximumResidentChunks { get; init; } = 32;
     public int MaximumResidentInstances { get; init; } = 65_536;
     public int MaximumAdmissionsPerPrepare { get; init; } = 32;
-    /// <summary>Crop models become the low ground of a field, and the ground cover grows the plants.</summary>
-    public bool LowersCrops { get; init; }
+    /// <summary>Where this cover grows plants, the crop models become the low ground of the field.</summary>
+    public GroundCoverSettings GroundCover { get; init; }
     public void Validate()
     {
         if (MaximumResidentChunks is < 1 or > 256 || MaximumResidentInstances is < 1 or > 65_536 ||
@@ -50,7 +50,6 @@ internal sealed class ChunkDecorationResidency
     private ulong _use;
     // The renderer sizes every item itself, so a resident set may hold more than the zoom needs.
     // Up to this many items the reserve is cheap, and most zoom steps do not rebuild the set.
-    internal const float CropGroundShare = .2f;
     internal const int ReserveInstances = 20_000;
     internal RenderWorld World { get; } = new();
     internal bool HasShadowCasters { get; private set; }
@@ -116,7 +115,7 @@ internal sealed class ChunkDecorationResidency
         foreach (var chunk in required)
         {
             if (_resident.TryGetValue(chunk.Coordinate, out var prior)) _resident[chunk.Coordinate] = prior with { Use = _use };
-            else _resident.Add(chunk.Coordinate, new(Expand(chunk, level, settings.LowersCrops), _use));
+            else _resident.Add(chunk.Coordinate, new(Expand(chunk, level), _use));
         }
         if (changed || admissions > 0 || evictions > 0)
         {
@@ -148,7 +147,7 @@ internal sealed class ChunkDecorationResidency
             throw new InvalidOperationException("Prepare decoration for this camera, viewport and shadow before recording.");
     }
 
-    private static RenderInstance[] Expand(ChunkDecorationChunk chunk, int level, bool lowersCrops)
+    private static RenderInstance[] Expand(ChunkDecorationChunk chunk, int level)
     {
         var result = new RenderInstance[chunk.Count(level)];
         int written = 0;
@@ -157,7 +156,6 @@ internal sealed class ChunkDecorationResidency
             var item = chunk.Instances[index];
             if (!ChunkDecorationChunk.IncludedAt(level, item)) continue;
             var species = chunk.Species[item.SpeciesIndex]; var transform = chunk.Transform(item);
-            if (lowersCrops && SettlementDecoration.IsCrop(species.AssetId)) transform = transform with { SizeMeters = transform.SizeMeters * new Vector3(1, CropGroundShare, 1) };
             WorldVisualId visual = species.Classification switch
             {
                 ScatterClassification.Tree => species.AssetId.Contains("broadleaf", StringComparison.Ordinal) ? WorldVisualId.VegetationBroadleaf : WorldVisualId.VegetationConifer,
@@ -172,7 +170,7 @@ internal sealed class ChunkDecorationResidency
                 new(5000u + (uint)visual), RenderMaterialHandle.Default, RenderVisibilityMask.World, chunk.FirstOrdinal + (uint)index,
                 WorldFeature: new(visual, kind, default, Inspectable: false))
                 { Decoration = new(item.StableId, species.AssetId, species.PivotHeightPermille / 1000f, transform.TintMultiplier,
-                    item.Classification == ScatterClassification.Landmark) };
+                    item.Classification == ScatterClassification.Landmark) { IsCrop = SettlementDecoration.IsCrop(species.AssetId) } };
         }
         return result;
     }

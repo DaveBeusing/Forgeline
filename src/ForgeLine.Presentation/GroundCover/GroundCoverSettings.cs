@@ -15,6 +15,7 @@ public readonly record struct GroundCoverSettings(GroundCoverDensity Density)
     internal const float ReferenceDistanceMeters = 45;
     /// <summary>Share of the range where the cover starts to sink.</summary>
     internal const float FadeStart = .7f;
+    private const float CropGroundShare = .2f;
 
     public bool Enabled => Density != GroundCoverDensity.Off;
 
@@ -38,6 +39,17 @@ public readonly record struct GroundCoverSettings(GroundCoverDensity Density)
 
     /// <summary>Blades of a patch that are drawn at a distance. The shader uses the same formula for every blade.</summary>
     internal float VisibleBlades(float distanceMeters) => BladesPerPatch * MathF.Pow(MathF.Min(1, ReferenceDistanceMeters / MathF.Max(distanceMeters, 1)), 1.5f);
+
+    /// <summary>
+    /// Share of the height that a crop model keeps. It is the low ground of the field below the plants of the cover,
+    /// and it rises to its full height where they sink into the ground.
+    /// </summary>
+    internal float CropHeight(float distanceMeters)
+    {
+        if (!Enabled) return 1;
+        float t = Math.Clamp((distanceMeters / RangeMeters - FadeStart) / (1 - FadeStart), 0, 1);
+        return CropGroundShare + (1 - CropGroundShare) * t * t * (3 - 2 * t);
+    }
 
     public void Validate()
     {
