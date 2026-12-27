@@ -12,7 +12,7 @@ namespace ForgeLine.Presentation.Tests.WorldSelection;
 public sealed class CardSelectionTests
 {
     private const int RowWords = 28, MaterialWord = 20;
-    private static readonly Lazy<RuntimeAssetCatalog> Assets = new(() => RuntimeAssetCatalog.Load(Path.Combine(RepositoryRoot(), "assets/runtime")));
+    internal static readonly Lazy<RuntimeAssetCatalog> Assets = new(() => RuntimeAssetCatalog.Load(Path.Combine(RepositoryRoot(), "assets/runtime")));
 
     [Theory]
     [InlineData(false, 700)]

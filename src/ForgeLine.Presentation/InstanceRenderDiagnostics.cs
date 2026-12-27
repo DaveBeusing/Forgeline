@@ -26,6 +26,8 @@ public readonly record struct InstanceRenderDiagnostics(
     public int HighlightDrawCalls { get; init; }
     /// <summary>Visible instances that the graphics card has chosen. Its numbers are those of the last picture that it has finished.</summary>
     public int ChosenByGraphicsCard { get; init; }
+    /// <summary>Visible instances that were not drawn, because others cover them completely.</summary>
+    public int HiddenInstances { get; init; }
     /// <summary>The view had more parts than fit in, so every object showed its lowest detail.</summary>
     public bool DetailReduced { get; init; }
     public ResourceDepositRenderDiagnostics ResourceDeposits { get; init; }

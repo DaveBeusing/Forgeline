@@ -22,14 +22,15 @@ internal sealed class UploadArena(IGraphicsDevice graphics) : IDisposable
         if (_current.Presented == presented) return;
         _current.Presented = presented;
         _current.Used = 0;
+        int needed = _current.Written;
+        _current.Written = 0;
         // Many small blocks become one that is large enough for all of them.
         if (_current.Blocks.Count < 2)
         {
             if (_current.Blocks.Count == 1) _current.Memory = Map(_current.Blocks[0]);
             return;
         }
-        int needed = 0;
-        foreach (IGraphicsBuffer block in _current.Blocks) { needed = checked(needed + (int)block.Description.SizeInBytes); Release(block); }
+        foreach (IGraphicsBuffer block in _current.Blocks) Release(block);
         _current.Blocks.Clear();
         AddBlock(_current, needed);
     }
@@ -46,6 +47,7 @@ internal sealed class UploadArena(IGraphicsDevice graphics) : IDisposable
         int offset = frame.Used;
         if (frame.Memory.IsEmpty) buffer.SetData(bytes, offset); else bytes.CopyTo(frame.Memory.Span[offset..]);
         frame.Used = offset + bytes.Length + 15 & ~15;
+        frame.Written = checked(frame.Written + frame.Used - offset);
         WrittenBytes += bytes.Length;
         return (buffer, offset);
     }
@@ -75,7 +77,7 @@ internal sealed class UploadArena(IGraphicsDevice graphics) : IDisposable
     {
         internal readonly List<IGraphicsBuffer> Blocks = [];
         internal ulong Presented = ulong.MaxValue;
-        internal int Used;
+        internal int Used, Written;
         internal Memory<byte> Memory;
     }
 }

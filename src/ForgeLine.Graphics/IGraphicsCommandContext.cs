@@ -104,6 +104,15 @@ public interface IGraphicsCommandContext
     void Dispatch(int groupsX, int groupsY = 1, int groupsZ = 1) => throw ComputeUnsupported();
     void DispatchIndirect(IGraphicsBuffer arguments, int offsetInBytes = 0) => throw ComputeUnsupported();
 
+    /// <summary>True if <see cref="BeginSceneDepthReading"/> can be used while the world is drawn.</summary>
+    bool CanReadSceneDepth => false;
+    /// <summary>Size of the depth picture of the world.</summary>
+    (int Width, int Height) SceneDepthSize => (0, 0);
+    // Between these calls compute steps can read the depth of what the world has drawn so far, and nothing can be drawn.
+    void BeginSceneDepthReading() => throw ComputeUnsupported();
+    void EndSceneDepthReading() => throw ComputeUnsupported();
+    void SetComputeSceneDepth(int slot) => throw ComputeUnsupported();
+
     // Sets every 32-bit value of a writable buffer.
     void ClearBuffer(IGraphicsBuffer buffer, uint value = 0) => throw ComputeUnsupported();
     // The target is a writable or a readback buffer.

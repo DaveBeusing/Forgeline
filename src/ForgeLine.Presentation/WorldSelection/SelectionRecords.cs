@@ -48,13 +48,15 @@ internal record struct SelectionRecord
 [StructLayout(LayoutKind.Sequential, Pack = 4)]
 internal record struct LookRecord
 {
-    internal const int Words = 12, Bytes = Words * 4, Levels = 3;
+    internal const int Words = 16, Bytes = Words * 4, Levels = 3;
 
     /// <summary>Below these sizes the second and the third level begin. Negative values are distances above which they begin.</summary>
     internal float SecondLevel, ThirdLevel;
     internal uint Deepest;
     internal uint FirstPart0, Parts0, FirstPart1, Parts1, FirstPart2, Parts2;
-    private readonly uint _unused0, _unused1, _unused2;
+    /// <summary>The box around the parts of all levels, on the object. Nothing that is drawn lies outside.</summary>
+    internal Vector3 Lowest, Highest;
+    private readonly uint _unused;
 
     internal readonly (uint First, uint Count) Level(int level) => level switch
     {

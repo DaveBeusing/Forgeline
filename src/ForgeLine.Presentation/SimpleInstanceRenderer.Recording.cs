@@ -115,14 +115,18 @@ public sealed partial class SimpleInstanceRenderer
                 if (!_cardSelects) continue;
                 bool copied = stage is InstanceBatchKind.Silhouette or InstanceBatchKind.Outline;
                 CollectCardGroups(stage, highlighting, maximumDraws - draws);
-                BindCardRows(context);
-                foreach (int number in _cardOrder)
+                for (int list = 0; list < (_leavesOutHidden && !shadow && !copied && _cardOrder.Count > 0 ? 2 : 1); list++)
                 {
-                    BindPipeline(PipelineOf(stage, shadow, _cardGroups[number].Key.UsesRuntimeMaterial),
-                        shadow ? constants[..16] : copied ? highlightConstants : constants);
-                    DrawCardGroup(context, view, stage, number);
+                    if (list == 1) { FillLateList(context); boundPipeline = null; }
+                    BindCardRows(context);
+                    foreach (int number in _cardOrder)
+                    {
+                        BindPipeline(PipelineOf(stage, shadow, _cardGroups[number].Key.UsesRuntimeMaterial),
+                            shadow ? constants[..16] : copied ? highlightConstants : constants);
+                        DrawCardGroup(context, view, stage, number, late: list == 1);
+                    }
+                    draws += _cardOrder.Count;
                 }
-                draws += _cardOrder.Count;
                 if (copied) highlightDraws += _cardOrder.Count;
                 continue;
             }

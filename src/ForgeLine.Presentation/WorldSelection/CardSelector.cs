@@ -5,18 +5,20 @@ using ForgeLine.Presentation.WorldTables;
 
 namespace ForgeLine.Presentation.WorldSelection;
 
-/// <summary>The lists that one selection fills. The first five are real views, the others show objects of the main view again.</summary>
+/// <summary>The lists that one selection fills. The first five are real views. Late holds what the main view shows after the hidden objects are known, the others show its objects again.</summary>
 internal static class CardView
 {
-    internal const int Main = 0, FirstShadow = 1, RealViews = 5, Silhouette = 5, Outline = 6, Motion = 7, Count = 8;
+    internal const int Main = 0, FirstShadow = 1, RealViews = 5, Silhouette = 5, Outline = 6, Motion = 7, Late = 8, Count = 9;
+    /// <summary>Marked objects count every color separately.</summary>
+    internal const int CountedLists = Count + 4;
 }
 
 /// <summary>The values that the shader reads at the start of every step.</summary>
 internal sealed class SelectionFrameData
 {
-    internal const int Words = 328, Moment = 4, ViewScale = 5, LevelScale = 6, ViewDepth = 8, Wind = 12, SceneryShare = 14, UnitScale = 15,
+    internal const int Words = 340, Moment = 4, ViewScale = 5, LevelScale = 6, ViewDepth = 8, Wind = 12, SceneryShare = 14, UnitScale = 15,
         Camera = 16, PlantDistance = 19, Casters = 20, Player = 21, HighlightMode = 22, OutlineCount = 23, SilhouetteTolerance = 29, OutlineTolerance = 30;
-    private const int Views = 64, ViewWords = 40, Colors = 304, Directions = 32;
+    private const int Views = 64, ViewWords = 40, Colors = 304, Directions = 32, Depth = 328, DepthSize = 336, Phase = 339;
     private readonly uint[] _words = new uint[Words];
 
     internal ReadOnlySpan<uint> Content => _words;
@@ -40,6 +42,18 @@ internal sealed class SelectionFrameData
         this[start + 35] = 1;
     }
 
+    /// <summary>What the main view needs to compare objects with the depth of the world.</summary>
+    internal void SetDepth(in Matrix4x4 projection)
+    {
+        Set(Depth, new Vector4(projection.M13, projection.M23, projection.M33, projection.M43));
+        Set(Depth + 4, new Vector4(projection.M14, projection.M24, projection.M34, projection.M44));
+    }
+
+    internal void SetDepthSize(int width, int height, int mips) { this[DepthSize] = (uint)width; this[DepthSize + 1] = (uint)height; this[DepthSize + 2] = (uint)mips; }
+
+    /// <summary>0 draws hidden objects too. Otherwise 1 fills the first list of the main view and 2 the second.</summary>
+    internal void SetPhase(uint phase) => this[Phase] = phase;
+
     internal void SetColors(bool enemy, Vector4 hidden, Vector4 marked, Vector4 pointed)
     {
         int start = Colors + (enemy ? 12 : 0);
@@ -50,7 +64,7 @@ internal sealed class SelectionFrameData
 }
 
 /// <summary>What the graphics card has counted in an earlier picture.</summary>
-internal readonly record struct CardCounts(int Visible, int Level0, int Level1, int Level2, int Parts, int Meshes, int Textured, bool Reduced);
+internal readonly record struct CardCounts(int Visible, int Level0, int Level1, int Level2, int Parts, int Meshes, int Textured, int Hidden, int HiddenParts, bool Reduced);
 
 /// <summary>Runs the steps of the selection and keeps the memory that they fill.</summary>
 internal sealed class CardSelector : IDisposable
@@ -58,11 +72,11 @@ internal sealed class CardSelector : IDisposable
     internal const int ArgumentBytes = GraphicsDrawIndexedArguments.SizeInBytes;
     /// <summary>Up to this number of parts every object shows the detail that it should. More memory is only used if even the lowest detail needs it.</summary>
     internal const int UsualRows = 65_536;
-    private const int TotalBytes = 128 + 4 * 256 * 4, CountBytes = 96, PlaceBytes = 64, SmallestGroups = 64;
-    private enum Step { Mark, Choose, Budget, Count, Arguments, Write }
+    private const int TotalBytes = 128 + 4 * 256 * 4, CountBytes = 128, PlaceBytes = 64, SmallestGroups = 64;
+    private enum Step { Mark, Choose, Budget, Count, Arguments, Write, Cull }
 
     private readonly IGraphicsDevice _graphics;
-    private readonly IGraphicsComputePipeline[] _steps = new IGraphicsComputePipeline[6];
+    private readonly IGraphicsComputePipeline[] _steps = new IGraphicsComputePipeline[WorldTableShaders.SelectionSteps];
     private readonly SelectionFrameData _frame = new();
     private readonly Dictionary<int, (IGraphicsBuffer Buffer, bool Filled)> _readbacks = [];
     private readonly int[] _viewParts = new int[CardView.RealViews];
@@ -102,12 +116,13 @@ internal sealed class CardSelector : IDisposable
     /// <param name="rows">Room for the instances of all views, and for those of the main view alone.</param>
     /// <param name="stamp">Number of the picture if its motion is needed, otherwise zero.</param>
     internal void Run(IGraphicsCommandContext context, UploadArena arena, WorldObjectTables tables, ObjectSelection selection, int groupCount,
-        ReadOnlySpan<uint> named, int rows, int mainRows, uint stamp)
+        ReadOnlySpan<uint> named, int rows, int mainRows, uint stamp, bool leaveOutHidden)
     {
         ReadCounts(context.FrameIndex);
         Reserve(context, tables.ObjectCapacity, groupCount, rows, stamp != 0 ? mainRows : 0);
         LookTable looks = selection.Looks;
         _frame[0] = (uint)tables.ObjectEnd; _frame[1] = ++_picture; _frame[2] = (uint)groupCount; _frame[27] = (uint)_groups;
+        _frame.SetPhase(leaveOutHidden ? 1u : 0);
         _frame[7] = (uint)mainRows; _frame[24] = stamp; _frame[25] = (uint)rows; _frame[26] = (uint)mainRows; _frame[28] = (uint)named.Length / 2;
         (IGraphicsBuffer values, int offset) = arena.Write(_frame.Content);
         int groups = WorldTableViews.Groups(tables.ObjectEnd);
@@ -143,37 +158,77 @@ internal sealed class CardSelector : IDisposable
         context.SetComputeWritableBuffer(1, _counts!);
         context.SetComputeWritableBuffer(2, _places!);
         context.Dispatch(groups);
+        FillLists(context, tables, selection, values, offset);
+        if (!leaveOutHidden) KeepCounts(context);
 
-        Begin(Step.Arguments);
+        void Begin(Step step) => SetStep(context, step, values, offset);
+
+        void BindObjects() => SetObjects(context, tables, selection);
+    }
+
+    /// <summary>Compares what the first list has not drawn with the depth of the world, and fills the second list.</summary>
+    internal void RunLate(IGraphicsCommandContext context, UploadArena arena, WorldObjectTables tables, ObjectSelection selection, IGraphicsWritableTexture depth)
+    {
+        (int width, int height) = context.SceneDepthSize;
+        _frame.SetPhase(2);
+        _frame.SetDepthSize(width, height, depth.Description.MipCount);
+        (IGraphicsBuffer values, int offset) = arena.Write(_frame.Content);
+        int groups = WorldTableViews.Groups(tables.ObjectEnd);
+
+        SetStep(context, Step.Cull, values, offset);
+        SetObjects(context, tables, selection);
+        context.SetComputeTexture(0, depth);
+        context.SetComputeWritableBuffer(0, _choices!);
+        context.SetComputeWritableBuffer(1, _levels!);
+        context.SetComputeWritableBuffer(2, _totals!);
+        context.Dispatch(groups);
+
+        SetStep(context, Step.Count, values, offset);
+        SetObjects(context, tables, selection);
+        context.SetComputeBuffer(4, selection.Looks.Parts.Buffer!);
+        context.SetComputeBuffer(5, _totals!);
+        context.SetComputeBuffer(6, _earlierPlaces!);
+        context.SetComputeWritableBuffer(0, _choices!);
+        context.SetComputeWritableBuffer(1, _counts!);
+        context.SetComputeWritableBuffer(2, _places!);
+        context.Dispatch(groups);
+        FillLists(context, tables, selection, values, offset);
+        KeepCounts(context);
+    }
+
+    private void SetStep(IGraphicsCommandContext context, Step step, IGraphicsBuffer values, int offset)
+    {
+        context.SetComputePipeline(_steps[(int)step]);
+        context.SetComputeBuffer(0, values, offset);
+    }
+
+    private static void SetObjects(IGraphicsCommandContext context, WorldObjectTables tables, ObjectSelection selection)
+    {
+        context.SetComputeBuffer(1, tables.Objects);
+        context.SetComputeBuffer(2, selection.Records.Buffer!);
+        context.SetComputeBuffer(3, selection.Looks.Looks.Buffer!);
+    }
+
+    // Turns the counted parts into draw calls and writes their instances.
+    private void FillLists(IGraphicsCommandContext context, WorldObjectTables tables, ObjectSelection selection, IGraphicsBuffer values, int offset)
+    {
+        LookTable looks = selection.Looks;
+        SetStep(context, Step.Arguments, values, offset);
         context.SetComputeBuffer(1, looks.Groups.Buffer!);
         context.SetComputeWritableBuffer(0, _counts!);
         context.SetComputeWritableBuffer(1, _arguments!);
         context.SetComputeWritableBuffer(2, _totals!);
         context.Dispatch(1);
 
-        Begin(Step.Write);
-        BindObjects();
+        SetStep(context, Step.Write, values, offset);
+        SetObjects(context, tables, selection);
         context.SetComputeBuffer(4, looks.Parts.Buffer!);
         context.SetComputeBuffer(5, _choices!);
         context.SetComputeBuffer(6, _earlierPlaces!);
         context.SetComputeWritableBuffer(0, _counts!);
         context.SetComputeWritableBuffer(1, _rows!);
         context.SetComputeWritableBuffer(2, _motionRows!);
-        context.Dispatch(groups);
-        KeepCounts(context);
-
-        void Begin(Step step)
-        {
-            context.SetComputePipeline(_steps[(int)step]);
-            context.SetComputeBuffer(0, values, offset);
-        }
-
-        void BindObjects()
-        {
-            context.SetComputeBuffer(1, tables.Objects);
-            context.SetComputeBuffer(2, selection.Records.Buffer!);
-            context.SetComputeBuffer(3, looks.Looks.Buffer!);
-        }
+        context.Dispatch(WorldTableViews.Groups(tables.ObjectEnd));
     }
 
     /// <summary>The places of this picture become the earlier ones of the next.</summary>
@@ -190,7 +245,7 @@ internal sealed class CardSelector : IDisposable
         if (_groups < groups || _counts is null)
         {
             _groups = (int)BitOperations.RoundUpToPowerOf2((uint)Math.Max(groups, SmallestGroups));
-            Replace(ref _counts, _groups * CardView.Count * 4); Replace(ref _arguments, _groups * CardView.Count * ArgumentBytes);
+            Replace(ref _counts, _groups * CardView.CountedLists * 4); Replace(ref _arguments, _groups * CardView.Count * ArgumentBytes);
         }
         if (_totals is null) Replace(ref _totals, TotalBytes);
         Ensure(ref _rows, rows, WorldTableViews.RowBytes);
@@ -223,7 +278,7 @@ internal sealed class CardSelector : IDisposable
         if (!_readbacks.TryGetValue(frameIndex, out var readback) || !readback.Filled) return;
         readback.Buffer.GetData<byte>(_countBytes);
         ReadOnlySpan<int> words = MemoryMarshal.Cast<byte, int>(_countBytes);
-        Counts = new(words[16] + words[17] + words[18], words[16], words[17], words[18], words[20] != 0 ? words[8] : words[0], words[21], words[22], words[20] != 0);
+        Counts = new(words[16] + words[17] + words[18], words[16], words[17], words[18], words[20] != 0 ? words[8] : words[0], words[21], words[22], words[29], words[30], words[20] != 0);
         words[..CardView.RealViews].CopyTo(_viewParts);
         _readbacks[frameIndex] = (readback.Buffer, false);
     }

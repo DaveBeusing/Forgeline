@@ -24,7 +24,7 @@ public sealed partial class SimpleInstanceRenderer
     internal bool? WritesFromTables { get; set; }
     internal WorldObjectTables Tables => _tables;
     /// <summary>Bytes of the tables and of everything the graphics card writes from them.</summary>
-    internal long TableGraphicsBytes => _tables.GraphicsBytes + (_tableViews?.GraphicsBytes ?? 0) + (_cardObjects?.GraphicsBytes ?? 0) + (_selector?.GraphicsBytes ?? 0) + _arena.RetainedBytes;
+    internal long TableGraphicsBytes => _tables.GraphicsBytes + (_tableViews?.GraphicsBytes ?? 0) + (_cardObjects?.GraphicsBytes ?? 0) + (_selector?.GraphicsBytes ?? 0) + (_hidden?.GraphicsBytes ?? 0) + _arena.RetainedBytes;
 
     private bool UsesTables(IGraphicsCommandContext context) => _tableViews is not null && (WritesFromTables ?? context.MayUseEarlierFrames);
 
@@ -46,7 +46,7 @@ public sealed partial class SimpleInstanceRenderer
     private void FollowTables(RenderWorld world)
     {
         if (!_tables.Follow(world)) return;
-        _tableViews?.Reset(); _selector?.Reset();
+        _tableViews?.Reset(); _selector?.Reset(); _hidden?.Reset();
         _placesKept = _earlierPlacesKept = _cardPlacesKept = false;
         Array.Clear(_shownParts);
     }
@@ -104,6 +104,6 @@ public sealed partial class SimpleInstanceRenderer
 
     private void ReleaseTables()
     {
-        _tables.Dispose(); _tableViews?.Dispose(); _cardObjects?.Dispose(); _selector?.Dispose(); _arena.Dispose();
+        _tables.Dispose(); _tableViews?.Dispose(); _cardObjects?.Dispose(); _selector?.Dispose(); _hidden?.Dispose(); _arena.Dispose();
     }
 }

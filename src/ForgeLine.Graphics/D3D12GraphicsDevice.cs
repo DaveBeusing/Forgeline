@@ -683,7 +683,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         _recordedOcclusion = false;
         _temporalView = null;
         _worldShift = default;
-        _motionRecording = _motionRecorded = _temporalRecorded = false;
+        _motionRecording = _motionRecorded = _temporalRecorded = _sceneDepthReading = false;
         _recordedAtmosphereApplied = false;
         _recordedAtmosphereDensity = 0;
         _shadowDraws = _shadowCasters = 0;
@@ -747,6 +747,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         {
             recordCommands?.Invoke(context);
             if (_shadowRecording || _particleRecording || _motionRecording) throw new InvalidOperationException("The shadow, motion or particle submission was not ended.");
+            RequireWritableSceneDepth();
             if (_sceneOutput.Enabled && _passState.Current == GraphicsFramePass.World)
                 context.BeginPass(GraphicsFramePass.Overlay);
         }
