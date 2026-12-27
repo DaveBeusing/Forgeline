@@ -702,6 +702,14 @@ limits are documented in [Main Battle Tank production](MainBattleTankProduction.
 `build/Author-Settlement.py` writes the houses, fields, vehicles and street objects for
 generated maps from `settlement.kit.json`. See [Procedural settlements](ProceduralSettlements.md).
 
+### Forest kit
+
+`build/Author-Forest.py` writes the trees, bushes, dead trunks and stumps with all their levels, and the shared leaf pictures for summer and autumn, from `assets/source/world/authoring/forest.kit.json`. It needs Python with NumPy and Pillow. The same recipe always gives the same files. After a change, copy the sizes from `exports.json` to `ForestCatalog.cs`; a test compares both.
+
+A material with `"foliage": true` in its source file is drawn from both sides and cut out by the alpha of its base color. The blue part of its ORM texture says how much of a pixel is leaf, so that light shines through leaves and not through bark. Shadows use the same cut.
+
+### Environment kit
+
 `build/Author-EnvironmentKit.py` requires Python with NumPy and reads the editable
 `assets/source/world/authoring/environment.kit.json`. `--output` exports in
 isolation; `--update-metadata` explicitly refreshes owned mesh definitions.

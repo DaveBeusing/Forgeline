@@ -73,7 +73,7 @@ To write the files again after an intended change, run the [map compiler](Develo
 
 ## Models
 
-`python build/Author-Settlement.py` creates all 53 models, their coarse versions and one shared texture atlas from [`settlement.kit.json`](../assets/source/world/authoring/settlement.kit.json). It needs NumPy and Pillow. Each recipe has a seed, a size and materials, so a new variant is one more entry. After a change, copy the sizes from `exports.json` to `SettlementCatalog.cs`; a test compares both. Append new models at the end, because the order is part of the map identity.
+`python build/Author-Settlement.py` creates all 53 models, their coarse versions and one shared texture atlas from [`settlement.kit.json`](../assets/source/world/authoring/settlement.kit.json). It needs NumPy and Pillow. Each recipe has a seed, a size and materials, so a new variant is one more entry. After a change, copy the sizes from `exports.json` to `SettlementCatalog.cs`; a test compares both. Append new models at the end, because the order is part of the map identity. The trees of villages are drawn with plants of the [forest kit](Graphics.md#forests).
 
 ## Tests
 

@@ -15,6 +15,7 @@ new sets require separate integration.
 
 - [Composition](#composition)
 - [Version 1 placement](#version-1-placement)
+- [Version 2: woods](#version-2-woods)
 - [Profiles and assets](#profiles-and-assets)
 - [Gameplay clearance](#gameplay-clearance)
 - [Bounds and budgets](#bounds-and-budgets)
@@ -93,6 +94,26 @@ change edge admission and quotas. Changing chunk request order or render LOD
 cannot change output for the same complete recipe and snapshots. Render quality
 is deliberately absent from the generator API; later rendering may filter the
 fixed desired scene without regenerating it.
+
+## Version 2: woods
+
+`EnvironmentScatterProfile.TemperateWoods()` (`scatter.temperate.v2`) uses the same grid, candidates, clearance, limits and output format. Its `ScatterWoods` rules replace the single density field with zones. Version 1 output is unchanged, byte for byte.
+
+| Zone | Where | What grows |
+|---|---|---|
+| Core | A smooth field with a period of 288 m is above the threshold and its edge band | Dense trees, some undergrowth, dead trunks and stumps |
+| Edge | The band around the threshold | Trees and many shrubs |
+| Clearing | A second field with a period of 88 m opens the core | Grass, few shrubs |
+| Line | A strip of 6 m along roads, fields and other kept areas, where a third field allows it | Rows of trees |
+| Open | Everywhere else | Grass, single trees and shrubs |
+
+- The biome shifts the threshold: a forest biome has more wood, a dry one less.
+- The fields are turned against the grid of the map, so no border runs along an axis.
+- Kinds of trees form groups: each kind has a field that says where it prevails and where it is rare.
+- Inside a wood, trees and shrubs keep 30 % of their normal distance, so crowns touch. The distance to gameplay areas stays complete.
+- The rules are part of the canonical bytes of the profile. A save keeps the profile name of its map.
+- A map with version 2 has the same gameplay identity as with version 1. A test compares both.
+- `GeneratedMapRecipe.ScatterProfileId` still starts with version 1, so stored recipes keep their map. The skirmish menu asks for version 2.
 
 ## Profiles and assets
 
