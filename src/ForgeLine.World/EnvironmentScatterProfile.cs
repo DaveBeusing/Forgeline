@@ -24,7 +24,7 @@ public sealed record ScatterWoods
     /// <summary>Value of a second field above which a wood opens into a clearing.</summary>
     public int ClearingThreshold { get; init; } = 50_000;
     /// <summary>Share of the full distance that trees and shrubs of a wood keep, so that crowns touch and overlap.</summary>
-    public int SpacingPermille { get; init; } = 300;
+    public int SpacingPermille { get; init; } = 220;
     /// <summary>Width of the strip along roads and fields that can carry a row of trees.</summary>
     public int LineWidthMillimeters { get; init; } = 6_000;
     /// <summary>Value of a third field above which such a strip has trees.</summary>

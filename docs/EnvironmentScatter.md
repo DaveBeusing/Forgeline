@@ -110,7 +110,7 @@ fixed desired scene without regenerating it.
 - The biome shifts the threshold: a forest biome has more wood, a dry one less.
 - The fields are turned against the grid of the map, so no border runs along an axis.
 - Kinds of trees form groups: each kind has a field that says where it prevails and where it is rare.
-- Inside a wood, trees and shrubs keep 30 % of their normal distance, so crowns touch. The distance to gameplay areas stays complete.
+- Inside a wood, trees and shrubs keep 22 % of their normal distance, so crowns touch. The distance to gameplay areas stays complete.
 - The rules are part of the canonical bytes of the profile. A save keeps the profile name of its map.
 - A map with version 2 has the same gameplay identity as with version 1. A test compares both.
 - `GeneratedMapRecipe.ScatterProfileId` still starts with version 1, so stored recipes keep their map. The skirmish menu asks for version 2.

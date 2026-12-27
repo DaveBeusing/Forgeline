@@ -63,7 +63,7 @@ public sealed class GroundCoverRenderer : IDisposable
         _steps = new List<GroundCoverPatch>[Steps.Length];
         for (int i = 0; i < _steps.Length; i++) _steps[i] = [];
         if (!settings.Enabled) return;
-        _pipeline = GroundCoverPipeline.Create(graphics, environment);
+        _pipeline = GroundCoverPipeline.Create(graphics, environment with { ReceivesLocalLights = graphics.LocalLights.Enabled });
         _meshes = [Create(GroundCoverMesh.Near, 0), Create(GroundCoverMesh.Middle, MiddleStep), Create(GroundCoverMesh.Far, FarStep)];
 
         (IGraphicsBuffer, IGraphicsBuffer, int, int) Create(Func<int, GroundCoverMesh> build, int step)

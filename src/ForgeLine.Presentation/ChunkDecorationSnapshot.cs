@@ -138,4 +138,5 @@ public readonly record struct DecorationRenderMetadata(ulong StableId, string? M
     public bool IsSpecified => MeshAssetId is not null;
     /// <summary>Draws the plant in its autumn colors.</summary>
     public bool Autumn { get; init; }
+    public bool IsCrop { get; init; }
 }
