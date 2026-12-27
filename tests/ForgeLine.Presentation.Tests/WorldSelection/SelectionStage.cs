@@ -204,6 +204,7 @@ internal sealed class SelectionStage : IDisposable
         public void SetViewport(float x, float y, float width, float height) { }
         public void SetScissor(int left, int top, int right, int bottom) { }
         public void SetPipeline(IGraphicsPipeline pipeline) { }
+        public void SetPixelTexture(int slot, IGraphicsTexture texture) { }
         public void SetIndexBuffer(IGraphicsBuffer buffer, GraphicsIndexFormat format, int offsetInBytes = 0) { }
         public void SetVertexConstants(ReadOnlySpan<float> values) { }
         public void Draw(int vertexCount, int startVertex = 0) => throw new NotSupportedException();

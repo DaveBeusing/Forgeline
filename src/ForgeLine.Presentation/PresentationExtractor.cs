@@ -135,10 +135,11 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             RenderTransform display = layout.Aprons.TryGetValue(item.Key, out var apron) ? apron :
                 new(new(item.Position.X, height + offset, item.Position.Z),
                     Quaternion.CreateFromAxisAngle(Vector3.UnitY, item.RotationDegrees * MathF.PI / 180), item.Scale);
-            instances.Add(new(new EntityId(identity, 1), display,
+            RenderInstance dressing = new(new EntityId(identity, 1), display,
                 new(checked(5_000u + (uint)item.Visual)), RenderMaterialHandle.Default,
                 RenderVisibilityMask.World, identity,
-                WorldFeature: new(item.Visual, item.Kind, default, Inspectable: false)));
+                WorldFeature: new(item.Visual, item.Kind, default, Inspectable: false));
+            instances.Add(ForestPalette.TryDress(dressing, out RenderInstance plant) ? plant : dressing);
         }
         instances.AddRange(layout.Approaches);
         instances.AddRange(layout.Roads);

@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.forest.elder_lod2",
+  "type": "mesh",
+  "source": "elder_lod2.glb",
+  "materialReferences": [
+    "material.world.forest.summer"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.forest.poplar_b_lod2",
+  "type": "mesh",
+  "source": "poplar_b_lod2.glb",
+  "materialReferences": [
+    "material.world.forest.summer"
+  ]
+}

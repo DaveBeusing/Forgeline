@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Numerics;
 using ForgeLine.Assets;
+using ForgeLine.World;
 
 namespace ForgeLine.Presentation;
 
@@ -14,7 +15,7 @@ public sealed partial class SimpleInstanceRenderer
     // Workers fill these too. A decoration always gives the same value, no matter who computes it first.
     private readonly ConcurrentDictionary<(string, bool), string> _decorationMeshes = [];
     private readonly ConcurrentDictionary<(AssetId, float), Matrix4x4> _decorationNormalizations = [];
-    internal void ResetDecorationBindings() { _decorationMeshes.Clear(); _decorationNormalizations.Clear(); _worldLods.Clear(); InvalidateSelection(); }
+    internal void ResetDecorationBindings() { _decorationMeshes.Clear(); _forestMeshes.Clear(); _decorationNormalizations.Clear(); _worldLods.Clear(); InvalidateSelection(); }
     private Func<SimpleInstanceRenderer>? _decorationFactory;
     private ChunkDecorationRenderer? _decorations;
     private RuntimeAssetCatalog? _decorationCatalog;
@@ -50,7 +51,7 @@ public sealed partial class SimpleInstanceRenderer
         if (!_decorationCatalog.TryGet(mesh, out var record) || record!.Bounds is not { IsValid: true } box)
             throw new InvalidOperationException("Decoration requires valid compiled mesh bounds for every admitted LOD.");
         normalization = NormalizeDecorationBounds(box, decoration.PivotHeight);
-        if (_decorationNormalizations.Count >= 2 * ChunkDecorationSnapshot.MaximumAssets) throw new InvalidOperationException("Decoration normalization budget exceeded.");
+        if (_decorationNormalizations.Count >= ForestCatalog.Levels * ChunkDecorationSnapshot.MaximumAssets) throw new InvalidOperationException("Decoration normalization budget exceeded.");
         _decorationNormalizations.TryAdd((mesh, decoration.PivotHeight), normalization);
         return normalization;
     }

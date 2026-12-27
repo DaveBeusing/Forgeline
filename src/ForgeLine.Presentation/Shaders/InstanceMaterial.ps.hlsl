@@ -31,6 +31,8 @@ float3 BuildFallbackTangent(float3 normal)
             normal));
 }
 
+#include "FoliageCoverage.hlsli"
+
 float4 PSMain(PixelInput input) : SV_Target0
 {
     Material material = Materials[input.Material];
@@ -53,8 +55,16 @@ float4 PSMain(PixelInput input) : SV_Target0
         0.96875f, 0.46875f, 0.84375f, 0.34375f
     };
     uint2 coveragePixel = uint2(input.Position.xy) & 3;
+#ifdef FOLIAGE
+    // While a plant changes its detail level, both levels share the pixels. A negative share is the rest of the other one.
+    uint2 levelPixel = (coveragePixel + uint2(2, 1)) & 3;
+    float levelThreshold = coverageThresholds[levelPixel.y * 4 + levelPixel.x];
+    clip(input.Color.a >= 0 ? input.Color.a - levelThreshold : levelThreshold + input.Color.a);
+    clip(FoliageCoverage(baseColor.a, uv) - coverageThresholds[coveragePixel.y * 4 + coveragePixel.x]);
+#else
     clip(baseColor.a * input.Color.a -
         coverageThresholds[coveragePixel.y * 4 + coveragePixel.x]);
+#endif
 #endif
     float3 tangentNormal =
         VARYING_TEXTURE(material.Normal).Sample(
@@ -117,6 +127,11 @@ float4 PSMain(PixelInput input) : SV_Target0
         saturate(
             orm.b *
             material.Metallic);
+#ifdef FOLIAGE
+    // Leaves are never metal. The channel tells leaves from bark.
+    LeafShare = orm.b;
+    metallic = 0;
+#endif
     // Extra sky light that sets units apart from the ground, strongest along their upper outline.
     // Slightly warm, because the sky at dusk and night colors the ground blue.
     // Zero for everything else, and for all when the player turns it off.
@@ -143,7 +158,11 @@ float4 PSMain(PixelInput input) : SV_Target0
             input.SceneGroundTone,
             input.WorldPosition, input.WorldView);
 
+#ifdef FOLIAGE
+    float opacity = 1;
+#else
     float opacity = baseColor.a * input.Color.a;
+#endif
 #if !DECAL
     opacity = SURFACE_ALPHA(opacity);
 #endif

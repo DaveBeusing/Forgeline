@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.forest.pine_c_lod3",
+  "type": "mesh",
+  "source": "pine_c_lod3.glb",
+  "materialReferences": [
+    "material.world.forest.summer"
+  ]
+}

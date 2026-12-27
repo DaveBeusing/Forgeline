@@ -407,6 +407,9 @@ public sealed partial class SimpleInstanceRenderer
         internal Vector3 TurretPivot;
         internal int RetainedLod;
         internal bool Building;
+        internal bool Forest;
+        internal int ForestLevel, FadeMesh, ShadowMesh;
+        internal float FadeShare;
     }
 
     private struct PartSource

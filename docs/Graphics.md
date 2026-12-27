@@ -348,7 +348,7 @@ A match has one of four presets: clear day, overcast, dusk or night. The player 
 
 [Four presets at three zoom levels](evidence/daylight/presets.jpg), rows from top: clear day, overcast, dusk, night, as they looked before the color mood. A reference capture request takes the preset in its `daylight` field; the capture key then ends with its name. Clear-day keys are unchanged.
 
-Two groups of reference scenes check light and ground. `UnitContrast` puts the same five units of both sides on grass, dirt, rock and concrete, without selection rings, and measures how far they stand out. `MapCentralDivide`, `MapSplitBasin` and `MapGenerated` load a whole map the way a match does, with its ground detail, roads and terrain materials, and look at the first player's base. `BattleVillage`, `BattleOpenField` and `BattleStress` show crowded battles; see [Visual budgets and reference battles](VisualBudgets.md).
+Two groups of reference scenes check light and ground. `UnitContrast` puts the same five units of both sides on grass, dirt, rock and concrete, without selection rings, and measures how far they stand out. `MapCentralDivide`, `MapSplitBasin` and `MapGenerated` load a whole map the way a match does, with its ground detail, roads and terrain materials, and look at the first player's base. `MapForest` looks at the edge of a wood on a generated map. `BattleVillage`, `BattleOpenField` and `BattleStress` show crowded battles; see [Visual budgets and reference battles](VisualBudgets.md).
 
 The terrain shader already uses thirteen SRV descriptor tables. D3D12 root signatures are limited to 64 DWORDs, so terrain per-layer Base Color factors are packed as RGB10 values and roughness/metallic factors as paired UNorm16 values before scene-lighting constants are appended. The resulting terrain root-signature cost remains within the existing hardware limit without adding descriptors or draw calls.
 
@@ -557,6 +557,21 @@ Dense grass and crops stand around the camera. The setting **Grass and crops** o
 - The cover is timed as the pass `Vegetation`, together with trees and bushes. A capture manifest lists cells, patches and triangles in `groundCover`.
 
 The reasons are in [the decision record](adr/GroundCoverAroundTheCamera.md).
+
+## Forests
+
+Trees, bushes, dead trunks and stumps come from one kit of 26 models with leaves cut out of a shared picture.
+
+- **Plants:** oak, beech, birch, poplar, spruce and pine in three shapes each, hazel, hawthorn, elder and juniper, two dead trunks and two stumps. `ForestCatalog` holds their names and sizes. `build/Author-Forest.py` creates them, see [Asset pipeline](AssetPipeline.md#forest-kit).
+- **Leaves:** crowns are clusters of small planes with leaves. The pixel shader cuts them out and smooths the edge with the samples of multisampling. The normals follow the crown and not the single plane, so a crown is shaded as one round shape. Light from behind shines through the leaves (`LeafLight` in `PbrLighting.hlsli`).
+- **Distance:** a tree has four levels, from 1,500 to 4,000 triangles nearby down to a flat picture of eight triangles far away. The size on the screen chooses the level (`SelectForestLevel`). Around each threshold both levels are drawn, each with its share of the pixels, so nothing jumps.
+- **Shadows:** shadows are cut out like the leaves and use the third level or a coarser one.
+- **Wind:** the whole plant bends in the wave of the wind, as before.
+- **Places:** new skirmish maps use the profile `scatter.temperate.v2` with woods, clearings and rows of trees, see [Deterministic environment scatter](EnvironmentScatter.md#version-2-woods). Older maps and saves keep every place. `ForestPalette` only shows a new plant of the same height there.
+- Plants stay a picture. They do not block movement or sight, as before.
+- **Less work for the graphics card:** the setting **Object detail** chooses how early a tree changes to a coarser level. The preset `Low` changes earliest.
+
+The reasons are in [the decision record](adr/ForestKitAndWoods.md).
 
 ## Direction of scene depth
 
