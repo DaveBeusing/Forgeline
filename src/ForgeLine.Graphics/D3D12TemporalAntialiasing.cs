@@ -134,9 +134,9 @@ internal sealed partial class D3D12GraphicsDevice
         _motionDescriptor = CreateTargetView(_motionTarget!, Format.R16G16_Float);
         for (int i = 0; i < 2; i++)
         {
-            _historyTargets[i] = _device.CreateCommittedResource(HeapType.Default, ResourceDescription.Texture2D(Format.R16G16B16A16_Float,
+            _historyTargets[i] = _barriers!.CreateLastingTarget(_device, ResourceDescription.Texture2D(Format.R16G16B16A16_Float,
                 checked((uint)WorldWidthOf(_frame!.Key)), checked((uint)WorldHeightOf(_frame.Key)), mipLevels: 1, flags: ResourceFlags.AllowRenderTarget),
-                ResourceStates.RenderTarget);
+                FrameTargetUse.RenderTarget);
             _historyTargets[i]!.Name = $"ForgeLine History {i}";
             _historyUses[i] = FrameTargetUse.RenderTarget;
             _device.CreateRenderTargetView(_historyTargets[i], null, TemporalRtv(1 + i));
