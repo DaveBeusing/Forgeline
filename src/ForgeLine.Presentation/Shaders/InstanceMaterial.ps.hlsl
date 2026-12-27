@@ -36,9 +36,7 @@ float3 BuildFallbackTangent(float3 normal)
             normal));
 }
 
-#ifdef FOLIAGE
 #include "FoliageCoverage.hlsli"
-#endif
 
 float4 PSMain(PixelInput input) : SV_Target0
 {
