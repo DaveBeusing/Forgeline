@@ -90,6 +90,16 @@ uint ListOf(uint view, uint choice)
     return view == OutlineView && color != 0 ? MoreColors + color : view;
 }
 
+// Marked objects of different colors can cover each other. Every color has its own place in the range of a draw call, so that
+// the picture does not depend on which object was written first. The first color uses the count of the view.
+static const uint MoreColors = Views;
+uint ListOf(uint view, uint choice)
+{
+    uint enemy = choice & EnemyBit ? 1 : 0, color = enemy * 2 + (choice & PointedBit ? 1 : 0);
+    if (view == SilhouetteView) return enemy ? MoreColors : view;
+    return view == OutlineView && color != 0 ? MoreColors + color : view;
+}
+
 static float Moment, ViewScale, LodScale;
 static float4 ViewDepth;
 static float2 Wind;
