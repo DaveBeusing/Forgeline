@@ -89,6 +89,7 @@ public sealed class D3D12MaterialTableTests
         device.RenderFrame(GraphicsColor.ForgeLineClear);
         Assert.Equal(materials, device.MaterialCount);
         Assert.Equal(descriptors, device.Diagnostics.Resources.ShaderResourceDescriptorsUsed);
+        Assert.Equal(1, device.Diagnostics.Resources.WorkDescriptorsUsed);
         var kept = set.Entries.Select(entry => entry.Index).ToHashSet();
         for (int number = 0; number < D3D12GraphicsDevice.MaterialCapacity; number++)
             if (!kept.Contains(number)) Assert.Equal(device.EmptyTexture, device.MaterialEntries[number].BaseColor);

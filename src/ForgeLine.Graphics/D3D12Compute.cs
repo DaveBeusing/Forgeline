@@ -84,7 +84,9 @@ internal sealed partial class D3D12GraphicsDevice
             {
                 memory.Dispose();
                 foreach (int index in owned) _shaderResourceDescriptors.Release(index);
+                _workDescriptors -= owned.Length;
             }, bytes);
+            _workDescriptors += owned.Length;
             _peakShaderResourceDescriptorsUsed = Math.Max(_peakShaderResourceDescriptorsUsed, _shaderResourceDescriptors.UsedCount);
             return new D3D12WritableTexture(this, description, resource, owned, lifetime);
         }
@@ -120,6 +122,7 @@ internal sealed partial class D3D12GraphicsDevice
         _clearViewHeap ??= _device.CreateDescriptorHeap(new DescriptorHeapDescription(
             DescriptorHeapType.ConstantBufferViewShaderResourceViewUnorderedAccessView, ShaderResourceDescriptorCapacity));
         int index = _shaderResourceDescriptors.Allocate();
+        _workDescriptors++;
         _peakShaderResourceDescriptorsUsed = Math.Max(_peakShaderResourceDescriptorsUsed, _shaderResourceDescriptors.UsedCount);
         var view = new UnorderedAccessViewDescription
         {
@@ -131,7 +134,11 @@ internal sealed partial class D3D12GraphicsDevice
         return index;
     }
 
-    internal void ReleaseClearView(int index) => _shaderResourceDescriptors.Release(index);
+    internal void ReleaseClearView(int index)
+    {
+        _shaderResourceDescriptors.Release(index);
+        _workDescriptors--;
+    }
 
     internal CpuDescriptorHandle ClearView(int index) =>
         new(_clearViewHeap!.GetCPUDescriptorHandleForHeapStart(), index, _shaderResourceDescriptorSize);

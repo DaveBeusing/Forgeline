@@ -80,6 +80,8 @@ internal readonly record struct ClientVisualQualificationSnapshot(
 
     public int PeakShaderResourceDescriptorsUsed { get; init; }
 
+    public int WorkDescriptorsUsed { get; init; }
+
     public long TextureUploadCount { get; init; }
 
     public long TextureReleaseCount { get; init; }
@@ -1368,6 +1370,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                     graphics.Resources.PeakResidentTextureBytes,
                 PeakShaderResourceDescriptorsUsed =
                     graphics.Resources.PeakShaderResourceDescriptorsUsed,
+                WorkDescriptorsUsed = graphics.Resources.WorkDescriptorsUsed,
                 TextureUploadCount =
                     graphics.Resources.TextureUploadCount,
                 TextureReleaseCount =
