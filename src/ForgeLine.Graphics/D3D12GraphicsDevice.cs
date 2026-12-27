@@ -71,6 +71,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
     private int _peakLoadedTextureCount;
     private long _peakResidentTextureBytes;
     private int _peakShaderResourceDescriptorsUsed;
+    private int _workDescriptors;
     private long _textureUploadCount;
     private long _textureReleaseCount;
     private ulong _timestampFrequency;
