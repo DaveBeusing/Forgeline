@@ -250,7 +250,7 @@ internal sealed partial class D3D12GraphicsDevice
                 ? BlendDescription.NonPremultiplied
                 : BlendDescription.Opaque,
             DepthStencilState = description.DepthEnabled
-                ? DepthStencilDescription.Default
+                ? VisibleDepth(description.TargetFormat)
                 : DepthStencilDescription.None,
             RenderTargetFormats = description.TargetFormat == GraphicsFrameTargetFormat.Depth32Float ? [] :
                 [description.TargetFormat == GraphicsFrameTargetFormat.Rgba16Float ? Format.R16G16B16A16_Float : BackBufferFormat],
@@ -266,9 +266,9 @@ internal sealed partial class D3D12GraphicsDevice
         }
         if (description.DepthTest != GraphicsDepthTest.Visible)
         {
-            var depth = DepthStencilDescription.Default;
+            var depth = VisibleDepth(description.TargetFormat);
             depth.DepthWriteMask = DepthWriteMask.Zero;
-            if (description.DepthTest == GraphicsDepthTest.HiddenReadOnly) depth.DepthFunc = ComparisonFunction.Greater;
+            if (description.DepthTest == GraphicsDepthTest.HiddenReadOnly) depth.DepthFunc = ComparisonFunction.Less;
             pipelineStateDescription.DepthStencilState = depth;
         }
         if (description.MarksSurface)
@@ -305,5 +305,13 @@ internal sealed partial class D3D12GraphicsDevice
             State.Dispose();
             RootSignature.Dispose();
         }
+    }
+
+    // Nearer pixels have the greater depth, except in shadow maps.
+    private static DepthStencilDescription VisibleDepth(GraphicsFrameTargetFormat target)
+    {
+        var depth = DepthStencilDescription.Default;
+        depth.DepthFunc = target == GraphicsFrameTargetFormat.Depth32Float ? ComparisonFunction.Less : ComparisonFunction.Greater;
+        return depth;
     }
 }

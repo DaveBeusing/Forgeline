@@ -1,4 +1,5 @@
 #include "Particle.hlsli"
+#include "Depth.hlsli"
 float Hash(float2 cell) { return frac(sin(dot(cell, float2(127.1,311.7))) * 43758.5453); }
 float Billow(float2 p) {
     float2 cell = floor(p), part = frac(p); part = part * part * (3 - 2 * part);
@@ -12,7 +13,7 @@ float CraterHeight(float r) {
 }
 // Shadows, craters and scorch marks: projected onto the surface that the scene shows at this pixel.
 float4 Ground(Output input, float depth, float sceneZ, float particleZ) {
-    clip(.999999 - depth);
+    if (ShowsNothing(depth)) discard;
     float3 eye = float3(input.DepthSettings.zw, input.OutputSettings.w);
     float3 place = eye + (float3(input.Uv * 1.3, 0) - eye) * (sceneZ / particleZ);
     float r = length(place.xy); clip(1 - r);
@@ -35,13 +36,13 @@ float4 Ground(Output input, float depth, float sceneZ, float particleZ) {
 float4 PSMain(Output input) : SV_Target0 {
     float radius = dot(input.Uv,input.Uv);
     float depth = SceneDepth.Load(int3(int2(input.Position.xy),0));
-    float sceneZ = input.DepthSettings.y / (depth-input.DepthSettings.x);
-    float particleZ = input.DepthSettings.y / (input.Position.z-input.DepthSettings.x);
+    float sceneZ = ViewDistance(depth, input.DepthSettings.xy);
+    float particleZ = ViewDistance(input.Position.z, input.DepthSettings.xy);
     bool grounded = input.Shape.z >= 7.5;
     float4 mark = 0;
     if (grounded) { mark = Ground(input, depth, sceneZ, particleZ); clip(mark.a-.001); }
-    else { clip(1-radius); clip(depth-input.Position.z); }
-    float fade = depth >= .999999 ? 1 : saturate((sceneZ-particleZ) / .8);
+    else { clip(1-radius); clip(input.Position.z-depth); }
+    float fade = ShowsNothing(depth) ? 1 : saturate((sceneZ-particleZ) / .8);
     float coverage = pow(saturate(1-radius), input.Shape.z == 2 ? 1 : 2);
     float3 value = input.Color.rgb;
     if (input.Shape.z < 1.5 || input.Shape.z == 3) {

@@ -1,4 +1,5 @@
 #include "SceneComposite.hlsli"
+#include "Depth.hlsli"
 // Enable only in an isolated qualification build until paired hardware
 // timings and native image review accept the shared-linear variant.
 #ifndef COMPOSITION_SHARED_LINEAR
@@ -30,7 +31,7 @@ bool CanShareNeighborhood(int2 origin, uint2 dimensions) {
     return all(origin>=0) && all(origin+1<int2(dimensions));
 }
 float DepthContinuity(float depth, float referenceDepth) {
-    float tolerance=max(0.00001,(1-referenceDepth)*0.05);
+    float tolerance=max(0.0000001,referenceDepth*0.05);
     return saturate(1-abs(depth-referenceDepth)/tolerance);
 }
 float3 FilterDisplayLinear(float3 value, float3 north, float3 south,
@@ -68,7 +69,7 @@ float3 DisplayLinear(float4 scene, int2 pixel, Output input, uint2 dimensions) {
     float3 value=scene.rgb;
 #if ATMOSPHERE
     float depth=Depth.Load(int3(pixel,0));
-    if(input.Settings.z>0.5 && depth<1) {
+    if(input.Settings.z>0.5 && !ShowsNothing(depth)) {
         float2 uv=(float2(pixel)+0.5)/float2(dimensions);
         float4 world=mul(float4(uv*float2(2,-2)+float2(-1,1),depth,1),
             float4x4(input.R0,input.R1,input.R2,input.R3));
@@ -201,7 +202,7 @@ CompositeOutput PSMain(Output input) {
     float4 weights=float4((1-weight.x)*(1-weight.y),weight.x*(1-weight.y),
         (1-weight.x)*weight.y,weight.x*weight.y);
     // Reject cross-surface color bleeding in perspective depth. The tolerance
-    // scales with remaining depth range and keeps sloping surfaces continuous.
+    // scales with depth and keeps sloping surfaces continuous.
     weights*=float4(DepthContinuity(depths.x,referenceDepth),DepthContinuity(depths.y,referenceDepth),
         DepthContinuity(depths.z,referenceDepth),DepthContinuity(depths.w,referenceDepth));
     uint nearestIndex=(weight.x>=0.5 ? 1u : 0u)+(weight.y>=0.5 ? 2u : 0u);

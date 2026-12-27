@@ -150,7 +150,7 @@ public sealed class TerrainGeometryTests
         Assert.Equal(b.Indices / 3, lod.WorkMetrics.MainTriangles);
         Assert.Equal(b.TextureBindings, lod.WorkMetrics.TextureBindings);
         Assert.Equal(12 * lod.WorkMetrics.MaterialBindings + lod.LastDiagnostics.VisibleChunks, b.TextureBindings);
-        var shadow = DirectionalShadowProjection.Create(camera.CaptureState(), SceneLightingSettings.Default, device.DirectionalShadows);
+        var shadow = DirectionalShadowProjection.Create(camera.CaptureState(), SceneLightingSettings.Default, device.DirectionalShadows)[^1];
         long fullBefore = a.Indices, lodBefore = b.Indices;
         Assert.Equal(full.RenderShadow(a, shadow, 1000), lod.RenderShadow(b, shadow, 1000));
         Assert.True(b.Indices - lodBefore < a.Indices - fullBefore);

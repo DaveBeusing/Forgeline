@@ -36,7 +36,8 @@ public readonly record struct GraphicsFrameTargetDescriptor(
 /// <summary>The direct-output frame contract. Contains no transient copies or allocations.</summary>
 public readonly record struct GraphicsFramePlan
 {
-    public GraphicsFramePlan(int width, int height, int bufferCount, bool linearScene = false, int shadowResolution = 0, bool sampledDepth = false, float resolutionScale = 1)
+    public GraphicsFramePlan(int width, int height, int bufferCount, bool linearScene = false, int shadowResolution = 0, bool sampledDepth = false, float resolutionScale = 1,
+        int shadowCascades = 1)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
@@ -55,7 +56,9 @@ public readonly record struct GraphicsFramePlan
         Scene = linearScene ? new(worldWidth, worldHeight, GraphicsFrameTargetFormat.Rgba16Float,
             GraphicsFrameTargetLifetime.Surface, 1) : null;
         ArgumentOutOfRangeException.ThrowIfNegative(shadowResolution);
-        Shadow = shadowResolution > 0 ? new(shadowResolution, shadowResolution, GraphicsFrameTargetFormat.Depth32Float,
+        ArgumentOutOfRangeException.ThrowIfLessThan(shadowCascades, 1);
+        // All shadow views lie next to each other in one map.
+        Shadow = shadowResolution > 0 ? new(checked(shadowResolution * shadowCascades), shadowResolution, GraphicsFrameTargetFormat.Depth32Float,
             GraphicsFrameTargetLifetime.Surface, 1) : null;
     }
 
