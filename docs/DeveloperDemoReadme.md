@@ -1,5 +1,7 @@
 # FORGELINE Pre-Alpha Developer Demo
 
+[Documentation](https://github.com/DaveBeusing/Forgeline/blob/master/docs/README.md) · [Complete catalog](https://github.com/DaveBeusing/Forgeline/blob/master/docs/DocumentationIndex.md)
+
 This demo includes Developer Tools. It is an unfinished Windows x64 build for
 trying the game and its test tools. It does not establish release readiness.
 

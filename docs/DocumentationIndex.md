@@ -2,7 +2,7 @@
 
 [Documentation hub](README.md) · [Repository overview](../README.md) · [Writing conventions](DocumentationGuide.md)
 
-This catalog links **all 414 Markdown documents** in the repository. Choose a topic below, then expand its document list. Existing filenames and historical records remain in place.
+This catalog groups repository guides, contracts and retained records by topic. Choose a topic below, then expand its document list. Existing filenames and historical records remain in place.
 
 > [!NOTE]
 > A guide can include dated measurements. A qualification record applies to its named source and environment; a runbook or plan is not proof of execution. [Project Context](ProjectContext.md#source-precedence) defines precedence, and [PR Versioning](ReleaseVersioning.md) owns the active version policy.
@@ -12,7 +12,7 @@ This catalog links **all 414 Markdown documents** in the repository. Choose a to
 | Topic | Documents |
 | :--- | ---: |
 | [Start here and governance](#start-here-and-governance) | 10 |
-| [Client, interface and audio](#client-interface-and-audio) | 54 |
+| [Client, interface and audio](#client-interface-and-audio) | 55 |
 | [World, maps and movement](#world-maps-and-movement) | 28 |
 | [Industry, logistics and operations](#industry-logistics-and-operations) | 32 |
 | [Simulation, warfare and recovery](#simulation-warfare-and-recovery) | 48 |
@@ -49,11 +49,12 @@ This catalog links **all 414 Markdown documents** in the repository. Choose a to
 ## Client, interface and audio
 
 <details>
-<summary>Browse 54 documents</summary>
+<summary>Browse 55 documents</summary>
 
 | Document | Kind | Repository path |
 | :--- | :--- | :--- |
 | [Battlefield HUD qualification](BattlefieldHudQualification.md) | Qualification / record | `docs/BattlefieldHudQualification.md` |
+| [Pre-alpha Developer demo](DeveloperDemoReadme.md) | Packaged player instructions | `docs/DeveloperDemoReadme.md` |
 | [RTS Camera and Input](CameraAndInput.md) | Guide / contract | `docs/CameraAndInput.md` |
 | [Cinematic frontend presentation](CinematicFrontend.md) | Guide / contract | `docs/CinematicFrontend.md` |
 | [Cinematic frontend qualification](CinematicFrontendQualification.md) | Qualification / record | `docs/CinematicFrontendQualification.md` |
