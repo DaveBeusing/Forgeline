@@ -40,13 +40,13 @@ internal sealed class RenderSnapshotIndex : IRenderSnapshotCorrespondence
             for (int ordered = 0; ordered < count; ordered++)
             {
                 int index = currentOrdered ? ordered : _currentOrder[ordered];
-                var entity = current.Instances[index].Entity;
-                while (predecessor < predecessorCount && previous.Instances[
-                    previousOrdered ? predecessor : _previousOrder[predecessor]].Entity.CompareTo(entity) < 0)
+                var entity = current.GetCore(index).Entity;
+                while (predecessor < predecessorCount && previous.GetCore(
+                    previousOrdered ? predecessor : _previousOrder[predecessor]).Entity.CompareTo(entity) < 0)
                     predecessor++;
                 int candidate = predecessor == predecessorCount ? -1 :
                     previousOrdered ? predecessor : _previousOrder[predecessor];
-                _previousIndices[index] = candidate >= 0 && previous.Instances[candidate].Entity == entity ? candidate : -1;
+                _previousIndices[index] = candidate >= 0 && previous.GetCore(candidate).Entity == entity ? candidate : -1;
             }
         }
         _currentSnapshot = current;
@@ -61,13 +61,13 @@ internal sealed class RenderSnapshotIndex : IRenderSnapshotCorrespondence
         {
             int middle = low + (high - low) / 2;
             int index = _currentOrder[middle];
-            int comparison = snapshot.Instances[index].Entity.CompareTo(entity);
+            int comparison = snapshot.GetCore(index).Entity.CompareTo(entity);
             if (comparison == 0)
             {
                 // Unique current identities use the already prepared permutation.
                 // Ambiguous keys retain the original binary-search reachability/tie.
-                bool duplicate = middle > 0 && snapshot.Instances[_currentOrder[middle - 1]].Entity == entity ||
-                    middle + 1 < snapshot.InstanceCount && snapshot.Instances[_currentOrder[middle + 1]].Entity == entity;
+                bool duplicate = middle > 0 && snapshot.GetCore(_currentOrder[middle - 1]).Entity == entity ||
+                    middle + 1 < snapshot.InstanceCount && snapshot.GetCore(_currentOrder[middle + 1]).Entity == entity;
                 return duplicate ? Find(snapshot, entity) : index;
             }
             if (comparison < 0) low = middle + 1; else high = middle - 1;
@@ -82,7 +82,7 @@ internal sealed class RenderSnapshotIndex : IRenderSnapshotCorrespondence
         while (low <= high)
         {
             int middle = low + (high - low) / 2;
-            int comparison = snapshot.GetInstance(middle).Entity.CompareTo(entity);
+            int comparison = snapshot.GetCore(middle).Entity.CompareTo(entity);
             if (comparison == 0) return middle;
             if (comparison < 0) low = middle + 1; else high = middle - 1;
         }

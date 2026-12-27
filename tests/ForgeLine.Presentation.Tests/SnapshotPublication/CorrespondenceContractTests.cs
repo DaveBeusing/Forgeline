@@ -98,7 +98,7 @@ public sealed class CorrespondenceContractTests
             Assert.Equal(slot >= 0, present);
             if (present) Assert.Equal(world.GetInterpolatedInstance(slot, .5f), found);
         }
-        Assert.True(current.AsSpan().SequenceEqual(after.Instances));
+        Assert.True(current.AsSpan().SequenceEqual(after.Instances.ToArray()));
         for (int i = 0; i < 128; i++) index.Rebuild(after, before);
         long bytes = GC.GetAllocatedBytesForCurrentThread();
         for (int i = 0; i < 256; i++) index.Rebuild(after, before);

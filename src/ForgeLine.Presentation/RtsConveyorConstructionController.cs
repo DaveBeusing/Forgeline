@@ -327,7 +327,7 @@ public sealed class RtsConveyorConstructionController
             experience.Player != owner || experience.Tick != snapshot.Tick || network.Tick != snapshot.Tick)
             return false;
         bool visible = false;
-        foreach (ref readonly RenderInstance instance in snapshot.Instances)
+        foreach (ref readonly InstanceCore instance in snapshot.Instances.Cores)
             if (instance.Entity == first.Source && OperationsWorldOverlay.IsOwnedVisible(instance, owner))
             { visible = true; break; }
         if (!visible) return false;

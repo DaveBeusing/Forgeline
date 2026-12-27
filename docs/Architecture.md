@@ -394,7 +394,7 @@ Reusable match ownership, injected composition, preset boundaries and schema mig
 
 ## Render scratch ownership
 
-Instance batching and contiguous CPU upload staging belong to the render owner and are reused within explicit retention limits. Extracted render arrays transfer to immutable GC-owned snapshots without a second copy; public snapshot inputs and client frame-publication arrays retain defensive copy semantics. GPU frame-index fences and retirement remain authoritative for upload-buffer replacement. See [Render frame scratch and snapshot ownership](adr/RenderFrameScratchAndSnapshotOwnership.md) for capacities, failure behavior and measurement limits.
+Instance batching and contiguous CPU upload staging belong to the render owner and are reused within explicit retention limits. Immutable GC-owned snapshots share the pages of instances that did not change, see [Small snapshots and their changes](adr/SmallSnapshotsAndTheirChanges.md); public snapshot inputs and client frame-publication arrays retain defensive copy semantics. GPU frame-index fences and retirement remain authoritative for upload-buffer replacement. See [Render frame scratch and snapshot ownership](adr/RenderFrameScratchAndSnapshotOwnership.md) for capacities, failure behavior and measurement limits.
 
 ## Runtime asset build and deployment
 

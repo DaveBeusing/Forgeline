@@ -110,7 +110,7 @@ public sealed class ResourceDepositFieldCompositionTests
         }
         var originals = roots.ToArray();
         var composer = new ResourceDepositFieldComposer(new PlaneTerrain());
-        composer.Apply(roots, entities);
+        Compose(composer, roots, entities);
         int parts = roots.Sum(item => item.ResourceField?.Clusters.Count ?? 0);
         Assert.InRange(composer.CachedDepositCount, 0, ResourceDepositFieldComposition.MaximumCachedDeposits);
         Assert.InRange(parts, 0, ResourceDepositFieldComposition.MaximumSnapshotClusters);
@@ -125,14 +125,22 @@ public sealed class ResourceDepositFieldCompositionTests
         if (count > ResourceDepositFieldComposition.MaximumSnapshotClusters) return;
         var retained = roots[0].ResourceField!;
         var retainedValues = retained.Clusters.ToArray();
-        composer.Apply(roots, entities);
+        Compose(composer, roots, entities);
         Assert.Same(retained, roots[0].ResourceField);
         var deposit = entities.GetComponent<ResourceDeposit>(roots[0].Entity);
         entities.SetComponent(roots[0].Entity, ResourceDeposit.Restore(deposit.ResourceId, deposit.Bounds, 1000, 0, 10));
-        composer.Apply(roots, entities);
+        Compose(composer, roots, entities);
         Assert.Equal(retainedValues, retained.Clusters);
         Assert.NotSame(retained, roots[0].ResourceField);
         Assert.Equal(count, entities.EntityCount);
+    }
+
+    private static void Compose(ResourceDepositFieldComposer composer, RenderInstance[] roots, EntityRegistry entities)
+    {
+        composer.Begin(entities);
+        foreach (RenderInstance root in roots) composer.Admit(root.Entity);
+        composer.Compose();
+        for (int i = 0; i < roots.Length; i++) roots[i] = roots[i] with { ResourceField = composer.Find(roots[i].Entity) };
     }
 
     [Fact]
@@ -143,7 +151,7 @@ public sealed class ResourceDepositFieldCompositionTests
         entities.AddComponent(original, new ResourceDeposit(ResourceIds.FerrousOre, FieldBounds, 1000, 10));
         var composer = new ResourceDepositFieldComposer(new PlaneTerrain());
         RenderInstance[] roots = [Root(original, ResourceIds.FerrousOre)];
-        composer.Apply(roots, entities);
+        Compose(composer, roots, entities);
         var old = roots[0].ResourceField!;
         Assert.True(entities.DestroyEntity(original));
         var recycled = entities.CreateEntity();
@@ -151,7 +159,7 @@ public sealed class ResourceDepositFieldCompositionTests
         Assert.NotEqual(original.Generation, recycled.Generation);
         entities.AddComponent(recycled, new ResourceDeposit(ResourceIds.FerrousOre, FieldBounds, 1000, 10));
         roots[0] = Root(recycled, ResourceIds.FerrousOre);
-        composer.Apply(roots, entities);
+        Compose(composer, roots, entities);
         Assert.NotEqual(old.Clusters[0].Transform, roots[0].ResourceField!.Clusters[0].Transform);
     }
 

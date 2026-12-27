@@ -36,11 +36,15 @@ internal sealed class OperationsWorldOverlay
         player.IsSpecified && instance.Entity.IsValid && instance.Selectable.Owner == player &&
         (instance.Visibility & RenderVisibilityMask.World) != 0;
 
+    internal static bool IsOwnedVisible(in InstanceCore instance, PlayerId player) =>
+        player.IsSpecified && instance.Entity.IsValid && instance.Selectable.Owner == player &&
+        (instance.Visibility & RenderVisibilityMask.World) != 0;
+
     internal static bool CanFocus(PresentationSnapshot? snapshot, EntityId entity)
     {
         if (!entity.IsValid || snapshot is not { PlayerExperience: { IsMatchComplete: false } experience } ||
             !snapshot.SessionId.IsSpecified || experience.Tick != snapshot.Tick) return false;
-        foreach (ref readonly var instance in snapshot.Instances)
+        foreach (ref readonly InstanceCore instance in snapshot.Instances.Cores)
             if (instance.Entity == entity) return IsOwnedVisible(instance, experience.Player);
         return false;
     }
@@ -112,7 +116,7 @@ internal sealed class OperationsWorldOverlay
         if (_wanted.Count == 0) return;
 
         Matrix4x4 projection = context.Camera.GetMatrices(context.Graphics.Width, context.Graphics.Height).ViewProjection;
-        foreach (ref readonly var instance in snapshot.Instances)
+        foreach (ref readonly InstanceCore instance in snapshot.Instances.Cores)
         {
             if (!_wanted.Contains(instance.Entity) || !IsOwnedVisible(instance, data.Player)) continue;
             var position = instance.Transform.Position;

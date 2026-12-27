@@ -52,7 +52,7 @@ public sealed class OperationsChainMeasurementTests
         Assert.Equal(ProductionBlockReason.NoInput, entities.GetComponent<ProductionFacility>(root).BlockReason);
         var extraction = new PresentationExtractionContext(scenario, new(1), interaction,
             new PlayerCommandGateway(scenario.Simulation, scenario.Services.BuildingCommands, scenario.BattlefieldRuntime.MatchStateEntity));
-        var instances = snapshot.Instances.ToArray();
+        var instances = snapshot.Instances;
         EntityId[] selection = [root];
         string hash = MatchAuthoritativeSnapshot.Capture(scenario).ComputeSha256();
         var baseline = Measure(() => _ = OperationsDiagnosisSnapshot.Capture(snapshot));

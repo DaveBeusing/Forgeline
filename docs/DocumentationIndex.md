@@ -113,7 +113,7 @@ This catalog links **all 413 Markdown documents** in the repository. Choose a to
 ## World, maps and movement
 
 <details>
-<summary>Browse 28 documents</summary>
+<summary>Browse 29 documents</summary>
 
 | Document | Kind | Repository path |
 | :--- | :--- | :--- |
@@ -462,7 +462,7 @@ This catalog links **all 413 Markdown documents** in the repository. Choose a to
 ## Architecture decisions
 
 <details>
-<summary>Browse 53 documents</summary>
+<summary>Browse 54 documents</summary>
 
 | Document | Kind | Repository path |
 | :--- | :--- | :--- |
@@ -517,6 +517,7 @@ This catalog links **all 413 Markdown documents** in the repository. Choose a to
 | [Scene Lighting, Exposure, and Output Transfer](adr/SceneLightingExposureAndOutputTransfer.md) | Decision | `docs/adr/SceneLightingExposureAndOutputTransfer.md` |
 | [Session-local policy templates](adr/SessionLocalPolicyTemplates.md) | Decision | `docs/adr/SessionLocalPolicyTemplates.md` |
 | [Shadow views along the visible ground](adr/ShadowViewsAlongTheVisibleGround.md) | Decision | `docs/adr/ShadowViewsAlongTheVisibleGround.md` |
+| [Small snapshots and their changes](adr/SmallSnapshotsAndTheirChanges.md) | Decision | `docs/adr/SmallSnapshotsAndTheirChanges.md` |
 | [Stock draft freshness and contextual values](adr/StockDraftFreshnessAndContext.md) | Decision | `docs/adr/StockDraftFreshnessAndContext.md` |
 | [Strategic logistics capacity projection](adr/StrategicLogisticsCapacityProjection.md) | Decision | `docs/adr/StrategicLogisticsCapacityProjection.md` |
 | [Validated graphics quality and display preview](adr/ValidatedGraphicsQualityAndDisplayPreview.md) | Decision | `docs/adr/ValidatedGraphicsQualityAndDisplayPreview.md` |

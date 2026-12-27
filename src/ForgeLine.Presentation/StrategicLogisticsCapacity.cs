@@ -52,7 +52,7 @@ public sealed class StrategicLogisticsCapacitySnapshot
 internal static class StrategicLogisticsCapacityCapture
 {
     internal static StrategicLogisticsCapacitySnapshot Capture(SimulationContext context,
-        PresentationExtractionContext extraction, RenderInstance[] instances)
+        PresentationExtractionContext extraction, RenderInstanceList instances)
     {
         var scenario = extraction.Scenario;
         var entities = context.Entities;
@@ -60,7 +60,7 @@ internal static class StrategicLogisticsCapacityCapture
         bool limited = false;
         for (int i = 0; i < instances.Length; i++)
         {
-            ref readonly var instance = ref instances[i];
+            ref readonly var instance = ref instances.Core(i);
             if (!OperationsWorldOverlay.IsOwnedVisible(instance, extraction.Player) ||
                 !entities.TryGetComponent(instance.Entity, out ControllableEntity owner) || !owner.IsControllable || owner.Owner != extraction.Player ||
                 entities.TryGetComponent(instance.Entity, out CompletedBuilding building) && building.Owner != extraction.Player ||
