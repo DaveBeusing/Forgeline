@@ -248,7 +248,7 @@ With surface detail enabled the ground also gets these, without another texture 
 - **Fields:** furrows, passes and wheel tracks follow the direction of the field, and harvested fields show stubble. The outer 7 m are the headland, where machines turn, and have no rows. Narrow rows fade before they get smaller than two pixels; wider passes stay visible from high above.
 - **Water:** ground that lies lower than its surroundings within 56 m is darker and smoother. Grass thins out there and puddles fill the lowest places of open soil.
 
-Bare ground also marks starting bases and crossings on every map.
+Bare ground also marks starting bases and crossings on every map. [The village before and after, and a harvested field, all from 40 m](evidence/ground-materials/village-before-after-field.jpg), drawn by the software adapter.
 
 The four values of the vertex color carry what the shader needs: brightness, the direction across the rows with twice its angle, and wetness above zero or stubble below it. Twice the angle makes opposite directions equal and lets the rows of two fields cancel out where they meet at a right angle. A chunk with fields always uses its finest triangles, so that rows do not smear. The reasons are in [the decision record](adr/GroundMaterialsWithHeight.md).
 
