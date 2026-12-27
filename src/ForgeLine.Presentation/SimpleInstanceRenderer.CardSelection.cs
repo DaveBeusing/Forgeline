@@ -37,8 +37,9 @@ public sealed partial class SimpleInstanceRenderer : ILookSource
     internal const float FarthestHiding = 600;
     private HiddenObjects? _hidden;
     private bool _leavesOutHidden, _lateListFilled;
-    /// <summary>False draws covered objects too.</summary>
-    internal bool LeavesOutHidden { get; set; } = true;
+    private readonly HidingBenefit _hidingBenefit = new();
+    /// <summary>For tests: always or never leaves out covered objects.</summary>
+    internal bool? LeavesOutHidden { get; set; }
     internal CardSelector? Selector => _selector;
     internal ObjectSelection? CardObjects => _cardObjects;
     internal int CardGroupCount => _cardGroups.Count;
@@ -163,7 +164,8 @@ public sealed partial class SimpleInstanceRenderer : ILookSource
         for (int view = 0; view < _viewCount; view++) if (_views[view].IsMain) frame.SetDepth(_views[view].ViewProjection);
         long rows = main + (long)shadows * casters;
         MarkObjects(input.World);
-        _leavesOutHidden = LeavesOutHidden && _selectionFrame.MainViews != 0 && context.CanReadSceneDepth && input.Camera.Distance <= FarthestHiding;
+        _leavesOutHidden = _selectionFrame.MainViews != 0 && context.CanReadSceneDepth && input.Camera.Distance <= FarthestHiding &&
+            (LeavesOutHidden ?? _hidingBenefit.Next(_selector.Counts));
         _lateListFilled = false;
         if (_silhouettePipeline is not null && _highlights.Active)
         {

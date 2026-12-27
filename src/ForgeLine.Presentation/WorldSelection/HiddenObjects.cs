@@ -2,6 +2,40 @@ using ForgeLine.Graphics;
 
 namespace ForgeLine.Presentation.WorldSelection;
 
+/// <summary>Finding covered objects costs time in every picture. This decides whether it is worth it at the moment.</summary>
+internal sealed class HidingBenefit
+{
+    /// <summary>Fewer parts than these are drawn faster than they are compared.</summary>
+    internal const int FewestParts = 1000;
+    /// <summary>One part of so many has to be covered.</summary>
+    internal const int Share = 10;
+    /// <summary>Pictures until a poor result counts, and until the next attempt.</summary>
+    internal const int Patience = 8, Pause = 120;
+    private int _poor, _wait;
+
+    internal bool Worthwhile { get; private set; }
+
+    /// <summary>Takes the counts of the last finished picture. They are a few pictures old.</summary>
+    internal bool Next(in CardCounts counts)
+    {
+        if (counts.Parts < FewestParts) { Worthwhile = false; _wait = 0; return false; }
+        if (!Worthwhile)
+        {
+            if (--_wait > 0) return false;
+            _poor = 0;
+            return Worthwhile = true;
+        }
+        // Pictures from before the attempt say nothing.
+        if (!counts.Compared) return true;
+        _poor = (long)counts.CoveredParts * Share < counts.Parts ? _poor + 1 : 0;
+        if (_poor < Patience) return true;
+        _wait = Pause;
+        return Worthwhile = false;
+    }
+
+    internal void Reset() { Worthwhile = false; _poor = _wait = 0; }
+}
+
 /// <summary>Keeps the depth of what has been drawn so far, small enough to ask it about whole objects.</summary>
 internal sealed class HiddenObjects(IGraphicsDevice graphics) : IDisposable
 {

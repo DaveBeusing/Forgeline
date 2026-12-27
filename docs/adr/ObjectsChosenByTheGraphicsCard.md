@@ -49,4 +49,4 @@ dotnet run --project benchmarks/ForgeLine.Rendering.Benchmarks -c Release --no-b
 - The motion of an object can be missing for one picture when it changes between processor and graphics card.
 - The number of shadow casters in the graphics diagnostics only counts those that the processor submits.
 - The selection needs about 1.3 KB of graphics memory for each object, together with the tables of the world.
-- Hiding objects behind others can use the same lists later.
+- [Hiding objects behind others](ObjectsHiddenByOthers.md) uses the same lists.

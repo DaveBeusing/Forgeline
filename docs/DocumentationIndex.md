@@ -510,6 +510,7 @@ This catalog links **all 414 Markdown documents** in the repository. Choose a to
 | [Named fair opponent policies](adr/NamedFairOpponentPolicies.md) | Decision | `docs/adr/NamedFairOpponentPolicies.md` |
 | [Native visual reference capture](adr/NativeVisualReferenceCapture.md) | Decision | `docs/adr/NativeVisualReferenceCapture.md` |
 | [Objects chosen by the graphics card](adr/ObjectsChosenByTheGraphicsCard.md) | Decision | `docs/adr/ObjectsChosenByTheGraphicsCard.md` |
+| [Objects hidden by others](adr/ObjectsHiddenByOthers.md) | Decision | `docs/adr/ObjectsHiddenByOthers.md` |
 | [Offline strategic map audit](adr/OfflineStrategicMapAudit.md) | Decision | `docs/adr/OfflineStrategicMapAudit.md` |
 | [Paid construction templates](adr/PaidConstructionTemplates.md) | Decision | `docs/adr/PaidConstructionTemplates.md` |
 | [Pictures prepared beside the tick](adr/PicturesPreparedBesideTheTick.md) | Decision | `docs/adr/PicturesPreparedBesideTheTick.md` |

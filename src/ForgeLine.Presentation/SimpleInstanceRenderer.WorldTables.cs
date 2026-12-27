@@ -46,7 +46,7 @@ public sealed partial class SimpleInstanceRenderer
     private void FollowTables(RenderWorld world)
     {
         if (!_tables.Follow(world)) return;
-        _tableViews?.Reset(); _selector?.Reset(); _hidden?.Reset();
+        _tableViews?.Reset(); _selector?.Reset(); _hidden?.Reset(); _hidingBenefit.Reset();
         _placesKept = _earlierPlacesKept = _cardPlacesKept = false;
         Array.Clear(_shownParts);
     }

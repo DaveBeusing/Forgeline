@@ -78,17 +78,7 @@ static const uint InMainView = 1u | (1u << LateView);
 // Next to the last level of an object stands whether the last picture has shown it.
 static const uint WasShown = 4;
 // The totals begin with the parts of every view, then with what they would be at the lowest detail.
-static const uint LowestTotals = 32, SeenTotals = 64, ReducedFlag = 80, MeshTotals = 84, Cuts = 96, HiddenTotals = 116, RowsUsed = 124, Sizes = 128, SizeSteps = 256;
-
-// Marked objects of different colors can cover each other. Every color has its own place in the range of a draw call, so that
-// the picture does not depend on which object was written first. The first color uses the count of the view.
-static const uint MoreColors = Views;
-uint ListOf(uint view, uint choice)
-{
-    uint enemy = choice & EnemyBit ? 1 : 0, color = enemy * 2 + (choice & PointedBit ? 1 : 0);
-    if (view == SilhouetteView) return enemy ? MoreColors : view;
-    return view == OutlineView && color != 0 ? MoreColors + color : view;
-}
+static const uint LowestTotals = 32, SeenTotals = 64, ReducedFlag = 80, MeshTotals = 84, CoveredParts = 92, Compared = 96, Cuts = 96, HiddenTotals = 116, RowsUsed = 124, Sizes = 128, SizeSteps = 256;
 
 // Marked objects of different colors can cover each other. Every color has its own place in the range of a draw call, so that
 // the picture does not depend on which object was written first. The first color uses the count of the view.
@@ -372,14 +362,14 @@ void CSMain(uint3 id : SV_DispatchThreadID)
     Choices.Store(slot * 4, choice);
     }
 
-    choice &= ViewsNow();
+    uint views = choice & ViewsNow();
     uint look = Records.Load(slot * RecordBytes) - 1, groups = FrameWord(27), ignored;
     uint2 parts = PartsOf(look, level);
     for (uint part = parts.x; part < parts.x + parts.y; part++)
     {
         uint group = Parts.Load(part * PartBytes + 72);
         for (uint view = 0; view < Views; view++)
-            if (choice & 1u << view) Counts.InterlockedAdd((ListOf(view, choice) * groups + group) * 4, view == OutlineView ? FrameWord(23) : 1, ignored);
+            if (views & 1u << view) Counts.InterlockedAdd((ListOf(view, choice) * groups + group) * 4, view == OutlineView ? FrameWord(23) : 1, ignored);
     }
 }
 #endif
@@ -416,6 +406,8 @@ void CSMain()
         }
     }
     if (Phase() == 1) Totals.Store(RowsUsed, next);
+    // The first cut belongs to no shadow.
+    if (Phase() == 2) Totals.Store(Compared, 1);
     Totals.Store2(MeshTotals, meshes);
 }
 #endif
@@ -556,11 +548,12 @@ void CSMain(uint3 id : SV_DispatchThreadID)
     bool covered = Covered(whole, asfloat(Looks.Load3(box)), asfloat(Looks.Load3(box + 12)));
     Levels.Store(slot * 8, (Levels.Load(slot * 8) & 3) | (covered ? 0 : WasShown));
     if (!covered) return;
+    uint parts = PartsOf(record.Look - 1, choice >> LevelShift & 3).y, ignored;
+    Totals.InterlockedAdd(CoveredParts, parts, ignored);
     if (choice & 1u << LateView)
     {
-        uint ignored;
         Totals.InterlockedAdd(HiddenTotals, 1, ignored);
-        Totals.InterlockedAdd(HiddenTotals + 4, PartsOf(record.Look - 1, choice >> LevelShift & 3).y, ignored);
+        Totals.InterlockedAdd(HiddenTotals + 4, parts, ignored);
     }
     Choices.Store(slot * 4, choice & ~((1u << LateView) | (1u << MotionView)));
 }
