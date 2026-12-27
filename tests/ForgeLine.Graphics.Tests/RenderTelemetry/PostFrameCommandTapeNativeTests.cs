@@ -153,7 +153,7 @@ public sealed class PostFrameCommandTapeNativeTests
                 if (draw)
                 {
                     context.SetPipeline(receiver ? Receiver! : World);
-                    context.SetVertexConstants([.75f]);
+                    context.SetVertexConstants([.25f]);
                     if (receiver)
                     {
                         context.SetVertexBuffer(Vertices!, 12); context.SetIndexBuffer(Indices!, GraphicsIndexFormat.SixteenBit);
@@ -167,7 +167,7 @@ public sealed class PostFrameCommandTapeNativeTests
                 if (draw && !receiver)
                 {
                     context.SetScissor(0, 0, context.Width / 2, context.Height);
-                    context.SetPipeline(Overlay); context.SetVertexConstants([.25f]); context.Draw(3);
+                    context.SetPipeline(Overlay); context.SetVertexConstants([.75f]); context.Draw(3);
                 }
             });
             Assert.True(slot >= 0); Assert.Equal(width * height * 4, pixels.Length);
@@ -293,7 +293,7 @@ public sealed class PostFrameCommandTapeNativeTests
         int left = ((capture.OutputHeight / 2) * capture.OutputWidth + capture.OutputWidth / 4) * 4;
         int right = ((capture.OutputHeight / 2) * capture.OutputWidth + capture.OutputWidth * 3 / 4) * 4;
         // Scaled composition writes sampled World depth through SV_Depth before the left overlay.
-        Assert.Equal(.25f, BitConverter.ToSingle(finalDepth, left)); Assert.Equal(.75f, BitConverter.ToSingle(finalDepth, right));
+        Assert.Equal(.75f, BitConverter.ToSingle(finalDepth, left)); Assert.Equal(.25f, BitConverter.ToSingle(finalDepth, right));
         Assert.Equal(new byte[] { 0, 255, 0, 255 }, capture.Pixels.AsSpan(left, 4).ToArray());
         Assert.Equal(new byte[] { 255, 0, 0, 255 }, capture.Pixels.AsSpan(right, 4).ToArray());
         Assert.Equal(scale == 1, result.OriginalFrameReceipt.WorldDepthAliasesRetainedFinalDepth);
@@ -355,7 +355,7 @@ public sealed class PostFrameCommandTapeNativeTests
                 Assert.Equal((ushort)0x3c00, BitConverter.ToUInt16(linear, center + 6));
                 var retainedDepth = Attachment(result, "retained-final-depth");
                 int depthCenter = ((retainedDepth.Description.Attachment!.Height / 2) * retainedDepth.Description.Attachment.Width + retainedDepth.Description.Attachment.Width / 2) * 4;
-                Assert.Equal(.75f, BitConverter.ToSingle(retainedDepth.CanonicalBytes.Single(), depthCenter));
+                Assert.Equal(.25f, BitConverter.ToSingle(retainedDepth.CanonicalBytes.Single(), depthCenter));
                 if (mode == GraphicsPostFrameSnapshotModes.OpaqueStateAndRetainedAttachments)
                 {
                     var witness = Assert.IsType<PostFrameTapeWire>(result.OpaqueWitness); Assert.True(witness.Complete);

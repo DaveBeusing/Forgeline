@@ -25,7 +25,8 @@ public sealed record RtsCameraSettings
 
     public float NearPlane { get; init; } = 0.25f;
 
-    public float FarPlane { get; init; } = 10_000.0f;
+    /// <summary>Reversed depth stays exact this far out, so no part of a map and its surroundings is cut off.</summary>
+    public float FarPlane { get; init; } = 40_000.0f;
 
     public float BasePanSpeedUnitsPerSecond { get; init; } = 42.0f;
 
