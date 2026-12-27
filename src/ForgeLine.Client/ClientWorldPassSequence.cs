@@ -9,6 +9,8 @@ internal interface IClientWorldPassRecorder
     void InstanceShadows(IGraphicsCommandContext context, GraphicsDirectionalShadowFrame frame, int maximumCasters, int maximumDraws);
     void Terrain(IGraphicsCommandContext context);
     void Instances(IGraphicsCommandContext context);
+    /// <summary>Without a camera there is no earlier picture yet, and the positions are only remembered.</summary>
+    void Motion(IGraphicsCommandContext context, GraphicsMotionCamera? camera);
     void Particles(IGraphicsCommandContext context);
 }
 
@@ -17,7 +19,7 @@ internal static class ClientWorldPassSequence
 {
     internal static void Record<T>(IGraphicsCommandContext context, GraphicsAtmosphereView? atmosphere,
         GraphicsShadowCascades? shadow, GraphicsDirectionalShadowSettings shadows, ref T recorder,
-        GraphicsAmbientOcclusionView? occlusion = null)
+        GraphicsAmbientOcclusionView? occlusion = null, GraphicsTemporalView? temporal = null)
         where T : struct, IClientWorldPassRecorder
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -26,6 +28,7 @@ internal static class ClientWorldPassSequence
             throw new ArgumentException("Enabled shadows require a matching frame input; disabled shadows must not submit one.");
         context.BeginPass(GraphicsFramePass.World);
         if (atmosphere.HasValue) context.SetAtmosphereView(atmosphere.Value);
+        if (temporal.HasValue) context.SetTemporalView(temporal.Value);
         if (occlusion.HasValue) context.SetAmbientOcclusionView(occlusion.Value);
         if (shadow is { } cascades)
         {
@@ -48,6 +51,12 @@ internal static class ClientWorldPassSequence
         }
         recorder.Terrain(context);
         recorder.Instances(context);
+        if (temporal.HasValue)
+        {
+            GraphicsMotionCamera? motion = context.BeginMotionPass();
+            recorder.Motion(context, motion);
+            if (motion.HasValue) context.EndMotionPass();
+        }
         recorder.Particles(context);
         // D3D12 executes its existing composition draw and restores native overlay
         // targets/depth here. No world submission is allowed after this marker.
@@ -79,6 +88,12 @@ internal readonly struct ClientWorldPassRecorder(TerrainRenderer terrain, Simple
         context.MarkTiming(GraphicsTimingPass.Objects);
         instances.Render(context, camera, world, alpha, visualSeconds, particles);
         context.MarkTiming(GraphicsTimingPass.Other);
+    }
+
+    public void Motion(IGraphicsCommandContext context, GraphicsMotionCamera? camera)
+    {
+        if (camera is { } cameras) instances.RenderMotion(context, cameras);
+        else instances.SkipMotion();
     }
 
     public void Particles(IGraphicsCommandContext context) => particles.Render(context, camera);

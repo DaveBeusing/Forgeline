@@ -232,7 +232,7 @@ internal sealed partial class D3D12GraphicsDevice
         }
         _commandList.OMSetRenderTargets(_sceneOutput.Enabled ? SceneRtv :
             new CpuDescriptorHandle(_rtvHeap.GetCPUDescriptorHandleForHeapStart(), _frameIndex, _rtvDescriptorSize), _dsvHeap.GetCPUDescriptorHandleForHeapStart());
-        _commandList.RSSetViewport(0, 0, WorldWidth, WorldHeight);
+        SetWorldViewport();
         _commandList.RSSetScissorRect(Vortice.Mathematics.RectI.FromLTRB(0, 0, WorldWidth, WorldHeight));
         EnterFramePass(GameFramePass.World);
         _shadowRecording = false;
@@ -263,6 +263,7 @@ internal sealed partial class D3D12GraphicsDevice
     {
         if (_particleRecorded && !_particleRecording && _passState.Current == GraphicsFramePass.World)
             throw new InvalidOperationException("Opaque world draws must precede particle submission.");
+        if (_motionRecording) return;
         if (!_shadowRecording)
         {
             if (!_worldDrawRecorded && !_shadowRecorded && !_particleRecording && _passState.Current == GraphicsFramePass.World) EnterFramePass(GameFramePass.World);

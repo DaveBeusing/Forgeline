@@ -6,6 +6,14 @@ public interface IGraphicsCommandContext
     void EndParticlePass() => throw new NotSupportedException();
     void SetAtmosphereView(GraphicsAtmosphereView view) => throw new NotSupportedException();
     // Precedes all world draws. Without a call the frame has no ambient occlusion.
+    /// <summary>Starts temporal antialiasing for this frame. Only valid if the device has it enabled.</summary>
+    void SetTemporalView(GraphicsTemporalView view) => throw new NotSupportedException();
+    /// <summary>
+    /// Between these calls renderers draw their moving objects again and write how far each point went on the screen, in
+    /// shares of the picture. Returns null if there is no earlier picture to compare with.
+    /// </summary>
+    GraphicsMotionCamera? BeginMotionPass() => null;
+    void EndMotionPass() => throw new NotSupportedException();
     void SetAmbientOcclusionView(GraphicsAmbientOcclusionView view) => throw new NotSupportedException();
     int Width { get; }
 

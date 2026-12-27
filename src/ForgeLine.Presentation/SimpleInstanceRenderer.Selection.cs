@@ -400,7 +400,7 @@ public sealed partial class SimpleInstanceRenderer
     {
         internal int Root, Material;
         internal byte Views;
-        internal bool Foreground, Decal;
+        internal bool Foreground, Decal, Moves;
         internal float Light, Motion, SkinDetail, Diameter;
         internal Vector4 Color;
     }
@@ -409,6 +409,8 @@ public sealed partial class SimpleInstanceRenderer
     private struct SelectedPart
     {
         internal int Root, Group;
+        /// <summary>Position in the moving-part metadata of this block, or -1.</summary>
+        internal int Moving;
         internal byte Views;
         internal bool Foreground;
         internal float SkinDetail;

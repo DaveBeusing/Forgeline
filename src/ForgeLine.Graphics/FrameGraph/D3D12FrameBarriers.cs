@@ -29,11 +29,17 @@ internal sealed class D3D12FrameBarriers : IDisposable
         FrameTargetUse use, ClearValue clear)
     {
         if (_device is null) return device.CreatePlacedResource<ID3D12Resource>(heap, offset, description, StateOf(use), clear);
-        var extended = new ResourceDescription1(description.Dimension, description.Alignment, description.Width, description.Height,
-            description.DepthOrArraySize, description.MipLevels, description.Format, description.SampleDescription.Count,
-            description.SampleDescription.Quality, description.Layout, description.Flags, 0, 0, 0);
-        return _device.CreatePlacedResource2<ID3D12Resource>(heap, offset, extended, LayoutOf(use), clear, []);
+        return _device.CreatePlacedResource2<ID3D12Resource>(heap, offset, Extend(description), LayoutOf(use), clear, []);
     }
+
+    /// <summary>A target with its own memory, for content that outlives the frame.</summary>
+    internal ID3D12Resource CreateLastingTarget(ID3D12Device device, in ResourceDescription description, FrameTargetUse use) => _device is null
+        ? device.CreateCommittedResource(HeapType.Default, description, StateOf(use))
+        : _device.CreateCommittedResource3<ID3D12Resource>(HeapProperties.DefaultHeapProperties, HeapFlags.None, Extend(description), LayoutOf(use), null, null, []);
+
+    private static ResourceDescription1 Extend(in ResourceDescription description) => new(description.Dimension, description.Alignment,
+        description.Width, description.Height, description.DepthOrArraySize, description.MipLevels, description.Format,
+        description.SampleDescription.Count, description.SampleDescription.Quality, description.Layout, description.Flags, 0, 0, 0);
 
     internal void Transition(ID3D12GraphicsCommandList commands, ID3D12Resource resource, FrameTargetUse from, FrameTargetUse to)
     {

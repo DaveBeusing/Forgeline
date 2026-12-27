@@ -89,7 +89,7 @@ GPU time in `BattleVillage`, 1920 x 1080, Medium, 95th percentile, on the refere
 | --- | ---: | ---: |
 | Shadows | 2.0 ms | 0.8 to 1.3 ms |
 | Ambient occlusion | 1.0 ms | 0.5 ms |
-| Anti-aliasing | 0.8 ms | not measured alone; the whole composition pass takes 0.3 to 0.4 ms |
+| Anti-aliasing | 0.8 ms | spatial: part of the composition, which takes 0.1 to 0.4 ms; temporal: 0.13 ms more |
 | Vegetation | 2.0 ms | not measured alone |
 | Terrain and water | 1.5 ms | not measured alone |
 | Units and buildings | 2.0 ms | not measured alone |
@@ -152,3 +152,25 @@ The effect is described in [Ambient occlusion of the sky light](adr/AmbientOcclu
 - The GPU clock was not fixed. Two runs of the town at 120 m with the same settings took 8.9 and 18.8 ms for the whole frame (median), so the cost cannot be read from the difference of the totals.
 - Another measurement ran on the machine at the same time. Medium was therefore measured again at 40 m, twice and undisturbed: 0.4 to 0.5 ms in all three scenes.
 - Two of the three Medium runs stopped because a repeated picture differed: one and two color channels in the whole picture, by one step of 255. A later check found no difference in 39 repetitions, with and without occlusion, in `BattleOpenField` and `BattleStress` at all four distances. The cause of the two cases is not known.
+
+## Temporal antialiasing
+
+The method is described in [Temporal antialiasing](adr/TemporalAntialiasing.md). No preset selects it. Measured at 1920 x 1080 on a clear day in Medium, with nothing else running.
+
+The blend takes 0.10 to 0.15 ms (median) and at most 0.18 ms (95th percentile) in all three scenes and at all four distances. The budget is 0.8 ms. The runs differ too much to read a cost from the time of the whole frame.
+
+The next table compares `Temporal` with the spatial mode `High` in `BattleVillage` along the camera path `Sweep`. Flicker is the average difference in brightness between neighboring pictures without the interface, in steps of 255. Sharpness is the average strength of a Laplace filter in picture 24.
+
+| Distance | Flicker, High | Flicker, Temporal | Sharpness, High | Sharpness, Temporal |
+| --- | ---: | ---: | ---: | ---: |
+| 40 m | 6.6 | 6.5 (-2 %) | 6.0 | 4.5 (-24 %) |
+| 120 m | 4.7 | 4.2 (-10 %) | 7.8 | 5.4 (-30 %) |
+| 420 m | 1.6 | 1.4 (-16 %) | 5.6 | 4.3 (-23 %) |
+| 1,000 m | 1.5 | 1.0 (-32 %) | 5.6 | 4.0 (-28 %) |
+
+- Both numbers have a flaw. A sharper picture changes more when the camera moves, and flickering pixels count as sharpness.
+- By eye the fence at 120 m is much calmer: its slats stay even instead of changing from picture to picture. Gravel, roofs, hedges and small parts of vehicles are softer.
+- Sharpening is a compromise. Without it, flicker falls by 7 to 41 % and sharpness by 34 to 41 %. With 0.5 instead of 0.35, flicker falls by 0 to 26 %.
+- Sharpening darkens 0.05 to 0.07 % of the pixels by more than 8 steps below their surroundings. This is only visible in strong enlargement.
+- 39 repetitions of one picture in `BattleOpenField` at 40 m are equal.
+- Units stood still in these pictures. That moving objects leave no trail is covered by a test, not by a recording.

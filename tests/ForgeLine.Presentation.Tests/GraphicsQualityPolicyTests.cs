@@ -30,7 +30,7 @@ public sealed class GraphicsQualityPolicyTests
     {
         var settings = new RenderQualitySettings
         {
-            Quality = RenderQuality.Ultra, ResolutionScale = .75f, Antialiasing = SpatialAntialiasing.Disabled,
+            Quality = RenderQuality.Ultra, ResolutionScale = .75f, Antialiasing = AntialiasingMode.Disabled,
             Shadows = DirectionalShadowQuality.Low, Textures = TextureDetailQuality.Half,
             ObjectDetail = RenderQuality.Low, SurfaceDetail = false, VegetationMotion = false,
             Atmosphere = AtmosphereQuality.Distance, Particles = ParticleQuality.Disabled,
@@ -38,7 +38,7 @@ public sealed class GraphicsQualityPolicyTests
         };
         var profile = settings.Resolve(true, false, 1920, 1080, 3);
         Assert.Equal(.75f, profile.ResolutionScale);
-        Assert.Equal(SpatialAntialiasing.Disabled, profile.PostProcessing.Antialiasing);
+        Assert.Equal(AntialiasingMode.Disabled, profile.PostProcessing.Antialiasing);
         Assert.Equal(1024, profile.Shadows.Resolution);
         Assert.Equal(TextureDetailQuality.Half, profile.Textures);
         Assert.Equal(.8f, profile.LodDiameterScale);
@@ -65,7 +65,7 @@ public sealed class GraphicsQualityPolicyTests
         var settings = new RenderQualitySettings
         {
             Quality = requested, Shadows = DirectionalShadowQuality.High,
-            Particles = ParticleQuality.High, Antialiasing = SpatialAntialiasing.High, Textures = TextureDetailQuality.Full,
+            Particles = ParticleQuality.High, Antialiasing = AntialiasingMode.High, Textures = TextureDetailQuality.Full,
             AmbientOcclusion = AmbientOcclusionQuality.High
         };
         var software = settings.Resolve(true, true, 320, 240, 3);
@@ -73,7 +73,10 @@ public sealed class GraphicsQualityPolicyTests
         Assert.Equal(1024, software.Shadows.Resolution);
         Assert.Equal(512, software.Particles.Capacity);
         Assert.Equal(TextureDetailQuality.Quarter, software.Textures);
-        Assert.Equal(SpatialAntialiasing.Disabled, software.PostProcessing.Antialiasing);
+        Assert.Equal(AntialiasingMode.Disabled, software.PostProcessing.Antialiasing);
+        RenderQualitySettings temporal = settings with { Antialiasing = AntialiasingMode.Temporal, Quality = RenderQuality.Ultra };
+        Assert.True(temporal.Resolve(true, false, 1920, 1080, 3).PostProcessing.Temporal);
+        Assert.False(temporal.Resolve(true, true, 1920, 1080, 3).PostProcessing.Temporal);
         Assert.False(software.AmbientOcclusion.Enabled);
         Assert.False(settings.Resolve(true, false, 320, 240, 3, occlusionSupported: false).AmbientOcclusion.Enabled);
         Assert.Contains("Software", software.FallbackReason);

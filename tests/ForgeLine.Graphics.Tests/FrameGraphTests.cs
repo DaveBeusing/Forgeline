@@ -140,15 +140,21 @@ public sealed class FrameGraphTests
                     foreach (bool particles in new[] { false, true })
                         foreach (int shadow in new[] { 0, 1024 })
                         foreach (bool occlusion in linear ? new[] { false, true } : [false])
+                        foreach (bool temporal in linear ? new[] { false, true } : [false])
                         {
-                            var frame = new GameFrame(Key(linear, scale, atmosphere, particles, shadow) with { AmbientOcclusion = occlusion });
+                            var frame = new GameFrame(Key(linear, scale, atmosphere, particles, shadow) with { AmbientOcclusion = occlusion, Temporal = temporal });
                             string[] names = Names(frame.Graph);
-                            Assert.Equal(Enum.GetNames<GameFramePass>().Where(names.Contains), names);
+                            // The temporal blend already needs the occlusion, the composition otherwise.
+                            string[] order = [.. Enum.GetValues<GameFramePass>().OrderBy(pass => temporal && pass is (GameFramePass.OcclusionSearch or
+                                GameFramePass.OcclusionSmoothing) ? GameFramePass.Motion : pass).Select(static pass => pass.ToString())];
+                            Assert.Equal(order.Where(names.Contains), names);
                             Assert.Equal(shadow > 0, names.Contains(nameof(GameFramePass.Shadows)));
                             Assert.Equal(particles, names.Contains(nameof(GameFramePass.Particles)));
                             Assert.Equal(linear, names.Contains(nameof(GameFramePass.Composition)));
                             Assert.Equal(occlusion, names.Contains(nameof(GameFramePass.OcclusionSearch)));
                             Assert.Equal(occlusion, names.Contains(nameof(GameFramePass.OcclusionSmoothing)));
+                            foreach (GameFramePass pass in new[] { GameFramePass.Motion, GameFramePass.TemporalBlend, GameFramePass.CopyTemporalPicture })
+                                Assert.Equal(temporal, names.Contains(pass.ToString()));
                             Assert.Equal(nameof(GameFramePass.Present), names[^1]);
                         }
     }

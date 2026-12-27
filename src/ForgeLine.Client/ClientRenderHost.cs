@@ -928,7 +928,8 @@ internal sealed partial class ClientRenderHost : IDisposable
                         ClientWorldPassSequence.Record(context,
                             atmosphere.Enabled ? SceneAtmosphereSettings.CreateView(renderCamera, context.Width, context.Height) : null,
                             preparedShadow, shadowSettings, ref worldPasses,
-                            graphics.AmbientOcclusion.Enabled ? GraphicsAmbientOcclusionView.From(renderCamera.GetMatrices(context.Width, context.Height).Projection, renderCamera.Distance) : null);
+                            graphics.AmbientOcclusion.Enabled ? GraphicsAmbientOcclusionView.From(renderCamera.GetMatrices(context.Width, context.Height).Projection, renderCamera.Distance) : null,
+                            ClientTemporalView.From(graphics, renderCamera, renderWorld, context.Width, context.Height));
                         sightPreviewRenderer.Render(context, renderCamera, current.SightPreview);
                         long debugStartedAt =
                             Stopwatch.GetTimestamp();

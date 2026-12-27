@@ -6,7 +6,7 @@ namespace ForgeLine.Graphics;
 /// </summary>
 public sealed class GraphicsPipelineRecorder(GraphicsSceneOutputSettings sceneOutput, GraphicsAtmosphereSettings atmosphere,
     GraphicsDirectionalShadowSettings directionalShadows, GraphicsLocalLightSettings localLights,
-    GraphicsAmbientOcclusionSettings ambientOcclusion = default) : IGraphicsPipelineFactory
+    GraphicsAmbientOcclusionSettings ambientOcclusion = default, bool temporalAntialiasing = false) : IGraphicsPipelineFactory
 {
     private readonly List<GraphicsPipelineDescription> _descriptions = [];
     private readonly List<GraphicsComputePipelineDescription> _computeDescriptions = [];
@@ -16,13 +16,15 @@ public sealed class GraphicsPipelineRecorder(GraphicsSceneOutputSettings sceneOu
     public GraphicsDirectionalShadowSettings DirectionalShadows { get; } = directionalShadows;
     public GraphicsLocalLightSettings LocalLights { get; } = localLights;
     public GraphicsAmbientOcclusionSettings AmbientOcclusion { get; } = ambientOcclusion;
+    public bool TemporalAntialiasing { get; } = temporalAntialiasing;
     public IReadOnlyList<GraphicsPipelineDescription> Descriptions => _descriptions;
     public IReadOnlyList<GraphicsComputePipelineDescription> ComputeDescriptions => _computeDescriptions;
 
     public static GraphicsPipelineRecorder For(IGraphicsPipelineFactory graphics)
     {
         ArgumentNullException.ThrowIfNull(graphics);
-        return new(graphics.SceneOutput, graphics.Atmosphere, graphics.DirectionalShadows, graphics.LocalLights, graphics.AmbientOcclusion);
+        return new(graphics.SceneOutput, graphics.Atmosphere, graphics.DirectionalShadows, graphics.LocalLights, graphics.AmbientOcclusion,
+            graphics.TemporalAntialiasing);
     }
 
     public IGraphicsPipeline CreateGraphicsPipeline(GraphicsPipelineDescription description)

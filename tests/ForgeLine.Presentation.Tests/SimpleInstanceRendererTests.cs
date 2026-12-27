@@ -2,6 +2,7 @@ using System.Numerics;
 using ForgeLine.Core;
 using ForgeLine.Game;
 using ForgeLine.Graphics;
+using ForgeLine.Jobs;
 using ForgeLine.Simulation;
 using Xunit;
 
@@ -579,6 +580,109 @@ public sealed class SimpleInstanceRendererTests : IDisposable
     }
 
     [Fact]
+    public void OnlyWhatMovedByItselfIsDrawnIntoTheMotion()
+    {
+        _graphics.CaptureUploads = true;
+        _graphics.TemporalAntialiasing = true;
+        var camera = new RtsCamera(new() { InitialDistance = 30 });
+        var motion = new GraphicsMotionCamera(Matrix4x4.Identity, Matrix4x4.Identity);
+        RenderInstance tank = Instance(new(1, 1), camera.Target, new Vector3(4)) with
+        { UnitFeature = new(UnitIds.MainBattleTank, UnitPresentationDamageState.Intact) };
+        RenderInstance parked = tank with { Entity = new(2, 1), Transform = tank.Transform with { Position = camera.Target + new Vector3(6, 0, 0) } };
+        RenderInstance wall = Instance(new(3, 1), camera.Target - new Vector3(6, 0, 0), new Vector3(3));
+        RenderInstance tree = Instance(new(4, 1), camera.Target + new Vector3(0, 0, 6), new Vector3(6)) with
+        { WorldFeature = new(WorldVisualId.VegetationConifer, WorldPresentationKind.Vegetation, default, false) };
+        using var renderer = new SimpleInstanceRenderer(_graphics);
+        var world = new RenderWorld();
+        Matrix4x4 before = tank.Transform.ToMatrix();
+
+        Draw(1, 1, tank, parked, wall, tree);
+        Assert.Equal(0, renderer.MotionInstances);
+
+        // The tank drives, the wind moves the tree.
+        tank = tank with { Transform = tank.Transform with { Position = camera.Target + new Vector3(1, 0, 0) } };
+        Draw(2, 1.5, tank, parked, wall, tree);
+        Assert.Equal(2, renderer.MotionInstances);
+        Matrix4x4[] upload = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, Matrix4x4>(_graphics.Buffers[^1].LastUpload).ToArray();
+        Assert.Contains((tank.Transform.ToMatrix(), before), new[] { (upload[0], upload[1]), (upload[2], upload[3]) });
+
+        // A paused match has no motion at all.
+        Draw(3, 1.5, tank, parked, wall, tree);
+        Assert.Equal(0, renderer.MotionInstances);
+
+        // An object that was away has no earlier position.
+        Draw(4, 1.5, parked, wall, tree);
+        Draw(5, 1.5, tank with { Transform = tank.Transform with { Position = camera.Target } }, parked, wall, tree);
+        Assert.Equal(0, renderer.MotionInstances);
+
+        void Draw(ulong tick, double seconds, params RenderInstance[] instances)
+        {
+            var buffer = new PresentationSnapshotBuffer();
+            buffer.Publish(new(new SimulationTick(tick), TimeSpan.FromMilliseconds(50), instances.Length, instances));
+            Assert.True(world.Update(buffer));
+            var context = new FakeGraphicsCommandContext();
+            renderer.Render(context, camera, world, 1, presentationSeconds: seconds);
+            renderer.RenderMotion(context, motion);
+        }
+    }
+
+    [Theory]
+    [InlineData(0, false)]
+    [InlineData(3, false)]
+    [InlineData(7, false)]
+    [InlineData(0, true)]
+    [InlineData(3, true)]
+    [InlineData(7, true)]
+    public void MotionAcrossBlocksKeepsRootIdentityWithEveryWorkerTeam(int helpers, bool highlights)
+    {
+        _graphics.CaptureUploads = true;
+        _graphics.TemporalAntialiasing = true;
+        using var team = new WorkerTeam(helpers);
+        using var renderer = new SimpleInstanceRenderer(_graphics, clusterCulling: false, unitHighlights: highlights, workers: team);
+        var camera = new RtsCamera(new() { InitialDistance = 30 });
+        var world = new RenderWorld();
+        var buffer = new PresentationSnapshotBuffer();
+        var motion = new GraphicsMotionCamera(Matrix4x4.Identity, Matrix4x4.Identity);
+        RenderInstance[] before = Enumerable.Range(1, 1280).Select(index =>
+            Instance(new((uint)index, 1), camera.Target + new Vector3(index % 16 * .1f, 0, index / 16 * .03f), Vector3.One) with
+            {
+                Selectable = new(new PlayerId(1), ControllableEntityCategory.Unit),
+                UnitFeature = new(UnitIds.MainBattleTank, UnitPresentationDamageState.Intact)
+            }).ToArray();
+        if (highlights) renderer.ConfigureHighlights(new(new PlayerId(1), Selected: [before[1].Entity]), new TacticalDisplaySettings(), 1);
+        Draw(1, before);
+        Assert.Equal(0, renderer.MotionInstances);
+        RenderInstance[] after = before.Select(instance => instance with
+        { Transform = instance.Transform with { Position = instance.Transform.Position + Vector3.UnitX } }).ToArray();
+        after[0] = before[0]; // A parked root has no motion.
+        after[^1] = after[^1] with { Entity = new(after[^1].Entity.Index, 2) }; // Reused IDs have no past.
+        Draw(2, after);
+        Assert.Equal(after.Length - 2, renderer.MotionInstances);
+        Matrix4x4[] upload = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, Matrix4x4>(_graphics.Buffers[^1].LastUpload).ToArray();
+        Assert.Equal(2 * (after.Length - 2), upload.Length);
+        for (int index = 1; index < after.Length - 1; index++)
+        {
+            Assert.Equal(after[index].Transform.ToMatrix(), upload[(index - 1) * 2]);
+            Assert.Equal(before[index].Transform.ToMatrix(), upload[(index - 1) * 2 + 1]);
+        }
+        Draw(3, after);
+        Assert.Equal(0, renderer.MotionInstances);
+        Draw(4, []);
+        Draw(5, before);
+        Assert.Equal(0, renderer.MotionInstances);
+
+        void Draw(ulong tick, RenderInstance[] instances)
+        {
+            buffer.Publish(new(new SimulationTick(tick), TimeSpan.FromMilliseconds(50), instances.Length, instances));
+            Assert.True(world.Update(buffer));
+            var context = new FakeGraphicsCommandContext();
+            renderer.Render(context, camera, world, 1);
+            if (highlights && instances.Length > 0) Assert.True(renderer.LastDiagnostics.HighlightInstances > 0);
+            renderer.RenderMotion(context, motion);
+        }
+    }
+
+    [Fact]
     public void HighlightsAreDrawnBetweenTheWorldAndTheUnits()
     {
         _graphics.CaptureUploads = true;
@@ -651,6 +755,7 @@ public sealed class SimpleInstanceRendererTests : IDisposable
     {
         public bool CaptureUploads { get; set; }
         public int FailBufferCreation { get; set; }
+        public bool TemporalAntialiasing { get; set; }
         public List<FakeGraphicsBuffer> Buffers { get; } = [];
         public List<FakeGraphicsPipeline> Pipelines { get; } = [];
         public GraphicsDiagnostics Diagnostics =>

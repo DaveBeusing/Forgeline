@@ -37,7 +37,7 @@ public sealed class PostProcessingTests
         using var world = graphics.CreateGraphicsPipeline(new(vertex, pixel)
             { TargetFormat = GraphicsFrameTargetFormat.Rgba16Float, CullMode = GraphicsCullMode.None });
         byte[] neutral = Capture();
-        graphics.ConfigurePostProcessing(new() { Antialiasing = SpatialAntialiasing.High });
+        graphics.ConfigurePostProcessing(new() { Antialiasing = AntialiasingMode.High });
         byte[] filtered = Capture();
         string? root = Environment.GetEnvironmentVariable("FORGELINE_POST_REGRESSION_OUTPUT");
         if (!string.IsNullOrWhiteSpace(root))
@@ -74,7 +74,7 @@ public sealed class PostProcessingTests
             new GraphicsPostProcessingSettings { WhiteBalance=.11f },
             new GraphicsPostProcessingSettings { Tint=-.11f },
             new GraphicsPostProcessingSettings { Saturation=.5f },
-            new GraphicsPostProcessingSettings { Antialiasing=(SpatialAntialiasing)255 } })
+            new GraphicsPostProcessingSettings { Antialiasing=(AntialiasingMode)255 } })
             Assert.Throws<ArgumentOutOfRangeException>(settings.Validate);
     }
 
@@ -87,7 +87,7 @@ public sealed class PostProcessingTests
         using IWindow window=platform.CreateWindow(new("FORGELINE Spatial Image Test",320,240));
         using var graphics=(D3D12GraphicsDevice)GraphicsDeviceFactory.CreateForWindow(window,
             new() { ForceSoftwareAdapter=true, EnableVSync=false, EnableDebugLayer=false });
-        var high=new GraphicsPostProcessingSettings { Antialiasing=SpatialAntialiasing.High };
+        var high=new GraphicsPostProcessingSettings { Antialiasing=AntialiasingMode.High };
         Assert.Throws<InvalidOperationException>(()=>graphics.ConfigurePostProcessing(high));
         graphics.ConfigureSceneOutput(new(true,1,false));
         if(atmosphere) graphics.ConfigureAtmosphere(GraphicsAtmosphereSettings.Default with { Quality=AtmosphereQuality.Height });

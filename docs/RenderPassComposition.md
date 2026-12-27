@@ -48,8 +48,10 @@ gameplay commands are unchanged.
 | Directional shadow | Existing terrain and instance shadow renderers | D32 depth targets, R32 shader-readable views; shadow map becomes writable for casters and returns readable for world receivers | One round per shadow view, each with at most 128 terrain draws; the remaining caster/draw budgets of the view go to instances; shadow scope ends on managed recorder failure |
 | Opaque terrain | `TerrainRenderer.Render` | FP16 scene color when enabled, otherwise RGBA8 output; writable world depth | Existing terrain material/control slots, sample limits and residency remain fixed |
 | Opaque instances | `SimpleInstanceRenderer.Render` | Copied authorized effects; shared instance mesh/material batches, with [unit highlights](TacticalDisplayAccessibility.md#unit-highlights) between world and units; world depth produced before transparent sprites | No particle-position GPU readback or simulation mutation; bounded existing mesh fallback remains |
+| Motion, optional | `ClientWorldPassSequence.Record` between instances and particles | Moving instances write RG16F motion against the finished world depth | Skipped without an earlier picture; positions are still remembered |
+| Temporal blend, optional | `RecordTemporalBlend` before the first particle | Reads scene, depth, motion, occlusion and the older picture; writes the newer one and copies it back to the scene | Starts over after a jump, a resize, another match or a settings change |
 | Transparent particles | `ParticleVfxRenderer.Render` / `GpuParticleRenderer` | Particle pass reads the world depth and writes only color | One bounded particle submission; an empty/unavailable emitter set is not evidence of an active GPU effect |
-| Ambient occlusion, optional | `RecordAmbientOcclusion` after the last world draw | Reads world depth; writes RG16F at half and R8 at full world resolution | Both targets are left white when no camera was set |
+| Ambient occlusion, optional | `RecordAmbientOcclusion` after the last world draw, or before the temporal blend, which then applies it | Reads world depth; writes RG16F at half and R8 at full world resolution | Both targets are left white when no camera was set |
 | Composition / Overlay marker | `BeginPass(Overlay)` -> existing D3D12 `ComposeScene` | Scene RT becomes shader-readable; optional sampled world depth feeds atmosphere/reconstruction; output is RGBA8 at native dimensions | Existing tone mapping, grading and spatial AA; scaled reconstruction writes native overlay depth |
 | Overlay | Existing debug, docking, selected-order, gameplay/HUD and frontend renderers | Native dimensions/DPI; native reconstructed depth where appropriate | No world submission may follow Overlay; no HUD redesign or new pass is introduced |
 | Submit / retire / Present | Existing D3D12 device and instance asset session | Existing command queue, per-backbuffer fences and bounded timing query rings | No per-frame readback is added; unavailable GPU timing remains unavailable |
@@ -79,7 +81,7 @@ native-output fallback remain. Disabled native effect configuration is accepted;
 an attempt to enable an unsupported effect fails with a specific error before
 resource allocation. No advanced-capability probe enables an unimplemented path.
 
-No settings row is added for bloom, temporal AA/history, SSR, volumetric
+No settings row is added for bloom, SSR, volumetric
 lighting, deferred rendering, indirect submission, mesh shaders or ray tracing.
 The existing [feature inventory](RendererFeatureInventory.md) remains the source
 for implemented versus specified techniques. Existing graphics controls continue
@@ -112,8 +114,8 @@ requires a fresh session. This is controlled fault handling, not automatic
 device-loss recreation or a promise of recovery on a removed GPU.
 
 No retention, texture, descriptor, shadow, caster, particle, upload or timing budget
-is raised. No additional render target, shader family, synchronization worker,
-history buffer or per-frame diagnostic collection is added.
+is raised. Apart from the optional occlusion and temporal passes, no additional render target,
+shader family, synchronization worker, history buffer or per-frame diagnostic collection is added.
 
 ## Verification — NOT EXECUTED
 

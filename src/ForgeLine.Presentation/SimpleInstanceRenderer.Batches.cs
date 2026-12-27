@@ -327,20 +327,22 @@ public sealed partial class SimpleInstanceRenderer
         internal int Planned;
         /// <summary>Parts that are named one by one: posed soldiers and what a budget has left.</summary>
         internal PooledSubmissionList<PartAddress> Parts { get; } = new();
+        /// <summary>Motion-pass addresses, collected on the render thread after the world draw.</summary>
+        internal PooledSubmissionList<PartAddress> MotionParts { get; } = new();
         /// <summary>Extra copies for silhouettes and outlines. Such a batch has no parts.</summary>
         internal PooledSubmissionList<InstanceRenderData> Copies { get; } = new();
         internal InstanceBatchKind Kind => Key.Kind;
         internal bool UsesRuntimeMesh => Key.UsesRuntimeMesh;
         internal bool UsesRuntimeMaterial => Key.UsesRuntimeMaterial;
         internal int Count => Planned + Parts.Count + Copies.Count;
-        internal int Capacity => Parts.Capacity + Copies.Capacity;
+        internal int Capacity => Parts.Capacity + Copies.Capacity + MotionParts.Capacity;
 
         internal void Reset()
         {
-            Parts.Clear(); Copies.Clear();
+            Parts.Clear(); Copies.Clear(); MotionParts.Clear();
             Key = default; RuntimeMesh = default; RuntimeMaterial = default; InstanceOffset = Planned = 0;
         }
-        internal void Release() { Parts.Release(); Copies.Release(); }
+        internal void Release() { Parts.Release(); Copies.Release(); MotionParts.Release(); }
     }
 
     private static InstanceRenderData CreateInstanceRenderData(

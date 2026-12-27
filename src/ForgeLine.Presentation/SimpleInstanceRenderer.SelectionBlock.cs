@@ -56,6 +56,7 @@ public sealed partial class SimpleInstanceRenderer
         internal int Page;
         internal readonly PooledSubmissionList<SelectedPart> Parts = new();
         internal readonly PooledSubmissionList<InstanceRenderData> Data = new();
+        internal readonly List<MovingPart> Moving = [];
         internal readonly List<BlockGroup> Groups = [];
         internal readonly List<SelectedLod> Lods = [];
         internal readonly List<MissingEntry> Missing = [];
@@ -73,6 +74,8 @@ public sealed partial class SimpleInstanceRenderer
         private readonly Dictionary<PartGroupKey, int> _groupLookup = [];
         private SelectionScratch _scratch = null!;
         private bool _unresolved;
+        private (EntityId Entity, uint Identity, int First) _partEntity;
+        private Matrix4x4? _partSway;
 
         internal int RangeIndex(int group, int view, bool foreground) => (group * owner._viewCount + view) * 2 + (foreground ? 1 : 0);
 
@@ -100,12 +103,12 @@ public sealed partial class SimpleInstanceRenderer
 
         internal void Clear()
         {
-            Parts.Clear(); Data.Clear(); Groups.Clear(); Lods.Clear(); Missing.Clear(); Special.Clear(); _groupLookup.Clear();
+            Parts.Clear(); Data.Clear(); Moving.Clear(); Groups.Clear(); Lods.Clear(); Missing.Clear(); Special.Clear(); _groupLookup.Clear();
             Array.Clear(Counts);
             Incomplete = _unresolved = false;
         }
 
-        internal void Release() { Clear(); Parts.Release(); Data.Release(); }
+        internal void Release() { Clear(); Parts.Release(); Data.Release(); Moving.TrimExcess(); }
 
         private void Visit(in SelectionInput input, int index, int views)
         {
@@ -201,24 +204,38 @@ public sealed partial class SimpleInstanceRenderer
             Vector4 color = ResolveColor(instance, look.Material >= 0 ? owner.MaterialOf(look.Material).BaseColorFactor : null);
             if (decal) color.W *= Math.Clamp(instance.DecalFeature.Opacity, 0, .65f);
             Matrix4x4 transform = baseTransform;
+            bool moves = owner._motionPipeline is not null && (views & frame.MainViews) != 0 && !decal && instance.Entity.IsValid &&
+                (unit || effect || instance.BuildingFeature.IsSpecified || instance.MechanicalPose.IsSpecified);
+            Matrix4x4? swayed = null;
             if (input.PresentationSeconds is { } seconds && VegetationVisualMotion.Applies(instance))
             {
                 transform = VegetationVisualMotion.Transform(instance, diameter, seconds);
+                if (owner._motionPipeline is not null && (views & frame.MainViews) != 0 && owner._motionSeconds is { } earlier)
+                    swayed = VegetationVisualMotion.Transform(instance, diameter, earlier);
                 if (diameter > 18)
                     for (int view = 0; view < owner._viewCount; view++) if ((views & 1 << view) != 0) Counts[view].AnimatedVegetation++;
             }
-            if (sceneryScale < 1) transform = Matrix4x4.CreateScale(sceneryScale) * transform;
+            if (sceneryScale < 1)
+            {
+                transform = Matrix4x4.CreateScale(sceneryScale) * transform;
+                swayed = swayed is { } plant ? Matrix4x4.CreateScale(sceneryScale) * plant : null;
+            }
             if (instance.Decoration.IsSpecified)
             {
-                transform = owner.DecorationNormalization(instance.Decoration, look.Mesh >= 0 ? owner._passMeshEntries[look.Mesh].Id : default) * transform;
+                Matrix4x4 normalization = owner.DecorationNormalization(instance.Decoration, look.Mesh >= 0 ? owner._passMeshEntries[look.Mesh].Id : default);
+                transform = normalization * transform;
+                if (swayed is { } plant) swayed = normalization * plant;
                 color *= new Vector4(instance.Decoration.Tint, instance.Decoration.Tint, instance.Decoration.Tint, 1);
             }
             bool infrastructure = instance.InfrastructureFeature.IsSpecified;
             if (infrastructure) transform = InfrastructurePresentationCatalog.AdjustWorldTransform(instance.InfrastructureFeature, transform);
 
             float motion = MechanicalDetailWeight(diameter, look.Building ? 150 : 90, owner._lodDiameterScale);
+            _partEntity = (instance.Entity, instance.DebugIdentity, Moving.Count);
+            _partSway = swayed;
             var part = new PartSource
             {
+                Moves = moves || swayed.HasValue && swayed.Value != transform,
                 Root = rootIndex, Views = (byte)views, Foreground = unit || effect,
                 Decal = textured && (decal || instance.WorldFeature.Kind == WorldPresentationKind.Decal),
                 Material = textured ? look.Material : -1, Color = color, Motion = motion, Diameter = diameter,
@@ -390,7 +407,11 @@ public sealed partial class SimpleInstanceRenderer
             if (!known) { group = Groups.Count; Groups.Add(new() { Key = key, Mesh = mesh, Group = -1 }); GrowRanges(); }
             bool skinned = source.SkinDetail >= 0 && mesh >= 0 && owner.MeshOf(mesh).Skin is not null;
             int position = Parts.Count;
-            Parts.Add(new() { Root = source.Root, Group = group, Views = source.Views, Foreground = source.Foreground, Diameter = source.Diameter, SkinDetail = skinned ? source.SkinDetail : -1 });
+            Parts.Add(new() { Root = source.Root, Group = group, Views = source.Views, Foreground = source.Foreground, Diameter = source.Diameter,
+                SkinDetail = skinned ? source.SkinDetail : -1, Moving = source.Moves ? Moving.Count : -1 });
+            if (source.Moves)
+                Moving.Add(new(new(_partEntity.Entity, _partEntity.Identity, mesh >= 0 ? owner._passMeshEntries[mesh].Id : default, geometryPart,
+                    Moving.Count - _partEntity.First), _partSway.HasValue, _partSway ?? default));
             Data.Add(CreateInstanceRenderData(transform, source.Color, source.Material >= 0,
                 source.Material >= 0 ? owner.MaterialOf(source.Material) : default, source.Light));
             if (skinned || source.Foreground) Special.Add(position);

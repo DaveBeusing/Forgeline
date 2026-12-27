@@ -102,6 +102,43 @@ public sealed class D3D12ParticleTests
         Assert.Equal(0,graphics.Diagnostics.Health.PendingRetirementCount);
     }
 
+    // The shifted picture of temporal antialiasing may leave the last column without color and depth.
+    [Fact]
+    public void GroundMarksReachAnOutermostColumnWithoutDepth()
+    {
+        using var platform = new WindowsPlatform();
+        using IWindow window = platform.CreateWindow(new WindowConfiguration("FORGELINE Particle Border", 320, 240));
+        using var graphics = (D3D12GraphicsDevice)GraphicsDeviceFactory.CreateForWindow(window,
+            new() { ForceSoftwareAdapter = true, EnableDebugLayer = false, EnableVSync = false });
+        using var renderer = new GpuParticleRenderer(graphics, 512);
+        Matrix4x4 projection = GraphicsDepth.CreatePerspectiveFieldOfView(MathF.PI / 3, 320f / 240, .25f, 1000);
+        var eye = new Vector3(0, 10, 0);
+        Matrix4x4 view = Matrix4x4.CreateLookAt(eye, Vector3.Zero, -Vector3.UnitZ);
+        float depth = -projection.M33 + projection.M43 / 10;
+        var compiler = new DxcShaderCompiler();
+        var vertex = compiler.Compile("""
+            float4 VSMain(uint id : SV_VertexID) : SV_Position {
+                float2 uv = float2((id<<1)&2,id&2);
+                return float4(uv*float2(2,-2)+float2(-1,1),PLANE_DEPTH,1);
+            }
+            """.Replace("PLANE_DEPTH", depth.ToString("R", System.Globalization.CultureInfo.InvariantCulture)),
+            GraphicsShaderStage.Vertex, "VSMain", "ParticleBorderPlane.hlsl");
+        var pixel = compiler.Compile("float4 PSMain(float4 position : SV_Position) : SV_Target0 { clip(319 - position.x); return float4(.6,.6,.6,1); }",
+            GraphicsShaderStage.Pixel, "PSMain", "ParticleBorderPlanePixel.hlsl");
+        using var ground = graphics.CreateGraphicsPipeline(new(vertex, pixel) { DepthEnabled = true, CullMode = GraphicsCullMode.None });
+        byte[] Capture(bool marked) => graphics.CaptureFrame(new GraphicsColor(.6f, .6f, .6f, 1), context =>
+        {
+            context.SetPipeline(ground); context.Draw(3);
+            GraphicsParticle[] marks = marked ? [new(new(0, 0, 0, 0), new(0, 1, 0, 1), new(.05f, .05f, .05f, 1), new(16, 0, 10, 0))] : [];
+            renderer.Render(context, marks, view * projection, Vector3.UnitX, -Vector3.UnitZ, -projection.M33, projection.M43, 1, false, false, eye);
+            context.BeginPass(GraphicsFramePass.Overlay);
+        });
+        byte[] clean = Capture(false), marked = Capture(true);
+        int Darkening(int column) => Enumerable.Range(0, 240).Sum(row => clean[(row * 320 + column) * 4] - marked[(row * 320 + column) * 4]);
+        Assert.True(Darkening(318) > 240 * 20);
+        Assert.InRange(Darkening(319), Darkening(318) * .9, Darkening(318) * 1.1);
+    }
+
     [Fact]
     public void PipelineBudgetAndParticleCapacityRejectInvalidPaths()
     {

@@ -20,7 +20,7 @@ public sealed class GraphicsSettingsTests
         {
             var store = new ClientSettingsStore(root);
             var graphics = new RenderQualitySettings { Quality = quality, ResolutionScale = .75f,
-                Antialiasing = SpatialAntialiasing.Disabled, Shadows = DirectionalShadowQuality.Low,
+                Antialiasing = AntialiasingMode.Disabled, Shadows = DirectionalShadowQuality.Low,
                 Textures = TextureDetailQuality.Half, SurfaceDetail = false, VegetationMotion = false,
                 Atmosphere = AtmosphereQuality.Distance, Particles = ParticleQuality.Low, ObjectDetail = RenderQuality.High,
                 AmbientOcclusion = AmbientOcclusionQuality.High };
