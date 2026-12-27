@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using ForgeLine.Assets;
 using ForgeLine.Core;
 using ForgeLine.Graphics;
+using ForgeLine.Presentation.RenderSubmission;
 
 namespace ForgeLine.Presentation;
 
@@ -16,7 +17,6 @@ public sealed partial class SimpleInstanceRenderer
     // Where every moving piece was drawn last. A piece keeps its number as long as its object looks the same.
     private ShownPart[] _shownParts = [];
     private long _motionPicture = 1;
-    private readonly List<(InstanceBatch Batch, MotionInstance Instance, uint Place)> _motionFound = [];
     private readonly List<MotionInstance> _motionInstances = [];
     private readonly List<uint> _motionPlaces = [];
     private readonly List<(InstanceBatch Batch, int First, int Count)> _motionDraws = [];
@@ -41,53 +41,43 @@ public sealed partial class SimpleInstanceRenderer
 
     private void CollectMotion()
     {
-        _motionInstances.Clear(); _motionDraws.Clear(); _motionFound.Clear();
+        _motionInstances.Clear(); _motionDraws.Clear(); _motionPlaces.Clear();
         MotionInstances = 0;
         int main = -1;
         for (int view = 0; view < _viewCount; view++) if (_views[view].IsMain) { main = view; break; }
         if (main < 0 || _motionPipeline is null) return;
         if (_shownParts.Length < _tables.PartCapacity) Array.Resize(ref _shownParts, _tables.PartCapacity);
-        for (int index = 0; index < _activeBatchCount; index++) _batches[index].MotionCount = 0;
-
-        // Most batches know only how many parts each block brings, so the blocks are asked for the parts.
-        Span<PartGroup> groups = CollectionsMarshal.AsSpan(_partGroups);
-        for (int i = 0; i < _activeBlocks; i++)
+        ListMotionParts();
+        for (int index = 0; index < _activeBatchCount; index++)
         {
-            SelectionBlock block = _blocks[i];
+            InstanceBatch batch = _batches[index];
+            int first = _motionInstances.Count;
+            foreach (PartAddress address in batch.MotionParts.Items) AddMotion(batch, _blocks[address.Block], address.Index);
+            if (_motionInstances.Count > first) _motionDraws.Add((batch, first, _motionInstances.Count - first));
+        }
+    }
+
+    private void ListMotionParts()
+    {
+        for (int index = 0; index < _activeBatchCount; index++) _batches[index].MotionParts.Clear();
+        ReadOnlySpan<PartGroup> groups = CollectionsMarshal.AsSpan(_partGroups);
+        for (int blockIndex = 0; blockIndex < _activeBlocks; blockIndex++)
+        {
+            SelectionBlock block = _blocks[blockIndex];
             if (block.Moving.Count == 0) continue;
-            ReadOnlySpan<BlockGroup> members = CollectionsMarshal.AsSpan(block.Groups);
             ReadOnlySpan<SelectedPart> parts = block.Parts.Items;
             for (int index = 0; index < parts.Length; index++)
             {
                 ref readonly SelectedPart part = ref parts[index];
-                if (part.Moving < 0 || part.SkinDetail >= 0 || (part.Views & 1 << main) == 0) continue;
-                ref PartGroup group = ref groups[members[part.Group].Group];
-                AddMotion(part.Foreground && group.ForegroundBatch is { } foreground && !block.IsDecal(part.Group) ? foreground : group.Batch, block, index);
+                if (part.Moving < 0 || part.SkinDetail >= 0 || (part.Views & 1 << _gatherView) == 0) continue;
+                ref readonly PartGroup group = ref groups[block.Groups[part.Group].Group];
+                InstanceBatch? batch = _gatherForeground && part.Foreground && !block.IsDecal(part.Group) ? group.ForegroundBatch : group.Batch;
+                if (batch is { Planned: > 0 }) batch.MotionParts.Add(new(blockIndex, index, part.Root));
             }
         }
-        // Posed soldiers are named one by one.
         for (int index = 0; index < _activeBatchCount; index++)
-            foreach (PartAddress part in _batches[index].Parts.Items)
-                if (PartAt(part).Moving >= 0) AddMotion(_batches[index], _blocks[part.Block], part.Index);
-
-        // Pieces of one batch stand together, in the order in which they were found.
-        CollectionsMarshal.SetCount(_motionInstances, _motionFound.Count);
-        CollectionsMarshal.SetCount(_motionPlaces, _motionFound.Count);
-        Span<MotionInstance> sorted = CollectionsMarshal.AsSpan(_motionInstances);
-        Span<uint> places = CollectionsMarshal.AsSpan(_motionPlaces);
-        int first = 0;
-        for (int index = 0; index < _activeBatchCount; index++)
-        {
-            InstanceBatch batch = _batches[index];
-            if (batch.MotionCount == 0) continue;
-            _motionDraws.Add((batch, first, batch.MotionCount));
-            batch.NextTarget = first; first += batch.MotionCount;
-        }
-        foreach ((InstanceBatch batch, MotionInstance instance, uint place) in _motionFound)
-        {
-            places[batch.NextTarget] = place;
-            sorted[batch.NextTarget++] = instance;
-        }
+            foreach (PartAddress address in _batches[index].Parts.Items)
+                if (_blocks[address.Block].Parts[address.Index].Moving >= 0) _batches[index].MotionParts.Add(address);
     }
 
     /// <summary>The graphics card still knows where this picture and the one before have drawn the parts.</summary>
@@ -100,18 +90,20 @@ public sealed partial class SimpleInstanceRenderer
         Matrix4x4 world = block.Data[index].World;
         int place = block.Places[index];
         ref ShownPart shown = ref _shownParts[place];
-        // A change of the detail level brings other meshes, and those start without a past.
-        bool known = shown.Picture == _motionPicture - 1 && shown.Mesh == moving.Mesh && shown.Part == moving.Part;
+        ref readonly PreparedRoot root = ref _preparedRoots.Get(_selectionInput.World, block.Parts[index].Root);
+        // A freed place may already belong to another object, including a reused entity generation.
+        bool known = shown.Picture == _motionPicture - 1 && shown.Entity == root.Instance.Entity && shown.Identity == root.Instance.DebugIdentity &&
+            shown.Mesh == moving.Mesh && shown.Part == moving.Part;
         Matrix4x4 earlier = shown.World;
-        shown = new() { Picture = _motionPicture, Mesh = moving.Mesh, Part = moving.Part, World = world };
+        shown = new() { Picture = _motionPicture, Entity = root.Instance.Entity, Identity = root.Instance.DebugIdentity, Mesh = moving.Mesh, Part = moving.Part, World = world };
         if (moving.Swaying && !UsesKeptPlaces)
         {
             // The wind of the last picture is known even if this plant was not in it.
             known = true; earlier = moving.Earlier;
         }
         if (!known || earlier == world) return;
-        _motionFound.Add((batch, new(world, earlier), (uint)place));
-        batch.MotionCount++;
+        _motionInstances.Add(new(world, earlier));
+        _motionPlaces.Add((uint)place);
     }
 
     private void DrawMotion(IGraphicsCommandContext context, in GraphicsMotionCamera camera)
@@ -179,6 +171,8 @@ public sealed partial class SimpleInstanceRenderer
     private struct ShownPart
     {
         internal long Picture;
+        internal EntityId Entity;
+        internal uint Identity;
         internal AssetId Mesh;
         internal int Part;
         internal Matrix4x4 World;

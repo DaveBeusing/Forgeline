@@ -118,7 +118,7 @@ public sealed partial class SimpleInstanceRenderer
             Incomplete = _unresolved = false;
         }
 
-        internal void Release() { Clear(); Parts.Release(); Data.Release(); Records.Release(); Places.Release(); }
+        internal void Release() { Clear(); Parts.Release(); Data.Release(); Records.Release(); Places.Release(); Moving.TrimExcess(); }
 
         private void Visit(in SelectionInput input, int index, int views)
         {
@@ -230,6 +230,8 @@ public sealed partial class SimpleInstanceRenderer
             Matrix4x4? swayed = null;
             if (input.PresentationSeconds is { } seconds && VegetationVisualMotion.Applies(instance))
             {
+                // Remember every shown wind part, including its first and paused pictures, for retained GPU motion.
+                moves |= motionDrawn;
                 transform = VegetationVisualMotion.Transform(instance, diameter, seconds);
                 if (motionDrawn && owner._motionSeconds is { } earlier)
                     swayed = VegetationVisualMotion.Transform(instance, diameter, earlier);
@@ -240,6 +242,7 @@ public sealed partial class SimpleInstanceRenderer
             {
                 Matrix4x4 height = Matrix4x4.CreateScale(1, owner.DecorationSettings.GroundCover.CropHeight(Vector3.Distance(instance.Transform.Position, frame.CameraPosition)), 1);
                 transform = height * transform; place = height * place;
+                if (swayed is { } plant) swayed = height * plant;
             }
             if (sceneryScale < 1)
             {
