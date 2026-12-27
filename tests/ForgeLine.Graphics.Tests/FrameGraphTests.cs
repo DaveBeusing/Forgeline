@@ -139,13 +139,16 @@ public sealed class FrameGraphTests
                 foreach (bool atmosphere in linear ? new[] { false, true } : [false])
                     foreach (bool particles in new[] { false, true })
                         foreach (int shadow in new[] { 0, 1024 })
+                        foreach (bool occlusion in linear ? new[] { false, true } : [false])
                         {
-                            var frame = new GameFrame(Key(linear, scale, atmosphere, particles, shadow));
+                            var frame = new GameFrame(Key(linear, scale, atmosphere, particles, shadow) with { AmbientOcclusion = occlusion });
                             string[] names = Names(frame.Graph);
                             Assert.Equal(Enum.GetNames<GameFramePass>().Where(names.Contains), names);
                             Assert.Equal(shadow > 0, names.Contains(nameof(GameFramePass.Shadows)));
                             Assert.Equal(particles, names.Contains(nameof(GameFramePass.Particles)));
                             Assert.Equal(linear, names.Contains(nameof(GameFramePass.Composition)));
+                            Assert.Equal(occlusion, names.Contains(nameof(GameFramePass.OcclusionSearch)));
+                            Assert.Equal(occlusion, names.Contains(nameof(GameFramePass.OcclusionSmoothing)));
                             Assert.Equal(nameof(GameFramePass.Present), names[^1]);
                         }
     }

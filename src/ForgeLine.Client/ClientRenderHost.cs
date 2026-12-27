@@ -913,7 +913,8 @@ internal sealed partial class ClientRenderHost : IDisposable
                             _referenceFixture?.VisualSeconds ?? (double)(renderStartedAt - visualMotionStartedAt) / Stopwatch.Frequency);
                         ClientWorldPassSequence.Record(context,
                             atmosphere.Enabled ? SceneAtmosphereSettings.CreateView(renderCamera, context.Width, context.Height) : null,
-                            preparedShadow, shadowSettings, ref worldPasses);
+                            preparedShadow, shadowSettings, ref worldPasses,
+                            graphics.AmbientOcclusion.Enabled ? GraphicsAmbientOcclusionView.From(renderCamera.GetMatrices(context.Width, context.Height).Projection, renderCamera.Distance) : null);
                         sightPreviewRenderer.Render(context, renderCamera, current.SightPreview);
                         long debugStartedAt =
                             Stopwatch.GetTimestamp();

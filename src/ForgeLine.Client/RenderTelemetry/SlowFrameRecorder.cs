@@ -62,6 +62,8 @@ internal sealed class SlowFrameRecorder : IDisposable
 
     internal FrameHistory History => _history;
     internal int Records => _records;
+    /// <summary>Ends when all records are written.</summary>
+    internal Task Writing => _writing;
 
     internal void Interrupt() => _history.Interrupt(System.Diagnostics.Stopwatch.GetTimestamp(), _graphics.WorkTotals);
 
@@ -92,18 +94,19 @@ internal sealed class SlowFrameRecorder : IDisposable
         FramePhase longest = _history.FindLongestPhase(number);
         FrameHistoryEntry[] frames = _history.Copy();
         GraphicsMemoryDiagnostics memory = _graphics.SampleMemoryBudget();
+        GraphicsMemoryUse use = _graphics.MemoryUse;
         string path = Path.Combine(_directory, $"slow-frame-{DateTimeOffset.UtcNow:yyyyMMdd-HHmmss-fff}.json");
-        _writing = _writing.ContinueWith(_ => Write(path, number, longest, frames, memory), CancellationToken.None,
+        _writing = _writing.ContinueWith(_ => Write(path, number, longest, frames, memory, use), CancellationToken.None,
             TaskContinuationOptions.None, TaskScheduler.Default);
     }
 
-    private void Write(string path, ulong number, FramePhase longest, FrameHistoryEntry[] frames, GraphicsMemoryDiagnostics memory)
+    private void Write(string path, ulong number, FramePhase longest, FrameHistoryEntry[] frames, GraphicsMemoryDiagnostics memory, GraphicsMemoryUse use)
     {
         try
         {
             Directory.CreateDirectory(_directory);
             using (var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.Read))
-                JsonSerializer.Serialize(stream, Document(number, longest, frames, memory, _threshold), JsonOptions);
+                JsonSerializer.Serialize(stream, Document(number, longest, frames, memory, _threshold, use), JsonOptions);
             string[] files = Directory.GetFiles(_directory, "slow-frame-*.json");
             Array.Sort(files, StringComparer.Ordinal);
             foreach (string old in files.AsSpan(0, Math.Max(0, files.Length - MaximumFiles))) File.Delete(old);
@@ -116,7 +119,7 @@ internal sealed class SlowFrameRecorder : IDisposable
     }
 
     internal static object Document(ulong number, FramePhase longest, FrameHistoryEntry[] frames,
-        GraphicsMemoryDiagnostics memory, double threshold) => new
+        GraphicsMemoryDiagnostics memory, double threshold, GraphicsMemoryUse use = default) => new
     {
         SchemaVersion = 1,
         Kind = "slow-frame",
@@ -125,6 +128,7 @@ internal sealed class SlowFrameRecorder : IDisposable
         SlowFrame = number,
         LongestPhase = longest.ToString(),
         Memory = memory,
+        MemoryUse = use,
         Frames = frames.Select(frame => new
         {
             frame.Number,
