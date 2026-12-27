@@ -44,8 +44,8 @@ def pin_bounds(mesh, lo, hi):
 def write_textures(pictures):
     folder = WORLD / 'textures/forest'
     pictures.write(folder)
-    for name, usage, space, size, mips in (*((season, 'baseColor', 'srgb', 2048, 6) for season in atlas.SEASONS),
-                                           ('normal', 'normal', 'linear', 1024, 5), ('orm', 'orm', 'linear', 512, 4)):
+    for name, usage, space, size, mips in (*((season, 'baseColor', 'srgb', 1024, 5) for season in atlas.SEASONS),
+                                           ('normal', 'normal', 'linear', 512, 4), ('orm', 'orm', 'linear', 512, 4)):
         write_json(folder / f'forest_{name}.asset.json', dict(
             id=TEXTURE + name, type='texture', source=f'forest_{name}.png', textureUsage=usage, textureColorSpace=space,
             textureGenerateMipmaps=True, textureMaxDimension=size, textureFormat='bc7Unorm', textureMaxMipLevels=mips,
