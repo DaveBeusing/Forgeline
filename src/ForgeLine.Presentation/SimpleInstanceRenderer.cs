@@ -105,7 +105,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
             if (_runtimeAssets is not null)
             {
                 _decalPipeline = DecalMaterialPipeline.Create(graphics, appearance);
-                _foliagePipeline = InstanceMaterialPipeline.CreateTexturedPipeline(graphics, appearance, foliage: true);
+                _foliagePipeline = FoliageMaterialPipeline.Create(graphics, appearance);
                 if (graphics.DirectionalShadows.Enabled) _foliageShadowPipeline = DirectionalShadowCasterPipeline.Create(graphics, true, foliage: true);
             }
 

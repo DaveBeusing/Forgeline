@@ -84,11 +84,11 @@ internal static class InstanceMaterialPipeline
     }
 
     internal static IGraphicsPipeline CreateTexturedPipeline(
-        IGraphicsPipelineFactory graphics, WorldEnvironmentSettings environment, bool foliage = false)
+        IGraphicsPipelineFactory graphics, WorldEnvironmentSettings environment)
     {
         GraphicsShaderBytecode vertexShader = PresentationShaders.Vertex("InstanceMaterial.vs.hlsl", "InstanceMaterialVertex.hlsl");
         GraphicsShaderBytecode pixelShader = PresentationShaders.Pixel("InstanceMaterial.ps.hlsl", "InstanceMaterialPixel.hlsl",
-            (foliage ? "#define FOLIAGE 1\n" : "") + environment.ShaderConstants() + PresentationShaders.SceneDefines(graphics));
+            environment.ShaderConstants() + PresentationShaders.SceneDefines(graphics));
 
         return graphics.CreateGraphicsPipeline(
             new GraphicsPipelineDescription(
@@ -181,8 +181,8 @@ internal static class InstanceMaterialPipeline
                     RootConstantCount,
                 PixelTextureCount =
                     4,
-                // Imported glTF surfaces use counterclockwise outward winding. Leaves are visible from both sides.
-                CullMode = foliage ? GraphicsCullMode.None : GraphicsCullMode.Clockwise,
+                // Imported glTF surfaces use counterclockwise outward winding.
+                CullMode = GraphicsCullMode.Clockwise,
                 DepthEnabled =
                     true
             });
