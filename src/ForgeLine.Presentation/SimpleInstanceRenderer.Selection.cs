@@ -133,8 +133,8 @@ public sealed partial class SimpleInstanceRenderer
         if (_clusterCulling)
         {
             _spatialVisibility.Update(world);
-            _spatialVisibility.Query(_viewFrusta.AsSpan(0, _viewCount), world.InstanceCount);
             _cardSelects = CardMaySelect(world) && PrepareCardSelection(input);
+            if (!_cardSelects) _spatialVisibility.Query(_viewFrusta.AsSpan(0, _viewCount), world.InstanceCount);
             for (int view = 0; view < _viewCount; view++)
             {
                 _views[view].Counts.ClusterTests = _spatialVisibility.GroupCount;
