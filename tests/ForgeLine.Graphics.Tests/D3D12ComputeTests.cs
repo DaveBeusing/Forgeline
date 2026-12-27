@@ -69,12 +69,19 @@ public sealed class D3D12ComputeTests : IDisposable
 
     public void Dispose()
     {
-        _graphics.WaitForIdle();
-        Assert.Equal(0, _graphics.Diagnostics.Debug.ErrorCount);
-        Assert.Equal(0, _graphics.Diagnostics.Debug.WarningCount);
-        _graphics.Dispose();
-        _window.Dispose();
-        _platform.Dispose();
+        try
+        {
+            _graphics.WaitForIdle();
+            Assert.Equal(0, _graphics.Diagnostics.Debug.ErrorCount);
+            Assert.Equal(0, _graphics.Diagnostics.Debug.WarningCount);
+        }
+        finally
+        {
+            // Validation belongs to the process. A device that stays behind makes every later test fail as well.
+            _graphics.Dispose();
+            _window.Dispose();
+            _platform.Dispose();
+        }
     }
 
     [Fact]
