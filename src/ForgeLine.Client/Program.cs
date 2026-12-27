@@ -63,8 +63,13 @@ internal static class Program
             return RunReferenceHostFixture(args[1]);
         if (args.Length == 2 && args[0] == "--reference-capture-request")
             return RunReferenceCapture(args[1]);
+        if (args.Length == 2 && args[0] == "--battle-theatre-live-request")
+            return RunBattleTheatreLive(args[1]);
         return ClientBootstrap.Run(args, processEntryTimestamp);
     }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static int RunBattleTheatreLive(string requestPath) => BattleTheatreLiveRun.Run(requestPath);
 
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static int RunNavigationDiagnosticsCapture(string output, string runtimeRoot) => NavigationDiagnosticsCapture.Run(output, runtimeRoot);
