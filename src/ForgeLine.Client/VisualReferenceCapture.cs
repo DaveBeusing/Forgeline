@@ -715,6 +715,9 @@ internal static class VisualReferenceCapture
                         ReferenceCaptureImage.WritePng(Path.Combine(request.OutputRoot, image), display.Width, display.Height, rgba);
                     if (uiScenario != UiReferenceScenario.World)
                         UiReferenceStates.ConfirmDistinct(uiPixelHashes, FormattableString.Invariant($"{display.Width}x{display.Height}-{quality}-{rasterDpi}-{uiScale:0.00}-"), uiScenario, rgba);
+                    UnitContrast[] unitContrast = fixture.MeasureUnitContrast(rgba, camera, display.Width, display.Height);
+                    foreach (UnitContrast contrast in unitContrast)
+                        Console.WriteLine(FormattableString.Invariant($"[reference:contrast] {key} {contrast.Ground} units={contrast.Units} lightness={contrast.Lightness:F1} color={contrast.Color:F1} weakest={contrast.WeakestColor:F1}"));
                     var motionImages = new List<object>();
                     if (uiScenario == UiReferenceScenario.World && display.Width == RtsVisualReference.Width && quality == RenderQuality.Medium && zoom == RtsReferenceZoom.NormalGameplay)
                     {
@@ -779,6 +782,7 @@ internal static class VisualReferenceCapture
                         materialReference = materialReference is null ? null : MaterialReferenceRenderer.Materials,
                         hudVertices = hud.LastRenderedVertexCount, graphics = measured, repeatPixelsEqual, request.RepeatCaptures, repeatFailures,
                         worldInputInspectorVersion=request.CaptureStageDiagnostics ? 1 : (int?)null,captureInputs = captureInputs.ToArray(),
+                        unitContrast = unitContrast.Length > 0 ? unitContrast : null,
                         motionImages, motionMethod = "Eight adjacent camera poses, no timing claim; readback stalls prevent judder acceptance.", visualReview = "pending" });
                     WriteManifest("in-progress", null);
                     }
