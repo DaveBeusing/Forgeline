@@ -82,6 +82,17 @@ float HazeOpticalDepth(float3 camera,float3 position,float startDistance) {
     return HazeDensity*(rayLength-startDistance)*integral;
 }
 #endif
+// Contrast around middle grey, saturation, and one tint each for dark and bright places.
+float3 ApplyLook(float3 value, float4 shadowLook, float4 highlightLook) {
+    if(all(shadowLook==1) && all(highlightLook==1)) return value;
+    value=max(value,0)/0.18;
+    // Bright places get a third of the contrast, or pale ground would burn out.
+    value=0.18*pow(min(value,1),shadowLook.w)*pow(max(value,1),lerp(1,shadowLook.w,0.33));
+    float luma=Luma(value);
+    value=max(0,lerp(luma.xxx,value,highlightLook.w));
+    // The square root spreads the blend evenly over what the eye sees as dark and bright.
+    return value*lerp(shadowLook.rgb,highlightLook.rgb,smoothstep(0,1,sqrt(saturate(luma))));
+}
 float3 DisplayLinear(float4 scene, int2 pixel, Output input, uint2 dimensions) {
     // Authored output-space clear/debug pixels bypass fog, grade and tone mapping.
     if(Authored(scene.a)) return Decode(scene.rgb);
@@ -117,6 +128,7 @@ float3 DisplayLinear(float4 scene, int2 pixel, Output input, uint2 dimensions) {
     if(input.Settings.y>=0.5)
         value=saturate((value*(2.51*value+0.03))/(value*(2.43*value+0.59)+0.14));
     else value=saturate(value);
+    value=saturate(ApplyLook(value,input.ShadowLook,input.HighlightLook));
     value=saturate(lerp(Luma(value).xxx,value,input.Grade.w));
     return saturate((value-0.18)*input.Grade.z+0.18);
 }

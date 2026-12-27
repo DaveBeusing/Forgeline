@@ -11,9 +11,11 @@ public sealed class MatchDaylightPresetTests
     private static readonly SceneLightingSettings Day = SceneLightingSettings.Default;
 
     [Fact]
-    public void ClearDayIsExactlyTheCurrentDefault()
+    public void ClearDayKeepsTheLightAndOnlyAddsItsMood()
     {
-        Assert.Equal(Day, MatchDaylightPresets.Lighting(MatchDaylight.ClearDay, Day));
+        SceneLightingSettings day = MatchDaylightPresets.Lighting(MatchDaylight.ClearDay, Day);
+        Assert.Equal(Day, day with { UnitLight = 0, Look = GraphicsColorLook.Neutral });
+        Assert.NotEqual(GraphicsColorLook.Neutral, day.Look);
         Assert.Equal(SceneAtmosphereSettings.Default, MatchDaylightPresets.Atmosphere(MatchDaylight.ClearDay, SceneAtmosphereSettings.Default));
         Assert.Equal(GraphicsAtmosphereSettings.Default, MatchDaylightPresets.Atmosphere(MatchDaylight.ClearDay, GraphicsAtmosphereSettings.Default));
         Assert.Equal(Vector3.One, MatchDaylightPresets.CloudLight(Day));
@@ -31,6 +33,7 @@ public sealed class MatchDaylightPresetTests
         // High enough for bounded shadows on slopes.
         Assert.True(Vector3.Normalize(lighting.DirectionToLight).Y > .34f);
         Assert.Equal(lighting.Exposure * 1.5f, MatchDaylightPresets.Lighting(daylight, Day with { Exposure = Day.Exposure * 1.5f }).Exposure, 4);
+        Assert.InRange(MatchDaylightPresets.Lighting(daylight, Day with { Exposure = 4 }).Exposure, .25f, 4);
         // Quality decides whether haze runs at all; a preset only changes its color and density.
         SceneAtmosphereSettings haze = MatchDaylightPresets.Atmosphere(daylight, SceneAtmosphereSettings.Default with { Quality = AtmosphereQuality.Height });
         haze.Validate();
@@ -39,11 +42,11 @@ public sealed class MatchDaylightPresetTests
     }
 
     [Fact]
-    public void OnlyNightGivesUnitsExtraLight()
+    public void EveryTimeOfDayGivesUnitsALittleLightAndNightTheMost()
     {
         float[] units = Enum.GetValues<MatchDaylight>().Select(x => MatchDaylightPresets.Lighting(x, Day).UnitLight).ToArray();
-        Assert.InRange(units[(int)MatchDaylight.Night], .03f, .12f);
-        Assert.All(new[] { MatchDaylight.ClearDay, MatchDaylight.Overcast, MatchDaylight.Dusk }, x => Assert.Equal(0, units[(int)x]));
+        Assert.All(units, static light => Assert.InRange(light, .02f, .12f));
+        Assert.Equal(units.Max(), units[(int)MatchDaylight.Night]);
     }
 
     [Fact]
@@ -51,6 +54,12 @@ public sealed class MatchDaylightPresetTests
     {
         float[] cloud = Enum.GetValues<MatchDaylight>().Select(x => MatchDaylightPresets.CloudLight(MatchDaylightPresets.Lighting(x, Day)).Y).ToArray();
         Assert.True(cloud[(int)MatchDaylight.Night] < cloud[(int)MatchDaylight.Dusk] && cloud[(int)MatchDaylight.Dusk] < cloud[(int)MatchDaylight.ClearDay]);
+        // What a fire adds to the picture stays the same, however much a preset raises the exposure.
+        foreach (MatchDaylight daylight in Enum.GetValues<MatchDaylight>())
+        {
+            SceneLightingSettings lighting = MatchDaylightPresets.Lighting(daylight, Day);
+            Assert.Equal(Day.Exposure, lighting.Exposure * LocalLightSubmission.ExposureShare(lighting), 3);
+        }
         float[] lamps = Enum.GetValues<MatchDaylight>().Select(x => LocalLightSubmission.LampStrength(MatchDaylightPresets.Lighting(x, Day))).ToArray();
         Assert.Equal(0, lamps[(int)MatchDaylight.ClearDay]);
         Assert.Equal(0, lamps[(int)MatchDaylight.Overcast]);

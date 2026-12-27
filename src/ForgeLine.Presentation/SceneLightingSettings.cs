@@ -1,4 +1,5 @@
 using System.Numerics;
+using ForgeLine.Graphics;
 
 namespace ForgeLine.Presentation;
 
@@ -23,6 +24,9 @@ public readonly record struct SceneLightingSettings(
     /// <summary>Extra sky light on units only, so that dark vehicles stand out from dark ground at night.</summary>
     public float UnitLight { get; init; }
 
+    /// <summary>Color mood of the finished picture. Only linear scenes can show it.</summary>
+    public GraphicsColorLook Look { get; init; } = GraphicsColorLook.Neutral;
+
     public static SceneLightingSettings Default =>
         new(
             Vector3.Normalize(
@@ -46,6 +50,9 @@ public readonly record struct SceneLightingSettings(
 
     public void Validate()
     {
+        ValidateNonNegative(UnitLight, nameof(UnitLight));
+        Look.Validate();
+
         if (!IsFinite(
                 DirectionToLight) ||
             DirectionToLight.LengthSquared() <

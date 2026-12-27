@@ -18,6 +18,7 @@ public readonly record struct RenderQualitySettings
     public RenderQuality? ObjectDetail { get; init; }
     public bool? SurfaceDetail { get; init; }
     public bool? VegetationMotion { get; init; }
+    public bool? UnitBrightening { get; init; }
     public AtmosphereQuality? Atmosphere { get; init; }
     public ParticleQuality? Particles { get; init; }
     public bool? LocalLights { get; init; }
@@ -127,6 +128,7 @@ public readonly record struct RenderQualitySettings
                 ResolutionScale = linear ? input.ResolutionScale ?? 1 : 1,
                 Textures = linear ? textures : TextureDetailQuality.Quarter,
                 VegetationMotion = !limited || selected != RenderQuality.Low ? input.VegetationMotion ?? selected != RenderQuality.Low : false,
+                UnitBrightening = input.UnitBrightening ?? true,
                 RequestedSettings = input,
                 Environment = limited && selected == RenderQuality.Low ? input.Environment with { CloudCover = 0, Wetness = 0 } : input.Environment,
                 Vegetation = input.Vegetation, TerrainResidency = input.TerrainResidency
@@ -152,6 +154,7 @@ public readonly record struct RenderQualityProfile(RenderQuality Requested, Rend
     public float ResolutionScale { get; init; } = 1;
     public TextureDetailQuality Textures { get; init; } = TextureDetailQuality.Full;
     public bool VegetationMotion { get; init; } = true;
+    public bool UnitBrightening { get; init; } = true;
     public RenderQualitySettings RequestedSettings { get; init; }
     public WorldEnvironmentSettings Environment { get; init; } = new();
     public VegetationRenderSettings Vegetation { get; init; } = new();

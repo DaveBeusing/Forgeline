@@ -127,6 +127,16 @@ public sealed class PostProcessingTests
         int background=(100*320+20)*4;
         Assert.True(graded[background]>graded[background+2]);
         Assert.Equal(aa.AsSpan(240*4,80*4).ToArray(),graded.AsSpan(240*4,80*4).ToArray());
+        graphics.ConfigurePostProcessing(high with { Look=new() { Contrast=2, Saturation=.5f, ShadowTint=new(.9f,1,1.2f) } });
+        byte[] look=Capture();
+        // Dark ground gets darker and bluer, a white line stays white, and the interface keeps its colors.
+        Assert.True(look[background+1]<aa[background+1]);
+        Assert.True(look[background+2]*(int)aa[background]>=look[background]*(int)aa[background+2]);
+        Assert.InRange(look[thin],aa[thin]-6,255);
+        Assert.Equal(aa.AsSpan(240*4,80*4).ToArray(),look.AsSpan(240*4,80*4).ToArray());
+        graphics.ConfigurePostProcessing(high);
+        Assert.Equal(aa,Capture());
+        Assert.Throws<ArgumentOutOfRangeException>(()=>graphics.ConfigurePostProcessing(high with { Look=new() { Contrast=9 } }));
         GraphicsPostProcessingDiagnostics diagnostics=graphics.Diagnostics.PostProcessing!.Value;
         Assert.Equal(5,diagnostics.MaximumSceneSamples);
         Assert.Equal(0,diagnostics.HistoryTargets);

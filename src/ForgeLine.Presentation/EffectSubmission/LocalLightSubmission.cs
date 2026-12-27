@@ -21,7 +21,7 @@ internal sealed class LocalLightSubmission
     private static readonly Vector3 Lamp = new(1, .74f, .42f);
     private static readonly Vector3 Arc = new(.5f, .72f, 1);
     private readonly int _capacity;
-    private readonly float _lampStrength;
+    private readonly float _lampStrength, _exposureShare;
     private readonly GraphicsLocalLight[] _lights = new GraphicsLocalLight[CandidateCapacity];
     private readonly float[] _scores = new float[CandidateCapacity];
     private readonly byte[] _cellCounts = new byte[GraphicsLocalLightSettings.GridSize * GraphicsLocalLightSettings.GridSize];
@@ -34,6 +34,7 @@ internal sealed class LocalLightSubmission
         lighting.Validate();
         _capacity = settings.Capacity;
         _lampStrength = LampStrength(lighting);
+        _exposureShare = ExposureShare(lighting);
     }
 
     internal GraphicsLocalLightFrame Frame { get; } = new();
@@ -48,6 +49,12 @@ internal sealed class LocalLightSubmission
             Luminance(lighting.AmbientColor) * lighting.AmbientIntensity;
         return 1 - Smooth(.28f, .7f, light);
     }
+
+    /// <summary>
+    /// Fires and lamps have the same strength at any time of day. Dark presets raise the exposure, which would make
+    /// everything around a fire burn out.
+    /// </summary>
+    internal static float ExposureShare(in SceneLightingSettings lighting) => MathF.Min(1, SceneLightingSettings.Default.Exposure / lighting.Exposure);
 
     internal void Prepare(RenderWorld world, RtsCamera camera, int width, int height, float alpha, double visualSeconds, bool steady)
     {
@@ -124,7 +131,7 @@ internal sealed class LocalLightSubmission
             for (int x = minimum.X; x <= maximum.X; x++)
                 if (Frame.Touches(_lights[i], x, z)) limit = MathF.Max(limit, _cellCutoffs[z * GraphicsLocalLightSettings.GridSize + x]);
             float weight = limit <= 0 ? 1 : Math.Clamp((-_scores[i] / limit - 1) / FadeBand, 0, 1);
-            if (weight > 0) Frame.Add(_lights[i] with { Color = _lights[i].Color * weight });
+            if (weight > 0) Frame.Add(_lights[i] with { Color = _lights[i].Color * (weight * _exposureShare) });
         }
     }
 

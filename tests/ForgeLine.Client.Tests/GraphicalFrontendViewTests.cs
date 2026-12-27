@@ -70,7 +70,7 @@ public sealed class GraphicalFrontendViewTests
         var interaction = new SettingsInteractionModel { VisibleCapacity = 3 };
         interaction.Focus(FrontendSettingsField.Particles);
         var view = FrontendPresentationAdapter.Settings(model,interaction);
-        Assert.Equal(14,view.TotalDetailRows);Assert.Equal(11,view.DetailRowOffset);
+        Assert.Equal(15,view.TotalDetailRows);Assert.Equal(11,view.DetailRowOffset);
         Assert.Equal(3,view.DetailLines.Count);Assert.True(view.DetailLines[^1].IsFocused);
     }
     [Fact]

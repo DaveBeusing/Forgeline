@@ -121,6 +121,14 @@ float4 PSMain(PixelInput input) : SV_Target0
         saturate(
             orm.b *
             input.Material0.w);
+    // Extra sky light that sets units apart from the ground, strongest along their upper outline.
+    // Slightly warm, because the sky at dusk and night colors the ground blue.
+    // Zero for everything else, and for all when the player turns it off.
+    float rim = 1.0f - saturate(dot(worldNormal, PbrNormalize(input.WorldView, worldNormal)));
+    float3 unitLight =
+        input.Material1.w * dot(input.SceneAmbientExposure.rgb, float3(0.2126f, 0.7152f, 0.0722f)) * float3(1.15f, 1.0f, 0.75f) *
+        (0.2f * (0.25f + baseColor.rgb) * (0.35f + 0.65f * saturate(worldNormal.y)) +
+            3.0f * rim * rim * rim * saturate(worldNormal.y + 0.5f));
     float3 color =
         ApplySceneLighting(
             baseColor.rgb *
@@ -132,9 +140,7 @@ float4 PSMain(PixelInput input) : SV_Target0
             metallic,
             emissive *
             input.Material1.x +
-            // Sky light for units at night; zero for everything else and in daylight.
-            input.Material1.w * input.SceneAmbientExposure.rgb *
-            (0.25f + baseColor.rgb) * (0.35f + 0.65f * saturate(worldNormal.y)),
+            unitLight,
             input.SceneLight,
             input.SceneDirectionalAmbient,
             input.SceneAmbientExposure,

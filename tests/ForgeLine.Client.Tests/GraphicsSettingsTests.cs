@@ -1,3 +1,4 @@
+using System.Globalization;
 using ForgeLine.Graphics;
 using ForgeLine.Platform;
 using ForgeLine.Presentation;
@@ -9,37 +10,50 @@ namespace ForgeLine.Client.Tests;
 public sealed class GraphicsSettingsTests
 {
     [Theory]
-    [InlineData(RenderQuality.Low)]
-    [InlineData(RenderQuality.Medium)]
-    [InlineData(RenderQuality.High)]
-    [InlineData(RenderQuality.Ultra)]
-    public void EveryPresetAndFeatureChoiceRoundTrips(RenderQuality quality)
+    [InlineData(RenderQuality.Low, "en-US")]
+    [InlineData(RenderQuality.Medium, "en-US")]
+    [InlineData(RenderQuality.High, "en-US")]
+    [InlineData(RenderQuality.Ultra, "en-US")]
+    [InlineData(RenderQuality.Low, "de-DE")]
+    [InlineData(RenderQuality.Medium, "de-DE")]
+    [InlineData(RenderQuality.High, "de-DE")]
+    [InlineData(RenderQuality.Ultra, "de-DE")]
+    public void EveryPresetAndFeatureChoiceRoundTrips(RenderQuality quality, string culture)
     {
+        CultureInfo previousCulture = CultureInfo.CurrentUICulture;
         string root = Path.Combine(Path.GetTempPath(), "forgeline-settings-" + Guid.NewGuid().ToString("N"));
         try
         {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
             var store = new ClientSettingsStore(root);
             var graphics = new RenderQualitySettings { Quality = quality, ResolutionScale = .75f,
                 Antialiasing = AntialiasingMode.Disabled, Shadows = DirectionalShadowQuality.Low,
                 Textures = TextureDetailQuality.Half, SurfaceDetail = false, VegetationMotion = false,
                 Atmosphere = AtmosphereQuality.Distance, Particles = ParticleQuality.Low, ObjectDetail = RenderQuality.High,
-                AmbientOcclusion = AmbientOcclusionQuality.High };
+                AmbientOcclusion = AmbientOcclusionQuality.High, UnitBrightening = false };
             store.Save(new() { RenderQuality = graphics, SceneExposure = 1.3f });
             var adapter = new ClientSettingsFrontendAdapter(new ClientSettingsStore(root));
             var model = adapter.Load();
             Assert.Equal(graphics, model.GraphicsSettings);
             var editor = new SettingsInteractionModel();
             editor.Focus(FrontendSettingsField.ResolutionScale);
-            Assert.Contains(FrontendPresentationAdapter.Settings(model, editor).DetailLines!, row => row.Label == "WORLD RESOLUTION" && row.Value == "75%");
+            Assert.Contains(FrontendPresentationAdapter.Settings(model, editor).DetailLines!, row => row.Label == GraphicsSettingsText.Get("ResolutionScale") && row.Value == "75%");
+            editor.Focus(FrontendSettingsField.UnitBrightening);
+            Assert.Contains(FrontendPresentationAdapter.Settings(model, editor).DetailLines!, row => row.Label == GraphicsSettingsText.Get("UnitBrightening") && row.IsFocused);
             model.SetRenderQuality((FrontendRenderQuality)quality);
             var saved = adapter.Apply(model);
             Assert.Null(saved.RenderQuality.ResolutionScale);
             Assert.Null(saved.RenderQuality.Textures);
             Assert.Null(saved.RenderQuality.AmbientOcclusion);
+            Assert.Null(saved.RenderQuality.UnitBrightening);
             Assert.Equal(quality, new ClientSettingsStore(root).Load().Settings.RenderQuality.Quality);
             Assert.Equal(1.3f, saved.SceneExposure);
         }
-        finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
+        finally
+        {
+            CultureInfo.CurrentUICulture = previousCulture;
+            if (Directory.Exists(root)) Directory.Delete(root, true);
+        }
     }
 
     [Fact]
@@ -103,12 +117,13 @@ public sealed class GraphicsSettingsTests
         var saved = new RenderQualitySettings();
         var options = new Dictionary<string, string> { ["FORGELINE_RENDER_QUALITY"] = "Ultra",
             ["FORGELINE_RENDER_SCALE"] = "0.5", ["FORGELINE_SHADOW_QUALITY"] = "High", ["FORGELINE_TEXTURE_QUALITY"] = "Half",
-            ["FORGELINE_AMBIENT_OCCLUSION"] = "High" };
+            ["FORGELINE_AMBIENT_OCCLUSION"] = "High", ["FORGELINE_UNIT_BRIGHTENING"] = "false" };
         var requested = ClientGraphicsOverrides.Read(saved, key => options.GetValueOrDefault(key));
         Assert.Equal(RenderQuality.Ultra, requested.Quality);
         Assert.Equal(.5f, requested.ResolutionScale);
         Assert.Equal(DirectionalShadowQuality.High, requested.Shadows);
         Assert.Equal(AmbientOcclusionQuality.High, requested.AmbientOcclusion);
+        Assert.False(requested.UnitBrightening);
         Assert.Equal(RenderQuality.Low, requested.Resolve(true, true, 640, 360, 3).Active);
         Assert.Equal(RenderQuality.Medium, saved.Quality);
         options["FORGELINE_RENDER_SCALE"] = "NaN";
