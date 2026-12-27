@@ -143,8 +143,7 @@ public sealed partial class SimpleInstanceRenderer
         if (_activeBatchCount > maximumDraws) OrderBatchesBySize();
         using var budget = new ShadowRootBudget(snapshot);
         for (int batchIndex = 0; batchIndex < _activeBatchCount; batchIndex++)
-            foreach (PartAddress part in _batches[batchIndex].Parts.Items)
-                budget.IncludePart(part.Root, batchIndex < maximumDraws, PartAt(part).Diameter);
+            foreach (PartAddress part in _batches[batchIndex].Parts.Items) budget.IncludePart(part.Root, batchIndex < maximumDraws, _blocks[part.Block].Parts[part.Index].Diameter);
         int drawnRoots = budget.Select(maximumCasters);
         for (int batchIndex = 0; drawnRoots != _views[view].Counts.BatchedRoots && batchIndex < _activeBatchCount; batchIndex++)
         {
@@ -156,9 +155,7 @@ public sealed partial class SimpleInstanceRenderer
         WorkMetrics = WorkMetrics with { DrawnRoots = drawnRoots };
     }
 
-    private ref readonly SelectedPart PartAt(in PartAddress part) => ref _blocks[part.Block].Parts.Items[part.Index];
-
-    // If there are too many draw calls, the ones with the largest object come first.
+    // Retain master's size priority when a cascade exceeds its draw-call budget.
     private void OrderBatchesBySize()
     {
         Span<InstanceBatch> batches = CollectionsMarshal.AsSpan(_batches)[.._activeBatchCount];
@@ -166,7 +163,8 @@ public sealed partial class SimpleInstanceRenderer
         {
             InstanceBatch batch = batches[index];
             batch.Sequence = index; batch.LargestDiameter = 0;
-            foreach (PartAddress part in batch.Parts.Items) batch.LargestDiameter = Math.Max(batch.LargestDiameter, PartAt(part).Diameter);
+            foreach (PartAddress part in batch.Parts.Items)
+                batch.LargestDiameter = Math.Max(batch.LargestDiameter, _blocks[part.Block].Parts[part.Index].Diameter);
         }
         batches.Sort(static (left, right) =>
             right.LargestDiameter.CompareTo(left.LargestDiameter) is not 0 and int size ? size : left.Sequence.CompareTo(right.Sequence));
@@ -321,7 +319,7 @@ public sealed partial class SimpleInstanceRenderer
         internal InstanceBatchKey Key;
         internal RuntimeMeshBuffers RuntimeMesh;
         internal RuntimeMaterialResources RuntimeMaterial;
-        internal int InstanceOffset, NextTarget, Sequence, MotionCount;
+        internal int InstanceOffset, NextTarget, Sequence;
         internal float LargestDiameter;
         /// <summary>Block and position of the first part.</summary>
         internal long Order;
@@ -329,20 +327,22 @@ public sealed partial class SimpleInstanceRenderer
         internal int Planned;
         /// <summary>Parts that are named one by one: posed soldiers and what a budget has left.</summary>
         internal PooledSubmissionList<PartAddress> Parts { get; } = new();
+        /// <summary>Motion-pass addresses, collected on the render thread after the world draw.</summary>
+        internal PooledSubmissionList<PartAddress> MotionParts { get; } = new();
         /// <summary>Extra copies for silhouettes and outlines. Such a batch has no parts.</summary>
         internal PooledSubmissionList<InstanceRenderData> Copies { get; } = new();
         internal InstanceBatchKind Kind => Key.Kind;
         internal bool UsesRuntimeMesh => Key.UsesRuntimeMesh;
         internal bool UsesRuntimeMaterial => Key.UsesRuntimeMaterial;
         internal int Count => Planned + Parts.Count + Copies.Count;
-        internal int Capacity => Parts.Capacity + Copies.Capacity;
+        internal int Capacity => Parts.Capacity + Copies.Capacity + MotionParts.Capacity;
 
         internal void Reset()
         {
-            Parts.Clear(); Copies.Clear();
+            Parts.Clear(); Copies.Clear(); MotionParts.Clear();
             Key = default; RuntimeMesh = default; RuntimeMaterial = default; InstanceOffset = Planned = 0;
         }
-        internal void Release() { Parts.Release(); Copies.Release(); }
+        internal void Release() { Parts.Release(); Copies.Release(); MotionParts.Release(); }
     }
 
     private static InstanceRenderData CreateInstanceRenderData(in Matrix4x4 world, Vector4 color, int material, float unitLight) =>

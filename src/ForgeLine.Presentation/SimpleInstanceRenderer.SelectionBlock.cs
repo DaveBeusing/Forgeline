@@ -56,6 +56,7 @@ public sealed partial class SimpleInstanceRenderer
         internal int Page;
         internal readonly PooledSubmissionList<SelectedPart> Parts = new();
         internal readonly PooledSubmissionList<InstanceRenderData> Data = new();
+        internal readonly List<MovingPart> Moving = [];
         internal readonly List<BlockGroup> Groups = [];
         internal readonly List<SelectedLod> Lods = [];
         internal readonly List<MissingEntry> Missing = [];
@@ -72,12 +73,9 @@ public sealed partial class SimpleInstanceRenderer
         internal bool Incomplete;
         private readonly Dictionary<PartGroupKey, int> _groupLookup = [];
         private SelectionScratch _scratch = null!;
-        /// <summary>Parts that can move by themselves, for the motion of the picture.</summary>
-        internal readonly List<MovingPart> Moving = [];
-        // The object whose parts are being added, and how a plant stood in the last picture.
+        private bool _unresolved;
         private (EntityId Entity, uint Identity, int First) _partEntity;
         private Matrix4x4? _partSway;
-        private bool _unresolved;
 
         internal int RangeIndex(int group, int view, bool foreground) => (group * owner._viewCount + view) * 2 + (foreground ? 1 : 0);
 
@@ -105,12 +103,12 @@ public sealed partial class SimpleInstanceRenderer
 
         internal void Clear()
         {
-            Parts.Clear(); Data.Clear(); Groups.Clear(); Lods.Clear(); Missing.Clear(); Special.Clear(); Moving.Clear(); _groupLookup.Clear();
+            Parts.Clear(); Data.Clear(); Moving.Clear(); Groups.Clear(); Lods.Clear(); Missing.Clear(); Special.Clear(); _groupLookup.Clear();
             Array.Clear(Counts);
             Incomplete = _unresolved = false;
         }
 
-        internal void Release() { Clear(); Parts.Release(); Data.Release(); }
+        internal void Release() { Clear(); Parts.Release(); Data.Release(); Moving.TrimExcess(); }
 
         private void Visit(in SelectionInput input, int index, int views)
         {
@@ -206,20 +204,24 @@ public sealed partial class SimpleInstanceRenderer
             Vector4 color = ResolveColor(instance, look.Material >= 0 ? owner.MaterialOf(look.Material).BaseColorFactor : null);
             if (decal) color.W *= Math.Clamp(instance.DecalFeature.Opacity, 0, .65f);
             Matrix4x4 transform = baseTransform;
-            bool motionDrawn = owner._motionPipeline is not null && (views & frame.MainViews) != 0;
-            bool moves = motionDrawn && !decal && instance.Entity.IsValid &&
+            bool moves = owner._motionPipeline is not null && (views & frame.MainViews) != 0 && !decal && instance.Entity.IsValid &&
                 (unit || effect || instance.BuildingFeature.IsSpecified || instance.MechanicalPose.IsSpecified);
             Matrix4x4? swayed = null;
             if (input.PresentationSeconds is { } seconds && VegetationVisualMotion.Applies(instance))
             {
                 transform = VegetationVisualMotion.Transform(instance, diameter, seconds);
-                if (motionDrawn && owner._motionSeconds is { } earlier)
+                if (owner._motionPipeline is not null && (views & frame.MainViews) != 0 && owner._motionSeconds is { } earlier)
                     swayed = VegetationVisualMotion.Transform(instance, diameter, earlier);
                 if (diameter > 18)
                     for (int view = 0; view < owner._viewCount; view++) if ((views & 1 << view) != 0) Counts[view].AnimatedVegetation++;
             }
             if (instance.Decoration.IsCrop)
-                transform = Matrix4x4.CreateScale(1, owner.DecorationSettings.GroundCover.CropHeight(Vector3.Distance(instance.Transform.Position, frame.CameraPosition)), 1) * transform;
+            {
+                Matrix4x4 crop = Matrix4x4.CreateScale(1,
+                    owner.DecorationSettings.GroundCover.CropHeight(Vector3.Distance(instance.Transform.Position, frame.CameraPosition)), 1);
+                transform = crop * transform;
+                if (swayed is { } plant) swayed = crop * plant;
+            }
             if (sceneryScale < 1)
             {
                 transform = Matrix4x4.CreateScale(sceneryScale) * transform;
