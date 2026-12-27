@@ -20,9 +20,9 @@ public sealed class UploadArenaLimitsTests
         Assert.Throws<ArgumentOutOfRangeException>(() => UploadArenaLimits.Capacity(0));
         Assert.Throws<ArgumentOutOfRangeException>(() => UploadArenaLimits.Capacity(UploadArenaLimits.MaximumTransferBytes + 1));
         Assert.Throws<OverflowException>(() => UploadArenaLimits.Align(ulong.MaxValue));
-        Assert.True(UploadArenaLimits.CanAppend(512, 1024, 512, 31));
+        Assert.True(UploadArenaLimits.CanAppend(512, 1024, 512, UploadArenaLimits.MaximumTransfersPerBatch - 1));
         Assert.False(UploadArenaLimits.CanAppend(513, 1024, 1, 0));
-        Assert.False(UploadArenaLimits.CanAppend(0, 1024, 1, 32));
+        Assert.False(UploadArenaLimits.CanAppend(0, 1024, 1, UploadArenaLimits.MaximumTransfersPerBatch));
         Assert.False(UploadArenaLimits.CanAppend(1024, 1024, 1, 0));
         Assert.Equal(140UL * 1024 * 1024, UploadArenaLimits.MaximumResidentBytes);
     }
