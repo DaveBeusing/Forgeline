@@ -400,7 +400,7 @@ public sealed partial class SimpleInstanceRenderer
     {
         internal int Root, Material;
         internal byte Views;
-        internal bool Foreground, Decal, Moves;
+        internal bool Foreground, Decal, Moves, FreePlace;
         internal float Light, Motion, SkinDetail, Diameter;
         internal Vector4 Color;
     }

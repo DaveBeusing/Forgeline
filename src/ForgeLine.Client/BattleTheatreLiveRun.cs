@@ -113,6 +113,7 @@ internal static class BattleTheatreLiveRun
         var tick = new List<double>(ticks); var extraction = new List<double>(ticks); var tickBytes = new List<double>(ticks);
         var preparation = new List<double>(ticks); var pictureAge = new List<double>(ticks);
         var frame = new List<double>(ticks * FramesPerTick); var frameBytes = new List<double>(ticks * FramesPerTick); var gpu = new List<double>(ticks * FramesPerTick);
+        var objectUploads = new List<double>(ticks * FramesPerTick); var decorationUploads = new List<double>(ticks * FramesPerTick);
         ulong lastFence = graphics.Diagnostics.Frame?.GpuSubmissionFence ?? 0;
         int[] collections = [GC.CollectionCount(0), GC.CollectionCount(1), GC.CollectionCount(2)];
         double delta = 1.0 / (theatre.TicksPerSecond * FramesPerTick);
@@ -132,6 +133,8 @@ internal static class BattleTheatreLiveRun
                 world.Update(theatre.Snapshots);
                 Frame(f / (float)FramesPerTick, delta);
                 frame.Add(Stopwatch.GetElapsedTime(begin).TotalMilliseconds);
+                objectUploads.Add(objects.SubmissionMetrics.FrameUploadBytes);
+                decorationUploads.Add(objects.DecorationDiagnostics.FrameUploadBytes);
                 frameBytes.Add(GC.GetAllocatedBytesForCurrentThread() - allocated);
                 Observe();
             }
@@ -152,6 +155,7 @@ internal static class BattleTheatreLiveRun
             tickMilliseconds = Distribution(tick), extractionMilliseconds = Distribution(extraction), preparationMilliseconds = Distribution(preparation),
             pictureAgeTicks = Distribution(pictureAge), skippedTicks = theatre.Snapshots.SkippedTicks,
             frameMilliseconds = Distribution(frame), gpuMilliseconds = Distribution(gpu),
+            uploadedBytes = new { objects = Distribution(objectUploads), decorations = Distribution(decorationUploads) },
             allocatedBytes = new { perTickWithExtraction = Distribution(tickBytes), perFrame = Distribution(frameBytes) },
             collections = new { gen0 = GC.CollectionCount(0) - collections[0], gen1 = GC.CollectionCount(1) - collections[1], gen2 = GC.CollectionCount(2) - collections[2] },
             peakWorkingSetBytes = Process.GetCurrentProcess().PeakWorkingSet64

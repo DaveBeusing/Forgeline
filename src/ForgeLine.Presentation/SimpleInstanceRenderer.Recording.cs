@@ -33,6 +33,8 @@ public sealed partial class SimpleInstanceRenderer
         if (_decorationPass) DecorationUploadMilliseconds = 0;
         bool highlighting = HighlightsRecorded(shadow);
         int view = ResolveView(DescribeSelection(camera, world, context.Width, context.Height, alpha, presentationSeconds, particles), shadowView?.ViewProjection);
+        _viewUploadBytes = 0;
+        FollowSelection();
         BuildBatches(view, context.FrameIndex, cascade, highlighting, context.Width, context.Height);
 
         SelectionCounts selected = _views[view].Counts;
@@ -54,9 +56,14 @@ public sealed partial class SimpleInstanceRenderer
         if (submittedInstances == 0) { LastDiagnostics = diagnostics; return; }
 
         long uploadStarted = _decorationPass ? Stopwatch.GetTimestamp() : 0;
-        IGraphicsBuffer instanceBuffer = GetFrameInstanceBuffer(
-            shadow ? context.FrameIndex * GraphicsShadowCascades.MaximumCount + cascade : context.FrameIndex, submittedInstances, shadow);
-        WriteInstances(instanceBuffer, submittedInstances, view, highlighting);
+        IGraphicsBuffer instanceBuffer;
+        if (UsesTables(context)) instanceBuffer = WriteTableInstances(context, submittedInstances, view, shadow ? 1 + cascade : 0, highlighting);
+        else
+        {
+            instanceBuffer = GetFrameInstanceBuffer(
+                shadow ? context.FrameIndex * GraphicsShadowCascades.MaximumCount + cascade : context.FrameIndex, submittedInstances, shadow);
+            WriteInstances(instanceBuffer, submittedInstances, view, highlighting);
+        }
         if (_decorationPass) DecorationUploadMilliseconds = Stopwatch.GetElapsedTime(uploadStarted).TotalMilliseconds;
 
         Span<float> constants =

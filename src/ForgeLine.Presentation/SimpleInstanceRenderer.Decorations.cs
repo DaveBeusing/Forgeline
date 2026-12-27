@@ -21,7 +21,7 @@ public sealed partial class SimpleInstanceRenderer
     public ChunkDecorationRenderSettings DecorationSettings { get; set; } = new();
     public ChunkDecorationDiagnostics DecorationDiagnostics => _decorations?.Diagnostics ?? default;
     internal long ResidentInstanceBufferBytes => _frameInstanceBuffers.Values.Sum(b => (long)b.Capacity * InstanceStride) +
-        _shadowFrameInstanceBuffers.Values.Sum(b => (long)b.Capacity * InstanceStride);
+        _shadowFrameInstanceBuffers.Values.Sum(b => (long)b.Capacity * InstanceStride) + TableGraphicsBytes;
 
     private void PrepareDecorations(RtsCamera camera, RenderWorld world, in ForgeLine.Presentation.RenderContracts.RenderPreparationRequest request)
     {
