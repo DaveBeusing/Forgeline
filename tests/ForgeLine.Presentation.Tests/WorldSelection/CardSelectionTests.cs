@@ -16,6 +16,32 @@ public sealed class CardSelectionTests
     private static readonly Lazy<RuntimeAssetCatalog> Assets = new(() => RuntimeAssetCatalog.Load(Path.Combine(RepositoryRoot(), "assets/runtime")));
 
     [Fact]
+    public void AnEligibleProcessorOnlyWorldKeepsTheCompleteFallbackQuery()
+    {
+        using var stage = new SelectionStage();
+        using SimpleInstanceRenderer renderer = stage.CreateRenderer(), reference = stage.CreateReference();
+        renderer.SelectsOnCard = null;
+        var battle = new SelectionBattle(1500, half: 140);
+        RenderInstance template = battle.Instances.First(static instance => instance.BuildingFeature.IsSpecified) with
+        {
+            BuildingFeature = new(ForgeLine.Game.BuildingIds.PowerPlant, BuildingPresentationState.Damaged) { IsCollapsing = true }
+        };
+        for (int i = 0; i < battle.Instances.Count; i++)
+            battle.Instances[i] = template with { Entity = battle.Instances[i].Entity, Transform = battle.Instances[i].Transform };
+        battle.Publish();
+        var camera = new RtsCamera(new() { InitialDistance = 500 });
+        var request = new ViewRequest(camera, battle.World, 1, 1);
+        List<DrawnRow>[] expected = stage.DrawReference(reference, request), actual = stage.Draw(renderer, request);
+        Assert.True(renderer.CardObjects!.Active); // Eligibility passed and PrepareCardSelection inspected this world.
+        Assert.Equal(0, renderer.CardObjects.CardObjects);
+        Assert.False(renderer.CardSelects);
+        Assert.NotEmpty(expected[^2]);
+        Assert.Contains(expected[..^2], rows => rows.Count > 0);
+        for (int view = 0; view < expected.Length - 1; view++)
+            Assert.Equal((0, 0), Compare(expected[view], actual[view], [], out _));
+    }
+
+    [Fact]
     public void AutomaticSelectionKeepsMotionWhenSnapshotDensityChanges()
     {
         using var stage = new SelectionStage(DirectionalShadowQuality.Low);
