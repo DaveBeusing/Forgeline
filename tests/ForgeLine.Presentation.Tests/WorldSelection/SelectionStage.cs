@@ -25,15 +25,19 @@ internal sealed class SelectionStage : IDisposable
     private readonly WindowsPlatform _platform = new();
     private readonly ForgeLine.Platform.IWindow _window;
     private readonly FakeGraphicsDevice _reference;
+    private readonly bool _readSceneDepth;
     private readonly Dictionary<(int, ulong), IGraphicsBuffer> _readbacks = [];
     internal IGraphicsDevice Graphics { get; }
     internal int LastMainSubmissionCount { get; private set; }
     internal int LastMainIndirectSubmissionCount { get; private set; }
     internal int LastMainFilledIndirectCount { get; private set; }
     internal int LastMainFilledHighlightCount { get; private set; }
+    internal int LastMainLateSubmissionCount { get; private set; }
+    internal int LastMainFilledLateCount { get; private set; }
 
-    internal SelectionStage(DirectionalShadowQuality shadows = DirectionalShadowQuality.Medium, bool software = true)
+    internal SelectionStage(DirectionalShadowQuality shadows = DirectionalShadowQuality.Medium, bool software = true, bool readSceneDepth = false)
     {
+        _readSceneDepth = readSceneDepth;
         _window = _platform.CreateWindow(new("FORGELINE World Selection Test", 64, 64));
         Graphics = GraphicsDeviceFactory.CreateForWindow(_window, new() { ForceSoftwareAdapter = software, EnableVSync = false, EnableDebugLayer = false });
         Graphics.ConfigureDirectionalShadows(new(shadows));
@@ -81,7 +85,7 @@ internal sealed class SelectionStage : IDisposable
             int copied = 0;
             for (int view = 0; view < views.Length; view++)
             {
-                var probe = new Probe(context) { MayUseEarlierFrames = !request.Captured };
+                var probe = new Probe(context) { MayUseEarlierFrames = !request.Captured, ReadSceneDepth = _readSceneDepth };
                 Record(renderer, probe, request, shadows, view);
                 records[view] = probe.Calls;
                 copies[view] = [];
@@ -102,6 +106,7 @@ internal sealed class SelectionStage : IDisposable
         LastMainSubmissionCount = records[shadows.Count].Count;
         LastMainIndirectSubmissionCount = records[shadows.Count].Count(static call => call.Arguments is not null);
         LastMainFilledIndirectCount = LastMainFilledHighlightCount = 0;
+        LastMainLateSubmissionCount = LastMainFilledLateCount = 0;
         for (int view = 0; view < views.Length; view++)
         {
             views[view] = [];
@@ -118,11 +123,16 @@ internal sealed class SelectionStage : IDisposable
                 {
                     ReadOnlySpan<int> words = MemoryMarshal.Cast<float, int>(read[arguments].AsSpan(call.ArgumentOffset / 4, CardSelector.ArgumentBytes / 4));
                     (indices, count, first, start) = (words[0], words[1], words[2], words[4]);
-                    if (view == shadows.Count && count > 0)
+                    if (view == shadows.Count)
                     {
-                        LastMainFilledIndirectCount++;
                         int list = call.ArgumentOffset / renderer.Selector!.ArgumentOffset(1, 0);
-                        if (list is CardView.Silhouette or CardView.Outline) LastMainFilledHighlightCount++;
+                        if (list == CardView.Late) LastMainLateSubmissionCount++;
+                        if (count > 0)
+                        {
+                            LastMainFilledIndirectCount++;
+                            if (list is CardView.Silhouette or CardView.Outline) LastMainFilledHighlightCount++;
+                            if (list == CardView.Late) LastMainFilledLateCount++;
+                        }
                     }
                 }
                 AddRows(views[view], indices, first, read[call.Rows], call.Offset / 4 + start * call.Stride / 4, call.Stride / 4, count);
@@ -185,6 +195,12 @@ internal sealed class SelectionStage : IDisposable
         public int Height => SelectionStage.Height;
         public int FrameIndex => inner.FrameIndex;
         public bool MayUseEarlierFrames { get; init; }
+        public bool ReadSceneDepth { get; init; }
+        public bool CanReadSceneDepth => ReadSceneDepth && inner.CanReadSceneDepth;
+        public (int Width, int Height) SceneDepthSize => inner.SceneDepthSize;
+        public void BeginSceneDepthReading() => inner.BeginSceneDepthReading();
+        public void EndSceneDepthReading() => inner.EndSceneDepthReading();
+        public void SetComputeSceneDepth(int slot) => inner.SetComputeSceneDepth(slot);
         public void SetViewport(float x, float y, float width, float height) { }
         public void SetScissor(int left, int top, int right, int bottom) { }
         public void SetPipeline(IGraphicsPipeline pipeline) { }
@@ -204,6 +220,8 @@ internal sealed class SelectionStage : IDisposable
         public void SetComputeConstants(ReadOnlySpan<uint> values) => inner.SetComputeConstants(values);
         public void SetComputeBuffer(int slot, IGraphicsBuffer buffer, int offsetInBytes = 0) => inner.SetComputeBuffer(slot, buffer, offsetInBytes);
         public void SetComputeWritableBuffer(int slot, IGraphicsBuffer buffer, int offsetInBytes = 0) => inner.SetComputeWritableBuffer(slot, buffer, offsetInBytes);
+        public void SetComputeTexture(int slot, IGraphicsWritableTexture texture, int? mip = null) => inner.SetComputeTexture(slot, texture, mip);
+        public void SetComputeWritableTexture(int slot, IGraphicsWritableTexture texture, int mip = 0) => inner.SetComputeWritableTexture(slot, texture, mip);
         public void Dispatch(int groupsX, int groupsY = 1, int groupsZ = 1) => inner.Dispatch(groupsX, groupsY, groupsZ);
         public void ClearBuffer(IGraphicsBuffer buffer, uint value = 0) => inner.ClearBuffer(buffer, value);
         public void CopyBuffer(IGraphicsBuffer source, IGraphicsBuffer target, int sizeInBytes, int sourceOffsetInBytes = 0, int targetOffsetInBytes = 0) =>

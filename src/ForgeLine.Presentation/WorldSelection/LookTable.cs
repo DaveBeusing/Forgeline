@@ -30,10 +30,24 @@ internal sealed class LookDraft
     internal int Deepest;
     /// <summary>The parts of every level. The field for the object holds the number of their group.</summary>
     internal readonly List<PartRecord>[] Levels = [[], [], []];
+    internal Vector3 Lowest { get; private set; }
+    internal Vector3 Highest { get; private set; }
+
+    /// <summary>Adds a part whose mesh fills the given box.</summary>
+    internal void Add(int level, in PartRecord part, Vector3 lowest, Vector3 highest)
+    {
+        Levels[level].Add(part);
+        Vector3 center = (lowest + highest) / 2, half = (highest - lowest) / 2;
+        Vector3 middle = part.Origin + part.X * center.X + part.Y * center.Y + part.Z * center.Z;
+        Vector3 reach = Vector3.Abs(part.X) * half.X + Vector3.Abs(part.Y) * half.Y + Vector3.Abs(part.Z) * half.Z;
+        Lowest = Vector3.Min(Lowest, middle - reach);
+        Highest = Vector3.Max(Highest, middle + reach);
+    }
 
     internal void Clear()
     {
         SecondLevel = ThirdLevel = 0; Deepest = 0;
+        Lowest = new(float.PositiveInfinity); Highest = new(float.NegativeInfinity);
         foreach (List<PartRecord> level in Levels) level.Clear();
     }
 }
@@ -110,7 +124,7 @@ internal sealed class LookTable : IDisposable
 
     private Entry Store(int look, in LookKey key)
     {
-        var record = new LookRecord { SecondLevel = _draft.SecondLevel, ThirdLevel = _draft.ThirdLevel, Deepest = (uint)_draft.Deepest };
+        var record = new LookRecord { SecondLevel = _draft.SecondLevel, ThirdLevel = _draft.ThirdLevel, Deepest = (uint)_draft.Deepest, Lowest = _draft.Lowest, Highest = _draft.Highest };
         int total = 0;
         for (int level = 0; level <= _draft.Deepest; level++) if (!SameAsBefore(level)) total += _draft.Levels[level].Count;
         int room = (int)BitOperations.RoundUpToPowerOf2((uint)Math.Max(1, total));

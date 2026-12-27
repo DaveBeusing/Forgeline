@@ -26,10 +26,16 @@ public readonly record struct InstanceRenderDiagnostics(
     public int HighlightDrawCalls { get; init; }
     /// <summary>Visible instances that the graphics card has chosen. Its numbers are those of the last picture that it has finished.</summary>
     public int ChosenByGraphicsCard { get; init; }
+    /// <summary>Visible instances that were not drawn, because others cover them completely.</summary>
+    public int HiddenInstances { get; init; }
+    /// <summary>Actual second-list API submissions, including empty calls. Other current draw categories exclude these.</summary>
+    public int LateDrawCalls { get; init; }
     /// <summary>Filled indirect main-view draws in the last completed graphics-card picture, not the current submissions.</summary>
     public int CompletedGraphicsCardDrawCalls { get; init; }
     /// <summary>Filled indirect highlight draws in that same completed picture.</summary>
     public int CompletedGraphicsCardHighlightDrawCalls { get; init; }
+    /// <summary>Filled indirect second-list draws in that same completed picture.</summary>
+    public int CompletedGraphicsCardLateDrawCalls { get; init; }
     /// <summary>Empty indirect submissions in that same completed picture. Current draw totals already include empty submissions.</summary>
     public int CompletedGraphicsCardEmptyDrawCalls { get; init; }
     /// <summary>The view had more parts than fit in, so every object showed its lowest detail.</summary>

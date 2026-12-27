@@ -61,4 +61,21 @@ Reject (Highlighted 14 2)
 $invalid = Highlighted 13 4
 $invalid.totalMeasuredDrawCalls -= 4
 Reject $invalid
+# Late draws have their own limit too.
+function Late([int]$Draws, [int]$Late) {
+    $value = Metrics $Draws 1 1
+    $value | Add-Member -NotePropertyName lateInstanceDrawCalls -NotePropertyValue $Late
+    $value.totalMeasuredDrawCalls += $Late
+    return $value
+}
+Check (Late 13 0)
+Check (Late 4 4)
+Reject (Late 4 5)
+Reject (Late 4 13)
+Reject (Late 4 14)
+Reject (Late 13 -1)
+Reject (Late 14 1)
+$invalid = Late 13 4
+$invalid.totalMeasuredDrawCalls -= 4
+Reject $invalid
 Write-Output 'LOD-aware visual draw-budget contracts passed.'

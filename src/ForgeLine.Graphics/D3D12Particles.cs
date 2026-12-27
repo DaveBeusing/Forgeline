@@ -76,6 +76,7 @@ internal sealed partial class D3D12GraphicsDevice
 
     internal void ValidateParticlePipeline(D3D12GraphicsPipeline pipeline)
     {
+        RequireWritableSceneDepth();
         if (pipeline.Description.SceneDepthReceiver != _particleRecording)
             throw new InvalidOperationException("Depth-aware particle pipelines must be confined to the particle submission.");
         if (!_particleRecording) return;

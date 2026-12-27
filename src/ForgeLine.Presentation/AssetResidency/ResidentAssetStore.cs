@@ -738,6 +738,13 @@ internal sealed class ResidentAssetStore : IDisposable
                     "[graphics:mesh] development fallback reason=\"multiple material slots require split draw support\"");
             }
 
+            Vector3 lowest = new(float.PositiveInfinity), highest = new(float.NegativeInfinity);
+            foreach (RuntimeMeshVertex vertex in vertices)
+            {
+                var place = new Vector3(vertex.X, vertex.Y, vertex.Z);
+                lowest = Vector3.Min(lowest, place); highest = Vector3.Max(highest, place);
+            }
+
             return new RuntimeMeshBuffers(
                 vertexBuffer,
                 indexBuffer,
@@ -747,7 +754,7 @@ internal sealed class ResidentAssetStore : IDisposable
                 materialId,
                 hasMaterial,
                 usesDevelopmentFallback,
-                data.Sections.Count) { MechanicalParts = parts, Clip = clip, Skin = skin };
+                data.Sections.Count) { MechanicalParts = parts, Clip = clip, Skin = skin, Lowest = lowest, Highest = highest };
         }
         catch
         {

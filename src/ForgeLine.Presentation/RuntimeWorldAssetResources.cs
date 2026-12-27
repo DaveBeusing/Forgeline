@@ -83,6 +83,9 @@ internal readonly record struct RuntimeMeshBuffers(
     int SectionCount) : IDisposable
 {
     public int FirstIndex { get; init; }
+    /// <summary>The box around all vertices.</summary>
+    public Vector3 Lowest { get; init; }
+    public Vector3 Highest { get; init; }
     public RuntimeAnimationData? Clip { get; init; }
     public RuntimeSkinBinding? Skin { get; init; }
     public MechanicalPartBinding[]? MechanicalParts { get; init; }

@@ -48,6 +48,17 @@ if ($null -ne $Metrics.PSObject.Properties['highlightDrawCalls']) {
     }
 }
 
+# Objects that the last picture did not show follow in calls of their own, at most once for each batch.
+$lateDrawCalls = 0
+if ($null -ne $Metrics.PSObject.Properties['lateInstanceDrawCalls']) {
+    $lateDrawCalls = $Metrics.lateInstanceDrawCalls
+    if ($null -eq $lateDrawCalls -or -not [double]::IsFinite([double]$lateDrawCalls) -or
+        [Math]::Floor([double]$lateDrawCalls) -ne $lateDrawCalls -or
+        $lateDrawCalls -lt 0 -or $lateDrawCalls -gt $instanceBatchBudget -or $lateDrawCalls -gt $Metrics.instanceDrawCalls) {
+        throw 'Late instance draws exceeded one per instance batch.'
+    }
+}
+
 $compositeDrawCalls = 0
 if ($null -ne $Metrics.PSObject.Properties['framePasses'] -and $null -ne $Metrics.framePasses -and
     $null -ne $Metrics.framePasses.PSObject.Properties['compositeDrawCalls']) {
@@ -65,7 +76,7 @@ if ($null -ne $Metrics.PSObject.Properties['directionalShadows'] -and $null -ne 
     }
 }
 
-if ($Metrics.totalMeasuredDrawCalls -ne ($Metrics.terrainDrawCalls + $Metrics.instanceDrawCalls + $highlightDrawCalls + $compositeDrawCalls + $shadowDrawCalls) -or
-    $Metrics.totalMeasuredDrawCalls -gt ($Metrics.visibleTerrainChunks + $instanceBatchBudget + $highlightDrawCalls + $compositeDrawCalls + $shadowDrawCalls)) {
+if ($Metrics.totalMeasuredDrawCalls -ne ($Metrics.terrainDrawCalls + $Metrics.instanceDrawCalls + $highlightDrawCalls + $lateDrawCalls + $compositeDrawCalls + $shadowDrawCalls) -or
+    $Metrics.totalMeasuredDrawCalls -gt ($Metrics.visibleTerrainChunks + $instanceBatchBudget + $highlightDrawCalls + $lateDrawCalls + $compositeDrawCalls + $shadowDrawCalls)) {
     throw 'Measured draw calls exceeded the visible-terrain plus instance-batch budget.'
 }

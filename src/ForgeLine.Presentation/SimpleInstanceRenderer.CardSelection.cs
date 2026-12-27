@@ -33,6 +33,13 @@ public sealed partial class SimpleInstanceRenderer : ILookSource
     internal bool? SelectsOnCard { get; set; }
     /// <summary>For tests: with less room every object soon shows its lowest detail.</summary>
     internal int UsualCardRows { get; set; } = CardSelector.UsualRows;
+    /// <summary>From farther away nothing covers anything, and asking would only cost time.</summary>
+    internal const float FarthestHiding = 600;
+    private HiddenObjects? _hidden;
+    private bool _leavesOutHidden, _lateListFilled;
+    private readonly HidingBenefit _hidingBenefit = new();
+    /// <summary>For tests: always or never leaves out covered objects.</summary>
+    internal bool? LeavesOutHidden { get; set; }
     internal CardSelector? Selector => _selector;
     internal ObjectSelection? CardObjects => _cardObjects;
     internal int CardGroupCount => _cardGroups.Count;
@@ -103,8 +110,12 @@ public sealed partial class SimpleInstanceRenderer : ILookSource
             for (int i = 0; i < parts.Length; i++)
             {
                 PartRecord record = _describer.Records[i];
-                record.Object = (uint)CardGroupOf(CollectionsMarshal.AsSpan(_describer.Groups)[parts[i].Group], still.UnitFeature.IsSpecified, radius);
-                draft.Levels[level].Add(record);
+                int number = CardGroupOf(CollectionsMarshal.AsSpan(_describer.Groups)[parts[i].Group], still.UnitFeature.IsSpecified, radius);
+                record.Object = (uint)number;
+                // Without a mesh a cube takes its place.
+                CardGroup group = _cardGroups[number];
+                bool mesh = group.Key.UsesRuntimeMesh;
+                draft.Add(level, record, mesh ? group.Mesh.Lowest : new(-.5f), mesh ? group.Mesh.Highest : new(.5f));
             }
         }
         return true;
@@ -161,8 +172,12 @@ public sealed partial class SimpleInstanceRenderer : ILookSource
         frame[3] = (uint)last + 1; frame[SelectionFrameData.Casters] = (uint)casters;
 
         int main = checked((int)Math.Min(_cardObjects.MostParts, Math.Max(UsualCardRows, _cardObjects.FewestParts)));
+        for (int view = 0; view < _viewCount; view++) if (_views[view].IsMain) frame.SetDepth(_views[view].ViewProjection);
         long rows = main + (long)shadows * casters;
         MarkObjects(input.World);
+        _leavesOutHidden = _selectionFrame.MainViews != 0 && context.CanReadSceneDepth && input.Camera.Distance <= FarthestHiding &&
+            (LeavesOutHidden ?? _hidingBenefit.Next(_selector.Counts));
+        _lateListFilled = false;
         if (_silhouettePipeline is not null && _highlights.Active)
         {
             _highlights.Describe(frame, new Vector2(2f / input.Width, 2f / input.Height));
@@ -170,8 +185,19 @@ public sealed partial class SimpleInstanceRenderer : ILookSource
         }
         bool motion = _motionPipeline is not null && _selectionFrame.MainViews != 0;
         _selector.Run(context, _arena, _tables, _cardObjects, _cardGroups.Count, CollectionsMarshal.AsSpan(_named), checked((int)rows), main,
-            motion ? checked((uint)_motionPicture) : 0);
+            motion ? checked((uint)_motionPicture) : 0, _leavesOutHidden);
         _cardPlacesKept |= motion;
+        CountUpload(_arena.WrittenBytes - before);
+    }
+
+    // The first list is drawn. What it does not cover follows in the second.
+    private void FillLateList(IGraphicsCommandContext context)
+    {
+        if (_lateListFilled) return;
+        _lateListFilled = true;
+        (_hidden ??= new(_graphics)).Read(context);
+        long before = _arena.WrittenBytes;
+        _selector!.RunLate(context, _arena, _tables, _cardObjects!, _hidden.Depth);
         CountUpload(_arena.WrittenBytes - before);
     }
 
@@ -210,9 +236,9 @@ public sealed partial class SimpleInstanceRenderer : ILookSource
     private void BindCardRows(IGraphicsCommandContext context) => context.SetVertexBuffer(_selector!.Rows, InstanceStride, 0, inputSlot: 1);
 
     /// <summary>Draws one group of a view. The number of its instances is only known to the graphics card.</summary>
-    private void DrawCardGroup(IGraphicsCommandContext context, int view, InstanceBatchKind stage, int number)
+    private void DrawCardGroup(IGraphicsCommandContext context, int view, InstanceBatchKind stage, int number, bool late = false)
     {
-        int list = stage switch { InstanceBatchKind.Silhouette => CardView.Silhouette, InstanceBatchKind.Outline => CardView.Outline, _ => CardViewOf(view) };
+        int list = late ? CardView.Late : stage switch { InstanceBatchKind.Silhouette => CardView.Silhouette, InstanceBatchKind.Outline => CardView.Outline, _ => CardViewOf(view) };
         BindMesh(context, _cardGroups[number]);
         context.DrawIndexedIndirect(_selector!.Arguments, 1, _selector.ArgumentOffset(list, number));
     }
@@ -266,12 +292,13 @@ public sealed partial class SimpleInstanceRenderer : ILookSource
         {
             CompletedGraphicsCardDrawCalls = counts.Draws,
             CompletedGraphicsCardHighlightDrawCalls = counts.HighlightDraws,
-            CompletedGraphicsCardEmptyDrawCalls = counts.SubmittedDraws + counts.SubmittedHighlights - counts.Draws - counts.HighlightDraws,
+            CompletedGraphicsCardLateDrawCalls = counts.LateDraws,
+            CompletedGraphicsCardEmptyDrawCalls = counts.SubmittedDraws + counts.SubmittedHighlights - counts.Draws - counts.LateDraws - counts.HighlightDraws,
             VisibleInstances = own.VisibleInstances + counts.Visible, CulledInstances = Math.Max(0, own.CulledInstances - counts.Visible),
             HighLodInstances = own.HighLodInstances + counts.Level0, ReducedLodInstances = own.ReducedLodInstances + counts.Level1 + counts.Level2,
             Lod1Instances = own.Lod1Instances + counts.Level1, Lod2Instances = own.Lod2Instances + counts.Level2,
             RuntimeMeshInstances = own.RuntimeMeshInstances + counts.Meshes, TexturedRuntimeMeshInstances = own.TexturedRuntimeMeshInstances + counts.Textured,
-            FallbackMeshInstances = own.FallbackMeshInstances + Math.Max(0, counts.Parts - counts.Meshes), ChosenByGraphicsCard = counts.Visible, DetailReduced = counts.Reduced
+            FallbackMeshInstances = own.FallbackMeshInstances + Math.Max(0, counts.Parts - counts.HiddenParts - counts.Meshes), HiddenInstances = counts.Hidden, ChosenByGraphicsCard = counts.Visible, DetailReduced = counts.Reduced
         };
     }
 

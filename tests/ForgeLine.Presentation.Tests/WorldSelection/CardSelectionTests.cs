@@ -14,7 +14,7 @@ namespace ForgeLine.Presentation.Tests.WorldSelection;
 public sealed class CardSelectionTests
 {
     private const int RowWords = 28, MaterialWord = 20;
-    private static readonly Lazy<RuntimeAssetCatalog> Assets = new(() => RuntimeAssetCatalog.Load(Path.Combine(RepositoryRoot(), "assets/runtime")));
+    internal static readonly Lazy<RuntimeAssetCatalog> Assets = new(() => RuntimeAssetCatalog.Load(Path.Combine(RepositoryRoot(), "assets/runtime")));
 
     [Fact]
     public void AnEligibleProcessorOnlyWorldKeepsTheCompleteFallbackQuery()
@@ -216,11 +216,14 @@ public sealed class CardSelectionTests
         float Next(float from, float to) => from + random.NextSingle() * (to - from);
     }
 
-    [Fact]
-    public void CurrentDrawTotalsIncludeEverySubmissionAndCompletedCountsStaySeparate()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void CurrentDrawTotalsIncludeEverySubmissionAndCompletedCountsStaySeparate(bool hidden)
     {
-        using var stage = new SelectionStage();
+        using var stage = new SelectionStage(readSceneDepth: hidden);
         using SimpleInstanceRenderer card = stage.CreateRenderer(Assets.Value), reference = stage.CreateReference(Assets.Value);
+        card.LeavesOutHidden = hidden;
         var battle = new SelectionBattle(3000);
         battle.Tick();
         var highlights = new UnitHighlightView(SelectionBattle.Player, Selected: [.. battle.Instances.Take(40).Select(static item => item.Entity)]);
@@ -228,41 +231,49 @@ public sealed class CardSelectionTests
         card.ConfigureHighlights(highlights, settings, 1); reference.ConfigureHighlights(highlights, settings, 1);
         var camera = new RtsCamera(new() { InitialDistance = 300, MaximumDistance = 8000 });
         var request = new ViewRequest(camera, battle.World, .5f, 1);
-        // The counts of a frame arrive when its number comes back.
-        for (int i = 0; i < 4; i++)
+        // Two frame-ring turns let the first/late visibility history settle before comparing delayed filled counts.
+        // Actual API submission accounting is checked even on the first cold frame.
+        for (int i = 0; i < 8; i++)
         {
             stage.DrawReference(reference, request); stage.Draw(card, request);
-            Assert.Equal(stage.LastMainSubmissionCount, card.LastDiagnostics.DrawCalls + card.LastDiagnostics.HighlightDrawCalls);
+            Assert.Equal(stage.LastMainSubmissionCount, card.LastDiagnostics.DrawCalls + card.LastDiagnostics.HighlightDrawCalls + card.LastDiagnostics.LateDrawCalls);
+            Assert.Equal(stage.LastMainLateSubmissionCount, card.LastDiagnostics.LateDrawCalls);
+            Assert.InRange(card.LastDiagnostics.LateDrawCalls, 0, card.LastDiagnostics.DrawCalls);
+            Assert.Equal(hidden, card.LastDiagnostics.LateDrawCalls > 0);
         }
         InstanceRenderDiagnostics expected = reference.LastDiagnostics, actual = card.LastDiagnostics;
         Assert.True(card.CardSelects);
         Assert.True(expected.DrawCalls > 0 && expected.HighlightDrawCalls > 0);
         // The graphics card can put meshes with different materials into one call.
-        Assert.InRange(actual.CompletedGraphicsCardDrawCalls, 1, expected.DrawCalls);
+        Assert.InRange(actual.CompletedGraphicsCardDrawCalls + actual.CompletedGraphicsCardLateDrawCalls, 1, expected.DrawCalls * (hidden ? 2 : 1));
         Assert.Equal(stage.LastMainFilledHighlightCount, actual.CompletedGraphicsCardHighlightDrawCalls);
-        Assert.Equal(stage.LastMainFilledIndirectCount, actual.CompletedGraphicsCardDrawCalls + actual.CompletedGraphicsCardHighlightDrawCalls);
+        Assert.Equal(stage.LastMainFilledLateCount, actual.CompletedGraphicsCardLateDrawCalls);
+        Assert.Equal(stage.LastMainFilledIndirectCount, actual.CompletedGraphicsCardDrawCalls + actual.CompletedGraphicsCardHighlightDrawCalls + actual.CompletedGraphicsCardLateDrawCalls);
         Assert.Equal(0, expected.CompletedGraphicsCardEmptyDrawCalls);
         Assert.True(actual.CompletedGraphicsCardEmptyDrawCalls > 0);
         Assert.Equal(stage.LastMainIndirectSubmissionCount, actual.CompletedGraphicsCardDrawCalls +
-            actual.CompletedGraphicsCardHighlightDrawCalls + actual.CompletedGraphicsCardEmptyDrawCalls);
+            actual.CompletedGraphicsCardHighlightDrawCalls + actual.CompletedGraphicsCardLateDrawCalls + actual.CompletedGraphicsCardEmptyDrawCalls);
 
         // A camera cut changes the current workload before any delayed count can catch up.
         camera.ApplyState(camera.CaptureState() with { Target = new(50000, 0, 50000) });
         stage.Draw(card, request);
         Assert.True(card.CardSelects);
-        Assert.Equal(stage.LastMainSubmissionCount, card.LastDiagnostics.DrawCalls + card.LastDiagnostics.HighlightDrawCalls);
+        Assert.Equal(stage.LastMainSubmissionCount, card.LastDiagnostics.DrawCalls + card.LastDiagnostics.HighlightDrawCalls + card.LastDiagnostics.LateDrawCalls);
+        Assert.Equal(stage.LastMainLateSubmissionCount, card.LastDiagnostics.LateDrawCalls);
         Assert.True(stage.LastMainIndirectSubmissionCount > 0);
         card.SelectsOnCard = null;
         stage.Draw(card, request);
         Assert.False(card.CardSelects);
         Assert.Equal(0, stage.LastMainIndirectSubmissionCount);
-        Assert.Equal(stage.LastMainSubmissionCount, card.LastDiagnostics.DrawCalls + card.LastDiagnostics.HighlightDrawCalls);
+        Assert.Equal(stage.LastMainSubmissionCount, card.LastDiagnostics.DrawCalls + card.LastDiagnostics.HighlightDrawCalls + card.LastDiagnostics.LateDrawCalls);
+        Assert.Equal(0, card.LastDiagnostics.LateDrawCalls);
         Assert.Equal(0, card.LastDiagnostics.CompletedGraphicsCardEmptyDrawCalls);
 
         camera.ApplyState(camera.CaptureState() with { Target = Vector3.Zero, Distance = 4000 });
         stage.Draw(card, request);
         Assert.True(card.CardSelects);
-        Assert.Equal(stage.LastMainSubmissionCount, card.LastDiagnostics.DrawCalls + card.LastDiagnostics.HighlightDrawCalls);
+        Assert.Equal(stage.LastMainSubmissionCount, card.LastDiagnostics.DrawCalls + card.LastDiagnostics.HighlightDrawCalls + card.LastDiagnostics.LateDrawCalls);
+        Assert.Equal(stage.LastMainLateSubmissionCount, card.LastDiagnostics.LateDrawCalls);
     }
 
     [Fact]
