@@ -94,6 +94,23 @@ internal sealed class EntityAllocator
         return true;
     }
 
+    public void CopyTo(EntityAllocator target)
+    {
+        if (target._generations.Length != _generations.Length)
+        {
+            target._generations = new uint[_generations.Length];
+            target._alive = new bool[_alive.Length];
+            target._freeIndices = new int[_freeIndices.Length];
+        }
+
+        Array.Copy(_generations, target._generations, _generations.Length);
+        Array.Copy(_alive, target._alive, _alive.Length);
+        Array.Copy(_freeIndices, target._freeIndices, _freeCount);
+        target._freeCount = _freeCount;
+        target._nextIndex = _nextIndex;
+        target.Count = Count;
+    }
+
     private void EnsureCapacity(int requiredCapacity)
     {
         if (requiredCapacity <= _generations.Length)

@@ -21,10 +21,11 @@ public sealed class ConveyorNetworkCapture(PlayerId owner)
     private readonly Dictionary<(int X, int Y, int Z, int DX, int DZ), (Vector3 Position, bool Cap)> _inputs = [];
     private readonly Dictionary<(int X, int Y, int Z, int DX, int DZ), Vector3> _outputs = [];
     private ConveyorLinkStatus[] _links = [];
-    private ulong[] _cargoRevisions = [];
     private Rows _rows = Rows.Empty;
     private EntityRegistry? _registry;
-    private InventoryStore? _inventories;
+    private readonly ConveyorCargoReader _reader = new(owner);
+    private readonly ConveyorCargoChanges _changes = new();
+    private readonly Dictionary<InventoryId, IReadOnlyList<InventoryResourceQuantity>> _cargo = [];
 
     public PlayerId Owner { get; } = owner;
 
@@ -42,9 +43,20 @@ public sealed class ConveyorNetworkCapture(PlayerId owner)
     public void Update(EntityRegistry entities, InventoryStore? inventories = null)
     {
         ArgumentNullException.ThrowIfNull(entities);
-        bool restart = !ReferenceEquals(entities, _registry) || !ReferenceEquals(inventories, _inventories);
-        _registry = entities;
-        _inventories = inventories;
+        _changes.Clear();
+        _reader.Read(entities, inventories, _changes);
+        Update(entities, _changes);
+    }
+
+    /// <summary>Does the same with cargo that was read earlier. It does not touch the live inventories.</summary>
+    public void Update(EntityRegistry entities, ConveyorCargoChanges cargo)
+    {
+        ArgumentNullException.ThrowIfNull(entities);
+        ArgumentNullException.ThrowIfNull(cargo);
+        bool restart = !ReferenceEquals(entities.Origin, _registry);
+        _registry = entities.Origin;
+        if (cargo.Restarted) _cargo.Clear();
+        foreach (var (buffer, resources) in cargo.Items) _cargo[buffer] = resources;
         ScanPieces(entities);
         ScanBuildings(entities);
         bool piecesChanged = Replace(_pieces, _nextPieces);
@@ -56,9 +68,8 @@ public sealed class ConveyorNetworkCapture(PlayerId owner)
             ResolveLinks();
             _rowOf.Clear();
             for (int i = 0; i < _pieces.Count; i++) _rowOf.Add(_pieces[i].Entity, i);
-            _cargoRevisions = new ulong[_pieces.Count];
         }
-        UpdateRows(entities, layoutChanged);
+        UpdateRows(entities);
     }
 
     private void ScanPieces(EntityRegistry entities)
@@ -140,7 +151,7 @@ public sealed class ConveyorNetworkCapture(PlayerId owner)
         return capped ? ConveyorLinkStatus.Blocked : missing ? ConveyorLinkStatus.Disconnected : ConveyorLinkStatus.NoInput;
     }
 
-    private void UpdateRows(EntityRegistry entities, bool layoutChanged)
+    private void UpdateRows(EntityRegistry entities)
     {
         var next = new Rows.Builder(_rows, _pieces.Count);
         for (int i = 0; i < _pieces.Count; i++)
@@ -155,16 +166,7 @@ public sealed class ConveyorNetworkCapture(PlayerId owner)
                     state.Fraction < .25 ? ConveyorLinkStatus.Critical : ConveyorLinkStatus.Damaged;
             bool flowing = entities.TryGetComponent(entity, out ConveyorFlowState flow);
             if (flowing) status = flow.Status;
-            IReadOnlyList<InventoryResourceQuantity>? cargo = null;
-            if (flowing && _inventories is not null && _inventories.Contains(flow.Buffer))
-            {
-                ulong revision = _inventories.GetRevision(flow.Buffer);
-                bool same = !layoutChanged && _cargoRevisions[i] == revision &&
-                    _rows[i].Flow is { } known && known.Buffer == flow.Buffer;
-                cargo = same ? _rows[i].Cargo : null;
-                cargo ??= Array.AsReadOnly(_inventories.GetResourceQuantities(flow.Buffer));
-                _cargoRevisions[i] = revision;
-            }
+            IReadOnlyList<InventoryResourceQuantity>? cargo = flowing ? _cargo.GetValueOrDefault(flow.Buffer) : null;
             next.Add(new(entity, piece, status, flowing ? flow : null, cargo,
                 entities.TryGetComponent(entity, out ConveyorRoutingState routing) ? routing : null));
         }

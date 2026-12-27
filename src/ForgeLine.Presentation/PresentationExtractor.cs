@@ -13,7 +13,7 @@ using ForgeLine.World;
 
 namespace ForgeLine.Presentation;
 
-public sealed partial class PresentationExtractor : ISimulationTickObserver, IDecalVisibility, IWorldAudioVisibility
+public sealed partial class PresentationExtractor : IPresentationSource, IDecalVisibility, IWorldAudioVisibility
 {
     private static readonly ArtilleryWeaponCatalog DefaultArtilleryWeapons = DirectorateContent.CreateArtilleryWeaponCatalog();
     private readonly MechanicalPoseHistory _mechanicalHistory = new();
@@ -32,10 +32,15 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
     private readonly IChunkDecorationProvider? _decorations;
     private readonly RenderInstanceList.Section _staticDressing = RenderInstanceList.Section.Empty;
     private readonly CrossingVisualLayout? _crossingLayout;
-    private readonly EntityId[] _visualCrossingEntities = [];
     private readonly InstanceListBuilder _instances = new();
     private readonly Dictionary<EntityId, bool> _replacedRoads = [];
     private readonly ConveyorNetworkCapture? _conveyors;
+    // Used only inside the tick. Everything else with a history belongs to the preparation.
+    private readonly ConveyorCargoReader? _cargoReader;
+    private readonly PresentationFrame _direct = new();
+    private readonly PresentationSight _frameSight = new();
+    private PresentationSight? _sight;
+    private CoverMap? _cover;
     internal long CaptureScratchRetainedBytes => _instances.RetainedBytes +
         (long)_combatGroupScratch.Capacity * System.Runtime.CompilerServices.Unsafe.SizeOf<CombatGroupMemberReadModel>();
     private readonly VfxEffectPool _vfxPool = new();
@@ -108,10 +113,11 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
         _resourceFields = ResourceDepositFieldComposer.Create(extraction.Scenario, runtimeAssets);
         _worldAudio = new();
         _crossingLayout = CrossingVisualLayout.Create(extraction.Scenario.Battlefield, extraction.Scenario.Terrain);
-        _visualCrossingEntities = extraction.Scenario.BattlefieldRuntime.CrossingEntities.Values.ToArray();
+        _crossingLayout.FollowCrossings(extraction.Scenario.BattlefieldRuntime.CrossingEntities.Values);
         _staticDressing = RenderInstanceList.From(CaptureStaticDressing(extraction.Scenario, _crossingLayout)) is { Length: > 0 } dressing
             ? dressing.Sections[0] : RenderInstanceList.Section.Empty;
         _conveyors = new(extraction.Player);
+        _cargoReader = new(extraction.Player);
     }
 
     private static RenderInstance[] CaptureStaticDressing(MatchRuntime scenario, CrossingVisualLayout layout)
@@ -142,225 +148,232 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
     /// <summary>Changes whenever another extraction of the same tick would answer a new player request.</summary>
     public ulong InteractionRevision => _extraction?.Interaction.Revision ?? 0;
 
+    /// <summary>The player requests that the last capture has seen.</summary>
+    public ulong CapturedInteractionRevision { get; private set; }
+
+    /// <summary>Takes over a completed tick and prepares its picture at once.</summary>
     public void OnTickCompleted(SimulationContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        long extractionStarted = System.Diagnostics.Stopwatch.GetTimestamp();
-
-        PresentationInteractionRequestSnapshot interaction =
-            _extraction?.Interaction.Capture() ??
-            default;
-
-        DebugOverlayCategory requiredDebugData =
-            DebugOverlayPolicy.ResolveRequiredData(
-                interaction.DebugCategories,
-                interaction.StrategicOverlay);
-        bool diagnosticsRequested =
-            requiredDebugData !=
-            DebugOverlayCategory.None;
-
-        if (_extraction is not null)
-        {
-            ApplyDebugCaptureState(
-                _extraction.Scenario,
-                requiredDebugData);
-        }
-
-        _worldAudio?.Begin(_extraction?.Scenario.Simulation.SessionId ?? SimulationSessionId.None,
-            _extraction?.Player ?? default, context.Tick, context.TickDuration);
-        _mechanicalShots.Clear(); _infantryHits.Clear(); _infantryDeaths.Clear();
-        _mechanicalHistory.Begin(_extraction?.Scenario.Simulation.SessionId ?? SimulationSessionId.None,
-            context.Tick.Value, context.TickDuration.TotalSeconds);
-        _vfxPool.BeginTick(
-            context.Tick);
-        SimulationSessionId vfxSession = _extraction?.Scenario.Simulation.SessionId ?? SimulationSessionId.None;
-        if (_vfxTick.HasValue && (vfxSession != _vfxSession || context.Tick.Value < _vfxTick.Value))
-        {
-            _vfxPool.Reset(); _decals.Reset(); _groundMarks.Reset(); _seenWrecks.Clear(); _instances.Restart(); _replacedRoads.Clear(); _collapses.Clear(); _previousSupplyStates.Clear(); _vfxTick = null;
-        }
-        _decalEntities = context.Entities; _decals.BeginTick(context.Tick);
-        // A capture that starts later than the first tick comes from a save: its wrecks are old news.
-        if (_vfxTick is null && context.Tick.Value > 1) AdoptExistingWrecks(context.Entities);
-        if (_vfxTick != context.Tick.Value) CaptureCombatVfx(context);
-        _vfxTick = context.Tick.Value; _vfxSession = vfxSession;
-        CaptureNewWreckVfx(
-            context);
-
-        FactionIntelligenceSnapshot? intelligenceSnapshot =
-            CaptureIntelligence();
-
-        if (_extraction is not null) _conveyors!.Update(context.Entities, _extraction.Scenario.Inventories);
-        (RenderInstanceList instances, InstanceChanges changes) = CaptureRenderInstances(context);
-
-        PlayerExperienceSnapshot? playerExperience =
-            _extraction is null
-                ? null
-                : CapturePlayerExperience(
-                    context,
-                    interaction);
-
-        CargoFleetCapacityObservation? cargoFleet = null;
-        if (_extraction is not null && playerExperience is { IsMatchComplete: false } activePlayer)
-        {
-            var scenario = _extraction.Scenario;
-            cargoFleet = _cargoFleet.Observe(context, scenario.Simulation.SessionId,
-                _extraction.Player, scenario.AutomatedDistribution.LastDebugSnapshot,
-                scenario.Inventories);
-            if (cargoFleet.HasValue)
-                playerExperience = activePlayer with
-                {
-                    Alerts = activePlayer.Alerts | PlayerAlertState.CargoFleetShortage
-                };
-        }
-
-        PlayerActionSnapshot? playerActions =
-            _extraction is null
-                ? null
-                : PlayerActionSnapshotFactory.Capture(
-                    context,
-                    _extraction,
-                    interaction);
-
-        SectorControlSnapshot? sectorControl = _extraction is not null && intelligenceSnapshot is not null
-            ? _sectorControl.Update(context, _extraction, intelligenceSnapshot) : null;
-        StrategicOverlaySnapshot? strategicOverlay =
-            _extraction is null ||
-            interaction.StrategicOverlay ==
-                StrategicOverlayMode.None
-                ? null
-                : StrategicOverlaySnapshotFactory.Capture(
-                    context,
-                    _extraction,
-                    interaction.StrategicOverlay,
-                    intelligenceSnapshot, instances, sectorControl);
-
-        CombatGroupOperationalSnapshot? combatGroups =
-            _extraction is null
-                ? null
-                : CombatGroupOperationalSnapshotFactory.Capture(
-                    context,
-                    _extraction.Player,
-                    _extraction.Scenario.Simulation.SessionId,
-                    _combatGroupScratch, _previousCombatGroups);
-
-        BuildingPlacementPreviewReadModel? placementPreview =
-            _extraction is null
-                ? null
-                : CapturePlacementPreview(
-                    context,
-                    interaction);
-
-        BuildingConstructionDebugSnapshot? construction =
-            _extraction is null
-                ? null
-                : CaptureConstruction(
-                    context,
-                    interaction.DebugEnabled);
-
-        PresentationDebugSnapshot? debug =
-            _extraction is not null &&
-            diagnosticsRequested
-                ? CaptureDebug(
-                    context,
-                    interaction,
-                    construction)
-                : null;
-
-        _extraction?.Scenario.Services.GroundMovement.SetNavigationDiagnosticObservations(interaction.NavigationDiagnosticsOpen);
-        if (_extraction is { } diagnosticSource) diagnosticSource.Scenario.Progress.SetNavigationDiagnosticWindow(diagnosticSource.Player, interaction.NavigationDiagnosticsOpen, context.Tick);
-        var operationsDiagnosis = _extraction is null ? null :
-            OperationsMeasurementCapture.Attach(context, _extraction,
-                OperationsChainCapture.Capture(context, _extraction, playerActions, playerExperience, instances, interaction.SelectedEntities),
-                playerActions, instances, interaction.OperationsOpen && playerExperience is { IsMatchComplete: false });
-        var operationsCauses = _extraction is not null && playerExperience is { IsMatchComplete: false }
-            ? OperationsCauseCapture.Capture(context, _extraction, instances) : null;
-        var actionableAlerts = _extraction is not null && playerExperience is { } alertExperience
-            ? _alerts.Capture(context, _extraction, alertExperience, cargoFleet, interaction.Notifications,
-                alertExperience.IsMatchComplete ? null : _sectorControl.Alert).WithCauses(operationsCauses) : null;
-        if (playerExperience is { } currentExperience && actionableAlerts is not null)
-        {
-            PlayerAlertState currentAlerts = PlayerAlertState.None;
-            foreach (var alert in actionableAlerts.Alerts) currentAlerts |= alert.Identity.Kind;
-            playerExperience = currentExperience with { Alerts = currentAlerts };
-        }
-        _buffer.Publish(
-            new PresentationSnapshot(
-                instances,
-                context.Tick,
-                context.TickDuration,
-                context.Entities.EntityCount,
-                intelligenceSnapshot,
-                _extraction?.Scenario.Simulation.SessionId ??
-                    SimulationSessionId.None,
-                playerExperience,
-                placementPreview,
-                debug,
-                construction,
-                _extraction?.Scenario.Simulation.Diagnostics.Capture(
-                    _extraction.Scenario.Simulation),
-                playerActions,
-                _vfxPool.Metrics with { PublishedEffects = _queuedVfx.Count, DiscardedSnapshotEffects = _droppedQueuedVfx },
-                strategicOverlay,
-                combatGroups,
-                _extraction is null || interaction.HoverSessionId != _extraction.Scenario.Simulation.SessionId
-                    ? null : PlayerHoverSummaryFactory.Capture(
-                    context, _extraction, interaction.HoveredEntity),
-                _extraction is null ? null : PlayerGuidanceSummaryFactory.Capture(context, _extraction, intelligenceSnapshot),
-                _extraction is not null && interaction.OperationsOpen ? OperationsSnapshotFactory.Capture(context, _extraction, instances,
-                    interaction.SelectedEntities.Count == 1 ? interaction.SelectedEntities[0] : default, interaction.SelectedEntities) : null,
-                actionableAlerts) { Changes = changes, ChunkDecorations = _decorations?.Capture(), Diagnosis = operationsDiagnosis, OperationsCauses = operationsCauses, MatchDebrief = CaptureMatchDebrief(playerExperience),
-                    NavigationDiagnosis = interaction.NavigationDiagnosticsOpen ? CaptureNavigationDiagnostics(context, instances) : null,
-                    ConstructionTemplate = _extraction is null ? null : ConstructionTemplatePreviewFactory.Capture(context, _extraction),
-                    Conveyors = CaptureConveyors(context, playerExperience?.Selection), DecalMetrics = _decals.Metrics, GroundMarks = _groundMarks.Capture(), WorldAudio = _worldAudio?.Complete(playerExperience, this),
-                    SelectedOrders = _extraction is null || interaction.SelectedEntities.Count == 0
-                        ? null
-                        : SelectedUnitOrderSnapshotFactory.Capture(context, _extraction, interaction.SelectedEntities),
-                    SelectedSight = _extraction is null || interaction.SelectedEntities.Count == 0
-                        ? null
-                        : SelectedSightSnapshot.Capture(context, _extraction, interaction.SelectedEntities),
-                    DockingZones = _extraction is null ? null : LogisticsZoneSnapshot.Capture(
-                        context.Entities, _extraction.Player, _extraction.Scenario.Terrain,
-                        interaction.SelectedEntities,
-                        interaction.HoverSessionId == _extraction.Scenario.Simulation.SessionId
-                            ? interaction.HoveredEntity : default) }, extractionStarted);
-        _previousCombatGroups = combatGroups;
+        long started = System.Diagnostics.Stopwatch.GetTimestamp();
+        Capture(_direct, context, copy: false, merge: false);
+        PresentationSnapshot snapshot = Prepare(_direct, parallel: false);
+        _buffer.Publish(snapshot, System.Diagnostics.Stopwatch.GetTimestamp() - started, 0);
     }
 
-    private ConveyorConstructionReadModel? CaptureConveyors(SimulationContext context, PlayerSelectionSummary? selected)
+    internal PresentationSnapshotBuffer Buffer => _buffer;
+
+    internal SimulationSessionId SessionId => _extraction?.Scenario.Simulation.SessionId ?? SimulationSessionId.None;
+
+    /// <summary>
+    /// Copies what the picture of a tick needs. Runs inside the tick and may ask the live services, but changes
+    /// nothing that <see cref="Prepare"/> uses.
+    /// </summary>
+    internal void Capture(PresentationFrame frame, SimulationContext context, bool copy, bool merge)
+    {
+        long started = System.Diagnostics.Stopwatch.GetTimestamp();
+        frame.Begin(context, copy, merge);
+        frame.Interaction = _extraction?.Interaction.Capture() ?? default;
+        CapturedInteractionRevision = frame.Interaction.Revision;
+        ref readonly PresentationInteractionRequestSnapshot interaction = ref frame.Interaction;
+        DebugOverlayCategory requiredDebugData = DebugOverlayPolicy.ResolveRequiredData(
+            interaction.DebugCategories, interaction.StrategicOverlay);
+        if (_extraction is not null) ApplyDebugCaptureState(_extraction.Scenario, requiredDebugData);
+        frame.Intelligence = CaptureIntelligence();
+        frame.AddStep(context.Tick, _extraction?.Scenario.Services.CombatRuntime.Events, frame.Intelligence);
+        if (_extraction is { } extraction) CaptureServices(frame, context, extraction, requiredDebugData != DebugOverlayCategory.None);
+        frame.CaptureTicks = System.Diagnostics.Stopwatch.GetTimestamp() - started;
+    }
+
+    // Models that read services of the running match. All of them are copies when this returns.
+    private void CaptureServices(PresentationFrame frame, SimulationContext context, PresentationExtractionContext extraction,
+        bool diagnosticsRequested)
+    {
+        ref readonly PresentationInteractionRequestSnapshot interaction = ref frame.Interaction;
+        MatchRuntime scenario = extraction.Scenario;
+        frame.Cover = scenario.Services.Cover.Freeze();
+        _cargoReader!.Read(context.Entities, scenario.Inventories, frame.Cargo);
+
+        PlayerExperienceSnapshot experience = CapturePlayerExperience(context, interaction);
+        frame.CargoFleet = null;
+        if (!experience.IsMatchComplete)
+        {
+            frame.CargoFleet = _cargoFleet.Observe(context, scenario.Simulation.SessionId, extraction.Player,
+                scenario.AutomatedDistribution.LastDebugSnapshot, scenario.Inventories);
+            if (frame.CargoFleet.HasValue)
+                experience = experience with { Alerts = experience.Alerts | PlayerAlertState.CargoFleetShortage };
+        }
+        frame.Experience = experience;
+        frame.Actions = PlayerActionSnapshotFactory.Capture(context, extraction, interaction);
+        frame.StrategicOverlay = interaction.StrategicOverlay == StrategicOverlayMode.None ? null
+            : StrategicOverlaySnapshotFactory.Capture(context, extraction, interaction.StrategicOverlay,
+                frame.Intelligence, _crossingLayout);
+        frame.PlacementPreview = CapturePlacementPreview(context, interaction);
+        frame.Construction = CaptureConstruction(context, interaction.DebugEnabled);
+        frame.Debug = diagnosticsRequested ? CaptureDebug(context, interaction, frame.Construction) : null;
+
+        scenario.Services.GroundMovement.SetNavigationDiagnosticObservations(interaction.NavigationDiagnosticsOpen);
+        scenario.Progress.SetNavigationDiagnosticWindow(extraction.Player, interaction.NavigationDiagnosticsOpen, context.Tick);
+        frame.Diagnosis = OperationsMeasurementCapture.Attach(context, extraction,
+            OperationsChainCapture.Capture(context, extraction, frame.Actions, experience, interaction.SelectedEntities),
+            frame.Actions, interaction.OperationsOpen && !experience.IsMatchComplete);
+        frame.Causes = experience.IsMatchComplete ? null : OperationsCauseCapture.Capture(context, extraction);
+        frame.Operations = interaction.OperationsOpen ? OperationsSnapshotFactory.Capture(context, extraction,
+            interaction.SelectedEntities.Count == 1 ? interaction.SelectedEntities[0] : default, interaction.SelectedEntities) : null;
+
+        frame.SimulationDiagnostics = scenario.Simulation.Diagnostics.Capture(scenario.Simulation);
+        frame.Hover = interaction.HoverSessionId != scenario.Simulation.SessionId ? null
+            : PlayerHoverSummaryFactory.Capture(context, extraction, interaction.HoveredEntity);
+        frame.Guidance = PlayerGuidanceSummaryFactory.Capture(context, extraction, frame.Intelligence);
+        frame.Debrief = CaptureMatchDebrief(experience);
+        frame.Navigation = interaction.NavigationDiagnosticsOpen ? CaptureNavigationDiagnostics(context) : null;
+        frame.ConstructionTemplate = ConstructionTemplatePreviewFactory.Capture(context, extraction);
+        ConveyorPreviewRequest? conveyor = extraction.Interaction.CaptureConveyorRequest();
+        frame.ConveyorRequest = conveyor?.Id ?? 0;
+        frame.ConveyorPlan = conveyor is { } request && request.Issuer == extraction.Player
+            ? scenario.Services.Conveyors.Preview(context.Entities, extraction.Player, request.Request, extraction.Side.CommandCore) : null;
+        frame.AvailableSteel = context.Entities.TryGetComponent(extraction.Side.CommandCore, out InventoryStorage storage)
+            ? scenario.Inventories.GetAvailableQuantity(storage.InventoryId, ResourceIds.Steel) : 0;
+        frame.SelectedOrders = interaction.SelectedEntities.Count == 0 ? null
+            : SelectedUnitOrderSnapshotFactory.Capture(context, extraction, interaction.SelectedEntities);
+    }
+
+    /// <summary>
+    /// Builds the picture of a captured frame. Reads only the frame and data that never changes during a match, so it
+    /// may run beside the simulation. Frames must be prepared one after the other.
+    /// </summary>
+    internal PresentationSnapshot Prepare(PresentationFrame frame, bool parallel)
+    {
+        SimulationContext context = frame.Context;
+        PresentationInteractionRequestSnapshot interaction = frame.Interaction;
+        FactionIntelligenceSnapshot? intelligenceSnapshot = frame.Intelligence;
+        SimulationTick first = frame.Steps[0].Tick;
+        _cover = frame.Cover;
+        LookWith(intelligenceSnapshot);
+
+        SimulationSessionId session = _extraction?.Scenario.Simulation.SessionId ?? SimulationSessionId.None;
+        _worldAudio?.Begin(session, _extraction?.Player ?? default, context.Tick, context.TickDuration, first);
+        _mechanicalShots.Clear(); _infantryHits.Clear(); _infantryDeaths.Clear();
+        _mechanicalHistory.Begin(session, context.Tick.Value, context.TickDuration.TotalSeconds, first.Value);
+        if (_vfxTick.HasValue && (session != _vfxSession || first.Value < _vfxTick.Value))
+        {
+            _vfxPool.Reset(); _decals.Reset(); _groundMarks.Reset(); _seenWrecks.Clear(); _instances.Restart(); _replacedRoads.Clear(); _collapses.Clear(); _previousSupplyStates.Clear(); _vfxTick = _dustTick = null;
+        }
+        _decalEntities = context.Entities;
+        // A capture that starts later than the first tick comes from a save: its wrecks are old news.
+        if (_vfxTick is null && context.Tick.Value > 1) AdoptExistingWrecks(context.Entities);
+        int eventStart = 0;
+        foreach (PresentationFrame.Step step in frame.Steps)
+        {
+            _vfxPool.BeginTick(step.Tick);
+            _decals.BeginTick(step.Tick);
+            // A shot counts as seen when it was seen in its own tick.
+            LookWith(step.Intelligence);
+            if (_vfxTick is null || step.Tick.Value > _vfxTick.Value)
+                CaptureCombatVfx(context.Entities, frame.Events, eventStart, step.EventEnd);
+            eventStart = step.EventEnd;
+        }
+        LookWith(intelligenceSnapshot);
+        _vfxTick = context.Tick.Value; _vfxSession = session;
+        CaptureNewWreckVfx(context);
+
+        // Both only read the frame and their own history, so they need not wait for the instances.
+        Task? beside = null;
+        SectorControlSnapshot? sectorControl = null;
+        CombatGroupOperationalSnapshot? combatGroups = null;
+        if (parallel && _extraction is not null) beside = Task.Run(CaptureArmy);
+        else CaptureArmy();
+        RenderInstanceList instances;
+        InstanceChanges changes;
+        try
+        {
+            _conveyors?.Update(context.Entities, frame.Cargo);
+            (instances, changes) = CaptureRenderInstances(context);
+        }
+        finally
+        {
+            // Nobody may touch the frame again before the other part has finished, not even after a failure.
+            // Waiting runs the part here when no other thread has started it yet. Its failure is thrown below.
+            try { beside?.Wait(); } catch (AggregateException) { }
+        }
+        beside?.GetAwaiter().GetResult();
+
+        void CaptureArmy()
+        {
+            if (_extraction is null) return;
+            if (intelligenceSnapshot is not null) sectorControl = _sectorControl.Update(context, _extraction, intelligenceSnapshot);
+            combatGroups = CombatGroupOperationalSnapshotFactory.Capture(context, _extraction.Player,
+                _extraction.Scenario.Simulation.SessionId, _combatGroupScratch, _previousCombatGroups);
+        }
+
+        PlayerExperienceSnapshot? playerExperience = frame.Experience;
+        ActionableAlertSnapshot? actionableAlerts = null;
+        if (_extraction is not null && playerExperience is { } experience)
+        {
+            actionableAlerts = _alerts.Capture(context, _extraction, experience, frame.Events, first, frame.CargoFleet, interaction.Notifications,
+                experience.IsMatchComplete ? null : _sectorControl.Alert).WithCauses(frame.Causes);
+            PlayerAlertState currentAlerts = PlayerAlertState.None;
+            foreach (var alert in actionableAlerts.Alerts) currentAlerts |= alert.Identity.Kind;
+            playerExperience = experience with { Alerts = currentAlerts };
+        }
+        frame.StrategicOverlay?.AttachSectors(sectorControl);
+        _previousCombatGroups = combatGroups;
+        bool selected = _extraction is not null && interaction.SelectedEntities.Count != 0;
+        return new PresentationSnapshot(instances, context.Tick, context.TickDuration, context.Entities.EntityCount,
+            intelligenceSnapshot, session, playerExperience, frame.PlacementPreview, frame.Debug, frame.Construction,
+            frame.SimulationDiagnostics, frame.Actions,
+            _vfxPool.Metrics with { PublishedEffects = _queuedVfx.Count, DiscardedSnapshotEffects = _droppedQueuedVfx },
+            frame.StrategicOverlay, combatGroups, frame.Hover, frame.Guidance, frame.Operations, actionableAlerts)
+        {
+            Changes = changes,
+            ChunkDecorations = _decorations?.Capture(),
+            Diagnosis = frame.Diagnosis,
+            OperationsCauses = frame.Causes,
+            MatchDebrief = frame.Debrief,
+            NavigationDiagnosis = frame.Navigation,
+            ConstructionTemplate = frame.ConstructionTemplate,
+            Conveyors = CaptureConveyors(frame, playerExperience?.Selection),
+            DecalMetrics = _decals.Metrics,
+            GroundMarks = _groundMarks.Capture(),
+            WorldAudio = _worldAudio?.Complete(playerExperience, this),
+            SelectedOrders = frame.SelectedOrders,
+            SelectedSight = selected ? SelectedSightSnapshot.Capture(context, _extraction!, interaction.SelectedEntities) : null,
+            DockingZones = _extraction is null ? null : LogisticsZoneSnapshot.Capture(context.Entities, _extraction.Player,
+                _extraction.Scenario.Terrain, interaction.SelectedEntities,
+                interaction.HoverSessionId == session ? interaction.HoveredEntity : default)
+        };
+    }
+
+    private ConveyorConstructionReadModel? CaptureConveyors(PresentationFrame frame, PlayerSelectionSummary? selected)
     {
         if (_extraction is null) return null;
-        var request=_extraction.Interaction.CaptureConveyorRequest();
-        var service=_extraction.Scenario.Services.Conveyors;
-        ConveyorPlan? plan=request is {} r && r.Issuer==_extraction.Player?
-            service.Preview(context.Entities,_extraction.Player,r.Request,_extraction.Side.CommandCore):null;
-        double available=context.Entities.TryGetComponent(_extraction.Side.CommandCore,out InventoryStorage storage)?
-            _extraction.Scenario.Inventories.GetAvailableQuantity(storage.InventoryId,ResourceIds.Steel):0;
+        EntityRegistry entities = frame.Context.Entities;
         var scenario = _extraction.Scenario;
         var ports = _conveyors!.Ports;
         // The marker/description budget is independent of the authoritative port set.
         var information = ports.Take(128).Select(port =>
         {
-            int mask = scenario.Services.ConveyorFlow.AllowedResources(context.Entities, port);
+            int mask = scenario.Services.ConveyorFlow.AllowedResources(entities, port);
             return new ConveyorPortInformation(port.Building, port.Input,
                 ConveyorPortInformationCapture.Materials(scenario, mask), mask);
         }).ToArray();
         var pieces = _conveyors.Pieces;
         BuildingConveyorConnectionSnapshot? selectedConnections = null;
         if (selected is { Count: 1, Kind: PlayerSelectionKind.Building } focus &&
-            context.Entities.IsAlive(focus.PrimaryEntity) &&
-            context.Entities.TryGetComponent(focus.PrimaryEntity, out ControllableEntity control) &&
+            entities.IsAlive(focus.PrimaryEntity) &&
+            entities.TryGetComponent(focus.PrimaryEntity, out ControllableEntity control) &&
             control.Owner == _extraction.Player &&
             (control.Category & ControllableEntityCategory.Building) != 0)
         {
-            bool unavailable = !context.Entities.TryGetComponent(focus.PrimaryEntity, out CompletedBuilding completed) ||
+            bool unavailable = !entities.TryGetComponent(focus.PrimaryEntity, out CompletedBuilding completed) ||
                 completed.Owner != _extraction.Player ||
-                context.Entities.TryGetComponent(focus.PrimaryEntity, out HealthState health) && health.IsDepleted;
+                entities.TryGetComponent(focus.PrimaryEntity, out HealthState health) && health.IsDepleted;
             selectedConnections = BuildingConveyorConnectionCapture.Capture(focus.PrimaryEntity,
                 _extraction.Player, ports, pieces,
                 port => ConveyorPortInformationCapture.Materials(scenario,
-                    scenario.Services.ConveyorFlow.AllowedResources(context.Entities, port)), unavailable);
+                    scenario.Services.ConveyorFlow.AllowedResources(entities, port)), unavailable);
         }
-        return new(request?.Id??0,context.Tick,plan,available,pieces,ports)
+        return new(frame.ConveyorRequest, frame.Context.Tick, frame.ConveyorPlan, frame.AvailableSteel, pieces, ports)
         { PortInformation = Array.AsReadOnly(information), SelectedBuildingConnections = selectedConnections,
             BeltMaterials = ConveyorPortInformationCapture.Materials(scenario, (1 << ConveyorSimulationSystem.EligibleResources.Count) - 1) };
     }
@@ -376,17 +389,7 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
         _instances.Begin(context.Tick.Value * context.TickDuration.TotalSeconds);
 
         bool bridgeOperational = false, fordOperational = false;
-        if (_extraction is not null && _crossingLayout is not null)
-        {
-            foreach (var crossing in _visualCrossingEntities)
-            {
-                if (!entities.TryGetComponent(crossing, out StrategicInfrastructureState state) ||
-                    state.State != StrategicInfrastructureOperationalState.Operational ||
-                    !entities.TryGetComponent(crossing, out InfrastructurePresentationIdentity identity)) continue;
-                bridgeOperational |= identity.Kind == InfrastructurePresentationKind.RoadBridge;
-                fordOperational |= identity.Kind == InfrastructurePresentationKind.Ford;
-            }
-        }
+        _crossingLayout?.ReadCrossings(entities, out bridgeOperational, out fordOperational);
         foreach (EntityId entity in entities.Query<
                      WorldTransform,
                      VisualIdentity>(
@@ -1165,27 +1168,20 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
     }
 
     private void CaptureCombatVfx(
-        SimulationContext context)
+        EntityRegistry entities,
+        List<CombatEvent> events,
+        int start,
+        int end)
     {
-        if (_extraction is null)
-        {
-            return;
-        }
-
-        IReadOnlyList<CombatEvent> events =
-            _extraction.Scenario.Services.CombatRuntime.Events;
-
-        for (int index = 0;
-             index < events.Count;
+        for (int index = start;
+             index < end;
              index++)
         {
             CombatEvent combatEvent =
                 events[index];
 
-            if (combatEvent.Tick !=
-                    context.Tick ||
-                !IsCombatEffectVisible(
-                    context.Entities,
+            if (!IsCombatEffectVisible(
+                    entities,
                     combatEvent))
             {
                 continue;
@@ -1193,14 +1189,14 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
 
             if (combatEvent.Type == CombatEventType.DamageApplied) _infantryHits.Add(combatEvent.Target);
             if (combatEvent.Type == CombatEventType.EntityDestroyed) _infantryDeaths.Add(combatEvent.Target);
-            CaptureWorldAudioCombat(context.Entities, combatEvent);
+            CaptureWorldAudioCombat(entities, combatEvent);
 
             switch (combatEvent.Type)
             {
                 case CombatEventType.ShotFired:
                     _mechanicalShots.Add(combatEvent.Source);
                     CaptureShotVfx(
-                        context.Entities,
+                        entities,
                         events,
                         index,
                         combatEvent);
@@ -1208,7 +1204,7 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
 
                 case CombatEventType.Impact:
                     CaptureImpactVfx(
-                        context.Entities,
+                        entities,
                         combatEvent);
                     break;
             }
@@ -1230,8 +1226,8 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
     {
         if (entities.TryGetComponent(entity, out SuppressionState suppression) && suppression.Level != SuppressionLevel.Normal)
             return suppression.Level == SuppressionLevel.Pinned ? InfantryPosture.Pinned : InfantryPosture.Suppressed;
-        return _extraction is not null && entities.TryGetComponent(entity, out WorldTransform transform) &&
-            _extraction.Scenario.Services.Cover.ProtectionAt(transform.Position).DamageMultiplier < 1
+        return _cover is not null && entities.TryGetComponent(entity, out WorldTransform transform) &&
+            _cover.ProtectionAt(transform.Position).DamageMultiplier < 1
                 ? InfantryPosture.Cover : InfantryPosture.Standing;
     }
 
@@ -1283,7 +1279,7 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
 
     private void CaptureShotVfx(
         EntityRegistry entities,
-        IReadOnlyList<CombatEvent> events,
+        List<CombatEvent> events,
         int eventIndex,
         in CombatEvent combatEvent)
     {
@@ -1575,15 +1571,19 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
             float duration = BuildingCollapse.DurationSeconds(collapse.Standing.Transform);
             ulong age = tick.Value - collapse.Start, ticks = (ulong)MathF.Ceiling(duration * 20);
             // Sight that returns later shows the wreck, not the rest of the fall.
-            if (age >= ticks || !entities.IsAlive(collapse.Wreck) || !IsVisibleToViewer(entities, collapse.Wreck))
+            if (!entities.IsAlive(collapse.Wreck) || !IsVisibleToViewer(entities, collapse.Wreck))
             {
                 _collapses.RemoveAt(i);
                 continue;
             }
             int bursts = BuildingCollapse.DustBursts(collapse.Standing.Transform);
             ulong step = Math.Max(1, ticks / (ulong)bursts);
-            if (age % step == 0 && age / step < (ulong)bursts && _dustTick != tick.Value)
-                SpawnAt(VfxEffectKind.DestructionDustCloud, BuildingCollapse.DustPoint(collapse.Standing.Transform, (int)(age / step)), tick);
+            // Bursts of ticks without a picture of their own come now.
+            for (int burst = 0; burst < bursts && (ulong)burst * step <= age; burst++)
+                if (_dustTick is not { } last || collapse.Start + (ulong)burst * step > last)
+                    SpawnAt(VfxEffectKind.DestructionDustCloud, BuildingCollapse.DustPoint(collapse.Standing.Transform, burst), tick);
+            // The end can lie in a tick without a picture, so its bursts come first.
+            if (age >= ticks) _collapses.RemoveAt(i);
         }
         _dustTick = tick.Value;
     }
@@ -2224,12 +2224,7 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
             return true;
         }
 
-        return
-            _intelligence.GetTerrainState(
-                _viewingFaction,
-                _intelligence.WorldToCell(
-                    position)) ==
-            IntelligenceState.Visible;
+        return CurrentSight().Sees(position);
     }
 
     private static Quaternion CreateDirectionRotation(
@@ -2349,9 +2344,21 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
             return true;
         }
 
-        return _intelligence.IsEntityCurrentlyIdentified(
-            _viewingFaction,
-            entity);
+        return CurrentSight().Identifies(entity);
+    }
+
+    private void LookWith(FactionIntelligenceSnapshot? snapshot)
+    {
+        if (snapshot is not null) _frameSight.Update(snapshot, _intelligenceWorldBounds.HasValue);
+        _sight = snapshot is null ? null : _frameSight;
+    }
+
+    private PresentationSight CurrentSight()
+    {
+        if (_sight is not null) return _sight;
+        // Nothing was prepared yet.
+        LookWith(CaptureIntelligence());
+        return _sight!;
     }
 
     private FactionIntelligenceSnapshot? CaptureIntelligence()

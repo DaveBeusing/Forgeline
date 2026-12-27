@@ -31,7 +31,7 @@ internal sealed class ResourceDepositFieldComposer(ITerrainQuery terrain, Runtim
 
     internal void Begin(EntityRegistry entities)
     {
-        if (!ReferenceEquals(_registry, entities)) { _cache.Clear(); _registry = entities; }
+        if (!ReferenceEquals(_registry, entities.Origin)) { _cache.Clear(); _registry = entities.Origin; }
         _seen.Clear();
         _deposits = 0;
     }

@@ -239,7 +239,7 @@ Rendering and simulation operate independently:
 ```text
 Simulation-owned completed tick
     ↓
-PresentationExtractor
+PresentationExtractor (copy inside the tick, preparation beside it)
     ↓
 PresentationSnapshot(session, tick)
     ↓
@@ -256,7 +256,7 @@ Bounded copied command-result buffer
 HUD / interaction feedback
 ```
 
-The renderer consumes extracted presentation/world data and does not determine simulation outcomes. `PresentationExtractor` observes the completed post-tick boundary and publishes one coherent envelope containing copied render instances, faction-filtered intelligence, local HUD/selection inspection, placement preview results, construction state, player-facing strategic-overlay state, copied diagnostics, and optional copied debug state. `RenderWorld` retains previous/current snapshots for visual transform interpolation only within one `SimulationSessionId`.
+The renderer consumes extracted presentation/world data and does not determine simulation outcomes. `PresentationExtractor` observes the completed post-tick boundary, copies what the picture needs and publishes, from a thread of its own, one coherent envelope containing copied render instances, faction-filtered intelligence, local HUD/selection inspection, placement preview results, construction state, player-facing strategic-overlay state, copied diagnostics, and optional copied debug state. `RenderWorld` retains previous/current snapshots for visual transform interpolation only within one `SimulationSessionId`.
 
 Selection picking operates against extracted instances. It filters hidden/off-screen, foreign-owned, and disallowed-category entities before returning the same full-generation `EntityId` used by simulation. Player commands cross back through `PlayerCommandGateway`, which records correlation/source/tick/sequence metadata and publishes resolved outcomes as copied bounded results instead of exposing mutable command objects to rendering.
 

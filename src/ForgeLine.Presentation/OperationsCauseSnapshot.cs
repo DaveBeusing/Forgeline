@@ -91,31 +91,25 @@ public sealed class OperationsCauseSnapshot
 
 internal static class OperationsCauseCapture
 {
-    internal static OperationsCauseSnapshot Capture(SimulationContext context, PresentationExtractionContext extraction,
-        RenderInstanceList instances)
+    internal static OperationsCauseSnapshot Capture(SimulationContext context, PresentationExtractionContext extraction)
     {
         var scenario = extraction.Scenario;
-        bool limited = instances.Length > OperationsCauseSnapshot.MaximumScannedInstances;
-        int scanned = Math.Min(instances.Length, OperationsCauseSnapshot.MaximumScannedInstances);
         var groups = new Dictionary<(OperationsDiagnosisReason Reason, EntityId Cause, PowerNetworkId Network, ResourceId Resource), List<EntityId>>();
         var deficientNetworks = scenario.Power.Networks.Take(OperationsCauseSnapshot.MaximumScannedInstances)
             .Where(x => x.Deficit > 0).Select(x => x.NetworkId).ToHashSet();
-        limited |= scenario.Power.Networks.Count > OperationsCauseSnapshot.MaximumScannedInstances;
+        bool limited = scenario.Power.Networks.Count > OperationsCauseSnapshot.MaximumScannedInstances;
         int members = 0;
         var flows = scenario.Services.ConveyorFlow;
         bool flowsCurrent = flows.ObservationTick == context.Tick;
-        // Most instances have no problem at all. Only the few that do are looked at closely.
+        // Most entities have no problem at all. Only the few that do are looked at closely.
         var affected = new List<EntityId>();
-        int index = 0;
-        foreach (ref readonly InstanceCore instance in instances.Cores)
-        {
-            if (index++ == scanned) break;
-            if (OperationsWorldOverlay.IsOwnedVisible(instance, extraction.Player) &&
-                (deficientNetworks.Count > 0 && WithoutPower(instance.Entity, out _) || flowsCurrent && Blocked(instance.Entity, out _, out _)) &&
-                Authorized(instance.Entity)) affected.Add(instance.Entity);
-        }
+        if (deficientNetworks.Count > 0)
+            foreach (EntityId entity in context.Entities.Query<PowerConsumer>())
+                if (WithoutPower(entity, out _) && Visible(entity)) affected.Add(entity);
+        if (flowsCurrent)
+            foreach (EntityId entity in context.Entities.Query<ConveyorFlowState>())
+                if (Blocked(entity, out _, out _) && Visible(entity)) affected.Add(entity);
         affected.Sort();
-        HashSet<EntityId>? visible = null;
         // Stable full-entity order makes bounded admission independent of draw ordering inside the observed slice.
         foreach (var entity in affected.Distinct())
         {
@@ -146,20 +140,7 @@ internal static class OperationsCauseCapture
             reason = OperationsChainCapture.ConveyorReason(fact.Reason);
             return reason is not (OperationsDiagnosisReason.Unknown or OperationsDiagnosisReason.None or OperationsDiagnosisReason.NoPower);
         }
-        bool Visible(EntityId entity)
-        {
-            if (visible is null)
-            {
-                visible = [];
-                int seen = 0;
-                foreach (ref readonly InstanceCore instance in instances.Cores)
-                {
-                    if (seen++ == scanned) break;
-                    if (OperationsWorldOverlay.IsOwnedVisible(instance, extraction.Player)) visible.Add(instance.Entity);
-                }
-            }
-            return visible.Contains(entity) && Authorized(entity);
-        }
+        bool Visible(EntityId entity) => OwnedEntityVisibility.IsDrawn(context.Entities, entity, extraction.Player) && Authorized(entity);
         bool Authorized(EntityId entity) => context.Entities.TryGetComponent(entity, out ControllableEntity owner) &&
             owner.Owner == extraction.Player && owner.IsControllable &&
             (!context.Entities.TryGetComponent(entity, out CompletedBuilding building) || building.Owner == extraction.Player) &&

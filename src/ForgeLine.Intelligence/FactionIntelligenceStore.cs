@@ -427,15 +427,7 @@ public sealed class FactionIntelligenceStore
         }
         System.Buffers.ArrayPool<IntelligenceState>.Shared.Return(terrain);
 
-        IntelligenceContact[] contacts =
-            state is not null
-                ? state.Contacts.Values
-                    .OrderBy(
-                        static contact =>
-                            contact.ContactKey)
-                    .Select(ToPublicContact)
-                    .ToArray()
-                : [];
+        IntelligenceContact[] contacts = state is not null ? CaptureContacts(state) : [];
 
         return new FactionIntelligenceSnapshot(
             faction,
@@ -450,6 +442,16 @@ public sealed class FactionIntelligenceStore
                 if ((uint)(cell.X - minimumX) < (uint)width && (uint)(cell.Z - minimumZ) < (uint)height)
                     target[(cell.Z - minimumZ) * width + cell.X - minimumX] = value;
         }
+    }
+
+    private IntelligenceContact[] CaptureContacts(FactionState state)
+    {
+        // Contacts are never forgotten and keep their key, so the order only changes with a new one.
+        if (state.ContactOrder.Length != state.Contacts.Count)
+            state.ContactOrder = [.. state.Contacts.OrderBy(static pair => pair.Value.ContactKey).Select(static pair => pair.Key)];
+        var contacts = new IntelligenceContact[state.ContactOrder.Length];
+        for (int index = 0; index < contacts.Length; index++) contacts[index] = ToPublicContact(state.Contacts[state.ContactOrder[index]]);
+        return contacts;
     }
 
     public int GetExploredCellCount(FactionId faction)
@@ -598,6 +600,8 @@ public sealed class FactionIntelligenceStore
 
         public Dictionary<EntityId, ContactRecord> Contacts { get; } =
             new();
+
+        public EntityId[] ContactOrder { get; set; } = [];
 
         // The cells handed out last. Snapshots share them until something is discovered or lost from sight.
         public VisibilityCellSnapshot[]? CapturedCells { get; set; }

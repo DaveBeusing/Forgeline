@@ -9,16 +9,11 @@ namespace ForgeLine.Presentation;
 internal static class OperationsMeasurementCapture
 {
     internal static OperationsDiagnosisSnapshot? Attach(SimulationContext context, PresentationExtractionContext extraction,
-        OperationsDiagnosisSnapshot? diagnosis, PlayerActionSnapshot? actions, RenderInstanceList instances, bool enabled)
+        OperationsDiagnosisSnapshot? diagnosis, PlayerActionSnapshot? actions, bool enabled)
     {
         var scenario = extraction.Scenario;
         var subjects = new List<OperationsWindowSubject>();
         bool distributionObserved = scenario.AutomatedDistribution.LastDebugSnapshot.Tick == context.Tick;
-        var visible = new HashSet<EntityId>();
-        bool limited = enabled && instances.Length > OperationsCauseSnapshot.MaximumScannedInstances;
-        if (enabled)
-            for (int i = 0; i < Math.Min(instances.Length, OperationsCauseSnapshot.MaximumScannedInstances); i++)
-                if (OperationsWorldOverlay.IsOwnedVisible(instances.Core(i), extraction.Player)) visible.Add(instances.Core(i).Entity);
         if (enabled && diagnosis is not null)
         {
             // Compatible input resources remain observed across completed cycles; no demand is inferred.
@@ -34,7 +29,7 @@ internal static class OperationsMeasurementCapture
         }
         var observation = scenario.Progress.ObserveOperations(extraction.Player, context.Tick, context.TickDuration, subjects);
         if (diagnosis is null) return null;
-        if (limited || diagnosis.TotalRows > diagnosis.Rows.Count || diagnosis.TotalLinks > diagnosis.Links.Count || diagnosis.OmittedSteps > 0)
+        if (diagnosis.TotalRows > diagnosis.Rows.Count || diagnosis.TotalLinks > diagnosis.Links.Count || diagnosis.OmittedSteps > 0)
             observation = new(observation.Session, observation.Tick, observation.Player, observation.Measurements, observation.OmittedSubjects, limited: true);
         return new(diagnosis.Session, diagnosis.Tick, diagnosis.Player, diagnosis.Rows, diagnosis.Links,
             diagnosis.TotalRows, diagnosis.Root, diagnosis.OmittedSteps, diagnosis.HasCycle,
@@ -42,7 +37,7 @@ internal static class OperationsMeasurementCapture
 
         void Add(EntityId entity, ResourceId resource)
         {
-            if (!resource.IsSpecified || !visible.Contains(entity) ||
+            if (!resource.IsSpecified || !OwnedEntityVisibility.IsDrawn(context.Entities, entity, extraction.Player) ||
                 !context.Entities.TryGetComponent(entity, out ControllableEntity owner) ||
                 owner.Owner != extraction.Player || !owner.IsControllable ||
                 context.Entities.TryGetComponent(entity, out CompletedBuilding building) && building.Owner != extraction.Player ||

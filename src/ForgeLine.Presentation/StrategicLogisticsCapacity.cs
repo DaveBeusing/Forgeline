@@ -2,6 +2,7 @@ using System.Numerics;
 using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Economy;
+using ForgeLine.Ecs;
 using ForgeLine.Game;
 using ForgeLine.Logistics;
 using ForgeLine.Simulation;
@@ -52,30 +53,37 @@ public sealed class StrategicLogisticsCapacitySnapshot
 internal static class StrategicLogisticsCapacityCapture
 {
     internal static StrategicLogisticsCapacitySnapshot Capture(SimulationContext context,
-        PresentationExtractionContext extraction, RenderInstanceList instances)
+        PresentationExtractionContext extraction, CrossingVisualLayout? crossings)
     {
         var scenario = extraction.Scenario;
         var entities = context.Entities;
         var positions = new Dictionary<EntityId, Vector3>();
         bool limited = false;
-        for (int i = 0; i < instances.Length; i++)
+        bool bridge = false, ford = false;
+        crossings?.ReadCrossings(entities, out bridge, out ford);
+        foreach (EntityId entity in entities.Query<ControllableEntity, WorldTransform>(QueryIterationOrder.StableByEntityIndex))
         {
-            ref readonly var instance = ref instances.Core(i);
-            if (!OperationsWorldOverlay.IsOwnedVisible(instance, extraction.Player) ||
-                !entities.TryGetComponent(instance.Entity, out ControllableEntity owner) || !owner.IsControllable || owner.Owner != extraction.Player ||
-                entities.TryGetComponent(instance.Entity, out CompletedBuilding building) && building.Owner != extraction.Player ||
-                entities.TryGetComponent(instance.Entity, out UnitProductionFacility factory) && factory.Owner != extraction.Player ||
-                entities.TryGetComponent(instance.Entity, out SupplyDepot depot) && depot.Owner != extraction.Player ||
-                entities.TryGetComponent(instance.Entity, out ConveyorPiece belt) && belt.Owner != extraction.Player ||
-                entities.TryGetComponent(instance.Entity, out SupplyProvider provider) && provider.Owner != extraction.Player ||
-                entities.TryGetComponent(instance.Entity, out SupplyTruck truck) && truck.Owner != extraction.Player ||
-                entities.TryGetComponent(instance.Entity, out CargoTransport cargo) && cargo.Owner != extraction.Player) continue;
-            var p = instance.Transform.Position;
+            if (!OwnedEntityVisibility.IsDrawn(entities, entity, extraction.Player) ||
+                !entities.TryGetComponent(entity, out ControllableEntity owner) || !owner.IsControllable || owner.Owner != extraction.Player ||
+                entities.TryGetComponent(entity, out CompletedBuilding building) && building.Owner != extraction.Player ||
+                entities.TryGetComponent(entity, out UnitProductionFacility factory) && factory.Owner != extraction.Player ||
+                entities.TryGetComponent(entity, out SupplyDepot depot) && depot.Owner != extraction.Player ||
+                entities.TryGetComponent(entity, out ConveyorPiece belt) && belt.Owner != extraction.Player ||
+                entities.TryGetComponent(entity, out SupplyProvider provider) && provider.Owner != extraction.Player ||
+                entities.TryGetComponent(entity, out SupplyTruck truck) && truck.Owner != extraction.Player ||
+                entities.TryGetComponent(entity, out CargoTransport cargo) && cargo.Owner != extraction.Player) continue;
+            WorldTransform pose = entities.GetComponent<WorldTransform>(entity);
+            var p = pose.Position;
+            // The marker stands on the truck as it is drawn, which is on the deck of a bridge.
+            if (crossings is not null && entities.TryGetComponent(entity, out UnitIdentity unit) &&
+                (unit.UnitId == UnitIds.CargoTruck || unit.UnitId == UnitIds.SupplyTruck))
+                p = crossings.GroundTruck(new RenderTransform(pose.Position, pose.Rotation, pose.Scale),
+                    unit.UnitId == UnitIds.CargoTruck, bridge, ford).Position;
             if (!float.IsFinite(p.X) || !float.IsFinite(p.Y) || !float.IsFinite(p.Z)) continue;
             if (positions.Count == StrategicLogisticsCapacitySnapshot.MaximumScanned) { limited = true; break; }
             // The line runs along the belt, not through its feet.
-            if (entities.TryGetComponent(instance.Entity, out ConveyorPiece piece)) p.Y = piece.Placement.Bounds.Maximum.Y;
-            positions[instance.Entity] = p;
+            if (entities.TryGetComponent(entity, out ConveyorPiece piece)) p = piece.Placement.RenderPivot with { Y = piece.Placement.Bounds.Maximum.Y };
+            positions[entity] = p;
         }
         var queues = new PriorityQueue<StrategicLogisticsCapacityItem, (int, int)>[3];
         for (int i = 0; i < queues.Length; i++) queues[i] = new();
