@@ -18,7 +18,7 @@ public sealed class ChunkDecorationProvider(ChunkDecorationSnapshot snapshot) : 
 
 public sealed class ChunkDecorationSnapshot
 {
-    public const int MaximumChunks = 4096, MaximumInstances = 1_000_000, MaximumAssets = 128;
+    public const int MaximumChunks = 4096, MaximumInstances = 1_000_000, MaximumAssets = 192;
     internal readonly ChunkDecorationChunk[] Chunks;
     public int ChunkCount => Chunks.Length;
     public int InstanceCount { get; }
@@ -33,7 +33,9 @@ public sealed class ChunkDecorationSnapshot
     /// <param name="chunks">Wild plants and rocks.</param>
     /// <param name="settlement">Buildings, vehicles, fields and planted trees of the same map.</param>
     /// <param name="keepSettlementTrees">Keeps planted trees and hedges when the small ground detail fades out.</param>
-    public ChunkDecorationSnapshot(IEnumerable<EnvironmentScatterChunk> chunks, SettlementPlan? settlement = null, bool keepSettlementTrees = false)
+    /// <param name="ground">The ground below the settlement. Without it the yards stay empty.</param>
+    public ChunkDecorationSnapshot(IEnumerable<EnvironmentScatterChunk> chunks, SettlementPlan? settlement = null, bool keepSettlementTrees = false,
+        ITerrainQuery? ground = null)
     {
         ArgumentNullException.ThrowIfNull(chunks);
         var copied = new List<ChunkDecorationChunk>();
@@ -41,7 +43,7 @@ public sealed class ChunkDecorationSnapshot
         var identities = new HashSet<ulong>();
         var assets = new HashSet<string>(StringComparer.Ordinal);
         Settlement = settlement ?? SettlementPlan.Empty;
-        var built = SettlementDecoration.CreateChunks(Settlement, keepSettlementTrees);
+        var built = SettlementDecoration.CreateChunks(Settlement, keepSettlementTrees, ground);
         foreach (var chunk in chunks)
         {
             ArgumentNullException.ThrowIfNull(chunk);
@@ -138,5 +140,7 @@ public readonly record struct DecorationRenderMetadata(ulong StableId, string? M
     public bool IsSpecified => MeshAssetId is not null;
     /// <summary>Draws the plant in its autumn colors.</summary>
     public bool Autumn { get; init; }
+    /// <summary>A model of the settlement kit. It changes its form by the pixels that a meter covers.</summary>
+    public bool IsSettlement { get; init; }
     public bool IsCrop { get; init; }
 }

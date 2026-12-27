@@ -399,11 +399,11 @@ public sealed partial class SimpleInstanceRenderer
         }
         else if (instance.Decoration.IsSpecified)
         {
-            WorldAssetLod lod = SelectWorldLod(diameter, previousLod);
-            look.Mesh = FindMesh(DecorationMesh(instance.Decoration, lod == WorldAssetLod.Reduced));
+            int lod = SelectDecorationLod(instance, diameter, previousLod);
+            look.Mesh = FindMesh(DecorationMesh(instance.Decoration, lod));
             if (_runtimeAssets is not null && look.Mesh < 0) look.Mesh = FindMesh(instance.Decoration.MeshAssetId!);
             if (_runtimeAssets is not null && look.Mesh < 0) return false;
-            look.RetainedLod = lod == WorldAssetLod.Reduced ? 1 : 0;
+            look.RetainedLod = lod;
             CountLod(views, look.RetainedLod);
             material = look.Mesh >= 0 && MeshOf(look.Mesh).HasMaterial ? null : WorldPresentationCatalog.Get(instance.WorldFeature.Visual).MaterialAssetId;
         }
@@ -426,6 +426,17 @@ public sealed partial class SimpleInstanceRenderer
 
     private WorldAssetLod SelectWorldLod(float diameter, int previousLod) =>
         ScreenSpaceLod.Select(diameter, previousLod, 65.0f, 18.0f, _lodDiameterScale) > 0 ? WorldAssetLod.Reduced : WorldAssetLod.High;
+
+    /// <summary>
+    /// A building keeps its windows and gutters while a meter covers five pixels, whatever its size. A large block would
+    /// otherwise draw all of them at a distance where nobody can see one.
+    /// </summary>
+    private int SelectDecorationLod(in RenderInstance instance, float diameter, int previousLod)
+    {
+        if (!instance.Decoration.IsSettlement) return SelectWorldLod(diameter, previousLod) == WorldAssetLod.Reduced ? 1 : 0;
+        float meters = instance.Transform.Scale.Length();
+        return ScreenSpaceLod.Select(diameter, previousLod, meters * 5, meters * 1.6f, _lodDiameterScale);
+    }
 
     private void CountLod(int views, int lod)
     {

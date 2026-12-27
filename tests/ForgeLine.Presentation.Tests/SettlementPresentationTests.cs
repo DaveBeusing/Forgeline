@@ -28,10 +28,11 @@ public sealed class SettlementPresentationTests
     public void ObjectsKeepTheirPlaceSizeAndDirection()
     {
         var plan = Town.Value.Definition.Settlement;
+        var shown = SettlementYards.Create(plan, null);
         var chunks = SettlementDecoration.CreateChunks(plan);
         for (int index = 0; index < plan.Objects.Count; index += 97)
         {
-            var item = plan.Objects[index];
+            var item = shown[index];
             var model = SettlementCatalog.Models[item.Model];
             var coordinate = new ChunkCoordinate(item.X / 256_000, item.Z / 256_000);
             var (species, instances) = chunks[coordinate];
@@ -41,6 +42,61 @@ public sealed class SettlementPresentationTests
             Assert.Equal(item.YawCentidegrees / 100f, transform.YawDegrees);
             Assert.Equal(model.AssetId, species[instance.SpeciesIndex].AssetId);
             Assert.Equal(model.Height * item.ScalePermille / 1_000_000f, transform.SizeMeters.Y, 3);
+        }
+    }
+
+    [Fact]
+    public void NeighboringHousesNeverLookTheSame()
+    {
+        var plan = Town.Value.Definition.Settlement;
+        var objects = SettlementYards.Create(plan, null);
+        Assert.Equal(plan.Objects.Count, objects.Length);
+        var buildings = new List<SettlementObject>();
+        for (int index = 0; index < objects.Length; index++)
+        {
+            var (planned, shown) = (plan.Objects[index], objects[index]);
+            var (before, after) = (SettlementCatalog.Models[planned.Model], SettlementCatalog.Models[shown.Model]);
+            Assert.Equal((planned.X, planned.Y, planned.Z, planned.YawCentidegrees, planned.ScalePermille), (shown.X, shown.Y, shown.Z, shown.YawCentidegrees, shown.ScalePermille));
+            Assert.Equal((before.Role, before.Width, before.Height, before.Depth), (after.Role, after.Width, after.Height, after.Depth));
+            if (after.Role != SettlementRole.Building) Assert.Equal(planned, shown);
+            else if (after.Name.StartsWith("house_", StringComparison.Ordinal)) buildings.Add(shown);
+        }
+        Assert.True(buildings.Select(b => b.Model).Distinct().Count() > 12);
+        for (int a = 0; a < buildings.Count; a++)
+            for (int b = a + 1; b < buildings.Count; b++)
+                if (Vector2.Distance(new(buildings[a].X, buildings[a].Z), new(buildings[b].X, buildings[b].Z)) < 40_000)
+                    Assert.NotEqual((buildings[a].Model, buildings[a].Tint), (buildings[b].Model, buildings[b].Tint));
+    }
+
+    [Fact]
+    public void YardsAreFurnishedWithoutTouchingBuildingsOrStreets()
+    {
+        var plan = Town.Value.Definition.Settlement;
+        var terrain = Town.Value.CreateTerrain();
+        var objects = SettlementYards.Create(plan, terrain);
+        Assert.Equal(objects, SettlementYards.Create(plan, terrain));
+        SettlementObject[] added = objects[plan.Objects.Count..];
+        int buildings = plan.Objects.Count(o => SettlementCatalog.Models[o.Model].Role == SettlementRole.Building);
+        Assert.InRange(added.Length, buildings, buildings * 8);
+        Assert.True(added.Select(o => o.Model).Distinct().Count() >= 20);
+        var solid = objects.Where(o => SettlementCatalog.Models[o.Model].Role == SettlementRole.Building).Select(Footprint).ToArray();
+        var streets = plan.Streets.Select(s => new GroundFootprint((s.Start + s.End) / 2, s.WidthMeters / 2, Vector2.Distance(s.Start, s.End) / 2,
+            MathF.Atan2(s.End.X - s.Start.X, s.End.Y - s.Start.Y))).ToArray();
+        foreach (var item in added)
+        {
+            var place = Footprint(item);
+            Assert.StartsWith("yard_", SettlementCatalog.Models[item.Model].Name, StringComparison.Ordinal);
+            Assert.DoesNotContain(solid, other => SettlementYards.Overlaps(place, other));
+            Assert.DoesNotContain(streets, other => SettlementYards.Overlaps(place, other));
+            Assert.True(terrain.TrySampleHeight(place.Center.X, place.Center.Y, out float height));
+            Assert.InRange(item.Y / 1000f, height - .75f, height + .75f);
+        }
+
+        static GroundFootprint Footprint(SettlementObject item)
+        {
+            var model = SettlementCatalog.Models[item.Model];
+            return new(new Vector2(item.X, item.Z) / 1000, model.Width * item.ScalePermille / 2_000_000f, model.Depth * item.ScalePermille / 2_000_000f,
+                item.YawCentidegrees * MathF.PI / 18000);
         }
     }
 
@@ -80,6 +136,21 @@ public sealed class SettlementPresentationTests
         {
             var size = exports.RootElement.GetProperty(model.Name).GetProperty("sizeMeters");
             Assert.Equal((model.Width, model.Height, model.Depth), (Millimeters(size[0]), Millimeters(size[1]), Millimeters(size[2])));
+            // A building stands as three forms, with its walls, floors and roof apart in the first one.
+            var export = exports.RootElement.GetProperty(model.Name);
+            int[] triangles = [.. export.GetProperty("triangles").EnumerateArray().Select(t => t.GetInt32())];
+            Assert.Equal(model.Role == SettlementRole.Building ? 3 : 2, triangles.Length);
+            Assert.True(triangles[0] is > 0 and <= 6002 && (triangles[^1] <= triangles[0]));
+            if (model.Role == SettlementRole.Building)
+            {
+                int end = 0;
+                foreach (var part in export.GetProperty("parts").EnumerateObject())
+                {
+                    Assert.Equal(end, part.Value[0].GetInt32());
+                    end += part.Value[1].GetInt32();
+                }
+                Assert.Equal(triangles[0], end + 2);
+            }
             Assert.True(File.Exists(Path.Combine(folder, model.Name + ".asset.json")) && File.Exists(Path.Combine(folder, model.Name + "_lod1.glb")));
         }
         static int Millimeters(JsonElement value) => (int)Math.Round(value.GetDouble() * 1000);

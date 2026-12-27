@@ -1,0 +1,15 @@
+{
+  "id": "mesh.world.settlement.yard_dog_house",
+  "type": "mesh",
+  "source": "yard_dog_house.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.yard_dog_house_lod1",
+      "maxDistance": 160
+    }
+  ]
+}

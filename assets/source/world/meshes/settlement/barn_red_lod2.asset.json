@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.barn_red_lod2",
+  "type": "mesh",
+  "source": "barn_red_lod2.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

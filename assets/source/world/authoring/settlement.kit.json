@@ -11,7 +11,10 @@
       "roof": "roof_tile_red",
       "rise": 3.2,
       "chimney": 0.4,
-      "porch": true
+      "porch": true,
+      "wear": 0.1,
+      "shutter": "shutter_green",
+      "leaf": "door_green"
     },
     "house_farm": {
       "form": "house",
@@ -33,7 +36,9 @@
       ],
       "wing_rise": 2,
       "wing_right": false,
-      "step": 2
+      "step": 2,
+      "wear": 0.12,
+      "leaf": "door_green"
     },
     "house_village": {
       "form": "house",
@@ -44,7 +49,9 @@
       "wall": "plaster_white",
       "roof": "roof_slate",
       "rise": 3.6,
-      "chimney": 0.5
+      "chimney": 0.5,
+      "wear": 0.15,
+      "leaf": "door_brown"
     },
     "house_villa": {
       "form": "house",
@@ -57,7 +64,9 @@
       "rise": 3,
       "hip": 4.5,
       "chimney": 0.1,
-      "porch": true
+      "porch": true,
+      "wear": 0.08,
+      "shutter": "shutter_brown"
     },
     "house_log": {
       "form": "house",
@@ -69,7 +78,8 @@
       "roof": "roof_sheet_rust",
       "rise": 3.4,
       "chimney": -0.3,
-      "porch": true
+      "porch": true,
+      "wear": 0.25
     },
     "house_blue": {
       "form": "house",
@@ -88,7 +98,9 @@
         4,
         3
       ],
-      "wing_rise": 1.8
+      "wing_rise": 1.8,
+      "wear": 0.15,
+      "leaf": "door_blue"
     },
     "house_row": {
       "form": "house",
@@ -104,7 +116,8 @@
         -6,
         0,
         6
-      ]
+      ],
+      "wear": 0.1
     },
     "house_shell": {
       "form": "shell",
@@ -131,7 +144,8 @@
       "wall": "panel_grey",
       "stairs": 4,
       "balconies": 4,
-      "distance": 420
+      "distance": 420,
+      "wear": 0.18
     },
     "apartment_mid": {
       "form": "apartment",
@@ -142,7 +156,8 @@
       "wall": "panel_beige",
       "stairs": 2,
       "balconies": 3,
-      "distance": 420
+      "distance": 420,
+      "wear": 0.15
     },
     "apartment_tower": {
       "form": "apartment",
@@ -154,7 +169,8 @@
       "stairs": 1,
       "balconies": 2,
       "roof": "roof_gravel",
-      "distance": 420
+      "distance": 420,
+      "wear": 0.15
     },
     "apartment_brick": {
       "form": "apartment",
@@ -165,7 +181,8 @@
       "wall": "brick_red",
       "stairs": 2,
       "balconies": 4,
-      "distance": 420
+      "distance": 420,
+      "wear": 0.2
     },
     "apartment_hit": {
       "form": "apartment",
@@ -176,7 +193,8 @@
       "wall": "panel_beige",
       "stairs": 3,
       "broken": 12,
-      "distance": 420
+      "distance": 420,
+      "wear": 0.35
     },
     "shop_corner": {
       "form": "shop",
@@ -186,7 +204,9 @@
       "storeys": 2,
       "wall": "brick_red",
       "roof": "roof_gravel",
-      "awning": "awning_green"
+      "awning": "awning_green",
+      "wear": 0.1,
+      "sign": "sign_red"
     },
     "shop_long": {
       "form": "shop",
@@ -196,7 +216,9 @@
       "storeys": 1,
       "wall": "plaster_white",
       "roof": "roof_bitumen",
-      "awning": "awning_red"
+      "awning": "awning_red",
+      "wear": 0.15,
+      "sign": "sign_blue"
     },
     "shop_tall": {
       "form": "shop",
@@ -206,7 +228,9 @@
       "storeys": 4,
       "wall": "brick_yellow",
       "roof": "roof_gravel",
-      "awning": "awning_red"
+      "awning": "awning_red",
+      "wear": 0.15,
+      "sign": "sign_green"
     },
     "shop_plaster": {
       "form": "shop",
@@ -216,7 +240,9 @@
       "storeys": 3,
       "wall": "plaster_ochre",
       "roof": "roof_bitumen",
-      "awning": "awning_green"
+      "awning": "awning_green",
+      "wear": 0.15,
+      "sign": "sign_yellow"
     },
     "office": {
       "form": "office",
@@ -240,7 +266,8 @@
         8
       ],
       "dark": 0.4,
-      "distance": 420
+      "distance": 420,
+      "wear": 0.3
     },
     "hall_store": {
       "form": "hall",
@@ -256,7 +283,8 @@
         3,
         5
       ],
-      "distance": 420
+      "distance": 420,
+      "wear": 0.25
     },
     "hall_saw": {
       "form": "hall",
@@ -271,7 +299,8 @@
       "gates": [
         4
       ],
-      "distance": 420
+      "distance": 420,
+      "wear": 0.2
     },
     "hall_hit": {
       "form": "hall",
@@ -287,7 +316,8 @@
       "gates": [
         2
       ],
-      "distance": 420
+      "distance": 420,
+      "wear": 0.4
     },
     "barn_red": {
       "form": "barn",
@@ -297,7 +327,8 @@
       "wall": "wood_red",
       "roof": "roof_sheet_rust",
       "eaves": 4,
-      "rise": 4.6
+      "rise": 4.6,
+      "wear": 0.3
     },
     "barn_dark": {
       "form": "barn",
@@ -307,7 +338,8 @@
       "wall": "wood_dark",
       "roof": "roof_tile_brown",
       "eaves": 3.4,
-      "rise": 4
+      "rise": 4,
+      "wear": 0.3
     },
     "shed_wood": {
       "form": "shed",
@@ -337,7 +369,8 @@
       "width": 26,
       "depth": 11,
       "wall": "plaster_white",
-      "distance": 420
+      "distance": 420,
+      "wear": 0.12
     },
     "silo": {
       "form": "silo",
@@ -678,6 +711,347 @@
       ],
       "column": true,
       "distance": 220
+    },
+    "house_cottage_b": {
+      "like": "house_cottage",
+      "seed": 61,
+      "wall": "plaster_white",
+      "roof": "roof_tile_grey",
+      "shutter": "shutter_blue",
+      "leaf": "door_blue",
+      "wear": 0.05
+    },
+    "house_cottage_c": {
+      "like": "house_cottage",
+      "seed": 62,
+      "wall": "brick_yellow",
+      "roof": "roof_tile_brown_worn",
+      "shutter": "shutter_brown",
+      "leaf": "door_brown",
+      "wear": 0.3
+    },
+    "house_farm_b": {
+      "like": "house_farm",
+      "seed": 63,
+      "wall": "plaster_cream",
+      "roof": "roof_tile_red",
+      "shutter": "shutter_green",
+      "leaf": "door_brown",
+      "wear": 0.15
+    },
+    "house_farm_c": {
+      "like": "house_farm",
+      "seed": 64,
+      "wall": "plaster_white",
+      "roof": "roof_slate_worn",
+      "leaf": "door_blue",
+      "wear": 0.35
+    },
+    "house_village_b": {
+      "like": "house_village",
+      "seed": 65,
+      "wall": "plaster_ochre",
+      "roof": "roof_tile_red_worn",
+      "shutter": "shutter_green",
+      "leaf": "door_green",
+      "wear": 0.3
+    },
+    "house_village_c": {
+      "like": "house_village",
+      "seed": 66,
+      "wall": "brick_red",
+      "roof": "roof_tile_brown",
+      "leaf": "door_blue",
+      "wear": 0.05
+    },
+    "house_villa_b": {
+      "like": "house_villa",
+      "seed": 67,
+      "wall": "plaster_cream",
+      "roof": "roof_slate",
+      "shutter": "shutter_blue",
+      "leaf": "door_blue",
+      "wear": 0.05
+    },
+    "house_villa_c": {
+      "like": "house_villa",
+      "seed": 68,
+      "wall": "plaster_white",
+      "roof": "roof_tile_brown_worn",
+      "shutter": "shutter_green",
+      "leaf": "door_green",
+      "wear": 0.35
+    },
+    "house_log_b": {
+      "like": "house_log",
+      "seed": 69,
+      "wall": "wood_red",
+      "roof": "roof_sheet",
+      "leaf": "door_green",
+      "wear": 0.1
+    },
+    "house_log_c": {
+      "like": "house_log",
+      "seed": 70,
+      "wall": "wood_dark",
+      "roof": "roof_tile_grey",
+      "shutter": "shutter_green",
+      "wear": 0.4
+    },
+    "house_blue_b": {
+      "like": "house_blue",
+      "seed": 71,
+      "wall": "plaster_ochre",
+      "roof": "roof_tile_brown",
+      "shutter": "shutter_brown",
+      "leaf": "door_brown",
+      "wear": 0.1
+    },
+    "house_blue_c": {
+      "like": "house_blue",
+      "seed": 72,
+      "wall": "brick_red",
+      "roof": "roof_tile_grey",
+      "leaf": "door_green",
+      "wear": 0.25
+    },
+    "house_row_b": {
+      "like": "house_row",
+      "seed": 73,
+      "wall": "plaster_cream",
+      "roof": "roof_slate",
+      "shutter": "shutter_brown",
+      "leaf": "door_green",
+      "wear": 0.15
+    },
+    "house_row_c": {
+      "like": "house_row",
+      "seed": 74,
+      "wall": "brick_red",
+      "roof": "roof_tile_red_worn",
+      "leaf": "door_blue",
+      "wear": 0.3
+    },
+    "apartment_long_b": {
+      "like": "apartment_long",
+      "seed": 75,
+      "wall": "panel_beige",
+      "wear": 0.3
+    },
+    "apartment_mid_b": {
+      "like": "apartment_mid",
+      "seed": 76,
+      "wall": "panel_grey",
+      "roof": "roof_bitumen_worn",
+      "wear": 0.35
+    },
+    "apartment_tower_b": {
+      "like": "apartment_tower",
+      "seed": 77,
+      "wall": "panel_beige",
+      "roof": "roof_bitumen",
+      "wear": 0.1
+    },
+    "apartment_brick_b": {
+      "like": "apartment_brick",
+      "seed": 78,
+      "wall": "brick_yellow",
+      "roof": "roof_bitumen_worn",
+      "wear": 0.1
+    },
+    "shop_corner_b": {
+      "like": "shop_corner",
+      "seed": 79,
+      "wall": "plaster_cream",
+      "roof": "roof_bitumen",
+      "awning": "awning_red",
+      "sign": "sign_blue",
+      "wear": 0.25
+    },
+    "shop_long_b": {
+      "like": "shop_long",
+      "seed": 80,
+      "wall": "brick_yellow",
+      "roof": "roof_gravel",
+      "awning": "awning_green",
+      "sign": "sign_green",
+      "wear": 0.1
+    },
+    "shop_tall_b": {
+      "like": "shop_tall",
+      "seed": 81,
+      "wall": "plaster_blue",
+      "roof": "roof_bitumen",
+      "awning": "awning_green",
+      "sign": "sign_yellow",
+      "wear": 0.25
+    },
+    "shop_plaster_b": {
+      "like": "shop_plaster",
+      "seed": 82,
+      "wall": "brick_red",
+      "roof": "roof_gravel",
+      "awning": "awning_red",
+      "sign": "sign_blue",
+      "wear": 0.1
+    },
+    "hall_works_b": {
+      "like": "hall_works",
+      "seed": 83,
+      "wall": "brick_yellow",
+      "roof": "roof_sheet",
+      "wear": 0.2
+    },
+    "hall_store_b": {
+      "like": "hall_store",
+      "seed": 84,
+      "wall": "sheet_grey",
+      "roof": "roof_sheet_worn",
+      "wear": 0.35
+    },
+    "barn_red_b": {
+      "like": "barn_red",
+      "seed": 85,
+      "wall": "wood_dark",
+      "roof": "roof_sheet_worn",
+      "wear": 0.15
+    },
+    "barn_dark_b": {
+      "like": "barn_dark",
+      "seed": 86,
+      "wall": "wood_red",
+      "roof": "roof_tile_red_worn",
+      "wear": 0.35
+    },
+    "yard_woodpile": {
+      "form": "woodpile",
+      "seed": 101,
+      "distance": 160
+    },
+    "yard_swing": {
+      "form": "swing",
+      "seed": 102,
+      "distance": 160
+    },
+    "yard_slide": {
+      "form": "slide",
+      "seed": 103,
+      "distance": 160
+    },
+    "yard_sandbox": {
+      "form": "sandbox",
+      "seed": 104,
+      "distance": 160
+    },
+    "yard_bench": {
+      "form": "bench",
+      "seed": 105,
+      "distance": 160
+    },
+    "yard_dumpster": {
+      "form": "dumpster",
+      "seed": 106,
+      "distance": 160
+    },
+    "yard_bins": {
+      "form": "bins",
+      "seed": 107,
+      "distance": 160
+    },
+    "yard_well": {
+      "form": "well",
+      "seed": 108,
+      "distance": 160
+    },
+    "yard_greenhouse": {
+      "form": "greenhouse",
+      "seed": 109,
+      "distance": 220
+    },
+    "yard_antenna": {
+      "form": "antenna",
+      "seed": 110,
+      "distance": 260
+    },
+    "yard_laundry": {
+      "form": "laundry",
+      "seed": 111,
+      "distance": 160
+    },
+    "yard_lean_to": {
+      "form": "lean_to",
+      "seed": 112,
+      "distance": 200
+    },
+    "yard_vegetable_bed": {
+      "form": "vegetable_bed",
+      "seed": 113,
+      "distance": 160
+    },
+    "yard_dog_house": {
+      "form": "dog_house",
+      "seed": 114,
+      "distance": 160
+    },
+    "yard_coop": {
+      "form": "coop",
+      "seed": 115,
+      "distance": 160
+    },
+    "yard_barrels": {
+      "form": "barrels",
+      "seed": 116,
+      "distance": 160
+    },
+    "yard_pallets": {
+      "form": "pallets",
+      "seed": 117,
+      "distance": 160
+    },
+    "yard_pipes": {
+      "form": "pipes",
+      "seed": 118,
+      "distance": 160
+    },
+    "yard_cable_drum": {
+      "form": "cable_drum",
+      "seed": 119,
+      "distance": 160
+    },
+    "yard_scrap": {
+      "form": "scrap",
+      "seed": 120,
+      "distance": 160
+    },
+    "yard_bus_stop": {
+      "form": "bus_stop",
+      "seed": 121,
+      "distance": 220
+    },
+    "yard_kiosk": {
+      "form": "kiosk",
+      "seed": 122,
+      "distance": 220
+    },
+    "yard_transformer": {
+      "form": "transformer",
+      "seed": 123,
+      "distance": 220
+    },
+    "yard_carpet_rack": {
+      "form": "carpet_rack",
+      "seed": 124,
+      "distance": 160
+    },
+    "yard_trough": {
+      "form": "trough",
+      "seed": 125,
+      "distance": 160
+    },
+    "yard_cart": {
+      "form": "cart",
+      "seed": 126,
+      "distance": 200
     }
   }
 }

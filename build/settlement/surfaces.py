@@ -39,6 +39,14 @@ SURFACES = (
 CELLS = {f'{wall}.{part}': row * 4 + column
          for row, wall in enumerate(WALLS) for column, part in enumerate(WALL_PARTS)}
 CELLS |= {name: len(WALLS) * 4 + index for index, name in enumerate(SURFACES)}
+# Later cells follow the earlier ones, so no model has to be written again when the atlas grows.
+ADDITIONS = (
+    *(f'{wall}.trim' for wall in WALLS), *(f'{wall}.worn' for wall in WALLS),
+    'roof_tile_red_worn', 'roof_tile_brown_worn', 'roof_slate_worn', 'roof_sheet_worn', 'roof_bitumen_worn', 'roof_tile_grey',
+    'shutter_green', 'shutter_blue', 'shutter_brown', 'door_green', 'door_blue', 'door_brown', 'door_steel',
+    'pane_broken', 'pane_boarded', 'pane_blind', 'gutter', 'grille', 'sign_red', 'sign_blue', 'sign_green', 'sign_yellow',
+    'cloth_white', 'cloth_red', 'cloth_blue', 'firewood', 'soil', 'sand', 'greenhouse', 'mesh_wire', 'clock', 'louvre')
+CELLS |= {name: len(CELLS) + index for index, name in enumerate(ADDITIONS)}
 if len(CELLS) > GRID * GRID:
     raise ValueError('Settlement atlas is full')
 
@@ -148,6 +156,50 @@ def wall_base(name):
     return cell
 
 
+def wear(cell, kind):
+    """Damp, soot and the layer below the surface. Each material ages in its own way."""
+    if kind == 'plaster':
+        fallen = np.clip((cell.noise(3, 4) + .3 * (cell.y - .5) - .12) * 12, 0, 1)
+        rows, columns = 40, 13
+        row = (cell.y * rows).astype(int)
+        joint = (cell.y * rows % 1 < .16) | ((cell.x * columns + row % 2 * .5) % 1 < .07)
+        below = np.where(joint[..., None], (150, 140, 126), (134, 78, 58))
+        mask = fallen[..., None]
+        cell.colour = cell.colour * (1 - mask) + below / 255 * mask
+        cell.height -= fallen * (.025 + .008 * joint)
+    elif kind == 'brick':
+        salt = np.clip((cell.noise(3, 3) - .1) * 3, 0, 1)
+        cell.blend(salt * .45, (178, 168, 154))
+        missing = np.clip((cell.noise(9, 2) - .5) * 12, 0, 1)
+        cell.blend(missing * .8, (70, 48, 40))
+        cell.height -= missing * .03
+    elif kind == 'panel':
+        crack = np.abs(cell.noise(3, 4)) < .022
+        cell.blend(crack * .75, (62, 58, 54))
+        cell.height -= crack * .02
+        spall = np.clip((cell.noise(4, 3) - .42) * 12, 0, 1)
+        cell.blend(spall * .8, (120, 112, 100))
+        bars = spall * (np.abs(cell.x * 8 % 1 - .5) < .05)
+        cell.blend(bars * .9, (118, 66, 40))
+        cell.height -= spall * .03
+    elif kind == 'wood':
+        grey = np.clip(cell.noise(4, 3) + .35, 0, 1)
+        cell.blend(grey * .55, (120, 114, 104))
+        gone = (cell.rng.random(14) < .16)[(cell.x * 14).astype(int)] * (cell.y > .35)
+        cell.blend(gone * .9, (24, 22, 20))
+    else:
+        rust = np.clip((cell.noise(5, 4) + .1) * 3, 0, 1)
+        cell.blend(rust * .85, (116, 66, 40))
+        cell.rough[:] = np.maximum(cell.rough, .55 + .35 * rust)
+        cell.metal *= 1 - rust
+        dent = cell.noise(3, 2)
+        cell.height += .02 * dent
+    run = np.clip(cell.noise(12, 2) + .15, 0, 1) * np.clip(1.1 - cell.y * 1.2, 0, 1)
+    cell.shade(1 - .3 * run)
+    damp = np.clip((cell.y - .72) * 3.2 + .35 * cell.noise(6, 2), 0, 1)
+    cell.blend(damp * .4, (74, 76, 60))
+
+
 def opening(cell, x0, y0, x1, y1, trim, glass, bars, broken=False):
     border = .035
     cell.patch(cell.box(x0 - border, y0 - border, x1 + border, y1 + border), trim, .03, .8, 0)
@@ -170,7 +222,15 @@ def opening(cell, x0, y0, x1, y1, trim, glass, bars, broken=False):
 
 def wall_cell(name, part):
     kind, _, trim = WALLS[name]
+    if part == 'trim':
+        cell = Cell(f'{name}.trim', trim, .8)
+        weather(cell, .08)
+        cell.shade(1 - .22 * np.clip(cell.noise(7, 2) - .1, 0, 1))
+        return cell
     cell = wall_base(name)
+    if part == 'worn':
+        wear(cell, kind)
+        return cell
     wide = kind in ('panel', 'sheet')
     x0, x1 = (.2, .8) if wide else (.29, .71)
     if part == 'window':
@@ -219,6 +279,147 @@ def roof(name, cell):
         grain = cell.noise(90, 1)
         cell.shade(1 + .22 * grain + .08 * cell.noise(4, 3))
         cell.height += .01 * grain
+
+
+def worn_roof(name):
+    """Missing and replaced pieces, moss and stains on the same roof."""
+    cell = surface_cell(name)
+    if 'tile' in name or 'slate' in name:
+        rows, columns = (14, 18) if 'tile' in name else (18, 14)
+        row = (cell.y * rows).astype(int)
+        column = ((cell.x * columns + (row % 2) * .5) % columns).astype(int)
+        draw = cell.rng.random((rows, columns))[row, column]
+        cell.blend((draw < .07) * .95, (34, 28, 24))
+        cell.height -= (draw < .07) * .03
+        cell.blend((draw > .93) * .7, (176, 128, 98) if 'tile' in name else (112, 116, 120))
+        cell.blend(np.clip((cell.noise(3, 4) - .02) * 3, 0, 1) * .6, (82, 90, 54))
+    elif 'sheet' in name:
+        rust = np.clip((cell.noise(4, 4) + .02) * 3, 0, 1)
+        cell.blend(rust * .9, (116, 66, 40))
+        cell.rough[:] = np.maximum(cell.rough, .5 + .4 * rust)
+        cell.metal *= 1 - rust
+        patch = cell.box(.55, .3, .85, .62)
+        cell.blend(patch * .8, (152, 156, 156))
+    else:
+        for x0, y0, x1, y1 in ((.1, .15, .45, .4), (.5, .55, .92, .8)):
+            cell.blend(cell.box(x0, y0, x1, y1) * .7, (44, 44, 46))
+            cell.height += cell.box(x0, y0, x1, y1) * .015
+        cell.blend(np.clip((cell.noise(4, 3) - .15) * 4, 0, 1) * .5, (86, 90, 62))
+    return cell
+
+
+def letters(cell, colour):
+    """Marks that read as lettering from a distance without being words."""
+    x = .12
+    while x < .84:
+        width = cell.rng.uniform(.03, .06)
+        cell.patch(cell.box(x, .32, x + width * .35, .7), colour, .015)
+        top = cell.rng.uniform(.32, .55)
+        cell.patch(cell.box(x, top, x + width, top + .1), colour, .015)
+        x += width + (.02 if cell.rng.random() < .8 else .07)
+
+
+def addition(name):
+    if name.endswith('_worn'):
+        return worn_roof(name[:-5])
+    colours = {
+        'roof_tile_grey': (104, 104, 104), 'shutter_green': (62, 88, 66), 'shutter_blue': (70, 92, 116), 'shutter_brown': (98, 66, 44),
+        'door_green': (54, 78, 58), 'door_blue': (58, 78, 102), 'door_brown': (94, 62, 42), 'door_steel': (96, 102, 106),
+        'pane_broken': (12, 12, 14), 'pane_boarded': (120, 96, 68), 'pane_blind': (176, 170, 154), 'gutter': (118, 120, 118),
+        'grille': (72, 76, 78), 'sign_red': (142, 46, 38), 'sign_blue': (48, 78, 122), 'sign_green': (52, 96, 66),
+        'sign_yellow': (188, 150, 62), 'cloth_white': (212, 210, 202), 'cloth_red': (160, 62, 54), 'cloth_blue': (92, 118, 152),
+        'firewood': (92, 68, 46), 'soil': (78, 60, 44), 'sand': (184, 164, 122), 'greenhouse': (150, 168, 164),
+        'mesh_wire': (92, 94, 92), 'clock': (196, 190, 172), 'louvre': (76, 66, 54)}
+    cell = Cell(name, colours[name])
+    if name == 'roof_tile_grey':
+        roof(name, cell)
+    elif name.startswith('shutter_') or name == 'louvre':
+        n = 16
+        cell.shade(np.where((cell.y * n) % 1 < .3, .55, 1))
+        cell.height += .01 * ((cell.y * n) % 1)
+        frame = 1 - cell.box(.1, .06, .9, .94)
+        cell.patch(np.maximum(frame, cell.box(0, .47, 1, .53)), colours[name], .02)
+        weather(cell, .1)
+    elif name.startswith('door_'):
+        weather(cell, .07)
+        if name == 'door_steel':
+            cell.metal[:] = .4
+            cell.rough[:] = .5
+            cell.shade(np.where(np.abs(cell.x - .5) < .01, .4, 1))
+        for y0, y1 in ((.08, .42), (.5, .92)):
+            for x0, x1 in ((.12, .46), (.54, .88)):
+                cell.patch(cell.box(x0, y0, x1, y1), [c * .78 for c in colours[name]], -.02)
+        cell.patch(cell.box(.86, .46, .93, .5), (190, 180, 150), .02, .3, .9)
+    elif name == 'pane_broken':
+        cell.rough[:] = .9
+        for _ in range(9):
+            a = cell.rng.uniform(0, 2 * np.pi)
+            u, v = (cell.x - .5) * np.cos(a) + (cell.y - .5) * np.sin(a), -(cell.x - .5) * np.sin(a) + (cell.y - .5) * np.cos(a)
+            shard = (u > .26 + np.abs(v) * cell.rng.uniform(1, 2.4)).astype(float)
+            cell.patch(shard, (74, 92, 102), 0, .14, 0)
+        for x in (0, .48, .96):
+            cell.patch(cell.box(x, 0, x + .04, 1), (92, 84, 72), .02, .8, 0)
+    elif name == 'pane_boarded':
+        n = 5
+        cell.shade(cell.rng.uniform(.7, 1.15, n)[(cell.y * n).astype(int)] * (1 + .15 * cell.noise(24, 2)))
+        gap = (cell.y * n) % 1 < .12
+        cell.blend(gap * .9, (18, 17, 16))
+        cell.height -= gap * .04
+    elif name == 'pane_blind':
+        cell.shade(np.where((cell.y * 14) % 1 < .25, .72, 1))
+        cell.patch(cell.box(0, .78, 1, 1), (38, 48, 56), 0, .16, 0)
+        cell.patch(cell.box(.48, 0, .52, 1), (206, 200, 186), .02)
+    elif name == 'gutter':
+        weather(cell, .14)
+        cell.rough[:], cell.metal[:] = .5, .5
+    elif name == 'grille':
+        wave = np.sin(cell.y * 2 * np.pi * 14)
+        cell.shade(1 + .5 * wave)
+        cell.height += .02 * wave
+        cell.rough[:], cell.metal[:] = .5, .5
+    elif name.startswith('sign_'):
+        weather(cell, .06)
+        cell.rough[:] = .5
+        letters(cell, (226, 220, 202) if name != 'sign_yellow' else (52, 44, 34))
+    elif name.startswith('cloth_'):
+        fold = np.sin(cell.x * 2 * np.pi * 5 + cell.noise(3, 2) * 2)
+        cell.shade(1 + .12 * fold)
+        cell.height += .02 * fold
+        if name == 'cloth_blue':
+            cell.blend(((cell.x * 6) % 1 < .3) * .6, (214, 212, 204))
+    elif name == 'firewood':
+        n = 9
+        v = cell.y * n
+        row = v.astype(int)
+        u = cell.x * n + (row % 2) * .5
+        far = np.hypot(u % 1 - .5, v % 1 - .5)
+        tone = cell.rng.uniform(.8, 1.2, (n, n))[row % n, u.astype(int) % n]
+        cell.patch((far < .45).astype(float), (178, 142, 98), 0)
+        cell.shade(np.where(far < .45, tone * (1 - .25 * (np.sin(far * 40) > .4)), .5))
+        cell.height -= (far >= .45) * .05
+    elif name in ('soil', 'sand'):
+        lumps = cell.noise(26, 3)
+        cell.shade(1 + (.45 if name == 'soil' else .12) * lumps)
+        cell.height += (.04 if name == 'soil' else .015) * lumps
+    elif name == 'greenhouse':
+        cell.rough[:] = .2
+        cell.blend(np.clip(cell.noise(6, 3) + .2, 0, 1) * (cell.y > .4) * .6, (72, 96, 56))
+        frame = ((cell.x * 4) % 1 < .07) | ((cell.y * 4) % 1 < .07)
+        cell.patch(frame.astype(float), (196, 196, 190), .02, .6, 0)
+    elif name == 'mesh_wire':
+        wire = ((cell.x + cell.y) * 16 % 1 < .16) | ((cell.x - cell.y) * 16 % 1 < .16)
+        cell.shade(np.where(wire, 1.35, .5))
+        cell.metal[:] = .4
+    elif name == 'clock':
+        x, y = cell.x - .5, cell.y - .5
+        far, angle = np.hypot(x, y), np.arctan2(y, x)
+        cell.patch((far > .44).astype(float), (62, 56, 48), .02)
+        marks = (far > .33) & (far < .41) & (np.abs((angle / (np.pi / 6) + .5) % 1 - .5) < .1)
+        cell.blend(marks, (30, 28, 26))
+        for turn, reach, thick in ((-2.2, .22, .022), (-.4, .33, .014)):
+            u, v = x * np.cos(turn) + y * np.sin(turn), -x * np.sin(turn) + y * np.cos(turn)
+            cell.blend((u > -.05) & (u < reach) & (np.abs(v) < thick), (24, 22, 20))
+    return cell
 
 
 def leaf(cell):
@@ -314,7 +515,7 @@ def build():
     orm = np.full((size, size, 3), (255, 220, 0), np.uint8)
     for name, index in CELLS.items():
         wall, _, part = name.partition('.')
-        cell = wall_cell(wall, part) if part else surface_cell(name)
+        cell = wall_cell(wall, part) if part else addition(name) if name in ADDITIONS else surface_cell(name)
         row, column = divmod(index, GRID)
         area = np.s_[row * CELL:(row + 1) * CELL, column * CELL:(column + 1) * CELL]
 
