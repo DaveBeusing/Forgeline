@@ -9,12 +9,20 @@ public readonly record struct GraphicsDirectionalShadowSettings(DirectionalShado
 {
     public const int ConstantArenaBytesPerFrame = 256 * 4096;
     public bool Enabled => Quality != DirectionalShadowQuality.Disabled;
-    public int Resolution => Quality switch { DirectionalShadowQuality.Low => 1024, DirectionalShadowQuality.Medium => 2048, DirectionalShadowQuality.High => 4096, _ => 0 };
-    public int CascadeCount => Enabled ? 1 : 0;
-    public float Radius => Quality switch { DirectionalShadowQuality.Low => 180, DirectionalShadowQuality.Medium => 450, DirectionalShadowQuality.High => 750, _ => 0 };
+    /// <summary>Texels along the side of one shadow view.</summary>
+    public int Resolution => Quality switch { DirectionalShadowQuality.Low => 1024, DirectionalShadowQuality.Medium or DirectionalShadowQuality.High => 2048, _ => 0 };
+    /// <summary>Number of shadow views. They lie next to each other in one map.</summary>
+    public int CascadeCount => Quality switch { DirectionalShadowQuality.Low => 1, DirectionalShadowQuality.Medium => 3, DirectionalShadowQuality.High => 4, _ => 0 };
+    public int MapWidth => Resolution * CascadeCount;
+    /// <summary>Half the side of the largest square one view may cover, in meters.</summary>
+    public float MaximumRadius => Quality switch { DirectionalShadowQuality.Low => 200, DirectionalShadowQuality.Medium or DirectionalShadowQuality.High => 2400, _ => 0 };
+    public float MaximumDepthRange => Enabled ? MaximumRadius * 5 + 1200 : 0;
+    /// <summary>The depth comparisons around a point reach this many texels further than the plain four.</summary>
+    public int FilterRadius => Quality is DirectionalShadowQuality.Medium or DirectionalShadowQuality.High ? 1 : 0;
+    /// <summary>Limits for one view.</summary>
     public int MaximumCasters => Quality switch { DirectionalShadowQuality.Low => 1024, DirectionalShadowQuality.Medium => 4096, DirectionalShadowQuality.High => 8192, _ => 0 };
     public int MaximumDraws => Enabled ? 256 : 0;
-    public long PayloadBytes => (long)Resolution * Resolution * 4;
+    public long PayloadBytes => (long)MapWidth * Resolution * 4;
     public long ConstantUploadPayloadBytes(int buffers)
     {
         if (buffers is < GraphicsConfiguration.MinimumBufferCount or > GraphicsConfiguration.MaximumBufferCount)
@@ -27,8 +35,12 @@ public readonly record struct GraphicsDirectionalShadowSettings(DirectionalShado
     }
 }
 
+/// <summary>One shadow view: a square seen along the light. Several of them form <see cref="GraphicsShadowCascades"/>.</summary>
 public readonly record struct GraphicsDirectionalShadowFrame(Matrix4x4 ViewProjection, Vector3 Center, float Radius, float DepthRange, float ContactStrength = 0.12f, float Strength = 1)
 {
+    /// <summary>Position in its <see cref="GraphicsShadowCascades"/>, zero for the nearest view.</summary>
+    public int Cascade { get; init; }
+
     public void Validate()
     {
         Matrix4x4 projection = ViewProjection;
@@ -49,5 +61,11 @@ public readonly record struct GraphicsDirectionalShadowDiagnostics(DirectionalSh
 {
     public ulong CpuSubmission { get; init; }
     public long ConstantUploadBytes { get; init; }
-    public int MaximumPcfDepthSamples => Quality == DirectionalShadowQuality.Disabled ? 0 : 4;
+    /// <summary>Depth comparisons per pixel and view. Only the narrow blend between two views needs both.</summary>
+    public int MaximumPcfDepthSamples => Quality switch
+    {
+        DirectionalShadowQuality.Disabled => 0,
+        DirectionalShadowQuality.Low => 4,
+        _ => 16
+    };
 }

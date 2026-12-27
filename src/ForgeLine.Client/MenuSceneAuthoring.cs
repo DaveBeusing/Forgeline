@@ -46,8 +46,14 @@ internal static class MenuSceneAuthoring
             graphics.Resize(2048, 1152); ground.Prepare(camera, 2048, 1152);
             void Draw(IGraphicsCommandContext c)
             {
-                var shadow = DirectionalShadowProjection.Create(camera.CaptureState(), lighting, graphics.DirectionalShadows);
-                c.BeginDirectionalShadowPass(shadow); ground.RenderShadow(c, shadow, 128); meshes.RenderShadow(c, camera, world, 1, shadow, 1024, 128); c.EndDirectionalShadowPass();
+                var shadow = DirectionalShadowProjection.Create(camera, c.Width, c.Height, lighting, graphics.DirectionalShadows);
+                c.BeginDirectionalShadowPass(shadow);
+                for (int i = 0; i < shadow.Count; i++)
+                {
+                    if (i > 0) c.SelectShadowCascade(i);
+                    ground.RenderShadow(c, shadow[i], 128); meshes.RenderShadow(c, camera, world, 1, shadow[i], 1024, 128);
+                }
+                c.EndDirectionalShadowPass();
                 c.SetAtmosphereView(SceneAtmosphereSettings.CreateView(camera, c.Width, c.Height));
                 ground.Render(c, camera); meshes.Render(c, camera, world, 1); c.BeginPass(GraphicsFramePass.Overlay);
             }

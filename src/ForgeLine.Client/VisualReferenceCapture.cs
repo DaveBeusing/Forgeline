@@ -384,7 +384,7 @@ internal static class VisualReferenceCapture
                             captureVisualSeconds);
                         ClientWorldPassSequence.Record(context,
                             composition.Atmosphere.Enabled ? SceneAtmosphereSettings.CreateView(camera, context.Width, context.Height) : null,
-                            profile.Shadows.Enabled ? DirectionalShadowProjection.Create(camera.CaptureState(), lighting, profile.Shadows) : null,
+                            profile.Shadows.Enabled ? ShadowViews() : null,
                             profile.Shadows, ref worldPasses);
                         if (fixture.Overlay is null) selection.Render(context, camera, indicators);
                         else selection.Render(context, camera, indicators, RtsUiLayout.ScaleForDpi(rasterDpi) * uiScale);
@@ -411,17 +411,20 @@ internal static class VisualReferenceCapture
                         if (frontend is not null && frontendView is { } pause)
                             frontend.Render(context, pause);
                     };
+                    GraphicsShadowCascades ShadowViews() => DirectionalShadowProjection.Create(camera,
+                        Math.Max(1, (int)Math.Ceiling(display.Width * (double)profile.ResolutionScale)),
+                        Math.Max(1, (int)Math.Ceiling(display.Height * (double)profile.ResolutionScale)), lighting, profile.Shadows);
                     void PrepareTerrain()
                     {
                         if (frontend is not null && frontendView?.Kind != FrontendSurfaceKind.PauseMenu && frontendView?.PauseContext != true) return;
                         ground.Prepare(camera,
                             Math.Max(1, (int)Math.Ceiling(display.Width * (double)profile.ResolutionScale)),
                             Math.Max(1, (int)Math.Ceiling(display.Height * (double)profile.ResolutionScale)),
-                            profile.Shadows.Enabled ? DirectionalShadowProjection.Create(camera.CaptureState(), lighting, profile.Shadows) : null);
+                            profile.Shadows.Enabled ? ShadowViews() : null);
                         if (materialReference is null && !meshes.AssetsPrepared) meshes.Prepare(camera, world, new(
                             Math.Max(1, (int)Math.Ceiling(display.Width * (double)profile.ResolutionScale)),
                             Math.Max(1, (int)Math.Ceiling(display.Height * (double)profile.ResolutionScale)), 1,
-                            profile.Shadows.Enabled ? DirectionalShadowProjection.Create(camera.CaptureState(), lighting, profile.Shadows) : null,
+                            profile.Shadows.Enabled ? ShadowViews() : null,
                             profile.Shadows.MaximumCasters, captureVisualSeconds, true), particles);
                     }
                     void RecordFrame()

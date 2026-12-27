@@ -8,8 +8,8 @@ public sealed class GraphicsQualityPolicyTests
     [Theory]
     [InlineData(RenderQuality.Low, 1024, .8f, TextureDetailQuality.Quarter, false)]
     [InlineData(RenderQuality.Medium, 2048, 1f, TextureDetailQuality.Full, true)]
-    [InlineData(RenderQuality.High, 4096, 1.1f, TextureDetailQuality.Full, true)]
-    [InlineData(RenderQuality.Ultra, 4096, 1.25f, TextureDetailQuality.Full, true)]
+    [InlineData(RenderQuality.High, 2048, 1.1f, TextureDetailQuality.Full, true)]
+    [InlineData(RenderQuality.Ultra, 2048, 1.25f, TextureDetailQuality.Full, true)]
     public void PresetsHaveBoundedDistinctPolicies(RenderQuality quality, int shadow, float lod, TextureDetailQuality textures, bool wind)
     {
         var settings = new RenderQualitySettings { Quality = quality };

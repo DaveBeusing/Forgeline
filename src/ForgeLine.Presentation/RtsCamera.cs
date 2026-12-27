@@ -1,4 +1,5 @@
 using System.Numerics;
+using ForgeLine.Graphics;
 using ForgeLine.Input;
 using ForgeLine.World;
 
@@ -290,7 +291,7 @@ public sealed class RtsCamera
 
         Vector3 position = Position;
         Matrix4x4 view = Matrix4x4.CreateLookAt(position, Target, Vector3.UnitY);
-        Matrix4x4 projection = Matrix4x4.CreatePerspectiveFieldOfView(
+        Matrix4x4 projection = GraphicsDepth.CreatePerspectiveFieldOfView(
             _settings.VerticalFieldOfViewRadians,
             viewportWidth / (float)viewportHeight,
             NearPlane,
@@ -314,8 +315,8 @@ public sealed class RtsCamera
         float x = (2.0f * screenPoint.X / viewportWidth) - 1.0f;
         float y = 1.0f - (2.0f * screenPoint.Y / viewportHeight);
 
-        Vector3 nearPoint = Unproject(new Vector3(x, y, 0.0f), inverse);
-        Vector3 farPoint = Unproject(new Vector3(x, y, 1.0f), inverse);
+        Vector3 nearPoint = Unproject(new Vector3(x, y, GraphicsDepth.Near), inverse);
+        Vector3 farPoint = Unproject(new Vector3(x, y, GraphicsDepth.Background), inverse);
         Vector3 direction = Vector3.Normalize(farPoint - nearPoint);
 
         return new CameraRay(Position, direction);
@@ -668,7 +669,7 @@ public sealed class RtsCamera
         }
     }
 
-    private static Vector3 GetGroundForward(float yaw) =>
+    internal static Vector3 GetGroundForward(float yaw) =>
         Vector3.Normalize(new Vector3(MathF.Sin(yaw), 0.0f, MathF.Cos(yaw)));
 
     private static Vector3 GetGroundRight(float yaw) =>
