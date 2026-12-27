@@ -259,51 +259,48 @@ internal sealed partial class D3D12GraphicsDevice
         _captureStages!.Add(stage, new(resource, lifetime, footprints[0], Layout(source.Description, footprints[0]), bytes));
     }
 
-    private void RecordStageCapture(GraphicsCaptureStages stage, ID3D12Resource source, ResourceStates state)
+    private void RecordStageCapture(GraphicsCaptureStages stage, GameFramePass pass, GameFrameTarget source)
     {
         if (_captureStages is null || !_captureStages.TryGetValue(stage, out var target)) return;
         if (target.Recorded) throw new InvalidOperationException("A diagnostic stage cannot be copied twice in one frame.");
         UseResource(target.Lifetime);
-        _commandList.ResourceBarrierTransition(source, state, ResourceStates.CopySource);
-        _commandList.CopyTextureRegion(new TextureCopyLocation(target.Resource, target.Footprint), 0, 0, 0, new TextureCopyLocation(source, 0));
-        _commandList.ResourceBarrierTransition(source, ResourceStates.CopySource, state);
+        EnterFramePass(pass);
+        _commandList.CopyTextureRegion(new TextureCopyLocation(target.Resource, target.Footprint), 0, 0, 0,
+            new TextureCopyLocation(DeclaredTarget(source), 0));
         target.Recorded = true;
     }
 
     private void RecordPreCompositionCapture()
     {
         if (_captureStages is null) return;
-        RecordStageCapture(GraphicsCaptureStages.SceneLinear, _sceneTarget!, ResourceStates.PixelShaderResource);
-        RecordStageCapture(GraphicsCaptureStages.WorldDepth, _depthTarget!, ResourceStates.DepthWrite);
+        RecordStageCapture(GraphicsCaptureStages.SceneLinear, GameFramePass.CopyScene, GameFrameTarget.Scene);
+        RecordStageCapture(GraphicsCaptureStages.WorldDepth, GameFramePass.CopyWorldDepth, GameFrameTarget.Depth);
     }
     private void RecordPreOverlayCapture()
     {
         if (_captureStages is null) return;
-        RecordStageCapture(GraphicsCaptureStages.ComposedColor, _renderTargets[_frameIndex], ResourceStates.RenderTarget);
+        RecordStageCapture(GraphicsCaptureStages.ComposedColor, GameFramePass.CopyComposedPicture, GameFrameTarget.Picture);
     }
 
     private void RecordShadowCapture()
     {
         if (_captureShadowTarget is null) return;
         UseResource(_captureShadowLifetime!);
-        ID3D12Resource depth = _shadowTarget!;
-        _commandList.ResourceBarrierTransition(depth, ResourceStates.PixelShaderResource, ResourceStates.CopySource);
+        EnterFramePass(GameFramePass.CopyShadows);
         _commandList.CopyTextureRegion(new TextureCopyLocation(_captureShadowTarget, _captureShadowFootprint), 0, 0, 0,
-            new TextureCopyLocation(depth, 0));
-        _commandList.ResourceBarrierTransition(depth, ResourceStates.CopySource, ResourceStates.PixelShaderResource);
+            new TextureCopyLocation(DeclaredTarget(GameFrameTarget.Shadows), 0));
         _captureShadowRecorded = true;
     }
 
-    private void RecordFrameCapture(ID3D12Resource backBuffer)
+    private void RecordFrameCapture()
     {
         if (_captureTarget is null)
             return;
         UseResource(_captureLifetime!);
-        _commandList.ResourceBarrierTransition(backBuffer, ResourceStates.RenderTarget, ResourceStates.CopySource);
+        EnterFramePass(GameFramePass.CopyPicture);
         _commandList.CopyTextureRegion(new TextureCopyLocation(_captureTarget, _captureFootprint), 0, 0, 0,
-            new TextureCopyLocation(backBuffer, 0));
+            new TextureCopyLocation(DeclaredTarget(GameFrameTarget.Picture), 0));
         _captureFrameRecorded = true;
         _captureRecordedFrameIndex = _frameIndex;
-        _commandList.ResourceBarrierTransition(backBuffer, ResourceStates.CopySource, ResourceStates.RenderTarget);
     }
 }

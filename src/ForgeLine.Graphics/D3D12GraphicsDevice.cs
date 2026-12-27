@@ -712,10 +712,8 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
             _frameIndex);
 
         ID3D12Resource backBuffer = _renderTargets[_frameIndex];
-        _commandList.ResourceBarrierTransition(
-            backBuffer,
-            ResourceStates.Present,
-            ResourceStates.RenderTarget);
+        BeginFramePasses(backBuffer);
+        EnterFramePass(GameFramePass.Clear);
 
         CpuDescriptorHandle rtv = new(
             _rtvHeap.GetCPUDescriptorHandleForHeapStart(),
@@ -728,8 +726,6 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         _commandList.OMSetRenderTargets(rtv, dsv);
         if (_sceneOutput.Enabled)
         {
-            _commandList.ResourceBarrierTransition(_sceneTarget!,
-                ResourceStates.PixelShaderResource, ResourceStates.RenderTarget);
             rtv = SceneRtv;
             _commandList.OMSetRenderTargets(rtv, dsv);
         }
@@ -741,9 +737,6 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
             ClearFlags.Depth,
             1.0f,
             0);
-
-        if (_overlayDepthTarget is not null)
-            _commandList.ClearDepthStencilView(OverlayDsv, ClearFlags.Depth, 1, 0);
 
         int width =
             _surfaceLifecycle.Width;
@@ -781,12 +774,10 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         FinishPassTiming();
         EndGpuTiming(
             _frameIndex);
-        RecordFrameCapture(backBuffer);
+        RecordFrameCapture();
 
-        _commandList.ResourceBarrierTransition(
-            backBuffer,
-            ResourceStates.RenderTarget,
-            ResourceStates.Present);
+        EnterFramePass(GameFramePass.Present);
+        CloseFrameEvent();
         _commandList.Close();
 
         FlushUploads();
@@ -941,6 +932,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         _timestampReadback?.Dispose();
         _timestampQueryHeap?.Dispose();
         _debugInfoQueue?.Dispose();
+        _barriers?.Dispose();
         _commandList?.Dispose();
         _shaderResourceHeap?.Dispose();
         _dsvHeap?.Dispose();
@@ -1254,9 +1246,9 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         long now = System.Diagnostics.Stopwatch.GetTimestamp();
         _recordedWorldCpuMilliseconds = System.Diagnostics.Stopwatch.GetElapsedTime(_passStartedAt, now).TotalMilliseconds;
         WritePassBoundary();
-        MarkTiming(GraphicsTimingPass.Composition);
         ComposeScene();
-        MarkTiming(GraphicsTimingPass.Overlay);
+        EnterFramePass(GameFramePass.Overlay);
+        _commandList.OMSetRenderTargets(PictureRtv, OverlayDsv);
         WriteOverlayBoundary();
         _passStartedAt = System.Diagnostics.Stopwatch.GetTimestamp();
         _frameHasOverlay[_frameIndex] = true;
@@ -1372,19 +1364,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
             rtv += (int)_rtvDescriptorSize;
         }
 
-        ResourceDescription depthDescription = ResourceDescription.Texture2D(
-            (_atmosphere.Enabled || _particleDepth || ScaledScene) ? Format.R32_Typeless : DepthBufferFormat,
-            checked((uint)GraphicsFramePlan.ScaledDimension(width, _sceneOutput.ResolutionScale)),
-            checked((uint)GraphicsFramePlan.ScaledDimension(height, _sceneOutput.ResolutionScale)),
-            flags: ResourceFlags.AllowDepthStencil);
-        var clearValue = new ClearValue(DepthBufferFormat, 1.0f, 0);
-
-        _depthTarget = _device.CreateCommittedResource(
-            HeapType.Default,
-            depthDescription,
-            ResourceStates.DepthWrite,
-            clearValue);
-        _depthTarget.Name = "ForgeLine Depth Buffer";
+        CreateFrameTargets(width, height);
 
         DepthStencilViewDescription depthViewDescription = new()
         {
@@ -1393,29 +1373,24 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         };
 
         _device.CreateDepthStencilView(
-            _depthTarget,
+            _depthTarget!,
             depthViewDescription,
             _dsvHeap.GetCPUDescriptorHandleForHeapStart());
         if (ScaledScene)
         {
-            _overlayDepthTarget = _device.CreateCommittedResource(HeapType.Default,
-                ResourceDescription.Texture2D(DepthBufferFormat, checked((uint)width), checked((uint)height),
-                    flags: ResourceFlags.AllowDepthStencil), ResourceStates.DepthWrite, clearValue);
-            _overlayDepthTarget.Name = "ForgeLine Overlay Depth";
             _device.CreateDepthStencilView(_overlayDepthTarget, depthViewDescription, OverlayDsv);
         }
         CreateAtmosphereDepthView();
-        CreateSceneTarget(width, height);
+        CreateSceneViews();
+        CreateShadowViews();
     }
 
     private void ReleaseRenderTargets()
     {
-        ReleaseSceneTarget();
+        ReleaseSceneViews();
+        ReleaseShadowViews();
         ReleaseAtmosphereDepthView();
-        _depthTarget?.Dispose();
-        _depthTarget = null;
-        _overlayDepthTarget?.Dispose();
-        _overlayDepthTarget = null;
+        ReleaseFrameTargets();
 
         for (int index = 0; index < _renderTargets.Length; index++)
         {

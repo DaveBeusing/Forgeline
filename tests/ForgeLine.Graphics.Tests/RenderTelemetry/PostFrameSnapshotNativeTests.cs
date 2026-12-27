@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Runtime.InteropServices;
 using ForgeLine.Graphics.RenderContracts;
 using ForgeLine.Graphics.Tests.ResourceScheduling;
 using Xunit;
@@ -11,6 +12,12 @@ public sealed class PostFrameSnapshotNativeTests
 {
     private static GraphicsResourceRetirement Registry(D3D12GraphicsDevice device)
         => (GraphicsResourceRetirement)typeof(D3D12GraphicsDevice).GetField("_resources", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(device)!;
+    // Everything the device created holds one of these, so a snapshot that leaves an object behind shows here.
+    private static int DeviceReferences(D3D12GraphicsDevice device)
+    {
+        nint native = ((SharpGen.Runtime.CppObject)typeof(D3D12GraphicsDevice).GetField("_device", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(device)!).NativePointer;
+        Marshal.AddRef(native); return Marshal.Release(native);
+    }
     private static int Capture(Fixture fixture, IGraphicsBuffer vertices, IGraphicsTexture? texture = null)
     {
         int slot = -1;
@@ -52,7 +59,9 @@ public sealed class PostFrameSnapshotNativeTests
         int slot = Capture(fixture, vertices, texture); var receipt = GraphicsPostFrameSnapshots.IssueReceipt(device, slot);
         var roster = new GraphicsPostFrameRoster(); int vb = roster.AddBuffer("upload", vertices), ib = roster.AddBuffer("default", indices), tex = roster.AddTexture("immutable", texture);
         var before = device.LastSubmission; ulong presents = device.PresentedFrameCount;
+        int references = DeviceReferences(device);
         var snapshot = GraphicsPostFrameSnapshots.Capture(device, receipt, roster, new([], [], []));
+        Assert.Equal(references, DeviceReferences(device));
         Assert.Equal(before, device.LastSubmission); Assert.Equal(presents, device.PresentedFrameCount);
         Assert.NotEqual(snapshot.OriginalFrameReceipt.FenceDomain, snapshot.CopyReceipt.FenceDomain);
         Assert.True(snapshot.CopyReceipt.CompletionProved);
