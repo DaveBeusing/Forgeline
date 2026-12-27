@@ -141,8 +141,9 @@ float4 PSMain(PixelInput input) : SV_Target0
             input.SceneGroundTone,
             input.WorldPosition, input.WorldView);
 
-    return float4(
-        color,
-        baseColor.a *
-        input.Color.a);
+    float opacity = baseColor.a * input.Color.a;
+#if !DECAL
+    opacity = SURFACE_ALPHA(opacity);
+#endif
+    return float4(color, opacity);
 }

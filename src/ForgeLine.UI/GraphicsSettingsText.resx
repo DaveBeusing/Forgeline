@@ -95,4 +95,6 @@
   <data name="FrameLimitHelp" xml:space="preserve"><value>Highest number of pictures per second. 141, 162 and 237 suit displays with 144, 165 and 240 Hz and a variable refresh rate. Menus use at most 60, an inactive window 30.</value></data>
   <data name="LowDelay" xml:space="preserve"><value>LOW DELAY</value></data>
   <data name="LowDelayHelp" xml:space="preserve"><value>Mouse and camera react sooner. Large battles can lose frames per second.</value></data>
+<data name="AmbientOcclusion" xml:space="preserve"><value>AMBIENT OCCLUSION</value></data>
+<data name="AmbientOcclusionHelp" xml:space="preserve"><value>SOFT DARKENING IN CORNERS, TRENCHES AND UNDER VEHICLES. NEXT MATCH.</value></data>
 </root>

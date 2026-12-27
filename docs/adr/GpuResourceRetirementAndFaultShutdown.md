@@ -13,7 +13,8 @@ Accepted for the single-owner Direct3D 12 renderer.
 | Frame allocator, timestamps, frame upload buffers | Render thread, indexed by back buffer | Wait for index's previous submission before callback entry |
 | Upload/default buffer, pipeline/root signature | Creating device/render thread | Wrapper invalidates immediately; native release follows last binding fence |
 | Texture and descriptor | Creating device/render thread | Retire together after last binding fence |
-| Texture staging resource, allocator and upload list | Render thread | Upload fence completion; retained by device on fault |
+| Staging memory, allocator and upload list | Render thread | Fence of the copy queue; retained by device on fault |
+| Place in a shared heap | Device | Returned with the native release of its resource; heaps go after all resources |
 | Command context | Current callback | Invalidated at callback exit, including exceptions |
 | Renderer and asset caches | Render thread | Release partial initialization acquisitions; device owns native retirement |
 | Copied render/surface intent | Platform publishes, rendering consumes | Admission and stopping share a gate |
