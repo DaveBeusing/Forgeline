@@ -113,8 +113,8 @@ float4 PSMain(WaterVertex input) : SV_Target0
 #if DETAIL
         pattern = lerp(pattern, Streaks(second, course, footprint), input.Drift.z);
 #endif
-        float soft = .1 + .25 * saturate(footprint);
-        white = smoothstep(pattern - soft, pattern + soft, foam) * .8;
+        float soft = .2 + .2 * saturate(footprint);
+        white = smoothstep(pattern - soft, pattern + soft, foam) * .6;
     }
     color = lerp(color, .62 * daylight, white);
     cover = lerp(cover, .9, white);

@@ -263,6 +263,7 @@ Central Divide and Split Basin have a river in the blocked divide. `AuthoredWate
 - **Foam:** in rapids, beside the deck of a bridge, where a road runs through a ford, and along the shore.
 - **Traces:** vehicles leave rings behind them, and impacts throw up spray instead of soil. Craters do not stay in water.
 - **Maps:** the minimap shows the visible parts of the river, also under the fog, because every player knows the terrain.
+- **Bridges:** crossings are drawn even when no unit sees them, in the state in which the player saw them last.
 - **Cost:** the setting **Surface detail** controls it. Low draws half of the waves and only one of the two pictures.
 
 [Bridge and ford before and after](evidence/water/bridge-and-ford-before-after.jpg), drawn by the software adapter. A device without readable depth shows the gorge with wet ground but no water. The reasons are in [the decision record](adr/RiversInTheBlockedDivide.md).

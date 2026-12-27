@@ -33,6 +33,9 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
     private readonly RenderInstance[] _staticDressing = [];
     private readonly CrossingVisualLayout? _crossingLayout;
     private readonly EntityId[] _visualCrossingEntities = [];
+
+    // Everybody knows the terrain and its crossings, but only sees a change of their state while watching them.
+    private readonly Dictionary<EntityId, InfrastructureFeaturePresentationMetadata> _knownCrossings = [];
     private RenderInstance[] _captureScratch = [];
     internal const int MaximumRetainedCaptureInstances = 16_384;
     internal long CaptureScratchRetainedBytes => (long)_captureScratch.Length * System.Runtime.CompilerServices.Unsafe.SizeOf<RenderInstance>() +
@@ -396,9 +399,12 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
         {
             foreach (var crossing in _visualCrossingEntities)
             {
-                if (!entities.TryGetComponent(crossing, out StrategicInfrastructureState state) ||
-                    state.State != StrategicInfrastructureOperationalState.Operational ||
-                    !entities.TryGetComponent(crossing, out InfrastructurePresentationIdentity identity)) continue;
+                if (!entities.TryGetComponent(crossing, out InfrastructurePresentationIdentity identity)) continue;
+                InfrastructureFeaturePresentationMetadata known = IsVisibleToViewer(entities, crossing)
+                    ? ResolveInfrastructurePresentationState(entities, crossing)
+                    : _knownCrossings.GetValueOrDefault(crossing, new(identity.Kind, InfrastructurePresentationState.Operational));
+                _knownCrossings[crossing] = known;
+                if (known.State != InfrastructurePresentationState.Operational) continue;
                 bridgeOperational |= identity.Kind == InfrastructurePresentationKind.RoadBridge;
                 fordOperational |= identity.Kind == InfrastructurePresentationKind.Ford;
             }
@@ -415,6 +421,8 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
                     entities,
                     entity))
             {
+                if (_knownCrossings.TryGetValue(entity, out InfrastructureFeaturePresentationMetadata remembered))
+                    baseInstances[baseIndex++] = CaptureRememberedCrossing(entities, entity, remembered);
                 continue;
             }
 
@@ -2348,6 +2356,20 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
             combat;
         scenario.Opponents.DebugCaptureEnabled =
             entities;
+    }
+
+    /// <summary>A crossing that the viewer cannot see now, as it was seen last. It cannot be selected.</summary>
+    private RenderInstance CaptureRememberedCrossing(
+        EntityRegistry entities, EntityId entity, InfrastructureFeaturePresentationMetadata remembered)
+    {
+        WorldTransform transform = entities.GetComponent<WorldTransform>(entity);
+        VisualIdentity visual = entities.GetComponent<VisualIdentity>(entity);
+        var drawn = new RenderTransform(transform.Position, transform.Rotation, transform.Scale);
+        if (_crossingLayout is not null && entities.TryGetComponent(entity, out InfrastructurePresentationIdentity identity) &&
+            _crossingLayout.Crossings.TryGetValue(identity.Key, out var aligned))
+            drawn = aligned;
+        return new RenderInstance(entity, drawn, new RenderMeshHandle(visual.VisualId), RenderMaterialHandle.Default,
+            (RenderVisibilityMask)(uint)visual.Visibility, entity.Index, InfrastructureFeature: remembered);
     }
 
     private bool IsVisibleToViewer(

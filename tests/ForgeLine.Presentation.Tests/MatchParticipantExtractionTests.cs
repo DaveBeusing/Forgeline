@@ -40,4 +40,29 @@ public sealed class MatchParticipantExtractionTests
         Assert.True(snapshot.PlayerExperience.HasValue);
         Assert.Equal(runtime.Simulation.SessionId, snapshot.SessionId);
     }
+
+    [Fact]
+    public void CrossingsAreDrawnUnseenButOnlyShowAStateThatThePlayerSaw()
+    {
+        using MatchRuntime runtime = MatchRuntime.Create(CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Gameplay),
+            TestContext.Current.CancellationToken);
+        var gateway = new PlayerCommandGateway(runtime.Simulation, runtime.Services.BuildingCommands,
+            runtime.BattlefieldRuntime.MatchStateEntity);
+        var buffer = new PresentationSnapshotBuffer();
+        runtime.Simulation.RegisterTickObserver(new PresentationExtractor(buffer,
+            new PresentationExtractionContext(runtime, new PlayerId(1), new PresentationInteractionState(), gateway)));
+        EntityId bridge = runtime.BattlefieldRuntime.CrossingEntities["crossing.north_bridge"];
+        Assert.False(runtime.Intelligence.IsEntityCurrentlyIdentified(new FactionId(1), bridge));
+
+        foreach (var state in new[] { StrategicInfrastructureOperationalState.Operational, StrategicInfrastructureOperationalState.Disabled })
+        {
+            runtime.Simulation.Entities.SetComponent(bridge, new StrategicInfrastructureState(state, 0));
+            runtime.Simulation.AdvanceOneTick();
+            Assert.Equal(state, runtime.Simulation.Entities.GetComponent<StrategicInfrastructureState>(bridge).State);
+            Assert.True(buffer.TryReadLatest(out PresentationSnapshot snapshot));
+            RenderInstance drawn = Assert.Single(snapshot.Instances.ToArray(), item => item.Entity == bridge);
+            Assert.Equal(new(InfrastructurePresentationKind.RoadBridge, InfrastructurePresentationState.Operational), drawn.InfrastructureFeature);
+            Assert.Equal(SelectablePresentationMetadata.None, drawn.Selectable);
+        }
+    }
 }

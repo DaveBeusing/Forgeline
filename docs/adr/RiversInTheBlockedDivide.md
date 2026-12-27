@@ -16,6 +16,7 @@ The ground of the strip is a ridge of up to 57 m. Its height is part of the simu
 - Some resource deposits lie inside the strip on Central Divide, and players can build around them. There the ridge stays whole and the river runs underground.
 - Troops can no longer dig trenches on blocked ground, unless it is a build area. They could never stand there, but a trench needs own troops only within 60 m.
 - The large rocks along the divide of Split Basin are not drawn anymore. They marked the blocked ground, which the gorge now does.
+- Bridges and fords are always drawn. Before, a bridge was missing until a unit saw it, which left a gap over the water. A bridge that nobody sees is drawn as it was seen last, or intact if it was never seen, and it cannot be selected.
 - Waves and foam are computed in the shader. Pinned textures have almost no memory left.
 
 ## Alternatives
