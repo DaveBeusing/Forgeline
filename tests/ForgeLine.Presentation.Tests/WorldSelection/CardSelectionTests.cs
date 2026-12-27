@@ -60,6 +60,30 @@ public sealed class CardSelectionTests
     }
 
     [Fact]
+    public void OnlyDrawCallsThatShowSomethingCount()
+    {
+        using var stage = new SelectionStage();
+        using SimpleInstanceRenderer card = stage.CreateRenderer(Assets.Value), reference = stage.CreateReference(Assets.Value);
+        var battle = new SelectionBattle(3000);
+        battle.Tick();
+        var highlights = new UnitHighlightView(SelectionBattle.Player, Selected: [.. battle.Instances.Take(40).Select(static item => item.Entity)]);
+        var settings = new TacticalDisplaySettings { UnitHighlights = UnitHighlightMode.All };
+        card.ConfigureHighlights(highlights, settings, 1); reference.ConfigureHighlights(highlights, settings, 1);
+        var camera = new RtsCamera(new() { InitialDistance = 300 });
+        var request = new ViewRequest(camera, battle.World, .5f, 1);
+        // The counts of a frame arrive when its number comes back.
+        for (int i = 0; i < 4; i++) { stage.DrawReference(reference, request); stage.Draw(card, request); }
+        InstanceRenderDiagnostics expected = reference.LastDiagnostics, actual = card.LastDiagnostics;
+        Assert.True(card.CardSelects);
+        Assert.True(expected.DrawCalls > 0 && expected.HighlightDrawCalls > 0);
+        // The graphics card can put meshes with different materials into one call.
+        Assert.InRange(actual.DrawCalls, 1, expected.DrawCalls);
+        Assert.Equal(expected.HighlightDrawCalls, actual.HighlightDrawCalls);
+        Assert.Equal(0, expected.EmptyDrawCalls);
+        Assert.True(actual.EmptyDrawCalls > 0);
+    }
+
+    [Fact]
     public void AFullListLowersTheDetailButKeepsEveryObject()
     {
         using var stage = new SelectionStage();
