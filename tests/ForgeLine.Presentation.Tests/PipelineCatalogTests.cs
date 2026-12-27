@@ -40,7 +40,7 @@ public sealed class PipelineCatalogTests
         // A new place needs an entry in PipelineCatalog. Otherwise its shaders are compiled while someone plays.
         string[] known =
         [
-            "AmbientOcclusionShaders.cs", "DebugDrawRenderer.cs", "DecalMaterialPipeline.cs", "DirectionalShadowCasterPipeline.cs", "FlatColorPipeline.cs", "FoliageMaterialPipeline.cs",
+            "AmbientOcclusionShaders.cs", "D3D12SceneBackground.cs", "DebugDrawRenderer.cs", "DecalMaterialPipeline.cs", "DirectionalShadowCasterPipeline.cs", "FlatColorPipeline.cs", "FoliageMaterialPipeline.cs",
             "FrontendMenuBackground.cs", "GpuParticleRenderer.cs", "GroundCoverPipeline.cs", "InstanceMaterialPipeline.cs", "InstanceMotionPipeline.cs", "MaterialReferenceRenderer.cs",
             "SceneCompositeShader.cs", "SightPreviewRenderer.cs", "StudioVideoPipeline.cs", "TemporalBlendShader.cs", "TerrainMaterialPipeline.cs",
             "UiSkinBatch.cs", "UiTextBatch.cs", "UnitHighlightPipeline.cs", "WaterRenderer.cs"
@@ -67,6 +67,7 @@ public sealed class PipelineCatalogTests
             GraphicsAtmosphereSettings.Default with { Quality = profile.Atmosphere, Density = 0.002f }, profile.Shadows, profile.LocalLights,
             profile.AmbientOcclusion);
         SceneCompositeShader.CreatePipeline(device);
+        if (profile.LinearScene) SceneBackgroundShader.CreatePipeline(device);
         if (profile.AmbientOcclusion.Enabled)
         {
             AmbientOcclusionShaders.CreateSearch(device);

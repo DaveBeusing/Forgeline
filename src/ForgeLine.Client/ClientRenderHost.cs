@@ -94,6 +94,7 @@ internal readonly record struct ClientVisualQualificationSnapshot(
     public int FallbackMeshInstances { get; init; }
 
     public int HighlightDrawCalls { get; init; }
+    public int WorkDescriptorsUsed { get; init; }
 
     public float LightingDirectionX { get; init; }
 
@@ -1311,7 +1312,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                 terrain.DrawCalls +
                 instances.DrawCalls + instances.HighlightDrawCalls +
                 gameplay.DrawCalls +
-                debug.DrawCalls + particles.DrawCalls + (graphics.Frame?.CompositeDrawCalls ?? 0) + (graphics.DirectionalShadows?.DrawCalls ?? 0),
+                debug.DrawCalls + particles.DrawCalls + (graphics.Frame?.CompositeDrawCalls ?? 0) + (graphics.Frame?.BackgroundDrawCalls ?? 0) + (graphics.DirectionalShadows?.DrawCalls ?? 0),
                 instances.VisibleInstances,
                 totalInstances,
                 instances.HighLodInstances,
@@ -1359,6 +1360,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                     graphics.Resources.PeakResidentTextureBytes,
                 PeakShaderResourceDescriptorsUsed =
                     graphics.Resources.PeakShaderResourceDescriptorsUsed,
+                WorkDescriptorsUsed = graphics.Resources.WorkDescriptorsUsed,
                 TextureUploadCount =
                     graphics.Resources.TextureUploadCount,
                 TextureReleaseCount =
