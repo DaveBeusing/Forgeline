@@ -364,7 +364,7 @@ internal sealed partial class D3D12GraphicsDevice
     }
 
     private sealed record PostFrameNativeSource(ID3D12Resource Resource, GraphicsPostFrameResourceDescription Description,
-        PlacedSubresourceFootPrint[] Footprints, bool Texture, ResourceStates RestoreState = ResourceStates.AllShaderResource)
+        PlacedSubresourceFootPrint[] Footprints, bool Texture, ResourceStates RestoreState = ResourceStates.Common)
     {
         // Frame targets keep to the barriers of the frame; everything else uses RestoreState.
         internal FrameTargetUse? FrameTargetUse { get; init; }

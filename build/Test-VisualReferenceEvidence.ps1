@@ -39,6 +39,9 @@ try {
     if ((@(& $bindDaylights) -join ',') -ne 'ClearDay' -or @(& $bindDaylights -Daylights Dusk,Night).Count -ne 2) { throw 'Daylight binding changed.' }
     Reject { & $bindDaylights -Daylights Dawn }
     Reject { & "$PSScriptRoot/Invoke-RtsReferenceQualification.ps1" -Battle -Zooms Strategic -OutputRoot (Join-Path $root 'battle-zoom') }
+    Reject { & "$PSScriptRoot/Invoke-RtsReferenceQualification.ps1" -Theatre -OutputRoot (Join-Path $root 'theatre-alone') }
+    Reject { & "$PSScriptRoot/Invoke-RtsReferenceQualification.ps1" -Battle -LiveSeconds 5 -OutputRoot (Join-Path $root 'theatre-seconds') }
+    Reject { & "$PSScriptRoot/Invoke-RtsReferenceQualification.ps1" -Battle -Theatre -Scenes BattleVillage -OutputRoot (Join-Path $root 'theatre-scene') }
     Reject { & "$PSScriptRoot/Invoke-RtsReferenceQualification.ps1" -Capture -Daylights Dusk,Night -OutputRoot (Join-Path $root 'two-daylights') }
     # The overview page lists scenes by camera distance and only accepts complete evidence.
     $sheetRoot = Join-Path $root 'battle'; $sheetRun = Join-Path $sheetRoot 'Dusk-far'
@@ -63,12 +66,14 @@ try {
     }
     @'
 $request = Get-Content -LiteralPath $args[1] -Raw | ConvertFrom-Json
+if ($args[0] -eq '--battle-theatre-live-request') { $request | ConvertTo-Json | Set-Content -LiteralPath $request.outputPath; exit 0 }
 New-Item -ItemType Directory -Path $request.outputRoot | Out-Null
 $captures = foreach ($scene in $request.scenes) { foreach ($zoom in $request.zooms) {
     $key = "$scene-$zoom"
     [ForgeLine.Client.ReferenceCaptureImage]::WritePng((Join-Path $request.outputRoot "$key.png"),1920,1080,[byte[]]::new(1920*1080*4))
     $distance = $request.inspectionDistanceMeters
     if ($distance -eq 0) { $distance = @{CloseTactical=120;NormalGameplay=420;Strategic=1000}[$zoom] }
+    if ($request.PSObject.Properties['wholeMap']) { $distance = 8000 }
     @{key=$key;kind=$scene;requestedQuality='Medium';image="$key.png";imageSha256=(Get-FileHash -LiteralPath (Join-Path $request.outputRoot "$key.png")).Hash
         fingerprint='stable';repeatPixelsEqual=($request.repeatCaptures -eq 2);motionImages=@();camera=@{distance=$distance}
         actualSurface=@{width=1920;height=1080};requestedDisplay=@{width=1920;height=1080};instances=@{fallbackMeshInstances=0};materials=@{bindingFailureCount=0}
@@ -92,6 +97,16 @@ $captures = foreach ($scene in $request.scenes) { foreach ($zoom in $request.zoo
     }
     $matched = Get-Content -LiteralPath (Join-Path $root 'battle-second/Night-far/comparison.json') -Raw | ConvertFrom-Json
     if (@($matched.captures | Where-Object comparison -EQ 'exact-file-match').Count -ne 9) { throw 'The battle command did not compare with its baseline.' }
+    # The large battle: three bookmarks, the whole map, the way along the fronts and the live run.
+    & (Join-Path $battleRepository 'build/Invoke-RtsReferenceQualification.ps1') -Battle -Theatre -LiveSeconds 5 `
+        -ClientPath (Join-Path $battleRepository 'client.ps1') -OutputRoot (Join-Path $root 'theatre')
+    $sheet = Get-Content -LiteralPath (Join-Path $root 'theatre/contact-sheet.html') -Raw
+    foreach ($text in @('<th>8000 m</th>','BattleTheatre, ClearDay, Medium')) { if (-not $sheet.Contains($text)) { throw "Theatre sheet lacks $text." } }
+    if ([regex]::Matches($sheet,'<img ').Count -ne 5) { throw 'The large battle must show 5 pictures.' }
+    $tour = Get-Content -LiteralPath (Join-Path $root 'theatre/ClearDay-tour.request.json') -Raw | ConvertFrom-Json
+    if ($tour.cameraPath -ne 'Fronts' -or $tour.samples -ne 3600) { throw 'The way along the fronts must take 60 seconds at 60 pictures per second.' }
+    $live = Get-Content -LiteralPath (Join-Path $root 'theatre/live.json') -Raw | ConvertFrom-Json
+    if ($live.seconds -ne 5 -or $live.width -ne 1920 -or $live.quality -ne 'Medium') { throw 'The live run lost its settings.' }
     Write-Manifests
     $baselineManifestHash = (Get-FileHash -LiteralPath (Join-Path $baseline 'manifest.json')).Hash
     & "$PSScriptRoot/Compare-VisualReferenceEvidence.ps1" -CurrentRoot $current -BaselineRoot $baseline

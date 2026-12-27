@@ -38,6 +38,9 @@ public sealed record GraphicsDiagnostics(
     public GraphicsTemporalDiagnostics Temporal { get; init; }
     public GraphicsAtmosphereDiagnostics? Atmosphere { get; init; }
     public GraphicsMemoryDiagnostics? Memory { get; init; }
+    /// <summary>Graphics memory of this device by what it is for. <see cref="Memory"/> has the budget of the whole process.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public GraphicsMemoryUse MemoryUse { get; init; }
     public GraphicsHealthDiagnostics Health { get; init; } = new(0, 0, 0, 0, 0, 0, null);
     public GraphicsResourceDiagnostics Resources { get; init; } =
         new(

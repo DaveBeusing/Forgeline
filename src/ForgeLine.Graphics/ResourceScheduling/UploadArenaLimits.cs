@@ -2,11 +2,16 @@ namespace ForgeLine.Graphics;
 
 internal static class UploadArenaLimits
 {
-    internal const int SlotCount = 4;
+    /// <summary>The slot after the normal ones takes single transfers that are larger.</summary>
+    internal const int NormalSlots = 3, SlotCount = NormalSlots + 1;
     internal const ulong NormalBytes = 4 * 1024 * 1024;
     internal const ulong MaximumTransferBytes = 128 * 1024 * 1024;
-    internal const ulong MaximumResidentBytes = 3 * NormalBytes + MaximumTransferBytes;
-    internal const int MaximumTransfersPerBatch = 32;
+    internal const ulong MaximumResidentBytes = NormalSlots * NormalBytes + MaximumTransferBytes;
+    internal const int MaximumTransfersPerBatch = 256;
+    /// <summary>What optional loading may upload in one frame.</summary>
+    internal const long FrameBytes = 4 * 1024 * 1024;
+    /// <summary>One millisecond. Many small meshes take longer to create than to copy.</summary>
+    internal static readonly long FrameTicks = System.Diagnostics.Stopwatch.Frequency / 1_000;
 
     internal static ulong Align(ulong bytes) => checked((bytes + 511) & ~511UL);
     internal static ulong Capacity(ulong bytes)
@@ -26,4 +31,8 @@ internal enum SchedulingOperation { AllocateUpload, MapUpload, AllocateDescripto
 internal readonly record struct UploadArenaDiagnostics(
     int Slots, ulong ResidentBytes, ulong PeakResidentBytes, long Allocations,
     long Transfers, long Submissions, long BackpressureWaits, long UploadedBytes,
-    double? MemorySampleAgeMilliseconds);
+    double? MemorySampleAgeMilliseconds)
+{
+    /// <summary>How often a frame needed something whose copy was still running.</summary>
+    public long QueueWaits { get; init; }
+}

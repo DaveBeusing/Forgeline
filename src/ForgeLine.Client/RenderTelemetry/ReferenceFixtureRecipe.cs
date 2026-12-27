@@ -64,7 +64,9 @@ internal sealed class ReferenceFixtureRecipe
         Lighting = MatchDaylightPresets.Lighting(request.Daylight, SceneLightingSettings.Default);
         TerrainProfile = fixture.ResolveTerrainProfile(TerrainPresentationProfile.CreateCentralDivide(catalog));
         if (request.SurfaceMarks.Length > 0) TerrainProfile = TerrainProfile.WithSurfaceMarks(new TerrainSurfaceMarks(request.SurfaceMarks));
-        CameraSettings = RtsVisualReference.CreatePictureCameraSettings(fixture.Target, zoom, request.InspectionDistanceMeters) with
+        CameraSettings = (fixture.Kind == VisualReferenceSceneKind.BattleTheatre
+            ? BattleTheatreTour.CreateCameraSettings(fixture.Target, terrain.WorldBounds, zoom, request.WholeMap)
+            : RtsVisualReference.CreatePictureCameraSettings(fixture.Target, zoom, request.InspectionDistanceMeters)) with
         {
             InitialYawRadians = request.YawDegrees == 45 ? RtsVisualReference.YawRadians : request.YawDegrees * MathF.PI / 180
         };
@@ -91,7 +93,9 @@ internal sealed class ReferenceFixtureRecipe
         CaptureStageDiagnostics = request.CaptureStageDiagnostics; CaptureShadowDiagnostics = request.CaptureShadowDiagnostics;
         ContinueAfterMismatch = request.ContinueAfterMismatch;
         RuntimeFingerprint = runtimeFingerprint ?? VisualReferenceCapture.RuntimeFingerprint(catalog.RuntimeRoot);
-        SampleCameras = Enumerable.Range(0, Samples).Select(i => ReferencePerformanceSamples.CameraPose(InitialCamera, CameraPath, i, Samples)).ToArray();
+        SampleCameras = Enumerable.Range(0, Samples).Select(i => CameraPath == ReferenceCameraPath.Fronts
+            ? BattleTheatreTour.PoseAt(fixture.CameraStops, CameraSettings, InitialCamera, i * BattleTheatreTour.Seconds / Samples)
+            : ReferencePerformanceSamples.CameraPose(InitialCamera, CameraPath, i, Samples)).ToArray();
         IdentityInputs = new
         {
             recipeVersion = 1, fixture.Kind, SnapshotFingerprint, VisualSeconds, request.MechanicalSeconds,
@@ -143,6 +147,7 @@ internal sealed class ReferenceFixtureRecipe
         if (request.YawDegrees != 45) key += "-Yaw" + request.YawDegrees.ToString(System.Globalization.CultureInfo.InvariantCulture);
         if (request.MechanicalSeconds is double seconds) key += "-MechanicalT" + seconds.ToString(System.Globalization.CultureInfo.InvariantCulture);
         if (request.InspectionDistanceMeters != 0) key += "-Inspection" + request.InspectionDistanceMeters.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        if (request.WholeMap) key += "-WholeMap";
         if (request.RunProfile != ReferenceRunProfile.Warm) key += $"-{request.RunProfile}";
         if (request.CameraPath != ReferenceCameraPath.Fixed) key += $"-{request.CameraPath}";
         if (uiScale != 1) key += FormattableString.Invariant($"-UiWorld-Scale{uiScale:0.00}");
