@@ -151,6 +151,8 @@ The cover is described in [Ground cover around the camera](adr/GroundCoverAround
 - 39 of 40 repeated pictures are equal. In one, a single color channel of one pixel differs by one step.
 - These numbers are from before the cover received the light of fires and lamps, which adds work close to them.
 
+[The village at 120 m without cover and with Medium](evidence/ground-cover/village-off-medium.jpg), drawn by the software adapter.
+
 ## Unit contrast
 
 How far units stand out from the ground, measured with the reference scene `UnitContrast` at 1920 x 1080 in Medium. The value is the color difference (CIE 1976 ΔE) between every pixel of a unit and the average color of the ground around it, averaged over all units of a ground. Higher is better. "Before" is the light of 0.1.582, "after" the [color moods and the light for units](Graphics.md#match-daylight). Dusk and night should reach at least the value of a clear day before the change.
