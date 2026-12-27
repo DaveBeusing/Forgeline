@@ -1,0 +1,135 @@
+{
+  "frameSize": 128,
+  "columns": 16,
+  "glowRange": 2,
+  "motionRange": 0.08,
+  "defaults": {
+    "fireball": {
+      "box": [
+        96,
+        112,
+        96
+      ],
+      "span": 100,
+      "elevation": 42,
+      "base": 0.25,
+      "thickness": 0.5,
+      "frames": 24,
+      "steps": 3
+    },
+    "smoke": {
+      "box": [
+        96,
+        112,
+        96
+      ],
+      "span": 96,
+      "elevation": 42,
+      "base": 0.3,
+      "thickness": 0.5,
+      "frames": 24,
+      "steps": 3
+    },
+    "earth": {
+      "box": [
+        96,
+        112,
+        96
+      ],
+      "span": 108,
+      "elevation": 42,
+      "base": 0.25,
+      "thickness": 0.4,
+      "frames": 20,
+      "steps": 3
+    },
+    "ring": {
+      "box": [
+        128,
+        24,
+        128
+      ],
+      "span": 128,
+      "elevation": 90,
+      "base": 0.5,
+      "thickness": 0.35,
+      "frames": 14,
+      "steps": 3
+    },
+    "sparks": {
+      "base": 0.25,
+      "frames": 12
+    },
+    "debris": {
+      "base": 0.25,
+      "frames": 12
+    }
+  },
+  "clips": [
+    {
+      "name": "fireball_a",
+      "kind": "fireball",
+      "seed": 1
+    },
+    {
+      "name": "fireball_b",
+      "kind": "fireball",
+      "seed": 2
+    },
+    {
+      "name": "fireball_c",
+      "kind": "fireball",
+      "seed": 3
+    },
+    {
+      "name": "smoke_a",
+      "kind": "smoke",
+      "seed": 11
+    },
+    {
+      "name": "smoke_b",
+      "kind": "smoke",
+      "seed": 12
+    },
+    {
+      "name": "smoke_c",
+      "kind": "smoke",
+      "seed": 13
+    },
+    {
+      "name": "earth_a",
+      "kind": "earth",
+      "seed": 21
+    },
+    {
+      "name": "earth_b",
+      "kind": "earth",
+      "seed": 22
+    },
+    {
+      "name": "earth_c",
+      "kind": "earth",
+      "seed": 23
+    },
+    {
+      "name": "ring_a",
+      "kind": "ring",
+      "seed": 31
+    },
+    {
+      "name": "ring_b",
+      "kind": "ring",
+      "seed": 32
+    },
+    {
+      "name": "sparks_a",
+      "kind": "sparks",
+      "seed": 41
+    },
+    {
+      "name": "debris_a",
+      "kind": "debris",
+      "seed": 51
+    }
+  ]
+}

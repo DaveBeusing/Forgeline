@@ -310,7 +310,9 @@ Bounds are calculated from imported positions and recorded in the runtime manife
 
 ## Texture Import
 
-BC7 sources can specify `textureCompressionQuality` as `balanced` or `best`.
+BC7 sources can specify `textureCompressionQuality` as `fast`, `balanced` or `best`.
+`fast` is for large sheets of soft shapes, such as the explosions, where a finer
+search takes minutes and shows no difference.
 The default remains `best`; the native production surface masters explicitly
 use `balanced` to bound offline authoring cost. Invalid values are rejected
 and quality changes invalidate the source cache. Runtime format, mip semantics

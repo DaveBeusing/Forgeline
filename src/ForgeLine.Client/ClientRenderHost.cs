@@ -6,6 +6,7 @@ using ForgeLine.Assets;
 using ForgeLine.Game;
 using ForgeLine.Graphics;
 using ForgeLine.Presentation;
+using ForgeLine.Presentation.EffectSubmission;
 using ForgeLine.Simulation;
 using ForgeLine.World;
 using ForgeLine.Platform.Windows;
@@ -515,7 +516,7 @@ internal sealed partial class ClientRenderHost : IDisposable
             using var coverRenderer = new GroundCoverRenderer(graphics, terrain, terrainRenderer.PresentationProfile, lighting,
                 qualityProfile.GroundCover, qualityProfile.Environment, qualityProfile.VegetationMotion) { Complete = _referenceFixture is not null };
             using var particleRenderer = new ParticleVfxRenderer(graphics, _runtimeAssets, qualityProfile.Particles, lighting,
-                terrain, terrainRenderer.PresentationProfile);
+                terrain, terrainRenderer.PresentationProfile, qualityProfile.Textures);
             using var waterRenderer = new WaterRenderer(graphics, _terrainProfile?.Water, lighting, qualityProfile.TerrainDetail, qualityProfile.VegetationMotion,
                 _terrainProfile?.Surroundings);
             var localLights = new LocalLightRenderer(graphics, lighting);
@@ -783,6 +784,9 @@ internal sealed partial class ClientRenderHost : IDisposable
                         sinceSnapshot,
                         telemetry.Speed > 0 ? snapshot.TickDuration / telemetry.Speed : snapshot.TickDuration);
                 if (_referenceFixture is not null) renderAlpha = 1;
+                // Reduced motion keeps the picture still. The camera of the player never moves.
+                renderCamera.Shake = _referenceFixture is not null || current.FeedbackSettings.ReducedMotion || !current.MetricsActive ||
+                    current.Frontend is not null || current.PreAlphaUx.Mode != PreAlphaUxMode.None ? default : CameraShake.Offset(renderWorld, renderCamera, renderAlpha);
                 double particleDelta = _referenceFixture is not null ? 0 : Stopwatch.GetElapsedTime(lastParticleFrame,now).TotalSeconds;
 
                 RebuildDraw(

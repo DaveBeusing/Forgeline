@@ -84,7 +84,7 @@ internal static class BattleTheatreLiveRun
             presentationProfile: theatre.Map.Profile) { DebugChunksEnabled = false };
         using var objects = new SimpleInstanceRenderer(graphics, catalog, lighting: lighting, lodDiameterScale: profile.LodDiameterScale,
             textureDetail: profile.Textures, vegetationMotion: profile.VegetationMotion, environment: profile.Environment, vegetation: profile.Vegetation);
-        using var particles = new ParticleVfxRenderer(graphics, catalog, profile.Particles, lighting, terrain, ground.PresentationProfile);
+        using var particles = new ParticleVfxRenderer(graphics, catalog, profile.Particles, lighting, terrain, ground.PresentationProfile, profile.Textures);
         var lights = new LocalLightRenderer(graphics, lighting);
         var world = new RenderWorld();
         RtsCameraSettings cameraSettings = BattleTheatreTour.CreateCameraSettings(theatre.Fronts[0], terrain.WorldBounds, RtsReferenceZoom.CloseTactical, wholeMap: false);

@@ -7,6 +7,38 @@ float Billow(float2 p) {
         lerp(Hash(cell + float2(0,1)), Hash(cell + float2(1,1)), part.x), part.y);
 }
 Texture2D<float> SceneDepth : register(t15);
+Texture2D SheetFirst : register(t0);  // light from the right, from above and from the front, cover
+Texture2D SheetSecond : register(t1); // light from the left, from below and from behind, glow
+Texture2D SheetMotion : register(t2);
+SamplerState LinearClamp : register(s1);
+static const float SheetColumns = 16, MotionRange = .08, GlowRange = 2;
+float2 SheetPlace(float2 local, float frame) {
+    return (float2(fmod(frame, SheetColumns), floor(frame / SheetColumns)) + clamp(local, .012, .988)) / SheetColumns;
+}
+// Two neighboring frames, each moved along its own flow, so that few frames still look fluid.
+void ReadSheet(float2 at, float mirror, float moment, out float4 first, out float4 second) {
+    float2 local = float2(at.x * mirror, -at.y) * .5 + .5;
+    float2 right = ddx(local) / SheetColumns, down = ddy(local) / SheetColumns;
+    float frame = floor(moment), part = moment - frame;
+    float2 flow = (SheetMotion.SampleGrad(LinearClamp, SheetPlace(local, frame), right, down).rg - .5) * 2 * MotionRange * float2(1, -1);
+    float2 before = SheetPlace(local - flow * part, frame), after = SheetPlace(local + flow * (1 - part), frame + 1);
+    first = lerp(SheetFirst.SampleGrad(LinearClamp, before, right, down), SheetFirst.SampleGrad(LinearClamp, after, right, down), part);
+    second = lerp(SheetSecond.SampleGrad(LinearClamp, before, right, down), SheetSecond.SampleGrad(LinearClamp, after, right, down), part);
+    float inside = all(abs(at) < 1) ? 1 : 0;
+    first.a *= inside; second.a *= inside;
+}
+float4 ShadeSheet(Output input, float2 at) {
+    float4 first, second;
+    ReadSheet(at, input.Shape.x, input.Light.w, first, second);
+    float3 side = input.Light.xyz, share = side * side;
+    float sun = dot(share, select(side >= 0, first.rgb, second.rgb));
+    float sky = first.g * .6 + (first.r + second.r + first.b) * (.4 / 3);
+    float3 value = input.Color.rgb * (1.15 * sun + .5 * sky);
+    float glow = second.a * second.a * GlowRange;
+    float cover = max(first.a, saturate(glow * 1.4));
+    float3 fire = glow * float3(4.2, .5 + 2.2 * saturate(glow * .45), .06 + 1.1 * pow(saturate(glow * .35), 2));
+    return float4(value * (first.a / max(cover, .001)) + fire / max(cover, .02), cover * input.Color.a);
+}
 float CraterHeight(float r) {
     float rim = (r - .66) / .13;
     return .3 * exp(-rim * rim) - .5 * (1 - smoothstep(.05, .62, r));
@@ -33,7 +65,35 @@ float4 Ground(Output input, float depth, float sceneZ, float particleZ) {
     float3 color = input.Color.rgb * max(.12, .62 + (fine - .5) * .35 + relief * .75) ;
     return float4(color, alpha * soil);
 }
+float4 ToOutput(float3 value, float alpha, float4 settings) {
+    if (settings.z < .5) {
+        value *= settings.x;
+        if (settings.y > .5) value = saturate((value*(2.51*value+.03))/(value*(2.43*value+.59)+.14));
+        else value = saturate(value);
+        value = lerp(1.055*pow(max(value,0),1.0/2.4)-.055,value*12.92,step(value,.0031308));
+    }
+    return float4(value, alpha);
+}
+float4 PSSheet(Output input) {
+    int2 size; SceneDepth.GetDimensions(size.x, size.y);
+    float depth = DepthInside(SceneDepth, int2(input.Position.xy), size);
+    float sceneZ = ViewDistance(depth, input.DepthSettings.xy), particleZ = ViewDistance(input.Position.z, input.DepthSettings.xy);
+    float2 at = input.Picture;
+    float fade = 1;
+    if (ReadPicture(input.Shape.z).Lies) {
+        float3 eye = float3(input.DepthSettings.zw, input.OutputSettings.w);
+        float3 place = eye + (float3(input.Uv * 1.3, 0) - eye) * (sceneZ / particleZ);
+        fade = ShowsNothing(depth) ? 0 : 1 - smoothstep(.1, .22, abs(place.z));
+        at = place.xy;
+    }
+    else fade = ShowsNothing(depth) ? 1 : saturate((sceneZ - particleZ) / .8);
+    float4 color = ShadeSheet(input, at);
+    color.a *= fade;
+    clip(color.a - .001);
+    return ToOutput(color.rgb, color.a, input.OutputSettings);
+}
 float4 PSMain(Output input) : SV_Target0 {
+    if (input.Shape.z >= SheetKind) return PSSheet(input);
     float radius = dot(input.Uv,input.Uv);
     int2 size; SceneDepth.GetDimensions(size.x, size.y);
     float depth = DepthInside(SceneDepth, int2(input.Position.xy), size);
@@ -59,15 +119,14 @@ float4 PSMain(Output input) : SV_Target0 {
             value = lerp(value, float3(.05,.042,.038), smoothstep(.55, .95, billow + input.DepthSettings.z * .9 - .1));
         }
     }
-    if (input.Shape.z == 7) coverage = saturate((1 - radius) * 3);
+    if (input.Shape.z == 7) {
+        // A broken lump, lighter on its upper side.
+        float lump = Billow(input.Uv * 1.5 + input.Shape.w * float2(5.3, 2.9) + 7);
+        coverage = saturate((1 - radius * (1 + 2.2 * lump)) * 3);
+        value *= 1.2 + .8 * input.Uv.y;
+    }
     float alpha = input.Color.a * coverage * fade;
     if (grounded) { alpha = mark.a; value = mark.rgb; }
     clip(alpha-.001);
-    if (input.OutputSettings.z < .5) {
-        value *= input.OutputSettings.x;
-        if (input.OutputSettings.y > .5) value = saturate((value*(2.51*value+.03))/(value*(2.43*value+.59)+.14));
-        else value = saturate(value);
-        value = lerp(1.055*pow(max(value,0),1.0/2.4)-.055,value*12.92,step(value,.0031308));
-    }
-    return float4(value,alpha);
+    return ToOutput(value, alpha, input.OutputSettings);
 }

@@ -265,7 +265,7 @@ internal static class VisualReferenceCapture
                     if (sharedFixture is not null) meshes.EnableContentEvidence();
                     var localLights = new LocalLightRenderer(graphics, lighting);
                     using var particles = new ParticleVfxRenderer(graphics, catalog, profile.Particles, lighting,
-                        terrain, ground.PresentationProfile);
+                        terrain, ground.PresentationProfile, profile.Textures);
                     using var water = new WaterRenderer(graphics, ground.PresentationProfile.Water, lighting, profile.TerrainDetail, profile.VegetationMotion, ground.PresentationProfile.Surroundings);
                     try
                     {

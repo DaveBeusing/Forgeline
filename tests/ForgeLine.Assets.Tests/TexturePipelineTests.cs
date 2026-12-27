@@ -9,6 +9,7 @@ namespace ForgeLine.Assets.Tests;
 public sealed class TexturePipelineTests
 {
     [Theory]
+    [InlineData("fast")]
     [InlineData("balanced")]
     [InlineData("best")]
     public void BandedCompressionMatchesSerialBytesAcrossMipsAndPartialBands(string quality)

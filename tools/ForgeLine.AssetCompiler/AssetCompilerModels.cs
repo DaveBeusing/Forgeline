@@ -26,6 +26,8 @@ public enum TextureCompressionQuality
 {
     Balanced,
     Best,
+    /// <summary>For large sheets of soft shapes, where a finer search costs minutes and shows no difference.</summary>
+    Fast,
 }
 
 public sealed record SourceAssetDefinition

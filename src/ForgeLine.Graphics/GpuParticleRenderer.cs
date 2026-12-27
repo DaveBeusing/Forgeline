@@ -13,7 +13,8 @@ public readonly record struct GraphicsParticle(Vector4 OriginAge, Vector4 Veloci
     {
         if (!Finite(OriginAge) || OriginAge.W < 0 || !Finite(VelocityLife) || VelocityLife.W is < .05f or > 15 ||
             !Finite(Color) || Color.W is < 0 or > 1 || Color.X < 0 || Color.Y < 0 || Color.Z < 0 ||
-            !Finite(Shape) || Shape.X is <= 0 or > 16 || MathF.Abs(Shape.Y) > 20 || Shape.Z is < 0 or > 10)
+            !Finite(Shape) || Shape.X <= 0 || Shape.X > (Shape.Z < ParticlePicture.SheetKind ? 16 : 28) || MathF.Abs(Shape.Y) > 20 || 
+            Shape.Z is < 0 or > 10 && !ParticlePicture.TryRead(Shape.Z, out _))
             throw new ArgumentException("Particle initial conditions must be finite and bounded.");
     }
     private static bool Finite(Vector4 value) => float.IsFinite(value.X) && float.IsFinite(value.Y) && float.IsFinite(value.Z) && float.IsFinite(value.W);
@@ -24,14 +25,20 @@ public sealed class GpuParticleRenderer : IDisposable
     private readonly IGraphicsPipeline _pipeline;
     private readonly IGraphicsBuffer _indices;
     private readonly IGraphicsBuffer[] _frames;
+    private readonly IGraphicsTexture[] _sheet = new IGraphicsTexture[SheetTextureCount];
     private readonly int _capacity;
     private bool _disposed;
 
-    public GpuParticleRenderer(IGraphicsDevice graphics, int capacity)
+    /// <summary>Light from three sides with cover, light from the other sides with glow, and motion between the frames.</summary>
+    public const int SheetTextureCount = 3;
+
+    /// <param name="sheet">The pictures for particles of a sheet kind. Without them such particles stay invisible.</param>
+    public GpuParticleRenderer(IGraphicsDevice graphics, int capacity, IReadOnlyList<GraphicsTextureData>? sheet = null)
     {
         ArgumentNullException.ThrowIfNull(graphics);
         if (capacity is < 1 or > 8192) throw new ArgumentOutOfRangeException(nameof(capacity));
         if (!graphics.SupportsParticleRendering) throw new NotSupportedException("GPU particles require readable scene depth.");
+        if (sheet is not null && sheet.Count != SheetTextureCount) throw new ArgumentException("A particle sheet has three textures.", nameof(sheet));
         _capacity = capacity;
         graphics.ConfigureParticleDepth(true);
         _frames = new IGraphicsBuffer[graphics.Diagnostics.Surface.BufferCount];
@@ -43,10 +50,14 @@ public sealed class GpuParticleRenderer : IDisposable
             indices = graphics.CreateInitializedStaticBuffer(
                 new(12, StaticGraphicsBufferUsage.Index), MemoryMarshal.AsBytes(quadIndices));
             for (int i = 0; i < _frames.Length; i++) _frames[i] = graphics.CreateBuffer(new(checked((ulong)capacity * 64), GraphicsBufferMemory.Upload));
+            for (int i = 0; i < _sheet.Length; i++) _sheet[i] = graphics.CreateTexture(sheet?[i] ?? Empty());
             _pipeline = pipeline; _indices = indices;
         }
-        catch { foreach (var frame in _frames) frame?.Dispose(); indices?.Dispose(); pipeline?.Dispose(); throw; }
+        catch { foreach (var texture in _sheet) texture?.Dispose(); foreach (var frame in _frames) frame?.Dispose(); indices?.Dispose(); pipeline?.Dispose(); throw; }
     }
+
+    private static GraphicsTextureData Empty() => new(new GraphicsTextureDescription(1, 1, GraphicsTextureFormat.Rgba8Unorm,
+        GraphicsTextureColorSpace.Linear, 1), [new GraphicsTextureMipData(1, 1, 4, [0, 0, 0, 0])]);
 
     public static IGraphicsPipeline CreatePipeline(IGraphicsPipelineFactory graphics) => graphics.CreateGraphicsPipeline(new(
         GraphicsShaders.Default.Compile(GraphicsShaderText.Read(typeof(GpuParticleRenderer).Assembly, "Particle.vs.hlsl"),
@@ -54,7 +65,7 @@ public sealed class GpuParticleRenderer : IDisposable
         GraphicsShaders.Default.Compile(GraphicsShaderText.Read(typeof(GpuParticleRenderer).Assembly, "Particle.ps.hlsl"),
             GraphicsShaderStage.Pixel, "PSMain", "ParticlePixel.hlsl"))
     {
-        VertexRootConstantCount = 32, CullMode = GraphicsCullMode.None, AlphaBlendEnabled = true, SceneDepthReceiver = true,
+        VertexRootConstantCount = 32, PixelTextureCount = SheetTextureCount, CullMode = GraphicsCullMode.None, AlphaBlendEnabled = true, SceneDepthReceiver = true,
         FadesSurfaceAlpha = graphics.AmbientOcclusion.Enabled && !graphics.TemporalAntialiasing,
         TargetFormat = graphics.SceneOutput.Enabled ? GraphicsFrameTargetFormat.Rgba16Float : GraphicsFrameTargetFormat.Rgba8Unorm,
         VertexElements = [new("TEXCOORD",0,GraphicsVertexElementFormat.Float4,0,0,GraphicsVertexInputRate.PerInstance,1),
@@ -85,6 +96,7 @@ public sealed class GpuParticleRenderer : IDisposable
         try
         {
             context.SetPipeline(_pipeline);
+            for (int i = 0; i < _sheet.Length; i++) context.SetPixelTexture(i, _sheet[i]);
             context.SetIndexBuffer(_indices, GraphicsIndexFormat.SixteenBit);
             context.SetVertexBuffer(_frames[context.FrameIndex], 64);
             Span<float> constants = stackalloc float[32];
@@ -103,6 +115,7 @@ public sealed class GpuParticleRenderer : IDisposable
     {
         if (_disposed) return;
         foreach (var frame in _frames) frame.Dispose();
+        foreach (var texture in _sheet) texture.Dispose();
         _indices.Dispose(); _pipeline.Dispose(); _disposed = true;
     }
     private static bool Finite(Vector3 value) => float.IsFinite(value.X) && float.IsFinite(value.Y) && float.IsFinite(value.Z);

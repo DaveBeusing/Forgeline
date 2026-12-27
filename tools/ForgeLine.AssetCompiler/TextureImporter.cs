@@ -79,8 +79,12 @@ internal static class TextureImporter
 
             var encoder = new BcEncoder(CompressionFormat.Bc7);
             encoder.OutputOptions.GenerateMipMaps = false;
-            encoder.OutputOptions.Quality = compressionQuality == TextureCompressionQuality.Balanced
-                ? CompressionQuality.Balanced : CompressionQuality.BestQuality;
+            encoder.OutputOptions.Quality = compressionQuality switch
+            {
+                TextureCompressionQuality.Fast => CompressionQuality.Fast,
+                TextureCompressionQuality.Balanced => CompressionQuality.Balanced,
+                _ => CompressionQuality.BestQuality
+            };
             encoder.Options.IsParallel = Bc7TextureEncoder.WorkerCount > 1;
             encoder.Options.TaskCount = Bc7TextureEncoder.WorkerCount;
             for (int level = 0; level < mips.Length; level++)

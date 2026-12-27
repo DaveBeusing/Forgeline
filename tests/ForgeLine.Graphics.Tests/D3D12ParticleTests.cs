@@ -140,6 +140,57 @@ public sealed class D3D12ParticleTests
     }
 
     [Fact]
+    public void SheetPicturesPlayTheirFramesMirroredAndLit()
+    {
+        const int side = 256, frame = side / ParticlePicture.SheetColumns;
+        using var platform = new WindowsPlatform();
+        using IWindow window = platform.CreateWindow(new WindowConfiguration("FORGELINE Particle Sheet", 320, 240));
+        using var graphics = (D3D12GraphicsDevice)GraphicsDeviceFactory.CreateForWindow(window,
+            new() { ForceSoftwareAdapter = true, EnableDebugLayer = false, EnableVSync = false });
+        // The first frame is empty. The second one covers its left half and takes light from the right side alone.
+        using var renderer = new GpuParticleRenderer(graphics, 512,
+        [
+            Sheet((x, y) => x is >= frame and < frame + frame / 2 && y < frame ? [255, 0, 0, 255] : [0, 0, 0, 0]),
+            Sheet((_, _) => [0, 0, 0, 0]),
+            Sheet((_, _) => [128, 128, 0, 0])
+        ]);
+        Matrix4x4 projection = GraphicsDepth.CreatePerspectiveFieldOfView(MathF.PI / 3, 320f / 240, .25f, 1000);
+        var eye = new Vector3(0, 0, 10);
+        Matrix4x4 view = Matrix4x4.CreateLookAt(eye, Vector3.Zero, Vector3.UnitY);
+        (int Left, int Right) Capture(float age, Vector3 light, float angle = 0)
+        {
+            GraphicsParticle[] particles = [new(new(0, 0, 0, age), new(0, 0, 0, 2), new(.6f, .6f, .6f, 1), new(4, 0, new ParticlePicture(0, 2).Kind, angle))];
+            byte[] picture = graphics.CaptureFrame(new GraphicsColor(0, 0, 0, 1), context =>
+            {
+                renderer.Render(context, particles, view * projection, Vector3.UnitX, Vector3.UnitY, -projection.M33, projection.M43, 1, false, false,
+                    eye, light);
+                context.BeginPass(GraphicsFramePass.Overlay);
+            });
+            return (picture[(120 * 320 + 130) * 4], picture[(120 * 320 + 190) * 4]);
+        }
+
+        // Before the fade at the end of its life the picture has reached most of the second frame.
+        var lit = Capture(1.4f, Vector3.UnitX);
+        Assert.True(lit.Left > lit.Right + 40);
+        Assert.True(Capture(.4f, Vector3.UnitX).Left < lit.Left - 20);
+        // A mirrored picture shows the other half, and its light still comes from the same side of the world.
+        var mirrored = Capture(1.4f, Vector3.UnitX, ParticlePicture.Mirrored);
+        Assert.True(mirrored.Right > mirrored.Left);
+        Assert.True(mirrored.Right < lit.Left - 20);
+        Assert.InRange(Capture(1.4f, -Vector3.UnitX, ParticlePicture.Mirrored).Right, lit.Left - 6, lit.Left + 6);
+        Assert.Equal(0, graphics.Diagnostics.Resources.TextureBindingFailureCount);
+
+        static GraphicsTextureData Sheet(Func<int, int, byte[]> color)
+        {
+            var pixels = new byte[side * side * 4];
+            for (int y = 0; y < side; y++)
+                for (int x = 0; x < side; x++) color(x, y).CopyTo(pixels, (y * side + x) * 4);
+            return new(new GraphicsTextureDescription(side, side, GraphicsTextureFormat.Rgba8Unorm, GraphicsTextureColorSpace.Linear, 1),
+                [new GraphicsTextureMipData(side, side, side * 4, pixels)]);
+        }
+    }
+
+    [Fact]
     public void PipelineBudgetAndParticleCapacityRejectInvalidPaths()
     {
         Assert.Throws<ArgumentException>(()=>new GraphicsParticle(new(0,0,0,float.NaN),new(0,0,0,1),Vector4.One,new(1,0,0,0)).Validate());

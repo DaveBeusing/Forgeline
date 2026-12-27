@@ -27,8 +27,9 @@ layers. Terrain visibility is rechecked for retained pool entries each tick.
 
 ## Visual contracts
 
-Reuse the 36 stable effect IDs and their compiled mesh/material fallback. No
-new atlas or external source is necessary: procedural smoke, dust, sparks,
+Reuse the 36 stable effect IDs and their compiled mesh/material fallback.
+Explosions play the [picture sheet](#the-picture-sheet). Everything else needs no
+atlas or external source: procedural smoke, dust, sparks,
 blast, heavy muzzle and fire use the existing 64-byte initial-condition stream.
 The 512/2048/4096 populations, 2048 emitter identities, single draw and fixed
 frame uploads remain the limits. Directional plumes use copied rotations;
@@ -51,10 +52,44 @@ direction. Smoke starts its particles one after the other, which draws a column.
 | Class | Effect kind | What the player sees | Lasts |
 | --- | --- | --- | ---: |
 | Small arms | `ImpactDirt` | a small puff of earth | 1.5 s |
-| Tank gun | `ExplosionSmall`, `ImpactExplosive` | a short flash, a spark of fire, a kick of earth | 3.2 s |
-| Artillery | `ExplosionMedium` | a dark fountain of earth and a wide dust ring, little fire | 6.5 s |
-| Vehicle loss | `ExplosionVehicle`, `ExplosionAmmunitionSecondary` | a fireball that leaves a black column | 10.2 s |
-| Building loss | `ExplosionBuilding` | the largest flash and fire, a low dust cloud, the tallest column | 14.6 s |
+| Tank gun | `ExplosionSmall`, `ImpactExplosive` | a short flash, a ball of fire, a kick of earth | 3.2 s |
+| Artillery | `ExplosionMedium` | a dark fountain of earth, clods with trails and a wide dust ring, little fire | 6.4 s |
+| Vehicle loss | `ExplosionVehicle` | fireballs, thrown parts and a black column | 9.5 s |
+| Ammunition | `ExplosionAmmunitionSecondary` | a white flash, small fireballs that jump away, showers of sparks one after another | 7.5 s |
+| Building loss | `ExplosionBuilding` | the largest flash and fire, a low dust cloud, the tallest column | 16 s |
+
+### The picture sheet
+
+Fireballs, smoke, earth, rings, sparks and debris play frames of one sheet with
+256 pictures of 128 x 128 pixels. `ExplosionSheet` lists the clips.
+
+- **Source.** `python build/Author-Explosions.py` simulates every cloud with a small
+  gas solver (NumPy) and draws it from the usual camera angle. The recipe is
+  [`explosions.sheet.json`](../assets/source/vfx/authoring/explosions.sheet.json).
+  Every clip has a seed, so the same recipe gives the same sheet. A full run takes
+  about ten minutes.
+- **Light.** The sheet stores how bright a cloud is with light from each of six sides.
+  The shader mixes them by the direction of the sun, so clouds are lit like the scene
+  at every time of day. Glow is stored separately and needs no sun.
+- **Motion.** A third texture stores where each point of a frame moves next. The
+  shader shifts two neighboring frames along it, so 24 frames look fluid for seconds.
+- **Variety.** There are three fireballs, three columns of smoke, three fountains and
+  two rings. Each effect picks a variant, an angle, a mirrored picture and a size from
+  its own identity. Three equal hits side by side look different.
+- **Ground.** Rings lie on the terrain and fade at things that stand on it.
+- **Memory.** 12 MiB in graphics memory, 3 MiB when **Texture quality** is Low. The
+  particle renderer loads the sheet itself. It is not part of the prepared assets of
+  a match and does not count in their limit.
+
+Without the sheet, explosions use the simple meshes of the fallback.
+
+### Camera shake
+
+Artillery hits, vehicle, ammunition and building losses jolt the picture for .4 to .9
+seconds, by at most .45 % of the camera distance. The jolt gets weaker with the
+distance to the middle of the picture. It comes from visible effects alone and never
+moves the controls: selection and orders use the camera without it. **Reduced motion**
+turns it off.
 
 Earth, dust and debris clouds take half of their color from the terrain material
 below and half from soil, lit by the scene light. Thrown-up earth is darker than the
@@ -74,13 +109,16 @@ the same visibility checks as before, on every tick.
 | Particles | 512 | 2,048 | 4,096 |
 | Summed quad area | 0.5 frames | 1 frame | 2 frames |
 
-Low halves the count of every layer. A building loss uses 90 particles over its
-lifetime on Medium, a vehicle loss 53. `EffectsBarrage` starts 256 building losses at
+Low halves the count of every layer and leaves out sparks, shock rings and trails.
+A building loss uses 27 particles over its lifetime on Medium, a vehicle loss 17, an
+artillery hit 51, most of them small clods. `EffectsBarrage` starts 256 building losses at
 once and stays inside these limits; frame time on the reference machine has not been
 measured for this version.
 
-Captures: [the five classes at 420 m after 0.2, 0.5 and 2.7 seconds, before (left) and after](evidence/layered-explosions/classes-420m.jpg);
-[tank gun, artillery, vehicle and building at 120 m after 0.4 and 1.1 seconds](evidence/layered-explosions/classes-120m.jpg).
+Captures, before on the left and after on the right:
+[all classes at 120 m](evidence/layered-explosions/sheet-120m.jpg);
+[all classes at 420 m](evidence/layered-explosions/sheet-420m.jpg);
+[three equal vehicle losses](evidence/layered-explosions/sheet-variety.jpg).
 
 ## Implemented refinement
 
