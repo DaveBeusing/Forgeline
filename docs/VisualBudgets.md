@@ -104,4 +104,5 @@ The effect is described in [Ambient occlusion of the sky light](adr/AmbientOcclu
 - `BattleStress` has only one run in Medium at 120 m, 420 m and 1,000 m.
 - With 75 % resolution the pass took 0.4 to 0.5 ms at 120 m. The runs differ by more than that, so these numbers do not show a saving.
 - The GPU clock was not fixed. Two runs of the town at 120 m with the same settings took 8.9 and 18.8 ms for the whole frame (median), so the cost cannot be read from the difference of the totals.
-- Two of the three Medium runs stopped because a repeated picture differed: one and two color channels in the whole picture, by one step of 255. The cause is not known yet.
+- Another measurement ran on the machine at the same time. Medium was therefore measured again at 40 m, twice and undisturbed: 0.4 to 0.5 ms in all three scenes.
+- Two of the three Medium runs stopped because a repeated picture differed: one and two color channels in the whole picture, by one step of 255. A later check found no difference in 39 repetitions, with and without occlusion, in `BattleOpenField` and `BattleStress` at all four distances. The cause of the two cases is not known.
