@@ -113,7 +113,7 @@ This catalog links **all 414 Markdown documents** in the repository. Choose a to
 ## World, maps and movement
 
 <details>
-<summary>Browse 28 documents</summary>
+<summary>Browse 29 documents</summary>
 
 | Document | Kind | Repository path |
 | :--- | :--- | :--- |
