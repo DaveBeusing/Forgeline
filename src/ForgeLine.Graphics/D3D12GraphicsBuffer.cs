@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Runtime.InteropServices;
 using System.Runtime.CompilerServices;
 using Vortice.Direct3D12;
@@ -11,6 +12,7 @@ internal sealed class D3D12GraphicsBuffer : IGraphicsBuffer
     private ulong _stateRecording;
     private bool _written;
     private int _clearView = -1;
+    private MappedUpload? _mapped;
     internal GraphicsResourceRetirement.Resource Lifetime { get; }
 
     internal D3D12GraphicsBuffer(
@@ -77,6 +79,39 @@ internal sealed class D3D12GraphicsBuffer : IGraphicsBuffer
         if (!data.IsEmpty) Resource.GetData(data, offsetInBytes);
     }
 
+    public Memory<byte> MapForWriting(int sizeInBytes)
+    {
+        Owner.ValidateWrite(Lifetime);
+        if (Description.Memory != GraphicsBufferMemory.Upload)
+            throw new InvalidOperationException("Only CPU-visible upload buffers can be written directly.");
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(sizeInBytes);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan((ulong)sizeInBytes, Description.SizeInBytes);
+        // A capture wants to see every value, and this memory must not be read back.
+        if (Owner.RecordsInput) return default;
+        return (_mapped ??= new MappedUpload(Resource, checked((int)Math.Min(Description.SizeInBytes, int.MaxValue)))).Memory[..sizeInBytes];
+    }
+
+    // Upload memory may stay mapped as long as the resource lives.
+    private sealed unsafe class MappedUpload : MemoryManager<byte>
+    {
+        private readonly byte* _start;
+        private readonly int _size;
+
+        internal MappedUpload(ID3D12Resource resource, int size)
+        {
+            void* start = null;
+            // The processor only writes.
+            resource.Map(0, new Vortice.Direct3D12.Range(0, 0), &start).CheckError();
+            _start = (byte*)start;
+            _size = size;
+        }
+
+        public override Span<byte> GetSpan() => new(_start, _size);
+        public override MemoryHandle Pin(int elementIndex = 0) => new(_start + elementIndex);
+        public override void Unpin() { }
+        protected override void Dispose(bool disposing) { }
+    }
+
     public void SetData<T>(ReadOnlySpan<T> data, int offsetInBytes = 0)
         where T : unmanaged
     {
@@ -122,5 +157,6 @@ internal sealed class D3D12GraphicsBuffer : IGraphicsBuffer
     {
         Owner.RetireResource(Lifetime);
         _resource = null;
+        _mapped = null;
     }
 }

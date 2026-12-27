@@ -3,6 +3,8 @@ using System.Diagnostics;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using ForgeLine.Assets;
+using ForgeLine.Graphics;
+using ForgeLine.Jobs;
 using ForgeLine.Presentation.RenderSubmission;
 
 namespace ForgeLine.Presentation;
@@ -18,6 +20,11 @@ public sealed partial class SimpleInstanceRenderer
     private InstanceRenderData[] _instanceStaging = [];
     private bool _stagingPooled;
     private SkinFrameCache? _skinFrames;
+    // The memory that the workers fill for the current view: the upload buffer itself, or staging memory.
+    private Memory<byte> _gatherMemory;
+    private InstanceRenderData[]? _gatherStaging;
+    private int _gatherView;
+    private bool _gatherForeground;
 
     private void BuildBatches(int view, int frameIndex, bool highlighting, int width, int height)
     {
@@ -27,35 +34,84 @@ public sealed partial class SimpleInstanceRenderer
         if (main) RetainLods();
         _skinFrames?.Begin(frameIndex, !main);
         Span<PartGroup> groups = CollectionsMarshal.AsSpan(_partGroups);
-        foreach (ref PartGroup group in groups) group.Batch = group.ForegroundBatch = -1;
-        ReadOnlySpan<SelectedPart> parts = _selectedParts.Items;
-        ReadOnlySpan<InstanceRenderData> data = _partData.Items;
-        int bit = 1 << view, highlightedRoot = -1;
-        for (int index = 0; index < parts.Length; index++)
+        foreach (ref PartGroup group in groups) group.Batch = group.ForegroundBatch = null;
+        // Whole groups of a block go into a batch without looking at their parts.
+        for (int i = 0; i < _activeBlocks; i++)
         {
-            ref readonly SelectedPart part = ref parts[index];
-            if ((part.Views & bit) == 0) continue;
-            ref PartGroup group = ref groups[part.Group];
-            bool foreground = highlighting && part.Foreground && group.Key.Kind == InstanceBatchKind.World;
-            if (highlighting && part.Root != highlightedRoot) { highlightedRoot = part.Root; BeginHighlight(part.Root, width, height); }
-            if (part.SkinDetail >= 0 && PosedBatch(group, part, frameIndex, main, foreground) is { } posed)
+            SelectionBlock block = _blocks[i];
+            ReadOnlySpan<BlockGroup> members = CollectionsMarshal.AsSpan(block.Groups);
+            for (int member = 0; member < members.Length; member++)
             {
-                posed.Parts.Add(index);
-                if (highlighting && part.Foreground) AddHighlights(true, posed.RuntimeMesh, posed.Key.RuntimeMeshId, posed.Key.PartIndex, data[index].World);
-                continue;
+                ref PartGroup group = ref groups[members[member].Group];
+                PartRange world = block.Ranges[block.RangeIndex(member, view, false)], foreground = block.Ranges[block.RangeIndex(member, view, true)];
+                if (world.Count > 0) BatchOf(ref group, false, Order(i, world.First)).Planned += world.Count;
+                if (foreground.Count > 0) BatchOf(ref group, highlighting, Order(i, foreground.First)).Planned += foreground.Count;
             }
-            ref int slot = ref foreground ? ref group.ForegroundBatch : ref group.Batch;
-            if (slot < 0)
-            {
-                slot = _activeBatchCount;
-                RentBatch(foreground ? group.Key with { Kind = InstanceBatchKind.Foreground } : group.Key, group.Mesh, group.Material);
-            }
-            _batches[slot].Parts.Add(index);
-            if (highlighting && part.Foreground) AddHighlights(group.Key.UsesRuntimeMesh, group.Mesh, group.Key.RuntimeMeshId, group.Key.PartIndex, data[index].World);
         }
+        for (int i = 0; i < _activeBlocks; i++) AddSpecialParts(i, view, groups, frameIndex, main, highlighting, width, height);
+        SortBatches();
         double milliseconds = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
         _selectionMilliseconds += milliseconds;
         if (_decorationPass) DecorationCullingMilliseconds += milliseconds;
+    }
+
+    private void AddSpecialParts(int blockIndex, int view, Span<PartGroup> groups, int frameIndex, bool main, bool highlighting, int width, int height)
+    {
+        SelectionBlock block = _blocks[blockIndex];
+        if (block.Special.Count == 0) return;
+        ReadOnlySpan<SelectedPart> parts = block.Parts.Items;
+        ReadOnlySpan<BlockGroup> members = CollectionsMarshal.AsSpan(block.Groups);
+        int bit = 1 << view, highlightedRoot = -1;
+        foreach (int index in CollectionsMarshal.AsSpan(block.Special))
+        {
+            ref readonly SelectedPart part = ref parts[index];
+            if ((part.Views & bit) == 0 || part.SkinDetail < 0 && !highlighting) continue;
+            ref PartGroup group = ref groups[members[part.Group].Group];
+            long order = Order(blockIndex, index);
+            RuntimeMeshBuffers mesh = group.Mesh;
+            int partIndex = group.Key.PartIndex;
+            if (part.SkinDetail >= 0)
+            {
+                bool foreground = highlighting && part.Foreground && group.Key.Kind == InstanceBatchKind.World;
+                InstanceBatch batch;
+                if (PosedBatch(group, part, frameIndex, main, foreground, order) is { } posed)
+                {
+                    batch = posed; mesh = posed.RuntimeMesh; partIndex = posed.Key.PartIndex;
+                }
+                else batch = BatchOf(ref group, foreground, order);
+                batch.Parts.Add(new(blockIndex, index));
+            }
+            if (!highlighting || !part.Foreground) continue;
+            if (part.Root != highlightedRoot) { highlightedRoot = part.Root; BeginHighlight(part.Root, width, height); }
+            AddHighlights(group.Key.UsesRuntimeMesh, mesh, group.Key.RuntimeMeshId, partIndex, block.Data.Items[index].World, order);
+        }
+    }
+
+    private static long Order(int block, int part) => (long)block << 32 | (uint)part;
+
+    private InstanceBatch BatchOf(ref PartGroup group, bool foreground, long order)
+    {
+        ref InstanceBatch? batch = ref foreground ? ref group.ForegroundBatch : ref group.Batch;
+        if (batch is null) return batch = RentBatch(foreground ? group.Key with { Kind = InstanceBatchKind.Foreground } : group.Key, group.Mesh, group.Material, order);
+        batch.Order = Math.Min(batch.Order, order);
+        return batch;
+    }
+
+    // Draw calls follow the first part of each batch in the snapshot, whoever found it.
+    private void SortBatches()
+    {
+        for (int i = 0; i < _activeBatchCount; i++) _batches[i].Sequence = i;
+        _batches.Sort(0, _activeBatchCount, BatchOrder.Instance);
+    }
+
+    private sealed class BatchOrder : IComparer<InstanceBatch>
+    {
+        internal static readonly BatchOrder Instance = new();
+        public int Compare(InstanceBatch? first, InstanceBatch? second)
+        {
+            int order = first!.Order.CompareTo(second!.Order);
+            return order != 0 ? order : first.Sequence.CompareTo(second.Sequence);
+        }
     }
 
     // The shadow pass comes first and uses the levels of the last main view, like the selection did.
@@ -64,63 +120,140 @@ public sealed partial class SimpleInstanceRenderer
         CameraLodHistory history = _activeLodHistory!;
         (history.Previous, history.Current) = (history.Current, history.Previous);
         history.Current.Clear();
-        foreach (SelectedLod lod in CollectionsMarshal.AsSpan(_selectedLods)) history.Current[lod.Object] = lod.Lod;
+        for (int i = 0; i < _activeBlocks; i++)
+            foreach (SelectedLod lod in CollectionsMarshal.AsSpan(_blocks[i].Lods)) history.Current[lod.Object] = lod.Lod;
     }
 
     // Returns null if the soldiers keep their unposed mesh. They then share the draw call of all other copies.
-    private InstanceBatch? PosedBatch(in PartGroup group, in SelectedPart part, int frameIndex, bool main, bool foreground)
+    private InstanceBatch? PosedBatch(in PartGroup group, in SelectedPart part, int frameIndex, bool main, bool foreground, long order)
     {
         if (_skinFrames is null) { _skinFrames = new SkinFrameCache(_graphics); _skinFrames.Begin(frameIndex, !main); }
         RuntimeMeshBuffers mesh = _skinFrames.Resolve(group.Key.RuntimeMeshId, group.Mesh,
             _preparedRoots.Get(_selectionInput.World, part.Root).Instance.MechanicalPose.Infantry, part.SkinDetail, out int variant);
         if (variant < 0) return null;
         InstanceBatchKey key = group.Key with { PartIndex = -2 - variant, Kind = foreground ? InstanceBatchKind.Foreground : group.Key.Kind };
-        if (!_batchLookup.TryGetValue(key, out InstanceBatch? batch)) _batchLookup.Add(key, batch = RentBatch(key, mesh, group.Material));
+        if (!_batchLookup.TryGetValue(key, out InstanceBatch? batch)) _batchLookup.Add(key, batch = RentBatch(key, mesh, group.Material, order));
         return batch;
     }
 
+    // Whole objects are left out, so here every part has to be known.
     private void SelectShadowBudget(PresentationSnapshot snapshot, int view, int maximumCasters, int maximumDraws)
     {
-        ReadOnlySpan<SelectedPart> parts = _selectedParts.Items;
+        ListPlannedParts(view);
         using var budget = new ShadowRootBudget(snapshot);
         for (int batchIndex = 0; batchIndex < _activeBatchCount; batchIndex++)
-        {
-            InstanceBatch batch = _batches[batchIndex];
-            for (int i = 0; i < batch.Parts.Count; i++) budget.IncludePart(parts[batch.Parts[i]].Root, batchIndex < maximumDraws);
-        }
+            foreach (PartAddress part in _batches[batchIndex].Parts.Items) budget.IncludePart(RootOf(part), batchIndex < maximumDraws);
         int drawnRoots = budget.Select(maximumCasters);
-        for (int batchIndex = 0; drawnRoots != _views[view].BatchedRoots && batchIndex < _activeBatchCount; batchIndex++)
+        for (int batchIndex = 0; drawnRoots != _views[view].Counts.BatchedRoots && batchIndex < _activeBatchCount; batchIndex++)
         {
             InstanceBatch batch = _batches[batchIndex]; int write = 0;
             for (int i = 0; i < batch.Parts.Count; i++)
-                if (budget.Selected(parts[batch.Parts[i]].Root)) batch.Parts[write++] = batch.Parts[i];
+                if (budget.Selected(RootOf(batch.Parts[i]))) batch.Parts[write++] = batch.Parts[i];
             batch.Parts.Truncate(write);
         }
         WorkMetrics = WorkMetrics with { DrawnRoots = drawnRoots };
     }
 
-    private Span<InstanceRenderData> CollectInstances(int count)
+    private int RootOf(PartAddress part) => _blocks[part.Block].Parts[part.Index].Root;
+
+    private void ListPlannedParts(int view)
     {
-        if (_instanceStaging.Length < count)
+        Span<PartGroup> groups = CollectionsMarshal.AsSpan(_partGroups);
+        for (int i = 0; i < _activeBlocks; i++)
         {
-            int capacity = Math.Max(MinimumInstanceCapacity, _instanceStaging.Length);
-            while (capacity < count) capacity = checked(capacity * 2);
-            if (_stagingPooled) ArrayPool<InstanceRenderData>.Shared.Return(_instanceStaging);
-            _stagingPooled = capacity > MaximumRetainedScratchInstances;
-            _instanceStaging = _stagingPooled ? ArrayPool<InstanceRenderData>.Shared.Rent(capacity) : new InstanceRenderData[capacity];
+            SelectionBlock block = _blocks[i];
+            ReadOnlySpan<BlockGroup> members = CollectionsMarshal.AsSpan(block.Groups);
+            ReadOnlySpan<SelectedPart> parts = block.Parts.Items;
+            for (int index = 0; index < parts.Length; index++)
+                if ((parts[index].Views & 1 << view) != 0 && parts[index].SkinDetail < 0)
+                    groups[members[parts[index].Group].Group].Batch!.Parts.Add(new(i, index));
         }
-        Span<InstanceRenderData> staging = _instanceStaging.AsSpan(0, count);
-        ReadOnlySpan<InstanceRenderData> data = _partData.Items;
-        int write = 0;
+        for (int batchIndex = 0; batchIndex < _activeBatchCount; batchIndex++) _batches[batchIndex].Planned = 0;
+    }
+
+    /// <summary>Writes the instances of all batches, directly into the upload buffer if the device allows it.</summary>
+    private void WriteInstances(IGraphicsBuffer buffer, int count, int view, bool highlighting)
+    {
+        int size = checked(count * InstanceStride);
+        _gatherMemory = buffer.MapForWriting(size);
+        _gatherStaging = _gatherMemory.IsEmpty ? RentStaging(count) : null;
+        int offset = 0;
         for (int batchIndex = 0; batchIndex < _activeBatchCount; batchIndex++)
         {
             InstanceBatch batch = _batches[batchIndex];
-            batch.InstanceOffset = write;
-            foreach (int part in batch.Parts.Items) staging[write++] = data[part];
-            batch.Copies.Items.CopyTo(staging[write..]);
-            write += batch.Copies.Count;
+            batch.InstanceOffset = batch.NextTarget = offset;
+            offset += batch.Count;
         }
-        return staging;
+        PlanTargets(view, highlighting);
+        _gatherView = view; _gatherForeground = highlighting;
+        if (_parallel) _workers!.Run(_activeBlocks, _gatherWork);
+        else for (int i = 0; i < _activeBlocks; i++) _gatherWork.Run(i, 0);
+
+        Span<InstanceRenderData> target = GatherTarget();
+        for (int batchIndex = 0; batchIndex < _activeBatchCount; batchIndex++)
+        {
+            InstanceBatch batch = _batches[batchIndex];
+            int write = batch.InstanceOffset + batch.Planned;
+            foreach (PartAddress part in batch.Parts.Items) target[write++] = _blocks[part.Block].Data[part.Index];
+            batch.Copies.Items.CopyTo(target[write..]);
+        }
+        if (_gatherStaging is not null) buffer.SetData<InstanceRenderData>(target[..count]);
+        _gatherMemory = default; _gatherStaging = null;
+    }
+
+    // Gives every group of every block its own place, so workers never write to the same one.
+    private void PlanTargets(int view, bool highlighting)
+    {
+        Span<PartGroup> groups = CollectionsMarshal.AsSpan(_partGroups);
+        for (int i = 0; i < _activeBlocks; i++)
+        {
+            SelectionBlock block = _blocks[i];
+            ReadOnlySpan<BlockGroup> members = CollectionsMarshal.AsSpan(block.Groups);
+            if (block.Targets.Length < members.Length * 2) block.Targets = new int[Math.Max(32, members.Length * 4)];
+            for (int member = 0; member < members.Length; member++)
+            {
+                ref PartGroup group = ref groups[members[member].Group];
+                int world = block.Ranges[block.RangeIndex(member, view, false)].Count, foreground = block.Ranges[block.RangeIndex(member, view, true)].Count;
+                if (!highlighting) { world += foreground; foreground = 0; }
+                // Batches that were cut to a budget list their parts and plan nothing.
+                if (world > 0 && group.Batch!.Planned > 0) { block.Targets[member * 2] = group.Batch.NextTarget; group.Batch.NextTarget += world; }
+                else block.Targets[member * 2] = -1;
+                if (foreground > 0) { block.Targets[member * 2 + 1] = group.ForegroundBatch!.NextTarget; group.ForegroundBatch.NextTarget += foreground; }
+            }
+        }
+    }
+
+    private Span<InstanceRenderData> GatherTarget() =>
+        _gatherStaging is { } staging ? staging : MemoryMarshal.Cast<byte, InstanceRenderData>(_gatherMemory.Span);
+
+    private sealed class GatherWork(SimpleInstanceRenderer owner) : IBlockWork
+    {
+        public void Run(int block, int worker)
+        {
+            SelectionBlock source = owner._blocks[block];
+            Span<InstanceRenderData> target = owner.GatherTarget();
+            ReadOnlySpan<SelectedPart> parts = source.Parts.Items;
+            ReadOnlySpan<InstanceRenderData> data = source.Data.Items;
+            int[] targets = source.Targets;
+            int bit = 1 << owner._gatherView;
+            for (int index = 0; index < parts.Length; index++)
+            {
+                ref readonly SelectedPart part = ref parts[index];
+                if ((part.Views & bit) == 0 || part.SkinDetail >= 0) continue;
+                ref int next = ref targets[part.Group * 2 + (owner._gatherForeground && part.Foreground && !source.IsDecal(part.Group) ? 1 : 0)];
+                if (next >= 0) target[next++] = data[index];
+            }
+        }
+    }
+
+    private InstanceRenderData[] RentStaging(int count)
+    {
+        if (_instanceStaging.Length >= count) return _instanceStaging;
+        int capacity = Math.Max(MinimumInstanceCapacity, _instanceStaging.Length);
+        while (capacity < count) capacity = checked(capacity * 2);
+        if (_stagingPooled) ArrayPool<InstanceRenderData>.Shared.Return(_instanceStaging);
+        _stagingPooled = capacity > MaximumRetainedScratchInstances;
+        return _instanceStaging = _stagingPooled ? ArrayPool<InstanceRenderData>.Shared.Rent(capacity) : new InstanceRenderData[capacity];
     }
 
     private void ResetBatches()
@@ -149,11 +282,11 @@ public sealed partial class SimpleInstanceRenderer
         _instanceStaging = [];
     }
 
-    private InstanceBatch RentBatch(in InstanceBatchKey key, in RuntimeMeshBuffers mesh, in RuntimeMaterialResources material)
+    private InstanceBatch RentBatch(in InstanceBatchKey key, in RuntimeMeshBuffers mesh, in RuntimeMaterialResources material, long order)
     {
         if (_activeBatchCount == _batches.Count) _batches.Add(new InstanceBatch());
         InstanceBatch batch = _batches[_activeBatchCount++];
-        batch.Key = key; batch.RuntimeMesh = mesh; batch.RuntimeMaterial = material;
+        batch.Key = key; batch.RuntimeMesh = mesh; batch.RuntimeMaterial = material; batch.Order = order;
         return batch;
     }
 
@@ -165,26 +298,32 @@ public sealed partial class SimpleInstanceRenderer
         int PartIndex = -1,
         InstanceBatchKind Kind = InstanceBatchKind.World);
 
+    private readonly record struct PartAddress(int Block, int Index);
+
     private sealed class InstanceBatch
     {
         internal InstanceBatchKey Key;
         internal RuntimeMeshBuffers RuntimeMesh;
         internal RuntimeMaterialResources RuntimeMaterial;
-        internal int InstanceOffset;
-        /// <summary>Positions of the drawn parts in the selection.</summary>
-        internal PooledSubmissionList<int> Parts { get; } = new();
-        /// <summary>Extra copies for silhouettes and outlines. A batch has either parts or copies.</summary>
+        internal int InstanceOffset, NextTarget, Sequence;
+        /// <summary>Block and position of the first part.</summary>
+        internal long Order;
+        /// <summary>Parts that the blocks write by themselves.</summary>
+        internal int Planned;
+        /// <summary>Parts that are named one by one: posed soldiers and what a budget has left.</summary>
+        internal PooledSubmissionList<PartAddress> Parts { get; } = new();
+        /// <summary>Extra copies for silhouettes and outlines. Such a batch has no parts.</summary>
         internal PooledSubmissionList<InstanceRenderData> Copies { get; } = new();
         internal InstanceBatchKind Kind => Key.Kind;
         internal bool UsesRuntimeMesh => Key.UsesRuntimeMesh;
         internal bool UsesRuntimeMaterial => Key.UsesRuntimeMaterial;
-        internal int Count => Parts.Count + Copies.Count;
+        internal int Count => Planned + Parts.Count + Copies.Count;
         internal int Capacity => Parts.Capacity + Copies.Capacity;
 
         internal void Reset()
         {
             Parts.Clear(); Copies.Clear();
-            Key = default; RuntimeMesh = default; RuntimeMaterial = default; InstanceOffset = 0;
+            Key = default; RuntimeMesh = default; RuntimeMaterial = default; InstanceOffset = Planned = 0;
         }
         internal void Release() { Parts.Release(); Copies.Release(); }
     }

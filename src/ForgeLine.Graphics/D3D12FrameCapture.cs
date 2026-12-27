@@ -23,6 +23,7 @@ internal sealed partial class D3D12GraphicsDevice
     public string? CaptureInputFingerprint { get; private set; }
     public ReadOnlyMemory<byte> CaptureShadowDepth { get; private set; }
     public GraphicsTextureReadbackLayout? CaptureShadowLayout { get; private set; }
+    internal bool RecordsInput => _captureInputHash is not null || BoundInputTracker is not null;
     internal void RecordCaptureInput(ReadOnlySpan<byte> values) => _captureInputHash?.AppendData(values);
 
     // Qualification only: a requested capture adds one copy and waits for completion.
