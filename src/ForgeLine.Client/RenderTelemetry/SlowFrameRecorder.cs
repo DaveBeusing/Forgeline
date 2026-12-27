@@ -149,7 +149,8 @@ internal sealed class SlowFrameRecorder : IDisposable
             Work = new
             {
                 frame.PipelinesCreated, PipelineMilliseconds = Round(frame.PipelineMilliseconds), frame.ShadersCompiled,
-                frame.BuffersCreated, frame.TexturesUploaded
+                frame.BuffersCreated, frame.TexturesUploaded,
+                frame.MethodsCompiled, CompilationMilliseconds = Round(frame.CompilationMilliseconds)
             }
         }).ToArray()
     };

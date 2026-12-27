@@ -122,6 +122,8 @@ public sealed class ClientSessionLoadingNativeTests
             () => { renderer.RequestStop(); simulation.RequestStop(); },
             () => !renderer.IsExecutionThreadAlive && !simulation.IsExecutionThreadAlive));
         Assert.True(renderer.HasPresentedGameplayFrame);
+        // The player never sees the frame that runs all code for the first time.
+        Assert.InRange(renderer.HiddenFramesDrawn, 1, ClientRenderHost.HiddenStartFrames);
         if (diagnosticsEnabled)
         {
             Assert.Equal(StartupReadiness.Ready, diagnostics.SessionReadiness);
