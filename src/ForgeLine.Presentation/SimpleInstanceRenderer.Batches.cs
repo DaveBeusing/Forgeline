@@ -345,36 +345,10 @@ public sealed partial class SimpleInstanceRenderer
         internal void Release() { Parts.Release(); Copies.Release(); }
     }
 
-    private static InstanceRenderData CreateInstanceRenderData(
-        Matrix4x4 world,
-        Vector4 color,
-        bool usesRuntimeMaterial,
-        in RuntimeMaterialResources material,
-        float unitLight) =>
-        usesRuntimeMaterial
-            ? new InstanceRenderData(
-                world,
-                color,
-                new Vector4(
-                    material.UvScale.X,
-                    material.UvScale.Y,
-                    material.RoughnessFactor,
-                    material.MetallicFactor),
-                new Vector4(
-                    material.EmissiveMultiplier,
-                    material.UvOffset.X,
-                    material.UvOffset.Y,
-                    unitLight))
-            : new InstanceRenderData(
-                world,
-                color,
-                new Vector4(
-                    1.0f,
-                    1.0f,
-                    1.0f,
-                    0.0f),
-                Vector4.Zero);
+    private static InstanceRenderData CreateInstanceRenderData(in Matrix4x4 world, Vector4 color, int material, float unitLight) =>
+        new(world, color, new(BitConverter.Int32BitsToSingle(material), 0, 0, 0), new(0, 0, 0, unitLight));
 
+    // The size is part of the recorded picture data. Highlights keep their placement where objects have the material.
     [StructLayout(LayoutKind.Sequential)]
     private readonly record struct InstanceRenderData(
         Matrix4x4 World,

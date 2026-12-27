@@ -32,6 +32,8 @@ internal sealed class D3D12GraphicsTexture : IGraphicsTexture
 
     internal int DescriptorIndex { get; }
 
+    public int TableIndex => DescriptorIndex;
+
     internal GpuDescriptorHandle GpuDescriptorHandle { get; }
 
     internal long ResidentByteCount { get; }
@@ -41,6 +43,6 @@ internal sealed class D3D12GraphicsTexture : IGraphicsTexture
 
     public void Dispose()
     {
-        Owner.RetireResource(Lifetime);
+        Owner.RetireTexture(Lifetime);
     }
 }

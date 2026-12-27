@@ -1,22 +1,6 @@
 #include "SceneShadow.hlsli"
 #include "PbrLighting.hlsli"
-
-Texture2D ControlTexture : register(t0);
-Texture2D LayerBase0 : register(t1);
-Texture2D LayerBase1 : register(t2);
-Texture2D LayerBase2 : register(t3);
-Texture2D LayerBase3 : register(t4);
-Texture2D LayerNormal0 : register(t5);
-Texture2D LayerNormal1 : register(t6);
-Texture2D LayerNormal2 : register(t7);
-Texture2D LayerNormal3 : register(t8);
-Texture2D LayerOrm0 : register(t9);
-Texture2D LayerOrm1 : register(t10);
-Texture2D LayerOrm2 : register(t11);
-Texture2D LayerOrm3 : register(t12);
-
-SamplerState WorldMaterialSampler : register(s0);
-SamplerState ClampSampler : register(s1);
+#include "MaterialTable.hlsli"
 
 struct PixelInput
 {
@@ -31,8 +15,8 @@ struct PixelInput
     nointerpolation float4 LayerUvScale01 : TEXCOORD5;
     nointerpolation float4 LayerUvScale23 : TEXCOORD6;
     nointerpolation uint4 LayerBaseColorPacked : TEXCOORD7;
-    nointerpolation uint4 LayerSurfacePacked : TEXCOORD8;
-    nointerpolation uint PackedPaletteSlots : TEXCOORD9;
+    nointerpolation uint4 LayerMaterials : TEXCOORD8;
+    nointerpolation uint2 Chunk : TEXCOORD9;  // control texture, packed palette slots
     nointerpolation float4 SceneLight : TEXCOORD10;
     nointerpolation float4 SceneDirectionalAmbient : TEXCOORD11;
     nointerpolation float4 SceneAmbientExposure : TEXCOORD12;
@@ -93,21 +77,15 @@ float3 UnpackRgb10(uint packed)
         1023.0f;
 }
 
-float2 UnpackRg16(uint packed)
-{
-    return float2(
-        packed & 0xffffu,
-        (packed >> 16) & 0xffffu) /
-        65535.0f;
-}
-
 #include "TerrainSurface.hlsli"
 
 float4 PSMain(PixelInput input) : SV_Target0
 {
+    // One draw is one chunk, so these numbers are the same for all its pixels.
+    uint paletteSlots = input.Chunk.y;
     float4 weights =
         NormalizeWeights(
-            ControlTexture.Sample(
+            Textures[input.Chunk.x].Sample(
                 ClampSampler,
                 saturate(
                     input.LocalUv)));
@@ -138,21 +116,21 @@ float4 PSMain(PixelInput input) : SV_Target0
     {
         float3 palette =
             PaletteColor(
-                input.PackedPaletteSlots &
+                paletteSlots &
                 0xffu) *
                 weights.x +
             PaletteColor(
-                (input.PackedPaletteSlots >>
+                (paletteSlots >>
                  8) &
                 0xffu) *
                 weights.y +
             PaletteColor(
-                (input.PackedPaletteSlots >>
+                (paletteSlots >>
                  16) &
                 0xffu) *
                 weights.z +
             PaletteColor(
-                (input.PackedPaletteSlots >>
+                (paletteSlots >>
                  24) &
                 0xffu) *
                 weights.w;
@@ -170,19 +148,23 @@ float4 PSMain(PixelInput input) : SV_Target0
     float3 bitangent = -normalize(cross(geometricNormal, tangent));
     float3 dx = ddx(input.WorldPosition);
     float3 dy = ddy(input.WorldPosition);
-    weights = RoughenTerrainEdges(worldXZ, weights, input.PackedPaletteSlots);
+    weights = RoughenTerrainEdges(worldXZ, weights, paletteSlots);
     float3 texturePosition = BreakTerrainTiling(input.WorldPosition);
-    TerrainSurface layer0 = SampleTerrainSurface(LayerBase0, LayerNormal0, LayerOrm0,
-        texturePosition, geometricNormal, input.LayerUvScale01.xy, input.PackedPaletteSlots & 255,
+    Material material0 = Materials[input.LayerMaterials.x];
+    Material material1 = Materials[input.LayerMaterials.y];
+    Material material2 = Materials[input.LayerMaterials.z];
+    Material material3 = Materials[input.LayerMaterials.w];
+    TerrainSurface layer0 = SampleTerrainSurface(material0,
+        texturePosition, geometricNormal, input.LayerUvScale01.xy, paletteSlots & 255,
         weights.x, dx, dy, tangent, bitangent);
-    TerrainSurface layer1 = SampleTerrainSurface(LayerBase1, LayerNormal1, LayerOrm1,
-        texturePosition, geometricNormal, input.LayerUvScale01.zw, (input.PackedPaletteSlots >> 8) & 255,
+    TerrainSurface layer1 = SampleTerrainSurface(material1,
+        texturePosition, geometricNormal, input.LayerUvScale01.zw, (paletteSlots >> 8) & 255,
         weights.y, dx, dy, tangent, bitangent);
-    TerrainSurface layer2 = SampleTerrainSurface(LayerBase2, LayerNormal2, LayerOrm2,
-        texturePosition, geometricNormal, input.LayerUvScale23.xy, (input.PackedPaletteSlots >> 16) & 255,
+    TerrainSurface layer2 = SampleTerrainSurface(material2,
+        texturePosition, geometricNormal, input.LayerUvScale23.xy, (paletteSlots >> 16) & 255,
         weights.z, dx, dy, tangent, bitangent);
-    TerrainSurface layer3 = SampleTerrainSurface(LayerBase3, LayerNormal3, LayerOrm3,
-        texturePosition, geometricNormal, input.LayerUvScale23.zw, (input.PackedPaletteSlots >> 24) & 255,
+    TerrainSurface layer3 = SampleTerrainSurface(material3,
+        texturePosition, geometricNormal, input.LayerUvScale23.zw, (paletteSlots >> 24) & 255,
         weights.w, dx, dy, tangent, bitangent);
     float3 base0 = layer0.Color * UnpackRgb10(input.LayerBaseColorPacked.x);
     float3 base1 = layer1.Color * UnpackRgb10(input.LayerBaseColorPacked.y);
@@ -192,36 +174,8 @@ float4 PSMain(PixelInput input) : SV_Target0
         + layer2.Normal * weights.z + layer3.Normal * weights.w);
     float3 orm = layer0.Orm * weights.x + layer1.Orm * weights.y + layer2.Orm * weights.z + layer3.Orm * weights.w;
 
-    float2 surface0 =
-        UnpackRg16(
-            input.LayerSurfacePacked.x);
-    float2 surface1 =
-        UnpackRg16(
-            input.LayerSurfacePacked.y);
-    float2 surface2 =
-        UnpackRg16(
-            input.LayerSurfacePacked.z);
-    float2 surface3 =
-        UnpackRg16(
-            input.LayerSurfacePacked.w);
-    float roughnessFactor =
-        surface0.x *
-            weights.x +
-        surface1.x *
-            weights.y +
-        surface2.x *
-            weights.z +
-        surface3.x *
-            weights.w;
-    float metallicFactor =
-        surface0.y *
-            weights.x +
-        surface1.y *
-            weights.y +
-        surface2.y *
-            weights.z +
-        surface3.y *
-            weights.w;
+    float roughnessFactor = dot(float4(material0.Roughness, material1.Roughness, material2.Roughness, material3.Roughness), weights);
+    float metallicFactor = dot(float4(material0.Metallic, material1.Metallic, material2.Metallic, material3.Metallic), weights);
     float roughness =
         saturate(
             orm.g *
@@ -245,7 +199,7 @@ float4 PSMain(PixelInput input) : SV_Target0
             weights.w) *
         input.MacroTint.rgb;
 
-    ApplyTerrainVariation(worldXZ, weights, input.PackedPaletteSlots, color);
+    ApplyTerrainVariation(worldXZ, weights, paletteSlots, color);
     ApplyTerrainMicroDetail(input.WorldPosition, dx, dy, color, blendedNormal);
 
     color =

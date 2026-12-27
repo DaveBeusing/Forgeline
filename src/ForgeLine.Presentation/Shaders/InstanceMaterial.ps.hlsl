@@ -1,11 +1,6 @@
 #include "SceneShadow.hlsli"
 #include "PbrLighting.hlsli"
-
-Texture2D BaseColorTexture : register(t0);
-Texture2D NormalTexture : register(t1);
-Texture2D OrmTexture : register(t2);
-Texture2D EmissiveTexture : register(t3);
-SamplerState WorldMaterialSampler : register(s0);
+#include "MaterialTable.hlsli"
 
 struct PixelInput
 {
@@ -16,8 +11,8 @@ struct PixelInput
     float2 Uv : TEXCOORD0;
     float3 WorldNormal : TEXCOORD1;
     float4 WorldTangent : TEXCOORD2;
-    float4 Material0 : TEXCOORD3;
-    float4 Material1 : TEXCOORD4;
+    nointerpolation uint Material : TEXCOORD3;
+    nointerpolation float UnitLight : TEXCOORD4;
     nointerpolation float4 SceneLight : TEXCOORD5;
     nointerpolation float4 SceneDirectionalAmbient : TEXCOORD6;
     nointerpolation float4 SceneAmbientExposure : TEXCOORD7;
@@ -38,11 +33,12 @@ float3 BuildFallbackTangent(float3 normal)
 
 float4 PSMain(PixelInput input) : SV_Target0
 {
+    Material material = Materials[input.Material];
     float2 uv =
         input.Uv *
-        input.Material0.xy + input.Material1.yz;
+        material.UvScale + material.UvOffset;
     float4 baseColor =
-        BaseColorTexture.Sample(
+        VARYING_TEXTURE(material.BaseColor).Sample(
             WorldMaterialSampler,
             uv);
 #ifdef DECAL
@@ -61,17 +57,17 @@ float4 PSMain(PixelInput input) : SV_Target0
         coverageThresholds[coveragePixel.y * 4 + coveragePixel.x]);
 #endif
     float3 tangentNormal =
-        NormalTexture.Sample(
+        VARYING_TEXTURE(material.Normal).Sample(
             WorldMaterialSampler,
             uv).xyz *
         2.0f -
         1.0f;
     float3 orm =
-        OrmTexture.Sample(
+        VARYING_TEXTURE(material.Orm).Sample(
             WorldMaterialSampler,
             uv).rgb;
     float3 emissive =
-        EmissiveTexture.Sample(
+        VARYING_TEXTURE(material.Emissive).Sample(
             WorldMaterialSampler,
             uv).rgb;
 
@@ -116,17 +112,17 @@ float4 PSMain(PixelInput input) : SV_Target0
     float roughness =
         saturate(
             orm.g *
-            input.Material0.z);
+            material.Roughness);
     float metallic =
         saturate(
             orm.b *
-            input.Material0.w);
+            material.Metallic);
     // Extra sky light that sets units apart from the ground, strongest along their upper outline.
     // Slightly warm, because the sky at dusk and night colors the ground blue.
     // Zero for everything else, and for all when the player turns it off.
     float rim = 1.0f - saturate(dot(worldNormal, PbrNormalize(input.WorldView, worldNormal)));
     float3 unitLight =
-        input.Material1.w * dot(input.SceneAmbientExposure.rgb, float3(0.2126f, 0.7152f, 0.0722f)) * float3(1.15f, 1.0f, 0.75f) *
+        input.UnitLight * dot(input.SceneAmbientExposure.rgb, float3(0.2126f, 0.7152f, 0.0722f)) * float3(1.15f, 1.0f, 0.75f) *
         (0.2f * (0.25f + baseColor.rgb) * (0.35f + 0.65f * saturate(worldNormal.y)) +
             3.0f * rim * rim * rim * saturate(worldNormal.y + 0.5f));
     float3 color =
@@ -139,7 +135,7 @@ float4 PSMain(PixelInput input) : SV_Target0
             roughness,
             metallic,
             emissive *
-            input.Material1.x +
+            material.EmissiveStrength +
             unitLight,
             input.SceneLight,
             input.SceneDirectionalAmbient,

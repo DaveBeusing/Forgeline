@@ -47,7 +47,7 @@ public sealed class ResourceDepositFieldRenderingTests
         Assert.Equal(2, renderer.SubmissionMetrics.SubmittedInstances);
         Assert.Equal(1, renderer.LastDiagnostics.DrawCalls);
         Assert.Equal(2, renderer.LastDiagnostics.TexturedRuntimeMeshInstances);
-        Assert.Equal(4, visibleContext.PixelTextures.Count);
+        Assert.Empty(visibleContext.PixelTextures);
         Assert.Equal(1, visibleContext.IndexedDrawCalls);
         Assert.Equal(2, visibleContext.LastInstanceCount);
         Assert.True(world.GetInterpolatedInstance(0, 1).WorldFeature.IsInspectable);

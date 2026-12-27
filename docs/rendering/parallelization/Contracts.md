@@ -97,17 +97,20 @@ The existing queue stream can immediately bind the returned resource, and existi
 fence retirement controls its eventual native release. A future Default-heap override
 must preserve these publication/readiness/lifetime guarantees.
 
-Instance data stays 112 bytes: world matrix at 0, color at 64, material0 at 80,
-material1 at 96, per-instance input slot 1. Mesh and terrain vertices stay 48 bytes.
+Instance data stays 112 bytes: world matrix at 0, color at 64, the number of the
+material at 80, unit light at 108, per-instance input slot 1. Mesh and terrain vertices
+stay 48 bytes. Terrain adds an 80 byte record per chunk in input slot 1.
 Mesh position/normal/UV/tangent offsets remain 0/12/24/32. Instance root constants stay
-35 floats, terrain 51; terrain binds 13 textures, and directional shadows retain t15
-and b1. Material slots, sRGB Base Color, linear tangent Normal and AO/Roughness/Metallic
+35 floats, terrain uses 34. Both read materials and textures from
+[one table](../../adr/MaterialTable.md) in register spaces 1 and 2 instead of texture
+slots, and directional shadows retain t15 and b1. sRGB Base Color, linear tangent Normal and AO/Roughness/Metallic
 packing remain unchanged. Pipeline target profiles, defines, layouts, registers,
 constant-buffer/input declarations and C# factory configuration remain frozen.
 The [factory hashes](FactorySources.json) certify the mechanical extraction at
 `integratedFoundationSha`; the executable source contract checks that immutable
-historical source against the original hashes. Current factory checks preserve
-all C# configuration and shader declarations while allowing only HLSL function
+historical source against the original hashes. The interface in force is revision 2 in
+[MaterialInterface.json](MaterialInterface.json); revision 1 was the extracted source.
+Current factory checks preserve all C# configuration and shader declarations while allowing only HLSL function
 implementation statements to evolve in their assigned material/shadow ownership.
 Compiled variant/ABI tests and native quality/cost review remain required.
 A later coordinated ABI revision is possible; it cannot be hidden in an owner branch.

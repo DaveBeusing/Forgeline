@@ -113,9 +113,9 @@ public sealed class MaterialNumericsTests
         using var caster=DirectionalShadowCasterPipeline.Create(graphics,true);
         Assert.Equal(35,plain.Description.VertexRootConstantCount);
         Assert.Equal(35,textured.Description.VertexRootConstantCount);
-        Assert.Equal(51,terrain.Description.VertexRootConstantCount);
-        Assert.Equal(4,textured.Description.PixelTextureCount);
-        Assert.Equal(13,terrain.Description.PixelTextureCount);
+        Assert.Equal(34,terrain.Description.VertexRootConstantCount);
+        Assert.True(textured.Description.MaterialTable && terrain.Description.MaterialTable);
+        Assert.Equal(0,textured.Description.PixelTextureCount+terrain.Description.PixelTextureCount);
         Assert.Equal(shadows,textured.Description.DirectionalShadowReceiver);
         Assert.Equal(shadows,terrain.Description.VertexConstantsInBuffer);
         Assert.Equal(linear ? GraphicsFrameTargetFormat.Rgba16Float:GraphicsFrameTargetFormat.Rgba8Unorm,textured.Description.TargetFormat);

@@ -140,7 +140,6 @@ public sealed class ParallelSelectionTests
         var world = new RenderWorld();
         var buffer = new PresentationSnapshotBuffer();
         var trace = new List<string>();
-        var textures = new Dictionary<IGraphicsTexture, int>(ReferenceEqualityComparer.Instance);
         int frame = 0;
         for (int tick = 1; tick <= 3; tick++)
         {
@@ -165,12 +164,7 @@ public sealed class ParallelSelectionTests
                     trace.Add($"pass {pass} {context.IndexedDrawCalls} {context.TotalInstances}");
                     foreach (DrawRecord draw in context.Draws)
                     {
-                        string bound = string.Join(',', draw.Textures.OrderBy(pair => pair.Key).Select(pair =>
-                        {
-                            if (!textures.TryGetValue(pair.Value, out int number)) textures.Add(pair.Value, number = textures.Count);
-                            return $"{pair.Key}:{number}";
-                        }));
-                        trace.Add($"draw {draw.IndexCount} {draw.StartIndex} {draw.InstanceCount} {draw.InstanceOffset} {bound} " + Convert.ToHexString(SHA256.HashData(
+                        trace.Add($"draw {draw.IndexCount} {draw.StartIndex} {draw.InstanceCount} {draw.InstanceOffset} " + Convert.ToHexString(SHA256.HashData(
                             ((FakeGraphicsBuffer)draw.Instances).LastUpload.AsSpan(draw.InstanceOffset, draw.InstanceCount * draw.InstanceStride))));
                     }
                 }

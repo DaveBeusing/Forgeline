@@ -505,6 +505,7 @@ This catalog links **all 414 Markdown documents** in the repository. Choose a to
 | [GPU Terrain Sampling and Bounded Splatting](adr/GpuTerrainSamplingAndBoundedSplatting.md) | Decision | `docs/adr/GpuTerrainSamplingAndBoundedSplatting.md` |
 | [Ground cover around the camera](adr/GroundCoverAroundTheCamera.md) | Decision | `docs/adr/GroundCoverAroundTheCamera.md` |
 | [Match runtime and scenario composition](adr/MatchRuntimeAndScenarioComposition.md) | Decision | `docs/adr/MatchRuntimeAndScenarioComposition.md` |
+| [One table for materials and textures](adr/MaterialTable.md) | Decision | `docs/adr/MaterialTable.md` |
 | [Metallic-roughness lighting foundation](adr/MetallicRoughnessLightingFoundation.md) | Decision | `docs/adr/MetallicRoughnessLightingFoundation.md` |
 | [Named fair opponent policies](adr/NamedFairOpponentPolicies.md) | Decision | `docs/adr/NamedFairOpponentPolicies.md` |
 | [Native visual reference capture](adr/NativeVisualReferenceCapture.md) | Decision | `docs/adr/NativeVisualReferenceCapture.md` |

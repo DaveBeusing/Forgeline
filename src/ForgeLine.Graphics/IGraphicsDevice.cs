@@ -97,6 +97,9 @@ public interface IGraphicsDevice : IGraphicsPipelineFactory, IDisposable
         throw new NotSupportedException(
             "This graphics device does not support textures.");
 
+    /// <summary>Adds a material to the table that every pipeline with <see cref="GraphicsPipelineDescription.MaterialTable"/> reads.</summary>
+    IGraphicsMaterial CreateMaterial(GraphicsMaterialDescription description) => new DetachedGraphicsMaterial(description);
+
     IGraphicsWritableTexture CreateWritableTexture(GraphicsWritableTextureDescription description) =>
         throw new NotSupportedException("This graphics device does not support writable textures.");
 

@@ -52,6 +52,19 @@ internal readonly record struct RuntimeMaterialResources(
     bool UsesDevelopmentFallback)
 {
     public Vector2 UvOffset { get; init; }
+
+    /// <summary>The entry in the shared table. Whoever created these resources disposes it.</summary>
+    public IGraphicsMaterial? Entry { get; init; }
+
+    public int TableIndex => Entry?.Index ?? 0;
+
+    internal RuntimeMaterialResources Publish(IGraphicsDevice graphics) => this with
+    {
+        Entry = graphics.CreateMaterial(new(BaseColorTexture, NormalTexture, OrmTexture, EmissiveTexture)
+        {
+            UvScale = UvScale, UvOffset = UvOffset, Roughness = RoughnessFactor, Metallic = MetallicFactor, EmissiveStrength = EmissiveMultiplier
+        })
+    };
 }
 
 internal readonly record struct RuntimeTextureResource(

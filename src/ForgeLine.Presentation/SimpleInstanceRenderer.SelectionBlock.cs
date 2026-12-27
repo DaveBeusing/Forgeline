@@ -417,8 +417,8 @@ public sealed partial class SimpleInstanceRenderer
             if (source.Moves)
                 Moving.Add(new(new(_partEntity.Entity, _partEntity.Identity, mesh >= 0 ? owner._passMeshEntries[mesh].Id : default, geometryPart,
                     Moving.Count - _partEntity.First), _partSway.HasValue, _partSway ?? default));
-            Data.Add(CreateInstanceRenderData(transform, source.Color, source.Material >= 0,
-                source.Material >= 0 ? owner.MaterialOf(source.Material) : default, source.Light));
+            Data.Add(CreateInstanceRenderData(transform, source.Color,
+                source.Material >= 0 ? owner.MaterialOf(source.Material).TableIndex : 0, source.Light));
             if (skinned || source.Foreground) Special.Add(position);
             if (skinned) return;
             bool foreground = source.Foreground && !source.Decal;
