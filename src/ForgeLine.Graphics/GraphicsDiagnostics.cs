@@ -13,7 +13,7 @@ public sealed record GraphicsResourceDiagnostics(
 
     public int PeakShaderResourceDescriptorsUsed { get; init; }
 
-    /// <summary>Used descriptors that belong to no picture: the empty texture of the material table and the views of compute passes.</summary>
+    /// <summary>Used descriptors that belong to no asset texture: the material table's empty texture and views of compute and off-screen passes.</summary>
     public int WorkDescriptorsUsed { get; init; }
 
     public long TextureUploadCount { get; init; }

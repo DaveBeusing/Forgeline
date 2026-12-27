@@ -11,6 +11,57 @@ public sealed class AmbientOcclusionTests
     private const int Width = 640, Height = 480;
     private static readonly GraphicsAmbientOcclusionView View = new(new(1.275f, 1.7f), new(0, 1), 17);
 
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void ReusedOcclusionTargetsKeepTheirDescriptorsAndSynchronizeAllAccesses(bool enhanced, bool share)
+    {
+        using var platform = new WindowsPlatform();
+        using IWindow window = platform.CreateWindow(new("FORGELINE Occlusion Lifetime Test", 320, 240));
+        using var graphics = (D3D12GraphicsDevice)GraphicsDeviceFactory.CreateForWindow(window, new()
+        {
+            ForceSoftwareAdapter = true, EnableVSync = false, EnableDebugLayer = true, EnableGpuValidation = true,
+            AllowEnhancedBarriers = enhanced, ShareTargetMemory = share
+        });
+        graphics.ConfigureSceneOutput(new(true, 1, false));
+        graphics.ConfigureDirectionalShadows(new(DirectionalShadowQuality.Low));
+        // Keep the sampled depth view alive independently of ambient occlusion, so only its two SRVs change.
+        graphics.ConfigureParticleDepth(true);
+        int descriptors = graphics.Diagnostics.Resources.ShaderResourceDescriptorsUsed;
+        int work = graphics.Diagnostics.Resources.WorkDescriptorsUsed;
+        for (int cycle = 0; cycle < 3; cycle++)
+        {
+            graphics.ConfigureAmbientOcclusion(new(AmbientOcclusionQuality.Low));
+            Assert.Equal(share, graphics.FrameMemory.TotalBytes < graphics.FrameMemory.SeparateBytes);
+            for (int picture = 0; picture < 12; picture++)
+            {
+                // Include omitted camera/world/overlay work and more frames than the buffer count.
+                graphics.RenderFrame(GraphicsColor.ForgeLineClear, picture % 3 == 0 ? null : context =>
+                {
+                    context.BeginDirectionalShadowPass(new GraphicsDirectionalShadowFrame(Matrix4x4.Identity, Vector3.Zero, 1, 1));
+                    context.EndDirectionalShadowPass();
+                    context.SetAmbientOcclusionView(View);
+                    if (picture % 2 == 0) context.BeginPass(GraphicsFramePass.Overlay);
+                });
+            }
+            graphics.WaitForIdle();
+            Assert.Equal(descriptors + 2, graphics.Diagnostics.Resources.ShaderResourceDescriptorsUsed);
+            Assert.Equal(work + 2, graphics.Diagnostics.Resources.WorkDescriptorsUsed);
+            graphics.Resize(320 + cycle * 8, 240 + cycle * 8);
+            Assert.Equal(descriptors + 2, graphics.Diagnostics.Resources.ShaderResourceDescriptorsUsed);
+            Assert.Equal(work + 2, graphics.Diagnostics.Resources.WorkDescriptorsUsed);
+            graphics.ConfigureAmbientOcclusion(default);
+            Assert.Equal(descriptors, graphics.Diagnostics.Resources.ShaderResourceDescriptorsUsed);
+            Assert.Equal(work, graphics.Diagnostics.Resources.WorkDescriptorsUsed);
+        }
+        Assert.True(enhanced || !graphics.UsesEnhancedBarriers);
+        Assert.Equal(0, graphics.Diagnostics.Debug.ErrorCount);
+        Assert.Equal(0, graphics.Diagnostics.Debug.WarningCount);
+        TestContext.Current.TestOutputHelper?.WriteLine($"enhanced={graphics.UsesEnhancedBarriers}; shared={share}; work={work}; descriptors={descriptors}");
+    }
+
     // A box of 4 m on flat ground, seen from above. Sky light on the left half of the picture, only direct light on the right.
     private const string BoxOnGround = """
         struct Result { float4 Color : SV_Target0; float Depth : SV_Depth; };
