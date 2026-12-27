@@ -157,7 +157,11 @@ public sealed partial class SimpleInstanceRenderer : ILookSource
             frame.SetView(target, _viewFrusta[view], _views[view].ViewProjection, _views[view].SmallestCaster);
             last = Math.Max(last, target);
             if (target != CardView.Main) shadows++;
+            int cascade = target - CardView.FirstShadow;
+            if (target != CardView.Main && _shadowPlan.Keeps(cascade)) frame.SetKept(target, _shadowPlan.Renews(cascade) ? 2u : 1);
         }
+        frame.SetKeptBefore(_keptBefore);
+        _keptBefore = _shadowPlan.Renewed;
         frame[3] = (uint)last + 1; frame[SelectionFrameData.Casters] = (uint)casters;
 
         int main = checked((int)Math.Min(_cardObjects.MostParts, Math.Max(UsualCardRows, _cardObjects.FewestParts)));
@@ -225,9 +229,9 @@ public sealed partial class SimpleInstanceRenderer : ILookSource
     private void BindCardRows(IGraphicsCommandContext context) => context.SetVertexBuffer(_selector!.Rows, InstanceStride, 0, inputSlot: 1);
 
     /// <summary>Draws one group of a view. The number of its instances is only known to the graphics card.</summary>
-    private void DrawCardGroup(IGraphicsCommandContext context, int view, InstanceBatchKind stage, int number, bool late = false)
+    private void DrawCardGroup(IGraphicsCommandContext context, int view, InstanceBatchKind stage, int number, bool late = false, bool still = false)
     {
-        int list = late ? CardView.Late : stage switch { InstanceBatchKind.Silhouette => CardView.Silhouette, InstanceBatchKind.Outline => CardView.Outline, _ => CardViewOf(view) };
+        int list = still ? CardView.Still + CardViewOf(view) - CardView.FirstShadow : late ? CardView.Late : stage switch { InstanceBatchKind.Silhouette => CardView.Silhouette, InstanceBatchKind.Outline => CardView.Outline, _ => CardViewOf(view) };
         BindMesh(context, _cardGroups[number]);
         context.DrawIndexedIndirect(_selector!.Arguments, 1, _selector.ArgumentOffset(list, number));
     }

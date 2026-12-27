@@ -613,7 +613,7 @@ public sealed partial class TerrainRenderer : IDisposable
         _disposed = true;
     }
 
-    public int RenderShadow(IGraphicsCommandContext context, GraphicsDirectionalShadowFrame frame, int maximumDraws)
+    public int RenderShadow(IGraphicsCommandContext context, GraphicsDirectionalShadowFrame frame, int maximumDraws, bool kept = false)
     {
         ThrowIfDisposed();
         ArgumentNullException.ThrowIfNull(context);
@@ -627,6 +627,7 @@ public sealed partial class TerrainRenderer : IDisposable
         context.SetVertexConstants(constants);
         ViewFrustum frustum = ViewFrustum.FromViewProjection(frame.ViewProjection);
         int draws = 0, retained = frame.Cascade * _chunks.Count; long triangles = 0;
+        if (kept) KeptChunksOf(frame.Cascade).Clear();
         if (frame.Cascade == 0) { _lastShadowTriangles = 0; _reducedShadowChunks = 0; }
         context.SetIndexBuffer(_sharedIndices!, GraphicsIndexFormat.ThirtyTwoBit);
         TerrainLodProjection lightProjection = TerrainLodProjection.Shadow(frame.ViewProjection, _graphics.DirectionalShadows.Resolution);
@@ -634,7 +635,8 @@ public sealed partial class TerrainRenderer : IDisposable
         {
             if (draws >= maximumDraws) break;
             if (_residency.Enabled && !_required[resource.ChunkIndex]) continue; // Its shadow falls outside the picture.
-            if (!frustum.Intersects(resource.Bounds) || ShownEarlier(resource.Bounds, frame.Cascade)) continue;
+            if (!frustum.Intersects(resource.Bounds) || !kept && ShownEarlier(resource.Bounds, frame.Cascade)) continue;
+            if (kept) _keptShadowChunks[retained + resource.ChunkIndex] = true;
             int level = TerrainLodSelector.Select(resource.HeightErrors, resource.NormalErrors, resource.TintErrors,
                 lightProjection, _preparation, _shadowLods[retained + resource.ChunkIndex], resource.ProtectedSurface);
             _shadowLods[retained + resource.ChunkIndex] = level; if (level > 0) _reducedShadowChunks++;
@@ -645,6 +647,25 @@ public sealed partial class TerrainRenderer : IDisposable
         }
         _lastShadowTriangles += triangles;
         return draws;
+    }
+
+    // The chunks that the kept part of every shadow view shows.
+    private bool[] _keptShadowChunks = [];
+
+    private Span<bool> KeptChunksOf(int cascade)
+    {
+        if (_keptShadowChunks.Length == 0) _keptShadowChunks = new bool[GraphicsShadowCascades.MaximumCount * _chunks.Count];
+        return _keptShadowChunks.AsSpan(cascade * _chunks.Count, _chunks.Count);
+    }
+
+    /// <summary>True if the kept shadow shows all chunks that this frame needs. Only chunks near the picture are loaded.</summary>
+    internal bool KeepsShadow(in GraphicsDirectionalShadowFrame frame)
+    {
+        ReadOnlySpan<bool> kept = KeptChunksOf(frame.Cascade);
+        ViewFrustum frustum = ViewFrustum.FromViewProjection(frame.ViewProjection);
+        foreach (TerrainChunkRenderResource resource in _resources)
+            if (!kept[resource.ChunkIndex] && (!_residency.Enabled || _required[resource.ChunkIndex]) && frustum.Intersects(resource.Bounds)) return false;
+        return true;
     }
 
     private bool ShownEarlier(in AxisAlignedBounds bounds, int cascade)

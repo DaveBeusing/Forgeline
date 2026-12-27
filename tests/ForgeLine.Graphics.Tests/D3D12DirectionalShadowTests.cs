@@ -63,6 +63,66 @@ public sealed class D3D12DirectionalShadowTests
     }
 
     [Fact]
+    public void KeptShadowsComeFirstAndLastUntilTheMapIsReplaced()
+    {
+        using var platform = new WindowsPlatform();
+        using IWindow window = platform.CreateWindow(new WindowConfiguration("FORGELINE Kept Shadow Order Test", 320, 240));
+        using IGraphicsDevice graphics = GraphicsDeviceFactory.CreateForWindow(window, new GraphicsConfiguration
+        { EnableDebugLayer = false, EnableVSync = false, ForceSoftwareAdapter = true });
+        var view = new GraphicsDirectionalShadowFrame(Matrix4x4.Identity, Vector3.Zero, 1, 1);
+        var views = new GraphicsShadowCascades([view, view, view]);
+        graphics.ConfigureDirectionalShadows(new(DirectionalShadowQuality.Medium));
+        int generation = -1;
+        Frame(context =>
+        {
+            Assert.True(context.CanKeepShadows);
+            generation = context.KeptShadowGeneration;
+            Assert.Throws<InvalidOperationException>(() => context.UseKeptShadows(2));
+            Assert.Throws<ArgumentOutOfRangeException>(() => context.RenewKeptShadow(3));
+            context.RenewKeptShadow(1); context.RenewKeptShadow(2);
+            Assert.Equal(generation + 1, context.KeptShadowGeneration);
+            Assert.Throws<InvalidOperationException>(() => context.SelectShadowCascade(1));
+            Assert.Throws<InvalidOperationException>(context.EndDirectionalShadowPass);
+            context.UseKeptShadows(6);
+            Assert.Throws<InvalidOperationException>(() => context.RenewKeptShadow(1));
+            context.SelectShadowCascade(1);
+        });
+        Frame(context =>
+        {
+            Assert.Equal(generation + 1, context.KeptShadowGeneration);
+            context.UseKeptShadows(6);
+        });
+        graphics.WaitForIdle();
+        // Another size needs another map.
+        graphics.ConfigureDirectionalShadows(new(DirectionalShadowQuality.High));
+        Frame(context =>
+        {
+            Assert.Throws<InvalidOperationException>(() => context.UseKeptShadows(2));
+            context.RenewKeptShadow(1);
+            Assert.Equal(generation + 2, context.KeptShadowGeneration);
+            context.UseKeptShadows(2);
+        });
+        // A captured frame has to show the same on every run.
+        graphics.CaptureFrame(GraphicsColor.ForgeLineClear, context =>
+        {
+            Assert.False(context.CanKeepShadows);
+            context.BeginDirectionalShadowPass(views);
+            Assert.Throws<NotSupportedException>(() => context.RenewKeptShadow(1));
+            context.EndDirectionalShadowPass();
+            context.BeginPass(GraphicsFramePass.Overlay);
+        });
+        Assert.Equal(0, graphics.Diagnostics.Health.SubmissionFaultCount);
+
+        void Frame(Action<IGraphicsCommandContext> record) => graphics.RenderFrame(GraphicsColor.ForgeLineClear, context =>
+        {
+            context.BeginDirectionalShadowPass(views);
+            record(context);
+            context.EndDirectionalShadowPass();
+            context.BeginPass(GraphicsFramePass.Overlay);
+        });
+    }
+
+    [Fact]
     public void LocalLightsNeedACompletedShadowPassAndStayInsideTheirLimit()
     {
         using var platform = new WindowsPlatform();

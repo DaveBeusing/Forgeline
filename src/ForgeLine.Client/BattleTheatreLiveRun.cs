@@ -23,6 +23,10 @@ internal sealed record BattleTheatreLiveRequest
 
     /// <summary>Threads that help the render thread, or null for the number that a match uses.</summary>
     public int? FrameHelpers { get; init; }
+    /// <summary>Another level of the shadows alone. A software adapter always gets the lowest quality.</summary>
+    public DirectionalShadowQuality? Shadows { get; init; }
+    /// <summary>False draws all shadows in every frame, for comparison.</summary>
+    public bool KeepsShadows { get; init; } = true;
     /// <summary>
     /// Runs every tick while its pictures are drawn, as in a match. This shows what the pictures cost the ticks.
     /// </summary>
@@ -33,7 +37,7 @@ internal sealed record BattleTheatreLiveRequest
         ArgumentException.ThrowIfNullOrWhiteSpace(OutputPath);
         ArgumentException.ThrowIfNullOrWhiteSpace(RuntimeRoot);
         if (Commit is not { Length: 40 }) throw new ArgumentException("The live battle requires a complete source commit.");
-        if (Width is < 320 or > 7680 || Height is < 240 or > 4320 || !Enum.IsDefined(Quality)) throw new ArgumentException("Unsupported picture size or quality.");
+        if (Width is < 320 or > 7680 || Height is < 240 or > 4320 || !Enum.IsDefined(Quality) || Shadows is { } shadows && !Enum.IsDefined(shadows)) throw new ArgumentException("Unsupported picture size or quality.");
         if (FrameHelpers is < 0 or > 63) throw new ArgumentException("The live battle uses 0 to 63 helpers.");
         if (!double.IsFinite(Seconds) || Seconds is < 1 or > 600) throw new ArgumentException("The live battle lasts 1 to 600 seconds.");
     }
@@ -83,6 +87,11 @@ internal static class BattleTheatreLiveRun
             SceneLightingSettings.Default, GraphicsAtmosphereSettings.Default);
         composition.Apply(graphics);
         var profile = composition.Profile;
+        if (request.Shadows is { } shadowQuality)
+        {
+            profile = profile with { Shadows = new(shadowQuality) };
+            graphics.ConfigureDirectionalShadows(profile.Shadows);
+        }
         var lighting = composition.Lighting;
 
         using BattleTheatre theatre = BattleTheatreMap.Create(catalog, background: true);
@@ -99,6 +108,7 @@ internal static class BattleTheatreLiveRun
         using var particles = new ParticleVfxRenderer(graphics, catalog, profile.Particles, lighting, terrain, ground.PresentationProfile);
         var lights = new LocalLightRenderer(graphics, lighting);
         var world = new RenderWorld();
+        var keptShadows = new KeptShadows { Enabled = request.KeepsShadows };
         RtsCameraSettings cameraSettings = BattleTheatreTour.CreateCameraSettings(theatre.Fronts[0], terrain.WorldBounds, RtsReferenceZoom.CloseTactical, wholeMap: false);
         var camera = new RtsCamera(cameraSettings);
         RtsCameraState start = camera.CaptureState();
@@ -113,6 +123,7 @@ internal static class BattleTheatreLiveRun
         var tick = new List<double>(ticks); var extraction = new List<double>(ticks); var tickBytes = new List<double>(ticks);
         var preparation = new List<double>(ticks); var pictureAge = new List<double>(ticks);
         var frame = new List<double>(ticks * FramesPerTick); var frameBytes = new List<double>(ticks * FramesPerTick); var gpu = new List<double>(ticks * FramesPerTick);
+        var shadowGpu = new List<double>(ticks * FramesPerTick);
         var objectUploads = new List<double>(ticks * FramesPerTick); var decorationUploads = new List<double>(ticks * FramesPerTick);
         ulong lastFence = graphics.Diagnostics.Frame?.GpuSubmissionFence ?? 0;
         int[] collections = [GC.CollectionCount(0), GC.CollectionCount(1), GC.CollectionCount(2)];
@@ -149,13 +160,14 @@ internal static class BattleTheatreLiveRun
             throw new InvalidOperationException("The live battle was drawn with failed bindings or submissions.");
         return new
         {
-            schemaVersion = 1, commit = request.Commit, adapter = diagnostics.Device, request.Software, request.Width, request.Height, request.Quality,
+            schemaVersion = 1, commit = request.Commit, adapter = diagnostics.Device, request.Software, request.Width, request.Height, request.Quality, shadows = profile.Shadows.Quality,
             matchSeconds = request.Seconds, ticks, framesPerTick = FramesPerTick, ticksBesidePictures = request.TicksBesidePictures, frameThreads = workers.Size,
             processors = Environment.ProcessorCount, units = new { start = unitsAtStart, end = theatre.CountUnits() },
             tickMilliseconds = Distribution(tick), extractionMilliseconds = Distribution(extraction), preparationMilliseconds = Distribution(preparation),
             pictureAgeTicks = Distribution(pictureAge), skippedTicks = theatre.Snapshots.SkippedTicks,
-            frameMilliseconds = Distribution(frame), gpuMilliseconds = Distribution(gpu),
+            frameMilliseconds = Distribution(frame), gpuMilliseconds = Distribution(gpu), shadowGpuMilliseconds = Distribution(shadowGpu),
             uploadedBytes = new { objects = Distribution(objectUploads), decorations = Distribution(decorationUploads) },
+            shadowViews = new { renewed = keptShadows.Renewals, usedAgain = keptShadows.Reuses },
             allocatedBytes = new { perTickWithExtraction = Distribution(tickBytes), perFrame = Distribution(frameBytes) },
             collections = new { gen0 = GC.CollectionCount(0) - collections[0], gen1 = GC.CollectionCount(1) - collections[1], gen2 = GC.CollectionCount(2) - collections[2] },
             peakWorkingSetBytes = Process.GetCurrentProcess().PeakWorkingSet64
@@ -178,18 +190,20 @@ internal static class BattleTheatreLiveRun
             if (latest.Frame is not { } completed || completed.GpuSubmissionFence <= lastFence) return;
             lastFence = completed.GpuSubmissionFence;
             if (latest.GpuFrameMilliseconds is { } milliseconds) gpu.Add(milliseconds);
+            if (latest.DirectionalShadows?.GpuMilliseconds is { } shadows) shadowGpu.Add(shadows);
         }
 
         void Frame(float alpha, double elapsed)
         {
-            GraphicsShadowCascades? shadow = profile.Shadows.Enabled ? DirectionalShadowProjection.Create(camera, width, height, lighting, profile.Shadows) : null;
+            bool keepsShadows = request.KeepsShadows && graphics.MayUseEarlierFrames && profile.Shadows.CascadeCount > 1;
+            GraphicsShadowCascades? shadow = profile.Shadows.Enabled ? DirectionalShadowProjection.Create(camera, width, height, lighting, profile.Shadows, keepsShadows) : null;
             double visualSeconds = (shownTick + alpha) / theatre.TicksPerSecond;
             particles.Prepare(world, camera, width, height, elapsed);
             ground.Prepare(camera, width, height, shadow);
-            objects.Prepare(camera, world, new(width, height, alpha, shadow, profile.Shadows.MaximumCasters, visualSeconds, true), particles);
+            objects.Prepare(camera, world, new(width, height, alpha, shadow, profile.Shadows.MaximumCasters, visualSeconds, true) { KeepsShadows = keepsShadows }, particles);
             graphics.RenderFrame(GraphicsColor.ForgeLineClear, context =>
             {
-                var passes = new ClientWorldPassRecorder(ground, objects, particles, lights, world, camera, alpha, visualSeconds);
+                var passes = new ClientWorldPassRecorder(ground, objects, particles, lights, world, camera, alpha, visualSeconds, keptShadows: keptShadows);
                 ClientWorldPassSequence.Record(context,
                     composition.Atmosphere.Enabled ? SceneAtmosphereSettings.CreateView(camera, context.Width, context.Height) : null,
                     shadow, profile.Shadows, ref passes);

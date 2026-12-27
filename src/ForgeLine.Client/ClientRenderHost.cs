@@ -641,6 +641,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                 : graphics.Diagnostics.Device.IsSoftwareAdapter ? 1 : HiddenStartFrames;
             bool presentedLastIteration = false, menu = false, active = true;
             using var limiter = new FrameLimiter();
+            var keptShadows = new KeptShadows();
             var pacing = new FramePacingStatistics();
             long terrainDeferredFrames = 0;
             bool cycleLoopCompleted=false;
@@ -869,8 +870,9 @@ internal sealed partial class ClientRenderHost : IDisposable
                 ulong presentedBefore = graphics.PresentedFrameCount;
                 int worldWidth = Math.Max(1, (int)Math.Ceiling(width * (double)qualityProfile.ResolutionScale));
                 int worldHeight = Math.Max(1, (int)Math.Ceiling(height * (double)qualityProfile.ResolutionScale));
+                bool keepsShadows = _referenceFixture is null && graphics.MayUseEarlierFrames && shadowSettings.CascadeCount > 1;
                 GraphicsShadowCascades? preparedShadow = shadowSettings.Enabled
-                    ? DirectionalShadowProjection.Create(renderCamera, worldWidth, worldHeight, lighting, shadowSettings) : null;
+                    ? DirectionalShadowProjection.Create(renderCamera, worldWidth, worldHeight, lighting, shadowSettings, keepsShadows) : null;
                 double selectionBeforePrepare = instanceRenderer.SelectionMilliseconds;
                 long terrainStarted = Stopwatch.GetTimestamp();
                 bool terrainReady;
@@ -920,7 +922,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                 long assetsStarted = Stopwatch.GetTimestamp();
                 if (_referenceFixture is null || !instanceRenderer.AssetsPrepared) instanceRenderer.Prepare(renderCamera, renderWorld, new(
                     worldWidth, worldHeight, renderAlpha, preparedShadow, shadowSettings.MaximumCasters,
-                    _referenceFixture?.VisualSeconds ?? (double)(renderStartedAt - visualMotionStartedAt) / Stopwatch.Frequency, _referenceFixture is not null || current.MetricsActive), particleRenderer);
+                    _referenceFixture?.VisualSeconds ?? (double)(renderStartedAt - visualMotionStartedAt) / Stopwatch.Frequency, _referenceFixture is not null || current.MetricsActive) { KeepsShadows = keepsShadows }, particleRenderer);
                 double assetPrepareMs = Stopwatch.GetElapsedTime(assetsStarted).TotalMilliseconds;
                 ObjectActionRingView inputRing = default;
                 long livePrepareEndedAt = Stopwatch.GetTimestamp();
@@ -929,7 +931,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                     {
                         var worldPasses = new ClientWorldPassRecorder(terrainRenderer, instanceRenderer, particleRenderer, localLights,
                             renderWorld, renderCamera, renderAlpha,
-                            _referenceFixture?.VisualSeconds ?? (double)(renderStartedAt - visualMotionStartedAt) / Stopwatch.Frequency, coverRenderer);
+                            _referenceFixture?.VisualSeconds ?? (double)(renderStartedAt - visualMotionStartedAt) / Stopwatch.Frequency, coverRenderer, keptShadows);
                         ClientWorldPassSequence.Record(context,
                             atmosphere.Enabled ? SceneAtmosphereSettings.CreateView(renderCamera, context.Width, context.Height) : null,
                             preparedShadow, shadowSettings, ref worldPasses,

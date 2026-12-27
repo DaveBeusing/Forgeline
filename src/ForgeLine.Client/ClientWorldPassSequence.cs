@@ -5,8 +5,10 @@ namespace ForgeLine.Client;
 
 internal interface IClientWorldPassRecorder
 {
-    int TerrainShadow(IGraphicsCommandContext context, GraphicsDirectionalShadowFrame frame, int maximumDraws);
-    void InstanceShadows(IGraphicsCommandContext context, GraphicsDirectionalShadowFrame frame, int maximumCasters, int maximumDraws);
+    int TerrainShadow(IGraphicsCommandContext context, GraphicsDirectionalShadowFrame frame, int maximumDraws, bool kept = false);
+    void InstanceShadows(IGraphicsCommandContext context, GraphicsDirectionalShadowFrame frame, int maximumCasters, int maximumDraws, ShadowPart part = ShadowPart.All);
+    /// <summary>Decides which views use shadows of earlier frames.</summary>
+    KeptShadowPlan PlanShadows(IGraphicsCommandContext context, in GraphicsShadowCascades cascades) => default;
     void Terrain(IGraphicsCommandContext context);
     void Instances(IGraphicsCommandContext context);
     /// <summary>Without a camera there is no earlier picture yet, and the positions are only remembered.</summary>
@@ -35,16 +37,31 @@ internal static class ClientWorldPassSequence
             context.BeginDirectionalShadowPass(cascades);
             try
             {
-                int terrainBudget = Math.Min(128, Math.Min(shadows.MaximumDraws, shadows.MaximumCasters));
+                KeptShadowPlan plan = cascades.Strength > 0 ? recorder.PlanShadows(context, cascades) : default;
+                // Most of it is drawn only now and then, so it may be more.
+                int mostCasters = (plan.Kept != 0 ? GraphicsDirectionalShadowSettings.KeptShare : 1) * shadows.MaximumCasters;
+                int terrainBudget = Math.Min(128, Math.Min(shadows.MaximumDraws, mostCasters));
+                for (int i = 0; i < cascades.Count; i++)
+                {
+                    if (!plan.Renews(i)) continue;
+                    context.RenewKeptShadow(i);
+                    DrawAll(ref recorder, cascades[i], kept: true);
+                }
+                if (plan.Kept != 0) context.UseKeptShadows(plan.Kept);
                 // A fully faded shadow still needs its cleared target, but no casters.
                 for (int i = 0; cascades.Strength > 0 && i < cascades.Count; i++)
                 {
                     if (i > 0) context.SelectShadowCascade(i);
-                    GraphicsDirectionalShadowFrame view = cascades[i];
-                    int draws = recorder.TerrainShadow(context, view, terrainBudget);
+                    if (plan.Keeps(i)) recorder.InstanceShadows(context, cascades[i], mostCasters, shadows.MaximumDraws, ShadowPart.Moving);
+                    else DrawAll(ref recorder, cascades[i], kept: false);
+                }
+
+                void DrawAll(ref T recorder, GraphicsDirectionalShadowFrame view, bool kept)
+                {
+                    int draws = recorder.TerrainShadow(context, view, terrainBudget, kept);
                     if (draws < 0 || draws > terrainBudget)
                         throw new InvalidOperationException("Terrain shadow submission exceeded its existing draw/caster budget.");
-                    recorder.InstanceShadows(context, view, shadows.MaximumCasters - draws, shadows.MaximumDraws - draws);
+                    recorder.InstanceShadows(context, view, mostCasters - draws, shadows.MaximumDraws - draws, kept ? ShadowPart.Still : ShadowPart.All);
                 }
             }
             finally { context.EndDirectionalShadowPass(); }
@@ -66,14 +83,16 @@ internal static class ClientWorldPassSequence
 
 internal readonly struct ClientWorldPassRecorder(TerrainRenderer terrain, SimpleInstanceRenderer instances,
     ParticleVfxRenderer particles, LocalLightRenderer lights, RenderWorld world, RtsCamera camera, float alpha, double visualSeconds,
-    GroundCoverRenderer? cover = null) : IClientWorldPassRecorder
+    GroundCoverRenderer? cover = null, KeptShadows? keptShadows = null) : IClientWorldPassRecorder
 {
-    public int TerrainShadow(IGraphicsCommandContext context, GraphicsDirectionalShadowFrame frame, int maximumDraws) =>
-        terrain.RenderShadow(context, frame, maximumDraws);
-    public void InstanceShadows(IGraphicsCommandContext context, GraphicsDirectionalShadowFrame frame, int maximumCasters, int maximumDraws)
+    public int TerrainShadow(IGraphicsCommandContext context, GraphicsDirectionalShadowFrame frame, int maximumDraws, bool kept) =>
+        terrain.RenderShadow(context, frame, maximumDraws, kept);
+    public KeptShadowPlan PlanShadows(IGraphicsCommandContext context, in GraphicsShadowCascades cascades) =>
+        keptShadows?.Plan(context, cascades, camera, terrain, instances) ?? default;
+    public void InstanceShadows(IGraphicsCommandContext context, GraphicsDirectionalShadowFrame frame, int maximumCasters, int maximumDraws, ShadowPart part)
     {
         context.MarkTiming(GraphicsTimingPass.ObjectShadows);
-        instances.RenderShadow(context, camera, world, alpha, frame, maximumCasters, maximumDraws, visualSeconds);
+        instances.RenderShadow(context, camera, world, alpha, frame, maximumCasters, maximumDraws, visualSeconds, part);
     }
 
     public void Terrain(IGraphicsCommandContext context)

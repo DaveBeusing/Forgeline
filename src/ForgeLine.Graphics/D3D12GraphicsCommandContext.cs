@@ -93,6 +93,11 @@ internal sealed partial class D3D12GraphicsCommandContext : IGraphicsCommandCont
         _owner.TapeShadowCascade(cascade);
     }
 
+    public bool CanKeepShadows => _owner.CanKeepShadows;
+    public int KeptShadowGeneration => _owner.KeptShadowGeneration;
+    public void RenewKeptShadow(int cascade) { ValidateRecording(); _owner.RenewKeptShadow(cascade); }
+    public void UseKeptShadows(uint cascades) { ValidateRecording(); _owner.UseKeptShadows(cascades); }
+
     public void SetLocalLights(GraphicsLocalLightFrame frame)
     {
         ValidateRecording();

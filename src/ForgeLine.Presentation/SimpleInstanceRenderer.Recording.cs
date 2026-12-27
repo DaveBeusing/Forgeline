@@ -23,7 +23,7 @@ public sealed partial class SimpleInstanceRenderer
     }
 
     private void RecordView(IGraphicsCommandContext context, RtsCamera camera, RenderWorld world, float alpha,
-        GraphicsDirectionalShadowFrame? shadowView, int maximumCasters, int maximumDraws, double? presentationSeconds, ParticleVfxRenderer? particles)
+        GraphicsDirectionalShadowFrame? shadowView, int maximumCasters, int maximumDraws, double? presentationSeconds, ParticleVfxRenderer? particles, ShadowPart part = ShadowPart.All)
     {
         ThrowIfDisposed();
         ArgumentNullException.ThrowIfNull(camera);
@@ -59,6 +59,8 @@ public sealed partial class SimpleInstanceRenderer
             ClusterTests = selected.ClusterTests, RejectedClusters = selected.RejectedClusters, ClusterCulledInstances = selected.ClusterCulled,
             InstanceBoundsTests = selected.BoundsTests
         };
+        // Everything that the processor draws may move.
+        if (part == ShadowPart.Still && !_decorationPass) ResetBatches();
         int submittedInstances = CountInstances();
         if (_cardSelects) RunCardSelection(context, maximumCasters);
         else if (submittedInstances == 0) { LastDiagnostics = diagnostics; return; }
@@ -123,7 +125,7 @@ public sealed partial class SimpleInstanceRenderer
                     {
                         BindPipeline(PipelineOf(stage, shadow, _cardGroups[number].Key.UsesRuntimeMaterial),
                             shadow ? constants[..16] : copied ? highlightConstants : constants);
-                        DrawCardGroup(context, view, stage, number, late: list == 1);
+                        DrawCardGroup(context, view, stage, number, late: list == 1, still: part == ShadowPart.Still);
                     }
                     draws += _cardOrder.Count;
                 }

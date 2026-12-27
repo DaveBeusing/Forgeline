@@ -21,6 +21,8 @@ public readonly record struct GraphicsDirectionalShadowSettings(DirectionalShado
     public int FilterRadius => Quality is DirectionalShadowQuality.Medium or DirectionalShadowQuality.High ? 1 : 0;
     /// <summary>Limits for one view.</summary>
     public int MaximumCasters => Quality switch { DirectionalShadowQuality.Low => 1024, DirectionalShadowQuality.Medium => 4096, DirectionalShadowQuality.High => 8192, _ => 0 };
+    /// <summary>While a part of the shadows is kept for later frames, a view may show this many times as many casters.</summary>
+    public const int KeptShare = 4;
     public int MaximumDraws => Enabled ? 256 : 0;
     public long PayloadBytes => (long)MapWidth * Resolution * 4;
     public long ConstantUploadPayloadBytes(int buffers)

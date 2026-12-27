@@ -9,6 +9,9 @@ internal sealed class ChunkDecorationRenderer(SimpleInstanceRenderer renderer) :
     private ChunkDecorationSnapshot? _source;
     private ForgeLine.Simulation.SimulationSessionId _session;
     internal ChunkDecorationDiagnostics Diagnostics { get; private set; }
+    /// <summary>The snapshot that holds the present trees and houses, and how many of them the zoom leaves.</summary>
+    internal object? Content => _residency.World.CurrentSnapshot;
+    internal float SceneryShare { get; private set; }
     internal void Prepare(RtsCamera camera, RenderWorld source, in RenderPreparationRequest request,
         ChunkDecorationRenderSettings settings)
     {
@@ -19,6 +22,7 @@ internal sealed class ChunkDecorationRenderer(SimpleInstanceRenderer renderer) :
         renderer.DecorationSource = decorations;
         renderer.DecorationSettings = settings;
         renderer.Prepare(camera, _residency.World, request with { Alpha = 1, Shadow = _residency.HasShadowCasters ? request.Shadow : null });
+        SceneryShare = decorations.DetailShare(camera);
         _source = decorations; _session = snapshot.SessionId;
         Diagnostics = _residency.Diagnostics;
     }

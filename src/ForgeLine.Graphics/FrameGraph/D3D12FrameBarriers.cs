@@ -95,6 +95,7 @@ internal sealed class D3D12FrameBarriers : IDisposable
         FrameTargetUse.PixelShaderRead => ResourceStates.PixelShaderResource,
         FrameTargetUse.ShaderRead => ResourceStates.AllShaderResource,
         FrameTargetUse.CopySource => ResourceStates.CopySource,
+        FrameTargetUse.CopyTarget => ResourceStates.CopyDest,
         FrameTargetUse.Present => ResourceStates.Present,
         _ => throw new ArgumentOutOfRangeException(nameof(use))
     };
@@ -106,6 +107,7 @@ internal sealed class D3D12FrameBarriers : IDisposable
         FrameTargetUse.UnorderedAccess => BarrierLayout.UnorderedAccess,
         FrameTargetUse.PixelShaderRead or FrameTargetUse.ShaderRead => BarrierLayout.ShaderResource,
         FrameTargetUse.CopySource => BarrierLayout.CopySource,
+        FrameTargetUse.CopyTarget => BarrierLayout.CopyDestination,
         FrameTargetUse.Present => BarrierLayout.Present,
         _ => throw new ArgumentOutOfRangeException(nameof(use))
     };
@@ -118,6 +120,7 @@ internal sealed class D3D12FrameBarriers : IDisposable
         FrameTargetUse.PixelShaderRead => (BarrierSync.PixelShading, BarrierAccess.ShaderResource),
         FrameTargetUse.ShaderRead => (BarrierSync.AllShading, BarrierAccess.ShaderResource),
         FrameTargetUse.CopySource => (BarrierSync.Copy, BarrierAccess.CopySource),
+        FrameTargetUse.CopyTarget => (BarrierSync.Copy, BarrierAccess.CopyDestination),
         // Presenting is not work of a command list, so nothing has to wait for it.
         FrameTargetUse.Present => (BarrierSync.None, BarrierAccess.NoAccess),
         _ => throw new ArgumentOutOfRangeException(nameof(use))
