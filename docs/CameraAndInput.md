@@ -286,7 +286,7 @@ The same live match before and after that change, same machine, one run each, fr
 | Split Basin, sweep, 1,200 frames | 88 → 60 ms | 26 → 5 | 39.2 → 23.0 ms |
 | Split Basin, start in the overview, 512 frames | 82 → 34 ms | 22 → 1 | 54.6 → 22.6 ms |
 
-One frame during the warmup right at the start still takes 0.4 to 0.7 seconds; its cause is not established.
+One frame during the warmup right at the start took 0.4 to 0.7 seconds in these runs. The runtime translated the code of the whole renderer in it. The published game now brings its code precompiled and draws its first frames behind the loading screen, see [smooth match start](adr/SmoothMatchStart.md).
 
 ### Infantry markers
 

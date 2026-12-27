@@ -518,6 +518,7 @@ This catalog links **all 411 Markdown documents** in the repository. Choose a to
 | [Scene Lighting, Exposure, and Output Transfer](adr/SceneLightingExposureAndOutputTransfer.md) | Decision | `docs/adr/SceneLightingExposureAndOutputTransfer.md` |
 | [Session-local policy templates](adr/SessionLocalPolicyTemplates.md) | Decision | `docs/adr/SessionLocalPolicyTemplates.md` |
 | [Small snapshots and their changes](adr/SmallSnapshotsAndTheirChanges.md) | Decision | `docs/adr/SmallSnapshotsAndTheirChanges.md` |
+| [Smooth match start](adr/SmoothMatchStart.md) | Decision | `docs/adr/SmoothMatchStart.md` |
 | [Spatial index that follows changes](adr/SpatialIndexThatFollowsChanges.md) | Decision | `docs/adr/SpatialIndexThatFollowsChanges.md` |
 | [Stock draft freshness and contextual values](adr/StockDraftFreshnessAndContext.md) | Decision | `docs/adr/StockDraftFreshnessAndContext.md` |
 | [Strategic logistics capacity projection](adr/StrategicLogisticsCapacityProjection.md) | Decision | `docs/adr/StrategicLogisticsCapacityProjection.md` |

@@ -263,7 +263,17 @@ Every frame is measured, in every build. The measurement never changes the pictu
 
 **Processor time per phase.** The render thread separates update, visibility, prepare, record, submit, graphics wait, present and outside. "Visibility" is the choice of visible objects for all views, taken out of preparation and recording. "Outside" is the rest up to the next frame, including time in which the thread did not run. The simulation thread reports the time to extract and to publish a snapshot.
 
-**Slow frames.** `SlowFrameRecorder` keeps the last 300 frames. When a frame of a running match takes longer than 50 ms, it writes them with the eight following frames to `%LOCALAPPDATA%\FORGELINE\Diagnostics\slow-frames`. The file names the phase that grew most compared with its usual time, and holds for each frame the phases, graphics times, garbage collections with their pause, created pipelines, compiled shaders, new buffers and textures, events and the memory budget. The files stay on the machine. At most 20 are written per run, ten seconds apart, and the newest 40 are kept.
+**Slow frames.** `SlowFrameRecorder` keeps the last 300 frames. When a frame of a running match takes longer than 50 ms, it writes them with the eight following frames to `%LOCALAPPDATA%\FORGELINE\Diagnostics\slow-frames`. The file names the phase that grew most compared with its usual time, and holds for each frame the phases, graphics times, garbage collections with their pause, methods that the runtime translated on the render thread and the time for it, created pipelines, compiled shaders, new buffers and textures, events and the memory budget. The files stay on the machine. At most 20 are written per run, ten seconds apart, and the newest 40 are kept.
+
+Frames with the state `hidden-start` were drawn behind the loading screen. They never trigger a record. Many translated methods (`methodsCompiled`) in later frames point to code that is missing in the precompiled game. Only the published game is precompiled; a normal build translates everything while it runs and shows long frames at the start.
+
+**Known causes of long frames**
+
+| Cause | Before | After |
+| --- | --- | --- |
+| Translating the renderer in the first frames of a match | first frame 428 to 678 ms, later ones up to 435 ms | precompiled code and three hidden frames; first visible frame 7 to 17 ms |
+
+These are processor times without waiting for the graphics card, on a virtual machine with software rendering, three starts each. [Smooth match start](adr/SmoothMatchStart.md) has the details.
 
 | `FORGELINE_SLOW_FRAME_MS` | Effect |
 | --- | --- |
