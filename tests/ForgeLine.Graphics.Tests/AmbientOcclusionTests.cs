@@ -33,6 +33,9 @@ public sealed class AmbientOcclusionTests
         int work = graphics.Diagnostics.Resources.WorkDescriptorsUsed;
         for (int cycle = 0; cycle < 3; cycle++)
         {
+            graphics.ConfigurePostProcessing(new() { Antialiasing = AntialiasingMode.Temporal });
+            Assert.Equal(descriptors + 3, graphics.Diagnostics.Resources.ShaderResourceDescriptorsUsed);
+            Assert.Equal(work + 3, graphics.Diagnostics.Resources.WorkDescriptorsUsed);
             graphics.ConfigureAmbientOcclusion(new(AmbientOcclusionQuality.Low));
             Assert.Equal(share, graphics.FrameMemory.TotalBytes < graphics.FrameMemory.SeparateBytes);
             for (int picture = 0; picture < 12; picture++)
@@ -47,12 +50,15 @@ public sealed class AmbientOcclusionTests
                 });
             }
             graphics.WaitForIdle();
-            Assert.Equal(descriptors + 2, graphics.Diagnostics.Resources.ShaderResourceDescriptorsUsed);
-            Assert.Equal(work + 2, graphics.Diagnostics.Resources.WorkDescriptorsUsed);
+            Assert.Equal(descriptors + 5, graphics.Diagnostics.Resources.ShaderResourceDescriptorsUsed);
+            Assert.Equal(work + 5, graphics.Diagnostics.Resources.WorkDescriptorsUsed);
             graphics.Resize(320 + cycle * 8, 240 + cycle * 8);
-            Assert.Equal(descriptors + 2, graphics.Diagnostics.Resources.ShaderResourceDescriptorsUsed);
-            Assert.Equal(work + 2, graphics.Diagnostics.Resources.WorkDescriptorsUsed);
+            Assert.Equal(descriptors + 5, graphics.Diagnostics.Resources.ShaderResourceDescriptorsUsed);
+            Assert.Equal(work + 5, graphics.Diagnostics.Resources.WorkDescriptorsUsed);
             graphics.ConfigureAmbientOcclusion(default);
+            Assert.Equal(descriptors + 3, graphics.Diagnostics.Resources.ShaderResourceDescriptorsUsed);
+            Assert.Equal(work + 3, graphics.Diagnostics.Resources.WorkDescriptorsUsed);
+            graphics.ConfigurePostProcessing(GraphicsPostProcessingSettings.Neutral);
             Assert.Equal(descriptors, graphics.Diagnostics.Resources.ShaderResourceDescriptorsUsed);
             Assert.Equal(work, graphics.Diagnostics.Resources.WorkDescriptorsUsed);
         }

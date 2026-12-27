@@ -133,9 +133,16 @@ internal sealed partial class D3D12GraphicsDevice
 
     private void ReleaseOcclusionViews()
     {
-        if (_occlusionSearchDescriptor >= 0) { _shaderResourceDescriptors.Release(_occlusionSearchDescriptor); _workDescriptors--; }
-        if (_occlusionDescriptor >= 0) { _shaderResourceDescriptors.Release(_occlusionDescriptor); _workDescriptors--; }
-        _occlusionSearchDescriptor = _occlusionDescriptor = -1;
+        ReleaseTargetView(ref _occlusionSearchDescriptor);
+        ReleaseTargetView(ref _occlusionDescriptor);
+    }
+
+    private void ReleaseTargetView(ref int descriptor)
+    {
+        if (descriptor < 0) return;
+        _shaderResourceDescriptors.Release(descriptor);
+        _workDescriptors--;
+        descriptor = -1;
     }
 
     private void ReleaseOcclusionPipelines()
