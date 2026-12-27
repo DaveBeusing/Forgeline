@@ -140,7 +140,7 @@ public sealed class SettlementPresentationTests
             var export = exports.RootElement.GetProperty(model.Name);
             int[] triangles = [.. export.GetProperty("triangles").EnumerateArray().Select(t => t.GetInt32())];
             Assert.Equal(model.Role == SettlementRole.Building ? 3 : 2, triangles.Length);
-            Assert.True(triangles[0] is > 0 and <= 6002 && (triangles[^1] <= triangles[0]));
+            Assert.True(triangles[0] is > 0 and <= 6000 && triangles[^1] <= triangles[0]);
             if (model.Role == SettlementRole.Building)
             {
                 int end = 0;
@@ -149,7 +149,7 @@ public sealed class SettlementPresentationTests
                     Assert.Equal(end, part.Value[0].GetInt32());
                     end += part.Value[1].GetInt32();
                 }
-                Assert.Equal(triangles[0], end + 2);
+                Assert.Equal(triangles[0], end);
             }
             Assert.True(File.Exists(Path.Combine(folder, model.Name + ".asset.json")) && File.Exists(Path.Combine(folder, model.Name + "_lod1.glb")));
         }

@@ -390,7 +390,7 @@ def apartment(m, r, rng, fine):
         m.part = 'roof'
         m.box((x - 1.6, top, -1.8), (x + 1.6, top + 2.3, 1.8), f'{style}.plain', top='roof_bitumen')
         if fine == 2:
-            near.stairwell(m, x, d, top, style)
+            near.stairwell(m, x, d, top, style, i == 0)
         elif fine:
             m.box((x - 1.8, 2.7, d), (x + 1.8, 2.9, d + 1.6), 'concrete', bottom=True)
             m.quad((x - 1.2, .1, d + .04), (x + 1.2, .1, d + .04), (x + 1.2, 2.7, d + .04), (x - 1.2, 2.7, d + .04), f'{style}.door')

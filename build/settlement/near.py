@@ -105,7 +105,7 @@ def torn_edge(m, x, y, d):
         m.turned_box((x + half[0] * .6, y - .16, m.extra.uniform(-d + 1, d - 1)), half, m.extra.uniform(-.4, .4), 'concrete', m.extra.uniform(-.2, .05))
 
 
-def stairwell(m, x, d, top, style):
+def stairwell(m, x, d, top, style, first):
     """The entrance of an apartment block: canopy, side walls and a glazed door. A hatch and chimneys on the roof."""
     m.part = 'floors'
     m.box((x - 1.6, 0, d), (x + 1.6, .2, d + 1.8), 'concrete')
@@ -120,7 +120,8 @@ def stairwell(m, x, d, top, style):
     face.block(.2, 2.2, 2.2, 2.6, .05, .08, 'glass', 'flrt')
     face.block(1.5, 1.9, 2.32, 2.5, .08, .14, 'lamp')
     m.part = 'roof'
-    details.ladder(m, x + 1.65, 0, top, top + 2.2, (1, 0))
+    if first:
+        details.ladder(m, x + 1.65, 0, top, top + 2.2, (1, 0))
     Facade(m, (x - .5, 1.8), (x + .5, 1.8)).block(0, 1, top + .1, top + 2, 0, .05, 'door_steel', 'flrt')
     for z in (-3.6, 3.4):
         m.box((x + 3, top, z - .3), (x + 3.7, top + 1, z + .3), 'brick_bare')

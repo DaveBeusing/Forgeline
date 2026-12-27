@@ -834,7 +834,7 @@
     },
     "apartment_long_b": {
       "like": "apartment_long",
-      "seed": 75,
+      "seed": 170,
       "wall": "panel_beige",
       "wear": 0.3
     },
