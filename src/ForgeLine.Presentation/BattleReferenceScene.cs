@@ -142,9 +142,10 @@ internal static class BattleReferenceScene
             kind, version = Version, composition.Key, composition.Identity, ground.Target, instances,
             marks = groundMarks.Chunks.Select(chunk => chunk.Marks.ToArray())
         }, JsonOptions)));
+        TerrainPresentationProfile surface = AuthoredGroundDetail.CreateTerrainProfile(match.Battlefield, match.Terrain, assets);
         return new(kind, ground.Target, battle, default, fingerprint)
         {
-            Map = new(match.Terrain, AuthoredGroundDetail.CreateTerrainProfile(match.Battlefield, assets)),
+            Map = new(surface.Water?.Ground ?? match.Terrain, surface),
             // An empty overlay keeps the reference selection rings away.
             Overlay = new(new DebugDraw { Enabled = true }, default, StrategicOverlayMode.None)
         };

@@ -5,6 +5,7 @@
   <ItemGroup>
     <!-- Otherwise the build takes the ps in Name.ps.hlsl for a language. -->
     <EmbeddedResource Include="Shaders/*" LogicalName="Shaders/%(Filename)%(Extension)" WithCulture="false" />
+    <EmbeddedResource Include="../ForgeLine.Graphics/Shaders/Depth.hlsli" LogicalName="Shaders/Depth.hlsli" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="ForgeLine.Presentation.Tests" />

@@ -22,7 +22,8 @@ public sealed class GroundCoverTests
     private static readonly Lazy<Map> Settled = new(() =>
     {
         var composition = ScenarioRegistry.Default.Resolve(SettledBattlefields.CentralDivideKey);
-        return new(composition.Battlefield, composition.CreateTerrain(composition.Battlefield), AuthoredGroundDetail.CreateTerrainProfile(composition.Battlefield));
+        TerrainWorld terrain = composition.CreateTerrain(composition.Battlefield);
+        return new(composition.Battlefield, terrain, AuthoredGroundDetail.CreateTerrainProfile(composition.Battlefield, terrain));
     });
 
     [Fact]

@@ -259,9 +259,10 @@ internal static class VisualReferenceCapture
                     var localLights = new LocalLightRenderer(graphics, lighting);
                     using var particles = new ParticleVfxRenderer(graphics, catalog, profile.Particles, lighting,
                         terrain, ground.PresentationProfile);
+                    using var water = new WaterRenderer(graphics, ground.PresentationProfile.Water, lighting, profile.TerrainDetail, profile.VegetationMotion);
                     try
                     {
-                    using var hud = new GameplayHudRenderer(graphics, catalog);
+                    using var hud = new GameplayHudRenderer(graphics, catalog) { River = ground.PresentationProfile.Water?.Reaches ?? [] };
                     try
                     {
                     using var frontend = UiReferenceStates.IsFrontend(uiScenario) ? new FrontendOverlayRenderer(graphics) : null;
@@ -380,7 +381,7 @@ internal static class VisualReferenceCapture
                         particles.Prepare(world, camera, Math.Max(1, (int)Math.Ceiling(context.Width * (double)profile.ResolutionScale)),
                             Math.Max(1, (int)Math.Ceiling(context.Height * (double)profile.ResolutionScale)), 0, paused: true);
                         var worldPasses = new ClientWorldPassRecorder(ground, meshes, particles, localLights, world, camera, 1,
-                            captureVisualSeconds, cover);
+                            captureVisualSeconds, cover, water);
                         ClientWorldPassSequence.Record(context,
                             composition.Atmosphere.Enabled ? SceneAtmosphereSettings.CreateView(camera, context.Width, context.Height) : null,
                             profile.Shadows.Enabled ? ShadowViews() : null,

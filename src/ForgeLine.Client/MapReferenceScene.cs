@@ -85,7 +85,7 @@ internal static class MapReferenceScene
             Participants = CentralDivideScenario.CreateDefaultParticipants(false, false)
         }, token);
         decorations ??= new ChunkDecorationProvider(AuthoredGroundDetail.Create(match.Battlefield, match.Terrain, token));
-        profile ??= AuthoredGroundDetail.CreateTerrainProfile(match.Battlefield, assets);
+        profile ??= AuthoredGroundDetail.CreateTerrainProfile(match.Battlefield, match.Terrain, assets);
 
         var snapshots = new PresentationSnapshotBuffer();
         var gateway = new PlayerCommandGateway(match.Simulation, match.Services.BuildingCommands,
@@ -103,6 +103,6 @@ internal static class MapReferenceScene
         {
             kind, version = 1, composition.Key, composition.Identity, target, instances = snapshot.Instances.ToArray()
         }, JsonOptions)));
-        return new(kind, target, snapshot, default, fingerprint) { Map = new(match.Terrain, profile) };
+        return new(kind, target, snapshot, default, fingerprint) { Map = new(profile.Water?.Ground ?? match.Terrain, profile) };
     }
 }

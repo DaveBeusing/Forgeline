@@ -68,7 +68,7 @@ internal sealed class TerrainPreparedSource
                 float macro = TerrainRenderer.CalculateMacroVariation(position);
                 Vector3 rows = _profile.FieldRows.Sample(new(position.X, position.Z));
                 vertices[z * _samples + x] = new(position, normal,
-                    new(x / (float)(_samples - 1), z / (float)(_samples - 1)), new(macro, rows.X, rows.Y, Math.Clamp(Wetness(chunk, position.Y, normal, localX, localZ) - rows.Z, -1, 1)));
+                    new(x / (float)(_samples - 1), z / (float)(_samples - 1)), new(macro, rows.X, rows.Y, Math.Clamp(MathF.Max(Wetness(chunk, position.Y, normal, localX, localZ), _profile.Water?.Wetness(position.X, position.Z, position.Y) ?? 0) - rows.Z, -1, 1)));
                 fields |= rows != Vector3.Zero;
             }
         }

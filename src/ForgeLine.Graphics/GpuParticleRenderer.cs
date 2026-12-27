@@ -67,7 +67,7 @@ public sealed class GpuParticleRenderer : IDisposable
 
     public void Render(IGraphicsCommandContext context, ReadOnlySpan<GraphicsParticle> particles, Matrix4x4 viewProjection,
         Vector3 right, Vector3 up, float projectionA, float projectionB, float exposure, bool aces, bool linearOutput,
-        Vector3 cameraPosition = default, Vector3 directionToLight = default)
+        Vector3 cameraPosition = default, Vector3 directionToLight = default, bool passOpen = false)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         ArgumentNullException.ThrowIfNull(context);
@@ -81,7 +81,7 @@ public sealed class GpuParticleRenderer : IDisposable
         if(!FiniteBasis(right) || !FiniteBasis(up)) throw new ArgumentException("Particle camera basis must be finite and nonzero.");
         foreach(var particle in particles) particle.Validate();
         _frames[context.FrameIndex].SetData(particles);
-        context.BeginParticlePass();
+        if (!passOpen) context.BeginParticlePass();
         try
         {
             context.SetPipeline(_pipeline);
@@ -96,7 +96,7 @@ public sealed class GpuParticleRenderer : IDisposable
             context.SetVertexConstants(constants);
             context.DrawIndexedInstanced(6, particles.Length);
         }
-        finally { context.EndParticlePass(); }
+        finally { if (!passOpen) context.EndParticlePass(); }
     }
 
     public void Dispose()

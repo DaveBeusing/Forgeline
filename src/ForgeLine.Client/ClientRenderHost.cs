@@ -445,8 +445,9 @@ internal sealed partial class ClientRenderHost : IDisposable
                 _initialTarget ??
                 throw new InvalidOperationException(
                     "Render target was not configured.");
+            // Inside of the blockers a river cuts into the drawn ground.
             TerrainWorld terrain =
-                _terrain ??
+                _terrainProfile?.Water?.Ground ?? _terrain ??
                 throw new InvalidOperationException(
                     "Render terrain was not configured.");
             PresentationSnapshotBuffer snapshots =
@@ -514,6 +515,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                 qualityProfile.GroundCover, qualityProfile.Environment, qualityProfile.VegetationMotion) { Complete = _referenceFixture is not null };
             using var particleRenderer = new ParticleVfxRenderer(graphics, _runtimeAssets, qualityProfile.Particles, lighting,
                 terrain, terrainRenderer.PresentationProfile);
+            using var waterRenderer = new WaterRenderer(graphics, _terrainProfile?.Water, lighting, qualityProfile.TerrainDetail, qualityProfile.VegetationMotion);
             var localLights = new LocalLightRenderer(graphics, lighting);
             long lastParticleFrame = Stopwatch.GetTimestamp();
             var dockFeedback = new UiInteractionFeedback();
@@ -561,7 +563,7 @@ internal sealed partial class ClientRenderHost : IDisposable
             using var gameplayHudRenderer =
                 new GameplayHudRenderer(
                     graphics,
-                    _runtimeAssets);
+                    _runtimeAssets) { River = _terrainProfile?.Water?.Reaches ?? [] };
             using var developmentOverlayRenderer =
                 new DevelopmentOverlayRenderer(
                     graphics);
@@ -911,7 +913,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                     {
                         var worldPasses = new ClientWorldPassRecorder(terrainRenderer, instanceRenderer, particleRenderer, localLights,
                             renderWorld, renderCamera, renderAlpha,
-                            _referenceFixture?.VisualSeconds ?? (double)(renderStartedAt - visualMotionStartedAt) / Stopwatch.Frequency, coverRenderer);
+                            _referenceFixture?.VisualSeconds ?? (double)(renderStartedAt - visualMotionStartedAt) / Stopwatch.Frequency, coverRenderer, waterRenderer);
                         ClientWorldPassSequence.Record(context,
                             atmosphere.Enabled ? SceneAtmosphereSettings.CreateView(renderCamera, context.Width, context.Height) : null,
                             preparedShadow, shadowSettings, ref worldPasses,

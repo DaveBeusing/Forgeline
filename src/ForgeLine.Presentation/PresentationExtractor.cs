@@ -110,10 +110,11 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
         _worldAudio = new();
         _crossingLayout = CrossingVisualLayout.Create(extraction.Scenario.Battlefield, extraction.Scenario.Terrain);
         _visualCrossingEntities = extraction.Scenario.BattlefieldRuntime.CrossingEntities.Values.ToArray();
-        _staticDressing = CaptureStaticDressing(extraction.Scenario, _crossingLayout);
+        _staticDressing = CaptureStaticDressing(extraction.Scenario, _crossingLayout,
+            MapWater.Create(extraction.Scenario.Battlefield, extraction.Scenario.Terrain));
     }
 
-    private static RenderInstance[] CaptureStaticDressing(MatchRuntime scenario, CrossingVisualLayout layout)
+    private static RenderInstance[] CaptureStaticDressing(MatchRuntime scenario, CrossingVisualLayout layout, MapWater? water)
     {
         var instances = new List<RenderInstance>();
         foreach (var item in scenario.Battlefield.WorldObjects)
@@ -121,6 +122,8 @@ public sealed partial class PresentationExtractor : ISimulationTickObserver, IDe
             if (!item.PresentationOnly) continue;
             if (!scenario.Terrain.TrySampleHeight(item.Position.X, item.Position.Z, out float height))
                 throw new InvalidOperationException($"Dressing '{item.Key}' lies outside terrain.");
+            // A river cut this ground away. The gorge now shows the blocked ground that such rocks marked before.
+            if (water is not null && water.IsCut(item.Position.X, item.Position.Z)) continue;
             float offset = item.Kind == WorldPresentationKind.Vegetation ? 0
                 : item.Kind == WorldPresentationKind.Decal ? .04f : item.Scale.Y * .5f;
             // A separate presentation identity range cannot consume simulation allocator slots.
