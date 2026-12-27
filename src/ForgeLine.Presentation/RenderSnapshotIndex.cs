@@ -1,24 +1,16 @@
-using ForgeLine.Presentation.RenderContracts;
 using ForgeLine.Core;
 
 namespace ForgeLine.Presentation;
 
-// Current/previous entity correspondence. Production visibility is separately owned by RenderWorld.
-internal sealed class RenderSnapshotIndex : IRenderSnapshotCorrespondence
+/// <summary>Finds an entity in the current snapshot, and its place in the one before.</summary>
+internal sealed class RenderSnapshotIndex
 {
-    internal const int ClusterSize = InstanceVisibilityIndex.ClusterSize;
     private int[] _previousIndices = [];
     private PresentationSnapshot? _currentSnapshot;
-    private bool _currentOrdered;
+    private bool _currentOrdered, _orderPrepared;
     private int[] _currentOrder = [], _previousOrder = [], _sortScratch = [];
-    private readonly InstanceVisibilityIndex? _legacyVisibility;
 
-    // Retains the internal direct-query API used by older callers; production opts out.
-    internal RenderSnapshotIndex(bool enableLegacyVisibility = true)
-    {
-        if (enableLegacyVisibility) _legacyVisibility = new InstanceVisibilityIndex();
-    }
-    internal long RetainedBytes => ((long)_previousIndices.Length + _currentOrder.Length + _previousOrder.Length + _sortScratch.Length) * sizeof(int) + (_legacyVisibility?.RetainedBytes ?? 0);
+    internal long RetainedBytes => ((long)_previousIndices.Length + _currentOrder.Length + _previousOrder.Length + _sortScratch.Length) * sizeof(int);
     public int PreviousIndex(int index) => _previousIndices[index];
     internal void Rebuild(PresentationSnapshot current, PresentationSnapshot? previous)
     {
@@ -27,62 +19,113 @@ internal sealed class RenderSnapshotIndex : IRenderSnapshotCorrespondence
         SnapshotIdentityOrder.Trim(ref _currentOrder, count);
         SnapshotIdentityOrder.Trim(ref _previousOrder, previous?.InstanceCount ?? 0);
         SnapshotIdentityOrder.Trim(ref _sortScratch, count);
-        bool currentOrdered = SnapshotIdentityOrder.Prepare(current, ref _currentOrder, ref _sortScratch);
-        _currentOrdered = currentOrdered;
+        _currentSnapshot = current;
+        _orderPrepared = false;
         if (previous is null || previous.SessionId != current.SessionId)
             _previousIndices.AsSpan(0, count).Fill(-1);
-        else
-        {
-            bool previousOrdered = SnapshotIdentityOrder.IsStrictlyOrdered(previous);
-            int predecessorCount = previousOrdered ? previous.InstanceCount :
-                SnapshotIdentityOrder.PrepareSearchable(previous, ref _previousOrder);
-            int predecessor = 0;
-            for (int ordered = 0; ordered < count; ordered++)
-            {
-                int index = currentOrdered ? ordered : _currentOrder[ordered];
-                var entity = current.Instances[index].Entity;
-                while (predecessor < predecessorCount && previous.Instances[
-                    previousOrdered ? predecessor : _previousOrder[predecessor]].Entity.CompareTo(entity) < 0)
-                    predecessor++;
-                int candidate = predecessor == predecessorCount ? -1 :
-                    previousOrdered ? predecessor : _previousOrder[predecessor];
-                _previousIndices[index] = candidate >= 0 && previous.Instances[candidate].Entity == entity ? candidate : -1;
-            }
-        }
-        _currentSnapshot = current;
-        _legacyVisibility?.Rebuild(current, previous, this);
+        else if (current.Changes is { } changes && changes.Follows(previous.Changes)) FollowRuns(changes, count);
+        else Match(current, previous, count);
     }
+
+    // The extractor has already compared both ticks.
+    private void FollowRuns(InstanceChanges changes, int count)
+    {
+        Span<int> indices = _previousIndices.AsSpan(0, count);
+        int filled = 0;
+        foreach (InstanceRun run in changes.Runs)
+        {
+            indices[filled..run.Index].Fill(-1);
+            filled = run.Index + run.Length;
+            for (int index = run.Index, previous = run.PreviousIndex; index < filled; index++, previous++) indices[index] = previous;
+        }
+        indices[filled..].Fill(-1);
+    }
+
+    private void Match(PresentationSnapshot current, PresentationSnapshot previous, int count)
+    {
+        PrepareOrder(current);
+        bool previousOrdered = SnapshotIdentityOrder.IsStrictlyOrdered(previous);
+        int predecessorCount = previousOrdered ? previous.InstanceCount :
+            SnapshotIdentityOrder.PrepareSearchable(previous, ref _previousOrder);
+        int predecessor = 0;
+        for (int ordered = 0; ordered < count; ordered++)
+        {
+            int index = _currentOrdered ? ordered : _currentOrder[ordered];
+            var entity = current.GetCore(index).Entity;
+            while (predecessor < predecessorCount && previous.GetCore(
+                previousOrdered ? predecessor : _previousOrder[predecessor]).Entity.CompareTo(entity) < 0)
+                predecessor++;
+            int candidate = predecessor == predecessorCount ? -1 :
+                previousOrdered ? predecessor : _previousOrder[predecessor];
+            _previousIndices[index] = candidate >= 0 && previous.GetCore(candidate).Entity == entity ? candidate : -1;
+        }
+    }
+
     internal int FindCurrent(EntityId entity)
     {
         if (_currentSnapshot is not { } snapshot) return -1;
+        if (TryFindBySection(snapshot.Instances, entity, out int found)) return found;
+        PrepareOrder(snapshot);
         if (_currentOrdered) return Find(snapshot, entity);
         int low = 0, high = snapshot.InstanceCount - 1;
         while (low <= high)
         {
             int middle = low + (high - low) / 2;
             int index = _currentOrder[middle];
-            int comparison = snapshot.Instances[index].Entity.CompareTo(entity);
+            int comparison = snapshot.GetCore(index).Entity.CompareTo(entity);
             if (comparison == 0)
             {
                 // Unique current identities use the already prepared permutation.
                 // Ambiguous keys retain the original binary-search reachability/tie.
-                bool duplicate = middle > 0 && snapshot.Instances[_currentOrder[middle - 1]].Entity == entity ||
-                    middle + 1 < snapshot.InstanceCount && snapshot.Instances[_currentOrder[middle + 1]].Entity == entity;
+                bool duplicate = middle > 0 && snapshot.GetCore(_currentOrder[middle - 1]).Entity == entity ||
+                    middle + 1 < snapshot.InstanceCount && snapshot.GetCore(_currentOrder[middle + 1]).Entity == entity;
                 return duplicate ? Find(snapshot, entity) : index;
             }
             if (comparison < 0) low = middle + 1; else high = middle - 1;
         }
         return -1;
     }
-    internal bool IsVisible(int firstIndex, in ViewFrustum frustum) =>
-        (_legacyVisibility ?? throw new InvalidOperationException("Visibility belongs to the separate index.")).IsVisible(firstIndex, frustum);
-    private static int Find(PresentationSnapshot snapshot, ForgeLine.Core.EntityId entity)
+
+    // What the extractor publishes ascends within every section, so nothing has to be sorted for a search.
+    private static bool TryFindBySection(RenderInstanceList instances, EntityId entity, out int found)
+    {
+        found = -1;
+        int start = 0;
+        foreach (RenderInstanceList.Section section in instances.Sections)
+        {
+            if (!section.Ascends) return false;
+            int low = 0, high = section.Count - 1;
+            while (low <= high)
+            {
+                int middle = low + (high - low) / 2;
+                int comparison = section[middle].Entity.CompareTo(entity);
+                if (comparison == 0)
+                {
+                    if (found >= 0) return false;
+                    found = start + middle;
+                    break;
+                }
+                if (comparison < 0) low = middle + 1; else high = middle - 1;
+            }
+            start += section.Count;
+        }
+        return true;
+    }
+
+    private void PrepareOrder(PresentationSnapshot snapshot)
+    {
+        if (_orderPrepared) return;
+        _currentOrdered = SnapshotIdentityOrder.Prepare(snapshot, ref _currentOrder, ref _sortScratch);
+        _orderPrepared = true;
+    }
+
+    private static int Find(PresentationSnapshot snapshot, EntityId entity)
     {
         int low = 0, high = snapshot.InstanceCount - 1;
         while (low <= high)
         {
             int middle = low + (high - low) / 2;
-            int comparison = snapshot.GetInstance(middle).Entity.CompareTo(entity);
+            int comparison = snapshot.GetCore(middle).Entity.CompareTo(entity);
             if (comparison == 0) return middle;
             if (comparison < 0) low = middle + 1; else high = middle - 1;
         }

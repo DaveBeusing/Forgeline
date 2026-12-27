@@ -9,6 +9,7 @@ using ForgeLine.Assets;
 using ForgeLine.Graphics;
 using ForgeLine.World;
 using ForgeLine.Core;
+using ForgeLine.Jobs;
 
 namespace ForgeLine.Presentation;
 
@@ -53,11 +54,19 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
     private long _snapshotIndexBytes;
     private bool _disposed;
 
+    /// <summary>
+    /// Helpers for the preparation of frames. Three processors stay free for the render thread itself, the running
+    /// tick and the snapshot that is prepared beside it.
+    /// </summary>
+    public static int HelpersFor(int processors) => Math.Clamp(processors - 3, 0, 7);
+
+    /// <param name="workers">Shares the preparation of large scenes. It is not disposed with the renderer.</param>
     public SimpleInstanceRenderer(
         IGraphicsDevice graphics,
         RuntimeAssetCatalog? runtimeAssets = null,
         SceneLightingSettings? lighting = null, float lodDiameterScale = 1, TextureDetailQuality textureDetail = TextureDetailQuality.Full,
-        bool vegetationMotion = true, WorldEnvironmentSettings? environment = null, VegetationRenderSettings? vegetation = null, bool clusterCulling = true, bool unitHighlights = false)
+        bool vegetationMotion = true, WorldEnvironmentSettings? environment = null, VegetationRenderSettings? vegetation = null, bool clusterCulling = true, bool unitHighlights = false,
+        WorkerTeam? workers = null)
     {
         ArgumentNullException.ThrowIfNull(graphics);
 
@@ -77,8 +86,12 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
 
         _decorationCatalog = runtimeAssets;
         _decorationFactory = () => new SimpleInstanceRenderer(graphics, runtimeAssets, lighting, lodDiameterScale, textureDetail,
-            vegetationMotion, environment, vegetation, clusterCulling) { _decorationPass = true };
+            vegetationMotion, environment, vegetation, clusterCulling, workers: workers) { _decorationPass = true };
         _graphics = graphics;
+        _workers = workers;
+        _selectionWork = new(this); _gatherWork = new(this);
+        _scratches = new SelectionScratch[workers?.Size ?? 1];
+        for (int i = 0; i < _scratches.Length; i++) _scratches[i] = new();
         try
         {
             _pipeline = InstanceMaterialPipeline.CreatePipeline(graphics, appearance);
@@ -225,13 +238,14 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         {
             long retained = 0;
             foreach (InstanceBatch batch in _batches) retained += batch.Capacity;
+            foreach (SelectionBlock block in _blocks) retained += block.Parts.Capacity;
             int mechanical = 0;
             for (int i = 0; i < _activeBatchCount; i++)
                 if (_batches[i].RuntimeMesh.MechanicalParts is { Length: > 0 }) mechanical += _batches[i].Count;
             int submitted = LastDiagnostics.RuntimeMeshInstances + LastDiagnostics.FallbackMeshInstances;
             return new InstanceSubmissionMetrics(_instanceStaging.Length, retained, _batches.Count,
                 submitted, (long)submitted * InstanceStride, WorkMetrics.PipelineBindings, WorkMetrics.TextureBindings)
-            { SelectedPartCapacity = _partData.Capacity, SnapshotIndexBytes = _snapshotIndexBytes, MechanicalPartInstances = mechanical, MechanicalTransformScratchBytes = MechanicalMeshValidation.MaximumParts * 64, SkinEvaluatedPoses = _skinFrames?.EvaluatedPoses ?? 0, SkinStaticFallbacks = _skinFrames?.StaticFallbacks ?? 0, SkinUploadBytes = _skinFrames?.ResidentBytes ?? 0 };
+            { SelectedPartCapacity = SelectedPartCapacity, SnapshotIndexBytes = _snapshotIndexBytes, MechanicalPartInstances = mechanical, MechanicalTransformScratchBytes = MechanicalMeshValidation.MaximumParts * 64, SkinEvaluatedPoses = _skinFrames?.EvaluatedPoses ?? 0, SkinStaticFallbacks = _skinFrames?.StaticFallbacks ?? 0, SkinUploadBytes = _skinFrames?.ResidentBytes ?? 0 };
         }
     }
 

@@ -4,6 +4,9 @@
     <OutputType>WinExe</OutputType>
     <PlatformTarget>x64</PlatformTarget>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <!-- The published game brings its code precompiled. Otherwise the runtime translates everything that the first picture of a
+         match needs while the player waits for that picture, which took more than half a second. -->
+    <PublishReadyToRun>true</PublishReadyToRun>
     <ApplicationIcon>../../assets/source/branding/forgeline/application/forgeline.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>

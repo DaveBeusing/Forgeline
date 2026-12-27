@@ -127,7 +127,7 @@ internal sealed class ChunkDecorationResidency
                 pair.Value.Instances.CopyTo(instances, offset);
                 offset += pair.Value.Instances.Length;
             }
-            World.Replace(new(instances, new SimulationTick(_use), TimeSpan.Zero, 0, sessionId: session));
+            World.Replace(new(new SimulationTick(_use), TimeSpan.Zero, 0, instances, sessionId: session));
             HasShadowCasters = instances.Any(ChunkDecorationChunk.CastsShadow);
         }
         _view = view; _width = request.Width; _height = request.Height;

@@ -32,7 +32,7 @@ internal static class ResourceDepositVariantReferenceScene
         int columns = count == 1000 ? 40 : 24;
         int rows = (count + columns - 1) / columns;
         float spacing = count == 1000 ? 32 : 40;
-        var instances = basis.Snapshot.Instances[..count].ToArray();
+        var instances = basis.Snapshot.Instances.ToArray()[..count];
         for (int i = 0; i < count; i++)
         {
             var instance = instances[i];

@@ -105,12 +105,26 @@ public sealed class GroundCoverTests
         var squad = tank with { Entity = new(2, 1), Transform = tank.Transform with { Position = new(24, 0, 24) }, UnitFeature = new(UnitIds.RifleSquad, UnitPresentationDamageState.Intact) };
         var house = tank with { Entity = new(3, 1), Transform = tank.Transform with { Position = new(-20, 0, -20) }, UnitFeature = default,
             BuildingFeature = new(BuildingIds.CommandCore, BuildingPresentationState.Operational) };
+        var road = house with { Entity = new(4, 1), Transform = house.Transform with { Position = new(-40, 0, -40) }, BuildingFeature = default,
+            InfrastructureFeature = new(InfrastructurePresentationKind.RoadSegment, InfrastructurePresentationState.Operational) };
+        var engineer = squad with { Entity = new(5, 1), Transform = squad.Transform with { Position = new(-60, 0, -60) },
+            UnitFeature = new(UnitIds.CombatEngineer, UnitPresentationDamageState.Intact) };
+        var belt = house with { Entity = new(6, 1), Transform = house.Transform with { Position = new(-80, 0, -80) }, BuildingFeature = default,
+            ConveyorFeature = new(new(ConveyorModule.Standard, new(-80, 0, -80), default, 1), "flowing") };
+        var deposit = house with { Entity = new(7, 1), Transform = house.Transform with { Position = new(-100, 0, -100) }, BuildingFeature = default,
+            WorldFeature = new(WorldVisualId.ResourceFerrousOre, WorldPresentationKind.ResourceDeposit, ResourceDepositPresentationState.Untouched, true) };
+        var prop = house with { Entity = new(8, 1), Transform = house.Transform with { Position = new(-120, 0, -120) }, BuildingFeature = default };
         var marks = new GroundMarkField();
         marks.Add(new(GroundMarkKind.Crater, new(50, 0, 50), Vector3.UnitY, 4, 1));
-        Observe(1, session, tank, squad, house);
+        Observe(1, session, tank, squad, house, road, engineer, belt, deposit, prop);
         Assert.Equal((false, true), At(10, 10));
         Assert.Equal((false, false), At(24, 24));
         Assert.Equal((true, false), At(-20, -20));
+        Assert.Equal((true, false), At(-40, -40));
+        Assert.Equal((false, false), At(-60, -60));
+        Assert.Equal((true, false), At(-80, -80));
+        Assert.Equal((true, false), At(-100, -100));
+        Assert.Equal((false, false), At(-120, -120));
         Assert.Equal((true, true), At(50, 50));
         Assert.Equal((false, true), At(53, 50));
         int version = traces.Version;
@@ -122,9 +136,10 @@ public sealed class GroundCoverTests
         Assert.Equal((true, false), At(-20, -20));
         Observe(1, new(8));
         Assert.Equal((false, false), At(10, 10));
+        Assert.Equal((false, false), At(-100, -100));
 
         void Observe(ulong tick, SimulationSessionId id, params RenderInstance[] instances) => traces.Observe(
-            new(instances, new SimulationTick(tick), TimeSpan.FromMilliseconds(50), instances.Length, sessionId: id) { GroundMarks = marks.Capture() });
+            new(new SimulationTick(tick), TimeSpan.FromMilliseconds(50), instances.Length, instances, sessionId: id) { GroundMarks = marks.Capture() });
         (bool Bare, bool Flat) At(float x, float z)
         {
             int cellX = (int)MathF.Floor(x / 32), cellZ = (int)MathF.Floor(z / 32);

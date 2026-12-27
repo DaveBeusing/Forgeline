@@ -27,7 +27,7 @@ internal static class SnapshotIdentityOrder
         bool manyRuns = false;
         for (int i = 1; i < snapshot.InstanceCount; i++)
         {
-            int comparison = snapshot.Instances[i - 1].Entity.CompareTo(snapshot.Instances[i].Entity);
+            int comparison = snapshot.GetCore(i - 1).Entity.CompareTo(snapshot.GetCore(i).Entity);
             if (comparison <= 0) continue;
             if (split >= 0) manyRuns = true;
             else split = i;
@@ -40,7 +40,7 @@ internal static class SnapshotIdentityOrder
             int a = 0, b = split;
             for (int target = 0; target < count; target++)
                 order[target] = b == count || a < split &&
-                    snapshot.Instances[a].Entity.CompareTo(snapshot.Instances[b].Entity) <= 0 ? a++ : b++;
+                    snapshot.GetCore(a).Entity.CompareTo(snapshot.GetCore(b).Entity) <= 0 ? a++ : b++;
         }
         else
         {
@@ -63,7 +63,7 @@ internal static class SnapshotIdentityOrder
 
         int Digit(int index, int pass)
         {
-            var entity = snapshot.Instances[index].Entity;
+            var entity = snapshot.GetCore(index).Entity;
             uint value = pass < 4 ? entity.Generation : entity.Index;
             return (int)((value >> ((pass & 3) * 8)) & 255);
         }
@@ -71,7 +71,7 @@ internal static class SnapshotIdentityOrder
     internal static bool IsStrictlyOrdered(PresentationSnapshot snapshot)
     {
         for (int i = 1; i < snapshot.InstanceCount; i++)
-            if (snapshot.Instances[i - 1].Entity.CompareTo(snapshot.Instances[i].Entity) >= 0) return false;
+            if (snapshot.GetCore(i - 1).Entity.CompareTo(snapshot.GetCore(i).Entity) >= 0) return false;
         return true;
     }
 
@@ -90,7 +90,7 @@ internal static class SnapshotIdentityOrder
         {
             if (low > high || lower.HasValue && upper.HasValue && lower.Value >= upper.Value) return;
             int middle = low + (high - low) / 2;
-            var key = snapshot.Instances[middle].Entity;
+            var key = snapshot.GetCore(middle).Entity;
             var leftUpper = !upper.HasValue || key < upper.Value ? key : upper.Value;
             Visit(low, middle - 1, lower, leftUpper);
             if ((!lower.HasValue || key > lower.Value) && (!upper.HasValue || key < upper.Value))

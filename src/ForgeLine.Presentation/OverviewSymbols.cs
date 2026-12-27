@@ -142,7 +142,7 @@ internal sealed class OverviewSymbols
         if (_snapshot is null || _symbols[symbol].Kind == OverviewSymbolKind.Contact) return;
         for (int i = _groups[symbol].First; i >= 0; i = _next[i])
         {
-            ref readonly RenderInstance instance = ref _snapshot.Instances[i];
+            ref readonly InstanceCore instance = ref _snapshot.GetCore(i);
             if (instance.Entity.IsValid && filter.Allows(instance.Selectable)) members.Add(instance.Entity);
         }
     }
@@ -151,7 +151,7 @@ internal sealed class OverviewSymbols
     {
         if (_snapshot is null || _symbols[symbol].Kind == OverviewSymbolKind.Contact) return false;
         for (int i = _groups[symbol].First; i >= 0; i = _next[i])
-            if (_snapshot.Instances[i].Entity == entity) return true;
+            if (_snapshot.GetCore(i).Entity == entity) return true;
         return false;
     }
 
@@ -159,7 +159,7 @@ internal sealed class OverviewSymbols
     {
         if (_snapshot is null || entities.Count == 0 || _symbols[symbol].Kind == OverviewSymbolKind.Contact) return false;
         for (int i = _groups[symbol].First; i >= 0; i = _next[i])
-            if (entities.Contains(_snapshot.Instances[i].Entity)) return true;
+            if (entities.Contains(_snapshot.GetCore(i).Entity)) return true;
         return false;
     }
 
@@ -169,10 +169,10 @@ internal sealed class OverviewSymbols
         int count = 0;
         var units = snapshot.CombatGroups is { } operational && operational.SessionId == snapshot.SessionId &&
             operational.Tick == snapshot.Tick ? operational : null;
-        ReadOnlySpan<RenderInstance> instances = snapshot.Instances;
+        RenderInstanceList instances = snapshot.Instances;
         for (int i = 0; i < instances.Length; i++)
         {
-            ref readonly RenderInstance instance = ref instances[i];
+            ref readonly InstanceCore instance = ref instances.Core(i);
             if (!TryClassify(instance, player, out OverviewSymbolKind kind, out RtsUiIcon icon)) continue;
             int index = Find(kind, instance.Transform.Position, cell, ref count);
             if (index < 0) return -1;
@@ -201,7 +201,7 @@ internal sealed class OverviewSymbols
         return count;
     }
 
-    private static bool TryClassify(in RenderInstance instance, PlayerId player, out OverviewSymbolKind kind, out RtsUiIcon icon)
+    private static bool TryClassify(in InstanceCore instance, PlayerId player, out OverviewSymbolKind kind, out RtsUiIcon icon)
     {
         kind = default; icon = default;
         if ((instance.Visibility & RenderVisibilityMask.World) == 0 || instance.VfxFeature.IsSpecified ||
@@ -293,6 +293,6 @@ internal sealed class OverviewSymbols
             _ => default
         };
         return new(group.Kind, icon, world, projection.Position + offset * SizePixels * _scale, projection.IsVisible, group.Count,
-            contact ? EntityId.Invalid : snapshot.Instances[group.First].Entity, group.Health, group.Supply, !contact || group.Current);
+            contact ? EntityId.Invalid : snapshot.GetCore(group.First).Entity, group.Health, group.Supply, !contact || group.Current);
     }
 }

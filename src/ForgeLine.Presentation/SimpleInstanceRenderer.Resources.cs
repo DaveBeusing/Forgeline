@@ -40,7 +40,6 @@ public sealed partial class SimpleInstanceRenderer
         return result with { ResourceVariant = new("invalid-field-pair", ResourceDepositVariantCatalog.VariantCount) };
     }
 
-    private readonly Dictionary<(WorldVisualId, ResourceDepositVariantSelection), ResourceBinding> _resourceBindings = [];
     public ResourceDepositRenderDiagnostics ResourceDiagnostics { get; private set; }
 
     private static bool ValidResourceTransform(in RenderTransform transform) =>
@@ -66,17 +65,9 @@ public sealed partial class SimpleInstanceRenderer
         return result;
     }
 
-    private bool TryResolveResource(in WorldFeaturePresentationMetadata feature, WorldAssetLod requested,
+    private static bool UseResource(in WorldFeaturePresentationMetadata feature, WorldAssetLod requested, bool validSelection, in ResourceBinding binding,
         ref ResourceDepositRenderDiagnostics observed, out int mesh, out string? materialId, out WorldAssetLod actual)
     {
-        bool validSelection = ResourceDepositVariantCatalog.TryResolve(feature, out var variant);
-        // Invalid externally supplied keys are never retained as dictionary keys.
-        var key = (feature.Visual, validSelection ? feature.ResourceVariant : default);
-        if (!_resourceBindings.TryGetValue(key, out ResourceBinding binding))
-        {
-            binding = ResolveResourceBinding(feature.Visual, validSelection ? variant : null);
-            _resourceBindings.Add(key, binding);
-        }
         bool reduced = requested == WorldAssetLod.Reduced && binding.Reduced >= 0;
         actual = binding.Available && !reduced ? WorldAssetLod.High : requested;
         mesh = binding.Available ? reduced ? binding.Reduced : binding.High : -1;
@@ -94,10 +85,10 @@ public sealed partial class SimpleInstanceRenderer
         return true;
     }
 
-    private ResourceBinding ResolveResourceBinding(WorldVisualId visual, ResourceDepositVariantBinding? variant)
+    private ResourceBinding ResolveResourceBinding(WorldVisualId visual, ResourceDepositVariantSelection variant)
     {
         if (_runtimeAssets is null || _texturedPipeline is null) return default;
-        if (variant is { } selected &&
+        if (ResourceDepositVariantCatalog.TryResolve(new(visual, WorldPresentationKind.ResourceDeposit, default, false) { ResourceVariant = variant }, out var selected) &&
             ResourceMesh(selected.HighMeshAssetId, selected.CanonicalMaterialAssetId, out int high) &&
             ResourceMesh(selected.ReducedMeshAssetId, selected.CanonicalMaterialAssetId, out int reduced) &&
             !MaterialOf(FindMaterial(selected.MaterialAssetId)).UsesDevelopmentFallback)

@@ -239,7 +239,7 @@ Rendering and simulation operate independently:
 ```text
 Simulation-owned completed tick
     ↓
-PresentationExtractor
+PresentationExtractor (copy inside the tick, preparation beside it)
     ↓
 PresentationSnapshot(session, tick)
     ↓
@@ -256,7 +256,7 @@ Bounded copied command-result buffer
 HUD / interaction feedback
 ```
 
-The renderer consumes extracted presentation/world data and does not determine simulation outcomes. `PresentationExtractor` observes the completed post-tick boundary and publishes one coherent envelope containing copied render instances, faction-filtered intelligence, local HUD/selection inspection, placement preview results, construction state, player-facing strategic-overlay state, copied diagnostics, and optional copied debug state. `RenderWorld` retains previous/current snapshots for visual transform interpolation only within one `SimulationSessionId`.
+The renderer consumes extracted presentation/world data and does not determine simulation outcomes. `PresentationExtractor` observes the completed post-tick boundary, copies what the picture needs and publishes, from a thread of its own, one coherent envelope containing copied render instances, faction-filtered intelligence, local HUD/selection inspection, placement preview results, construction state, player-facing strategic-overlay state, copied diagnostics, and optional copied debug state. `RenderWorld` retains previous/current snapshots for visual transform interpolation only within one `SimulationSessionId`.
 
 Selection picking operates against extracted instances. It filters hidden/off-screen, foreign-owned, and disallowed-category entities before returning the same full-generation `EntityId` used by simulation. Player commands cross back through `PlayerCommandGateway`, which records correlation/source/tick/sequence metadata and publishes resolved outcomes as copied bounded results instead of exposing mutable command objects to rendering.
 
@@ -394,7 +394,7 @@ Reusable match ownership, injected composition, preset boundaries and schema mig
 
 ## Render scratch ownership
 
-Instance batching and contiguous CPU upload staging belong to the render owner and are reused within explicit retention limits. Extracted render arrays transfer to immutable GC-owned snapshots without a second copy; public snapshot inputs and client frame-publication arrays retain defensive copy semantics. GPU frame-index fences and retirement remain authoritative for upload-buffer replacement. See [Render frame scratch and snapshot ownership](adr/RenderFrameScratchAndSnapshotOwnership.md) for capacities, failure behavior and measurement limits.
+Instance batching and contiguous CPU upload staging belong to the render owner and are reused within explicit retention limits. Immutable GC-owned snapshots share the pages of instances that did not change, see [Small snapshots and their changes](adr/SmallSnapshotsAndTheirChanges.md); public snapshot inputs and client frame-publication arrays retain defensive copy semantics. GPU frame-index fences and retirement remain authoritative for upload-buffer replacement. See [Render frame scratch and snapshot ownership](adr/RenderFrameScratchAndSnapshotOwnership.md) for capacities, failure behavior and measurement limits.
 
 ## Runtime asset build and deployment
 

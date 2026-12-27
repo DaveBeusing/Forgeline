@@ -52,8 +52,8 @@ public sealed class RtsCameraFocusController(PlayerId player)
 
     public static bool TryHome(PresentationSnapshot snapshot, PlayerId player, out Vector3 target)
     {
-        RenderInstance? fallback = null;
-        foreach (ref readonly var instance in snapshot.Instances)
+        InstanceCore? fallback = null;
+        foreach (ref readonly InstanceCore instance in snapshot.Instances.Cores)
         {
             if (!OwnedLive(instance, player) || !instance.BuildingFeature.IsSpecified ||
                 instance.BuildingFeature.IsConstruction || instance.BuildingFeature.IsDestroyed) continue;
@@ -69,18 +69,22 @@ public sealed class RtsCameraFocusController(PlayerId player)
     {
         Vector3 sum = default;
         int count = 0;
-        foreach (ref readonly var instance in snapshot.Instances)
+        foreach (ref readonly InstanceCore instance in snapshot.Instances.Cores)
             if (OwnedLive(instance, player) && selection.Contains(instance.Entity))
             { sum += instance.Transform.Position; count++; }
         target = count > 0 ? sum / count : default;
         return count > 0 && float.IsFinite(target.X) && float.IsFinite(target.Y) && float.IsFinite(target.Z);
     }
 
-    internal static bool OwnedLive(in RenderInstance instance, PlayerId player) =>
-        instance.Selectable.IsSelectable && instance.Selectable.Owner == player &&
-        (instance.Visibility & RenderVisibilityMask.World) != 0 && !instance.UnitFeature.IsWreck &&
-        !instance.BuildingFeature.IsDestroyed && float.IsFinite(instance.Transform.Position.X) &&
-        float.IsFinite(instance.Transform.Position.Y) && float.IsFinite(instance.Transform.Position.Z);
+    internal static bool OwnedLive(in RenderInstance instance, PlayerId player) => OwnedLive(instance.Selectable, instance.Visibility,
+        instance.UnitFeature.IsWreck || instance.BuildingFeature.IsDestroyed, instance.Transform.Position, player);
+
+    private static bool OwnedLive(in InstanceCore instance, PlayerId player) => OwnedLive(instance.Selectable, instance.Visibility,
+        instance.Features.Unit.IsWreck || instance.Features.Building.IsDestroyed, instance.Transform.Position, player);
+
+    private static bool OwnedLive(SelectablePresentationMetadata selectable, RenderVisibilityMask visibility, bool destroyed, Vector3 position, PlayerId player) =>
+        selectable.IsSelectable && selectable.Owner == player && (visibility & RenderVisibilityMask.World) != 0 && !destroyed &&
+        float.IsFinite(position.X) && float.IsFinite(position.Y) && float.IsFinite(position.Z);
 
     public static bool IsHomeCameraBinding(RtsCameraBindings? b) => b is not null &&
         (b.PanForward == PlatformKey.Home || b.PanForwardAlternate == PlatformKey.Home ||
