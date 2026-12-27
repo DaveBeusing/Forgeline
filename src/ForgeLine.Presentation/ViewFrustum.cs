@@ -73,7 +73,7 @@ public readonly struct ViewFrustum
     /// <summary>The sides, which come first, reject most.</summary>
     internal void CopyPlanes(Span<Plane> planes)
     {
-        planes[0] = _left; planes[1] = _right; planes[2] = _bottom; planes[3] = _top; planes[4] = _near; planes[5] = _far;
+        planes[0] = _left; planes[1] = _right; planes[2] = _bottom; planes[3] = _top; planes[4] = _zero; planes[5] = _one;
     }
 
     public bool Intersects(AxisAlignedBounds bounds) =>
