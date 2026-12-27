@@ -157,7 +157,7 @@ internal static class BattleTheatreLiveRun
 
         void Frame(float alpha, double elapsed)
         {
-            GraphicsDirectionalShadowFrame? shadow = profile.Shadows.Enabled ? DirectionalShadowProjection.Create(camera.CaptureState(), lighting, profile.Shadows) : null;
+            GraphicsShadowCascades? shadow = profile.Shadows.Enabled ? DirectionalShadowProjection.Create(camera.CaptureState(), lighting, profile.Shadows) : null;
             double visualSeconds = (theatre.CurrentTick + alpha) / theatre.TicksPerSecond;
             particles.Prepare(world, camera, width, height, elapsed);
             ground.Prepare(camera, width, height, shadow);
