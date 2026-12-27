@@ -83,6 +83,8 @@ To write the files again after an intended change, run the [map compiler](Develo
 | `build/settlement/props.py` | the 26 things that stand in yards and on streets |
 | `build/settlement/surfaces.py` | the atlas: plaster, brick, concrete panel, metal sheet and wood with wear, panes, roofs, signs |
 
+![Town, housing estate and factory before and after the second generation of buildings](evidence/settlements/buildings-before-after.jpg)
+
 A building has three forms:
 
 - The near form has real window and door openings, frames, sills, roof courses, gutters, chimneys and stairs. Most have 1,500 to 6,000 triangles; sheds and garages need fewer.
