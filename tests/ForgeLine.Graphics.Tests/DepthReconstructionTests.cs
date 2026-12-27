@@ -20,7 +20,7 @@ public sealed class DepthReconstructionTests
         var compiler = new DxcShaderCompiler();
         var vertex = compiler.Compile("float4 VSMain(uint id:SV_VertexID):SV_Position { float2 uv=float2((id<<1)&2,id&2); return float4(uv*float2(2,-2)+float2(-1,1),.5,1); }",
             GraphicsShaderStage.Vertex, "VSMain", "ReconstructionVertex.hlsl");
-        var pixel = compiler.Compile("struct Result { float4 color:SV_Target0; float depth:SV_Depth; }; Result PSMain(float4 p:SV_Position) { Result r; bool left=p.x<80; r.color=float4(left?float3(1,0,0):float3(0,0,1),1); r.depth=left?.2:.8; return r; }",
+        var pixel = compiler.Compile("struct Result { float4 color:SV_Target0; float depth:SV_Depth; }; Result PSMain(float4 p:SV_Position) { Result r; bool left=p.x<80; r.color=float4(left?float3(1,0,0):float3(0,0,1),1); r.depth=left?.8:.2; return r; }",
             GraphicsShaderStage.Pixel, "PSMain", "ReconstructionPixel.hlsl");
         using var world = graphics.CreateGraphicsPipeline(new(vertex, pixel) { TargetFormat = GraphicsFrameTargetFormat.Rgba16Float, CullMode = GraphicsCullMode.None, DepthEnabled = true });
         var ui = compiler.Compile("float4 PSMain():SV_Target0 { return float4(0,1,0,1); }", GraphicsShaderStage.Pixel, "PSMain", "ReconstructionOverlay.hlsl");

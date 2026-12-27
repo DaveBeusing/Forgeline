@@ -22,7 +22,7 @@ public sealed class D3D12DirectionalShadowTests
             for (int i = 0; i < 5; i++) graphics.RenderFrame(GraphicsColor.ForgeLineClear, context =>
             {
                 Assert.Throws<InvalidOperationException>(() => graphics.ConfigureDirectionalShadows(default));
-                context.BeginDirectionalShadowPass(new(Matrix4x4.Identity, Vector3.Zero, 1, 1));
+                context.BeginDirectionalShadowPass(new GraphicsDirectionalShadowFrame(Matrix4x4.Identity, Vector3.Zero, 1, 1));
                 context.EndDirectionalShadowPass();
                 context.BeginPass(GraphicsFramePass.Overlay);
             });
@@ -49,7 +49,7 @@ public sealed class D3D12DirectionalShadowTests
         Assert.Throws<InvalidOperationException>(() => graphics.RenderFrame(GraphicsColor.ForgeLineClear, context =>
         {
             if (failure == 1) context.BeginPass(GraphicsFramePass.Overlay);
-            context.BeginDirectionalShadowPass(new(Matrix4x4.Identity, Vector3.Zero, 1, 1));
+            context.BeginDirectionalShadowPass(new GraphicsDirectionalShadowFrame(Matrix4x4.Identity, Vector3.Zero, 1, 1));
             if (failure == 2)
             {
                 context.EndDirectionalShadowPass();
@@ -77,7 +77,7 @@ public sealed class D3D12DirectionalShadowTests
         graphics.RenderFrame(GraphicsColor.ForgeLineClear, context =>
         {
             Assert.Throws<InvalidOperationException>(() => context.SetLocalLights(lights));
-            context.BeginDirectionalShadowPass(new(Matrix4x4.Identity, Vector3.Zero, 1, 1));
+            context.BeginDirectionalShadowPass(new GraphicsDirectionalShadowFrame(Matrix4x4.Identity, Vector3.Zero, 1, 1));
             Assert.Throws<InvalidOperationException>(() => context.SetLocalLights(lights));
             context.EndDirectionalShadowPass();
             context.SetLocalLights(lights);

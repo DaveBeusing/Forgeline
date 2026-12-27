@@ -61,7 +61,7 @@ public sealed class TerrainSurfaceDetailTests
                 if (shadowed)
                 {
                     context.SetAtmosphereView(SceneAtmosphereSettings.CreateView(camera, context.Width, context.Height));
-                    var frame = DirectionalShadowProjection.Create(camera.CaptureState(), SceneLightingSettings.Default, graphics.DirectionalShadows);
+                    var frame = DirectionalShadowProjection.Create(camera.CaptureState(), SceneLightingSettings.Default, graphics.DirectionalShadows)[0];
                     context.BeginDirectionalShadowPass(frame);
                     renderer.RenderShadow(context, frame, 128);
                     context.EndDirectionalShadowPass();

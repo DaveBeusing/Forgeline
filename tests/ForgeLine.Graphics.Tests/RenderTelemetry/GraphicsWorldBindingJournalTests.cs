@@ -128,7 +128,7 @@ public sealed class GraphicsWorldBindingJournalTests
     public void ImplicitShadowUsesEpochSlotAndDescriptorWithoutLifetimeIdentity()
     {
         var recorder = Recorder();
-        recorder.ShadowFrame(new float[24], new("directional-shadow-frame", 3, 1, null, null, null, 0));
+        recorder.ShadowFrame(new float[40], new("directional-shadow-frame", 3, 1, null, null, null, 0));
         BindPipeline(recorder, Pipeline(shadow: true));
         recorder.ShadowReceiver(new("directional-shadow-receiver", 3, 1, 23, 1, 15, 0, 2));
         recorder.Constants([1], "buffered", new("buffered-vertex-constants", 3, 1, null, 0, null, 256));

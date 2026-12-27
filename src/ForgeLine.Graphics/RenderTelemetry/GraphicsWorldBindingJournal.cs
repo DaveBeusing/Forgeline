@@ -271,7 +271,7 @@ internal sealed class GraphicsWorldBindingRecorder
     internal void ShadowFrame(ReadOnlySpan<float> values, GraphicsWorldImplicitBinding binding)
     {
         Check();
-        if (values.Length != 24) throw Invalid("Implicit shadow frame constants differ.");
+        if (values.Length != D3D12GraphicsDevice.ShadowFrameWords) throw Invalid("Implicit shadow frame constants differ.");
         var bytes = MemoryMarshal.AsBytes(values);
         _shadowFrame = true;
         Event(new(Next, "ShadowFrame", ConstantBytesBase64: Convert.ToBase64String(bytes), ConstantSha256: Convert.ToHexString(SHA256.HashData(bytes)), ConstantMode: "implicit-shadow-frame", Implicit: binding));
@@ -375,13 +375,11 @@ internal sealed partial class D3D12GraphicsDevice
             throw;
         }
     }
-    internal void RecordWorldShadowFrame(GraphicsDirectionalShadowFrame frame)
+    internal void RecordWorldShadowFrame(in GraphicsShadowCascades cascades)
     {
         if (_worldBindingRecorder is null && _boundInputTracker is null && ActivePostFrameTape is null) return;
-        Span<float> data = stackalloc float[24];
-        var matrix = frame.ViewProjection; MemoryMarshal.Cast<float, System.Numerics.Matrix4x4>(data[..16])[0] = matrix;
-        data[16] = frame.Center.X; data[17] = frame.Center.Y; data[18] = frame.Center.Z; data[19] = frame.Radius;
-        data[20] = _directionalShadows.Resolution; data[21] = frame.DepthRange; data[22] = frame.ContactStrength; data[23] = frame.Strength;
+        Span<float> data = stackalloc float[ShadowFrameWords];
+        WriteShadowFrame(cascades, data);
         if (ActivePostFrameTape is { } tape)
             tape.StoreShadowFrameWords(_postFrameTapeInvocation, MemoryMarshal.Cast<float, uint>(data));
         _boundInputTracker?.ImplicitWrite(_shadowConstants![_frameIndex], checked((ulong)_surfaceLifecycle.AppliedResizeGeneration + 1), _frameIndex, 0, MemoryMarshal.AsBytes(data), shadow: true);

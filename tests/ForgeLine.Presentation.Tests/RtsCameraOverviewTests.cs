@@ -134,9 +134,9 @@ public sealed class RtsCameraOverviewTests
         {
             Matrix4x4 projection = camera.GetMatrices(1600, 900).Projection;
             float Depth(float distance) => (projection.M33 * -distance + projection.M43) / distance;
-            // Roads lie 3 cm above the ground. The overview needs less, since its symbols replace detail.
-            float gap = camera.Distance <= 1000 ? .015f : .5f;
-            Assert.True(Depth(camera.Distance + gap) > Depth(camera.Distance), $"{camera.Distance} m");
+            // Roads lie 3 cm above the ground.
+            const float gap = .015f;
+            Assert.True(Depth(camera.Distance + gap) < Depth(camera.Distance), $"{camera.Distance} m");
             Assert.True(camera.NearPlane < camera.Distance * .1f);
             if (camera.Distance >= camera.Settings.MaximumDistance) break;
             camera.Update(new RtsCameraInputFrame { ZoomSteps = -1 }, 0, 1600, 900);

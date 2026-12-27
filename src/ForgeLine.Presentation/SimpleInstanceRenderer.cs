@@ -209,7 +209,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         try
         {
             SelectPrepared(DescribeSelection(camera, world, request.Width, request.Height, request.Alpha, request.PresentationSeconds, particles),
-                request.Shadow?.ViewProjection);
+                request.Shadow);
             _runtimeAssets?.EndPrepare();
         }
         catch { InvalidateSelection(); _runtimeAssets?.AbortPrepare(); throw; }
@@ -284,11 +284,18 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         ResourceDepositRenderDiagnostics priorResources = ResourceDiagnostics;
         ArgumentNullException.ThrowIfNull(context);
         if (world.CurrentSnapshot?.ChunkDecorations is not null)
-            (_decorations ?? throw new InvalidOperationException("Prepare decoration before recording.")).Validate(context, camera, world, frame.ViewProjection);
+            (_decorations ?? throw new InvalidOperationException("Prepare decoration before recording.")).Validate(context, camera, world, frame);
         _runtimeAssets?.BeginRecord();
-        try { RecordView(context, camera, world, alpha, frame.ViewProjection, maximumCasters, maximumDraws, presentationSeconds, null); }
+        try { RecordView(context, camera, world, alpha, frame, maximumCasters, maximumDraws, presentationSeconds, null); }
         finally { _runtimeAssets?.EndRecord(); }
-        LastShadowDiagnostics = LastDiagnostics;
+        // The draws of all views of a frame add up. The other numbers describe the first view.
+        LastShadowDiagnostics = frame.Cascade == 0 ? LastDiagnostics : LastShadowDiagnostics with
+        {
+            DrawCalls = LastShadowDiagnostics.DrawCalls + LastDiagnostics.DrawCalls,
+            RuntimeMeshInstances = LastShadowDiagnostics.RuntimeMeshInstances + LastDiagnostics.RuntimeMeshInstances,
+            TexturedRuntimeMeshInstances = LastShadowDiagnostics.TexturedRuntimeMeshInstances + LastDiagnostics.TexturedRuntimeMeshInstances,
+            FallbackMeshInstances = LastShadowDiagnostics.FallbackMeshInstances + LastDiagnostics.FallbackMeshInstances
+        };
         if (world.CurrentSnapshot?.ChunkDecorations is not null)
             (_decorations ?? throw new InvalidOperationException("Prepare decoration before recording.")).RenderShadow(context, camera, world, frame,
                 Math.Max(0, maximumCasters - WorkMetrics.DrawnParts), Math.Max(0, maximumDraws - LastDiagnostics.DrawCalls), presentationSeconds);
