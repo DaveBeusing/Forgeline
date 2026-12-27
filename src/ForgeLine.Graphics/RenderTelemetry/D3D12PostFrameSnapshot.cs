@@ -351,7 +351,7 @@ internal sealed partial class D3D12GraphicsDevice
     }
 
     private sealed record PostFrameNativeSource(ID3D12Resource Resource, GraphicsPostFrameResourceDescription Description,
-        PlacedSubresourceFootPrint[] Footprints, bool Texture, ResourceStates RestoreState = ResourceStates.PixelShaderResource)
+        PlacedSubresourceFootPrint[] Footprints, bool Texture, ResourceStates RestoreState = ResourceStates.AllShaderResource)
     {
         // Frame targets keep to the barriers of the frame; everything else uses RestoreState.
         internal FrameTargetUse? FrameTargetUse { get; init; }
@@ -541,10 +541,10 @@ internal sealed partial class D3D12GraphicsDevice
             var allocator = Own(_device.CreateCommandAllocator(CommandListType.Direct));
             var commands = Own(_device.CreateCommandList<ID3D12GraphicsCommandList>(CommandListType.Direct, allocator));
             var fence = Own(_device.CreateFence(0)); var completion = Own(new AutoResetEvent(false));
+            D3D12FrameBarriers targetBarriers = Own(new D3D12FrameBarriers(_device, _barriers!.Enhanced));
             string domain = "late-copy-fence-" + Guid.NewGuid().ToString("N");
             lease = new(parts.ToArray()); leaseLifetime = RegisterResource(lease.Dispose, checked((long)cursor));
             phase = "record";
-            D3D12FrameBarriers targetBarriers = Own(new D3D12FrameBarriers(_device, _barriers!.Enhanced));
             foreach (var plan in plans)
             {
                 if (plan.Texture)

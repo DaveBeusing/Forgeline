@@ -9,6 +9,8 @@ using static ForgeLine.Presentation.Tests.RenderSubmission.SubmissionReferenceTe
 
 namespace ForgeLine.Presentation.Tests.RenderSubmission;
 
+// Garbage collections of tests that run next to this one would empty the shared pools and count as allocations.
+[Collection("Instance submission allocations")]
 public sealed class SharedSelectionTests
 {
     [Theory]
