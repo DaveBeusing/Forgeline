@@ -12,6 +12,87 @@ namespace ForgeLine.Presentation.Tests.RenderSubmission;
 [Collection("Instance submission allocations")]
 public sealed class SpatialIndexUpdateTests
 {
+    [Theory]
+    [InlineData(.005f, true)]
+    [InlineData(.02f, false)]
+    public void CandidateThresholdKeepsTheSameConservativePlaneSlack(float outside, bool expected)
+    {
+        RenderInstance root = Root(0, Vector3.Zero);
+        root = root with { Transform = root.Transform with { Position = new(15 + SweptBounds.RestRadius(root) + outside, 0, 0) } };
+        var index = new SpatialSubmissionIndex();
+        index.Update(CreateWorld([root]));
+        ViewFrustum view = Around(Vector3.Zero);
+        index.Query(view, 1);
+        Assert.Equal(expected, index.IsCandidate(0));
+        Assert.Equal(expected, index.HasAtLeastCandidates(view, 1));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(7)]
+    [InlineData(8)]
+    [InlineData(9)]
+    [InlineData(63)]
+    [InlineData(64)]
+    [InlineData(65)]
+    [InlineData(1023)]
+    [InlineData(1024)]
+    [InlineData(1025)]
+    public void CandidateThresholdMatchesFullQueryIncludingPartialGroupsAndUnknownBounds(int count)
+    {
+        RenderInstance[] roots = [.. Enumerable.Range(0, count).Select(i => Root(i, i % 3 == 0 ? new(5000, 0, 0) : Vector3.Zero))];
+        if (count > 0) roots[^1] = roots[^1] with { Transform = roots[^1].Transform with { Position = new(float.NaN) } };
+        var index = new SpatialSubmissionIndex();
+        index.Update(CreateWorld(roots));
+        ViewFrustum view = Around(Vector3.Zero);
+        index.Query(view, count);
+        int accepted = Enumerable.Range(0, count).Count(index.IsCandidate);
+        if (count > 0) Assert.True(index.IsCandidate(count - 1));
+        foreach (int minimum in new[] { 0, 1, 7, 8, 9, 63, 64, 65, accepted, accepted + 1, 1023, 1024, 1025, count + 1 })
+            Assert.Equal(accepted >= minimum, index.HasAtLeastCandidates(view, minimum));
+        Assert.Throws<ArgumentOutOfRangeException>(() => index.HasAtLeastCandidates(view, -1));
+    }
+
+    [Fact]
+    public void ThresholdProbePreservesAllViewResultsAndDoesNotAllocate()
+    {
+        const int count = 1025;
+        var index = new SpatialSubmissionIndex();
+        index.Update(CreateWorld([.. Enumerable.Range(0, count).Select(i => Root(i, new(i % 3 * 5000, 0, 0)))]));
+        ViewFrustum[] views = [Around(Vector3.Zero), Around(new(5000, 0, 0))];
+        index.Query(views, count);
+        int[] candidates = [.. Enumerable.Range(0, count).Select(index.CandidateViews)];
+        ulong[] words = [.. Enumerable.Range(0, (count + 63) / 64).Select(index.CandidateWord)];
+        int[] rejectedRoots = [.. Enumerable.Range(0, views.Length).Select(index.RejectedRootsOf)];
+        int[] rejectedGroups = [.. Enumerable.Range(0, views.Length).Select(index.RejectedGroupsOf)];
+        int[] enumerated = Enumerate();
+        long retained = index.RetainedBytes;
+        ViewFrustum probe = Around(new(10000, 0, 0));
+        for (int i = 0; i < 2000; i++) _ = index.HasAtLeastCandidates(probe, 300);
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        for (int i = 0; i < 1000; i++)
+        {
+            _ = index.HasAtLeastCandidates(probe, 300);
+            _ = index.HasAtLeastCandidates(probe, 1024);
+        }
+        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+        Assert.Equal(candidates, Enumerable.Range(0, count).Select(index.CandidateViews));
+        Assert.Equal(words, Enumerable.Range(0, words.Length).Select(index.CandidateWord));
+        Assert.Equal(rejectedRoots, Enumerable.Range(0, views.Length).Select(index.RejectedRootsOf));
+        Assert.Equal(rejectedGroups, Enumerable.Range(0, views.Length).Select(index.RejectedGroupsOf));
+        Assert.Equal(enumerated, Enumerate());
+        Assert.Equal(retained, index.RetainedBytes);
+
+        int[] Enumerate()
+        {
+            var result = new List<int>();
+            SpatialSubmissionIndex.CandidateEnumerator found = index.Candidates();
+            while (found.MoveNext()) result.Add(found.Current);
+            return [.. result];
+        }
+    }
+
     // An index that follows the changes, one that computes every box again, and the plain box test have to agree.
     [Theory]
     [InlineData(1, .05)]

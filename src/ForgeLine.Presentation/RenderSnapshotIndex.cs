@@ -8,6 +8,8 @@ internal sealed class RenderSnapshotIndex
     private int[] _previousIndices = [];
     private PresentationSnapshot? _currentSnapshot;
     private bool _currentOrdered, _orderPrepared;
+    // Number of entries if every one names its own index, otherwise -1.
+    private int _unmoved = -1;
     private int[] _currentOrder = [], _previousOrder = [], _sortScratch = [];
 
     internal long RetainedBytes => ((long)_previousIndices.Length + _currentOrder.Length + _previousOrder.Length + _sortScratch.Length) * sizeof(int);
@@ -21,9 +23,12 @@ internal sealed class RenderSnapshotIndex
         SnapshotIdentityOrder.Trim(ref _sortScratch, count);
         _currentSnapshot = current;
         _orderPrepared = false;
+        bool follows = previous is not null && previous.SessionId == current.SessionId && current.Changes?.Follows(previous.Changes) == true;
+        if (follows && current.Changes!.KeepsOrder && _unmoved == count) return;
+        _unmoved = follows && current.Changes!.KeepsOrder ? count : -1;
         if (previous is null || previous.SessionId != current.SessionId)
             _previousIndices.AsSpan(0, count).Fill(-1);
-        else if (current.Changes is { } changes && changes.Follows(previous.Changes)) FollowRuns(changes, count);
+        else if (follows) FollowRuns(current.Changes!, count);
         else Match(current, previous, count);
     }
 

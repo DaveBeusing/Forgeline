@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Numerics;
 using ForgeLine.Assets;
 using ForgeLine.Graphics;
+using ForgeLine.Presentation.WorldSelection;
 using ForgeLine.Presentation.RenderSubmission;
 
 namespace ForgeLine.Presentation;
@@ -33,6 +34,13 @@ public sealed partial class SimpleInstanceRenderer
         if (_decorationPass) DecorationUploadMilliseconds = 0;
         bool highlighting = HighlightsRecorded(shadow);
         int view = ResolveView(DescribeSelection(camera, world, context.Width, context.Height, alpha, presentationSeconds, particles), shadowView?.ViewProjection);
+        if (_cardSelects && !CardUsable(context))
+        {
+            // A capture has begun after the preparation. It needs everything from the processor.
+            _cardRefused = true;
+            try { SelectAgain(); }
+            finally { _cardRefused = false; }
+        }
         _viewUploadBytes = 0;
         FollowSelection();
         BuildBatches(view, context.FrameIndex, cascade, highlighting, context.Width, context.Height);
@@ -53,7 +61,8 @@ public sealed partial class SimpleInstanceRenderer
             InstanceBoundsTests = selected.BoundsTests
         };
         int submittedInstances = CountInstances();
-        if (submittedInstances == 0)
+        if (_cardSelects) RunCardSelection(context, maximumCasters);
+        else if (submittedInstances == 0)
         {
             // Removing the final visible object still has to erase its retained GPU records.
             if (UsesTables(context) && _tables.GraphicsBytes > 0)
@@ -68,8 +77,9 @@ public sealed partial class SimpleInstanceRenderer
         }
 
         long uploadStarted = _decorationPass ? Stopwatch.GetTimestamp() : 0;
-        IGraphicsBuffer instanceBuffer;
-        if (UsesTables(context)) instanceBuffer = WriteTableInstances(context, submittedInstances, view, shadow ? 1 + cascade : 0, highlighting);
+        IGraphicsBuffer? instanceBuffer = null;
+        if (submittedInstances == 0) { }
+        else if (UsesTables(context)) instanceBuffer = WriteTableInstances(context, submittedInstances, view, shadow ? 1 + cascade : 0, highlighting);
         else
         {
             instanceBuffer = GetFrameInstanceBuffer(
@@ -95,43 +105,46 @@ public sealed partial class SimpleInstanceRenderer
         constants.Slice(32, 3).CopyTo(highlightConstants[16..]);
         highlightConstants[19] = 0;
 
-        int draws = 0, highlightDraws = 0;
+        int draws = 0, highlightDraws = 0, cardDraws = 0, cardHighlights = 0;
         int shadowSubmitted = 0, pipelineBindings = 0, textureBindings = 0;
         IGraphicsPipeline? boundPipeline = null;
 
         // Highlights compare against the finished world without units, so that a unit never hides itself or
         // another unit. Units then cover the inner part of their outlines.
         InstanceBatchKind[] stages = highlighting ? HighlightStages : Stages;
-        for (int step = 0; step < stages.Length * _activeBatchCount; step++)
+        // The processor and the graphics card draw a stage one after the other.
+        int perStage = _activeBatchCount + 1;
+        for (int step = 0; step < stages.Length * perStage; step++)
         {
-            int batchIndex = step % _activeBatchCount;
-            InstanceBatchKind stage = stages[step / _activeBatchCount];
+            int batchIndex = step % perStage;
+            InstanceBatchKind stage = stages[step / perStage];
             if (highlighting && batchIndex == 0 && stage == InstanceBatchKind.Silhouette)
             {
                 RecordDecorationsBeforeHighlights(context, camera, world, presentationSeconds);
                 boundPipeline = null;
             }
+            if (batchIndex == _activeBatchCount)
+            {
+                if (!_cardSelects) continue;
+                bool copied = stage is InstanceBatchKind.Silhouette or InstanceBatchKind.Outline;
+                CollectCardGroups(stage, highlighting, maximumDraws - draws);
+                BindCardRows(context);
+                foreach (int number in _cardOrder)
+                {
+                    BindPipeline(PipelineOf(stage, shadow, _cardGroups[number].Key.UsesRuntimeMaterial),
+                        shadow ? constants[..16] : copied ? highlightConstants : constants);
+                    DrawCardGroup(context, view, stage, number);
+                }
+                draws += _cardOrder.Count;
+                if (copied) cardHighlights += _cardOrder.Count; else cardDraws += _cardOrder.Count;
+                continue;
+            }
             InstanceBatch batch =
                 _batches[batchIndex];
             if (batch.Count == 0 || batch.Kind != stage) continue;
 
-            IGraphicsPipeline pipeline =
-                batch.Kind == InstanceBatchKind.Silhouette ? _silhouettePipeline! :
-                batch.Kind == InstanceBatchKind.Outline ? _outlinePipeline! :
-                batch.Kind == InstanceBatchKind.Decal ? _decalPipeline! :
-                shadow ? _shadowPipeline ?? throw new NotSupportedException("Object shadows were not configured at construction.") : batch.UsesRuntimeMaterial
-                    ? _texturedPipeline ??
-                      throw new InvalidOperationException(
-                          "The textured instance pipeline is unavailable.")
-                    : _pipeline;
-            if (!ReferenceEquals(boundPipeline, pipeline))
-            {
-                context.SetPipeline(pipeline);
-                context.SetVertexConstants(shadow ? constants[..16] :
-                    batch.Kind is InstanceBatchKind.Silhouette or InstanceBatchKind.Outline ? highlightConstants : constants);
-                boundPipeline = pipeline; pipelineBindings++;
-                if (pipeline.Description.MaterialTable) textureBindings++;
-            }
+            BindPipeline(PipelineOf(stage, shadow, batch.UsesRuntimeMaterial), shadow ? constants[..16] :
+                stage is InstanceBatchKind.Silhouette or InstanceBatchKind.Outline ? highlightConstants : constants);
 
             if (batch.UsesRuntimeMesh)
             {
@@ -153,7 +166,7 @@ public sealed partial class SimpleInstanceRenderer
             }
 
             context.SetVertexBuffer(
-                instanceBuffer,
+                instanceBuffer!,
                 InstanceStride,
                 checked(
                     batch.InstanceOffset *
@@ -182,9 +195,35 @@ public sealed partial class SimpleInstanceRenderer
             else if (!batch.UsesRuntimeMesh) fallback += batch.Count;
             else { meshes += batch.Count; if (batch.UsesRuntimeMaterial) textured += batch.Count; }
         }
-        LastDiagnostics = diagnostics with { DrawCalls = draws - highlightDraws, RuntimeMeshInstances = meshes, TexturedRuntimeMeshInstances = textured,
-            FallbackMeshInstances = fallback, HighlightInstances = copies, HighlightDrawCalls = highlightDraws };
+        LastDiagnostics = diagnostics with { DrawCalls = draws - highlightDraws - cardHighlights, RuntimeMeshInstances = meshes, TexturedRuntimeMeshInstances = textured,
+            FallbackMeshInstances = fallback, HighlightInstances = copies, HighlightDrawCalls = highlightDraws + cardHighlights };
+        if (_cardSelects)
+        {
+            int number = CardViewOf(view);
+            if (number == CardView.Main) _selector!.NoteMainDraws(context.FrameIndex, cardDraws, cardHighlights);
+            LastDiagnostics = AddCardCounts(LastDiagnostics, number);
+            WorkMetrics = WorkMetrics with { DrawnParts = Math.Min(maximumCasters, shadowSubmitted + _selector!.PartsIn(number)) };
+        }
+
+        void BindPipeline(IGraphicsPipeline pipeline, ReadOnlySpan<float> values)
+        {
+            if (ReferenceEquals(boundPipeline, pipeline)) return;
+            context.SetPipeline(pipeline);
+            context.SetVertexConstants(values);
+            boundPipeline = pipeline; pipelineBindings++;
+            if (pipeline.Description.MaterialTable) textureBindings++;
+        }
     }
+
+    private IGraphicsPipeline PipelineOf(InstanceBatchKind stage, bool shadow, bool textured) => stage switch
+    {
+        InstanceBatchKind.Silhouette => _silhouettePipeline!,
+        InstanceBatchKind.Outline => _outlinePipeline!,
+        InstanceBatchKind.Decal => _decalPipeline!,
+        _ when shadow => _shadowPipeline ?? throw new NotSupportedException("Object shadows were not configured at construction."),
+        _ when textured => _texturedPipeline ?? throw new InvalidOperationException("The textured instance pipeline is unavailable."),
+        _ => _pipeline
+    };
 
     private int CountInstances()
     {

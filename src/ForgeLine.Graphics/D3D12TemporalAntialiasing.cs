@@ -150,12 +150,10 @@ internal sealed partial class D3D12GraphicsDevice
 
     private void ReleaseTemporalViews()
     {
-        if (_motionDescriptor >= 0) _shaderResourceDescriptors.Release(_motionDescriptor);
-        _motionDescriptor = -1;
+        ReleaseTargetView(ref _motionDescriptor);
         for (int i = 0; i < 2; i++)
         {
-            if (_historyDescriptors[i] >= 0) _shaderResourceDescriptors.Release(_historyDescriptors[i]);
-            _historyDescriptors[i] = -1;
+            ReleaseTargetView(ref _historyDescriptors[i]);
             _historyTargets[i]?.Dispose();
             _historyTargets[i] = null;
         }

@@ -17,6 +17,15 @@ internal static class WorldTableShaders
     internal static IGraphicsComputePipeline CreateMotion(IGraphicsPipelineFactory graphics) =>
         graphics.CreateComputePipeline(new(Compile("WorldMotion.cs.hlsl")) { ConstantCount = 1, BufferCount = 3, WritableBufferCount = 1 });
 
+    internal const int SelectionSteps = 6;
+
+    /// <summary>The steps are described at the start of the shader.</summary>
+    internal static IGraphicsComputePipeline CreateSelection(IGraphicsPipelineFactory graphics, int step)
+    {
+        (int buffers, int writable) = step switch { 0 => (2, 1), 1 => (5, 3), 2 => (1, 1), 3 => (7, 3), 4 => (2, 3), _ => (7, 3) };
+        return graphics.CreateComputePipeline(new(Compile("WorldSelection.cs.hlsl", $"#define STEP {step}\n")) { BufferCount = buffers, WritableBufferCount = writable });
+    }
+
     private static GraphicsShaderBytecode Compile(string file, string defines = "") =>
         GraphicsShaders.Default.Compile(defines + PresentationShaders.Text(file), GraphicsShaderStage.Compute, "CSMain", file);
 }

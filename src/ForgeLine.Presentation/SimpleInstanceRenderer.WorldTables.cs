@@ -24,7 +24,7 @@ public sealed partial class SimpleInstanceRenderer
     internal bool? WritesFromTables { get; set; }
     internal WorldObjectTables Tables => _tables;
     /// <summary>Bytes of the tables and of everything the graphics card writes from them.</summary>
-    internal long TableGraphicsBytes => _tables.GraphicsBytes + (_tableViews?.GraphicsBytes ?? 0) + _arena.RetainedBytes;
+    internal long TableGraphicsBytes => _tables.GraphicsBytes + (_tableViews?.GraphicsBytes ?? 0) + (_cardObjects?.GraphicsBytes ?? 0) + (_selector?.GraphicsBytes ?? 0) + _arena.RetainedBytes;
 
     private bool UsesTables(IGraphicsCommandContext context) => _tableViews is not null && (WritesFromTables ?? context.MayUseEarlierFrames);
 
@@ -35,17 +35,20 @@ public sealed partial class SimpleInstanceRenderer
     {
         if (_tableSelection == Selections) return;
         _tableSelection = Selections;
-        if (_tables.Follow(_selectionInput.World))
-        {
-            _tableViews?.Reset();
-            _placesKept = _earlierPlacesKept = false;
-            Array.Clear(_shownParts);
-        }
+        FollowTables(_selectionInput.World);
         for (int i = 0; i < _activeBlocks; i++)
             foreach ((int root, int parts) in CollectionsMarshal.AsSpan(_blocks[i].Objects)) _tables.Reserve(root, parts);
         if (_parallel) _workers!.Run(_activeBlocks, _tableWork);
         else for (int i = 0; i < _activeBlocks; i++) _tableWork.Run(i, 0);
         for (int i = 0; i < _activeBlocks; i++) _tables.Send(CollectionsMarshal.AsSpan(_blocks[i].ChangedPlaces));
+    }
+
+    private void FollowTables(RenderWorld world)
+    {
+        if (!_tables.Follow(world)) return;
+        _tableViews?.Reset(); _selector?.Reset();
+        _placesKept = _earlierPlacesKept = _cardPlacesKept = false;
+        Array.Clear(_shownParts);
     }
 
     private sealed class TableWork(SimpleInstanceRenderer owner) : IBlockWork
@@ -101,6 +104,6 @@ public sealed partial class SimpleInstanceRenderer
 
     private void ReleaseTables()
     {
-        _tables.Dispose(); _tableViews?.Dispose(); _arena.Dispose();
+        _tables.Dispose(); _tableViews?.Dispose(); _cardObjects?.Dispose(); _selector?.Dispose(); _arena.Dispose();
     }
 }

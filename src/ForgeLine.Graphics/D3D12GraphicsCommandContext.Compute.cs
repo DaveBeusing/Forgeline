@@ -10,7 +10,7 @@ internal sealed partial class D3D12GraphicsCommandContext
     // Written by the graphics card and bound as vertices or, in the last entry, as indices.
     private D3D12GraphicsBuffer?[]? _writableInputs;
 
-    public bool MayUseEarlierFrames => !_owner.RecordsInput && !_owner.RecordsFrameEvidence;
+    public bool MayUseEarlierFrames => _owner.MayUseEarlierFrames;
 
     public void SetComputePipeline(IGraphicsComputePipeline pipeline)
     {

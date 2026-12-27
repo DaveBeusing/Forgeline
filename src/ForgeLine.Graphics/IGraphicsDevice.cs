@@ -22,6 +22,8 @@ public interface IGraphicsDevice : IGraphicsPipelineFactory, IDisposable
     bool SupportsPostProcessing => false;
     bool SupportsAtmosphere => false;
     bool SupportsDirectionalShadows => false;
+    /// <summary>What <see cref="IGraphicsCommandContext.MayUseEarlierFrames"/> will say in the next frame, as far as it is known.</summary>
+    bool MayUseEarlierFrames => false;
     bool ParticleDepthEnabled => false;
     GraphicsPostProcessingSettings PostProcessing => GraphicsPostProcessingSettings.Neutral;
     void ConfigurePostProcessing(GraphicsPostProcessingSettings settings)
