@@ -1,0 +1,61 @@
+using BenchmarkDotNet.Attributes;
+using ForgeLine.Graphics;
+using ForgeLine.Jobs;
+using ForgeLine.Presentation;
+
+namespace ForgeLine.Rendering.Benchmarks;
+
+/// <summary>What a frame with shadows costs the render thread, depending on the number of threads that prepare it.</summary>
+[MemoryDiagnoser]
+public class FrameWorkerBenchmarks : IDisposable
+{
+    private const int MaximumCasters = 8192, MaximumShadowDraws = 256;
+    private PresentationBenchmarks.NullGraphicsDevice _graphics = null!;
+    private WorkerTeam _team = null!;
+    private SimpleInstanceRenderer _renderer = null!;
+    private RenderWorld _world = null!;
+    private RtsCamera _camera = null!;
+    private GraphicsDirectionalShadowFrame _shadow;
+    private readonly PresentationBenchmarks.NullGraphicsCommandContext _context = new();
+    private int _frame;
+
+    [Params(10_000)]
+    public int Objects { get; set; }
+
+    [Params(1, 4, 8)]
+    public int Threads { get; set; }
+
+    [GlobalSetup]
+    public void Setup()
+    {
+        _graphics = new() { DirectionalShadows = new(DirectionalShadowQuality.High) };
+        _team = new(Threads - 1);
+        _renderer = new(_graphics, PresentationBenchmarks.LoadRuntimeAssets(), workers: _team);
+        _world = InstanceSubmissionScalingBenchmarks.CreateWorld(Objects, lowVisibility: false, mixed: true);
+        _camera = new(new() { InitialTarget = new(650, 0, 520), InitialDistance = 420, MaximumDistance = 1200 });
+        _shadow = DirectionalShadowProjection.Create(_camera.CaptureState(), SceneLightingSettings.Default, _graphics.DirectionalShadows);
+        for (int i = 0; i < 16; i++) Frame();
+        if (_renderer.LastDiagnostics.VisibleInstances != Objects) throw new InvalidOperationException("The camera must see every object.");
+    }
+
+    [Benchmark]
+    public int Frame()
+    {
+        float alpha = (_frame++ & 7) / 8f;
+        _renderer.Prepare(_camera, _world, new(_context.Width, _context.Height, alpha, _shadow, MaximumCasters, alpha));
+        _renderer.RenderShadow(_context, _camera, _world, alpha, _shadow, MaximumCasters, MaximumShadowDraws, alpha);
+        _renderer.Render(_context, _camera, _world, alpha, alpha);
+        _renderer.Submit();
+        _renderer.Retire();
+        return _renderer.LastDiagnostics.VisibleInstances;
+    }
+
+    [GlobalCleanup]
+    public void Dispose()
+    {
+        _renderer?.Dispose();
+        _team?.Dispose();
+        _graphics?.Dispose();
+        GC.SuppressFinalize(this);
+    }
+}

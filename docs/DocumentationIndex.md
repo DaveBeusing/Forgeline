@@ -499,6 +499,7 @@ This catalog links **all 411 Markdown documents** in the repository. Choose a to
 | [Explicit cover and visual occlusion](adr/ExplicitCoverAndVisualOcclusion.md) | Decision | `docs/adr/ExplicitCoverAndVisualOcclusion.md` |
 | [Explicit engagement policies and saved control groups](adr/ExplicitEngagementPoliciesAndSavedControlGroups.md) | Decision | `docs/adr/ExplicitEngagementPoliciesAndSavedControlGroups.md` |
 | [Explicit Frame Passes and Scene Composition](adr/ExplicitFramePassesAndSceneComposition.md) | Decision | `docs/adr/ExplicitFramePassesAndSceneComposition.md` |
+| [Frames prepared by several threads](adr/FramesPreparedBySeveralThreads.md) | Decision | `docs/adr/FramesPreparedBySeveralThreads.md` |
 | [GPU Resource Retirement and Fault Shutdown](adr/GpuResourceRetirementAndFaultShutdown.md) | Decision | `docs/adr/GpuResourceRetirementAndFaultShutdown.md` |
 | [GPU Terrain Sampling and Bounded Splatting](adr/GpuTerrainSamplingAndBoundedSplatting.md) | Decision | `docs/adr/GpuTerrainSamplingAndBoundedSplatting.md` |
 | [Match runtime and scenario composition](adr/MatchRuntimeAndScenarioComposition.md) | Decision | `docs/adr/MatchRuntimeAndScenarioComposition.md` |
