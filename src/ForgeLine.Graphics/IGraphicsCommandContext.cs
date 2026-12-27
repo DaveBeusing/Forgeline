@@ -11,7 +11,9 @@ public interface IGraphicsCommandContext
 
     int FrameIndex { get; }
 
-    void BeginDirectionalShadowPass(GraphicsDirectionalShadowFrame frame) => throw new NotSupportedException();
+    // Starts with the first shadow view selected.
+    void BeginDirectionalShadowPass(GraphicsShadowCascades cascades) => throw new NotSupportedException();
+    void SelectShadowCascade(int cascade) => throw new NotSupportedException();
     void EndDirectionalShadowPass() => throw new NotSupportedException();
     // Follows the shadow pass and precedes all world draws. Without a call the frame has no local lights.
     void SetLocalLights(GraphicsLocalLightFrame frame) => throw new NotSupportedException();

@@ -19,7 +19,7 @@ public sealed class CompositionProductNativeTests
             new() { ForceSoftwareAdapter = true, EnableVSync = false, EnableDebugLayer = false });
         graphics.ConfigureSceneOutput(new(true, 1, false, scale));
         var compiler = new DxcShaderCompiler();
-        var worldVertex = compiler.Compile(CompositionShaderNativeTests.ProbeVertex.Replace(".5,1", ".2,1", StringComparison.Ordinal),
+        var worldVertex = compiler.Compile(CompositionShaderNativeTests.ProbeVertex.Replace(".5,1", ".8,1", StringComparison.Ordinal),
             GraphicsShaderStage.Vertex, "VSMain", "SentinelWorldVertex.hlsl");
         var overlayVertex = compiler.Compile(CompositionShaderNativeTests.ProbeVertex,
             GraphicsShaderStage.Vertex, "VSMain", "SentinelOverlayVertex.hlsl");
@@ -137,7 +137,7 @@ public sealed class CompositionProductNativeTests
                 bool nearSurface=int(position.x)==int(position.y);
                 Result result;
                 result.Color=float4(nearSurface ? float3(1,0,0) : float3(0,0,1),1);
-                result.DepthValue=nearSurface ? .2 : .8;
+                result.DepthValue=nearSurface ? .8 : .2;
                 return result;
             }
             """, GraphicsShaderStage.Pixel, "PSMain", "ThinSurfacePixel.hlsl");

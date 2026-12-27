@@ -752,7 +752,7 @@ public sealed class PostFrameCommandTapeTests
         tape.NativeReturned(token, PostFrameTapeBinding.VertexBuffer, 0, vb, 0, 128, 48);
         uint arena = BindArena(tape, token, 0, 0, 1, 256);
         tape.OwnerPostcondition(token, PostFrameTapeOwnerPostcondition.ShadowReceiverImplicit, PostFrameTapeBinding.RootParameter, 14, arena, 0, 256, 1, 0);
-        uint[] shadowWords = new uint[24];
+        uint[] shadowWords = new uint[40];
         tape.RootWords(token, 14, shadowWords, true, 0, 1, 0, arena, PostFrameTapeOwnerPostcondition.ShadowReceiverImplicit);
         uint heap = tape.ObserveIdentity(token, new object(), null, PostFrameTapeIdentityKind.DescriptorHeap, 1, 0, 0, 0, 0, 0);
         tape.NativeReturned(token, PostFrameTapeBinding.DescriptorHeap, 0, heap);

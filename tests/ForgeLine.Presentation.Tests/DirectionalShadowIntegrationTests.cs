@@ -30,7 +30,7 @@ public sealed class DirectionalShadowIntegrationTests
         var world = new RenderWorld();
         Assert.True(world.Update(snapshots));
         using var objects = new SimpleInstanceRenderer(graphics);
-        var frame = DirectionalShadowProjection.Create(camera.CaptureState(), SceneLightingSettings.Default, graphics.DirectionalShadows);
+        var frame = DirectionalShadowProjection.Create(camera.CaptureState(), SceneLightingSettings.Default, graphics.DirectionalShadows)[0];
         graphics.RenderFrame(GraphicsColor.ForgeLineClear, context =>
         {
             context.BeginDirectionalShadowPass(frame);
@@ -42,6 +42,59 @@ public sealed class DirectionalShadowIntegrationTests
         Assert.Equal(1024, graphics.Diagnostics.DirectionalShadows!.Value.SubmittedCasters);
         Assert.Equal(1, graphics.Diagnostics.DirectionalShadows.Value.DrawCalls);
         Assert.Equal(10_000, world.InstanceCount);
+    }
+
+    [Theory]
+    [InlineData(DirectionalShadowQuality.Medium)]
+    [InlineData(DirectionalShadowQuality.High)]
+    public void LeavingOutObjectsThatAnEarlierViewShowsDoesNotChangeThePicture(DirectionalShadowQuality quality)
+    {
+        using var platform = new WindowsPlatform();
+        using IWindow window = platform.CreateWindow(new WindowConfiguration("FORGELINE Shadow View Test", 320, 240));
+        using IGraphicsDevice graphics = GraphicsDeviceFactory.CreateForWindow(window, new GraphicsConfiguration
+        { EnableDebugLayer = false, EnableVSync = false, ForceSoftwareAdapter = true });
+        graphics.ConfigureDirectionalShadows(new(quality));
+        var camera = new RtsCamera(new() { InitialDistance = 120, InitialYawRadians = 0.5f });
+        var instances = new RenderInstance[400];
+        for (int i = 0; i < instances.Length; i++) instances[i] = new(new EntityId((uint)i + 1, 1),
+            new(new Vector3(i % 20 * 16 - 160, 4, i / 20 * 16 - 160), Quaternion.Identity, new Vector3(5)), new(1),
+            RenderMaterialHandle.Default, RenderVisibilityMask.World);
+        var snapshots = new PresentationSnapshotBuffer();
+        snapshots.Publish(new PresentationSnapshot(new SimulationTick(1), TimeSpan.FromMilliseconds(50), instances.Length, instances));
+        var world = new RenderWorld();
+        Assert.True(world.Update(snapshots));
+        using var terrain = new TerrainRenderer(graphics, DevelopmentTerrainFactory.CreateRepresentativeWorld(chunkRadius: 1)) { DebugChunksEnabled = false };
+        using var objects = new SimpleInstanceRenderer(graphics);
+        GraphicsShadowCascades shadow = DirectionalShadowProjection.Create(camera, 320, 240, SceneLightingSettings.Default, graphics.DirectionalShadows);
+
+        byte[] separate = Capture(false);
+        int separateCasters = graphics.Diagnostics.DirectionalShadows!.Value.SubmittedCasters;
+        byte[] prepared = Capture(true);
+        Assert.Equal(separate, prepared);
+        Assert.InRange(graphics.Diagnostics.DirectionalShadows!.Value.SubmittedCasters, instances.Length / 4, separateCasters - 20);
+
+        byte[] Capture(bool prepare)
+        {
+            if (prepare) objects.Prepare(camera, world, new(320, 240, 1, shadow));
+            byte[] picture = graphics.CaptureFrame(GraphicsColor.ForgeLineClear, context =>
+            {
+                context.BeginDirectionalShadowPass(shadow);
+                Assert.Throws<ArgumentOutOfRangeException>(() => context.SelectShadowCascade(shadow.Count));
+                for (int view = 0; view < shadow.Count; view++)
+                {
+                    if (view > 0) context.SelectShadowCascade(view);
+                    terrain.RenderShadow(context, shadow[view], 128);
+                    objects.RenderShadow(context, camera, world, 1, shadow[view], 4096, 128);
+                }
+                context.EndDirectionalShadowPass();
+                Assert.Throws<InvalidOperationException>(() => context.SelectShadowCascade(1));
+                terrain.Render(context, camera);
+                objects.Render(context, camera, world, 1);
+                context.BeginPass(GraphicsFramePass.Overlay);
+            });
+            graphics.WaitForIdle();
+            return picture;
+        }
     }
 
     [Fact]
@@ -63,7 +116,7 @@ public sealed class DirectionalShadowIntegrationTests
         var world = new RenderWorld();
         Assert.True(world.Update(snapshots));
         using var objects = new SimpleInstanceRenderer(graphics);
-        var frame = DirectionalShadowProjection.Create(camera.CaptureState(), SceneLightingSettings.Default, graphics.DirectionalShadows);
+        var frame = DirectionalShadowProjection.Create(camera.CaptureState(), SceneLightingSettings.Default, graphics.DirectionalShadows)[0];
         graphics.RenderFrame(GraphicsColor.ForgeLineClear, context =>
         {
             context.BeginDirectionalShadowPass(frame);
@@ -110,14 +163,13 @@ public sealed class DirectionalShadowIntegrationTests
         {
             Assert.Equal(shadowed, Capture(true, false, captureShadowDepth: true));
             Assert.Equal(1024 * 1024 * sizeof(float), graphics.CaptureShadowDepth.Length);
-            bool blocker = false, clear = false;
+            // The view fits the visible ground so closely that terrain fills all of it.
+            float nearest = 1, farthest = 0;
             foreach (float depthValue in System.Runtime.InteropServices.MemoryMarshal.Cast<byte, float>(graphics.CaptureShadowDepth.Span))
             {
-                blocker |= depthValue > 0 && depthValue < 1;
-                clear |= depthValue == 1;
-                if (blocker && clear) break;
+                nearest = MathF.Min(nearest, depthValue); farthest = MathF.Max(farthest, depthValue);
             }
-            Assert.True(blocker && clear);
+            Assert.True(nearest > 0 && nearest < farthest);
             byte[] withoutContact = Capture(true, false, 0);
             Assert.True(graphics.CaptureShadowDepth.IsEmpty);
             Assert.True(shadowed.Where((value, index) => value != withoutContact[index]).Any());
@@ -162,7 +214,7 @@ public sealed class DirectionalShadowIntegrationTests
             {
                 if (enabled)
                 {
-                    var frame = DirectionalShadowProjection.Create(camera.CaptureState(), SceneLightingSettings.Default, graphics.DirectionalShadows)
+                    var frame = DirectionalShadowProjection.Create(camera.CaptureState(), SceneLightingSettings.Default, graphics.DirectionalShadows)[0]
                         with { ContactStrength = contactStrength };
                     context.BeginDirectionalShadowPass(frame);
                     int draws = renderer.RenderShadow(context, frame, 128);

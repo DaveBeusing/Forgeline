@@ -122,7 +122,7 @@ public sealed class PostFrameCommandTapeNativeTests
             var compiler = new DxcShaderCompiler();
             var vertex = compiler.Compile("cbuffer C:register(b0){float Z;} float4 VSMain(float3 p:POSITION):SV_Position{return float4(p.xy,Z,1);}",
                 GraphicsShaderStage.Vertex, "VSMain", "SoftwarePostFrameReceiverVertex.hlsl");
-            var pixel = compiler.Compile("Texture2D Color:register(t0); Texture2D<float> Shadow:register(t15); cbuffer S:register(b1){float4x4 P;float4 CenterRadius;float4 ShadowData;} float4 PSMain(float4 p:SV_Position):SV_Target {return float4(Color.Load(int3(0,0,0)).rgb*Shadow.Load(int3(0,0,0))*ShadowData.y,1);}",
+            var pixel = compiler.Compile("Texture2D Color:register(t0); Texture2D<float> Shadow:register(t15); cbuffer S:register(b1){float4x4 P;float4 Views[4];float4 Parameters;} float4 PSMain(float4 p:SV_Position):SV_Target {return float4(Color.Load(int3(0,0,0)).rgb*Shadow.Load(int3(0,0,0))*Parameters.w,1);}",
                 GraphicsShaderStage.Pixel, "PSMain", "SoftwarePostFrameReceiverPixel.hlsl");
             Receiver = Own(Device.CreateGraphicsPipeline(new(vertex, pixel)
             {
@@ -147,13 +147,13 @@ public sealed class PostFrameCommandTapeNativeTests
                 duringRecording?.Invoke();
                 if (Device.DirectionalShadows.Enabled)
                 {
-                    context.BeginDirectionalShadowPass(new(Matrix4x4.Identity, Vector3.Zero, 1, 1));
+                    context.BeginDirectionalShadowPass(new GraphicsDirectionalShadowFrame(Matrix4x4.Identity, Vector3.Zero, 1, 1));
                     context.EndDirectionalShadowPass();
                 }
                 if (draw)
                 {
                     context.SetPipeline(receiver ? Receiver! : World);
-                    context.SetVertexConstants([.75f]);
+                    context.SetVertexConstants([.25f]);
                     if (receiver)
                     {
                         context.SetVertexBuffer(Vertices!, 12); context.SetIndexBuffer(Indices!, GraphicsIndexFormat.SixteenBit);
@@ -167,7 +167,7 @@ public sealed class PostFrameCommandTapeNativeTests
                 if (draw && !receiver)
                 {
                     context.SetScissor(0, 0, context.Width / 2, context.Height);
-                    context.SetPipeline(Overlay); context.SetVertexConstants([.25f]); context.Draw(3);
+                    context.SetPipeline(Overlay); context.SetVertexConstants([.75f]); context.Draw(3);
                 }
             });
             Assert.True(slot >= 0); Assert.Equal(width * height * 4, pixels.Length);
@@ -293,7 +293,7 @@ public sealed class PostFrameCommandTapeNativeTests
         int left = ((capture.OutputHeight / 2) * capture.OutputWidth + capture.OutputWidth / 4) * 4;
         int right = ((capture.OutputHeight / 2) * capture.OutputWidth + capture.OutputWidth * 3 / 4) * 4;
         // Scaled composition writes sampled World depth through SV_Depth before the left overlay.
-        Assert.Equal(.25f, BitConverter.ToSingle(finalDepth, left)); Assert.Equal(.75f, BitConverter.ToSingle(finalDepth, right));
+        Assert.Equal(.75f, BitConverter.ToSingle(finalDepth, left)); Assert.Equal(.25f, BitConverter.ToSingle(finalDepth, right));
         Assert.Equal(new byte[] { 0, 255, 0, 255 }, capture.Pixels.AsSpan(left, 4).ToArray());
         Assert.Equal(new byte[] { 255, 0, 0, 255 }, capture.Pixels.AsSpan(right, 4).ToArray());
         Assert.Equal(scale == 1, result.OriginalFrameReceipt.WorldDepthAliasesRetainedFinalDepth);
@@ -355,14 +355,14 @@ public sealed class PostFrameCommandTapeNativeTests
                 Assert.Equal((ushort)0x3c00, BitConverter.ToUInt16(linear, center + 6));
                 var retainedDepth = Attachment(result, "retained-final-depth");
                 int depthCenter = ((retainedDepth.Description.Attachment!.Height / 2) * retainedDepth.Description.Attachment.Width + retainedDepth.Description.Attachment.Width / 2) * 4;
-                Assert.Equal(.75f, BitConverter.ToSingle(retainedDepth.CanonicalBytes.Single(), depthCenter));
+                Assert.Equal(.25f, BitConverter.ToSingle(retainedDepth.CanonicalBytes.Single(), depthCenter));
                 if (mode == GraphicsPostFrameSnapshotModes.OpaqueStateAndRetainedAttachments)
                 {
                     var witness = Assert.IsType<PostFrameTapeWire>(result.OpaqueWitness); Assert.True(witness.Complete);
                     Assert.True(Assert.Single(witness.Events, x => x.Draw is not null).Draw!.Indexed);
                     Assert.Contains(witness.Creations, x => x.CreationRole == PostFrameTapeCreationRole.DirectionalShadowReceiver);
                     Assert.Contains(witness.Events, x => x.RootWords is { Buffered: true, Parameter: 0, SourceOffset: 256 } words && words.ArenaSlot == capture.Slot && words.ArenaIdentity > 0);
-                    Assert.Contains(witness.Events, x => x.RootWords is { Buffered: true, WordCount: 24, SourceOffset: 0, OwnerSource: PostFrameTapeOwnerPostcondition.ShadowReceiverImplicit });
+                    Assert.Contains(witness.Events, x => x.RootWords is { Buffered: true, WordCount: 40, SourceOffset: 0, OwnerSource: PostFrameTapeOwnerPostcondition.ShadowReceiverImplicit });
                     Assert.All(result.Resources.Where(x => x.Description.Kind is "buffer" or "texture"), x => Assert.NotNull(x.Description.CausalIdentityId));
                 }
                 fixture.RetainFunctionalEvidence(capture, result); GraphicsPostFrameSnapshots.CompleteExport(fixture.Device, receipt, result);

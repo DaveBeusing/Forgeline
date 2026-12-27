@@ -6,7 +6,7 @@ The [serial rendering integration report](rendering/performance-integration/Qual
 
 The explicit [graphics reference performance lane](GraphicsReferencePerformance.md) records renderer-cold/warm camera runs, allocations, resource observations and fence-qualified pass distributions. Graphics diagnostics expose the direct-queue timestamp frequency; the client collector owns benchmark evidence without changing simulation authority or normal frame recording.
 
-Terrain surface refinement retains the existing four-layer/thirteen-texture pipeline, thirteen-sample ceiling, 64-DWORD direct root signature and 18-DWORD buffered shadow receiver. Pixel-footprint-filtered color/normal detail and Rock-only slope-adaptive coordinates share existing textures and passes. Construction-time settings validate before native allocation; no new GPU target or descriptor class is introduced. Vegetation uses copied, viewer-authorized instance transforms with the same phase in World and SunShadowDepth. Authoring ranges, culling/LOD policy and qualified viewpoints are described in [World Asset Presentation](WorldAssetPresentation.md); the architectural choice is recorded in [Bounded Terrain Surface Refinement](adr/BoundedTerrainSurfaceRefinement.md).
+Terrain surface refinement retains the existing four-layer/thirteen-texture pipeline, thirteen-sample ceiling, 64-DWORD direct root signature and 40-DWORD buffered shadow receiver. Pixel-footprint-filtered color/normal detail and Rock-only slope-adaptive coordinates share existing textures and passes. Construction-time settings validate before native allocation; no new GPU target or descriptor class is introduced. Vegetation uses copied, viewer-authorized instance transforms with the same phase in World and SunShadowDepth. Authoring ranges, culling/LOD policy and qualified viewpoints are described in [World Asset Presentation](WorldAssetPresentation.md); the architectural choice is recorded in [Bounded Terrain Surface Refinement](adr/BoundedTerrainSurfaceRefinement.md).
 
 The optional [render-owner telemetry](rendering/render-engine-upgrade/Telemetry.md) is an owner-thread observation interface alongside the existing graphics contract. New explicit native records retain raw begin/end ticks, queue fences and device/resource generations; default `GraphicsDiagnostics` layouts remain unchanged. Logical live/retiring bytes, staging, descriptors and pending uploads are distinct from DXGI usage and physical allocation, which remains unavailable.
 
@@ -34,6 +34,7 @@ The optional [render-owner telemetry](rendering/render-engine-upgrade/Telemetry.
 - [Player interaction overlays](#player-interaction-overlays)
 - [Explicit passes and optional linear scene output](#explicit-passes-and-optional-linear-scene-output)
 - [Directional shadows and contact occlusion](#directional-shadows-and-contact-occlusion)
+- [Direction of scene depth](#direction-of-scene-depth)
 - [Atmospheric fog and scene depth](#atmospheric-fog-and-scene-depth)
 - [Depth-aware GPU particles](#depth-aware-gpu-particles)
 - [Final image and quality profiles](#final-image-and-quality-profiles)
@@ -275,7 +276,7 @@ The context changes resource states and waits for earlier writes by itself, righ
 
 Recorded frame evidence knows only direct draws. A frame that is recorded as evidence rejects compute work and indirect draws.
 
-`DepthPyramid` is the first user. It fills the mips of a depth picture with the farthest depth of each area. Nothing in the game calls it yet.
+`DepthPyramid` is the first user. It fills the mips of a depth picture with the farthest depth of each area, which is the smallest one in [scene depth](#direction-of-scene-depth). Nothing in the game calls it yet.
 
 The reasons are in [the decision record](adr/ComputeWorkAndMinimumGraphicsHardware.md).
 
@@ -420,7 +421,7 @@ Graphics pipelines expose opt-in non-premultiplied alpha blending; opaque render
 
 The client resolves persisted Low/Medium/High/Ultra quality and nullable feature overrides before world renderer construction. `FORGELINE_RENDER_QUALITY` overrides that profile for qualification; the legacy `FORGELINE_LINEAR_SCENE_OUTPUT=1` can still explicitly request composition, while 0 does not override the selected quality profile. Requested and actual quality plus any capability/budget fallback are published. Native allocation/removal failures retain the actionable session-fault path. See [graphics settings](GraphicsQualitySettings.md) for safe caps, display confirmation and application boundaries.
 
-The scene target uses R16G16B16A16_FLOAT. There is one target and one SRV for all frames, because one queue runs the frames one after another and every frame leaves the target readable for shaders. Only memory that the processor writes or reads exists once per frame. Resize recreates the target only after all frames retire. Minimize/occlusion retain the existing no-submission behavior; device loss and shutdown retain the existing ownership policy. Pipeline target formats are checked against the active pass. Only opaque world pipelines are supported in the scene target. Clear/terrain debug pixels carry an output-space alpha tag, which composition preserves. Details and future-effect constraints: [Explicit Frame Passes and Scene Composition](adr/ExplicitFramePassesAndSceneComposition.md).
+The scene target uses R16G16B16A16_FLOAT. There is one target and one SRV for all frames, because one queue runs the frames one after another. Only memory that the processor writes or reads exists once per frame. Resize recreates the target only after all frames retire. Minimize/occlusion retain the existing no-submission behavior; device loss and shutdown retain the existing ownership policy. Pipeline target formats are checked against the active pass. Only opaque world pipelines are supported in the scene target. Clear/terrain debug pixels carry an output-space alpha tag, which composition preserves. Details and future-effect constraints: [Explicit Frame Passes and Scene Composition](adr/ExplicitFramePassesAndSceneComposition.md).
 
 `GraphicsDiagnostics.Frame` and client qualification `metrics.FramePasses` expose the target plan with size, count and memory of `Output`, `Depth`, `OverlayDepth`, `Scene` and `Shadow`, CPU submission identity, completed GPU fence, World/composition/Overlay timings and absent-feature reasons. CPU measurements cover command recording, with clear/setup included in World; they exclude allocator waits and Present. GPU measurements are delayed until fence completion and partition the measured frame. Old-size/configuration measurements are cleared. Target bytes are logical texel payload, not total driver VRAM. At three buffers, scene payload is 21.1 MiB at 1280×720, 47.5 MiB at 1920×1080 and 189.8 MiB at 3840×2160. Direct output adds zero scene bytes and zero composition draws.
 
@@ -444,24 +445,42 @@ Observed on NVIDIA RTX PRO 5000 Blackwell Generation Laptop GPU, driver 32.0.15.
 
 CPU figures include frame reuse/Present overhead in the benchmark's outer frame call and differ from pass-recording diagnostics. Sequential samples remain sensitive to clocks, scheduling and warmup; no CPU improvement or portable GPU threshold is claimed. This fixture excludes gameplay, objects and HUD. WARP establishes functional correctness only. Sustained full-client throughput, physical-monitor readability, extended resize/occlusion soak and real device removal remain separate acceptance work.
 
+### How passes are ordered
+
+`GameFrame` declares the passes of the game with the targets they read and write. `FrameGraph` checks the declaration and derives the order from it. The device builds a new graph only when settings or size change.
+
+When a pass starts, the device changes the state of its targets, sets its timestamp and gives it a name for graphics debuggers. To add a pass:
+
+1. Declare it in `GameFrame` with `Reads`, `Writes` (new content) or `Changes` (draws on top).
+2. Call `EnterFramePass` before its first command. Do not write barriers.
+3. Clear a target in the pass that writes it first. Its memory may have belonged to another target.
+
+Wrong declarations stop with a message that names the pass and the target, for example when a pass reads a target that no pass writes. A frame may leave out passes, but it cannot go back.
+
+The log line `[graphics:targets]` shows how much memory the targets take, how much they would take without sharing, and which kind of barriers is in use. `GraphicsConfiguration.ShareTargetMemory` and `AllowEnhancedBarriers` turn both off when you look for an error. The reasons are in [the decision record](adr/FrameGraph.md).
+
 ## Directional shadows and contact occlusion
 
 Set `FORGELINE_SHADOW_QUALITY=Low`, `Medium` or `High` before starting the client. Omit it or use `Disabled` for the default path with no shadow allocation or extra depth draws. Unknown profiles fail explicitly. Shadows work with direct output and optional linear scene composition; UI/debug overlays remain outside lighting. Profiles are composed before renderer construction; runtime profile changes require rebuilding the renderers.
 
-| Profile | Map resolution | Radius (m) | Maximum caster submissions | Maximum depth draws | Depth payload |
-| --- | --- | --- | --- | --- | --- |
-| Disabled | 0 | 0 | 0 | 0 | 0 |
-| Low | 1024² | 180 | 1024 | 256 | 4 MiB |
-| Medium | 2048² | 450 | 4096 | 256 | 16 MiB |
-| High | 4096² | 750 | 8192 | 256 | 64 MiB |
+| Profile | Views | Texels per view | Largest view | Depth comparisons | Casters per view | Draws per view | Depth payload |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Disabled | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Low | 1 | 1024² | 400 m | 4 | 1024 | 256 | 4 MiB |
+| Medium | 3 | 2048² | 4,800 m | 16 | 4096 | 256 | 48 MiB |
+| High | 4 | 2048² | 4,800 m | 16 | 8192 | 256 | 64 MiB |
 
-Each enabled profile uses one stable camera-relative orthographic map, the measured alternative to cascades. Coverage remains fixed as zoom changes, X/Y placement snaps to whole light-space texels, and receivers fade near the map/radius boundary. Strategic zoom therefore has deliberately limited shadow distance. Terrain uses at most 128 depth draws; objects consume the remaining budgets. VFX and hidden entities do not cast. Caster order follows the immutable authorized snapshot; dense scenes can omit later casters when capped.
+The views follow the ground that the camera sees, from the bottom of the picture to the top. They lie side by side in one map. Each view moves in whole texels and changes its size in fixed steps, so shadow edges stand still while the camera moves. Near its border, a view blends into the next one, and the last one fades out. Low has a small largest view, so its shadows end earlier when the camera is far away.
 
-The graphics device owns one R32 typeless target with a D32 depth view, an R32 shader-resource view and one SRV. All frames share it, like the scene target. Configure/disable, suspension, resize and fatal device-loss ownership follow the established frame contract. The fixed-resolution target survives window resize. Buffered per-draw constants keep terrain within the root-signature budget; the fixed arena adds 3 MiB at three buffers, independently from depth texel payload. Neither figure is total driver VRAM.
+Terrain uses at most 128 draws per view, and objects use the rest. VFX and hidden entities do not cast. Objects and terrain that an earlier view shows completely are left out of later views, and so are objects smaller than 1.5 texels. If a limit is reached, the largest objects on screen are drawn first. The reasons are in [the decision record](adr/ShadowViewsAlongTheVisibleGround.md).
 
-Four bilinearly weighted depth comparisons implement PCF; receiver-plane correction and bounded bias address sloped receivers. Shadows attenuate direct light only. Local contact occlusion uses actual depth-blocker separation, fades to zero within 1.5 metres and affects ambient by at most 15% (12% default). It is separate from material AO and is not SSAO/GTAO. Hemisphere ambient, emissive, exposure and output transfer remain intact. See [Directional Shadow Depth and Contact Occlusion](adr/DirectionalShadowDepthAndContactOcclusion.md).
+The graphics device owns one R32 typeless target with a D32 depth view, an R32 shader-resource view and one SRV. All frames share it, like the scene target. Configure/disable, suspension, resize and fatal device-loss ownership follow the established frame contract. Its resolution does not depend on the window, but it lies in the same heap as the other targets and is created again with them. Buffered per-draw constants keep terrain within the root-signature budget; the fixed arena adds 3 MiB at three buffers, independently from depth texel payload. Neither figure is total driver VRAM.
 
-`GraphicsDiagnostics.DirectionalShadows` and client qualification `metrics.directionalShadows` report profile, resolution, one-map count, target bytes, descriptors, successful CPU submission identity, draw/caster counts, CPU recording cost and completed-fence GPU shadow time. `Frame.Plan.Shadow` includes the target/lifetime contract. World pass timings exclude the depth pass; total GPU frame timing includes it. Asset texture residency excludes render targets, which are reported separately. Visual qualification retains the existing terrain/material budgets and adds only the explicit shadow draw/descriptor counts.
+Low weights four depth comparisons bilinearly, and Medium and High weight 16 with a soft tent; receiver-plane correction and bounded bias address sloped receivers. Shadows attenuate direct light only. Local contact occlusion uses actual depth-blocker separation, fades to zero within 1.5 metres and affects ambient by at most 15% (12% default). It is separate from material AO and is not SSAO/GTAO. Hemisphere ambient, emissive, exposure and output transfer remain intact. See [Directional Shadow Depth and Contact Occlusion](adr/DirectionalShadowDepthAndContactOcclusion.md).
+
+`GraphicsDiagnostics.DirectionalShadows` and client qualification `metrics.directionalShadows` report profile, texels per view, number of views, target bytes, descriptors, successful CPU submission identity, draw/caster counts, CPU recording cost and completed-fence GPU shadow time. `Frame.Plan.Shadow` includes the target/lifetime contract. World pass timings exclude the depth pass; total GPU frame timing includes it. Asset texture residency excludes render targets, which are reported separately. Visual qualification retains the existing terrain/material budgets and adds only the explicit shadow draw/descriptor counts.
+
+The timings below were measured with the earlier single map. [Visual budgets](VisualBudgets.md) has the current cost in the reference battle.
 
 Hardware qualification command:
 
@@ -498,6 +517,12 @@ Fires, shots, explosions, welding, running smelters and building lamps light the
 
 [Comparison](evidence/local-lights/explosions.jpg): lights off, lights on, and lights on in a trial night. GPU time on the reference machine has not been measured.
 
+## Direction of scene depth
+
+Scene depth is one at the near plane and zero far away. This keeps surfaces that are centimeters apart separate at every camera distance. `GraphicsDepth.CreatePerspectiveFieldOfView` makes the projection, `GraphicsDepth.Background` is the value of an empty pixel, and shaders include `Depth.hlsli` for `ViewDistance` and `ShowsNothing`. A pipeline with `DepthEnabled` shows the nearest surface without naming a comparison. Shadow maps use the usual direction, from zero to one.
+
+The reasons are in [the decision record](adr/ReversedDepth.md).
+
 ## Atmospheric fog and scene depth
 
 Atmospheric fog is optional visual state, separate from tactical fog of war. Set `FORGELINE_ATMOSPHERE_QUALITY=Distance` or `Height`, or persist `sceneAtmosphere` in the client settings file. `Disabled` is the default. Invalid profiles/ranges fail explicitly; older files retain disabled defaults. An enabled profile selects the existing linear scene output automatically. Disable atmosphere before disabling that output through the graphics API.
@@ -512,7 +537,7 @@ The persisted controls are `quality`, `colorRed/Green/Blue` (linear RGB, 0–4),
 
 A pixel-center depth read reconstructs world position using the copied inverse view-projection. Height fog uses a bounded analytic segment average with a stable near-horizontal limit; deduction of start distance uses that mean density. Density is compensated toward a 420 m RTS reference using a clamped 0.35–2 multiplier. The opacity ceiling retains at least 35% of surface contribution. Fog color is mixed into linear lighting before the one existing exposure/ACES/sRGB transform. There is no temporal history, blur, neighborhood sampling or volumetric lighting.
 
-The graphics-owned depth buffer uses typeless R32 storage with D32 write and R32 sample views when enabled. The surface-owned depth payload is reused; ordered queue barriers unbind the DSV for composition, sample, return to depth-write state and restore it before overlays. Resolution changes retire/recreate the descriptor with the existing idle/fault policy. Clear-depth pixels, output-space clear/debug colors and a missing camera bypass fog. Missing camera data produces an explicit diagnostic reason; incomplete frame recording never publishes an applied submission.
+The graphics-owned depth buffer uses typeless R32 storage with D32 write and R32 sample views when enabled. The surface-owned depth payload is reused; the composition only reads it, and the overlay gets it back for writing. Resolution changes retire/recreate the descriptor with the existing idle/fault policy. Clear-depth pixels, output-space clear/debug colors and a missing camera bypass fog. Missing camera data produces an explicit diagnostic reason; incomplete frame recording never publishes an applied submission.
 
 Enabling fog from direct output still requires the FP16 scene target: 7.0 MiB at 1280×720, 11.0 MiB at 1600×900 or 84.4 MiB at 5120×2160. There is no additional fog target beyond it. `GraphicsDiagnostics.Atmosphere` and client `metrics.atmosphere` distinguish zero additional depth-target bytes, required scene payload, one depth descriptor, effective density, successful CPU submission identity and completed-fence composition GPU time. The latter includes output transfer and fog; it is not a separate arithmetic-only fog timer. `Frame.Plan.DepthShaderReadable` declares the scene-depth contract.
 

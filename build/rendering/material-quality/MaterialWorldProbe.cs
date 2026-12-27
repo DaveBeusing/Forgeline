@@ -43,7 +43,7 @@ foreach(var zoom in new[] {RtsReferenceZoom.NormalGameplay})
         textureDetail:profile.Textures,residency:new(true,128)) {DebugChunksEnabled=false})
     using(var meshes=new SimpleInstanceRenderer(graphics,catalog,lodDiameterScale:profile.LodDiameterScale,textureDetail:profile.Textures))
     {
-        GraphicsDirectionalShadowFrame? shadow=null;
+        GraphicsShadowCascades? shadow=null;
         void Prepare()
         {
             shadow=profile.Shadows.Enabled ? DirectionalShadowProjection.Create(camera.CaptureState(),SceneLightingSettings.Default,profile.Shadows):null;
@@ -54,10 +54,15 @@ foreach(var zoom in new[] {RtsReferenceZoom.NormalGameplay})
         {
             Prepare();
             graphics.RenderFrame(GraphicsColor.ForgeLineClear,c=> {
-                if(shadow is {} frame)
+                if(shadow is {} views)
                 {
-                    c.BeginDirectionalShadowPass(frame);int draws=ground.RenderShadow(c,frame,128);
-                    meshes.RenderShadow(c,camera,world,1,frame,profile.Shadows.MaximumCasters-draws,profile.Shadows.MaximumDraws-draws,1);
+                    c.BeginDirectionalShadowPass(views);
+                    for(int i=0;i<views.Count;i++)
+                    {
+                        if(i>0) c.SelectShadowCascade(i);
+                        int draws=ground.RenderShadow(c,views[i],128);
+                        meshes.RenderShadow(c,camera,world,1,views[i],profile.Shadows.MaximumCasters-draws,profile.Shadows.MaximumDraws-draws,1);
+                    }
                     c.EndDirectionalShadowPass();
                 }
                 ground.Render(c,camera);meshes.Render(c,camera,world,1,presentationSeconds:1);c.BeginPass(GraphicsFramePass.Overlay);

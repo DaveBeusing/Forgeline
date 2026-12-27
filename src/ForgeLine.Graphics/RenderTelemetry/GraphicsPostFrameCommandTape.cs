@@ -417,12 +417,12 @@ internal sealed class GraphicsPostFrameCommandTape : IDisposable
     internal void StoreShadowFrameWords(PostFrameTapeInvocation token, ReadOnlySpan<uint> words)
     {
         if (!Recording(token)) return;
-        if (words.Length != 24) { Refuse(PostFrameTapeRefusal.InvalidTransition); return; }
-        words.CopyTo(MemoryMarshal.Cast<byte, uint>(_fixedScratch.AsSpan(0, 96)));
+        if (words.Length != D3D12GraphicsDevice.ShadowFrameWords) { Refuse(PostFrameTapeRefusal.InvalidTransition); return; }
+        words.CopyTo(MemoryMarshal.Cast<byte, uint>(_fixedScratch.AsSpan(0, D3D12GraphicsDevice.ShadowFrameWords * sizeof(uint))));
         _shadowWordsAvailable = true;
     }
     internal ReadOnlySpan<uint> ShadowFrameWords => _shadowWordsAvailable ?
-        MemoryMarshal.Cast<byte, uint>(_fixedScratch.AsSpan(0, 96)) : default;
+        MemoryMarshal.Cast<byte, uint>(_fixedScratch.AsSpan(0, D3D12GraphicsDevice.ShadowFrameWords * sizeof(uint))) : default;
 
     internal uint FindIdentity(object actual, object? lifetime, PostFrameTapeIdentityKind kind)
     {
@@ -499,7 +499,7 @@ internal sealed class GraphicsPostFrameCommandTape : IDisposable
             ownerSource ??= PostFrameTapeOwnerPostcondition.BufferedVertexConstant;
             if (ownerSource is not (PostFrameTapeOwnerPostcondition.BufferedVertexConstant or PostFrameTapeOwnerPostcondition.ShadowReceiverImplicit) ||
                 (ownerSource == PostFrameTapeOwnerPostcondition.BufferedVertexConstant && (parameter != 0 || sourceOffset < 256)) ||
-                (ownerSource == PostFrameTapeOwnerPostcondition.ShadowReceiverImplicit && (sourceOffset != 0 || values.Length != 24)))
+                (ownerSource == PostFrameTapeOwnerPostcondition.ShadowReceiverImplicit && (sourceOffset != 0 || values.Length != D3D12GraphicsDevice.ShadowFrameWords)))
             { Refuse(PostFrameTapeRefusal.InvalidTransition); return; }
             PostFrameTapeEffectiveValue actual = _state[57 + parameter];
             int identityIndex = arenaIdentity == 0 || arenaIdentity > (uint)_identityCount ? -1 : (int)arenaIdentity - 1;

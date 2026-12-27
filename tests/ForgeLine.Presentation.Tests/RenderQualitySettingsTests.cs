@@ -11,11 +11,11 @@ public sealed class RenderQualitySettingsTests
         var requested=new RenderQualitySettings { Quality=RenderQuality.High };
         var high=requested.Resolve(true,false,1280,720,3);
         Assert.Equal(RenderQuality.High,high.Active);
-        Assert.Equal(4096,high.Shadows.Resolution);
-        Assert.Equal(1,high.Shadows.CascadeCount);
+        Assert.Equal(2048,high.Shadows.Resolution);
+        Assert.Equal(4,high.Shadows.CascadeCount);
         Assert.Equal(4096,high.Particles.Capacity);
         Assert.Equal(SpatialAntialiasing.High,high.PostProcessing.Antialiasing);
-        var reduced=requested.Resolve(true,false,1280,720,3,120_000_000);
+        var reduced=requested.Resolve(true,false,1280,720,3,140_000_000);
         Assert.Equal(RenderQuality.Medium,reduced.Active);
         Assert.NotNull(reduced.FallbackReason);
         var exhausted=requested.Resolve(true,false,1280,720,3,1);

@@ -187,7 +187,7 @@ internal static class ProceduralMapMeasurements
                 var camera=new RtsCamera(new(){InitialTarget=target,InitialDistance=distance,MaximumDistance=2000,
                     InitialYawRadians=MathF.PI/4,InitialPitchRadians=-55*MathF.PI/180,VerticalFieldOfViewRadians=45*MathF.PI/180});
                 var start=camera.CaptureState();
-                GraphicsDirectionalShadowFrame? shadow=null;
+                GraphicsShadowCascades? shadow=null;
                 double seconds=2;
                 void Prepare(int frame,int total,bool moving)
                 {
@@ -208,12 +208,16 @@ internal static class ProceduralMapMeasurements
                     context.BeginPass(GraphicsFramePass.World);
                     if(profile.Atmosphere!=AtmosphereQuality.Disabled)
                         context.SetAtmosphereView(SceneAtmosphereSettings.CreateView(camera,context.Width,context.Height));
-                    if(shadow is { } frame)
+                    if(shadow is { } views)
                     {
-                        context.BeginDirectionalShadowPass(frame);
-                        int draws=ground.RenderShadow(context,frame,128);
-                        objects.RenderShadow(context,camera,world,1,frame,Math.Max(0,profile.Shadows.MaximumCasters-draws),
-                            Math.Max(0,profile.Shadows.MaximumDraws-draws),seconds);
+                        context.BeginDirectionalShadowPass(views);
+                        for(int view=0;view<views.Count;view++)
+                        {
+                            if(view>0)context.SelectShadowCascade(view);
+                            int draws=ground.RenderShadow(context,views[view],128);
+                            objects.RenderShadow(context,camera,world,1,views[view],Math.Max(0,profile.Shadows.MaximumCasters-draws),
+                                Math.Max(0,profile.Shadows.MaximumDraws-draws),seconds);
+                        }
                         context.EndDirectionalShadowPass();
                     }
                     ground.Render(context,camera);
