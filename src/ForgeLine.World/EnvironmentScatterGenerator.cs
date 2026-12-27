@@ -201,8 +201,8 @@ public sealed class EnvironmentScatterGenerator
 
     private static long ZoneShare(Zone zone, ScatterClassification kind) => (zone, kind) switch
     {
-        (Zone.Core, ScatterClassification.Tree) => 100, (Zone.Core, ScatterClassification.Shrub) => 25, (Zone.Core, _) => 6,
-        (Zone.Edge, ScatterClassification.Tree) => 45, (Zone.Edge, ScatterClassification.Shrub) => 260, (Zone.Edge, _) => 20,
+        (Zone.Core, ScatterClassification.Tree) => 100, (Zone.Core, ScatterClassification.Shrub) => 16, (Zone.Core, _) => 6,
+        (Zone.Edge, ScatterClassification.Tree) => 45, (Zone.Edge, ScatterClassification.Shrub) => 320, (Zone.Edge, _) => 20,
         (Zone.Open, ScatterClassification.Tree) => 5, (Zone.Open, ScatterClassification.Shrub) => 30,
         _ => 100
     };
