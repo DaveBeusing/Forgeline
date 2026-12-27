@@ -139,7 +139,9 @@ VertexOutput VSMain(VertexInput input)
     float3 ground = lerp(lerp(low, Unpack(input.Colors.y), share.x), lerp(high, Unpack(input.Colors.w), share.x), share.y);
     float3 color = lerp(plant.Low, plant.High, t) * (.75 + .5 * random.y) * (.8 + .4 * lush);
     // Toward the far edge the cover takes the color of the ground it sinks into.
-    color = lerp(color, ground * (.6 + .6 * t), max(plant.Ground, 1 - near));
+    // Single tufts would stand out from high above, so wild plants already lose their own color on the way there.
+    float worn = plant.Rows > 0 ? plant.Ground : lerp(plant.Ground, .72, saturate((further - 1) * .6));
+    color = lerp(color, ground * (.6 + .6 * t), max(worn, 1 - near));
     output.Color = color;
     output.Open = lerp(1, .6 + .4 * saturate(t * 1.4), near);
 
