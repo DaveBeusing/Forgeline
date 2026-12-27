@@ -12,6 +12,7 @@ internal sealed partial class D3D12GraphicsDevice
     private D3D12GraphicsPipeline? _occlusionSearch, _occlusionSmoothing;
     private ID3D12Resource? _occlusionSearchTarget, _occlusionTarget;
     private int _occlusionSearchDescriptor = -1, _occlusionDescriptor = -1;
+    private int _workDescriptors;
     private bool _recordedOcclusion, _submittedOcclusion;
 
     public bool SupportsAmbientOcclusion => SupportsPostProcessing;

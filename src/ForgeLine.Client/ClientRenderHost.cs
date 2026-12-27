@@ -94,6 +94,7 @@ internal readonly record struct ClientVisualQualificationSnapshot(
     public int FallbackMeshInstances { get; init; }
 
     public int HighlightDrawCalls { get; init; }
+    public int WorkDescriptorsUsed { get; init; }
 
     public float LightingDirectionX { get; init; }
 
@@ -1359,6 +1360,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                     graphics.Resources.PeakResidentTextureBytes,
                 PeakShaderResourceDescriptorsUsed =
                     graphics.Resources.PeakShaderResourceDescriptorsUsed,
+                WorkDescriptorsUsed = graphics.Resources.WorkDescriptorsUsed,
                 TextureUploadCount =
                     graphics.Resources.TextureUploadCount,
                 TextureReleaseCount =

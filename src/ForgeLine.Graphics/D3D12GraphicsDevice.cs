@@ -308,6 +308,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
                             _peakResidentTextureBytes,
                         PeakShaderResourceDescriptorsUsed =
                             _peakShaderResourceDescriptorsUsed,
+                        WorkDescriptorsUsed = _workDescriptors,
                         TextureUploadCount =
                             _textureUploadCount,
                         TextureReleaseCount =
