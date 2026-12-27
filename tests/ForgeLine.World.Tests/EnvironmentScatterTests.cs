@@ -111,6 +111,75 @@ public sealed class EnvironmentScatterTests
         Assert.Equal(1_000_000,count);
     }
 
+    [Fact]
+    public void WoodsHaveDenseCoresBushyEdgesAndOpenLand()
+    {
+        var recipe = Recipe() with { Origin = new(0, 0), WidthInChunks = 8, HeightInChunks = 8 };
+        var profile = EnvironmentScatterProfile.TemperateWoods();
+        var generator = new EnvironmentScatterGenerator(recipe, profile, new FixedEnvironment(), new ScatterClearanceIndex([]));
+        var trees = new int[64, 64]; var shrubs = new int[64, 64];
+        var species = new HashSet<string>();
+        for (int z = 0; z < 8; z++) for (int x = 0; x < 8; x++)
+        foreach (var item in generator.GenerateChunk(new(x, z)).Instances)
+        {
+            var cells = item.Classification switch { ScatterClassification.Tree => trees, ScatterClassification.Shrub => shrubs, _ => null };
+            if (cells is null) continue;
+            cells[x * 8 + item.LocalXMillimeters / 32_000, z * 8 + item.LocalZMillimeters / 32_000]++;
+            if (item.Classification == ScatterClassification.Tree) species.Add(profile.Species[item.SpeciesIndex].AssetId);
+        }
+        // A cell of 32 m holds one to two trees if they are spread as in version 1.
+        int[] all = [.. trees.Cast<int>()];
+        Assert.InRange(all.Count(static n => n >= 8), 400, 3_600);
+        Assert.InRange(all.Count(static n => n <= 1), 200, 3_600);
+        Assert.Equal(20, species.Count);
+        // Shrubs are most frequent where a dense cell touches an open one.
+        var edge = new List<int>(); var core = new List<int>();
+        for (int z = 1; z < 63; z++) for (int x = 1; x < 63; x++)
+        {
+            int[] near = [trees[x - 1, z], trees[x + 1, z], trees[x, z - 1], trees[x, z + 1], trees[x, z]];
+            if (near.Min() >= 8) core.Add(shrubs[x, z]);
+            else if (near.Max() >= 8 && near.Min() <= 2) edge.Add(shrubs[x, z]);
+        }
+        Assert.True(edge.Average() > core.Average() * 1.2, $"{edge.Average():F2} shrubs per cell at the edge, {core.Average():F2} inside.");
+    }
+
+    [Fact]
+    public void WoodsAreDeterministicKeepClearOfAreasAndLineThem()
+    {
+        var index = new ScatterClearanceIndex([
+            new(ScatterAreaKind.Corridor, -256000, -100000, 256000, -100000, 8000),
+            new(ScatterAreaKind.Rectangle, -200000, 60000, 200000, 160000),
+            new(ScatterAreaKind.Yard, 150000, -230000, 230000, -150000)]);
+        // With the highest threshold almost no wood is left, so nearly all trees stand in rows.
+        var profile = new EnvironmentScatterProfile("scatter.lines.v2", EnvironmentScatterProfile.TemperateWoods().Species, version: 2,
+            woods: new() { Threshold = 65_535, LineThreshold = 0 });
+        var generator = new EnvironmentScatterGenerator(Recipe(), profile, new FixedEnvironment(), index);
+        int along = 0, elsewhere = 0;
+        Parallel.ForEach(Coordinates, c => Assert.Equal(generator.GenerateChunk(c).Sha256, generator.GenerateChunk(c).Sha256));
+        foreach (var c in Coordinates)
+        foreach (var item in generator.GenerateChunk(c).Instances)
+        {
+            long x = (long)c.X * 256000 + item.LocalXMillimeters, z = (long)c.Z * 256000 + item.LocalZMillimeters;
+            int radius = profile.Species[item.SpeciesIndex].RadiusMillimeters;
+            if (item.Classification == ScatterClassification.IndustrialProp) { Assert.True(index.IsYard(x, z, radius)); continue; }
+            Assert.False(index.IsBlocked(x, z, radius)); Assert.False(index.OverlapsYard(x, z, radius));
+            if (item.Classification != ScatterClassification.Tree) continue;
+            if (index.IsBlocked(x, z, Math.Min(16_000, radius + profile.Woods!.LineWidthMillimeters))) along++; else elsewhere++;
+        }
+        Assert.True(along > 60 && along > elsewhere * 3, $"{along} trees stand in rows, {elsewhere} elsewhere.");
+    }
+
+    [Fact]
+    public void ProfileVersionsAndNamesBelongTogether()
+    {
+        Assert.Equal((1u, 2u), (EnvironmentScatterProfile.Temperate().Version, EnvironmentScatterProfile.TemperateWoods().Version));
+        Assert.Equal("scatter.temperate.v2", EnvironmentScatterProfile.ForMap("scatter.temperate.v2", 650, 1_000_000).Id);
+        Assert.Throws<ArgumentException>(() => EnvironmentScatterProfile.ForMap("scatter.other.v1", 650, 1_000_000));
+        Assert.Throws<ArgumentException>(() => new EnvironmentScatterProfile("scatter.bad.v1", [Grass], version: 2));
+        Assert.Throws<ArgumentException>(() => new EnvironmentScatterProfile("scatter.bad.v1", [Grass], woods: new()));
+        Assert.Throws<ArgumentException>(() => new EnvironmentScatterProfile("scatter.bad.v2", [Grass], version: 2, woods: new() { SpacingPermille = 10 }));
+    }
+
     [Theory]
     [InlineData(EnvironmentSurface.Water, 0, 50000)]
     [InlineData(EnvironmentSurface.Natural, 65535, 50000)]

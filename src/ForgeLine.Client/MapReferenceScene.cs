@@ -1,9 +1,11 @@
+using System.Numerics;
 using System.Security.Cryptography;
 using System.Text.Json;
 using ForgeLine.Assets;
 using ForgeLine.Core;
 using ForgeLine.Game;
 using ForgeLine.Presentation;
+using ForgeLine.World;
 
 namespace ForgeLine.Client;
 
@@ -17,13 +19,41 @@ internal static class MapReferenceScene
     private static readonly PlayerId Player = new(1);
 
     internal static bool Contains(VisualReferenceSceneKind kind) =>
-        kind is >= VisualReferenceSceneKind.MapCentralDivide and <= VisualReferenceSceneKind.MapGenerated;
+        kind is >= VisualReferenceSceneKind.MapCentralDivide and <= VisualReferenceSceneKind.MapGenerated or VisualReferenceSceneKind.MapForest;
+
+    /// <summary>The place with the most trees on one side and the fewest on the other, away from the map border.</summary>
+    private static Vector3 FindForestEdge(GeneratedMapPackage package)
+    {
+        const float Cell = 32;
+        WorldGenerationRecipe grid = package.Manifest.Recipe.Terrain.Generation;
+        int columns = grid.WidthInChunks * 8, rows = grid.HeightInChunks * 8;
+        var trees = new int[columns, rows];
+        for (int z = 0; z < grid.HeightInChunks; z++)
+        for (int x = 0; x < grid.WidthInChunks; x++)
+        {
+            EnvironmentScatterChunk chunk = package.GenerateDecoration(new(x, z));
+            foreach (ScatterInstance item in chunk.Instances)
+                if (item.Classification == ScatterClassification.Tree)
+                    trees[x * 8 + item.LocalXMillimeters / 32_000, z * 8 + item.LocalZMillimeters / 32_000]++;
+        }
+        (int Score, int X, int Z) best = (int.MinValue, 0, 0);
+        for (int z = 12; z < rows - 12; z++)
+        for (int x = 12; x < columns - 12; x++)
+        {
+            int score = 0;
+            for (int dx = -3; dx <= 3; dx++)
+                for (int dz = 1; dz <= 3; dz++) score += Math.Min(trees[x + dx, z - dz], 12) - 2 * trees[x + dx, z + dz];
+            if (score > best.Score) best = (score, x, z);
+        }
+        return new((best.X + .5f) * Cell, 0, best.Z * Cell);
+    }
 
     internal static VisualReferenceScene Create(VisualReferenceSceneKind kind, RuntimeAssetCatalog? assets, CancellationToken token = default)
     {
         IChunkDecorationProvider? decorations = null;
         TerrainPresentationProfile? profile = null;
         MatchComposition composition;
+        Vector3? edge = null;
         switch (kind)
         {
             case VisualReferenceSceneKind.MapCentralDivide:
@@ -33,11 +63,15 @@ internal static class MapReferenceScene
                 composition = ScenarioRegistry.Default.Resolve(SplitBasinBattlefield.CompositionKey);
                 break;
             case VisualReferenceSceneKind.MapGenerated:
+            case VisualReferenceSceneKind.MapForest:
                 // The package is only looked at, never stored, so it needs no real asset identity.
-                GeneratedMapPackage package = GeneratedMapCompiler.Compile(new GeneratedMapRecipe(), new string('0', 64), token);
+                GeneratedMapPackage package = GeneratedMapCompiler.Compile(kind == VisualReferenceSceneKind.MapForest
+                    ? new() { ScatterProfileId = EnvironmentScatterProfile.TemperateWoodsId, SettlementProfileId = SettlementGenerator.CountrysideProfile }
+                    : new(), new string('0', 64), token);
                 composition = package.CreateComposition();
                 decorations = ClientGeneratedMapStore.CreateDecorations(package, token);
                 profile = ClientGeneratedMapStore.CreateTerrainProfile(package, assets);
+                if (kind == VisualReferenceSceneKind.MapForest) edge = FindForestEdge(package);
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(kind));
@@ -61,6 +95,7 @@ internal static class MapReferenceScene
             throw new InvalidOperationException("The map published no snapshot.");
 
         var target = match.Battlefield.Starts.Single(start => start.Player == Player).CommandCorePosition;
+        if (edge is { } wood) target = wood;
         if (match.Terrain.TrySampleHeight(target.X, target.Z, out float ground)) target.Y = ground;
         string fingerprint = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new
         {
