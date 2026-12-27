@@ -70,7 +70,7 @@ internal sealed class D3D12FrameBarriers : IDisposable
     }
 
     /// <summary>Hands shared memory to a target. Its new content has to be cleared or written completely.</summary>
-    internal void TakeMemory(ID3D12GraphicsCommandList commands, ID3D12Resource resource, FrameTargetUse before, FrameTargetUse use, bool wait)
+    internal void TakeMemory(ID3D12GraphicsCommandList commands, ID3D12Resource resource, FrameTargetUse before, FrameTargetUse use)
     {
         if (_device is null)
         {
@@ -78,9 +78,9 @@ internal sealed class D3D12FrameBarriers : IDisposable
             if (before != use) commands.ResourceBarrierTransition(resource, StateOf(before), StateOf(use));
             return;
         }
-        TextureBarrier take = Describe(resource, use, use);
-        // LeaveMemory made this kind of work wait for the previous owner, so waiting for it covers both.
-        if (!wait) take.SyncBefore = BarrierSync.None;
+        // An inactive target may already have been used or released earlier in this ExecuteCommandLists scope.
+        // No overlapping active owner does not imply first use: NONE would forbid those earlier accesses/barriers.
+        TextureBarrier take = Describe(resource, before, use);
         take.AccessBefore = BarrierAccess.NoAccess;
         take.LayoutBefore = BarrierLayout.Undefined;
         take.Flags = TextureBarrierFlags.Discard;

@@ -30,25 +30,23 @@ public sealed class CorrespondenceLookupTests
                 Assert.Equal(RenderTransform.Interpolate(prior[previous].Transform, current[i].Transform, alpha), found.Transform);
             }
         Assert.False(world.TryGetInterpolatedInstance(new(7919, 99), .5f, out _));
-        Assert.True(prior.AsSpan().SequenceEqual(before.Instances));
-        Assert.True(current.AsSpan().SequenceEqual(after.Instances));
+        Assert.True(prior.AsSpan().SequenceEqual(before.Instances.ToArray()));
+        Assert.True(current.AsSpan().SequenceEqual(after.Instances.ToArray()));
     }
 
     [Fact]
-    public void AdmissionRebuildsOnlyForAcceptedDistinctSnapshotsAndResetsSessions()
+    public void AdmissionAcceptsOnlyDistinctNewerSnapshotsAndResetsSessions()
     {
-        var visibility = new CountingVisibility();
-        var world = new RenderWorld(visibility); var buffer = new PresentationSnapshotBuffer();
+        var world = new RenderWorld(); var buffer = new PresentationSnapshotBuffer();
         Assert.False(world.Update(buffer));
         Assert.False(world.TryGetInterpolatedInstance(new(7, 1), .5f, out _));
         Assert.Throws<InvalidOperationException>(() => world.GetInterpolatedInstance(0, .5f));
         var first = Snapshot([Value(new(7, 1), 10)], 31);
         buffer.Publish(first); Assert.True(world.Update(buffer));
-        Assert.False(world.Update(buffer)); Assert.Equal(1, visibility.Rebuilds);
+        Assert.False(world.Update(buffer));
         Assert.Equal(first.Instances[0], world.GetInterpolatedInstance(0, 0));
         buffer.Publish(Snapshot([Value(new(7, 1), 90)], 30));
         Assert.False(world.Update(buffer)); Assert.Same(first, world.CurrentSnapshot);
-        Assert.Equal(1, visibility.Rebuilds);
         var equal = Snapshot([Value(new(7, 1), 20)], 31);
         buffer.Publish(equal); Assert.True(world.Update(buffer));
         Assert.Same(first, world.PreviousSnapshot);
@@ -67,13 +65,12 @@ public sealed class CorrespondenceLookupTests
         Assert.Equal(0, world.InstanceCount);
         Assert.False(world.TryGetInterpolatedInstance(new(7, 2), .5f, out _));
         Assert.Throws<ArgumentOutOfRangeException>(() => world.GetInterpolatedInstance(0, .5f));
-        Assert.Equal(5, visibility.Rebuilds);
     }
 
     [Fact]
     public void UnsortedDuplicateCurrentKeysKeepTheOriginalBinaryTie()
     {
-        var random = new Random(7919); var index = new RenderSnapshotIndex(false);
+        var random = new Random(7919); var index = new RenderSnapshotIndex();
         for (int run = 0; run < 32; run++)
         {
             var values = Enumerable.Range(0, 65).Select(i => Value(new((uint)(i / 2), 1), i)).ToArray();
@@ -94,7 +91,7 @@ public sealed class CorrespondenceLookupTests
     {
         var prior = Enumerable.Range(1, 128).Select(i => Value(new((uint)i, 1), i)).ToArray();
         var current = prior.Reverse().Select(v => v with { Transform = v.Transform with { Position = v.Transform.Position + Vector3.One } }).ToArray();
-        var visibility = new CountingVisibility(); var world = new RenderWorld(visibility);
+        var world = new RenderWorld();
         var buffer = new PresentationSnapshotBuffer();
         buffer.Publish(Snapshot(prior, 1)); world.Update(buffer);
         buffer.Publish(Snapshot(current, 2)); world.Update(buffer);
@@ -115,7 +112,6 @@ public sealed class CorrespondenceLookupTests
         Assert.Equal(4096, matched);
         Assert.Equal(0, accepted);
         Assert.Equal(0, allocated);
-        Assert.Equal(2, visibility.Rebuilds);
     }
 
     [Fact]
@@ -144,12 +140,4 @@ public sealed class CorrespondenceLookupTests
     private static RenderInstance Value(EntityId id, float x) => CorrespondenceContractTests.Instance(id, x);
     private static PresentationSnapshot Snapshot(RenderInstance[] values, ulong tick, ulong session = 1) =>
         new(new(tick), TimeSpan.FromMilliseconds(50), values.Length, values.AsSpan(), sessionId: new(session));
-
-    private sealed class CountingVisibility : IInstanceVisibilityIndex
-    {
-        internal int Rebuilds { get; private set; }
-        public long RetainedBytes => 0;
-        public void Rebuild(PresentationSnapshot current, PresentationSnapshot? previous, IRenderSnapshotCorrespondence correspondence) => Rebuilds++;
-        public bool IsVisible(int firstIndex, in ViewFrustum frustum) => true;
-    }
 }

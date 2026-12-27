@@ -18,21 +18,13 @@ public static class PresentationBounds
             var (lo,hi)=ConveyorGeometry.LocalBounds(instance.ConveyorFeature.Placement.Module);
             return (hi-lo)*instance.ConveyorFeature.Placement.LocalScale/2;
         }
-        Vector3 halfExtents =
-            Vector3.Max(
-                Vector3.Abs(
-                    instance.Transform.Scale) *
-                0.5f,
-                MinimumHalfExtents);
+        return ResolveLocalHalfExtents(instance.Transform.Scale, instance.UnitFeature);
+    }
 
-        if (!instance.UnitFeature.IsSpecified)
-        {
-            return halfExtents;
-        }
-
-        return halfExtents *
-            UnitPresentationCatalog.ResolveReadabilityBoundsScale(
-                instance.UnitFeature.Unit);
+    internal static Vector3 ResolveLocalHalfExtents(Vector3 scale, in UnitFeaturePresentationMetadata unit)
+    {
+        Vector3 halfExtents = Vector3.Max(Vector3.Abs(scale) * 0.5f, MinimumHalfExtents);
+        return unit.IsSpecified ? halfExtents * UnitPresentationCatalog.ResolveReadabilityBoundsScale(unit.Unit) : halfExtents;
     }
 
     public static Vector3 ResolveWorldAxisAlignedHalfExtents(

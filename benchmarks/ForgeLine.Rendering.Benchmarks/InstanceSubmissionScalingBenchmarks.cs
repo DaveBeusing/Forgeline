@@ -136,7 +136,7 @@ public class InstanceSubmissionScalingBenchmarks : IDisposable
         int PrepareMeshResolutions, int PrepareMaterialResolutions, int PrepareInterpolations,
         int RecordInterpolations, int RecordPoseCacheHits, RenderPreparationReuseMetrics Reuse);
 
-    private static RenderWorld CreateWorld(int count, bool lowVisibility, bool mixed)
+    internal static RenderWorld CreateWorld(int count, bool lowVisibility, bool mixed)
     {
         var previous = new RenderInstance[count];
         var current = new RenderInstance[count];

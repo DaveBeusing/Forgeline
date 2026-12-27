@@ -22,6 +22,8 @@ public interface IGraphicsDevice : IGraphicsPipelineFactory, IDisposable
     bool SupportsPostProcessing => false;
     bool SupportsAtmosphere => false;
     bool SupportsDirectionalShadows => false;
+    /// <summary>What <see cref="IGraphicsCommandContext.MayUseEarlierFrames"/> will say in the next frame, as far as it is known.</summary>
+    bool MayUseEarlierFrames => false;
     bool ParticleDepthEnabled => false;
     GraphicsPostProcessingSettings PostProcessing => GraphicsPostProcessingSettings.Neutral;
     void ConfigurePostProcessing(GraphicsPostProcessingSettings settings)
@@ -96,6 +98,9 @@ public interface IGraphicsDevice : IGraphicsPipelineFactory, IDisposable
         GraphicsTextureData texture) =>
         throw new NotSupportedException(
             "This graphics device does not support textures.");
+
+    /// <summary>Adds a material to the table that every pipeline with <see cref="GraphicsPipelineDescription.MaterialTable"/> reads.</summary>
+    IGraphicsMaterial CreateMaterial(GraphicsMaterialDescription description) => new DetachedGraphicsMaterial(description);
 
     IGraphicsWritableTexture CreateWritableTexture(GraphicsWritableTextureDescription description) =>
         throw new NotSupportedException("This graphics device does not support writable textures.");

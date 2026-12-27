@@ -98,7 +98,7 @@ public sealed class SharedSelectionTests
             var single = new SpatialSubmissionIndex();
             single.Update(world);
             single.Query(views[view], roots.Length);
-            Assert.Equal(single.RejectedClustersOf(0), shared.RejectedClustersOf(view));
+            Assert.Equal(single.RejectedGroupsOf(0), shared.RejectedGroupsOf(view));
             Assert.Equal(single.RejectedRootsOf(0), shared.RejectedRootsOf(view));
             rejected += single.RejectedRootsOf(0);
             for (int root = 0; root < roots.Length; root++)

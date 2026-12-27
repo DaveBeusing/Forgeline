@@ -42,23 +42,23 @@ public sealed partial class SimpleInstanceRenderer
         _outlineExtent = new Vector2(2f / width, 2f / height) * _highlights.OutlineWidth;
     }
 
-    private void AddHighlights(bool usesMesh, in RuntimeMeshBuffers mesh, AssetId meshId, int part, in Matrix4x4 world)
+    private void AddHighlights(bool usesMesh, in RuntimeMeshBuffers mesh, AssetId meshId, int part, in Matrix4x4 world, long order)
     {
         if (_silhouetteColor is { } silhouette)
-            HighlightBatch(InstanceBatchKind.Silhouette, usesMesh, mesh, meshId, part).Copies.Add(
+            HighlightBatch(InstanceBatchKind.Silhouette, usesMesh, mesh, meshId, part, order).Copies.Add(
                 new(world, silhouette, new(0, 0, UnitHighlights.SilhouetteDepthTolerance, 0), default));
         if (_outlineColor is not { } outline) return;
-        InstanceBatch batch = HighlightBatch(InstanceBatchKind.Outline, usesMesh, mesh, meshId, part);
+        InstanceBatch batch = HighlightBatch(InstanceBatchKind.Outline, usesMesh, mesh, meshId, part, order);
         foreach (Vector2 direction in _highlights.OutlineDirections)
             batch.Copies.Add(new(world, outline,
                 new(direction * _outlineExtent, UnitHighlights.OutlineDepthTolerance, 0), default));
     }
 
-    private InstanceBatch HighlightBatch(InstanceBatchKind kind, bool usesMesh, in RuntimeMeshBuffers mesh, AssetId meshId, int part)
+    private InstanceBatch HighlightBatch(InstanceBatchKind kind, bool usesMesh, in RuntimeMeshBuffers mesh, AssetId meshId, int part, long order)
     {
         var key = new InstanceBatchKey(usesMesh, meshId, false, default, part, kind);
         if (!_batchLookup.TryGetValue(key, out InstanceBatch? batch))
-            _batchLookup.Add(key, batch = RentBatch(key, mesh, default));
+            _batchLookup.Add(key, batch = RentBatch(key, mesh, default, order));
         return batch;
     }
 

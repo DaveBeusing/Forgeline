@@ -143,6 +143,7 @@ public sealed class SectorControlTracker
     private byte[] _cells = [];
     private int _columns, _rows;
     private int[] _ownSeed = [], _enemySeed = [];
+    private float[] _seedDistances = [];
     private SectorState[] _states = [];
     private ulong[] _differentSince = [];
     private bool[] _held = [];
@@ -272,6 +273,7 @@ public sealed class SectorControlTracker
             }
         _ownSeed = new int[_cells.Length];
         _enemySeed = new int[_cells.Length];
+        _seedDistances = new float[_cells.Length];
 
         var borders = new List<SectorBorderLine>();
         foreach (BattlefieldSectorBorder border in sectors.Borders)
@@ -305,7 +307,17 @@ public sealed class SectorControlTracker
             _knownCells[sector]++;
             if (cell.State != IntelligenceState.Visible) continue;
             _visibleCells[sector]++;
-            _visible.Add(cell.Cell);
+        }
+
+        // Only a contact that was not seen for a while needs to know which cells are in sight.
+        bool visibleKnown = false;
+        bool IsVisible(VisibilityCellCoordinate wanted)
+        {
+            if (!visibleKnown)
+                foreach (VisibilityCellSnapshot cell in intelligence.Cells)
+                    if (cell.State == IntelligenceState.Visible) _visible.Add(cell.Cell);
+            visibleKnown = true;
+            return _visible.Contains(wanted);
         }
 
         Span<int> troops = stackalloc int[_states.Length];
@@ -320,7 +332,7 @@ public sealed class SectorControlTracker
             if (age > FreshSeconds * rate)
             {
                 // The place is in sight and the enemy is not there: it left or it was destroyed.
-                if (_visible.Contains(new((int)MathF.Floor(point.X / size), (int)MathF.Floor(point.Y / size))))
+                if (IsVisible(new((int)MathF.Floor(point.X / size), (int)MathF.Floor(point.Y / size))))
                     _gone[contact.ContactKey] = contact.LastSeenTick;
                 if (_gone.TryGetValue(contact.ContactKey, out SimulationTick seen) && seen == contact.LastSeenTick ||
                     !building && age > RememberUnitSeconds * rate) continue;
@@ -396,12 +408,16 @@ public sealed class SectorControlTracker
     {
         Array.Fill(seeds, -1);
         AxisAlignedBounds area = bounds;
+        Vector2[] places = [.. points];
+        float[] distances = _seedDistances;
         void Offer(int x, int z, int seed)
         {
-            if (seed < 0) return;
-            ref int held = ref seeds[z * _columns + x];
-            Vector2 center = Center(area, x, z);
-            if (held < 0 || Vector2.DistanceSquared(points[seed], center) < Vector2.DistanceSquared(points[held], center)) held = seed;
+            int cell = z * _columns + x, held = seeds[cell];
+            if (seed < 0 || seed == held) return;
+            float distance = Vector2.DistanceSquared(places[seed], Center(area, x, z));
+            if (held >= 0 && !(distance < distances[cell])) return;
+            seeds[cell] = seed;
+            distances[cell] = distance;
         }
         for (int i = 0; i < points.Count; i++)
             Offer(Math.Clamp((int)((points[i].X - bounds.Minimum.X) / CellMeters), 0, _columns - 1),

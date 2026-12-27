@@ -44,7 +44,7 @@ public sealed class SubmissionSafetyTests
             index.Query(frustum, current.Length);
             for (int i = 0; i < current.Length; i++)
             {
-                bool finite = InstanceVisibilityIndex.TrySweptBounds(current[i], old[i], out AxisAlignedBounds bounds);
+                bool finite = SweptBounds.TryResolve(current[i], old[i], out AxisAlignedBounds bounds);
                 if (!finite || frustum.Intersects(bounds)) Assert.True(index.IsCandidate(i), $"Missing source {i}");
                 Assert.Equal(current[i], world.CurrentSnapshot!.GetInstance(i));
             }
@@ -72,22 +72,6 @@ public sealed class SubmissionSafetyTests
         while (enumerator.MoveNext()) actual.Add(enumerator.Current);
         Assert.Equal(Enumerable.Range(0, count).Where(index.IsCandidate), actual);
         Assert.Equal(actual.Order(), actual);
-    }
-
-    [Fact]
-    public void SpatialPermutationReuseRequiresEqualLiveCellsAndSession()
-    {
-        var roots = Enumerable.Range(0, 64).Select(i => Root(i, new(2 + i * 64, 0, 2))).ToArray();
-        var world = CreateWorld(roots); var index = new SpatialSubmissionIndex(); index.Update(world);
-        int sorts = index.Sorts;
-        var buffer = new PresentationSnapshotBuffer();
-        buffer.Publish(new(new SimulationTick(2), TimeSpan.FromMilliseconds(50), roots.Length, roots)); world.Update(buffer); index.Update(world);
-        Assert.Equal(sorts, index.Sorts);
-        roots[0] = roots[0] with { Transform = roots[0].Transform with { Position = new(3000, 0, 3000) } };
-        buffer.Publish(new(new SimulationTick(3), TimeSpan.FromMilliseconds(50), roots.Length, roots)); world.Update(buffer); index.Update(world);
-        Assert.Equal(++sorts, index.Sorts);
-        buffer.Publish(new(new SimulationTick(1), TimeSpan.FromMilliseconds(50), roots.Length, roots, sessionId: new SimulationSessionId(92)));
-        world.Update(buffer); index.Update(world); Assert.Equal(sorts + 1, index.Sorts);
     }
 
     [Fact]

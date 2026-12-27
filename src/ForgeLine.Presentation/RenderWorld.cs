@@ -1,4 +1,3 @@
-using ForgeLine.Presentation.RenderContracts;
 using ForgeLine.Core;
 
 namespace ForgeLine.Presentation;
@@ -7,16 +6,13 @@ public sealed class RenderWorld
 {
     private PresentationSnapshot? _previous;
     private PresentationSnapshot? _current;
-    private readonly RenderSnapshotIndex _index = new(false);
-    private readonly IInstanceVisibilityIndex _visibility;
+    private readonly RenderSnapshotIndex _index = new();
 
-    public RenderWorld() : this(new InstanceVisibilityIndex()) { }
-    internal RenderWorld(IInstanceVisibilityIndex visibility)
-    {
-        _visibility = visibility ?? throw new ArgumentNullException(nameof(visibility));
-    }
-    internal bool ClusterVisible(int firstIndex, in ViewFrustum frustum) => _visibility.IsVisible(firstIndex, frustum);
-    internal long IndexRetainedBytes => _index.RetainedBytes + _visibility.RetainedBytes;
+    internal long IndexRetainedBytes => _index.RetainedBytes;
+    /// <summary>Index of the same entity in the previous snapshot, or -1.</summary>
+    internal int PreviousIndex(int index) => _index.PreviousIndex(index);
+    /// <summary>Index of an entity in the current snapshot, or -1.</summary>
+    internal int FindCurrent(EntityId entity) => _index.FindCurrent(entity);
 
     public PresentationSnapshot? CurrentSnapshot => _current;
 
@@ -31,7 +27,6 @@ public sealed class RenderWorld
         _previous = null;
         _current = snapshot;
         _index.Rebuild(snapshot, null);
-        _visibility.Rebuild(snapshot, null, _index);
     }
 
     public bool Update(PresentationSnapshotBuffer buffer)
@@ -61,14 +56,12 @@ public sealed class RenderWorld
             _previous = null;
             _current = latest;
             _index.Rebuild(latest, _previous);
-            _visibility.Rebuild(latest, _previous, _index);
             return true;
         }
 
         _previous = _current;
         _current = latest;
         _index.Rebuild(latest, _previous);
-        _visibility.Rebuild(latest, _previous, _index);
         return true;
     }
 
@@ -95,20 +88,24 @@ public sealed class RenderWorld
 
     private void Interpolate(PresentationSnapshot snapshot, int index, float alpha, out RenderInstance instance)
     {
-        ref readonly RenderInstance current = ref snapshot.GetInstance(index);
-        int previousIndex = current.Decoration.IsSpecified || current.VfxFeature.IsSpecified ||
-            current.DecalFeature.IsSpecified && current.DecalFeature.Surface == DecalSurface.Ground ? -1 : _index.PreviousIndex(index);
+        RenderInstance current = snapshot.GetInstance(index);
+        int previousIndex = MovesBetweenTicks(snapshot.GetCore(index)) ? _index.PreviousIndex(index) : -1;
         if (_previous is null || previousIndex < 0) { instance = current; return; }
 
-        ref readonly RenderInstance previous = ref _previous.GetInstance(previousIndex);
+        ref readonly InstanceCore previous = ref _previous.GetCore(previousIndex);
+        InstanceMotion? before = previous.Motion;
         instance = current with
         {
             Transform = RenderTransform.Interpolate(previous.Transform, current.Transform, alpha),
-            MechanicalPose = MechanicalPose.Interpolate(previous.MechanicalPose, current.MechanicalPose, alpha),
-            UnitFeature = current.UnitFeature with { AimYawRadians = InterpolateYaw(previous.UnitFeature.AimYawRadians, current.UnitFeature.AimYawRadians, alpha) },
-            BuildingFeature = current.BuildingFeature with { AimYawRadians = InterpolateYaw(previous.BuildingFeature.AimYawRadians, current.BuildingFeature.AimYawRadians, alpha) }
+            MechanicalPose = MechanicalPose.Interpolate(before?.PoseAt(_previous.Instances.ClockSeconds) ?? default, current.MechanicalPose, alpha),
+            UnitFeature = current.UnitFeature with { AimYawRadians = InterpolateYaw(before?.UnitAim ?? 0, current.UnitFeature.AimYawRadians, alpha) },
+            BuildingFeature = current.BuildingFeature with { AimYawRadians = InterpolateYaw(before?.BuildingAim ?? 0, current.BuildingFeature.AimYawRadians, alpha) }
         };
     }
+
+    /// <summary>False for effects and other things that stand where the current tick puts them.</summary>
+    internal static bool MovesBetweenTicks(in InstanceCore instance) => instance.Features.Details is not { } details ||
+        !(details.Decoration.IsSpecified || details.Vfx.IsSpecified || details.Decal.IsSpecified && details.Decal.Surface == DecalSurface.Ground);
 
     public bool TryGetInterpolatedInstance(
         EntityId entity,

@@ -41,5 +41,24 @@ public sealed class DepthPyramid : IDisposable
         }
     }
 
+    /// <summary>Fills all mips from the depth that the world has drawn so far. The first mip has half its size.</summary>
+    public void BuildFromScene(IGraphicsCommandContext context, IGraphicsWritableTexture depth)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(depth);
+        (int width, int height) = context.SceneDepthSize;
+        GraphicsWritableTextureDescription description = depth.Description;
+        if (description.Width != Math.Max(1, width / 2) || description.Height != Math.Max(1, height / 2))
+            throw new ArgumentException("The first mip needs half the size of the scene.", nameof(depth));
+        context.BeginSceneDepthReading();
+        context.SetComputePipeline(_pipeline);
+        context.SetComputeConstants([(uint)width, (uint)height, (uint)description.Width, (uint)description.Height, 1u]);
+        context.SetComputeSceneDepth(0);
+        context.SetComputeWritableTexture(0, depth);
+        context.Dispatch((description.Width + GroupSize - 1) / GroupSize, (description.Height + GroupSize - 1) / GroupSize);
+        context.EndSceneDepthReading();
+        Build(context, depth, farthestIsSmallest: true);
+    }
+
     public void Dispose() => _pipeline.Dispose();
 }

@@ -1,6 +1,7 @@
 using System.Numerics;
 using ForgeLine.Core;
 using ForgeLine.Game;
+using ForgeLine.Presentation.WorldSelection;
 
 namespace ForgeLine.Presentation;
 
@@ -53,6 +54,29 @@ internal sealed class UnitHighlights
         if (view.Hovered.IsValid) _pointed.Add(view.Hovered);
     }
 
+    internal IReadOnlyCollection<EntityId> Selected => _selected;
+    internal IReadOnlyCollection<EntityId> Pointed => _pointed;
+
+    /// <summary>The same colors for units that the graphics card chooses.</summary>
+    internal void Describe(SelectionFrameData frame, Vector2 pixel)
+    {
+        frame[SelectionFrameData.Player] = (uint)_player.Value;
+        frame[SelectionFrameData.HighlightMode] = _settings.UnitHighlights == UnitHighlightMode.All ? 1u : 2u;
+        ReadOnlySpan<Vector2> directions = OutlineDirections;
+        frame[SelectionFrameData.OutlineCount] = (uint)directions.Length;
+        for (int i = 0; i < directions.Length; i++) frame.SetDirection(i, directions[i] * pixel * OutlineWidth);
+        frame.Set(SelectionFrameData.SilhouetteTolerance, SilhouetteDepthTolerance);
+        frame.Set(SelectionFrameData.OutlineTolerance, OutlineDepthTolerance);
+        foreach (bool enemy in (ReadOnlySpan<bool>)[false, true])
+        {
+            Vector4 color = _settings.TeamColor(enemy, enemy ? Enemy : Friendly);
+            frame.SetColors(enemy, color, color, PointedColor(color));
+        }
+    }
+
+    // Pointing at a unit or its group stands out from the current selection.
+    private static Vector4 PointedColor(Vector4 color) => Vector4.Lerp(color, Vector4.One, .6f);
+
     /// <summary>Returns the colors for one drawn instance, or null for each effect that does not apply.</summary>
     public (Vector4? Silhouette, Vector4? Outline) Resolve(in RenderInstance instance)
     {
@@ -61,8 +85,7 @@ internal sealed class UnitHighlights
         bool enemy = owner != _player;
         Vector4 color = _settings.TeamColor(enemy, enemy ? Enemy : Friendly);
         bool pointed = _pointed.Contains(instance.Entity), marked = pointed || _selected.Contains(instance.Entity);
-        // Pointing at a unit or its group stands out from the current selection.
-        Vector4 outline = pointed ? Vector4.Lerp(color, Vector4.One, .6f) : color;
+        Vector4 outline = pointed ? PointedColor(color) : color;
         return (marked || _settings.UnitHighlights == UnitHighlightMode.All ? color : null, marked ? outline : null);
     }
 }

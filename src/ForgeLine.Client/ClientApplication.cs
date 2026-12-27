@@ -369,11 +369,11 @@ internal sealed class ClientApplication
 
         simulation.AttachTickObserver(
             commandGateway);
-        var presentationExtractor =
-            new PresentationExtractor(
+        using var presentationExtractor =
+            new BackgroundPresentationExtractor(new PresentationExtractor(
                 snapshotBuffer,
                 presentationExtraction,
-                runtimeAssets, loadedSession.Decorations);
+                runtimeAssets, loadedSession.Decorations));
         simulation.AttachTickObserver(
             presentationExtractor);
 

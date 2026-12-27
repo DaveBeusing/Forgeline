@@ -62,8 +62,8 @@ void ApplyTerrainVariation(float2 p, float4 weights, uint slots, inout float3 co
 #endif
 }
 
-TerrainSurface SampleTerrainSurface(Texture2D baseMap, Texture2D normalMap, Texture2D ormMap,
-    float3 p, float3 n, float2 scale,
+TerrainSurface SampleTerrainSurface(Material material,
+    float3 p, float3 n, float2 scale, uint slot, float weight,
     float3 dx, float3 dy, float3 tangent, float3 bitangent)
 {
     float2 uv = p.xz * scale;
@@ -87,10 +87,10 @@ TerrainSurface SampleTerrainSurface(Texture2D baseMap, Texture2D normalMap, Text
     uvDy *= smoothing;
 #endif
     TerrainSurface result;
-    result.Color = baseMap.SampleGrad(WorldMaterialSampler, uv, uvDx, uvDy).rgb;
-    float3 encoded = DecodeNormal(normalMap.SampleGrad(WorldMaterialSampler, uv, uvDx, uvDy).xyz);
+    result.Color = Textures[material.BaseColor].SampleGrad(WorldMaterialSampler, uv, uvDx, uvDy).rgb;
+    float3 encoded = DecodeNormal(Textures[material.Normal].SampleGrad(WorldMaterialSampler, uv, uvDx, uvDy).xyz);
     result.Normal = normalize(tangent * encoded.x + bitangent * encoded.y + n * encoded.z);
-    result.Orm = ormMap.SampleGrad(WorldMaterialSampler, uv, uvDx, uvDy).rgb;
+    result.Orm = Textures[material.Orm].SampleGrad(WorldMaterialSampler, uv, uvDx, uvDy).rgb;
 #if TERRAIN_DETAIL
     float3 perturbation = xFace ? float3(0, encoded.y, encoded.x) : float3(encoded.x, encoded.y, 0);
     perturbation -= n * dot(perturbation, n);

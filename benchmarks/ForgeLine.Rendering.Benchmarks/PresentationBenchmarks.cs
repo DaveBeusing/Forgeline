@@ -546,6 +546,7 @@ public class PresentationBenchmarks : IDisposable
     internal sealed class NullGraphicsDevice : IGraphicsDevice
     {
         public bool SupportsUiText { get; init; } = true;
+        public GraphicsDirectionalShadowSettings DirectionalShadows { get; init; }
         public long UploadedBytes { get; private set; }
         public long UploadCalls { get; private set; }
         internal void RecordUpload(int bytes) { UploadedBytes += bytes; UploadCalls++; }

@@ -148,4 +148,7 @@ public sealed class GraphicsTextureData
 public interface IGraphicsTexture : IDisposable
 {
     GraphicsTextureDescription Description { get; }
+
+    /// <summary>Number under which shaders find this texture in the shared table.</summary>
+    int TableIndex => 0;
 }

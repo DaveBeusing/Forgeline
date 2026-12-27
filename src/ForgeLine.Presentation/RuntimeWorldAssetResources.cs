@@ -53,6 +53,19 @@ internal readonly record struct RuntimeMaterialResources(
 {
     public Vector2 UvOffset { get; init; }
     public bool Foliage { get; init; }
+
+    /// <summary>The entry in the shared table. Whoever created these resources disposes it.</summary>
+    public IGraphicsMaterial? Entry { get; init; }
+
+    public int TableIndex => Entry?.Index ?? 0;
+
+    internal RuntimeMaterialResources Publish(IGraphicsDevice graphics) => this with
+    {
+        Entry = graphics.CreateMaterial(new(BaseColorTexture, NormalTexture, OrmTexture, EmissiveTexture)
+        {
+            UvScale = UvScale, UvOffset = UvOffset, Roughness = RoughnessFactor, Metallic = MetallicFactor, EmissiveStrength = EmissiveMultiplier
+        })
+    };
 }
 
 internal readonly record struct RuntimeTextureResource(
@@ -71,6 +84,9 @@ internal readonly record struct RuntimeMeshBuffers(
     int SectionCount) : IDisposable
 {
     public int FirstIndex { get; init; }
+    /// <summary>The box around all vertices.</summary>
+    public Vector3 Lowest { get; init; }
+    public Vector3 Highest { get; init; }
     public RuntimeAnimationData? Clip { get; init; }
     public RuntimeSkinBinding? Skin { get; init; }
     public MechanicalPartBinding[]? MechanicalParts { get; init; }
