@@ -80,6 +80,7 @@ internal sealed partial class D3D12GraphicsDevice
     {
         if (_materialBuffer is not null) return;
         _emptyTexture = _shaderResourceDescriptors.Allocate();
+        _workDescriptors++;
         _peakShaderResourceDescriptorsUsed = Math.Max(_peakShaderResourceDescriptorsUsed, _shaderResourceDescriptors.UsedCount);
         _device.CreateShaderResourceView(null, new ShaderResourceViewDescription
         {
