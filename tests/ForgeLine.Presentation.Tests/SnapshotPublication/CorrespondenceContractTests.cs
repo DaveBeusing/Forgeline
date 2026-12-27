@@ -20,7 +20,7 @@ public sealed class CorrespondenceContractTests
             .Select(i => Instance(new((uint)i, (uint)random.Next(1, 4)), i + 50)).ToArray();
         var before = Snapshot(prior, 1);
         var after = Snapshot(current, 2);
-        var index = new RenderSnapshotIndex(false);
+        var index = new RenderSnapshotIndex();
         index.Rebuild(after, before);
         var buffer = new PresentationSnapshotBuffer();
         var world = new RenderWorld();
@@ -81,7 +81,7 @@ public sealed class CorrespondenceContractTests
         current[1] = current[1] with { Entity = new(2, 2) };
         if (shuffled) { new Random(61).Shuffle(prior); new Random(92).Shuffle(current); }
         var before = Snapshot(prior, 1); var after = Snapshot(current, 2);
-        var index = new RenderSnapshotIndex(false);
+        var index = new RenderSnapshotIndex();
         index.Rebuild(after, before);
         var buffer = new PresentationSnapshotBuffer();
         var world = new RenderWorld();
@@ -146,7 +146,7 @@ public sealed class CorrespondenceContractTests
     {
         var prior = Snapshot([Instance(new(1, 1), 1), Instance(new(1, 1), 2), Instance(new(3, 1), 3)], 1);
         var current = Snapshot([Instance(new(1, 1), 4), Instance(new(3, 1), 5)], 2);
-        var index = new RenderSnapshotIndex(false); index.Rebuild(current, prior);
+        var index = new RenderSnapshotIndex(); index.Rebuild(current, prior);
         for (int i = 0; i < current.InstanceCount; i++) Assert.Equal(Find(prior, current.Instances[i].Entity), index.PreviousIndex(i));
     }
 
@@ -154,7 +154,7 @@ public sealed class CorrespondenceContractTests
     public void RandomUnorderedPredecessorsKeepBinaryPolicyAndUniqueCurrentKeysRemainReachable()
     {
         var random = new Random(6173);
-        var mapping = new RenderSnapshotIndex(false);
+        var mapping = new RenderSnapshotIndex();
         for (int sample = 0; sample < 100; sample++)
         {
             var prior = Enumerable.Range(0, 257).Select(i => Instance(new((uint)random.Next(0, 128), (uint)random.Next(0, 4)), i)).ToArray();

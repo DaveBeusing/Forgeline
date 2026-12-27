@@ -462,7 +462,7 @@ This catalog links **all 413 Markdown documents** in the repository. Choose a to
 ## Architecture decisions
 
 <details>
-<summary>Browse 54 documents</summary>
+<summary>Browse 55 documents</summary>
 
 | Document | Kind | Repository path |
 | :--- | :--- | :--- |
@@ -518,6 +518,7 @@ This catalog links **all 413 Markdown documents** in the repository. Choose a to
 | [Session-local policy templates](adr/SessionLocalPolicyTemplates.md) | Decision | `docs/adr/SessionLocalPolicyTemplates.md` |
 | [Shadow views along the visible ground](adr/ShadowViewsAlongTheVisibleGround.md) | Decision | `docs/adr/ShadowViewsAlongTheVisibleGround.md` |
 | [Small snapshots and their changes](adr/SmallSnapshotsAndTheirChanges.md) | Decision | `docs/adr/SmallSnapshotsAndTheirChanges.md` |
+| [Spatial index that follows changes](adr/SpatialIndexThatFollowsChanges.md) | Decision | `docs/adr/SpatialIndexThatFollowsChanges.md` |
 | [Stock draft freshness and contextual values](adr/StockDraftFreshnessAndContext.md) | Decision | `docs/adr/StockDraftFreshnessAndContext.md` |
 | [Strategic logistics capacity projection](adr/StrategicLogisticsCapacityProjection.md) | Decision | `docs/adr/StrategicLogisticsCapacityProjection.md` |
 | [Validated graphics quality and display preview](adr/ValidatedGraphicsQualityAndDisplayPreview.md) | Decision | `docs/adr/ValidatedGraphicsQualityAndDisplayPreview.md` |

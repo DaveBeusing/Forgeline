@@ -12,7 +12,7 @@ acyclic dependency graph. Its eight parallel write sets are disjoint.
 | --- | --- |
 | Graphics lifetime/uploads | Existing device/resource implementations, initialized static buffer interface |
 | Snapshot publication | Snapshot/extractor types, correspondence index, ClientRenderPublication |
-| Instance submission | SimpleInstanceRenderer and InstanceVisibilityIndex |
+| Instance submission | SimpleInstanceRenderer and SpatialSubmissionIndex |
 | Asset residency | RuntimeWorldAssetResources and RenderAssetSession |
 | Material quality | InstanceMaterialPipeline, TerrainMaterialPipeline and existing PBR/shadow helpers |
 | Terrain residency | TerrainRenderer |
@@ -66,11 +66,10 @@ subsequent owners; no borrowed span or GPU context crosses to another thread her
 
 ## Snapshot and publication lifetime
 
-`RenderSnapshotIndex` owns entity/generation correspondence. Production RenderWorld
-opts out of its internal legacy visibility-query adapter and separately owns an
-`IInstanceVisibilityIndex`. The adapter preserves old direct internal callers without
-building a duplicate production cluster index. Visibility reads only authorized
-current/previous snapshots and `IRenderSnapshotCorrespondence.PreviousIndex`.
+`RenderSnapshotIndex` owns entity/generation correspondence and follows the changes of
+the snapshot. The renderer owns the only visibility index, `SpatialSubmissionIndex`.
+Visibility reads only authorized current/previous snapshots and
+`IRenderSnapshotCorrespondence.PreviousIndex`.
 Initial clusters remain 32 entries, with swept bounds, NaN fail-open behavior and the
 same retained-capacity trimming. Session changes clear previous correspondence.
 The frozen read interfaces in RenderContracts separate future snapshot and culling

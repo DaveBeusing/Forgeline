@@ -109,7 +109,7 @@
         "src/ForgeLine.Presentation/SimpleInstanceRenderer.Resources.cs",
         "src/ForgeLine.Presentation/SimpleInstanceRenderer.Decorations.cs",
         "src/ForgeLine.Presentation/SimpleInstanceRenderer.PreparationReuse.cs",
-        "src/ForgeLine.Presentation/InstanceVisibilityIndex.cs",
+        "src/ForgeLine.Presentation/RenderSubmission/SweptBounds.cs",
         "src/ForgeLine.Presentation/RenderSubmission/PooledSubmissionList.cs",
         "src/ForgeLine.Presentation/RenderSubmission/ShadowRootBudget.cs",
         "src/ForgeLine.Presentation/RenderSubmission/SpatialSubmissionIndex.cs",

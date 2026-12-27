@@ -44,5 +44,5 @@ The limit of 1.5 ms at p95 has to be confirmed on the reference computer.
 
 - Whoever reads every instance in a hot path uses the stored cores. Asking for `RenderInstance` builds 400 bytes each time.
 - The cost of a tick follows the number of changes and a comparison per instance. The simulation still visits every visible entity once per tick.
-- The renderer still reads complete snapshots. The spatial index and the scene on the graphics card are the first users of the change lists.
+- The [spatial index](SpatialIndexThatFollowsChanges.md) is the first user of the change lists. The scene on the graphics card follows.
 - A retained snapshot keeps the shared pages alive, but only its own changes in addition.
