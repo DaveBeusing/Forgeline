@@ -15,6 +15,8 @@ Fences, barrels and grass are thinner than a pixel at the usual camera distance.
 - While the camera moves, a new picture counts for a tenth. While it rests, up to 32 pictures are averaged, so a paused match becomes completely still.
 - Particles are drawn after the blend. Smoke, tracers and sparks therefore leave no trail. The interface is not part of the blend either.
 - The history starts over when the match changes, the camera jumps or turns quickly, the size or a graphics setting changes, or measurements are reset.
+- Averaging makes the picture softer, so the composition sharpens it a little afterwards.
+- Some graphics cards leave the outermost pixels empty while the viewport is shifted. They keep their earlier color, and haze and particles take the depth of the inner neighbor.
 - A captured picture does not change the history, so repeated captures of one moment are equal.
 
 ## Alternatives

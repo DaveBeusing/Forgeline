@@ -525,7 +525,7 @@ Corners, trenches and the ground under vehicles get less light from the sky. `FO
 - `GraphicsDiagnostics.Temporal` reports the number of blended pictures, resets and memory, and the pass timings have an entry `TemporalAntialiasing`.
 
 - The composition sharpens the calm picture a little, because averaging makes it softer. The strength is `GraphicsPostProcessingSettings.Sharpening`.
-- Some graphics cards leave the outermost pixels empty while the picture is shifted. These pixels keep their earlier color.
+- Some graphics cards leave the outermost pixels empty while the picture is shifted. These pixels keep their earlier color, and haze and particles use the depth of the neighbor inside (`DepthInside` in `Depth.hlsli`).
 
 The reasons are in [the decision record](adr/TemporalAntialiasing.md).
 
