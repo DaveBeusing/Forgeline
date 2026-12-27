@@ -71,7 +71,7 @@ public static class GeneratedMapCompiler
             clearance = new SettlementScatterClearance(clearance, map.Settlement);
         }
         var scatter = new EnvironmentScatterGenerator(grid,
-            EnvironmentScatterProfile.Temperate(recipe.ScatterDensityPermille, recipe.MaximumScatterInstances), biomes, clearance);
+            EnvironmentScatterProfile.ForMap(recipe.ScatterProfileId, recipe.ScatterDensityPermille, recipe.MaximumScatterInstances), biomes, clearance);
         using var decorationHash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         long instances = 0;
         foreach (var chunk in terrain.Chunks)
