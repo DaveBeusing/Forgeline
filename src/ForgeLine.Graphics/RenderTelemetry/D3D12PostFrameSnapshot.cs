@@ -346,7 +346,7 @@ internal sealed partial class D3D12GraphicsDevice
     }
 
     private sealed record PostFrameNativeSource(ID3D12Resource Resource, GraphicsPostFrameResourceDescription Description,
-        PlacedSubresourceFootPrint[] Footprints, bool Texture, ResourceStates RestoreState = ResourceStates.PixelShaderResource,
+        PlacedSubresourceFootPrint[] Footprints, bool Texture, ResourceStates RestoreState = ResourceStates.AllShaderResource,
         uint TransitionSubresource = uint.MaxValue);
 
     internal GraphicsPostFrameSnapshotResult CapturePostFrameSnapshot(GraphicsPostFrameReceipt receipt,
