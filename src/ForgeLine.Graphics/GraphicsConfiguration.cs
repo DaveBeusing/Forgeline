@@ -26,6 +26,9 @@ public sealed record GraphicsConfiguration
 
     public bool EnableMemoryDiagnostics { get; init; }
 
+    /// <summary>Lets the processor write frame data directly into the memory of the graphics card, where the device offers it.</summary>
+    public bool FrameDataOnCard { get; init; } = true;
+
     /// <summary>Uses the newer kind of barriers if the driver has them.</summary>
     public bool AllowEnhancedBarriers { get; init; } = true;
 

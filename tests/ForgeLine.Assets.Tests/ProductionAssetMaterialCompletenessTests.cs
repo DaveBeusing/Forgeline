@@ -21,14 +21,16 @@ public sealed class ProductionAssetMaterialCompletenessTests
             var root = json.RootElement;
             if (root.GetProperty("type").GetString() != "texture") continue;
             string source = root.GetProperty("source").GetString()!;
-            if (!source.Contains("production", StringComparison.Ordinal)) continue;
+            if (!IsSurfaceMaster(source)) continue;
             // UI action names such as production_pause are display images,
             // not the physical material masters qualified by this contract.
             if (string.Equals(root.GetProperty("textureUsage").GetString(), "displayImage", StringComparison.OrdinalIgnoreCase)) continue;
             using var file = File.OpenRead(Path.Combine(Path.GetDirectoryName(path)!, source));
             file.ReadExactly(header);
-            Assert.Equal(4096, System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(header[16..20]));
-            Assert.Equal(4096, System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(header[20..24]));
+            // The ground is painted in the size in which it is shown.
+            int side = IsGround(source) ? root.GetProperty("textureMaxDimension").GetInt32() : 4096;
+            Assert.Equal(side, System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(header[16..20]));
+            Assert.Equal(side, System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(header[20..24]));
             Assert.InRange(root.GetProperty("textureMaxDimension").GetInt32(), 512, 2048);
             Assert.True(root.GetProperty("textureGenerateMipmaps").GetBoolean());
             string usage = root.GetProperty("textureUsage").GetString()!;
@@ -37,6 +39,11 @@ public sealed class ProductionAssetMaterialCompletenessTests
         }
         Assert.Equal(24, masters);
     }
+
+    private static bool IsSurfaceMaster(string source) => IsGround(source) || source.Contains("production", StringComparison.Ordinal);
+
+    /// <summary>The surfaces of build/Author-GroundSurfaces.py.</summary>
+    private static bool IsGround(string source) => source.StartsWith("ground/", StringComparison.Ordinal);
 
     [Fact]
     public void PhysicalProductionMeshesResolveCompleteTexturedMaterials()
@@ -78,7 +85,7 @@ public sealed class ProductionAssetMaterialCompletenessTests
                 using var json = System.Text.Json.JsonDocument.Parse(File.ReadAllText(definitionPath));
                 var definition = json.RootElement;
                 if (definition.GetProperty("type").GetString() != "texture" ||
-                    !definition.GetProperty("source").GetString()!.Contains("production", StringComparison.Ordinal)) continue;
+                    !IsSurfaceMaster(definition.GetProperty("source").GetString()!)) continue;
                 if (string.Equals(definition.GetProperty("textureUsage").GetString(), "displayImage", StringComparison.OrdinalIgnoreCase)) continue;
                 var texture = RuntimeTextureData.FromPayload(catalog.Read(
                     AssetId.Parse(definition.GetProperty("id").GetString()!)).Payload);

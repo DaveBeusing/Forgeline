@@ -10,11 +10,39 @@ internal sealed partial class D3D12GraphicsDevice
     private readonly uint[] _uploadRows = new uint[32];
     private readonly ulong[] _uploadRowSizes = new ulong[32];
     private int _activeUploadBatch = -1;
-    private long _uploadAllocations, _uploadTransfers, _uploadSubmissions, _uploadBackpressureWaits, _uploadBytes;
+    // Uploads run on their own queue next to the drawing. Its fence counts separately from the frame fence.
+    private ID3D12CommandQueue? _copyQueue;
+    private ID3D12Fence? _copyFence;
+    private ulong _nextCopyFence = 1;
+    private long _frameUploadBytes, _frameUploadTicks;
+    private long _uploadAllocations, _uploadTransfers, _uploadSubmissions, _uploadBackpressureWaits, _uploadQueueWaits, _uploadBytes;
     private ulong _uploadResidentBytes, _uploadPeakResidentBytes;
     private readonly bool _staticUploadFallback = Environment.GetEnvironmentVariable("FORGELINE_STATIC_BUFFER_UPLOAD_FALLBACK") == "1";
     internal Action<SchedulingOperation>? SchedulingFailureInjection { get; set; }
     private void InjectSchedulingFailure(SchedulingOperation operation) => SchedulingFailureInjection?.Invoke(operation);
+
+    public long UploadBytesLeft
+    {
+        get
+        {
+            ThrowIfDisposed();
+            if (_frameUploadTicks >= UploadArenaLimits.FrameTicks || _frameUploadBytes >= UploadArenaLimits.FrameBytes) return 0;
+            // With a free slot in reserve the next upload cannot run into copies that are still going on.
+            ulong completed = GetCompletedFence(_copyFence!);
+            for (int i = 0; i < UploadArenaLimits.NormalSlots; i++)
+                if (i != _activeUploadBatch && (_uploadBatches[i] is not { } batch || UploadArenaLimits.CanReset(batch.Fence, completed)))
+                    return UploadArenaLimits.FrameBytes - _frameUploadBytes;
+            return 0;
+        }
+    }
+
+    private void OpenCopyQueue()
+    {
+        _copyQueue = _device.CreateCommandQueue(CommandListType.Copy);
+        _copyQueue.Name = "ForgeLine Copy Queue";
+        _copyFence = _device.CreateFence(0);
+        _copyFence.Name = "ForgeLine Copy Fence";
+    }
 
     internal UploadArenaDiagnostics UploadDiagnostics
     {
@@ -25,7 +53,8 @@ internal sealed partial class D3D12GraphicsDevice
             foreach (UploadBatch? batch in _uploadBatches) if (batch is not null) slots++;
             return new(slots, _uploadResidentBytes, _uploadPeakResidentBytes, _uploadAllocations,
                 _uploadTransfers, _uploadSubmissions, _uploadBackpressureWaits, _uploadBytes,
-                _memoryBudgetSampled ? System.Diagnostics.Stopwatch.GetElapsedTime(_memoryBudgetSampleTimestamp).TotalMilliseconds : null);
+                _memoryBudgetSampled ? System.Diagnostics.Stopwatch.GetElapsedTime(_memoryBudgetSampleTimestamp).TotalMilliseconds : null)
+            { QueueWaits = _uploadQueueWaits };
         }
     }
 
@@ -33,6 +62,7 @@ internal sealed partial class D3D12GraphicsDevice
     {
         ThrowIfDisposed();
         description.Validate(initialData.Length);
+        long started = System.Diagnostics.Stopwatch.GetTimestamp();
         if (_staticUploadFallback)
         {
             IGraphicsBuffer fallback = CreateBuffer(new(description.SizeInBytes, GraphicsBufferMemory.Upload));
@@ -48,11 +78,11 @@ internal sealed partial class D3D12GraphicsDevice
         using var frozenSource = _boundInputTracker is null ? null : new GraphicsBoundFrozenSource(initialData);
         ReadOnlySpan<byte> consumed = frozenSource is null ? initialData : frozenSource.Bytes;
         _ = UploadArenaLimits.Capacity(description.SizeInBytes);
-        // Buffers start in COMMON and promote to COPY_DEST on their first copy.
-        ID3D12Resource resource = _device.CreateCommittedResource(HeapType.Default,
-            ResourceDescription.Buffer(description.SizeInBytes), ResourceStates.Common);
+        // Buffers start in COMMON. Copying promotes them, and so does their first use as vertices or indices.
+        D3D12MemoryPool.PooledResource memory = _meshMemory!.Create(ResourceDescription.Buffer(description.SizeInBytes), ResourceStates.Common);
+        ID3D12Resource resource = memory.Native;
         _buffersCreated++;
-        var buffer = new D3D12GraphicsBuffer(this, new(description.SizeInBytes, GraphicsBufferMemory.GpuLocal), resource);
+        var buffer = new D3D12GraphicsBuffer(this, new(description.SizeInBytes, GraphicsBufferMemory.GpuLocal), memory);
         try
         {
             UploadBatch batch = AcquireUploadBatch(description.SizeInBytes);
@@ -62,8 +92,6 @@ internal sealed partial class D3D12GraphicsDevice
             try { consumed.CopyTo(mapped.Slice(checked((int)offset), consumed.Length)); }
             finally { batch.Upload.Unmap(0); }
             batch.Commands.CopyBufferRegion(resource, 0, batch.Upload, offset, description.SizeInBytes);
-            batch.Commands.ResourceBarrierTransition(resource, ResourceStates.CopyDest,
-                description.Usage == StaticGraphicsBufferUsage.Index ? ResourceStates.IndexBuffer : ResourceStates.VertexAndConstantBuffer);
             FinishUploadTransfer(batch, buffer.Lifetime, offset + description.SizeInBytes, description.SizeInBytes);
             RecordCaptureInput(consumed);
             if (_boundInputTracker is { } tracker)
@@ -72,6 +100,7 @@ internal sealed partial class D3D12GraphicsDevice
                     frozenSource!.Sha256, (ulong)consumed.Length, tracker.Pending(buffer.Lifetime));
                 tracker.Commit(buffer.Lifetime, path: "initialized-static-gpu-local", usage: description.Usage.ToString());
             }
+            _frameUploadTicks += System.Diagnostics.Stopwatch.GetTimestamp() - started;
             return buffer;
         }
         catch { buffer.Dispose(); throw; }
@@ -86,9 +115,10 @@ internal sealed partial class D3D12GraphicsDevice
             if (UploadArenaLimits.CanAppend(active.Used, active.Capacity, bytes, active.Destinations.Count)) return active;
             FlushUploads();
         }
-        ulong completed = GetCompletedFence();
-        int first = bytes > UploadArenaLimits.NormalBytes ? 3 : 0;
-        int end = first == 3 ? 4 : 3;
+        RetireFinishedUploads();
+        ulong completed = GetCompletedFence(_copyFence!);
+        int first = bytes > UploadArenaLimits.NormalBytes ? UploadArenaLimits.NormalSlots : 0;
+        int end = first == 0 ? UploadArenaLimits.NormalSlots : UploadArenaLimits.SlotCount;
         int selected = -1;
         for (int i = first; i < end; i++)
         {
@@ -100,9 +130,10 @@ internal sealed partial class D3D12GraphicsDevice
             for (int i = first + 1; i < end; i++)
                 if (_uploadBatches[i]!.Fence < _uploadBatches[selected]!.Fence) selected = i;
             _uploadBackpressureWaits++;
-            WaitForFence(_uploadBatches[selected]!.Fence);
-            completed = GetCompletedFence();
-            _resources.Collect(completed);
+            WaitForUpload(_uploadBatches[selected]!.Fence);
+            RetireFinishedUploads();
+            completed = GetCompletedFence(_copyFence!);
+            _resources.Collect(GetCompletedFence());
         }
         UploadBatch? batch = _uploadBatches[selected];
         if (batch is not null && !UploadArenaLimits.CanReset(batch.Fence, completed))
@@ -130,7 +161,8 @@ internal sealed partial class D3D12GraphicsDevice
         batch.Allocator.Reset();
         batch.Commands.Reset(batch.Allocator);
         batch.Used = 0;
-        batch.Destinations.Clear();
+        // The copy may have finished only after the last look, so its resources are still marked as written.
+        ReleaseDestinations(batch, 0);
         batch.ProvenanceGeneration = _boundInputTracker?.NewBatch() ?? 0;
         batch.ProvenanceSlot = selected;
         _activeUploadBatch = selected;
@@ -140,10 +172,12 @@ internal sealed partial class D3D12GraphicsDevice
     private void FinishUploadTransfer(UploadBatch batch, GraphicsResourceRetirement.Resource lifetime, ulong used, ulong bytes)
     {
         lifetime.Recording = true;
+        lifetime.Upload = batch;
         batch.Destinations.Add(lifetime);
         batch.Used = used;
         _uploadTransfers++;
         _uploadBytes = checked(_uploadBytes + (long)bytes);
+        _frameUploadBytes += (long)bytes;
         _boundInputTracker?.Queue(lifetime, batch.ProvenanceSlot, batch.ProvenanceGeneration, used - bytes, bytes);
     }
 
@@ -169,24 +203,18 @@ internal sealed partial class D3D12GraphicsDevice
             batch.Fence = ulong.MaxValue;
             provenanceStage = "execute";
             InjectSchedulingFailure(SchedulingOperation.ExecuteUpload);
-            _commandQueue.ExecuteCommandList(batch.Commands);
+            _copyQueue!.ExecuteCommandList(batch.Commands);
             if (observeProvenance)
                 try { _boundInputTracker!.UploadState(batch.ProvenanceSlot, batch.ProvenanceGeneration, "execute-returned"); }
                 catch (Exception error) { _boundInputTracker!.Invalidate(); provenanceFailure = error; }
             provenanceStage = "signal";
             InjectSchedulingFailure(SchedulingOperation.SignalUpload);
-            ulong fence = _nextFenceValue++;
-            CheckResult(_commandQueue.Signal(_frameFence, fence), "upload-signal-failed");
+            ulong fence = _nextCopyFence++;
+            CheckResult(_copyQueue.Signal(_copyFence!, fence), "upload-signal-failed");
             batch.Fence = fence;
             if (observeProvenance)
                 try { _boundInputTracker!.UploadState(batch.ProvenanceSlot, batch.ProvenanceGeneration, "signaled", fence); }
                 catch (Exception error) { _boundInputTracker!.Invalidate(); provenanceFailure ??= error; }
-            foreach (GraphicsResourceRetirement.Resource destination in batch.Destinations)
-            {
-                destination.LastUseFence = Math.Max(destination.LastUseFence, fence);
-                destination.Recording = false;
-            }
-            batch.Destinations.Clear();
             _uploadSubmissions++;
         }
         catch (Exception exception)
@@ -202,11 +230,68 @@ internal sealed partial class D3D12GraphicsDevice
             System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(provenanceFailure).Throw();
     }
 
+    /// <summary>The frame being recorded reads a resource of this upload. If the copy still runs, the graphics queue waits for it.</summary>
+    private void MakeUploadVisible(UploadBatch batch)
+    {
+        if (_activeUploadBatch >= 0 && ReferenceEquals(_uploadBatches[_activeUploadBatch], batch)) FlushUploads();
+        ulong lastUse = 0;
+        if (GetCompletedFence(_copyFence!) < batch.Fence)
+        {
+            CheckResult(_commandQueue.Wait(_copyFence!, batch.Fence), "upload-wait-failed");
+            _uploadQueueWaits++;
+            // The next signal of the graphics queue comes after this wait, so it also proves the copy.
+            lastUse = _nextFenceValue;
+        }
+        ReleaseDestinations(batch, lastUse);
+    }
+
+    /// <summary>Resources whose copy is complete can be read, and released, without any wait.</summary>
+    private void RetireFinishedUploads()
+    {
+        ulong? completed = null;
+        for (int i = 0; i < _uploadBatches.Length; i++)
+        {
+            if (i == _activeUploadBatch || _uploadBatches[i] is not { Destinations.Count: > 0 } batch) continue;
+            completed ??= GetCompletedFence(_copyFence!);
+            if (UploadArenaLimits.CanReset(batch.Fence, completed.Value)) ReleaseDestinations(batch, 0);
+        }
+    }
+
+    private static void ReleaseDestinations(UploadBatch batch, ulong lastUse)
+    {
+        foreach (GraphicsResourceRetirement.Resource destination in batch.Destinations)
+        {
+            destination.LastUseFence = Math.Max(destination.LastUseFence, lastUse);
+            destination.Recording = false;
+            destination.Upload = null;
+        }
+        batch.Destinations.Clear();
+    }
+
+    private void WaitForUpload(ulong fence) => WaitForFence(_copyFence!, fence);
+
+    /// <summary>Waits until the copy queue is empty, even if the signal of an earlier upload failed.</summary>
+    private void FinishAllUploads()
+    {
+        if (_copyQueue is null || _uploadTransfers == 0) return;
+        ulong fence = _nextCopyFence++;
+        CheckResult(_copyQueue.Signal(_copyFence!, fence), "upload-signal-failed");
+        WaitForUpload(fence);
+        foreach (UploadBatch? batch in _uploadBatches)
+        {
+            if (batch is null) continue;
+            batch.Fence = Math.Min(batch.Fence, fence);
+            ReleaseDestinations(batch, 0);
+        }
+    }
+
     private void ReleaseUploadArena()
     {
         foreach (UploadBatch? batch in _uploadBatches) batch?.Dispose();
         Array.Clear(_uploadBatches);
         _uploadResidentBytes = 0;
+        _copyFence?.Dispose();
+        _copyQueue?.Dispose();
     }
 
     private sealed class UploadBatch : IDisposable
@@ -223,10 +308,10 @@ internal sealed partial class D3D12GraphicsDevice
             Upload = device.CreateCommittedResource(HeapType.Upload, ResourceDescription.Buffer(capacity), ResourceStates.GenericRead);
             try
             {
-                Allocator = device.CreateCommandAllocator(CommandListType.Direct);
+                Allocator = device.CreateCommandAllocator(CommandListType.Copy);
                 try
                 {
-                    Commands = device.CreateCommandList<ID3D12GraphicsCommandList>(CommandListType.Direct, Allocator);
+                    Commands = device.CreateCommandList<ID3D12GraphicsCommandList>(CommandListType.Copy, Allocator);
                     try { Commands.Close(); }
                     catch { Commands.Dispose(); throw; }
                 }

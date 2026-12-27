@@ -79,4 +79,6 @@ public interface IGraphicsFrameObservation
     bool TryGetPassTimings(ulong submissionFence, out GraphicsPassTimings timings);
     /// <summary>Asks the adapter for its memory budget. Intended for rare use, not for every frame.</summary>
     GraphicsMemoryDiagnostics SampleMemoryBudget();
+    /// <summary>What the graphics memory of this device is used for.</summary>
+    GraphicsMemoryUse MemoryUse => default;
 }
