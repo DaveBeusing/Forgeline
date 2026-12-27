@@ -31,7 +31,7 @@ Triangles that the graphics card draws in the reference battles, eight direction
 
 The goal of 30 % fewer triangles in `BattleVillage` at 40 m is missed. The camera looks down from above, so houses cover hardly anything. Objects that close are also drawn by the processor, and houses and trees of the map have a renderer of their own. In these scenes the comparison stays off.
 
-In a synthetic battle with 60 walls and a low camera, 5 to 8 % of the objects in the view are left out on average, and about a third in single pictures.
+In a synthetic battle with 60 walls and a low camera, 5 to 8 % of the objects in the view are left out on average, and up to half in single pictures.
 
 The time on a real graphics card has not been measured. The limits above are estimates until then.
 
@@ -39,4 +39,4 @@ The time on a real graphics card has not been measured. The limits above are est
 
 - Pictures with and without the comparison are the same, bit by bit: 180 pictures with a jumping camera, walls and highlights, and 96 pictures of the reference battles with terrain. `HiddenObjectTests` repeats a part of them.
 - Plants and buildings of the map profit only when they move to the lists of the graphics card.
-- The pyramid needs about 1.3 times the memory of a picture with half the size and four bytes per pixel, 2.6 MB at 1920 x 1080.
+- The pyramid needs about 1.3 times the memory of a picture with half the size and four bytes per pixel, 2.8 MB at 1920 x 1080.
