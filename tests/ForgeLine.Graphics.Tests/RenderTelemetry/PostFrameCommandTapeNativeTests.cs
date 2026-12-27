@@ -122,7 +122,7 @@ public sealed class PostFrameCommandTapeNativeTests
             var compiler = new DxcShaderCompiler();
             var vertex = compiler.Compile("cbuffer C:register(b0){float Z;} float4 VSMain(float3 p:POSITION):SV_Position{return float4(p.xy,Z,1);}",
                 GraphicsShaderStage.Vertex, "VSMain", "SoftwarePostFrameReceiverVertex.hlsl");
-            var pixel = compiler.Compile("Texture2D Color:register(t0); Texture2D<float> Shadow:register(t15); cbuffer S:register(b1){float4x4 P;float4 CenterRadius;float4 ShadowData;} float4 PSMain(float4 p:SV_Position):SV_Target {return float4(Color.Load(int3(0,0,0)).rgb*Shadow.Load(int3(0,0,0))*ShadowData.y,1);}",
+            var pixel = compiler.Compile("Texture2D Color:register(t0); Texture2D<float> Shadow:register(t15); cbuffer S:register(b1){float4x4 P;float4 Views[4];float4 Parameters;} float4 PSMain(float4 p:SV_Position):SV_Target {return float4(Color.Load(int3(0,0,0)).rgb*Shadow.Load(int3(0,0,0))*Parameters.w,1);}",
                 GraphicsShaderStage.Pixel, "PSMain", "SoftwarePostFrameReceiverPixel.hlsl");
             Receiver = Own(Device.CreateGraphicsPipeline(new(vertex, pixel)
             {
@@ -147,7 +147,7 @@ public sealed class PostFrameCommandTapeNativeTests
                 duringRecording?.Invoke();
                 if (Device.DirectionalShadows.Enabled)
                 {
-                    context.BeginDirectionalShadowPass(new(Matrix4x4.Identity, Vector3.Zero, 1, 1));
+                    context.BeginDirectionalShadowPass(new GraphicsDirectionalShadowFrame(Matrix4x4.Identity, Vector3.Zero, 1, 1));
                     context.EndDirectionalShadowPass();
                 }
                 if (draw)
@@ -362,7 +362,7 @@ public sealed class PostFrameCommandTapeNativeTests
                     Assert.True(Assert.Single(witness.Events, x => x.Draw is not null).Draw!.Indexed);
                     Assert.Contains(witness.Creations, x => x.CreationRole == PostFrameTapeCreationRole.DirectionalShadowReceiver);
                     Assert.Contains(witness.Events, x => x.RootWords is { Buffered: true, Parameter: 0, SourceOffset: 256 } words && words.ArenaSlot == capture.Slot && words.ArenaIdentity > 0);
-                    Assert.Contains(witness.Events, x => x.RootWords is { Buffered: true, WordCount: 24, SourceOffset: 0, OwnerSource: PostFrameTapeOwnerPostcondition.ShadowReceiverImplicit });
+                    Assert.Contains(witness.Events, x => x.RootWords is { Buffered: true, WordCount: 40, SourceOffset: 0, OwnerSource: PostFrameTapeOwnerPostcondition.ShadowReceiverImplicit });
                     Assert.All(result.Resources.Where(x => x.Description.Kind is "buffer" or "texture"), x => Assert.NotNull(x.Description.CausalIdentityId));
                 }
                 fixture.RetainFunctionalEvidence(capture, result); GraphicsPostFrameSnapshots.CompleteExport(fixture.Device, receipt, result);

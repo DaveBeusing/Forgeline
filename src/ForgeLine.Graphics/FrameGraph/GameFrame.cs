@@ -21,7 +21,7 @@ internal enum GameFrameTarget { Picture, Scene, Depth, OverlayDepth, Shadows }
 
 /// <summary>Everything the order of a frame depends on. Two equal keys give the same graph.</summary>
 internal readonly record struct GameFrameKey(int Width, int Height, int BufferCount, bool LinearScene, float ResolutionScale,
-    bool Atmosphere, bool ParticleDepth, int ShadowResolution, bool KeepTargets);
+    bool Atmosphere, bool ParticleDepth, int ShadowResolution, bool KeepTargets, int ShadowCascades = 1);
 
 /// <summary>
 /// Declares the frame of the game. Passes that copy targets for diagnostics are always declared, so they never change
@@ -37,7 +37,7 @@ internal sealed class GameFrame
         Key = key;
         Array.Fill(_passes, -1); Array.Fill(_targets, -1);
         var plan = new GraphicsFramePlan(key.Width, key.Height, key.BufferCount, key.LinearScene, key.ShadowResolution,
-            key.Atmosphere || key.ParticleDepth, key.ResolutionScale);
+            key.Atmosphere || key.ParticleDepth, key.ResolutionScale, key.ShadowCascades);
         var graph = new FrameGraphBuilder();
 
         FrameTargetContent picture = Target(GameFrameTarget.Picture, plan.Output, external: true);

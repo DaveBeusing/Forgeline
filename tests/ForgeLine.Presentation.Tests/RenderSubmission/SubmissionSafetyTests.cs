@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.InteropServices;
 using ForgeLine.Graphics;
 using ForgeLine.Presentation.RenderSubmission;
 using ForgeLine.Simulation;
@@ -181,11 +182,38 @@ public sealed class SubmissionSafetyTests
     {
         var snapshot = CreateWorld(Enumerable.Range(0, 20).Select(i => Root(i, Vector3.Zero)).ToArray()).CurrentSnapshot!;
         using var budget = new ShadowRootBudget(snapshot);
-        for (int i = 0; i < 10; i++) budget.IncludePart(0, true);
-        for (int i = 1; i < 20; i++) budget.IncludePart(i, i != 19);
+        for (int i = 0; i < 10; i++) budget.IncludePart(0, true, 10);
+        for (int i = 1; i < 20; i++) budget.IncludePart(i, i != 19, 10);
         Assert.Equal(5, budget.Select(5));
         Assert.False(budget.Selected(0)); Assert.False(budget.Selected(19));
         Assert.Equal(5, Enumerable.Range(0, 20).Count(budget.Selected));
+    }
+
+    [Fact]
+    public void ShadowBudgetGivesUpTheSmallestObjectsFirst()
+    {
+        var snapshot = CreateWorld(Enumerable.Range(0, 20).Select(i => Root(i, Vector3.Zero)).ToArray()).CurrentSnapshot!;
+        using var budget = new ShadowRootBudget(snapshot);
+        for (int i = 0; i < 20; i++) { budget.IncludePart(i, true, 4 + i * 3); budget.IncludePart(i, true, 4 + i * 3); }
+        Assert.Equal(7, budget.Select(14));
+        Assert.All(Enumerable.Range(0, 20), i => Assert.Equal(i >= 13, budget.Selected(i)));
+    }
+
+    [Fact]
+    public void ShadowDrawLimitKeepsTheDrawCallsWithTheLargestObjects()
+    {
+        using var graphics = new FakeGraphicsDevice { DirectionalShadows = new(DirectionalShadowQuality.Medium), CaptureUploads = true };
+        using var renderer = new SimpleInstanceRenderer(graphics);
+        var camera = new RtsCamera();
+        // The small objects come first in the world and would take the only draw call.
+        var world = CreateWorld([.. Enumerable.Range(0, 30).Select(i => Root(i, camera.Target) with { Transform = new(camera.Target, Quaternion.Identity, new(1)) }),
+            Root(30, camera.Target) with { Transform = new(camera.Target, Quaternion.Identity, new(20)) }]);
+        var frame = DirectionalShadowProjection.Create(camera.CaptureState(), SceneLightingSettings.Default, graphics.DirectionalShadows)[0];
+        var context = new FakeGraphicsCommandContext { CaptureDraws = true };
+        renderer.RenderShadow(context, camera, world, 1, frame, 1, 256);
+        DrawRecord draw = Assert.Single(context.Draws);
+        Assert.Equal(1, draw.InstanceCount);
+        Assert.Equal(20, MemoryMarshal.Read<float>(((FakeGraphicsBuffer)draw.Instances).LastUpload.AsSpan(draw.InstanceOffset)));
     }
 
     [Fact]

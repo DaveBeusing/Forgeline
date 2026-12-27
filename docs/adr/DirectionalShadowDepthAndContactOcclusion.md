@@ -1,5 +1,7 @@
 # Directional shadow depth and contact occlusion
 
+Status: The single map with a fixed size is replaced by [Shadow views along the visible ground](ShadowViewsAlongTheVisibleGround.md). Ownership, authorized casters and contact occlusion still apply.
+
 ## Decision
 
 Use one stabilized camera-relative orthographic directional depth map as the measured, bounded alternative to cascades. Low/Medium/High select 1024/2048/4096 square maps, 180/450/750 metre radii and 1024/4096/8192 caster submissions. Every profile has one map and a hard 256-draw limit. Disabled is the default and allocates no shadow targets, descriptors or constant arena. General cascades, time-of-day, ray tracing and screen-space AO are outside this implementation.

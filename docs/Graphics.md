@@ -6,7 +6,7 @@ The [serial rendering integration report](rendering/performance-integration/Qual
 
 The explicit [graphics reference performance lane](GraphicsReferencePerformance.md) records renderer-cold/warm camera runs, allocations, resource observations and fence-qualified pass distributions. Graphics diagnostics expose the direct-queue timestamp frequency; the client collector owns benchmark evidence without changing simulation authority or normal frame recording.
 
-Terrain surface refinement retains the existing four-layer/thirteen-texture pipeline, thirteen-sample ceiling, 64-DWORD direct root signature and 18-DWORD buffered shadow receiver. Pixel-footprint-filtered color/normal detail and Rock-only slope-adaptive coordinates share existing textures and passes. Construction-time settings validate before native allocation; no new GPU target or descriptor class is introduced. Vegetation uses copied, viewer-authorized instance transforms with the same phase in World and SunShadowDepth. Authoring ranges, culling/LOD policy and qualified viewpoints are described in [World Asset Presentation](WorldAssetPresentation.md); the architectural choice is recorded in [Bounded Terrain Surface Refinement](adr/BoundedTerrainSurfaceRefinement.md).
+Terrain surface refinement retains the existing four-layer/thirteen-texture pipeline, thirteen-sample ceiling, 64-DWORD direct root signature and 40-DWORD buffered shadow receiver. Pixel-footprint-filtered color/normal detail and Rock-only slope-adaptive coordinates share existing textures and passes. Construction-time settings validate before native allocation; no new GPU target or descriptor class is introduced. Vegetation uses copied, viewer-authorized instance transforms with the same phase in World and SunShadowDepth. Authoring ranges, culling/LOD policy and qualified viewpoints are described in [World Asset Presentation](WorldAssetPresentation.md); the architectural choice is recorded in [Bounded Terrain Surface Refinement](adr/BoundedTerrainSurfaceRefinement.md).
 
 The optional [render-owner telemetry](rendering/render-engine-upgrade/Telemetry.md) is an owner-thread observation interface alongside the existing graphics contract. New explicit native records retain raw begin/end ticks, queue fences and device/resource generations; default `GraphicsDiagnostics` layouts remain unchanged. Logical live/retiring bytes, staging, descriptors and pending uploads are distinct from DXGI usage and physical allocation, which remains unavailable.
 
@@ -453,20 +453,24 @@ The log line `[graphics:targets]` shows how much memory the targets take, how mu
 
 Set `FORGELINE_SHADOW_QUALITY=Low`, `Medium` or `High` before starting the client. Omit it or use `Disabled` for the default path with no shadow allocation or extra depth draws. Unknown profiles fail explicitly. Shadows work with direct output and optional linear scene composition; UI/debug overlays remain outside lighting. Profiles are composed before renderer construction; runtime profile changes require rebuilding the renderers.
 
-| Profile | Map resolution | Radius (m) | Maximum caster submissions | Maximum depth draws | Depth payload |
-| --- | --- | --- | --- | --- | --- |
-| Disabled | 0 | 0 | 0 | 0 | 0 |
-| Low | 1024² | 180 | 1024 | 256 | 4 MiB |
-| Medium | 2048² | 450 | 4096 | 256 | 16 MiB |
-| High | 4096² | 750 | 8192 | 256 | 64 MiB |
+| Profile | Views | Texels per view | Largest view | Depth comparisons | Casters per view | Draws per view | Depth payload |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Disabled | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Low | 1 | 1024² | 400 m | 4 | 1024 | 256 | 4 MiB |
+| Medium | 3 | 2048² | 4,800 m | 16 | 4096 | 256 | 48 MiB |
+| High | 4 | 2048² | 4,800 m | 16 | 8192 | 256 | 64 MiB |
 
-Each enabled profile uses one stable camera-relative orthographic map, the measured alternative to cascades. Coverage remains fixed as zoom changes, X/Y placement snaps to whole light-space texels, and receivers fade near the map/radius boundary. Strategic zoom therefore has deliberately limited shadow distance. Terrain uses at most 128 depth draws; objects consume the remaining budgets. VFX and hidden entities do not cast. Caster order follows the immutable authorized snapshot; dense scenes can omit later casters when capped.
+The views follow the ground that the camera sees, from the bottom of the picture to the top. They lie side by side in one map. Each view moves in whole texels and changes its size in fixed steps, so shadow edges stand still while the camera moves. Near its border, a view blends into the next one, and the last one fades out. Low has a small largest view, so its shadows end earlier when the camera is far away.
+
+Terrain uses at most 128 draws per view, and objects use the rest. VFX and hidden entities do not cast. Objects and terrain that an earlier view shows completely are left out of later views, and so are objects smaller than 1.5 texels. If a limit is reached, the largest objects on screen are drawn first. The reasons are in [the decision record](adr/ShadowViewsAlongTheVisibleGround.md).
 
 The graphics device owns one R32 typeless target with a D32 depth view, an R32 shader-resource view and one SRV. All frames share it, like the scene target. Configure/disable, suspension, resize and fatal device-loss ownership follow the established frame contract. Its resolution does not depend on the window, but it lies in the same heap as the other targets and is created again with them. Buffered per-draw constants keep terrain within the root-signature budget; the fixed arena adds 3 MiB at three buffers, independently from depth texel payload. Neither figure is total driver VRAM.
 
-Four bilinearly weighted depth comparisons implement PCF; receiver-plane correction and bounded bias address sloped receivers. Shadows attenuate direct light only. Local contact occlusion uses actual depth-blocker separation, fades to zero within 1.5 metres and affects ambient by at most 15% (12% default). It is separate from material AO and is not SSAO/GTAO. Hemisphere ambient, emissive, exposure and output transfer remain intact. See [Directional Shadow Depth and Contact Occlusion](adr/DirectionalShadowDepthAndContactOcclusion.md).
+Low weights four depth comparisons bilinearly, and Medium and High weight 16 with a soft tent; receiver-plane correction and bounded bias address sloped receivers. Shadows attenuate direct light only. Local contact occlusion uses actual depth-blocker separation, fades to zero within 1.5 metres and affects ambient by at most 15% (12% default). It is separate from material AO and is not SSAO/GTAO. Hemisphere ambient, emissive, exposure and output transfer remain intact. See [Directional Shadow Depth and Contact Occlusion](adr/DirectionalShadowDepthAndContactOcclusion.md).
 
-`GraphicsDiagnostics.DirectionalShadows` and client qualification `metrics.directionalShadows` report profile, resolution, one-map count, target bytes, descriptors, successful CPU submission identity, draw/caster counts, CPU recording cost and completed-fence GPU shadow time. `Frame.Plan.Shadow` includes the target/lifetime contract. World pass timings exclude the depth pass; total GPU frame timing includes it. Asset texture residency excludes render targets, which are reported separately. Visual qualification retains the existing terrain/material budgets and adds only the explicit shadow draw/descriptor counts.
+`GraphicsDiagnostics.DirectionalShadows` and client qualification `metrics.directionalShadows` report profile, texels per view, number of views, target bytes, descriptors, successful CPU submission identity, draw/caster counts, CPU recording cost and completed-fence GPU shadow time. `Frame.Plan.Shadow` includes the target/lifetime contract. World pass timings exclude the depth pass; total GPU frame timing includes it. Asset texture residency excludes render targets, which are reported separately. Visual qualification retains the existing terrain/material budgets and adds only the explicit shadow draw/descriptor counts.
+
+The timings below were measured with the earlier single map. [Visual budgets](VisualBudgets.md) has the current cost in the reference battle.
 
 Hardware qualification command:
 

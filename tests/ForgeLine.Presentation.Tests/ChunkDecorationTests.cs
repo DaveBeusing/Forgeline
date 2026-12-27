@@ -85,7 +85,9 @@ public sealed class ChunkDecorationTests
         var right = ChunkDecorationFixture.Camera(new(384, 0, 384), 180);
         cache.Prepare(snapshot, default, left, new(1600, 900, 1), settings);
         var before = cache.Diagnostics;
-        var shadow = new GraphicsDirectionalShadowFrame(right.GetMatrices(1600, 900).ViewProjection, right.Target, 200, 1000);
+        // The light is almost level, so the far chunk can shade the picture.
+        var shadow = new GraphicsDirectionalShadowFrame(Matrix4x4.CreateLookAt(new(2000, 20, 2000), Vector3.Zero, Vector3.UnitY) *
+            Matrix4x4.CreateOrthographic(2000, 2000, 1, 6000), Vector3.Zero, 1000, 6000);
         Assert.Throws<InvalidOperationException>(() => cache.Prepare(snapshot, default, left, new(1600, 900, 1, shadow), settings));
         Assert.Equal(before, cache.Diagnostics);
         cache.AssertPrepared(left, 1600, 900, null);

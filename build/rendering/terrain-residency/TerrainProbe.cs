@@ -126,10 +126,16 @@ internal static class TerrainProbe
                         world.TrySampleHeight(target.X, target.Y, out float h);
                         camera.ApplyState(camera.CaptureState() with { Target = new(target.X, h, target.Y), Distance = distance });
                     }
-                    GraphicsDirectionalShadowFrame shadow = default;
+                    GraphicsShadowCascades shadow = default;
                     Action<IGraphicsCommandContext> record = context =>
                     {
-                        context.BeginDirectionalShadowPass(shadow); renderer.RenderShadow(context, shadow, 4096); context.EndDirectionalShadowPass();
+                        context.BeginDirectionalShadowPass(shadow);
+                        for (int view = 0; view < shadow.Count; view++)
+                        {
+                            if (view > 0) context.SelectShadowCascade(view);
+                            renderer.RenderShadow(context, shadow[view], 4096);
+                        }
+                        context.EndDirectionalShadowPass();
                         renderer.Render(context, camera); context.BeginPass(GraphicsFramePass.Overlay);
                     };
                     for (int i = 0; i < 128; i++)
