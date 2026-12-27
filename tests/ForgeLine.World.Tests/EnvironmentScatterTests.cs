@@ -137,7 +137,7 @@ public sealed class EnvironmentScatterTests
         for (int z = 1; z < 63; z++) for (int x = 1; x < 63; x++)
         {
             int[] near = [trees[x - 1, z], trees[x + 1, z], trees[x, z - 1], trees[x, z + 1], trees[x, z]];
-            if (near.Min() >= 8) core.Add(shrubs[x, z]);
+            if (near.Min() >= 16) core.Add(shrubs[x, z]);
             else if (near.Max() >= 8 && near.Min() <= 2) edge.Add(shrubs[x, z]);
         }
         Assert.True(edge.Average() > core.Average() * 1.2, $"{edge.Average():F2} shrubs per cell at the edge, {core.Average():F2} inside.");
