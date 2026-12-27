@@ -81,10 +81,13 @@ public sealed class TemporalAntialiasingTests
     }
 
     // Some graphics cards leave out the last column while the picture is shifted to the left.
-    [Fact]
-    public void PixelsThatTheShiftLeavesEmptyKeepTheirEarlierColor()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void PixelsThatTheShiftLeavesEmptyKeepTheirEarlierColorAndHaze(bool haze)
     {
-        using var bench = new Bench();
+        using var bench = new Bench { Haze = haze };
+        if (haze) bench.Graphics.ConfigureAtmosphere(GraphicsAtmosphereSettings.Default with { Quality = AtmosphereQuality.Distance, Density = .01f, StartDistance = 0 });
         bench.Graphics.ConfigurePostProcessing(new() { Antialiasing = AntialiasingMode.Temporal });
         for (int i = 0; i < 64; i++) bench.Render(3);
         byte[] complete = bench.Capture(3);
@@ -188,6 +191,7 @@ public sealed class TemporalAntialiasingTests
         internal D3D12GraphicsDevice Graphics { get; }
         internal ulong Scene { get; set; } = 1;
         internal bool EmptyColumn { get; set; }
+        internal bool Haze { get; init; }
 
         internal Bench()
         {
@@ -218,6 +222,11 @@ public sealed class TemporalAntialiasingTests
             if (Graphics.TemporalAntialiasing)
                 context.SetTemporalView(new(Matrix4x4.CreateLookAt(position, position - Vector3.UnitZ, Vector3.UnitY) * Projection,
                     new(-Projection.M33, Projection.M43), position, WallDistance, Scene));
+            if (Haze)
+            {
+                Assert.True(Matrix4x4.Invert(Matrix4x4.CreateLookAt(position, position - Vector3.UnitZ, Vector3.UnitY) * Projection, out Matrix4x4 inverse));
+                context.SetAtmosphereView(new(inverse, position, 100));
+            }
             float half = WallDistance / Projection.M11;
             context.SetPipeline(_wires);
             float share = EmptyColumn ? 1 - 1f / Width : 1;

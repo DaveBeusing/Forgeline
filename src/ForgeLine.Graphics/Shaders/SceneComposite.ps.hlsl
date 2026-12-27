@@ -61,7 +61,7 @@ float3 FilterDisplayLinear(float3 value, float3 north, float3 south,
 float3 SharpenDisplayLinear(float3 value, float3 north, float3 south, float3 west, float3 east, float strength) {
     float3 low=min(value,min(min(north,south),min(west,east)));
     float3 high=max(value,max(max(north,south),max(west,east)));
-    float3 room=(high-low)*0.25;
+    float3 room=(high-low)*0.1;
     return saturate(clamp(value+strength*(value-(north+south+west+east)*0.25),low-room,high+room));
 }
 float3 FilterNeighborhood(float3 value, float3 north, float3 south, float3 west, float3 east, Output input) {
@@ -91,6 +91,9 @@ float3 DisplayLinear(float4 scene, int2 pixel, Output input, uint2 dimensions) {
 #endif
 #if ATMOSPHERE
     float depth=Depth.Load(int3(pixel,0));
+    // The shift of temporal antialiasing may leave the outermost depth empty. Without this, haze would be missing there.
+    int2 last=int2(dimensions)-1;
+    if(input.Post.w>0 && ShowsNothing(depth) && (any(pixel==0) || any(pixel==last))) depth=Depth.Load(int3(clamp(pixel,1,last-1),0));
     if(input.Settings.z>0.5 && !ShowsNothing(depth)) {
         float2 uv=(float2(pixel)+0.5)/float2(dimensions);
         float4 world=mul(float4(uv*float2(2,-2)+float2(-1,1),depth,1),
