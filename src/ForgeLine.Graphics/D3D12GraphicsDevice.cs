@@ -649,7 +649,6 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         _resources.Collect(GetCompletedFence());
 
         ApplyPendingResize();
-        PrepareSceneBackground(clearColor);
 
         if (_surfaceLifecycle.IsSuspended)
         {
