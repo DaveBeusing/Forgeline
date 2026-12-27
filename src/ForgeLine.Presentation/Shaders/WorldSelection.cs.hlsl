@@ -65,6 +65,16 @@ static const uint LevelShift = 8, DeepestShift = 10, EnemyBit = 1u << 12, Pointe
 // The totals begin with the parts of every view, then with what they would be at the lowest detail.
 static const uint LowestTotals = 32, SeenTotals = 64, ReducedFlag = 80, MeshTotals = 84, Cuts = 96, Sizes = 128, SizeSteps = 256;
 
+// Marked objects of different colors can cover each other. Every color has its own place in the range of a draw call, so that
+// the picture does not depend on which object was written first. The first color uses the count of the view.
+static const uint MoreColors = Views;
+uint ListOf(uint view, uint choice)
+{
+    uint enemy = choice & EnemyBit ? 1 : 0, color = enemy * 2 + (choice & PointedBit ? 1 : 0);
+    if (view == SilhouetteView) return enemy ? MoreColors : view;
+    return view == OutlineView && color != 0 ? MoreColors + color : view;
+}
+
 static float Moment, ViewScale, LodScale;
 static float4 ViewDepth;
 static float2 Wind;
@@ -326,7 +336,7 @@ void CSMain(uint3 id : SV_DispatchThreadID)
     {
         uint group = Parts.Load(part * PartBytes + 72);
         for (uint view = 0; view < Views; view++)
-            if (choice & 1u << view) Counts.InterlockedAdd((view * groups + group) * 4, view == OutlineView ? FrameWord(23) : 1, ignored);
+            if (choice & 1u << view) Counts.InterlockedAdd((ListOf(view, choice) * groups + group) * 4, view == OutlineView ? FrameWord(23) : 1, ignored);
     }
 }
 #endif
@@ -345,12 +355,18 @@ void CSMain()
         for (uint group = 0; group < used; group++)
         {
             uint entry = view * groups + group;
-            uint count = min(Counts.Load(entry * 4), room - next);
+            uint count = 0, colors = view == SilhouetteView ? 2 : view == OutlineView ? 4 : 1;
+            for (uint color = 0; color < colors; color++)
+            {
+                uint list = color == 0 ? entry : (MoreColors + (view == OutlineView ? color : 0)) * groups + group;
+                uint rows = min(Counts.Load(list * 4), room - next - count);
+                Counts.Store(list * 4, next + count);
+                count += rows;
+            }
             uint3 mesh = Groups.Load3(group * 12);
             if (view == 0 && (mesh.z & 1)) meshes += uint2(count, (mesh.z & 2) ? count : 0);
             Arguments.Store4(entry * 20, uint4(mesh.x, count, mesh.y, 0));
             Arguments.Store(entry * 20 + 16, next);
-            Counts.Store(entry * 4, next);
             next += count;
         }
     }
@@ -359,10 +375,10 @@ void CSMain()
 #endif
 
 #if STEP == WRITE
-void WriteRow(uint view, uint group, Placement placement, uint4 color, uint4 first, uint4 second)
+void WriteRow(uint list, uint group, Placement placement, uint4 color, uint4 first, uint4 second)
 {
     uint row;
-    Counts.InterlockedAdd((view * FrameWord(27) + group) * 4, 1, row);
+    Counts.InterlockedAdd((list * FrameWord(27) + group) * 4, 1, row);
     if (row >= FrameWord(25)) return;
     row *= RowBytes;
     Rows.Store4(row, asuint(float4(placement.X, 0)));
@@ -422,10 +438,10 @@ void CSMain(uint3 id : SV_DispatchThreadID)
         for (uint view = 0; view < RealViews; view++)
             if (choice & 1u << view) WriteRow(view, rest.z, placement, color, uint4(rest.x, 0, 0, 0), uint4(0, 0, 0, rest.y));
         if (choice & 1u << SilhouetteView)
-            WriteRow(SilhouetteView, rest.z, placement, Frame.Load4(colors), uint4(0, 0, FrameWord(29), 0), 0);
+            WriteRow(ListOf(SilhouetteView, choice), rest.z, placement, Frame.Load4(colors), uint4(0, 0, FrameWord(29), 0), 0);
         if (choice & 1u << OutlineView)
             for (uint i = 0; i < FrameWord(23); i++)
-                WriteRow(OutlineView, rest.z, placement, Frame.Load4(colors + (choice & PointedBit ? 32 : 16)),
+                WriteRow(ListOf(OutlineView, choice), rest.z, placement, Frame.Load4(colors + (choice & PointedBit ? 32 : 16)),
                     uint4(Frame.Load2(128 + i * 8), FrameWord(30), 0), 0);
         if (choice & 1u << MotionView)
         {

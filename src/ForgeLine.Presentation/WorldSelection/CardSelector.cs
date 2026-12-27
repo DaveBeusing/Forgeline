@@ -9,6 +9,8 @@ namespace ForgeLine.Presentation.WorldSelection;
 internal static class CardView
 {
     internal const int Main = 0, FirstShadow = 1, RealViews = 5, Silhouette = 5, Outline = 6, Motion = 7, Count = 8;
+    /// <summary>Marked objects count every color separately.</summary>
+    internal const int CountedLists = Count + 4;
 }
 
 /// <summary>The values that the shader reads at the start of every step.</summary>
@@ -190,7 +192,7 @@ internal sealed class CardSelector : IDisposable
         if (_groups < groups || _counts is null)
         {
             _groups = (int)BitOperations.RoundUpToPowerOf2((uint)Math.Max(groups, SmallestGroups));
-            Replace(ref _counts, _groups * CardView.Count * 4); Replace(ref _arguments, _groups * CardView.Count * ArgumentBytes);
+            Replace(ref _counts, _groups * CardView.CountedLists * 4); Replace(ref _arguments, _groups * CardView.Count * ArgumentBytes);
         }
         if (_totals is null) Replace(ref _totals, TotalBytes);
         Ensure(ref _rows, rows, WorldTableViews.RowBytes);

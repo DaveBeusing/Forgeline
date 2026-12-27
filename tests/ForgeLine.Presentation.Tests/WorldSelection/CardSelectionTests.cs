@@ -109,6 +109,23 @@ public sealed class CardSelectionTests
     }
 
     [Fact]
+    public void MarkedObjectsOfOneColorFollowEachOther()
+    {
+        using var stage = new SelectionStage();
+        using SimpleInstanceRenderer card = stage.CreateRenderer();
+        var battle = new SelectionBattle(3000, half: 120);
+        card.ConfigureHighlights(new(SelectionBattle.Player, Hovered: battle.Instances[13].Entity,
+            Selected: [.. battle.Instances.Take(300).Select(static item => item.Entity)]), new TacticalDisplaySettings(), 1);
+        // Without assets every part is the same cube, so the silhouettes are one draw call and the outlines another.
+        List<DrawnRow> marks = stage.Draw(card, new(new(new() { InitialDistance = 900, MaximumDistance = 2000 }), battle.World, .5f, 1))[^2]
+            .FindAll(static row => row.Words[MaterialWord + 2] > 0);
+        List<(float, float, float)> kinds = [.. marks.Select(static row => (row.Words[16], row.Words[17], row.Words[MaterialWord + 2]))];
+        int runs = 1 + Enumerable.Range(1, kinds.Count - 1).Count(index => kinds[index] != kinds[index - 1]);
+        Assert.True(kinds.Distinct().Count() >= 5);
+        Assert.Equal(kinds.Distinct().Count(), runs);
+    }
+
+    [Fact]
     public void WhatTheSideNoLongerSeesLeavesTheGraphicsMemory()
     {
         using var stage = new SelectionStage();
