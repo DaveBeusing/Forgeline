@@ -27,7 +27,8 @@ internal sealed class WorldAudioEventBridge(Func<long>? clock = null)
     private readonly byte[] _variants = new byte[4];
     private SimulationSessionId _session;
     private PlayerId _player;
-    private SimulationTick _tick;
+    // The newest tick and the oldest one that is taken over together with it.
+    private SimulationTick _tick, _firstTick;
     private PlayerExperienceSnapshot _previousExperience;
     private WorldAudioSnapshot? _cached;
     private bool _hasTick, _accepting, _repeat, _baseline, _completed, _lowSupply, _previousLowSupply, _industrial;
@@ -35,7 +36,7 @@ internal sealed class WorldAudioEventBridge(Func<long>? clock = null)
     private ulong _sequence, _retentionTicks;
     private long _droppedEvents, _droppedLoops, _replacedHistory, _retracted;
 
-    internal bool Begin(SimulationSessionId session, PlayerId player, SimulationTick tick, TimeSpan duration)
+    internal bool Begin(SimulationSessionId session, PlayerId player, SimulationTick tick, TimeSpan duration, SimulationTick? first = null)
     {
         _accepting = _repeat = false;
         if (!session.IsSpecified || !player.IsSpecified || duration < TimeSpan.Zero ||
@@ -55,7 +56,7 @@ internal sealed class WorldAudioEventBridge(Func<long>? clock = null)
             _droppedEvents = _droppedLoops = _replacedHistory = _retracted = 0;
         }
         _capturedAtTimestamp = _clock();
-        _session = session; _player = player; _tick = tick; _hasTick = _accepting = true;
+        _session = session; _player = player; _tick = tick; _firstTick = first ?? tick; _hasTick = _accepting = true;
         _lowSupply = _industrial = false; _loopCount = 0;
         _retentionTicks = duration > TimeSpan.Zero ? (ulong)Math.Clamp(Math.Ceiling(.25 / duration.TotalSeconds), 1, 32) : 1;
         int kept = 0;
@@ -74,7 +75,7 @@ internal sealed class WorldAudioEventBridge(Func<long>? clock = null)
         var old = _history[slot];
         bool same = old.Facts.Entity == facts.Entity && old.Facts.Unit.Unit == facts.Unit.Unit &&
             old.Facts.Building.Building == facts.Building.Building;
-        bool adjacent = _baseline && same && old.Tick.Value < ulong.MaxValue && old.Tick.Value + 1 == _tick.Value;
+        bool adjacent = _baseline && same && old.Tick < _tick && old.Tick.Value + 1 >= _firstTick.Value;
         if (old.Facts.Entity.IsValid && !same) _replacedHistory++;
         bool moving = facts.Moving ?? (adjacent && Vector3.DistanceSquared(old.Facts.Position, facts.Position) > .0025f);
         if (facts.Unit.IsSpecified && !facts.Unit.IsWreck)
@@ -133,7 +134,7 @@ internal sealed class WorldAudioEventBridge(Func<long>? clock = null)
     // The caller supplies only an already-authorized, sanitized location and identity.
     internal void ObserveCombat(VfxEffectKind kind, EntityId authorizedEntity, Vector3 authorizedPosition, SimulationTick tick)
     {
-        if (!_accepting || !_baseline || tick != _tick) return;
+        if (!_accepting || !_baseline || tick > _tick || tick < _firstTick) return;
         var cue = kind switch
         {
             VfxEffectKind.MuzzleInfantry => Variant(Cue.CombatRifleFire01, 0),

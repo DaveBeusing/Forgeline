@@ -1072,6 +1072,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                         EndTick = renderFinishedAt, State = "gameplay", SimulationTick = snapshot.Tick.Value, Events = frameEvents,
                         VisibleObjects = instanceRenderer.LastDiagnostics.VisibleInstances,
                         ExtractionMilliseconds = snapshots.LastExtractionMilliseconds,
+                        PreparationMilliseconds = snapshots.LastPreparationMilliseconds,
                         PublicationMilliseconds = snapshots.LastPublicationMilliseconds,
                         Phases = MeasureFramePhases(
                             Stopwatch.GetElapsedTime(frameStartedAt, terrainStarted).TotalMilliseconds,

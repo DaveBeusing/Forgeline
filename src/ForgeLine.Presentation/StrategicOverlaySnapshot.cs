@@ -173,7 +173,13 @@ public sealed class StrategicOverlaySnapshot
     }
 
     public StrategicLogisticsCapacitySnapshot? LogisticsCapacity { get; init; }
-    public SectorControlSnapshot? Sectors { get; init; }
+    public SectorControlSnapshot? Sectors { get; private set; }
+
+    /// <summary>Adds the sectors, which are known only later. Must happen before the snapshot is handed out.</summary>
+    internal void AttachSectors(SectorControlSnapshot? sectors)
+    {
+        if (RequestedMode is StrategicOverlayMode.All or StrategicOverlayMode.Front) Sectors = sectors;
+    }
 
     public SimulationTick Tick { get; }
     public SimulationSessionId Session { get; }
@@ -213,7 +219,7 @@ internal static class StrategicOverlaySnapshotFactory
         SimulationContext context,
         PresentationExtractionContext extraction,
         StrategicOverlayMode mode,
-        FactionIntelligenceSnapshot? intelligence, RenderInstanceList instances, SectorControlSnapshot? sectors = null)
+        FactionIntelligenceSnapshot? intelligence, CrossingVisualLayout? crossings)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(extraction);
@@ -279,8 +285,7 @@ internal static class StrategicOverlaySnapshotFactory
             powerEntities,
             powerNetworks, extraction.Scenario.Simulation.SessionId, extraction.Player)
         { LogisticsCapacity = all || StrategicLogisticsCapacityFilters.IsLogistics(mode)
-            ? StrategicLogisticsCapacityCapture.Capture(context, extraction, instances) : null,
-          Sectors = all || mode == StrategicOverlayMode.Front ? sectors : null,
+            ? StrategicLogisticsCapacityCapture.Capture(context, extraction, crossings) : null,
           TacticalAreas = all || mode == StrategicOverlayMode.Sensors
             ? Array.AsReadOnly(CaptureTacticalAreas(extraction.Scenario.Terrain, extraction.Scenario.Battlefield.TacticalAreas)) : Array.Empty<StrategicTacticalAreaReadModel>() };
     }

@@ -58,7 +58,7 @@ One command makes four recordings:
 - `bookmarks`: a front from 120, 420 and 1,000 m. Every picture is rendered twice and must not differ in a single pixel.
 - `map`: the whole map in one picture, also rendered twice.
 - `tour`: a camera path of 60 seconds that visits every front at 120 m and rises once to the whole map. It writes the times of 3,600 frames. `-Samples` changes that number.
-- `live.json`: the same armies fight. `-LiveSeconds` sets the length, 60 seconds by default. The report has p50, p95 and p99 of the simulation tick, the extraction, the frame on the processor including the wait for the graphics card, the graphics time and the managed allocations.
+- `live.json`: the same armies fight. `-LiveSeconds` sets the length, 60 seconds by default. The report has p50, p95 and p99 of the simulation tick, the part of it that belongs to the picture, the preparation beside the tick, the age of the shown picture in ticks, the frame on the processor including the wait for the graphics card, the graphics time and the managed allocations.
 
 The live run computes one tick and then three frames on the same thread. It shows what each part costs, not how smooth the picture is in a match, where the simulation has its own thread.
 

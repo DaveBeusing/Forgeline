@@ -32,8 +32,8 @@ internal sealed record BattleTheatreLiveRequest
 
 /// <summary>
 /// The large battle in motion: both armies attack while the camera takes its tour. Every tick is followed by three
-/// pictures, as in a match with 60 pictures per second. Both run one after the other, so neither disturbs the
-/// timing of the other.
+/// pictures, as in a match with 60 pictures per second. Ticks and pictures run one after the other, so neither
+/// disturbs the timing of the other. The snapshot of a tick is prepared beside them, as in a match.
 /// </summary>
 internal static class BattleTheatreLiveRun
 {
@@ -76,8 +76,9 @@ internal static class BattleTheatreLiveRun
         var profile = composition.Profile;
         var lighting = composition.Lighting;
 
-        using BattleTheatre theatre = BattleTheatreMap.Create(catalog);
+        using BattleTheatre theatre = BattleTheatreMap.Create(catalog, background: true);
         theatre.Advance();
+        theatre.Background!.WaitUntilPublished();
         var terrain = theatre.Map.Terrain;
         using var ground = new TerrainRenderer(graphics, terrain, runtimeAssets: catalog, lighting: lighting, surfaceDetail: profile.TerrainDetail,
             textureDetail: profile.Textures, residency: profile.TerrainResidency.ForGameplay(terrain.Chunks.Count), environment: profile.Environment,
@@ -98,6 +99,7 @@ internal static class BattleTheatreLiveRun
 
         int ticks = (int)Math.Round(request.Seconds * theatre.TicksPerSecond), unitsAtStart = theatre.CountUnits();
         var tick = new List<double>(ticks); var extraction = new List<double>(ticks); var tickBytes = new List<double>(ticks);
+        var preparation = new List<double>(ticks); var pictureAge = new List<double>(ticks);
         var frame = new List<double>(ticks * FramesPerTick); var frameBytes = new List<double>(ticks * FramesPerTick); var gpu = new List<double>(ticks * FramesPerTick);
         ulong lastFence = graphics.Diagnostics.Frame?.GpuSubmissionFence ?? 0;
         int[] collections = [GC.CollectionCount(0), GC.CollectionCount(1), GC.CollectionCount(2)];
@@ -116,12 +118,15 @@ internal static class BattleTheatreLiveRun
                 double seconds = (i * FramesPerTick + f) * delta;
                 camera.ApplyState(BattleTheatreTour.PoseAt(theatre.Fronts, cameraSettings, start, seconds));
                 long allocated = GC.GetAllocatedBytesForCurrentThread(), begin = Stopwatch.GetTimestamp();
-                if (f == 1) world.Update(theatre.Snapshots);
+                // A snapshot may become ready between two pictures.
+                world.Update(theatre.Snapshots);
                 Frame(f / (float)FramesPerTick, delta);
                 frame.Add(Stopwatch.GetElapsedTime(begin).TotalMilliseconds);
                 frameBytes.Add(GC.GetAllocatedBytesForCurrentThread() - allocated);
                 Observe();
             }
+            preparation.Add(theatre.Snapshots.LastPreparationMilliseconds);
+            if (theatre.Snapshots.TryReadLatest(out PresentationSnapshot shown)) pictureAge.Add(theatre.CurrentTick - shown.Tick.Value);
         }
         graphics.WaitForIdle();
         Observe();
@@ -132,7 +137,8 @@ internal static class BattleTheatreLiveRun
         {
             schemaVersion = 1, commit = request.Commit, adapter = diagnostics.Device, request.Software, request.Width, request.Height, request.Quality,
             matchSeconds = request.Seconds, ticks, framesPerTick = FramesPerTick, units = new { start = unitsAtStart, end = theatre.CountUnits() },
-            tickMilliseconds = Distribution(tick), extractionMilliseconds = Distribution(extraction),
+            tickMilliseconds = Distribution(tick), extractionMilliseconds = Distribution(extraction), preparationMilliseconds = Distribution(preparation),
+            pictureAgeTicks = Distribution(pictureAge), skippedTicks = theatre.Snapshots.SkippedTicks,
             frameMilliseconds = Distribution(frame), gpuMilliseconds = Distribution(gpu),
             allocatedBytes = new { perTickWithExtraction = Distribution(tickBytes), perFrame = Distribution(frameBytes) },
             collections = new { gen0 = GC.CollectionCount(0) - collections[0], gen1 = GC.CollectionCount(1) - collections[1], gen2 = GC.CollectionCount(2) - collections[2] },

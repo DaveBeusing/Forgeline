@@ -54,13 +54,9 @@ public readonly record struct OperationsRoute(EntityId Source, EntityId Destinat
 
 internal static class OperationsSnapshotFactory
 {
-    public static OperationsSnapshot Capture(SimulationContext context, PresentationExtractionContext extraction, RenderInstanceList? visibleInstances = null, EntityId focused = default, IReadOnlyCollection<EntityId>? selected = null)
+    public static OperationsSnapshot Capture(SimulationContext context, PresentationExtractionContext extraction, EntityId focused = default, IReadOnlyCollection<EntityId>? selected = null)
     {
         var entities = context.Entities;
-        var visible = new HashSet<EntityId>();
-        if (visibleInstances is not null)
-            foreach (ref readonly var instance in visibleInstances.Cores)
-                if (OperationsWorldOverlay.IsOwnedVisible(instance, extraction.Player)) visible.Add(instance.Entity);
         var scenario = extraction.Scenario;
         var inventories = new HashSet<InventoryId>();
         // One captured set of effective material ceilings, shared across storage aliases and ports.
@@ -111,7 +107,7 @@ internal static class OperationsSnapshotFactory
                 if (scenario.Services.ConveyorFlow.ObservationTick == context.Tick &&
                     scenario.Services.ConveyorFlow.TryGetObservation(entity, out var observation))
                     observedCause = OperationsDiagnosisSnapshot.Label(observation.First.Cause.IsValid &&
-                        observation.First.Cause != entity && !visible.Contains(observation.First.Cause)
+                        observation.First.Cause != entity && !OwnedEntityVisibility.IsDrawn(entities, observation.First.Cause, extraction.Player)
                         ? OperationsDiagnosisReason.Unknown : OperationsChainCapture.ConveyorReason(observation.First.Reason));
                 if(flow is {} stock && scenario.Inventories.Contains(stock.Buffer))inventories.Add(stock.Buffer);
                 bool hasPower=entities.TryGetComponent(entity,out PowerConsumer drive);

@@ -11,7 +11,7 @@ internal static class OperationsChainCapture
 {
     internal static OperationsDiagnosisSnapshot? Capture(SimulationContext context,
         PresentationExtractionContext extraction, PlayerActionSnapshot? actions,
-        PlayerExperienceSnapshot? experience, RenderInstanceList instances, IReadOnlyList<EntityId> selection)
+        PlayerExperienceSnapshot? experience, IReadOnlyList<EntityId> selection)
     {
         var scenario = extraction.Scenario;
         var entities = context.Entities;
@@ -22,13 +22,7 @@ internal static class OperationsChainCapture
             actions.Tick != context.Tick || actions.SessionId != scenario.Simulation.SessionId) return null;
         if (selection.Count != 1) return baseline;
         EntityId root = selection[0];
-        if (entities.HasComponent<VisualIdentity>(root))
-        {
-            bool rootVisible = false;
-            foreach (ref readonly var instance in instances.Cores)
-                if (instance.Entity == root) { rootVisible = OperationsWorldOverlay.IsOwnedVisible(instance, extraction.Player); break; }
-            if (!rootVisible) return null;
-        }
+        if (entities.HasComponent<VisualIdentity>(root) && !OwnedEntityVisibility.IsDrawn(entities, root, extraction.Player)) return null;
         if (entities.TryGetComponent(root, out ProductionFacility selectedProduction) &&
             selectedProduction.BlockReason != ProductionBlockReason.NoInput) return baseline;
         if (entities.TryGetComponent(root, out UnitProductionFacility selectedFactory) &&
@@ -37,9 +31,6 @@ internal static class OperationsChainCapture
             !entities.HasComponent<ConveyorFlowState>(root) && !entities.HasComponent<InventoryStorage>(root) &&
             !entities.HasComponent<SupplyDepot>(root) && !entities.HasComponent<LogisticsHub>(root) &&
             !entities.HasComponent<CargoTransport>(root)) return baseline;
-        var visible = new HashSet<EntityId>();
-        foreach (ref readonly var instance in instances.Cores)
-            if (OperationsWorldOverlay.IsOwnedVisible(instance, extraction.Player)) visible.Add(instance.Entity);
         if (!Authorized(root)) return entities.HasComponent<VisualIdentity>(root) ? null : baseline;
 
         var incoming = new Dictionary<EntityId, List<OperationsDiagnosisLink>>();
@@ -274,7 +265,7 @@ internal static class OperationsChainCapture
         return rows.Count == 0 ? baseline : new(scenario.Simulation.SessionId, context.Tick,
             extraction.Player, rows, links, totalRows, root, omitted, cycle, missing, branches, totalLinks);
 
-        bool Authorized(EntityId entity) => entity.IsValid && visible.Contains(entity) &&
+        bool Authorized(EntityId entity) => OwnedEntityVisibility.IsDrawn(entities, entity, extraction.Player) &&
             entities.TryGetComponent(entity, out ControllableEntity owner) &&
             owner.Owner == extraction.Player && owner.IsControllable &&
             (!entities.TryGetComponent(entity, out CompletedBuilding building) || building.Owner == extraction.Player) &&

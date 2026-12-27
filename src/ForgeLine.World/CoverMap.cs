@@ -18,8 +18,10 @@ public sealed class CoverMap
     public const float BuiltReachMeters = 1.5f;
 
     private const float CellSizeMeters = 16;
-    private readonly Dictionary<(int X, int Z), List<BuiltCover>> _cells = [];
-    private readonly List<BuiltCover> _built = [];
+    // Replaced as a whole on every change, so a frozen map can go on using the earlier ones.
+    private Dictionary<(int X, int Z), List<BuiltCover>> _cells = [];
+    private List<BuiltCover> _built = [];
+    private CoverMap? _frozen;
 
     public CoverMap(TacticalAreaSet areas)
     {
@@ -37,9 +39,9 @@ public sealed class CoverMap
     {
         ArgumentNullException.ThrowIfNull(built);
         if (_built.SequenceEqual(built)) return false;
-        _built.Clear();
-        _built.AddRange(built);
-        _cells.Clear();
+        _built = [.. built];
+        _cells = [];
+        _frozen = null;
         foreach (BuiltCover cover in _built)
         {
             (int minimumX, int minimumZ) = Cell(cover.Bounds.Minimum - new Vector3(BuiltReachMeters));
@@ -53,6 +55,9 @@ public sealed class CoverMap
         }
         return true;
     }
+
+    /// <summary>The cover of this moment. It never changes, so another thread may ask it.</summary>
+    public CoverMap Freeze() => _frozen ??= new CoverMap(Areas) { _built = _built, _cells = _cells };
 
     /// <summary>The best cover at a position. Overlapping cover does not add up.</summary>
     public InfantryProtection ProtectionAt(Vector3 position)

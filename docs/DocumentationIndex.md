@@ -507,6 +507,7 @@ This catalog links **all 411 Markdown documents** in the repository. Choose a to
 | [Native visual reference capture](adr/NativeVisualReferenceCapture.md) | Decision | `docs/adr/NativeVisualReferenceCapture.md` |
 | [Offline strategic map audit](adr/OfflineStrategicMapAudit.md) | Decision | `docs/adr/OfflineStrategicMapAudit.md` |
 | [Paid construction templates](adr/PaidConstructionTemplates.md) | Decision | `docs/adr/PaidConstructionTemplates.md` |
+| [Pictures prepared beside the tick](adr/PicturesPreparedBesideTheTick.md) | Decision | `docs/adr/PicturesPreparedBesideTheTick.md` |
 | [Precompiled runtime asset integrity](adr/PrecompiledRuntimeAssetIntegrity.md) | Decision | `docs/adr/PrecompiledRuntimeAssetIntegrity.md` |
 | [Procedural atlas source generations](adr/ProceduralAtlasSourceGenerations.md) | Decision | `docs/adr/ProceduralAtlasSourceGenerations.md` |
 | [Render frame scratch and snapshot ownership](adr/RenderFrameScratchAndSnapshotOwnership.md) | Decision | `docs/adr/RenderFrameScratchAndSnapshotOwnership.md` |

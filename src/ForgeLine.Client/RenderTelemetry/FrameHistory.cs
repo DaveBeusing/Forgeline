@@ -56,7 +56,7 @@ internal struct FrameObservation
     internal string State;
     internal ulong SimulationTick;
     internal FramePhaseTimes Phases;
-    internal double ExtractionMilliseconds, PublicationMilliseconds;
+    internal double ExtractionMilliseconds, PreparationMilliseconds, PublicationMilliseconds;
     internal FrameEvents Events;
     internal int VisibleObjects;
     internal ulong SubmittedFence;
