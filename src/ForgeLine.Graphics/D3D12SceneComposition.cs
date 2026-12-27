@@ -84,8 +84,8 @@ internal sealed partial class D3D12GraphicsDevice
         ThrowIfRecording();
         settings.Validate();
         if (settings.Enabled && !SupportsPostProcessing) throw new NotSupportedException("Linear scene formats are unsupported.");
-        if ((_atmosphere.Enabled || _postProcessing != GraphicsPostProcessingSettings.Neutral) && !settings.Enabled)
-            throw new InvalidOperationException("Disable atmosphere and postprocessing before disabling linear scene composition.");
+        if ((_atmosphere.Enabled || _ambientOcclusion.Enabled || _postProcessing != GraphicsPostProcessingSettings.Neutral) && !settings.Enabled)
+            throw new InvalidOperationException("Disable atmosphere, ambient occlusion and postprocessing before disabling linear scene composition.");
         if (settings == _sceneOutput)
             return;
         if (settings.Enabled == _sceneOutput.Enabled && settings.ResolutionScale == _sceneOutput.ResolutionScale)
@@ -170,6 +170,7 @@ internal sealed partial class D3D12GraphicsDevice
             return;
         long started = System.Diagnostics.Stopwatch.GetTimestamp();
         RecordPreCompositionCapture();
+        RecordAmbientOcclusion();
         EnterFramePass(GameFramePass.Composition);
         if (ScaledScene)
         {
@@ -187,7 +188,10 @@ internal sealed partial class D3D12GraphicsDevice
         _commandList.SetDescriptorHeaps(_shaderResourceHeap);
         _commandList.SetGraphicsRootDescriptorTable(1, new GpuDescriptorHandle(
             _shaderResourceHeap.GetGPUDescriptorHandleForHeapStart(), _sceneDescriptor, _shaderResourceDescriptorSize));
-        if (_atmosphere.Enabled || ScaledScene)
+        if (_ambientOcclusion.Enabled)
+            _commandList.SetGraphicsRootDescriptorTable(3, new GpuDescriptorHandle(
+                _shaderResourceHeap.GetGPUDescriptorHandleForHeapStart(), _occlusionDescriptor, _shaderResourceDescriptorSize));
+        if (_atmosphere.Enabled || _ambientOcclusion.Enabled || ScaledScene)
         {
             _commandList.SetGraphicsRootDescriptorTable(2, new GpuDescriptorHandle(
                 _shaderResourceHeap.GetGPUDescriptorHandleForHeapStart(), _atmosphereDepthDescriptor, _shaderResourceDescriptorSize));

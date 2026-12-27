@@ -16,7 +16,8 @@ internal static class PresentationShaders
     /// <summary>What every material needs to know about the scene it is drawn into.</summary>
     internal static string SceneDefines(IGraphicsPipelineFactory graphics) =>
         (graphics.SceneOutput.Enabled ? "#define LINEAR_SCENE 1\n" : "#define LINEAR_SCENE 0\n") +
-        (graphics.DirectionalShadows.Enabled ? "#define DIRECTIONAL_SHADOWS 1\n" : "#define DIRECTIONAL_SHADOWS 0\n");
+        (graphics.DirectionalShadows.Enabled ? "#define DIRECTIONAL_SHADOWS 1\n" : "#define DIRECTIONAL_SHADOWS 0\n") +
+        (graphics.AmbientOcclusion.Enabled ? "#define AMBIENT_SHARE 1\n" : "");
 
     internal static GraphicsFrameTargetFormat SceneFormat(IGraphicsPipelineFactory graphics) =>
         graphics.SceneOutput.Enabled ? GraphicsFrameTargetFormat.Rgba16Float : GraphicsFrameTargetFormat.Rgba8Unorm;

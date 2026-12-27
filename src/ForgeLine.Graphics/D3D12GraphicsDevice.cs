@@ -170,7 +170,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
             _rtvHeap = _device.CreateDescriptorHeap(
                 new DescriptorHeapDescription(
                     DescriptorHeapType.RenderTargetView,
-                    (uint)configuration.BufferCount + 1));
+                    (uint)configuration.BufferCount + 3));
             _rtvDescriptorSize =
                 _device.GetDescriptorHandleIncrementSize(DescriptorHeapType.RenderTargetView);
             _dsvHeap = _device.CreateDescriptorHeap(
@@ -272,13 +272,14 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
                 DirectionalShadows = ShadowDiagnostics,
                 LocalLights = new(_localLights.Capacity, _submittedLocalLights),
                 Atmosphere = AtmosphereDiagnostics,
+                AmbientOcclusion = OcclusionDiagnostics,
                 PostProcessing = new(true, _sceneOutput.Enabled ? _postProcessing.Antialiasing : SpatialAntialiasing.Disabled,
                     _sceneOutput.ResolutionScale, _sceneTarget is null ? 0 : 1, _sceneTarget is null ? 0 : checked((long)WorldWidth * WorldHeight * 8),
                     0, 0, _sceneOutput.Enabled ? (_postProcessing.EdgeBlend > 0 ? 5 : 1) * (ScaledScene ? 4 : 1) : 0, _gpuTimingFence, _compositeGpuMilliseconds),
                 Particles = new(_particleDepth, _particleGpuFence, _particleGpu, _particleDepth ? 1 : 0),
                 Frame = new GraphicsFrameDiagnostics(
                     new GraphicsFramePlan(_surfaceLifecycle.Width, _surfaceLifecycle.Height, _configuration.BufferCount, _sceneOutput.Enabled, _directionalShadows.Resolution, _atmosphere.Enabled || _particleDepth, _sceneOutput.ResolutionScale,
-                        Math.Max(1, _directionalShadows.CascadeCount)),
+                        Math.Max(1, _directionalShadows.CascadeCount), _ambientOcclusion.Enabled),
                     _cpuTimingSubmission, _worldCpuMilliseconds, _overlayCpuMilliseconds,
                     _gpuTimingFence, _worldGpuMilliseconds, _overlayGpuMilliseconds)
                 {
@@ -675,6 +676,8 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         _shadowRecorded = _shadowRecording = _worldDrawRecorded = false;
         _particleRecording = _particleRecorded = false;
         _atmosphereView = null;
+        _ambientOcclusionView = null;
+        _recordedOcclusion = false;
         _recordedAtmosphereApplied = false;
         _recordedAtmosphereDensity = 0;
         _shadowDraws = _shadowCasters = 0;
@@ -763,6 +766,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         SignalSubmittedFrame();
         PublishDirectionalShadowSubmission();
         _submittedAtmosphereApplied = _recordedAtmosphereApplied;
+        _submittedOcclusion = _recordedOcclusion;
         _submittedAtmosphereDensity = _recordedAtmosphereDensity;
         _cpuTimingSubmission = _submittedFrameCount;
         _worldCpuMilliseconds = Math.Max(0, _recordedWorldCpuMilliseconds - (_shadowCpu ?? 0));
@@ -1359,12 +1363,14 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         }
         CreateAtmosphereDepthView();
         CreateSceneViews();
+        CreateOcclusionViews();
         CreateShadowViews();
     }
 
     private void ReleaseRenderTargets()
     {
         ReleaseSceneViews();
+        ReleaseOcclusionViews();
         ReleaseShadowViews();
         ReleaseAtmosphereDepthView();
         ReleaseFrameTargets();

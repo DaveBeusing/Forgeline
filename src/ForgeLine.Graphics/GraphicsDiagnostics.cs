@@ -34,6 +34,7 @@ public sealed record GraphicsDiagnostics(
     public GraphicsParticleDiagnostics? Particles { get; init; }
     public GraphicsDirectionalShadowDiagnostics? DirectionalShadows { get; init; }
     public GraphicsLocalLightDiagnostics LocalLights { get; init; }
+    public GraphicsAmbientOcclusionDiagnostics AmbientOcclusion { get; init; }
     public GraphicsAtmosphereDiagnostics? Atmosphere { get; init; }
     public GraphicsMemoryDiagnostics? Memory { get; init; }
     /// <summary>Graphics memory of this device by what it is for. <see cref="Memory"/> has the budget of the whole process.</summary>

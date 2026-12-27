@@ -14,6 +14,7 @@ public enum GraphicsTimingPass
     Particles,
     Composition,
     Overlay,
+    AmbientOcclusion,
     /// <summary>Clears, barriers and draws that no part has claimed.</summary>
     Other
 }

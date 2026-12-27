@@ -62,6 +62,8 @@ internal sealed class SlowFrameRecorder : IDisposable
 
     internal FrameHistory History => _history;
     internal int Records => _records;
+    /// <summary>Ends when all records are written.</summary>
+    internal Task Writing => _writing;
 
     internal void Interrupt() => _history.Interrupt(System.Diagnostics.Stopwatch.GetTimestamp(), _graphics.WorkTotals);
 
