@@ -17,7 +17,7 @@ public static class PipelineCatalog
         TerrainMaterialPipeline.CreateTerrainPipeline(recorder, terrainDetail, appearance);
         InstanceMaterialPipeline.CreatePipeline(recorder, appearance);
         InstanceMaterialPipeline.CreateTexturedPipeline(recorder, appearance);
-        InstanceMaterialPipeline.CreateTexturedPipeline(recorder, appearance, foliage: true);
+        FoliageMaterialPipeline.Create(recorder, appearance);
         DecalMaterialPipeline.Create(recorder, appearance);
         GroundCoverPipeline.Create(recorder, appearance);
         UnitHighlightPipeline.Create(recorder, hiddenOnly: true);
