@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Numerics;
 using ForgeLine.Assets;
 using ForgeLine.Graphics;
+using ForgeLine.Presentation.WorldSelection;
 using ForgeLine.Presentation.RenderSubmission;
 
 namespace ForgeLine.Presentation;
@@ -182,12 +183,13 @@ public sealed partial class SimpleInstanceRenderer
             else if (!batch.UsesRuntimeMesh) fallback += batch.Count;
             else { meshes += batch.Count; if (batch.UsesRuntimeMaterial) textured += batch.Count; }
         }
-        LastDiagnostics = diagnostics with { DrawCalls = draws - highlightDraws - cardDraws - cardHighlights, RuntimeMeshInstances = meshes, TexturedRuntimeMeshInstances = textured,
-            FallbackMeshInstances = fallback, HighlightInstances = copies, HighlightDrawCalls = highlightDraws };
+        LastDiagnostics = diagnostics with { DrawCalls = draws - highlightDraws - cardHighlights, RuntimeMeshInstances = meshes, TexturedRuntimeMeshInstances = textured,
+            FallbackMeshInstances = fallback, HighlightInstances = copies, HighlightDrawCalls = highlightDraws + cardHighlights };
         if (_cardSelects)
         {
             int number = CardViewOf(view);
-            LastDiagnostics = AddCardCounts(LastDiagnostics, number, cardDraws, cardHighlights);
+            if (number == CardView.Main) _selector!.NoteMainDraws(context.FrameIndex, cardDraws, cardHighlights);
+            LastDiagnostics = AddCardCounts(LastDiagnostics, number);
             WorkMetrics = WorkMetrics with { DrawnParts = Math.Min(maximumCasters, shadowSubmitted + _selector!.PartsIn(number)) };
         }
 

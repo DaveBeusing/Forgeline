@@ -27,6 +27,10 @@ internal sealed class SelectionStage : IDisposable
     private readonly FakeGraphicsDevice _reference;
     private readonly Dictionary<(int, ulong), IGraphicsBuffer> _readbacks = [];
     internal IGraphicsDevice Graphics { get; }
+    internal int LastMainSubmissionCount { get; private set; }
+    internal int LastMainIndirectSubmissionCount { get; private set; }
+    internal int LastMainFilledIndirectCount { get; private set; }
+    internal int LastMainFilledHighlightCount { get; private set; }
 
     internal SelectionStage(DirectionalShadowQuality shadows = DirectionalShadowQuality.Medium, bool software = true)
     {
@@ -95,6 +99,9 @@ internal sealed class SelectionStage : IDisposable
         });
         renderer.Submit(); renderer.Retire();
         Graphics.WaitForIdle();
+        LastMainSubmissionCount = records[shadows.Count].Count;
+        LastMainIndirectSubmissionCount = records[shadows.Count].Count(static call => call.Arguments is not null);
+        LastMainFilledIndirectCount = LastMainFilledHighlightCount = 0;
         for (int view = 0; view < views.Length; view++)
         {
             views[view] = [];
@@ -111,6 +118,12 @@ internal sealed class SelectionStage : IDisposable
                 {
                     ReadOnlySpan<int> words = MemoryMarshal.Cast<float, int>(read[arguments].AsSpan(call.ArgumentOffset / 4, CardSelector.ArgumentBytes / 4));
                     (indices, count, first, start) = (words[0], words[1], words[2], words[4]);
+                    if (view == shadows.Count && count > 0)
+                    {
+                        LastMainFilledIndirectCount++;
+                        int list = call.ArgumentOffset / renderer.Selector!.ArgumentOffset(1, 0);
+                        if (list is CardView.Silhouette or CardView.Outline) LastMainFilledHighlightCount++;
+                    }
                 }
                 AddRows(views[view], indices, first, read[call.Rows], call.Offset / 4 + start * call.Stride / 4, call.Stride / 4, count);
             }

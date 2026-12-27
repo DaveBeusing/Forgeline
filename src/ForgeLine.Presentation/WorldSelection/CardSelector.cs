@@ -58,6 +58,8 @@ internal readonly record struct CardCounts(int Visible, int Level0, int Level1, 
     internal int Draws { get; init; }
     /// <summary>The draw calls of the silhouettes and outlines that show at least one part.</summary>
     internal int HighlightDraws { get; init; }
+    internal int SubmittedDraws { get; init; }
+    internal int SubmittedHighlights { get; init; }
 }
 
 /// <summary>Runs the steps of the selection and keeps the memory that they fill.</summary>
@@ -72,7 +74,7 @@ internal sealed class CardSelector : IDisposable
     private readonly IGraphicsDevice _graphics;
     private readonly IGraphicsComputePipeline[] _steps = new IGraphicsComputePipeline[6];
     private readonly SelectionFrameData _frame = new();
-    private readonly Dictionary<int, (IGraphicsBuffer Buffer, bool Filled)> _readbacks = [];
+    private readonly Dictionary<int, (IGraphicsBuffer Buffer, bool Filled, int Draws, int Highlights, bool MainRecorded)> _readbacks = [];
     private readonly int[] _viewParts = new int[CardView.RealViews];
     private readonly byte[] _countBytes = new byte[CountBytes];
     private IGraphicsBuffer? _marks, _choices, _levels, _totals, _counts, _arguments, _rows, _motionRows, _places, _earlierPlaces;
@@ -231,9 +233,14 @@ internal sealed class CardSelector : IDisposable
         if (!_readbacks.TryGetValue(frameIndex, out var readback) || !readback.Filled) return;
         readback.Buffer.GetData<byte>(_countBytes);
         ReadOnlySpan<int> words = MemoryMarshal.Cast<byte, int>(_countBytes);
-        Counts = new(words[16] + words[17] + words[18], words[16], words[17], words[18], words[20] != 0 ? words[8] : words[0], words[21], words[22], words[20] != 0) { Draws = words[19] & 0xffff, HighlightDraws = words[19] >> 16 & 0xffff };
+        Counts = new(words[16] + words[17] + words[18], words[16], words[17], words[18], words[20] != 0 ? words[8] : words[0], words[21], words[22], words[20] != 0)
+        {
+            Draws = readback.MainRecorded ? words[19] & 0xffff : 0,
+            HighlightDraws = readback.MainRecorded ? words[19] >> 16 & 0xffff : 0,
+            SubmittedDraws = readback.Draws, SubmittedHighlights = readback.Highlights
+        };
         words[..CardView.RealViews].CopyTo(_viewParts);
-        _readbacks[frameIndex] = (readback.Buffer, false);
+        _readbacks[frameIndex] = (readback.Buffer, false, 0, 0, false);
     }
 
     private void KeepCounts(IGraphicsCommandContext context)
@@ -241,7 +248,14 @@ internal sealed class CardSelector : IDisposable
         if (!_readbacks.TryGetValue(context.FrameIndex, out var readback))
             readback.Buffer = _graphics.CreateBuffer(new(CountBytes, GraphicsBufferMemory.Readback));
         context.CopyBuffer(_totals!, readback.Buffer, CountBytes);
-        _readbacks[context.FrameIndex] = (readback.Buffer, true);
+        _readbacks[context.FrameIndex] = (readback.Buffer, true, 0, 0, false);
+    }
+
+    /// <summary>Pairs actual main-view submissions with the GPU counts copied for this same frame slot.</summary>
+    internal void NoteMainDraws(int frameIndex, int draws, int highlights)
+    {
+        var readback = _readbacks[frameIndex];
+        _readbacks[frameIndex] = (readback.Buffer, readback.Filled, draws, highlights, true);
     }
 
     /// <summary>Forgets everything that a match has left.</summary>

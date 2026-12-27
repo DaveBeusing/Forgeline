@@ -26,11 +26,12 @@ public readonly record struct InstanceRenderDiagnostics(
     public int HighlightDrawCalls { get; init; }
     /// <summary>Visible instances that the graphics card has chosen. Its numbers are those of the last picture that it has finished.</summary>
     public int ChosenByGraphicsCard { get; init; }
-    /// <summary>
-    /// Recorded draw calls for which the graphics card found nothing to show. <see cref="DrawCalls"/> and
-    /// <see cref="HighlightDrawCalls"/> do not include them.
-    /// </summary>
-    public int EmptyDrawCalls { get; init; }
+    /// <summary>Filled indirect main-view draws in the last completed graphics-card picture, not the current submissions.</summary>
+    public int CompletedGraphicsCardDrawCalls { get; init; }
+    /// <summary>Filled indirect highlight draws in that same completed picture.</summary>
+    public int CompletedGraphicsCardHighlightDrawCalls { get; init; }
+    /// <summary>Empty indirect submissions in that same completed picture. Current draw totals already include empty submissions.</summary>
+    public int CompletedGraphicsCardEmptyDrawCalls { get; init; }
     /// <summary>The view had more parts than fit in, so every object showed its lowest detail.</summary>
     public bool DetailReduced { get; init; }
     public ResourceDepositRenderDiagnostics ResourceDeposits { get; init; }

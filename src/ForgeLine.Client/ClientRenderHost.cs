@@ -98,8 +98,10 @@ internal readonly record struct ClientVisualQualificationSnapshot(
 
     public int HighlightDrawCalls { get; init; }
 
-    /// <summary>Recorded draw calls for which the graphics card found nothing to show. No other number includes them.</summary>
-    public int EmptyDrawCalls { get; init; }
+    /// <summary>Delayed graphics-card telemetry; current draw totals count every submitted API command.</summary>
+    public int CompletedGraphicsCardDrawCalls { get; init; }
+    public int CompletedGraphicsCardHighlightDrawCalls { get; init; }
+    public int CompletedGraphicsCardEmptyDrawCalls { get; init; }
 
     public float LightingDirectionX { get; init; }
 
@@ -1389,7 +1391,9 @@ internal sealed partial class ClientRenderHost : IDisposable
                 FallbackMeshInstances =
                     instances.FallbackMeshInstances,
                 HighlightDrawCalls = instances.HighlightDrawCalls,
-                EmptyDrawCalls = instances.EmptyDrawCalls,
+                CompletedGraphicsCardDrawCalls = instances.CompletedGraphicsCardDrawCalls,
+                CompletedGraphicsCardHighlightDrawCalls = instances.CompletedGraphicsCardHighlightDrawCalls,
+                CompletedGraphicsCardEmptyDrawCalls = instances.CompletedGraphicsCardEmptyDrawCalls,
                 LightingDirectionX =
                     lighting.DirectionToLight.X,
                 LightingDirectionY =
