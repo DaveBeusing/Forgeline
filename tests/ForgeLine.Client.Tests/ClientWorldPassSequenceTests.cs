@@ -107,7 +107,8 @@ public sealed class ClientWorldPassSequenceTests
         public int FrameIndex => 0;
         public void BeginPass(GraphicsFramePass pass) { _pass = pass; trace.Add(pass.ToString()); }
         public void SetAtmosphereView(GraphicsAtmosphereView view) => trace.Add("atmosphere");
-        public void BeginDirectionalShadowPass(GraphicsDirectionalShadowFrame frame) => trace.Add("shadow.begin");
+        public void BeginDirectionalShadowPass(GraphicsShadowCascades cascades) => trace.Add("shadow.begin");
+        public void SelectShadowCascade(int cascade) => trace.Add($"shadow.view:{cascade}");
         public void EndDirectionalShadowPass() => trace.Add("shadow.end");
         public void SetViewport(float x, float y, float width, float height) => throw new NotSupportedException();
         public void SetScissor(int left, int top, int right, int bottom) => throw new NotSupportedException();

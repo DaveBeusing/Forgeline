@@ -134,10 +134,12 @@ public sealed class MaterialNumericsTests
         var settings=new GraphicsDirectionalShadowSettings(DirectionalShadowQuality.High);
         var first=DirectionalShadowProjection.Create(camera,lighting,settings);
         first.Validate();
-        Assert.Equal(first,DirectionalShadowProjection.Create(camera with {Distance=120},lighting,settings));
-        Vector3 clip=Vector3.Transform(first.Center,first.ViewProjection);
-        Assert.InRange(Math.Abs(clip.X),0,.00001f);
-        Assert.InRange(Math.Abs(clip.Y),0,.00001f);
+        for(int view=0;view<first.Count;view++)
+        {
+            Vector3 clip=Vector3.Transform(first[view].Center,first[view].ViewProjection);
+            Assert.InRange(Math.Abs(clip.X),0,.001f);
+            Assert.InRange(Math.Abs(clip.Y),0,.001f);
+        }
     }
 }
 

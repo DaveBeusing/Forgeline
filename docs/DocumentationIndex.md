@@ -2,7 +2,7 @@
 
 [Documentation hub](README.md) · [Repository overview](../README.md) · [Writing conventions](DocumentationGuide.md)
 
-This catalog links **all 411 Markdown documents** in the repository. Choose a topic below, then expand its document list. Existing filenames and historical records remain in place.
+This catalog links **all 412 Markdown documents** in the repository. Choose a topic below, then expand its document list. Existing filenames and historical records remain in place.
 
 > [!NOTE]
 > A guide can include dated measurements. A qualification record applies to its named source and environment; a runbook or plan is not proof of execution. [Project Context](ProjectContext.md#source-precedence) defines precedence, and [PR Versioning](ReleaseVersioning.md) owns the active version policy.
@@ -21,7 +21,7 @@ This catalog links **all 411 Markdown documents** in the repository. Choose a to
 | [Navigation design and diagnostics](#navigation-design-and-diagnostics) | 13 |
 | [Rendering lanes and source-bound records](#rendering-lanes-and-source-bound-records) | 52 |
 | [Qualification archives and integration records](#qualification-archives-and-integration-records) | 23 |
-| [Architecture decisions](#architecture-decisions) | 51 |
+| [Architecture decisions](#architecture-decisions) | 52 |
 | [Implementation plans](#implementation-plans) | 9 |
 | [Asset-source instructions](#asset-source-instructions) | 13 |
 | [Tooling and build documentation](#tooling-and-build-documentation) | 6 |
@@ -462,7 +462,7 @@ This catalog links **all 411 Markdown documents** in the repository. Choose a to
 ## Architecture decisions
 
 <details>
-<summary>Browse 51 documents</summary>
+<summary>Browse 52 documents</summary>
 
 | Document | Kind | Repository path |
 | :--- | :--- | :--- |
@@ -520,6 +520,7 @@ This catalog links **all 411 Markdown documents** in the repository. Choose a to
 | [Small snapshots and their changes](adr/SmallSnapshotsAndTheirChanges.md) | Decision | `docs/adr/SmallSnapshotsAndTheirChanges.md` |
 | [Smooth match start](adr/SmoothMatchStart.md) | Decision | `docs/adr/SmoothMatchStart.md` |
 | [Spatial index that follows changes](adr/SpatialIndexThatFollowsChanges.md) | Decision | `docs/adr/SpatialIndexThatFollowsChanges.md` |
+| [Shadow views along the visible ground](adr/ShadowViewsAlongTheVisibleGround.md) | Decision | `docs/adr/ShadowViewsAlongTheVisibleGround.md` |
 | [Stock draft freshness and contextual values](adr/StockDraftFreshnessAndContext.md) | Decision | `docs/adr/StockDraftFreshnessAndContext.md` |
 | [Strategic logistics capacity projection](adr/StrategicLogisticsCapacityProjection.md) | Decision | `docs/adr/StrategicLogisticsCapacityProjection.md` |
 | [Validated graphics quality and display preview](adr/ValidatedGraphicsQualityAndDisplayPreview.md) | Decision | `docs/adr/ValidatedGraphicsQualityAndDisplayPreview.md` |

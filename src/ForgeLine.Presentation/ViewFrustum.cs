@@ -9,23 +9,24 @@ public readonly struct ViewFrustum
     private readonly Plane _right;
     private readonly Plane _bottom;
     private readonly Plane _top;
-    private readonly Plane _near;
-    private readonly Plane _far;
+    // Either may be the near plane: scene depth runs backwards, the depth of shadow maps does not.
+    private readonly Plane _zero;
+    private readonly Plane _one;
 
     private ViewFrustum(
         Plane left,
         Plane right,
         Plane bottom,
         Plane top,
-        Plane near,
-        Plane far)
+        Plane zero,
+        Plane one)
     {
         _left = left;
         _right = right;
         _bottom = bottom;
         _top = top;
-        _near = near;
-        _far = far;
+        _zero = zero;
+        _one = one;
     }
 
     public static ViewFrustum FromViewProjection(Matrix4x4 matrix) =>
@@ -80,8 +81,8 @@ public readonly struct ViewFrustum
         IsInside(_right, bounds) &&
         IsInside(_bottom, bounds) &&
         IsInside(_top, bounds) &&
-        IsInside(_near, bounds) &&
-        IsInside(_far, bounds);
+        IsInside(_zero, bounds) &&
+        IsInside(_one, bounds);
 
     private static bool IsInside(Plane plane, AxisAlignedBounds bounds)
     {

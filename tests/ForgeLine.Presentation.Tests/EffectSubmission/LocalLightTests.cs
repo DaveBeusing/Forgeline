@@ -160,7 +160,7 @@ public sealed class LocalLightTests
             using var ground = new TerrainRenderer(graphics, terrain, lighting: lighting) { DebugChunksEnabled = false };
             var lights = new LocalLightRenderer(graphics, lighting) { Steady = true };
             var world = World(instances);
-            var shadow = DirectionalShadowProjection.Create(camera.CaptureState(), lighting, graphics.DirectionalShadows);
+            var shadow = DirectionalShadowProjection.Create(camera.CaptureState(), lighting, graphics.DirectionalShadows)[0];
             ground.Prepare(camera, 320, 200, shadow);
             void Draw(IGraphicsCommandContext context)
             {

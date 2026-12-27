@@ -169,7 +169,7 @@ public sealed partial class SimpleInstanceRenderer
                 int bit = 1 << view;
                 if ((views & bit) == 0) continue;
                 Counts[view].BoundsTests++;
-                if (finite && !owner._viewFrusta[view].Intersects(bounds)) { views &= ~bit; continue; }
+                if (finite && (!owner._viewFrusta[view].Intersects(bounds) || !owner._views[view].IsMain && !owner.CastsInto(view, bounds))) { views &= ~bit; continue; }
                 if ((rootVisible & bit) == 0) Counts[view].Visible++;
                 if (vegetation) Counts[view].VisibleVegetation++;
             }
@@ -221,7 +221,7 @@ public sealed partial class SimpleInstanceRenderer
             {
                 Root = rootIndex, Views = (byte)views, Foreground = unit || effect,
                 Decal = textured && (decal || instance.WorldFeature.Kind == WorldPresentationKind.Decal),
-                Material = textured ? look.Material : -1, Color = color, Motion = motion,
+                Material = textured ? look.Material : -1, Color = color, Motion = motion, Diameter = diameter,
                 Light = unit && !instance.UnitFeature.IsWreck ? owner._lighting.UnitLight :
                     infrastructure && !instance.InfrastructureFeature.CastsShadow ? GroundLit : 0,
                 SkinDetail = instance.MechanicalPose.Infantry.IsSpecified
@@ -390,7 +390,7 @@ public sealed partial class SimpleInstanceRenderer
             if (!known) { group = Groups.Count; Groups.Add(new() { Key = key, Mesh = mesh, Group = -1 }); GrowRanges(); }
             bool skinned = source.SkinDetail >= 0 && mesh >= 0 && owner.MeshOf(mesh).Skin is not null;
             int position = Parts.Count;
-            Parts.Add(new() { Root = source.Root, Group = group, Views = source.Views, Foreground = source.Foreground, SkinDetail = skinned ? source.SkinDetail : -1 });
+            Parts.Add(new() { Root = source.Root, Group = group, Views = source.Views, Foreground = source.Foreground, Diameter = source.Diameter, SkinDetail = skinned ? source.SkinDetail : -1 });
             Data.Add(CreateInstanceRenderData(transform, source.Color, source.Material >= 0,
                 source.Material >= 0 ? owner.MaterialOf(source.Material) : default, source.Light));
             if (skinned || source.Foreground) Special.Add(position);
