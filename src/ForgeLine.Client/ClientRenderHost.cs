@@ -98,6 +98,12 @@ internal readonly record struct ClientVisualQualificationSnapshot(
 
     public int HighlightDrawCalls { get; init; }
 
+    /// <summary>Recorded draw calls for which the graphics card found nothing to show. No other number includes them.</summary>
+    public int EmptyDrawCalls { get; init; }
+
+    /// <summary>Draw calls that add objects which the last picture did not show. The total includes them.</summary>
+    public int LateInstanceDrawCalls { get; init; }
+
     public float LightingDirectionX { get; init; }
 
     public float LightingDirectionY { get; init; }
@@ -1147,7 +1153,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                         $"runtimeMeshes={instanceRenderer.LastDiagnostics.RuntimeMeshInstances} " +
                         $"texturedRuntimeMeshes={instanceRenderer.LastDiagnostics.TexturedRuntimeMeshInstances} " +
                         $"fallbackMeshes={instanceRenderer.LastDiagnostics.FallbackMeshInstances} " +
-                        $"draws={terrainRenderer.LastDiagnostics.DrawCalls + instanceRenderer.LastDiagnostics.DrawCalls + instanceRenderer.LastDiagnostics.HighlightDrawCalls + gameplayOverlayRenderer.LastDiagnostics.DrawCalls + debugDrawRenderer.LastDiagnostics.DrawCalls} " +
+                        $"draws={terrainRenderer.LastDiagnostics.DrawCalls + instanceRenderer.LastDiagnostics.DrawCalls + instanceRenderer.LastDiagnostics.LateDrawCalls + instanceRenderer.LastDiagnostics.HighlightDrawCalls + gameplayOverlayRenderer.LastDiagnostics.DrawCalls + debugDrawRenderer.LastDiagnostics.DrawCalls} " +
                         $"debugLines={debugDrawRenderer.LastDiagnostics.RenderedLines} " +
                         $"debugCpuMs={debugOverlayCpuMilliseconds:F3} " +
                         $"pendingRetirement={graphics.Diagnostics.Health.PendingRetirementCount} " +
@@ -1322,7 +1328,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                 terrain.DrawCalls,
                 instances.DrawCalls,
                 terrain.DrawCalls +
-                instances.DrawCalls + instances.HighlightDrawCalls +
+                instances.DrawCalls + instances.LateDrawCalls + instances.HighlightDrawCalls +
                 gameplay.DrawCalls +
                 debug.DrawCalls + particles.DrawCalls + (graphics.Frame?.CompositeDrawCalls ?? 0) + (graphics.DirectionalShadows?.DrawCalls ?? 0),
                 instances.VisibleInstances,
@@ -1388,6 +1394,8 @@ internal sealed partial class ClientRenderHost : IDisposable
                 FallbackMeshInstances =
                     instances.FallbackMeshInstances,
                 HighlightDrawCalls = instances.HighlightDrawCalls,
+                EmptyDrawCalls = instances.EmptyDrawCalls,
+                LateInstanceDrawCalls = instances.LateDrawCalls,
                 LightingDirectionX =
                     lighting.DirectionToLight.X,
                 LightingDirectionY =
@@ -1494,7 +1502,7 @@ internal sealed partial class ClientRenderHost : IDisposable
             terrain.VisibleChunks,
             terrain.TotalChunks,
             terrain.DrawCalls +
-            instances.DrawCalls + instances.HighlightDrawCalls +
+            instances.DrawCalls + instances.LateDrawCalls + instances.HighlightDrawCalls +
             gameplay.DrawCalls +
             debug.DrawCalls,
             instances.VisibleInstances,
