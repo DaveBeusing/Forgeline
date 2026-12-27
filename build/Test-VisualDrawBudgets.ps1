@@ -61,4 +61,21 @@ Reject (Highlighted 14 2)
 $invalid = Highlighted 13 4
 $invalid.totalMeasuredDrawCalls -= 4
 Reject $invalid
+foreach ($background in @(0, 1)) {
+    $value = Metrics 11
+    $value.framePasses | Add-Member -NotePropertyName backgroundDrawCalls -NotePropertyValue $background
+    $value.totalMeasuredDrawCalls += $background
+    Check $value
+}
+foreach ($background in @(-1, 2, 0.5, [double]::NaN, $null)) {
+    $value = Metrics 11
+    $value.framePasses | Add-Member -NotePropertyName backgroundDrawCalls -NotePropertyValue $background
+    Reject $value
+}
+$value = Metrics 11
+$value.framePasses | Add-Member -NotePropertyName backgroundDrawCalls -NotePropertyValue 1
+Reject $value # The actual background draw cannot be omitted from the total.
+$value = Metrics 11
+$value.totalMeasuredDrawCalls++
+Reject $value # A draw without a background category is not accounted for.
 Write-Output 'LOD-aware visual draw-budget contracts passed.'

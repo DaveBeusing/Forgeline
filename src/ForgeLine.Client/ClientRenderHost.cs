@@ -1311,7 +1311,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                 terrain.DrawCalls +
                 instances.DrawCalls + instances.HighlightDrawCalls +
                 gameplay.DrawCalls +
-                debug.DrawCalls + particles.DrawCalls + (graphics.Frame?.CompositeDrawCalls ?? 0) + (graphics.DirectionalShadows?.DrawCalls ?? 0),
+                debug.DrawCalls + particles.DrawCalls + (graphics.Frame?.CompositeDrawCalls ?? 0) + (graphics.Frame?.BackgroundDrawCalls ?? 0) + (graphics.DirectionalShadows?.DrawCalls ?? 0),
                 instances.VisibleInstances,
                 totalInstances,
                 instances.HighLodInstances,

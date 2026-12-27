@@ -287,6 +287,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
                     FrameWaitMilliseconds = _frameWaitMilliseconds,
                     PresentMilliseconds = _presentMilliseconds,
                     CompositeCpuMilliseconds = _compositeCpuMilliseconds,
+                    BackgroundDrawCalls = _submittedBackgroundDrawCalls,
                     CompositeGpuMilliseconds = _compositeGpuMilliseconds,
                     GpuTimingUnavailableReason = _gpuTimingUnavailableReason,
                     IntermediateUnavailableReason = _sceneOutput.Enabled ? null : "Linear scene composition is disabled."
@@ -713,7 +714,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         }
         _commandList.ClearRenderTargetView(
             rtv,
-            RenderTargetClearColor(clearColor, _sceneOutput.Enabled));
+            RenderTargetClearColor(_sceneOutput.Enabled ? GraphicsColor.ForgeLineClear : clearColor, _sceneOutput.Enabled));
         _commandList.ClearDepthStencilView(
             dsv,
             ClearFlags.Depth,
@@ -743,6 +744,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
             context.Height);
         try
         {
+            DrawSceneBackground(context, clearColor);
             recordCommands?.Invoke(context);
             if (_shadowRecording || _particleRecording || _motionRecording) throw new InvalidOperationException("The shadow, motion or particle submission was not ended.");
             if (_sceneOutput.Enabled && _passState.Current == GraphicsFramePass.World)
@@ -1453,6 +1455,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         _submittedAtmosphereApplied = false;
         _submittedAtmosphereDensity = 0;
         _submittedShadowDraws = _submittedShadowCasters = 0;
+        _submittedBackgroundDrawCalls = 0;
         _submittedShadowCpu = null;
         _shadowGpu = null;
         _shadowGpuFence = 0;

@@ -84,7 +84,11 @@ public static class PipelineCatalog
                 {
                     IReadOnlyList<GraphicsPipelineDescription> match = Describe(settings, profile.TerrainDetail, new());
                     // The device creates its composition as soon as it gets the scene settings.
-                    if (settings.SceneOutput.Enabled) SceneCompositeShader.CreatePipeline(settings);
+                    if (settings.SceneOutput.Enabled)
+                    {
+                        SceneCompositeShader.CreatePipeline(settings);
+                        SceneBackgroundShader.CreatePipeline(settings);
+                    }
                     if (settings.AmbientOcclusion.Enabled)
                     {
                         AmbientOcclusionShaders.CreateSearch(settings);

@@ -68,6 +68,7 @@ internal sealed partial class D3D12GraphicsDevice
         }
         _depthTarget = NativeTarget(GameFrameTarget.Depth);
         _sceneTarget = NativeTarget(GameFrameTarget.Scene);
+        if (_sceneTarget is not null) _sceneBackgroundPipeline ??= CreateSceneBackground();
         _overlayDepthTarget = NativeTarget(GameFrameTarget.OverlayDepth);
         _shadowTarget = NativeTarget(GameFrameTarget.Shadows);
         _occlusionSearchTarget = NativeTarget(GameFrameTarget.OcclusionSearch);
