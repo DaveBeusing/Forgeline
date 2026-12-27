@@ -1,3 +1,4 @@
+using System.Globalization;
 using ForgeLine.Graphics;
 using ForgeLine.Platform;
 using ForgeLine.Presentation;
@@ -9,15 +10,21 @@ namespace ForgeLine.Client.Tests;
 public sealed class GraphicsSettingsTests
 {
     [Theory]
-    [InlineData(RenderQuality.Low)]
-    [InlineData(RenderQuality.Medium)]
-    [InlineData(RenderQuality.High)]
-    [InlineData(RenderQuality.Ultra)]
-    public void EveryPresetAndFeatureChoiceRoundTrips(RenderQuality quality)
+    [InlineData(RenderQuality.Low, "en-US")]
+    [InlineData(RenderQuality.Medium, "en-US")]
+    [InlineData(RenderQuality.High, "en-US")]
+    [InlineData(RenderQuality.Ultra, "en-US")]
+    [InlineData(RenderQuality.Low, "de-DE")]
+    [InlineData(RenderQuality.Medium, "de-DE")]
+    [InlineData(RenderQuality.High, "de-DE")]
+    [InlineData(RenderQuality.Ultra, "de-DE")]
+    public void EveryPresetAndFeatureChoiceRoundTrips(RenderQuality quality, string culture)
     {
+        CultureInfo previousCulture = CultureInfo.CurrentUICulture;
         string root = Path.Combine(Path.GetTempPath(), "forgeline-settings-" + Guid.NewGuid().ToString("N"));
         try
         {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
             var store = new ClientSettingsStore(root);
             var graphics = new RenderQualitySettings { Quality = quality, ResolutionScale = .75f,
                 Antialiasing = AntialiasingMode.Disabled, Shadows = DirectionalShadowQuality.Low,
@@ -30,9 +37,9 @@ public sealed class GraphicsSettingsTests
             Assert.Equal(graphics, model.GraphicsSettings);
             var editor = new SettingsInteractionModel();
             editor.Focus(FrontendSettingsField.ResolutionScale);
-            Assert.Contains(FrontendPresentationAdapter.Settings(model, editor).DetailLines!, row => row.Label == "WORLD RESOLUTION" && row.Value == "75%");
+            Assert.Contains(FrontendPresentationAdapter.Settings(model, editor).DetailLines!, row => row.Label == GraphicsSettingsText.Get("ResolutionScale") && row.Value == "75%");
             editor.Focus(FrontendSettingsField.UnitBrightening);
-            Assert.Contains(FrontendPresentationAdapter.Settings(model, editor).DetailLines!, row => row.Label == "UNIT BRIGHTENING" && row.IsFocused);
+            Assert.Contains(FrontendPresentationAdapter.Settings(model, editor).DetailLines!, row => row.Label == GraphicsSettingsText.Get("UnitBrightening") && row.IsFocused);
             model.SetRenderQuality((FrontendRenderQuality)quality);
             var saved = adapter.Apply(model);
             Assert.Null(saved.RenderQuality.ResolutionScale);
@@ -43,7 +50,11 @@ public sealed class GraphicsSettingsTests
             Assert.Equal(quality, new ClientSettingsStore(root).Load().Settings.RenderQuality.Quality);
             Assert.Equal(1.3f, saved.SceneExposure);
         }
-        finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
+        finally
+        {
+            CultureInfo.CurrentUICulture = previousCulture;
+            if (Directory.Exists(root)) Directory.Delete(root, true);
+        }
     }
 
     [Fact]
