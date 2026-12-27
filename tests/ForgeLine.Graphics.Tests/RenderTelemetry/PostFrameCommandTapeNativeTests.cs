@@ -270,7 +270,15 @@ public sealed class PostFrameCommandTapeNativeTests
             Assert.Equal((ulong)Vortice.DXGI.Format.R16G16B16A16_Float, Assert.Single(creation.Metadata, x => x.Field == PostFrameCreationField.RenderTargetFormat).A);
             Assert.Equal((ulong)Vortice.Direct3D12.PrimitiveTopologyType.Triangle, Assert.Single(creation.Metadata, x => x.Field == PostFrameCreationField.PrimitiveTopology).A);
             Assert.Equal((ulong)Vortice.Direct3D.PrimitiveTopology.TriangleList, prefix.Last(x => x.Opcode == PostFrameTapeOpcode.NativeReturn && x.Binding?.Binding == PostFrameTapeBinding.Topology).Binding!.Identity);
-            Assert.Equal(0UL, Assert.Single(creation.Metadata, x => x.Field == PostFrameCreationField.BlendTarget && x.Index == 0).A);
+            // Vortice's Opaque state may enable blending with One/Zero; verify replacement semantics.
+            var blend = Assert.Single(creation.Metadata, x => x.Field == PostFrameCreationField.BlendTarget && x.Index == 0);
+            Assert.Equal(0UL, blend.A >> 32); // Logic operations are disabled.
+            Assert.Equal((uint)Vortice.Direct3D12.Blend.One, (uint)blend.B);
+            Assert.Equal((uint)Vortice.Direct3D12.Blend.Zero, (uint)(blend.B >> 32));
+            Assert.Equal((uint)Vortice.Direct3D12.BlendOperation.Add, (uint)blend.C);
+            Assert.Equal((uint)Vortice.Direct3D12.Blend.One, (uint)(blend.C >> 32));
+            Assert.Equal((uint)Vortice.Direct3D12.Blend.Zero, (uint)blend.D);
+            Assert.Equal((uint)Vortice.Direct3D12.BlendOperation.Add, (uint)(blend.D >> 32));
             Assert.DoesNotContain(prefix, x => x.Binding?.Binding is PostFrameTapeBinding.VertexBuffer or PostFrameTapeBinding.IndexBuffer);
             var viewport = prefix.Last(x => x.Opcode == PostFrameTapeOpcode.NativeReturn && x.Viewport is not null).Viewport!;
             Assert.Equal(new PostFrameTapeWireViewport(0, 0, BitConverter.SingleToUInt32Bits(fixture.Device.WorldWidth), BitConverter.SingleToUInt32Bits(fixture.Device.WorldHeight), 0, BitConverter.SingleToUInt32Bits(1)), viewport);
