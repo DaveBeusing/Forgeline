@@ -1,0 +1,282 @@
+"""Creates the ground textures of the battlefield. Requires NumPy and Pillow.
+
+Every surface starts as a height field that repeats without a seam. Color, normals, occlusion and roughness follow
+from it, so a stone is raised, lit and colored as one thing. The blue channel of the ORM texture holds the height:
+the ground has no metal, and the terrain shader uses the height to decide which material wins at a border.
+"""
+from pathlib import Path
+import argparse
+import numpy as np
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parents[1]
+OUTPUT = ROOT / 'assets/source/world/textures/terrain/ground'
+SIZE = 1024
+SMALL = 512
+Y, X = np.mgrid[:SIZE, :SIZE].astype(np.float32) / SIZE
+
+
+def noise(cells, seed, x=X, y=Y):
+    """Smooth noise between -1 and 1 that repeats at the border of the texture."""
+    grid = np.random.default_rng(seed).uniform(-1, 1, (cells, cells)).astype(np.float32)
+    px, py = x * cells, y * cells
+    ix, iy = np.floor(px), np.floor(py)
+    tx, ty = px - ix, py - iy
+    tx, ty = tx * tx * (3 - 2 * tx), ty * ty * (3 - 2 * ty)
+    ix, iy = ix.astype(np.int32) % cells, iy.astype(np.int32) % cells
+    jx, jy = (ix + 1) % cells, (iy + 1) % cells
+    top = grid[iy, ix] * (1 - tx) + grid[iy, jx] * tx
+    return top * (1 - ty) + (grid[jy, ix] * (1 - tx) + grid[jy, jx] * tx) * ty
+
+
+def layers(cells, seed, octaves=5, fall=.5, x=X, y=Y):
+    total, weight, share = 0, 0, 1
+    for octave in range(octaves):
+        if cells << octave > SIZE:
+            break
+        total = total + noise(cells << octave, seed + octave, x, y) * share
+        weight += share
+        share *= fall
+    return total / weight
+
+
+class Cells:
+    """The nearest and second nearest of scattered points, with a random number set for each point."""
+
+    def __init__(self, cells, seed, warp=0., x=X, y=Y):
+        rng = np.random.default_rng(seed)
+        points = rng.uniform(.08, .92, (cells, cells, 2)).astype(np.float32)
+        self.table = rng.uniform(0, 1, (cells * cells, 4)).astype(np.float32)
+        if warp:
+            x = x + layers(max(4, cells // 3), seed + 90, 3) * warp / cells
+            y = y + layers(max(4, cells // 3), seed + 95, 3) * warp / cells
+        px, py = x * cells, y * cells
+        ix, iy = np.floor(px).astype(np.int32), np.floor(py).astype(np.int32)
+        self.first = np.full(X.shape, 9, np.float32)
+        self.second = np.full(X.shape, 9, np.float32)
+        self.owner = np.zeros(X.shape, np.int32)
+        self.dx, self.dy = np.zeros_like(self.first), np.zeros_like(self.first)
+        for oy in (-1, 0, 1):
+            for ox in (-1, 0, 1):
+                cx, cy = ix + ox, iy + oy
+                wx, wy = cx % cells, cy % cells
+                point = points[wy, wx]
+                dx, dy = px - cx - point[..., 0], py - cy - point[..., 1]
+                distance = np.sqrt(dx * dx + dy * dy)
+                nearer = distance < self.first
+                self.second = np.where(nearer, self.first, np.minimum(self.second, distance))
+                self.first = np.where(nearer, distance, self.first)
+                self.owner = np.where(nearer, wy * cells + wx, self.owner)
+                self.dx, self.dy = np.where(nearer, dx, self.dx), np.where(nearer, dy, self.dy)
+
+    def random(self, index):
+        return self.table[self.owner, index]
+
+    def stones(self, share, small=.16, large=.46):
+        """Flattened round stones: their height above the ground from 0 to 1, for a share of the points."""
+        turn = self.random(3) * np.pi
+        a = self.dx * np.cos(turn) + self.dy * np.sin(turn)
+        b = -self.dx * np.sin(turn) + self.dy * np.cos(turn)
+        radius = small + (large - small) * self.random(1) ** 2
+        distance = np.sqrt(a * a + (b * (1.15 + .5 * self.random(2))) ** 2) / radius
+        distance = np.maximum(distance, self.first / np.maximum(self.second, .001) * 1.02)
+        return np.where(self.random(0) < share, np.clip(1 - distance ** 2.6, 0, 1), 0) ** .6
+
+
+def smooth(low, high, value):
+    t = np.clip((value - low) / (high - low), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def paint(height, color, amount, share):
+    """Blends a color in where the share is high."""
+    share = np.clip(share, 0, 1)[..., None]
+    return height * (1 - share) + (np.asarray(color, np.float32) + np.asarray(amount, np.float32)[..., None]) * share
+
+
+def grass():
+    # Short grass seen from above: thousands of thin strokes over dark soil, each a little higher than those below it.
+    rng = np.random.default_rng(11)
+    soil = layers(16, 21) * .5 + .5
+    height = soil * .25
+    lush = smooth(-.35, .45, layers(6, 31, 4))
+    color = np.stack([72 + soil * 34, 66 + soil * 32, 40 + soil * 22], -1)
+    count = 95_000
+    x0, y0 = rng.uniform(0, SIZE, count), rng.uniform(0, SIZE, count)
+    keep = rng.uniform(0, 1, count) < .42 + .70 * lush[y0.astype(int), x0.astype(int)]
+    x0, y0 = x0[keep], y0[keep]
+    # Tufts share their direction.
+    lean = layers(24, 41, 3)[y0.astype(int), x0.astype(int)] * 5 + rng.normal(0, .55, x0.size)
+    length = rng.uniform(5, 13, x0.size)
+    tone = rng.uniform(0, 1, x0.size)
+    dry = rng.uniform(0, 1, x0.size) < .22
+    steps = 14
+    for step in range(steps):
+        t = step / (steps - 1)
+        px = (x0 + np.cos(lean + t * .5) * length * t).astype(int) % SIZE
+        py = (y0 + np.sin(lean + t * .5) * length * t).astype(int) % SIZE
+        level = .3 + .5 * t * (1 - .35 * t) + .2 * tone
+        light = .62 + .42 * t + .22 * (tone - .5)
+        shade = np.where(dry[:, None], [150, 138, 86], [98, 122, 60]) * light[:, None]
+        for ox in ((0, 1) if step < steps * .6 else (0,)):
+            higher = level > height[py, (px + ox) % SIZE]
+            color[py[higher], (px[higher] + ox) % SIZE] = shade[higher]
+            height[py[higher], (px[higher] + ox) % SIZE] = level[higher]
+    stones = Cells(26, 51).stones(.10, .12, .30)
+    color = paint(color, [128, 122, 108], layers(64, 61, 3) * 22, smooth(.02, .2, stones))
+    height = np.maximum(height, stones * .85)
+    return height, color, .93 - .05 * stones, 5
+
+
+def dirt():
+    ground = layers(6, 101, 6, .55) * .5 + .5
+    clods = Cells(90, 111, .6)
+    lumps = np.clip(1 - clods.first * 1.5, 0, 1) * (.35 + .65 * clods.random(0)) * smooth(-.2, .5, layers(8, 121, 3))
+    fine = layers(128, 131, 3)
+    stones, pebbles = Cells(18, 141).stones(.30, .07, .26), Cells(64, 151).stones(.34, .10, .34)
+    height = ground * .42 + lumps * .2 + fine * .035
+    color = np.asarray([134, 106, 72], np.float32) + (((ground - .5) * 46 + lumps * 20 + fine * 11 - 6)[..., None] * [1, .94, .82])
+    for layer, tall, seed in ((pebbles, .22, 161), (stones, .42, 171)):
+        tint = (noise(32, seed) * 16 + fine * 14)
+        color = paint(color, [142, 128, 106], tint, smooth(.02, .25, layer) * .9)
+        height = np.where(layer > 0, np.maximum(height, height * .6 + layer * tall), height)
+    return height, color, .94 - .08 * stones, 9
+
+
+def mud():
+    # Drying mud: mostly smooth and still damp, with fine cracks between slightly bent plates where it is dry already.
+    plates = Cells(40, 201, .9)
+    gap = plates.second - plates.first
+    wet = smooth(-.25, .3, layers(5, 211, 4))
+    crack = (1 - smooth(.01, .09, gap)) * (1 - wet) * smooth(-.5, .3, layers(24, 241, 3))
+    bend = smooth(0, .55, gap) * .5 + plates.random(0) * .5
+    soft = layers(10, 221, 5) * .5 + .5
+    fine = layers(128, 231, 3)
+    height = .34 + soft * .22 + (bend * .2 + fine * .025) * (1 - wet) - crack * .24 - wet * .10
+    tone = (soft - .5) * 26 + (plates.random(1) - .5) * 15 * (1 - wet) + fine * 7 - crack * 22 - wet * 12
+    color = np.asarray([104, 82, 58], np.float32) + tone[..., None] * [1, .93, .82]
+    return height, color, .92 - .30 * wet - .04 * soft, 8
+
+
+def rock():
+    # Broken layers of stone: tilted blocks in two sizes with open joints between them.
+    def blocks(cells, seed, warp, width):
+        block = Cells(cells, seed, warp)
+        slope = (block.random(0) - .5) * block.dx * 1.9 + (block.random(1) - .5) * block.dy * 1.9
+        # Joints open and close along their way, and many blocks touch without one.
+        open_joint = smooth(-.25, .45, layers(cells * 2, seed + 5, 3))
+        return block, slope + block.random(2) * .8, (1 - smooth(0, width, block.second - block.first)) * open_joint
+    large, tall, joint = blocks(11, 301, .45, .07)
+    small, low, split = blocks(37, 311, .40, .10)
+    strata = np.sin((Y * 14 + layers(5, 321, 4) * 1.6 + large.random(3)) * 2 * np.pi)
+    rough = layers(24, 331, 5, .6)
+    height = .2 + tall * .5 + low * .20 + strata * .03 + rough * .16 - joint * .22 - split * .07
+    dust = smooth(.42, .1, height)
+    tone = (tall - .4) * 34 + (low - .4) * 16 + strata * 5 + rough * 30 - joint * 28 - split * 13
+    color = np.asarray([131, 129, 119], np.float32) + tone[..., None] * [1, .99, .95]
+    color = paint(color, [112, 98, 76], rough * 14, dust * .75)
+    return height, color, .84 + .08 * dust, 11
+
+
+def gravel():
+    bed = layers(12, 401, 5) * .5 + .5
+    fine, middle, coarse = Cells(150, 411), Cells(84, 421), Cells(34, 431)
+    height, color = bed * .22, np.asarray([92, 86, 74], np.float32) + ((bed - .5) * 26)[..., None]
+    for cells, share, tall in ((fine, .92, .24), (middle, .72, .40), (coarse, .24, .56)):
+        stones = cells.stones(share, .30, .56)
+        shade = (cells.random(1) - .5) * 58 + stones * 16 - 8
+        warm = (cells.random(2) - .5) * 14
+        tint = np.stack([127 + warm, 123 + warm * .4, 111 - warm], -1) + shade[..., None]
+        level = stones * tall + height * .35
+        top = (stones > .03) & (level > height)
+        color = np.where(top[..., None], tint, color)
+        height = np.where(top, level, height)
+    return height, color, np.full_like(height, .90), 7
+
+
+def concrete():
+    # Poured slabs of a quarter of the texture with worn edges, single cracks and stains.
+    edge = np.minimum(np.abs((X * 4 + .5) % 1 - .5), np.abs((Y * 4 + .5) % 1 - .5))
+    joint = 1 - smooth(.006, .016, edge + layers(48, 501, 3) * .003)
+    worn = (1 - smooth(.01, .07, edge)) * smooth(-.1, .6, layers(24, 511, 4))
+    web = Cells(5, 521, 1.6)
+    crack = (1 - smooth(.004, .014, web.second - web.first + layers(32, 531, 3) * .006)) * smooth(.05, .3, layers(5, 541, 3))
+    stains, fine = layers(5, 551, 6, .6), layers(256, 561, 2)
+    pits = Cells(110, 571).stones(.30, .06, .22)
+    slab = np.random.default_rng(581).uniform(-1, 1, (4, 4))[(Y * 4).astype(int) % 4, (X * 4).astype(int) % 4]
+    height = .62 + stains * .05 + fine * .02 - joint * .45 - crack * .30 - worn * .16 - pits * .10
+    tone = stains * 20 + slab * 8 + fine * 6 - joint * 62 - crack * 46 - pits * 14 - worn * 10
+    color = np.asarray([153, 151, 140], np.float32) + tone[..., None] * [1, .99, .95]
+    return height, color, .86 + .05 * worn, 5
+
+
+def ash():
+    # Rolled cinder: a dark, dense bed with angular grains and smoother paths where wheels went.
+    rolled = smooth(-.1, .5, layers(6, 601, 4))
+    grains, chips = Cells(130, 611), Cells(46, 621)
+    fine, wide = layers(128, 631, 3), layers(5, 641, 5)
+    rough = grains.stones(.75, .22, .5) * (1 - .7 * rolled)
+    large = chips.stones(.16, .12, .36)
+    height = .30 + wide * .08 + fine * .03 + rough * .22 + large * .32
+    tone = wide * 12 + fine * 7 + rough * (grains.random(1) - .35) * 44 + large * 24 + rolled * 7
+    color = np.asarray([66, 64, 58], np.float32) + tone[..., None]
+    return height, color, .95 - .10 * rolled, 7
+
+
+# Texture name, recipe and average color. The averages keep the ground as bright as the maps were tuned for.
+SURFACES = {
+    'rocky_scrub': (grass, (107, 114, 82)), 'dry_dirt': (dirt, (127, 108, 81)), 'cracked_earth': (mud, (96, 81, 62)),
+    'bedrock': (rock, (130, 128, 118)), 'crushed_gravel': (gravel, (121, 117, 103)), 'concrete_base': (concrete, (152, 150, 138)),
+    'dark_ash': (ash, (68, 66, 59)),
+}
+
+
+def halve(values):
+    return (values[::2, ::2] + values[1::2, ::2] + values[::2, 1::2] + values[1::2, 1::2]) / 4
+
+
+def wide_average(values, reach=48):
+    """Average of the surroundings, repeated at the border."""
+    for axis in (0, 1):
+        padded = np.concatenate([np.take(values, range(-reach, 0), axis), values, np.take(values, range(reach + 1), axis)], axis)
+        total = np.cumsum(padded, axis, dtype=np.float64)
+        upper = np.take(total, range(2 * reach + 1, 2 * reach + 1 + SIZE), axis)
+        values = ((upper - np.take(total, range(SIZE), axis)) / (2 * reach + 1)).astype(np.float32)
+    return values
+
+
+def save(name, pixels):
+    Image.fromarray(np.clip(np.rint(pixels), 0, 255).astype(np.uint8)).save(OUTPUT / name, optimize=True)
+
+
+def author(name):
+    recipe, average = SURFACES[name]
+    height, color, rough, relief = recipe()
+    height = height.astype(np.float32)
+    # Patches of a different brightness are what the eye finds again in the next tile, so only fine structure stays.
+    color = color - .8 * (np.stack([wide_average(color[..., c].astype(np.float32)) for c in range(3)], -1) - color.mean((0, 1)))
+    cavity = np.clip((height - wide_average(height, 5)) * 2.2, -.45, 0)
+    color = color * (1 + cavity[..., None] * .55)
+    color = color + np.asarray(average) - color.mean((0, 1))
+    small = halve(height)
+    dx = (np.roll(small, -1, 1) - np.roll(small, 1, 1)) * relief
+    dy = (np.roll(small, -1, 0) - np.roll(small, 1, 0)) * relief
+    normal = np.stack([-dx, -dy, np.ones_like(dx)], -1)
+    normal /= np.linalg.norm(normal, axis=2)[..., None]
+    low, high = np.percentile(height, (1, 99))
+    level = np.clip((small - low) / (high - low), 0, 1)
+    save(f'{name}_base.png', color)
+    save(f'{name}_normal.png', (normal * .5 + .5) * 255)
+    save(f'{name}_orm.png', np.stack([1 + halve(cavity), np.clip(halve(rough), .2, .99), level], -1) * 255)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('names', nargs='*', help='only these textures')
+    parser.add_argument('--output', type=Path, default=OUTPUT)
+    options = parser.parse_args()
+    OUTPUT = options.output
+    OUTPUT.mkdir(parents=True, exist_ok=True)
+    for name in options.names or SURFACES:
+        author(name)
+        print('Authored', name, flush=True)

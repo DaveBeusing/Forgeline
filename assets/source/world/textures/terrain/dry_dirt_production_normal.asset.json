@@ -7,5 +7,5 @@
   "textureMaxDimension": 512,
   "textureUsage": "normal",
   "type": "texture",
-  "source": "blender/dry_dirt/dry_dirt_production_normal.png"
+  "source": "ground/dry_dirt_normal.png"
 }
