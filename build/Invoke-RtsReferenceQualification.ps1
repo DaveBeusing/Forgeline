@@ -40,6 +40,7 @@ param(
     [ValidateSet('','Disabled','Low','High','Temporal')][string]$Antialiasing = '',
     [ValidateSet('','Disabled','Low','Medium','High')][string]$ShadowQuality = '',
     [ValidateSet('','Disabled','Low','High')][string]$AmbientOcclusion = '',
+    [ValidateSet('','Off','Low','Medium','High')][string]$GroundCover = '',
     [ValidateSet('','Disabled','Distance','Height')][string]$AtmosphereQuality = '',
     [ValidateSet('','Disabled','Low','Medium','High')][string]$ParticleQuality = '',
     [string]$RuntimeAssetRoot,
@@ -89,7 +90,7 @@ if ($Capture) {
         environment = @{daylight=$WorldDaylight;cloudCover=$CloudCover;wetness=$Wetness};
         vegetation = @{density=$VegetationDensity;maximumDistanceMeters=$VegetationDistance};
         terrainResidency = @{enabled= !$EagerTerrain;maximumResidentChunks=$TerrainResidentChunks} }
-    foreach ($choice in @(@('textures',$TextureQuality),@('antialiasing',$Antialiasing),@('shadows',$ShadowQuality),@('ambientOcclusion',$AmbientOcclusion),
+    foreach ($choice in @(@('textures',$TextureQuality),@('antialiasing',$Antialiasing),@('shadows',$ShadowQuality),@('ambientOcclusion',$AmbientOcclusion),@('groundCover',$GroundCover),
         @('atmosphere',$AtmosphereQuality),@('particles',$ParticleQuality))) {
         if ($choice[1]) { $graphicsSettings[$choice[0]] = $choice[1] }
     }

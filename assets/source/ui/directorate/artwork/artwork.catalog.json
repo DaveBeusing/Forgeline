@@ -31893,6 +31893,13 @@
       "role": "utility.display",
       "availability": "runtime_required",
       "dynamicLabelRequired": true
+    },
+    {
+      "domain": "FrontendSettingsField",
+      "member": "GroundCover",
+      "role": "utility.display",
+      "availability": "runtime_required",
+      "dynamicLabelRequired": true
     }
   ],
   "referenceOnly": [

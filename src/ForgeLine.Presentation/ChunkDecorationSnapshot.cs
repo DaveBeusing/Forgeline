@@ -25,6 +25,7 @@ public sealed class ChunkDecorationSnapshot
     /// <summary>Camera distance where small ground detail starts to thin out; zero keeps it up to the overview.</summary>
     public float FadeStartMeters { get; init; }
     public float FadeEndMeters { get; init; }
+    internal SettlementPlan Settlement { get; }
     public long CompactInstanceBytes => (long)InstanceCount * 28;
 
     /// <param name="chunks">Wild plants and rocks.</param>
@@ -37,7 +38,8 @@ public sealed class ChunkDecorationSnapshot
         var coordinates = new HashSet<ChunkCoordinate>();
         var identities = new HashSet<ulong>();
         var assets = new HashSet<string>(StringComparer.Ordinal);
-        var built = SettlementDecoration.CreateChunks(settlement ?? SettlementPlan.Empty, keepSettlementTrees);
+        Settlement = settlement ?? SettlementPlan.Empty;
+        var built = SettlementDecoration.CreateChunks(Settlement, keepSettlementTrees);
         foreach (var chunk in chunks)
         {
             ArgumentNullException.ThrowIfNull(chunk);

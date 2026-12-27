@@ -502,6 +502,7 @@ This catalog links **all 414 Markdown documents** in the repository. Choose a to
 | [Explicit Frame Passes and Scene Composition](adr/ExplicitFramePassesAndSceneComposition.md) | Decision | `docs/adr/ExplicitFramePassesAndSceneComposition.md` |
 | [GPU Resource Retirement and Fault Shutdown](adr/GpuResourceRetirementAndFaultShutdown.md) | Decision | `docs/adr/GpuResourceRetirementAndFaultShutdown.md` |
 | [GPU Terrain Sampling and Bounded Splatting](adr/GpuTerrainSamplingAndBoundedSplatting.md) | Decision | `docs/adr/GpuTerrainSamplingAndBoundedSplatting.md` |
+| [Ground cover around the camera](adr/GroundCoverAroundTheCamera.md) | Decision | `docs/adr/GroundCoverAroundTheCamera.md` |
 | [Match runtime and scenario composition](adr/MatchRuntimeAndScenarioComposition.md) | Decision | `docs/adr/MatchRuntimeAndScenarioComposition.md` |
 | [Metallic-roughness lighting foundation](adr/MetallicRoughnessLightingFoundation.md) | Decision | `docs/adr/MetallicRoughnessLightingFoundation.md` |
 | [Named fair opponent policies](adr/NamedFairOpponentPolicies.md) | Decision | `docs/adr/NamedFairOpponentPolicies.md` |

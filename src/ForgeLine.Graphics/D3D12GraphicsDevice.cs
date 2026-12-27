@@ -1576,6 +1576,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
             GraphicsVertexElementFormat.Float2 => Format.R32G32_Float,
             GraphicsVertexElementFormat.Float3 => Format.R32G32B32_Float,
             GraphicsVertexElementFormat.Float4 => Format.R32G32B32A32_Float,
+            GraphicsVertexElementFormat.UInt4 => Format.R32G32B32A32_UInt,
             _ => throw new ArgumentOutOfRangeException(nameof(format))
         };
 

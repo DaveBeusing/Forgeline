@@ -12,6 +12,9 @@ internal static class VegetationVisualMotion
         instance.WorldFeature.Kind == WorldPresentationKind.Vegetation &&
         instance.WorldFeature.Visual is WorldVisualId.VegetationConifer or WorldVisualId.VegetationScrub or WorldVisualId.VegetationGrassClump or WorldVisualId.VegetationBroadleaf;
 
+    /// <summary>The wind repeats every eight seconds. Trees and ground cover share it.</summary>
+    internal static float Time(double presentationSeconds) => (float)(presentationSeconds % 8) * (MathF.Tau / 8);
+
     internal static AxisAlignedBounds CullingBounds(in RenderInstance instance)
     {
         AxisAlignedBounds bounds = PresentationBounds.ResolveAxisAlignedBounds(instance);
@@ -41,7 +44,7 @@ internal static class VegetationVisualMotion
         };
         Vector3 position = instance.Transform.Position;
         float phase = MathF.Sin(position.X * .017f + position.Z * .023f) * MathF.PI;
-        float time = (float)(presentationSeconds % 8) * (MathF.Tau / 8);
+        float time = Time(presentationSeconds);
         float angle = amplitude * fade * (MathF.Sin(time + phase) + .25f * MathF.Sin(2 * time + phase));
         Matrix4x4 bend = Matrix4x4.CreateFromAxisAngle(Vector3.Normalize(new Vector3(1, 0, .6f)), angle);
         return bend * instance.Transform.ToMatrix();

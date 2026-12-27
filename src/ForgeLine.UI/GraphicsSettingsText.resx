@@ -95,6 +95,8 @@
   <data name="FrameLimitHelp" xml:space="preserve"><value>Highest number of pictures per second. 141, 162 and 237 suit displays with 144, 165 and 240 Hz and a variable refresh rate. Menus use at most 60, an inactive window 30.</value></data>
   <data name="LowDelay" xml:space="preserve"><value>LOW DELAY</value></data>
   <data name="LowDelayHelp" xml:space="preserve"><value>Mouse and camera react sooner. Large battles can lose frames per second.</value></data>
+<data name="GroundCover" xml:space="preserve"><value>GRASS AND CROPS</value></data>
+<data name="GroundCoverHelp" xml:space="preserve"><value>DENSE GRASS, WHEAT AND CROPS AROUND THE CAMERA. NO EFFECT ON SIGHT OR COVER. NEXT MATCH.</value></data>
 <data name="UnitBrightening" xml:space="preserve"><value>UNIT BRIGHTENING</value></data>
 <data name="UnitBrighteningHelp" xml:space="preserve"><value>A LITTLE EXTRA LIGHT AND A BRIGHT RIM SET UNITS APART FROM THE GROUND. NEXT MATCH.</value></data>
 <data name="AmbientOcclusion" xml:space="preserve"><value>AMBIENT OCCLUSION</value></data>

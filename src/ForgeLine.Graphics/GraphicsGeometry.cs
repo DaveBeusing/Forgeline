@@ -4,7 +4,9 @@ public enum GraphicsVertexElementFormat
 {
     Float2,
     Float3,
-    Float4
+    Float4,
+    /// <summary>Four 32-bit numbers without conversion, for packed bits.</summary>
+    UInt4
 }
 
 public enum GraphicsVertexInputRate
