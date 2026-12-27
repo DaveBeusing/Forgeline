@@ -2,6 +2,7 @@ using System.Numerics;
 using ForgeLine.Assets;
 using ForgeLine.Core;
 using ForgeLine.Graphics;
+using ForgeLine.Presentation.RenderSubmission;
 using ForgeLine.Presentation.WorldSelection;
 using Xunit;
 
@@ -13,6 +14,99 @@ public sealed class CardSelectionTests
 {
     private const int RowWords = 28, MaterialWord = 20;
     internal static readonly Lazy<RuntimeAssetCatalog> Assets = new(() => RuntimeAssetCatalog.Load(Path.Combine(RepositoryRoot(), "assets/runtime")));
+
+    [Fact]
+    public void AutomaticSelectionKeepsMotionWhenSnapshotDensityChanges()
+    {
+        using var stage = new SelectionStage(DirectionalShadowQuality.Low);
+        using SimpleInstanceRenderer renderer = stage.CreateRenderer(), reference = stage.CreateReference();
+        renderer.SelectsOnCard = null;
+        var battle = new SelectionBattle(6000, half: 150);
+        battle.Instances.RemoveAll(static instance => !instance.UnitFeature.IsSpecified);
+        var camera = new RtsCamera(new() { InitialDistance = 500 });
+        int moving = 0;
+        bool wasDense = true;
+        for (int picture = 0; picture < 12; picture++)
+        {
+            bool dense = picture / 2 % 2 == 0;
+            bool sweptDense = dense || wasDense;
+            for (int i = 0; i < battle.Instances.Count; i++)
+                battle.Instances[i] = battle.Instances[i] with
+                {
+                    Transform = battle.Instances[i].Transform with
+                    {
+                        Position = battle.Instances[i].Transform.Position + new Vector3(.1f, 0, .1f) +
+                            (i < 1600 && dense != wasDense ? new Vector3(dense ? -10000 : 10000, 0, 0) : Vector3.Zero)
+                    }
+                };
+            wasDense = dense;
+            battle.Publish();
+            var request = new ViewRequest(camera, battle.World, 1, picture * .05);
+            List<DrawnRow> expected = stage.DrawReference(reference, request)[^1], actual = stage.Draw(renderer, request)[^1];
+            // Swept bounds keep outgoing units as candidates until the following unchanged snapshot.
+            Assert.Equal(sweptDense, renderer.CardSelects);
+            List<DrawnRow> moves = actual.FindAll(Moves);
+            moving += moves.Count;
+            // A handover may omit motion for one picture; it must never invent motion or reuse another object's past.
+            (int unknown, _) = Compare(moves, expected, [], out string detail);
+            Assert.True(unknown == 0, $"picture {picture}: {unknown} unknown moving parts. {detail}");
+        }
+        Assert.True(moving > 1000);
+
+        static bool Moves(DrawnRow row) => Enumerable.Range(0, 16).Any(word => MathF.Abs(row.Words[word] - row.Words[word + 16]) > 1e-3f);
+    }
+
+    [Theory]
+    [InlineData(DirectionalShadowQuality.Low)]
+    [InlineData(DirectionalShadowQuality.Medium)]
+    public void AutomaticSelectionFollowsTheCurrentMainView(DirectionalShadowQuality shadows)
+    {
+        using var stage = new SelectionStage(shadows);
+        using SimpleInstanceRenderer renderer = stage.CreateRenderer(), reference = stage.CreateReference();
+        renderer.SelectsOnCard = null;
+        var battle = new SelectionBattle(3000, half: 700);
+        var camera = new RtsCamera(new() { InitialDistance = 100, MaximumDistance = 8000 });
+        // Most of the world is beside the small camera view, but still inside its far shadow view.
+        for (int i = 0; i < 2000; i++)
+            battle.Instances[i] = battle.Instances[i] with
+            {
+                Transform = battle.Instances[i].Transform with { Position = new(200, 0, 0) }
+            };
+        battle.Publish();
+        var index = new SpatialSubmissionIndex();
+        renderer.ConfigureHighlights(new(SelectionBattle.Player, Hovered: battle.Instances[13].Entity,
+            Selected: [battle.Instances[1].Entity]), new TacticalDisplaySettings(), 1);
+        reference.ConfigureHighlights(new(SelectionBattle.Player, Hovered: battle.Instances[13].Entity,
+            Selected: [battle.Instances[1].Entity]), new TacticalDisplaySettings(), 1);
+        // A camera cut changes eligibility immediately, without waiting for a graphics-card readback.
+        foreach (bool dense in new[] { false, true, false, true })
+        {
+            camera.ApplyState(camera.CaptureState() with { Distance = dense ? 4000 : 100 });
+            battle.Tick();
+            var request = new ViewRequest(camera, battle.World, .5f, 1);
+            GraphicsShadowCascades cascades = SelectionStage.Shadows(request, stage.Graphics);
+            ViewFrustum[] frusta = [ViewFrustum.FromViewProjection(camera.GetMatrices(SelectionStage.Width, SelectionStage.Height).ViewProjection),
+                .. Enumerable.Range(0, cascades.Count).Select(view => ViewFrustum.FromViewProjection(cascades[view].ViewProjection))];
+            index.Update(battle.World);
+            index.Query(frusta, battle.World.InstanceCount);
+            int[] candidates = [.. Enumerable.Range(0, frusta.Length).Select(view => battle.World.InstanceCount - index.RejectedRootsOf(view))];
+            Assert.Equal(dense, candidates[0] >= SimpleInstanceRenderer.SmallestCardWorld);
+            if (!dense && shadows == DirectionalShadowQuality.Medium)
+                Assert.Contains(candidates.Skip(1), count => count >= SimpleInstanceRenderer.SmallestCardWorld);
+            List<DrawnRow>[] expected = stage.DrawReference(reference, request), actual = stage.Draw(renderer, request);
+            Assert.Equal(dense, renderer.CardSelects);
+            Assert.NotEmpty(expected[^2]);
+            for (int view = 0; view < expected.Length - 1; view++)
+                Assert.Equal((0, 0), Compare(expected[view], actual[view], [], out _));
+        }
+        // A small replacement session must also fall back even though the previous session was dense.
+        battle.Continue(new SelectionBattle(60, half: 100, session: 2));
+        var next = new ViewRequest(camera, battle.World, .5f, 2);
+        List<DrawnRow>[] nextExpected = stage.DrawReference(reference, next), nextActual = stage.Draw(renderer, next);
+        Assert.False(renderer.CardSelects);
+        for (int view = 0; view < nextExpected.Length - 1; view++)
+            Assert.Equal((0, 0), Compare(nextExpected[view], nextActual[view], [], out _));
+    }
 
     [Theory]
     [InlineData(false, 700)]
@@ -59,28 +153,64 @@ public sealed class CardSelectionTests
         float Next(float from, float to) => from + random.NextSingle() * (to - from);
     }
 
-    [Fact]
-    public void OnlyDrawCallsThatShowSomethingCount()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void CurrentDrawTotalsIncludeEverySubmissionAndCompletedCountsStaySeparate(bool hidden)
     {
-        using var stage = new SelectionStage();
+        using var stage = new SelectionStage(readSceneDepth: hidden);
         using SimpleInstanceRenderer card = stage.CreateRenderer(Assets.Value), reference = stage.CreateReference(Assets.Value);
+        card.LeavesOutHidden = hidden;
         var battle = new SelectionBattle(3000);
         battle.Tick();
         var highlights = new UnitHighlightView(SelectionBattle.Player, Selected: [.. battle.Instances.Take(40).Select(static item => item.Entity)]);
         var settings = new TacticalDisplaySettings { UnitHighlights = UnitHighlightMode.All };
         card.ConfigureHighlights(highlights, settings, 1); reference.ConfigureHighlights(highlights, settings, 1);
-        var camera = new RtsCamera(new() { InitialDistance = 300 });
+        var camera = new RtsCamera(new() { InitialDistance = 300, MaximumDistance = 8000 });
         var request = new ViewRequest(camera, battle.World, .5f, 1);
-        // The counts of a frame arrive when its number comes back.
-        for (int i = 0; i < 4; i++) { stage.DrawReference(reference, request); stage.Draw(card, request); }
+        // Two frame-ring turns let the first/late visibility history settle before comparing delayed filled counts.
+        // Actual API submission accounting is checked even on the first cold frame.
+        for (int i = 0; i < 8; i++)
+        {
+            stage.DrawReference(reference, request); stage.Draw(card, request);
+            Assert.Equal(stage.LastMainSubmissionCount, card.LastDiagnostics.DrawCalls + card.LastDiagnostics.HighlightDrawCalls + card.LastDiagnostics.LateDrawCalls);
+            Assert.Equal(stage.LastMainLateSubmissionCount, card.LastDiagnostics.LateDrawCalls);
+            Assert.InRange(card.LastDiagnostics.LateDrawCalls, 0, card.LastDiagnostics.DrawCalls);
+            Assert.Equal(hidden, card.LastDiagnostics.LateDrawCalls > 0);
+        }
         InstanceRenderDiagnostics expected = reference.LastDiagnostics, actual = card.LastDiagnostics;
         Assert.True(card.CardSelects);
         Assert.True(expected.DrawCalls > 0 && expected.HighlightDrawCalls > 0);
         // The graphics card can put meshes with different materials into one call.
-        Assert.InRange(actual.DrawCalls, 1, expected.DrawCalls);
-        Assert.Equal(expected.HighlightDrawCalls, actual.HighlightDrawCalls);
-        Assert.Equal(0, expected.EmptyDrawCalls);
-        Assert.True(actual.EmptyDrawCalls > 0);
+        Assert.InRange(actual.CompletedGraphicsCardDrawCalls + actual.CompletedGraphicsCardLateDrawCalls, 1, expected.DrawCalls * (hidden ? 2 : 1));
+        Assert.Equal(stage.LastMainFilledHighlightCount, actual.CompletedGraphicsCardHighlightDrawCalls);
+        Assert.Equal(stage.LastMainFilledLateCount, actual.CompletedGraphicsCardLateDrawCalls);
+        Assert.Equal(stage.LastMainFilledIndirectCount, actual.CompletedGraphicsCardDrawCalls + actual.CompletedGraphicsCardHighlightDrawCalls + actual.CompletedGraphicsCardLateDrawCalls);
+        Assert.Equal(0, expected.CompletedGraphicsCardEmptyDrawCalls);
+        Assert.True(actual.CompletedGraphicsCardEmptyDrawCalls > 0);
+        Assert.Equal(stage.LastMainIndirectSubmissionCount, actual.CompletedGraphicsCardDrawCalls +
+            actual.CompletedGraphicsCardHighlightDrawCalls + actual.CompletedGraphicsCardLateDrawCalls + actual.CompletedGraphicsCardEmptyDrawCalls);
+
+        // A camera cut changes the current workload before any delayed count can catch up.
+        camera.ApplyState(camera.CaptureState() with { Target = new(50000, 0, 50000) });
+        stage.Draw(card, request);
+        Assert.True(card.CardSelects);
+        Assert.Equal(stage.LastMainSubmissionCount, card.LastDiagnostics.DrawCalls + card.LastDiagnostics.HighlightDrawCalls + card.LastDiagnostics.LateDrawCalls);
+        Assert.Equal(stage.LastMainLateSubmissionCount, card.LastDiagnostics.LateDrawCalls);
+        Assert.True(stage.LastMainIndirectSubmissionCount > 0);
+        card.SelectsOnCard = null;
+        stage.Draw(card, request);
+        Assert.False(card.CardSelects);
+        Assert.Equal(0, stage.LastMainIndirectSubmissionCount);
+        Assert.Equal(stage.LastMainSubmissionCount, card.LastDiagnostics.DrawCalls + card.LastDiagnostics.HighlightDrawCalls + card.LastDiagnostics.LateDrawCalls);
+        Assert.Equal(0, card.LastDiagnostics.LateDrawCalls);
+        Assert.Equal(0, card.LastDiagnostics.CompletedGraphicsCardEmptyDrawCalls);
+
+        camera.ApplyState(camera.CaptureState() with { Target = Vector3.Zero, Distance = 4000 });
+        stage.Draw(card, request);
+        Assert.True(card.CardSelects);
+        Assert.Equal(stage.LastMainSubmissionCount, card.LastDiagnostics.DrawCalls + card.LastDiagnostics.HighlightDrawCalls + card.LastDiagnostics.LateDrawCalls);
+        Assert.Equal(stage.LastMainLateSubmissionCount, card.LastDiagnostics.LateDrawCalls);
     }
 
     [Fact]
@@ -236,7 +366,8 @@ public sealed class CardSelectionTests
         using var stage = new SelectionStage();
         using SimpleInstanceRenderer card = stage.CreateRenderer(), reference = stage.CreateReference();
         card.SelectsOnCard = null; card.WritesFromTables = null;
-        var battle = new SelectionBattle(2000);
+        // Keep the normal frame eligible: this test exercises capture fallback from a dense main view.
+        var battle = new SelectionBattle(2000, half: 150);
         battle.Tick();
         var request = new ViewRequest(new(new() { InitialDistance = 500 }), battle.World, .5f, 1);
         stage.Draw(card, request);

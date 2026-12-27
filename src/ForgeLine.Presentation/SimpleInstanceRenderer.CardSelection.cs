@@ -12,7 +12,7 @@ namespace ForgeLine.Presentation;
 // effects, marks on the ground, and objects that are so close that their parts move. It draws them like before.
 public sealed partial class SimpleInstanceRenderer : ILookSource
 {
-    /// <summary>In smaller worlds the processor is done before the graphics card has started.</summary>
+    /// <summary>In smaller visible workloads the processor is done before the graphics card has started.</summary>
     internal const int SmallestCardWorld = 1024;
     private const float NearConveyor = 140, FarConveyor = 420;
 
@@ -46,7 +46,17 @@ public sealed partial class SimpleInstanceRenderer : ILookSource
     internal bool CardSelects => _cardSelects;
 
     private bool CardMaySelect(RenderWorld world) => _cardObjects is not null && !_cardRefused && !_decorationPass && world.CurrentSnapshot is not null && _contentEvidence is null &&
-        (SelectsOnCard ?? world.InstanceCount >= SmallestCardWorld && WritesFromTables != false && _graphics.MayUseEarlierFrames);
+        (SelectsOnCard ?? HasCardWorkload(world.InstanceCount) && WritesFromTables != false && _graphics.MayUseEarlierFrames);
+
+    private bool HasCardWorkload(int roots)
+    {
+        // Indirect draws bind every mesh used anywhere in the world, including empty groups. A small main view
+        // is cheaper to batch on the processor even when a large world or shadow view lies outside the camera.
+        // Use this picture's conservative bounds, never delayed graphics-card counts after a camera/session change.
+        for (int view = 0; view < _viewCount; view++)
+            if (_views[view].IsMain && roots - _spatialVisibility.RejectedRootsOf(view) >= SmallestCardWorld) return true;
+        return false;
+    }
 
     private bool CardUsable(IGraphicsCommandContext context) => SelectsOnCard == true || context.MayUseEarlierFrames;
 
@@ -277,16 +287,16 @@ public sealed partial class SimpleInstanceRenderer : ILookSource
     }
 
     // The counts are those of the last picture that the graphics card has finished.
-    private InstanceRenderDiagnostics AddCardCounts(in InstanceRenderDiagnostics own, int view, int recorded, int highlights)
+    private InstanceRenderDiagnostics AddCardCounts(in InstanceRenderDiagnostics own, int view)
     {
-        if (view != CardView.Main) return own with { DrawCalls = own.DrawCalls + recorded, RuntimeMeshInstances = own.RuntimeMeshInstances + _selector!.PartsIn(view) };
+        if (view != CardView.Main) return own with { RuntimeMeshInstances = own.RuntimeMeshInstances + _selector!.PartsIn(view) };
         CardCounts counts = _selector!.Counts;
-        // Whether a call shows anything is only known on the graphics card, so the processor also records the empty ones.
-        int draws = Math.Min(recorded, counts.Draws), late = Math.Min(recorded - draws, counts.LateDraws), highlightDraws = Math.Min(highlights, counts.HighlightDraws);
         return own with
         {
-            DrawCalls = own.DrawCalls + draws, HighlightDrawCalls = own.HighlightDrawCalls + highlightDraws,
-            LateDrawCalls = late, EmptyDrawCalls = recorded - draws - late + highlights - highlightDraws,
+            CompletedGraphicsCardDrawCalls = counts.Draws,
+            CompletedGraphicsCardHighlightDrawCalls = counts.HighlightDraws,
+            CompletedGraphicsCardLateDrawCalls = counts.LateDraws,
+            CompletedGraphicsCardEmptyDrawCalls = counts.SubmittedDraws + counts.SubmittedHighlights - counts.Draws - counts.LateDraws - counts.HighlightDraws,
             VisibleInstances = own.VisibleInstances + counts.Visible, CulledInstances = Math.Max(0, own.CulledInstances - counts.Visible),
             HighLodInstances = own.HighLodInstances + counts.Level0, ReducedLodInstances = own.ReducedLodInstances + counts.Level1 + counts.Level2,
             Lod1Instances = own.Lod1Instances + counts.Level1, Lod2Instances = own.Lod2Instances + counts.Level2,

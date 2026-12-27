@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Numerics;
 using ForgeLine.Assets;
 using ForgeLine.Graphics;
+using ForgeLine.Presentation.WorldSelection;
 using ForgeLine.Presentation.RenderSubmission;
 
 namespace ForgeLine.Presentation;
@@ -94,7 +95,7 @@ public sealed partial class SimpleInstanceRenderer
         constants.Slice(32, 3).CopyTo(highlightConstants[16..]);
         highlightConstants[19] = 0;
 
-        int draws = 0, highlightDraws = 0, cardDraws = 0, cardHighlights = 0;
+        int draws = 0, highlightDraws = 0, cardDraws = 0, cardHighlights = 0, cardLateDraws = 0;
         int shadowSubmitted = 0, pipelineBindings = 0, textureBindings = 0;
         IGraphicsPipeline? boundPipeline = null;
 
@@ -117,7 +118,6 @@ public sealed partial class SimpleInstanceRenderer
                 if (!_cardSelects) continue;
                 bool copied = stage is InstanceBatchKind.Silhouette or InstanceBatchKind.Outline;
                 CollectCardGroups(stage, highlighting, maximumDraws - draws);
-                int before = draws;
                 for (int list = 0; list < (_leavesOutHidden && !shadow && !copied && _cardOrder.Count > 0 ? 2 : 1); list++)
                 {
                     if (list == 1) { FillLateList(context); boundPipeline = null; }
@@ -129,8 +129,10 @@ public sealed partial class SimpleInstanceRenderer
                         DrawCardGroup(context, view, stage, number, late: list == 1, still: part == ShadowPart.Still);
                     }
                     draws += _cardOrder.Count;
+                    if (copied) cardHighlights += _cardOrder.Count;
+                    else if (list == 1) cardLateDraws += _cardOrder.Count;
+                    else cardDraws += _cardOrder.Count;
                 }
-                if (copied) cardHighlights += _cardOrder.Count; else cardDraws += draws - before;
                 continue;
             }
             InstanceBatch batch =
@@ -189,12 +191,13 @@ public sealed partial class SimpleInstanceRenderer
             else if (!batch.UsesRuntimeMesh) fallback += batch.Count;
             else { meshes += batch.Count; if (batch.UsesRuntimeMaterial) textured += batch.Count; }
         }
-        LastDiagnostics = diagnostics with { DrawCalls = draws - highlightDraws - cardDraws - cardHighlights, RuntimeMeshInstances = meshes, TexturedRuntimeMeshInstances = textured,
-            FallbackMeshInstances = fallback, HighlightInstances = copies, HighlightDrawCalls = highlightDraws };
+        LastDiagnostics = diagnostics with { DrawCalls = draws - highlightDraws - cardHighlights - cardLateDraws, RuntimeMeshInstances = meshes, TexturedRuntimeMeshInstances = textured,
+            FallbackMeshInstances = fallback, HighlightInstances = copies, HighlightDrawCalls = highlightDraws + cardHighlights, LateDrawCalls = cardLateDraws };
         if (_cardSelects)
         {
             int number = CardViewOf(view);
-            LastDiagnostics = AddCardCounts(LastDiagnostics, number, cardDraws, cardHighlights);
+            if (number == CardView.Main) _selector!.NoteMainDraws(context.FrameIndex, cardDraws + cardLateDraws, cardHighlights);
+            LastDiagnostics = AddCardCounts(LastDiagnostics, number);
             WorkMetrics = WorkMetrics with { DrawnParts = Math.Min(maximumCasters, shadowSubmitted + _selector!.PartsIn(number)) };
         }
 
