@@ -115,10 +115,14 @@ artillery hit 51, most of them small clods. `EffectsBarrage` starts 256 building
 once and stays inside these limits; frame time on the reference machine has not been
 measured for this version.
 
-Captures, before on the left and after on the right:
-[all classes at 120 m](evidence/layered-explosions/sheet-120m.jpg);
-[all classes at 420 m](evidence/layered-explosions/sheet-420m.jpg);
-[three equal vehicle losses](evidence/layered-explosions/sheet-variety.jpg).
+Captures, drawn by the software adapter with the particle counts of Low. In the comparisons,
+the upper picture shows the state before. From left to right: tank gun, artillery, vehicle,
+ammunition, building.
+
+- [All classes at 120 m after 0.2 and 0.9 seconds](evidence/layered-explosions/sheet-120m.jpg)
+- [All classes at 420 m after 0.2, 0.9 and 2.5 seconds](evidence/layered-explosions/sheet-420m.jpg)
+- [Three vehicle losses side by side, after 0.5 seconds on the right and 1.4 seconds on the left](evidence/layered-explosions/sheet-variety.jpg)
+- [`EffectsBarrage`](evidence/layered-explosions/sheet-barrage.jpg): the area budget leaves the explosions in the middle of the picture and drops the rest
 
 ## Implemented refinement
 
