@@ -20,21 +20,7 @@ try {
 $buildVersion = if ($env:FORGELINE_BUILD_VERSION) { $env:FORGELINE_BUILD_VERSION } else { "$(Get-ProductVersion)-dev" }
 Assert-BuildVersion -Version $buildVersion
 $outputRootAbsolute = [System.IO.Path]::GetFullPath($OutputRoot, $repoRoot)
-$allowedRoot = [System.IO.Path]::GetFullPath((Join-Path $repoRoot "artifacts")) + [System.IO.Path]::DirectorySeparatorChar
-if (-not ($outputRootAbsolute + [System.IO.Path]::DirectorySeparatorChar).StartsWith($allowedRoot, [StringComparison]::OrdinalIgnoreCase)) {
-    throw "Package output must remain inside repository artifacts."
-}
-# Refuse redirected output ancestors before any recursive cleanup below this root.
-$outputAncestor = $outputRootAbsolute
-while ($outputAncestor.Length -ge $allowedRoot.TrimEnd([IO.Path]::DirectorySeparatorChar).Length) {
-    if (Test-Path -LiteralPath $outputAncestor) {
-        $item = Get-Item -LiteralPath $outputAncestor -Force
-        if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {
-            throw "Package output cannot traverse a reparse point: $outputAncestor"
-        }
-    }
-    $outputAncestor = Split-Path -Parent $outputAncestor
-}
+& "$PSScriptRoot/Assert-PackageOutputPath.ps1" -Path $outputRootAbsolute
 $archivePath = Join-Path $outputRootAbsolute "FORGELINE-$buildVersion$archiveSuffix-win-x64.zip"
 foreach ($path in @($archivePath, "$archivePath.sha256", "$archivePath.provenance.json")) {
     if (Test-Path -LiteralPath $path) { throw "Artifact already exists: $path. Refusing replacement." }
@@ -62,6 +48,7 @@ function Publish-Client {
         [string]$Destination
     )
 
+    & "$PSScriptRoot/Assert-PackageOutputPath.ps1" -Path $Destination
     if (Test-Path -LiteralPath $Destination) {
         Remove-Item -LiteralPath $Destination -Recurse -Force
     }
@@ -205,9 +192,11 @@ $runtimeAssets = if ($RuntimeAssetRoot) { [IO.Path]::GetFullPath($RuntimeAssetRo
 $runtimeManifest = Get-Content -LiteralPath (Join-Path $runtimeAssets "manifest.json") -Raw | ConvertFrom-Json
 $runtimeManifestHash = (Get-FileHash -LiteralPath (Join-Path $runtimeAssets "manifest.json") -Algorithm SHA256).Hash
 $publishDirectory = Join-Path $outputRootAbsolute "win-x64/publish"
+& "$PSScriptRoot/Assert-PackageOutputPath.ps1" -Path $publishDirectory
 
 if ($VerifyReproducible) {
     $verificationRoot = Join-Path $outputRootAbsolute "reproducibility"
+    & "$PSScriptRoot/Assert-PackageOutputPath.ps1" -Path $verificationRoot
     $first = Join-Path $verificationRoot "first"
     $second = Join-Path $verificationRoot "second"
 
@@ -215,12 +204,14 @@ if ($VerifyReproducible) {
     Publish-Client -Destination $second | Out-Null
     Compare-PublishTrees -Left $first -Right $second
 
+    & "$PSScriptRoot/Assert-PackageOutputPath.ps1" -Path $publishDirectory
     if (Test-Path -LiteralPath $publishDirectory) {
         Remove-Item -LiteralPath $publishDirectory -Recurse -Force
     }
 
     New-Item (Split-Path -Parent $publishDirectory) -ItemType Directory -Force | Out-Null
     Copy-Item $first $publishDirectory -Recurse -Force
+    & "$PSScriptRoot/Assert-PackageOutputPath.ps1" -Path $verificationRoot
     Remove-Item -LiteralPath $verificationRoot -Recurse -Force
 }
 else {

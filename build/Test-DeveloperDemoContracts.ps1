@@ -31,7 +31,7 @@ public sealed class $type { }
     return $root
 }
 
-foreach ($name in @('Publish-PreAlpha.ps1', 'Publish-DeveloperDemo.ps1', 'Invoke-PreAlphaPackage.ps1', 'Assert-DeveloperBuild.ps1')) {
+foreach ($name in @('Publish-PreAlpha.ps1', 'Publish-DeveloperDemo.ps1', 'Invoke-PreAlphaPackage.ps1', 'Assert-DeveloperBuild.ps1', 'Assert-PackageOutputPath.ps1')) {
     $tokens = $null; $errors = $null
     [void][Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot $name), [ref]$tokens, [ref]$errors)
     if ($errors.Count) { throw "PowerShell syntax failure in $name : $errors" }
@@ -68,6 +68,19 @@ Set-Content -LiteralPath $sentinel -Value 'preserve existing artifact'
 $before = (Get-FileHash -LiteralPath $sentinel -Algorithm SHA256).Hash
 Assert-Rejected { & "$PSScriptRoot/Publish-DeveloperDemo.ps1" -OutputRoot $collision } 'Artifact already exists'
 if ((Get-FileHash -LiteralPath $sentinel -Algorithm SHA256).Hash -cne $before) { throw 'Existing artifact was overwritten.' }
+$target = Join-Path $fixtureRoot 'preserved-target'
+New-Item -ItemType Directory -Path $target | Out-Null
+$targetSentinel = Join-Path $target 'keep.txt'
+Set-Content -LiteralPath $targetSentinel -Value 'must survive redirected output checks'
+$targetHash = (Get-FileHash -LiteralPath $targetSentinel -Algorithm SHA256).Hash
+foreach ($child in @('win-x64', 'reproducibility')) {
+    $redirected = Join-Path $fixtureRoot "redirected-$child"
+    New-Item -ItemType Directory -Path $redirected | Out-Null
+    $junction = Join-Path $redirected $child
+    New-Item -ItemType Junction -Path $junction -Target $target | Out-Null
+    Assert-Rejected { & "$PSScriptRoot/Assert-PackageOutputPath.ps1" -Path (Join-Path $junction 'publish') } 'reparse point'
+}
+if ((Get-FileHash -LiteralPath $targetSentinel -Algorithm SHA256).Hash -cne $targetHash) { throw 'Redirected output target changed.' }
 Write-Host "Developer demo contracts: $passed passed. Synthetic assemblies only; no playable package was generated."
 
 if ($PackageArchive) {

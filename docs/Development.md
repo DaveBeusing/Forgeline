@@ -179,7 +179,10 @@ otherwise the publisher builds its own content cache. Outputs stay under
 `artifacts/developer-demo`, with explicit Developer archive names and provenance.
 The compiled capability is enabled; no runtime flag is needed. See the
 [packaged demo instructions](DeveloperDemoReadme.md). GitHub CI retains the demo
-as an Actions artifact after successful validation; creating a Release/tag or
+as an Actions artifact after successful validation. On GitHub, open **Actions ->
+a successful CI run -> Artifacts -> developer-demo-...**. Artifacts expire after
+30 days. Extract the downloaded Actions artifact ZIP first, then extract the
+contained `FORGELINE-...-developer-demo-win-x64.zip` to play. Creating a Release/tag or
 uploading a release asset remains a separate authorized operation.
 
 The public publisher forces developer tools off and verifies assembly variant metadata. See [Developer tools architecture](DeveloperToolsArchitecture.md), [menu](DeveloperToolsMenu.md), [session controls](DeveloperSessionControls.md), [simulation actions](DeveloperSimulationActions.md) and [presets](DeveloperPresets.md).
