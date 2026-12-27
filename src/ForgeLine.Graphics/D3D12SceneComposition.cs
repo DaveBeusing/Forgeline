@@ -175,7 +175,7 @@ internal sealed partial class D3D12GraphicsDevice
         {
             // The composition also fills the depth of the overlay, in memory that another target may have used before.
             _ = DeclaredTarget(GameFrameTarget.OverlayDepth);
-            _commandList.ClearDepthStencilView(OverlayDsv, ClearFlags.Depth, 1, 0);
+            _commandList.ClearDepthStencilView(OverlayDsv, ClearFlags.Depth, GraphicsDepth.Background, 0);
         }
         _commandList.OMSetRenderTargets(PictureRtv, ScaledScene ? OverlayDsv : null);
         _commandList.RSSetViewport(0, 0, _surfaceLifecycle.Width, _surfaceLifecycle.Height);

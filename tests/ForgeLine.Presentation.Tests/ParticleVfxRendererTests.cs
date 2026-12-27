@@ -14,7 +14,7 @@ namespace ForgeLine.Presentation.Tests;
 public sealed class ParticleVfxRendererTests : IDisposable
 {
     [Fact]
-    public void ProductionPerspectiveCallerPublishesPositiveDepthAsymptote()
+    public void ProductionPerspectiveCallerPublishesTheDepthRangeOfTheCamera()
     {
         using var device = new Device();
         using var renderer = new ParticleVfxRenderer(device, _catalog);
@@ -23,7 +23,8 @@ public sealed class ParticleVfxRendererTests : IDisposable
         var context = new Context();
         renderer.Render(context, camera);
         Assert.Equal(-camera.GetMatrices(1280, 720).Projection.M33, context.DepthAsymptote);
-        Assert.True(context.DepthAsymptote > 1);
+        // Reversed depth nears zero far away.
+        Assert.InRange(context.DepthAsymptote, -.001f, 0);
     }
 
     private readonly string _root = Path.Combine(Path.GetTempPath(),"forgeline-particle-contract-"+Guid.NewGuid().ToString("N"));

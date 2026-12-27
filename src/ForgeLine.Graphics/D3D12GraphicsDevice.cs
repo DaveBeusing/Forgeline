@@ -735,7 +735,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         _commandList.ClearDepthStencilView(
             dsv,
             ClearFlags.Depth,
-            1.0f,
+            GraphicsDepth.Background,
             0);
 
         int width =
