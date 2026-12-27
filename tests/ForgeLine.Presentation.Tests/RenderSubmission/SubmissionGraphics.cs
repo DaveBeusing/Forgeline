@@ -6,6 +6,9 @@ internal static class SubmissionGraphics
     {
         public GraphicsDirectionalShadowSettings DirectionalShadows { get; set; }
         public bool CaptureUploads { get; set; }
+        /// <summary>Lets instance data be written into the buffer directly, like upload memory of a real device.</summary>
+        public bool MapsUploads { get; set; }
+        public int MappedWrites { get; set; }
         public long CompletedFence { get; set; }
         public bool ValidateFences { get; set; }
         public int FailBufferCreation { get; set; }
@@ -96,6 +99,18 @@ internal static class SubmissionGraphics
         }
 
         public GraphicsBufferDescription Description { get; }
+
+        public Memory<byte> MapForWriting(int sizeInBytes)
+        {
+            if (Owner is not { MapsUploads: true } owner) return default;
+            ObjectDisposedException.ThrowIf(DisposeCount != 0, this);
+            if (owner.ValidateFences && LastUseFence > owner.CompletedFence) throw new InvalidOperationException("Frame slot is still in flight.");
+            owner.MappedWrites++;
+            LastUpload = new byte[sizeInBytes];
+            // Whoever forgets a byte or reads one back must be noticed.
+            LastUpload.AsSpan().Fill(0xCD);
+            return LastUpload;
+        }
 
         public void SetData<T>(
             ReadOnlySpan<T> data,

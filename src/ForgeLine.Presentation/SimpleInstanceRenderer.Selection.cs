@@ -219,9 +219,7 @@ public sealed partial class SimpleInstanceRenderer
     {
         public void Run(int block, int worker)
         {
-            SelectionScratch scratch = owner._scratches[worker];
-            scratch.Begin(owner.Selections);
-            owner._pendingBlocks[block].Run(scratch);
+            owner._pendingBlocks[block].Run(owner._scratches[worker]);
         }
     }
 

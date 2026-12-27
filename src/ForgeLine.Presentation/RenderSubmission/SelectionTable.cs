@@ -13,7 +13,7 @@ internal sealed class SelectionTable<TKey, TValue>(IEqualityComparer<TKey>? comp
     private bool[] _used = [];
 
     /// <summary>Forgets all values. Returns the keys that were used, which the caller looks up again.</summary>
-    internal IReadOnlyList<TKey> Restart()
+    internal List<TKey> Restart()
     {
         int kept = 0;
         for (int i = 0; i < _keys.Count; i++) if (_used[i]) _keys[kept++] = _keys[i];

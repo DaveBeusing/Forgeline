@@ -80,6 +80,8 @@ public sealed partial class SimpleInstanceRenderer
 
         internal void Run(SelectionScratch scratch)
         {
+            // Every time, because the helpers may have left nothing for this thread until now.
+            scratch.Begin(owner.Selections);
             _scratch = scratch;
             Clear();
             Hits = Interpolations = EffectRequests = FallbackEffects = 0;
@@ -184,9 +186,10 @@ public sealed partial class SimpleInstanceRenderer
             look.Mesh = look.Material = look.Attachment = look.Turret = -1;
             look.RetainedLod = -1;
             bool drawn = ResolveLook(input, instance, diameter, previousLod, views, firstViews, ref look);
-            if (look.RetainedLod >= 0 && lodIdentity && (views & frame.MainViews) != 0) Lods.Add(new(lodKey, look.RetainedLod));
+            // Level 0 is also the answer for an object that is not listed.
+            if (look.RetainedLod > 0 && lodIdentity && (views & frame.MainViews) != 0) Lods.Add(new(lodKey, look.RetainedLod));
             if (_unresolved) { Incomplete = true; _unresolved = false; return; }
-                if (!drawn) return;
+            if (!drawn) return;
 
             bool textured = look.Material >= 0 && (look.Mesh < 0 || owner.MeshOf(look.Mesh).SupportsTexturedMaterial);
             if (decal && (look.Mesh < 0 || !textured || owner.MaterialOf(look.Material).UsesDevelopmentFallback || !float.IsFinite(instance.DecalFeature.Opacity)))

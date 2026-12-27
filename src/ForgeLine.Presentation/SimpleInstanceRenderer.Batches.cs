@@ -79,7 +79,7 @@ public sealed partial class SimpleInstanceRenderer
                     batch = posed; mesh = posed.RuntimeMesh; partIndex = posed.Key.PartIndex;
                 }
                 else batch = BatchOf(ref group, foreground, order);
-                batch.Parts.Add(new(blockIndex, index));
+                batch.Parts.Add(new(blockIndex, index, part.Root));
             }
             if (!highlighting || !part.Foreground) continue;
             if (part.Root != highlightedRoot) { highlightedRoot = part.Root; BeginHighlight(part.Root, width, height); }
@@ -142,19 +142,17 @@ public sealed partial class SimpleInstanceRenderer
         ListPlannedParts(view);
         using var budget = new ShadowRootBudget(snapshot);
         for (int batchIndex = 0; batchIndex < _activeBatchCount; batchIndex++)
-            foreach (PartAddress part in _batches[batchIndex].Parts.Items) budget.IncludePart(RootOf(part), batchIndex < maximumDraws);
+            foreach (PartAddress part in _batches[batchIndex].Parts.Items) budget.IncludePart(part.Root, batchIndex < maximumDraws);
         int drawnRoots = budget.Select(maximumCasters);
         for (int batchIndex = 0; drawnRoots != _views[view].Counts.BatchedRoots && batchIndex < _activeBatchCount; batchIndex++)
         {
             InstanceBatch batch = _batches[batchIndex]; int write = 0;
-            for (int i = 0; i < batch.Parts.Count; i++)
-                if (budget.Selected(RootOf(batch.Parts[i]))) batch.Parts[write++] = batch.Parts[i];
+            foreach (PartAddress part in batch.Parts.Items)
+                if (budget.Selected(part.Root)) batch.Parts[write++] = part;
             batch.Parts.Truncate(write);
         }
         WorkMetrics = WorkMetrics with { DrawnRoots = drawnRoots };
     }
-
-    private int RootOf(PartAddress part) => _blocks[part.Block].Parts[part.Index].Root;
 
     private void ListPlannedParts(int view)
     {
@@ -166,7 +164,7 @@ public sealed partial class SimpleInstanceRenderer
             ReadOnlySpan<SelectedPart> parts = block.Parts.Items;
             for (int index = 0; index < parts.Length; index++)
                 if ((parts[index].Views & 1 << view) != 0 && parts[index].SkinDetail < 0)
-                    groups[members[parts[index].Group].Group].Batch!.Parts.Add(new(i, index));
+                    groups[members[parts[index].Group].Group].Batch!.Parts.Add(new(i, index, parts[index].Root));
         }
         for (int batchIndex = 0; batchIndex < _activeBatchCount; batchIndex++) _batches[batchIndex].Planned = 0;
     }
@@ -298,7 +296,7 @@ public sealed partial class SimpleInstanceRenderer
         int PartIndex = -1,
         InstanceBatchKind Kind = InstanceBatchKind.World);
 
-    private readonly record struct PartAddress(int Block, int Index);
+    private readonly record struct PartAddress(int Block, int Index, int Root);
 
     private sealed class InstanceBatch
     {

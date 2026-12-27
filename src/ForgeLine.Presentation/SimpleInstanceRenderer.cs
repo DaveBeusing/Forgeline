@@ -54,6 +54,13 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
     private long _snapshotIndexBytes;
     private bool _disposed;
 
+    /// <summary>
+    /// Helpers for the preparation of frames. Three processors stay free for the render thread itself, the running
+    /// tick and the snapshot that is prepared beside it.
+    /// </summary>
+    public static int HelpersFor(int processors) => Math.Clamp(processors - 3, 0, 7);
+
+    /// <param name="workers">Shares the preparation of large scenes. It is not disposed with the renderer.</param>
     public SimpleInstanceRenderer(
         IGraphicsDevice graphics,
         RuntimeAssetCatalog? runtimeAssets = null,

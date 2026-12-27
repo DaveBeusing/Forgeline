@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Text.Json;
 using ForgeLine.Assets;
 using ForgeLine.Graphics;
+using ForgeLine.Jobs;
 using ForgeLine.Platform;
 using ForgeLine.Platform.Windows;
 using ForgeLine.Presentation;
@@ -20,12 +21,20 @@ internal sealed record BattleTheatreLiveRequest
     /// <summary>Length of the measured battle in match time.</summary>
     public double Seconds { get; init; } = BattleTheatreTour.Seconds;
 
+    /// <summary>Threads that help the render thread, or null for the number that a match uses.</summary>
+    public int? FrameHelpers { get; init; }
+    /// <summary>
+    /// Runs every tick while its pictures are drawn, as in a match. This shows what the pictures cost the ticks.
+    /// </summary>
+    public bool TicksBesidePictures { get; init; }
+
     internal void Validate()
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(OutputPath);
         ArgumentException.ThrowIfNullOrWhiteSpace(RuntimeRoot);
         if (Commit is not { Length: 40 }) throw new ArgumentException("The live battle requires a complete source commit.");
         if (Width is < 320 or > 7680 || Height is < 240 or > 4320 || !Enum.IsDefined(Quality)) throw new ArgumentException("Unsupported picture size or quality.");
+        if (FrameHelpers is < 0 or > 63) throw new ArgumentException("The live battle uses 0 to 63 helpers.");
         if (!double.IsFinite(Seconds) || Seconds is < 1 or > 600) throw new ArgumentException("The live battle lasts 1 to 600 seconds.");
     }
 }
@@ -33,7 +42,7 @@ internal sealed record BattleTheatreLiveRequest
 /// <summary>
 /// The large battle in motion: both armies attack while the camera takes its tour. Every tick is followed by three
 /// pictures, as in a match with 60 pictures per second. Ticks and pictures run one after the other, so neither
-/// disturbs the timing of the other. The snapshot of a tick is prepared beside them, as in a match.
+/// disturbs the timing of the other, unless the request puts them side by side. The snapshot of a tick is prepared beside them, as in a match.
 /// </summary>
 internal static class BattleTheatreLiveRun
 {
@@ -83,8 +92,10 @@ internal static class BattleTheatreLiveRun
         using var ground = new TerrainRenderer(graphics, terrain, runtimeAssets: catalog, lighting: lighting, surfaceDetail: profile.TerrainDetail,
             textureDetail: profile.Textures, residency: profile.TerrainResidency.ForGameplay(terrain.Chunks.Count), environment: profile.Environment,
             presentationProfile: theatre.Map.Profile) { DebugChunksEnabled = false };
+        int helpers = request.FrameHelpers ?? SimpleInstanceRenderer.HelpersFor(Environment.ProcessorCount);
+        using var workers = new WorkerTeam(helpers, "ForgeLine Frame");
         using var objects = new SimpleInstanceRenderer(graphics, catalog, lighting: lighting, lodDiameterScale: profile.LodDiameterScale,
-            textureDetail: profile.Textures, vegetationMotion: profile.VegetationMotion, environment: profile.Environment, vegetation: profile.Vegetation);
+            textureDetail: profile.Textures, vegetationMotion: profile.VegetationMotion, environment: profile.Environment, vegetation: profile.Vegetation, workers: workers);
         using var particles = new ParticleVfxRenderer(graphics, catalog, profile.Particles, lighting, terrain, ground.PresentationProfile);
         var lights = new LocalLightRenderer(graphics, lighting);
         var world = new RenderWorld();
@@ -93,6 +104,7 @@ internal static class BattleTheatreLiveRun
         RtsCameraState start = camera.CaptureState();
         int width = Scaled(request.Width), height = Scaled(request.Height);
 
+        var shownTick = theatre.CurrentTick;
         world.Update(theatre.Snapshots);
         for (int i = 0; i < WarmupFrames; i++) Frame(1, 0);
         graphics.WaitForIdle();
@@ -107,11 +119,9 @@ internal static class BattleTheatreLiveRun
         theatre.StartFighting();
         for (int i = 0; i < ticks; i++)
         {
-            // Systems also allocate on the threads of the job scheduler, so ticks count the whole process.
-            long before = GC.GetTotalAllocatedBytes(precise: true);
-            tick.Add(theatre.Advance().TotalMilliseconds);
-            tickBytes.Add(GC.GetTotalAllocatedBytes(precise: true) - before);
-            extraction.Add(theatre.LastExtraction.TotalMilliseconds);
+            shownTick = theatre.CurrentTick;
+            Task? beside = request.TicksBesidePictures ? Task.Run(Advance) : null;
+            if (beside is null) { Advance(); shownTick = theatre.CurrentTick; }
             for (int f = 1; f <= FramesPerTick; f++)
             {
                 if (!platform.PumpEvents()) throw new OperationCanceledException("The window was closed.");
@@ -125,6 +135,7 @@ internal static class BattleTheatreLiveRun
                 frameBytes.Add(GC.GetAllocatedBytesForCurrentThread() - allocated);
                 Observe();
             }
+            beside?.GetAwaiter().GetResult();
             preparation.Add(theatre.Snapshots.LastPreparationMilliseconds);
             if (theatre.Snapshots.TryReadLatest(out PresentationSnapshot shown)) pictureAge.Add(theatre.CurrentTick - shown.Tick.Value);
         }
@@ -136,7 +147,8 @@ internal static class BattleTheatreLiveRun
         return new
         {
             schemaVersion = 1, commit = request.Commit, adapter = diagnostics.Device, request.Software, request.Width, request.Height, request.Quality,
-            matchSeconds = request.Seconds, ticks, framesPerTick = FramesPerTick, units = new { start = unitsAtStart, end = theatre.CountUnits() },
+            matchSeconds = request.Seconds, ticks, framesPerTick = FramesPerTick, ticksBesidePictures = request.TicksBesidePictures, frameThreads = workers.Size,
+            processors = Environment.ProcessorCount, units = new { start = unitsAtStart, end = theatre.CountUnits() },
             tickMilliseconds = Distribution(tick), extractionMilliseconds = Distribution(extraction), preparationMilliseconds = Distribution(preparation),
             pictureAgeTicks = Distribution(pictureAge), skippedTicks = theatre.Snapshots.SkippedTicks,
             frameMilliseconds = Distribution(frame), gpuMilliseconds = Distribution(gpu),
@@ -144,6 +156,15 @@ internal static class BattleTheatreLiveRun
             collections = new { gen0 = GC.CollectionCount(0) - collections[0], gen1 = GC.CollectionCount(1) - collections[1], gen2 = GC.CollectionCount(2) - collections[2] },
             peakWorkingSetBytes = Process.GetCurrentProcess().PeakWorkingSet64
         };
+
+        void Advance()
+        {
+            // Systems also allocate on the threads of the job scheduler, so ticks count the whole process.
+            long before = GC.GetTotalAllocatedBytes(precise: true);
+            tick.Add(theatre.Advance().TotalMilliseconds);
+            tickBytes.Add(GC.GetTotalAllocatedBytes(precise: true) - before);
+            extraction.Add(theatre.LastExtraction.TotalMilliseconds);
+        }
 
         int Scaled(int size) => Math.Max(1, (int)Math.Ceiling(size * (double)profile.ResolutionScale));
 
@@ -158,7 +179,7 @@ internal static class BattleTheatreLiveRun
         void Frame(float alpha, double elapsed)
         {
             GraphicsDirectionalShadowFrame? shadow = profile.Shadows.Enabled ? DirectionalShadowProjection.Create(camera.CaptureState(), lighting, profile.Shadows) : null;
-            double visualSeconds = (theatre.CurrentTick + alpha) / theatre.TicksPerSecond;
+            double visualSeconds = (shownTick + alpha) / theatre.TicksPerSecond;
             particles.Prepare(world, camera, width, height, elapsed);
             ground.Prepare(camera, width, height, shadow);
             objects.Prepare(camera, world, new(width, height, alpha, shadow, profile.Shadows.MaximumCasters, visualSeconds, true), particles);
