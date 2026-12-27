@@ -462,7 +462,7 @@ This catalog links **all 414 Markdown documents** in the repository. Choose a to
 ## Architecture decisions
 
 <details>
-<summary>Browse 54 documents</summary>
+<summary>Browse 57 documents</summary>
 
 | Document | Kind | Repository path |
 | :--- | :--- | :--- |

@@ -62,7 +62,19 @@ public sealed partial class SimpleInstanceRenderer
         };
         int submittedInstances = CountInstances();
         if (_cardSelects) RunCardSelection(context, maximumCasters);
-        else if (submittedInstances == 0) { LastDiagnostics = diagnostics; return; }
+        else if (submittedInstances == 0)
+        {
+            // Removing the final visible object still has to erase its retained GPU records.
+            if (UsesTables(context) && _tables.GraphicsBytes > 0)
+            {
+                _arena.Begin(context.FrameIndex);
+                long before = _arena.WrittenBytes;
+                _tables.Upload(context, _arena);
+                CountUpload(_arena.WrittenBytes - before);
+            }
+            LastDiagnostics = diagnostics;
+            return;
+        }
 
         long uploadStarted = _decorationPass ? Stopwatch.GetTimestamp() : 0;
         IGraphicsBuffer? instanceBuffer = null;

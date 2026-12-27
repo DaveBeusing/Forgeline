@@ -422,7 +422,7 @@ public sealed partial class SimpleInstanceRenderer
     private struct SelectedPart
     {
         internal int Root, Group;
-        /// <summary>Position in the list of moving parts, or -1.</summary>
+        /// <summary>Position in the moving-part metadata of this block, or -1.</summary>
         internal int Moving;
         internal byte Views;
         internal bool Foreground;

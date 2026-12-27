@@ -4,6 +4,7 @@ using ForgeLine.Core;
 using ForgeLine.Graphics;
 using ForgeLine.Presentation.RenderSubmission;
 using ForgeLine.Presentation.WorldSelection;
+using ForgeLine.Presentation.WorldTables;
 using Xunit;
 
 namespace ForgeLine.Presentation.Tests.WorldSelection;
@@ -39,6 +40,42 @@ public sealed class CardSelectionTests
         Assert.Contains(expected[..^2], rows => rows.Count > 0);
         for (int view = 0; view < expected.Length - 1; view++)
             Assert.Equal((0, 0), Compare(expected[view], actual[view], [], out _));
+    }
+
+    [Fact]
+    public void CardOnlyRowsDrawAndAnEmptyProcessorFallbackRetiresTheirObjects()
+    {
+        using var stage = new SelectionStage(DirectionalShadowQuality.Low);
+        using SimpleInstanceRenderer card = stage.CreateRenderer(), reference = stage.CreateReference();
+        var battle = new SelectionBattle(1500);
+        for (int index = 0; index < battle.Instances.Count; index++)
+            battle.Instances[index] = new(new((uint)index + 1, 1),
+                new(new(index % 40 * 2 - 40, 0, index / 40 * 2 - 38), Quaternion.Identity, new(4)),
+                new(1), RenderMaterialHandle.Default, RenderVisibilityMask.World,
+                WorldFeature: new(ForgeLine.Game.WorldVisualId.PropCrate, ForgeLine.Game.WorldPresentationKind.Prop, default, false));
+        battle.Publish();
+        var camera = new RtsCamera(new() { InitialDistance = 500 });
+        var request = new ViewRequest(camera, battle.World, 1, 1);
+        List<DrawnRow> expected = stage.DrawReference(reference, request)[^2], actual = stage.Draw(card, request)[^2];
+        Assert.True(card.CardSelects);
+        Assert.Equal(0, card.WorkMetrics.UploadedParts); // There are no CPU rows to keep Recording alive.
+        Assert.True(stage.LastMainIndirectSubmissionCount > 0);
+        Assert.Equal(stage.LastMainSubmissionCount, stage.LastMainIndirectSubmissionCount);
+        Assert.NotEmpty(expected);
+        Assert.Equal((0, 0), Compare(expected, actual, [], out _));
+        int records = card.Tables.ObjectRecords.Length;
+        Assert.True(records > 0);
+
+        card.SelectsOnCard = false;
+        battle.Instances.Clear();
+        battle.Publish();
+        Assert.All(stage.Draw(card, request), Assert.Empty);
+        Assert.False(card.CardSelects);
+        Assert.Equal(0, stage.LastMainSubmissionCount);
+        Assert.True(card.SubmissionMetrics.FrameUploadBytes > 0);
+        Assert.All(stage.Read<ObjectRecord>(card.Tables.Objects, records), item => Assert.Equal(default, item));
+        Assert.All(stage.Draw(card, request), Assert.Empty);
+        Assert.Equal(0, card.SubmissionMetrics.FrameUploadBytes);
     }
 
     [Fact]
