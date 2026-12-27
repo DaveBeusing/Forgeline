@@ -26,6 +26,11 @@ public readonly record struct InstanceRenderDiagnostics(
     public int HighlightDrawCalls { get; init; }
     /// <summary>Visible instances that the graphics card has chosen. Its numbers are those of the last picture that it has finished.</summary>
     public int ChosenByGraphicsCard { get; init; }
+    /// <summary>
+    /// Recorded draw calls for which the graphics card found nothing to show. <see cref="DrawCalls"/> and
+    /// <see cref="HighlightDrawCalls"/> do not include them.
+    /// </summary>
+    public int EmptyDrawCalls { get; init; }
     /// <summary>The view had more parts than fit in, so every object showed its lowest detail.</summary>
     public bool DetailReduced { get; init; }
     public ResourceDepositRenderDiagnostics ResourceDeposits { get; init; }

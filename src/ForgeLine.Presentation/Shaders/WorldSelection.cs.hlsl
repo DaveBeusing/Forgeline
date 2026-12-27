@@ -63,7 +63,7 @@ static const uint Taken = 1, Marked = 2, Pointed = 4, TakenLevelShift = 3, MarkB
 // A choice holds one bit for every view, then the level and the colors.
 static const uint LevelShift = 8, DeepestShift = 10, EnemyBit = 1u << 12, PointedBit = 1u << 13;
 // The totals begin with the parts of every view, then with what they would be at the lowest detail.
-static const uint LowestTotals = 32, SeenTotals = 64, ReducedFlag = 80, MeshTotals = 84, Cuts = 96, Sizes = 128, SizeSteps = 256;
+static const uint LowestTotals = 32, SeenTotals = 64, FilledDraws = 76, ReducedFlag = 80, MeshTotals = 84, Cuts = 96, Sizes = 128, SizeSteps = 256;
 
 // Marked objects of different colors can cover each other. Every color has its own place in the range of a draw call, so that
 // the picture does not depend on which object was written first. The first color uses the count of the view.
@@ -347,6 +347,7 @@ void CSMain()
 {
     uint groups = FrameWord(27), used = FrameWord(2), next = 0;
     uint2 meshes = 0;
+    uint filled = 0;
     for (uint view = 0; view < Views; view++)
     {
         // The motion has a buffer of its own.
@@ -364,6 +365,8 @@ void CSMain()
                 count += rows;
             }
             uint3 mesh = Groups.Load3(group * 12);
+            // The low half counts the draw calls of the world that show something, the high half those of the highlights.
+            if (count != 0) filled += view == 0 ? 1 : view == SilhouetteView || view == OutlineView ? 1u << 16 : 0;
             if (view == 0 && (mesh.z & 1)) meshes += uint2(count, (mesh.z & 2) ? count : 0);
             Arguments.Store4(entry * 20, uint4(mesh.x, count, mesh.y, 0));
             Arguments.Store(entry * 20 + 16, next);
@@ -371,6 +374,7 @@ void CSMain()
         }
     }
     Totals.Store2(MeshTotals, meshes);
+    Totals.Store(FilledDraws, filled);
 }
 #endif
 

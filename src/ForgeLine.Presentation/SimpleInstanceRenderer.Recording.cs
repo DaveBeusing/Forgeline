@@ -92,7 +92,7 @@ public sealed partial class SimpleInstanceRenderer
         constants.Slice(32, 3).CopyTo(highlightConstants[16..]);
         highlightConstants[19] = 0;
 
-        int draws = 0, highlightDraws = 0;
+        int draws = 0, highlightDraws = 0, cardDraws = 0, cardHighlights = 0;
         int shadowSubmitted = 0, pipelineBindings = 0, textureBindings = 0;
         IGraphicsPipeline? boundPipeline = null;
 
@@ -123,7 +123,7 @@ public sealed partial class SimpleInstanceRenderer
                     DrawCardGroup(context, view, stage, number);
                 }
                 draws += _cardOrder.Count;
-                if (copied) highlightDraws += _cardOrder.Count;
+                if (copied) cardHighlights += _cardOrder.Count; else cardDraws += _cardOrder.Count;
                 continue;
             }
             InstanceBatch batch =
@@ -182,12 +182,12 @@ public sealed partial class SimpleInstanceRenderer
             else if (!batch.UsesRuntimeMesh) fallback += batch.Count;
             else { meshes += batch.Count; if (batch.UsesRuntimeMaterial) textured += batch.Count; }
         }
-        LastDiagnostics = diagnostics with { DrawCalls = draws - highlightDraws, RuntimeMeshInstances = meshes, TexturedRuntimeMeshInstances = textured,
+        LastDiagnostics = diagnostics with { DrawCalls = draws - highlightDraws - cardDraws - cardHighlights, RuntimeMeshInstances = meshes, TexturedRuntimeMeshInstances = textured,
             FallbackMeshInstances = fallback, HighlightInstances = copies, HighlightDrawCalls = highlightDraws };
         if (_cardSelects)
         {
             int number = CardViewOf(view);
-            LastDiagnostics = AddCardCounts(LastDiagnostics, number);
+            LastDiagnostics = AddCardCounts(LastDiagnostics, number, cardDraws, cardHighlights);
             WorkMetrics = WorkMetrics with { DrawnParts = Math.Min(maximumCasters, shadowSubmitted + _selector!.PartsIn(number)) };
         }
 

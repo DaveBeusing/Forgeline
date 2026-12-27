@@ -52,7 +52,13 @@ internal sealed class SelectionFrameData
 }
 
 /// <summary>What the graphics card has counted in an earlier picture.</summary>
-internal readonly record struct CardCounts(int Visible, int Level0, int Level1, int Level2, int Parts, int Meshes, int Textured, bool Reduced);
+internal readonly record struct CardCounts(int Visible, int Level0, int Level1, int Level2, int Parts, int Meshes, int Textured, bool Reduced)
+{
+    /// <summary>The draw calls of the main view that show at least one part.</summary>
+    internal int Draws { get; init; }
+    /// <summary>The draw calls of the silhouettes and outlines that show at least one part.</summary>
+    internal int HighlightDraws { get; init; }
+}
 
 /// <summary>Runs the steps of the selection and keeps the memory that they fill.</summary>
 internal sealed class CardSelector : IDisposable
@@ -225,7 +231,7 @@ internal sealed class CardSelector : IDisposable
         if (!_readbacks.TryGetValue(frameIndex, out var readback) || !readback.Filled) return;
         readback.Buffer.GetData<byte>(_countBytes);
         ReadOnlySpan<int> words = MemoryMarshal.Cast<byte, int>(_countBytes);
-        Counts = new(words[16] + words[17] + words[18], words[16], words[17], words[18], words[20] != 0 ? words[8] : words[0], words[21], words[22], words[20] != 0);
+        Counts = new(words[16] + words[17] + words[18], words[16], words[17], words[18], words[20] != 0 ? words[8] : words[0], words[21], words[22], words[20] != 0) { Draws = words[19] & 0xffff, HighlightDraws = words[19] >> 16 & 0xffff };
         words[..CardView.RealViews].CopyTo(_viewParts);
         _readbacks[frameIndex] = (readback.Buffer, false);
     }
