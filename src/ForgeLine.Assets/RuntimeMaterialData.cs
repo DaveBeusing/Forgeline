@@ -15,6 +15,8 @@ public sealed record RuntimeMaterialData(
     Vector2 UvScale)
 {
     public Vector2 UvOffset { get; init; }
+    /// <summary>Leaf clusters: cut out by their alpha, visible from both sides and lit through by the sun.</summary>
+    public bool Foliage { get; init; }
 
     public static RuntimeMaterialData FromPayload(
         ReadOnlySpan<byte> payload)
@@ -91,7 +93,9 @@ public sealed record RuntimeMaterialData(
             emissiveMultiplier,
             uvScale)
         {
-            UvOffset = ReadFiniteVector2(root, "uvOffset")
+            UvOffset = ReadFiniteVector2(root, "uvOffset"),
+            Foliage = root.TryGetProperty("foliage", out JsonElement foliage) && (foliage.ValueKind is JsonValueKind.True or JsonValueKind.False
+                ? foliage.GetBoolean() : throw new InvalidDataException("Runtime material property 'foliage' must be true or false."))
         };
     }
 

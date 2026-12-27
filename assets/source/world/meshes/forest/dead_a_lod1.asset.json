@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.forest.dead_a_lod1",
+  "type": "mesh",
+  "source": "dead_a_lod1.glb",
+  "materialReferences": [
+    "material.world.forest.summer"
+  ]
+}

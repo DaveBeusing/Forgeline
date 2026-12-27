@@ -52,6 +52,7 @@ internal readonly record struct RuntimeMaterialResources(
     bool UsesDevelopmentFallback)
 {
     public Vector2 UvOffset { get; init; }
+    public bool Foliage { get; init; }
 }
 
 internal readonly record struct RuntimeTextureResource(

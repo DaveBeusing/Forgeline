@@ -25,6 +25,8 @@ public sealed class ChunkDecorationSnapshot
     /// <summary>Camera distance where small ground detail starts to thin out; zero keeps it up to the overview.</summary>
     public float FadeStartMeters { get; init; }
     public float FadeEndMeters { get; init; }
+    /// <summary>Draws all plants of the forest kit in their autumn colors.</summary>
+    public bool Autumn { get; init; }
     internal SettlementPlan Settlement { get; }
     public long CompactInstanceBytes => (long)InstanceCount * 28;
 
@@ -134,4 +136,6 @@ internal sealed class ChunkDecorationChunk
 public readonly record struct DecorationRenderMetadata(ulong StableId, string? MeshAssetId, float PivotHeight, float Tint, bool IsLandmark = false)
 {
     public bool IsSpecified => MeshAssetId is not null;
+    /// <summary>Draws the plant in its autumn colors.</summary>
+    public bool Autumn { get; init; }
 }

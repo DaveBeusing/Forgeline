@@ -17,6 +17,7 @@ public static class PipelineCatalog
         TerrainMaterialPipeline.CreateTerrainPipeline(recorder, terrainDetail, appearance);
         InstanceMaterialPipeline.CreatePipeline(recorder, appearance);
         InstanceMaterialPipeline.CreateTexturedPipeline(recorder, appearance);
+        InstanceMaterialPipeline.CreateTexturedPipeline(recorder, appearance, foliage: true);
         DecalMaterialPipeline.Create(recorder, appearance);
         GroundCoverPipeline.Create(recorder, appearance);
         UnitHighlightPipeline.Create(recorder, hiddenOnly: true);
@@ -26,6 +27,7 @@ public static class PipelineCatalog
         {
             DirectionalShadowCasterPipeline.Create(recorder, instanced: true);
             DirectionalShadowCasterPipeline.Create(recorder, instanced: false);
+            DirectionalShadowCasterPipeline.Create(recorder, instanced: true, foliage: true);
         }
         GpuParticleRenderer.CreatePipeline(recorder);
         foreach (bool depth in (ReadOnlySpan<bool>)[false, true])

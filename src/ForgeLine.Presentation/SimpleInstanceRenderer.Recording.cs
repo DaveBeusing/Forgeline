@@ -102,6 +102,7 @@ public sealed partial class SimpleInstanceRenderer
                 batch.Kind == InstanceBatchKind.Silhouette ? _silhouettePipeline! :
                 batch.Kind == InstanceBatchKind.Outline ? _outlinePipeline! :
                 batch.Kind == InstanceBatchKind.Decal ? _decalPipeline! :
+                batch.RuntimeMaterial.Foliage && batch.UsesRuntimeMaterial ? (shadow ? _foliageShadowPipeline : _foliagePipeline)! :
                 shadow ? _shadowPipeline ?? throw new NotSupportedException("Object shadows were not configured at construction.") : batch.UsesRuntimeMaterial
                     ? _texturedPipeline ??
                       throw new InvalidOperationException(
@@ -115,6 +116,11 @@ public sealed partial class SimpleInstanceRenderer
                 boundPipeline = pipeline; pipelineBindings++; materialBound = false;
             }
 
+            if (shadow && batch.UsesRuntimeMaterial && batch.RuntimeMaterial.Foliage && (!materialBound || boundMaterial != batch.RuntimeMaterial.MaterialId))
+            {
+                boundMaterial = batch.RuntimeMaterial.MaterialId; materialBound = true; textureBindings++;
+                context.SetPixelTexture(0, batch.RuntimeMaterial.BaseColorTexture);
+            }
             if (batch.UsesRuntimeMaterial && !shadow &&
                 (!materialBound || boundMaterial != batch.RuntimeMaterial.MaterialId))
             {

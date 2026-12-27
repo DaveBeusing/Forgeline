@@ -240,7 +240,7 @@ public sealed partial class SimpleInstanceRenderer
         int previousLod = lodIdentity && _activeLodHistory!.Current.TryGetValue(lodKey, out int retained) ? retained : 0;
         SelectedLook look = default;
         look.Mesh = look.Material = look.Attachment = look.Turret = -1;
-        look.RetainedLod = -1;
+        look.RetainedLod = look.ShadowMesh = look.FadeMesh = -1;
         bool drawn = ResolveLook(input, instance, diameter, previousLod, views, firstViews, ref look);
         if (look.RetainedLod >= 0 && lodIdentity && (views & frame.MainViews) != 0) _selectedLods.Add(new(lodKey, look.RetainedLod));
         if (!drawn) return;
@@ -295,6 +295,7 @@ public sealed partial class SimpleInstanceRenderer
             SkinDetail = instance.MechanicalPose.Infantry.IsSpecified
                 ? MechanicalDetailWeight(diameter, SkinPresentationBounds.DetailThreshold(instance), _lodDiameterScale) : -1
         };
+        if (look.Forest) { AddForest(transform, look, part, frame.MainViews); goto batched; }
         AddParts(instance, transform, look.Mesh, part);
         if (look.Turret >= 0)
             AddParts(instance, CreateArticulatedTransform(transform, look.TurretPivot, instance.UnitFeature.AimYawRadians * motion), look.Turret, part);
@@ -303,6 +304,7 @@ public sealed partial class SimpleInstanceRenderer
             if (look.Building) AddPart(transform, look.Attachment, -1, part with { Foreground = false, Decal = false, SkinDetail = -1 });
             else AddParts(instance, transform, look.Attachment, part);
         }
+    batched:
         for (int view = 0; view < _viewCount; view++)
             if ((views & ~rootBatched & 1 << view) != 0) _views[view].BatchedRoots++;
         rootBatched |= views;
@@ -386,6 +388,12 @@ public sealed partial class SimpleInstanceRenderer
             if (!found) return false;
             look.RetainedLod = requested == WorldAssetLod.Reduced ? 1 : 0;
             CountLod(firstViews, actual == WorldAssetLod.Reduced ? 1 : 0);
+        }
+        else if (instance.Decoration.IsSpecified && FindForest(instance.Decoration.MeshAssetId!) is { } forest)
+        {
+            ResolveForest(forest, instance.Decoration.Autumn, diameter, ref look);
+            CountLod(views, look.ForestLevel);
+            return look.Mesh >= 0;
         }
         else if (instance.Decoration.IsSpecified)
         {
@@ -558,7 +566,7 @@ public sealed partial class SimpleInstanceRenderer
         if (_selectedParts.Capacity > MaximumRetainedScratchInstances) { _selectedParts.Release(); _partData.Release(); }
         _movingParts.Clear();
         _selectedParts.Clear(); _partData.Clear(); _partGroups.Clear(); _partGroupLookup.Clear(); _selectedLods.Clear();
-        _passMeshNames.Clear(); _passMaterialNames.Clear();
+        _passMeshNames.Clear(); _passMaterialNames.Clear(); _passForests.Clear();
         _passMeshes.Clear(); _passMeshEntries.Clear(); _passMeshIds.Clear();
         _passMaterials.Clear(); _passMaterialEntries.Clear(); _passMaterialIds.Clear();
         _resourceBindings.Clear();
@@ -607,6 +615,10 @@ public sealed partial class SimpleInstanceRenderer
         internal Vector3 TurretPivot;
         internal int RetainedLod;
         internal bool Building;
+        // Plants of the forest kit: the level that fades in or out next to the main one, and the simpler one for shadows.
+        internal bool Forest;
+        internal int ForestLevel, FadeMesh, ShadowMesh;
+        internal float FadeShare;
     }
 
     private struct PartSource

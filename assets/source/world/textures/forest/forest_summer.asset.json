@@ -1,0 +1,12 @@
+{
+  "id": "texture.world.forest.summer",
+  "type": "texture",
+  "source": "forest_summer.png",
+  "textureUsage": "baseColor",
+  "textureColorSpace": "srgb",
+  "textureGenerateMipmaps": true,
+  "textureMaxDimension": 2048,
+  "textureFormat": "bc7Unorm",
+  "textureMaxMipLevels": 6,
+  "textureCompressionQuality": "balanced"
+}

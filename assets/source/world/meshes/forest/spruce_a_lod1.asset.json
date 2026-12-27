@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.forest.spruce_a_lod1",
+  "type": "mesh",
+  "source": "spruce_a_lod1.glb",
+  "materialReferences": [
+    "material.world.forest.summer"
+  ]
+}

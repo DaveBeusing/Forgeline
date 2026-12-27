@@ -454,7 +454,8 @@ internal sealed class ResidentAssetStore : IDisposable
             data.UvScale,
             hasBindingFailure)
         {
-            UvOffset = data.UvOffset
+            UvOffset = data.UvOffset,
+            Foliage = data.Foliage
         };
     }
 
