@@ -3,7 +3,7 @@ namespace ForgeLine.Graphics;
 /// <summary>Turns the linear scene into display colors.</summary>
 public static class SceneCompositeShader
 {
-    internal const int ConstantCount = 40;
+    internal const int ConstantCount = 48;
     internal static string Vertex => GraphicsShaderText.Read(typeof(SceneCompositeShader).Assembly, "SceneComposite.vs.hlsl");
     internal static string Pixel => GraphicsShaderText.Read(typeof(SceneCompositeShader).Assembly, "SceneComposite.ps.hlsl");
 
