@@ -18,6 +18,7 @@ public readonly record struct RenderQualitySettings
     public RenderQuality? ObjectDetail { get; init; }
     public bool? SurfaceDetail { get; init; }
     public bool? VegetationMotion { get; init; }
+    public GroundCoverDensity? GroundCover { get; init; }
     public bool? UnitBrightening { get; init; }
     public AtmosphereQuality? Atmosphere { get; init; }
     public ParticleQuality? Particles { get; init; }
@@ -40,6 +41,7 @@ public readonly record struct RenderQualitySettings
         if (ObjectDetail is { } detail) Require(detail, nameof(ObjectDetail));
         if (Atmosphere is { } atmosphere) Require(atmosphere, nameof(Atmosphere));
         if (Particles is { } particles) Require(particles, nameof(Particles));
+        if (GroundCover is { } cover) Require(cover, nameof(GroundCover));
     }
 
     public RenderQualityProfile Resolve(bool supported, bool software, int width, int height, int buffers,
@@ -94,6 +96,10 @@ public readonly record struct RenderQualitySettings
                 selected >= RenderQuality.High ? AntialiasingMode.High : AntialiasingMode.Low);
             var occlusion = input.AmbientOcclusion ?? (AmbientOcclusionQuality)tier;
             if (limited) occlusion = (AmbientOcclusionQuality)Math.Min((int)occlusion, tier);
+            var cover = input.GroundCover ?? (GroundCoverDensity)(tier + 1);
+            // Software rendering only grows it when asked: thousands of blades would take most of the frame.
+            if (software) cover = input.GroundCover ?? GroundCoverDensity.Off;
+            else if (limited) cover = (GroundCoverDensity)Math.Min((int)cover, tier + 1);
             if (software || !linear || !occlusionSupported) occlusion = AmbientOcclusionQuality.Disabled;
             // A capped preset falls back to the best mode that works on a single picture.
             if (limited)
@@ -128,6 +134,7 @@ public readonly record struct RenderQualitySettings
                 ResolutionScale = linear ? input.ResolutionScale ?? 1 : 1,
                 Textures = linear ? textures : TextureDetailQuality.Quarter,
                 VegetationMotion = !limited || selected != RenderQuality.Low ? input.VegetationMotion ?? selected != RenderQuality.Low : false,
+                GroundCover = new(cover),
                 UnitBrightening = input.UnitBrightening ?? true,
                 RequestedSettings = input,
                 Environment = limited && selected == RenderQuality.Low ? input.Environment with { CloudCover = 0, Wetness = 0 } : input.Environment,
@@ -154,6 +161,7 @@ public readonly record struct RenderQualityProfile(RenderQuality Requested, Rend
     public float ResolutionScale { get; init; } = 1;
     public TextureDetailQuality Textures { get; init; } = TextureDetailQuality.Full;
     public bool VegetationMotion { get; init; } = true;
+    public GroundCoverSettings GroundCover { get; init; }
     public bool UnitBrightening { get; init; } = true;
     public RenderQualitySettings RequestedSettings { get; init; }
     public WorldEnvironmentSettings Environment { get; init; } = new();

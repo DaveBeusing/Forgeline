@@ -18,6 +18,7 @@ public static class PipelineCatalog
         InstanceMaterialPipeline.CreatePipeline(recorder, appearance);
         InstanceMaterialPipeline.CreateTexturedPipeline(recorder, appearance);
         DecalMaterialPipeline.Create(recorder, appearance);
+        GroundCoverPipeline.Create(recorder, appearance);
         UnitHighlightPipeline.Create(recorder, hiddenOnly: true);
         UnitHighlightPipeline.Create(recorder, hiddenOnly: false);
         if (recorder.TemporalAntialiasing) InstanceMotionPipeline.Create(recorder);

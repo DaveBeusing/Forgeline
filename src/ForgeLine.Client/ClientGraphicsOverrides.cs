@@ -22,6 +22,7 @@ internal static class ClientGraphicsOverrides
             LocalLights = BooleanValue("FORGELINE_LOCAL_LIGHTS") ?? saved.LocalLights,
             SurfaceDetail = BooleanValue("FORGELINE_SURFACE_DETAIL") ?? saved.SurfaceDetail,
             VegetationMotion = BooleanValue("FORGELINE_VEGETATION_MOTION") ?? saved.VegetationMotion,
+            GroundCover = EnumValue<GroundCoverDensity>("FORGELINE_GROUND_COVER") ?? saved.GroundCover,
             UnitBrightening = BooleanValue("FORGELINE_UNIT_BRIGHTENING") ?? saved.UnitBrightening
         };
         string? scale = read("FORGELINE_RENDER_SCALE");

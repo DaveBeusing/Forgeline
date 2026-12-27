@@ -21,7 +21,7 @@ public enum FrontendSettingsField : byte
     WorldSoundEnabled = 21, MasterSoundVolume = 22, WorldSoundVolume = 23, AlertSoundVolume = 24, AmbienceSoundVolume = 25, TooltipDelay = 26, TooltipTextSize = 27,
     DisplayPreset = 28, HighContrast = 29, TeamPalette = 30, ResetAccessibility = 31, NotificationMode = 32, InformationalAlerts = 33,
     ZoomToPointer = 34, CameraSmoothing = 35, NormalSpeedOnAlert = 36, UnitHighlights = 37,
-    VerticalSync = 38, FrameLimit = 39, LowDelay = 40, AmbientOcclusion = 41, UnitBrightening = 42
+    VerticalSync = 38, FrameLimit = 39, LowDelay = 40, AmbientOcclusion = 41, UnitBrightening = 42, GroundCover = 43
 }
 
 public enum FrontendSettingsSection : byte { General, Graphics, Audio, Bindings }
@@ -38,7 +38,8 @@ public sealed class SettingsInteractionModel
          FrontendSettingsField.NormalSpeedOnAlert, FrontendSettingsField.NotificationMode, FrontendSettingsField.InformationalAlerts],
         [FrontendSettingsField.RenderQuality, FrontendSettingsField.VerticalSync, FrontendSettingsField.FrameLimit, FrontendSettingsField.LowDelay, FrontendSettingsField.ResolutionScale, FrontendSettingsField.Antialiasing,
          FrontendSettingsField.Shadows, FrontendSettingsField.AmbientOcclusion, FrontendSettingsField.Textures, FrontendSettingsField.ObjectDetail,
-         FrontendSettingsField.SurfaceDetail, FrontendSettingsField.VegetationMotion, FrontendSettingsField.Atmosphere, FrontendSettingsField.Particles, FrontendSettingsField.UnitBrightening],
+         FrontendSettingsField.SurfaceDetail, FrontendSettingsField.VegetationMotion, FrontendSettingsField.Atmosphere, FrontendSettingsField.Particles, FrontendSettingsField.UnitBrightening,
+         FrontendSettingsField.GroundCover],
         [FrontendSettingsField.WorldSoundEnabled, FrontendSettingsField.MasterSoundVolume, FrontendSettingsField.WorldSoundVolume,
          FrontendSettingsField.AlertSoundVolume, FrontendSettingsField.AmbienceSoundVolume, FrontendSettingsField.UiSoundEnabled, FrontendSettingsField.UiSoundVolume],
         [FrontendSettingsField.BindingAction, FrontendSettingsField.BindingKey]
@@ -230,6 +231,8 @@ public sealed class SettingsInteractionModel
                 model.SetGraphicsSettings(graphics with { SurfaceDetail = Cycle(graphics.SurfaceDetail, direction) }); break;
             case FrontendSettingsField.VegetationMotion:
                 model.SetGraphicsSettings(graphics with { VegetationMotion = Cycle(graphics.VegetationMotion, direction) }); break;
+            case FrontendSettingsField.GroundCover:
+                model.SetGraphicsSettings(graphics with { GroundCover = Cycle(graphics.GroundCover, direction) }); break;
             case FrontendSettingsField.UnitBrightening:
                 model.SetGraphicsSettings(graphics with { UnitBrightening = Cycle(graphics.UnitBrightening, direction) }); break;
             case FrontendSettingsField.ReducedUiMotion:

@@ -215,6 +215,13 @@ public sealed partial class SimpleInstanceRenderer
                 if (diameter > 18)
                     for (int view = 0; view < owner._viewCount; view++) if ((views & 1 << view) != 0) Counts[view].AnimatedVegetation++;
             }
+            if (instance.Decoration.IsCrop)
+            {
+                Matrix4x4 crop = Matrix4x4.CreateScale(1,
+                    owner.DecorationSettings.GroundCover.CropHeight(Vector3.Distance(instance.Transform.Position, frame.CameraPosition)), 1);
+                transform = crop * transform;
+                if (swayed is { } plant) swayed = crop * plant;
+            }
             if (sceneryScale < 1)
             {
                 transform = Matrix4x4.CreateScale(sceneryScale) * transform;

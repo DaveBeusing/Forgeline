@@ -65,7 +65,8 @@ internal static class ClientWorldPassSequence
 }
 
 internal readonly struct ClientWorldPassRecorder(TerrainRenderer terrain, SimpleInstanceRenderer instances,
-    ParticleVfxRenderer particles, LocalLightRenderer lights, RenderWorld world, RtsCamera camera, float alpha, double visualSeconds) : IClientWorldPassRecorder
+    ParticleVfxRenderer particles, LocalLightRenderer lights, RenderWorld world, RtsCamera camera, float alpha, double visualSeconds,
+    GroundCoverRenderer? cover = null) : IClientWorldPassRecorder
 {
     public int TerrainShadow(IGraphicsCommandContext context, GraphicsDirectionalShadowFrame frame, int maximumDraws) =>
         terrain.RenderShadow(context, frame, maximumDraws);
@@ -87,6 +88,8 @@ internal readonly struct ClientWorldPassRecorder(TerrainRenderer terrain, Simple
     {
         context.MarkTiming(GraphicsTimingPass.Objects);
         instances.Render(context, camera, world, alpha, visualSeconds, particles);
+        // Last, so that everything in front has already hidden most of its blades.
+        cover?.Render(context, camera, world, visualSeconds);
         context.MarkTiming(GraphicsTimingPass.Other);
     }
 
