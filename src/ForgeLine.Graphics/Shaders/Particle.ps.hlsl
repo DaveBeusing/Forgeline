@@ -35,7 +35,8 @@ float4 Ground(Output input, float depth, float sceneZ, float particleZ) {
 }
 float4 PSMain(Output input) : SV_Target0 {
     float radius = dot(input.Uv,input.Uv);
-    float depth = SceneDepth.Load(int3(int2(input.Position.xy),0));
+    int2 size; SceneDepth.GetDimensions(size.x, size.y);
+    float depth = DepthInside(SceneDepth, int2(input.Position.xy), size);
     float sceneZ = ViewDistance(depth, input.DepthSettings.xy);
     float particleZ = ViewDistance(input.Position.z, input.DepthSettings.xy);
     bool grounded = input.Shape.z >= 7.5;

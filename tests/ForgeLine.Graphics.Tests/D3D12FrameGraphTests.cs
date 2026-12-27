@@ -105,7 +105,7 @@ public sealed class D3D12FrameGraphTests
 
     private static void Draw(IGraphicsCommandContext context)
     {
-        context.BeginDirectionalShadowPass(new(Matrix4x4.Identity, Vector3.Zero, 1, 1));
+        context.BeginDirectionalShadowPass(new GraphicsDirectionalShadowFrame(Matrix4x4.Identity, Vector3.Zero, 1, 1));
         context.EndDirectionalShadowPass();
         var native = (D3D12GraphicsCommandContext)context;
         native.BeginParticlePass();

@@ -6,7 +6,7 @@ The [serial rendering integration report](rendering/performance-integration/Qual
 
 The explicit [graphics reference performance lane](GraphicsReferencePerformance.md) records renderer-cold/warm camera runs, allocations, resource observations and fence-qualified pass distributions. Graphics diagnostics expose the direct-queue timestamp frequency; the client collector owns benchmark evidence without changing simulation authority or normal frame recording.
 
-Terrain surface refinement retains the existing four-layer/thirteen-texture pipeline, thirteen-sample ceiling, 64-DWORD direct root signature and 18-DWORD buffered shadow receiver. Pixel-footprint-filtered color/normal detail and Rock-only slope-adaptive coordinates share existing textures and passes. Construction-time settings validate before native allocation; no new GPU target or descriptor class is introduced. Vegetation uses copied, viewer-authorized instance transforms with the same phase in World and SunShadowDepth. Authoring ranges, culling/LOD policy and qualified viewpoints are described in [World Asset Presentation](WorldAssetPresentation.md); the architectural choice is recorded in [Bounded Terrain Surface Refinement](adr/BoundedTerrainSurfaceRefinement.md).
+Terrain surface refinement retains the existing four-layer/thirteen-texture pipeline, thirteen-sample ceiling, 64-DWORD direct root signature and 40-DWORD buffered shadow receiver. Pixel-footprint-filtered color/normal detail and Rock-only slope-adaptive coordinates share existing textures and passes. Construction-time settings validate before native allocation; no new GPU target or descriptor class is introduced. Vegetation uses copied, viewer-authorized instance transforms with the same phase in World and SunShadowDepth. Authoring ranges, culling/LOD policy and qualified viewpoints are described in [World Asset Presentation](WorldAssetPresentation.md); the architectural choice is recorded in [Bounded Terrain Surface Refinement](adr/BoundedTerrainSurfaceRefinement.md).
 
 The optional [render-owner telemetry](rendering/render-engine-upgrade/Telemetry.md) is an owner-thread observation interface alongside the existing graphics contract. New explicit native records retain raw begin/end ticks, queue fences and device/resource generations; default `GraphicsDiagnostics` layouts remain unchanged. Logical live/retiring bytes, staging, descriptors and pending uploads are distinct from DXGI usage and physical allocation, which remains unavailable.
 
@@ -34,6 +34,9 @@ The optional [render-owner telemetry](rendering/render-engine-upgrade/Telemetry.
 - [Player interaction overlays](#player-interaction-overlays)
 - [Explicit passes and optional linear scene output](#explicit-passes-and-optional-linear-scene-output)
 - [Directional shadows and contact occlusion](#directional-shadows-and-contact-occlusion)
+- [Ambient occlusion](#ambient-occlusion)
+- [Temporal antialiasing](#temporal-antialiasing)
+- [Ground cover](#ground-cover)
 - [Direction of scene depth](#direction-of-scene-depth)
 - [Atmospheric fog and scene depth](#atmospheric-fog-and-scene-depth)
 - [Depth-aware GPU particles](#depth-aware-gpu-particles)
@@ -333,16 +336,19 @@ SceneLightingSettings is presentation-owned and contains the canonical defaults.
 
 ### Match daylight
 
-A match has one of four presets: clear day, overcast, dusk or night. The player picks it in the New Game list under "Time of day"; it belongs to the match, not to the graphics settings. MatchDaylightPresets holds sun direction, sun color, ambient light, exposure, ground factor and haze of the other three presets. Clear day passes the settings above through unchanged. A preset multiplies the player's exposure, and it changes only the color and density of the haze: whether haze runs at all stays with the quality profile. The HUD keeps its own brightness.
+A match has one of four presets: clear day, overcast, dusk or night. The player picks it in the New Game list under "Time of day"; it belongs to the match, not to the graphics settings. MatchDaylightPresets holds sun direction, sun color, ambient light, exposure, ground factor and haze of the other three presets. Clear day keeps the light above. Every preset also has a color mood and a light for units. A preset multiplies the player's exposure, and it changes only the color and density of the haze: whether haze runs at all stays with the quality profile. The HUD keeps its own brightness.
 
-- Units have to stay readable on dark ground at all three zoom levels. That is why night is a bright moon with raised exposure and not a realistic one, and why dusk has strong ambient light.
-- At night, units get a little extra sky light (`UnitLight`) that ground, buildings and scenery do not get. Without it, dark vehicles disappear on dark ground at normal distance. It is an addition in the existing unit shader, zero in the other presets, and wrecks stay dark. [Comparison](evidence/daylight/night-units.jpg): before and after, close and at normal distance.
-- Every preset has one sun and one set of shadows, so it adds no pass and no draw call. Measured with version 0.1.579 at 1920×1080, Medium, on an NVIDIA RTX PRO 5000 Blackwell Laptop, the GPU time of all four presets lies within 0.01 ms: 0.57 ms for the battle scene and 0.55 to 0.56 ms for the convoy (median of 240 frames, two runs each). Only the lamps of buildings and vehicles come on at dusk and night, within the [local light](#local-lights) budget.
+- **Color mood:** `GraphicsColorLook` changes contrast, saturation and the tint of dark and bright places after tone mapping. It is part of the composition pass, so it adds no pass, and it needs linear scene composition. Only dark places get the full contrast; pale ground would otherwise burn out. The interface, order markers and other tactical colors are drawn with their final color and do not change. The player's own color settings are applied afterwards.
+- **Readability comes first.** Units are darker than the ground, so more contrast sets them apart. That is why night is a bright moon with raised exposure and a strong contrast, not a realistic one.
+- **Fires and lamps** get weaker by the same factor by which a preset raises the exposure. Otherwise the ground around a fire would burn out at night.
+- **Light for units:** `UnitLight` adds a little warm light to units, most of it as a rim along their upper outline. Ground, buildings, scenery and wrecks do not get it. The setting **Unit brightening** or `FORGELINE_UNIT_BRIGHTENING=false` turns it off.
+- **Check:** a reference capture of `UnitContrast` measures how far units stand out from grass, dirt, rock and concrete. The results are in [Visual budgets](VisualBudgets.md#unit-contrast).
+- Every preset has one sun and one set of shadows, so it adds no pass and no draw call. Measured before the color mood existed, with version 0.1.579 at 1920×1080, Medium, on an NVIDIA RTX PRO 5000 Blackwell Laptop, the GPU time of all four presets lies within 0.01 ms: 0.57 ms for the battle scene and 0.55 to 0.56 ms for the convoy (median of 240 frames, two runs each). Only the lamps of buildings and vehicles come on at dusk and night, within the [local light](#local-lights) budget.
 - Smoke, dust and debris have fixed colors made for clear day. They are darkened by the ratio of the current light to clear day.
 
-[Four presets at three zoom levels](evidence/daylight/presets.jpg), rows from top: clear day, overcast, dusk, night. A reference capture request takes the preset in its `daylight` field; the capture key then ends with its name. Clear-day keys are unchanged.
+[Four presets at three zoom levels](evidence/daylight/presets.jpg), rows from top: clear day, overcast, dusk, night, as they looked before the color mood. A reference capture request takes the preset in its `daylight` field; the capture key then ends with its name. Clear-day keys are unchanged.
 
-Two groups of reference scenes check light and ground. `UnitContrast` puts the same five units of both sides on grass, dirt, rock and concrete, without selection rings. `MapCentralDivide`, `MapSplitBasin` and `MapGenerated` load a whole map the way a match does, with its ground detail, roads and terrain materials, and look at the first player's base. `BattleVillage`, `BattleOpenField` and `BattleStress` show crowded battles; see [Visual budgets and reference battles](VisualBudgets.md).
+Two groups of reference scenes check light and ground. `UnitContrast` puts the same five units of both sides on grass, dirt, rock and concrete, without selection rings, and measures how far they stand out. `MapCentralDivide`, `MapSplitBasin` and `MapGenerated` load a whole map the way a match does, with its ground detail, roads and terrain materials, and look at the first player's base. `BattleVillage`, `BattleOpenField` and `BattleStress` show crowded battles; see [Visual budgets and reference battles](VisualBudgets.md).
 
 The terrain shader already uses thirteen SRV descriptor tables. D3D12 root signatures are limited to 64 DWORDs, so terrain per-layer Base Color factors are packed as RGB10 values and roughness/metallic factors as paired UNorm16 values before scene-lighting constants are appended. The resulting terrain root-signature cost remains within the existing hardware limit without adding descriptors or draw calls.
 
@@ -463,20 +469,24 @@ The log line `[graphics:targets]` shows how much memory the targets take, how mu
 
 Set `FORGELINE_SHADOW_QUALITY=Low`, `Medium` or `High` before starting the client. Omit it or use `Disabled` for the default path with no shadow allocation or extra depth draws. Unknown profiles fail explicitly. Shadows work with direct output and optional linear scene composition; UI/debug overlays remain outside lighting. Profiles are composed before renderer construction; runtime profile changes require rebuilding the renderers.
 
-| Profile | Map resolution | Radius (m) | Maximum caster submissions | Maximum depth draws | Depth payload |
-| --- | --- | --- | --- | --- | --- |
-| Disabled | 0 | 0 | 0 | 0 | 0 |
-| Low | 1024² | 180 | 1024 | 256 | 4 MiB |
-| Medium | 2048² | 450 | 4096 | 256 | 16 MiB |
-| High | 4096² | 750 | 8192 | 256 | 64 MiB |
+| Profile | Views | Texels per view | Largest view | Depth comparisons | Casters per view | Draws per view | Depth payload |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Disabled | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Low | 1 | 1024² | 400 m | 4 | 1024 | 256 | 4 MiB |
+| Medium | 3 | 2048² | 4,800 m | 16 | 4096 | 256 | 48 MiB |
+| High | 4 | 2048² | 4,800 m | 16 | 8192 | 256 | 64 MiB |
 
-Each enabled profile uses one stable camera-relative orthographic map, the measured alternative to cascades. Coverage remains fixed as zoom changes, X/Y placement snaps to whole light-space texels, and receivers fade near the map/radius boundary. Strategic zoom therefore has deliberately limited shadow distance. Terrain uses at most 128 depth draws; objects consume the remaining budgets. VFX and hidden entities do not cast. Caster order follows the immutable authorized snapshot; dense scenes can omit later casters when capped.
+The views follow the ground that the camera sees, from the bottom of the picture to the top. They lie side by side in one map. Each view moves in whole texels and changes its size in fixed steps, so shadow edges stand still while the camera moves. Near its border, a view blends into the next one, and the last one fades out. Low has a small largest view, so its shadows end earlier when the camera is far away.
+
+Terrain uses at most 128 draws per view, and objects use the rest. VFX and hidden entities do not cast. Objects and terrain that an earlier view shows completely are left out of later views, and so are objects smaller than 1.5 texels. If a limit is reached, the largest objects on screen are drawn first. The reasons are in [the decision record](adr/ShadowViewsAlongTheVisibleGround.md).
 
 The graphics device owns one R32 typeless target with a D32 depth view, an R32 shader-resource view and one SRV. All frames share it, like the scene target. Configure/disable, suspension, resize and fatal device-loss ownership follow the established frame contract. Its resolution does not depend on the window, but it lies in the same heap as the other targets and is created again with them. Buffered per-draw constants keep terrain within the root-signature budget; the fixed arena adds 3 MiB at three buffers, independently from depth texel payload. Neither figure is total driver VRAM.
 
-Four bilinearly weighted depth comparisons implement PCF; receiver-plane correction and bounded bias address sloped receivers. Shadows attenuate direct light only. Local contact occlusion uses actual depth-blocker separation, fades to zero within 1.5 metres and affects ambient by at most 15% (12% default). It is separate from material AO and is not SSAO/GTAO. Hemisphere ambient, emissive, exposure and output transfer remain intact. See [Directional Shadow Depth and Contact Occlusion](adr/DirectionalShadowDepthAndContactOcclusion.md).
+Low weights four depth comparisons bilinearly, and Medium and High weight 16 with a soft tent; receiver-plane correction and bounded bias address sloped receivers. Shadows attenuate direct light only. Local contact occlusion uses actual depth-blocker separation, fades to zero within 1.5 metres and affects ambient by at most 15% (12% default). It is separate from material AO and is off while [ambient occlusion](#ambient-occlusion) is on. Hemisphere ambient, emissive, exposure and output transfer remain intact. See [Directional Shadow Depth and Contact Occlusion](adr/DirectionalShadowDepthAndContactOcclusion.md).
 
-`GraphicsDiagnostics.DirectionalShadows` and client qualification `metrics.directionalShadows` report profile, resolution, one-map count, target bytes, descriptors, successful CPU submission identity, draw/caster counts, CPU recording cost and completed-fence GPU shadow time. `Frame.Plan.Shadow` includes the target/lifetime contract. World pass timings exclude the depth pass; total GPU frame timing includes it. Asset texture residency excludes render targets, which are reported separately. Visual qualification retains the existing terrain/material budgets and adds only the explicit shadow draw/descriptor counts.
+`GraphicsDiagnostics.DirectionalShadows` and client qualification `metrics.directionalShadows` report profile, texels per view, number of views, target bytes, descriptors, successful CPU submission identity, draw/caster counts, CPU recording cost and completed-fence GPU shadow time. `Frame.Plan.Shadow` includes the target/lifetime contract. World pass timings exclude the depth pass; total GPU frame timing includes it. Asset texture residency excludes render targets, which are reported separately. Visual qualification retains the existing terrain/material budgets and adds only the explicit shadow draw/descriptor counts.
+
+The timings below were measured with the earlier single map. [Visual budgets](VisualBudgets.md) has the current cost in the reference battle.
 
 Hardware qualification command:
 
@@ -512,6 +522,41 @@ Fires, shots, explosions, welding, running smelters and building lamps light the
 - Local lights need directional shadows. `FORGELINE_LOCAL_LIGHTS=false` or `localLights` in the graphics settings file turns them off; the image then matches the one without the feature.
 
 [Comparison](evidence/local-lights/explosions.jpg): lights off, lights on, and lights on in a trial night. GPU time on the reference machine has not been measured.
+
+## Ambient occlusion
+
+Corners, trenches and the ground under vehicles get less light from the sky. `FORGELINE_AMBIENT_OCCLUSION=Disabled`, `Low` or `High` selects the quality; it needs linear scene composition. Two passes read the world depth after the last world draw: a search at half resolution and a smoothing at full world resolution. The composition then darkens only the share of sky light, which world shaders write to the alpha of the scene target. A new opaque world shader has to end with `SURFACE_ALPHA` from `PbrLighting.hlsli`.
+
+`GraphicsDiagnostics.AmbientOcclusion` reports quality and memory, and the pass timings have an entry `AmbientOcclusion`. The reasons are in [the decision record](adr/AmbientOcclusionOfTheSkyLight.md).
+
+## Temporal antialiasing
+
+`FORGELINE_ANTIALIASING=Temporal` or the setting **Anti-aliasing** blends several pictures, which calms fences, grass and other thin objects. It needs linear scene composition.
+
+- The client calls `SetTemporalView` before the world is drawn. It draws moving instances between `BeginMotionPass` and `EndMotionPass`, after the opaque world and before particles.
+- `BeginMotionPass` returns the cameras of this picture and of the one before, or nothing when there is no earlier picture.
+- A renderer writes the way back to the earlier position in shares of the picture. Everything it leaves out only moves with the camera.
+- `GraphicsDiagnostics.Temporal` reports the number of blended pictures, resets and memory, and the pass timings have an entry `TemporalAntialiasing`.
+
+- The composition sharpens the calm picture a little, because averaging makes it softer. The strength is `GraphicsPostProcessingSettings.Sharpening`.
+- Some graphics cards leave the outermost pixels empty while the picture is shifted. These pixels keep their earlier color, and haze and particles use the depth of the neighbor inside (`DepthInside` in `Depth.hlsli`).
+
+The reasons are in [the decision record](adr/TemporalAntialiasing.md).
+
+## Ground cover
+
+Dense grass and crops stand around the camera. The setting **Grass and crops** or `FORGELINE_GROUND_COVER` chooses `Off`, `Low`, `Medium` or `High`. The cover is only a picture: it has no entities and no effect on sight, cover, movement or construction.
+
+- **What grows:** meadow grass and dry grass follow the drawn ground materials, and reeds grow on mud. Fields get wheat, a low crop or, after the harvest, stubble. Paved ground, rock, streets, yards with gravel and houses stay free. `GroundCoverField` decides it from the map alone, so a map always shows the same cover.
+- **How it is drawn:** a shared mesh holds the blades of 4 x 4 m. `GroundCoverRenderer` draws it once per visible patch. 64 bytes per patch hold the height of the ground, its color, and two bits for each square of half a meter: does something stand there, and does it lie flat. A background task builds the patches in cells of 32 m.
+- **Distance:** up to 45 m every blade is drawn. Further away there are fewer and wider ones. Each blade shrinks before it goes, so nothing pops up while the camera moves. At the end of the range the cover sinks into the ground and takes its color.
+- **Traces of a match:** vehicles press the cover down. Craters, buildings and roads remove it. `GroundCoverTraces` remembers this for the whole match and only knows what the player has been shown.
+- **Wind and light:** the cover moves in the wave of the trees and with short gusts. It receives shadows and the light of fires and lamps, but casts no shadows. The lower part of the blades is darker instead.
+- **Height:** no plant is higher than 0.9 m, so the upper half of a standing soldier stays visible.
+- The block models of wheat and crops become the low ground of the field where the cover grows. They rise to their full height where it ends, so distant fields keep their color.
+- The cover is timed as the pass `Vegetation`, together with trees and bushes. A capture manifest lists cells, patches and triangles in `groundCover`.
+
+The reasons are in [the decision record](adr/GroundCoverAroundTheCamera.md).
 
 ## Direction of scene depth
 
@@ -583,9 +628,9 @@ Two particle timestamps per synchronized frame measure the combined analytic upd
 
 The shared scene composite has a 40-DWORD vertex constant block, one scene texture table and an additional shared depth table for atmosphere or scaled overlay-depth transfer (41/42 root DWORDs). Color decoding/lighting precede FP16 world and transparent particle drawing. Atmospheric extinction, exposure/relative white balance, ACES, bounded contrast/saturation and spatial filtering precede a single sRGB output transfer. Clear/debug sentinel centers and the subsequent full-resolution Overlay pass bypass those transforms.
 
-At native world resolution, AA reads the center once plus four clamped neighbors, detects RGB contrast, chooses the direction with lower RGB difference and retains at least 70% of the original color. Isolated one-pixel details against similar opposite neighbors halve the blend, retaining at least 85% at High. Disabled AA reads one scene sample; enabled AA reads five, with at most five corresponding depth samples under fog. At reduced world resolution, four display-linear samples interpolate the final world image: four scene reads without AA, up to twenty with AA. World color/depth are scaled; output overlays and the additional overlay depth remain native. There are no intermediate/history chains, temporal resources or sharpening. Existing completed-fence composite timing measures the entire final image, including fog/AA/scaling.
+At native world resolution, spatial AA reads the center once plus four clamped neighbors, detects RGB contrast, chooses the direction with lower RGB difference and retains at least 70% of the original color. Isolated one-pixel details against similar opposite neighbors halve the blend, retaining at least 85% at High. Disabled AA reads one scene sample; enabled AA reads five, with at most five corresponding depth samples under fog. At reduced world resolution, four display-linear samples interpolate the final world image: four scene reads without AA, up to twenty with AA. World color/depth are scaled; output overlays and the additional overlay depth remain native. The spatial modes have no intermediate/history chains, temporal resources or sharpening. Existing completed-fence composite timing measures the entire final image, including fog/AA/scaling.
 
-One presentation settings resolver owns Low/Medium/High/Ultra defaults, independent overrides and construction-time budget fallback. Software selects Low and caps optional feature overrides. Available local budget, if queryable, bounds scene/depth/overlay-depth/shadow/constant-arena/particle payload plus a conservative texture allowance. Insufficient or unsupported composition falls back to the direct image and existing mesh effects. The profile remains stable during the session; existing LOD hysteresis and zoom-dependent fog/particle behavior are retained. Graphics diagnostics report actual AA, world scale, scene payload/count, zero intermediate/history targets, sample ceiling and completed-fence GPU time. The client qualification snapshot reports original settings, requested/active profile, actual texture/vegetation settings and fallback reason. Full ranges, deferred application and measured costs are in [Graphics Quality Settings](GraphicsQualitySettings.md).
+One presentation settings resolver owns Low/Medium/High/Ultra defaults, independent overrides and construction-time budget fallback. Software selects Low and caps optional feature overrides. Available local budget, if queryable, bounds scene/depth/overlay-depth/shadow/constant-arena/particle payload plus a conservative texture allowance. Insufficient or unsupported composition falls back to the direct image and existing mesh effects. The profile remains stable during the session; existing LOD hysteresis and zoom-dependent fog/particle behavior are retained. Graphics diagnostics report actual AA, world scale, scene payload/count, intermediate/history targets, sample ceiling and completed-fence GPU time. The client qualification snapshot reports original settings, requested/active profile, actual texture/vegetation settings and fallback reason. Full ranges, deferred application and measured costs are in [Graphics Quality Settings](GraphicsQualitySettings.md).
 
 Profile tables, measured costs, native color/UI/resize tests and capture reproduction are in [Postprocessing Qualification](PostProcessingQualification.md). The ownership and spatial-AA tradeoffs are recorded in [Bounded Spatial Postprocessing](adr/BoundedSpatialPostprocessing.md).
 

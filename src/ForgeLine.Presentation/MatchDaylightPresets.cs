@@ -4,28 +4,30 @@ using ForgeLine.Graphics;
 
 namespace ForgeLine.Presentation;
 
-/// <summary>Sun, sky light, exposure and haze of the four match presets. Clear day keeps the settings it is given.</summary>
+/// <summary>Sun, sky light, exposure, haze and color mood of the four match presets. Clear day keeps the light it is given.</summary>
 public static class MatchDaylightPresets
 {
     // The moon stands high and the exposure is raised, so that dark units stay readable on dark ground.
-    private static readonly Preset Night = new(new(.42f, .72f, -.55f), .65f, new(.6f, .73f, 1), .28f, new(.42f, .55f, .86f), 1.75f, .6f,
-        new(.05f, .07f, .11f), .0005f) { UnitLight = .07f };
-    private static readonly Preset Dusk = new(new(.82f, .4f, -.41f), 2.5f, new(1, .57f, .31f), .55f, new(.5f, .52f, .74f), 1.25f, .5f,
-        new(.6f, .48f, .44f), .0007f);
-    private static readonly Preset Overcast = new(new(.45f, .85f, -.3f), .9f, new(.88f, .94f, 1), .72f, new(.64f, .7f, .78f), 1.15f, .5f,
-        new(.6f, .64f, .68f), .0009f);
+    private static readonly Preset Night = new(new(.42f, .72f, -.55f), 1.1f, new(.70f, .79f, 1), .25f, new(.48f, .57f, .82f), 2.25f, .6f,
+        new(.06f, .08f, .13f), .0005f, .07f, new() { Contrast = 1.9f, Saturation = .85f, ShadowTint = new(.95f, .98f, 1.1f), HighlightTint = new(.95f, .99f, 1.08f) });
+    private static readonly Preset Dusk = new(new(.82f, .4f, -.41f), 3.1f, new(1, .62f, .38f), .42f, new(.5f, .54f, .74f), 1.65f, .5f,
+        new(.6f, .48f, .44f), .0007f, .05f, new() { Contrast = 1.8f, Saturation = .92f, ShadowTint = new(.92f, .98f, 1.12f), HighlightTint = new(1.02f, 1, .95f) });
+    private static readonly Preset Overcast = new(new(.45f, .85f, -.3f), 1.3f, new(.94f, .96f, 1), .58f, new(.66f, .7f, .78f), 1.35f, .5f,
+        new(.6f, .64f, .68f), .0009f, .05f, new() { Contrast = 1.55f, Saturation = 1, ShadowTint = new(.97f, .99f, 1.05f) });
+    private static readonly GraphicsColorLook ClearDayLook = new() { Contrast = 1.25f, Saturation = 1.03f, ShadowTint = new(.96f, .99f, 1.06f), HighlightTint = new(1.03f, 1, .96f) };
+    private const float ClearDayUnitLight = .04f;
 
     public static SceneLightingSettings Lighting(MatchDaylight daylight, SceneLightingSettings clearDay)
     {
-        if (daylight == MatchDaylight.ClearDay) return clearDay;
+        if (daylight == MatchDaylight.ClearDay) return clearDay with { UnitLight = ClearDayUnitLight, Look = ClearDayLook };
         Preset preset = Get(daylight);
         return clearDay with
         {
             DirectionToLight = Vector3.Normalize(preset.Direction), DirectionalIntensity = preset.Sun, DirectionalColor = preset.SunColor,
             AmbientIntensity = preset.Ambient, AmbientColor = preset.AmbientColor, GroundAmbientFactor = preset.Ground,
-            UnitLight = preset.UnitLight,
-            // Keeps the brightness that the player set.
-            Exposure = clearDay.Exposure * preset.Exposure / SceneLightingSettings.Default.Exposure
+            UnitLight = preset.UnitLight, Look = preset.Look,
+            // Keeps the brightness that the player set, up to the limit that all renderers accept.
+            Exposure = MathF.Min(clearDay.Exposure * preset.Exposure / SceneLightingSettings.Default.Exposure, MathF.Max(4, clearDay.Exposure))
         };
     }
 
@@ -59,8 +61,5 @@ public static class MatchDaylightPresets
     };
 
     private sealed record Preset(Vector3 Direction, float Sun, Vector3 SunColor, float Ambient, Vector3 AmbientColor, float Exposure,
-        float Ground, Vector3 Haze, float HazeDensity)
-    {
-        public float UnitLight { get; init; }
-    }
+        float Ground, Vector3 Haze, float HazeDensity, float UnitLight, GraphicsColorLook Look);
 }

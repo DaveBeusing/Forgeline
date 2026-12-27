@@ -22,11 +22,13 @@ public sealed class SlowFrameRecorderTests : IDisposable
         foreach (FramePhase delayed in Enum.GetValues<FramePhase>().Where(phase => phase != FramePhase.Outside))
         {
             string directory = Path.Combine(_directory, delayed.ToString());
-            using (var recorder = new SlowFrameRecorder(_graphics, 40, directory))
+            var recorder = new SlowFrameRecorder(_graphics, 40, directory);
+            using (recorder)
             {
                 for (int i = 0; i < 20; i++) Add(recorder, delayed, i == 10 ? Delay(50) : 1);
                 Assert.Equal(1, recorder.Records);
             }
+            AwaitRecords(recorder);
             using JsonDocument record = Read(directory);
             Assert.Equal(delayed.ToString(), record.RootElement.GetProperty("longestPhase").GetString());
             Assert.Equal(10, record.RootElement.GetProperty("slowFrame").GetInt32());
@@ -36,7 +38,8 @@ public sealed class SlowFrameRecorderTests : IDisposable
     [Fact]
     public void ARecordHoldsTheFramesAroundTheSlowOneWithTheirGraphicsTimesAndWork()
     {
-        using (var recorder = new SlowFrameRecorder(_graphics, 40, _directory))
+        var recorder = new SlowFrameRecorder(_graphics, 40, _directory);
+        using (recorder)
         {
             for (int i = 0; i < 400; i++)
             {
@@ -44,6 +47,7 @@ public sealed class SlowFrameRecorderTests : IDisposable
                 Add(recorder, FramePhase.Prepare, i == 350 ? 60 : 1);
             }
         }
+        AwaitRecords(recorder);
         using JsonDocument record = Read(_directory);
         JsonElement[] frames = record.RootElement.GetProperty("frames").EnumerateArray().ToArray();
         Assert.Equal(FrameHistory.Capacity, frames.Length);
@@ -79,12 +83,14 @@ public sealed class SlowFrameRecorderTests : IDisposable
     [Fact]
     public void LoadingPausesAndRepeatedSlowFramesDoNotFloodTheDisk()
     {
-        using (var recorder = new SlowFrameRecorder(_graphics, 40, _directory))
+        var recorder = new SlowFrameRecorder(_graphics, 40, _directory);
+        using (recorder)
         {
             Add(recorder, FramePhase.Update, 200, gameplay: false);
             for (int i = 0; i < 40; i++) Add(recorder, FramePhase.Update, 60);
             Assert.Equal(1, recorder.Records);
         }
+        AwaitRecords(recorder);
         Assert.Single(Directory.GetFiles(_directory));
     }
 
@@ -128,6 +134,10 @@ public sealed class SlowFrameRecorderTests : IDisposable
         Assert.Equal(19, phases.Sum());
         Assert.Equal(12, ClientRenderHost.MeasureFramePhases(1, 6, 12, 2, 0, null)[FramePhase.Submit]);
     }
+
+    // Closing the recorder gives up after two seconds, which a busy machine can need for a single file.
+    private static void AwaitRecords(SlowFrameRecorder recorder) =>
+        Assert.True(recorder.Writing.Wait(TimeSpan.FromMinutes(1), TestContext.Current.CancellationToken), "The record was not written.");
 
     private static double Delay(int milliseconds)
     {

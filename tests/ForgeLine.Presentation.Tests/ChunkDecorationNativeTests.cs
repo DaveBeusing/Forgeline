@@ -36,7 +36,7 @@ public sealed class ChunkDecorationNativeTests
                 var world = ChunkDecorationFixture.World(snapshot);
                 var camera = ChunkDecorationFixture.Camera(new(side * 128, 0, side * 128), side * 600);
                 using var renderer = new SimpleInstanceRenderer(graphics, catalog);
-                var shadow = DirectionalShadowProjection.Create(camera.CaptureState(), SceneLightingSettings.Default, graphics.DirectionalShadows);
+                var shadow = DirectionalShadowProjection.Create(camera.CaptureState(), SceneLightingSettings.Default, graphics.DirectionalShadows)[0];
                 var cpu = new List<double>(); var gpu = new List<double>(); var fences = new HashSet<ulong>();
                 for (int sample = 0; sample < 12; sample++)
                 {
@@ -118,7 +118,7 @@ public sealed class ChunkDecorationNativeTests
             var world = ChunkDecorationFixture.World(snapshot);
             var camera = ChunkDecorationFixture.Camera(new(256,0,256), 750);
             using var renderer = new SimpleInstanceRenderer(graphics, catalog);
-            var shadow = DirectionalShadowProjection.Create(camera.CaptureState(), SceneLightingSettings.Default, graphics.DirectionalShadows);
+            var shadow = DirectionalShadowProjection.Create(camera.CaptureState(), SceneLightingSettings.Default, graphics.DirectionalShadows)[0];
             renderer.Prepare(camera, world, new(640,360,1,shadow,1024,2.0));
             byte[] pixels = graphics.CaptureFrame(GraphicsColor.ForgeLineClear, context =>
             {

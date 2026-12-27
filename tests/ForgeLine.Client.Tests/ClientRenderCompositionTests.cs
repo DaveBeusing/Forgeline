@@ -43,6 +43,24 @@ public sealed class ClientRenderCompositionTests
     }
 
     [Fact]
+    public void TheMoodOfTheDayReachesOnlyLinearScenesAndUnitsLoseTheirLightWhenTurnedOff()
+    {
+        using var device = new CompositionDevice();
+        SceneLightingSettings night = MatchDaylightPresets.Lighting(ForgeLine.Game.MatchDaylight.Night, SceneLightingSettings.Default);
+        ClientRenderConfiguration Night(bool? brightening) => ClientRenderConfiguration.Resolve(device,
+            new() { UnitBrightening = brightening }, 1920, 1080, night, GraphicsAtmosphereSettings.Default);
+        Assert.Equal(night.Look, Night(null).Profile.PostProcessing.Look);
+        Assert.Equal(night.UnitLight, Night(null).Lighting.UnitLight);
+        Assert.Equal(0, Night(false).Lighting.UnitLight);
+        Assert.Equal(night.Look, Night(false).Profile.PostProcessing.Look);
+        // The mood belongs to the match and must not end up in the saved settings.
+        Assert.DoesNotContain("look", System.Text.Json.JsonSerializer.Serialize(Night(null).Profile.PostProcessing), StringComparison.OrdinalIgnoreCase);
+        using var simple = new CompositionDevice { SupportsPostProcessing = false };
+        Assert.Equal(GraphicsPostProcessingSettings.Neutral, ClientRenderConfiguration.Resolve(simple,
+            new(), 1920, 1080, night, GraphicsAtmosphereSettings.Default).Profile.PostProcessing);
+    }
+
+    [Fact]
     public void ActualSwapchainBufferCountDeterminesTargetAdmission()
     {
         // Targets exist once. The constants of the shadow pass exist once per buffer.

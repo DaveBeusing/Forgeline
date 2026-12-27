@@ -4,6 +4,7 @@ using System.Text.Json;
 using ForgeLine.Assets;
 using ForgeLine.Core;
 using ForgeLine.Game;
+using ForgeLine.World;
 
 namespace ForgeLine.Presentation;
 
@@ -60,6 +61,26 @@ internal static class UnitContrastReferenceScene
     internal static TerrainPresentationProfile TerrainProfile(TerrainPresentationProfile original) =>
         new(original.Materials, Grounds.Select((slot, index) =>
             new TerrainBlendRegion(slot, Center(index), Field * .5f, 2, Strength: 1)).ToArray());
+
+    /// <summary>Compares the vehicles in a finished picture with the ground below them. Squads are too thin for it.</summary>
+    internal static UnitContrast[] Measure(PresentationSnapshot snapshot, ReadOnlySpan<byte> rgba, RtsCamera camera, int width, int height)
+    {
+        var units = new List<(string, AxisAlignedBounds)>();
+        foreach (RenderInstance instance in snapshot.Instances)
+        {
+            if (!instance.UnitFeature.IsSpecified || instance.UnitFeature.Unit == UnitIds.RifleSquad) continue;
+            Vector2 place = new(instance.Transform.Position.X, instance.Transform.Position.Z);
+            for (int ground = 0; ground < Grounds.Length; ground++)
+            {
+                Vector2 distance = Vector2.Abs(place - Center(ground));
+                if (distance.X <= Field.X / 2 && distance.Y <= Field.Y / 2)
+                    units.Add((Grounds[ground].ToString(), PresentationBounds.ResolveAxisAlignedBounds(instance)));
+            }
+        }
+        // The resource bar with its messages, and the map.
+        return UnitContrastMeasurement.Measure(rgba, width, height, camera.GetMatrices(width, height).ViewProjection, units,
+            [(width * 35 / 100, 0, width, height * 12 / 100), (width * 87 / 100, height * 78 / 100, width, height)]);
+    }
 
     private static Vector2 Center(int ground) => new(Target.X + (ground % 2 - .5f) * Field.X, Target.Z + (ground / 2 - .5f) * Field.Y);
 }

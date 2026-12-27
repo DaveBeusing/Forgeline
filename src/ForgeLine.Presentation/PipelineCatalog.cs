@@ -18,8 +18,10 @@ public static class PipelineCatalog
         InstanceMaterialPipeline.CreatePipeline(recorder, appearance);
         InstanceMaterialPipeline.CreateTexturedPipeline(recorder, appearance);
         DecalMaterialPipeline.Create(recorder, appearance);
+        GroundCoverPipeline.Create(recorder, appearance);
         UnitHighlightPipeline.Create(recorder, hiddenOnly: true);
         UnitHighlightPipeline.Create(recorder, hiddenOnly: false);
+        if (recorder.TemporalAntialiasing) InstanceMotionPipeline.Create(recorder);
         if (recorder.DirectionalShadows.Enabled)
         {
             DirectionalShadowCasterPipeline.Create(recorder, instanced: true);
@@ -50,32 +52,45 @@ public static class PipelineCatalog
     /// </summary>
     public static IEnumerable<Func<IReadOnlyList<GraphicsPipelineDescription>>> DescribeAll()
     {
-        var known = new HashSet<(bool Linear, bool Shadows, bool Lights, bool Atmosphere, bool Scaled, bool Detail)>();
+        var known = new HashSet<(bool Linear, bool Shadows, bool Lights, bool Atmosphere, bool Scaled, bool Detail, AmbientOcclusionQuality Occlusion, bool Temporal)>();
         foreach (RenderQuality quality in Enum.GetValues<RenderQuality>())
         foreach (DirectionalShadowQuality? shadows in (DirectionalShadowQuality?[])[null, DirectionalShadowQuality.Disabled, DirectionalShadowQuality.Medium])
         foreach (AtmosphereQuality? atmosphere in (AtmosphereQuality?[])[null, AtmosphereQuality.Disabled, AtmosphereQuality.Height])
         foreach (bool? lights in (bool?[])[null, false, true])
         foreach (bool? detail in (bool?[])[null, false, true])
+        foreach (AmbientOcclusionQuality? occlusion in (AmbientOcclusionQuality?[])[null, AmbientOcclusionQuality.Disabled, AmbientOcclusionQuality.Low, AmbientOcclusionQuality.High])
         foreach (float scale in (float[])[1, .75f])
+        foreach (bool temporal in (bool[])[false, true])
         foreach (bool supported in (bool[])[false, true])
         {
             RenderQualityProfile profile = new RenderQualitySettings
             {
-                Quality = quality, Shadows = shadows, Atmosphere = atmosphere, LocalLights = lights, SurfaceDetail = detail, ResolutionScale = scale
+                Quality = quality, Shadows = shadows, Atmosphere = atmosphere, LocalLights = lights, SurfaceDetail = detail, AmbientOcclusion = occlusion, ResolutionScale = scale,
+                Antialiasing = temporal ? AntialiasingMode.Temporal : null
             }.Resolve(supported, software: false, 1920, 1080, 3);
             // A device may lack local lights although the profile asks for them.
             foreach (bool lit in profile.LocalLights.Enabled ? (bool[])[false, true] : [false])
             {
                 if (!known.Add((profile.LinearScene, profile.Shadows.Enabled, lit, profile.Atmosphere != AtmosphereQuality.Disabled,
-                    profile.ResolutionScale < 1, profile.TerrainDetail.Enabled))) continue;
+                    profile.ResolutionScale < 1, profile.TerrainDetail.Enabled, profile.AmbientOcclusion.Quality, profile.PostProcessing.Temporal))) continue;
                 var settings = new GraphicsPipelineRecorder(new(profile.LinearScene, 1, true, profile.ResolutionScale),
                     GraphicsAtmosphereSettings.Default with { Quality = profile.Atmosphere }, profile.Shadows,
-                    lit ? profile.LocalLights : default);
+                    lit ? profile.LocalLights : default, profile.AmbientOcclusion, profile.PostProcessing.Temporal);
                 yield return () =>
                 {
                     IReadOnlyList<GraphicsPipelineDescription> match = Describe(settings, profile.TerrainDetail, new());
                     // The device creates its composition as soon as it gets the scene settings.
                     if (settings.SceneOutput.Enabled) SceneCompositeShader.CreatePipeline(settings);
+                    if (settings.AmbientOcclusion.Enabled)
+                    {
+                        AmbientOcclusionShaders.CreateSearch(settings);
+                        AmbientOcclusionShaders.CreateSmoothing(settings);
+                    }
+                    if (settings.TemporalAntialiasing)
+                    {
+                        TemporalBlendShader.CreatePipeline(settings);
+                        TemporalBlendShader.CreateCopy(settings);
+                    }
                     return [.. match, .. settings.Descriptions];
                 };
             }

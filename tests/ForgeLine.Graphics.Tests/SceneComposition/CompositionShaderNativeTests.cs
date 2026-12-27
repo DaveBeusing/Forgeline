@@ -28,7 +28,7 @@ public sealed class CompositionShaderNativeTests
         var vertex = compiler.Compile(SceneCompositeShader.Vertex, GraphicsShaderStage.Vertex,
             "VSMain", "CompositionContractVertex.hlsl");
         Assert.False(vertex.Data.IsEmpty);
-        Assert.Equal(40, SceneCompositeShader.ConstantCount);
+        Assert.Equal(48, SceneCompositeShader.ConstantCount);
         foreach (bool candidate in new[] { false, true })
         {
             var pixel = compiler.Compile(Header(candidate, scaled, atmosphere, localHaze) + SceneCompositeShader.Pixel,
@@ -117,6 +117,8 @@ public sealed class CompositionShaderNativeTests
                     input.Fog=float4(0,0,.02,.65);
                     input.Grade=float4(.05,-.03,1.04,1.03);
                     input.Post=float4({{edgeBlend}},display,0);
+                    input.ShadowLook=float4(.92,.98,1.12,1.4);
+                    input.HighlightLook=float4(1.02,1,.95,.9);
                     return PSMain(input).Color;
                 }
                 """);

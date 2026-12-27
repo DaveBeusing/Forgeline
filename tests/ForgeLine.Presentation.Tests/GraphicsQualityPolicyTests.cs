@@ -6,11 +6,12 @@ namespace ForgeLine.Presentation.Tests;
 public sealed class GraphicsQualityPolicyTests
 {
     [Theory]
-    [InlineData(RenderQuality.Low, 1024, .8f, TextureDetailQuality.Quarter, false)]
-    [InlineData(RenderQuality.Medium, 2048, 1f, TextureDetailQuality.Full, true)]
-    [InlineData(RenderQuality.High, 4096, 1.1f, TextureDetailQuality.Full, true)]
-    [InlineData(RenderQuality.Ultra, 4096, 1.25f, TextureDetailQuality.Full, true)]
-    public void PresetsHaveBoundedDistinctPolicies(RenderQuality quality, int shadow, float lod, TextureDetailQuality textures, bool wind)
+    [InlineData(RenderQuality.Low, 1024, .8f, TextureDetailQuality.Quarter, false, AmbientOcclusionQuality.Disabled)]
+    [InlineData(RenderQuality.Medium, 2048, 1f, TextureDetailQuality.Full, true, AmbientOcclusionQuality.Low)]
+    [InlineData(RenderQuality.High, 2048, 1.1f, TextureDetailQuality.Full, true, AmbientOcclusionQuality.High)]
+    [InlineData(RenderQuality.Ultra, 2048, 1.25f, TextureDetailQuality.Full, true, AmbientOcclusionQuality.High)]
+    public void PresetsHaveBoundedDistinctPolicies(RenderQuality quality, int shadow, float lod, TextureDetailQuality textures, bool wind,
+        AmbientOcclusionQuality occlusion)
     {
         var settings = new RenderQualitySettings { Quality = quality };
         var profile = settings.Resolve(true, false, 1920, 1080, 3);
@@ -19,6 +20,7 @@ public sealed class GraphicsQualityPolicyTests
         Assert.Equal(lod, profile.LodDiameterScale);
         Assert.Equal(textures, profile.Textures);
         Assert.Equal(wind, profile.VegetationMotion);
+        Assert.Equal(occlusion, profile.AmbientOcclusion.Quality);
         Assert.Equal(settings, profile.RequestedSettings);
         Assert.InRange(profile.Particles.Capacity, 0, 4096);
     }
@@ -28,14 +30,15 @@ public sealed class GraphicsQualityPolicyTests
     {
         var settings = new RenderQualitySettings
         {
-            Quality = RenderQuality.Ultra, ResolutionScale = .75f, Antialiasing = SpatialAntialiasing.Disabled,
+            Quality = RenderQuality.Ultra, ResolutionScale = .75f, Antialiasing = AntialiasingMode.Disabled,
             Shadows = DirectionalShadowQuality.Low, Textures = TextureDetailQuality.Half,
             ObjectDetail = RenderQuality.Low, SurfaceDetail = false, VegetationMotion = false,
-            Atmosphere = AtmosphereQuality.Distance, Particles = ParticleQuality.Disabled
+            Atmosphere = AtmosphereQuality.Distance, Particles = ParticleQuality.Disabled,
+            AmbientOcclusion = AmbientOcclusionQuality.Low
         };
         var profile = settings.Resolve(true, false, 1920, 1080, 3);
         Assert.Equal(.75f, profile.ResolutionScale);
-        Assert.Equal(SpatialAntialiasing.Disabled, profile.PostProcessing.Antialiasing);
+        Assert.Equal(AntialiasingMode.Disabled, profile.PostProcessing.Antialiasing);
         Assert.Equal(1024, profile.Shadows.Resolution);
         Assert.Equal(TextureDetailQuality.Half, profile.Textures);
         Assert.Equal(.8f, profile.LodDiameterScale);
@@ -43,10 +46,12 @@ public sealed class GraphicsQualityPolicyTests
         Assert.False(profile.VegetationMotion);
         Assert.Equal(AtmosphereQuality.Distance, profile.Atmosphere);
         Assert.Equal(0, profile.Particles.Capacity);
+        Assert.Equal(AmbientOcclusionQuality.Low, profile.AmbientOcclusion.Quality);
         var exhausted = settings.Resolve(true, false, 1920, 1080, 3, 1);
         Assert.False(exhausted.LinearScene);
         Assert.Equal(1, exhausted.ResolutionScale);
         Assert.False(exhausted.Shadows.Enabled);
+        Assert.False(exhausted.AmbientOcclusion.Enabled);
         Assert.Equal(AtmosphereQuality.Disabled, exhausted.Atmosphere);
         Assert.Equal(GraphicsPostProcessingSettings.Neutral, exhausted.PostProcessing);
         Assert.Equal(settings, exhausted.RequestedSettings);
@@ -60,14 +65,20 @@ public sealed class GraphicsQualityPolicyTests
         var settings = new RenderQualitySettings
         {
             Quality = requested, Shadows = DirectionalShadowQuality.High,
-            Particles = ParticleQuality.High, Antialiasing = SpatialAntialiasing.High, Textures = TextureDetailQuality.Full
+            Particles = ParticleQuality.High, Antialiasing = AntialiasingMode.High, Textures = TextureDetailQuality.Full,
+            AmbientOcclusion = AmbientOcclusionQuality.High
         };
         var software = settings.Resolve(true, true, 320, 240, 3);
         Assert.Equal(RenderQuality.Low, software.Active);
         Assert.Equal(1024, software.Shadows.Resolution);
         Assert.Equal(512, software.Particles.Capacity);
         Assert.Equal(TextureDetailQuality.Quarter, software.Textures);
-        Assert.Equal(SpatialAntialiasing.Disabled, software.PostProcessing.Antialiasing);
+        Assert.Equal(AntialiasingMode.Disabled, software.PostProcessing.Antialiasing);
+        RenderQualitySettings temporal = settings with { Antialiasing = AntialiasingMode.Temporal, Quality = RenderQuality.Ultra };
+        Assert.True(temporal.Resolve(true, false, 1920, 1080, 3).PostProcessing.Temporal);
+        Assert.False(temporal.Resolve(true, true, 1920, 1080, 3).PostProcessing.Temporal);
+        Assert.False(software.AmbientOcclusion.Enabled);
+        Assert.False(settings.Resolve(true, false, 320, 240, 3, occlusionSupported: false).AmbientOcclusion.Enabled);
         Assert.Contains("Software", software.FallbackReason);
         Assert.Equal(settings, software.RequestedSettings);
         var unsupported = settings.Resolve(true, false, 320, 240, 3, particlesSupported: false);

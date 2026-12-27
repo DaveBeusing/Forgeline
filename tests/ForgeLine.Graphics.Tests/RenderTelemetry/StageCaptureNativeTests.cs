@@ -63,7 +63,7 @@ public sealed class StageCaptureNativeTests
         void Record(IGraphicsCommandContext context)
         {
             recordedSlot = context.FrameIndex;
-            context.BeginDirectionalShadowPass(new(Matrix4x4.Identity, Vector3.Zero, 1, 1));
+            context.BeginDirectionalShadowPass(new GraphicsDirectionalShadowFrame(Matrix4x4.Identity, Vector3.Zero, 1, 1));
             context.EndDirectionalShadowPass();
             context.SetPipeline(world); context.SetVertexConstants([.25f]); context.Draw(3);
             context.BeginPass(GraphicsFramePass.Overlay);
@@ -151,7 +151,7 @@ public sealed class StageCaptureNativeTests
             Assert.ThrowsAny<Exception>(() => device.CaptureFrameDiagnostics(GraphicsColor.ForgeLineClear, context =>
             {
                 entered = true; escaped = context;
-                context.BeginDirectionalShadowPass(new(Matrix4x4.Identity, Vector3.Zero, 1, 1)); context.EndDirectionalShadowPass();
+                context.BeginDirectionalShadowPass(new GraphicsDirectionalShadowFrame(Matrix4x4.Identity, Vector3.Zero, 1, 1)); context.EndDirectionalShadowPass();
                 context.BeginPass(GraphicsFramePass.Overlay);
                 if (!present) throw new InvalidOperationException("Controlled partial stage recording failure.");
             }));

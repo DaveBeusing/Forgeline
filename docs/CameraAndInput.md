@@ -254,7 +254,7 @@ Following reads only the displayed snapshot. It sends no command, and a new sess
 - **Target**: from half the maximum distance on, the allowed area shrinks toward the map centre. At the maximum distance the view is always centred, so panning, Home and minimap clicks do not move it there.
 - **Depth**: the near plane moves out by 0.05 m per metre of camera distance, and by 0.1 m per metre above 1,000 m. The far plane lies at 40,000 m and moves out only where the map needs it. Depth [runs backwards](adr/ReversedDepth.md), so a road stays apart from the ground 3 cm below it at every distance. Reference pictures use the same share, so they show no flicker that a match does not have.
 - **Terrain**: maps of up to 16 x 16 chunks stay completely in GPU memory (about 57 KiB per chunk), so zooming out never waits for terrain.
-- **Detail that is too small to read** fades out. Vegetation and scattered rocks shrink away one after another from 1,200 m to 3,000 m, and shadows fade from 1,200 m to 2,400 m, because the shadow map covers only a small part of the overview. Haze keeps the strength it has at 1,200 m.
+- **Detail that is too small to read** fades out. Vegetation and scattered rocks shrink away one after another from 1,200 m to 3,000 m, and shadows fade from 1,200 m to 2,400 m. Haze keeps the strength it has at 1,200 m.
 
 With zoom to cursor, the pointed ground is exact at the end of each zoom motion. While the pitch changes as well, it can drift slightly during the motion.
 

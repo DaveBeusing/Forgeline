@@ -110,7 +110,7 @@ def aa_values(source: bytes) -> dict[str, str | None]:
     values: dict[str, str | None] = {"runtime": None, "disabled": "0.0"}
     for label in ("Low", "High"):
         matches = re.findall(
-            r"SpatialAntialiasing\." + label + r"\s*=>\s*([0-9]*\.[0-9]+|[0-9]+)f?\b",
+            r"(?:SpatialAntialiasing|AntialiasingMode)\." + label + r"\s*=>\s*([0-9]*\.[0-9]+|[0-9]+)f?\b",
             text,
         )
         if len(matches) != 1:

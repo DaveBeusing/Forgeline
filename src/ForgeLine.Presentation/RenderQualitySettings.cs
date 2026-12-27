@@ -11,12 +11,15 @@ public readonly record struct RenderQualitySettings
     public RenderQuality Quality { get; init; } = RenderQuality.Medium;
     public GraphicsPostProcessingSettings ColorGrade { get; init; } = GraphicsPostProcessingSettings.Neutral;
     public float? ResolutionScale { get; init; }
-    public SpatialAntialiasing? Antialiasing { get; init; }
+    public AntialiasingMode? Antialiasing { get; init; }
     public DirectionalShadowQuality? Shadows { get; init; }
+    public AmbientOcclusionQuality? AmbientOcclusion { get; init; }
     public TextureDetailQuality? Textures { get; init; }
     public RenderQuality? ObjectDetail { get; init; }
     public bool? SurfaceDetail { get; init; }
     public bool? VegetationMotion { get; init; }
+    public GroundCoverDensity? GroundCover { get; init; }
+    public bool? UnitBrightening { get; init; }
     public AtmosphereQuality? Atmosphere { get; init; }
     public ParticleQuality? Particles { get; init; }
     public bool? LocalLights { get; init; }
@@ -33,15 +36,17 @@ public readonly record struct RenderQualitySettings
             throw new ArgumentOutOfRangeException(nameof(ResolutionScale));
         if (Antialiasing is { } aa) Require(aa, nameof(Antialiasing));
         if (Shadows is { } shadow) Require(shadow, nameof(Shadows));
+        if (AmbientOcclusion is { } occlusion) Require(occlusion, nameof(AmbientOcclusion));
         if (Textures is { } texture) Require(texture, nameof(Textures));
         if (ObjectDetail is { } detail) Require(detail, nameof(ObjectDetail));
         if (Atmosphere is { } atmosphere) Require(atmosphere, nameof(Atmosphere));
         if (Particles is { } particles) Require(particles, nameof(Particles));
+        if (GroundCover is { } cover) Require(cover, nameof(GroundCover));
     }
 
     public RenderQualityProfile Resolve(bool supported, bool software, int width, int height, int buffers,
         ulong? availableBytes = null, bool particlesSupported = true,
-        bool shadowsSupported = true, bool atmosphereSupported = true)
+        bool shadowsSupported = true, bool atmosphereSupported = true, bool occlusionSupported = true)
     {
         Validate();
         if (width <= 0 || height <= 0 || buffers is < 2 or > 4) throw new ArgumentOutOfRangeException(nameof(width));
@@ -65,7 +70,9 @@ public readonly record struct RenderQualitySettings
             ulong textureAllowance = (64UL * 1024 * 1024) >> (2 * (int)profile.Textures);
             return checked((ulong)w * (ulong)h * (8 + 4) +
                 (profile.ResolutionScale < 1 ? (ulong)width * (ulong)height * 4 : 0) + textureAllowance +
-                (ulong)profile.Shadows.PayloadBytes + (ulong)profile.Shadows.ConstantUploadPayloadBytes(buffers) +
+                (profile.AmbientOcclusion.Enabled ? (ulong)w * (ulong)h * 2 : 0) +
+                // Motion, and the smoothed picture of this frame and of the one before.
+                (profile.PostProcessing.Temporal ? (ulong)w * (ulong)h * (4 + 2 * 8) : 0) + (ulong)profile.Shadows.PayloadBytes + (ulong)profile.Shadows.ConstantUploadPayloadBytes(buffers) +
                 (ulong)profile.Particles.Capacity * 64 * (ulong)buffers + 12);
         }
 
@@ -85,11 +92,19 @@ public readonly record struct RenderQualitySettings
                 detail = (RenderQuality)Math.Min((int)detail, (int)selected);
             }
             var atmosphere = input.Atmosphere ?? (selected == RenderQuality.Low ? AtmosphereQuality.Disabled : AtmosphereQuality.Height);
-            var aa = input.Antialiasing ?? (selected == RenderQuality.Low ? SpatialAntialiasing.Disabled :
-                selected >= RenderQuality.High ? SpatialAntialiasing.High : SpatialAntialiasing.Low);
+            var aa = input.Antialiasing ?? (selected == RenderQuality.Low ? AntialiasingMode.Disabled :
+                selected >= RenderQuality.High ? AntialiasingMode.High : AntialiasingMode.Low);
+            var occlusion = input.AmbientOcclusion ?? (AmbientOcclusionQuality)tier;
+            if (limited) occlusion = (AmbientOcclusionQuality)Math.Min((int)occlusion, tier);
+            var cover = input.GroundCover ?? (GroundCoverDensity)(tier + 1);
+            // Software rendering only grows it when asked: thousands of blades would take most of the frame.
+            if (software) cover = input.GroundCover ?? GroundCoverDensity.Off;
+            else if (limited) cover = (GroundCoverDensity)Math.Min((int)cover, tier + 1);
+            if (software || !linear || !occlusionSupported) occlusion = AmbientOcclusionQuality.Disabled;
+            // A capped preset falls back to the best mode that works on a single picture.
             if (limited)
             {
-                aa = (SpatialAntialiasing)Math.Min((int)aa, selected == RenderQuality.Low ? 0 : selected == RenderQuality.Medium ? 1 : 2);
+                aa = (AntialiasingMode)Math.Min((int)aa, selected == RenderQuality.Low ? 0 : selected == RenderQuality.Medium ? 1 : 2);
                 if (software) atmosphere = AtmosphereQuality.Disabled;
             }
             if (!shadowsSupported && shadow != DirectionalShadowQuality.Disabled)
@@ -115,9 +130,12 @@ public readonly record struct RenderQualitySettings
             {
                 LocalLights = new(linear && (input.LocalLights ?? true) && shadow != DirectionalShadowQuality.Disabled
                     ? selected switch { RenderQuality.Low => 0, RenderQuality.Medium => 48, RenderQuality.High => 96, _ => GraphicsLocalLightSettings.MaximumLights } : 0),
+                AmbientOcclusion = new(occlusion),
                 ResolutionScale = linear ? input.ResolutionScale ?? 1 : 1,
                 Textures = linear ? textures : TextureDetailQuality.Quarter,
                 VegetationMotion = !limited || selected != RenderQuality.Low ? input.VegetationMotion ?? selected != RenderQuality.Low : false,
+                GroundCover = new(cover),
+                UnitBrightening = input.UnitBrightening ?? true,
                 RequestedSettings = input,
                 Environment = limited && selected == RenderQuality.Low ? input.Environment with { CloudCover = 0, Wetness = 0 } : input.Environment,
                 Vegetation = input.Vegetation, TerrainResidency = input.TerrainResidency
@@ -139,9 +157,12 @@ public readonly record struct RenderQualityProfile(RenderQuality Requested, Rend
     TerrainSurfaceDetailSettings TerrainDetail, float LodDiameterScale, GraphicsPostProcessingSettings PostProcessing, string? FallbackReason)
 {
     public GraphicsLocalLightSettings LocalLights { get; init; }
+    public GraphicsAmbientOcclusionSettings AmbientOcclusion { get; init; }
     public float ResolutionScale { get; init; } = 1;
     public TextureDetailQuality Textures { get; init; } = TextureDetailQuality.Full;
     public bool VegetationMotion { get; init; } = true;
+    public GroundCoverSettings GroundCover { get; init; }
+    public bool UnitBrightening { get; init; } = true;
     public RenderQualitySettings RequestedSettings { get; init; }
     public WorldEnvironmentSettings Environment { get; init; } = new();
     public VegetationRenderSettings Vegetation { get; init; } = new();

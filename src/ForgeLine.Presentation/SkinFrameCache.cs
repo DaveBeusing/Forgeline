@@ -45,11 +45,12 @@ internal sealed class SkinFrameCache(IGraphicsDevice graphics) : IDisposable
     public int ReusedPoses { get; private set; }
     public int ReusedUploads { get; private set; }
     public long ResidentBytes => _frames.Values.Sum(slot => slot.Bytes);
-    public void Begin(int frameIndex, bool shadow)
+    /// <summary>Starts a pass. Later shadow views of the same frame continue with the poses of the first one.</summary>
+    public void Begin(int frameIndex, bool shadow, bool laterView = false)
     {
         if ((uint)frameIndex >= MaximumFrameSlots) throw new ArgumentOutOfRangeException(nameof(frameIndex));
         if (!_frames.TryGetValue(frameIndex, out var slot)) { slot = new(); _frames.Add(frameIndex, slot); }
-        if (shadow || !_afterShadow || _lastIndex != frameIndex)
+        if (shadow && !laterView || !_afterShadow || _lastIndex != frameIndex)
         {
             slot.Lookup.Clear(); slot.Used = 0; EvaluatedPoses = 0; StaticFallbacks = 0; ApproximatedPoses = 0;
             DeformationEvaluations = ReusedPoses = ReusedUploads = 0;

@@ -12,15 +12,18 @@ internal static class ClientGraphicsOverrides
         var settings = saved with
         {
             Quality = EnumValue<RenderQuality>("FORGELINE_RENDER_QUALITY") ?? saved.Quality,
-            Antialiasing = EnumValue<SpatialAntialiasing>("FORGELINE_ANTIALIASING") ?? saved.Antialiasing,
+            Antialiasing = EnumValue<AntialiasingMode>("FORGELINE_ANTIALIASING") ?? saved.Antialiasing,
             Shadows = EnumValue<DirectionalShadowQuality>("FORGELINE_SHADOW_QUALITY") ?? saved.Shadows,
+            AmbientOcclusion = EnumValue<AmbientOcclusionQuality>("FORGELINE_AMBIENT_OCCLUSION") ?? saved.AmbientOcclusion,
             Textures = EnumValue<TextureDetailQuality>("FORGELINE_TEXTURE_QUALITY") ?? saved.Textures,
             ObjectDetail = EnumValue<RenderQuality>("FORGELINE_OBJECT_DETAIL") ?? saved.ObjectDetail,
             Atmosphere = EnumValue<AtmosphereQuality>("FORGELINE_ATMOSPHERE_QUALITY") ?? saved.Atmosphere,
             Particles = EnumValue<ParticleQuality>("FORGELINE_PARTICLE_QUALITY") ?? saved.Particles,
             LocalLights = BooleanValue("FORGELINE_LOCAL_LIGHTS") ?? saved.LocalLights,
             SurfaceDetail = BooleanValue("FORGELINE_SURFACE_DETAIL") ?? saved.SurfaceDetail,
-            VegetationMotion = BooleanValue("FORGELINE_VEGETATION_MOTION") ?? saved.VegetationMotion
+            VegetationMotion = BooleanValue("FORGELINE_VEGETATION_MOTION") ?? saved.VegetationMotion,
+            GroundCover = EnumValue<GroundCoverDensity>("FORGELINE_GROUND_COVER") ?? saved.GroundCover,
+            UnitBrightening = BooleanValue("FORGELINE_UNIT_BRIGHTENING") ?? saved.UnitBrightening
         };
         string? scale = read("FORGELINE_RENDER_SCALE");
         if (!string.IsNullOrEmpty(scale))

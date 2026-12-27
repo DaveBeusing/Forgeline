@@ -7,6 +7,9 @@ public interface IGraphicsPipelineFactory
     GraphicsAtmosphereSettings Atmosphere => GraphicsAtmosphereSettings.Default;
     GraphicsDirectionalShadowSettings DirectionalShadows => default;
     GraphicsLocalLightSettings LocalLights => default;
+    GraphicsAmbientOcclusionSettings AmbientOcclusion => default;
+    /// <summary>True if renderers have to write the motion of their objects.</summary>
+    bool TemporalAntialiasing => false;
 
     IGraphicsPipeline CreateGraphicsPipeline(GraphicsPipelineDescription description);
 

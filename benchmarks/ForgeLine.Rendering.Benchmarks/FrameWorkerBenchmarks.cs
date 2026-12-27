@@ -17,7 +17,7 @@ public class FrameWorkerBenchmarks : IDisposable
     private SimpleInstanceRenderer _renderer = null!;
     private RenderWorld _world = null!;
     private RtsCamera _camera = null!;
-    private GraphicsDirectionalShadowFrame _shadow;
+    private GraphicsShadowCascades _shadow;
     private readonly PresentationBenchmarks.NullGraphicsCommandContext _context = new();
     private int _frame;
 
@@ -45,7 +45,7 @@ public class FrameWorkerBenchmarks : IDisposable
     {
         float alpha = (_frame++ & 7) / 8f;
         _renderer.Prepare(_camera, _world, new(_context.Width, _context.Height, alpha, _shadow, MaximumCasters, alpha));
-        _renderer.RenderShadow(_context, _camera, _world, alpha, _shadow, MaximumCasters, MaximumShadowDraws, alpha);
+        for (int i = 0; i < _shadow.Count; i++) _renderer.RenderShadow(_context, _camera, _world, alpha, _shadow[i], MaximumCasters, MaximumShadowDraws, alpha);
         _renderer.Render(_context, _camera, _world, alpha, alpha);
         _renderer.Submit();
         _renderer.Retire();

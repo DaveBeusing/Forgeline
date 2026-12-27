@@ -10,6 +10,7 @@ namespace ForgeLine.Presentation;
 public sealed partial class SimpleInstanceRenderer
 {
     private readonly Dictionary<int, FrameInstanceBuffer> _frameInstanceBuffers = [];
+    // Every shadow view of a frame keeps its own instances until the frame has been drawn.
     private readonly Dictionary<int, FrameInstanceBuffer> _shadowFrameInstanceBuffers = [];
 
     private SelectionInput DescribeSelection(RtsCamera camera, RenderWorld world, int width, int height, float alpha,
@@ -22,16 +23,17 @@ public sealed partial class SimpleInstanceRenderer
     }
 
     private void RecordView(IGraphicsCommandContext context, RtsCamera camera, RenderWorld world, float alpha,
-        Matrix4x4? shadowProjection, int maximumCasters, int maximumDraws, double? presentationSeconds, ParticleVfxRenderer? particles)
+        GraphicsDirectionalShadowFrame? shadowView, int maximumCasters, int maximumDraws, double? presentationSeconds, ParticleVfxRenderer? particles)
     {
         ThrowIfDisposed();
         ArgumentNullException.ThrowIfNull(camera);
         ArgumentNullException.ThrowIfNull(world);
-        bool shadow = shadowProjection.HasValue;
+        bool shadow = shadowView.HasValue;
+        int cascade = shadowView?.Cascade ?? 0;
         if (_decorationPass) DecorationUploadMilliseconds = 0;
         bool highlighting = HighlightsRecorded(shadow);
-        int view = ResolveView(DescribeSelection(camera, world, context.Width, context.Height, alpha, presentationSeconds, particles), shadowProjection);
-        BuildBatches(view, context.FrameIndex, highlighting, context.Width, context.Height);
+        int view = ResolveView(DescribeSelection(camera, world, context.Width, context.Height, alpha, presentationSeconds, particles), shadowView?.ViewProjection);
+        BuildBatches(view, context.FrameIndex, cascade, highlighting, context.Width, context.Height);
 
         SelectionCounts selected = _views[view].Counts;
         ResourceDiagnostics = selected.Resources;
@@ -52,7 +54,8 @@ public sealed partial class SimpleInstanceRenderer
         if (submittedInstances == 0) { LastDiagnostics = diagnostics; return; }
 
         long uploadStarted = _decorationPass ? Stopwatch.GetTimestamp() : 0;
-        IGraphicsBuffer instanceBuffer = GetFrameInstanceBuffer(context.FrameIndex, submittedInstances, shadow);
+        IGraphicsBuffer instanceBuffer = GetFrameInstanceBuffer(
+            shadow ? context.FrameIndex * GraphicsShadowCascades.MaximumCount + cascade : context.FrameIndex, submittedInstances, shadow);
         WriteInstances(instanceBuffer, submittedInstances, view, highlighting);
         if (_decorationPass) DecorationUploadMilliseconds = Stopwatch.GetElapsedTime(uploadStarted).TotalMilliseconds;
 
@@ -191,23 +194,23 @@ public sealed partial class SimpleInstanceRenderer
     }
 
     private IGraphicsBuffer GetFrameInstanceBuffer(
-        int frameIndex,
+        int slot,
         int requiredInstances, bool shadow = false)
     {
         Dictionary<int, FrameInstanceBuffer> frameBuffers = shadow ? _shadowFrameInstanceBuffers : _frameInstanceBuffers;
         ArgumentOutOfRangeException.ThrowIfNegative(
-            frameIndex);
+            slot);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(
             requiredInstances);
 
         if (!frameBuffers.TryGetValue(
-                frameIndex,
+                slot,
                 out FrameInstanceBuffer? frameBuffer))
         {
             frameBuffer =
                 new FrameInstanceBuffer();
             frameBuffers.Add(
-                frameIndex,
+                slot,
                 frameBuffer);
         }
 

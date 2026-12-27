@@ -34,7 +34,7 @@ public sealed class ScenePassPerformanceQualificationTests
             string? aa = Environment.GetEnvironmentVariable("FORGELINE_POST_QUALIFICATION_AA");
             if (enabled && !string.IsNullOrWhiteSpace(aa))
             {
-                if (!Enum.TryParse(aa, true, out SpatialAntialiasing antialiasing) || !Enum.IsDefined(antialiasing))
+                if (!Enum.TryParse(aa, true, out AntialiasingMode antialiasing) || !Enum.IsDefined(antialiasing))
                     throw new ArgumentException("FORGELINE_POST_QUALIFICATION_AA must be Disabled, Low or High.");
                 graphics.ConfigurePostProcessing(new() { Antialiasing=antialiasing });
             }

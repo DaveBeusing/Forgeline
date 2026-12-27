@@ -26,13 +26,13 @@ public sealed partial class SimpleInstanceRenderer
     private int _gatherView;
     private bool _gatherForeground;
 
-    private void BuildBatches(int view, int frameIndex, bool highlighting, int width, int height)
+    private void BuildBatches(int view, int frameIndex, int cascade, bool highlighting, int width, int height)
     {
         long started = Stopwatch.GetTimestamp();
         ResetBatches();
         bool main = _views[view].IsMain;
         if (main) RetainLods();
-        _skinFrames?.Begin(frameIndex, !main);
+        _skinFrames?.Begin(frameIndex, !main, cascade > 0);
         Span<PartGroup> groups = CollectionsMarshal.AsSpan(_partGroups);
         foreach (ref PartGroup group in groups) group.Batch = group.ForegroundBatch = null;
         // Whole groups of a block go into a batch without looking at their parts.
@@ -48,14 +48,14 @@ public sealed partial class SimpleInstanceRenderer
                 if (foreground.Count > 0) BatchOf(ref group, highlighting, Order(i, foreground.First)).Planned += foreground.Count;
             }
         }
-        for (int i = 0; i < _activeBlocks; i++) AddSpecialParts(i, view, groups, frameIndex, main, highlighting, width, height);
+        for (int i = 0; i < _activeBlocks; i++) AddSpecialParts(i, view, groups, frameIndex, cascade, main, highlighting, width, height);
         SortBatches();
         double milliseconds = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
         _selectionMilliseconds += milliseconds;
         if (_decorationPass) DecorationCullingMilliseconds += milliseconds;
     }
 
-    private void AddSpecialParts(int blockIndex, int view, Span<PartGroup> groups, int frameIndex, bool main, bool highlighting, int width, int height)
+    private void AddSpecialParts(int blockIndex, int view, Span<PartGroup> groups, int frameIndex, int cascade, bool main, bool highlighting, int width, int height)
     {
         SelectionBlock block = _blocks[blockIndex];
         if (block.Special.Count == 0) return;
@@ -74,7 +74,7 @@ public sealed partial class SimpleInstanceRenderer
             {
                 bool foreground = highlighting && part.Foreground && group.Key.Kind == InstanceBatchKind.World;
                 InstanceBatch batch;
-                if (PosedBatch(group, part, frameIndex, main, foreground, order) is { } posed)
+                if (PosedBatch(group, part, frameIndex, cascade, main, foreground, order) is { } posed)
                 {
                     batch = posed; mesh = posed.RuntimeMesh; partIndex = posed.Key.PartIndex;
                 }
@@ -125,9 +125,9 @@ public sealed partial class SimpleInstanceRenderer
     }
 
     // Returns null if the soldiers keep their unposed mesh. They then share the draw call of all other copies.
-    private InstanceBatch? PosedBatch(in PartGroup group, in SelectedPart part, int frameIndex, bool main, bool foreground, long order)
+    private InstanceBatch? PosedBatch(in PartGroup group, in SelectedPart part, int frameIndex, int cascade, bool main, bool foreground, long order)
     {
-        if (_skinFrames is null) { _skinFrames = new SkinFrameCache(_graphics); _skinFrames.Begin(frameIndex, !main); }
+        if (_skinFrames is null) { _skinFrames = new SkinFrameCache(_graphics); _skinFrames.Begin(frameIndex, !main, cascade > 0); }
         RuntimeMeshBuffers mesh = _skinFrames.Resolve(group.Key.RuntimeMeshId, group.Mesh,
             _preparedRoots.Get(_selectionInput.World, part.Root).Instance.MechanicalPose.Infantry, part.SkinDetail, out int variant);
         if (variant < 0) return null;
@@ -140,9 +140,11 @@ public sealed partial class SimpleInstanceRenderer
     private void SelectShadowBudget(PresentationSnapshot snapshot, int view, int maximumCasters, int maximumDraws)
     {
         ListPlannedParts(view);
+        if (_activeBatchCount > maximumDraws) OrderBatchesBySize();
         using var budget = new ShadowRootBudget(snapshot);
         for (int batchIndex = 0; batchIndex < _activeBatchCount; batchIndex++)
-            foreach (PartAddress part in _batches[batchIndex].Parts.Items) budget.IncludePart(part.Root, batchIndex < maximumDraws);
+            foreach (PartAddress part in _batches[batchIndex].Parts.Items)
+                budget.IncludePart(part.Root, batchIndex < maximumDraws, PartAt(part).Diameter);
         int drawnRoots = budget.Select(maximumCasters);
         for (int batchIndex = 0; drawnRoots != _views[view].Counts.BatchedRoots && batchIndex < _activeBatchCount; batchIndex++)
         {
@@ -152,6 +154,22 @@ public sealed partial class SimpleInstanceRenderer
             batch.Parts.Truncate(write);
         }
         WorkMetrics = WorkMetrics with { DrawnRoots = drawnRoots };
+    }
+
+    private ref readonly SelectedPart PartAt(in PartAddress part) => ref _blocks[part.Block].Parts.Items[part.Index];
+
+    // If there are too many draw calls, the ones with the largest object come first.
+    private void OrderBatchesBySize()
+    {
+        Span<InstanceBatch> batches = CollectionsMarshal.AsSpan(_batches)[.._activeBatchCount];
+        for (int index = 0; index < batches.Length; index++)
+        {
+            InstanceBatch batch = batches[index];
+            batch.Sequence = index; batch.LargestDiameter = 0;
+            foreach (PartAddress part in batch.Parts.Items) batch.LargestDiameter = Math.Max(batch.LargestDiameter, PartAt(part).Diameter);
+        }
+        batches.Sort(static (left, right) =>
+            right.LargestDiameter.CompareTo(left.LargestDiameter) is not 0 and int size ? size : left.Sequence.CompareTo(right.Sequence));
     }
 
     private void ListPlannedParts(int view)
@@ -303,7 +321,8 @@ public sealed partial class SimpleInstanceRenderer
         internal InstanceBatchKey Key;
         internal RuntimeMeshBuffers RuntimeMesh;
         internal RuntimeMaterialResources RuntimeMaterial;
-        internal int InstanceOffset, NextTarget, Sequence;
+        internal int InstanceOffset, NextTarget, Sequence, MotionCount;
+        internal float LargestDiameter;
         /// <summary>Block and position of the first part.</summary>
         internal long Order;
         /// <summary>Parts that the blocks write by themselves.</summary>

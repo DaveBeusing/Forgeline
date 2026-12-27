@@ -59,6 +59,34 @@ public sealed class GraphicsFramePlanTests
     }
 
     [Theory]
+    [InlineData(1920, 1080, 1f, 8_294_400, 33_177_600)]
+    [InlineData(1920, 1080, .5f, 2_073_600, 8_294_400)]
+    public void MotionAndHistoryScaleWithTheWorldResolution(int width, int height, float scale, long motion, long history)
+    {
+        var plain = new GraphicsFramePlan(width, height, 3, linearScene: true, resolutionScale: scale);
+        var plan = new GraphicsFramePlan(width, height, 3, linearScene: true, resolutionScale: scale, temporal: true);
+        Assert.True(plan.DepthShaderReadable);
+        Assert.Equal((motion, history), (plan.Motion!.Value.PayloadBytes, plan.History!.Value.PayloadBytes));
+        // The older pictures outlive a frame, so they cannot share memory with its other targets.
+        Assert.Equal(plain.TransientPayloadBytes + motion, plan.TransientPayloadBytes);
+        Assert.Throws<ArgumentException>(() => new GraphicsFramePlan(width, height, 3, temporal: true));
+    }
+
+    [Theory]
+    [InlineData(1920, 1080, 1f, 4_147_200)]
+    [InlineData(1920, 1080, .5f, 1_036_800)]
+    [InlineData(641, 481, 1f, 617_765)]
+    public void OcclusionScalesWithTheWorldResolution(int width, int height, float scale, long bytes)
+    {
+        var plan = new GraphicsFramePlan(width, height, 3, linearScene: true, resolutionScale: scale, ambientOcclusion: true);
+        Assert.True(plan.DepthShaderReadable);
+        Assert.Equal((plan.Depth.Width, plan.Depth.Height), (plan.Occlusion!.Value.Width, plan.Occlusion.Value.Height));
+        Assert.Equal((plan.Depth.Width + 1) / 2, plan.OcclusionSearch!.Value.Width);
+        Assert.Equal(bytes, plan.Occlusion.Value.PayloadBytes + plan.OcclusionSearch.Value.PayloadBytes);
+        Assert.Throws<ArgumentException>(() => new GraphicsFramePlan(width, height, 3, ambientOcclusion: true));
+    }
+
+    [Theory]
     [InlineData(0.0f)]
     [InlineData(-1.0f)]
     [InlineData(float.NaN)]

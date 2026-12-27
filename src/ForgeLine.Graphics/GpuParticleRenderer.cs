@@ -55,6 +55,7 @@ public sealed class GpuParticleRenderer : IDisposable
             GraphicsShaderStage.Pixel, "PSMain", "ParticlePixel.hlsl"))
     {
         VertexRootConstantCount = 32, CullMode = GraphicsCullMode.None, AlphaBlendEnabled = true, SceneDepthReceiver = true,
+        FadesSurfaceAlpha = graphics.AmbientOcclusion.Enabled && !graphics.TemporalAntialiasing,
         TargetFormat = graphics.SceneOutput.Enabled ? GraphicsFrameTargetFormat.Rgba16Float : GraphicsFrameTargetFormat.Rgba8Unorm,
         VertexElements = [new("TEXCOORD",0,GraphicsVertexElementFormat.Float4,0,0,GraphicsVertexInputRate.PerInstance,1),
             new("TEXCOORD",1,GraphicsVertexElementFormat.Float4,16,0,GraphicsVertexInputRate.PerInstance,1),

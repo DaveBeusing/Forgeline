@@ -30,6 +30,7 @@ public sealed class ParallelSelectionTests
     {
         List<string> expected = Draw(1, assets, highlights, mapped: false, out _);
         Assert.Contains(expected, line => line.StartsWith("draw", StringComparison.Ordinal));
+        Assert.Contains(expected, line => line.StartsWith("motion", StringComparison.Ordinal) && line != "motion 0");
         foreach (int size in new[] { 1, 4, 8, 24 })
         {
             Assert.Equal(expected, Draw(size, assets, highlights, mapped: true, out int mappedWrites));
@@ -66,7 +67,7 @@ public sealed class ParallelSelectionTests
         var buffer = new PresentationSnapshotBuffer();
         Publish(buffer, world, 1);
         Publish(buffer, world, 2);
-        GraphicsDirectionalShadowFrame shadow = Shadow(camera, graphics);
+        GraphicsShadowCascades shadow = Shadow(camera, graphics);
         var context = new FakeGraphicsCommandContext();
         for (int i = 0; i < 48; i++) Frame(i);
         long before = GC.GetTotalAllocatedBytes(precise: true);
@@ -78,8 +79,9 @@ public sealed class ParallelSelectionTests
         {
             float alpha = index % 8 / 8f;
             renderer.Prepare(camera, world, new(1600, 900, alpha, shadow, 2000, alpha));
-            renderer.RenderShadow(context, camera, world, alpha, shadow, 2000, 100000, alpha);
+            for (int i = 0; i < shadow.Count; i++) renderer.RenderShadow(context, camera, world, alpha, shadow[i], 2000, 100000, alpha);
             renderer.Render(context, camera, world, alpha, alpha);
+            renderer.RenderMotion(context, new(Matrix4x4.Identity, Matrix4x4.Identity));
             renderer.Submit();
             renderer.Retire();
         }
@@ -97,10 +99,10 @@ public sealed class ParallelSelectionTests
         PresentationSnapshot snapshot = CreateWorld(Enumerable.Range(0, roots).Select(i => Root(i * 7, Vector3.Zero)).ToArray()).CurrentSnapshot!;
         using var budget = new ShadowRootBudget(snapshot);
         for (int i = 0; i < roots; i++)
-            for (int part = 0; part < i % 4; part++) budget.IncludePart(i, i % 11 != 0);
+            for (int part = 0; part < i % 4; part++) budget.IncludePart(i, i % 11 != 0, Diameter(i));
         int expected = 0, left = parts;
         var chosen = new HashSet<int>();
-        foreach (int root in Enumerable.Range(0, roots).OrderBy(i => Priority((uint)i * 7 + 1)).ThenBy(i => i))
+        foreach (int root in Enumerable.Range(0, roots).OrderByDescending(Diameter).ThenBy(i => Priority((uint)i * 7 + 1)).ThenBy(i => i))
         {
             if (root % 4 == 0 || root % 11 == 0 || root % 4 > left) continue;
             left -= root % 4; expected++; chosen.Add(root);
@@ -111,8 +113,11 @@ public sealed class ParallelSelectionTests
         static uint Priority(uint index)
         {
             uint identity = index * 16777619u ^ 1;
-            identity ^= identity >> 16; identity *= 0x7feb352d; identity ^= identity >> 15; identity *= 0x846ca68b; return identity ^ identity >> 16;
+            identity ^= identity >> 16; identity *= 0x7feb352d; identity ^= identity >> 15; identity *= 0x846ca68b; return (identity ^ identity >> 16) >> 16;
         }
+
+        // Powers of two, because close sizes count as equal.
+        static float Diameter(int root) => root % 5 == 0 ? 0 : MathF.Pow(2, root % 13 - 3);
     }
 
     [Theory]
@@ -145,17 +150,19 @@ public sealed class ParallelSelectionTests
                 float alpha = frame % 4 / 4f;
                 double seconds = (tick + alpha) * .05;
                 camera.ApplyState(camera.CaptureState() with { Distance = distance });
-                GraphicsDirectionalShadowFrame shadow = Shadow(camera, graphics);
+                GraphicsShadowCascades shadow = Shadow(camera, graphics);
                 int budget = frame % 2 == 0 ? 100000 : 500;
                 if (highlights)
                     renderer.ConfigureHighlights(new(Player, Selected: [new(1, 1), new(2049, 1), new(4097, 1)]), new TacticalDisplaySettings(), 1);
                 renderer.Prepare(camera, world, new(1600, 900, alpha, shadow, budget, seconds));
-                foreach (bool shadowPass in new[] { true, false })
+                for (int pass = 0; pass <= shadow.Count + 1; pass++)
                 {
+                    bool shadowPass = pass < shadow.Count;
                     var context = new FakeGraphicsCommandContext { CaptureDraws = true, FrameIndex = frame % 3 };
-                    if (shadowPass) renderer.RenderShadow(context, camera, world, alpha, shadow, budget, 100000, seconds);
-                    else renderer.Render(context, camera, world, alpha, seconds);
-                    trace.Add($"pass {shadowPass} {context.IndexedDrawCalls} {context.TotalInstances}");
+                    if (shadowPass) renderer.RenderShadow(context, camera, world, alpha, shadow[pass], budget, 100000, seconds);
+                    else if (pass == shadow.Count) renderer.Render(context, camera, world, alpha, seconds);
+                    else renderer.RenderMotion(context, new(Matrix4x4.Identity, Matrix4x4.Identity));
+                    trace.Add($"pass {pass} {context.IndexedDrawCalls} {context.TotalInstances}");
                     foreach (DrawRecord draw in context.Draws)
                     {
                         string bound = string.Join(',', draw.Textures.OrderBy(pair => pair.Key).Select(pair =>
@@ -167,6 +174,7 @@ public sealed class ParallelSelectionTests
                             ((FakeGraphicsBuffer)draw.Instances).LastUpload.AsSpan(draw.InstanceOffset, draw.InstanceCount * draw.InstanceStride))));
                     }
                 }
+                trace.Add($"motion {renderer.MotionInstances}");
                 trace.Add($"{renderer.LastDiagnostics}");
                 trace.Add($"{renderer.LastShadowDiagnostics}");
                 trace.Add($"{renderer.WorkMetrics}");
@@ -180,12 +188,12 @@ public sealed class ParallelSelectionTests
     }
 
     private static FakeGraphicsDevice Device(bool mapped, bool capture = true) =>
-        new() { CaptureUploads = capture, MapsUploads = mapped, DirectionalShadows = new(DirectionalShadowQuality.Medium) };
+        new() { CaptureUploads = capture, MapsUploads = mapped, TemporalAntialiasing = true, DirectionalShadows = new(DirectionalShadowQuality.Medium) };
 
     private static RtsCamera Camera(float distance) =>
         new(new() { InitialTarget = new(256, 0, 256), InitialDistance = distance, MaximumDistance = 8000 });
 
-    private static GraphicsDirectionalShadowFrame Shadow(RtsCamera camera, FakeGraphicsDevice graphics) =>
+    private static GraphicsShadowCascades Shadow(RtsCamera camera, FakeGraphicsDevice graphics) =>
         DirectionalShadowProjection.Create(camera.CaptureState(), SceneLightingSettings.Default, graphics.DirectionalShadows);
 
     private static void Publish(PresentationSnapshotBuffer buffer, RenderWorld world, int tick)

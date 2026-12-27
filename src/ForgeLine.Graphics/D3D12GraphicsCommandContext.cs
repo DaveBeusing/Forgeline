@@ -61,13 +61,36 @@ internal sealed partial class D3D12GraphicsCommandContext : IGraphicsCommandCont
         _owner.SetAtmosphereView(view);
     }
 
-    public void BeginDirectionalShadowPass(GraphicsDirectionalShadowFrame frame)
+    public void SetTemporalView(GraphicsTemporalView view) { ValidateRecording(); _owner.SetTemporalView(view); }
+    public GraphicsMotionCamera? BeginMotionPass()
     {
         ValidateRecording();
-        _owner.BeginDirectionalShadowPass(frame);
+        GraphicsMotionCamera? camera = _owner.BeginMotionPass();
+        if (camera.HasValue) InvalidatePipelineBindings();
+        return camera;
+    }
+    public void EndMotionPass() { ValidateRecording(); _owner.EndMotionPass(); InvalidatePipelineBindings(); }
+
+    public void SetAmbientOcclusionView(GraphicsAmbientOcclusionView view)
+    {
+        ValidateRecording();
+        _owner.SetAmbientOcclusionView(view);
+    }
+
+    public void BeginDirectionalShadowPass(GraphicsShadowCascades cascades)
+    {
+        ValidateRecording();
+        _owner.BeginDirectionalShadowPass(cascades);
         _owner.TapeOwnerTargets(PostFrameTapeOwnerPostcondition.ShadowTargets);
-        _owner.RecordWorldShadowFrame(frame);
+        _owner.RecordWorldShadowFrame(cascades);
         InvalidatePipelineBindings();
+    }
+
+    public void SelectShadowCascade(int cascade)
+    {
+        ValidateRecording();
+        _owner.SelectShadowCascade(cascade);
+        _owner.TapeShadowCascade(cascade);
     }
 
     public void SetLocalLights(GraphicsLocalLightFrame frame)

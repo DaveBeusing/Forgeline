@@ -226,6 +226,7 @@ public sealed class DevelopmentOverlayRenderer : IDisposable
         Append(ref builder, "OBJECTS ", passes[GraphicsTimingPass.Objects]);
         Append(ref builder, " PARTICLES ", passes[GraphicsTimingPass.Particles]);
         Append(ref builder, " COMPOSITION ", passes[GraphicsTimingPass.Composition]);
+        Append(ref builder, " AO ", passes[GraphicsTimingPass.AmbientOcclusion]);
         Append(ref builder, " UI ", passes[GraphicsTimingPass.Overlay]);
         Append(ref builder, " OTHER ", passes[GraphicsTimingPass.Other]);
 

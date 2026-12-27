@@ -8,6 +8,7 @@ internal static class SubmissionGraphics
         public bool CaptureUploads { get; set; }
         /// <summary>Lets instance data be written into the buffer directly, like upload memory of a real device.</summary>
         public bool MapsUploads { get; set; }
+        public bool TemporalAntialiasing { get; set; }
         public int MappedWrites { get; set; }
         public long CompletedFence { get; set; }
         public bool ValidateFences { get; set; }

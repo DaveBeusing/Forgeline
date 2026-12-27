@@ -17,12 +17,13 @@ internal sealed class ChunkDecorationRenderer(SimpleInstanceRenderer renderer) :
         _residency.Prepare(decorations, snapshot.SessionId, camera, request, settings);
         if (!ReferenceEquals(decorations, _source)) renderer.ResetDecorationBindings();
         renderer.DecorationSource = decorations;
+        renderer.DecorationSettings = settings;
         renderer.Prepare(camera, _residency.World, request with { Alpha = 1, Shadow = _residency.HasShadowCasters ? request.Shadow : null });
         _source = decorations; _session = snapshot.SessionId;
         Diagnostics = _residency.Diagnostics;
     }
     internal void Validate(IGraphicsCommandContext context, RtsCamera camera, RenderWorld source,
-        System.Numerics.Matrix4x4? shadow = null)
+        GraphicsDirectionalShadowFrame? shadow = null)
     {
         if (!ReferenceEquals(source.CurrentSnapshot?.ChunkDecorations, _source) || source.CurrentSnapshot?.SessionId != _session)
             throw new InvalidOperationException("Prepare the current decoration snapshot before recording.");
@@ -42,10 +43,12 @@ internal sealed class ChunkDecorationRenderer(SimpleInstanceRenderer renderer) :
             UploadBytes = renderer.SubmissionMetrics.UploadBytes,
             InstanceBufferBytes = renderer.ResidentInstanceBufferBytes, SharedAssets = renderer.MaterialDiagnostics };
     }
+    internal void RenderMotion(IGraphicsCommandContext context, in GraphicsMotionCamera camera) => renderer.RenderMotion(context, camera);
+    internal void SkipMotion() => renderer.SkipMotion();
     internal void RenderShadow(IGraphicsCommandContext context, RtsCamera camera, RenderWorld source,
         GraphicsDirectionalShadowFrame frame, int casters, int draws, double? seconds)
     {
-        Validate(context, camera, source, frame.ViewProjection);
+        Validate(context, camera, source, frame);
         if (!_residency.HasShadowCasters) { Diagnostics = Diagnostics with { Shadow = default }; return; }
         context.MarkTiming(GraphicsTimingPass.VegetationShadows);
         renderer.RenderShadow(context, camera, _residency.World, 1, frame, casters, draws, seconds);

@@ -253,7 +253,7 @@ internal sealed partial class D3D12GraphicsDevice
                 ? VisibleDepth(description.TargetFormat)
                 : DepthStencilDescription.None,
             RenderTargetFormats = description.TargetFormat == GraphicsFrameTargetFormat.Depth32Float ? [] :
-                [description.TargetFormat == GraphicsFrameTargetFormat.Rgba16Float ? Format.R16G16B16A16_Float : BackBufferFormat],
+                [NativeFormat(description.TargetFormat)],
             DepthStencilFormat = DepthBufferFormat,
             SampleDescription = SampleDescription.Default
         };
@@ -284,8 +284,8 @@ internal sealed partial class D3D12GraphicsDevice
             // A blended scene pixel must not retain the negative clear/debug
             // alpha sentinel consumed by the final output transform.
             var blend = BlendDescription.NonPremultiplied;
-            blend.RenderTarget[0].SourceBlendAlpha = Blend.One;
-            blend.RenderTarget[0].DestinationBlendAlpha = Blend.Zero;
+            blend.RenderTarget[0].SourceBlendAlpha = description.FadesSurfaceAlpha ? Blend.Zero : Blend.One;
+            blend.RenderTarget[0].DestinationBlendAlpha = description.FadesSurfaceAlpha ? Blend.InverseSourceAlpha : Blend.Zero;
             pipelineStateDescription.BlendState = blend;
         }
         return pipelineStateDescription;
@@ -306,6 +306,15 @@ internal sealed partial class D3D12GraphicsDevice
             RootSignature.Dispose();
         }
     }
+
+    internal static Format NativeFormat(GraphicsFrameTargetFormat format) => format switch
+    {
+        GraphicsFrameTargetFormat.Rgba16Float => Format.R16G16B16A16_Float,
+        GraphicsFrameTargetFormat.Rg16Float => Format.R16G16_Float,
+        GraphicsFrameTargetFormat.R8Unorm => Format.R8_UNorm,
+        GraphicsFrameTargetFormat.Rgba8Unorm => BackBufferFormat,
+        _ => throw new ArgumentOutOfRangeException(nameof(format))
+    };
 
     // Nearer pixels have the greater depth, except in shadow maps.
     private static DepthStencilDescription VisibleDepth(GraphicsFrameTargetFormat target)

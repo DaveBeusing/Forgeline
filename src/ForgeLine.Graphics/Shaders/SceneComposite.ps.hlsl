@@ -9,6 +9,13 @@ Texture2D<float4> Scene : register(t0);
 #if ATMOSPHERE || UPSAMPLE
 Texture2D<float> Depth : register(t1);
 #endif
+#if OCCLUSION
+Texture2D<float> Occlusion : register(t2);
+// Alpha holds the share of sky light. Particles may move an authored value towards zero.
+bool Authored(float alpha) { return alpha<=-1; }
+#else
+bool Authored(float alpha) { return alpha<0; }
+#endif
 float3 Decode(float3 value) {
     return lerp(pow((value+0.055)/1.055,2.4),value/12.92,step(value,0.04045));
 }
@@ -49,6 +56,18 @@ float3 FilterDisplayLinear(float3 value, float3 north, float3 south,
     }
     return value;
 }
+// Gives back the detail that averaging many shifted pictures takes. Edges may overshoot
+// only by a part of their own height, or they would get a visible rim.
+float3 SharpenDisplayLinear(float3 value, float3 north, float3 south, float3 west, float3 east, float strength) {
+    float3 low=min(value,min(min(north,south),min(west,east)));
+    float3 high=max(value,max(max(north,south),max(west,east)));
+    float3 room=(high-low)*0.1;
+    return saturate(clamp(value+strength*(value-(north+south+west+east)*0.25),low-room,high+room));
+}
+float3 FilterNeighborhood(float3 value, float3 north, float3 south, float3 west, float3 east, Output input) {
+    return input.Post.w>0 ? SharpenDisplayLinear(value,north,south,west,east,input.Post.w)
+        : FilterDisplayLinear(value,north,south,west,east,input.Post.x);
+}
 #if LOCAL_HAZE
 float HazeField(float3 p) {
     float3 delta=(p-HazeCenter)/HazeRadius;
@@ -63,12 +82,26 @@ float HazeOpticalDepth(float3 camera,float3 position,float startDistance) {
     return HazeDensity*(rayLength-startDistance)*integral;
 }
 #endif
+// Contrast around middle grey, saturation, and one tint each for dark and bright places.
+float3 ApplyLook(float3 value, float4 shadowLook, float4 highlightLook) {
+    if(all(shadowLook==1) && all(highlightLook==1)) return value;
+    value=max(value,0)/0.18;
+    // Bright places get a third of the contrast, or pale ground would burn out.
+    value=0.18*pow(min(value,1),shadowLook.w)*pow(max(value,1),lerp(1,shadowLook.w,0.33));
+    float luma=Luma(value);
+    value=max(0,lerp(luma.xxx,value,highlightLook.w));
+    // The square root spreads the blend evenly over what the eye sees as dark and bright.
+    return value*lerp(shadowLook.rgb,highlightLook.rgb,smoothstep(0,1,sqrt(saturate(luma))));
+}
 float3 DisplayLinear(float4 scene, int2 pixel, Output input, uint2 dimensions) {
     // Authored output-space clear/debug pixels bypass fog, grade and tone mapping.
-    if(scene.a<0) return Decode(scene.rgb);
+    if(Authored(scene.a)) return Decode(scene.rgb);
     float3 value=scene.rgb;
+#if OCCLUSION
+    value*=1-saturate(scene.a)*(1-Occlusion.Load(int3(pixel,0)));
+#endif
 #if ATMOSPHERE
-    float depth=Depth.Load(int3(pixel,0));
+    float depth=input.Post.w>0 ? DepthInside(Depth,pixel,int2(dimensions)) : Depth.Load(int3(pixel,0));
     if(input.Settings.z>0.5 && !ShowsNothing(depth)) {
         float2 uv=(float2(pixel)+0.5)/float2(dimensions);
         float4 world=mul(float4(uv*float2(2,-2)+float2(-1,1),depth,1),
@@ -95,6 +128,7 @@ float3 DisplayLinear(float4 scene, int2 pixel, Output input, uint2 dimensions) {
     if(input.Settings.y>=0.5)
         value=saturate((value*(2.51*value+0.03))/(value*(2.43*value+0.59)+0.14));
     else value=saturate(value);
+    value=saturate(ApplyLook(value,input.ShadowLook,input.HighlightLook));
     value=saturate(lerp(Luma(value).xxx,value,input.Grade.w));
     return saturate((value-0.18)*input.Grade.z+0.18);
 }
@@ -120,9 +154,9 @@ float3 SampleAaNeighbor(int2 pixel, float3 center, float centerDepth, Output inp
 #endif
 }
 float4 ShadeDisplayLinear(float4 scene, int2 pixel, Output input, uint2 dimensions) {
-    if(scene.a<0) return float4(Decode(scene.rgb),-scene.a-1);
+    if(Authored(scene.a)) return float4(Decode(scene.rgb),-scene.a-1);
     float3 value=DisplayLinear(scene,pixel,input,dimensions);
-    if(input.Post.x>0) {
+    if(max(input.Post.x,input.Post.w)>0) {
         float centerDepth=1;
     #if UPSAMPLE
         centerDepth=Depth.Load(int3(pixel,0));
@@ -131,14 +165,18 @@ float4 ShadeDisplayLinear(float4 scene, int2 pixel, Output input, uint2 dimensio
         float3 south=SampleAaNeighbor(pixel+int2(0,1),value,centerDepth,input,dimensions);
         float3 west=SampleAaNeighbor(pixel+int2(-1,0),value,centerDepth,input,dimensions);
         float3 east=SampleAaNeighbor(pixel+int2(1,0),value,centerDepth,input,dimensions);
-        value=FilterDisplayLinear(value,north,south,west,east,input.Post.x);
+        value=FilterNeighborhood(value,north,south,west,east,input);
     }
+#if OCCLUSION
+    return float4(value,1);
+#else
     return float4(value,scene.a);
+#endif
 }
 float4 ShadePixel(int2 pixel, Output input, uint2 dimensions) {
     float4 scene=Scene.Load(int3(pixel,0));
     // Native authored output retains its exact original value and alpha.
-    if(scene.a<0) return float4(scene.rgb,-scene.a-1);
+    if(Authored(scene.a)) return float4(scene.rgb,-scene.a-1);
     float4 value=ShadeDisplayLinear(scene,pixel,input,dimensions);
     return float4(Encode(value.rgb),value.a);
 }
@@ -154,33 +192,33 @@ void ShadeSharedNeighborhood(int2 origin, Output input, uint2 dimensions, float4
     float3 cb=DisplayLinear(sb,origin+int2(1,0),input,dimensions);
     float3 cc=DisplayLinear(sc,origin+int2(0,1),input,dimensions);
     float3 cd=DisplayLinear(sd,origin+int2(1,1),input,dimensions);
-    a=float4(ca,sa.a<0 ? -sa.a-1 : sa.a);
-    b=float4(cb,sb.a<0 ? -sb.a-1 : sb.a);
-    c=float4(cc,sc.a<0 ? -sc.a-1 : sc.a);
-    d=float4(cd,sd.a<0 ? -sd.a-1 : sd.a);
-    if(input.Post.x<=0) return;
+    a=float4(ca,Authored(sa.a) ? -sa.a-1 : sa.a);
+    b=float4(cb,Authored(sb.a) ? -sb.a-1 : sb.a);
+    c=float4(cc,Authored(sc.a) ? -sc.a-1 : sc.a);
+    d=float4(cd,Authored(sd.a) ? -sd.a-1 : sd.a);
+    if(max(input.Post.x,input.Post.w)<=0) return;
     // Four centers and eight exterior neighbors form the twelve-sample
     // union. Each center keeps its own fog, grade, alpha and AA decision.
-    if(sa.a>=0) a.rgb=FilterDisplayLinear(ca,
+    if(!Authored(sa.a)) a.rgb=FilterNeighborhood(ca,
         SampleAaNeighbor(origin+int2(0,-1),ca,depths.x,input,dimensions),
         ConstrainNeighbor(ca,cc,depths.x,depths.z),
         SampleAaNeighbor(origin+int2(-1,0),ca,depths.x,input,dimensions),
-        ConstrainNeighbor(ca,cb,depths.x,depths.y),input.Post.x);
-    if(sb.a>=0) b.rgb=FilterDisplayLinear(cb,
+        ConstrainNeighbor(ca,cb,depths.x,depths.y),input);
+    if(!Authored(sb.a)) b.rgb=FilterNeighborhood(cb,
         SampleAaNeighbor(origin+int2(1,-1),cb,depths.y,input,dimensions),
         ConstrainNeighbor(cb,cd,depths.y,depths.w),
         ConstrainNeighbor(cb,ca,depths.y,depths.x),
-        SampleAaNeighbor(origin+int2(2,0),cb,depths.y,input,dimensions),input.Post.x);
-    if(sc.a>=0) c.rgb=FilterDisplayLinear(cc,
+        SampleAaNeighbor(origin+int2(2,0),cb,depths.y,input,dimensions),input);
+    if(!Authored(sc.a)) c.rgb=FilterNeighborhood(cc,
         ConstrainNeighbor(cc,ca,depths.z,depths.x),
         SampleAaNeighbor(origin+int2(0,2),cc,depths.z,input,dimensions),
         SampleAaNeighbor(origin+int2(-1,1),cc,depths.z,input,dimensions),
-        ConstrainNeighbor(cc,cd,depths.z,depths.w),input.Post.x);
-    if(sd.a>=0) d.rgb=FilterDisplayLinear(cd,
+        ConstrainNeighbor(cc,cd,depths.z,depths.w),input);
+    if(!Authored(sd.a)) d.rgb=FilterNeighborhood(cd,
         ConstrainNeighbor(cd,cb,depths.w,depths.y),
         SampleAaNeighbor(origin+int2(1,2),cd,depths.w,input,dimensions),
         ConstrainNeighbor(cd,cc,depths.w,depths.z),
-        SampleAaNeighbor(origin+int2(2,1),cd,depths.w,input,dimensions),input.Post.x);
+        SampleAaNeighbor(origin+int2(2,1),cd,depths.w,input,dimensions),input);
 }
 #endif
 struct CompositeOutput { float4 Color:SV_Target0; float DepthValue:SV_Depth; };

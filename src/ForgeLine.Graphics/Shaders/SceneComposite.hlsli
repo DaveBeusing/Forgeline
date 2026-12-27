@@ -10,4 +10,6 @@ struct Output {
     nointerpolation float4 Fog : TEXCOORD7;
     nointerpolation float4 Grade : TEXCOORD8;
     nointerpolation float4 Post : TEXCOORD9;
+    nointerpolation float4 ShadowLook : TEXCOORD10;
+    nointerpolation float4 HighlightLook : TEXCOORD11;
 };

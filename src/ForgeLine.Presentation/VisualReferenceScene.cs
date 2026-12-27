@@ -50,6 +50,10 @@ public sealed record VisualReferenceScene(VisualReferenceSceneKind Kind, Vector3
         DecalReferenceScene.Contains(Kind) ? DecalReferenceScene.TerrainProfile(Kind, Target, original) :
         ResourceDepositVariantReferenceScene.Contains(Kind) ? ResourceDepositVariantReferenceScene.TerrainProfile(Kind, Target, original) : original;
 
+    /// <summary>How far the units stand out in a finished picture. Only the scene made for it has values.</summary>
+    public UnitContrast[] MeasureUnitContrast(ReadOnlySpan<byte> rgba, RtsCamera camera, int width, int height) =>
+        Kind == VisualReferenceSceneKind.UnitContrast ? UnitContrastReferenceScene.Measure(Snapshot, rgba, camera, width, height) : [];
+
     public static VisualReferenceScene Create(VisualReferenceSceneKind kind, TerrainWorld terrain, bool includeHiddenEnemy = true, RuntimeAssetCatalog? runtimeAssets = null, double? mechanicalSeconds = null)
     {
         if (!Enum.IsDefined(kind)) throw new ArgumentOutOfRangeException(nameof(kind));

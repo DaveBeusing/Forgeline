@@ -135,11 +135,23 @@ internal sealed partial class D3D12GraphicsDevice
         tape.OwnerPostcondition(_postFrameTapeInvocation, source, PostFrameTapeBinding.DepthTarget, 0, depth);
         if (source is PostFrameTapeOwnerPostcondition.ShadowTargets or PostFrameTapeOwnerPostcondition.ShadowReturnTargets)
         {
-            int width = shadow ? _directionalShadows.Resolution : WorldWidth, height = shadow ? _directionalShadows.Resolution : WorldHeight;
-            tape.Viewport(_postFrameTapeInvocation, 0, 0, BitConverter.SingleToUInt32Bits(width), BitConverter.SingleToUInt32Bits(height),
-                0, BitConverter.SingleToUInt32Bits(1), source);
-            tape.OwnerPostcondition(_postFrameTapeInvocation, source, PostFrameTapeBinding.Scissor, 0, 0, 0, 0, (uint)width, (uint)height);
+            if (shadow) TapeShadowCascade(0);
+            else TapeViewport(tape, source, 0, WorldWidth, WorldHeight);
         }
+    }
+
+    internal void TapeShadowCascade(int cascade)
+    {
+        if (ActivePostFrameTape is { } tape)
+            TapeViewport(tape, PostFrameTapeOwnerPostcondition.ShadowTargets, cascade * _directionalShadows.Resolution,
+                _directionalShadows.Resolution, _directionalShadows.Resolution);
+    }
+
+    private void TapeViewport(GraphicsPostFrameCommandTape tape, PostFrameTapeOwnerPostcondition source, int left, int width, int height)
+    {
+        tape.Viewport(_postFrameTapeInvocation, BitConverter.SingleToUInt32Bits(left), 0, BitConverter.SingleToUInt32Bits(width),
+            BitConverter.SingleToUInt32Bits(height), 0, BitConverter.SingleToUInt32Bits(1), source);
+        tape.OwnerPostcondition(_postFrameTapeInvocation, source, PostFrameTapeBinding.Scissor, 0, 0, (uint)left, 0, (uint)(left + width), (uint)height);
     }
 
     internal void TapeShadowReceiver(D3D12GraphicsPipeline pipeline)
@@ -224,7 +236,8 @@ internal sealed partial class D3D12GraphicsDevice
             WorldDepthWitness = _postFrameCoverageMode is null ? null : _depthTarget,
             WorldWidth = _postFrameCoverageMode is null ? 0 : WorldWidth,
             WorldHeight = _postFrameCoverageMode is null ? 0 : WorldHeight,
-            ShadowResolution = _postFrameCoverageMode is null ? 0 : _directionalShadows.Resolution,
+            ShadowWidth = _postFrameCoverageMode is null ? 0 : _directionalShadows.MapWidth,
+            ShadowHeight = _postFrameCoverageMode is null ? 0 : _directionalShadows.Resolution,
             ShadowRecorded = _postFrameCoverageMode is not null && _shadowRecorded
         };
     }
@@ -484,7 +497,7 @@ internal sealed partial class D3D12GraphicsDevice
                 AddAttachment("retained-scene-linear", (ID3D12Resource)stamp.SceneWitness!, Format.R16G16B16A16_Float,
                     stamp.WorldWidth, stamp.WorldHeight, FrameTargetUse.PixelShaderRead);
                 AddAttachment("retained-shadow-depth", (ID3D12Resource)stamp.ShadowWitness!, Format.R32_Typeless,
-                    stamp.ShadowResolution, stamp.ShadowResolution, FrameTargetUse.PixelShaderRead);
+                    stamp.ShadowWidth, stamp.ShadowHeight, FrameTargetUse.PixelShaderRead);
                 var finalDepth = (ID3D12Resource)stamp.FinalDepthWitness!;
                 AddAttachment("retained-final-depth", finalDepth, finalDepth.Description.Format,
                     _overlayDepthTarget is null ? stamp.WorldWidth : stamp.Width,

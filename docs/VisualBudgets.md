@@ -85,21 +85,21 @@ The values on the reference machine are still open and are collected in [#623](h
 
 GPU time in `BattleVillage`, 1920 x 1080, Medium, 95th percentile, on the reference machine (NVIDIA RTX PRO 5000 Blackwell Laptop):
 
-| Pass | Budget | Measured, 0.1.580, 120 m |
+| Pass | Budget | Measured, 120 m |
 | --- | ---: | ---: |
-| Shadows | 2.0 ms | 1.8 to 2.0 ms |
-| Ambient occlusion | 1.0 ms | does not exist yet |
-| Anti-aliasing | 0.8 ms | not measured alone; the whole composition pass takes 0.3 to 0.4 ms |
-| Vegetation | 2.0 ms | not measured alone |
+| Shadows | 2.0 ms | 0.8 to 1.3 ms |
+| Ambient occlusion | 1.0 ms | 0.5 ms |
+| Anti-aliasing | 0.8 ms | spatial: part of the composition, which takes 0.1 to 0.4 ms; temporal: 0.13 ms more |
+| Vegetation | 2.0 ms | 0.4 ms with ground cover |
 | Terrain and water | 1.5 ms | not measured alone |
 | Units and buildings | 2.0 ms | not measured alone |
 | Vegetation, terrain, units and buildings together | 5.5 ms | 2.2 to 2.8 ms |
 | Particles | 1.5 ms | 0.02 ms |
-| Everything together | 11 ms | 4.1 to 4.9 ms |
+| Everything together | 11 ms | 2.5 to 3.6 ms |
 
-The renderer times the world as one pass, so vegetation, terrain, units and buildings only have a common value.
+Shadows, ambient occlusion, vegetation and the total are from 0.1.582, the other rows from 0.1.580. The renderer times the world as one pass, so terrain, units and buildings only have a common value.
 
-## Baseline
+## Baseline of 0.1.580
 
 95th percentile of the GPU time of the whole frame in milliseconds, clear day, two independent runs:
 
@@ -113,3 +113,109 @@ The renderer times the world as one pass, so vegetation, terrain, units and buil
 - Measured with driver 32.0.15.9653, without vertical sync, 64 warmup frames, 512 frames per picture of which 257 to 512 returned a GPU time.
 - The GPU clock was not fixed. The median of the village at 120 m differs by 36 % between the runs (3.2 and 4.4 ms), so a change needs several runs before a small difference means anything.
 - All 12 pictures of the second run have exactly the same pixels as those of the first.
+
+## Shadows with several views
+
+The change is described in [Shadow views along the visible ground](adr/ShadowViewsAlongTheVisibleGround.md). Both versions were measured on the same day at 1920 x 1080 on a clear day. The values are the 95th percentile of the GPU time of the shadow pass in milliseconds, lowest to highest run. Medium has three runs before and two after, Low has one each.
+
+| Scene, distance | Medium before | Medium after | Low before | Low after | High after |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `BattleVillage`, 40 m | 0.9 to 1.5 | 2.0 to 2.9 | 1.4 | 1.3 | 1.9 |
+| `BattleVillage`, 120 m | 1.5 to 1.9 | 0.8 to 1.3 | 1.8 | 1.2 | 1.1 |
+| `BattleOpenField`, 40 m | 0.5 to 0.6 | 0.7 to 1.1 | 0.4 | 0.1 | 0.8 |
+| `BattleOpenField`, 120 m | 0.2 | 0.1 to 0.2 | 0.2 | 0.1 | 0.2 |
+| `BattleStress`, 40 m | 5.5 to 8.7 | 2.7 to 3.4 | 7.9 | 2.1 | 4.0 |
+| `BattleStress`, 120 m | 4.4 to 6.9 | 6.4 to 11.6 | 3.4 | 4.2 | 9.1 |
+
+- At 420 m and 1,000 m the pass takes at most 0.12 ms in every scene and preset.
+- The village at 40 m exceeds the budget in one of two runs. Its median is 1.2 to 1.8 ms.
+- The town at 120 m got more expensive, in Low as well. The median in Medium is 5.8 to 6.2 ms, compared with 4.1 to 6.3 ms before. The highest value after the change comes from one run with an outlier.
+- In Low, the town at 120 m still reaches the limit of 1,024 casters, so its smallest objects have no shadow there.
+- The GPU clock was not fixed.
+
+## Ambient occlusion
+
+The effect is described in [Ambient occlusion of the sky light](adr/AmbientOcclusionOfTheSkyLight.md). Measured at 1920 x 1080 on a clear day. The values are the 95th percentile of the GPU time of the occlusion pass in milliseconds. Medium shows the lowest to highest of its two or three runs, High has one run. The preset Low has no occlusion and no cost.
+
+| Scene | Preset | 40 m | 120 m | 420 m | 1,000 m |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `BattleVillage` | Medium | 0.2 to 0.5 | 0.5 | 0.3 to 0.9 | 0.3 to 0.5 |
+| `BattleVillage` | High | 0.5 | 0.5 | 0.5 | 0.7 |
+| `BattleOpenField` | Medium | 0.2 to 0.6 | 0.4 to 0.6 | 0.4 to 0.8 | 0.2 to 0.7 |
+| `BattleOpenField` | High | 0.6 | 0.6 | 0.7 | 0.5 |
+| `BattleStress` | Medium | 0.5 | 0.4 | 0.8 | 0.7 |
+| `BattleStress` | High | 0.5 | 0.6 | 0.9 | 0.7 |
+
+- Every value is within the budget of 1.0 ms. The median is between 0.1 and 0.7 ms.
+- `BattleStress` has only one run in Medium at 120 m, 420 m and 1,000 m.
+- With 75 % resolution the pass took 0.4 to 0.5 ms at 120 m. The runs differ by more than that, so these numbers do not show a saving.
+- The GPU clock was not fixed. Two runs of the town at 120 m with the same settings took 8.9 and 18.8 ms for the whole frame (median), so the cost cannot be read from the difference of the totals.
+- Another measurement ran on the machine at the same time. Medium was therefore measured again at 40 m, twice and undisturbed: 0.4 to 0.5 ms in all three scenes.
+- Two of the three Medium runs stopped because a repeated picture differed: one and two color channels in the whole picture, by one step of 255. A later check found no difference in 39 repetitions, with and without occlusion, in `BattleOpenField` and `BattleStress` at all four distances. The cause of the two cases is not known.
+
+## Temporal antialiasing
+
+The method is described in [Temporal antialiasing](adr/TemporalAntialiasing.md). No preset selects it. Measured at 1920 x 1080 on a clear day in Medium, with nothing else running.
+
+The blend takes 0.10 to 0.15 ms (median) and at most 0.18 ms (95th percentile) in all three scenes and at all four distances. The budget is 0.8 ms. The runs differ too much to read a cost from the time of the whole frame.
+
+The next table compares `Temporal` with the spatial mode `High` in `BattleVillage` along the camera path `Sweep`. Flicker is the average difference in brightness between neighboring pictures without the interface, in steps of 255. Sharpness is the average strength of a Laplace filter in picture 24.
+
+| Distance | Flicker, High | Flicker, Temporal | Sharpness, High | Sharpness, Temporal |
+| --- | ---: | ---: | ---: | ---: |
+| 40 m | 6.6 | 6.5 (-2 %) | 6.0 | 4.5 (-24 %) |
+| 120 m | 4.7 | 4.2 (-10 %) | 7.8 | 5.4 (-30 %) |
+| 420 m | 1.6 | 1.4 (-16 %) | 5.6 | 4.3 (-23 %) |
+| 1,000 m | 1.5 | 1.0 (-32 %) | 5.6 | 4.0 (-28 %) |
+
+- Both numbers have a flaw. A sharper picture changes more when the camera moves, and flickering pixels count as sharpness.
+- By eye the fence at 120 m is much calmer: its slats stay even instead of changing from picture to picture. Gravel, roofs, hedges and small parts of vehicles are softer.
+- Sharpening is a compromise. Without it, flicker falls by 7 to 41 % and sharpness by 34 to 41 %. With 0.5 instead of 0.35, flicker falls by 0 to 26 %.
+- Sharpening darkens 0.05 to 0.07 % of the pixels by more than 8 steps below their surroundings. This is only visible in strong enlargement.
+- 39 repetitions of one picture in `BattleOpenField` at 40 m are equal.
+- Units stood still in these pictures. That moving objects leave no trail is covered by a test, not by a recording.
+
+
+## Ground cover
+
+The cover is described in [Ground cover around the camera](adr/GroundCoverAroundTheCamera.md). Measured at 1920 x 1080 on a clear day in Medium. The values are the GPU time of all vegetation in milliseconds: the higher median of two runs, and the higher 95th percentile in brackets.
+
+| Scene | Cover | 40 m | 120 m | 420 m | 1,000 m |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `BattleVillage` | Off | 0.02 (0.02) | 0.05 (0.05) | 0.09 (0.10) | 0.10 (0.10) |
+| `BattleVillage` | Medium | 0.12 (0.29) | 0.21 (0.37) | 0.09 (0.10) | 0.10 (0.10) |
+| `BattleOpenField` | Off | 0.19 (0.25) | 0.16 (0.18) | 0.13 (0.13) | 0.09 (0.10) |
+| `BattleOpenField` | Medium | 0.21 (0.25) | 0.37 (0.51) | 0.13 (0.13) | 0.09 (0.09) |
+| `BattleStress` | Off | 0.17 (0.18) | 0.23 (0.23) | 0.17 (0.17) | 0.14 (0.17) |
+| `BattleStress` | Medium | 0.35 (0.36) | 0.29 (0.30) | 0.17 (0.19) | 0.14 (0.14) |
+
+- The budget for vegetation is 2.0 ms. The cover ends before 420 m, so it costs nothing there.
+- In the village at 120 m, Low takes 0.13 ms, Medium 0.21 ms and High 0.28 ms. They draw 0.4, 0.9 and 1.3 million triangles.
+- The processor needs 0.01 to 0.04 ms for the patches while the camera rests, and 0.05 to 0.10 ms while it moves.
+- The time of the whole frame differs more between two equal runs than between Off and Medium.
+- Along the camera path `Sweep` the difference between Off and Medium changes by at most 0.08 steps of 255 from one picture to the next, so nothing appears suddenly.
+- 39 of 40 repeated pictures are equal. In one, a single color channel of one pixel differs by one step.
+- These numbers are from before the cover received the light of fires and lamps, which adds work close to them.
+
+[The village at 120 m without cover and with Medium](evidence/ground-cover/village-off-medium.jpg), drawn by the software adapter.
+
+## Unit contrast
+
+How far units stand out from the ground, measured with the reference scene `UnitContrast` at 1920 x 1080 in Medium. The value is the color difference (CIE 1976 ΔE) between every pixel of a unit and the average color of the ground around it, averaged over all units of a ground. Higher is better. "Before" is the light of 0.1.582, "after" the [color moods and the light for units](Graphics.md#match-daylight). Dusk and night should reach at least the value of a clear day before the change.
+
+| Distance, ground | Clear day before | Clear day after | Overcast before | Overcast after | Dusk before | Dusk after | Night before | Night after |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 120 m, grass | 26.9 | 29.5 | 19.8 | 25.0 | 20.7 | 30.3 | 14.6 | 28.4 |
+| 120 m, dirt | 30.2 | 33.5 | 22.7 | 28.9 | 25.1 | 35.1 | 18.3 | 31.6 |
+| 120 m, rock | 27.9 | 30.6 | 21.8 | 28.1 | 21.9 | 31.1 | 15.4 | 32.5 |
+| 120 m, concrete | 34.0 | 37.0 | 27.0 | 33.5 | 27.6 | 38.3 | 22.2 | 41.1 |
+| 420 m, grass | 21.0 | 22.9 | 14.0 | 16.6 | 15.8 | 21.7 | 13.4 | 23.7 |
+| 420 m, dirt | 25.9 | 28.8 | 18.4 | 21.8 | 21.4 | 28.0 | 19.0 | 28.3 |
+| 420 m, rock | 23.8 | 26.1 | 17.0 | 20.6 | 18.5 | 25.3 | 15.3 | 29.7 |
+| 420 m, concrete | 29.2 | 32.0 | 21.9 | 26.1 | 23.7 | 31.7 | 20.9 | 37.2 |
+
+- The goal is met everywhere. Dusk on grass at 420 m is the closest case.
+- Overcast had no goal. It gets better, but stays below a clear day and is now the weakest time of day.
+- The composition takes 0.05 ms longer (median 0.11 ms before, 0.16 ms after, one run each).
+- The metric counts pixels. It says nothing about the shape of a unit or about symbols and owner marks.
+- At night fires no longer burn out the ground: in `BattleStress` at 40 m, 13 % of the pixels have a color channel at its limit, in `BattleVillage` at 120 m 0.7 %. Up to 3.1 % of the pixels are almost black, mostly roofs in shadow.

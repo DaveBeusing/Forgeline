@@ -40,9 +40,9 @@ public sealed class PipelineCatalogTests
         // A new place needs an entry in PipelineCatalog. Otherwise its shaders are compiled while someone plays.
         string[] known =
         [
-            "DebugDrawRenderer.cs", "DecalMaterialPipeline.cs", "DirectionalShadowCasterPipeline.cs", "FlatColorPipeline.cs",
-            "FrontendMenuBackground.cs", "GpuParticleRenderer.cs", "InstanceMaterialPipeline.cs", "MaterialReferenceRenderer.cs",
-            "SceneCompositeShader.cs", "SightPreviewRenderer.cs", "StudioVideoPipeline.cs", "TerrainMaterialPipeline.cs",
+            "AmbientOcclusionShaders.cs", "DebugDrawRenderer.cs", "DecalMaterialPipeline.cs", "DirectionalShadowCasterPipeline.cs", "FlatColorPipeline.cs",
+            "FrontendMenuBackground.cs", "GpuParticleRenderer.cs", "GroundCoverPipeline.cs", "InstanceMaterialPipeline.cs", "InstanceMotionPipeline.cs", "MaterialReferenceRenderer.cs",
+            "SceneCompositeShader.cs", "SightPreviewRenderer.cs", "StudioVideoPipeline.cs", "TemporalBlendShader.cs", "TerrainMaterialPipeline.cs",
             "UiSkinBatch.cs", "UiTextBatch.cs", "UnitHighlightPipeline.cs"
         ];
         string[] found = [.. SourceFiles().Where(static path => Regex.IsMatch(File.ReadAllText(path), @"\bgraphics\s*\.CreateGraphicsPipeline\(") &&
@@ -64,8 +64,14 @@ public sealed class PipelineCatalogTests
             .SelectMany(static pipeline => new[] { pipeline.VertexShader, pipeline.PixelShader }).Select(Hash).ToHashSet();
         RenderQualityProfile profile = new RenderQualitySettings { Quality = quality }.Resolve(true, false, 2560, 1440, 3);
         var device = new GraphicsPipelineRecorder(new(profile.LinearScene, 1.4f, true, profile.ResolutionScale),
-            GraphicsAtmosphereSettings.Default with { Quality = profile.Atmosphere, Density = 0.002f }, profile.Shadows, profile.LocalLights);
+            GraphicsAtmosphereSettings.Default with { Quality = profile.Atmosphere, Density = 0.002f }, profile.Shadows, profile.LocalLights,
+            profile.AmbientOcclusion);
         SceneCompositeShader.CreatePipeline(device);
+        if (profile.AmbientOcclusion.Enabled)
+        {
+            AmbientOcclusionShaders.CreateSearch(device);
+            AmbientOcclusionShaders.CreateSmoothing(device);
+        }
         IReadOnlyList<GraphicsPipelineDescription> match = PipelineCatalog.Describe(device, profile.TerrainDetail, new() { Daylight = .3f });
         Assert.All(match.Concat(device.Descriptions), pipeline =>
         {

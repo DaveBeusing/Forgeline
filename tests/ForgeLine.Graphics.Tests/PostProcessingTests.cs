@@ -37,7 +37,7 @@ public sealed class PostProcessingTests
         using var world = graphics.CreateGraphicsPipeline(new(vertex, pixel)
             { TargetFormat = GraphicsFrameTargetFormat.Rgba16Float, CullMode = GraphicsCullMode.None });
         byte[] neutral = Capture();
-        graphics.ConfigurePostProcessing(new() { Antialiasing = SpatialAntialiasing.High });
+        graphics.ConfigurePostProcessing(new() { Antialiasing = AntialiasingMode.High });
         byte[] filtered = Capture();
         string? root = Environment.GetEnvironmentVariable("FORGELINE_POST_REGRESSION_OUTPUT");
         if (!string.IsNullOrWhiteSpace(root))
@@ -74,7 +74,7 @@ public sealed class PostProcessingTests
             new GraphicsPostProcessingSettings { WhiteBalance=.11f },
             new GraphicsPostProcessingSettings { Tint=-.11f },
             new GraphicsPostProcessingSettings { Saturation=.5f },
-            new GraphicsPostProcessingSettings { Antialiasing=(SpatialAntialiasing)255 } })
+            new GraphicsPostProcessingSettings { Antialiasing=(AntialiasingMode)255 } })
             Assert.Throws<ArgumentOutOfRangeException>(settings.Validate);
     }
 
@@ -87,7 +87,7 @@ public sealed class PostProcessingTests
         using IWindow window=platform.CreateWindow(new("FORGELINE Spatial Image Test",320,240));
         using var graphics=(D3D12GraphicsDevice)GraphicsDeviceFactory.CreateForWindow(window,
             new() { ForceSoftwareAdapter=true, EnableVSync=false, EnableDebugLayer=false });
-        var high=new GraphicsPostProcessingSettings { Antialiasing=SpatialAntialiasing.High };
+        var high=new GraphicsPostProcessingSettings { Antialiasing=AntialiasingMode.High };
         Assert.Throws<InvalidOperationException>(()=>graphics.ConfigurePostProcessing(high));
         graphics.ConfigureSceneOutput(new(true,1,false));
         if(atmosphere) graphics.ConfigureAtmosphere(GraphicsAtmosphereSettings.Default with { Quality=AtmosphereQuality.Height });
@@ -127,6 +127,16 @@ public sealed class PostProcessingTests
         int background=(100*320+20)*4;
         Assert.True(graded[background]>graded[background+2]);
         Assert.Equal(aa.AsSpan(240*4,80*4).ToArray(),graded.AsSpan(240*4,80*4).ToArray());
+        graphics.ConfigurePostProcessing(high with { Look=new() { Contrast=2, Saturation=.5f, ShadowTint=new(.9f,1,1.2f) } });
+        byte[] look=Capture();
+        // Dark ground gets darker and bluer, a white line stays white, and the interface keeps its colors.
+        Assert.True(look[background+1]<aa[background+1]);
+        Assert.True(look[background+2]*(int)aa[background]>=look[background]*(int)aa[background+2]);
+        Assert.InRange(look[thin],aa[thin]-6,255);
+        Assert.Equal(aa.AsSpan(240*4,80*4).ToArray(),look.AsSpan(240*4,80*4).ToArray());
+        graphics.ConfigurePostProcessing(high);
+        Assert.Equal(aa,Capture());
+        Assert.Throws<ArgumentOutOfRangeException>(()=>graphics.ConfigurePostProcessing(high with { Look=new() { Contrast=9 } }));
         GraphicsPostProcessingDiagnostics diagnostics=graphics.Diagnostics.PostProcessing!.Value;
         Assert.Equal(5,diagnostics.MaximumSceneSamples);
         Assert.Equal(0,diagnostics.HistoryTargets);

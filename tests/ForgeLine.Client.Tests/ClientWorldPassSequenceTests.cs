@@ -34,6 +34,29 @@ public sealed class ClientWorldPassSequenceTests
     }
 
     [Fact]
+    public void TheOcclusionGetsItsCameraBeforeTheWorldIsDrawn()
+    {
+        List<string> trace = [];
+        var recorder = new Recorder(trace);
+        ClientWorldPassSequence.Record(new PassContext(trace), null, null, default, ref recorder, new(new(1, 1), new(0, 1), 120));
+        Assert.Single(trace, "occlusion");
+        Assert.True(trace.IndexOf("occlusion") < trace.FindIndex(static entry => entry.StartsWith("terrain", StringComparison.Ordinal)));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void MotionFollowsTheObjectsAndIsRememberedWithoutAnEarlierPicture(bool earlier)
+    {
+        List<string> trace = [];
+        var recorder = new Recorder(trace);
+        ClientWorldPassSequence.Record(new PassContext(trace) { EarlierPicture = earlier }, null, null, default, ref recorder,
+            temporal: new(Matrix4x4.Identity, new(0, 1), Vector3.Zero, 120, 1));
+        string[] motion = earlier ? ["motion.begin", "motion:True", "motion.end"] : ["motion.begin", "motion:False"];
+        Assert.Equal(["World", "temporal", "terrain:480", "instances:480", .. motion, "particles:480", "Overlay"], trace);
+    }
+
+    [Fact]
     public void MissingShadowInputFailsBeforeRecording()
     {
         var trace = new List<string>();
@@ -91,6 +114,7 @@ public sealed class ClientWorldPassSequenceTests
             Add("shadow.instances", $"shadow.instances:{maximumCasters}:{maximumDraws}");
         public void Terrain(IGraphicsCommandContext context) => Add("terrain", $"terrain:{context.Width}");
         public void Instances(IGraphicsCommandContext context) => Add("instances", $"instances:{context.Width}");
+        public void Motion(IGraphicsCommandContext context, GraphicsMotionCamera? camera) => Add("motion", $"motion:{camera.HasValue}");
         public void Particles(IGraphicsCommandContext context) => Add("particles", $"particles:{context.Width}");
         private void Add(string stage, string entry)
         {
@@ -105,9 +129,19 @@ public sealed class ClientWorldPassSequenceTests
         public int Width => _pass == GraphicsFramePass.World ? 480 : 640;
         public int Height => _pass == GraphicsFramePass.World ? 270 : 360;
         public int FrameIndex => 0;
+        internal bool EarlierPicture { get; init; }
+        public void SetTemporalView(GraphicsTemporalView view) => trace.Add("temporal");
+        public GraphicsMotionCamera? BeginMotionPass()
+        {
+            trace.Add("motion.begin");
+            return EarlierPicture ? new(Matrix4x4.Identity, Matrix4x4.Identity) : null;
+        }
+        public void EndMotionPass() => trace.Add("motion.end");
         public void BeginPass(GraphicsFramePass pass) { _pass = pass; trace.Add(pass.ToString()); }
         public void SetAtmosphereView(GraphicsAtmosphereView view) => trace.Add("atmosphere");
-        public void BeginDirectionalShadowPass(GraphicsDirectionalShadowFrame frame) => trace.Add("shadow.begin");
+        public void SetAmbientOcclusionView(GraphicsAmbientOcclusionView view) => trace.Add("occlusion");
+        public void BeginDirectionalShadowPass(GraphicsShadowCascades cascades) => trace.Add("shadow.begin");
+        public void SelectShadowCascade(int cascade) => trace.Add($"shadow.view:{cascade}");
         public void EndDirectionalShadowPass() => trace.Add("shadow.end");
         public void SetViewport(float x, float y, float width, float height) => throw new NotSupportedException();
         public void SetScissor(int left, int top, int right, int bottom) => throw new NotSupportedException();

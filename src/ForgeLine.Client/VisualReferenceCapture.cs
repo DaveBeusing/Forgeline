@@ -51,6 +51,9 @@ internal sealed record VisualReferenceCaptureRequest
     public bool WholeMap { get; init; }
     public ReferenceRunProfile RunProfile { get; init; }
     public ReferenceCameraPath CameraPath { get; init; }
+    /// <summary>Pictures to save one after another along the camera path. They show flicker and trails that a single picture hides.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int SequenceFrames { get; init; }
     public UiReferenceScenario[] UiScenarios { get; init; } = [UiReferenceScenario.World];
     public float[] UiScales { get; init; } = [1];
     public bool CinematicFrontend { get; init; }
@@ -120,6 +123,7 @@ internal sealed record VisualReferenceCaptureRequest
             throw new ArgumentOutOfRangeException(nameof(MechanicalSeconds));
         if(OwnerObservationVersion is not (0 or 1) || OwnerCycleCapacity is < 1 or > 65536)throw new ArgumentOutOfRangeException(nameof(OwnerObservationVersion));
         if (Warmups is < 3 or > 4096 || Samples is < 8 or > 8192) throw new ArgumentOutOfRangeException(nameof(Samples));
+        if (SequenceFrames is < 0 or > 256 || SequenceFrames != 0 && CameraPath == ReferenceCameraPath.Fixed) throw new ArgumentOutOfRangeException(nameof(SequenceFrames));
         if (RepeatCaptures is < 2 or > 128) throw new ArgumentOutOfRangeException(nameof(RepeatCaptures));
         if (RasterDpi is not (0 or 96 or 120 or 144 or 192)) throw new ArgumentOutOfRangeException(nameof(RasterDpi));
         if (!float.IsFinite(InspectionDistanceMeters) || InspectionDistanceMeters != 0 && InspectionDistanceMeters is < 20 or > 120)
@@ -253,6 +257,9 @@ internal static class VisualReferenceCapture
                         environment: profile.Environment, vegetation: profile.Vegetation);
                     // A picture is complete at once; the budgets that spread decoration over many frames do not apply.
                     if (fixture.Map is not null) meshes.DecorationSettings = new() { MaximumResidentChunks = 256, MaximumAdmissionsPerPrepare = 256 };
+                    meshes.DecorationSettings = meshes.DecorationSettings with { GroundCover = profile.GroundCover };
+                    using var cover = new GroundCoverRenderer(graphics, terrain, ground.PresentationProfile, lighting, profile.GroundCover,
+                        profile.Environment, profile.VegetationMotion) { Complete = true };
                     try
                     {
                     if (sharedFixture is not null) meshes.EnableContentEvidence();
@@ -381,11 +388,13 @@ internal static class VisualReferenceCapture
                         particles.Prepare(world, camera, Math.Max(1, (int)Math.Ceiling(context.Width * (double)profile.ResolutionScale)),
                             Math.Max(1, (int)Math.Ceiling(context.Height * (double)profile.ResolutionScale)), 0, paused: true);
                         var worldPasses = new ClientWorldPassRecorder(ground, meshes, particles, localLights, world, camera, 1,
-                            captureVisualSeconds);
+                            captureVisualSeconds, cover);
                         ClientWorldPassSequence.Record(context,
                             composition.Atmosphere.Enabled ? SceneAtmosphereSettings.CreateView(camera, context.Width, context.Height) : null,
-                            profile.Shadows.Enabled ? DirectionalShadowProjection.Create(camera.CaptureState(), lighting, profile.Shadows) : null,
-                            profile.Shadows, ref worldPasses);
+                            profile.Shadows.Enabled ? ShadowViews() : null,
+                            profile.Shadows, ref worldPasses,
+                            graphics.AmbientOcclusion.Enabled ? GraphicsAmbientOcclusionView.From(camera.GetMatrices(context.Width, context.Height).Projection, camera.Distance) : null,
+                            ClientTemporalView.From(graphics, camera, world, context.Width, context.Height));
                         if (fixture.Overlay is null) selection.Render(context, camera, indicators);
                         else selection.Render(context, camera, indicators, RtsUiLayout.ScaleForDpi(rasterDpi) * uiScale);
                         if (panel.Ring.UsesRing)
@@ -411,17 +420,20 @@ internal static class VisualReferenceCapture
                         if (frontend is not null && frontendView is { } pause)
                             frontend.Render(context, pause);
                     };
+                    GraphicsShadowCascades ShadowViews() => DirectionalShadowProjection.Create(camera,
+                        Math.Max(1, (int)Math.Ceiling(display.Width * (double)profile.ResolutionScale)),
+                        Math.Max(1, (int)Math.Ceiling(display.Height * (double)profile.ResolutionScale)), lighting, profile.Shadows);
                     void PrepareTerrain()
                     {
                         if (frontend is not null && frontendView?.Kind != FrontendSurfaceKind.PauseMenu && frontendView?.PauseContext != true) return;
                         ground.Prepare(camera,
                             Math.Max(1, (int)Math.Ceiling(display.Width * (double)profile.ResolutionScale)),
                             Math.Max(1, (int)Math.Ceiling(display.Height * (double)profile.ResolutionScale)),
-                            profile.Shadows.Enabled ? DirectionalShadowProjection.Create(camera.CaptureState(), lighting, profile.Shadows) : null);
+                            profile.Shadows.Enabled ? ShadowViews() : null);
                         if (materialReference is null && !meshes.AssetsPrepared) meshes.Prepare(camera, world, new(
                             Math.Max(1, (int)Math.Ceiling(display.Width * (double)profile.ResolutionScale)),
                             Math.Max(1, (int)Math.Ceiling(display.Height * (double)profile.ResolutionScale)), 1,
-                            profile.Shadows.Enabled ? DirectionalShadowProjection.Create(camera.CaptureState(), lighting, profile.Shadows) : null,
+                            profile.Shadows.Enabled ? ShadowViews() : null,
                             profile.Shadows.MaximumCasters, captureVisualSeconds, true), particles);
                     }
                     void RecordFrame()
@@ -622,7 +634,7 @@ internal static class VisualReferenceCapture
                         meshes.ObserveFrameDiagnostics(sampleDiagnostics);
                         performance.DrainRawGpu(graphics);
                         performance.AddCpu(i, cpu[i], allocatedBytes, sampleDiagnostics,
-                            new { content = sharedFixture is not null ? meshes.CaptureContentEvidence() : (RenderContentEvidence?)null, objects = meshes.SubmissionMetrics, assetPreparation = meshes.AssetFrameMetrics, decals = fixture.Snapshot.DecalMetrics, terrain = ground.LastDiagnostics, instances = meshes.LastDiagnostics, particles = particles.Diagnostics }, resourceMemory: (graphics as IGraphicsRenderTelemetry)?.ResourceMemory, actualSubmission: (graphics as IGraphicsRenderTelemetry)?.CpuIntervals, measuredInterval: new GraphicsTimestampInterval(start, cpuEndedAt), actualCamera: camera.CaptureState());
+                            new { content = sharedFixture is not null ? meshes.CaptureContentEvidence() : (RenderContentEvidence?)null, objects = meshes.SubmissionMetrics, assetPreparation = meshes.AssetFrameMetrics, decals = fixture.Snapshot.DecalMetrics, terrain = ground.LastDiagnostics, instances = meshes.LastDiagnostics, particles = particles.Diagnostics, groundCover = cover.Diagnostics }, resourceMemory: (graphics as IGraphicsRenderTelemetry)?.ResourceMemory, actualSubmission: (graphics as IGraphicsRenderTelemetry)?.CpuIntervals, measuredInterval: new GraphicsTimestampInterval(start, cpuEndedAt), actualCamera: camera.CaptureState());
                         if (sampleDiagnostics.Frame is { } frame && frame.GpuSubmissionFence > lastFence)
                         {
                             lastFence = frame.GpuSubmissionFence;
@@ -657,7 +669,7 @@ internal static class VisualReferenceCapture
                     worldInputInspector?.AfterSite(WorldInputSite.NativeFixedPoseRestore,true);
                     // Restore fixed pose and settle history only after the timed window.
                     if (request.CameraPath != ReferenceCameraPath.Fixed)
-                        for (int i = 0; i < 3; i++) RecordFrame();
+                        for (int i = 0; i < (graphics.TemporalAntialiasing ? 32 : 3); i++) RecordFrame();
                     if (measured.Surface.Width != display.Width || measured.Surface.Height != display.Height)
                         throw new InvalidOperationException("Actual native surface dimensions differ from the capture request.");
                     if (measured.Resources.TextureBindingFailureCount != 0 || meshes.MaterialDiagnostics.BindingFailureCount != 0 ||
@@ -714,6 +726,9 @@ internal static class VisualReferenceCapture
                         ReferenceCaptureImage.WritePng(Path.Combine(request.OutputRoot, image), display.Width, display.Height, rgba);
                     if (uiScenario != UiReferenceScenario.World)
                         UiReferenceStates.ConfirmDistinct(uiPixelHashes, FormattableString.Invariant($"{display.Width}x{display.Height}-{quality}-{rasterDpi}-{uiScale:0.00}-"), uiScenario, rgba);
+                    UnitContrast[] unitContrast = fixture.MeasureUnitContrast(rgba, camera, display.Width, display.Height);
+                    foreach (UnitContrast contrast in unitContrast)
+                        Console.WriteLine(FormattableString.Invariant($"[reference:contrast] {key} {contrast.Ground} units={contrast.Units} lightness={contrast.Lightness:F1} color={contrast.Color:F1} weakest={contrast.WeakestColor:F1}"));
                     var motionImages = new List<object>();
                     if (uiScenario == UiReferenceScenario.World && display.Width == RtsVisualReference.Width && quality == RenderQuality.Medium && zoom == RtsReferenceZoom.NormalGameplay)
                     {
@@ -729,6 +744,19 @@ internal static class VisualReferenceCapture
                             motionImages.Add(new { image = motionImage, imageSha256 = FileHash(Path.Combine(request.OutputRoot, motionImage)), camera = camera.CaptureState() });
                         }
                         camera.ApplyState(original);
+                        PrepareTerrain();
+                    }
+                    for (int step = 0; step < request.SequenceFrames; step++)
+                    {
+                        // The recorded frame advances the picture history, the captured one shows it.
+                        camera.ApplyState(ReferencePerformanceSamples.CameraPose(initialCamera, request.CameraPath, step, request.Samples));
+                        PrepareTerrain();
+                        RecordFrame();
+                        ReferenceCaptureImage.WritePng(Path.Combine(request.OutputRoot, $"{key}-sequence-{step:D3}.png"), display.Width, display.Height, CaptureFrame());
+                    }
+                    if (request.SequenceFrames > 0)
+                    {
+                        camera.ApplyState(initialCamera);
                         PrepareTerrain();
                     }
                     var text = frontend?.TextDiagnostics ?? hud.TextDiagnostics;
@@ -760,11 +788,12 @@ internal static class VisualReferenceCapture
                             resourcesBeforeSetup = beforeSetup.Resources, resourcesBeforeSamples = beforeSamples.Resources,
                             cameraPathVersion = request.CameraPath == ReferenceCameraPath.Traverse ? 2 : 1, cameraSamples = request.Samples,
                             coldScope = "Fresh per-case renderers; process/device/runtime catalog and OS caches can already be warm. No OS/driver cache flush." },
-                        decals = fixture.Snapshot.DecalMetrics, terrain = ground.LastDiagnostics, instances = meshes.LastDiagnostics, materials = meshes.MaterialDiagnostics, particles = particles.Diagnostics,
+                        decals = fixture.Snapshot.DecalMetrics, terrain = ground.LastDiagnostics, instances = meshes.LastDiagnostics, materials = meshes.MaterialDiagnostics, particles = particles.Diagnostics, groundCover = cover.Diagnostics,
                         resourceBatches = meshes.GetResourceBatchDiagnostics(),
                         materialReference = materialReference is null ? null : MaterialReferenceRenderer.Materials,
                         hudVertices = hud.LastRenderedVertexCount, graphics = measured, repeatPixelsEqual, request.RepeatCaptures, repeatFailures,
                         worldInputInspectorVersion=request.CaptureStageDiagnostics ? 1 : (int?)null,captureInputs = captureInputs.ToArray(),
+                        unitContrast = unitContrast.Length > 0 ? unitContrast : null,
                         motionImages, motionMethod = "Eight adjacent camera poses, no timing claim; readback stalls prevent judder acceptance.", visualReview = "pending" });
                     WriteManifest("in-progress", null);
                     }

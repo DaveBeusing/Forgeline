@@ -7,9 +7,15 @@ internal enum GameFramePass
     Shadows,
     CopyShadows,
     World,
+    Motion,
+    TemporalBlend,
+    CopyTemporalPicture,
     Particles,
     CopyScene,
     CopyWorldDepth,
+    // Come before the temporal blend if there is one.
+    OcclusionSearch,
+    OcclusionSmoothing,
     Composition,
     CopyComposedPicture,
     Overlay,
@@ -17,11 +23,11 @@ internal enum GameFramePass
     Present
 }
 
-internal enum GameFrameTarget { Picture, Scene, Depth, OverlayDepth, Shadows }
+internal enum GameFrameTarget { Picture, Scene, Depth, OverlayDepth, Shadows, OcclusionSearch, Occlusion, Motion }
 
 /// <summary>Everything the order of a frame depends on. Two equal keys give the same graph.</summary>
 internal readonly record struct GameFrameKey(int Width, int Height, int BufferCount, bool LinearScene, float ResolutionScale,
-    bool Atmosphere, bool ParticleDepth, int ShadowResolution, bool KeepTargets);
+    bool Atmosphere, bool ParticleDepth, int ShadowResolution, bool KeepTargets, int ShadowCascades = 1, bool AmbientOcclusion = false, bool Temporal = false);
 
 /// <summary>
 /// Declares the frame of the game. Passes that copy targets for diagnostics are always declared, so they never change
@@ -37,7 +43,9 @@ internal sealed class GameFrame
         Key = key;
         Array.Fill(_passes, -1); Array.Fill(_targets, -1);
         var plan = new GraphicsFramePlan(key.Width, key.Height, key.BufferCount, key.LinearScene, key.ShadowResolution,
-            key.Atmosphere || key.ParticleDepth, key.ResolutionScale);
+            key.Atmosphere || key.ParticleDepth, key.ResolutionScale, key.ShadowCascades, key.AmbientOcclusion, key.Temporal);
+        OcclusionBytes = (plan.OcclusionSearch?.PayloadBytes ?? 0) + (plan.Occlusion?.PayloadBytes ?? 0);
+        TemporalBytes = (plan.Motion?.PayloadBytes ?? 0) + (plan.History?.PayloadBytes ?? 0);
         var graph = new FrameGraphBuilder();
 
         FrameTargetContent picture = Target(GameFrameTarget.Picture, plan.Output, external: true);
@@ -56,6 +64,20 @@ internal sealed class GameFrame
         var world = Pass(GameFramePass.World).Changes(color, FrameTargetUse.RenderTarget).Changes(depth, FrameTargetUse.DepthWrite);
         if (shadows is { } readMap) world.Reads(readMap, FrameTargetUse.PixelShaderRead);
         color = color.Next; depth = depth.Next;
+        FrameTargetContent? occlusion = null;
+        if (plan.Motion is { } moved)
+        {
+            FrameTargetContent motion = Target(GameFrameTarget.Motion, moved);
+            Pass(GameFramePass.Motion, GraphicsTimingPass.TemporalAntialiasing).Writes(motion, FrameTargetUse.RenderTarget).Changes(depth, FrameTargetUse.DepthWrite);
+            depth = depth.Next;
+            Occlude();
+            var blend = Pass(GameFramePass.TemporalBlend, GraphicsTimingPass.TemporalAntialiasing).Reads(color, FrameTargetUse.PixelShaderRead)
+                .Reads(depth, FrameTargetUse.PixelShaderRead).Reads(motion, FrameTargetUse.PixelShaderRead).UsedOutsideTheFrame();
+            if (occlusion is { } blended) blend.Reads(blended, FrameTargetUse.PixelShaderRead);
+            // Particles are drawn on top of the calm picture. They never enter the history, so they leave no trails.
+            Pass(GameFramePass.CopyTemporalPicture, GraphicsTimingPass.TemporalAntialiasing).Writes(color.Next, FrameTargetUse.RenderTarget);
+            color = color.Next;
+        }
         if (key.ParticleDepth)
         {
             Pass(GameFramePass.Particles, GraphicsTimingPass.Particles).Changes(color, FrameTargetUse.RenderTarget)
@@ -66,9 +88,11 @@ internal sealed class GameFrame
         {
             Pass(GameFramePass.CopyScene).Reads(color, FrameTargetUse.CopySource).UsedOutsideTheFrame();
             Pass(GameFramePass.CopyWorldDepth).Reads(depth, FrameTargetUse.CopySource).UsedOutsideTheFrame();
+            if (!key.Temporal) Occlude();
             var composition = Pass(GameFramePass.Composition, GraphicsTimingPass.Composition)
                 .Reads(color, FrameTargetUse.PixelShaderRead).Writes(picture, FrameTargetUse.RenderTarget);
-            if (key.Atmosphere || overlayDepth.HasValue) composition.Reads(depth, FrameTargetUse.PixelShaderRead);
+            if (!key.Temporal && occlusion is { } darkening) composition.Reads(darkening, FrameTargetUse.PixelShaderRead);
+            if (key.Atmosphere || overlayDepth.HasValue || !key.Temporal && occlusion.HasValue) composition.Reads(depth, FrameTargetUse.PixelShaderRead);
             if (overlayDepth is { } upscaled) composition.Writes(upscaled, FrameTargetUse.DepthWrite);
             Pass(GameFramePass.CopyComposedPicture).Reads(picture, FrameTargetUse.CopySource).UsedOutsideTheFrame();
         }
@@ -79,6 +103,17 @@ internal sealed class GameFrame
         Pass(GameFramePass.CopyPicture).Reads(picture, FrameTargetUse.CopySource).UsedOutsideTheFrame();
         Pass(GameFramePass.Present).Reads(picture, FrameTargetUse.Present).UsedOutsideTheFrame();
         Graph = graph.Build();
+
+        void Occlude()
+        {
+            if (plan.OcclusionSearch is not { } half || plan.Occlusion is not { } full) return;
+            FrameTargetContent search = Target(GameFrameTarget.OcclusionSearch, half);
+            occlusion = Target(GameFrameTarget.Occlusion, full);
+            Pass(GameFramePass.OcclusionSearch, GraphicsTimingPass.AmbientOcclusion)
+                .Reads(depth, FrameTargetUse.PixelShaderRead).Writes(search, FrameTargetUse.RenderTarget);
+            Pass(GameFramePass.OcclusionSmoothing, GraphicsTimingPass.AmbientOcclusion).Reads(depth, FrameTargetUse.PixelShaderRead)
+                .Reads(search, FrameTargetUse.PixelShaderRead).Writes(occlusion.Value, FrameTargetUse.RenderTarget);
+        }
 
         FrameTargetContent Target(GameFrameTarget target, GraphicsFrameTargetDescriptor description, bool external = false)
         {
@@ -96,6 +131,8 @@ internal sealed class GameFrame
     }
 
     internal GameFrameKey Key { get; }
+    internal long OcclusionBytes { get; }
+    internal long TemporalBytes { get; }
     internal FrameGraph Graph { get; }
     /// <summary>Index in the graph, or -1 if the current settings have no such pass.</summary>
     internal int IndexOf(GameFramePass pass) => _passes[(int)pass];

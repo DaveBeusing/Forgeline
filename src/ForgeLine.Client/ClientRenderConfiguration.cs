@@ -16,7 +16,9 @@ internal readonly record struct ClientRenderConfiguration(
         var profile = settings.Resolve(graphics.SupportsPostProcessing, diagnostics.Device.IsSoftwareAdapter,
             Math.Max(1, width), Math.Max(1, height), diagnostics.Surface.BufferCount,
             graphics.AvailableMemoryBudgetBytes, graphics.SupportsParticleRendering,
-            graphics.SupportsDirectionalShadows, graphics.SupportsAtmosphere);
+            graphics.SupportsDirectionalShadows, graphics.SupportsAtmosphere, graphics.SupportsAmbientOcclusion);
+        if (profile.LinearScene) profile = profile with { PostProcessing = profile.PostProcessing with { Look = lighting.Look } };
+        if (!profile.UnitBrightening) lighting = lighting with { UnitLight = 0 };
         return new(profile, profile.Environment.ResolveLighting(lighting), atmosphere with { Quality = profile.Atmosphere });
     }
 
@@ -28,12 +30,13 @@ internal readonly record struct ClientRenderConfiguration(
             Lighting.ToneMapping == SceneToneMappingMode.AcesFitted, Profile.ResolutionScale);
         output.Validate(); Atmosphere.Validate(); Profile.PostProcessing.Validate(); Profile.Shadows.Validate();
         var previous = new DeviceSettings(graphics.SceneOutput, graphics.PostProcessing,
-            graphics.Atmosphere, graphics.DirectionalShadows, graphics.ParticleDepthEnabled, graphics.LocalLights);
+            graphics.Atmosphere, graphics.DirectionalShadows, graphics.ParticleDepthEnabled, graphics.LocalLights, graphics.AmbientOcclusion);
         try
         {
             Reset(graphics);
             graphics.ConfigureSceneOutput(output);
             graphics.ConfigureAtmosphere(Atmosphere);
+            graphics.ConfigureAmbientOcclusion(Profile.AmbientOcclusion);
             graphics.ConfigureDirectionalShadows(Profile.Shadows);
             graphics.ConfigureLocalLights(graphics.SupportsLocalLights ? Profile.LocalLights : default);
             graphics.ConfigurePostProcessing(Profile.PostProcessing);
@@ -45,6 +48,7 @@ internal readonly record struct ClientRenderConfiguration(
                 Reset(graphics);
                 graphics.ConfigureSceneOutput(previous.Output);
                 graphics.ConfigureAtmosphere(previous.Atmosphere);
+                graphics.ConfigureAmbientOcclusion(previous.AmbientOcclusion);
                 graphics.ConfigureDirectionalShadows(previous.Shadows);
                 graphics.ConfigureLocalLights(previous.LocalLights);
                 graphics.ConfigureParticleDepth(previous.ParticleDepth);
@@ -67,6 +71,7 @@ internal readonly record struct ClientRenderConfiguration(
         // setter owns its existing fence wait, target retirement and measurement reset.
         graphics.ConfigurePostProcessing(GraphicsPostProcessingSettings.Neutral);
         graphics.ConfigureAtmosphere(GraphicsAtmosphereSettings.Default);
+        graphics.ConfigureAmbientOcclusion(default);
         graphics.ConfigureLocalLights(default);
         graphics.ConfigureDirectionalShadows(default);
         graphics.ConfigureParticleDepth(false);
@@ -74,5 +79,6 @@ internal readonly record struct ClientRenderConfiguration(
 
     private readonly record struct DeviceSettings(GraphicsSceneOutputSettings Output,
         GraphicsPostProcessingSettings PostProcessing, GraphicsAtmosphereSettings Atmosphere,
-        GraphicsDirectionalShadowSettings Shadows, bool ParticleDepth, GraphicsLocalLightSettings LocalLights);
+        GraphicsDirectionalShadowSettings Shadows, bool ParticleDepth, GraphicsLocalLightSettings LocalLights,
+        GraphicsAmbientOcclusionSettings AmbientOcclusion);
 }

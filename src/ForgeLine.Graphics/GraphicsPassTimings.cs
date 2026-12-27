@@ -14,6 +14,9 @@ public enum GraphicsTimingPass
     Particles,
     Composition,
     Overlay,
+    AmbientOcclusion,
+    /// <summary>Motion of moving objects and the blend with earlier pictures.</summary>
+    TemporalAntialiasing,
     /// <summary>Clears, barriers and draws that no part has claimed.</summary>
     Other
 }

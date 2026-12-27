@@ -10,7 +10,9 @@ public enum GraphicsFrameTargetFormat
 {
     Rgba8Unorm,
     Rgba16Float,
-    Depth32Float
+    Depth32Float,
+    Rg16Float,
+    R8Unorm
 }
 
 public enum GraphicsFrameTargetLifetime
@@ -30,13 +32,14 @@ public readonly record struct GraphicsFrameTargetDescriptor(
 {
     // Logical texel payload, excluding allocation alignment and driver overhead.
     public long PayloadBytes => checked((long)Width * Height *
-        (Format == GraphicsFrameTargetFormat.Rgba16Float ? 8 : 4) * ResourceCount);
+        Format switch { GraphicsFrameTargetFormat.Rgba16Float => 8, GraphicsFrameTargetFormat.R8Unorm => 1, _ => 4 } * ResourceCount);
 }
 
 /// <summary>The direct-output frame contract. Contains no transient copies or allocations.</summary>
 public readonly record struct GraphicsFramePlan
 {
-    public GraphicsFramePlan(int width, int height, int bufferCount, bool linearScene = false, int shadowResolution = 0, bool sampledDepth = false, float resolutionScale = 1)
+    public GraphicsFramePlan(int width, int height, int bufferCount, bool linearScene = false, int shadowResolution = 0, bool sampledDepth = false, float resolutionScale = 1,
+        int shadowCascades = 1, bool ambientOcclusion = false, bool temporal = false)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
@@ -49,13 +52,28 @@ public readonly record struct GraphicsFramePlan
         int worldWidth = ScaledDimension(width, resolutionScale), worldHeight = ScaledDimension(height, resolutionScale);
         Depth = new(worldWidth, worldHeight, GraphicsFrameTargetFormat.Depth32Float,
             GraphicsFrameTargetLifetime.Surface, 1);
-        DepthShaderReadable = sampledDepth || resolutionScale < 1;
+        DepthShaderReadable = sampledDepth || ambientOcclusion || temporal || resolutionScale < 1;
         OverlayDepth = resolutionScale < 1 ? new(width, height, GraphicsFrameTargetFormat.Depth32Float,
             GraphicsFrameTargetLifetime.Surface, 1) : null;
         Scene = linearScene ? new(worldWidth, worldHeight, GraphicsFrameTargetFormat.Rgba16Float,
             GraphicsFrameTargetLifetime.Surface, 1) : null;
+        if (ambientOcclusion)
+        {
+            if (!linearScene) throw new ArgumentException("Ambient occlusion requires linear scene composition.", nameof(ambientOcclusion));
+            OcclusionSearch = new((worldWidth + 1) / 2, (worldHeight + 1) / 2, GraphicsFrameTargetFormat.Rg16Float, GraphicsFrameTargetLifetime.Surface, 1);
+            Occlusion = new(worldWidth, worldHeight, GraphicsFrameTargetFormat.R8Unorm, GraphicsFrameTargetLifetime.Surface, 1);
+        }
+        if (temporal)
+        {
+            if (!linearScene) throw new ArgumentException("Temporal antialiasing requires linear scene composition.", nameof(temporal));
+            Motion = new(worldWidth, worldHeight, GraphicsFrameTargetFormat.Rg16Float, GraphicsFrameTargetLifetime.Surface, 1);
+            // One picture is read while the next one is written.
+            History = new(worldWidth, worldHeight, GraphicsFrameTargetFormat.Rgba16Float, GraphicsFrameTargetLifetime.Surface, 2);
+        }
         ArgumentOutOfRangeException.ThrowIfNegative(shadowResolution);
-        Shadow = shadowResolution > 0 ? new(shadowResolution, shadowResolution, GraphicsFrameTargetFormat.Depth32Float,
+        ArgumentOutOfRangeException.ThrowIfLessThan(shadowCascades, 1);
+        // All shadow views lie next to each other in one map.
+        Shadow = shadowResolution > 0 ? new(checked(shadowResolution * shadowCascades), shadowResolution, GraphicsFrameTargetFormat.Depth32Float,
             GraphicsFrameTargetLifetime.Surface, 1) : null;
     }
 
@@ -65,7 +83,14 @@ public readonly record struct GraphicsFramePlan
     public bool DepthShaderReadable { get; }
     public GraphicsFrameTargetDescriptor? Scene { get; }
     public GraphicsFrameTargetDescriptor? Shadow { get; }
-    public long TransientPayloadBytes => checked((Scene?.PayloadBytes ?? 0) + (Shadow?.PayloadBytes ?? 0));
+    /// <summary>Ambient occlusion at half resolution, before it is smoothed.</summary>
+    public GraphicsFrameTargetDescriptor? OcclusionSearch { get; }
+    public GraphicsFrameTargetDescriptor? Occlusion { get; }
+    /// <summary>How far moving objects went on the screen since the last picture.</summary>
+    public GraphicsFrameTargetDescriptor? Motion { get; }
+    public GraphicsFrameTargetDescriptor? History { get; }
+    public long TransientPayloadBytes => checked((Scene?.PayloadBytes ?? 0) + (Shadow?.PayloadBytes ?? 0) +
+        (OcclusionSearch?.PayloadBytes ?? 0) + (Occlusion?.PayloadBytes ?? 0) + (Motion?.PayloadBytes ?? 0));
     internal static int ScaledDimension(int value, float scale) => Math.Max(1, checked((int)Math.Ceiling(value * (double)scale)));
 }
 

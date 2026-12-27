@@ -5,13 +5,25 @@ public interface IGraphicsCommandContext
     void BeginParticlePass() => throw new NotSupportedException();
     void EndParticlePass() => throw new NotSupportedException();
     void SetAtmosphereView(GraphicsAtmosphereView view) => throw new NotSupportedException();
+    // Precedes all world draws. Without a call the frame has no ambient occlusion.
+    /// <summary>Starts temporal antialiasing for this frame. Only valid if the device has it enabled.</summary>
+    void SetTemporalView(GraphicsTemporalView view) => throw new NotSupportedException();
+    /// <summary>
+    /// Between these calls renderers draw their moving objects again and write how far each point went on the screen, in
+    /// shares of the picture. Returns null if there is no earlier picture to compare with.
+    /// </summary>
+    GraphicsMotionCamera? BeginMotionPass() => null;
+    void EndMotionPass() => throw new NotSupportedException();
+    void SetAmbientOcclusionView(GraphicsAmbientOcclusionView view) => throw new NotSupportedException();
     int Width { get; }
 
     int Height { get; }
 
     int FrameIndex { get; }
 
-    void BeginDirectionalShadowPass(GraphicsDirectionalShadowFrame frame) => throw new NotSupportedException();
+    // Starts with the first shadow view selected.
+    void BeginDirectionalShadowPass(GraphicsShadowCascades cascades) => throw new NotSupportedException();
+    void SelectShadowCascade(int cascade) => throw new NotSupportedException();
     void EndDirectionalShadowPass() => throw new NotSupportedException();
     // Follows the shadow pass and precedes all world draws. Without a call the frame has no local lights.
     void SetLocalLights(GraphicsLocalLightFrame frame) => throw new NotSupportedException();
