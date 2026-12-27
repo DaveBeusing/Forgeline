@@ -30,7 +30,7 @@ All textures and models of a match were loaded in full before the first picture.
 
 - The coarse part needs about 90 MB with the content of today. Most of it are models without simpler ones, each with two buffers of at least 64 KB. Simpler models or shared buffers would make it smaller.
 - [Kept shadows](KeptShadows.md) show the coarser models until all models for the picture are there. Then they are renewed once.
-- A file is read as a whole, also for a single level, because it is compressed as a whole.
+- A file is read as a whole, also for a single level, because it is compressed and checked as a whole.
 - `AssetStreamingDiagnostics` reports budget, use, missing levels and how much coarser everything is because of the budget. The visual report of the client contains it as `assetStreaming`.
 - `assetMegabytes` in the request of `BattleTheatreLiveRun` sets another budget. Zero loads everything in full.
 
