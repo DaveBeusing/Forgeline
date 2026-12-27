@@ -2,6 +2,7 @@ using System.Numerics;
 using ForgeLine.Core;
 using ForgeLine.Game;
 using ForgeLine.Graphics;
+using ForgeLine.Jobs;
 using ForgeLine.Simulation;
 using Xunit;
 
@@ -621,6 +622,57 @@ public sealed class SimpleInstanceRendererTests : IDisposable
             Assert.True(world.Update(buffer));
             var context = new FakeGraphicsCommandContext();
             renderer.Render(context, camera, world, 1, presentationSeconds: seconds);
+            renderer.RenderMotion(context, motion);
+        }
+    }
+
+    [Theory]
+    [InlineData(0, false)]
+    [InlineData(3, false)]
+    [InlineData(7, false)]
+    [InlineData(0, true)]
+    [InlineData(3, true)]
+    [InlineData(7, true)]
+    public void MotionAcrossBlocksKeepsRootIdentityWithEveryWorkerTeam(int helpers, bool highlights)
+    {
+        _graphics.CaptureUploads = true;
+        _graphics.TemporalAntialiasing = true;
+        using var team = new WorkerTeam(helpers);
+        using var renderer = new SimpleInstanceRenderer(_graphics, clusterCulling: false, unitHighlights: highlights, workers: team);
+        var camera = new RtsCamera(new() { InitialDistance = 30 });
+        var world = new RenderWorld();
+        var buffer = new PresentationSnapshotBuffer();
+        var motion = new GraphicsMotionCamera(Matrix4x4.Identity, Matrix4x4.Identity);
+        RenderInstance[] before = Enumerable.Range(1, 1280).Select(index =>
+            Instance(new((uint)index, 1), camera.Target + new Vector3(index % 16 * .1f, 0, index / 16 * .03f), Vector3.One) with
+            { UnitFeature = new(UnitIds.MainBattleTank, UnitPresentationDamageState.Intact) }).ToArray();
+        Draw(1, before);
+        Assert.Equal(0, renderer.MotionInstances);
+        RenderInstance[] after = before.Select(instance => instance with
+        { Transform = instance.Transform with { Position = instance.Transform.Position + Vector3.UnitX } }).ToArray();
+        after[0] = before[0]; // A parked root has no motion.
+        after[^1] = after[^1] with { Entity = new(after[^1].Entity.Index, 2) }; // Reused IDs have no past.
+        Draw(2, after);
+        Assert.Equal(after.Length - 2, renderer.MotionInstances);
+        Matrix4x4[] upload = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, Matrix4x4>(_graphics.Buffers[^1].LastUpload).ToArray();
+        Assert.Equal(2 * (after.Length - 2), upload.Length);
+        for (int index = 1; index < after.Length - 1; index++)
+        {
+            Assert.Equal(after[index].Transform.ToMatrix(), upload[(index - 1) * 2]);
+            Assert.Equal(before[index].Transform.ToMatrix(), upload[(index - 1) * 2 + 1]);
+        }
+        Draw(3, after);
+        Assert.Equal(0, renderer.MotionInstances);
+        Draw(4, []);
+        Draw(5, before);
+        Assert.Equal(0, renderer.MotionInstances);
+
+        void Draw(ulong tick, RenderInstance[] instances)
+        {
+            buffer.Publish(new(new SimulationTick(tick), TimeSpan.FromMilliseconds(50), instances.Length, instances));
+            Assert.True(world.Update(buffer));
+            var context = new FakeGraphicsCommandContext();
+            renderer.Render(context, camera, world, 1);
             renderer.RenderMotion(context, motion);
         }
     }

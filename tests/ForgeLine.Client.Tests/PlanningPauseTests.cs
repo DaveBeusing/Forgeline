@@ -224,15 +224,17 @@ public sealed class PlanningPauseTests
             var gateway = new PlayerCommandGateway(Runtime.Simulation, Runtime.Services.BuildingCommands,
                 Runtime.BattlefieldRuntime.MatchStateEntity, maximumOutstanding, Runtime.Intelligence,
                 Runtime.Services.Weapons, Runtime.Services.ArtilleryWeapons);
-            var extractor = new PresentationExtractor(Snapshots,
-                new PresentationExtractionContext(Runtime, Player, Interaction, gateway));
+            _extractor = new BackgroundPresentationExtractor(new PresentationExtractor(Snapshots,
+                new PresentationExtractionContext(Runtime, Player, Interaction, gateway)));
             Runtime.Simulation.RegisterTickObserver(gateway);
-            Runtime.Simulation.RegisterTickObserver(extractor);
+            Runtime.Simulation.RegisterTickObserver(_extractor);
             started?.Invoke(Runtime);
-            Host = new ClientSimulationHost(Runtime, gateway, Snapshots, presentation: extractor);
+            Host = new ClientSimulationHost(Runtime, gateway, Snapshots, presentation: _extractor);
             Vector3 core = Runtime.Simulation.Entities.GetComponent<WorldTransform>(Runtime.GetBase(Player).CommandCore).Position;
             Destination = core + new Vector3(80, 0, 40);
         }
+
+        private readonly BackgroundPresentationExtractor _extractor;
 
         internal MatchRuntime Runtime { get; }
         internal ClientSimulationHost Host { get; }
@@ -309,6 +311,7 @@ public sealed class PlanningPauseTests
         public void Dispose()
         {
             Host.Dispose();
+            _extractor.Dispose();
             Runtime.Dispose();
         }
     }

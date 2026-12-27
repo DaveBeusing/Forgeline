@@ -40,7 +40,7 @@ public sealed class ProducerScratchTests
         foreach (var entity in extra) simulation.Entities.DestroyEntity(entity);
         simulation.AdvanceOneTick();
         Assert.InRange(extractor.CaptureScratchRetainedBytes, 0,
-            (long)PresentationExtractor.MaximumRetainedCaptureInstances * System.Runtime.CompilerServices.Unsafe.SizeOf<RenderInstance>());
+            RenderInstanceList.PageSize * 64 + 2 * 17_001 * System.Runtime.CompilerServices.Unsafe.SizeOf<InstanceChange>());
         Assert.Equal(17_001, large.InstanceCount);
         Assert.Equal(1, retained.Instances[0].Transform.Position.X);
         simulation.Entities.DestroyEntity(own);

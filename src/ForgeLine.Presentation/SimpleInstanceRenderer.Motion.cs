@@ -15,7 +15,6 @@ public sealed partial class SimpleInstanceRenderer
     private readonly Dictionary<int, FrameInstanceBuffer> _motionBuffers = [];
     // Where every moving piece was drawn last, and where it is now.
     private Dictionary<MotionKey, Matrix4x4> _earlierMotion = [], _currentMotion = [];
-    private readonly List<MovingPart> _movingParts = [];
     private readonly List<MotionInstance> _motionInstances = [];
     private readonly List<(InstanceBatch Batch, int First, int Count)> _motionDraws = [];
     private double? _motionSeconds;
@@ -41,18 +40,17 @@ public sealed partial class SimpleInstanceRenderer
     {
         _motionInstances.Clear(); _motionDraws.Clear();
         MotionInstances = 0;
-        ReadOnlySpan<SelectedPart> parts = _selectedParts.Items;
-        ReadOnlySpan<InstanceRenderData> data = _partData.Items;
+        ListMotionParts();
         for (int index = 0; index < _activeBatchCount; index++)
         {
             InstanceBatch batch = _batches[index];
             if (batch.Kind is not (InstanceBatchKind.World or InstanceBatchKind.Foreground)) continue;
             int first = _motionInstances.Count;
-            foreach (int part in batch.Parts.Items)
+            foreach (PartAddress address in batch.MotionParts.Items)
             {
-                if (parts[part].Moving < 0) continue;
-                MovingPart moving = _movingParts[parts[part].Moving];
-                Matrix4x4 world = data[part].World;
+                SelectionBlock block = _blocks[address.Block];
+                MovingPart moving = block.Moving[block.Parts[address.Index].Moving];
+                Matrix4x4 world = block.Data[address.Index].World;
                 if (!moving.Swaying) _currentMotion[moving.Key] = world;
                 Matrix4x4 earlier = moving.Earlier;
                 if (!moving.Swaying && !_earlierMotion.TryGetValue(moving.Key, out earlier) || earlier == world) continue;
@@ -60,6 +58,31 @@ public sealed partial class SimpleInstanceRenderer
             }
             if (_motionInstances.Count > first) _motionDraws.Add((batch, first, _motionInstances.Count - first));
         }
+    }
+
+    // Planned ranges are not listed in Batch.Parts. Reconstruct only the moving addresses after the worker join,
+    // keeping the ordinary upload path unchanged. Posed meshes already have an explicit, render-owned batch.
+    private void ListMotionParts()
+    {
+        for (int index = 0; index < _activeBatchCount; index++) _batches[index].MotionParts.Clear();
+        ReadOnlySpan<PartGroup> groups = CollectionsMarshal.AsSpan(_partGroups);
+        for (int blockIndex = 0; blockIndex < _activeBlocks; blockIndex++)
+        {
+            SelectionBlock block = _blocks[blockIndex];
+            if (block.Moving.Count == 0) continue;
+            ReadOnlySpan<SelectedPart> parts = block.Parts.Items;
+            for (int index = 0; index < parts.Length; index++)
+            {
+                ref readonly SelectedPart part = ref parts[index];
+                if (part.Moving < 0 || part.SkinDetail >= 0 || (part.Views & 1 << _gatherView) == 0) continue;
+                ref readonly PartGroup group = ref groups[block.Groups[part.Group].Group];
+                InstanceBatch? batch = _gatherForeground && part.Foreground && !block.IsDecal(part.Group) ? group.ForegroundBatch : group.Batch;
+                if (batch is { Planned: > 0 }) batch.MotionParts.Add(new(blockIndex, index, part.Root));
+            }
+        }
+        for (int index = 0; index < _activeBatchCount; index++)
+            foreach (PartAddress address in _batches[index].Parts.Items)
+                if (_blocks[address.Block].Parts[address.Index].Moving >= 0) _batches[index].MotionParts.Add(address);
     }
 
     private void DrawMotion(IGraphicsCommandContext context, in GraphicsMotionCamera camera)

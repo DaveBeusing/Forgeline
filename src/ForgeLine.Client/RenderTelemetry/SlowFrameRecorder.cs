@@ -139,6 +139,7 @@ internal sealed class SlowFrameRecorder : IDisposable
             Simulation = new
             {
                 ExtractMilliseconds = Round(frame.Observation.ExtractionMilliseconds),
+                PrepareMilliseconds = Round(frame.Observation.PreparationMilliseconds),
                 PublishMilliseconds = Round(frame.Observation.PublicationMilliseconds)
             },
             Graphics = frame.Graphics.Available ? GraphicsValues(frame.Graphics) : null,
@@ -148,7 +149,8 @@ internal sealed class SlowFrameRecorder : IDisposable
             Work = new
             {
                 frame.PipelinesCreated, PipelineMilliseconds = Round(frame.PipelineMilliseconds), frame.ShadersCompiled,
-                frame.BuffersCreated, frame.TexturesUploaded
+                frame.BuffersCreated, frame.TexturesUploaded,
+                frame.MethodsCompiled, CompilationMilliseconds = Round(frame.CompilationMilliseconds)
             }
         }).ToArray()
     };

@@ -52,12 +52,11 @@ public sealed class OperationsChainMeasurementTests
         Assert.Equal(ProductionBlockReason.NoInput, entities.GetComponent<ProductionFacility>(root).BlockReason);
         var extraction = new PresentationExtractionContext(scenario, new(1), interaction,
             new PlayerCommandGateway(scenario.Simulation, scenario.Services.BuildingCommands, scenario.BattlefieldRuntime.MatchStateEntity));
-        var instances = snapshot.Instances.ToArray();
         EntityId[] selection = [root];
         string hash = MatchAuthoritativeSnapshot.Capture(scenario).ComputeSha256();
         var baseline = Measure(() => _ = OperationsDiagnosisSnapshot.Capture(snapshot));
         var candidate = Measure(() => _ = OperationsChainCapture.Capture(probe.Context!, extraction,
-            snapshot.PlayerActions, snapshot.PlayerExperience, instances, selection));
+            snapshot.PlayerActions, snapshot.PlayerExperience, selection));
         Assert.Equal(hash, MatchAuthoritativeSnapshot.Capture(scenario).ComputeSha256());
         Assert.InRange(snapshot.Diagnosis!.Rows.Count, 1, OperationsDiagnosisSnapshot.MaximumRows);
 
@@ -79,7 +78,7 @@ public sealed class OperationsChainMeasurementTests
             {
                 Runtime = RuntimeInformation.FrameworkDescription, OS = RuntimeInformation.OSDescription,
                 LogicalProcessors = Environment.ProcessorCount, DenseOwnedFacilities = 1000,
-                Instances = instances.Length, Tick = snapshot.Tick.Value, Rows = snapshot.Diagnosis.Rows.Count,
+                Instances = snapshot.Instances.Length, Tick = snapshot.Tick.Value, Rows = snapshot.Diagnosis.Rows.Count,
                 Links = snapshot.Diagnosis.Links.Count, Warmups = 32, Samples = 128,
                 BaselineSelectedDiagnosis = baseline, BoundedChainProjection = candidate,
                 CopiedWorldOverlayComposition = composition,

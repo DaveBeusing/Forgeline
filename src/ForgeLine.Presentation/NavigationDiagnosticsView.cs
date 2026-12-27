@@ -37,7 +37,7 @@ public static class NavigationDiagnosticsViewModel
                 facts.Unit != experience.Selection.CommonUnitId || facts.Observation.SourceTick != snapshot.Tick ||
                 facts.Observation.Revision != source.Revision || facts.Observation.Availability != NavigationModuleAvailability.Available ||
                 !facts.Pose.IsValid || !facts.Profile.IsValid) continue;
-            foreach (ref readonly var instance in snapshot.Instances)
+            foreach (ref readonly InstanceCore instance in snapshot.Instances.Cores)
                 if (instance.Entity == facts.Entity && instance.Selectable.IsSelectable &&
                     instance.Selectable.Owner == source.Viewer && !instance.UnitFeature.IsWreck &&
                     instance.UnitFeature.Unit == facts.Unit && (instance.Visibility & RenderVisibilityMask.World) != 0)

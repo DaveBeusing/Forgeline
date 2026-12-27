@@ -37,7 +37,9 @@ The canonical flow is:
 ```text
 Simulation / Game State
     ↓
-post-tick extraction
+short copy at the end of the tick
+    ↓
+preparation on a thread of its own
     ↓
 PresentationSnapshotBuffer
     ↓
@@ -56,13 +58,26 @@ This boundary keeps render frequency independent from the fixed simulation rate 
 
 `SimulationCoordinator` executes the complete fixed-tick phase order first, including `SnapshotEvents`. Registered `ISimulationTickObserver` instances run only after those phases complete.
 
-`PresentationExtractor` is a presentation-owned observer. It reads ECS data at that controlled post-tick point and immediately copies render-relevant values into a new immutable snapshot.
+`PresentationExtractor` is a presentation-owned observer. Its work has two parts:
+
+1. **Capture** runs inside the tick. It copies the component storage, the combat events of the tick and what the viewing side knows, and it builds the small models that ask live services such as inventories, power or orders.
+2. **Preparation** builds the snapshot from this copy: instances, effects, decals, sound, conveyors, sectors, combat groups and alerts. It never reads live simulation state.
+
+A match runs the extractor behind `BackgroundPresentationExtractor`, which prepares on its own thread. Without it, `PresentationExtractor.OnTickCompleted` does both parts at once. Tests, reference scenes and tools use that, so they find the snapshot of a tick right after the tick.
+
+Rules for new content of a snapshot:
+
+- If it only needs components, definitions, terrain or the captured knowledge, it belongs to the preparation.
+- If it asks a service that changes during a match, it belongs to the capture and must leave nothing behind that still changes. Keep it short, because the tick waits for it.
+- Components may refer to other objects only if those never change. The copy of the storage shares them.
+
+When the preparation falls behind, the waiting frame takes over the newest tick. The ticks between get no snapshot, but their combat events, cargo changes and sounds are kept. `PresentationSnapshotBuffer.SkippedTicks` counts them. The client learns about the end of a match from the capture, so the simulation stops with the right tick even if the picture is still being prepared. See [Pictures prepared beside the tick](adr/PicturesPreparedBesideTheTick.md).
 
 Simulation owns the observer hook but has no dependency on `ForgeLine.Presentation`, `ForgeLine.Graphics`, Direct3D, or the Windows client.
 
 ## Snapshot Ownership
 
-`PresentationSnapshot` owns its copied `RenderInstance` array.
+`PresentationSnapshot` is complete and immutable. Its instances are stored as small cores in pages, and pages that did not change are shared with the snapshot before. `Changes` lists what is new, changed or removed since that snapshot. Whoever missed one reads the new snapshot in full. See [Small snapshots and their changes](adr/SmallSnapshotsAndTheirChanges.md).
 
 A snapshot contains:
 
@@ -93,7 +108,7 @@ Presentation data is allowed to be lossy, filtered, or aggregated in future syst
 
 ## Buffered Handoff
 
-`PresentationSnapshotBuffer` is a latest-value handoff.
+`PresentationSnapshotBuffer` is a latest-value handoff. A snapshot can arrive some milliseconds after its tick, so readers must take the tick from the snapshot and not from the simulation.
 
 Publishing uses `Interlocked.Exchange`; readers use `Volatile.Read`. The renderer therefore never blocks the simulation and the simulation never waits for a render consumer.
 
@@ -249,6 +264,8 @@ Metrics may be one frame or one diagnostic-sampling interval behind the active f
 ## Performance Instrumentation
 
 `FrameTimingTracker` records smoothed frame and CPU-render durations.
+
+`PresentationSnapshotBuffer` reports the time that the latest snapshot took inside the tick, beside it and for the hand over. The report about slow frames contains all three.
 
 Terrain and generic instance renderers expose deterministic submission/culling counters. Debug rendering exposes line and draw-call counts.
 

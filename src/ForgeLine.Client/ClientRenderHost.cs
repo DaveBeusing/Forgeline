@@ -5,6 +5,7 @@ using System.Runtime.ExceptionServices;
 using ForgeLine.Assets;
 using ForgeLine.Game;
 using ForgeLine.Graphics;
+using ForgeLine.Jobs;
 using ForgeLine.Presentation;
 using ForgeLine.Simulation;
 using ForgeLine.World;
@@ -149,6 +150,13 @@ internal sealed partial class ClientRenderHost : IDisposable
 
     private readonly StartupDiagnostics _startup = StartupDiagnostics.Disabled;
     private bool _startupPresented;
+    /// <summary>
+    /// Complete frames that are drawn behind the loading screen before a match is shown. The first one runs all code and
+    /// creates what a frame needs, the others do the same for the next snapshot and the remaining frame buffers.
+    /// </summary>
+    internal const int HiddenStartFrames = 3;
+    private int _hiddenFramesDrawn;
+    internal int HiddenFramesDrawn => Volatile.Read(ref _hiddenFramesDrawn);
     private int _gameplayPresented;
     private readonly bool _asynchronousStartup;
     private readonly SimulationSessionId? _expectedSession;
@@ -504,9 +512,10 @@ internal sealed partial class ClientRenderHost : IDisposable
                 lighting: lighting, surfaceDetail: qualityProfile.TerrainDetail, textureDetail: qualityProfile.Textures,
                 residency: _referenceFixture is null ? qualityProfile.TerrainResidency.ForGameplay(terrain.Chunks.Count) : qualityProfile.TerrainResidency,
                 environment: qualityProfile.Environment);
+            using var frameWorkers = new WorkerTeam(SimpleInstanceRenderer.HelpersFor(Environment.ProcessorCount), "ForgeLine Frame");
             using var instanceRenderer = new SimpleInstanceRenderer(graphics, _runtimeAssets, lighting,
                 lodDiameterScale: qualityProfile.LodDiameterScale, textureDetail: qualityProfile.Textures, vegetationMotion: qualityProfile.VegetationMotion,
-                environment: qualityProfile.Environment, vegetation: qualityProfile.Vegetation, unitHighlights: true);
+                environment: qualityProfile.Environment, vegetation: qualityProfile.Vegetation, unitHighlights: true, workers: frameWorkers);
             if (_referenceFixture is not null) instanceRenderer.EnableContentEvidence();
             else instanceRenderer.DecorationSettings = new() { MaximumResidentChunks = 256, MaximumAdmissionsPerPrepare = 256 };
             using var particleRenderer = new ParticleVfxRenderer(graphics, _runtimeAssets, qualityProfile.Particles, lighting,
@@ -622,6 +631,9 @@ internal sealed partial class ClientRenderHost : IDisposable
 
             using var slowFrames = _referenceFixture is null ? SlowFrameRecorder.Create(graphics) : null;
             var observedSession = renderWorld.CurrentSnapshot?.SessionId ?? default;
+            // Software rendering needs seconds for a frame and stutters anyway.
+            int hiddenFrames = !_asynchronousStartup || _referenceFixture is not null ? 0
+                : graphics.Diagnostics.Device.IsSoftwareAdapter ? 1 : HiddenStartFrames;
             bool presentedLastIteration = false, menu = false, active = true;
             using var limiter = new FrameLimiter();
             var pacing = new FramePacingStatistics();
@@ -743,6 +755,10 @@ internal sealed partial class ClientRenderHost : IDisposable
                     CompleteLiveTelemetry(liveTelemetry, liveStart, "loading");
                     continue;
                 }
+
+                // The world is drawn as usual and the loading screen on top of it.
+                bool hidden = hiddenFrames > 0;
+                if (hidden && current.Frontend is null) current = current with { Frontend = ClientSessionLoadingLoop.Surface(new(ClientSessionLoadPhase.RendererReadiness)) };
 
                 if (snapshot.SessionId != observedSession)
                 {
@@ -1028,6 +1044,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                 presentedLastIteration = current.MetricsActive && graphics.PresentedFrameCount > presentedBefore;
                 if (graphics.PresentedFrameCount > presentedBefore)
                 {
+                    if (hidden) { hiddenFrames--; Interlocked.Increment(ref _hiddenFramesDrawn); }
                     Volatile.Write(ref _terrainPreparing, 0);
                     lock (_frameGate) _latestActionRing = inputRing;
                 }
@@ -1072,9 +1089,10 @@ internal sealed partial class ClientRenderHost : IDisposable
                     bool submitted = graphics.PresentedFrameCount > presentedBefore;
                     var observation = new FrameObservation
                     {
-                        EndTick = renderFinishedAt, State = "gameplay", SimulationTick = snapshot.Tick.Value, Events = frameEvents,
+                        EndTick = renderFinishedAt, State = hidden ? "hidden-start" : "gameplay", SimulationTick = snapshot.Tick.Value, Events = frameEvents,
                         VisibleObjects = instanceRenderer.LastDiagnostics.VisibleInstances,
                         ExtractionMilliseconds = snapshots.LastExtractionMilliseconds,
+                        PreparationMilliseconds = snapshots.LastPreparationMilliseconds,
                         PublicationMilliseconds = snapshots.LastPublicationMilliseconds,
                         Phases = MeasureFramePhases(
                             Stopwatch.GetElapsedTime(frameStartedAt, terrainStarted).TotalMilliseconds,
@@ -1083,7 +1101,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                             selectionAfterPrepare - selectionBeforePrepare,
                             instanceRenderer.SelectionMilliseconds - selectionAfterPrepare, submitted ? diagnostics : null, submitted ? graphics.PresentationWaitMilliseconds : 0)
                     };
-                    slowFrames.Add(observation, gameplay: true, submitted);
+                    slowFrames.Add(observation, gameplay: !hidden, submitted);
                 }
                 PublishQualification(
                     diagnostics,

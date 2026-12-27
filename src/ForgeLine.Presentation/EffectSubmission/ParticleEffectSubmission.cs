@@ -93,8 +93,9 @@ internal sealed class ParticleEffectSubmission
         if (snapshot is not null)
         for (int i = 0; i < world.InstanceCount; i++)
         {
+            ref readonly InstanceCore core = ref snapshot.GetCore(i);
+            if (!core.VfxFeature.IsSpecified || (core.Visibility & RenderVisibilityMask.World) == 0) continue;
             RenderInstance instance = snapshot.GetInstance(i);
-            if (!instance.VfxFeature.IsSpecified || (instance.Visibility & RenderVisibilityMask.World) == 0) continue;
             Vector3 position = instance.Transform.Position;
             if (!float.IsFinite(position.X) || !float.IsFinite(position.Y) || !float.IsFinite(position.Z) || !instance.Mesh.IsValid || !instance.Material.IsValid)
                 continue;
@@ -134,7 +135,7 @@ internal sealed class ParticleEffectSubmission
         {
             Candidate candidate = _candidates[i];
             _progress[i] = default;
-            VfxFeaturePresentationMetadata feature = snapshot!.GetInstance(candidate.InstanceIndex).VfxFeature;
+            VfxFeaturePresentationMetadata feature = snapshot!.GetCore(candidate.InstanceIndex).VfxFeature;
             ulong ticks = feature.SpawnedAtTick > 0 && snapshot.Tick.Value >= feature.SpawnedAtTick
                 ? snapshot.Tick.Value - feature.SpawnedAtTick : 0;
             if (candidate.Fallback)
@@ -210,7 +211,7 @@ internal sealed class ParticleEffectSubmission
                 if (_candidates[i].Key.Kind == VfxEffectKind.SmokeScreen) { _meshFallback.Add(_candidates[i].Key); fallback++; }
                 else suppressed++;
             }
-            if (_progress[i].Drawn && snapshot!.GetInstance(_candidates[i].InstanceIndex).VfxFeature.Continuous)
+            if (_progress[i].Drawn && snapshot!.GetCore(_candidates[i].InstanceIndex).VfxFeature.Continuous)
                 CountCycles(_candidates[i].Key.Kind, _progress[i]);
         }
         ParticleDepthOrdering.Sort(_particles.AsSpan(0, _count), _depthKeys, matrices.View);
