@@ -281,6 +281,7 @@ internal static class VisualReferenceCapture
                         if (frontend.BackgroundDiagnostics.State != "Ready") throw new InvalidDataException("Requested cinematic background is unavailable.");
                     }
                     using var selection = new DebugDrawRenderer(graphics, depthEnabled: false, lineWidthPixels: 3);
+                    using var borderRenderer = new DebugDrawRenderer(graphics, depthEnabled: true, lineWidthPixels: 2);
                     try
                     {
                     using var materialReference = fixture.Kind == VisualReferenceSceneKind.MaterialFoundation ? new MaterialReferenceRenderer(graphics, lighting) : null;
@@ -325,6 +326,8 @@ internal static class VisualReferenceCapture
                         else
                             indicators.Circle(instance.Transform.Position + Vector3.UnitY, 5, new(0, .8f, .2f, 1));
                     }
+                    var border = new DebugDraw { Enabled = true };
+                    if (ground.PresentationProfile.Surroundings is { } surroundings) new MapBorderLine(surroundings).Draw(border, camera, default, default);
                     var information = sharedFixture?.Information ?? RtsInformationLayerView.Empty with { SelectedEntities = selected,
                         Cursor = uiScenario == UiReferenceScenario.Targeting ? RtsCursorKind.Attack : RtsCursorKind.Default,
                         HasPointer = uiScenario == UiReferenceScenario.Targeting, PointerPosition = new(display.Width * .5f, display.Height * .5f) };
@@ -388,6 +391,7 @@ internal static class VisualReferenceCapture
                             profile.Shadows, ref worldPasses,
                             graphics.AmbientOcclusion.Enabled ? GraphicsAmbientOcclusionView.From(camera.GetMatrices(context.Width, context.Height).Projection, camera.Distance) : null,
                             ClientTemporalView.From(graphics, camera, world, context.Width, context.Height));
+                        if (border.Lines.Length > 0) borderRenderer.Render(context, camera, border);
                         if (fixture.Overlay is null) selection.Render(context, camera, indicators);
                         else selection.Render(context, camera, indicators, RtsUiLayout.ScaleForDpi(rasterDpi) * uiScale);
                         if (panel.Ring.UsesRing)

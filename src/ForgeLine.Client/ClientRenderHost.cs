@@ -588,6 +588,8 @@ internal sealed partial class ClientRenderHost : IDisposable
             var debugDraw =
                 new DebugDraw();
             var dockingZoneDraw = new DebugDraw { Enabled = true };
+            MapBorderLine? borderLine = _terrainProfile?.Surroundings is { } surroundings ? new(surroundings) : null;
+            TimeSpan borderLineAt = default;
             var selectedOrderDraw = new DebugDraw { Enabled = true };
             var frameTimingTracker =
                 new FrameTimingTracker();
@@ -819,6 +821,9 @@ internal sealed partial class ClientRenderHost : IDisposable
                         current.InformationLayer.SelectedEntities,
                         snapshot.Hover?.Entity ?? default,
                         current.ActionPanel.Mode == PlayerActionPanelMode.Logistics);
+                if (current.PreAlphaUx.Mode == PreAlphaUxMode.None && current.Frontend is null)
+                    borderLine?.Draw(dockingZoneDraw, renderCamera, current.InformationLayer.MovementFeedback, uiNow - borderLineAt);
+                borderLineAt = uiNow;
 
                 terrainRenderer.DebugChunksEnabled =
                     current.DebugOverlay.IsEnabled(

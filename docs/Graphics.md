@@ -268,6 +268,20 @@ Central Divide and Split Basin have a river in the blocked divide. `AuthoredWate
 
 [Bridge and ford before and after](evidence/water/bridge-and-ford-before-after.jpg), drawn by the software adapter. A device without readable depth shows the gorge with wet ground but no water. The reasons are in [the decision record](adr/RiversInTheBlockedDivide.md).
 
+## Landscape beyond the border
+
+A map does not end in darkness. `LandscapeBelt` continues it by at least 1,500 m on all sides. The client creates it once while a match loads, from the drawn ground of the map, so the same map always has the same surroundings. Authored and generated maps both have it.
+
+- **Ground:** the heights and materials of the border continue outward and turn into rolling hills. Fields and woods lie between them. The skirt at the border hides the finer steps of the map.
+- **River:** it leaves the map with its width and level and flows on through a valley.
+- **Woods:** `LandscapeWoods` plants trees in the two rings of chunks next to the map. The renderer keeps at most 256 chunks of plants, so a map with more than 144 chunks has one ring or none. Further out, darker ground stands for the woods.
+- **Haze:** from 450 m outside the border the land fades into the haze color of the [time of day](#match-daylight), and the same color fills the sky (`SceneBackground`). A material of its own (`LANDSCAPE`) does this, so the ground of the map does not pay for it.
+- **Border line:** `MapBorderLine` draws a thin line where the map ends. It appears when the camera looks at a place within 90 m of the border from less than 400 m away, and for three seconds when an order is given within 60 m of it.
+- **Limits:** the surroundings are only a picture. Movement, building, picking and sight end at the border, and the camera has the same limits as before.
+- **Cost:** 33 x 33 points per 512 m, without further levels of detail. **Surface detail** and **Vegetation** in the graphics settings control it, like the ground and the trees of the map.
+
+[Border before and after](evidence/landscape/border-before-after.jpg), drawn by the software adapter. The reasons are in [the decision record](adr/LandscapeBeyondTheBorder.md).
+
 ## Terrain texture budget
 
 The shader sample/binding budget is deliberately bounded at thirteen textures per draw, with a maximum of four active material layers. Material GPU textures are cached and reused, and each terrain chunk owns one persistent control texture. No descriptors are allocated during ordinary per-frame terrain submission.

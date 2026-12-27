@@ -58,6 +58,9 @@ public sealed class LandscapeBelt
     /// <summary>The ground around the map, without the map itself.</summary>
     public TerrainWorld Ground { get; }
 
+    /// <summary>The drawn ground of the map itself.</summary>
+    internal TerrainWorld MapGround => _map;
+
     /// <summary>How far the ground reaches beyond the border.</summary>
     public float Reach { get; }
 
