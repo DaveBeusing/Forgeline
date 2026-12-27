@@ -16,7 +16,8 @@ internal interface IClientWorldPassRecorder
 internal static class ClientWorldPassSequence
 {
     internal static void Record<T>(IGraphicsCommandContext context, GraphicsAtmosphereView? atmosphere,
-        GraphicsShadowCascades? shadow, GraphicsDirectionalShadowSettings shadows, ref T recorder)
+        GraphicsShadowCascades? shadow, GraphicsDirectionalShadowSettings shadows, ref T recorder,
+        GraphicsAmbientOcclusionView? occlusion = null)
         where T : struct, IClientWorldPassRecorder
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -25,6 +26,7 @@ internal static class ClientWorldPassSequence
             throw new ArgumentException("Enabled shadows require a matching frame input; disabled shadows must not submit one.");
         context.BeginPass(GraphicsFramePass.World);
         if (atmosphere.HasValue) context.SetAtmosphereView(atmosphere.Value);
+        if (occlusion.HasValue) context.SetAmbientOcclusionView(occlusion.Value);
         if (shadow is { } cascades)
         {
             context.BeginDirectionalShadowPass(cascades);

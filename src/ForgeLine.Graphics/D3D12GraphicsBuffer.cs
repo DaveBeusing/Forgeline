@@ -18,17 +18,18 @@ internal sealed class D3D12GraphicsBuffer : IGraphicsBuffer
     internal D3D12GraphicsBuffer(
         D3D12GraphicsDevice owner,
         GraphicsBufferDescription description,
-        ID3D12Resource resource)
+        D3D12MemoryPool.PooledResource memory)
     {
+        ID3D12Resource resource = memory.Native;
         Owner = owner;
         Description = description;
         _resource = resource;
         try { Lifetime = owner.RegisterResource(() =>
             {
-                resource.Dispose();
+                memory.Dispose();
                 if (_clearView >= 0) owner.ReleaseClearView(_clearView);
             }, checked((long)description.SizeInBytes)); }
-        catch { resource.Dispose(); throw; }
+        catch { memory.Dispose(); throw; }
         try { owner.RegisterBoundBuffer(Lifetime, description); }
         catch
         {

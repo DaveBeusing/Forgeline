@@ -32,5 +32,5 @@ float4 PSMain(PixelInput input) : SV_Target0
 
     return float4(
         color,
-        input.Color.a);
+        SURFACE_ALPHA(input.Color.a));
 }

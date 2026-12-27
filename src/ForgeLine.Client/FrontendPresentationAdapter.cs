@@ -271,6 +271,7 @@ internal static class FrontendPresentationAdapter
                 new(GraphicsSettingsText.Get("VerticalSync"), settings.FramePresentation.VerticalSync ? "ON" : "OFF", IsFocused: focused == FrontendSettingsField.VerticalSync, CanDecrease: true, CanIncrease: true),
                 new(GraphicsSettingsText.Get("FrameLimit"), settings.FramePresentation.FrameLimit == 0 ? "OFF" : $"{settings.FramePresentation.FrameLimit}", IsFocused: focused == FrontendSettingsField.FrameLimit, CanDecrease: true, CanIncrease: true),
                 new(GraphicsSettingsText.Get("LowDelay"), settings.FramePresentation.LowDelay ? "ON" : "OFF", IsFocused: focused == FrontendSettingsField.LowDelay, CanDecrease: true, CanIncrease: true),
+                new(GraphicsSettingsText.Get("AmbientOcclusion"), Choice(graphics.AmbientOcclusion, effective.AmbientOcclusion.Quality), IsFocused: focused == FrontendSettingsField.AmbientOcclusion, CanDecrease: true, CanIncrease: true),
             };
         interaction ??= new SettingsInteractionModel();
         foreach (var settingField in Enum.GetValues<FrontendSettingsField>())

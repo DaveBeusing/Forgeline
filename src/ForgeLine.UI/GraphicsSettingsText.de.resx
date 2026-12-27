@@ -8,4 +8,6 @@
   <data name="FrameLimitHelp" xml:space="preserve"><value>Hoechste Zahl der Bilder pro Sekunde. 141, 162 und 237 passen zu Bildschirmen mit 144, 165 und 240 Hz und variabler Bildrate. Menues nutzen hoechstens 60, ein inaktives Fenster 30.</value></data>
   <data name="LowDelay" xml:space="preserve"><value>NIEDRIGE VERZOEGERUNG</value></data>
   <data name="LowDelayHelp" xml:space="preserve"><value>Maus und Kamera reagieren schneller. Grosse Schlachten koennen Bilder pro Sekunde verlieren.</value></data>
+  <data name="AmbientOcclusion" xml:space="preserve"><value>UMGEBUNGSVERDECKUNG</value></data>
+  <data name="AmbientOcclusionHelp" xml:space="preserve"><value>Weiche Abdunklung in Ecken, Graeben und unter Fahrzeugen. Gilt ab dem naechsten Gefecht.</value></data>
 </root>

@@ -2,7 +2,7 @@
 
 [Documentation hub](README.md) · [Repository overview](../README.md) · [Writing conventions](DocumentationGuide.md)
 
-This catalog links **all 412 Markdown documents** in the repository. Choose a topic below, then expand its document list. Existing filenames and historical records remain in place.
+This catalog links **all 413 Markdown documents** in the repository. Choose a topic below, then expand its document list. Existing filenames and historical records remain in place.
 
 > [!NOTE]
 > A guide can include dated measurements. A qualification record applies to its named source and environment; a runbook or plan is not proof of execution. [Project Context](ProjectContext.md#source-precedence) defines precedence, and [PR Versioning](ReleaseVersioning.md) owns the active version policy.
@@ -21,7 +21,7 @@ This catalog links **all 412 Markdown documents** in the repository. Choose a to
 | [Navigation design and diagnostics](#navigation-design-and-diagnostics) | 13 |
 | [Rendering lanes and source-bound records](#rendering-lanes-and-source-bound-records) | 52 |
 | [Qualification archives and integration records](#qualification-archives-and-integration-records) | 23 |
-| [Architecture decisions](#architecture-decisions) | 52 |
+| [Architecture decisions](#architecture-decisions) | 53 |
 | [Implementation plans](#implementation-plans) | 9 |
 | [Asset-source instructions](#asset-source-instructions) | 13 |
 | [Tooling and build documentation](#tooling-and-build-documentation) | 6 |
@@ -113,7 +113,7 @@ This catalog links **all 412 Markdown documents** in the repository. Choose a to
 ## World, maps and movement
 
 <details>
-<summary>Browse 28 documents</summary>
+<summary>Browse 29 documents</summary>
 
 | Document | Kind | Repository path |
 | :--- | :--- | :--- |
@@ -462,11 +462,12 @@ This catalog links **all 412 Markdown documents** in the repository. Choose a to
 ## Architecture decisions
 
 <details>
-<summary>Browse 52 documents</summary>
+<summary>Browse 56 documents</summary>
 
 | Document | Kind | Repository path |
 | :--- | :--- | :--- |
 | [World anchored action rings](adr/0043-world-anchored-action-rings.md) | Decision | `docs/adr/0043-world-anchored-action-rings.md` |
+| [Ambient occlusion of the sky light](adr/AmbientOcclusionOfTheSkyLight.md) | Decision | `docs/adr/AmbientOcclusionOfTheSkyLight.md` |
 | [Atmospheric Scene Depth Composition](adr/AtmosphericSceneDepthComposition.md) | Decision | `docs/adr/AtmosphericSceneDepthComposition.md` |
 | [Bounded analytic GPU particles](adr/BoundedAnalyticGpuParticles.md) | Decision | `docs/adr/BoundedAnalyticGpuParticles.md` |
 | [Bounded conveyor priority routing](adr/BoundedConveyorPriorityRouting.md) | Decision | `docs/adr/BoundedConveyorPriorityRouting.md` |
