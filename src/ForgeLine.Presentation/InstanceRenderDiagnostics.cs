@@ -28,6 +28,13 @@ public readonly record struct InstanceRenderDiagnostics(
     public int ChosenByGraphicsCard { get; init; }
     /// <summary>Visible instances that were not drawn, because others cover them completely.</summary>
     public int HiddenInstances { get; init; }
+    /// <summary>
+    /// Recorded draw calls for which the graphics card found nothing to show. <see cref="DrawCalls"/> and
+    /// <see cref="HighlightDrawCalls"/> do not include them.
+    /// </summary>
+    public int EmptyDrawCalls { get; init; }
+    /// <summary>Draw calls that add objects which the last picture did not show. <see cref="DrawCalls"/> does not include them.</summary>
+    public int LateDrawCalls { get; init; }
     /// <summary>The view had more parts than fit in, so every object showed its lowest detail.</summary>
     public bool DetailReduced { get; init; }
     public ResourceDepositRenderDiagnostics ResourceDeposits { get; init; }

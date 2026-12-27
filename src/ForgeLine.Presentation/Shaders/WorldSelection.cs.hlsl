@@ -78,7 +78,7 @@ static const uint InMainView = 1u | (1u << LateView);
 // Next to the last level of an object stands whether the last picture has shown it.
 static const uint WasShown = 4;
 // The totals begin with the parts of every view, then with what they would be at the lowest detail.
-static const uint LowestTotals = 32, SeenTotals = 64, ReducedFlag = 80, MeshTotals = 84, CoveredParts = 92, Compared = 96, Cuts = 96, HiddenTotals = 116, RowsUsed = 124, Sizes = 128, SizeSteps = 256;
+static const uint LowestTotals = 32, FilledDraws = 36, SeenTotals = 64, ReducedFlag = 80, MeshTotals = 84, CoveredParts = 92, Compared = 96, Cuts = 96, HiddenTotals = 116, RowsUsed = 124, Sizes = 128, SizeSteps = 256;
 
 // Marked objects of different colors can cover each other. Every color has its own place in the range of a draw call, so that
 // the picture does not depend on which object was written first. The first color uses the count of the view.
@@ -380,6 +380,8 @@ void CSMain()
 {
     uint groups = FrameWord(27), used = FrameWord(2), next = Phase() == 2 ? Totals.Load(RowsUsed) : 0, now = ViewsNow();
     uint2 meshes = Phase() == 2 ? Totals.Load2(MeshTotals) : 0;
+    // The draw calls that show something: those of the world, the late ones and those of the highlights.
+    uint3 filled = Phase() == 2 ? Totals.Load3(FilledDraws) : 0;
     for (uint i = 0; i < Views; i++)
     {
         // The motion has a buffer of its own and comes last.
@@ -399,6 +401,7 @@ void CSMain()
                 count += rows;
             }
             uint3 mesh = Groups.Load3(group * 12);
+            if (count != 0) filled += uint3(view == 0, view == LateView, view == SilhouetteView || view == OutlineView);
             if ((view == 0 || view == LateView) && (mesh.z & 1)) meshes += uint2(count, (mesh.z & 2) ? count : 0);
             Arguments.Store4(entry * 20, uint4(mesh.x, count, mesh.y, 0));
             Arguments.Store(entry * 20 + 16, next);
@@ -409,6 +412,7 @@ void CSMain()
     // The first cut belongs to no shadow.
     if (Phase() == 2) Totals.Store(Compared, 1);
     Totals.Store2(MeshTotals, meshes);
+    Totals.Store3(FilledDraws, filled);
 }
 #endif
 
