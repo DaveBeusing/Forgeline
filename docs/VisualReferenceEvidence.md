@@ -96,7 +96,7 @@ Long animated combat, natural unit/production/logistics workloads, continuous LO
 
 ## World environment integration
 
-Traverse uses path version 2 with changing target, yaw and distance. Optional haze, authored surface marks and environment/vegetation inputs are recorded and participate in workload comparison. Residency settings are excluded only as the measured resource implementation; review pixel, draw and memory equality independently. See [World environment rendering](WorldEnvironmentRendering.md).
+Traverse uses path version 2 with changing target, yaw and distance. `Fronts` belongs to `BattleTheatre` alone: it visits every front in one closed loop and rises once to the whole map. `-WholeMap` shows that scene's complete map with the `Strategic` zoom; see [the large battle](VisualBudgets.md#the-large-battle). Optional haze, authored surface marks and environment/vegetation inputs are recorded and participate in workload comparison. Residency settings are excluded only as the measured resource implementation; review pixel, draw and memory equality independently. See [World environment rendering](WorldEnvironmentRendering.md).
 
 
 ## Effect stress fixtures
