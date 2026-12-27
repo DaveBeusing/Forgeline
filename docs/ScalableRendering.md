@@ -33,7 +33,7 @@ InstanceRenderDiagnostics adds ClusterTests, RejectedClusters (both count groups
 Run Release tests and existing architecture/version checks, then use a clean committed source and fresh output paths:
 
 ```powershell
-dotnet run --project benchmarks/ForgeLine.Rendering.Benchmarks -c Release --no-build -- --filter '*FrameWorkerBenchmarks*'
+dotnet run --project benchmarks/ForgeLine.Rendering.Benchmarks -c Release --no-build -- --frame-workers artifacts/frame-workers.json
 dotnet run --project benchmarks/ForgeLine.Rendering.Benchmarks -c Release --no-build -- --frame-hotpaths artifacts/scalable-cpu.json
 ./build/Invoke-RtsReferenceQualification.ps1 -Capture -Scenes CombatSupportRepeated,IndustrialBase -Profiles Medium -Zooms CloseTactical,Strategic -Displays 1920x1080 -CameraPath Sweep -Warmups 128 -Samples 512 -RepeatCaptures 8 -OutputRoot artifacts/scalable-native
 ./build/Invoke-RtsReferenceQualification.ps1 -Capture -Scenes CombatSupportRepeated,IndustrialBase -Profiles Medium -Zooms NormalGameplay -Displays 1920x1080 -ResolutionScale .75 -Warmups 64 -Samples 256 -RepeatCaptures 8 -OutputRoot artifacts/scalable-scaled

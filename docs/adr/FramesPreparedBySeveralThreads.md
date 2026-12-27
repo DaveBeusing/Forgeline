@@ -30,6 +30,8 @@ Letting threads write into a shared list with a counter would save the joining. 
 | 1 | 6.3 / 6.7 ms |
 | 4 | 3.3 / 4.2 ms |
 
+These are runs of 150 to 300 frames. The longer measurement with `--frame-workers`, 1,024 frames, gives 6.2 / 12.1 ms with one thread, 3.8 / 5.4 ms with four and 3.9 / 6.3 ms with eight threads on these four processors. The machine is shared, so its p95 varies a lot.
+
 About 0.95 ms of this stays on the render thread with any number of threads. The goal of 2 ms at p95 with eight threads is to be measured on the reference computer, because this machine has only four processors.
 
 `BattleTheatre` in battle, ticks beside pictures at the same time, 70 ticks per run, two and three runs. One helper, as chosen for four processors.

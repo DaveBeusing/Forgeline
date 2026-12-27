@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using System.Text.Json;
 using BenchmarkDotNet.Attributes;
 using ForgeLine.Graphics;
 using ForgeLine.Jobs;
@@ -48,6 +50,29 @@ public class FrameWorkerBenchmarks : IDisposable
         _renderer.Submit();
         _renderer.Retire();
         return _renderer.LastDiagnostics.VisibleInstances;
+    }
+
+    /// <summary>Writes the distribution over single frames, because slow frames disappear in the mean of many.</summary>
+    internal static void RunDistribution(string outputPath, int frames = 1024)
+    {
+        var runs = new List<object>();
+        foreach (int threads in new[] { 1, 4, 8 })
+        {
+            using var benchmark = new FrameWorkerBenchmarks { Objects = 10_000, Threads = threads };
+            benchmark.Setup();
+            for (int i = 0; i < 128; i++) benchmark.Frame();
+            var milliseconds = new double[frames];
+            for (int i = 0; i < frames; i++)
+            {
+                long start = Stopwatch.GetTimestamp();
+                benchmark.Frame();
+                milliseconds[i] = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+            }
+            Array.Sort(milliseconds);
+            double Percentile(double share) => milliseconds[(int)Math.Ceiling(share * frames) - 1];
+            runs.Add(new { threads, objects = benchmark.Objects, frames, p50 = Percentile(.5), p95 = Percentile(.95), p99 = Percentile(.99) });
+        }
+        File.WriteAllText(outputPath, JsonSerializer.Serialize(new { schemaVersion = 1, processors = Environment.ProcessorCount, unit = "ms", runs }));
     }
 
     [GlobalCleanup]
