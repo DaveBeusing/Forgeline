@@ -15,6 +15,47 @@ public sealed class CardSelectionTests
     private const int RowWords = 28, MaterialWord = 20;
     internal static readonly Lazy<RuntimeAssetCatalog> Assets = new(() => RuntimeAssetCatalog.Load(Path.Combine(RepositoryRoot(), "assets/runtime")));
 
+    [Fact]
+    public void AutomaticSelectionKeepsMotionWhenSnapshotDensityChanges()
+    {
+        using var stage = new SelectionStage(DirectionalShadowQuality.Low);
+        using SimpleInstanceRenderer renderer = stage.CreateRenderer(), reference = stage.CreateReference();
+        renderer.SelectsOnCard = null;
+        var battle = new SelectionBattle(6000, half: 150);
+        battle.Instances.RemoveAll(static instance => !instance.UnitFeature.IsSpecified);
+        var camera = new RtsCamera(new() { InitialDistance = 500 });
+        int moving = 0;
+        bool wasDense = true;
+        for (int picture = 0; picture < 12; picture++)
+        {
+            bool dense = picture / 2 % 2 == 0;
+            bool sweptDense = dense || wasDense;
+            for (int i = 0; i < battle.Instances.Count; i++)
+                battle.Instances[i] = battle.Instances[i] with
+                {
+                    Transform = battle.Instances[i].Transform with
+                    {
+                        Position = battle.Instances[i].Transform.Position + new Vector3(.1f, 0, .1f) +
+                            (i < 1600 && dense != wasDense ? new Vector3(dense ? -10000 : 10000, 0, 0) : Vector3.Zero)
+                    }
+                };
+            wasDense = dense;
+            battle.Publish();
+            var request = new ViewRequest(camera, battle.World, 1, picture * .05);
+            List<DrawnRow> expected = stage.DrawReference(reference, request)[^1], actual = stage.Draw(renderer, request)[^1];
+            // Swept bounds keep outgoing units as candidates until the following unchanged snapshot.
+            Assert.Equal(sweptDense, renderer.CardSelects);
+            List<DrawnRow> moves = actual.FindAll(Moves);
+            moving += moves.Count;
+            // A handover may omit motion for one picture; it must never invent motion or reuse another object's past.
+            (int unknown, _) = Compare(moves, expected, [], out string detail);
+            Assert.True(unknown == 0, $"picture {picture}: {unknown} unknown moving parts. {detail}");
+        }
+        Assert.True(moving > 1000);
+
+        static bool Moves(DrawnRow row) => Enumerable.Range(0, 16).Any(word => MathF.Abs(row.Words[word] - row.Words[word + 16]) > 1e-3f);
+    }
+
     [Theory]
     [InlineData(DirectionalShadowQuality.Low)]
     [InlineData(DirectionalShadowQuality.Medium)]
