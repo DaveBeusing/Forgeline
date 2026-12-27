@@ -242,7 +242,7 @@ internal static class VisualReferenceCapture
                     if (sharedFixture is null && request.SurfaceMarks.Length > 0) terrainProfile = terrainProfile.WithSurfaceMarks(new TerrainSurfaceMarks(request.SurfaceMarks));
                     using var ground = new TerrainRenderer(graphics, terrain, runtimeAssets: catalog, lighting: lighting,
                         surfaceDetail: profile.TerrainDetail, textureDetail: profile.Textures, residency: profile.TerrainResidency,
-                        environment: profile.Environment, presentationProfile: terrainProfile) { DebugChunksEnabled = false };
+                        environment: profile.Environment, presentationProfile: terrainProfile) { DebugChunksEnabled = false, Haze = composition.Atmosphere.Color };
                     try
                     {
                     using var meshes = new SimpleInstanceRenderer(graphics, catalog, lighting: lighting,
@@ -259,7 +259,7 @@ internal static class VisualReferenceCapture
                     var localLights = new LocalLightRenderer(graphics, lighting);
                     using var particles = new ParticleVfxRenderer(graphics, catalog, profile.Particles, lighting,
                         terrain, ground.PresentationProfile);
-                    using var water = new WaterRenderer(graphics, ground.PresentationProfile.Water, lighting, profile.TerrainDetail, profile.VegetationMotion);
+                    using var water = new WaterRenderer(graphics, ground.PresentationProfile.Water, lighting, profile.TerrainDetail, profile.VegetationMotion, ground.PresentationProfile.Surroundings);
                     try
                     {
                     using var hud = new GameplayHudRenderer(graphics, catalog) { River = ground.PresentationProfile.Water?.Reaches ?? [] };
@@ -434,7 +434,7 @@ internal static class VisualReferenceCapture
                         if (!meshes.AssetsPrepared) PrepareTerrain();
                         ulong beforePresent = graphics.PresentedFrameCount;
                         var beforeSubmission = (graphics as IGraphicsRenderTelemetry)?.LastSubmission;
-                        graphics.RenderFrame(GraphicsColor.ForgeLineClear, record);
+                        graphics.RenderFrame(ground.Background, record);
                         meshes.Submit(); meshes.Retire();
                         ReferenceFixturePresentation.RequireSuccessful(beforePresent, graphics.PresentedFrameCount, beforeSubmission, (graphics as IGraphicsRenderTelemetry)?.LastSubmission);
                     }
@@ -474,11 +474,11 @@ internal static class VisualReferenceCapture
                         if (request.CaptureStageDiagnostics || request.CaptureBoundInputProvenanceVersion == 1)
                         {
                             using var attemptScope = worldAttempt = GraphicsWorldBindingJournal.BeginAttempt();
-                            stageCapture = graphics.CaptureFrameDiagnostics(GraphicsColor.ForgeLineClear, record,
+                            stageCapture = graphics.CaptureFrameDiagnostics(ground.Background, record,
                                 request.CaptureBoundInputProvenanceVersion == 1 ? GraphicsCaptureStages.FinalColor : GraphicsCaptureStages.All);
                             pixels = stageCapture.FinalRgba;
                         }
-                        else pixels = graphics.CaptureFrame(GraphicsColor.ForgeLineClear, record, captureShadowDepth: request.CaptureShadowDiagnostics);
+                        else pixels = graphics.CaptureFrame(ground.Background, record, captureShadowDepth: request.CaptureShadowDiagnostics);
                         if (request.CapturePostFrameResourceSnapshotVersion is 1 or 2)
                         {
                             if (repetition is < 0 or > 7) throw new InvalidDataException("Selected late capture repetition unavailable.");

@@ -184,6 +184,7 @@ public sealed partial class TerrainRenderer : IDisposable
                         GraphicsTextureColorSpace.Linear);
             }
 
+            LoadLandscape(appearance);
             EnsureRequiredBudgets(0);
             long indexStarted = Stopwatch.GetTimestamp();
             _sharedIndices = graphics.CreateInitializedStaticBuffer(
@@ -217,6 +218,7 @@ public sealed partial class TerrainRenderer : IDisposable
             _fallbackOrm?.Dispose();
             _fallbackNormal?.Dispose();
             _fallbackBaseColor?.Dispose();
+            DisposeLandscape();
             _runtimeAssets?.Dispose();
             _pipeline?.Dispose();
             _shadowPipeline?.Dispose();
@@ -563,6 +565,9 @@ public sealed partial class TerrainRenderer : IDisposable
             drawCalls++;
         }
 
+        var landscape = RenderLandscape(context, frustum, constants);
+        drawCalls += landscape.Draws; submittedTriangles += landscape.Triangles;
+
         double submissionMilliseconds =
             Stopwatch.GetElapsedTime(
                     startedAt)
@@ -612,6 +617,7 @@ public sealed partial class TerrainRenderer : IDisposable
         _fallbackOrm?.Dispose();
         _fallbackNormal?.Dispose();
         _fallbackBaseColor?.Dispose();
+        DisposeLandscape();
         _runtimeAssets?.Dispose();
         _pipeline.Dispose();
         _shadowPipeline?.Dispose();

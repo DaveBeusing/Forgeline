@@ -17,7 +17,7 @@ struct VertexInput
 {
     // Place and share of sunlight that reaches it past the walls of the gorge.
     float4 Place : POSITION;
-    // Speed of the water, foam.
+    // Speed of the water, foam, haze beyond the border of the map.
     float4 Flow : TEXCOORD0;
     // Ripples: place, age in seconds, strength.
     float4 Ripples[RIPPLES] : RIPPLE;

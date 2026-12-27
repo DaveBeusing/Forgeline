@@ -55,7 +55,7 @@ internal sealed partial class ClientRenderHost
         _fixtureSequence!.Acknowledge(ordinal);
     }
     private void CaptureFixtureReadback(IGraphicsDevice graphics, Action<IGraphicsCommandContext> commands, Action prepare, SimpleInstanceRenderer meshes,
-        Func<RtsCameraState> actualCamera)
+        Func<RtsCameraState> actualCamera, GraphicsColor background)
     {
         var recipe = _referenceFixture!;
         byte[]? original = null;
@@ -78,9 +78,9 @@ internal sealed partial class ClientRenderHost
             if (recipe.CaptureStageDiagnostics)
             {
                 using var attemptScope = worldAttempt = GraphicsWorldBindingJournal.BeginAttempt();
-                stageCapture = graphics.CaptureFrameDiagnostics(GraphicsColor.ForgeLineClear, commands);
+                stageCapture = graphics.CaptureFrameDiagnostics(background, commands);
             }
-            pixels = stageCapture?.FinalRgba ?? graphics.CaptureFrame(GraphicsColor.ForgeLineClear, commands, recipe.CaptureShadowDiagnostics);
+            pixels = stageCapture?.FinalRgba ?? graphics.CaptureFrame(background, commands, recipe.CaptureShadowDiagnostics);
             meshes.Submit(); meshes.Retire();
             ReferenceFixturePresentation.RequireSuccessful(beforePresent, graphics.PresentedFrameCount, beforeSubmission, ((IGraphicsRenderTelemetry)graphics).LastSubmission);
             _fixtureWorldInputInspector?.AfterCapture(stageCapture);

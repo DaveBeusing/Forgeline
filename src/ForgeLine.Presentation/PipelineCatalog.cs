@@ -15,6 +15,7 @@ public static class PipelineCatalog
         var recorder = GraphicsPipelineRecorder.For(graphics);
         WorldEnvironmentSettings appearance = environment with { ReceivesLocalLights = recorder.LocalLights.Enabled };
         TerrainMaterialPipeline.CreateTerrainPipeline(recorder, terrainDetail, appearance);
+        TerrainMaterialPipeline.CreateTerrainPipeline(recorder, terrainDetail with { Landscape = true }, appearance);
         InstanceMaterialPipeline.CreatePipeline(recorder, appearance);
         InstanceMaterialPipeline.CreateTexturedPipeline(recorder, appearance);
         FoliageMaterialPipeline.Create(recorder, appearance);

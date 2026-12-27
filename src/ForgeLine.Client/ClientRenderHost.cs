@@ -505,6 +505,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                 lighting: lighting, surfaceDetail: qualityProfile.TerrainDetail, textureDetail: qualityProfile.Textures,
                 residency: _referenceFixture is null ? qualityProfile.TerrainResidency.ForGameplay(terrain.Chunks.Count) : qualityProfile.TerrainResidency,
                 environment: qualityProfile.Environment);
+            terrainRenderer.Haze = atmosphere.Color;
             using var instanceRenderer = new SimpleInstanceRenderer(graphics, _runtimeAssets, lighting,
                 lodDiameterScale: qualityProfile.LodDiameterScale, textureDetail: qualityProfile.Textures, vegetationMotion: qualityProfile.VegetationMotion,
                 environment: qualityProfile.Environment, vegetation: qualityProfile.Vegetation, unitHighlights: true);
@@ -515,7 +516,8 @@ internal sealed partial class ClientRenderHost : IDisposable
                 qualityProfile.GroundCover, qualityProfile.Environment, qualityProfile.VegetationMotion) { Complete = _referenceFixture is not null };
             using var particleRenderer = new ParticleVfxRenderer(graphics, _runtimeAssets, qualityProfile.Particles, lighting,
                 terrain, terrainRenderer.PresentationProfile);
-            using var waterRenderer = new WaterRenderer(graphics, _terrainProfile?.Water, lighting, qualityProfile.TerrainDetail, qualityProfile.VegetationMotion);
+            using var waterRenderer = new WaterRenderer(graphics, _terrainProfile?.Water, lighting, qualityProfile.TerrainDetail, qualityProfile.VegetationMotion,
+                _terrainProfile?.Surroundings);
             var localLights = new LocalLightRenderer(graphics, lighting);
             long lastParticleFrame = Stopwatch.GetTimestamp();
             var dockFeedback = new UiInteractionFeedback();
@@ -665,7 +667,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                     if (Volatile.Read(ref _fixtureCaptureRequested) != 0 && fixtureRecord is not null && fixturePrepareReadback is not null)
                     {
                         graphics.WaitForIdle(); liveTelemetry?.DrainGpu();
-                        CaptureFixtureReadback(graphics, fixtureRecord, fixturePrepareReadback, instanceRenderer, renderCamera.CaptureState);
+                        CaptureFixtureReadback(graphics, fixtureRecord, fixturePrepareReadback, instanceRenderer, renderCamera.CaptureState, terrainRenderer.Background);
                         continue;
                     }
                     if (!_fixtureSequence!.TryRead(out fixtureOrdinal)) continue;
@@ -1017,7 +1019,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                     };
                 var fixtureBeforeSubmission = _referenceFixture is null ? null : (graphics as IGraphicsRenderTelemetry)?.LastSubmission;
                 long renderCallStartedAt = Stopwatch.GetTimestamp();
-                graphics.RenderFrame(GraphicsColor.ForgeLineClear, recordFrame);
+                graphics.RenderFrame(terrainRenderer.Background, recordFrame);
                 long renderCallEndedAt = Stopwatch.GetTimestamp();
                 if (_referenceFixture is not null)
                 {

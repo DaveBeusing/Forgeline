@@ -119,7 +119,8 @@ float4 PSMain(WaterVertex input) : SV_Target0
     color = lerp(color, .62 * daylight, white);
     cover = lerp(cover, .9, white);
     color += sun * min(glint, 2.5) * (1 - white) / max(cover, .1);
-    cover *= saturate(water / .05);
+    // The ground below already shows the haze.
+    cover *= saturate(water / .05) * (1 - input.Flow.w);
     clip(cover - .003);
 #if !LINEAR_SCENE
     color *= input.AmbientExposure.w;

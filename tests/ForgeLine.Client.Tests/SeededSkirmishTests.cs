@@ -91,8 +91,8 @@ public sealed class SeededSkirmishTests
     public void SettledMapsKeepTheGroundAndSceneryBudgets(string profile)
     {
         var package = GeneratedMapCompiler.Compile(new() { SettlementProfileId = profile }, Assets, Token);
-        Assert.NotNull(ClientGeneratedMapStore.CreateTerrainProfile(package, null));
-        var scenery = ClientGeneratedMapStore.CreateDecorations(package, Token).Capture();
+        var ground = ClientGeneratedMapStore.CreateTerrainProfile(package, null);
+        var scenery = ClientGeneratedMapStore.CreateDecorations(package, ground, Token).Capture();
         Assert.Equal(package.Manifest.DecorationInstances + package.Definition.Settlement.Objects.Count, scenery.InstanceCount);
     }
 

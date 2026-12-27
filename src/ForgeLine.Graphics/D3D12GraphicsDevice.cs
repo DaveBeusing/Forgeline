@@ -667,7 +667,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
     }
 
     private static Color4 RenderTargetClearColor(GraphicsColor color, bool sceneOutput) =>
-        new(color.Red, color.Green, color.Blue, sceneOutput ? -1.0f - color.Alpha : color.Alpha);
+        new(color.Red, color.Green, color.Blue, sceneOutput && !color.IsSceneLight ? -1.0f - color.Alpha : color.Alpha);
 
     private void RenderFrameCore(GraphicsColor clearColor, Action<IGraphicsCommandContext>? recordCommands)
     {

@@ -28,11 +28,11 @@ public static class AuthoredGroundDetail
     ], densityPermille: 700, clusterPeriodMillimeters: 64_000, maximumInstancesPerChunk: 1500, maximumTotalInstances: 400_000);
 
     public static ChunkDecorationSnapshot Create(BattlefieldDefinition map, TerrainWorld terrain,
-        CancellationToken cancellationToken = default)
+        TerrainPresentationProfile? profile = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(terrain);
-        TerrainPresentationProfile profile = CreateTerrainProfile(map, terrain);
+        profile ??= CreateTerrainProfile(map, terrain);
         TerrainWorld ground = profile.Water?.Ground ?? terrain;
         int minX = terrain.Chunks.Min(c => c.Coordinate.X), minZ = terrain.Chunks.Min(c => c.Coordinate.Z);
         var recipe = new WorldGenerationRecipe
@@ -53,6 +53,7 @@ public static class AuthoredGroundDetail
                 cancellationToken.ThrowIfCancellationRequested();
                 yield return generator.GenerateChunk(chunk.Coordinate);
             }
+            foreach (EnvironmentScatterChunk chunk in profile.CreateSurroundingPlants(terrain, cancellationToken)) yield return chunk;
         }
     }
 
