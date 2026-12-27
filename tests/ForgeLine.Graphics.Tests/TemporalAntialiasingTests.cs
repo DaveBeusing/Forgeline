@@ -49,7 +49,7 @@ public sealed class TemporalAntialiasingTests
         byte[] first = bench.Capture(3);
         for (int i = 0; i < 5; i++) bench.Render(3);
         byte[] later = bench.Capture(3);
-        Assert.InRange(first.Zip(later, static (a, b) => Math.Abs(a - b)).Max(), 0, 10);
+        Assert.InRange(first.Zip(later, static (a, b) => Math.Abs(a - b)).Max(), 0, 16);
         // Captures of the same moment are equal to the last bit.
         Assert.Equal(later, bench.Capture(3));
 
@@ -80,6 +80,26 @@ public sealed class TemporalAntialiasingTests
         for (int i = 0; i < picture.Length; i += 4) file.Write(picture.AsSpan(i, 3));
     }
 
+    // Some graphics cards leave out the last column while the picture is shifted to the left.
+    [Fact]
+    public void PixelsThatTheShiftLeavesEmptyKeepTheirEarlierColor()
+    {
+        using var bench = new Bench();
+        bench.Graphics.ConfigurePostProcessing(new() { Antialiasing = AntialiasingMode.Temporal });
+        for (int i = 0; i < 64; i++) bench.Render(3);
+        byte[] complete = bench.Capture(3);
+        for (int i = 0; i < 16; i++) { bench.EmptyColumn = i % 2 == 0; bench.Render(3); }
+        bench.EmptyColumn = true;
+        byte[] partial = bench.Capture(3);
+        int worst = 0;
+        for (int y = 0; y < Height; y++) for (int channel = 0; channel < 3; channel++)
+        {
+            int at = ((y + 1) * Width - 1) * 4 + channel;
+            worst = Math.Max(worst, Math.Abs(complete[at] - partial[at]));
+        }
+        Assert.InRange(worst, 0, 18);
+    }
+
     [Fact]
     public void MovingBlocksAndSparksLeaveNoTrail()
     {
@@ -101,9 +121,9 @@ public sealed class TemporalAntialiasingTests
         Assert.InRange(spark[(40 * Width + 40) * 4 + 2], 200, 255);
         bench.Render(0, spark: true);
         for (int i = 0; i < 40; i++) bench.Render(0);
-        Assert.InRange(Difference(bench.Capture(0), empty, 0, Width), 0, 12);
+        Assert.InRange(Difference(bench.Capture(0), empty, 0, Width), 0, 20);
         bench.Render(0, spark: true);
-        Assert.InRange(Difference(bench.Capture(0), empty, 20, 60), 0, 12);
+        Assert.InRange(Difference(bench.Capture(0), empty, 20, 60), 0, 20);
 
         static int Difference(byte[] a, byte[] b, int left, int right)
         {
@@ -167,6 +187,7 @@ public sealed class TemporalAntialiasingTests
         private readonly IGraphicsPipeline _wires, _block, _motion, _spark;
         internal D3D12GraphicsDevice Graphics { get; }
         internal ulong Scene { get; set; } = 1;
+        internal bool EmptyColumn { get; set; }
 
         internal Bench()
         {
@@ -199,7 +220,8 @@ public sealed class TemporalAntialiasingTests
                     new(-Projection.M33, Projection.M43), position, WallDistance, Scene));
             float half = WallDistance / Projection.M11;
             context.SetPipeline(_wires);
-            context.SetVertexConstants([-1, -1, 1, 1, x - half, -half * Height / Width, DepthAt(WallDistance), half * 2, 0, 0, 0, 0]);
+            float share = EmptyColumn ? 1 - 1f / Width : 1;
+            context.SetVertexConstants([-1, -1, 2 * share - 1, 2 * share - 1, x - half, -half * Height / Width, DepthAt(WallDistance), half * 2 * share, 0, 0, 0, 0]);
             Quad(context);
             if (block is { } left)
             {

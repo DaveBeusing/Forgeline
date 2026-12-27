@@ -44,7 +44,9 @@ float4 PSMain(Output input) : SV_Target0 {
     int2 pixel = int2(input.Position.xy), last = int2(input.Size.xy) - 1;
     float4 scene = Scene.Load(int3(pixel, 0));
     // The shift may leave the outermost pixels empty. Their inner neighbors stand in for them.
-    if (Authored(scene.a) && (any(pixel == 0) || any(pixel == last))) {
+    // On screen, though, stays what earlier pictures showed there.
+    bool empty = Authored(scene.a) && (any(pixel == 0) || any(pixel == last));
+    if (empty) {
         pixel = clamp(pixel, 1, last - 1);
         scene = Scene.Load(int3(pixel, 0));
     }
@@ -95,7 +97,7 @@ float4 PSMain(Output input) : SV_Target0 {
     float3 allowed = mean + offset / max(1, max(outside.x, max(outside.y, outside.z)));
     // Wires thinner than a pixel are missing in most single pictures. Where nothing
     // moves by itself, the older color may therefore stay for a while.
-    old = lerp(allowed, old, world ? .75 : 0);
-    float3 result = lerp(FromYCoCg(old), Weigh(color), input.Blend.x);
+    old = lerp(allowed, old, world ? (empty ? 1 : .75) : 0);
+    float3 result = lerp(FromYCoCg(old), Weigh(color), empty ? 0 : input.Blend.x);
     return float4(max(Unweigh(max(result, 0)), 0), mark);
 }

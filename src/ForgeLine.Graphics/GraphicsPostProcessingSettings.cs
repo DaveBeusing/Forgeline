@@ -14,6 +14,8 @@ public readonly record struct GraphicsPostProcessingSettings
     public static GraphicsPostProcessingSettings Neutral => new();
     public bool Temporal => Antialiasing == AntialiasingMode.Temporal;
     public float EdgeBlend => Antialiasing switch { AntialiasingMode.Low => .2f, AntialiasingMode.High => .3f, _ => 0 };
+    /// <summary>Only for the calm but soft picture of the temporal mode.</summary>
+    public float Sharpening => Temporal ? .5f : 0;
     public void Validate()
     {
         if (!Enum.IsDefined(Antialiasing)) throw new ArgumentOutOfRangeException(nameof(Antialiasing));

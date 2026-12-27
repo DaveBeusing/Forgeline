@@ -524,6 +524,9 @@ Corners, trenches and the ground under vehicles get less light from the sky. `FO
 - A renderer writes the way back to the earlier position in shares of the picture. Everything it leaves out only moves with the camera.
 - `GraphicsDiagnostics.Temporal` reports the number of blended pictures, resets and memory, and the pass timings have an entry `TemporalAntialiasing`.
 
+- The composition sharpens the calm picture a little, because averaging makes it softer. The strength is `GraphicsPostProcessingSettings.Sharpening`.
+- Some graphics cards leave the outermost pixels empty while the picture is shifted. These pixels keep their earlier color.
+
 The reasons are in [the decision record](adr/TemporalAntialiasing.md).
 
 ## Direction of scene depth

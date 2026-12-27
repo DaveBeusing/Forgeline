@@ -56,6 +56,18 @@ float3 FilterDisplayLinear(float3 value, float3 north, float3 south,
     }
     return value;
 }
+// Gives back the detail that averaging many shifted pictures takes. Edges may overshoot
+// only by a part of their own height, or they would get a visible rim.
+float3 SharpenDisplayLinear(float3 value, float3 north, float3 south, float3 west, float3 east, float strength) {
+    float3 low=min(value,min(min(north,south),min(west,east)));
+    float3 high=max(value,max(max(north,south),max(west,east)));
+    float3 room=(high-low)*0.25;
+    return saturate(clamp(value+strength*(value-(north+south+west+east)*0.25),low-room,high+room));
+}
+float3 FilterNeighborhood(float3 value, float3 north, float3 south, float3 west, float3 east, Output input) {
+    return input.Post.w>0 ? SharpenDisplayLinear(value,north,south,west,east,input.Post.w)
+        : FilterDisplayLinear(value,north,south,west,east,input.Post.x);
+}
 #if LOCAL_HAZE
 float HazeField(float3 p) {
     float3 delta=(p-HazeCenter)/HazeRadius;
@@ -132,7 +144,7 @@ float3 SampleAaNeighbor(int2 pixel, float3 center, float centerDepth, Output inp
 float4 ShadeDisplayLinear(float4 scene, int2 pixel, Output input, uint2 dimensions) {
     if(Authored(scene.a)) return float4(Decode(scene.rgb),-scene.a-1);
     float3 value=DisplayLinear(scene,pixel,input,dimensions);
-    if(input.Post.x>0) {
+    if(max(input.Post.x,input.Post.w)>0) {
         float centerDepth=1;
     #if UPSAMPLE
         centerDepth=Depth.Load(int3(pixel,0));
@@ -141,7 +153,7 @@ float4 ShadeDisplayLinear(float4 scene, int2 pixel, Output input, uint2 dimensio
         float3 south=SampleAaNeighbor(pixel+int2(0,1),value,centerDepth,input,dimensions);
         float3 west=SampleAaNeighbor(pixel+int2(-1,0),value,centerDepth,input,dimensions);
         float3 east=SampleAaNeighbor(pixel+int2(1,0),value,centerDepth,input,dimensions);
-        value=FilterDisplayLinear(value,north,south,west,east,input.Post.x);
+        value=FilterNeighborhood(value,north,south,west,east,input);
     }
 #if OCCLUSION
     return float4(value,1);
@@ -172,29 +184,29 @@ void ShadeSharedNeighborhood(int2 origin, Output input, uint2 dimensions, float4
     b=float4(cb,Authored(sb.a) ? -sb.a-1 : sb.a);
     c=float4(cc,Authored(sc.a) ? -sc.a-1 : sc.a);
     d=float4(cd,Authored(sd.a) ? -sd.a-1 : sd.a);
-    if(input.Post.x<=0) return;
+    if(max(input.Post.x,input.Post.w)<=0) return;
     // Four centers and eight exterior neighbors form the twelve-sample
     // union. Each center keeps its own fog, grade, alpha and AA decision.
-    if(!Authored(sa.a)) a.rgb=FilterDisplayLinear(ca,
+    if(!Authored(sa.a)) a.rgb=FilterNeighborhood(ca,
         SampleAaNeighbor(origin+int2(0,-1),ca,depths.x,input,dimensions),
         ConstrainNeighbor(ca,cc,depths.x,depths.z),
         SampleAaNeighbor(origin+int2(-1,0),ca,depths.x,input,dimensions),
-        ConstrainNeighbor(ca,cb,depths.x,depths.y),input.Post.x);
-    if(!Authored(sb.a)) b.rgb=FilterDisplayLinear(cb,
+        ConstrainNeighbor(ca,cb,depths.x,depths.y),input);
+    if(!Authored(sb.a)) b.rgb=FilterNeighborhood(cb,
         SampleAaNeighbor(origin+int2(1,-1),cb,depths.y,input,dimensions),
         ConstrainNeighbor(cb,cd,depths.y,depths.w),
         ConstrainNeighbor(cb,ca,depths.y,depths.x),
-        SampleAaNeighbor(origin+int2(2,0),cb,depths.y,input,dimensions),input.Post.x);
-    if(!Authored(sc.a)) c.rgb=FilterDisplayLinear(cc,
+        SampleAaNeighbor(origin+int2(2,0),cb,depths.y,input,dimensions),input);
+    if(!Authored(sc.a)) c.rgb=FilterNeighborhood(cc,
         ConstrainNeighbor(cc,ca,depths.z,depths.x),
         SampleAaNeighbor(origin+int2(0,2),cc,depths.z,input,dimensions),
         SampleAaNeighbor(origin+int2(-1,1),cc,depths.z,input,dimensions),
-        ConstrainNeighbor(cc,cd,depths.z,depths.w),input.Post.x);
-    if(!Authored(sd.a)) d.rgb=FilterDisplayLinear(cd,
+        ConstrainNeighbor(cc,cd,depths.z,depths.w),input);
+    if(!Authored(sd.a)) d.rgb=FilterNeighborhood(cd,
         ConstrainNeighbor(cd,cb,depths.w,depths.y),
         SampleAaNeighbor(origin+int2(1,2),cd,depths.w,input,dimensions),
         ConstrainNeighbor(cd,cc,depths.w,depths.z),
-        SampleAaNeighbor(origin+int2(2,1),cd,depths.w,input,dimensions),input.Post.x);
+        SampleAaNeighbor(origin+int2(2,1),cd,depths.w,input,dimensions),input);
 }
 #endif
 struct CompositeOutput { float4 Color:SV_Target0; float DepthValue:SV_Depth; };
