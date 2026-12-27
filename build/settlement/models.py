@@ -26,10 +26,11 @@ class Mesh:
         self.extra = np.random.default_rng(seed + 9000)
 
     @staticmethod
-    def inner_uv(cell):
-        """The middle of a cell, for small pieces of one colour."""
+    def inner_uvs(cell, sides, turn=1):
+        """A small ring in the middle of a cell, for round pieces of one colour."""
         u0, v0, u1, v1 = uv_rect(cell)
-        return (u0 + u1) / 2, (v0 + v1) / 2
+        angles = [2 * math.pi * k / sides * turn for k in range(sides)]
+        return [((u0 + u1) / 2 + (u1 - u0) / 8 * math.cos(a), (v0 + v1) / 2 - (v1 - v0) / 8 * math.sin(a)) for a in angles]
 
     def polygon(self, points, uvs, normals=None):
         points = np.asarray(points, float)
@@ -160,7 +161,7 @@ class Mesh:
             scale = bump[r, k % sides] if 0 < r < rings else 1
             normal = unit / radius
             return centre + radius * unit * scale, normal / np.linalg.norm(normal), \
-                (u0 + (u1 - u0) * abs((k * 2 / sides) % 2 - 1), v1 + (v0 - v1) * r / rings)
+                (u0 + (u1 - u0) * abs(((k + sides % 2 / 4) * 2 / sides) % 2 - 1), v1 + (v0 - v1) * r / rings)
         for r in range(rings):
             for k in range(sides):
                 corners = [point(r, k), point(r, k + 1), point(r + 1, k + 1), point(r + 1, k)]

@@ -244,11 +244,10 @@ def dish(f, s, y, radius=.34):
     for k in range(8):
         a = math.pi / 4 * k
         points.append(centre + radius * (math.cos(a) * side + math.sin(a) * up))
-    uv = f.mesh.inner_uv('paint_white')
     if np.dot(np.cross(points[1] - points[0], points[2] - points[0]), out) < 0:
         points.reverse()
-    f.mesh.polygon(points, [uv] * 8)
-    f.mesh.polygon(points[::-1], [f.mesh.inner_uv('metal')] * 8)
+    f.mesh.polygon(points, f.mesh.inner_uvs('paint_white', 8))
+    f.mesh.polygon(points[::-1], f.mesh.inner_uvs('metal', 8, -1))
     f.mesh.beam(centre, centre + out * .28 - up * .05, .02, 'metal')
 
 

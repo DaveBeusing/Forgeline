@@ -4,12 +4,39 @@ import struct
 import numpy as np
 
 
+def mirrored(uvs, indices):
+    """One for every corner whose triangle shows the texture mirrored."""
+    triangles = indices.reshape(-1, 3)
+    a, b, c = (uvs[triangles[:, i]].astype(float) for i in range(3))
+    turned = (b - a)[:, 0] * (c - a)[:, 1] - (b - a)[:, 1] * (c - a)[:, 0] > 0
+    result = np.zeros(len(uvs), '<f4')
+    result[triangles[turned].reshape(-1)] = 1
+    return result
+
+
+def check_tangents(path, positions, normals, uvs, indices):
+    """The importer derives a tangent for every vertex. Without one, the model cannot use its normal map."""
+    triangles = indices.reshape(-1, 3)
+    p, t = positions[triangles].astype(float), uvs[triangles].astype(float)
+    edges, steps = p[:, 1:] - p[:, :1], t[:, 1:] - t[:, :1]
+    area = steps[:, 0, 0] * steps[:, 1, 1] - steps[:, 0, 1] * steps[:, 1, 0]
+    valid = abs(area) > 1e-10
+    tangents = np.zeros_like(edges[:, 0])
+    tangents[valid] = (edges[valid, 0] * steps[valid, 1, 1:] - edges[valid, 1] * steps[valid, 0, 1:]) / area[valid, None]
+    total = np.zeros(positions.shape)
+    for corner in range(3):
+        np.add.at(total, triangles[:, corner], tangents)
+    total -= normals * (total * normals).sum(1, keepdims=True)
+    if (np.linalg.norm(total, axis=1) < 1e-5).any():
+        raise ValueError(f'{path.name} has a surface without a direction for its normal map.')
+
+
 def pack(mesh, path, generator='ForgeLine settlement authoring'):
     """Binary glTF with one material slot."""
     positions, normals = np.asarray(mesh.positions, '<f4'), np.asarray(mesh.normals, '<f4')
     uvs, indices = np.asarray(mesh.uvs, '<f4'), np.asarray(mesh.indices, '<u4')
-    # Equal corners share one vertex.
-    rows = np.round(np.hstack((positions, normals, uvs)), 5)
+    # Equal corners share one vertex, unless one shows the texture mirrored. A shared tangent would cancel itself out there.
+    rows = np.round(np.hstack((positions, normals, uvs, mirrored(uvs, indices)[:, None])), 5)
     _, first, inverse = np.unique(rows, axis=0, return_index=True, return_inverse=True)
     order = np.argsort(first)
     rank = np.empty_like(order)
@@ -18,7 +45,9 @@ def pack(mesh, path, generator='ForgeLine settlement authoring'):
     triangles = indices.reshape(-1, 3)
     corners = positions[first][triangles]
     area = np.linalg.norm(np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]), axis=1)
-    indices = triangles[area > 1e-7].reshape(-1)
+    used, indices = np.unique(triangles[area > 1e-7].reshape(-1), return_inverse=True)
+    first, indices = first[used], indices.reshape(-1).astype('<u4')
+    check_tangents(path, positions[first], normals[first], uvs[first], indices)
     arrays = (positions[first], normals[first], uvs[first], indices)
     blob, views, accessors = b'', [], []
     for array, kind, component in zip(arrays, ('VEC3', 'VEC3', 'VEC2', 'SCALAR'), (5126, 5126, 5126, 5125)):

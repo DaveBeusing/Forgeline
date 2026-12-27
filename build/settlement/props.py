@@ -293,7 +293,7 @@ def pipes(m, r, rng, fine):
         if not fine:
             for z, turn in ((1.5, 1), (-1.5, -1)):
                 m.polygon([(x + radius * math.cos(2 * math.pi * k / sides * turn), y + radius * math.sin(2 * math.pi * k / sides * turn), z)
-                           for k in range(sides)], [m.inner_uv('rubber')] * sides)
+                           for k in range(sides)], m.inner_uvs('rubber', sides))
     if fine:
         for x in (-1.36, 1.36):
             m.box((x - .06, 0, -.9), (x + .06, .22, .9), 'timber')
@@ -427,7 +427,7 @@ def cart(m, r, rng, fine):
                 m.quad((x + .09, y0, z0), (x + .09, y1, z1), (x - .09, y1, z1), (x - .09, y0, z0), 'rubber')
             for side in (1, -1):
                 m.polygon([(x + .09 * side, .4 + .4 * math.cos(2 * math.pi * k / sides * side), z + .4 * math.sin(2 * math.pi * k / sides * side))
-                           for k in range(sides)], [m.inner_uv('paint_red' if fine else 'rubber')] * sides)
+                           for k in range(sides)], m.inner_uvs('paint_red' if fine else 'rubber', sides))
     if fine:
         for z in (-.9, .9):
             m.beam((-.95, .4, z), (.95, .4, z), .05, 'metal')
