@@ -27,7 +27,7 @@ public sealed class MapReferenceSceneTests
     public void TheForestSceneLooksAtTheEdgeOfAWood()
     {
         VisualReferenceScene scene = MapReferenceScene.Create(VisualReferenceSceneKind.MapForest, assets: null, TestContext.Current.CancellationToken);
-        Assert.Equal((int)VisualReferenceSceneKind.BattleStress + 1, (int)VisualReferenceSceneKind.MapForest);
+        Assert.Equal((int)VisualReferenceSceneKind.BattleTheatre + 1, (int)VisualReferenceSceneKind.MapForest);
         int wooded = 0, open = 0;
         for (int dz = -1; dz <= 1; dz++)
         for (int dx = -1; dx <= 1; dx++)
