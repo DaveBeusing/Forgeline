@@ -162,7 +162,8 @@ internal sealed partial class D3D12GraphicsDevice
         batch.Commands.Reset(batch.Allocator);
         batch.Used = 0;
         batch.HasTextures = false;
-        batch.Destinations.Clear();
+        // The copy may have finished only after the last look, so its resources are still marked as written.
+        ReleaseDestinations(batch, 0);
         batch.ProvenanceGeneration = _boundInputTracker?.NewBatch() ?? 0;
         batch.ProvenanceSlot = selected;
         _activeUploadBatch = selected;
