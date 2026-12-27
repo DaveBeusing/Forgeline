@@ -6,7 +6,7 @@ using ForgeLine.Presentation;
 namespace ForgeLine.Client;
 
 internal enum ReferenceRunProfile { Warm, RendererCold }
-internal enum ReferenceCameraPath { Fixed, Sweep, Traverse }
+internal enum ReferenceCameraPath { Fixed, Sweep, Traverse, Fronts }
 
 // Only the explicit reference runner constructs this collector. It never submits simulation commands.
 internal sealed class ReferencePerformanceSamples(int capacity, ulong minimumFence)
@@ -138,7 +138,8 @@ internal sealed class ReferencePerformanceSamples(int capacity, ulong minimumFen
     {
         ArgumentOutOfRangeException.ThrowIfNegative(frame);
         ArgumentOutOfRangeException.ThrowIfLessThan(samples, 1);
-        if (!Enum.IsDefined(path)) throw new ArgumentOutOfRangeException(nameof(path));
+        // The fronts belong to the scene, so BattleTheatreTour gives those poses.
+        if (!Enum.IsDefined(path) || path == ReferenceCameraPath.Fronts) throw new ArgumentOutOfRangeException(nameof(path));
         if (path == ReferenceCameraPath.Fixed) return start;
         float phase = (frame % samples) / (float)samples * MathF.Tau;
         if (path == ReferenceCameraPath.Traverse)
