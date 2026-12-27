@@ -201,7 +201,7 @@ void ApplyTerrainWater(float2 p, float wet, float height, float ridge, float4 we
     wet = saturate(max(wet, mud * .45));
     float2 noise = TerrainNoise(p / 5.3 + 2.7) * .6 + TerrainNoise(p / 1.7 + 8.1) * .4;
     float damp = smoothstep(.05, .7, wet + noise.x * .12) * open;
-    color *= 1 - .36 * damp;
+    color *= 1 - .24 * damp;
     roughness *= 1 - .22 * damp;
     float puddle = smoothstep(0, .1, wet * .95 - .42 - (height - .5) * .45 - ridge * .08 + noise.y * .3) * smoothstep(.45, .8, open);
     color = lerp(color, color * .5 + float3(.012, .013, .013), puddle);
