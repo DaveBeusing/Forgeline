@@ -20,6 +20,17 @@ internal sealed class RuntimeWorldAssetResources : IDisposable
     public bool TryGetMesh(in WorldFeaturePresentationMetadata feature, WorldAssetLod lod, out RuntimeMeshBuffers mesh) => Store.TryGetMesh(feature, lod, out mesh);
     public bool TryGetMesh(in WorldFeaturePresentationMetadata feature, WorldAssetLod lod, out RuntimeMeshBuffers mesh, out AssetId resolved) => Store.TryGetMesh(feature, lod, out mesh, out resolved);
     public RuntimeMaterialResources ResolveMaterial(string id) => Store.ResolveMaterial(id);
+    /// <summary>The material of the ground, which is near the camera everywhere and never waits for detail.</summary>
+    internal RuntimeMaterialResources ResolveGroundMaterial(string id)
+    {
+        RuntimeMaterialResources material = Store.ResolveMaterial(id);
+        Store.Streamer?.Pin(material.TableIndex);
+        return material;
+    }
+    internal AssetStreamer? Streamer => Store.Streamer;
+    internal long MeshGeneration => Store.MeshGeneration;
+    internal void AdvanceStreaming(bool complete) => Store.AdvanceStreaming(complete);
+    internal void SettleStreaming(TimeSpan limit) => Store.SettleStreaming(limit);
     public bool TryGetMaterialTint(string id, out Vector4 tint) => Store.TryGetMaterialTint(id, out tint);
     public bool TryGetMaterialTint(in WorldFeaturePresentationMetadata feature, out Vector4 tint) => Store.TryGetMaterialTint(feature, out tint);
     public void Dispose() { if (_disposed) return; _lease.Dispose(); _disposed = true; }
@@ -60,10 +71,12 @@ internal readonly record struct RuntimeMaterialResources(
 
     internal RuntimeMaterialResources Publish(IGraphicsDevice graphics) => this with
     {
-        Entry = graphics.CreateMaterial(new(BaseColorTexture, NormalTexture, OrmTexture, EmissiveTexture)
-        {
-            UvScale = UvScale, UvOffset = UvOffset, Roughness = RoughnessFactor, Metallic = MetallicFactor, EmissiveStrength = EmissiveMultiplier
-        })
+        Entry = graphics.CreateMaterial(Describe())
+    };
+
+    internal GraphicsMaterialDescription Describe() => new(BaseColorTexture, NormalTexture, OrmTexture, EmissiveTexture)
+    {
+        UvScale = UvScale, UvOffset = UvOffset, Roughness = RoughnessFactor, Metallic = MetallicFactor, EmissiveStrength = EmissiveMultiplier
     };
 }
 

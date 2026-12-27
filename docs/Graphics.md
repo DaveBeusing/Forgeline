@@ -261,6 +261,8 @@ Meshes, textures and frame data come from shared heaps of 8 MiB, one pool for ea
 
 Uploads run on a copy queue next to the drawing. A mesh or texture can be used right after it was created: if its copy still runs, the graphics queue waits for it. Loading that can wait should ask `IGraphicsDevice.UploadBytesLeft` before each step and go on after the next frame when it is zero.
 
+In a match, textures and models start coarse and [get the detail that the picture needs](adr/DetailAsNeeded.md), within a budget for each quality level. `AssetStreamingSettings.Configure` turns this on for the renderers that are created after it.
+
 `GraphicsDiagnostics.MemoryUse` shows the memory of the device by purpose: meshes, textures, frame data, staging, targets and computed resources. `GraphicsDiagnostics.Memory` has the budget that the adapter gives the whole process.
 
 The reasons are in [the decision record](adr/GraphicsMemoryPoolsAndBackgroundUploads.md).

@@ -2,6 +2,10 @@
 
 [Documentation](README.md) · [Complete catalog](DocumentationIndex.md)
 
+> Since textures and models [follow the picture](adr/DetailAsNeeded.md), the compiled gameplay
+> textures may use 256 MiB, and the memory in a scene has a budget for each quality level. The
+> limits below are those of the original change.
+
 The canonical compiled gameplay texture limit remains **56 MiB**, the native
 scene texture peak limit **64 MiB**, and the canonical instance limit **11 base
 batches plus bounded additional LOD splits**. This change reduces real texture

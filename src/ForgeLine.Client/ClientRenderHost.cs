@@ -104,6 +104,9 @@ internal readonly record struct ClientVisualQualificationSnapshot(
     /// <summary>Draw calls that add objects which the last picture did not show. The total includes them.</summary>
     public int LateInstanceDrawCalls { get; init; }
 
+    /// <summary>Budget and use of the memory for textures and meshes that follow the picture.</summary>
+    public AssetStreamingDiagnostics? AssetStreaming { get; init; }
+
     public float LightingDirectionX { get; init; }
 
     public float LightingDirectionY { get; init; }
@@ -163,6 +166,8 @@ internal sealed partial class ClientRenderHost : IDisposable
     /// creates what a frame needs, the others do the same for the next snapshot and the remaining frame buffers.
     /// </summary>
     internal const int HiddenStartFrames = 3;
+    /// <summary>The start view waits this long for its textures. On a slow disk the rest follows during the match.</summary>
+    private static readonly TimeSpan StartDetailLimit = TimeSpan.FromSeconds(2);
     private int _hiddenFramesDrawn;
     internal int HiddenFramesDrawn => Volatile.Read(ref _hiddenFramesDrawn);
     private int _gameplayPresented;
@@ -516,6 +521,8 @@ internal sealed partial class ClientRenderHost : IDisposable
                 graphics.WaitForIdle();
                 graphics.Resize(initialTarget.Suspended ? 0 : initialTarget.Width, initialTarget.Suspended ? 0 : initialTarget.Height);
             }
+            // Fixtures compare pictures, so they load everything in full.
+            AssetStreamingSettings.Configure(graphics, _referenceFixture is null ? AssetStreamingSettings.For(qualityProfile.Active, graphics.AvailableMemoryBudgetBytes) : null);
             using var terrainRenderer = new TerrainRenderer(graphics, terrain, presentationProfile: _terrainProfile, runtimeAssets: _runtimeAssets,
                 lighting: lighting, surfaceDetail: qualityProfile.TerrainDetail, textureDetail: qualityProfile.Textures,
                 residency: _referenceFixture is null ? qualityProfile.TerrainResidency.ForGameplay(terrain.Chunks.Count) : qualityProfile.TerrainResidency,
@@ -1072,6 +1079,8 @@ internal sealed partial class ClientRenderHost : IDisposable
 
                 instanceRenderer.Submit();
                 instanceRenderer.Retire();
+                // The first hidden picture tells what the start view needs.
+                if (hidden) instanceRenderer.SettleDetail(StartDetailLimit);
 
                 long renderFinishedAt =
                     Stopwatch.GetTimestamp();
@@ -1133,6 +1142,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                         _latestQualification = measured with
                         {
                             AssetPreparation = instanceRenderer.AssetFrameMetrics,
+                            AssetStreaming = instanceRenderer.StreamingDiagnostics,
                             RenderWork = new(terrainPrepareMs, assetPrepareMs, false, terrainDeferredFrames,
                                 instanceRenderer.PreparationReuse),
                             Publication = _publication.Metrics

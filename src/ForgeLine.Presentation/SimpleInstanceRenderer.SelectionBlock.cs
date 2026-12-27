@@ -46,6 +46,8 @@ public sealed partial class SimpleInstanceRenderer
     {
         internal PartGroupKey Key;
         internal int Mesh, Group;
+        /// <summary>The largest object with this group on the screen, in pixels.</summary>
+        internal float Largest;
     }
 
     /// <summary>
@@ -488,6 +490,11 @@ public sealed partial class SimpleInstanceRenderer
             ref int group = ref CollectionsMarshal.GetValueRefOrAddDefault(_groupLookup, key, out bool known);
             if (!known) { group = Groups.Count; Groups.Add(new() { Key = key, Mesh = mesh, Group = -1 }); GrowRanges(); }
             bool skinned = source.SkinDetail >= 0 && mesh >= 0 && owner.MeshOf(mesh).Skin is not null;
+            if (mesh >= 0 && owner._streams)
+            {
+                ref float largest = ref CollectionsMarshal.AsSpan(Groups)[group].Largest;
+                largest = MathF.Max(largest, (source.Views & owner._selectionFrame.MainViews) != 0 ? source.Diameter : source.Diameter * UnseenShare);
+            }
             int position = Parts.Count;
             Parts.Add(new() { Root = source.Root, Group = group, Views = source.Views, Foreground = source.Foreground, Diameter = source.Diameter,
                 SkinDetail = skinned ? source.SkinDetail : -1, Moving = source.Moves ? Moving.Count : -1 });

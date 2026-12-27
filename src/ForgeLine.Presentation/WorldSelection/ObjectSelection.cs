@@ -79,6 +79,28 @@ internal sealed class ObjectSelection(ILookSource source, VegetationRenderSettin
 
     internal ObjectKind KindOf(int slot) => _entries[slot].Kind;
 
+    /// <summary>Raises the largest size of every look to that of its objects, in the pixels of the reference display.</summary>
+    /// <param name="places">The records of all slots.</param>
+    /// <param name="scale">Size of an object with a radius of 1 at a distance of 1.</param>
+    /// <param name="beside">Share of the size that counts for objects outside the picture.</param>
+    internal void Measure(int from, int to, ReadOnlySpan<ObjectRecord> places, in ViewFrustum picture, Vector3 eye, float scale, float beside, Span<float> largest)
+    {
+        to = Math.Min(to, _entries.Length);
+        for (int slot = from; slot < to; slot++)
+        {
+            ref readonly Entry entry = ref _entries[slot];
+            if (entry.Kind < ObjectKind.Card) continue;
+            float radius = Records[slot].Radius;
+            Vector3 position = places[slot].Newer.Position;
+            // The distance changes slower than the depth when the camera turns.
+            float size = radius * scale / MathF.Max(Vector3.Distance(position, eye) - radius, .1f);
+            ref float most = ref largest[entry.Look];
+            if (size <= most) continue;
+            if (!picture.Intersects(new AxisAlignedBounds(position - new Vector3(radius), position + new Vector3(radius)))) size *= beside;
+            most = MathF.Max(most, size);
+        }
+    }
+
     /// <summary>True if the processor has to draw this object because its parts move visibly.</summary>
     internal bool IsNear(in RenderInstance instance, float diameter) => SimpleInstanceRenderer.MechanicalDetailWeight(diameter,
         instance.MechanicalPose.Infantry.IsSpecified ? SkinPresentationBounds.DetailThreshold(instance) : DetailPixels(instance.BuildingFeature), lodScale) > 0;

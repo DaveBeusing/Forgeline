@@ -115,6 +115,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
                     : new RenderAssetSession(
                         graphics,
                         runtimeAssets, textureDetail);
+            _streams = _runtimeAssets?.Streamer is not null;
             _texturedPipeline =
                 _runtimeAssets is null
                     ? null
@@ -211,6 +212,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         if (request.Width < 1 || request.Height < 1) throw new ArgumentOutOfRangeException(nameof(request));
         _keepsShadows = request.KeepsShadows;
         _shadowPlan = default;
+        AdvanceStreaming();
         PrepareDecorations(camera, world, request);
         request.Shadow?.Validate();
         _frameUploadBytes = 0;
@@ -221,6 +223,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         }
         try
         {
+            FollowMeshes();
             SelectPrepared(DescribeSelection(camera, world, request.Width, request.Height, request.Alpha, request.PresentationSeconds, particles),
                 request.Shadow);
             _runtimeAssets?.EndPrepare();

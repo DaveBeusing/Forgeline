@@ -494,6 +494,7 @@ This catalog links **all 414 Markdown documents** in the repository. Choose a to
 | [Committed inbound storage admission](adr/CommittedInboundStorageAdmission.md) | Decision | `docs/adr/CommittedInboundStorageAdmission.md` |
 | [Conservative snapshot culling and spatial reconstruction](adr/ConservativeSnapshotCullingAndSpatialReconstruction.md) | Decision | `docs/adr/ConservativeSnapshotCullingAndSpatialReconstruction.md` |
 | [Copied contextual information and local tooltip preferences](adr/CopiedContextualInformation.md) | Decision | `docs/adr/CopiedContextualInformation.md` |
+| [Detail of textures and models as needed](adr/DetailAsNeeded.md) | Decision | `docs/adr/DetailAsNeeded.md` |
 | [Developer visualization menu and function-key retirement](adr/DeveloperVisualizationMenu.md) | Decision | `docs/adr/DeveloperVisualizationMenu.md` |
 | [Directional shadow depth and contact occlusion](adr/DirectionalShadowDepthAndContactOcclusion.md) | Decision | `docs/adr/DirectionalShadowDepthAndContactOcclusion.md` |
 | [Early Native Bootstrap](adr/EarlyNativeBootstrap.md) | Decision | `docs/adr/EarlyNativeBootstrap.md` |

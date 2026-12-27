@@ -9,10 +9,10 @@ internal sealed class AssetResidencyLease : IDisposable
     // Weak device registry only. Entries own no resources after their last explicit lease.
     private static readonly ConditionalWeakTable<IGraphicsDevice, DeviceScope> Scopes = new();
     private readonly DeviceScope _scope;
-    private readonly (RuntimeAssetCatalog Catalog, TextureDetailQuality Quality, string Signature) _key;
+    private readonly (RuntimeAssetCatalog Catalog, TextureDetailQuality Quality, string Signature, AssetStreamingSettings? Streaming) _key;
     private readonly Entry _entry;
     private bool _disposed;
-    private AssetResidencyLease(DeviceScope scope, (RuntimeAssetCatalog, TextureDetailQuality, string) key, Entry entry)
+    private AssetResidencyLease(DeviceScope scope, (RuntimeAssetCatalog, TextureDetailQuality, string, AssetStreamingSettings?) key, Entry entry)
     { _scope = scope; _key = key; _entry = entry; }
     internal ResidentAssetStore Store { get { CheckOwner(); return _entry.Store; } }
     internal AssetResidencyProgress Progress
@@ -31,12 +31,13 @@ internal sealed class AssetResidencyLease : IDisposable
         if (!Enum.IsDefined(quality)) throw new ArgumentOutOfRangeException(nameof(quality));
         var scope = Scopes.GetValue(graphics, static _ => new());
         if (scope.Owner != Environment.CurrentManagedThreadId) throw new InvalidOperationException("Residency belongs to the render owner.");
-        var key = (catalog, quality, catalog.Manifest.ContentSignature);
+        AssetStreamingSettings? streaming = AssetStreamingSettings.Of(graphics);
+        var key = (catalog, quality, catalog.Manifest.ContentSignature, streaming);
         if (!scope.Entries.TryGetValue(key, out var entry))
         {
             // One current profile plus one rebuilding profile; never evict a pinned generation.
             if (scope.Entries.Count >= 2) throw new InvalidOperationException("Dispose an old residency generation before admitting another profile.");
-            entry = new(new ResidentAssetStore(graphics, catalog, quality), ++scope.Generation);
+            entry = new(new ResidentAssetStore(graphics, catalog, quality, streaming: streaming), ++scope.Generation);
             scope.Entries.Add(key, entry);
         }
         entry.Owners++;
@@ -58,7 +59,7 @@ internal sealed class AssetResidencyLease : IDisposable
     {
         internal readonly int Owner = Environment.CurrentManagedThreadId;
         internal long Generation;
-        internal readonly Dictionary<(RuntimeAssetCatalog, TextureDetailQuality, string), Entry> Entries = [];
+        internal readonly Dictionary<(RuntimeAssetCatalog, TextureDetailQuality, string, AssetStreamingSettings?), Entry> Entries = [];
     }
     private sealed class Entry(ResidentAssetStore store, long generation)
     {

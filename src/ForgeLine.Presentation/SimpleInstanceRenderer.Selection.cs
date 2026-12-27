@@ -149,6 +149,7 @@ public sealed partial class SimpleInstanceRenderer
         _parallel = _workers is { Size: > 1 } && _candidateRoots >= MinimumParallelRoots;
         RunBlocks();
         JoinBlocks();
+        ReportDetail(input);
         double milliseconds = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
         _selectionMilliseconds += milliseconds;
         if (_decorationPass) DecorationCullingMilliseconds = milliseconds;

@@ -43,7 +43,7 @@ public sealed class AssetResidencyInventoryTests
         var catalog = fixture.Catalog();
         var report = AssetResidencyInventory.Create(catalog, 3);
         Assert.Equal(withinBudget, report.GameplayTextureBudgetPassed);
-        Assert.Equal(56 * 1024 * 1024, report.GameplayTextureBudgetBytes);
+        Assert.Equal(256 * 1024 * 1024, report.GameplayTextureBudgetBytes);
         Assert.Equal(Assert.Single(report.Assets).ContainerBytes, report.CompiledGameplayTextureBytes);
     }
 

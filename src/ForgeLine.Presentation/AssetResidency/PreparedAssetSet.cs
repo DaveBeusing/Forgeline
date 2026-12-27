@@ -16,6 +16,7 @@ internal sealed class PreparedAssetSet
     internal const long StepBytes = 4 * 1024 * 1024;
     internal static readonly TimeSpan StepTime = TimeSpan.FromMilliseconds(4);
     private readonly RuntimeAssetCatalog _catalog;
+    private readonly long _maximumBytes;
     private readonly Queue<AssetId> _pending = new();
     private readonly HashSet<AssetId> _planned = [];
     private readonly Dictionary<AssetId, Exception> _failures = [];
@@ -30,9 +31,9 @@ internal sealed class PreparedAssetSet
     internal bool Complete => _pending.Count == 0;
     internal bool Successful => Complete && _failures.Count == 0;
     internal int AssetCount => _planned.Count;
-    internal PreparedAssetSet(RuntimeAssetCatalog catalog)
+    internal PreparedAssetSet(RuntimeAssetCatalog catalog, long maximumBytes = MaximumPayloadBytes)
     {
-        _catalog = catalog;
+        _catalog = catalog; _maximumBytes = maximumBytes;
         // A closed superset of every reachable visual state in this immutable catalog.
         // UI/audio-only assets are not roots. LOD, skin, damage/attachment material and clip
         // dependencies are followed, including payload references in legacy containers.
@@ -72,7 +73,7 @@ internal sealed class PreparedAssetSet
                 try
                 {
                     var content = _catalog.Read(id); ContainerReads++;
-                    if (content.Payload.LongLength > MaximumContainerBytes || checked(PayloadBytes + content.Payload.LongLength) > MaximumPayloadBytes)
+                    if (content.Payload.LongLength > MaximumContainerBytes || checked(PayloadBytes + content.Payload.LongLength) > _maximumBytes)
                         throw new InvalidDataException("Prepared visual payload exceeds the bounded startup policy.");
                     PayloadBytes += content.Payload.LongLength; stepBytes += content.Payload.LongLength;
                     foreach (string dependency in record.Dependencies) Enqueue(AssetId.Parse(dependency));
@@ -133,6 +134,8 @@ internal sealed class PreparedAssetSet
                 throw new InvalidDataException($"Texture '{value}' has incompatible material usage/color space.");
         }
     }
+    /// <summary>Forgets the content that the graphics card has by now or that is read again when it is needed.</summary>
+    internal void ReleaseGeometryAndTextures() { Meshes.Clear(); Textures.Clear(); }
     internal void Release()
     {
         Meshes.Clear(); Materials.Clear(); Textures.Clear(); Skins.Clear(); Animations.Clear();

@@ -697,7 +697,7 @@ public sealed partial class TerrainRenderer : IDisposable
                 _runtimeAssets is null
                     ? CreateFallbackMaterial(
                         slot, definition)
-                    : _runtimeAssets.ResolveMaterial(
+                    : _runtimeAssets.ResolveGroundMaterial(
                         definition.AssetId);
             float tileMeters =
                 float.IsFinite(

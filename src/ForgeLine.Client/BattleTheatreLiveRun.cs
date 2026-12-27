@@ -27,6 +27,8 @@ internal sealed record BattleTheatreLiveRequest
     public DirectionalShadowQuality? Shadows { get; init; }
     /// <summary>False draws all shadows in every frame, for comparison.</summary>
     public bool KeepsShadows { get; init; } = true;
+    /// <summary>Memory for textures and meshes. Null takes that of the quality, and zero loads everything in full.</summary>
+    public int? AssetMegabytes { get; init; }
     /// <summary>
     /// Runs every tick while its pictures are drawn, as in a match. This shows what the pictures cost the ticks.
     /// </summary>
@@ -38,6 +40,7 @@ internal sealed record BattleTheatreLiveRequest
         ArgumentException.ThrowIfNullOrWhiteSpace(RuntimeRoot);
         if (Commit is not { Length: 40 }) throw new ArgumentException("The live battle requires a complete source commit.");
         if (Width is < 320 or > 7680 || Height is < 240 or > 4320 || !Enum.IsDefined(Quality) || Shadows is { } shadows && !Enum.IsDefined(shadows)) throw new ArgumentException("Unsupported picture size or quality.");
+        if (AssetMegabytes is < 0 or > 0 and < 16 or > 65536) throw new ArgumentException("The live battle needs 16 MB or more for textures and meshes, or zero for all of them.");
         if (FrameHelpers is < 0 or > 63) throw new ArgumentException("The live battle uses 0 to 63 helpers.");
         if (!double.IsFinite(Seconds) || Seconds is < 1 or > 600) throw new ArgumentException("The live battle lasts 1 to 600 seconds.");
     }
@@ -98,6 +101,12 @@ internal static class BattleTheatreLiveRun
         theatre.Advance();
         theatre.Background!.WaitUntilPublished();
         var terrain = theatre.Map.Terrain;
+        AssetStreamingSettings.Configure(graphics, request.AssetMegabytes switch
+        {
+            null => AssetStreamingSettings.For(profile.Active, graphics.AvailableMemoryBudgetBytes),
+            0 => null,
+            { } megabytes => new(megabytes * 1024L * 1024)
+        });
         using var ground = new TerrainRenderer(graphics, terrain, runtimeAssets: catalog, lighting: lighting, surfaceDetail: profile.TerrainDetail,
             textureDetail: profile.Textures, residency: profile.TerrainResidency.ForGameplay(terrain.Chunks.Count), environment: profile.Environment,
             presentationProfile: theatre.Map.Profile) { DebugChunksEnabled = false };
@@ -116,7 +125,15 @@ internal static class BattleTheatreLiveRun
 
         var shownTick = theatre.CurrentTick;
         world.Update(theatre.Snapshots);
-        for (int i = 0; i < WarmupFrames; i++) Frame(1, 0);
+        double? detailMilliseconds = null;
+        for (int i = 0; i < WarmupFrames; i++)
+        {
+            Frame(1, 0);
+            long settling = Stopwatch.GetTimestamp();
+            objects.SettleDetail(TimeSpan.FromSeconds(30));
+            detailMilliseconds ??= Stopwatch.GetElapsedTime(settling).TotalMilliseconds;
+        }
+        AssetStreamingDiagnostics? assetsAtStart = objects.StreamingDiagnostics;
         graphics.WaitForIdle();
 
         int ticks = (int)Math.Round(request.Seconds * theatre.TicksPerSecond), unitsAtStart = theatre.CountUnits();
@@ -167,6 +184,7 @@ internal static class BattleTheatreLiveRun
             pictureAgeTicks = Distribution(pictureAge), skippedTicks = theatre.Snapshots.SkippedTicks,
             frameMilliseconds = Distribution(frame), gpuMilliseconds = Distribution(gpu), shadowGpuMilliseconds = Distribution(shadowGpu),
             uploadedBytes = new { objects = Distribution(objectUploads), decorations = Distribution(decorationUploads) },
+            assets = new { startViewMilliseconds = detailMilliseconds, start = assetsAtStart, end = objects.StreamingDiagnostics },
             shadowViews = new { renewed = keptShadows.Renewals, usedAgain = keptShadows.Reuses },
             allocatedBytes = new { perTickWithExtraction = Distribution(tickBytes), perFrame = Distribution(frameBytes) },
             collections = new { gen0 = GC.CollectionCount(0) - collections[0], gen1 = GC.CollectionCount(1) - collections[1], gen2 = GC.CollectionCount(2) - collections[2] },
