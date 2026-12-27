@@ -26,7 +26,7 @@ struct PixelInput
     float3 Normal : TEXCOORD1;
     float2 LocalUv : TEXCOORD2;
     float DebugChunks : TEXCOORD3;
-    float4 Ground : COLOR0;
+    float4 MacroTint : COLOR0;
     nointerpolation float DebugMode : TEXCOORD4;
     nointerpolation float4 LayerUvScale01 : TEXCOORD5;
     nointerpolation float4 LayerUvScale23 : TEXCOORD6;
@@ -189,8 +189,9 @@ float4 PSMain(PixelInput input) : SV_Target0
     float3 base2 = layer2.Color * UnpackRgb10(input.LayerBaseColorPacked.z);
     float3 base3 = layer3.Color * UnpackRgb10(input.LayerBaseColorPacked.w);
     float footprint = max(length(dx.xz), length(dy.xz));
-    TerrainRows rows = FieldRows(worldXZ, input.Ground, footprint);
-    weights = WorkTerrainSoil(worldXZ, weights, rows, input.Ground.w, input.PackedPaletteSlots);
+    // The vertex color carries brightness (x), the direction of the rows (yz) and wetness or stubble (w).
+    TerrainRows rows = FieldRows(worldXZ, input.MacroTint, footprint);
+    weights = WorkTerrainSoil(worldXZ, weights, rows, input.MacroTint.w, input.PackedPaletteSlots);
     weights = BlendTerrainHeights(weights, float4(layer0.Orm.b, layer1.Orm.b, layer2.Orm.b, layer3.Orm.b), footprint);
     float3 blendedNormal = normalize(layer0.Normal * weights.x + layer1.Normal * weights.y
         + layer2.Normal * weights.z + layer3.Normal * weights.w);
@@ -236,12 +237,12 @@ float4 PSMain(PixelInput input) : SV_Target0
             weights.z +
          base3 *
             weights.w) *
-        input.Ground.x;
+        input.MacroTint.x;
 
     ApplyTerrainVariation(worldXZ, weights, input.PackedPaletteSlots, color);
     ApplyTerrainMicroDetail(input.WorldPosition, dx, dy, color, blendedNormal);
     ApplyTerrainRows(rows, weights, input.PackedPaletteSlots, color, blendedNormal, roughness);
-    ApplyTerrainWater(worldXZ, input.Ground.w, orm.b, rows.Ridge * rows.Strength, weights, input.PackedPaletteSlots, geometricNormal,
+    ApplyTerrainWater(worldXZ, input.MacroTint.w, orm.b, rows.Ridge * rows.Strength, weights, input.PackedPaletteSlots, geometricNormal,
         color, blendedNormal, roughness);
 
     color =
