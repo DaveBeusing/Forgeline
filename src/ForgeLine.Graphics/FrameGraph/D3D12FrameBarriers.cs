@@ -11,6 +11,7 @@ internal sealed class D3D12FrameBarriers : IDisposable
 {
     private const uint AllSubresources = uint.MaxValue;
     private readonly TextureBarrier[] _single = new TextureBarrier[1];
+    private readonly GlobalBarrier[] _global = new GlobalBarrier[1];
     private readonly ID3D12Device10? _device;
     private ID3D12GraphicsCommandList? _commands;
     private ID3D12GraphicsCommandList7? _enhancedCommands;
@@ -55,6 +56,10 @@ internal sealed class D3D12FrameBarriers : IDisposable
         leave.AccessAfter = BarrierAccess.NoAccess;
         leave.LayoutAfter = BarrierLayout.Undefined;
         Write(commands, leave);
+        // The barrier above only speaks about the old target, and some drivers do not let work on the new one wait for it.
+        // Without this, the next owner could overwrite a shadow map that the last objects still read.
+        _global[0] = new GlobalBarrier(leave.SyncBefore, leave.SyncAfter, leave.AccessBefore, ScopeOf(nextUse).Access);
+        _enhancedCommands!.Barrier(new BarrierGroup(_global));
     }
 
     /// <summary>Hands shared memory to a target. Its new content has to be cleared or written completely.</summary>
