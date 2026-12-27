@@ -69,7 +69,9 @@ function Late([int]$Draws, [int]$Late) {
     return $value
 }
 Check (Late 13 0)
-Check (Late 4 13)
+Check (Late 4 4)
+Reject (Late 4 5)
+Reject (Late 4 13)
 Reject (Late 4 14)
 Reject (Late 13 -1)
 Reject (Late 14 1)

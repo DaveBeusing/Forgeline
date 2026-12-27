@@ -12,17 +12,20 @@ The objects already stay in graphics memory, see [the world stays in graphics me
 
 ## Decision
 
-- In a world with 1,024 objects or more, compute passes choose the visible objects of the main view and of all shadow views. They choose the detail level by the size on the screen, with the same thresholds and the same 12 % hysteresis as before.
+- When the current main view has at least 1,024 conservative visibility candidates, compute passes choose the visible objects of the main view and of all shadow views. They choose the detail level by the size on the screen, with the same thresholds and the same 12 % hysteresis as before. The existing spatial index tests the current view before this choice, including after camera cuts and session changes.
 - Every object has a record with its bounds and a look. A look names the parts and the draw calls of each detail level. Objects that look the same share it.
 - The draw calls are indirect. The processor records one for each mesh and kind of material that is in use, and the graphics card fills in the number of instances.
 - The processor still draws what changes with every picture: effects, marks on the ground, and objects that are so close that their parts move, such as turrets, wheels and soldiers. It hands their last detail level to the graphics card, so that nothing jumps when the object changes sides.
 - All lists have a limit. If the main view needs more than 65,536 parts, the smallest objects get a lower detail level first. If even the lowest detail does not fit, the list grows. No object is ever left out of the main view.
 - Silhouettes and outlines of one color follow each other in the list. Where two colors meet, the same one is always on top, whichever object was written first.
 - Shadow views keep the limit of the quality profile. The smallest objects lose their shadow first.
-- The counts of a picture come back a few frames later and go into the same diagnostics as before. The draw calls in the diagnostics are those that show something, as before. `EmptyDrawCalls` has the recorded ones that show nothing. `DetailReduced` tells whether detail was reduced.
-- Smaller worlds, captured frames, frames recorded as evidence and devices without compute shaders use the selection of the processor. It also is the reference of the tests.
+- The counts of a picture come back a few frames later and go into the same diagnostics as before. `DetailReduced` tells whether detail was reduced.
+- `DrawCalls`, `HighlightDrawCalls` and `LateDrawCalls` count disjoint current API submissions, including empty indirect calls. `CompletedGraphicsCardDrawCalls`, `CompletedGraphicsCardHighlightDrawCalls`, `CompletedGraphicsCardLateDrawCalls` and `CompletedGraphicsCardEmptyDrawCalls` describe one earlier completed picture; its submission totals travel with the same readback slot. These delayed fields do not reduce current draw budgets.
+- Smaller visible workloads, captured frames, frames recorded as evidence and devices without compute shaders use the selection of the processor. It also is the reference of the tests. A small main view uses processor batching for all views even when a shadow view has many candidates: otherwise globally used meshes would produce empty indirect submissions in the main view.
 
 ## Measurements
+
+These measurements predate the current-view eligibility query. They do not measure its extra spatial-query cost; dense-workload timing needs renewed qualification.
 
 Time of the render thread for all objects of a frame with four shadow views, on a virtual machine with four processors. The graphics card is replaced by an empty one, so waiting for it is not included. The camera always sees the same battle, 1,000 of the objects are units, and a new tick begins with every third frame.
 
