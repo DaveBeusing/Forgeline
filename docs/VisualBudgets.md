@@ -128,3 +128,25 @@ The next table compares `Temporal` with the spatial mode `High` in `BattleVillag
 - Sharpening darkens 0.05 to 0.07 % of the pixels by more than 8 steps below their surroundings. This is only visible in strong enlargement.
 - 39 repetitions of one picture in `BattleOpenField` at 40 m are equal.
 - Units stood still in these pictures. That moving objects leave no trail is covered by a test, not by a recording.
+
+
+## Unit contrast
+
+How far units stand out from the ground, measured with the reference scene `UnitContrast` at 1920 x 1080 in Medium. The value is the color difference (CIE 1976 ΔE) between every pixel of a unit and the average color of the ground around it, averaged over all units of a ground. Higher is better. "Before" is the light of 0.1.582, "after" the [color moods and the light for units](Graphics.md#match-daylight). Dusk and night should reach at least the value of a clear day before the change.
+
+| Distance, ground | Clear day before | Clear day after | Overcast before | Overcast after | Dusk before | Dusk after | Night before | Night after |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 120 m, grass | 26.9 | 29.5 | 19.8 | 25.0 | 20.7 | 30.3 | 14.6 | 28.4 |
+| 120 m, dirt | 30.2 | 33.5 | 22.7 | 28.9 | 25.1 | 35.1 | 18.3 | 31.6 |
+| 120 m, rock | 27.9 | 30.6 | 21.8 | 28.1 | 21.9 | 31.1 | 15.4 | 32.5 |
+| 120 m, concrete | 34.0 | 37.0 | 27.0 | 33.5 | 27.6 | 38.3 | 22.2 | 41.1 |
+| 420 m, grass | 21.0 | 22.9 | 14.0 | 16.6 | 15.8 | 21.7 | 13.4 | 23.7 |
+| 420 m, dirt | 25.9 | 28.8 | 18.4 | 21.8 | 21.4 | 28.0 | 19.0 | 28.3 |
+| 420 m, rock | 23.8 | 26.1 | 17.0 | 20.6 | 18.5 | 25.3 | 15.3 | 29.7 |
+| 420 m, concrete | 29.2 | 32.0 | 21.9 | 26.1 | 23.7 | 31.7 | 20.9 | 37.2 |
+
+- The goal is met everywhere. Dusk on grass at 420 m is the closest case.
+- Overcast had no goal. It gets better, but stays below a clear day and is now the weakest time of day.
+- The composition takes 0.05 ms longer (median 0.11 ms before, 0.16 ms after, one run each).
+- The metric counts pixels. It says nothing about the shape of a unit or about symbols and owner marks.
+- At night fires no longer burn out the ground: in `BattleStress` at 40 m, 13 % of the pixels have a color channel at its limit, in `BattleVillage` at 120 m 0.7 %. Up to 3.1 % of the pixels are almost black, mostly roofs in shadow.
