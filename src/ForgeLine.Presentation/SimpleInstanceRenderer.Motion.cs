@@ -31,7 +31,7 @@ public sealed partial class SimpleInstanceRenderer
         ThrowIfDisposed();
         ArgumentNullException.ThrowIfNull(context);
         CollectMotion();
-        if (_motionInstances.Count > 0) DrawMotion(context, camera);
+        if (_motionInstances.Count > 0 || _cardPlacesKept) DrawMotion(context, camera);
         KeepMotion();
         _decorations?.RenderMotion(context, camera);
     }
@@ -118,8 +118,9 @@ public sealed partial class SimpleInstanceRenderer
     {
         if (_motionPipeline is null) throw new NotSupportedException("Motion was not configured at construction.");
         MotionInstances = _motionInstances.Count;
-        IGraphicsBuffer buffer;
-        if (UsesKeptPlaces)
+        IGraphicsBuffer? buffer = null;
+        if (_motionInstances.Count == 0) { }
+        else if (UsesKeptPlaces)
         {
             buffer = _tableViews!.WriteMotion(context, _arena, CollectionsMarshal.AsSpan(_motionPlaces));
             CountUpload((long)_motionPlaces.Count * sizeof(uint));
@@ -141,16 +142,19 @@ public sealed partial class SimpleInstanceRenderer
                 batch.UsesRuntimeMesh ? batch.RuntimeMesh.VertexStride : FallbackVertexStride);
             context.SetIndexBuffer(batch.UsesRuntimeMesh ? batch.RuntimeMesh.IndexBuffer : _indexBuffer,
                 batch.UsesRuntimeMesh ? GraphicsIndexFormat.ThirtyTwoBit : GraphicsIndexFormat.SixteenBit);
-            context.SetVertexBuffer(buffer, MotionStride, checked(first * MotionStride), inputSlot: 1);
+            context.SetVertexBuffer(buffer!, MotionStride, checked(first * MotionStride), inputSlot: 1);
             context.DrawIndexedInstanced(batch.UsesRuntimeMesh ? batch.RuntimeMesh.IndexCount : 36, count,
                 startIndex: batch.UsesRuntimeMesh ? batch.RuntimeMesh.FirstIndex : 0);
         }
+        if (_cardPlacesKept) DrawCardMotion(context);
     }
 
     private void KeepMotion()
     {
         _motionPicture++;
         if (_placesKept) _tableViews!.KeepPlaces();
+        if (_cardPlacesKept) _selector!.KeepPlaces();
+        _cardPlacesKept = false;
         (_placesKept, _earlierPlacesKept) = (false, _placesKept);
         _motionSeconds = _selectionInput.PresentationSeconds;
     }

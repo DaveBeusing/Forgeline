@@ -90,7 +90,12 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         _graphics = graphics;
         _workers = workers;
         _selectionWork = new(this); _gatherWork = new(this); _tableWork = new(this);
-        _tables = new(graphics); _arena = new(graphics);
+        if (graphics.SupportsCompute && clusterCulling)
+        {
+            _describer = new(this);
+            _cardObjects = new(this, _vegetation, vegetationMotion, lodDiameterScale);
+        }
+        _tables = new(graphics, _cardObjects); _arena = new(graphics);
         _scratches = new SelectionScratch[workers?.Size ?? 1];
         for (int i = 0; i < _scratches.Length; i++) _scratches[i] = new();
         try

@@ -6,18 +6,28 @@ using ForgeLine.Presentation.RenderSubmission;
 
 namespace ForgeLine.Presentation.WorldTables;
 
+/// <summary>Is told about every object of <see cref="WorldObjectTables"/> whose place in the tables is known.</summary>
+internal interface IObjectFollower
+{
+    /// <param name="look">The object is new, or its look may be another one.</param>
+    void Changed(RenderWorld world, int instance, int slot, bool look, bool resized);
+    void PoseChanged(RenderWorld world, int instance, int slot);
+    void Removed(int slot);
+    void Reset();
+}
+
 /// <summary>
 /// The objects of one world and their drawn parts in graphics memory. Both keep their place as long as the object is
 /// in the snapshot. The processor keeps the same content and sends only what differs. What leaves the snapshot is
 /// overwritten with the next frame, so the graphics card never knows more than the player's side. Effects get a place
 /// but no content: most of them are drawn as particles, and the few drawn as meshes bring their place with their part.
 /// </summary>
-internal sealed class WorldObjectTables(IGraphicsDevice graphics) : IDisposable
+internal sealed class WorldObjectTables(IGraphicsDevice graphics, IObjectFollower? follower = null) : IDisposable
 {
     private const int SmallestTable = 1024, MaximumRunClasses = 31;
     private enum Change : byte { None, Part, All }
 
-    private IGraphicsComputePipeline? _changes;
+    private readonly TableChanges _message = new(graphics);
     private IGraphicsBuffer? _objectBuffer, _partBuffer;
 
     private PresentationSnapshot? _snapshot, _previousSnapshot;
@@ -42,8 +52,14 @@ internal sealed class WorldObjectTables(IGraphicsDevice graphics) : IDisposable
     // Runs of parts have a power of two as their size. Free ones wait in the list of their size.
     private readonly Stack<int>[] _freeRuns = new Stack<int>[MaximumRunClasses];
     private readonly List<int> _changedParts = [];
-    private readonly PooledSubmissionList<uint> _message = new();
 
+    /// <summary>Puts changes into other tables in the same way.</summary>
+    internal TableChanges Changes => _message;
+    internal int ObjectCapacity => _objects.Length;
+    /// <summary>One more than the highest place of an object.</summary>
+    internal int ObjectEnd => _objectEnd;
+    /// <summary>The places of all instances of the snapshot, in its order.</summary>
+    internal ReadOnlySpan<int> Slots => _slots.AsSpan(0, _count);
     internal IGraphicsBuffer Objects => _objectBuffer!;
     internal IGraphicsBuffer Parts => _partBuffer!;
     internal int PartCapacity => _parts.Length;
@@ -66,18 +82,23 @@ internal sealed class WorldObjectTables(IGraphicsDevice graphics) : IDisposable
         if (current is null) return another;
 
         int count = current.InstanceCount, earlierCount = _count;
-        (_slots, _earlierSlots) = (_earlierSlots, _slots);
-        if (_slots.Length < count) _slots = new int[Capacity(count)];
         _count = count;
         bool successor = known is not null && ReferenceEquals(previous, known);
-        if (successor && current.Changes is { } changes && changes.Follows(known!.Changes)) FollowChanges(world, changes, earlierCount);
+        InstanceChanges? changes = successor && current.Changes?.Follows(known!.Changes) == true ? current.Changes : null;
+        if (changes?.KeepsOrder != true)
+        {
+            (_slots, _earlierSlots) = (_earlierSlots, _slots);
+            if (_slots.Length < count) _slots = new int[Capacity(count)];
+            if (changes is not null) MoveRuns(changes, earlierCount);
+        }
+        if (changes is not null) FollowChanges(world, changes);
         else FollowAll(world, successor, earlierCount);
         (_moving, _stillMoving) = (_stillMoving, _moving);
         _stillMoving.Clear();
         return another;
     }
 
-    private void FollowChanges(RenderWorld world, InstanceChanges changes, int earlierCount)
+    private void MoveRuns(InstanceChanges changes, int earlierCount)
     {
         int filled = 0, kept = 0;
         // What is gone gives its place free first, so that what is new can take it.
@@ -91,12 +112,15 @@ internal sealed class WorldObjectTables(IGraphicsDevice graphics) : IDisposable
         }
         for (; kept < earlierCount; kept++) Remove(_earlierSlots[kept]);
         _slots.AsSpan(filled, _count - filled).Fill(-1);
+    }
 
+    private void FollowChanges(RenderWorld world, InstanceChanges changes)
+    {
         foreach (InstanceChange change in changes.Changed)
         {
             bool added = _slots[change.Index] < 0;
             if (added) _slots[change.Index] = AddObject();
-            else if (change.Kind == InstanceChangeKind.Motion) continue;
+            else if (change.Kind == InstanceChangeKind.Motion) { follower?.PoseChanged(world, change.Index, _slots[change.Index]); continue; }
             Update(world, change.Index, _slots[change.Index], added || (change.Kind & (InstanceChangeKind.Added | InstanceChangeKind.Features)) != 0);
         }
         // Whoever moved in the tick before and is not named now has stopped.
@@ -145,6 +169,7 @@ internal sealed class WorldObjectTables(IGraphicsDevice graphics) : IDisposable
     private void Update(RenderWorld world, int index, int slot, bool look)
     {
         ref readonly InstanceCore core = ref _snapshot!.GetCore(index);
+        follower?.Changed(world, index, slot, look, resized: _objects[slot].Newer.Scale != core.Transform.Scale);
         if (core.VfxFeature.IsSpecified) { _identities[slot] = (core.Entity, core.Features.DebugIdentity); Clear(slot); return; }
         RenderTransform newer = core.Transform, older = newer;
         if (_previousSnapshot is { } previousSnapshot && RenderWorld.MovesBetweenTicks(core) && world.PreviousIndex(index) is >= 0 and int previous)
@@ -180,6 +205,7 @@ internal sealed class WorldObjectTables(IGraphicsDevice graphics) : IDisposable
     private void Remove(int slot)
     {
         FreeRun(slot);
+        follower?.Removed(slot);
         _identities[slot] = default;
         Clear(slot);
         _freeObjects.Push(slot);
@@ -235,8 +261,8 @@ internal sealed class WorldObjectTables(IGraphicsDevice graphics) : IDisposable
     /// <summary>Sends all changes since the last call.</summary>
     internal void Upload(IGraphicsCommandContext context, UploadArena arena)
     {
-        Grow(context, ref _objectBuffer, _objects.Length, ObjectRecord.Bytes);
-        Grow(context, ref _partBuffer, _parts.Length, PartRecord.Bytes);
+        _message.Grow(context, ref _objectBuffer, _objects.Length, ObjectRecord.Bytes);
+        _message.Grow(context, ref _partBuffer, _parts.Length, PartRecord.Bytes);
         if (_changedObjects.Count > 0)
         {
             SendObjects(context, arena, Change.Part);
@@ -253,7 +279,7 @@ internal sealed class WorldObjectTables(IGraphicsDevice graphics) : IDisposable
 
     private void SendObjects(IGraphicsCommandContext context, UploadArena arena, Change kind)
     {
-        _message.Clear();
+        _message.Begin();
         foreach (int slot in _changedObjects)
         {
             if (_objectChanges[slot] != kind) continue;
@@ -261,52 +287,21 @@ internal sealed class WorldObjectTables(IGraphicsDevice graphics) : IDisposable
             _objectChanges[slot] = Change.None;
             ReadOnlySpan<uint> words = MemoryMarshal.Cast<ObjectRecord, uint>(_objects.AsSpan(slot, 1));
             int offset = kind == Change.Part && _objects[slot].NewerIsSecond != 0 ? ObjectRecord.SecondHalfOffset : 0;
-            Append((uint)(slot * ObjectRecord.Bytes + offset), kind == Change.All ? words : words.Slice(offset / 4, ObjectRecord.HalfWords));
+            _message.Add((uint)(slot * ObjectRecord.Bytes + offset), kind == Change.All ? words : words.Slice(offset / 4, ObjectRecord.HalfWords));
         }
-        Apply(context, arena, _objectBuffer!, kind == Change.All ? ObjectRecord.Words : ObjectRecord.HalfWords);
+        _message.Apply(context, arena, _objectBuffer!, kind == Change.All ? ObjectRecord.Words : ObjectRecord.HalfWords);
     }
 
     private void SendParts(IGraphicsCommandContext context, UploadArena arena, Change kind, int words)
     {
-        _message.Clear();
+        _message.Begin();
         foreach (int place in _changedParts)
         {
             if (_partChanges[place] != kind) continue;
             _partChanges[place] = Change.None;
-            Append((uint)place * PartRecord.Bytes, MemoryMarshal.Cast<PartRecord, uint>(_parts.AsSpan(place, 1))[..words]);
+            _message.Add((uint)place * PartRecord.Bytes, MemoryMarshal.Cast<PartRecord, uint>(_parts.AsSpan(place, 1))[..words]);
         }
-        Apply(context, arena, _partBuffer!, words);
-    }
-
-    private void Append(uint address, ReadOnlySpan<uint> words)
-    {
-        _message.Add(address);
-        foreach (uint word in words) _message.Add(word);
-    }
-
-    private void Apply(IGraphicsCommandContext context, UploadArena arena, IGraphicsBuffer table, int words)
-    {
-        if (_message.Count == 0) return;
-        int count = _message.Count / (words + 1);
-        (IGraphicsBuffer source, int offset) = arena.Write(_message.Items);
-        context.SetComputePipeline(_changes ??= WorldTableShaders.CreateChanges(graphics));
-        context.SetComputeConstants([(uint)count, (uint)words]);
-        context.SetComputeBuffer(0, source, offset);
-        context.SetComputeWritableBuffer(0, table);
-        context.Dispatch(WorldTableViews.Groups(count));
-    }
-
-    private void Grow(IGraphicsCommandContext context, ref IGraphicsBuffer? buffer, int records, int recordBytes)
-    {
-        ulong needed = checked((ulong)Math.Max(records, 1) * (ulong)recordBytes);
-        if (buffer is not null && buffer.Description.SizeInBytes >= needed) return;
-        IGraphicsBuffer replacement = graphics.CreateBuffer(new(needed) { Writable = true });
-        if (buffer is not null)
-        {
-            context.CopyBuffer(buffer, replacement, checked((int)buffer.Description.SizeInBytes));
-            buffer.Dispose();
-        }
-        buffer = replacement;
+        _message.Apply(context, arena, _partBuffer!, words);
     }
 
     private void FreeRun(int slot)
@@ -342,7 +337,8 @@ internal sealed class WorldObjectTables(IGraphicsDevice graphics) : IDisposable
         _freeObjects.Clear(); _changedObjects.Clear(); _changedParts.Clear(); _moving.Clear(); _stillMoving.Clear(); _search.Clear();
         Array.Clear(_freeRuns);
         _message.Release();
+        follower?.Reset();
     }
 
-    public void Dispose() { Reset(); _changes?.Dispose(); _changes = null; }
+    public void Dispose() { Reset(); _message.Dispose(); }
 }

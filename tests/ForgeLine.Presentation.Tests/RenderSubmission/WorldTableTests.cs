@@ -256,7 +256,7 @@ public sealed class WorldTableTests
             _graphics.ConfigurePostProcessing(new() { Antialiasing = AntialiasingMode.Temporal });
         }
 
-        internal SimpleInstanceRenderer CreateRenderer(bool fromTables, WorkerTeam? workers = null) => new(_graphics, workers: workers) { WritesFromTables = fromTables };
+        internal SimpleInstanceRenderer CreateRenderer(bool fromTables, WorkerTeam? workers = null) => new(_graphics, workers: workers) { WritesFromTables = fromTables, SelectsOnCard = false };
 
         internal void Move(int step)
         {

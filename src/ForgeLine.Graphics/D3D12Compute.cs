@@ -149,6 +149,7 @@ internal sealed partial class D3D12GraphicsDevice
 
     public bool SupportsCompute => true;
 
+    public bool MayUseEarlierFrames => !RecordsInput && !RecordsFrameEvidence;
     internal bool RecordsFrameEvidence => WorldBindingRecorder is not null || BoundInputTracker is not null || ActivePostFrameTape is not null;
 
     /// <summary>The recorded evidence of a frame describes only direct draws, so it cannot vouch for this work.</summary>
@@ -164,7 +165,7 @@ internal sealed partial class D3D12GraphicsDevice
             throw new InvalidOperationException("Opaque world draws must precede particle submission.");
         if (!_shadowRecording) { _worldDrawRecorded = true; return; }
         // The number of casters is only known to the graphics card. The draws still count against the budget.
-        if (maximumDraws > _directionalShadows.MaximumDraws - _shadowDraws)
+        if (maximumDraws > _directionalShadows.MaximumDraws * _shadowCascadeCount - _shadowDraws)
             throw new InvalidOperationException("Directional shadow submissions exceed the selected quality budget.");
         _shadowDraws += maximumDraws;
     }

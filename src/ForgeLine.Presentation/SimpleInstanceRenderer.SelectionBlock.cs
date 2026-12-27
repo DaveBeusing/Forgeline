@@ -4,6 +4,7 @@ using ForgeLine.Assets;
 using ForgeLine.Core;
 using ForgeLine.Game;
 using ForgeLine.Presentation.RenderSubmission;
+using ForgeLine.Presentation.WorldSelection;
 using ForgeLine.Presentation.WorldTables;
 using ForgeLine.World;
 
@@ -67,6 +68,8 @@ public sealed partial class SimpleInstanceRenderer
         internal readonly List<(int Root, int Parts)> Objects = [];
         internal readonly List<BlockGroup> Groups = [];
         internal readonly List<SelectedLod> Lods = [];
+        /// <summary>Instances that the graphics card has to leave out in this picture.</summary>
+        internal readonly List<(int Instance, int Level)> Claimed = [];
         internal readonly List<MissingEntry> Missing = [];
         /// <summary>Parts that the render thread looks at itself: units and effects for highlights, and posed soldiers.</summary>
         internal readonly List<int> Special = [];
@@ -86,6 +89,8 @@ public sealed partial class SimpleInstanceRenderer
         // How the plant whose parts are being added stood in the last picture.
         private Matrix4x4? _partSway;
         private bool _unresolved;
+        // Level of the look that is being described for the graphics card, or -1.
+        private int _describedLevel = -1;
 
         internal int RangeIndex(int group, int view, bool foreground) => (group * owner._viewCount + view) * 2 + (foreground ? 1 : 0);
 
@@ -113,7 +118,7 @@ public sealed partial class SimpleInstanceRenderer
 
         internal void Clear()
         {
-            Parts.Clear(); Data.Clear(); Records.Clear(); Places.Clear(); ChangedPlaces.Clear(); Objects.Clear(); Groups.Clear(); Lods.Clear(); Missing.Clear(); Special.Clear(); Moving.Clear(); _groupLookup.Clear();
+            Parts.Clear(); Data.Clear(); Records.Clear(); Places.Clear(); ChangedPlaces.Clear(); Objects.Clear(); Groups.Clear(); Claimed.Clear(); Lods.Clear(); Missing.Clear(); Special.Clear(); Moving.Clear(); _groupLookup.Clear();
             Array.Clear(Counts);
             Incomplete = _unresolved = false;
         }
@@ -136,6 +141,7 @@ public sealed partial class SimpleInstanceRenderer
         private void SelectPieces(in SelectionInput input, int index, int views)
         {
             ref readonly PreparedRoot root = ref owner._preparedRoots.Get(input.World, index, ref Interpolations, ref Hits);
+            if (owner._cardSelects && !ClaimFromCard(input, root.Instance, index)) return;
             int visible = 0, batched = 0;
             if (owner._runtimeAssets is null || root.Instance.ResourceField is not { } field)
             {
@@ -158,6 +164,33 @@ public sealed partial class SimpleInstanceRenderer
                     index, views, true, ref visible, ref batched);
             }
         }
+
+        /// <summary>True if the processor draws this object. The graphics card then has to leave it out.</summary>
+        private bool ClaimFromCard(in SelectionInput input, in RenderInstance instance, int index)
+        {
+            ObjectSelection objects = owner._cardObjects!;
+            ObjectKind kind = objects.KindOf(owner._tables.SlotOf(index));
+            if (kind != ObjectKind.Near) return kind == ObjectKind.Processor;
+            if (!objects.IsNear(instance, DiameterOf(input, instance))) return false;
+            Claimed.Add((index, 0));
+            return true;
+        }
+
+        /// <summary>Adds the parts that a detail level of this object shows when nothing about it moves.</summary>
+        internal bool Describe(in RenderInstance instance, SelectionScratch scratch, int level, float diameter)
+        {
+            scratch.Begin(owner.Selections);
+            _scratch = scratch;
+            Clear();
+            _describedLevel = level;
+            int batched = 0;
+            bool drawn = Assemble(owner._selectionInput, instance, instance.Transform.ToMatrix(), 0, 1, 1, false, diameter, 1, null, 0, ref batched);
+            _describedLevel = -1;
+            return drawn;
+        }
+
+        private static float DiameterOf(in SelectionInput input, in RenderInstance instance) => ScreenSpaceLod.ProjectedDiameter(
+            instance.Transform.Position, PresentationBounds.ResolveLocalHalfExtents(instance).Length(), input.Matrices, input.Height);
 
         private void SelectInstance(in SelectionInput input, in RenderInstance instance, in AxisAlignedBounds bounds, in Matrix4x4 baseTransform,
             int rootIndex, int views, bool fieldPiece, ref int rootVisible, ref int rootBatched)
@@ -197,25 +230,38 @@ public sealed partial class SimpleInstanceRenderer
             int firstViews = views & ~rootVisible;
             rootVisible |= views;
 
-            float diameter = ScreenSpaceLod.ProjectedDiameter(instance.Transform.Position,
-                PresentationBounds.ResolveLocalHalfExtents(instance).Length(), input.Matrices, input.Height);
+            float diameter = DiameterOf(input, instance);
             var lodKey = (instance.Entity, instance.DebugIdentity);
             bool lodIdentity = instance.Entity.IsValid || instance.DebugIdentity != 0;
             int previousLod = lodIdentity && owner._activeLodHistory!.Current.TryGetValue(lodKey, out int retained) ? retained : 0;
+            Assemble(input, instance, baseTransform, rootIndex, views, firstViews, fieldPiece, diameter, sceneryScale, lodIdentity ? lodKey : null, previousLod, ref rootBatched);
+        }
+
+        /// <summary>Chooses the meshes for a size on the screen and adds the parts of the object.</summary>
+        private bool Assemble(in SelectionInput input, in RenderInstance instance, in Matrix4x4 baseTransform, int rootIndex, int views, int firstViews,
+            bool fieldPiece, float diameter, float sceneryScale, (EntityId Entity, uint Identity)? lodKey, int previousLod, ref int rootBatched)
+        {
+            ref readonly SelectionFrame frame = ref owner._selectionFrame;
+            bool effect = instance.VfxFeature.IsSpecified, decal = instance.DecalFeature.IsSpecified, unit = instance.UnitFeature.IsSpecified;
             SelectedLook look = default;
             look.Mesh = look.Material = look.Attachment = look.Turret = -1;
             look.RetainedLod = -1;
             bool drawn = ResolveLook(input, instance, diameter, previousLod, views, firstViews, ref look);
             // Level 0 is also the answer for an object that is not listed.
-            if (look.RetainedLod > 0 && lodIdentity && (views & frame.MainViews) != 0) Lods.Add(new(lodKey, look.RetainedLod));
-            if (_unresolved) { Incomplete = true; _unresolved = false; return; }
-            if (!drawn) return;
+            if (look.RetainedLod > 0 && lodKey is { } key && (views & frame.MainViews) != 0)
+            {
+                Lods.Add(new(key, look.RetainedLod));
+                // The graphics card goes on from the same level when it takes the object back.
+                if (Claimed.Count > 0 && Claimed[^1].Instance == rootIndex) Claimed[^1] = (rootIndex, look.RetainedLod);
+            }
+            if (_unresolved) { Incomplete = true; _unresolved = false; return false; }
+            if (!drawn) return false;
 
             bool textured = look.Material >= 0 && (look.Mesh < 0 || owner.MeshOf(look.Mesh).SupportsTexturedMaterial);
             if (decal && (look.Mesh < 0 || !textured || owner.MaterialOf(look.Material).UsesDevelopmentFallback || !float.IsFinite(instance.DecalFeature.Opacity)))
             {
                 for (int view = 0; view < owner._viewCount; view++) if ((views & 1 << view) != 0) Counts[view].SkippedDecals++;
-                return;
+                return false;
             }
 
             Vector4 color = ResolveColor(instance, look.Material >= 0 ? owner.MaterialOf(look.Material).BaseColorFactor : null);
@@ -287,6 +333,7 @@ public sealed partial class SimpleInstanceRenderer
             for (int view = 0; view < owner._viewCount; view++)
                 if ((views & ~rootBatched & 1 << view) != 0) Counts[view].BatchedRoots++;
             rootBatched |= views;
+            return true;
         }
 
         /// <summary>Chooses detail level, meshes and material. Returns false if the object has no picture at this moment.</summary>
@@ -349,7 +396,8 @@ public sealed partial class SimpleInstanceRenderer
             {
                 material = "material.infrastructure.directorate.conveyor";
                 float distance = Vector3.Distance(owner._selectionFrame.CameraPosition, instance.Transform.Position);
-                if (owner._runtimeAssets is not null) look.Mesh = FindMesh(owner.ConveyorMesh(instance.ConveyorFeature, distance > 420 ? 2 : distance > 140 ? 1 : 0));
+                int lod = _describedLevel >= 0 ? _describedLevel : distance > FarConveyor ? 2 : distance > NearConveyor ? 1 : 0;
+                if (owner._runtimeAssets is not null) look.Mesh = FindMesh(owner.ConveyorMesh(instance.ConveyorFeature, lod));
                 CountLod(views, 0);
             }
             else if (instance.InfrastructureFeature.IsSpecified)

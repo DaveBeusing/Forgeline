@@ -48,6 +48,7 @@ public static class PipelineCatalog
         WorldTableShaders.CreateInstances(recorder, keepsPlaces: false);
         WorldTableShaders.CreateInstances(recorder, keepsPlaces: true);
         WorldTableShaders.CreateMotion(recorder);
+        for (int step = 0; step < WorldTableShaders.SelectionSteps; step++) WorldTableShaders.CreateSelection(recorder, step);
         return recorder.ComputeDescriptions;
     }
 

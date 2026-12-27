@@ -29,7 +29,7 @@ public sealed class DirectionalShadowIntegrationTests
         snapshots.Publish(new PresentationSnapshot(new SimulationTick(1), TimeSpan.FromMilliseconds(50), instances.Length, instances));
         var world = new RenderWorld();
         Assert.True(world.Update(snapshots));
-        using var objects = new SimpleInstanceRenderer(graphics);
+        using var objects = new SimpleInstanceRenderer(graphics) { SelectsOnCard = false };
         var frame = DirectionalShadowProjection.Create(camera.CaptureState(), SceneLightingSettings.Default, graphics.DirectionalShadows)[0];
         graphics.RenderFrame(GraphicsColor.ForgeLineClear, context =>
         {

@@ -11,6 +11,8 @@ public sealed class RenderWorld
     internal long IndexRetainedBytes => _index.RetainedBytes;
     /// <summary>Index of the same entity in the previous snapshot, or -1.</summary>
     internal int PreviousIndex(int index) => _index.PreviousIndex(index);
+    /// <summary>Index of an entity in the current snapshot, or -1.</summary>
+    internal int FindCurrent(EntityId entity) => _index.FindCurrent(entity);
 
     public PresentationSnapshot? CurrentSnapshot => _current;
 

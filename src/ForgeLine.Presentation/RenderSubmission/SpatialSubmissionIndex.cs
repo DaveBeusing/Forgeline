@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
 using ForgeLine.World;
@@ -192,6 +193,56 @@ internal sealed class SpatialSubmissionIndex
         }
     }
 
+    /// <summary>
+    /// Finds only the instances that stand in one of the two lists of bits, in any view. Those of the second list also
+    /// have to reach over the given plane.
+    /// </summary>
+    internal void Query(ReadOnlySpan<ViewFrustum> frusta, Plane nearest, ReadOnlySpan<ulong> wanted, ReadOnlySpan<ulong> wantedNear)
+    {
+        _viewCount = frusta.Length; _candidateCount = 0;
+        int words = (_count + 63) / 64, stride = _candidateWords.Length;
+        if (frusta.Length > 1 && _viewWords.Length != stride * frusta.Length) _viewWords = new ulong[stride * frusta.Length];
+        Span<ulong> found = stackalloc ulong[MaximumViews];
+        Span<PlaneTest> tests = stackalloc PlaneTest[frusta.Length * ViewFrustum.PlaneCount];
+        Span<Plane> planes = stackalloc Plane[ViewFrustum.PlaneCount];
+        for (int view = 0; view < frusta.Length; view++)
+        {
+            frusta[view].CopyPlanes(planes);
+            for (int i = 0; i < planes.Length; i++) tests[view * planes.Length + i] = new(planes[i], _capacity);
+            _rejectedGroups[view] = _rejectedRoots[view] = 0;
+        }
+        var near = new PlaneTest(nearest, _capacity);
+        ref float streams = ref MemoryMarshal.GetArrayDataReference(_streams);
+        for (int word = 0; word < words; word++)
+        {
+            found.Clear();
+            for (ulong left = wanted[word] | wantedNear[word]; left != 0;)
+            {
+                int shift = BitOperations.TrailingZeroCount(left) & ~(GroupSize - 1);
+                uint always = (uint)(wanted[word] >> shift) & byte.MaxValue, group = always | (uint)(wantedNear[word] >> shift) & byte.MaxValue;
+                left &= ~((ulong)byte.MaxValue << shift);
+                nuint first = (nuint)(word * 64 + shift);
+                if (group != always) group &= always | ~near.Outside(ref streams, first);
+                if (group == 0) continue;
+                for (int view = 0; view < frusta.Length; view++)
+                {
+                    uint outside = 0;
+                    for (int i = 0; i < ViewFrustum.PlaneCount && (group & ~outside) != 0; i++)
+                        outside |= tests[view * ViewFrustum.PlaneCount + i].Outside(ref streams, first);
+                    found[view] |= (ulong)(group & ~outside) << shift;
+                }
+            }
+            ulong any = 0;
+            for (int view = 0; view < frusta.Length; view++)
+            {
+                any |= found[view];
+                if (frusta.Length > 1) _viewWords[view * stride + word] = found[view];
+            }
+            _candidateWords[word] = any;
+            _candidateCount += BitOperations.PopCount(any);
+        }
+    }
+
     private int Query(in ViewFrustum frustum, int view, Span<ulong> words)
     {
         Span<Plane> planes = stackalloc Plane[ViewFrustum.PlaneCount];
@@ -199,7 +250,6 @@ internal sealed class SpatialSubmissionIndex
         Span<PlaneTest> tests = stackalloc PlaneTest[ViewFrustum.PlaneCount];
         for (int i = 0; i < tests.Length; i++) tests[i] = new(planes[i], _capacity);
         ref float streams = ref MemoryMarshal.GetArrayDataReference(_streams);
-        Vector256<float> limit = Vector256.Create(-Slack);
         int groups = GroupCount, rejectedGroups = 0, accepted = 0;
         words.Clear();
         for (int group = 0; group < groups; group++)
@@ -207,14 +257,7 @@ internal sealed class SpatialSubmissionIndex
             nuint first = (nuint)(group * GroupSize);
             uint outside = 0;
             for (int i = 0; i < tests.Length && outside != byte.MaxValue; i++)
-            {
-                ref readonly PlaneTest test = ref tests[i];
-                Vector256<float> distance = Vector256.LoadUnsafe(ref streams, first + test.StreamX) * test.X +
-                    Vector256.LoadUnsafe(ref streams, first + test.StreamY) * test.Y +
-                    Vector256.LoadUnsafe(ref streams, first + test.StreamZ) * test.Z + test.D;
-                // A box without a known place gives no number here and is never outside.
-                outside |= Vector256.LessThan(distance, limit).ExtractMostSignificantBits();
-            }
+                outside |= tests[i].Outside(ref streams, first);
             uint inside = ~outside & byte.MaxValue;
             if (group == groups - 1 && _count % GroupSize != 0) inside &= (1u << (_count % GroupSize)) - 1;
             if (inside == 0) { rejectedGroups++; continue; }
@@ -233,6 +276,16 @@ internal sealed class SpatialSubmissionIndex
         internal readonly nuint StreamX = (nuint)((plane.Normal.X >= 0 ? Maximum : 0) * stride),
             StreamY = (nuint)((plane.Normal.Y >= 0 ? Maximum + 1 : 1) * stride),
             StreamZ = (nuint)((plane.Normal.Z >= 0 ? Maximum + 2 : 2) * stride);
+
+        /// <summary>One bit for each of eight boxes that lies completely behind the plane.</summary>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        internal uint Outside(ref float streams, nuint first)
+        {
+            Vector256<float> distance = Vector256.LoadUnsafe(ref streams, first + StreamX) * X + Vector256.LoadUnsafe(ref streams, first + StreamY) * Y +
+                Vector256.LoadUnsafe(ref streams, first + StreamZ) * Z + D;
+            // A box without a known place gives no number here and is never outside.
+            return Vector256.LessThan(distance, Vector256.Create(-Slack)).ExtractMostSignificantBits();
+        }
     }
 
     /// <summary>Returns one bit for every view of the last query that can see this object.</summary>
