@@ -32,8 +32,13 @@ animation or artwork implementation is released concurrently.
 `ClientRenderHost` prepares terrain and then instances before `IGraphicsDevice.RenderFrame`.
 The instance stage visits every object once and decides for the main camera and all
 shadow views together: visibility, LOD, mesh, material, color, state attachments and
-moving parts. Recording only sorts the parts of its view into batches, resolves posed
-soldiers, uploads and draws. The preparatory pass never rotates LOD dictionaries,
+moving parts. The objects are divided into blocks of 256. In scenes with at least 1,024
+candidates the render thread shares the blocks with the threads of a `WorkerTeam` that
+belongs to the client. Every block writes only its own lists, and the render thread joins
+them in block order, so the frame does not depend on the number of threads. Meshes,
+materials and deposits are resolved by the render thread alone: a block that needs an
+unknown one reports its name and runs again. Recording only sorts the parts of its view into batches, resolves posed
+soldiers, lets the blocks write their instances into the upload buffer and draws. The preparatory pass never rotates LOD dictionaries,
 changes draw diagnostics, builds instance batches or deforms skins. Existing caches
 perform actual synchronous reads/decodes and initialized geometry/texture uploads.
 Particles are prepared before the instances, because the selection depends on which

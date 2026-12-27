@@ -1,4 +1,5 @@
 using System.Buffers;
+using System.Numerics;
 
 namespace ForgeLine.Presentation.RenderSubmission;
 
@@ -44,16 +45,31 @@ internal readonly struct ShadowRootBudget : IDisposable
                 if (_eligible[i] && _costs[i] > 0) { _selected[i] = true; roots++; }
             return roots;
         }
-        // Large objects first. Among equal sizes the identity spreads the losses over the picture.
+        // Size remains the primary order; the identity hash breaks ties.
         for (int i = 0; i < _count; i++) _priorities[i] |= (ulong)(ushort)~_sizes[i] << 48;
-        Array.Sort(_priorities, 0, _count);
-        for (int slot = 0; slot < _count; slot++)
+        // Only the ranges that are reached before the budget is used up have to be sorted.
+        int bits = Math.Clamp(BitOperations.Log2((uint)_count | 1), 1, 16), shift = 64 - bits, ranges = 1 << bits;
+        int[] rentedEnds = ArrayPool<int>.Shared.Rent(ranges + 1);
+        ulong[] rentedOrder = ArrayPool<ulong>.Shared.Rent(_count);
+        Span<int> ends = rentedEnds.AsSpan(0, ranges + 1);
+        Span<ulong> order = rentedOrder.AsSpan(0, _count);
+        ReadOnlySpan<ulong> priorities = _priorities.AsSpan(0, _count);
+        ends.Clear();
+        foreach (ulong priority in priorities) ends[(int)(priority >> shift) + 1]++;
+        for (int i = 1; i <= ranges; i++) ends[i] += ends[i - 1];
+        foreach (ulong priority in priorities) order[ends[(int)(priority >> shift)]++] = priority;
+        for (int range = 0, slot = 0; range < ranges && parts > 0; range++)
         {
-            int source = (int)(uint)_priorities[slot];
-            int cost = _costs[source];
-            if (cost == 0 || !_eligible[source] || cost > parts) continue;
-            _selected[source] = true; parts -= cost; roots++;
+            if (ends[range] - slot > 1) order[slot..ends[range]].Sort();
+            for (; slot < ends[range]; slot++)
+            {
+                int source = (int)(uint)order[slot];
+                int cost = _costs[source];
+                if (cost == 0 || !_eligible[source] || cost > parts) continue;
+                _selected[source] = true; parts -= cost; roots++;
+            }
         }
+        ArrayPool<int>.Shared.Return(rentedEnds); ArrayPool<ulong>.Shared.Return(rentedOrder);
         return roots;
     }
     internal bool Selected(int source) => _selected[source];

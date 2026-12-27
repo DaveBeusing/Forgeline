@@ -245,6 +245,8 @@ internal sealed class SpatialSubmissionIndex
         return views;
     }
     internal bool IsCandidate(int source) => (_candidateWords[source / 64] & (1UL << (source % 64))) != 0;
+    /// <summary>The candidates among 64 objects, one bit each.</summary>
+    internal ulong CandidateWord(int word) => _candidateCount > 0 && word < (_count + 63) / 64 ? _candidateWords[word] : 0;
     internal CandidateEnumerator Candidates() => new(_candidateWords, _candidateCount == 0 ? 0 : (_count + 63) / 64);
 
     internal struct CandidateEnumerator(ulong[] words, int length)

@@ -500,6 +500,7 @@ This catalog links **all 413 Markdown documents** in the repository. Choose a to
 | [Explicit cover and visual occlusion](adr/ExplicitCoverAndVisualOcclusion.md) | Decision | `docs/adr/ExplicitCoverAndVisualOcclusion.md` |
 | [Explicit engagement policies and saved control groups](adr/ExplicitEngagementPoliciesAndSavedControlGroups.md) | Decision | `docs/adr/ExplicitEngagementPoliciesAndSavedControlGroups.md` |
 | [Explicit Frame Passes and Scene Composition](adr/ExplicitFramePassesAndSceneComposition.md) | Decision | `docs/adr/ExplicitFramePassesAndSceneComposition.md` |
+| [Frames prepared by several threads](adr/FramesPreparedBySeveralThreads.md) | Decision | `docs/adr/FramesPreparedBySeveralThreads.md` |
 | [GPU Resource Retirement and Fault Shutdown](adr/GpuResourceRetirementAndFaultShutdown.md) | Decision | `docs/adr/GpuResourceRetirementAndFaultShutdown.md` |
 | [GPU Terrain Sampling and Bounded Splatting](adr/GpuTerrainSamplingAndBoundedSplatting.md) | Decision | `docs/adr/GpuTerrainSamplingAndBoundedSplatting.md` |
 | [Match runtime and scenario composition](adr/MatchRuntimeAndScenarioComposition.md) | Decision | `docs/adr/MatchRuntimeAndScenarioComposition.md` |
@@ -517,9 +518,9 @@ This catalog links **all 413 Markdown documents** in the repository. Choose a to
 | [Scalability measurement boundary](adr/ScalabilityMeasurementBoundary.md) | Decision | `docs/adr/ScalabilityMeasurementBoundary.md` |
 | [Scene Lighting, Exposure, and Output Transfer](adr/SceneLightingExposureAndOutputTransfer.md) | Decision | `docs/adr/SceneLightingExposureAndOutputTransfer.md` |
 | [Session-local policy templates](adr/SessionLocalPolicyTemplates.md) | Decision | `docs/adr/SessionLocalPolicyTemplates.md` |
-| [Shadow views along the visible ground](adr/ShadowViewsAlongTheVisibleGround.md) | Decision | `docs/adr/ShadowViewsAlongTheVisibleGround.md` |
 | [Small snapshots and their changes](adr/SmallSnapshotsAndTheirChanges.md) | Decision | `docs/adr/SmallSnapshotsAndTheirChanges.md` |
 | [Spatial index that follows changes](adr/SpatialIndexThatFollowsChanges.md) | Decision | `docs/adr/SpatialIndexThatFollowsChanges.md` |
+| [Shadow views along the visible ground](adr/ShadowViewsAlongTheVisibleGround.md) | Decision | `docs/adr/ShadowViewsAlongTheVisibleGround.md` |
 | [Stock draft freshness and contextual values](adr/StockDraftFreshnessAndContext.md) | Decision | `docs/adr/StockDraftFreshnessAndContext.md` |
 | [Strategic logistics capacity projection](adr/StrategicLogisticsCapacityProjection.md) | Decision | `docs/adr/StrategicLogisticsCapacityProjection.md` |
 | [Validated graphics quality and display preview](adr/ValidatedGraphicsQualityAndDisplayPreview.md) | Decision | `docs/adr/ValidatedGraphicsQualityAndDisplayPreview.md` |
