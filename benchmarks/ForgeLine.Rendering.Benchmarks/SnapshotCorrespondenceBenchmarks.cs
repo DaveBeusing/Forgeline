@@ -53,7 +53,7 @@ public class SnapshotCorrespondenceBenchmarks
         if (Order == OrderKind.CurrentReversed) Array.Reverse(current);
         _previous = Snapshot(previous, 31); _current = Snapshot(current, 32);
         _equalTickPrevious = Snapshot(previous, 32);
-        _index = new(false); _index.Rebuild(_current, _previous);
+        _index = new(); _index.Rebuild(_current, _previous);
         var buffer = new PresentationSnapshotBuffer();
         _world = new();
         buffer.Publish(_previous); _world.Update(buffer);
