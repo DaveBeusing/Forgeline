@@ -45,8 +45,7 @@ public class FrameWorkerBenchmarks : IDisposable
     {
         float alpha = (_frame++ & 7) / 8f;
         _renderer.Prepare(_camera, _world, new(_context.Width, _context.Height, alpha, _shadow, MaximumCasters, alpha));
-        for (int cascade = 0; cascade < _shadow.Count; cascade++)
-            _renderer.RenderShadow(_context, _camera, _world, alpha, _shadow[cascade], MaximumCasters, MaximumShadowDraws, alpha);
+        for (int i = 0; i < _shadow.Count; i++) _renderer.RenderShadow(_context, _camera, _world, alpha, _shadow[i], MaximumCasters, MaximumShadowDraws, alpha);
         _renderer.Render(_context, _camera, _world, alpha, alpha);
         _renderer.Submit();
         _renderer.Retire();

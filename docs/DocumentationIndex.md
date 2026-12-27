@@ -505,6 +505,7 @@ This catalog links **all 414 Markdown documents** in the repository. Choose a to
 | [GPU Terrain Sampling and Bounded Splatting](adr/GpuTerrainSamplingAndBoundedSplatting.md) | Decision | `docs/adr/GpuTerrainSamplingAndBoundedSplatting.md` |
 | [Ground cover around the camera](adr/GroundCoverAroundTheCamera.md) | Decision | `docs/adr/GroundCoverAroundTheCamera.md` |
 | [Match runtime and scenario composition](adr/MatchRuntimeAndScenarioComposition.md) | Decision | `docs/adr/MatchRuntimeAndScenarioComposition.md` |
+| [One table for materials and textures](adr/MaterialTable.md) | Decision | `docs/adr/MaterialTable.md` |
 | [Metallic-roughness lighting foundation](adr/MetallicRoughnessLightingFoundation.md) | Decision | `docs/adr/MetallicRoughnessLightingFoundation.md` |
 | [Named fair opponent policies](adr/NamedFairOpponentPolicies.md) | Decision | `docs/adr/NamedFairOpponentPolicies.md` |
 | [Native visual reference capture](adr/NativeVisualReferenceCapture.md) | Decision | `docs/adr/NativeVisualReferenceCapture.md` |
@@ -519,10 +520,10 @@ This catalog links **all 414 Markdown documents** in the repository. Choose a to
 | [Scalability measurement boundary](adr/ScalabilityMeasurementBoundary.md) | Decision | `docs/adr/ScalabilityMeasurementBoundary.md` |
 | [Scene Lighting, Exposure, and Output Transfer](adr/SceneLightingExposureAndOutputTransfer.md) | Decision | `docs/adr/SceneLightingExposureAndOutputTransfer.md` |
 | [Session-local policy templates](adr/SessionLocalPolicyTemplates.md) | Decision | `docs/adr/SessionLocalPolicyTemplates.md` |
+| [Shadow views along the visible ground](adr/ShadowViewsAlongTheVisibleGround.md) | Decision | `docs/adr/ShadowViewsAlongTheVisibleGround.md` |
 | [Small snapshots and their changes](adr/SmallSnapshotsAndTheirChanges.md) | Decision | `docs/adr/SmallSnapshotsAndTheirChanges.md` |
 | [Smooth match start](adr/SmoothMatchStart.md) | Decision | `docs/adr/SmoothMatchStart.md` |
 | [Spatial index that follows changes](adr/SpatialIndexThatFollowsChanges.md) | Decision | `docs/adr/SpatialIndexThatFollowsChanges.md` |
-| [Shadow views along the visible ground](adr/ShadowViewsAlongTheVisibleGround.md) | Decision | `docs/adr/ShadowViewsAlongTheVisibleGround.md` |
 | [Stock draft freshness and contextual values](adr/StockDraftFreshnessAndContext.md) | Decision | `docs/adr/StockDraftFreshnessAndContext.md` |
 | [Strategic logistics capacity projection](adr/StrategicLogisticsCapacityProjection.md) | Decision | `docs/adr/StrategicLogisticsCapacityProjection.md` |
 | [Temporal antialiasing](adr/TemporalAntialiasing.md) | Decision | `docs/adr/TemporalAntialiasing.md` |

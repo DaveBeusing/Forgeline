@@ -330,6 +330,7 @@ internal sealed class ResidentAssetStore : IDisposable
                     id);
         }
 
+        material = material.Publish(_graphics);
         _materials.Add(
             id,
             material);
@@ -384,6 +385,7 @@ internal sealed class ResidentAssetStore : IDisposable
             catch (Exception exception) { failure ??= exception; }
         }
         foreach (var mesh in _meshes.Values) { Release(mesh.IndexBuffer); Release(mesh.VertexBuffer); }
+        foreach (var material in _materials.Values) if (material.Entry is { } entry) Release(entry);
         foreach (var texture in _textures.Values) Release(texture.Texture);
         Release(_missingBaseColor); Release(_blackEmissive); Release(_neutralOrm);
         Release(_flatNormal); Release(_whiteBaseColor);

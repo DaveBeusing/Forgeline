@@ -146,7 +146,7 @@ public sealed partial class SimpleInstanceRenderer
         if (_decorationPass) DecorationCullingMilliseconds = milliseconds;
     }
 
-    /// <summary>Reject subtexel casters and roots fully covered by an earlier shadow view.</summary>
+    /// <summary>False if the shadow would be smaller than the texels of this view, or if an earlier view already shows all of it.</summary>
     private bool CastsInto(int view, in AxisAlignedBounds bounds)
     {
         if ((bounds.Maximum - bounds.Minimum).LengthSquared() < _views[view].SmallestCaster * _views[view].SmallestCaster) return false;

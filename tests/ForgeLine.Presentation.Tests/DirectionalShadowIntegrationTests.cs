@@ -198,7 +198,8 @@ public sealed class DirectionalShadowIntegrationTests
         Capture(true, true);
         graphics.ConfigureDirectionalShadows(default);
         Assert.Equal(0, graphics.Diagnostics.DirectionalShadows!.Value.TexturePayloadBytes);
-        Assert.Equal(linear ? 1 : 0, graphics.Diagnostics.Resources.ShaderResourceDescriptorsUsed);
+        // The material table keeps its empty texture.
+        Assert.Equal(linear ? 2 : 1, graphics.Diagnostics.Resources.ShaderResourceDescriptorsUsed);
 
         byte[] Capture(bool enabled, bool includeHidden, float contactStrength = 0.12f, bool captureShadowDepth = false)
         {

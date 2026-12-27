@@ -146,8 +146,8 @@ public sealed class RenderBoundaryTests
         Assert.Equal(48, RuntimeMeshData.VertexStride);
         Assert.Equal(112, Marshal.SizeOf(typeof(SimpleInstanceRenderer).GetNestedType("InstanceRenderData", BindingFlags.NonPublic)!));
         Assert.Equal(48, Marshal.SizeOf(typeof(SimpleInstanceRenderer).GetNestedType("SimpleVertex", BindingFlags.NonPublic)!));
-        Assert.Equal(35, RenderBindingAbi.InstanceFrameConstants); Assert.Equal(51, RenderBindingAbi.TerrainFrameConstants);
-        Assert.Equal(13, RenderBindingAbi.TerrainTextureSlots); Assert.Equal(15, RenderBindingAbi.ShadowTextureSlot);
+        Assert.Equal(35, RenderBindingAbi.InstanceFrameConstants); Assert.Equal(34, RenderBindingAbi.TerrainFrameConstants);
+        Assert.Equal(80, RenderBindingAbi.TerrainChunkStride); Assert.Equal(15, RenderBindingAbi.ShadowTextureSlot);
         Assert.Equal(1, RenderBindingAbi.ShadowFrameConstantSlot);
     }
     private static RenderWorld World(int count, ulong session)

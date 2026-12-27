@@ -217,6 +217,7 @@ internal sealed partial class D3D12GraphicsCommandContext : IGraphicsCommandCont
         tape?.NativeReturned(_owner.ActivePostFrameTapeInvocation, PostFrameTapeBinding.Pipeline, 0, pipelineIdentity);
         if (pipeline.Description.DirectionalShadowReceiver) _owner.BindDirectionalShadowReceiver(d3d12Pipeline);
         if (pipeline.Description.DirectionalShadowReceiver) _owner.TapeShadowReceiver(d3d12Pipeline);
+        if (pipeline.Description.MaterialTable) _owner.BindMaterialTable(d3d12Pipeline);
         _owner.ValidateParticlePipeline(d3d12Pipeline);
         _owner.RecordWorldPipeline(d3d12Pipeline,true);
         PrimitiveTopology topology = d3d12Pipeline.Description.PrimitiveTopology switch

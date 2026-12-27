@@ -22,8 +22,8 @@ struct VertexInput
     float4 WorldRow2 : INSTANCEWORLD2;
     float4 WorldRow3 : INSTANCEWORLD3;
     float4 Color : INSTANCECOLOR0;
-    float4 Material0 : INSTANCEMATERIAL0;
-    float4 Material1 : INSTANCEMATERIAL1;
+    uint4 Material : INSTANCEMATERIAL0;  // x: number in the material table
+    float4 Light : INSTANCEMATERIAL1;    // w: unit light
 };
 
 struct VertexOutput
@@ -35,8 +35,8 @@ struct VertexOutput
     float2 Uv : TEXCOORD0;
     float3 WorldNormal : TEXCOORD1;
     float4 WorldTangent : TEXCOORD2;
-    float4 Material0 : TEXCOORD3;
-    float4 Material1 : TEXCOORD4;
+    nointerpolation uint Material : TEXCOORD3;
+    nointerpolation float UnitLight : TEXCOORD4;
     nointerpolation float4 SceneLight : TEXCOORD5;
     nointerpolation float4 SceneDirectionalAmbient : TEXCOORD6;
     nointerpolation float4 SceneAmbientExposure : TEXCOORD7;
@@ -82,16 +82,16 @@ VertexOutput VSMain(VertexInput input)
     // A negative unit light marks flat ground objects: their low sides are lit like the ground.
     // They take their shadow from the middle of the mesh box, just above the ground. A side less than
     // a pixel high is thinner than a shadow texel and would otherwise shade itself in dark dashes.
-    if (input.Material1.w < 0 && output.WorldNormal.y < 0.5f)
+    if (input.Light.w < 0 && output.WorldNormal.y < 0.5f)
     {
         output.WorldNormal = float3(0, 1, 0);
         output.WorldTangent = float4(worldBasis[0], 1);
         output.WorldPosition = mul(float4(input.Position.x, 0, input.Position.z, 1), world).xyz;
     }
-    output.Material0 =
-        input.Material0;
-    output.Material1 =
-        float4(input.Material1.xyz, max(input.Material1.w, 0));
+    output.Material =
+        input.Material.x;
+    output.UnitLight =
+        max(input.Light.w, 0);
     output.SceneLight =
         SceneLightDirectionIntensity;
     output.SceneDirectionalAmbient =

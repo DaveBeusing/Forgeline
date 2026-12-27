@@ -79,8 +79,6 @@ public sealed partial class SimpleInstanceRenderer
         int draws = 0, highlightDraws = 0;
         int shadowSubmitted = 0, pipelineBindings = 0, textureBindings = 0;
         IGraphicsPipeline? boundPipeline = null;
-        AssetId boundMaterial = default;
-        bool materialBound = false;
 
         // Highlights compare against the finished world without units, so that a unit never hides itself or
         // another unit. Units then cover the inner part of their outlines.
@@ -112,25 +110,8 @@ public sealed partial class SimpleInstanceRenderer
                 context.SetPipeline(pipeline);
                 context.SetVertexConstants(shadow ? constants[..16] :
                     batch.Kind is InstanceBatchKind.Silhouette or InstanceBatchKind.Outline ? highlightConstants : constants);
-                boundPipeline = pipeline; pipelineBindings++; materialBound = false;
-            }
-
-            if (batch.UsesRuntimeMaterial && !shadow &&
-                (!materialBound || boundMaterial != batch.RuntimeMaterial.MaterialId))
-            {
-                boundMaterial = batch.RuntimeMaterial.MaterialId; materialBound = true; textureBindings += 4;
-                context.SetPixelTexture(
-                    0,
-                    batch.RuntimeMaterial.BaseColorTexture);
-                context.SetPixelTexture(
-                    1,
-                    batch.RuntimeMaterial.NormalTexture);
-                context.SetPixelTexture(
-                    2,
-                    batch.RuntimeMaterial.OrmTexture);
-                context.SetPixelTexture(
-                    3,
-                    batch.RuntimeMaterial.EmissiveTexture);
+                boundPipeline = pipeline; pipelineBindings++;
+                if (pipeline.Description.MaterialTable) textureBindings++;
             }
 
             if (batch.UsesRuntimeMesh)
