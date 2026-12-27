@@ -19,13 +19,13 @@ public sealed partial class SimpleInstanceRenderer
     private bool _stagingPooled;
     private SkinFrameCache? _skinFrames;
 
-    private void BuildBatches(int view, int frameIndex, bool highlighting, int width, int height)
+    private void BuildBatches(int view, int frameIndex, int cascade, bool highlighting, int width, int height)
     {
         long started = Stopwatch.GetTimestamp();
         ResetBatches();
         bool main = _views[view].IsMain;
         if (main) RetainLods();
-        _skinFrames?.Begin(frameIndex, !main);
+        _skinFrames?.Begin(frameIndex, !main, cascade > 0);
         Span<PartGroup> groups = CollectionsMarshal.AsSpan(_partGroups);
         foreach (ref PartGroup group in groups) group.Batch = group.ForegroundBatch = -1;
         ReadOnlySpan<SelectedPart> parts = _selectedParts.Items;
@@ -38,7 +38,7 @@ public sealed partial class SimpleInstanceRenderer
             ref PartGroup group = ref groups[part.Group];
             bool foreground = highlighting && part.Foreground && group.Key.Kind == InstanceBatchKind.World;
             if (highlighting && part.Root != highlightedRoot) { highlightedRoot = part.Root; BeginHighlight(part.Root, width, height); }
-            if (part.SkinDetail >= 0 && PosedBatch(group, part, frameIndex, main, foreground) is { } posed)
+            if (part.SkinDetail >= 0 && PosedBatch(group, part, frameIndex, cascade, main, foreground) is { } posed)
             {
                 posed.Parts.Add(index);
                 if (highlighting && part.Foreground) AddHighlights(true, posed.RuntimeMesh, posed.Key.RuntimeMeshId, posed.Key.PartIndex, data[index].World);
@@ -68,9 +68,9 @@ public sealed partial class SimpleInstanceRenderer
     }
 
     // Returns null if the soldiers keep their unposed mesh. They then share the draw call of all other copies.
-    private InstanceBatch? PosedBatch(in PartGroup group, in SelectedPart part, int frameIndex, bool main, bool foreground)
+    private InstanceBatch? PosedBatch(in PartGroup group, in SelectedPart part, int frameIndex, int cascade, bool main, bool foreground)
     {
-        if (_skinFrames is null) { _skinFrames = new SkinFrameCache(_graphics); _skinFrames.Begin(frameIndex, !main); }
+        if (_skinFrames is null) { _skinFrames = new SkinFrameCache(_graphics); _skinFrames.Begin(frameIndex, !main, cascade > 0); }
         RuntimeMeshBuffers mesh = _skinFrames.Resolve(group.Key.RuntimeMeshId, group.Mesh,
             _preparedRoots.Get(_selectionInput.World, part.Root).Instance.MechanicalPose.Infantry, part.SkinDetail, out int variant);
         if (variant < 0) return null;
@@ -82,11 +82,12 @@ public sealed partial class SimpleInstanceRenderer
     private void SelectShadowBudget(PresentationSnapshot snapshot, int view, int maximumCasters, int maximumDraws)
     {
         ReadOnlySpan<SelectedPart> parts = _selectedParts.Items;
+        if (_activeBatchCount > maximumDraws) OrderBatchesBySize(parts);
         using var budget = new ShadowRootBudget(snapshot);
         for (int batchIndex = 0; batchIndex < _activeBatchCount; batchIndex++)
         {
             InstanceBatch batch = _batches[batchIndex];
-            for (int i = 0; i < batch.Parts.Count; i++) budget.IncludePart(parts[batch.Parts[i]].Root, batchIndex < maximumDraws);
+            for (int i = 0; i < batch.Parts.Count; i++) budget.IncludePart(parts[batch.Parts[i]].Root, batchIndex < maximumDraws, parts[batch.Parts[i]].Diameter);
         }
         int drawnRoots = budget.Select(maximumCasters);
         for (int batchIndex = 0; drawnRoots != _views[view].BatchedRoots && batchIndex < _activeBatchCount; batchIndex++)
@@ -97,6 +98,20 @@ public sealed partial class SimpleInstanceRenderer
             batch.Parts.Truncate(write);
         }
         WorkMetrics = WorkMetrics with { DrawnRoots = drawnRoots };
+    }
+
+    // If there are too many draw calls, the ones with the largest object come first.
+    private void OrderBatchesBySize(ReadOnlySpan<SelectedPart> parts)
+    {
+        Span<InstanceBatch> batches = CollectionsMarshal.AsSpan(_batches)[.._activeBatchCount];
+        for (int index = 0; index < batches.Length; index++)
+        {
+            InstanceBatch batch = batches[index];
+            batch.Order = index; batch.LargestDiameter = 0;
+            foreach (int part in batch.Parts.Items) batch.LargestDiameter = Math.Max(batch.LargestDiameter, parts[part].Diameter);
+        }
+        batches.Sort(static (left, right) =>
+            right.LargestDiameter.CompareTo(left.LargestDiameter) is not 0 and int size ? size : left.Order.CompareTo(right.Order));
     }
 
     private Span<InstanceRenderData> CollectInstances(int count)
@@ -170,7 +185,8 @@ public sealed partial class SimpleInstanceRenderer
         internal InstanceBatchKey Key;
         internal RuntimeMeshBuffers RuntimeMesh;
         internal RuntimeMaterialResources RuntimeMaterial;
-        internal int InstanceOffset;
+        internal int InstanceOffset, Order;
+        internal float LargestDiameter;
         /// <summary>Positions of the drawn parts in the selection.</summary>
         internal PooledSubmissionList<int> Parts { get; } = new();
         /// <summary>Extra copies for silhouettes and outlines. A batch has either parts or copies.</summary>

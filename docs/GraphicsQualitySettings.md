@@ -4,12 +4,12 @@
 
 The client defaults to Medium. Settings offers Low, Medium, High and Ultra, with independent overrides for implemented features. Selecting a preset clears its overrides while retaining manual exposure, color grading, display, camera and input preferences. `PROFILE` means inherit the selected preset. Simulation and headless execution do not consume these settings.
 
-| Preset | Shadow size | Particles / fill areas | Atmosphere | Surface detail / vegetation motion | Object LOD diameter | Texture detail | Spatial AA |
+| Preset | Shadow views | Particles / fill areas | Atmosphere | Surface detail / vegetation motion | Object LOD diameter | Texture detail | Spatial AA |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Low | 1024 | 512 / 0.5 | Disabled | Disabled | 0.8 | Quarter | Disabled |
-| Medium | 2048 | 2048 / 1 | Height | Enabled | 1 | Full | Low, 20% |
-| High | 4096 | 4096 / 2 | Height | Enabled | 1.1 | Full | High, 30% |
-| Ultra | 4096 | 4096 / 2 | Height | Enabled | 1.25 | Full | High, 30% |
+| Low | 1 × 1024 | 512 / 0.5 | Disabled | Disabled | 0.8 | Quarter | Disabled |
+| Medium | 3 × 2048 | 2048 / 1 | Height | Enabled | 1 | Full | Low, 20% |
+| High | 4 × 2048 | 4096 / 2 | Height | Enabled | 1.1 | Full | High, 30% |
+| Ultra | 4 × 2048 | 4096 / 2 | Height | Enabled | 1.25 | Full | High, 30% |
 
 All presets default to 100% world resolution. Ultra retains more object detail; it shares the bounded High shadow/particle/AA resources. It does not enable additional effects. Vegetation motion controls wind animation, not vegetation visibility or gameplay coverage.
 

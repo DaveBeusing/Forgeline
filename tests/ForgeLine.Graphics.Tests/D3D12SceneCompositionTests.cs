@@ -132,7 +132,7 @@ public sealed class D3D12SceneCompositionTests
         void Render(int frame) => graphics.RenderFrame(frame % 2 == 0 ? new(1, 0, 0, 1) : new(0, 1, 0, 1), Shadow);
         static void Shadow(IGraphicsCommandContext context)
         {
-            context.BeginDirectionalShadowPass(new(Matrix4x4.Identity, Vector3.Zero, 1, 1));
+            context.BeginDirectionalShadowPass(new GraphicsDirectionalShadowFrame(Matrix4x4.Identity, Vector3.Zero, 1, 1));
             context.EndDirectionalShadowPass();
         }
     }

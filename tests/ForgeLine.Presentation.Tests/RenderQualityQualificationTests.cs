@@ -79,8 +79,12 @@ public sealed class RenderQualityQualificationTests
                     if(graphics.Atmosphere.Enabled) context.SetAtmosphereView(SceneAtmosphereSettings.CreateView(camera,context.Width,context.Height));
                     var shadow=DirectionalShadowProjection.Create(camera.CaptureState(),lighting,profile.Shadows);
                     context.BeginDirectionalShadowPass(shadow);
-                    int terrainDraws=ground.RenderShadow(context,shadow,128);
-                    meshes.RenderShadow(context,camera,world,1,shadow,profile.Shadows.MaximumCasters-terrainDraws,profile.Shadows.MaximumDraws-terrainDraws);
+                    for(int view=0;view<shadow.Count;view++)
+                    {
+                        if(view>0) context.SelectShadowCascade(view);
+                        int terrainDraws=ground.RenderShadow(context,shadow[view],128);
+                        meshes.RenderShadow(context,camera,world,1,shadow[view],profile.Shadows.MaximumCasters-terrainDraws,profile.Shadows.MaximumDraws-terrainDraws);
+                    }
                     context.EndDirectionalShadowPass();
                     ground.Render(context,camera);
                     particles.Prepare(world,camera,context.Width,context.Height,0);

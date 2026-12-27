@@ -49,19 +49,17 @@ internal sealed partial class D3D12GraphicsDevice
         if (!_particleDepth || _shadowRecording || _particleRecording || _particleRecorded || _passState.Current != GraphicsFramePass.World)
             throw new InvalidOperationException("Particles require one bounded submission after opaque world and before overlay.");
         _particleRecording = _particleRecorded = true;
-        MarkTiming(GraphicsTimingPass.Particles);
+        EnterFramePass(GameFramePass.Particles);
         if (_particleQueries is not null)
             _commandList.EndQuery(_particleQueries, QueryType.Timestamp, checked((uint)_frameIndex * 2));
         _commandList.OMSetRenderTargets(_sceneOutput.Enabled ? SceneRtv :
             new CpuDescriptorHandle(_rtvHeap.GetCPUDescriptorHandleForHeapStart(), _frameIndex, _rtvDescriptorSize));
-        _commandList.ResourceBarrierTransition(_depthTarget!, ResourceStates.DepthWrite, ResourceStates.PixelShaderResource);
     }
 
     internal void EndParticlePass()
     {
         ValidateRecording();
         if (!_particleRecording) throw new InvalidOperationException("No particle submission is active.");
-        _commandList.ResourceBarrierTransition(_depthTarget!, ResourceStates.PixelShaderResource, ResourceStates.DepthWrite);
         _commandList.OMSetRenderTargets(_sceneOutput.Enabled ? SceneRtv :
             new CpuDescriptorHandle(_rtvHeap.GetCPUDescriptorHandleForHeapStart(), _frameIndex, _rtvDescriptorSize), _dsvHeap.GetCPUDescriptorHandleForHeapStart());
         if (_particleQueries is not null)

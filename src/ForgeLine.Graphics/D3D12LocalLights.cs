@@ -5,7 +5,7 @@ namespace ForgeLine.Graphics;
 internal sealed partial class D3D12GraphicsDevice
 {
     // The light block follows the shadow frame in the same constant buffer view, so receivers need no further root binding.
-    private const int LocalLightOffset = 96;
+    private const int LocalLightOffset = ShadowFrameWords * sizeof(float);
     private const int LocalLightArenaBytes = (LocalLightOffset + GraphicsLocalLightFrame.ByteCount + 255) / 256 * 256;
     private readonly byte[] _localLightBytes = new byte[GraphicsLocalLightFrame.ByteCount];
     private GraphicsLocalLightSettings _localLights;

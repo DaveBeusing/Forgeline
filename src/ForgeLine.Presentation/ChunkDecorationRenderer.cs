@@ -22,7 +22,7 @@ internal sealed class ChunkDecorationRenderer(SimpleInstanceRenderer renderer) :
         Diagnostics = _residency.Diagnostics;
     }
     internal void Validate(IGraphicsCommandContext context, RtsCamera camera, RenderWorld source,
-        System.Numerics.Matrix4x4? shadow = null)
+        GraphicsDirectionalShadowFrame? shadow = null)
     {
         if (!ReferenceEquals(source.CurrentSnapshot?.ChunkDecorations, _source) || source.CurrentSnapshot?.SessionId != _session)
             throw new InvalidOperationException("Prepare the current decoration snapshot before recording.");
@@ -45,7 +45,7 @@ internal sealed class ChunkDecorationRenderer(SimpleInstanceRenderer renderer) :
     internal void RenderShadow(IGraphicsCommandContext context, RtsCamera camera, RenderWorld source,
         GraphicsDirectionalShadowFrame frame, int casters, int draws, double? seconds)
     {
-        Validate(context, camera, source, frame.ViewProjection);
+        Validate(context, camera, source, frame);
         if (!_residency.HasShadowCasters) { Diagnostics = Diagnostics with { Shadow = default }; return; }
         context.MarkTiming(GraphicsTimingPass.VegetationShadows);
         renderer.RenderShadow(context, camera, _residency.World, 1, frame, casters, draws, seconds);

@@ -49,8 +49,12 @@ public sealed class DirectionalShadowPerformanceTests
                 if (settings.Enabled)
                 {
                     context.BeginDirectionalShadowPass(frame);
-                    int draws = renderer.RenderShadow(context, frame, 128);
-                    objects.RenderShadow(context, camera, world, 1, frame, settings.MaximumCasters - draws, settings.MaximumDraws - draws);
+                    for (int view = 0; view < frame.Count; view++)
+                    {
+                        if (view > 0) context.SelectShadowCascade(view);
+                        int draws = renderer.RenderShadow(context, frame[view], 128);
+                        objects.RenderShadow(context, camera, world, 1, frame[view], settings.MaximumCasters - draws, settings.MaximumDraws - draws);
+                    }
                     context.EndDirectionalShadowPass();
                 }
                 renderer.Render(context, camera);
