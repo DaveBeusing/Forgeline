@@ -19,7 +19,8 @@ The objects already stay in graphics memory, see [the world stays in graphics me
 - All lists have a limit. If the main view needs more than 65,536 parts, the smallest objects get a lower detail level first. If even the lowest detail does not fit, the list grows. No object is ever left out of the main view.
 - Silhouettes and outlines of one color follow each other in the list. Where two colors meet, the same one is always on top, whichever object was written first.
 - Shadow views keep the limit of the quality profile. The smallest objects lose their shadow first.
-- The counts of a picture come back a few frames later. Submission diagnostics count actual recorded draw calls, including empty indirect calls; completed GPU counts are additional delayed telemetry. `DetailReduced` tells whether detail was reduced.
+- The counts of a picture come back a few frames later and go into the same diagnostics as before. `DetailReduced` tells whether detail was reduced.
+- `DrawCalls`, `HighlightDrawCalls` and `LateDrawCalls` count disjoint current API submissions, including empty indirect calls. `CompletedGraphicsCardDrawCalls`, `CompletedGraphicsCardHighlightDrawCalls`, `CompletedGraphicsCardLateDrawCalls` and `CompletedGraphicsCardEmptyDrawCalls` describe one earlier completed picture; its submission totals travel with the same readback slot. These delayed fields do not reduce current draw budgets.
 - Smaller visible workloads, captured frames, frames recorded as evidence and devices without compute shaders use the selection of the processor. It also is the reference of the tests. A small main view uses processor batching for all views even when a shadow view has many candidates: otherwise globally used meshes would produce empty indirect submissions in the main view.
 
 ## Measurements

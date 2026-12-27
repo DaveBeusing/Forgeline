@@ -28,13 +28,16 @@ public readonly record struct InstanceRenderDiagnostics(
     public int ChosenByGraphicsCard { get; init; }
     /// <summary>Visible instances that were not drawn, because others cover them completely.</summary>
     public int HiddenInstances { get; init; }
-    /// <summary>
-    /// Recorded draw calls for which the graphics card found nothing to show. <see cref="DrawCalls"/> and
-    /// <see cref="HighlightDrawCalls"/> do not include them.
-    /// </summary>
-    public int EmptyDrawCalls { get; init; }
-    /// <summary>Draw calls that add objects which the last picture did not show. <see cref="DrawCalls"/> does not include them.</summary>
+    /// <summary>Actual second-list API submissions, including empty calls. Other current draw categories exclude these.</summary>
     public int LateDrawCalls { get; init; }
+    /// <summary>Filled indirect main-view draws in the last completed graphics-card picture, not the current submissions.</summary>
+    public int CompletedGraphicsCardDrawCalls { get; init; }
+    /// <summary>Filled indirect highlight draws in that same completed picture.</summary>
+    public int CompletedGraphicsCardHighlightDrawCalls { get; init; }
+    /// <summary>Filled indirect second-list draws in that same completed picture.</summary>
+    public int CompletedGraphicsCardLateDrawCalls { get; init; }
+    /// <summary>Empty indirect submissions in that same completed picture. Current draw totals already include empty submissions.</summary>
+    public int CompletedGraphicsCardEmptyDrawCalls { get; init; }
     /// <summary>The view had more parts than fit in, so every object showed its lowest detail.</summary>
     public bool DetailReduced { get; init; }
     public ResourceDepositRenderDiagnostics ResourceDeposits { get; init; }

@@ -52,7 +52,9 @@ if ($null -ne $Metrics.PSObject.Properties['highlightDrawCalls']) {
 $lateDrawCalls = 0
 if ($null -ne $Metrics.PSObject.Properties['lateInstanceDrawCalls']) {
     $lateDrawCalls = $Metrics.lateInstanceDrawCalls
-    if ($lateDrawCalls -lt 0 -or $lateDrawCalls -gt $instanceBatchBudget) {
+    if ($null -eq $lateDrawCalls -or -not [double]::IsFinite([double]$lateDrawCalls) -or
+        [Math]::Floor([double]$lateDrawCalls) -ne $lateDrawCalls -or
+        $lateDrawCalls -lt 0 -or $lateDrawCalls -gt $instanceBatchBudget -or $lateDrawCalls -gt $Metrics.instanceDrawCalls) {
         throw 'Late instance draws exceeded one per instance batch.'
     }
 }
