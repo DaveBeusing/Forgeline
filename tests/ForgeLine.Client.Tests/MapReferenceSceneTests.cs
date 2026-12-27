@@ -24,6 +24,15 @@ public sealed class MapReferenceSceneTests
     }
 
     [Fact]
+    public void TheFieldSceneLooksAtAHarvestedField()
+    {
+        VisualReferenceScene scene = MapReferenceScene.Create(VisualReferenceSceneKind.MapFields, assets: null, TestContext.Current.CancellationToken);
+        System.Numerics.Vector3 rows = scene.Map!.Profile.FieldRows.Sample(new(scene.Target.X, scene.Target.Z));
+        Assert.Equal(1, new System.Numerics.Vector2(rows.X, rows.Y).Length(), .01f);
+        Assert.Equal(1, rows.Z, .01f);
+    }
+
+    [Fact]
     public void TheForestSceneLooksAtTheEdgeOfAWood()
     {
         VisualReferenceScene scene = MapReferenceScene.Create(VisualReferenceSceneKind.MapForest, assets: null, TestContext.Current.CancellationToken);

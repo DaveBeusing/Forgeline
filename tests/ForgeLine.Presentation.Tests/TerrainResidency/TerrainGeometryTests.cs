@@ -67,7 +67,7 @@ public sealed class TerrainGeometryTests
         for (int z = 0; z < 33; z++)
         {
             var a = left.Vertices[z * 33 + 32]; var b = right.Vertices[z * 33];
-            Assert.Equal(a.Position, b.Position); Assert.Equal(a.Normal, b.Normal); Assert.Equal(a.MacroTint, b.MacroTint);
+            Assert.Equal(a.Position, b.Position); Assert.Equal(a.Normal, b.Normal); Assert.Equal(a.Ground, b.Ground);
             Assert.Equal(1, a.LocalUv.X); Assert.Equal(0, b.LocalUv.X); Assert.Equal(a.LocalUv.Y, b.LocalUv.Y);
         }
     }
