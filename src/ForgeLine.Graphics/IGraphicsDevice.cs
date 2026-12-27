@@ -7,6 +7,12 @@ public interface IGraphicsDevice : IGraphicsPipelineFactory, IDisposable
     bool IsRecording => false;
     bool SupportsUiText => false;
     ulong? AvailableMemoryBudgetBytes => null;
+    /// <summary>
+    /// What can still be uploaded before the next frame without disturbing it. It is also zero when creating meshes and
+    /// textures already took long enough or earlier copies are still running. Loading that can wait stops at zero and goes on after the next frame.
+    /// Meshes and textures that the frame needs are accepted at any time.
+    /// </summary>
+    long UploadBytesLeft => long.MaxValue;
     GraphicsPresentationSettings Presentation => new(VerticalSync: true, LowDelay: false);
     void ConfigurePresentation(GraphicsPresentationSettings settings) { }
     /// <summary>Waits until the display is ready for another picture. Read input and camera after this call.</summary>

@@ -5,6 +5,8 @@ param(
     [string]$OutputRoot = 'artifacts/rts-reference',
     [switch]$Capture,
     [switch]$Battle,
+    [switch]$Theatre,
+    [ValidateRange(1,600)][double]$LiveSeconds = 60,
     [switch]$Software,
     [ValidateSet('Inherit','Default','Upload')][string]$StaticUploadFallback = 'Inherit',
     [ValidatePattern('^[^,]+$')][string[]]$Scenes = @('DaylightTerrain','IndustrialBase','FormationConvoy','LogisticsCorridor','DamageDestruction','BattlefieldCombat'),
@@ -24,7 +26,8 @@ param(
     [ValidateRange(0,120)][float]$InspectionDistanceMeters = 0,
     [Nullable[double]]$MechanicalSeconds = $null,
     [ValidateSet('Warm','RendererCold')][string]$RunProfile = 'Warm',
-    [ValidateSet('Fixed','Sweep','Traverse')][string]$CameraPath = 'Fixed',
+    [ValidateSet('Fixed','Sweep','Traverse','Fronts')][string]$CameraPath = 'Fixed',
+    [switch]$WholeMap,
     [ValidateSet('ClearDay','Overcast','Dusk','Night')][string[]]$Daylights = @('ClearDay'),
     [ValidateRange(0,1)][float]$WorldDaylight = 1,
     [ValidateRange(0,1)][float]$CloudCover = 0,
@@ -52,23 +55,47 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $repositoryRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $referenceRoot = [IO.Path]::GetFullPath($OutputRoot, $repositoryRoot)
+function Invoke-ReferenceClient([string]$Command, [string]$RequestPath, [hashtable]$Request) {
+    New-Item -ItemType Directory -Path ([IO.Path]::GetDirectoryName($RequestPath)) -Force | Out-Null
+    $stream = [IO.File]::Open($RequestPath, [IO.FileMode]::CreateNew)
+    try { $bytes = [Text.Encoding]::UTF8.GetBytes(($Request | ConvertTo-Json -Depth 8)); $stream.Write($bytes) }
+    finally { $stream.Dispose() }
+    if ($ClientPath) {
+        # A GUI apphost invoked outside a pipeline can return before its process exits.
+        & ([IO.Path]::GetFullPath($ClientPath)) $Command $RequestPath | Out-Host
+    } else {
+        & dotnet run --project (Join-Path $repositoryRoot 'src/ForgeLine.Client/ForgeLine.Client.csproj') `
+            --configuration $Configuration --no-build -- $Command $RequestPath | Out-Host
+    }
+}
+if ($Theatre -and -not $Battle) { throw 'The large battle is part of the battle mode; add -Battle.' }
+if ($PSBoundParameters.ContainsKey('LiveSeconds') -and -not $Theatre) { throw 'Only the large battle has a live run; add -Battle -Theatre.' }
 if ($Battle) {
     # The three battles at 40, 120, 420 and 1000 m, each picture rendered twice, with one overview page.
+    # The large battle at 120, 420 and 1000 m, as a whole map, on the way along its fronts and in motion.
     if ($Capture) { throw 'Battle mode already captures; use either -Battle or -Capture.' }
-    foreach ($fixed in @('Zooms','InspectionDistanceMeters')) {
+    foreach ($fixed in @('Zooms','InspectionDistanceMeters','CameraPath','WholeMap') + $(if ($Theatre) { 'Scenes' })) {
         if ($PSBoundParameters.ContainsKey($fixed)) { throw "Battle mode sets $fixed itself." }
     }
     if (Test-Path -LiteralPath $referenceRoot) { throw 'Use a new evidence directory; existing references are never overwritten.' }
     $battleRun = @{} + $PSBoundParameters
-    foreach ($name in @('Battle','Daylights','OutputRoot','BaselineRoot')) { $battleRun.Remove($name) }
+    foreach ($name in @('Battle','Theatre','LiveSeconds','Daylights','OutputRoot','BaselineRoot')) { $battleRun.Remove($name) }
     $battleRun.Capture = $true
-    if (-not $battleRun.ContainsKey('Scenes')) { $battleRun.Scenes = @('BattleVillage','BattleOpenField','BattleStress') }
+    if (-not $battleRun.ContainsKey('Scenes')) { $battleRun.Scenes = if ($Theatre) { @('BattleTheatre') } else { @('BattleVillage','BattleOpenField','BattleStress') } }
     if (-not $battleRun.ContainsKey('Profiles')) { $battleRun.Profiles = @('Medium') }
     if (-not $battleRun.ContainsKey('Displays')) { $battleRun.Displays = @('1920x1080') }
     if (-not $battleRun.ContainsKey('RepeatCaptures')) { $battleRun.RepeatCaptures = 2 }
+    $parts = if ($Theatre) {
+        # 3,600 samples are 60 seconds at 60 pictures per second.
+        @{ Name = 'bookmarks'; Zooms = @('CloseTactical','NormalGameplay','Strategic') }
+        @{ Name = 'map'; Zooms = @('Strategic'); WholeMap = $true }
+        @{ Name = 'tour'; Zooms = @('CloseTactical'); CameraPath = 'Fronts'; Samples = $(if ($PSBoundParameters.ContainsKey('Samples')) { $Samples } else { 3600 }) }
+    } else {
+        @{ Name = 'near'; Zooms = @('CloseTactical'); InspectionDistanceMeters = 40 }
+        @{ Name = 'far'; Zooms = @('CloseTactical','NormalGameplay','Strategic') }
+    }
     foreach ($daylight in $Daylights) {
-        foreach ($part in @(@{ Name = 'near'; Zooms = @('CloseTactical'); InspectionDistanceMeters = 40 },
-            @{ Name = 'far'; Zooms = @('CloseTactical','NormalGameplay','Strategic') })) {
+        foreach ($part in $parts) {
             $run = @{} + $battleRun; $name = "$daylight-$($part.Name)"
             foreach ($key in $part.Keys) { if ($key -ne 'Name') { $run[$key] = $part[$key] } }
             if ($BaselineRoot) { $run.BaselineRoot = Join-Path ([IO.Path]::GetFullPath($BaselineRoot)) $name }
@@ -76,6 +103,15 @@ if ($Battle) {
         }
     }
     & "$PSScriptRoot/Export-VisualReferenceContactSheet.ps1" -EvidenceRoot $referenceRoot
+    if ($Theatre) {
+        $size = @($battleRun.Displays)[0].Split('x'); $livePath = Join-Path $referenceRoot 'live.json'
+        Invoke-ReferenceClient '--battle-theatre-live-request' (Join-Path $referenceRoot 'live.request.json') @{
+            outputPath = $livePath; commit = (& git -C $repositoryRoot rev-parse HEAD).Trim()
+            runtimeRoot = $(if ($RuntimeAssetRoot) { [IO.Path]::GetFullPath($RuntimeAssetRoot) } else { Join-Path $repositoryRoot 'assets/runtime' })
+            software = [bool]$Software; width = [int]$size[0]; height = [int]$size[1]; quality = @($battleRun.Profiles)[0]; seconds = $LiveSeconds }
+        if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $livePath)) { throw 'The live battle failed; inspect the client output.' }
+        Write-Output "Live battle: $livePath"
+    }
     return
 }
 if ($Capture) {
@@ -109,22 +145,12 @@ if ($Capture) {
         uiScenarios = $UiScenarios; uiScales = $UiScales; cinematicFrontend = [bool]$CinematicFrontend
         displays = @($Displays | ForEach-Object { $parts = $_.Split('x'); @{ width = [int]$parts[0]; height = [int]$parts[1] } })
     }
-    $requestPath = "$referenceRoot.request.json"
-    New-Item -ItemType Directory -Path ([IO.Path]::GetDirectoryName($requestPath)) -Force | Out-Null
-    $stream = [IO.File]::Open($requestPath, [IO.FileMode]::CreateNew)
-    try { $bytes = [Text.Encoding]::UTF8.GetBytes(($request | ConvertTo-Json -Depth 8)); $stream.Write($bytes) }
-    finally { $stream.Dispose() }
+    if ($WholeMap) { $request.wholeMap = $true }
     $oldFallback = [Environment]::GetEnvironmentVariable('FORGELINE_STATIC_BUFFER_UPLOAD_FALLBACK', 'Process')
     try {
         if ($StaticUploadFallback -eq 'Default') { Remove-Item Env:FORGELINE_STATIC_BUFFER_UPLOAD_FALLBACK -ErrorAction SilentlyContinue }
         elseif ($StaticUploadFallback -eq 'Upload') { [Environment]::SetEnvironmentVariable('FORGELINE_STATIC_BUFFER_UPLOAD_FALLBACK', '1', 'Process') }
-    if ($ClientPath) {
-        # A GUI apphost invoked outside a pipeline can return before its process exits.
-        & ([IO.Path]::GetFullPath($ClientPath)) --reference-capture-request $requestPath | Out-Host
-    } else {
-        & dotnet run --project (Join-Path $repositoryRoot 'src/ForgeLine.Client/ForgeLine.Client.csproj') `
-            --configuration $Configuration --no-build -- --reference-capture-request $requestPath
-    }
+    Invoke-ReferenceClient '--reference-capture-request' "$referenceRoot.request.json" $request
     if ($LASTEXITCODE -ne 0) { throw "Native reference capture failed; inspect $referenceRoot/failure.json and client output." }
     } finally {
         if ($null -eq $oldFallback) { Remove-Item Env:FORGELINE_STATIC_BUFFER_UPLOAD_FALLBACK -ErrorAction SilentlyContinue }
@@ -134,7 +160,7 @@ if ($Capture) {
     & "$PSScriptRoot/Compare-VisualReferenceEvidence.ps1" -CurrentRoot $referenceRoot -BaselineRoot $BaselineRoot
     return
 }
-if ($StaticUploadFallback -ne 'Inherit' -or ($Daylights -join ',') -ne 'ClearDay' -or $null -ne $MechanicalSeconds -or $Software -or $BaselineRoot -or $RasterDpi -or $YawDegrees -ne 45 -or $InspectionDistanceMeters -ne 0 -or $SequenceFrames -ne 0 -or $RunProfile -ne 'Warm' -or $CameraPath -ne 'Fixed' -or $RuntimeAssetRoot -or $ClientPath -or $CinematicFrontend -or ($UiScenarios -join ',') -ne 'World' -or ($UiScales -join ',') -ne '1') { throw 'Capture options require explicit -Capture mode.' }
+if ($StaticUploadFallback -ne 'Inherit' -or ($Daylights -join ',') -ne 'ClearDay' -or $null -ne $MechanicalSeconds -or $Software -or $BaselineRoot -or $RasterDpi -or $YawDegrees -ne 45 -or $InspectionDistanceMeters -ne 0 -or $SequenceFrames -ne 0 -or $RunProfile -ne 'Warm' -or $CameraPath -ne 'Fixed' -or $WholeMap -or $RuntimeAssetRoot -or $ClientPath -or $CinematicFrontend -or ($UiScenarios -join ',') -ne 'World' -or ($UiScales -join ',') -ne '1') { throw 'Capture options require explicit -Capture mode.' }
 $displays = @(@(1920, 1080), @(2560, 1440), @(3840, 2160), @(3440, 1440))
 foreach ($display in $displays) {
     foreach ($zoom in @('CloseTactical', 'NormalGameplay', 'Strategic')) {

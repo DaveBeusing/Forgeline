@@ -85,7 +85,7 @@ public sealed class StaticGeometryLifecycleTests
         using var fixture = new Fixture(false);
         var device = fixture.Device;
         var native = Field<ID3D12Device>(device, "_device");
-        var queue = Field<ID3D12CommandQueue>(device, "_commandQueue");
+        var queue = Field<ID3D12CommandQueue>(device, "_copyQueue");
         using var gate = native.CreateFence(0);
         using var finish = new ManualResetEventSlim();
         // Hold real GPU work, rather than assuming that this adapter copies slowly.
