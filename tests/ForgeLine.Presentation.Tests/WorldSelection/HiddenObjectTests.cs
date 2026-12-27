@@ -28,7 +28,7 @@ public sealed class HiddenObjectTests
         AddWalls(battle, 60);
         var random = new Random(603);
         var camera = new RtsCamera(new() { InitialDistance = 40 });
-        long shown = 0, hidden = 0;
+        long shown = 0, hidden = 0, late = 0;
         for (int picture = 0; picture < 36; picture++)
         {
             if (picture % 3 == 0) battle.Tick();
@@ -45,8 +45,12 @@ public sealed class HiddenObjectTests
             Assert.True(expected.AsSpan().SequenceEqual(actual), $"Picture {picture} differs, {less.LastDiagnostics.HiddenInstances} objects were hidden.");
             shown += less.LastDiagnostics.ChosenByGraphicsCard; hidden += less.LastDiagnostics.HiddenInstances;
             Assert.Equal(0, all.LastDiagnostics.HiddenInstances);
+            // What comes into view after a jump has draw calls of its own.
+            late += less.LastDiagnostics.LateDrawCalls;
+            Assert.Equal(0, all.LastDiagnostics.LateDrawCalls);
         }
         Assert.True(hidden > shown / 40, $"{hidden} of {shown} objects were hidden.");
+        Assert.True(late > 0);
     }
 
     [Theory]
