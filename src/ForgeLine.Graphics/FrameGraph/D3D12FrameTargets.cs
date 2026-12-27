@@ -21,6 +21,8 @@ internal sealed partial class D3D12GraphicsDevice
     private FrameTargetSlot[] _frameSlots = [];
     private int _framePosition = -1;
     private bool _frameEventOpen;
+    // Clearing is fast only with the color for which the scene target was created.
+    private GraphicsColor _sceneBackground = GraphicsColor.ForgeLineClear;
 
     internal bool UsesEnhancedBarriers => _barriers!.Enhanced;
     internal GameFrame Frame => _frame!;
@@ -59,7 +61,7 @@ internal sealed partial class D3D12GraphicsDevice
             ref FrameTargetSlot slot = ref _frameSlots[i];
             slot.Resource = _barriers.CreateTarget(_device, _frameHeap, checked((ulong)_frameMemory.OffsetOf(i)), descriptions[i], use,
                 use == FrameTargetUse.DepthWrite ? new ClearValue(DepthBufferFormat, i == _frame.IndexOf(GameFrameTarget.Shadows) ? 1 : GraphicsDepth.Background, 0)
-                    : new ClearValue(descriptions[i].Format, i == _frame.IndexOf(GameFrameTarget.Scene) ? RenderTargetClearColor(GraphicsColor.ForgeLineClear, true) :
+                    : new ClearValue(descriptions[i].Format, i == _frame.IndexOf(GameFrameTarget.Scene) ? RenderTargetClearColor(_sceneBackground, true) :
                         i == _frame.IndexOf(GameFrameTarget.Motion) ? NoMotion : OcclusionClear));
             slot.Resource.Name = $"ForgeLine {graph.Targets[i].Name}";
             slot.Use = use;
@@ -78,6 +80,20 @@ internal sealed partial class D3D12GraphicsDevice
 
         ID3D12Resource? NativeTarget(GameFrameTarget target) =>
             _frame.IndexOf(target) is >= 0 and int index ? _frameSlots[index].Resource : null;
+    }
+
+    /// <summary>
+    /// Creates the scene target again when a scene brings another background of its own. A match keeps one background,
+    /// so this happens once. Other colors are cleared as they are.
+    /// </summary>
+    private void PrepareSceneBackground(GraphicsColor color)
+    {
+        if (!_sceneOutput.Enabled || !color.IsSceneLight || color == _sceneBackground || _surfaceLifecycle.IsSuspended) return;
+        WaitForIdle();
+        ReleaseRenderTargets();
+        _sceneBackground = color;
+        ResetFrameMeasurements();
+        CreateRenderTargets(_surfaceLifecycle.Width, _surfaceLifecycle.Height);
     }
 
     private ResourceDescription DescribeFrameTarget(FrameGraphTarget target, int index)
