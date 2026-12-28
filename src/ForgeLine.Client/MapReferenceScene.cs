@@ -94,7 +94,7 @@ internal static class MapReferenceScene
         var gateway = new PlayerCommandGateway(match.Simulation, match.Services.BuildingCommands,
             match.BattlefieldRuntime.MatchStateEntity);
         match.Simulation.RegisterTickObserver(new PresentationExtractor(snapshots,
-            new PresentationExtractionContext(match, Player, new PresentationInteractionState(), gateway), assets, decorations));
+            new PresentationExtractionContext(match, Player, new PresentationInteractionState(), gateway), assets, decorations, profile));
         match.Simulation.RunTicks(2, token);
         if (!snapshots.TryReadLatest(out PresentationSnapshot? snapshot))
             throw new InvalidOperationException("The map published no snapshot.");

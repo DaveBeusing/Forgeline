@@ -53,9 +53,14 @@ Output VSMain(Particle p, uint vertex : SV_VertexID) {
     float size = p.Shape.x * (p.Shape.z < 1.5 ? 1 + fraction : p.Shape.z == 3 ? .5 + 1.5 * fraction :
         p.Shape.z >= 7 ? 1 : 1 - fraction * .3);
     float2 corner = corners[vertex];
+    if (p.Shape.z == 14) {
+        float angle = p.Shape.w * 2 + age * 18;
+        float2 thin = corner * float2(.35, 1);
+        corner = float2(thin.x * cos(angle) - thin.y * sin(angle), thin.x * sin(angle) + thin.y * cos(angle));
+    }
     float3 right = Right.xyz, up = Up.xyz;
     float3 view = 0;
-    bool grounded = p.Shape.z >= 7.5;
+    bool grounded = p.Shape.z >= 7.5 && p.Shape.z != 14;
     if (grounded) {
         // Shadows and lasting marks lie on the slope; the velocity slot holds the surface normal.
         float3 normal = normalize(p.VelocityLife.xyz);
@@ -68,7 +73,7 @@ Output VSMain(Particle p, uint vertex : SV_VertexID) {
         size *= 1.3;
     }
     Output o; o.Position = mul(float4(position + (right * corner.x + up * corner.y) * size,1), VP);
-    o.Uv = corner; o.Color = p.Color;
+    o.Uv = p.Shape.z == 14 ? corners[vertex] : corner; o.Color = p.Color;
     float fadeIn = p.Shape.z == 2 || (p.Shape.z >= 5 && p.Shape.z < 7.5) ? 1 : smoothstep(0,.08,fraction);
     o.Color.a *= fadeIn * (1-fraction) * (p.Shape.z == 2 ? 1-fraction : 1);
     if (p.Shape.z == 6) o.Color.a *= 1 - fraction;
@@ -80,7 +85,7 @@ Output VSMain(Particle p, uint vertex : SV_VertexID) {
     if (p.Shape.z == 4)
         o.Color.rgb = lerp(float3(1.1,.48,.12), float3(.22,.09,.035), fraction);
     if (p.Shape.z == 0) o.Color.rgb *= .7 + .3 * fraction;
-    if (p.Shape.z > 8.5) o.Color = p.Color;
+    if (p.Shape.z > 8.5 && p.Shape.z != 14) o.Color = p.Color;
     o.Light = 0; o.Picture = corner;
     o.Shape = p.Shape; o.DepthSettings = float4(DepthSettings.xy, fraction, 0); o.OutputSettings = OutputSettings;
     if (grounded) {

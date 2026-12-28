@@ -4,7 +4,23 @@
 
 ## Runtime contract
 
-Completed combat events and copied gameplay state feed presentation only. Existing muzzle, impact, explosion, smoke, dust, supply/refuel/rearm and wreck mappings remain in place. Steam and welding add two typed presets without changing compiled formats or adding assets: 38 concrete effect kinds reuse 36 effect meshes and ten VFX material families in the 492-asset runtime catalog.
+Completed combat events and copied gameplay state feed presentation only. Existing explosion, smoke, dust, supply/refuel/rearm and wreck mappings remain in place. The catalog contains 48 concrete effect kinds sharing 37 existing effect meshes and eleven material families. Weapon effects add no source assets or compiled format changes. Effect ID 40 remains reserved for the independent smoke-trail work in #546.
+
+## Weapon readability
+
+Rifle, autocannon, tank cannon and artillery have separate flash colors, sizes, particle counts and short smoke puffs. Their effect lifetimes retain the existing four-tick pool bound: the 512-slot, 128-shots-per-tick sustained-load test must still accept every flash. Rifle tracers use 4.5 m streaks at 14 m spacing; autocannon tracers use thicker orange 3 m streaks at 8 m spacing. Each shot admits at most sixteen segments, through the existing endpoint and midpoint visibility checks. Tank and artillery fire also lift dust from the sampled ground under their vehicle.
+
+Eight surfaces select distinct earth, sand, snow, concrete, brick, wood, metal and water effects. Visible vehicle classes select metal before a generic material fallback. Terrain uses its material weights, optional authored `ImpactSurface`, and the actual river depth. Static settlements use the known model identity and its oriented footprint; an unknown model or material falls back to earth. This is presentation metadata and never changes collision, damage or navigation.
+
+Damage resolution copies the existing `ArmorDamageResult` into the transient `DamageApplied` event. Presentation uses its completed damage fraction: at most 25% draws a long spark ricochet, above 25% draws a hot penetration core with short sparks and soot. No facing or damage calculation is repeated. A fully stopped hit can carry this result with zero event amount; positive damage alone still changes hit totals, damage totals and retaliation. Practice progress, damage alerts and developer acknowledgements retain their positive-amount condition. Combat event metadata is neither authoritative saved state nor a new persistence schema.
+
+Only a currently visible target at a currently visible impact can publish its armor result. A hidden shooter contributes no identity, direction, muzzle flash or casing through the new path. Spent casings use a small tumbling procedural cylinder with analytic gravity and a 75 m draw limit. They use the existing bounded effect pool and particle stream, allocate no new texture, and disappear with the effect lifetime. Particle quality, Low admission and mesh fallback remain the existing controls.
+
+### Qualification inputs
+
+Keep canonical `BattleOpenField` unchanged for before/after costs and screenshots. `WeaponEffectsGalleryV1` is an additional versioned functional fixture on the same visible OpenField layout. It adds four muzzle families attached to real visible fixture units, two segmented tracer families, near casings, separate ricochet/penetration examples and eight surface samples. Its extra twenty-two effects are explicitly a different input, not an identical performance comparison. Capture it at 120 m for source/result readability and 40 m for casings, alongside the canonical Low/Medium OpenField captures. Retain the actual captured source revisions. Named reference-machine timing remains open in #583 when that machine is unavailable.
+
+Focused checks are `ArmorResultEventTests`, `WeaponEffectReadabilityTests`, existing `VfxPresentationTests`, `ParticleEffectSubmissionTests`, and the native procedural-casing contract. Complete the canonical validation in `Development.md` and require the complete exact-head `build-test` before integration.
 
 Running ProductionFacility or UnitProductionFacility state must also resolve an Operational building. Smelters use slag_outlet, refineries process_tower, ammunition factories exhaust and vehicle factories motion_loading_door. Steam uses six smoke particles per descriptor, welding six sparks; existing validated lifetime/radius/speed bounds apply. Compiled sockets are transformed through copied scale/rotation; unavailable sockets use bounded height offsets. Stable full entity identity maintains emitter continuity. Idle, unpowered, hidden or removed factories stop publishing effects.
 

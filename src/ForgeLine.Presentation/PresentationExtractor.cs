@@ -27,6 +27,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     private readonly AxisAlignedBounds? _intelligenceWorldBounds;
     private readonly PresentationExtractionContext? _extraction;
     private readonly RuntimeAssetCatalog? _runtimeAssets;
+    private readonly TerrainPresentationProfile? _impactTerrain;
     private readonly Dictionary<EntityId, (WorldVisualId Visual, ResourceDepositVariantSelection Selection, Vector3 Tint)> _resourceVariants = [];
     private readonly ResourceDepositFieldComposer? _resourceFields;
     private readonly IChunkDecorationProvider? _decorations;
@@ -75,7 +76,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         AxisAlignedBounds? intelligenceWorldBounds = null,
         RuntimeAssetCatalog? runtimeAssets = null,
         ITerrainQuery? resourceTerrain = null,
-        IChunkDecorationProvider? decorations = null)
+        IChunkDecorationProvider? decorations = null,
+        TerrainPresentationProfile? terrainProfile = null)
     {
         _buffer =
             buffer ??
@@ -84,6 +86,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         _viewingFaction = viewingFaction;
         _intelligenceWorldBounds = intelligenceWorldBounds;
         _runtimeAssets = runtimeAssets;
+        _impactTerrain = terrainProfile;
         _decorations = decorations;
         _resourceFields = resourceTerrain is null ? null : new(resourceTerrain, runtimeAssets);
 
@@ -100,7 +103,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         PresentationSnapshotBuffer buffer,
         PresentationExtractionContext extraction,
         RuntimeAssetCatalog? runtimeAssets = null,
-        IChunkDecorationProvider? decorations = null)
+        IChunkDecorationProvider? decorations = null,
+        TerrainPresentationProfile? terrainProfile = null)
         : this(
             buffer,
             extraction?.Scenario.Intelligence ??
@@ -108,7 +112,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             new FactionId(
                 checked((uint)extraction.Player.Value)),
             extraction.Scenario.Terrain.WorldBounds,
-            runtimeAssets, decorations: decorations)
+            runtimeAssets, decorations: decorations, terrainProfile: terrainProfile)
     {
         _extraction = extraction;
         _resourceVariants = ResourceDepositVariantSeed.CreateMap(extraction.Scenario);
@@ -1209,7 +1213,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                 continue;
             }
 
-            if (combatEvent.Type == CombatEventType.DamageApplied) _infantryHits.Add(combatEvent.Target);
+            if (combatEvent.Type == CombatEventType.DamageApplied && combatEvent.Amount > 0) _infantryHits.Add(combatEvent.Target);
             if (combatEvent.Type == CombatEventType.EntityDestroyed) _infantryDeaths.Add(combatEvent.Target);
             CaptureWorldAudioCombat(entities, combatEvent);
 
@@ -1228,6 +1232,11 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                     CaptureImpactVfx(
                         entities,
                         combatEvent);
+                    break;
+                case CombatEventType.DamageApplied when combatEvent.ArmorResult is { } armor:
+                    // A visible impact may reveal its result, never a hidden target's armor or the shooter's direction.
+                    if (IsPositionVisible(combatEvent.Position) && IsVisibleToViewer(entities, combatEvent.Target))
+                        SpawnAt(VfxPresentationCatalog.ResolveArmorResult(armor), combatEvent.Position, combatEvent.Tick);
                     break;
             }
         }
@@ -1339,6 +1348,12 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                 muzzleDefinition.BaseScale),
             combatEvent.Tick);
 
+        if (IsVisibleToViewer(entities, combatEvent.Source))
+        {
+            var casing = VfxPresentationCatalog.Get(VfxEffectKind.EjectedCasing);
+            _vfxPool.TrySpawn(casing.Kind, new(muzzlePosition, sourceTransform.Rotation, casing.BaseScale), combatEvent.Tick);
+        }
+
         if (combatEvent.Weapon ==
                 DirectorateContent.WeaponIds.MainBattleCannon ||
             combatEvent.Weapon ==
@@ -1347,10 +1362,13 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             VfxPresentationDefinition dustDefinition =
                 VfxPresentationCatalog.Get(
                     VfxEffectKind.PersistentDust);
+            Vector3 firingGround = sourceTransform.Position;
+            if (_extraction is not null && _extraction.Scenario.Terrain.TrySampleHeight(firingGround.X, firingGround.Z, out float groundHeight))
+                firingGround.Y = groundHeight;
             _vfxPool.TrySpawn(
                 VfxEffectKind.PersistentDust,
                 new RenderTransform(
-                    sourceTransform.Position,
+                    firingGround,
                     Quaternion.Identity,
                     dustDefinition.BaseScale),
                 combatEvent.Tick);
@@ -1387,12 +1405,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                 continue;
             }
 
-            QueueBeamVfx(
-                VfxPresentationCatalog.ResolveProjectile(
-                    combatEvent.Weapon),
-                muzzlePosition,
-                candidate.Position,
-                combatEvent.Tick);
+            QueueWeaponTracer(combatEvent.Weapon, muzzlePosition, candidate.Position, combatEvent.Tick);
             break;
         }
     }
@@ -1408,10 +1421,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                 ? targetable.Class
                 : null;
 
-        VfxEffectKind impact =
-            VfxPresentationCatalog.ResolveCombatEvent(
-                combatEvent,
-                targetClass);
+        VfxEffectKind impact = ImpactSurfaces.Effect(ResolveImpactSurface(entities, combatEvent.Target, combatEvent.Position, targetClass));
 
         QueueImpactDecal(entities, combatEvent, targetClass);
         SpawnAt(
@@ -1429,6 +1439,38 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                 explosion.Value,
                 combatEvent.Position,
                 combatEvent.Tick);
+        }
+    }
+
+    private ImpactSurface ResolveImpactSurface(EntityRegistry entities, EntityId target, Vector3 position, TargetClass? knownClass)
+    {
+        if (IsVisibleToViewer(entities, target))
+        {
+            string? material = entities.TryGetComponent(target, out WorldPresentationIdentity world) &&
+                WorldPresentationCatalog.TryGet(world.Visual, out var model) ? model.MaterialAssetId : null;
+            if (ImpactSurfaces.FromKnownTarget(knownClass, material) is { } known) return known;
+        }
+        Vector3 normal = Vector3.UnitY;
+        if (_extraction is not null && ImpactSurfaces.FromSettlement(_extraction.Scenario.Battlefield.Settlement, position) is { } settlement)
+            return settlement;
+        if (_extraction is not null && _extraction.Scenario.Terrain.TrySampleNormal(position.X, position.Z, out var sampled)) normal = sampled;
+        return ImpactSurfaces.FromTerrain(_impactTerrain, position, normal);
+    }
+
+    private void QueueWeaponTracer(WeaponId weapon, Vector3 start, Vector3 end, SimulationTick tick)
+    {
+        Vector3 delta = end - start;
+        float distance = delta.Length();
+        if (!float.IsFinite(distance) || distance <= .001f) return;
+        bool machineGun = weapon == DirectorateContent.WeaponIds.ScoutAutocannon;
+        float spacing = MathF.Max(machineGun ? 8 : 14, distance / 16);
+        float streak = machineGun ? 3 : 4.5f;
+        Vector3 direction = delta / distance;
+        VfxEffectKind kind = VfxPresentationCatalog.ResolveProjectile(weapon);
+        for (int i = 0; i < 16 && i * spacing < distance; i++)
+        {
+            float offset = i * spacing;
+            QueueBeamVfx(kind, start + direction * offset, start + direction * MathF.Min(distance, offset + streak), tick);
         }
     }
 
@@ -2205,8 +2247,11 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             IsPositionVisible(
                 combatEvent.Position);
 
+        // A visible impact proves a hit; visible ground alone does not identify its shooter.
+        if (combatEvent.Type == CombatEventType.ShotFired)
+            return combatEvent.Source.IsValid && entities.IsAlive(combatEvent.Source) && IsVisibleToViewer(entities, combatEvent.Source);
+
         if (combatEvent.Type is
-            CombatEventType.ShotFired or
             CombatEventType.ProjectileSpawned)
         {
             return

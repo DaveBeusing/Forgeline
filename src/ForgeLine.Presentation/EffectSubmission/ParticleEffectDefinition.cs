@@ -61,6 +61,9 @@ internal static class ParticleEffectDefinitions
     {
         VfxEffectKind.MuzzleInfantry or VfxEffectKind.MuzzleMachineGun or VfxEffectKind.MuzzleTankCannon or
         VfxEffectKind.MuzzleArtillery or VfxEffectKind.ProjectileBulletTracer or VfxEffectKind.ProjectileCannonShell or
+        VfxEffectKind.ProjectileMachineGunTracer or VfxEffectKind.ImpactSand or VfxEffectKind.ImpactSnow or
+        VfxEffectKind.ImpactBrick or VfxEffectKind.ImpactWood or VfxEffectKind.ImpactWater or
+        VfxEffectKind.ArmorRicochet or VfxEffectKind.ArmorPenetration or
         VfxEffectKind.ProjectileArtilleryShell or VfxEffectKind.ProjectileGenericExplosive or
         VfxEffectKind.ImpactDirt or VfxEffectKind.ImpactMetal or VfxEffectKind.ImpactConcrete or VfxEffectKind.ImpactArmor or
         VfxEffectKind.ImpactExplosive or VfxEffectKind.ExplosionSmall or VfxEffectKind.ExplosionMedium or
