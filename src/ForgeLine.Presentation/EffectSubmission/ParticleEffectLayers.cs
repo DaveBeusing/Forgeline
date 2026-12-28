@@ -100,7 +100,7 @@ internal readonly record struct ParticleLayer(ParticleEmitterDescriptor Descript
     {
         ParticleVisualKind.Smoke or ParticleVisualKind.Dust => 1 + fraction,
         ParticleVisualKind.Explosion => .5f + 1.5f * fraction,
-        ParticleVisualKind.Debris or ParticleVisualKind.GroundShadow => 1,
+        ParticleVisualKind.Debris or ParticleVisualKind.GroundShadow or ParticleVisualKind.SmokeBase => 1,
         _ => 1 - fraction * .3f
     };
 }
@@ -184,7 +184,10 @@ internal static class ParticleEffectLayers
                 ];
             // Smoke screen: puffs that stand inside the simulated radius.
             case VfxEffectKind.SmokeScreen:
-                return [new(Part(ParticleVisualKind.Smoke, 22, 5, 4, .1f, 0), new(.62f, .63f, .62f, .85f)) { FillsRadius = true, MaximumHeightShare = .5f }];
+                return [
+                    new(Part(ParticleVisualKind.SmokeBase, 1, 5, 4, 0, 0), new(.62f, .63f, .62f, .8f)),
+                    new(Part(ParticleVisualKind.Smoke, 22, 5, 4, .1f, 0), new(.62f, .63f, .62f, .85f)) { FillsRadius = true, MaximumHeightShare = .5f }
+                ];
             // Smoke that stays above wrecks and burning buildings.
             case VfxEffectKind.PersistentHeavySmoke:
                 return Column(12, 6, 1.5f, 3.2f, new(.055f, .052f, .05f, .7f), 6, 8, .26f);

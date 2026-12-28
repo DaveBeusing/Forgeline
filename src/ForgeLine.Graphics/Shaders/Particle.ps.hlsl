@@ -82,6 +82,12 @@ float4 Ground(Output input, float depth, float sceneZ, float particleZ) {
     float3 eye = float3(input.DepthSettings.zw, input.OutputSettings.w);
     float3 place = eye + (float3(input.Uv * 1.3, 0) - eye) * (sceneZ / particleZ);
     float r = length(place.xy); clip(1 - r);
+    if (input.Shape.z == 13) {
+        float billow = Billow(place.xy * 5 + input.Shape.w * 2);
+        float cover = (1 - smoothstep(.8, 1, r)) * (.65 + .35 * billow);
+        float heightFade = 1 - smoothstep(.12, .28, abs(place.z));
+        return float4(input.Color.rgb, input.Color.a * cover * heightFade);
+    }
     // What stands on the ground, such as a unit in a crater, stays clean.
     float alpha = input.Color.a * (1 - smoothstep(.12, .28, abs(place.z)));
     if (input.Shape.z < 8.5) return float4(0, 0, 0, alpha * (1 - r * r) * (1 - r * r));
@@ -140,7 +146,7 @@ float4 PSMain(Output input) : SV_Target0 {
     float depth = DepthInside(SceneDepth, int2(input.Position.xy), size);
     float sceneZ = ViewDistance(depth, input.DepthSettings.xy);
     float particleZ = ViewDistance(input.Position.z, input.DepthSettings.xy);
-    bool grounded = input.Shape.z >= 7.5 && input.Shape.z < 10.5;
+    bool grounded = (input.Shape.z >= 7.5 && input.Shape.z < 10.5) || input.Shape.z == 13;
     float4 mark = 0;
     if (grounded) { mark = Ground(input, depth, sceneZ, particleZ); clip(mark.a-.001); }
     else { clip(1-radius); clip(input.Position.z-depth); }

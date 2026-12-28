@@ -61,7 +61,7 @@ internal static class ParticleDepthOrdering
             return depth - along * (particle.VelocityLife.X * view.M13 + particle.VelocityLife.Y * view.M23 + particle.VelocityLife.Z * view.M33) -
                 .25f * particle.Shape.Y * (age * age + before * before) * view.M23;
         }
-        if (particle.Shape.Z >= (float)ParticleVisualKind.GroundShadow && particle.Shape.Z < 11)
+        if (particle.Shape.Z >= (float)ParticleVisualKind.GroundShadow && particle.Shape.Z < 11 || particle.Shape.Z == (float)ParticleVisualKind.SmokeBase)
             return float.IsFinite(depth) ? depth + particle.Shape.X : float.NegativeInfinity;
         depth -= age * (particle.VelocityLife.X * view.M13 + particle.VelocityLife.Y * view.M23 + particle.VelocityLife.Z * view.M33);
         depth -= .5f * particle.Shape.Y * age * age * view.M23;

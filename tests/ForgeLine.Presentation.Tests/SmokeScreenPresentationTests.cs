@@ -4,6 +4,7 @@ using ForgeLine.Ecs;
 using ForgeLine.Game;
 using ForgeLine.Graphics;
 using ForgeLine.Platform;
+using ForgeLine.Platform.Windows;
 using ForgeLine.Presentation.EffectSubmission;
 using ForgeLine.Presentation.Tests.EffectSubmission;
 using ForgeLine.Simulation;
@@ -12,8 +13,71 @@ using Xunit;
 
 namespace ForgeLine.Presentation.Tests;
 
+[Collection("Native scene output")]
 public sealed class SmokeScreenPresentationTests
 {
+    [Theory]
+    [InlineData(-30f, 10f)]
+    [InlineData(-50f, 10f)]
+    [InlineData(-30f, 3.5f)]
+    [InlineData(-50f, 3.5f)]
+    public void RenderedSmokeCoversTheSightCircleAtShallowAndTacticalAngles(float pitchDegrees, float radius)
+    {
+        using var platform = new WindowsPlatform();
+        using var window = platform.CreateWindow(new("FORGELINE Smoke Radius", 640, 360));
+        using var graphics = GraphicsDeviceFactory.CreateForWindow(window, new()
+            { ForceSoftwareAdapter = true, EnableVSync = false, EnableDebugLayer = false });
+        Vector3 center = new(128, 0, 128);
+        var camera = new RtsCamera(new() { InitialTarget = center, InitialDistance = 40,
+            InitialPitchRadians = pitchDegrees * MathF.PI / 180 });
+        using var terrain = new TerrainRenderer(graphics, TerrainResidency.TerrainPreparationTests.FlatWorld(0))
+            { DebugChunksEnabled = false };
+        using var particles = new GpuParticleRenderer(graphics, 32);
+        var submission = ParticleEffectSubmissionTests.Create();
+        var world = ParticleWorld([Cloud(0, center) with { Transform = new(center, Quaternion.Identity, new(radius)) }]);
+        CameraMatrices matrices = camera.GetMatrices(640, 360);
+        Matrix4x4.Invert(matrices.View, out var inverse);
+        terrain.Prepare(camera, 640, 360);
+        byte[] empty = Capture(false);
+        for (int phase = 0; phase < 4; phase++)
+        {
+            for (int frame = 0; frame < 13; frame++) submission.Prepare(world, camera, 640, 360, .1, false);
+            byte[] smoke = Capture(true);
+            for (int direction = 0; direction < 24; direction++)
+            {
+                float angle = direction * MathF.Tau / 24;
+                Vector3 point = center + new Vector3(MathF.Cos(angle), 0, MathF.Sin(angle)) * (radius - 1.1f);
+                Vector4 screen = Vector4.Transform(new Vector4(point, 1), matrices.ViewProjection);
+                int x = (int)((screen.X / screen.W * .5f + .5f) * 640);
+                int y = (int)((.5f - screen.Y / screen.W * .5f) * 360);
+                int pixel = (y * 640 + x) * 4;
+                int difference = Math.Abs(smoke[pixel] - empty[pixel]) + Math.Abs(smoke[pixel + 1] - empty[pixel + 1]) +
+                    Math.Abs(smoke[pixel + 2] - empty[pixel + 2]);
+                Assert.True(difference > 3, $"Smoke misses its sight circle at pitch {pitchDegrees}, phase {phase}, direction {direction}.");
+            }
+        }
+
+        byte[] Capture(bool visible) => graphics.CaptureFrame(GraphicsColor.ForgeLineClear, context =>
+        {
+            terrain.Render(context, camera);
+            if (visible) particles.Render(context, submission.Particles, matrices.ViewProjection,
+                new(inverse.M11, inverse.M12, inverse.M13), new(inverse.M21, inverse.M22, inverse.M23),
+                -matrices.Projection.M33, matrices.Projection.M43, 1, false, false, camera.Position, Vector3.UnitY);
+            context.BeginPass(GraphicsFramePass.Overlay);
+        });
+    }
+
+    [Fact]
+    public void LargeSmokeScreensRetainTheMeshFallbackWithinTheGpuRadiusBound()
+    {
+        var source = Cloud(0, Vector3.Zero) with { Transform = new(Vector3.Zero, Quaternion.Identity, new(48)) };
+        var submission = ParticleEffectSubmissionTests.Create();
+        submission.Prepare(ParticleWorld([source]), new(new() { InitialDistance = 120 }), 1280, 720, .1, false);
+        Assert.False(submission.Replaces(source));
+        Assert.Empty(submission.Particles.ToArray());
+        Assert.Equal(1, submission.Diagnostics.FallbackEffects);
+    }
+
     [Theory]
     [InlineData(ParticleQuality.Low)]
     [InlineData(ParticleQuality.Medium)]
@@ -27,7 +91,7 @@ public sealed class SmokeScreenPresentationTests
         for (int step = 0; step < 51; step++)
         {
             submission.Prepare(world, camera, 1280, 720, .1, false);
-            GraphicsParticle[] puffs = submission.Particles.ToArray();
+            GraphicsParticle[] puffs = submission.Particles.ToArray().Where(puff => puff.Shape.Z == (float)ParticleVisualKind.SmokeScreen).ToArray();
             Assert.Equal(22, puffs.Length);
             foreach (var puff in puffs)
             {

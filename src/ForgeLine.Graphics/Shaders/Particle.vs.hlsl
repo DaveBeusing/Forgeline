@@ -56,7 +56,7 @@ Output VSMain(Particle p, uint vertex : SV_VertexID) {
     float2 corner = corners[vertex];
     float3 right = Right.xyz, up = Up.xyz;
     float3 view = 0;
-    bool grounded = p.Shape.z >= 7.5 && p.Shape.z < 10.5;
+    bool grounded = (p.Shape.z >= 7.5 && p.Shape.z < 10.5) || p.Shape.z == 13;
     if (p.Shape.z == 11) {
         float3 segment = p.VelocityLife.xyz;
         float3 start = p.OriginAge.xyz;
@@ -98,7 +98,7 @@ Output VSMain(Particle p, uint vertex : SV_VertexID) {
     if (p.Shape.z == 4)
         o.Color.rgb = lerp(float3(1.1,.48,.12), float3(.22,.09,.035), fraction);
     if (p.Shape.z == 0) o.Color.rgb *= .7 + .3 * fraction;
-    if (p.Shape.z > 8.5 && p.Shape.z < 10.5) o.Color = p.Color;
+    if ((p.Shape.z > 8.5 && p.Shape.z < 10.5) || p.Shape.z == 13) o.Color = p.Color;
     float3 sunDirection = float3(DepthSettings.w, 0, OutputSettings.w);
     sunDirection.y = sqrt(saturate(1 - dot(sunDirection, sunDirection)));
     o.Light = float4(dot(sunDirection, right), dot(sunDirection, up), dot(sunDirection, cross(right, up)), 0);
