@@ -12,7 +12,7 @@ acyclic dependency graph. Its eight parallel write sets are disjoint.
 | --- | --- |
 | Graphics lifetime/uploads | Existing device/resource implementations, initialized static buffer interface |
 | Snapshot publication | Snapshot/extractor types, correspondence index, ClientRenderPublication |
-| Instance submission | SimpleInstanceRenderer and InstanceVisibilityIndex |
+| Instance submission | SimpleInstanceRenderer and SpatialSubmissionIndex |
 | Asset residency | RuntimeWorldAssetResources and RenderAssetSession |
 | Material quality | InstanceMaterialPipeline, TerrainMaterialPipeline and existing PBR/shadow helpers |
 | Terrain residency | TerrainRenderer |
@@ -32,8 +32,13 @@ animation or artwork implementation is released concurrently.
 `ClientRenderHost` prepares terrain and then instances before `IGraphicsDevice.RenderFrame`.
 The instance stage visits every object once and decides for the main camera and all
 shadow views together: visibility, LOD, mesh, material, color, state attachments and
-moving parts. Recording only sorts the parts of its view into batches, resolves posed
-soldiers, uploads and draws. The preparatory pass never rotates LOD dictionaries,
+moving parts. The objects are divided into blocks of 256. In scenes with at least 1,024
+candidates the render thread shares the blocks with the threads of a `WorkerTeam` that
+belongs to the client. Every block writes only its own lists, and the render thread joins
+them in block order, so the frame does not depend on the number of threads. Meshes,
+materials and deposits are resolved by the render thread alone: a block that needs an
+unknown one reports its name and runs again. Recording only sorts the parts of its view into batches, resolves posed
+soldiers, lets the blocks write their instances into the upload buffer and draws. The preparatory pass never rotates LOD dictionaries,
 changes draw diagnostics, builds instance batches or deforms skins. Existing caches
 perform actual synchronous reads/decodes and initialized geometry/texture uploads.
 Particles are prepared before the instances, because the selection depends on which
@@ -66,11 +71,10 @@ subsequent owners; no borrowed span or GPU context crosses to another thread her
 
 ## Snapshot and publication lifetime
 
-`RenderSnapshotIndex` owns entity/generation correspondence. Production RenderWorld
-opts out of its internal legacy visibility-query adapter and separately owns an
-`IInstanceVisibilityIndex`. The adapter preserves old direct internal callers without
-building a duplicate production cluster index. Visibility reads only authorized
-current/previous snapshots and `IRenderSnapshotCorrespondence.PreviousIndex`.
+`RenderSnapshotIndex` owns entity/generation correspondence and follows the changes of
+the snapshot. The renderer owns the only visibility index, `SpatialSubmissionIndex`.
+Visibility reads only authorized current/previous snapshots and
+`IRenderSnapshotCorrespondence.PreviousIndex`.
 Initial clusters remain 32 entries, with swept bounds, NaN fail-open behavior and the
 same retained-capacity trimming. Session changes clear previous correspondence.
 The frozen read interfaces in RenderContracts separate future snapshot and culling
@@ -93,17 +97,20 @@ The existing queue stream can immediately bind the returned resource, and existi
 fence retirement controls its eventual native release. A future Default-heap override
 must preserve these publication/readiness/lifetime guarantees.
 
-Instance data stays 112 bytes: world matrix at 0, color at 64, material0 at 80,
-material1 at 96, per-instance input slot 1. Mesh and terrain vertices stay 48 bytes.
+Instance data stays 112 bytes: world matrix at 0, color at 64, the number of the
+material at 80, unit light at 108, per-instance input slot 1. Mesh and terrain vertices
+stay 48 bytes. Terrain adds an 80 byte record per chunk in input slot 1.
 Mesh position/normal/UV/tangent offsets remain 0/12/24/32. Instance root constants stay
-35 floats, terrain 51; terrain binds 13 textures, and directional shadows retain t15
-and b1. Material slots, sRGB Base Color, linear tangent Normal and AO/Roughness/Metallic
+35 floats, terrain uses 34. Both read materials and textures from
+[one table](../../adr/MaterialTable.md) in register spaces 1 and 2 instead of texture
+slots, and directional shadows retain t15 and b1. sRGB Base Color, linear tangent Normal and AO/Roughness/Metallic
 packing remain unchanged. Pipeline target profiles, defines, layouts, registers,
 constant-buffer/input declarations and C# factory configuration remain frozen.
 The [factory hashes](FactorySources.json) certify the mechanical extraction at
 `integratedFoundationSha`; the executable source contract checks that immutable
-historical source against the original hashes. Current factory checks preserve
-all C# configuration and shader declarations while allowing only HLSL function
+historical source against the original hashes. The interface in force is revision 2 in
+[MaterialInterface.json](MaterialInterface.json); revision 1 was the extracted source.
+Current factory checks preserve all C# configuration and shader declarations while allowing only HLSL function
 implementation statements to evolve in their assigned material/shadow ownership.
 Compiled variant/ABI tests and native quality/cost review remain required.
 A later coordinated ABI revision is possible; it cannot be hidden in an owner branch.

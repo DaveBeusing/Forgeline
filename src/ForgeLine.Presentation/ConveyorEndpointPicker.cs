@@ -15,7 +15,7 @@ internal readonly record struct ConveyorEndpoint(Vector3 Position, EntityId Buil
 internal sealed class ConveyorEndpointPicker
 {
     private const float CarrierHeight = 5.8f;
-    private readonly Dictionary<EntityId, RenderInstance> _visible = new();
+    private readonly Dictionary<EntityId, InstanceCore> _visible = new();
     private readonly List<ConveyorSnapSelector.Candidate> _candidates = new();
     internal ConveyorSnapFailure LastFailure { get; private set; }
     private bool _pickedBody;
@@ -35,7 +35,7 @@ internal sealed class ConveyorEndpointPicker
                 Conveyors: { } network } || network.Tick != snapshot.Tick || experience.Tick != snapshot.Tick ||
             !player.IsSpecified || experience.Player != player) return false;
 
-        foreach (ref readonly var instance in snapshot.Instances)
+        foreach (ref readonly InstanceCore instance in snapshot.Instances.Cores)
             if (OperationsWorldOverlay.IsOwnedVisible(instance, player) &&
                 ((instance.Selectable.Category & ControllableEntityCategory.Building) != 0 || instance.ConveyorFeature.IsSpecified) &&
                 Finite(instance.Transform.Position) && Finite(instance.Transform.Scale))
@@ -53,7 +53,7 @@ internal sealed class ConveyorEndpointPicker
             if (!includeBuildings || !Usable(port, player, input) ||
                 !_visible.TryGetValue(port.Building, out var instance) ||
                 (instance.Selectable.Category & ControllableEntityCategory.Building) == 0) continue;
-            var bounds = PresentationBounds.ResolveAxisAlignedBounds(instance);
+            var bounds = PresentationBounds.ResolveAxisAlignedBounds(instance.ToInstance(snapshot.Instances.ClockSeconds));
             if (!Finite(bounds.Minimum) || !Finite(bounds.Maximum) ||
                 !SelectionPicking.TryIntersectBounds(ray, bounds.Minimum, bounds.Maximum, out float distance))
                 continue;

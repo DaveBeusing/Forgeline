@@ -48,6 +48,8 @@ Every event contains a sequence, raw monotonic Stopwatch timestamp, milliseconds
 | GameplayRenderer | Gameplay terrain/instance/HUD resources initialized on the original graphics owner, retaining the transition device/swap chain |
 | FirstGameplayFrame / SessionReady | Actual successful gameplay presentation after simulation snapshot and control preparation; a frontend overlay does not qualify |
 
+Before FirstGameplayFrame, the renderer draws three complete frames of the match with the loading screen on top, and one with software rendering. They run all code and create all resources that a frame needs, so the first visible frame has nothing left to prepare.
+
 Session construction uses a dedicated CPU owner and immutable latest progress. Replay updates occur at most every 64 complete tick/control boundaries plus initial/final observations; diagnostic phase timing remains bounded and does not append an event per tick. Gameplay presentation requires the requested simulation identity and a successful non-occluded Present. Readiness is also checked with diagnostic collection disabled. See [Asynchronous session loading](AsynchronousSessionLoading.md).
 
 The graphics device's presentation counter advances only after successful non-occluded Present. Publishing a view, invoking a render callback, submitting commands, suspended surfaces and occlusion cannot establish a presented milestone. This measures Present return, not GPU completion or physical monitor scan-out. The client observes the counter on its existing graphics owner thread without allocating a complete graphics diagnostics snapshot.

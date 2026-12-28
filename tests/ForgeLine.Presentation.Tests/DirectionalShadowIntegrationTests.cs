@@ -29,7 +29,7 @@ public sealed class DirectionalShadowIntegrationTests
         snapshots.Publish(new PresentationSnapshot(new SimulationTick(1), TimeSpan.FromMilliseconds(50), instances.Length, instances));
         var world = new RenderWorld();
         Assert.True(world.Update(snapshots));
-        using var objects = new SimpleInstanceRenderer(graphics);
+        using var objects = new SimpleInstanceRenderer(graphics) { SelectsOnCard = false };
         var frame = DirectionalShadowProjection.Create(camera.CaptureState(), SceneLightingSettings.Default, graphics.DirectionalShadows)[0];
         graphics.RenderFrame(GraphicsColor.ForgeLineClear, context =>
         {
@@ -198,7 +198,8 @@ public sealed class DirectionalShadowIntegrationTests
         Capture(true, true);
         graphics.ConfigureDirectionalShadows(default);
         Assert.Equal(0, graphics.Diagnostics.DirectionalShadows!.Value.TexturePayloadBytes);
-        Assert.Equal(linear ? 1 : 0, graphics.Diagnostics.Resources.ShaderResourceDescriptorsUsed);
+        // The material table keeps its empty texture.
+        Assert.Equal(linear ? 2 : 1, graphics.Diagnostics.Resources.ShaderResourceDescriptorsUsed);
 
         byte[] Capture(bool enabled, bool includeHidden, float contactStrength = 0.12f, bool captureShadowDepth = false)
         {

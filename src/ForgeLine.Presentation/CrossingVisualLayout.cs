@@ -1,5 +1,6 @@
 using System.Numerics;
 using ForgeLine.Core;
+using ForgeLine.Ecs;
 using ForgeLine.Game;
 using ForgeLine.World;
 
@@ -374,6 +375,24 @@ internal sealed class CrossingVisualLayout
             return bridgeOperational?overlay.Deck:overlay.Ground;
         }
         return original;
+    }
+
+    private EntityId[] _crossingEntities = [];
+
+    internal void FollowCrossings(IEnumerable<EntityId> crossings) => _crossingEntities = crossings.ToArray();
+
+    /// <summary>Which kinds of crossing can be used now.</summary>
+    internal void ReadCrossings(EntityRegistry entities, out bool bridgeOperational, out bool fordOperational)
+    {
+        bridgeOperational = fordOperational = false;
+        foreach (EntityId crossing in _crossingEntities)
+        {
+            if (!entities.TryGetComponent(crossing, out StrategicInfrastructureState state) ||
+                state.State != StrategicInfrastructureOperationalState.Operational ||
+                !entities.TryGetComponent(crossing, out InfrastructurePresentationIdentity identity)) continue;
+            bridgeOperational |= identity.Kind == InfrastructurePresentationKind.RoadBridge;
+            fordOperational |= identity.Kind == InfrastructurePresentationKind.Ford;
+        }
     }
 
     internal RenderTransform GroundTruck(in RenderTransform transform,bool cargo,bool bridgeOperational,bool fordOperational)

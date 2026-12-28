@@ -42,7 +42,9 @@ internal sealed partial class ClientSimulationHost : IDisposable
     private readonly PlayerCommandGateway _commands;
     private readonly PresentationSnapshotBuffer _snapshots;
     private readonly EntityId _matchStateEntity;
-    private readonly PresentationExtractor? _presentation;
+    private readonly IPresentationSource? _presentation;
+    // Set when snapshots arrive some time after their tick.
+    private readonly BackgroundPresentationExtractor? _background;
     private ulong? _refreshedInteraction;
     private int _refreshedPending;
     private readonly ConcurrentQueue<HostMessage> _messages = new();
@@ -75,7 +77,7 @@ internal sealed partial class ClientSimulationHost : IDisposable
         TimeProvider? timeProvider = null,
         DeveloperSessionAccess? developerAccess = null,
         bool observeWorkload = false,
-        PresentationExtractor? presentation = null)
+        IPresentationSource? presentation = null)
     {
         _scenario =
             scenario ??
@@ -102,6 +104,8 @@ internal sealed partial class ClientSimulationHost : IDisposable
             1);
 
         _presentation = presentation;
+        _background = presentation as BackgroundPresentationExtractor;
+        if (_background is not null) _background.Published = NotifyProgress;
         _capacity =
             boundaryCapacity;
         _time = timeProvider ?? TimeProvider.System;
@@ -522,6 +526,8 @@ internal sealed partial class ClientSimulationHost : IDisposable
         {
             _workload?.BindOwner();
             InitializeOwnerSnapshot();
+            // The match starts with a picture. Later ones may follow their tick.
+            _background?.WaitUntilPublished();
             NotifyProgress();
             UpdateTerminalState();
 
@@ -531,6 +537,7 @@ internal sealed partial class ClientSimulationHost : IDisposable
             while (Volatile.Read(ref _stopping) == 0)
             {
                 DrainMessages();
+                _background?.ThrowIfFailed();
 
                 if (Volatile.Read(ref _stopping) != 0)
                 {
@@ -824,18 +831,28 @@ internal sealed partial class ClientSimulationHost : IDisposable
 
     private void UpdateTerminalState()
     {
-        if (!_snapshots.TryReadLatest(
-                out PresentationSnapshot snapshot) ||
-            snapshot.SessionId !=
-                SessionId)
+        bool terminal;
+        if (_background?.Completed is { } completed)
         {
-            return;
+            // The match must stop with the tick that ended it, not when its picture is ready.
+            if (completed.Session != SessionId) return;
+            terminal = completed.IsMatchComplete;
         }
+        else
+        {
+            if (!_snapshots.TryReadLatest(
+                    out PresentationSnapshot snapshot) ||
+                snapshot.SessionId !=
+                    SessionId)
+            {
+                return;
+            }
 
-        bool terminal =
-            snapshot.PlayerExperience?
-                .IsMatchComplete ==
-            true;
+            terminal =
+                snapshot.PlayerExperience?
+                    .IsMatchComplete ==
+                true;
+        }
 
         int value =
             terminal ? 1 : 0;
@@ -959,6 +976,8 @@ internal sealed partial class ClientSimulationHost : IDisposable
 
     private bool HasCompletedTick(
         SimulationTick target) =>
+        // The snapshot can arrive before the owner thread has closed its tick.
+        _lastCompletedTick >= target &&
         _snapshots.TryReadLatest(
             out PresentationSnapshot snapshot) &&
         snapshot.SessionId ==

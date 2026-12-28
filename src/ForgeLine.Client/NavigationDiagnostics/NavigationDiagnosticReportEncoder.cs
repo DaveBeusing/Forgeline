@@ -233,7 +233,7 @@ internal static partial class NavigationDiagnosticReportEncoder
         PresentationSnapshot snapshot, PlayerId viewer, EntityId selectedEntity, UnitId unit)
     {
         bool found = false;
-        foreach (ref readonly RenderInstance instance in snapshot.Instances)
+        foreach (RenderInstance instance in snapshot.Instances)
         {
             if (instance.Entity != selectedEntity)
             {
@@ -272,7 +272,7 @@ internal static partial class NavigationDiagnosticReportEncoder
         }
 
         bool found = false;
-        foreach (ref readonly RenderInstance instance in snapshot.Instances)
+        foreach (RenderInstance instance in snapshot.Instances)
         {
             if (instance.Entity != candidate.Building)
             {

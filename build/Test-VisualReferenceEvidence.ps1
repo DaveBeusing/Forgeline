@@ -107,6 +107,11 @@ $captures = foreach ($scene in $request.scenes) { foreach ($zoom in $request.zoo
     if ($tour.cameraPath -ne 'Fronts' -or $tour.samples -ne 3600) { throw 'The way along the fronts must take 60 seconds at 60 pictures per second.' }
     $live = Get-Content -LiteralPath (Join-Path $root 'theatre/live.json') -Raw | ConvertFrom-Json
     if ($live.seconds -ne 5 -or $live.width -ne 1920 -or $live.quality -ne 'Medium') { throw 'The live run lost its settings.' }
+    $alone = Get-Content -LiteralPath (Join-Path $root 'theatre/live-beside-alone.json') -Raw | ConvertFrom-Json
+    $helped = Get-Content -LiteralPath (Join-Path $root 'theatre/live-beside-helped.json') -Raw | ConvertFrom-Json
+    if ($live.ticksBesidePictures -or -not $alone.ticksBesidePictures -or -not $helped.ticksBesidePictures -or $alone.frameHelpers -ne 0 -or $null -ne $helped.frameHelpers) {
+        throw 'The live runs must compare ticks beside pictures with and without helpers.'
+    }
     Write-Manifests
     $baselineManifestHash = (Get-FileHash -LiteralPath (Join-Path $baseline 'manifest.json')).Hash
     & "$PSScriptRoot/Compare-VisualReferenceEvidence.ps1" -CurrentRoot $current -BaselineRoot $baseline

@@ -5,6 +5,7 @@ using ForgeLine.Assets;
 using ForgeLine.Core;
 using ForgeLine.Game;
 using ForgeLine.Graphics;
+using ForgeLine.Presentation.Tests.RenderSubmission;
 using ForgeLine.Simulation;
 using Xunit;
 
@@ -63,7 +64,8 @@ public sealed class RuntimeDecalMaterialTests
             snapshots.Publish(new(new SimulationTick(1), TimeSpan.FromMilliseconds(50), instances.Length, instances));
             var world = new RenderWorld();
             Assert.True(world.Update(snapshots));
-            using var renderer = new SimpleInstanceRenderer(new FakeDevice(), RuntimeAssetCatalog.Load(root));
+            var device = new FakeDevice();
+            using var renderer = new SimpleInstanceRenderer(device, RuntimeAssetCatalog.Load(root));
             var context = new FakeContext();
             renderer.Render(context, camera, world, 1);
             var batch = Assert.Single(renderer.GetResourceBatchDiagnostics());
@@ -79,8 +81,7 @@ public sealed class RuntimeDecalMaterialTests
             Assert.NotNull(context.InstanceBuffer);
             var uploaded = MemoryMarshal.Cast<byte, float>(context.InstanceBuffer!.Upload);
             Assert.Equal(fieldParts ? .96f : 1, uploaded[16]);
-            Assert.Equal(completePair ? -1.5f : 0, uploaded[25]);
-            Assert.Equal(completePair ? -.5f : 0, uploaded[26]);
+            Assert.Equal(completePair ? new Vector2(-1.5f, -.5f) : Vector2.Zero, device.Materials.Of(uploaded, 0).UvOffset);
         }
         finally { Directory.Delete(root, recursive: true); }
     }
@@ -143,9 +144,9 @@ public sealed class RuntimeDecalMaterialTests
             Assert.Equal(1, renderer.LastDiagnostics.TexturedRuntimeMeshInstances);
             Assert.NotNull(context.InstanceBuffer);
             ReadOnlySpan<float> uploaded = MemoryMarshal.Cast<byte, float>(context.InstanceBuffer!.Upload);
-            Assert.Equal(0.35f, uploaded[24]);
-            Assert.Equal(0.018f, uploaded[25]);
-            Assert.Equal(0.518f, uploaded[26]);
+            GraphicsMaterialDescription material = device.Materials.Of(uploaded, 0);
+            Assert.Equal(0.35f, material.EmissiveStrength);
+            Assert.Equal(new Vector2(0.018f, 0.518f), material.UvOffset);
         }
         finally
         {
@@ -206,6 +207,8 @@ public sealed class RuntimeDecalMaterialTests
         public IGraphicsPipeline CreateGraphicsPipeline(GraphicsPipelineDescription description) => new FakePipeline(description);
         public IGraphicsBuffer CreateBuffer(GraphicsBufferDescription description) => new FakeBuffer(description);
         public IGraphicsTexture CreateTexture(GraphicsTextureData texture) => new FakeTexture(texture.Description);
+        public TestMaterials Materials { get; } = new();
+        public IGraphicsMaterial CreateMaterial(GraphicsMaterialDescription description) => Materials.Create(description);
         public void RenderFrame(GraphicsColor color, Action<IGraphicsCommandContext>? commands = null) => throw new NotSupportedException();
         public void Resize(int width, int height) { }
         public void WaitForIdle() { }

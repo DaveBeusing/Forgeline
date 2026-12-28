@@ -47,7 +47,6 @@ public readonly record struct TerrainWorkMetrics
     public int ResidentChunks { get; init; }
     public int IndexPatterns { get; init; }
     public int TextureBindings { get; init; }
-    public int MaterialBindings { get; init; }
     public int ReducedMainChunks { get; init; }
     public int ReducedShadowChunks { get; init; }
     public long MainTriangles { get; init; }

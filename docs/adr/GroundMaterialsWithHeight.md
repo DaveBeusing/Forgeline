@@ -9,7 +9,7 @@ The ground textures were almost even noise. Borders between two materials were s
 ## Decision
 
 - A script creates all ground textures from height fields. Color, normals and roughness then agree with each other.
-- The height sits in the blue channel of the ORM texture, which was empty. The limit of 13 textures and the memory stay as they were.
+- The height sits in the blue channel of the ORM texture, which was empty. The material table keeps zero texture bindings per draw; at most 13 texture samples (one control and three per layer) and the existing memory budget remain.
 - The shader blends by height near the camera and by plain weights far away.
 - Rows, stubble and wetness are values of the terrain vertices, in parts of the vertex color that were unused. They cost no memory and no texture.
 - Everything belongs to the setting **Surface detail**. The preset Low turns it off.

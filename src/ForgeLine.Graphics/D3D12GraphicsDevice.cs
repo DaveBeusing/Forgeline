@@ -12,7 +12,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
     private const Format BackBufferFormat = Format.R8G8B8A8_UNorm;
     private const Format DepthBufferFormat = Format.D32_Float;
     private const int DxgiStatusOccluded = 0x087A0001;
-    private const int ShaderResourceDescriptorCapacity = 4_096;
+    private const int ShaderResourceDescriptorCapacity = 16_384;
     // A live GPU timeout is fatal for this process. Keep ownership rooted until process exit.
     private static D3D12GraphicsDevice? s_unretiredDevice;
     private readonly int _ownerThreadId = Environment.CurrentManagedThreadId;
@@ -71,6 +71,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
     private int _peakLoadedTextureCount;
     private long _peakResidentTextureBytes;
     private int _peakShaderResourceDescriptorsUsed;
+    private int _workDescriptors;
     private long _textureUploadCount;
     private long _textureReleaseCount;
     private ulong _timestampFrequency;
@@ -307,6 +308,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
                             _peakResidentTextureBytes,
                         PeakShaderResourceDescriptorsUsed =
                             _peakShaderResourceDescriptorsUsed,
+                        WorkDescriptorsUsed = _workDescriptors,
                         TextureUploadCount =
                             _textureUploadCount,
                         TextureReleaseCount =
@@ -681,7 +683,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         _recordedOcclusion = false;
         _temporalView = null;
         _worldShift = default;
-        _motionRecording = _motionRecorded = _temporalRecorded = false;
+        _motionRecording = _motionRecorded = _temporalRecorded = _sceneDepthReading = false;
         _recordedAtmosphereApplied = false;
         _recordedAtmosphereDensity = 0;
         _shadowDraws = _shadowCasters = 0;
@@ -745,6 +747,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         {
             recordCommands?.Invoke(context);
             if (_shadowRecording || _particleRecording || _motionRecording) throw new InvalidOperationException("The shadow, motion or particle submission was not ended.");
+            RequireWritableSceneDepth();
             if (_sceneOutput.Enabled && _passState.Current == GraphicsFramePass.World)
                 context.BeginPass(GraphicsFramePass.Overlay);
         }
@@ -901,6 +904,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         ReleasePreparedPipelines();
         InvalidateTextureBindings();
         ReleaseUploadArena();
+        ReleaseMaterialTable();
         ReleaseMemory();
         ReleaseCompute();
         ReleaseDirectionalShadows();
@@ -1308,6 +1312,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
             batch.Commands.CopyTextureRegion(new TextureCopyLocation(destination, checked((uint)mipIndex)),
                 0, 0, 0, new TextureCopyLocation(batch.Upload, layout));
         }
+        batch.HasTextures = true;
         FinishUploadTransfer(batch, destinationLifetime, offset + size, size);
         if (frozenSource is not null)
         {
@@ -1695,6 +1700,14 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
     {
         ThrowIfDisposed();
         resource.ValidateWrite(GetCompletedFence());
+    }
+
+    internal void RetireTexture(GraphicsResourceRetirement.Resource resource)
+    {
+        VerifyOwner();
+        if (resource.IsDisposed) return;
+        KeepForTable(resource);
+        RetireResource(resource);
     }
 
     internal void RetireResource(GraphicsResourceRetirement.Resource resource)

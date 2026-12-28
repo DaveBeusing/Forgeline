@@ -40,7 +40,7 @@ internal sealed class ChunkDecorationRenderer(SimpleInstanceRenderer renderer) :
             CullingAndAdmissionMilliseconds = renderer.DecorationCullingMilliseconds,
             UploadPackingMilliseconds = renderer.DecorationUploadMilliseconds,
             SubmissionMilliseconds = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds, Work = renderer.WorkMetrics, Render = renderer.LastDiagnostics,
-            UploadBytes = renderer.SubmissionMetrics.UploadBytes,
+            UploadBytes = renderer.SubmissionMetrics.UploadBytes, FrameUploadBytes = renderer.SubmissionMetrics.FrameUploadBytes,
             InstanceBufferBytes = renderer.ResidentInstanceBufferBytes, SharedAssets = renderer.MaterialDiagnostics };
     }
     internal void RenderMotion(IGraphicsCommandContext context, in GraphicsMotionCamera camera) => renderer.RenderMotion(context, camera);

@@ -6,6 +6,8 @@ using static ForgeLine.Presentation.Tests.TerrainResidency.TerrainPreparationTes
 
 namespace ForgeLine.Presentation.Tests.TerrainResidency;
 
+// Chunks are prepared on the thread pool. Long tests that run next to this one can keep all of its threads busy.
+[Collection("Terrain preparation allocations")]
 public sealed class TerrainAdmissionTests
 {
     [Fact]

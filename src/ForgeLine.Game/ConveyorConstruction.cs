@@ -257,64 +257,9 @@ public sealed class ConveyorConstructionService
     public bool Matches(SimulationCoordinator simulation)=>ReferenceEquals(_simulation,simulation);
     public static IReadOnlyList<ConveyorOwnedPiece> Capture(EntityRegistry entities,PlayerId owner,InventoryStore? inventories=null)
     {
-        var rows=new List<ConveyorOwnedPiece>();
-        var inputs=new Dictionary<(int X,int Y,int Z,int DX,int DZ),(Vector3 Position,bool Cap)>();
-        var outputs=new Dictionary<(int X,int Y,int Z,int DX,int DZ),Vector3>();
-        foreach(EntityId e in entities.Query<ConveyorPiece>(QueryIterationOrder.StableByEntityIndex))
-        {
-            ConveyorPiece piece=entities.GetComponent<ConveyorPiece>(e);
-            if(piece.Owner==owner)rows.Add(new(e,piece));
-        }
-        foreach(var row in rows)
-        {
-            if(entities.TryGetComponent(row.Entity,out ForgeLine.Combat.HealthState health) && health.IsDepleted)continue;
-            foreach(var socket in row.Piece.Placement.Sockets)
-                if(socket.Input)inputs[Key(socket.Position,socket.Facing)]=(socket.Position,row.Piece.Placement.Module==ConveyorModule.Endcap);
-                else outputs[Key(socket.Position,socket.Facing)]=socket.Position;
-        }
-        foreach(var port in CapturePorts(entities,owner))
-            if(port.Input)inputs[Key(port.Position,port.Facing)]=(port.Position,false);
-            else outputs[Key(port.Position,port.Facing)]=port.Position;
-        for(int i=0;i<rows.Count;i++)
-        {
-            var row=rows[i];
-            ConveyorLinkStatus status=row.Piece.Placement.IsSupport || row.Piece.Placement.Module==ConveyorModule.Endcap?
-                ConveyorLinkStatus.Structural:ConveyorLinkStatus.NoInput;
-            bool missing=false,capped=false;
-            foreach(var socket in row.Piece.Placement.Sockets)
-            {
-                if(status==ConveyorLinkStatus.Structural)break;
-                var key=Key(socket.Position,-socket.Facing);
-                bool found=false;
-                for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++)
-                {
-                    var adjacent=(key.Item1+x,key.Item2+y,key.Item3+z,key.Item4,key.Item5);
-                    if(socket.Input && outputs.TryGetValue(adjacent,out Vector3 point) &&
-                        Vector3.DistanceSquared(point,socket.Position)<.0004f)found=true;
-                    if(!socket.Input && inputs.TryGetValue(adjacent,out var terminal) &&
-                        Vector3.DistanceSquared(terminal.Position,socket.Position)<.0004f)
-                    {found=true;capped|=terminal.Cap;}
-                }
-                missing|=!found;
-            }
-            if(status!=ConveyorLinkStatus.Structural)
-                status=capped?ConveyorLinkStatus.Blocked:missing?ConveyorLinkStatus.Disconnected:ConveyorLinkStatus.NoInput;
-            if(row.Piece.BufferedQuantity>0 && status is ConveyorLinkStatus.Disconnected or ConveyorLinkStatus.Blocked)
-                status=ConveyorLinkStatus.Congested;
-            if(entities.TryGetComponent(row.Entity,out ForgeLine.Combat.HealthState health) && health.Fraction<.7)
-                status=health.IsDepleted?ConveyorLinkStatus.Destroyed:health.Fraction<.25?ConveyorLinkStatus.Critical:ConveyorLinkStatus.Damaged;
-            if (entities.TryGetComponent(row.Entity, out ConveyorFlowState flow)) status=flow.Status;
-            rows[i]=row with {Status=status,
-                Routing=entities.TryGetComponent(row.Entity,out ConveyorRoutingState routing)?routing:null,
-                Flow=entities.TryGetComponent(row.Entity,out ConveyorFlowState state)?state:null,
-                Cargo=inventories is not null && entities.TryGetComponent(row.Entity,out ConveyorFlowState stock) && inventories.Contains(stock.Buffer)?
-                    Array.AsReadOnly(inventories.GetResourceQuantities(stock.Buffer)):null};
-        }
-        return rows.AsReadOnly();
-
-        static (int,int,int,int,int) Key(Vector3 point,Vector3 facing)=>
-            ((int)MathF.Round(point.X*50),(int)MathF.Round(point.Y*50),(int)MathF.Round(point.Z*50),
-             (int)MathF.Round(facing.X),(int)MathF.Round(facing.Z));
+        var network=new ConveyorNetworkCapture(owner);
+        network.Update(entities,inventories);
+        return network.Pieces;
     }
     public static IReadOnlyList<ConveyorBuildingPort> CapturePorts(EntityRegistry entities, PlayerId owner)
     {

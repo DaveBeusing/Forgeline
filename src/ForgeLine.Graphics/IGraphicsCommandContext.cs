@@ -87,6 +87,12 @@ public interface IGraphicsCommandContext
     // Compute work runs between the draws, in the order of the calls. The context waits where one step reads or writes
     // what an earlier step wrote. Setting a compute pipeline ends the graphics pipeline, its constants and textures, and the
     // other way round. Bindings of a compute pipeline last until the next pipeline.
+    /// <summary>
+    /// False while a capture or its evidence records the frame. It wants to see every value in the frame that uses it, so
+    /// the frame must neither compute anything nor rely on what earlier frames have left in writable buffers.
+    /// </summary>
+    bool MayUseEarlierFrames => false;
+
     void SetComputePipeline(IGraphicsComputePipeline pipeline) => throw ComputeUnsupported();
     void SetComputeConstants(ReadOnlySpan<uint> values) => throw ComputeUnsupported();
     void SetComputeBuffer(int slot, IGraphicsBuffer buffer, int offsetInBytes = 0) => throw ComputeUnsupported();
@@ -97,6 +103,15 @@ public interface IGraphicsCommandContext
     void SetComputeWritableTexture(int slot, IGraphicsWritableTexture texture, int mip = 0) => throw ComputeUnsupported();
     void Dispatch(int groupsX, int groupsY = 1, int groupsZ = 1) => throw ComputeUnsupported();
     void DispatchIndirect(IGraphicsBuffer arguments, int offsetInBytes = 0) => throw ComputeUnsupported();
+
+    /// <summary>True if <see cref="BeginSceneDepthReading"/> can be used while the world is drawn.</summary>
+    bool CanReadSceneDepth => false;
+    /// <summary>Size of the depth picture of the world.</summary>
+    (int Width, int Height) SceneDepthSize => (0, 0);
+    // Between these calls compute steps can read the depth of what the world has drawn so far, and nothing can be drawn.
+    void BeginSceneDepthReading() => throw ComputeUnsupported();
+    void EndSceneDepthReading() => throw ComputeUnsupported();
+    void SetComputeSceneDepth(int slot) => throw ComputeUnsupported();
 
     // Sets every 32-bit value of a writable buffer.
     void ClearBuffer(IGraphicsBuffer buffer, uint value = 0) => throw ComputeUnsupported();

@@ -84,7 +84,7 @@ internal static class HoverTooltipResolver
         if (snapshot.Hover is not { } world || world.Entity != view.Entity ||
             world.SessionId != snapshot.SessionId || world.Tick != snapshot.Tick) return null;
         bool visible = false;
-        foreach (var instance in snapshot.Instances)
+        foreach (ref readonly InstanceCore instance in snapshot.Instances.Cores)
             if (instance.Entity == world.Entity && (instance.Visibility & RenderVisibilityMask.World) != 0)
             { visible = true; break; }
         if (!visible) return null;

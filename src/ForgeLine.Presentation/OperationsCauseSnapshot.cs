@@ -91,41 +91,56 @@ public sealed class OperationsCauseSnapshot
 
 internal static class OperationsCauseCapture
 {
-    internal static OperationsCauseSnapshot Capture(SimulationContext context, PresentationExtractionContext extraction,
-        RenderInstance[] instances)
+    internal static OperationsCauseSnapshot Capture(SimulationContext context, PresentationExtractionContext extraction)
     {
         var scenario = extraction.Scenario;
-        var visible = new HashSet<EntityId>();
-        bool limited = instances.Length > OperationsCauseSnapshot.MaximumScannedInstances;
-        int scanned = Math.Min(instances.Length, OperationsCauseSnapshot.MaximumScannedInstances);
-        for (int i = 0; i < scanned; i++)
-            if (OperationsWorldOverlay.IsOwnedVisible(instances[i], extraction.Player) && Authorized(instances[i].Entity))
-                visible.Add(instances[i].Entity);
         var groups = new Dictionary<(OperationsDiagnosisReason Reason, EntityId Cause, PowerNetworkId Network, ResourceId Resource), List<EntityId>>();
         var deficientNetworks = scenario.Power.Networks.Take(OperationsCauseSnapshot.MaximumScannedInstances)
             .Where(x => x.Deficit > 0).Select(x => x.NetworkId).ToHashSet();
-        limited |= scenario.Power.Networks.Count > OperationsCauseSnapshot.MaximumScannedInstances;
+        bool limited = scenario.Power.Networks.Count > OperationsCauseSnapshot.MaximumScannedInstances;
         int members = 0;
+        var flows = scenario.Services.ConveyorFlow;
+        bool flowsCurrent = flows.ObservationTick == context.Tick;
+        // Most entities have no problem at all. Only the few that do are looked at closely.
+        var affected = new List<EntityId>();
+        if (deficientNetworks.Count > 0)
+            foreach (EntityId entity in context.Entities.Query<PowerConsumer>())
+                if (WithoutPower(entity, out _) && Visible(entity)) affected.Add(entity);
+        if (flowsCurrent)
+            foreach (EntityId entity in context.Entities.Query<ConveyorFlowState>())
+                if (Blocked(entity, out _, out _) && Visible(entity)) affected.Add(entity);
+        affected.Sort();
         // Stable full-entity order makes bounded admission independent of draw ordering inside the observed slice.
-        foreach (var entity in visible.Order())
+        foreach (var entity in affected.Distinct())
         {
-            if (context.Entities.TryGetComponent(entity, out PowerConsumer power) && power.Enabled &&
-                power.State != PowerOperationalState.Powered &&
-                context.Entities.TryGetComponent(entity, out PowerNetworkMembership membership) &&
-                deficientNetworks.Contains(membership.NetworkId))
-                Add((OperationsDiagnosisReason.NoPower, default, membership.NetworkId, default), entity);
-            if (scenario.Services.ConveyorFlow.ObservationTick != context.Tick ||
-                !scenario.Services.ConveyorFlow.TryGetObservation(entity, out var flow)) continue;
-            var fact = flow.First;
-            var reason = OperationsChainCapture.ConveyorReason(fact.Reason);
-            if (!fact.Cause.IsValid || !visible.Contains(fact.Cause) ||
-                reason is OperationsDiagnosisReason.Unknown or OperationsDiagnosisReason.None or OperationsDiagnosisReason.NoPower) continue;
+            if (WithoutPower(entity, out PowerNetworkId network))
+                Add((OperationsDiagnosisReason.NoPower, default, network, default), entity);
+            if (!flowsCurrent || !Blocked(entity, out var reason, out var fact) || !Visible(fact.Cause)) continue;
             Add((reason, fact.Cause, default, fact.Resource), entity);
         }
         var copies = groups.Where(x => x.Value.Count > 1)
             .Select(x => new OperationsCauseGroup(x.Key.Reason, x.Key.Cause, x.Key.Network, x.Key.Resource, x.Value)).ToArray();
         return new(scenario.Simulation.SessionId, context.Tick, extraction.Player, copies, limited);
 
+        bool WithoutPower(EntityId entity, out PowerNetworkId network)
+        {
+            network = default;
+            if (!context.Entities.TryGetComponent(entity, out PowerConsumer power) || !power.Enabled ||
+                power.State == PowerOperationalState.Powered ||
+                !context.Entities.TryGetComponent(entity, out PowerNetworkMembership membership) ||
+                !deficientNetworks.Contains(membership.NetworkId)) return false;
+            network = membership.NetworkId;
+            return true;
+        }
+        bool Blocked(EntityId entity, out OperationsDiagnosisReason reason, out ConveyorBlockObservation fact)
+        {
+            fact = flows.TryGetObservation(entity, out var flow) ? flow.First : default;
+            reason = OperationsDiagnosisReason.Unknown;
+            if (!fact.Cause.IsValid) return false;
+            reason = OperationsChainCapture.ConveyorReason(fact.Reason);
+            return reason is not (OperationsDiagnosisReason.Unknown or OperationsDiagnosisReason.None or OperationsDiagnosisReason.NoPower);
+        }
+        bool Visible(EntityId entity) => OwnedEntityVisibility.IsDrawn(context.Entities, entity, extraction.Player) && Authorized(entity);
         bool Authorized(EntityId entity) => context.Entities.TryGetComponent(entity, out ControllableEntity owner) &&
             owner.Owner == extraction.Player && owner.IsControllable &&
             (!context.Entities.TryGetComponent(entity, out CompletedBuilding building) || building.Owner == extraction.Player) &&
