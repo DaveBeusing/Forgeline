@@ -148,8 +148,9 @@ internal sealed class LocalLightSubmission
             VfxEffectKind.MuzzleArtillery => (30f, 14f, .22f, Flash),
             VfxEffectKind.ImpactExplosive or VfxEffectKind.ExplosionSmall => (20f, 11f, .4f, Flash),
             VfxEffectKind.ExplosionMedium => (32f, 17f, .55f, Flash),
-            VfxEffectKind.ExplosionVehicle or VfxEffectKind.ExplosionAmmunitionSecondary => (38f, 18f, 1.1f, Fire),
-            VfxEffectKind.ExplosionBuilding => (56f, 24f, 1.7f, Fire),
+            VfxEffectKind.ExplosionVehicle => (38f, 18f, 1.7f, Fire),
+            VfxEffectKind.ExplosionAmmunitionSecondary => (42f, 22f, 1.6f, Flash),
+            VfxEffectKind.ExplosionBuilding => (56f, 24f, 2.6f, Fire),
             VfxEffectKind.PersistentFire => (18f, 7f, 0f, Fire),
             VfxEffectKind.DestructionPersistentFire => (30f, 10f, 0f, Fire),
             VfxEffectKind.IndustrialWelding => (14f, 5f, 0f, Arc),
@@ -159,7 +160,8 @@ internal sealed class LocalLightSubmission
         if (life > 0)
         {
             if (age >= life) return false;
-            strength *= (1 - age / life) * (1 - age / life);
+            // A fireball lights its surroundings as brightly as its own pictures glow.
+            strength *= ParticleEffectDefinitions.All[(int)kind].HasFireball ? ExplosionSheet.Brightness(age / life) : (1 - age / life) * (1 - age / life);
         }
         else
         {

@@ -84,7 +84,9 @@ internal sealed partial class D3D12GraphicsDevice
             {
                 memory.Dispose();
                 foreach (int index in owned) _shaderResourceDescriptors.Release(index);
+                _workDescriptors -= owned.Length;
             }, bytes);
+            _workDescriptors += owned.Length;
             _peakShaderResourceDescriptorsUsed = Math.Max(_peakShaderResourceDescriptorsUsed, _shaderResourceDescriptors.UsedCount);
             return new D3D12WritableTexture(this, description, resource, owned, lifetime);
         }
@@ -120,6 +122,7 @@ internal sealed partial class D3D12GraphicsDevice
         _clearViewHeap ??= _device.CreateDescriptorHeap(new DescriptorHeapDescription(
             DescriptorHeapType.ConstantBufferViewShaderResourceViewUnorderedAccessView, ShaderResourceDescriptorCapacity));
         int index = _shaderResourceDescriptors.Allocate();
+        _workDescriptors++;
         _peakShaderResourceDescriptorsUsed = Math.Max(_peakShaderResourceDescriptorsUsed, _shaderResourceDescriptors.UsedCount);
         var view = new UnorderedAccessViewDescription
         {
@@ -131,7 +134,11 @@ internal sealed partial class D3D12GraphicsDevice
         return index;
     }
 
-    internal void ReleaseClearView(int index) => _shaderResourceDescriptors.Release(index);
+    internal void ReleaseClearView(int index)
+    {
+        _shaderResourceDescriptors.Release(index);
+        _workDescriptors--;
+    }
 
     internal CpuDescriptorHandle ClearView(int index) =>
         new(_clearViewHeap!.GetCPUDescriptorHandleForHeapStart(), index, _shaderResourceDescriptorSize);
@@ -140,10 +147,15 @@ internal sealed partial class D3D12GraphicsDevice
     private CpuDescriptorHandle ShaderView(int index) =>
         new(_shaderResourceHeap.GetCPUDescriptorHandleForHeapStart(), index, _shaderResourceDescriptorSize);
 
+    public bool SupportsCompute => true;
+
+    public bool MayUseEarlierFrames => !RecordsInput && !RecordsFrameEvidence;
+    internal bool RecordsFrameEvidence => WorldBindingRecorder is not null || BoundInputTracker is not null || ActivePostFrameTape is not null;
+
     /// <summary>The recorded evidence of a frame describes only direct draws, so it cannot vouch for this work.</summary>
     internal void RejectFrameEvidence()
     {
-        if (WorldBindingRecorder is not null || BoundInputTracker is not null || ActivePostFrameTape is not null)
+        if (RecordsFrameEvidence)
             throw new NotSupportedException("Compute work and indirect draws cannot be recorded as frame evidence yet.");
     }
 
@@ -153,7 +165,7 @@ internal sealed partial class D3D12GraphicsDevice
             throw new InvalidOperationException("Opaque world draws must precede particle submission.");
         if (!_shadowRecording) { _worldDrawRecorded = true; return; }
         // The number of casters is only known to the graphics card. The draws still count against the budget.
-        if (maximumDraws > _directionalShadows.MaximumDraws - _shadowDraws)
+        if (maximumDraws > _directionalShadows.MaximumDraws * _shadowCascadeCount - _shadowDraws)
             throw new InvalidOperationException("Directional shadow submissions exceed the selected quality budget.");
         _shadowDraws += maximumDraws;
     }

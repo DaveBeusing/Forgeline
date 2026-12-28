@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.forest.juniper_lod2",
+  "type": "mesh",
+  "source": "juniper_lod2.glb",
+  "materialReferences": [
+    "material.world.forest.summer"
+  ]
+}

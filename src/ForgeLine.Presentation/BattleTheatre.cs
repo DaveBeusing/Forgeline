@@ -67,7 +67,7 @@ public sealed class BattleTheatre : IDisposable
         }, token);
         try
         {
-            Map = new(Match.Terrain, profile);
+            Map = new(profile.Water?.Ground ?? Match.Terrain, profile);
             _gateway = new(Match.Simulation, Match.Services.BuildingCommands, Match.BattlefieldRuntime.MatchStateEntity);
             var direct = new PresentationExtractor(Snapshots,
                 new PresentationExtractionContext(Match, Player, new PresentationInteractionState(), _gateway), assets, decorations);

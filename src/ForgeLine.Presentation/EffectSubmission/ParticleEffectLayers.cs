@@ -35,6 +35,21 @@ internal readonly record struct ParticleLayer(ParticleEmitterDescriptor Descript
     /// <summary>Height of the cloud that casts this ground shadow, in meters.</summary>
     internal float CloudHeightMeters { get; init; }
 
+    /// <summary>Clouds of the picture sheet that this layer plays instead of drawing them by formula.</summary>
+    internal SheetClip? Clip { get; init; }
+
+    /// <summary>Left out on Low, which keeps the same explosion with fewer parts.</summary>
+    internal bool Extra { get; init; }
+
+    /// <summary>Number of particles that follow each other on the same path, as dust behind a thrown clod. 0 lets each fly on its own.</summary>
+    internal int Trail { get; init; }
+
+    /// <summary>Seconds between two particles of a trail.</summary>
+    internal float TrailSeconds { get; init; }
+
+    /// <summary>The path that a particle takes. Particles of a trail share one.</summary>
+    internal int PathOf(int particle) => Trail > 0 ? particle / Trail : particle;
+
     // A steady light breeze in meters per second. It is only visual and does not come from the simulation.
     private static readonly Vector3 Wind = new(3.2f, 0, 1.4f);
 
@@ -53,7 +68,8 @@ internal readonly record struct ParticleLayer(ParticleEmitterDescriptor Descript
         return new(cos * distance, radius * PuffShare * .9f, sin * distance);
     }
 
-    internal float EndSeconds => DelaySeconds + StaggerSeconds * (Descriptor.Count - 1) + Descriptor.LifetimeSeconds;
+    internal float EndSeconds => DelaySeconds + StaggerSeconds * (Descriptor.Count - 1) + TrailSeconds * Math.Max(0, Trail - 1) +
+        Descriptor.LifetimeSeconds;
 
     internal float ReachMeters => Reach(Descriptor.LifetimeSeconds);
 
@@ -69,9 +85,14 @@ internal readonly record struct ParticleLayer(ParticleEmitterDescriptor Descript
     /// <summary>Age of one particle. Continuous sources spread their particles evenly over the lifetime.</summary>
     internal float Age(int particle, int count, float elapsed, bool continuous) => continuous
         ? (elapsed + particle * Descriptor.LifetimeSeconds / count) % Descriptor.LifetimeSeconds
-        : elapsed - DelaySeconds - particle * StaggerSeconds;
+        : elapsed - DelaySeconds - particle * StaggerSeconds - (Trail > 0 ? particle % Trail * TrailSeconds : 0);
+
+    /// <summary>A picture grows by itself, and its cloud covers less than half of it. The rest costs next to nothing.</summary>
+    internal const float PictureShare = .65f;
 
     /// <summary>Drawn radius against the initial one, matching the vertex shader.</summary>
+    internal float Growth(float fraction) => Clip is not null ? PictureShare : Growth(Descriptor.Visual, fraction);
+
     internal static float Growth(ParticleVisualKind visual, float fraction) => visual switch
     {
         ParticleVisualKind.Smoke or ParticleVisualKind.Dust => 1 + fraction,
@@ -84,7 +105,6 @@ internal readonly record struct ParticleLayer(ParticleEmitterDescriptor Descript
 internal static class ParticleEffectLayers
 {
     private static readonly Vector4 FlashTint = new(5, 2.9f, 1.05f, .95f);
-    private static readonly Vector4 FireTint = new(1, .27f, .045f, .9f);
     private static readonly Vector4 DebrisTint = new(.05f, .045f, .04f, 1);
     private static readonly Vector4 EarthTint = new(.34f, .27f, .18f, .8f);
 
@@ -98,48 +118,66 @@ internal static class ParticleEffectLayers
             case VfxEffectKind.ImpactExplosive:
                 return
                 [
-                    Flash(3.4f, .14f),
-                    Fire(6, .5f, 1.2f, 5),
-                    Earth(8, 1.2f, .9f, 10, .75f),
-                    GroundDust(7, 1.8f, 1.3f, 3.5f, .4f),
-                    Smoke(5, .1f, .12f, 2.6f, 1.2f, 2.4f, new(.17f, .14f, .105f, .55f)),
-                    Debris(5, 1.1f, .16f, 11)
+                    Flash(3.4f, .12f),
+                    Fire(1, .5f, 3.6f, 0),
+                    Earth(1, 1.3f, 5.2f, .95f),
+                    DustRing(5.6f, 1.2f, .55f),
+                    Smoke(3, .15f, .2f, 2.6f, 3, 2.2f, new(.17f, .14f, .105f, .5f)),
+                    Clods(6, 1.2f, .14f, 11),
+                    Sparks(1, .5f, 4.5f)
                 ];
             // Artillery: little fire, a tall fountain of earth and a wide dust ring.
             case VfxEffectKind.ExplosionMedium:
                 return
                 [
-                    Flash(6.5f, .18f),
-                    Fire(7, .6f, 2, 6),
-                    Earth(18, 2.3f, 2, 22, .9f),
-                    GroundDust(14, 3.4f, 2.8f, 7, .5f),
-                    Smoke(8, .35f, .16f, 5, 2.7f, 3.4f, new(.16f, .13f, .095f, .65f)),
-                    Debris(12, 2, .28f, 19),
-                    Shadow(9, 5.5f, .32f, 6)
+                    Flash(6.5f, .16f),
+                    Earth(2, 2.6f, 10, 1),
+                    Fire(1, .45f, 5.5f, 0),
+                    DustRing(10.5f, 2.6f, .7f),
+                    Smoke(4, .5f, .3f, 5, 6, 2.6f, new(.16f, .13f, .095f, .5f)),
+                    Shadow(9, 5.5f, .3f, 6),
+                    ShockRing(10.5f, .35f),
+                    Clods(8, 2, .26f, 18),
+                    ClodTrails(8, 2, .5f, 18)
                 ];
             // Vehicle loss: fire dominates and leaves a dark column.
             case VfxEffectKind.ExplosionVehicle:
+                return
+                [
+                    Flash(8.5f, .18f),
+                    Fire(3, 1.7f, 9.5f, 2.2f) with { StaggerSeconds = .13f },
+                    FuelSmoke(8, .55f, .42f, 6, 7.5f, 4.2f, new(.05f, .047f, .045f, .85f)),
+                    DustRing(12, 2.2f, .45f),
+                    Shadow(11, 9, .4f, 10),
+                    ShockRing(12.8f, .4f),
+                    Fragments(1, 1.5f, 12.8f),
+                    Sparks(1, 1, 11)
+                ];
+            // Ammunition cooks off: a white flash, small fireballs that jump away and showers of sparks one after another.
             case VfxEffectKind.ExplosionAmmunitionSecondary:
                 return
                 [
-                    Flash(8.5f, .2f),
-                    Fire(14, 1.3f, 3, 8),
-                    Smoke(13, .35f, .24f, 7, 3.1f, 5, new(.055f, .052f, .05f, .8f)),
-                    GroundDust(10, 2.8f, 2.4f, 6, .4f),
-                    Debris(14, 1.9f, .3f, 16),
-                    Shadow(11, 9.5f, .4f, 10)
+                    Flash(11, .22f) with { Tint = new(6, 5, 3.6f, 1) },
+                    Fire(5, .95f, 5.5f, 11) with { StaggerSeconds = .16f },
+                    Sparks(4, 1.1f, 13) with { Tier = 0, StaggerSeconds = .24f, Extra = false },
+                    FuelSmoke(7, .4f, .35f, 5, 6, 4.5f, new(.13f, .12f, .11f, .7f)),
+                    Shadow(10, 7, .35f, 9),
+                    ShockRing(16, .45f),
+                    Fragments(2, 1.4f, 14)
                 ];
             // Building loss: several fireballs, collapsing dust and the tallest column.
             case VfxEffectKind.ExplosionBuilding:
                 return
                 [
-                    Flash(16, .28f),
-                    Fire(20, 1.9f, 6, 13),
-                    Smoke(18, .5f, .3f, 9, 6.4f, 6.5f, new(.1f, .094f, .088f, .8f)),
-                    GroundDust(22, 5.5f, 5.5f, 9, .55f),
-                    Earth(10, 2.2f, 2.8f, 17, .7f) with { Tier = 2 },
-                    Debris(18, 2.4f, .6f, 21),
-                    Shadow(16, 14, .45f, 16)
+                    Flash(16, .26f),
+                    Fire(5, 2.3f, 13.5f, 7) with { StaggerSeconds = .2f },
+                    FuelSmoke(12, .9f, .55f, 9, 13, 5.5f, new(.085f, .08f, .075f, .85f)),
+                    DustRing(16, 5, .8f) with { Tier = 0 },
+                    Earth(2, 3.2f, 15, .85f) with { GroundGain = .5f, Tier = 2 },
+                    Shadow(16, 14, .45f, 16),
+                    ShockRing(16, .5f),
+                    Fragments(2, 2, 16),
+                    Sparks(2, 1.4f, 15) with { StaggerSeconds = .3f }
                 ];
             // Smoke screen: puffs that stand inside the simulated radius.
             case VfxEffectKind.SmokeScreen:
@@ -158,23 +196,47 @@ internal static class ParticleEffectLayers
         ParticleLayer Flash(float radius, float life) => new(Part(ParticleVisualKind.Flash, 1, life, radius, 0, 0), FlashTint)
         { MaximumHeightShare = .1f };
 
-        ParticleLayer Fire(int count, float life, float radius, float speed) =>
-            new(Part(ParticleVisualKind.Explosion, count, life, radius, speed, .3f), FireTint) { Rise = .9f, MaximumHeightShare = .07f };
+        ParticleLayer Fire(int count, float life, float radius, float speed) => Pictures(ExplosionSheet.Fireball,
+            Part(ParticleVisualKind.Explosion, count, life, radius, speed, .3f), new(.075f, .068f, .062f, 1)) with { Rise = .5f };
 
-        ParticleLayer Earth(int count, float life, float radius, float speed, float opacity) =>
-            new(Part(ParticleVisualKind.Dust, count, life, radius, speed, -9.8f), EarthTint with { W = opacity })
-            { Rise = 2.4f, GroundGain = .36f, MaximumHeightShare = .05f };
+        // A second fountain follows as the soil that was thrown higher.
+        ParticleLayer Earth(int count, float life, float radius, float opacity) => Pictures(ExplosionSheet.Earth,
+            Part(ParticleVisualKind.Dust, count, life, radius, .4f, 0), EarthTint with { W = opacity }) with
+            { Rise = 1, GroundGain = .42f, StaggerSeconds = .1f };
 
-        ParticleLayer GroundDust(int count, float life, float radius, float speed, float opacity) =>
-            new(Part(ParticleVisualKind.Dust, count, life, radius, speed, .05f), EarthTint with { W = opacity })
-            { DelaySeconds = .06f, Rise = .12f, WindShare = .4f, Tier = 2, GroundGain = 1.2f, MaximumHeightShare = .06f };
+        ParticleLayer DustRing(float radius, float life, float opacity) => Pictures(ExplosionSheet.Ring,
+            Part(ParticleVisualKind.Dust, 1, life, radius, 0, 0), EarthTint with { W = opacity }) with
+            { DelaySeconds = .05f, Tier = 2, GroundGain = 1.1f, MaximumHeightShare = .3f };
+
+        // The pressure wave itself: a pale ring that has crossed the ground before the dust rises.
+        ParticleLayer ShockRing(float radius, float life) => Pictures(ExplosionSheet.Ring,
+            Part(ParticleVisualKind.Dust, 1, life, radius, 0, 0), new(1.1f, 1.05f, .95f, .3f)) with
+            { Tier = 2, Extra = true, MaximumHeightShare = .3f };
 
         ParticleLayer Smoke(int count, float delay, float stagger, float life, float radius, float speed, Vector4 color) =>
-            new(Part(ParticleVisualKind.Smoke, count, life, radius, speed, -.12f), color)
-            { DelaySeconds = delay, StaggerSeconds = stagger, Rise = 5, WindShare = 1, Tier = 1, MaximumHeightShare = .07f };
+            Pictures(ExplosionSheet.Smoke, Part(ParticleVisualKind.Smoke, count, life, radius, speed, -.12f), color) with
+            { DelaySeconds = delay, StaggerSeconds = stagger, Rise = 5, WindShare = 1, Tier = 1 };
 
-        ParticleLayer Debris(int count, float life, float radius, float speed) =>
+        // Burning fuel feeds the column from the first moment, so a part of it belongs to what makes the event readable.
+        ParticleLayer FuelSmoke(int count, float delay, float stagger, float life, float radius, float speed, Vector4 color) =>
+            Smoke(count, delay, stagger, life, radius, speed, color);
+
+        ParticleLayer Sparks(int count, float life, float radius) => Pictures(ExplosionSheet.Sparks,
+            Part(ParticleVisualKind.Spark, count, life, radius, 0, 0), new(0, 0, 0, 1)) with { Tier = 2, Extra = true };
+
+        ParticleLayer Fragments(int count, float life, float radius) => Pictures(ExplosionSheet.Debris,
+            Part(ParticleVisualKind.Debris, count, life, radius, 0, 0), new(.12f, .11f, .1f, 1)) with { Tier = 2, StaggerSeconds = .1f };
+
+        ParticleLayer Clods(int count, float life, float radius, float speed) =>
             new(Part(ParticleVisualKind.Debris, count, life, radius, speed, -9.8f), DebrisTint) { Rise = 2, Tier = 2 };
+
+        // Same paths as the clods, a little later.
+        ParticleLayer ClodTrails(int count, float life, float radius, float speed) =>
+            new(Part(ParticleVisualKind.Dust, count * 4, life, radius, speed, -9.8f), EarthTint with { W = .5f })
+            { Rise = 2, Tier = 2, GroundGain = .7f, Extra = true, Trail = 4, TrailSeconds = .055f, DelaySeconds = .04f };
+
+        static ParticleLayer Pictures(SheetClip clip, ParticleEmitterDescriptor part, Vector4 color) =>
+            new(part, color) { Clip = clip, MaximumHeightShare = .22f };
 
         ParticleLayer Shadow(float radius, float life, float opacity, float height) =>
             new(Part(ParticleVisualKind.GroundShadow, 1, life, radius, 0, 0), new(0, 0, 0, opacity))

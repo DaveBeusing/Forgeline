@@ -7,5 +7,5 @@
   "textureMaxDimension": 512,
   "textureUsage": "normal",
   "type": "texture",
-  "source": "blender/concrete_base/concrete_base_production_normal.png"
+  "source": "ground/concrete_base_normal.png"
 }

@@ -35,15 +35,16 @@ public sealed class AssetResidencyInventoryTests
 
     [Theory]
     [InlineData(16, true)]
-    [InlineData(4096, false)]
+    [InlineData(1024, false)]
     public void GameplayGateUsesFullCompiledContainerEvenWhenProfileSkipsMips(int size, bool withinBudget)
     {
         using var fixture = new InventoryFixture();
         fixture.Add("texture.inventory.gameplay", RuntimeTextureData.FromRgba8(size, size, new byte[size * size * 4], RuntimeTextureColorSpace.Srgb, RuntimeTextureUsage.Color));
         var catalog = fixture.Catalog();
-        var report = AssetResidencyInventory.Create(catalog, 3);
+        var report = AssetResidencyInventory.Create(catalog, 3, textureBudget: 1024 * 1024);
         Assert.Equal(withinBudget, report.GameplayTextureBudgetPassed);
-        Assert.Equal(56 * 1024 * 1024, report.GameplayTextureBudgetBytes);
+        Assert.Equal(1024 * 1024, report.GameplayTextureBudgetBytes);
+        Assert.Equal(256 * 1024 * 1024, AssetResidencyInventory.Create(catalog).GameplayTextureBudgetBytes);
         Assert.Equal(Assert.Single(report.Assets).ContainerBytes, report.CompiledGameplayTextureBytes);
     }
 

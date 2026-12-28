@@ -10,6 +10,11 @@
       "level": 1,
       "assetId": "mesh.world.settlement.house_row_lod1",
       "maxDistance": 260
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.settlement.house_row_lod2",
+      "maxDistance": 780
     }
   ]
 }

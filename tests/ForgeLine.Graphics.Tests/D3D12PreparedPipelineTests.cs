@@ -126,11 +126,11 @@ public sealed class D3D12PreparedPipelineTests : IDisposable
             basis with { DepthEnabled = true }, basis with { DepthAlwaysPass = true }, basis with { DepthTest = GraphicsDepthTest.HiddenReadOnly },
             basis with { AlphaBlendEnabled = true }, basis with { SceneDepthReceiver = true }, basis with { VertexConstantsInBuffer = true },
             basis with { DirectionalShadowReceiver = true }, basis with { TargetFormat = GraphicsFrameTargetFormat.Rgba16Float },
-            basis with { FadesSurfaceAlpha = true }
+            basis with { FadesSurfaceAlpha = true }, basis with { MaterialTable = true }
         ];
         Assert.Equal(changed.Length, changed.Select(GraphicsPipelineKey.Create).Distinct().Count());
         // A new property needs a place in the key and in this test.
-        Assert.Equal(16, typeof(GraphicsPipelineDescription).GetProperties().Count(static property => property.CanWrite));
+        Assert.Equal(17, typeof(GraphicsPipelineDescription).GetProperties().Count(static property => property.CanWrite));
         Assert.Equal(GraphicsPipelineKey.Create(basis), GraphicsPipelineKey.Create(basis with { }));
     }
 

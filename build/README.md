@@ -7,6 +7,9 @@ bevels and functional prop silhouettes. Run `Author-UnitRunningGear.py` after
 the bevel pass for wheels, track belts and hollow barrels. See
 [Production surfaces](../docs/ProductionSurfaceMasters.md).
 
+`Author-Explosions.py` simulates the clouds of the explosion sheet (numpy/Pillow).
+See [Layered explosions](../docs/BattlefieldEffectCatalog.md#layered-explosions).
+
 `Export-VisualAssetInventory.ps1` exports source/runtime bindings, LODs, collision,
 sockets and source texture dimensions from the compiled catalog.
 `Invoke-RtsReferenceQualification.ps1` runs twelve resolution/zoom smoke cases

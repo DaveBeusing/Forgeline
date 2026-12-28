@@ -1,12 +1,11 @@
 {
   "id": "texture.world.terrain.rocky_scrub_normal",
   "textureColorSpace": "linear",
-  "textureContrast": 0.4,
   "textureCompressionQuality": "balanced",
   "textureFormat": "bc7Unorm",
   "textureGenerateMipmaps": true,
   "textureMaxDimension": 512,
   "textureUsage": "normal",
   "type": "texture",
-  "source": "blender/rocky_scrub/rocky_scrub_production_normal.png"
+  "source": "ground/rocky_scrub_normal.png"
 }

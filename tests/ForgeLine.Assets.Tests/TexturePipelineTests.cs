@@ -9,6 +9,7 @@ namespace ForgeLine.Assets.Tests;
 public sealed class TexturePipelineTests
 {
     [Theory]
+    [InlineData("fast")]
     [InlineData("balanced")]
     [InlineData("best")]
     public void BandedCompressionMatchesSerialBytesAcrossMipsAndPartialBands(string quality)
@@ -33,9 +34,12 @@ public sealed class TexturePipelineTests
         var serial = new BCnEncoder.Encoder.BcEncoder(BCnEncoder.Shared.CompressionFormat.Bc7);
         serial.Options.IsParallel = false;
         serial.OutputOptions.GenerateMipMaps = false;
-        serial.OutputOptions.Quality = quality == "balanced"
-            ? BCnEncoder.Encoder.CompressionQuality.Balanced
-            : BCnEncoder.Encoder.CompressionQuality.BestQuality;
+        serial.OutputOptions.Quality = quality switch
+        {
+            "fast" => BCnEncoder.Encoder.CompressionQuality.Fast,
+            "balanced" => BCnEncoder.Encoder.CompressionQuality.Balanced,
+            _ => BCnEncoder.Encoder.CompressionQuality.BestQuality
+        };
         Assert.Equal(raw.Mips.Count, compressed.Mips.Count);
         for (int level = 0; level < raw.Mips.Count; level++)
         {

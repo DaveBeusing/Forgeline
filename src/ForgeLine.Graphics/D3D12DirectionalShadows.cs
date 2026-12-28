@@ -81,7 +81,7 @@ internal sealed partial class D3D12GraphicsDevice
         _shadowSamples = new bool[count];
         try
         {
-            _shadowDsvHeap = _device.CreateDescriptorHeap(new DescriptorHeapDescription(DescriptorHeapType.DepthStencilView, 1));
+            _shadowDsvHeap = _device.CreateDescriptorHeap(new DescriptorHeapDescription(DescriptorHeapType.DepthStencilView, 2));
             CreateRenderTargets(_surfaceLifecycle.Width, _surfaceLifecycle.Height);
             for (int i = 0; i < count; i++)
             {
@@ -142,6 +142,7 @@ internal sealed partial class D3D12GraphicsDevice
 
     private void ReleaseDirectionalShadows()
     {
+        ReleaseKeptShadows();
         if (_shadowConstants is not null)
             foreach (ID3D12Resource? constants in _shadowConstants) constants?.Dispose();
         _shadowConstants = null;
@@ -166,6 +167,7 @@ internal sealed partial class D3D12GraphicsDevice
                 throw new ArgumentException("Shadow frame coverage exceeds the selected quality profile.", nameof(cascades));
         _shadowRecording = true;
         _shadowRecorded = true;
+        _keptShadowSelected = _keptShadowsUsed = false;
         _shadowCascadeCount = cascades.Count;
         _shadowStarted = System.Diagnostics.Stopwatch.GetTimestamp();
         Span<float> data = stackalloc float[ShadowFrameWords];
@@ -186,6 +188,7 @@ internal sealed partial class D3D12GraphicsDevice
     {
         ValidateRecording();
         if (!_shadowRecording) throw new InvalidOperationException("No directional shadow pass is active.");
+        if (_keptShadowSelected) throw new InvalidOperationException("The kept shadows have to be used first.");
         if ((uint)cascade >= (uint)_shadowCascadeCount) throw new ArgumentOutOfRangeException(nameof(cascade));
         SetShadowViewport(cascade);
         MarkTiming(GraphicsTimingPass.TerrainShadows);
@@ -222,6 +225,7 @@ internal sealed partial class D3D12GraphicsDevice
     {
         ValidateRecording();
         if (!_shadowRecording) throw new InvalidOperationException("No directional shadow pass is active.");
+        if (_keptShadowSelected) throw new InvalidOperationException("The kept shadows have to be used first.");
         RecordShadowCapture();
         if (_shadowQueries is not null)
         {
@@ -259,6 +263,10 @@ internal sealed partial class D3D12GraphicsDevice
         _constantOffset += 256;
     }
 
+    // A kept view may be drawn twice in one frame: what stays and what moves.
+    private int MostShadowDraws => (CanKeepShadows ? 2 : 1) * _directionalShadows.MaximumDraws * _shadowCascadeCount;
+    private int MostShadowCasters => (CanKeepShadows ? 2 * GraphicsDirectionalShadowSettings.KeptShare : 1) * _directionalShadows.MaximumCasters * _shadowCascadeCount;
+
     internal void RecordDirectionalShadowDraw(int instances)
     {
         if (_particleRecorded && !_particleRecording && _passState.Current == GraphicsFramePass.World)
@@ -270,8 +278,8 @@ internal sealed partial class D3D12GraphicsDevice
             _worldDrawRecorded = true;
             return;
         }
-        if (_shadowDraws >= _directionalShadows.MaximumDraws * _shadowCascadeCount ||
-            instances > _directionalShadows.MaximumCasters * _shadowCascadeCount - _shadowCasters)
+        if (_shadowDraws >= MostShadowDraws ||
+            instances > MostShadowCasters - _shadowCasters)
             throw new InvalidOperationException("Directional shadow submissions exceed the selected quality budget.");
         _shadowDraws++;
         _shadowCasters += instances;
@@ -302,6 +310,7 @@ internal sealed partial class D3D12GraphicsDevice
     private void PublishDirectionalShadowSubmission()
     {
         _submittedShadowDraws = _shadowDraws;
+        _submittedBackgroundDrawCalls = _backgroundDrawCalls;
         _submittedShadowCasters = _shadowCasters;
         _submittedShadowCpu = _shadowCpu;
         _submittedLocalLights = _localLightCount;

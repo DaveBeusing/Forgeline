@@ -43,10 +43,10 @@ public sealed class TerrainSurfaceDetailTests
         Assert.Equal(disabled, Capture(TerrainSurfaceDetailSettings.Disabled, out _, out _));
         Assert.Equal(before.DrawCalls, after.DrawCalls);
         Assert.Equal(before.TextureBindingsPerDraw, after.TextureBindingsPerDraw);
-        Assert.Equal(13, after.TextureBindingsPerDraw);
+        Assert.Equal(0, after.TextureBindingsPerDraw);
         Assert.Equal(13, after.MaximumTextureSamplesPerPixel);
         Assert.InRange(after.RootSignatureDwords, 1, 64);
-        Assert.Equal(shadowed ? 18 : 64, after.RootSignatureDwords);
+        Assert.Equal(shadowed ? 8 : 37, after.RootSignatureDwords);
         Assert.Equal(baselineBytes, detailBytes);
         Assert.Equal(0, graphics.Diagnostics.Health.SubmissionFaultCount);
         graphics.Resize(640, 400);

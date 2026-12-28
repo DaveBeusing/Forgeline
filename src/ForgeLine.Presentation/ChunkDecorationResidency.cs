@@ -31,6 +31,8 @@ public readonly record struct ChunkDecorationDiagnostics(int SourceChunks, int S
 {
     public InstanceRenderDiagnostics Render { get; init; }
     public long UploadBytes { get; init; }
+    /// <summary>All views of the picture together.</summary>
+    public long FrameUploadBytes { get; init; }
     public long InstanceBufferBytes { get; init; }
     public double CullingAndAdmissionMilliseconds { get; init; }
     public double UploadPackingMilliseconds { get; init; }
@@ -115,7 +117,7 @@ internal sealed class ChunkDecorationResidency
         foreach (var chunk in required)
         {
             if (_resident.TryGetValue(chunk.Coordinate, out var prior)) _resident[chunk.Coordinate] = prior with { Use = _use };
-            else _resident.Add(chunk.Coordinate, new(Expand(chunk, level), _use));
+            else _resident.Add(chunk.Coordinate, new(Expand(chunk, level, snapshot.Autumn), _use));
         }
         if (changed || admissions > 0 || evictions > 0)
         {
@@ -147,7 +149,7 @@ internal sealed class ChunkDecorationResidency
             throw new InvalidOperationException("Prepare decoration for this camera, viewport and shadow before recording.");
     }
 
-    private static RenderInstance[] Expand(ChunkDecorationChunk chunk, int level)
+    private static RenderInstance[] Expand(ChunkDecorationChunk chunk, int level, bool autumnMap)
     {
         var result = new RenderInstance[chunk.Count(level)];
         int written = 0;
@@ -156,6 +158,15 @@ internal sealed class ChunkDecorationResidency
             var item = chunk.Instances[index];
             if (!ChunkDecorationChunk.IncludedAt(level, item)) continue;
             var species = chunk.Species[item.SpeciesIndex]; var transform = chunk.Transform(item);
+            string asset = species.AssetId;
+            float pivot = species.PivotHeightPermille / 1000f;
+            bool autumn = autumnMap;
+            if (ForestPalette.Replacement(asset, VegetationRenderSettings.Rank(item.StableId), out bool planted) is { } plant) { asset = plant; autumn |= planted; }
+            if (ForestCatalog.Find(asset) is { } model)
+            {
+                transform = transform with { SizeMeters = ForestPalette.Size(model, transform.SizeMeters.Y) };
+                pivot = ForestPalette.PivotHeight(model);
+            }
             WorldVisualId visual = species.Classification switch
             {
                 ScatterClassification.Tree => species.AssetId.Contains("broadleaf", StringComparison.Ordinal) ? WorldVisualId.VegetationBroadleaf : WorldVisualId.VegetationConifer,
@@ -163,14 +174,15 @@ internal sealed class ChunkDecorationResidency
                 ScatterClassification.Grass => WorldVisualId.VegetationGrassClump,
                 _ => WorldVisualId.PropRock
             };
-            WorldPresentationKind kind = species.Classification is ScatterClassification.Tree or ScatterClassification.Shrub or ScatterClassification.Grass
+            WorldPresentationKind kind = ForestCatalog.Find(asset)?.Plant != ForestPlant.Stump && species.Classification is ScatterClassification.Tree or ScatterClassification.Shrub or ScatterClassification.Grass
                 ? WorldPresentationKind.Vegetation : WorldPresentationKind.Prop;
             result[written++] = new(default, new(transform.PositionMeters,
                 Quaternion.CreateFromAxisAngle(Vector3.UnitY, transform.YawDegrees * MathF.PI / 180), transform.SizeMeters),
                 new(5000u + (uint)visual), RenderMaterialHandle.Default, RenderVisibilityMask.World, chunk.FirstOrdinal + (uint)index,
                 WorldFeature: new(visual, kind, default, Inspectable: false))
-                { Decoration = new(item.StableId, species.AssetId, species.PivotHeightPermille / 1000f, transform.TintMultiplier,
-                    item.Classification == ScatterClassification.Landmark) { IsCrop = SettlementDecoration.IsCrop(species.AssetId) } };
+                { Decoration = new(item.StableId, asset, pivot, transform.TintMultiplier,
+                    item.Classification == ScatterClassification.Landmark) { Autumn = autumn, IsCrop = SettlementDecoration.IsCrop(species.AssetId),
+                    IsSettlement = species.AssetId.StartsWith(SettlementCatalog.AssetPrefix, StringComparison.Ordinal) } };
         }
         return result;
     }

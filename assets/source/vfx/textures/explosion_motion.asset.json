@@ -1,0 +1,12 @@
+{
+  "id": "texture.vfx.explosion.motion",
+  "type": "texture",
+  "source": "explosion_motion.png",
+  "textureUsage": "orm",
+  "textureColorSpace": "linear",
+  "textureGenerateMipmaps": true,
+  "textureMaxDimension": 1024,
+  "textureFormat": "bc7Unorm",
+  "textureMaxMipLevels": 4,
+  "textureCompressionQuality": "fast"
+}

@@ -17,12 +17,13 @@ public sealed class AuthoredGroundDetailTests
             ? BattlefieldTerrainFactory.Create(map, SplitBasinBattlefield.CreateTerrainRecipe())
             : CentralDivideTerrainFactory.Create(map);
         CancellationToken token = TestContext.Current.CancellationToken;
-        ChunkDecorationSnapshot detail = AuthoredGroundDetail.Create(map, terrain, token);
-        ChunkDecorationSnapshot again = AuthoredGroundDetail.Create(map, terrain, token);
+        ChunkDecorationSnapshot detail = AuthoredGroundDetail.Create(map, terrain, cancellationToken: token);
+        ChunkDecorationSnapshot again = AuthoredGroundDetail.Create(map, terrain, cancellationToken: token);
 
         Assert.Equal(terrain.Chunks.Count, detail.ChunkCount);
         Assert.InRange(detail.InstanceCount, terrain.Chunks.Count * 200, terrain.Chunks.Count * 1500);
-        var materials = AuthoredGroundDetail.CreateTerrainProfile(map);
+        var materials = AuthoredGroundDetail.CreateTerrainProfile(map, terrain);
+        TerrainWorld ground = materials.Water!.Ground;
         var nodes = map.RoadNodes.ToDictionary(n => n.Key, n => new Vector2(n.Position.X, n.Position.Z));
         var roads = map.RoadEdges.Select(e => (nodes[e.SourceNodeKey], nodes[e.DestinationNodeKey])).ToArray();
         var classes = new HashSet<ScatterClassification>();
@@ -40,9 +41,9 @@ public sealed class AuthoredGroundDetailTests
                 Assert.True(roads.All(r => Distance(point, r.Item1, r.Item2) > 11));
                 Assert.True(map.Resources.All(r => Vector2.Distance(point, new(r.Center.X, r.Center.Z)) >
                     MathF.Max(r.HalfExtents.X, r.HalfExtents.Z)));
-                Assert.True(terrain.TrySampleHeight(point.X, point.Y, out float height));
+                Assert.True(ground.TrySampleHeight(point.X, point.Y, out float height));
                 Assert.InRange(transform.PositionMeters.Y - height, -.01f, 1);
-                Assert.True(terrain.TrySampleNormal(point.X, point.Y, out Vector3 normal));
+                Assert.True(ground.TrySampleNormal(point.X, point.Y, out Vector3 normal));
                 materials.CalculateMaterialWeights(new(point.X, height, point.Y), normal, weights);
                 Assert.True(weights[(int)TerrainMaterialSlot.Concrete] + weights[(int)TerrainMaterialSlot.IndustrialGround] < .5f);
             }
@@ -54,7 +55,8 @@ public sealed class AuthoredGroundDetailTests
     public void EveryMapWearsTheGroundOfItsOwnRoads()
     {
         Vector3[] centralDivideOnly = [new(1536, 0, 920), new(1610, 0, 1690), new(650, 0, 520), new(460, 0, 1220)];
-        var basin = AuthoredGroundDetail.CreateTerrainProfile(SplitBasinBattlefield.Create());
+        BattlefieldDefinition basinMap = SplitBasinBattlefield.Create(), divide = CentralDivideBattlefield.Create();
+        var basin = AuthoredGroundDetail.CreateTerrainProfile(basinMap, BattlefieldTerrainFactory.Create(basinMap, SplitBasinBattlefield.CreateTerrainRecipe()));
         var weights = new float[TerrainPresentationProfile.MaterialSlotCount];
         foreach (Vector3 point in centralDivideOnly)
         {
@@ -65,8 +67,8 @@ public sealed class AuthoredGroundDetailTests
         Assert.True(Dirt(new(620, 0, 1024)) > Dirt(new(620, 0, 1110)) + .2f);
 
         // Central Divide keeps its hand-placed yards.
-        AuthoredGroundDetail.CreateTerrainProfile(CentralDivideBattlefield.Create())
-            .CalculateMaterialWeights(centralDivideOnly[0], Vector3.UnitY, weights);
+        AuthoredGroundDetail.CreateTerrainProfile(divide, CentralDivideTerrainFactory.Create(divide))
+            .CalculateMaterialWeights(centralDivideOnly[0] + new Vector3(-50, 0, 30), Vector3.UnitY, weights);
         Assert.True(weights[(int)TerrainMaterialSlot.Concrete] > .8f);
 
         float Dirt(Vector3 point)

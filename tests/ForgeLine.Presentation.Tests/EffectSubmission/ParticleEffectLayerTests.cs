@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Text.Json;
 using ForgeLine.Game;
 using ForgeLine.Graphics;
 using ForgeLine.Presentation.EffectSubmission;
@@ -20,7 +21,7 @@ public sealed class ParticleEffectLayerTests
     {
         foreach (var definition in ParticleEffectDefinitions.All.Where(x => x.Supported))
         {
-            Assert.InRange(definition.Layers.Length, 1, 8);
+            Assert.InRange(definition.Layers.Length, 1, 9);
             Assert.Equal(0, definition.Layers[0].Tier);
             foreach (ParticleLayer layer in definition.Layers)
             {
@@ -83,14 +84,14 @@ public sealed class ParticleEffectLayerTests
     public void CrowdedBattleKeepsEveryFireballBeforeAnyDetail()
     {
         var submission = ParticleEffectSubmissionTests.Create(ParticleQuality.Low);
-        RenderInstance[] effects = Enumerable.Range(1, 30)
-            .Select(i => ParticleEffectSubmissionTests.Effect((uint)i, VfxEffectKind.ExplosionVehicle, position: new(i * 2 - 30, 0, 0))).ToArray();
+        RenderInstance[] effects = Enumerable.Range(1, 60)
+            .Select(i => ParticleEffectSubmissionTests.Effect((uint)i, VfxEffectKind.ExplosionVehicle, position: new(i - 30, 0, 0))).ToArray();
         var world = ParticleEffectSubmissionTests.World(effects);
-        for (int i = 0; i < 6; i++) submission.Prepare(world, ParticleEffectSubmissionTests.Camera(), 1280, 720, i == 0 ? 0 : .1, false);
+        for (int i = 0; i < 12; i++) submission.Prepare(world, ParticleEffectSubmissionTests.Camera(280), 1280, 720, i == 0 ? 0 : .1, false);
         Assert.True(submission.Diagnostics.DroppedParticles > 0);
-        Assert.Equal(30, submission.Diagnostics.ActiveEmitters);
+        Assert.Equal(60, submission.Diagnostics.ActiveEmitters);
         Assert.Equal(0, submission.Diagnostics.SuppressedEffects);
-        Assert.Equal(30 * 7, Visuals(submission).Count(x => x == ParticleVisualKind.Explosion));
+        Assert.Equal(60 * 2, Visuals(submission).Count(x => x == ParticleVisualKind.Explosion));
     }
 
     [Fact]
@@ -108,7 +109,7 @@ public sealed class ParticleEffectLayerTests
         var world = ParticleEffectSubmissionTests.World([ParticleEffectSubmissionTests.Effect(1, VfxEffectKind.ExplosionMedium, position: position)]);
         for (int i = 0; i < 5; i++) submission.Prepare(world, camera, 1280, 720, .1, false);
 
-        GraphicsParticle[] earth = submission.Particles.ToArray().Where(x => x.Shape.Z == (float)ParticleVisualKind.Dust && x.Shape.Y < -5).ToArray();
+        GraphicsParticle[] earth = submission.Particles.ToArray().Where(x => ParticlePicture.TryRead(x.Shape.Z, out var picture) && picture.StandsOnGround && VisualOf(x.Shape.Z) == ParticleVisualKind.Dust).ToArray();
         Assert.NotEmpty(earth);
         ParticleLayer layer = ParticleEffectDefinitions.All[(int)VfxEffectKind.ExplosionMedium].Layers
             .First(x => x.Descriptor.Visual == ParticleVisualKind.Dust && x.Tier == 0);
@@ -143,5 +144,114 @@ public sealed class ParticleEffectLayerTests
     }
 
     private static ParticleVisualKind[] Visuals(ParticleEffectSubmission submission) =>
-        submission.Particles.ToArray().Select(x => (ParticleVisualKind)(int)x.Shape.Z).ToArray();
+        submission.Particles.ToArray().Select(x => VisualOf(x.Shape.Z)).ToArray();
+
+    /// <summary>What a drawn particle shows, whether it is drawn by formula or plays the sheet.</summary>
+    internal static ParticleVisualKind VisualOf(float kind) => ParticlePicture.TryRead(kind, out ParticlePicture picture)
+        ? ExplosionSheet.Clips.Last(clip => clip.FirstFrame <= picture.FirstFrame) switch
+        {
+            var clip when clip == ExplosionSheet.Fireball => ParticleVisualKind.Explosion,
+            var clip when clip == ExplosionSheet.Smoke => ParticleVisualKind.Smoke,
+            var clip when clip == ExplosionSheet.Sparks => ParticleVisualKind.Spark,
+            var clip when clip == ExplosionSheet.Debris => ParticleVisualKind.Debris,
+            _ => ParticleVisualKind.Dust
+        }
+        : (ParticleVisualKind)(int)kind;
+
+    [Fact]
+    public void ThreeEqualExplosionsNextToEachOtherLookDifferent()
+    {
+        foreach (VfxEffectKind kind in Classes.Skip(1).Append(VfxEffectKind.ExplosionAmmunitionSecondary))
+        for (uint start = 1; start < 200; start += 3)
+        {
+            var submission = ParticleEffectSubmissionTests.Create(ParticleQuality.High);
+            RenderInstance[] effects = [.. Enumerable.Range(0, 3).Select(i => ParticleEffectSubmissionTests.Effect(start + (uint)i, kind, position: new(i * 12 - 12, 0, 0)))];
+            var world = ParticleEffectSubmissionTests.World(effects);
+            for (int i = 0; i < 4; i++) submission.Prepare(world, ParticleEffectSubmissionTests.Camera(), 1280, 720, .1, false);
+            // The large clouds decide how an explosion looks: which picture, turned how far, mirrored or not.
+            string[] looks = [.. effects.Select(effect => string.Join(' ', submission.Particles.ToArray()
+                .Where(x => ParticlePicture.TryRead(x.Shape.Z, out var picture) && picture.StandsOnGround && Math.Abs(x.OriginAge.X - effect.Transform.Position.X) < .01f)
+                .Select(x => (x.Shape.Z, MathF.Round(x.Shape.W * 20))).Order()))];
+            Assert.All(looks, x => Assert.NotEmpty(x));
+            Assert.Equal(3, looks.Distinct().Count());
+        }
+    }
+
+    [Fact]
+    public void LowShowsTheSameExplosionWithFewerLayers()
+    {
+        RenderInstance effect = ParticleEffectSubmissionTests.Effect(1, VfxEffectKind.ExplosionMedium);
+        ParticleVisualKind[] low = Early(ParticleQuality.Low), high = Early(ParticleQuality.High);
+        Assert.True(low.Length < high.Length);
+        Assert.Equal(high.Distinct().Order(), low.Distinct().Order());
+        Assert.All(ParticleEffectDefinitions.All.Where(x => x.Supported), x => Assert.False(x.Layers[0].Extra));
+
+        ParticleVisualKind[] Early(ParticleQuality quality)
+        {
+            var submission = ParticleEffectSubmissionTests.Create(quality);
+            for (int i = 0; i < 3; i++) submission.Prepare(ParticleEffectSubmissionTests.World([effect]), ParticleEffectSubmissionTests.Camera(), 1280, 720, i == 0 ? 0 : .05, false);
+            return Visuals(submission);
+        }
+    }
+
+    [Fact]
+    public void DustFollowsThePathOfItsClod()
+    {
+        ParticleLayer[] layers = ParticleEffectDefinitions.All[(int)VfxEffectKind.ExplosionMedium].Layers;
+        ParticleLayer trail = Assert.Single(layers, x => x.Trail > 0), clods = Assert.Single(layers, x => x.Descriptor.Visual == ParticleVisualKind.Debris);
+        Assert.Equal(clods.Descriptor.Count, trail.PathOf(trail.Descriptor.Count - 1) + 1);
+        Assert.Equal((clods.Descriptor.SpeedMetersPerSecond, clods.Descriptor.Gravity, clods.Rise, clods.Descriptor.LifetimeSeconds),
+            (trail.Descriptor.SpeedMetersPerSecond, trail.Descriptor.Gravity, trail.Rise, trail.Descriptor.LifetimeSeconds));
+        for (int i = 1; i < trail.Trail; i++) Assert.True(trail.Age(i, trail.Descriptor.Count, 1, false) < trail.Age(i - 1, trail.Descriptor.Count, 1, false));
+    }
+
+    [Fact]
+    public void SheetMatchesTheRecipeAndItsExports()
+    {
+        string root = Path.Combine(FindRepository(), "assets", "source", "vfx", "authoring");
+        using JsonDocument recipe = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(root, "explosions.sheet.json")));
+        using JsonDocument exports = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(root, "explosions.exports.json")));
+        int frame = 0;
+        foreach (var group in recipe.RootElement.GetProperty("clips").EnumerateArray().GroupBy(x => x.GetProperty("kind").GetString()))
+        {
+            SheetClip clip = Assert.Single(ExplosionSheet.Clips, x => x.Kind == group.Key);
+            int count = recipe.RootElement.GetProperty("defaults").GetProperty(clip.Kind).GetProperty("frames").GetInt32();
+            Assert.Equal((frame, count, group.Count()), (clip.FirstFrame, clip.FrameCount, clip.Variants));
+            for (int i = 0; i < clip.Variants; i++)
+            {
+                Assert.True(ParticlePicture.TryRead(clip.KindOf(i), out ParticlePicture picture));
+                Assert.Equal(new(frame + i * count, count, clip.Lies, clip.Stands), picture);
+            }
+            frame += count * clip.Variants;
+        }
+        Assert.Equal(ParticlePicture.SheetColumns * ParticlePicture.SheetColumns, frame);
+        Assert.Equal(ParticlePicture.SheetColumns, recipe.RootElement.GetProperty("columns").GetInt32());
+        Assert.Equal(exports.RootElement.GetProperty("fireBrightness").EnumerateArray().Select(x => x.GetSingle()), ExplosionSheet.FireBrightness);
+    }
+
+    [Fact]
+    public void CameraShakesNearVisibleExplosionsAndComesToRest()
+    {
+        var camera = new RtsCamera(new() { InitialTarget = Vector3.Zero, InitialDistance = 120 });
+        RenderInstance effect = ParticleEffectSubmissionTests.Effect(1, VfxEffectKind.ExplosionBuilding) with
+        { VfxFeature = new(VfxEffectKind.ExplosionBuilding, 1, 1, false, 100) };
+        float strongest = Enumerable.Range(101, 8).Max(tick => Shake(effect, (ulong)tick));
+        Assert.InRange(strongest, .05f, camera.Distance * CameraShake.MaximumShare * 1.5f);
+        Assert.Equal(0, Shake(effect, 140));
+        // Hidden events, distant ones and lasting fires leave the picture alone.
+        Assert.Equal(0, Enumerable.Range(101, 8).Max(tick => Shake(effect with { Visibility = RenderVisibilityMask.Debug }, (ulong)tick)));
+        Assert.Equal(0, Enumerable.Range(101, 8).Max(tick => Shake(effect with { Transform = effect.Transform with { Position = new(400, 0, 0) } }, (ulong)tick)));
+        Vector3 before = camera.Target;
+        camera.Shake = Vector3.UnitX;
+        Assert.Equal(before, camera.Target);
+
+        float Shake(RenderInstance instance, ulong tick) => CameraShake.Offset(ParticleEffectSubmissionTests.World([instance], tick: tick), camera, 0).Length();
+    }
+
+    private static string FindRepository()
+    {
+        DirectoryInfo? folder = new(AppContext.BaseDirectory);
+        while (folder is not null && !File.Exists(Path.Combine(folder.FullName, "ForgeLine.sln"))) folder = folder.Parent;
+        return folder?.FullName ?? throw new DirectoryNotFoundException();
+    }
 }

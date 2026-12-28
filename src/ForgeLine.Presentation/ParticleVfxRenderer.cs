@@ -29,7 +29,8 @@ public sealed class ParticleVfxRenderer : IDisposable
     private bool _disposed;
 
     public ParticleVfxRenderer(IGraphicsDevice graphics, RuntimeAssetCatalog? catalog, ParticleSettings? settings = null,
-        SceneLightingSettings? lighting = null, TerrainWorld? terrain = null, TerrainPresentationProfile? terrainMaterials = null)
+        SceneLightingSettings? lighting = null, TerrainWorld? terrain = null, TerrainPresentationProfile? terrainMaterials = null,
+        TextureDetailQuality textureDetail = TextureDetailQuality.Full)
     {
         ArgumentNullException.ThrowIfNull(graphics);
         _settings = settings ?? ParticleSettings.Default; _settings.Validate();
@@ -43,8 +44,10 @@ public sealed class ParticleVfxRenderer : IDisposable
             _groundMarks = new(0, 0, null);
             return;
         }
+        GraphicsTextureData[]? sheet = ExplosionSheet.Load(catalog, textureDetail);
         foreach (var definition in VfxPresentationCatalog.All)
         {
+            if (sheet is null && ParticleEffectDefinitions.All[(int)definition.Kind].Layers.Any(static layer => layer.Clip is not null)) continue;
             if (!ParticleEmitterDescriptor.TryResolve(definition.Kind, out var descriptor)) continue;
             descriptor.Validate();
             available[(int)definition.Kind] = catalog.TryGet(AssetId.Parse(descriptor.MeshAssetId), out var mesh) && mesh?.Type == RuntimeAssetType.Mesh &&
@@ -67,7 +70,7 @@ public sealed class ParticleVfxRenderer : IDisposable
         _groundMarks = new(_settings.GroundMarkCapacity, _settings.MaximumScreenCoverage, ground);
         if (!available.Contains(true)) return;
         _stream = new GraphicsParticle[_settings.GroundMarkCapacity + _settings.Capacity];
-        _renderer = new(graphics, _stream.Length);
+        _renderer = new(graphics, _stream.Length, sheet);
     }
 
     internal ReadOnlySpan<GraphicsParticle> Particles => _submission.Particles;
@@ -86,7 +89,8 @@ public sealed class ParticleVfxRenderer : IDisposable
         Diagnostics = _submission.Diagnostics with { BufferBytes = _renderer?.BufferBytes ?? 0, GroundMarks = _groundMarks.Marks.Length };
     }
 
-    public void Render(IGraphicsCommandContext context, RtsCamera camera)
+    /// <param name="passOpen">Water has already opened the submission for readers of the scene depth. Its owner also ends it.</param>
+    public void Render(IGraphicsCommandContext context, RtsCamera camera, bool passOpen = false)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         int marks = _groundMarks.Marks.Length, count = marks + Particles.Length;
@@ -99,7 +103,7 @@ public sealed class ParticleVfxRenderer : IDisposable
         _renderer.Render(context, _stream.AsSpan(0, count), matrices.ViewProjection, new(inverse.M11, inverse.M12, inverse.M13),
             new(inverse.M21, inverse.M22, inverse.M23), -matrices.Projection.M33, matrices.Projection.M43,
             _lighting.Exposure, _lighting.ToneMapping == SceneToneMappingMode.AcesFitted, _linearOutput,
-            camera.Position, Vector3.Normalize(_lighting.DirectionToLight));
+            camera.Position, Vector3.Normalize(_lighting.DirectionToLight), passOpen);
         Diagnostics = Diagnostics with { DrawCalls = 1 };
     }
 

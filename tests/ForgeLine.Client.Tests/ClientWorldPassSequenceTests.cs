@@ -1,5 +1,6 @@
 using System.Numerics;
 using ForgeLine.Graphics;
+using ForgeLine.Presentation;
 using Xunit;
 
 namespace ForgeLine.Client.Tests;
@@ -92,6 +93,23 @@ public sealed class ClientWorldPassSequenceTests
     }
 
     [Fact]
+    public void AKeptShadowIsRenewedFirstAndThenOnlyGetsWhatMoves()
+    {
+        var trace = new List<string>();
+        var recorder = new Recorder(trace) { Plan = new(Kept: 0b110, Renewed: 0b100) };
+        var settings = new GraphicsDirectionalShadowSettings(DirectionalShadowQuality.Medium);
+        GraphicsDirectionalShadowFrame view = Shadow;
+        ClientWorldPassSequence.Record(new PassContext(trace), Atmosphere, new GraphicsShadowCascades([view, view, view]), settings, ref recorder);
+        int casters = GraphicsDirectionalShadowSettings.KeptShare * settings.MaximumCasters, draws = settings.MaximumDraws;
+        int first = trace.IndexOf("shadow.begin"), last = trace.IndexOf("shadow.end");
+        Assert.Equal([
+            "shadow.renew:2", "kept.terrain:128", $"Still.instances:{casters - 2}:{draws - 2}", "shadow.use:6",
+            "shadow.terrain:128", $"shadow.instances:{casters - 2}:{draws - 2}",
+            "shadow.view:1", $"Moving.instances:{casters}:{draws}", "shadow.view:2", $"Moving.instances:{casters}:{draws}"
+        ], trace[(first + 1)..last]);
+    }
+
+    [Fact]
     public void InvalidCasterAccountingFailsClosedWithoutNegativeBudgets()
     {
         var trace = new List<string>();
@@ -105,13 +123,15 @@ public sealed class ClientWorldPassSequenceTests
     {
         internal string? Failure { get; init; }
         internal int TerrainDraws { get; init; } = 2;
-        public int TerrainShadow(IGraphicsCommandContext context, GraphicsDirectionalShadowFrame frame, int maximumDraws)
+        internal KeptShadowPlan Plan { get; init; }
+        public int TerrainShadow(IGraphicsCommandContext context, GraphicsDirectionalShadowFrame frame, int maximumDraws, bool kept)
         {
-            Add("shadow.terrain", $"shadow.terrain:{maximumDraws}");
+            Add("shadow.terrain", (kept ? "kept.terrain:" : "shadow.terrain:") + maximumDraws);
             return TerrainDraws;
         }
-        public void InstanceShadows(IGraphicsCommandContext context, GraphicsDirectionalShadowFrame frame, int maximumCasters, int maximumDraws) =>
-            Add("shadow.instances", $"shadow.instances:{maximumCasters}:{maximumDraws}");
+        public void InstanceShadows(IGraphicsCommandContext context, GraphicsDirectionalShadowFrame frame, int maximumCasters, int maximumDraws, ShadowPart part) =>
+            Add("shadow.instances", $"{(part == ShadowPart.All ? "shadow" : part)}.instances:{maximumCasters}:{maximumDraws}");
+        public KeptShadowPlan PlanShadows(IGraphicsCommandContext context, in GraphicsShadowCascades cascades) => Plan;
         public void Terrain(IGraphicsCommandContext context) => Add("terrain", $"terrain:{context.Width}");
         public void Instances(IGraphicsCommandContext context) => Add("instances", $"instances:{context.Width}");
         public void Motion(IGraphicsCommandContext context, GraphicsMotionCamera? camera) => Add("motion", $"motion:{camera.HasValue}");
@@ -142,6 +162,8 @@ public sealed class ClientWorldPassSequenceTests
         public void SetAmbientOcclusionView(GraphicsAmbientOcclusionView view) => trace.Add("occlusion");
         public void BeginDirectionalShadowPass(GraphicsShadowCascades cascades) => trace.Add("shadow.begin");
         public void SelectShadowCascade(int cascade) => trace.Add($"shadow.view:{cascade}");
+        public void RenewKeptShadow(int cascade) => trace.Add($"shadow.renew:{cascade}");
+        public void UseKeptShadows(uint cascades) => trace.Add($"shadow.use:{cascades}");
         public void EndDirectionalShadowPass() => trace.Add("shadow.end");
         public void SetViewport(float x, float y, float width, float height) => throw new NotSupportedException();
         public void SetScissor(int left, int top, int right, int bottom) => throw new NotSupportedException();

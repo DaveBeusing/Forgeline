@@ -1,0 +1,15 @@
+{
+  "id": "mesh.world.settlement.yard_kiosk",
+  "type": "mesh",
+  "source": "yard_kiosk.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.yard_kiosk_lod1",
+      "maxDistance": 220
+    }
+  ]
+}

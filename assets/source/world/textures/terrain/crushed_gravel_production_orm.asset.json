@@ -7,5 +7,5 @@
   "textureMaxDimension": 512,
   "textureUsage": "orm",
   "type": "texture",
-  "source": "blender/crushed_gravel/crushed_gravel_production_orm.png"
+  "source": "ground/crushed_gravel_orm.png"
 }

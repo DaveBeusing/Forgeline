@@ -33,9 +33,9 @@ internal sealed class D3D12FrameBarriers : IDisposable
     }
 
     /// <summary>A target with its own memory, for content that outlives the frame.</summary>
-    internal ID3D12Resource CreateLastingTarget(ID3D12Device device, in ResourceDescription description, FrameTargetUse use) => _device is null
-        ? device.CreateCommittedResource(HeapType.Default, description, StateOf(use))
-        : _device.CreateCommittedResource3<ID3D12Resource>(HeapProperties.DefaultHeapProperties, HeapFlags.None, Extend(description), LayoutOf(use), null, null, []);
+    internal ID3D12Resource CreateLastingTarget(ID3D12Device device, in ResourceDescription description, FrameTargetUse use, ClearValue? clear = null) => _device is null
+        ? device.CreateCommittedResource(HeapType.Default, description, StateOf(use), clear)
+        : _device.CreateCommittedResource3<ID3D12Resource>(HeapProperties.DefaultHeapProperties, HeapFlags.None, Extend(description), LayoutOf(use), clear, null, []);
 
     private static ResourceDescription1 Extend(in ResourceDescription description) => new(description.Dimension, description.Alignment,
         description.Width, description.Height, description.DepthOrArraySize, description.MipLevels, description.Format,
@@ -70,7 +70,7 @@ internal sealed class D3D12FrameBarriers : IDisposable
     }
 
     /// <summary>Hands shared memory to a target. Its new content has to be cleared or written completely.</summary>
-    internal void TakeMemory(ID3D12GraphicsCommandList commands, ID3D12Resource resource, FrameTargetUse before, FrameTargetUse use, bool wait)
+    internal void TakeMemory(ID3D12GraphicsCommandList commands, ID3D12Resource resource, FrameTargetUse before, FrameTargetUse use)
     {
         if (_device is null)
         {
@@ -78,9 +78,9 @@ internal sealed class D3D12FrameBarriers : IDisposable
             if (before != use) commands.ResourceBarrierTransition(resource, StateOf(before), StateOf(use));
             return;
         }
-        TextureBarrier take = Describe(resource, use, use);
-        // LeaveMemory made this kind of work wait for the previous owner, so waiting for it covers both.
-        if (!wait) take.SyncBefore = BarrierSync.None;
+        // An inactive target may already have been used or released earlier in this ExecuteCommandLists scope.
+        // No overlapping active owner does not imply first use: NONE would forbid those earlier accesses/barriers.
+        TextureBarrier take = Describe(resource, before, use);
         take.AccessBefore = BarrierAccess.NoAccess;
         take.LayoutBefore = BarrierLayout.Undefined;
         take.Flags = TextureBarrierFlags.Discard;
@@ -95,6 +95,7 @@ internal sealed class D3D12FrameBarriers : IDisposable
         FrameTargetUse.PixelShaderRead => ResourceStates.PixelShaderResource,
         FrameTargetUse.ShaderRead => ResourceStates.AllShaderResource,
         FrameTargetUse.CopySource => ResourceStates.CopySource,
+        FrameTargetUse.CopyTarget => ResourceStates.CopyDest,
         FrameTargetUse.Present => ResourceStates.Present,
         _ => throw new ArgumentOutOfRangeException(nameof(use))
     };
@@ -106,6 +107,7 @@ internal sealed class D3D12FrameBarriers : IDisposable
         FrameTargetUse.UnorderedAccess => BarrierLayout.UnorderedAccess,
         FrameTargetUse.PixelShaderRead or FrameTargetUse.ShaderRead => BarrierLayout.ShaderResource,
         FrameTargetUse.CopySource => BarrierLayout.CopySource,
+        FrameTargetUse.CopyTarget => BarrierLayout.CopyDestination,
         FrameTargetUse.Present => BarrierLayout.Present,
         _ => throw new ArgumentOutOfRangeException(nameof(use))
     };
@@ -118,6 +120,7 @@ internal sealed class D3D12FrameBarriers : IDisposable
         FrameTargetUse.PixelShaderRead => (BarrierSync.PixelShading, BarrierAccess.ShaderResource),
         FrameTargetUse.ShaderRead => (BarrierSync.AllShading, BarrierAccess.ShaderResource),
         FrameTargetUse.CopySource => (BarrierSync.Copy, BarrierAccess.CopySource),
+        FrameTargetUse.CopyTarget => (BarrierSync.Copy, BarrierAccess.CopyDestination),
         // Presenting is not work of a command list, so nothing has to wait for it.
         FrameTargetUse.Present => (BarrierSync.None, BarrierAccess.NoAccess),
         _ => throw new ArgumentOutOfRangeException(nameof(use))

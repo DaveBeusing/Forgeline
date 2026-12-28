@@ -6,6 +6,26 @@ $repository = Split-Path -Parent $PSScriptRoot
 $fixtureRoot = Join-Path $repository "artifacts/developer-demo-contracts/$([Guid]::NewGuid().ToString('N'))"
 New-Item -ItemType Directory -Path $fixtureRoot -Force | Out-Null
 $passed = 0
+function Invoke-DemoSmokeProcess {
+    param([string]$Executable, [string[]]$Arguments, [ValidateRange(1,600)][int]$TimeoutSeconds = 120)
+    $start = [Diagnostics.ProcessStartInfo]::new($Executable)
+    $start.UseShellExecute = $false
+    $start.CreateNoWindow = $true
+    $start.WorkingDirectory = (Get-Location).Path
+    foreach ($argument in $Arguments) { $start.ArgumentList.Add($argument) }
+    $process = [Diagnostics.Process]::new()
+    $process.StartInfo = $start
+    try {
+        if (-not $process.Start()) { throw 'Extracted Developer demo smoke did not start.' }
+        if (-not $process.WaitForExit($TimeoutSeconds * 1000)) {
+            $process.Kill($true)
+            if (-not $process.WaitForExit(5000)) { throw 'Extracted Developer demo smoke timed out; termination did not complete.' }
+            throw 'Extracted Developer demo smoke timed out.'
+        }
+        if ($process.ExitCode -ne 0) { throw "Extracted Developer demo smoke failed ($($process.ExitCode))." }
+    }
+    finally { $process.Dispose() }
+}
 function Assert-Rejected {
     param([scriptblock]$Action, [string]$Expected)
     $failure = $null
@@ -30,6 +50,16 @@ public sealed class $type { }
     }
     return $root
 }
+
+# Fresh children prove completion, failure and timeout without an ambient LASTEXITCODE.
+$hostExecutable = (Get-Process -Id $PID).Path
+$completion = Join-Path $fixtureRoot 'completed.txt'
+$escapedCompletion = $completion.Replace("'", "''")
+Invoke-DemoSmokeProcess $hostExecutable @('-NoProfile', '-Command', "Start-Sleep -Milliseconds 150; Set-Content -LiteralPath '$escapedCompletion' -Value complete; exit 0")
+if (-not (Test-Path -LiteralPath $completion)) { throw 'Smoke completion was observed before the process finished.' }
+$passed++
+Assert-Rejected { Invoke-DemoSmokeProcess $hostExecutable @('-NoProfile', '-Command', 'exit 7') } 'smoke failed (7)'
+Assert-Rejected { Invoke-DemoSmokeProcess $hostExecutable @('-NoProfile', '-Command', 'Start-Sleep -Seconds 30') -TimeoutSeconds 1 } 'smoke timed out'
 
 foreach ($name in @('Publish-PreAlpha.ps1', 'Publish-DeveloperDemo.ps1', 'Invoke-PreAlphaPackage.ps1', 'Assert-DeveloperBuild.ps1', 'Assert-PackageOutputPath.ps1')) {
     $tokens = $null; $errors = $null
@@ -123,8 +153,7 @@ if ($PackageArchive) {
         $env:FORGELINE_RUNTIME_ASSETS = Join-Path $extracted 'assets/runtime'
         Push-Location $extracted
         try {
-            & (Join-Path $extracted 'ForgeLine.Client.exe') --smoke-test
-            if ($LASTEXITCODE -ne 0) { throw "Extracted Developer demo smoke failed ($LASTEXITCODE)." }
+            Invoke-DemoSmokeProcess -Executable (Join-Path $extracted 'ForgeLine.Client.exe') -Arguments @('--smoke-test')
         }
         finally { Pop-Location }
     }

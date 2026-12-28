@@ -198,7 +198,7 @@ public sealed class ParticleEffectSubmissionTests
         submission.Prepare(World([source]), camera, 1280, 720, .1, false);
         // At the start only the layers without a delay are visible.
         var layers = ParticleEffectDefinitions.All[(int)VfxEffectKind.ExplosionBuilding].Layers.Where(x => x.DelaySeconds == 0).ToArray();
-        Assert.Equal(layers.Sum(x => x.Descriptor.Count), submission.Particles.Length);
+        Assert.Equal(layers.Sum(x => x.StaggerSeconds > 0 ? 1 : x.Descriptor.Count), submission.Particles.Length);
         var expected = new List<(Vector4 Velocity, Vector4 Color, float Visual, float Phase)>();
         foreach (var layer in layers)
         for (int i = 0; i < layer.Descriptor.Count; i++)
@@ -210,7 +210,14 @@ public sealed class ParticleEffectSubmissionTests
             float angle = (seed & 65535) / 65535f * MathF.Tau;
             float spread = .3f + ((seed >> 16) & 255) / 255f * .7f;
             Vector3 velocity = layer.InitialVelocity(angle, spread, Quaternion.Identity);
-            expected.Add((new(velocity, layer.Descriptor.LifetimeSeconds), layer.Tint, (float)layer.Descriptor.Visual, angle));
+            float visual = (float)layer.Descriptor.Visual;
+            if (layer.Clip is { } clip)
+            {
+                if (clip.Lies) velocity = Vector3.UnitY;
+                visual = clip.KindOf((123 + 1 + i) % clip.Variants);
+                angle = (angle / MathF.Tau * 2 - 1) * clip.Turn + ((seed >> 24 & 1) == 0 ? 0 : ParticlePicture.Mirrored);
+            }
+            expected.Add((new(velocity, layer.Descriptor.LifetimeSeconds), layer.Tint, visual, angle));
         }
         foreach (GraphicsParticle particle in submission.Particles)
             Assert.Contains((particle.VelocityLife, particle.Color, particle.Shape.Z, particle.Shape.W), expected);

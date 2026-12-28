@@ -20,8 +20,8 @@ public static class RenderBindingAbi
     public const int MeshStride = 48;
     public const int TerrainStride = 48;
     public const int InstanceFrameConstants = 35;
-    public const int TerrainFrameConstants = 51;
-    public const int TerrainTextureSlots = 13;
+    public const int TerrainFrameConstants = 34;
+    public const int TerrainChunkStride = 80;
     public const int ShadowTextureSlot = 15;
     public const int ShadowFrameConstantSlot = 1;
 }

@@ -7,5 +7,5 @@
   "textureMaxDimension": 512,
   "textureUsage": "orm",
   "type": "texture",
-  "source": "blender/rocky_scrub/rocky_scrub_production_orm.png"
+  "source": "ground/rocky_scrub_orm.png"
 }

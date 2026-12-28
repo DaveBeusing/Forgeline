@@ -72,6 +72,12 @@ public sealed partial class SimpleInstanceRenderer
         return 0;
     }
 
+    private void SelectAgain()
+    {
+        for (int view = 0; view < _viewCount; view++) _views[view].Counts = default;
+        Select(_selectionInput);
+    }
+
     private void InvalidateSelection()
     {
         _selectionPrepared = false; _selectionInput = default;
@@ -116,10 +122,19 @@ public sealed partial class SimpleInstanceRenderer
 
         int mainViews = 0;
         for (int view = 0; view < _viewCount; view++) if (_views[view].IsMain) mainViews |= 1 << view;
+        _selectionFrame = new()
+        {
+            CameraPosition = camera.Position,
+            SceneryShare = DecorationSource?.DetailShare(camera) ?? RtsOverviewDetail.SceneryShare(camera),
+            UnitScale = RtsOverviewDetail.UnitScale(camera),
+            MainViews = mainViews
+        };
+        _cardSelects = false;
         if (_clusterCulling)
         {
             _spatialVisibility.Update(world);
-            _spatialVisibility.Query(_viewFrusta.AsSpan(0, _viewCount), world.InstanceCount);
+            _cardSelects = CardMaySelect(world) && PrepareCardSelection(input);
+            if (!_cardSelects) _spatialVisibility.Query(_viewFrusta.AsSpan(0, _viewCount), world.InstanceCount);
             for (int view = 0; view < _viewCount; view++)
             {
                 _views[view].Counts.ClusterTests = _spatialVisibility.GroupCount;
@@ -130,26 +145,22 @@ public sealed partial class SimpleInstanceRenderer
         _snapshotIndexBytes = world.IndexRetainedBytes + _spatialVisibility.RetainedBytes;
         _preparedRoots.Begin(world, input.Alpha, input.PresentationSeconds);
 
-        _selectionFrame = new()
-        {
-            CameraPosition = camera.Position,
-            SceneryShare = DecorationSource?.DetailShare(camera) ?? RtsOverviewDetail.SceneryShare(camera),
-            UnitScale = RtsOverviewDetail.UnitScale(camera),
-            MainViews = mainViews
-        };
         SplitIntoBlocks(world.InstanceCount);
         _parallel = _workers is { Size: > 1 } && _candidateRoots >= MinimumParallelRoots;
         RunBlocks();
         JoinBlocks();
+        ReportDetail(input);
         double milliseconds = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
         _selectionMilliseconds += milliseconds;
         if (_decorationPass) DecorationCullingMilliseconds = milliseconds;
     }
 
-    /// <summary>Reject subtexel casters and roots fully covered by an earlier shadow view.</summary>
+    /// <summary>False if the shadow would be smaller than the texels of this view, or if an earlier view already shows all of it.</summary>
     private bool CastsInto(int view, in AxisAlignedBounds bounds)
     {
         if ((bounds.Maximum - bounds.Minimum).LengthSquared() < _views[view].SmallestCaster * _views[view].SmallestCaster) return false;
+        // What is kept does not depend on the other views. They move at different times.
+        if (_decorationPass && _keepsShadows && view > 0 && !_views[view - 1].IsMain) return true;
         for (int earlier = 0; earlier < view; earlier++)
             if (!_views[earlier].IsMain && DirectionalShadowProjection.Covers(_views[earlier].ViewProjection, bounds)) return false;
         return true;
@@ -186,10 +197,7 @@ public sealed partial class SimpleInstanceRenderer
             foreach (SelectionBlock block in CollectionsMarshal.AsSpan(_pendingBlocks))
             {
                 if (!block.Incomplete) continue;
-                foreach (MissingEntry missing in CollectionsMarshal.AsSpan(block.Missing))
-                    if (missing.Mesh is { } mesh) FindMesh(mesh);
-                    else if (missing.Material is { } material) FindMaterial(material);
-                    else FindResource(missing.Resource);
+                FindMissing(block);
                 _pendingBlocks[incomplete++] = block;
             }
             _pendingBlocks.RemoveRange(incomplete, _pendingBlocks.Count - incomplete);
@@ -208,6 +216,14 @@ public sealed partial class SimpleInstanceRenderer
             }
             requests += block.EffectRequests; fallbacks += block.FallbackEffects;
         }
+    }
+
+    private void FindMissing(SelectionBlock block)
+    {
+        foreach (MissingEntry missing in CollectionsMarshal.AsSpan(block.Missing))
+            if (missing.Mesh is { } mesh) FindMesh(mesh);
+            else if (missing.Material is { } material) FindMaterial(material);
+            else FindResource(missing.Resource);
     }
 
     private void RunPending()
@@ -234,6 +250,12 @@ public sealed partial class SimpleInstanceRenderer
         }
     }
 
+    private int SelectDecorationLod(in RenderInstance instance, float diameter, int previousLod)
+    {
+        if (!instance.Decoration.IsSettlement) return ScreenSpaceLod.Select(diameter, previousLod, 65, 18, _lodDiameterScale) > 0 ? 1 : 0;
+        float meters = instance.Transform.Scale.Length();
+        return ScreenSpaceLod.Select(diameter, previousLod, meters * 5, meters * 1.6f, _lodDiameterScale);
+    }
     private sealed class SelectionWork(SimpleInstanceRenderer owner) : IBlockWork
     {
         public void Run(int block, int worker)
@@ -394,13 +416,16 @@ public sealed partial class SimpleInstanceRenderer
         internal Vector3 TurretPivot;
         internal int RetainedLod;
         internal bool Building;
+        internal bool Forest;
+        internal int ForestLevel, FadeMesh, ShadowMesh;
+        internal float FadeShare;
     }
 
     private struct PartSource
     {
         internal int Root, Material;
         internal byte Views;
-        internal bool Foreground, Decal, Moves;
+        internal bool Foreground, Decal, Moves, FreePlace;
         internal float Light, Motion, SkinDetail, Diameter;
         internal Vector4 Color;
     }

@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.hall_saw_lod2",
+  "type": "mesh",
+  "source": "hall_saw_lod2.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

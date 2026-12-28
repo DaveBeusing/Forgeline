@@ -45,6 +45,10 @@ internal sealed class RenderAssetSession : IDisposable
         catch { _resources.Dispose(); throw; }
     }
     internal AssetResidencyProgress Residency => _resources.Residency;
+    internal AssetStreamer? Streamer => _resources.Streamer;
+    internal long MeshGeneration => _resources.MeshGeneration;
+    internal void AdvanceStreaming(bool complete) => _resources.AdvanceStreaming(complete);
+    internal void SettleStreaming(TimeSpan limit) => _resources.SettleStreaming(limit);
     internal bool MetricsEnabled { get; set; }
     internal bool IsPrepared => _phase == Phase.Prepared;
     internal bool FrameActive => _phase != Phase.Idle;

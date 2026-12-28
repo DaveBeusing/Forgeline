@@ -4,6 +4,8 @@ from pathlib import Path
 from ValidateOwnership import validate_manifest, validate_diff, ValidationError
 ROOT=Path(__file__).resolve().parents[3]
 MANIFEST=ROOT/'docs/rendering/parallelization/ParallelRenderOwnership.json'
+# The interface in force. A change here is a coordinated revision and belongs into Contracts.md.
+INTERFACE=ROOT/'docs/rendering/parallelization/MaterialInterface.json'
 
 
 FACTORIES=(('SimpleInstanceRenderer','InstanceMaterialPipeline'),('TerrainRenderer','TerrainMaterialPipeline'))
@@ -39,7 +41,7 @@ def closing_brace(text,start):
     raise ValueError('Unterminated shader function')
 
 SHADER_FILES={
-    'InstanceMaterialPipeline':('Instance.vs.hlsl','Instance.ps.hlsl','InstanceMaterial.vs.hlsl','InstanceMaterial.ps.hlsl'),
+    'InstanceMaterialPipeline':('Instance.vs.hlsl','Instance.ps.hlsl','InstanceMaterial.vs.hlsl','InstanceMaterial.ps.hlsl','MaterialTable.hlsli'),
     'TerrainMaterialPipeline':('Terrain.vs.hlsl','Terrain.ps.hlsl')}
 SCENE_FORMAT='graphics.SceneOutput.Enabled ? GraphicsFrameTargetFormat.Rgba16Float : GraphicsFrameTargetFormat.Rgba8Unorm'
 
@@ -47,20 +49,13 @@ def current_shaders(factory):
     folder=ROOT/'src/ForgeLine.Presentation/Shaders'
     return [(folder/name).read_text(encoding='utf-8') for name in SHADER_FILES[factory]]
 
-def embedded_shaders(source):
-    # The baseline keeps its shaders inside the C# file. The closing quotes set the indentation.
-    result=[]
-    for match in re.finditer(r'"""\n(.*?)\n([ ]*)"""',source,re.S):
-        result.append('\n'.join(line.removeprefix(match[2]) for line in match[1].split('\n')))
-    return result
-
 def shader_interface(text):
     text=re.sub(r'(?m)^#include .*\n','',text)
     return re.sub(r'\n{2,}','\n\n',factory_interface_source('"""'+text+'"""').strip('"').strip())
 
 def factory_configuration(text):
     # Constant counts and the complete description of each pipeline.
-    return (re.findall(r'(?m)^    private const int .*$',text),
+    return (re.findall(r'(?m)^    (?:private|internal) const int .*$',text),
         re.findall(r'(?ms)^        return graphics\.CreateGraphicsPipeline\(.*?^            \}\);$',text))
 
 def factory_interface_source(text):
@@ -114,27 +109,26 @@ class OwnershipTests(unittest.TestCase):
         self.assertEqual({x['method']:x['sha256'] for x in expected},actual)
 
     def test_current_factory_configuration_and_shader_interfaces_remain_frozen(self):
-        sources=certified_sources(self.manifest['integratedFoundationSha'])
+        accepted=json.loads(INTERFACE.read_text(encoding='utf-8'))
         shared=(ROOT/'src/ForgeLine.Presentation/PresentationShaders.cs').read_text(encoding='utf-8-sig')
         self.assertIn(SCENE_FORMAT,shared)
+        self.assertEqual({name for names in SHADER_FILES.values() for name in names},set(accepted['shaders']))
         for _,target in FACTORIES:
             current=(ROOT/f'src/ForgeLine.Presentation/{target}.cs').read_text(encoding='utf-8-sig')
             current=current.replace('PresentationShaders.SceneFormat(graphics)',SCENE_FORMAT)
-            baseline=embedded_shaders(sources[target])
-            self.assertEqual(len(SHADER_FILES[target]),len(baseline))
-            for name,old,new in zip(SHADER_FILES[target],baseline,current_shaders(target)):
+            for name,new in zip(SHADER_FILES[target],current_shaders(target)):
                 with self.subTest(shader=name):
-                    self.assertIn(f'"{name}"',current)
-                    self.assertEqual(shader_interface(old),shader_interface(new))
+                    if name.endswith('.hlsl'):self.assertIn(f'"{name}"',current)
+                    self.assertEqual(accepted['shaders'][name],shader_interface(new).split('\n'))
             with self.subTest(factory=target):
                 constants,descriptions=factory_configuration(current)
                 self.assertTrue(constants and descriptions)
-                self.assertEqual(factory_configuration(sources[target]),(constants,descriptions))
+                self.assertEqual(accepted['factories'][target],{'constants':constants,'descriptions':[x.split('\n') for x in descriptions]})
 
     def test_changes_in_the_shader_files_are_rejected(self):
         for target,index,old,new in (('InstanceMaterialPipeline',0,'register(b0)','register(b2)'),
-            ('InstanceMaterialPipeline',3,'register(t1)','register(t7)'),('InstanceMaterialPipeline',2,'float3 CameraPosition;','float4 CameraPosition;'),
-            ('InstanceMaterialPipeline',2,'INSTANCEWORLD0','INSTANCEWORLD4'),('TerrainMaterialPipeline',1,'register(t12)','register(t13)')):
+            ('InstanceMaterialPipeline',4,'register(t0, space1)','register(t0, space3)'),('InstanceMaterialPipeline',4,'float2 UvScale;','float4 UvScale;'),('InstanceMaterialPipeline',2,'float3 CameraPosition;','float4 CameraPosition;'),
+            ('InstanceMaterialPipeline',2,'INSTANCEWORLD0','INSTANCEWORLD4'),('TerrainMaterialPipeline',0,'uint4 LayerMaterials : CHUNK1;','uint4 LayerMaterials : CHUNK2;')):
             with self.subTest(shader=SHADER_FILES[target][index],mutation=old):
                 source=current_shaders(target)[index]
                 self.assertIn(old,source)

@@ -4,6 +4,8 @@ using ForgeLine.Assets;
 using ForgeLine.Core;
 using ForgeLine.Game;
 using ForgeLine.Presentation.RenderSubmission;
+using ForgeLine.Presentation.WorldSelection;
+using ForgeLine.Presentation.WorldTables;
 using ForgeLine.World;
 
 namespace ForgeLine.Presentation;
@@ -14,6 +16,7 @@ public sealed partial class SimpleInstanceRenderer
     private sealed class SelectionScratch
     {
         internal readonly Matrix4x4[] PartTransforms = new Matrix4x4[MechanicalMeshValidation.MaximumParts];
+        internal readonly Matrix4x4[] PartPlaces = new Matrix4x4[MechanicalMeshValidation.MaximumParts];
         // The catalogs hand out the same string objects again and again. Comparing references first saves hashing a long
         // name for every object. The limit covers names that are built anew each time.
         private readonly Dictionary<string, int> _meshes = new(ReferenceEqualityComparer.Instance), _materials = new(ReferenceEqualityComparer.Instance);
@@ -43,22 +46,33 @@ public sealed partial class SimpleInstanceRenderer
     {
         internal PartGroupKey Key;
         internal int Mesh, Group;
+        /// <summary>The largest object with this group on the screen, in pixels.</summary>
+        internal float Largest;
     }
 
     /// <summary>
     /// Selects a fixed range of objects and keeps the result for itself. The result depends only on the range, never on
     /// the worker or on other blocks, so joining the blocks in their order gives the same lists with any number of workers.
     /// </summary>
-    private sealed class SelectionBlock(SimpleInstanceRenderer owner)
+    private sealed partial class SelectionBlock(SimpleInstanceRenderer owner)
     {
+        private SimpleInstanceRenderer Owner => owner;
         /// <summary>One page of prepared roots, so that no two blocks touch the same page.</summary>
         internal const int Roots = SubmissionFrameCache.PageSize;
         internal int Page;
         internal readonly PooledSubmissionList<SelectedPart> Parts = new();
         internal readonly PooledSubmissionList<InstanceRenderData> Data = new();
-        internal readonly List<MovingPart> Moving = [];
+        /// <summary>The same parts as the tables in graphics memory keep them.</summary>
+        internal readonly PooledSubmissionList<PartRecord> Records = new();
+        /// <summary>Numbers of the parts in those tables.</summary>
+        internal readonly PooledSubmissionList<int> Places = new();
+        internal readonly List<int> ChangedPlaces = [];
+        /// <summary>Objects with parts. The parts of an object stand together.</summary>
+        internal readonly List<(int Root, int Parts)> Objects = [];
         internal readonly List<BlockGroup> Groups = [];
         internal readonly List<SelectedLod> Lods = [];
+        /// <summary>Instances that the graphics card has to leave out in this picture.</summary>
+        internal readonly List<(int Instance, int Level)> Claimed = [];
         internal readonly List<MissingEntry> Missing = [];
         /// <summary>Parts that the render thread looks at itself: units and effects for highlights, and posed soldiers.</summary>
         internal readonly List<int> Special = [];
@@ -73,9 +87,13 @@ public sealed partial class SimpleInstanceRenderer
         internal bool Incomplete;
         private readonly Dictionary<PartGroupKey, int> _groupLookup = [];
         private SelectionScratch _scratch = null!;
-        private bool _unresolved;
-        private (EntityId Entity, uint Identity, int First) _partEntity;
+        /// <summary>Parts that can move by themselves, for the motion of the picture.</summary>
+        internal readonly List<MovingPart> Moving = [];
+        // How the plant whose parts are being added stood in the last picture.
         private Matrix4x4? _partSway;
+        private bool _unresolved;
+        // Level of the look that is being described for the graphics card, or -1.
+        private int _describedLevel = -1;
 
         internal int RangeIndex(int group, int view, bool foreground) => (group * owner._viewCount + view) * 2 + (foreground ? 1 : 0);
 
@@ -103,12 +121,12 @@ public sealed partial class SimpleInstanceRenderer
 
         internal void Clear()
         {
-            Parts.Clear(); Data.Clear(); Moving.Clear(); Groups.Clear(); Lods.Clear(); Missing.Clear(); Special.Clear(); _groupLookup.Clear();
+            Parts.Clear(); Data.Clear(); Records.Clear(); Places.Clear(); ChangedPlaces.Clear(); Objects.Clear(); Groups.Clear(); Claimed.Clear(); Lods.Clear(); Missing.Clear(); Special.Clear(); Moving.Clear(); _groupLookup.Clear();
             Array.Clear(Counts);
             Incomplete = _unresolved = false;
         }
 
-        internal void Release() { Clear(); Parts.Release(); Data.Release(); Moving.TrimExcess(); }
+        internal void Release() { Clear(); Parts.Release(); Data.Release(); Records.Release(); Places.Release(); Moving.TrimExcess(); }
 
         private void Visit(in SelectionInput input, int index, int views)
         {
@@ -118,7 +136,15 @@ public sealed partial class SimpleInstanceRenderer
 
         private void SelectRoot(in SelectionInput input, int index, int views)
         {
+            int firstPart = Parts.Count;
+            SelectPieces(input, index, views);
+            if (Parts.Count > firstPart) Objects.Add((index, Parts.Count - firstPart));
+        }
+
+        private void SelectPieces(in SelectionInput input, int index, int views)
+        {
             ref readonly PreparedRoot root = ref owner._preparedRoots.Get(input.World, index, ref Interpolations, ref Hits);
+            if (owner._cardSelects && !ClaimFromCard(input, root.Instance, index)) return;
             int visible = 0, batched = 0;
             if (owner._runtimeAssets is null || root.Instance.ResourceField is not { } field)
             {
@@ -141,6 +167,33 @@ public sealed partial class SimpleInstanceRenderer
                     index, views, true, ref visible, ref batched);
             }
         }
+
+        /// <summary>True if the processor draws this object. The graphics card then has to leave it out.</summary>
+        private bool ClaimFromCard(in SelectionInput input, in RenderInstance instance, int index)
+        {
+            ObjectSelection objects = owner._cardObjects!;
+            ObjectKind kind = objects.KindOf(owner._tables.SlotOf(index));
+            if (kind != ObjectKind.Near) return kind == ObjectKind.Processor;
+            if (!objects.IsNear(instance, DiameterOf(input, instance))) return false;
+            Claimed.Add((index, 0));
+            return true;
+        }
+
+        /// <summary>Adds the parts that a detail level of this object shows when nothing about it moves.</summary>
+        internal bool Describe(in RenderInstance instance, SelectionScratch scratch, int level, float diameter)
+        {
+            scratch.Begin(owner.Selections);
+            _scratch = scratch;
+            Clear();
+            _describedLevel = level;
+            int batched = 0;
+            bool drawn = Assemble(owner._selectionInput, instance, instance.Transform.ToMatrix(), 0, 1, 1, false, diameter, 1, null, 0, ref batched);
+            _describedLevel = -1;
+            return drawn;
+        }
+
+        private static float DiameterOf(in SelectionInput input, in RenderInstance instance) => ScreenSpaceLod.ProjectedDiameter(
+            instance.Transform.Position, PresentationBounds.ResolveLocalHalfExtents(instance).Length(), input.Matrices, input.Height);
 
         private void SelectInstance(in SelectionInput input, in RenderInstance instance, in AxisAlignedBounds bounds, in Matrix4x4 baseTransform,
             int rootIndex, int views, bool fieldPiece, ref int rootVisible, ref int rootBatched)
@@ -180,70 +233,91 @@ public sealed partial class SimpleInstanceRenderer
             int firstViews = views & ~rootVisible;
             rootVisible |= views;
 
-            float diameter = ScreenSpaceLod.ProjectedDiameter(instance.Transform.Position,
-                PresentationBounds.ResolveLocalHalfExtents(instance).Length(), input.Matrices, input.Height);
+            float diameter = DiameterOf(input, instance);
             var lodKey = (instance.Entity, instance.DebugIdentity);
             bool lodIdentity = instance.Entity.IsValid || instance.DebugIdentity != 0;
             int previousLod = lodIdentity && owner._activeLodHistory!.Current.TryGetValue(lodKey, out int retained) ? retained : 0;
+            Assemble(input, instance, baseTransform, rootIndex, views, firstViews, fieldPiece, diameter, sceneryScale, lodIdentity ? lodKey : null, previousLod, ref rootBatched);
+        }
+
+        /// <summary>Chooses the meshes for a size on the screen and adds the parts of the object.</summary>
+        private bool Assemble(in SelectionInput input, in RenderInstance instance, in Matrix4x4 baseTransform, int rootIndex, int views, int firstViews,
+            bool fieldPiece, float diameter, float sceneryScale, (EntityId Entity, uint Identity)? lodKey, int previousLod, ref int rootBatched)
+        {
+            ref readonly SelectionFrame frame = ref owner._selectionFrame;
+            bool effect = instance.VfxFeature.IsSpecified, decal = instance.DecalFeature.IsSpecified, unit = instance.UnitFeature.IsSpecified;
             SelectedLook look = default;
-            look.Mesh = look.Material = look.Attachment = look.Turret = -1;
+            look.Mesh = look.Material = look.Attachment = look.Turret = look.FadeMesh = look.ShadowMesh = -1;
             look.RetainedLod = -1;
             bool drawn = ResolveLook(input, instance, diameter, previousLod, views, firstViews, ref look);
             // Level 0 is also the answer for an object that is not listed.
-            if (look.RetainedLod > 0 && lodIdentity && (views & frame.MainViews) != 0) Lods.Add(new(lodKey, look.RetainedLod));
-            if (_unresolved) { Incomplete = true; _unresolved = false; return; }
-            if (!drawn) return;
+            if (look.RetainedLod > 0 && lodKey is { } key && (views & frame.MainViews) != 0)
+            {
+                Lods.Add(new(key, look.RetainedLod));
+                // The graphics card goes on from the same level when it takes the object back.
+                if (Claimed.Count > 0 && Claimed[^1].Instance == rootIndex) Claimed[^1] = (rootIndex, look.RetainedLod);
+            }
+            if (_unresolved) { Incomplete = true; _unresolved = false; return false; }
+            if (!drawn) return false;
 
             bool textured = look.Material >= 0 && (look.Mesh < 0 || owner.MeshOf(look.Mesh).SupportsTexturedMaterial);
             if (decal && (look.Mesh < 0 || !textured || owner.MaterialOf(look.Material).UsesDevelopmentFallback || !float.IsFinite(instance.DecalFeature.Opacity)))
             {
                 for (int view = 0; view < owner._viewCount; view++) if ((views & 1 << view) != 0) Counts[view].SkippedDecals++;
-                return;
+                return false;
             }
 
             Vector4 color = ResolveColor(instance, look.Material >= 0 ? owner.MaterialOf(look.Material).BaseColorFactor : null);
             if (decal) color.W *= Math.Clamp(instance.DecalFeature.Opacity, 0, .65f);
             Matrix4x4 transform = baseTransform;
-            bool moves = owner._motionPipeline is not null && (views & frame.MainViews) != 0 && !decal && instance.Entity.IsValid &&
+            // Effects and the pieces of a deposit have places of their own, all others sit on their object.
+            bool free = fieldPiece || effect;
+            Matrix4x4 place = free ? baseTransform : Matrix4x4.Identity;
+            bool motionDrawn = owner._motionPipeline is not null && (views & frame.MainViews) != 0;
+            bool moves = motionDrawn && !decal && instance.Entity.IsValid &&
                 (unit || effect || instance.BuildingFeature.IsSpecified || instance.MechanicalPose.IsSpecified);
             Matrix4x4? swayed = null;
             if (input.PresentationSeconds is { } seconds && VegetationVisualMotion.Applies(instance))
             {
+                // Remember every shown wind part, including its first and paused pictures, for retained GPU motion.
+                moves |= motionDrawn;
                 transform = VegetationVisualMotion.Transform(instance, diameter, seconds);
-                if (owner._motionPipeline is not null && (views & frame.MainViews) != 0 && owner._motionSeconds is { } earlier)
+                if (motionDrawn && owner._motionSeconds is { } earlier)
                     swayed = VegetationVisualMotion.Transform(instance, diameter, earlier);
                 if (diameter > 18)
                     for (int view = 0; view < owner._viewCount; view++) if ((views & 1 << view) != 0) Counts[view].AnimatedVegetation++;
             }
             if (instance.Decoration.IsCrop)
             {
-                Matrix4x4 crop = Matrix4x4.CreateScale(1,
-                    owner.DecorationSettings.GroundCover.CropHeight(Vector3.Distance(instance.Transform.Position, frame.CameraPosition)), 1);
-                transform = crop * transform;
-                if (swayed is { } plant) swayed = crop * plant;
+                Matrix4x4 height = Matrix4x4.CreateScale(1, owner.DecorationSettings.GroundCover.CropHeight(Vector3.Distance(instance.Transform.Position, frame.CameraPosition)), 1);
+                transform = height * transform; place = height * place;
+                if (swayed is { } plant) swayed = height * plant;
             }
             if (sceneryScale < 1)
             {
-                transform = Matrix4x4.CreateScale(sceneryScale) * transform;
+                transform = Matrix4x4.CreateScale(sceneryScale) * transform; place = Matrix4x4.CreateScale(sceneryScale) * place;
                 swayed = swayed is { } plant ? Matrix4x4.CreateScale(sceneryScale) * plant : null;
             }
             if (instance.Decoration.IsSpecified)
             {
                 Matrix4x4 normalization = owner.DecorationNormalization(instance.Decoration, look.Mesh >= 0 ? owner._passMeshEntries[look.Mesh].Id : default);
-                transform = normalization * transform;
+                transform = normalization * transform; place = normalization * place;
                 if (swayed is { } plant) swayed = normalization * plant;
                 color *= new Vector4(instance.Decoration.Tint, instance.Decoration.Tint, instance.Decoration.Tint, 1);
             }
             bool infrastructure = instance.InfrastructureFeature.IsSpecified;
-            if (infrastructure) transform = InfrastructurePresentationCatalog.AdjustWorldTransform(instance.InfrastructureFeature, transform);
+            if (infrastructure)
+            {
+                Matrix4x4 lift = InfrastructurePresentationCatalog.Lift(instance.InfrastructureFeature);
+                transform = lift * transform; place = lift * place;
+            }
 
             float motion = MechanicalDetailWeight(diameter, look.Building ? 150 : 90, owner._lodDiameterScale);
-            _partEntity = (instance.Entity, instance.DebugIdentity, Moving.Count);
             _partSway = swayed;
             var part = new PartSource
             {
                 Moves = moves || swayed.HasValue && swayed.Value != transform,
-                Root = rootIndex, Views = (byte)views, Foreground = unit || effect,
+                Root = rootIndex, FreePlace = free, Views = (byte)views, Foreground = unit || effect,
                 Decal = textured && (decal || instance.WorldFeature.Kind == WorldPresentationKind.Decal),
                 Material = textured ? look.Material : -1, Color = color, Motion = motion, Diameter = diameter,
                 Light = unit && !instance.UnitFeature.IsWreck ? owner._lighting.UnitLight :
@@ -251,17 +325,22 @@ public sealed partial class SimpleInstanceRenderer
                 SkinDetail = instance.MechanicalPose.Infantry.IsSpecified
                     ? MechanicalDetailWeight(diameter, SkinPresentationBounds.DetailThreshold(instance), owner._lodDiameterScale) : -1
             };
-            AddParts(instance, transform, look.Mesh, part);
+            if (look.Forest) AddForest(transform, place, look, part, frame.MainViews);
+            else AddParts(instance, transform, place, look.Mesh, part);
             if (look.Turret >= 0)
-                AddParts(instance, CreateArticulatedTransform(transform, look.TurretPivot, instance.UnitFeature.AimYawRadians * motion), look.Turret, part);
+            {
+                Matrix4x4 hinge = CreateHinge(transform, look.TurretPivot, instance.UnitFeature.AimYawRadians * motion);
+                AddParts(instance, hinge * transform, hinge * place, look.Turret, part);
+            }
             if (look.Attachment >= 0)
             {
-                if (look.Building) AddPart(transform, look.Attachment, -1, part with { Foreground = false, Decal = false, SkinDetail = -1 });
-                else AddParts(instance, transform, look.Attachment, part);
+                if (look.Building) AddPart(transform, place, look.Attachment, -1, part with { Foreground = false, Decal = false, SkinDetail = -1 });
+                else AddParts(instance, transform, place, look.Attachment, part);
             }
             for (int view = 0; view < owner._viewCount; view++)
                 if ((views & ~rootBatched & 1 << view) != 0) Counts[view].BatchedRoots++;
             rootBatched |= views;
+            return true;
         }
 
         /// <summary>Chooses detail level, meshes and material. Returns false if the object has no picture at this moment.</summary>
@@ -324,7 +403,8 @@ public sealed partial class SimpleInstanceRenderer
             {
                 material = "material.infrastructure.directorate.conveyor";
                 float distance = Vector3.Distance(owner._selectionFrame.CameraPosition, instance.Transform.Position);
-                if (owner._runtimeAssets is not null) look.Mesh = FindMesh(owner.ConveyorMesh(instance.ConveyorFeature, distance > 420 ? 2 : distance > 140 ? 1 : 0));
+                int lod = _describedLevel >= 0 ? _describedLevel : distance > FarConveyor ? 2 : distance > NearConveyor ? 1 : 0;
+                if (owner._runtimeAssets is not null) look.Mesh = FindMesh(owner.ConveyorMesh(instance.ConveyorFeature, lod));
                 CountLod(views, 0);
             }
             else if (instance.InfrastructureFeature.IsSpecified)
@@ -344,14 +424,18 @@ public sealed partial class SimpleInstanceRenderer
                 look.RetainedLod = requested == WorldAssetLod.Reduced ? 1 : 0;
                 CountLod(firstViews, actual == WorldAssetLod.Reduced ? 1 : 0);
             }
+            else if (instance.Decoration.IsSpecified && owner._runtimeAssets is not null && ForestCatalog.Find(instance.Decoration.MeshAssetId) is not null)
+            {
+                return ResolveForest(instance.Decoration, diameter, views, ref look);
+            }
             else if (instance.Decoration.IsSpecified)
             {
-                WorldAssetLod lod = SelectWorldLod(diameter, previousLod);
-                look.Mesh = FindMesh(owner.DecorationMesh(instance.Decoration, lod == WorldAssetLod.Reduced));
+                int lod = owner.SelectDecorationLod(instance, diameter, previousLod);
+                look.Mesh = FindMesh(owner.DecorationMesh(instance.Decoration, lod));
                 if (_unresolved) return false;
                 if (owner._runtimeAssets is not null && look.Mesh < 0) look.Mesh = FindMesh(instance.Decoration.MeshAssetId!);
                 if (owner._runtimeAssets is not null && look.Mesh < 0) return false;
-                look.RetainedLod = lod == WorldAssetLod.Reduced ? 1 : 0;
+                look.RetainedLod = lod;
                 CountLod(views, look.RetainedLod);
                 material = look.Mesh >= 0 && owner.MeshOf(look.Mesh).HasMaterial ? null : WorldPresentationCatalog.Get(instance.WorldFeature.Visual).MaterialAssetId;
             }
@@ -391,36 +475,43 @@ public sealed partial class SimpleInstanceRenderer
                 if ((views & 1 << view) != 0) Counts[view].Resources = Counts[view].Resources.Plus(added);
         }
 
-        private void AddParts(in RenderInstance instance, in Matrix4x4 transform, int mesh, in PartSource source)
+        private void AddParts(in RenderInstance instance, in Matrix4x4 transform, in Matrix4x4 place, int mesh, in PartSource source)
         {
             MechanicalPartBinding[]? parts = mesh >= 0 && instance.MechanicalPose.IsSpecified && source.Motion > 0 ? owner.MeshOf(mesh).MechanicalParts : null;
-            if (parts is not { Length: > 0 }) { AddPart(transform, mesh, -1, source); return; }
-            AddMovingParts(instance, transform, mesh, parts, source);
+            if (parts is not { Length: > 0 }) { AddPart(transform, place, mesh, -1, source); return; }
+            AddMovingParts(instance, transform, place, mesh, parts, source);
         }
 
-        private void AddMovingParts(in RenderInstance instance, in Matrix4x4 transform, int mesh, MechanicalPartBinding[] parts, in PartSource source)
+        private void AddMovingParts(in RenderInstance instance, in Matrix4x4 transform, in Matrix4x4 place, int mesh, MechanicalPartBinding[] parts, in PartSource source)
         {
-            Matrix4x4[] transforms = _scratch.PartTransforms;
-            MechanicalTransforms.Compose(parts, instance, transform, transforms, source.Motion, owner.MeshOf(mesh).Clip);
+            Matrix4x4[] transforms = _scratch.PartTransforms, places = _scratch.PartPlaces;
+            MechanicalTransforms.Compose(parts, instance, transform, transforms, place, places, source.Motion, owner.MeshOf(mesh).Clip);
             for (int i = 0; i < parts.Length; i++)
-                AddPart(Matrix4x4.CreateTranslation(parts[i].GeometryOffset) * transforms[i], mesh,
-                    parts[i].GeometryPartIndex >= 0 ? parts[i].GeometryPartIndex : i, source);
+            {
+                Matrix4x4 offset = Matrix4x4.CreateTranslation(parts[i].GeometryOffset);
+                AddPart(offset * transforms[i], offset * places[i], mesh, parts[i].GeometryPartIndex >= 0 ? parts[i].GeometryPartIndex : i, source);
+            }
         }
 
-        private void AddPart(in Matrix4x4 transform, int mesh, int geometryPart, in PartSource source)
+        private void AddPart(in Matrix4x4 transform, in Matrix4x4 place, int mesh, int geometryPart, in PartSource source)
         {
             var key = new PartGroupKey(mesh >= 0 ? owner._passMeshEntries[mesh].Index : -1, source.Material, geometryPart, source.Decal);
             ref int group = ref CollectionsMarshal.GetValueRefOrAddDefault(_groupLookup, key, out bool known);
             if (!known) { group = Groups.Count; Groups.Add(new() { Key = key, Mesh = mesh, Group = -1 }); GrowRanges(); }
             bool skinned = source.SkinDetail >= 0 && mesh >= 0 && owner.MeshOf(mesh).Skin is not null;
+            if (mesh >= 0 && owner._streams)
+            {
+                ref float largest = ref CollectionsMarshal.AsSpan(Groups)[group].Largest;
+                largest = MathF.Max(largest, (source.Views & owner._selectionFrame.MainViews) != 0 ? source.Diameter : source.Diameter * UnseenShare);
+            }
             int position = Parts.Count;
             Parts.Add(new() { Root = source.Root, Group = group, Views = source.Views, Foreground = source.Foreground, Diameter = source.Diameter,
                 SkinDetail = skinned ? source.SkinDetail : -1, Moving = source.Moves ? Moving.Count : -1 });
             if (source.Moves)
-                Moving.Add(new(new(_partEntity.Entity, _partEntity.Identity, mesh >= 0 ? owner._passMeshEntries[mesh].Id : default, geometryPart,
-                    Moving.Count - _partEntity.First), _partSway.HasValue, _partSway ?? default));
-            Data.Add(CreateInstanceRenderData(transform, source.Color, source.Material >= 0,
-                source.Material >= 0 ? owner.MaterialOf(source.Material) : default, source.Light));
+                Moving.Add(new(mesh >= 0 ? owner._passMeshEntries[mesh].Id : default, geometryPart, _partSway.HasValue, _partSway ?? default));
+            int material = source.Material >= 0 ? owner.MaterialOf(source.Material).TableIndex : 0;
+            Data.Add(CreateInstanceRenderData(transform, source.Color, material, source.Light));
+            Records.Add(PartRecord.Create(place, source.Color, material, source.Light, onObject: !source.FreePlace));
             if (skinned || source.Foreground) Special.Add(position);
             if (skinned) return;
             bool foreground = source.Foreground && !source.Decal;

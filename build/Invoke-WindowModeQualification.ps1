@@ -149,10 +149,15 @@ function Invoke-ClientSmoke {
 
     & (Join-Path $PSScriptRoot 'Validate-VisualDrawBudgets.ps1') -Metrics $metrics
 
-    # Native production PBR maps allocate 22,004,272 bytes; the bounded scene
-    # allowance includes control/UI/effect textures and display-dependent masks.
-    if ($metrics.peakResidentTextureBytes -gt 67108864) {
-        throw "Peak resident texture bytes $($metrics.peakResidentTextureBytes) exceeded the 64 MiB production scene budget."
+    # Textures and meshes share the budget of the quality level. Control, UI and effect textures have 8 MiB more.
+    if ($null -eq $metrics.PSObject.Properties['assetStreaming'] -or $null -eq $metrics.assetStreaming -or $metrics.assetStreaming.budgetBytes -le 0) {
+        throw "No memory budget for textures and meshes was reported during '$ExpectedMode' qualification."
+    }
+    if ($metrics.assetStreaming.residentBytes -gt $metrics.assetStreaming.budgetBytes) {
+        throw "Textures and meshes use $($metrics.assetStreaming.residentBytes) bytes and exceeded their budget of $($metrics.assetStreaming.budgetBytes)."
+    }
+    if ($metrics.peakResidentTextureBytes -gt $metrics.assetStreaming.budgetBytes + 8388608) {
+        throw "Peak resident texture bytes $($metrics.peakResidentTextureBytes) exceeded the scene budget of $($metrics.assetStreaming.budgetBytes) bytes and 8 MiB."
     }
 
     if ($metrics.peakShaderResourceDescriptorsUsed -gt 512) {
@@ -187,8 +192,8 @@ function Invoke-ClientSmoke {
         }
     }
     if ($metrics.shaderResourceDescriptorsUsed -ne
-        ($metrics.loadedTextureCount + $sceneDescriptors + $shadowDescriptors + $atmosphereDescriptors)) {
-        throw "Current SRV descriptor usage does not match asset textures plus scene targets during '$ExpectedMode' qualification."
+        ($metrics.loadedTextureCount + $sceneDescriptors + $shadowDescriptors + $atmosphereDescriptors + $metrics.workDescriptorsUsed)) {
+        throw "Current SRV descriptor usage does not match asset textures, scene targets and compute views during '$ExpectedMode' qualification."
     }
 
     if ($metrics.gpuTimingAvailable -and
@@ -238,15 +243,16 @@ if (Test-Path -LiteralPath $assetQualificationReportPath) {
     }
     $gameplayTextureBytes = [long]$assetQualification.textureRuntimeBytes - $studioTextureBytes
 
-    if ($gameplayTextureBytes -gt 58720256) {
-        throw "Compiled gameplay texture footprint $gameplayTextureBytes bytes exceeded the 56 MiB production catalog budget."
+    # The lowest quality level can still hold every texture in full.
+    if ($gameplayTextureBytes -gt 268435456) {
+        throw "Compiled gameplay texture footprint $gameplayTextureBytes bytes exceeded the 256 MiB production catalog budget."
     }
 
     if ($studioTextureBytes -gt 3145728) {
         throw "Compiled startup studio texture footprint $studioTextureBytes bytes exceeded the 3 MiB intro budget."
     }
 
-    Write-Host "Qualified texture budgets: gameplay=$gameplayTextureBytes bytes (56 MiB max); startupStudio=$studioTextureBytes bytes (3 MiB max)."
+    Write-Host "Qualified texture budgets: gameplay=$gameplayTextureBytes bytes (256 MiB max); startupStudio=$studioTextureBytes bytes (3 MiB max)."
 }
 
 if (Test-Path $settingsRootPath) {

@@ -1,0 +1,15 @@
+{
+  "id": "mesh.world.settlement.yard_vegetable_bed",
+  "type": "mesh",
+  "source": "yard_vegetable_bed.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.yard_vegetable_bed_lod1",
+      "maxDistance": 160
+    }
+  ]
+}

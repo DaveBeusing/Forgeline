@@ -28,6 +28,9 @@ internal static class SubmissionGraphics
 
         public IGraphicsTexture CreateTexture(GraphicsTextureData texture) => new FakeGraphicsTexture(texture.Description);
 
+        public TestMaterials Materials { get; } = new();
+        public IGraphicsMaterial CreateMaterial(GraphicsMaterialDescription description) => Materials.Create(description);
+
         public IGraphicsBuffer CreateBuffer(
             GraphicsBufferDescription description)
         {

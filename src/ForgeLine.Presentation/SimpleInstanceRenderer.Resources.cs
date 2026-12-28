@@ -42,7 +42,7 @@ public sealed partial class SimpleInstanceRenderer
 
     public ResourceDepositRenderDiagnostics ResourceDiagnostics { get; private set; }
 
-    private static bool ValidResourceTransform(in RenderTransform transform) =>
+    internal static bool ValidResourceTransform(in RenderTransform transform) =>
         Finite(transform.Position) && Finite(transform.Scale) &&
         float.IsFinite(transform.Position.LengthSquared()) && float.IsFinite(transform.Scale.LengthSquared()) &&
         transform.Scale.X > 0 && transform.Scale.Y > 0 && transform.Scale.Z > 0 &&

@@ -62,7 +62,7 @@ void ApplyTerrainVariation(float2 p, float4 weights, uint slots, inout float3 co
 #endif
 }
 
-TerrainSurface SampleTerrainSurface(Texture2D baseMap, Texture2D normalMap, Texture2D ormMap,
+TerrainSurface SampleTerrainSurface(Material material,
     float3 p, float3 n, float2 scale, uint slot, float weight,
     float3 dx, float3 dy, float3 tangent, float3 bitangent)
 {
@@ -70,14 +70,10 @@ TerrainSurface SampleTerrainSurface(Texture2D baseMap, Texture2D normalMap, Text
     float slopeBlend = 0;
     bool xFace = abs(n.x) >= abs(n.z);
 #if TERRAIN_DETAIL
-    // The rock slot is uniform across the draw. Rotate its existing projection;
-    // retain exactly three samples per layer, including on steep faces.
-    if (slot == 3)
-    {
-        slopeBlend = smoothstep(RockSlopeStart, RockSlopeEnd, 1 - abs(n.y));
-        float2 sideUv = (xFace ? p.zy : p.xy) * scale;
-        uv = lerp(uv, sideUv, slopeBlend);
-    }
+    // Project from the side on steep ground; retain exactly three samples per layer.
+    slopeBlend = smoothstep(RockSlopeStart, RockSlopeEnd, 1 - abs(n.y));
+    float2 sideUv = (xFace ? p.zy : p.xy) * scale;
+    uv = lerp(uv, sideUv, slopeBlend);
 #endif
     // Derive the final projected coordinates before any per-pixel branch.
     float2 uvDx = ddx(uv);
@@ -91,10 +87,10 @@ TerrainSurface SampleTerrainSurface(Texture2D baseMap, Texture2D normalMap, Text
     uvDy *= smoothing;
 #endif
     TerrainSurface result;
-    result.Color = baseMap.SampleGrad(WorldMaterialSampler, uv, uvDx, uvDy).rgb;
-    float3 encoded = DecodeNormal(normalMap.SampleGrad(WorldMaterialSampler, uv, uvDx, uvDy).xyz);
+    result.Color = Textures[material.BaseColor].SampleGrad(WorldMaterialSampler, uv, uvDx, uvDy).rgb;
+    float3 encoded = DecodeNormal(Textures[material.Normal].SampleGrad(WorldMaterialSampler, uv, uvDx, uvDy).xyz);
     result.Normal = normalize(tangent * encoded.x + bitangent * encoded.y + n * encoded.z);
-    result.Orm = ormMap.SampleGrad(WorldMaterialSampler, uv, uvDx, uvDy).rgb;
+    result.Orm = Textures[material.Orm].SampleGrad(WorldMaterialSampler, uv, uvDx, uvDy).rgb;
 #if TERRAIN_DETAIL
     float3 perturbation = xFace ? float3(0, encoded.y, encoded.x) : float3(encoded.x, encoded.y, 0);
     perturbation -= n * dot(perturbation, n);
@@ -102,6 +98,116 @@ TerrainSurface SampleTerrainSurface(Texture2D baseMap, Texture2D normalMap, Text
     result.Normal = normalize(lerp(result.Normal, sideNormal, slopeBlend));
 #endif
     return result;
+}
+
+struct TerrainRows
+{
+    float2 Across;
+    // How much of the ground is worked, and how much of that carries stubble.
+    float Strength;
+    float Stubble;
+    // One on a ridge, minus one in a furrow; and its slope. Both fade before a furrow gets smaller than two pixels.
+    float Ridge;
+    float Slope;
+    // Wider structure that is still visible from high above: ridges of the plough, passes and wheels of the machine.
+    float Pass;
+    float Wheels;
+};
+
+// Rows of a field. The vertices carry their direction with twice its angle, see TerrainFieldRows.
+TerrainRows FieldRows(float2 p, float4 ground, float footprint)
+{
+    TerrainRows rows = (TerrainRows)0;
+#if TERRAIN_DETAIL
+    float present = length(ground.yz);
+    if (present > .01)
+    {
+        float angle = .5 * atan2(ground.z, ground.y);
+        rows.Across = float2(cos(angle), sin(angle));
+        rows.Strength = smoothstep(.45, .8, present);
+        rows.Stubble = saturate(-ground.w);
+        float2 bend = TerrainNoise(p / 9.1 + 4.3);
+        float across = dot(p, rows.Across) + bend.x * .1;
+        float turn = across * (6.2831853 / FurrowMeters);
+        float visible = 1 - smoothstep(.3, .6, footprint / FurrowMeters);
+        rows.Ridge = cos(turn) * visible;
+        rows.Slope = -sin(turn) * visible;
+        // Every fourth furrow is deeper, and every pass lies in the other direction.
+        rows.Pass = cos(turn / 4) * .55 * (1 - smoothstep(.3, .6, footprint / (FurrowMeters * 4)))
+            + clamp(sin(turn / 12) * 4, -1, 1) * .45 * (1 - smoothstep(.3, .6, footprint / (FurrowMeters * 12)));
+        float lane = abs(frac(across / (FurrowMeters * 24)) - .5) * FurrowMeters * 24;
+        float wheel = max(.45, footprint * .7);
+        rows.Wheels = (1 - smoothstep(wheel * .5, wheel, abs(lane - 1.1))) * saturate(.9 / wheel);
+    }
+#endif
+    return rows;
+}
+
+// The plough turns the grass under, and it does not grow where water stands for long.
+float4 WorkTerrainSoil(float2 p, float4 weights, TerrainRows rows, float wet, uint slots)
+{
+#if TERRAIN_DETAIL
+    float4 slot = float4(slots & 255, (slots >> 8) & 255, (slots >> 16) & 255, slots >> 24);
+    float4 grass = 1 - step(.5, slot);
+    float drowned = smoothstep(.85, 1.2, wet + TerrainNoise(p / 11 + 6.1).x * .45);
+    float turned = dot(weights, grass) * max(rows.Strength * .85, drowned * .7);
+    float4 soil = step(.5, slot) * (1 - step(1.5, slot));
+    // Without soil in this chunk nothing can take the place of the grass.
+    weights += (soil - grass) * turned * step(.5, dot(soil, 1));
+    weights = max(weights, 0);
+#endif
+    return weights;
+}
+
+// Lets the higher material win where two of them meet: stones stick out of the soil and grass closes over flat ground.
+// Far away the heights are no longer visible, and the plain weights return.
+float4 BlendTerrainHeights(float4 weights, float4 heights, float footprint)
+{
+#if TERRAIN_DETAIL
+    float near = 1 - smoothstep(.12, .5, footprint);
+    float4 score = weights + (heights - .5) * .8 - 2 * (1 - saturate(weights * 8));
+    float highest = max(max(score.x, score.y), max(score.z, score.w));
+    float4 sharp = max(score - highest + .28, 0);
+    weights = lerp(weights, sharp / dot(sharp, 1), near);
+#endif
+    return weights;
+}
+
+// Ploughed or harvested ground: color and relief of the rows, worn ground on the border where the machines turn.
+void ApplyTerrainRows(TerrainRows rows, float4 weights, uint slots, inout float3 color, inout float3 normal, inout float roughness)
+{
+#if TERRAIN_DETAIL
+    float4 slot = float4(slots & 255, (slots >> 8) & 255, (slots >> 16) & 255, slots >> 24);
+    // Rock, gravel and paved ground cannot be worked.
+    float strength = rows.Strength * dot(weights, 1 - step(2.5, slot));
+    float straw = rows.Stubble * saturate(.42 + .42 * rows.Ridge + .16 * rows.Pass);
+    color = lerp(color, float3(.34, .26, .125), strength * straw * .6);
+    color *= 1 + strength * (rows.Ridge * .2 + rows.Pass * .1 - rows.Wheels * .28);
+    float3 tilt = float3(rows.Across.x, 0, rows.Across.y) * -rows.Slope * (.5 - .2 * rows.Stubble);
+    normal = normalize(normal + (tilt - normal * dot(tilt, normal)) * strength);
+    roughness = saturate(roughness + strength * .04);
+#endif
+}
+
+// Damp ground is darker and smoother. Water stands in the lowest places of the material.
+void ApplyTerrainWater(float2 p, float wet, float height, float ridge, float4 weights, uint slots, float3 up,
+    inout float3 color, inout float3 normal, inout float roughness)
+{
+#if TERRAIN_DETAIL
+    float4 slot = float4(slots & 255, (slots >> 8) & 255, (slots >> 16) & 255, slots >> 24);
+    // Soil stays open and holds water; grass hides most of it and stone lets it run off.
+    float mud = dot(weights, step(1.5, slot) * (1 - step(2.5, slot)));
+    float open = dot(weights, lerp(.35, 1, step(.5, slot) * (1 - step(2.5, slot))));
+    wet = saturate(max(wet, mud * .45));
+    float2 noise = TerrainNoise(p / 5.3 + 2.7) * .6 + TerrainNoise(p / 1.7 + 8.1) * .4;
+    float damp = smoothstep(.05, .7, wet + noise.x * .12) * open;
+    color *= 1 - .24 * damp;
+    roughness *= 1 - .22 * damp;
+    float puddle = smoothstep(0, .1, wet * .95 - .42 - (height - .5) * .45 - ridge * .08 + noise.y * .3) * smoothstep(.45, .8, open);
+    color = lerp(color, color * .5 + float3(.012, .013, .013), puddle);
+    roughness = lerp(roughness, .09, puddle);
+    normal = normalize(lerp(normal, up, puddle * .95));
+#endif
 }
 
 void ApplyTerrainMicroDetail(float3 p, float3 dx, float3 dy, inout float3 color, inout float3 normal)

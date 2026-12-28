@@ -95,8 +95,9 @@ internal static class SkinPresentationBounds
     /// so squads that keep low stay posed for longer. Otherwise their state would vanish at normal playing distance.
     /// </summary>
     internal static float DetailThreshold(in RenderInstance instance) =>
-        instance.MechanicalPose.Infantry is { IsSpecified: true, Action: InfantryAction.Suppression or InfantryAction.Cover or
-            InfantryAction.Pinned or InfantryAction.CrouchFire or InfantryAction.CrouchWalk } ? LowPostureDetailPixels : StandardDetailPixels;
+        KeepsLow(instance.MechanicalPose.Infantry) ? LowPostureDetailPixels : StandardDetailPixels;
+    internal static bool KeepsLow(in InfantryAnimationPose pose) => pose is { IsSpecified: true, Action: InfantryAction.Suppression or InfantryAction.Cover or
+        InfantryAction.Pinned or InfantryAction.CrouchFire or InfantryAction.CrouchWalk };
     internal static AxisAlignedBounds Resolve(in RenderInstance instance)
     {
         if (instance.ResourceField is { } field)

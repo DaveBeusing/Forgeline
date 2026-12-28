@@ -8,5 +8,5 @@
   "textureMaxDimension": 1024,
   "textureUsage": "baseColor",
   "type": "texture",
-  "source": "blender/dark_ash/dark_ash_production_base.png"
+  "source": "ground/dark_ash_base.png"
 }

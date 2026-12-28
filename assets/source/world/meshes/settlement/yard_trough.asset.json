@@ -1,0 +1,15 @@
+{
+  "id": "mesh.world.settlement.yard_trough",
+  "type": "mesh",
+  "source": "yard_trough.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.yard_trough_lod1",
+      "maxDistance": 160
+    }
+  ]
+}

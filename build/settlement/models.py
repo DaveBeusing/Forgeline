@@ -1,19 +1,36 @@
 """Grow houses, blocks, halls, vehicles, field crops and trees from short recipes.
 
-A model is a function of its recipe, its seed and the wanted detail. Units are metres, +Y is up and the
-entrance faces +Z. The coarse form keeps the outline of the fine one, so switching between them is hard to see.
+A model is a function of its recipe, its seed and the wanted detail. Buildings have three forms: 2 is the near form with
+real openings, 1 and 0 are the reduced forms with painted windows. Everything else has the forms 1 and 0. Units are
+metres, +Y is up and the entrance faces +Z. All forms share one outline and the same windows, so switching between them is
+hard to see.
 """
 import math
 import numpy as np
+import details
+import near
+import props
 from surfaces import uv_rect
 
 BAY = 3.0       # width of one wall panel
-STOREY = 2.9
+STOREY = near.STOREY
+PARTS = ('walls', 'floors', 'roof', 'fittings')   # order of the triangles in a file
 
 
 class Mesh:
-    def __init__(self):
+    def __init__(self, seed=0, wear=0.):
         self.positions, self.normals, self.uvs, self.indices = [], [], [], []
+        self.part, self.parts = PARTS[0], []
+        # Wear repeats in every form. The near form draws its own details from a second stream.
+        self.wear, self.wear_share = np.random.default_rng(seed + 7000), wear
+        self.extra = np.random.default_rng(seed + 9000)
+
+    @staticmethod
+    def inner_uvs(cell, sides, turn=1):
+        """A small ring in the middle of a cell, for round pieces of one colour."""
+        u0, v0, u1, v1 = uv_rect(cell)
+        angles = [2 * math.pi * k / sides * turn for k in range(sides)]
+        return [((u0 + u1) / 2 + (u1 - u0) / 8 * math.cos(a), (v0 + v1) / 2 - (v1 - v0) / 8 * math.sin(a)) for a in angles]
 
     def polygon(self, points, uvs, normals=None):
         points = np.asarray(points, float)
@@ -21,13 +38,17 @@ class Mesh:
             normal = np.cross(points[1] - points[0], points[2] - points[0])
             if np.linalg.norm(normal) < 1e-9:
                 normal = np.cross(points[2] - points[0], points[-1] - points[0])
-            normals = [normal / np.linalg.norm(normal)] * len(points)
+            length = np.linalg.norm(normal)
+            if length < 1e-9:
+                return
+            normals = [normal / length] * len(points)
         first = len(self.positions)
         self.positions.extend(points)
         self.normals.extend(normals)
         self.uvs.extend(uvs)
         for i in range(1, len(points) - 1):
             self.indices.extend((first, first + i, first + i + 1))
+            self.parts.append(PARTS.index(self.part))
 
     def quad(self, bl, br, tr, tl, cell, flip=False, span=(0, 0, 1, 1)):
         """Counter-clockwise seen from outside. The span selects a part of the cell, measured from its top left."""
@@ -140,7 +161,7 @@ class Mesh:
             scale = bump[r, k % sides] if 0 < r < rings else 1
             normal = unit / radius
             return centre + radius * unit * scale, normal / np.linalg.norm(normal), \
-                (u0 + (u1 - u0) * abs((k * 2 / sides) % 2 - 1), v1 + (v0 - v1) * r / rings)
+                (u0 + (u1 - u0) * abs(((k + sides % 2 / 4) * 2 / sides) % 2 - 1), v1 + (v0 - v1) * r / rings)
         for r in range(rings):
             for k in range(sides):
                 corners = [point(r, k), point(r, k + 1), point(r + 1, k + 1), point(r + 1, k)]
@@ -151,11 +172,15 @@ class Mesh:
                 self.polygon([c[0] for c in corners], [c[2] for c in corners], [c[1] for c in corners])
 
 
-def wall(m, start, end, y0, storeys, style, rng, fine, door=False, windows=.75, dark=.08, storey=STOREY, front=None):
+def wall(m, start, end, y0, storeys, style, rng, fine, door=False, windows=.75, dark=.08, storey=STOREY, front=None,
+         rich=True, shutter=None, leaf=None, canopy=True, sign='sign_red', proud=.14):
     """One facade from start to end, seen from outside with start on the left."""
     start, end = np.asarray(start, float), np.asarray(end, float)
     bays = max(1, round(np.linalg.norm(end - start) / BAY))
     entrance = bays // 2 if door else -1
+    face = details.Facade(m, start, end)
+    width = face.length / bays
+    m.part = 'walls'
     columns = [windows >= 1 or rng.random() < windows for _ in range(bays)]
     if bays >= 2 and windows > 0 and not any(columns):
         columns[rng.integers(bays)] = True
@@ -171,7 +196,17 @@ def wall(m, start, end, y0, storeys, style, rng, fine, door=False, windows=.75, 
                 cell = f'{style}.window_dark' if rng.random() < dark else f'{style}.window'
             else:
                 cell = f'{style}.plain'
-            m.quad((a[0], low, a[1]), (b[0], low, b[1]), (b[0], high, b[1]), (a[0], high, a[1]), cell)
+            if m.wear.random() < m.wear_share and cell.endswith('.plain'):
+                cell = f'{style}.worn'
+            kind, at = cell.rpartition('.')[2], bay * width
+            if fine < 2 or kind in ('plain', 'worn'):
+                m.quad((a[0], low, a[1]), (b[0], low, b[1]), (b[0], high, b[1]), (a[0], high, a[1]), cell)
+            elif front and level == 0:
+                details.shopfront(face, at, width, low, storey, style, sign, m.extra, door=kind == 'door')
+            elif kind == 'door':
+                details.entrance(face, at, width, low, storey, style, m.extra, leaf, canopy)
+            else:
+                details.window(face, at, width, low, storey, style, kind == 'window_dark', m.extra, rich, shutter, proud)
 
 
 def block_walls(m, x0, z0, x1, z1, y0, storeys, style, rng, fine, ends=.4, **options):
@@ -184,20 +219,34 @@ def block_walls(m, x0, z0, x1, z1, y0, storeys, style, rng, fine, ends=.4, **opt
     wall(m, (x0, z0), (x0, z1), y0, storeys, style, rng, fine, windows=ends, **options)
 
 
-def gable_roof(m, x0, z0, x1, z1, y, rise, cell, gable, fine, over=.5, hip=0.):
+def gable_roof(m, x0, z0, x1, z1, y, rise, cell, gable, fine, over=.5, hip=0., ground=0.):
     """Ridge along x. A hip moves the ridge ends inwards."""
     mid = (z0 + z1) / 2
     drop = over * rise / ((z1 - z0) / 2)
     left, right, low, back, front = x0 - over, x1 + over, y - drop, z0 - over, z1 + over
     a, b = (left + hip, y + rise, mid), (right - hip, y + rise, mid)
-    m.sheet((left, low, front), (right, low, front), b, a, cell)
-    m.sheet((right, low, back), (left, low, back), a, b, cell)
+    m.part = 'roof'
+    courses = fine == 2 and ('tile' in cell or 'slate' in cell)
+    for corners in (((left, low, front), (right, low, front), b, a), ((right, low, back), (left, low, back), a, b)):
+        if courses:
+            details.slope(m, *corners, cell)
+        else:
+            m.sheet(*corners, cell)
+            if fine == 2:
+                details.ribs(m, *corners, cell)
     if hip:
-        m.triangle((right, low, front), (right, low, back), b, cell, 1)
-        m.triangle((left, low, back), (left, low, front), a, cell, 1)
+        for corners in (((right, low, front), (right, low, back), b, b), ((left, low, back), (left, low, front), a, a)):
+            if courses:
+                details.slope(m, *corners, cell)
+            else:
+                m.triangle(*corners[:3], cell, 1)
     else:
+        m.part = 'walls'
+        if fine == 2 and gable.endswith('.window'):
+            gable = near.attic_windows(m, x0, z0, x1, z1, y, rise, gable.partition('.')[0])
         m.triangle((x1, y, z1), (x1, y, z0), (x1, y + rise, mid), gable, 1)
         m.triangle((x0, y, z0), (x0, y, z1), (x0, y + rise, mid), gable, 1)
+        m.part = 'roof'
     if fine:
         # The underside keeps the overhang closed in low views.
         m.quad((left, low, back), (right, low, back), (right, low, front), (left, low, front), 'timber')
@@ -207,10 +256,13 @@ def gable_roof(m, x0, z0, x1, z1, y, rise, cell, gable, fine, over=.5, hip=0.):
                     side = 1 if z == front else -1
                     m.beam((x, low, z), (x, y + rise, mid), .07, 'timber')
         m.beam((a[0], a[1] + .03, mid), (b[0], b[1] + .03, mid), .1, cell)
+    if fine == 2:
+        near.ridge_and_gutters(m, x0, z0, x1, z1, y, rise, cell, over, hip, ground)
 
 
 def flat_roof(m, x0, z0, x1, z1, y, cell, wall_cell, fine, parapet=.6):
     t = .3
+    m.part = 'roof'
     m.sheet((x0 + t, y, z1 - t), (x1 - t, y, z1 - t), (x1 - t, y, z0 + t), (x0 + t, y, z0 + t), cell)
     for lo, hi in (((x0, y, z1 - t), (x1, y + parapet, z1)), ((x0, y, z0), (x1, y + parapet, z0 + t)),
                    ((x0, y, z0 + t), (x0 + t, y + parapet, z1 - t)), ((x1 - t, y, z0 + t), (x1, y + parapet, z1 - t))):
@@ -218,12 +270,20 @@ def flat_roof(m, x0, z0, x1, z1, y, cell, wall_cell, fine, parapet=.6):
 
 
 def chimney(m, x, z, y0, y1, fine, half=.35):
+    m.part = 'fittings'
+    if fine == 2:
+        m.box((x - half, y0, z - half), (x + half, y1 - .4, z + half), 'brick_bare')
+        m.box((x - half - .08, y1 - .52, z - half - .08), (x + half + .08, y1 - .4, z + half + .08), 'concrete', bottom=True)
+        m.box((x - half - .06, y0, z - half - .06), (x + half + .06, y0 + .5, z + half + .06), 'gutter')
+        details.pots(m, x, z, y1)
+        return
     m.box((x - half, y0, z - half), (x + half, y1, z + half), 'brick_bare')
     if fine:
         m.box((x - half - .08, y1 - .18, z - half - .08), (x + half + .08, y1, z + half + .08), 'concrete')
 
 
 def debris(m, rng, count, x, z, size, cells=('rubble', 'concrete', 'brick_bare')):
+    m.part = 'floors'
     for _ in range(count):
         half = rng.uniform(.25, 1, 3) * size
         m.turned_box((rng.uniform(-x, x), half[1] * .5, rng.uniform(-z, z)), half, rng.uniform(0, math.pi),
@@ -233,10 +293,11 @@ def debris(m, rng, count, x, z, size, cells=('rubble', 'concrete', 'brick_bare')
 def house(m, r, rng, fine):
     w, d, storeys, style, cell = r['width'] / 2, r['depth'] / 2, r['storeys'], r['wall'], r['roof']
     base = .35
+    m.part = 'floors'
     m.box((-w - .08, 0, -d - .08), (w + .08, base, d + .08), 'stone', tile=4 if fine else 9)
-    block_walls(m, -w, -d, w, d, base, storeys, style, rng, fine)
+    block_walls(m, -w, -d, w, d, base, storeys, style, rng, fine, shutter=r.get('shutter'), leaf=r.get('leaf'), canopy=not r.get('porch'))
     top, rise = base + storeys * STOREY, r['rise']
-    gable_roof(m, -w, -d, w, d, top, rise, cell, f"{style}.{'window' if d > 3.4 else 'plain'}", fine, hip=r.get('hip', 0))
+    gable_roof(m, -w, -d, w, d, top, rise, cell, f"{style}.{'window' if d > 3.4 else 'plain'}", fine, hip=r.get('hip', 0), ground=base)
     cx = r.get('chimney', .5) * w
     chimney(m, cx, .7, top + rise * .5, top + rise + .9, fine)
     if 'wing' in r:
@@ -250,64 +311,98 @@ def house(m, r, rng, fine):
         ridge = (x0 + x1) / 2
         h, y, o = r['wing_rise'], base + STOREY, .4
         deep = max(-d * .2, d - h / rise * d)
-        m.sheet((x0 - o, y - .2, deep), (x0 - o, y - .2, z1 + o), (ridge, y + h, z1 + o), (ridge, y + h, deep), cell)
-        m.sheet((x1 + o, y - .2, z1 + o), (x1 + o, y - .2, deep), (ridge, y + h, deep), (ridge, y + h, z1 + o), cell)
+        m.part = 'roof'
+        for corners in (((x0 - o, y - .2, deep), (x0 - o, y - .2, z1 + o), (ridge, y + h, z1 + o), (ridge, y + h, deep)),
+                        ((x1 + o, y - .2, z1 + o), (x1 + o, y - .2, deep), (ridge, y + h, deep), (ridge, y + h, z1 + o))):
+            if fine == 2:
+                details.slope(m, *corners, cell)
+                m.beam((corners[0][0], y - .16, z1 + o - .06), (ridge, y + h - .04, z1 + o - .06), .055, 'timber')
+            else:
+                m.sheet(*corners, cell)
+        m.part = 'walls'
         m.triangle((x0, y, z1), (x1, y, z1), (ridge, y + h, z1), f'{style}.plain', 1)
-    if fine:
+    if fine == 2:
+        near.house(m, r, w, d, base, top, rise, style, BAY)
+    elif fine:
         m.box((-.9 + r.get('step', 0), 0, d), (.9 + r.get('step', 0), .3, d + 1.1), 'concrete')
+    if fine:
         for x in r.get('dormers', ()):
             y, z = top + rise * .28, d * .62
+            if fine == 2:
+                near.dormer(m, x, y, z, style, cell)
+                continue
             m.box((x - .8, y, z - 1.8), (x + .8, y + 1.3, z), f'{style}.window', top=cell)
             m.box((x - 1, y + 1.3, z - 2), (x + 1, y + 1.45, z + .2), cell)
         if r.get('porch'):
-            m.box((-1.9, 2.5, d), (1.9, 2.65, d + 1.8), cell)
-            for x in (-1.7, 1.7):
+            # An even number of wall panels has its door beside the middle.
+            m.part = 'roof'
+            bays = max(1, round(2 * w / BAY))
+            door = 0 if bays % 2 else w / bays
+            m.box((door - 1.9, 2.5, d), (door + 1.9, 2.65, d + 1.8), cell, bottom=fine == 2)
+            m.part = 'fittings'
+            for x in (door - 1.7, door + 1.7):
                 m.beam((x, 0, d + 1.6), (x, 2.5, d + 1.6), .07, 'timber')
 
 
 def apartment(m, r, rng, fine):
     w, d, storeys, style = r['width'] / 2, r['depth'] / 2, r['storeys'], r['wall']
     base, storey = .7, 2.8
+    m.part = 'floors'
+    flat = dict(storey=storey, rich=False, proud=.09)
     m.box((-w - .1, 0, -d - .1), (w + .1, base, d + .1), 'concrete', tile=6 if fine else 14)
     broken = r.get('broken')
     if broken:
         # A direct hit opens one end of the block: the storeys behind it stand free.
         cut = w - broken
-        wall(m, (-w, d), (cut, d), base, storeys, style, rng, fine, windows=1, dark=.7, storey=storey)
-        wall(m, (cut, -d), (-w, -d), base, storeys, style, rng, fine, windows=1, dark=.7, storey=storey)
-        wall(m, (-w, -d), (-w, d), base, storeys, style, rng, fine, windows=.3, dark=.7, storey=storey)
+        wall(m, (-w, d), (cut, d), base, storeys, style, rng, fine, windows=1, dark=.7, **flat)
+        wall(m, (cut, -d), (-w, -d), base, storeys, style, rng, fine, windows=1, dark=.7, **flat)
+        wall(m, (-w, -d), (-w, d), base, storeys, style, rng, fine, windows=.3, dark=.7, **flat)
         flat_roof(m, -w, -d, cut, d, base + storeys * storey, 'roof_bitumen', f'{style}.plain', fine)
         for level in range(storeys):
             y = base + level * storey
             left = max(0, storeys - 1 - level) / storeys
             reach = cut + broken * left * rng.uniform(.5, 1)
+            m.part = 'walls'
             m.quad((cut, y, d), (cut, y, -d), (cut, y + storey, -d), (cut, y + storey, d), 'interior')
             if reach > cut + .5:
+                m.part = 'floors'
                 m.box((cut, y + storey - .3, -d), (reach, y + storey, d), 'concrete', top='floorboards', bottom=True, tile=6)
-                wall(m, (reach, -d), (cut, -d), y, 1, style, rng, fine, windows=.6, dark=1, storey=storey - .3)
+                wall(m, (reach, -d), (cut, -d), y, 1, style, rng, fine, windows=.6, dark=1, storey=storey - .3, rich=False, proud=.09)
+                if fine == 2:
+                    near.torn_edge(m, reach, y + storey, d)
+        m.part = 'floors'
         for _ in range(26 if fine else 10):
             half = rng.uniform(.3, 1.4, 3)
             m.turned_box((rng.uniform(cut + 1, w - 1.5), half[1] * .7, rng.uniform(-d + 1.5, d - 1.5)), half,
                          rng.uniform(0, 3), ('rubble', 'concrete', f'{style}.plain')[rng.integers(3)], rng.uniform(-.4, .4))
         m.box((cut, 0, -d), (w, base + .5, d), 'rubble', tile=4)
+        if fine == 2:
+            near.flat_roof(m, -w, -d, cut, d, base + storeys * storey, .55, 0)
         return
-    wall(m, (-w, d), (w, d), base, storeys, style, rng, fine, windows=1, dark=r.get('dark', .1), storey=storey)
-    wall(m, (w, -d), (-w, -d), base, storeys, style, rng, fine, windows=1, dark=r.get('dark', .1), storey=storey)
-    wall(m, (w, d), (w, -d), base, storeys, style, rng, fine, windows=.3, storey=storey)
-    wall(m, (-w, -d), (-w, d), base, storeys, style, rng, fine, windows=.3, storey=storey)
+    wall(m, (-w, d), (w, d), base, storeys, style, rng, fine, windows=1, dark=r.get('dark', .1), **flat)
+    wall(m, (w, -d), (-w, -d), base, storeys, style, rng, fine, windows=1, dark=r.get('dark', .1), **flat)
+    wall(m, (w, d), (w, -d), base, storeys, style, rng, fine, windows=.3, **flat)
+    wall(m, (-w, -d), (-w, d), base, storeys, style, rng, fine, windows=.3, **flat)
     top = base + storeys * storey
     flat_roof(m, -w, -d, w, d, top, r.get('roof', 'roof_bitumen'), f'{style}.plain', fine)
     stairs = r['stairs']
     for i in range(stairs):
         x = -w + (i + .5) * 2 * w / stairs
+        m.part = 'roof'
         m.box((x - 1.6, top, -1.8), (x + 1.6, top + 2.3, 1.8), f'{style}.plain', top='roof_bitumen')
-        if fine:
+        if fine == 2:
+            near.stairwell(m, x, d, top, style, i == 0)
+        elif fine:
             m.box((x - 1.8, 2.7, d), (x + 1.8, 2.9, d + 1.6), 'concrete', bottom=True)
             m.quad((x - 1.2, .1, d + .04), (x + 1.2, .1, d + .04), (x + 1.2, 2.7, d + .04), (x - 1.2, 2.7, d + .04), f'{style}.door')
             m.box((x - 1.6, 0, d), (x + 1.6, .2, d + 1.8), 'concrete')
             for z in (-3.6, 3.4):
                 m.box((x + 3, top, z - .3), (x + 3.7, top + 1.2, z + .3), 'brick_bare')
+    if fine == 2:
+        near.flat_roof(m, -w, -d, w, d, top, 2.2)
+        near.corner_pipes(m, w, d, .1, top + .3)
     if fine and r.get('balconies'):
+        front = details.Facade(m, (-w, d), (w, d))
         bays = round(2 * w / BAY)
         for bay in range(bays):
             if bay % r['balconies'] != 1:
@@ -316,18 +411,25 @@ def apartment(m, r, rng, fine):
             x1 = x0 + 2 * w / bays - .3
             for level in range(1, storeys):
                 y = base + level * storey
-                m.box((x0, y - .1, d), (x1, y + .95, d + 1.1), ('panel_grey.plain', 'sheet_blue.plain', 'wood_dark.plain')[rng.integers(3)],
-                      top='floorboards', bottom=True)
+                panel = ('panel_grey.plain', 'sheet_blue.plain', 'wood_dark.plain')[rng.integers(3)]
+                if fine == 2:
+                    details.balcony(front, x0 + w, x1 + w, y, 1.1, panel, m.extra)
+                    continue
+                m.box((x0, y - .1, d), (x1, y + .95, d + 1.1), panel, top='floorboards', bottom=True)
 
 
 def shop(m, r, rng, fine):
     w, d, storeys, style = r['width'] / 2, r['depth'] / 2, r['storeys'], r['wall']
-    block_walls(m, -w, -d, w, d, .15, storeys, style, rng, fine, ends=.35, windows=1, front='shopfront', storey=3.2)
+    block_walls(m, -w, -d, w, d, .15, storeys, style, rng, fine, ends=.35, windows=1, front='shopfront', storey=3.2,
+                rich=storeys < 3, proud=.045, sign=r.get('sign', 'sign_red'))
+    m.part = 'floors'
     m.box((-w - .05, 0, -d - .05), (w + .05, .15, d + .05), 'concrete', tile=8)
     top = .15 + storeys * 3.2
     flat_roof(m, -w, -d, w, d, top, r['roof'], f'{style}.plain', fine, parapet=.9)
     m.box((-w * .4 - 1.4, top, -d * .3 - 1.4), (-w * .4 + 1.4, top + 2.1, -d * .3 + 1.4), f'{style}.plain', top='roof_bitumen')
-    if fine:
+    if fine == 2:
+        near.shop(m, r, w, d, top, style, BAY)
+    elif fine:
         m.box((w * .4 - 1, top, -d * .2 - .8), (w * .4 + 1, top + 1.1, -d * .2 + .8), 'metal')
         m.box((w * .4 - .7, top + 1.1, -d * .2 - .5), (w * .4 + .7, top + 1.25, -d * .2 + .5), 'rubber')
         m.box((-w - .12, .15 + 3.2 - .15, d - .1), (w + .12, .15 + 3.2 + .12, d + .18), 'concrete')
@@ -343,11 +445,18 @@ def office(m, r, rng, fine):
         y = level * h
         cell = 'shopfront' if level == 0 else 'glass_wall'
         for a, b in (((-w, d), (w, d)), ((w, d), (w, -d)), ((w, -d), (-w, -d)), ((-w, -d), (-w, d))):
-            m.sheet((a[0], y, a[1]), (b[0], y, b[1]), (b[0], y + h, b[1]), (a[0], y + h, a[1]), cell, 3.4 if fine else 6.8)
+            m.part = 'walls'
+            if fine == 2:
+                near.glass_front(m, a, b, y, h, cell)
+            else:
+                m.sheet((a[0], y, a[1]), (b[0], y, b[1]), (b[0], y + h, b[1]), (a[0], y + h, a[1]), cell, 3.4 if fine else 6.8)
         if fine:
+            m.part = 'floors'
             m.box((-w - .15, y + h - .25, -d - .15), (w + .15, y + h, d + .15), 'concrete', bottom=True, tile=12)
     flat_roof(m, -w, -d, w, d, storeys * h, 'roof_gravel', 'concrete', fine, 1)
     m.box((-4, storeys * h, -3), (3, storeys * h + 2.8, 3), 'sheet_grey.plain', top='roof_sheet', tile=4)
+    if fine == 2:
+        near.office_roof(m, w, d, storeys * h)
 
 
 def hall(m, r, rng, fine):
@@ -355,10 +464,15 @@ def hall(m, r, rng, fine):
     spans = r.get('spans', 1)
     storey = y / max(1, round(y / 3))
     levels = max(1, round(y / 3))
+    # Halls without eaves have no room for anything in front of their walls.
+    proud = 0 if r.get('saw') or r.get('broken') else .12
+    m.part = 'walls'
 
     def side(a, b, gate):
         a, b = np.asarray(a, float), np.asarray(b, float)
         bays = max(1, round(np.linalg.norm(b - a) / 4))
+        face = details.Facade(m, a, b)
+        width = face.length / bays
         for bay in range(bays):
             p, q = a + (b - a) * bay / bays, a + (b - a) * (bay + 1) / bays
             for level in range(levels):
@@ -367,8 +481,14 @@ def hall(m, r, rng, fine):
                     name = f'{style}.window' if rng.random() > r.get('dark', .3) else f'{style}.window_dark'
                 if gate and bay in gate and level < max(1, levels - 1):
                     name = 'roller_door'
+                if m.wear.random() < m.wear_share and name.endswith('.plain'):
+                    name = f'{style}.worn'
+                if fine == 2 and near.hall_bay(m, face, bay * width, width, level * storey, storey, name, style, proud):
+                    continue
                 m.quad((p[0], level * storey, p[1]), (q[0], level * storey, q[1]), (q[0], (level + 1) * storey, q[1]),
                        (p[0], (level + 1) * storey, p[1]), name)
+        if fine == 2 and proud:
+            near.hall_wall(face, bays, width, y, style)
     side((-w, d), (w, d), r.get('gates', ()))
     side((w, -d), (-w, -d), ())
     side((w, d), (w, -d), r.get('end_gates', ()))
@@ -376,37 +496,46 @@ def hall(m, r, rng, fine):
     broken = r.get('broken', 0)
     if r.get('saw'):
         n = r['saw']
+        m.part = 'roof'
         for i in range(n):
             x0, x1 = -w + i * 2 * w / n, -w + (i + 1) * 2 * w / n
             top = y + r['rise']
             m.sheet((x1, y, d), (x1, y, -d), (x0, top, -d), (x0, top, d), cell, 5)
             m.sheet((x0, y, -d), (x0, y, d), (x0, top, d), (x0, top, -d), 'glass_wall', 3 if fine else 6)
+            if fine == 2:
+                near.saw_tooth(m, x0, x1, y, top, d, cell)
             m.polygon(((x0, y, d), (x1, y, d), (x0, top, d)), corner_uv(f'{style}.plain'))
             m.polygon(((x1, y, -d), (x0, y, -d), (x0, top, -d)), corner_uv(f'{style}.plain'))
         return
     for s in range(spans):
         z0, z1 = -d + s * 2 * d / spans, -d + (s + 1) * 2 * d / spans
         if not broken:
-            gable_roof(m, -w, z0, w, z1, y, r['rise'], cell, f'{style}.plain', fine and spans == 1, over=.4 if spans == 1 else .02)
+            gable_roof(m, -w, z0, w, z1, y, r['rise'], cell, f'{style}.plain', fine if spans == 1 else 0, over=.4 if spans == 1 else .02)
             continue
         mid, top = (z0 + z1) / 2, y + r['rise']
         panels = round(2 * w / 4)
+        m.part = 'roof'
         for i in range(panels):
             a, b = -w + i * 2 * w / panels, -w + (i + 1) * 2 * w / panels
-            for near, far in ((z1, mid), (z0, mid)):
+            for eaves, ridge in ((z1, mid), (z0, mid)):
                 for half in range(2):
                     if rng.random() < broken:
                         continue
-                    p, q = near + (far - near) * half / 2, near + (far - near) * (half + 1) / 2
+                    p, q = eaves + (ridge - eaves) * half / 2, eaves + (ridge - eaves) * (half + 1) / 2
                     h0, h1 = y + r['rise'] * half / 2, y + r['rise'] * (half + 1) / 2
                     corners = ((a, h0, p), (b, h0, p), (b, h1, q), (a, h1, q))
-                    if near < far:
+                    if eaves < ridge:
                         corners = tuple(corners[k] for k in (1, 0, 3, 2))
                     m.quad(*corners, cell)
                     m.quad(corners[1], corners[0], corners[3], corners[2], 'metal_rust')
+                    if fine == 2:
+                        details.ribs(m, *corners, cell, height=.02)
             if fine:
                 for z in (z0, z1):
                     m.beam((a, y, z), (a, top, mid), .12, 'metal_rust')
+            if fine == 2 and i:
+                near.truss(m, a, z0, z1, y, top)
+        m.part = 'walls'
         m.triangle((w, y, z1), (w, y, z0), (w, top, mid), f'{style}.plain', 1)
         m.triangle((-w, y, z0), (-w, y, z1), (-w, top, mid), f'{style}.plain', 1)
         m.sheet((-w, .05, d), (w, .05, d), (w, .05, -d), (-w, .05, -d), 'rubble', 6)
@@ -417,6 +546,9 @@ def hall(m, r, rng, fine):
     if fine and spans == 1 and not broken:
         for x in np.arange(-w + 4, w - 2, 8):
             m.box((x - .6, y + r['rise'] - .3, -.6), (x + .6, y + r['rise'] + .7, .6), 'metal')
+        if fine == 2:
+            near.hall(m, r, w, d, y)
+        m.part = 'floors'
         if r.get('gates'):
             m.box((-w * .6, 0, d), (w * .6, .9, d + 1.8), 'concrete', tile=5)
 
@@ -429,10 +561,17 @@ def corner_uv(cell):
 def barn(m, r, rng, fine):
     w, d, style, y, rise = r['width'] / 2, r['depth'] / 2, r['wall'], r['eaves'], r['rise']
     bays = round(2 * w / 4)
+    m.part = 'walls'
+    if fine == 2:
+        near.barn(m, r, w, d, bays)
+        gable_roof(m, -w, -d, w, d, y, rise, r['roof'], f'{style}.plain', fine, over=.6)
+        return
     for sign in (1, -1):
         for bay in range(bays):
             a, b = -w + bay * 2 * w / bays, -w + (bay + 1) * 2 * w / bays
             cell = 'timber' if sign == 1 and bay == bays // 2 else f'{style}.plain'
+            if m.wear.random() < m.wear_share and cell != 'timber':
+                cell = f'{style}.worn'
             if sign == 1:
                 m.quad((a, 0, d), (b, 0, d), (b, y, d), (a, y, d), cell)
             else:
@@ -450,12 +589,19 @@ def shed(m, r, rng, fine):
     count = r.get('doors', 1)
     for i in range(count):
         a, b = -w + i * 2 * w / count, -w + (i + 1) * 2 * w / count
-        m.quad((a, 0, d), (b, 0, d), (b, front, d), (a, front, d), r.get('door', f'{style}.door'))
+        m.part = 'walls'
+        if fine == 2:
+            near.shed_front(m, a, b, d, front, r)
+        else:
+            m.quad((a, 0, d), (b, 0, d), (b, front, d), (a, front, d), r.get('door', f'{style}.door'))
         m.quad((b, 0, -d), (a, 0, -d), (a, back, -d), (b, back, -d), f'{style}.plain')
     u0, v0, u1, v1 = uv_rect(f'{style}.plain')
     m.polygon(((w, 0, d), (w, 0, -d), (w, back, -d), (w, front, d)), ((u0, v1), (u1, v1), (u1, v0), (u0, v0)))
     m.polygon(((-w, 0, -d), (-w, 0, d), (-w, front, d), (-w, back, -d)), ((u0, v1), (u1, v1), (u1, v0), (u0, v0)))
+    if fine == 2:
+        near.shed(m, r, w, d, front, back)
     o = .25
+    m.part = 'roof'
     m.sheet((-w - o, front + .06, d + o), (w + o, front + .06, d + o), (w + o, back + .06, -d - o), (-w - o, back + .06, -d - o), r['roof'])
     m.sheet((w + o, front - .04, d + o), (-w - o, front - .04, d + o), (-w - o, back - .04, -d - o), (w + o, back - .04, -d - o), 'timber')
     m.quad((-w - o, front - .04, d + o), (w + o, front - .04, d + o), (w + o, front + .06, d + o), (-w - o, front + .06, d + o), 'timber')
@@ -466,13 +612,16 @@ def shell(m, r, rng, fine):
     w, d, storeys, style = r['width'] / 2, r['depth'] / 2, r['storeys'], r['wall']
     t = .35
     tallest = storeys * STOREY
+    m.part = 'floors'
     m.sheet((-w, .12, d), (w, .12, d), (w, .12, -d), (-w, .12, -d), 'floorboards', 4)
+    m.part = 'walls'
 
     def side(a, b, corner_left, corner_right):
         a, b = np.asarray(a, float), np.asarray(b, float)
         along = (b - a) / np.linalg.norm(b - a)
         inward = np.array([along[1], -along[0]]) * t
         bays = max(2, round(np.linalg.norm(b - a) / BAY))
+        face = details.Facade(m, a, b)
         heights = [corner_left] + [tallest * rng.uniform(.35, 1) for _ in range(bays - 1)] + [corner_right]
         for bay in range(bays):
             p, q = a + (b - a) * bay / bays, a + (b - a) * (bay + 1) / bays
@@ -483,6 +632,9 @@ def shell(m, r, rng, fine):
                     continue
                 left, right = max(left, low + .05), max(right, low + .05)
                 cell = f"{style}.{('window_dark', 'window_dark', 'plain')[rng.integers(3)]}"
+                if fine == 2:
+                    near.ruined_bay(m, face, bay * face.length / bays, face.length / bays, low, left - low, right - low, cell, style, t)
+                    continue
                 u0, v0, u1, v1 = uv_rect(cell)
                 va, vb = v1 + (v0 - v1) * (left - low) / STOREY, v1 + (v0 - v1) * (right - low) / STOREY
                 m.polygon(((p[0], low, p[1]), (q[0], low, q[1]), (q[0], right, q[1]), (p[0], left, p[1])),
@@ -491,6 +643,8 @@ def shell(m, r, rng, fine):
                 iu0, iv0, iu1, iv1 = uv_rect('interior')
                 m.polygon(((qi[0], low, qi[1]), (pi[0], low, pi[1]), (pi[0], left, pi[1]), (qi[0], right, qi[1])),
                           ((iu0, iv1), (iu1, iv1), (iu1, iv0), (iu0, iv0)))
+            if fine == 2:
+                continue
             left, right = heights[bay], heights[bay + 1]
             pi, qi = p + inward, q + inward
             m.quad((p[0], left, p[1]), (q[0], right, q[1]), (qi[0], right, qi[1]), (pi[0], left, pi[1]), 'brick_bare')
@@ -500,8 +654,11 @@ def shell(m, r, rng, fine):
     side((w, -d), (-w, -d), corners[2], corners[3])
     side((-w, -d), (-w, d), corners[3], corners[0])
     # An inner wall and the fallen roof timber.
+    m.part = 'floors'
     m.box((-.15, .1, -d + t), (.15, tallest * .5, d * .3), 'interior', tile=3)
     debris(m, rng, 12 if fine else 4, w * .7, d * .7, .8)
+    if fine == 2:
+        near.shell(m, w, d, tallest)
     if fine:
         for _ in range(6):
             x, z, a = rng.uniform(-w * .7, w * .7), rng.uniform(-d * .5, d * .5), rng.uniform(0, 3)
@@ -511,14 +668,17 @@ def shell(m, r, rng, fine):
 def church(m, r, rng, fine):
     w, d, style = r['width'] / 2, r['depth'] / 2, r['wall']
     nave = w - 5
-    block_walls(m, -w, -d, nave, d, 0, 2, style, rng, fine, windows=1, ends=0, dark=0, door=False, storey=3.2)
+    block_walls(m, -w, -d, nave, d, 0, 2, style, rng, fine, windows=1, ends=0, dark=0, door=False, storey=3.2, proud=.12)
     gable_roof(m, -w, -d, nave, d, 6.4, 5, 'roof_slate', f'{style}.plain', fine)
-    wall_options = dict(windows=.5, dark=0, storey=3.4)
+    wall_options = dict(windows=.5, dark=0, storey=3.4, proud=.12)
     block_walls(m, nave, -2.5, w, 2.5, 0, 5, style, rng, fine, ends=.5, **wall_options)
+    m.part = 'roof'
     peak, y = (nave + 2.5, 26, 0), 17
     ring = ((nave - .3, y, 2.8), (w + .3, y, 2.8), (w + .3, y, -2.8), (nave - .3, y, -2.8))
     for i in range(4):
         m.triangle(ring[i], ring[(i + 1) % 4], peak, 'roof_slate', 1)
+    if fine == 2:
+        near.church(m, w, d, nave, style)
     if fine:
         m.beam((nave + 2.5, 25.6, 0), (nave + 2.5, 28, 0), .06, 'metal')
         m.beam((nave + 2.5, 27.2, -.6), (nave + 2.5, 27.2, .6), .06, 'metal')
@@ -527,40 +687,48 @@ def church(m, r, rng, fine):
 
 
 def silo(m, r, rng, fine):
-    sides = 16 if fine else 8
+    sides = (8, 16, 24)[fine]
     for x in (-3.4, 3.4):
         m.cylinder(x, 0, 0, 13, 3, 3, 'sheet_grey.plain', sides, storeys=4 if fine else 2)
         m.cylinder(x, 0, 13, 15, 3.1, .3, 'roof_sheet', sides, 'metal')
     m.beam((-3.4, 15.4, 0), (3.4, 15.4, 0), .35, 'metal')
     if fine:
         m.box((-.5, 0, 2), (.5, 15.8, 3), 'metal_rust', tile=4)
+    if fine == 2:
+        near.silo(m, sides)
 
 
 def water_tower(m, r, rng, fine):
-    sides = 14 if fine else 8
+    sides = (8, 14, 24)[fine]
     m.cylinder(0, 0, 0, 20, 2.1, 1.7, 'brick_red.plain', sides, storeys=6 if fine else 3)
     m.cylinder(0, 0, 20, 22, 1.7, 4.2, 'concrete', sides)
     m.cylinder(0, 0, 22, 27, 4.2, 4.2, 'panel_grey.plain', sides, storeys=2 if fine else 1)
     m.cylinder(0, 0, 27, 29, 4.4, .2, 'roof_sheet_rust', sides, 'metal')
+    if fine == 2:
+        near.water_tower(m, sides)
 
 
 def smokestack(m, r, rng, fine):
-    sides = 14 if fine else 7
+    sides = (7, 14, 20)[fine]
     m.box((-3, 0, -3), (3, 3.5, 3), 'brick_red.plain', top='concrete', tile=3)
     m.cylinder(0, 0, 3.5, 36, 2, 1.3, 'brick_bare', sides, 'rubber', storeys=9 if fine else 4)
     if fine:
         for y in (12, 24, 35):
             radius = 2 - .7 * (y - 3.5) / 32.5
             m.cylinder(0, 0, y, y + .5, radius + .1, radius + .1, 'metal_rust', sides)
+    if fine == 2:
+        near.smokestack(m, sides)
 
 
 def tank(m, r, rng, fine):
-    sides = 18 if fine else 9
+    sides = (9, 18, 28)[fine]
     m.cylinder(0, 0, 0, 7, 6, 6, 'sheet_grey.plain', sides, storeys=2 if fine else 1)
     m.cylinder(0, 0, 7, 8, 6.05, .3, 'roof_sheet', sides, 'metal')
     if fine:
         m.box((5.6, 0, -.6), (6.5, 7.6, .6), 'metal_rust', tile=3)
         m.beam((-5.5, .6, 2), (-8, .6, 2), .25, 'metal')
+    if fine == 2:
+        near.tank(m, sides)
 
 
 def vehicle(m, r, rng, fine):
@@ -719,7 +887,7 @@ def tree(m, r, rng, fine):
 
 BUILDERS = {f.__name__: f for f in (house, apartment, shop, office, hall, barn, shed, shell, church, silo, water_tower,
                                    smokestack, tank, vehicle, container, power_pole, street_lamp, fence, strip, hedge,
-                                   hay_bale, tree)}
+                                   hay_bale, tree)} | props.BUILDERS
 
 
 # Buildings stand level on sloping ground. Their foundation continues this far below the entrance.
@@ -731,12 +899,18 @@ def foundation(mesh):
     corners = np.asarray(mesh.positions)
     ground = corners[corners[:, 1] < .05]
     lo, hi = ground.min(0), ground.max(0)
+    mesh.part = 'floors'
     mesh.box((lo[0] + .03, -FOUNDATION, lo[2] + .03), (hi[0] - .03, -.01, hi[2] - .03), 'concrete', tile=9)
 
 
-def build(recipe, fine):
-    mesh = Mesh()
-    BUILDERS[recipe['form']](mesh, recipe, np.random.default_rng(recipe['seed']), fine)
+def levels(recipe):
+    """The forms of a model, from near to far."""
+    return (2, 1, 0) if recipe['form'] in FOUNDED else (1, 0)
+
+
+def build(recipe, detail):
+    mesh = Mesh(recipe['seed'], recipe.get('wear', 0))
+    BUILDERS[recipe['form']](mesh, recipe, np.random.default_rng(recipe['seed']), detail)
     if recipe['form'] in FOUNDED:
         foundation(mesh)
     return mesh

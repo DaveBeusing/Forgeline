@@ -20,6 +20,19 @@ internal sealed class RuntimeWorldAssetResources : IDisposable
     public bool TryGetMesh(in WorldFeaturePresentationMetadata feature, WorldAssetLod lod, out RuntimeMeshBuffers mesh) => Store.TryGetMesh(feature, lod, out mesh);
     public bool TryGetMesh(in WorldFeaturePresentationMetadata feature, WorldAssetLod lod, out RuntimeMeshBuffers mesh, out AssetId resolved) => Store.TryGetMesh(feature, lod, out mesh, out resolved);
     public RuntimeMaterialResources ResolveMaterial(string id) => Store.ResolveMaterial(id);
+    /// <summary>The material of the ground, which is near the camera everywhere and never waits for detail.</summary>
+    internal RuntimeMaterialResources ResolveGroundMaterial(string id)
+    {
+        RuntimeMaterialResources material = Store.ResolveMaterial(id);
+        Store.Streamer?.Pin(material.TableIndex);
+        return material;
+    }
+    internal void RegisterTextureDependent(IGraphicsMaterial source, IGraphicsMaterial dependent) => Store.RegisterTextureDependent(source, dependent);
+    internal void UnregisterTextureDependent(IGraphicsMaterial source, IGraphicsMaterial dependent) => Store.UnregisterTextureDependent(source, dependent);
+    internal AssetStreamer? Streamer => Store.Streamer;
+    internal long MeshGeneration => Store.MeshGeneration;
+    internal void AdvanceStreaming(bool complete) => Store.AdvanceStreaming(complete);
+    internal void SettleStreaming(TimeSpan limit) => Store.SettleStreaming(limit);
     public bool TryGetMaterialTint(string id, out Vector4 tint) => Store.TryGetMaterialTint(id, out tint);
     public bool TryGetMaterialTint(in WorldFeaturePresentationMetadata feature, out Vector4 tint) => Store.TryGetMaterialTint(feature, out tint);
     public void Dispose() { if (_disposed) return; _lease.Dispose(); _disposed = true; }
@@ -52,6 +65,22 @@ internal readonly record struct RuntimeMaterialResources(
     bool UsesDevelopmentFallback)
 {
     public Vector2 UvOffset { get; init; }
+    public bool Foliage { get; init; }
+
+    /// <summary>The entry in the shared table. Whoever created these resources disposes it.</summary>
+    public IGraphicsMaterial? Entry { get; init; }
+
+    public int TableIndex => Entry?.Index ?? 0;
+
+    internal RuntimeMaterialResources Publish(IGraphicsDevice graphics) => this with
+    {
+        Entry = graphics.CreateMaterial(Describe())
+    };
+
+    internal GraphicsMaterialDescription Describe() => new(BaseColorTexture, NormalTexture, OrmTexture, EmissiveTexture)
+    {
+        UvScale = UvScale, UvOffset = UvOffset, Roughness = RoughnessFactor, Metallic = MetallicFactor, EmissiveStrength = EmissiveMultiplier
+    };
 }
 
 internal readonly record struct RuntimeTextureResource(
@@ -70,6 +99,9 @@ internal readonly record struct RuntimeMeshBuffers(
     int SectionCount) : IDisposable
 {
     public int FirstIndex { get; init; }
+    /// <summary>The box around all vertices.</summary>
+    public Vector3 Lowest { get; init; }
+    public Vector3 Highest { get; init; }
     public RuntimeAnimationData? Clip { get; init; }
     public RuntimeSkinBinding? Skin { get; init; }
     public MechanicalPartBinding[]? MechanicalParts { get; init; }

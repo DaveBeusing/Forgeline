@@ -23,6 +23,8 @@ public sealed partial class SimpleInstanceRenderer
     // The memory that the workers fill for the current view: the upload buffer itself, or staging memory.
     private Memory<byte> _gatherMemory;
     private InstanceRenderData[]? _gatherStaging;
+    // Instead of whole instances only the numbers of the parts, if the graphics card knows them.
+    private uint[]? _gatherList;
     private int _gatherView;
     private bool _gatherForeground;
 
@@ -188,20 +190,11 @@ public sealed partial class SimpleInstanceRenderer
     /// <summary>Writes the instances of all batches, directly into the upload buffer if the device allows it.</summary>
     private void WriteInstances(IGraphicsBuffer buffer, int count, int view, bool highlighting)
     {
+        CountUpload((long)count * InstanceStride);
         int size = checked(count * InstanceStride);
         _gatherMemory = buffer.MapForWriting(size);
         _gatherStaging = _gatherMemory.IsEmpty ? RentStaging(count) : null;
-        int offset = 0;
-        for (int batchIndex = 0; batchIndex < _activeBatchCount; batchIndex++)
-        {
-            InstanceBatch batch = _batches[batchIndex];
-            batch.InstanceOffset = batch.NextTarget = offset;
-            offset += batch.Count;
-        }
-        PlanTargets(view, highlighting);
-        _gatherView = view; _gatherForeground = highlighting;
-        if (_parallel) _workers!.Run(_activeBlocks, _gatherWork);
-        else for (int i = 0; i < _activeBlocks; i++) _gatherWork.Run(i, 0);
+        Gather(view, highlighting);
 
         Span<InstanceRenderData> target = GatherTarget();
         for (int batchIndex = 0; batchIndex < _activeBatchCount; batchIndex++)
@@ -213,6 +206,22 @@ public sealed partial class SimpleInstanceRenderer
         }
         if (_gatherStaging is not null) buffer.SetData<InstanceRenderData>(target[..count]);
         _gatherMemory = default; _gatherStaging = null;
+    }
+
+    /// <summary>Gives every batch its range and lets the blocks write what they planned.</summary>
+    private void Gather(int view, bool highlighting)
+    {
+        int offset = 0;
+        for (int batchIndex = 0; batchIndex < _activeBatchCount; batchIndex++)
+        {
+            InstanceBatch batch = _batches[batchIndex];
+            batch.InstanceOffset = batch.NextTarget = offset;
+            offset += batch.Count;
+        }
+        PlanTargets(view, highlighting);
+        _gatherView = view; _gatherForeground = highlighting;
+        if (_parallel) _workers!.Run(_activeBlocks, _gatherWork);
+        else for (int i = 0; i < _activeBlocks; i++) _gatherWork.Run(i, 0);
     }
 
     // Gives every group of every block its own place, so workers never write to the same one.
@@ -245,9 +254,11 @@ public sealed partial class SimpleInstanceRenderer
         public void Run(int block, int worker)
         {
             SelectionBlock source = owner._blocks[block];
-            Span<InstanceRenderData> target = owner.GatherTarget();
+            uint[]? list = owner._gatherList;
+            Span<InstanceRenderData> target = list is null ? owner.GatherTarget() : default;
             ReadOnlySpan<SelectedPart> parts = source.Parts.Items;
             ReadOnlySpan<InstanceRenderData> data = source.Data.Items;
+            ReadOnlySpan<int> places = source.Places.Items;
             int[] targets = source.Targets;
             int bit = 1 << owner._gatherView;
             for (int index = 0; index < parts.Length; index++)
@@ -255,7 +266,8 @@ public sealed partial class SimpleInstanceRenderer
                 ref readonly SelectedPart part = ref parts[index];
                 if ((part.Views & bit) == 0 || part.SkinDetail >= 0) continue;
                 ref int next = ref targets[part.Group * 2 + (owner._gatherForeground && part.Foreground && !source.IsDecal(part.Group) ? 1 : 0)];
-                if (next >= 0) target[next++] = data[index];
+                if (next < 0) continue;
+                if (list is null) target[next++] = data[index]; else list[next++] = (uint)places[index];
             }
         }
     }
@@ -345,36 +357,10 @@ public sealed partial class SimpleInstanceRenderer
         internal void Release() { Parts.Release(); Copies.Release(); MotionParts.Release(); }
     }
 
-    private static InstanceRenderData CreateInstanceRenderData(
-        Matrix4x4 world,
-        Vector4 color,
-        bool usesRuntimeMaterial,
-        in RuntimeMaterialResources material,
-        float unitLight) =>
-        usesRuntimeMaterial
-            ? new InstanceRenderData(
-                world,
-                color,
-                new Vector4(
-                    material.UvScale.X,
-                    material.UvScale.Y,
-                    material.RoughnessFactor,
-                    material.MetallicFactor),
-                new Vector4(
-                    material.EmissiveMultiplier,
-                    material.UvOffset.X,
-                    material.UvOffset.Y,
-                    unitLight))
-            : new InstanceRenderData(
-                world,
-                color,
-                new Vector4(
-                    1.0f,
-                    1.0f,
-                    1.0f,
-                    0.0f),
-                Vector4.Zero);
+    private static InstanceRenderData CreateInstanceRenderData(in Matrix4x4 world, Vector4 color, int material, float unitLight) =>
+        new(world, color, new(BitConverter.Int32BitsToSingle(material), 0, 0, 0), new(0, 0, 0, unitLight));
 
+    // The size is part of the recorded picture data. Highlights keep their placement where objects have the material.
     [StructLayout(LayoutKind.Sequential)]
     private readonly record struct InstanceRenderData(
         Matrix4x4 World,

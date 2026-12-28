@@ -1,0 +1,25 @@
+{
+  "id": "mesh.world.forest.oak_a",
+  "type": "mesh",
+  "source": "oak_a.glb",
+  "materialReferences": [
+    "material.world.forest.summer"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.forest.oak_a_lod1",
+      "maxDistance": 120
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.forest.oak_a_lod2",
+      "maxDistance": 320
+    },
+    {
+      "level": 3,
+      "assetId": "mesh.world.forest.oak_a_lod3",
+      "maxDistance": 4000
+    }
+  ]
+}

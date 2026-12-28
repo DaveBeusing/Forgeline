@@ -93,6 +93,11 @@ internal sealed partial class D3D12GraphicsCommandContext : IGraphicsCommandCont
         _owner.TapeShadowCascade(cascade);
     }
 
+    public bool CanKeepShadows => _owner.CanKeepShadows;
+    public int KeptShadowGeneration => _owner.KeptShadowGeneration;
+    public void RenewKeptShadow(int cascade) { ValidateRecording(); _owner.RenewKeptShadow(cascade); }
+    public void UseKeptShadows(uint cascades) { ValidateRecording(); _owner.UseKeptShadows(cascades); }
+
     public void SetLocalLights(GraphicsLocalLightFrame frame)
     {
         ValidateRecording();
@@ -217,6 +222,7 @@ internal sealed partial class D3D12GraphicsCommandContext : IGraphicsCommandCont
         tape?.NativeReturned(_owner.ActivePostFrameTapeInvocation, PostFrameTapeBinding.Pipeline, 0, pipelineIdentity);
         if (pipeline.Description.DirectionalShadowReceiver) _owner.BindDirectionalShadowReceiver(d3d12Pipeline);
         if (pipeline.Description.DirectionalShadowReceiver) _owner.TapeShadowReceiver(d3d12Pipeline);
+        if (pipeline.Description.MaterialTable) _owner.BindMaterialTable(d3d12Pipeline);
         _owner.ValidateParticlePipeline(d3d12Pipeline);
         _owner.RecordWorldPipeline(d3d12Pipeline,true);
         PrimitiveTopology topology = d3d12Pipeline.Description.PrimitiveTopology switch
@@ -435,7 +441,11 @@ internal sealed partial class D3D12GraphicsCommandContext : IGraphicsCommandCont
         _owner.RememberTextureBinding(slot, d3d12Texture);
     }
 
-    public void Draw(int vertexCount, int startVertex = 0)
+    public void Draw(int vertexCount, int startVertex = 0) => DrawCore(vertexCount, startVertex, sceneBackground: false);
+
+    internal void DrawSceneBackground() => DrawCore(3, 0, sceneBackground: true);
+
+    private void DrawCore(int vertexCount, int startVertex, bool sceneBackground)
     {
         ValidateRecording();
         if (vertexCount <= 0)
@@ -454,8 +464,9 @@ internal sealed partial class D3D12GraphicsCommandContext : IGraphicsCommandCont
                 "The start vertex cannot be negative.");
         }
 
-        _owner.RecordDirectionalShadowDraw(1);
-        if (_owner.WorldBindingRecorder is { } journal && _owner.OpaqueWorldBindingPass)
+        if (sceneBackground) _owner.RecordSceneBackgroundDraw(_pipeline);
+        else _owner.RecordDirectionalShadowDraw(1);
+        if (!sceneBackground && _owner.WorldBindingRecorder is { } journal && _owner.OpaqueWorldBindingPass)
         {
             journal.Draw(false, vertexCount, 1, startVertex, 0, 0);
             _owner.BoundInputTracker?.Draw(journal.RecordedDrawCount - 1);

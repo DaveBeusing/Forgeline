@@ -7,5 +7,5 @@
   "textureMaxDimension": 512,
   "textureUsage": "orm",
   "type": "texture",
-  "source": "blender/bedrock/bedrock_production_orm.png"
+  "source": "ground/bedrock_orm.png"
 }

@@ -31,6 +31,8 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
     private readonly IGraphicsPipeline? _shadowPipeline;
     private readonly IGraphicsPipeline? _texturedPipeline;
     private readonly IGraphicsPipeline? _decalPipeline;
+    private readonly IGraphicsPipeline? _foliagePipeline;
+    private readonly IGraphicsPipeline? _foliageShadowPipeline;
     private readonly IGraphicsBuffer _vertexBuffer;
     private readonly IGraphicsBuffer _indexBuffer;
     private readonly RenderAssetSession? _runtimeAssets;
@@ -89,7 +91,13 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
             vegetationMotion, environment, vegetation, clusterCulling, workers: workers) { _decorationPass = true };
         _graphics = graphics;
         _workers = workers;
-        _selectionWork = new(this); _gatherWork = new(this);
+        _selectionWork = new(this); _gatherWork = new(this); _tableWork = new(this);
+        if (graphics.SupportsCompute && clusterCulling)
+        {
+            _describer = new(this);
+            _cardObjects = new(this, _vegetation, vegetationMotion, lodDiameterScale);
+        }
+        _tables = new(graphics, _cardObjects); _arena = new(graphics);
         _scratches = new SelectionScratch[workers?.Size ?? 1];
         for (int i = 0; i < _scratches.Length; i++) _scratches[i] = new();
         try
@@ -97,6 +105,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
             _pipeline = InstanceMaterialPipeline.CreatePipeline(graphics, appearance);
             if (graphics.DirectionalShadows.Enabled) _shadowPipeline = DirectionalShadowCasterPipeline.Create(graphics, true);
             if (graphics.TemporalAntialiasing) _motionPipeline = InstanceMotionPipeline.Create(graphics);
+            if (graphics.SupportsCompute) _tableViews = new(graphics, motion: _motionPipeline is not null);
             if (unitHighlights)
             {
                 _silhouettePipeline = UnitHighlightPipeline.Create(graphics, hiddenOnly: true);
@@ -108,13 +117,18 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
                     : new RenderAssetSession(
                         graphics,
                         runtimeAssets, textureDetail);
+            _streams = _runtimeAssets?.Streamer is not null;
             _texturedPipeline =
                 _runtimeAssets is null
                     ? null
                     : InstanceMaterialPipeline.CreateTexturedPipeline(
                         graphics, appearance);
             if (_runtimeAssets is not null)
+            {
                 _decalPipeline = DecalMaterialPipeline.Create(graphics, appearance);
+                _foliagePipeline = FoliageMaterialPipeline.Create(graphics, appearance);
+                if (graphics.DirectionalShadows.Enabled) _foliageShadowPipeline = DirectionalShadowCasterPipeline.Create(graphics, true, foliage: true);
+            }
 
             SimpleVertex[] vertices =
             [
@@ -171,13 +185,14 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
             _indexBuffer?.Dispose();
             _vertexBuffer?.Dispose();
             _texturedPipeline?.Dispose();
-            _decalPipeline?.Dispose();
+            _decalPipeline?.Dispose(); _foliagePipeline?.Dispose(); _foliageShadowPipeline?.Dispose();
             _runtimeAssets?.Dispose();
             _pipeline?.Dispose();
             _shadowPipeline?.Dispose();
             _silhouettePipeline?.Dispose();
             _outlinePipeline?.Dispose();
             _motionPipeline?.Dispose();
+            _tableViews?.Dispose();
             throw;
         }
     }
@@ -196,13 +211,18 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
     public void Prepare(RtsCamera camera, RenderWorld world, in RenderPreparationRequest request, ParticleVfxRenderer? particles = null)
     {
         ThrowIfDisposed();
+        if (_runtimeAssets?.FrameActive == true) throw new InvalidOperationException("Prepare requires an idle render owner before recording.");
         _contentEvidence?.Invalidate();
         ArgumentNullException.ThrowIfNull(camera);
         ArgumentNullException.ThrowIfNull(world);
         if (_graphics.IsRecording) throw new InvalidOperationException("Prepare assets before command recording.");
         if (request.Width < 1 || request.Height < 1) throw new ArgumentOutOfRangeException(nameof(request));
+        _keepsShadows = request.KeepsShadows;
+        _shadowPlan = default;
+        AdvanceStreaming();
         PrepareDecorations(camera, world, request);
         request.Shadow?.Validate();
+        _frameUploadBytes = 0;
         if (_runtimeAssets is { } assets)
         {
             assets.MetricsEnabled = request.MetricsEnabled;
@@ -210,6 +230,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         }
         try
         {
+            FollowMeshes();
             SelectPrepared(DescribeSelection(camera, world, request.Width, request.Height, request.Alpha, request.PresentationSeconds, particles),
                 request.Shadow);
             _runtimeAssets?.EndPrepare();
@@ -244,8 +265,8 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
                 if (_batches[i].RuntimeMesh.MechanicalParts is { Length: > 0 }) mechanical += _batches[i].Count;
             int submitted = LastDiagnostics.RuntimeMeshInstances + LastDiagnostics.FallbackMeshInstances;
             return new InstanceSubmissionMetrics(_instanceStaging.Length, retained, _batches.Count,
-                submitted, (long)submitted * InstanceStride, WorkMetrics.PipelineBindings, WorkMetrics.TextureBindings)
-            { SelectedPartCapacity = SelectedPartCapacity, SnapshotIndexBytes = _snapshotIndexBytes, MechanicalPartInstances = mechanical, MechanicalTransformScratchBytes = MechanicalMeshValidation.MaximumParts * 64, SkinEvaluatedPoses = _skinFrames?.EvaluatedPoses ?? 0, SkinStaticFallbacks = _skinFrames?.StaticFallbacks ?? 0, SkinUploadBytes = _skinFrames?.ResidentBytes ?? 0 };
+                submitted, _viewUploadBytes, WorkMetrics.PipelineBindings, WorkMetrics.TextureBindings)
+            { FrameUploadBytes = _frameUploadBytes, SelectedPartCapacity = SelectedPartCapacity, SnapshotIndexBytes = _snapshotIndexBytes, MechanicalPartInstances = mechanical, MechanicalTransformScratchBytes = MechanicalMeshValidation.MaximumParts * 64, SkinEvaluatedPoses = _skinFrames?.EvaluatedPoses ?? 0, SkinStaticFallbacks = _skinFrames?.StaticFallbacks ?? 0, SkinUploadBytes = _skinFrames?.ResidentBytes ?? 0 };
         }
     }
 
@@ -277,7 +298,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
     }
 
     public void RenderShadow(IGraphicsCommandContext context, RtsCamera camera, RenderWorld world, float alpha,
-        GraphicsDirectionalShadowFrame frame, int maximumCasters, int maximumDraws, double? presentationSeconds = null)
+        GraphicsDirectionalShadowFrame frame, int maximumCasters, int maximumDraws, double? presentationSeconds = null, ShadowPart part = ShadowPart.All)
     {
         frame.Validate();
         ArgumentOutOfRangeException.ThrowIfNegative(maximumCasters);
@@ -288,17 +309,17 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         if (world.CurrentSnapshot?.ChunkDecorations is not null)
             (_decorations ?? throw new InvalidOperationException("Prepare decoration before recording.")).Validate(context, camera, world, frame);
         _runtimeAssets?.BeginRecord();
-        try { RecordView(context, camera, world, alpha, frame, maximumCasters, maximumDraws, presentationSeconds, null); }
+        try { RecordView(context, camera, world, alpha, frame, maximumCasters, maximumDraws, presentationSeconds, null, part); }
         finally { _runtimeAssets?.EndRecord(); }
-        // The draws of all views of a frame add up. The other numbers describe the first view.
-        LastShadowDiagnostics = frame.Cascade == 0 ? LastDiagnostics : LastShadowDiagnostics with
+        // The draws of all views of a frame add up, without what is kept for later frames. The other numbers describe the first view.
+        if (part != ShadowPart.Still) LastShadowDiagnostics = frame.Cascade == 0 ? LastDiagnostics : LastShadowDiagnostics with
         {
             DrawCalls = LastShadowDiagnostics.DrawCalls + LastDiagnostics.DrawCalls,
             RuntimeMeshInstances = LastShadowDiagnostics.RuntimeMeshInstances + LastDiagnostics.RuntimeMeshInstances,
             TexturedRuntimeMeshInstances = LastShadowDiagnostics.TexturedRuntimeMeshInstances + LastDiagnostics.TexturedRuntimeMeshInstances,
             FallbackMeshInstances = LastShadowDiagnostics.FallbackMeshInstances + LastDiagnostics.FallbackMeshInstances
         };
-        if (world.CurrentSnapshot?.ChunkDecorations is not null)
+        if (world.CurrentSnapshot?.ChunkDecorations is not null && part != ShadowPart.Moving)
             (_decorations ?? throw new InvalidOperationException("Prepare decoration before recording.")).RenderShadow(context, camera, world, frame,
                 Math.Max(0, maximumCasters - WorkMetrics.DrawnParts), Math.Max(0, maximumDraws - LastDiagnostics.DrawCalls), presentationSeconds);
         LastDiagnostics = prior;
@@ -345,12 +366,12 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         _indexBuffer.Dispose();
         _vertexBuffer.Dispose();
         _texturedPipeline?.Dispose();
-        _decalPipeline?.Dispose();
+        _decalPipeline?.Dispose(); _foliagePipeline?.Dispose(); _foliageShadowPipeline?.Dispose();
         _pipeline.Dispose();
         _shadowPipeline?.Dispose();
         _silhouettePipeline?.Dispose();
         _outlinePipeline?.Dispose();
-        ReleaseMotion();
+        ReleaseMotion(); ReleaseTables();
         _disposed = true;
     }
 
@@ -362,25 +383,14 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
 
     private static bool Finite(Vector3 value) => float.IsFinite(value.X) && float.IsFinite(value.Y) && float.IsFinite(value.Z);
 
-    private static Matrix4x4 CreateArticulatedTransform(
-        Matrix4x4 world,
-        Vector3 pivot,
-        float yawRadians)
+    /// <summary>Turns a mesh around its pivot, on an object with this place in the world.</summary>
+    private static Matrix4x4 CreateHinge(in Matrix4x4 world, Vector3 pivot, float yawRadians)
     {
-        float yaw =
-            float.IsFinite(
-                yawRadians)
-                ? yawRadians
-                : 0.0f;
-
+        float yaw = float.IsFinite(yawRadians) ? yawRadians : 0;
         if (!Matrix4x4.Decompose(world, out Vector3 scale, out _, out _)) scale = Vector3.One;
-        return
-            Matrix4x4.CreateTranslation(
-                -pivot) *
+        return Matrix4x4.CreateTranslation(-pivot) *
             MechanicalMotionSpace.Rotation(scale, Quaternion.CreateFromAxisAngle(Vector3.UnitY, yaw)) *
-            Matrix4x4.CreateTranslation(
-                pivot) *
-            world;
+            Matrix4x4.CreateTranslation(pivot);
     }
 
     private static Vector4 ResolveColor(

@@ -9,6 +9,20 @@ namespace ForgeLine.Graphics.Tests.RenderTelemetry;
 public sealed class NativeRenderTelemetryTests
 {
     [Fact]
+    public void CompletedCopiesAreNotPendingWhenCopyFenceNumbersOutrunGraphicsFences()
+    {
+        using var fixture = new Fixture(false);
+        for (int copy = 0; copy < 8; copy++)
+        {
+            using var vertices = fixture.Device.CreateInitializedStaticBuffer(new(36, StaticGraphicsBufferUsage.Vertex), Fixture.Vertices());
+            Assert.True(fixture.Device.ResourceMemory.PendingUploadBytes >= 36);
+            // Idle flushes and waits for the copy queue without submitting a rendered graphics frame.
+            fixture.Device.WaitForIdle();
+            Assert.Equal(0UL, fixture.Device.ResourceMemory.PendingUploadBytes);
+        }
+    }
+
+    [Fact]
     public void UploadFencesRawTicksAndMemoryRetainTheirActualMeaning()
     {
         using var fixture = new Fixture(false);

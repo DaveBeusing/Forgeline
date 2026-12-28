@@ -1,0 +1,12 @@
+{
+  "id": "texture.vfx.explosion.light_b",
+  "type": "texture",
+  "source": "explosion_light_b.png",
+  "textureUsage": "orm",
+  "textureColorSpace": "linear",
+  "textureGenerateMipmaps": true,
+  "textureMaxDimension": 2048,
+  "textureFormat": "bc7Unorm",
+  "textureMaxMipLevels": 5,
+  "textureCompressionQuality": "fast"
+}

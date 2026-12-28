@@ -27,10 +27,10 @@ public sealed partial class TerrainRenderer
             {
                 var material = chunk.Layers[layer].Material;
                 keys[layer] = GraphicsPostFrameLimits.ValidateOptionalString(material.MaterialId.Value) ?? string.Empty;
-                references.Add(new(roster.AddTexture("terrain-palette-base-color", material.BaseColorTexture), "layer-" + layer + "-base-color"));
-                references.Add(new(roster.AddTexture("terrain-palette-normal", material.NormalTexture), "layer-" + layer + "-normal"));
-                references.Add(new(roster.AddTexture("terrain-palette-orm", material.OrmTexture), "layer-" + layer + "-orm"));
-                references.Add(new(roster.AddTexture("terrain-palette-retained-emissive", material.EmissiveTexture), "layer-" + layer + "-retained-emissive"));
+                references.Add(new(roster.AddTexture("terrain-palette-base-color", (material.Entry?.Description.BaseColor ?? material.BaseColorTexture)), "layer-" + layer + "-base-color"));
+                references.Add(new(roster.AddTexture("terrain-palette-normal", (material.Entry?.Description.Normal ?? material.NormalTexture)), "layer-" + layer + "-normal"));
+                references.Add(new(roster.AddTexture("terrain-palette-orm", (material.Entry?.Description.Orm ?? material.OrmTexture)), "layer-" + layer + "-orm"));
+                references.Add(new(roster.AddTexture("terrain-palette-retained-emissive", (material.Entry?.Description.Emissive ?? material.EmissiveTexture)), "layer-" + layer + "-retained-emissive"));
             }
             var ranges = _source.Patterns.Ranges.Select(r => new GraphicsPostFrameIndexRange(r.FirstIndex, r.IndexCount, r.Step)).ToArray();
             result[order] = new(order, chunk.ChunkIndex, chunk.Coordinate.X, chunk.Coordinate.Z, chunk.Bounds.Minimum, chunk.Bounds.Maximum,
