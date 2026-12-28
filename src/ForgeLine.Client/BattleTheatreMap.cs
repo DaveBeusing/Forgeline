@@ -16,7 +16,8 @@ internal static class BattleTheatreMap
         return theatre.Freeze();
     }
 
-    internal static BattleTheatre Create(RuntimeAssetCatalog? assets, int scale = 1, CancellationToken token = default)
+    internal static BattleTheatre Create(RuntimeAssetCatalog? assets, int scale = 1, bool background = false,
+        CancellationToken token = default)
     {
         var plan = new BattleTheatrePlan(scale);
         var defaults = new GeneratedMapRecipe();
@@ -31,6 +32,6 @@ internal static class BattleTheatreMap
             SettlementProfileId = SettlementGenerator.TownProfile
         }, new string('0', 64), token);
         var ground = ClientGeneratedMapStore.CreateTerrainProfile(package, assets).WithSurroundings(package.CreateTerrain());
-        return new(plan, package.CreateComposition(), ClientGeneratedMapStore.CreateDecorations(package, ground, token), ground, assets, token);
+        return new(plan, package.CreateComposition(), ClientGeneratedMapStore.CreateDecorations(package, ground, token), ground, assets, background, token);
     }
 }

@@ -63,6 +63,24 @@ public sealed class SlowFrameRecorderTests : IDisposable
     }
 
     [Fact]
+    public void ARecordShowsWhichFramesHadToTranslateCode()
+    {
+        using (var recorder = new SlowFrameRecorder(_graphics, 40, _directory))
+        {
+            for (int i = 0; i < 20; i++)
+            {
+                // Code that was made just now cannot have been translated before.
+                if (i == 10) Assert.Equal(11, System.Linq.Expressions.Expression.Lambda<Func<int>>(System.Linq.Expressions.Expression.Constant(11)).Compile()());
+                Add(recorder, FramePhase.Prepare, i == 10 ? 60 : 1);
+            }
+        }
+        using JsonDocument record = Read(_directory);
+        JsonElement work = record.RootElement.GetProperty("frames").EnumerateArray().Single(frame => frame.GetProperty("number").GetInt32() == 10).GetProperty("work");
+        Assert.True(work.GetProperty("methodsCompiled").GetInt64() > 0);
+        Assert.True(work.GetProperty("compilationMilliseconds").GetDouble() > 0);
+    }
+
+    [Fact]
     public void LoadingPausesAndRepeatedSlowFramesDoNotFloodTheDisk()
     {
         var recorder = new SlowFrameRecorder(_graphics, 40, _directory);

@@ -36,17 +36,39 @@ internal static class VegetationVisualMotion
             return instance.Transform.ToMatrix();
         float fade = Math.Clamp((projectedDiameter - 18) / 54, 0, 1);
         fade = fade * fade * (3 - 2 * fade);
-        float amplitude = instance.WorldFeature.Visual switch
-        {
-            WorldVisualId.VegetationConifer or WorldVisualId.VegetationBroadleaf => .008f,
-            WorldVisualId.VegetationScrub => .012f,
-            _ => .02f
-        };
-        Vector3 position = instance.Transform.Position;
-        float phase = MathF.Sin(position.X * .017f + position.Z * .023f) * MathF.PI;
+        float phase = Phase(instance);
         float time = Time(presentationSeconds);
-        float angle = amplitude * fade * (MathF.Sin(time + phase) + .25f * MathF.Sin(2 * time + phase));
+        float angle = Amplitude(instance) * fade * (MathF.Sin(time + phase) + .25f * MathF.Sin(2 * time + phase));
         Matrix4x4 bend = Matrix4x4.CreateFromAxisAngle(Vector3.Normalize(new Vector3(1, 0, .6f)), angle);
         return bend * instance.Transform.ToMatrix();
     }
+
+    /// <summary>
+    /// The same movement taken apart for the graphics card: angle = fade * dot(share, wind). The third value is the size
+    /// that <see cref="ScreenSpaceLod"/> looks at. It is zero for everything that never sways.
+    /// </summary>
+    internal static Vector3 Share(in RenderInstance instance)
+    {
+        if (!Applies(instance)) return Vector3.Zero;
+        float radius = PresentationBounds.ResolveLocalHalfExtents(instance).Length(), phase = Phase(instance);
+        return float.IsFinite(radius) && radius > 0 ? new(Amplitude(instance) * MathF.Cos(phase), Amplitude(instance) * MathF.Sin(phase), radius) : Vector3.Zero;
+    }
+
+    /// <summary>The wind of a moment for all plants. Without a time nothing moves.</summary>
+    internal static Vector2 Wind(double? presentationSeconds)
+    {
+        if (presentationSeconds is not { } seconds) return Vector2.Zero;
+        float time = Time(seconds);
+        return new(MathF.Sin(time) + .25f * MathF.Sin(2 * time), MathF.Cos(time) + .25f * MathF.Cos(2 * time));
+    }
+
+    private static float Amplitude(in RenderInstance instance) => instance.WorldFeature.Visual switch
+    {
+        WorldVisualId.VegetationConifer or WorldVisualId.VegetationBroadleaf => .008f,
+        WorldVisualId.VegetationScrub => .012f,
+        _ => .02f
+    };
+
+    private static float Phase(in RenderInstance instance) =>
+        MathF.Sin(instance.Transform.Position.X * .017f + instance.Transform.Position.Z * .023f) * MathF.PI;
 }

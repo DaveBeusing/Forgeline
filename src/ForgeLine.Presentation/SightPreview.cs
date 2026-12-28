@@ -85,7 +85,7 @@ public sealed class SightPreview
         _smokeTick = snapshot.Tick.Value;
         int count = 0;
         bool changed = false;
-        foreach (RenderInstance instance in snapshot.Instances)
+        foreach (ref readonly InstanceCore instance in snapshot.Instances.Cores)
         {
             if (instance.VfxFeature.Kind != VfxEffectKind.SmokeScreen || count == SmokeScreenSet.MaximumClouds) continue;
             var cloud = new Vector4(instance.Transform.Position, instance.Transform.Scale.X);

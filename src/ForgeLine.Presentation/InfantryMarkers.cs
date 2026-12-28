@@ -41,18 +41,18 @@ internal sealed class InfantryMarkers
         if (!player.IsSpecified || mode == UnitHighlightMode.Off || Strength(camera, enemy: true) <= 0) return;
         bool showOwn = Strength(camera, enemy: false) > 0;
         float half = SizePixels * scale * .5f, spacing = SizePixels * scale * .7f;
-        ReadOnlySpan<RenderInstance> instances = snapshot.Instances;
+        RenderInstanceList instances = snapshot.Instances;
         for (int i = 0; i < instances.Length && Count < MaximumMarkers; i++)
         {
-            ref readonly RenderInstance instance = ref instances[i];
-            UnitId unit = instance.UnitFeature.Unit;
+            ref readonly InstanceCore instance = ref instances.Core(i);
+            UnitId unit = instance.Features.Unit.Unit;
             if (!instance.UnitFeature.IsSpecified || instance.UnitFeature.IsWreck || !instance.Selectable.Owner.IsSpecified ||
                 (instance.Visibility & RenderVisibilityMask.World) == 0) continue;
             bool enemy = instance.Selectable.Owner != player;
             if (!enemy && (!showOwn || unit != UnitIds.RifleSquad && unit != UnitIds.CombatEngineer)) continue;
             bool marked = selected.Contains(instance.Entity);
             if (!marked && mode == UnitHighlightMode.SelectedOnly) continue;
-            float top = PresentationBounds.ResolveLocalHalfExtents(instance).Y;
+            float top = PresentationBounds.ResolveLocalHalfExtents(instances[i]).Y;
             ScreenProjection anchor = camera.WorldToScreen(instance.Transform.Position + Vector3.UnitY * top, width, height);
             if (!anchor.IsVisible) continue;
             Vector2 screen = anchor.Position - new Vector2(0, half + 6 * scale);

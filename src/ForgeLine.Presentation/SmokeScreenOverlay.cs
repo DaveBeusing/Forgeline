@@ -19,7 +19,7 @@ public static class SmokeScreenOverlay
         ArgumentNullException.ThrowIfNull(terrain);
         int count = 0;
         if (snapshot is null) return count;
-        foreach (RenderInstance instance in snapshot.Instances)
+        foreach (InstanceCore instance in snapshot.Instances.Cores)
         {
             if (instance.VfxFeature.Kind != VfxEffectKind.SmokeScreen) continue;
             Vector3 center = instance.Transform.Position, previous = Point(0);

@@ -6,7 +6,6 @@ namespace ForgeLine.Presentation;
 
 public sealed class PresentationSnapshot
 {
-    private readonly RenderInstance[] _instances;
 
     [System.Text.Json.Serialization.JsonIgnore]
     public ChunkDecorationSnapshot? ChunkDecorations { get; init; }
@@ -34,13 +33,37 @@ public sealed class PresentationSnapshot
         PlayerGuidanceSummary? guidance = null,
         OperationsSnapshot? operations = null,
         ActionableAlertSnapshot? alerts = null)
-        : this(instances.ToArray(), tick, tickDuration, simulationEntityCount, intelligence, sessionId, playerExperience, placementPreview, debug, construction, simulationDiagnostics, playerActions, vfxMetrics, strategicOverlay, combatGroups, hover, guidance, operations, alerts)
+        : this(RenderInstanceList.From(instances), tick, tickDuration, simulationEntityCount, intelligence, sessionId, playerExperience, placementPreview, debug, construction, simulationDiagnostics, playerActions, vfxMetrics, strategicOverlay, combatGroups, hover, guidance, operations, alerts)
     {
     }
 
-    // Only extraction transfers a fresh, unaliased array; readers can retain it indefinitely.
+    /// <summary>Shares the instances of another snapshot instead of copying them.</summary>
+    public PresentationSnapshot(
+        SimulationTick tick,
+        TimeSpan tickDuration,
+        int simulationEntityCount,
+        RenderInstanceList instances,
+        FactionIntelligenceSnapshot? intelligence = null,
+        SimulationSessionId sessionId = default,
+        PlayerExperienceSnapshot? playerExperience = null,
+        BuildingPlacementPreviewReadModel? placementPreview = null,
+        PresentationDebugSnapshot? debug = null,
+        BuildingConstructionDebugSnapshot? construction = null,
+        SimulationDiagnosticsSnapshot? simulationDiagnostics = null,
+        PlayerActionSnapshot? playerActions = null,
+        VfxPresentationMetrics vfxMetrics = default,
+        StrategicOverlaySnapshot? strategicOverlay = null,
+        CombatGroupOperationalSnapshot? combatGroups = null,
+        PlayerHoverSummary? hover = null,
+        PlayerGuidanceSummary? guidance = null,
+        OperationsSnapshot? operations = null,
+        ActionableAlertSnapshot? alerts = null)
+        : this(instances, tick, tickDuration, simulationEntityCount, intelligence, sessionId, playerExperience, placementPreview, debug, construction, simulationDiagnostics, playerActions, vfxMetrics, strategicOverlay, combatGroups, hover, guidance, operations, alerts)
+    {
+    }
+
     internal PresentationSnapshot(
-        RenderInstance[] ownedInstances,
+        RenderInstanceList instances,
         SimulationTick tick,
         TimeSpan tickDuration,
         int simulationEntityCount,
@@ -85,7 +108,7 @@ public sealed class PresentationSnapshot
         Operations = operations;
         Alerts = alerts;
         Diagnosis = OperationsDiagnosisSnapshot.Capture(this);
-        _instances = ownedInstances;
+        Instances = instances ?? throw new ArgumentNullException(nameof(instances));
     }
 
     public ConstructionTemplatePreview? ConstructionTemplate { get; init; }
@@ -139,9 +162,15 @@ public sealed class PresentationSnapshot
     public OperationsDiagnosisSnapshot? Diagnosis { get; init; }
     public OperationsCauseSnapshot? OperationsCauses { get; init; }
 
-    public int InstanceCount => _instances.Length;
+    public int InstanceCount => Instances.Length;
 
-    public ReadOnlySpan<RenderInstance> Instances => _instances;
+    public RenderInstanceList Instances { get; }
 
-    internal ref readonly RenderInstance GetInstance(int index) => ref _instances[index];
+    /// <summary>What became different since the snapshot before. Null for snapshots that were put together by hand.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public InstanceChanges? Changes { get; init; }
+
+    internal RenderInstance GetInstance(int index) => Instances[index];
+
+    internal ref readonly InstanceCore GetCore(int index) => ref Instances.Core(index);
 }

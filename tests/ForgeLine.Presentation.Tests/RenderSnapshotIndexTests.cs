@@ -1,5 +1,6 @@
 using System.Numerics;
 using ForgeLine.Core;
+using ForgeLine.Presentation.RenderSubmission;
 using ForgeLine.Simulation;
 using ForgeLine.Game;
 using Xunit;
@@ -9,7 +10,7 @@ namespace ForgeLine.Presentation.Tests;
 public sealed class RenderSnapshotIndexTests
 {
     [Fact]
-    public void SweptClustersNeverRejectVisibleInterpolatedActorsDuringPanAndRotation()
+    public void SweptBoxesNeverRejectVisibleInterpolatedActorsDuringPanAndRotation()
     {
         var camera = new RtsCamera();
         var buffer = new PresentationSnapshotBuffer();
@@ -18,12 +19,15 @@ public sealed class RenderSnapshotIndexTests
         Publish(first, 1);
         var second = first.Select(i => i with { Transform = i.Transform with { Position = i.Transform.Position + new Vector3(160, 0, 0), Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, MathF.PI) } }).ToArray();
         Publish(second, 2);
+        var index = new SpatialSubmissionIndex();
+        index.Update(world);
         foreach (float alpha in new[] { 0, .25f, .5f, .75f, 1 })
         {
             var frustum = ViewFrustum.FromViewProjection(camera.GetMatrices(1600, 900).ViewProjection);
+            index.Query(frustum, world.InstanceCount);
             for (int i = 0; i < world.InstanceCount; i++)
                 if (frustum.Intersects(PresentationBounds.ResolveAxisAlignedBounds(world.GetInterpolatedInstance(i, alpha))))
-                    Assert.True(world.ClusterVisible(i / 32 * 32, frustum));
+                    Assert.True(index.IsCandidate(i));
         }
         void Publish(RenderInstance[] instances, uint tick)
         {
@@ -53,17 +57,14 @@ public sealed class RenderSnapshotIndexTests
     }
 
     [Fact]
-    public void OffscreenClusterRejectsAndInvalidBoundsFailOpen()
+    public void OffscreenInstancesAreRejectedAndInvalidBoundsFailOpen()
     {
         var camera = new RtsCamera();
         var frustum = ViewFrustum.FromViewProjection(camera.GetMatrices(1600, 900).ViewProjection);
-        var index = new RenderSnapshotIndex();
         var instances = Enumerable.Range(1, 32).Select(i => Instance((uint)i, new Vector3(1_000_000), Vector3.One)).ToArray();
-        index.Rebuild(new(new SimulationTick(1), TimeSpan.Zero, 32, instances), null);
-        Assert.False(index.IsVisible(0, frustum));
+        Assert.Empty(Candidates(instances, null, frustum));
         instances[12] = instances[12] with { Transform = instances[12].Transform with { Position = new(float.NaN) } };
-        index.Rebuild(new(new SimulationTick(2), TimeSpan.Zero, 32, instances), null);
-        Assert.True(index.IsVisible(0, frustum));
+        Assert.Equal([12], Candidates(instances, null, frustum));
     }
 
     [Fact]
@@ -71,20 +72,26 @@ public sealed class RenderSnapshotIndexTests
     {
         var camera = new RtsCamera();
         var frustum = ViewFrustum.FromViewProjection(camera.GetMatrices(1600, 900).ViewProjection);
-        var index = new RenderSnapshotIndex();
         for (int x = 0; x < 1600; x += 20)
         {
             var prior = Enumerable.Range(1, 32).Select(i => Instance((uint)i, new Vector3(x, 0, 0), new Vector3(1, 1, 400)) with
                 { Transform = new(new Vector3(x, 0, 0), Quaternion.CreateFromAxisAngle(Vector3.UnitY, MathF.PI / 2), new Vector3(1, 1, 400)) }).ToArray();
             var current = prior.Select(i => i with { Transform = i.Transform with { Scale = Vector3.One },
                 UnitFeature = new(UnitIds.MobileArtillery, UnitPresentationDamageState.Intact) }).ToArray();
-            var before = new PresentationSnapshot(new SimulationTick(1), TimeSpan.Zero, 32, prior);
-            var after = new PresentationSnapshot(new SimulationTick(2), TimeSpan.Zero, 32, current);
-            index.Rebuild(after, before);
             var interpolated = current[0] with { Transform = prior[0].Transform };
-            if (frustum.Intersects(PresentationBounds.ResolveAxisAlignedBounds(interpolated))) Assert.True(index.IsVisible(0, frustum));
+            if (frustum.Intersects(PresentationBounds.ResolveAxisAlignedBounds(interpolated))) Assert.Contains(0, Candidates(current, prior, frustum));
         }
     }
+
+    private static int[] Candidates(RenderInstance[] current, RenderInstance[]? prior, ViewFrustum frustum)
+    {
+        var buffer = new PresentationSnapshotBuffer(); var world = new RenderWorld(); var index = new SpatialSubmissionIndex();
+        if (prior is not null) { buffer.Publish(new(new SimulationTick(1), TimeSpan.Zero, prior.Length, prior)); world.Update(buffer); }
+        buffer.Publish(new(new SimulationTick(2), TimeSpan.Zero, current.Length, current)); world.Update(buffer);
+        index.Update(world); index.Query(frustum, current.Length);
+        return [.. Enumerable.Range(0, current.Length).Where(index.IsCandidate)];
+    }
+
     private static RenderInstance Instance(uint id, Vector3 position, Vector3 scale) =>
         new(new EntityId(id, 1), new(position, Quaternion.Identity, scale), new(1), RenderMaterialHandle.Default, RenderVisibilityMask.World);
 }

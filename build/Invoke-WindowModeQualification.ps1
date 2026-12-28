@@ -188,7 +188,7 @@ function Invoke-ClientSmoke {
     }
     if ($metrics.shaderResourceDescriptorsUsed -ne
         ($metrics.loadedTextureCount + $sceneDescriptors + $shadowDescriptors + $atmosphereDescriptors + $metrics.workDescriptorsUsed)) {
-        throw "Current SRV descriptor usage does not match asset textures plus scene targets during '$ExpectedMode' qualification."
+        throw "Current SRV descriptor usage does not match asset textures, scene targets and compute views during '$ExpectedMode' qualification."
     }
 
     if ($metrics.gpuTimingAvailable -and

@@ -341,6 +341,7 @@ public sealed class D3D12ComputeTests : IDisposable
             });
         _graphics.WaitForIdle();
         Assert.Equal(before, _graphics.Diagnostics.Resources.ShaderResourceDescriptorsUsed);
+        Assert.Equal(0, _graphics.Diagnostics.Resources.WorkDescriptorsUsed);
         Assert.Equal(0, _graphics.Diagnostics.Health.LiveResourceCount);
     }
 

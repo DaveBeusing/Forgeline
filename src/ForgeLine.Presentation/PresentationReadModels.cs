@@ -43,7 +43,8 @@ internal readonly record struct PresentationInteractionRequestSnapshot(
     StrategicOverlayMode StrategicOverlay,
     EntityId HoveredEntity,
     SimulationSessionId HoverSessionId,
-    bool OperationsOpen = false, bool NavigationDiagnosticsOpen = false, NotificationPreferences? Notifications = null);
+    bool OperationsOpen = false, bool NavigationDiagnosticsOpen = false, NotificationPreferences? Notifications = null,
+    ulong Revision = 0);
 
 public sealed class PresentationInteractionState
 {
@@ -251,7 +252,7 @@ public sealed class PresentationInteractionState
                 _strategicOverlay,
                 _hoveredEntity,
                 _hoverSessionId,
-                _operationsOpen, _navigationDiagnosticsOpen, _notifications);
+                _operationsOpen, _navigationDiagnosticsOpen, _notifications, _revision);
         }
     }
 }
@@ -427,6 +428,11 @@ public sealed class PresentationExtractionContext
     public SkirmishStartingBase Side { get; }
 
     public PresentationInteractionState Interaction { get; }
+
+    // What can be built changes only with the stock of the command core. Used only inside the tick.
+    internal PlayerConstructionActionReadModel[]? ConstructionActions { get; set; }
+
+    internal (ulong Stock, bool Free) ConstructionActionsFor { get; set; }
 
     public PlayerCommandGateway Commands { get; }
 }

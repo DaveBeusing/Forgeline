@@ -163,7 +163,11 @@ public static class InfrastructurePresentationCatalog
 
     public static Matrix4x4 AdjustWorldTransform(
         in InfrastructureFeaturePresentationMetadata feature,
-        Matrix4x4 world)
+        Matrix4x4 world) =>
+        Lift(feature) * world;
+
+    /// <summary>Raises roads a little above the ground they lie on.</summary>
+    internal static Matrix4x4 Lift(in InfrastructureFeaturePresentationMetadata feature)
     {
         float localLift =
             feature.Kind switch
@@ -188,7 +192,6 @@ public static class InfrastructurePresentationCatalog
         return Matrix4x4.CreateTranslation(
                    0.0f,
                    localLift,
-                   0.0f) *
-               world;
+                   0.0f);
     }
 }

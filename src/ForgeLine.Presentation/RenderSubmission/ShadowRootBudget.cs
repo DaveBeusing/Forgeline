@@ -1,4 +1,5 @@
 using System.Buffers;
+using System.Numerics;
 
 namespace ForgeLine.Presentation.RenderSubmission;
 
@@ -20,8 +21,8 @@ internal readonly struct ShadowRootBudget : IDisposable
         _costs.AsSpan(0, _count).Clear(); _selected.AsSpan(0, _count).Clear(); _eligible.AsSpan(0, _count).Fill(true);
         for (int i = 0; i < _count; i++)
         {
-            ref readonly RenderInstance root = ref snapshot.GetInstance(i);
-            uint identity = root.Entity.IsValid ? root.Entity.Index * 16777619u ^ root.Entity.Generation : root.DebugIdentity;
+            ref readonly InstanceCore root = ref snapshot.GetCore(i);
+            uint identity = root.Entity.IsValid ? root.Entity.Index * 16777619u ^ root.Entity.Generation : root.Features.DebugIdentity;
             identity ^= identity >> 16; identity *= 0x7feb352d; identity ^= identity >> 15; identity *= 0x846ca68b; identity ^= identity >> 16;
             _priorities[i] = ((ulong)(identity >> 16) << 32) | (uint)i;
         }
@@ -45,15 +46,35 @@ internal readonly struct ShadowRootBudget : IDisposable
             return roots;
         }
         // Large objects first. Among equal sizes the identity spreads the losses over the picture.
-        for (int i = 0; i < _count; i++) _priorities[i] |= (ulong)(ushort)~_sizes[i] << 48;
-        Array.Sort(_priorities, 0, _count);
-        for (int slot = 0; slot < _count; slot++)
+        // Only the sizes that are reached before the budget is used up have to be sorted.
+        int smallest = ushort.MaxValue, largest = 0;
+        for (int i = 0; i < _count; i++)
         {
-            int source = (int)(uint)_priorities[slot];
-            int cost = _costs[source];
-            if (cost == 0 || !_eligible[source] || cost > parts) continue;
-            _selected[source] = true; parts -= cost; roots++;
+            if (!_eligible[i] || _costs[i] == 0) continue;
+            _priorities[i] |= (ulong)(ushort)~_sizes[i] << 48;
+            smallest = Math.Min(smallest, _sizes[i]); largest = Math.Max(largest, _sizes[i]);
         }
+        int first = (ushort)~largest, ranges = largest - smallest + 1;
+        int[] rentedEnds = ArrayPool<int>.Shared.Rent(ranges + 1);
+        ulong[] rentedOrder = ArrayPool<ulong>.Shared.Rent(_count);
+        Span<int> ends = rentedEnds.AsSpan(0, ranges + 1);
+        Span<ulong> order = rentedOrder.AsSpan(0, _count);
+        ends.Clear();
+        for (int i = 0; i < _count; i++) if (_eligible[i] && _costs[i] > 0) ends[(int)(_priorities[i] >> 48) - first + 1]++;
+        for (int i = 1; i <= ranges; i++) ends[i] += ends[i - 1];
+        for (int i = 0; i < _count; i++) if (_eligible[i] && _costs[i] > 0) order[ends[(int)(_priorities[i] >> 48) - first]++] = _priorities[i];
+        for (int range = 0, slot = 0; range < ranges && parts > 0; range++)
+        {
+            if (ends[range] - slot > 1) order[slot..ends[range]].Sort();
+            for (; slot < ends[range]; slot++)
+            {
+                int source = (int)(uint)order[slot];
+                int cost = _costs[source];
+                if (cost > parts) continue;
+                _selected[source] = true; parts -= cost; roots++;
+            }
+        }
+        ArrayPool<int>.Shared.Return(rentedEnds); ArrayPool<ulong>.Shared.Return(rentedOrder);
         return roots;
     }
     internal bool Selected(int source) => _selected[source];

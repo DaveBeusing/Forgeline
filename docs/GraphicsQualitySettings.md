@@ -118,4 +118,4 @@ Release builds, architecture/version checks, policy, migration, native scaling/d
 
 Additive schema 3 fields environment, vegetation and terrainResidency preserve neutral defaults and survive preset changes. Invalid values use existing graphics quarantine. Weather controls are development/configuration inputs with the normal next-session lifecycle; no new UI rows are introduced. See [World environment rendering](WorldEnvironmentRendering.md) for bounds and fallback.
 
-Depth-guided spatial reconstruction uses existing scene/depth, retains native overlays and adds no history target. ExecuteIndirect and temporal upscaling remain evaluated deferrals. See [scalable rendering](ScalableRendering.md) for evidence and limitations.
+Depth-guided spatial reconstruction uses existing scene/depth, retains native overlays and adds no history target. Temporal upscaling remains an evaluated deferral. Large worlds use [indirect draws](adr/ObjectsChosenByTheGraphicsCard.md). See [scalable rendering](ScalableRendering.md) for evidence and limitations.

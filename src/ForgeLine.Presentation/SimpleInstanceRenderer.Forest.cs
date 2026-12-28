@@ -1,5 +1,6 @@
+using System.Collections.Concurrent;
+using System.Globalization;
 using System.Numerics;
-using ForgeLine.Assets;
 using ForgeLine.World;
 
 namespace ForgeLine.Presentation;
@@ -11,9 +12,8 @@ public sealed partial class SimpleInstanceRenderer
     // Around such a size both levels are drawn, and each one covers a part of the pixels.
     private const float ForestFadeBand = .1f;
 
-    private readonly Dictionary<string, string[]> _forestMeshes = new(StringComparer.Ordinal);
-    // Entries of this selection. The palettes hand out the same strings again and again.
-    private readonly Dictionary<string, ForestLook?> _passForests = new(ReferenceEqualityComparer.Instance);
+    // Only immutable names are shared. Resource lookup and part output remain block-local.
+    private readonly ConcurrentDictionary<string, string[]> _forestMeshes = new(StringComparer.Ordinal);
 
     /// <summary>Level between 0 and 3 and how much of the next level is already visible.</summary>
     internal static (int Level, float NextShare) SelectForestLevel(float diameter, float diameterScale)
@@ -28,53 +28,54 @@ public sealed partial class SimpleInstanceRenderer
         return (ForestLevelPixels.Length, 0);
     }
 
-    private ForestLook? FindForest(string asset)
+    private string[] ForestMeshNames(string asset) => _forestMeshes.GetOrAdd(asset, static name =>
     {
-        if (_runtimeAssets is null) return null;
-        if (_passForests.TryGetValue(asset, out ForestLook? known)) return known;
-        ForestLook? look = null;
-        if (ForestCatalog.Find(asset) is not null)
-        {
-            if (!_forestMeshes.TryGetValue(asset, out string[]? names))
-                _forestMeshes.Add(asset, names = [asset, .. Enumerable.Range(1, ForestCatalog.Levels - 1).Select(level => $"{asset}_lod{level}")]);
-            var meshes = new int[ForestCatalog.Levels];
-            // A stump has no flat view and keeps its last level.
-            for (int level = 0; level < meshes.Length; level++) meshes[level] = FindMesh(names[level]) is >= 0 and int mesh ? mesh : level > 0 ? meshes[level - 1] : -1;
-            if (meshes[0] >= 0) look = new(meshes, FindMaterial(ForestCatalog.SummerMaterialId), FindMaterial(ForestCatalog.AutumnMaterialId));
-        }
-        _passForests.Add(asset, look);
-        return look;
-    }
+        var names = new string[ForestCatalog.Levels];
+        names[0] = name;
+        for (int level = 1; level < names.Length; level++) names[level] = name + "_lod" + level.ToString(CultureInfo.InvariantCulture);
+        return names;
+    });
 
-    private void ResolveForest(ForestLook forest, bool autumn, float diameter, ref SelectedLook look)
+    private sealed partial class SelectionBlock
     {
-        (int level, float share) = SelectForestLevel(diameter, _lodDiameterScale);
-        look.Forest = true;
-        look.ForestLevel = level;
-        look.Mesh = forest.Meshes[level];
-        look.Material = autumn ? forest.Autumn : forest.Summer;
-        if (share > 0 && forest.Meshes[level + 1] != look.Mesh) { look.FadeMesh = forest.Meshes[level + 1]; look.FadeShare = share; }
-        // The outline of the third level is enough for a shadow, and it costs a tenth.
-        look.ShadowMesh = forest.Meshes[Math.Max(level, 2)];
-    }
-
-    private void AddForest(in Matrix4x4 transform, in SelectedLook look, in PartSource source, int mainViews)
-    {
-        int visible = source.Views & mainViews, shadows = source.Views & ~mainViews;
-        if (visible != 0)
+        private bool ResolveForest(in DecorationRenderMetadata decoration, float diameter, int views, ref SelectedLook look)
         {
-            PartSource part = source with { Views = (byte)visible };
-            if (look.FadeMesh < 0) AddPart(transform, look.Mesh, -1, part);
-            else
+            string[] names = Owner.ForestMeshNames(decoration.MeshAssetId!);
+            Span<int> meshes = stackalloc int[ForestCatalog.Levels];
+            for (int level = 0; level < meshes.Length; level++)
             {
-                // The shader reads a positive opacity as the share of this level and a negative one as the share of the other.
-                float stays = 1 - look.FadeShare;
-                AddPart(transform, look.Mesh, -1, part with { Color = part.Color with { W = stays } });
-                AddPart(transform, look.FadeMesh, -1, part with { Color = part.Color with { W = -stays } });
+                int mesh = FindMesh(names[level]);
+                // Stumps have no fourth view and retain their last real mesh.
+                meshes[level] = mesh >= 0 ? mesh : level > 0 ? meshes[level - 1] : -1;
             }
+            int summer = FindMaterial(ForestCatalog.SummerMaterialId), autumn = FindMaterial(ForestCatalog.AutumnMaterialId);
+            if (_unresolved || meshes[0] < 0) return false;
+            (int selected, float share) = SelectForestLevel(diameter, Owner._lodDiameterScale);
+            look.Forest = true;
+            look.ForestLevel = selected;
+            look.Mesh = meshes[selected];
+            look.Material = decoration.Autumn ? autumn : summer;
+            if (share > 0 && meshes[selected + 1] != look.Mesh) { look.FadeMesh = meshes[selected + 1]; look.FadeShare = share; }
+            look.ShadowMesh = meshes[Math.Max(selected, 2)];
+            CountLod(views, selected);
+            return true;
         }
-        if (shadows != 0) AddPart(transform, look.ShadowMesh, -1, source with { Views = (byte)shadows, Moves = false });
-    }
 
-    private sealed record ForestLook(int[] Meshes, int Summer, int Autumn);
+        private void AddForest(in Matrix4x4 transform, in Matrix4x4 place, in SelectedLook look, in PartSource source, int mainViews)
+        {
+            int visible = source.Views & mainViews, shadows = source.Views & ~mainViews;
+            if (visible != 0)
+            {
+                PartSource part = source with { Views = (byte)visible };
+                if (look.FadeMesh < 0) AddPart(transform, place, look.Mesh, -1, part);
+                else
+                {
+                    float stays = 1 - look.FadeShare;
+                    AddPart(transform, place, look.Mesh, -1, part with { Color = part.Color with { W = stays } });
+                    AddPart(transform, place, look.FadeMesh, -1, part with { Color = part.Color with { W = -stays } });
+                }
+            }
+            if (shadows != 0) AddPart(transform, place, look.ShadowMesh, -1, source with { Views = (byte)shadows, Moves = false });
+        }
+    }
 }

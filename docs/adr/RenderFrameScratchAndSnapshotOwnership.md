@@ -1,5 +1,7 @@
 # Render frame scratch and snapshot ownership
 
+Status: The part about the renderer is accepted. The part about snapshots is superseded by [Small snapshots and their changes](SmallSnapshotsAndTheirChanges.md).
+
 ## Decision
 
 SimpleInstanceRenderer keeps render-owner scratch: a reusable batch lookup, batch slots with index lists, one part list per frame shared by all views, and contiguous instance staging. Each frame clears keys, instance counts, offsets and resource references before reuse. Slots follow first encounter order; batching keys, visibility, LOD, attachments and draw order are unchanged. Only the populated staging prefix is uploaded. SetData consumes the span synchronously; it must not retain CPU scratch.
@@ -8,7 +10,7 @@ Capacity doubles on demand with checked arithmetic. A frame can exceed the reten
 
 GPU upload buffers remain indexed by graphics frame index. Replacement first creates a new buffer, then disposes the previous wrapper through existing last-use fence retirement. Creation failure preserves the old buffer. CPU reset never changes GPU fence, descriptor or upload-buffer ownership. Native frame capacity retains its existing high-water policy independently of the CPU retention budget.
 
-PresentationExtractor transfers its freshly allocated, unaliased render-instance array through an internal snapshot constructor. It never mutates that array again. A complete base-instance capture with no VFX uses the captured array directly; filtered or VFX-bearing captures still assemble an exact-length array. Public snapshot construction continues to copy caller input. Snapshots remain GC-owned and can be retained indefinitely across publication, interpolation and subsequent ticks; there is no pooled return or lease expiry.
+How snapshots are built and shared is described in [Small snapshots and their changes](SmallSnapshotsAndTheirChanges.md). They remain GC-owned and can be retained indefinitely. There is no pooled return or lease expiry.
 
 ClientRenderHost.Publish retains defensive copies of gameplay/debug line and label arrays and selected entity IDs. The caller's array types provide no ownership-transfer promise. Removing those copies would permit mutation while a reader holds an older frame. Other referenced read models retain their existing immutable contracts.
 

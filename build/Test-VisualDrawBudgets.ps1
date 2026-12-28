@@ -78,4 +78,25 @@ Reject $value # The actual background draw cannot be omitted from the total.
 $value = Metrics 11
 $value.totalMeasuredDrawCalls++
 Reject $value # A draw without a background category is not accounted for.
+# Late draws have their own limit too.
+function Late([int]$Draws, [int]$Late) {
+    $value = Metrics $Draws 1 1
+    $value | Add-Member -NotePropertyName lateInstanceDrawCalls -NotePropertyValue $Late
+    $value.totalMeasuredDrawCalls += $Late
+    return $value
+}
+Check (Late 13 0)
+Check (Late 4 4)
+Reject (Late 4 5)
+Reject (Late 4 13)
+Reject (Late 4 14)
+Reject (Late 13 -1)
+Reject (Late 14 1)
+$invalid = Late 13 4
+$invalid.totalMeasuredDrawCalls -= 4
+Reject $invalid
+$combined = Late 13 4
+$combined.framePasses | Add-Member -NotePropertyName backgroundDrawCalls -NotePropertyValue 1
+$combined.totalMeasuredDrawCalls++
+Check $combined
 Write-Output 'LOD-aware visual draw-budget contracts passed.'
