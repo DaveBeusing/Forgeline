@@ -19,10 +19,12 @@ public sealed class ParticleEffectSubmissionTests
         submission.Prepare(source, camera, 1280, 720, 0, false);
         submission.Prepare(source, camera, 1280, 720, .1, false);
         GraphicsParticle[] particles = submission.Particles.ToArray();
-        Assert.Equal(16, particles.Length);
-        Assert.All(particles[..8], particle => Assert.Equal(particles[0].OriginAge.Z, particle.OriginAge.Z));
-        Assert.All(particles[8..], particle => Assert.Equal(particles[8].OriginAge.Z, particle.OriginAge.Z));
-        Assert.NotEqual(particles[0].OriginAge.Z, particles[8].OriginAge.Z);
+        Assert.Equal(20, particles.Length);
+        Assert.Equal(16, particles.Count(particle => particle.Shape.Z == (float)ParticleVisualKind.Muzzle));
+        Assert.Equal(4, particles.Count(particle => particle.Shape.Z == (float)ParticleVisualKind.Smoke));
+        Assert.All(particles[..10], particle => Assert.Equal(particles[0].OriginAge.Z, particle.OriginAge.Z));
+        Assert.All(particles[10..], particle => Assert.Equal(particles[10].OriginAge.Z, particle.OriginAge.Z));
+        Assert.NotEqual(particles[0].OriginAge.Z, particles[10].OriginAge.Z);
     }
 
     [Fact]
