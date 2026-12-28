@@ -324,7 +324,7 @@ The context changes resource states and waits for earlier writes by itself, righ
 
 Recorded frame evidence knows only direct draws. A frame that is recorded as evidence rejects compute work and indirect draws.
 
-`DepthPyramid` is the first user. It fills the mips of a depth picture with the farthest depth of each area, which is the smallest one in [scene depth](#direction-of-scene-depth). Nothing in the game calls it yet.
+`DepthPyramid` fills depth mips with the farthest depth of each area, which is the smallest value in [scene depth](#direction-of-scene-depth). The GPU object-selection path uses it for [occlusion](adr/ObjectsHiddenByOthers.md). Captures and CPU-selected worlds omit that path.
 
 The reasons are in [the decision record](adr/ComputeWorkAndMinimumGraphicsHardware.md).
 
@@ -435,16 +435,9 @@ The Windows client smoke is a bounded terrain-rendering validation. CI records C
 
 ## Deferred Rendering Work
 
-This foundation deliberately does not implement:
+The interactive client implements unit/building rendering, compiled model loading, copied presentation extraction, fog of war, GPU object selection and occlusion. See the [feature inventory](RendererFeatureInventory.md) for consumers and fallback paths.
 
-- unit/building rendering
-- model loading
-- render extraction from ECS/game state
-- fog-of-war rendering
-- advanced culling
-- general-purpose post-processing effects and HDR display output
-- editor rendering
-- Vulkan
+General-purpose post-processing chains, HDR display output, editor rendering and Vulkan remain outside the implemented scope. Existing scene composition, ambient occlusion and antialiasing are described below.
 
 ## Render-thread ownership
 

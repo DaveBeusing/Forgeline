@@ -73,7 +73,7 @@ Rebase concurrent PRs onto current master and refresh their version before integ
 ## Canonical validation path
 
 > [!IMPORTANT]
-> This is the complete local reproduction sequence for a PR. The required remote `build-test` result belongs to the exact source under review. A successful build, selected tests, smoke run or earlier green revision does not substitute for that complete CI job.
+> The sequence below covers the core local checks. The [CI workflow](../.github/workflows/ci.yml) defines the complete required job, including focused feature gates and native captures. The remote `build-test` result belongs to the exact source under review.
 
 ```powershell
 # 1. Version, restore, project graph and Release build
@@ -96,12 +96,13 @@ dotnet run --project src/ForgeLine.Headless/ForgeLine.Headless.csproj --configur
 # 4. Complete solution, reproducible local package and natural terminal match
 dotnet test --solution ForgeLine.sln --configuration Release --no-build --max-parallel-test-modules 1
 pwsh ./build/Publish-PreAlpha.ps1 -Configuration Release -VerifyReproducible -RuntimeAssetRoot assets/runtime
+pwsh ./build/Publish-DeveloperDemo.ps1 -Configuration Release -VerifyReproducible -RuntimeAssetRoot assets/runtime
 dotnet run --project src/ForgeLine.Headless/ForgeLine.Headless.csproj --configuration Release --no-build -- --scenario central-divide --profile validation --ticks 80000 --seed 2026 --require-terminal --diagnostics-output artifacts/match.json
 ```
 
 Run solution test modules **one at a time**, as CI does. Native desktop consumers and bounded simulation/client waits share machine resources. This preserves the full suite, assertions and deadlines; it does not filter tests or weaken the natural terminal-match requirement.
 
-The CI workflow runs for PRs targeting `master` and pushes to `master`. Native client smoke is Windows-specific. Diagnostic JSON is uploaded as the `engine-diagnostics` artifact. The workflow includes additional focused feature gates before the complete suite; consult the workflow for their exact current selections.
+The CI workflow runs for PRs targeting `master`, pushes to `master` and manual dispatch. It also checks save/replay recovery, Public/Developer package boundaries, the extracted Developer demo, fresh-install startup and native/WARP reference captures. Consult the workflow for exact commands and ordering. Native client checks are Windows-specific. Diagnostic artifacts retain failures; package artifacts upload after successful validation.
 
 The terminal gate uses seed **2026**, an **80,000-tick ceiling** and **`--require-terminal`**. Preserve the natural result and configured stock. A forced winner, free resources or shortened replacement workload cannot satisfy it.
 
@@ -151,7 +152,7 @@ dotnet run --project src/ForgeLine.Client/ForgeLine.Client.csproj --configuratio
 dotnet run --project src/ForgeLine.Client/ForgeLine.Client.csproj --configuration Release --no-build -- --smoke-test
 ```
 
-The client never starts asset compilation. For explicit content preparation, use `Build-RuntimeAssets.ps1 -Mode development`; publish/build modes and invalid override handling are documented in [Asset Pipeline](AssetPipeline.md#build-modes-and-deployment-integrity). Native bootstrap checkpoints are described in [Startup diagnostics](StartupDiagnostics.md).
+The preferred launcher explicitly enables Developer Tools and uses isolated Developer build outputs. The direct `dotnet run` above uses the default Public outputs. The client never starts asset compilation. For explicit content preparation, use `Build-RuntimeAssets.ps1 -Mode development`; publish/build modes and invalid override handling are documented in [Asset Pipeline](AssetPipeline.md#build-modes-and-deployment-integrity). Native bootstrap checkpoints are described in [Startup diagnostics](StartupDiagnostics.md).
 
 Synthetic `--render-stress` instances are opt-in presentation load added after authoritative gameplay/navigation construction. They do not change gameplay navigation topology. Debug/world overlays expose copied diagnostics; they do not own simulation truth.
 

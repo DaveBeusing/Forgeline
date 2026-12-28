@@ -1,5 +1,24 @@
 # Build Support
 
+[Development](../docs/Development.md) describes setup and local validation. The [CI workflow](../.github/workflows/ci.yml) defines the complete required checks.
+
+## Common tasks
+
+Run from the repository root with PowerShell 7:
+
+| Task | Command |
+| --- | --- |
+| Build and launch the Developer client | `pwsh ./build/Start-DevelopmentClient.ps1` |
+| Build and qualify runtime assets | `pwsh ./build/Build-RuntimeAssets.ps1 -Mode build` |
+| Validate project dependencies | `pwsh ./build/Validate-ProjectReferences.ps1` |
+| Prepare one PATCH increment | `pwsh ./build/Increment-PrVersion.ps1 -BaseRef origin/master` |
+| Package the Public client | `pwsh ./build/Publish-PreAlpha.ps1 -Configuration Release -VerifyReproducible` |
+| Package the Developer demo | `pwsh ./build/Publish-DeveloperDemo.ps1 -Configuration Release -VerifyReproducible` |
+
+Reports and packages go under `artifacts/`. Repository-wide build configuration lives in [Directory.Build.props](../Directory.Build.props), [Directory.Packages.props](../Directory.Packages.props) and [global.json](../global.json).
+
+## Authoring and qualification
+
 `Author-ProductionSurfaces.py` rebuilds native 4096-pixel physical texture
 masters (numpy/Pillow). Run `Refine-ProductionMeshes.py` followed by
 `Author-IndustrialProps.py` to reproduce the corresponding manufactured
@@ -15,10 +34,6 @@ sockets and source texture dimensions from the compiled catalog.
 `Invoke-RtsReferenceQualification.ps1` runs twelve resolution/zoom smoke cases
 with isolated settings and flags display clamps. See [RTS visual reference
 qualification](../docs/RtsVisualReferenceQualification.md) for acceptance limits.
-
-Repository-wide build configuration is centralized in the root `Directory.Build.props`, `Directory.Packages.props`, and `global.json`.
-
-Additional build scripts belong in this directory when they become necessary. The foundation intentionally avoids wrapper scripts until they add value beyond the canonical .NET CLI commands.
 
 `Invoke-ScalabilityQualification.ps1` captures the bounded CPU matrix, optional extended samples and opt-in native GPU reports. `Compare-ScalabilityReports.ps1` checks comparison metadata and produces advisory percentile/allocation deltas. See [Scalability qualification](../docs/ScalabilityQualification.md) for prerequisites and interpretation.
 

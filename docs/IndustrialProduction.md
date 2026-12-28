@@ -20,7 +20,7 @@
 - [Headless Validation](#headless-validation)
 - [Performance Validation](#performance-validation)
 - [Human Player Controls](#human-player-controls)
-- [Planned local conveyor integration](#planned-local-conveyor-integration)
+- [Local conveyor integration](#local-conveyor-integration)
 - [Production and logistics diagnosis](#production-and-logistics-diagnosis)
 - [Optional operations rules](#optional-operations-rules)
 
@@ -254,9 +254,11 @@ The palette displays facility-local input quantities, output-derived desired-sto
 
 Every operation crosses `PlayerCommandGateway`. The player-facing adapter validates ownership before delegating to the existing production commands. The presentation layer never creates production output, reserves inventory, advances progress, or mutates `ProductionFacility` state.
 
-## Planned local conveyor integration
+<a id="planned-local-conveyor-integration"></a>
 
-The proposed [Base Conveyor Logistics](BaseConveyorLogistics.md) design enables explicit local material ports for compatible solid inputs and outputs. Its [Directorate port matrix](BaseConveyorPortMatrix.md) describes intended interfaces, not implemented transport. Current production, recipes, inventory reservations and power gating remain authoritative; conveyor delivery must not bypass them.
+## Local conveyor integration
+
+[Base conveyors](BaseConveyorLogistics.md) transfer eligible resources between compatible facility ports. The [Directorate port matrix](BaseConveyorPortMatrix.md) defines supported inputs, outputs and the temporary refinery handling of Volatiles and Fuel. Production still consumes facility-local inventory and retains recipe, reservation and power checks. Conveyor handoffs use physical inventory transfers.
 
 ## Production and logistics diagnosis
 

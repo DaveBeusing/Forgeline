@@ -504,7 +504,7 @@ The first VFX baseline is authored below:
 assets/source/vfx/
 ```
 
-It uses ordinary compiled mesh/material assets because the current runtime contract intentionally exposes only Mesh, Texture, and Material asset types. Effect lifetime, distance reduction, event mapping, pooling, and socket behavior are presentation contracts rather than source-asset metadata.
+It uses compiled mesh, texture and material assets. Effect lifetime, distance reduction, event mapping, pooling and socket behavior are presentation contracts rather than source-asset metadata.
 
 Stable IDs use `vfx.combat.*`, `vfx.destruction.*`, `vfx.logistics.*`, and `material.vfx.*`. Runtime code never reads the glTF or material authoring files directly.
 
@@ -516,11 +516,11 @@ The initial RTS information-layer source set lives below:
 assets/source/ui/
 ```
 
-Semantic UI IDs use the `ui.icon.*` namespace and compile through the existing material asset path. The current renderer draws compact procedural glyph geometry while compiled material records provide stable runtime identity and tint data. This avoids introducing a parallel atlas/vector format before the asset runtime owns one.
+Semantic UI IDs use the `ui.icon.*` namespace. Compiled material records provide stable identity and tint data through `RuntimeUiIconPalette`; procedural glyphs remain available for overlay and fallback paths.
 
 The set covers resources, unit/building roles, commands, cursors, supply states, minimap/strategic symbols, and status indicators. Runtime UI code resolves IDs through `RtsUiIconCatalog`; features do not own duplicate file-path copies. `RuntimeUiIconPalette` is the single cached material/tint resolver shared by the production HUD renderers, so each surface does not reparse the same runtime material payload independently.
 
-The runtime still exposes no dedicated UI vector/atlas type. Production HUD qualification therefore keeps procedural glyphs as the supported representation rather than loading authoring files directly or adding a hand-maintained runtime format. A future texture/vector icon payload must be added through the normal Asset Compiler and `RuntimeAssetCatalog`, preserve the existing `ui.icon.*` IDs, and demonstrate the same DPI/readability behavior.
+Production frontend and HUD surfaces also use compiled skin/atlas data (`RuntimeUiSkinData`). `UiSkinResources` prepares shared atlas pages on the graphics owner; `UiSkinBatch` draws them. Missing required production sprites fail preparation. Runtime UI does not load authoring files. See [graphical battlefield HUD](GraphicalBattlefieldHud.md#rendering-and-asset-ownership) and [graphical frontend](GraphicalFrontend.md).
 
 See [RTS Information Layer](RTSInformationLayer.md) for mapping and presentation ownership.
 
@@ -529,18 +529,13 @@ See [RTS Information Layer](RTSInformationLayer.md) for mapping and presentation
 From the repository root:
 
 ```powershell
-dotnet run --project tools/ForgeLine.AssetCompiler/ForgeLine.AssetCompiler.csproj -- \
-  --source assets/source \
-  --runtime assets/runtime
+dotnet run --project tools/ForgeLine.AssetCompiler/ForgeLine.AssetCompiler.csproj -- --source assets/source --runtime assets/runtime
 ```
 
 Force a clean rebuild:
 
 ```powershell
-dotnet run --project tools/ForgeLine.AssetCompiler/ForgeLine.AssetCompiler.csproj -- \
-  --source assets/source \
-  --runtime assets/runtime \
-  --clean
+dotnet run --project tools/ForgeLine.AssetCompiler/ForgeLine.AssetCompiler.csproj -- --source assets/source --runtime assets/runtime --clean
 ```
 
 The command exits non-zero on compiler errors and prints diagnostic codes with the offending stable ID and source path where available.
@@ -627,9 +622,9 @@ Intentional non-physical categories remain outside this completeness rule:
 
 ## Current Boundary
 
-This baseline includes shared Directorate materials and BC7 runtime textures. Higher-resolution production masters, unique hero art, animation retargeting, audio conversion, a generic editor framework, texture streaming, virtual texturing, and final shipping-package optimization remain acceptance work.
+The pipeline includes production texture masters, shared Directorate materials, BC7 textures, compiled UI skins and [budgeted texture/mesh streaming](adr/DetailAsNeeded.md). Offline mip generation and compression remain compiler responsibilities; runtime streaming consumes those compiled payloads.
 
-Offline mip generation and compression are compiler responsibilities and runtime consumes the compiled chain directly. Texture arrays or streaming must extend this same contract.
+Audio uses its [separate playback catalog](SpatialWorldAudio.md). General animation retargeting, a generic editor framework, virtual texturing and final shipping-package optimization remain outside this pipeline's implemented scope. Structural checks do not establish human art or target-hardware performance acceptance.
 
 ## Committed Vertical Slice world assets
 
