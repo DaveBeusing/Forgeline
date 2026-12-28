@@ -23,6 +23,12 @@ The masters also contain a mortar. No unit uses it yet.
 
 `infantry_shapes.py` builds the bodies, the equipment and the weapons, `infantry_poses.py` the actions, `infantry_textures.py` the painted atlas, and `infantry_models.py` turns them into Blender files. Everything is original. There are no real insignia.
 
+![The same squads before and now, at 40 m](evidence/infantry-models/before-after-40m.jpg)
+
+![All actions of the rifle squad in the near, middle and far detail level](evidence/infantry-models/actions-rifle-squad.jpg)
+
+![All actions of the combat engineers in the near, middle and far detail level](evidence/infantry-models/actions-combat-engineers.jpg)
+
 ### Uniforms and team color
 
 All soldiers share one 1024-pixel atlas with one color map per camouflage and common normal and roughness maps of 512 pixels.
@@ -36,6 +42,10 @@ All soldiers share one 1024-pixel atlas with one color map per camouflage and co
 `SimpleInstanceRenderer.Camouflage` selects the set. All maps have a temperate climate today, so the game uses the first one.
 
 The helmet band and the shoulder patches wear the color of the side. The material says `"teamColor": true`, and the alpha of its color map is the share of the own color: 1 keeps the painted color, 0 takes the color of the team. Such a material is always opaque. The own and the enemy color come from the display settings, so the palettes for color-blind players work here too. They also show when highlights are turned off. Wrecks and units without an owner are grey.
+
+An armband is less than a pixel wide from far away. Between 50 and 110 m the whole figure therefore leans slightly towards the color of its side.
+
+![The same squads before and now at the normal height of the camera, about 120 m, enlarged three times](evidence/infantry-models/before-after-120m.jpg)
 
 ## Rig and compiler
 
@@ -66,7 +76,7 @@ A squad shows its state by how low it keeps. No symbol is needed to tell the sta
 
 The posture comes from the suppression level and the [cover area](CoverAndVisualOcclusion.md#infantry-cover-rule) at the squad's position in the completed tick. While a squad keeps low, hits and reloading do not make it stand up. The four figures of a squad move out of step.
 
-![Left from top to bottom: normal, pinned, suppressed, normal and in cover at about 90 m. Right: normal, pinned and in cover up close](evidence/infantry-postures/postures.jpg)
+[The pictures of all actions](#the-soldiers) show each posture.
 
 Changes between actions take a quarter of a second. During that time each joint moves from the frozen old pose to the new one in three steps. Shots, hits and deaths show at once.
 
@@ -78,12 +88,10 @@ Each detail level has its own store with four frame slots. A slot holds at most 
 
 | Scene | New poses | Time | Upload memory per slot |
 | --- | --- | --- | --- |
-| All squads walk in step | 2 | 0.7 ms | 1.3 MB |
-| Every squad has its own action, phase and change | 24 | 8.6 ms | 15.0 MB |
+| All squads walk in step | 2 | 1.3 ms | 2.0 MB |
+| Every squad has its own action, phase and change | 24 | 11.8 ms | 24.1 MB |
 
-The detailed meshes have 5,120 triangles (rifle squad) and 7,424 triangles (combat engineers), so 200 low squads in view draw at most 1.5 million.
-
-The second row is the most that a frame can cost. The earlier limit of 16 poses took 0.57 ms per pose, now it is 0.36 ms. The clips have 24 steps per second, so at higher frame rates most frames reuse the poses of the last one.
+The numbers are for the near detail level, which only squads close to the camera use. One pose of it takes 0.49 ms. The middle level has less than a third of the vertices and the far level about a ninth, and the cost falls with them. The clips have 24 steps per second, so at higher frame rates most frames reuse the poses of the last one.
 
 ## Author, edit and qualify
 
