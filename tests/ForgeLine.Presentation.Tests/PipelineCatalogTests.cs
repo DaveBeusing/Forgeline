@@ -10,6 +10,26 @@ public sealed class PipelineCatalogTests
         [.. PipelineCatalog.DescribeAll().Select(static describe => describe())]);
 
     [Fact]
+    public void ProceduralAndSheetParticleVariantsAreBothInTheOfflineCatalog()
+    {
+        var recorder = new GraphicsPipelineRecorder(new(true, 1, false), GraphicsAtmosphereSettings.Default, default, default);
+        using var procedural = GpuParticleRenderer.CreatePipeline(recorder);
+        using var sheet = GpuParticleRenderer.CreatePipeline(recorder, hasSheet: true);
+        Assert.Equal(0, procedural.Description.PixelTextureCount);
+        Assert.Equal(3, sheet.Description.PixelTextureCount);
+        Assert.True(procedural.Description.SceneDepthReceiver && sheet.Description.SceneDepthReceiver);
+        Assert.Equal(33, procedural.Description.VertexRootConstantCount + procedural.Description.PixelTextureCount + 1);
+        Assert.Equal(36, sheet.Description.VertexRootConstantCount + sheet.Description.PixelTextureCount + 1);
+        string plainHash = Hash(procedural.Description.PixelShader), sheetHash = Hash(sheet.Description.PixelShader);
+        Assert.NotEqual(plainHash, sheetHash);
+        var known = All.Value.SelectMany(static pipelines => pipelines).Select(pipeline => Hash(pipeline.PixelShader)).ToHashSet();
+        Assert.Contains(plainHash, known);
+        Assert.Contains(sheetHash, known);
+
+        static string Hash(GraphicsShaderBytecode shader) => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(shader.Data.Span));
+    }
+
+    [Fact]
     public void EveryShaderFileBelongsToAPipelineOfTheCatalog()
     {
         string[] used = [.. All.Value.SelectMany(static pipelines => pipelines)

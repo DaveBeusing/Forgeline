@@ -32,6 +32,7 @@ public static class PipelineCatalog
             DirectionalShadowCasterPipeline.Create(recorder, instanced: true, foliage: true);
         }
         GpuParticleRenderer.CreatePipeline(recorder);
+        GpuParticleRenderer.CreatePipeline(recorder, hasSheet: true);
         WaterRenderer.CreatePipeline(recorder, terrainDetail);
         foreach (bool depth in (ReadOnlySpan<bool>)[false, true])
         {

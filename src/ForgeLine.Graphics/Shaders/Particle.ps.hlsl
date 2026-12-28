@@ -7,6 +7,7 @@ float Billow(float2 p) {
         lerp(Hash(cell + float2(0,1)), Hash(cell + float2(1,1)), part.x), part.y);
 }
 Texture2D<float> SceneDepth : register(t15);
+#ifndef PARTICLE_NO_SHEET
 Texture2D SheetFirst : register(t0);  // light from the right, from above and from the front, cover
 Texture2D SheetSecond : register(t1); // light from the left, from below and from behind, glow
 Texture2D SheetMotion : register(t2);
@@ -39,6 +40,7 @@ float4 ShadeSheet(Output input, float2 at) {
     float3 fire = glow * float3(4.2, .5 + 2.2 * saturate(glow * .45), .06 + 1.1 * pow(saturate(glow * .35), 2));
     return float4(value * (first.a / max(cover, .001)) + fire / max(cover, .02), cover * input.Color.a);
 }
+#endif
 float CraterHeight(float r) {
     float rim = (r - .66) / .13;
     return .3 * exp(-rim * rim) - .5 * (1 - smoothstep(.05, .62, r));
@@ -74,6 +76,7 @@ float4 ToOutput(float3 value, float alpha, float4 settings) {
     }
     return float4(value, alpha);
 }
+#ifndef PARTICLE_NO_SHEET
 float4 PSSheet(Output input) {
     int2 size; SceneDepth.GetDimensions(size.x, size.y);
     float depth = DepthInside(SceneDepth, int2(input.Position.xy), size);
@@ -92,8 +95,13 @@ float4 PSSheet(Output input) {
     clip(color.a - .001);
     return ToOutput(color.rgb, color.a, input.OutputSettings);
 }
+#endif
 float4 PSMain(Output input) : SV_Target0 {
+#ifdef PARTICLE_NO_SHEET
+    if (input.Shape.z >= SheetKind) discard;
+#else
     if (input.Shape.z >= SheetKind) return PSSheet(input);
+#endif
     float radius = dot(input.Uv,input.Uv);
     int2 size; SceneDepth.GetDimensions(size.x, size.y);
     float depth = DepthInside(SceneDepth, int2(input.Position.xy), size);

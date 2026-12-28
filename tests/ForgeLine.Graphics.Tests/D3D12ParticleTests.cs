@@ -8,6 +8,39 @@ namespace ForgeLine.Graphics.Tests;
 public sealed class D3D12ParticleTests
 {
     [Fact]
+    public void AProceduralRendererAllocatesNoTexturesAndLeavesMissingSheetPicturesInvisible()
+    {
+        using var platform = new WindowsPlatform();
+        using var window = platform.CreateWindow(new("FORGELINE Procedural Particle Contract", 320, 240));
+        using var graphics = GraphicsDeviceFactory.CreateForWindow(window, new()
+            { ForceSoftwareAdapter = true, EnableVSync = false, EnableDebugLayer = false });
+        int textures = graphics.Diagnostics.Resources.LoadedTextureCount;
+        using var renderer = new GpuParticleRenderer(graphics, 512);
+        Assert.Equal(textures, graphics.Diagnostics.Resources.LoadedTextureCount);
+        byte[] empty = Capture([]);
+        GraphicsParticle picture = new(new(0, 0, .25f, .25f), new(0, 0, 0, 1), new(0, 1, 0, 1), new(.5f, 0, new ParticlePicture(0, 2).Kind, 0));
+        Assert.Equal(empty, Capture([picture]));
+        byte[] procedural = Capture([picture with { Shape = new(.5f, 0, 2, 0) }]);
+        Assert.True(procedural[(120 * 320 + 160) * 4 + 1] > 128);
+        Assert.Equal(0, graphics.Diagnostics.Resources.TextureBindingFailureCount);
+
+        byte[] Capture(GraphicsParticle[] particles)
+        {
+            bool recorded = false;
+            ulong submitted = graphics.Diagnostics.Surface.SubmittedFrameCount;
+            byte[] image = graphics.CaptureFrame(GraphicsColor.ForgeLineClear, context =>
+            {
+                recorded = true;
+                renderer.Render(context, particles, Matrix4x4.Identity, Vector3.UnitX, Vector3.UnitY, 1, -1, 1, false, false);
+                context.BeginPass(GraphicsFramePass.Overlay);
+            });
+            Assert.True(recorded);
+            Assert.Equal(submitted + 1, graphics.Diagnostics.Surface.SubmittedFrameCount);
+            return image;
+        }
+    }
+
+    [Fact]
     public void PerspectiveDepthBecomesDistanceAndRetainsVisibleForegroundParticles()
     {
         using var platform = new WindowsPlatform();

@@ -25,7 +25,7 @@ public sealed class GpuParticleRenderer : IDisposable
     private readonly IGraphicsPipeline _pipeline;
     private readonly IGraphicsBuffer _indices;
     private readonly IGraphicsBuffer[] _frames;
-    private readonly IGraphicsTexture[] _sheet = new IGraphicsTexture[SheetTextureCount];
+    private readonly IGraphicsTexture[] _sheet;
     private readonly int _capacity;
     private bool _disposed;
 
@@ -42,30 +42,31 @@ public sealed class GpuParticleRenderer : IDisposable
         _capacity = capacity;
         graphics.ConfigureParticleDepth(true);
         _frames = new IGraphicsBuffer[graphics.Diagnostics.Surface.BufferCount];
+        _sheet = new IGraphicsTexture[sheet is null ? 0 : SheetTextureCount];
         IGraphicsPipeline? pipeline = null; IGraphicsBuffer? indices = null;
         try
         {
-            pipeline = CreatePipeline(graphics);
+            pipeline = CreatePipeline(graphics, hasSheet: sheet is not null);
             ReadOnlySpan<ushort> quadIndices = [0, 1, 2, 2, 1, 3];
             indices = graphics.CreateInitializedStaticBuffer(
                 new(12, StaticGraphicsBufferUsage.Index), MemoryMarshal.AsBytes(quadIndices));
             for (int i = 0; i < _frames.Length; i++) _frames[i] = graphics.CreateBuffer(new(checked((ulong)capacity * 64), GraphicsBufferMemory.Upload));
-            for (int i = 0; i < _sheet.Length; i++) _sheet[i] = graphics.CreateTexture(sheet?[i] ?? Empty());
+            for (int i = 0; i < _sheet.Length; i++) _sheet[i] = graphics.CreateTexture(sheet![i]);
             _pipeline = pipeline; _indices = indices;
         }
         catch { foreach (var texture in _sheet) texture?.Dispose(); foreach (var frame in _frames) frame?.Dispose(); indices?.Dispose(); pipeline?.Dispose(); throw; }
     }
 
-    private static GraphicsTextureData Empty() => new(new GraphicsTextureDescription(1, 1, GraphicsTextureFormat.Rgba8Unorm,
-        GraphicsTextureColorSpace.Linear, 1), [new GraphicsTextureMipData(1, 1, 4, [0, 0, 0, 0])]);
+    public static IGraphicsPipeline CreatePipeline(IGraphicsPipelineFactory graphics) => CreatePipeline(graphics, hasSheet: false);
 
-    public static IGraphicsPipeline CreatePipeline(IGraphicsPipelineFactory graphics) => graphics.CreateGraphicsPipeline(new(
+    /// <summary>The procedural variant needs no sheet resources and leaves sheet kinds invisible.</summary>
+    public static IGraphicsPipeline CreatePipeline(IGraphicsPipelineFactory graphics, bool hasSheet) => graphics.CreateGraphicsPipeline(new(
         GraphicsShaders.Default.Compile(GraphicsShaderText.Read(typeof(GpuParticleRenderer).Assembly, "Particle.vs.hlsl"),
             GraphicsShaderStage.Vertex, "VSMain", "ParticleVertex.hlsl"),
-        GraphicsShaders.Default.Compile(GraphicsShaderText.Read(typeof(GpuParticleRenderer).Assembly, "Particle.ps.hlsl"),
+        GraphicsShaders.Default.Compile((hasSheet ? "" : "#define PARTICLE_NO_SHEET\n") + GraphicsShaderText.Read(typeof(GpuParticleRenderer).Assembly, "Particle.ps.hlsl"),
             GraphicsShaderStage.Pixel, "PSMain", "ParticlePixel.hlsl"))
     {
-        VertexRootConstantCount = 32, PixelTextureCount = SheetTextureCount, CullMode = GraphicsCullMode.None, AlphaBlendEnabled = true, SceneDepthReceiver = true,
+        VertexRootConstantCount = 32, PixelTextureCount = hasSheet ? SheetTextureCount : 0, CullMode = GraphicsCullMode.None, AlphaBlendEnabled = true, SceneDepthReceiver = true,
         FadesSurfaceAlpha = graphics.AmbientOcclusion.Enabled && !graphics.TemporalAntialiasing,
         TargetFormat = graphics.SceneOutput.Enabled ? GraphicsFrameTargetFormat.Rgba16Float : GraphicsFrameTargetFormat.Rgba8Unorm,
         VertexElements = [new("TEXCOORD",0,GraphicsVertexElementFormat.Float4,0,0,GraphicsVertexInputRate.PerInstance,1),
