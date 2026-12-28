@@ -28,18 +28,25 @@ internal sealed class SelectionFrameData
     internal void Set(int word, Vector3 value) { Set(word, value.X); Set(word + 1, value.Y); Set(word + 2, value.Z); }
     internal void Clear() => Array.Clear(_words);
 
-    internal void SetView(int view, in ViewFrustum frustum, in Matrix4x4 projection, float smallestCaster)
+    internal void SetView(int view, in ViewFrustum frustum, in Matrix4x4 projection, float smallestCaster) =>
+        WriteView(_words.AsSpan(Views + view * ViewWords, ViewWords), frustum, projection, smallestCaster);
+
+    /// <summary>
+    /// Writes the planes, two rows of the projection, the smallest shadow, whether the light is parallel, how much of the view
+    /// covers for others, and that the view is in use.
+    /// </summary>
+    internal static void WriteView(Span<uint> target, in ViewFrustum frustum, in Matrix4x4 projection, float smallestCaster)
     {
-        int start = Views + view * ViewWords;
         Span<Plane> planes = stackalloc Plane[ViewFrustum.PlaneCount];
         frustum.CopyPlanes(planes);
-        for (int i = 0; i < planes.Length; i++) Set(start + i * 4, new Vector4(planes[i].Normal, planes[i].D));
-        Set(start + 24, new Vector4(projection.M11, projection.M21, projection.M31, projection.M41));
-        Set(start + 28, new Vector4(projection.M12, projection.M22, projection.M32, projection.M42));
-        Set(start + 32, smallestCaster);
-        this[start + 33] = DirectionalShadowProjection.IsParallel(projection) ? 1u : 0;
-        Set(start + 34, DirectionalShadowProjection.CoverLimit);
-        this[start + 35] = 1;
+        Span<float> values = MemoryMarshal.Cast<uint, float>(target);
+        for (int i = 0; i < planes.Length; i++) { planes[i].Normal.CopyTo(values[(i * 4)..]); values[i * 4 + 3] = planes[i].D; }
+        new Vector4(projection.M11, projection.M21, projection.M31, projection.M41).CopyTo(values[24..]);
+        new Vector4(projection.M12, projection.M22, projection.M32, projection.M42).CopyTo(values[28..]);
+        values[32] = smallestCaster;
+        target[33] = DirectionalShadowProjection.IsParallel(projection) ? 1u : 0;
+        values[34] = DirectionalShadowProjection.CoverLimit;
+        target[35] = 1;
     }
 
     /// <summary>What the main view needs to compare objects with the depth of the world.</summary>

@@ -70,6 +70,7 @@ public sealed class ChunkDecorationSnapshot
         }
         Chunks = copied.OrderBy(c => c.Coordinate.Z).ThenBy(c => c.Coordinate.X).ToArray();
         uint ordinal = 1;
+        for (int number = 0; number < Chunks.Length; number++) Chunks[number].Number = number;
         foreach (var chunk in Chunks) { chunk.FirstOrdinal = ordinal; ordinal = checked(ordinal + (uint)chunk.Instances.Length); }
     }
 
@@ -89,6 +90,8 @@ internal sealed class ChunkDecorationChunk
     internal readonly ScatterInstance[] Instances;
     internal readonly AxisAlignedBounds Bounds;
     internal uint FirstOrdinal;
+    /// <summary>Place in the snapshot.</summary>
+    internal int Number;
 
     /// <summary>
     /// Lower items cast no shadow. At game distance it is hardly visible, but thousands of
