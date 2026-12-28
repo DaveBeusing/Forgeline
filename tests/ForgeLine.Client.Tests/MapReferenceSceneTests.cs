@@ -22,4 +22,33 @@ public sealed class MapReferenceSceneTests
         Assert.Contains(scene.Snapshot.Instances.ToArray(), instance => instance.BuildingFeature.IsSpecified &&
             System.Numerics.Vector3.Distance(instance.Transform.Position, scene.Target) < 30);
     }
+
+    [Fact]
+    public void TheFieldSceneLooksAtAHarvestedField()
+    {
+        VisualReferenceScene scene = MapReferenceScene.Create(VisualReferenceSceneKind.MapFields, assets: null, TestContext.Current.CancellationToken);
+        System.Numerics.Vector3 rows = scene.Map!.Profile.FieldRows.Sample(new(scene.Target.X, scene.Target.Z));
+        Assert.Equal(1, new System.Numerics.Vector2(rows.X, rows.Y).Length(), .01f);
+        Assert.Equal(1, rows.Z, .01f);
+    }
+
+    [Fact]
+    public void TheForestSceneLooksAtTheEdgeOfAWood()
+    {
+        VisualReferenceScene scene = MapReferenceScene.Create(VisualReferenceSceneKind.MapForest, assets: null, TestContext.Current.CancellationToken);
+        Assert.Equal((int)VisualReferenceSceneKind.BattleTheatre + 1, (int)VisualReferenceSceneKind.MapForest);
+        int wooded = 0, open = 0;
+        for (int dz = -1; dz <= 1; dz++)
+        for (int dx = -1; dx <= 1; dx++)
+        {
+            ChunkCoordinate chunk = new((int)(scene.Target.X / 256) + dx, (int)(scene.Target.Z / 256) + dz);
+            foreach (ScatterInstance item in scene.Snapshot.ChunkDecorations!.CaptureInstances(chunk))
+            {
+                float x = chunk.X * 256 + item.LocalXMillimeters / 1000f - scene.Target.X, z = chunk.Z * 256 + item.LocalZMillimeters / 1000f - scene.Target.Z;
+                if (item.Classification != ScatterClassification.Tree || MathF.Abs(x) > 96) continue;
+                if (z is > -96 and < 0) wooded++; else if (z is >= 0 and < 96) open++;
+            }
+        }
+        Assert.True(wooded > 100 && open * 4 < wooded, $"{wooded} trees in the wood, {open} in front of it.");
+    }
 }

@@ -8,5 +8,5 @@
   "textureMaxDimension": 1024,
   "textureUsage": "baseColor",
   "type": "texture",
-  "source": "blender/bedrock/bedrock_production_base.png"
+  "source": "ground/bedrock_base.png"
 }

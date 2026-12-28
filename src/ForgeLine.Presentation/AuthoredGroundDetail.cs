@@ -28,10 +28,12 @@ public static class AuthoredGroundDetail
     ], densityPermille: 700, clusterPeriodMillimeters: 64_000, maximumInstancesPerChunk: 1500, maximumTotalInstances: 400_000);
 
     public static ChunkDecorationSnapshot Create(BattlefieldDefinition map, TerrainWorld terrain,
-        CancellationToken cancellationToken = default)
+        TerrainPresentationProfile? profile = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(terrain);
+        profile ??= CreateTerrainProfile(map, terrain);
+        TerrainWorld ground = profile.Water?.Ground ?? terrain;
         int minX = terrain.Chunks.Min(c => c.Coordinate.X), minZ = terrain.Chunks.Min(c => c.Coordinate.Z);
         var recipe = new WorldGenerationRecipe
         {
@@ -41,8 +43,8 @@ public static class AuthoredGroundDetail
             HeightInChunks = terrain.Chunks.Max(c => c.Coordinate.Z) - minZ + 1
         };
         var generator = new EnvironmentScatterGenerator(recipe, Profile,
-            new GroundMaterials(terrain, CreateTerrainProfile(map)), new ScatterClearanceIndex(Clearance(map)));
-        return new(Chunks(), map.Settlement, keepSettlementTrees: true) { FadeStartMeters = FadeStartMeters, FadeEndMeters = FadeEndMeters };
+            new GroundMaterials(ground, profile), new ScatterClearanceIndex(Clearance(map, profile.Water is not null)));
+        return new(Chunks(), map.Settlement, keepSettlementTrees: true, ground) { FadeStartMeters = FadeStartMeters, FadeEndMeters = FadeEndMeters };
 
         IEnumerable<EnvironmentScatterChunk> Chunks()
         {
@@ -51,6 +53,7 @@ public static class AuthoredGroundDetail
                 cancellationToken.ThrowIfCancellationRequested();
                 yield return generator.GenerateChunk(chunk.Coordinate);
             }
+            foreach (EnvironmentScatterChunk chunk in profile.CreateSurroundingPlants(terrain, cancellationToken)) yield return chunk;
         }
     }
 
@@ -58,22 +61,27 @@ public static class AuthoredGroundDetail
     /// The ground of the authored maps, with worn earth in villages, towns and fields. Central Divide has hand-placed
     /// yards and road traces. Every other map gets bare earth along its own roads and around its own bases and deposits.
     /// </summary>
-    public static TerrainPresentationProfile CreateTerrainProfile(BattlefieldDefinition map, RuntimeAssetCatalog? assets = null)
+    public static TerrainPresentationProfile CreateTerrainProfile(BattlefieldDefinition map, TerrainWorld terrain, RuntimeAssetCatalog? assets = null)
     {
         ArgumentNullException.ThrowIfNull(map);
+        ArgumentNullException.ThrowIfNull(terrain);
+        MapWater? water = MapWater.Create(map, terrain);
         var profile = TerrainPresentationProfile.CreateCentralDivide(assets);
         if (map.TerrainVisual.ProfileId != CentralDivideProfileId)
-            return new(profile.Materials, TerrainInfrastructureMask.ForAuthoredMap(map));
-        return map.Settlement.Grounds.Count == 0 ? profile : profile.WithRegions(TerrainInfrastructureMask.SettledGround(map.Settlement));
+            return new TerrainPresentationProfile(profile.Materials, TerrainInfrastructureMask.ForAuthoredMap(map)).WithFields(map.Settlement).WithWater(water);
+        return profile.WithRegions(TerrainInfrastructureMask.SettledGround(map.Settlement))
+            .WithRegionsBelow([.. TerrainInfrastructureMask.BaseGround(map), .. TerrainInfrastructureMask.CrossingGround(map)])
+            .WithFields(map.Settlement).WithWater(water);
     }
 
-    private static IEnumerable<ScatterArea> Clearance(BattlefieldDefinition map)
+    private static IEnumerable<ScatterArea> Clearance(BattlefieldDefinition map, bool river)
     {
         var nodes = map.RoadNodes.ToDictionary(n => n.Key, n => n.Position, StringComparer.Ordinal);
         foreach (var edge in map.RoadEdges)
             yield return Corridor(nodes[edge.SourceNodeKey], nodes[edge.DestinationNodeKey], RoadClearanceMillimeters);
         foreach (var crossing in map.Crossings) yield return Rectangle(crossing.PassageBounds);
-        foreach (var obstacle in map.StaticNavigationObstacles) yield return Rectangle(obstacle);
+        // Plants and stones grow on the banks of a river. Without one the divide stays bare.
+        if (!river) foreach (var obstacle in map.StaticNavigationObstacles) yield return Rectangle(obstacle);
         foreach (var resource in map.Resources)
             yield return Corridor(resource.Center, resource.Center,
                 Radius(resource.HalfExtents.X * 2, resource.HalfExtents.Z * 2) + ResourceClearanceMillimeters);
@@ -115,7 +123,7 @@ public static class AuthoredGroundDetail
                 weights[(int)TerrainMaterialSlot.Scorched];
             ushort slope = (ushort)(Math.Clamp(1 - normal.Y, 0, 1) * 65535);
             int millimeters = (int)MathF.Round(height * 1000);
-            if (built > BuiltShare)
+            if (built > BuiltShare || materials.Water?.Depth(x, z) > .2f)
             {
                 sample = new(millimeters, 15_000, slope, 0, 0, EnvironmentSurface.Built, default);
                 return true;

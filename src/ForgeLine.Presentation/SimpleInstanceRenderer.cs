@@ -31,6 +31,8 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
     private readonly IGraphicsPipeline? _shadowPipeline;
     private readonly IGraphicsPipeline? _texturedPipeline;
     private readonly IGraphicsPipeline? _decalPipeline;
+    private readonly IGraphicsPipeline? _foliagePipeline;
+    private readonly IGraphicsPipeline? _foliageShadowPipeline;
     private readonly IGraphicsBuffer _vertexBuffer;
     private readonly IGraphicsBuffer _indexBuffer;
     private readonly RenderAssetSession? _runtimeAssets;
@@ -122,7 +124,11 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
                     : InstanceMaterialPipeline.CreateTexturedPipeline(
                         graphics, appearance);
             if (_runtimeAssets is not null)
+            {
                 _decalPipeline = DecalMaterialPipeline.Create(graphics, appearance);
+                _foliagePipeline = FoliageMaterialPipeline.Create(graphics, appearance);
+                if (graphics.DirectionalShadows.Enabled) _foliageShadowPipeline = DirectionalShadowCasterPipeline.Create(graphics, true, foliage: true);
+            }
 
             SimpleVertex[] vertices =
             [
@@ -179,7 +185,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
             _indexBuffer?.Dispose();
             _vertexBuffer?.Dispose();
             _texturedPipeline?.Dispose();
-            _decalPipeline?.Dispose();
+            _decalPipeline?.Dispose(); _foliagePipeline?.Dispose(); _foliageShadowPipeline?.Dispose();
             _runtimeAssets?.Dispose();
             _pipeline?.Dispose();
             _shadowPipeline?.Dispose();
@@ -205,6 +211,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
     public void Prepare(RtsCamera camera, RenderWorld world, in RenderPreparationRequest request, ParticleVfxRenderer? particles = null)
     {
         ThrowIfDisposed();
+        if (_runtimeAssets?.FrameActive == true) throw new InvalidOperationException("Prepare requires an idle render owner before recording.");
         _contentEvidence?.Invalidate();
         ArgumentNullException.ThrowIfNull(camera);
         ArgumentNullException.ThrowIfNull(world);
@@ -359,7 +366,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         _indexBuffer.Dispose();
         _vertexBuffer.Dispose();
         _texturedPipeline?.Dispose();
-        _decalPipeline?.Dispose();
+        _decalPipeline?.Dispose(); _foliagePipeline?.Dispose(); _foliageShadowPipeline?.Dispose();
         _pipeline.Dispose();
         _shadowPipeline?.Dispose();
         _silhouettePipeline?.Dispose();

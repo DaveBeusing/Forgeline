@@ -26,6 +26,8 @@ public enum TextureCompressionQuality
 {
     Balanced,
     Best,
+    /// <summary>For large sheets of soft shapes, where a finer search costs minutes and shows no difference.</summary>
+    Fast,
 }
 
 public sealed record SourceAssetDefinition
@@ -114,6 +116,10 @@ public sealed record MaterialSourceDefinition
     public float[] UvScale { get; init; } = [1f, 1f];
 
     public float[] UvOffset { get; init; } = [0f, 0f];
+
+    /// <summary>Leaf clusters: cut out by their alpha, visible from both sides and lit through by the sun.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Foliage { get; init; }
 
     public IReadOnlyList<string> ReferencedTextureIds =>
         new[] { BaseColorTexture, NormalTexture, OrmTexture, EmissiveTexture }

@@ -107,7 +107,9 @@ public sealed class ChunkDecorationNativeTests
             var chunks = ChunkDecorationFixture.Mixed();
             var classes = chunks.SelectMany(c => c.Instances.ToArray()).Select(i => i.Classification).Distinct().ToArray();
             Assert.Equal(5, classes.Length);
-            var assets = chunks.SelectMany(c => c.Profile.Species).Select(s => s.AssetId).Distinct().ToArray();
+            // The older plants are drawn with those of the forest kit.
+            var assets = chunks.SelectMany(c => c.Instances.ToArray().Select(i => (i.StableId, c.Profile.Species[i.SpeciesIndex].AssetId)))
+                .Select(i => ForestPalette.Replacement(i.AssetId, VegetationRenderSettings.Rank(i.StableId), out _) ?? i.AssetId).Distinct().ToArray();
             var snapshot = new ChunkDecorationSnapshot(chunks);
             var catalog = CreateCatalog(root, assets);
             using var platform = new WindowsPlatform();

@@ -54,8 +54,9 @@ public sealed partial class SimpleInstanceRenderer
     /// Selects a fixed range of objects and keeps the result for itself. The result depends only on the range, never on
     /// the worker or on other blocks, so joining the blocks in their order gives the same lists with any number of workers.
     /// </summary>
-    private sealed class SelectionBlock(SimpleInstanceRenderer owner)
+    private sealed partial class SelectionBlock(SimpleInstanceRenderer owner)
     {
+        private SimpleInstanceRenderer Owner => owner;
         /// <summary>One page of prepared roots, so that no two blocks touch the same page.</summary>
         internal const int Roots = SubmissionFrameCache.PageSize;
         internal int Page;
@@ -125,7 +126,7 @@ public sealed partial class SimpleInstanceRenderer
             Incomplete = _unresolved = false;
         }
 
-        internal void Release() { Clear(); Parts.Release(); Data.Release(); Records.Release(); Places.Release(); }
+        internal void Release() { Clear(); Parts.Release(); Data.Release(); Records.Release(); Places.Release(); Moving.TrimExcess(); }
 
         private void Visit(in SelectionInput input, int index, int views)
         {
@@ -246,7 +247,7 @@ public sealed partial class SimpleInstanceRenderer
             ref readonly SelectionFrame frame = ref owner._selectionFrame;
             bool effect = instance.VfxFeature.IsSpecified, decal = instance.DecalFeature.IsSpecified, unit = instance.UnitFeature.IsSpecified;
             SelectedLook look = default;
-            look.Mesh = look.Material = look.Attachment = look.Turret = -1;
+            look.Mesh = look.Material = look.Attachment = look.Turret = look.FadeMesh = look.ShadowMesh = -1;
             look.RetainedLod = -1;
             bool drawn = ResolveLook(input, instance, diameter, previousLod, views, firstViews, ref look);
             // Level 0 is also the answer for an object that is not listed.
@@ -278,6 +279,8 @@ public sealed partial class SimpleInstanceRenderer
             Matrix4x4? swayed = null;
             if (input.PresentationSeconds is { } seconds && VegetationVisualMotion.Applies(instance))
             {
+                // Remember every shown wind part, including its first and paused pictures, for retained GPU motion.
+                moves |= motionDrawn;
                 transform = VegetationVisualMotion.Transform(instance, diameter, seconds);
                 if (motionDrawn && owner._motionSeconds is { } earlier)
                     swayed = VegetationVisualMotion.Transform(instance, diameter, earlier);
@@ -288,6 +291,7 @@ public sealed partial class SimpleInstanceRenderer
             {
                 Matrix4x4 height = Matrix4x4.CreateScale(1, owner.DecorationSettings.GroundCover.CropHeight(Vector3.Distance(instance.Transform.Position, frame.CameraPosition)), 1);
                 transform = height * transform; place = height * place;
+                if (swayed is { } plant) swayed = height * plant;
             }
             if (sceneryScale < 1)
             {
@@ -321,7 +325,8 @@ public sealed partial class SimpleInstanceRenderer
                 SkinDetail = instance.MechanicalPose.Infantry.IsSpecified
                     ? MechanicalDetailWeight(diameter, SkinPresentationBounds.DetailThreshold(instance), owner._lodDiameterScale) : -1
             };
-            AddParts(instance, transform, place, look.Mesh, part);
+            if (look.Forest) AddForest(transform, place, look, part, frame.MainViews);
+            else AddParts(instance, transform, place, look.Mesh, part);
             if (look.Turret >= 0)
             {
                 Matrix4x4 hinge = CreateHinge(transform, look.TurretPivot, instance.UnitFeature.AimYawRadians * motion);
@@ -419,14 +424,18 @@ public sealed partial class SimpleInstanceRenderer
                 look.RetainedLod = requested == WorldAssetLod.Reduced ? 1 : 0;
                 CountLod(firstViews, actual == WorldAssetLod.Reduced ? 1 : 0);
             }
+            else if (instance.Decoration.IsSpecified && owner._runtimeAssets is not null && ForestCatalog.Find(instance.Decoration.MeshAssetId) is not null)
+            {
+                return ResolveForest(instance.Decoration, diameter, views, ref look);
+            }
             else if (instance.Decoration.IsSpecified)
             {
-                WorldAssetLod lod = SelectWorldLod(diameter, previousLod);
-                look.Mesh = FindMesh(owner.DecorationMesh(instance.Decoration, lod == WorldAssetLod.Reduced));
+                int lod = owner.SelectDecorationLod(instance, diameter, previousLod);
+                look.Mesh = FindMesh(owner.DecorationMesh(instance.Decoration, lod));
                 if (_unresolved) return false;
                 if (owner._runtimeAssets is not null && look.Mesh < 0) look.Mesh = FindMesh(instance.Decoration.MeshAssetId!);
                 if (owner._runtimeAssets is not null && look.Mesh < 0) return false;
-                look.RetainedLod = lod == WorldAssetLod.Reduced ? 1 : 0;
+                look.RetainedLod = lod;
                 CountLod(views, look.RetainedLod);
                 material = look.Mesh >= 0 && owner.MeshOf(look.Mesh).HasMaterial ? null : WorldPresentationCatalog.Get(instance.WorldFeature.Visual).MaterialAssetId;
             }

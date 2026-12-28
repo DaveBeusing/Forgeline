@@ -546,6 +546,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             }
         }
 
+        foreach (WaterPoint[] reach in River) EmitRiver(reach, map, model.WorldBounds, scale, width, height);
         if (overlay?.Sectors is { } sectors) EmitSectors(sectors, view.OverlayMode == StrategicOverlayMode.Front, map, model.WorldBounds, scale, width, height);
 
         _skin.IconClip(map);

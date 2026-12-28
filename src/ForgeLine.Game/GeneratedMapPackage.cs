@@ -38,7 +38,7 @@ public sealed class GeneratedMapPackage
     public TerrainWorld CreateTerrain() => new(_terrain.Settings, _terrain.Chunks);
     public IEnvironmentQuery Environment => _biomes;
     public EnvironmentScatterChunk GenerateDecoration(ChunkCoordinate coordinate) => new EnvironmentScatterGenerator(
-        Manifest.Recipe.Terrain.Generation, EnvironmentScatterProfile.Temperate(
+        Manifest.Recipe.Terrain.Generation, EnvironmentScatterProfile.ForMap(Manifest.Recipe.ScatterProfileId,
             Manifest.Recipe.ScatterDensityPermille, Manifest.Recipe.MaximumScatterInstances), _biomes, _clearance).GenerateChunk(coordinate);
 
     public MatchComposition CreateComposition() => new(CompositionKey, Definition, CentralDivideScenario.CreateContent(),

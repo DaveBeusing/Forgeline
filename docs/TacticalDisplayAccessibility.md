@@ -69,7 +69,8 @@ read-model format is introduced.
 The render frame copies preferences to the render owner. HUD surfaces configure
 their own text batch; no process-global palette or mutable simulation entity is
 used. Reduced motion continues to settle decorative transitions through the
-existing feedback preference and leaves status text and input active. Power,
+existing feedback preference and leaves status text and input active. It also turns
+off the camera shake of explosions. Power,
 supply, alarms and team identity retain existing text/glyph/geometry cues.
 
 ## Qualification

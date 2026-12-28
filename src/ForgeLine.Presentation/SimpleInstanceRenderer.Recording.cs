@@ -64,7 +64,19 @@ public sealed partial class SimpleInstanceRenderer
         if (part == ShadowPart.Still && !_decorationPass) ResetBatches();
         int submittedInstances = CountInstances();
         if (_cardSelects) RunCardSelection(context, maximumCasters);
-        else if (submittedInstances == 0) { LastDiagnostics = diagnostics; return; }
+        else if (submittedInstances == 0)
+        {
+            // Removing the final visible object still has to erase its retained GPU records.
+            if (UsesTables(context) && _tables.GraphicsBytes > 0)
+            {
+                _arena.Begin(context.FrameIndex);
+                long before = _arena.WrittenBytes;
+                _tables.Upload(context, _arena);
+                CountUpload(_arena.WrittenBytes - before);
+            }
+            LastDiagnostics = diagnostics;
+            return;
+        }
 
         long uploadStarted = _decorationPass ? Stopwatch.GetTimestamp() : 0;
         IGraphicsBuffer? instanceBuffer = null;
@@ -98,6 +110,8 @@ public sealed partial class SimpleInstanceRenderer
         int draws = 0, highlightDraws = 0, cardDraws = 0, cardHighlights = 0, cardLateDraws = 0;
         int shadowSubmitted = 0, pipelineBindings = 0, textureBindings = 0;
         IGraphicsPipeline? boundPipeline = null;
+        AssetId boundFoliageMaterial = default;
+        bool foliageMaterialBound = false;
 
         // Highlights compare against the finished world without units, so that a unit never hides itself or
         // another unit. Units then cover the inner part of their outlines.
@@ -139,8 +153,16 @@ public sealed partial class SimpleInstanceRenderer
                 _batches[batchIndex];
             if (batch.Count == 0 || batch.Kind != stage) continue;
 
-            BindPipeline(PipelineOf(stage, shadow, batch.UsesRuntimeMaterial), shadow ? constants[..16] :
+            BindPipeline(PipelineOf(stage, shadow, batch.UsesRuntimeMaterial, batch.UsesRuntimeMaterial && batch.RuntimeMaterial.Foliage), shadow ? constants[..16] :
                 stage is InstanceBatchKind.Silhouette or InstanceBatchKind.Outline ? highlightConstants : constants);
+            if (shadow && batch.UsesRuntimeMaterial && batch.RuntimeMaterial.Foliage &&
+                (!foliageMaterialBound || boundFoliageMaterial != batch.RuntimeMaterial.MaterialId))
+            {
+                context.SetPixelTexture(0, batch.RuntimeMaterial.BaseColorTexture);
+                boundFoliageMaterial = batch.RuntimeMaterial.MaterialId;
+                foliageMaterialBound = true;
+                textureBindings++;
+            }
 
             if (batch.UsesRuntimeMesh)
             {
@@ -207,15 +229,17 @@ public sealed partial class SimpleInstanceRenderer
             context.SetPipeline(pipeline);
             context.SetVertexConstants(values);
             boundPipeline = pipeline; pipelineBindings++;
+            foliageMaterialBound = false;
             if (pipeline.Description.MaterialTable) textureBindings++;
         }
     }
 
-    private IGraphicsPipeline PipelineOf(InstanceBatchKind stage, bool shadow, bool textured) => stage switch
+    private IGraphicsPipeline PipelineOf(InstanceBatchKind stage, bool shadow, bool textured, bool foliage = false) => stage switch
     {
         InstanceBatchKind.Silhouette => _silhouettePipeline!,
         InstanceBatchKind.Outline => _outlinePipeline!,
         InstanceBatchKind.Decal => _decalPipeline!,
+        _ when foliage => (shadow ? _foliageShadowPipeline : _foliagePipeline) ?? throw new InvalidOperationException("The foliage pipeline is unavailable."),
         _ when shadow => _shadowPipeline ?? throw new NotSupportedException("Object shadows were not configured at construction."),
         _ when textured => _texturedPipeline ?? throw new InvalidOperationException("The textured instance pipeline is unavailable."),
         _ => _pipeline

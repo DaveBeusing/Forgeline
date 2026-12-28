@@ -121,6 +121,9 @@ public sealed class BuildingPlacementService
     /// <summary>Walls of the houses on the map. They are scenery without entities, but nothing can be built inside them.</summary>
     public IReadOnlyList<AxisAlignedBounds> Scenery { get; init; } = [];
 
+    /// <summary>Ground that no unit can enter. Troops cannot dig in there, but buildings may stand in a build area on it.</summary>
+    public IReadOnlyList<AxisAlignedBounds> Blockers { get; init; } = [];
+
     public BuildingPlacementService(
         BuildingDefinitionCatalog definitions,
         ITerrainQuery terrain,
@@ -354,7 +357,8 @@ public sealed class BuildingPlacementService
         // Combat troops can also dig in outside the building areas, but not in the base of an enemy.
         bool isFieldDefence = definition.Fortification != FortificationKind.None;
         AxisAlignedBounds site = gridEnvelope ?? bounds;
-        if (!_buildableArea.IsBuildable(issuer, site) &&
+        bool inBuildArea = _buildableArea.IsBuildable(issuer, site);
+        if (!inBuildArea &&
             (!isFieldDefence || _buildableArea.IsInForeignBase(issuer, site) || !HasTroopsNearby(entities, issuer, groundPosition)))
         {
             return new BuildingPlacementResult(
@@ -389,6 +393,13 @@ public sealed class BuildingPlacementService
                 wall.Minimum.Z < occupied.Maximum.Z && wall.Maximum.Z > occupied.Minimum.Z)
                 return new(false, BuildingPlacementFailureReason.Obstructed,
                     buildingId, groundPosition, orientation, bounds, EntityId.Invalid);
+
+        if (!inBuildArea)
+            foreach (AxisAlignedBounds blocker in Blockers)
+                if (blocker.Minimum.X < occupied.Maximum.X && blocker.Maximum.X > occupied.Minimum.X &&
+                    blocker.Minimum.Z < occupied.Maximum.Z && blocker.Maximum.Z > occupied.Minimum.Z)
+                    return new(false, BuildingPlacementFailureReason.Obstructed,
+                        buildingId, groundPosition, orientation, bounds, EntityId.Invalid);
 
         ReadOnlySpan<EntityId> obstructingEntities = _queryBuffer.Results;
         for (int index = 0; index < obstructingEntities.Length; index++)

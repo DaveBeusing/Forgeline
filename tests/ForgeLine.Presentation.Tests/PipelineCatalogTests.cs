@@ -10,6 +10,26 @@ public sealed class PipelineCatalogTests
         [.. PipelineCatalog.DescribeAll().Select(static describe => describe())]);
 
     [Fact]
+    public void ProceduralAndSheetParticleVariantsAreBothInTheOfflineCatalog()
+    {
+        var recorder = new GraphicsPipelineRecorder(new(true, 1, false), GraphicsAtmosphereSettings.Default, default, default);
+        using var procedural = GpuParticleRenderer.CreatePipeline(recorder);
+        using var sheet = GpuParticleRenderer.CreatePipeline(recorder, hasSheet: true);
+        Assert.Equal(0, procedural.Description.PixelTextureCount);
+        Assert.Equal(3, sheet.Description.PixelTextureCount);
+        Assert.True(procedural.Description.SceneDepthReceiver && sheet.Description.SceneDepthReceiver);
+        Assert.Equal(33, procedural.Description.VertexRootConstantCount + procedural.Description.PixelTextureCount + 1);
+        Assert.Equal(36, sheet.Description.VertexRootConstantCount + sheet.Description.PixelTextureCount + 1);
+        string plainHash = Hash(procedural.Description.PixelShader), sheetHash = Hash(sheet.Description.PixelShader);
+        Assert.NotEqual(plainHash, sheetHash);
+        var known = All.Value.SelectMany(static pipelines => pipelines).Select(pipeline => Hash(pipeline.PixelShader)).ToHashSet();
+        Assert.Contains(plainHash, known);
+        Assert.Contains(sheetHash, known);
+
+        static string Hash(GraphicsShaderBytecode shader) => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(shader.Data.Span));
+    }
+
+    [Fact]
     public void EveryShaderFileBelongsToAPipelineOfTheCatalog()
     {
         string[] used = [.. All.Value.SelectMany(static pipelines => pipelines)
@@ -40,10 +60,10 @@ public sealed class PipelineCatalogTests
         // A new place needs an entry in PipelineCatalog. Otherwise its shaders are compiled while someone plays.
         string[] known =
         [
-            "AmbientOcclusionShaders.cs", "DebugDrawRenderer.cs", "DecalMaterialPipeline.cs", "DirectionalShadowCasterPipeline.cs", "FlatColorPipeline.cs",
+            "AmbientOcclusionShaders.cs", "D3D12SceneBackground.cs", "DebugDrawRenderer.cs", "DecalMaterialPipeline.cs", "DirectionalShadowCasterPipeline.cs", "FlatColorPipeline.cs", "FoliageMaterialPipeline.cs",
             "FrontendMenuBackground.cs", "GpuParticleRenderer.cs", "GroundCoverPipeline.cs", "InstanceMaterialPipeline.cs", "InstanceMotionPipeline.cs", "MaterialReferenceRenderer.cs",
             "SceneCompositeShader.cs", "SightPreviewRenderer.cs", "StudioVideoPipeline.cs", "TemporalBlendShader.cs", "TerrainMaterialPipeline.cs",
-            "UiSkinBatch.cs", "UiTextBatch.cs", "UnitHighlightPipeline.cs"
+            "UiSkinBatch.cs", "UiTextBatch.cs", "UnitHighlightPipeline.cs", "WaterRenderer.cs"
         ];
         string[] found = [.. SourceFiles().Where(static path => Regex.IsMatch(File.ReadAllText(path), @"\bgraphics\s*\.CreateGraphicsPipeline\(") &&
             !Path.GetFileName(path).Contains("Capture", StringComparison.Ordinal)).Select(static path => Path.GetFileName(path)!).Order(StringComparer.Ordinal)];
@@ -67,6 +87,7 @@ public sealed class PipelineCatalogTests
             GraphicsAtmosphereSettings.Default with { Quality = profile.Atmosphere, Density = 0.002f }, profile.Shadows, profile.LocalLights,
             profile.AmbientOcclusion);
         SceneCompositeShader.CreatePipeline(device);
+        if (profile.LinearScene) SceneBackgroundShader.CreatePipeline(device);
         if (profile.AmbientOcclusion.Enabled)
         {
             AmbientOcclusionShaders.CreateSearch(device);

@@ -30,7 +30,9 @@ internal sealed partial class D3D12GraphicsDevice
             _keptShadowUse = FrameTargetUse.DepthWrite;
             _device.CreateDepthStencilView(_keptShadowMap, new DepthStencilViewDescription
             { Format = Format.D32_Float, ViewDimension = DepthStencilViewDimension.Texture2D }, KeptShadowDsv);
-            KeptShadowGeneration++;
+            // Retirement publishes the replacement's epoch before a planner may reuse old views.
+            // Only the first allocation has no earlier epoch to inherit.
+            if (KeptShadowGeneration == 0) KeptShadowGeneration = 1;
         }
         MoveKeptShadows(FrameTargetUse.DepthWrite);
         if (!_keptShadowSelected) _commandList.OMSetRenderTargets(Array.Empty<CpuDescriptorHandle>(), KeptShadowDsv);
@@ -80,5 +82,11 @@ internal sealed partial class D3D12GraphicsDevice
         _keptShadowUse = use;
     }
 
-    private void ReleaseKeptShadows() { _keptShadowMap?.Dispose(); _keptShadowMap = null; }
+    private void ReleaseKeptShadows()
+    {
+        if (_keptShadowMap is null) return;
+        KeptShadowGeneration = checked(KeptShadowGeneration + 1);
+        _keptShadowMap.Dispose();
+        _keptShadowMap = null;
+    }
 }

@@ -100,6 +100,26 @@ public sealed class D3D12SceneCompositionTests
         Assert.Equal(0, graphics.Diagnostics.Debug.ErrorCount);
     }
 
+    [Fact]
+    public void TheBackgroundOfASceneIsClearedWithTheColorOfItsTarget()
+    {
+        using var platform = new WindowsPlatform();
+        using IWindow window = platform.CreateWindow(new WindowConfiguration("FORGELINE Scene Background Test", 320, 240));
+        using var graphics = (D3D12GraphicsDevice)GraphicsDeviceFactory.CreateForWindow(window, new GraphicsConfiguration
+        { EnableDebugLayer = true, EnableVSync = false, ForceSoftwareAdapter = true });
+        graphics.ConfigureSceneOutput(new(true, 1, false));
+        var haze = new GraphicsColor(.5f, .1f, 0, 1) { IsSceneLight = true };
+        for (int frame = 0; frame < 6; frame++) graphics.RenderFrame(haze);
+        byte[] first = graphics.CaptureFrame(haze, static _ => { });
+        Assert.True(first[0] > first[1] && first[1] > first[2]);
+        graphics.Resize(400, 300);
+        graphics.RenderFrame(haze);
+        Assert.Equal(first[..4], graphics.CaptureFrame(haze, static _ => { })[..4]);
+        graphics.WaitForIdle();
+        Assert.Equal(0, graphics.Diagnostics.Debug.WarningCount);
+        Assert.Equal(0, graphics.Diagnostics.Debug.ErrorCount);
+    }
+
     [Theory]
     [InlineData(2)]
     [InlineData(3)]

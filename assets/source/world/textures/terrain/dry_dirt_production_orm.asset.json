@@ -7,5 +7,5 @@
   "textureMaxDimension": 512,
   "textureUsage": "orm",
   "type": "texture",
-  "source": "blender/dry_dirt/dry_dirt_production_orm.png"
+  "source": "ground/dry_dirt_orm.png"
 }

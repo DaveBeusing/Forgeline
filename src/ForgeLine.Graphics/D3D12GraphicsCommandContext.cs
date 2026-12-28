@@ -441,7 +441,11 @@ internal sealed partial class D3D12GraphicsCommandContext : IGraphicsCommandCont
         _owner.RememberTextureBinding(slot, d3d12Texture);
     }
 
-    public void Draw(int vertexCount, int startVertex = 0)
+    public void Draw(int vertexCount, int startVertex = 0) => DrawCore(vertexCount, startVertex, sceneBackground: false);
+
+    internal void DrawSceneBackground() => DrawCore(3, 0, sceneBackground: true);
+
+    private void DrawCore(int vertexCount, int startVertex, bool sceneBackground)
     {
         ValidateRecording();
         if (vertexCount <= 0)
@@ -460,8 +464,9 @@ internal sealed partial class D3D12GraphicsCommandContext : IGraphicsCommandCont
                 "The start vertex cannot be negative.");
         }
 
-        _owner.RecordDirectionalShadowDraw(1);
-        if (_owner.WorldBindingRecorder is { } journal && _owner.OpaqueWorldBindingPass)
+        if (sceneBackground) _owner.RecordSceneBackgroundDraw(_pipeline);
+        else _owner.RecordDirectionalShadowDraw(1);
+        if (!sceneBackground && _owner.WorldBindingRecorder is { } journal && _owner.OpaqueWorldBindingPass)
         {
             journal.Draw(false, vertexCount, 1, startVertex, 0, 0);
             _owner.BoundInputTracker?.Draw(journal.RecordedDrawCount - 1);

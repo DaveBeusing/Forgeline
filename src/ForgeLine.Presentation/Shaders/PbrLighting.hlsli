@@ -33,6 +33,17 @@ static float SceneAmbientShare = 0;
 #define SURFACE_ALPHA(opacity) (opacity)
 #endif
 
+#ifdef FOLIAGE
+// Set by the material: 1 for leaves, 0 for bark.
+static float LeafShare = 0;
+// Sunlight that comes through the leaves. It is yellower than reflected light and strongest against the sun.
+// The crown shades itself in the shadow map, but part of the light still finds its way through.
+float3 LeafLight(float3 albedo,float3 n,float3 v,float3 l,float shadow) {
+    float against=saturate(dot(-v,l)); against*=against;
+    return albedo*float3(1.15,1.1,.55)*LeafShare*(.25+.75*shadow)*(.55*saturate(.5-.5*dot(n,l))+.5*against)/PbrPi;
+}
+#endif
+
 float3 ApplySceneLighting(float3 albedo,float3 worldNormal,float3 geometricNormal,float ao,float roughness,float metallic,
     float3 emissive,float4 light,float4 directionalAmbient,float4 ambientExposure,float2 groundTone,
     float3 worldPosition,float3 viewVector) {
@@ -54,6 +65,9 @@ float3 ApplySceneLighting(float3 albedo,float3 worldNormal,float3 geometricNorma
     shadow.x*=1-.18*WorldCloudCover*cloud;
 #endif
     float3 direct=PbrDirect(albedo,metallic,roughness,n,v,l)*directionalAmbient.rgb*light.w*shadow.x;
+#ifdef FOLIAGE
+    direct+=LeafLight(albedo,n,v,l,shadow.x)*directionalAmbient.rgb*light.w;
+#endif
 #if LOCAL_LIGHTS
     direct+=LocalLighting(worldPosition,albedo,metallic,roughness,n,v);
 #endif

@@ -123,6 +123,116 @@ public sealed class WorldTableTests
     }
 
     [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void ReassignedPartRunsStartWithoutMotionHistory(bool evidence, bool debugIdentityOnly)
+    {
+        using var stage = new Stage(motion: true);
+        using SimpleInstanceRenderer tables = stage.CreateRenderer(fromTables: true), rows = stage.CreateRenderer(fromTables: false);
+        tables.WritesFromTables = null; // Exercise the real recorded-frame admission rule.
+        var buffer = new PresentationSnapshotBuffer();
+        var world = new RenderWorld();
+        RenderInstance instance = new(new(1, 1), new(new(0, 5, 0), Quaternion.Identity, new(8, 6, 9)), new(1), RenderMaterialHandle.Default, RenderVisibilityMask.World, 1,
+            UnitFeature: new(UnitIds.ScoutVehicle, UnitPresentationDamageState.Intact));
+        Draw(1, expectedMotion: 0);
+        int place = tables.Tables.PartsOf(0);
+        instance = instance with { Transform = instance.Transform with { Position = new(1, 5, 0) } };
+        Draw(2, expectedMotion: 1);
+        instance = instance with
+        {
+            Entity = debugIdentityOnly ? instance.Entity : new(1, 2),
+            DebugIdentity = debugIdentityOnly ? 2U : 1U,
+            Transform = instance.Transform with { Position = new(20, 5, 0) }
+        };
+        Draw(3, expectedMotion: 0, evidence);
+        Assert.Equal(place, tables.Tables.PartsOf(0)); // Prove actual reuse, rather than a fresh allocation.
+        instance = instance with { Transform = instance.Transform with { Position = new(21, 5, 0) } };
+        Draw(4, expectedMotion: 1);
+        instance = instance with { Transform = instance.Transform with { Position = new(22, 5, 0) } };
+        Draw(5, expectedMotion: 1);
+        Draw(6, expectedMotion: 0);
+
+        void Draw(ulong tick, int expectedMotion, bool recorded = false)
+        {
+            buffer.Publish(new(new SimulationTick(tick), TimeSpan.FromMilliseconds(50), 1, new[] { instance }));
+            Assert.True(world.Update(buffer));
+            float[][] expected = stage.Draw(rows, world, 1, null), actual = stage.Draw(tables, world, 1, null, recorded);
+            Assert.Equal(!recorded, stage.LastMayUseEarlierFrames);
+            Assert.Equal(expectedMotion, rows.MotionInstances);
+            Assert.Equal(expectedMotion, tables.MotionInstances);
+            AssertSame(expected[0], actual[0], (int)tick);
+            if (expectedMotion > 0)
+            {
+                Assert.Equal(32, actual[2].Length);
+                for (int index = 0; index < 32; index++) Assert.Equal(expected[2][index], actual[2][index], 1e-3f);
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(0, GroundCoverDensity.Off)]
+    [InlineData(3, GroundCoverDensity.Off)]
+    [InlineData(0, GroundCoverDensity.Medium)]
+    [InlineData(3, GroundCoverDensity.Medium)]
+    public void CropRowsAndPausedWindMatchOnBothPaths(int helpers, GroundCoverDensity density)
+    {
+        using var stage = new Stage(motion: true);
+        using var workers = new WorkerTeam(helpers);
+        using SimpleInstanceRenderer tables = stage.CreateRenderer(fromTables: true, workers), rows = stage.CreateRenderer(fromTables: false);
+        tables.DecorationSettings = rows.DecorationSettings = new() { GroundCover = new(density) };
+        var world = new RenderWorld();
+        var buffer = new PresentationSnapshotBuffer();
+        RenderInstance[] crops = Enumerable.Range(1, 1280).Select(index => new RenderInstance(new((uint)index, 1),
+            new(new(index % 32 * .4f, 0, index / 32 * .3f), Quaternion.Identity, new(8, 9, 8)), new(1), RenderMaterialHandle.Default, RenderVisibilityMask.World)
+        {
+            WorldFeature = new(WorldVisualId.VegetationGrassClump, WorldPresentationKind.Vegetation, default, false),
+            Decoration = new((ulong)index, "mesh.world.vegetation.grass_clump", .5f, 1) { IsCrop = true }
+        }).ToArray();
+        double[] seconds = [1, 1.5, 1.5, 2];
+        for (int frame = 0; frame < seconds.Length; frame++)
+        {
+            buffer.Publish(new(new SimulationTick((ulong)frame + 1), TimeSpan.FromMilliseconds(50), crops.Length, crops));
+            Assert.True(world.Update(buffer));
+            float[][] expected = stage.Draw(rows, world, 1, seconds[frame]), actual = stage.Draw(tables, world, 1, seconds[frame]);
+            AssertSame(expected[0], actual[0], frame);
+            AssertSame(expected[1], actual[1], frame);
+            Assert.Equal(rows.MotionInstances, tables.MotionInstances);
+            if (frame is 1 or 3)
+            {
+                Assert.True(tables.MotionInstances > 0);
+                Assert.Equal(expected[2].Length, actual[2].Length);
+                for (int index = 0; index < expected[2].Length; index++) Assert.Equal(expected[2][index], actual[2][index], 1e-3f);
+            }
+            else Assert.Equal(0, tables.MotionInstances);
+        }
+    }
+
+    [Fact]
+    public void RemovingEveryObjectErasesActualGpuTablesWithoutDrawing()
+    {
+        using var stage = new Stage();
+        using SimpleInstanceRenderer renderer = stage.CreateRenderer(fromTables: true);
+        var world = new RenderWorld();
+        var buffer = new PresentationSnapshotBuffer();
+        RenderInstance instance = new(new(1, 1), new(new(0, 5, 0), Quaternion.Identity, new(8)), new(1), RenderMaterialHandle.Default, RenderVisibilityMask.World);
+        buffer.Publish(new(new SimulationTick(1), TimeSpan.FromMilliseconds(50), 1, new[] { instance }, sessionId: new(1)));
+        Assert.True(world.Update(buffer));
+        stage.Draw(renderer, world, 1, null);
+        Assert.Contains(stage.ReadTables(renderer).Objects, item => item.FirstScale != Vector3.Zero);
+        buffer.Publish(new(new SimulationTick(2), TimeSpan.FromMilliseconds(50), 0, ReadOnlySpan<RenderInstance>.Empty, sessionId: new(1)));
+        Assert.True(world.Update(buffer));
+        Assert.All(stage.Draw(renderer, world, 1, null), Assert.Empty);
+        Assert.True(renderer.SubmissionMetrics.FrameUploadBytes > 0);
+        (ObjectRecord[] objects, PartRecord[] parts) = stage.ReadTables(renderer);
+        Assert.All(objects, item => Assert.Equal(default, item));
+        Assert.All(parts, item => Assert.Equal(default, item));
+        Assert.All(stage.Draw(renderer, world, 1, null), Assert.Empty);
+        Assert.Equal(0, renderer.SubmissionMetrics.FrameUploadBytes);
+    }
+
+    [Theory]
     [InlineData(0)]
     [InlineData(1e-4f)]
     [InlineData(.02f)]
@@ -244,6 +354,7 @@ public sealed class WorldTableTests
         private readonly ForgeLine.Platform.IWindow _window;
         private readonly IGraphicsDevice _graphics;
         private readonly RtsCamera _camera = new(new() { InitialDistance = 150 });
+        internal bool LastMayUseEarlierFrames { get; private set; }
 
         internal Stage(bool motion = false)
         {
@@ -265,14 +376,15 @@ public sealed class WorldTableTests
         }
 
         /// <summary>Returns the instances that the main view, the shadow view and the motion have drawn from.</summary>
-        internal float[][] Draw(SimpleInstanceRenderer renderer, RenderWorld world, float alpha, double? seconds)
+        internal float[][] Draw(SimpleInstanceRenderer renderer, RenderWorld world, float alpha, double? seconds, bool evidence = false)
         {
             GraphicsShadowCascades shadows = DirectionalShadowProjection.Create(_camera, Width, Height, SceneLightingSettings.Default, _graphics.DirectionalShadows);
             GraphicsDirectionalShadowFrame shadow = shadows[0];
-            var copies = new List<(IGraphicsBuffer Buffer, int Bytes)>();
+            var copies = new List<(IGraphicsBuffer? Buffer, int Bytes)>();
             renderer.Prepare(_camera, world, new(Width, Height, alpha, shadow, 1024, seconds));
-            _graphics.RenderFrame(GraphicsColor.ForgeLineClear, context =>
+            void Record(IGraphicsCommandContext context)
             {
+                LastMayUseEarlierFrames = context.MayUseEarlierFrames;
                 context.BeginPass(GraphicsFramePass.World);
                 if (_graphics.TemporalAntialiasing) context.SetTemporalView(CreateTemporalView());
                 context.BeginDirectionalShadowPass(shadow);
@@ -293,15 +405,18 @@ public sealed class WorldTableTests
                 }
                 if (_graphics.ParticleDepthEnabled) { context.BeginParticlePass(); context.EndParticlePass(); }
                 context.BeginPass(GraphicsFramePass.Overlay);
-            });
+            }
+            if (evidence) _graphics.CaptureFrame(GraphicsColor.ForgeLineClear, Record);
+            else _graphics.RenderFrame(GraphicsColor.ForgeLineClear, Record);
             renderer.Submit(); renderer.Retire();
             _graphics.WaitForIdle();
             float[][] rows = [Read<float>(copies[1]), Read<float>(copies[0]), .. copies.Skip(2).Select(Read<float>)];
-            foreach ((IGraphicsBuffer buffer, _) in copies) buffer.Dispose();
+            foreach ((IGraphicsBuffer? buffer, _) in copies) buffer?.Dispose();
             return rows;
 
             void Keep(IGraphicsCommandContext context, Watch watched)
             {
+                if (watched.Bytes == 0) { copies.Add((null, 0)); return; }
                 IGraphicsBuffer copy = _graphics.CreateBuffer(new((ulong)watched.Bytes, GraphicsBufferMemory.Readback));
                 context.CopyBuffer(watched.Rows!, copy, watched.Bytes);
                 copies.Add((copy, watched.Bytes));
@@ -335,10 +450,11 @@ public sealed class WorldTableTests
             Assert.True(MemoryMarshal.AsBytes(renderer.Tables.PartRecords).SequenceEqual(MemoryMarshal.AsBytes(parts.AsSpan())));
         }
 
-        private static T[] Read<T>((IGraphicsBuffer Buffer, int Bytes) copy) where T : unmanaged
+        private static T[] Read<T>((IGraphicsBuffer? Buffer, int Bytes) copy) where T : unmanaged
         {
+            if (copy.Bytes == 0) return [];
             var data = new T[copy.Bytes / Marshal.SizeOf<T>()];
-            copy.Buffer.GetData<T>(data);
+            copy.Buffer!.GetData<T>(data);
             return data;
         }
 

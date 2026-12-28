@@ -1,0 +1,12 @@
+{
+  "id": "texture.world.forest.orm",
+  "type": "texture",
+  "source": "forest_orm.png",
+  "textureUsage": "orm",
+  "textureColorSpace": "linear",
+  "textureGenerateMipmaps": true,
+  "textureMaxDimension": 512,
+  "textureFormat": "bc7Unorm",
+  "textureMaxMipLevels": 4,
+  "textureCompressionQuality": "balanced"
+}

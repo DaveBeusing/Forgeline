@@ -133,8 +133,8 @@ public sealed partial class SimpleInstanceRenderer
         if (_clusterCulling)
         {
             _spatialVisibility.Update(world);
-            _spatialVisibility.Query(_viewFrusta.AsSpan(0, _viewCount), world.InstanceCount);
             _cardSelects = CardMaySelect(world) && PrepareCardSelection(input);
+            if (!_cardSelects) _spatialVisibility.Query(_viewFrusta.AsSpan(0, _viewCount), world.InstanceCount);
             for (int view = 0; view < _viewCount; view++)
             {
                 _views[view].Counts.ClusterTests = _spatialVisibility.GroupCount;
@@ -250,6 +250,12 @@ public sealed partial class SimpleInstanceRenderer
         }
     }
 
+    private int SelectDecorationLod(in RenderInstance instance, float diameter, int previousLod)
+    {
+        if (!instance.Decoration.IsSettlement) return ScreenSpaceLod.Select(diameter, previousLod, 65, 18, _lodDiameterScale) > 0 ? 1 : 0;
+        float meters = instance.Transform.Scale.Length();
+        return ScreenSpaceLod.Select(diameter, previousLod, meters * 5, meters * 1.6f, _lodDiameterScale);
+    }
     private sealed class SelectionWork(SimpleInstanceRenderer owner) : IBlockWork
     {
         public void Run(int block, int worker)
@@ -410,6 +416,9 @@ public sealed partial class SimpleInstanceRenderer
         internal Vector3 TurretPivot;
         internal int RetainedLod;
         internal bool Building;
+        internal bool Forest;
+        internal int ForestLevel, FadeMesh, ShadowMesh;
+        internal float FadeShare;
     }
 
     private struct PartSource
@@ -425,7 +434,7 @@ public sealed partial class SimpleInstanceRenderer
     private struct SelectedPart
     {
         internal int Root, Group;
-        /// <summary>Position in the list of moving parts, or -1.</summary>
+        /// <summary>Position in the moving-part metadata of this block, or -1.</summary>
         internal int Moving;
         internal byte Views;
         internal bool Foreground;

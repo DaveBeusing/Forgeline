@@ -13,9 +13,10 @@ public sealed partial class TerrainRenderer
 
     private IGraphicsBuffer WriteChunkRecords(int frameIndex)
     {
-        int count = _resources.Count;
+        int count = _resources.Count + _landscape.Count;
         if (_chunkRecordStaging.Length < count) _chunkRecordStaging = new TerrainChunkRecord[Math.Max(64, count * 2)];
-        for (int order = 0; order < count; order++) _chunkRecordStaging[order] = _resources[order].Record;
+        for (int order = 0; order < _resources.Count; order++) _chunkRecordStaging[order] = _resources[order].Record;
+        for (int order = 0; order < _landscape.Count; order++) _chunkRecordStaging[_resources.Count + order] = _landscape[order].Record;
         if (!_chunkRecords.TryGetValue(frameIndex, out FrameRecords? frame)) _chunkRecords.Add(frameIndex, frame = new());
         if (frame.Capacity < count)
         {

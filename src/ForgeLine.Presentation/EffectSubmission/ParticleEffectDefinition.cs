@@ -3,7 +3,10 @@ using System.Numerics;
 namespace ForgeLine.Presentation.EffectSubmission;
 
 internal readonly record struct ParticleEffectDefinition(ParticleEmitterDescriptor Descriptor, ParticleLayer[] Layers,
-    float EndSeconds, float Reach, float MeshReach, float BaseScale, float MaximumDistance, int AdmissionPriority, bool Supported);
+    float EndSeconds, float Reach, float MeshReach, float BaseScale, float MaximumDistance, int AdmissionPriority, bool Supported)
+{
+    internal bool HasFireball { get; } = Layers?.Any(static layer => layer.Clip == ExplosionSheet.Fireball) == true;
+}
 
 internal static class ParticleEffectDefinitions
 {

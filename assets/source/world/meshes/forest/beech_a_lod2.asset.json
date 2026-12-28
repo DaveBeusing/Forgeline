@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.forest.beech_a_lod2",
+  "type": "mesh",
+  "source": "beech_a_lod2.glb",
+  "materialReferences": [
+    "material.world.forest.summer"
+  ]
+}

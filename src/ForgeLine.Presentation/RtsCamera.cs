@@ -104,7 +104,10 @@ public sealed class RtsCamera
         ? MathF.Max(_settings.FarPlane, Distance + overview.MapReach)
         : _settings.FarPlane;
 
-    public Vector3 Position => Target - GetViewForward() * Distance;
+    /// <summary>Moves the picture for a moment, without changing where the camera looks or how it is controlled.</summary>
+    public Vector3 Shake { get; set; }
+
+    public Vector3 Position => Target + Shake - GetViewForward() * Distance;
 
     public Vector3 GroundForward => GetGroundForward(YawRadians);
 
@@ -290,7 +293,7 @@ public sealed class RtsCamera
         ValidateViewport(viewportWidth, viewportHeight);
 
         Vector3 position = Position;
-        Matrix4x4 view = Matrix4x4.CreateLookAt(position, Target, Vector3.UnitY);
+        Matrix4x4 view = Matrix4x4.CreateLookAt(position, Target + Shake, Vector3.UnitY);
         Matrix4x4 projection = GraphicsDepth.CreatePerspectiveFieldOfView(
             _settings.VerticalFieldOfViewRadians,
             viewportWidth / (float)viewportHeight,

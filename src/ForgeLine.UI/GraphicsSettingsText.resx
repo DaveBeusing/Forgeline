@@ -37,7 +37,7 @@
 <data name="ShadowsHelp" xml:space="preserve"><value>BOUNDED DIRECTIONAL SHADOW DETAIL. NEXT MATCH.</value></data>
 <data name="TexturesHelp" xml:space="preserve"><value>WORLD TEXTURE MIP DETAIL; UI TEXTURES KEEP FULL DETAIL. NEXT MATCH.</value></data>
 <data name="ObjectDetailHelp" xml:space="preserve"><value>MODEL DETAIL RETENTION AT A DISTANCE. NEXT MATCH.</value></data>
-<data name="SurfaceDetailHelp" xml:space="preserve"><value>FINE TERRAIN COLOR AND NORMAL DETAIL. NEXT MATCH.</value></data>
+<data name="SurfaceDetailHelp" xml:space="preserve"><value>GROUND RELIEF, FIELD ROWS, WET GROUND AND WAVES. NEXT MATCH.</value></data>
 <data name="VegetationMotionHelp" xml:space="preserve"><value>WIND MOTION; VEGETATION AND GAMEPLAY BOUNDS ARE PRESERVED. NEXT MATCH.</value></data>
 <data name="AtmosphereHelp" xml:space="preserve"><value>DISTANCE OR HEIGHT FOG. NEXT MATCH.</value></data>
 <data name="ParticlesHelp" xml:space="preserve"><value>BOUNDED SMOKE, DUST AND SPARK POPULATION. NEXT MATCH.</value></data>

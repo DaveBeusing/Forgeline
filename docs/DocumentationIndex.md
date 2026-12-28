@@ -462,7 +462,7 @@ This catalog links **all 414 Markdown documents** in the repository. Choose a to
 ## Architecture decisions
 
 <details>
-<summary>Browse 54 documents</summary>
+<summary>Browse 57 documents</summary>
 
 | Document | Kind | Repository path |
 | :--- | :--- | :--- |
@@ -501,11 +501,15 @@ This catalog links **all 414 Markdown documents** in the repository. Choose a to
 | [Explicit cover and visual occlusion](adr/ExplicitCoverAndVisualOcclusion.md) | Decision | `docs/adr/ExplicitCoverAndVisualOcclusion.md` |
 | [Explicit engagement policies and saved control groups](adr/ExplicitEngagementPoliciesAndSavedControlGroups.md) | Decision | `docs/adr/ExplicitEngagementPoliciesAndSavedControlGroups.md` |
 | [Explicit Frame Passes and Scene Composition](adr/ExplicitFramePassesAndSceneComposition.md) | Decision | `docs/adr/ExplicitFramePassesAndSceneComposition.md` |
+| [Forest kit and woods](adr/ForestKitAndWoods.md) | Decision | `docs/adr/ForestKitAndWoods.md` |
 | [Frames prepared by several threads](adr/FramesPreparedBySeveralThreads.md) | Decision | `docs/adr/FramesPreparedBySeveralThreads.md` |
 | [GPU Resource Retirement and Fault Shutdown](adr/GpuResourceRetirementAndFaultShutdown.md) | Decision | `docs/adr/GpuResourceRetirementAndFaultShutdown.md` |
 | [GPU Terrain Sampling and Bounded Splatting](adr/GpuTerrainSamplingAndBoundedSplatting.md) | Decision | `docs/adr/GpuTerrainSamplingAndBoundedSplatting.md` |
+| [Ground materials with height](adr/GroundMaterialsWithHeight.md) | Decision | `docs/adr/GroundMaterialsWithHeight.md` |
 | [Ground cover around the camera](adr/GroundCoverAroundTheCamera.md) | Decision | `docs/adr/GroundCoverAroundTheCamera.md` |
 | [Kept shadows](adr/KeptShadows.md) | Decision | `docs/adr/KeptShadows.md` |
+| [Landscape beyond the border](adr/LandscapeBeyondTheBorder.md) | Decision | `docs/adr/LandscapeBeyondTheBorder.md` |
+| [Rivers in the blocked divide](adr/RiversInTheBlockedDivide.md) | Decision | `docs/adr/RiversInTheBlockedDivide.md` |
 | [Match runtime and scenario composition](adr/MatchRuntimeAndScenarioComposition.md) | Decision | `docs/adr/MatchRuntimeAndScenarioComposition.md` |
 | [One table for materials and textures](adr/MaterialTable.md) | Decision | `docs/adr/MaterialTable.md` |
 | [Metallic-roughness lighting foundation](adr/MetallicRoughnessLightingFoundation.md) | Decision | `docs/adr/MetallicRoughnessLightingFoundation.md` |

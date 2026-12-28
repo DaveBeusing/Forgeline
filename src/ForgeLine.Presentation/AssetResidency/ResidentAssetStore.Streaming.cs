@@ -51,10 +51,9 @@ internal sealed partial class ResidentAssetStore
 
     private void ShowMesh(StreamedMesh item, RuntimeMeshData data)
     {
-        RuntimeMeshBuffers mesh = CreateMeshBuffers(data, _catalog.Get(item.Id));
+        RuntimeMeshBuffers mesh = CreateMeshBuffers(item.Id, data, _catalog.Get(item.Id));
         _meshes[item.Id] = mesh;
         _standIns.Remove(item.Id);
-        _residentMeshBytes += PayloadBytes(mesh);
         MeshGeneration++;
     }
 
@@ -63,10 +62,12 @@ internal sealed partial class ResidentAssetStore
         RuntimeMeshBuffers mesh = _meshes[item.Id], other = _meshes[_coarsest[item.Id]];
         _meshes[item.Id] = other with { MechanicalParts = mesh.MechanicalParts, Lowest = mesh.Lowest, Highest = mesh.Highest };
         _standIns.Add(item.Id);
-        _residentMeshBytes -= PayloadBytes(mesh);
+        bool pooled = _prepared.Vertices.TryGet(item.Id, out _);
+        _residentMeshBytes -= (long)mesh.IndexBuffer.Description.SizeInBytes + (pooled ? 0 : (long)mesh.VertexBuffer.Description.SizeInBytes);
         MeshGeneration++;
         // Frames that still draw it keep it until they are finished.
-        mesh.Dispose();
+        mesh.IndexBuffer.Dispose();
+        if (!pooled) mesh.VertexBuffer.Dispose();
     }
 
     private void ShowTexture(StreamedTexture item, RuntimeTextureData data, int first)

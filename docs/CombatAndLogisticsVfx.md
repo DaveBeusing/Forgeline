@@ -109,6 +109,8 @@ vfx.destruction.spark_emission
 vfx.destruction.dust_cloud
 ```
 
+Explosions play simulated clouds from a picture sheet and may jolt the camera. See [Layered explosions](BattlefieldEffectCatalog.md#layered-explosions).
+
 A newly observed vehicle/building wreck receives its one-shot burst layers once. Persistent wreck smoke/fire is derived from the wreck presentation state instead of replaying the destruction event every tick. A wreck burns for 30 seconds, smokes heavily until 90 seconds and lightly until 150 seconds after it first exists. Fallen infantry neither burns nor smokes. The age is presentation state. A wreck that already exists when a loaded game is first shown triggers no explosion and no collapse, and its age counts from tick 0.
 
 ## Building collapse

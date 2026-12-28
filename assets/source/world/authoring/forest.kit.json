@@ -1,0 +1,306 @@
+{
+  "species": {
+    "oak": {
+      "base": {
+        "form": "crown",
+        "leaf": "oak",
+        "bark": "bark_oak",
+        "crown": 0.24,
+        "lobes": 15,
+        "lobe": 2.7,
+        "trunk": 0.42,
+        "clusters": 1200,
+        "cluster": 1.25,
+        "flat": 0.8
+      },
+      "variants": [
+        {
+          "seed": 101,
+          "height": 15.5,
+          "spread": 14.5
+        },
+        {
+          "seed": 102,
+          "height": 13,
+          "spread": 13.5,
+          "lobes": 12
+        },
+        {
+          "seed": 103,
+          "height": 17.5,
+          "spread": 13.5,
+          "lobes": 18
+        }
+      ]
+    },
+    "beech": {
+      "base": {
+        "form": "crown",
+        "leaf": "beech",
+        "bark": "bark_smooth",
+        "crown": 0.2,
+        "lobes": 17,
+        "lobe": 2.3,
+        "trunk": 0.36,
+        "clusters": 1250,
+        "cluster": 1.15,
+        "dome": 2.6
+      },
+      "variants": [
+        {
+          "seed": 111,
+          "height": 18,
+          "spread": 11.5
+        },
+        {
+          "seed": 112,
+          "height": 15,
+          "spread": 10.5,
+          "lobes": 14
+        },
+        {
+          "seed": 113,
+          "height": 20.5,
+          "spread": 12.5,
+          "lobes": 20
+        }
+      ]
+    },
+    "birch": {
+      "base": {
+        "form": "crown",
+        "leaf": "birch",
+        "bark": "bark_birch",
+        "crown": 0.3,
+        "lobes": 10,
+        "lobe": 1.45,
+        "trunk": 0.19,
+        "clusters": 900,
+        "cluster": 1.05,
+        "droop": 0.35,
+        "flat": 1.2,
+        "dome": 1.7
+      },
+      "variants": [
+        {
+          "seed": 121,
+          "height": 15,
+          "spread": 6.5
+        },
+        {
+          "seed": 122,
+          "height": 12.5,
+          "spread": 5.8,
+          "lobes": 8,
+          "clusters": 760
+        },
+        {
+          "seed": 123,
+          "height": 17,
+          "spread": 7.2,
+          "lobes": 11
+        }
+      ]
+    },
+    "poplar": {
+      "base": {
+        "form": "crown",
+        "leaf": "poplar",
+        "bark": "bark_oak",
+        "crown": 0.1,
+        "lobes": 10,
+        "lobe": 1.35,
+        "trunk": 0.3,
+        "clusters": 950,
+        "cluster": 1.05,
+        "flat": 1.7,
+        "dome": 3.2
+      },
+      "variants": [
+        {
+          "seed": 131,
+          "height": 20,
+          "spread": 4.6
+        },
+        {
+          "seed": 132,
+          "height": 17,
+          "spread": 4.2,
+          "lobes": 9
+        },
+        {
+          "seed": 133,
+          "height": 22.5,
+          "spread": 5.0,
+          "lobes": 12
+        }
+      ]
+    },
+    "spruce": {
+      "base": {
+        "form": "spruce",
+        "leaf": "spruce",
+        "bark": "bark_pine",
+        "crown": 0.07,
+        "trunk": 0.27,
+        "clusters": 520,
+        "widest": 0.1
+      },
+      "variants": [
+        {
+          "seed": 141,
+          "height": 19,
+          "spread": 7.6
+        },
+        {
+          "seed": 142,
+          "height": 14.5,
+          "spread": 6.6,
+          "clusters": 430
+        },
+        {
+          "seed": 143,
+          "height": 23,
+          "spread": 8.4,
+          "clusters": 600
+        }
+      ]
+    },
+    "pine": {
+      "base": {
+        "form": "crown",
+        "leaf": "pine",
+        "bark": "bark_pine",
+        "crown": 0.56,
+        "lobes": 9,
+        "lobe": 1.75,
+        "trunk": 0.28,
+        "clusters": 780,
+        "cluster": 1.05,
+        "flat": 0.55,
+        "dome": 1.6,
+        "widest": 0.75
+      },
+      "variants": [
+        {
+          "seed": 151,
+          "height": 18,
+          "spread": 8.2
+        },
+        {
+          "seed": 152,
+          "height": 15,
+          "spread": 7.4,
+          "lobes": 7,
+          "crown": 0.5
+        },
+        {
+          "seed": 153,
+          "height": 20.5,
+          "spread": 8.8,
+          "lobes": 10,
+          "crown": 0.6
+        }
+      ]
+    }
+  },
+  "plants": {
+    "hazel": {
+      "form": "crown",
+      "seed": 201,
+      "height": 4.2,
+      "spread": 4.8,
+      "leaf": "hazel",
+      "bark": "bark_smooth",
+      "crown": 0.08,
+      "lobes": 8,
+      "lobe": 1.0,
+      "trunk": 0.05,
+      "stems": 8,
+      "clusters": 520,
+      "cluster": 0.72
+    },
+    "hawthorn": {
+      "form": "crown",
+      "seed": 202,
+      "height": 3.4,
+      "spread": 4.0,
+      "leaf": "hawthorn",
+      "bark": "bark_oak",
+      "crown": 0.06,
+      "lobes": 8,
+      "lobe": 0.9,
+      "trunk": 0.05,
+      "stems": 5,
+      "clusters": 500,
+      "cluster": 0.62
+    },
+    "elder": {
+      "form": "crown",
+      "seed": 203,
+      "height": 2.6,
+      "spread": 3.2,
+      "leaf": "elder",
+      "bark": "bark_smooth",
+      "crown": 0.04,
+      "lobes": 7,
+      "lobe": 0.75,
+      "trunk": 0.035,
+      "stems": 7,
+      "clusters": 380,
+      "cluster": 0.58
+    },
+    "juniper": {
+      "form": "crown",
+      "seed": 204,
+      "height": 2.3,
+      "spread": 1.9,
+      "leaf": "juniper",
+      "bark": "bark_pine",
+      "crown": 0.03,
+      "lobes": 6,
+      "lobe": 0.55,
+      "trunk": 0.04,
+      "stems": 4,
+      "clusters": 360,
+      "cluster": 0.46,
+      "flat": 1.4,
+      "dome": 2.6,
+      "widest": 0.4
+    },
+    "dead_a": {
+      "form": "dead",
+      "seed": 301,
+      "height": 12,
+      "bark": "wood_dead",
+      "trunk": 0.28,
+      "lean": 0.05,
+      "widest": 0.7
+    },
+    "dead_b": {
+      "form": "dead",
+      "seed": 302,
+      "height": 8.5,
+      "bark": "wood_dead",
+      "trunk": 0.24,
+      "lean": -0.12,
+      "widest": 0.7
+    },
+    "stump_a": {
+      "form": "stump",
+      "seed": 311,
+      "height": 0.65,
+      "bark": "bark_oak",
+      "trunk": 0.36,
+      "roots": 6
+    },
+    "stump_b": {
+      "form": "stump",
+      "seed": 312,
+      "height": 0.45,
+      "bark": "bark_pine",
+      "trunk": 0.27,
+      "roots": 5
+    }
+  }
+}

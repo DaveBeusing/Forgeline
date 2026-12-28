@@ -8,5 +8,5 @@
   "textureMaxDimension": 1024,
   "textureUsage": "baseColor",
   "type": "texture",
-  "source": "blender/concrete_base/concrete_base_production_base.png"
+  "source": "ground/concrete_base_base.png"
 }

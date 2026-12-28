@@ -64,7 +64,7 @@ public sealed partial class SimpleInstanceRenderer
             CardGroup group = _cardGroups[number];
             // Only whole meshes are exchanged.
             if (!group.Key.UsesRuntimeMesh || group.Key.PartIndex >= 0 || !assets.TryGetMesh(group.Key.RuntimeMeshId.Value, out RuntimeMeshBuffers mesh, out _) ||
-                ReferenceEquals(mesh.VertexBuffer, group.Mesh.VertexBuffer)) continue;
+                (ReferenceEquals(mesh.VertexBuffer, group.Mesh.VertexBuffer) && ReferenceEquals(mesh.IndexBuffer, group.Mesh.IndexBuffer) && mesh.FirstIndex == group.Mesh.FirstIndex && mesh.IndexCount == group.Mesh.IndexCount)) continue;
             group.Mesh = mesh;
             _cardObjects!.Looks.Groups.Set(number, _cardObjects.Looks.Groups[number] with { IndexCount = (uint)mesh.IndexCount, FirstIndex = (uint)mesh.FirstIndex });
         }

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Resources;
 using ForgeLine.Game;
+using ForgeLine.World;
 
 namespace ForgeLine.UI;
 
@@ -76,6 +77,7 @@ public sealed class SeededSkirmishModel
         {
             Terrain = defaults.Terrain with { Generation = defaults.Terrain.Generation with
             { Seed = seed, WidthInChunks = SizeInChunks, HeightInChunks = SizeInChunks } },
+            ScatterProfileId = EnvironmentScatterProfile.TemperateWoodsId,
             ScatterDensityPermille = Profile == SeededSkirmishProfile.Sparse ? 350 : 650,
             SettlementProfileId = Profile switch
             {

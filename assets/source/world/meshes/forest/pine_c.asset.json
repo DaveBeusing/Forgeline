@@ -1,0 +1,25 @@
+{
+  "id": "mesh.world.forest.pine_c",
+  "type": "mesh",
+  "source": "pine_c.glb",
+  "materialReferences": [
+    "material.world.forest.summer"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.forest.pine_c_lod1",
+      "maxDistance": 120
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.forest.pine_c_lod2",
+      "maxDistance": 320
+    },
+    {
+      "level": 3,
+      "assetId": "mesh.world.forest.pine_c_lod3",
+      "maxDistance": 4000
+    }
+  ]
+}

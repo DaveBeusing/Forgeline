@@ -25,10 +25,14 @@ internal sealed class PreparedAssetSet
     internal readonly Dictionary<AssetId, RuntimeTextureData> Textures = [];
     internal readonly Dictionary<AssetId, RuntimeSkinData> Skins = [];
     internal readonly Dictionary<AssetId, RuntimeAnimationData> Animations = [];
+    /// <summary>The vertices of all meshes without a skin. A skin deforms its own copy of the vertices.</summary>
+    internal readonly MeshVertexPools Vertices = new();
+    private AssetId[]? _unpooled;
+    private int _pooled;
     internal long ContainerReads { get; private set; }
     internal long PayloadBytes { get; private set; }
     internal double PreparationMilliseconds { get; private set; }
-    internal bool Complete => _pending.Count == 0;
+    internal bool Complete => _pending.Count == 0 && (_failures.Count > 0 || _unpooled is not null && _pooled == _unpooled.Length);
     internal bool Successful => Complete && _failures.Count == 0;
     internal int AssetCount => _planned.Count;
     internal PreparedAssetSet(RuntimeAssetCatalog catalog, long maximumBytes = MaximumPayloadBytes)
@@ -98,9 +102,22 @@ internal sealed class PreparedAssetSet
                 catch (Exception exception) when (exception is IOException or InvalidDataException or ArgumentException or KeyNotFoundException or System.Text.Json.JsonException)
                 { _failures.Add(id, exception); }
             }
+            if (_pending.Count == 0 && _failures.Count == 0) PoolVertices(started, cancellationToken);
         }
         finally { PreparationMilliseconds += Stopwatch.GetElapsedTime(started).TotalMilliseconds; }
         return Complete;
+    }
+    private void PoolVertices(long started, CancellationToken cancellationToken)
+    {
+        _unpooled ??= [.. Meshes.Keys.Where(id => _catalog.Get(id).SkinReference is null).OrderBy(static id => id.Value, StringComparer.Ordinal)];
+        while (_pooled < _unpooled.Length && Stopwatch.GetElapsedTime(started) < StepTime)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            AssetPreparationScope.ThrowIfStopped();
+            Vertices.Add(_unpooled[_pooled], Meshes[_unpooled[_pooled]]);
+            _pooled++;
+        }
+        if (_pooled == _unpooled.Length) Vertices.Freeze();
     }
     internal void RequireSuccess()
     {
@@ -134,11 +151,12 @@ internal sealed class PreparedAssetSet
                 throw new InvalidDataException($"Texture '{value}' has incompatible material usage/color space.");
         }
     }
-    /// <summary>Forgets the content that the graphics card has by now or that is read again when it is needed.</summary>
+    /// <summary>Releases decoded source meshes/textures; frozen pooled vertices and remapped indices remain for streamed mesh reloads until session disposal.</summary>
     internal void ReleaseGeometryAndTextures() { Meshes.Clear(); Textures.Clear(); }
     internal void Release()
     {
         Meshes.Clear(); Materials.Clear(); Textures.Clear(); Skins.Clear(); Animations.Clear();
+        Vertices.Clear(); _unpooled = null; _pooled = 0;
         _pending.Clear(); _planned.Clear(); _failures.Clear(); PayloadBytes = 0;
     }
     internal T Get<T>(AssetId id, Dictionary<AssetId, T> values)

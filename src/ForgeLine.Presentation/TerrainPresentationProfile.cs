@@ -48,6 +48,17 @@ public sealed class TerrainPresentationProfile
     private readonly TerrainBlendRegion[] _surfaceMarks = [];
     private readonly BiomeTerrainMaterialSource? _biome;
 
+    internal TerrainFieldRows FieldRows { get; init; } = TerrainFieldRows.Empty;
+
+    /// <summary>The river of the map, if it has one.</summary>
+    public MapWater? Water { get; private init; }
+
+    /// <summary>The country beyond the border of the map.</summary>
+    public LandscapeBelt? Surroundings { get; private init; }
+
+    /// <summary>Set for the ground of that country itself.</summary>
+    internal LandscapeBelt? Landscape { get; init; }
+
     public TerrainPresentationProfile(
         IEnumerable<TerrainMaterialDefinition> materials,
         IEnumerable<TerrainBlendRegion>? regions = null)
@@ -134,11 +145,34 @@ public sealed class TerrainPresentationProfile
         _surfaceMarks.CopyTo(priority, 0);
         for (int index = 0; index < marks.Length; index++)
             regions[_regions.Length + index] = priority[_surfaceMarks.Length + index] = marks[index].ToBlendRegion();
-        return new(_materials.Values, regions, priority, _biome);
+        return new(_materials.Values, regions, priority, _biome) { FieldRows = FieldRows, Water = Water, Surroundings = Surroundings };
     }
 
     internal TerrainPresentationProfile WithRegions(IEnumerable<TerrainBlendRegion> regions) =>
-        new(_materials.Values, [.. _regions, .. regions], _surfaceMarks, _biome);
+        new(_materials.Values, [.. _regions, .. regions], _surfaceMarks, _biome) { FieldRows = FieldRows, Water = Water, Surroundings = Surroundings };
+
+    /// <summary>Adds regions under the existing ones, so that they do not cover roads and paved yards.</summary>
+    internal TerrainPresentationProfile WithRegionsBelow(IEnumerable<TerrainBlendRegion> regions) =>
+        new(_materials.Values, [.. regions, .. _regions], _surfaceMarks, _biome) { FieldRows = FieldRows, Water = Water, Surroundings = Surroundings };
+
+    /// <summary>The same ground with furrows and stubble rows on the fields of the map.</summary>
+    public TerrainPresentationProfile WithFields(SettlementPlan settlement) =>
+        new(_materials.Values, _regions, _surfaceMarks, _biome) { FieldRows = new(SettlementFields.Create(settlement)), Water = Water, Surroundings = Surroundings };
+
+    /// <summary>The same ground with the bed and the banks of a river.</summary>
+    public TerrainPresentationProfile WithWater(MapWater? water) => water is null ? this :
+        new(_materials.Values, [.. _regions, .. water.Surface], _surfaceMarks, _biome) { FieldRows = FieldRows, Water = water, Surroundings = Surroundings };
+
+    /// <summary>The same ground with the country around the map.</summary>
+    /// <param name="terrain">The ground of the simulation.</param>
+    public TerrainPresentationProfile WithSurroundings(TerrainWorld terrain) =>
+        new(_materials.Values, _regions, _surfaceMarks, _biome)
+        { FieldRows = FieldRows, Water = Water, Surroundings = LandscapeBelt.Create(Water?.Ground ?? terrain, this) };
+
+    /// <summary>Trees around the map. Empty without a country around it.</summary>
+    /// <param name="map">The ground of the simulation.</param>
+    public IEnumerable<EnvironmentScatterChunk> CreateSurroundingPlants(TerrainWorld map, CancellationToken cancellationToken = default) =>
+        Surroundings is null ? [] : LandscapeWoods.Create(Surroundings, map, cancellationToken);
 
     public TerrainMaterialDefinition GetMaterial(
         TerrainMaterialSlot slot) =>
@@ -163,6 +197,13 @@ public sealed class TerrainPresentationProfile
         Span<float> weights =
             destination[..MaterialSlotCount];
         weights.Clear();
+
+        if (Landscape is not null)
+        {
+            Landscape.Weights(position, normal, weights);
+            NormalizeWeights(weights);
+            return;
+        }
 
         if (_biome is not null) _biome.Calculate(position, weights);
         else
