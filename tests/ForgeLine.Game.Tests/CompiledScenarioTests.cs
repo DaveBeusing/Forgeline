@@ -15,11 +15,17 @@ public sealed class CompiledScenarioTests
         BattlefieldMapArtifact.Capture(CentralDivideBattlefield.Create()).ValidateMatches(runtime.Battlefield);
         Assert.Equal(24, MatchAuthoritativeSnapshot.CurrentSchemaVersion);
         using var independent = MatchRuntime.Create(CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Validation, 2026, enableDebugCapture: true), TestContext.Current.CancellationToken);
-        string initial = MatchAuthoritativeSnapshot.Capture(runtime).ComputeSha256();
+        var initialState = MatchAuthoritativeSnapshot.Capture(runtime);
+        string initial = initialState.ComputeSha256();
+        Assert.Equal("533E27CEC6681EAAABCC34E3024335E8B289EBB77FA209B9CD5DED466B73D3E0",
+            (initialState with { SchemaVersion = 23 }).ComputeSha256());
         Assert.Equal(initial, MatchAuthoritativeSnapshot.Capture(independent).ComputeSha256());
         runtime.Simulation.RunTicks(20, TestContext.Current.CancellationToken);
         independent.Simulation.RunTicks(20, TestContext.Current.CancellationToken);
-        string afterTwenty = MatchAuthoritativeSnapshot.Capture(runtime).ComputeSha256();
+        var afterTwentyState = MatchAuthoritativeSnapshot.Capture(runtime);
+        string afterTwenty = afterTwentyState.ComputeSha256();
+        Assert.Equal("2FECED1F13CB86C8FFBD888111EDC366A73CD19EBBB35C5CD490EEED3FF8C254",
+            (afterTwentyState with { SchemaVersion = 23 }).ComputeSha256());
         Assert.Equal(afterTwenty, MatchAuthoritativeSnapshot.Capture(independent).ComputeSha256());
         Assert.NotEqual("E8A27383CE21EFE848672254CAA4D2E1F7ECD9912E59F174C6762E9884E0324C", initial);
         Assert.NotEqual("14D58A81A68CC2437CA714001BB323859E04A9F4D759D77BBF16F614A2606E99", afterTwenty);

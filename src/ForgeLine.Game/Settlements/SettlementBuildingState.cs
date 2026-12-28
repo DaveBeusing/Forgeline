@@ -140,7 +140,8 @@ public sealed class SettlementBuildingState
                 if (!building.RetainsCore) continue;
                 Vector3 middle = (building.Bounds.Minimum + building.Bounds.Maximum) * .5f;
                 Vector3 half = (building.Bounds.Maximum - building.Bounds.Minimum) * .2f;
-                _scenery.Add(new(middle - half, middle + half));
+                _scenery.Add(new(new(middle.X - half.X, building.Bounds.Minimum.Y, middle.Z - half.Z),
+                    new(middle.X + half.X, building.Bounds.Minimum.Y + half.Y * 2, middle.Z + half.Z)));
             }
         }
         _static.AddRange(_scenery); _builtGeometry = GeometryVersion;

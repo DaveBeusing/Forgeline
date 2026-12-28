@@ -56,6 +56,8 @@ public sealed class SettlementBuildingDestructionTests
         var core = Assert.Single(state.SceneryObstacles);
         Assert.True(core.Extents.X < building.Bounds.Extents.X);
         Assert.True(core.Extents.Z < building.Bounds.Extents.Z);
+        Assert.Equal(building.Bounds.Minimum.Y, core.Minimum.Y);
+        Assert.True(core.Maximum.Y < building.Bounds.Maximum.Y);
         Assert.Equal(1, state.MaximumSpeedScale(building.Bounds.Center, NavigationMovementClass.Infantry));
         Assert.Equal(.55f, state.MaximumSpeedScale(building.Bounds.Center, NavigationMovementClass.Wheeled));
         Assert.Equal(.7f, state.MaximumSpeedScale(building.Bounds.Center, NavigationMovementClass.Tracked));
