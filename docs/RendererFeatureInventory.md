@@ -18,12 +18,9 @@
 
 ## Scope and evidence
 
-Code baseline: `421d5a21416b6bf3fc1675311d49d161d87f57da` (`master`,
-0.1.456), synchronized after resource geometry, visual-language and PBR-surface integration. This inventory describes consumers present in that revision. It is
-not a visual acceptance report. Native evidence below is historical evidence
-linked from the owning documents; it does not establish a new native run on
-this revision. Builds, headless tests and null-device tests cannot establish
-hardware rendering quality, motion stability or sustained frame rate.
+Current-path review: `master` `6645d2b1` (0.1.598). The matrix includes GPU selection, occlusion, retained shadows and streamed detail. The original inventory began at `421d5a21416b6bf3fc1675311d49d161d87f57da` (0.1.456).
+
+Native results and observed test failures below remain historical records for their named sources. They are not new test results for this review. Builds, headless tests and null-device tests cannot establish hardware rendering quality, motion stability or sustained frame rate.
 
 Status vocabulary: **wired** has a production consumer; **optional** has a
 deliberately conditional consumer; **specified** has no active implementation
@@ -72,7 +69,7 @@ only to the two repeated columns below.
 | Detail of textures and models as needed — wired in matches, not in captures | `src/ForgeLine.Presentation/AssetResidency/AssetStreaming.cs`, `src/ForgeLine.Presentation/AssetResidency/DetailPlan.cs` | `src/ForgeLine.Presentation/SimpleInstanceRenderer.Streaming.cs`, `src/ForgeLine.Client/ClientRenderHost.cs` | `src/ForgeLine.Presentation/AssetResidency/AssetStreamer.cs`, `src/ForgeLine.Presentation/AssetResidency/ResidentAssetStore.Streaming.cs` | Between pictures | `tests/ForgeLine.Presentation.Tests/AssetResidency/DetailPlanTests.cs`, `tests/ForgeLine.Presentation.Tests/AssetResidency/StreamedDetailTests.cs` | Frame times on real graphics cards are open; [decision](adr/DetailAsNeeded.md). |
 | Kept shadows — wired with several shadow views, not in captures | `src/ForgeLine.Presentation/KeptShadows.cs` | `src/ForgeLine.Client/ClientWorldPassSequence.cs`, `src/ForgeLine.Presentation/SimpleInstanceRenderer.KeptShadows.cs` | `src/ForgeLine.Graphics/D3D12KeptShadows.cs`, `src/ForgeLine.Presentation/Shaders/WorldSelection.cs.hlsl` | C, before world color | `tests/ForgeLine.Presentation.Tests/WorldSelection/KeptShadowTests.cs`, `tests/ForgeLine.Graphics.Tests/D3D12DirectionalShadowTests.cs` | Time on real graphics cards is open; [decision](adr/KeptShadows.md). |
 | Objects hidden by others — wired where the graphics card chooses the objects, only while it saves work | `src/ForgeLine.Presentation/WorldSelection/HiddenObjects.cs` | `src/ForgeLine.Presentation/SimpleInstanceRenderer.CardSelection.cs` | `src/ForgeLine.Graphics/D3D12SceneDepthReading.cs`, `src/ForgeLine.Graphics/DepthPyramid.cs`, `src/ForgeLine.Presentation/Shaders/WorldSelection.cs.hlsl` | World | `tests/ForgeLine.Presentation.Tests/WorldSelection/HiddenObjectTests.cs` | Saves nothing in the reference battles; time on real graphics cards is open; [decision](adr/ObjectsHiddenByOthers.md). |
-| GPU occlusion and temporal upscaling — specified/deferred | No production occlusion resource path | Existing CPU submission and spatial reconstruction remain selected | No active pass for these techniques | No client enable switch | Existing spatial/submission tests do not qualify these methods | Prerequisites and evidence for deferral: [scalable rendering](ScalableRendering.md). |
+| Temporal upscaling — specified/deferred | World-resolution scene color and depth | Existing depth-guided spatial reconstruction remains selected for scaling | Temporal AA is a separate world-resolution option | No temporal-upscaling switch | Existing AA tests do not qualify temporal upscaling | [Scalable rendering](ScalableRendering.md) and [temporal AA](adr/TemporalAntialiasing.md). |
 
 ## Capture coverage
 
