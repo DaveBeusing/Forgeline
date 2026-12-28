@@ -1,4 +1,7 @@
 #include "ShadowReceiver.hlsli"
+#if LOCAL_LIGHTS
+#include "LocalLightFrame.hlsli"
+#endif
 Texture2D<float> DirectionalDepth : register(t15);
 cbuffer ShadowFrame : register(b1) {
     // World to the first shadow view. The others differ only in offset and scale.
@@ -7,12 +10,12 @@ cbuffer ShadowFrame : register(b1) {
     float4 ShadowParameters;   // texels per view, depth range in meters, contact strength, strength
     float4 ShadowLayout;       // number of views, filter radius in texels, start and end of the blend
 #if LOCAL_LIGHTS
-    // GraphicsLocalLightFrame: 32 x 32 cells with eight light numbers each, then 128 lights.
-    float4 LocalLightGrid;
-    uint4 LocalLightCells[512];
-    float4 LocalLightData[256];
+    LOCAL_LIGHT_FRAME
 #endif
 };
+#if LOCAL_LIGHTS
+#include "LocalLightLists.hlsli"
+#endif
 struct ShadowPoint {
     float2 position;           // in the first view, -1 to 1
     float depth;

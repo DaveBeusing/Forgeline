@@ -3,9 +3,14 @@ using ForgeLine.Presentation.EffectSubmission;
 
 namespace ForgeLine.Presentation;
 
-public readonly record struct LocalLightDiagnostics(int Capacity, int Candidates, int Submitted);
+public readonly record struct LocalLightDiagnostics(int Capacity, int Candidates, int Submitted)
+{
+    /// <summary>Far lights that were drawn as a part of a group.</summary>
+    public int Grouped { get; init; }
+    public int Shadows { get; init; }
+}
 
-/// <summary>Hands the lights of visible fires, shots, explosions and buildings to terrain and object shading.</summary>
+/// <summary>Hands the lights of visible fires, shots, explosions and buildings to everything that is shaded.</summary>
 public sealed class LocalLightRenderer
 {
     private readonly GraphicsLocalLightSettings _settings;
@@ -30,6 +35,7 @@ public sealed class LocalLightRenderer
         if (!_settings.Enabled) return;
         _submission.Prepare(world, camera, context.Width, context.Height, alpha, visualSeconds, Steady);
         context.SetLocalLights(_submission.Frame);
-        Diagnostics = new(_settings.Capacity, _submission.Candidates, _submission.Frame.Count);
+        Diagnostics = new(_settings.Capacity, _submission.Candidates, _submission.Frame.Count)
+            { Grouped = _submission.Grouped, Shadows = _submission.Frame.ShadowCount };
     }
 }

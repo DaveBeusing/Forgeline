@@ -19,11 +19,11 @@ public sealed class LocalLightTests
     [Fact]
     public void QualityProfilesBoundTheLightsAndNeedShadows()
     {
-        Assert.Equal([0, 48, 96, 128], Enum.GetValues<RenderQuality>().Select(q => Resolve(new() { Quality = q })));
-        Assert.Equal(0, Resolve(new() { Quality = RenderQuality.High, LocalLights = false }));
-        Assert.Equal(0, Resolve(new() { Quality = RenderQuality.High, Shadows = DirectionalShadowQuality.Disabled }));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new GraphicsLocalLightSettings(129).Validate());
-        static int Resolve(RenderQualitySettings settings) => settings.Resolve(true, false, 1920, 1080, 3).LocalLights.Capacity;
+        Assert.Equal([0, 1024, 1024, 1024], Enum.GetValues<RenderQuality>().Select(q => Resolve(new() { Quality = q }).Capacity));
+        Assert.Equal([0, 4, 8, 8], Enum.GetValues<RenderQuality>().Select(q => Resolve(new() { Quality = q }).Shadows));
+        Assert.False(Resolve(new() { Quality = RenderQuality.High, LocalLights = false }).Enabled);
+        Assert.False(Resolve(new() { Quality = RenderQuality.High, Shadows = DirectionalShadowQuality.Disabled }).Enabled);
+        static GraphicsLocalLightSettings Resolve(RenderQualitySettings settings) => settings.Resolve(true, false, 1920, 1080, 3).LocalLights;
     }
 
     [Fact]
@@ -38,7 +38,6 @@ public sealed class LocalLightTests
         submission.Prepare(World([fire]), Camera(), 1920, 1080, 0, 0, true);
         submission.Prepare(World([]), Camera(), 1920, 1080, 0, 0, true);
         Assert.Equal(0, submission.Frame.Count);
-        Assert.All(submission.Frame.Cells.ToArray(), x => Assert.Equal(0, x));
     }
 
     [Fact]
@@ -53,10 +52,10 @@ public sealed class LocalLightTests
         Assert.InRange(Strength(fire, 29.9f), 0, .01f);
         for (int i = 0; i < 200; i++)
         {
-            Assert.True(LocalLightSubmission.TryEffect(fire, 0, i * .05, false, out var light));
+            Assert.True(LocalLightSubmission.TryEffect(fire, 0, i * .05, false, out var light, out _));
             Assert.InRange(light.Color.X / Strength(fire, 0), .8f, 1);
         }
-        static float Strength(RenderInstance x, float age) => LocalLightSubmission.TryEffect(x, age, 0, true, out var light) ? light.Color.X : 0;
+        static float Strength(RenderInstance x, float age) => LocalLightSubmission.TryEffect(x, age, 0, true, out var light, out _) ? light.Color.X : 0;
     }
 
     [Fact]
@@ -75,18 +74,100 @@ public sealed class LocalLightTests
     [Theory]
     [InlineData(60, 48)]
     [InlineData(900, 48)]
-    [InlineData(900, 128)]
+    [InlineData(3000, 1024)]
     public void CrowdedBattlesStayInsideEveryLimit(int fires, int capacity)
     {
+        int side = (int)MathF.Ceiling(MathF.Sqrt(fires));
         var instances = Enumerable.Range(0, fires).Select(i => Effect((uint)i + 1, VfxEffectKind.PersistentFire,
-            new(i % 30 * 7 - 100, 0, i / 30 * 7 - 100), true)).ToArray();
+            new(i % side * 5 - side * 2.5f, 0, i / side * 5 - side * 2.5f), true)).ToArray();
         GraphicsLocalLightFrame frame = Prepare(instances, capacity: capacity);
         Assert.InRange(frame.Count, 8, capacity);
-        // Every light stands in all the cells that it touches, so no cell edge can cut it.
-        for (int i = 0; i < frame.Count; i++)
-        for (int z = 0; z < 32; z++)
-        for (int x = 0; x < 32; x++)
-            Assert.Equal(frame.Touches(frame.Lights[i], x, z), frame.Cells.Slice((z * 32 + x) * 8, 8).Contains((byte)(i + 1)));
+        // The work of one pixel stays bounded: only so many lights reach a place.
+        for (float z = -100; z <= 100; z += 9)
+        for (float x = -100; x <= 100; x += 9)
+            Assert.InRange(frame.Lights.ToArray().Count(l => Vector2.Distance(new(x, z), new(l.Position.X, l.Position.Z)) < l.Radius), 0, 24);
+    }
+
+    [Fact]
+    public void FarLightsStandTogetherWithoutLosingBrightness()
+    {
+        // Two fires in one square and one alone. The camera moves away until they are only a few pixels high.
+        RenderInstance[] fires = [Effect(1, VfxEffectKind.PersistentFire, new(4, 0, 4), true), Effect(2, VfxEffectKind.PersistentFire, new(24, 0, 20), true),
+            Effect(3, VfxEffectKind.PersistentFire, new(-90, 0, 0), true)];
+        Assert.Equal(3, Prepare(fires, distance: 300).Count);
+        GraphicsLocalLightFrame far = Prepare(fires, distance: 1800);
+        Assert.Equal(2, far.Count);
+        GraphicsLocalLight alone = far.Lights.ToArray().Single(l => l.Position.X < -80), pair = far.Lights.ToArray().Single(l => l.Position.X > 0);
+        Assert.Equal(new Vector2(-90, 0), new Vector2(alone.Position.X, alone.Position.Z));
+        Assert.True(pair.Radius > alone.Radius);
+        Assert.Equal(14, pair.Position.X, 2);
+        float last = -1;
+        for (float distance = 500; distance < 1500; distance *= 1.01f)
+        {
+            float light = 0;
+            foreach (GraphicsLocalLight l in Prepare(fires, distance: distance).Lights) light += l.Color.X * l.Radius * l.Radius;
+            if (last >= 0) Assert.InRange(light / last, .97f, 1.03f);
+            last = light;
+        }
+    }
+
+    [Fact]
+    public void AGroupThatChangesDoesNotJump()
+    {
+        // While the camera moves back, the light at each place has to change in small steps.
+        var fires = Enumerable.Range(0, 40).Select(i => Effect((uint)i + 1, i % 3 == 0 ? VfxEffectKind.DestructionPersistentFire : VfxEffectKind.PersistentFire,
+            new(i * 37 % 200 - 100, 0, i * 53 % 160 - 80), true)).ToArray();
+        float[]? before = null;
+        for (float distance = 400; distance < 1500; distance *= 1.01f)
+        {
+            GraphicsLocalLight[] lights = Prepare(fires, distance: distance, capacity: 1024).Lights.ToArray();
+            float[] now = [.. Enumerable.Range(0, 100).Select(i => lights.Sum(l => At(l, new(i % 10 * 20 - 100, 0, i / 10 * 16 - 80))))];
+            if (before is not null) for (int i = 0; i < now.Length; i++) Assert.InRange(MathF.Abs(now[i] - before[i]), 0, .5f);
+            before = now;
+        }
+        static float At(GraphicsLocalLight light, Vector3 place)
+        {
+            float share = Vector3.DistanceSquared(light.Position, place) / (light.Radius * light.Radius), window = MathF.Max(0, 1 - share * share);
+            return light.Color.X * window * window / (1 + 16 * share);
+        }
+    }
+
+    [Fact]
+    public void OnlyTheMostImportantLastingLightsCastShadowsAndOnlyInTheDark()
+    {
+        var fires = Enumerable.Range(0, 12).Select(i => Effect((uint)i + 1, VfxEffectKind.PersistentFire, new(i % 4 * 30 - 45, 0, i / 4 * 30 - 30), true)).ToArray();
+        RenderInstance house = Building(BuildingIds.Barracks, BuildingPresentationState.Unpowered) with { Transform = new(new(-30, 6, -15), Quaternion.Identity, new(12, 12, 12)) };
+        GraphicsLocalLightFrame frame = Prepare([.. fires, house], shadows: 4);
+        Assert.Equal(12, frame.Count);
+        Assert.InRange(frame.ShadowCount, 1, 4);
+        Assert.Equal(frame.ShadowCount, frame.Lights.ToArray().Count(l => l.Shadow > 0));
+        Assert.Equal(0, Prepare([.. fires, house], SceneLightingSettings.Default, shadows: 4).ShadowCount);
+        Assert.Equal(0, Prepare([.. fires, house]).ShadowCount);
+        // A muzzle flash is gone before anybody could look at its shadow.
+        Assert.Equal(0, Prepare([Effect(1, VfxEffectKind.MuzzleTankCannon, new(-45, 1, -15), false), house], shadows: 4).ShadowCount);
+        Assert.Equal(1, Prepare([Effect(1, VfxEffectKind.PersistentFire, new(-45, 1, -15), true), house], shadows: 4).ShadowCount);
+        // What the player does not see throws no shadow either, and the wreck around a fire does not swallow it.
+        Assert.Equal(0, Prepare([Effect(1, VfxEffectKind.PersistentFire, new(-45, 1, -15), true), house with { Visibility = RenderVisibilityMask.Debug }], shadows: 4).ShadowCount);
+        Assert.Equal(0, Prepare([Effect(1, VfxEffectKind.PersistentFire, new(-30, 1, -15), true), house], shadows: 4).ShadowCount);
+    }
+
+    [Fact]
+    public void AShadowThatLosesItsPlaceFadesOut()
+    {
+        RenderInstance house = Building(BuildingIds.Barracks, BuildingPresentationState.Unpowered) with { Transform = new(new(0, 6, 0), Quaternion.Identity, new(8, 12, 8)) };
+        RenderInstance[] fires = [Effect(1, VfxEffectKind.PersistentFire, new(-9, 0, 0), true), Effect(2, VfxEffectKind.PersistentFire, new(9, 0, 0), true)];
+        // The camera moves over from one fire to the other, and there is room for one shadow only.
+        float[]? before = null;
+        for (float x = -120; x <= 120; x += .25f)
+        {
+            // A light that comes into the picture may bring its shadow along.
+            float[] now = [-1, -1];
+            foreach (GraphicsLocalLight light in Prepare([.. fires, house], shadows: 1, distance: 60, target: new(x, 0, 0)).Lights)
+                now[light.Position.X < 0 ? 0 : 1] = light.Shadow > 0 ? light.Shadow - (MathF.Ceiling(light.Shadow) - 1) : 0;
+            Assert.False(now[0] > 0 && now[1] > 0);
+            if (before is not null) for (int i = 0; i < 2; i++) if (now[i] >= 0 && before[i] >= 0) Assert.InRange(MathF.Abs(now[i] - before[i]), 0, .2f);
+            before = now;
+        }
     }
 
     [Fact]
@@ -112,9 +193,10 @@ public sealed class LocalLightTests
     [Fact]
     public void WarmedPreparationDoesNotAllocate()
     {
-        var submission = new LocalLightSubmission(new(48), Night);
-        var world = World(Enumerable.Range(0, 200).Select(i => Effect((uint)i + 1, VfxEffectKind.PersistentFire, new(i % 20 * 9 - 90, 0, i / 20 * 9), true)).ToArray());
-        var camera = Camera();
+        var submission = new LocalLightSubmission(new(1024, 8), Night);
+        var world = World(Enumerable.Range(0, 1500).Select(i => Effect((uint)i + 1, VfxEffectKind.PersistentFire, new(i % 40 * 9 - 180, 0, i / 40 * 9), true))
+            .Append(Building(BuildingIds.Barracks, BuildingPresentationState.Operational)).ToArray());
+        var camera = Camera(500);
         for (int i = 0; i < 40; i++) submission.Prepare(world, camera, 1920, 1080, 0, i, false);
         long allocated = long.MaxValue;
         // Another thread can trigger a collection that charges its rounding to this one, so take the best of a few.
@@ -175,14 +257,14 @@ public sealed class LocalLightTests
         }
     }
 
-    private static GraphicsLocalLightFrame Prepare(RenderInstance[] instances, SceneLightingSettings? lighting = null, int capacity = 48, float distance = 160)
+    private static GraphicsLocalLightFrame Prepare(RenderInstance[] instances, SceneLightingSettings? lighting = null, int capacity = 48, float distance = 160, int shadows = 0, Vector3 target = default)
     {
-        var submission = new LocalLightSubmission(new(capacity), lighting ?? Night);
-        submission.Prepare(World(instances), Camera(distance), 1920, 1080, 0, 0, true);
+        var submission = new LocalLightSubmission(new(capacity, shadows), lighting ?? Night);
+        submission.Prepare(World(instances), Camera(distance, target), 1920, 1080, 0, 0, true);
         return submission.Frame;
     }
 
-    private static RtsCamera Camera(float distance = 160) => new(new() { InitialTarget = Vector3.Zero, InitialDistance = distance, MaximumDistance = 2000 });
+    private static RtsCamera Camera(float distance = 160, Vector3 target = default) => new(new() { InitialTarget = target, InitialDistance = distance, MaximumDistance = 2000 });
 
     private static RenderWorld World(RenderInstance[] instances)
     {

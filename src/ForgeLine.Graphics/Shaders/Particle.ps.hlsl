@@ -8,29 +8,22 @@ float Billow(float2 p) {
 }
 Texture2D<float> SceneDepth : register(t15);
 #ifdef PARTICLE_LOCAL_LIGHTS
+#include "LocalLightFrame.hlsli"
 cbuffer ParticleLights : register(b1) {
     float4 ShadowFrame[10];
-    float4 LightGrid;
-    uint4 LightCells[512];
-    float4 LightData[256];
+    LOCAL_LIGHT_FRAME
 };
+#include "LocalLightLists.hlsli"
 #endif
 float3 SmokeLighting(float3 position) {
     float3 result = 0;
 #ifdef PARTICLE_LOCAL_LIGHTS
-    float2 grid = (position.xz - LightGrid.xy) * LightGrid.z;
-    if (LightGrid.w < 1 || any(grid < 0) || any(grid >= 32)) return 0;
-    uint cell = (uint)grid.y * 32 + (uint)grid.x;
-    uint4 pair = LightCells[cell >> 1];
-    uint2 packed = (cell & 1) != 0 ? pair.zw : pair.xy;
-    [loop] for (uint i = 0; i < 8; i++) {
-        uint number = ((i < 4 ? packed.x : packed.y) >> ((i & 3) * 8)) & 255;
-        if (number == 0) break;
-        float4 source = LightData[(number - 1) * 2];
-        float3 offset = source.xyz - position;
-        float share = dot(offset, offset) / (source.w * source.w);
-        float window = saturate(1 - share * share);
-        result += LightData[(number - 1) * 2 + 1].rgb * (window * window / (1 + 16 * share));
+    LocalLight light;
+    LocalLightWalk walk = FindLocalLights(position);
+    [loop] while (NextLocalLight(walk, light)) {
+        float3 offset = light.Position - position;
+        float share = dot(offset, offset) / (light.Radius * light.Radius);
+        if (share < 1) result += light.Color * LocalLightFade(share);
     }
 #endif
     return result;
