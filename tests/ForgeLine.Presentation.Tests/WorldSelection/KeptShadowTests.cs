@@ -14,6 +14,93 @@ public sealed class KeptShadowTests
 {
     private const int Width = 480, Height = 270;
 
+    [Fact]
+    public void NormalCapturesAndASingleViewDrawFreshShadows()
+    {
+        using Stage kept = new(true, false), fresh = new(true, false) { Keeps = { Enabled = false } };
+        var battle = new SelectionBattle(1200, half: 170);
+        var camera = new RtsCamera(new() { InitialDistance = 90 });
+        for (int frame = 0; frame < 3; frame++) kept.Draw(camera, battle.World, 1);
+        Assert.True(kept.Keeps.Reuses > 0);
+        long reuses = kept.Keeps.Reuses;
+        kept.KeepInCaptures = false;
+        AssertSame(fresh.Draw(camera, battle.World, 1), kept.Draw(camera, battle.World, 1), 0, "Normal capture");
+        Assert.Equal(default, kept.LastPlan);
+        Assert.Equal(reuses, kept.Keeps.Reuses);
+        kept.KeepInCaptures = true;
+        kept.Draw(camera, battle.World, 1);
+        Assert.Equal(6u, kept.LastPlan.Renewed);
+        using var single = new Stage(true, false, quality: DirectionalShadowQuality.Low);
+        for (int frame = 0; frame < 3; frame++) single.Draw(camera, battle.World, 1);
+        Assert.Equal(default, single.LastPlan);
+        Assert.Equal(0, single.Generation);
+        Assert.Equal(0, single.Keeps.Reuses);
+        Assert.True(single.ShadowCasters > 0);
+    }
+
+    [Fact]
+    public void AResizeCanReuseTheSurvivingMapAndStillMatchesAFreshFrame()
+    {
+        using Stage kept = new(true, false), fresh = new(true, false) { Keeps = { Enabled = false } };
+        var battle = new SelectionBattle(1200, half: 170);
+        var camera = new RtsCamera(new() { InitialDistance = 90 });
+        for (int frame = 0; frame < 3; frame++) kept.Draw(camera, battle.World, 1);
+        int generation = kept.Generation;
+        kept.Resize(Width * 2, Height * 2); fresh.Resize(Width * 2, Height * 2);
+        AssertSame(fresh.Draw(camera, battle.World, 1), kept.Draw(camera, battle.World, 1), 0, "Resized frame");
+        Assert.Equal(generation, kept.Generation);
+        Assert.Equal(6u, kept.LastPlan.Kept);
+        Assert.Equal(0u, kept.LastPlan.Renewed);
+    }
+
+    [Fact]
+    public void LostSelectorCapacityRenewsBeforeUsingTheLargerWorld()
+    {
+        using Stage kept = new(true, false), fresh = new(true, false) { Keeps = { Enabled = false } };
+        var battle = new SelectionBattle(1200, half: 170);
+        var camera = new RtsCamera(new() { InitialDistance = 90 });
+        for (int frame = 0; frame < 3; frame++) kept.Draw(camera, battle.World, 1);
+        var added = new SelectionBattle(4000, half: 170, seed: 9);
+        battle.Instances.AddRange(added.Instances.Select(item => item with { Entity = new(item.Entity.Index + 100_000, item.Entity.Generation) }));
+        battle.Publish();
+        AssertSame(fresh.Draw(camera, battle.World, 1), kept.Draw(camera, battle.World, 1), 0, "Expanded selector");
+        Assert.True(kept.LastLostBeforePlan);
+        Assert.Equal(6u, kept.LastPlan.Renewed);
+        Assert.True(kept.ShadowCasters > 0);
+    }
+
+    [Fact]
+    public void MissingRetainedTerrainCoverageIsRenewedBeforeReuse()
+    {
+        using Stage kept = new(false, false), fresh = new(false, false) { Keeps = { Enabled = false } };
+        var battle = new SelectionBattle(500, half: 170);
+        var camera = new RtsCamera(new() { InitialDistance = 90 });
+        // A legal zero draw allowance deliberately leaves the retained map without ground coverage.
+        kept.KeptTerrainBudget = 0;
+        kept.Draw(camera, battle.World, 1);
+        kept.KeptTerrainBudget = 128;
+        AssertSame(fresh.Draw(camera, battle.World, 1), kept.Draw(camera, battle.World, 1), 0, "Restored terrain coverage");
+        Assert.Equal(6u, kept.LastPlan.Renewed);
+        kept.Draw(camera, battle.World, 1);
+        Assert.Equal(0u, kept.LastPlan.Renewed);
+        Assert.True(kept.Keeps.Reuses > 0);
+    }
+
+    [Fact]
+    public void AnotherDecorationSourceRenewsTheRetainedViews()
+    {
+        using Stage kept = new(true, true), fresh = new(true, true) { Keeps = { Enabled = false } };
+        var first = ChunkDecorationFixture.World(new(ChunkDecorationFixture.Generate(100, 1)));
+        var next = ChunkDecorationFixture.World(new(ChunkDecorationFixture.Generate(120, 1, heightMillimeters: 32000)));
+        var camera = ChunkDecorationFixture.Camera(new(128, 0, 128), 90);
+        for (int frame = 0; frame < 3; frame++) kept.Draw(camera, first, 1);
+        Assert.True(kept.DecorationShadowCasters > 0);
+        Assert.True(kept.Keeps.Reuses > 0);
+        AssertSame(fresh.Draw(camera, next, 1), kept.Draw(camera, next, 1), 0, "Changed decoration source");
+        Assert.Equal(6u, kept.LastPlan.Renewed);
+        Assert.True(kept.DecorationShadowCasters > 0);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -145,6 +232,28 @@ public sealed class KeptShadowTests
         internal KeptShadows Keeps { get; } = new();
         internal KeptShadowPlan LastPlan { get; private set; }
         internal int ShadowCasters => _graphics.Diagnostics.DirectionalShadows!.Value.SubmittedCasters;
+        internal int DecorationShadowCasters => _objects.DecorationDiagnostics.Shadow.RuntimeMeshInstances;
+        internal int Generation => ((D3D12GraphicsDevice)_graphics).KeptShadowGeneration;
+        internal bool LastLostBeforePlan { get; private set; }
+        internal int KeptTerrainBudget { get; set; } = 128;
+        internal bool KeepInCaptures { set => ((D3D12GraphicsDevice)_graphics).KeepsShadowsInCaptures = value; }
+
+        internal void Resize(int width, int height)
+        {
+            _graphics.Resize(width, height);
+            bool recorded = false;
+            var view = new GraphicsDirectionalShadowFrame(Matrix4x4.Identity, Vector3.Zero, 1, 1);
+            var views = new GraphicsShadowCascades(Enumerable.Repeat(view, _graphics.DirectionalShadows.CascadeCount).ToArray());
+            _graphics.RenderFrame(GraphicsColor.ForgeLineClear, context =>
+            {
+                recorded = true;
+                context.BeginDirectionalShadowPass(views);
+                context.EndDirectionalShadowPass();
+                context.BeginPass(GraphicsFramePass.Overlay);
+            });
+            Assert.True(recorded);
+            _graphics.WaitForIdle();
+        }
 
         internal void RecreateShadowMap()
         {
@@ -152,11 +261,11 @@ public sealed class KeptShadowTests
             _graphics.ConfigureDirectionalShadows(new(DirectionalShadowQuality.Medium));
         }
 
-        internal Stage(bool card, bool assets, TerrainWorld? land = null)
+        internal Stage(bool card, bool assets, TerrainWorld? land = null, DirectionalShadowQuality quality = DirectionalShadowQuality.Medium)
         {
             _window = _platform.CreateWindow(new("FORGELINE Kept Shadow Test", Width, Height));
             _graphics = GraphicsDeviceFactory.CreateForWindow(_window, new() { ForceSoftwareAdapter = true, EnableVSync = false, EnableDebugLayer = false });
-            _graphics.ConfigureDirectionalShadows(new(DirectionalShadowQuality.Medium));
+            _graphics.ConfigureDirectionalShadows(new(quality));
             _graphics.ConfigureSceneOutput(new(true, 1, false));
             _graphics.ConfigureParticleDepth(true);
             ((D3D12GraphicsDevice)_graphics).KeepsShadowsInCaptures = true;
@@ -169,15 +278,18 @@ public sealed class KeptShadowTests
         {
             ulong submitted = _graphics.Diagnostics.Surface.SubmittedFrameCount;
             bool recorded = false;
-            GraphicsShadowCascades shadows = DirectionalShadowProjection.Create(camera, Width, Height, SceneLightingSettings.Default, _graphics.DirectionalShadows, steady: true);
-            _terrain.Prepare(camera, Width, Height, shadows);
-            _objects.Prepare(camera, world, new(Width, Height, alpha, shadows, 100_000, 1) { KeepsShadows = Keeps.Enabled });
+            int width = _graphics.Diagnostics.Surface.Width, height = _graphics.Diagnostics.Surface.Height;
+            GraphicsShadowCascades shadows = DirectionalShadowProjection.Create(camera, width, height, SceneLightingSettings.Default, _graphics.DirectionalShadows, steady: true);
+            _terrain.Prepare(camera, width, height, shadows);
+            _objects.Prepare(camera, world, new(width, height, alpha, shadows, 100_000, 1) { KeepsShadows = Keeps.Enabled });
             byte[] result = _graphics.CaptureFrame(GraphicsColor.ForgeLineClear, context =>
             {
                 recorded = true;
                 context.BeginDirectionalShadowPass(shadows);
+                LastLostBeforePlan = _objects.KeptShadowsLost;
                 KeptShadowPlan plan = Keeps.Plan(context, shadows, camera, _terrain, _objects);
                 LastPlan = plan;
+                Assert.Equal(0u, (plan.Kept | plan.Renewed) & 1u);
                 int limit = _graphics.DirectionalShadows.MaximumCasters * GraphicsDirectionalShadowSettings.KeptShare, draws = _graphics.DirectionalShadows.MaximumDraws;
                 for (int i = 0; i < shadows.Count; i++)
                     if (plan.Renews(i)) { context.RenewKeptShadow(i); Record(i, ShadowPart.Still); }
@@ -194,7 +306,7 @@ public sealed class KeptShadowTests
 
                 void Record(int cascade, ShadowPart part)
                 {
-                    if (part != ShadowPart.Moving) _terrain.RenderShadow(context, shadows[cascade], 128, part == ShadowPart.Still);
+                    if (part != ShadowPart.Moving) _terrain.RenderShadow(context, shadows[cascade], part == ShadowPart.Still ? KeptTerrainBudget : 128, part == ShadowPart.Still);
                     _objects.RenderShadow(context, camera, world, alpha, shadows[cascade], limit, draws, 1, part);
                 }
             });
@@ -203,7 +315,7 @@ public sealed class KeptShadowTests
             Assert.True(recorded, "The native shadow recording callback must execute.");
             Assert.Equal(submitted + 1, _graphics.Diagnostics.Surface.SubmittedFrameCount);
             Assert.False(_graphics.Diagnostics.Surface.IsOccluded);
-            Assert.Equal(Width * Height * 4, result.Length);
+            Assert.Equal(width * height * 4, result.Length);
             return result;
         }
 
