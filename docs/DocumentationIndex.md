@@ -504,6 +504,7 @@ This catalog links **all 414 Markdown documents** in the repository. Choose a to
 | [Frames prepared by several threads](adr/FramesPreparedBySeveralThreads.md) | Decision | `docs/adr/FramesPreparedBySeveralThreads.md` |
 | [GPU Resource Retirement and Fault Shutdown](adr/GpuResourceRetirementAndFaultShutdown.md) | Decision | `docs/adr/GpuResourceRetirementAndFaultShutdown.md` |
 | [GPU Terrain Sampling and Bounded Splatting](adr/GpuTerrainSamplingAndBoundedSplatting.md) | Decision | `docs/adr/GpuTerrainSamplingAndBoundedSplatting.md` |
+| [Ground materials with height](adr/GroundMaterialsWithHeight.md) | Decision | `docs/adr/GroundMaterialsWithHeight.md` |
 | [Ground cover around the camera](adr/GroundCoverAroundTheCamera.md) | Decision | `docs/adr/GroundCoverAroundTheCamera.md` |
 | [Match runtime and scenario composition](adr/MatchRuntimeAndScenarioComposition.md) | Decision | `docs/adr/MatchRuntimeAndScenarioComposition.md` |
 | [One table for materials and textures](adr/MaterialTable.md) | Decision | `docs/adr/MaterialTable.md` |

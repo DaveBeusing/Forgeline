@@ -7,5 +7,5 @@
   "textureMaxDimension": 512,
   "textureUsage": "normal",
   "type": "texture",
-  "source": "blender/dark_ash/dark_ash_production_normal.png"
+  "source": "ground/dark_ash_normal.png"
 }

@@ -51,6 +51,7 @@ internal sealed class TerrainPreparedSource
         TerrainChunk chunk = Chunks[index];
         var vertices = new RenderVertex[checked(_samples * _samples)];
         float size = chunk.Heightfield.ChunkSizeMeters;
+        bool fields = false;
         for (int z = 0; z < _samples; z++)
         {
             cancellation.ThrowIfCancellationRequested(); AssetPreparationScope.ThrowIfStopped();
@@ -65,8 +66,10 @@ internal sealed class TerrainPreparedSource
                     !float.IsFinite(normal.X) || !float.IsFinite(normal.Y) || !float.IsFinite(normal.Z))
                     throw new InvalidDataException("Terrain interpolation produced a nonfinite render vertex.");
                 float macro = TerrainRenderer.CalculateMacroVariation(position);
+                Vector3 rows = _profile.FieldRows.Sample(new(position.X, position.Z));
                 vertices[z * _samples + x] = new(position, normal,
-                    new(x / (float)(_samples - 1), z / (float)(_samples - 1)), new(macro, macro, macro, 1));
+                    new(x / (float)(_samples - 1), z / (float)(_samples - 1)), new(macro, rows.X, rows.Y, Math.Clamp(Wetness(chunk, position.Y, normal, localX, localZ) - rows.Z, -1, 1)));
+                fields |= rows != Vector3.Zero;
             }
         }
         var errors = new float[Patterns.Ranges.Length]; var normals = new float[errors.Length]; var tints = new float[errors.Length];
@@ -81,9 +84,9 @@ internal sealed class TerrainPreparedSource
                     double sx = (vertices[z * _samples + x + stride].Position.Y - origin) / stride;
                     double sz = (vertices[(z + stride) * _samples + x].Position.Y - origin) / stride;
                     double min = 0, max = 0;
-                    float tintOrigin = vertices[z * _samples + x].MacroTint.X;
-                    float tintX = (vertices[z * _samples + x + stride].MacroTint.X - tintOrigin) / stride;
-                    float tintZ = (vertices[(z + stride) * _samples + x].MacroTint.X - tintOrigin) / stride;
+                    float tintOrigin = vertices[z * _samples + x].Ground.X;
+                    float tintX = (vertices[z * _samples + x + stride].Ground.X - tintOrigin) / stride;
+                    float tintZ = (vertices[(z + stride) * _samples + x].Ground.X - tintOrigin) / stride;
                     float tintLow = 0, tintHigh = 0;
                     Vector3 normalOrigin = vertices[z * _samples + x].Normal;
                     Vector3 normalX = (vertices[z * _samples + x + stride].Normal - normalOrigin) / stride;
@@ -99,7 +102,7 @@ internal sealed class TerrainPreparedSource
                             low = Vector3.Min(low, v.Normal); high = Vector3.Max(high, v.Normal);
                             Vector3 normalResidual = v.Normal - (normalOrigin + dx * normalX + dz * normalZ);
                             residualLow = Vector3.Min(residualLow, normalResidual); residualHigh = Vector3.Max(residualHigh, normalResidual);
-                            float tintResidual = v.MacroTint.X - (tintOrigin + dx * tintX + dz * tintZ);
+                            float tintResidual = v.Ground.X - (tintOrigin + dx * tintX + dz * tintZ);
                             tintLow = Math.Min(tintLow, tintResidual); tintHigh = Math.Max(tintHigh, tintResidual);
                         }
                     // Subtracting an affine plane preserves interpolation. Both triangulations' residuals
@@ -116,7 +119,8 @@ internal sealed class TerrainPreparedSource
         cancellation.ThrowIfCancellationRequested(); start = Stopwatch.GetTimestamp();
         TerrainChunkSplatData splat = TerrainSplatMapBuilder.Build(chunk, _profile);
         cancellation.ThrowIfCancellationRequested();
-        bool protectedSurface = _profile.SurfaceMarkPriority(chunk.Bounds) != 0;
+        // Coarser triangles would smear the rows of a field.
+        bool protectedSurface = fields || _profile.SurfaceMarkPriority(chunk.Bounds) != 0;
         for (int layer = 0; layer < splat.Palette.Count; layer++)
             if (splat.Palette[layer] is TerrainMaterialSlot.Gravel or TerrainMaterialSlot.Concrete or TerrainMaterialSlot.IndustrialGround)
                 for (int pixel = layer; pixel < splat.Mips[0].Pixels.Length; pixel += 4)
@@ -154,6 +158,14 @@ internal sealed class TerrainPreparedSource
         float derivativeX = (Height(chunk, x + step, z) - Height(chunk, x - step, z)) / Math.Max(spanX, float.Epsilon);
         float derivativeZ = (Height(chunk, x, z + step) - Height(chunk, x, z - step)) / Math.Max(spanZ, float.Epsilon);
         return Vector3.Normalize(new(-derivativeX, 1, -derivativeZ));
+    }
+
+    /// <summary>Water gathers where the ground lies lower than its surroundings, and runs off slopes.</summary>
+    private float Wetness(TerrainChunk chunk, float height, Vector3 normal, float x, float z)
+    {
+        const float reach = 56, dry = .12f, full = 1;
+        float around = (Height(chunk, x - reach, z) + Height(chunk, x + reach, z) + Height(chunk, x, z - reach) + Height(chunk, x, z + reach)) / 4;
+        return Math.Clamp((around - height - dry) / (full - dry), 0, 1) * Math.Clamp(1 - (1 - normal.Y) * 12, 0, 1);
     }
 
     private float Height(TerrainChunk chunk, float x, float z)

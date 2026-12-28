@@ -7,5 +7,5 @@
   "textureMaxDimension": 512,
   "textureUsage": "orm",
   "type": "texture",
-  "source": "blender/cracked_earth/cracked_earth_production_orm.png"
+  "source": "ground/cracked_earth_orm.png"
 }

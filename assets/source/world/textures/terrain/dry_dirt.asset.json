@@ -8,5 +8,5 @@
   "textureMaxDimension": 1024,
   "textureUsage": "baseColor",
   "type": "texture",
-  "source": "blender/dry_dirt/dry_dirt_production_base.png"
+  "source": "ground/dry_dirt_base.png"
 }

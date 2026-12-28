@@ -19,7 +19,7 @@ internal static class MapReferenceScene
     private static readonly PlayerId Player = new(1);
 
     internal static bool Contains(VisualReferenceSceneKind kind) =>
-        kind is >= VisualReferenceSceneKind.MapCentralDivide and <= VisualReferenceSceneKind.MapGenerated or VisualReferenceSceneKind.MapForest;
+        kind is >= VisualReferenceSceneKind.MapCentralDivide and <= VisualReferenceSceneKind.MapGenerated or VisualReferenceSceneKind.MapForest or VisualReferenceSceneKind.MapFields;
 
     /// <summary>The place with the most trees on one side and the fewest on the other, away from the map border.</summary>
     private static Vector3 FindForestEdge(GeneratedMapPackage package)
@@ -53,7 +53,7 @@ internal static class MapReferenceScene
         IChunkDecorationProvider? decorations = null;
         TerrainPresentationProfile? profile = null;
         MatchComposition composition;
-        Vector3? edge = null;
+        Vector3? focus = null;
         switch (kind)
         {
             case VisualReferenceSceneKind.MapCentralDivide:
@@ -64,14 +64,16 @@ internal static class MapReferenceScene
                 break;
             case VisualReferenceSceneKind.MapGenerated:
             case VisualReferenceSceneKind.MapForest:
+            case VisualReferenceSceneKind.MapFields:
                 // The package is only looked at, never stored, so it needs no real asset identity.
-                GeneratedMapPackage package = GeneratedMapCompiler.Compile(kind == VisualReferenceSceneKind.MapForest
+                GeneratedMapPackage package = GeneratedMapCompiler.Compile(kind != VisualReferenceSceneKind.MapGenerated
                     ? new() { ScatterProfileId = EnvironmentScatterProfile.TemperateWoodsId, SettlementProfileId = SettlementGenerator.CountrysideProfile }
                     : new(), new string('0', 64), token);
                 composition = package.CreateComposition();
                 decorations = ClientGeneratedMapStore.CreateDecorations(package, token);
                 profile = ClientGeneratedMapStore.CreateTerrainProfile(package, assets);
-                if (kind == VisualReferenceSceneKind.MapForest) edge = FindForestEdge(package);
+                if (kind == VisualReferenceSceneKind.MapForest) focus = FindForestEdge(package);
+                if (kind == VisualReferenceSceneKind.MapFields) focus = SettlementFields.FindHarvest(package.Definition.Settlement);
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(kind));
@@ -95,7 +97,7 @@ internal static class MapReferenceScene
             throw new InvalidOperationException("The map published no snapshot.");
 
         var target = match.Battlefield.Starts.Single(start => start.Player == Player).CommandCorePosition;
-        if (edge is { } wood) target = wood;
+        if (focus is { } place) target = place;
         if (match.Terrain.TrySampleHeight(target.X, target.Z, out float ground)) target.Y = ground;
         string fingerprint = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new
         {

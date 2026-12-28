@@ -63,6 +63,7 @@ public sealed partial class TerrainInfrastructureMask
                 for(int i=1;i<line.Length;i++)
                     regions.Add(Verge(line[i-1],line[i]));
         regions.AddRange(BaseGround(map));
+        regions.AddRange(CrossingGround(map));
         regions.AddRange(SettledGround(map.Settlement));
         return new(regions.Distinct());
     }
@@ -74,6 +75,7 @@ public sealed partial class TerrainInfrastructureMask
         var nodes=map.RoadNodes.ToDictionary(n=>n.Key,n=>new Vector2(n.Position.X,n.Position.Z),StringComparer.Ordinal);
         return map.RoadEdges.Select(e=>Verge(nodes[e.SourceNodeKey],nodes[e.DestinationNodeKey]))
             .Concat(BaseGround(map))
+            .Concat(CrossingGround(map))
             .Concat(map.Resources.Select(r=>new TerrainBlendRegion(TerrainMaterialSlot.Dirt,new(r.Center.X,r.Center.Z),
                 new(r.HalfExtents.X*.4f,r.HalfExtents.Z*.3f),r.HalfExtents.X*.7f,.3f,.35f)))
             .Concat(SettledGround(map.Settlement));
@@ -81,8 +83,15 @@ public sealed partial class TerrainInfrastructureMask
 
     private static TerrainBlendRegion Verge(Vector2 from,Vector2 to)=>
         Road(from,to,VergeWidth,VergeFeather) with { Slot=TerrainMaterialSlot.Dirt,Strength=.4f };
-    private static IEnumerable<TerrainBlendRegion> BaseGround(BattlefieldDefinition map)=>map.Starts.Select(start=>
-        new TerrainBlendRegion(TerrainMaterialSlot.Dirt,new(start.CommandCorePosition.X,start.CommandCorePosition.Z),new(34,26),44,.3f,.35f));
+    internal static IEnumerable<TerrainBlendRegion> BaseGround(BattlefieldDefinition map)=>map.Starts.Select(start=>
+        new TerrainBlendRegion(TerrainMaterialSlot.Dirt,new(start.CommandCorePosition.X,start.CommandCorePosition.Z),new(34,26),44,.3f,.6f));
+
+    /// <summary>Everyone has to pass a crossing, so the ground in front of it is worn on both sides.</summary>
+    internal static IEnumerable<TerrainBlendRegion> CrossingGround(BattlefieldDefinition map)=>map.Crossings.Select(crossing=>
+    {
+        Vector3 center=(crossing.PassageBounds.Minimum+crossing.PassageBounds.Maximum)*.5f,half=(crossing.PassageBounds.Maximum-crossing.PassageBounds.Minimum)*.5f;
+        return new TerrainBlendRegion(TerrainMaterialSlot.Dirt,new(center.X,center.Z),new(half.X+6,half.Z+6),26,0,.55f);
+    });
 
     // Many small gardens or fields in one place must not use up the regions of a terrain chunk.
     private const int MaximumSettledRegionsPerChunk=24;

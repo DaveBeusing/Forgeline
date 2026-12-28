@@ -659,7 +659,7 @@ At concept-surface integration the catalog contained 324 assets: 158 meshes, 39 
 
 `textureEvenPatches` (2-64, base color only) evens out brightness and color patches larger than 1/N of a tiling texture and keeps the average color and all finer detail. The seven terrain textures use 12, which is about 2-3 m of ground. Without it, the painted patches repeat every 24-32 m and form visible rows from far away. Central Divide at 420 m [before](evidence/terrain-patches/central-divide-before.jpg) and [after](evidence/terrain-patches/central-divide-after.jpg). The terrain shader adds its own variation, which does not repeat.
 
-`textureContrast` (0.1 to below 1) keeps only that share of the difference to the average color in a base color texture, or of the slope in a normal map. The grass uses 0.4 for both, because its hard-edged blobs looked like camouflage up close: [before and after](evidence/terrain-patches/grass-contrast.jpg).
+`textureContrast` (0.1 to below 1) keeps only that share of the difference to the average color in a base color texture, or of the slope in a normal map. No texture needs it at the moment.
 
 `textureMaxDimension` optionally bounds the largest offline runtime dimension from 1 to 16384. The compiler repeatedly applies its existing semantic downsampling until the limit is satisfied, then generates the requested mip chain. Aspect ratio follows the existing integer mip reduction. Source images remain editable at their authoring resolution. The setting participates in the source/build hash and invalidates dependent cached output. Compiler version is 1.6.0.
 
@@ -701,6 +701,14 @@ limits are documented in [Main Battle Tank production](MainBattleTankProduction.
 
 `build/Author-Settlement.py` writes the houses, fields, vehicles and street objects for
 generated maps from `settlement.kit.json`. See [Procedural settlements](ProceduralSettlements.md).
+
+### Ground surfaces
+
+`build/Author-GroundSurfaces.py` writes the seven ground textures in `assets/source/world/textures/terrain/ground`. It needs Python with NumPy and Pillow. Fixed seeds give the same files every time, and names as arguments limit the run to these textures.
+
+Every surface starts as a height field that repeats without a seam. Color, normals, occlusion and roughness follow from it. The blue channel of the ORM texture holds the height instead of metal, because no ground is metal; the terrain shader uses it to blend materials. `GroundSurfaceTests` checks the seam, the range of the height and that no large patches reveal the repetition.
+
+The Blender masters of the former flat textures stay as saved sources, see [Saved terrain PBR sources](TerrainPbrBlender.md). The game no longer uses them.
 
 ### Forest kit
 

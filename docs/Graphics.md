@@ -237,9 +237,20 @@ t5-t8    layer Normal
 t9-t12   layer ORM
 ```
 
-Terrain material coordinates come from world X/Z rather than chunk-local repeating coordinates, so neighboring chunks sample the same material field at their shared edge. With surface detail enabled, three steps hide the repeating texture grid without another texture sample: smooth world-space noise bends the coordinates by up to about 50 m; textures that shrink to a few dozen pixels use smoother mips; and large dry and lush areas vary the color of natural ground, less on paved ground. The same noise frays soft material transitions, so pads and roads have worn edges. The noise uses integer world cells and is identical on both sides of a chunk border. Low quality has surface detail disabled and keeps the plain grid. Each material applies its explicit tile scale. The control map remains chunk-local and clamp-sampled.
+Terrain material coordinates come from world X/Z rather than chunk-local repeating coordinates, so neighboring chunks sample the same material field at their shared edge. With surface detail enabled, three steps hide the repeating texture grid without another texture sample: smooth world-space noise bends the coordinates by up to about 50 m; textures that shrink to a few dozen pixels use smoother mips; and large dry and lush areas vary the color of natural ground, less on paved ground. The same noise frays soft material transitions, so pads and roads have worn edges. The noise uses integer world cells and is identical on both sides of a chunk border. Low quality has surface detail disabled and keeps the plain grid, soft borders and even fields. Each material applies its explicit tile scale. The control map remains chunk-local and clamp-sampled.
 
-The shared `s0` world-material sampler provides anisotropic filtering and trilinear mip transitions for tiled material textures. `s1` provides linear clamp filtering for the control map. Normal maps are decoded and renormalized after weighted blending; ORM is blended linearly. Vertex color is a low-frequency macro modifier only and is no longer the primary terrain albedo.
+The shared `s0` world-material sampler provides anisotropic filtering and trilinear mip transitions for tiled material textures. `s1` provides linear clamp filtering for the control map. Normal maps are decoded and renormalized after weighted blending; ORM is blended linearly. The blue ORM channel holds the height of the material; ground is never metal.
+
+With surface detail enabled the ground also gets these, without another texture sample:
+
+- **Borders by height:** where materials meet, the higher one wins. Stones stick out of soil and grass closes over flat ground. From about 0.12 m per pixel this fades into the plain weights.
+- **Steep slopes:** every material is projected from the side, not only rock.
+- **Fields:** furrows, passes and wheel tracks follow the direction of the field, and harvested fields show stubble. The outer 7 m are the headland, where machines turn, and have no rows. Narrow rows fade before they get smaller than two pixels; wider passes stay visible from high above.
+- **Water:** ground that lies lower than its surroundings within 56 m is darker and smoother. Grass thins out there and puddles fill the lowest places of open soil.
+
+Bare ground also marks starting bases and crossings on every map. [The village before and after, and a harvested field, all from 40 m](evidence/ground-materials/village-before-after-field.jpg), drawn by the software adapter.
+
+The four values of the vertex color carry what the shader needs: brightness, the direction across the rows with twice its angle, and wetness above zero or stubble below it. Twice the angle makes opposite directions equal and lets the rows of two fields cancel out where they meet at a right angle. A chunk with fields always uses its finest triangles, so that rows do not smear. The reasons are in [the decision record](adr/GroundMaterialsWithHeight.md).
 
 The shader sample/binding budget is deliberately bounded at thirteen textures per draw, with a maximum of four active material layers. Material GPU textures are cached and reused, and each terrain chunk owns one persistent control texture. No descriptors are allocated during ordinary per-frame terrain submission.
 
@@ -348,7 +359,7 @@ A match has one of four presets: clear day, overcast, dusk or night. The player 
 
 [Four presets at three zoom levels](evidence/daylight/presets.jpg), rows from top: clear day, overcast, dusk, night, as they looked before the color mood. A reference capture request takes the preset in its `daylight` field; the capture key then ends with its name. Clear-day keys are unchanged.
 
-Two groups of reference scenes check light and ground. `UnitContrast` puts the same five units of both sides on grass, dirt, rock and concrete, without selection rings, and measures how far they stand out. `MapCentralDivide`, `MapSplitBasin` and `MapGenerated` load a whole map the way a match does, with its ground detail, roads and terrain materials, and look at the first player's base. `MapForest` looks at the edge of a wood on a generated map. `BattleVillage`, `BattleOpenField` and `BattleStress` show crowded battles; see [Visual budgets and reference battles](VisualBudgets.md).
+Two groups of reference scenes check light and ground. `UnitContrast` puts the same five units of both sides on grass, dirt, rock and concrete, without selection rings, and measures how far they stand out. `MapCentralDivide`, `MapSplitBasin` and `MapGenerated` load a whole map the way a match does, with its ground detail, roads and terrain materials, and look at the first player's base. `MapForest` looks at the edge of a wood on a generated map and `MapFields` at a harvested field. `BattleVillage`, `BattleOpenField` and `BattleStress` show crowded battles; see [Visual budgets and reference battles](VisualBudgets.md).
 
 The terrain shader already uses thirteen SRV descriptor tables. D3D12 root signatures are limited to 64 DWORDs, so terrain per-layer Base Color factors are packed as RGB10 values and roughness/metallic factors as paired UNorm16 values before scene-lighting constants are appended. The resulting terrain root-signature cost remains within the existing hardware limit without adding descriptors or draw calls.
 

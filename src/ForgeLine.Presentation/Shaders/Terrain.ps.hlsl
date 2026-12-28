@@ -170,20 +170,23 @@ float4 PSMain(PixelInput input) : SV_Target0
     float3 base1 = layer1.Color * UnpackRgb10(input.LayerBaseColorPacked.y);
     float3 base2 = layer2.Color * UnpackRgb10(input.LayerBaseColorPacked.z);
     float3 base3 = layer3.Color * UnpackRgb10(input.LayerBaseColorPacked.w);
+    float footprint = max(length(dx.xz), length(dy.xz));
+    // The vertex color carries brightness (x), the direction of the rows (yz) and wetness or stubble (w).
+    TerrainRows rows = FieldRows(worldXZ, input.MacroTint, footprint);
+    weights = WorkTerrainSoil(worldXZ, weights, rows, input.MacroTint.w, paletteSlots);
+    weights = BlendTerrainHeights(weights, float4(layer0.Orm.b, layer1.Orm.b, layer2.Orm.b, layer3.Orm.b), footprint);
     float3 blendedNormal = normalize(layer0.Normal * weights.x + layer1.Normal * weights.y
         + layer2.Normal * weights.z + layer3.Normal * weights.w);
     float3 orm = layer0.Orm * weights.x + layer1.Orm * weights.y + layer2.Orm * weights.z + layer3.Orm * weights.w;
 
     float roughnessFactor = dot(float4(material0.Roughness, material1.Roughness, material2.Roughness, material3.Roughness), weights);
-    float metallicFactor = dot(float4(material0.Metallic, material1.Metallic, material2.Metallic, material3.Metallic), weights);
+
     float roughness =
         saturate(
             orm.g *
             roughnessFactor);
-    float metallic =
-        saturate(
-            orm.b *
-            metallicFactor);
+    // No ground is metal. The third channel of its textures holds the height instead.
+    const float metallic = 0;
     float ao =
         saturate(
             orm.r);
@@ -197,10 +200,13 @@ float4 PSMain(PixelInput input) : SV_Target0
             weights.z +
          base3 *
             weights.w) *
-        input.MacroTint.rgb;
+        input.MacroTint.x;
 
     ApplyTerrainVariation(worldXZ, weights, paletteSlots, color);
     ApplyTerrainMicroDetail(input.WorldPosition, dx, dy, color, blendedNormal);
+    ApplyTerrainRows(rows, weights, paletteSlots, color, blendedNormal, roughness);
+    ApplyTerrainWater(worldXZ, input.MacroTint.w, orm.b, rows.Ridge * rows.Strength, weights, paletteSlots, geometricNormal,
+        color, blendedNormal, roughness);
 
     color =
         ApplySceneLighting(
