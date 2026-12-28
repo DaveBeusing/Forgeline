@@ -61,6 +61,28 @@ public sealed class SceneryOnCardTests
     }
 
     [Fact]
+    public void FewItemsAreDrawnTwiceWhileTheCameraZooms()
+    {
+        using var stage = new SelectionStage();
+        using SimpleInstanceRenderer card = Card(stage);
+        card.ThinsScenery = true;
+        RenderWorld world = World(new(ChunkDecorationFixture.Mixed()));
+        int all = 0, twice = 0;
+        var shares = new List<string>();
+        for (float distance = 40; distance < 2000; distance *= 1.09f)
+        {
+            List<DrawnRow> rows = stage.Draw(card, new(ChunkDecorationFixture.Camera(new(256, 0, 256), distance), world, 1, null))[^2];
+            int going = rows.Count(static row => BitConverter.SingleToInt32Bits(row.Words[19]) < 0), coming = rows.Count(static row => row.Words[19] > 1);
+            Assert.Equal(going, coming);
+            all += rows.Count - going; twice += going;
+            shares.Add(System.FormattableString.Invariant($"{distance:F0} m: {going}/{rows.Count - going}"));
+        }
+        TestContext.Current.TestOutputHelper?.WriteLine(string.Join(", ", shares));
+        Assert.True(twice > 0);
+        Assert.True(twice * 20 <= all, $"{twice} of {all}: {string.Join(", ", shares)}");
+    }
+
+    [Fact]
     public void FarPlantsGrowWhileOthersLeave()
     {
         using var stage = new SelectionStage();

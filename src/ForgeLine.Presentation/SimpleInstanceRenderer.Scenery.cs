@@ -133,7 +133,7 @@ public sealed partial class SimpleInstanceRenderer
                 (decoration.IsSettlement && !forest ? SceneryTraits.LimitsBySize : 0) | (decoration.IsCrop ? SceneryTraits.Crop : 0);
             float meters = look.Size.Length();
             look.Limits = forest ? new(ForestLevelPixels[0], ForestLevelPixels[1], ForestLevelPixels[2]) :
-                decoration.IsSettlement ? new(meters * 5, meters * 1.6f, 0) : new(65, 18, 0);
+                decoration.IsSettlement ? new(meters * HouseLevelPixels[0], meters * HouseLevelPixels[1], 0) : new(ObjectLevelPixels[0], 0, 0);
             look.Deepest = forest ? 3u : decoration.IsSettlement ? 2u : 1;
             look.ShadowLevel = forest ? 2u : 0;
             for (int level = 0; level < SceneryLook.Levels; level++)
@@ -249,7 +249,7 @@ public sealed partial class SimpleInstanceRenderer
             for (int level = 0; level <= look.Deepest && size > 0; level++)
             {
                 // The level is in use up to this size.
-                float limit = level == 0 ? size : MathF.Min(size, look.Limits[level - 1] * 1.1f / _lodDiameterScale), next = level == look.Deepest ? 0 : look.Limits[level] * .88f;
+                float limit = level == 0 ? size : MathF.Min(size, look.Limits[level - 1] * SceneryDetail.Highest / _lodDiameterScale), next = level == look.Deepest ? 0 : look.Limits[level] * SceneryDetail.Lowest;
                 if (size * _lodDiameterScale < next || look[level].Group == 0) continue;
                 streamer.Want(_sceneryMeshes[(int)look[level].Group - 1].Id, (int)look[level].Material, limit * pixels);
             }

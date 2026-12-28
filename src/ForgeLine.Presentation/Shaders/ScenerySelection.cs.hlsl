@@ -130,22 +130,19 @@ void ReadMoment()
 uint GroupOf(uint look, uint level) { return Looks.Load(look * LookBytes + 64 + level * 32); }
 
 // The size falls from one level to the next around a limit. There both cover a part of the pixels.
-uint LevelOf(Shape shape, float size, float pixels, out float next)
+uint LevelOf(Shape shape, Item item, float pixels, out float next)
 {
     next = 0;
     float shown = pixels > 1e30 ? pixels : pixels * FrameValue(5);
-    if (shape.Traits & Forest)
+    // Every item has limits of its own, see SceneryDetail.
+    float3 limits = shape.Limits * (shape.Traits & LimitsBySize ? item.Size : 1) * (1 + .25 * (((uint)(item.Rank * 65536) * 40503 & 0xFFFF) / 32768.0 - 1));
+    for (uint level = 0; level < 3; level++)
     {
-        for (uint level = 0; level < 3; level++)
-        {
-            float upper = shape.Limits[level] * 1.1, lower = shape.Limits[level] * .9;
-            if (shown >= upper) return level;
-            if (shown > lower) { next = (upper - shown) / (upper - lower); return level; }
-        }
-        return 3;
+        float upper = limits[level] * 1.008, lower = limits[level] * .992;
+        if (shown >= upper) return level;
+        if (shown > lower) { next = (upper - shown) / (upper - lower); return level; }
     }
-    float2 limits = shape.Limits.xy * (shape.Traits & LimitsBySize ? size : 1) * .88;
-    return min(shown < limits.y ? 2 : shown < limits.x ? 1 : 0, shape.Deepest);
+    return 3;
 }
 #endif
 
@@ -225,7 +222,7 @@ void CSMain(uint3 id : SV_DispatchThreadID, uint3 group : SV_GroupID)
     if (shown == 0) return;
 
     float next;
-    uint level = LevelOf(shape, item.Size, pixels, next), ignored;
+    uint level = LevelOf(shape, item, pixels, next), ignored;
     bool fades = next > 0 && GroupOf(look, level + 1) != GroupOf(look, level);
     uint choice = shown | level << LevelShift | (fades ? FadeBit : 0) | min((uint)(place * 256), 255) << RankShift;
     if (shown & 1)
@@ -403,7 +400,7 @@ void CSMain(uint3 id : SV_DispatchThreadID, uint3 group : SV_GroupID)
     float pixels = PixelsOf(item, shape.Radius * item.Size), place, next;
     float scale = ScaleOf(item, shape.Traits & PlantTrait, pixels, place);
     float height = shape.Traits & Crop ? CropHeight(distance(item.Position, asfloat(Frame.Load3(64)))) : 1;
-    uint level = LevelOf(shape, item.Size, pixels, next);
+    uint level = LevelOf(shape, item, pixels, next);
     float stays = choice & FadeBit ? 1 - next : 1, opacity = choice & FadeBit ? 2 + stays : 1;
     Placement whole = PlaceItem(item, shape, scale, height, asfloat(Frame.Load2(48))), before = whole;
     if (choice >> MotionList & 1) before = PlaceItem(item, shape, scale, height, asfloat(Frame.Load2(56)));

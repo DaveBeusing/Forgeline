@@ -9,24 +9,13 @@ public sealed partial class SimpleInstanceRenderer
 {
     // Sizes on the screen, in reference pixels, below which a plant uses its next level.
     private static readonly float[] ForestLevelPixels = [420, 165, 58];
-    // Around such a size both levels are drawn, and each one covers a part of the pixels.
-    private const float ForestFadeBand = .1f;
 
     // Only immutable names are shared. Resource lookup and part output remain block-local.
     private readonly ConcurrentDictionary<string, string[]> _forestMeshes = new(StringComparer.Ordinal);
 
     /// <summary>Level between 0 and 3 and how much of the next level is already visible.</summary>
-    internal static (int Level, float NextShare) SelectForestLevel(float diameter, float diameterScale)
-    {
-        double size = (double)diameter * diameterScale;
-        for (int level = 0; level < ForestLevelPixels.Length; level++)
-        {
-            double upper = ForestLevelPixels[level] * (1 + ForestFadeBand), lower = ForestLevelPixels[level] * (1 - ForestFadeBand);
-            if (size >= upper) return (level, 0);
-            if (size > lower) return (level, (float)((upper - size) / (upper - lower)));
-        }
-        return (ForestLevelPixels.Length, 0);
-    }
+    internal static (int Level, float NextShare) SelectForestLevel(float diameter, float diameterScale, ulong stableId) =>
+        SceneryDetail.Choose(ForestLevelPixels, diameter, diameterScale, stableId);
 
     private string[] ForestMeshNames(string asset) => _forestMeshes.GetOrAdd(asset, static name =>
     {
@@ -50,7 +39,7 @@ public sealed partial class SimpleInstanceRenderer
             }
             int summer = FindMaterial(ForestCatalog.SummerMaterialId), autumn = FindMaterial(ForestCatalog.AutumnMaterialId);
             if (_unresolved || meshes[0] < 0) return false;
-            (int selected, float share) = SelectForestLevel(diameter, Owner._lodDiameterScale);
+            (int selected, float share) = SelectForestLevel(diameter, Owner._lodDiameterScale, decoration.StableId);
             look.Forest = true;
             look.ForestLevel = selected;
             look.Mesh = meshes[selected];

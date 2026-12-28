@@ -290,6 +290,16 @@ public sealed partial class SimpleInstanceRenderer
                 return true;
             }
 
+            if (look.NextLevel > 0)
+            {
+                int visible = views & frame.MainViews, shadows = views & ~frame.MainViews, level = look.NextLevel - 1;
+                if (shadows != 0) Blend(input, instance, baseTransform, rootIndex, shadows, fieldPiece, diameter, sceneryScale, level, 1, ref rootBatched);
+                if (visible == 0) return true;
+                Blend(input, instance, baseTransform, rootIndex, visible, fieldPiece, diameter, sceneryScale, level, LevelFade.Coming(1 - look.FadeShare), ref rootBatched);
+                Blend(input, instance, baseTransform, rootIndex, visible, fieldPiece, diameter, sceneryScale, level + 1, LevelFade.Going(1 - look.FadeShare), ref rootBatched);
+                return true;
+            }
+
             bool textured = look.Material >= 0 && (look.Mesh < 0 || owner.MeshOf(look.Mesh).SupportsTexturedMaterial);
             if (decal && (look.Mesh < 0 || !textured || owner.MaterialOf(look.Material).UsesDevelopmentFallback || !float.IsFinite(instance.DecalFeature.Opacity)))
             {
@@ -462,13 +472,18 @@ public sealed partial class SimpleInstanceRenderer
             }
             else if (instance.Decoration.IsSpecified)
             {
-                int lod = Level(owner.SelectDecorationLod(instance, diameter, previousLod));
+                (int natural, float next) = owner.SelectDecorationLod(instance, diameter);
+                int lod = Level(natural);
                 look.Mesh = FindMesh(owner.DecorationMesh(instance.Decoration, lod));
                 if (_unresolved) return false;
                 if (owner._runtimeAssets is not null && look.Mesh < 0) look.Mesh = FindMesh(instance.Decoration.MeshAssetId!);
                 if (owner._runtimeAssets is not null && look.Mesh < 0) return false;
-                look.RetainedLod = lod;
-                CountLod(views, look.RetainedLod);
+                if (next > 0 && _forcedLevel < 0 && look.Mesh >= 0)
+                {
+                    int following = FindMesh(owner.DecorationMesh(instance.Decoration, lod + 1));
+                    if (following >= 0 && following != look.Mesh) (look.NextLevel, look.FadeShare) = (lod + 1, next);
+                }
+                CountLod(views, lod);
                 material = look.Mesh >= 0 && owner.MeshOf(look.Mesh).HasMaterial ? null : WorldPresentationCatalog.Get(instance.WorldFeature.Visual).MaterialAssetId;
             }
             else if (instance.WorldFeature.IsSpecified)

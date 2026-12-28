@@ -250,12 +250,12 @@ public sealed partial class SimpleInstanceRenderer
         }
     }
 
-    private int SelectDecorationLod(in RenderInstance instance, float diameter, int previousLod)
-    {
-        if (!instance.Decoration.IsSettlement) return ScreenSpaceLod.Select(diameter, previousLod, 65, 18, _lodDiameterScale) > 0 ? 1 : 0;
-        float meters = instance.Transform.Scale.Length();
-        return ScreenSpaceLod.Select(diameter, previousLod, meters * 5, meters * 1.6f, _lodDiameterScale);
-    }
+    // Houses change their level at a number of pixels per meter, small objects at a size.
+    private static readonly float[] HouseLevelPixels = [5, 1.6f], ObjectLevelPixels = [65];
+
+    private (int Level, float NextShare) SelectDecorationLod(in RenderInstance instance, float diameter) => instance.Decoration.IsSettlement
+        ? SceneryDetail.Choose(HouseLevelPixels, diameter / instance.Transform.Scale.Length(), _lodDiameterScale, instance.Decoration.StableId)
+        : SceneryDetail.Choose(ObjectLevelPixels, diameter, _lodDiameterScale, instance.Decoration.StableId);
     private sealed class SelectionWork(SimpleInstanceRenderer owner) : IBlockWork
     {
         public void Run(int block, int worker)
@@ -418,6 +418,8 @@ public sealed partial class SimpleInstanceRenderer
         internal bool Building;
         internal bool Forest;
         internal int ForestLevel, FadeMesh, ShadowMesh;
+        // The level into which scenery changes at this size, or zero.
+        internal int NextLevel;
         internal float FadeShare;
     }
 
