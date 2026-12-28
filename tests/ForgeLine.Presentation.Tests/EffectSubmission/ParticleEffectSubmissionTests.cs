@@ -9,6 +9,23 @@ namespace ForgeLine.Presentation.Tests.EffectSubmission;
 public sealed class ParticleEffectSubmissionTests
 {
     [Fact]
+    public void OverlappingEmittersStayInBatchesAsTheirParticlesMove()
+    {
+        var source = World([
+            Effect(1, VfxEffectKind.MuzzleTankCannon, position: new(0, 0, -.1f)),
+            Effect(2, VfxEffectKind.MuzzleTankCannon, position: new(0, 0, .1f))]);
+        var submission = Create();
+        var camera = Camera(120);
+        submission.Prepare(source, camera, 1280, 720, 0, false);
+        submission.Prepare(source, camera, 1280, 720, .1, false);
+        GraphicsParticle[] particles = submission.Particles.ToArray();
+        Assert.Equal(16, particles.Length);
+        Assert.All(particles[..8], particle => Assert.Equal(particles[0].OriginAge.Z, particle.OriginAge.Z));
+        Assert.All(particles[8..], particle => Assert.Equal(particles[8].OriginAge.Z, particle.OriginAge.Z));
+        Assert.NotEqual(particles[0].OriginAge.Z, particles[8].OriginAge.Z);
+    }
+
+    [Fact]
     public void CopiedProjectileTrailHasBoundedGeometryFadesAndLosesAuthorizationImmediately()
     {
         RenderInstance effect = Effect(42, VfxEffectKind.ProjectileSmokeTrail) with

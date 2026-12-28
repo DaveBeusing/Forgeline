@@ -12,8 +12,10 @@ internal sealed class ParticleEffectSubmission
     private const int MaximumPass = 4;
     private readonly ParticleSettings _settings;
     private readonly bool[] _available;
-    private readonly GraphicsParticle[] _particles;
-    private readonly ParticleDepthKey[] _depthKeys;
+    private GraphicsParticle[] _particles;
+    private GraphicsParticle[] _orderedParticles;
+    private readonly EmitterBatch[] _batches;
+    private int _batchCount;
     private readonly Candidate[] _candidates = new Candidate[PresentationExtractor.MaximumSnapshotEffects];
     private readonly Progress[] _progress = new Progress[PresentationExtractor.MaximumSnapshotEffects];
     private readonly Vector3[] _groundPositions = new Vector3[EmitterCapacity];
@@ -51,7 +53,8 @@ internal sealed class ParticleEffectSubmission
         if (available.Length != _available.Length) throw new ArgumentException("Effect availability must cover the catalog.", nameof(available));
         if (settings.Capacity > 0) available.CopyTo(_available);
         _particles = new GraphicsParticle[settings.Capacity];
-        _depthKeys = new ParticleDepthKey[settings.Capacity];
+        _orderedParticles = new GraphicsParticle[settings.Capacity];
+        _batches = new EmitterBatch[settings.Capacity];
     }
 
     internal ReadOnlySpan<GraphicsParticle> Particles => _particles.AsSpan(0, _count);
@@ -68,6 +71,7 @@ internal sealed class ParticleEffectSubmission
         if (width <= 0 || height <= 0) throw new ArgumentOutOfRangeException(nameof(width));
         long started = Stopwatch.GetTimestamp();
         _count = 0;
+        _batchCount = 0;
         _meshFallback.Clear();
         _currentEffects.Clear();
         _authorized.Clear();
@@ -203,7 +207,11 @@ internal sealed class ParticleEffectSubmission
                 if (!progress.Drawn) { progress.Drawn = true; activeEmitters++; }
                 byType[TypeIndex(layer.Descriptor.Visual)] += active;
                 if (layer.FillsRadius) smokeCoverage += area; else coverage += area;
+                int batchStart = _count;
                 Emit(layer, candidate.Key, instance, progress, scale, radius, count, first, end);
+                if (_count > batchStart)
+                    _batches[_batchCount++] = new(batchStart, _count - batchStart,
+                        layer.Descriptor.Visual == ParticleVisualKind.GroundShadow ? float.MaxValue : candidate.Depth);
             }
         }
         for (int i = 0; i < candidateCount; i++)
@@ -217,7 +225,14 @@ internal sealed class ParticleEffectSubmission
             if (_progress[i].Drawn && snapshot!.GetCore(_candidates[i].InstanceIndex).VfxFeature.Continuous)
                 CountCycles(_candidates[i].Key.Kind, _progress[i]);
         }
-        ParticleDepthOrdering.Sort(_particles.AsSpan(0, _count), _depthKeys, matrices.View);
+        _batches.AsSpan(0, _batchCount).Sort();
+        int ordered = 0;
+        foreach (EmitterBatch batch in _batches.AsSpan(0, _batchCount))
+        {
+            _particles.AsSpan(batch.Start, batch.Count).CopyTo(_orderedParticles.AsSpan(ordered));
+            ordered += batch.Count;
+        }
+        (_particles, _orderedParticles) = (_orderedParticles, _particles);
         _peak = Math.Max(_peak, _count);
         Diagnostics = new(_settings.Quality, _count, _peak, activeEmitters, _settings.Capacity, _emitted, _dropped, fallback,
             0, 0, Stopwatch.GetElapsedTime(started).TotalMilliseconds, coverage + smokeCoverage)
@@ -444,6 +459,14 @@ internal sealed class ParticleEffectSubmission
     }
 
     private readonly record struct EffectKey(ulong Id, uint Generation, VfxEffectKind Kind);
+    private readonly record struct EmitterBatch(int Start, int Count, float Depth) : IComparable<EmitterBatch>
+    {
+        public int CompareTo(EmitterBatch other)
+        {
+            int depth = other.Depth.CompareTo(Depth);
+            return depth != 0 ? depth : Start.CompareTo(other.Start);
+        }
+    }
     private readonly record struct Candidate(EffectKey Key, int InstanceIndex, float Offset, float Depth,
         int Priority, bool Fallback);
 
