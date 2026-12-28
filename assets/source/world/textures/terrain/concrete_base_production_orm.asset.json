@@ -7,5 +7,5 @@
   "textureMaxDimension": 512,
   "textureUsage": "orm",
   "type": "texture",
-  "source": "blender/concrete_base/concrete_base_production_orm.png"
+  "source": "ground/concrete_base_orm.png"
 }

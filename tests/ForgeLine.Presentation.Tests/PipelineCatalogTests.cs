@@ -40,10 +40,10 @@ public sealed class PipelineCatalogTests
         // A new place needs an entry in PipelineCatalog. Otherwise its shaders are compiled while someone plays.
         string[] known =
         [
-            "AmbientOcclusionShaders.cs", "DebugDrawRenderer.cs", "DecalMaterialPipeline.cs", "DirectionalShadowCasterPipeline.cs", "FlatColorPipeline.cs",
+            "AmbientOcclusionShaders.cs", "D3D12SceneBackground.cs", "DebugDrawRenderer.cs", "DecalMaterialPipeline.cs", "DirectionalShadowCasterPipeline.cs", "FlatColorPipeline.cs", "FoliageMaterialPipeline.cs",
             "FrontendMenuBackground.cs", "GpuParticleRenderer.cs", "GroundCoverPipeline.cs", "InstanceMaterialPipeline.cs", "InstanceMotionPipeline.cs", "MaterialReferenceRenderer.cs",
             "SceneCompositeShader.cs", "SightPreviewRenderer.cs", "StudioVideoPipeline.cs", "TemporalBlendShader.cs", "TerrainMaterialPipeline.cs",
-            "UiSkinBatch.cs", "UiTextBatch.cs", "UnitHighlightPipeline.cs"
+            "UiSkinBatch.cs", "UiTextBatch.cs", "UnitHighlightPipeline.cs", "WaterRenderer.cs"
         ];
         string[] found = [.. SourceFiles().Where(static path => Regex.IsMatch(File.ReadAllText(path), @"\bgraphics\s*\.CreateGraphicsPipeline\(") &&
             !Path.GetFileName(path).Contains("Capture", StringComparison.Ordinal)).Select(static path => Path.GetFileName(path)!).Order(StringComparer.Ordinal)];
@@ -67,6 +67,7 @@ public sealed class PipelineCatalogTests
             GraphicsAtmosphereSettings.Default with { Quality = profile.Atmosphere, Density = 0.002f }, profile.Shadows, profile.LocalLights,
             profile.AmbientOcclusion);
         SceneCompositeShader.CreatePipeline(device);
+        if (profile.LinearScene) SceneBackgroundShader.CreatePipeline(device);
         if (profile.AmbientOcclusion.Enabled)
         {
             AmbientOcclusionShaders.CreateSearch(device);

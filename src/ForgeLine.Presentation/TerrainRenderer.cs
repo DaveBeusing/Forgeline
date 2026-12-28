@@ -182,6 +182,7 @@ public sealed partial class TerrainRenderer : IDisposable
                         GraphicsTextureColorSpace.Linear);
             }
 
+            LoadLandscape(appearance);
             EnsureRequiredBudgets(0);
             long indexStarted = Stopwatch.GetTimestamp();
             _sharedIndices = graphics.CreateInitializedStaticBuffer(
@@ -212,6 +213,7 @@ public sealed partial class TerrainRenderer : IDisposable
 
             _sharedIndices?.Dispose();
             _prepared.Clear(); _worker.Dispose(); _palettes.Clear();
+            DisposeLandscape();
             ReleaseFallbackMaterials();
             _fallbackOrm?.Dispose();
             _fallbackNormal?.Dispose();
@@ -224,13 +226,13 @@ public sealed partial class TerrainRenderer : IDisposable
 
         LastDiagnostics =
             new TerrainRenderDiagnostics(
-                _chunks.Count,
+                _chunks.Count + _landscape.Count,
                 0,
-                _chunks.Count,
+                _chunks.Count + _landscape.Count,
                 0,
                 0,
-                checked(_resources.Count + 1),
-                _resources.Count,
+                checked(_resources.Count + _landscape.Count + 1),
+                _resources.Count + _landscape.Count,
                 0,
                 TextureSamplesPerPixel,
                 0.0);
@@ -282,12 +284,12 @@ public sealed partial class TerrainRenderer : IDisposable
     private long VertexBytesPerChunk => checked((long)_meshSettings.VertexSamplesPerSide * _meshSettings.VertexSamplesPerSide * TerrainRenderVertex.SizeInBytes);
     private const long ControlBytesPerChunk = PreparedTerrainChunk.ControlPayloadBytes;
     private int ResidentLimit => (int)Math.Min(_residency.MaximumResidentChunks,
-        Math.Min((_preparation.MaximumGeometryBytes - _source.Patterns.Bytes) / VertexBytesPerChunk,
-            _preparation.MaximumControlBytes / ControlBytesPerChunk));
+        Math.Min((_preparation.MaximumGeometryBytes - _source.Patterns.Bytes - _landscapeGeometryBytes) / VertexBytesPerChunk,
+            (_preparation.MaximumControlBytes - _landscapeControlBytes) / ControlBytesPerChunk));
     private void EnsureRequiredBudgets(int count)
     {
-        if (checked(_source.Patterns.Bytes + VertexBytesPerChunk * count) > _preparation.MaximumGeometryBytes ||
-            checked(ControlBytesPerChunk * count) > _preparation.MaximumControlBytes)
+        if (checked(_source.Patterns.Bytes + _landscapeGeometryBytes + VertexBytesPerChunk * count) > _preparation.MaximumGeometryBytes ||
+            checked(_landscapeControlBytes + ControlBytesPerChunk * count) > _preparation.MaximumControlBytes)
             throw new InvalidOperationException("Required terrain exceeds its geometry or control-texture byte budget; coverage cannot be dropped.");
     }
     private TerrainPalette AcquirePalette(IReadOnlyList<TerrainMaterialSlot> slots)
@@ -350,6 +352,7 @@ public sealed partial class TerrainRenderer : IDisposable
         if (maximumNewChunks is < 1 or > 4) throw new ArgumentOutOfRangeException(nameof(maximumNewChunks));
         if (_graphics.IsRecording) throw new InvalidOperationException("Prepare terrain residency before frame recording.");
         AssetPreparationScope.ThrowIfStopped();
+        PrepareLandscapeHaze();
         CameraMatrices matrices = camera.GetMatrices(width, height);
         if (shadow is { } frame) frame.Validate();
         if (!_residency.Enabled) return true;
@@ -535,7 +538,7 @@ public sealed partial class TerrainRenderer : IDisposable
         constants[17] = camera.Position.X; constants[18] = camera.Position.Y; constants[19] = camera.Position.Z;
         context.SetVertexConstants(constants);
         context.SetIndexBuffer(_sharedIndices!, GraphicsIndexFormat.ThirtyTwoBit);
-        if (_resources.Count > 0) context.SetVertexBuffer(WriteChunkRecords(context.FrameIndex), TerrainChunkRecord.SizeInBytes, inputSlot: 1);
+        if (_resources.Count + _landscape.Count > 0) context.SetVertexBuffer(WriteChunkRecords(context.FrameIndex), TerrainChunkRecord.SizeInBytes, inputSlot: 1);
         for (int order = 0; order < _resources.Count; order++)
         {
             TerrainChunkRenderResource resource = _resources[order];
@@ -557,6 +560,9 @@ public sealed partial class TerrainRenderer : IDisposable
             drawCalls++;
         }
 
+        var landscape = RenderLandscape(context, frustum, constants);
+        drawCalls += landscape.Draws; submittedTriangles += landscape.Triangles;
+
         double submissionMilliseconds =
             Stopwatch.GetElapsedTime(
                     startedAt)
@@ -565,14 +571,13 @@ public sealed partial class TerrainRenderer : IDisposable
         _lastTextureBindings = 1;
         LastDiagnostics =
             new TerrainRenderDiagnostics(
-                _chunks.Count,
-                visibleChunks,
-                _chunks.Count -
-                visibleChunks,
+                _chunks.Count + _landscape.Count,
+                visibleChunks + landscape.Draws,
+                _chunks.Count + _landscape.Count - visibleChunks - landscape.Draws,
                 submittedTriangles,
                 drawCalls,
-                checked(_resources.Count + 1),
-                _resources.Count,
+                checked(_resources.Count + _landscape.Count + 1),
+                _resources.Count + _landscape.Count,
                 0,
                 TextureSamplesPerPixel,
                 submissionMilliseconds)
@@ -603,6 +608,7 @@ public sealed partial class TerrainRenderer : IDisposable
         _resources.Clear(); Array.Clear(_resident); _oldest = _newest = null; _lodCamera = null; _preparedView = null; _preparedShadow = null;
         _worker.Dispose(); _prepared.Clear(); _palettes.Clear(); _source.Patterns.ReleaseCpuIndices();
         _sharedIndices?.Dispose(); _sharedIndices = null;
+        DisposeLandscape();
         ReleaseChunkRecords(); ReleaseFallbackMaterials();
         _fallbackOrm?.Dispose();
         _fallbackNormal?.Dispose();
@@ -806,7 +812,8 @@ public sealed partial class TerrainRenderer : IDisposable
         Vector3 Position,
         Vector3 Normal,
         Vector2 LocalUv,
-        Vector4 MacroTint)
+        // Brightness, direction of field rows (see TerrainFieldRows), and wetness above zero or stubble below it.
+        Vector4 Ground)
     {
         public const int SizeInBytes = 48;
     }
@@ -865,6 +872,7 @@ public sealed partial class TerrainRenderer : IDisposable
     {
         long bytes = _sharedIndices is null ? 0 : (long)_sharedIndices.Description.SizeInBytes;
         foreach (var resource in _resources) bytes += checked((long)resource.VertexBuffer.Description.SizeInBytes);
+        foreach (var resource in _landscape) bytes += checked((long)resource.VertexBuffer.Description.SizeInBytes);
         return bytes;
     }
 
@@ -872,6 +880,7 @@ public sealed partial class TerrainRenderer : IDisposable
     {
         long bytes = 0;
         foreach (var resource in _resources) bytes += resource.ControlBytes;
+        foreach (var resource in _landscape) bytes += resource.ControlBytes;
         return bytes;
     }
 

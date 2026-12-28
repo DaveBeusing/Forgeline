@@ -8,5 +8,5 @@
   "textureMaxDimension": 1024,
   "textureUsage": "baseColor",
   "type": "texture",
-  "source": "blender/crushed_gravel/crushed_gravel_production_base.png"
+  "source": "ground/crushed_gravel_base.png"
 }

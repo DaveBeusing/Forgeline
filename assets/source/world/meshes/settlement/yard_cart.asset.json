@@ -1,0 +1,15 @@
+{
+  "id": "mesh.world.settlement.yard_cart",
+  "type": "mesh",
+  "source": "yard_cart.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.yard_cart_lod1",
+      "maxDistance": 200
+    }
+  ]
+}

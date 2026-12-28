@@ -115,6 +115,10 @@ public sealed record MaterialSourceDefinition
 
     public float[] UvOffset { get; init; } = [0f, 0f];
 
+    /// <summary>Leaf clusters: cut out by their alpha, visible from both sides and lit through by the sun.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Foliage { get; init; }
+
     public IReadOnlyList<string> ReferencedTextureIds =>
         new[] { BaseColorTexture, NormalTexture, OrmTexture, EmissiveTexture }
             .Where(static value => !string.IsNullOrWhiteSpace(value))

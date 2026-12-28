@@ -1,0 +1,15 @@
+{
+  "id": "mesh.world.settlement.yard_slide",
+  "type": "mesh",
+  "source": "yard_slide.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.yard_slide_lod1",
+      "maxDistance": 160
+    }
+  ]
+}

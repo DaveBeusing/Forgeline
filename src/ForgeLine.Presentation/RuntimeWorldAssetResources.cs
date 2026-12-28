@@ -52,6 +52,7 @@ internal readonly record struct RuntimeMaterialResources(
     bool UsesDevelopmentFallback)
 {
     public Vector2 UvOffset { get; init; }
+    public bool Foliage { get; init; }
 
     /// <summary>The entry in the shared table. Whoever created these resources disposes it.</summary>
     public IGraphicsMaterial? Entry { get; init; }

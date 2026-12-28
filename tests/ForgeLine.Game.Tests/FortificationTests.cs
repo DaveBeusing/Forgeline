@@ -227,6 +227,17 @@ public sealed class FortificationTests
     }
 
     [Fact]
+    public void TroopsCannotDigInOnGroundThatNoUnitCanEnter()
+    {
+        using var field = new Field();
+        AxisAlignedBounds blocker = field.Match.Battlefield.StaticNavigationObstacles[0];
+        Vector3 inside = field.Ground(new(blocker.Center.X, 0, 400)), outside = field.Ground(new(blocker.Minimum.X - 8, 0, 400));
+        field.Entities.SetComponent(field.Guard, field.Entities.GetComponent<WorldTransform>(field.Guard) with { Position = outside });
+        field.Run(1);
+        Assert.Equal(BuildingPlacementFailureReason.Obstructed, field.Preview(BuildingIds.Trench, inside, inside)[0].Failure);
+    }
+
+    [Fact]
     public void OutsideTheBuildingAreasOnlyTroopsCanDigIn()
     {
         using var field = new Field();
@@ -347,7 +358,7 @@ public sealed class FortificationTests
         public void Run(int ticks) => Match.Simulation.RunTicks((ulong)ticks, TestContext.Current.CancellationToken);
         public void Dispose() => Match.Dispose();
 
-        private Vector3 Ground(Vector3 position)
+        public Vector3 Ground(Vector3 position)
         {
             Assert.True(Match.Terrain.TrySampleHeight(position.X, position.Z, out position.Y));
             return position;

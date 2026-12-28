@@ -310,6 +310,7 @@ internal sealed partial class D3D12GraphicsDevice
     private void PublishDirectionalShadowSubmission()
     {
         _submittedShadowDraws = _shadowDraws;
+        _submittedBackgroundDrawCalls = _backgroundDrawCalls;
         _submittedShadowCasters = _shadowCasters;
         _submittedShadowCpu = _shadowCpu;
         _submittedLocalLights = _localLightCount;

@@ -22,6 +22,8 @@ internal sealed class RtsInformationHudSurface : IGameplayHudSurface
         GameplayHudRegion.SecondaryView |
         GameplayHudRegion.GlobalOverlay;
 
+    public IReadOnlyList<WaterPoint[]> River { get => _renderer.River; set => _renderer.River = value; }
+
     public UiTextDiagnostics TextDiagnostics => _renderer.TextDiagnostics;
     public GameplayHudSkinDiagnostics SkinDiagnostics => _renderer.SkinDiagnostics;
     public int LastRenderedVertexCount => _renderer.LastRenderedVertexCount;

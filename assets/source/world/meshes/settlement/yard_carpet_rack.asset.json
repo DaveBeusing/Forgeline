@@ -1,0 +1,15 @@
+{
+  "id": "mesh.world.settlement.yard_carpet_rack",
+  "type": "mesh",
+  "source": "yard_carpet_rack.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.yard_carpet_rack_lod1",
+      "maxDistance": 160
+    }
+  ]
+}

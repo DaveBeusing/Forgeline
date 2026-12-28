@@ -174,6 +174,32 @@ internal sealed class SpatialSubmissionIndex
 
     internal void Query(in ViewFrustum frustum, int count) => Query(new ReadOnlySpan<ViewFrustum>(in frustum), count);
 
+    /// <summary>Tests a workload threshold without changing the last query's candidates or statistics.</summary>
+    internal bool HasAtLeastCandidates(in ViewFrustum frustum, int minimum)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(minimum);
+        if (minimum == 0) return true;
+        if (_count < minimum) return false;
+        Span<Plane> planes = stackalloc Plane[ViewFrustum.PlaneCount];
+        frustum.CopyPlanes(planes);
+        Span<PlaneTest> tests = stackalloc PlaneTest[ViewFrustum.PlaneCount];
+        for (int i = 0; i < tests.Length; i++) tests[i] = new(planes[i], _capacity);
+        ref float streams = ref MemoryMarshal.GetArrayDataReference(_streams);
+        int groups = GroupCount, accepted = 0;
+        for (int group = 0; group < groups; group++)
+        {
+            nuint first = (nuint)(group * GroupSize);
+            uint outside = 0;
+            for (int i = 0; i < tests.Length && outside != byte.MaxValue; i++)
+                outside |= tests[i].Outside(ref streams, first);
+            uint inside = ~outside & byte.MaxValue;
+            if (group == groups - 1 && _count % GroupSize != 0) inside &= (1u << (_count % GroupSize)) - 1;
+            accepted += BitOperations.PopCount(inside);
+            if (accepted >= minimum) return true;
+        }
+        return false;
+    }
+
     internal void Query(ReadOnlySpan<ViewFrustum> frusta, int count)
     {
         ArgumentOutOfRangeException.ThrowIfGreaterThan(frusta.Length, MaximumViews);

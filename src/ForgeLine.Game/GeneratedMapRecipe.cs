@@ -20,7 +20,7 @@ public sealed record GeneratedMapRecipe
         }
     };
     public string TacticalProfileId { get; init; } = "tactical.site-cover.v1";
-    public string ScatterProfileId { get; init; } = "scatter.temperate.v1";
+    public string ScatterProfileId { get; init; } = EnvironmentScatterProfile.TemperateId;
     public string MaterialProfileId { get; init; } = "terrain.biome.v1";
     /// <summary>Villages, towns and fields. Null leaves them out and is not written, so older packages keep their identity.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -39,10 +39,10 @@ public sealed record GeneratedMapRecipe
             grid.ClimateProfileId != "climate.temperate.v1" ||
             grid.GeographyProfileId != ProceduralStrategicLayoutGenerator.GeographyProfile ||
             grid.RulesProfileId != ProceduralStrategicLayoutGenerator.RulesProfile ||
-            TacticalProfileId != "tactical.site-cover.v1" || ScatterProfileId != "scatter.temperate.v1" ||
+            TacticalProfileId != "tactical.site-cover.v1" || !EnvironmentScatterProfile.IsKnown(ScatterProfileId) ||
             MaterialProfileId != "terrain.biome.v1" ||
             SettlementProfileId is not null && !SettlementGenerator.IsProfile(SettlementProfileId))
             throw new InvalidDataException("Unsupported generated map size or profile; version 1 requires 8..16 zero-origin chunks per axis.");
-        _ = EnvironmentScatterProfile.Temperate(ScatterDensityPermille, MaximumScatterInstances);
+        _ = EnvironmentScatterProfile.ForMap(ScatterProfileId, ScatterDensityPermille, MaximumScatterInstances);
     }
 }

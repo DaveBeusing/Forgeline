@@ -16,8 +16,10 @@ public static class PipelineCatalog
         var recorder = GraphicsPipelineRecorder.For(graphics);
         WorldEnvironmentSettings appearance = environment with { ReceivesLocalLights = recorder.LocalLights.Enabled };
         TerrainMaterialPipeline.CreateTerrainPipeline(recorder, terrainDetail, appearance);
+        TerrainMaterialPipeline.CreateTerrainPipeline(recorder, terrainDetail with { Landscape = true }, appearance);
         InstanceMaterialPipeline.CreatePipeline(recorder, appearance);
         InstanceMaterialPipeline.CreateTexturedPipeline(recorder, appearance);
+        FoliageMaterialPipeline.Create(recorder, appearance);
         DecalMaterialPipeline.Create(recorder, appearance);
         GroundCoverPipeline.Create(recorder, appearance);
         UnitHighlightPipeline.Create(recorder, hiddenOnly: true);
@@ -27,8 +29,10 @@ public static class PipelineCatalog
         {
             DirectionalShadowCasterPipeline.Create(recorder, instanced: true);
             DirectionalShadowCasterPipeline.Create(recorder, instanced: false);
+            DirectionalShadowCasterPipeline.Create(recorder, instanced: true, foliage: true);
         }
         GpuParticleRenderer.CreatePipeline(recorder);
+        WaterRenderer.CreatePipeline(recorder, terrainDetail);
         foreach (bool depth in (ReadOnlySpan<bool>)[false, true])
         {
             DebugDrawRenderer.CreateScreenLinePipeline(recorder, depth);
@@ -86,7 +90,11 @@ public static class PipelineCatalog
                 {
                     IReadOnlyList<GraphicsPipelineDescription> match = Describe(settings, profile.TerrainDetail, new());
                     // The device creates its composition as soon as it gets the scene settings.
-                    if (settings.SceneOutput.Enabled) SceneCompositeShader.CreatePipeline(settings);
+                    if (settings.SceneOutput.Enabled)
+                    {
+                        SceneCompositeShader.CreatePipeline(settings);
+                        SceneBackgroundShader.CreatePipeline(settings);
+                    }
                     if (settings.AmbientOcclusion.Enabled)
                     {
                         AmbientOcclusionShaders.CreateSearch(settings);

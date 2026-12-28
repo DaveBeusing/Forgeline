@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.yard_swing_lod1",
+  "type": "mesh",
+  "source": "yard_swing_lod1.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

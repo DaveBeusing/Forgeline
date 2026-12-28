@@ -12,7 +12,7 @@ The objects already stay in graphics memory, see [the world stays in graphics me
 
 ## Decision
 
-- When the current main view has at least 1,024 conservative visibility candidates, compute passes choose the visible objects of the main view and of all shadow views. They choose the detail level by the size on the screen, with the same thresholds and the same 12 % hysteresis as before. The existing spatial index tests the current view before this choice, including after camera cuts and session changes.
+- When the current main view has at least 1,024 conservative visibility candidates, compute passes choose the visible objects of the main view and of all shadow views. They choose the detail level by the size on the screen, with the same thresholds and the same 12 % hysteresis as before. After updating the existing spatial index, automatic selection probes only the main view and stops when the threshold is reached, including after camera cuts and session changes. Forced GPU selection skips this probe. Every CPU fallback still performs the complete multi-view query.
 - Every object has a record with its bounds and a look. A look names the parts and the draw calls of each detail level. Objects that look the same share it.
 - The draw calls are indirect. The processor records one for each mesh and kind of material that is in use, and the graphics card fills in the number of instances.
 - The processor still draws what changes with every picture: effects, marks on the ground, and objects that are so close that their parts move, such as turrets, wheels and soldiers. It hands their last detail level to the graphics card, so that nothing jumps when the object changes sides.
@@ -25,7 +25,7 @@ The objects already stay in graphics memory, see [the world stays in graphics me
 
 ## Measurements
 
-These measurements predate the current-view eligibility query. They do not measure its extra spatial-query cost; dense-workload timing needs renewed qualification.
+These historical measurements predate the current-view eligibility probe. They do not measure its extra spatial-query cost. A full multi-view eligibility query caused a separately reproduced CPU regression and was replaced by the early-exit main-view probe. Automatic dense-view and sparse-view timing still need separate qualification; a restored forced-GPU path does not establish their performance or GPU execution time.
 
 Time of the render thread for all objects of a frame with four shadow views, on a virtual machine with four processors. The graphics card is replaced by an empty one, so waiting for it is not included. The camera always sees the same battle, 1,000 of the objects are units, and a new tick begins with every third frame.
 

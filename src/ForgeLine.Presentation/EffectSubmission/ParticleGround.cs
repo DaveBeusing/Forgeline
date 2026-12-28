@@ -14,11 +14,21 @@ internal sealed class ParticleGround(TerrainWorld terrain, TerrainPresentationPr
     private readonly Vector3 _light = lighting.AmbientColor * lighting.AmbientIntensity +
         lighting.DirectionalColor * (lighting.DirectionalIntensity * MathF.Max(0, Vector3.Normalize(lighting.DirectionToLight).Y) / MathF.PI);
 
+    /// <summary>Drops and foam scatter nearly all light.</summary>
+    private static readonly Vector3 Spray = new(.62f, .68f, .7f);
+
+    internal bool IsWater(Vector3 position) => materials.Water?.Depth(position.X, position.Z) > .05f;
+
     internal bool TrySample(Vector3 position, out ParticleGroundSample sample)
     {
         sample = default;
         if (!terrain.TrySampleHeight(position.X, position.Z, out float height) ||
             !terrain.TrySampleNormal(position.X, position.Z, out Vector3 normal)) return false;
+        if (materials.Water is { } water && water.SurfaceHeight(position.X, position.Z) is var surface && surface > height + .05f)
+        {
+            sample = new(Spray * _light, Vector3.UnitY, surface);
+            return true;
+        }
         Vector4 color = materials.SampleBaseColor(new(position.X, height, position.Z), normal);
         sample = new(Vector3.Lerp(new(color.X, color.Y, color.Z), Soil, SoilShare) * _light, normal, height);
         return true;

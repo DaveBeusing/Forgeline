@@ -23,6 +23,9 @@ public readonly record struct WorldEnvironmentSettings
     /// <summary>Set by <see cref="DecalMaterialPipeline"/>: the material shader keeps soft edges instead of a pixel raster.</summary>
     internal bool DrawsDecals { get; init; }
 
+    /// <summary>Set for the pipeline of trees and shrubs. Their shader cuts out the leaves and lets light through them.</summary>
+    internal bool DrawsFoliage { get; init; }
+
     public void Validate()
     {
         Range(Daylight, nameof(Daylight)); Range(CloudCover, nameof(CloudCover)); Range(Wetness, nameof(Wetness));
@@ -51,6 +54,7 @@ public readonly record struct WorldEnvironmentSettings
         Validate();
         string defines = ReceivesLocalLights ? "#define LOCAL_LIGHTS 1\n" : "";
         if (DrawsDecals) defines += "#define DECAL 1\n";
+        if (DrawsFoliage) defines += "#define FOLIAGE 1\n";
         return CloudCover == 0 && Wetness == 0 ? defines : defines + string.Create(CultureInfo.InvariantCulture,
             $"#define WORLD_ENVIRONMENT 1\nstatic const float WorldCloudCover={CloudCover:R};\nstatic const float WorldWetness={Wetness:R};\n");
     }

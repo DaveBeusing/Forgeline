@@ -24,7 +24,6 @@ internal sealed class GroundCoverField
     {
         _terrain = terrain;
         _materials = materials;
-        var tiles = new Dictionary<(int, int), List<Vector2>>();
         foreach (SettlementObject item in settlement.Objects)
         {
             SettlementModel model = SettlementCatalog.Models[item.Model];
@@ -35,9 +34,6 @@ internal sealed class GroundCoverField
                 GroundCoverKind? kind = model.Name switch { "field_wheat" => GroundCoverKind.Wheat, "field_crop" => GroundCoverKind.LowCrop, _ => null };
                 // Neighboring tiles touch, so nothing may grow in a gap between them.
                 Add(footprint with { HalfWidth = 4.01f, HalfDepth = 4.01f }, (cell, f) => cell.Crops.Add(new(f, kind)));
-                (int, int) key = Key(footprint.Center);
-                if (!tiles.TryGetValue(key, out var centers)) tiles.Add(key, centers = []);
-                centers.Add(footprint.Center);
             }
             else if (model.Role == SettlementRole.Building)
                 Add(footprint with { HalfWidth = footprint.HalfWidth + BuildingMarginMeters, HalfDepth = footprint.HalfDepth + BuildingMarginMeters }, (cell, f) => cell.Bare.Add(f));
@@ -52,10 +48,9 @@ internal sealed class GroundCoverField
         {
             var footprint = new GroundFootprint(new(ground.X / 1000f, ground.Z / 1000f), ground.HalfWidth / 1000f, ground.HalfDepth / 1000f, Radians(ground.YawCentidegrees));
             if (ground.Kind == SettlementGroundKind.Track) Add(footprint, (cell, f) => cell.Bare.Add(f));
-            // A field without crop tiles has been harvested.
-            else if (ground.Kind == SettlementGroundKind.Field && !Around(footprint).Any(key => tiles.TryGetValue(key, out var centers) && centers.Any(footprint.Contains)))
-                Add(footprint, (cell, f) => cell.Crops.Add(new(f, GroundCoverKind.Stubble)));
         }
+        foreach (SettlementField field in SettlementFields.Create(settlement).Where(f => f.Harvested))
+            Add(field.Footprint, (cell, f) => cell.Crops.Add(new(f, GroundCoverKind.Stubble)));
 
         static float Radians(ushort centidegrees) => centidegrees * MathF.PI / 18000;
     }
@@ -135,7 +130,9 @@ internal sealed class GroundCoverField
         Span<float> weights = stackalloc float[TerrainPresentationProfile.MaterialSlotCount];
         _materials.CalculateMaterialWeights(position, normal, weights);
         Vector4 color = _materials.SampleBaseColor(position, normal);
-        corner = new(height, Growth(weights), GroundCoverPatch.Pack(new(color.X, color.Y, color.Z)));
+        // Reeds stand in shallow water, nothing grows in deep water.
+        Vector3 growth = _materials.Water?.Depth(point.X, point.Y) is > .3f ? Vector3.Zero : Growth(weights);
+        corner = new(height, growth, GroundCoverPatch.Pack(new(color.X, color.Y, color.Z)));
         return true;
     }
 

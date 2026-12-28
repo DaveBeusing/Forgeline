@@ -68,14 +68,17 @@ internal sealed class ClientGeneratedMapStore(string root, string assetSha256, R
         try
         {
             return TerrainVisualProfileResolver.Resolve(map.TerrainVisual, world, environment,
-                TerrainInfrastructureMask.ForGeneratedMap(map), assets);
+                TerrainInfrastructureMask.ForGeneratedMap(map), assets).WithFields(map.Settlement);
         }
         catch (InvalidOperationException error)
         { throw new InvalidDataException("Generated map qualification failed: terrain material profile is unsupported for this map.", error); }
     }
 
-    internal static IChunkDecorationProvider CreateDecorations(GeneratedMapPackage package, CancellationToken token) =>
-        new ChunkDecorationProvider(new ChunkDecorationSnapshot(Chunks(package, token), package.Definition.Settlement));
+    internal static IChunkDecorationProvider CreateDecorations(GeneratedMapPackage package, TerrainPresentationProfile profile, CancellationToken token) =>
+        CreateDecorations(package, profile, package.CreateTerrain(), token);
+
+    private static ChunkDecorationProvider CreateDecorations(GeneratedMapPackage package, TerrainPresentationProfile profile, TerrainWorld terrain, CancellationToken token) =>
+        new(new ChunkDecorationSnapshot([.. Chunks(package, token), .. profile.CreateSurroundingPlants(terrain, token)], package.Definition.Settlement, ground: terrain));
 
     // Iterator is evaluated on the construction owner by the snapshot constructor, never on the platform owner.
     private static IEnumerable<EnvironmentScatterChunk> Chunks(GeneratedMapPackage package, CancellationToken token)

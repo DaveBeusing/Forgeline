@@ -8,6 +8,9 @@ public readonly record struct TerrainSurfaceDetailSettings(
     float RockSlopeStart,
     float RockSlopeEnd)
 {
+    /// <summary>Set for the pipeline of the country around the map, which disappears in the haze.</summary>
+    internal bool Landscape { get; init; }
+
     public static TerrainSurfaceDetailSettings Default => new(true, 4, .04f, .06f, .25f, .6f);
     public static TerrainSurfaceDetailSettings Disabled => Default with { Enabled = false };
 

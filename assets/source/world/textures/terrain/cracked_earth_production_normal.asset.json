@@ -7,5 +7,5 @@
   "textureMaxDimension": 512,
   "textureUsage": "normal",
   "type": "texture",
-  "source": "blender/cracked_earth/cracked_earth_production_normal.png"
+  "source": "ground/cracked_earth_normal.png"
 }

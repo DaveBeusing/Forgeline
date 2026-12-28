@@ -6,7 +6,6 @@ always give the same files. Run without arguments after a change and commit the 
 import argparse
 import hashlib
 import json
-import struct
 import sys
 from pathlib import Path
 import numpy as np
@@ -14,6 +13,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).with_name('settlement')))
 import models      # noqa: E402
 import surfaces    # noqa: E402
+from model_files import pack, write_json    # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 WORLD = ROOT / 'assets/source/world'
@@ -22,7 +22,7 @@ MATERIAL = 'material.world.settlement'
 
 
 def pin_bounds(mesh, lo, hi):
-    """The renderer scales a model by its bounds. Two specks give the coarse form the bounds of the fine one."""
+    """The renderer scales a model by its bounds. Two specks give every form the same bounds."""
     for corner, step in ((lo, .01), (hi, -.01)):
         a, b, c = np.array(corner), np.array(corner), np.array(corner)
         b[0] += step
@@ -31,44 +31,25 @@ def pin_bounds(mesh, lo, hi):
         mesh.polygon((a, c, b) if step > 0 else (a, c, b), ((u, v), (u, v + .001), (u + .001, v)))
 
 
-def pack(mesh, path):
-    """Binary glTF with one material slot."""
-    positions, normals = np.asarray(mesh.positions, '<f4'), np.asarray(mesh.normals, '<f4')
-    uvs, indices = np.asarray(mesh.uvs, '<f4'), np.asarray(mesh.indices, '<u4')
-    # Equal corners share one vertex.
-    rows = np.round(np.hstack((positions, normals, uvs)), 5)
-    _, first, inverse = np.unique(rows, axis=0, return_index=True, return_inverse=True)
-    order = np.argsort(first)
-    rank = np.empty_like(order)
-    rank[order] = np.arange(len(order))
-    first, indices = first[order], rank[inverse.reshape(-1)[indices]].astype('<u4')
-    triangles = indices.reshape(-1, 3)
-    corners = positions[first][triangles]
-    area = np.linalg.norm(np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]), axis=1)
-    indices = triangles[area > 1e-7].reshape(-1)
-    arrays = (positions[first], normals[first], uvs[first], indices)
-    blob, views, accessors = b'', [], []
-    for array, kind, component in zip(arrays, ('VEC3', 'VEC3', 'VEC2', 'SCALAR'), (5126, 5126, 5126, 5125)):
-        data = array.tobytes()
-        views.append(dict(buffer=0, byteOffset=len(blob), byteLength=len(data), target=34963 if kind == 'SCALAR' else 34962))
-        accessor = dict(bufferView=len(views) - 1, componentType=component, count=len(array), type=kind)
-        if len(accessors) == 0:
-            accessor.update(min=array.min(0).tolist(), max=array.max(0).tolist())
-        accessors.append(accessor)
-        blob += data
-    document = dict(asset=dict(version='2.0', generator='ForgeLine settlement authoring'), scene=0,
-                    scenes=[dict(nodes=[0])], nodes=[dict(mesh=0)], buffers=[dict(byteLength=len(blob))],
-                    bufferViews=views, accessors=accessors,
-                    meshes=[dict(name=path.stem, primitives=[dict(attributes=dict(POSITION=0, NORMAL=1, TEXCOORD_0=2), indices=3, mode=4)])])
-    text = json.dumps(document, separators=(',', ':')).encode()
-    text += b' ' * (-len(text) % 4)
-    path.write_bytes(struct.pack('<4sII', b'glTF', 2, 28 + len(text) + len(blob)) +
-                     struct.pack('<I4s', len(text), b'JSON') + text + struct.pack('<I4s', len(blob), b'BIN\0') + blob)
-    return len(indices) // 3
+def resolve(kit, name):
+    """A variant names the recipe it changes."""
+    recipe = kit['models'][name]
+    return {**kit['models'][recipe['like']], **recipe} if 'like' in recipe else recipe
 
 
-def write_json(path, value):
-    path.write_text(json.dumps(value, indent=2) + '\n', encoding='utf-8', newline='\n')
+def sort_parts(mesh):
+    """Puts the triangles of every part next to each other and returns their ranges."""
+    parts = np.asarray(mesh.parts)
+    mesh.indices = np.asarray(mesh.indices).reshape(-1, 3)[np.argsort(parts, kind='stable')].reshape(-1).tolist()
+    mesh.parts = np.sort(parts).tolist()
+
+
+def ranges(mesh):
+    """First triangle and count of every part, as written to the file."""
+    corners = np.asarray(mesh.positions, '<f4')[np.asarray(mesh.indices).reshape(-1, 3)]
+    drawn = np.linalg.norm(np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]), axis=1) > 1e-7
+    counts = [int((drawn & (np.asarray(mesh.parts) == i)).sum()) for i in range(len(models.PARTS))]
+    return {name: [sum(counts[:i]), counts[i]] for i, name in enumerate(models.PARTS)}
 
 
 def write_textures():
@@ -95,29 +76,38 @@ def main():
     kit = json.loads((WORLD / 'authoring/settlement.kit.json').read_text(encoding='utf-8'))
     arguments.output.mkdir(parents=True, exist_ok=True)
     report = {}
-    for name, recipe in kit['models'].items():
-        fine, coarse = models.build(recipe, True), models.build(recipe, False)
-        corners = np.vstack((fine.positions, coarse.positions))
+    for name in kit['models']:
+        recipe = resolve(kit, name)
+        meshes = [models.build(recipe, detail) for detail in models.levels(recipe)]
+        # The reduced forms set the size, so the footprint and the height on the map never change with the detail.
+        corners = np.vstack([mesh.positions for mesh in meshes[-2:]])
         lo, hi = corners.min(0), corners.max(0)
-        pin_bounds(fine, lo, hi)
-        pin_bounds(coarse, lo, hi)
-        files = {}
-        for mesh, suffix in ((fine, ''), (coarse, '_lod1')):
+        near = np.asarray(meshes[0].positions)
+        if (near.min(0) < lo - .0005).any() or (near.max(0) > hi + .0005).any():
+            raise ValueError(f'The near form of {name} is larger than its reduced forms.')
+        triangles = []
+        for level, mesh in enumerate(meshes):
+            sort_parts(mesh)
+            pin_bounds(mesh, lo, hi)
+            suffix = f'_lod{level}' if level else ''
             path = arguments.output / f'{name}{suffix}.glb'
-            files[suffix] = pack(mesh, path)
+            triangles.append(pack(mesh, path))
             definition = dict(id=PREFIX + name + suffix, type='mesh', source=path.name, materialReferences=[MATERIAL])
-            if not suffix:
-                definition['lods'] = [dict(level=1, assetId=PREFIX + name + '_lod1', maxDistance=recipe.get('distance', 260))]
+            if not level:
+                distance = recipe.get('distance', 260)
+                definition['lods'] = [dict(level=i, assetId=f'{PREFIX}{name}_lod{i}', maxDistance=distance * (1 if i == 1 else 3))
+                                      for i in range(1, len(meshes))]
             write_json(arguments.output / f'{name}{suffix}.asset.json', definition)
         size = [round(float(v), 3) for v in hi - lo]
-        report[name] = dict(sizeMeters=size, centreMeters=[round(float(v), 3) for v in ((lo + hi) / 2)[[0, 2]]],
-                            triangles=files[''], coarseTriangles=files['_lod1'],
+        report[name] = dict(sizeMeters=size, centreMeters=[round(float(v), 3) for v in ((lo + hi) / 2)[[0, 2]]], triangles=triangles,
                             sha256=hashlib.sha256((arguments.output / f'{name}.glb').read_bytes()).hexdigest())
+        if len(meshes) > 2:
+            report[name]['parts'] = ranges(meshes[0])
     write_json(arguments.output / 'exports.json', report)
     if not arguments.models_only:
         write_textures()
     for name, entry in report.items():
-        print(f"{name:22} {entry['triangles']:5} {entry['coarseTriangles']:5}  {entry['sizeMeters']}")
+        print(f"{name:22} {entry['triangles']}  {entry['sizeMeters']}")
 
 
 if __name__ == '__main__':

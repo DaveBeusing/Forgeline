@@ -1,0 +1,15 @@
+{
+  "id": "mesh.world.settlement.yard_bench",
+  "type": "mesh",
+  "source": "yard_bench.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.yard_bench_lod1",
+      "maxDistance": 160
+    }
+  ]
+}

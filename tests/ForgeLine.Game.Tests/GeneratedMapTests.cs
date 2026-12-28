@@ -39,6 +39,16 @@ public sealed class GeneratedMapTests
     }
 
     [Fact]
+    public void WoodsChangeOnlyTheDecoration()
+    {
+        var woods = GeneratedMapCompiler.Compile(new() { ScatterProfileId = "scatter.temperate.v2" }, Assets, TestContext.Current.CancellationToken);
+        Assert.Equal(Map.Manifest.GameplaySha256, woods.Manifest.GameplaySha256);
+        Assert.Equal(Map.Manifest.Terrain, woods.Manifest.Terrain);
+        Assert.NotEqual(Map.Manifest.DecorationSha256, woods.Manifest.DecorationSha256);
+        Assert.Equal((0, 0), (woods.Audit.ErrorCount, woods.Audit.WarningCount));
+    }
+
+    [Fact]
     public void SeedAndTerrainChangesChangeGameplayIdentity()
     {
         var original = new GeneratedMapRecipe();

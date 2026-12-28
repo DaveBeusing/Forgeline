@@ -8,5 +8,5 @@
   "textureMaxDimension": 1024,
   "textureUsage": "baseColor",
   "type": "texture",
-  "source": "blender/cracked_earth/cracked_earth_production_base.png"
+  "source": "ground/cracked_earth_base.png"
 }

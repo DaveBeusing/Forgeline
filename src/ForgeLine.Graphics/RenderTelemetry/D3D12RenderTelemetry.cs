@@ -68,7 +68,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsRenderTelemetry
             ThrowIfDisposed();
             long internalBytes = 0, internalCount = 0;
             Add(_renderTargets); AddOne(_depthTarget); AddOne(_sceneTarget); AddOne(_overlayDepthTarget);
-            AddOne(_shadowTarget); Add(_shadowConstants);
+            AddOne(_shadowTarget); AddOne(_keptShadowMap); Add(_shadowConstants);
             AddOne(_timestampReadback); AddOne(_shadowReadback); AddOne(_particleReadback); AddOne(_passReadback);
             ulong pending = 0, completed = GetCompletedFence();
             foreach (UploadBatch? batch in _uploadBatches)

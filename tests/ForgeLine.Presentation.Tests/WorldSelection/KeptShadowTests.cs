@@ -15,6 +15,26 @@ public sealed class KeptShadowTests
     private const int Width = 480, Height = 270;
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ANativeMapRecreatedForTheSameQualityRenewsEveryKeptView(bool card)
+    {
+        using Stage kept = new(card, false), fresh = new(card, false) { Keeps = { Enabled = false } };
+        var battle = new SelectionBattle(1200, half: 170);
+        var camera = new RtsCamera(new() { InitialDistance = 90 });
+        for (int frame = 0; frame < 3; frame++) kept.Draw(camera, battle.World, 1);
+        Assert.True(kept.Keeps.Reuses > 0);
+        Assert.Equal(0u, kept.LastPlan.Renewed);
+        long before = kept.Keeps.Renewals;
+        kept.RecreateShadowMap();
+        AssertSame(fresh.Draw(camera, battle.World, 1), kept.Draw(camera, battle.World, 1), 0, "Recreated map");
+        Assert.Equal(6u, kept.LastPlan.Kept);
+        Assert.Equal(6u, kept.LastPlan.Renewed);
+        Assert.Equal(before + 2, kept.Keeps.Renewals);
+        Assert.True(kept.ShadowCasters > 0);
+    }
+
+    [Theory]
     [InlineData(true, true)]
     [InlineData(true, false)]
     [InlineData(false, false)]
@@ -123,6 +143,14 @@ public sealed class KeptShadowTests
         private readonly SimpleInstanceRenderer _objects;
         private readonly TerrainRenderer _terrain;
         internal KeptShadows Keeps { get; } = new();
+        internal KeptShadowPlan LastPlan { get; private set; }
+        internal int ShadowCasters => _graphics.Diagnostics.DirectionalShadows!.Value.SubmittedCasters;
+
+        internal void RecreateShadowMap()
+        {
+            _graphics.ConfigureDirectionalShadows(default);
+            _graphics.ConfigureDirectionalShadows(new(DirectionalShadowQuality.Medium));
+        }
 
         internal Stage(bool card, bool assets, TerrainWorld? land = null)
         {
@@ -139,13 +167,17 @@ public sealed class KeptShadowTests
 
         internal byte[] Draw(RtsCamera camera, RenderWorld world, float alpha)
         {
+            ulong submitted = _graphics.Diagnostics.Surface.SubmittedFrameCount;
+            bool recorded = false;
             GraphicsShadowCascades shadows = DirectionalShadowProjection.Create(camera, Width, Height, SceneLightingSettings.Default, _graphics.DirectionalShadows, steady: true);
             _terrain.Prepare(camera, Width, Height, shadows);
             _objects.Prepare(camera, world, new(Width, Height, alpha, shadows, 100_000, 1) { KeepsShadows = Keeps.Enabled });
             byte[] result = _graphics.CaptureFrame(GraphicsColor.ForgeLineClear, context =>
             {
+                recorded = true;
                 context.BeginDirectionalShadowPass(shadows);
                 KeptShadowPlan plan = Keeps.Plan(context, shadows, camera, _terrain, _objects);
+                LastPlan = plan;
                 int limit = _graphics.DirectionalShadows.MaximumCasters * GraphicsDirectionalShadowSettings.KeptShare, draws = _graphics.DirectionalShadows.MaximumDraws;
                 for (int i = 0; i < shadows.Count; i++)
                     if (plan.Renews(i)) { context.RenewKeptShadow(i); Record(i, ShadowPart.Still); }
@@ -168,6 +200,10 @@ public sealed class KeptShadowTests
             });
             _objects.Submit(); _objects.Retire();
             _graphics.WaitForIdle();
+            Assert.True(recorded, "The native shadow recording callback must execute.");
+            Assert.Equal(submitted + 1, _graphics.Diagnostics.Surface.SubmittedFrameCount);
+            Assert.False(_graphics.Diagnostics.Surface.IsOccluded);
+            Assert.Equal(Width * Height * 4, result.Length);
             return result;
         }
 
@@ -177,8 +213,12 @@ public sealed class KeptShadowTests
             CardSelector selector = _objects.Selector!;
             int bytes = (int)selector.Arguments.Description.SizeInBytes, casters = 0;
             using IGraphicsBuffer copy = _graphics.CreateBuffer(new((ulong)bytes, GraphicsBufferMemory.Readback));
-            _graphics.RenderFrame(GraphicsColor.ForgeLineClear, context => context.CopyBuffer(selector.Arguments, copy, bytes));
+            bool copied = false;
+            ulong submitted = _graphics.Diagnostics.Surface.SubmittedFrameCount;
+            _graphics.RenderFrame(GraphicsColor.ForgeLineClear, context => { context.CopyBuffer(selector.Arguments, copy, bytes); copied = true; });
             _graphics.WaitForIdle();
+            Assert.True(copied, "Actual GPU caster arguments must be copied.");
+            Assert.Equal(submitted + 1, _graphics.Diagnostics.Surface.SubmittedFrameCount);
             var arguments = new GraphicsDrawIndexedArguments[bytes / GraphicsDrawIndexedArguments.SizeInBytes];
             copy.GetData<GraphicsDrawIndexedArguments>(arguments);
             for (int group = 0; group < _objects.CardGroupCount; group++) casters += (int)arguments[selector.ArgumentOffset(list, group) / GraphicsDrawIndexedArguments.SizeInBytes].InstanceCount;

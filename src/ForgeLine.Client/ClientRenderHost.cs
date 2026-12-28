@@ -98,6 +98,7 @@ internal readonly record struct ClientVisualQualificationSnapshot(
 
     public int HighlightDrawCalls { get; init; }
 
+
     /// <summary>Delayed graphics-card telemetry; current draw totals count every submitted API command.</summary>
     public int CompletedGraphicsCardDrawCalls { get; init; }
     public int CompletedGraphicsCardHighlightDrawCalls { get; init; }
@@ -464,8 +465,9 @@ internal sealed partial class ClientRenderHost : IDisposable
                 _initialTarget ??
                 throw new InvalidOperationException(
                     "Render target was not configured.");
+            // Inside of the blockers a river cuts into the drawn ground.
             TerrainWorld terrain =
-                _terrain ??
+                _terrainProfile?.Water?.Ground ?? _terrain ??
                 throw new InvalidOperationException(
                     "Render terrain was not configured.");
             PresentationSnapshotBuffer snapshots =
@@ -523,6 +525,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                 lighting: lighting, surfaceDetail: qualityProfile.TerrainDetail, textureDetail: qualityProfile.Textures,
                 residency: _referenceFixture is null ? qualityProfile.TerrainResidency.ForGameplay(terrain.Chunks.Count) : qualityProfile.TerrainResidency,
                 environment: qualityProfile.Environment);
+            terrainRenderer.Haze = atmosphere.Color;
             using var frameWorkers = new WorkerTeam(SimpleInstanceRenderer.HelpersFor(Environment.ProcessorCount), "ForgeLine Frame");
             using var instanceRenderer = new SimpleInstanceRenderer(graphics, _runtimeAssets, lighting,
                 lodDiameterScale: qualityProfile.LodDiameterScale, textureDetail: qualityProfile.Textures, vegetationMotion: qualityProfile.VegetationMotion,
@@ -534,6 +537,8 @@ internal sealed partial class ClientRenderHost : IDisposable
                 qualityProfile.GroundCover, qualityProfile.Environment, qualityProfile.VegetationMotion) { Complete = _referenceFixture is not null };
             using var particleRenderer = new ParticleVfxRenderer(graphics, _runtimeAssets, qualityProfile.Particles, lighting,
                 terrain, terrainRenderer.PresentationProfile);
+            using var waterRenderer = new WaterRenderer(graphics, _terrainProfile?.Water, lighting, qualityProfile.TerrainDetail, qualityProfile.VegetationMotion,
+                _terrainProfile?.Surroundings);
             var localLights = new LocalLightRenderer(graphics, lighting);
             long lastParticleFrame = Stopwatch.GetTimestamp();
             var dockFeedback = new UiInteractionFeedback();
@@ -581,7 +586,7 @@ internal sealed partial class ClientRenderHost : IDisposable
             using var gameplayHudRenderer =
                 new GameplayHudRenderer(
                     graphics,
-                    _runtimeAssets);
+                    _runtimeAssets) { River = _terrainProfile?.Water?.Reaches ?? [] };
             using var developmentOverlayRenderer =
                 new DevelopmentOverlayRenderer(
                     graphics);
@@ -604,6 +609,8 @@ internal sealed partial class ClientRenderHost : IDisposable
             var debugDraw =
                 new DebugDraw();
             var dockingZoneDraw = new DebugDraw { Enabled = true };
+            MapBorderLine? borderLine = _terrainProfile?.Surroundings is { } surroundings ? new(surroundings) : null;
+            TimeSpan borderLineAt = default;
             var selectedOrderDraw = new DebugDraw { Enabled = true };
             var frameTimingTracker =
                 new FrameTimingTracker();
@@ -687,7 +694,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                     if (Volatile.Read(ref _fixtureCaptureRequested) != 0 && fixtureRecord is not null && fixturePrepareReadback is not null)
                     {
                         graphics.WaitForIdle(); liveTelemetry?.DrainGpu();
-                        CaptureFixtureReadback(graphics, fixtureRecord, fixturePrepareReadback, instanceRenderer, renderCamera.CaptureState);
+                        CaptureFixtureReadback(graphics, fixtureRecord, fixturePrepareReadback, instanceRenderer, renderCamera.CaptureState, terrainRenderer.Background);
                         continue;
                     }
                     if (!_fixtureSequence!.TryRead(out fixtureOrdinal)) continue;
@@ -843,6 +850,9 @@ internal sealed partial class ClientRenderHost : IDisposable
                         current.InformationLayer.SelectedEntities,
                         snapshot.Hover?.Entity ?? default,
                         current.ActionPanel.Mode == PlayerActionPanelMode.Logistics);
+                if (current.PreAlphaUx.Mode == PreAlphaUxMode.None && current.Frontend is null)
+                    borderLine?.Draw(dockingZoneDraw, renderCamera, current.InformationLayer.MovementFeedback, uiNow - borderLineAt);
+                borderLineAt = uiNow;
 
                 terrainRenderer.DebugChunksEnabled =
                     current.DebugOverlay.IsEnabled(
@@ -940,7 +950,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                     {
                         var worldPasses = new ClientWorldPassRecorder(terrainRenderer, instanceRenderer, particleRenderer, localLights,
                             renderWorld, renderCamera, renderAlpha,
-                            _referenceFixture?.VisualSeconds ?? (double)(renderStartedAt - visualMotionStartedAt) / Stopwatch.Frequency, coverRenderer, keptShadows);
+                            _referenceFixture?.VisualSeconds ?? (double)(renderStartedAt - visualMotionStartedAt) / Stopwatch.Frequency, coverRenderer, waterRenderer, keptShadows);
                         ClientWorldPassSequence.Record(context,
                             atmosphere.Enabled ? SceneAtmosphereSettings.CreateView(renderCamera, context.Width, context.Height) : null,
                             preparedShadow, shadowSettings, ref worldPasses,
@@ -1044,7 +1054,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                     };
                 var fixtureBeforeSubmission = _referenceFixture is null ? null : (graphics as IGraphicsRenderTelemetry)?.LastSubmission;
                 long renderCallStartedAt = Stopwatch.GetTimestamp();
-                graphics.RenderFrame(GraphicsColor.ForgeLineClear, recordFrame);
+                graphics.RenderFrame(terrainRenderer.Background, recordFrame);
                 long renderCallEndedAt = Stopwatch.GetTimestamp();
                 if (_referenceFixture is not null)
                 {
@@ -1333,7 +1343,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                 terrain.DrawCalls +
                 instances.DrawCalls + instances.LateDrawCalls + instances.HighlightDrawCalls +
                 gameplay.DrawCalls +
-                debug.DrawCalls + particles.DrawCalls + (graphics.Frame?.CompositeDrawCalls ?? 0) + (graphics.DirectionalShadows?.DrawCalls ?? 0),
+                debug.DrawCalls + particles.DrawCalls + (graphics.Frame?.CompositeDrawCalls ?? 0) + (graphics.Frame?.BackgroundDrawCalls ?? 0) + (graphics.DirectionalShadows?.DrawCalls ?? 0),
                 instances.VisibleInstances,
                 totalInstances,
                 instances.HighLodInstances,

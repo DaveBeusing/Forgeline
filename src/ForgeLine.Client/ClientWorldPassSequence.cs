@@ -83,7 +83,7 @@ internal static class ClientWorldPassSequence
 
 internal readonly struct ClientWorldPassRecorder(TerrainRenderer terrain, SimpleInstanceRenderer instances,
     ParticleVfxRenderer particles, LocalLightRenderer lights, RenderWorld world, RtsCamera camera, float alpha, double visualSeconds,
-    GroundCoverRenderer? cover = null, KeptShadows? keptShadows = null) : IClientWorldPassRecorder
+    GroundCoverRenderer? cover = null, WaterRenderer? water = null, KeptShadows? keptShadows = null) : IClientWorldPassRecorder
 {
     public int TerrainShadow(IGraphicsCommandContext context, GraphicsDirectionalShadowFrame frame, int maximumDraws, bool kept) =>
         terrain.RenderShadow(context, frame, maximumDraws, kept);
@@ -118,5 +118,11 @@ internal readonly struct ClientWorldPassRecorder(TerrainRenderer terrain, Simple
         else instances.SkipMotion();
     }
 
-    public void Particles(IGraphicsCommandContext context) => particles.Render(context, camera);
+    public void Particles(IGraphicsCommandContext context)
+    {
+        // Water lies below every cloud and reads the same scene depth, so both share one submission.
+        bool open = water?.Render(context, camera, world, visualSeconds) ?? false;
+        particles.Render(context, camera, open);
+        if (open) context.EndParticlePass();
+    }
 }

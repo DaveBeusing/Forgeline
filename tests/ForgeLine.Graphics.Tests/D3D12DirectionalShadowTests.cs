@@ -7,6 +7,64 @@ namespace ForgeLine.Graphics.Tests;
 
 public sealed class D3D12DirectionalShadowTests
 {
+    [Theory]
+    [InlineData(DirectionalShadowQuality.Medium)]
+    [InlineData(DirectionalShadowQuality.High)]
+    public void KeptMapIsLazyAndItsLogicalBytesRetireWithItsGeneration(DirectionalShadowQuality quality)
+    {
+        using var platform = new WindowsPlatform();
+        using IWindow window = platform.CreateWindow(new("FORGELINE Kept Shadow Accounting", 320, 240));
+        using var graphics = (D3D12GraphicsDevice)GraphicsDeviceFactory.CreateForWindow(window, new()
+            { ForceSoftwareAdapter = true, EnableVSync = false, EnableDebugLayer = false });
+        long baselineBytes = graphics.ResourceMemory.LiveResourceBytes, baselineCount = graphics.ResourceMemory.LiveResourceCount;
+        var settings = new GraphicsDirectionalShadowSettings(quality);
+        graphics.ConfigureDirectionalShadows(settings);
+        long beforeBytes = graphics.ResourceMemory.LiveResourceBytes, beforeCount = graphics.ResourceMemory.LiveResourceCount;
+        var view = new GraphicsDirectionalShadowFrame(Matrix4x4.Identity, Vector3.Zero, 1, 1);
+        var views = new GraphicsShadowCascades(Enumerable.Repeat(view, settings.CascadeCount).ToArray());
+        int generation = 0;
+        Frame(context => generation = context.KeptShadowGeneration);
+        Assert.Equal(beforeBytes, graphics.ResourceMemory.LiveResourceBytes);
+        Frame(context => { context.RenewKeptShadow(1); context.UseKeptShadows(2); });
+        Assert.Equal(beforeBytes + settings.PayloadBytes, graphics.ResourceMemory.LiveResourceBytes);
+        Assert.Equal(beforeCount + 1, graphics.ResourceMemory.LiveResourceCount);
+        int allocatedGeneration = ((D3D12GraphicsDevice)graphics).KeptShadowGeneration;
+        Assert.Equal(generation + 1, allocatedGeneration);
+        Frame(context => context.UseKeptShadows(2));
+        Assert.Equal(beforeBytes + settings.PayloadBytes, graphics.ResourceMemory.LiveResourceBytes);
+        graphics.ConfigureDirectionalShadows(default);
+        Assert.Equal(baselineBytes, graphics.ResourceMemory.LiveResourceBytes);
+        Assert.Equal(baselineCount, graphics.ResourceMemory.LiveResourceCount);
+        Assert.Equal(allocatedGeneration + 1, ((D3D12GraphicsDevice)graphics).KeptShadowGeneration);
+        graphics.ConfigureDirectionalShadows(settings);
+        Frame(context =>
+        {
+            Assert.Equal(allocatedGeneration + 1, context.KeptShadowGeneration);
+            context.RenewKeptShadow(1); context.UseKeptShadows(2);
+            Assert.Equal(allocatedGeneration + 1, context.KeptShadowGeneration);
+        });
+        Assert.Equal(beforeBytes + settings.PayloadBytes, graphics.ResourceMemory.LiveResourceBytes);
+        Assert.Equal(0, graphics.Diagnostics.Health.SubmissionFaultCount);
+
+        void Frame(Action<IGraphicsCommandContext> action)
+        {
+            bool recorded = false;
+            ulong submitted = graphics.Diagnostics.Surface.SubmittedFrameCount;
+            graphics.RenderFrame(GraphicsColor.ForgeLineClear, context =>
+            {
+                recorded = true;
+                context.BeginDirectionalShadowPass(views);
+                action(context);
+                context.EndDirectionalShadowPass();
+                context.BeginPass(GraphicsFramePass.Overlay);
+            });
+            graphics.WaitForIdle();
+            Assert.True(recorded);
+            Assert.Equal(submitted + 1, graphics.Diagnostics.Surface.SubmittedFrameCount);
+            Assert.False(graphics.Diagnostics.Surface.IsOccluded);
+        }
+    }
+
     [Fact]
     public void DepthTargetsReuseDescriptorsAndRejectRecordingConfigurationChanges()
     {

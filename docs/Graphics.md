@@ -237,9 +237,52 @@ t5-t8    layer Normal
 t9-t12   layer ORM
 ```
 
-Terrain material coordinates come from world X/Z rather than chunk-local repeating coordinates, so neighboring chunks sample the same material field at their shared edge. With surface detail enabled, three steps hide the repeating texture grid without another texture sample: smooth world-space noise bends the coordinates by up to about 50 m; textures that shrink to a few dozen pixels use smoother mips; and large dry and lush areas vary the color of natural ground, less on paved ground. The same noise frays soft material transitions, so pads and roads have worn edges. The noise uses integer world cells and is identical on both sides of a chunk border. Low quality has surface detail disabled and keeps the plain grid. Each material applies its explicit tile scale. The control map remains chunk-local and clamp-sampled.
+Terrain material coordinates come from world X/Z rather than chunk-local repeating coordinates, so neighboring chunks sample the same material field at their shared edge. With surface detail enabled, three steps hide the repeating texture grid without another texture sample: smooth world-space noise bends the coordinates by up to about 50 m; textures that shrink to a few dozen pixels use smoother mips; and large dry and lush areas vary the color of natural ground, less on paved ground. The same noise frays soft material transitions, so pads and roads have worn edges. The noise uses integer world cells and is identical on both sides of a chunk border. Low quality has surface detail disabled and keeps the plain grid, soft borders and even fields. Each material applies its explicit tile scale. The control map remains chunk-local and clamp-sampled.
 
-The shared `s0` world-material sampler provides anisotropic filtering and trilinear mip transitions for tiled material textures. `s1` provides linear clamp filtering for the control map. Normal maps are decoded and renormalized after weighted blending; ORM is blended linearly. Vertex color is a low-frequency macro modifier only and is no longer the primary terrain albedo.
+The shared `s0` world-material sampler provides anisotropic filtering and trilinear mip transitions for tiled material textures. `s1` provides linear clamp filtering for the control map. Normal maps are decoded and renormalized after weighted blending; ORM is blended linearly. The blue ORM channel holds the height of the material; ground is never metal.
+
+With surface detail enabled the ground also gets these, without another texture sample:
+
+- **Borders by height:** where materials meet, the higher one wins. Stones stick out of soil and grass closes over flat ground. From about 0.12 m per pixel this fades into the plain weights.
+- **Steep slopes:** every material is projected from the side, not only rock.
+- **Fields:** furrows, passes and wheel tracks follow the direction of the field, and harvested fields show stubble. The outer 7 m are the headland, where machines turn, and have no rows. Narrow rows fade before they get smaller than two pixels; wider passes stay visible from high above.
+- **Water:** ground that lies lower than its surroundings within 56 m is darker and smoother. Grass thins out there and puddles fill the lowest places of open soil.
+
+Bare ground also marks starting bases and crossings on every map. [The village before and after, and a harvested field, all from 40 m](evidence/ground-materials/village-before-after-field.jpg), drawn by the software adapter.
+
+The four values of the vertex color carry what the shader needs: brightness, the direction across the rows with twice its angle, and wetness above zero or stubble below it. Twice the angle makes opposite directions equal and lets the rows of two fields cancel out where they meet at a right angle. A chunk with fields always uses its finest triangles, so that rows do not smear. The reasons are in [the decision record](adr/GroundMaterialsWithHeight.md).
+
+## Water
+
+Central Divide and Split Basin have a river in the blocked divide. `AuthoredWater` describes it as a line of points with width and depth, and `MapWater` works out the rest from the ground. The river is part of the visual map profile (`TerrainPresentationProfile.Water`). The data of the maps and their gameplay identity do not know it.
+
+- **Ground:** inside the blockers the drawn ground is cut down to a gorge. In crossings it stays as it is, and the water is a layer of up to 0.6 m that vehicles drive through. Where players can build inside a blocker, the river runs underground. `MapWater.Ground` is the ground to draw; picking, sight and movement keep using the ground of the simulation.
+- **Check:** `MapWater.Validate` rejects water outside of blockers and crossings, deep water in a crossing, and blockers without water.
+- **Drawing:** `WaterRenderer` draws one mesh after everything solid, in the same submission as the particles. It reads the scene depth: thin water is clear, deep water is dark green, and the shore is where the depth reaches zero. The waves are computed and need no texture. They follow the flow in two pictures that take turns. The time counts as terrain.
+- **Sun:** the sun does not move during a match, so each point of the mesh stores how much sunlight reaches it past the walls of the gorge.
+- **Foam:** in rapids, beside the deck of a bridge, where a road runs through a ford, and along the shore.
+- **Traces:** vehicles leave rings behind them, and impacts throw up spray instead of soil. Craters do not stay in water.
+- **Maps:** the minimap shows the visible parts of the river, also under the fog, because every player knows the terrain.
+- **Bridges:** crossings are drawn even when no unit sees them, in the state in which the player saw them last.
+- **Cost:** the setting **Surface detail** controls it. Low draws half of the waves and only one of the two pictures.
+
+[Bridge and ford before and after](evidence/water/bridge-and-ford-before-after.jpg), drawn by the software adapter. A device without readable depth shows the gorge with wet ground but no water. The reasons are in [the decision record](adr/RiversInTheBlockedDivide.md).
+
+## Landscape beyond the border
+
+A map does not end in darkness. `LandscapeBelt` continues it by at least 1,500 m on all sides. The client creates it once while a match loads, from the drawn ground of the map, so the same map always has the same surroundings. Authored and generated maps both have it.
+
+- **Ground:** the heights and materials of the border continue outward and turn into rolling hills. Fields and woods lie between them. The skirt at the border hides the finer steps of the map.
+- **River:** it leaves the map with its width and level and flows on through a valley.
+- **Woods:** `LandscapeWoods` plants trees in the two rings of chunks next to the map. The renderer keeps at most 256 chunks of plants, so a map with more than 144 chunks has one ring or none. Further out, darker ground stands for the woods.
+- **Haze:** from 450 m outside the border the land fades into the haze color of the [time of day](#match-daylight), and the same color fills the sky (`SceneBackground`). A material of its own (`LANDSCAPE`) does this, so the ground of the map does not pay for it.
+- **Border line:** `MapBorderLine` draws a thin line where the map ends. It appears when the camera looks at a place within 90 m of the border from less than 400 m away, and for three seconds when an order is given within 60 m of it.
+- **Limits:** the surroundings are only a picture. Movement, building, picking and sight end at the border, and the camera has the same limits as before.
+- **Cost:** 33 x 33 points per 512 m, without further levels of detail. **Surface detail** and **Vegetation** in the graphics settings control it, like the ground and the trees of the map.
+
+[Border before and after](evidence/landscape/border-before-after.jpg), drawn by the software adapter. The reasons are in [the decision record](adr/LandscapeBeyondTheBorder.md).
+
+## Terrain texture budget
 
 The shader sample/binding budget is deliberately bounded at thirteen textures per draw, with a maximum of four active material layers. Material GPU textures are cached and reused, and each terrain chunk owns one persistent control texture. No descriptors are allocated during ordinary per-frame terrain submission.
 
@@ -348,7 +391,7 @@ A match has one of four presets: clear day, overcast, dusk or night. The player 
 
 [Four presets at three zoom levels](evidence/daylight/presets.jpg), rows from top: clear day, overcast, dusk, night, as they looked before the color mood. A reference capture request takes the preset in its `daylight` field; the capture key then ends with its name. Clear-day keys are unchanged.
 
-Two groups of reference scenes check light and ground. `UnitContrast` puts the same five units of both sides on grass, dirt, rock and concrete, without selection rings, and measures how far they stand out. `MapCentralDivide`, `MapSplitBasin` and `MapGenerated` load a whole map the way a match does, with its ground detail, roads and terrain materials, and look at the first player's base. `BattleVillage`, `BattleOpenField` and `BattleStress` show crowded battles; see [Visual budgets and reference battles](VisualBudgets.md).
+Two groups of reference scenes check light and ground. `UnitContrast` puts the same five units of both sides on grass, dirt, rock and concrete, without selection rings, and measures how far they stand out. `MapCentralDivide`, `MapSplitBasin` and `MapGenerated` load a whole map the way a match does, with its ground detail, roads and terrain materials, and look at the first player's base. `MapForest` looks at the edge of a wood on a generated map and `MapFields` at a harvested field. `BattleVillage`, `BattleOpenField` and `BattleStress` show crowded battles; see [Visual budgets and reference battles](VisualBudgets.md).
 
 The terrain shader already uses thirteen SRV descriptor tables. D3D12 root signatures are limited to 64 DWORDs, so terrain per-layer Base Color factors are packed as RGB10 values and roughness/metallic factors as paired UNorm16 values before scene-lighting constants are appended. The resulting terrain root-signature cost remains within the existing hardware limit without adding descriptors or draw calls.
 
@@ -422,6 +465,8 @@ See [Client Execution Ownership](adr/ClientExecutionOwnership.md).
 Graphics pipelines expose opt-in non-premultiplied alpha blending; opaque rendering remains the default. The RTS information overlay opts in for marquee fill and outlines. The player world overlay reuses the bounded debug geometry source with optional screen-space line expansion, soft alpha edges and one triangle batch. The render owner applies the active DPI/UI scale. Developer line rendering retains its existing path. See [Selection and Command Interaction](SelectionAndCommandInteraction.md) for marker semantics and budgets.
 
 ## Explicit passes and optional linear scene output
+
+The scene target accepts changing background colors and scene-light/output-space alpha tags each frame. Its fixed optimized clear still initializes the complete scene target after shared-memory activation. A differing background then fills that target with one depth-disabled fullscreen triangle before world rendering, preserving the original FP16 RGBA values. Targets are retained when the background changes. Frame diagnostics count this real draw as `BackgroundDrawCalls` (zero for the fixed clear, one otherwise); qualification includes it in the total and caps it at one, keeping other component ceilings unchanged. The extra draw's physical-GPU cost has not been measured.
 
 `IGraphicsCommandContext.BeginPass` marks World and Overlay in their original submission order. Graphics performs optional composition at the boundary; World submission after Overlay is rejected. The render host places terrain/objects in World and all debug lines, interaction geometry, HUD, development metrics and frontend surfaces in Overlay. Loading and splash paths enter Overlay directly.
 
@@ -559,6 +604,21 @@ Dense grass and crops stand around the camera. The setting **Grass and crops** o
 - The cover is timed as the pass `Vegetation`, together with trees and bushes. A capture manifest lists cells, patches and triangles in `groundCover`.
 
 The reasons are in [the decision record](adr/GroundCoverAroundTheCamera.md).
+
+## Forests
+
+Trees, bushes, dead trunks and stumps come from one kit of 26 models with leaves cut out of a shared picture.
+
+- **Plants:** oak, beech, birch, poplar, spruce and pine in three shapes each, hazel, hawthorn, elder and juniper, two dead trunks and two stumps. `ForestCatalog` holds their names and sizes. `build/Author-Forest.py` creates them, see [Asset pipeline](AssetPipeline.md#forest-kit).
+- **Leaves:** crowns are clusters of small planes with leaves. The pixel shader cuts them out and smooths the edge with the samples of multisampling. The normals follow the crown and not the single plane, so a crown is shaded as one round shape. Light from behind shines through the leaves (`LeafLight` in `PbrLighting.hlsli`).
+- **Distance:** a tree has four levels, from 1,500 to 4,000 triangles nearby down to a flat picture of eight triangles far away. The size on the screen chooses the level (`SelectForestLevel`). Around each threshold both levels are drawn, each with its share of the pixels, so nothing jumps.
+- **Shadows:** shadows are cut out like the leaves and use the third level or a coarser one.
+- **Wind:** the whole plant bends in the wave of the wind, as before.
+- **Places:** new skirmish maps use the profile `scatter.temperate.v2` with woods, clearings and rows of trees, see [Deterministic environment scatter](EnvironmentScatter.md#version-2-woods). Older maps and saves keep every place. `ForestPalette` only shows a new plant of the same height there.
+- Plants stay a picture. They do not block movement or sight, as before.
+- **Less work for the graphics card:** the setting **Object detail** chooses how early a tree changes to a coarser level. The preset `Low` changes earliest.
+
+The reasons are in [the decision record](adr/ForestKitAndWoods.md).
 
 ## Direction of scene depth
 
