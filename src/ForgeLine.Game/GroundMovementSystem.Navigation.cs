@@ -14,7 +14,7 @@ public sealed partial class GroundMovementSystem
     internal bool NavigationConnected => _navigationControl is not null;
     internal void ConnectNavigation(HierarchicalNavigationSystem navigation, TerrainWorld terrain,
         IReadOnlyList<AxisAlignedBounds> authoredObstacles) =>
-        _navigationControl = new(navigation, terrain, _options, authoredObstacles);
+        _navigationControl = new(navigation, terrain, _options, authoredObstacles, SettlementBuildings);
     internal LogisticsNavigationCheckpoint CaptureNavigationState() =>
         _navigationControl?.CaptureState() ?? throw new InvalidOperationException("Navigation motion is not connected.");
 

@@ -19,6 +19,7 @@ public sealed class UnitFactory
     private readonly InventoryStore _inventories;
     private readonly CargoTransportSystem _cargoTransport;
     private readonly ITerrainQuery? _terrain;
+    public SettlementBuildingState? SettlementBuildings { get; set; }
 
     public UnitFactory(
         EntityRegistry entities,
@@ -79,6 +80,13 @@ public sealed class UnitFactory
     {
         grounded = position;
         if (!IsFinite(position)) return false;
+        if (SettlementBuildings is { } civil)
+        {
+            Vector3 half = definition.VisualScale * .5f + new Vector3(.5f, 0, .5f);
+            foreach (var obstacle in civil.StaticNavigationObstacles)
+                if (position.X + half.X >= obstacle.Minimum.X && position.X - half.X <= obstacle.Maximum.X &&
+                    position.Z + half.Z >= obstacle.Minimum.Z && position.Z - half.Z <= obstacle.Maximum.Z) return false;
+        }
         if (_terrain is null) return true;
         if (!_terrain.TrySampleHeight(position.X, position.Z, out float height) || !float.IsFinite(height)) return false;
         grounded.Y = height + definition.Movement.HeightOffset;
