@@ -325,8 +325,9 @@ internal static class VisualReferenceCapture
                         panel=ObjectActionRingCapture.Present(snapshot,panel,world,camera,
                             GameplayHudLayout.Create(display.Width,display.Height,rasterDpi,uiScale),rasterDpi,uiScale);
                     particles.Prepare(world, camera, display.Width, display.Height, 0);
-                    particles.Prepare(world, camera, display.Width, display.Height, .1);
-                    particles.Prepare(world, camera, display.Width, display.Height, .1);
+                    double particlePrimingStep = ReferenceFixtureRecipe.ParticlePrimingStepSecondsFor(fixture.Kind);
+                    particles.Prepare(world, camera, display.Width, display.Height, particlePrimingStep);
+                    particles.Prepare(world, camera, display.Width, display.Height, particlePrimingStep);
                     var selected = panel.Ring.Group is not null ? snapshot.PlayerActions!.Tactical!.SelectedEntities.ToArray() : fixture.Snapshot.Instances.ToArray().Where(x => x.Selectable.IsSelectable).Take(3).Select(x => x.Entity).ToArray();
                     var indicators = sharedFixture?.Indicators ?? new DebugDraw { Enabled = true };
                     if (sharedFixture is null) foreach (var instance in fixture.Snapshot.Instances.ToArray().Where(x => selected.Contains(x.Entity)))
@@ -847,7 +848,7 @@ internal static class VisualReferenceCapture
                     presentationAssemblySha256 = FileHash(typeof(GameplayHudRenderer).Assembly.Location),
                     startupMilliseconds, startupAllocatedBytes,
                     capturePath = "D3D12 swap-chain backbuffer readback before Present; full-resolution native output, independent of host-window clamp",
-                    method = "Immutable presentation states; completed extraction tick and frozen visual seconds recorded per case, VSync off, particle age.2s. CPU includes frame reuse/Present. Distinct completed GPU fences. Readbacks/PNG export excluded. No live gameplay or sustained-motion FPS claim.",
+                    method = "Immutable presentation states; completed extraction tick, frozen visual seconds and particle phase recorded per case recipe (canonical .2s; weapon gallery one tick). VSync off. CPU includes frame reuse/Present. Distinct completed GPU fences. Readbacks/PNG export excluded. No live gameplay or sustained-motion FPS claim.",
                     request.Warmups, request.Samples, request.ContinueAfterMismatch,
                     postWindowControl=postWindowControl?.Evidence(),ownerCycles=new {schemaVersion=1,available=false,reason="Native reference has no ClientRenderHost owner cycle or exact process-allocation collector"},
                     platformWorkload=request.OwnerObservationVersion==1 ? (object)platform.CaptureWorkloadTelemetry() : null,

@@ -102,7 +102,7 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
             DamagePayload resolvedDamage =
                 ResolveDamage(
                     context,
-                    request);
+                    request, out ArmorDamageResult? armorResult);
             // First rule: occupied authored ground cover reduces direct infantry damage only.
             // Artillery area damage, structures, vehicles and untyped developer damage are excluded.
             if (request.Source.IsValid && request.DeveloperCorrelation == Guid.Empty &&
@@ -129,6 +129,7 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
 
             if (appliedDamage <= 0.0)
             {
+                if (armorResult.HasValue) _runtime.RecordDamage(request, 0, armorResult);
                 continue;
             }
 
@@ -140,7 +141,7 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
                 request);
             _runtime.RecordDamage(
                 request,
-                appliedDamage);
+                appliedDamage, armorResult);
 
             if (updated.IsDepleted)
             {
@@ -154,8 +155,9 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
 
     private DamagePayload ResolveDamage(
         SimulationContext context,
-        in PendingCombatDamage request)
+        in PendingCombatDamage request, out ArmorDamageResult? armorResult)
     {
+        armorResult = null;
         if (!context.Entities.TryGetComponent(
                 request.Target,
                 out ArmorState armorState))
@@ -193,6 +195,7 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
                 effectiveness,
                 armor,
                 zone);
+        armorResult = result;
 
         _armoredHits++;
         _totalMitigatedDamage += result.MitigatedDamage;
@@ -216,8 +219,7 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
                     $"Unsupported armor zone '{zone}'.");
         }
 
-        return new DamagePayload(
-            result.AppliedDamage);
+        return result.AppliedDamage > 0 ? new DamagePayload(result.AppliedDamage) : default;
     }
 
     private WeaponEffectiveness ResolveEffectiveness(WeaponId weapon)

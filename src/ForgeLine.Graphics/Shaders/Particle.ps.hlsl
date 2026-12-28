@@ -146,6 +146,12 @@ float4 PSMain(Output input) : SV_Target0 {
     float fade = ShowsNothing(depth) ? 1 : saturate((sceneZ-particleZ) / .8);
     float coverage = pow(saturate(1-radius), input.Shape.z == 2 ? 1 : 2);
     float3 value = input.Color.rgb;
+    if (input.Shape.z == 14) {
+        float2 capsule = float2(input.Uv.x, max(abs(input.Uv.y) - .65, 0) * 2.85);
+        clip(1 - dot(capsule, capsule));
+        coverage = .95;
+        value *= .45 + .75 * sqrt(saturate(1 - input.Uv.x * input.Uv.x));
+    }
     if (input.Shape.z < 1.5 || input.Shape.z == 3 || input.Shape.z == 11 || input.Shape.z == 12) {
         // Ragged, slowly churning edges and a brighter crown give the puff volume.
         float2 place = input.Uv * 1.7 + input.Shape.w * float2(5.3, 2.9) - float2(0, input.DepthSettings.z * 1.2);

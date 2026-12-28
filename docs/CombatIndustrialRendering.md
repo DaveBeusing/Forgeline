@@ -4,7 +4,49 @@
 
 ## Runtime contract
 
-Completed combat events and copied gameplay state feed presentation only. Existing muzzle, impact, explosion, smoke, dust, supply/refuel/rearm and wreck mappings remain in place. Steam and welding remain typed presets. The catalog contains 40 concrete effect kinds sharing 37 effect meshes and eleven VFX material families. The appended projectile-smoke trail uses existing source assets and the bounded effect pool.
+Completed combat events and copied gameplay state feed presentation only. Existing explosion, smoke, dust, supply/refuel/rearm and wreck mappings remain in place. The catalog contains 49 concrete effect kinds sharing 37 existing effect meshes and eleven material families. Weapon effects add no source assets or compiled format changes. Effect ID 40 carries the bounded projectile-smoke trail from #546; weapon effects retain IDs 41–49.
+
+## Weapon readability
+
+Rifle, autocannon, tank cannon and artillery have separate flash colors, sizes, particle counts and short smoke puffs. Their effect lifetimes retain the existing four-tick pool bound: the 512-slot, 128-shots-per-tick sustained-load test must still accept every flash. Rifle tracers use 4.5 m streaks at 14 m spacing; autocannon tracers use thicker orange 3 m streaks at 8 m spacing. Each shot admits at most sixteen segments, through the existing endpoint and midpoint visibility checks. Tank and artillery fire also lift dust from the sampled ground under their vehicle.
+
+Eight surfaces select distinct earth, sand, snow, concrete, brick, wood, metal and water effects. Visible vehicle classes select metal before a generic material fallback. Terrain uses its material weights, optional authored `ImpactSurface`, and the actual river depth. Static settlements use the known model identity and its oriented footprint; an unknown model or material falls back to earth. An immutable per-session multilevel bucket index avoids a full-map scan for each impact, preserves smallest-footprint/first-object tie ordering, and allocates no managed memory during warmed queries. This is presentation metadata and never changes collision, damage or navigation.
+
+Damage resolution copies the existing `ArmorDamageResult` into the transient `DamageApplied` event. Presentation uses its completed damage fraction: at most 25% draws a long spark ricochet, above 25% draws a hot penetration core with short sparks and soot. No facing or damage calculation is repeated. A fully stopped hit can carry this result with zero event amount; positive damage alone still changes hit totals, damage totals and retaliation. Practice progress, damage alerts and developer acknowledgements retain their positive-amount condition. Combat event metadata is neither authoritative saved state nor a new persistence schema.
+
+Only a currently visible target at a currently visible impact can publish its armor result. A hidden shooter contributes no identity, direction, muzzle flash or casing through the new path. Spent casings use a small tumbling procedural cylinder with analytic gravity and a 75 m draw limit. They use the existing bounded effect pool and particle stream, allocate no new texture, and disappear with the effect lifetime. Particle quality, Low admission and mesh fallback remain the existing controls.
+
+Combat visibility, source and target poses, muzzle placement, surface class and audio authorization are copied in the event's completed tick. Background preparation retains these value-only facts beside the corresponding events when it merges skipped ticks. Later death, movement or discovery cannot erase a previously observed shot or disclose a shooter that was hidden when it fired. Capture and preparation use separate sight and socket caches; no full entity registry is retained per skipped tick. Pause, rewind and frame discard keep the event and fact lists aligned.
+
+### Qualification inputs
+
+Keep canonical `BattleOpenField` unchanged for before/after costs and screenshots. `WeaponEffectsGalleryV1` is an additional versioned functional fixture on the same visible OpenField layout. It adds four muzzle families attached to real visible fixture units, two segmented tracer families, near casings, separate ricochet/penetration examples and eight surface samples. Its extra twenty-two effects are explicitly a different input, not an identical performance comparison. Capture it at 120 m for source/result readability and 40 m for casings, alongside the canonical Low/Medium OpenField captures. Retain the actual captured source revisions. Named reference-machine timing remains open in #583 when that machine is unavailable.
+
+Gallery sources choose the nearest visible real actor of each family, with stable entity identity breaking ties. The native runner and actual owner preserve their authored one-tick (0.05 s) particle phase; canonical scenes retain their existing two 0.1 s priming steps. The gallery phase is part of the serialized recipe identity. Admission tests check every family's position and flash color at the actual 120 m camera, including Low quality. A capture frozen after the flash lifetime cannot establish muzzle readability.
+
+Focused checks are `ArmorResultEventTests`, `WeaponEffectReadabilityTests`, existing `VfxPresentationTests`, `ParticleEffectSubmissionTests`, and the native procedural-casing contract. Complete the canonical validation in `Development.md` and require the complete exact-head `build-test` before integration.
+
+For isolated CPU material-query qualification set `FORGELINE_WEAPON_IMPACT_MEASUREMENT_OUTPUT` and run `WeaponImpactQueryQualificationTests` on a clean rebuilt revision. It alternates indexed and reference queries over 128 impacts in a dense settled town, uses sixteen warmup batches and 128 measured batches, checks identical answers and zero warmed indexed allocations, and records the built version plus map fingerprint. It is a supplemental microbenchmark, not a live-match or named-reference result.
+
+### Weapon-effect qualification results
+
+The [portable records and reproducible extraction probe](qualification/weapon-effects/README.md) retain actual source identities: baseline `d5cd828c755c8bd1bb83f915b5703885d5112df9`, CPU/canonical rendering `8c6790b37652e56ce3bb30ac280d73c8dfe5b04f`, and corrected gallery `9e0885a73dddb12e66e10b1b846d67682dfdbede`. Later documentation commits do not rename those captures.
+
+The dense-settlement extraction probe runs the same 128 impact positions against exact baseline/current DLLs in before/after/after/before order. Every measured burst admits all 128 impacts at genuinely visible cells. Each run matches the authoritative control hash; all four runs share the input-position and final-state hashes. The controlled sensor and synthetic impacts make this a supplemental extraction workload, not a natural battle firing peak.
+
+| Completed-tick extraction | Baseline runs (ms) | Current runs (ms) |
+| --- | ---: | ---: |
+| Median | 0.19325 / 0.14575 | 0.38660 / 0.44065 |
+| p95 | 0.48830 / 0.28550 | 0.75430 / 0.54830 |
+| Maximum allocated bytes per measured tick | 74,304 / 74,304 | 74,352 / 74,352 |
+
+The additional surface/effect work has measurable CPU cost. Separately, the indexed/reference material microbenchmark over 6,009 authored settlement objects returns identical answers with zero warmed query allocations: p95 is 0.1907 ms indexed versus 7.8060 ms full scan per 128 queries. That comparison measures the lookup implementation, not a game-version speedup.
+
+Canonical OpenField native captures use 1,920 × 1,080, Low/Medium, 120 m, 64 warmups and 512 measured frames in the same ABBA order. Particle-pass p95 is 0.028448 / 0.028800 ms before and 0.028832 / 0.028544 ms after on Low; Medium is 0.042656 / 0.042816 ms before and 0.042944 / 0.042944 ms after. These local static observations do not qualify a natural firing peak or the reference-machine performance gate. Canonical [Low](evidence/weapon-effects/open-field-low-120m-8c6790b3.png) and [Medium](evidence/weapon-effects/open-field-medium-120m-8c6790b3.png) pixels match the baseline exactly; scene/recipe fingerprints differ, so complete payload equality is not claimed.
+
+The corrected gallery supplies separate [120 m](evidence/weapon-effects/gallery-medium-120m-9e0885a7.png) and [40 m](evidence/weapon-effects/gallery-medium-40m-9e0885a7.png) functional views. All twelve canonical and eight corrected-gallery native/WARP cases pass structural checks and two exact repeated readbacks. WARP requested Medium resolves to Low and therefore checks capability fallback rather than native Medium parity. The earlier eight gallery cases are retained in the portable record but rejected as muzzle evidence: their canonical 0.2 s priming had already expired the flashes. Corrected admission tests count each family's flash at its own position in the actual 120 m view, separately from existing projectile particles.
+
+**Decisions to review:** accept the measured extraction overhead; inspect source/result readability and near casings in the separate gallery; qualify natural overlapping firing peaks and named reference-machine cost through #583. Structural checks, exact repeatability and admission tests do not supply human art acceptance.
 
 Running ProductionFacility or UnitProductionFacility state must also resolve an Operational building. Smelters use slag_outlet, refineries process_tower, ammunition factories exhaust and vehicle factories motion_loading_door. Steam uses six smoke particles per descriptor, welding six sparks; existing validated lifetime/radius/speed bounds apply. Compiled sockets are transformed through copied scale/rotation; unavailable sockets use bounded height offsets. Stable full entity identity maintains emitter continuity. Idle, unpowered, hidden or removed factories stop publishing effects.
 

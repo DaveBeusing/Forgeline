@@ -21,4 +21,8 @@ public readonly record struct CombatEvent(
     EntityId Projectile,
     WeaponId Weapon,
     Vector3 Position,
-    double Amount);
+    double Amount)
+{
+    /// <summary>The completed authoritative armor calculation, including fully stopped shots. Transient only.</summary>
+    public ArmorDamageResult? ArmorResult { get; init; }
+}
