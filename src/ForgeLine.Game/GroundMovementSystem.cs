@@ -43,6 +43,7 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
     public GroundMovementDiagnosticsSnapshot LastDiagnostics { get; private set; }
 
     public bool DebugCaptureEnabled { get; set; }
+    public SettlementBuildingState? SettlementBuildings { get; set; }
 
     public GroundMovementDebugSnapshot CaptureDebugSnapshot()
     {
@@ -436,6 +437,8 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
         // braking distance; precision approach and turns stay slow.
         float maximumSpeed = order.TargetHeadingRadians.HasValue && distanceToTarget <= 1
             ? MathF.Min(2, movement.MaximumSpeed) : movement.MaximumSpeed;
+        if (SettlementBuildings is { } civil && entities.TryGetComponent(entity, out NavigationAgent navigationAgent))
+            maximumSpeed *= civil.MaximumSpeedScale(transform.Position, navigationAgent.MovementClass);
         if (entities.TryGetComponent(entity, out VehicleQueueMotion queueMotion) &&
             entities.TryGetComponent(entity, out VehicleQueueEntry queueEntry) && queueEntry.Generation == queueMotion.Generation &&
             queueEntry.Position > 1)

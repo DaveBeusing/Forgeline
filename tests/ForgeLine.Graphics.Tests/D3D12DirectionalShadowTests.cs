@@ -197,7 +197,7 @@ public sealed class D3D12DirectionalShadowTests
         graphics.ConfigureDirectionalShadows(new(DirectionalShadowQuality.Low));
         graphics.ConfigureLocalLights(new(1));
         var lights = new GraphicsLocalLightFrame();
-        lights.Begin(Vector2.Zero, 1);
+        lights.Begin(Matrix4x4.Identity);
         lights.Add(new(new(4, 0, 4), 2, Vector3.One));
         graphics.RenderFrame(GraphicsColor.ForgeLineClear, context =>
         {

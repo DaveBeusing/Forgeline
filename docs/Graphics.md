@@ -552,18 +552,22 @@ WARP regressions cover enabled/disabled pixels, hidden-caster invariance, identi
 
 ## Local lights
 
-Fires, shots, explosions, welding, running smelters and building lamps light the terrain and objects around them. The design is described in [Bounded local lights](adr/BoundedLocalLights.md).
+Fires, shots, explosions, welding, running smelters and building lamps light the terrain, objects, plants, water and smoke around them. The design is described in [Clustered local lights](adr/ClusteredLocalLights.md).
 
 | | Low | Medium | High | Ultra |
 | --- | ---: | ---: | ---: | ---: |
-| Lights at once | 0 | 48 | 96 | 128 |
+| Lights at once | 0 | 1,024 | 1,024 | 1,024 |
+| Of these with shadows | 0 | 4 | 8 | 8 |
 
 - Bursts fade within 0.1 to 1.7 seconds. The fire of a wreck burns down during its last 12 seconds.
 - Lamps stand before powered, finished buildings. They stay off on a clear or overcast day, are partly on at dusk and fully on at night.
+- Far lights that stand together are drawn as one light with the same brightness. At most 24 lights reach one place; the least important ones fade before they go.
+- Shadows of local lights appear at dusk and night. Vehicles, buildings and houses throw them, but hills, trees and infantry do not. Only lights that last at least a second get one.
+- `LocalLightRenderer.Diagnostics` reports candidates, drawn lights, grouped lights and shadows.
 - Fires flicker slightly. With reduced motion they burn steadily.
 - Local lights need directional shadows. `FORGELINE_LOCAL_LIGHTS=false` or `localLights` in the graphics settings file turns them off; the image then matches the one without the feature.
 
-[Comparison](evidence/local-lights/explosions.jpg): lights off, lights on, and lights on in a trial night. GPU time on the reference machine has not been measured.
+[Comparison](evidence/local-lights/explosions.jpg): lights off, lights on, and lights on in a trial night. GPU time on the reference machine has not been measured. [Night battle](evidence/local-lights/night-shadows.jpg): the ground grid without shadows above, clusters with shadows below, rendered in software with textures at a quarter of their size.
 
 ## Ambient occlusion
 

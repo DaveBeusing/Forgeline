@@ -27,7 +27,7 @@ public sealed class D3D12ParticleTests
 
         byte[] Capture(bool fire)
         {
-            lights.Begin(new(-16, -16), 1);
+            lights.Begin(Matrix4x4.Identity);
             if (fire) lights.Add(new(new(0, 0, .7f), 5, new(3, .5f, .1f)));
             GraphicsParticle[] data = [new(new(0, 0, .7f, .25f), new(0, 0, 0, 1), new(.2f, .2f, .2f, 1), new(.5f, 0, 0, 0))];
             return graphics.CaptureFrame(GraphicsColor.ForgeLineClear, context =>

@@ -60,12 +60,14 @@ To write the files again after an intended change, run the [map compiler](Develo
 
 ## Effect in a match
 
-- Buildings are static navigation obstacles. Vehicles and infantry drive and walk around them. Opposite fronts in a town are 34 m apart, so a 16 m navigation cell always stays free between them. A turned building is split into short boxes.
+- Intact, damaged and ruined buildings are navigation obstacles. Vehicles and infantry drive and walk around them. Opposite fronts in a town are 34 m apart, so a 16 m navigation cell always stays free between them. A turned building is split into short boxes.
 - With more than 256 obstacles, vehicle navigation looks only at those near moving units.
 - Nothing can be built inside a building.
 - Infantry inside a village, town, estate or factory takes 15 % less damage. Farms give no cover.
 - Fences, cars, lamps, crops and trees are scenery without collision.
-- Buildings do not block shots or sight, and they cannot be destroyed.
+- Heavy-weapon impacts damage nearby buildings; small arms do not. Each building keeps its existing object index in the settlement plan as its stable identity. Wood, brick, concrete and metal determine its initial strength. Only changed integer health is stored in a compact state table, without adding simulation entities.
+- Buildings progress through intact, damaged, ruined and rubble. Rubble opens the footprint to infantry and reduces vehicle speed to 55% for wheels and 70% for tracks. Buildings at least 18 m tall retain a smaller blocked core. Spawn search, placement and the current collision/navigation snapshots use the updated geometry. All civil collapses of one tick share a single topology publication; unchanged ticks do not rebuild it.
+- Buildings still do not block shots or sight. Visible damage and collapse animation are separate work; this simulation change does not replace the authored scenery models.
 
 ## Drawing
 
@@ -108,3 +110,20 @@ They are scenery without collision. Because the map does not contain them, all e
 ## Tests
 
 `SettledBattlefieldTests` compare the stored authored maps with the generator and with the maps without settlements. `TownDriveTests` send trucks and tanks through towns. `SettlementTests` cover repeated generation, free bases and roads, foundations, plants, saved packages, the identity of maps without settlements and building placement. `SettlementPresentationTests` and `SeededSkirmishTests` cover the overview, looks, yards, streets, ground limits and the menu.
+
+`SettlementBuildingDestructionTests` covers stable identities, unchanged original geometry, four damage stages, small-arms immunity, heavy impacts, reduced tall-building cores, spawn/placement release, opened vehicle collisions, 200 collapsed buildings with one topology publication, and real artillery-command reconstruction through saves and replays.
+
+For isolated CPU qualification, set `FORGELINE_SETTLEMENT_QUALIFICATION_OUTPUT` to a fresh JSON path and run `SettlementBuildingQualificationTests`. It uses seed 2026, the settled Central Divide Validation recipe with both normal computer opponents, 32 warmup ticks and 256 measured ticks after a synthetic 200-building collapse cohort. The first rebuild tick, p50/p95/p99, longest tick and allocations are retained, with a tick-p99 budget of 40 ms from [Visual budgets](VisualBudgets.md). This bounded synthetic cohort is separate from the unchanged natural terminal-match runs on both settled maps and from reference-machine acceptance in #583. Run it without another build, simulation, native renderer or qualification workload.
+
+### Damage qualification
+
+The following results use [source f9af91ca](https://github.com/DaveBeusing/Forgeline/commit/f9af91ca0911d88434949b1998411ea081e2b14b), built as `0.1.599-dev`. The isolated supplemental CPU cohort contains exactly 200 collapsed buildings, both normal computer opponents, 32 warmup ticks and 256 measured ticks. It publishes navigation once. Tick p95 is 0.8220 ms, p99 is 4.7768 ms, and the maximum is 4.9971 ms; the first rebuild tick takes 4.8553 ms. This local observation satisfies the 40 ms tick-p99 limit for that cohort. Named reference-machine confirmation remains open in [#583](https://github.com/DaveBeusing/Forgeline/issues/583).
+
+The separate natural terminal matches preserve the Validation profile, seed 2026, configured stocks, the 80,000-tick ceiling and `--require-terminal`. Both sides are computer-controlled. These runs establish natural completion, not isolated performance:
+
+| Registered map | Natural result | Winner | Completed tick |
+| --- | --- | ---: | ---: |
+| `central-divide.settled.v1` | Command core destroyed | 1 | 61,596 |
+| `split-basin.settled.v1` | Command core destroyed | 2 | 59,089 |
+
+The functional tests also inject a heavy-impact cohort inside one simulation tick, with and without a simultaneous player-command-core casualty. Both cases collapse 200 selected civil buildings with one topology publication and retain the same navigation world on subsequent idle ticks. Cargo vehicles and tanks drive through a freed footprint. Real artillery commands preserve the changed table through save reconstruction and replay. Schema-24 checksums were independently captured through the Headless host; projecting the pre-impact snapshots at ticks 0 and 20 back to schema 23 retains both historical golden checksums.

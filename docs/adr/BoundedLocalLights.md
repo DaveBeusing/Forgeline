@@ -1,5 +1,7 @@
 # Bounded local lights
 
+The grid and its limits are replaced by [Clustered local lights](ClusteredLocalLights.md). The rules for the sources of light still apply.
+
 ## Context
 
 Flashes and fires glowed but did not light the ground or the units around them. The renderer is a forward renderer with one directional light. It has no depth prepass and no compute pipeline.

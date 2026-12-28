@@ -48,6 +48,7 @@ public static class PipelineCatalog
     public static IReadOnlyList<GraphicsComputePipelineDescription> DescribeCompute()
     {
         var recorder = new GraphicsPipelineRecorder(new(false, 1, true), GraphicsAtmosphereSettings.Default, default, default);
+        LocalLightClusters.CreatePipeline(recorder).Dispose();
         new DepthPyramid(recorder).Dispose();
         WorldTableShaders.CreateChanges(recorder);
         WorldTableShaders.CreateInstances(recorder, keepsPlaces: false);

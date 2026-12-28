@@ -1,16 +1,21 @@
 using System.Runtime.InteropServices;
+using Vortice.Direct3D12;
 
 namespace ForgeLine.Graphics;
 
 internal sealed partial class D3D12GraphicsDevice
 {
-    // The light block follows the shadow frame in the same constant buffer view, so receivers need no further root binding.
+    // The view and the count follow the shadow frame in the same constants. Lights and lists have a buffer of their own.
     private const int LocalLightOffset = ShadowFrameWords * sizeof(float);
-    private const int LocalLightArenaBytes = (LocalLightOffset + GraphicsLocalLightFrame.ByteCount + 255) / 256 * 256;
-    private readonly byte[] _localLightBytes = new byte[GraphicsLocalLightFrame.ByteCount];
     private GraphicsLocalLightSettings _localLights;
-    private int _submittedLocalLights;
-    private int _localLightCount;
+    private IGraphicsComputePipeline? _localLightPipeline;
+    private D3D12GraphicsBuffer? _localLightLists;
+    // What the processor writes. A frame whose evidence is recorded cannot compute, so it needs room for the clusters too.
+    private D3D12GraphicsBuffer?[]? _localLightUploads, _localLightCompleteLists;
+    private D3D12GraphicsBuffer? _boundLocalLights;
+    private byte[] _localLightBytes = [];
+    private int _submittedLocalLights, _localLightCount;
+    private int _submittedLightShadows, _lightShadowCount;
 
     public bool SupportsLocalLights => SupportsDirectionalShadows;
 
@@ -28,37 +33,95 @@ internal sealed partial class D3D12GraphicsDevice
             throw new NotSupportedException("Local lights use the directional shadow receiver binding and need shadows enabled.");
         if (settings == _localLights) return;
         WaitForIdle();
+        _submittedLocalLights = _submittedLightShadows = 0;
+        if (!settings.Enabled) ReleaseLocalLights();
+        else if (_localLightLists is null)
+        {
+            try
+            {
+                _localLightPipeline = LocalLightClusters.CreatePipeline(this);
+                _localLightLists = (D3D12GraphicsBuffer)CreateBuffer(new(GraphicsLocalLightFrame.ByteCount) { Writable = true });
+                _localLightUploads = new D3D12GraphicsBuffer?[_configuration.BufferCount];
+                for (int i = 0; i < _localLightUploads.Length; i++)
+                    _localLightUploads[i] = (D3D12GraphicsBuffer)CreateBuffer(new(GraphicsLocalLightFrame.UploadBytes, GraphicsBufferMemory.Upload));
+                _localLightBytes = new byte[GraphicsLocalLightFrame.UploadBytes];
+            }
+            catch { ReleaseLocalLights(); throw; }
+        }
         _localLights = settings;
-        _submittedLocalLights = 0;
     }
 
-    /// <summary>Offset of the first draw constants, behind everything that all receivers share.</summary>
-    private int FirstConstantOffset => _localLights.Enabled ? LocalLightArenaBytes : 256;
+    private void ReleaseLocalLights()
+    {
+        _localLights = default;
+        _boundLocalLights = null;
+        foreach (D3D12GraphicsBuffer? buffer in _localLightUploads ?? []) buffer?.Dispose();
+        foreach (D3D12GraphicsBuffer? buffer in _localLightCompleteLists ?? []) buffer?.Dispose();
+        _localLightUploads = _localLightCompleteLists = null;
+        _localLightLists?.Dispose();
+        _localLightLists = null;
+        _localLightPipeline?.Dispose();
+        _localLightPipeline = null;
+        _localLightBytes = [];
+    }
 
     // A frame without lights must not read the lights of an older frame.
     private void ClearLocalLights()
     {
-        _localLightCount = 0;
-        if (_localLights.Enabled) _shadowConstants![_frameIndex].SetData<float>([0, 0, 0, 0], LocalLightOffset);
+        _localLightCount = _lightShadowCount = 0;
+        _boundLocalLights = _localLightLists;
+        if (_localLights.Enabled) _shadowConstants![_frameIndex].SetData<float>(stackalloc float[GraphicsLocalLightFrame.HeaderBytes / 4], LocalLightOffset);
     }
 
-    internal void SetLocalLights(GraphicsLocalLightFrame frame)
+    internal void SetLocalLights(D3D12GraphicsCommandContext context, GraphicsLocalLightFrame frame)
     {
         ValidateRecording();
         if (!_localLights.Enabled || !_shadowRecorded || _shadowRecording || _worldDrawRecorded || _passState.Current != GraphicsFramePass.World)
             throw new InvalidOperationException("Local lights follow the shadow pass and precede all world draws.");
-        if (frame.Count > _localLights.Capacity) throw new ArgumentException("Local lights exceed the selected quality limit.", nameof(frame));
-        frame.CopyTo(_localLightBytes);
-        _shadowConstants![_frameIndex].SetData<byte>(_localLightBytes, LocalLightOffset);
-        RecordCaptureInput(_localLightBytes);
+        if (frame.Count > _localLights.Capacity || frame.ShadowCount > _localLights.Shadows)
+            throw new ArgumentException("Local lights exceed the selected quality limit.", nameof(frame));
+        Span<float> header = stackalloc float[GraphicsLocalLightFrame.HeaderBytes / 4];
+        frame.WriteHeader(header);
+        _shadowConstants![_frameIndex].SetData<float>(header, LocalLightOffset);
+        RecordCaptureInput(MemoryMarshal.AsBytes(header));
         _localLightCount = frame.Count;
+        _lightShadowCount = frame.ShadowCount;
+        if (frame.Count == 0) return;
+        frame.WriteLists(_localLightBytes);
+        if (RecordsFrameEvidence)
+        {
+            _localLightCompleteLists ??= new D3D12GraphicsBuffer?[_configuration.BufferCount];
+            D3D12GraphicsBuffer complete = _localLightCompleteLists[_frameIndex] ??=
+                (D3D12GraphicsBuffer)CreateBuffer(new(GraphicsLocalLightFrame.ByteCount, GraphicsBufferMemory.Upload));
+            var clusters = new uint[(GraphicsLocalLightFrame.ByteCount - GraphicsLocalLightFrame.UploadBytes) / 4];
+            frame.WriteClusters(clusters);
+            complete.SetData<byte>(_localLightBytes);
+            complete.SetData<uint>(clusters, GraphicsLocalLightFrame.UploadBytes);
+            _boundLocalLights = complete;
+            return;
+        }
+        D3D12GraphicsBuffer upload = _localLightUploads![_frameIndex]!, lists = _localLightLists!;
+        upload.SetData<byte>(_localLightBytes);
+        context.ClearBuffer(lists);
+        context.CopyBuffer(upload, lists, GraphicsLocalLightFrame.UploadBytes);
+        context.SetComputePipeline(_localLightPipeline!);
+        context.SetComputeConstants(MemoryMarshal.Cast<float, uint>(header));
+        context.SetComputeWritableBuffer(0, lists);
+        context.Dispatch((frame.Count + LocalLightClusters.GroupSize - 1) / LocalLightClusters.GroupSize);
+        lists.UseForReading(_commandList);
+        _boundLocalLights = lists;
     }
 
-    internal void BindParticleLocalLights(D3D12GraphicsPipeline pipeline)
+    internal void BindLocalLights(D3D12GraphicsPipeline pipeline)
     {
-        if (!_localLights.Enabled || !_shadowRecorded || _shadowRecording || !_particleRecording)
-            throw new InvalidOperationException("Particle lighting requires the completed local-light frame.");
-        _commandList.SetGraphicsRootConstantBufferView(checked((uint)(2 + pipeline.Description.PixelTextureCount)),
-            _shadowConstants![_frameIndex].GPUVirtualAddress);
+        GraphicsPipelineDescription description = pipeline.Description;
+        if (!_localLights.Enabled || !_shadowRecorded || _shadowRecording || description.SceneDepthReceiver && !_particleRecording)
+            throw new InvalidOperationException("Receivers of local lights require a completed shadow pass in the same frame.");
+        uint root = checked((uint)((description.VertexRootConstantCount > 0 ? 1 : 0) + description.PixelTextureCount +
+            (description.DirectionalShadowReceiver ? 2 : 1)));
+        if (description.SceneDepthReceiver) _commandList.SetGraphicsRootConstantBufferView(root++, _shadowConstants![_frameIndex].GPUVirtualAddress);
+        UseResource(_boundLocalLights!.Lifetime);
+        _boundLocalLights.UseForReading(_commandList);
+        _commandList.SetGraphicsRootShaderResourceView(root, _boundLocalLights.Resource.GPUVirtualAddress);
     }
 }

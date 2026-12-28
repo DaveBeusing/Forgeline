@@ -128,8 +128,8 @@ public readonly record struct RenderQualitySettings
                 detail switch { RenderQuality.Low => .8f, RenderQuality.High => 1.1f, RenderQuality.Ultra => 1.25f, _ => 1 },
                 linear ? input.ColorGrade with { Antialiasing = aa } : GraphicsPostProcessingSettings.Neutral, fallback)
             {
-                LocalLights = new(linear && (input.LocalLights ?? true) && shadow != DirectionalShadowQuality.Disabled
-                    ? selected switch { RenderQuality.Low => 0, RenderQuality.Medium => 48, RenderQuality.High => 96, _ => GraphicsLocalLightSettings.MaximumLights } : 0),
+                LocalLights = linear && (input.LocalLights ?? true) && shadow != DirectionalShadowQuality.Disabled && selected != RenderQuality.Low
+                    ? new(GraphicsLocalLightSettings.MaximumLights, selected == RenderQuality.Medium ? 4 : GraphicsLocalLightSettings.MaximumShadows) : default,
                 AmbientOcclusion = new(occlusion),
                 ResolutionScale = linear ? input.ResolutionScale ?? 1 : 1,
                 Textures = linear ? textures : TextureDetailQuality.Quarter,
