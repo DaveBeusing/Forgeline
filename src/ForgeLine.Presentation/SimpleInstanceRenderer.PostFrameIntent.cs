@@ -38,10 +38,10 @@ public sealed partial class SimpleInstanceRenderer
             if (batch.UsesRuntimeMaterial)
             {
                 var material = batch.RuntimeMaterial;
-                references.Add(new(roster.AddTexture("retained-main-base-color", material.BaseColorTexture), "base-color"));
-                references.Add(new(roster.AddTexture("retained-main-normal", material.NormalTexture), "normal"));
-                references.Add(new(roster.AddTexture("retained-main-orm", material.OrmTexture), "orm"));
-                references.Add(new(roster.AddTexture("retained-main-emissive", material.EmissiveTexture), "emissive"));
+                references.Add(new(roster.AddTexture("retained-main-base-color", (material.Entry?.Description.BaseColor ?? material.BaseColorTexture)), "base-color"));
+                references.Add(new(roster.AddTexture("retained-main-normal", (material.Entry?.Description.Normal ?? material.NormalTexture)), "normal"));
+                references.Add(new(roster.AddTexture("retained-main-orm", (material.Entry?.Description.Orm ?? material.OrmTexture)), "orm"));
+                references.Add(new(roster.AddTexture("retained-main-emissive", (material.Entry?.Description.Emissive ?? material.EmissiveTexture)), "emissive"));
             }
             result.Add(new(result.Count, key.UsesRuntimeMesh ? key.RuntimeMeshId.Value : null,
                 key.UsesRuntimeMaterial ? key.RuntimeMaterialId.Value : null, key.PartIndex,

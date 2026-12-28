@@ -8,14 +8,18 @@ namespace ForgeLine.Graphics.Tests;
 public sealed class D3D12DirectionalShadowTests
 {
     [Theory]
-    [InlineData(DirectionalShadowQuality.Medium)]
-    [InlineData(DirectionalShadowQuality.High)]
-    public void KeptMapIsLazyAndItsLogicalBytesRetireWithItsGeneration(DirectionalShadowQuality quality)
+    [InlineData(DirectionalShadowQuality.Medium, false, true)]
+    [InlineData(DirectionalShadowQuality.High, false, true)]
+    [InlineData(DirectionalShadowQuality.Medium, true, true)]
+    [InlineData(DirectionalShadowQuality.High, true, true)]
+    [InlineData(DirectionalShadowQuality.Medium, true, false)]
+    [InlineData(DirectionalShadowQuality.High, true, false)]
+    public void KeptMapIsLazyAndItsLogicalBytesRetireWithItsGeneration(DirectionalShadowQuality quality, bool debug, bool enhanced)
     {
         using var platform = new WindowsPlatform();
         using IWindow window = platform.CreateWindow(new("FORGELINE Kept Shadow Accounting", 320, 240));
         using var graphics = (D3D12GraphicsDevice)GraphicsDeviceFactory.CreateForWindow(window, new()
-            { ForceSoftwareAdapter = true, EnableVSync = false, EnableDebugLayer = false });
+            { ForceSoftwareAdapter = true, EnableVSync = false, EnableDebugLayer = debug, AllowEnhancedBarriers = enhanced });
         long baselineBytes = graphics.ResourceMemory.LiveResourceBytes, baselineCount = graphics.ResourceMemory.LiveResourceCount;
         var settings = new GraphicsDirectionalShadowSettings(quality);
         graphics.ConfigureDirectionalShadows(settings);
@@ -45,6 +49,9 @@ public sealed class D3D12DirectionalShadowTests
         });
         Assert.Equal(beforeBytes + settings.PayloadBytes, graphics.ResourceMemory.LiveResourceBytes);
         Assert.Equal(0, graphics.Diagnostics.Health.SubmissionFaultCount);
+        if (debug) Assert.True(graphics.Diagnostics.Debug.Enabled);
+        Assert.Equal(0, graphics.Diagnostics.Debug.WarningCount);
+        Assert.Equal(0, graphics.Diagnostics.Debug.ErrorCount);
 
         void Frame(Action<IGraphicsCommandContext> action)
         {

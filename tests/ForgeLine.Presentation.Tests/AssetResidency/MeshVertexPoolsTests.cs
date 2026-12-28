@@ -9,6 +9,48 @@ namespace ForgeLine.Presentation.Tests.AssetResidency;
 public sealed class MeshVertexPoolsTests
 {
     [Fact]
+    public void StreamedPooledMeshesDropOnlyTheirIndicesAndCanReturnWithEveryCorner()
+    {
+        using var fixture = new ResidencyFixture();
+        RuntimeMeshData first = Mesh([.. Enumerable.Range(0, 40)]), second = Mesh([.. Enumerable.Range(2, 40)]), coarse = Mesh(0);
+        fixture.Add("mesh.residency.fine_a", RuntimeAssetType.Mesh, first.ToPayload(), ["material.residency.main"]);
+        fixture.Add("mesh.residency.fine_b", RuntimeAssetType.Mesh, second.ToPayload(), ["material.residency.main"]);
+        fixture.Add("mesh.residency.coarse", RuntimeAssetType.Mesh, coarse.ToPayload(), ["material.residency.main"]);
+        using var graphics = new CaptureDevice();
+        using var store = new ResidentAssetStore(graphics, fixture.Catalog(), streaming: new(128 * 1024 * 1024));
+        const System.Reflection.BindingFlags access = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        var stands = (Dictionary<AssetId, AssetId>)typeof(ResidentAssetStore).GetField("_coarsest", access)!.GetValue(store)!;
+        AssetId a = AssetId.Parse("mesh.residency.fine_a"), b = AssetId.Parse("mesh.residency.fine_b"), c = AssetId.Parse("mesh.residency.coarse");
+        stands.Add(a, c); stands.Add(b, c);
+        store.PrepareRequiredAssets(TestContext.Current.CancellationToken);
+        long initial = store.MaterialDiagnostics.ResidentMeshBytes;
+        var show = typeof(ResidentAssetStore).GetMethod("ShowMesh", access)!;
+        var drop = typeof(ResidentAssetStore).GetMethod("DropMesh", access)!;
+        // Drive the render-owner publication callbacks directly, isolating GPU ownership from asynchronous scheduling.
+        show.Invoke(store, [new StreamedMesh(a, 0), first]);
+        show.Invoke(store, [new StreamedMesh(b, 0), second]);
+        Assert.True(store.TryGetMesh(a.Value, out var fineA)); Assert.True(store.TryGetMesh(b.Value, out var fineB));
+        Assert.Same(fineA.VertexBuffer, fineB.VertexBuffer);
+        Assert.NotSame(fineA.IndexBuffer, fineB.IndexBuffer);
+        long both = store.MaterialDiagnostics.ResidentMeshBytes;
+        drop.Invoke(store, [new StreamedMesh(a, 0)]);
+        Assert.Equal(0, ((SubmissionGraphics.FakeGraphicsBuffer)fineB.VertexBuffer).DisposeCount);
+        Assert.Equal(0, ((SubmissionGraphics.FakeGraphicsBuffer)fineB.IndexBuffer).DisposeCount);
+        Assert.Equal(1, ((SubmissionGraphics.FakeGraphicsBuffer)fineA.IndexBuffer).DisposeCount);
+        Assert.Equal(both - (long)fineA.IndexBuffer.Description.SizeInBytes, store.MaterialDiagnostics.ResidentMeshBytes);
+        Assert.True(store.TryGetMesh(a.Value, out var fallback)); Assert.True(fallback.IndexCount < fineA.IndexCount);
+        show.Invoke(store, [new StreamedMesh(a, 0), first]);
+        Assert.True(store.TryGetMesh(a.Value, out var returned)); Assert.Same(fineB.VertexBuffer, returned.VertexBuffer);
+        var vertices = MemoryMarshal.Cast<byte, RuntimeMeshVertex>(((SubmissionGraphics.FakeGraphicsBuffer)returned.VertexBuffer).LastUpload);
+        var indices = MemoryMarshal.Cast<byte, uint>(((SubmissionGraphics.FakeGraphicsBuffer)returned.IndexBuffer).LastUpload);
+        for (int corner = 0; corner < indices.Length; corner++) Assert.Equal(first.Vertices[(int)first.Indices[corner]], vertices[(int)indices[corner]]);
+        Assert.Equal(both, store.MaterialDiagnostics.ResidentMeshBytes);
+        Assert.True(initial < both);
+        store.Dispose();
+        Assert.All(graphics.Inner.Buffers, buffer => Assert.Equal(1, buffer.DisposeCount));
+    }
+
+    [Fact]
     public void SharedMeshesKeepTheirOwnBoundsAndALaterIndexFailureDoesNotReleaseThePool()
     {
         using var fixture = new ResidencyFixture();

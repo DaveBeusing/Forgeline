@@ -117,6 +117,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
                     : new RenderAssetSession(
                         graphics,
                         runtimeAssets, textureDetail);
+            _streams = _runtimeAssets?.Streamer is not null;
             _texturedPipeline =
                 _runtimeAssets is null
                     ? null
@@ -210,6 +211,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
     public void Prepare(RtsCamera camera, RenderWorld world, in RenderPreparationRequest request, ParticleVfxRenderer? particles = null)
     {
         ThrowIfDisposed();
+        if (_runtimeAssets?.FrameActive == true) throw new InvalidOperationException("Prepare requires an idle render owner before recording.");
         _contentEvidence?.Invalidate();
         ArgumentNullException.ThrowIfNull(camera);
         ArgumentNullException.ThrowIfNull(world);
@@ -217,6 +219,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         if (request.Width < 1 || request.Height < 1) throw new ArgumentOutOfRangeException(nameof(request));
         _keepsShadows = request.KeepsShadows;
         _shadowPlan = default;
+        AdvanceStreaming();
         PrepareDecorations(camera, world, request);
         request.Shadow?.Validate();
         _frameUploadBytes = 0;
@@ -227,6 +230,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         }
         try
         {
+            FollowMeshes();
             SelectPrepared(DescribeSelection(camera, world, request.Width, request.Height, request.Alpha, request.PresentationSeconds, particles),
                 request.Shadow);
             _runtimeAssets?.EndPrepare();

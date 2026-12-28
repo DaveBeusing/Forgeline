@@ -52,7 +52,17 @@ public sealed partial class TerrainRenderer
                     if (!_landscapeMaterials.TryGetValue((source, channel), out var entry))
                     {
                         entry = _graphics.CreateMaterial(source.Description);
-                        _landscapeMaterials.Add((source, channel), entry);
+                        try
+                        {
+                            _runtimeAssets?.RegisterTextureDependent(source, entry);
+                            _landscapeMaterials.Add((source, channel), entry);
+                        }
+                        catch
+                        {
+                            _runtimeAssets?.UnregisterTextureDependent(source, entry);
+                            entry.Dispose();
+                            throw;
+                        }
                     }
                     layers[channel] = layers[channel] with { Material = layers[channel].Material with { Entry = entry } };
                 }
@@ -103,7 +113,11 @@ public sealed partial class TerrainRenderer
     {
         foreach (TerrainChunkRenderResource chunk in _landscape) chunk.Dispose();
         _landscape.Clear();
-        foreach (IGraphicsMaterial material in _landscapeMaterials.Values) material.Dispose();
+        foreach (var pair in _landscapeMaterials)
+        {
+            _runtimeAssets?.UnregisterTextureDependent(pair.Key.Source, pair.Value);
+            pair.Value.Dispose();
+        }
         _landscapeMaterials.Clear(); _publishedHaze = null;
         _landscapeGeometryBytes = _landscapeControlBytes = 0;
         _landscapePipeline?.Dispose();

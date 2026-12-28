@@ -21,7 +21,7 @@ public sealed partial class SimpleInstanceRenderer
 
     /// <summary>True if the graphics card no longer knows which objects the kept shadows show.</summary>
     internal bool KeptShadowsLost => _cardSelects != _cardSelectedBefore || _cardSelects && _selector?.Fits(_tables.ObjectCapacity) != true ||
-        _cardObjects?.DisturbedEverywhere == true;
+        _cardObjects?.DisturbedEverywhere == true || ShadowShapesChanged;
 
     /// <summary>True if something in this view has gone or changed since the last frame.</summary>
     internal bool DisturbsShadow(in GraphicsDirectionalShadowFrame frame)
@@ -38,5 +38,6 @@ public sealed partial class SimpleInstanceRenderer
         _shadowPlan = plan;
         _cardSelectedBefore = _cardSelects;
         _cardObjects?.ForgetDisturbances();
+        ForgetShadowShapes();
     }
 }

@@ -16,9 +16,9 @@ function Reject([string]$Path, [string]$Expected, [string]$Settings = "$root/set
 }
 try {
     $report = Join-Path $root 'report.json'
-    @{success=$true;textureRuntimeBytes=101394467;studioSplashTextureRuntimeBytes=1786417} | ConvertTo-Json | Set-Content -LiteralPath $report
-    Reject $report '56 MiB production catalog budget'
-    Reject ([IO.Path]::GetRelativePath($repo,$report)) '56 MiB production catalog budget'
+    @{success=$true;textureRuntimeBytes=301394467;studioSplashTextureRuntimeBytes=1786417} | ConvertTo-Json | Set-Content -LiteralPath $report
+    Reject $report '256 MiB production catalog budget'
+    Reject ([IO.Path]::GetRelativePath($repo,$report)) '256 MiB production catalog budget'
     Reject "$root/absent.json" 'Required asset qualification report is absent'
     @{success=$false;textureRuntimeBytes=1000;studioSplashTextureRuntimeBytes=0} | ConvertTo-Json | Set-Content -LiteralPath $report
     Reject $report 'unsuccessful'

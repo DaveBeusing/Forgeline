@@ -33,9 +33,9 @@ internal sealed class D3D12FrameBarriers : IDisposable
     }
 
     /// <summary>A target with its own memory, for content that outlives the frame.</summary>
-    internal ID3D12Resource CreateLastingTarget(ID3D12Device device, in ResourceDescription description, FrameTargetUse use) => _device is null
-        ? device.CreateCommittedResource(HeapType.Default, description, StateOf(use))
-        : _device.CreateCommittedResource3<ID3D12Resource>(HeapProperties.DefaultHeapProperties, HeapFlags.None, Extend(description), LayoutOf(use), null, null, []);
+    internal ID3D12Resource CreateLastingTarget(ID3D12Device device, in ResourceDescription description, FrameTargetUse use, ClearValue? clear = null) => _device is null
+        ? device.CreateCommittedResource(HeapType.Default, description, StateOf(use), clear)
+        : _device.CreateCommittedResource3<ID3D12Resource>(HeapProperties.DefaultHeapProperties, HeapFlags.None, Extend(description), LayoutOf(use), clear, null, []);
 
     private static ResourceDescription1 Extend(in ResourceDescription description) => new(description.Dimension, description.Alignment,
         description.Width, description.Height, description.DepthOrArraySize, description.MipLevels, description.Format,

@@ -85,6 +85,8 @@ internal sealed class LookTable : IDisposable
     /// <summary>Parts of the largest and of the smallest level.</summary>
     internal (int Most, int Fewest) PartsOf(int look) => (_entries[look].Most, _entries[look].Fewest);
     internal int MostParts { get; private set; }
+    /// <summary>All numbers of looks are smaller. Some of them may be free.</summary>
+    internal int End => _entryEnd;
     /// <summary>How many looks in use draw with this group.</summary>
     internal int UsesOf(int group) => group < _groupUses.Length ? _groupUses[group] : 0;
 

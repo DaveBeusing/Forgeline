@@ -7,6 +7,98 @@ namespace ForgeLine.Presentation.Tests.AssetResidency;
 public sealed class AssetResidencyTests
 {
     [Fact]
+    public void DerivedTextureEntriesPublishTogetherKeepOverridesAndUnregisterBeforeTheirOwnerLeaves()
+    {
+        using var fixture = new ResidencyFixture(); using var graphics = new ResidencyDevice();
+        var catalog = fixture.Catalog(); using var store = new ResidentAssetStore(graphics, catalog, streaming: new(128 * 1024 * 1024));
+        store.PrepareRequiredAssets(TestContext.Current.CancellationToken);
+        var source = store.ResolveMaterial("material.residency.main").Entry!;
+        var first = new DerivedEntry(source.Description with { Metallic = .17f, UvScale = new(3, 5) });
+        var second = new DerivedEntry(source.Description with { Metallic = .71f, BaseColor = source.Description.Normal });
+        store.RegisterTextureDependent(source, first); store.RegisterTextureDependent(source, first); store.RegisterTextureDependent(source, second);
+        Assert.Throws<ArgumentException>(() => store.RegisterTextureDependent(first, second));
+        AssetId id = AssetId.Parse("texture.residency.color"); RuntimeTextureData data = RuntimeTextureData.FromPayload(catalog.Read(id).Payload);
+        var show = typeof(ResidentAssetStore).GetMethod("ShowTexture", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+        show.Invoke(store, [new StreamedTexture(id, data, 0), data, 1]);
+        Assert.Same(source.Description.BaseColor, first.Description.BaseColor);
+        Assert.Same(source.Description.Normal, second.Description.BaseColor); // Intentional texture override stays owned by the derived entry.
+        Assert.Equal(.17f, first.Description.Metallic); Assert.Equal(new System.Numerics.Vector2(3, 5), first.Description.UvScale);
+        Assert.Equal(1, first.Updates); Assert.Equal(0, second.Updates);
+        store.UnregisterTextureDependent(source, first); store.UnregisterTextureDependent(source, first); first.Dispose();
+        store.UnregisterTextureDependent(source, second); second.Dispose();
+        // The store remains alive for another facade: a later publication must not revisit retired derived entries.
+        show.Invoke(store, [new StreamedTexture(id, data, 0) { Resident = 1 }, data, 2]);
+        Assert.Equal(1, first.Updates); Assert.Equal(0, second.Updates);
+    }
+
+    private sealed class DerivedEntry(ForgeLine.Graphics.GraphicsMaterialDescription description) : ForgeLine.Graphics.IGraphicsMaterial
+    {
+        private bool _disposed;
+        public int Index => 0;
+        public ForgeLine.Graphics.GraphicsMaterialDescription Description { get; private set; } = description;
+        internal int Updates;
+        public void Update(ForgeLine.Graphics.GraphicsMaterialDescription next)
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this); Description = next; Updates++;
+        }
+        public void Dispose() => _disposed = true;
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ReaderShutdownJoinsAndDiscardsLateResultsWithoutPublishingFailedReads(bool missing)
+    {
+        using var fixture = new ResidencyFixture(); using var graphics = new ResidencyDevice();
+        var catalog = fixture.Catalog(); AssetId id = AssetId.Parse("texture.residency.color");
+        RuntimeTextureData data = RuntimeTextureData.FromPayload(catalog.Read(id).Payload);
+        using var streamer = new AssetStreamer(graphics, catalog, 128 * 1024 * 1024);
+        streamer.Add(id, data, 0, data.Mips.Count - 1);
+        streamer.AddMaterial(1, [id, null, null, null], System.Numerics.Vector2.One);
+        if (missing) fixture.DeleteContainers();
+        streamer.Want(AssetId.Parse("mesh.residency.main"), 1, 1024);
+        streamer.Plan(_ => throw new InvalidOperationException("No meshes were queued."));
+        const System.Reflection.BindingFlags access = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        object results = typeof(AssetStreamer).GetField("_results", access)!.GetValue(streamer)!;
+        int Count() => (int)results.GetType().GetProperty("Count")!.GetValue(results)!;
+        var reader = (Thread)typeof(AssetStreamer).GetField("_reader", access)!.GetValue(streamer)!;
+        Assert.True(SpinWait.SpinUntil(() => Count() > 0, TimeSpan.FromSeconds(10)));
+        Assert.True(reader.IsAlive);
+        int publications = 0;
+        if (missing)
+        {
+            Assert.Throws<FileNotFoundException>(() => streamer.Advance((_, _, _) => publications++, (_, _) => publications++, behindScreen: true));
+            Assert.Equal(0, publications);
+        }
+        // A successful late result is deliberately left queued when the final owner goes away.
+        streamer.Dispose();
+        Assert.False(reader.IsAlive); Assert.Equal(0, Count()); Assert.Equal(0, publications);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void FoliageBaseColorLevelPublicationInvalidatesItsKeptShadow(bool foliage)
+    {
+        using var fixture = new ResidencyFixture(); using var graphics = new ResidencyDevice();
+        fixture.Add("material.residency.leaves", RuntimeAssetType.Material,
+            System.Text.Encoding.UTF8.GetBytes("{\"baseColorTexture\":\"texture.residency.color\",\"foliage\":" + (foliage ? "true" : "false") + "}"), ["texture.residency.color"]);
+        var catalog = fixture.Catalog();
+        using var store = new ResidentAssetStore(graphics, catalog, streaming: new(128 * 1024 * 1024));
+        store.PrepareRequiredAssets(TestContext.Current.CancellationToken);
+        var material = store.ResolveMaterial("material.residency.leaves");
+        var old = material.Entry!.Description.BaseColor;
+        long before = store.Streamer!.Shapes;
+        AssetId id = AssetId.Parse("texture.residency.color");
+        RuntimeTextureData data = RuntimeTextureData.FromPayload(catalog.Read(id).Payload);
+        var show = typeof(ResidentAssetStore).GetMethod("ShowTexture", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+        show.Invoke(store, [new StreamedTexture(id, data, 0), data, 1]);
+        Assert.NotSame(old, material.Entry.Description.BaseColor);
+        Assert.True(((ResidencyDevice.Texture)old).Disposed);
+        Assert.Equal(before + (foliage ? 1 : 0), store.Streamer.Shapes);
+    }
+
+    [Fact]
     public void TerrainAndInstanceFacadesShareResourcesUntilTheirLastOwner()
     {
         using var fixture = new ResidencyFixture(); using var graphics = new ResidencyDevice();

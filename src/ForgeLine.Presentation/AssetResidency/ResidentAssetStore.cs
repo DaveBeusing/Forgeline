@@ -6,7 +6,7 @@ using ForgeLine.Graphics;
 
 namespace ForgeLine.Presentation;
 
-internal sealed class ResidentAssetStore : IDisposable
+internal sealed partial class ResidentAssetStore : IDisposable
 {
     private readonly IGraphicsDevice _graphics;
     private readonly RuntimeAssetCatalog _catalog;
@@ -17,6 +17,12 @@ internal sealed class ResidentAssetStore : IDisposable
     private readonly Dictionary<int, IGraphicsBuffer> _vertexPools = [];
     private readonly Dictionary<AssetId, RuntimeMaterialResources> _materials = [];
     private readonly Dictionary<AssetId, RuntimeTextureResource> _textures = [];
+    private readonly AssetStreamer? _streamer;
+    // The simplest model of the same thing, and the meshes that show it at the moment.
+    private readonly Dictionary<AssetId, AssetId> _coarsest = [];
+    private readonly HashSet<AssetId> _standIns = [];
+    /// <summary>With streaming the content only passes through the memory of the game.</summary>
+    internal const long MaximumStreamedPayloadBytes = 1024 * 1024 * 1024;
     private readonly IGraphicsTexture _whiteBaseColor;
     private readonly IGraphicsTexture _flatNormal;
     private readonly IGraphicsTexture _neutralOrm;
@@ -77,6 +83,7 @@ internal sealed class ResidentAssetStore : IDisposable
             }
             cancellationToken.ThrowIfCancellationRequested();
             AssetPreparationScope.ThrowIfStopped();
+            if (_streamer is not null) _prepared.ReleaseGeometryAndTextures();
             RequiredReady = true; State = AssetResidencyState.Ready;
         }
         catch { State = AssetResidencyState.Failed; throw; }
@@ -84,6 +91,7 @@ internal sealed class ResidentAssetStore : IDisposable
     }
     private void Reserve(long bytes)
     {
+        if (_streamer is not null) return;
         if (checked(_residentMeshBytes + _residentTextureMipBytes + bytes) > _residentBudget)
             throw new InvalidDataException("Required pinned visual assets exceed the 96 MiB resident policy.");
     }
@@ -91,7 +99,7 @@ internal sealed class ResidentAssetStore : IDisposable
     public ResidentAssetStore(
         IGraphicsDevice graphics,
         RuntimeAssetCatalog catalog, TextureDetailQuality textureDetail = TextureDetailQuality.Full,
-        long residentBudget = MaximumResidentBytes)
+        long residentBudget = MaximumResidentBytes, AssetStreamingSettings? streaming = null)
     {
         _graphics =
             graphics ??
@@ -105,9 +113,23 @@ internal sealed class ResidentAssetStore : IDisposable
         ArgumentOutOfRangeException.ThrowIfGreaterThan(residentBudget, MaximumResidentBytes);
         _residentBudget = residentBudget;
         _textureDetail = textureDetail;
-        _prepared = new(catalog);
+        _prepared = streaming is null ? new(catalog) : new(catalog, MaximumStreamedPayloadBytes);
         while (!_prepared.PrepareStep(CancellationToken.None)) { }
         AssetPreparationScope.ThrowIfStopped();
+        if (streaming is { } detail)
+        {
+            foreach (RuntimeAssetRecord record in catalog.Manifest.Assets)
+                if (record is { Type: RuntimeAssetType.Mesh, Lods.Count: > 0 })
+                {
+                    AssetId coarsest = AssetId.Parse(record.Lods[^1].AssetId);
+                    _coarsest.TryAdd(AssetId.Parse(record.Id), coarsest);
+                    foreach (var lod in record.Lods.Take(record.Lods.Count - 1)) _coarsest.TryAdd(AssetId.Parse(lod.AssetId), coarsest);
+                }
+            _streamer = new(graphics, catalog, detail.BudgetBytes);
+            // Pool vertices cannot be evicted separately: reserve each frozen pool once, even before its first fine mesh arrives.
+            for (int pool = 0; pool < _prepared.Vertices.Count; pool++)
+                _streamer.AddFixed(StreamedTexture.MemoryPlace((long)_prepared.Vertices.Vertices(pool).Length * RuntimeMeshData.VertexStride));
+        }
 
 
         IGraphicsTexture? whiteBaseColor = null;
@@ -172,6 +194,7 @@ internal sealed class ResidentAssetStore : IDisposable
             neutralOrm?.Dispose();
             flatNormal?.Dispose();
             whiteBaseColor?.Dispose();
+            _streamer?.Dispose();
             throw;
         }
     }
@@ -265,8 +288,19 @@ internal sealed class ResidentAssetStore : IDisposable
             return false;
         }
 
-        mesh = CreateMeshBuffers(id, _prepared.Get(id, _prepared.Meshes), record);
+        RuntimeMeshData data = _prepared.Get(id, _prepared.Meshes);
+        RuntimeMeshBuffers? stand = _streamer is not null ? StandIn(id, data, record) : null;
+        mesh = CreateMeshBuffers(id, data, record, stand);
         _meshes.Add(id, mesh);
+        if (_streamer is { } streamer)
+        {
+            streamer.Describe(id, data, mesh.Lowest, mesh.Highest);
+            bool pooled = _prepared.Vertices.TryGet(id, out _);
+            long bytes = StreamedTexture.MemoryPlace((long)data.Indices.Count * sizeof(uint));
+            if (!pooled) bytes += StreamedTexture.MemoryPlace((long)data.Vertices.Count * RuntimeMeshData.VertexStride);
+            if (stand is null) streamer.AddFixed(bytes);
+            else { streamer.Add(id, bytes); _standIns.Add(id); }
+        }
         resolvedAssetId =
             id;
         return true;
@@ -334,6 +368,8 @@ internal sealed class ResidentAssetStore : IDisposable
         _materials.Add(
             id,
             material);
+        if (_streamer is not null && !material.UsesDevelopmentFallback && _prepared.Materials.TryGetValue(id, out RuntimeMaterialData? named))
+            _streamer.AddMaterial(material.TableIndex, [named.BaseColorTexture, named.NormalTexture, named.OrmTexture, named.EmissiveTexture], material.UvScale);
         return material;
     }
 
@@ -384,14 +420,16 @@ internal sealed class ResidentAssetStore : IDisposable
             try { resource.Dispose(); }
             catch (Exception exception) { failure ??= exception; }
         }
-        foreach (var mesh in _meshes.Values) Release(mesh.IndexBuffer);
+        if (_streamer is not null) Release(_streamer);
+        foreach (var (id, mesh) in _meshes) if (!_standIns.Contains(id)) Release(mesh.IndexBuffer);
         // Several meshes can share one vertex buffer.
         foreach (var vertices in _meshes.Values.Select(static mesh => mesh.VertexBuffer).Concat(_vertexPools.Values).Distinct()) Release(vertices);
         foreach (var material in _materials.Values) if (material.Entry is { } entry) Release(entry);
         foreach (var texture in _textures.Values) Release(texture.Texture);
         Release(_missingBaseColor); Release(_blackEmissive); Release(_neutralOrm);
         Release(_flatNormal); Release(_whiteBaseColor);
-        _meshes.Clear(); _vertexPools.Clear(); _materials.Clear(); _textures.Clear(); _clips.Clear(); _skins.Clear();
+        _meshes.Clear(); _standIns.Clear(); _vertexPools.Clear(); _materials.Clear(); _textures.Clear(); _clips.Clear(); _skins.Clear();
+        _textureDependents.Clear();
         _prepared.Release();
         _residentMeshBytes = _residentTextureMipBytes = _residentClipBytes = _residentSkinBytes = 0;
         _disposed = true;
@@ -545,6 +583,7 @@ internal sealed class ResidentAssetStore : IDisposable
 
             IGraphicsTexture texture =
                 CreateGraphicsTexture(
+                    id,
                     data);
             _textures.Add(
                 id,
@@ -568,12 +607,21 @@ internal sealed class ResidentAssetStore : IDisposable
         }
     }
 
-    private IGraphicsTexture CreateGraphicsTexture(RuntimeTextureData data)
+    private IGraphicsTexture CreateGraphicsTexture(AssetId id, RuntimeTextureData data)
     {
         int skip = Math.Min((int)_textureDetail, data.Mips.Count - 1);
         // BC7 top levels retain block-aligned dimensions; tiny/odd chains keep the nearest usable level.
         while (skip > 0 && data.Format == RuntimeTextureFormat.Bc7Unorm &&
             (data.Mips[skip].Width % 4 != 0 || data.Mips[skip].Height % 4 != 0)) skip--;
+        if (_streamer is null) return CreateLevels(data, skip);
+        int level = AssetStreamer.BaseLevel(data, skip);
+        IGraphicsTexture texture = CreateLevels(data, level);
+        _streamer.Add(id, data, skip, level);
+        return texture;
+    }
+
+    private IGraphicsTexture CreateLevels(RuntimeTextureData data, int skip)
+    {
         var first = data.Mips[skip];
         long bytes = data.Mips.Skip(skip).Sum(mip => (long)mip.RowPitch * (data.Format == RuntimeTextureFormat.Bc7Unorm ? (mip.Height + 3) / 4 : mip.Height));
         Reserve(bytes);
@@ -635,8 +683,19 @@ internal sealed class ResidentAssetStore : IDisposable
         return clip;
     }
 
+    private static (Vector3 Lowest, Vector3 Highest) BoxOf(IReadOnlyList<RuntimeMeshVertex> vertices)
+    {
+        Vector3 lowest = new(float.PositiveInfinity), highest = new(float.NegativeInfinity);
+        foreach (RuntimeMeshVertex vertex in vertices)
+        {
+            var place = new Vector3(vertex.X, vertex.Y, vertex.Z);
+            lowest = Vector3.Min(lowest, place); highest = Vector3.Max(highest, place);
+        }
+        return (lowest, highest);
+    }
+
     private RuntimeMeshBuffers CreateMeshBuffers(
-        AssetId id, RuntimeMeshData data, RuntimeAssetRecord record)
+        AssetId id, RuntimeMeshData data, RuntimeAssetRecord record, RuntimeMeshBuffers? stand = null)
     {
         _prepared.RequireSuccess();
         MechanicalMeshValidation.Validate(record.MechanicalParts, record.Sockets, data.Indices.Count);
@@ -690,6 +749,11 @@ internal sealed class ResidentAssetStore : IDisposable
                 };
         }
         MechanicalGeometryBatching.Assign(data, parts);
+        if (stand is { } other)
+        {
+            (Vector3 low, Vector3 high) = BoxOf(data.Vertices);
+            return other with { MechanicalParts = parts, Lowest = low, Highest = high };
+        }
         bool pooled = _prepared.Vertices.TryGet(id, out MeshVertexPools.Mesh place);
         uint[] indices = pooled ? place.Indices : data.Indices.ToArray();
         IGraphicsBuffer? shared = null;
@@ -741,7 +805,10 @@ internal sealed class ResidentAssetStore : IDisposable
             }
 
             _residentMeshBytes += vertexByteCount + indexByteCount;
-            if (pooled) _vertexPools[place.Pool] = vertexBuffer;
+            if (pooled)
+            {
+                _vertexPools[place.Pool] = vertexBuffer;
+            }
             Vector3 lowest = new(float.PositiveInfinity), highest = new(float.NegativeInfinity);
             foreach (RuntimeMeshVertex vertex in data.Vertices)
             {

@@ -26,8 +26,9 @@ public sealed record AssetResidencyInventoryReport(string ContentSignature, int 
 /// <summary>Offline container/mip inventory; GPU observations remain unavailable until a native run.</summary>
 public static class AssetResidencyInventory
 {
-    public const long GameplayTextureBudgetBytes = 56 * 1024 * 1024;
-    public static AssetResidencyInventoryReport Create(RuntimeAssetCatalog catalog, int mipSkip = 0)
+    /// <summary>The lowest quality level can still hold every texture in full. What the graphics card holds at a time has a budget of its own.</summary>
+    public const long GameplayTextureBudgetBytes = 256 * 1024 * 1024;
+    public static AssetResidencyInventoryReport Create(RuntimeAssetCatalog catalog, int mipSkip = 0, long textureBudget = GameplayTextureBudgetBytes)
     {
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentOutOfRangeException.ThrowIfNegative(mipSkip);
@@ -95,6 +96,6 @@ public static class AssetResidencyInventory
             });
         }
         return new(catalog.Manifest.ContentSignature, mipSkip, total, payload, gameplay, studio, logical, upload,
-            gameplay <= GameplayTextureBudgetBytes, GameplayTextureBudgetBytes, null, null, null, entries);
+            gameplay <= textureBudget, textureBudget, null, null, null, entries);
     }
 }
