@@ -270,6 +270,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         if (_vfxTick.HasValue && (session != _vfxSession || first.Value < _vfxTick.Value))
         {
             _vfxPool.Reset(); _decals.Reset(); _groundMarks.Reset(); _seenWrecks.Clear(); _instances.Restart(); _replacedRoads.Clear(); _knownCrossings.Clear(); _collapses.Clear(); _previousSupplyStates.Clear(); _vfxTick = _dustTick = null;
+            _projectileTrailPositions.Clear(); _visibleTrailProjectiles.Clear(); _retiredTrailProjectiles.Clear();
         }
         _decalEntities = context.Entities;
         // A capture that starts later than the first tick comes from a save: its wrecks are old news.
@@ -1673,13 +1674,16 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     private readonly record struct ActiveCollapse(RenderInstance Standing, EntityId Wreck, ulong Start, uint Identity);
     private uint _collapseIdentity;
     private ulong? _dustTick;
+    private readonly Dictionary<EntityId, (Vector3 Position, ulong Tick)> _projectileTrailPositions = new();
+    private readonly HashSet<EntityId> _visibleTrailProjectiles = new();
+    private readonly List<EntityId> _retiredTrailProjectiles = new();
 
     private void QueueProjectileVfx(
         SimulationContext context)
     {
         EntityRegistry entities =
             context.Entities;
-
+        _visibleTrailProjectiles.Clear();
         foreach (EntityId entity in
                  entities.Query<
                      ProjectileState,
@@ -1708,6 +1712,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             Quaternion rotation =
                 CreateDirectionRotation(
                     projectile.Velocity);
+            QueueProjectileTrail(entity, kind, transform.Position, context.Tick);
 
             QueueVfx(
                 new QueuedVfxInstance(
@@ -1715,7 +1720,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                     new RenderTransform(
                         transform.Position,
                         rotation,
-                        definition.BaseScale)));
+                        definition.BaseScale), ((ulong)entity.Generation << 32) | entity.Index, entity.Generation, true));
         }
 
         foreach (EntityId entity in
@@ -1746,6 +1751,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             Vector3 direction =
                 projectile.TargetPosition -
                 transform.Position;
+            QueueProjectileTrail(entity, kind, transform.Position, context.Tick);
 
             QueueVfx(
                 new QueuedVfxInstance(
@@ -1754,8 +1760,23 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                         transform.Position,
                         CreateDirectionRotation(
                             direction),
-                        definition.BaseScale)));
+                        definition.BaseScale), ((ulong)entity.Generation << 32) | entity.Index, entity.Generation, true));
         }
+        _retiredTrailProjectiles.Clear();
+        foreach (EntityId entity in _projectileTrailPositions.Keys)
+            if (!_visibleTrailProjectiles.Contains(entity)) _retiredTrailProjectiles.Add(entity);
+        foreach (EntityId entity in _retiredTrailProjectiles) _projectileTrailPositions.Remove(entity);
+    }
+
+    private void QueueProjectileTrail(EntityId entity, VfxEffectKind kind, Vector3 position, SimulationTick tick)
+    {
+        if (kind is not (VfxEffectKind.ProjectileArtilleryShell or VfxEffectKind.ProjectileGenericExplosive)) return;
+        if (_projectileTrailPositions.Count >= MaximumSnapshotEffects && !_projectileTrailPositions.ContainsKey(entity)) return;
+        _visibleTrailProjectiles.Add(entity);
+        if (_projectileTrailPositions.TryGetValue(entity, out var previous) && previous.Tick + 1 == tick.Value &&
+            Vector3.DistanceSquared(previous.Position, position) is > .0001f and <= 4096 && IsPositionVisible(previous.Position))
+            QueueBeamVfx(VfxEffectKind.ProjectileSmokeTrail, previous.Position, position, tick);
+        _projectileTrailPositions[entity] = (position, tick.Value);
     }
 
     // The drawn cloud takes its place and size from the simulation, so it shows exactly what blocks the sight.

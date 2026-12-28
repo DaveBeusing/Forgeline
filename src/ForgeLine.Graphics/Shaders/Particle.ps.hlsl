@@ -7,6 +7,34 @@ float Billow(float2 p) {
         lerp(Hash(cell + float2(0,1)), Hash(cell + float2(1,1)), part.x), part.y);
 }
 Texture2D<float> SceneDepth : register(t15);
+#ifdef PARTICLE_LOCAL_LIGHTS
+cbuffer ParticleLights : register(b1) {
+    float4 ShadowFrame[10];
+    float4 LightGrid;
+    uint4 LightCells[512];
+    float4 LightData[256];
+};
+#endif
+float3 SmokeLighting(float3 position) {
+    float3 result = 0;
+#ifdef PARTICLE_LOCAL_LIGHTS
+    float2 grid = (position.xz - LightGrid.xy) * LightGrid.z;
+    if (LightGrid.w < 1 || any(grid < 0) || any(grid >= 32)) return 0;
+    uint cell = (uint)grid.y * 32 + (uint)grid.x;
+    uint4 pair = LightCells[cell >> 1];
+    uint2 packed = (cell & 1) != 0 ? pair.zw : pair.xy;
+    [loop] for (uint i = 0; i < 8; i++) {
+        uint number = ((i < 4 ? packed.x : packed.y) >> ((i & 3) * 8)) & 255;
+        if (number == 0) break;
+        float4 source = LightData[(number - 1) * 2];
+        float3 offset = source.xyz - position;
+        float share = dot(offset, offset) / (source.w * source.w);
+        float window = saturate(1 - share * share);
+        result += LightData[(number - 1) * 2 + 1].rgb * (window * window / (1 + 16 * share));
+    }
+#endif
+    return result;
+}
 #ifndef PARTICLE_NO_SHEET
 Texture2D SheetFirst : register(t0);  // light from the right, from above and from the front, cover
 Texture2D SheetSecond : register(t1); // light from the left, from below and from behind, glow
@@ -35,6 +63,9 @@ float4 ShadeSheet(Output input, float2 at) {
     float sun = dot(share, select(side >= 0, first.rgb, second.rgb));
     float sky = first.g * .6 + (first.r + second.r + first.b) * (.4 / 3);
     float3 value = input.Color.rgb * (1.15 * sun + .5 * sky);
+    float rim = pow(saturate(1 - first.a), 2) * saturate(-side.z);
+    value += input.Color.rgb * rim * 1.8;
+    value += input.Color.rgb * SmokeLighting(input.WorldPosition);
     float glow = second.a * second.a * GlowRange;
     float cover = max(first.a, saturate(glow * 1.4));
     float3 fire = glow * float3(4.2, .5 + 2.2 * saturate(glow * .45), .06 + 1.1 * pow(saturate(glow * .35), 2));
@@ -51,6 +82,12 @@ float4 Ground(Output input, float depth, float sceneZ, float particleZ) {
     float3 eye = float3(input.DepthSettings.zw, input.OutputSettings.w);
     float3 place = eye + (float3(input.Uv * 1.3, 0) - eye) * (sceneZ / particleZ);
     float r = length(place.xy); clip(1 - r);
+    if (input.Shape.z == 13) {
+        float billow = Billow(place.xy * 5 + input.Shape.w * 2);
+        float cover = (1 - smoothstep(.8, 1, r)) * (.65 + .35 * billow);
+        float heightFade = 1 - smoothstep(.12, .28, abs(place.z));
+        return float4(input.Color.rgb, input.Color.a * cover * heightFade);
+    }
     // What stands on the ground, such as a unit in a crater, stays clean.
     float alpha = input.Color.a * (1 - smoothstep(.12, .28, abs(place.z)));
     if (input.Shape.z < 8.5) return float4(0, 0, 0, alpha * (1 - r * r) * (1 - r * r));
@@ -91,6 +128,8 @@ float4 PSSheet(Output input) {
     }
     else fade = ShowsNothing(depth) ? 1 : saturate((sceneZ - particleZ) / .8);
     float4 color = ShadeSheet(input, at);
+    // Fade before the near plane clips a billboard into a hard edge.
+    if (!ReadPicture(input.Shape.z).Lies) fade *= smoothstep(.25, 1.25, particleZ);
     color.a *= fade;
     clip(color.a - .001);
     return ToOutput(color.rgb, color.a, input.OutputSettings);
@@ -107,7 +146,7 @@ float4 PSMain(Output input) : SV_Target0 {
     float depth = DepthInside(SceneDepth, int2(input.Position.xy), size);
     float sceneZ = ViewDistance(depth, input.DepthSettings.xy);
     float particleZ = ViewDistance(input.Position.z, input.DepthSettings.xy);
-    bool grounded = input.Shape.z >= 7.5 && input.Shape.z != 14;
+    bool grounded = (input.Shape.z >= 7.5 && input.Shape.z < 10.5) || input.Shape.z == 13;
     float4 mark = 0;
     if (grounded) { mark = Ground(input, depth, sceneZ, particleZ); clip(mark.a-.001); }
     else { clip(1-radius); clip(input.Position.z-depth); }
@@ -120,26 +159,41 @@ float4 PSMain(Output input) : SV_Target0 {
         coverage = .95;
         value *= .45 + .75 * sqrt(saturate(1 - input.Uv.x * input.Uv.x));
     }
-    if (input.Shape.z < 1.5 || input.Shape.z == 3) {
+    if (input.Shape.z < 1.5 || input.Shape.z == 3 || input.Shape.z == 11 || input.Shape.z == 12) {
         // Ragged, slowly churning edges and a brighter crown give the puff volume.
         float2 place = input.Uv * 1.7 + input.Shape.w * float2(5.3, 2.9) - float2(0, input.DepthSettings.z * 1.2);
         float billow = Billow(place) * .65 + Billow(place * 2.3 + 4.1) * .35;
         coverage = smoothstep(.12, .75, (1 - radius) * 1.15 + (billow - .5) * .9);
         coverage *= saturate((1 - radius) * 4);
-        if (input.Shape.z < 1.5) value *= .72 + .34 * (input.Uv.y * .5 + .5) + (billow - .5) * .5;
+        if (input.Shape.z < 1.5 || input.Shape.z == 11 || input.Shape.z == 12) {
+            float3 normal = float3(input.Uv, sqrt(saturate(1 - radius)));
+            float sun = saturate(dot(normal, input.Light.xyz));
+            float rim = pow(saturate(radius), 2) * saturate(-input.Light.z);
+            value *= .35 + .7 * sun + .2 * saturate(input.Uv.y) + (billow - .5) * .2 + 1.8 * rim;
+        }
         else {
             // Soot eats into the fire from its cooler patches.
             value *= .55 + billow * .9;
             value = lerp(value, float3(.05,.042,.038), smoothstep(.55, .95, billow + input.DepthSettings.z * .9 - .1));
         }
     }
+#ifndef PARTICLE_NO_SHEET
+    if (input.Shape.z == 12) {
+        Output cloud = input;
+        cloud.Shape.x = 1;
+        cloud.Light.w = 72 + floor(frac(input.Shape.w * .37) * 3) * 24 + input.DepthSettings.z * 23;
+        value = ShadeSheet(cloud, input.Uv).rgb;
+    }
+#endif
     if (input.Shape.z == 7) {
         // A broken lump, lighter on its upper side.
         float lump = Billow(input.Uv * 1.5 + input.Shape.w * float2(5.3, 2.9) + 7);
         coverage = saturate((1 - radius * (1 + 2.2 * lump)) * 3);
         value *= 1.2 + .8 * input.Uv.y;
     }
+    if (!grounded) fade *= smoothstep(.25, 1.25, particleZ);
     float alpha = input.Color.a * coverage * fade;
+    if (input.Shape.z < 1.5 || input.Shape.z == 11 || input.Shape.z == 12) value += input.Color.rgb * SmokeLighting(input.WorldPosition);
     if (grounded) { alpha = mark.a; value = mark.rgb; }
     clip(alpha-.001);
     return ToOutput(value, alpha, input.OutputSettings);

@@ -41,6 +41,7 @@ Output Sheet(Particle p, float2 corner) {
     if (picture.Lies) { o.DepthSettings.zw = view.xy; o.OutputSettings.w = view.z; }
     o.Light = float4(dot(light, right) * o.Shape.x, dot(light, up), dot(light, forward), picture.First + fraction * (picture.Count - 1));
     o.Picture = corner;
+    o.WorldPosition = position + (right * corner.x + up * corner.y) * size;
     return o;
 }
 Output VSMain(Particle p, uint vertex : SV_VertexID) {
@@ -49,9 +50,9 @@ Output VSMain(Particle p, uint vertex : SV_VertexID) {
     float age = p.OriginAge.w; float fraction = saturate(age / p.VelocityLife.w);
     float3 position = p.OriginAge.xyz + p.VelocityLife.xyz * age;
     position.y += .5 * p.Shape.y * age * age;
-    if (p.Shape.z < 1.5) position.xz += sin(age * 2 + p.Shape.w) * min(age, 3) * .3;
+    if (p.Shape.z < 1.5 || p.Shape.z == 12) position.xz += normalize(float2(3.2, 1.4)) * min(age, 3) * .1;
     float size = p.Shape.x * (p.Shape.z < 1.5 ? 1 + fraction : p.Shape.z == 3 ? .5 + 1.5 * fraction :
-        p.Shape.z >= 7 ? 1 : 1 - fraction * .3);
+        p.Shape.z == 11 ? max(.001, 1 - fraction) : p.Shape.z >= 7 ? 1 : 1 - fraction * .3);
     float2 corner = corners[vertex];
     if (p.Shape.z == 14) {
         float angle = p.Shape.w * 2 + age * 18;
@@ -60,7 +61,24 @@ Output VSMain(Particle p, uint vertex : SV_VertexID) {
     }
     float3 right = Right.xyz, up = Up.xyz;
     float3 view = 0;
-    bool grounded = p.Shape.z >= 7.5 && p.Shape.z != 14;
+    bool grounded = (p.Shape.z >= 7.5 && p.Shape.z < 10.5) || p.Shape.z == 13;
+    if (p.Shape.z == 11) {
+        float3 segment = p.VelocityLife.xyz;
+        float3 start = p.OriginAge.xyz;
+        if (p.Shape.y != 0) {
+            float before = max(0, age - .12);
+            start += p.VelocityLife.xyz * before + float3(0, .5 * p.Shape.y * before * before, 0);
+            float3 end = p.OriginAge.xyz + p.VelocityLife.xyz * age + float3(0, .5 * p.Shape.y * age * age, 0);
+            segment = end - start;
+        }
+        position = start + segment * .5;
+        float segmentLength = max(length(segment), .00001);
+        right = segment / segmentLength;
+        float3 eye = float3(Right.w, Up.w, DepthSettings.z);
+        float3 across = cross(right, eye - position);
+        up = dot(across, across) > .000001 ? normalize(across) : Up.xyz;
+        right *= segmentLength / (2 * size);
+    }
     if (grounded) {
         // Shadows and lasting marks lie on the slope; the velocity slot holds the surface normal.
         float3 normal = normalize(p.VelocityLife.xyz);
@@ -85,8 +103,12 @@ Output VSMain(Particle p, uint vertex : SV_VertexID) {
     if (p.Shape.z == 4)
         o.Color.rgb = lerp(float3(1.1,.48,.12), float3(.22,.09,.035), fraction);
     if (p.Shape.z == 0) o.Color.rgb *= .7 + .3 * fraction;
-    if (p.Shape.z > 8.5 && p.Shape.z != 14) o.Color = p.Color;
-    o.Light = 0; o.Picture = corner;
+    if ((p.Shape.z > 8.5 && p.Shape.z < 10.5) || p.Shape.z == 13) o.Color = p.Color;
+    float3 sunDirection = float3(DepthSettings.w, 0, OutputSettings.w);
+    sunDirection.y = sqrt(saturate(1 - dot(sunDirection, sunDirection)));
+    o.Light = float4(dot(sunDirection, right), dot(sunDirection, up), dot(sunDirection, cross(right, up)), 0);
+    o.Picture = corner;
+    o.WorldPosition = position + (right * corner.x + up * corner.y) * size;
     o.Shape = p.Shape; o.DepthSettings = float4(DepthSettings.xy, fraction, 0); o.OutputSettings = OutputSettings;
     if (grounded) {
         float3 light = float3(DepthSettings.w, 0, OutputSettings.w);

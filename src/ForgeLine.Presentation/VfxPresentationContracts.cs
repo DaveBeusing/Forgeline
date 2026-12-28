@@ -48,7 +48,7 @@ public enum VfxEffectKind : byte
     IndustrialSteam = 37,
     IndustrialWelding = 38,
     SmokeScreen = 39,
-    // 40 is reserved for the independently qualified smoke-trail work in #546.
+    ProjectileSmokeTrail = 40,
     ProjectileMachineGunTracer = 41,
     ImpactSand = 42,
     ImpactSnow = 43,
@@ -669,6 +669,8 @@ public static class VfxPresentationCatalog
         Add(VfxEffectKind.ArmorRicochet, "vfx.combat.impact.armor", "material.vfx.impact.metal", new(2), 14, 650, new(1.8f, 1.1f, .22f, 1));
         Add(VfxEffectKind.ArmorPenetration, "vfx.combat.impact.armor", "material.vfx.impact.metal", new(1.5f), 12, 650, new(3.2f, .65f, .1f, 1));
         Add(VfxEffectKind.EjectedCasing, "vfx.destruction.debris", "material.vfx.impact.dirt", new(.12f), 30, 75, new(.48f, .31f, .09f, 1), true);
+        Add(VfxEffectKind.ProjectileSmokeTrail, "vfx.combat.projectile.generic_explosive", "material.vfx.projectile",
+            new(.18f, .18f, 1), 60, 1050, new(.35f, .34f, .32f, .45f));
         foreach (VfxPresentationDefinition definition in result.Values) definition.Validate();
         return result;
 

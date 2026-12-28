@@ -1,0 +1,113 @@
+{
+  "scope": "Supplemental local native fixed-scene measurements; reference-machine acceptance remains open in #583",
+  "resolution": "1920x1080",
+  "quality": "Medium",
+  "daylight": "Dusk",
+  "distanceMeters": 120,
+  "warmupFrames": 64,
+  "requestedCpuFrames": 512,
+  "order": [
+    "before-1",
+    "after-1",
+    "after-2",
+    "before-2"
+  ],
+  "cases": [
+    {
+      "run": "before-1",
+      "sourceCommit": "6645d2b10795b0e85d907c345b043985d4bf6c26",
+      "case": "BattleVillage-1920x1080-Medium-CloseTactical-Dusk",
+      "cpuSamples": 512,
+      "completedGpuSamples": 487,
+      "frameGpuP95Milliseconds": 2.20992,
+      "particleGpuP95Milliseconds": 0.042848,
+      "activeParticles": 215,
+      "particleCapacity": 2048,
+      "repeatedPixelsEqual": true
+    },
+    {
+      "run": "before-1",
+      "sourceCommit": "6645d2b10795b0e85d907c345b043985d4bf6c26",
+      "case": "BattleStress-1920x1080-Medium-CloseTactical-Dusk",
+      "cpuSamples": 512,
+      "completedGpuSamples": 477,
+      "frameGpuP95Milliseconds": 3.123328,
+      "particleGpuP95Milliseconds": 0.048992,
+      "activeParticles": 218,
+      "particleCapacity": 2048,
+      "repeatedPixelsEqual": true
+    },
+    {
+      "run": "after-1",
+      "sourceCommit": "b20fa727840d6ae1f1a7add689aca4f5ed6c6c8c",
+      "case": "BattleVillage-1920x1080-Medium-CloseTactical-Dusk",
+      "cpuSamples": 512,
+      "completedGpuSamples": 495,
+      "frameGpuP95Milliseconds": 2.132096,
+      "particleGpuP95Milliseconds": 0.058368,
+      "activeParticles": 235,
+      "particleCapacity": 2048,
+      "repeatedPixelsEqual": true
+    },
+    {
+      "run": "after-1",
+      "sourceCommit": "b20fa727840d6ae1f1a7add689aca4f5ed6c6c8c",
+      "case": "BattleStress-1920x1080-Medium-CloseTactical-Dusk",
+      "cpuSamples": 512,
+      "completedGpuSamples": 497,
+      "frameGpuP95Milliseconds": 3.017984,
+      "particleGpuP95Milliseconds": 0.109408,
+      "activeParticles": 426,
+      "particleCapacity": 2048,
+      "repeatedPixelsEqual": true
+    },
+    {
+      "run": "after-2",
+      "sourceCommit": "b20fa727840d6ae1f1a7add689aca4f5ed6c6c8c",
+      "case": "BattleVillage-1920x1080-Medium-CloseTactical-Dusk",
+      "cpuSamples": 512,
+      "completedGpuSamples": 496,
+      "frameGpuP95Milliseconds": 2.051936,
+      "particleGpuP95Milliseconds": 0.057824,
+      "activeParticles": 235,
+      "particleCapacity": 2048,
+      "repeatedPixelsEqual": true
+    },
+    {
+      "run": "after-2",
+      "sourceCommit": "b20fa727840d6ae1f1a7add689aca4f5ed6c6c8c",
+      "case": "BattleStress-1920x1080-Medium-CloseTactical-Dusk",
+      "cpuSamples": 512,
+      "completedGpuSamples": 498,
+      "frameGpuP95Milliseconds": 3.136576,
+      "particleGpuP95Milliseconds": 0.10944,
+      "activeParticles": 426,
+      "particleCapacity": 2048,
+      "repeatedPixelsEqual": true
+    },
+    {
+      "run": "before-2",
+      "sourceCommit": "6645d2b10795b0e85d907c345b043985d4bf6c26",
+      "case": "BattleVillage-1920x1080-Medium-CloseTactical-Dusk",
+      "cpuSamples": 512,
+      "completedGpuSamples": 493,
+      "frameGpuP95Milliseconds": 2.125888,
+      "particleGpuP95Milliseconds": 0.04272,
+      "activeParticles": 215,
+      "particleCapacity": 2048,
+      "repeatedPixelsEqual": true
+    },
+    {
+      "run": "before-2",
+      "sourceCommit": "6645d2b10795b0e85d907c345b043985d4bf6c26",
+      "case": "BattleStress-1920x1080-Medium-CloseTactical-Dusk",
+      "cpuSamples": 512,
+      "completedGpuSamples": 486,
+      "frameGpuP95Milliseconds": 3.131104,
+      "particleGpuP95Milliseconds": 0.0488,
+      "activeParticles": 218,
+      "particleCapacity": 2048,
+      "repeatedPixelsEqual": true
+    }
+  ]
+}

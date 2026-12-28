@@ -11,10 +11,11 @@ public readonly record struct GraphicsParticle(Vector4 OriginAge, Vector4 Veloci
 {
     internal void Validate()
     {
+        float maximumRadius = Shape.Z switch { 13 => 64, >= ParticlePicture.SheetKind => 28, _ => 16 };
         if (!Finite(OriginAge) || OriginAge.W < 0 || !Finite(VelocityLife) || VelocityLife.W is < .05f or > 15 ||
             !Finite(Color) || Color.W is < 0 or > 1 || Color.X < 0 || Color.Y < 0 || Color.Z < 0 ||
-            !Finite(Shape) || Shape.X <= 0 || Shape.X > (Shape.Z < ParticlePicture.SheetKind ? 16 : 28) || MathF.Abs(Shape.Y) > 20 ||
-            Shape.Z is < 0 or > 10 && Shape.Z != 14 && !ParticlePicture.TryRead(Shape.Z, out _))
+            !Finite(Shape) || Shape.X <= 0 || Shape.X > maximumRadius || MathF.Abs(Shape.Y) > 20 ||
+            Shape.Z is < 0 or > 14 && !ParticlePicture.TryRead(Shape.Z, out _))
             throw new ArgumentException("Particle initial conditions must be finite and bounded.");
     }
     private static bool Finite(Vector4 value) => float.IsFinite(value.X) && float.IsFinite(value.Y) && float.IsFinite(value.Z) && float.IsFinite(value.W);
@@ -63,10 +64,12 @@ public sealed class GpuParticleRenderer : IDisposable
     public static IGraphicsPipeline CreatePipeline(IGraphicsPipelineFactory graphics, bool hasSheet) => graphics.CreateGraphicsPipeline(new(
         GraphicsShaders.Default.Compile(GraphicsShaderText.Read(typeof(GpuParticleRenderer).Assembly, "Particle.vs.hlsl"),
             GraphicsShaderStage.Vertex, "VSMain", "ParticleVertex.hlsl"),
-        GraphicsShaders.Default.Compile((hasSheet ? "" : "#define PARTICLE_NO_SHEET\n") + GraphicsShaderText.Read(typeof(GpuParticleRenderer).Assembly, "Particle.ps.hlsl"),
+        GraphicsShaders.Default.Compile((hasSheet ? "" : "#define PARTICLE_NO_SHEET\n") +
+            (graphics.LocalLights.Enabled ? "#define PARTICLE_LOCAL_LIGHTS\n" : "") + GraphicsShaderText.Read(typeof(GpuParticleRenderer).Assembly, "Particle.ps.hlsl"),
             GraphicsShaderStage.Pixel, "PSMain", "ParticlePixel.hlsl"))
     {
         VertexRootConstantCount = 32, PixelTextureCount = hasSheet ? SheetTextureCount : 0, CullMode = GraphicsCullMode.None, AlphaBlendEnabled = true, SceneDepthReceiver = true,
+        ParticleLocalLights = graphics.LocalLights.Enabled,
         FadesSurfaceAlpha = graphics.AmbientOcclusion.Enabled && !graphics.TemporalAntialiasing,
         TargetFormat = graphics.SceneOutput.Enabled ? GraphicsFrameTargetFormat.Rgba16Float : GraphicsFrameTargetFormat.Rgba8Unorm,
         VertexElements = [new("TEXCOORD",0,GraphicsVertexElementFormat.Float4,0,0,GraphicsVertexInputRate.PerInstance,1),

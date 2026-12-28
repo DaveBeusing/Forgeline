@@ -36,8 +36,8 @@ public sealed class ParticleDepthOrderingTests
         var view = Matrix4x4.CreateLookAt(new(0, 8, 12), Vector3.Zero, Vector3.UnitY);
         GraphicsParticle particle = Particle(new(2, 3, -4), new(1, 2, 3), .75f, -9.8f, ParticleVisualKind.Smoke, .35f);
         const float age = .75f;
-        float curl = MathF.Sin(age * 2 + .35f) * age * .3f;
-        Vector3 center = new(2 + age + curl, 3 + 2 * age + .5f * -9.8f * age * age, -4 + 3 * age + curl);
+        Vector2 wind = Vector2.Normalize(new(3.2f, 1.4f)) * age * .1f;
+        Vector3 center = new(2 + age + wind.X, 3 + 2 * age + .5f * -9.8f * age * age, -4 + 3 * age + wind.Y);
         float expected = -Vector3.Transform(center, view).Z;
         Assert.InRange(MathF.Abs(expected - ParticleDepthOrdering.ViewDepth(particle, view)), 0, .00001f);
         Assert.Equal(new Vector4(2, 3, -4, age), particle.OriginAge);

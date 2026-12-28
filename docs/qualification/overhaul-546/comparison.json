@@ -1,0 +1,586 @@
+{
+  "baselineCommit": "6645d2b10795b0e85d907c345b043985d4bf6c26",
+  "currentCommit": "29cc1cb2eb964d512bd0aa2217efc3f77d6f3114",
+  "softwareRendering": true,
+  "referenceMachinePerformance": "Open in issue #583",
+  "caseCount": 64,
+  "publishedPairCount": 16,
+  "cases": [
+    {
+      "case": "ClearDay-far/BattleStress-640x360-Low-CloseTactical.png",
+      "baselineImageSha256": "3E9448D8CF716CE08C9BA8988E65F67E09B11F2FB7C85D4D628245B4CCB2B758",
+      "currentImageSha256": "9575109D5D0AC9F78547DB0547054D827E891CFE0650AC617DD8625ECBA02E3F",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": true
+    },
+    {
+      "case": "ClearDay-far/BattleStress-640x360-Low-NormalGameplay.png",
+      "baselineImageSha256": "71878AB1325B5C65BEEB2428955075D75FD6AE46640D4538920498D58650C9B1",
+      "currentImageSha256": "E941D3E863B906D8EA7C5FF0396B568A7819CC4FD96F524CE39AE2A6C36B4A73",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "ClearDay-far/BattleStress-640x360-Low-Strategic.png",
+      "baselineImageSha256": "85B0E2A6AD03C2FDDF2BA4BAFC308FBEE3069392C34AE7474ED3A81C36E22036",
+      "currentImageSha256": "85B0E2A6AD03C2FDDF2BA4BAFC308FBEE3069392C34AE7474ED3A81C36E22036",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "ClearDay-far/BattleStress-640x360-Medium-CloseTactical.png",
+      "baselineImageSha256": "3E9448D8CF716CE08C9BA8988E65F67E09B11F2FB7C85D4D628245B4CCB2B758",
+      "currentImageSha256": "9575109D5D0AC9F78547DB0547054D827E891CFE0650AC617DD8625ECBA02E3F",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": true
+    },
+    {
+      "case": "ClearDay-far/BattleStress-640x360-Medium-NormalGameplay.png",
+      "baselineImageSha256": "71878AB1325B5C65BEEB2428955075D75FD6AE46640D4538920498D58650C9B1",
+      "currentImageSha256": "E941D3E863B906D8EA7C5FF0396B568A7819CC4FD96F524CE39AE2A6C36B4A73",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "ClearDay-far/BattleStress-640x360-Medium-Strategic.png",
+      "baselineImageSha256": "85B0E2A6AD03C2FDDF2BA4BAFC308FBEE3069392C34AE7474ED3A81C36E22036",
+      "currentImageSha256": "85B0E2A6AD03C2FDDF2BA4BAFC308FBEE3069392C34AE7474ED3A81C36E22036",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "ClearDay-far/BattleVillage-640x360-Low-CloseTactical.png",
+      "baselineImageSha256": "39D853E0D26E165E8E6D576A8944D12C2EB2702AD3C15C08D53CBD0240D5BE22",
+      "currentImageSha256": "40C43203D1B43C1303E628E6BB3ACE8796266C2D76D77B1D9BA8A2EB01F6FB17",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": true
+    },
+    {
+      "case": "ClearDay-far/BattleVillage-640x360-Low-NormalGameplay.png",
+      "baselineImageSha256": "59E005247469361699FD473C7BD800F864C83B356FB86B1B05DB81AF93BC9BE1",
+      "currentImageSha256": "5ED019B8BA3616966AFFCE6E1DD79423E107E5EB3EAF8D825CB2066C0E4DB828",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "ClearDay-far/BattleVillage-640x360-Low-Strategic.png",
+      "baselineImageSha256": "E44951FF7EF85BB382FD59D319B8EFF0403DDA17605347D758DA9B3EA4D03C50",
+      "currentImageSha256": "E44951FF7EF85BB382FD59D319B8EFF0403DDA17605347D758DA9B3EA4D03C50",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "ClearDay-far/BattleVillage-640x360-Medium-CloseTactical.png",
+      "baselineImageSha256": "39D853E0D26E165E8E6D576A8944D12C2EB2702AD3C15C08D53CBD0240D5BE22",
+      "currentImageSha256": "40C43203D1B43C1303E628E6BB3ACE8796266C2D76D77B1D9BA8A2EB01F6FB17",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": true
+    },
+    {
+      "case": "ClearDay-far/BattleVillage-640x360-Medium-NormalGameplay.png",
+      "baselineImageSha256": "59E005247469361699FD473C7BD800F864C83B356FB86B1B05DB81AF93BC9BE1",
+      "currentImageSha256": "5ED019B8BA3616966AFFCE6E1DD79423E107E5EB3EAF8D825CB2066C0E4DB828",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "ClearDay-far/BattleVillage-640x360-Medium-Strategic.png",
+      "baselineImageSha256": "E44951FF7EF85BB382FD59D319B8EFF0403DDA17605347D758DA9B3EA4D03C50",
+      "currentImageSha256": "E44951FF7EF85BB382FD59D319B8EFF0403DDA17605347D758DA9B3EA4D03C50",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "ClearDay-near/BattleStress-640x360-Low-CloseTactical-Inspection40.png",
+      "baselineImageSha256": "76E9F81A21D8D4DB55B9BAE39C423BFFAABABCE6CD09B3B15E0961CD4CD2AAD4",
+      "currentImageSha256": "C7F86680124166CDDCD74E5589F0AD37079E76D2AA965D9ED39B12C863E77A65",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "ClearDay-near/BattleStress-640x360-Medium-CloseTactical-Inspection40.png",
+      "baselineImageSha256": "76E9F81A21D8D4DB55B9BAE39C423BFFAABABCE6CD09B3B15E0961CD4CD2AAD4",
+      "currentImageSha256": "C7F86680124166CDDCD74E5589F0AD37079E76D2AA965D9ED39B12C863E77A65",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "ClearDay-near/BattleVillage-640x360-Low-CloseTactical-Inspection40.png",
+      "baselineImageSha256": "503F770EB3FC7E1C2287368AA4898790D5CC5B683A75D16E80976F0E31448931",
+      "currentImageSha256": "4D87FE8B1A18830A905D363CA395A350788E88735027C32B53C25AABE6932FB1",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "ClearDay-near/BattleVillage-640x360-Medium-CloseTactical-Inspection40.png",
+      "baselineImageSha256": "503F770EB3FC7E1C2287368AA4898790D5CC5B683A75D16E80976F0E31448931",
+      "currentImageSha256": "4D87FE8B1A18830A905D363CA395A350788E88735027C32B53C25AABE6932FB1",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "Dusk-far/BattleStress-640x360-Low-CloseTactical-Dusk.png",
+      "baselineImageSha256": "5CB5C1633D6F21BA387200DA2B048BAFEC8E99772815F393FD87DF6A7114E73E",
+      "currentImageSha256": "1CFF264BD28E3F9D0EB2A70FFA5B0056BD604FBB6BC423FD3B4E032B6A687257",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": true
+    },
+    {
+      "case": "Dusk-far/BattleStress-640x360-Low-NormalGameplay-Dusk.png",
+      "baselineImageSha256": "43823CA3617DA441632DF20F74E0BD656FC6298E03BC6869161BA6D818B00269",
+      "currentImageSha256": "B2857EDA392FE71F50FA15D473FD4E10542C7207E7E411F3E3DE09B05DDC5E2D",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "Dusk-far/BattleStress-640x360-Low-Strategic-Dusk.png",
+      "baselineImageSha256": "3CBFC17CC9A8CA50D7730FA4EE42E8F4FFF948AD9715366137B09A2083E736C5",
+      "currentImageSha256": "3CBFC17CC9A8CA50D7730FA4EE42E8F4FFF948AD9715366137B09A2083E736C5",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "Dusk-far/BattleStress-640x360-Medium-CloseTactical-Dusk.png",
+      "baselineImageSha256": "5CB5C1633D6F21BA387200DA2B048BAFEC8E99772815F393FD87DF6A7114E73E",
+      "currentImageSha256": "1CFF264BD28E3F9D0EB2A70FFA5B0056BD604FBB6BC423FD3B4E032B6A687257",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": true
+    },
+    {
+      "case": "Dusk-far/BattleStress-640x360-Medium-NormalGameplay-Dusk.png",
+      "baselineImageSha256": "43823CA3617DA441632DF20F74E0BD656FC6298E03BC6869161BA6D818B00269",
+      "currentImageSha256": "B2857EDA392FE71F50FA15D473FD4E10542C7207E7E411F3E3DE09B05DDC5E2D",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "Dusk-far/BattleStress-640x360-Medium-Strategic-Dusk.png",
+      "baselineImageSha256": "3CBFC17CC9A8CA50D7730FA4EE42E8F4FFF948AD9715366137B09A2083E736C5",
+      "currentImageSha256": "3CBFC17CC9A8CA50D7730FA4EE42E8F4FFF948AD9715366137B09A2083E736C5",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "Dusk-far/BattleVillage-640x360-Low-CloseTactical-Dusk.png",
+      "baselineImageSha256": "9A4459EFB853680AC55EECACF044BA0557C8CCE087AD85410CE52ECF22BD9300",
+      "currentImageSha256": "7D48C3A25711B15E0DA8F8943270A136BE9678325DC0FF90ED4A3DA0FCB9C161",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": true
+    },
+    {
+      "case": "Dusk-far/BattleVillage-640x360-Low-NormalGameplay-Dusk.png",
+      "baselineImageSha256": "386814E964A0F1B4417563FC75D5EB0BD5BB6D7D02D2B4E7B3363A8EB5F2660C",
+      "currentImageSha256": "0C50F3459D88A9BE266768D008ACF1B4144C596264D5809FC4CFD938539931CC",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "Dusk-far/BattleVillage-640x360-Low-Strategic-Dusk.png",
+      "baselineImageSha256": "AB4C6A6B892B600860827148CF46DAF34CA64E1B36A4DFCF8D0154D6A6039B90",
+      "currentImageSha256": "AB4C6A6B892B600860827148CF46DAF34CA64E1B36A4DFCF8D0154D6A6039B90",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "Dusk-far/BattleVillage-640x360-Medium-CloseTactical-Dusk.png",
+      "baselineImageSha256": "9A4459EFB853680AC55EECACF044BA0557C8CCE087AD85410CE52ECF22BD9300",
+      "currentImageSha256": "7D48C3A25711B15E0DA8F8943270A136BE9678325DC0FF90ED4A3DA0FCB9C161",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": true
+    },
+    {
+      "case": "Dusk-far/BattleVillage-640x360-Medium-NormalGameplay-Dusk.png",
+      "baselineImageSha256": "386814E964A0F1B4417563FC75D5EB0BD5BB6D7D02D2B4E7B3363A8EB5F2660C",
+      "currentImageSha256": "0C50F3459D88A9BE266768D008ACF1B4144C596264D5809FC4CFD938539931CC",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "Dusk-far/BattleVillage-640x360-Medium-Strategic-Dusk.png",
+      "baselineImageSha256": "AB4C6A6B892B600860827148CF46DAF34CA64E1B36A4DFCF8D0154D6A6039B90",
+      "currentImageSha256": "AB4C6A6B892B600860827148CF46DAF34CA64E1B36A4DFCF8D0154D6A6039B90",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "Dusk-near/BattleStress-640x360-Low-CloseTactical-Dusk-Inspection40.png",
+      "baselineImageSha256": "B91BC16765688119E67799599BA70514120C0E168F82BCBEE700F7FDADE1D24D",
+      "currentImageSha256": "0199F7B6F1C9343A41B0B690AE82351F754C1D21732B3585EF6FE030C74F7BC1",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "Dusk-near/BattleStress-640x360-Medium-CloseTactical-Dusk-Inspection40.png",
+      "baselineImageSha256": "B91BC16765688119E67799599BA70514120C0E168F82BCBEE700F7FDADE1D24D",
+      "currentImageSha256": "0199F7B6F1C9343A41B0B690AE82351F754C1D21732B3585EF6FE030C74F7BC1",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "Dusk-near/BattleVillage-640x360-Low-CloseTactical-Dusk-Inspection40.png",
+      "baselineImageSha256": "A62984BA258B088C3B268735ECEDA2B83A45CE127D74377A23C987268B13AD10",
+      "currentImageSha256": "9C9B42CD7909AC938A04D8B728AB8638C82D578B7BB919B92202B9024B99B508",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "Dusk-near/BattleVillage-640x360-Medium-CloseTactical-Dusk-Inspection40.png",
+      "baselineImageSha256": "A62984BA258B088C3B268735ECEDA2B83A45CE127D74377A23C987268B13AD10",
+      "currentImageSha256": "9C9B42CD7909AC938A04D8B728AB8638C82D578B7BB919B92202B9024B99B508",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "Night-far/BattleStress-640x360-Low-CloseTactical-Night.png",
+      "baselineImageSha256": "0216C5335C104E17A8FA39F458F8BFFF424171B916D62022DEBA6159566A943E",
+      "currentImageSha256": "CB5CAC211F24A3169FAE3B0AE16CD766C08EF6D5C24A909942972C9116FCE143",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": true
+    },
+    {
+      "case": "Night-far/BattleStress-640x360-Low-NormalGameplay-Night.png",
+      "baselineImageSha256": "20EBD86DF0CE44ADA29A463B1FA760EA12D9EB41C8E4CE53555905EC7A94CE29",
+      "currentImageSha256": "1AD930E2E4FDDA4A9AC50D97E52DA03DAC152360D99DF7F19B63583F9E0F24E8",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "Night-far/BattleStress-640x360-Low-Strategic-Night.png",
+      "baselineImageSha256": "F977D0246C53471BD86926F135270DA5FE4CB41CC00E00C49C71466E57F90043",
+      "currentImageSha256": "F977D0246C53471BD86926F135270DA5FE4CB41CC00E00C49C71466E57F90043",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "Night-far/BattleStress-640x360-Medium-CloseTactical-Night.png",
+      "baselineImageSha256": "0216C5335C104E17A8FA39F458F8BFFF424171B916D62022DEBA6159566A943E",
+      "currentImageSha256": "CB5CAC211F24A3169FAE3B0AE16CD766C08EF6D5C24A909942972C9116FCE143",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": true
+    },
+    {
+      "case": "Night-far/BattleStress-640x360-Medium-NormalGameplay-Night.png",
+      "baselineImageSha256": "20EBD86DF0CE44ADA29A463B1FA760EA12D9EB41C8E4CE53555905EC7A94CE29",
+      "currentImageSha256": "1AD930E2E4FDDA4A9AC50D97E52DA03DAC152360D99DF7F19B63583F9E0F24E8",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "Night-far/BattleStress-640x360-Medium-Strategic-Night.png",
+      "baselineImageSha256": "F977D0246C53471BD86926F135270DA5FE4CB41CC00E00C49C71466E57F90043",
+      "currentImageSha256": "F977D0246C53471BD86926F135270DA5FE4CB41CC00E00C49C71466E57F90043",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "Night-far/BattleVillage-640x360-Low-CloseTactical-Night.png",
+      "baselineImageSha256": "111AD54C105BEA65518C1F6AD6A496BE2CB0E19910B9ABF7131638780CC1754C",
+      "currentImageSha256": "7E6F692CB6FC7A34755EADBD17223BB43136339581D7627A3206BCCFE3A290FF",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": true
+    },
+    {
+      "case": "Night-far/BattleVillage-640x360-Low-NormalGameplay-Night.png",
+      "baselineImageSha256": "A08D72683D95FD4F063215985315CA5E5018B72B9BB4D61154AAD5AE0598C719",
+      "currentImageSha256": "F6070BD5A7A69C7E8CDB24176E8E93622EF0C2DA685C9556B0E6655D2BCDE76B",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "Night-far/BattleVillage-640x360-Low-Strategic-Night.png",
+      "baselineImageSha256": "C57917AEEF73F9EAA017422323D47A5CB7C7A5BF4A0C95DC52FB01D7924C728A",
+      "currentImageSha256": "C57917AEEF73F9EAA017422323D47A5CB7C7A5BF4A0C95DC52FB01D7924C728A",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "Night-far/BattleVillage-640x360-Medium-CloseTactical-Night.png",
+      "baselineImageSha256": "111AD54C105BEA65518C1F6AD6A496BE2CB0E19910B9ABF7131638780CC1754C",
+      "currentImageSha256": "7E6F692CB6FC7A34755EADBD17223BB43136339581D7627A3206BCCFE3A290FF",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": true
+    },
+    {
+      "case": "Night-far/BattleVillage-640x360-Medium-NormalGameplay-Night.png",
+      "baselineImageSha256": "A08D72683D95FD4F063215985315CA5E5018B72B9BB4D61154AAD5AE0598C719",
+      "currentImageSha256": "F6070BD5A7A69C7E8CDB24176E8E93622EF0C2DA685C9556B0E6655D2BCDE76B",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "Night-far/BattleVillage-640x360-Medium-Strategic-Night.png",
+      "baselineImageSha256": "C57917AEEF73F9EAA017422323D47A5CB7C7A5BF4A0C95DC52FB01D7924C728A",
+      "currentImageSha256": "C57917AEEF73F9EAA017422323D47A5CB7C7A5BF4A0C95DC52FB01D7924C728A",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "Night-near/BattleStress-640x360-Low-CloseTactical-Night-Inspection40.png",
+      "baselineImageSha256": "824AA4EBF1D34D541403DABD96BD2CD2363DAD4E3BC64F95429C2B43E6B3DB18",
+      "currentImageSha256": "00A3F45A755DCB65EE0BDA8E074B63C7150066094EBFBA7C09A190A0735860DF",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "Night-near/BattleStress-640x360-Medium-CloseTactical-Night-Inspection40.png",
+      "baselineImageSha256": "824AA4EBF1D34D541403DABD96BD2CD2363DAD4E3BC64F95429C2B43E6B3DB18",
+      "currentImageSha256": "00A3F45A755DCB65EE0BDA8E074B63C7150066094EBFBA7C09A190A0735860DF",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "Night-near/BattleVillage-640x360-Low-CloseTactical-Night-Inspection40.png",
+      "baselineImageSha256": "52F75D262FDAA2EFB6ED7B80E65C87AADF08C1A9C07BE9A2873AC605120DDB82",
+      "currentImageSha256": "213E9D1195D2B1B6A6E6ECDB3588336E7B433A847FA529153AF1016C5F388733",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "Night-near/BattleVillage-640x360-Medium-CloseTactical-Night-Inspection40.png",
+      "baselineImageSha256": "52F75D262FDAA2EFB6ED7B80E65C87AADF08C1A9C07BE9A2873AC605120DDB82",
+      "currentImageSha256": "213E9D1195D2B1B6A6E6ECDB3588336E7B433A847FA529153AF1016C5F388733",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "Overcast-far/BattleStress-640x360-Low-CloseTactical-Overcast.png",
+      "baselineImageSha256": "46F2431C14F0A3AC3AF9A8AF0DA1165E6598455B85883E6F82FE7B2EA569C9F7",
+      "currentImageSha256": "5624ED05D49BBA861B3A7E51B0174F58E9BFBD4104AA9B7C835F665EFFC60BEB",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": true
+    },
+    {
+      "case": "Overcast-far/BattleStress-640x360-Low-NormalGameplay-Overcast.png",
+      "baselineImageSha256": "E989B9FF0A1AC07B7FFD0A381E8B9A66C59A8E1C8CC988911E58180AA9870E13",
+      "currentImageSha256": "896F354DF75E5F07A590496599C385833D93AADC66DF2432386710F7958A068F",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "Overcast-far/BattleStress-640x360-Low-Strategic-Overcast.png",
+      "baselineImageSha256": "04CE9EAA555D50C76C1CB8A0C18407BE723E6C58850BDC2EFA939E5F0E63ED6E",
+      "currentImageSha256": "04CE9EAA555D50C76C1CB8A0C18407BE723E6C58850BDC2EFA939E5F0E63ED6E",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "Overcast-far/BattleStress-640x360-Medium-CloseTactical-Overcast.png",
+      "baselineImageSha256": "46F2431C14F0A3AC3AF9A8AF0DA1165E6598455B85883E6F82FE7B2EA569C9F7",
+      "currentImageSha256": "5624ED05D49BBA861B3A7E51B0174F58E9BFBD4104AA9B7C835F665EFFC60BEB",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": true
+    },
+    {
+      "case": "Overcast-far/BattleStress-640x360-Medium-NormalGameplay-Overcast.png",
+      "baselineImageSha256": "E989B9FF0A1AC07B7FFD0A381E8B9A66C59A8E1C8CC988911E58180AA9870E13",
+      "currentImageSha256": "896F354DF75E5F07A590496599C385833D93AADC66DF2432386710F7958A068F",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "Overcast-far/BattleStress-640x360-Medium-Strategic-Overcast.png",
+      "baselineImageSha256": "04CE9EAA555D50C76C1CB8A0C18407BE723E6C58850BDC2EFA939E5F0E63ED6E",
+      "currentImageSha256": "04CE9EAA555D50C76C1CB8A0C18407BE723E6C58850BDC2EFA939E5F0E63ED6E",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "Overcast-far/BattleVillage-640x360-Low-CloseTactical-Overcast.png",
+      "baselineImageSha256": "A5CC65B81A1D24CFE645596360273D45FD2C448637E15C599FD5330109CDCC0B",
+      "currentImageSha256": "BC5B7CB7BF58CCA0E7072AC84347167D5ED6AA839D38F1BB07FA4C39FCD9EDA2",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": true
+    },
+    {
+      "case": "Overcast-far/BattleVillage-640x360-Low-NormalGameplay-Overcast.png",
+      "baselineImageSha256": "630715012F6917C5E3797A189BF509315D645F2F8E35D8A2C39C3864F11281C5",
+      "currentImageSha256": "87CAC68FEF795E6D33A8D2C6FF46C57889319CA004E588A92A3625BE60DBC41D",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "Overcast-far/BattleVillage-640x360-Low-Strategic-Overcast.png",
+      "baselineImageSha256": "EA3A70679EC75D9B3434D6ADB3C7EFE7BE692BB90FF97CFDF6AC719DDC1727DD",
+      "currentImageSha256": "EA3A70679EC75D9B3434D6ADB3C7EFE7BE692BB90FF97CFDF6AC719DDC1727DD",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "Overcast-far/BattleVillage-640x360-Medium-CloseTactical-Overcast.png",
+      "baselineImageSha256": "A5CC65B81A1D24CFE645596360273D45FD2C448637E15C599FD5330109CDCC0B",
+      "currentImageSha256": "BC5B7CB7BF58CCA0E7072AC84347167D5ED6AA839D38F1BB07FA4C39FCD9EDA2",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": true
+    },
+    {
+      "case": "Overcast-far/BattleVillage-640x360-Medium-NormalGameplay-Overcast.png",
+      "baselineImageSha256": "630715012F6917C5E3797A189BF509315D645F2F8E35D8A2C39C3864F11281C5",
+      "currentImageSha256": "87CAC68FEF795E6D33A8D2C6FF46C57889319CA004E588A92A3625BE60DBC41D",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "Overcast-far/BattleVillage-640x360-Medium-Strategic-Overcast.png",
+      "baselineImageSha256": "EA3A70679EC75D9B3434D6ADB3C7EFE7BE692BB90FF97CFDF6AC719DDC1727DD",
+      "currentImageSha256": "EA3A70679EC75D9B3434D6ADB3C7EFE7BE692BB90FF97CFDF6AC719DDC1727DD",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "Overcast-near/BattleStress-640x360-Low-CloseTactical-Overcast-Inspection40.png",
+      "baselineImageSha256": "91FFA27CAC55F4E393002309E5D4769A132405DD5D26533AA829B47D80BD7336",
+      "currentImageSha256": "C8BEDADADDA031557F04C9C69A8E5EE9E8F51B50BF950626DE8E610E7458A822",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "Overcast-near/BattleStress-640x360-Medium-CloseTactical-Overcast-Inspection40.png",
+      "baselineImageSha256": "91FFA27CAC55F4E393002309E5D4769A132405DD5D26533AA829B47D80BD7336",
+      "currentImageSha256": "C8BEDADADDA031557F04C9C69A8E5EE9E8F51B50BF950626DE8E610E7458A822",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "Overcast-near/BattleVillage-640x360-Low-CloseTactical-Overcast-Inspection40.png",
+      "baselineImageSha256": "23D8E05A3A61C3ED1F4629995A1B3530997F9644926B6E9C69E19C8C90579684",
+      "currentImageSha256": "C3164C64103397E81A4BE2CAF220109DAEE95A4114AE3E9E19136C469B2E6AE0",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    },
+    {
+      "case": "Overcast-near/BattleVillage-640x360-Medium-CloseTactical-Overcast-Inspection40.png",
+      "baselineImageSha256": "23D8E05A3A61C3ED1F4629995A1B3530997F9644926B6E9C69E19C8C90579684",
+      "currentImageSha256": "C3164C64103397E81A4BE2CAF220109DAEE95A4114AE3E9E19136C469B2E6AE0",
+      "baselineStructuralStatus": "structural-pass",
+      "currentStructuralStatus": "structural-pass",
+      "sameRuntimePayload": true,
+      "publishedPair": false
+    }
+  ]
+}
