@@ -16,6 +16,19 @@ namespace ForgeLine.Presentation.Tests;
 [Collection("Native scene output")]
 public sealed class SmokeScreenPresentationTests
 {
+    [Fact]
+    public void LowAdmitsEverySightCircleBeforeSpendingTheCapacityOnPuffs()
+    {
+        var clouds = Enumerable.Range(0, SmokeScreenSet.MaximumClouds).Select(index =>
+            Cloud(index, new(index % 8 * 8 - 28, 0, index / 8 * 8 - 28)) with
+                { Transform = new(new(index % 8 * 8 - 28, 0, index / 8 * 8 - 28), Quaternion.Identity, Vector3.One) }).ToArray();
+        var submission = ParticleEffectSubmissionTests.Create(ParticleQuality.Low);
+        submission.Prepare(ParticleWorld(clouds), new(new() { InitialDistance = 420, MaximumDistance = 1000 }), 1280, 720, .1, false);
+        Assert.Equal(SmokeScreenSet.MaximumClouds, submission.Particles.ToArray().Count(particle => particle.Shape.Z == (float)ParticleVisualKind.SmokeBase));
+        Assert.Equal(0, submission.Diagnostics.FallbackEffects);
+        Assert.InRange(submission.Particles.Length, SmokeScreenSet.MaximumClouds, new ParticleSettings(ParticleQuality.Low).Capacity);
+    }
+
     [Theory]
     [InlineData(-30f, 10f)]
     [InlineData(-50f, 10f)]

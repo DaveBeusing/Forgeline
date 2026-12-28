@@ -186,7 +186,7 @@ internal static class ParticleEffectLayers
             case VfxEffectKind.SmokeScreen:
                 return [
                     new(Part(ParticleVisualKind.SmokeBase, 1, 5, 4, 0, 0), new(.62f, .63f, .62f, .8f)),
-                    new(Part(ParticleVisualKind.Smoke, 22, 5, 4, .1f, 0), new(.62f, .63f, .62f, .85f)) { FillsRadius = true, MaximumHeightShare = .5f }
+                    new(Part(ParticleVisualKind.Smoke, 22, 5, 4, .1f, 0), new(.62f, .63f, .62f, .85f)) { FillsRadius = true, MaximumHeightShare = .5f, Tier = 1 }
                 ];
             // Smoke that stays above wrecks and burning buildings.
             case VfxEffectKind.PersistentHeavySmoke:
