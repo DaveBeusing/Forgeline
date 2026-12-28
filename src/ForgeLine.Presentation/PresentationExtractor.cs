@@ -28,6 +28,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     private readonly PresentationExtractionContext? _extraction;
     private readonly RuntimeAssetCatalog? _runtimeAssets;
     private readonly TerrainPresentationProfile? _impactTerrain;
+    private readonly SettlementImpactIndex? _impactSettlement;
     private readonly Dictionary<EntityId, (WorldVisualId Visual, ResourceDepositVariantSelection Selection, Vector3 Tint)> _resourceVariants = [];
     private readonly ResourceDepositFieldComposer? _resourceFields;
     private readonly IChunkDecorationProvider? _decorations;
@@ -115,6 +116,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             runtimeAssets, decorations: decorations, terrainProfile: terrainProfile)
     {
         _extraction = extraction;
+        _impactSettlement = new(extraction.Scenario.Battlefield.Settlement);
         _resourceVariants = ResourceDepositVariantSeed.CreateMap(extraction.Scenario);
         _resourceFields = ResourceDepositFieldComposer.Create(extraction.Scenario, runtimeAssets);
         _worldAudio = new();
@@ -1451,7 +1453,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             if (ImpactSurfaces.FromKnownTarget(knownClass, material) is { } known) return known;
         }
         Vector3 normal = Vector3.UnitY;
-        if (_extraction is not null && ImpactSurfaces.FromSettlement(_extraction.Scenario.Battlefield.Settlement, position) is { } settlement)
+        if (_impactSettlement?.At(position) is { } settlement)
             return settlement;
         if (_extraction is not null && _extraction.Scenario.Terrain.TrySampleNormal(position.X, position.Z, out var sampled)) normal = sampled;
         return ImpactSurfaces.FromTerrain(_impactTerrain, position, normal);

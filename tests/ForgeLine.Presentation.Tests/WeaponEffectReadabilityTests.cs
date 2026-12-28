@@ -1,4 +1,6 @@
 using System.Numerics;
+using System.Security.Cryptography;
+using System.Text.Json;
 using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Game;
@@ -10,6 +12,7 @@ namespace ForgeLine.Presentation.Tests;
 
 public sealed class WeaponEffectReadabilityTests
 {
+    private static readonly JsonSerializerOptions FixtureOptions = new() { IncludeFields = true };
     [Theory]
     [InlineData("material.earth", ImpactSurface.Earth)]
     [InlineData("material.world.sand", ImpactSurface.Sand)]
@@ -133,13 +136,41 @@ public sealed class WeaponEffectReadabilityTests
         var unchanged = VisualReferenceScene.Create(VisualReferenceSceneKind.BattleOpenField, terrain);
         Assert.Equal(original.Fingerprint, unchanged.Fingerprint);
         Assert.Equal(original.Target, gallery.Target);
-        Assert.Equal(original.Snapshot.Instances.ToArray().Where(x => !x.VfxFeature.IsSpecified), gallery.Snapshot.Instances.ToArray().Where(x => !x.VfxFeature.IsSpecified));
+        // Resource fields are separately owned immutable objects. Compare their complete serialized input, not object references.
+        byte[] before = JsonSerializer.SerializeToUtf8Bytes(original.Snapshot.Instances.ToArray().Where(x => !x.VfxFeature.IsSpecified).ToArray(), FixtureOptions);
+        byte[] after = JsonSerializer.SerializeToUtf8Bytes(gallery.Snapshot.Instances.ToArray().Where(x => !x.VfxFeature.IsSpecified).ToArray(), FixtureOptions);
+        Assert.Equal(SHA256.HashData(before), SHA256.HashData(after));
         Assert.Equal(original.Snapshot.InstanceCount + 22, gallery.Snapshot.InstanceCount);
         Assert.NotEqual(original.Fingerprint, gallery.Fingerprint);
         Assert.Contains(gallery.Snapshot.Instances.ToArray(), x => x.VfxFeature.Kind == VfxEffectKind.ArmorRicochet);
         Assert.Contains(gallery.Snapshot.Instances.ToArray(), x => x.VfxFeature.Kind == VfxEffectKind.ArmorPenetration);
         foreach (ImpactSurface surface in Enum.GetValues<ImpactSurface>())
             Assert.Contains(gallery.Snapshot.Instances.ToArray(), x => x.VfxFeature.Kind == ImpactSurfaces.Effect(surface));
+    }
+
+    [Fact]
+    public void PreparedSettlementMaterialQueriesMatchAuthoredBoundsWithoutWarmAllocations()
+    {
+        SettlementPlan plan = ScenarioRegistry.Default.Resolve(SettledBattlefields.CentralDivideKey).Battlefield.Settlement;
+        var index = new SettlementImpactIndex(plan);
+        var objects = plan.Objects.Where(x => SettlementCatalog.Models[x.Model].Role == SettlementRole.Building).Take(12).ToArray();
+        Assert.NotEmpty(objects);
+        foreach (var item in objects)
+        {
+            var model = SettlementCatalog.Models[item.Model];
+            Vector3 position = new Vector3(item.X, item.Y, item.Z) * .001f + Vector3.UnitY * model.Height * .0005f * item.ScalePermille * .001f;
+            Assert.Equal(ImpactSurfaces.FromSettlement(plan, position), index.At(position));
+        }
+        Vector3 query = new Vector3(objects[0].X, objects[0].Y, objects[0].Z) * .001f + Vector3.UnitY;
+        for (int i = 0; i < 128; i++) _ = index.At(query);
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        int found = 0;
+        for (int i = 0; i < 1024; i++) if (index.At(query).HasValue) found++;
+        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        Assert.Equal(1024, found);
+        Assert.Equal(0, allocated);
+        Assert.Null(index.At(new(float.NaN, 0, 0)));
+        Assert.Null(index.At(new(-100000, 0, -100000)));
     }
 
     private sealed class Observer(Action<SimulationContext> action) : ISimulationTickObserver

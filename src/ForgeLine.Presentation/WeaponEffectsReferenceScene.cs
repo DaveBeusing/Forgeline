@@ -12,6 +12,7 @@ namespace ForgeLine.Presentation;
 internal static class WeaponEffectsReferenceScene
 {
     internal const int Version = 1;
+    private static readonly JsonSerializerOptions FingerprintOptions = new() { IncludeFields = true };
 
     internal static VisualReferenceScene Create(RuntimeAssetCatalog? assets)
     {
@@ -60,7 +61,7 @@ internal static class WeaponEffectsReferenceScene
         { ChunkDecorations = source.ChunkDecorations, DecalMetrics = source.DecalMetrics, GroundMarks = source.GroundMarks };
         string fingerprint = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new
         { Version, BaseScene = original.Fingerprint, Effects = instances.Where(x => x.Entity.Index >= 0xE547_0000).ToArray() },
-            new JsonSerializerOptions { IncludeFields = true })));
+            FingerprintOptions)));
         return original with { Kind = VisualReferenceSceneKind.WeaponEffectsGalleryV1, Snapshot = snapshot, Fingerprint = fingerprint };
 
         void Add(VfxEffectKind kind, Vector3 position, Quaternion rotation, Vector3? scale = null)

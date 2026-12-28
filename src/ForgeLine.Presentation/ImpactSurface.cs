@@ -13,15 +13,26 @@ public static class ImpactSurfaces
     public static ImpactSurface FromMaterial(string? material)
     {
         if (string.IsNullOrWhiteSpace(material)) return ImpactSurface.Earth;
-        string[] words = material.ToLowerInvariant().Split(['.', '_', '-']);
-        if (words.Contains("water")) return ImpactSurface.Water;
-        if (words.Contains("snow") || words.Contains("ice")) return ImpactSurface.Snow;
-        if (words.Contains("sand")) return ImpactSurface.Sand;
-        if (words.Contains("brick") || words.Contains("plaster") || words.Contains("terracotta")) return ImpactSurface.Brick;
-        if (words.Contains("wood") || words.Contains("timber") || words.Contains("bark")) return ImpactSurface.Wood;
-        if (words.Contains("concrete") || words.Contains("paved")) return ImpactSurface.Concrete;
-        if (words.Contains("metal") || words.Contains("steel")) return ImpactSurface.Metal;
-        return ImpactSurface.Earth;
+        ReadOnlySpan<char> text = material.AsSpan();
+        int first = 0, priority = 0;
+        ImpactSurface result = ImpactSurface.Earth;
+        for (int end = 0; end <= text.Length; end++)
+        {
+            if (end < text.Length && text[end] is not ('.' or '_' or '-')) continue;
+            ReadOnlySpan<char> token = text[first..end];
+            first = end + 1;
+            (int Rank, ImpactSurface Surface) match = Is(token, "water") ? (8, ImpactSurface.Water)
+                : Is(token, "snow") || Is(token, "ice") ? (7, ImpactSurface.Snow)
+                : Is(token, "sand") ? (6, ImpactSurface.Sand)
+                : Is(token, "brick") || Is(token, "plaster") || Is(token, "terracotta") ? (5, ImpactSurface.Brick)
+                : Is(token, "wood") || Is(token, "timber") || Is(token, "bark") ? (4, ImpactSurface.Wood)
+                : Is(token, "concrete") || Is(token, "paved") ? (3, ImpactSurface.Concrete)
+                : Is(token, "metal") || Is(token, "steel") ? (2, ImpactSurface.Metal) : (0, ImpactSurface.Earth);
+            if (match.Rank > priority) { priority = match.Rank; result = match.Surface; }
+        }
+        return result;
+
+        static bool Is(ReadOnlySpan<char> token, ReadOnlySpan<char> word) => token.Equals(word, StringComparison.OrdinalIgnoreCase);
     }
 
     public static VfxEffectKind Effect(ImpactSurface surface) => surface switch
@@ -59,12 +70,12 @@ public static class ImpactSurfaces
     public static ImpactSurface FromSettlementModel(SettlementModel model)
     {
         string name = model.Name;
-        if (!KnownSettlementModels.Contains(name)) return FromMaterial(model.AssetId);
+        if (!KnownSettlementModels.Contains(name)) return FromMaterial(name);
         if (model.Role is SettlementRole.Tree or SettlementRole.Hedge || name.Contains("wood", StringComparison.Ordinal) ||
             name.Contains("log", StringComparison.Ordinal) || name.StartsWith("barn_", StringComparison.Ordinal)) return ImpactSurface.Wood;
         if (name.StartsWith("car_", StringComparison.Ordinal) || name.StartsWith("hall_", StringComparison.Ordinal) || name == "tank") return ImpactSurface.Metal;
         if (name.StartsWith("apartment_", StringComparison.Ordinal) && name != "apartment_brick" || name is "office" or "water_tower" or "silo") return ImpactSurface.Concrete;
-        return model.Role == SettlementRole.Building ? ImpactSurface.Brick : FromMaterial(model.AssetId);
+        return model.Role == SettlementRole.Building ? ImpactSurface.Brick : FromMaterial(name);
     }
 
     /// <summary>Static, authored model bounds at an already visible impact. No hidden entity state is consulted.</summary>
