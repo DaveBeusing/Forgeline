@@ -125,9 +125,8 @@ and wheel-hub motion in LOD0. Weapon/VFX origin resolves at `weapon_muzzle`.
 The production tank retains exact targeting anchors and rigid range names;
 its cosmetic wheel anchors move to the authored axle line. Neutral combined
 reduced LODs omit motion. There is no circulating tread or physical suspension
-solver. Infantry uses bounded travel-driven hip and existing shoulder-recoil
-ranges in LOD0; reduced LODs remain static. A real skeleton/foot-IK/retargeting
-runtime is still absent and is not promised by these rigid sources.
+solver. Infantry has a real skeleton at every detail level, see
+[Infantry skeletal assets](InfantrySkinAssets.md). There is no foot-IK or retargeting at runtime.
 
 ## Materials and damage states
 
@@ -137,7 +136,7 @@ Each family has one stable runtime material:
 material.directorate.unit.<family>
 ```
 
-Those stable IDs resolve through the shared concept surface color and ORM atlases, with existing painted/structural tangent-normal families retained. Authored component UV seams distinguish painted armor, rubber wheels/tracks, canvas infantry/cargo coverings, blue sensor/cab glass, heat-treated barrels and marked logistics modules. The single material per mesh and its LOD identity remain stable; the atlas provides per-surface roughness/metalness without duplicating full texture sets per vehicle.
+Those stable IDs resolve through the shared concept surface color and ORM atlases, with existing painted/structural tangent-normal families retained. Soldiers have an [atlas of their own](InfantrySkinAssets.md#uniforms-and-team-color) with camouflage and team color. Authored component UV seams distinguish painted armor, rubber wheels/tracks, canvas infantry/cargo coverings, blue sensor/cab glass, heat-treated barrels and marked logistics modules. The single material per mesh and its LOD identity remain stable; the atlas provides per-surface roughness/metalness without duplicating full texture sets per vehicle.
 
 Legacy position-only source meshes are remediated deterministically by the Asset Compiler when a textured material requires UV0. The compiler creates box-projected UV seams, then generates tangents for the normal-mapped path. No Directorate gameplay unit remains on the development material fallback solely because its baseline glTF lacked UVs.
 

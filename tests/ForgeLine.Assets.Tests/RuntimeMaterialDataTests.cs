@@ -124,6 +124,14 @@ public sealed class RuntimeMaterialDataTests
                     """u8));
     }
 
+    [Fact]
+    public void UniformsSayThatTheirAlphaIsTheShareOfTheOwnColor()
+    {
+        Assert.False(RuntimeMaterialData.FromPayload("{}"u8).TeamColor);
+        Assert.True(RuntimeMaterialData.FromPayload("""{ "teamColor": true }"""u8).TeamColor);
+        Assert.Throws<InvalidDataException>(() => RuntimeMaterialData.FromPayload("""{ "teamColor": 1 }"""u8));
+    }
+
     [Theory]
     [InlineData("{\"uvOffset\":[1]}")]
     [InlineData("{\"uvOffset\":[1,\"x\"]}")]

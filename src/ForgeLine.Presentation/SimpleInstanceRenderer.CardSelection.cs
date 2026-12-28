@@ -182,6 +182,7 @@ public sealed partial class SimpleInstanceRenderer : ILookSource
         _leavesOutHidden = _selectionFrame.MainViews != 0 && context.CanReadSceneDepth && input.Camera.Distance <= FarthestHiding &&
             (LeavesOutHidden ?? _hidingBenefit.Next(_selector.Counts));
         _lateListFilled = false;
+        frame[SelectionFrameData.Player] = _highlights.Player;
         if (_silhouettePipeline is not null && _highlights.Active)
         {
             _highlights.Describe(frame, new Vector2(2f / input.Width, 2f / input.Height));

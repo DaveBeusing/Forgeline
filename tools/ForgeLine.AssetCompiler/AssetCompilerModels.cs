@@ -121,6 +121,10 @@ public sealed record MaterialSourceDefinition
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool Foliage { get; init; }
 
+    /// <summary>Opaque cloth that takes the color of the team where the alpha of the base color is low.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool TeamColor { get; init; }
+
     public IReadOnlyList<string> ReferencedTextureIds =>
         new[] { BaseColorTexture, NormalTexture, OrmTexture, EmissiveTexture }
             .Where(static value => !string.IsNullOrWhiteSpace(value))

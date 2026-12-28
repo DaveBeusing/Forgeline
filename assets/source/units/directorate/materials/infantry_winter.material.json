@@ -1,0 +1,18 @@
+{
+  "baseColorFactor": [
+    1,
+    1,
+    1,
+    1
+  ],
+  "metallicFactor": 1,
+  "roughnessFactor": 1,
+  "teamColor": true,
+  "baseColorTexture": "texture.directorate.infantry.base_winter",
+  "normalTexture": "texture.directorate.infantry.normal",
+  "ormTexture": "texture.directorate.infantry.orm",
+  "uvScale": [
+    1,
+    1
+  ]
+}

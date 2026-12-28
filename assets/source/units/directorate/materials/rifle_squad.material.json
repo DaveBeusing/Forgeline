@@ -7,9 +7,10 @@
   ],
   "metallicFactor": 1,
   "roughnessFactor": 1,
-  "baseColorTexture": "texture.directorate.surface.atlas_base",
-  "normalTexture": "texture.directorate.surface.atlas_normal",
-  "ormTexture": "texture.directorate.surface.atlas_orm",
+  "teamColor": true,
+  "baseColorTexture": "texture.directorate.infantry.base_temperate",
+  "normalTexture": "texture.directorate.infantry.normal",
+  "ormTexture": "texture.directorate.infantry.orm",
   "uvScale": [
     1,
     1

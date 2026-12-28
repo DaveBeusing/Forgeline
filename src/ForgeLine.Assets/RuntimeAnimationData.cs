@@ -45,7 +45,7 @@ public sealed class AnimationChannel
 public sealed class RuntimeAnimationData
 {
     public const int CurrentVersion = 1, SkeletalVersion = 2;
-    public const int MaximumNodes = 64, MaximumChannels = 128, MaximumKeysPerChannel = 1024, MaximumKeys = 8192;
+    public const int MaximumNodes = 96, MaximumChannels = 160, MaximumKeysPerChannel = 1024, MaximumKeys = 8192;
     public const int MaximumPayloadBytes = 1_048_576;
     public const float MaximumDuration = 120;
 

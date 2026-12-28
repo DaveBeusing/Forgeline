@@ -71,7 +71,7 @@ static const uint RealViews = 5, SilhouetteView = 5, OutlineView = 6, MotionView
 // The list for the kept part of a shadow view comes this many lists later.
 static const uint StillLists = 8;
 static const uint RecordBytes = 48, LookBytes = 64, PartBytes = 80, RowBytes = 112, MotionRowBytes = 128, PlaceBytes = 64;
-static const uint Turns = 1, UnitTrait = 2, Plant = 4, Scenery = 8, CastsShadow = 16, Moves = 32, KeepsLow = 64, Still = 128;
+static const uint Turns = 1, UnitTrait = 2, Plant = 4, Scenery = 8, CastsShadow = 16, Moves = 32, Still = 128;
 // What the processor draws also names the detail level that it has shown, in the two bits after the marks.
 static const uint Taken = 1, Marked = 2, Pointed = 4, TakenLevelShift = 3, MarkBits = 5;
 // A choice holds one bit for every view, then the level and the colors.
@@ -267,8 +267,7 @@ void CSMain(uint3 id : SV_DispatchThreadID)
     {
         // The last level holds on a little, so that nothing changes back and forth.
         float size = diameter > 1e30 ? diameter : diameter * LodScale;
-        if (record.Traits & KeepsLow && size >= 30 * (before == 0 ? 1 : 1.12)) level = 0;
-        else level = size < limits.y * (before >= 2 ? 1.12 : .88) ? 2 : size < limits.x * (before >= 1 ? 1.12 : .88) ? 1 : 0;
+        level = size < limits.y * (before >= 2 ? 1.12 : .88) ? 2 : size < limits.x * (before >= 1 ? 1.12 : .88) ? 1 : 0;
     }
     level = min(level, head.z);
     if (views & 1) Levels.Store2(slot * 8, uint2(level | (Phase() == 0 ? WasShown : (last & WasShown)) | (kept << KeptShift), record.Identity));
@@ -485,6 +484,8 @@ void CSMain(uint3 id : SV_DispatchThreadID)
 
     // Colors of friends, then of enemies: hidden, marked and pointed at.
     uint colors = 192 + 1024 + (choice & EnemyBit ? 48 : 0);
+    // All owners share a look, so the team comes from the object.
+    uint team = asuint(record.Owner == 0 ? 0.0f : record.Owner == FrameWord(21) ? 1.0f : 2.0f);
     uint2 parts = PartsOf(record.Look - 1, choice >> LevelShift & 3);
     for (uint part = parts.x; part < parts.x + parts.y; part++)
     {
@@ -502,8 +503,8 @@ void CSMain(uint3 id : SV_DispatchThreadID)
         {
             // The second list of the main view, or the kept part of a shadow.
             uint second = view + StillLists;
-            if (choice & 1u << view) WriteRow(view, rest.z, placement, color, uint4(rest.x, 0, 0, 0), uint4(0, 0, 0, rest.y));
-            if (choice & 1u << second) WriteRow(second, rest.z, placement, color, uint4(rest.x, 0, 0, 0), uint4(0, 0, 0, rest.y));
+            if (choice & 1u << view) WriteRow(view, rest.z, placement, color, uint4(rest.x, 0, 0, 0), uint4(team, 0, 0, rest.y));
+            if (choice & 1u << second) WriteRow(second, rest.z, placement, color, uint4(rest.x, 0, 0, 0), uint4(team, 0, 0, rest.y));
         }
         if (choice & 1u << SilhouetteView)
             WriteRow(ListOf(SilhouetteView, choice), rest.z, placement, Frame.Load4(colors), uint4(0, 0, FrameWord(29), 0), 0);

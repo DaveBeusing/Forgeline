@@ -26,7 +26,7 @@ internal enum ObjectKind : byte
 /// </summary>
 internal sealed class ObjectSelection(ILookSource source, VegetationRenderSettings vegetation, bool sways, float lodScale) : IObjectFollower, IDisposable
 {
-    private enum Pose : byte { None, Moving, Infantry, LowInfantry, Dying }
+    private enum Pose : byte { None, Moving, Infantry, Dying }
     private struct Entry
     {
         internal ObjectKind Kind;
@@ -103,9 +103,9 @@ internal sealed class ObjectSelection(ILookSource source, VegetationRenderSettin
 
     /// <summary>True if the processor has to draw this object because its parts move visibly.</summary>
     internal bool IsNear(in RenderInstance instance, float diameter) => SimpleInstanceRenderer.MechanicalDetailWeight(diameter,
-        instance.MechanicalPose.Infantry.IsSpecified ? SkinPresentationBounds.DetailThreshold(instance) : DetailPixels(instance.BuildingFeature), lodScale) > 0;
+        instance.MechanicalPose.Infantry.IsSpecified ? SkinPresentationBounds.PosedPixels : DetailPixels(instance.BuildingFeature), lodScale) > 0;
 
-    private const float NearPixels = 90, NearBuildingPixels = 150, LowInfantryPixels = 30;
+    private const float NearPixels = 90, NearBuildingPixels = 150;
     private static float DetailPixels(in BuildingFeaturePresentationMetadata building) =>
         building.IsSpecified && BuildingPresentationCatalog.TryGet(building.Building, out _) ? NearBuildingPixels : NearPixels;
 
@@ -143,7 +143,7 @@ internal sealed class ObjectSelection(ILookSource source, VegetationRenderSettin
         if (entry.Still) record.Traits |= SelectionTraits.Still;
         Records.Set(slot, record);
         if (kind == ObjectKind.Near)
-            _reach = MathF.Max(_reach, record.Radius / (pose == Pose.LowInfantry ? LowInfantryPixels : DetailPixels(value.BuildingFeature)));
+            _reach = MathF.Max(_reach, record.Radius / (pose == Pose.Infantry ? SkinPresentationBounds.PosedPixels : DetailPixels(value.BuildingFeature)));
     }
 
     public void PoseChanged(RenderWorld world, int instance, int slot)
@@ -156,7 +156,7 @@ internal sealed class ObjectSelection(ILookSource source, VegetationRenderSettin
     {
         InstanceMotion? motion = world.CurrentSnapshot!.GetCore(instance).Motion;
         InstanceMotion? before = world.PreviousSnapshot is { } previous && world.PreviousIndex(instance) is >= 0 and int index ? previous.GetCore(index).Motion : null;
-        return motion?.IsDying == true ? Pose.Dying : motion?.IsInfantry == true ? motion.KeepsLow ? Pose.LowInfantry : Pose.Infantry : motion is not null || before is not null ? Pose.Moving : Pose.None;
+        return motion?.IsDying == true ? Pose.Dying : motion?.IsInfantry == true ? Pose.Infantry : motion is not null || before is not null ? Pose.Moving : Pose.None;
     }
 
     private ObjectKind Sort(in RenderInstance instance, Pose pose, out int look)
@@ -194,10 +194,10 @@ internal sealed class ObjectSelection(ILookSource source, VegetationRenderSettin
             record.HalfSize = (box.Maximum - box.Minimum) / 2;
             record.Traits = SelectionTraits.None;
         }
-        else if (pose is Pose.Infantry or Pose.LowInfantry)
+        else if (pose == Pose.Infantry)
         {
             record.HalfSize = new(SkinPresentationBounds.Radius(instance));
-            record.Traits = pose == Pose.LowInfantry ? SelectionTraits.KeepsLow : SelectionTraits.None;
+            record.Traits = SelectionTraits.None;
         }
         if (unit) record.Traits |= SelectionTraits.Unit;
         if (plant)

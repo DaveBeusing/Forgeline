@@ -14,7 +14,7 @@ public sealed record SkinSocketSource(string Name, string Joint);
 /// <summary>Immutable bounded skin. Clip sampling reuses the shared animation channel evaluator.</summary>
 public sealed class RuntimeSkinData
 {
-    public const int CurrentVersion = 1, MaximumJoints = 48, MaximumClips = 16, MaximumVertices = 32768, MaximumIndices = 98304;
+    public const int CurrentVersion = 2, MaximumJoints = 72, MaximumClips = 16, MaximumVertices = 32768, MaximumIndices = 98304;
     public const float CullingRadius = 2;
     public const int MaximumPayloadBytes = 8 * 1024 * 1024;
     private static readonly JsonSerializerOptions Options = new() { IncludeFields = true, MaxDepth = 32 };

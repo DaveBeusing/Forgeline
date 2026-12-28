@@ -497,7 +497,8 @@ internal sealed partial class ResidentAssetStore : IDisposable
             hasBindingFailure)
         {
             UvOffset = data.UvOffset,
-            Foliage = data.Foliage
+            Foliage = data.Foliage,
+            TeamColor = data.TeamColor && !hasBindingFailure
         };
     }
 

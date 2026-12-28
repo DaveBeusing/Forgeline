@@ -21,6 +21,9 @@ public sealed partial class SimpleInstanceRenderer
     private Vector2 _outlineExtent;
     private bool _decorationsRecorded;
 
+    /// <summary>The uniforms of all squads. It belongs to the climate of a map, so it is set before the first picture.</summary>
+    public UnitCamouflage Camouflage { get; init; }
+
     /// <summary>Sets the highlighted units for the next recorded frame. <paramref name="pixelScale"/> converts
     /// design pixels to rendered pixels and includes display scale and resolution scale.</summary>
     public void ConfigureHighlights(in UnitHighlightView view, TacticalDisplaySettings settings, float pixelScale)

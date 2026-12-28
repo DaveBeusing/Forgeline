@@ -42,6 +42,7 @@ internal static class InfantrySkinReferenceScene
             InfantryAction action = repeated || load ? InfantryAction.Walk : (InfantryAction)i;
             instances[i] = new(new EntityId((uint)i + 1, 1), new(position, Quaternion.Identity, new(1.8f)), new(1),
                 RenderMaterialHandle.Default, RenderVisibilityMask.World,
+                Selectable: new(i % 2 == 0 ? VisualReferenceScene.OwnSide : VisualReferenceScene.OtherSide, ControllableEntityCategory.Unit),
                 UnitFeature: new(family, UnitPresentationDamageState.Intact),
                 MechanicalPose: new MechanicalPose(true, 0, 0, 1.6, -1, 0, 0)
                 { Infantry = new(true, action, phase, action is InfantryAction.Idle or InfantryAction.Walk or InfantryAction.Run or InfantryAction.Aim or InfantryAction.Suppression or

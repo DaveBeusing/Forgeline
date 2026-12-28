@@ -1,0 +1,37 @@
+{
+  "id": "skin.directorate.combat_engineer.lod1",
+  "type": "skin",
+  "source": "../authoring/infantry/combat_engineer_lod1.glb",
+  "materialReferences": [
+    "material.directorate.unit.rifle_squad"
+  ],
+  "animationReferences": [
+    "animation.directorate.combat_engineer.idle",
+    "animation.directorate.combat_engineer.walk",
+    "animation.directorate.combat_engineer.run",
+    "animation.directorate.combat_engineer.aim",
+    "animation.directorate.combat_engineer.fire",
+    "animation.directorate.combat_engineer.reload",
+    "animation.directorate.combat_engineer.hit",
+    "animation.directorate.combat_engineer.suppression",
+    "animation.directorate.combat_engineer.death",
+    "animation.directorate.combat_engineer.cover",
+    "animation.directorate.combat_engineer.pinned",
+    "animation.directorate.combat_engineer.crouch_fire",
+    "animation.directorate.combat_engineer.crouch_walk"
+  ],
+  "sockets": [
+    {
+      "name": "weapon_muzzle",
+      "x": 0.083385,
+      "y": 0.065231,
+      "z": 0.5387
+    }
+  ],
+  "skinSockets": [
+    {
+      "name": "weapon_muzzle",
+      "joint": "member_0_weapon"
+    }
+  ]
+}

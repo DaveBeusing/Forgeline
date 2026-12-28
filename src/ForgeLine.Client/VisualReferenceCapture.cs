@@ -255,6 +255,8 @@ internal static class VisualReferenceCapture
                     using var meshes = new SimpleInstanceRenderer(graphics, catalog, lighting: lighting,
                         lodDiameterScale: profile.LodDiameterScale, textureDetail: profile.Textures, vegetationMotion: profile.VegetationMotion,
                         environment: profile.Environment, vegetation: profile.Vegetation);
+                    // Uniforms show their side, but nothing is marked.
+                    meshes.ConfigureHighlights(new(VisualReferenceScene.OwnSide), new() { UnitHighlights = UnitHighlightMode.Off }, 1);
                     // A picture is complete at once; the budgets that spread decoration over many frames do not apply.
                     if (fixture.Map is not null) meshes.DecorationSettings = new() { MaximumResidentChunks = 256, MaximumAdmissionsPerPrepare = 256 };
                     meshes.DecorationSettings = meshes.DecorationSettings with { GroundCover = profile.GroundCover };

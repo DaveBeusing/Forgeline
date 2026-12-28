@@ -1,0 +1,37 @@
+{
+  "id": "skin.directorate.rifle_squad.lod1",
+  "type": "skin",
+  "source": "../authoring/infantry/rifle_squad_lod1.glb",
+  "materialReferences": [
+    "material.directorate.unit.rifle_squad"
+  ],
+  "animationReferences": [
+    "animation.directorate.rifle_squad.idle",
+    "animation.directorate.rifle_squad.walk",
+    "animation.directorate.rifle_squad.run",
+    "animation.directorate.rifle_squad.aim",
+    "animation.directorate.rifle_squad.fire",
+    "animation.directorate.rifle_squad.reload",
+    "animation.directorate.rifle_squad.hit",
+    "animation.directorate.rifle_squad.suppression",
+    "animation.directorate.rifle_squad.death",
+    "animation.directorate.rifle_squad.cover",
+    "animation.directorate.rifle_squad.pinned",
+    "animation.directorate.rifle_squad.crouch_fire",
+    "animation.directorate.rifle_squad.crouch_walk"
+  ],
+  "sockets": [
+    {
+      "name": "weapon_muzzle",
+      "x": 0.083385,
+      "y": 0.065231,
+      "z": 0.5387
+    }
+  ],
+  "skinSockets": [
+    {
+      "name": "weapon_muzzle",
+      "joint": "member_0_weapon"
+    }
+  ]
+}
