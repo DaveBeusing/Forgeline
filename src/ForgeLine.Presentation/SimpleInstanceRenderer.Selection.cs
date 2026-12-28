@@ -158,6 +158,8 @@ public sealed partial class SimpleInstanceRenderer
     private bool CastsInto(int view, in AxisAlignedBounds bounds)
     {
         if ((bounds.Maximum - bounds.Minimum).LengthSquared() < _views[view].SmallestCaster * _views[view].SmallestCaster) return false;
+        // What is kept does not depend on the other views. They move at different times.
+        if (_decorationPass && _keepsShadows && view > 0 && !_views[view - 1].IsMain) return true;
         for (int earlier = 0; earlier < view; earlier++)
             if (!_views[earlier].IsMain && DirectionalShadowProjection.Covers(_views[earlier].ViewProjection, bounds)) return false;
         return true;

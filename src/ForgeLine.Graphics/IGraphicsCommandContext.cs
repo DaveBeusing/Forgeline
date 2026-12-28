@@ -25,6 +25,15 @@ public interface IGraphicsCommandContext
     void BeginDirectionalShadowPass(GraphicsShadowCascades cascades) => throw new NotSupportedException();
     void SelectShadowCascade(int cascade) => throw new NotSupportedException();
     void EndDirectionalShadowPass() => throw new NotSupportedException();
+
+    /// <summary>True if shadows of earlier frames can be used again.</summary>
+    bool CanKeepShadows => false;
+    /// <summary>Another number means that all kept shadows are lost.</summary>
+    int KeptShadowGeneration => 0;
+    // These follow the start of the shadow pass. The draws after the first call replace what is kept of one view.
+    // The second call ends that, puts the kept shadows of the named views into the map and selects its first view.
+    void RenewKeptShadow(int cascade) => throw new NotSupportedException();
+    void UseKeptShadows(uint cascades) => throw new NotSupportedException();
     // Follows the shadow pass and precedes all world draws. Without a call the frame has no local lights.
     void SetLocalLights(GraphicsLocalLightFrame frame) => throw new NotSupportedException();
 

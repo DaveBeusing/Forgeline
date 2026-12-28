@@ -5,10 +5,10 @@ using ForgeLine.Presentation.WorldTables;
 
 namespace ForgeLine.Presentation.WorldSelection;
 
-/// <summary>The lists that one selection fills. The first five are real views. Late holds what the main view shows after the hidden objects are known, the others show its objects again.</summary>
+/// <summary>The lists that one selection fills. The first five are real views. Late holds what the main view shows after the hidden objects are known, the others show its objects again. Still is the first of four lists for the kept part of the shadows.</summary>
 internal static class CardView
 {
-    internal const int Main = 0, FirstShadow = 1, RealViews = 5, Silhouette = 5, Outline = 6, Motion = 7, Late = 8, Count = 9;
+    internal const int Main = 0, FirstShadow = 1, RealViews = 5, Silhouette = 5, Outline = 6, Motion = 7, Late = 8, Still = 9, Count = 13;
     /// <summary>Marked objects count every color separately.</summary>
     internal const int CountedLists = Count + 4;
 }
@@ -18,7 +18,7 @@ internal sealed class SelectionFrameData
 {
     internal const int Words = 340, Moment = 4, ViewScale = 5, LevelScale = 6, ViewDepth = 8, Wind = 12, SceneryShare = 14, UnitScale = 15,
         Camera = 16, PlantDistance = 19, Casters = 20, Player = 21, HighlightMode = 22, OutlineCount = 23, SilhouetteTolerance = 29, OutlineTolerance = 30;
-    private const int Views = 64, ViewWords = 40, Colors = 304, Directions = 32, Depth = 328, DepthSize = 336, Phase = 339;
+    private const int Views = 64, ViewWords = 40, Colors = 304, Directions = 32, Depth = 328, DepthSize = 336, Phase = 339, KeptBefore = 264;
     private readonly uint[] _words = new uint[Words];
 
     internal ReadOnlySpan<uint> Content => _words;
@@ -53,6 +53,12 @@ internal sealed class SelectionFrameData
 
     /// <summary>0 draws hidden objects too. Otherwise 1 fills the first list of the main view and 2 the second.</summary>
     internal void SetPhase(uint phase) => this[Phase] = phase;
+
+    /// <summary>1 leaves out what the kept shadow of a view shows, 2 sorts out what it will show.</summary>
+    internal void SetKept(int view, uint state) => this[Views + view * ViewWords + 36] = state;
+
+    /// <summary>The shadow views whose kept part was drawn by the last selection. The first view has the lowest bit.</summary>
+    internal void SetKeptBefore(uint views) => this[KeptBefore] = views;
 
     internal void SetColors(bool enemy, Vector4 hidden, Vector4 marked, Vector4 pointed)
     {
@@ -105,6 +111,8 @@ internal sealed class CardSelector : IDisposable
     }
 
     internal SelectionFrameData Frame => _frame;
+    /// <summary>False if the next selection needs new buffers and forgets which shadows were kept.</summary>
+    internal bool Fits(int objects) => _marks is not null && _objects >= objects;
     internal IGraphicsBuffer Arguments => _arguments!;
     internal IGraphicsBuffer Rows => _rows!;
     internal IGraphicsBuffer MotionRows => _motionRows!;
@@ -253,7 +261,7 @@ internal sealed class CardSelector : IDisposable
         {
             _objects = objects;
             Replace(ref _marks, objects * 4); Replace(ref _choices, objects * 4); Replace(ref _levels, objects * 8);
-            context.ClearBuffer(_marks!); context.ClearBuffer(_levels!);
+            context.ClearBuffer(_marks!); context.ClearBuffer(_levels!); context.ClearBuffer(_choices!);
         }
         if (_groups < groups || _counts is null)
         {

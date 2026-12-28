@@ -19,7 +19,9 @@ internal enum SelectionTraits : uint
     /// <summary>Its motion counts for the picture.</summary>
     Moves = 32,
     /// <summary>A squad that keeps low. It shows its full detail for longer, because the others only know standing figures.</summary>
-    KeepsLow = 64
+    KeepsLow = 64,
+    /// <summary>Keeps its place and its look, so its shadow can be kept too.</summary>
+    Still = 128
 }
 
 /// <summary>What the graphics card has to know about an object to choose it. Its place is in <see cref="WorldTables.ObjectRecord"/>.</summary>

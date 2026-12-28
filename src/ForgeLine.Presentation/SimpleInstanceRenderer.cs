@@ -215,6 +215,8 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         ArgumentNullException.ThrowIfNull(world);
         if (_graphics.IsRecording) throw new InvalidOperationException("Prepare assets before command recording.");
         if (request.Width < 1 || request.Height < 1) throw new ArgumentOutOfRangeException(nameof(request));
+        _keepsShadows = request.KeepsShadows;
+        _shadowPlan = default;
         PrepareDecorations(camera, world, request);
         request.Shadow?.Validate();
         _frameUploadBytes = 0;
@@ -292,7 +294,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
     }
 
     public void RenderShadow(IGraphicsCommandContext context, RtsCamera camera, RenderWorld world, float alpha,
-        GraphicsDirectionalShadowFrame frame, int maximumCasters, int maximumDraws, double? presentationSeconds = null)
+        GraphicsDirectionalShadowFrame frame, int maximumCasters, int maximumDraws, double? presentationSeconds = null, ShadowPart part = ShadowPart.All)
     {
         frame.Validate();
         ArgumentOutOfRangeException.ThrowIfNegative(maximumCasters);
@@ -303,17 +305,17 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         if (world.CurrentSnapshot?.ChunkDecorations is not null)
             (_decorations ?? throw new InvalidOperationException("Prepare decoration before recording.")).Validate(context, camera, world, frame);
         _runtimeAssets?.BeginRecord();
-        try { RecordView(context, camera, world, alpha, frame, maximumCasters, maximumDraws, presentationSeconds, null); }
+        try { RecordView(context, camera, world, alpha, frame, maximumCasters, maximumDraws, presentationSeconds, null, part); }
         finally { _runtimeAssets?.EndRecord(); }
-        // The draws of all views of a frame add up. The other numbers describe the first view.
-        LastShadowDiagnostics = frame.Cascade == 0 ? LastDiagnostics : LastShadowDiagnostics with
+        // The draws of all views of a frame add up, without what is kept for later frames. The other numbers describe the first view.
+        if (part != ShadowPart.Still) LastShadowDiagnostics = frame.Cascade == 0 ? LastDiagnostics : LastShadowDiagnostics with
         {
             DrawCalls = LastShadowDiagnostics.DrawCalls + LastDiagnostics.DrawCalls,
             RuntimeMeshInstances = LastShadowDiagnostics.RuntimeMeshInstances + LastDiagnostics.RuntimeMeshInstances,
             TexturedRuntimeMeshInstances = LastShadowDiagnostics.TexturedRuntimeMeshInstances + LastDiagnostics.TexturedRuntimeMeshInstances,
             FallbackMeshInstances = LastShadowDiagnostics.FallbackMeshInstances + LastDiagnostics.FallbackMeshInstances
         };
-        if (world.CurrentSnapshot?.ChunkDecorations is not null)
+        if (world.CurrentSnapshot?.ChunkDecorations is not null && part != ShadowPart.Moving)
             (_decorations ?? throw new InvalidOperationException("Prepare decoration before recording.")).RenderShadow(context, camera, world, frame,
                 Math.Max(0, maximumCasters - WorkMetrics.DrawnParts), Math.Max(0, maximumDraws - LastDiagnostics.DrawCalls), presentationSeconds);
         LastDiagnostics = prior;

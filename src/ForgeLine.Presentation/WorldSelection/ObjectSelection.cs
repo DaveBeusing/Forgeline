@@ -31,15 +31,20 @@ internal sealed class ObjectSelection(ILookSource source, VegetationRenderSettin
     {
         internal ObjectKind Kind;
         internal Pose Pose;
-        internal bool Fixed, Unit;
+        internal bool Fixed, Unit, Still, Restless;
+        internal uint Identity;
+        internal RenderTransform Transform;
+        internal float Reach;
         internal int Look;
     }
 
     private Entry[] _entries = [];
     // One bit for every instance, in the order of the snapshot.
     private ulong[] _processorBits = [], _nearBits = [];
-    private bool _bitsValid;
+    private bool _bitsValid, _restarted;
     private float _reach;
+    private readonly List<(Vector3 Center, float Radius)> _disturbances = [];
+    internal const int MostDisturbances = 256;
 
     internal MirroredTable<SelectionRecord> Records { get; } = new();
     internal LookTable Looks { get; } = new();
@@ -58,6 +63,19 @@ internal sealed class ObjectSelection(ILookSource source, VegetationRenderSettin
 
     /// <summary>Beyond this depth no object is large enough to move its parts.</summary>
     internal float NearDepth(float viewScale) => _reach * viewScale * lodScale;
+
+    /// <summary>
+    /// Places where something has gone or changed whose shadow may have been kept. Beyond the limit, or after a new start,
+    /// any place may have changed.
+    /// </summary>
+    internal IReadOnlyList<(Vector3 Center, float Radius)> Disturbances => _disturbances;
+    internal bool DisturbedEverywhere => _restarted || _disturbances.Count > MostDisturbances;
+    internal void ForgetDisturbances() { _disturbances.Clear(); _restarted = false; }
+
+    private void Disturb(in Entry entry)
+    {
+        if (entry.Still && _disturbances.Count <= MostDisturbances) _disturbances.Add((entry.Transform.Position, entry.Reach));
+    }
 
     internal ObjectKind KindOf(int slot) => _entries[slot].Kind;
 
@@ -82,17 +100,25 @@ internal sealed class ObjectSelection(ILookSource source, VegetationRenderSettin
         if (slot >= _entries.Length) Array.Resize(ref _entries, Math.Max(1024, (int)BitOperations.RoundUpToPowerOf2((uint)slot + 1)));
         ref Entry entry = ref _entries[slot];
         Pose pose = PoseOf(world, instance);
-        if (!look && !resized && !entry.Fixed && pose == entry.Pose) return;
+        if (!look && !resized && !entry.Fixed && pose == entry.Pose && (!entry.Still || world.CurrentSnapshot!.GetInstance(instance).Transform == entry.Transform)) return;
         _bitsValid = false;
         RenderInstance value = world.CurrentSnapshot!.GetInstance(instance);
         int before = entry.Kind >= ObjectKind.Card ? entry.Look : -1;
         ObjectKind kind = Sort(value, pose, out int next);
         // The old look is given back after the new one was taken, so that a shared one stays.
         if (before >= 0) { Count(before, -1, entry.Unit); Looks.Return(before); }
-        entry = new() { Kind = kind, Pose = pose, Look = next, Unit = value.UnitFeature.IsSpecified };
+        Entry last = entry;
+        Disturb(last);
+        entry = new() { Kind = kind, Pose = pose, Look = next, Unit = value.UnitFeature.IsSpecified, Transform = value.Transform };
         if (next < 0) { Records.Set(slot, default); return; }
         Count(next, 1, entry.Unit);
         SelectionRecord record = Describe(value, pose, next, out entry.Fixed);
+        entry.Identity = record.Identity;
+        // What has moved once may move again.
+        entry.Restless = last.Identity == record.Identity && (last.Restless || last.Kind != ObjectKind.Hidden && last.Transform != entry.Transform);
+        entry.Still = kind == ObjectKind.Card && !entry.Unit && !entry.Restless && !value.BuildingFeature.IsConstruction && (record.Traits & SelectionTraits.CastsShadow) != 0;
+        entry.Reach = record.Center.Length() + record.HalfSize.Length();
+        if (entry.Still) record.Traits |= SelectionTraits.Still;
         Records.Set(slot, record);
         if (kind == ObjectKind.Near)
             _reach = MathF.Max(_reach, record.Radius / (pose == Pose.LowInfantry ? LowInfantryPixels : DetailPixels(value.BuildingFeature)));
@@ -174,6 +200,7 @@ internal sealed class ObjectSelection(ILookSource source, VegetationRenderSettin
         if (!Active || slot >= _entries.Length) return;
         _bitsValid = false;
         ref Entry entry = ref _entries[slot];
+        Disturb(entry);
         if (entry.Kind >= ObjectKind.Card) { Count(entry.Look, -1, entry.Unit); Looks.Return(entry.Look); }
         entry = default;
         if (slot < Records.Capacity) Records.Set(slot, default);
@@ -209,7 +236,7 @@ internal sealed class ObjectSelection(ILookSource source, VegetationRenderSettin
     public void Reset()
     {
         _entries = []; _processorBits = []; _nearBits = [];
-        _bitsValid = false; _reach = 0;
+        _bitsValid = false; _reach = 0; _disturbances.Clear(); _restarted = true;
         MostParts = FewestParts = MostUnitParts = 0; CardObjects = 0;
         Active = false;
         Records.Reset(); Looks.Reset();

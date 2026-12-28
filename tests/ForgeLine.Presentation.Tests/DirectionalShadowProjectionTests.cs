@@ -207,4 +207,37 @@ public sealed class DirectionalShadowProjectionTests
         }
         return -1;
     }
+
+    [Fact]
+    public void SteadyViewsStayWhileTheCameraMovesAndStillShowAllOfTheGround()
+    {
+        var settings = new GraphicsDirectionalShadowSettings(DirectionalShadowQuality.Medium);
+        var camera = new RtsCamera(new() { InitialDistance = 120 });
+        RtsCameraState start = camera.CaptureState();
+        int[] changes = new int[settings.CascadeCount];
+        GraphicsShadowCascades last = default;
+        const int steps = 400;
+        for (int step = 0; step < steps; step++)
+        {
+            RtsCameraState state = start with { Target = start.Target + new Vector3(step * .4f, 0, step * .3f) };
+            GraphicsShadowCascades steady = DirectionalShadowProjection.Create(state, SceneLightingSettings.Default, settings, steady: true),
+                usual = DirectionalShadowProjection.Create(state, SceneLightingSettings.Default, settings);
+            for (int i = 0; i < steady.Count; i++)
+            {
+                if (step > 0 && steady[i].ViewProjection != last[i].ViewProjection) changes[i]++;
+                // Points on the edge of the usual view, without the margin that only its own steps need.
+                for (int corner = 0; corner < 16; corner++)
+                {
+                    (float sine, float cosine) = MathF.SinCos(corner * MathF.Tau / 16);
+                    Assert.True(Matrix4x4.Invert(usual[i].ViewProjection, out Matrix4x4 back));
+                    Vector3 shown = Vector3.Transform(Vector3.Transform(new(sine * .9f, cosine * .9f, .5f), back), steady[i].ViewProjection);
+                    Assert.True(MathF.Abs(shown.X) <= 1 && MathF.Abs(shown.Y) <= 1 && shown.Z is >= 0 and <= 1, $"View {i} in step {step} misses {shown}.");
+                }
+            }
+            last = steady;
+        }
+        Assert.True(changes[0] > steps / 2);
+        Assert.InRange(changes[1], 1, steps / 8);
+        Assert.InRange(changes[2], 1, steps / 8);
+    }
 }

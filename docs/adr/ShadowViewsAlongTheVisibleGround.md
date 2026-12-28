@@ -30,4 +30,5 @@ One shadow map covered a fixed square around the camera target. At 40 m a texel 
 - An object on the border of two views is drawn twice.
 - Medium uses 48 MiB of shadow depth instead of 16 MiB. High stays at 64 MiB, and Low at 4 MiB.
 - New casters have to be drawn once per view and may ask an earlier view whether it already shows them completely.
+- [Kept shadows](KeptShadows.md) lets the views behind the first keep what does not move.
 - The measured cost is in [Visual budgets](../VisualBudgets.md).
