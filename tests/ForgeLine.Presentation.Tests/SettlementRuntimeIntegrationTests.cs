@@ -104,20 +104,27 @@ public sealed class SettlementRuntimeIntegrationTests
         using var graphics = GraphicsDeviceFactory.CreateForWindow(window, new() { ForceSoftwareAdapter = true, EnableVSync = false, EnableDebugLayer = false });
         graphics.ConfigureSceneOutput(new(true, 1, false));
         using var renderer = new SimpleInstanceRenderer(graphics, Assets.Value, clusterCulling: false);
-        var models = SettlementCatalog.Models.Where(model => model.Role == SettlementRole.Building).Take(12).ToArray();
-        var world = World(models.Select((model, index) => Plant((uint)index + 1, model, new(index % 4 * 60, 0, index / 4 * 60))).ToArray());
-        var camera = new RtsCamera(new() { InitialTarget = new(90, 8, 60), InitialDistance = 260, MaximumDistance = 2000 });
-        renderer.Prepare(camera, world, new(graphics.Diagnostics.Surface.Width, graphics.Diagnostics.Surface.Height, 1, null, 0, 3));
-        byte[] picture = graphics.CaptureFrame(GraphicsColor.ForgeLineClear, context => { renderer.Render(context, camera, world, 1, 3); context.BeginPass(GraphicsFramePass.Overlay); });
-        renderer.Submit(); renderer.Retire();
-        Assert.Equal(models.Length, renderer.LastDiagnostics.RuntimeMeshInstances);
-        Assert.Equal(0, renderer.LastDiagnostics.FallbackMeshInstances);
-        Assert.Equal(0, graphics.Diagnostics.Resources.TextureBindingFailureCount);
-        Assert.Equal(0, graphics.Diagnostics.Health.SubmissionFaultCount);
-        string output = Path.Combine(Root(), "artifacts/pr655-conflict-repair/native", Guid.NewGuid().ToString("N")); Directory.CreateDirectory(output);
-        TerrainCaptureImage.WritePng(Path.Combine(output, "settlement-kit-warp.png"), graphics.Diagnostics.Surface.Width, graphics.Diagnostics.Surface.Height, picture);
+        var models = SettlementCatalog.Models.Where(model => model.Name is "house_cottage" or "house_cottage_b" or "house_cottage_c").ToArray();
+        Assert.Equal(3, models.Length);
+        var world = World(models.Select((model, index) => Plant((uint)index + 1, model, new((index - 1) * 14, 0, 0))).ToArray());
+        var camera = new RtsCamera(new() { InitialTarget = new(0, 4, 0), InitialDistance = 100, MaximumDistance = 2000 });
+        string output = Path.Combine(Root(), "artifacts/pr655-conflict-repair/native", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(output);
+        foreach ((float distance, int level) in new[] { (100f, 0), (350f, 1), (1000f, 2) })
+        {
+            camera.ApplyState(camera.CaptureState() with { Distance = distance });
+            renderer.Prepare(camera, world, new(graphics.Diagnostics.Surface.Width, graphics.Diagnostics.Surface.Height, 1, null, 0, 3));
+            byte[] picture = graphics.CaptureFrame(GraphicsColor.ForgeLineClear, context => { renderer.Render(context, camera, world, 1, 3); context.BeginPass(GraphicsFramePass.Overlay); });
+            renderer.Submit(); renderer.Retire();
+            Assert.Equal(models.Length, renderer.LastDiagnostics.RuntimeMeshInstances);
+            Assert.Equal(models.Length, level == 0 ? renderer.LastDiagnostics.HighLodInstances : level == 1 ? renderer.LastDiagnostics.Lod1Instances : renderer.LastDiagnostics.Lod2Instances);
+            Assert.Equal(0, renderer.LastDiagnostics.FallbackMeshInstances);
+            Assert.Equal(0, graphics.Diagnostics.Resources.TextureBindingFailureCount);
+            Assert.Equal(0, graphics.Diagnostics.Health.SubmissionFaultCount);
+            Assert.True(MemoryMarshal.Cast<byte, uint>(picture).ToArray().Distinct().Count() > 2);
+            TerrainCaptureImage.WritePng(Path.Combine(output, $"settlement-variants-lod{level}-warp.png"), graphics.Diagnostics.Surface.Width, graphics.Diagnostics.Surface.Height, picture);
+        }
     }
-
     private static RenderInstance Plant(uint identity, SettlementModel model, Vector3 position) =>
         new(new(identity, 1), new(position, Quaternion.Identity, new Vector3(model.Width, model.Height, model.Depth) / 1000), new(1), RenderMaterialHandle.Default,
             RenderVisibilityMask.World, WorldFeature: new(WorldVisualId.PropCrate, WorldPresentationKind.Prop, default, false))
