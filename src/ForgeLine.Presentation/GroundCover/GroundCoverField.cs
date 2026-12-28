@@ -130,7 +130,9 @@ internal sealed class GroundCoverField
         Span<float> weights = stackalloc float[TerrainPresentationProfile.MaterialSlotCount];
         _materials.CalculateMaterialWeights(position, normal, weights);
         Vector4 color = _materials.SampleBaseColor(position, normal);
-        corner = new(height, Growth(weights), GroundCoverPatch.Pack(new(color.X, color.Y, color.Z)));
+        // Reeds stand in shallow water, nothing grows in deep water.
+        Vector3 growth = _materials.Water?.Depth(point.X, point.Y) is > .3f ? Vector3.Zero : Growth(weights);
+        corner = new(height, growth, GroundCoverPatch.Pack(new(color.X, color.Y, color.Z)));
         return true;
     }
 

@@ -362,7 +362,7 @@ The build menu offers three field defences.
 | Barrier Wall, 14.9 m × 2.9 m | 20 Steel | 10 s | Closes the way for all ground units. It does not stop shots. |
 | Weapon Position, 6.9 m × 6.9 m | 60 Steel, 40 Ammunition | 15 s | An autocannon that turns by itself. Its magazine holds 120 rounds and starts with 40. |
 
-A field defence can stand in the own building areas or within 60 m of an own armed unit, but never in the base of another player. A Weapon Position takes ammunition from the same suppliers as units: a Command Core or Supply Depot in range, or a Supply Truck. Without a supplier it falls silent when the magazine is empty. Its fire policy is the same as for units.
+A field defence can stand in the own building areas or within 60 m of an own armed unit, but never in the base of another player. Near own troops, it also cannot stand on ground that no unit can enter, such as the river in the divide of a map. A Weapon Position takes ammunition from the same suppliers as units: a Command Core or Supply Depot in range, or a Supply Truck. Without a supplier it falls silent when the magazine is empty. Its fire policy is the same as for units.
 
 Weapons ignore trenches and walls until the player gives an explicit attack order. A group order does not pick them either. A damaged field defence follows the same rules as any other building: it can be demolished for a refund, but not repaired.
 

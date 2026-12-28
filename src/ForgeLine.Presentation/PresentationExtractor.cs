@@ -32,6 +32,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     private readonly IChunkDecorationProvider? _decorations;
     private readonly RenderInstanceList.Section _staticDressing = RenderInstanceList.Section.Empty;
     private readonly CrossingVisualLayout? _crossingLayout;
+    private readonly EntityId[] _visualCrossingEntities = [];
+    private readonly Dictionary<EntityId, InfrastructureFeaturePresentationMetadata> _knownCrossings = [];
     private readonly InstanceListBuilder _instances = new();
     private readonly Dictionary<EntityId, bool> _replacedRoads = [];
     private readonly ConveyorNetworkCapture? _conveyors;
@@ -113,14 +115,15 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         _resourceFields = ResourceDepositFieldComposer.Create(extraction.Scenario, runtimeAssets);
         _worldAudio = new();
         _crossingLayout = CrossingVisualLayout.Create(extraction.Scenario.Battlefield, extraction.Scenario.Terrain);
-        _crossingLayout.FollowCrossings(extraction.Scenario.BattlefieldRuntime.CrossingEntities.Values);
-        _staticDressing = RenderInstanceList.From(CaptureStaticDressing(extraction.Scenario, _crossingLayout)) is { Length: > 0 } dressing
+        _visualCrossingEntities = extraction.Scenario.BattlefieldRuntime.CrossingEntities.Values.ToArray();
+        _crossingLayout.FollowCrossings(_visualCrossingEntities);
+        _staticDressing = RenderInstanceList.From(CaptureStaticDressing(extraction.Scenario, _crossingLayout, MapWater.Create(extraction.Scenario.Battlefield, extraction.Scenario.Terrain))) is { Length: > 0 } dressing
             ? dressing.Sections[0] : RenderInstanceList.Section.Empty;
         _conveyors = new(extraction.Player);
         _cargoReader = new(extraction.Player);
     }
 
-    private static RenderInstance[] CaptureStaticDressing(MatchRuntime scenario, CrossingVisualLayout layout)
+    private static RenderInstance[] CaptureStaticDressing(MatchRuntime scenario, CrossingVisualLayout layout, MapWater? water)
     {
         var instances = new List<RenderInstance>();
         foreach (var item in scenario.Battlefield.WorldObjects)
@@ -128,6 +131,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             if (!item.PresentationOnly) continue;
             if (!scenario.Terrain.TrySampleHeight(item.Position.X, item.Position.Z, out float height))
                 throw new InvalidOperationException($"Dressing '{item.Key}' lies outside terrain.");
+            // A river cut this ground away. The gorge now shows the blocked ground that such rocks marked before.
+            if (water is not null && water.IsCut(item.Position.X, item.Position.Z)) continue;
             float offset = item.Kind == WorldPresentationKind.Vegetation ? 0
                 : item.Kind == WorldPresentationKind.Decal ? .04f : item.Scale.Y * .5f;
             // A separate presentation identity range cannot consume simulation allocator slots.
@@ -258,7 +263,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         _mechanicalHistory.Begin(session, context.Tick.Value, context.TickDuration.TotalSeconds, first.Value);
         if (_vfxTick.HasValue && (session != _vfxSession || first.Value < _vfxTick.Value))
         {
-            _vfxPool.Reset(); _decals.Reset(); _groundMarks.Reset(); _seenWrecks.Clear(); _instances.Restart(); _replacedRoads.Clear(); _collapses.Clear(); _previousSupplyStates.Clear(); _vfxTick = _dustTick = null;
+            _vfxPool.Reset(); _decals.Reset(); _groundMarks.Reset(); _seenWrecks.Clear(); _instances.Restart(); _replacedRoads.Clear(); _knownCrossings.Clear(); _collapses.Clear(); _previousSupplyStates.Clear(); _vfxTick = _dustTick = null;
         }
         _decalEntities = context.Entities;
         // A capture that starts later than the first tick comes from a save: its wrecks are old news.
@@ -390,7 +395,21 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         _instances.Begin(context.Tick.Value * context.TickDuration.TotalSeconds);
 
         bool bridgeOperational = false, fordOperational = false;
-        _crossingLayout?.ReadCrossings(entities, out bridgeOperational, out fordOperational);
+        if (_intelligence is null) _crossingLayout?.ReadCrossings(entities, out bridgeOperational, out fordOperational);
+        if (_crossingLayout is not null)
+        {
+            foreach (EntityId crossing in _visualCrossingEntities)
+            {
+                if (!entities.TryGetComponent(crossing, out InfrastructurePresentationIdentity identity)) continue;
+                InfrastructureFeaturePresentationMetadata known = IsVisibleToViewer(entities, crossing)
+                    ? ResolveInfrastructurePresentationState(entities, crossing)
+                    : _knownCrossings.GetValueOrDefault(crossing, new(identity.Kind, InfrastructurePresentationState.Operational));
+                _knownCrossings[crossing] = known;
+                if (_intelligence is null || known.State != InfrastructurePresentationState.Operational) continue;
+                bridgeOperational |= known.Kind == InfrastructurePresentationKind.RoadBridge;
+                fordOperational |= known.Kind == InfrastructurePresentationKind.Ford;
+            }
+        }
         foreach (EntityId entity in entities.Query<
                      WorldTransform,
                      VisualIdentity>(
@@ -400,6 +419,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                     entities,
                     entity))
             {
+                if (_knownCrossings.TryGetValue(entity, out InfrastructureFeaturePresentationMetadata remembered))
+                    _instances.Add(CaptureRememberedCrossing(entities, entity, remembered));
                 continue;
             }
 
@@ -2317,6 +2338,20 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             combat;
         scenario.Opponents.DebugCaptureEnabled =
             entities;
+    }
+
+    /// <summary>A crossing that the viewer cannot see now, as it was seen last. It cannot be selected.</summary>
+    private RenderInstance CaptureRememberedCrossing(
+        EntityRegistry entities, EntityId entity, InfrastructureFeaturePresentationMetadata remembered)
+    {
+        WorldTransform transform = entities.GetComponent<WorldTransform>(entity);
+        VisualIdentity visual = entities.GetComponent<VisualIdentity>(entity);
+        var drawn = new RenderTransform(transform.Position, transform.Rotation, transform.Scale);
+        if (_crossingLayout is not null && entities.TryGetComponent(entity, out InfrastructurePresentationIdentity identity) &&
+            _crossingLayout.Crossings.TryGetValue(identity.Key, out var aligned))
+            drawn = aligned;
+        return new RenderInstance(entity, drawn, new RenderMeshHandle(visual.VisualId), RenderMaterialHandle.Default,
+            (RenderVisibilityMask)(uint)visual.Visibility, entity.Index, InfrastructureFeature: remembered);
     }
 
     private bool IsVisibleToViewer(

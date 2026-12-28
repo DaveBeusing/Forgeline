@@ -116,7 +116,7 @@ internal static class ClientSessionFactory
             cancellationToken.ThrowIfCancellationRequested();
             decorations ??= new ForgeLine.Presentation.ChunkDecorationProvider(
                 ForgeLine.Presentation.AuthoredGroundDetail.Create(runtime.Battlefield, runtime.Terrain, cancellationToken));
-            terrainProfile ??= ForgeLine.Presentation.AuthoredGroundDetail.CreateTerrainProfile(runtime.Battlefield, generatedMaps?.Assets);
+            terrainProfile ??= ForgeLine.Presentation.AuthoredGroundDetail.CreateTerrainProfile(runtime.Battlefield, runtime.Terrain, generatedMaps?.Assets);
             cancellationToken.ThrowIfCancellationRequested();
             return new ClientLoadedSession(runtime, scheduler) { GeneratedMap = generated, Decorations = decorations, TerrainProfile = terrainProfile };
         }

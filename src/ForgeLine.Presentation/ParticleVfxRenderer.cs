@@ -86,7 +86,8 @@ public sealed class ParticleVfxRenderer : IDisposable
         Diagnostics = _submission.Diagnostics with { BufferBytes = _renderer?.BufferBytes ?? 0, GroundMarks = _groundMarks.Marks.Length };
     }
 
-    public void Render(IGraphicsCommandContext context, RtsCamera camera)
+    /// <param name="passOpen">Water has already opened the submission for readers of the scene depth. Its owner also ends it.</param>
+    public void Render(IGraphicsCommandContext context, RtsCamera camera, bool passOpen = false)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         int marks = _groundMarks.Marks.Length, count = marks + Particles.Length;
@@ -99,7 +100,7 @@ public sealed class ParticleVfxRenderer : IDisposable
         _renderer.Render(context, _stream.AsSpan(0, count), matrices.ViewProjection, new(inverse.M11, inverse.M12, inverse.M13),
             new(inverse.M21, inverse.M22, inverse.M23), -matrices.Projection.M33, matrices.Projection.M43,
             _lighting.Exposure, _lighting.ToneMapping == SceneToneMappingMode.AcesFitted, _linearOutput,
-            camera.Position, Vector3.Normalize(_lighting.DirectionToLight));
+            camera.Position, Vector3.Normalize(_lighting.DirectionToLight), passOpen);
         Diagnostics = Diagnostics with { DrawCalls = 1 };
     }
 

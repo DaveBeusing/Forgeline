@@ -252,6 +252,24 @@ Bare ground also marks starting bases and crossings on every map. [The village b
 
 The four values of the vertex color carry what the shader needs: brightness, the direction across the rows with twice its angle, and wetness above zero or stubble below it. Twice the angle makes opposite directions equal and lets the rows of two fields cancel out where they meet at a right angle. A chunk with fields always uses its finest triangles, so that rows do not smear. The reasons are in [the decision record](adr/GroundMaterialsWithHeight.md).
 
+## Water
+
+Central Divide and Split Basin have a river in the blocked divide. `AuthoredWater` describes it as a line of points with width and depth, and `MapWater` works out the rest from the ground. The river is part of the visual map profile (`TerrainPresentationProfile.Water`). The data of the maps and their gameplay identity do not know it.
+
+- **Ground:** inside the blockers the drawn ground is cut down to a gorge. In crossings it stays as it is, and the water is a layer of up to 0.6 m that vehicles drive through. Where players can build inside a blocker, the river runs underground. `MapWater.Ground` is the ground to draw; picking, sight and movement keep using the ground of the simulation.
+- **Check:** `MapWater.Validate` rejects water outside of blockers and crossings, deep water in a crossing, and blockers without water.
+- **Drawing:** `WaterRenderer` draws one mesh after everything solid, in the same submission as the particles. It reads the scene depth: thin water is clear, deep water is dark green, and the shore is where the depth reaches zero. The waves are computed and need no texture. They follow the flow in two pictures that take turns. The time counts as terrain.
+- **Sun:** the sun does not move during a match, so each point of the mesh stores how much sunlight reaches it past the walls of the gorge.
+- **Foam:** in rapids, beside the deck of a bridge, where a road runs through a ford, and along the shore.
+- **Traces:** vehicles leave rings behind them, and impacts throw up spray instead of soil. Craters do not stay in water.
+- **Maps:** the minimap shows the visible parts of the river, also under the fog, because every player knows the terrain.
+- **Bridges:** crossings are drawn even when no unit sees them, in the state in which the player saw them last.
+- **Cost:** the setting **Surface detail** controls it. Low draws half of the waves and only one of the two pictures.
+
+[Bridge and ford before and after](evidence/water/bridge-and-ford-before-after.jpg), drawn by the software adapter. A device without readable depth shows the gorge with wet ground but no water. The reasons are in [the decision record](adr/RiversInTheBlockedDivide.md).
+
+## Terrain texture budget
+
 The shader sample/binding budget is deliberately bounded at thirteen textures per draw, with a maximum of four active material layers. Material GPU textures are cached and reused, and each terrain chunk owns one persistent control texture. No descriptors are allocated during ordinary per-frame terrain submission.
 
 ## Resource Foundation

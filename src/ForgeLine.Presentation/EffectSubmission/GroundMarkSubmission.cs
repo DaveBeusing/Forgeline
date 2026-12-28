@@ -60,16 +60,22 @@ internal sealed class GroundMarkSubmission(int capacity, float maximumScreenCove
         Dictionary<GroundMarkChunk, Entry> known = _entries.ToDictionary(static x => x.Source);
         _entries.Clear();
         foreach (GroundMarkChunk chunk in source.Chunks)
-            _entries.Add(known.TryGetValue(chunk, out Entry? entry) ? entry : Create(chunk));
+        {
+            Entry? entry = known.TryGetValue(chunk, out Entry? cached) ? cached : Create(chunk);
+            if (entry is not null) _entries.Add(entry);
+        }
     }
 
-    private Entry Create(GroundMarkChunk chunk)
+    private Entry? Create(GroundMarkChunk chunk)
     {
-        var marks = new GraphicsParticle[chunk.Marks.Length];
+        // Water closes over a crater at once.
+        GroundMark[] seen = [.. chunk.Marks.ToArray().Where(mark => ground?.IsWater(mark.Position) != true)];
+        if (seen.Length == 0) return null;
+        var marks = new GraphicsParticle[seen.Length];
         Vector3 minimum = new(float.MaxValue), maximum = new(float.MinValue);
         for (int i = 0; i < marks.Length; i++)
         {
-            GroundMark mark = chunk.Marks[i];
+            GroundMark mark = seen[i];
             Vector3 soil = ground is not null && ground.TrySample(mark.Position, out ParticleGroundSample sample) ? sample.Color * .42f : DefaultSoil;
             // The phase only varies the outline. It depends on the place, so it is the same in every frame.
             float phase = MathF.Abs(MathF.Sin(mark.Position.X * 12.9898f + mark.Position.Z * 78.233f)) * MathF.Tau;

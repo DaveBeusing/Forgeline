@@ -16,6 +16,7 @@ public sealed class GameplayHudRenderer : IDisposable
 {
     private readonly IGameplayHudSurface[] _surfaces;
     private readonly ResourcePowerHudSurface? _statusSurface;
+    private readonly RtsInformationHudSurface? _information;
     private bool _disposed;
     private GameplayHudSkinDiagnostics _frameSkin;
 
@@ -32,7 +33,8 @@ public sealed class GameplayHudRenderer : IDisposable
             _statusSurface = new ResourcePowerHudSurface(graphics, runtimeAssets);
             prepared.Add(_statusSurface);
             prepared.Add(new PlayerActionRingHudSurface(graphics, runtimeAssets));
-            prepared.Add(new RtsInformationHudSurface(graphics, runtimeAssets));
+            _information = new RtsInformationHudSurface(graphics, runtimeAssets);
+            prepared.Add(_information);
             prepared.Add(new SelectedUnitOrderStatusSurface(graphics));
             prepared.Add(new WorldHoverTooltipSurface(graphics, runtimeAssets));
             prepared.Add(new OperationsHudSurface(graphics, runtimeAssets));
@@ -47,6 +49,9 @@ public sealed class GameplayHudRenderer : IDisposable
     }
 
     public GameplayHudState State { get; private set; }
+
+    /// <summary>The river that the minimap shows.</summary>
+    public IReadOnlyList<WaterPoint[]> River { get => _information?.River ?? []; set { if (_information is not null) _information.River = value; } }
 
     public int LastRenderedVertexCount { get; private set; }
 

@@ -50,6 +50,9 @@ public sealed class TerrainPresentationProfile
 
     internal TerrainFieldRows FieldRows { get; init; } = TerrainFieldRows.Empty;
 
+    /// <summary>The river of the map, if it has one.</summary>
+    public MapWater? Water { get; private init; }
+
     public TerrainPresentationProfile(
         IEnumerable<TerrainMaterialDefinition> materials,
         IEnumerable<TerrainBlendRegion>? regions = null)
@@ -136,19 +139,23 @@ public sealed class TerrainPresentationProfile
         _surfaceMarks.CopyTo(priority, 0);
         for (int index = 0; index < marks.Length; index++)
             regions[_regions.Length + index] = priority[_surfaceMarks.Length + index] = marks[index].ToBlendRegion();
-        return new(_materials.Values, regions, priority, _biome) { FieldRows = FieldRows };
+        return new(_materials.Values, regions, priority, _biome) { FieldRows = FieldRows, Water = Water };
     }
 
     internal TerrainPresentationProfile WithRegions(IEnumerable<TerrainBlendRegion> regions) =>
-        new(_materials.Values, [.. _regions, .. regions], _surfaceMarks, _biome) { FieldRows = FieldRows };
+        new(_materials.Values, [.. _regions, .. regions], _surfaceMarks, _biome) { FieldRows = FieldRows, Water = Water };
 
     /// <summary>Adds regions under the existing ones, so that they do not cover roads and paved yards.</summary>
     internal TerrainPresentationProfile WithRegionsBelow(IEnumerable<TerrainBlendRegion> regions) =>
-        new(_materials.Values, [.. regions, .. _regions], _surfaceMarks, _biome) { FieldRows = FieldRows };
+        new(_materials.Values, [.. regions, .. _regions], _surfaceMarks, _biome) { FieldRows = FieldRows, Water = Water };
 
     /// <summary>The same ground with furrows and stubble rows on the fields of the map.</summary>
     public TerrainPresentationProfile WithFields(SettlementPlan settlement) =>
-        new(_materials.Values, _regions, _surfaceMarks, _biome) { FieldRows = new(SettlementFields.Create(settlement)) };
+        new(_materials.Values, _regions, _surfaceMarks, _biome) { FieldRows = new(SettlementFields.Create(settlement)), Water = Water };
+
+    /// <summary>The same ground with the bed and the banks of a river.</summary>
+    public TerrainPresentationProfile WithWater(MapWater? water) => water is null ? this :
+        new(_materials.Values, [.. _regions, .. water.Surface], _surfaceMarks, _biome) { FieldRows = FieldRows, Water = water };
 
     public TerrainMaterialDefinition GetMaterial(
         TerrainMaterialSlot slot) =>
