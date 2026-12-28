@@ -47,7 +47,7 @@ public sealed class ClientRenderCompositionNativeTests
         Assert.Equal(populated ? 1 : 0, particles.Diagnostics.DrawCalls);
         Assert.Equal(0, graphics.Diagnostics.Health.SubmissionFaultCount);
         Assert.Equal(0, graphics.Diagnostics.Resources.TextureBindingFailureCount);
-        string captureRoot = Path.Combine(Root(), "artifacts/pr651-conflict-repair/native");
+        string captureRoot = Path.Combine(Root(), "artifacts/pr651-conflict-repair/native", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(captureRoot);
         ReferenceCaptureImage.WritePng(Path.Combine(captureRoot, populated ? "water-particles-warp.png" : "water-empty-particles-warp.png"),
             graphics.Diagnostics.Surface.Width, graphics.Diagnostics.Surface.Height, captured);
