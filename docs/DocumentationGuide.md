@@ -10,7 +10,7 @@ Keep current instructions easy to find, technical claims tied to implementation,
 | :--- | :--- |
 | **Product overview and quick start** | [Repository README](../README.md) |
 | **Reader paths and discovery** | [Documentation hub](README.md) and [complete catalog](DocumentationIndex.md) |
-| **Build and complete validation sequence** | [Development](Development.md) and the actual [CI workflow](../.github/workflows/ci.yml) |
+| **Build and validation** | [Development](Development.md) for local setup; [CI workflow](../.github/workflows/ci.yml) for the complete required sequence |
 | **Version and artifact policy** | [PR Versioning](ReleaseVersioning.md), `Directory.Build.props` and the version scripts |
 | **Governance, precedence and approval boundaries** | [Project Context](ProjectContext.md) |
 | **Dependency and authority boundaries** | [Architecture](Architecture.md) and the owning system guide |
@@ -36,7 +36,7 @@ Use GitHub-flavored Markdown for tables, checked lists, concise callouts and col
 
 - Use the SDK and runner selected by [global.json](../global.json); verify `dotnet --version` in the checkout.
 - Current full-solution examples use `--max-parallel-test-modules 1`, matching CI. Focused test selections do not replace the full suite.
-- Keep the complete canonical command sequence in [Development](Development.md). Include feature-specific arguments only where they are relevant.
+- Keep shared local commands in [Development](Development.md) and link to CI for the complete required sequence. Put feature-specific arguments in the owning guide.
 - Explain prerequisites such as compiled runtime assets, Windows, a physical GPU, a debug layer or Blender.
 - Show fresh output locations under ignored `artifacts/` and retain exact source/payload identities for qualification.
 - A historical SDK, command, failure or skip remains historical; do not rewrite a measured record to look current.
