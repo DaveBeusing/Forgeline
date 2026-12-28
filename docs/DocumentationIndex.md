@@ -261,6 +261,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Cover and visual occlusion](CoverAndVisualOcclusion.md) | Guide / contract | `docs/CoverAndVisualOcclusion.md` |
 | [Final image quality review](FinalImageQuality.md) | Guide / contract | `docs/FinalImageQuality.md` |
 | [GPU particle qualification](GpuParticleQualification.md) | Qualification / record | `docs/GpuParticleQualification.md` |
+| [Smoke and ribbon qualification](qualification/overhaul-546/README.md) | Qualification / record | `docs/qualification/overhaul-546/README.md` |
 | [Graphics](Graphics.md) | Guide / contract | `docs/Graphics.md` |
 | [Production texture and instance budgets](GraphicsBudgetImplementation.md) | Guide / contract | `docs/GraphicsBudgetImplementation.md` |
 | [Graphics budget qualification](GraphicsBudgetQualification.md) | Qualification / record | `docs/GraphicsBudgetQualification.md` |

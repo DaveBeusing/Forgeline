@@ -4,7 +4,7 @@
 
 ## Runtime contract
 
-Completed combat events and copied gameplay state feed presentation only. Existing muzzle, impact, explosion, smoke, dust, supply/refuel/rearm and wreck mappings remain in place. Steam and welding add two typed presets without changing compiled formats or adding assets: 38 concrete effect kinds reuse 36 effect meshes and ten VFX material families in the 492-asset runtime catalog.
+Completed combat events and copied gameplay state feed presentation only. Existing muzzle, impact, explosion, smoke, dust, supply/refuel/rearm and wreck mappings remain in place. Steam and welding remain typed presets. The catalog contains 40 concrete effect kinds sharing 37 effect meshes and eleven VFX material families. The appended projectile-smoke trail uses existing source assets and the bounded effect pool.
 
 Running ProductionFacility or UnitProductionFacility state must also resolve an Operational building. Smelters use slag_outlet, refineries process_tower, ammunition factories exhaust and vehicle factories motion_loading_door. Steam uses six smoke particles per descriptor, welding six sparks; existing validated lifetime/radius/speed bounds apply. Compiled sockets are transformed through copied scale/rotation; unavailable sockets use bounded height offsets. Stable full entity identity maintains emitter continuity. Idle, unpowered, hidden or removed factories stop publishing effects.
 

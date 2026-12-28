@@ -46,7 +46,7 @@ public sealed class SmokeScreenPresentationTests
             for (int direction = 0; direction < 24; direction++)
             {
                 float angle = direction * MathF.Tau / 24;
-                Vector3 point = center + new Vector3(MathF.Cos(angle), 0, MathF.Sin(angle)) * (radius - 1.1f);
+                Vector3 point = center + new Vector3(MathF.Cos(angle), 0, MathF.Sin(angle)) * (radius - 1);
                 Vector4 screen = Vector4.Transform(new Vector4(point, 1), matrices.ViewProjection);
                 int x = (int)((screen.X / screen.W * .5f + .5f) * 640);
                 int y = (int)((.5f - screen.Y / screen.W * .5f) * 360);
