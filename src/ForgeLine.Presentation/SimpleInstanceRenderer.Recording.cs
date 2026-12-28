@@ -43,7 +43,8 @@ public sealed partial class SimpleInstanceRenderer
         }
         _viewUploadBytes = 0;
         FollowSelection();
-        BuildBatches(view, context.FrameIndex, cascade, highlighting, context.Width, context.Height);
+        PoseSoldiers();
+        BuildBatches(view, highlighting, context.Width, context.Height);
 
         SelectionCounts selected = _views[view].Counts;
         ResourceDiagnostics = selected.Resources;
@@ -88,6 +89,7 @@ public sealed partial class SimpleInstanceRenderer
                 shadow ? context.FrameIndex * GraphicsShadowCascades.MaximumCount + cascade : context.FrameIndex, submittedInstances, shadow);
             WriteInstances(instanceBuffer, submittedInstances, view, highlighting);
         }
+        IGraphicsBuffer? poseNumbers = WritePoses(context, out int poseNumberOffset);
         if (_decorationPass) DecorationUploadMilliseconds = Stopwatch.GetElapsedTime(uploadStarted).TotalMilliseconds;
 
         Span<float> constants =
@@ -153,7 +155,7 @@ public sealed partial class SimpleInstanceRenderer
                 _batches[batchIndex];
             if (batch.Count == 0 || batch.Kind != stage) continue;
 
-            BindPipeline(PipelineOf(stage, shadow, batch.UsesRuntimeMaterial, batch.UsesRuntimeMaterial && batch.RuntimeMaterial.Foliage), shadow ? constants[..16] :
+            BindPipeline(PipelineOf(stage, shadow, batch.UsesRuntimeMaterial, batch.UsesRuntimeMaterial && batch.RuntimeMaterial.Foliage, batch.IsPosed), shadow ? constants[..16] :
                 stage is InstanceBatchKind.Silhouette or InstanceBatchKind.Outline ? highlightConstants : constants);
             if (shadow && batch.UsesRuntimeMaterial && batch.RuntimeMaterial.Foliage &&
                 (!foliageMaterialBound || boundFoliageMaterial != batch.RuntimeMaterial.MaterialId))
@@ -190,6 +192,7 @@ public sealed partial class SimpleInstanceRenderer
                     batch.InstanceOffset *
                     InstanceStride),
                 inputSlot: 1);
+            if (batch.IsPosed) BindSoldiers(context, batch, poseNumbers!, poseNumberOffset + batch.PoseOffset * PoseNumberBytes);
             int drawInstances = shadow ? Math.Min(batch.Count, maximumCasters - shadowSubmitted) : batch.Count;
             if (drawInstances == 0 || draws >= maximumDraws) break;
             context.DrawIndexedInstanced(
@@ -228,14 +231,16 @@ public sealed partial class SimpleInstanceRenderer
             if (ReferenceEquals(boundPipeline, pipeline)) return;
             context.SetPipeline(pipeline);
             context.SetVertexConstants(values);
+            BindJoints(context, pipeline);
             boundPipeline = pipeline; pipelineBindings++;
             foliageMaterialBound = false;
             if (pipeline.Description.MaterialTable) textureBindings++;
         }
     }
 
-    private IGraphicsPipeline PipelineOf(InstanceBatchKind stage, bool shadow, bool textured, bool foliage = false) => stage switch
+    private IGraphicsPipeline PipelineOf(InstanceBatchKind stage, bool shadow, bool textured, bool foliage = false, bool posed = false) => stage switch
     {
+        _ when posed => PosedPipelineOf(stage, shadow),
         InstanceBatchKind.Silhouette => _silhouettePipeline!,
         InstanceBatchKind.Outline => _outlinePipeline!,
         InstanceBatchKind.Decal => _decalPipeline!,

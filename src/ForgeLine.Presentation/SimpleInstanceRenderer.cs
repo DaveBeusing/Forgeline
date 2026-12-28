@@ -91,6 +91,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
             vegetationMotion, environment, vegetation, clusterCulling, workers: workers) { _decorationPass = true };
         _graphics = graphics;
         _workers = workers;
+        _poses = new(graphics);
         _selectionWork = new(this); _gatherWork = new(this); _tableWork = new(this);
         if (graphics.SupportsCompute && clusterCulling)
         {
@@ -125,6 +126,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
                         graphics, appearance);
             if (_runtimeAssets is not null)
             {
+                CreatePosedPipelines(graphics, appearance, unitHighlights);
                 _decalPipeline = DecalMaterialPipeline.Create(graphics, appearance);
                 _foliagePipeline = FoliageMaterialPipeline.Create(graphics, appearance);
                 if (graphics.DirectionalShadows.Enabled) _foliageShadowPipeline = DirectionalShadowCasterPipeline.Create(graphics, true, foliage: true);
@@ -192,6 +194,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
             _silhouettePipeline?.Dispose();
             _outlinePipeline?.Dispose();
             _motionPipeline?.Dispose();
+            ReleasePosedPipelines();
             _tableViews?.Dispose();
             throw;
         }
@@ -266,7 +269,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
             int submitted = LastDiagnostics.RuntimeMeshInstances + LastDiagnostics.FallbackMeshInstances;
             return new InstanceSubmissionMetrics(_instanceStaging.Length, retained, _batches.Count,
                 submitted, _viewUploadBytes, WorkMetrics.PipelineBindings, WorkMetrics.TextureBindings)
-            { FrameUploadBytes = _frameUploadBytes, SelectedPartCapacity = SelectedPartCapacity, SnapshotIndexBytes = _snapshotIndexBytes, MechanicalPartInstances = mechanical, MechanicalTransformScratchBytes = MechanicalMeshValidation.MaximumParts * 64, SkinEvaluatedPoses = _skinFrames.Sum(static poses => poses?.EvaluatedPoses ?? 0), SkinStaticFallbacks = _skinFrames.Sum(static poses => poses?.StaticFallbacks ?? 0), SkinUploadBytes = _skinFrames.Sum(static poses => poses?.ResidentBytes ?? 0) };
+            { FrameUploadBytes = _frameUploadBytes, SelectedPartCapacity = SelectedPartCapacity, SnapshotIndexBytes = _snapshotIndexBytes, MechanicalPartInstances = mechanical, MechanicalTransformScratchBytes = MechanicalMeshValidation.MaximumParts * 64, SkinEvaluatedPoses = _poses.Count, SkinStaticFallbacks = _poses.Unposed, SkinUploadBytes = _poses.UploadBytes };
         }
     }
 
@@ -361,8 +364,8 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         _preparedRoots.Clear();
         _worldLods.Clear(); _activeLodHistory = null;
         _decorations?.Dispose(); _decorations = null;
-        foreach (SkinFrameCache? poses in _skinFrames) poses?.Dispose();
-        Array.Clear(_skinFrames);
+        _poses.Dispose();
+        ReleasePosedPipelines();
         _runtimeAssets?.Dispose();
         _indexBuffer.Dispose();
         _vertexBuffer.Dispose();

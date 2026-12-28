@@ -120,6 +120,8 @@ internal sealed partial class D3D12GraphicsDevice
         (description.VertexRootConstantCount > 0 ? 1 : 0) + description.PixelTextureCount +
         (description.DirectionalShadowReceiver ? 2 : 0) + (description.SceneDepthReceiver ? 1 : 0) + (description.LocalLightReceiver ? description.SceneDepthReceiver ? 2 : 1 : 0);
 
+    internal static int VertexShaderBufferRoot(GraphicsPipelineDescription description) => MaterialTableRoot(description) + (description.MaterialTable ? 2 : 0);
+
     // The copy runs between the frames that read the old and the new entries, so an entry may change at any time.
     private void CopyChangedMaterials()
     {

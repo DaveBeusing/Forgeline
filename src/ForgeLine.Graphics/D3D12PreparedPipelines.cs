@@ -174,6 +174,8 @@ internal sealed partial class D3D12GraphicsDevice
             rootParameters.Add(new RootParameter1(new RootDescriptorTable1(new DescriptorRange1(DescriptorRangeType.ShaderResourceView, uint.MaxValue, 0, 1,
                 0, DescriptorRangeFlags.DescriptorsVolatile | DescriptorRangeFlags.DataVolatile)), ShaderVisibility.Pixel));
         }
+        if (description.VertexShaderBuffer)
+            rootParameters.Add(new RootParameter1(RootParameterType.ShaderResourceView, new RootDescriptor1(0, 4), ShaderVisibility.Vertex));
 
         StaticSamplerDescription[]? samplers =
             description.PixelTextureCount > 0 || description.MaterialTable
