@@ -1,0 +1,24 @@
+{
+  "Scope": "Supplemental local CPU material-query microbenchmark; not named-reference or live-match acceptance",
+  "BuiltVersion": "0.1.600-dev\u002B8c6790b37652e56ce3bb30ac280d73c8dfe5b04f",
+  "Map": "central-divide.settled.v1",
+  "SettlementSha256": "1044057e5a26b3c633949938a1e36a652b9b5f2091a83b4405189c6136b80e48",
+  "SettlementObjects": 6009,
+  "WarmupBatches": 16,
+  "MeasuredBatches": 128,
+  "ImpactsPerBatch": 128,
+  "Before": {
+    "MedianMilliseconds": 1.6756,
+    "P95Milliseconds": 7.806,
+    "P99Milliseconds": 8.2075,
+    "MaximumManagedBytesPerBatch": 0
+  },
+  "After": {
+    "MedianMilliseconds": 0.0184,
+    "P95Milliseconds": 0.1907,
+    "P99Milliseconds": 0.1919,
+    "MaximumManagedBytesPerBatch": 0
+  },
+  "SameAnswers": true,
+  "Framework": ".NET 10.0.13"
+}

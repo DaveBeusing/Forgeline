@@ -26,7 +26,11 @@ public readonly record struct TerrainMaterialDefinition(
     float Metallic,
     string? BaseColorTextureAssetId = null,
     TerrainSurfaceTexture? BaseColorTexture = null,
-    float TextureTileMeters = 128.0f);
+    float TextureTileMeters = 128.0f)
+{
+    /// <summary>Optional surface authored by a biome without changing the existing terrain slot identities.</summary>
+    public ImpactSurface? ImpactSurface { get; init; }
+}
 
 public readonly record struct TerrainBlendRegion(
     TerrainMaterialSlot Slot,
@@ -68,6 +72,8 @@ public sealed class TerrainPresentationProfile
         TerrainMaterialDefinition[] definitions = materials.ToArray();
         foreach (TerrainMaterialDefinition material in definitions)
         {
+            if (material.ImpactSurface is { } surface && !Enum.IsDefined(surface))
+                throw new ArgumentException("Terrain impact surfaces must be known values.", nameof(materials));
             if (!Enum.IsDefined(material.Slot) || !AssetId.TryParse(material.AssetId, out _) ||
                 !float.IsFinite(material.TextureTileMeters) || material.TextureTileMeters < 1 || material.TextureTileMeters > 512 ||
                 !float.IsFinite(material.Roughness) || material.Roughness < 0 || material.Roughness > 1 ||

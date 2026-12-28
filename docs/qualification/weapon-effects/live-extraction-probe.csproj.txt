@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>ForgeLine.WeaponEffectProbe</AssemblyName>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(QualifiedClientBin)/ForgeLine*.dll" />
+  </ItemGroup>
+  <Target Name="RequireQualifiedReferences" BeforeTargets="ResolveReferences">
+    <Error Condition="'$(QualifiedClientBin)' == ''" Text="Provide the exact clean-built client bin with QualifiedClientBin." />
+  </Target>
+</Project>

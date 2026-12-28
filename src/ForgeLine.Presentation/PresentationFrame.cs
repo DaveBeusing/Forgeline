@@ -23,6 +23,8 @@ internal sealed class PresentationFrame
 
     internal List<Step> Steps { get; } = [];
     internal List<CombatEvent> Events { get; } = [];
+    // Aligned with Events. These facts belong to the event's completed tick, not the newest merged registry.
+    internal List<CombatPresentationFacts> CombatFacts { get; } = [];
     internal ConveyorCargoChanges Cargo { get; } = new();
 
     internal SimulationContext Context { get; private set; } = null!;
@@ -68,6 +70,7 @@ internal sealed class PresentationFrame
     {
         Steps.Clear();
         Events.Clear();
+        CombatFacts.Clear();
         Cargo.Clear();
     }
 
@@ -79,6 +82,7 @@ internal sealed class PresentationFrame
         {
             Steps.Clear();
             Events.Clear();
+            CombatFacts.Clear();
         }
 
         for (int index = 0; index < events?.Count; index++)
@@ -86,6 +90,12 @@ internal sealed class PresentationFrame
         Steps.Add(new(tick, Events.Count, intelligence));
     }
 }
+
+/// <summary>Value-only, viewer-authorized inputs retained while preparation skips completed ticks.</summary>
+internal readonly record struct CombatPresentationFacts(bool Visible, bool PositionVisible, bool SourceVisible,
+    bool TargetVisible, bool SourceAudioKnown, bool TargetAudioKnown, WorldTransform SourceTransform,
+    WorldTransform? TargetTransform, System.Numerics.Vector3 MuzzlePosition, System.Numerics.Quaternion MuzzleRotation,
+    TargetClass? TargetClass, ImpactSurface ImpactSurface);
 
 /// <summary>What the viewing side sees in one tick. Built from a captured snapshot, never from the live state.</summary>
 internal sealed class PresentationSight
