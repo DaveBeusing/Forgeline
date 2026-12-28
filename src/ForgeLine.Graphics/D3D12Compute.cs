@@ -159,15 +159,15 @@ internal sealed partial class D3D12GraphicsDevice
             throw new NotSupportedException("Compute work and indirect draws cannot be recorded as frame evidence yet.");
     }
 
-    internal void RecordIndirectDraws(int maximumDraws)
+    internal void RecordIndirectDraws()
     {
         if (_particleRecorded && !_particleRecording && _passState.Current == GraphicsFramePass.World)
             throw new InvalidOperationException("Opaque world draws must precede particle submission.");
         if (!_shadowRecording) { _worldDrawRecorded = true; return; }
-        // The number of casters is only known to the graphics card. The draws still count against the budget.
-        if (maximumDraws > _directionalShadows.MaximumDraws * _shadowCascadeCount - _shadowDraws)
+        // The number of casters is only known to the graphics card. One call counts as one draw, however many meshes it goes through.
+        if (_shadowDraws >= MostShadowDraws)
             throw new InvalidOperationException("Directional shadow submissions exceed the selected quality budget.");
-        _shadowDraws += maximumDraws;
+        _shadowDraws++;
     }
 
     private void ReleaseCompute()

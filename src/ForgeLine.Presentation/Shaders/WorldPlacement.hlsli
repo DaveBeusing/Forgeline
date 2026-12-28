@@ -2,25 +2,7 @@
 // values Moment, Wind, ViewDepth and ViewScale.
 static const uint ObjectBytes = 96;
 
-struct Placement
-{
-    float3 X, Y, Z, Origin;
-};
-
-float3 Turn(Placement placement, float3 direction)
-{
-    return direction.x * placement.X + direction.y * placement.Y + direction.z * placement.Z;
-}
-
-Placement Combine(Placement inner, Placement outer)
-{
-    Placement result;
-    result.X = Turn(outer, inner.X);
-    result.Y = Turn(outer, inner.Y);
-    result.Z = Turn(outer, inner.Z);
-    result.Origin = Turn(outer, inner.Origin) + outer.Origin;
-    return result;
-}
+#include "Placement.hlsli"
 
 // Angles stay out of this: the sine of a graphics card is too coarse for the small turns between two ticks.
 // The series follows D. Eberly, "A Fast and Accurate Algorithm for Computing SLERP".
@@ -54,23 +36,6 @@ Placement Place(float3 position, float4 q, float3 scale)
     return result;
 }
 
-// Bends around the foot of the plant. Small plants on the screen stand still.
-Placement Sway(Placement plant, float3 sway)
-{
-    float depth = -(dot(plant.Origin, ViewDepth.xyz) + ViewDepth.w);
-    float fade = depth > sway.z ? saturate((sway.z * ViewScale / depth - 18) / 54) : 1;
-    float angle = fade * fade * (3 - 2 * fade) * dot(sway.xy, Wind);
-    // Never more than a few hundredths, where these are exact.
-    float s = angle * (1 - angle * angle / 6), c = 1 - angle * angle / 2 * (1 - angle * angle / 12);
-    const float3 axis = float3(0.857492925712544, 0, 0.514495755427526);
-    Placement bend;
-    bend.X = float3(axis.x * axis.x + c * (1 - axis.x * axis.x), s * axis.z, axis.x * axis.z * (1 - c));
-    bend.Y = float3(-s * axis.z, c, s * axis.x);
-    bend.Z = float3(axis.x * axis.z * (1 - c), -s * axis.x, axis.z * axis.z + c * (1 - axis.z * axis.z));
-    bend.Origin = 0;
-    return Combine(bend, plant);
-}
-
 Placement PlaceObject(uint slot)
 {
     uint address = slot * ObjectBytes;
@@ -85,6 +50,6 @@ Placement PlaceObject(uint slot)
     float t = newerIsSecond ? Moment : 1 - Moment;
     Placement result = Place(firstPosition + (secondPosition - firstPosition) * t, TurnBetween(firstTurn, secondTurn, t),
         firstScale + (secondScale - firstScale) * t);
-    if (f.w > 0) result = Sway(result, f.yzw);
+    if (f.w > 0) result = Sway(result, f.yzw, Wind);
     return result;
 }

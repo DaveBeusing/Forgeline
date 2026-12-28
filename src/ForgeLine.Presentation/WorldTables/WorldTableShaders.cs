@@ -26,6 +26,15 @@ internal static class WorldTableShaders
         return graphics.CreateComputePipeline(new(Compile("WorldSelection.cs.hlsl", $"#define STEP {step}\n")) { BufferCount = buffers, WritableBufferCount = writable, TextureCount = step == 6 ? 1 : 0 });
     }
 
+    internal const int ScenerySteps = 5;
+
+    /// <summary>The steps are described at the start of the shader.</summary>
+    internal static IGraphicsComputePipeline CreateScenery(IGraphicsPipelineFactory graphics, int step)
+    {
+        (int buffers, int writable) = step switch { 0 => (5, 2), 1 => (1, 1), 2 => (4, 2), 3 => (2, 3), _ => (4, 3) };
+        return graphics.CreateComputePipeline(new(Compile("ScenerySelection.cs.hlsl", $"#define STEP {step}\n")) { BufferCount = buffers, WritableBufferCount = writable });
+    }
+
     private static GraphicsShaderBytecode Compile(string file, string defines = "") =>
         GraphicsShaders.Default.Compile(defines + PresentationShaders.Text(file), GraphicsShaderStage.Compute, "CSMain", file);
 }
