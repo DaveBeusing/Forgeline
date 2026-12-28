@@ -222,10 +222,13 @@ internal sealed partial class LogisticsNavigationCoordinator
         return true;
     }
 
-    private static (float Maximum, bool CanMove) CaptureConstraints(SimulationContext context, EntityId entity, float authoredMaximum)
+    private (float Maximum, bool CanMove) CaptureConstraints(SimulationContext context, EntityId entity, float authoredMaximum)
     {
         var entities = context.Entities;
         float maximum = authoredMaximum;
+        if (_settlementBuildings is { } civil && entities.TryGetComponent(entity, out WorldTransform transform) &&
+            entities.TryGetComponent(entity, out NavigationAgent agent))
+            maximum *= civil.MaximumSpeedScale(transform.Position, agent.MovementClass);
         bool canMove = true;
         if (entities.TryGetComponent(entity, out SupplyMovementConstraint supply)) { maximum *= supply.MaximumSpeedScale; canMove &= supply.CanMove; }
         if (entities.TryGetComponent(entity, out SuppressionMovementConstraint suppression)) { maximum *= suppression.MaximumSpeedScale; canMove &= suppression.CanMove; }
