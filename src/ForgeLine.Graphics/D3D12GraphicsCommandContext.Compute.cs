@@ -10,6 +10,8 @@ internal sealed partial class D3D12GraphicsCommandContext
     // Written by the graphics card and bound as vertices or, in the last entry, as indices.
     private D3D12GraphicsBuffer?[]? _writableInputs;
 
+    public bool MayUseEarlierFrames => _owner.MayUseEarlierFrames;
+
     public void SetComputePipeline(IGraphicsComputePipeline pipeline)
     {
         ValidateRecording();
@@ -132,6 +134,31 @@ internal sealed partial class D3D12GraphicsCommandContext
         native.UseForReading(_commandList);
         nativeCount?.UseForReading(_commandList);
         _commandList.ExecuteIndirect(signature, (uint)maximumDraws, native.Resource, (ulong)offsetInBytes, nativeCount?.Resource, (ulong)countOffsetInBytes);
+    }
+
+    public bool CanReadSceneDepth => _owner.CanReadSceneDepth;
+    public (int Width, int Height) SceneDepthSize => _owner.SceneDepthSize;
+
+    public void BeginSceneDepthReading()
+    {
+        ValidateRecording();
+        _owner.RejectFrameEvidence();
+        _owner.BeginSceneDepthReading();
+    }
+
+    public void EndSceneDepthReading()
+    {
+        ValidateRecording();
+        _owner.EndSceneDepthReading();
+    }
+
+    public void SetComputeSceneDepth(int slot)
+    {
+        D3D12ComputePipeline pipeline = RequireComputePipeline();
+        CheckSlot(slot, pipeline.Description.TextureCount);
+        _owner.ComputeBindings.Textures[slot] = _owner.SceneDepthForReading;
+        _owner.ComputeBindings.TextureViews[slot] = _owner.ShaderViewHandle(_owner.SceneDepthDescriptor);
+        _owner.ComputeBindings.TextureMips[slot] = null;
     }
 
     public void ClearBuffer(IGraphicsBuffer buffer, uint value = 0)

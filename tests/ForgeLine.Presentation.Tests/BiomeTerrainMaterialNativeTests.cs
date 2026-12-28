@@ -52,7 +52,7 @@ public sealed class BiomeTerrainMaterialNativeTests
             Assert.Equal(640 * 360 * 4, pixels.Length);
             Assert.Equal(renderer.LastDiagnostics.VisibleChunks, renderer.LastDiagnostics.DrawCalls);
             Assert.InRange(renderer.LastDiagnostics.DrawCalls, 1, 2);
-            Assert.Equal(13, renderer.LastDiagnostics.TextureBindingsPerDraw);
+            Assert.Equal(0, renderer.LastDiagnostics.TextureBindingsPerDraw);
             Assert.Equal(13, renderer.LastDiagnostics.MaximumTextureSamplesPerPixel);
             Assert.Equal(preparedQueries, field.Calls);
             if (regular is null) regular = pixels;

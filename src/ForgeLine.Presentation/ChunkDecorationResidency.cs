@@ -31,6 +31,8 @@ public readonly record struct ChunkDecorationDiagnostics(int SourceChunks, int S
 {
     public InstanceRenderDiagnostics Render { get; init; }
     public long UploadBytes { get; init; }
+    /// <summary>All views of the picture together.</summary>
+    public long FrameUploadBytes { get; init; }
     public long InstanceBufferBytes { get; init; }
     public double CullingAndAdmissionMilliseconds { get; init; }
     public double UploadPackingMilliseconds { get; init; }
@@ -127,7 +129,7 @@ internal sealed class ChunkDecorationResidency
                 pair.Value.Instances.CopyTo(instances, offset);
                 offset += pair.Value.Instances.Length;
             }
-            World.Replace(new(instances, new SimulationTick(_use), TimeSpan.Zero, 0, sessionId: session));
+            World.Replace(new(new SimulationTick(_use), TimeSpan.Zero, 0, instances, sessionId: session));
             HasShadowCasters = instances.Any(ChunkDecorationChunk.CastsShadow);
         }
         _view = view; _width = request.Width; _height = request.Height;

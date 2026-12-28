@@ -18,6 +18,8 @@ internal sealed class MeshVertexPools
     // One place for each vertex. A second pool with the same vertex keeps its copy to itself.
     private readonly Dictionary<RuntimeMeshVertex, Place> _places = new(ByContent.Instance);
     private readonly Dictionary<AssetId, Mesh> _meshes = [];
+    private bool _frozen;
+    internal void Freeze() => _frozen = true;
 
     internal int Count => _pools.Count;
     internal bool TryGet(AssetId id, out Mesh mesh) => _meshes.TryGetValue(id, out mesh);
@@ -26,6 +28,7 @@ internal sealed class MeshVertexPools
     /// <summary>Puts a mesh into the pool that already has at least half of its vertices, or into a new one.</summary>
     internal void Add(AssetId id, RuntimeMeshData mesh)
     {
+        if (_frozen) throw new InvalidOperationException("Completed vertex pools cannot be extended after publication.");
         int pool = Related(mesh.Vertices);
         if (pool < 0) { pool = _pools.Count; _pools.Add([]); }
         List<RuntimeMeshVertex> vertices = _pools[pool];
@@ -47,6 +50,7 @@ internal sealed class MeshVertexPools
 
     internal void Clear()
     {
+        _frozen = false;
         _pools.Clear();
         _places.Clear();
         _meshes.Clear();

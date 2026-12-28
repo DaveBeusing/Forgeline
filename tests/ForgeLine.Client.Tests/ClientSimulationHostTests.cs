@@ -859,14 +859,17 @@ public sealed partial class ClientSimulationHostTests
 
     private sealed class ClientHostFixture : IDisposable
     {
+        private readonly BackgroundPresentationExtractor _presentation;
         private bool _disposed;
 
         private ClientHostFixture(
             MatchRuntime scenario,
+            BackgroundPresentationExtractor presentation,
             PresentationSnapshotBuffer snapshots,
             ClientSimulationHost host)
         {
             Scenario = scenario;
+            _presentation = presentation;
             Snapshots = snapshots;
             Host = host;
         }
@@ -934,10 +937,13 @@ public sealed partial class ClientSimulationHostTests
 
             scenario.Simulation.RegisterTickObserver(
                 commands);
+            var presentation =
+                new BackgroundPresentationExtractor(
+                    new PresentationExtractor(
+                        snapshots,
+                        extraction));
             scenario.Simulation.RegisterTickObserver(
-                new PresentationExtractor(
-                    snapshots,
-                    extraction));
+                presentation);
 
             var host =
                 new ClientSimulationHost(
@@ -945,10 +951,12 @@ public sealed partial class ClientSimulationHostTests
                     commands,
                     snapshots,
                     boundaryCapacity,
-                    timeProvider: timeProvider);
+                    timeProvider: timeProvider,
+                    presentation: presentation);
 
             return new ClientHostFixture(
                 scenario,
+                presentation,
                 snapshots,
                 host);
         }
@@ -961,6 +969,7 @@ public sealed partial class ClientSimulationHostTests
             }
 
             Host.Dispose();
+            _presentation.Dispose();
             Scenario.Dispose();
             _disposed = true;
         }

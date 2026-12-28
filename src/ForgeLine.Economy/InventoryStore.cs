@@ -77,6 +77,10 @@ public sealed class InventoryStore
     public bool Contains(InventoryId inventoryId) =>
         inventoryId.IsSpecified && _inventories.ContainsKey(inventoryId);
 
+    /// <summary>Changes whenever a quantity or a reservation of this inventory changes. Not part of a save.</summary>
+    public ulong GetRevision(InventoryId inventoryId) =>
+        GetRequiredState(inventoryId).Revision;
+
     public double GetTotalCapacity(InventoryId inventoryId) =>
         GetRequiredState(inventoryId).Specification.TotalCapacity;
 
@@ -308,6 +312,7 @@ public sealed class InventoryStore
 
         state.Reservations[resourceId] =
             GetValue(state.Reservations, resourceId) + quantity;
+        state.Revision++;
         return InventoryOperationResult.Success;
     }
 
@@ -336,6 +341,7 @@ public sealed class InventoryStore
         }
 
         state.Reservations[resourceId] = Math.Max(0.0, reserved - quantity);
+        state.Revision++;
         return InventoryOperationResult.Success;
     }
 
@@ -367,6 +373,7 @@ public sealed class InventoryStore
         state.Reservations[resourceId] = Math.Max(0.0, reserved - quantity);
         state.Quantities[resourceId] = Math.Max(0.0, stored - quantity);
         state.TotalQuantity = Math.Max(0.0, state.TotalQuantity - quantity);
+        state.Revision++;
         return InventoryOperationResult.Success;
     }
 
@@ -456,6 +463,7 @@ public sealed class InventoryStore
 
         state.Quantities[resourceId] = updatedResourceQuantity;
         state.TotalQuantity = updatedTotalQuantity;
+        state.Revision++;
     }
 
     private static void ApplyRemove(
@@ -471,6 +479,7 @@ public sealed class InventoryStore
         double stored = GetValue(state.Quantities, resourceId);
         state.Quantities[resourceId] = Math.Max(0.0, stored - quantity);
         state.TotalQuantity = Math.Max(0.0, state.TotalQuantity - quantity);
+        state.Revision++;
     }
 
     private InventoryState GetRequiredState(InventoryId inventoryId)
@@ -536,5 +545,7 @@ public sealed class InventoryStore
         public Dictionary<ResourceId, double> Reservations { get; } = new();
 
         public double TotalQuantity { get; set; }
+
+        public ulong Revision { get; set; }
     }
 }

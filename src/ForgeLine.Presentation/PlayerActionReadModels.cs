@@ -701,10 +701,7 @@ internal static partial class PlayerActionSnapshotFactory
             extraction.Scenario;
 
         PlayerConstructionActionReadModel[] construction =
-            CaptureConstructionActions(
-                scenario,
-                extraction.Player,
-                extraction.Side.StartingInventory);
+            CaptureConstructionActions(extraction);
 
         EntityId selectedFacility =
             ResolveSingleOwnedSelection(
@@ -816,11 +813,14 @@ internal static partial class PlayerActionSnapshotFactory
 
     private static PlayerConstructionActionReadModel[]
         CaptureConstructionActions(
-            MatchRuntime scenario,
-            PlayerId player,
-            InventoryId constructionInventory)
+            PresentationExtractionContext extraction)
     {
-        bool free = scenario.Services.CostPolicy.WaivesMaterials(player);
+        MatchRuntime scenario = extraction.Scenario;
+        InventoryId constructionInventory = extraction.Side.StartingInventory;
+        bool free = scenario.Services.CostPolicy.WaivesMaterials(extraction.Player);
+        (ulong, bool) key = (scenario.Inventories.Contains(constructionInventory)
+            ? scenario.Inventories.GetRevision(constructionInventory) : ulong.MaxValue, free);
+        if (extraction.ConstructionActions is { } known && extraction.ConstructionActionsFor == key) return known;
         var actions =
             new List<PlayerConstructionActionReadModel>();
 
@@ -855,7 +855,8 @@ internal static partial class PlayerActionSnapshotFactory
         for (uint template = 1; template <= 2; template++)
             actions.Add(new(new BuildingId(PaidConstructionTemplates.MenuBase + template),
                 "Template / " + PaidConstructionTemplates.Name((int)template), Array.Empty<PlayerActionResourceAmount>(), false));
-        return actions.ToArray();
+        extraction.ConstructionActionsFor = key;
+        return extraction.ConstructionActions = actions.ToArray();
     }
 
     private static PlayerProductionFacilityActionReadModel

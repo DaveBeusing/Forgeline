@@ -1,11 +1,48 @@
 using ForgeLine.Core;
 using ForgeLine.Game;
+using ForgeLine.Intelligence;
+using ForgeLine.World;
+using System.Numerics;
 using Xunit;
 
 namespace ForgeLine.Presentation.Tests;
 
 public sealed class MatchParticipantExtractionTests
 {
+    [Fact]
+    public void CrossingMemoryChangesOnlyWhenSeenAndPublishedSnapshotsStayImmutable()
+    {
+        using MatchRuntime runtime = MatchRuntime.Create(CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Gameplay), TestContext.Current.CancellationToken);
+        var entities = runtime.Simulation.Entities;
+        EntityId bridge = runtime.BattlefieldRuntime.CrossingEntities["crossing.north_bridge"];
+        var gateway = new PlayerCommandGateway(runtime.Simulation, runtime.Services.BuildingCommands, runtime.BattlefieldRuntime.MatchStateEntity);
+        var buffer = new PresentationSnapshotBuffer();
+        runtime.Simulation.RegisterTickObserver(new PresentationExtractor(buffer,
+            new PresentationExtractionContext(runtime, new PlayerId(1), new PresentationInteractionState(), gateway)));
+        EntityId sensor = entities.CreateEntity();
+        var atBridge = entities.GetComponent<WorldTransform>(bridge);
+        entities.AddComponent(sensor, atBridge);
+        entities.AddComponent(sensor, new VisualSensorState(new FactionId(1), rangeMeters: 80));
+        entities.SetComponent(bridge, new StrategicInfrastructureState(StrategicInfrastructureOperationalState.Disabled, 0));
+        PresentationSnapshot seen = Capture();
+        Assert.True(runtime.Intelligence.IsEntityCurrentlyIdentified(new FactionId(1), bridge));
+        Assert.Equal(InfrastructurePresentationState.Disabled, Crossing(seen).InfrastructureFeature.State);
+        entities.SetComponent(sensor, atBridge with { Position = new(-10000, 0, -10000) });
+        entities.SetComponent(bridge, new StrategicInfrastructureState(StrategicInfrastructureOperationalState.Operational, 0));
+        PresentationSnapshot hidden = Capture();
+        Assert.False(runtime.Intelligence.IsEntityCurrentlyIdentified(new FactionId(1), bridge));
+        Assert.Equal(InfrastructurePresentationState.Disabled, Crossing(hidden).InfrastructureFeature.State);
+        Assert.Equal(SelectablePresentationMetadata.None, Crossing(hidden).Selectable);
+        entities.SetComponent(sensor, atBridge);
+        PresentationSnapshot reseen = Capture();
+        Assert.Equal(InfrastructurePresentationState.Operational, Crossing(reseen).InfrastructureFeature.State);
+        Assert.Equal(InfrastructurePresentationState.Disabled, Crossing(seen).InfrastructureFeature.State);
+        Assert.Equal(InfrastructurePresentationState.Disabled, Crossing(hidden).InfrastructureFeature.State);
+        Assert.Equal(runtime.Simulation.SessionId, reseen.SessionId);
+        Assert.Equal(bridge, Crossing(reseen).Entity);
+        PresentationSnapshot Capture() { runtime.Simulation.AdvanceOneTick(); Assert.True(buffer.TryReadLatest(out PresentationSnapshot snapshot)); return snapshot; }
+        RenderInstance Crossing(PresentationSnapshot snapshot) => Assert.Single(snapshot.Instances.ToArray(), item => item.Entity == bridge);
+    }
     [Fact]
     public void ExtractionUsesConfiguredPlayerRatherThanPresetSideIds()
     {

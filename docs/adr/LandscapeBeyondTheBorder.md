@@ -23,6 +23,6 @@ The ground ended at the border of the map, and the rest of the picture was nearl
 
 ## Consequences
 
-- Loading a match takes a little longer. The belt and its materials need less than a second.
+- Preparing the belt and its materials adds work while loading a match. Its cost on the reference configuration has not been measured.
 - No road reaches the border of an authored map today, so none continues outside.
 - Units, buildings and orders end at the border, although the land looks passable. The line and the cursor show it.

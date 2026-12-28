@@ -178,14 +178,14 @@ internal sealed partial class ClientSimulationHost
     private void RefreshPlanningSnapshot()
     {
         if (_presentation is null || _pauseReasons != ClientSimulationPauseReason.Planning || IsTerminalFrozen) return;
-        ulong revision = _presentation.InteractionRevision;
-        if (_refreshedInteraction == revision && _refreshedPending == _commands.PendingCount) return;
-        _refreshedInteraction = revision;
+        if (_refreshedInteraction == _presentation.InteractionRevision && _refreshedPending == _commands.PendingCount) return;
         _refreshedPending = _commands.PendingCount;
         long observation = _workload?.Begin((int)SimulationWorkloadOperation.Bookkeeping) ?? 0;
         bool success = false;
         try { _simulation.ObserveCompletedTick(_presentation); success = true; }
         finally { _workload?.End((int)SimulationWorkloadOperation.Bookkeeping, observation, success); }
+        // A request can arrive while the tick is extracted. Then it is already answered.
+        _refreshedInteraction = _presentation.CapturedInteractionRevision;
         NotifyProgress();
     }
 

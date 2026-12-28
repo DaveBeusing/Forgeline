@@ -39,7 +39,7 @@ internal sealed class GroundCoverTraces
             _cells.Clear(); _known.Clear(); _marks.Clear(); Version++;
         }
         _snapshot = snapshot;
-        foreach (ref readonly RenderInstance instance in snapshot.Instances)
+        foreach (ref readonly InstanceCore instance in snapshot.Instances.Cores)
         {
             bool vehicle = IsVehicle(instance);
             if (!vehicle && !IsBare(instance)) continue;
@@ -105,9 +105,9 @@ internal sealed class GroundCoverTraces
 
     private static int Floor(int value, int size) => value >= 0 ? value / size : -((size - 1 - value) / size);
 
-    private static bool IsVehicle(in RenderInstance instance) =>
+    private static bool IsVehicle(in InstanceCore instance) =>
         instance.UnitFeature.IsSpecified && instance.UnitFeature.Unit != UnitIds.RifleSquad && instance.UnitFeature.Unit != UnitIds.CombatEngineer;
 
-    private static bool IsBare(in RenderInstance instance) => instance.BuildingFeature.IsSpecified || instance.InfrastructureFeature.IsSpecified ||
+    private static bool IsBare(in InstanceCore instance) => instance.BuildingFeature.IsSpecified || instance.InfrastructureFeature.IsSpecified ||
         instance.ConveyorFeature.State is not null || instance.WorldFeature.Kind == WorldPresentationKind.ResourceDeposit;
 }

@@ -35,7 +35,7 @@ public sealed class InstancingScalingTests
         Assert.Equal(count == 0 ? 0 : 1, renderer.WorkMetrics.MeshResolutions);
         Assert.Equal(count == 0 ? 0 : 1, renderer.WorkMetrics.MaterialResolutions);
         Assert.Equal(count == 0 ? 0 : 1, renderer.WorkMetrics.PipelineBindings);
-        Assert.Equal(count == 0 ? 0 : 4, renderer.WorkMetrics.TextureBindings);
+        Assert.Equal(count == 0 ? 0 : 1, renderer.WorkMetrics.TextureBindings);
         if (count == 0) Assert.Empty(context.Draws);
         else
         {
@@ -43,7 +43,7 @@ public sealed class InstancingScalingTests
             Assert.Equal(112, draw.InstanceStride);
             Assert.Equal(0, draw.InstanceOffset);
             Assert.Equal(count * 112, ((FakeGraphicsBuffer)draw.Instances).LastWriteBytes);
-            Assert.Equal(4, draw.Textures.Count);
+            Assert.Empty(draw.Textures);
             Assert.NotSame(draw.Geometry, draw.Instances);
             Assert.Equal(count, renderer.LastDiagnostics.TexturedRuntimeMeshInstances);
         }
@@ -70,11 +70,14 @@ public sealed class InstancingScalingTests
         Assert.Equal(0, context.Draws[0].InstanceOffset);
         Assert.Equal(224, context.Draws[1].InstanceOffset);
         Assert.Equal(4, context.TotalInstances);
-        Assert.Equal(8, renderer.WorkMetrics.TextureBindings);
+        Assert.Equal(1, renderer.WorkMetrics.TextureBindings);
         var upload = ((FakeGraphicsBuffer)context.Draws[0].Instances).LastUpload;
         var floats = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, float>(upload);
-        Assert.Equal(.35f, floats[2 * 28 + 24]);
-        Assert.Equal(.35f, floats[3 * 28 + 24]);
+        Assert.NotEqual(.35f, graphics.Materials.Of(floats, 1).EmissiveStrength);
+        Assert.Equal(.35f, graphics.Materials.Of(floats, 2).EmissiveStrength);
+        Assert.Equal(.35f, graphics.Materials.Of(floats, 3).EmissiveStrength);
+        renderer.Dispose();
+        Assert.Equal(0, graphics.Materials.Live);
     }
 
     [Theory]

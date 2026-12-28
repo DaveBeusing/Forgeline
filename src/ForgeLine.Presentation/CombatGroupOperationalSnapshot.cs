@@ -38,7 +38,7 @@ public sealed class CombatGroupOperationalSnapshot
 {
     private readonly CombatGroupMemberReadModel[] _members;
     private readonly EntityId[] _eligibleEntities;
-    private readonly Dictionary<EntityId, CombatGroupMemberReadModel> _lookup;
+    private readonly Dictionary<EntityId, int> _lookup;
     private readonly IReadOnlyList<CombatGroupMemberReadModel> _memberView;
     private readonly IReadOnlyCollection<EntityId> _eligibleView;
 
@@ -52,24 +52,28 @@ public sealed class CombatGroupOperationalSnapshot
 
     // Capture alone transfers a fresh unaliased array; all published payload is read-only.
     private CombatGroupOperationalSnapshot(CombatGroupMemberReadModel[] members,
-        SimulationTick tick, SimulationSessionId sessionId)
+        SimulationTick tick, SimulationSessionId sessionId, CombatGroupOperationalSnapshot? sameEntities = null)
     {
         SessionId = sessionId;
         Tick =
             tick;
         _members = members;
-        _lookup = _members.ToDictionary(static member => member.Entity);
         _memberView = Array.AsReadOnly(_members);
-        _eligibleEntities =
-            new EntityId[
-                _members.Length];
-
-        for (int index = 0;
-             index < _members.Length;
-             index++)
+        if (sameEntities is not null)
         {
-            _eligibleEntities[index] =
-                _members[index].Entity;
+            // Values change all the time, the units of the army rarely do.
+            _lookup = sameEntities._lookup;
+            _eligibleEntities = sameEntities._eligibleEntities;
+            _eligibleView = sameEntities._eligibleView;
+            return;
+        }
+
+        _lookup = new(_members.Length);
+        _eligibleEntities = new EntityId[_members.Length];
+        for (int index = 0; index < _members.Length; index++)
+        {
+            _lookup.Add(_members[index].Entity, index);
+            _eligibleEntities[index] = _members[index].Entity;
         }
         _eligibleView = Array.AsReadOnly(_eligibleEntities);
     }
@@ -97,10 +101,14 @@ public sealed class CombatGroupOperationalSnapshot
     {
         if (previous is not null && previous.SessionId == session && previous._members.Length == members.Count)
         {
-            bool same = true;
-            for (int i = 0; i < members.Count; i++)
-                if (previous._members[i] != members[i]) { same = false; break; }
-            if (same) return previous.Tick == tick ? previous : new(previous, tick);
+            bool same = true, sameEntities = true;
+            for (int i = 0; i < members.Count && sameEntities; i++)
+            {
+                sameEntities = previous._eligibleEntities[i] == members[i].Entity;
+                same = same && previous._members[i] == members[i];
+            }
+            if (same && sameEntities) return previous.Tick == tick ? previous : new(previous, tick);
+            if (sameEntities) return new(members.ToArray(), tick, session, previous);
         }
         return new(members.ToArray(), tick, session);
     }
@@ -115,8 +123,12 @@ public sealed class CombatGroupOperationalSnapshot
     public IReadOnlyCollection<EntityId> EligibleEntities =>
         _eligibleView;
 
-    public bool TryGet(EntityId entity, out CombatGroupMemberReadModel member) =>
-        _lookup.TryGetValue(entity, out member);
+    public bool TryGet(EntityId entity, out CombatGroupMemberReadModel member)
+    {
+        bool found = _lookup.TryGetValue(entity, out int index);
+        member = found ? _members[index] : default;
+        return found;
+    }
 
 }
 

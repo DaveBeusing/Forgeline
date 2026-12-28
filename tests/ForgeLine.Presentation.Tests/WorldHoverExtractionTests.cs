@@ -172,7 +172,7 @@ public sealed class WorldHoverExtractionTests
         var buffer = new PresentationSnapshotBuffer();
         var gateway = new PlayerCommandGateway(scenario.Simulation, scenario.Services.BuildingCommands,
             scenario.BattlefieldRuntime.MatchStateEntity);
-        scenario.Simulation.RegisterTickObserver(new PresentationExtractor(buffer,
+        scenario.Simulation.AttachTickObserver(new PresentationExtractor(buffer,
             new PresentationExtractionContext(scenario, new PlayerId(1), interaction, gateway)));
         return buffer;
     }

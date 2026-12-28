@@ -2,6 +2,8 @@
 
 ## Decision
 
+The swept groups of 32 instances are replaced by the [spatial index that follows changes](SpatialIndexThatFollowsChanges.md). The rest still applies.
+
 Prepare previous-identity matches and conservative 32-instance swept groups on the render owner when an authorized immutable snapshot changes. Reject whole offscreen groups before interpolation and per-instance work. Bound intermediate rotation with spheres and vegetation with its pivot/sweep. Invalid groups fail open; surviving actors retain original individual culling. Preserve current instanced batches, LOD hysteresis and frame-resource fences. An explicit constructor flag keeps the reference path available.
 
 Use existing color/depth in the single scaled composition draw to reject cross-surface sample contributions. Preserve native selection/UI and nearest-depth overlay occlusion. Native scale is unchanged. No jitter/history, vendor dependency, target chain or format migration is added.

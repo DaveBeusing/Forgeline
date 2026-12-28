@@ -54,7 +54,8 @@ public sealed class BattleTheatre : IDisposable
     private readonly Front[] _fronts;
 
     public BattleTheatre(BattleTheatrePlan plan, MatchComposition composition, IChunkDecorationProvider decorations,
-        TerrainPresentationProfile profile, RuntimeAssetCatalog? assets, CancellationToken token = default)
+        TerrainPresentationProfile profile, RuntimeAssetCatalog? assets, bool background = false,
+        CancellationToken token = default)
     {
         ArgumentNullException.ThrowIfNull(composition);
         _plan = plan;
@@ -68,8 +69,10 @@ public sealed class BattleTheatre : IDisposable
         {
             Map = new(profile.Water?.Ground ?? Match.Terrain, profile);
             _gateway = new(Match.Simulation, Match.Services.BuildingCommands, Match.BattlefieldRuntime.MatchStateEntity);
-            _extractor = new(new PresentationExtractor(Snapshots,
-                new PresentationExtractionContext(Match, Player, new PresentationInteractionState(), _gateway), assets, decorations));
+            var direct = new PresentationExtractor(Snapshots,
+                new PresentationExtractionContext(Match, Player, new PresentationInteractionState(), _gateway), assets, decorations);
+            Background = background ? new(direct) : null;
+            _extractor = new(Background is null ? direct : Background);
             Match.Simulation.RegisterTickObserver(_extractor);
             _fronts = [.. SelectFronts(Match.Battlefield, plan.Fronts).Select((target, index) => new Front(Match, target, (uint)index + 1))];
             foreach (Front front in _fronts)
@@ -80,6 +83,7 @@ public sealed class BattleTheatre : IDisposable
         }
         catch
         {
+            Background?.Dispose();
             Match.Dispose();
             throw;
         }
@@ -92,6 +96,10 @@ public sealed class BattleTheatre : IDisposable
     /// <summary>Middle of every front, in the order in which the camera visits them.</summary>
     public IReadOnlyList<Vector3> Fronts => [.. _fronts.Select(front => front.Ground.Target)];
 
+    /// <summary>Prepares the snapshots beside the ticks. Null when every tick waits for its snapshot.</summary>
+    public BackgroundPresentationExtractor? Background { get; }
+
+    /// <summary>The part of the last tick that belonged to the snapshot.</summary>
     public TimeSpan LastExtraction => _extractor.Last;
 
     public ulong CurrentTick => Match.Simulation.CurrentTick.Value;
@@ -193,7 +201,11 @@ public sealed class BattleTheatre : IDisposable
         }
     }
 
-    public void Dispose() => Match.Dispose();
+    public void Dispose()
+    {
+        Background?.Dispose();
+        Match.Dispose();
+    }
 
     private PresentationSnapshot Observe(ulong ticks)
     {
@@ -321,7 +333,7 @@ public sealed class BattleTheatre : IDisposable
         internal List<(EntityId Entity, bool Own)> Units { get; } = [];
     }
 
-    private sealed class TimedExtractor(PresentationExtractor extractor) : ISimulationTickObserver
+    private sealed class TimedExtractor(ISimulationTickObserver extractor) : ISimulationTickObserver
     {
         internal TimeSpan Last { get; private set; }
 

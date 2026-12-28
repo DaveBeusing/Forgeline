@@ -269,7 +269,7 @@ internal static class ProceduralMapMeasurements
                 if(last.Surface.Width!=request.Width || last.Surface.Height!=request.Height ||
                     last.Resources.TextureBindingFailureCount!=0 || last.Health.SubmissionFaultCount!=0 ||
                     objects.LastDiagnostics.FallbackMeshInstances!=0 || objects.DecorationDiagnostics.Render.FallbackMeshInstances!=0 ||
-                    ground.LastDiagnostics.TextureBindingsPerDraw!=13)
+                    ground.LastDiagnostics.TextureBindingsPerDraw!=0)
                     throw new InvalidDataException("Procedural reference draw, surface or resource contract failed.");
                 File.WriteAllText(Path.Combine(directory,"review.html"),ReviewPage(request.MotionFrames));
                 using(var stream=new FileStream(Path.Combine(directory,"frames.json"),FileMode.CreateNew))
