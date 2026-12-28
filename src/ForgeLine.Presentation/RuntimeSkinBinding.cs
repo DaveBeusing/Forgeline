@@ -58,17 +58,25 @@ internal sealed class RuntimeSkinBinding
         return packed;
     }
 
-    /// <summary>All poses of a clip, 24 per second, so that a frame only mixes two neighbours.</summary>
+    /// <summary>
+    /// All poses of a clip, 24 per second, so that a frame only mixes two neighbours. The matrices of a joint that turns far
+    /// between two of them would shrink on the way, so such a clip keeps up to eight times as many.
+    /// </summary>
     internal sealed class SampledClip
     {
-        internal const int Rate = 24;
+        internal const int Rate = 24, MostRefinement = 8;
+        // Half of the angle has this cosine. A joint that turns by 15 degrees loses less than one percent of its length.
+        private static readonly float SmallTurn = MathF.Cos(15 * MathF.PI / 360);
         private readonly RuntimeAnimationData _clip;
+        private readonly int _refinement = 1;
 
         internal SampledClip(RuntimeSkinData skin, RuntimeAnimationData clip, int[] nodes)
         {
             _clip = clip;
             Joints = skin.Joints.Count;
-            Steps = Math.Max(1, (int)MathF.Round(clip.Duration * Rate));
+            int steps = Math.Max(1, (int)MathF.Round(clip.Duration * Rate));
+            while (_refinement < MostRefinement && TurnsFar(skin, clip, nodes, steps * _refinement)) _refinement *= 2;
+            Steps = steps * _refinement;
             Matrices = new Vector4[(Steps + 1) * Joints * 3];
             Translations = new Vector3[(Steps + 1) * Joints];
             Rotations = new Quaternion[(Steps + 1) * Joints];
@@ -84,6 +92,21 @@ internal sealed class RuntimeSkinBinding
                     (Translations[place], Rotations[place]) = skin.SampleJoint(joint, clip, nodes[joint], time);
                 }
             }
+        }
+
+        private static bool TurnsFar(RuntimeSkinData skin, RuntimeAnimationData clip, int[] nodes, int steps)
+        {
+            for (int joint = 0; joint < nodes.Length; joint++)
+            {
+                Quaternion before = skin.SampleJoint(joint, clip, nodes[joint], 0).Rotation;
+                for (int step = 1; step <= steps; step++)
+                {
+                    Quaternion after = skin.SampleJoint(joint, clip, nodes[joint], clip.Duration * step / steps).Rotation;
+                    if (MathF.Abs(Quaternion.Dot(before, after)) < SmallTurn) return true;
+                    before = after;
+                }
+            }
+            return false;
         }
 
         internal int Joints { get; }
@@ -102,7 +125,7 @@ internal sealed class RuntimeSkinBinding
                 : ((float)Math.Clamp(phase, 0, 1) - ahead) / (1 - ahead);
             float step = Math.Clamp(time, 0, 1) * Steps;
             // Far away, 12 poses per second look the same.
-            if (coarse) return new((int)(step / 2) * 2, 0);
+            if (coarse) return new((int)(step / (2 * _refinement)) * 2 * _refinement, 0);
             int first = Math.Min((int)step, Steps - 1);
             return new(first, step - first);
         }

@@ -107,13 +107,13 @@ public sealed class InfantryAnimationTests
             MechanicalPose: new MechanicalPose(true, 0, 0, 1, -1, 0, 0) { Infantry = new(true, action, .5, true) });
         Assert.Equal(1, SkinPresentationBounds.SelectLod(instance, 50, 1, 1));
         Assert.Equal(2, SkinPresentationBounds.SelectLod(instance, 20, 1, 1));
-        foreach (float diameter in (float[])[200, 50, 20])
+        foreach (float diameter in (float[])[200, 50, 20, 7])
         {
             Assert.Equal(1, SimpleInstanceRenderer.MechanicalDetailWeight(diameter, SkinPresentationBounds.PosedPixels, 1));
             Assert.Equal(action == InfantryAction.Death, SkinPresentationBounds.ShowsDeath(instance, diameter, 1));
         }
-        Assert.Equal(0, SimpleInstanceRenderer.MechanicalDetailWeight(8, SkinPresentationBounds.PosedPixels, 1));
-        Assert.False(SkinPresentationBounds.ShowsDeath(instance, 8, 1));
+        Assert.Equal(0, SimpleInstanceRenderer.MechanicalDetailWeight(3, SkinPresentationBounds.PosedPixels, 1));
+        Assert.False(SkinPresentationBounds.ShowsDeath(instance, 3, 1));
     }
     [Fact]
     public void InterpolationClampsAndSwitchesActionsWithoutBlendingUnrelatedStates()
