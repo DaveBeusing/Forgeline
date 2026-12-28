@@ -13,7 +13,7 @@ public sealed partial class SimpleInstanceRenderer
     internal double DecorationCullingMilliseconds { get; private set; }
     internal double DecorationUploadMilliseconds { get; private set; }
     // Workers fill these too. A decoration always gives the same value, no matter who computes it first.
-    private readonly ConcurrentDictionary<(string, bool), string> _decorationMeshes = [];
+    private readonly ConcurrentDictionary<(string, int), string> _decorationMeshes = [];
     private readonly ConcurrentDictionary<(AssetId, float), Matrix4x4> _decorationNormalizations = [];
     internal void ResetDecorationBindings() { _decorationMeshes.Clear(); _forestMeshes.Clear(); _decorationNormalizations.Clear(); _worldLods.Clear(); InvalidateSelection(); }
     private Func<SimpleInstanceRenderer>? _decorationFactory;
@@ -31,15 +31,15 @@ public sealed partial class SimpleInstanceRenderer
         _decorations.Prepare(camera, world, request, DecorationSettings);
     }
 
-    private string DecorationMesh(in DecorationRenderMetadata decoration, bool reduced)
+    private string DecorationMesh(in DecorationRenderMetadata decoration, int level)
     {
         string high = decoration.MeshAssetId!;
-        if (_decorationMeshes.TryGetValue((high, reduced), out string? cached)) return cached;
+        if (_decorationMeshes.TryGetValue((high, level), out string? cached)) return cached;
         string result = high;
-        if (reduced && _decorationCatalog is not null && _decorationCatalog.TryGet(AssetId.Parse(high), out var record))
-            result = record!.Lods.Where(l => l.Level > 0).OrderBy(l => l.Level).Select(l => l.AssetId).FirstOrDefault() ?? high;
-        if (_decorationMeshes.Count >= 2 * ChunkDecorationSnapshot.MaximumAssets) throw new InvalidOperationException("Decoration LOD binding budget exceeded.");
-        _decorationMeshes.TryAdd((high, reduced), result);
+        if (level > 0 && _decorationCatalog is not null && _decorationCatalog.TryGet(AssetId.Parse(high), out var record))
+            result = record!.Lods.Where(l => l.Level > 0 && l.Level <= level).OrderBy(l => l.Level).Select(l => l.AssetId).LastOrDefault() ?? high;
+        if (_decorationMeshes.Count >= 3 * ChunkDecorationSnapshot.MaximumAssets) throw new InvalidOperationException("Decoration LOD binding budget exceeded.");
+        _decorationMeshes.TryAdd((high, level), result);
         return result;
     }
 

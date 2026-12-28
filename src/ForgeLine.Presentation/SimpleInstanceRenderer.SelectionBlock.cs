@@ -428,12 +428,12 @@ public sealed partial class SimpleInstanceRenderer
             }
             else if (instance.Decoration.IsSpecified)
             {
-                WorldAssetLod lod = SelectWorldLod(diameter, previousLod);
-                look.Mesh = FindMesh(owner.DecorationMesh(instance.Decoration, lod == WorldAssetLod.Reduced));
+                int lod = owner.SelectDecorationLod(instance, diameter, previousLod);
+                look.Mesh = FindMesh(owner.DecorationMesh(instance.Decoration, lod));
                 if (_unresolved) return false;
                 if (owner._runtimeAssets is not null && look.Mesh < 0) look.Mesh = FindMesh(instance.Decoration.MeshAssetId!);
                 if (owner._runtimeAssets is not null && look.Mesh < 0) return false;
-                look.RetainedLod = lod == WorldAssetLod.Reduced ? 1 : 0;
+                look.RetainedLod = lod;
                 CountLod(views, look.RetainedLod);
                 material = look.Mesh >= 0 && owner.MeshOf(look.Mesh).HasMaterial ? null : WorldPresentationCatalog.Get(instance.WorldFeature.Visual).MaterialAssetId;
             }

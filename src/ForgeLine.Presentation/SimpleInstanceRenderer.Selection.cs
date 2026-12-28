@@ -247,6 +247,12 @@ public sealed partial class SimpleInstanceRenderer
         }
     }
 
+    private int SelectDecorationLod(in RenderInstance instance, float diameter, int previousLod)
+    {
+        if (!instance.Decoration.IsSettlement) return ScreenSpaceLod.Select(diameter, previousLod, 65, 18, _lodDiameterScale) > 0 ? 1 : 0;
+        float meters = instance.Transform.Scale.Length();
+        return ScreenSpaceLod.Select(diameter, previousLod, meters * 5, meters * 1.6f, _lodDiameterScale);
+    }
     private sealed class SelectionWork(SimpleInstanceRenderer owner) : IBlockWork
     {
         public void Run(int block, int worker)

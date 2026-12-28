@@ -1,0 +1,15 @@
+{
+  "id": "mesh.world.settlement.yard_scrap",
+  "type": "mesh",
+  "source": "yard_scrap.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.yard_scrap_lod1",
+      "maxDistance": 160
+    }
+  ]
+}

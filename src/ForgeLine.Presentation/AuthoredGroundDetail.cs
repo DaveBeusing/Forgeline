@@ -44,7 +44,7 @@ public static class AuthoredGroundDetail
         };
         var generator = new EnvironmentScatterGenerator(recipe, Profile,
             new GroundMaterials(ground, profile), new ScatterClearanceIndex(Clearance(map, profile.Water is not null)));
-        return new(Chunks(), map.Settlement, keepSettlementTrees: true) { FadeStartMeters = FadeStartMeters, FadeEndMeters = FadeEndMeters };
+        return new(Chunks(), map.Settlement, keepSettlementTrees: true, ground) { FadeStartMeters = FadeStartMeters, FadeEndMeters = FadeEndMeters };
 
         IEnumerable<EnvironmentScatterChunk> Chunks()
         {

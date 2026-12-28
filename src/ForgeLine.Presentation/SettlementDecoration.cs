@@ -10,10 +10,11 @@ internal static class SettlementDecoration
     // Wild scenery uses its map cell as identity. This range lies far outside every map.
     private const ulong FirstIdentity = 0x5E00_0000_0000_0000;
 
-    internal static Dictionary<ChunkCoordinate, (ScatterSpecies[] Species, ScatterInstance[] Instances)> CreateChunks(SettlementPlan plan, bool keepTrees = false)
+    internal static Dictionary<ChunkCoordinate, (ScatterSpecies[] Species, ScatterInstance[] Instances)> CreateChunks(SettlementPlan plan, bool keepTrees = false,
+        ITerrainQuery? ground = null)
     {
         var result = new Dictionary<ChunkCoordinate, (ScatterSpecies[], ScatterInstance[])>();
-        var items = plan.Objects.Select((item, index) => (Item: item, Identity: FirstIdentity + (ulong)index));
+        var items = SettlementYards.Create(plan, ground).Select((item, index) => (Item: item, Identity: FirstIdentity + (ulong)index));
         foreach (var chunk in items.GroupBy(o => new ChunkCoordinate(o.Item.X / ChunkMillimeters, o.Item.Z / ChunkMillimeters)))
         {
             ushort[] models = [.. chunk.Select(o => o.Item.Model).Distinct().Order()];

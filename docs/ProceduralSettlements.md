@@ -73,8 +73,38 @@ To write the files again after an intended change, run the [map compiler](Develo
 
 ## Models
 
-`python build/Author-Settlement.py` creates all 53 models, their coarse versions and one shared texture atlas from [`settlement.kit.json`](../assets/source/world/authoring/settlement.kit.json). It needs NumPy and Pillow. Each recipe has a seed, a size and materials, so a new variant is one more entry. After a change, copy the sizes from `exports.json` to `SettlementCatalog.cs`; a test compares both. Append new models at the end, because the order is part of the map identity. The trees of villages are drawn with plants of the [forest kit](Graphics.md#forests).
+`python build/Author-Settlement.py` creates all 105 models and one shared texture atlas from [`settlement.kit.json`](../assets/source/world/authoring/settlement.kit.json). It needs NumPy and Pillow. Each recipe has a seed, a size and materials. A variant names another recipe with `like` and changes some values.
+
+| Part of the generator | Contents |
+| --- | --- |
+| `build/settlement/models.py` | the outline of every model and its reduced forms |
+| `build/settlement/details.py` | openings, doors, roof courses, gutters, balconies, stairs, railings |
+| `build/settlement/near.py` | the fittings of every kind of building in its near form |
+| `build/settlement/props.py` | the 26 things that stand in yards and on streets |
+| `build/settlement/surfaces.py` | the atlas: plaster, brick, concrete panel, metal sheet and wood with wear, panes, roofs, signs |
+
+![Town, housing estate and factory before and after the second generation of buildings](evidence/settlements/buildings-before-after.jpg)
+
+A building has three forms:
+
+- The near form has real window and door openings, frames, sills, roof courses, gutters, chimneys and stairs. Most have 1,500 to 6,000 triangles; sheds and garages need fewer.
+- The two reduced forms have the same outline and the same windows, painted on flat walls. They fix the size of a model. The generator stops if the near form is larger, so a change of the detail never changes a footprint.
+
+A building changes to its first reduced form when a meter covers fewer than five pixels, and to the last one at 1.6 pixels. The detail setting for objects scales both values.
+
+The triangles of the near form are sorted by part: walls, floors, roof, fittings. `exports.json` lists the range of each part, so that damage can use them later.
+
+After a change, copy the sizes from `exports.json` to `SettlementCatalog.cs`; a test compares both. Append new models at the end, because the order is part of the map identity. The trees of villages are drawn with plants of the [forest kit](Graphics.md#forests).
+
+## Looks and yards
+
+`SettlementYards` adds two things when a match is drawn. Both follow from the plan of the map, so they are the same in every match and on every computer:
+
+- **Looks.** 19 buildings have one or two variants with other walls, roofs, shutters and wear, but the same size. Equal houses within 60 m get different variants or a different brightness.
+- **Yards.** Every building gets things by its kind: woodpiles, beds, laundry and hen houses at houses, playgrounds and carpet racks at apartment blocks, pallets and dumpsters behind shops, pipes and scrap at factories. Stops, kiosks and benches stand on the pavements of streets. Nothing overlaps a building, a street, a field or another object.
+
+They are scenery without collision. Because the map does not contain them, all existing maps, saves and replays get them without a new identity.
 
 ## Tests
 
-`SettledBattlefieldTests` compare the stored authored maps with the generator and with the maps without settlements. `TownDriveTests` send trucks and tanks through towns. `SettlementTests` cover repeated generation, free bases and roads, foundations, plants, saved packages, the identity of maps without settlements and building placement. `SettlementPresentationTests` and `SeededSkirmishTests` cover the overview, streets, ground limits and the menu.
+`SettledBattlefieldTests` compare the stored authored maps with the generator and with the maps without settlements. `TownDriveTests` send trucks and tanks through towns. `SettlementTests` cover repeated generation, free bases and roads, foundations, plants, saved packages, the identity of maps without settlements and building placement. `SettlementPresentationTests` and `SeededSkirmishTests` cover the overview, looks, yards, streets, ground limits and the menu.
