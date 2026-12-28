@@ -279,6 +279,34 @@ public sealed class D3D12ComputeTests : IDisposable
         Assert.Equal([false, true, false, true], Columns(picture));
     }
 
+    [Fact]
+    public void OneIndirectCallCountsAsOneShadowDrawHoweverManyMeshesItHolds()
+    {
+        _graphics.ConfigureDirectionalShadows(new(DirectionalShadowQuality.Low));
+        const int meshes = 600;
+        Assert.True(meshes > _graphics.DirectionalShadows.MaximumDraws);
+        using IGraphicsPipeline draw = _graphics.CreateGraphicsPipeline(new(
+            Shader("float4 VSMain(float2 corner : POSITION) : SV_Position { return float4(corner, 0.5, 1); }", GraphicsShaderStage.Vertex, "VSMain"),
+            Shader("void PSMain() { }", GraphicsShaderStage.Pixel, "PSMain"))
+        {
+            CullMode = GraphicsCullMode.None, DepthEnabled = true, TargetFormat = GraphicsFrameTargetFormat.Depth32Float,
+            VertexElements = [new("POSITION", 0, GraphicsVertexElementFormat.Float2, 0)]
+        });
+        using IGraphicsBuffer corners = Upload<float>([0, -1, 0, 1, 1, 1]);
+        using IGraphicsBuffer commands = Upload<GraphicsDrawArguments>([.. Enumerable.Repeat(new GraphicsDrawArguments(3, 1, 0, 0), meshes)]);
+        _graphics.RenderFrame(new(0, 0, 0, 1), context =>
+        {
+            context.BeginDirectionalShadowPass(new GraphicsDirectionalShadowFrame(Matrix4x4.Identity, Vector3.Zero, 1, 1));
+            context.SetPipeline(draw);
+            context.SetVertexBuffer(corners, 8);
+            for (int i = 0; i < _graphics.DirectionalShadows.MaximumDraws; i++) context.DrawIndirect(commands, i == 0 ? meshes : 1);
+            Assert.Throws<InvalidOperationException>(() => context.DrawIndirect(commands));
+            context.EndDirectionalShadowPass();
+            context.BeginPass(GraphicsFramePass.Overlay);
+        });
+        Assert.Equal(_graphics.DirectionalShadows.MaximumDraws, _graphics.Diagnostics.DirectionalShadows!.Value.DrawCalls);
+    }
+
     [Theory]
     [InlineData(GraphicsWritableTextureFormat.Rgba8Unorm)]
     [InlineData(GraphicsWritableTextureFormat.Rgba16Float)]

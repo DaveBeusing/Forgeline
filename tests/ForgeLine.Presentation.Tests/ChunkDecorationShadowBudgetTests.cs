@@ -34,7 +34,8 @@ public sealed class ChunkDecorationShadowBudgetTests
                 {ForceSoftwareAdapter=true,EnableVSync=false,EnableDebugLayer=false});
             graphics.ConfigureDirectionalShadows(new(DirectionalShadowQuality.Low));
             var camera=ChunkDecorationFixture.Camera(new(128,0,128),40);
-            using var renderer=new SimpleInstanceRenderer(graphics,catalog);
+            // The budget of the processor. The graphics card finds out only later how many shadows it drew.
+            using var renderer=new SimpleInstanceRenderer(graphics,catalog){ScenerySelectsOnCard=false};
             var frame=DirectionalShadowProjection.Create(camera.CaptureState(),SceneLightingSettings.Default,graphics.DirectionalShadows)[0];
             renderer.Prepare(camera,world,new(320,240,1,frame,1024,2.0));
             graphics.RenderFrame(GraphicsColor.ForgeLineClear,context=>

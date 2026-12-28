@@ -7,12 +7,13 @@ public readonly record struct VegetationRenderSettings
 {
     public VegetationRenderSettings() { }
     public float Density { get; init; } = 1;
-    public float MaximumDistanceMeters { get; init; } = 4000;
+    public float MaximumDistanceMeters { get; init; } = WholeMapMeters;
+    internal const float WholeMapMeters = 4000;
 
     public void Validate()
     {
         if (!float.IsFinite(Density) || Density is < 0 or > 1) throw new ArgumentOutOfRangeException(nameof(Density));
-        if (!float.IsFinite(MaximumDistanceMeters) || MaximumDistanceMeters is < 100 or > 4000)
+        if (!float.IsFinite(MaximumDistanceMeters) || MaximumDistanceMeters is < 100 or > WholeMapMeters)
             throw new ArgumentOutOfRangeException(nameof(MaximumDistanceMeters));
     }
 

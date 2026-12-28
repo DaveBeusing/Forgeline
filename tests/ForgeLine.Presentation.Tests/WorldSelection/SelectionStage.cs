@@ -117,15 +117,18 @@ internal sealed class SelectionStage : IDisposable
                 return words;
             });
             foreach (Call call in records[view])
+            for (int draw = 0; draw < call.Draws; draw++)
             {
                 (int indices, int first, int count, int start) = (call.IndexCount, call.FirstIndex, call.Count, 0);
                 if (call.Arguments is { } arguments)
                 {
-                    ReadOnlySpan<int> words = MemoryMarshal.Cast<float, int>(read[arguments].AsSpan(call.ArgumentOffset / 4, CardSelector.ArgumentBytes / 4));
+                    int offset = call.ArgumentOffset + draw * CardSelector.ArgumentBytes;
+                    ReadOnlySpan<int> words = MemoryMarshal.Cast<float, int>(read[arguments].AsSpan(offset / 4, CardSelector.ArgumentBytes / 4));
                     (indices, count, first, start) = (words[0], words[1], words[2], words[4]);
-                    if (view == shadows.Count)
+                    // The scenery has lists of its own.
+                    if (view == shadows.Count && renderer.Selector is { } selector && ReferenceEquals(arguments, selector.Arguments))
                     {
-                        int list = call.ArgumentOffset / renderer.Selector!.ArgumentOffset(1, 0);
+                        int list = offset / selector.ArgumentOffset(1, 0);
                         if (list == CardView.Late) LastMainLateSubmissionCount++;
                         if (count > 0)
                         {
@@ -183,7 +186,7 @@ internal sealed class SelectionStage : IDisposable
         Graphics.Dispose(); _window.Dispose(); _platform.Dispose(); _reference.Dispose();
     }
 
-    private readonly record struct Call(IGraphicsBuffer Rows, int Offset, int Stride, int IndexCount, int FirstIndex, int Count, IGraphicsBuffer? Arguments, int ArgumentOffset);
+    private readonly record struct Call(IGraphicsBuffer Rows, int Offset, int Stride, int IndexCount, int FirstIndex, int Count, IGraphicsBuffer? Arguments, int ArgumentOffset, int Draws = 1);
 
     /// <summary>Runs all compute work, but only remembers the draws.</summary>
     private sealed class Probe(IGraphicsCommandContext inner) : IGraphicsCommandContext
@@ -216,7 +219,7 @@ internal sealed class SelectionStage : IDisposable
         public void DrawIndexedInstanced(int indexCount, int instanceCount, int startIndex = 0, int baseVertex = 0, int startInstance = 0) =>
             Calls.Add(new(_rows!, _offset, _stride, indexCount, startIndex, instanceCount, null, 0));
         public void DrawIndexedIndirect(IGraphicsBuffer arguments, int maximumDraws = 1, int offsetInBytes = 0, IGraphicsBuffer? count = null, int countOffsetInBytes = 0) =>
-            Calls.Add(new(_rows!, _offset, _stride, 0, 0, 0, arguments, offsetInBytes));
+            Calls.Add(new(_rows!, _offset, _stride, 0, 0, 0, arguments, offsetInBytes, maximumDraws));
         public void SetComputePipeline(IGraphicsComputePipeline pipeline) => inner.SetComputePipeline(pipeline);
         public void SetComputeConstants(ReadOnlySpan<uint> values) => inner.SetComputeConstants(values);
         public void SetComputeBuffer(int slot, IGraphicsBuffer buffer, int offsetInBytes = 0) => inner.SetComputeBuffer(slot, buffer, offsetInBytes);

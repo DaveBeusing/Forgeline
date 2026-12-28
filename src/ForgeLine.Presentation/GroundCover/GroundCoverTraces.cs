@@ -108,6 +108,6 @@ internal sealed class GroundCoverTraces
     private static bool IsVehicle(in InstanceCore instance) =>
         instance.UnitFeature.IsSpecified && instance.UnitFeature.Unit != UnitIds.RifleSquad && instance.UnitFeature.Unit != UnitIds.CombatEngineer;
 
-    private static bool IsBare(in InstanceCore instance) => instance.BuildingFeature.IsSpecified || instance.InfrastructureFeature.IsSpecified ||
+    internal static bool IsBare(in InstanceCore instance) => instance.BuildingFeature.IsSpecified || instance.InfrastructureFeature.IsSpecified ||
         instance.ConveyorFeature.State is not null || instance.WorldFeature.Kind == WorldPresentationKind.ResourceDeposit;
 }
