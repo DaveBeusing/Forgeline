@@ -63,9 +63,9 @@ public sealed class D3D12ParticleTests
         var pixel = compiler.Compile("float4 PSMain() : SV_Target0 { return float4(.1,.2,.3,1); }",
             GraphicsShaderStage.Pixel, "PSMain", "PerspectiveParticlePlanePixel.hlsl");
         using var opaque = graphics.CreateGraphicsPipeline(new(vertex, pixel) { DepthEnabled = true, CullMode = GraphicsCullMode.None });
-        byte[] Capture(Matrix4x4 depthRange)
+        byte[] Capture(Matrix4x4 depthRange, float distance = 10)
         {
-            GraphicsParticle[] particles = [new(new(0, 0, 0, .25f), new(0, 0, 0, 1), new(0, 1, 0, 1), new(1, 0, 2, 0))];
+            GraphicsParticle[] particles = [new(new(0, 0, 10 - distance, .25f), new(0, 0, 0, 1), new(0, 1, 0, 1), new(1, 0, 2, 0))];
             return graphics.CaptureFrame(GraphicsColor.ForgeLineClear, context =>
             {
                 context.SetPipeline(opaque); context.Draw(3);
@@ -80,6 +80,11 @@ public sealed class D3D12ParticleTests
         var surface = graphics.Diagnostics.Surface;
         int center = (surface.Height / 2 * surface.Width + surface.Width / 2) * 4;
         Assert.True(correct[center + 1] > incorrect[center + 1] + 50);
+        byte[] near = Capture(projection, .3f);
+        byte[] middle = Capture(projection, .75f);
+        byte[] beyondFade = Capture(projection, 1.5f);
+        Assert.True(middle[center + 1] > near[center + 1] + 20);
+        Assert.True(beyondFade[center + 1] > middle[center + 1] + 20);
         Assert.Equal(correct, Capture(projection));
         Assert.Equal(0, graphics.Diagnostics.Resources.TextureBindingFailureCount);
     }

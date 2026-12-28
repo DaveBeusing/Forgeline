@@ -91,6 +91,8 @@ float4 PSSheet(Output input) {
     }
     else fade = ShowsNothing(depth) ? 1 : saturate((sceneZ - particleZ) / .8);
     float4 color = ShadeSheet(input, at);
+    // Fade before the near plane clips a billboard into a hard edge.
+    if (!ReadPicture(input.Shape.z).Lies) fade *= smoothstep(.25, 1.25, particleZ);
     color.a *= fade;
     clip(color.a - .001);
     return ToOutput(color.rgb, color.a, input.OutputSettings);
@@ -133,6 +135,7 @@ float4 PSMain(Output input) : SV_Target0 {
         coverage = saturate((1 - radius * (1 + 2.2 * lump)) * 3);
         value *= 1.2 + .8 * input.Uv.y;
     }
+    if (!grounded) fade *= smoothstep(.25, 1.25, particleZ);
     float alpha = input.Color.a * coverage * fade;
     if (grounded) { alpha = mark.a; value = mark.rgb; }
     clip(alpha-.001);

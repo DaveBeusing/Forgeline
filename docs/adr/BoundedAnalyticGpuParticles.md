@@ -14,6 +14,8 @@ Stable emitter IDs use pool slot/generation for transients and full entity ident
 
 ## Composition and ownership
 
+Airborne procedural and sheet particles fade between 0.25 and 1.25 meters of reconstructed view distance, before the near plane clips the billboard. Ground-projected pictures and marks retain their surface opacity. The perspective-depth WARP test checks increasing opacity through the fade interval and unchanged repeated captures beyond it. This is the near-camera part of #546; smoke lighting, emitter changes and trails still require their own implementation and acceptance evidence.
+
 Graphics owns all native objects. The particle submission follows opaque terrain/world, precedes scene output/overlay, unbinds the DSV and transitions the shared typeless scene depth to a pixel SRV, then restores DepthWrite and the DSV. Particle pipelines require alpha blending, reserve t15 and forbid depth writes. Linear particles blend before exposure/ACES; direct output uses the existing exposure/transfer convention. The alpha channel of blended FP16 pixels cannot retain the negative clear/debug sentinel.
 
 One depth descriptor is shared with atmosphere when enabled. No new render target or particle texture is allocated. The particle pass has two GPU timestamps per frame, resolved and published only after its submission fence completes; analytic update and rendering are combined in this measurement. Missing queue timestamps mean unavailable timing, not zero cost. Fixed buffer payload is diagnosed separately from texture residency and adapter budget/driver allocation.
