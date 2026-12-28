@@ -166,6 +166,25 @@ dotnet restore ForgeLine.sln -p:ForgeLineEnableDeveloperTools=true
 dotnet build ForgeLine.sln --configuration Release --no-restore -p:ForgeLineEnableDeveloperTools=true
 ```
 
+To package a Developer-enabled Windows demo with the same asset/map integrity and
+publish-tree reproducibility checks as the Public package:
+
+```powershell
+pwsh ./build/Test-DeveloperDemoContracts.ps1
+pwsh ./build/Publish-DeveloperDemo.ps1 -Configuration Release -VerifyReproducible
+```
+
+Use `-RuntimeAssetRoot assets/runtime` only for an already qualified runtime root;
+otherwise the publisher builds its own content cache. Outputs stay under
+`artifacts/developer-demo`, with explicit Developer archive names and provenance.
+The compiled capability is enabled; no runtime flag is needed. See the
+[packaged demo instructions](DeveloperDemoReadme.md). GitHub CI retains the demo
+as an Actions artifact after successful validation. On GitHub, open **Actions ->
+a successful CI run -> Artifacts -> developer-demo-...**. Artifacts expire after
+30 days. Extract the downloaded Actions artifact ZIP first, then extract the
+contained `FORGELINE-...-developer-demo-win-x64.zip` to play. Creating a Release/tag or
+uploading a release asset remains a separate authorized operation.
+
 The public publisher forces developer tools off and verifies assembly variant metadata. See [Developer tools architecture](DeveloperToolsArchitecture.md), [menu](DeveloperToolsMenu.md), [session controls](DeveloperSessionControls.md), [simulation actions](DeveloperSimulationActions.md) and [presets](DeveloperPresets.md).
 
 <a id="headless-runtime"></a>

@@ -10,6 +10,7 @@
 | :--- | :--- | :--- |
 | **Play or configure a match** | [Windows Client](WindowsClient.md) | [Camera and input](CameraAndInput.md), [graphics settings](GraphicsQualitySettings.md), [match flow](MatchFlowAndPlayerExperience.md) |
 | **Build, test or contribute** | [Development](Development.md) | [PR Versioning](ReleaseVersioning.md), [Project Context](ProjectContext.md), [Architecture](Architecture.md) |
+| **Build or download the Developer demo** | [Pre-alpha Developer demo](DeveloperDemoReadme.md) | [Packaging and GitHub downloads](Development.md#developer-builds) |
 | **Choose or generate a battlefield** | [Seeded skirmish selection](SeededSkirmishSelection.md) | [Generated packages](GeneratedBattlefieldMaps.md), [Settlements](ProceduralSettlements.md), [Central Divide](CentralDivideBattlefield.md), [Split Basin](SplitBasinBattlefield.md) |
 | **Understand simulation and ownership** | [Simulation Runtime](SimulationRuntime.md) | [ECS](Ecs.md), [Job System](JobSystem.md), [Presentation](PresentationExtractionAndDebugging.md), [save/load/replay](SaveLoadReplayAndRecovery.md) |
 | **Understand the economy and supply** | [Industrial Production](IndustrialProduction.md) | [Logistics setup](LogisticsSetup.md), [routing](LogisticsNetworkAndRouting.md), [battlefield supply](BattlefieldSupply.md), [operations](ProductionAndLogisticsOperations.md) |

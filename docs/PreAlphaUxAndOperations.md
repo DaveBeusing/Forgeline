@@ -203,6 +203,27 @@ The package includes:
 
 CI launches the packaged executable from inside the publish directory. This ensures runtime asset lookup resolves against packaged content instead of silently falling back to the repository copy.
 
+### Developer demo
+
+For an explicitly Developer-enabled demo, run:
+
+```powershell
+pwsh ./build/Publish-DeveloperDemo.ps1 -Configuration Release -VerifyReproducible
+```
+
+The output is `artifacts/developer-demo/win-x64/publish`, with archive
+`artifacts/developer-demo/FORGELINE-<build-version>-developer-demo-win-x64.zip`.
+It includes the same qualified content, maps, notices, checksums and source
+provenance, plus [demo instructions](DeveloperDemoReadme.md). All ForgeLine
+assemblies must identify Developer/true; Public or mixed output is rejected.
+`Escape → Developer Tools` is available in a match. Both variants require the
+.NET 10 x64 runtime and a Direct3D 12 environment.
+
+Successful CI retains both variants as separate Actions artifacts. To distribute
+on GitHub, attach the demo ZIP and its `.sha256` and `.provenance.json` sidecars
+to an explicitly authorized pre-release. Packaging alone creates no Release/tag
+and does not establish manual gameplay or overall pre-alpha qualification.
+
 ## Qualification
 
 Pre-alpha readiness requires both automated and manual validation.
