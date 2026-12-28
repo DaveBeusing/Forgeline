@@ -74,8 +74,8 @@ internal sealed class ClientGeneratedMapStore(string root, string assetSha256, R
         { throw new InvalidDataException("Generated map qualification failed: terrain material profile is unsupported for this map.", error); }
     }
 
-    internal static IChunkDecorationProvider CreateDecorations(GeneratedMapPackage package, CancellationToken token) =>
-        new ChunkDecorationProvider(new ChunkDecorationSnapshot(Chunks(package, token), package.Definition.Settlement));
+    internal static IChunkDecorationProvider CreateDecorations(GeneratedMapPackage package, TerrainPresentationProfile profile, CancellationToken token) =>
+        new ChunkDecorationProvider(new ChunkDecorationSnapshot([.. Chunks(package, token), .. profile.CreateSurroundingPlants(package.CreateTerrain(), token)], package.Definition.Settlement));
 
     // Iterator is evaluated on the construction owner by the snapshot constructor, never on the platform owner.
     private static IEnumerable<EnvironmentScatterChunk> Chunks(GeneratedMapPackage package, CancellationToken token)

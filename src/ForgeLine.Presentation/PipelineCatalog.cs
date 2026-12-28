@@ -16,6 +16,7 @@ public static class PipelineCatalog
         var recorder = GraphicsPipelineRecorder.For(graphics);
         WorldEnvironmentSettings appearance = environment with { ReceivesLocalLights = recorder.LocalLights.Enabled };
         TerrainMaterialPipeline.CreateTerrainPipeline(recorder, terrainDetail, appearance);
+        TerrainMaterialPipeline.CreateTerrainPipeline(recorder, terrainDetail with { Landscape = true }, appearance);
         InstanceMaterialPipeline.CreatePipeline(recorder, appearance);
         InstanceMaterialPipeline.CreateTexturedPipeline(recorder, appearance);
         FoliageMaterialPipeline.Create(recorder, appearance);
@@ -89,7 +90,11 @@ public static class PipelineCatalog
                 {
                     IReadOnlyList<GraphicsPipelineDescription> match = Describe(settings, profile.TerrainDetail, new());
                     // The device creates its composition as soon as it gets the scene settings.
-                    if (settings.SceneOutput.Enabled) SceneCompositeShader.CreatePipeline(settings);
+                    if (settings.SceneOutput.Enabled)
+                    {
+                        SceneCompositeShader.CreatePipeline(settings);
+                        SceneBackgroundShader.CreatePipeline(settings);
+                    }
                     if (settings.AmbientOcclusion.Enabled)
                     {
                         AmbientOcclusionShaders.CreateSearch(settings);

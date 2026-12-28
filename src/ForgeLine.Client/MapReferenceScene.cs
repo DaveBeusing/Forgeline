@@ -50,8 +50,8 @@ internal static class MapReferenceScene
 
     internal static VisualReferenceScene Create(VisualReferenceSceneKind kind, RuntimeAssetCatalog? assets, CancellationToken token = default)
     {
-        IChunkDecorationProvider? decorations = null;
         TerrainPresentationProfile? profile = null;
+        GeneratedMapPackage? generated = null;
         MatchComposition composition;
         Vector3? focus = null;
         switch (kind)
@@ -70,7 +70,7 @@ internal static class MapReferenceScene
                     ? new() { ScatterProfileId = EnvironmentScatterProfile.TemperateWoodsId, SettlementProfileId = SettlementGenerator.CountrysideProfile }
                     : new(), new string('0', 64), token);
                 composition = package.CreateComposition();
-                decorations = ClientGeneratedMapStore.CreateDecorations(package, token);
+                generated = package;
                 profile = ClientGeneratedMapStore.CreateTerrainProfile(package, assets);
                 if (kind == VisualReferenceSceneKind.MapForest) focus = FindForestEdge(package);
                 if (kind == VisualReferenceSceneKind.MapFields) focus = SettlementFields.FindHarvest(package.Definition.Settlement);
@@ -84,8 +84,11 @@ internal static class MapReferenceScene
         {
             Participants = CentralDivideScenario.CreateDefaultParticipants(false, false)
         }, token);
-        decorations ??= new ChunkDecorationProvider(AuthoredGroundDetail.Create(match.Battlefield, match.Terrain, token));
         profile ??= AuthoredGroundDetail.CreateTerrainProfile(match.Battlefield, match.Terrain, assets);
+
+        profile = profile.WithSurroundings(match.Terrain);
+        IChunkDecorationProvider decorations = generated is not null ? ClientGeneratedMapStore.CreateDecorations(generated, profile, token) :
+            new ChunkDecorationProvider(AuthoredGroundDetail.Create(match.Battlefield, match.Terrain, profile, token));
 
         var snapshots = new PresentationSnapshotBuffer();
         var gateway = new PlayerCommandGateway(match.Simulation, match.Services.BuildingCommands,

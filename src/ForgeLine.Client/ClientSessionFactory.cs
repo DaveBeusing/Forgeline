@@ -105,7 +105,6 @@ internal static class ClientSessionFactory
         if (generated is not null)
             resolveComposition = key => key == generated.CompositionKey ? generated.CreateComposition() :
                 throw new InvalidOperationException("Generated map composition differs from the requested identity.");
-        var decorations = generated is null ? null : ClientGeneratedMapStore.CreateDecorations(generated, cancellationToken);
         var terrainProfile = generated is null ? null : ClientGeneratedMapStore.CreateTerrainProfile(generated, generatedMaps?.Assets);
         cancellationToken.ThrowIfCancellationRequested();
         JobScheduler? scheduler = request.Kind == ClientSessionRequestKind.NewGame ? new JobScheduler() : null;
@@ -114,9 +113,11 @@ internal static class ClientSessionFactory
         {
             runtime = CreateCancellable(request, scheduler, cancellationToken, reportProgress, resolveComposition);
             cancellationToken.ThrowIfCancellationRequested();
-            decorations ??= new ForgeLine.Presentation.ChunkDecorationProvider(
-                ForgeLine.Presentation.AuthoredGroundDetail.Create(runtime.Battlefield, runtime.Terrain, cancellationToken));
             terrainProfile ??= ForgeLine.Presentation.AuthoredGroundDetail.CreateTerrainProfile(runtime.Battlefield, runtime.Terrain, generatedMaps?.Assets);
+            terrainProfile = terrainProfile.WithSurroundings(runtime.Terrain);
+            var decorations = generated is not null ? ClientGeneratedMapStore.CreateDecorations(generated, terrainProfile, cancellationToken) :
+                new ForgeLine.Presentation.ChunkDecorationProvider(
+                    ForgeLine.Presentation.AuthoredGroundDetail.Create(runtime.Battlefield, runtime.Terrain, terrainProfile, cancellationToken));
             cancellationToken.ThrowIfCancellationRequested();
             return new ClientLoadedSession(runtime, scheduler) { GeneratedMap = generated, Decorations = decorations, TerrainProfile = terrainProfile };
         }

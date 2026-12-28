@@ -27,14 +27,15 @@ public sealed class WaterRenderer : IDisposable
     private bool _disposed;
 
     /// <summary>Create it after the particles, because both share the readable scene depth.</summary>
-    public WaterRenderer(IGraphicsDevice graphics, MapWater? water, SceneLightingSettings lighting, TerrainSurfaceDetailSettings detail, bool moves)
+    public WaterRenderer(IGraphicsDevice graphics, MapWater? water, SceneLightingSettings lighting, TerrainSurfaceDetailSettings detail, bool moves,
+        LandscapeBelt? belt = null)
     {
         ArgumentNullException.ThrowIfNull(graphics);
         lighting.Validate();
         (_water, _lighting, _moves) = (water, lighting, moves);
         if (water is null || !graphics.SupportsParticleRendering) return;
         graphics.ConfigureParticleDepth(true);
-        _mesh = new(water, lighting.DirectionToLight);
+        _mesh = new(water, lighting.DirectionToLight, belt);
         _ripples = new(water);
         try
         {

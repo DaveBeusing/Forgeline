@@ -17,8 +17,8 @@ public sealed class AuthoredGroundDetailTests
             ? BattlefieldTerrainFactory.Create(map, SplitBasinBattlefield.CreateTerrainRecipe())
             : CentralDivideTerrainFactory.Create(map);
         CancellationToken token = TestContext.Current.CancellationToken;
-        ChunkDecorationSnapshot detail = AuthoredGroundDetail.Create(map, terrain, token);
-        ChunkDecorationSnapshot again = AuthoredGroundDetail.Create(map, terrain, token);
+        ChunkDecorationSnapshot detail = AuthoredGroundDetail.Create(map, terrain, cancellationToken: token);
+        ChunkDecorationSnapshot again = AuthoredGroundDetail.Create(map, terrain, cancellationToken: token);
 
         Assert.Equal(terrain.Chunks.Count, detail.ChunkCount);
         Assert.InRange(detail.InstanceCount, terrain.Chunks.Count * 200, terrain.Chunks.Count * 1500);

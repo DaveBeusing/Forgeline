@@ -25,7 +25,7 @@ public sealed class ClientRenderCompositionNativeTests
         MatchComposition map = ScenarioRegistry.Default.Resolve(SplitBasinBattlefield.CompositionKey);
         var original = map.CreateTerrain(map.Battlefield);
         MapWater river = MapWater.Create(map.Battlefield, original)!;
-        using var terrain = new TerrainRenderer(graphics, river.Ground) { DebugChunksEnabled = false };
+        using var terrain = new TerrainRenderer(graphics, river.Ground, presentationProfile: AuthoredGroundDetail.CreateTerrainProfile(map.Battlefield, original).WithSurroundings(river.Ground)) { DebugChunksEnabled = false };
         using var instances = new SimpleInstanceRenderer(graphics);
         // Empty/disabled particles normally release readable depth. Water must reopen it after construction.
         using var particles = new ParticleVfxRenderer(graphics, populated ? RuntimeAssetCatalog.Load(Path.Combine(Root(), "assets/runtime")) : null);
@@ -39,9 +39,9 @@ public sealed class ClientRenderCompositionNativeTests
         Assert.True(world.Update(snapshots));
         var camera = new RtsCamera(new() { InitialTarget = new(1024, river.Level(1300), 1300), InitialDistance = 60 });
         var lights = new LocalLightRenderer(graphics);
-        for (int frame = 0; frame < 2; frame++) { Prepare(); graphics.RenderFrame(GraphicsColor.ForgeLineClear, Record); }
+        for (int frame = 0; frame < 2; frame++) { Prepare(); graphics.RenderFrame(terrain.Background, Record); }
         Prepare();
-        byte[] captured = graphics.CaptureFrame(GraphicsColor.ForgeLineClear, Record);
+        byte[] captured = graphics.CaptureFrame(terrain.Background, Record);
         Assert.Equal(graphics.Diagnostics.Surface.Width * graphics.Diagnostics.Surface.Height * 4, captured.Length);
         Assert.Equal(1, water.Diagnostics.DrawCalls);
         Assert.Equal(populated ? 1 : 0, particles.Diagnostics.DrawCalls);

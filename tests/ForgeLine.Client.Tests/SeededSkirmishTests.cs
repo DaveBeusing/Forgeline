@@ -91,8 +91,8 @@ public sealed class SeededSkirmishTests
     public void SettledMapsKeepTheGroundAndSceneryBudgets(string profile)
     {
         var package = GeneratedMapCompiler.Compile(new() { SettlementProfileId = profile }, Assets, Token);
-        Assert.NotNull(ClientGeneratedMapStore.CreateTerrainProfile(package, null));
-        var scenery = ClientGeneratedMapStore.CreateDecorations(package, Token).Capture();
+        var ground = ClientGeneratedMapStore.CreateTerrainProfile(package, null);
+        var scenery = ClientGeneratedMapStore.CreateDecorations(package, ground, Token).Capture();
         Assert.Equal(package.Manifest.DecorationInstances + package.Definition.Settlement.Objects.Count, scenery.InstanceCount);
     }
 
@@ -176,7 +176,9 @@ public sealed class SeededSkirmishTests
         using var session = ClientSessionFactory.CreateOwned(request.Value, _ => { }, Token, generatedMaps: directory.Store);
         Assert.Equal(model.Generated.Identity!.Value.GameplaySha256, session.Runtime.RuntimeSettings.Composition.Identity!.MapSha256);
         Assert.NotNull(session.TerrainProfile); Assert.NotNull(session.Decorations); Assert.NotNull(session.GeneratedMap);
-        Assert.Equal(session.GeneratedMap.Manifest.DecorationInstances + session.GeneratedMap.Definition.Settlement.Objects.Count, session.Decorations.Capture().InstanceCount);
+        int surroundings = session.TerrainProfile.CreateSurroundingPlants(session.Runtime.Terrain, Token).Sum(static chunk => chunk.Instances.Length);
+        Assert.True(surroundings > 0);
+        Assert.Equal(session.GeneratedMap.Manifest.DecorationInstances + session.GeneratedMap.Definition.Settlement.Objects.Count + surroundings, session.Decorations.Capture().InstanceCount);
         session.Runtime.Simulation.RunTicks(2, Token);
         string savePath = System.IO.Path.Combine(directory.Path, "test.save.json");
         var save = MatchPersistenceService.CaptureSave(session.Runtime);

@@ -68,6 +68,15 @@ if ($null -ne $Metrics.PSObject.Properties['framePasses'] -and $null -ne $Metric
     }
 }
 
+$backgroundDrawCalls = 0
+if ($null -ne $Metrics.PSObject.Properties['framePasses'] -and $null -ne $Metrics.framePasses -and
+    $null -ne $Metrics.framePasses.PSObject.Properties['backgroundDrawCalls']) {
+    $backgroundDrawCalls = $Metrics.framePasses.backgroundDrawCalls
+    if ($null -eq $backgroundDrawCalls -or $backgroundDrawCalls -notin @(0, 1)) {
+        throw 'Scene background must submit zero or one fullscreen draw.'
+    }
+}
+
 $shadowDrawCalls = 0
 if ($null -ne $Metrics.PSObject.Properties['directionalShadows'] -and $null -ne $Metrics.directionalShadows) {
     $shadowDrawCalls = $Metrics.directionalShadows.drawCalls
@@ -76,7 +85,7 @@ if ($null -ne $Metrics.PSObject.Properties['directionalShadows'] -and $null -ne 
     }
 }
 
-if ($Metrics.totalMeasuredDrawCalls -ne ($Metrics.terrainDrawCalls + $Metrics.instanceDrawCalls + $highlightDrawCalls + $lateDrawCalls + $compositeDrawCalls + $shadowDrawCalls) -or
-    $Metrics.totalMeasuredDrawCalls -gt ($Metrics.visibleTerrainChunks + $instanceBatchBudget + $highlightDrawCalls + $lateDrawCalls + $compositeDrawCalls + $shadowDrawCalls)) {
+if ($Metrics.totalMeasuredDrawCalls -ne ($Metrics.terrainDrawCalls + $Metrics.instanceDrawCalls + $highlightDrawCalls + $lateDrawCalls + $compositeDrawCalls + $backgroundDrawCalls + $shadowDrawCalls) -or
+    $Metrics.totalMeasuredDrawCalls -gt ($Metrics.visibleTerrainChunks + $instanceBatchBudget + $highlightDrawCalls + $lateDrawCalls + $compositeDrawCalls + $backgroundDrawCalls + $shadowDrawCalls)) {
     throw 'Measured draw calls exceeded the visible-terrain plus instance-batch budget.'
 }

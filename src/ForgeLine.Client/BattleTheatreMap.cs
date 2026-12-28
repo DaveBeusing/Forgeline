@@ -31,7 +31,7 @@ internal static class BattleTheatreMap
             },
             SettlementProfileId = SettlementGenerator.TownProfile
         }, new string('0', 64), token);
-        return new(plan, package.CreateComposition(), ClientGeneratedMapStore.CreateDecorations(package, token),
-            ClientGeneratedMapStore.CreateTerrainProfile(package, assets), assets, background, token);
+        var ground = ClientGeneratedMapStore.CreateTerrainProfile(package, assets).WithSurroundings(package.CreateTerrain());
+        return new(plan, package.CreateComposition(), ClientGeneratedMapStore.CreateDecorations(package, ground, token), ground, assets, background, token);
     }
 }

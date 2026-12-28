@@ -9,11 +9,11 @@ public static class MatchDaylightPresets
 {
     // The moon stands high and the exposure is raised, so that dark units stay readable on dark ground.
     private static readonly Preset Night = new(new(.42f, .72f, -.55f), 1.1f, new(.70f, .79f, 1), .25f, new(.48f, .57f, .82f), 2.25f, .6f,
-        new(.06f, .08f, .13f), .0005f, .07f, new() { Contrast = 1.9f, Saturation = .85f, ShadowTint = new(.95f, .98f, 1.1f), HighlightTint = new(.95f, .99f, 1.08f) });
+        new(.030f, .042f, .066f), .0005f, .07f, new() { Contrast = 1.9f, Saturation = .85f, ShadowTint = new(.95f, .98f, 1.1f), HighlightTint = new(.95f, .99f, 1.08f) });
     private static readonly Preset Dusk = new(new(.82f, .4f, -.41f), 3.1f, new(1, .62f, .38f), .42f, new(.5f, .54f, .74f), 1.65f, .5f,
-        new(.6f, .48f, .44f), .0007f, .05f, new() { Contrast = 1.8f, Saturation = .92f, ShadowTint = new(.92f, .98f, 1.12f), HighlightTint = new(1.02f, 1, .95f) });
+        new(.34f, .235f, .19f), .0007f, .05f, new() { Contrast = 1.8f, Saturation = .92f, ShadowTint = new(.92f, .98f, 1.12f), HighlightTint = new(1.02f, 1, .95f) });
     private static readonly Preset Overcast = new(new(.45f, .85f, -.3f), 1.3f, new(.94f, .96f, 1), .58f, new(.66f, .7f, .78f), 1.35f, .5f,
-        new(.6f, .64f, .68f), .0009f, .05f, new() { Contrast = 1.55f, Saturation = 1, ShadowTint = new(.97f, .99f, 1.05f) });
+        new(.42f, .45f, .48f), .0009f, .05f, new() { Contrast = 1.55f, Saturation = 1, ShadowTint = new(.97f, .99f, 1.05f) });
     private static readonly GraphicsColorLook ClearDayLook = new() { Contrast = 1.25f, Saturation = 1.03f, ShadowTint = new(.96f, .99f, 1.06f), HighlightTint = new(1.03f, 1, .96f) };
     private const float ClearDayUnitLight = .04f;
 

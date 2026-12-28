@@ -229,6 +229,11 @@ float4 PSMain(PixelInput input) : SV_Target0
     // Quieter ground behind the overview symbols; markings and lines keep their color.
     color = lerp(color, dot(color, float3(0.2126f, 0.7152f, 0.0722f)) * float3(0.62f, 0.68f, 0.72f), 0.65f * saturate(frac(input.DebugMode) * 1024.0f / 255.0f));
 
+#ifdef LANDSCAPE
+    // The metal shares are free, because no ground is metal. They bring the color of the haze.
+    color = lerp(color, float3(material0.Metallic, material1.Metallic, material2.Metallic), saturate((-1 - input.MacroTint.w) / 8));
+#endif
+
     if (input.DebugChunks > 0.5f)
     {
         float edgeDistance =
