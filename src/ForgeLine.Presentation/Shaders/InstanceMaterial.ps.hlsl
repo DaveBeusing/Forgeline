@@ -49,6 +49,10 @@ float4 PSMain(PixelInput input) : SV_Target0
 #if !defined(FOLIAGE) && !defined(DECAL)
     // On uniforms the alpha is the share of the own color. The rest is cloth in the color of the team.
     baseColor.rgb *= lerp(1, input.TeamColor, material.TeamColor * (1 - baseColor.a));
+    // From far away an armband is less than a pixel wide, so the whole figure leans towards the color of the team.
+    static const float TeamTintStart = 50, TeamTintEnd = 110, TeamTintShare = 0.12f;
+    baseColor.rgb = lerp(baseColor.rgb, input.TeamColor * 0.7f,
+        material.TeamColor * TeamTintShare * smoothstep(TeamTintStart, TeamTintEnd, length(input.WorldView)));
     baseColor.a = max(baseColor.a, material.TeamColor);
 #endif
 #ifdef DECAL
