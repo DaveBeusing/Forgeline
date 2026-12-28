@@ -64,6 +64,45 @@ public sealed class SettlementBuildingDestructionTests
         Assert.Equal(1, state.MaximumSpeedScale(building.Bounds.Maximum + new Vector3(10), NavigationMovementClass.Wheeled));
     }
 
+    [Theory]
+    [InlineData(MatchScenarioProfile.Gameplay, NavigationMovementClass.Infantry)]
+    [InlineData(MatchScenarioProfile.Gameplay, NavigationMovementClass.Wheeled)]
+    [InlineData(MatchScenarioProfile.Gameplay, NavigationMovementClass.Tracked)]
+    [InlineData(MatchScenarioProfile.Validation, NavigationMovementClass.Infantry)]
+    [InlineData(MatchScenarioProfile.Validation, NavigationMovementClass.Wheeled)]
+    [InlineData(MatchScenarioProfile.Validation, NavigationMovementClass.Tracked)]
+    public void TallRubbleKeepsItsRasterCoreBlockedAndOpensItsOuterFootprint(MatchScenarioProfile profile,
+        NavigationMovementClass movementClass)
+    {
+        using var runtime = MatchRuntime.Create(CentralDivideScenario.CreateHeadless(profile, 2026,
+            composition: FixtureComposition(model: "apartment_tower", wideFootprint: true)) with
+            { Participants = CentralDivideScenario.CreateDefaultParticipants(false, false) }, Token);
+        runtime.Simulation.AdvanceOneTick();
+        var state = runtime.Services.SettlementBuildings;
+        var building = Assert.Single(state.Buildings);
+        var capabilities = NavigationCapabilities.For(movementClass);
+        var before = runtime.Services.Navigation.World.Grid;
+        Assert.True(before.TryWorldToCell(building.Bounds.Center, out var centre));
+        Vector3 outsideCore = building.Bounds.Center with { X = building.Bounds.Maximum.X - 1 };
+        Assert.True(before.TryWorldToCell(outsideCore, out var outer));
+        Assert.NotEqual(centre, outer);
+        Assert.False(before.IsTraversable(centre, capabilities));
+        Assert.False(before.IsTraversable(outer, capabilities));
+
+        state.ApplyDamage(building.ObjectIndex, int.MaxValue);
+        runtime.Simulation.AdvanceOneTick();
+
+        var after = runtime.Services.Navigation.World.Grid;
+        Assert.NotSame(before, after);
+        Assert.True(after.GetCell(centre).StaticBlocked);
+        Assert.False(after.IsTraversable(centre, capabilities));
+        Assert.False(after.GetCell(outer).StaticBlocked);
+        Assert.True(after.IsTraversable(outer, capabilities));
+        Vector3 opened = after.GetCellCenter(outer);
+        Assert.InRange(opened.X, building.Bounds.Minimum.X, building.Bounds.Maximum.X);
+        Assert.InRange(opened.Z, building.Bounds.Minimum.Z, building.Bounds.Maximum.Z);
+    }
+
     [Fact]
     public void SmallArmsCannotDamageBuildingsButHeavyImpactsCan()
     {
@@ -224,10 +263,11 @@ public sealed class SettlementBuildingDestructionTests
         CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Validation, 2026, composition: composition) with
         { Participants = CentralDivideScenario.CreateDefaultParticipants(false, false) }, Token);
 
-    private static MatchComposition FixtureComposition(bool artillery = false)
+    private static MatchComposition FixtureComposition(bool artillery = false, string model = "house_cottage",
+        bool wideFootprint = false)
     {
         var original = ScenarioRegistry.Default.Resolve(CentralDivideScenario.CompositionKey);
-        var map = FixtureMap();
+        var map = FixtureMap(model, wideFootprint);
         return original with { Key = "test.settlement.destruction.v1", Battlefield = map, Identity = null,
             CreateStartingBase = (entities, inventories, factory, terrain, start, content, stock) =>
             {
@@ -240,11 +280,14 @@ public sealed class SettlementBuildingDestructionTests
             } };
     }
 
-    private static BattlefieldDefinition FixtureMap(string model = "house_cottage")
+    private static BattlefieldDefinition FixtureMap(string model = "house_cottage", bool wideFootprint = false)
     {
         var map = ScenarioRegistry.Default.Resolve(CentralDivideScenario.CompositionKey).Battlefield;
-        var obstacle = new AxisAlignedBounds(new(1100, -100, 1100), new(1148, 100, 1148));
-        var plan = new SettlementPlan([new(SettlementCatalog.IndexOf(model), 1124000, 0, 1124000, 0, 1000, 255)],
+        // The wider footprint leaves a distinct outer cell at both Gameplay (16 m) and Validation (32 m) raster sizes.
+        var obstacle = wideFootprint ? new AxisAlignedBounds(new(1104, -100, 1104), new(1168, 100, 1168)) :
+            new AxisAlignedBounds(new(1100, -100, 1100), new(1148, 100, 1148));
+        int centre = wideFootprint ? 1136000 : 1124000;
+        var plan = new SettlementPlan([new(SettlementCatalog.IndexOf(model), centre, 0, centre, 0, 1000, 255)],
             [], [], [], [obstacle], null);
         return new(map.Metadata, map.Starts.ToArray(), map.Resources.ToArray(), map.WorldObjects.ToArray(), map.Sites.ToArray(),
             map.RoadNodes.ToArray(), map.RoadEdges.ToArray(), map.Crossings.ToArray(), map.Objectives.ToArray(),
