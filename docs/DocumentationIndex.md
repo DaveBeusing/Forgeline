@@ -11,17 +11,17 @@ This catalog groups repository guides, contracts and retained records by topic. 
 
 | Topic | Documents |
 | :--- | ---: |
-| [Start here and governance](#start-here-and-governance) | 10 |
+| [Start here and governance](#start-here-and-governance) | 11 |
 | [Client, interface and audio](#client-interface-and-audio) | 55 |
-| [World, maps and movement](#world-maps-and-movement) | 28 |
+| [World, maps and movement](#world-maps-and-movement) | 29 |
 | [Industry, logistics and operations](#industry-logistics-and-operations) | 32 |
 | [Simulation, warfare and recovery](#simulation-warfare-and-recovery) | 48 |
-| [Graphics and measurement](#graphics-and-measurement) | 17 |
+| [Graphics and measurement](#graphics-and-measurement) | 18 |
 | [Content and authoring](#content-and-authoring) | 54 |
 | [Navigation design and diagnostics](#navigation-design-and-diagnostics) | 13 |
-| [Rendering lanes and source-bound records](#rendering-lanes-and-source-bound-records) | 52 |
+| [Rendering lanes and source-bound records](#rendering-lanes-and-source-bound-records) | 53 |
 | [Qualification archives and integration records](#qualification-archives-and-integration-records) | 23 |
-| [Architecture decisions](#architecture-decisions) | 54 |
+| [Architecture decisions](#architecture-decisions) | 76 |
 | [Implementation plans](#implementation-plans) | 9 |
 | [Asset-source instructions](#asset-source-instructions) | 13 |
 | [Tooling and build documentation](#tooling-and-build-documentation) | 6 |
@@ -29,15 +29,16 @@ This catalog groups repository guides, contracts and retained records by topic. 
 ## Start here and governance
 
 <details>
-<summary>Browse 10 documents</summary>
+<summary>Browse 11 documents</summary>
 
 | Document | Kind | Repository path |
 | :--- | :--- | :--- |
 | [ForgeLine Architecture](Architecture.md) | Guide / contract | `docs/Architecture.md` |
 | [Development](Development.md) | Guide / contract | `docs/Development.md` |
+| [Master documentation audit — 30 October 2026](DocumentationAudit20261030.md) | Documentation audit | `docs/DocumentationAudit20261030.md` |
 | [Documentation conventions](DocumentationGuide.md) | Guide / contract | `docs/DocumentationGuide.md` |
 | [Complete documentation catalog](DocumentationIndex.md) | Guide / contract | `docs/DocumentationIndex.md` |
-| [Master documentation audit — 30 October 2026](DocumentationStatus.md) | Documentation audit | `docs/DocumentationStatus.md` |
+| [Documentation status](DocumentationStatus.md) | Documentation audit | `docs/DocumentationStatus.md` |
 | [FORGELINE Project Context and Repository Governance](ProjectContext.md) | Guide / contract | `docs/ProjectContext.md` |
 | [Documentation](README.md) | Guide / contract | `docs/README.md` |
 | [PR Versioning](ReleaseVersioning.md) | Guide / contract | `docs/ReleaseVersioning.md` |
@@ -368,7 +369,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 ## Rendering lanes and source-bound records
 
 <details>
-<summary>Browse 52 documents</summary>
+<summary>Browse 53 documents</summary>
 
 | Document | Kind | Repository path |
 | :--- | :--- | :--- |
@@ -411,6 +412,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Native rendering scaling qualification](rendering/qualification/ScalingQualification.md) | Qualification / record | `docs/rendering/qualification/ScalingQualification.md` |
 | [RenderEngine baseline admission contracts](rendering/render-engine-upgrade/Admission.md) | Guide / contract | `docs/rendering/render-engine-upgrade/Admission.md` |
 | [RenderEngine baseline status](rendering/render-engine-upgrade/Baseline.md) | Qualification / record | `docs/rendering/render-engine-upgrade/Baseline.md` |
+| [Retained Windows raw-QPC analysis contract v1](rendering/render-engine-upgrade/evidence/qualification/RawQpcCorrelationContract.md) | Guide / contract | `docs/rendering/render-engine-upgrade/evidence/qualification/RawQpcCorrelationContract.md` |
 | [RenderEngine measurement protocol](rendering/render-engine-upgrade/MeasurementProtocol.md) | Guide / contract | `docs/rendering/render-engine-upgrade/MeasurementProtocol.md` |
 | [Render-owner telemetry foundation](rendering/render-engine-upgrade/Telemetry.md) | Guide / contract | `docs/rendering/render-engine-upgrade/Telemetry.md` |
 | [Fence-safe direct-queue upload and binding state](rendering/resource-scheduling/Decision.md) | Guide / contract | `docs/rendering/resource-scheduling/Decision.md` |
@@ -463,7 +465,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 ## Architecture decisions
 
 <details>
-<summary>Browse 57 documents</summary>
+<summary>Browse 76 documents</summary>
 
 | Document | Kind | Repository path |
 | :--- | :--- | :--- |
@@ -476,6 +478,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Bounded guided practice](adr/BoundedGuidedPractice.md) | Decision | `docs/adr/BoundedGuidedPractice.md` |
 | [Bounded headless pacing benchmarks](adr/BoundedHeadlessPacingBenchmarks.md) | Decision | `docs/adr/BoundedHeadlessPacingBenchmarks.md` |
 | [Bounded infantry skinning](adr/BoundedInfantrySkinning.md) | Decision | `docs/adr/BoundedInfantrySkinning.md` |
+| [Bounded local lights](adr/BoundedLocalLights.md) | Decision | `docs/adr/BoundedLocalLights.md` |
 | [Bounded mechanical presentation motion](adr/BoundedMechanicalMotion.md) | Decision | `docs/adr/BoundedMechanicalMotion.md` |
 | [Bounded operational alert attention](adr/BoundedOperationalAlertAttention.md) | Decision | `docs/adr/BoundedOperationalAlertAttention.md` |
 | [Bounded Operations observation](adr/BoundedOperationsObservation.md) | Decision | `docs/adr/BoundedOperationsObservation.md` |
@@ -493,6 +496,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Client Execution Ownership](adr/ClientExecutionOwnership.md) | Decision | `docs/adr/ClientExecutionOwnership.md` |
 | [Command Core refill editing and production output stock](adr/CommandCoreRefillAndProductionStock.md) | Decision | `docs/adr/CommandCoreRefillAndProductionStock.md` |
 | [Committed inbound storage admission](adr/CommittedInboundStorageAdmission.md) | Decision | `docs/adr/CommittedInboundStorageAdmission.md` |
+| [Compute work and minimum graphics hardware](adr/ComputeWorkAndMinimumGraphicsHardware.md) | Decision | `docs/adr/ComputeWorkAndMinimumGraphicsHardware.md` |
 | [Conservative snapshot culling and spatial reconstruction](adr/ConservativeSnapshotCullingAndSpatialReconstruction.md) | Decision | `docs/adr/ConservativeSnapshotCullingAndSpatialReconstruction.md` |
 | [Copied contextual information and local tooltip preferences](adr/CopiedContextualInformation.md) | Decision | `docs/adr/CopiedContextualInformation.md` |
 | [Detail of textures and models as needed](adr/DetailAsNeeded.md) | Decision | `docs/adr/DetailAsNeeded.md` |
@@ -503,13 +507,16 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Explicit engagement policies and saved control groups](adr/ExplicitEngagementPoliciesAndSavedControlGroups.md) | Decision | `docs/adr/ExplicitEngagementPoliciesAndSavedControlGroups.md` |
 | [Explicit Frame Passes and Scene Composition](adr/ExplicitFramePassesAndSceneComposition.md) | Decision | `docs/adr/ExplicitFramePassesAndSceneComposition.md` |
 | [Forest kit and woods](adr/ForestKitAndWoods.md) | Decision | `docs/adr/ForestKitAndWoods.md` |
+| [Passes declare their targets](adr/FrameGraph.md) | Decision | `docs/adr/FrameGraph.md` |
 | [Frames prepared by several threads](adr/FramesPreparedBySeveralThreads.md) | Decision | `docs/adr/FramesPreparedBySeveralThreads.md` |
 | [GPU Resource Retirement and Fault Shutdown](adr/GpuResourceRetirementAndFaultShutdown.md) | Decision | `docs/adr/GpuResourceRetirementAndFaultShutdown.md` |
 | [GPU Terrain Sampling and Bounded Splatting](adr/GpuTerrainSamplingAndBoundedSplatting.md) | Decision | `docs/adr/GpuTerrainSamplingAndBoundedSplatting.md` |
+| [Graphics memory pools and background uploads](adr/GraphicsMemoryPoolsAndBackgroundUploads.md) | Decision | `docs/adr/GraphicsMemoryPoolsAndBackgroundUploads.md` |
 | [Ground materials with height](adr/GroundMaterialsWithHeight.md) | Decision | `docs/adr/GroundMaterialsWithHeight.md` |
 | [Ground cover around the camera](adr/GroundCoverAroundTheCamera.md) | Decision | `docs/adr/GroundCoverAroundTheCamera.md` |
 | [Kept shadows](adr/KeptShadows.md) | Decision | `docs/adr/KeptShadows.md` |
 | [Landscape beyond the border](adr/LandscapeBeyondTheBorder.md) | Decision | `docs/adr/LandscapeBeyondTheBorder.md` |
+| [Scene depth runs backwards](adr/ReversedDepth.md) | Decision | `docs/adr/ReversedDepth.md` |
 | [Rivers in the blocked divide](adr/RiversInTheBlockedDivide.md) | Decision | `docs/adr/RiversInTheBlockedDivide.md` |
 | [Match runtime and scenario composition](adr/MatchRuntimeAndScenarioComposition.md) | Decision | `docs/adr/MatchRuntimeAndScenarioComposition.md` |
 | [One table for materials and textures](adr/MaterialTable.md) | Decision | `docs/adr/MaterialTable.md` |

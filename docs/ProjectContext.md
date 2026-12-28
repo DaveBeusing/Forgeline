@@ -133,7 +133,7 @@ The check context emitted by the workflow is:
 - **Provider:** GitHub Actions
 - **GitHub App ID:** `15368`
 
-The required check represents the **complete CI job**, including version/build identity, restore, architecture, Release build, compiled maps, runtime assets, focused contracts, native/headless smoke, the full solution suite, reproducible packaging and the natural terminal-match gate. [Development](Development.md#canonical-validation-path) owns the canonical command sequence; `.github/workflows/ci.yml` owns the actual executed ordering and feature-specific selections. Full-solution test modules use the existing CI limit of one at a time. Diagnostic artifacts retain failures as well as successes.
+The required check represents the **complete CI job**, including version/build identity, restore, architecture, Release build, compiled maps, runtime assets, focused contracts, native/headless smoke, the full solution suite, recovery, reproducible Public/Developer packaging and the natural terminal-match gate. [Development](Development.md#canonical-validation-path) documents the core local checks; `.github/workflows/ci.yml` owns the complete executed sequence. Full-solution test modules use the existing CI limit of one at a time. Diagnostic artifacts retain failures as well as successes.
 
 The terminal-match gate must not be removed, weakened, replaced with a forced result, or given free resources merely to obtain a green check. Repeated five-match soak validation remains separate from the ordinary pull-request timing gate unless repository policy is deliberately changed.
 

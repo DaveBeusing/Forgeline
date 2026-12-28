@@ -6,7 +6,7 @@ The ten stable effect material families select their corresponding regions throu
 
 Compilation caps both runtime textures at 512 with four mip levels. Cell insets and ordered alpha coverage use the same contracts as world decals. Existing effect pool, lifetime, distance reduction, event mapping and gameplay ownership remain authoritative. Reserved cells can support finer material differentiation without adding another image family.
 
-# Explosion sheet
+## Explosion sheet
 
 `explosion_light_a.png`, `explosion_light_b.png` and `explosion_motion.png` hold 256 pictures of fire, smoke, earth, rings, sparks and debris. `python build/Author-Explosions.py` creates them from [`explosions.sheet.json`](../authoring/explosions.sheet.json). Do not edit them by hand.
 

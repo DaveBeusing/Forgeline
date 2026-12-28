@@ -179,20 +179,9 @@ to create a 1,000-instance development stress scene.
 
 ## Generic Instance Renderer
 
-`SimpleInstanceRenderer` is the initial generic extracted-instance rendering path.
+`SimpleInstanceRenderer` renders copied instances using compiled mesh and material bindings. It handles interpolation, spatial queries, LOD, batching and submission diagnostics. Units and buildings use their authored assets; mechanical parts and infantry skinning have dedicated paths.
 
-It currently uses one shared cube mesh and material pipeline to validate:
-
-- render-world ownership;
-- per-instance transforms;
-- frustum culling;
-- submission accounting;
-- repeated-instance load;
-- interpolation against terrain.
-
-It deliberately does not implement final unit art, animation, asset streaming, batching, indirect drawing, or production material selection.
-
-Those optimizations must be driven by measurements from representative workloads.
+Large eligible views use [GPU object selection](adr/ObjectsChosenByTheGraphicsCard.md) and [occlusion](adr/ObjectsHiddenByOthers.md). Matches use [streamed texture and mesh detail](adr/DetailAsNeeded.md); captures retain deterministic CPU selection and full-detail loading. See [scalable rendering](ScalableRendering.md) and the [feature inventory](RendererFeatureInventory.md) for conditions and limits.
 
 ## Debug Draw
 
