@@ -227,12 +227,15 @@ public sealed class CombatRuntime
 
     internal void RecordDamage(
         in PendingCombatDamage request,
-        double appliedDamage)
+        double appliedDamage, ArmorDamageResult? armorResult = null)
     {
-        _hitsThisTick++;
-        _damageAppliedThisTick += appliedDamage;
-        _totalHits++;
-        _totalDamageApplied += appliedDamage;
+        if (appliedDamage > 0)
+        {
+            _hitsThisTick++;
+            _damageAppliedThisTick += appliedDamage;
+            _totalHits++;
+            _totalDamageApplied += appliedDamage;
+        }
 
         _events.Add(
             new CombatEvent(
@@ -243,8 +246,8 @@ public sealed class CombatRuntime
                 request.Projectile,
                 request.Weapon,
                 request.Position,
-                appliedDamage));
-        if (request.DeveloperCorrelation != Guid.Empty) DeveloperDamageApplied?.Invoke(request.DeveloperCorrelation, request.Target, appliedDamage);
+                appliedDamage) { ArmorResult = armorResult });
+        if (appliedDamage > 0 && request.DeveloperCorrelation != Guid.Empty) DeveloperDamageApplied?.Invoke(request.DeveloperCorrelation, request.Target, appliedDamage);
     }
 
     internal void QueueHealthDestruction(
