@@ -35,8 +35,8 @@ Implementation, configuration and CI define current behavior. This review does n
 | Markdown structure | One top-level title per document; no heading-level jumps or unclosed fences. |
 | PowerShell examples | All 17 examples in README, Development and Asset Pipeline parse successfully. |
 | Dependency graph | 49 projects; no cycles or boundary violations. |
-| Versioning | Version grammar and allocation contract scripts pass. The explicitly requested PR version is `0.1.600`; the current `0.1.598` base requires `0.1.599`, so the PR version check rejects this version until the base advances to `0.1.599`. |
+| Versioning | Version grammar and allocation contract scripts pass. PR version `0.1.599` is one PATCH above the reviewed `0.1.598` master base. |
 | Earlier audit | Archived content retains the original Git blob hash. |
 | Whitespace | `git diff --check` passes. |
 
-Runtime code, tests, asset data and CI configuration are unchanged. `Directory.Build.props` is set to the explicitly requested `0.1.600`. The existing [PR versioning](ReleaseVersioning.md) check remains unchanged; its base-version mismatch is recorded above.
+Runtime code, tests, asset data and CI configuration are unchanged. `Directory.Build.props` is set to `0.1.599`, following the existing [PR versioning](ReleaseVersioning.md) policy.
