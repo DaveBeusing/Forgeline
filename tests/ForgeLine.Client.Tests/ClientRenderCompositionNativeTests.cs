@@ -13,9 +13,10 @@ namespace ForgeLine.Client.Tests;
 public sealed class ClientRenderCompositionNativeTests
 {
     [Theory]
-    [InlineData(TextureDetailQuality.Full)]
-    [InlineData(TextureDetailQuality.Quarter)]
-    public void CompiledExplosionSheetsPlayWithWaterKeptDepthAndBackground(TextureDetailQuality detail)
+    [InlineData(TextureDetailQuality.Full, false)]
+    [InlineData(TextureDetailQuality.Full, true)]
+    [InlineData(TextureDetailQuality.Quarter, false)]
+    public void CompiledExplosionSheetsPlayWithWaterKeptDepthAndBackground(TextureDetailQuality detail, bool streaming)
     {
         using var platform = new WindowsPlatform();
         using var window = platform.CreateWindow(new("FORGELINE Compiled Explosion Sheets", 640, 360));
@@ -42,6 +43,7 @@ public sealed class ClientRenderCompositionNativeTests
             sheetBytes += data.Mips.Skip(detail == TextureDetailQuality.Quarter ? 1 : 0).Sum(mip => (long)mip.Pixels.Length);
         }
         Assert.Equal(detail == TextureDetailQuality.Full ? 12_566_528L : 3_129_344L, sheetBytes);
+        AssetStreamingSettings.Configure(graphics, streaming ? new(512L * 1024 * 1024) : null);
         using var terrain = new TerrainRenderer(graphics, river.Ground, presentationProfile: profile, runtimeAssets: catalog) { DebugChunksEnabled = false };
         using var instances = new SimpleInstanceRenderer(graphics, catalog, vegetationMotion: false);
         int texturesBefore = graphics.Diagnostics.Resources.LoadedTextureCount;
@@ -64,9 +66,17 @@ public sealed class ClientRenderCompositionNativeTests
         var kept = new KeptShadows();
         GraphicsShadowCascades shadows = default;
         for (int frame = 0; frame < 3; frame++) { Prepare(.1); Draw(capture: false); }
+        if (streaming)
+        {
+            instances.SettleDetail(TimeSpan.FromSeconds(30));
+            Assert.True(instances.DetailSettled);
+            Assert.True(instances.StreamingDiagnostics!.Value.Loaded > 0);
+            Prepare(0); Draw(capture: false);
+        }
         Assert.True(kept.Renewals > 0 && kept.Reuses > 0);
         Prepare(0);
         byte[] image = Draw(capture: true)!;
+        Assert.NotEmpty(terrain.CapturePostFrameIntent(new GraphicsPostFrameRoster()));
         Assert.Contains(particles.Particles.ToArray(), particle => ParticlePicture.TryRead(particle.Shape.Z, out _));
         Assert.InRange(particles.Diagnostics.ActiveParticles, 1, 512);
         Assert.Equal(0, particles.Diagnostics.FallbackEffects);

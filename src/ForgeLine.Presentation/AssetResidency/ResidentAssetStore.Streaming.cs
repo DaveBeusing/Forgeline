@@ -78,9 +78,11 @@ internal sealed partial class ResidentAssetStore
         _residentTextureMipBytes -= StreamedTexture.BytesFrom(data, item.Finest + item.Resident);
         _usingMaterials.Clear();
         foreach ((AssetId id, RuntimeMaterialResources material) in _materials) if (material.Entry is not null && Uses(material, before.Texture)) _usingMaterials.Add(id);
+        bool silhouetteChanged = false;
         foreach (AssetId id in _usingMaterials)
         {
             RuntimeMaterialResources material = _materials[id];
+            silhouetteChanged |= material.Foliage && ReferenceEquals(material.BaseColorTexture, before.Texture);
             RuntimeMaterialResources changed = material with
             {
                 BaseColorTexture = Now(material.BaseColorTexture), NormalTexture = Now(material.NormalTexture),
@@ -89,6 +91,7 @@ internal sealed partial class ResidentAssetStore
             material.Entry!.Update(changed.Describe());
             _materials[id] = changed;
         }
+        if (silhouetteChanged) _streamer!.ShadowTextureChanged();
         before.Texture.Dispose();
 
         IGraphicsTexture Now(IGraphicsTexture old) => ReferenceEquals(old, before.Texture) ? texture : old;

@@ -6,6 +6,29 @@ namespace ForgeLine.Presentation.Tests.AssetResidency;
 
 public sealed class AssetResidencyTests
 {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void FoliageBaseColorLevelPublicationInvalidatesItsKeptShadow(bool foliage)
+    {
+        using var fixture = new ResidencyFixture(); using var graphics = new ResidencyDevice();
+        fixture.Add("material.residency.leaves", RuntimeAssetType.Material,
+            System.Text.Encoding.UTF8.GetBytes("{\"baseColorTexture\":\"texture.residency.color\",\"foliage\":" + (foliage ? "true" : "false") + "}"), ["texture.residency.color"]);
+        var catalog = fixture.Catalog();
+        using var store = new ResidentAssetStore(graphics, catalog, streaming: new(128 * 1024 * 1024));
+        store.PrepareRequiredAssets(TestContext.Current.CancellationToken);
+        var material = store.ResolveMaterial("material.residency.leaves");
+        var old = material.Entry!.Description.BaseColor;
+        long before = store.Streamer!.Shapes;
+        AssetId id = AssetId.Parse("texture.residency.color");
+        RuntimeTextureData data = RuntimeTextureData.FromPayload(catalog.Read(id).Payload);
+        var show = typeof(ResidentAssetStore).GetMethod("ShowTexture", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
+        show.Invoke(store, [new StreamedTexture(id, data, 0), data, 1]);
+        Assert.NotSame(old, material.Entry.Description.BaseColor);
+        Assert.True(((ResidencyDevice.Texture)old).Disposed);
+        Assert.Equal(before + (foliage ? 1 : 0), store.Streamer.Shapes);
+    }
+
     [Fact]
     public void TerrainAndInstanceFacadesShareResourcesUntilTheirLastOwner()
     {

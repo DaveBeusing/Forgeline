@@ -222,6 +222,7 @@ internal sealed class AssetStreamer : IDisposable
 
     /// <summary>Another number means that something in view has another shape than before.</summary>
     internal long Shapes { get; private set; }
+    internal void ShadowTextureChanged() => Shapes++;
     /// <summary>False while more models for the picture are on their way.</summary>
     internal bool ShapesSettled
     {

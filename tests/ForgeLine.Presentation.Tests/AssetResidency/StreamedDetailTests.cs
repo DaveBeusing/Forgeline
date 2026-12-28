@@ -82,7 +82,7 @@ public sealed class StreamedDetailTests
         using var stage = new Stage();
         var battle = new SelectionBattle(1200, half: 100);
         battle.Tick();
-        var left = new List<(int Textures, long Bytes)>();
+        var baseline = stage.Memory();
         for (int match = 0; match < 10; match++)
         {
             using (SimpleInstanceRenderer renderer = stage.CreateRenderer(160 * Megabyte, card: true))
@@ -92,9 +92,8 @@ public sealed class StreamedDetailTests
                 stage.Draw(renderer, Camera(new(match * 10, 0, 0), 40), battle);
                 Assert.True(renderer.StreamingDiagnostics!.Value.Loaded > 0);
             }
-            left.Add(stage.Textures());
+            Assert.Equal(baseline, stage.Memory());
         }
-        Assert.All(left, memory => Assert.Equal(left[0], memory));
     }
 
     [Fact]
@@ -134,6 +133,11 @@ public sealed class StreamedDetailTests
             _graphics = GraphicsDeviceFactory.CreateForWindow(_window, new() { ForceSoftwareAdapter = true, EnableVSync = false, EnableDebugLayer = false });
             _graphics.ConfigureSceneOutput(new(true, 1, false));
             _graphics.ConfigureParticleDepth(true);
+            // Device-owned material-table infrastructure outlives every match; establish it before the first-match baseline.
+            using (var pixel = _graphics.CreateTexture(new(new(1, 1, GraphicsTextureFormat.Rgba8Unorm, GraphicsTextureColorSpace.Linear, 1), [new(1, 1, 4, new byte[4])])))
+            using (_graphics.CreateMaterial(new(pixel, pixel, pixel, pixel))) { }
+            _graphics.CaptureFrame(GraphicsColor.ForgeLineClear, context => context.BeginPass(GraphicsFramePass.Overlay));
+            _graphics.WaitForIdle();
         }
 
         internal SimpleInstanceRenderer CreateRenderer(long? budget, bool card)
@@ -145,20 +149,30 @@ public sealed class StreamedDetailTests
         internal byte[] Draw(SimpleInstanceRenderer renderer, RtsCamera camera, SelectionBattle battle)
         {
             renderer.Prepare(camera, battle.World, new(Width, Height, 1, null, 0, 0));
+            bool recorded = false;
+            ulong submitted = _graphics.Diagnostics.Surface.SubmittedFrameCount;
             byte[] result = _graphics.CaptureFrame(GraphicsColor.ForgeLineClear, context =>
             {
+                recorded = true;
                 renderer.Render(context, camera, battle.World, 1, 0);
                 context.BeginPass(GraphicsFramePass.Overlay);
             });
+            Assert.True(recorded);
+            Assert.Equal(submitted + 1, _graphics.Diagnostics.Surface.SubmittedFrameCount);
+            Assert.False(_graphics.Diagnostics.Surface.IsOccluded);
+            Assert.True(renderer.LastDiagnostics.RuntimeMeshInstances > 0);
             renderer.Submit(); renderer.Retire();
             return result;
         }
 
-        internal (int Count, long Bytes) Textures()
+        internal (int Count, long Bytes, long LiveCount, long LiveBytes, long RetiringCount, long RetiringBytes, int Meshes, int FrameBuffers, int Descriptors, ulong Pending) Memory()
         {
+            _graphics.RenderFrame(GraphicsColor.ForgeLineClear, context => context.BeginPass(GraphicsFramePass.Overlay));
             _graphics.WaitForIdle();
             GraphicsResourceDiagnostics resources = _graphics.Diagnostics.Resources;
-            return (resources.LoadedTextureCount, resources.ResidentTextureBytes);
+            var memory = ((IGraphicsRenderTelemetry)_graphics).ResourceMemory;
+            var pools = _graphics.Diagnostics.MemoryUse;
+            return (resources.LoadedTextureCount, resources.ResidentTextureBytes, memory.LiveResourceCount, memory.LiveResourceBytes, memory.RetiringResourceCount, memory.RetiringResourceBytes, pools.Meshes.PlacedResources, pools.FrameData.PlacedResources, resources.ShaderResourceDescriptorsUsed, memory.PendingUploadBytes);
         }
 
         public void Dispose() { _workers.Dispose(); _graphics.Dispose(); _window.Dispose(); _platform.Dispose(); }
