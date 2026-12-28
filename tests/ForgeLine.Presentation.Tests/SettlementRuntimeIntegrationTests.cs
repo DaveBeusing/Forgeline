@@ -125,4 +125,3 @@ public sealed class SettlementRuntimeIntegrationTests
     private static RenderWorld World(RenderInstance[] instances) { var snapshots=new PresentationSnapshotBuffer(); snapshots.Publish(new(new(1),TimeSpan.FromMilliseconds(50),instances.Length,instances)); var world=new RenderWorld(); Assert.True(world.Update(snapshots)); return world; }
     private static string Root() { for(var d=new DirectoryInfo(AppContext.BaseDirectory); d is not null; d=d.Parent) if(File.Exists(Path.Combine(d.FullName,"ForgeLine.sln"))) return d.FullName; throw new DirectoryNotFoundException(); }
 }
-
