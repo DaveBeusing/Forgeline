@@ -116,6 +116,7 @@ internal sealed class PreparedAssetSet
             Vertices.Add(_unpooled[_pooled], Meshes[_unpooled[_pooled]]);
             _pooled++;
         }
+        if (_pooled == _unpooled.Length) Vertices.Freeze();
     }
     internal void RequireSuccess()
     {

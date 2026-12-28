@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Numerics;
 using ForgeLine.Assets;
 using ForgeLine.World;
@@ -11,8 +12,9 @@ public sealed partial class SimpleInstanceRenderer
     internal ChunkDecorationSnapshot? DecorationSource { get; set; }
     internal double DecorationCullingMilliseconds { get; private set; }
     internal double DecorationUploadMilliseconds { get; private set; }
-    private readonly Dictionary<(string, int), string> _decorationMeshes = [];
-    private readonly Dictionary<(AssetId, float), Matrix4x4> _decorationNormalizations = [];
+    // Workers fill these too. A decoration always gives the same value, no matter who computes it first.
+    private readonly ConcurrentDictionary<(string, int), string> _decorationMeshes = [];
+    private readonly ConcurrentDictionary<(AssetId, float), Matrix4x4> _decorationNormalizations = [];
     internal void ResetDecorationBindings() { _decorationMeshes.Clear(); _forestMeshes.Clear(); _decorationNormalizations.Clear(); _worldLods.Clear(); InvalidateSelection(); }
     private Func<SimpleInstanceRenderer>? _decorationFactory;
     private ChunkDecorationRenderer? _decorations;
@@ -20,7 +22,7 @@ public sealed partial class SimpleInstanceRenderer
     public ChunkDecorationRenderSettings DecorationSettings { get; set; } = new();
     public ChunkDecorationDiagnostics DecorationDiagnostics => _decorations?.Diagnostics ?? default;
     internal long ResidentInstanceBufferBytes => _frameInstanceBuffers.Values.Sum(b => (long)b.Capacity * InstanceStride) +
-        _shadowFrameInstanceBuffers.Values.Sum(b => (long)b.Capacity * InstanceStride);
+        _shadowFrameInstanceBuffers.Values.Sum(b => (long)b.Capacity * InstanceStride) + TableGraphicsBytes;
 
     private void PrepareDecorations(RtsCamera camera, RenderWorld world, in ForgeLine.Presentation.RenderContracts.RenderPreparationRequest request)
     {
@@ -34,11 +36,10 @@ public sealed partial class SimpleInstanceRenderer
         string high = decoration.MeshAssetId!;
         if (_decorationMeshes.TryGetValue((high, level), out string? cached)) return cached;
         string result = high;
-        // A model with fewer levels keeps its last one.
         if (level > 0 && _decorationCatalog is not null && _decorationCatalog.TryGet(AssetId.Parse(high), out var record))
             result = record!.Lods.Where(l => l.Level > 0 && l.Level <= level).OrderBy(l => l.Level).Select(l => l.AssetId).LastOrDefault() ?? high;
-        if (_decorationMeshes.Count == 3 * ChunkDecorationSnapshot.MaximumAssets) throw new InvalidOperationException("Decoration LOD binding budget exceeded.");
-        _decorationMeshes.Add((high, level), result);
+        if (_decorationMeshes.Count >= 3 * ChunkDecorationSnapshot.MaximumAssets) throw new InvalidOperationException("Decoration LOD binding budget exceeded.");
+        _decorationMeshes.TryAdd((high, level), result);
         return result;
     }
 
@@ -50,8 +51,8 @@ public sealed partial class SimpleInstanceRenderer
         if (!_decorationCatalog.TryGet(mesh, out var record) || record!.Bounds is not { IsValid: true } box)
             throw new InvalidOperationException("Decoration requires valid compiled mesh bounds for every admitted LOD.");
         normalization = NormalizeDecorationBounds(box, decoration.PivotHeight);
-        if (_decorationNormalizations.Count == ForestCatalog.Levels * ChunkDecorationSnapshot.MaximumAssets) throw new InvalidOperationException("Decoration normalization budget exceeded.");
-        _decorationNormalizations.Add((mesh, decoration.PivotHeight), normalization);
+        if (_decorationNormalizations.Count >= ForestCatalog.Levels * ChunkDecorationSnapshot.MaximumAssets) throw new InvalidOperationException("Decoration normalization budget exceeded.");
+        _decorationNormalizations.TryAdd((mesh, decoration.PivotHeight), normalization);
         return normalization;
     }
 

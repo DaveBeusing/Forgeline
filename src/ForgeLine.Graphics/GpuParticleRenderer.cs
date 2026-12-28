@@ -13,7 +13,7 @@ public readonly record struct GraphicsParticle(Vector4 OriginAge, Vector4 Veloci
     {
         if (!Finite(OriginAge) || OriginAge.W < 0 || !Finite(VelocityLife) || VelocityLife.W is < .05f or > 15 ||
             !Finite(Color) || Color.W is < 0 or > 1 || Color.X < 0 || Color.Y < 0 || Color.Z < 0 ||
-            !Finite(Shape) || Shape.X <= 0 || Shape.X > (Shape.Z < ParticlePicture.SheetKind ? 16 : 28) || MathF.Abs(Shape.Y) > 20 || 
+            !Finite(Shape) || Shape.X <= 0 || Shape.X > (Shape.Z < ParticlePicture.SheetKind ? 16 : 28) || MathF.Abs(Shape.Y) > 20 ||
             Shape.Z is < 0 or > 10 && !ParticlePicture.TryRead(Shape.Z, out _))
             throw new ArgumentException("Particle initial conditions must be finite and bounded.");
     }

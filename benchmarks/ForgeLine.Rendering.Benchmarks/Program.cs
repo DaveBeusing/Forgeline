@@ -39,6 +39,16 @@ internal static class Program
             AlertMapMeasurements.Run(alertMapOutput);
             return;
         }
+        if (args is ["--frame-workers", string frameWorkersOutput])
+        {
+            FrameWorkerBenchmarks.RunDistribution(frameWorkersOutput);
+            return;
+        }
+        if (args is ["--card-selection", string cardSelectionOutput])
+        {
+            CardSelectionMeasurements.Run(cardSelectionOutput);
+            return;
+        }
         if (args is ["--operations-hotpaths", string operationsOutput])
         {
             OperationsMeasurements.Run(operationsOutput);

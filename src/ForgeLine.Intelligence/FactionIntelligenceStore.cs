@@ -397,42 +397,37 @@ public sealed class FactionIntelligenceStore
             checked(maximumX - minimumX + 1);
         int height =
             checked(maximumZ - minimumZ + 1);
-        var cells =
-            new VisibilityCellSnapshot[
-                checked(width * height)];
-        int cellIndex = 0;
-
-        for (int z = minimumZ;
-             z <= maximumZ;
-             z++)
+        _factions.TryGetValue(faction, out FactionState? state);
+        var area = (minimumX, minimumZ, width, height);
+        VisibilityCellSnapshot[]? known = state is not null && state.CapturedArea == area ? state.CapturedCells : null;
+        IntelligenceState[] terrain = System.Buffers.ArrayPool<IntelligenceState>.Shared.Rent(checked(width * height));
+        Span<IntelligenceState> states = terrain.AsSpan(0, width * height);
+        // Cleared means unexplored.
+        states.Clear();
+        if (state is not null)
         {
-            for (int x = minimumX;
-                 x <= maximumX;
-                 x++)
-            {
-                var cell =
-                    new VisibilityCellCoordinate(x, z);
-
-                cells[cellIndex++] =
-                    new VisibilityCellSnapshot(
-                        cell,
-                        GetTerrainState(
-                            faction,
-                            cell));
-            }
+            // Walking the known cells is much cheaper than asking about every cell of the map.
+            Mark(states, state.Explored, IntelligenceState.Explored);
+            Mark(states, state.Visible, IntelligenceState.Visible);
         }
 
-        IntelligenceContact[] contacts =
-            _factions.TryGetValue(
-                faction,
-                out FactionState? state)
-                ? state.Contacts.Values
-                    .OrderBy(
-                        static contact =>
-                            contact.ContactKey)
-                    .Select(ToPublicContact)
-                    .ToArray()
-                : [];
+        bool same = known is not null;
+        for (int index = 0; same && index < states.Length; index++) same = known![index].State == states[index];
+        VisibilityCellSnapshot[] cells = known!;
+        if (!same)
+        {
+            cells = new VisibilityCellSnapshot[states.Length];
+            for (int index = 0; index < cells.Length; index++)
+                cells[index] = new(new(minimumX + index % width, minimumZ + index / width), states[index]);
+            if (state is not null)
+            {
+                state.CapturedArea = area;
+                state.CapturedCells = cells;
+            }
+        }
+        System.Buffers.ArrayPool<IntelligenceState>.Shared.Return(terrain);
+
+        IntelligenceContact[] contacts = state is not null ? CaptureContacts(state) : [];
 
         return new FactionIntelligenceSnapshot(
             faction,
@@ -440,6 +435,23 @@ public sealed class FactionIntelligenceStore
             cellSize,
             cells,
             contacts);
+
+        void Mark(Span<IntelligenceState> target, HashSet<VisibilityCellCoordinate> found, IntelligenceState value)
+        {
+            foreach (VisibilityCellCoordinate cell in found)
+                if ((uint)(cell.X - minimumX) < (uint)width && (uint)(cell.Z - minimumZ) < (uint)height)
+                    target[(cell.Z - minimumZ) * width + cell.X - minimumX] = value;
+        }
+    }
+
+    private IntelligenceContact[] CaptureContacts(FactionState state)
+    {
+        // Contacts are never forgotten and keep their key, so the order only changes with a new one.
+        if (state.ContactOrder.Length != state.Contacts.Count)
+            state.ContactOrder = [.. state.Contacts.OrderBy(static pair => pair.Value.ContactKey).Select(static pair => pair.Key)];
+        var contacts = new IntelligenceContact[state.ContactOrder.Length];
+        for (int index = 0; index < contacts.Length; index++) contacts[index] = ToPublicContact(state.Contacts[state.ContactOrder[index]]);
+        return contacts;
     }
 
     public int GetExploredCellCount(FactionId faction)
@@ -588,6 +600,13 @@ public sealed class FactionIntelligenceStore
 
         public Dictionary<EntityId, ContactRecord> Contacts { get; } =
             new();
+
+        public EntityId[] ContactOrder { get; set; } = [];
+
+        // The cells handed out last. Snapshots share them until something is discovered or lost from sight.
+        public VisibilityCellSnapshot[]? CapturedCells { get; set; }
+
+        public (int X, int Z, int Width, int Height) CapturedArea { get; set; }
     }
 
     private readonly record struct ContactRecord(

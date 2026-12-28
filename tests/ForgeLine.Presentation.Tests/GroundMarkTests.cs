@@ -8,6 +8,39 @@ namespace ForgeLine.Presentation.Tests;
 
 public sealed class GroundMarkTests
 {
+    [Fact]
+    public void WaterOnlyChunksAreEmptyAndMixedChunksKeepTheirDryMarksAcrossUpdates()
+    {
+        MatchComposition map = ScenarioRegistry.Default.Resolve(SplitBasinBattlefield.CompositionKey);
+        var original = map.CreateTerrain(map.Battlefield);
+        MapWater river = MapWater.Create(map.Battlefield, original)!;
+        var profile = AuthoredGroundDetail.CreateTerrainProfile(map.Battlefield, original);
+        var ground = new ParticleGround(river.Ground, profile, SceneLightingSettings.Default);
+        var submission = new GroundMarkSubmission(128, 1, ground);
+        var field = new GroundMarkField();
+        Assert.True(ground.IsWater(new(1024, 0, 1300)));
+        Assert.False(ground.IsWater(new(1080, 0, 1300)));
+        field.Add(Crater(1024, 1300));
+        var camera = new RtsCamera(new() { InitialTarget = new(1052, river.Level(1300), 1300), InitialDistance = 150 });
+        GroundMarkSnapshot waterOnly = field.Capture();
+        for (int repeat = 0; repeat < 2; repeat++)
+        {
+            submission.Prepare(waterOnly, camera, 640, 360);
+            Assert.Empty(submission.Marks.ToArray());
+        }
+        field.Add(Crater(1080, 1300));
+        GroundMarkSnapshot mixed = field.Capture();
+        Assert.Single(mixed.Chunks); // Both marks occupy the same original chunk.
+        submission.Prepare(mixed, camera, 640, 360);
+        GraphicsParticle dry = Assert.Single(submission.Marks.ToArray());
+        Assert.Equal(1080, dry.OriginAge.X);
+        submission.Prepare(mixed, camera, 640, 360);
+        Assert.Equal(dry, Assert.Single(submission.Marks.ToArray()));
+        field.Reset(); submission.Prepare(field.Capture(), camera, 640, 360);
+        Assert.Empty(submission.Marks.ToArray());
+        submission.Prepare(waterOnly, camera, 640, 360);
+        Assert.Empty(submission.Marks.ToArray());
+    }
     private static GroundMark Crater(float x, float z, float radius = 5, float strength = .9f) =>
         new(GroundMarkKind.Crater, new(x, 0, z), Vector3.UnitY, radius, strength);
 

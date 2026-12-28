@@ -278,7 +278,7 @@ public static class RtsCursorResolver
     public static bool CanMoveSelection(PresentationSnapshot? snapshot, SelectionSet selection, PlayerId player)
     {
         if (snapshot is null || !snapshot.SessionId.IsSpecified || snapshot.PlayerExperience?.IsMatchComplete == true) return false;
-        foreach (ref readonly var instance in snapshot.Instances)
+        foreach (ref readonly InstanceCore instance in snapshot.Instances.Cores)
             if (selection.Contains(instance.Entity) && instance.Selectable.Owner == player && instance.Selectable.CanMove &&
                 (instance.Visibility & RenderVisibilityMask.World) != 0 && !instance.UnitFeature.IsWreck) return true;
         return false;

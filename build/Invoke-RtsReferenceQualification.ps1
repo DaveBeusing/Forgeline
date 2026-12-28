@@ -104,13 +104,23 @@ if ($Battle) {
     }
     & "$PSScriptRoot/Export-VisualReferenceContactSheet.ps1" -EvidenceRoot $referenceRoot
     if ($Theatre) {
-        $size = @($battleRun.Displays)[0].Split('x'); $livePath = Join-Path $referenceRoot 'live.json'
-        Invoke-ReferenceClient '--battle-theatre-live-request' (Join-Path $referenceRoot 'live.request.json') @{
-            outputPath = $livePath; commit = (& git -C $repositoryRoot rev-parse HEAD).Trim()
-            runtimeRoot = $(if ($RuntimeAssetRoot) { [IO.Path]::GetFullPath($RuntimeAssetRoot) } else { Join-Path $repositoryRoot 'assets/runtime' })
-            software = [bool]$Software; width = [int]$size[0]; height = [int]$size[1]; quality = @($battleRun.Profiles)[0]; seconds = $LiveSeconds }
-        if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $livePath)) { throw 'The live battle failed; inspect the client output.' }
-        Write-Output "Live battle: $livePath"
+        $size = @($battleRun.Displays)[0].Split('x')
+        # The last two run ticks and pictures side by side, with and without helpers for the render thread. Their ticks show
+        # what the helpers cost the simulation.
+        foreach ($live in @(
+            @{ Name = 'live'; Beside = $false; Helpers = $null }
+            @{ Name = 'live-beside-alone'; Beside = $true; Helpers = 0 }
+            @{ Name = 'live-beside-helped'; Beside = $true; Helpers = $null }
+        )) {
+            $livePath = Join-Path $referenceRoot "$($live.Name).json"
+            Invoke-ReferenceClient '--battle-theatre-live-request' (Join-Path $referenceRoot "$($live.Name).request.json") @{
+                ticksBesidePictures = $live.Beside; frameHelpers = $live.Helpers
+                outputPath = $livePath; commit = (& git -C $repositoryRoot rev-parse HEAD).Trim()
+                runtimeRoot = $(if ($RuntimeAssetRoot) { [IO.Path]::GetFullPath($RuntimeAssetRoot) } else { Join-Path $repositoryRoot 'assets/runtime' })
+                software = [bool]$Software; width = [int]$size[0]; height = [int]$size[1]; quality = @($battleRun.Profiles)[0]; seconds = $LiveSeconds }
+            if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $livePath)) { throw 'The live battle failed; inspect the client output.' }
+            Write-Output "Live battle: $livePath"
+        }
     }
     return
 }

@@ -56,7 +56,7 @@ internal struct FrameObservation
     internal string State;
     internal ulong SimulationTick;
     internal FramePhaseTimes Phases;
-    internal double ExtractionMilliseconds, PublicationMilliseconds;
+    internal double ExtractionMilliseconds, PreparationMilliseconds, PublicationMilliseconds;
     internal FrameEvents Events;
     internal int VisibleObjects;
     internal ulong SubmittedFence;
@@ -72,6 +72,9 @@ internal struct FrameHistoryEntry
     internal double PipelineMilliseconds;
     internal int Gen0, Gen1, Gen2;
     internal double GarbagePauseMilliseconds;
+    /// <summary>Methods that the runtime translated on this thread during the frame. Precompiled code hardly has any.</summary>
+    internal long MethodsCompiled;
+    internal double CompilationMilliseconds;
     internal GraphicsPassTimings Graphics;
 }
 
@@ -86,7 +89,8 @@ internal sealed class FrameHistory
     private long _lastEnd;
     private GraphicsWorkTotals _lastWork;
     private int _gen0, _gen1, _gen2;
-    private TimeSpan _pause;
+    private TimeSpan _pause, _compilation;
+    private long _methods;
 
     internal ulong Added { get; private set; }
     internal int Count => (int)Math.Min(Added, Capacity);
@@ -96,15 +100,16 @@ internal sealed class FrameHistory
     {
         _lastEnd = now;
         _lastWork = work;
-        ReadGarbageCollection();
+        ReadRuntime();
     }
 
     internal ref readonly FrameHistoryEntry Add(in FrameObservation observation)
     {
         ref FrameHistoryEntry entry = ref _entries[Added % Capacity];
         int gen0 = _gen0, gen1 = _gen1, gen2 = _gen2;
-        TimeSpan pause = _pause;
-        ReadGarbageCollection();
+        TimeSpan pause = _pause, compilation = _compilation;
+        long methods = _methods;
+        ReadRuntime();
         entry = new FrameHistoryEntry
         {
             Number = Added,
@@ -117,7 +122,8 @@ internal sealed class FrameHistory
             TexturesUploaded = observation.Work.TexturesUploaded - _lastWork.TexturesUploaded,
             ShadersCompiled = observation.Work.ShadersCompiled - _lastWork.ShadersCompiled,
             Gen0 = _gen0 - gen0, Gen1 = _gen1 - gen1, Gen2 = _gen2 - gen2,
-            GarbagePauseMilliseconds = (_pause - pause).TotalMilliseconds
+            GarbagePauseMilliseconds = (_pause - pause).TotalMilliseconds,
+            MethodsCompiled = _methods - methods, CompilationMilliseconds = (_compilation - compilation).TotalMilliseconds
         };
         entry.Observation.Phases[FramePhase.Outside] = Math.Max(0, entry.IntervalMilliseconds - observation.Phases.Sum());
         _lastEnd = observation.EndTick;
@@ -168,9 +174,11 @@ internal sealed class FrameHistory
         return copy;
     }
 
-    private void ReadGarbageCollection()
+    private void ReadRuntime()
     {
         _gen0 = GC.CollectionCount(0); _gen1 = GC.CollectionCount(1); _gen2 = GC.CollectionCount(2);
         _pause = GC.GetTotalPauseDuration();
+        _methods = System.Runtime.JitInfo.GetCompiledMethodCount(currentThread: true);
+        _compilation = System.Runtime.JitInfo.GetCompilationTime(currentThread: true);
     }
 }

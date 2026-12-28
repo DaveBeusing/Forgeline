@@ -161,6 +161,7 @@ internal sealed partial class D3D12GraphicsDevice
         batch.Allocator.Reset();
         batch.Commands.Reset(batch.Allocator);
         batch.Used = 0;
+        batch.HasTextures = false;
         // The copy may have finished only after the last look, so its resources are still marked as written.
         ReleaseDestinations(batch, 0);
         batch.ProvenanceGeneration = _boundInputTracker?.NewBatch() ?? 0;
@@ -302,6 +303,7 @@ internal sealed partial class D3D12GraphicsDevice
         internal readonly List<GraphicsResourceRetirement.Resource> Destinations = new(UploadArenaLimits.MaximumTransfersPerBatch);
         internal ulong Capacity, Used, Fence;
         internal int ProvenanceSlot;
+        internal bool HasTextures;
         internal ulong ProvenanceGeneration;
         internal UploadBatch(ID3D12Device device, ulong capacity)
         {

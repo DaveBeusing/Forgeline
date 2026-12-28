@@ -525,6 +525,8 @@ The views follow the ground that the camera sees, from the bottom of the picture
 
 Terrain uses at most 128 draws per view, and objects use the rest. VFX and hidden entities do not cast. Objects and terrain that an earlier view shows completely are left out of later views, and so are objects smaller than 1.5 texels. If a limit is reached, the largest objects on screen are drawn first. The reasons are in [the decision record](adr/ShadowViewsAlongTheVisibleGround.md).
 
+In Medium and High the views behind the first [keep what does not move](adr/KeptShadows.md) in a second map of the same size. A frame copies it and only draws what moves. While shadows are kept, a view may use four times as many casters. Captures draw everything anew.
+
 The graphics device owns one R32 typeless target with a D32 depth view, an R32 shader-resource view and one SRV. All frames share it, like the scene target. Configure/disable, suspension, resize and fatal device-loss ownership follow the established frame contract. Its resolution does not depend on the window, but it lies in the same heap as the other targets and is created again with them. Buffered per-draw constants keep terrain within the root-signature budget; the fixed arena adds 3 MiB at three buffers, independently from depth texel payload. Neither figure is total driver VRAM.
 
 Low weights four depth comparisons bilinearly, and Medium and High weight 16 with a soft tent; receiver-plane correction and bounded bias address sloped receivers. Shadows attenuate direct light only. Local contact occlusion uses actual depth-blocker separation, fades to zero within 1.5 metres and affects ambient by at most 15% (12% default). It is separate from material AO and is off while [ambient occlusion](#ambient-occlusion) is on. Hemisphere ambient, emissive, exposure and output transfer remain intact. See [Directional Shadow Depth and Contact Occlusion](adr/DirectionalShadowDepthAndContactOcclusion.md).
@@ -682,7 +684,7 @@ Graphics exposes an explicit bounded particle submission within World, after opa
 
 The renderer can take a sheet of 256 pictures in three textures. A particle whose kind is a `ParticlePicture` plays a range of its frames; without a sheet, such particles stay invisible. The textures and the shading are described in [Layered explosions](BattlefieldEffectCatalog.md#the-picture-sheet).
 
-Particle pipelines require alpha blending, reserve t15 for scene depth, forbid depth writes and fit a 33-DWORD root signature (32 vertex constants plus one depth table). Their submission unbinds the DSV, transitions DepthWrite→PixelShaderResource and restores the world depth state before output/overlay. Linear blending is supported only by this explicit depth-aware contract; unrelated opaque pipeline rules remain. FP16 blend alpha does not preserve the negative clear/debug sentinel.
+Particle pipelines require alpha blending, reserve t15 for scene depth and forbid depth writes. The procedural baseline needs 33 root DWORDs (32 vertex constants plus one depth table); the current three-texture sheet pipeline needs 36, including its three texture tables. Their submission unbinds the DSV, transitions DepthWrite→PixelShaderResource and restores the world depth state before output/overlay. Linear blending is supported only by this explicit depth-aware contract; unrelated opaque pipeline rules remain. FP16 blend alpha does not preserve the negative clear/debug sentinel.
 
 Two particle timestamps per synchronized frame measure the combined analytic update/render workload and publish only after the associated fence completes. Resize resets samples, and disposal/device-removal follows existing native lifetime rules. Presentation owns admission, visual policy and copied event identity; Graphics owns resources, barriers, recording order and retirement. See [Bounded analytic GPU particles](adr/BoundedAnalyticGpuParticles.md), [Combat and logistics VFX](CombatAndLogisticsVfx.md) and [qualification](GpuParticleQualification.md).
 
@@ -718,8 +720,9 @@ static. No new GPU resources or per-entity render controllers are allocated.
 
 Smoke, dust, sparks, blast, fire and heavy muzzle visuals share the existing
 64-byte analytic particle stream and depth-fade path. Type-specific velocity,
-growth, heat decay and admission diagnostics add no render targets, textures,
-UAV simulation or scheduler. See [effect contracts and qualification](BattlefieldEffectCatalog.md).
+growth, heat decay and admission diagnostics retain the procedural baseline without
+additional render targets, UAV simulation or a scheduler. The explosion playback
+path additionally owns its three compiled sheet textures. See [effect contracts and qualification](BattlefieldEffectCatalog.md).
 
 ## World environment integration
 

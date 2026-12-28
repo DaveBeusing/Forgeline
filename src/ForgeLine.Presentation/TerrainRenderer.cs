@@ -22,11 +22,8 @@ public enum TerrainDebugVisualizationMode : byte
 
 public sealed partial class TerrainRenderer : IDisposable
 {
-    private const int TerrainBaseRootConstantCount = 36;
-    private const int TerrainRootConstantCount =
-        TerrainBaseRootConstantCount +
-        SceneLightingSettings.ShaderConstantCount + 1;
-    private const int TerrainTextureCount = 13;
+    // The control texture and three textures for each layer.
+    private const int TextureSamplesPerPixel = 13;
     private const int LayerCount = TerrainChunkSplatData.LayerCount;
 
     private readonly IGraphicsPipeline _pipeline;
@@ -55,7 +52,7 @@ public sealed partial class TerrainRenderer : IDisposable
     private Vector3 _lastTarget, _prefetchTarget;
     private bool _hasTarget, _prefetchExhausted;
     private long _evictionVisits, _preparationSteps, _lastShadowTriangles;
-    private int _lastTextureBindings, _lastMaterialBindings, _reducedMainChunks, _reducedShadowChunks;
+    private int _lastTextureBindings, _reducedMainChunks, _reducedShadowChunks;
     private readonly int[] _mainLods, _shadowLods;
     private RtsCamera? _lodCamera;
     private readonly Func<int, CancellationToken, PreparedTerrainChunk> _buildCpu;
@@ -71,6 +68,7 @@ public sealed partial class TerrainRenderer : IDisposable
     private readonly TerrainPreparedCache _prepared;
     private readonly TerrainPreparationWorker _worker = new();
     private readonly Dictionary<uint, TerrainPalette> _palettes = [];
+    private readonly Dictionary<TerrainMaterialSlot, RuntimeMaterialResources> _fallbackMaterials = [];
     private IGraphicsBuffer? _sharedIndices;
     private long _meshBuilds, _splatBuilds, _geometryUploadBytes, _controlUploadBytes;
     private long _geometryEvictionBytes, _controlEvictionBytes;
@@ -215,10 +213,11 @@ public sealed partial class TerrainRenderer : IDisposable
 
             _sharedIndices?.Dispose();
             _prepared.Clear(); _worker.Dispose(); _palettes.Clear();
+            DisposeLandscape();
+            ReleaseFallbackMaterials();
             _fallbackOrm?.Dispose();
             _fallbackNormal?.Dispose();
             _fallbackBaseColor?.Dispose();
-            DisposeLandscape();
             _runtimeAssets?.Dispose();
             _pipeline?.Dispose();
             _shadowPipeline?.Dispose();
@@ -227,15 +226,15 @@ public sealed partial class TerrainRenderer : IDisposable
 
         LastDiagnostics =
             new TerrainRenderDiagnostics(
-                _chunks.Count,
+                _chunks.Count + _landscape.Count,
                 0,
-                _chunks.Count,
+                _chunks.Count + _landscape.Count,
                 0,
                 0,
-                checked(_resources.Count + 1),
-                _resources.Count,
-                TerrainTextureCount,
-                TerrainTextureCount,
+                checked(_resources.Count + _landscape.Count + 1),
+                _resources.Count + _landscape.Count,
+                0,
+                TextureSamplesPerPixel,
                 0.0);
     }
 
@@ -285,12 +284,12 @@ public sealed partial class TerrainRenderer : IDisposable
     private long VertexBytesPerChunk => checked((long)_meshSettings.VertexSamplesPerSide * _meshSettings.VertexSamplesPerSide * TerrainRenderVertex.SizeInBytes);
     private const long ControlBytesPerChunk = PreparedTerrainChunk.ControlPayloadBytes;
     private int ResidentLimit => (int)Math.Min(_residency.MaximumResidentChunks,
-        Math.Min((_preparation.MaximumGeometryBytes - _source.Patterns.Bytes) / VertexBytesPerChunk,
-            _preparation.MaximumControlBytes / ControlBytesPerChunk));
+        Math.Min((_preparation.MaximumGeometryBytes - _source.Patterns.Bytes - _landscapeGeometryBytes) / VertexBytesPerChunk,
+            (_preparation.MaximumControlBytes - _landscapeControlBytes) / ControlBytesPerChunk));
     private void EnsureRequiredBudgets(int count)
     {
-        if (checked(_source.Patterns.Bytes + VertexBytesPerChunk * count) > _preparation.MaximumGeometryBytes ||
-            checked(ControlBytesPerChunk * count) > _preparation.MaximumControlBytes)
+        if (checked(_source.Patterns.Bytes + _landscapeGeometryBytes + VertexBytesPerChunk * count) > _preparation.MaximumGeometryBytes ||
+            checked(_landscapeControlBytes + ControlBytesPerChunk * count) > _preparation.MaximumControlBytes)
             throw new InvalidOperationException("Required terrain exceeds its geometry or control-texture byte budget; coverage cannot be dropped.");
     }
     private TerrainPalette AcquirePalette(IReadOnlyList<TerrainMaterialSlot> slots)
@@ -332,7 +331,7 @@ public sealed partial class TerrainRenderer : IDisposable
         UploadMilliseconds = _uploadMilliseconds, MaterialMilliseconds = _materialMilliseconds,
         PrepareMilliseconds = _residencyMilliseconds, OptionalCpuMilliseconds = _worker.CpuMilliseconds,
         EvictionCandidateVisits = _evictionVisits, PreparationSteps = _preparationSteps,
-        IsPrepared = IsPrepared, TextureBindings = _lastTextureBindings, MaterialBindings = _lastMaterialBindings,
+        IsPrepared = IsPrepared, TextureBindings = _lastTextureBindings,
         ShadowTriangles = _lastShadowTriangles, ReducedMainChunks = _reducedMainChunks, ReducedShadowChunks = _reducedShadowChunks
     };
 
@@ -353,6 +352,7 @@ public sealed partial class TerrainRenderer : IDisposable
         if (maximumNewChunks is < 1 or > 4) throw new ArgumentOutOfRangeException(nameof(maximumNewChunks));
         if (_graphics.IsRecording) throw new InvalidOperationException("Prepare terrain residency before frame recording.");
         AssetPreparationScope.ThrowIfStopped();
+        PrepareLandscapeHaze();
         CameraMatrices matrices = camera.GetMatrices(width, height);
         if (shadow is { } frame) frame.Validate();
         if (!_residency.Enabled) return true;
@@ -515,8 +515,7 @@ public sealed partial class TerrainRenderer : IDisposable
             throw new InvalidOperationException("Terrain camera or viewport changed without preparing residency.");
 
         if (!ReferenceEquals(_lodCamera, camera)) { Array.Clear(_mainLods); _lodCamera = camera; }
-        int textureBindings = 0, materialBindings = 0; _reducedMainChunks = 0;
-        TerrainLayerResource[]? boundLayers = null;
+        _reducedMainChunks = 0;
         int visibleChunks = 0;
         int drawCalls = 0;
         long submittedTriangles = 0;
@@ -526,20 +525,23 @@ public sealed partial class TerrainRenderer : IDisposable
 
         Span<float> constants =
             stackalloc float[
-                TerrainRootConstantCount];
+                TerrainMaterialPipeline.RootConstantCount];
         WriteMatrix(
             matrices.ViewProjection,
             constants);
         _lighting.WriteShaderConstants(
             constants[
-                TerrainBaseRootConstantCount..]);
+                20..]);
 
         int muting = (int)MathF.Round(RtsOverviewDetail.SymbolStrength(camera) * 255);
         constants[16] = BitConverter.Int32BitsToSingle((muting << 8) | ((int)DebugVisualizationMode << 1) | (DebugChunksEnabled ? 1 : 0));
-        constants[17] = camera.Position.X; constants[19] = camera.Position.Y; constants[50] = camera.Position.Z;
+        constants[17] = camera.Position.X; constants[18] = camera.Position.Y; constants[19] = camera.Position.Z;
+        context.SetVertexConstants(constants);
         context.SetIndexBuffer(_sharedIndices!, GraphicsIndexFormat.ThirtyTwoBit);
-        foreach (TerrainChunkRenderResource resource in _resources)
+        if (_resources.Count + _landscape.Count > 0) context.SetVertexBuffer(WriteChunkRecords(context.FrameIndex), TerrainChunkRecord.SizeInBytes, inputSlot: 1);
+        for (int order = 0; order < _resources.Count; order++)
         {
+            TerrainChunkRenderResource resource = _resources[order];
             if (!frustum.Intersects(
                     resource.Bounds))
             {
@@ -553,15 +555,8 @@ public sealed partial class TerrainRenderer : IDisposable
             _mainLods[resource.ChunkIndex] = level; if (level > 0) _reducedMainChunks++;
             TerrainIndexRange range = _source.Patterns.Ranges[level];
             submittedTriangles += range.IndexCount / 3;
-            bool materialChanged = !ReferenceEquals(boundLayers, resource.Layers);
-            if (materialChanged)
-            {
-                WriteLayerConstants(resource.Layers, constants); context.SetVertexConstants(constants);
-                boundLayers = resource.Layers; materialBindings++;
-            }
             context.SetVertexBuffer(resource.VertexBuffer, TerrainRenderVertex.SizeInBytes);
-            textureBindings += BindTerrainTextures(context, resource, materialChanged);
-            context.DrawIndexed(range.IndexCount, range.FirstIndex);
+            context.DrawIndexedInstanced(range.IndexCount, 1, range.FirstIndex, startInstance: order);
             drawCalls++;
         }
 
@@ -573,23 +568,22 @@ public sealed partial class TerrainRenderer : IDisposable
                     startedAt)
                 .TotalMilliseconds;
 
-        _lastTextureBindings = textureBindings; _lastMaterialBindings = materialBindings;
+        _lastTextureBindings = 1;
         LastDiagnostics =
             new TerrainRenderDiagnostics(
-                _chunks.Count,
-                visibleChunks,
-                _chunks.Count -
-                visibleChunks,
+                _chunks.Count + _landscape.Count,
+                visibleChunks + landscape.Draws,
+                _chunks.Count + _landscape.Count - visibleChunks - landscape.Draws,
                 submittedTriangles,
                 drawCalls,
-                checked(_resources.Count + 1),
-                _resources.Count,
-                TerrainTextureCount,
-                TerrainTextureCount,
+                checked(_resources.Count + _landscape.Count + 1),
+                _resources.Count + _landscape.Count,
+                0,
+                TextureSamplesPerPixel,
                 submissionMilliseconds)
             {
                 SurfaceDetailEnabled = _surfaceDetail.Enabled,
-                RootSignatureDwords = _shadowPipeline is null ? TerrainRootConstantCount + TerrainTextureCount : 18,
+                RootSignatureDwords = _shadowPipeline is null ? TerrainMaterialPipeline.RootConstantCount + 3 : 8,
                 ResidentChunks = _resources.Count,
                 RequiredChunks = _residency.Enabled ? _requiredCount : _resources.Count,
                 ResidentGeometryBytes = GeometryBytes(),
@@ -614,17 +608,18 @@ public sealed partial class TerrainRenderer : IDisposable
         _resources.Clear(); Array.Clear(_resident); _oldest = _newest = null; _lodCamera = null; _preparedView = null; _preparedShadow = null;
         _worker.Dispose(); _prepared.Clear(); _palettes.Clear(); _source.Patterns.ReleaseCpuIndices();
         _sharedIndices?.Dispose(); _sharedIndices = null;
+        DisposeLandscape();
+        ReleaseChunkRecords(); ReleaseFallbackMaterials();
         _fallbackOrm?.Dispose();
         _fallbackNormal?.Dispose();
         _fallbackBaseColor?.Dispose();
-        DisposeLandscape();
         _runtimeAssets?.Dispose();
         _pipeline.Dispose();
         _shadowPipeline?.Dispose();
         _disposed = true;
     }
 
-    public int RenderShadow(IGraphicsCommandContext context, GraphicsDirectionalShadowFrame frame, int maximumDraws)
+    public int RenderShadow(IGraphicsCommandContext context, GraphicsDirectionalShadowFrame frame, int maximumDraws, bool kept = false)
     {
         ThrowIfDisposed();
         ArgumentNullException.ThrowIfNull(context);
@@ -638,6 +633,7 @@ public sealed partial class TerrainRenderer : IDisposable
         context.SetVertexConstants(constants);
         ViewFrustum frustum = ViewFrustum.FromViewProjection(frame.ViewProjection);
         int draws = 0, retained = frame.Cascade * _chunks.Count; long triangles = 0;
+        if (kept) KeptChunksOf(frame.Cascade).Clear();
         if (frame.Cascade == 0) { _lastShadowTriangles = 0; _reducedShadowChunks = 0; }
         context.SetIndexBuffer(_sharedIndices!, GraphicsIndexFormat.ThirtyTwoBit);
         TerrainLodProjection lightProjection = TerrainLodProjection.Shadow(frame.ViewProjection, _graphics.DirectionalShadows.Resolution);
@@ -645,7 +641,8 @@ public sealed partial class TerrainRenderer : IDisposable
         {
             if (draws >= maximumDraws) break;
             if (_residency.Enabled && !_required[resource.ChunkIndex]) continue; // Its shadow falls outside the picture.
-            if (!frustum.Intersects(resource.Bounds) || ShownEarlier(resource.Bounds, frame.Cascade)) continue;
+            if (!frustum.Intersects(resource.Bounds) || !kept && ShownEarlier(resource.Bounds, frame.Cascade)) continue;
+            if (kept) _keptShadowChunks[retained + resource.ChunkIndex] = true;
             int level = TerrainLodSelector.Select(resource.HeightErrors, resource.NormalErrors, resource.TintErrors,
                 lightProjection, _preparation, _shadowLods[retained + resource.ChunkIndex], resource.ProtectedSurface);
             _shadowLods[retained + resource.ChunkIndex] = level; if (level > 0) _reducedShadowChunks++;
@@ -656,6 +653,25 @@ public sealed partial class TerrainRenderer : IDisposable
         }
         _lastShadowTriangles += triangles;
         return draws;
+    }
+
+    // The chunks that the kept part of every shadow view shows.
+    private bool[] _keptShadowChunks = [];
+
+    private Span<bool> KeptChunksOf(int cascade)
+    {
+        if (_keptShadowChunks.Length == 0) _keptShadowChunks = new bool[GraphicsShadowCascades.MaximumCount * _chunks.Count];
+        return _keptShadowChunks.AsSpan(cascade * _chunks.Count, _chunks.Count);
+    }
+
+    /// <summary>True if the kept shadow shows all chunks that this frame needs. Only chunks near the picture are loaded.</summary>
+    internal bool KeepsShadow(in GraphicsDirectionalShadowFrame frame)
+    {
+        ReadOnlySpan<bool> kept = KeptChunksOf(frame.Cascade);
+        ViewFrustum frustum = ViewFrustum.FromViewProjection(frame.ViewProjection);
+        foreach (TerrainChunkRenderResource resource in _resources)
+            if (!kept[resource.ChunkIndex] && (!_residency.Enabled || _required[resource.ChunkIndex]) && frustum.Intersects(resource.Bounds)) return false;
+        return true;
     }
 
     private bool ShownEarlier(in AxisAlignedBounds bounds, int cascade)
@@ -686,7 +702,7 @@ public sealed partial class TerrainRenderer : IDisposable
             RuntimeMaterialResources material =
                 _runtimeAssets is null
                     ? CreateFallbackMaterial(
-                        definition)
+                        slot, definition)
                     : _runtimeAssets.ResolveMaterial(
                         definition.AssetId);
             float tileMeters =
@@ -710,54 +726,20 @@ public sealed partial class TerrainRenderer : IDisposable
         return layers;
     }
 
-    private RuntimeMaterialResources CreateFallbackMaterial(
-        in TerrainMaterialDefinition definition) =>
-        new(
-            AssetId.Parse(
-                definition.AssetId),
-            _fallbackBaseColor!,
-            _fallbackNormal!,
-            _fallbackOrm!,
-            _fallbackBaseColor!,
-            new Vector4(
-                definition.BaseColor,
-                1.0f),
-            definition.Roughness,
-            definition.Metallic,
-            0.0f,
-            Vector2.One,
-            false);
-
-    private static int BindTerrainTextures(
-        IGraphicsCommandContext context,
-        TerrainChunkRenderResource resource, bool bindMaterial)
+    private RuntimeMaterialResources CreateFallbackMaterial(TerrainMaterialSlot slot, in TerrainMaterialDefinition definition)
     {
-        context.SetPixelTexture(
-            0,
-            resource.ControlTexture);
-        if (!bindMaterial) return 1;
-        for (int layer = 0;
-             layer < LayerCount;
-             layer++)
-        {
-            RuntimeMaterialResources material =
-                resource.Layers[layer]
-                    .Material;
+        if (_fallbackMaterials.TryGetValue(slot, out RuntimeMaterialResources known)) return known;
+        RuntimeMaterialResources material = new RuntimeMaterialResources(AssetId.Parse(definition.AssetId),
+            _fallbackBaseColor!, _fallbackNormal!, _fallbackOrm!, _fallbackBaseColor!, new Vector4(definition.BaseColor, 1),
+            definition.Roughness, definition.Metallic, 0, Vector2.One, false).Publish(_graphics);
+        _fallbackMaterials.Add(slot, material);
+        return material;
+    }
 
-            context.SetPixelTexture(
-                1 +
-                layer,
-                material.BaseColorTexture);
-            context.SetPixelTexture(
-                5 +
-                layer,
-                material.NormalTexture);
-            context.SetPixelTexture(
-                9 +
-                layer,
-                material.OrmTexture);
-        }
-        return TerrainTextureCount;
+    private void ReleaseFallbackMaterials()
+    {
+        foreach (RuntimeMaterialResources material in _fallbackMaterials.Values) material.Entry!.Dispose();
+        _fallbackMaterials.Clear();
     }
 
     internal static float CalculateMacroVariation(
@@ -789,55 +771,6 @@ public sealed partial class TerrainRenderer : IDisposable
             1.08f);
     }
 
-    private static void WriteLayerConstants(
-        IReadOnlyList<TerrainLayerResource> layers,
-        Span<float> constants)
-    {
-        if (layers.Count !=
-            LayerCount)
-        {
-            throw new InvalidOperationException(
-                $"Terrain rendering requires {LayerCount} active material layers.");
-        }
-
-        for (int layer = 0;
-             layer < LayerCount;
-             layer++)
-        {
-            TerrainLayerResource resource =
-                layers[layer];
-            RuntimeMaterialResources material =
-                resource.Material;
-            int uvOffset =
-                20 +
-                layer *
-                2;
-            constants[uvOffset] =
-                resource.WorldUvScale.X;
-            constants[uvOffset + 1] =
-                resource.WorldUvScale.Y;
-
-            constants[28 + layer] =
-                BitConverter.UInt32BitsToSingle(
-                    PackRgb10(
-                        material.BaseColorFactor));
-            constants[32 + layer] =
-                BitConverter.UInt32BitsToSingle(
-                    PackRg16(
-                        material.RoughnessFactor,
-                        material.MetallicFactor));
-        }
-
-        uint packedPalette =
-            (uint)layers[0].Slot |
-            ((uint)layers[1].Slot << 8) |
-            ((uint)layers[2].Slot << 16) |
-            ((uint)layers[3].Slot << 24);
-        constants[18] =
-            BitConverter.UInt32BitsToSingle(
-                packedPalette);
-    }
-
     private static uint PackRgb10(
         in Vector4 color)
     {
@@ -857,23 +790,6 @@ public sealed partial class TerrainRenderer : IDisposable
         return red |
             (green << 10) |
             (blue << 20);
-    }
-
-    private static uint PackRg16(
-        float first,
-        float second)
-    {
-        uint x =
-            PackUnorm(
-                first,
-                65_535);
-        uint y =
-            PackUnorm(
-                second,
-                65_535);
-
-        return x |
-            (y << 16);
     }
 
     private static uint PackUnorm(
@@ -956,6 +872,7 @@ public sealed partial class TerrainRenderer : IDisposable
     {
         long bytes = _sharedIndices is null ? 0 : (long)_sharedIndices.Description.SizeInBytes;
         foreach (var resource in _resources) bytes += checked((long)resource.VertexBuffer.Description.SizeInBytes);
+        foreach (var resource in _landscape) bytes += checked((long)resource.VertexBuffer.Description.SizeInBytes);
         return bytes;
     }
 
@@ -963,6 +880,7 @@ public sealed partial class TerrainRenderer : IDisposable
     {
         long bytes = 0;
         foreach (var resource in _resources) bytes += resource.ControlBytes;
+        foreach (var resource in _landscape) bytes += resource.ControlBytes;
         return bytes;
     }
 
@@ -1006,6 +924,8 @@ public sealed partial class TerrainRenderer : IDisposable
                 layers ??
                 throw new ArgumentNullException(
                     nameof(layers));
+            Record =
+                DescribeChunk(controlTexture, layers);
             IndexCount =
                 indexCount;
             TriangleCount =
@@ -1033,6 +953,8 @@ public sealed partial class TerrainRenderer : IDisposable
         internal IGraphicsTexture ControlTexture { get; }
 
         internal TerrainLayerResource[] Layers { get; }
+
+        internal TerrainChunkRecord Record { get; }
 
         internal int IndexCount { get; }
 

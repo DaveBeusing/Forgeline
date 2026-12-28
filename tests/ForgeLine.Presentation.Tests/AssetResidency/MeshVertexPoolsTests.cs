@@ -1,10 +1,70 @@
 using ForgeLine.Assets;
+using ForgeLine.Graphics;
+using ForgeLine.Presentation.Tests.RenderSubmission;
+using System.Runtime.InteropServices;
 using Xunit;
 
 namespace ForgeLine.Presentation.Tests.AssetResidency;
 
 public sealed class MeshVertexPoolsTests
 {
+    [Fact]
+    public void SharedMeshesKeepTheirOwnBoundsAndALaterIndexFailureDoesNotReleaseThePool()
+    {
+        using var fixture = new ResidencyFixture();
+        RuntimeMeshData first = Mesh([.. Enumerable.Range(0, 100)]), second = Mesh([.. Enumerable.Range(2, 100)]);
+        fixture.Add("mesh.residency.tower", RuntimeAssetType.Mesh, first.ToPayload(), ["material.residency.main"]);
+        fixture.Add("mesh.residency.tower_damaged", RuntimeAssetType.Mesh, second.ToPayload(), ["material.residency.main"]);
+        fixture.Add("material.residency.foliage", RuntimeAssetType.Material,
+            """{"baseColorTexture":"texture.residency.color","foliage":true}"""u8.ToArray(), ["texture.residency.color"]);
+        using var graphics = new CaptureDevice();
+        using var store = new ResidentAssetStore(graphics, fixture.Catalog()); // CPU preparation completes and freezes before any upload.
+        Assert.True(store.TryGetMesh("mesh.residency.tower", out var a));
+        graphics.Inner.FailBufferCreation = graphics.Inner.Buffers.Count + 1;
+        Assert.Throws<InvalidOperationException>(() => store.TryGetMesh("mesh.residency.tower_damaged", out _));
+        Assert.Equal(0, ((SubmissionGraphics.FakeGraphicsBuffer)a.VertexBuffer).DisposeCount);
+        graphics.Inner.FailBufferCreation = 0;
+        Assert.True(store.TryGetMesh("mesh.residency.tower_damaged", out var b));
+        Assert.Same(a.VertexBuffer, b.VertexBuffer);
+        Assert.Equal(0, a.Lowest.X); Assert.Equal(99.5f, a.Highest.X);
+        Assert.Equal(2, b.Lowest.X); Assert.Equal(101.5f, b.Highest.X);
+        Check(first, a); Check(second, b);
+        var material = store.ResolveMaterial("material.residency.foliage");
+        Assert.True(material.Foliage); Assert.True(material.TableIndex > 0);
+        Assert.True(graphics.Inner.Materials.Live > 0);
+        store.Dispose();
+        Assert.All(graphics.Inner.Buffers, buffer => Assert.Equal(1, buffer.DisposeCount));
+        Assert.Equal(0, graphics.Inner.Materials.Live);
+
+        static void Check(RuntimeMeshData source, RuntimeMeshBuffers mesh)
+        {
+            var vertices = MemoryMarshal.Cast<byte, RuntimeMeshVertex>(((SubmissionGraphics.FakeGraphicsBuffer)mesh.VertexBuffer).LastUpload);
+            var indices = MemoryMarshal.Cast<byte, uint>(((SubmissionGraphics.FakeGraphicsBuffer)mesh.IndexBuffer).LastUpload);
+            Assert.Equal(source.Indices.Count, indices.Length);
+            for (int corner = 0; corner < indices.Length; corner++)
+                Assert.Equal(source.Vertices[(int)source.Indices[corner]], vertices[(int)indices[corner]]);
+        }
+    }
+
+    [Fact]
+    public void PublishedPoolsRejectFurtherVerticesUntilReleased()
+    {
+        var pools = new MeshVertexPools(); pools.Add(AssetId.Parse("mesh.test.first"), Mesh(1)); pools.Freeze();
+        Assert.Throws<InvalidOperationException>(() => pools.Add(AssetId.Parse("mesh.test.late"), Mesh(2)));
+        pools.Clear(); pools.Add(AssetId.Parse("mesh.test.next"), Mesh(2)); Assert.Equal(1, pools.Count);
+    }
+
+    private sealed class CaptureDevice : IGraphicsDevice
+    {
+        internal SubmissionGraphics.FakeGraphicsDevice Inner { get; } = new() { CaptureUploads = true };
+        public GraphicsDiagnostics Diagnostics => new(new("test",0,true,"test",false), default);
+        public IGraphicsPipeline CreateGraphicsPipeline(GraphicsPipelineDescription description) => Inner.CreateGraphicsPipeline(description);
+        public IGraphicsBuffer CreateBuffer(GraphicsBufferDescription description) => Inner.CreateBuffer(description);
+        public IGraphicsTexture CreateTexture(GraphicsTextureData data) => Inner.CreateTexture(data);
+        public IGraphicsMaterial CreateMaterial(GraphicsMaterialDescription description) => Inner.CreateMaterial(description);
+        public void RenderFrame(GraphicsColor clear, Action<IGraphicsCommandContext>? record = null) => Inner.RenderFrame(clear, record);
+        public void Resize(int width,int height) { } public void WaitForIdle() { } public void Dispose() => Inner.Dispose();
+    }
     private const RuntimeMeshAttributes Attributes = RuntimeMeshAttributes.Normal | RuntimeMeshAttributes.Uv0;
 
     // One separate triangle per value.

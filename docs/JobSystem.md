@@ -25,6 +25,8 @@
 
 The implementation is deliberately narrower than a general task runtime. It exists to split large, predictable workloads such as movement, sensors, logistics, navigation preparation, production updates, and combat calculations into bounded jobs without creating operating-system threads per task.
 
+Short work inside a frame uses a `WorkerTeam` instead. Its threads belong to one caller, which works too and returns when every block is done. A running tick cannot occupy them. See [frames prepared by several threads](adr/FramesPreparedBySeveralThreads.md).
+
 ## Worker Lifecycle
 
 A `JobScheduler` creates a fixed worker pool when constructed.

@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using ForgeLine.Core;
@@ -9,7 +10,10 @@ public sealed class EntityRegistry
 {
     private readonly EntityAllocator _entities;
     private readonly Dictionary<Type, IComponentStore> _componentStores = new();
+    // The same stores by component number. Every component access goes through here, so it must not hash a type.
+    private IComponentStore?[] _storesByNumber = [];
     private ulong _structuralVersion;
+    private EntityRegistry? _origin;
 
     public EntityRegistry(int initialEntityCapacity = 256)
     {
@@ -28,6 +32,9 @@ public sealed class EntityRegistry
             Capacity,
             ComponentTypeCount,
             GetTotalComponentCount());
+
+    /// <summary>The registry this one was last copied from, otherwise this registry. Copies of one registry share it.</summary>
+    public EntityRegistry Origin => _origin ?? this;
 
     internal int SlotCount => _entities.SlotCount;
 
@@ -255,6 +262,61 @@ public sealed class EntityRegistry
             snapshots);
     }
 
+    /// <summary>
+    /// Makes <paramref name="target"/> an independent copy of this registry that another thread may read while this
+    /// one changes. A target that is used again keeps its arrays and only takes over what can have changed.
+    /// Objects behind references are shared, so components must only refer to immutable ones.
+    /// </summary>
+    public void CopyTo(EntityRegistry target)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        if (ReferenceEquals(target, this))
+        {
+            throw new ArgumentException("A registry cannot be copied into itself.", nameof(target));
+        }
+
+        bool sameOrigin = ReferenceEquals(target._origin, this);
+        if (!sameOrigin && target.Origin == target && target.ComponentTypeCount + target._entities.SlotCount > 0)
+        {
+            throw new ArgumentException("The target of a copy must be empty or an earlier copy.", nameof(target));
+        }
+
+        if (!sameOrigin)
+        {
+            target._componentStores.Clear();
+            target._storesByNumber = [];
+            target._origin = this;
+        }
+
+        if (!sameOrigin || target._structuralVersion != _structuralVersion)
+        {
+            _entities.CopyTo(target._entities);
+            target._structuralVersion = _structuralVersion;
+        }
+
+        if (target._storesByNumber.Length != _storesByNumber.Length)
+        {
+            Array.Resize(ref target._storesByNumber, _storesByNumber.Length);
+        }
+
+        for (int number = 0; number < _storesByNumber.Length; number++)
+        {
+            if (_storesByNumber[number] is not { } store)
+            {
+                continue;
+            }
+
+            if (target._storesByNumber[number] is not { } copy)
+            {
+                copy = store.CreateEmpty();
+                target._storesByNumber[number] = copy;
+                target._componentStores.Add(copy.ComponentType, copy);
+            }
+
+            store.CopyTo(copy);
+        }
+    }
+
     public EntityQuery<T> Query<T>(QueryIterationOrder order = QueryIterationOrder.Dense)
         where T : struct
     {
@@ -299,20 +361,25 @@ public sealed class EntityRegistry
 
         var store = new ComponentStore<T>(Capacity);
         _componentStores.Add(typeof(T), store);
+        int number = ComponentNumber<T>.Value;
+        if (number >= _storesByNumber.Length)
+        {
+            Array.Resize(ref _storesByNumber, Math.Max(number + 1, _storesByNumber.Length * 2));
+        }
+
+        _storesByNumber[number] = store;
         return store;
     }
 
     private bool TryGetStore<T>([NotNullWhen(true)] out ComponentStore<T>? store)
         where T : struct
     {
-        if (_componentStores.TryGetValue(typeof(T), out IComponentStore? untyped))
-        {
-            store = (ComponentStore<T>)untyped;
-            return true;
-        }
-
-        store = null;
-        return false;
+        IComponentStore?[] stores = _storesByNumber;
+        int number = ComponentNumber<T>.Value;
+        store = (uint)number < (uint)stores.Length
+            ? Unsafe.As<ComponentStore<T>>(stores[number])
+            : null;
+        return store is not null;
     }
 
     private void EnsureAlive(EntityId entity)
@@ -327,4 +394,18 @@ public sealed class EntityRegistry
             "ECS_ENTITY_NOT_ALIVE",
             $"Entity {entity} is not alive.");
     }
+}
+
+/// <summary>Numbers component types in the order of their first use in this process. Never saved and never ordered by.</summary>
+internal static class ComponentNumber
+{
+    private static int _next = -1;
+
+    internal static int Next() => Interlocked.Increment(ref _next);
+}
+
+internal static class ComponentNumber<T>
+    where T : struct
+{
+    internal static readonly int Value = ComponentNumber.Next();
 }

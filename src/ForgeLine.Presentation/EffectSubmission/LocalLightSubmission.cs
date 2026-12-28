@@ -68,8 +68,10 @@ internal sealed class LocalLightSubmission
         double tick = snapshot.Tick.Value + (float.IsFinite(alpha) ? Math.Clamp(alpha, 0, 1) : 0);
         for (int i = 0; i < world.InstanceCount && _count < CandidateCapacity; i++)
         {
-            ref readonly RenderInstance instance = ref snapshot.Instances[i];
-            if ((instance.Visibility & RenderVisibilityMask.World) == 0) continue;
+            ref readonly InstanceCore core = ref snapshot.GetCore(i);
+            if ((core.Visibility & RenderVisibilityMask.World) == 0 ||
+                !core.VfxFeature.IsSpecified && !core.Features.Building.IsSpecified) continue;
+            RenderInstance instance = snapshot.GetInstance(i);
             GraphicsLocalLight light;
             if (instance.VfxFeature.IsSpecified)
             {

@@ -10,6 +10,58 @@ namespace ForgeLine.Presentation.Tests;
 
 public sealed class MapWaterTests
 {
+    [Theory]
+    [InlineData(1)] [InlineData(2)] [InlineData(3)] [InlineData(4)] [InlineData(5)]
+    public void FailedWaterAllocationsReleaseEverythingBeforeRetry(int failBuffer)
+    {
+        Map map = Load(SplitBasinBattlefield.CompositionKey);
+        using var graphics = new WaterDevice(failBuffer);
+        Assert.Throws<InvalidOperationException>(() => new WaterRenderer(graphics, map.Water, SceneLightingSettings.Default, TerrainSurfaceDetailSettings.Default, true));
+        Assert.All(graphics.Inner.Buffers, buffer => Assert.Equal(1, buffer.DisposeCount));
+        Assert.All(graphics.Inner.Pipelines, pipeline => Assert.Equal(1, pipeline.DisposeCount));
+        graphics.Inner.FailBufferCreation = 0;
+        using var retry = new WaterRenderer(graphics, map.Water, SceneLightingSettings.Default, TerrainSurfaceDetailSettings.Default, true);
+        retry.Dispose();
+        Assert.All(graphics.Inner.Buffers, buffer => Assert.Equal(1, buffer.DisposeCount));
+        Assert.All(graphics.Inner.Pipelines, pipeline => Assert.Equal(1, pipeline.DisposeCount));
+    }
+
+    [Fact]
+    public void OnlyCurrentlyShownVehiclesKeepWakeHistory()
+    {
+        var ripples = new WaterRipples(Load(SplitBasinBattlefield.CompositionKey).Water);
+        RenderInstance tank = new(new(1, 1), new(new(1024, 0, 1640), Quaternion.Identity, Vector3.One), new(1), RenderMaterialHandle.Default,
+            RenderVisibilityMask.World, UnitFeature: new(UnitIds.MainBattleTank, default));
+        for (uint index = 1; index <= 100; index++)
+        {
+            var snapshot = Snapshot(index, tank with { Entity = new(index, 1) });
+            ripples.Observe(snapshot, 1);
+            ripples.Observe(snapshot, 1.1); // Same published snapshot retains its valid history.
+            Assert.Equal(1, ripples.TrackedVehicles);
+            Assert.Equal(0, ripples.Count);
+        }
+        ripples.Observe(Snapshot(101), 1.2);
+        Assert.Equal(0, ripples.TrackedVehicles);
+        ripples.Observe(Snapshot(102, tank with { Entity = new(100, 1), Transform = tank.Transform with { Position = new(1028, 0, 1640) } }), 1.3);
+        Assert.Equal(0, ripples.Count); // Hidden travel cannot create a wake on reappearance.
+        ripples.Observe(Snapshot(103, tank with { Entity = new(100, 1), Transform = tank.Transform with { Position = new(1032, 0, 1640) } }), 1.4);
+        Assert.Equal(1, ripples.Count);
+        static PresentationSnapshot Snapshot(ulong tick, params RenderInstance[] instances) => new(new(tick), TimeSpan.FromMilliseconds(50), instances.Length, instances);
+    }
+
+    // Reuses the existing submission allocation double; only water capabilities/diagnostics differ.
+    private sealed class WaterDevice(int failBuffer) : IGraphicsDevice
+    {
+        internal RenderSubmission.SubmissionGraphics.FakeGraphicsDevice Inner { get; } = new() { FailBufferCreation = failBuffer };
+        public bool SupportsParticleRendering => true;
+        public GraphicsDiagnostics Diagnostics => new(new("test",0,false,"test",false),new(160,90,3,0,false,"test"));
+        public void ConfigureParticleDepth(bool enabled) { }
+        public IGraphicsPipeline CreateGraphicsPipeline(GraphicsPipelineDescription description) => Inner.CreateGraphicsPipeline(description);
+        public IGraphicsBuffer CreateBuffer(GraphicsBufferDescription description) => Inner.CreateBuffer(description);
+        public IGraphicsTexture CreateTexture(GraphicsTextureData texture) => Inner.CreateTexture(texture);
+        public void RenderFrame(GraphicsColor color, Action<IGraphicsCommandContext>? record = null) => Inner.RenderFrame(color, record);
+        public void Resize(int width, int height) { } public void WaitForIdle() { } public void Dispose() => Inner.Dispose();
+    }
     private sealed record Map(BattlefieldDefinition Definition, TerrainWorld Terrain, MapWater Water);
 
     private static Map Load(string key)
@@ -153,6 +205,28 @@ public sealed class MapWaterTests
         static RenderInstance Base(uint id, Vector3 position) => new(new EntityId(id, 1), new(position, Quaternion.Identity, Vector3.One), new(1), RenderMaterialHandle.Default, RenderVisibilityMask.World, id);
         static RenderInstance Tank(uint id, Vector3 position) => Base(id, position) with { UnitFeature = new UnitFeaturePresentationMetadata(UnitIds.MainBattleTank, default) };
         static RenderInstance Impact(uint id, Vector3 position) => Base(id, position) with { VfxFeature = new(VfxEffectKind.ImpactExplosive, id, SpawnedAtTick: 3) };
+    }
+
+    [Fact]
+    public void RippleHistoryUsesFullEntityGenerationAndResetsBetweenSessions()
+    {
+        Map map = Load(SplitBasinBattlefield.CompositionKey);
+        var ripples = new WaterRipples(map.Water);
+        var position = new Vector3(1024, 0, 1660);
+        RenderInstance hit = new(new EntityId(9, 1), new(position, Quaternion.Identity, Vector3.One), new(1),
+            RenderMaterialHandle.Default, RenderVisibilityMask.World, VfxFeature: new(VfxEffectKind.ImpactExplosive, 77, SpawnedAtTick: 1));
+        ripples.Observe(Snapshot(1, 1, hit), 1);
+        Assert.Equal(1, ripples.Count);
+        ripples.Observe(Snapshot(2, 1, hit), 1.1);
+        Assert.Equal(1, ripples.Count);
+        ripples.Observe(Snapshot(3, 1, hit with { Entity = new EntityId(9, 2) }), 1.2);
+        Assert.Equal(2, ripples.Count);
+        ripples.Observe(Snapshot(1, 2), 1.3);
+        Assert.Equal(0, ripples.Count);
+        ripples.Observe(Snapshot(2, 2, hit), 1.4);
+        Assert.Equal(1, ripples.Count);
+        static PresentationSnapshot Snapshot(ulong tick, ulong session, params RenderInstance[] instances) =>
+            new(new(tick), TimeSpan.FromMilliseconds(50), instances.Length, instances, sessionId: new(session));
     }
 
     [Fact]

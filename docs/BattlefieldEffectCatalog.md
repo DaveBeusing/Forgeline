@@ -78,8 +78,9 @@ Fireballs, smoke, earth, rings, sparks and debris play frames of one sheet with
   its own identity. Three equal hits side by side look different.
 - **Ground.** Rings lie on the terrain and fade at things that stand on it.
 - **Memory.** 12 MiB in graphics memory, 3 MiB when **Texture quality** is Low. The
-  particle renderer loads the sheet itself. It is not part of the prepared assets of
-  a match and does not count in their limit.
+  particle renderer owns the sheet separately from prepared match assets, so its GPU
+  residency is outside their limit. All three sheets still count toward the full
+  compiled gameplay texture catalog's existing 56 MiB budget.
 
 Without the sheet, explosions use the simple meshes of the fallback.
 

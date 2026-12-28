@@ -16,19 +16,19 @@ internal sealed class MechanicalPoseHistory
     private double _seconds;
     private double _step;
 
-    public void Begin(SimulationSessionId session, ulong tick, double tickSeconds)
+    public void Begin(SimulationSessionId session, ulong tick, double tickSeconds, ulong? first = null)
     {
         // UI-only refreshes can extract the same completed tick again. Keep
         // its already captured phase instead of treating it as a discontinuity.
         if (_initialized && session == _session && tick == _tick) return;
-        bool contiguous = _initialized && session == _session && tick == _tick + 1;
+        bool contiguous = _initialized && session == _session && tick > _tick && (first ?? tick) <= _tick + 1;
         (_previous, _current) = (_current, _previous);
         _current.Clear();
         if (!contiguous) _previous.Clear();
         _initialized = true;
         _session = session;
+        _step = contiguous ? (tick - _tick) * tickSeconds : 0;
         _tick = tick;
-        _step = contiguous ? tickSeconds : 0;
         _seconds = tick * tickSeconds;
     }
 

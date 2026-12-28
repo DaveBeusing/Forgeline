@@ -238,6 +238,82 @@ public sealed class PostFrameCommandTapeNativeTests
 
     private static GraphicsPostFrameResourceBytes Attachment(GraphicsPostFrameSnapshotResult result, string role)
         => Assert.Single(result.Resources, x => x.Description.Attachment?.Role == role);
+
+    // The opaque witness includes the Clear-phase background fill as well as the fixture's world draw.
+    // Retain every event and validate the setup draw independently before inspecting the original fixture draw.
+    private static PostFrameTapeWireEvent FixtureDraw(PostFrameTapeWire witness, SoftwareFixture fixture, Captured capture, GraphicsPostFrameSnapshotResult result, bool indexed)
+    {
+        Assert.True(witness.Complete);
+        var draws = witness.Events.Where(x => x.Draw is not null).ToArray();
+        bool background = fixture.Device.SceneOutput.Enabled;
+        Assert.Equal(background ? 2 : 1, draws.Length); // Capture uses black, distinct from ForgeLineClear.
+        if (background)
+        {
+            var fill = draws[0];
+            Assert.Equal(new PostFrameTapeWireDraw(false, 3, 1, 0, 0, 0), fill.Draw);
+            Assert.Equal(PostFrameTapeOpcode.Draw, fill.Opcode);
+            var prefix = witness.Events.TakeWhile(x => x.Sequence < fill.Sequence).ToArray();
+            Assert.Equal(PostFrameTapePass.OpaqueWorld, Assert.Single(prefix, x => x.Pass is not null).Pass!.Pass);
+            var pipeline = prefix.Last(x => x.Opcode == PostFrameTapeOpcode.NativeReturn && x.Binding?.Binding == PostFrameTapeBinding.Pipeline).Binding!;
+            var creation = Assert.Single(witness.Creations, x => x.PipelineIdentity == pipeline.Identity);
+            Assert.Equal(creation.RootIdentity, prefix.Last(x => x.Opcode == PostFrameTapeOpcode.NativeReturn && x.Binding?.Binding == PostFrameTapeBinding.RootSignature).Binding!.Identity);
+            Assert.Equal(1U, creation.RequiredState.RootParameters);
+            Assert.Equal(4UL, Assert.Single(creation.Metadata, x => x.Field == PostFrameCreationField.RootConstants && x.Index == 0).B);
+            var expected = (D3D12GraphicsPipeline)typeof(D3D12GraphicsDevice).GetField("_sceneBackgroundPipeline", PrivateInstance)!.GetValue(fixture.Device)!;
+            Assert.Equal(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(expected.Description.VertexShader.Data.Span)).ToLowerInvariant(), creation.VertexSha256.ToLowerInvariant());
+            Assert.Equal(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(expected.Description.PixelShader.Data.Span)).ToLowerInvariant(), creation.PixelSha256.ToLowerInvariant());
+            Assert.Equal(0U, creation.RequiredState.VertexSlots);
+            Assert.Equal((ushort)0, creation.RequiredState.TextureSlots);
+            Assert.False(creation.RequiredState.DepthTarget);
+            Assert.DoesNotContain(creation.Metadata, x => x.Field == PostFrameCreationField.InputElement);
+            Assert.Equal(0UL, Assert.Single(creation.Metadata, x => x.Field == PostFrameCreationField.DepthStencil && x.Index == 0).A);
+            Assert.Equal((ulong)Vortice.DXGI.Format.R16G16B16A16_Float, Assert.Single(creation.Metadata, x => x.Field == PostFrameCreationField.RenderTargetFormat).A);
+            Assert.Equal((ulong)Vortice.Direct3D12.PrimitiveTopologyType.Triangle, Assert.Single(creation.Metadata, x => x.Field == PostFrameCreationField.PrimitiveTopology).A);
+            Assert.Equal((ulong)Vortice.Direct3D.PrimitiveTopology.TriangleList, prefix.Last(x => x.Opcode == PostFrameTapeOpcode.NativeReturn && x.Binding?.Binding == PostFrameTapeBinding.Topology).Binding!.Identity);
+            // Vortice's Opaque state may enable blending with One/Zero; verify replacement semantics.
+            var blend = Assert.Single(creation.Metadata, x => x.Field == PostFrameCreationField.BlendTarget && x.Index == 0);
+            Assert.Equal(0UL, blend.A >> 32); // Logic operations are disabled.
+            Assert.Equal((uint)Vortice.Direct3D12.Blend.One, (uint)blend.B);
+            Assert.Equal((uint)Vortice.Direct3D12.Blend.Zero, (uint)(blend.B >> 32));
+            Assert.Equal((uint)Vortice.Direct3D12.BlendOperation.Add, (uint)blend.C);
+            Assert.Equal((uint)Vortice.Direct3D12.Blend.One, (uint)(blend.C >> 32));
+            Assert.Equal((uint)Vortice.Direct3D12.Blend.Zero, (uint)blend.D);
+            Assert.Equal((uint)Vortice.Direct3D12.BlendOperation.Add, (uint)(blend.D >> 32));
+            Assert.DoesNotContain(prefix, x => x.Binding?.Binding is PostFrameTapeBinding.VertexBuffer or PostFrameTapeBinding.IndexBuffer);
+            var viewport = prefix.Last(x => x.Opcode == PostFrameTapeOpcode.NativeReturn && x.Viewport is not null).Viewport!;
+            Assert.Equal(new PostFrameTapeWireViewport(0, 0, BitConverter.SingleToUInt32Bits(fixture.Device.WorldWidth), BitConverter.SingleToUInt32Bits(fixture.Device.WorldHeight), 0, BitConverter.SingleToUInt32Bits(1)), viewport);
+            var scissor = prefix.Last(x => x.Opcode == PostFrameTapeOpcode.NativeReturn && x.Binding?.Binding == PostFrameTapeBinding.Scissor).Binding!;
+            Assert.Equal((0UL, 0UL, (ulong)fixture.Device.WorldWidth, (ulong)fixture.Device.WorldHeight), (scissor.A, scissor.B, scissor.C, scissor.D));
+            var words = Assert.Single(prefix, x => x.RootWords is not null).RootWords!;
+            Assert.Equal((0U, 4U, false), (words.Parameter, words.WordCount, words.Buffered));
+            byte[] rootBytes = Convert.FromBase64String(witness.RootLittleEndianBase64);
+            Assert.Equal(witness.RootWordCount * 4, witness.RootByteCount);
+            Assert.Equal(witness.RootByteCount, rootBytes.Length);
+            Assert.Equal(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(rootBytes)).ToLowerInvariant(), witness.RootSha256.ToLowerInvariant());
+            Assert.Equal(new byte[12], rootBytes.AsSpan(checked((int)words.OffsetWords * 4), 12).ToArray());
+            Assert.Equal(BitConverter.SingleToUInt32Bits(-2), BitConverter.ToUInt32(rootBytes, checked((int)words.OffsetWords * 4 + 12)));
+            foreach (var target in new[] { (PostFrameTapeBinding.RenderTarget, "_sceneTarget"), (PostFrameTapeBinding.DepthTarget, "_depthTarget") })
+            {
+                var native = (Vortice.Direct3D12.ID3D12Resource)typeof(D3D12GraphicsDevice).GetField(target.Item2, PrivateInstance)!.GetValue(fixture.Device)!;
+                uint actualIdentity = Tape(fixture.Device)!.FindIdentity(native, null, PostFrameTapeIdentityKind.RetainedTarget);
+                Assert.NotEqual(0U, actualIdentity);
+                Assert.True(Attachment(result, target.Item1 == PostFrameTapeBinding.RenderTarget ? "retained-scene-linear" : "retained-final-depth").Description.CausalIdentityId == actualIdentity);
+                var bound = Assert.Single(prefix, x => x.Opcode == PostFrameTapeOpcode.OwnerPostcondition && x.Binding?.Binding == target.Item1).Binding!;
+                Assert.Equal(PostFrameTapeOwnerPostcondition.InitialTargets, bound.OwnerSource);
+                Assert.Equal((ulong)actualIdentity, bound.Identity);
+                var identity = Assert.Single(witness.Identities, x => x.Id == actualIdentity);
+                Assert.Equal(PostFrameTapeIdentityKind.RetainedTarget, identity.Kind);
+                Assert.Equal(ulong.MaxValue, identity.Slot);
+                Assert.Equal(0UL, identity.Descriptor);
+                Assert.Equal(fixture.Device.Diagnostics.Surface.AppliedResizeGeneration + 1, identity.Epoch);
+            }
+            Assert.True(draws[1].PassEpoch > fill.PassEpoch);
+        }
+        var original = draws[^1];
+        Assert.Equal(new PostFrameTapeWireDraw(indexed, 3, 1, 0, 0, 0), original.Draw);
+        Assert.Equal((uint)capture.Slot, witness.OriginalFrame!.Value.CapturedSlot);
+        return original;
+    }
     private static void ActualMipZeroBacking(SoftwareFixture fixture, GraphicsPostFrameSnapshotResult result)
     {
         object? overlay = typeof(D3D12GraphicsDevice).GetField("_overlayDepthTarget", PrivateInstance)!.GetValue(fixture.Device);
@@ -317,7 +393,7 @@ public sealed class PostFrameCommandTapeNativeTests
                 Assert.NotEqual(result.OriginalFrameReceipt.FenceDomain, result.CopyReceipt.FenceDomain); Assert.True(result.CopyReceipt.CompletionProved);
                 ActualMipZeroBacking(fixture, result); KnownContents(result, capture, 1);
                 if (mode == GraphicsPostFrameSnapshotModes.RetainedAttachmentsOnly) { Assert.Null(result.OpaqueWitness); Assert.Null(Tape(fixture.Device)); }
-                else { var witness = Assert.IsType<PostFrameTapeWire>(result.OpaqueWitness); Assert.True(witness.Complete); Assert.Single(witness.Events, x => x.Draw is not null); }
+                else { var witness = Assert.IsType<PostFrameTapeWire>(result.OpaqueWitness); FixtureDraw(witness, fixture, capture, result, indexed: false); }
                 if (first is not null) foreach (string role in AttachmentRoles)
                     Assert.Equal(Attachment(first, role).CanonicalBytes.Single(), Attachment(result, role).CanonicalBytes.Single());
                 fixture.RetainFunctionalEvidence(capture, result);
@@ -359,7 +435,7 @@ public sealed class PostFrameCommandTapeNativeTests
                 if (mode == GraphicsPostFrameSnapshotModes.OpaqueStateAndRetainedAttachments)
                 {
                     var witness = Assert.IsType<PostFrameTapeWire>(result.OpaqueWitness); Assert.True(witness.Complete);
-                    Assert.True(Assert.Single(witness.Events, x => x.Draw is not null).Draw!.Indexed);
+                    Assert.True(FixtureDraw(witness, fixture, capture, result, indexed: true).Draw!.Indexed);
                     Assert.Contains(witness.Creations, x => x.CreationRole == PostFrameTapeCreationRole.DirectionalShadowReceiver);
                     Assert.Contains(witness.Events, x => x.RootWords is { Buffered: true, Parameter: 0, SourceOffset: 256 } words && words.ArenaSlot == capture.Slot && words.ArenaIdentity > 0);
                     Assert.Contains(witness.Events, x => x.RootWords is { Buffered: true, WordCount: 40, SourceOffset: 0, OwnerSource: PostFrameTapeOwnerPostcondition.ShadowReceiverImplicit });

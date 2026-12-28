@@ -16,9 +16,8 @@ public static class CameraShake
         if (world.CurrentSnapshot is not { } snapshot) return default;
         double tick = snapshot.Tick.Value + (float.IsFinite(alpha) ? Math.Clamp(alpha, 0, 1) : 0);
         float across = 0, along = 0, power = 0;
-        for (int i = 0; i < world.InstanceCount; i++)
+        foreach (ref readonly InstanceCore instance in snapshot.Instances.Cores)
         {
-            ref readonly RenderInstance instance = ref snapshot.Instances[i];
             if (!instance.VfxFeature.IsSpecified || instance.VfxFeature.Continuous || instance.VfxFeature.SpawnedAtTick == 0 ||
                 (instance.Visibility & RenderVisibilityMask.World) == 0) continue;
             (float strength, float life) = instance.VfxFeature.Kind switch

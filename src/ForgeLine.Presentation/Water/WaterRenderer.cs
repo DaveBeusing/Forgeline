@@ -24,6 +24,7 @@ public sealed class WaterRenderer : IDisposable
     private readonly IGraphicsPipeline? _pipeline;
     private readonly IGraphicsBuffer? _vertices, _indices;
     private readonly IGraphicsBuffer[] _frames = [];
+    private bool _disposed;
 
     /// <summary>Create it after the particles, because both share the readable scene depth.</summary>
     public WaterRenderer(IGraphicsDevice graphics, MapWater? water, SceneLightingSettings lighting, TerrainSurfaceDetailSettings detail, bool moves,
@@ -36,11 +37,15 @@ public sealed class WaterRenderer : IDisposable
         graphics.ConfigureParticleDepth(true);
         _mesh = new(water, lighting.DirectionToLight, belt);
         _ripples = new(water);
-        _pipeline = CreatePipeline(graphics, detail);
-        _vertices = Static<WaterSurfaceMesh.Vertex>(_mesh.Vertices, StaticGraphicsBufferUsage.Vertex);
-        _indices = Static<ushort>(_mesh.Indices, StaticGraphicsBufferUsage.Index);
-        _frames = new IGraphicsBuffer[graphics.Diagnostics.Surface.BufferCount];
-        for (int i = 0; i < _frames.Length; i++) _frames[i] = graphics.CreateBuffer(new(RippleStride, GraphicsBufferMemory.Upload));
+        try
+        {
+            _pipeline = CreatePipeline(graphics, detail);
+            _vertices = Static<WaterSurfaceMesh.Vertex>(_mesh.Vertices, StaticGraphicsBufferUsage.Vertex);
+            _indices = Static<ushort>(_mesh.Indices, StaticGraphicsBufferUsage.Index);
+            _frames = new IGraphicsBuffer[graphics.Diagnostics.Surface.BufferCount];
+            for (int i = 0; i < _frames.Length; i++) _frames[i] = graphics.CreateBuffer(new(RippleStride, GraphicsBufferMemory.Upload));
+        }
+        catch { Dispose(); throw; }
 
         IGraphicsBuffer Static<T>(ReadOnlySpan<T> data, StaticGraphicsBufferUsage usage) where T : unmanaged
         {
@@ -140,7 +145,9 @@ public sealed class WaterRenderer : IDisposable
 
     public void Dispose()
     {
-        foreach (IGraphicsBuffer frame in _frames) frame.Dispose();
+        if (_disposed) return;
+        _disposed = true;
+        foreach (IGraphicsBuffer? frame in _frames) frame?.Dispose();
         _vertices?.Dispose();
         _indices?.Dispose();
         _pipeline?.Dispose();

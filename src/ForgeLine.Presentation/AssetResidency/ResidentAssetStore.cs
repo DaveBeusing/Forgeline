@@ -330,6 +330,7 @@ internal sealed class ResidentAssetStore : IDisposable
                     id);
         }
 
+        material = material.Publish(_graphics);
         _materials.Add(
             id,
             material);
@@ -385,7 +386,8 @@ internal sealed class ResidentAssetStore : IDisposable
         }
         foreach (var mesh in _meshes.Values) Release(mesh.IndexBuffer);
         // Several meshes can share one vertex buffer.
-        foreach (var vertices in _meshes.Values.Select(static mesh => mesh.VertexBuffer).Distinct()) Release(vertices);
+        foreach (var vertices in _meshes.Values.Select(static mesh => mesh.VertexBuffer).Concat(_vertexPools.Values).Distinct()) Release(vertices);
+        foreach (var material in _materials.Values) if (material.Entry is { } entry) Release(entry);
         foreach (var texture in _textures.Values) Release(texture.Texture);
         Release(_missingBaseColor); Release(_blackEmissive); Release(_neutralOrm);
         Release(_flatNormal); Release(_whiteBaseColor);
@@ -636,6 +638,7 @@ internal sealed class ResidentAssetStore : IDisposable
     private RuntimeMeshBuffers CreateMeshBuffers(
         AssetId id, RuntimeMeshData data, RuntimeAssetRecord record)
     {
+        _prepared.RequireSuccess();
         MechanicalMeshValidation.Validate(record.MechanicalParts, record.Sockets, data.Indices.Count);
         MechanicalPartBinding[] parts = record.MechanicalParts.Select(part =>
         {
@@ -739,6 +742,13 @@ internal sealed class ResidentAssetStore : IDisposable
 
             _residentMeshBytes += vertexByteCount + indexByteCount;
             if (pooled) _vertexPools[place.Pool] = vertexBuffer;
+            Vector3 lowest = new(float.PositiveInfinity), highest = new(float.NegativeInfinity);
+            foreach (RuntimeMeshVertex vertex in data.Vertices)
+            {
+                var point = new Vector3(vertex.X, vertex.Y, vertex.Z);
+                lowest = Vector3.Min(lowest, point); highest = Vector3.Max(highest, point);
+            }
+
             return new RuntimeMeshBuffers(
                 vertexBuffer,
                 indexBuffer,
@@ -748,7 +758,7 @@ internal sealed class ResidentAssetStore : IDisposable
                 materialId,
                 hasMaterial,
                 usesDevelopmentFallback,
-                data.Sections.Count) { MechanicalParts = parts, Clip = clip, Skin = skin };
+                data.Sections.Count) { MechanicalParts = parts, Clip = clip, Skin = skin, Lowest = lowest, Highest = highest };
         }
         catch
         {

@@ -10,6 +10,8 @@ public readonly record struct InstanceSubmissionMetrics(
     int PipelineBindings,
     int TextureBindings)
 {
+    /// <summary>Everything the objects of this renderer sent for the picture so far: all views, changes and motion. <see cref="UploadBytes"/> is the part of the last view.</summary>
+    public long FrameUploadBytes { get; init; }
     /// <summary>Retained capacity of the list that all views share.</summary>
     public int SelectedPartCapacity { get; init; }
     public int SkinEvaluatedPoses { get; init; }

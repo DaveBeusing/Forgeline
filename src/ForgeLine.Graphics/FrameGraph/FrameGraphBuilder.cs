@@ -9,6 +9,7 @@ internal enum FrameTargetUse
     PixelShaderRead,
     ShaderRead,
     CopySource,
+    CopyTarget,
     Present
 }
 

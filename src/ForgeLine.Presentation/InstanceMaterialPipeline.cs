@@ -163,7 +163,7 @@ internal static class InstanceMaterialPipeline
                     new GraphicsVertexElement(
                         "INSTANCEMATERIAL",
                         0,
-                        GraphicsVertexElementFormat.Float4,
+                        GraphicsVertexElementFormat.UInt4,
                         80,
                         1,
                         GraphicsVertexInputRate.PerInstance,
@@ -179,8 +179,7 @@ internal static class InstanceMaterialPipeline
                 ],
                 VertexRootConstantCount =
                     RootConstantCount,
-                PixelTextureCount =
-                    4,
+                MaterialTable = true,
                 // Imported glTF surfaces use counterclockwise outward winding.
                 CullMode = GraphicsCullMode.Clockwise,
                 DepthEnabled =

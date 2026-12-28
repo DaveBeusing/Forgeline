@@ -2,12 +2,153 @@ using ForgeLine.Graphics;
 using ForgeLine.Platform;
 using ForgeLine.Platform.Windows;
 using ForgeLine.Presentation;
+using ForgeLine.Game;
+using ForgeLine.Assets;
+using System.Numerics;
 using Xunit;
 
 namespace ForgeLine.Client.Tests;
 
 public sealed class ClientRenderCompositionNativeTests
 {
+    [Fact]
+    public void KeptShadowsWaterAndTheLandscapeBackgroundShareTheActualClientFrame()
+    {
+        using var platform = new WindowsPlatform();
+        using var window = platform.CreateWindow(new("FORGELINE Kept Water Composition", 640, 360));
+        using var graphics = (D3D12GraphicsDevice)GraphicsDeviceFactory.CreateForWindow(window, new()
+            { ForceSoftwareAdapter = true, EnableVSync = false, EnableDebugLayer = false });
+        graphics.ConfigureSceneOutput(new(true, 1, false));
+        graphics.ConfigureDirectionalShadows(new(DirectionalShadowQuality.Medium));
+        graphics.ConfigurePostProcessing(new() { Antialiasing = AntialiasingMode.Disabled });
+        // Qualification only: the final picture witnesses the cache that the ordinary frames actually reused.
+        graphics.KeepsShadowsInCaptures = true;
+        MatchComposition map = ScenarioRegistry.Default.Resolve(SplitBasinBattlefield.CompositionKey);
+        var original = map.CreateTerrain(map.Battlefield);
+        MapWater river = MapWater.Create(map.Battlefield, original)!;
+        var profile = AuthoredGroundDetail.CreateTerrainProfile(map.Battlefield, original).WithSurroundings(river.Ground);
+        RuntimeAssetCatalog catalog = RuntimeAssetCatalog.Load(Path.Combine(Repository(), "assets/runtime"));
+        using var terrain = new TerrainRenderer(graphics, river.Ground, presentationProfile: profile, runtimeAssets: catalog) { DebugChunksEnabled = false };
+        using var instances = new SimpleInstanceRenderer(graphics, catalog, vegetationMotion: false);
+        using var particles = new ParticleVfxRenderer(graphics, null);
+        using var water = new WaterRenderer(graphics, river, SceneLightingSettings.Default, TerrainSurfaceDetailSettings.Default, false, profile.Surroundings);
+        float z = original.WorldBounds.Minimum.Z - 250, x = river.Course.At(original.WorldBounds.Minimum.Z).Position.X;
+        var item = new RenderInstance(new(1, 1), new(new(x + 50, profile.Surroundings!.Height(x + 50, z) + 10, z), Quaternion.Identity, new(10, 20, 10)),
+            new(1), RenderMaterialHandle.Default, RenderVisibilityMask.World, WorldFeature: new(WorldVisualId.PropCrate, WorldPresentationKind.Prop, default, false));
+        var snapshots = new PresentationSnapshotBuffer();
+        snapshots.Publish(new(new(1), TimeSpan.FromMilliseconds(50), 1, new[] { item }));
+        var world = new RenderWorld(); Assert.True(world.Update(snapshots));
+        var camera = new RtsCamera(new() { InitialTarget = new(x + 20, river.Level(original.WorldBounds.Minimum.Z) + 10, z), InitialDistance = 120 });
+        var lights = new LocalLightRenderer(graphics);
+        var kept = new KeptShadows();
+        GraphicsShadowCascades shadows = default;
+        for (int frame = 0; frame < 3; frame++) { Prepare(); Draw(capture: false); }
+        Assert.True(kept.Renewals > 0 && kept.Reuses > 0);
+        long reuses = kept.Reuses;
+        Prepare();
+        byte[] image = Draw(capture: true)!;
+        Assert.True(kept.Reuses > reuses);
+        Assert.True(terrain.LastDiagnostics.DrawCalls > 0);
+        Assert.True(instances.LastDiagnostics.RuntimeMeshInstances > 0);
+        Assert.Equal(1, water.Diagnostics.DrawCalls);
+        Assert.Equal(0, particles.Diagnostics.DrawCalls);
+        Assert.True(graphics.Diagnostics.DirectionalShadows!.Value.DrawCalls > 0);
+        Assert.Equal(1, graphics.Diagnostics.Frame!.Value.BackgroundDrawCalls);
+        Assert.Equal(0, graphics.Diagnostics.Health.SubmissionFaultCount);
+        Assert.Equal(0, graphics.Diagnostics.Resources.TextureBindingFailureCount);
+        string output = Path.Combine(Repository(), "artifacts/pr656-conflict-repair/native", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(output);
+        ReferenceCaptureImage.WritePng(Path.Combine(output, "kept-water-background-warp.png"), graphics.Diagnostics.Surface.Width, graphics.Diagnostics.Surface.Height, image);
+
+        void Prepare()
+        {
+            int width = graphics.Diagnostics.Surface.Width, height = graphics.Diagnostics.Surface.Height;
+            shadows = DirectionalShadowProjection.Create(camera, width, height, SceneLightingSettings.Default, graphics.DirectionalShadows, steady: true);
+            terrain.Prepare(camera, width, height, shadows);
+            particles.Prepare(world, camera, width, height, 0);
+            instances.Prepare(camera, world, new(width, height, 1, shadows, graphics.DirectionalShadows.MaximumCasters, 3) { KeepsShadows = true });
+        }
+        byte[]? Draw(bool capture)
+        {
+            bool recorded = false;
+            ulong submitted = graphics.Diagnostics.Surface.SubmittedFrameCount;
+            byte[]? result = null;
+            if (capture) result = graphics.CaptureFrame(terrain.Background, Record);
+            else graphics.RenderFrame(terrain.Background, Record);
+            instances.Submit(); instances.Retire(); graphics.WaitForIdle();
+            Assert.True(recorded);
+            Assert.Equal(submitted + 1, graphics.Diagnostics.Surface.SubmittedFrameCount);
+            Assert.False(graphics.Diagnostics.Surface.IsOccluded);
+            return result;
+            void Record(IGraphicsCommandContext context)
+            {
+                recorded = true;
+                var recorder = new ClientWorldPassRecorder(terrain, instances, particles, lights, world, camera, 1, 3, water: water, keptShadows: kept);
+                ClientWorldPassSequence.Record(context, null, shadows, graphics.DirectionalShadows, ref recorder);
+            }
+        }
+        static string Repository() { for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent) if (File.Exists(Path.Combine(directory.FullName, "ForgeLine.sln"))) return directory.FullName; throw new DirectoryNotFoundException(); }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void WaterSharesDepthWithEmptyParticlesThroughTemporalOcclusionAndCapture(bool populated)
+    {
+        using var platform = new WindowsPlatform();
+        using var window = platform.CreateWindow(new("FORGELINE Water Composition", 160, 90));
+        using var graphics = GraphicsDeviceFactory.CreateForWindow(window, new() { ForceSoftwareAdapter = true, EnableVSync = false, EnableDebugLayer = false });
+        graphics.ConfigureSceneOutput(new(true, 1, false));
+        graphics.ConfigurePostProcessing(new() { Antialiasing = AntialiasingMode.Temporal });
+        graphics.ConfigureAmbientOcclusion(new(AmbientOcclusionQuality.Low));
+        MatchComposition map = ScenarioRegistry.Default.Resolve(SplitBasinBattlefield.CompositionKey);
+        var original = map.CreateTerrain(map.Battlefield);
+        MapWater river = MapWater.Create(map.Battlefield, original)!;
+        using var terrain = new TerrainRenderer(graphics, river.Ground, presentationProfile: AuthoredGroundDetail.CreateTerrainProfile(map.Battlefield, original).WithSurroundings(river.Ground)) { DebugChunksEnabled = false };
+        using var instances = new SimpleInstanceRenderer(graphics);
+        // Empty/disabled particles normally release readable depth. Water must reopen it after construction.
+        using var particles = new ParticleVfxRenderer(graphics, populated ? RuntimeAssetCatalog.Load(Path.Combine(Root(), "assets/runtime")) : null);
+        using var water = new WaterRenderer(graphics, river, SceneLightingSettings.Default, TerrainSurfaceDetailSettings.Default, true);
+        Assert.True(graphics.ParticleDepthEnabled);
+        var world = new RenderWorld();
+        var snapshots = new PresentationSnapshotBuffer();
+        var effect = new RenderInstance(new(1,1), new(new(1024, river.Level(1300) + 1, 1300), Quaternion.Identity, Vector3.One), new(1), RenderMaterialHandle.Default,
+            RenderVisibilityMask.World, VfxFeature: new(VfxEffectKind.ExplosionBuilding, 1));
+        snapshots.Publish(new(new(1), TimeSpan.FromMilliseconds(50), populated ? 1 : 0, populated ? new[] { effect } : Array.Empty<RenderInstance>()));
+        Assert.True(world.Update(snapshots));
+        var camera = new RtsCamera(new() { InitialTarget = new(1024, river.Level(1300), 1300), InitialDistance = 60 });
+        var lights = new LocalLightRenderer(graphics);
+        for (int frame = 0; frame < 2; frame++) { Prepare(); graphics.RenderFrame(terrain.Background, Record); }
+        Prepare();
+        byte[] captured = graphics.CaptureFrame(terrain.Background, Record);
+        Assert.Equal(graphics.Diagnostics.Surface.Width * graphics.Diagnostics.Surface.Height * 4, captured.Length);
+        Assert.Equal(1, water.Diagnostics.DrawCalls);
+        Assert.Equal(populated ? 1 : 0, particles.Diagnostics.DrawCalls);
+        Assert.Equal(0, graphics.Diagnostics.Health.SubmissionFaultCount);
+        Assert.Equal(0, graphics.Diagnostics.Resources.TextureBindingFailureCount);
+        string captureRoot = Path.Combine(Root(), "artifacts/pr651-conflict-repair/native", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(captureRoot);
+        ReferenceCaptureImage.WritePng(Path.Combine(captureRoot, populated ? "water-particles-warp.png" : "water-empty-particles-warp.png"),
+            graphics.Diagnostics.Surface.Width, graphics.Diagnostics.Surface.Height, captured);
+
+        void Prepare()
+        {
+            int width = graphics.Diagnostics.Surface.Width, height = graphics.Diagnostics.Surface.Height;
+            terrain.Prepare(camera, width, height);
+            instances.Prepare(camera, world, new(width, height, 1, null, 0, 3));
+            particles.Prepare(world, camera, width, height, .1);
+        }
+        static string Root() { for(var d=new DirectoryInfo(AppContext.BaseDirectory); d is not null; d=d.Parent) if(File.Exists(Path.Combine(d.FullName,"ForgeLine.sln"))) return d.FullName; throw new DirectoryNotFoundException(); }
+        void Record(IGraphicsCommandContext context)
+        {
+
+            var recorder = new ClientWorldPassRecorder(terrain, instances, particles, lights, world, camera, 1, 3, water: water);
+            ClientWorldPassSequence.Record(context, null, null, graphics.DirectionalShadows, ref recorder,
+                GraphicsAmbientOcclusionView.From(camera.GetMatrices(context.Width, context.Height).Projection, camera.Distance),
+                ClientTemporalView.From(graphics, camera, world, context.Width, context.Height));
+            instances.Submit(); instances.Retire();
+        }
+    }
     [Fact]
     public void WarpCompositionReconfiguresScaledTargetsAndRetiresParticleDepthAcrossSuspendAndResize()
     {

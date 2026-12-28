@@ -5,9 +5,8 @@ namespace ForgeLine.Presentation;
 
 internal static class TerrainMaterialPipeline
 {
-    private const int TerrainBaseRootConstantCount = 36;
-    private const int TerrainRootConstantCount = TerrainBaseRootConstantCount + SceneLightingSettings.ShaderConstantCount + 1;
-    private const int TerrainTextureCount = 13;
+    /// <summary>The view, the debug flags with the camera, and the light.</summary>
+    internal const int RootConstantCount = 20 + SceneLightingSettings.ShaderConstantCount;
 
     internal static IGraphicsPipeline CreateTerrainPipeline(
         IGraphicsPipelineFactory graphics, TerrainSurfaceDetailSettings surfaceDetail, WorldEnvironmentSettings environment)
@@ -47,17 +46,24 @@ internal static class TerrainMaterialPipeline
                         "COLOR",
                         0,
                         GraphicsVertexElementFormat.Float4,
-                        32)
+                        32),
+                    PerChunk(0, GraphicsVertexElementFormat.UInt4),
+                    PerChunk(1, GraphicsVertexElementFormat.UInt4),
+                    PerChunk(2, GraphicsVertexElementFormat.Float4),
+                    PerChunk(3, GraphicsVertexElementFormat.Float4),
+                    PerChunk(4, GraphicsVertexElementFormat.UInt4)
                 ],
                 VertexRootConstantCount =
-                    TerrainRootConstantCount,
-                PixelTextureCount =
-                    TerrainTextureCount,
+                    RootConstantCount,
+                MaterialTable = true,
                 CullMode =
                     GraphicsCullMode.None,
                 DepthEnabled =
                     true
             });
+
+        static GraphicsVertexElement PerChunk(int index, GraphicsVertexElementFormat format) =>
+            new("CHUNK", index, format, index * 16, 1, GraphicsVertexInputRate.PerInstance, 1);
     }
 
 }
