@@ -9,6 +9,30 @@ namespace ForgeLine.Presentation.Tests.EffectSubmission;
 public sealed class ParticleEffectSubmissionTests
 {
     [Fact]
+    public void CopiedProjectileTrailHasBoundedGeometryFadesAndLosesAuthorizationImmediately()
+    {
+        RenderInstance effect = Effect(42, VfxEffectKind.ProjectileSmokeTrail) with
+            { Transform = new(Vector3.Zero, Quaternion.Identity, new(.18f, .18f, 12)) };
+        var submission = Create();
+        var camera = Camera();
+        var world = World([effect]);
+        submission.Prepare(world, camera, 1280, 720, .1, false);
+        GraphicsParticle ribbon = Assert.Single(submission.Particles.ToArray());
+        Assert.Equal((float)ParticleVisualKind.Ribbon, ribbon.Shape.Z);
+        Assert.Equal(12, new Vector3(ribbon.VelocityLife.X, ribbon.VelocityLife.Y, ribbon.VelocityLife.Z).Length(), 4);
+        Assert.Equal(3, ribbon.VelocityLife.W);
+        submission.Prepare(world, camera, 1280, 720, 1, true);
+        Assert.Equal(ribbon, Assert.Single(submission.Particles.ToArray()));
+        submission.Prepare(World([effect with { Visibility = RenderVisibilityMask.Debug }]), camera, 1280, 720, .1, false);
+        Assert.Empty(submission.Particles.ToArray());
+        Assert.Equal(0, submission.RetainedEmitterCount);
+
+        submission = Create();
+        for (int frame = 0; frame < 32; frame++) submission.Prepare(world, camera, 1280, 720, .1, false);
+        Assert.Empty(submission.Particles.ToArray());
+    }
+
+    [Fact]
     public void OffscreenSourcesCannotExcludeALaterVisibleEventAtTheOldEmitterBoundary()
     {
         RenderInstance[] effects = Enumerable.Range(1, 2048)

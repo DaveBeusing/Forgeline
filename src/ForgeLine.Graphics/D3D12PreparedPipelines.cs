@@ -159,6 +159,8 @@ internal sealed partial class D3D12GraphicsDevice
         {
             rootParameters.Add(new RootParameter1(new RootDescriptorTable1(new DescriptorRange1(DescriptorRangeType.ShaderResourceView, 1, 15)), ShaderVisibility.Pixel));
         }
+        if (description.ParticleLocalLights)
+            rootParameters.Add(new RootParameter1(RootParameterType.ConstantBufferView, new RootDescriptor1(1, 0), ShaderVisibility.Pixel));
 
         if (description.MaterialTable)
         {

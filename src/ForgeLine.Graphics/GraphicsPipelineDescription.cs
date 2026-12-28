@@ -56,6 +56,8 @@ public sealed record GraphicsPipelineDescription(
     internal bool MarksSurface => AlphaBlendEnabled && DepthTest == GraphicsDepthTest.VisibleReadOnly;
 
     public bool SceneDepthReceiver { get; init; }
+    /// <summary>Samples the existing local-light grid while reading scene depth.</summary>
+    public bool ParticleLocalLights { get; init; }
     /// <summary>With ambient occlusion, the alpha of the scene is the share of sky light. Particles cover that share.</summary>
     public bool FadesSurfaceAlpha { get; init; }
 
@@ -86,6 +88,7 @@ public sealed record GraphicsPipelineDescription(
         if (SceneDepthReceiver && (DepthEnabled || DirectionalShadowReceiver || PixelTextureCount > 15 || !AlphaBlendEnabled || TargetFormat == GraphicsFrameTargetFormat.Depth32Float))
             throw new ArgumentException("Scene-depth receivers require a blended color pipeline without depth writes and reserve t15.");
         if (FadesSurfaceAlpha && !SceneDepthReceiver) throw new ArgumentException("Only particles cover the sky light of a surface.");
+        if (ParticleLocalLights && !SceneDepthReceiver) throw new ArgumentException("Particle lights require the scene-depth receiver binding.");
         if (TargetFormat == GraphicsFrameTargetFormat.Rgba16Float && AlphaBlendEnabled && !SceneDepthReceiver && !MarksSurface)
             throw new NotSupportedException("Linear blending requires the depth-aware particle path or a read-only surface mark.");
 
@@ -118,7 +121,7 @@ public sealed record GraphicsPipelineDescription(
         }
 
         if ((VertexConstantsInBuffer ? 2 : VertexRootConstantCount) +
-            PixelTextureCount + (DirectionalShadowReceiver ? 3 : 0) + (SceneDepthReceiver ? 1 : 0) + (MaterialTable ? D3D12GraphicsDevice.MaterialTableRootWords : 0) >
+            PixelTextureCount + (DirectionalShadowReceiver ? 3 : 0) + (SceneDepthReceiver ? 1 : 0) + (ParticleLocalLights ? 2 : 0) + (MaterialTable ? D3D12GraphicsDevice.MaterialTableRootWords : 0) >
             64)
         {
             throw new ArgumentException(

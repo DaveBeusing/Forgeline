@@ -5,6 +5,7 @@ using Xunit;
 
 namespace ForgeLine.Presentation.Tests.TerrainResidency;
 
+[Collection("Terrain preparation allocations")]
 public sealed class TerrainLifetimeTests
 {
     [Fact]

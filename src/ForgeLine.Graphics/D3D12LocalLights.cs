@@ -53,4 +53,12 @@ internal sealed partial class D3D12GraphicsDevice
         RecordCaptureInput(_localLightBytes);
         _localLightCount = frame.Count;
     }
+
+    internal void BindParticleLocalLights(D3D12GraphicsPipeline pipeline)
+    {
+        if (!_localLights.Enabled || !_shadowRecorded || _shadowRecording || !_particleRecording)
+            throw new InvalidOperationException("Particle lighting requires the completed local-light frame.");
+        _commandList.SetGraphicsRootConstantBufferView(checked((uint)(2 + pipeline.Description.PixelTextureCount)),
+            _shadowConstants![_frameIndex].GPUVirtualAddress);
+    }
 }

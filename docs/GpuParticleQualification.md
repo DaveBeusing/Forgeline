@@ -2,6 +2,8 @@
 
 ## Reproduction
 
+For the smoke overhaul (#546), run `D3D12ParticleTests`, `SmokeScreenPresentationTests`, and the EffectSubmission namespace before the complete canonical validation. They cover current-frame local-light use, near-camera fading, stable pause and hidden-event retirement, three-second ribbon lifetime, Low density, and the one-meter sight-circle tolerance throughout a smoke cycle. Reference comparisons use all daylight presets in `BattleVillage` and `BattleStress`, with paired base/head payloads and separate Low captures. Record the particle pass and complete frame against `VisualBudgets.md`; reference-machine measurements remain tracked in #583 when the reference machine is unavailable. The historical measurements below retain their original scope and source.
+
 Build Release and compile the normal source assets through the canonical asset compiler before starting GPU measurement. Run only one hardware workload at a time, without concurrent builds, asset compilation or other rendering tests. WARP tests establish behavior and resource lifetime; their timings are not hardware-performance evidence.
 
 ```powershell

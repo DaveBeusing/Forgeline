@@ -2,8 +2,10 @@ using System.Numerics;
 using ForgeLine.Core;
 using ForgeLine.Ecs;
 using ForgeLine.Game;
+using ForgeLine.Graphics;
 using ForgeLine.Platform;
 using ForgeLine.Presentation.EffectSubmission;
+using ForgeLine.Presentation.Tests.EffectSubmission;
 using ForgeLine.Simulation;
 using ForgeLine.World;
 using Xunit;
@@ -12,6 +14,33 @@ namespace ForgeLine.Presentation.Tests;
 
 public sealed class SmokeScreenPresentationTests
 {
+    [Theory]
+    [InlineData(ParticleQuality.Low)]
+    [InlineData(ParticleQuality.Medium)]
+    [InlineData(ParticleQuality.High)]
+    public void SmokePuffsStayWithinOneMeterOfTheSightCircleThroughoutTheirCycle(ParticleQuality quality)
+    {
+        const float radius = 10;
+        var camera = new RtsCamera(new() { InitialDistance = 90 });
+        var submission = ParticleEffectSubmissionTests.Create(quality);
+        var world = ParticleWorld([Cloud(0, Vector3.Zero)]);
+        for (int step = 0; step < 51; step++)
+        {
+            submission.Prepare(world, camera, 1280, 720, .1, false);
+            GraphicsParticle[] puffs = submission.Particles.ToArray();
+            Assert.Equal(22, puffs.Length);
+            foreach (var puff in puffs)
+            {
+                float age = puff.OriginAge.W;
+                Vector2 wind = Vector2.Normalize(new(3.2f, 1.4f)) * MathF.Min(age, 3) * .1f;
+                Vector2 center = new(puff.OriginAge.X + puff.VelocityLife.X * age + wind.X,
+                    puff.OriginAge.Z + puff.VelocityLife.Z * age + wind.Y);
+                Assert.InRange(center.Length() + puff.Shape.X, 0, radius + 1);
+                Assert.Equal((float)ParticleVisualKind.SmokeScreen, puff.Shape.Z);
+            }
+        }
+    }
+
     [Fact]
     public void TheDrawnCloudAndItsEdgeFollowTheSimulatedRadius()
     {
@@ -49,7 +78,7 @@ public sealed class SmokeScreenPresentationTests
         Assert.All(offsets, offset => Assert.InRange(offset.Length() + puffRadius, 0, 10.01f));
         for (int step = 0; step < 360; step++)
         {
-            float radius = step % 8;
+            float radius = step % 10;
             Vector2 point = radius * new Vector2(MathF.Cos(step * .0175f), MathF.Sin(step * .0175f));
             Assert.True(offsets.Min(offset => Vector2.Distance(offset, point)) <= puffRadius, $"No puff covers {point}.");
         }

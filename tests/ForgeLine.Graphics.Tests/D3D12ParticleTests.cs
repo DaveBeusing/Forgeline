@@ -8,6 +8,40 @@ namespace ForgeLine.Graphics.Tests;
 public sealed class D3D12ParticleTests
 {
     [Fact]
+    public void SmokeUsesTheCurrentLocalLightFrameAndClearsItOnTheNextFrame()
+    {
+        using var platform = new WindowsPlatform();
+        using var window = platform.CreateWindow(new("FORGELINE Smoke Lighting", 320, 240));
+        using var graphics = GraphicsDeviceFactory.CreateForWindow(window, new()
+            { ForceSoftwareAdapter = true, EnableVSync = false, EnableDebugLayer = false });
+        graphics.ConfigureDirectionalShadows(new(DirectionalShadowQuality.Low));
+        graphics.ConfigureLocalLights(new(1));
+        using var renderer = new GpuParticleRenderer(graphics, 32);
+        var lights = new GraphicsLocalLightFrame();
+        byte[] dark = Capture(false);
+        byte[] lit = Capture(true);
+        int center = (120 * 320 + 160) * 4;
+        Assert.True(lit[center] > dark[center] + 30);
+        Assert.Equal(dark, Capture(false));
+        Assert.Equal(0, graphics.Diagnostics.Resources.TextureBindingFailureCount);
+
+        byte[] Capture(bool fire)
+        {
+            lights.Begin(new(-16, -16), 1);
+            if (fire) lights.Add(new(new(0, 0, .7f), 5, new(3, .5f, .1f)));
+            GraphicsParticle[] data = [new(new(0, 0, .7f, .25f), new(0, 0, 0, 1), new(.2f, .2f, .2f, 1), new(.5f, 0, 0, 0))];
+            return graphics.CaptureFrame(GraphicsColor.ForgeLineClear, context =>
+            {
+                context.BeginDirectionalShadowPass(new GraphicsDirectionalShadowFrame(Matrix4x4.Identity, Vector3.Zero, 1, 1));
+                context.EndDirectionalShadowPass();
+                context.SetLocalLights(lights);
+                renderer.Render(context, data, Matrix4x4.Identity, Vector3.UnitX, Vector3.UnitY, 0, 1, 1, false, false);
+                context.BeginPass(GraphicsFramePass.Overlay);
+            });
+        }
+    }
+
+    [Fact]
     public void AProceduralRendererAllocatesNoTexturesAndLeavesMissingSheetPicturesInvisible()
     {
         using var platform = new WindowsPlatform();

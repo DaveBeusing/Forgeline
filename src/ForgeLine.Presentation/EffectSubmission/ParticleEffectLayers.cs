@@ -54,7 +54,7 @@ internal readonly record struct ParticleLayer(ParticleEmitterDescriptor Descript
     private static readonly Vector3 Wind = new(3.2f, 0, 1.4f);
 
     /// <summary>First drawn radius of a puff against the radius of the cloud. It doubles until the puff fades.</summary>
-    internal const float PuffShare = .32f;
+    internal const float PuffShare = .38f;
 
     /// <summary>
     /// Place of a puff in a cloud. The puffs spread evenly, and each starts within the radius on the ground.
@@ -62,9 +62,12 @@ internal readonly record struct ParticleLayer(ParticleEmitterDescriptor Descript
     /// </summary>
     internal static Vector3 PuffOffset(int puff, int count, float radius)
     {
-        const float goldenAngle = 2.3999632f;
-        float distance = radius * (1 - PuffShare) * MathF.Sqrt((puff + .5f) / count);
-        (float sin, float cos) = MathF.SinCos(puff * goldenAngle);
+        int outer = Math.Max(1, count * 2 / 3);
+        bool border = puff < outer;
+        int ringCount = border ? outer : count - outer;
+        float angle = MathF.Tau * (border ? puff : puff - outer + .5f) / ringCount;
+        float distance = radius * (border ? 1 - PuffShare : .25f);
+        (float sin, float cos) = MathF.SinCos(angle);
         return new(cos * distance, radius * PuffShare * .9f, sin * distance);
     }
 
@@ -77,10 +80,10 @@ internal readonly record struct ParticleLayer(ParticleEmitterDescriptor Descript
     internal float Reach(float seconds) => (Descriptor.SpeedMetersPerSecond + WindShare * Wind.Length()) * seconds +
         .5f * MathF.Abs(Descriptor.Gravity) * seconds * seconds;
 
-    internal Vector3 InitialVelocity(float angle, float spread, Quaternion rotation) => Rise < 0
+    internal Vector3 InitialVelocity(float angle, float spread, Quaternion rotation) => Wind * WindShare + (Rise < 0
         ? Descriptor.InitialVelocity(angle, spread, rotation)
-        : Wind * WindShare + Vector3.Normalize(new Vector3(MathF.Cos(angle), Rise * (.6f + spread * .6f), MathF.Sin(angle))) *
-            Descriptor.SpeedMetersPerSecond * (.12f + .88f * Math.Clamp((spread - .3f) / .7f, 0, 1));
+        : Vector3.Normalize(new Vector3(MathF.Cos(angle), Rise * (.6f + spread * .6f), MathF.Sin(angle))) *
+            Descriptor.SpeedMetersPerSecond * (.12f + .88f * Math.Clamp((spread - .3f) / .7f, 0, 1)));
 
     /// <summary>Age of one particle. Continuous sources spread their particles evenly over the lifetime.</summary>
     internal float Age(int particle, int count, float elapsed, bool continuous) => continuous
@@ -181,16 +184,19 @@ internal static class ParticleEffectLayers
                 ];
             // Smoke screen: puffs that stand inside the simulated radius.
             case VfxEffectKind.SmokeScreen:
-                return [new(Part(ParticleVisualKind.Smoke, 22, 5, 4, .2f, 0), new(.62f, .63f, .62f, .85f)) { FillsRadius = true, MaximumHeightShare = .5f }];
+                return [new(Part(ParticleVisualKind.Smoke, 22, 5, 4, .1f, 0), new(.62f, .63f, .62f, .85f)) { FillsRadius = true, MaximumHeightShare = .5f }];
             // Smoke that stays above wrecks and burning buildings.
             case VfxEffectKind.PersistentHeavySmoke:
                 return Column(12, 6, 1.5f, 3.2f, new(.055f, .052f, .05f, .7f), 6, 8, .26f);
+            case VfxEffectKind.PersistentLightSmoke:
+                return Column(8, 5, 1.2f, 1.8f, new(.24f, .23f, .22f, .55f), 3, 5, .15f);
             case VfxEffectKind.DestructionSmokePlume:
                 return Column(14, 8, 3.2f, 4.2f, new(.085f, .08f, .076f, .7f), 11, 13, .32f);
             default:
                 bool ground = kind is VfxEffectKind.ImpactDirt or VfxEffectKind.PersistentDust or
                     VfxEffectKind.DestructionDustCloud or VfxEffectKind.DestructionDebris;
-                return [new(descriptor, tint) { GroundGain = kind == VfxEffectKind.ImpactDirt ? .5f : ground ? 1.15f : 0 }];
+                return [new(descriptor, tint) { GroundGain = kind == VfxEffectKind.ImpactDirt ? .5f : ground ? 1.15f : 0,
+                    WindShare = descriptor.Visual is ParticleVisualKind.Smoke or ParticleVisualKind.Dust ? .25f : 0 }];
         }
 
         ParticleLayer Flash(float radius, float life) => new(Part(ParticleVisualKind.Flash, 1, life, radius, 0, 0), FlashTint)
@@ -232,8 +238,8 @@ internal static class ParticleEffectLayers
 
         // Same paths as the clods, a little later.
         ParticleLayer ClodTrails(int count, float life, float radius, float speed) =>
-            new(Part(ParticleVisualKind.Dust, count * 4, life, radius, speed, -9.8f), EarthTint with { W = .5f })
-            { Rise = 2, Tier = 2, GroundGain = .7f, Extra = true, Trail = 4, TrailSeconds = .055f, DelaySeconds = .04f };
+            new(Part(ParticleVisualKind.Ribbon, count * 4, life, radius, speed, -9.8f), EarthTint with { W = .5f })
+            { Rise = 2, Tier = 2, GroundGain = .7f, Trail = 4, TrailSeconds = .055f, DelaySeconds = .04f };
 
         static ParticleLayer Pictures(SheetClip clip, ParticleEmitterDescriptor part, Vector4 color) =>
             new(part, color) { Clip = clip, MaximumHeightShare = .22f };
@@ -244,7 +250,7 @@ internal static class ParticleEffectLayers
 
         ParticleLayer[] Column(int count, float life, float radius, float speed, Vector4 color, float shadow, float height, float opacity) =>
         [
-            new(Part(ParticleVisualKind.Smoke, count, life, radius, speed, -.1f), color) { Rise = 6, WindShare = 1, MaximumHeightShare = .06f },
+            new(Part(ParticleVisualKind.Smoke, count, life, radius, speed, -.1f), color) { Clip = ExplosionSheet.Smoke, Rise = 6, WindShare = 1, MaximumHeightShare = .06f },
             // Two overlapping shadows keep the darkness steady while each one fades in and out.
             new(Part(ParticleVisualKind.GroundShadow, 2, life, shadow, 0, 0), new(0, 0, 0, opacity))
             { Tier = 1, MaximumHeightShare = .2f, CloudHeightMeters = height }

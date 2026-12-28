@@ -109,6 +109,7 @@ internal sealed class ParticleEffectSubmission
             if (!useFallback) _authorized.Add(key, -1);
             if (!float.IsFinite(distance) || definition.MaximumDistance <= 0 || distance > definition.MaximumDistance) continue;
             float reach = useFallback ? MathF.Max(definition.MeshReach, instance.Transform.Scale.Length() * 2) : definition.Reach * ParticleEffectDefinitions.Scale(instance);
+            if (ParticleEffectDefinitions.HasRibbon(instance.VfxFeature.Kind)) reach = MathF.Max(reach, instance.Transform.Scale.Z);
             if (!float.IsFinite(reach)) continue;
             var bounds = new AxisAlignedBounds(position - new Vector3(reach), position + new Vector3(reach));
             if (!frustum.Intersects(bounds)) continue;
@@ -188,9 +189,10 @@ internal sealed class ParticleEffectSubmission
                 if (!frustum.Intersects(new AxisAlignedBounds(instance.Transform.Position - extent, instance.Transform.Position + extent))) continue;
                 float area = 0;
                 for (int particle = first; particle < end; particle++)
-                    area += MathF.Pow(layer.Growth(Math.Clamp(
+                    area += layer.FillsRadius ? 1 : MathF.Pow(layer.Growth(Math.Clamp(
                         layer.Age(particle, count, progress.Elapsed, continuous) / layer.Descriptor.LifetimeSeconds, 0, 1)), 2);
                 area *= MathF.Pow(radius * 2 * pixelsPerMeter, 2) / (width * (float)height);
+                if (ParticleEffectDefinitions.HasRibbon(candidate.Key.Kind)) area *= 64 / radius;
                 progress.Requested = true;
                 if (active > _particles.Length - _count || 
                     (layer.FillsRadius ? smokeCoverage + area > _settings.MaximumScreenCoverage / 2 : coverage + area > _settings.MaximumScreenCoverage))
@@ -235,7 +237,7 @@ internal sealed class ParticleEffectSubmission
         _count = 0;
     }
 
-    private int Count(in ParticleLayer layer) => _settings.Quality == ParticleQuality.Low && layer.Descriptor.Count > 2
+    private int Count(in ParticleLayer layer) => _settings.Quality == ParticleQuality.Low && !layer.FillsRadius && layer.Descriptor.Count > 2
         ? Math.Max(2, layer.Descriptor.Count / 2) : layer.Descriptor.Count;
 
     private static (int First, int End) ActiveRange(in ParticleLayer layer, int count, float elapsed)
@@ -287,6 +289,14 @@ internal sealed class ParticleEffectSubmission
     private void Emit(in ParticleLayer layer, EffectKey key, in RenderInstance instance, in Progress progress,
         float scale, float radius, int count, int first, int end)
     {
+        if (ParticleEffectDefinitions.HasRibbon(key.Kind))
+        {
+            Vector3 segment = Vector3.Transform(Vector3.UnitZ, instance.Transform.Rotation) * instance.Transform.Scale.Z;
+            _particles[_count++] = new(new(instance.Transform.Position - segment * .5f, progress.Elapsed),
+                new(segment, layer.Descriptor.LifetimeSeconds), new(_cloudLight * new Vector3(.35f, .34f, .32f), .45f),
+                new(radius, 0, (float)ParticleVisualKind.Ribbon, 0));
+            return;
+        }
         ParticleEmitterDescriptor descriptor = layer.Descriptor;
         bool shadow = descriptor.Visual == ParticleVisualKind.GroundShadow;
         float life = descriptor.LifetimeSeconds;
@@ -322,7 +332,7 @@ internal sealed class ParticleEffectSubmission
             // Dust behind a clod starts and ends later than the clod.
             if (layer.Trail > 0 && (age < 0 || age >= life)) continue;
             Vector3 place = layer.FillsRadius ? origin + ParticleLayer.PuffOffset(particle, count, instance.Transform.Scale.X) : origin;
-            float visual = (float)descriptor.Visual;
+            float visual = layer.FillsRadius ? (float)ParticleVisualKind.SmokeScreen : (float)descriptor.Visual;
             if (layer.Clip is { } clip)
             {
                 // Events count upwards, so neighbors start with different variants. The clouds of one event take turns.
@@ -352,7 +362,7 @@ internal sealed class ParticleEffectSubmission
     private static int TypeIndex(ParticleVisualKind visual) => visual switch
     {
         ParticleVisualKind.Flash => (int)ParticleVisualKind.Explosion,
-        ParticleVisualKind.Debris => (int)ParticleVisualKind.Dust,
+        ParticleVisualKind.Debris or ParticleVisualKind.Ribbon => (int)ParticleVisualKind.Dust,
         ParticleVisualKind.GroundShadow => (int)ParticleVisualKind.Smoke,
         _ => (int)visual
     };
