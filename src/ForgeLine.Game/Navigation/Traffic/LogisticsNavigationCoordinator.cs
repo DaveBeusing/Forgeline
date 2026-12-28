@@ -26,9 +26,11 @@ internal sealed partial class LogisticsNavigationCoordinator
     private readonly HierarchicalNavigationSystem _navigation;
     private readonly TerrainWorld _terrain;
     private readonly GroundMovementSystemOptions _movementOptions;
-    private readonly AxisAlignedBounds[] _authored;
-    private readonly bool _authoredOverflow;
-    private readonly NearbyObstacles? _nearbyAuthored;
+    private AxisAlignedBounds[] _authored;
+    private bool _authoredOverflow;
+    private NearbyObstacles? _nearbyAuthored;
+    private readonly IReadOnlyList<AxisAlignedBounds> _authoredSource;
+    private readonly SettlementBuildingState? _settlementBuildings;
     private readonly PredictiveTrafficPlanner _traffic = new();
     private readonly ContinuousNavigationMotionPlanner _motion = new(new(MaximumWaypoints, 16, 24, 2, 12));
     private readonly NavigationMotionArbitrator _arbitrator = new(MaximumVehicles, MaximumBodies);
@@ -60,12 +62,15 @@ internal sealed partial class LogisticsNavigationCoordinator
         25, 60, 3, MaximumVehicles, 128, 128);
 
     internal LogisticsNavigationCoordinator(HierarchicalNavigationSystem navigation, TerrainWorld terrain,
-        GroundMovementSystemOptions movementOptions, IReadOnlyList<AxisAlignedBounds> authoredObstacles)
+        GroundMovementSystemOptions movementOptions, IReadOnlyList<AxisAlignedBounds> authoredObstacles,
+        SettlementBuildingState? settlementBuildings = null)
     {
         ArgumentNullException.ThrowIfNull(navigation);
         ArgumentNullException.ThrowIfNull(terrain);
         ArgumentNullException.ThrowIfNull(movementOptions);
         ArgumentNullException.ThrowIfNull(authoredObstacles);
+        _authoredSource = authoredObstacles;
+        _settlementBuildings = settlementBuildings;
         _authoredOverflow = authoredObstacles.Count > MaximumBodies;
         _authored = authoredObstacles.Take(MaximumBodies).ToArray();
         _nearbyAuthored = _authored.Length > NearbyObstacles.Threshold ? new(_authored) : null;
@@ -145,6 +150,10 @@ internal sealed partial class LogisticsNavigationCoordinator
     {
         var world = _navigation.World;
         if (ReferenceEquals(world, _sourceWorld)) return;
+        // A collapsed civil building must leave the collision snapshot as well as the route grid.
+        _authoredOverflow = _authoredSource.Count > MaximumBodies;
+        _authored = _authoredSource.Take(MaximumBodies).ToArray();
+        _nearbyAuthored = _authored.Length > NearbyObstacles.Threshold ? new(_authored) : null;
         var capabilities = NavigationCapabilities.For(NavigationMovementClass.Wheeled);
         _snapshot = new(world, world.GetSectorGraph(capabilities), capabilities, _terrain,
             0, 1, NavigationModuleAvailability.NotConnected, [], []);
