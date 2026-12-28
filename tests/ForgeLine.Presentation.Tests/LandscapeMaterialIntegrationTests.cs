@@ -1,6 +1,10 @@
 using System.Numerics;
 using System.Reflection;
 using ForgeLine.Graphics;
+using ForgeLine.Assets;
+using ForgeLine.Core;
+using ForgeLine.Game;
+using ForgeLine.World;
 using ForgeLine.Platform.Windows;
 using ForgeLine.Presentation.TerrainResidency;
 using ForgeLine.Presentation.Tests.TerrainResidency;
@@ -11,6 +15,74 @@ namespace ForgeLine.Presentation.Tests;
 [Collection("Native scene output")]
 public sealed class LandscapeMaterialIntegrationTests
 {
+    [Fact]
+    public void VisibleBeltExtendedWaterAndRealFoliageContributeToTheSameBorderFrame()
+    {
+        MatchComposition map = ScenarioRegistry.Default.Resolve(SplitBasinBattlefield.CompositionKey);
+        var original = map.CreateTerrain(map.Battlefield);
+        MapWater river = MapWater.Create(map.Battlefield, original)!;
+        var profile = AuthoredGroundDetail.CreateTerrainProfile(map.Battlefield, original).WithSurroundings(river.Ground);
+        RuntimeAssetCatalog catalog = RuntimeAssetCatalog.Load(Path.Combine(Root(), "assets/runtime"));
+        using var platform = new WindowsPlatform();
+        using var window = platform.CreateWindow(new("FORGELINE Border Coexistence", 640, 360));
+        using var graphics = GraphicsDeviceFactory.CreateForWindow(window, new() { ForceSoftwareAdapter = true, EnableVSync = false, EnableDebugLayer = false });
+        graphics.ConfigureSceneOutput(new(true, 1, false));
+        // Pixel omission witnesses have no temporal jitter/history or time-varying vegetation/water.
+        graphics.ConfigurePostProcessing(new() { Antialiasing = AntialiasingMode.Disabled });
+        using var terrain = new TerrainRenderer(graphics, river.Ground, presentationProfile: profile, runtimeAssets: catalog) { DebugChunksEnabled = false };
+        using var instances = new SimpleInstanceRenderer(graphics, catalog, vegetationMotion: false);
+        using var particles = new ParticleVfxRenderer(graphics, null);
+        using var water = new WaterRenderer(graphics, river, SceneLightingSettings.Default, TerrainSurfaceDetailSettings.Default, false, profile.Surroundings);
+        float z = original.WorldBounds.Minimum.Z - 250;
+        float x = river.Course.At(original.WorldBounds.Minimum.Z).Position.X;
+        ForestModel model = ForestCatalog.Get("oak_a");
+        Vector3 place = new(x + 65, 0, z - 10);
+        place.Y = profile.Surroundings!.Height(place.X, place.Z);
+        var plant = new RenderInstance(new(7, 1), new(place, Quaternion.Identity, ForestPalette.Size(model, 12)), new(1), RenderMaterialHandle.Default,
+            RenderVisibilityMask.World, WorldFeature: new(WorldVisualId.VegetationBroadleaf, WorldPresentationKind.Vegetation, default, false))
+            { Decoration = new(7, model.AssetId, ForestPalette.PivotHeight(model), 1) };
+        var snapshots = new PresentationSnapshotBuffer();
+        snapshots.Publish(new(new(1), TimeSpan.FromMilliseconds(50), 1, new[] { plant }));
+        var world = new RenderWorld(); Assert.True(world.Update(snapshots));
+        var camera = new RtsCamera(new() { InitialTarget = new(x + 20, river.Level(original.WorldBounds.Minimum.Z) + 10, z), InitialDistance = 120 });
+        int width = graphics.Diagnostics.Surface.Width, height = graphics.Diagnostics.Surface.Height;
+        var frustum = ViewFrustum.FromViewProjection(camera.GetMatrices(width, height).ViewProjection);
+        Assert.DoesNotContain(river.Ground.Chunks, chunk => frustum.Intersects(chunk.Bounds));
+        byte[] full = Capture(true, true);
+        Assert.True(terrain.LastDiagnostics.DrawCalls > 0); // With no playable chunks in view these are actual belt draws.
+        Assert.True(water.Diagnostics.DrawCalls > 0); // The original map river is behind the camera: this is extended water.
+        Assert.InRange(instances.LastDiagnostics.RuntimeMeshInstances, 1, 2);
+        Assert.Equal(0, instances.LastDiagnostics.FallbackMeshInstances);
+        byte[] noWater = Capture(false, true), noForest = Capture(true, false);
+        Assert.NotEqual(full, noWater); Assert.NotEqual(full, noForest);
+        Assert.Equal(full, Capture(true, true));
+        Assert.Equal(0, graphics.Diagnostics.Resources.TextureBindingFailureCount);
+        Assert.Equal(0, graphics.Diagnostics.Health.SubmissionFaultCount);
+        string output = Path.Combine(Root(), "artifacts/pr652-conflict-repair/native", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(output);
+        TerrainCaptureImage.WritePng(Path.Combine(output, "border-belt-water-foliage-warp.png"), width, height, full);
+        TerrainCaptureImage.WritePng(Path.Combine(output, "border-water-omitted-warp.png"), width, height, noWater);
+        TerrainCaptureImage.WritePng(Path.Combine(output, "border-foliage-omitted-warp.png"), width, height, noForest);
+
+        byte[] Capture(bool drawWater, bool drawForest)
+        {
+            terrain.Prepare(camera, width, height);
+            instances.Prepare(camera, world, new(width, height, 1, null, 0, 3));
+            particles.Prepare(world, camera, width, height, 0);
+            byte[] result = graphics.CaptureFrame(terrain.Background, context =>
+            {
+                context.BeginPass(GraphicsFramePass.World);
+                terrain.Render(context, camera);
+                if (drawForest) instances.Render(context, camera, world, 1, 3, particles);
+                bool open = drawWater && water.Render(context, camera, world, 3);
+                particles.Render(context, camera, open);
+                if (open) context.EndParticlePass();
+                context.BeginPass(GraphicsFramePass.Overlay);
+            });
+            instances.Submit(); instances.Retire();
+            return result;
+        }
+    }
     [Fact]
     public void BeltRecordOffsetsAndAllStaticPayloadCountersMatchTheActualUploads()
     {
