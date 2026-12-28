@@ -38,7 +38,9 @@
 
 Authoritative match composition is owned by `MatchRuntime` in `ForgeLine.Game`. The client creates that shared runtime with the `Gameplay` profile, Player 1 explicitly human-controlled, Player 2 computer-controlled, and a host-owned `JobScheduler`. It then adds only presentation/platform concerns around the shared simulation.
 
-The client consumes the platform input stream through `ForgeLine.Input` and updates the presentation-only RTS camera and interaction controllers on the platform owner. A dedicated simulation owner advances the fixed-tick runtime and publishes immutable snapshots; a dedicated render owner consumes the latest complete snapshot and renders the authoritative skirmish together with depth-tested chunked terrain. RTS selection, movement commands, hierarchical navigation, shared-route formation movement, and the integrated tactical systems are active development capabilities. Synthetic render instances are opt-in through `--render-stress`, are created after gameplay runtime construction, and therefore do not participate in the authoritative starting navigation obstacle set. Production unit art, the final RTS combat-command UI, and audio playback remain deferred.
+The platform owner reads input through `ForgeLine.Input` and updates the RTS camera and interaction controllers. A dedicated simulation owner advances the fixed-tick runtime and publishes immutable snapshots. A dedicated render owner draws those snapshots, including terrain, units, buildings and tactical overlays.
+
+The client includes [unit artwork](DirectorateUnitAssets.md), the [battlefield HUD](GraphicalBattlefieldHud.md), [action menus](WorldAnchoredActionMenus.md) and [spatial audio playback](SpatialWorldAudio.md). Synthetic instances added with `--render-stress` are presentation load; they do not participate in gameplay navigation.
 
 ## Platform Boundary
 
@@ -46,7 +48,7 @@ Platform-facing contracts are exposed through `ForgeLine.Platform.Windows`:
 
 - `IPlatform` owns the platform clock, window creation, message pumping, and bounded message waiting.
 - `IWindow` exposes client dimensions, DPI, focus/minimize state, supported window mode changes, queued window events, and a platform-facing native-handle adapter.
-- `NativeWindowHandle` carries the opaque native target required by the future graphics boundary without exposing Win32 types or constants to higher layers.
+- `NativeWindowHandle` carries the opaque graphics target without exposing Win32 types or constants to higher layers.
 - `IClock` lives in `ForgeLine.Core` because timing is low-level infrastructure. The Windows implementation uses the runtime high-resolution monotonic stopwatch source.
 
 Direct Win32 interop remains internal to `ForgeLine.Platform.Windows`.

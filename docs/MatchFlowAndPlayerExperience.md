@@ -262,7 +262,7 @@ HUD intelligence data comes only from the local player's `FactionIntelligenceSto
 
 No raw enemy ECS scan is used for player-visible intelligence. Known-contact counts therefore respect the same faction-specific sensing and Fog-of-War rules as targeting and presentation extraction.
 
-A standalone minimap renderer is not introduced in this package. The existing faction-filtered intelligence snapshot, explored/visible grid state, contact state, terrain bounds, and render-world extraction already form the data foundation for a later minimap without creating a second visibility model or a new major rendering subsystem.
+The minimap and strategic map consume copied terrain and faction-filtered intelligence. They share the existing visibility model and do not query hidden enemy state. See [alerts and strategic map](ActionableAlertsAndStrategicMap.md) and [tactical interface](GraphicalTacticalInterface.md).
 
 ## Development statistics
 
@@ -273,7 +273,7 @@ The terminal HUD currently reports the statistics that existing authoritative st
 - locally completed post-start buildings;
 - locally processed output quantity.
 
-Historical unit-loss and delivered-supply totals remain deferred until those systems expose durable per-player metrics.
+The [after-action debrief](AfterActionStrategicDebrief.md) also exposes bounded first/latest journal observations, including supply deliveries. These observations are not complete delivery totals or casualty history.
 
 ## Validation
 
@@ -299,16 +299,9 @@ The repository CI remains responsible for the full Release build, Windows client
 
 ## Current UX limitations
 
-This is the minimum coherent vertical-slice player experience, not final UI polish.
+The resource bar summarizes Command Core stock rather than every distributed inventory. Notifications are transient; the optional saved debrief retains bounded observations rather than a complete event history.
 
-Current limitations include:
-
-- the top resource bar summarizes the starting Command Core inventory rather than aggregating every distributed inventory in the economy;
-- transient event history/notification queues are not yet persistent;
-- the surrender command path exists, but a dedicated final frontend/menu affordance is still deferred;
-- localization, audio feedback, and a future authored UI atlas/vector representation remain deferred.
-
-The in-match HUD itself now has a qualified production visual hierarchy. Common 1280×720, 1920×1080, 2560×1440, and representative 3440×1440 layouts are covered at the 96-DPI baseline and higher-DPI values. Selected, hovered, pressed, disabled, warning, critical, fog, supply, technology, and terminal states retain explicit text/icon/shape or pattern meaning instead of relying on tint alone.
+The client includes [compiled HUD artwork](GraphicalBattlefieldHud.md), [menu controls](PreAlphaUxAndOperations.md) and [audio feedback](SpatialWorldAudio.md). Qualification remains tied to each report's source, display and environment. These implemented surfaces do not establish final visual acceptance.
 
 ## Player Action Surface
 
