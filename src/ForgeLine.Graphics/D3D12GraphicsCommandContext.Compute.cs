@@ -129,7 +129,7 @@ internal sealed partial class D3D12GraphicsCommandContext
         D3D12GraphicsBuffer native = ValidateArguments(arguments, offsetInBytes, checked((long)maximumDraws * stride));
         D3D12GraphicsBuffer? nativeCount = count is null ? null : ValidateArguments(count, countOffsetInBytes, 4);
         _owner.RejectFrameEvidence();
-        _owner.RecordIndirectDraws(maximumDraws);
+        _owner.RecordIndirectDraws();
         PrepareWritableInputs();
         native.UseForReading(_commandList);
         nativeCount?.UseForReading(_commandList);
