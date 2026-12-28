@@ -25,7 +25,7 @@ internal sealed partial class D3D12GraphicsDevice
         RequireKeptShadows(cascade);
         if (_keptShadowMap is null)
         {
-            _keptShadowMap = _barriers!.CreateLastingTarget(_device, _shadowTarget!.Description, FrameTargetUse.DepthWrite);
+            _keptShadowMap = _barriers!.CreateLastingTarget(_device, _shadowTarget!.Description, FrameTargetUse.DepthWrite, new ClearValue(Format.D32_Float, 1, 0));
             _keptShadowMap.Name = "ForgeLine Kept Shadows";
             _keptShadowUse = FrameTargetUse.DepthWrite;
             _device.CreateDepthStencilView(_keptShadowMap, new DepthStencilViewDescription
