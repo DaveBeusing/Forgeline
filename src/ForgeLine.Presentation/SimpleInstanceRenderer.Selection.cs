@@ -126,7 +126,7 @@ public sealed partial class SimpleInstanceRenderer
         {
             CameraPosition = camera.Position,
             SceneryShare = DecorationSource?.DetailShare(camera) ?? RtsOverviewDetail.SceneryShare(camera),
-            UnitScale = RtsOverviewDetail.UnitScale(camera),
+            UnitShare = RtsOverviewDetail.UnitShare(camera),
             MainViews = mainViews
         };
         _cardSelects = false;
@@ -376,7 +376,7 @@ public sealed partial class SimpleInstanceRenderer
     private struct SelectionFrame
     {
         internal Vector3 CameraPosition;
-        internal float SceneryShare, UnitScale;
+        internal float SceneryShare, UnitShare;
         internal int MainViews;
     }
 
@@ -459,5 +459,5 @@ public sealed partial class SimpleInstanceRenderer
     }
 
     private readonly record struct PartGroupKey(int Mesh, int Material, int Part, bool Decal);
-    private readonly record struct SelectedLod((EntityId Entity, uint Identity) Object, int Lod);
+    private readonly record struct SelectedLod((EntityId Entity, uint Identity) Object, LevelFade Fade);
 }

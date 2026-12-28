@@ -123,7 +123,7 @@ public sealed partial class SimpleInstanceRenderer
         (history.Previous, history.Current) = (history.Current, history.Previous);
         history.Current.Clear();
         for (int i = 0; i < _activeBlocks; i++)
-            foreach (SelectedLod lod in CollectionsMarshal.AsSpan(_blocks[i].Lods)) history.Current[lod.Object] = lod.Lod;
+            foreach (SelectedLod lod in CollectionsMarshal.AsSpan(_blocks[i].Lods)) history.Current[lod.Object] = lod.Fade;
     }
 
     // Returns null if the soldiers keep their unposed mesh. They then share the draw call of all other copies.

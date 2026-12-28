@@ -218,6 +218,8 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         if (_graphics.IsRecording) throw new InvalidOperationException("Prepare assets before command recording.");
         if (request.Width < 1 || request.Height < 1) throw new ArgumentOutOfRangeException(nameof(request));
         _keepsShadows = request.KeepsShadows;
+        _fadeClock = BlendsLevels ?? _graphics.MayUseEarlierFrames ? LevelFade.Clock(FadeClock?.Invoke() ?? Environment.TickCount64) : 0;
+        (_earlierCardView, _nextCardView) = (_fadeClock != 0 ? _nextCardView : null, null);
         _shadowPlan = default;
         AdvanceStreaming();
         PrepareDecorations(camera, world, request);
@@ -246,6 +248,11 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         if (_runtimeAssets?.FrameActive == true) _runtimeAssets.Submit();
     }
     public void Retire() { _decorations?.Retire(); if (_runtimeAssets?.FrameActive == true) _runtimeAssets.Retire(); }
+
+    /// <summary>For tests: whether detail levels change gradually, and the time for it. Captured pictures only show finished changes.</summary>
+    internal bool? BlendsLevels { get; set; }
+    internal Func<double>? FadeClock { get; set; }
+    private uint _fadeClock;
 
     private double _selectionMilliseconds;
     /// <summary>Running total of the time spent on choosing visible objects for all views and on sorting them into draw calls.</summary>
@@ -476,8 +483,8 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
 
     private sealed class CameraLodHistory
     {
-        internal Dictionary<(EntityId Entity, uint Identity), int> Previous = [];
-        internal Dictionary<(EntityId Entity, uint Identity), int> Current = [];
+        internal Dictionary<(EntityId Entity, uint Identity), LevelFade> Previous = [];
+        internal Dictionary<(EntityId Entity, uint Identity), LevelFade> Current = [];
     }
 
     [StructLayout(LayoutKind.Sequential)]

@@ -71,8 +71,8 @@ public sealed partial class SimpleInstanceRenderer
                 else
                 {
                     float stays = 1 - look.FadeShare;
-                    AddPart(transform, place, look.Mesh, -1, part with { Color = part.Color with { W = stays } });
-                    AddPart(transform, place, look.FadeMesh, -1, part with { Color = part.Color with { W = -stays } });
+                    AddPart(transform, place, look.Mesh, -1, part with { Color = part.Color with { W = LevelFade.Coming(stays) } });
+                    AddPart(transform, place, look.FadeMesh, -1, part with { Color = part.Color with { W = LevelFade.Going(stays) } });
                 }
             }
             if (shadows != 0) AddPart(transform, place, look.ShadowMesh, -1, source with { Views = (byte)shadows, Moves = false });

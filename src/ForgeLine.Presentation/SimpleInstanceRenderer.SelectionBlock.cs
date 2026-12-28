@@ -72,7 +72,7 @@ public sealed partial class SimpleInstanceRenderer
         internal readonly List<BlockGroup> Groups = [];
         internal readonly List<SelectedLod> Lods = [];
         /// <summary>Instances that the graphics card has to leave out in this picture.</summary>
-        internal readonly List<(int Instance, int Level)> Claimed = [];
+        internal readonly List<(int Instance, LevelFade Fade)> Claimed = [];
         internal readonly List<MissingEntry> Missing = [];
         /// <summary>Parts that the render thread looks at itself: units and effects for highlights, and posed soldiers.</summary>
         internal readonly List<int> Special = [];
@@ -94,6 +94,8 @@ public sealed partial class SimpleInstanceRenderer
         private bool _unresolved;
         // Level of the look that is being described for the graphics card, or -1.
         private int _describedLevel = -1;
+        private int _forcedLevel = -1;
+        private float _opacity = 1;
 
         internal int RangeIndex(int group, int view, bool foreground) => (group * owner._viewCount + view) * 2 + (foreground ? 1 : 0);
 
@@ -175,7 +177,7 @@ public sealed partial class SimpleInstanceRenderer
             ObjectKind kind = objects.KindOf(owner._tables.SlotOf(index));
             if (kind != ObjectKind.Near) return kind == ObjectKind.Processor;
             if (!objects.IsNear(instance, DiameterOf(input, instance))) return false;
-            Claimed.Add((index, 0));
+            Claimed.Add((index, default));
             return true;
         }
 
@@ -187,7 +189,7 @@ public sealed partial class SimpleInstanceRenderer
             Clear();
             _describedLevel = level;
             int batched = 0;
-            bool drawn = Assemble(owner._selectionInput, instance, instance.Transform.ToMatrix(), 0, 1, 1, false, diameter, 1, null, 0, ref batched);
+            bool drawn = Assemble(owner._selectionInput, instance, instance.Transform.ToMatrix(), 0, 1, 1, false, diameter, 1, null, null, ref batched);
             _describedLevel = -1;
             return drawn;
         }
@@ -207,8 +209,8 @@ public sealed partial class SimpleInstanceRenderer
             if (views == 0 || (instance.Visibility & RenderVisibilityMask.World) == 0 || !owner._vegetation.Includes(instance, frame.CameraPosition) ||
                 !instance.Mesh.IsValid || !instance.Material.IsValid) return;
             bool unit = instance.UnitFeature.IsSpecified;
-            float sceneryScale = unit ? frame.UnitScale : VegetationRenderSettings.OverviewScale(instance, frame.SceneryShare);
-            if (sceneryScale <= 0) return;
+            float sceneryScale = unit ? 1 : VegetationRenderSettings.OverviewScale(instance, frame.SceneryShare);
+            if (sceneryScale <= 0 || unit && frame.UnitShare <= 0) return;
 
             if (effect && EffectStart + ++EffectRequests > PresentationExtractor.MaximumSnapshotEffects) return;
             if (instance.WorldFeature.Kind == WorldPresentationKind.ResourceDeposit && !ValidResourceTransform(instance.Transform))
@@ -236,29 +238,57 @@ public sealed partial class SimpleInstanceRenderer
             float diameter = DiameterOf(input, instance);
             var lodKey = (instance.Entity, instance.DebugIdentity);
             bool lodIdentity = instance.Entity.IsValid || instance.DebugIdentity != 0;
-            int previousLod = lodIdentity && owner._activeLodHistory!.Current.TryGetValue(lodKey, out int retained) ? retained : 0;
-            Assemble(input, instance, baseTransform, rootIndex, views, firstViews, fieldPiece, diameter, sceneryScale, lodIdentity ? lodKey : null, previousLod, ref rootBatched);
+            LevelFade? past = lodIdentity && owner._activeLodHistory!.Current.TryGetValue(lodKey, out LevelFade retained) ? retained : null;
+            if (past is null && owner._earlierCardView is { } seen && Claimed.Count > 0 && Claimed[^1].Instance == rootIndex && seen.Frustum.Intersects(bounds))
+            {
+                // Until now the graphics card has drawn it, which only does so below the size at which parts move.
+                float before = ScreenSpaceLod.ProjectedDiameter(instance.Transform.Position, PresentationBounds.ResolveLocalHalfExtents(instance).Length(), seen.Matrices, input.Height);
+                int level = unit ? SkinPresentationBounds.SelectLod(instance, before, 1, owner._lodDiameterScale) : ScreenSpaceLod.Select(before, 1, 150, 45, owner._lodDiameterScale);
+                past = new(level, level, 0);
+            }
+            Assemble(input, instance, baseTransform, rootIndex, views, firstViews, fieldPiece, diameter, sceneryScale, lodIdentity ? lodKey : null, past, ref rootBatched);
+        }
+
+        /// <summary>Adds one of the two levels between which an object changes.</summary>
+        private void Blend(in SelectionInput input, in RenderInstance instance, in Matrix4x4 baseTransform, int rootIndex, int views, bool fieldPiece,
+            float diameter, float sceneryScale, int level, float opacity, ref int rootBatched)
+        {
+            (_forcedLevel, _opacity) = (level, opacity);
+            Assemble(input, instance, baseTransform, rootIndex, views, 0, fieldPiece, diameter, sceneryScale, null, null, ref rootBatched);
+            if (_unresolved) { Incomplete = true; _unresolved = false; }
+            (_forcedLevel, _opacity) = (-1, 1);
         }
 
         /// <summary>Chooses the meshes for a size on the screen and adds the parts of the object.</summary>
         private bool Assemble(in SelectionInput input, in RenderInstance instance, in Matrix4x4 baseTransform, int rootIndex, int views, int firstViews,
-            bool fieldPiece, float diameter, float sceneryScale, (EntityId Entity, uint Identity)? lodKey, int previousLod, ref int rootBatched)
+            bool fieldPiece, float diameter, float sceneryScale, (EntityId Entity, uint Identity)? lodKey, LevelFade? past, ref int rootBatched)
         {
             ref readonly SelectionFrame frame = ref owner._selectionFrame;
             bool effect = instance.VfxFeature.IsSpecified, decal = instance.DecalFeature.IsSpecified, unit = instance.UnitFeature.IsSpecified;
             SelectedLook look = default;
             look.Mesh = look.Material = look.Attachment = look.Turret = look.FadeMesh = look.ShadowMesh = -1;
             look.RetainedLod = -1;
-            bool drawn = ResolveLook(input, instance, diameter, previousLod, views, firstViews, ref look);
-            // Level 0 is also the answer for an object that is not listed.
-            if (look.RetainedLod > 0 && lodKey is { } key && (views & frame.MainViews) != 0)
+            bool drawn = ResolveLook(input, instance, diameter, past?.Level ?? 0, views, firstViews, ref look);
+            LevelFade fade = default;
+            // Without fades, level 0 is also the answer for an object that is not listed.
+            if ((look.RetainedLod > 0 || look.RetainedLod == 0 && owner._fadeClock != 0) && lodKey is { } key && (views & frame.MainViews) != 0)
             {
-                Lods.Add(new(key, look.RetainedLod));
+                fade = owner._fadeClock != 0 && past is { } known ? known.Next(look.RetainedLod, owner._fadeClock) : new(look.RetainedLod, look.RetainedLod, 0);
+                Lods.Add(new(key, fade));
                 // The graphics card goes on from the same level when it takes the object back.
-                if (Claimed.Count > 0 && Claimed[^1].Instance == rootIndex) Claimed[^1] = (rootIndex, look.RetainedLod);
+                if (Claimed.Count > 0 && Claimed[^1].Instance == rootIndex) Claimed[^1] = (rootIndex, fade);
             }
             if (_unresolved) { Incomplete = true; _unresolved = false; return false; }
             if (!drawn) return false;
+            if (fade.From != fade.Level)
+            {
+                float share = fade.ShareAt(owner._fadeClock);
+                int shadows = views & ~frame.MainViews;
+                if (shadows != 0) Blend(input, instance, baseTransform, rootIndex, shadows, fieldPiece, diameter, sceneryScale, fade.Level, 1, ref rootBatched);
+                Blend(input, instance, baseTransform, rootIndex, views & frame.MainViews, fieldPiece, diameter, sceneryScale, fade.Level, LevelFade.Coming(share), ref rootBatched);
+                Blend(input, instance, baseTransform, rootIndex, views & frame.MainViews, fieldPiece, diameter, sceneryScale, fade.From, LevelFade.Going(share), ref rootBatched);
+                return true;
+            }
 
             bool textured = look.Material >= 0 && (look.Mesh < 0 || owner.MeshOf(look.Mesh).SupportsTexturedMaterial);
             if (decal && (look.Mesh < 0 || !textured || owner.MaterialOf(look.Material).UsesDevelopmentFallback || !float.IsFinite(instance.DecalFeature.Opacity)))
@@ -269,6 +299,8 @@ public sealed partial class SimpleInstanceRenderer
 
             Vector4 color = ResolveColor(instance, look.Material >= 0 ? owner.MaterialOf(look.Material).BaseColorFactor : null);
             if (decal) color.W *= Math.Clamp(instance.DecalFeature.Opacity, 0, .65f);
+            else if (_opacity != 1) color.W = _opacity;
+            else if (unit && frame.UnitShare < 1 && _describedLevel < 0) color.W = LevelFade.Coming(frame.UnitShare);
             Matrix4x4 transform = baseTransform;
             // Effects and the pieces of a deposit have places of their own, all others sit on their object.
             bool free = fieldPiece || effect;
@@ -284,7 +316,7 @@ public sealed partial class SimpleInstanceRenderer
                 transform = VegetationVisualMotion.Transform(instance, diameter, seconds);
                 if (motionDrawn && owner._motionSeconds is { } earlier)
                     swayed = VegetationVisualMotion.Transform(instance, diameter, earlier);
-                if (diameter > 18)
+                if (diameter > 18 && _forcedLevel < 0)
                     for (int view = 0; view < owner._viewCount; view++) if ((views & 1 << view) != 0) Counts[view].AnimatedVegetation++;
             }
             if (instance.Decoration.IsCrop)
@@ -350,7 +382,7 @@ public sealed partial class SimpleInstanceRenderer
             string? material = null;
             if (instance.UnitFeature.IsSpecified)
             {
-                var lod = (UnitAssetLod)SkinPresentationBounds.SelectLod(instance, diameter, previousLod, owner._lodDiameterScale);
+                var lod = (UnitAssetLod)Level(SkinPresentationBounds.SelectLod(instance, diameter, previousLod, owner._lodDiameterScale));
                 UnitPresentationDefinition definition = UnitPresentationCatalog.Get(instance.UnitFeature.Unit);
                 material = definition.MaterialAssetId;
                 bool wreck = instance.UnitFeature.IsWreck;
@@ -373,7 +405,7 @@ public sealed partial class SimpleInstanceRenderer
             else if (instance.BuildingFeature.IsSpecified)
             {
                 var lod = instance.BuildingFeature.IsConstruction || instance.BuildingFeature.IsDestroyed ? BuildingAssetLod.Lod0
-                    : (BuildingAssetLod)ScreenSpaceLod.Select(diameter, previousLod, 150.0f, 45.0f, owner._lodDiameterScale);
+                    : (BuildingAssetLod)Level(ScreenSpaceLod.Select(diameter, previousLod, 150.0f, 45.0f, owner._lodDiameterScale));
                 look.Building = BuildingPresentationCatalog.TryGet(instance.BuildingFeature.Building, out _);
                 material = BuildingPresentationCatalog.ResolveMaterialAssetId(instance.BuildingFeature);
                 look.Mesh = FindMesh(BuildingPresentationCatalog.ResolveMeshAssetId(instance.BuildingFeature, lod));
@@ -430,7 +462,7 @@ public sealed partial class SimpleInstanceRenderer
             }
             else if (instance.Decoration.IsSpecified)
             {
-                int lod = owner.SelectDecorationLod(instance, diameter, previousLod);
+                int lod = Level(owner.SelectDecorationLod(instance, diameter, previousLod));
                 look.Mesh = FindMesh(owner.DecorationMesh(instance.Decoration, lod));
                 if (_unresolved) return false;
                 if (owner._runtimeAssets is not null && look.Mesh < 0) look.Mesh = FindMesh(instance.Decoration.MeshAssetId!);
@@ -457,10 +489,14 @@ public sealed partial class SimpleInstanceRenderer
         }
 
         private WorldAssetLod SelectWorldLod(float diameter, int previousLod) =>
-            ScreenSpaceLod.Select(diameter, previousLod, 65.0f, 18.0f, owner._lodDiameterScale) > 0 ? WorldAssetLod.Reduced : WorldAssetLod.High;
+            Level(ScreenSpaceLod.Select(diameter, previousLod, 65.0f, 18.0f, owner._lodDiameterScale)) > 0 ? WorldAssetLod.Reduced : WorldAssetLod.High;
+
+        /// <summary>While an object changes its level, both are drawn and neither depends on the size.</summary>
+        private int Level(int natural) => _forcedLevel >= 0 ? _forcedLevel : natural;
 
         private void CountLod(int views, int lod)
         {
+            if (_forcedLevel >= 0) return;
             for (int view = 0; view < owner._viewCount; view++)
             {
                 if ((views & 1 << view) == 0) continue;
@@ -471,6 +507,7 @@ public sealed partial class SimpleInstanceRenderer
 
         private void AddResourceDiagnostics(int views, in ResourceDepositRenderDiagnostics added)
         {
+            if (_forcedLevel >= 0) return;
             for (int view = 0; view < owner._viewCount; view++)
                 if ((views & 1 << view) != 0) Counts[view].Resources = Counts[view].Resources.Plus(added);
         }

@@ -1,5 +1,6 @@
 #include "SceneShadow.hlsli"
 #include "PbrLighting.hlsli"
+#include "LevelFade.hlsli"
 
 struct PixelInput
 {
@@ -16,6 +17,7 @@ struct PixelInput
 
 float4 PSMain(PixelInput input) : SV_Target0
 {
+    float opacity = FadeLevel(input.Color.a, input.Position.xy);
     float3 color =
         ApplySceneLighting(
             input.Color.rgb,
@@ -32,5 +34,5 @@ float4 PSMain(PixelInput input) : SV_Target0
 
     return float4(
         color,
-        SURFACE_ALPHA(input.Color.a));
+        SURFACE_ALPHA(opacity));
 }

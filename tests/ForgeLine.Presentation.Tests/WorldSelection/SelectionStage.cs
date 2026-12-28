@@ -48,7 +48,7 @@ internal sealed class SelectionStage : IDisposable
     }
 
     internal SimpleInstanceRenderer CreateRenderer(RuntimeAssetCatalog? assets = null) =>
-        new(Graphics, assets, unitHighlights: true) { SelectsOnCard = true, WritesFromTables = true };
+        new(Graphics, assets, unitHighlights: true) { SelectsOnCard = true, WritesFromTables = true, BlendsLevels = false };
 
     internal SimpleInstanceRenderer CreateReference(RuntimeAssetCatalog? assets = null) => new(_reference, assets, unitHighlights: true) { SelectsOnCard = false };
 

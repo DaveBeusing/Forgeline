@@ -404,7 +404,7 @@ void CSMain(uint3 id : SV_DispatchThreadID, uint3 group : SV_GroupID)
     float scale = ScaleOf(item, shape.Traits & PlantTrait, pixels, place);
     float height = shape.Traits & Crop ? CropHeight(distance(item.Position, asfloat(Frame.Load3(64)))) : 1;
     uint level = LevelOf(shape, item.Size, pixels, next);
-    float stays = choice & FadeBit ? 1 - next : 1;
+    float stays = choice & FadeBit ? 1 - next : 1, opacity = choice & FadeBit ? 2 + stays : 1;
     Placement whole = PlaceItem(item, shape, scale, height, asfloat(Frame.Load2(48))), before = whole;
     if (choice >> MotionList & 1) before = PlaceItem(item, shape, scale, height, asfloat(Frame.Load2(56)));
     float3 color = shape.Color * item.Tint;
@@ -412,7 +412,7 @@ void CSMain(uint3 id : SV_DispatchThreadID, uint3 group : SV_GroupID)
     {
         if (!(choice >> list & 1)) continue;
         bool shadowList = list > 0 && list < RealViews;
-        WriteLevel(look, shadowList ? max(level, shape.ShadowLevel) : level, list, whole, before, color, shadowList ? 1 : stays);
+        WriteLevel(look, shadowList ? max(level, shape.ShadowLevel) : level, list, whole, before, color, shadowList ? 1 : opacity);
         if (!shadowList && choice & FadeBit) WriteLevel(look, level + 1, list, whole, before, color, -stays);
     }
 }

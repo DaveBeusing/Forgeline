@@ -31,6 +31,7 @@ public sealed partial class SimpleInstanceRenderer
         if (world.CurrentSnapshot?.ChunkDecorations is null) return;
         _decorations ??= new(_decorationFactory!());
         _decorations.Renderer.ThinsScenery = ThinsScenery;
+        _decorations.Renderer.BlendsLevels = BlendsLevels;
         _decorations.Renderer.ScenerySelectsOnCard = ScenerySelectsOnCard ?? (WritesFromTables == false ? false : null);
         _decorations.Prepare(camera, world, request, DecorationSettings);
     }

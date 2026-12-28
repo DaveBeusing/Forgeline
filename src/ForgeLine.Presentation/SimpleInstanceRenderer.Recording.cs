@@ -34,10 +34,11 @@ public sealed partial class SimpleInstanceRenderer
         if (_decorationPass) DecorationUploadMilliseconds = 0;
         bool highlighting = HighlightsRecorded(shadow);
         int view = ResolveView(DescribeSelection(camera, world, context.Width, context.Height, alpha, presentationSeconds, particles), shadowView?.ViewProjection);
-        if (_cardSelects && !CardUsable(context))
+        if (_cardSelects && !CardUsable(context) || _fadeClock != 0 && BlendsLevels != true && !context.MayUseEarlierFrames)
         {
-            // A capture has begun after the preparation. It needs everything from the processor.
-            _cardRefused = true;
+            // A capture has begun after the preparation. It needs everything from the processor, without the past.
+            _cardRefused |= _cardSelects;
+            _fadeClock = 0;
             try { SelectAgain(); }
             finally { _cardRefused = false; }
         }
