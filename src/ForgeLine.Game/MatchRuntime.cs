@@ -289,13 +289,14 @@ public sealed class MatchRuntime : IDisposable
 
         var inventories =
             new InventoryStore();
+        var settlementBuildings = new SettlementBuildingState(battlefield);
         var buildingPlacement =
             new BuildingPlacementService(
                 buildingDefinitions,
                 terrain,
                 spatialIndex,
                 new BattlefieldBuildableAreaQuery(
-                    battlefield)) { Scenery = battlefield.Settlement.Obstacles, Blockers = battlefield.StaticNavigationObstacles };
+                    battlefield)) { Scenery = settlementBuildings.SceneryObstacles, Blockers = settlementBuildings.StaticNavigationObstacles };
         var costPolicy =
             new PlayerCostPolicy(
                 runtimeSettings.Participants
@@ -421,6 +422,7 @@ public sealed class MatchRuntime : IDisposable
                 simulation.Entities,
                 inventories,
                 cargoTransport, terrain);
+        unitFactory.SettlementBuildings = settlementBuildings;
         var unitProduction =
             new UnitProductionSystem(
                 unitDefinitions,
@@ -484,7 +486,8 @@ public sealed class MatchRuntime : IDisposable
         navigation.ConnectVehicleRouting(terrain, simulation, groundMovement.NavigationClearanceMeters, scheduler,
             runtimeSettings.Composition.Key + "|" + runtimeSettings.Seed.ToString(System.Globalization.CultureInfo.InvariantCulture) +
             "|" + System.Text.Json.JsonSerializer.Serialize(runtimeSettings.Composition.Identity));
-        groundMovement.ConnectNavigation(navigation, terrain, battlefield.StaticNavigationObstacles);
+        groundMovement.SettlementBuildings = settlementBuildings;
+        groundMovement.ConnectNavigation(navigation, terrain, settlementBuildings.StaticNavigationObstacles);
         var strategicInfrastructure =
             new StrategicInfrastructureSystem(
                 logistics,
@@ -492,7 +495,7 @@ public sealed class MatchRuntime : IDisposable
                 navigation,
                 battlefield.StaticNavigationObstacles,
                 gridSettings,
-                sectorSettings) { CostPolicy = costPolicy };
+                sectorSettings) { CostPolicy = costPolicy, SettlementBuildings = settlementBuildings };
         strategicInfrastructure.BindBridgeRepairs(simulation, inventories, intelligence);
 
         var conveyors = new ConveyorConstructionService(simulation, terrain, spatialIndex, inventories, battlefield)
@@ -692,6 +695,7 @@ public sealed class MatchRuntime : IDisposable
             artillery,
             combatExecution,
             damage,
+            new SettlementBuildingDamageSystem(settlementBuildings, combatRuntime, weapons, artilleryWeapons),
             battlefieldSupply,
             repairRecovery,
             automatedDistribution,
@@ -710,7 +714,8 @@ public sealed class MatchRuntime : IDisposable
                 spatialSynchronizer),
             readiness,
             matchObjectives,
-            combatDebugSnapshots
+            combatDebugSnapshots,
+            new SettlementNavigationCommitSystem(strategicInfrastructure)
         ];
 
         systems = runtimeSettings.Composition.ConfigureSystems(systems).ToArray();
@@ -765,6 +770,7 @@ public sealed class MatchRuntime : IDisposable
                 registeredSystemTypes);
 
         services.StrategicInfrastructure = strategicInfrastructure;
+        services.SettlementBuildings = settlementBuildings;
         services.Conveyors = conveyors;
         services.CostPolicy = costPolicy;
         services.ConveyorFlow = conveyorFlow;

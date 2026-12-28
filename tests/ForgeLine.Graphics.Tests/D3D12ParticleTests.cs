@@ -8,6 +8,40 @@ namespace ForgeLine.Graphics.Tests;
 public sealed class D3D12ParticleTests
 {
     [Fact]
+    public void SmokeUsesTheCurrentLocalLightFrameAndClearsItOnTheNextFrame()
+    {
+        using var platform = new WindowsPlatform();
+        using var window = platform.CreateWindow(new("FORGELINE Smoke Lighting", 320, 240));
+        using var graphics = GraphicsDeviceFactory.CreateForWindow(window, new()
+            { ForceSoftwareAdapter = true, EnableVSync = false, EnableDebugLayer = false });
+        graphics.ConfigureDirectionalShadows(new(DirectionalShadowQuality.Low));
+        graphics.ConfigureLocalLights(new(1));
+        using var renderer = new GpuParticleRenderer(graphics, 32);
+        var lights = new GraphicsLocalLightFrame();
+        byte[] dark = Capture(false);
+        byte[] lit = Capture(true);
+        int center = (120 * 320 + 160) * 4;
+        Assert.True(lit[center] > dark[center] + 30);
+        Assert.Equal(dark, Capture(false));
+        Assert.Equal(0, graphics.Diagnostics.Resources.TextureBindingFailureCount);
+
+        byte[] Capture(bool fire)
+        {
+            lights.Begin(Matrix4x4.Identity);
+            if (fire) lights.Add(new(new(0, 0, .7f), 5, new(3, .5f, .1f)));
+            GraphicsParticle[] data = [new(new(0, 0, .7f, .25f), new(0, 0, 0, 1), new(.2f, .2f, .2f, 1), new(.5f, 0, 0, 0))];
+            return graphics.CaptureFrame(GraphicsColor.ForgeLineClear, context =>
+            {
+                context.BeginDirectionalShadowPass(new GraphicsDirectionalShadowFrame(Matrix4x4.Identity, Vector3.Zero, 1, 1));
+                context.EndDirectionalShadowPass();
+                context.SetLocalLights(lights);
+                renderer.Render(context, data, Matrix4x4.Identity, Vector3.UnitX, Vector3.UnitY, 0, 1, 1, false, false);
+                context.BeginPass(GraphicsFramePass.Overlay);
+            });
+        }
+    }
+
+    [Fact]
     public void AProceduralRendererAllocatesNoTexturesAndLeavesMissingSheetPicturesInvisible()
     {
         using var platform = new WindowsPlatform();
@@ -63,9 +97,9 @@ public sealed class D3D12ParticleTests
         var pixel = compiler.Compile("float4 PSMain() : SV_Target0 { return float4(.1,.2,.3,1); }",
             GraphicsShaderStage.Pixel, "PSMain", "PerspectiveParticlePlanePixel.hlsl");
         using var opaque = graphics.CreateGraphicsPipeline(new(vertex, pixel) { DepthEnabled = true, CullMode = GraphicsCullMode.None });
-        byte[] Capture(Matrix4x4 depthRange)
+        byte[] Capture(Matrix4x4 depthRange, float distance = 10)
         {
-            GraphicsParticle[] particles = [new(new(0, 0, 0, .25f), new(0, 0, 0, 1), new(0, 1, 0, 1), new(1, 0, 2, 0))];
+            GraphicsParticle[] particles = [new(new(0, 0, 10 - distance, .25f), new(0, 0, 0, 1), new(0, 1, 0, 1), new(1, 0, 2, 0))];
             return graphics.CaptureFrame(GraphicsColor.ForgeLineClear, context =>
             {
                 context.SetPipeline(opaque); context.Draw(3);
@@ -80,6 +114,11 @@ public sealed class D3D12ParticleTests
         var surface = graphics.Diagnostics.Surface;
         int center = (surface.Height / 2 * surface.Width + surface.Width / 2) * 4;
         Assert.True(correct[center + 1] > incorrect[center + 1] + 50);
+        byte[] near = Capture(projection, .3f);
+        byte[] middle = Capture(projection, .75f);
+        byte[] beyondFade = Capture(projection, 1.5f);
+        Assert.True(middle[center + 1] > near[center + 1] + 20);
+        Assert.True(beyondFade[center + 1] > middle[center + 1] + 20);
         Assert.Equal(correct, Capture(projection));
         Assert.Equal(0, graphics.Diagnostics.Resources.TextureBindingFailureCount);
     }

@@ -47,7 +47,8 @@ public enum VfxEffectKind : byte
     LogisticsRearm = 36,
     IndustrialSteam = 37,
     IndustrialWelding = 38,
-    SmokeScreen = 39
+    SmokeScreen = 39,
+    ProjectileSmokeTrail = 40
 }
 
 public readonly record struct VfxPresentationDefinition(
@@ -652,6 +653,8 @@ public static class VfxPresentationCatalog
             definition.Validate();
         }
 
+        Add(VfxEffectKind.ProjectileSmokeTrail, "vfx.combat.projectile.generic_explosive", "material.vfx.projectile",
+            new(.18f, .18f, 1), 60, 1050, new(.35f, .34f, .32f, .45f));
         return result;
 
         void Add(

@@ -262,6 +262,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Cover and visual occlusion](CoverAndVisualOcclusion.md) | Guide / contract | `docs/CoverAndVisualOcclusion.md` |
 | [Final image quality review](FinalImageQuality.md) | Guide / contract | `docs/FinalImageQuality.md` |
 | [GPU particle qualification](GpuParticleQualification.md) | Qualification / record | `docs/GpuParticleQualification.md` |
+| [Smoke and ribbon qualification](qualification/overhaul-546/README.md) | Qualification / record | `docs/qualification/overhaul-546/README.md` |
 | [Graphics](Graphics.md) | Guide / contract | `docs/Graphics.md` |
 | [Production texture and instance budgets](GraphicsBudgetImplementation.md) | Guide / contract | `docs/GraphicsBudgetImplementation.md` |
 | [Graphics budget qualification](GraphicsBudgetQualification.md) | Qualification / record | `docs/GraphicsBudgetQualification.md` |
@@ -479,6 +480,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Bounded headless pacing benchmarks](adr/BoundedHeadlessPacingBenchmarks.md) | Decision | `docs/adr/BoundedHeadlessPacingBenchmarks.md` |
 | [Bounded infantry skinning](adr/BoundedInfantrySkinning.md) | Decision | `docs/adr/BoundedInfantrySkinning.md` |
 | [Bounded local lights](adr/BoundedLocalLights.md) | Decision | `docs/adr/BoundedLocalLights.md` |
+| [Clustered local lights](adr/ClusteredLocalLights.md) | Decision | `docs/adr/ClusteredLocalLights.md` |
 | [Bounded mechanical presentation motion](adr/BoundedMechanicalMotion.md) | Decision | `docs/adr/BoundedMechanicalMotion.md` |
 | [Bounded operational alert attention](adr/BoundedOperationalAlertAttention.md) | Decision | `docs/adr/BoundedOperationalAlertAttention.md` |
 | [Bounded Operations observation](adr/BoundedOperationsObservation.md) | Decision | `docs/adr/BoundedOperationsObservation.md` |

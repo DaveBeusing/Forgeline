@@ -3,7 +3,7 @@ using System.Numerics;
 namespace ForgeLine.Presentation;
 
 public enum ParticleQuality { Disabled, Low, Medium, High }
-public enum ParticleVisualKind { Smoke, Dust, Spark, Explosion, Fire, Muzzle, Flash, Debris, GroundShadow }
+public enum ParticleVisualKind { Smoke, Dust, Spark, Explosion, Fire, Muzzle, Flash, Debris, GroundShadow, Ribbon = 11, SmokeScreen = 12, SmokeBase = 13 }
 
 public readonly record struct ParticleEmitterDescriptor(int Version, VfxEffectKind Effect, string MeshAssetId,
     string MaterialAssetId, ParticleVisualKind Visual, int Count, float LifetimeSeconds, float RadiusMeters,
@@ -31,6 +31,8 @@ public readonly record struct ParticleEmitterDescriptor(int Version, VfxEffectKi
         switch (source.MaterialAssetId)
         {
             case "material.vfx.smoke" or "material.vfx.smoke_screen": visual = ParticleVisualKind.Smoke; break;
+            case "material.vfx.projectile" when effect == VfxEffectKind.ProjectileSmokeTrail:
+                visual = ParticleVisualKind.Dust; break;
             case "material.vfx.dust": case "material.vfx.impact.dirt": visual = ParticleVisualKind.Dust; break;
             case "material.vfx.spark": case "material.vfx.impact.metal": visual = ParticleVisualKind.Spark; break;
             case "material.vfx.explosion": visual = ParticleVisualKind.Explosion; break;
@@ -56,6 +58,8 @@ public readonly record struct ParticleEmitterDescriptor(int Version, VfxEffectKi
             descriptor = descriptor with { Count = 6, LifetimeSeconds = 1.8f, RadiusMeters = .35f, SpeedMetersPerSecond = .8f };
         else if (effect == VfxEffectKind.IndustrialWelding)
             descriptor = descriptor with { Count = 6, LifetimeSeconds = .3f, RadiusMeters = .12f, SpeedMetersPerSecond = 4 };
+        else if (effect == VfxEffectKind.ProjectileSmokeTrail)
+            descriptor = descriptor with { Count = 1, LifetimeSeconds = 3, RadiusMeters = .18f, SpeedMetersPerSecond = 0, Gravity = 0 };
         return true;
     }
 

@@ -58,7 +58,8 @@ public sealed class WaterRenderer : IDisposable
 
     internal static IGraphicsPipeline CreatePipeline(IGraphicsPipelineFactory graphics, TerrainSurfaceDetailSettings detail)
     {
-        string defines = PresentationShaders.SceneDefines(graphics) + (detail.Enabled ? "#define DETAIL 1\n#define WAVES 4\n" : "#define DETAIL 0\n#define WAVES 2\n");
+        string defines = PresentationShaders.SceneDefines(graphics) + (detail.Enabled ? "#define DETAIL 1\n#define WAVES 4\n" : "#define DETAIL 0\n#define WAVES 2\n") +
+            (graphics.LocalLights.Enabled ? "#define LOCAL_LIGHTS 1\n" : "");
         var elements = new List<GraphicsVertexElement>
         {
             new("POSITION", 0, GraphicsVertexElementFormat.Float4, 0),
@@ -69,7 +70,7 @@ public sealed class WaterRenderer : IDisposable
         return graphics.CreateGraphicsPipeline(new GraphicsPipelineDescription(
             PresentationShaders.Vertex("Water.vs.hlsl", "WaterVertex.hlsl"), PresentationShaders.Pixel("Water.ps.hlsl", "WaterPixel.hlsl", defines))
         {
-            VertexRootConstantCount = RootConstantCount, CullMode = GraphicsCullMode.None, AlphaBlendEnabled = true, SceneDepthReceiver = true,
+            VertexRootConstantCount = RootConstantCount, CullMode = GraphicsCullMode.None, AlphaBlendEnabled = true, SceneDepthReceiver = true, LocalLightReceiver = graphics.LocalLights.Enabled,
             FadesSurfaceAlpha = graphics.AmbientOcclusion.Enabled && !graphics.TemporalAntialiasing,
             TargetFormat = PresentationShaders.SceneFormat(graphics), VertexElements = [.. elements]
         });

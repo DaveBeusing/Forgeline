@@ -65,7 +65,7 @@ internal sealed partial class D3D12GraphicsDevice
         ReleaseRenderTargets();
         ReleaseDirectionalShadows();
         _directionalShadows = settings;
-        if (!settings.Enabled) _localLights = default;
+        if (!settings.Enabled) ConfigureLocalLights(default);
         _shadowCpu = _shadowGpu = null;
         _shadowDraws = _shadowCasters = 0;
         _submittedShadowDraws = _submittedShadowCasters = 0;
@@ -314,5 +314,6 @@ internal sealed partial class D3D12GraphicsDevice
         _submittedShadowCasters = _shadowCasters;
         _submittedShadowCpu = _shadowCpu;
         _submittedLocalLights = _localLightCount;
+        _submittedLightShadows = _lightShadowCount;
     }
 }

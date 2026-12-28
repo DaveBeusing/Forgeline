@@ -159,6 +159,13 @@ internal sealed partial class D3D12GraphicsDevice
         {
             rootParameters.Add(new RootParameter1(new RootDescriptorTable1(new DescriptorRange1(DescriptorRangeType.ShaderResourceView, 1, 15)), ShaderVisibility.Pixel));
         }
+        if (description.LocalLightReceiver)
+        {
+            // Shadow receivers already have the constants of the frame.
+            if (description.SceneDepthReceiver)
+                rootParameters.Add(new RootParameter1(RootParameterType.ConstantBufferView, new RootDescriptor1(1, 0), ShaderVisibility.Pixel));
+            rootParameters.Add(new RootParameter1(RootParameterType.ShaderResourceView, new RootDescriptor1(0, 3), ShaderVisibility.Pixel));
+        }
 
         if (description.MaterialTable)
         {

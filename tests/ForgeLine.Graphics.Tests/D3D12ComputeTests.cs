@@ -1,3 +1,4 @@
+using System.Numerics;
 using System.Runtime.InteropServices;
 using ForgeLine.Platform;
 using ForgeLine.Platform.Windows;
@@ -113,6 +114,86 @@ public sealed class D3D12ComputeTests : IDisposable
         uint[] once = [2 + 10 + 1000, 12 + 20 + 1000, 30 + 30 + 1000, 56 + 40 + 1000];
         uint[] twice = [.. once.Select(value => 100 + 2 * value)];
         Assert.Equal([.. twice, 2 + twice[0], 12 + twice[1], 30 + twice[2], 0], values);
+    }
+
+    // Adds up the lights of a place twice: through the lists as every material does, and over all lights.
+    private const string AddLights = """
+        ByteAddressBuffer Source : register(t1);
+        RWByteAddressBuffer Target : register(u0);
+        float3 Add(LocalLight light, float3 position)
+        {
+            float3 way = light.Position - position;
+            float share = dot(way, way) / (light.Radius * light.Radius);
+            return share < 1 ? light.Color * (LocalLightFade(share) * LocalLightVisibility(light, position)) : 0;
+        }
+        [numthreads(32, 1, 1)]
+        void CSMain(uint3 id : SV_DispatchThreadID)
+        {
+            if (id.x >= Places) return;
+            float3 position = asfloat(Source.Load3(id.x * 12)), listed = 0, all = 0;
+            LocalLight light;
+            LocalLightWalk walk = FindLocalLights(position);
+            uint steps = 0;
+            [loop] while (NextLocalLight(walk, light)) { listed += Add(light, position); steps++; }
+            [loop] for (uint i = 0; i < (uint)LocalLightSlices.z; i++)
+            {
+                LocalLightWalk one = (LocalLightWalk)0;
+                one.Group = i / 32;
+                one.Bits = 1u << (i % 32);
+                NextLocalLight(one, light);
+                all += Add(light, position);
+            }
+            Target.Store4(id.x * 32, asuint(float4(listed, steps)));
+            Target.Store4(id.x * 32 + 16, asuint(float4(all, 0)));
+        }
+        """;
+
+    [Theory]
+    [InlineData(1, 11)]
+    [InlineData(1024, 12)]
+    public void LightClustersGiveTheSameLightAsADirectCalculation(int count, int seed)
+    {
+        var (frame, view) = LocalLightClusterTests.Create(count, seed);
+        for (int i = 0; i < Math.Min(count, GraphicsLocalLightSettings.MaximumShadows); i++)
+            frame.AddShadow(i, .75f, [new(frame.Lights[i].Position + new Vector3(frame.Lights[i].Radius * .4f, 0, 0), 2, Vector2.UnitX, new(1, 3))]);
+        Vector3[] places = [.. LocalLightClusterTests.VisiblePlaces(frame, view, count == 1 ? 400 : 3, seed)];
+        byte[] lights = new byte[GraphicsLocalLightFrame.UploadBytes];
+        frame.WriteLists(lights);
+        float[] header = new float[GraphicsLocalLightFrame.HeaderBytes / 4];
+        frame.WriteHeader(header);
+        uint[] constants = MemoryMarshal.Cast<float, uint>(header).ToArray();
+        string lookup = Text("LocalLightFrame.hlsli") + "cbuffer Constants : register(b0) { LOCAL_LIGHT_FRAME uint Places; };\n" +
+            Text("LocalLightLists.hlsli").Replace("register(t0, space3)", "register(t0)", StringComparison.Ordinal);
+        using IGraphicsComputePipeline enter = LocalLightClusters.CreatePipeline(_graphics);
+        using IGraphicsComputePipeline add = Pipeline(lookup + AddLights, new(Empty) { ConstantCount = constants.Length + 1, BufferCount = 2, WritableBufferCount = 1 });
+        using IGraphicsBuffer upload = Upload<byte>(lights);
+        using IGraphicsBuffer source = Upload<Vector3>(places);
+        using IGraphicsBuffer lists = Writable(GraphicsLocalLightFrame.ByteCount);
+        using IGraphicsBuffer target = Writable(places.Length * 32);
+        float[] values = MemoryMarshal.Cast<uint, float>(Run(context =>
+        {
+            context.ClearBuffer(lists);
+            context.CopyBuffer(upload, lists, GraphicsLocalLightFrame.UploadBytes);
+            context.SetComputePipeline(enter);
+            context.SetComputeConstants(constants);
+            context.SetComputeWritableBuffer(0, lists);
+            context.Dispatch((count + LocalLightClusters.GroupSize - 1) / LocalLightClusters.GroupSize);
+            context.SetComputePipeline(add);
+            context.SetComputeConstants([.. constants, (uint)places.Length]);
+            context.SetComputeBuffer(0, lists);
+            context.SetComputeBuffer(1, source);
+            context.SetComputeWritableBuffer(0, target);
+            context.Dispatch((places.Length + 31) / 32);
+        }, (target, places.Length * 32))).ToArray();
+        double steps = 0;
+        for (int i = 0; i < places.Length; i++)
+        {
+            Assert.Equal(values[(i * 8 + 4)..(i * 8 + 7)], values[(i * 8)..(i * 8 + 3)]);
+            steps += values[i * 8 + 3];
+        }
+        Assert.Contains(values, value => value > 0);
+        Assert.InRange(steps / places.Length, 1, Math.Max(1, count / 5));
+        static string Text(string name) => GraphicsShaderText.Read(typeof(LocalLightClusters).Assembly, name);
     }
 
     [Fact]

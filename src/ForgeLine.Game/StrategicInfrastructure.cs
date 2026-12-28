@@ -211,6 +211,10 @@ public sealed partial class StrategicInfrastructureSystem
     private long _restoreStartedCount;
     private long _restoreCompletedCount;
     private long _rejectedRequestCount;
+    private ulong _settlementGeometry;
+
+    public SettlementBuildingState? SettlementBuildings { get; init; }
+    public ulong SettlementNavigationPublications { get; private set; }
 
     public StrategicInfrastructureSystem(
         LogisticsNetwork logistics,
@@ -253,6 +257,7 @@ public sealed partial class StrategicInfrastructureSystem
 
         topologyChanged |=
             RefreshStaticObstacles(context.Entities);
+        topologyChanged |= SettlementBuildings is { } civil && civil.GeometryVersion != _settlementGeometry;
 
         if (!_initialized ||
             topologyChanged)
@@ -454,11 +459,20 @@ public sealed partial class StrategicInfrastructureSystem
     public void RefreshRemovedStaticEntities(SimulationContext context)
     {
         bool changed = RefreshStaticObstacles(context.Entities);
-        if (!_initialized || changed)
+        if (!_initialized || changed || SettlementBuildings is { } civil && civil.GeometryVersion != _settlementGeometry)
         {
             SynchronizeAuthoritativeTopology(context);
             _initialized = true;
         }
+        UpdateMetrics(context);
+    }
+
+    public void RefreshSettlementNavigation(SimulationContext context)
+    {
+        if (SettlementBuildings is not { } civil || civil.GeometryVersion == _settlementGeometry) return;
+        RefreshStaticObstacles(context.Entities);
+        SynchronizeAuthoritativeTopology(context);
+        _initialized = true;
         UpdateMetrics(context);
     }
 
@@ -470,8 +484,14 @@ public sealed partial class StrategicInfrastructureSystem
                 _persistentObstacles.Length +
                 context.Entities.GetComponentCount<
                     StrategicInfrastructure>());
-        blockers.AddRange(
-            _persistentObstacles);
+        if (SettlementBuildings is { } civil)
+        {
+            civil.FlushGeometry();
+            blockers.AddRange(civil.StaticNavigationObstacles);
+            if (_settlementGeometry != civil.GeometryVersion) SettlementNavigationPublications++;
+            _settlementGeometry = civil.GeometryVersion;
+        }
+        else blockers.AddRange(_persistentObstacles);
         blockers.AddRange(_liveObstacles);
 
         foreach (EntityId entity in
