@@ -4,6 +4,7 @@ using System.Text.Json;
 using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Game;
+using ForgeLine.Intelligence;
 using ForgeLine.Presentation.EffectSubmission;
 using ForgeLine.Simulation;
 using Xunit;
@@ -205,4 +206,73 @@ public sealed class WeaponEffectReadabilityTests
 
     private sealed class Observer(Action<SimulationContext> action) : ISimulationTickObserver
     { public void OnTickCompleted(SimulationContext context) => action(context); }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void MergedShotsKeepTheirOriginalAuthorizationPoseAndTargetFacts(bool knownAtShot)
+    {
+        using var scenario = WorldHoverExtractionTests.CreateScenario();
+        var entities = scenario.Simulation.Entities;
+        EntityId target = scenario.GetBase(new PlayerId(1)).CommandCore;
+        Vector3 impact = entities.GetComponent<WorldTransform>(target).Position;
+        Vector3 origin = knownAtShot ? impact + new Vector3(30, 0, 30) :
+            entities.GetComponent<WorldTransform>(scenario.GetBase(new PlayerId(2)).CommandCore).Position;
+        EntityId source = scenario.UnitFactory.Create(scenario.Services.UnitDefinitions[UnitIds.MainBattleTank], origin,
+            new PlayerId(knownAtShot ? 1ul : 2ul));
+        var gateway = new PlayerCommandGateway(scenario.Simulation, scenario.Services.BuildingCommands, scenario.BattlefieldRuntime.MatchStateEntity);
+        PresentationExtractor Extractor() => new(new(), new PresentationExtractionContext(scenario, new(1), new(), gateway));
+        var direct = Extractor(); var delayed = Extractor();
+        var current = new PresentationFrame(); var merged = new PresentationFrame();
+        scenario.Simulation.AdvanceOneTick();
+        SimulationContext Context() => SimulationContext.ForObservation(entities, scenario.Simulation.CurrentTick, scenario.Simulation.Clock.TickDuration);
+        direct.Capture(current, Context(), copy: true, merge: false); direct.Prepare(current, false);
+        delayed.Capture(merged, Context(), copy: true, merge: false); delayed.Prepare(merged, false);
+        scenario.Simulation.AdvanceOneTick();
+        entities.SetComponent(source, entities.GetComponent<WeaponState>(source) with { Target = target });
+        var events = Assert.IsAssignableFrom<IList<CombatEvent>>(scenario.Services.CombatRuntime.Events);
+        events.Add(new(scenario.Simulation.CurrentTick, CombatEventType.ShotFired, source, target, default,
+            DirectorateContent.WeaponIds.MainBattleCannon, impact, 1));
+        events.Add(new(scenario.Simulation.CurrentTick, CombatEventType.Impact, source, target, default,
+            DirectorateContent.WeaponIds.MainBattleCannon, impact, 0));
+        direct.Capture(current, Context(), copy: true, merge: false);
+        delayed.Capture(merged, Context(), copy: true, merge: false);
+        CombatPresentationFacts shot = merged.CombatFacts[^2], hit = merged.CombatFacts[^1];
+        Assert.Equal(knownAtShot, shot.Visible);
+        Assert.Equal(knownAtShot, shot.SourceAudioKnown);
+        Assert.Equal(impact, hit.TargetTransform!.Value.Position);
+        Assert.Equal(TargetClass.Structure, hit.TargetClass);
+        PresentationSnapshot immediate = direct.Prepare(current, false);
+
+        scenario.Simulation.AdvanceOneTick();
+        if (knownAtShot) entities.DestroyEntity(source);
+        else entities.SetComponent(source, new IntelligenceSignature(new(1), identityKey: 12345));
+        var targetPose = entities.GetComponent<WorldTransform>(target);
+        entities.SetComponent(target, targetPose with { Position = impact + new Vector3(100, 0, 0) });
+        delayed.Capture(merged, Context(), copy: true, merge: true);
+        // A paused interaction capture of the same tick must not append another copy of the events/facts.
+        int count = merged.Events.Count;
+        delayed.Capture(merged, Context(), copy: true, merge: true);
+        Assert.Equal(count, merged.Events.Count); Assert.Equal(count, merged.CombatFacts.Count);
+        Assert.Equal(shot, merged.CombatFacts[^2]); Assert.Equal(hit, merged.CombatFacts[^1]);
+        PresentationSnapshot prepared = delayed.Prepare(merged, false);
+        Assert.Equal(immediate.VfxMetrics.TotalSpawned, prepared.VfxMetrics.TotalSpawned);
+        var muzzles = prepared.Instances.ToArray().Where(x => x.VfxFeature.Kind == VfxEffectKind.MuzzleTankCannon).ToArray();
+        if (knownAtShot)
+        {
+            var muzzle = Assert.Single(muzzles);
+            Assert.Equal(shot.MuzzlePosition, muzzle.Transform.Position);
+            Assert.Equal(shot.MuzzleRotation, muzzle.Transform.Rotation);
+            Assert.Contains(prepared.Instances.ToArray(), x => x.VfxFeature.Kind == VfxEffectKind.EjectedCasing);
+        }
+        else
+        {
+            Assert.Empty(muzzles);
+            Assert.DoesNotContain(prepared.Instances.ToArray(), x => x.VfxFeature.Kind == VfxEffectKind.EjectedCasing);
+            Assert.DoesNotContain(prepared.WorldAudio!.Events.ToArray(), x => x.Entity == source);
+        }
+        merged.AddStep(new(1), Array.Empty<CombatEvent>(), null);
+        Assert.Empty(merged.Events); Assert.Empty(merged.CombatFacts); Assert.Single(merged.Steps);
+        merged.Discard(); Assert.Empty(merged.Steps); Assert.Empty(merged.Events); Assert.Empty(merged.CombatFacts);
+    }
 }
