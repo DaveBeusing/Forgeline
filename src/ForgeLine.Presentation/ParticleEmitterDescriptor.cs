@@ -3,7 +3,7 @@ using System.Numerics;
 namespace ForgeLine.Presentation;
 
 public enum ParticleQuality { Disabled, Low, Medium, High }
-public enum ParticleVisualKind { Smoke, Dust, Spark, Explosion, Fire, Muzzle, Flash, Debris, GroundShadow, Ribbon = 11, SmokeScreen = 12, SmokeBase = 13 }
+public enum ParticleVisualKind { Smoke, Dust, Spark, Explosion, Fire, Muzzle, Flash, Debris, GroundShadow, Ribbon = 11, SmokeScreen = 12, SmokeBase = 13, Casing = 14 }
 
 public readonly record struct ParticleEmitterDescriptor(int Version, VfxEffectKind Effect, string MeshAssetId,
     string MaterialAssetId, ParticleVisualKind Visual, int Count, float LifetimeSeconds, float RadiusMeters,
@@ -37,7 +37,7 @@ public readonly record struct ParticleEmitterDescriptor(int Version, VfxEffectKi
             case "material.vfx.spark": case "material.vfx.impact.metal": visual = ParticleVisualKind.Spark; break;
             case "material.vfx.explosion": visual = ParticleVisualKind.Explosion; break;
             case "material.vfx.fire": visual = ParticleVisualKind.Fire; break;
-            case "material.vfx.muzzle" when effect is VfxEffectKind.MuzzleTankCannon or VfxEffectKind.MuzzleArtillery:
+            case "material.vfx.muzzle":
                 visual = ParticleVisualKind.Muzzle; break;
             default: return false;
         }
@@ -58,6 +58,8 @@ public readonly record struct ParticleEmitterDescriptor(int Version, VfxEffectKi
             descriptor = descriptor with { Count = 6, LifetimeSeconds = 1.8f, RadiusMeters = .35f, SpeedMetersPerSecond = .8f };
         else if (effect == VfxEffectKind.IndustrialWelding)
             descriptor = descriptor with { Count = 6, LifetimeSeconds = .3f, RadiusMeters = .12f, SpeedMetersPerSecond = 4 };
+        else if (effect == VfxEffectKind.EjectedCasing)
+            descriptor = descriptor with { Visual = ParticleVisualKind.Casing, Count = 2, LifetimeSeconds = 1.3f, RadiusMeters = .045f, SpeedMetersPerSecond = 2.8f, Gravity = -9.8f, Priority = 2 };
         else if (effect == VfxEffectKind.ProjectileSmokeTrail)
             descriptor = descriptor with { Count = 1, LifetimeSeconds = 3, RadiusMeters = .18f, SpeedMetersPerSecond = 0, Gravity = 0 };
         return true;
@@ -65,7 +67,9 @@ public readonly record struct ParticleEmitterDescriptor(int Version, VfxEffectKi
 
     internal Vector3 InitialVelocity(float angle, float spread, Quaternion rotation)
     {
-        Vector3 direction = Visual switch
+        Vector3 direction = Effect == VfxEffectKind.EjectedCasing
+            ? Vector3.Transform(new Vector3(1, .4f + spread * .3f, MathF.Sin(angle) * .1f), rotation)
+            : Visual switch
         {
             ParticleVisualKind.Dust => new(MathF.Cos(angle), .08f + spread * .12f, MathF.Sin(angle)),
             ParticleVisualKind.Smoke or ParticleVisualKind.Fire => new(MathF.Cos(angle) * .18f, 1, MathF.Sin(angle) * .18f),

@@ -373,7 +373,7 @@ internal sealed class ClientApplication
             new BackgroundPresentationExtractor(new PresentationExtractor(
                 snapshotBuffer,
                 presentationExtraction,
-                runtimeAssets, loadedSession.Decorations));
+                runtimeAssets, loadedSession.Decorations, loadedSession.TerrainProfile));
         simulation.AttachTickObserver(
             presentationExtractor);
 

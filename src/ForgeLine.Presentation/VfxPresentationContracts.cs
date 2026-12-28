@@ -48,7 +48,16 @@ public enum VfxEffectKind : byte
     IndustrialSteam = 37,
     IndustrialWelding = 38,
     SmokeScreen = 39,
-    ProjectileSmokeTrail = 40
+    ProjectileSmokeTrail = 40,
+    ProjectileMachineGunTracer = 41,
+    ImpactSand = 42,
+    ImpactSnow = 43,
+    ImpactBrick = 44,
+    ImpactWood = 45,
+    ImpactWater = 46,
+    ArmorRicochet = 47,
+    ArmorPenetration = 48,
+    EjectedCasing = 49
 }
 
 public readonly record struct VfxPresentationDefinition(
@@ -206,10 +215,9 @@ public static class VfxPresentationCatalog
             var id when id ==
                 DirectorateContent.WeaponIds.Rifle ||
                 id ==
-                DirectorateContent.WeaponIds.EngineerCarbine ||
-                id ==
-                DirectorateContent.WeaponIds.ScoutAutocannon =>
+                DirectorateContent.WeaponIds.EngineerCarbine =>
                 VfxEffectKind.ProjectileBulletTracer,
+            var id when id == DirectorateContent.WeaponIds.ScoutAutocannon => VfxEffectKind.ProjectileMachineGunTracer,
             var id when id ==
                 DirectorateContent.WeaponIds.MainBattleCannon =>
                 VfxEffectKind.ProjectileCannonShell,
@@ -268,6 +276,10 @@ public static class VfxPresentationCatalog
                 null
         };
 
+    /// <summary>Reads the completed damage event; no armor or facing calculation belongs in presentation.</summary>
+    public static VfxEffectKind ResolveArmorResult(in ArmorDamageResult result) =>
+        result.DamageFraction <= .25 ? VfxEffectKind.ArmorRicochet : VfxEffectKind.ArmorPenetration;
+
     public static VfxEffectKind ResolveCombatEvent(
         in CombatEvent combatEvent,
         TargetClass? targetClass = null) =>
@@ -301,8 +313,8 @@ public static class VfxPresentationCatalog
             "vfx.combat.muzzle.infantry",
             "material.vfx.muzzle",
             new Vector3(
-                0.8f),
-            2,
+                1.35f),
+            4,
             320.0f,
             new Vector4(
                 1.0f,
@@ -315,13 +327,13 @@ public static class VfxPresentationCatalog
             "vfx.combat.muzzle.machine_gun",
             "material.vfx.muzzle",
             new Vector3(
-                1.0f),
-            2,
+                1.7f),
+            4,
             380.0f,
             new Vector4(
                 1.0f,
-                0.72f,
-                0.25f,
+                0.48f,
+                0.12f,
                 1.0f),
             true);
         Add(
@@ -329,8 +341,8 @@ public static class VfxPresentationCatalog
             "vfx.combat.muzzle.tank_cannon",
             "material.vfx.muzzle",
             new Vector3(
-                2.0f),
-            3,
+                2.8f),
+            4,
             600.0f,
             new Vector4(
                 1.0f,
@@ -342,8 +354,8 @@ public static class VfxPresentationCatalog
             "vfx.combat.muzzle.artillery",
             "material.vfx.muzzle",
             new Vector3(
-                2.8f),
-            3,
+                3.8f),
+            4,
             800.0f,
             new Vector4(
                 1.0f,
@@ -647,14 +659,19 @@ public static class VfxPresentationCatalog
         Add(VfxEffectKind.IndustrialWelding, "vfx.combat.persistent.sparks", "material.vfx.spark",
             new Vector3(.6f), 4, 320, new Vector4(.7f, .85f, 1, .6f), true);
 
-        foreach (VfxPresentationDefinition definition in
-                 result.Values)
-        {
-            definition.Validate();
-        }
-
+        Add(VfxEffectKind.ProjectileMachineGunTracer, "vfx.combat.projectile.bullet_tracer", "material.vfx.projectile",
+            new(.24f, .24f, 1), 5, 600, new(1.0f, .38f, .08f, 1));
+        AddImpact(VfxEffectKind.ImpactSand, "vfx.combat.impact.dirt", "material.vfx.impact.dirt", new(.72f, .57f, .3f, 1));
+        AddImpact(VfxEffectKind.ImpactSnow, "vfx.combat.impact.dirt", "material.vfx.impact.dirt", new(.84f, .9f, .98f, 1));
+        AddImpact(VfxEffectKind.ImpactBrick, "vfx.combat.impact.concrete", "material.vfx.impact.dirt", new(.48f, .19f, .1f, 1));
+        AddImpact(VfxEffectKind.ImpactWood, "vfx.combat.impact.dirt", "material.vfx.impact.dirt", new(.32f, .19f, .085f, 1));
+        AddImpact(VfxEffectKind.ImpactWater, "vfx.combat.impact.dirt", "material.vfx.impact.dirt", new(.48f, .72f, .88f, .8f));
+        Add(VfxEffectKind.ArmorRicochet, "vfx.combat.impact.armor", "material.vfx.impact.metal", new(2), 14, 650, new(1.8f, 1.1f, .22f, 1));
+        Add(VfxEffectKind.ArmorPenetration, "vfx.combat.impact.armor", "material.vfx.impact.metal", new(1.5f), 12, 650, new(3.2f, .65f, .1f, 1));
+        Add(VfxEffectKind.EjectedCasing, "vfx.destruction.debris", "material.vfx.impact.dirt", new(.12f), 30, 75, new(.48f, .31f, .09f, 1), true);
         Add(VfxEffectKind.ProjectileSmokeTrail, "vfx.combat.projectile.generic_explosive", "material.vfx.projectile",
             new(.18f, .18f, 1), 60, 1050, new(.35f, .34f, .32f, .45f));
+        foreach (VfxPresentationDefinition definition in result.Values) definition.Validate();
         return result;
 
         void Add(

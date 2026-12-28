@@ -323,7 +323,7 @@ internal sealed class ParticleEffectSubmission
         Vector3 origin = instance.Transform.Position;
         Vector4 tint = layer.Tint;
         // Smoke, dust and debris do not glow, so at dusk and at night they darken with the scene.
-        if (descriptor.Visual is ParticleVisualKind.Smoke or ParticleVisualKind.Dust or ParticleVisualKind.Debris or ParticleVisualKind.SmokeBase)
+        if (descriptor.Visual is ParticleVisualKind.Smoke or ParticleVisualKind.Dust or ParticleVisualKind.Debris or ParticleVisualKind.Casing or ParticleVisualKind.SmokeBase)
             tint = new(new Vector3(tint.X, tint.Y, tint.Z) * _cloudLight, tint.W);
         Vector3 normal = Vector3.UnitY;
         bool lies = layer.Clip is { Lies: true };
@@ -382,7 +382,7 @@ internal sealed class ParticleEffectSubmission
     private static int TypeIndex(ParticleVisualKind visual) => visual switch
     {
         ParticleVisualKind.Flash => (int)ParticleVisualKind.Explosion,
-        ParticleVisualKind.Debris or ParticleVisualKind.Ribbon => (int)ParticleVisualKind.Dust,
+        ParticleVisualKind.Debris or ParticleVisualKind.Casing or ParticleVisualKind.Ribbon => (int)ParticleVisualKind.Dust,
         ParticleVisualKind.GroundShadow or ParticleVisualKind.SmokeBase => (int)ParticleVisualKind.Smoke,
         _ => (int)visual
     };

@@ -100,7 +100,7 @@ internal readonly record struct ParticleLayer(ParticleEmitterDescriptor Descript
     {
         ParticleVisualKind.Smoke or ParticleVisualKind.Dust => 1 + fraction,
         ParticleVisualKind.Explosion => .5f + 1.5f * fraction,
-        ParticleVisualKind.Debris or ParticleVisualKind.GroundShadow or ParticleVisualKind.SmokeBase => 1,
+        ParticleVisualKind.Debris or ParticleVisualKind.Casing or ParticleVisualKind.GroundShadow or ParticleVisualKind.SmokeBase => 1,
         _ => 1 - fraction * .3f
     };
 }
@@ -116,6 +116,33 @@ internal static class ParticleEffectLayers
         VfxEffectKind kind = descriptor.Effect;
         switch (kind)
         {
+            case VfxEffectKind.MuzzleInfantry:
+                return Muzzle(4, .11f, .52f, 10, new(3.2f, 2.4f, .9f, .95f), .45f);
+            case VfxEffectKind.MuzzleMachineGun:
+                return Muzzle(6, .13f, .65f, 13, new(4, 1.65f, .25f, .95f), .65f);
+            case VfxEffectKind.MuzzleTankCannon:
+                return Muzzle(8, .14f, 1, 16, new(5, 2.1f, .4f, 1), 1.1f);
+            case VfxEffectKind.MuzzleArtillery:
+                return Muzzle(10, .15f, 1.35f, 18, new(5.5f, 3.8f, 1.7f, 1), 1.5f);
+            case VfxEffectKind.ImpactSand:
+                return SurfaceDust(new(.72f, .57f, .3f, .65f), 1.6f, 1.5f, 1.8f, 4, .045f);
+            case VfxEffectKind.ImpactSnow:
+                return SurfaceDust(new(.84f, .9f, .98f, .8f), 2, 1.2f, 1, 6, .07f);
+            case VfxEffectKind.ImpactConcrete:
+                return SurfaceDust(new(.52f, .5f, .46f, .7f), 1.1f, .8f, 2, 6, .12f);
+            case VfxEffectKind.ImpactBrick:
+                return SurfaceDust(new(.48f, .19f, .1f, .75f), 1.25f, 1, 2.5f, 8, .14f);
+            case VfxEffectKind.ImpactWood:
+                return SurfaceDust(new(.32f, .19f, .085f, .7f), .9f, .6f, 1.2f, 7, .09f);
+            case VfxEffectKind.ImpactWater:
+                return [new(Part(ParticleVisualKind.Dust, 8, .8f, .24f, 5, -9.8f), new(.65f, .8f, .95f, .85f)) { Rise = 3 },
+                    Pictures(ExplosionSheet.Ring, Part(ParticleVisualKind.Dust, 1, .9f, 2.5f, 0, 0), new(.72f, .85f, 1, .45f))];
+            case VfxEffectKind.ArmorRicochet:
+                return [new(Part(ParticleVisualKind.Spark, 12, .7f, .11f, 14, -9.8f), new(2.2f, 1.4f, .3f, 1))];
+            case VfxEffectKind.ArmorPenetration:
+                return [new(Part(ParticleVisualKind.Flash, 1, .16f, 1.45f, 0, 0), new(5, 1.1f, .2f, 1)),
+                    new(Part(ParticleVisualKind.Spark, 4, .35f, .1f, 4, -9.8f), new(2, .55f, .12f, .9f)),
+                    Smoke(2, .06f, .1f, 1.3f, .55f, 1, new(.08f, .065f, .05f, .6f))];
             // Tank gun: a short crack with a small kick of earth.
             case VfxEffectKind.ExplosionSmall:
             case VfxEffectKind.ImpactExplosive:
@@ -201,6 +228,19 @@ internal static class ParticleEffectLayers
                 return [new(descriptor, tint) { GroundGain = kind == VfxEffectKind.ImpactDirt ? .5f : ground ? 1.15f : 0,
                     WindShare = descriptor.Visual is ParticleVisualKind.Smoke or ParticleVisualKind.Dust ? .25f : 0 }];
         }
+
+        ParticleLayer[] Muzzle(int count, float life, float radius, float speed, Vector4 color, float smoke) =>
+        [
+            new(Part(ParticleVisualKind.Muzzle, count, life, radius, speed, 0), color),
+            new(Part(ParticleVisualKind.Smoke, 2, .1f, smoke, 1, 0), new(.32f, .3f, .27f, .35f))
+                { DelaySeconds = .02f, Tier = 1, WindShare = .35f, Rise = 2 }
+        ];
+
+        ParticleLayer[] SurfaceDust(Vector4 color, float life, float radius, float speed, int chips, float chipRadius) =>
+        [
+            new(Part(ParticleVisualKind.Dust, 3, life, radius, speed, -.1f), color),
+            new(Part(ParticleVisualKind.Debris, chips, .8f, chipRadius, speed * 2, -9.8f), color with { W = 1 }) { Tier = 2 }
+        ];
 
         ParticleLayer Flash(float radius, float life) => new(Part(ParticleVisualKind.Flash, 1, life, radius, 0, 0), FlashTint)
         { MaximumHeightShare = .1f };

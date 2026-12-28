@@ -1,0 +1,1123 @@
+{
+  "SchemaVersion": 1,
+  "Issue": 547,
+  "Scope": "Supplemental local functional and cost qualification. Named reference-machine timing and human art acceptance remain open in #583.",
+  "Inputs": {
+    "Scope": "Supplemental local qualification; named reference-machine acceptance remains open in #583",
+    "BaselineCommit": "d5cd828c755c8bd1bb83f915b5703885d5112df9",
+    "CurrentCommit": "8c6790b37652e56ce3bb30ac280d73c8dfe5b04f",
+    "SourceAssetTree": "0e1d74833448cb814d355058316d587d428822ae",
+    "LiveProbeSourceSha256": "881B9A55E25E395C88E58D6215E667AA25B019DE1B057828DEE383625709A3A7",
+    "InputPositionsSha256": "6E8049E37D9C23296F8B9831CBCCBDF1C7A83BA933D67C41DDEC5F4143F1E810",
+    "ControlStateSha256": "8CD7F1CADB8DC6C63469E5771BD2A3F203DE7A765B28C116C48E50782003E1A9",
+    "RuntimeManifestSha256": "EEB8299428BFB2AA94BA9070DF9C086EEAE19FB3141F6D78846F72018990CCEE"
+  },
+  "LiveExtraction": {
+    "Map": "central-divide.settled.v1",
+    "SettlementObjects": 6009,
+    "Seed": 2026,
+    "ImpactsPerBurst": 128,
+    "BurstSpacingTicks": 32,
+    "WarmupTicks": 512,
+    "MeasuredBursts": 128,
+    "TotalTicks": 4608,
+    "Sensor": {
+      "HeightMeters": 256,
+      "RangeMeters": 512
+    },
+    "Method": "Shared exact-DLL probe, actual completed-tick extraction, controlled synthetic impacts, real viewing-side visibility, admission and authoritative control hash checks; ABBA; no GPU or live-match acceptance.",
+    "Runs": [
+      {
+        "Run": "cpu-live-after-1",
+        "BuiltVersion": "0.1.600-dev+8c6790b37652e56ce3bb30ac280d73c8dfe5b04f",
+        "SourceCommit": "8c6790b37652e56ce3bb30ac280d73c8dfe5b04f",
+        "InputPositionsSha256": "6E8049E37D9C23296F8B9831CBCCBDF1C7A83BA933D67C41DDEC5F4143F1E810",
+        "AuthoritativeStateSha256": "8CD7F1CADB8DC6C63469E5771BD2A3F203DE7A765B28C116C48E50782003E1A9",
+        "AllImpactPositionsVisible": true,
+        "AuthoritativeStateUnchanged": true,
+        "AdmittedImpactsPerBurst": 128,
+        "MedianExtractionMilliseconds": 0.3866,
+        "P95ExtractionMilliseconds": 0.7543,
+        "MaximumManagedBytesPerTick": 74352,
+        "InitializationMilliseconds": 74.6955,
+        "InitializationManagedBytes": 6769136
+      },
+      {
+        "Run": "cpu-live-after-2",
+        "BuiltVersion": "0.1.600-dev+8c6790b37652e56ce3bb30ac280d73c8dfe5b04f",
+        "SourceCommit": "8c6790b37652e56ce3bb30ac280d73c8dfe5b04f",
+        "InputPositionsSha256": "6E8049E37D9C23296F8B9831CBCCBDF1C7A83BA933D67C41DDEC5F4143F1E810",
+        "AuthoritativeStateSha256": "8CD7F1CADB8DC6C63469E5771BD2A3F203DE7A765B28C116C48E50782003E1A9",
+        "AllImpactPositionsVisible": true,
+        "AuthoritativeStateUnchanged": true,
+        "AdmittedImpactsPerBurst": 128,
+        "MedianExtractionMilliseconds": 0.44065,
+        "P95ExtractionMilliseconds": 0.5483,
+        "MaximumManagedBytesPerTick": 74352,
+        "InitializationMilliseconds": 72.9457,
+        "InitializationManagedBytes": 6769136
+      },
+      {
+        "Run": "cpu-live-before-1-fixed",
+        "BuiltVersion": "0.1.599-dev+d5cd828c755c8bd1bb83f915b5703885d5112df9",
+        "SourceCommit": "d5cd828c755c8bd1bb83f915b5703885d5112df9",
+        "InputPositionsSha256": "6E8049E37D9C23296F8B9831CBCCBDF1C7A83BA933D67C41DDEC5F4143F1E810",
+        "AuthoritativeStateSha256": "8CD7F1CADB8DC6C63469E5771BD2A3F203DE7A765B28C116C48E50782003E1A9",
+        "AllImpactPositionsVisible": true,
+        "AuthoritativeStateUnchanged": true,
+        "AdmittedImpactsPerBurst": 128,
+        "MedianExtractionMilliseconds": 0.19324999999999998,
+        "P95ExtractionMilliseconds": 0.4883,
+        "MaximumManagedBytesPerTick": 74304,
+        "InitializationMilliseconds": 68.8315,
+        "InitializationManagedBytes": 6604960
+      },
+      {
+        "Run": "cpu-live-before-2",
+        "BuiltVersion": "0.1.599-dev+d5cd828c755c8bd1bb83f915b5703885d5112df9",
+        "SourceCommit": "d5cd828c755c8bd1bb83f915b5703885d5112df9",
+        "InputPositionsSha256": "6E8049E37D9C23296F8B9831CBCCBDF1C7A83BA933D67C41DDEC5F4143F1E810",
+        "AuthoritativeStateSha256": "8CD7F1CADB8DC6C63469E5771BD2A3F203DE7A765B28C116C48E50782003E1A9",
+        "AllImpactPositionsVisible": true,
+        "AuthoritativeStateUnchanged": true,
+        "AdmittedImpactsPerBurst": 128,
+        "MedianExtractionMilliseconds": 0.14575,
+        "P95ExtractionMilliseconds": 0.2855,
+        "MaximumManagedBytesPerTick": 74304,
+        "InitializationMilliseconds": 70.5345,
+        "InitializationManagedBytes": 6604960
+      }
+    ]
+  },
+  "MaterialQuery": {
+    "Scope": "Supplemental local CPU material-query microbenchmark; not named-reference or live-match acceptance",
+    "BuiltVersion": "0.1.600-dev+8c6790b37652e56ce3bb30ac280d73c8dfe5b04f",
+    "Map": "central-divide.settled.v1",
+    "SettlementSha256": "1044057e5a26b3c633949938a1e36a652b9b5f2091a83b4405189c6136b80e48",
+    "SettlementObjects": 6009,
+    "WarmupBatches": 16,
+    "MeasuredBatches": 128,
+    "ImpactsPerBatch": 128,
+    "Before": {
+      "MedianMilliseconds": 1.6756,
+      "P95Milliseconds": 7.806,
+      "P99Milliseconds": 8.2075,
+      "MaximumManagedBytesPerBatch": 0
+    },
+    "After": {
+      "MedianMilliseconds": 0.0184,
+      "P95Milliseconds": 0.1907,
+      "P99Milliseconds": 0.1919,
+      "MaximumManagedBytesPerBatch": 0
+    },
+    "SameAnswers": true,
+    "Framework": ".NET 10.0.13"
+  },
+  "Captures": [
+    {
+      "Backend": "native",
+      "Run": "canonical-after-1",
+      "CapturedSource": "8c6790b37652e56ce3bb30ac280d73c8dfe5b04f",
+      "Case": "BattleOpenField-1920x1080-Low-CloseTactical-Inspection120",
+      "Fingerprint": "3D6B12F18720D65182891B86FF9F56591DA344FE12D3EB5C428E44F670929A80",
+      "RecipeFingerprint": "4D1EC6D1779470C207528E0E07EE725B7D0F091FF78A4E2E844538D8C0C71819",
+      "PixelSha256": "BE4936272A4DA3419DC3511B9F6D59D9B58A5B0BE0E964BEDF5F8AFF90925F56",
+      "ImageSha256": "619B5459C6C65C66A1AB002EC4C646B4BDFD20A848993D748100A7D0FE6F12D9",
+      "RepeatPixelsEqual": true,
+      "RepeatCaptures": 2,
+      "Structural": "pass",
+      "Gpu": {
+        "samples": 504,
+        "mean": 0.5756882539682537,
+        "p50": 0.568512,
+        "p95": 0.577088,
+        "p99": 0.792256
+      },
+      "ParticleGpu": {
+        "samples": 504,
+        "mean": 0.028001777777777882,
+        "p50": 0.027936,
+        "p95": 0.028832,
+        "p99": 0.029312
+      },
+      "Particles": {
+        "Active": 77,
+        "Capacity": 512,
+        "Suppressed": 2,
+        "Fallback": 0,
+        "Muzzle": 0
+      },
+      "Status": "Supplemental canonical cost/repeatability evidence"
+    },
+    {
+      "Backend": "native",
+      "Run": "canonical-after-1",
+      "CapturedSource": "8c6790b37652e56ce3bb30ac280d73c8dfe5b04f",
+      "Case": "BattleOpenField-1920x1080-Medium-CloseTactical-Inspection120",
+      "Fingerprint": "3D6B12F18720D65182891B86FF9F56591DA344FE12D3EB5C428E44F670929A80",
+      "RecipeFingerprint": "47A5D2CD9F88EFCE3B30BA95DF119C92F868D2AD4F6474699AE18ED9FD7CF97E",
+      "PixelSha256": "1FCF5013F444A16831BAEE1599E6FC1C0E3E851C22D41BB36F968CD99E49E1BD",
+      "ImageSha256": "FBFAB5A73F9B513ED9E22AAC31CAAD001BBE2B72451DEE4AA4962B37E7DE1662",
+      "RepeatPixelsEqual": true,
+      "RepeatCaptures": 2,
+      "Structural": "pass",
+      "Gpu": {
+        "samples": 488,
+        "mean": 1.7999239999999996,
+        "p50": 1.773664,
+        "p95": 2.011936,
+        "p99": 2.048576
+      },
+      "ParticleGpu": {
+        "samples": 488,
+        "mean": 0.04227855737704927,
+        "p50": 0.042208,
+        "p95": 0.042944,
+        "p99": 0.04352
+      },
+      "Particles": {
+        "Active": 191,
+        "Capacity": 2048,
+        "Suppressed": 0,
+        "Fallback": 0,
+        "Muzzle": 0
+      },
+      "Status": "Supplemental canonical cost/repeatability evidence"
+    },
+    {
+      "Backend": "native",
+      "Run": "canonical-after-2",
+      "CapturedSource": "8c6790b37652e56ce3bb30ac280d73c8dfe5b04f",
+      "Case": "BattleOpenField-1920x1080-Low-CloseTactical-Inspection120",
+      "Fingerprint": "3D6B12F18720D65182891B86FF9F56591DA344FE12D3EB5C428E44F670929A80",
+      "RecipeFingerprint": "4D1EC6D1779470C207528E0E07EE725B7D0F091FF78A4E2E844538D8C0C71819",
+      "PixelSha256": "BE4936272A4DA3419DC3511B9F6D59D9B58A5B0BE0E964BEDF5F8AFF90925F56",
+      "ImageSha256": "619B5459C6C65C66A1AB002EC4C646B4BDFD20A848993D748100A7D0FE6F12D9",
+      "RepeatPixelsEqual": true,
+      "RepeatCaptures": 2,
+      "Structural": "pass",
+      "Gpu": {
+        "samples": 511,
+        "mean": 0.5761374559686891,
+        "p50": 0.571264,
+        "p95": 0.57904,
+        "p99": 0.753536
+      },
+      "ParticleGpu": {
+        "samples": 511,
+        "mean": 0.0278599138943249,
+        "p50": 0.027744,
+        "p95": 0.028544,
+        "p99": 0.02912
+      },
+      "Particles": {
+        "Active": 77,
+        "Capacity": 512,
+        "Suppressed": 2,
+        "Fallback": 0,
+        "Muzzle": 0
+      },
+      "Status": "Supplemental canonical cost/repeatability evidence"
+    },
+    {
+      "Backend": "native",
+      "Run": "canonical-after-2",
+      "CapturedSource": "8c6790b37652e56ce3bb30ac280d73c8dfe5b04f",
+      "Case": "BattleOpenField-1920x1080-Medium-CloseTactical-Inspection120",
+      "Fingerprint": "3D6B12F18720D65182891B86FF9F56591DA344FE12D3EB5C428E44F670929A80",
+      "RecipeFingerprint": "47A5D2CD9F88EFCE3B30BA95DF119C92F868D2AD4F6474699AE18ED9FD7CF97E",
+      "PixelSha256": "1FCF5013F444A16831BAEE1599E6FC1C0E3E851C22D41BB36F968CD99E49E1BD",
+      "ImageSha256": "FBFAB5A73F9B513ED9E22AAC31CAAD001BBE2B72451DEE4AA4962B37E7DE1662",
+      "RepeatPixelsEqual": true,
+      "RepeatCaptures": 2,
+      "Structural": "pass",
+      "Gpu": {
+        "samples": 495,
+        "mean": 1.7469757414141418,
+        "p50": 1.714464,
+        "p95": 1.949248,
+        "p99": 1.98992
+      },
+      "ParticleGpu": {
+        "samples": 495,
+        "mean": 0.04344513939393944,
+        "p50": 0.042304,
+        "p95": 0.042944,
+        "p99": 0.044192
+      },
+      "Particles": {
+        "Active": 191,
+        "Capacity": 2048,
+        "Suppressed": 0,
+        "Fallback": 0,
+        "Muzzle": 0
+      },
+      "Status": "Supplemental canonical cost/repeatability evidence"
+    },
+    {
+      "Backend": "native",
+      "Run": "canonical-before-1",
+      "CapturedSource": "d5cd828c755c8bd1bb83f915b5703885d5112df9",
+      "Case": "BattleOpenField-1920x1080-Low-CloseTactical-Inspection120",
+      "Fingerprint": "90C3B10B2575556765A80657627BE6BFC5FD21D95AD2441AA6E21B5E3A1FA573",
+      "RecipeFingerprint": "58520D6425A46FCE134699639EA05391B56B75A8411A67E75B12211C012F12C4",
+      "PixelSha256": "BE4936272A4DA3419DC3511B9F6D59D9B58A5B0BE0E964BEDF5F8AFF90925F56",
+      "ImageSha256": "619B5459C6C65C66A1AB002EC4C646B4BDFD20A848993D748100A7D0FE6F12D9",
+      "RepeatPixelsEqual": true,
+      "RepeatCaptures": 2,
+      "Structural": "pass",
+      "Gpu": {
+        "samples": 507,
+        "mean": 0.5832822406311632,
+        "p50": 0.572064,
+        "p95": 0.71312,
+        "p99": 0.813952
+      },
+      "ParticleGpu": {
+        "samples": 507,
+        "mean": 0.028157475345167653,
+        "p50": 0.02768,
+        "p95": 0.028448,
+        "p99": 0.028864
+      },
+      "Particles": {
+        "Active": 77,
+        "Capacity": 512,
+        "Suppressed": 2,
+        "Fallback": 0,
+        "Muzzle": 0
+      },
+      "Status": "Supplemental canonical cost/repeatability evidence"
+    },
+    {
+      "Backend": "native",
+      "Run": "canonical-before-1",
+      "CapturedSource": "d5cd828c755c8bd1bb83f915b5703885d5112df9",
+      "Case": "BattleOpenField-1920x1080-Medium-CloseTactical-Inspection120",
+      "Fingerprint": "90C3B10B2575556765A80657627BE6BFC5FD21D95AD2441AA6E21B5E3A1FA573",
+      "RecipeFingerprint": "969B7499A86B42DE86ED76F4B7558B6E165ACC8B1E37856202655CB51CEA2D7E",
+      "PixelSha256": "1FCF5013F444A16831BAEE1599E6FC1C0E3E851C22D41BB36F968CD99E49E1BD",
+      "ImageSha256": "FBFAB5A73F9B513ED9E22AAC31CAAD001BBE2B72451DEE4AA4962B37E7DE1662",
+      "RepeatPixelsEqual": true,
+      "RepeatCaptures": 2,
+      "Structural": "pass",
+      "Gpu": {
+        "samples": 486,
+        "mean": 1.803210469135802,
+        "p50": 1.77856,
+        "p95": 2.024096,
+        "p99": 2.04784
+      },
+      "ParticleGpu": {
+        "samples": 486,
+        "mean": 0.04283753086419762,
+        "p50": 0.04208,
+        "p95": 0.042656,
+        "p99": 0.043296
+      },
+      "Particles": {
+        "Active": 191,
+        "Capacity": 2048,
+        "Suppressed": 0,
+        "Fallback": 0,
+        "Muzzle": 0
+      },
+      "Status": "Supplemental canonical cost/repeatability evidence"
+    },
+    {
+      "Backend": "native",
+      "Run": "canonical-before-2",
+      "CapturedSource": "d5cd828c755c8bd1bb83f915b5703885d5112df9",
+      "Case": "BattleOpenField-1920x1080-Low-CloseTactical-Inspection120",
+      "Fingerprint": "90C3B10B2575556765A80657627BE6BFC5FD21D95AD2441AA6E21B5E3A1FA573",
+      "RecipeFingerprint": "58520D6425A46FCE134699639EA05391B56B75A8411A67E75B12211C012F12C4",
+      "PixelSha256": "BE4936272A4DA3419DC3511B9F6D59D9B58A5B0BE0E964BEDF5F8AFF90925F56",
+      "ImageSha256": "619B5459C6C65C66A1AB002EC4C646B4BDFD20A848993D748100A7D0FE6F12D9",
+      "RepeatPixelsEqual": true,
+      "RepeatCaptures": 2,
+      "Structural": "pass",
+      "Gpu": {
+        "samples": 511,
+        "mean": 0.5795953972602741,
+        "p50": 0.571424,
+        "p95": 0.579168,
+        "p99": 0.776128
+      },
+      "ParticleGpu": {
+        "samples": 511,
+        "mean": 0.02805579647749523,
+        "p50": 0.027936,
+        "p95": 0.0288,
+        "p99": 0.029792
+      },
+      "Particles": {
+        "Active": 77,
+        "Capacity": 512,
+        "Suppressed": 2,
+        "Fallback": 0,
+        "Muzzle": 0
+      },
+      "Status": "Supplemental canonical cost/repeatability evidence"
+    },
+    {
+      "Backend": "native",
+      "Run": "canonical-before-2",
+      "CapturedSource": "d5cd828c755c8bd1bb83f915b5703885d5112df9",
+      "Case": "BattleOpenField-1920x1080-Medium-CloseTactical-Inspection120",
+      "Fingerprint": "90C3B10B2575556765A80657627BE6BFC5FD21D95AD2441AA6E21B5E3A1FA573",
+      "RecipeFingerprint": "969B7499A86B42DE86ED76F4B7558B6E165ACC8B1E37856202655CB51CEA2D7E",
+      "PixelSha256": "1FCF5013F444A16831BAEE1599E6FC1C0E3E851C22D41BB36F968CD99E49E1BD",
+      "ImageSha256": "FBFAB5A73F9B513ED9E22AAC31CAAD001BBE2B72451DEE4AA4962B37E7DE1662",
+      "RepeatPixelsEqual": true,
+      "RepeatCaptures": 2,
+      "Structural": "pass",
+      "Gpu": {
+        "samples": 501,
+        "mean": 1.7501590738522963,
+        "p50": 1.712992,
+        "p95": 1.959648,
+        "p99": 1.986368
+      },
+      "ParticleGpu": {
+        "samples": 501,
+        "mean": 0.04220697804391223,
+        "p50": 0.042208,
+        "p95": 0.042816,
+        "p99": 0.043072
+      },
+      "Particles": {
+        "Active": 191,
+        "Capacity": 2048,
+        "Suppressed": 0,
+        "Fallback": 0,
+        "Muzzle": 0
+      },
+      "Status": "Supplemental canonical cost/repeatability evidence"
+    },
+    {
+      "Backend": "native",
+      "Run": "gallery-120",
+      "CapturedSource": "8c6790b37652e56ce3bb30ac280d73c8dfe5b04f",
+      "Case": "WeaponEffectsGalleryV1-1920x1080-Low-CloseTactical-Inspection120",
+      "Fingerprint": "14B3975128D262FB6EE78A275133FBDCB5F674117C148C3689B611D3593610AC",
+      "RecipeFingerprint": "E7C443DE09841EC7F3B8301206CCDDD9CFDF4B157A55B5B672923E45A04D0029",
+      "PixelSha256": "FCCE7DE22652760D224AC503CF6D66BCDA69643F41A84201628AA0C1CE93CD43",
+      "ImageSha256": "4922D98003F4E5B0998A8CD78362EC10C49297DBBB56F6F4B9A013557DCCB4C4",
+      "RepeatPixelsEqual": true,
+      "RepeatCaptures": 2,
+      "Structural": "pass",
+      "Gpu": {
+        "samples": 128,
+        "mean": 0.5760515000000002,
+        "p50": 0.571488,
+        "p95": 0.577056,
+        "p99": 0.729088
+      },
+      "ParticleGpu": {
+        "samples": 128,
+        "mean": 0.03008574999999999,
+        "p50": 0.030048,
+        "p95": 0.030752,
+        "p99": 0.03104
+      },
+      "Particles": {
+        "Active": 116,
+        "Capacity": 512,
+        "Suppressed": 1,
+        "Fallback": 4,
+        "Muzzle": 0
+      },
+      "Status": "Rejected as muzzle evidence: .2s priming expired short flashes"
+    },
+    {
+      "Backend": "native",
+      "Run": "gallery-120",
+      "CapturedSource": "8c6790b37652e56ce3bb30ac280d73c8dfe5b04f",
+      "Case": "WeaponEffectsGalleryV1-1920x1080-Medium-CloseTactical-Inspection120",
+      "Fingerprint": "14B3975128D262FB6EE78A275133FBDCB5F674117C148C3689B611D3593610AC",
+      "RecipeFingerprint": "369CA634C8FFD6226741F116F4B4656FB5F97DBA270FF6E864053CC7659D5291",
+      "PixelSha256": "9F2A4DCA52A930999311AD5F6ABD8C9B75171D5C2086D517A935B795E2BF2559",
+      "ImageSha256": "CE9330F4A41DD4B7D1EE8EF8B255CAF0BB21160DCCBBFB52BB205A53CCB33727",
+      "RepeatPixelsEqual": true,
+      "RepeatCaptures": 2,
+      "Structural": "pass",
+      "Gpu": {
+        "samples": 120,
+        "mean": 1.8036818666666672,
+        "p50": 1.757184,
+        "p95": 2.010112,
+        "p99": 2.026496
+      },
+      "ParticleGpu": {
+        "samples": 120,
+        "mean": 0.04407200000000001,
+        "p50": 0.042464,
+        "p95": 0.043104,
+        "p99": 0.043328
+      },
+      "Particles": {
+        "Active": 264,
+        "Capacity": 2048,
+        "Suppressed": 0,
+        "Fallback": 4,
+        "Muzzle": 0
+      },
+      "Status": "Rejected as muzzle evidence: .2s priming expired short flashes"
+    },
+    {
+      "Backend": "native",
+      "Run": "gallery-40",
+      "CapturedSource": "8c6790b37652e56ce3bb30ac280d73c8dfe5b04f",
+      "Case": "WeaponEffectsGalleryV1-1920x1080-Low-CloseTactical-Inspection40",
+      "Fingerprint": "14B3975128D262FB6EE78A275133FBDCB5F674117C148C3689B611D3593610AC",
+      "RecipeFingerprint": "016E7B86337A86CBE98F72DF0595D5E14E88301689F6946EC0C5A35EA7D2BA79",
+      "PixelSha256": "CB72EE4BF4AE9B9B5FDEFADF99897384207D077BD9C8F019EDEFC79BD5C337DA",
+      "ImageSha256": "6D30F8F17343911D54137605767B16BA42711B9C853DE3F296DCE1970B6371DD",
+      "RepeatPixelsEqual": true,
+      "RepeatCaptures": 2,
+      "Structural": "pass",
+      "Gpu": {
+        "samples": 127,
+        "mean": 0.49737247244094496,
+        "p50": 0.491296,
+        "p95": 0.49568,
+        "p99": 0.672
+      },
+      "ParticleGpu": {
+        "samples": 127,
+        "mean": 0.010553700787401567,
+        "p50": 0.01056,
+        "p95": 0.010816,
+        "p99": 0.011008
+      },
+      "Particles": {
+        "Active": 54,
+        "Capacity": 512,
+        "Suppressed": 5,
+        "Fallback": 1,
+        "Muzzle": 0
+      },
+      "Status": "Rejected as muzzle evidence: .2s priming expired short flashes"
+    },
+    {
+      "Backend": "native",
+      "Run": "gallery-40",
+      "CapturedSource": "8c6790b37652e56ce3bb30ac280d73c8dfe5b04f",
+      "Case": "WeaponEffectsGalleryV1-1920x1080-Medium-CloseTactical-Inspection40",
+      "Fingerprint": "14B3975128D262FB6EE78A275133FBDCB5F674117C148C3689B611D3593610AC",
+      "RecipeFingerprint": "459DA27E0350030909CA94B49E2F0340EDE582756C8FB678A6FA9068D898AFDC",
+      "PixelSha256": "71C1EDB771FFCC0372BA05467A682F8DA9BE55B77DCB5D90FAEEF20D46D82F20",
+      "ImageSha256": "5B18E6DC552E301A53B82B3FD49A2869AE6D8B87C4A4ABE9A0922403E90EC05C",
+      "RepeatPixelsEqual": true,
+      "RepeatCaptures": 2,
+      "Structural": "pass",
+      "Gpu": {
+        "samples": 122,
+        "mean": 1.5743517377049177,
+        "p50": 1.528896,
+        "p95": 1.774784,
+        "p99": 1.820608
+      },
+      "ParticleGpu": {
+        "samples": 122,
+        "mean": 0.02001311475409834,
+        "p50": 0.02,
+        "p95": 0.020384,
+        "p99": 0.020576
+      },
+      "Particles": {
+        "Active": 119,
+        "Capacity": 2048,
+        "Suppressed": 3,
+        "Fallback": 1,
+        "Muzzle": 0
+      },
+      "Status": "Rejected as muzzle evidence: .2s priming expired short flashes"
+    },
+    {
+      "Backend": "warp",
+      "Run": "canonical-after",
+      "CapturedSource": "8c6790b37652e56ce3bb30ac280d73c8dfe5b04f",
+      "Case": "BattleOpenField-640x360-Low-CloseTactical-Inspection120",
+      "Fingerprint": "3D6B12F18720D65182891B86FF9F56591DA344FE12D3EB5C428E44F670929A80",
+      "RecipeFingerprint": "8B6D4DB5961F926C800793BE6B2DC95F00F9FC1F2B1FD7D747E755C8261FB6E0",
+      "PixelSha256": "DD0BDBDF344DD14EFBA436FB6EB93B55B214A99120F0B19F70FF88635D51D3EE",
+      "ImageSha256": "5AE0920C8DB9181ECBAE529EC9092CB2828305C3F738093AB9A09F9AE2D11654",
+      "RepeatPixelsEqual": true,
+      "RepeatCaptures": 2,
+      "Structural": "pass",
+      "Gpu": {
+        "samples": 8,
+        "mean": 352.88551249999995,
+        "p50": 352.8165,
+        "p95": 360.3137,
+        "p99": 360.3137
+      },
+      "ParticleGpu": {
+        "samples": 8,
+        "mean": 5.5458625,
+        "p50": 5.3102,
+        "p95": 6.6776,
+        "p99": 6.6776
+      },
+      "Particles": {
+        "Active": 77,
+        "Capacity": 512,
+        "Suppressed": 2,
+        "Fallback": 0,
+        "Muzzle": 0
+      },
+      "Status": "Supplemental canonical cost/repeatability evidence"
+    },
+    {
+      "Backend": "warp",
+      "Run": "canonical-after",
+      "CapturedSource": "8c6790b37652e56ce3bb30ac280d73c8dfe5b04f",
+      "Case": "BattleOpenField-640x360-Medium-CloseTactical-Inspection120",
+      "Fingerprint": "3D6B12F18720D65182891B86FF9F56591DA344FE12D3EB5C428E44F670929A80",
+      "RecipeFingerprint": "AAE41F99F615A40021D379EE457ABB2E48A3CF1BDAD505368735C1FEA40ED416",
+      "PixelSha256": "DD0BDBDF344DD14EFBA436FB6EB93B55B214A99120F0B19F70FF88635D51D3EE",
+      "ImageSha256": "5AE0920C8DB9181ECBAE529EC9092CB2828305C3F738093AB9A09F9AE2D11654",
+      "RepeatPixelsEqual": true,
+      "RepeatCaptures": 2,
+      "Structural": "pass",
+      "Gpu": {
+        "samples": 8,
+        "mean": 357.6741625,
+        "p50": 360.1767,
+        "p95": 369.5374,
+        "p99": 369.5374
+      },
+      "ParticleGpu": {
+        "samples": 8,
+        "mean": 6.03885,
+        "p50": 6.1559,
+        "p95": 6.72,
+        "p99": 6.72
+      },
+      "Particles": {
+        "Active": 77,
+        "Capacity": 512,
+        "Suppressed": 2,
+        "Fallback": 0,
+        "Muzzle": 0
+      },
+      "Status": "Supplemental canonical cost/repeatability evidence"
+    },
+    {
+      "Backend": "warp",
+      "Run": "canonical-before",
+      "CapturedSource": "d5cd828c755c8bd1bb83f915b5703885d5112df9",
+      "Case": "BattleOpenField-640x360-Low-CloseTactical-Inspection120",
+      "Fingerprint": "90C3B10B2575556765A80657627BE6BFC5FD21D95AD2441AA6E21B5E3A1FA573",
+      "RecipeFingerprint": "5941F7ED68D89B0C5DDEF0C4BB3C6BA5BCC515D9A1FDCB440A2C94EEB05C0719",
+      "PixelSha256": "DD0BDBDF344DD14EFBA436FB6EB93B55B214A99120F0B19F70FF88635D51D3EE",
+      "ImageSha256": "5AE0920C8DB9181ECBAE529EC9092CB2828305C3F738093AB9A09F9AE2D11654",
+      "RepeatPixelsEqual": true,
+      "RepeatCaptures": 2,
+      "Structural": "pass",
+      "Gpu": {
+        "samples": 8,
+        "mean": 358.199775,
+        "p50": 353.1528,
+        "p95": 386.1166,
+        "p99": 386.1166
+      },
+      "ParticleGpu": {
+        "samples": 8,
+        "mean": 6.107412500000001,
+        "p50": 6.0371,
+        "p95": 7.072,
+        "p99": 7.072
+      },
+      "Particles": {
+        "Active": 77,
+        "Capacity": 512,
+        "Suppressed": 2,
+        "Fallback": 0,
+        "Muzzle": 0
+      },
+      "Status": "Supplemental canonical cost/repeatability evidence"
+    },
+    {
+      "Backend": "warp",
+      "Run": "canonical-before",
+      "CapturedSource": "d5cd828c755c8bd1bb83f915b5703885d5112df9",
+      "Case": "BattleOpenField-640x360-Medium-CloseTactical-Inspection120",
+      "Fingerprint": "90C3B10B2575556765A80657627BE6BFC5FD21D95AD2441AA6E21B5E3A1FA573",
+      "RecipeFingerprint": "5B1EBE7D6FD179BA5BAA002042CDFD188E6AF2F52AF733CEAE770411515A2F26",
+      "PixelSha256": "DD0BDBDF344DD14EFBA436FB6EB93B55B214A99120F0B19F70FF88635D51D3EE",
+      "ImageSha256": "5AE0920C8DB9181ECBAE529EC9092CB2828305C3F738093AB9A09F9AE2D11654",
+      "RepeatPixelsEqual": true,
+      "RepeatCaptures": 2,
+      "Structural": "pass",
+      "Gpu": {
+        "samples": 8,
+        "mean": 353.76627499999995,
+        "p50": 351.8048,
+        "p95": 392.2096,
+        "p99": 392.2096
+      },
+      "ParticleGpu": {
+        "samples": 8,
+        "mean": 5.67055,
+        "p50": 5.697,
+        "p95": 6.7818,
+        "p99": 6.7818
+      },
+      "Particles": {
+        "Active": 77,
+        "Capacity": 512,
+        "Suppressed": 2,
+        "Fallback": 0,
+        "Muzzle": 0
+      },
+      "Status": "Supplemental canonical cost/repeatability evidence"
+    },
+    {
+      "Backend": "warp",
+      "Run": "gallery-120",
+      "CapturedSource": "8c6790b37652e56ce3bb30ac280d73c8dfe5b04f",
+      "Case": "WeaponEffectsGalleryV1-640x360-Low-CloseTactical-Inspection120",
+      "Fingerprint": "14B3975128D262FB6EE78A275133FBDCB5F674117C148C3689B611D3593610AC",
+      "RecipeFingerprint": "384D3D820A1951C7EEC285F6320EB8FD0B1CE52821441CF2F428CCD67A4C1D19",
+      "PixelSha256": "DBCF3DF0653D4A80BCD24C70AF6D0440F865002C0A478F2CCDE3732CC2DBE778",
+      "ImageSha256": "2C9D5217C571738A2A5F0501A51BCB98325459B31CA4FC515C7D429073D7C15D",
+      "RepeatPixelsEqual": true,
+      "RepeatCaptures": 2,
+      "Structural": "pass",
+      "Gpu": {
+        "samples": 8,
+        "mean": 359.086475,
+        "p50": 358.5491,
+        "p95": 369.1265,
+        "p99": 369.1265
+      },
+      "ParticleGpu": {
+        "samples": 8,
+        "mean": 6.033224999999999,
+        "p50": 6.2493,
+        "p95": 6.9595,
+        "p99": 6.9595
+      },
+      "Particles": {
+        "Active": 105,
+        "Capacity": 512,
+        "Suppressed": 1,
+        "Fallback": 4,
+        "Muzzle": 0
+      },
+      "Status": "Rejected as muzzle evidence: .2s priming expired short flashes"
+    },
+    {
+      "Backend": "warp",
+      "Run": "gallery-120",
+      "CapturedSource": "8c6790b37652e56ce3bb30ac280d73c8dfe5b04f",
+      "Case": "WeaponEffectsGalleryV1-640x360-Medium-CloseTactical-Inspection120",
+      "Fingerprint": "14B3975128D262FB6EE78A275133FBDCB5F674117C148C3689B611D3593610AC",
+      "RecipeFingerprint": "7126C9D4406FB5C85242FF3BAC6023B0305A07098DBC793F70D8599C10D73CC8",
+      "PixelSha256": "DBCF3DF0653D4A80BCD24C70AF6D0440F865002C0A478F2CCDE3732CC2DBE778",
+      "ImageSha256": "2C9D5217C571738A2A5F0501A51BCB98325459B31CA4FC515C7D429073D7C15D",
+      "RepeatPixelsEqual": true,
+      "RepeatCaptures": 2,
+      "Structural": "pass",
+      "Gpu": {
+        "samples": 8,
+        "mean": 351.09262499999994,
+        "p50": 347.832,
+        "p95": 364.859,
+        "p99": 364.859
+      },
+      "ParticleGpu": {
+        "samples": 8,
+        "mean": 6.075525,
+        "p50": 5.8546,
+        "p95": 7.3157,
+        "p99": 7.3157
+      },
+      "Particles": {
+        "Active": 105,
+        "Capacity": 512,
+        "Suppressed": 1,
+        "Fallback": 4,
+        "Muzzle": 0
+      },
+      "Status": "Rejected as muzzle evidence: .2s priming expired short flashes"
+    },
+    {
+      "Backend": "warp",
+      "Run": "gallery-40",
+      "CapturedSource": "8c6790b37652e56ce3bb30ac280d73c8dfe5b04f",
+      "Case": "WeaponEffectsGalleryV1-640x360-Low-CloseTactical-Inspection40",
+      "Fingerprint": "14B3975128D262FB6EE78A275133FBDCB5F674117C148C3689B611D3593610AC",
+      "RecipeFingerprint": "64FEA87F2A9110174C2E43C6DE55546DEF63825BCD8256901A5375D6140597A2",
+      "PixelSha256": "8F5F1EBA21E914F58BA929E066662DD909B7036CF055ED18799EEFDF701E81B6",
+      "ImageSha256": "ED893E8CE37FEA0C2B504B12E40621DCE875E449268C7CBD2B1F82C581E1688B",
+      "RepeatPixelsEqual": true,
+      "RepeatCaptures": 2,
+      "Structural": "pass",
+      "Gpu": {
+        "samples": 8,
+        "mean": 379.60006250000004,
+        "p50": 377.1033,
+        "p95": 396.0434,
+        "p99": 396.0434
+      },
+      "ParticleGpu": {
+        "samples": 8,
+        "mean": 1.4163124999999999,
+        "p50": 1.4103,
+        "p95": 1.5368,
+        "p99": 1.5368
+      },
+      "Particles": {
+        "Active": 53,
+        "Capacity": 512,
+        "Suppressed": 5,
+        "Fallback": 1,
+        "Muzzle": 0
+      },
+      "Status": "Rejected as muzzle evidence: .2s priming expired short flashes"
+    },
+    {
+      "Backend": "warp",
+      "Run": "gallery-40",
+      "CapturedSource": "8c6790b37652e56ce3bb30ac280d73c8dfe5b04f",
+      "Case": "WeaponEffectsGalleryV1-640x360-Medium-CloseTactical-Inspection40",
+      "Fingerprint": "14B3975128D262FB6EE78A275133FBDCB5F674117C148C3689B611D3593610AC",
+      "RecipeFingerprint": "1131EC9C5CF163357711DC266D06FFCCDEA82EFE079B161738FF9CE3BA1E198F",
+      "PixelSha256": "8F5F1EBA21E914F58BA929E066662DD909B7036CF055ED18799EEFDF701E81B6",
+      "ImageSha256": "ED893E8CE37FEA0C2B504B12E40621DCE875E449268C7CBD2B1F82C581E1688B",
+      "RepeatPixelsEqual": true,
+      "RepeatCaptures": 2,
+      "Structural": "pass",
+      "Gpu": {
+        "samples": 8,
+        "mean": 388.48420000000004,
+        "p50": 381.8166,
+        "p95": 410.3652,
+        "p99": 410.3652
+      },
+      "ParticleGpu": {
+        "samples": 8,
+        "mean": 1.4674999999999998,
+        "p50": 1.3222,
+        "p95": 1.9118,
+        "p99": 1.9118
+      },
+      "Particles": {
+        "Active": 53,
+        "Capacity": 512,
+        "Suppressed": 5,
+        "Fallback": 1,
+        "Muzzle": 0
+      },
+      "Status": "Rejected as muzzle evidence: .2s priming expired short flashes"
+    },
+    {
+      "Backend": "native",
+      "Run": "native-gallery-120",
+      "CapturedSource": "9e0885a73dddb12e66e10b1b846d67682dfdbede",
+      "Case": "WeaponEffectsGalleryV1-1920x1080-Low-CloseTactical-Inspection120",
+      "Fingerprint": "61DCB2F59B4CA5EB9DF76D4D58D8C38D2F037A8D39B2BC42DCD9E0D3BADD31A6",
+      "RecipeFingerprint": "84FFF5A1EFB2F0DAD3DFA9D1B7189E693022945D821F1000B985E95D13A1FA30",
+      "PixelSha256": "43DB4B19C00B81F4F3C9837B52F1867D183B2D0564D44A6E613E3A3801793B0F",
+      "ImageSha256": "7AE366AA4C5038792D4012918EA560069090F57CCB4C0E2BA3F96B835A1316EA",
+      "RepeatPixelsEqual": true,
+      "RepeatCaptures": 2,
+      "Structural": "pass",
+      "RequestedQuality": "Low",
+      "ActiveQuality": "Low",
+      "Gpu": {
+        "samples": 128,
+        "mean": 0.571976,
+        "p50": 0.564064,
+        "p95": 0.57312,
+        "p99": 0.819424
+      },
+      "ParticleGpu": {
+        "samples": 128,
+        "mean": 0.022829250000000016,
+        "p50": 0.022784,
+        "p95": 0.02352,
+        "p99": 0.023616
+      },
+      "Particles": {
+        "Active": 148,
+        "Capacity": 512,
+        "Suppressed": 1,
+        "Fallback": 4,
+        "Muzzle": 22
+      },
+      "Status": "Supplemental gallery functional evidence; one-tick phase; distinct from canonical performance input"
+    },
+    {
+      "Backend": "native",
+      "Run": "native-gallery-120",
+      "CapturedSource": "9e0885a73dddb12e66e10b1b846d67682dfdbede",
+      "Case": "WeaponEffectsGalleryV1-1920x1080-Medium-CloseTactical-Inspection120",
+      "Fingerprint": "61DCB2F59B4CA5EB9DF76D4D58D8C38D2F037A8D39B2BC42DCD9E0D3BADD31A6",
+      "RecipeFingerprint": "A4DAF66FADD4FF8629AE8B97A0DF384DA6755BD49F2EB0FE2C1BAC2AF6FBE696",
+      "PixelSha256": "BA34876726A783636F8F76C3C4AA236C98D2ED68A65729A24EE16971E2D2FB7B",
+      "ImageSha256": "B00402B5DAED5AF29F9AE3C4041954AC816901B370828A07371D6B95B555BCEA",
+      "RepeatPixelsEqual": true,
+      "RepeatCaptures": 2,
+      "Structural": "pass",
+      "RequestedQuality": "Medium",
+      "ActiveQuality": "Medium",
+      "Gpu": {
+        "samples": 126,
+        "mean": 1.8928452063492067,
+        "p50": 1.779072,
+        "p95": 2.487328,
+        "p99": 2.900352
+      },
+      "ParticleGpu": {
+        "samples": 126,
+        "mean": 0.03174704761904761,
+        "p50": 0.031712,
+        "p95": 0.032384,
+        "p99": 0.033984
+      },
+      "Particles": {
+        "Active": 277,
+        "Capacity": 2048,
+        "Suppressed": 0,
+        "Fallback": 4,
+        "Muzzle": 44
+      },
+      "Status": "Supplemental gallery functional evidence; one-tick phase; distinct from canonical performance input"
+    },
+    {
+      "Backend": "native",
+      "Run": "native-gallery-40",
+      "CapturedSource": "9e0885a73dddb12e66e10b1b846d67682dfdbede",
+      "Case": "WeaponEffectsGalleryV1-1920x1080-Low-CloseTactical-Inspection40",
+      "Fingerprint": "61DCB2F59B4CA5EB9DF76D4D58D8C38D2F037A8D39B2BC42DCD9E0D3BADD31A6",
+      "RecipeFingerprint": "98D1318C42AA48E55161A658CABD37409B2AE0A6F331089D1945EA59D2E49021",
+      "PixelSha256": "129A3D444FC5AC14DA7EA5585BCF6A3B2597A74ABA41636C91F2CFF4665CAA43",
+      "ImageSha256": "F4141EB238AE661A68FEC5D5D1F5CFAF48E24D458658D12284404D2BC8491D68",
+      "RepeatPixelsEqual": true,
+      "RepeatCaptures": 2,
+      "Structural": "pass",
+      "RequestedQuality": "Low",
+      "ActiveQuality": "Low",
+      "Gpu": {
+        "samples": 128,
+        "mean": 0.49975349999999996,
+        "p50": 0.489184,
+        "p95": 0.49712,
+        "p99": 0.74464
+      },
+      "ParticleGpu": {
+        "samples": 128,
+        "mean": 0.009480249999999994,
+        "p50": 0.009472,
+        "p95": 0.009792,
+        "p99": 0.009888
+      },
+      "Particles": {
+        "Active": 82,
+        "Capacity": 512,
+        "Suppressed": 3,
+        "Fallback": 4,
+        "Muzzle": 8
+      },
+      "Status": "Supplemental gallery functional evidence; one-tick phase; distinct from canonical performance input"
+    },
+    {
+      "Backend": "native",
+      "Run": "native-gallery-40",
+      "CapturedSource": "9e0885a73dddb12e66e10b1b846d67682dfdbede",
+      "Case": "WeaponEffectsGalleryV1-1920x1080-Medium-CloseTactical-Inspection40",
+      "Fingerprint": "61DCB2F59B4CA5EB9DF76D4D58D8C38D2F037A8D39B2BC42DCD9E0D3BADD31A6",
+      "RecipeFingerprint": "40FB96AC632B88C690D0C15BC55F57B2B370965C397EC05C98419D54840223E9",
+      "PixelSha256": "EBC47DFC1AEE8E89AA3DD1F4B182BF4B0BC10B935E2F1BAC806496CF8904CDF0",
+      "ImageSha256": "E4E84EFCD081B5AB7AB650082375ACBDC0DE08A5F50656BB8468C3E7CE8A857D",
+      "RepeatPixelsEqual": true,
+      "RepeatCaptures": 2,
+      "Structural": "pass",
+      "RequestedQuality": "Medium",
+      "ActiveQuality": "Medium",
+      "Gpu": {
+        "samples": 126,
+        "mean": 1.6680147301587303,
+        "p50": 1.565472,
+        "p95": 2.179296,
+        "p99": 2.694592
+      },
+      "ParticleGpu": {
+        "samples": 126,
+        "mean": 0.018986158730158742,
+        "p50": 0.018976,
+        "p95": 0.019264,
+        "p99": 0.020672
+      },
+      "Particles": {
+        "Active": 164,
+        "Capacity": 2048,
+        "Suppressed": 2,
+        "Fallback": 4,
+        "Muzzle": 16
+      },
+      "Status": "Supplemental gallery functional evidence; one-tick phase; distinct from canonical performance input"
+    },
+    {
+      "Backend": "warp",
+      "Run": "warp-gallery-120",
+      "CapturedSource": "9e0885a73dddb12e66e10b1b846d67682dfdbede",
+      "Case": "WeaponEffectsGalleryV1-640x360-Low-CloseTactical-Inspection120",
+      "Fingerprint": "61DCB2F59B4CA5EB9DF76D4D58D8C38D2F037A8D39B2BC42DCD9E0D3BADD31A6",
+      "RecipeFingerprint": "FD72A4F0369701FCEA8BFCCD2493DA14584DE1BA71A8DE4500E4B674236E283F",
+      "PixelSha256": "37E69F62AA4107EA478D30314A164CDDDFD5813BE5641F1A759671B9BEBBDB28",
+      "ImageSha256": "39EAB10984582E124506AE097AB345711451C519DE99006F1674ED1C3B31B6A8",
+      "RepeatPixelsEqual": true,
+      "RepeatCaptures": 2,
+      "Structural": "pass",
+      "RequestedQuality": "Low",
+      "ActiveQuality": "Low",
+      "Gpu": {
+        "samples": 8,
+        "mean": 351.71889999999996,
+        "p50": 351.6981,
+        "p95": 356.7011,
+        "p99": 356.7011
+      },
+      "ParticleGpu": {
+        "samples": 8,
+        "mean": 3.716325,
+        "p50": 3.6034,
+        "p95": 4.2805,
+        "p99": 4.2805
+      },
+      "Particles": {
+        "Active": 126,
+        "Capacity": 512,
+        "Suppressed": 1,
+        "Fallback": 4,
+        "Muzzle": 22
+      },
+      "Status": "Supplemental gallery functional evidence; one-tick phase; distinct from canonical performance input"
+    },
+    {
+      "Backend": "warp",
+      "Run": "warp-gallery-120",
+      "CapturedSource": "9e0885a73dddb12e66e10b1b846d67682dfdbede",
+      "Case": "WeaponEffectsGalleryV1-640x360-Medium-CloseTactical-Inspection120",
+      "Fingerprint": "61DCB2F59B4CA5EB9DF76D4D58D8C38D2F037A8D39B2BC42DCD9E0D3BADD31A6",
+      "RecipeFingerprint": "89F1B409EE151D0F7F476E3C5F9B7878FE305307A5D292FFE21BBF841DE099EB",
+      "PixelSha256": "37E69F62AA4107EA478D30314A164CDDDFD5813BE5641F1A759671B9BEBBDB28",
+      "ImageSha256": "39EAB10984582E124506AE097AB345711451C519DE99006F1674ED1C3B31B6A8",
+      "RepeatPixelsEqual": true,
+      "RepeatCaptures": 2,
+      "Structural": "pass",
+      "RequestedQuality": "Medium",
+      "ActiveQuality": "Low",
+      "Gpu": {
+        "samples": 8,
+        "mean": 352.39889999999997,
+        "p50": 351.8021,
+        "p95": 361.5657,
+        "p99": 361.5657
+      },
+      "ParticleGpu": {
+        "samples": 8,
+        "mean": 3.5823,
+        "p50": 3.4157,
+        "p95": 4.7645,
+        "p99": 4.7645
+      },
+      "Particles": {
+        "Active": 126,
+        "Capacity": 512,
+        "Suppressed": 1,
+        "Fallback": 4,
+        "Muzzle": 22
+      },
+      "Status": "Supplemental gallery functional evidence; one-tick phase; distinct from canonical performance input"
+    },
+    {
+      "Backend": "warp",
+      "Run": "warp-gallery-40",
+      "CapturedSource": "9e0885a73dddb12e66e10b1b846d67682dfdbede",
+      "Case": "WeaponEffectsGalleryV1-640x360-Low-CloseTactical-Inspection40",
+      "Fingerprint": "61DCB2F59B4CA5EB9DF76D4D58D8C38D2F037A8D39B2BC42DCD9E0D3BADD31A6",
+      "RecipeFingerprint": "9418CCDDA7E7493BABBA5B164F9428D0F18535CC668A6C4F2277678423B55DC1",
+      "PixelSha256": "AB950EFE57B7CC3993A8F89107D35859E105B2DE0104F3BD1A6EAF8EFF4623AC",
+      "ImageSha256": "6235472432F22C580771918FB3236321CD189BA130FD2B25B1A6AC17E42C6291",
+      "RepeatPixelsEqual": true,
+      "RepeatCaptures": 2,
+      "Structural": "pass",
+      "RequestedQuality": "Low",
+      "ActiveQuality": "Low",
+      "Gpu": {
+        "samples": 8,
+        "mean": 370.6633375,
+        "p50": 370.6049,
+        "p95": 375.817,
+        "p99": 375.817
+      },
+      "ParticleGpu": {
+        "samples": 8,
+        "mean": 1.2895875,
+        "p50": 1.3044,
+        "p95": 1.5302,
+        "p99": 1.5302
+      },
+      "Particles": {
+        "Active": 80,
+        "Capacity": 512,
+        "Suppressed": 3,
+        "Fallback": 4,
+        "Muzzle": 8
+      },
+      "Status": "Supplemental gallery functional evidence; one-tick phase; distinct from canonical performance input"
+    },
+    {
+      "Backend": "warp",
+      "Run": "warp-gallery-40",
+      "CapturedSource": "9e0885a73dddb12e66e10b1b846d67682dfdbede",
+      "Case": "WeaponEffectsGalleryV1-640x360-Medium-CloseTactical-Inspection40",
+      "Fingerprint": "61DCB2F59B4CA5EB9DF76D4D58D8C38D2F037A8D39B2BC42DCD9E0D3BADD31A6",
+      "RecipeFingerprint": "C9A45A779D60CB922338B305BC2782D5789702303B5498EF04BDADC9931C2B5D",
+      "PixelSha256": "AB950EFE57B7CC3993A8F89107D35859E105B2DE0104F3BD1A6EAF8EFF4623AC",
+      "ImageSha256": "6235472432F22C580771918FB3236321CD189BA130FD2B25B1A6AC17E42C6291",
+      "RepeatPixelsEqual": true,
+      "RepeatCaptures": 2,
+      "Structural": "pass",
+      "RequestedQuality": "Medium",
+      "ActiveQuality": "Low",
+      "Gpu": {
+        "samples": 8,
+        "mean": 371.98831249999995,
+        "p50": 371.707,
+        "p95": 380.5651,
+        "p99": 380.5651
+      },
+      "ParticleGpu": {
+        "samples": 8,
+        "mean": 1.3050000000000002,
+        "p50": 1.2445,
+        "p95": 1.5629,
+        "p99": 1.5629
+      },
+      "Particles": {
+        "Active": 80,
+        "Capacity": 512,
+        "Suppressed": 3,
+        "Fallback": 4,
+        "Muzzle": 8
+      },
+      "Status": "Supplemental gallery functional evidence; one-tick phase; distinct from canonical performance input"
+    }
+  ],
+  "DecisionsToReview": [
+    "Full extraction has measurable additional CPU cost despite the bounded material lookup.",
+    "Canonical opaque layout is preserved and captured Low/Medium pixels match before/after, but scene and recipe payload fingerprints differ; no complete payload equivalence is claimed.",
+    "The first gallery attempt expired flashes through canonical .2-second priming and is rejected as muzzle evidence; final gallery source is9e0885a7.",
+    "Gallery is an additional synthetic fixture, not the canonical performance workload or proof of a natural firing peak.",
+    "WARP requested Medium resolves to Low; this is capability fallback evidence, not native Medium parity.",
+    "Named reference-machine timing, real-match peak cost and final human readability acceptance remain outstanding."
+  ],
+  "GallerySourceCommit": "9e0885a73dddb12e66e10b1b846d67682dfdbede"
+}
