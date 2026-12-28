@@ -8,6 +8,23 @@ namespace ForgeLine.Presentation;
 internal sealed partial class ResidentAssetStore
 {
     private readonly List<AssetId> _usingMaterials = [];
+    // Non-owning derived entries. Their owner unregisters them before disposing either its entries or its store lease.
+    private readonly Dictionary<IGraphicsMaterial, HashSet<IGraphicsMaterial>> _textureDependents = new(ReferenceEqualityComparer.Instance);
+    internal void RegisterTextureDependent(IGraphicsMaterial source, IGraphicsMaterial dependent)
+    {
+        ThrowIfDisposed(); ArgumentNullException.ThrowIfNull(source); ArgumentNullException.ThrowIfNull(dependent);
+        if (ReferenceEquals(source, dependent) || !_materials.Values.Any(material => ReferenceEquals(material.Entry, source)))
+            throw new ArgumentException("A derived material must name a source entry belonging to this store.", nameof(source));
+        if (!_textureDependents.TryGetValue(source, out var entries))
+            _textureDependents.Add(source, entries = new(ReferenceEqualityComparer.Instance));
+        entries.Add(dependent);
+    }
+    internal void UnregisterTextureDependent(IGraphicsMaterial source, IGraphicsMaterial dependent)
+    {
+        ThrowIfDisposed();
+        if (_textureDependents.TryGetValue(source, out var entries) && entries.Remove(dependent) && entries.Count == 0)
+            _textureDependents.Remove(source);
+    }
     internal AssetStreamer? Streamer => _streamer;
     /// <summary>Another number means that buffers of meshes from before are gone.</summary>
     internal long MeshGeneration { get; private set; }
@@ -90,6 +107,17 @@ internal sealed partial class ResidentAssetStore
             };
             material.Entry!.Update(changed.Describe());
             _materials[id] = changed;
+            if (_textureDependents.TryGetValue(material.Entry!, out var dependents))
+                foreach (IGraphicsMaterial dependent in dependents)
+                {
+                    GraphicsMaterialDescription current = dependent.Description;
+                    GraphicsMaterialDescription next = current with
+                    {
+                        BaseColor = Now(current.BaseColor), Normal = Now(current.Normal),
+                        Orm = Now(current.Orm), Emissive = Now(current.Emissive)
+                    };
+                    if (next != current) dependent.Update(next);
+                }
         }
         if (silhouetteChanged) _streamer!.ShadowTextureChanged();
         before.Texture.Dispose();

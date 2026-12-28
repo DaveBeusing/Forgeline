@@ -429,6 +429,7 @@ internal sealed partial class ResidentAssetStore : IDisposable
         Release(_missingBaseColor); Release(_blackEmissive); Release(_neutralOrm);
         Release(_flatNormal); Release(_whiteBaseColor);
         _meshes.Clear(); _standIns.Clear(); _vertexPools.Clear(); _materials.Clear(); _textures.Clear(); _clips.Clear(); _skins.Clear();
+        _textureDependents.Clear();
         _prepared.Release();
         _residentMeshBytes = _residentTextureMipBytes = _residentClipBytes = _residentSkinBytes = 0;
         _disposed = true;

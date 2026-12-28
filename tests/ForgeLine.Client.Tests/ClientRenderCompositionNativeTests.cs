@@ -18,6 +18,12 @@ public sealed class ClientRenderCompositionNativeTests
     [InlineData(TextureDetailQuality.Quarter, false)]
     public void CompiledExplosionSheetsPlayWithWaterKeptDepthAndBackground(TextureDetailQuality detail, bool streaming)
     {
+        byte[] image = CaptureCompiledSheets(detail, streaming);
+        if (streaming) Assert.True(image.AsSpan().SequenceEqual(CaptureCompiledSheets(detail, false)), "Settled streamed Full must match the same eager Full view.");
+    }
+
+    private static byte[] CaptureCompiledSheets(TextureDetailQuality detail, bool streaming)
+    {
         using var platform = new WindowsPlatform();
         using var window = platform.CreateWindow(new("FORGELINE Compiled Explosion Sheets", 640, 360));
         using var graphics = (D3D12GraphicsDevice)GraphicsDeviceFactory.CreateForWindow(window, new()
@@ -65,11 +71,13 @@ public sealed class ClientRenderCompositionNativeTests
         var lights = new LocalLightRenderer(graphics);
         var kept = new KeptShadows();
         GraphicsShadowCascades shadows = default;
+        bool publishedAfterTerrainPrepare = false;
         for (int frame = 0; frame < 3; frame++) { Prepare(.1); Draw(capture: false); }
         if (streaming)
         {
             instances.SettleDetail(TimeSpan.FromSeconds(30));
             Assert.True(instances.DetailSettled);
+            Assert.True(publishedAfterTerrainPrepare);
             Assert.True(instances.StreamingDiagnostics!.Value.Loaded > 0);
             Prepare(0); Draw(capture: false);
         }
@@ -94,19 +102,38 @@ public sealed class ClientRenderCompositionNativeTests
         Assert.Equal(0, graphics.Diagnostics.Resources.TextureBindingFailureCount);
         string output = Path.Combine(Repository(), "artifacts/pr657-conflict-repair/native", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(output);
-        ReferenceCaptureImage.WritePng(Path.Combine(output, $"explosion-{detail}-warp.png"), graphics.Diagnostics.Surface.Width, graphics.Diagnostics.Surface.Height, image);
-        ReferenceCaptureImage.WritePng(Path.Combine(output, $"explosion-{detail}-advanced-warp.png"), graphics.Diagnostics.Surface.Width, graphics.Diagnostics.Surface.Height, advanced);
+        ReferenceCaptureImage.WritePng(Path.Combine(output, $"explosion-{detail}-streaming-{streaming}-warp.png"), graphics.Diagnostics.Surface.Width, graphics.Diagnostics.Surface.Height, image);
+        ReferenceCaptureImage.WritePng(Path.Combine(output, $"explosion-{detail}-streaming-{streaming}-advanced-warp.png"), graphics.Diagnostics.Surface.Width, graphics.Diagnostics.Surface.Height, advanced);
+        File.WriteAllText(Path.Combine(output, "settings.json"), System.Text.Json.JsonSerializer.Serialize(new { detail, streaming, presentationSeconds = 3, particleSeconds = .3, antialiasing = "Disabled", keepsShadowsInCaptures = true }));
         int loaded = graphics.Diagnostics.Resources.LoadedTextureCount;
         long resident = graphics.Diagnostics.Resources.ResidentTextureBytes;
         particles.Dispose(); graphics.WaitForIdle();
         Assert.Equal(loaded - 3, graphics.Diagnostics.Resources.LoadedTextureCount);
         Assert.Equal(resident - sheetBytes, graphics.Diagnostics.Resources.ResidentTextureBytes);
+        return image;
 
         void Prepare(double delta)
         {
             int width = graphics.Diagnostics.Surface.Width, height = graphics.Diagnostics.Surface.Height;
             shadows = DirectionalShadowProjection.Create(camera, width, height, SceneLightingSettings.Default, graphics.DirectionalShadows, steady: true);
             terrain.Prepare(camera, width, height, shadows);
+            if (streaming && !publishedAfterTerrainPrepare && instances.LastDiagnostics.RuntimeMeshInstances > 0)
+            {
+                long loadedBefore = instances.StreamingDiagnostics!.Value.Loaded;
+                instances.SettleDetail(TimeSpan.FromSeconds(30));
+                Assert.True(instances.StreamingDiagnostics.Value.Loaded > loadedBefore);
+                var derived = (Dictionary<(IGraphicsMaterial Source, int Channel), IGraphicsMaterial>)typeof(TerrainRenderer)
+                    .GetField("_landscapeMaterials", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(terrain)!;
+                Assert.NotEmpty(derived);
+                foreach (var pair in derived)
+                {
+                    Assert.Same(pair.Key.Source.Description.BaseColor, pair.Value.Description.BaseColor);
+                    Assert.Same(pair.Key.Source.Description.Normal, pair.Value.Description.Normal);
+                    Assert.Same(pair.Key.Source.Description.Orm, pair.Value.Description.Orm);
+                    Assert.Same(pair.Key.Source.Description.Emissive, pair.Value.Description.Emissive);
+                }
+                publishedAfterTerrainPrepare = true;
+            }
             particles.Prepare(world, camera, width, height, delta, paused: delta == 0);
             instances.Prepare(camera, world, new(width, height, 1, shadows, graphics.DirectionalShadows.MaximumCasters, 3) { KeepsShadows = true }, particles);
         }

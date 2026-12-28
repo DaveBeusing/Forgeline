@@ -6,6 +6,44 @@ namespace ForgeLine.Presentation.Tests.AssetResidency;
 
 public sealed class AssetResidencyTests
 {
+    [Fact]
+    public void DerivedTextureEntriesPublishTogetherKeepOverridesAndUnregisterBeforeTheirOwnerLeaves()
+    {
+        using var fixture = new ResidencyFixture(); using var graphics = new ResidencyDevice();
+        var catalog = fixture.Catalog(); using var store = new ResidentAssetStore(graphics, catalog, streaming: new(128 * 1024 * 1024));
+        store.PrepareRequiredAssets(TestContext.Current.CancellationToken);
+        var source = store.ResolveMaterial("material.residency.main").Entry!;
+        var first = new DerivedEntry(source.Description with { Metallic = .17f, UvScale = new(3, 5) });
+        var second = new DerivedEntry(source.Description with { Metallic = .71f, BaseColor = source.Description.Normal });
+        store.RegisterTextureDependent(source, first); store.RegisterTextureDependent(source, first); store.RegisterTextureDependent(source, second);
+        Assert.Throws<ArgumentException>(() => store.RegisterTextureDependent(first, second));
+        AssetId id = AssetId.Parse("texture.residency.color"); RuntimeTextureData data = RuntimeTextureData.FromPayload(catalog.Read(id).Payload);
+        var show = typeof(ResidentAssetStore).GetMethod("ShowTexture", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+        show.Invoke(store, [new StreamedTexture(id, data, 0), data, 1]);
+        Assert.Same(source.Description.BaseColor, first.Description.BaseColor);
+        Assert.Same(source.Description.Normal, second.Description.BaseColor); // Intentional texture override stays owned by the derived entry.
+        Assert.Equal(.17f, first.Description.Metallic); Assert.Equal(new System.Numerics.Vector2(3, 5), first.Description.UvScale);
+        Assert.Equal(1, first.Updates); Assert.Equal(0, second.Updates);
+        store.UnregisterTextureDependent(source, first); store.UnregisterTextureDependent(source, first); first.Dispose();
+        store.UnregisterTextureDependent(source, second); second.Dispose();
+        // The store remains alive for another facade: a later publication must not revisit retired derived entries.
+        show.Invoke(store, [new StreamedTexture(id, data, 0) { Resident = 1 }, data, 2]);
+        Assert.Equal(1, first.Updates); Assert.Equal(0, second.Updates);
+    }
+
+    private sealed class DerivedEntry(ForgeLine.Graphics.GraphicsMaterialDescription description) : ForgeLine.Graphics.IGraphicsMaterial
+    {
+        private bool _disposed;
+        public int Index => 0;
+        public ForgeLine.Graphics.GraphicsMaterialDescription Description { get; private set; } = description;
+        internal int Updates;
+        public void Update(ForgeLine.Graphics.GraphicsMaterialDescription next)
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this); Description = next; Updates++;
+        }
+        public void Dispose() => _disposed = true;
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

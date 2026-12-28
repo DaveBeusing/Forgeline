@@ -27,6 +27,8 @@ internal sealed class RuntimeWorldAssetResources : IDisposable
         Store.Streamer?.Pin(material.TableIndex);
         return material;
     }
+    internal void RegisterTextureDependent(IGraphicsMaterial source, IGraphicsMaterial dependent) => Store.RegisterTextureDependent(source, dependent);
+    internal void UnregisterTextureDependent(IGraphicsMaterial source, IGraphicsMaterial dependent) => Store.UnregisterTextureDependent(source, dependent);
     internal AssetStreamer? Streamer => Store.Streamer;
     internal long MeshGeneration => Store.MeshGeneration;
     internal void AdvanceStreaming(bool complete) => Store.AdvanceStreaming(complete);
