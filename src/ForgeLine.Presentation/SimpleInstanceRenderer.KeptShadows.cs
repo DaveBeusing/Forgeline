@@ -39,5 +39,6 @@ public sealed partial class SimpleInstanceRenderer
         _cardSelectedBefore = _cardSelects;
         _cardObjects?.ForgetDisturbances();
         ForgetShadowShapes();
+        _decorations?.PlanShadows(plan);
     }
 }

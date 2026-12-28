@@ -143,7 +143,15 @@ existing submission-fence ownership.
 
 Shadow casters/draws consume the remaining existing quality budget after gameplay
 submission. Color and shadow use identical source geometry and visual time.
-There is no new occlusion, DXR, mesh-shader, indirect or compute requirement.
+There is no occlusion, DXR or mesh-shader requirement. Compute shaders are optional, see below.
+
+## Selection on the graphics card
+
+From 1,024 items on, a device with compute shaders draws the scenery of the whole map without the residency
+above. Compact places of all items stay in graphics memory, and compute steps choose the visible ones in every
+frame. The limits for resident chunks and instances then do not apply, and forests stay visible in the overview.
+Captured pictures and frames recorded as evidence still use the processor. Buildings, roads and craters take plants
+away on both ways. See [Plants placed by the graphics card](adr/PlantsPlacedByTheGraphicsCard.md).
 
 ## Diagnostics and reference fixtures
 

@@ -18,6 +18,8 @@ public sealed partial class SimpleInstanceRenderer
     internal void ResetDecorationBindings() { _decorationMeshes.Clear(); _forestMeshes.Clear(); _decorationNormalizations.Clear(); _worldLods.Clear(); InvalidateSelection(); }
     private Func<SimpleInstanceRenderer>? _decorationFactory;
     private ChunkDecorationRenderer? _decorations;
+    /// <summary>For tests: what draws the scenery.</summary>
+    internal ChunkDecorationRenderer? Decorations => _decorations;
     private RuntimeAssetCatalog? _decorationCatalog;
     public ChunkDecorationRenderSettings DecorationSettings { get; set; } = new();
     public ChunkDecorationDiagnostics DecorationDiagnostics => _decorations?.Diagnostics ?? default;
@@ -28,6 +30,8 @@ public sealed partial class SimpleInstanceRenderer
     {
         if (world.CurrentSnapshot?.ChunkDecorations is null) return;
         _decorations ??= new(_decorationFactory!());
+        _decorations.Renderer.ThinsScenery = ThinsScenery;
+        _decorations.Renderer.ScenerySelectsOnCard = ScenerySelectsOnCard ?? (WritesFromTables == false ? false : null);
         _decorations.Prepare(camera, world, request, DecorationSettings);
     }
 

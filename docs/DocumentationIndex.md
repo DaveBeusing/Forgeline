@@ -530,6 +530,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Offline strategic map audit](adr/OfflineStrategicMapAudit.md) | Decision | `docs/adr/OfflineStrategicMapAudit.md` |
 | [Paid construction templates](adr/PaidConstructionTemplates.md) | Decision | `docs/adr/PaidConstructionTemplates.md` |
 | [Pictures prepared beside the tick](adr/PicturesPreparedBesideTheTick.md) | Decision | `docs/adr/PicturesPreparedBesideTheTick.md` |
+| [Plants placed by the graphics card](adr/PlantsPlacedByTheGraphicsCard.md) | Decision | `docs/adr/PlantsPlacedByTheGraphicsCard.md` |
 | [Precompiled runtime asset integrity](adr/PrecompiledRuntimeAssetIntegrity.md) | Decision | `docs/adr/PrecompiledRuntimeAssetIntegrity.md` |
 | [Procedural atlas source generations](adr/ProceduralAtlasSourceGenerations.md) | Decision | `docs/adr/ProceduralAtlasSourceGenerations.md` |
 | [Render frame scratch and snapshot ownership](adr/RenderFrameScratchAndSnapshotOwnership.md) | Decision | `docs/adr/RenderFrameScratchAndSnapshotOwnership.md` |
