@@ -261,4 +261,40 @@ public sealed class MapWaterTests
             });
         }
     }
+
+    [Fact]
+    public void FiresLightTheWaterAroundThem()
+    {
+        Map map = Load(SplitBasinBattlefield.CompositionKey);
+        using var platform = new WindowsPlatform();
+        using var window = platform.CreateWindow(new("FORGELINE Water at Night", 160, 90));
+        using var graphics = GraphicsDeviceFactory.CreateForWindow(window, new() { ForceSoftwareAdapter = true, EnableVSync = false, EnableDebugLayer = false });
+        graphics.ConfigureDirectionalShadows(new(DirectionalShadowQuality.Low));
+        graphics.ConfigureLocalLights(new(1));
+        var world = new RenderWorld();
+        var lighting = SceneLightingSettings.Default with { DirectionalIntensity = .2f, AmbientIntensity = .1f };
+        using var water = new WaterRenderer(graphics, map.Water, lighting, TerrainSurfaceDetailSettings.Default, moves: true);
+        Vector3 target = new(1_024, map.Water.Level(1_300), 1_300);
+        var camera = ChunkDecorationFixture.Camera(target, 60);
+        var lights = new GraphicsLocalLightFrame();
+        byte[] dark = Capture(false), lit = Capture(true);
+        int center = (45 * 160 + 80) * 4, corner = (2 * 160 + 2) * 4;
+        Assert.True(lit[center] > dark[center] + 10);
+        Assert.Equal(dark[corner..(corner + 4)], lit[corner..(corner + 4)]);
+        Assert.Equal(dark, Capture(false));
+
+        byte[] Capture(bool fire)
+        {
+            lights.Begin(camera.GetMatrices(160, 90).ViewProjection);
+            if (fire) lights.Add(new(target + Vector3.UnitY * 3, 14, new(9, 4, 1)));
+            return graphics.CaptureFrame(GraphicsColor.ForgeLineClear, context =>
+            {
+                context.BeginDirectionalShadowPass(new GraphicsDirectionalShadowFrame(Matrix4x4.Identity, Vector3.Zero, 1, 1));
+                context.EndDirectionalShadowPass();
+                context.SetLocalLights(lights);
+                context.BeginPass(GraphicsFramePass.World);
+                if (water.Render(context, camera, world, 3)) context.EndParticlePass();
+            });
+        }
+    }
 }

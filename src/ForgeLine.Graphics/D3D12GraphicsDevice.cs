@@ -271,7 +271,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
                 })
             {
                 DirectionalShadows = ShadowDiagnostics,
-                LocalLights = new(_localLights.Capacity, _submittedLocalLights),
+                LocalLights = new(_localLights.Capacity, _submittedLocalLights, _submittedLightShadows),
                 Atmosphere = AtmosphereDiagnostics,
                 AmbientOcclusion = OcclusionDiagnostics,
                 Temporal = TemporalDiagnostics,
@@ -676,7 +676,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         _commandList.Reset(allocator);
         _recording = true;
         _recordingNumber++;
-        _constantOffset = FirstConstantOffset;
+        _constantOffset = 256;
         _shadowRecorded = _shadowRecording = _worldDrawRecorded = false;
         _particleRecording = _particleRecorded = false;
         _atmosphereView = null;
@@ -907,6 +907,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         InvalidateTextureBindings();
         ReleaseUploadArena();
         ReleaseMaterialTable();
+        ReleaseLocalLights();
         ReleaseMemory();
         ReleaseCompute();
         ReleaseDirectionalShadows();

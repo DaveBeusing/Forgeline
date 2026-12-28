@@ -2,6 +2,14 @@
 #include "Depth.hlsli"
 Texture2D<float> SceneDepth : register(t15);
 static const float WaterPi = 3.14159265;
+#if LOCAL_LIGHTS
+#include "LocalLightFrame.hlsli"
+cbuffer WaterLights : register(b1) {
+    float4 ShadowFrame[10];
+    LOCAL_LIGHT_FRAME
+};
+#include "LocalLightLists.hlsli"
+#endif
 
 float WaterHash(float2 cell) { return frac(sin(dot(cell, float2(127.1, 311.7))) * 43758.5453); }
 
@@ -98,6 +106,22 @@ float4 PSMain(WaterVertex input) : SV_Target0
     float sharp = lerp(420, 60, saturate(footprint * .6));
     float glint = pow(saturate(dot(normal, middle)), sharp) * (sharp + 8) / (8 * WaterPi) * (.02 + .98 * pow(1 - saturate(dot(middle, view)), 5));
 
+    // Fires and lamps light the water and the foam, and the waves mirror them.
+    float3 sparks = 0;
+#if LOCAL_LIGHTS
+    LocalLight lamp;
+    LocalLightWalk walk = FindLocalLights(input.World.xyz);
+    [loop] while (NextLocalLight(walk, lamp))
+    {
+        float3 way = lamp.Position - input.World.xyz;
+        float share = dot(way, way) / (lamp.Radius * lamp.Radius);
+        if (share >= 1) continue;
+        float3 toLamp = normalize(way), between = normalize(toLamp + view);
+        float3 arrives = lamp.Color * (LocalLightFade(share) * LocalLightVisibility(lamp, input.World.xyz));
+        daylight += arrives * saturate(dot(normal, toLamp)) / WaterPi;
+        sparks += arrives * min(pow(saturate(dot(normal, between)), 60) * 68 / (8 * WaterPi) * (.02 + .98 * pow(1 - saturate(dot(between, view)), 5)), 2.5);
+    }
+#endif
     float3 body = input.Color.rgb * daylight;
     float cover = saturate(1 - (1 - fresnel) * open);
     float3 color = (1 - fresnel) * body * (1 - open) + fresnel * reflection;
@@ -118,7 +142,7 @@ float4 PSMain(WaterVertex input) : SV_Target0
     }
     color = lerp(color, .62 * daylight, white);
     cover = lerp(cover, .9, white);
-    color += sun * min(glint, 2.5) * (1 - white) / max(cover, .1);
+    color += (sun * min(glint, 2.5) + sparks) * (1 - white) / max(cover, .1);
     // The ground below already shows the haze.
     cover *= saturate(water / .05) * (1 - input.Flow.w);
     clip(cover - .003);

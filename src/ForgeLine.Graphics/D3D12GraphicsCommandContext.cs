@@ -102,7 +102,7 @@ internal sealed partial class D3D12GraphicsCommandContext : IGraphicsCommandCont
     {
         ValidateRecording();
         ArgumentNullException.ThrowIfNull(frame);
-        _owner.SetLocalLights(frame);
+        _owner.SetLocalLights(this, frame);
     }
 
     public void EndDirectionalShadowPass()
@@ -224,7 +224,7 @@ internal sealed partial class D3D12GraphicsCommandContext : IGraphicsCommandCont
         if (pipeline.Description.DirectionalShadowReceiver) _owner.TapeShadowReceiver(d3d12Pipeline);
         if (pipeline.Description.MaterialTable) _owner.BindMaterialTable(d3d12Pipeline);
         _owner.ValidateParticlePipeline(d3d12Pipeline);
-        if (pipeline.Description.ParticleLocalLights) _owner.BindParticleLocalLights(d3d12Pipeline);
+        if (pipeline.Description.LocalLightReceiver) _owner.BindLocalLights(d3d12Pipeline);
         _owner.RecordWorldPipeline(d3d12Pipeline,true);
         PrimitiveTopology topology = d3d12Pipeline.Description.PrimitiveTopology switch
             {
