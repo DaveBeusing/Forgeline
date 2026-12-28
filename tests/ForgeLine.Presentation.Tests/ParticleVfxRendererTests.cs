@@ -6,6 +6,7 @@ using ForgeLine.Core;
 using ForgeLine.Graphics;
 using ForgeLine.Platform;
 using ForgeLine.Platform.Windows;
+using ForgeLine.Presentation.EffectSubmission;
 using ForgeLine.Simulation;
 using Xunit;
 
@@ -41,6 +42,8 @@ public sealed class ParticleVfxRendererTests : IDisposable
             Add(definition.MeshAssetId,RuntimeAssetType.Mesh,mesh.ToPayload());
             Add(definition.MaterialAssetId,RuntimeAssetType.Material,"{}"u8.ToArray());
         }
+        foreach (string texture in ExplosionSheet.TextureIds)
+            Add(texture,RuntimeAssetType.Texture,new RuntimeTextureData(1,1,RuntimeTextureFormat.Rgba8Unorm,RuntimeTextureColorSpace.Linear,RuntimeTextureUsage.GenericData,[new(1,1,4,[0,0,0,0])]).ToPayload());
         File.WriteAllText(Path.Combine(_root,RuntimeAssetCatalog.ManifestFileName),JsonSerializer.Serialize(
             new RuntimeAssetManifest { CompilerVersion="test",Assets=records.Values.ToArray() },RuntimeAssetCatalog.CreateJsonOptions()));
         _catalog=RuntimeAssetCatalog.Load(_root);
@@ -288,6 +291,8 @@ public sealed class ParticleVfxRendererTests : IDisposable
         public GraphicsDiagnostics Diagnostics=>new(new("test",0,false,"test",false),new(1280,720,3,0,false,"test"));
         public void ConfigureParticleDepth(bool enabled) { }
         public IGraphicsPipeline CreateGraphicsPipeline(GraphicsPipelineDescription description)=>new Pipeline(description);
+        public IGraphicsTexture CreateTexture(GraphicsTextureData texture) { LiveTextures++;return new Texture(texture.Description,()=>LiveTextures--); }
+        public int LiveTextures { get; private set; }
         public IGraphicsBuffer CreateBuffer(GraphicsBufferDescription description) { Buffers++;if(Buffers==failBuffer)throw new InvalidOperationException("Injected buffer creation failure.");LiveBuffers++;return new Buffer(description,()=>LiveBuffers--); }
         public void RenderFrame(GraphicsColor color,Action<IGraphicsCommandContext>? record=null)=>throw new NotSupportedException();
         public void Resize(int width,int height) { } public void WaitForIdle() { } public void Dispose() { }
@@ -299,8 +304,13 @@ public sealed class ParticleVfxRendererTests : IDisposable
         public void SetData<T>(ReadOnlySpan<T> data,int offsetInBytes=0) where T:unmanaged { Assert.True(MemoryMarshal.AsBytes(data).Length<= (int)description.SizeInBytes); }
         public void Dispose() { if(_disposed)return;release();_disposed=true; }
     }
+    private sealed class Texture(GraphicsTextureDescription description,Action release) : IGraphicsTexture
+    {
+        public GraphicsTextureDescription Description=>description;public void Dispose()=>release();
+    }
     private sealed class Context : IGraphicsCommandContext
     {
+        public void SetPixelTexture(int slot,IGraphicsTexture texture) { }
         public int Width=>1280;public int Height=>720;public int FrameIndex=>0;public int Draws { get; private set; } public bool ParticlePassEnded { get; private set; } public float DepthAsymptote { get; private set; }
         public void BeginParticlePass() { } public void EndParticlePass()=>ParticlePassEnded=true;
         public void SetViewport(float x,float y,float width,float height) { } public void SetScissor(int left,int top,int right,int bottom) { }

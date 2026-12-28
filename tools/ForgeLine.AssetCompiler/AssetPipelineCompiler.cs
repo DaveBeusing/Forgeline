@@ -465,7 +465,7 @@ public static class AssetPipelineCompiler
             {
                 diagnostics.Add(new AssetCompilerDiagnostic(
                     "ASSET036", AssetCompilerDiagnosticSeverity.Error,
-                    $"Texture compression quality {definition.TextureCompressionQuality} is invalid; expected balanced or best.",
+                    $"Texture compression quality {definition.TextureCompressionQuality} is invalid; expected fast, balanced or best.",
                     id.Value, ToRelativePath(sourceRoot, sourcePath)));
             }
 

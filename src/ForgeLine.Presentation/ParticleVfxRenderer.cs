@@ -29,7 +29,8 @@ public sealed class ParticleVfxRenderer : IDisposable
     private bool _disposed;
 
     public ParticleVfxRenderer(IGraphicsDevice graphics, RuntimeAssetCatalog? catalog, ParticleSettings? settings = null,
-        SceneLightingSettings? lighting = null, TerrainWorld? terrain = null, TerrainPresentationProfile? terrainMaterials = null)
+        SceneLightingSettings? lighting = null, TerrainWorld? terrain = null, TerrainPresentationProfile? terrainMaterials = null,
+        TextureDetailQuality textureDetail = TextureDetailQuality.Full)
     {
         ArgumentNullException.ThrowIfNull(graphics);
         _settings = settings ?? ParticleSettings.Default; _settings.Validate();
@@ -43,8 +44,10 @@ public sealed class ParticleVfxRenderer : IDisposable
             _groundMarks = new(0, 0, null);
             return;
         }
+        GraphicsTextureData[]? sheet = ExplosionSheet.Load(catalog, textureDetail);
         foreach (var definition in VfxPresentationCatalog.All)
         {
+            if (sheet is null && ParticleEffectDefinitions.All[(int)definition.Kind].Layers.Any(static layer => layer.Clip is not null)) continue;
             if (!ParticleEmitterDescriptor.TryResolve(definition.Kind, out var descriptor)) continue;
             descriptor.Validate();
             available[(int)definition.Kind] = catalog.TryGet(AssetId.Parse(descriptor.MeshAssetId), out var mesh) && mesh?.Type == RuntimeAssetType.Mesh &&
@@ -67,7 +70,7 @@ public sealed class ParticleVfxRenderer : IDisposable
         _groundMarks = new(_settings.GroundMarkCapacity, _settings.MaximumScreenCoverage, ground);
         if (!available.Contains(true)) return;
         _stream = new GraphicsParticle[_settings.GroundMarkCapacity + _settings.Capacity];
-        _renderer = new(graphics, _stream.Length);
+        _renderer = new(graphics, _stream.Length, sheet);
     }
 
     internal ReadOnlySpan<GraphicsParticle> Particles => _submission.Particles;
