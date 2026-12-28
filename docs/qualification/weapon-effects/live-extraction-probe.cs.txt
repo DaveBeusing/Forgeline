@@ -1,0 +1,131 @@
+using System.Diagnostics;
+using System.Numerics;
+using System.Reflection;
+using System.Runtime.Loader;
+using System.Security.Cryptography;
+using System.Text.Json;
+using ForgeLine.Combat;
+using ForgeLine.Core;
+using ForgeLine.Game;
+using ForgeLine.Intelligence;
+using ForgeLine.Presentation;
+using ForgeLine.Simulation;
+
+AssemblyLoadContext.Default.Resolving += (_, identity) =>
+{
+    string candidate = Path.Combine(AppContext.BaseDirectory, identity.Name + ".dll");
+    return File.Exists(candidate) ? AssemblyLoadContext.Default.LoadFromAssemblyPath(candidate) : null;
+};
+return Probe.Run(args);
+
+internal static class Probe
+{
+    private const int Version = 1, BurstSpacingTicks = 32, WarmupTicks = 16 * BurstSpacingTicks, Samples = 128, ImpactsPerTick = 128;
+    private const ulong Seed = 2026;
+    private static readonly JsonSerializerOptions Options = new() { WriteIndented = true, IncludeFields = true };
+
+    internal static int Run(string[] args)
+    {
+        if (args.Length != 2) throw new ArgumentException("Supply a new output file and the exact target source commit.");
+        string builtVersion = typeof(MatchRuntime).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
+        if (!builtVersion.EndsWith(args[1], StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("Target DLL source identity does not match the requested commit.");
+        if (File.Exists(args[0])) throw new IOException("Do not overwrite a measurement.");
+        MatchComposition composition = ScenarioRegistry.Default.Resolve(SettledBattlefields.CentralDivideKey);
+        SettlementPlan plan = composition.Battlefield.Settlement;
+        SettlementPlace town = plan.Places.First(x => x.Kind == SettlementKind.Town);
+        Vector2 center = new(town.X * .001f, town.Z * .001f);
+        Vector3[] queries = [.. plan.Objects.Where(x => SettlementCatalog.Models[x.Model].Role != SettlementRole.Crop)
+            .OrderBy(x => Vector2.DistanceSquared(new(x.X * .001f, x.Z * .001f), center)).Take(ImpactsPerTick)
+            .Select(x => new Vector3(x.X, x.Y, x.Z) * .001f + Vector3.UnitY)];
+        if (queries.Length != ImpactsPerTick) throw new InvalidOperationException("The cohort has too few authored targets.");
+        var targetPositions = queries.ToHashSet();
+        int totalTicks = WarmupTicks + Samples * BurstSpacingTicks;
+        using var observed = Create();
+        using var control = Create();
+        AddSensor(observed); AddSensor(control);
+        var buffer = new PresentationSnapshotBuffer();
+        var gateway = new PlayerCommandGateway(observed.Simulation, observed.Services.BuildingCommands, observed.BattlefieldRuntime.MatchStateEntity);
+        long start = Stopwatch.GetTimestamp(), allocations = GC.GetAllocatedBytesForCurrentThread();
+        var extractor = new PresentationExtractor(buffer, new PresentationExtractionContext(observed, new(1), new(), gateway));
+        double initializationMilliseconds = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+        long initializationBytes = GC.GetAllocatedBytesForCurrentThread() - allocations;
+        var rows = new List<Row>(Samples);
+        int published = 0;
+        observed.Simulation.RegisterTickObserver(new Observer(context =>
+        {
+            var events = (IList<CombatEvent>)observed.Services.CombatRuntime.Events;
+            bool burst = context.Tick.Value % BurstSpacingTicks == 0;
+            if (burst)
+                foreach (Vector3 point in queries)
+                    events.Add(new(context.Tick, CombatEventType.Impact, default, default, default, DirectorateContent.WeaponIds.Rifle, point, 0));
+            long before = GC.GetAllocatedBytesForCurrentThread(), started = Stopwatch.GetTimestamp();
+            extractor.OnTickCompleted(context);
+            double elapsed = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+            long bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+            if (!buffer.TryReadLatest(out var snapshot)) throw new InvalidOperationException("Extraction did not publish.");
+            if (context.Tick.Value == WarmupTicks || context.Tick.Value == (ulong)totalTicks)
+            {
+                var knowledge = snapshot.Intelligence ?? throw new InvalidOperationException("Missing viewing-side knowledge.");
+                var visible = knowledge.Cells.Where(x => x.State == IntelligenceState.Visible).Select(x => x.Cell).ToHashSet();
+                foreach (Vector3 point in queries)
+                    if (!visible.Contains(new((int)MathF.Floor(point.X / knowledge.CellSizeMeters), (int)MathF.Floor(point.Z / knowledge.CellSizeMeters))))
+                        throw new InvalidOperationException("A cohort impact is outside the actual sensor's visibility.");
+            }
+            if (burst && context.Tick.Value > WarmupTicks)
+            {
+                int admitted = 0;
+                foreach (var instance in snapshot.Instances)
+                {
+                    int kind = (int)instance.VfxFeature.Kind;
+                    if ((kind is >= 9 and <= 13 or >= 42 and <= 46) && instance.VfxFeature.SpawnedAtTick == context.Tick.Value && targetPositions.Contains(instance.Transform.Position)) admitted++;
+                }
+                if (admitted != ImpactsPerTick) throw new InvalidOperationException($"Expected {ImpactsPerTick} admitted impact effects, observed {admitted}.");
+                rows.Add(new(context.Tick.Value, elapsed, buffer.LastExtractionMilliseconds, bytes, snapshot.InstanceCount,
+                    snapshot.VfxMetrics.ActiveTransientEffects, snapshot.VfxMetrics.PublishedEffects, snapshot.VfxMetrics.TotalDropped, admitted));
+                published++;
+            }
+        }));
+        observed.Simulation.RunTicks((ulong)totalTicks);
+        control.Simulation.RunTicks((ulong)totalTicks);
+        string observedHash = MatchAuthoritativeSnapshot.Capture(observed).ComputeSha256();
+        string controlHash = MatchAuthoritativeSnapshot.Capture(control).ComputeSha256();
+        if (observedHash != controlHash) throw new InvalidOperationException("Presentation changed authoritative state.");
+        if (published != Samples) throw new InvalidOperationException("Missing completed extraction samples.");
+        double[] times = [.. rows.Select(x => x.WallMilliseconds).Order()];
+        double[] extraction = [.. rows.Select(x => x.ExtractionMilliseconds).Order()];
+        using var output = new FileStream(Path.GetFullPath(args[0]), FileMode.CreateNew, FileAccess.Write, FileShare.Read);
+        JsonSerializer.Serialize(output, new
+        {
+            Scope = "Supplemental local completed-tick extraction with controlled synthetic impacts; no GPU or named-reference/live-match acceptance",
+            Version, BuiltVersion = builtVersion, SourceCommit = args[1], Map = SettledBattlefields.CentralDivideKey,
+            MapSha256 = composition.Identity?.MapSha256, SettlementSha256 = plan.Sha256,
+            InputPositionsSha256 = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(queries, Options))),
+            Seed, WarmupTicks, Samples, ImpactsPerTick, BurstSpacingTicks, TotalTicks = totalTicks, SettlementObjects = plan.Objects.Count,
+            ControlledSensor = new { HeightAboveTownMeters = 256, RangeMeters = 512 },
+            AllImpactPositionsVisible = true, AuthoritativeStateUnchanged = true, AuthoritativeStateSha256 = observedHash,
+            InitializationMilliseconds = initializationMilliseconds, InitializationManagedBytes = initializationBytes,
+            MedianWallMilliseconds = (times[63] + times[64]) * .5, P95WallMilliseconds = times[121], P99WallMilliseconds = times[126],
+            MedianExtractionMilliseconds = (extraction[63] + extraction[64]) * .5, P95ExtractionMilliseconds = extraction[121],
+            MaximumManagedBytesPerTick = rows.Max(x => x.AllocatedBytes), Framework = System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription,
+            Rows = rows
+        }, Options);
+        Console.WriteLine($"{args[1]}: {Samples} completed extraction samples; p95={times[121]:F4}ms; state unchanged.");
+        return 0;
+
+        MatchRuntime Create() => MatchRuntime.Create(CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Gameplay, Seed, composition: composition) with
+            { Participants = CentralDivideScenario.CreateDefaultParticipants(false, false) });
+
+        void AddSensor(MatchRuntime runtime)
+        {
+            EntityId entity = runtime.Simulation.Entities.CreateEntity();
+            float height = runtime.Terrain.TrySampleHeight(center.X, center.Y, out float value) ? value : 0;
+            runtime.Simulation.Entities.AddComponent(entity, new WorldTransform(new(center.X, height + 256, center.Y), Quaternion.Identity, Vector3.One));
+            runtime.Simulation.Entities.AddComponent(entity, new VisualSensorState(new(1), rangeMeters: 512));
+        }
+    }
+
+    private sealed class Observer(Action<SimulationContext> action) : ISimulationTickObserver
+    { public void OnTickCompleted(SimulationContext context) => action(context); }
+    private readonly record struct Row(ulong Tick, double WallMilliseconds, double ExtractionMilliseconds, long AllocatedBytes,
+        int Instances, int ActiveEffects, int PublishedEffects, ulong DroppedEffects, int AdmittedImpacts);
+}

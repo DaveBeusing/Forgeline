@@ -26,6 +26,26 @@ Focused checks are `ArmorResultEventTests`, `WeaponEffectReadabilityTests`, exis
 
 For isolated CPU material-query qualification set `FORGELINE_WEAPON_IMPACT_MEASUREMENT_OUTPUT` and run `WeaponImpactQueryQualificationTests` on a clean rebuilt revision. It alternates indexed and reference queries over 128 impacts in a dense settled town, uses sixteen warmup batches and 128 measured batches, checks identical answers and zero warmed indexed allocations, and records the built version plus map fingerprint. It is a supplemental microbenchmark, not a live-match or named-reference result.
 
+### Weapon-effect qualification results
+
+The [portable records and reproducible extraction probe](qualification/weapon-effects/README.md) retain actual source identities: baseline `d5cd828c755c8bd1bb83f915b5703885d5112df9`, CPU/canonical rendering `8c6790b37652e56ce3bb30ac280d73c8dfe5b04f`, and corrected gallery `9e0885a73dddb12e66e10b1b846d67682dfdbede`. Later documentation commits do not rename those captures.
+
+The dense-settlement extraction probe runs the same 128 impact positions against exact baseline/current DLLs in before/after/after/before order. Every measured burst admits all 128 impacts at genuinely visible cells. Each run matches the authoritative control hash; all four runs share the input-position and final-state hashes. The controlled sensor and synthetic impacts make this a supplemental extraction workload, not a natural battle firing peak.
+
+| Completed-tick extraction | Baseline runs (ms) | Current runs (ms) |
+| --- | ---: | ---: |
+| Median | 0.19325 / 0.14575 | 0.38660 / 0.44065 |
+| p95 | 0.48830 / 0.28550 | 0.75430 / 0.54830 |
+| Maximum allocated bytes per measured tick | 74,304 / 74,304 | 74,352 / 74,352 |
+
+The additional surface/effect work has measurable CPU cost. Separately, the indexed/reference material microbenchmark over 6,009 authored settlement objects returns identical answers with zero warmed query allocations: p95 is 0.1907 ms indexed versus 7.8060 ms full scan per 128 queries. That comparison measures the lookup implementation, not a game-version speedup.
+
+Canonical OpenField native captures use 1,920 × 1,080, Low/Medium, 120 m, 64 warmups and 512 measured frames in the same ABBA order. Particle-pass p95 is 0.028448 / 0.028800 ms before and 0.028832 / 0.028544 ms after on Low; Medium is 0.042656 / 0.042816 ms before and 0.042944 / 0.042944 ms after. These local static observations do not qualify a natural firing peak or the reference-machine performance gate. Canonical [Low](evidence/weapon-effects/open-field-low-120m-8c6790b3.png) and [Medium](evidence/weapon-effects/open-field-medium-120m-8c6790b3.png) pixels match the baseline exactly; scene/recipe fingerprints differ, so complete payload equality is not claimed.
+
+The corrected gallery supplies separate [120 m](evidence/weapon-effects/gallery-medium-120m-9e0885a7.png) and [40 m](evidence/weapon-effects/gallery-medium-40m-9e0885a7.png) functional views. All twelve canonical and eight corrected-gallery native/WARP cases pass structural checks and two exact repeated readbacks. WARP requested Medium resolves to Low and therefore checks capability fallback rather than native Medium parity. The earlier eight gallery cases are retained in the portable record but rejected as muzzle evidence: their canonical 0.2 s priming had already expired the flashes. Corrected admission tests count each family's flash at its own position in the actual 120 m view, separately from existing projectile particles.
+
+**Decisions to review:** accept the measured extraction overhead; inspect source/result readability and near casings in the separate gallery; qualify natural overlapping firing peaks and named reference-machine cost through #583. Structural checks, exact repeatability and admission tests do not supply human art acceptance.
+
 Running ProductionFacility or UnitProductionFacility state must also resolve an Operational building. Smelters use slag_outlet, refineries process_tower, ammunition factories exhaust and vehicle factories motion_loading_door. Steam uses six smoke particles per descriptor, welding six sparks; existing validated lifetime/radius/speed bounds apply. Compiled sockets are transformed through copied scale/rotation; unavailable sockets use bounded height offsets. Stable full entity identity maintains emitter continuity. Idle, unpowered, hidden or removed factories stop publishing effects.
 
 Existing mechanical presentation owns wheel movement, turrets, recoil, loading doors, damage/wreck transforms and render interpolation/LOD. Effects reuse those copied actors and compiled anchors. No skeletal system, authoritative machinery state or physics animation is introduced.
