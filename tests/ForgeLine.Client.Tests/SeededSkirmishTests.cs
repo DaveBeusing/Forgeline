@@ -8,6 +8,8 @@ using Xunit;
 
 namespace ForgeLine.Client.Tests;
 
+// Real map preparation has a bounded deadline and must not compete with other test collections.
+[Collection("Exclusive native and timing qualification")]
 public sealed class SeededSkirmishTests
 {
     private static readonly string Assets = new('a', 64);

@@ -54,14 +54,21 @@ internal static class ParticleDepthOrdering
         float depth = -(particle.OriginAge.X * view.M13 + particle.OriginAge.Y * view.M23 +
             particle.OriginAge.Z * view.M33 + view.M43);
         // A ground shadow stores its surface normal instead of a velocity. It draws before the cloud above it.
-        if (particle.Shape.Z >= (float)ParticleVisualKind.GroundShadow)
+        if (particle.Shape.Z == (float)ParticleVisualKind.Ribbon)
+        {
+            float before = MathF.Max(0, age - .12f);
+            float along = particle.Shape.Y == 0 ? .5f : (age + before) * .5f;
+            return depth - along * (particle.VelocityLife.X * view.M13 + particle.VelocityLife.Y * view.M23 + particle.VelocityLife.Z * view.M33) -
+                .25f * particle.Shape.Y * (age * age + before * before) * view.M23;
+        }
+        if (particle.Shape.Z >= (float)ParticleVisualKind.GroundShadow && particle.Shape.Z < 11 || particle.Shape.Z == (float)ParticleVisualKind.SmokeBase)
             return float.IsFinite(depth) ? depth + particle.Shape.X : float.NegativeInfinity;
         depth -= age * (particle.VelocityLife.X * view.M13 + particle.VelocityLife.Y * view.M23 + particle.VelocityLife.Z * view.M33);
         depth -= .5f * particle.Shape.Y * age * age * view.M23;
-        if (particle.Shape.Z < 1.5f)
+        if (particle.Shape.Z < 1.5f || particle.Shape.Z == (float)ParticleVisualKind.SmokeScreen)
         {
-            float curl = MathF.Sin(age * 2 + particle.Shape.W) * MathF.Min(age, 3) * .3f;
-            depth -= curl * (view.M13 + view.M33);
+            Vector2 wind = Vector2.Normalize(new(3.2f, 1.4f)) * MathF.Min(age, 3) * .1f;
+            depth -= wind.X * view.M13 + wind.Y * view.M33;
         }
         return float.IsFinite(depth) ? depth : float.NegativeInfinity;
     }

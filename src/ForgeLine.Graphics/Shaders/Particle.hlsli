@@ -6,6 +6,7 @@ struct Output {
     nointerpolation float4 OutputSettings : TEXCOORD3;
     nointerpolation float4 Light : TEXCOORD4; // to the light, seen from the picture; first frame of a sheet picture
     float2 Picture : TEXCOORD5;
+    float3 WorldPosition : TEXCOORD6;
 };
 // A particle that plays the picture sheet carries its frames in the kind: see ParticlePicture.
 static const float SheetKind = 16;
