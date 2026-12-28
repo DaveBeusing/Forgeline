@@ -12,6 +12,15 @@ namespace ForgeLine.Client.Tests;
 
 public sealed class ReferenceFixtureSequenceTests
 {
+    [Theory]
+    [InlineData(VisualReferenceSceneKind.BattleOpenField, .1)]
+    [InlineData(VisualReferenceSceneKind.IndustrialBase, .1)]
+    [InlineData(VisualReferenceSceneKind.WeaponEffectsGalleryV1, 0)]
+    public void WeaponGalleryPreservesItsShortFlashPhaseWithoutChangingCanonicalPriming(VisualReferenceSceneKind kind, double step)
+    {
+        Assert.Equal(step, ReferenceFixtureRecipe.ParticlePrimingStepSecondsFor(kind));
+    }
+
     [Fact]
     public void AcknowledgementsCannotSkipDuplicateOrCoalesceCameraPoses()
     {

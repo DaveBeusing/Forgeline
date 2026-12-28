@@ -652,8 +652,8 @@ internal sealed partial class ClientRenderHost : IDisposable
             {
                 renderCamera.ApplyState(fixtureSetup.InitialCamera);
                 particleRenderer.Prepare(renderWorld, renderCamera, initialTarget.Width, initialTarget.Height, 0);
-                particleRenderer.Prepare(renderWorld, renderCamera, initialTarget.Width, initialTarget.Height, .1);
-                particleRenderer.Prepare(renderWorld, renderCamera, initialTarget.Width, initialTarget.Height, .1);
+                particleRenderer.Prepare(renderWorld, renderCamera, initialTarget.Width, initialTarget.Height, fixtureSetup.ParticlePrimingStepSeconds);
+                particleRenderer.Prepare(renderWorld, renderCamera, initialTarget.Width, initialTarget.Height, fixtureSetup.ParticlePrimingStepSeconds);
                 int setupWidth = Math.Max(1, (int)Math.Ceiling(initialTarget.Width * (double)qualityProfile.ResolutionScale));
                 int setupHeight = Math.Max(1, (int)Math.Ceiling(initialTarget.Height * (double)qualityProfile.ResolutionScale));
                 GraphicsShadowCascades? setupShadow = shadowSettings.Enabled

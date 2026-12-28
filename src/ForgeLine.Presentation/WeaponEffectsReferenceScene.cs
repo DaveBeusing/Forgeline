@@ -19,7 +19,9 @@ internal static class WeaponEffectsReferenceScene
         VisualReferenceScene original = BattleReferenceScene.Create(VisualReferenceSceneKind.BattleOpenField, assets);
         PresentationSnapshot source = original.Snapshot;
         List<RenderInstance> instances = [.. source.Instances.ToArray()];
-        RenderInstance[] units = [.. instances.Where(x => x.UnitFeature.IsSpecified && !x.UnitFeature.IsWreck).OrderBy(x => x.Entity.Index)];
+        // Initial scenario actors can be far from this authored battle. Attach examples to the nearest real visible battle actors.
+        RenderInstance[] units = [.. instances.Where(x => x.UnitFeature.IsSpecified && !x.UnitFeature.IsWreck)
+            .OrderBy(x => Vector3.DistanceSquared(x.Transform.Position, original.Target)).ThenBy(x => x.Entity.Index)];
         uint identity = 0xE547_0000;
         foreach (var family in new[]
         {

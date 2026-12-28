@@ -31,6 +31,10 @@ internal sealed class ReferenceFixtureRecipe
     internal uint RasterDpi { get; }
     internal float UiScale { get; }
     internal double VisualSeconds { get; }
+    // The gallery's short flashes are already one tick old. Preserve that phase instead of aging them past expiry.
+    internal double ParticlePrimingStepSeconds => ParticlePrimingStepSecondsFor(Fixture.Kind);
+    internal static double ParticlePrimingStepSecondsFor(VisualReferenceSceneKind kind) =>
+        kind == VisualReferenceSceneKind.WeaponEffectsGalleryV1 ? 0 : .1;
     internal string Fingerprint { get; }
     internal object IdentityInputs { get; }
     internal string InputBytesBase64 { get; }
@@ -99,7 +103,9 @@ internal sealed class ReferenceFixtureRecipe
         IdentityInputs = new
         {
             recipeVersion = 1, fixture.Kind, SnapshotFingerprint, VisualSeconds, request.MechanicalSeconds,
-            alpha = 1, particleAgeSeconds = .2, particleDelta = 0, paused = true, Settings, Atmosphere,
+            alpha = 1, particleAgeSeconds = fixture.Kind == VisualReferenceSceneKind.WeaponEffectsGalleryV1
+                ? fixture.Snapshot.TickDuration.TotalSeconds : .2,
+            particleDelta = 0, paused = true, Settings, Atmosphere,
             request.SurfaceMarks, Display, RasterDpi, UiScale, CameraSettings, CameraPath, Samples,
             ui = WorldUiIdentity(Panel, Information), selected, lines = Indicators.Lines.ToArray(), labels = Indicators.Labels.ToArray(), RuntimeFingerprint
         };

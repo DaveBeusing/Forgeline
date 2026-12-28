@@ -148,6 +148,36 @@ public sealed class WeaponEffectReadabilityTests
             Assert.Contains(gallery.Snapshot.Instances.ToArray(), x => x.VfxFeature.Kind == ImpactSurfaces.Effect(surface));
     }
 
+    [Theory]
+    [InlineData(ParticleQuality.Low, 14)]
+    [InlineData(ParticleQuality.Medium, 28)]
+    public void WeaponGalleryPublishesAllFourMuzzleFamiliesAtTheActual120MeterCamera(ParticleQuality quality, int flashes)
+    {
+        var terrain = CentralDivideTerrainFactory.Create(CentralDivideBattlefield.Create());
+        var gallery = VisualReferenceScene.Create(VisualReferenceSceneKind.WeaponEffectsGalleryV1, terrain);
+        var buffer = new PresentationSnapshotBuffer();
+        buffer.Publish(gallery.Snapshot);
+        var world = new RenderWorld();
+        Assert.True(world.Update(buffer));
+        var camera = new RtsCamera(RtsVisualReference.CreatePictureCameraSettings(gallery.Target, RtsReferenceZoom.CloseTactical, 120));
+        bool[] available = Enumerable.Repeat(true, Enum.GetValues<VfxEffectKind>().Max(x => (int)x) + 1).ToArray();
+        var particles = new ParticleEffectSubmission(new(quality), available);
+        // Native/owner recipes preserve the authored one-tick phase instead of advancing the flashes by .2 seconds.
+        for (int repeat = 0; repeat < 3; repeat++) particles.Prepare(world, camera, 1920, 1080, 0, true);
+        int admittedFlashes = 0;
+        foreach (var kind in new[] { VfxEffectKind.MuzzleInfantry, VfxEffectKind.MuzzleMachineGun, VfxEffectKind.MuzzleTankCannon, VfxEffectKind.MuzzleArtillery })
+        {
+            var layer = ParticleEffectDefinitions.All[(int)kind].Layers[0];
+            Vector3 position = gallery.Snapshot.Instances.ToArray().Single(x => x.Entity.Index >= 0xE547_0000 && x.VfxFeature.Kind == kind).Transform.Position;
+            int expected = quality == ParticleQuality.Low ? layer.Descriptor.Count / 2 : layer.Descriptor.Count;
+            int actual = particles.Particles.ToArray().Count(x => x.Shape.Z == (float)ParticleVisualKind.Muzzle && x.Color == layer.Tint &&
+                new Vector3(x.OriginAge.X, x.OriginAge.Y, x.OriginAge.Z) == position);
+            Assert.Equal(expected, actual);
+            admittedFlashes += actual;
+        }
+        Assert.Equal(flashes, admittedFlashes);
+    }
+
     [Fact]
     public void PreparedSettlementMaterialQueriesMatchAuthoredBoundsWithoutWarmAllocations()
     {
