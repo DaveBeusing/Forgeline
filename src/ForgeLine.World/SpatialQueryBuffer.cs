@@ -14,6 +14,9 @@ public sealed class SpatialQueryBuffer
         _entities = new List<EntityId>(initialCapacity);
     }
 
+    /// <summary>Room for the blocks of the running query. It belongs to the buffer, so queries can run side by side.</summary>
+    internal SpatialGridIndex.SpatialBlock?[] Blocks { get; set; } = [];
+
     public int Count => _entities.Count;
 
     public ReadOnlySpan<EntityId> Results =>

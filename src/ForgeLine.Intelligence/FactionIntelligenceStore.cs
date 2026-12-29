@@ -117,28 +117,26 @@ public sealed class FactionIntelligenceStore
              z <= maximumZ;
              z++)
         {
-            for (int x = minimumX;
-                 x <= maximumX;
-                 x++)
+            // The circle covers one unbroken stretch of each row, so only its two ends need a closer look.
+            int first = minimumX;
+            while (first <= maximumX && !CircleIntersectsCell(center, radiusSquared, new(first, z)))
             {
-                var cell =
-                    new VisibilityCellCoordinate(x, z);
-
-                if (!CircleIntersectsCell(
-                        center,
-                        radiusSquared,
-                        cell))
-                {
-                    continue;
-                }
-
-                if (state.Visible.Add(cell))
-                {
-                    added++;
-                }
-
-                state.Explored.Add(cell);
+                first++;
             }
+
+            if (first > maximumX)
+            {
+                continue;
+            }
+
+            int last = maximumX;
+            while (!CircleIntersectsCell(center, radiusSquared, new(last, z)))
+            {
+                last--;
+            }
+
+            added += state.Visible.AddRow(z, first, last);
+            state.Explored.AddRow(z, first, last);
         }
 
         return added;
@@ -260,19 +258,15 @@ public sealed class FactionIntelligenceStore
 
         if (_factions.TryGetValue(
                 faction,
-                out FactionState? state))
+                out FactionState? state) &&
+            state.Contacts.TryGetValue(
+                key.ToEntity(),
+                out ContactRecord record) &&
+            record.LastSeenTick == CurrentTick &&
+            record.State == IntelligenceState.Identified)
         {
-            foreach ((EntityId candidate, ContactRecord record) in
-                     state.Contacts)
-            {
-                if (record.ContactKey == key &&
-                    record.LastSeenTick == CurrentTick &&
-                    record.State == IntelligenceState.Identified)
-                {
-                    entity = candidate;
-                    return true;
-                }
-            }
+            entity = key.ToEntity();
+            return true;
         }
 
         entity = EntityId.Invalid;
@@ -288,20 +282,14 @@ public sealed class FactionIntelligenceStore
 
         if (_factions.TryGetValue(
                 faction,
-                out FactionState? state))
+                out FactionState? state) &&
+            state.Contacts.TryGetValue(
+                key.ToEntity(),
+                out ContactRecord record))
         {
-            foreach (ContactRecord record in
-                     state.Contacts.Values)
-            {
-                if (record.ContactKey != key)
-                {
-                    continue;
-                }
-
-                contact =
-                    ToPublicContact(record);
-                return true;
-            }
+            contact =
+                ToPublicContact(record);
+            return true;
         }
 
         contact = default;
@@ -335,17 +323,18 @@ public sealed class FactionIntelligenceStore
                 []);
         }
 
-        VisibilityCellSnapshot[] cells =
-            state.Explored
-                .OrderBy(static cell => cell)
-                .Select(
-                    cell =>
-                        new VisibilityCellSnapshot(
-                            cell,
-                            state.Visible.Contains(cell)
-                                ? IntelligenceState.Visible
-                                : IntelligenceState.Explored))
-                .ToArray();
+        var cells = new VisibilityCellSnapshot[state.Explored.Count];
+        int found = 0;
+        foreach (VisibilityCellCoordinate cell in state.Explored)
+        {
+            cells[found++] = new VisibilityCellSnapshot(
+                cell,
+                state.Visible.Contains(cell)
+                    ? IntelligenceState.Visible
+                    : IntelligenceState.Explored);
+        }
+
+        Array.Sort(cells, static (left, right) => left.Cell.CompareTo(right.Cell));
 
         IntelligenceContact[] contacts = CaptureContacts(faction, isIdentityExcluded);
 
@@ -442,7 +431,7 @@ public sealed class FactionIntelligenceStore
             cells,
             contacts);
 
-        void Mark(Span<IntelligenceState> target, HashSet<VisibilityCellCoordinate> found, IntelligenceState value)
+        void Mark(Span<IntelligenceState> target, VisibilityCellSet found, IntelligenceState value)
         {
             foreach (VisibilityCellCoordinate cell in found)
                 if ((uint)(cell.X - minimumX) < (uint)width && (uint)(cell.Z - minimumZ) < (uint)height)
@@ -598,11 +587,9 @@ public sealed class FactionIntelligenceStore
 
     private sealed class FactionState
     {
-        public HashSet<VisibilityCellCoordinate> Explored { get; } =
-            new();
+        public VisibilityCellSet Explored { get; } = new();
 
-        public HashSet<VisibilityCellCoordinate> Visible { get; } =
-            new();
+        public VisibilityCellSet Visible { get; } = new();
 
         public Dictionary<EntityId, ContactRecord> Contacts { get; } =
             new();

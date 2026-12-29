@@ -12,6 +12,12 @@ public sealed class SpatialGridIndex
     private readonly Dictionary<EntityId, EntryState> _entries = new();
     private readonly Dictionary<CellKey, List<EntryState>> _cells = new();
 
+    // The same cells in blocks of eight by eight, so that a query of a wide area looks up a few blocks and passes
+    // over empty land at once.
+    private const int BlockShift = 3;
+    private const int BlockMask = (1 << BlockShift) - 1;
+    private readonly Dictionary<CellKey, SpatialBlock> _blocks = new();
+
     private long _queryCount;
     private long _totalQueryStopwatchTicks;
     private long _maximumQueryStopwatchTicks;
@@ -377,31 +383,64 @@ public sealed class SpatialGridIndex
             cells);
     }
 
+    // Looks up the blocks of a range once. The cells below are then found by position alone, in the same order as
+    // if each of them had been looked up.
+    private ReadOnlySpan<SpatialBlock?> GatherBlocks(
+        SpatialCellRange range, SpatialQueryBuffer buffer, out int firstX, out int firstZ, out int columns)
+    {
+        firstX = range.Minimum.X >> BlockShift;
+        firstZ = range.Minimum.Z >> BlockShift;
+        columns = (range.Maximum.X >> BlockShift) - firstX + 1;
+        int rows = (range.Maximum.Z >> BlockShift) - firstZ + 1;
+        int count = checked(columns * rows);
+        if (buffer.Blocks.Length < count)
+        {
+            buffer.Blocks = new SpatialBlock?[Math.Max(count, 16)];
+        }
+
+        for (int index = 0; index < count; index++)
+        {
+            buffer.Blocks[index] = _blocks.GetValueOrDefault(new CellKey(firstX + index % columns, firstZ + index / columns));
+        }
+
+        return buffer.Blocks.AsSpan(0, count);
+    }
+
     private void VisitAabbRange(
         SpatialCellRange range,
         AxisAlignedBounds bounds,
         SpatialQueryBuffer buffer,
         SpatialQueryFilter filter)
     {
+        ReadOnlySpan<SpatialBlock?> blocks = GatherBlocks(range, buffer, out int firstBlockX, out int firstBlockZ, out int blockColumns);
         for (int z = range.Minimum.Z; z <= range.Maximum.Z; z++)
         {
-            for (int x = range.Minimum.X; x <= range.Maximum.X; x++)
+            ReadOnlySpan<SpatialBlock?> row = blocks.Slice(((z >> BlockShift) - firstBlockZ) * blockColumns, blockColumns);
+            for (int column = 0; column < row.Length; column++)
             {
-                if (!_cells.TryGetValue(new CellKey(x, z), out List<EntryState>? bucket))
+                if (row[column] is not { } block)
                 {
                     continue;
                 }
 
-                foreach (EntryState state in CollectionsMarshal.AsSpan(bucket))
+                int blockX = (firstBlockX + column) << BlockShift;
+                int last = Math.Min(range.Maximum.X, blockX + BlockMask);
+                for (int x = Math.Max(range.Minimum.X, blockX); x <= last; x++)
                 {
-                    if (!IsFirstCell(state.Range.Minimum, range.Minimum, x, z) ||
-                        !filter.Matches(state.Entry) ||
-                        !SpatialGeometry.Intersects(state.Entry.Bounds, bounds))
+                    if (block.Cells[((z & BlockMask) << BlockShift) + (x & BlockMask)] is not { } bucket)
                     {
                         continue;
                     }
 
-                    buffer.Add(state.Entry.Entity);
+                    foreach (EntryState state in CollectionsMarshal.AsSpan(bucket))
+                    {
+                        if (IsFirstCell(state.Range.Minimum, range.Minimum, x, z) &&
+                            filter.Matches(state.Entry) &&
+                            SpatialGeometry.Intersects(state.Entry.Bounds, bounds))
+                        {
+                            buffer.Add(state.Entry.Entity);
+                        }
+                    }
                 }
             }
         }
@@ -414,27 +453,37 @@ public sealed class SpatialGridIndex
         SpatialQueryBuffer buffer,
         SpatialQueryFilter filter)
     {
+        ReadOnlySpan<SpatialBlock?> blocks = GatherBlocks(range, buffer, out int firstBlockX, out int firstBlockZ, out int blockColumns);
         for (int z = range.Minimum.Z; z <= range.Maximum.Z; z++)
         {
-            for (int x = range.Minimum.X; x <= range.Maximum.X; x++)
+            ReadOnlySpan<SpatialBlock?> row = blocks.Slice(((z >> BlockShift) - firstBlockZ) * blockColumns, blockColumns);
+            for (int column = 0; column < row.Length; column++)
             {
-                if (!_cells.TryGetValue(new CellKey(x, z), out List<EntryState>? bucket))
+                if (row[column] is not { } block)
                 {
                     continue;
                 }
 
-                foreach (EntryState state in CollectionsMarshal.AsSpan(bucket))
+                int blockX = (firstBlockX + column) << BlockShift;
+                int last = Math.Min(range.Maximum.X, blockX + BlockMask);
+                for (int x = Math.Max(range.Minimum.X, blockX); x <= last; x++)
                 {
-                    if (!IsFirstCell(state.Range.Minimum, range.Minimum, x, z) ||
-                        !filter.Matches(state.Entry) ||
-                        SpatialGeometry.HorizontalDistanceSquared(
-                            center,
-                            state.Entry.Bounds) > radiusSquared)
+                    if (block.Cells[((z & BlockMask) << BlockShift) + (x & BlockMask)] is not { } bucket)
                     {
                         continue;
                     }
 
-                    buffer.Add(state.Entry.Entity);
+                    foreach (EntryState state in CollectionsMarshal.AsSpan(bucket))
+                    {
+                        if (IsFirstCell(state.Range.Minimum, range.Minimum, x, z) &&
+                            filter.Matches(state.Entry) &&
+                            SpatialGeometry.HorizontalDistanceSquared(
+                                center,
+                                state.Entry.Bounds) <= radiusSquared)
+                        {
+                            buffer.Add(state.Entry.Entity);
+                        }
+                    }
                 }
             }
         }
@@ -452,6 +501,7 @@ public sealed class SpatialGridIndex
                 {
                     bucket = new List<EntryState>(4);
                     _cells.Add(new CellKey(x, z), bucket);
+                    SetBlockCell(x, z, bucket);
                 }
 
                 bucket.Add(entry);
@@ -476,8 +526,25 @@ public sealed class SpatialGridIndex
                 if (bucket.Count == 0)
                 {
                     _cells.Remove(new CellKey(x, z));
+                    SetBlockCell(x, z, null);
                 }
             }
+        }
+    }
+
+    private void SetBlockCell(int x, int z, List<EntryState>? bucket)
+    {
+        var key = new CellKey(x >> BlockShift, z >> BlockShift);
+        if (!_blocks.TryGetValue(key, out SpatialBlock? block))
+        {
+            _blocks.Add(key, block = new SpatialBlock());
+        }
+
+        block.Cells[((z & BlockMask) << BlockShift) + (x & BlockMask)] = bucket;
+        block.Occupied += bucket is null ? -1 : 1;
+        if (block.Occupied == 0)
+        {
+            _blocks.Remove(key);
         }
     }
 
@@ -575,7 +642,14 @@ public sealed class SpatialGridIndex
         public override int GetHashCode() => unchecked(Z * 16777619 + X);
     }
 
-    private sealed class EntryState
+    internal sealed class SpatialBlock
+    {
+        public List<EntryState>?[] Cells { get; } = new List<EntryState>?[1 << (2 * BlockShift)];
+
+        public int Occupied { get; set; }
+    }
+
+    internal sealed class EntryState
     {
         public EntryState(
             SpatialEntry entry,
