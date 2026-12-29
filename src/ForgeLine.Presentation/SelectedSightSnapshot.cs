@@ -15,6 +15,9 @@ public sealed record SelectedSightSnapshot(SimulationSessionId Session, EntityId
     float HeightAboveGround, float VisualRangeMeters, float WeaponRangeMeters,
     float ArtilleryMinimumMeters, float ArtilleryMaximumMeters, bool SelectionHasInfantry)
 {
+    /// <summary>How far the unit ducks under fire.</summary>
+    public float LoweredMeters { get; init; }
+
     internal static SelectedSightSnapshot? Capture(SimulationContext context, PresentationExtractionContext extraction,
         IReadOnlyList<EntityId> selected)
     {
@@ -39,7 +42,8 @@ public sealed record SelectedSightSnapshot(SimulationSessionId Session, EntityId
                 if (visual > 0 || weapon > 0 || artillery is not null)
                     result = new(scenario.Simulation.SessionId, id, pose.Position,
                         scenario.Terrain.TrySampleHeight(pose.Position.X, pose.Position.Z, out float ground) ? pose.Position.Y - ground : 0,
-                        visual, weapon, artillery?.MinimumRangeMeters ?? 0, artillery?.MaximumRangeMeters ?? 0, false);
+                        visual, weapon, artillery?.MinimumRangeMeters ?? 0, artillery?.MaximumRangeMeters ?? 0, false)
+                    { LoweredMeters = InfantryEyes.Lowered(entities, id) };
             }
             if (result is not null && infantry) break;
         }

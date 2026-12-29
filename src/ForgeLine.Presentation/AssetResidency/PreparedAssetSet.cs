@@ -31,6 +31,7 @@ internal sealed class PreparedAssetSet
     /// <summary>The vertices of all meshes without a skin. A skin deforms its own copy of the vertices.</summary>
     internal readonly MeshVertexPools Vertices = new();
     private readonly Func<AssetId, bool>? _replaceable;
+    private readonly BiomeLook? _climate;
     private AssetId[]? _unpooled;
     private int _pooled;
     internal long ContainerReads { get; private set; }
@@ -42,7 +43,7 @@ internal sealed class PreparedAssetSet
     /// <param name="replaceable">With streaming: tells whether a coarser model can take the place of a mesh.</param>
     internal PreparedAssetSet(RuntimeAssetCatalog catalog, long maximumBytes = MaximumPayloadBytes, Func<AssetId, bool>? replaceable = null, BiomeLook? climate = null)
     {
-        _catalog = catalog; _maximumBytes = maximumBytes; _replaceable = replaceable;
+        _catalog = catalog; _maximumBytes = maximumBytes; _replaceable = replaceable; _climate = climate;
         // A closed superset of every reachable visual state in this immutable catalog.
         // UI/audio-only assets and those of other climates are not roots. LOD, skin, damage/attachment material and clip
         // dependencies are followed, including payload references in legacy containers.
@@ -85,7 +86,9 @@ internal sealed class PreparedAssetSet
                     if (content.Payload.LongLength > MaximumContainerBytes || checked(PayloadBytes + content.Payload.LongLength) > _maximumBytes)
                         throw new InvalidDataException("Prepared visual payload exceeds the bounded startup policy.");
                     PayloadBytes += content.Payload.LongLength; stepBytes += content.Payload.LongLength;
-                    foreach (string dependency in record.Dependencies) Enqueue(AssetId.Parse(dependency));
+                    // A sheet of view cards names every model it was drawn from, also those of other climates.
+                    foreach (string dependency in record.Dependencies)
+                        if (_climate?.Uses(dependency) != false) Enqueue(AssetId.Parse(dependency));
                     foreach (var lod in record.Lods) Enqueue(AssetId.Parse(lod.AssetId));
                     switch (record.Type)
                     {
