@@ -10,6 +10,26 @@ namespace ForgeLine.Presentation.Tests;
 public sealed class SettlementBuildingTransitionsTests
 {
     [Fact]
+    public void FallingSectionsHaveDistinctStablePresentationIdentitiesAcrossTicks()
+    {
+        var source = ChunkDecorationFixture.Settlement(new SettlementPlan(
+            [new(SettlementCatalog.IndexOf("office"), 128000, 0, 128000, 0, 1000, 255)], [], [], [], [], null));
+        var transitions = new SettlementBuildingTransitions();
+        transitions.Prepare(Snapshot(source, 1, []), Vector3.Zero, true);
+        KnownSettlementBuilding[] known = [new(0, SettlementBuildingStage.Rubble, 2, 2)];
+        transitions.Prepare(Snapshot(source, 2, known), Vector3.Zero, true);
+        RenderInstance[] before = transitions.CaptureCollapseParts();
+        Assert.Equal(5, before.Length);
+        Assert.Equal(before.Length, before.Select(part => part.Entity).Distinct().Count());
+        Assert.All(before[..4], part => Assert.True(part.Decoration.HasTransformMotion));
+        Assert.False(before[^1].Decoration.HasTransformMotion);
+        transitions.Prepare(Snapshot(source, 26, known), Vector3.Zero, true);
+        RenderInstance[] later = transitions.CaptureCollapseParts();
+        Assert.Equal(before.Select(part => part.Entity), later.Select(part => part.Entity));
+        Assert.NotEqual(before[0].Transform, later[0].Transform);
+    }
+
+    [Fact]
     public void AdmissionIsBoundedNearestFirstAndChangesWithTheCamera()
     {
         var source = Source();

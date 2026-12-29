@@ -81,6 +81,7 @@ public sealed partial class SceneryOnCardTests
         using SimpleInstanceRenderer card = Card(stage), reference = stage.CreateReference(Assets);
         var world = new RenderWorld();
         var camera = ChunkDecorationFixture.Camera(new(152, 0, 128), 180);
+        var changedChunks = scenery.Chunks.Select(chunk => new SettlementBuildingChunkRevision(chunk.Coordinate, 1)).ToArray();
         var known = new[] { new KnownSettlementBuilding(0, SettlementBuildingStage.Rubble, 2, 2), new KnownSettlementBuilding(1, SettlementBuildingStage.Rubble, 2, 2) };
         Draw(1, [], false);
         Draw(2, known, false);
@@ -90,7 +91,8 @@ public sealed partial class SceneryOnCardTests
         {
             var sight = new FactionIntelligenceStore(); sight.BeginTick(new(tick)); sight.MarkVisibleCircle(new(1), new(152, 0, 128), 300);
             world.Replace(new(new(tick), TimeSpan.FromMilliseconds(50), 0, [], sight.Capture(new(1)), sessionId: new(1))
-                { ChunkDecorations = scenery, SettlementDamage = new(new(1), Array.AsReadOnly(buildings), [], tick == 1 ? 0UL : 1UL) });
+                { ChunkDecorations = scenery, SettlementDamage = new(new(1), Array.AsReadOnly(buildings),
+                    buildings.Length == 0 ? [] : Array.AsReadOnly(changedChunks), tick == 1 ? 0UL : 1UL) });
             var request = new ViewRequest(camera, world, 1, tick * .05);
             List<DrawnRow>[] expected = stage.DrawReference(reference, request), actual = stage.Draw(card, request);
             AssertSettlementViews(expected, actual, moving);
@@ -106,12 +108,21 @@ public sealed partial class SceneryOnCardTests
     private static void AssertSettlementViews(List<DrawnRow>[] expected, List<DrawnRow>[] actual, bool expectMotion)
     {
         Assert.Equal(expected.Length, actual.Length);
-        var main = Compare(expected[^2], actual[^2]); Assert.Empty(main.Missing); Assert.Empty(main.Extra);
+        var main = Compare(expected[^2], actual[^2]);
+        Assert.True(main.Missing.Count == 0 && main.Extra.Count == 0,
+            $"Main rows differ; missing {main.Missing.Count}: {Describe(main.Missing)}; extra {main.Extra.Count}: {Describe(main.Extra)}");
         for (int view = 0; view < expected.Length - 2; view++) Assert.Empty(Compare(expected[view], actual[view]).Extra);
         var shadows = Compare(ShadowUnion(expected), ShadowUnion(actual));
         Assert.Empty(shadows.Missing); Assert.Empty(shadows.Extra);
         var motion = Compare(expected[^1], actual[^1]); Assert.Empty(motion.Missing); Assert.Empty(motion.Extra);
-        if (expectMotion) { Assert.NotEmpty(expected[^1]); Assert.NotEmpty(actual[^1]); }
+        if (expectMotion)
+        {
+            Assert.NotEmpty(expected[^1]); Assert.NotEmpty(actual[^1]);
+            Assert.Contains(expected[^1], Moves);
+            Assert.Contains(actual[^1], Moves);
+        }
+
+        static bool Moves(DrawnRow row) => Enumerable.Range(0, 16).Any(word => MathF.Abs(row.Words[word] - row.Words[word + 16]) > 2e-3f);
 
         static List<DrawnRow> ShadowUnion(List<DrawnRow>[] views) => views[..^2].SelectMany(view => view)
             .DistinctBy(row => (row.IndexCount, MathF.Round(row.Words[12], 2), MathF.Round(row.Words[13], 2), MathF.Round(row.Words[14], 2))).ToList();

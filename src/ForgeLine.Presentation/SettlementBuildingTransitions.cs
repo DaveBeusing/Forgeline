@@ -158,9 +158,11 @@ internal sealed class SettlementBuildingTransitions
             {
                 uint identity = 0xD900_0000u + (uint)collapse.ObjectIndex * 4 + (uint)section;
                 result.Add(standing with { Transform = SectionPose(standing.Transform, section, count, collapse.AgeSeconds),
+                    Entity = new EntityId(identity, 1),
                     DebugIdentity = identity,
                     Decoration = standing.Decoration with { StableId = 0x5F00_0000_0000_0000UL + identity,
-                        MeshAssetId = SettlementBuildingDamageCatalog.SectionAssetFor(originalAsset, section), Tint = standing.Decoration.Tint * .72f } });
+                        MeshAssetId = SettlementBuildingDamageCatalog.SectionAssetFor(originalAsset, section),
+                        Tint = standing.Decoration.Tint * .72f, HasTransformMotion = true } });
             }
         }
         foreach (var scorch in Scorches)

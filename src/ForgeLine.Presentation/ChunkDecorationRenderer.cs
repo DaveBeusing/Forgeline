@@ -19,6 +19,8 @@ internal sealed class ChunkDecorationRenderer(SimpleInstanceRenderer renderer) :
     private object? _contentRemovals, _contentBuildings, _contentCpuWorld;
     private readonly SettlementBuildingTransitions _transitions = new();
     private readonly RenderWorld _transitionWorld = new();
+    private readonly PresentationSnapshotBuffer _transitionSnapshots = new();
+    private ForgeLine.Core.FactionId _transitionFaction;
     private SimpleInstanceRenderer? _transitionRenderer;
     private bool _hasTransitions;
     private RenderInstance[] _transitionParts = [];
@@ -50,9 +52,17 @@ internal sealed class ChunkDecorationRenderer(SimpleInstanceRenderer renderer) :
         if (_hasTransitions)
         {
             _transitionRenderer ??= renderer.CreateDecorationCompanion();
-            if (partsChanged || _transitionWorld.CurrentSnapshot?.SessionId != snapshot.SessionId)
+            var previous = _transitionWorld.CurrentSnapshot;
+            var faction = snapshot.SettlementDamage?.Faction ?? default;
+            bool resetHistory = !hadTransitions || !ReferenceEquals(decorations, _source) || previous is null ||
+                previous.SessionId != snapshot.SessionId || previous.Tick > snapshot.Tick || faction != _transitionFaction;
+            if (partsChanged || resetHistory)
             {
-                _transitionWorld.Replace(new(snapshot.Tick, snapshot.TickDuration, 0, parts, sessionId: snapshot.SessionId));
+                var next = new PresentationSnapshot(snapshot.Tick, snapshot.TickDuration, 0, parts, sessionId: snapshot.SessionId);
+                _transitionSnapshots.Publish(next);
+                if (resetHistory) _transitionWorld.Replace(next);
+                else _transitionWorld.Update(_transitionSnapshots);
+                _transitionFaction = faction;
                 _transitionParts = parts;
             }
             _transitionRenderer.Prepare(camera, _transitionWorld, request with { Alpha = 1 });
@@ -61,7 +71,12 @@ internal sealed class ChunkDecorationRenderer(SimpleInstanceRenderer renderer) :
         }
         else
         {
-            if (hadTransitions) _content = new object();
+            if (hadTransitions)
+            {
+                _content = new object();
+                var empty = new PresentationSnapshot(snapshot.Tick, snapshot.TickDuration, 0, [], sessionId: snapshot.SessionId);
+                _transitionSnapshots.Publish(empty); _transitionWorld.Replace(empty);
+            }
             _transitionParts = [];
             _transitionRenderer?.SkipMotion();
         }

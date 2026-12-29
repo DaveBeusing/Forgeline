@@ -277,7 +277,7 @@ public sealed partial class SimpleInstanceRenderer
             Matrix4x4 place = free ? baseTransform : Matrix4x4.Identity;
             bool motionDrawn = owner._motionPipeline is not null && (views & frame.MainViews) != 0;
             bool moves = motionDrawn && !decal && instance.Entity.IsValid &&
-                (unit || effect || instance.BuildingFeature.IsSpecified || instance.MechanicalPose.IsSpecified);
+                (unit || effect || instance.BuildingFeature.IsSpecified || instance.MechanicalPose.IsSpecified || instance.Decoration.HasTransformMotion);
             Matrix4x4? swayed = null;
             if (input.PresentationSeconds is { } seconds && VegetationVisualMotion.Applies(instance))
             {

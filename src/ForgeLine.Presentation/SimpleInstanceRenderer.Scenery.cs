@@ -153,7 +153,8 @@ public sealed partial class SimpleInstanceRenderer
             }
             int first = levels[number, 0].Mesh;
             Vector4 color = ResolveColor(sample, first >= 0 && _sceneryMeshes[first].Kind != PlainKind ? _sceneryMeshes[first].Material.BaseColorFactor : null);
-            look.Color = new(color.X, color.Y, color.Z);
+            // Per-item tint is applied by WRITE; a derived look also carries its copied stage tint.
+            look.Color = new Vector3(color.X, color.Y, color.Z) * decoration.Tint;
         }
 
         // The first draw call is empty. It stands for everything that has no mesh.
