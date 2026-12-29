@@ -119,13 +119,29 @@ public sealed class ClientWorldPassSequenceTests
         Assert.Equal(InvalidCasterCalls, trace);
     }
 
+    [Theory]
+    [InlineData(300)]
+    [InlineData(100_000)]
+    public void TheGroundTakesItsPiecesFromTheCastersOfTheView(int pieces)
+    {
+        var trace = new List<string>();
+        var settings = new GraphicsDirectionalShadowSettings(DirectionalShadowQuality.High);
+        // One draw call with many pieces of ground: a view full of objects would otherwise exceed the budget of the device.
+        var recorder = new Recorder(trace) { TerrainDraws = 1, TerrainCasters = pieces };
+        ClientWorldPassSequence.Record(new PassContext(trace), Atmosphere, Shadow, settings, ref recorder);
+        int left = Math.Max(0, settings.MaximumCasters - pieces);
+        Assert.Contains($"shadow.instances:{left}:{settings.MaximumDraws - 1}", trace);
+    }
+
     private struct Recorder(List<string> trace) : IClientWorldPassRecorder
     {
         internal string? Failure { get; init; }
         internal int TerrainDraws { get; init; } = 2;
+        internal int TerrainCasters { get; init; } = 2;
         internal KeptShadowPlan Plan { get; init; }
-        public int TerrainShadow(IGraphicsCommandContext context, GraphicsDirectionalShadowFrame frame, int maximumDraws, bool kept)
+        public int TerrainShadow(IGraphicsCommandContext context, GraphicsDirectionalShadowFrame frame, int maximumDraws, bool kept, out int casters)
         {
+            casters = TerrainCasters;
             Add("shadow.terrain", (kept ? "kept.terrain:" : "shadow.terrain:") + maximumDraws);
             return TerrainDraws;
         }

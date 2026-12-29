@@ -17,6 +17,9 @@ FOLDERS = dict(scout_vehicle='vehicles', self_propelled_artillery='artillery', c
 spec = importlib.util.spec_from_file_location('combat_support_geometry', Path(__file__).with_name('Author-MainBattleTank.py'))
 geometry = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(geometry)
+tracks_spec = importlib.util.spec_from_file_location('vehicle_parts', Path(__file__).with_name('vehicle_parts.py'))
+vehicle_parts = importlib.util.module_from_spec(tracks_spec)
+tracks_spec.loader.exec_module(vehicle_parts)
 
 
 def component(part, lod):
@@ -42,11 +45,35 @@ def component(part, lod):
                 if point[1] == minimum: point[1] = 0
         mesh.belt(profile, part['x0'], part['x1'], part['inset'])
         mesh.tread_pads(part['profile'], part['x0'], part['x1'], part['step'][lod], part['thickness'])
+    elif kind == 'track':
+        vehicle_parts.draw(mesh, part['piece'], part['x'])
+    elif kind == 'lugs':
+        # Blocks around a tyre. They leave the tyre its radius.
+        for k in range(part['count']):
+            for side in (0, 1):
+                angle = 2*np.pi*(k+side*.5)/part['count']
+                middle = (part['x0']+part['x1'])/2
+                x = (part['x0'], middle+.02) if side == 0 else (middle-.02, part['x1'])
+                place = (part['z']+part['radius']*np.sin(angle), part['y']+part['radius']*np.cos(angle), -angle)
+                vehicle_parts.block(mesh, x, place, (-part['length']/2, part['length']/2), (-part['height'], 0), cell)
     elif kind == 'panel':
         mesh.face(part['points'], cell, part['outward'])
     else:
         raise ValueError('Unknown combat/support component: ' + kind)
     return mesh
+
+
+def expand_tracks(kit):
+    """Turns the track description of a kit into one moving module for every piece."""
+    if 'tracks' not in kit:
+        return
+    for side in (-1, 1):
+        x = sorted(side*value for value in kit['tracks']['x'])
+        for piece in vehicle_parts.pieces(dict(kit['tracks'], x=x)):
+            name = f"track_{'n1' if side < 0 else '1'}_{piece['name']}"
+            kit['modules'].append(dict(name=name, group=name, parts=[dict(kind='track', cell=7, lods=[0], piece=piece, x=x)]))
+            kit['motions'][name] = dict(kind=piece['motion'], pivot=piece['pivot'], rate=piece['rate'], travel=piece['travel'])
+            kit['chassisModules'].append(name)
 
 
 def normalize(mesh, kit):
@@ -105,6 +132,7 @@ def author(family, output, update):
     if update and family in ('cargo_truck', 'supply_truck') and (SOURCE/'authoring'/f'{family}.blend').is_file():
         raise ValueError('Saved Blender master owns truck metadata; use Invoke-BlenderLogisticsTruck.ps1')
     kit = json.loads((SOURCE/'authoring'/f'{family}.kit.json').read_text(encoding='utf-8'))
+    expand_tracks(kit)
     shared = json.loads((SOURCE/'authoring/combat_support.modules.json').read_text(encoding='utf-8'))['modules']
     reports, metadata = {}, {}
     for name, names, lod, motion in [('lod0', kit['chassisModules'], 0, True), ('lod1', kit['intactModules'], 1, False), ('lod2', kit['intactModules'], 2, False)]:

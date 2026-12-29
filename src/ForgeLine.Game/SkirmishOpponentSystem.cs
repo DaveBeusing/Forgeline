@@ -463,6 +463,9 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 StrategicState = strategicState,
                 ActiveGoal = goal,
                 LastDecisionTick = context.Tick,
+                LastOffensiveTick = goal == SkirmishStrategicGoal.AttackObjective || !state.DeepOffensiveCommitted
+                    ? context.Tick
+                    : state.LastOffensiveTick,
                 DecisionsTaken =
                     checked(state.DecisionsTaken + 1)
             };
@@ -1769,16 +1772,26 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                     unitId ==
                         UnitIds.MainBattleTank);
 
+        bool fullyEquipped =
+            attackers.Length >=
+                configuration.MinimumAttackUnits &&
+            (objectivePressureUnits >=
+                 configuration.MinimumObjectivePressureUnits ||
+             attackers.Length >= AssaultGroupSize) &&
+            HasOperationalAttackSupplySupport(
+                context,
+                owned,
+                protectedReconScout);
+        bool lastPush =
+            !fullyEquipped &&
+            attackers.Length >=
+                configuration.MinimumAttackUnits &&
+            IsDueForLastPush(context, state, configuration);
+        state = state with { LastPush = lastPush };
+
         if (owned.FinishingUnits.Count == 0 &&
-            (attackers.Length <
-                 configuration.MinimumAttackUnits ||
-             objectivePressureUnits <
-                 configuration.MinimumObjectivePressureUnits &&
-             attackers.Length < AssaultGroupSize ||
-             !HasOperationalAttackSupplySupport(
-                 context,
-                 owned,
-                 protectedReconScout)))
+            !fullyEquipped &&
+            !lastPush)
         {
             return false;
         }

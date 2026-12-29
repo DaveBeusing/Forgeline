@@ -1,4 +1,5 @@
 """Retain and verify the artillery preservation candidate against canonical sources."""
+import argparse
 import hashlib
 import json
 import shutil
@@ -8,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools/blender'))
 from asset_contract import Catalog, compare_geometry, fixture_selection, read_geometry, require, sha, write_json
+from retained_candidate import preserve
 
 FIXTURE = Path(__file__).with_name('fixture.json')
 TARGET = ROOT / 'assets/staged/artillery'
@@ -23,7 +25,7 @@ def portable_signature(catalog, ids):
     return hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest()
 
 
-def retain(root):
+def retain(root, refresh=False):
     qualification = json.loads((root / 'qualification.json').read_text(encoding='utf-8-sig'))
     require(qualification['success'] and qualification['deterministicSourceAndRuntime']
             and qualification['sourceLessIntegrity'] and qualification['typedCompiledComparison'],
@@ -33,7 +35,8 @@ def retain(root):
     first = root / 'first'
     report = json.loads((first / 'roundtrip-report.json').read_text(encoding='utf-8'))
     require(report['success'] and report['sourceSignature'] == catalog.signature(ids)[0], 'Source changed')
-    TARGET.mkdir(parents=True, exist_ok=False)
+    preserve(TARGET, root, refresh)
+    TARGET.mkdir(parents=True, exist_ok=True)
     files = []
     for source, target in [('authoring.blend', 'artillery.blend'), ('inspection.blend', 'artillery_inspection.blend')]:
         shutil.copyfile(first / source, TARGET / target)
@@ -79,6 +82,11 @@ def validate():
 
 
 if __name__ == '__main__':
-    if len(sys.argv) == 2:
-        retain(Path(sys.argv[1]).resolve())
+    parser = argparse.ArgumentParser()
+    parser.add_argument('qualified_root', nargs='?', type=Path)
+    parser.add_argument('--refresh', action='store_true')
+    args = parser.parse_args()
+    require(args.qualified_root is not None or not args.refresh, '--refresh requires a qualified native root')
+    if args.qualified_root is not None:
+        retain(args.qualified_root.resolve(), args.refresh)
     validate()
