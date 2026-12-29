@@ -7,11 +7,13 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-# Terrain submits one draw per visible chunk; viewport size changes that count.
+# One draw holds all patches of the map and a second one the country around it, whatever the viewport shows.
+$terrainDrawBudget = 2
 if ($Metrics.visibleTerrainChunks -le 0 -or
     $Metrics.visibleTerrainChunks -gt $Metrics.totalTerrainChunks -or
-    $Metrics.terrainDrawCalls -ne $Metrics.visibleTerrainChunks) {
-    throw 'Terrain draw count must equal the valid visible chunk count.'
+    $Metrics.terrainDrawCalls -le 0 -or
+    $Metrics.terrainDrawCalls -gt $terrainDrawBudget) {
+    throw "Terrain needs visible chunks and one to $terrainDrawBudget draw calls."
 }
 
 # Retain eleven canonical base batches; each additional LOD can split those same families.
@@ -86,6 +88,6 @@ if ($null -ne $Metrics.PSObject.Properties['directionalShadows'] -and $null -ne 
 }
 
 if ($Metrics.totalMeasuredDrawCalls -ne ($Metrics.terrainDrawCalls + $Metrics.instanceDrawCalls + $highlightDrawCalls + $lateDrawCalls + $compositeDrawCalls + $backgroundDrawCalls + $shadowDrawCalls) -or
-    $Metrics.totalMeasuredDrawCalls -gt ($Metrics.visibleTerrainChunks + $instanceBatchBudget + $highlightDrawCalls + $lateDrawCalls + $compositeDrawCalls + $backgroundDrawCalls + $shadowDrawCalls)) {
-    throw 'Measured draw calls exceeded the visible-terrain plus instance-batch budget.'
+    $Metrics.totalMeasuredDrawCalls -gt ($terrainDrawBudget + $instanceBatchBudget + $highlightDrawCalls + $lateDrawCalls + $compositeDrawCalls + $backgroundDrawCalls + $shadowDrawCalls)) {
+    throw 'Measured draw calls exceeded the terrain plus instance-batch budget.'
 }
