@@ -628,6 +628,8 @@ The simulation is deterministic, so without chance the better of two equal units
 
 The status card and the tooltip show the rank, the results, the way to the next rank and the bonuses of an own unit. One to three golden stripes above selected units show the rank. The tooltip of an enemy shows its rank only while the unit is identified. The report after the match names the [three best units of each side](AfterActionStrategicDebrief.md#best-units).
 
+![Selected units with golden stripes above them](evidence/unit-experience/rank-marks.jpg)
+
 The rules cost two component lookups for each hit and one for each shot, each suppressed squad and each sensor update. There is no setting for them because they are part of the simulation.
 
 ### Repair of Vehicles
