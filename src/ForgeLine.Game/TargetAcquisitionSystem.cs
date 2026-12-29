@@ -279,7 +279,8 @@ public sealed class TargetAcquisitionSystem : ISimulationSystem
                 sourceTransform.Position,
                 weapon.RangeMeters,
                 _queryBuffer,
-                order: SpatialQueryOrder.StableEntityId);
+                // The choice below does not depend on the order. Only the recorded rejections do.
+                order: DebugCaptureEnabled ? SpatialQueryOrder.StableEntityId : SpatialQueryOrder.Unspecified);
 
             ReadOnlySpan<EntityId> candidates =
                 _queryBuffer.Results;

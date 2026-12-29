@@ -27,6 +27,8 @@ public sealed partial class SimpleInstanceRenderer : ILookSource
     private readonly Dictionary<uint, uint> _markedSlots = [];
     // Whether the graphics card chooses for the current selection, and whether it may do so at all in this picture.
     private bool _cardSelects, _cardRefused, _cardPlacesKept;
+    // What the main view of the last picture showed, if the graphics card has chosen it while levels change gradually.
+    private (ViewFrustum Frustum, CameraMatrices Matrices)? _earlierCardView, _nextCardView;
     private long _cardSelection;
 
     /// <summary>For tests: always or never lets the graphics card choose the objects.</summary>
@@ -146,6 +148,7 @@ public sealed partial class SimpleInstanceRenderer : ILookSource
     {
         if (_cardSelection == Selections) return;
         _cardSelection = Selections;
+        for (int view = 0; view < _viewCount; view++) if (_views[view].IsMain) _nextCardView = (_viewFrusta[view], _selectionInput.Matrices);
         _arena.Begin(context.FrameIndex);
         long before = _arena.WrittenBytes;
         _tables.Upload(context, _arena);
@@ -158,7 +161,7 @@ public sealed partial class SimpleInstanceRenderer : ILookSource
         frame.Set(SelectionFrameData.Moment, moment.Alpha); frame.Set(SelectionFrameData.ViewScale, moment.ViewScale);
         frame.Set(SelectionFrameData.LevelScale, _lodDiameterScale); frame.Set(SelectionFrameData.ViewDepth, moment.ViewDepth);
         frame.Set(SelectionFrameData.Wind, moment.Wind.X); frame.Set(SelectionFrameData.Wind + 1, moment.Wind.Y);
-        frame.Set(SelectionFrameData.SceneryShare, _selectionFrame.SceneryShare); frame.Set(SelectionFrameData.UnitScale, _selectionFrame.UnitScale);
+        frame.Set(SelectionFrameData.SceneryShare, _selectionFrame.SceneryShare); frame.Set(SelectionFrameData.UnitShare, _selectionFrame.UnitShare);
         frame.Set(SelectionFrameData.Camera, _selectionFrame.CameraPosition);
         frame.Set(SelectionFrameData.PlantDistance, _vegetation.MaximumDistanceMeters * _vegetation.MaximumDistanceMeters);
         int casters = (int)Math.Min(maximumCasters, Math.Max(_cardObjects.MostParts, 1)), shadows = 0, last = 0;
@@ -173,9 +176,10 @@ public sealed partial class SimpleInstanceRenderer : ILookSource
         }
         frame.SetKeptBefore(_keptBefore);
         _keptBefore = _shadowPlan.Renewed;
+        frame[SelectionFrameData.FadeClock] = _fadeClock;
         frame[3] = (uint)last + 1; frame[SelectionFrameData.Casters] = (uint)casters;
 
-        int main = checked((int)Math.Min(_cardObjects.MostParts, Math.Max(UsualCardRows, _cardObjects.FewestParts)));
+        int main = checked((int)Math.Min(_cardObjects.MostParts * (_fadeClock != 0 ? 2L : 1), Math.Max(UsualCardRows, _cardObjects.FewestParts)));
         for (int view = 0; view < _viewCount; view++) if (_views[view].IsMain) frame.SetDepth(_views[view].ViewProjection);
         long rows = main + (long)shadows * casters;
         MarkObjects(input.World);
@@ -218,13 +222,13 @@ public sealed partial class SimpleInstanceRenderer : ILookSource
     private void MarkObjects(RenderWorld world)
     {
         const uint claimed = 1, marked = 2, pointed = 4;
-        const int levelShift = 3;
+        const int levelShift = 3, fromShift = 5, ageShift = 7;
         _named.Clear(); _markedSlots.Clear();
         for (int i = 0; i < _activeBlocks; i++)
-            foreach ((int index, int level) in CollectionsMarshal.AsSpan(_blocks[i].Claimed))
+            foreach ((int index, LevelFade fade) in CollectionsMarshal.AsSpan(_blocks[i].Claimed))
             {
                 _named.Add((uint)_tables.SlotOf(index));
-                _named.Add(claimed | (uint)level << levelShift);
+                _named.Add(claimed | (uint)fade.Level << levelShift | (uint)fade.From << fromShift | (uint)Math.Min(255, fade.ShareAt(_fadeClock) * LevelFade.Milliseconds) << ageShift);
             }
         if (_silhouettePipeline is null || !_highlights.Active) return;
         foreach (EntityId entity in _highlights.Selected) Mark(entity, marked);

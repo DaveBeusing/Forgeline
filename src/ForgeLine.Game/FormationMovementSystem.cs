@@ -29,6 +29,9 @@ public sealed class FormationMovementSystem : ISimulationSystem
     private Vector3[] _worldSlotBuffer = [];
     private bool[] _claimedSlotBuffer = [];
 
+    /// <summary>Five seconds. Searching a large map in vain costs as much as many other systems together.</summary>
+    private const ulong FailedRouteRetryTicks = 100;
+
     private ulong _nextRequestId = 1;
     private ulong _sharedPathRequestCount;
     private ulong _completedGroupCount;
@@ -297,9 +300,21 @@ public sealed class FormationMovementSystem : ISimulationSystem
                 context,
                 members);
 
+            // The same search in the same world fails again, so the group waits a while. Members that were lost
+            // meanwhile can have moved its center to a place with a route.
+            bool failedRecently =
+                previousState.Status == MovementGroupStatus.Failed &&
+                context.Entities.TryGetComponent(
+                    group,
+                    out MovementGroupFailureState failure) &&
+                failure.NavigationVersion == World.Version &&
+                context.Tick.Value - failure.FailedAtTick.Value < FailedRouteRetryTicks;
+
             MovementGroupState waitingState = previousState with
             {
-                Status = MovementGroupStatus.AwaitingRoute,
+                Status = failedRecently
+                    ? MovementGroupStatus.Failed
+                    : MovementGroupStatus.AwaitingRoute,
                 Centroid = metrics.Centroid,
                 BoundsMinimum = metrics.BoundsMinimum,
                 BoundsMaximum = metrics.BoundsMaximum,
@@ -315,14 +330,7 @@ public sealed class FormationMovementSystem : ISimulationSystem
             };
             context.Entities.SetComponent(group, waitingState);
 
-            bool failedForCurrentWorld =
-                previousState.Status == MovementGroupStatus.Failed &&
-                context.Entities.TryGetComponent(
-                    group,
-                    out MovementGroupFailureState failure) &&
-                failure.NavigationVersion == World.Version;
-
-            if (!hasPending && !failedForCurrentWorld)
+            if (!hasPending && !failedRecently)
             {
                 ScheduleSharedRoute(
                     context,

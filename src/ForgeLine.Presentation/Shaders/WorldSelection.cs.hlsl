@@ -38,6 +38,7 @@ ByteAddressBuffer Looks : register(t3);
 ByteAddressBuffer Parts : register(t4);
 ByteAddressBuffer Totals : register(t5);
 ByteAddressBuffer EarlierPlaces : register(t6);
+ByteAddressBuffer Levels : register(t7);
 RWByteAddressBuffer Choices : register(u0);
 RWByteAddressBuffer Counts : register(u1);
 RWByteAddressBuffer Places : register(u2);
@@ -53,6 +54,7 @@ ByteAddressBuffer Looks : register(t3);
 ByteAddressBuffer Parts : register(t4);
 ByteAddressBuffer Choices : register(t5);
 ByteAddressBuffer EarlierPlaces : register(t6);
+ByteAddressBuffer Levels : register(t7);
 RWByteAddressBuffer Counts : register(u0);
 RWByteAddressBuffer Rows : register(u1);
 RWByteAddressBuffer MotionRows : register(u2);
@@ -72,15 +74,20 @@ static const uint RealViews = 5, SilhouetteView = 5, OutlineView = 6, MotionView
 static const uint StillLists = 8;
 static const uint RecordBytes = 48, LookBytes = 64, PartBytes = 80, RowBytes = 112, MotionRowBytes = 128, PlaceBytes = 64;
 static const uint Turns = 1, UnitTrait = 2, Plant = 4, Scenery = 8, CastsShadow = 16, Moves = 32, Still = 128;
-// What the processor draws also names the detail level that it has shown, in the two bits after the marks.
-static const uint Taken = 1, Marked = 2, Pointed = 4, TakenLevelShift = 3, MarkBits = 5;
+// What the processor draws also names the detail level that it has shown, the one that goes and the age of the change.
+static const uint Taken = 1, Marked = 2, Pointed = 4, TakenLevelShift = 3, TakenFromShift = 5, TakenAgeShift = 7, MarkBits = 15;
 // A choice holds one bit for every view, then the level and the colors.
 static const uint LevelShift = 13, DeepestShift = 15, EnemyBit = 1u << 17, PointedBit = 1u << 18, SizeShift = 19;
 static const uint InMainView = 1u | (1u << LateView);
 // Next to the last level of an object stands whether the last picture has shown it.
 static const uint WasShown = 4;
+// It was in the main view, so a new level appears gradually.
+static const uint WasInView = 8;
 // Then comes a bit for every shadow view whose kept part shows the object.
 static const uint KeptShift = 4, KeptBits = 15;
+// At the end stand the level that goes and the moment in which the change has begun, see LevelFade.cs.
+static const uint FromShift = 8, StartShift = 10, ClockBits = 0x3FFFFF;
+static const float FadeTime = 250;
 // The totals begin with the parts of every view, then with what they would be at the lowest detail.
 static const uint LowestTotals = 32, FilledDraws = 36, SeenTotals = 64, ReducedFlag = 80, MeshTotals = 84, CoveredParts = 92, Compared = 96, Cuts = 96, HiddenTotals = 116, RowsUsed = 124, Sizes = 128, SizeSteps = 256;
 
@@ -108,6 +115,16 @@ uint ViewsNow()
     const uint late = (1u << LateView) | (1u << MotionView), all = (1u << Views) - 1;
     return Phase() == 0 ? all & ~(1u << LateView) : Phase() == 1 ? all & ~late : late;
 }
+
+#if STEP == COUNT || STEP == WRITE
+// The level that goes while the object changes to another one. If a list was too long, the object has changed at once.
+bool Fades(uint slot, uint level, out uint from)
+{
+    uint last = Levels.Load(slot * 8);
+    from = last >> FromShift & 3;
+    return FrameWord(31) != 0 && (last & 3) == level && from != level;
+}
+#endif
 
 #if STEP == CHOOSE || STEP == COUNT || STEP == WRITE || STEP == CULL
 #include "WorldPlacement.hlsli"
@@ -137,10 +154,10 @@ Selection ReadRecord(uint slot)
     return result;
 }
 
-// Units and plants shrink away while the camera rises to the overview.
+// Plants shrink away while the camera rises to the overview. Units fade into their symbols instead.
 float Shrink(Selection record)
 {
-    if (record.Traits & UnitTrait) return FrameValue(15);
+    if (record.Traits & UnitTrait) return FrameValue(15) > 0 ? 1 : 0;
     float share = FrameValue(14);
     if (!(record.Traits & Scenery) || share >= 1) return 1;
     return share <= 0 ? 0 : saturate((share * 1.2 - record.Rank) / .2);
@@ -224,12 +241,13 @@ void CSMain(uint3 id : SV_DispatchThreadID)
     // The choice of the last picture still tells what it has put into the kept shadows.
     uint renewed = FrameWord(264), kept = last >> KeptShift & KeptBits;
     if (known) kept = (kept & ~renewed) | (Choices.Load(slot * 4) >> (StillLists + 1) & renewed);
-    if (last >> KeptShift != kept) { last = (last & 7) | (kept << KeptShift); Levels.Store2(slot * 8, uint2(last, record.Identity)); }
+    if ((last >> KeptShift & KeptBits) != kept) { last = (last & ~(KeptBits << KeptShift)) | (kept << KeptShift); Levels.Store2(slot * 8, uint2(last, record.Identity)); }
     Choices.Store(slot * 4, 0);
     uint mark = Marks.Load(slot * 4);
     if (mark >> MarkBits != FrameWord(1)) mark = 0;
     // Shadows alone take the level that the camera has left.
-    if (Frame.Load(256 + 140) != 0) Levels.Store2(slot * 8, uint2((mark >> TakenLevelShift & 3) | WasShown | (kept << KeptShift), record.Identity));
+    if (Frame.Load(256 + 140) != 0) Levels.Store2(slot * 8, uint2((mark >> TakenLevelShift & 3) | (mark >> TakenFromShift & 3) << FromShift | WasShown |
+        (mark & Taken ? WasInView : 0) | (kept << KeptShift) | (FrameWord(31) - (mark >> TakenAgeShift & 255)) << StartShift, record.Identity));
     if (record.Look == 0 || mark & Taken) return;
     if (Shrink(record) <= 0) return;
 
@@ -270,13 +288,25 @@ void CSMain(uint3 id : SV_DispatchThreadID)
         level = size < limits.y * (before >= 2 ? 1.12 : .88) ? 2 : size < limits.x * (before >= 1 ? 1.12 : .88) ? 1 : 0;
     }
     level = min(level, head.z);
-    if (views & 1) Levels.Store2(slot * 8, uint2(level | (Phase() == 0 ? WasShown : (last & WasShown)) | (kept << KeptShift), record.Identity));
+    uint from = level;
+    if (views & 1)
+    {
+        uint now = FrameWord(31), start = last >> StartShift;
+        if (now != 0 && last & WasInView)
+        {
+            from = last >> FromShift & 3;
+            if (level != before) { from = before; start = now & ClockBits; }
+            else if (((now - start) & ClockBits) >= FadeTime) from = level;
+        }
+        Levels.Store2(slot * 8, uint2(level | (Phase() == 0 ? WasShown : (last & WasShown)) | WasInView | (kept << KeptShift) |
+            (from << FromShift) | (start << StartShift), record.Identity));
+    }
 
     uint parts = PartsOf(look, level).y, lowestParts = PartsOf(look, head.z).y, ignored;
     uint choice = views | (level << LevelShift) | (head.z << DeepestShift);
     if (views & 1)
     {
-        Totals.InterlockedAdd(0, parts, ignored);
+        Totals.InterlockedAdd(0, parts + (from != level ? PartsOf(look, from).y : 0), ignored);
         Totals.InterlockedAdd(LowestTotals, lowestParts, ignored);
         Totals.InterlockedAdd(SeenTotals + level * 4, 1, ignored);
         if (record.Traits & Moves || asfloat(Objects.Load(slot * ObjectBytes + 92)) > 0) choice |= 1u << MotionView;
@@ -389,6 +419,11 @@ void CSMain(uint3 id : SV_DispatchThreadID)
         for (uint view = 0; view < Views; view++)
             if (views & 1u << view) Counts.InterlockedAdd((ListOf(view, choice) * groups + group) * 4, view == OutlineView ? FrameWord(23) : 1, ignored);
     }
+    uint from;
+    if (!(views & InMainView) || !Fades(slot, level, from)) return;
+    parts = PartsOf(look, from);
+    for (uint going = parts.x; going < parts.x + parts.y; going++)
+        Counts.InterlockedAdd((ListOf(views & 1 ? 0 : LateView, choice) * groups + Parts.Load(going * PartBytes + 72)) * 4, 1, ignored);
 }
 #endif
 
@@ -486,9 +521,14 @@ void CSMain(uint3 id : SV_DispatchThreadID)
     uint colors = 192 + 1024 + (choice & EnemyBit ? 48 : 0);
     // All owners share a look, so the team comes from the object.
     uint team = asuint(record.Owner == 0 ? 0.0f : record.Owner == FrameWord(21) ? 1.0f : 2.0f);
-    uint2 parts = PartsOf(record.Look - 1, choice >> LevelShift & 3);
-    for (uint part = parts.x; part < parts.x + parts.y; part++)
+    uint level = choice >> LevelShift & 3, from;
+    bool fades = choice & InMainView && Fades(slot, level, from);
+    float share = fades ? saturate(((FrameWord(31) - (Levels.Load(slot * 8) >> StartShift)) & ClockBits) / FadeTime) : 1;
+    uint2 parts = PartsOf(record.Look - 1, level), going = fades ? PartsOf(record.Look - 1, from) : 0;
+    for (uint number = 0; number < parts.y + going.y; number++)
     {
+        bool goes = number >= parts.y;
+        uint part = goes ? going.x + number - parts.y : parts.x + number;
         uint address = part * PartBytes;
         float4 a = asfloat(Parts.Load4(address)), b = asfloat(Parts.Load4(address + 16)), c = asfloat(Parts.Load4(address + 32));
         uint4 color = Parts.Load4(address + 48);
@@ -499,12 +539,20 @@ void CSMain(uint3 id : SV_DispatchThreadID)
         local.Z = float3(b.zw, c.x);
         local.Origin = c.yzw;
         Placement placement = Combine(local, whole);
+        if (record.Traits & UnitTrait && FrameValue(15) < 1 && !fades) color.w = asuint(2 + FrameValue(15));
+        uint4 blended = color;
+        if (fades) blended.w = asuint(goes ? -share : 2 + share);
+        if (goes)
+        {
+            WriteRow(choice & 1 ? 0 : LateView, rest.z, placement, blended, uint4(rest.x, 0, 0, 0), uint4(team, 0, 0, rest.y));
+            continue;
+        }
         for (uint view = 0; view < RealViews; view++)
         {
             // The second list of the main view, or the kept part of a shadow.
             uint second = view + StillLists;
-            if (choice & 1u << view) WriteRow(view, rest.z, placement, color, uint4(rest.x, 0, 0, 0), uint4(team, 0, 0, rest.y));
-            if (choice & 1u << second) WriteRow(second, rest.z, placement, color, uint4(rest.x, 0, 0, 0), uint4(team, 0, 0, rest.y));
+            if (choice & 1u << view) WriteRow(view, rest.z, placement, view == 0 ? blended : color, uint4(rest.x, 0, 0, 0), uint4(team, 0, 0, rest.y));
+            if (choice & 1u << second) WriteRow(second, rest.z, placement, view == 0 ? blended : color, uint4(rest.x, 0, 0, 0), uint4(team, 0, 0, rest.y));
         }
         if (choice & 1u << SilhouetteView)
             WriteRow(ListOf(SilhouetteView, choice), rest.z, placement, Frame.Load4(colors), uint4(0, 0, FrameWord(29), 0), 0);

@@ -1,0 +1,20 @@
+{
+  "id": "mesh.world.settlement.damage.shed_wood.damaged",
+  "type": "mesh",
+  "source": "shed_wood.damaged.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.damage.shed_wood.damaged_lod1",
+      "maxDistance": 260
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.settlement.damage.shed_wood.damaged_lod2",
+      "maxDistance": 780
+    }
+  ]
+}

@@ -130,13 +130,17 @@ replays with schema 22 or earlier are rejected as incompatible.
 
 Authoritative schema 24 adds civil settlement-building damage. Stable identities are indices of the existing settlement plan, whose map identity is unchanged. The `world.settlement_buildings.v1` domain records only changed integer health in plan-index order; default intact buildings are implied. Recorded heavy-weapon commands reconstruct damage, rubble and navigation changes during save loading and replay. Saves and replays with authoritative schema 23 or earlier are rejected with an explicit incompatible-state-schema message. Envelope 1 and payload 16 remain unchanged.
 
-Authoritative schema 25 lets houses, rocks and buildings stop sight and shots on maps with settlements. The same recorded commands lead to different fights there, so saves and replays with schema 24 or earlier are rejected as incompatible. The boxes are derived and add nothing to the state. Matches on maps without settlements still have the same state as with schema 24, apart from the number.
+Authoritative schema 25 additionally records the actual civil-building stage transition tick and sparse faction-owned observed conditions in `world.settlement_knowledge.v1`. A changed condition is learned only when every intelligence cell overlapping the original footprint is visible. Hidden damage preserves the old known stage. Only a transition observed in its actual tick carries a witnessed time; later discovery records its observation time without disclosing the unseen impact's age. Both the global clock and independent knowledge histories are reconstructed by command replay without requiring a renderer. Saves and replays with authoritative schema 24 or earlier are explicitly incompatible; envelope 1 and payload 16 remain unchanged.
+
+Authoritative schema 26 lets houses, rocks and buildings stop sight and shots on maps with settlements. The same recorded commands lead to different fights there, so saves and replays with schema 25 or earlier are rejected as incompatible. The boxes are derived and add nothing to the state. Matches on maps without settlements still have the same state as with schema 24, apart from the number.
+
+See [settlement building damage](SettlementBuildingDestruction.md) for copied visual conditions, bounded transitions and qualification status.
 
 | Boundary | Current version | Contract |
 | --- | ---: | --- |
 | Document envelope | 1 | Header, document kind, serialized payload, and payload checksum |
 | Save/replay payload | 16 | Configuration, recorded command history, and checkpoint/replay metadata |
-| Authoritative simulation state | 25 | Deterministic reconstruction and checkpoint comparison |
+| Authoritative simulation state | 26 | Deterministic reconstruction and checkpoint comparison |
 
 New captures before developer action persistence use payload schema 7 and authoritative schema 9. The reader accepts supported payload schemas 1 through 16, but discovery, loading and replaying now require authoritative schema 25. An older payload layout being readable does not establish simulation compatibility. The schema-1 composition migration still runs only after the envelope checksum is validated and does not upgrade an old authoritative checkpoint.
 

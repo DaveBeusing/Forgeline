@@ -33,6 +33,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
     private readonly IGraphicsPipeline? _decalPipeline;
     private readonly IGraphicsPipeline? _foliagePipeline;
     private readonly IGraphicsPipeline? _foliageShadowPipeline;
+    private readonly IGraphicsPipeline? _cardPipeline, _foliageCardPipeline, _cardShadowPipeline;
     private readonly IGraphicsBuffer _vertexBuffer;
     private readonly IGraphicsBuffer _indexBuffer;
     private readonly RenderAssetSession? _runtimeAssets;
@@ -104,7 +105,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         try
         {
             _pipeline = InstanceMaterialPipeline.CreatePipeline(graphics, appearance);
-            if (graphics.DirectionalShadows.Enabled) _shadowPipeline = DirectionalShadowCasterPipeline.Create(graphics, true);
+            if (graphics.DirectionalShadows.Enabled) _shadowPipeline = DirectionalShadowCasterPipeline.Create(graphics);
             if (graphics.TemporalAntialiasing) _motionPipeline = InstanceMotionPipeline.Create(graphics);
             if (graphics.SupportsCompute) _tableViews = new(graphics, motion: _motionPipeline is not null);
             if (unitHighlights)
@@ -129,7 +130,13 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
                 CreatePosedPipelines(graphics, appearance, unitHighlights);
                 _decalPipeline = DecalMaterialPipeline.Create(graphics, appearance);
                 _foliagePipeline = FoliageMaterialPipeline.Create(graphics, appearance);
-                if (graphics.DirectionalShadows.Enabled) _foliageShadowPipeline = DirectionalShadowCasterPipeline.Create(graphics, true, foliage: true);
+                _cardPipeline = ViewCardPipeline.Create(graphics, appearance, foliage: false);
+                _foliageCardPipeline = ViewCardPipeline.Create(graphics, appearance, foliage: true);
+                if (graphics.DirectionalShadows.Enabled)
+                {
+                    _foliageShadowPipeline = DirectionalShadowCasterPipeline.Create(graphics, foliage: true);
+                    _cardShadowPipeline = DirectionalShadowCasterPipeline.Create(graphics, views: true);
+                }
             }
 
             SimpleVertex[] vertices =
@@ -188,6 +195,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
             _vertexBuffer?.Dispose();
             _texturedPipeline?.Dispose();
             _decalPipeline?.Dispose(); _foliagePipeline?.Dispose(); _foliageShadowPipeline?.Dispose();
+            _cardPipeline?.Dispose(); _foliageCardPipeline?.Dispose(); _cardShadowPipeline?.Dispose();
             _runtimeAssets?.Dispose();
             _pipeline?.Dispose();
             _shadowPipeline?.Dispose();
@@ -221,6 +229,8 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         if (_graphics.IsRecording) throw new InvalidOperationException("Prepare assets before command recording.");
         if (request.Width < 1 || request.Height < 1) throw new ArgumentOutOfRangeException(nameof(request));
         _keepsShadows = request.KeepsShadows;
+        _fadeClock = BlendsLevels ?? _graphics.MayUseEarlierFrames ? LevelFade.Clock(FadeClock?.Invoke() ?? Environment.TickCount64) : 0;
+        (_earlierCardView, _nextCardView) = (_fadeClock != 0 ? _nextCardView : null, null);
         _shadowPlan = default;
         AdvanceStreaming();
         PrepareDecorations(camera, world, request);
@@ -249,6 +259,11 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         if (_runtimeAssets?.FrameActive == true) _runtimeAssets.Submit();
     }
     public void Retire() { _decorations?.Retire(); if (_runtimeAssets?.FrameActive == true) _runtimeAssets.Retire(); }
+
+    /// <summary>For tests: whether detail levels change gradually, and the time for it. Captured pictures only show finished changes.</summary>
+    internal bool? BlendsLevels { get; set; }
+    internal Func<double>? FadeClock { get; set; }
+    private uint _fadeClock;
 
     private double _selectionMilliseconds;
     /// <summary>Running total of the time spent on choosing visible objects for all views and on sorting them into draw calls.</summary>
@@ -371,6 +386,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         _vertexBuffer.Dispose();
         _texturedPipeline?.Dispose();
         _decalPipeline?.Dispose(); _foliagePipeline?.Dispose(); _foliageShadowPipeline?.Dispose();
+        _cardPipeline?.Dispose(); _foliageCardPipeline?.Dispose(); _cardShadowPipeline?.Dispose();
         _pipeline.Dispose();
         _shadowPipeline?.Dispose();
         _silhouettePipeline?.Dispose();
@@ -480,8 +496,8 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
 
     private sealed class CameraLodHistory
     {
-        internal Dictionary<(EntityId Entity, uint Identity), int> Previous = [];
-        internal Dictionary<(EntityId Entity, uint Identity), int> Current = [];
+        internal Dictionary<(EntityId Entity, uint Identity), LevelFade> Previous = [];
+        internal Dictionary<(EntityId Entity, uint Identity), LevelFade> Current = [];
     }
 
     [StructLayout(LayoutKind.Sequential)]
