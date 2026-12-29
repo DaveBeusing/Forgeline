@@ -170,3 +170,5 @@ The simulation BenchmarkDotNet host contains a resettable 1,000-unit movement wo
 The implementation does not introduce convoy lane discipline, road bonuses, amphibious travel, full rigid-body dynamics, suspension physics, predictive multi-agent velocity-obstacle solving, or a continuous swept heightfield solver. Existing tactical and supply constraints remain authoritative; the locomotion layer does not own the higher-level combat policy that produces them.
 
 See [Formation Movement and Group Orders](FormationMovementAndGroupOrders.md) for group routes, speed harmonization, slot following and choke-point fallback, and [Navigation and Movement Quality](NavigationMovementQuality.md) for the optimization boundaries and reproduction commands.
+
+Flying units do not use this layer. See [Air movement](AirMovement.md).

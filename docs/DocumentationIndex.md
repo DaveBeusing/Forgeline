@@ -120,6 +120,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | Document | Kind | Repository path |
 | :--- | :--- | :--- |
 | [Actionable Alerts and Strategic Map](ActionableAlertsAndStrategicMap.md) | Guide / contract | `docs/ActionableAlertsAndStrategicMap.md` |
+| [Air movement](AirMovement.md) | Guide / contract | `docs/AirMovement.md` |
 | [Biome and ecology fields](BiomeAndEcologyFields.md) | Guide / contract | `docs/BiomeAndEcologyFields.md` |
 | [Biome terrain materials](BiomeTerrainMaterials.md) | Guide / contract | `docs/BiomeTerrainMaterials.md` |
 | [Prototype Battlefield: Central Divide](CentralDivideBattlefield.md) | Guide / contract | `docs/CentralDivideBattlefield.md` |
@@ -513,6 +514,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Explicit cover and visual occlusion](adr/ExplicitCoverAndVisualOcclusion.md) | Decision | `docs/adr/ExplicitCoverAndVisualOcclusion.md` |
 | [Explicit engagement policies and saved control groups](adr/ExplicitEngagementPoliciesAndSavedControlGroups.md) | Decision | `docs/adr/ExplicitEngagementPoliciesAndSavedControlGroups.md` |
 | [Explicit Frame Passes and Scene Composition](adr/ExplicitFramePassesAndSceneComposition.md) | Decision | `docs/adr/ExplicitFramePassesAndSceneComposition.md` |
+| [Flight as its own movement layer](adr/FlightAsItsOwnMovementLayer.md) | Decision | `docs/adr/FlightAsItsOwnMovementLayer.md` |
 | [Forest kit and woods](adr/ForestKitAndWoods.md) | Decision | `docs/adr/ForestKitAndWoods.md` |
 | [Speed of large battles](adr/LargeBattleSpeed.md) | Decision | `docs/adr/LargeBattleSpeed.md` |
 | [Light and reflections of the sky](adr/LightAndReflectionsOfTheSky.md) | Decision | `docs/adr/LightAndReflectionsOfTheSky.md` |

@@ -156,8 +156,9 @@ public sealed class QueuedOrderSystem(FactionIntelligenceStore intelligence, Wea
         context.Entities.IsAlive(unit) && context.Entities.TryGetComponent(unit, out ControllableEntity control) &&
         control.Owner == owner && control.IsControllable && (control.Category & ControllableEntityCategory.Building) == 0 &&
         context.Entities.HasComponent<Combatant>(unit) &&
-        context.Entities.HasComponent<WorldTransform>(unit) && context.Entities.HasComponent<GroundMovement>(unit) &&
-        context.Entities.HasComponent<NavigationAgent>(unit) && context.Entities.HasComponent<GroundMovementState>(unit) &&
+        context.Entities.HasComponent<WorldTransform>(unit) &&
+        (context.Entities.HasComponent<GroundMovement>(unit) && context.Entities.HasComponent<NavigationAgent>(unit) &&
+            context.Entities.HasComponent<GroundMovementState>(unit) || context.Entities.HasComponent<AirMovementState>(unit)) &&
         (!context.Entities.TryGetComponent(unit, out HealthState health) || !health.IsDepleted) &&
         !context.Entities.HasComponent<CargoTransport>(unit) && !context.Entities.HasComponent<SupplyTruck>(unit) &&
         !context.Entities.HasComponent<CargoTransportOrder>(unit) && !context.Entities.HasComponent<SupplyLoadingOrder>(unit);
@@ -227,7 +228,8 @@ public sealed class QueuedOrderSystem(FactionIntelligenceStore intelligence, Wea
                 state.Status == CombatOrderStatus.Complete;
         if (HasCurrent(context, unit)) return false;
         // A place in a line can be blocked, and a reverse move can be shortened. Both end where the route ends.
-        if (entry.Shape is not null) return true;
+        // Aircraft fly on after they have reached a point.
+        if (entry.Shape is not null || context.Entities.HasComponent<AirMovementState>(unit)) return true;
         var position = context.Entities.GetComponent<WorldTransform>(unit).Position;
         return VehicleDockPose.HorizontalDistanceSquared(position, entry.Destination) <= 4;
     }

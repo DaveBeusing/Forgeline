@@ -649,7 +649,9 @@ public sealed class ArtilleryFireMissionSystem : ISimulationSystem
                 health.IsDepleted ||
                 !context.Entities.TryGetComponent(
                     target,
-                    out WorldTransform transform))
+                    out WorldTransform transform) ||
+                // Shells burst on the ground, below everything that flies.
+                context.Entities.TryGetComponent(target, out AirMovementState flight) && flight.IsAirborne)
             {
                 continue;
             }
