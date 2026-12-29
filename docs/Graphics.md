@@ -671,7 +671,7 @@ From Medium on, a coarse volume in front of the camera holds the light of the ai
 - Shader files: `AirLight.cs.hlsl`, `AirSum.cs.hlsl` and `AirVolume.hlsli`. `SceneFinish.cs.hlsl` puts the result over the scene.
 - The time is part of the composition, the memory part of `GraphicsDiagnostics.PostProcessing.FinishBytes`.
 
-[A battle at dusk](evidence/light-in-the-air/before-after.jpg), above without and below with it. [Clear day, overcast and night](evidence/light-in-the-air/presets.jpg), left without and right with it.
+[A battle in a town](evidence/light-in-the-air/before-after.jpg) and [in a village](evidence/light-in-the-air/village.jpg) at dusk, above without and below with it. [Clear day, overcast and night](evidence/light-in-the-air/presets.jpg), left without and right with it.
 
 Reproducible pixel comparisons:
 
