@@ -257,10 +257,11 @@ The following budgets are tied to the measured current Vertical Slice and are en
 | Metric | Accepted baseline / budget | Rationale |
 |---|---:|---|
 | Active terrain layers | 4 maximum | Production splat contract |
-| Terrain texture bindings / samples | 13 maximum | 1 control + 4 Base Color + 4 Normal + 4 ORM |
+| Terrain texture bindings | 0 | The ground reads its textures from the shared table |
+| Terrain texture samples per pixel | 20 maximum | 1 ground + 1 material shares + 4 worked ground + 4 Base Color + 4 Normal + 4 ORM + 2 next coarser level. 13 before the ground had its own height and coarser levels |
 | Canonical measured draw calls | 26 maximum | Matches both pre-texture and textured qualification evidence |
 | Peak resident texture payload bytes | 4 MiB maximum | Concept surface completion measures 2,085,616 bytes in the canonical stress scene and 2,208,276 bytes in the full object/effect/state gallery |
-| Peak SRV descriptors | 512 maximum | Current measured value is 175; retains substantial headroom inside the 4,096-descriptor heap |
+| Peak SRV descriptors | 768 maximum | The window check measures 646 to 652, and 296 before each of the 144 terrain chunks had its own ground textures and the coarser levels of the map stayed loaded. The heap has 16,384 descriptors |
 | Compiled gameplay texture runtime footprint | 3 MiB maximum | Concept surface completion measures 2,404,260 bytes, excluding the separately budgeted studio splash |
 | Texture/material binding failures | 0 | Invalid resource state is never an accepted baseline |
 | D3D12 debug-layer warnings/errors | 0 when the layer is available | New renderer warnings require investigation |

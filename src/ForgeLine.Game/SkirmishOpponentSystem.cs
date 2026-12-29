@@ -1050,14 +1050,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 ResourceId resource =
                     RawResources[index];
 
-                if (HasOperationalExtractor(
-                        context,
-                        owned,
-                        resource) ||
-                    HasPendingExtractor(
-                        context,
-                        owned,
-                        resource))
+                if (!NeedsExtractor(context, controller, owned, resource))
                 {
                     continue;
                 }
@@ -1066,8 +1059,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                         context,
                         controller,
                         owned,
-                        resource,
-                        contestedAllowed: false))
+                        resource))
                 {
                     goal =
                         SkirmishStrategicGoal.SecureResources;
@@ -1116,14 +1108,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             ResourceId resource =
                 RawResources[index];
 
-            if (HasOperationalExtractor(
-                    context,
-                    owned,
-                    resource) ||
-                HasPendingExtractor(
-                    context,
-                    owned,
-                    resource))
+            if (!NeedsExtractor(context, controller, owned, resource))
             {
                 continue;
             }
@@ -1134,8 +1119,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 context,
                 controller,
                 owned,
-                resource,
-                contestedAllowed: false);
+                resource);
         }
 
         for (int index = 0;
@@ -3294,8 +3278,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         if (powerRecoveryRequired && GetBuildingCount(owned, BuildingIds.PowerPlant) < MaximumRecoveryPowerPlants &&
             !HasPendingBuilding(owned, BuildingIds.PowerPlant)) nextConstruction = _buildings[BuildingIds.PowerPlant];
         foreach (ResourceId resource in RawResources)
-            if (nextConstruction is null && !HasOperationalExtractor(context, owned, resource) &&
-                !HasPendingExtractor(context, owned, resource)) nextConstruction = _buildings[BuildingIds.Extractor];
+            if (nextConstruction is null && NeedsExtractor(context, controller, owned, resource)) nextConstruction = _buildings[BuildingIds.Extractor];
         foreach (BuildingId building in IndustrialPlan)
             if (nextConstruction is null && GetBuildingCount(owned, building) == 0 && !HasPendingBuilding(owned, building))
                 nextConstruction = _buildings[building];
@@ -4955,36 +4938,73 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         float depth = _buildings[BuildingIds.Extractor].Footprint.Depth;
         return deposit.Center + new Vector3(0, 0, deposit.HalfExtents.Z - depth * 0.5f);
     }
+    private const double ExhaustedDepositFraction = 0.25;
+
     private bool TryIssueExtractor(
         SimulationContext context,
         SkirmishOpponentController controller,
         OwnedState owned,
-        ResourceId resource,
-        bool contestedAllowed)
+        ResourceId resource)
     {
-        BattlefieldResourceDepositDefinition? deposit =
-            _battlefield.Resources
-                .Where(
-                    candidate =>
-                        candidate.ResourceId ==
-                        resource &&
-                        (contestedAllowed ||
-                         !candidate.Contested))
-                .OrderBy(
-                    candidate =>
-                        HorizontalDistanceSquared(
-                            controller.HomePosition,
-                            candidate.Center))
-                .Cast<BattlefieldResourceDepositDefinition?>()
-                .FirstOrDefault();
+        foreach (BattlefieldResourceDepositDefinition deposit in FindWorkableDeposits(context, controller, owned, resource))
+        {
+            if (TryIssueBuilding(context, controller, owned, BuildingIds.Extractor, ResolveExtractorServiceSite(deposit)))
+                return true;
+            // What stands in the way at home goes away again. Further out the next deposit may be free.
+            if (!deposit.Contested) return false;
+        }
 
-        return deposit.HasValue &&
-               TryIssueBuilding(
-                   context,
-                   controller,
-                   owned,
-                   BuildingIds.Extractor,
-                   ResolveExtractorServiceSite(deposit.Value));
+        return false;
+    }
+
+    /// <summary>Whether nothing delivers the resource for much longer although a deposit is left that the player could work.</summary>
+    private bool NeedsExtractor(SimulationContext context, SkirmishOpponentController controller, OwnedState owned, ResourceId resource) =>
+        !HasOperationalExtractor(context, owned, resource) && !HasPendingExtractor(context, owned, resource) &&
+        FindWorkableDeposits(context, controller, owned, resource).Count > 0;
+
+    private static bool IsExhausted(SimulationContext context, in BattlefieldResourceDepositDefinition definition)
+    {
+        foreach (EntityId entity in context.Entities.Query<ResourceDeposit>(QueryIterationOrder.StableByEntityIndex))
+        {
+            ResourceDeposit deposit = context.Entities.GetComponent<ResourceDeposit>(entity);
+            if (deposit.IsDepleted && Contains(deposit.Bounds, definition.Center)) return true;
+        }
+
+        return false;
+    }
+
+    private static bool Contains(in AxisAlignedBounds area, Vector3 position) =>
+        position.X >= area.Minimum.X && position.X <= area.Maximum.X && position.Z >= area.Minimum.Z && position.Z <= area.Maximum.Z;
+
+    /// <summary>The deposit at home, then the contested ones by distance, without those the player has exhausted or already works.</summary>
+    private List<BattlefieldResourceDepositDefinition> FindWorkableDeposits(
+        SimulationContext context, SkirmishOpponentController controller, OwnedState owned, ResourceId resource)
+    {
+        var deposits = new List<BattlefieldResourceDepositDefinition>();
+        BattlefieldResourceDepositDefinition? home = null;
+        float homeDistance = float.PositiveInfinity;
+        foreach (BattlefieldResourceDepositDefinition candidate in _battlefield.Resources)
+        {
+            if (candidate.ResourceId != resource) continue;
+            if (candidate.Contested)
+            {
+                deposits.Add(candidate);
+                continue;
+            }
+
+            float distance = HorizontalDistanceSquared(controller.HomePosition, candidate.Center);
+            if (distance >= homeDistance) continue;
+            home = candidate;
+            homeDistance = distance;
+        }
+
+        deposits = deposits.OrderBy(candidate => HorizontalDistanceSquared(controller.HomePosition, candidate.Center)).ToList();
+        if (home is { } own && !IsExhausted(context, own)) deposits.Insert(0, own);
+        foreach (EntityId building in owned.Buildings)
+            if (context.Entities.TryGetComponent(building, out ResourceExtractor extractor) && extractor.ResourceId == resource &&
+                context.Entities.TryGetComponent(extractor.Deposit, out ResourceDeposit worked))
+                deposits.RemoveAll(candidate => Contains(worked.Bounds, candidate.Center));
+        return deposits;
     }
 
     private bool TryIssueNearestContestedExtractor(
@@ -5395,7 +5415,10 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                     out ResourceExtractor extractor) &&
                 extractor.ResourceId ==
                 resource &&
-                extractor.Enabled)
+                extractor.Enabled &&
+                // The next deposit is further away, so its extractor has to stand before this one runs dry.
+                (!context.Entities.TryGetComponent(extractor.Deposit, out ResourceDeposit deposit) ||
+                 deposit.RemainingFraction > ExhaustedDepositFraction))
             {
                 return true;
             }
