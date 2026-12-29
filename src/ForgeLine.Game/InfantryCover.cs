@@ -159,7 +159,7 @@ public sealed class InfantryCoverSystem(
     {
         EntityRegistry entities = context.Entities;
         if (entities.TryGetComponent(unit, out CombatOrderState order) && !IsDone(entities, unit, order.Kind)) return true;
-        return entities.HasComponent<Garrison>(unit) || entities.HasComponent<Passenger>(unit) || entities.HasComponent<BoardOrder>(unit) || entities.HasComponent<ReinforceOrder>(unit) || entities.HasComponent<GarrisonOrder>(unit) || entities.HasComponent<StayInPlace>(unit) || entities.HasComponent<MovementGroupMember>(unit) ||
+        return entities.HasComponent<Garrison>(unit) || entities.HasComponent<Passenger>(unit) || entities.HasComponent<BoardOrder>(unit) || entities.HasComponent<ReinforceOrder>(unit) || entities.HasComponent<ClearObstacleOrder>(unit) || entities.HasComponent<GarrisonOrder>(unit) || entities.HasComponent<StayInPlace>(unit) || entities.HasComponent<MovementGroupMember>(unit) ||
             entities.HasComponent<QueuedUnitOrders>(unit) || entities.HasComponent<ResupplyOrder>(unit) ||
             entities.HasComponent<RetreatRecoveryState>(unit) || _repairing.Contains(unit) ||
             !ignoreMovement && TacticalCommandUtilities.TryGetMovementIntent(context, unit, out _);
@@ -270,7 +270,7 @@ public sealed class InfantryCoverSystem(
         {
             if (!grid.TryWorldToCell(Vector3.Lerp(start, end, step / (float)steps), out NavigationCellCoordinate cell) ||
                 !(open ? grid.GetCell(cell).HasTerrain && grid.GetCell(cell).SlopeDegrees <= capabilities.MaximumSlopeDegrees
-                    : grid.IsTraversable(cell, capabilities)) || !grid.CanCross(previous, cell)) return false;
+                    : grid.IsTraversable(cell, capabilities)) || !grid.CanCross(previous, cell, capabilities)) return false;
             previous = cell;
         }
         return true;
@@ -282,7 +282,7 @@ public sealed class InfantryCoverSystem(
         spatialIndex.QueryAabb(new AxisAlignedBounds(spot - reach, spot + reach), _nearby, order: SpatialQueryOrder.StableEntityId);
         foreach (EntityId other in _nearby.Results)
             if (other != unit && entities.IsAlive(other) && entities.HasComponent<ControllableEntity>(other) &&
-                !Fortification.IsTrench(entities, other)) return true;
+                Fortification.KindOf(entities, other) is not (FortificationKind.Trench or FortificationKind.Minefield)) return true;
         return false;
     }
 

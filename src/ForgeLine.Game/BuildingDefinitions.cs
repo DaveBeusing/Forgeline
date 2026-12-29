@@ -49,6 +49,9 @@ public static class BuildingIds
     public static readonly BuildingId BarrierWall = new(15);
     public static readonly BuildingId WeaponPosition = new(16);
     public static readonly BuildingId AidStation = new(17);
+    public static readonly BuildingId BarbedWire = new(18);
+    public static readonly BuildingId TankTraps = new(19);
+    public static readonly BuildingId Minefield = new(20);
 }
 
 public enum BuildingOrientation : byte
@@ -854,6 +857,49 @@ public static class InitialBuildingDefinitions
                     AmmunitionCapacity = 120.0,
                     InitialAmmunition = 40.0,
                     VisualSensorRangeMeters = 180.0f
+                },
+                new BuildingDefinition
+                {
+                    Id = BuildingIds.BarbedWire,
+                    MaximumHealth = 60.0,
+                    Key = "building.barbed_wire",
+                    DisplayName = "Barbed Wire",
+                    VisualId = 118,
+                    Footprint = new BuildingFootprint(14.9f, 3.9f, 1.1f),
+                    ConstructionTicks = 80,
+                    Costs = [new BuildingResourceCost(ResourceIds.Steel, 8.0)],
+                    MaximumSlopeDegrees = 25.0f,
+                    Fortification = FortificationKind.Wire
+                },
+                new BuildingDefinition
+                {
+                    Id = BuildingIds.TankTraps,
+                    MaximumHealth = 600.0,
+                    Key = "building.tank_traps",
+                    DisplayName = "Tank Traps",
+                    VisualId = 119,
+                    Footprint = new BuildingFootprint(14.9f, 2.4f, 1.5f),
+                    ConstructionTicks = 200,
+                    Costs = [new BuildingResourceCost(ResourceIds.Steel, 30.0)],
+                    MaximumSlopeDegrees = 20.0f,
+                    Fortification = FortificationKind.TankTrap
+                },
+                new BuildingDefinition
+                {
+                    Id = BuildingIds.Minefield,
+                    MaximumHealth = 40.0,
+                    Key = "building.minefield",
+                    DisplayName = "Minefield",
+                    VisualId = 120,
+                    Footprint = new BuildingFootprint(14.9f, 3.9f, 0.3f),
+                    ConstructionTicks = 160,
+                    Costs =
+                    [
+                        new BuildingResourceCost(ResourceIds.Steel, 10.0),
+                        new BuildingResourceCost(ResourceIds.Ammunition, 20.0)
+                    ],
+                    MaximumSlopeDegrees = 25.0f,
+                    Fortification = FortificationKind.Minefield
                 },
                 new BuildingDefinition
                 {

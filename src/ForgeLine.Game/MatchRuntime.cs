@@ -489,6 +489,8 @@ public sealed class MatchRuntime : IDisposable
             runtimeSettings.Composition.Key + "|" + runtimeSettings.Seed.ToString(System.Globalization.CultureInfo.InvariantCulture) +
             "|" + System.Text.Json.JsonSerializer.Serialize(runtimeSettings.Composition.Identity));
         groundMovement.SettlementBuildings = settlementBuildings;
+        var fieldObstacles = new FieldObstacleMap();
+        groundMovement.Wire = fieldObstacles;
         groundMovement.ConnectNavigation(navigation, terrain, settlementBuildings.StaticNavigationObstacles);
         var strategicInfrastructure =
             new StrategicInfrastructureSystem(
@@ -714,6 +716,7 @@ public sealed class MatchRuntime : IDisposable
             new WeaponSetupSystem(),
             new SpatialIndexSystem(
                 spatialSynchronizer),
+            new FieldObstacleSystem(fieldObstacles, spatialIndex, combatRuntime, navigation, terrain),
             battlefieldIntelligence,
             targetAcquisition,
             tacticalCombat,

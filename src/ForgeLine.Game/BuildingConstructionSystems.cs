@@ -216,7 +216,7 @@ public sealed class BuildingCommandProcessingSystem : ISimulationSystem
             new SpatialEntryMetadata(
                 request.Issuer.Value,
                 (ulong)ControllableEntityCategory.Building,
-                definition.Fortification == FortificationKind.Trench ? SpatialMobility.Passable : SpatialMobility.Static));
+                Fortification.IsPassable(definition.Fortification) ? SpatialMobility.Passable : SpatialMobility.Static));
 
         context.Entities.AddComponent(site, transform);
         context.Entities.AddComponent(site, new VisualIdentity(definition.VisualId));
@@ -228,6 +228,8 @@ public sealed class BuildingCommandProcessingSystem : ISimulationSystem
         context.Entities.AddComponent(site, presence);
         if (definition.Fortification != FortificationKind.None)
             context.Entities.AddComponent(site, new Fortification(definition.Fortification));
+        if (definition.Fortification == FortificationKind.Minefield)
+            context.Entities.AddComponent(site, new Minefield(Minefield.MinesPerSegment, default, 0));
         if (definition.LoadingDock is BuildingLoadingDock dock)
             context.Entities.AddComponent(site, dock);
         context.Entities.AddComponent(

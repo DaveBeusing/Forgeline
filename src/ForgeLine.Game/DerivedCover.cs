@@ -216,7 +216,7 @@ public sealed class DerivedCoverSystem : ISimulationSystem
         _standing.Clear();
         foreach (EntityId entity in entities.Query<CompletedBuilding, WorldTransform>(QueryIterationOrder.StableByEntityIndex))
         {
-            if (Fortification.IsTrench(entities, entity)) continue;
+            if (Fortification.IsLow(entities, entity)) continue;
             _standing.Add(entity);
             WorldTransform place = entities.GetComponent<WorldTransform>(entity);
             SolidBox box = SolidObstacles.OfBuilding(place.Position, place.Rotation, place.Scale);

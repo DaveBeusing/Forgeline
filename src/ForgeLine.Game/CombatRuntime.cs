@@ -262,6 +262,9 @@ public sealed class CombatRuntime
                 EmitCombatDestructionEvent: true));
     }
 
+    /// <summary>Takes a structure away without a report of its destruction.</summary>
+    internal void QueueRemoval(EntityId entity) => QueueProjectileRemoval(entity);
+
     internal void QueueProjectileRemoval(EntityId projectile)
     {
         QueueDestruction(

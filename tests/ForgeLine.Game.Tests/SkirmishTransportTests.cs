@@ -69,6 +69,38 @@ public sealed class SkirmishTransportTests
         Assert.DoesNotContain(squads, entities.HasComponent<ReinforceOrder>);
     }
 
+    [Fact]
+    public void AnEngineerClearsMinesThatTheTroopsHaveFound()
+    {
+        using MatchRuntime match = CentralDivideScenario.Create(CentralDivideScenario.CreateSettings(MatchScenarioProfile.Validation), seed: 2026);
+        EntityRegistry entities = match.Simulation.Entities;
+        var all = new List<EntityId>();
+        Units(match, UnitIds.RifleSquad, 4, all);
+        EntityId engineer = Units(match, UnitIds.CombatEngineer, 1, all)[0];
+        Vector3 place = entities.GetComponent<WorldTransform>(engineer).Position;
+        EntityId[] mines = [Mine(new(0, 0, 25)), Mine(new(16, 0, 25))];
+        // Nobody has come close to this one.
+        EntityId unknown = Mine(new(0, 0, 90));
+        for (int tick = 0; tick < 1200 && mines.Any(entities.IsAlive); tick += 5) match.Simulation.RunTicks(5, TestContext.Current.CancellationToken);
+        Assert.DoesNotContain(mines, entities.IsAlive);
+        Assert.True(entities.IsAlive(engineer));
+        Assert.True(!entities.IsAlive(unknown) || Minefield.IsHiddenFrom(entities, unknown, Owner) || entities.HasComponent<ClearObstacleOrder>(engineer));
+
+        EntityId Mine(Vector3 offset)
+        {
+            Vector3 middle = place + offset;
+            Assert.True(match.Terrain.TrySampleHeight(middle.X, middle.Z, out middle.Y));
+            EntityId entity = entities.CreateEntity();
+            entities.AddComponent(entity, new WorldTransform(middle, Quaternion.Identity, Vector3.One));
+            entities.AddComponent(entity, new SpatialPresence(new Vector3(7.45f, .15f, 1.95f), new(2, (ulong)ControllableEntityCategory.Building, ForgeLine.World.SpatialMobility.Passable)));
+            entities.AddComponent(entity, new ControllableEntity(new PlayerId(2), ControllableEntityCategory.Building));
+            entities.AddComponent(entity, new Fortification(FortificationKind.Minefield));
+            entities.AddComponent(entity, new CompletedBuilding(BuildingIds.Minefield, new PlayerId(2), default));
+            entities.AddComponent(entity, new Minefield(Minefield.MinesPerSegment, default, 0));
+            return entity;
+        }
+    }
+
     private static List<EntityId> Units(MatchRuntime match, UnitId kind, int count, List<EntityId> all)
     {
         EntityRegistry entities = match.Simulation.Entities;

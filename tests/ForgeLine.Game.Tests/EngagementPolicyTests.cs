@@ -94,8 +94,8 @@ public sealed class EngagementPolicyTests
         Assert.Equal(save.StateSha256, MatchAuthoritativeSnapshot.Capture(restored).ComputeSha256());
         Assert.Equal(save.StateSha256, MatchAuthoritativeSnapshot.Capture(replayed).ComputeSha256());
         Assert.Equal(FirePolicy.ReturnFire, restored.Simulation.Entities.GetComponent<FirePolicyState>(first).Policy);
-        Assert.Equal(33, MatchAuthoritativeSnapshot.CurrentSchemaVersion);
-        Assert.Equal(21, copy.SchemaVersion);
+        Assert.Equal(34, MatchAuthoritativeSnapshot.CurrentSchemaVersion);
+        Assert.Equal(22, copy.SchemaVersion);
     }
 
     [Fact]

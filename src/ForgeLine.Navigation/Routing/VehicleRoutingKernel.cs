@@ -316,13 +316,13 @@ public sealed class VehicleRoutingKernel : INavigationSearchKernel<VehicleRoutin
                     var delta = s_neighbors[_state.Neighbor++];
                     var from = _grid.GetCoordinate(_state.Current);
                     var to = new NavigationCellCoordinate(from.X + delta.X, from.Z + delta.Z);
-                    if (!_grid.IsTraversable(to, Request.Capabilities) || !_grid.CanCross(from, to) ||
+                    if (!_grid.IsTraversable(to, Request.Capabilities) || !_grid.CanCross(from, to, Request.Capabilities) ||
                         (_state.Expansion < 2 && !_state.Corridor.Contains(SectorIndex(_graph.GetSector(to))))) break;
                     _state.Next = _grid.GetIndex(to);
                     _state.NextCost = _state.Nodes[_state.Current].Cost +
                         (delta.X != 0 && delta.Z != 0 ? 1.41421356f : 1) *
                         0.5f * (_grid.GetTraversalCost(from, Request.Capabilities) + _grid.GetTraversalCost(to, Request.Capabilities)) +
-                        (_penalties.TryGetValue(to, out float penalty) ? penalty : 0);
+                        (_penalties.TryGetValue(to, out float penalty) ? penalty : 0) + _grid.CrossingCost(from, to, Request.Capabilities);
                     if (_state.Nodes.TryGetValue(_state.Next, out var known) && known.Cost <= _state.NextCost) break;
                     BeginClearance(_grid.GetCellCenter(from), _grid.GetCellCenter(to), VehicleSearchStage.Clearance);
                     break;
@@ -427,15 +427,15 @@ public sealed class VehicleRoutingKernel : INavigationSearchKernel<VehicleRoutin
                     ? scan with { X = MinimumScanX(), Z = scan.Z + 1 } : scan with { X = scan.X + 1 };
                 return true;
             }
-            if (_state.Obstacle < _grid.StaticObstacles.Count)
+            if (_state.Obstacle < _grid.ObstaclesOfVehicles.Count)
             {
                 // Maps with villages and towns have hundreds of obstacles. One step then checks several of them.
-                int end = _grid.StaticObstacles.Count > ManyObstacles
-                    ? Math.Min(_state.Obstacle + ObstaclesPerStep, _grid.StaticObstacles.Count) : _state.Obstacle + 1;
+                int end = _grid.ObstaclesOfVehicles.Count > ManyObstacles
+                    ? Math.Min(_state.Obstacle + ObstaclesPerStep, _grid.ObstaclesOfVehicles.Count) : _state.Obstacle + 1;
                 float padding = _grid.Settings.StaticObstacleClearanceMeters;
                 while (_state.Obstacle < end)
                 {
-                    var obstacle = _grid.StaticObstacles[_state.Obstacle++];
+                    var obstacle = _grid.ObstaclesOfVehicles[_state.Obstacle++];
                     if (obstacle.Maximum.X + padding >= _state.SweepMinimum.X && obstacle.Minimum.X - padding <= _state.SweepMaximum.X &&
                         obstacle.Maximum.Z + padding >= _state.SweepMinimum.Y && obstacle.Minimum.Z - padding <= _state.SweepMaximum.Y &&
                         !IsDepartureFrom(obstacle, padding))
@@ -443,8 +443,8 @@ public sealed class VehicleRoutingKernel : INavigationSearchKernel<VehicleRoutin
                 }
                 return true;
             }
-            if (_state.Obstacle < _grid.StaticObstacles.Count + _grid.Posts.Count)
-                return ClearsPost(_grid.Posts[_state.Obstacle++ - _grid.StaticObstacles.Count]);
+            if (_state.Obstacle < _grid.ObstaclesOfVehicles.Count + _grid.Posts.Count)
+                return ClearsPost(_grid.Posts[_state.Obstacle++ - _grid.ObstaclesOfVehicles.Count]);
             complete = true;
             return true;
         }

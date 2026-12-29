@@ -168,7 +168,7 @@ public sealed class HierarchicalPathfinder
             waypoints = [grid.GetCellCenter(startCell), .. waypoints];
         }
         if (lastSteps is { } end)
-            waypoints = local.Cells.Length <= 1 && grid.IsOpenLine(start, end) ? [end] : [.. waypoints, end];
+            waypoints = local.Cells.Length <= 1 && grid.IsOpenLine(start, end, capabilities.MovementClass != NavigationMovementClass.Infantry) ? [end] : [.. waypoints, end];
         float length =
             CalculateRouteLength(start, waypoints);
 

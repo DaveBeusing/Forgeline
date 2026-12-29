@@ -3,6 +3,7 @@ using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Ecs;
 using ForgeLine.Simulation;
+using ForgeLine.Navigation;
 using ForgeLine.World;
 
 namespace ForgeLine.Game;
@@ -47,6 +48,9 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
 
     public bool DebugCaptureEnabled { get; set; }
     public SettlementBuildingState? SettlementBuildings { get; set; }
+
+    /// <summary>The wire that slows down whoever walks through it.</summary>
+    public FieldObstacleMap? Wire { get; set; }
 
     public GroundMovementDebugSnapshot CaptureDebugSnapshot()
     {
@@ -443,6 +447,12 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
             ? MathF.Min(2, movement.MaximumSpeed) : movement.MaximumSpeed;
         if (SettlementBuildings is { } civil && entities.TryGetComponent(entity, out NavigationAgent navigationAgent))
             maximumSpeed *= civil.MaximumSpeedScale(transform.Position, navigationAgent.MovementClass);
+        if (Wire is { IsEmpty: false } wire && wire.Contains(position) && !FieldObstacleMap.Flattens(entities, entity))
+        {
+            // Whoever runs into the wire is caught at once.
+            maximumSpeed *= FieldObstacleMap.WireSpeedScale;
+            currentSpeed = MathF.Min(currentSpeed, maximumSpeed);
+        }
         if (entities.TryGetComponent(entity, out VehicleQueueMotion queueMotion) &&
             entities.TryGetComponent(entity, out VehicleQueueEntry queueEntry) && queueEntry.Generation == queueMotion.Generation &&
             queueEntry.Position > 1)
@@ -873,7 +883,7 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
                 !_spatialIndex.TryGetEntry(
                     obstacle,
                     out SpatialEntry entry) ||
-                HasConveyorClearance(entities, obstacle, entry.Bounds, vehicleTop))
+                LetsPass(entities, entity, obstacle, entry.Bounds, vehicleTop))
             {
                 continue;
             }
@@ -1049,7 +1059,7 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
                     obstacle,
                     out SpatialEntry entry) ||
                 entry.Metadata.Mobility != SpatialMobility.Static ||
-                HasConveyorClearance(entities, obstacle, entry.Bounds, vehicleTop))
+                LetsPass(entities, entity, obstacle, entry.Bounds, vehicleTop))
             {
                 continue;
             }
@@ -1098,8 +1108,11 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
         }
     }
 
-    private static bool HasConveyorClearance(EntityRegistry entities, EntityId obstacle,
+    private static bool LetsPass(EntityRegistry entities, EntityId mover, EntityId obstacle,
         in AxisAlignedBounds bounds, float vehicleTop) =>
+        // Soldiers walk between tank traps.
+        Fortification.KindOf(entities, obstacle) == FortificationKind.TankTrap &&
+        entities.TryGetComponent(mover, out NavigationAgent agent) && agent.MovementClass == NavigationMovementClass.Infantry ||
         // Elevated carriers only clear vehicles that fit below their physical bounds.
         // Their real supports remain ordinary ground obstacles.
         float.IsFinite(vehicleTop) && vehicleTop < bounds.Minimum.Y &&

@@ -501,7 +501,8 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
             signature.Faction == sensorFaction ||
             !entities.TryGetComponent(
                 candidate,
-                out transform))
+                out transform) ||
+            Minefield.IsHiddenFrom(entities, candidate, new PlayerId(sensorFaction.Value)))
         {
             return false;
         }

@@ -345,12 +345,12 @@ public sealed class FortificationTests
         }
 
         /// <summary>Whether the way across the line of the walls is open at this distance from the centre.</summary>
-        public bool CanCross(float offset)
+        public bool CanCross(float offset, NavigationMovementClass movement = NavigationMovementClass.Wheeled)
         {
             NavigationGrid grid = Match.Services.Navigation.World.Grid;
             Assert.True(grid.TryWorldToCell(Center + new Vector3(offset, 0, -8), out NavigationCellCoordinate near));
             Assert.True(grid.TryWorldToCell(Center + new Vector3(offset, 0, 8), out NavigationCellCoordinate far));
-            return grid.CanCross(near, far);
+            return grid.CanCross(near, far, NavigationCapabilities.For(movement));
         }
 
         public Vector3 Position(EntityId entity) => Entities.GetComponent<WorldTransform>(entity).Position;
