@@ -1,0 +1,12 @@
+{
+  "id": "texture.world.forest.views_orm",
+  "textureUsage": "orm",
+  "textureColorSpace": "linear",
+  "textureMaxDimension": 1024,
+  "type": "texture",
+  "source": "forest.views.json",
+  "textureGenerateMipmaps": true,
+  "textureFormat": "bc7Unorm",
+  "textureMaxMipLevels": 4,
+  "textureCompressionQuality": "fast"
+}

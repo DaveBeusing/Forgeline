@@ -50,12 +50,17 @@ float4 RoughenTerrainEdges(float2 p, float4 weights, uint slots)
     return weights;
 }
 
-// Large dry and lush areas on natural ground; paved and industrial ground stays even.
-void ApplyTerrainVariation(float2 p, float4 weights, uint slots, inout float3 color)
+// Share of ground on which plants grow; paved and industrial ground stays even.
+float TerrainNatural(float4 weights, uint slots)
+{
+    float4 slot = float4(slots & 255, (slots >> 8) & 255, (slots >> 16) & 255, slots >> 24);
+    return dot(weights, lerp(1.0, 0.25, step(4.5, slot)));
+}
+
+// Large dry and lush areas on natural ground.
+void ApplyTerrainVariation(float2 p, float natural, inout float3 color)
 {
 #if TERRAIN_DETAIL
-    float4 slot = float4(slots & 255, (slots >> 8) & 255, (slots >> 16) & 255, slots >> 24);
-    float natural = dot(weights, lerp(1.0, 0.25, step(4.5, slot)));
     float2 variation = TerrainNoise(p / 19 + 1.9) * .3 + TerrainNoise(p / 53 + 3.1) * .35
         + TerrainNoise(p / 151 + 9.7) * .4 + TerrainNoise(p / 463) * .4;
     color *= 1 + natural * (variation.x * float3(.21, .18, .14) + variation.y * float3(.07, 0, -.04));
@@ -63,22 +68,20 @@ void ApplyTerrainVariation(float2 p, float4 weights, uint slots, inout float3 co
 }
 
 TerrainSurface SampleTerrainSurface(Material material,
-    float3 p, float3 n, float2 scale, uint slot, float weight,
-    float3 dx, float3 dy, float3 tangent, float3 bitangent)
+    float3 p, float3 px, float3 py, float3 n, float2 scale, float3 tangent, float3 bitangent)
 {
     float2 uv = p.xz * scale;
+    // Not taken from neighboring pixels: they may have left out the materials.
+    float2 uvDx = px.xz * scale;
+    float2 uvDy = py.xz * scale;
     float slopeBlend = 0;
     bool xFace = abs(n.x) >= abs(n.z);
 #if TERRAIN_DETAIL
     // Project from the side on steep ground; retain exactly three samples per layer.
     slopeBlend = smoothstep(RockSlopeStart, RockSlopeEnd, 1 - abs(n.y));
-    float2 sideUv = (xFace ? p.zy : p.xy) * scale;
-    uv = lerp(uv, sideUv, slopeBlend);
-#endif
-    // Derive the final projected coordinates before any per-pixel branch.
-    float2 uvDx = ddx(uv);
-    float2 uvDy = ddy(uv);
-#if TERRAIN_DETAIL
+    uv = lerp(uv, (xFace ? p.zy : p.xy) * scale, slopeBlend);
+    uvDx = lerp(uvDx, (xFace ? px.zy : px.xy) * scale, slopeBlend);
+    uvDy = lerp(uvDy, (xFace ? py.zy : py.xy) * scale, slopeBlend);
     // From far away a texture's own patches are what repeats. Use its smoother mips
     // there and leave the variation to ApplyTerrainVariation.
     float tileFootprint = max(length(uvDx), length(uvDy));
@@ -114,7 +117,7 @@ struct TerrainRows
     float Wheels;
 };
 
-// Rows of a field. The vertices carry their direction with twice its angle, see TerrainFieldRows.
+// Rows of a field. The ground carries their direction with twice its angle, see TerrainFieldRows.
 TerrainRows FieldRows(float2 p, float4 ground, float footprint)
 {
     TerrainRows rows = (TerrainRows)0;
@@ -189,6 +192,11 @@ void ApplyTerrainRows(TerrainRows rows, float4 weights, uint slots, inout float3
 #endif
 }
 
+#if WET_REFLECTION
+// How much standing water the place has that was looked at last.
+static float TerrainPuddle = 0;
+#endif
+
 // Damp ground is darker and smoother. Water stands in the lowest places of the material.
 void ApplyTerrainWater(float2 p, float wet, float height, float ridge, float4 weights, uint slots, float3 up,
     inout float3 color, inout float3 normal, inout float roughness)
@@ -204,6 +212,9 @@ void ApplyTerrainWater(float2 p, float wet, float height, float ridge, float4 we
     color *= 1 - .24 * damp;
     roughness *= 1 - .22 * damp;
     float puddle = smoothstep(0, .1, wet * .95 - .42 - (height - .5) * .45 - ridge * .08 + noise.y * .3) * smoothstep(.45, .8, open);
+#if WET_REFLECTION
+    TerrainPuddle = puddle;
+#endif
     color = lerp(color, color * .5 + float3(.012, .013, .013), puddle);
     roughness = lerp(roughness, .09, puddle);
     normal = normalize(lerp(normal, up, puddle * .95));

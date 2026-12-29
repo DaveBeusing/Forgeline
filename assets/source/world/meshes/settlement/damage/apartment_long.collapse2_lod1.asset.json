@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.damage.apartment_long.collapse2_lod1",
+  "type": "mesh",
+  "source": "apartment_long.collapse2_lod1.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

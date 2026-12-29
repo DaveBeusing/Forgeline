@@ -44,6 +44,7 @@ public sealed class DirectionalShadowPerformanceTests
             using var objects = new SimpleInstanceRenderer(graphics);
             var camera = new RtsCamera(new RtsCameraSettings { InitialDistance = distance, MaximumDistance = 2000 });
             var frame = settings.Enabled ? DirectionalShadowProjection.Create(camera.CaptureState(), SceneLightingSettings.Default, settings) : default;
+            renderer.Prepare(camera, graphics.Diagnostics.Surface.Width, graphics.Diagnostics.Surface.Height);
             Action<IGraphicsCommandContext> record = context =>
             {
                 if (settings.Enabled)

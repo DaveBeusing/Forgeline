@@ -16,6 +16,7 @@ ByteAddressBuffer Items : register(t1);
 ByteAddressBuffer Looks : register(t2);
 ByteAddressBuffer Clusters : register(t3);
 ByteAddressBuffer Removed : register(t4);
+ByteAddressBuffer BuildingStages : register(t5);
 RWByteAddressBuffer Choices : register(u0);
 RWByteAddressBuffer Totals : register(u1);
 #elif STEP == BUDGET
@@ -24,6 +25,7 @@ RWByteAddressBuffer Totals : register(u0);
 ByteAddressBuffer Items : register(t1);
 ByteAddressBuffer Looks : register(t2);
 ByteAddressBuffer Totals : register(t3);
+ByteAddressBuffer BuildingStages : register(t4);
 RWByteAddressBuffer Choices : register(u0);
 RWByteAddressBuffer Counts : register(u1);
 #elif STEP == ARGUMENTS
@@ -35,6 +37,7 @@ RWByteAddressBuffer Totals : register(u2);
 ByteAddressBuffer Items : register(t1);
 ByteAddressBuffer Looks : register(t2);
 ByteAddressBuffer Choices : register(t3);
+ByteAddressBuffer BuildingStages : register(t4);
 RWByteAddressBuffer Counts : register(u0);
 RWByteAddressBuffer Rows : register(u1);
 RWByteAddressBuffer MotionRows : register(u2);
@@ -43,7 +46,7 @@ RWByteAddressBuffer MotionRows : register(u2);
 // View 0 is the main camera, 1 to 4 are shadows. The last list shows what moves in the main view once more.
 static const uint RealViews = 5, MotionList = 5, Lists = 6;
 static const uint ItemBytes = 24, LookBytes = 192, ClusterBytes = 32, RowBytes = 112, MotionRowBytes = 128;
-static const uint PlantTrait = 1, Forest = 2, LimitsBySize = 4, Crop = 8, Landmark = 1;
+static const uint PlantTrait = 1, Forest = 2, LimitsBySize = 4, Crop = 8, CardsAtTheEnd = 16, Landmark = 1;
 // A choice holds a bit for every list, then the level, whether the next one shows too, the rank and the size.
 static const uint LevelShift = 6, FadeBit = 1u << 8, RankShift = 9, SizeShift = 17;
 // The totals begin with the parts of the views and with numbers for the diagnostics.
@@ -53,6 +56,21 @@ static const uint ViewStart = 128, ViewBytes = 160;
 
 uint FrameWord(uint index) { return Frame.Load(index * 4); }
 float FrameValue(uint index) { return asfloat(Frame.Load(index * 4)); }
+
+#if STEP == CHOOSE || STEP == COUNT || STEP == WRITE
+// All passes resolve the same copied state before choosing/counting/writing main, shadow and motion rows.
+uint BuildingLook(uint number, uint encodedLook)
+{
+    if (encodedLook == 0) return 0;
+    uint packed = Items.Load(number * ItemBytes + 20);
+    // Only mapped plan buildings repurpose their unused thinning rank. Arbitrary authored scatter keeps its original rank.
+    if ((packed >> 24 & 4) == 0) return encodedLook;
+    uint first = Looks.Load((encodedLook - 1) * LookBytes + 28) >> 16;
+    uint objectIndex = (packed & 65535) - 1;
+    uint stage = BuildingStages.Load((objectIndex >> 4) * 4) >> ((objectIndex & 15) * 2) & 3;
+    return first != 0 && stage != 0 ? first + stage - 1 : encodedLook;
+}
+#endif
 
 #if STEP == CHOOSE || STEP == WRITE
 static float4 ViewDepth;
@@ -74,7 +92,7 @@ Item ReadItem(uint number)
     Item result;
     result.Position = asfloat(a.xyz);
     result.Turn = float2(int2(a.w << 16, a.w) >> 16) / 32767;
-    result.Size = (b.x & 0xFFFF) / 1000.0; result.Look = b.x >> 16;
+    result.Size = (b.x & 0xFFFF) / 1000.0; result.Look = BuildingLook(number, b.x >> 16);
     result.Rank = (b.y & 0xFFFF) / 65536.0; result.Tint = (b.y >> 16 & 0xFF) / 255.0; result.Marks = b.y >> 24;
     return result;
 }
@@ -130,22 +148,19 @@ void ReadMoment()
 uint GroupOf(uint look, uint level) { return Looks.Load(look * LookBytes + 64 + level * 32); }
 
 // The size falls from one level to the next around a limit. There both cover a part of the pixels.
-uint LevelOf(Shape shape, float size, float pixels, out float next)
+uint LevelOf(Shape shape, Item item, float pixels, out float next)
 {
     next = 0;
     float shown = pixels > 1e30 ? pixels : pixels * FrameValue(5);
-    if (shape.Traits & Forest)
+    // Every item has limits of its own, see SceneryDetail.
+    float3 limits = shape.Limits * (shape.Traits & LimitsBySize ? item.Size : 1) * (1 + .25 * (((uint)(item.Rank * 65536) * 40503 & 0xFFFF) / 32768.0 - 1));
+    for (uint level = 0; level < 3; level++)
     {
-        for (uint level = 0; level < 3; level++)
-        {
-            float upper = shape.Limits[level] * 1.1, lower = shape.Limits[level] * .9;
-            if (shown >= upper) return level;
-            if (shown > lower) { next = (upper - shown) / (upper - lower); return level; }
-        }
-        return 3;
+        float upper = limits[level] * 1.008, lower = limits[level] * .992;
+        if (shown >= upper) return level;
+        if (shown > lower) { next = (upper - shown) / (upper - lower); return level; }
     }
-    float2 limits = shape.Limits.xy * (shape.Traits & LimitsBySize ? size : 1) * .88;
-    return min(shown < limits.y ? 2 : shown < limits.x ? 1 : 0, shape.Deepest);
+    return 3;
 }
 #endif
 
@@ -225,7 +240,7 @@ void CSMain(uint3 id : SV_DispatchThreadID, uint3 group : SV_GroupID)
     if (shown == 0) return;
 
     float next;
-    uint level = LevelOf(shape, item.Size, pixels, next), ignored;
+    uint level = LevelOf(shape, item, pixels, next), ignored;
     bool fades = next > 0 && GroupOf(look, level + 1) != GroupOf(look, level);
     uint choice = shown | level << LevelShift | (fades ? FadeBit : 0) | min((uint)(place * 256), 255) << RankShift;
     if (shown & 1)
@@ -233,7 +248,7 @@ void CSMain(uint3 id : SV_DispatchThreadID, uint3 group : SV_GroupID)
         Totals.InterlockedAdd(0, fades ? 2 : 1, ignored);
         Totals.InterlockedAdd(VisibleTotal, 1, ignored);
         Totals.InterlockedAdd(LevelTotals + level * 4, 1, ignored);
-        if (shape.Sway > 0 && pixels > 18 && FrameWord(20) != 0)
+        if (shape.Sway > 0 && pixels > 18 && FrameWord(20) != 0 && !(shape.Traits & CardsAtTheEnd && level == 3))
         {
             Totals.InterlockedAdd(MovingTotal, 1, ignored);
             if (FrameWord(21) != 0) choice |= 1u << MotionList;
@@ -290,14 +305,14 @@ void CSMain(uint3 id : SV_DispatchThreadID, uint3 group : SV_GroupID)
     if (choice != before) Choices.Store(id.x * 4, choice);
     if (choice == 0) return;
 
-    uint look = (Items.Load(id.x * ItemBytes + 16) >> 16) - 1, level = choice >> LevelShift & 3, groups = FrameWord(1), ignored;
+    uint look = BuildingLook(id.x, Items.Load(id.x * ItemBytes + 16) >> 16) - 1, level = choice >> LevelShift & 3, groups = FrameWord(1), ignored;
     uint near = GroupOf(look, level), shaded = GroupOf(look, max(level, Looks.Load(look * LookBytes + 52)));
     for (uint list = 0; list < Lists; list++)
     {
         if (!(choice >> list & 1)) continue;
         bool shadowList = list > 0 && list < RealViews;
         Counts.InterlockedAdd((list * groups + (shadowList ? shaded : near)) * 4, 1, ignored);
-        if (!shadowList && choice & FadeBit) Counts.InterlockedAdd((list * groups + GroupOf(look, level + 1)) * 4, 1, ignored);
+        if (!shadowList && choice & FadeBit && !(list == MotionList && level == 2)) Counts.InterlockedAdd((list * groups + GroupOf(look, level + 1)) * 4, 1, ignored);
     }
 }
 #endif
@@ -403,8 +418,8 @@ void CSMain(uint3 id : SV_DispatchThreadID, uint3 group : SV_GroupID)
     float pixels = PixelsOf(item, shape.Radius * item.Size), place, next;
     float scale = ScaleOf(item, shape.Traits & PlantTrait, pixels, place);
     float height = shape.Traits & Crop ? CropHeight(distance(item.Position, asfloat(Frame.Load3(64)))) : 1;
-    uint level = LevelOf(shape, item.Size, pixels, next);
-    float stays = choice & FadeBit ? 1 - next : 1;
+    uint level = LevelOf(shape, item, pixels, next);
+    float stays = choice & FadeBit ? 1 - next : 1, opacity = choice & FadeBit ? 2 + stays : 1;
     Placement whole = PlaceItem(item, shape, scale, height, asfloat(Frame.Load2(48))), before = whole;
     if (choice >> MotionList & 1) before = PlaceItem(item, shape, scale, height, asfloat(Frame.Load2(56)));
     float3 color = shape.Color * item.Tint;
@@ -412,8 +427,9 @@ void CSMain(uint3 id : SV_DispatchThreadID, uint3 group : SV_GroupID)
     {
         if (!(choice >> list & 1)) continue;
         bool shadowList = list > 0 && list < RealViews;
-        WriteLevel(look, shadowList ? max(level, shape.ShadowLevel) : level, list, whole, before, color, shadowList ? 1 : stays);
-        if (!shadowList && choice & FadeBit) WriteLevel(look, level + 1, list, whole, before, color, -stays);
+        WriteLevel(look, shadowList ? max(level, shape.ShadowLevel) : level, list, whole, before, color, shadowList ? 1 : opacity);
+        // What is still a mesh moves with the wind, the card that comes after it does not.
+        if (!shadowList && choice & FadeBit && !(list == MotionList && level == 2)) WriteLevel(look, level + 1, list, whole, before, color, -stays);
     }
 }
 #endif

@@ -34,10 +34,11 @@ public sealed partial class SimpleInstanceRenderer
         if (_decorationPass) DecorationUploadMilliseconds = 0;
         bool highlighting = HighlightsRecorded(shadow);
         int view = ResolveView(DescribeSelection(camera, world, context.Width, context.Height, alpha, presentationSeconds, particles), shadowView?.ViewProjection);
-        if (_cardSelects && !CardUsable(context))
+        if (_cardSelects && !CardUsable(context) || _fadeClock != 0 && BlendsLevels != true && !context.MayUseEarlierFrames)
         {
-            // A capture has begun after the preparation. It needs everything from the processor.
-            _cardRefused = true;
+            // A capture has begun after the preparation. It needs everything from the processor, without the past.
+            _cardRefused |= _cardSelects && !CardUsable(context);
+            _fadeClock = 0;
             try { SelectAgain(); }
             finally { _cardRefused = false; }
         }
@@ -140,7 +141,7 @@ public sealed partial class SimpleInstanceRenderer
                     BindCardRows(context);
                     foreach (int number in _cardOrder)
                     {
-                        BindPipeline(PipelineOf(stage, shadow, _cardGroups[number].Key.UsesRuntimeMaterial),
+                        BindPipeline(PipelineOf(stage, shadow, _cardGroups[number].Key.UsesRuntimeMaterial ? SurfaceKind.Textured : SurfaceKind.Plain),
                             shadow ? constants[..16] : copied ? highlightConstants : constants);
                         DrawCardGroup(context, view, stage, number, late: list == 1, still: part == ShadowPart.Still);
                     }
@@ -155,9 +156,9 @@ public sealed partial class SimpleInstanceRenderer
                 _batches[batchIndex];
             if (batch.Count == 0 || batch.Kind != stage) continue;
 
-            BindPipeline(PipelineOf(stage, shadow, batch.UsesRuntimeMaterial, batch.UsesRuntimeMaterial && batch.RuntimeMaterial.Foliage, batch.IsPosed), shadow ? constants[..16] :
+            BindPipeline(PipelineOf(stage, shadow, batch.UsesRuntimeMaterial ? batch.RuntimeMaterial.Kind : SurfaceKind.Plain, batch.IsPosed), shadow ? constants[..16] :
                 stage is InstanceBatchKind.Silhouette or InstanceBatchKind.Outline ? highlightConstants : constants);
-            if (shadow && batch.UsesRuntimeMaterial && batch.RuntimeMaterial.Foliage &&
+            if (shadow && batch.UsesRuntimeMaterial && batch.RuntimeMaterial.CutsShadows &&
                 (!foliageMaterialBound || boundFoliageMaterial != batch.RuntimeMaterial.MaterialId))
             {
                 context.SetPixelTexture(0, batch.RuntimeMaterial.BaseColorTexture);
@@ -238,15 +239,17 @@ public sealed partial class SimpleInstanceRenderer
         }
     }
 
-    private IGraphicsPipeline PipelineOf(InstanceBatchKind stage, bool shadow, bool textured, bool foliage = false, bool posed = false) => stage switch
+    private IGraphicsPipeline PipelineOf(InstanceBatchKind stage, bool shadow, SurfaceKind kind, bool posed = false) => stage switch
     {
         _ when posed => PosedPipelineOf(stage, shadow),
         InstanceBatchKind.Silhouette => _silhouettePipeline!,
         InstanceBatchKind.Outline => _outlinePipeline!,
         InstanceBatchKind.Decal => _decalPipeline!,
-        _ when foliage => (shadow ? _foliageShadowPipeline : _foliagePipeline) ?? throw new InvalidOperationException("The foliage pipeline is unavailable."),
+        _ when kind is SurfaceKind.Card or SurfaceKind.FoliageCard => (shadow ? _cardShadowPipeline : kind == SurfaceKind.Card ? _cardPipeline : _foliageCardPipeline) ??
+            throw new InvalidOperationException("The pipeline of the view cards is unavailable."),
+        _ when kind == SurfaceKind.Foliage => (shadow ? _foliageShadowPipeline : _foliagePipeline) ?? throw new InvalidOperationException("The foliage pipeline is unavailable."),
         _ when shadow => _shadowPipeline ?? throw new NotSupportedException("Object shadows were not configured at construction."),
-        _ when textured => _texturedPipeline ?? throw new InvalidOperationException("The textured instance pipeline is unavailable."),
+        _ when kind == SurfaceKind.Textured => _texturedPipeline ?? throw new InvalidOperationException("The textured instance pipeline is unavailable."),
         _ => _pipeline
     };
 

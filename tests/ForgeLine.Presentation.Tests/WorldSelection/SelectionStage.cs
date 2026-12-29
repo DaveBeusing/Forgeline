@@ -48,7 +48,7 @@ internal sealed class SelectionStage : IDisposable
     }
 
     internal SimpleInstanceRenderer CreateRenderer(RuntimeAssetCatalog? assets = null) =>
-        new(Graphics, assets, unitHighlights: true) { SelectsOnCard = true, WritesFromTables = true };
+        new(Graphics, assets, unitHighlights: true) { SelectsOnCard = true, WritesFromTables = true, BlendsLevels = false };
 
     internal SimpleInstanceRenderer CreateReference(RuntimeAssetCatalog? assets = null) => new(_reference, assets, unitHighlights: true) { SelectsOnCard = false };
 
@@ -207,7 +207,9 @@ internal sealed class SelectionStage : IDisposable
         public void SetViewport(float x, float y, float width, float height) { }
         public void SetScissor(int left, int top, int right, int bottom) { }
         public void SetPipeline(IGraphicsPipeline pipeline) { }
-        public void SetPixelTexture(int slot, IGraphicsTexture texture) { }
+        // Refuses pictures that are gone already.
+        public void SetPixelTexture(int slot, IGraphicsTexture texture) => ObjectDisposedException.ThrowIf(
+            (bool)texture.GetType().GetProperty("IsDisposed", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic)!.GetValue(texture)!, texture);
         public void SetIndexBuffer(IGraphicsBuffer buffer, GraphicsIndexFormat format, int offsetInBytes = 0) { }
         public void SetVertexShaderBuffer(IGraphicsBuffer buffer, int offsetInBytes = 0) { }
         public void SetVertexConstants(ReadOnlySpan<float> values) { }

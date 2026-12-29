@@ -401,6 +401,9 @@ public sealed class ProductionAssetMaterialCompletenessTests
                     AssetId.Parse(
                         lod.AssetId));
 
+            // A card shows pictures of the object and has the material of its sheet.
+            if (lodRecord.SourcePath.EndsWith(".views.json", StringComparison.Ordinal) && lodRecord.MaterialReferences.Count == 1) continue;
+
             if (!record.MaterialReferences.SequenceEqual(
                     lodRecord.MaterialReferences,
                     StringComparer.Ordinal))

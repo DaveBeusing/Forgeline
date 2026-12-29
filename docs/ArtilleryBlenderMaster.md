@@ -19,7 +19,7 @@
 
 ## Current state
 
-The artillery now has 10,148 triangles on its chassis and 1,964 on its weapon, with running tracks, a recoil spade, a hatch and two antennas. The masters and exports in `assets/staged/artillery` belong to this state, and 957 pose matrices match the runtime. The numbers and records below describe the first master. [Vehicle motion](VehicleMotion.md) explains the moving parts.
+The artillery now has 10,148 triangles on its chassis and 1,964 on its weapon, with running tracks, a recoil spade, a hatch and two antennas. The masters and exports in `assets/staged/artillery` still show the first master, and so do the numbers and records below. They have to be qualified again with `build/artillery/Qualify-Master.ps1` and `retained.py --refresh`; until then `retained.py` reports a changed canonical source. [Vehicle motion](VehicleMotion.md) explains the moving parts.
 
 ## Current-source audit
 

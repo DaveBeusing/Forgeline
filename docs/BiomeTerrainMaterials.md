@@ -62,7 +62,7 @@ to 255. Authored profiles use the unchanged reduction path.
 
 | Contract | Version 1 |
 |---|---:|
-| Complete rectangular world | At most 256 chunks, each 256 m |
+| Complete rectangular world | At most 1,024 chunks, each 256 m |
 | Coordinate magnitude | At most 1,000,000 m |
 | Infrastructure inputs | At most 4,096 regions |
 | Candidate regions per chunk | At most 64 |

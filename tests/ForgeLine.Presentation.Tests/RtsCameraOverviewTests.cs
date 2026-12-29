@@ -213,6 +213,11 @@ public sealed class RtsCameraOverviewTests
         cache.Prepare(snapshot, default, At(1200), new(1600, 900, 1), settings with { MaximumResidentInstances = 65536 });
         Assert.Equal(cache.Diagnostics.CandidateInstances, cache.Diagnostics.ResidentInstances);
 
+        // The thinnest level can still be too much. Then the chunks around the camera stay.
+        cache.Prepare(snapshot, default, At(2000), new(1600, 900, 1), settings with { MaximumResidentInstances = 200 });
+        Assert.InRange(cache.Diagnostics.ResidentInstances, 1, 200);
+        Assert.InRange(cache.Diagnostics.RequiredChunks, 1, snapshot.ChunkCount - 1);
+
         // A reference view keeps the strict budget.
         Assert.Throws<InvalidOperationException>(() => cache.Prepare(snapshot, default,
             ChunkDecorationFixture.Camera(new(640, 0, 640), 3000), new(1600, 900, 1), settings));

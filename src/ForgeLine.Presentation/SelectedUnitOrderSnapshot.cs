@@ -272,6 +272,14 @@ internal static class SelectedUnitOrderSnapshotFactory
              groupState.Status is MovementGroupStatus.AwaitingRoute or MovementGroupStatus.Moving))
             return View(SelectedUnitOrderKind.Move, "MOVE — FORMATION", groupOrder.Destination, true);
 
+        if (entities.TryGetComponent(id, out MovementGroupMember waiting) &&
+            entities.IsAlive(waiting.Group) &&
+            entities.TryGetComponent(waiting.Group, out MovementGroupOrder blockedOrder) &&
+            blockedOrder.Issuer == extraction.Player &&
+            entities.TryGetComponent(waiting.Group, out MovementGroupState blocked) &&
+            blocked.Status == MovementGroupStatus.Failed)
+            return View(SelectedUnitOrderKind.Move, "MOVE — ROUTE BLOCKED", blockedOrder.Destination, true);
+
         MovementOrder movement;
         if (entities.TryGetComponent(id, out NavigationPendingPath pending))
             movement = pending.OriginalOrder;

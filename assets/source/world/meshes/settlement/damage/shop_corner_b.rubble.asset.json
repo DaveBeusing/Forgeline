@@ -1,0 +1,20 @@
+{
+  "id": "mesh.world.settlement.damage.shop_corner_b.rubble",
+  "type": "mesh",
+  "source": "shop_corner_b.rubble.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.damage.shop_corner_b.rubble_lod1",
+      "maxDistance": 260
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.settlement.damage.shop_corner_b.rubble_lod2",
+      "maxDistance": 780
+    }
+  ]
+}
