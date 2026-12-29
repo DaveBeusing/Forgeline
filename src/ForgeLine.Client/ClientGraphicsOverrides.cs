@@ -25,7 +25,9 @@ internal static class ClientGraphicsOverrides
             GroundCover = EnumValue<GroundCoverDensity>("FORGELINE_GROUND_COVER") ?? saved.GroundCover,
             UnitBrightening = BooleanValue("FORGELINE_UNIT_BRIGHTENING") ?? saved.UnitBrightening,
             SoldierMotion = BooleanValue("FORGELINE_SOLDIER_MOTION") ?? saved.SoldierMotion,
-            FallenSoldiers = BooleanValue("FORGELINE_FALLEN_SOLDIERS") ?? saved.FallenSoldiers
+            FallenSoldiers = BooleanValue("FORGELINE_FALLEN_SOLDIERS") ?? saved.FallenSoldiers,
+            Glow = FloatValue("FORGELINE_GLOW") ?? saved.Glow,
+            Sharpness = FloatValue("FORGELINE_SHARPNESS") ?? saved.Sharpness
         };
         string? scale = read("FORGELINE_RENDER_SCALE");
         if (!string.IsNullOrEmpty(scale))

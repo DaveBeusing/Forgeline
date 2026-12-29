@@ -277,7 +277,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
                 Temporal = TemporalDiagnostics,
                 PostProcessing = new(true, _sceneOutput.Enabled ? _postProcessing.Antialiasing : AntialiasingMode.Disabled,
                     _sceneOutput.ResolutionScale, _sceneTarget is null ? 0 : 1, _sceneTarget is null ? 0 : checked((long)WorldWidth * WorldHeight * 8),
-                    0, TemporalAntialiasing ? 2 : 0, _sceneOutput.Enabled ? (_postProcessing.EdgeBlend > 0 ? 5 : 1) * (ScaledScene ? 4 : 1) : 0, _gpuTimingFence, _compositeGpuMilliseconds),
+                    0, TemporalAntialiasing ? 2 : 0, _sceneOutput.Enabled ? (_postProcessing.EdgeBlend > 0 ? 5 : 1) * (ScaledScene ? 4 : 1) : 0, _gpuTimingFence, _compositeGpuMilliseconds) { FinishBytes = FinishBytes },
                 Particles = new(_particleDepth, _particleGpuFence, _particleGpu, _particleDepth ? 1 : 0),
                 Frame = new GraphicsFrameDiagnostics(
                     new GraphicsFramePlan(_surfaceLifecycle.Width, _surfaceLifecycle.Height, _configuration.BufferCount, _sceneOutput.Enabled, _directionalShadows.Resolution, _atmosphere.Enabled || _particleDepth, _sceneOutput.ResolutionScale,
@@ -916,6 +916,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         ReleaseParticleQueries();
         _reflectionCopy?.Dispose();
         _smokeLayer?.Dispose();
+        ReleaseFinishSteps();
         if (_renderTargets is not null)
         {
             ReleaseRenderTargets();
@@ -1235,7 +1236,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         _sceneOutput.Enabled && _passState.Current == GraphicsFramePass.World
         ? GraphicsFrameTargetFormat.Rgba16Float : GraphicsFrameTargetFormat.Rgba8Unorm;
 
-    internal bool BeginPass(GraphicsFramePass pass)
+    internal bool BeginPass(GraphicsFramePass pass, D3D12GraphicsCommandContext context)
     {
         ValidateRecording();
         if (_shadowRecording || _particleRecording) throw new InvalidOperationException("End shadow/particle submission before entering world or overlay passes.");
@@ -1244,7 +1245,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         long now = System.Diagnostics.Stopwatch.GetTimestamp();
         _recordedWorldCpuMilliseconds = System.Diagnostics.Stopwatch.GetElapsedTime(_passStartedAt, now).TotalMilliseconds;
         WritePassBoundary();
-        ComposeScene();
+        ComposeScene(context);
         EnterFramePass(GameFramePass.Overlay);
         _commandList.OMSetRenderTargets(PictureRtv, OverlayDsv);
         WriteOverlayBoundary();
@@ -1384,11 +1385,13 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         CreateTemporalViews();
         CreateReflectionView();
         CreateSmokeView();
+        CreateFinishResources();
         CreateShadowViews();
     }
 
     private void ReleaseRenderTargets()
     {
+        ReleaseFinishResources();
         ReleaseSceneViews();
         ReleaseOcclusionViews();
         ReleaseTemporalViews();

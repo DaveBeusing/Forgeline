@@ -22,11 +22,24 @@ public sealed class GraphicsQualityPolicyTests
         Assert.Equal(wind, profile.VegetationMotion);
         Assert.Equal(quality != RenderQuality.Low, profile.SoldierMotion);
         Assert.Equal(quality != RenderQuality.Low, profile.FallenSoldiers);
+        Assert.Equal((quality != RenderQuality.Low, quality == RenderQuality.Low ? 0 : .5f), (profile.PostProcessing.InSteps, profile.PostProcessing.Glow));
         Assert.Equal(occlusion, profile.AmbientOcclusion.Quality);
         Assert.Equal(quality >= RenderQuality.High, profile.Reflections);
         Assert.Equal(settings, profile.RequestedSettings);
         Assert.Equal((ParticleQuality)((int)quality + 1), profile.Particles.Quality);
         Assert.InRange(profile.Particles.Capacity, 16_384, 262_144);
+    }
+
+    [Fact]
+    public void GlowAndSharpnessWorkInEveryPresetButNotWithoutAGraphicsCard()
+    {
+        var low = new RenderQualitySettings { Quality = RenderQuality.Low };
+        Assert.True((low with { Glow = .75f }).Resolve(true, false, 1920, 1080, 3).PostProcessing is { InSteps: true, Glow: .75f, Sharpness: 0 });
+        Assert.True((low with { Sharpness = .25f }).Resolve(true, false, 1920, 1080, 3).PostProcessing is { InSteps: true, Glow: 0, Sharpness: .25f });
+        Assert.False((low with { Glow = 0 }).Resolve(true, false, 1920, 1080, 3).PostProcessing.InSteps);
+        Assert.False(new RenderQualitySettings { Glow = 1 }.Resolve(true, true, 1920, 1080, 3).PostProcessing.InSteps);
+        Assert.Throws<ArgumentOutOfRangeException>(() => (low with { Glow = 1.5f }).Validate());
+        Assert.Throws<ArgumentOutOfRangeException>(() => (low with { Sharpness = float.NaN }).Validate());
     }
 
     [Fact]

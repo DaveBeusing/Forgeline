@@ -21,7 +21,8 @@ public enum FrontendSettingsField : byte
     WorldSoundEnabled = 21, MasterSoundVolume = 22, WorldSoundVolume = 23, AlertSoundVolume = 24, AmbienceSoundVolume = 25, TooltipDelay = 26, TooltipTextSize = 27,
     DisplayPreset = 28, HighContrast = 29, TeamPalette = 30, ResetAccessibility = 31, NotificationMode = 32, InformationalAlerts = 33,
     ZoomToPointer = 34, CameraSmoothing = 35, NormalSpeedOnAlert = 36, UnitHighlights = 37,
-    VerticalSync = 38, FrameLimit = 39, LowDelay = 40, AmbientOcclusion = 41, UnitBrightening = 42, GroundCover = 43, SoldierMotion = 44, FallenSoldiers = 45
+    VerticalSync = 38, FrameLimit = 39, LowDelay = 40, AmbientOcclusion = 41, UnitBrightening = 42, GroundCover = 43, SoldierMotion = 44, FallenSoldiers = 45,
+    Glow = 46, Sharpness = 47
 }
 
 public enum FrontendSettingsSection : byte { General, Graphics, Audio, Bindings }
@@ -36,7 +37,7 @@ public sealed class SettingsInteractionModel
          FrontendSettingsField.TooltipDelay, FrontendSettingsField.TooltipTextSize,
          FrontendSettingsField.DisplayPreset, FrontendSettingsField.HighContrast, FrontendSettingsField.TeamPalette, FrontendSettingsField.UnitHighlights, FrontendSettingsField.ResetAccessibility,
          FrontendSettingsField.NormalSpeedOnAlert, FrontendSettingsField.NotificationMode, FrontendSettingsField.InformationalAlerts],
-        [FrontendSettingsField.RenderQuality, FrontendSettingsField.VerticalSync, FrontendSettingsField.FrameLimit, FrontendSettingsField.LowDelay, FrontendSettingsField.ResolutionScale, FrontendSettingsField.Antialiasing,
+        [FrontendSettingsField.RenderQuality, FrontendSettingsField.VerticalSync, FrontendSettingsField.FrameLimit, FrontendSettingsField.LowDelay, FrontendSettingsField.ResolutionScale, FrontendSettingsField.Antialiasing, FrontendSettingsField.Sharpness, FrontendSettingsField.Glow,
          FrontendSettingsField.Shadows, FrontendSettingsField.AmbientOcclusion, FrontendSettingsField.Textures, FrontendSettingsField.ObjectDetail,
          FrontendSettingsField.SurfaceDetail, FrontendSettingsField.VegetationMotion, FrontendSettingsField.Atmosphere, FrontendSettingsField.Particles, FrontendSettingsField.UnitBrightening,
          FrontendSettingsField.GroundCover, FrontendSettingsField.SoldierMotion, FrontendSettingsField.FallenSoldiers],
@@ -233,6 +234,10 @@ public sealed class SettingsInteractionModel
                 model.SetGraphicsSettings(graphics with { VegetationMotion = Cycle(graphics.VegetationMotion, direction) }); break;
             case FrontendSettingsField.GroundCover:
                 model.SetGraphicsSettings(graphics with { GroundCover = Cycle(graphics.GroundCover, direction) }); break;
+            case FrontendSettingsField.Glow:
+                model.SetGraphicsSettings(graphics with { Glow = Share(graphics.Glow, direction) }); break;
+            case FrontendSettingsField.Sharpness:
+                model.SetGraphicsSettings(graphics with { Sharpness = Share(graphics.Sharpness, direction) }); break;
             case FrontendSettingsField.SoldierMotion:
                 model.SetGraphicsSettings(graphics with { SoldierMotion = Cycle(graphics.SoldierMotion, direction) }); break;
             case FrontendSettingsField.FallenSoldiers:
@@ -296,6 +301,11 @@ public sealed class SettingsInteractionModel
         int index = current.HasValue ? Array.IndexOf(values, current.Value) + 1 : 0;
         index = (index + Math.Sign(direction) + values.Length + 1) % (values.Length + 1);
         return index == 0 ? null : values[index - 1];
+    }
+    private static float? Share(float? current, int direction)
+    {
+        float?[] values = [null, 0, .25f, .5f, .75f, 1];
+        return values[(Math.Max(0, Array.IndexOf(values, current)) + Math.Sign(direction) + values.Length) % values.Length];
     }
     private static bool? Cycle(bool? current, int direction)
     {
