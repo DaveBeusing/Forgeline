@@ -41,7 +41,7 @@ public sealed partial class BattlefieldIntelligenceSystem
             if (target.Signature.Faction == sensor.Faction || !target.Signature.VisualDetectable ||
                 VehicleDockPose.HorizontalDistanceSquared(position, target.Position) > sensor.RangeMeters * sensor.RangeMeters) continue;
             CountCandidate();
-            if (!VisualClear(position, target.Position, ref budget, inAir: true)) continue;
+            if (!VisualClear(context, sensor.Faction, sensorEntity, target.Entity, position, target.Position, ref budget)) continue;
             Observe(context, sensor.Faction, target, IntelligenceState.Identified);
         }
     }

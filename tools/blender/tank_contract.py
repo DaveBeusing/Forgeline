@@ -3,7 +3,7 @@ import copy,json,math
 from asset_contract import compare_geometry,require
 
 ROOT='unit.directorate.main_battle_tank'
-LIMITS={'':5528,'.turret':1736,'.lod1':892,'.lod2':244,'.damaged':88,'.critical':180,'.wreck':300}
+LIMITS={'':9248,'.turret':2004,'.lod1':948,'.lod2':244,'.damaged':88,'.critical':180,'.wreck':300}
 
 def metadata(catalog,ids):
     return {aid:{k:v for k,v in catalog.definitions[aid][1].items() if k!='source'} for aid in ids}
@@ -20,7 +20,9 @@ def compare(aid,before,after,definition):
         require(len(positions)==len(original),'Tank vertex count changed')
         for a,b in zip(original,positions):
             require(all(math.isfinite(x) for x in b),'Non-finite tank vertex')
-            require(-.49001<=b[0]<=.49001 and -.50001<=b[1]<=.29001 and -.43001<=b[2]<=.64001,'Tank silhouette bounds exceeded')
+            # Antennas reach above the turret.
+            top=.80001 if aid==ROOT+'.turret' else .29001
+            require(-.49001<=b[0]<=.49001 and -.50001<=b[1]<=top and -.43001<=b[2]<=.64001,'Tank silhouette bounds exceeded')
             maximum=max(maximum,max(abs(x-y) for x,y in zip(a,b)))
         old['attributes']['POSITION']=positions
         for part in definition.get('mechanicalParts',[]):

@@ -20,14 +20,14 @@
   "mechanicalParts": [
     {
       "firstIndex": 0,
-      "indexCount": 5958,
+      "indexCount": 12636,
       "motion": "static",
       "name": "body",
       "parent": -1
     },
     {
-      "firstIndex": 5958,
-      "indexCount": 840,
+      "firstIndex": 12636,
+      "indexCount": 2040,
       "motion": "wheel",
       "name": "wheel_n1_n2_4",
       "parent": 0,
@@ -36,8 +36,8 @@
       "travel": 0
     },
     {
-      "firstIndex": 6798,
-      "indexCount": 840,
+      "firstIndex": 14676,
+      "indexCount": 2040,
       "motion": "wheel",
       "name": "wheel_1_n2_4",
       "parent": 0,
@@ -46,8 +46,8 @@
       "travel": 0
     },
     {
-      "firstIndex": 7638,
-      "indexCount": 840,
+      "firstIndex": 16716,
+      "indexCount": 2040,
       "motion": "wheel",
       "name": "wheel_n1_n1_25",
       "parent": 0,
@@ -56,8 +56,8 @@
       "travel": 0
     },
     {
-      "firstIndex": 8478,
-      "indexCount": 840,
+      "firstIndex": 18756,
+      "indexCount": 2040,
       "motion": "wheel",
       "name": "wheel_1_n1_25",
       "parent": 0,
@@ -66,8 +66,8 @@
       "travel": 0
     },
     {
-      "firstIndex": 9318,
-      "indexCount": 840,
+      "firstIndex": 20796,
+      "indexCount": 2040,
       "motion": "wheel",
       "name": "wheel_n1_1_35",
       "parent": 0,
@@ -76,8 +76,8 @@
       "travel": 0
     },
     {
-      "firstIndex": 10158,
-      "indexCount": 840,
+      "firstIndex": 22836,
+      "indexCount": 2040,
       "motion": "wheel",
       "name": "wheel_1_1_35",
       "parent": 0,
@@ -86,8 +86,8 @@
       "travel": 0
     },
     {
-      "firstIndex": 10998,
-      "indexCount": 840,
+      "firstIndex": 24876,
+      "indexCount": 2040,
       "motion": "wheel",
       "name": "wheel_n1_2_38",
       "parent": 0,
@@ -96,13 +96,33 @@
       "travel": 0
     },
     {
-      "firstIndex": 11838,
-      "indexCount": 840,
+      "firstIndex": 26916,
+      "indexCount": 2040,
       "motion": "wheel",
       "name": "wheel_1_2_38",
       "parent": 0,
       "rate": 2.3255813953488373,
       "socket": "motion_wheel_1_2_38",
+      "travel": 0
+    },
+    {
+      "firstIndex": 28956,
+      "indexCount": 312,
+      "motion": "hatch",
+      "name": "commander_hatch",
+      "parent": 0,
+      "rate": 1,
+      "socket": "motion_commander_hatch",
+      "travel": -1.9
+    },
+    {
+      "firstIndex": 29268,
+      "indexCount": 180,
+      "motion": "antenna",
+      "name": "antenna_0",
+      "parent": 0,
+      "rate": 1,
+      "socket": "motion_antenna_0",
       "travel": 0
     }
   ],
@@ -166,6 +186,18 @@
       "x": 0.38823529411764707,
       "y": -0.26800000000000007,
       "z": 0.35
+    },
+    {
+      "name": "motion_commander_hatch",
+      "x": -0.12352941176470589,
+      "y": 0.46399999999999986,
+      "z": 0.22205882352941178
+    },
+    {
+      "name": "motion_antenna_0",
+      "x": 0.28823529411764703,
+      "y": 0.45999999999999996,
+      "z": 0.15882352941176472
     }
   ],
   "source": "../sources/combat_support/supply_truck/blender/lod0.glb",

@@ -57,13 +57,15 @@ public sealed class SightPreview
     /// <summary>The lowest unit in the game. Ground that is clear for it is clear for every taller one.</summary>
     public const float TargetHeightMeters = .9f;
     private const float RestartDistanceMeters = 2;
-    private static readonly EntityId Shooter = new(1, 1), Target = new(2, 1);
     private readonly ITerrainQuery _terrain;
     private readonly VisualOcclusionPolicy _sight;
     private readonly SmokeScreenSet _smoke = new();
     private readonly List<Vector4> _clouds = [];
     private ulong _smokeTick;
-    private bool _smokeChanged;
+    private bool _surroundingsChanged;
+    private readonly SolidObstacleSet _solid = new();
+    private readonly List<SolidBox> _buildings = [];
+    private ulong _solidTick;
     private readonly TerrainLineOfFirePolicy _fire;
     private Job? _job;
     private SelectedSightSnapshot? _profile;
@@ -71,8 +73,8 @@ public sealed class SightPreview
     public SightPreview(ITerrainQuery terrain, TacticalAreaSet areas)
     {
         _terrain = terrain ?? throw new ArgumentNullException(nameof(terrain));
-        _sight = new(terrain, areas, _smoke);
-        _fire = new(terrain);
+        _sight = new(terrain, areas, _smoke, _solid);
+        _fire = new(terrain, solid: _solid);
     }
 
     public SightPreviewSurface? Surface { get; private set; }
@@ -95,11 +97,35 @@ public sealed class SightPreview
         }
         if (count < _clouds.Count) { _clouds.RemoveRange(count, _clouds.Count - count); changed = true; }
         if (!changed) return;
-        _smokeChanged = true;
+        _surroundingsChanged = true;
         _job = null;
         _smoke.Clear();
         foreach (Vector4 cloud in _clouds) _smoke.TryAdd(new(cloud.X, cloud.Y, cloud.Z), cloud.W);
     }
+
+    /// <summary>Takes the houses, rocks and finished buildings that the player sees.</summary>
+    public void SetObstacles(PresentationSnapshot? snapshot)
+    {
+        if (snapshot is null || snapshot.Tick.Value == _solidTick) return;
+        _solidTick = snapshot.Tick.Value;
+        _buildings.Clear();
+        bool changed = !ReferenceEquals(_mapObstacles, snapshot.MapObstacles);
+        if (changed) _solid.SetFixed(_mapObstacles = snapshot.MapObstacles);
+        // Without houses on the map only terrain stops sight and shots.
+        if (_mapObstacles.Count > 0)
+            foreach (ref readonly InstanceCore instance in snapshot.Instances.Cores)
+            {
+                BuildingFeaturePresentationMetadata building = instance.BuildingFeature;
+                if (building is { IsSpecified: true, IsCollapsing: false, State: >= BuildingPresentationState.Operational and < BuildingPresentationState.Destroyed } &&
+                    building.Building != BuildingIds.Trench)
+                    _buildings.Add(SolidObstacles.OfBuilding(instance.Transform.Position, instance.Transform.Rotation, instance.Transform.Scale));
+            }
+        if (!_solid.SetBuilt(_buildings) && !changed) return;
+        _surroundingsChanged = true;
+        _job = null;
+    }
+
+    private IReadOnlyList<SolidBox> _mapObstacles = [];
 
     /// <summary>Continues the preview. Returns whether the picture changed.</summary>
     public bool Update(bool held, SelectedSightSnapshot? unit, Vector3? groundTarget)
@@ -113,16 +139,16 @@ public sealed class SightPreview
         Vector3 source = groundTarget is { } ground ? ground + Vector3.UnitY * unit.HeightAboveGround : unit.Position;
         float reach = MathF.Max(unit.VisualRangeMeters, unit.WeaponRangeMeters);
         bool changed = _profile is null || _profile.Entity != unit.Entity || _profile.Session != unit.Session ||
-            _profile.VisualRangeMeters != unit.VisualRangeMeters || _profile.WeaponRangeMeters != unit.WeaponRangeMeters;
+            _profile.VisualRangeMeters != unit.VisualRangeMeters || _profile.WeaponRangeMeters != unit.WeaponRangeMeters || _profile.LoweredMeters != unit.LoweredMeters;
         if (changed) { _job = null; Surface = null; }
         changed |= Center != source;
         _profile = unit;
         Center = source;
         if (reach <= 0) return changed;
-        if (_job is null && (Surface is null || _smokeChanged || Vector3.DistanceSquared(Surface.Source, source) > RestartDistanceMeters * RestartDistanceMeters))
+        if (_job is null && (Surface is null || _surroundingsChanged || Vector3.DistanceSquared(Surface.Source, source) > RestartDistanceMeters * RestartDistanceMeters))
         {
-            _job = new(source, unit.VisualRangeMeters, unit.WeaponRangeMeters, reach);
-            _smokeChanged = false;
+            _job = new(source, unit.VisualRangeMeters, unit.WeaponRangeMeters, reach, unit.LoweredMeters);
+            _surroundingsChanged = false;
         }
         if (_job is null) return changed;
         Continue(_job);
@@ -136,14 +162,14 @@ public sealed class SightPreview
     public Vector3 Center { get; private set; }
 
     /// <summary>Asks the simulation's rules about one ground position.</summary>
-    public SightPreviewCell Evaluate(Vector3 source, Vector3 ground, float visualRange, float weaponRange)
+    public SightPreviewCell Evaluate(Vector3 source, Vector3 ground, float visualRange, float weaponRange, float lowered = 0)
     {
         Vector3 target = ground + Vector3.UnitY * TargetHeightMeters, delta = target - source;
         bool inSight = delta.X * delta.X + delta.Z * delta.Z <= visualRange * visualRange;
         bool inFire = delta.LengthSquared() <= weaponRange * weaponRange;
         if (!inSight && !inFire) return SightPreviewCell.OutOfRange;
-        bool sight = inSight && _sight.Evaluate(source, target) == VisualTraceResult.Clear;
-        bool fire = inFire && _fire.HasLineOfFire(Shooter, Target, source, target);
+        bool sight = inSight && _sight.Evaluate(source, target, lowered) == VisualTraceResult.Clear;
+        bool fire = inFire && _fire.HasLineOfFire(source, target, lowered);
         return sight ? fire ? SightPreviewCell.SightAndFire : SightPreviewCell.SightOnly
             : fire ? SightPreviewCell.FireOnly : SightPreviewCell.Blocked;
     }
@@ -203,7 +229,7 @@ public sealed class SightPreview
             int corner = ray * (SightPreviewSurface.Rings + 1);
             if (ring == 0) job.Heights[corner] = Ground(job, ray, 0).Y;
             job.Heights[corner + ring + 1] = Ground(job, ray, ring + 1).Y;
-            job.Cells[job.Next] = Evaluate(job.Source, Ground(job, ray + .5f, ring + .5f), job.Visual, job.Weapon);
+            job.Cells[job.Next] = Evaluate(job.Source, Ground(job, ray + .5f, ring + .5f), job.Visual, job.Weapon, job.Lowered);
         }
     }
 
@@ -214,10 +240,10 @@ public sealed class SightPreview
         return new(x, _terrain.TrySampleHeight(x, z, out float height) ? height : job.Source.Y, z);
     }
 
-    private sealed class Job(Vector3 source, float visual, float weapon, float reach)
+    private sealed class Job(Vector3 source, float visual, float weapon, float reach, float lowered)
     {
         internal readonly Vector3 Source = source;
-        internal readonly float Visual = visual, Weapon = weapon, Reach = reach;
+        internal readonly float Visual = visual, Weapon = weapon, Reach = reach, Lowered = lowered;
         internal readonly SightPreviewCell[] Cells = new SightPreviewCell[SightPreviewSurface.Rays * SightPreviewSurface.Rings];
         internal readonly float[] Heights = new float[SightPreviewSurface.Rays * (SightPreviewSurface.Rings + 1)];
         internal int Next;

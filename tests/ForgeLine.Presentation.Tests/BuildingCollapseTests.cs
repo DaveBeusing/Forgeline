@@ -117,6 +117,7 @@ public sealed class BuildingCollapseTests
         match.Tick(2);
         foreach (EntityId building in buildings) match.Destroy(building);
         var particles = EffectSubmission.ParticleEffectSubmissionTests.Create();
+        var budget = new ParticleSettings(ParticleQuality.Medium);
         var world = new RenderWorld();
         var camera = new RtsCamera(new() { InitialTarget = new(80, 0, 20), InitialDistance = 200, MaximumDistance = 2000 });
         for (int tick = 0; tick < 60; tick++)
@@ -125,7 +126,7 @@ public sealed class BuildingCollapseTests
             Assert.True(world.Update(match.Snapshots));
             particles.Prepare(world, camera, 1920, 1080, .05, false);
             Assert.InRange(particles.Diagnostics.ActiveParticles, 1, 2048);
-            Assert.InRange(particles.Diagnostics.ScreenCoverage, 0, 1);
+            Assert.InRange(particles.Diagnostics.ScreenCoverage, 0, budget.MaximumScreenCoverage + budget.MaximumSmokeCoverage);
             Assert.True(match.Collapsing().Length <= 10);
         }
         Assert.Equal(0UL, match.Snapshot.VfxMetrics.TotalDropped);

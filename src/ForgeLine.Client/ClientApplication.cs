@@ -1932,7 +1932,11 @@ internal sealed class ClientApplication
                 (inputState.IsKeyDown(PlatformKey.LeftShift) || inputState.IsKeyDown(PlatformKey.RightShift)) &&
                 RtsTacticalTargetingController.TryResolveTerrainTarget(camera, terrainWorld, inputState.PointerPosition,
                     window.ClientSize.Width, window.ClientSize.Height, out sightPointer);
-            if (sightHeld) sightPreview.SetSmoke(currentSnapshot);
+            if (sightHeld)
+            {
+                sightPreview.SetSmoke(currentSnapshot);
+                sightPreview.SetObstacles(currentSnapshot);
+            }
             bool sightChanged = sightPreview.Update(sightHeld, selectedSight, sightAtPointer ? sightPointer : null);
 
             Vector3? moveTarget = null;

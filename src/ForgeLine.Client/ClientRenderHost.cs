@@ -555,6 +555,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                 _terrainProfile?.Surroundings);
             var localLights = new LocalLightRenderer(graphics, lighting);
             var airLight = new AirLightRenderer(lighting, terrain);
+            using var clouds = new CloudRenderer(graphics, lighting, qualityProfile.MovingClouds, qualityProfile.Environment.CloudCover);
             long lastParticleFrame = Stopwatch.GetTimestamp();
             var dockFeedback = new UiInteractionFeedback();
             var ringMotion = new ObjectActionRingMotion();
@@ -634,7 +635,6 @@ internal sealed partial class ClientRenderHost : IDisposable
 
             long previousFrameAt =
                 Stopwatch.GetTimestamp();
-            long visualMotionStartedAt = previousFrameAt;
             long snapshotObservedAt =
                 previousFrameAt;
             long nextDiagnosticAt =
@@ -826,6 +826,9 @@ internal sealed partial class ClientRenderHost : IDisposable
                         sinceSnapshot,
                         telemetry.Speed > 0 ? snapshot.TickDuration / telemetry.Speed : snapshot.TickDuration);
                 if (_referenceFixture is not null) renderAlpha = 1;
+                // Wind, clouds and water follow the match, so they stop with it and keep up with its speed.
+                double visualSeconds = _referenceFixture?.VisualSeconds ??
+                    Math.Max(0, snapshot.Tick.Value - 1.0 + renderAlpha) * snapshot.TickDuration.TotalSeconds;
                 // Reduced motion keeps the picture still. The camera of the player never moves.
                 ApplyCameraShake(renderCamera, renderWorld, current, renderAlpha, _referenceFixture is not null);
                 double particleDelta = _referenceFixture is not null ? 0 : Stopwatch.GetElapsedTime(lastParticleFrame,now).TotalSeconds;
@@ -925,7 +928,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                 long assetsStarted = Stopwatch.GetTimestamp();
                 if (_referenceFixture is null || !instanceRenderer.AssetsPrepared) instanceRenderer.Prepare(renderCamera, renderWorld, new(
                     worldWidth, worldHeight, renderAlpha, preparedShadow, shadowSettings.MaximumCasters,
-                    _referenceFixture?.VisualSeconds ?? (double)(renderStartedAt - visualMotionStartedAt) / Stopwatch.Frequency, _referenceFixture is not null || current.MetricsActive) { KeepsShadows = keepsShadows }, particleRenderer);
+                    visualSeconds, _referenceFixture is not null || current.MetricsActive) { KeepsShadows = keepsShadows }, particleRenderer);
                 double assetPrepareMs = Stopwatch.GetElapsedTime(assetsStarted).TotalMilliseconds;
                 ObjectActionRingView inputRing = default;
                 long livePrepareEndedAt = Stopwatch.GetTimestamp();
@@ -934,7 +937,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                     {
                         var worldPasses = new ClientWorldPassRecorder(terrainRenderer, instanceRenderer, particleRenderer, localLights,
                             renderWorld, renderCamera, renderAlpha,
-                            _referenceFixture?.VisualSeconds ?? (double)(renderStartedAt - visualMotionStartedAt) / Stopwatch.Frequency, coverRenderer, waterRenderer, keptShadows, airLight);
+                            visualSeconds, coverRenderer, waterRenderer, keptShadows, airLight, clouds);
                         ClientWorldPassSequence.Record(context,
                             atmosphere.Enabled ? SceneAtmosphereSettings.CreateView(renderCamera, context.Width, context.Height) : null,
                             preparedShadow, shadowSettings, ref worldPasses,

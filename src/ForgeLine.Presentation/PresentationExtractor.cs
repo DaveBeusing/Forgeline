@@ -75,6 +75,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     private readonly FallenSoldiers _fallen = new();
     private Func<Vector3, bool>? _isVisible;
     private SquadSurroundings? _surroundings;
+    private Vehicles.VehicleGround? _vehicleGround;
     private int[] _collapsedHouses = [];
     private ulong _houseGeometry;
 
@@ -225,6 +226,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             _collapsedHouses = [.. houses.CaptureChanges().Where(static house => house.Health == 0).Select(static house => house.ObjectIndex)];
         }
         frame.CollapsedHouses = _collapsedHouses;
+        frame.MapObstacles = scenario.Services.Obstacles.Fixed;
         frame.SettlementDamage = scenario.Services.SettlementKnowledge.Capture(_viewingFaction);
         _cargoReader!.Read(context.Entities, scenario.Inventories, frame.Cargo);
 
@@ -375,6 +377,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             GroundMarks = _groundMarks.Capture(),
             WorldAudio = _worldAudio?.Complete(playerExperience, this),
             SelectedOrders = frame.SelectedOrders,
+            MapObstacles = frame.MapObstacles,
             SelectedSight = selected ? SelectedSightSnapshot.Capture(context, _extraction!, interaction.SelectedEntities) : null,
             DockingZones = _extraction is null ? null : LogisticsZoneSnapshot.Capture(context.Entities, _extraction.Player,
                 _extraction.Scenario.Terrain, interaction.SelectedEntities,
@@ -591,7 +594,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                     MechanicalDoorPolicy.CanMove(buildingFeature.State,
                         ownedProductionMotion && entities.TryGetComponent(entity, out UnitProductionFacility motionFactory) ? motionFactory.Status : null,
                         ownedProductionMotion && entities.TryGetComponent(entity, out ProductionFacility motionProduction) ? motionProduction.Status : null),
-                    ResolveInfantryAction(entities, entity, unitFeature, context.Tick, context.TickDuration.TotalSeconds), ResolveSquad(entities, entity, unitFeature, context.Tick.Value * context.TickDuration.TotalSeconds)) : default;
+                    ResolveInfantryAction(entities, entity, unitFeature, context.Tick, context.TickDuration.TotalSeconds), ResolveSquad(entities, entity, unitFeature, context.Tick.Value * context.TickDuration.TotalSeconds),
+                    ResolveVehicle(entities, entity, unitFeature)) : default;
             if (draft.MechanicalPose.Infantry.Soldiers is { } soldiers)
             {
                 if (!unitFeature.IsWreck) _fallen.Compare(draft, soldiers, _mechanicalHistory, entity, _infantryHits.GetValueOrDefault(entity), _surroundings);
@@ -1326,6 +1330,17 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                 entities.TryGetComponent(weapon.Target, out Targetable target) && target.Class != TargetClass.Infantry,
             Sunk = feature.IsWreck ? _fallen.SunkOf(entity, seconds) ?? 0 : 0
         };
+    }
+
+    private Vehicles.VehicleInput ResolveVehicle(EntityRegistry entities, EntityId entity, UnitFeaturePresentationMetadata feature)
+    {
+        if (_extraction is null || !Vehicles.VehicleTraits.TryGet(feature.Unit, out Vehicles.VehicleTraits traits) ||
+            !entities.TryGetComponent(entity, out WorldTransform place)) return default;
+        _vehicleGround ??= new(_extraction.Scenario.Terrain, _groundMarks, _surroundings);
+        bool aims = entities.TryGetComponent(entity, out WeaponState weapon) && weapon.Target.IsValid && IsVisibleToViewer(entities, weapon.Target) ||
+            TryReadGroundAim(entities, entity, out _, out _);
+        return new(_vehicleGround, traits, Vector3.Abs(place.Scale), feature.AimYawRadians, feature.IsWreck,
+            traits.HasSpade && (aims || _mechanicalShots.Contains(entity)), aims || _infantryHits.ContainsKey(entity));
     }
 
     private InfantryPosture ResolvePosture(EntityRegistry entities, EntityId entity)
@@ -2087,6 +2102,9 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         if (!observed.PositionVisible) return;
         if (impact.Weapon == DirectorateContent.WeaponIds.MobileArtillery || impact.Weapon == DirectorateContent.WeaponIds.MainBattleCannon)
         {
+            // A shell that bursts on a roof leaves nothing on the ground.
+            if (_extraction is not null && _extraction.Scenario.Terrain.TrySampleHeight(impact.Position.X, impact.Position.Z, out float ground) &&
+                impact.Position.Y > ground + 3) return;
             bool artillery = impact.Weapon == DirectorateContent.WeaponIds.MobileArtillery;
             MarkGround(artillery ? GroundMarkKind.Crater : GroundMarkKind.Scorch, impact.Position, artillery ? 5 : 2.2f, artillery ? .95f : .7f);
             return;

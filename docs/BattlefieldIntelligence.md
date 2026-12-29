@@ -203,7 +203,7 @@ Units in the air feed the same knowledge and the same contact keys as units on t
 | Sensor | Rule |
 | --- | --- |
 | Radar | Needs a free line over the terrain. From 80 m above the ground on, a target is seen from twice the normal range. Woods and smoke do not matter. |
-| Sight | Woods hide a target only where the line runs below 22 m above the ground, and smoke only below 16 m. Units in the air look over both by the same rule. |
+| Sight | Woods hide a target only where the line runs below 22 m above the ground, and smoke only below 16 m. Houses and buildings block with their real height. Units in the air look over both by the same rule. |
 | Sound | Every unit on the ground hears a flying enemy within `AirMovement.NoiseRangeMeters`. Hills and woods do not stop the sound. Quiet drones have the value 0. |
 
 A sound creates a contact without a type. Its place is rounded to 128 m, and `IsHeard` is set. Sound replaces a better contact only when that contact is at least one second old.
