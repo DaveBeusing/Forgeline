@@ -56,6 +56,7 @@ public static class PipelineCatalog
             DebugDrawRenderer.CreatePipeline(recorder, depth);
         }
         SightPreviewRenderer.CreatePipeline(recorder);
+        CloudRenderer.CreatePipeline(recorder);
         CreateInterface(recorder);
         return recorder.Descriptions;
     }
@@ -73,6 +74,8 @@ public static class PipelineCatalog
         for (int step = 0; step < WorldTableShaders.SelectionSteps; step++) WorldTableShaders.CreateSelection(recorder, step);
         for (int step = 0; step < WorldTableShaders.ScenerySteps; step++) WorldTableShaders.CreateScenery(recorder, step);
         ParticleClouds.CreatePipeline(recorder);
+        SceneFinishShaders.CreateAll(recorder);
+        AirVolumeShaders.CreateAll(recorder);
         return recorder.ComputeDescriptions;
     }
 
@@ -113,6 +116,7 @@ public static class PipelineCatalog
                     if (settings.SceneOutput.Enabled)
                     {
                         SceneCompositeShader.CreatePipeline(settings);
+                        SceneFinishShaders.CreateOutput(settings);
                         SceneBackgroundShader.CreatePipeline(settings);
                     }
                     if (settings.AmbientOcclusion.Enabled)

@@ -95,6 +95,14 @@
   <data name="FrameLimitHelp" xml:space="preserve"><value>Highest number of pictures per second. 141, 162 and 237 suit displays with 144, 165 and 240 Hz and a variable refresh rate. Menus use at most 60, an inactive window 30.</value></data>
   <data name="LowDelay" xml:space="preserve"><value>LOW DELAY</value></data>
   <data name="LowDelayHelp" xml:space="preserve"><value>Mouse and camera react sooner. Large battles can lose frames per second.</value></data>
+<data name="MovingClouds" xml:space="preserve"><value>MOVING CLOUDS</value></data>
+<data name="MovingCloudsHelp" xml:space="preserve"><value>CLOUDS AND THEIR SHADOWS MOVE OVER THE MAP WITH THE WIND. SHADOWS HAVE TO BE ON. NEXT MATCH.</value></data>
+<data name="AirLight" xml:space="preserve"><value>LIGHT IN THE AIR</value></data>
+<data name="AirLightHelp" xml:space="preserve"><value>LIGHT BEAMS BETWEEN HOUSES, GLOWING SMOKE AND FOG IN VALLEYS. NEEDS ATMOSPHERE AND SHADOWS. NEXT MATCH.</value></data>
+<data name="Glow" xml:space="preserve"><value>GLOW</value></data>
+<data name="GlowHelp" xml:space="preserve"><value>EXPLOSIONS, MUZZLE FLASHES AND THE SUN SHINE INTO THEIR SURROUNDINGS. MARKERS STAY UNCHANGED. NEXT MATCH.</value></data>
+<data name="Sharpness" xml:space="preserve"><value>SHARPNESS</value></data>
+<data name="SharpnessHelp" xml:space="preserve"><value>BRINGS OUT FINE DETAIL. HIGH VALUES CAN MAKE GRASS AND FENCES RESTLESS. NEXT MATCH.</value></data>
 <data name="GroundCover" xml:space="preserve"><value>GRASS AND CROPS</value></data>
 <data name="GroundCoverHelp" xml:space="preserve"><value>DENSE GRASS, WHEAT AND CROPS AROUND THE CAMERA. NO EFFECT ON SIGHT OR COVER. NEXT MATCH.</value></data>
 <data name="SoldierMotion" xml:space="preserve"><value>SOLDIER MOVEMENT</value></data>
