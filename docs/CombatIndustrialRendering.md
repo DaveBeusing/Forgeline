@@ -4,7 +4,7 @@
 
 ## Runtime contract
 
-Completed combat events and copied gameplay state feed presentation only. Existing explosion, smoke, dust, supply/refuel/rearm and wreck mappings remain in place. The catalog contains 49 concrete effect kinds sharing 37 existing effect meshes and eleven material families. Weapon effects add no source assets or compiled format changes. Effect ID 40 carries the bounded projectile-smoke trail from #546; weapon effects retain IDs 41–49.
+Completed combat events and copied gameplay state feed presentation only. Existing explosion, smoke, dust, supply/refuel/rearm and wreck mappings remain in place. The catalog contains 50 concrete effect kinds sharing 37 existing effect meshes and eleven material families. Weapon effects add no source assets or compiled format changes. Effect ID 40 carries the bounded projectile-smoke trail from #546; weapon effects retain IDs 41–49.
 
 ## Weapon readability
 
