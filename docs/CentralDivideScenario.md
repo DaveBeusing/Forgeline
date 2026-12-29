@@ -93,6 +93,7 @@ Unit-production facilities expose real input inventories and register as logisti
 | Combat Engineer | Barracks | 28 Steel, 12 Electronics, 4 Fuel, 20 Ammunition | 100 | utility infantry with defensive carbine |
 | Machine Gun Team | Barracks | 32 Steel, 8 Electronics, 5 Fuel, 120 Ammunition | 115 | [sets up](CombatOrdersAndReadiness.md#machine-gun-team), then suppresses infantry in one direction |
 | Anti-Tank Team | Barracks, after Mechanized Systems | 40 Steel, 24 Electronics, 5 Fuel, 40 Ammunition | 130 | [guided missiles](CombatOrdersAndReadiness.md#anti-tank-team) against vehicles, useless against infantry |
+| Mortar Team | Barracks, after Field Engineering | 38 Steel, 14 Electronics, 5 Fuel, 48 Ammunition | 130 | [indirect fire](CombatOrdersAndReadiness.md#mortar-team) on infantry behind cover, over houses and hills |
 | Scout Vehicle | Vehicle Factory | 70 Steel, 24 Electronics, 60 Fuel, 40 Ammunition | 120 | fast reconnaissance, autocannon, visual/radar sensing |
 | Main Battle Tank | Vehicle Factory | 210 Steel, 65 Electronics, 108 Fuel, 20 Ammunition | 220 | heavily armored direct-fire breakthrough platform |
 | Mobile Artillery | Vehicle Factory | 150 Steel, 55 Electronics, 90 Fuel, 18 Ammunition | 200 | intelligence-dependent indirect fire |
@@ -111,6 +112,7 @@ All units are composed from the existing ECS components and simulation systems.
 - Rifle Squad, Combat Engineer, Machine Gun Team, Scout Vehicle, and Main Battle Tank use the existing direct-fire weapon pipeline.
 - Main Battle Tank uses physical projectile delivery.
 - Anti-Tank Team uses [guided missiles](CombatExecution.md#guided-missiles).
+- Mortar Team uses [indirect fire](ArtilleryAndIndirectFire.md#mortar-teams).
 - Mobile Artillery uses the existing fire-mission and ballistic indirect-fire pipeline.
 - Directorate vehicle and infantry definitions use existing directional armor profiles where configured.
 - Every unit owns physical Fuel/Ammunition supply state through the existing inventory-backed battlefield-supply system.

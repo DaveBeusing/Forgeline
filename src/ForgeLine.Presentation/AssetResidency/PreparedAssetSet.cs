@@ -11,7 +11,7 @@ internal readonly record struct AssetResidencyProgress(long Generation, AssetRes
 /// <summary>Bounded startup work. No device calls, tasks, or source-format decoding.</summary>
 internal sealed class PreparedAssetSet
 {
-    internal const long MaximumPayloadBytes = 144 * 1024 * 1024;
+    internal const long MaximumPayloadBytes = 160 * 1024 * 1024;
     internal const long MaximumContainerBytes = 16 * 1024 * 1024;
     internal const long StepBytes = 4 * 1024 * 1024;
     internal static readonly TimeSpan StepTime = TimeSpan.FromMilliseconds(4);

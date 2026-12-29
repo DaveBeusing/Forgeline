@@ -41,9 +41,10 @@ public static class UnitIds
     public static readonly UnitId SupplyTruck = new(7);
     public static readonly UnitId MachineGunTeam = new(8);
     public static readonly UnitId AntiTankTeam = new(9);
+    public static readonly UnitId MortarTeam = new(10);
 
     /// <summary>Soldiers on foot. They are drawn and hidden differently from vehicles.</summary>
-    public static bool IsInfantry(UnitId unit) => unit == RifleSquad || unit == CombatEngineer || unit == MachineGunTeam || unit == AntiTankTeam;
+    public static bool IsInfantry(UnitId unit) => unit == RifleSquad || unit == CombatEngineer || unit == MachineGunTeam || unit == AntiTankTeam || unit == MortarTeam;
 }
 
 [Flags]
@@ -302,10 +303,10 @@ public sealed record UnitDefinition
             InitialAmmunitionFraction,
             nameof(InitialAmmunitionFraction));
 
-        if (Setup is { } setup && (!HasDirectWeapon || setup.Ticks <= 0))
+        if (Setup is { } setup && (!HasDirectWeapon && !HasArtilleryWeapon || setup.Ticks <= 0))
         {
             throw new InvalidOperationException(
-                $"Unit '{Key}' sets up a direct weapon that it does not have, or in no time.");
+                $"Unit '{Key}' sets up a weapon that it does not have, or in no time.");
         }
 
         if (!Enum.IsDefined(SupplyPriority))

@@ -26,10 +26,12 @@ public readonly record struct WeaponArc(EntityId Unit, Vector3 Position, Vector3
         {
             if (!entities.IsAlive(unit) || !entities.TryGetComponent(unit, out WeaponSetupState state) || state.Status == WeaponSetupStatus.Packed ||
                 !entities.TryGetComponent(unit, out ControllableEntity control) || control.Owner != extraction.Player ||
-                !entities.TryGetComponent(unit, out WeaponState weapon) || !entities.TryGetComponent(unit, out WorldTransform pose) ||
-                !extraction.Scenario.Services.Weapons.TryGet(weapon.WeaponId, out WeaponDefinition? definition) || definition is null) continue;
+                !entities.TryGetComponent(unit, out WorldTransform pose)) continue;
+            float range = entities.TryGetComponent(unit, out WeaponState weapon) && extraction.Scenario.Services.Weapons.TryGet(weapon.WeaponId, out WeaponDefinition? direct) ? direct!.RangeMeters
+                : entities.TryGetComponent(unit, out ArtilleryCapability gun) && extraction.Scenario.Services.ArtilleryWeapons.TryGet(gun.WeaponId, out ArtilleryWeaponDefinition? indirect) ? indirect!.MaximumRangeMeters : 0;
+            if (range <= 0) continue;
             float left = state.ReadyAt > context.Tick ? state.ReadyAt.Value - context.Tick.Value : 0;
-            (arcs ??= []).Add(new(unit, pose.Position, state.Direction, state.Setup.ArcDegrees, definition.RangeMeters,
+            (arcs ??= []).Add(new(unit, pose.Position, state.Direction, state.Setup.ArcDegrees, range,
                 state.Status == WeaponSetupStatus.Ready ? 1 : Math.Clamp(1 - left / state.Setup.Ticks, 0, .99f)));
             if (arcs.Count == MaximumArcs) break;
         }

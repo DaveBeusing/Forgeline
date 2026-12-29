@@ -23,6 +23,7 @@ public enum RtsUiIcon : byte
     UnitRepair,
     UnitMachineGun,
     UnitAntiTank,
+    UnitMortar,
     BuildingCommand,
     BuildingExtraction,
     BuildingProcessing,
@@ -349,6 +350,7 @@ public static class RtsUiIconCatalog
             var id when id == UnitIds.RifleSquad => RtsUiIcon.UnitInfantry,
             var id when id == UnitIds.MachineGunTeam => RtsUiIcon.UnitMachineGun,
             var id when id == UnitIds.AntiTankTeam => RtsUiIcon.UnitAntiTank,
+            var id when id == UnitIds.MortarTeam => RtsUiIcon.UnitMortar,
             var id when id == UnitIds.CombatEngineer => RtsUiIcon.UnitRepair,
             var id when id == UnitIds.ScoutVehicle => RtsUiIcon.UnitReconnaissance,
             var id when id == UnitIds.MainBattleTank => RtsUiIcon.UnitArmor,
@@ -434,6 +436,7 @@ public static class RtsUiIconCatalog
         Add(RtsUiIcon.UnitRepair, "ui.icon.unit_role.repair", RtsUiGlyph.Repair, supply, "ENG");
         Add(RtsUiIcon.UnitMachineGun, "ui.icon.unit_role.machine_gun", RtsUiGlyph.Infantry, friendly, "MG");
         Add(RtsUiIcon.UnitAntiTank, "ui.icon.unit_role.anti_tank", RtsUiGlyph.Infantry, friendly, "AT");
+        Add(RtsUiIcon.UnitMortar, "ui.icon.unit_role.mortar", RtsUiGlyph.Infantry, friendly, "MO");
         Add(RtsUiIcon.BuildingCommand, "ui.icon.building_role.command", RtsUiGlyph.Command, command, "CMD");
         Add(RtsUiIcon.BuildingExtraction, "ui.icon.building_role.extraction", RtsUiGlyph.Extraction, industrial, "EXTR");
         Add(RtsUiIcon.BuildingProcessing, "ui.icon.building_role.processing", RtsUiGlyph.Processing, industrial, "PROC");

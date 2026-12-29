@@ -39,7 +39,7 @@ class InfantryTests(unittest.TestCase):
             positions, normals, _, weights, _ = shapes.Mesh().join(*shapes.figure(role, weapon, 2, family == 'combat_engineer').values()).finish()
             for action in poses.ACTIONS:
                 for time in np.linspace(0, 1, 5):
-                    pose = poses.figure_pose(action, member, weapon, time)
+                    pose = poses.figure_pose(action, member, weapon, time, role)
                     with self.subTest(role=role, action=action, time=time):
                         for side in ('left', 'right'):
                             if (action, side) in FREE_HANDS: continue
@@ -82,7 +82,7 @@ class InfantryTests(unittest.TestCase):
             positions, normals, _, weights, _ = shapes.Mesh().join(*shapes.figure(role, weapon, 1, family == 'combat_engineer').values()).finish()
             for action in FALLS:
                 for time in (.9, 1.):
-                    pose = poses.figure_pose(action, member, weapon, time); body = poses.apply(pose, positions, normals, weights)[0]
+                    pose = poses.figure_pose(action, member, weapon, time, role); body = poses.apply(pose, positions, normals, weights)[0]
                     with self.subTest(role=role, action=action, time=time):
                         self.assertTrue(-.10 < body[:, 1].min() < .02, body[:, 1].min()); self.assertLess(pose['head'][1][1], .45); self.assertLess(pose['pelvis'][1][1], .28)
                         if action in ways:

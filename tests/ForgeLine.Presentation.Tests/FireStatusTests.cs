@@ -147,6 +147,31 @@ public sealed class FireStatusTests
     });
 
     [Fact]
+    public void AMortarStandsBeforeItsCrewAndThePlayerSeesItsScatter() => In("en", () =>
+    {
+        using var scene = new Scene();
+        EntityRegistry entities = scene.Match.Simulation.Entities;
+        EntityId team = scene.Unit(UnitIds.MortarTeam, Blue, new(-60, 0, -45));
+        Vector3 place = entities.GetComponent<WorldTransform>(team).Position;
+        Assert.False(GarrisonRules.CanEnter(entities, team));
+        scene.Interaction.SetSelection([team]);
+        PresentationSnapshot last = scene.Next();
+        for (int tick = 0; tick < 70; tick++) last = scene.Next();
+        SquadSoldiers crew = last.Instances.ToArray().Single(instance => instance.Entity == team).MechanicalPose.Infantry.Soldiers!;
+        Assert.Equal([true, true, true, false], Enumerable.Range(0, SquadSoldiers.Count).Select(i => crew[i].IsPresent));
+        Assert.Equal(InfantryAction.LauncherAim, crew[0].Pose.Action);
+        Assert.NotEqual(InfantryAction.LauncherAim, crew[1].Pose.Action);
+
+        // The arc reaches as far as the mortar does.
+        Assert.Equal(350, Assert.Single(last.SelectedSight!.WeaponArcs).RangeMeters);
+        Assert.Equal(6, FireMissionOverlay.ScatterMeters(last, place));
+        Assert.Equal(12, FireMissionOverlay.ScatterMeters(last, place + new Vector3(330, 0, 0)));
+        scene.Interaction.SetSelection([]);
+        for (int tick = 0; tick < 3; tick++) last = scene.Next();
+        Assert.Equal(0, FireMissionOverlay.ScatterMeters(last, place));
+    });
+
+    [Fact]
     public void EveryLossOfAMissileHasATextInBothLanguages()
     {
         var seen = new HashSet<string>();

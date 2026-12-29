@@ -136,6 +136,8 @@ def draw(g, name):
     elif n == "machine_gun":
         g.rect(9, 19, 17, 10); g.line([(24, 24), (57, 24)], width=5); g.rect(27, 28, 12, 12)
         g.line([(45, 26), (37, 54)], width=4); g.line([(45, 26), (55, 54)], width=4)
+    elif n == "mortar":
+        g.line([(20, 50), (38, 14)], width=11); g.line([(34, 27), (52, 52)], width=4); g.line([(8, 54), (30, 54)], width=6); g.polygon([(33, 8), (46, 14), (40, 22)])
     elif n == "anti_tank":
         g.line([(8, 47), (43, 18)], width=11); g.line([(5, 42), (13, 52)], width=4); g.polygon([(39, 10), (58, 6), (53, 25)]); g.rect(24, 40, 10, 14)
     elif n in ("logistics", "truck"):
@@ -428,6 +430,7 @@ def main():
                                       {'domain':'BuildingId','member':'16','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
                                       {'domain':'UnitId','member':'8','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
                                       {'domain':'UnitId','member':'9','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
+                                      {'domain':'UnitId','member':'10','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
                                       {'role':'cursor.*.p16','reason':'Inspection-only: action badge is too small; intended cursor sizes begin at 24 pixels; no runtime definitions.'},
                                       {'role':'command.patrol','reason':'Legacy icon role exists; no implemented patrol submission; source-only, no texture registration.'}],
              'privacy':'Detected contacts use only generic contact geometry; portraits require permitted identification. Markers never infer an enemy class.',

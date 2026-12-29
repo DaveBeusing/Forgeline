@@ -5,7 +5,7 @@ Only NumPy is needed.
 """
 import math
 import numpy as np
-from infantry_shapes import BONES, FOREARM, GRIPS, JOINTS, PARENTS, SHIN, SLUNG, THIGH, UPPER_ARM, smooth, turn, unit
+from infantry_shapes import BONES, FOREARM, GRIPS, JOINTS, MORTAR_CARRIED, MORTAR_MIDDLE, PARENTS, SHIN, SLUNG, THIGH, UPPER_ARM, smooth, turn, unit
 
 ACTIONS = ('idle', 'walk', 'run', 'aim', 'fire', 'reload', 'hit', 'suppression', 'death', 'cover', 'pinned', 'crouch_fire', 'crouch_walk',
            'sprint', 'crouch_run', 'crawl', 'step_left', 'step_right', 'step_back', 'turn_left', 'turn_right', 'idle_check', 'idle_radio', 'idle_kneel',
@@ -263,7 +263,7 @@ def blown(pose, way, time):
         pose.hands[name] = pose.hands[name] + way + np.array((sign * .28, .25, .10 * ahead)) * spread
 
 
-def figure_pose(action, member, weapon, time):
+def figure_pose(action, member, weapon, time, role=None):
     """The pose of one figure of the squad. Loops start and end alike; the figures move out of step."""
     offset = member * 1.7 / math.tau; wave = math.sin(math.tau * (time + offset)); pose = Pose(weapon); gunner = weapon == 'machine_gun'
     if gunner: pose.grip, pose.gun = np.array((-.215, 1.10, .12)), rotation(.38, .32)
@@ -324,6 +324,12 @@ def figure_pose(action, member, weapon, time):
         flat(pose, gunner, 1.); lying_feet(pose, member); load(pose, time, True)
     elif action == 'prone_fire':
         flat(pose, gunner, 1.); lying_feet(pose, member); pose.grip = pose.grip + (0, .004 * kick, -.03 * kick); pose.gun = turn(X, -.03 * kick) @ pose.gun; pose.chest = turn(X, -.03 * kick) @ pose.chest
+    elif action == 'launcher_aim' and role == 'mortar_gunner':
+        # The mortar stands on the ground in front of him. One hand steadies the tube, the other one is at the sight.
+        kneel(pose); pose.chest = rotation(.24 + .010 * wave, -.10); pose.neck = rotation(.16, -.05); pose.head = rotation(.14, .06, .05)
+        turned, foot = rotation(0, -.05), np.array((.12, 0, .86)); pose.tube = (foot + turned @ MORTAR_MIDDLE, turned @ MORTAR_CARRIED.T @ SLUNG)
+        pose.hands = dict(left=foot + turned @ (.05, .50 + .004 * wave, -.03), right=foot + turned @ (-.10, .70 + .01 * wave, .08)); pose.elbows = dict(left=(.8, -.8, 0), right=(-.9, -.7, 0))
+        pose.grip = np.array((.13, .74, .20)); pose.gun = turn(Z, .35) @ turn(X, 1.25)
     elif action == 'launcher_aim':
         # The tube lies on the right shoulder, both hands hold its grips and the rifle hangs on its sling.
         kneel(pose); pose.chest = rotation(.02 + .008 * wave, -.12); pose.neck = rotation(.10, -.08); pose.head = rotation(.05, -.05, .16)
@@ -362,6 +368,11 @@ def figure_pose(action, member, weapon, time):
         tumble(pose, 'ahead' if member % 2 == 0 else 'back', smooth(0, .67, time) ** 1.4, Pose(weapon))
     elif action.startswith('fall_'): tumble(pose, action[5:], smooth(0, .67, time) ** 1.4, Pose(weapon))
     elif action.startswith('blown_'): blown(pose, action[6:], time)
+    if role == 'mortar_gunner' and (action in ('pinned', 'crawl', 'prone_fire', 'prone_reload') or action == 'death' or action.startswith(('fall_', 'blown_'))):
+        # Nobody lies flat with a mortar on the back. It lies beside him, or slides there while he falls.
+        beside = turn(Y, 1.087) @ turn(Z, math.pi / 2); place = pose.pelvis * (1, 0, 1) + (-.62 if action == 'fall_left' else .62, .20, -.33) + beside @ MORTAR_MIDDLE; turned = beside @ MORTAR_CARRIED.T @ SLUNG
+        free = smooth(.1, .5, time) if action not in ('pinned', 'crawl', 'prone_fire', 'prone_reload') else 1.; spine = pose.pelvis + pose.pelvis_turn @ (JOINTS['spine'] - JOINTS['pelvis']); u, _, v = np.linalg.svd(mix(pose.chest @ SLUNG, turned, free))
+        pose.tube = (mix(spine + pose.chest @ (JOINTS['launcher'] - JOINTS['spine']), place, free), u @ v)
     result = pose.solve()
     if yaw:
         around = turn(Y, yaw); result = {bone: (around @ r, around @ p) for bone, (r, p) in result.items()}

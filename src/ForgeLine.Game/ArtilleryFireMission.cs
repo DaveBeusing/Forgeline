@@ -227,6 +227,9 @@ public sealed class FireMissionCommand : ISimulationCommand
                         RequestedRounds,
                         SubmittedAtTick) { Smoke = Smoke };
 
+            // A weapon that has to be set up cannot fire on the way.
+            if (context.Entities.HasComponent<WeaponSetupState>(entity)) TacticalCommandUtilities.ClearMovementIntent(context, entity);
+
             if (context.Entities.HasComponent<FireMissionRequest>(entity))
             {
                 context.Entities.SetComponent(entity, request);

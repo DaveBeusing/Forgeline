@@ -3151,7 +3151,7 @@
   },
   "mapRevision": 3,
   "contentKey": "directorate.v1",
-  "contentSha256": "58b670db02662a6d0f6e77168cf9e0323d8f37e3683c53303382ee0b2d735315",
+  "contentSha256": "f518ae5f33d8a5cb3d2a9ae21e3b5cf428002cccffa90e3b9aa66d9dd040e53a",
   "startRule": "directorate.starting-base.v1",
   "objectiveRule": "command-core-elimination.v1",
   "tacticalAreas": [
