@@ -145,6 +145,30 @@ public sealed class StalledUnitReliefTests
     }
 
     [Fact]
+    public void ATruckThatOnlyRocksBackAndForthCountsAsStalled()
+    {
+        using var scene = CentralDivideScenario.Create(CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Gameplay, 2026) with
+        { Participants = CentralDivideScenario.CreateDefaultParticipants(false, false) }, TestContext.Current.CancellationToken);
+        var entities = scene.Simulation.Entities;
+        var owner = new PlayerId(1);
+        Vector3 start = entities.GetComponent<WorldTransform>(scene.GetBase(owner).CommandCore).Position + new Vector3(300, 0, 100);
+        var truck = scene.UnitFactory.Create(DirectorateContent.CreateUnitCatalog()[UnitIds.CargoTruck], start, owner);
+        entities.AddComponent(truck, new MovementOrder(owner, start + Vector3.UnitX * 400, SimulationTick.Zero, new(1)));
+        WorldTransform parked = entities.GetComponent<WorldTransform>(truck);
+
+        // A neighbour that pushes back keeps the truck within three metres.
+        bool relieved = false;
+        for (int tick = 0; tick < 1300 && !relieved; tick++)
+        {
+            entities.SetComponent(truck, parked with { Position = parked.Position + Vector3.UnitX * (1.4f * MathF.Sin(tick * .05f)) });
+            scene.Simulation.AdvanceOneTick();
+            relieved = entities.HasComponent<StalledUnitDetour>(truck);
+        }
+
+        Assert.True(relieved);
+    }
+
+    [Fact]
     public void ATruckBesideADockExitRollsClearOfTheDepartingTruck()
     {
         using var scene = CentralDivideScenario.Create(CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Gameplay, 2026) with

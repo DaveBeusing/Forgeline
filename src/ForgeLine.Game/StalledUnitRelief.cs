@@ -16,6 +16,8 @@ public sealed partial class VehicleDockingService
     // Regular waits for a crossing, queue or dock end well before this. A unit that has not
     // moved for this long is part of a circular wait the local traffic rules cannot see.
     private const int StallTicks = 60 * FixedTickClock.DefaultTicksPerSecond;
+    // Two vehicles that push against each other rock back and forth by a metre or two without getting anywhere.
+    private const float StallRadiusMeters = 3;
     private const int DetourTicks = 10 * FixedTickClock.DefaultTicksPerSecond;
     private const int DetourDirections = 8;
     private const int DetourCandidates = DetourDirections * 2;
@@ -69,7 +71,7 @@ public sealed partial class VehicleDockingService
             }
             Vector3 position = entities.GetComponent<WorldTransform>(unit).Position;
             bool known = entities.TryGetComponent(unit, out StalledUnit stalled);
-            if (!known || VehicleDockPose.HorizontalDistanceSquared(position, stalled.Anchor) > 1)
+            if (!known || VehicleDockPose.HorizontalDistanceSquared(position, stalled.Anchor) > StallRadiusMeters * StallRadiusMeters)
                 Put(entities, unit, new StalledUnit(position, context.Tick, known &&
                     VehicleDockPose.HorizontalDistanceSquared(position, stalled.Anchor) < 32 * 32 ? stalled.Attempts : 0));
             else if (context.Tick.Value - stalled.Since.Value >= StallTicks)
