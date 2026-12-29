@@ -4,11 +4,13 @@ using System.Runtime.InteropServices;
 
 namespace ForgeLine.Graphics;
 
-// Immutable initial conditions. Position and velocity evolution are evaluated by
-// the vertex shader; no particle positions are read back or written by gameplay.
+// Immutable conditions of one picture. The vertex shader evaluates the remaining motion;
+// no particle positions are read back or written by gameplay.
 [StructLayout(LayoutKind.Sequential)]
 public readonly record struct GraphicsParticle(Vector4 OriginAge, Vector4 VelocityLife, Vector4 Color, Vector4 Shape)
 {
+    public const int SizeInBytes = 64;
+
     internal void Validate()
     {
         float maximumRadius = Shape.Z switch { 13 => 64, >= ParticlePicture.SheetKind => 28, _ => 16 };
@@ -20,6 +22,9 @@ public readonly record struct GraphicsParticle(Vector4 OriginAge, Vector4 Veloci
     }
     private static bool Finite(Vector4 value) => float.IsFinite(value.X) && float.IsFinite(value.Y) && float.IsFinite(value.Z) && float.IsFinite(value.W);
 }
+
+/// <summary>Particles that are already in a buffer, for example because a compute step wrote them.</summary>
+public readonly record struct GraphicsParticleCloud(IGraphicsBuffer? Buffer, int OffsetInBytes, int Count);
 
 public sealed class GpuParticleRenderer : IDisposable
 {
@@ -82,12 +87,12 @@ public sealed class GpuParticleRenderer : IDisposable
 
     public void Render(IGraphicsCommandContext context, ReadOnlySpan<GraphicsParticle> particles, Matrix4x4 viewProjection,
         Vector3 right, Vector3 up, float projectionA, float projectionB, float exposure, bool aces, bool linearOutput,
-        Vector3 cameraPosition = default, Vector3 directionToLight = default, bool passOpen = false)
+        Vector3 cameraPosition = default, Vector3 directionToLight = default, bool passOpen = false, GraphicsParticleCloud cloud = default)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         ArgumentNullException.ThrowIfNull(context);
         if (particles.Length > _capacity || (uint)context.FrameIndex >= (uint)_frames.Length) throw new ArgumentOutOfRangeException(nameof(particles));
-        if (particles.IsEmpty) return;
+        if (particles.IsEmpty && cloud.Count == 0) return;
         foreach (float value in MemoryMarshal.Cast<Matrix4x4,float>(MemoryMarshal.CreateReadOnlySpan(ref viewProjection,1)))
             if(!float.IsFinite(value)) throw new ArgumentException("Particle projection must be finite.",nameof(viewProjection));
         if(!float.IsFinite(projectionA) || !float.IsFinite(projectionB) || MathF.Abs(projectionB)<.000001f || !float.IsFinite(exposure) || exposure is < .25f or > 4)
@@ -95,14 +100,13 @@ public sealed class GpuParticleRenderer : IDisposable
         if(!Finite(cameraPosition) || !Finite(directionToLight)) throw new ArgumentException("Particle view position and light must be finite.");
         if(!FiniteBasis(right) || !FiniteBasis(up)) throw new ArgumentException("Particle camera basis must be finite and nonzero.");
         foreach(var particle in particles) particle.Validate();
-        _frames[context.FrameIndex].SetData(particles);
+        if (!particles.IsEmpty) _frames[context.FrameIndex].SetData(particles);
         if (!passOpen) context.BeginParticlePass();
         try
         {
             context.SetPipeline(_pipeline);
             for (int i = 0; i < _sheet.Length; i++) context.SetPixelTexture(i, _sheet[i]);
             context.SetIndexBuffer(_indices, GraphicsIndexFormat.SixteenBit);
-            context.SetVertexBuffer(_frames[context.FrameIndex], 64);
             Span<float> constants = stackalloc float[32];
             MemoryMarshal.Cast<Matrix4x4,float>(MemoryMarshal.CreateReadOnlySpan(ref viewProjection,1)).CopyTo(constants);
             constants[16]=right.X; constants[17]=right.Y; constants[18]=right.Z; constants[19]=cameraPosition.X;
@@ -110,9 +114,17 @@ public sealed class GpuParticleRenderer : IDisposable
             constants[24]=projectionA; constants[25]=projectionB; constants[26]=cameraPosition.Z; constants[27]=directionToLight.X;
             constants[28]=exposure; constants[29]=aces ? 1 : 0; constants[30]=linearOutput ? 1 : 0; constants[31]=directionToLight.Z;
             context.SetVertexConstants(constants);
-            context.DrawIndexedInstanced(6, particles.Length);
+            // The given particles lie on the ground or behind everything else, so they come first.
+            if (!particles.IsEmpty) Draw(_frames[context.FrameIndex], 0, particles.Length);
+            if (cloud.Count > 0) Draw(cloud.Buffer!, cloud.OffsetInBytes, cloud.Count);
         }
         finally { if (!passOpen) context.EndParticlePass(); }
+
+        void Draw(IGraphicsBuffer buffer, int offset, int count)
+        {
+            context.SetVertexBuffer(buffer, GraphicsParticle.SizeInBytes, offset);
+            context.DrawIndexedInstanced(6, count);
+        }
     }
 
     public void Dispose()

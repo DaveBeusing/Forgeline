@@ -6,6 +6,7 @@ using ForgeLine.Core;
 using ForgeLine.Game;
 using ForgeLine.Intelligence;
 using ForgeLine.Presentation.EffectSubmission;
+using ForgeLine.Presentation.Tests.EffectSubmission;
 using ForgeLine.Simulation;
 using Xunit;
 
@@ -81,7 +82,7 @@ public sealed class WeaponEffectReadabilityTests
         Assert.True(VfxPresentationCatalog.ShouldRender(VfxEffectKind.EjectedCasing, 40));
         Assert.True(ParticleEmitterDescriptor.TryResolve(VfxEffectKind.EjectedCasing, out var casing));
         Assert.Equal(ParticleVisualKind.Casing, casing.Visual);
-        Assert.True(casing.InitialVelocity(0, .5f, Quaternion.Identity).X > 0);
+        Assert.True(ParticleEffectSubmissionTests.Velocity(new(casing, default), 0, .5f, Quaternion.Identity).X > 0);
         Assert.True(casing.Gravity < 0);
     }
 
