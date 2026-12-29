@@ -62,7 +62,7 @@ public sealed class PipelineCatalogTests
         [
             "AmbientOcclusionShaders.cs", "D3D12SceneBackground.cs", "DebugDrawRenderer.cs", "DecalMaterialPipeline.cs", "DirectionalShadowCasterPipeline.cs", "FlatColorPipeline.cs", "FoliageMaterialPipeline.cs",
             "FrontendMenuBackground.cs", "GpuParticleRenderer.cs", "GroundCoverPipeline.cs", "InstanceMaterialPipeline.cs", "InstanceMotionPipeline.cs", "MaterialReferenceRenderer.cs",
-            "SceneCompositeShader.cs", "SceneReflectionShader.cs", "SightPreviewRenderer.cs", "SmokeLayerShader.cs", "StudioVideoPipeline.cs", "TemporalBlendShader.cs", "TerrainMaterialPipeline.cs",
+            "SceneCompositeShader.cs", "SceneFinishShaders.cs", "SceneReflectionShader.cs", "SightPreviewRenderer.cs", "SmokeLayerShader.cs", "StudioVideoPipeline.cs", "TemporalBlendShader.cs", "TerrainMaterialPipeline.cs",
             "UiSkinBatch.cs", "UiTextBatch.cs", "UnitHighlightPipeline.cs", "ViewCardPipeline.cs", "WaterRenderer.cs"
         ];
         string[] found = [.. SourceFiles().Where(static path => Regex.IsMatch(File.ReadAllText(path), @"\bgraphics\s*\.CreateGraphicsPipeline\(") &&
@@ -88,6 +88,7 @@ public sealed class PipelineCatalogTests
             profile.AmbientOcclusion, sceneReflections: profile.Reflections);
         if (profile.Reflections) SceneReflectionShader.CreateCopy(device);
         SceneCompositeShader.CreatePipeline(device);
+        SceneFinishShaders.CreateOutput(device);
         if (profile.LinearScene) SceneBackgroundShader.CreatePipeline(device);
         if (profile.AmbientOcclusion.Enabled)
         {

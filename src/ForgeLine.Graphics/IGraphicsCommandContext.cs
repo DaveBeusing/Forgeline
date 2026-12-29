@@ -46,6 +46,11 @@ public interface IGraphicsCommandContext
     // Follows the shadow pass and precedes all world draws. Without a call the frame has no local lights.
     void SetLocalLights(GraphicsLocalLightFrame frame) => throw new NotSupportedException();
 
+    /// <summary>True if this frame can show light in the air.</summary>
+    bool LightsAir => false;
+    // Follows the local lights and precedes all world draws. Without a call the frame only has the plain haze.
+    void LightAir(GraphicsAirFrame frame) => throw new NotSupportedException();
+
     // Markers preserve the direct-output submission path. World precedes Overlay;
     // repeating the current marker is harmless. Native contexts validate ordering.
     void BeginPass(GraphicsFramePass pass) { }

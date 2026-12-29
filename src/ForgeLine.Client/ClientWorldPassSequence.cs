@@ -83,7 +83,7 @@ internal static class ClientWorldPassSequence
 
 internal readonly struct ClientWorldPassRecorder(TerrainRenderer terrain, SimpleInstanceRenderer instances,
     ParticleVfxRenderer particles, LocalLightRenderer lights, RenderWorld world, RtsCamera camera, float alpha, double visualSeconds,
-    GroundCoverRenderer? cover = null, WaterRenderer? water = null, KeptShadows? keptShadows = null) : IClientWorldPassRecorder
+    GroundCoverRenderer? cover = null, WaterRenderer? water = null, KeptShadows? keptShadows = null, AirLightRenderer? air = null) : IClientWorldPassRecorder
 {
     public int TerrainShadow(IGraphicsCommandContext context, GraphicsDirectionalShadowFrame frame, int maximumDraws, bool kept) =>
         terrain.RenderShadow(context, frame, maximumDraws, kept);
@@ -99,6 +99,7 @@ internal readonly struct ClientWorldPassRecorder(TerrainRenderer terrain, Simple
     {
         // Terrain is the first receiver, so the lights of this frame go in right before it.
         lights.Render(context, world, camera, alpha, visualSeconds);
+        air?.Render(context, world, camera, visualSeconds);
         context.MarkTiming(GraphicsTimingPass.Terrain);
         terrain.Render(context, camera);
     }
