@@ -209,7 +209,7 @@ internal sealed class OverviewSymbols
         bool enemy = instance.Selectable.Owner != player;
         if (instance.UnitFeature.IsSpecified)
         {
-            if (instance.UnitFeature.IsWreck) return false;
+            if (instance.UnitFeature.IsWreck || instance.Motion?.IsDying == true) return false;
             icon = RtsUiIconCatalog.ResolveUnitRole(instance.UnitFeature.Unit);
             kind = enemy ? OverviewSymbolKind.EnemyUnit :
                 icon == RtsUiIcon.UnitLogistics ? OverviewSymbolKind.Convoy : OverviewSymbolKind.Unit;

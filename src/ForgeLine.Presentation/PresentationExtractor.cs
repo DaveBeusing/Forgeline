@@ -7,6 +7,7 @@ using ForgeLine.Economy;
 using ForgeLine.Game;
 using ForgeLine.Intelligence;
 using ForgeLine.Presentation.EffectSubmission;
+using ForgeLine.Presentation.Squads;
 using ForgeLine.Logistics;
 using ForgeLine.Simulation;
 using ForgeLine.World;
@@ -71,6 +72,9 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     private readonly Dictionary<EntityId, ulong> _seenWrecks = [];
     private readonly Dictionary<EntityId, UnitSupplyState> _previousSupplyStates = [];
     private readonly List<ActiveCollapse> _collapses = [];
+    private readonly FallenSoldiers _fallen = new();
+    private Func<Vector3, bool>? _isVisible;
+    private SquadSurroundings? _surroundings;
 
     public PresentationExtractor(
         PresentationSnapshotBuffer buffer,
@@ -266,6 +270,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         FactionIntelligenceSnapshot? intelligenceSnapshot = frame.Intelligence;
         SimulationTick first = frame.Steps[0].Tick;
         _cover = frame.Cover;
+        if (_extraction is { } match)
+            (_surroundings ??= SquadSurroundings.Of(match.Scenario.Battlefield, match.Scenario.Terrain)).Update(context.Entities, frame.Cover);
         LookWith(intelligenceSnapshot);
 
         SimulationSessionId session = _extraction?.Scenario.Simulation.SessionId ?? SimulationSessionId.None;
@@ -274,7 +280,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         _mechanicalHistory.Begin(session, context.Tick.Value, context.TickDuration.TotalSeconds, first.Value);
         if (_vfxTick.HasValue && (session != _vfxSession || first.Value < _vfxTick.Value))
         {
-            _vfxPool.Reset(); _decals.Reset(); _groundMarks.Reset(); _seenWrecks.Clear(); _instances.Restart(); _replacedRoads.Clear(); _knownCrossings.Clear(); _collapses.Clear(); _previousSupplyStates.Clear(); _vfxTick = _dustTick = null;
+            _vfxPool.Reset(); _decals.Reset(); _groundMarks.Reset(); _seenWrecks.Clear(); _instances.Restart(); _replacedRoads.Clear(); _knownCrossings.Clear(); _collapses.Clear(); _fallen.Clear(); _previousSupplyStates.Clear(); _vfxTick = _dustTick = null;
             _projectileTrailPositions.Clear(); _visibleTrailProjectiles.Clear(); _retiredTrailProjectiles.Clear();
         }
         _decalEntities = context.Entities;
@@ -571,7 +577,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                     MechanicalDoorPolicy.CanMove(buildingFeature.State,
                         ownedProductionMotion && entities.TryGetComponent(entity, out UnitProductionFacility motionFactory) ? motionFactory.Status : null,
                         ownedProductionMotion && entities.TryGetComponent(entity, out ProductionFacility motionProduction) ? motionProduction.Status : null),
-                    ResolveInfantryAction(entities, entity, unitFeature, context.Tick, context.TickDuration.TotalSeconds)) : default;
+                    ResolveInfantryAction(entities, entity, unitFeature, context.Tick, context.TickDuration.TotalSeconds), ResolveSquad(entities, entity, unitFeature)) : default;
+            if (draft.MechanicalPose.Infantry.Soldiers is { } soldiers && !unitFeature.IsWreck) _fallen.Compare(draft, soldiers, _mechanicalHistory, entity);
             _instances.AddDraft();
 
             CaptureWorldAudioEntity(entities, entity, transform.Position, selectable, unitFeature, buildingFeature);
@@ -653,6 +660,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         _instances.EndSection();
         for (int index = 0; index < _collapses.Count; index++)
             _instances.Add(CaptureCollapse(_collapses[index], context.Tick, context.TickDuration));
+        _fallen.AddTo(_instances, _mechanicalHistory.Seconds, _isVisible ??= position => IsPositionVisible(position));
         return _instances.Finish();
     }
 
@@ -1284,6 +1292,13 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             _infantryHits.Contains(entity), ResolvePosture(entities, entity)) { Slope = ResolveSlope(entities, entity) };
     }
 
+    private SquadInput ResolveSquad(EntityRegistry entities, EntityId entity, UnitFeaturePresentationMetadata feature)
+    {
+        if (_surroundings is null || feature.Unit != UnitIds.RifleSquad && feature.Unit != UnitIds.CombatEngineer) return default;
+        int strength = entities.TryGetComponent(entity, out HealthState health) ? SquadSoldiers.Strength(health.Current, health.Maximum) : SquadSoldiers.Count;
+        return new(_surroundings, strength, feature.IsWreck && entities.TryGetComponent(entity, out UnitWreckPresentationIdentity wreck) ? wreck.SourceEntity : default);
+    }
+
     // Units keep their level pose on a hill. Only the soldiers of a squad stand on their own piece of ground.
     private Vector2 ResolveSlope(EntityRegistry entities, EntityId entity)
     {
@@ -1360,7 +1375,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                 combatEvent);
         CombatPresentationFacts observed = facts[eventIndex];
         WorldTransform sourceTransform = observed.SourceTransform;
-        Vector3 muzzlePosition = observed.MuzzlePosition;
+        // The shot leaves the barrel of the first soldier, wherever he is.
+        Vector3 muzzlePosition = observed.SourceVisible ? _mechanicalHistory.MoveMuzzle(combatEvent.Source, sourceTransform.Position, observed.MuzzlePosition) : observed.MuzzlePosition;
 
         VfxPresentationDefinition muzzleDefinition =
             VfxPresentationCatalog.Get(

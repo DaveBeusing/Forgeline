@@ -98,7 +98,8 @@ internal sealed class UnitHighlights
     public (Vector4? Silhouette, Vector4? Outline) Resolve(in RenderInstance instance)
     {
         PlayerId owner = instance.Selectable.Owner;
-        if (!Active || !instance.UnitFeature.IsSpecified || instance.UnitFeature.IsWreck || !owner.IsSpecified) return default;
+        if (!Active || !instance.UnitFeature.IsSpecified || instance.UnitFeature.IsWreck || !owner.IsSpecified ||
+            instance.MechanicalPose.Infantry is { IsSpecified: true, Action: InfantryAction.Death }) return default;
         bool enemy = owner != _player;
         Vector4 color = _settings.TeamColor(enemy, enemy ? Enemy : Friendly);
         bool pointed = _pointed.Contains(instance.Entity), marked = pointed || _selected.Contains(instance.Entity);
