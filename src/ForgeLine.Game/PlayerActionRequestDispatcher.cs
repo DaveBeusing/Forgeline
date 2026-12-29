@@ -178,6 +178,12 @@ public static class PlayerActionRequestDispatcher
                     request.Kind == PlayerActionRequestKind.UseCover, observedTick);
                 return true;
 
+            case PlayerActionRequestKind.SmokeWhenAimedAt:
+            case PlayerActionRequestKind.SmokeOnOrder:
+                receipt = gateway.SubmitAutomaticSmoke(player, request.TacticalEntities ?? [],
+                    request.Kind == PlayerActionRequestKind.SmokeWhenAimedAt, observedTick);
+                return true;
+
             case PlayerActionRequestKind.AdvanceBalanced:
             case PlayerActionRequestKind.AdvanceFast:
             case PlayerActionRequestKind.AdvanceCareful:

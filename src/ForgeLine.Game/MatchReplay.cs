@@ -1002,6 +1002,10 @@ public static class ReplayCommandCodec
                 PlayerTacticalActionCommand.SetCoverUse(command.Issuer, command.Entities,
                     command.TacticalOperation == PlayerTacticalActionOperation.UseCover,
                     submittedAtTick, scenario.Intelligence, scenario.Services.Weapons, scenario.Services.ArtilleryWeapons),
+            PlayerTacticalActionOperation.SmokeWhenAimedAt or PlayerTacticalActionOperation.SmokeOnOrder =>
+                PlayerTacticalActionCommand.SetAutomaticSmoke(command.Issuer, command.Entities,
+                    command.TacticalOperation == PlayerTacticalActionOperation.SmokeWhenAimedAt,
+                    submittedAtTick, scenario.Intelligence, scenario.Services.Weapons, scenario.Services.ArtilleryWeapons),
             PlayerTacticalActionOperation.AdvanceBalanced or PlayerTacticalActionOperation.AdvanceFast or PlayerTacticalActionOperation.AdvanceCareful =>
                 PlayerTacticalActionCommand.SetAdvance(command.Issuer, command.Entities, command.TacticalOperation switch
                     {

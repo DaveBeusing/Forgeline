@@ -124,7 +124,7 @@ internal sealed class FireStatusCapture
     {
         int index = (int)report.Obstacle;
         counts[index]++;
-        meters[index] = MathF.Max(meters[index], report.MetersTooFar);
+        meters[index] = MathF.Max(meters[index], report.Meters);
     }
 
     /// <summary>The reason of most units. Among equals the one that comes first in <see cref="FireObstacle"/>.</summary>

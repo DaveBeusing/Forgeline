@@ -48,7 +48,9 @@ public enum PlayerActionRequestKind : byte
     LaunchSmoke = 38,
     AdvanceBalanced = 39,
     AdvanceFast = 40,
-    AdvanceCareful = 41
+    AdvanceCareful = 41,
+    SmokeWhenAimedAt = 42,
+    SmokeOnOrder = 43
 }
 
 public readonly record struct PlayerActionRequest(
@@ -374,6 +376,9 @@ public readonly record struct PlayerActionRequest(
 
     public static PlayerActionRequest SetCoverUse(IReadOnlyList<EntityId> entities, bool useCover) =>
         CreateTactical(useCover ? PlayerActionRequestKind.UseCover : PlayerActionRequestKind.StayInPlace, entities);
+
+    public static PlayerActionRequest SetAutomaticSmoke(IReadOnlyList<EntityId> entities, bool automatic) =>
+        CreateTactical(automatic ? PlayerActionRequestKind.SmokeWhenAimedAt : PlayerActionRequestKind.SmokeOnOrder, entities);
 
     public static PlayerActionRequest SetAdvance(IReadOnlyList<EntityId> entities, AdvanceBehaviour behaviour) =>
         CreateTactical(behaviour switch

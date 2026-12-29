@@ -23,7 +23,7 @@ public sealed class SettlementBuildingDamageSystem(SettlementBuildingState build
             if (artillery.TryGet(item.Weapon, out var shell))
                 ChangedBuildingsThisTick += buildings.ApplyBlast(item.Position, shell!.AreaRadiusMeters,
                     shell.Damage.Amount, shell.MinimumDamageFraction);
-            else if (weapons.TryGet(item.Weapon, out var weapon) && weapon!.DeliveryModel == WeaponDeliveryModel.PhysicalProjectile)
+            else if (weapons.TryGet(item.Weapon, out var weapon) && weapon!.DeliveryModel != WeaponDeliveryModel.Hitscan)
                 ChangedBuildingsThisTick += buildings.ApplyBlast(item.Position, 6, weapon.Damage.Amount);
         }
         buildings.FlushGeometry();

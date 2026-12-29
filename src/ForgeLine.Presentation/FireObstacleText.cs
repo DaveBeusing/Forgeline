@@ -34,7 +34,7 @@ public static class FireObstacleText
 
     private static string Hint(FireReport report, bool closing) => closing && report.Obstacle is (FireObstacle.OutOfRange or FireObstacle.NoLineOfFire) ? Text("Closing")
         // Rounded up to five metres, so that the number does not flicker and is always enough.
-        : Text(report.Obstacle + "Hint").Replace("{0}", Number(Math.Max(5, (int)MathF.Ceiling(report.MetersTooFar / 5) * 5)), StringComparison.Ordinal);
+        : Text(report.Obstacle + "Hint").Replace("{0}", Number(Math.Max(5, (int)MathF.Ceiling(report.Meters / 5) * 5)), StringComparison.Ordinal);
 
     private static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
 

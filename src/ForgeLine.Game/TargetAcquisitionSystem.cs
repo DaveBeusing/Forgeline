@@ -503,6 +503,12 @@ public sealed class TargetAcquisitionSystem : ISimulationSystem
             return false;
         }
 
+        if (distanceSquared < weapon.MinimumRangeMeters * weapon.MinimumRangeMeters)
+        {
+            Reject(source, candidate, candidatePosition, TargetRejectionReason.TooClose, recordRejection);
+            return false;
+        }
+
         if (!WeaponSetupSystem.Covers(context.Entities, source, sourceTransform.Position, candidatePosition))
         {
             Reject(source, candidate, candidatePosition, TargetRejectionReason.OutsideArc, recordRejection);

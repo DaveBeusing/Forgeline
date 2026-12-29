@@ -17,6 +17,7 @@ public static class DirectorateContent
         public static readonly WeaponId ScoutAutocannon = new(20_003);
         public static readonly WeaponId MainBattleCannon = new(20_004);
         public static readonly WeaponId MachineGun = new(20_005);
+        public static readonly WeaponId AntiTankMissile = new(20_006);
         public static readonly WeaponId MobileArtillery = new(21_001);
     }
 
@@ -64,7 +65,8 @@ public static class DirectorateContent
                 new(UnitIds.CargoTruck, ContentAvailabilityTier.IndustrialFoundation),
                 new(UnitIds.SupplyTruck, ContentAvailabilityTier.IndustrialFoundation),
                 new(UnitIds.MainBattleTank, ContentAvailabilityTier.MechanizedWarfare),
-                new(UnitIds.MobileArtillery, ContentAvailabilityTier.MechanizedWarfare)
+                new(UnitIds.MobileArtillery, ContentAvailabilityTier.MechanizedWarfare),
+                new(UnitIds.AntiTankTeam, ContentAvailabilityTier.MechanizedWarfare)
             ]
         };
 
@@ -81,7 +83,8 @@ public static class DirectorateContent
             CreateMobileArtillery(),
             CreateCargoTruck(),
             CreateSupplyTruck(),
-            CreateMachineGunTeam()
+            CreateMachineGunTeam(),
+            CreateAntiTankTeam()
         ]);
 
     public static WeaponCatalog CreateWeaponCatalog()
@@ -177,6 +180,26 @@ public static class DirectorateContent
                         TargetClassMask.Structure,
                         penetration: 185.0),
                 suppression: new WeaponSuppression(perShot: 0.4, radiusMeters: 12.0f)));
+
+        catalog.Add(
+            new WeaponDefinition(
+                WeaponIds.AntiTankMissile,
+                rangeMeters: 300.0f,
+                fireIntervalTicks: 20,
+                ammunitionPerShot: 10.0,
+                new DamagePayload(290.0),
+                WeaponDeliveryModel.GuidedMissile,
+                magazineSize: 1,
+                reloadTicks: 180,
+                projectileSpeedMetersPerSecond: 120.0f,
+                projectileRadiusMeters: 0.2f,
+                projectileLifetimeTicks: 80,
+                effectiveness:
+                    new WeaponEffectiveness(
+                        TargetClassMask.LightVehicle |
+                        TargetClassMask.ArmoredVehicle,
+                        penetration: 150.0),
+                minimumRangeMeters: 40.0f));
 
         return catalog;
     }
@@ -384,6 +407,53 @@ public static class DirectorateContent
             InitialFuelFraction = 0.5,
             InitialAmmunitionFraction = 0.5,
             TargetPriority = 45
+        };
+
+    private static UnitDefinition CreateAntiTankTeam() =>
+        new()
+        {
+            Id = UnitIds.AntiTankTeam,
+            RequiredTechnologyCapability = TechnologyCapabilityIds.MechanizedSystems,
+            Faction = FactionId,
+            Key = "directorate.unit.anti_tank_team",
+            DisplayName = "Anti-Tank Team",
+            RequiredProductionCapability = UnitProductionCapability.Infantry,
+            ProductionTicks = 130,
+            Costs =
+            [
+                new UnitResourceCost(ResourceIds.Steel, 40.0),
+                new UnitResourceCost(ResourceIds.Electronics, 24.0),
+                new UnitResourceCost(ResourceIds.Fuel, 5.0),
+                new UnitResourceCost(ResourceIds.Ammunition, 40.0)
+            ],
+            MovementClass = NavigationMovementClass.Infantry,
+            Movement =
+                new GroundMovement(
+                    maximumSpeed: 6.4f,
+                    acceleration: 7.0f,
+                    deceleration: 10.0f,
+                    turnRateRadiansPerSecond: MathF.PI * 1.5f,
+                    radius: 0.9f,
+                    stopRadius: 0.6f,
+                    separationRadius: 2.4f,
+                    obstacleLookAhead: 4.0f,
+                    maximumSlopeDegrees: 45.0f,
+                    heightOffset: 0.9f),
+            VisualScale = new Vector3(1.8f, 1.8f, 1.8f),
+            VisualId = 209,
+            TargetClass = TargetClass.Infantry,
+            MaximumHealth = 60.0,
+            ArmorProfileId = ArmorIds.Infantry,
+            WeaponId = WeaponIds.AntiTankMissile,
+            Setup = new WeaponSetup(ticks: 40, arcDegrees: 120.0f),
+            SteersMissiles = true,
+            VisualSensorRangeMeters = 200.0f,
+            FuelCapacity = 8.0,
+            AmmunitionCapacity = 40.0,
+            FuelConsumptionPerMeter = 0.004,
+            InitialFuelFraction = 0.5,
+            InitialAmmunitionFraction = 1.0,
+            TargetPriority = 50
         };
 
     private static UnitDefinition CreateScoutVehicle() =>
