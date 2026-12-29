@@ -60,6 +60,23 @@ public sealed class SquadLossesTests
     }
 
     [Fact]
+    public void TheReferenceSceneShowsEveryFormation()
+    {
+        VisualReferenceScene scene = VisualReferenceScene.Create(VisualReferenceSceneKind.SquadFormations, CentralDivideTerrainFactory.Create(CentralDivideBattlefield.Create()));
+        RenderInstance[] squads = [.. scene.Snapshot.Instances.ToArray().Where(instance => instance.MechanicalPose.Infantry.Soldiers is not null &&
+            Vector3.Distance(instance.Transform.Position, scene.Target) < 45)];
+        Assert.Equal(2, squads.Count(static squad => squad.MechanicalPose.Infantry.Action == InfantryAction.Death));
+        int[] standing = [.. squads.Where(static squad => squad.MechanicalPose.Infantry.Action != InfantryAction.Death)
+            .Select(static squad => squad.MechanicalPose.Infantry.Soldiers!.All.ToArray().Count(static soldier => soldier.IsPresent)).Order()];
+        Assert.Equal([2, 4, 4, 4, 4], standing);
+        Soldier[] marching = Assert.Single(squads.Select(static squad => squad.MechanicalPose.Infantry.Soldiers!.All.ToArray()),
+            static soldiers => soldiers.All(static soldier => soldier.Pose.Action is InfantryAction.Walk or InfantryAction.Run));
+        // They follow the street one behind the other, and go around what stands in the way.
+        Assert.True(marching.Max(static soldier => soldier.Place.Y) - marching.Min(static soldier => soldier.Place.Y) > 4, string.Join(" ", marching.Select(static soldier => soldier.Place)));
+        Assert.All(marching, static soldier => Assert.InRange(MathF.Abs(soldier.Place.X), 0, 2));
+    }
+
+    [Fact]
     public void ASquadSeenForTheFirstTimeShowsItsStrengthWithoutLosses()
     {
         using MatchRuntime match = WorldHoverExtractionTests.CreateScenario();

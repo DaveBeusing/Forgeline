@@ -129,7 +129,8 @@ internal static class SquadMovement
         }
         else
         {
-            bool column = moves && squad.Input.Posture == InfantryPosture.Standing && !squad.Input.Aiming && surroundings.TryFindRoad(center, out Vector2 road) &&
+            // Streets lead through towns, where a squad is always in cover.
+            bool column = moves && squad.Input.Posture is (InfantryPosture.Standing or InfantryPosture.Cover) && !squad.Input.Aiming && surroundings.TryFindRoad(center, out Vector2 road) &&
                 MathF.Abs(Vector2.Dot(road, squad.Way)) > .8f * squad.Way.Length();
             float heading = moves ? MathF.Atan2(squad.Way.X, squad.Way.Y) : yaw;
             bool alert = squad.Input.Aiming || squad.Input.Posture is not InfantryPosture.Standing;
