@@ -5,7 +5,7 @@ namespace ForgeLine.AssetCompiler;
 
 public static class AssetPipelineCompiler
 {
-    public const string CompilerVersion = "1.13.0";
+    public const string CompilerVersion = "1.14.0";
     public const int RuntimeVersion = RuntimeAssetIntegrity.SupportedRuntimeVersion;
 
     private static readonly JsonSerializerOptions JsonOptions = RuntimeAssetCatalog.CreateJsonOptions();
@@ -77,6 +77,7 @@ public static class AssetPipelineCompiler
             StringComparer.Ordinal) ?? new Dictionary<string, RuntimeAssetRecord>(StringComparer.Ordinal);
 
         var recordsById = new Dictionary<AssetId, RuntimeAssetRecord>();
+        var sheets = new Dictionary<string, (ViewSheet Sheet, ViewPictures Pictures)>(StringComparer.Ordinal);
         var compiledCount = 0;
         var skippedCount = 0;
 
@@ -126,7 +127,7 @@ public static class AssetPipelineCompiler
                     : "invalid-payload-or-path";
                 reporter.Report("asset", "rebuild", id: node.Id.Value, path: node.SourcePath,
                     detail: $"reason={rebuildReason} type={node.Definition.Type} format={node.Definition.TextureFormat} quality={node.Definition.TextureCompressionQuality}");
-                var imported = reporter.Measure("import", () => Import(node, normalizedSourceRoot, nodes, recordsById, normalizedRuntimeRoot, reporter), node.Id.Value, node.SourcePath);
+                var imported = reporter.Measure("import", () => Import(node, normalizedSourceRoot, nodes, recordsById, normalizedRuntimeRoot, reporter, sheets), node.Id.Value, node.SourcePath);
                 AddCompilationDiagnostic(
                     node,
                     imported,
@@ -352,8 +353,8 @@ public static class AssetPipelineCompiler
         {
             RuntimeAssetType.Skin => extension is ".gltf" or ".glb",
             RuntimeAssetType.Animation => extension is ".gltf" or ".glb",
-            RuntimeAssetType.Mesh => extension is ".gltf" or ".glb",
-            RuntimeAssetType.Texture => extension is ".png" or ".tga",
+            RuntimeAssetType.Mesh => extension is ".gltf" or ".glb" || ViewSheet.IsSource(sourcePath),
+            RuntimeAssetType.Texture => extension is ".png" or ".tga" || ViewSheet.IsSource(sourcePath),
             RuntimeAssetType.Material => extension == ".json",
             RuntimeAssetType.UiSkin => extension == ".json",
             _ => false,
@@ -608,6 +609,23 @@ public static class AssetPipelineCompiler
             }
         }
 
+        if (ViewSheet.IsSource(sourcePath))
+        {
+            try
+            {
+                ViewSheet sheet = ViewSheet.Read(sourcePath);
+                rawDependencies.AddRange(sheet.Meshes);
+                rawDependencies.AddRange(sheet.Materials);
+                if (definition.Type == RuntimeAssetType.Mesh) _ = sheet.Find(definition.ViewsOf);
+                else if (definition.ViewsOf is { } material && !sheet.Materials.Contains(material, StringComparer.Ordinal))
+                    throw new InvalidDataException($"The view sheet does not use the material '{material}'.");
+            }
+            catch (Exception exception) when (exception is IOException or JsonException or InvalidDataException or ArgumentException)
+            { diagnostics.Add(new("ASSET053", AssetCompilerDiagnosticSeverity.Error, exception.Message, ownerId.Value, ToRelativePath(sourceRoot, sourcePath))); }
+        }
+        else if (definition.ViewsOf is not null)
+            diagnostics.Add(new("ASSET053", AssetCompilerDiagnosticSeverity.Error, "viewsOf needs a view sheet as the source.", ownerId.Value, ToRelativePath(sourceRoot, sourcePath)));
+
         if (definition.Type == RuntimeAssetType.UiSkin)
         {
             try { rawDependencies.AddRange(UiSkinImporter.Read(sourcePath).Pages.Select(p => p.Id)); }
@@ -713,6 +731,8 @@ public static class AssetPipelineCompiler
                             node.Definition.Source));
                     }
                     else if (node.Definition.Type == RuntimeAssetType.Mesh &&
+                             // A card shows the materials of its object in textures of its own.
+                             lodNode.Definition.ViewsOf is null &&
                              !node.Definition.MaterialReferences.SequenceEqual(
                                  lodNode.Definition.MaterialReferences,
                                  StringComparer.Ordinal))
@@ -965,8 +985,10 @@ public static class AssetPipelineCompiler
     private static ImportedAssetPayload Import(
         AssetNode node,
         string sourceRoot,
-        IReadOnlyDictionary<AssetId, AssetNode> nodes, Dictionary<AssetId, RuntimeAssetRecord> records, string runtimeRoot, AssetCompilationReporter reporter)
+        IReadOnlyDictionary<AssetId, AssetNode> nodes, Dictionary<AssetId, RuntimeAssetRecord> records, string runtimeRoot, AssetCompilationReporter reporter,
+        Dictionary<string, (ViewSheet Sheet, ViewPictures Pictures)> sheets)
     {
+        if (ViewSheet.IsSource(node.SourcePath)) return ImportViews(node, nodes, records, runtimeRoot, reporter, sheets);
         if (node.Definition.Type == RuntimeAssetType.Mesh)
         {
             MeshMaterialRequirement[] requirements =
@@ -1029,6 +1051,55 @@ public static class AssetPipelineCompiler
             _ => throw new InvalidDataException(
                 $"Asset type '{node.Definition.Type}' is unsupported."),
         };
+    }
+
+    private static ImportedAssetPayload ImportViews(AssetNode node, IReadOnlyDictionary<AssetId, AssetNode> nodes, Dictionary<AssetId, RuntimeAssetRecord> records,
+        string runtimeRoot, AssetCompilationReporter reporter, Dictionary<string, (ViewSheet Sheet, ViewPictures Pictures)> sheets)
+    {
+        // All assets of a sheet share its pictures.
+        if (!sheets.TryGetValue(node.SourcePath, out (ViewSheet Sheet, ViewPictures Pictures) baked))
+            sheets.Add(node.SourcePath, baked = reporter.Measure("view-sheet", () => Photograph(ViewSheet.Read(node.SourcePath)), node.Id.Value, node.SourcePath));
+        SourceAssetDefinition definition = node.Definition;
+        if (definition.Type == RuntimeAssetType.Mesh)
+        {
+            if (definition.MaterialReferences.Count != 1) throw new InvalidDataException("A view card needs exactly one material.");
+            int number = baked.Sheet.Find(definition.ViewsOf);
+            (int x, int y) = baked.Sheet.CornerOf(number);
+            System.Numerics.Vector2 size = new(baked.Sheet.Width, baked.Sheet.Height);
+            RuntimeMeshData card = ViewCard.Create(baked.Pictures.Cards[number].Center, baked.Pictures.Cards[number].Half, new System.Numerics.Vector2(x, y) / size,
+                new System.Numerics.Vector2(baked.Sheet.Picture) / size, baked.Sheet.Yaws, baked.Sheet.Pitches, definition.MaterialReferences[0]);
+            // A renderer scales every level by its bounds, so the card has those of its object.
+            return new(card.ToPayload(), records[AssetId.Parse(definition.ViewsOf!)].Bounds, [], new(4, 6, 1, 1, true, true, 0, 0, 0, 0));
+        }
+        TextureData picture = definition.TextureUsage switch
+        {
+            RuntimeTextureUsage.BaseColor => baked.Pictures.Colors[definition.ViewsOf is null ? 0 : baked.Sheet.Materials.ToList().IndexOf(definition.ViewsOf)],
+            RuntimeTextureUsage.Normal => baked.Pictures.Normals,
+            RuntimeTextureUsage.Orm => baked.Pictures.Surfaces,
+            _ => throw new InvalidDataException("A view sheet has base colors, normals and surfaces only.")
+        };
+        return TextureImporter.Import(node.SourcePath, definition.TextureColorSpace, definition.TextureUsage, definition.TextureGenerateMipmaps, definition.TextureMaxMipLevels,
+            definition.TextureMaxDimension, definition.TextureFormat, definition.TextureCompressionQuality, reporter, node.Id.Value, picture: picture);
+
+        (ViewSheet, ViewPictures) Photograph(ViewSheet sheet)
+        {
+            RuntimeMeshData[] meshes = [.. sheet.Meshes.Select(id =>
+            {
+                RuntimeAssetRecord record = records[AssetId.Parse(id)];
+                return RuntimeMeshData.FromPayload(RuntimeAssetFile.Read(Path.Combine(runtimeRoot, record.RuntimePath), RuntimeAssetType.Mesh, record.RuntimeBytes, record.RuntimeHash).Payload);
+            })];
+            ViewMaterial[] materials = [.. sheet.Materials.Select(id =>
+            {
+                MaterialSourceDefinition material = MaterialImporter.ReadDefinition(nodes[AssetId.Parse(id)].SourcePath);
+                if (material.BaseColorTexture is null || material.EmissiveTexture is not null || material.UvScale is not [1, 1] || material.UvOffset is not [0, 0])
+                    throw new InvalidDataException($"Material '{id}' cannot be photographed. It needs a base color texture and neither a glow nor another scale.");
+                float[] factor = material.BaseColorFactor;
+                return new ViewMaterial(Levels(material.BaseColorTexture)!, Levels(material.NormalTexture), Levels(material.OrmTexture), new(factor[0], factor[1], factor[2], factor[3]), material.Foliage);
+            })];
+            return (sheet, ViewBaker.Bake(sheet, meshes, materials));
+        }
+
+        ViewTexture? Levels(string? id) => id is null ? null : TextureImporter.ReadLevels(nodes[AssetId.Parse(id)].SourcePath, nodes[AssetId.Parse(id)].Definition, reporter);
     }
 
     private static MeshMaterialRequirement[] GetMeshMaterialRequirements(

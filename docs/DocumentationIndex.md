@@ -543,6 +543,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Small snapshots and their changes](adr/SmallSnapshotsAndTheirChanges.md) | Decision | `docs/adr/SmallSnapshotsAndTheirChanges.md` |
 | [Smooth match start](adr/SmoothMatchStart.md) | Decision | `docs/adr/SmoothMatchStart.md` |
 | [Spatial index that follows changes](adr/SpatialIndexThatFollowsChanges.md) | Decision | `docs/adr/SpatialIndexThatFollowsChanges.md` |
+| [Smooth detail changes and view cards](adr/SmoothDetailChanges.md) | Decision | `docs/adr/SmoothDetailChanges.md` |
 | [Stock draft freshness and contextual values](adr/StockDraftFreshnessAndContext.md) | Decision | `docs/adr/StockDraftFreshnessAndContext.md` |
 | [Strategic logistics capacity projection](adr/StrategicLogisticsCapacityProjection.md) | Decision | `docs/adr/StrategicLogisticsCapacityProjection.md` |
 | [Temporal antialiasing](adr/TemporalAntialiasing.md) | Decision | `docs/adr/TemporalAntialiasing.md` |

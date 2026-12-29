@@ -610,9 +610,9 @@ Trees, bushes, dead trunks and stumps come from one kit of 26 models with leaves
 
 - **Plants:** oak, beech, birch, poplar, spruce and pine in three shapes each, hazel, hawthorn, elder and juniper, two dead trunks and two stumps. `ForestCatalog` holds their names and sizes. `build/Author-Forest.py` creates them, see [Asset pipeline](AssetPipeline.md#forest-kit).
 - **Leaves:** crowns are clusters of small planes with leaves. The pixel shader cuts them out and smooths the edge with the samples of multisampling. The normals follow the crown and not the single plane, so a crown is shaded as one round shape. Light from behind shines through the leaves (`LeafLight` in `PbrLighting.hlsli`).
-- **Distance:** a tree has four levels, from 1,500 to 4,000 triangles nearby down to a flat picture of eight triangles far away. The size on the screen chooses the level (`SelectForestLevel`). Around each threshold both levels are drawn, each with its share of the pixels, so nothing jumps.
-- **Shadows:** shadows are cut out like the leaves and use the third level or a coarser one.
-- **Wind:** the whole plant bends in the wave of the wind, as before.
+- **Distance:** a tree has four levels, from 1,500 to 4,000 triangles nearby down to a [view card](#view-cards) of two triangles far away. The size on the screen chooses the level (`SelectForestLevel`). Every tree has limits of its own, so a wood changes tree by tree. Right at its limit a tree shows both levels, each with its share of the pixels, so nothing jumps.
+- **Shadows:** shadows are cut out like the leaves and use the third level or a coarser one. The card turns to the light and shows what the light sees.
+- **Wind:** the whole plant bends in the wave of the wind, as before. View cards stand still, because at their size a crown would move by less than a pixel.
 - **Places:** new skirmish maps use the profile `scatter.temperate.v2` with woods, clearings and rows of trees, see [Deterministic environment scatter](EnvironmentScatter.md#version-2-woods). Older maps and saves keep every place. `ForestPalette` only shows a new plant of the same height there.
 - Plants stay a picture. They do not block movement or sight, as before.
 - **Far away:** the graphics card chooses the visible plants from the whole map. Where trees become tiny, some leave one after another and the others grow a little, so a wood looks equally dense. Forests stay visible in the whole-map overview.
@@ -620,6 +620,19 @@ Trees, bushes, dead trunks and stumps come from one kit of 26 models with leaves
 - **Less work for the graphics card:** the setting **Object detail** chooses how early a tree changes to a coarser level. The preset `Low` changes earliest.
 
 The reasons are in the decision records about [the forest kit](adr/ForestKitAndWoods.md) and [plants placed by the graphics card](adr/PlantsPlacedByTheGraphicsCard.md).
+
+### View cards
+
+Trees, bushes and large houses that are far away are drawn as one square with a picture of the object, `ViewCard` in the asset library and `ViewCard.hlsli` in the shaders.
+
+- **Pictures:** eight directions around the object and four heights from 10 to 85 degrees. The asset compiler takes them, see [view sheets](AssetPipeline.md#view-sheets). The square always faces the camera.
+- **Between two pictures:** the pixel follows its line of sight through the depth of the picture, so the outline is right although the picture was taken from a slightly different direction. Near the middle between two directions, a fixed pattern mixes both pictures.
+- **Light and depth:** the pictures hold colors, normals, the surface and the depth. Cards are lit like meshes, receive shadows and meet the ground and their neighbors at the right place.
+- **Levels:** a tree changes to its card at a size of 58 pixels, a house where a meter covers 0.9 pixels. Buildings of the players keep their meshes.
+
+![Meshes and their cards from six directions](evidence/smooth-detail/cards.png)
+
+The reasons are in the decision record about [smooth detail changes](adr/SmoothDetailChanges.md).
 
 ## Direction of scene depth
 

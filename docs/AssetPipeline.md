@@ -431,7 +431,8 @@ The compiler builds an explicit graph from:
 - texture references;
 - material-owned texture references;
 - LOD references;
-- collision references.
+- collision references;
+- the meshes, materials and textures that a view sheet shows.
 
 Compilation fails before output publication when a required reference is missing or when a circular dependency exists. Typed references are also validated, for example material references must target materials and collision/LOD references must target meshes.
 
@@ -712,6 +713,16 @@ The Blender masters of the former flat textures stay as saved sources, see [Save
 `build/Author-Forest.py` writes the trees, bushes, dead trunks and stumps with all their levels, and the shared leaf pictures for summer and autumn, from `assets/source/world/authoring/forest.kit.json`. It needs Python with NumPy and Pillow. The same recipe always gives the same files. After a change, copy the sizes from `exports.json` to `ForestCatalog.cs`; a test compares both. The leaf pictures compile to 1024 x 1024. Twice that size would exceed the 96 MiB for pinned models and textures.
 
 A material with `"foliage": true` in its source file is drawn from both sides and cut out by the alpha of its base color. The blue part of its ORM texture says how much of a pixel is leaf, so that light shines through leaves and not through bark. Shadows use the same cut.
+
+### View sheets
+
+A file `*.views.json` describes a sheet with pictures of objects from many directions. The [view cards](Graphics.md#view-cards) of distant trees and houses show them. The file holds the size of a picture in pixels, the number of directions around the object (`yaws`) and of heights (`pitches`), the number of objects side by side (`columns`), the materials that may appear, and the meshes.
+
+- **Textures** name the file as their source, together with `viewsOf`: the material whose colors they show. With `textureUsage` they become the sheet of colors, normals or surface. The alpha of the normals holds the depth.
+- **Meshes** name the same file. The mesh with the ID `<object>_lod3` becomes a square that knows its place in the sheet.
+- **Materials** of the cards set `"views": true`.
+
+The compiler draws the first reduced form of each object without a graphics card, with 16 samples per pixel, so the result is the same everywhere. The sheets depend on the meshes, materials and textures that they show and are made again when one of them changes. `build/Author-Forest.py` and `build/Author-Settlement.py` write these files.
 
 ### Environment kit
 

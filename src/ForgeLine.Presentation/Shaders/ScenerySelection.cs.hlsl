@@ -43,7 +43,7 @@ RWByteAddressBuffer MotionRows : register(u2);
 // View 0 is the main camera, 1 to 4 are shadows. The last list shows what moves in the main view once more.
 static const uint RealViews = 5, MotionList = 5, Lists = 6;
 static const uint ItemBytes = 24, LookBytes = 192, ClusterBytes = 32, RowBytes = 112, MotionRowBytes = 128;
-static const uint PlantTrait = 1, Forest = 2, LimitsBySize = 4, Crop = 8, Landmark = 1;
+static const uint PlantTrait = 1, Forest = 2, LimitsBySize = 4, Crop = 8, CardsAtTheEnd = 16, Landmark = 1;
 // A choice holds a bit for every list, then the level, whether the next one shows too, the rank and the size.
 static const uint LevelShift = 6, FadeBit = 1u << 8, RankShift = 9, SizeShift = 17;
 // The totals begin with the parts of the views and with numbers for the diagnostics.
@@ -230,7 +230,7 @@ void CSMain(uint3 id : SV_DispatchThreadID, uint3 group : SV_GroupID)
         Totals.InterlockedAdd(0, fades ? 2 : 1, ignored);
         Totals.InterlockedAdd(VisibleTotal, 1, ignored);
         Totals.InterlockedAdd(LevelTotals + level * 4, 1, ignored);
-        if (shape.Sway > 0 && pixels > 18 && FrameWord(20) != 0)
+        if (shape.Sway > 0 && pixels > 18 && FrameWord(20) != 0 && !(shape.Traits & CardsAtTheEnd && level == 3))
         {
             Totals.InterlockedAdd(MovingTotal, 1, ignored);
             if (FrameWord(21) != 0) choice |= 1u << MotionList;
@@ -294,7 +294,7 @@ void CSMain(uint3 id : SV_DispatchThreadID, uint3 group : SV_GroupID)
         if (!(choice >> list & 1)) continue;
         bool shadowList = list > 0 && list < RealViews;
         Counts.InterlockedAdd((list * groups + (shadowList ? shaded : near)) * 4, 1, ignored);
-        if (!shadowList && choice & FadeBit) Counts.InterlockedAdd((list * groups + GroupOf(look, level + 1)) * 4, 1, ignored);
+        if (!shadowList && choice & FadeBit && !(list == MotionList && level == 2)) Counts.InterlockedAdd((list * groups + GroupOf(look, level + 1)) * 4, 1, ignored);
     }
 }
 #endif
@@ -410,7 +410,8 @@ void CSMain(uint3 id : SV_DispatchThreadID, uint3 group : SV_GroupID)
         if (!(choice >> list & 1)) continue;
         bool shadowList = list > 0 && list < RealViews;
         WriteLevel(look, shadowList ? max(level, shape.ShadowLevel) : level, list, whole, before, color, shadowList ? 1 : opacity);
-        if (!shadowList && choice & FadeBit) WriteLevel(look, level + 1, list, whole, before, color, -stays);
+        // What is still a mesh moves with the wind, the card that comes after it does not.
+        if (!shadowList && choice & FadeBit && !(list == MotionList && level == 2)) WriteLevel(look, level + 1, list, whole, before, color, -stays);
     }
 }
 #endif

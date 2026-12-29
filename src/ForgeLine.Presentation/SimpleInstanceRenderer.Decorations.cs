@@ -43,7 +43,7 @@ public sealed partial class SimpleInstanceRenderer
         string result = high;
         if (level > 0 && _decorationCatalog is not null && _decorationCatalog.TryGet(AssetId.Parse(high), out var record))
             result = record!.Lods.Where(l => l.Level > 0 && l.Level <= level).OrderBy(l => l.Level).Select(l => l.AssetId).LastOrDefault() ?? high;
-        if (_decorationMeshes.Count >= 3 * ChunkDecorationSnapshot.MaximumAssets) throw new InvalidOperationException("Decoration LOD binding budget exceeded.");
+        if (_decorationMeshes.Count >= ForestCatalog.Levels * ChunkDecorationSnapshot.MaximumAssets) throw new InvalidOperationException("Decoration LOD binding budget exceeded.");
         _decorationMeshes.TryAdd((high, level), result);
         return result;
     }

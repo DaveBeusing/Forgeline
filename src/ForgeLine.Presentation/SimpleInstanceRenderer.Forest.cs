@@ -37,13 +37,16 @@ public sealed partial class SimpleInstanceRenderer
                 // Stumps have no fourth view and retain their last real mesh.
                 meshes[level] = mesh >= 0 ? mesh : level > 0 ? meshes[level - 1] : -1;
             }
-            int summer = FindMaterial(ForestCatalog.SummerMaterialId), autumn = FindMaterial(ForestCatalog.AutumnMaterialId);
+            int leaves = FindMaterial(ForestCatalog.MaterialFor(decoration.Autumn, card: false)), pictures = FindMaterial(ForestCatalog.MaterialFor(decoration.Autumn, card: true));
+            // The last mesh of a stump stays one.
+            if (meshes[^1] == meshes[^2]) pictures = leaves;
             if (_unresolved || meshes[0] < 0) return false;
             (int selected, float share) = SelectForestLevel(diameter, Owner._lodDiameterScale, decoration.StableId);
             look.Forest = true;
             look.ForestLevel = selected;
             look.Mesh = meshes[selected];
-            look.Material = decoration.Autumn ? autumn : summer;
+            look.Material = selected == ForestCatalog.CardLevel ? pictures : leaves;
+            look.CardMaterial = pictures;
             if (share > 0 && meshes[selected + 1] != look.Mesh) { look.FadeMesh = meshes[selected + 1]; look.FadeShare = share; }
             look.ShadowMesh = meshes[Math.Max(selected, 2)];
             CountLod(views, selected);
@@ -56,12 +59,19 @@ public sealed partial class SimpleInstanceRenderer
             if (visible != 0)
             {
                 PartSource part = source with { Views = (byte)visible };
+                // The pictures of a card do not follow the wind.
+                if (look.ForestLevel == ForestCatalog.CardLevel) part.Moves = false;
                 if (look.FadeMesh < 0) AddPart(transform, place, look.Mesh, -1, part);
                 else
                 {
                     float stays = 1 - look.FadeShare;
                     AddPart(transform, place, look.Mesh, -1, part with { Color = part.Color with { W = LevelFade.Coming(stays) } });
-                    AddPart(transform, place, look.FadeMesh, -1, part with { Color = part.Color with { W = LevelFade.Going(stays) } });
+                    AddPart(transform, place, look.FadeMesh, -1, part with
+                    {
+                        Color = part.Color with { W = LevelFade.Going(stays) },
+                        Material = look.ForestLevel + 1 == ForestCatalog.CardLevel ? look.CardMaterial : part.Material,
+                        Moves = part.Moves && look.ForestLevel + 1 != ForestCatalog.CardLevel
+                    });
                 }
             }
             if (shadows != 0) AddPart(transform, place, look.ShadowMesh, -1, source with { Views = (byte)shadows, Moves = false });

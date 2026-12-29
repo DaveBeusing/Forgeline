@@ -251,7 +251,7 @@ public sealed partial class SimpleInstanceRenderer
     }
 
     // Houses change their level at a number of pixels per meter, small objects at a size.
-    private static readonly float[] HouseLevelPixels = [5, 1.6f], ObjectLevelPixels = [65];
+    private static readonly float[] HouseLevelPixels = [5, 1.6f, .9f], ObjectLevelPixels = [65];
 
     private (int Level, float NextShare) SelectDecorationLod(in RenderInstance instance, float diameter) => instance.Decoration.IsSettlement
         ? SceneryDetail.Choose(HouseLevelPixels, diameter / instance.Transform.Scale.Length(), _lodDiameterScale, instance.Decoration.StableId)
@@ -417,7 +417,7 @@ public sealed partial class SimpleInstanceRenderer
         internal int RetainedLod;
         internal bool Building;
         internal bool Forest;
-        internal int ForestLevel, FadeMesh, ShadowMesh;
+        internal int ForestLevel, FadeMesh, ShadowMesh, CardMaterial;
         // The level into which scenery changes at this size, or zero.
         internal int NextLevel;
         internal float FadeShare;

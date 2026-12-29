@@ -33,6 +33,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
     private readonly IGraphicsPipeline? _decalPipeline;
     private readonly IGraphicsPipeline? _foliagePipeline;
     private readonly IGraphicsPipeline? _foliageShadowPipeline;
+    private readonly IGraphicsPipeline? _cardPipeline, _foliageCardPipeline, _cardShadowPipeline;
     private readonly IGraphicsBuffer _vertexBuffer;
     private readonly IGraphicsBuffer _indexBuffer;
     private readonly RenderAssetSession? _runtimeAssets;
@@ -127,7 +128,13 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
             {
                 _decalPipeline = DecalMaterialPipeline.Create(graphics, appearance);
                 _foliagePipeline = FoliageMaterialPipeline.Create(graphics, appearance);
-                if (graphics.DirectionalShadows.Enabled) _foliageShadowPipeline = DirectionalShadowCasterPipeline.Create(graphics, true, foliage: true);
+                _cardPipeline = ViewCardPipeline.Create(graphics, appearance, foliage: false);
+                _foliageCardPipeline = ViewCardPipeline.Create(graphics, appearance, foliage: true);
+                if (graphics.DirectionalShadows.Enabled)
+                {
+                    _foliageShadowPipeline = DirectionalShadowCasterPipeline.Create(graphics, true, foliage: true);
+                    _cardShadowPipeline = DirectionalShadowCasterPipeline.Create(graphics, true, views: true);
+                }
             }
 
             SimpleVertex[] vertices =
@@ -186,6 +193,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
             _vertexBuffer?.Dispose();
             _texturedPipeline?.Dispose();
             _decalPipeline?.Dispose(); _foliagePipeline?.Dispose(); _foliageShadowPipeline?.Dispose();
+            _cardPipeline?.Dispose(); _foliageCardPipeline?.Dispose(); _cardShadowPipeline?.Dispose();
             _runtimeAssets?.Dispose();
             _pipeline?.Dispose();
             _shadowPipeline?.Dispose();
@@ -374,6 +382,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         _vertexBuffer.Dispose();
         _texturedPipeline?.Dispose();
         _decalPipeline?.Dispose(); _foliagePipeline?.Dispose(); _foliageShadowPipeline?.Dispose();
+        _cardPipeline?.Dispose(); _foliageCardPipeline?.Dispose(); _cardShadowPipeline?.Dispose();
         _pipeline.Dispose();
         _shadowPipeline?.Dispose();
         _silhouettePipeline?.Dispose();

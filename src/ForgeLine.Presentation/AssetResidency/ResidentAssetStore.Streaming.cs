@@ -99,7 +99,7 @@ internal sealed partial class ResidentAssetStore
         foreach (AssetId id in _usingMaterials)
         {
             RuntimeMaterialResources material = _materials[id];
-            silhouetteChanged |= material.Foliage && ReferenceEquals(material.BaseColorTexture, before.Texture);
+            silhouetteChanged |= material.CutsShadows && ReferenceEquals(material.BaseColorTexture, before.Texture);
             RuntimeMaterialResources changed = material with
             {
                 BaseColorTexture = Now(material.BaseColorTexture), NormalTexture = Now(material.NormalTexture),

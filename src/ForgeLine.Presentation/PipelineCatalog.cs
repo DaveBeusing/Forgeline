@@ -20,6 +20,8 @@ public static class PipelineCatalog
         InstanceMaterialPipeline.CreatePipeline(recorder, appearance);
         InstanceMaterialPipeline.CreateTexturedPipeline(recorder, appearance);
         FoliageMaterialPipeline.Create(recorder, appearance);
+        ViewCardPipeline.Create(recorder, appearance, foliage: false);
+        ViewCardPipeline.Create(recorder, appearance, foliage: true);
         DecalMaterialPipeline.Create(recorder, appearance);
         GroundCoverPipeline.Create(recorder, appearance);
         UnitHighlightPipeline.Create(recorder, hiddenOnly: true);
@@ -30,6 +32,7 @@ public static class PipelineCatalog
             DirectionalShadowCasterPipeline.Create(recorder, instanced: true);
             DirectionalShadowCasterPipeline.Create(recorder, instanced: false);
             DirectionalShadowCasterPipeline.Create(recorder, instanced: true, foliage: true);
+            DirectionalShadowCasterPipeline.Create(recorder, instanced: true, views: true);
         }
         GpuParticleRenderer.CreatePipeline(recorder);
         GpuParticleRenderer.CreatePipeline(recorder, hasSheet: true);
