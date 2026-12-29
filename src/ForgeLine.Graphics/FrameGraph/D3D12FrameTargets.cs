@@ -28,7 +28,8 @@ internal sealed partial class D3D12GraphicsDevice
 
     private GameFrameKey CurrentFrameKey(int width, int height) => new(width, height, _configuration.BufferCount, _sceneOutput.Enabled,
         _sceneOutput.Enabled ? _sceneOutput.ResolutionScale : 1, _atmosphere.Enabled, _particleDepth, _directionalShadows.Resolution,
-        _postFrameCoverageMode is not null || !_configuration.ShareTargetMemory, Math.Max(1, _directionalShadows.CascadeCount), _ambientOcclusion.Enabled, TemporalAntialiasing, SceneReflections);
+        _postFrameCoverageMode is not null || !_configuration.ShareTargetMemory, Math.Max(1, _directionalShadows.CascadeCount), _ambientOcclusion.Enabled, TemporalAntialiasing, SceneReflections, FinishesInSteps,
+        ShowsAir && _directionalShadows.Enabled);
 
     /// <summary>Creates all targets that live on the card between passes. The swap chain brings the picture itself.</summary>
     private void CreateFrameTargets(int width, int height)
