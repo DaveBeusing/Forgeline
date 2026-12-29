@@ -95,10 +95,13 @@ public sealed class SettlementDamagePerformanceQualificationTests
             composition: fixture.Composition) with { Participants = CentralDivideScenario.CreateDefaultParticipants(false, false) },
             TestContext.Current.CancellationToken);
         var snapshots = new PresentationSnapshotBuffer();
+        var clock = new Stopwatch();
+        var audit = new Audit(match, clock);
         var gateway = new PlayerCommandGateway(match.Simulation, match.Services.BuildingCommands, match.BattlefieldRuntime.MatchStateEntity);
         var decorations = new ChunkDecorationProvider(AuthoredGroundDetail.Create(match.Battlefield, match.Terrain));
         match.Simulation.RegisterTickObserver(new PresentationExtractor(snapshots,
             new PresentationExtractionContext(match, Player, new PresentationInteractionState(), gateway), catalog, decorations));
+        match.Simulation.RegisterTickObserver(audit);
         match.Simulation.RunTicks(3, TestContext.Current.CancellationToken);
         Assert.Equal(TimeSpan.FromMilliseconds(50), match.Simulation.Clock.TickDuration);
         Assert.Equal(Targets, fixture.Guns.Count);
@@ -149,8 +152,6 @@ public sealed class SettlementDamagePerformanceQualificationTests
         var lights = new LocalLightRenderer(graphics, lighting);
         Vector3 target = fixture.Targets.Aggregate(Vector3.Zero, (sum, point) => sum + point) / Targets;
         var camera = new RtsCamera(new() { InitialTarget = target + Vector3.UnitY * 4, InitialDistance = distance, MaximumDistance = 2000 });
-        var clock = new Stopwatch();
-        var audit = new Audit(match, clock); match.Simulation.RegisterTickObserver(audit);
         var samples = new List<FrameSample>(4096);
         var pending = new Dictionary<ulong, FrameSample>();
         var submitted = new HashSet<ulong>();
