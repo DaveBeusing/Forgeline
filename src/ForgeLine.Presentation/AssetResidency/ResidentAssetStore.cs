@@ -40,7 +40,7 @@ internal sealed partial class ResidentAssetStore : IDisposable
     private readonly PreparedAssetSet _prepared;
     private long _residentTextureMipBytes;
     private readonly long _residentBudget;
-    internal const long MaximumResidentBytes = 96 * 1024 * 1024;
+    internal const long MaximumResidentBytes = 104 * 1024 * 1024;
     internal bool RequiredReady { get; private set; }
     internal PreparedAssetSet Prepared => _prepared;
     internal long ResidentTextureMipBytes => _residentTextureMipBytes;
@@ -93,7 +93,7 @@ internal sealed partial class ResidentAssetStore : IDisposable
     {
         if (_streamer is not null) return;
         if (checked(_residentMeshBytes + _residentTextureMipBytes + bytes) > _residentBudget)
-            throw new InvalidDataException("Required pinned visual assets exceed the 96 MiB resident policy.");
+            throw new InvalidDataException($"Required pinned visual assets exceed the {MaximumResidentBytes / (1024 * 1024)} MiB resident policy.");
     }
 
     public ResidentAssetStore(
