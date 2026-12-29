@@ -21,6 +21,10 @@ public readonly record struct RenderQualitySettings
     public GroundCoverDensity? GroundCover { get; init; }
     public bool? UnitBrightening { get; init; }
     public bool? SoldierMotion { get; init; }
+    /// <summary>How much bright light spreads in the picture, from zero to one.</summary>
+    public float? Glow { get; init; }
+    /// <summary>How crisp the picture is, from zero to one.</summary>
+    public float? Sharpness { get; init; }
     public AtmosphereQuality? Atmosphere { get; init; }
     public ParticleQuality? Particles { get; init; }
     public bool? LocalLights { get; init; }
@@ -35,6 +39,8 @@ public readonly record struct RenderQualitySettings
         Environment.Validate(); Vegetation.Validate(); TerrainResidency.Validate();
         if (ResolutionScale is { } scale && (!float.IsFinite(scale) || scale is < .5f or > 1))
             throw new ArgumentOutOfRangeException(nameof(ResolutionScale));
+        if (Glow is { } glow && (!float.IsFinite(glow) || glow is < 0 or > 1)) throw new ArgumentOutOfRangeException(nameof(Glow));
+        if (Sharpness is { } sharpness && (!float.IsFinite(sharpness) || sharpness is < 0 or > 1)) throw new ArgumentOutOfRangeException(nameof(Sharpness));
         if (Antialiasing is { } aa) Require(aa, nameof(Antialiasing));
         if (Shadows is { } shadow) Require(shadow, nameof(Shadows));
         if (AmbientOcclusion is { } occlusion) Require(occlusion, nameof(AmbientOcclusion));
@@ -74,7 +80,9 @@ public readonly record struct RenderQualitySettings
                 (profile.AmbientOcclusion.Enabled ? (ulong)w * (ulong)h * 2 : 0) +
                 (profile.Reflections ? (ulong)((w + 1) / 2) * (ulong)((h + 1) / 2) * 8 : 0) +
                 // Motion, and the smoothed picture of this frame and of the one before.
-                (profile.PostProcessing.Temporal ? (ulong)w * (ulong)h * (4 + 2 * 8) : 0) + (ulong)profile.Shadows.PayloadBytes + (ulong)profile.Shadows.ConstantUploadPayloadBytes(buffers) +
+                (profile.PostProcessing.Temporal ? (ulong)w * (ulong)h * (4 + 2 * 8) : 0) +
+                // The colored picture, two sets of shrinking pictures for the glow, and the color table.
+                (profile.PostProcessing.InSteps ? (ulong)w * (ulong)h * 7 + 256 * 1024 : 0) + (ulong)profile.Shadows.PayloadBytes + (ulong)profile.Shadows.ConstantUploadPayloadBytes(buffers) +
                 (ulong)profile.Particles.GroundMarkCapacity * GraphicsParticle.SizeInBytes * (ulong)buffers + 12 +
                 (ulong)profile.Particles.Capacity * GraphicsParticle.SizeInBytes);
         }
@@ -110,6 +118,8 @@ public readonly record struct RenderQualitySettings
                 aa = (AntialiasingMode)Math.Min((int)aa, selected == RenderQuality.Low ? 0 : selected == RenderQuality.Medium ? 1 : 2);
                 if (software) atmosphere = AtmosphereQuality.Disabled;
             }
+            // Low keeps the single cheaper pass unless the player asks for more.
+            bool inSteps = linear && !software && (selected != RenderQuality.Low || !limited && (input.Glow > 0 || input.Sharpness > 0));
             if (!shadowsSupported && shadow != DirectionalShadowQuality.Disabled)
             {
                 shadow = DirectionalShadowQuality.Disabled;
@@ -129,7 +139,9 @@ public readonly record struct RenderQualitySettings
                 (input.SurfaceDetail ?? selected != RenderQuality.Low) && (!limited || selected != RenderQuality.Low)
                     ? TerrainSurfaceDetailSettings.Default : TerrainSurfaceDetailSettings.Disabled,
                 detail switch { RenderQuality.Low => .8f, RenderQuality.High => 1.1f, RenderQuality.Ultra => 1.25f, _ => 1 },
-                linear ? input.ColorGrade with { Antialiasing = aa } : GraphicsPostProcessingSettings.Neutral, fallback)
+                linear ? input.ColorGrade with { Antialiasing = aa, InSteps = inSteps, Glow = input.Glow ?? (selected == RenderQuality.Low ? 0 : .5f),
+                    // The temporal mode takes some detail, so there it is never left out by default.
+                    Sharpness = input.Sharpness ?? (selected == RenderQuality.Low && aa != AntialiasingMode.Temporal ? 0 : .5f) } : GraphicsPostProcessingSettings.Neutral, fallback)
             {
                 LocalLights = linear && (input.LocalLights ?? true) && shadow != DirectionalShadowQuality.Disabled && selected != RenderQuality.Low
                     ? new(GraphicsLocalLightSettings.MaximumLights, selected == RenderQuality.Medium ? 4 : GraphicsLocalLightSettings.MaximumShadows) : default,

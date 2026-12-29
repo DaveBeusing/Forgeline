@@ -134,7 +134,7 @@ internal sealed partial class D3D12GraphicsCommandContext : IGraphicsCommandCont
     public void BeginPass(GraphicsFramePass pass)
     {
         ValidateRecording();
-        if (_owner.BeginPass(pass))
+        if (_owner.BeginPass(pass, this))
         {
             if (_owner.ActivePostFrameTape is { } tape)
             {

@@ -15,7 +15,7 @@ public sealed class RenderQualitySettingsTests
         Assert.Equal(4,high.Shadows.CascadeCount);
         Assert.Equal(131_072,high.Particles.Capacity);
         Assert.Equal(AntialiasingMode.High,high.PostProcessing.Antialiasing);
-        var reduced=requested.Resolve(true,false,1280,720,3,140_000_000);
+        var reduced=requested.Resolve(true,false,1280,720,3,150_000_000);
         Assert.Equal(RenderQuality.Medium,reduced.Active);
         Assert.NotNull(reduced.FallbackReason);
         var exhausted=requested.Resolve(true,false,1280,720,3,1);

@@ -161,6 +161,16 @@ internal sealed partial class D3D12GraphicsCommandContext
         _owner.ComputeBindings.TextureMips[slot] = null;
     }
 
+    /// <summary>Reads a target of the frame. The running pass has to declare it.</summary>
+    internal void SetComputeTarget(int slot, ID3D12Resource target, int descriptor)
+    {
+        D3D12ComputePipeline pipeline = RequireComputePipeline();
+        CheckSlot(slot, pipeline.Description.TextureCount);
+        _owner.ComputeBindings.Textures[slot] = target;
+        _owner.ComputeBindings.TextureViews[slot] = _owner.ShaderViewHandle(descriptor);
+        _owner.ComputeBindings.TextureMips[slot] = null;
+    }
+
     public void ClearBuffer(IGraphicsBuffer buffer, uint value = 0)
     {
         D3D12GraphicsBuffer native = RequireWritable(buffer);

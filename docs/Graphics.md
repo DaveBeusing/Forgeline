@@ -581,7 +581,7 @@ Corners, trenches and the ground under vehicles get less light from the sky. `FO
 - A renderer writes the way back to the earlier position in shares of the picture. Everything it leaves out only moves with the camera.
 - `GraphicsDiagnostics.Temporal` reports the number of blended pictures, resets and memory, and the pass timings have an entry `TemporalAntialiasing`.
 
-- The composition sharpens the calm picture a little, because averaging makes it softer. The strength is `GraphicsPostProcessingSettings.Sharpening`.
+- The composition sharpens the calm picture a little, because averaging makes it softer. The strength follows the setting **Sharpness**.
 - Some graphics cards leave the outermost pixels empty while the picture is shifted. These pixels keep their earlier color, and haze and particles use the depth of the neighbor inside (`DepthInside` in `Depth.hlsli`).
 
 The reasons are in [the decision record](adr/TemporalAntialiasing.md).
@@ -707,7 +707,7 @@ Two particle timestamps per synchronized frame measure creating and drawing the 
 
 The shared scene composite has a 40-DWORD vertex constant block, one scene texture table and an additional shared depth table for atmosphere or scaled overlay-depth transfer (41/42 root DWORDs). Color decoding/lighting precede FP16 world and transparent particle drawing. Atmospheric extinction, exposure/relative white balance, ACES, bounded contrast/saturation and spatial filtering precede a single sRGB output transfer. Clear/debug sentinel centers and the subsequent full-resolution Overlay pass bypass those transforms.
 
-At native world resolution, spatial AA reads the center once plus four clamped neighbors, detects RGB contrast, chooses the direction with lower RGB difference and retains at least 70% of the original color. Isolated one-pixel details against similar opposite neighbors halve the blend, retaining at least 85% at High. Disabled AA reads one scene sample; enabled AA reads five, with at most five corresponding depth samples under fog. At reduced world resolution, four display-linear samples interpolate the final world image: four scene reads without AA, up to twenty with AA. World color/depth are scaled; output overlays and the additional overlay depth remain native. The spatial modes have no intermediate/history chains, temporal resources or sharpening. Existing completed-fence composite timing measures the entire final image, including fog/AA/scaling.
+At native world resolution, spatial AA reads the center once plus four clamped neighbors, detects RGB contrast, chooses the direction with lower RGB difference and retains at least 70% of the original color. Isolated one-pixel details against similar opposite neighbors halve the blend, retaining at least 85% at High. Disabled AA reads one scene sample; enabled AA reads five, with at most five corresponding depth samples under fog. At reduced world resolution, four display-linear samples interpolate the final world image: four scene reads without AA, up to twenty with AA. World color/depth are scaled; output overlays and the additional overlay depth remain native. In the single pass of the Low preset, the spatial modes have no intermediate/history chains, temporal resources or sharpening. Existing completed-fence composite timing measures the entire final image, including fog/AA/scaling.
 
 One presentation settings resolver owns Low/Medium/High/Ultra defaults, independent overrides and construction-time budget fallback. Software selects Low and caps optional feature overrides. Available local budget, if queryable, bounds scene/depth/overlay-depth/shadow/constant-arena/particle payload plus a conservative texture allowance. Insufficient or unsupported composition falls back to the direct image and existing mesh effects. The profile remains stable during the session; existing LOD hysteresis and zoom-dependent fog/particle behavior are retained. Graphics diagnostics report actual AA, world scale, scene payload/count, intermediate/history targets, sample ceiling and completed-fence GPU time. The client qualification snapshot reports original settings, requested/active profile, actual texture/vegetation settings and fallback reason. Full ranges, deferred application and measured costs are in [Graphics Quality Settings](GraphicsQualitySettings.md).
 
@@ -718,6 +718,18 @@ Explicit `IGraphicsDevice.CaptureFrame` qualification reads the native swap-chai
 Capture input fingerprints cover dynamic upload bytes and vertex, shadow-frame and composite constants while explicit readback is active. They exclude GPU addresses and are diagnostic evidence rather than a complete command-stream attestation. Optional `captureShadowDepth: true` reads the native shadow depth for investigation; ordinary captures leave this memory empty. Both resources remain fence-owned, and a skipped backbuffer copy rejects capture.
 
 Native reference investigation found a High shadow-edge variance across frame targets despite identical upload fingerprints. Diagnostic depth readback changed that observation; altered readable states, an extra receiver texture and fine derivatives did not establish repeatability under broader allocation reuse. Those speculative resource/copy changes are not part of the renderer. The cause remains unresolved and exact native frame qualification must report the failed cases. The original bounded shadow targets, payload and normal frame path remain in place; receiver derivatives are evaluated before varying coverage branches.
+
+### Glow, exposure and fine detail
+
+From Medium on, several steps replace the single composite: glow, a slowly adapting exposure, one color table per look, and a last pass with smooth edges, sharpening and fine noise against visible color steps. `GraphicsPostProcessingSettings.InSteps` turns them on. The reasons and limits are in [Finish of the picture](adr/FinishOfThePicture.md).
+
+- The settings **Glow** and **Sharpness**, or `FORGELINE_GLOW` and `FORGELINE_SHARPNESS`, take values from 0 to 1. The default is 0.5.
+- `GraphicsColorLook.Exposure` names the usual brightness of the scenes of a preset and how far the exposure may follow. When you change the light of a preset, measure that brightness again: `D3D12GraphicsDevice.BrightnessBuffer` holds it in its second value.
+- To add an operation on color, put it into `Grade` in `SceneColor.hlsli`. The single pass and the table both use it.
+- Shader files: `Glow*.cs.hlsl`, `Brightness*.cs.hlsl`, `LookTable.cs.hlsl`, `SceneFinish.cs.hlsl` and `FinishOutput.hlsl`.
+- `GraphicsDiagnostics.PostProcessing.FinishBytes` shows the memory. The time is part of the composition.
+
+[Part of a battle at night](evidence/bright-light/before-after.jpg), left with the single pass and right with the steps. [All presets](evidence/bright-light/presets.jpg): clear day, overcast, dusk and night.
 
 ## Mechanical rigid parts
 
