@@ -94,7 +94,7 @@ def paint(height, color, amount, share):
     return height * (1 - share) + (np.asarray(color, np.float32) + np.asarray(amount, np.float32)[..., None]) * share
 
 
-def grass():
+def grass(fresh=(98, 122, 60), old=(150, 138, 86), share=.22, longer=1):
     # Short grass seen from above: thousands of thin strokes over dark soil, each a little higher than those below it.
     rng = np.random.default_rng(11)
     soil = layers(16, 21) * .5 + .5
@@ -107,9 +107,9 @@ def grass():
     x0, y0 = x0[keep], y0[keep]
     # Tufts share their direction.
     lean = layers(24, 41, 3)[y0.astype(int), x0.astype(int)] * 5 + rng.normal(0, .55, x0.size)
-    length = rng.uniform(5, 13, x0.size)
+    length = rng.uniform(5, 13, x0.size) * longer
     tone = rng.uniform(0, 1, x0.size)
-    dry = rng.uniform(0, 1, x0.size) < .22
+    dry = rng.uniform(0, 1, x0.size) < share
     steps = 14
     for step in range(steps):
         t = step / (steps - 1)
@@ -117,7 +117,7 @@ def grass():
         py = (y0 + np.sin(lean + t * .5) * length * t).astype(int) % SIZE
         level = .3 + .5 * t * (1 - .35 * t) + .2 * tone
         light = .62 + .42 * t + .22 * (tone - .5)
-        shade = np.where(dry[:, None], [150, 138, 86], [98, 122, 60]) * light[:, None]
+        shade = np.where(dry[:, None], old, fresh) * light[:, None]
         for ox in ((0, 1) if step < steps * .6 else (0,)):
             higher = level > height[py, (px + ox) % SIZE]
             color[py[higher], (px[higher] + ox) % SIZE] = shade[higher]
@@ -271,8 +271,52 @@ def frozen_mud():
     return height, color, .90 - .62 * ice - .08 * snow, 9
 
 
+def fallen_leaves(height, color, amount, seed):
+    # Flat oval leaves in the colors of the trees. They lie on top and in no order.
+    for cells, layer in ((44, 0), (58, 20)):
+        leaves = Cells(cells, seed + layer)
+        turn = leaves.random(3) * np.pi
+        a = leaves.dx * np.cos(turn) + leaves.dy * np.sin(turn)
+        b = -leaves.dx * np.sin(turn) + leaves.dy * np.cos(turn)
+        shape = np.clip(1 - (a / .36) ** 2 - (b / (.17 * (1 - .5 * np.abs(a) / .36))) ** 2, 0, 1)
+        shape = shape * (leaves.random(0) < amount * (.45 + .9 * smooth(-.3, .4, layers(5, seed + layer + 5, 3))))
+        vein = smooth(.0, .02, np.abs(b)) * .2 + .8
+        kinds = np.asarray([(172, 92, 40), (188, 142, 54), (130, 74, 42), (150, 118, 60)], np.float32)
+        leaf = kinds[(leaves.random(1) * 3.999).astype(int)] * (vein * (.78 + .4 * leaves.random(2)))[..., None]
+        share = smooth(.02, .16, shape)
+        color = color * (1 - share[..., None]) + leaf * share[..., None]
+        height = np.where(shape > 0, np.maximum(height, height * .7 + .22 + shape * .05), height)
+    return height, color
+
+
+def golden_grass():
+    height, color, rough, relief = grass((168, 142, 72), (196, 166, 96), .5, 1.35)
+    height, color = fallen_leaves(height, color, .16, 901)
+    return height, color, rough, relief
+
+
+def wet_dirt():
+    # Rain-soaked earth: dark and smooth in the hollows, with leaves that the wind left there.
+    height, color, rough, relief = dirt()
+    wet = smooth(.10, -.28, layers(5, 921, 4) + (height - .3) * .5)
+    color = color * (1 - .30 * wet)[..., None]
+    height, color = fallen_leaves(height, color, .22, 941)
+    return height, color, rough - .42 * wet, relief
+
+
+def mossy_concrete():
+    # Moss grows from the joints and cracks, rain leaves dark runs.
+    height, color, rough, relief = concrete()
+    cavity = np.clip((wide_average(height.astype(np.float32), 6) - height) * 6, 0, 1)
+    cushion = layers(40, 961, 4)
+    moss = smooth(.12, .42, layers(7, 971, 5, .6) + cavity * .5 + cushion * .22)
+    color = paint(color, [108, 104, 90], layers(24, 981, 3) * 14, smooth(-.05, .5, layers(4, 985, 5)) * .35)
+    color = paint(color, [92, 104, 52], cushion * 34, moss * .88)
+    return height + moss * (.10 + .06 * cushion), color, rough + (.95 - rough) * moss, relief
+
+
 # These belong to one climate, all others to the terrain of every map.
-CLIMATES = {'fresh_snow': 'winter', 'trampled_snow': 'winter', 'frozen_mud': 'winter'}
+CLIMATES = {'golden_grass': 'autumn', 'wet_dirt': 'autumn', 'mossy_concrete': 'autumn', 'fresh_snow': 'winter', 'trampled_snow': 'winter', 'frozen_mud': 'winter'}
 
 # Texture name, recipe and average color. The averages keep the ground as bright as the maps were tuned for.
 SURFACES = {
@@ -280,6 +324,7 @@ SURFACES = {
     'bedrock': (rock, (130, 128, 118)), 'crushed_gravel': (gravel, (121, 117, 103)), 'concrete_base': (concrete, (152, 150, 138)),
     'dark_ash': (ash, (68, 66, 59)),
     'fresh_snow': (fresh_snow, (212, 218, 226)), 'trampled_snow': (trampled_snow, (170, 173, 176)), 'frozen_mud': (frozen_mud, (112, 106, 98)),
+    'golden_grass': (golden_grass, (146, 120, 70)), 'wet_dirt': (wet_dirt, (108, 86, 60)), 'mossy_concrete': (mossy_concrete, (138, 134, 116)),
 }
 
 

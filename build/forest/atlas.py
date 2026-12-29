@@ -1,7 +1,7 @@
 """Paint the forest atlas: leaf clusters and bark.
 
 Leaves, needles and bark are drawn from fixed seeds with NumPy and Pillow. No photo, scan or outside texture is used.
-All seasons share the layout, the normals and the surface image. Summer and autumn differ in their colours. In winter
+All seasons share the layout, the normals and the surface image. Summer, autumn and golden autumn differ in their colours. In winter
 leafy clusters are bare twigs with frost, and needles carry snow.
 """
 import math
@@ -13,7 +13,7 @@ GRID = 8             # cells per side
 CELL = 256           # final pixels per cell
 SCALE = 4            # clusters are drawn at four times the size
 GUTTER = 8           # final pixels around a cell that the geometry never samples
-SEASONS = ('summer', 'autumn', 'winter')
+SEASONS = ('summer', 'autumn', 'golden', 'winter')
 
 # name: (leaf shape, leaf length as share of the cell, number of leaves, summer colours, autumn colours)
 LEAVES = {
@@ -27,6 +27,13 @@ LEAVES = {
     'hawthorn': ('lobed', .10, 420, ((54, 80, 36), (68, 94, 42), (82, 104, 50)), ((136, 78, 36), (118, 88, 40), (98, 92, 44))),
     'elder': ('oval', .12, 200, ((66, 98, 44), (82, 112, 52), (96, 122, 60)), ((128, 122, 50), (112, 112, 48), (142, 118, 52))),
     'juniper': ('tuft', .13, 44, ((62, 82, 58), (76, 94, 66), (88, 106, 74)), ((66, 82, 58), (80, 94, 64), (92, 104, 72))),
+}
+# The colours of a clear October. Elder keeps its leaves green the longest, and so do all conifers.
+GOLDEN = {
+    'oak': ((122, 72, 30), (152, 92, 36), (116, 98, 42)), 'beech': ((168, 78, 30), (190, 98, 36), (142, 62, 30)),
+    'birch': ((196, 152, 40), (212, 172, 56), (172, 140, 44)), 'poplar': ((206, 170, 52), (188, 156, 48), (150, 140, 54)),
+    'hazel': ((178, 138, 40), (150, 132, 46), (124, 118, 46)), 'hawthorn': ((140, 46, 30), (160, 66, 34), (118, 76, 36)),
+    'elder': ((84, 106, 44), (100, 116, 48), (132, 122, 48)),
 }
 TWIG, FROST = (74, 64, 54), (206, 212, 220)
 BARK = {
@@ -70,6 +77,7 @@ class Cluster:
 
     def __init__(self, name):
         self.shape, self.length, self.count, *self.palettes = LEAVES[name]
+        self.palettes.append(GOLDEN.get(name, self.palettes[1]))
         self.rng = np.random.default_rng(zlib.crc32(name.encode()))
         self.side = CELL * SCALE
         self.colour = [Image.new('RGB', (self.side, self.side)) for _ in self.palettes]
@@ -80,7 +88,7 @@ class Cluster:
         self.winter = self.snow() if self.shape in ('branch', 'tuft') else self.twigs()
 
     def paint(self, kind, points, tilt, light, pick, width=1, wood=False):
-        colours = [(92, 80, 62)] * 2 if wood else [palette[pick % 3] for palette in self.palettes]
+        colours = [(92, 80, 62)] * len(self.palettes) if wood else [palette[pick % 3] for palette in self.palettes]
         fills = [tuple(int(min(255, c * light)) for c in colour) for colour in colours]
         n = np.array((tilt[0], tilt[1], 1.0))
         n /= np.linalg.norm(n)

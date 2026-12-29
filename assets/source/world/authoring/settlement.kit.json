@@ -1052,6 +1052,21 @@
       "form": "cart",
       "seed": 126,
       "distance": 200
+    },
+    "yard_pumpkins": {
+      "form": "pumpkins",
+      "seed": 127,
+      "distance": 160
+    },
+    "yard_log_pile": {
+      "form": "log_pile",
+      "seed": 128,
+      "distance": 200
+    },
+    "yard_field_camp": {
+      "form": "field_camp",
+      "seed": 129,
+      "distance": 240
     }
   }
 }

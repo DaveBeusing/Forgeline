@@ -40,6 +40,8 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
     private readonly SceneLightingSettings _lighting;
     // The low sides of a flat road take the light of the ground. Lit by themselves they turn into a broken dark line.
     private const float GroundLit = -1;
+    /// <summary>Marks things of the map that moss may grow on. The shader never sees it as light.</summary>
+    private const float OldThing = .0005f;
     private readonly float _lodDiameterScale;
     private readonly bool _vegetationMotion;
     private readonly bool _clusterCulling;

@@ -45,7 +45,8 @@ ADDITIONS = (
     'roof_tile_red_worn', 'roof_tile_brown_worn', 'roof_slate_worn', 'roof_sheet_worn', 'roof_bitumen_worn', 'roof_tile_grey',
     'shutter_green', 'shutter_blue', 'shutter_brown', 'door_green', 'door_blue', 'door_brown', 'door_steel',
     'pane_broken', 'pane_boarded', 'pane_blind', 'gutter', 'grille', 'sign_red', 'sign_blue', 'sign_green', 'sign_yellow',
-    'cloth_white', 'cloth_red', 'cloth_blue', 'firewood', 'soil', 'sand', 'greenhouse', 'mesh_wire', 'clock', 'louvre')
+    'cloth_white', 'cloth_red', 'cloth_blue', 'firewood', 'soil', 'sand', 'greenhouse', 'mesh_wire', 'clock', 'louvre',
+    'pumpkin', 'canvas')
 CELLS |= {name: len(CELLS) + index for index, name in enumerate(ADDITIONS)}
 if len(CELLS) > GRID * GRID:
     raise ValueError('Settlement atlas is full')
@@ -329,7 +330,7 @@ def addition(name):
         'grille': (72, 76, 78), 'sign_red': (142, 46, 38), 'sign_blue': (48, 78, 122), 'sign_green': (52, 96, 66),
         'sign_yellow': (188, 150, 62), 'cloth_white': (212, 210, 202), 'cloth_red': (160, 62, 54), 'cloth_blue': (92, 118, 152),
         'firewood': (92, 68, 46), 'soil': (78, 60, 44), 'sand': (184, 164, 122), 'greenhouse': (150, 168, 164),
-        'mesh_wire': (92, 94, 92), 'clock': (196, 190, 172), 'louvre': (76, 66, 54)}
+        'mesh_wire': (92, 94, 92), 'clock': (196, 190, 172), 'louvre': (76, 66, 54), 'pumpkin': (204, 108, 34), 'canvas': (118, 112, 82)}
     cell = Cell(name, colours[name])
     if name == 'roof_tile_grey':
         roof(name, cell)
@@ -381,6 +382,17 @@ def addition(name):
         weather(cell, .06)
         cell.rough[:] = .5
         letters(cell, (226, 220, 202) if name != 'sign_yellow' else (52, 44, 34))
+    elif name == 'pumpkin':
+        # Ribs from the stem to the ground, one cell is one side of the fruit.
+        rib = np.abs(((cell.x * 3) % 1) - .5) * 2
+        cell.shade(.72 + .36 * np.sqrt(np.clip(1 - rib ** 2, 0, 1)))
+        cell.shade(1 + .10 * cell.noise(9))
+        cell.height -= .012 * rib ** 3
+        cell.rough[:] = .55
+    elif name == 'canvas':
+        cell.shade(1 + .10 * cell.noise(6, 4) - .10 * (np.abs(((cell.x * 4) % 1) - .5) > .47))
+        cell.height += .004 * cell.noise(60, 1)
+        cell.rough[:] = .92
     elif name.startswith('cloth_'):
         fold = np.sin(cell.x * 2 * np.pi * 5 + cell.noise(3, 2) * 2)
         cell.shade(1 + .12 * fold)

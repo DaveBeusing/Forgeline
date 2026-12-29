@@ -1,0 +1,13 @@
+{
+  "baseColorTexture": "texture.world.autumn.wet_dirt",
+  "baseColorFactor": [
+    1,
+    1,
+    1,
+    1
+  ],
+  "metallicFactor": 0,
+  "roughnessFactor": 1,
+  "normalTexture": "texture.world.autumn.wet_dirt_normal",
+  "ormTexture": "texture.world.autumn.wet_dirt_orm"
+}

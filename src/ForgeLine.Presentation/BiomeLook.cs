@@ -1,6 +1,7 @@
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using ForgeLine.Assets;
+using ForgeLine.Game;
 using ForgeLine.Graphics;
 using ForgeLine.World;
 
@@ -21,7 +22,7 @@ public sealed record BiomeLook
 {
     public static BiomeLook Temperate { get; } = new() { Id = BiomeProfiles.Temperate };
 
-    // Autumn and desert borrow the temperate materials until they get their own.
+    // The desert borrows the temperate materials until it gets its own.
     private static readonly BiomeLook[] Looks =
     [
         Temperate,
@@ -40,8 +41,15 @@ public sealed record BiomeLook
         },
         new()
         {
-            Id = BiomeProfiles.Autumn, Season = ForestSeason.Autumn,
-            Ground = [new(TerrainMaterialSlot.GrassGround, TerrainMaterialSlot.GrassGround, new(1, .84f, .52f)), new(TerrainMaterialSlot.Dirt, TerrainMaterialSlot.Dirt, new(1, .90f, .76f))],
+            Id = BiomeProfiles.Autumn, Season = ForestSeason.Golden,
+            Ground =
+            [
+                new(TerrainMaterialSlot.GrassGround, TerrainMaterialSlot.GrassGround, Vector3.One) { Own = "material.world.autumn.golden_grass" },
+                new(TerrainMaterialSlot.Dirt, TerrainMaterialSlot.Dirt, Vector3.One) { Own = "material.world.autumn.wet_dirt" },
+                new(TerrainMaterialSlot.Concrete, TerrainMaterialSlot.Concrete, Vector3.One) { Own = "material.world.autumn.mossy_concrete" }
+            ],
+            // Tall dry grass with a few green tufts. On overcast days it rains, and the low sun comes with fog on the ground.
+            Meadow = new(.18f, .82f), Moss = 1, Leaves = true, Harvest = true, RainyWhenOvercast = true, SunHeight = .62f, FogAtDusk = 2.4f,
             SunColor = new(1, .93f, .80f), SkyColor = new(1, .97f, .92f), HazeColor = new(1, .95f, .86f), Water = new(.050f, .080f, .060f)
         },
         new()
@@ -68,6 +76,17 @@ public sealed record BiomeLook
     public bool Traces { get; init; }
     /// <summary>The share of the meadow that stays green, and the share that stands there dry. The rest is bare ground.</summary>
     internal Vector2 Meadow { get; init; } = Vector2.UnitX;
+    /// <summary>How much moss grows on houses and walls, from 0 to 1.</summary>
+    public float Moss { get; init; }
+    /// <summary>Leaves drift through the air.</summary>
+    public bool Leaves { get; init; }
+    /// <summary>Pumpkins ripen on the fields, wood is stacked for the winter and camps stand on the harvested land.</summary>
+    internal bool Harvest { get; init; }
+    internal bool RainyWhenOvercast { get; init; }
+    /// <summary>Lowers the sun of a clear day.</summary>
+    internal float SunHeight { get; init; } = 1;
+    /// <summary>Haze close to the ground when the sun is low, against the same haze in the temperate climate.</summary>
+    internal float FogAtDusk { get; init; } = 1;
     /// <summary>The uniforms of all squads.</summary>
     public UnitCamouflage Camouflage { get; init; }
     /// <summary>The color of rivers, or null for the one that the map brings.</summary>
@@ -91,18 +110,26 @@ public sealed record BiomeLook
 
     internal static BiomeLook Of(IGraphicsDevice graphics) => Devices.TryGetValue(graphics, out BiomeLook? look) ? look : Temperate;
 
-    public SceneLightingSettings Light(SceneLightingSettings lighting) => this == Temperate ? lighting : lighting with
+    public SceneLightingSettings Light(SceneLightingSettings lighting, MatchDaylight daylight) => this == Temperate ? lighting : lighting with
     {
+        DirectionToLight = daylight == MatchDaylight.ClearDay && SunHeight != 1 ? Vector3.Normalize(lighting.DirectionToLight * new Vector3(1, SunHeight, 1)) : lighting.DirectionToLight,
         DirectionalColor = lighting.DirectionalColor * SunColor, AmbientColor = lighting.AmbientColor * SkyColor,
-        Horizon = lighting.Horizon * HazeColor, Snow = Snow
+        Horizon = lighting.Horizon * HazeColor, Snow = Snow, Moss = Moss, Rain = RainyWhenOvercast && daylight == MatchDaylight.Overcast
     };
 
-    public GraphicsAtmosphereSettings Air(GraphicsAtmosphereSettings air) => this == Temperate ? air : air with { Color = air.Color * HazeColor };
-
-    public SceneAtmosphereSettings Air(SceneAtmosphereSettings air) => this == Temperate ? air : air with
+    public GraphicsAtmosphereSettings Air(GraphicsAtmosphereSettings air, MatchDaylight daylight) => this == Temperate ? air : air with
     {
-        ColorRed = air.ColorRed * HazeColor.X, ColorGreen = air.ColorGreen * HazeColor.Y, ColorBlue = air.ColorBlue * HazeColor.Z
+        Color = air.Color * HazeColor, Density = Fog(air.Density, daylight), HeightFalloff = Fog(air.HeightFalloff, daylight)
     };
+
+    public SceneAtmosphereSettings Air(SceneAtmosphereSettings air, MatchDaylight daylight) => this == Temperate ? air : air with
+    {
+        ColorRed = air.ColorRed * HazeColor.X, ColorGreen = air.ColorGreen * HazeColor.Y, ColorBlue = air.ColorBlue * HazeColor.Z,
+        Density = Fog(air.Density, daylight), HeightFalloff = Fog(air.HeightFalloff, daylight)
+    };
+
+    // Denser and lower at once, so that the fog lies on the ground.
+    private float Fog(float value, MatchDaylight daylight) => daylight == MatchDaylight.Dusk ? value * FogAtDusk : value;
 
     internal IEnumerable<TerrainMaterialDefinition> Dress(IReadOnlyList<TerrainMaterialDefinition> materials, RuntimeAssetCatalog? assets) => materials.Select(material =>
     {

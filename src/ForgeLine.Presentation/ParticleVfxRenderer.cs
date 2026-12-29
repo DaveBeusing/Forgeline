@@ -26,7 +26,7 @@ public sealed class ParticleVfxRenderer : IDisposable
     private readonly ParticleEffectSubmission _submission;
     private readonly GroundMarkSubmission _groundMarks;
     private readonly ParticleClouds? _clouds;
-    private readonly WinterAir? _air;
+    private readonly ClimateAir? _air;
     private GraphicsParticle[] _first = [];
     private int _firstCount;
     private readonly bool _linearOutput;
@@ -75,8 +75,10 @@ public sealed class ParticleVfxRenderer : IDisposable
         _groundMarks = new(_settings.GroundMarkCapacity, _settings.MaximumScreenCoverage, ground);
         if (!available.Contains(true)) return;
         _clouds = new(graphics, _settings.Capacity, ground?.Heights);
-        if (_lighting.Snow > 0) _air = new(_settings.Quality, _lighting);
-        _first = new GraphicsParticle[_settings.GroundMarkCapacity + (_air is null ? 0 : WinterAir.CapacityOf(_settings.Quality))];
+        bool leaves = BiomeLook.Of(graphics).Leaves;
+        int air = ClimateAir.CapacityOf(_settings.Quality, _lighting, leaves);
+        if (air > 0) _air = new(_settings.Quality, _lighting, leaves);
+        _first = new GraphicsParticle[_settings.GroundMarkCapacity + air];
         try { _renderer = new(graphics, _first.Length, sheet); }
         catch { _clouds.Dispose(); throw; }
     }
@@ -111,13 +113,13 @@ public sealed class ParticleVfxRenderer : IDisposable
         _groundMarks.Prepare(world.CurrentSnapshot?.GroundMarks, camera, width, height);
         // Marks lie on the ground, so they blend before the snow and every cloud above them.
         _air?.Prepare(world.CurrentSnapshot, camera, paused ? 0 : deltaSeconds);
-        ReadOnlySpan<GraphicsParticle> air = _air is null ? default : _air.Particles;
+        ReadOnlySpan<GraphicsParticle> falling = _air is null ? default : _air.Particles;
         _firstCount = 0;
         if (_renderer is not null)
         {
             _groundMarks.Marks.CopyTo(_first);
-            air.CopyTo(_first.AsSpan(_groundMarks.Marks.Length));
-            _firstCount = _groundMarks.Marks.Length + air.Length;
+            falling.CopyTo(_first.AsSpan(_groundMarks.Marks.Length));
+            _firstCount = _groundMarks.Marks.Length + falling.Length;
         }
         Diagnostics = _submission.Diagnostics with { BufferBytes = (_renderer?.BufferBytes ?? 0) + (_clouds?.BufferBytes ?? 0), GroundMarks = _groundMarks.Marks.Length,
             PreparationCpuMilliseconds = Stopwatch.GetElapsedTime(started).TotalMilliseconds };
