@@ -91,7 +91,7 @@ internal static class SkinPresentationBounds
     /// Diameter on screen in pixels below which a squad stands still. All detail levels have the same joints,
     /// so what a squad does stays readable at every playing distance.
     /// </summary>
-    internal const float PosedPixels = 12;
+    internal const float PosedPixels = 3;
     internal static bool ShowsDeath(in RenderInstance instance, float diameter, float scale) =>
         instance.MechanicalPose.Infantry is { IsSpecified: true, Action: InfantryAction.Death } && SimpleInstanceRenderer.MechanicalDetailWeight(diameter, PosedPixels, scale) > 0;
     /// <summary>The detail level that a mesh of a unit is made for.</summary>

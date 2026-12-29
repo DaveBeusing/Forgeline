@@ -64,7 +64,7 @@ internal sealed partial class ResidentAssetStore
     }
 
     private static long PayloadBytes(in RuntimeMeshBuffers mesh) =>
-        checked((long)(mesh.VertexBuffer.Description.SizeInBytes + mesh.IndexBuffer.Description.SizeInBytes));
+        checked((long)(mesh.VertexBuffer.Description.SizeInBytes + mesh.IndexBuffer.Description.SizeInBytes + (mesh.Influences?.Description.SizeInBytes ?? 0)));
 
     private void ShowMesh(StreamedMesh item, RuntimeMeshData data)
     {

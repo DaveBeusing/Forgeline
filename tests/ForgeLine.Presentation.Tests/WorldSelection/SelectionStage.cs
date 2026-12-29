@@ -209,6 +209,7 @@ internal sealed class SelectionStage : IDisposable
         public void SetPipeline(IGraphicsPipeline pipeline) { }
         public void SetPixelTexture(int slot, IGraphicsTexture texture) { }
         public void SetIndexBuffer(IGraphicsBuffer buffer, GraphicsIndexFormat format, int offsetInBytes = 0) { }
+        public void SetVertexShaderBuffer(IGraphicsBuffer buffer, int offsetInBytes = 0) { }
         public void SetVertexConstants(ReadOnlySpan<float> values) { }
         public void Draw(int vertexCount, int startVertex = 0) => throw new NotSupportedException();
         public void DrawIndexed(int indexCount, int startIndex = 0, int baseVertex = 0) => throw new NotSupportedException();

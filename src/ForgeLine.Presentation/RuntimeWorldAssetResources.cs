@@ -111,6 +111,8 @@ internal readonly record struct RuntimeMeshBuffers(
     public Vector3 Highest { get; init; }
     public RuntimeAnimationData? Clip { get; init; }
     public RuntimeSkinBinding? Skin { get; init; }
+    /// <summary>The joints of every vertex of a mesh with a skin.</summary>
+    public IGraphicsBuffer? Influences { get; init; }
     public MechanicalPartBinding[]? MechanicalParts { get; init; }
 
     public bool IsValid =>
@@ -134,5 +136,6 @@ internal readonly record struct RuntimeMeshBuffers(
     {
         IndexBuffer?.Dispose();
         VertexBuffer?.Dispose();
+        Influences?.Dispose();
     }
 }
