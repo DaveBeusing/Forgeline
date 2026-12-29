@@ -39,9 +39,7 @@ internal sealed partial class LogisticsNavigationCoordinator
         var physical = CapturePhysical(context, _snapshot!, Limits.WorkPerTick - _legacyWork);
         _legacyWork += physical.Work;
         if (!physical.IsComplete) return false;
-        var collision = CaptureNeighborhood(physical, vehicle, context.Tick, ref _legacyWork);
-        if (collision is null || !collision.IsComplete) return false;
-        collision = FreezePoses(collision, ref _legacyWork);
+        var collision = CaptureNeighborhood(physical, vehicle, context.Tick, ref _legacyWork, onlyComplete: true);
         if (collision is null) return false;
         var from = new NavigationPose(start.Position, start.Rotation);
         var to = new NavigationPose(end.Position, end.Rotation);
@@ -179,9 +177,7 @@ internal sealed partial class LogisticsNavigationCoordinator
         var physical = CapturePhysical(context, _snapshot!, Limits.WorkPerTick - _legacyWork);
         _legacyWork += physical.Work;
         if (!physical.IsComplete) return false;
-        var collision = CaptureNeighborhood(physical, vehicle, context.Tick, ref _legacyWork);
-        if (collision is null || !collision.IsComplete) return false;
-        collision = FreezePoses(collision, ref _legacyWork);
+        var collision = CaptureNeighborhood(physical, vehicle, context.Tick, ref _legacyWork, onlyComplete: true);
         if (collision is null) return false;
         float clearance = vehicle.Profile.HalfExtents.Length() + blocker.HalfExtents.Length() + vehicle.Profile.ClearanceMeters + 2;
         Vector3 side = new(direction.Z, 0, -direction.X);

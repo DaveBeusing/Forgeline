@@ -65,12 +65,10 @@ internal sealed partial class LogisticsNavigationCoordinator
                 probeRemaining -= distance;
                 probeStart = target;
             }
-            var local = CaptureNeighborhood(physical, vehicle, context.Tick, ref consumed);
-            if (local is null) return Unavailable(NavigationBlockReason.SearchWork, consumed);
             // Current-pose occupancy is the planning model; active participants have
             // separate copied kinematic predictions. Every actual move is later
             // checked against held source poses and all prior accepted swept bodies.
-            local = FreezePoses(local, ref consumed);
+            var local = CaptureNeighborhood(physical, vehicle, context.Tick, ref consumed);
             if (local is null) return Unavailable(NavigationBlockReason.SearchWork, consumed);
             neighborhoods.Add(entity, local);
         }
@@ -156,8 +154,9 @@ internal sealed partial class LogisticsNavigationCoordinator
         return new(coverage, complete, maximumSpeed, consumed);
     }
 
+    /// <summary>The bodies around a vehicle, standing where they are now. Null when the work of the step is used up.</summary>
     private NavigationCollisionFrame? CaptureNeighborhood(PhysicalCapture physical,
-        in NavigationVehicleObservation vehicle, SimulationTick tick, ref int consumed)
+        in NavigationVehicleObservation vehicle, SimulationTick tick, ref int consumed, bool onlyComplete = false)
     {
         float radius = MathF.Max(24, vehicle.Profile.MaximumSpeed * Limits.PlanningHorizonSeconds) + vehicle.Profile.HalfExtents.Length() + 2;
         var whole = physical.Coverage;
@@ -183,7 +182,12 @@ internal sealed partial class LogisticsNavigationCoordinator
             if (bodies.Count == MaximumLocalBodies) { complete = false; break; }
             bodies.Add(body);
         }
-        return new(_snapshot!, tick.Value, coverage, complete, CollectionsMarshal.AsSpan(bodies), MaximumLocalBodies);
+        if (onlyComplete && !complete) return null;
+        if (bodies.Count > Limits.WorkPerTick - consumed) { consumed = Limits.WorkPerTick; return null; }
+        consumed += bodies.Count;
+        var local = CollectionsMarshal.AsSpan(bodies);
+        foreach (ref var body in local) body = body with { Velocity = Vector3.Zero };
+        return new(_snapshot!, tick.Value, coverage, complete, local, MaximumBodies, bodyPosesAreFixed: true);
     }
 
     private bool TryAdaptRoute(EntityId entity, in NavigationRouteState source, in NavigationVehicleProfile profile,

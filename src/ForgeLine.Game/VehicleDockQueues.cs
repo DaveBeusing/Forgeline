@@ -32,6 +32,7 @@ public sealed partial class VehicleDockingService
     private readonly List<EntityId> _queueMembers = new();
     private readonly SpatialQueryBuffer _queueNeighbors = new(32);
     private readonly List<RoadTrafficCorridor> _queueRoads = new();
+    private readonly RoadCorridorIndex _roads = new();
 
     private bool StageBeforeReservation(SimulationContext context, EntityId truck, EntityId building, PlayerId owner)
     {
@@ -395,11 +396,8 @@ public sealed partial class VehicleDockingService
         _queueRoads.Clear();
         if (preserveRoad)
         {
-            foreach (EntityId road in entities.Query<RoadTrafficCorridor>())
-            {
-                var corridor = entities.GetComponent<RoadTrafficCorridor>(road);
-                if (corridor.MayTouch(start, end, radius)) _queueRoads.Add(corridor);
-            }
+            _roads.Refresh(entities);
+            _roads.Collect(start, end, radius, _queueRoads);
         }
         int steps = Math.Max(1, (int)MathF.Ceiling(Vector3.Distance(start, end) / 2));
         for (int step = 0; step <= steps; step++)
