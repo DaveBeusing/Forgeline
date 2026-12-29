@@ -14,6 +14,7 @@ public readonly record struct VehicleQueueHolding(EntityId Building, Vector3 Tar
 
 public sealed partial class VehicleDockingService
 {
+    private const int LaneCheckTicks = 20;
     private readonly VehicleQueueCoordinator _queues = new();
     private readonly List<EntityId> _queueMembers = new();
     private readonly SpatialQueryBuffer _queueNeighbors = new(32);
@@ -63,7 +64,7 @@ public sealed partial class VehicleDockingService
                 return !_queues.IsHead(entities, truck, building, context.Tick);
             }
         }
-        if (!TryQueueLane(entities, truck, building, pose, transform, movement, out var lane))
+        if (!TryQueueLane(context, truck, building, pose, transform, movement, out var lane))
         {
             StopDockMotion(entities, truck);
             Put(entities, truck, new VehicleDockVisit(building, 0, VehicleDockStatus.Blocked, VehicleDockBlockReason.Obstructed, pose));
@@ -158,10 +159,19 @@ public sealed partial class VehicleDockingService
         return true;
     }
 
-    private bool TryQueueLane(EntityRegistry entities, EntityId truck, EntityId building, in VehicleDockPose pose,
+    /// <summary>Whether something was built so close to the queue that no route leads to its front any more.</summary>
+    private bool IsLaneCutOff(SimulationContext context, EntityId truck, EntityId building, in VehicleQueueLane lane) =>
+        (context.Tick.Value + building.Index) % LaneCheckTicks == 0 && _navigation is not null &&
+        context.Entities.TryGetComponent(truck, out NavigationAgent agent) &&
+        !(_navigation.World.Grid.TryWorldToCell(lane.Front, out var cell) && _navigation.World.Grid.IsTraversable(cell, agent.Capabilities));
+
+    private bool TryQueueLane(SimulationContext context, EntityId truck, EntityId building, in VehicleDockPose pose,
         in WorldTransform transform, in GroundMovement movement, out VehicleQueueLane lane)
     {
-        if (entities.TryGetComponent(building, out lane)) return true;
+        var entities = context.Entities;
+        bool known = entities.TryGetComponent(building, out VehicleQueueLane current);
+        lane = current;
+        if (known && !IsLaneCutOff(context, truck, building, current)) return true;
         Vector3 forward = new(MathF.Sin(pose.Heading), 0, MathF.Cos(pose.Heading));
         Vector3 outward = new(-forward.Z, 0, forward.X);
         if (entities.TryGetComponent(building, out WorldTransform origin) &&
@@ -196,8 +206,8 @@ public sealed partial class VehicleDockingService
                 return true;
             }
         }
-        lane = default;
-        return false;
+        lane = current;
+        return known;
     }
 
     private void RefreshQueueTargets(SimulationContext context, EntityId building, in VehicleQueueLane lane)
