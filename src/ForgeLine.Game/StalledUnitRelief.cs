@@ -7,7 +7,9 @@ using ForgeLine.Simulation;
 namespace ForgeLine.Game;
 
 internal readonly record struct StalledUnit(Vector3 Anchor, SimulationTick Since, int Attempts);
-internal readonly record struct StalledUnitDetour(MovementOrder Detour, MovementOrder Resume, SimulationTick Until);
+/// <param name="Roll">1 while the unit rolls straight ahead to gain room for a turn, -1 while it backs off.</param>
+internal readonly record struct StalledUnitDetour(MovementOrder Detour, MovementOrder Resume, SimulationTick Until,
+    int Roll = 0, SimulationTick RollUntil = default);
 
 public sealed partial class VehicleDockingService
 {
