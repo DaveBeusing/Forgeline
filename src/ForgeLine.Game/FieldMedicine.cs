@@ -240,6 +240,10 @@ public sealed class FieldMedicineSystem : ISimulationSystem
             entities.RemoveComponent<ReinforceOrder>(unit);
             return false;
         }
+        // Another place may still have what this one has run out of.
+        if (!CostPolicy.WaivesMaterials(order.Issuer) && !FieldMedicineRules.HasMaterial(_inventories, offer) &&
+            FieldMedicineRules.TryFindReinforcement(entities, _inventories, order.Issuer, position, free: false, out EntityId other) &&
+            entities.GetComponent<ReinforcementProvider>(other) is var better && FieldMedicineRules.HasMaterial(_inventories, better)) (provider, offer) = (other, better);
         Vector3 place = entities.GetComponent<WorldTransform>(provider).Position;
         if (IsWithin(position, place, offer.RangeMeters * .8f))
         {

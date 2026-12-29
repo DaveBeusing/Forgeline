@@ -52,7 +52,6 @@ public sealed class GeneratedMapGoldenTests
                 ["Terrain"]=map.Manifest.Terrain.Sha256,["Geography"]=map.Manifest.Geography.Sha256,
                 ["Biome"]=map.Manifest.BiomeSha256,["Decoration"]=map.Manifest.DecorationSha256
             };
-            Console.WriteLine("GOLD "+id+" "+string.Join(" ",actual.Select(x=>x.Key+"="+x.Value)));
             foreach(var expected in item.GetProperty("Fingerprints").EnumerateObject())Assert.Equal(expected.Value.GetString(),actual[expected.Name]);
             Assert.Equal(0,map.Audit.ErrorCount);Assert.Equal(0,map.Audit.WarningCount);
             Assert.True(map.Geography.ReachabilityChecks>0);

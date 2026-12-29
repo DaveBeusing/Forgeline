@@ -561,7 +561,7 @@ full health. Everything above that are new soldiers, who are paid from the stock
 | Field Medic | at the squad | only soldiers who still stand | no |
 
 **Order:** `REINFORCE` in the combat ring (`K`) sends every damaged squad of the selection to the nearest place that has
-material. The squad stays there until it is complete and leaves with the next order. Squads that are in range anyway are
+material, and on to the next one if that runs out. The squad stays there until it is complete and leaves with the next order. Squads that are in range anyway are
 treated without an order, but get no new soldiers before they are ordered to, or retreat there.
 
 **Price:** the lost share of the price of the squad in Steel and Electronics, and three times the build time of that share. A rifle
