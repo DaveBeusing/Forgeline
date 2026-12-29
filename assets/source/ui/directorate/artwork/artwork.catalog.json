@@ -19222,6 +19222,191 @@
       "availability": "runtime_required"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.machine_gun.p16",
+      "logicalRole": "unit_role.machine_gun",
+      "file": "unit_role/machine_gun_16.png",
+      "editableSource": "unit_role/machine_gun.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        16,
+        16
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "0a3c8caf270413477915796cfd0cdf070cdad0c24e0c1e7aeb99cb8c96fa958f",
+      "editableSha256": "37a37bc905a5a72c278d3ff84e9c836d6dc4a0cc4ad15178fed9ad7fe2f09ac1",
+      "visibleBounds": [
+        1,
+        4,
+        15,
+        14
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.machine_gun.p24",
+      "logicalRole": "unit_role.machine_gun",
+      "file": "unit_role/machine_gun_24.png",
+      "editableSource": "unit_role/machine_gun.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        24,
+        24
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "e665a9ec75ca0c6ef212a4900ddd54b24c477ab807b705eb2263f45fa3f4ee0c",
+      "editableSha256": "37a37bc905a5a72c278d3ff84e9c836d6dc4a0cc4ad15178fed9ad7fe2f09ac1",
+      "visibleBounds": [
+        3,
+        6,
+        23,
+        23
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.machine_gun.p32",
+      "logicalRole": "unit_role.machine_gun",
+      "file": "unit_role/machine_gun_32.png",
+      "editableSource": "unit_role/machine_gun.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        32,
+        32
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "c762e32e40b2c97522eecb2fd655dc8bbc516f3619c1d18610ffd272a3da84f4",
+      "editableSha256": "37a37bc905a5a72c278d3ff84e9c836d6dc4a0cc4ad15178fed9ad7fe2f09ac1",
+      "visibleBounds": [
+        3,
+        9,
+        31,
+        30
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.machine_gun.p48",
+      "logicalRole": "unit_role.machine_gun",
+      "file": "unit_role/machine_gun_48.png",
+      "editableSource": "unit_role/machine_gun.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        48,
+        48
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "774127b01e004d4478b4239959f385b6d8bbe46314e45118ccd1dcf8b924d4a9",
+      "editableSha256": "37a37bc905a5a72c278d3ff84e9c836d6dc4a0cc4ad15178fed9ad7fe2f09ac1",
+      "visibleBounds": [
+        5,
+        13,
+        45,
+        43
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.machine_gun.p64",
+      "logicalRole": "unit_role.machine_gun",
+      "file": "unit_role/machine_gun_64.png",
+      "editableSource": "unit_role/machine_gun.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        64,
+        64
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "172421df5778af4fd5d70466a89d84cd33f2c116997dcbe9dde3dd0369054216",
+      "editableSha256": "37a37bc905a5a72c278d3ff84e9c836d6dc4a0cc4ad15178fed9ad7fe2f09ac1",
+      "visibleBounds": [
+        7,
+        18,
+        60,
+        57
+      ],
+      "availability": "runtime_required"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.reconnaissance.p16",
       "logicalRole": "unit_role.reconnaissance",
       "file": "unit_role/reconnaissance_16.png",
@@ -30308,6 +30493,13 @@
     },
     {
       "domain": "RtsUiIcon",
+      "member": "UnitMachineGun",
+      "role": "unit_role.machine_gun",
+      "legacyAssetId": "ui.icon.unit_role.machine_gun",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "RtsUiIcon",
       "member": "BuildingCommand",
       "role": "building_role.command",
       "legacyAssetId": "ui.icon.building_role.command",
@@ -31991,6 +32183,11 @@
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     },
     {
+      "domain": "UnitId",
+      "member": "8",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
       "role": "cursor.*.p16",
       "reason": "Inspection-only: action badge is too small; intended cursor sizes begin at 24 pixels; no runtime definitions."
     },
@@ -32033,7 +32230,7 @@
         "sha256": "ec024aeedae8381e6946a4ec03cdf99e91c474f7dc9aa15e39b4ad4fcae539fe",
         "camera": {
           "target": {
-            "x": -0.0000012814999,
+            "x": -1.2814999e-06,
             "y": 0.009000003,
             "z": -0.009000003
           },
@@ -32113,7 +32310,7 @@
         "sha256": "61d351fcabdd65934e9aa0012a4e9c69d5ca99358b7417e8f88f24e0df128da5",
         "camera": {
           "target": {
-            "x": -0.0000012814999,
+            "x": -1.2814999e-06,
             "y": 0.009000003,
             "z": -0.009000003
           },
@@ -32193,7 +32390,7 @@
         "sha256": "f4543222ee50ce2ed5a534a6b199156f0ccd70d38d593eee75a0d918a78aeeb4",
         "camera": {
           "target": {
-            "x": -0.0000012814999,
+            "x": -1.2814999e-06,
             "y": 0.009000003,
             "z": -0.009000003
           },
@@ -32273,7 +32470,7 @@
         "sha256": "d8e32b9109c06a033ece741a6debe22c26850d20ee83599668e8ece7a2e40ea5",
         "camera": {
           "target": {
-            "x": -0.0000012814999,
+            "x": -1.2814999e-06,
             "y": 0.009000003,
             "z": -0.009000003
           },
@@ -32353,7 +32550,7 @@
         "sha256": "1926a15b7228b19dbc844bec08ea49cb7bfcdfe4a5a09525b503fa7491f60e6f",
         "camera": {
           "target": {
-            "x": -0.0000012814999,
+            "x": -1.2814999e-06,
             "y": 0.009000003,
             "z": -0.009000003
           },

@@ -2658,6 +2658,31 @@
       "sha256": "b8be035941b12e907746d0aceb82c6007f9e4d7a22f14470b9e2bd1945688809"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.machine_gun.p16",
+      "source": "artwork/unit_role/machine_gun_16.png",
+      "sha256": "0a3c8caf270413477915796cfd0cdf070cdad0c24e0c1e7aeb99cb8c96fa958f"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.machine_gun.p24",
+      "source": "artwork/unit_role/machine_gun_24.png",
+      "sha256": "e665a9ec75ca0c6ef212a4900ddd54b24c477ab807b705eb2263f45fa3f4ee0c"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.machine_gun.p32",
+      "source": "artwork/unit_role/machine_gun_32.png",
+      "sha256": "c762e32e40b2c97522eecb2fd655dc8bbc516f3619c1d18610ffd272a3da84f4"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.machine_gun.p48",
+      "source": "artwork/unit_role/machine_gun_48.png",
+      "sha256": "774127b01e004d4478b4239959f385b6d8bbe46314e45118ccd1dcf8b924d4a9"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.machine_gun.p64",
+      "source": "artwork/unit_role/machine_gun_64.png",
+      "sha256": "172421df5778af4fd5d70466a89d84cd33f2c116997dcbe9dde3dd0369054216"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.reconnaissance.p16",
       "source": "artwork/unit_role/reconnaissance_16.png",
       "sha256": "d4e20f8af3f5461c5c6fe5a0cb5bad5dc360452fe5918808bc5a09c65644fd3a"

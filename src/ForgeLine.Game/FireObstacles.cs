@@ -23,7 +23,10 @@ public enum FireObstacle : byte
     Pinned = 8,
     OutOfRange = 9,
     NoLineOfFire = 10,
-    Reloading = 11
+    Reloading = 11,
+    /// <summary>The crew carries the weapon or is still setting it up.</summary>
+    NotSetUp = 12,
+    OutsideArc = 13
 }
 
 /// <param name="MetersTooFar">How much closer the unit must come. Only for targets out of range.</param>
@@ -57,6 +60,8 @@ public sealed class FireObstacleFinder(WeaponCatalog weapons, InventoryStore inv
         if (distance > definition.RangeMeters) return new(FireObstacle.OutOfRange, distance - definition.RangeMeters);
         if (!availability.IsTargetAvailable(unit, target)) return new(FireObstacle.NotIdentified);
         if (!lineOfFire.HasLineOfFire(unit, target, from.Position, to.Position)) return new(FireObstacle.NoLineOfFire);
+        if (!WeaponSetupSystem.CanFire(entities, unit, from.Position, to.Position))
+            return new(WeaponSetupSystem.Covers(entities, unit, from.Position, to.Position) ? FireObstacle.NotSetUp : FireObstacle.OutsideArc);
         return weapon.ReloadUntilTick > tick ? new(FireObstacle.Reloading) : default;
     }
 
@@ -86,6 +91,7 @@ public sealed class FireObstacleFinder(WeaponCatalog weapons, InventoryStore inv
         TargetRejectionReason.UnavailableIntelligence => FireObstacle.NotIdentified,
         TargetRejectionReason.BlockedLineOfFire => FireObstacle.NoLineOfFire,
         TargetRejectionReason.FirePolicy => FireObstacle.HoldsFire,
+        TargetRejectionReason.OutsideArc => FireObstacle.OutsideArc,
         _ => throw new ArgumentOutOfRangeException(nameof(reason))
     };
 }

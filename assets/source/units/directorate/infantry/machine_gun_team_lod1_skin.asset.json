@@ -1,0 +1,62 @@
+{
+  "id": "skin.directorate.machine_gun_team.lod1",
+  "type": "skin",
+  "source": "../authoring/infantry/machine_gun_team_lod1.glb",
+  "materialReferences": [
+    "material.directorate.unit.rifle_squad"
+  ],
+  "animationReferences": [
+    "animation.directorate.machine_gun_team.idle",
+    "animation.directorate.machine_gun_team.walk",
+    "animation.directorate.machine_gun_team.run",
+    "animation.directorate.machine_gun_team.aim",
+    "animation.directorate.machine_gun_team.fire",
+    "animation.directorate.machine_gun_team.reload",
+    "animation.directorate.machine_gun_team.hit",
+    "animation.directorate.machine_gun_team.suppression",
+    "animation.directorate.machine_gun_team.death",
+    "animation.directorate.machine_gun_team.cover",
+    "animation.directorate.machine_gun_team.pinned",
+    "animation.directorate.machine_gun_team.crouch_fire",
+    "animation.directorate.machine_gun_team.crouch_walk",
+    "animation.directorate.machine_gun_team.sprint",
+    "animation.directorate.machine_gun_team.crouch_run",
+    "animation.directorate.machine_gun_team.crawl",
+    "animation.directorate.machine_gun_team.step_left",
+    "animation.directorate.machine_gun_team.step_right",
+    "animation.directorate.machine_gun_team.step_back",
+    "animation.directorate.machine_gun_team.turn_left",
+    "animation.directorate.machine_gun_team.turn_right",
+    "animation.directorate.machine_gun_team.idle_check",
+    "animation.directorate.machine_gun_team.idle_radio",
+    "animation.directorate.machine_gun_team.idle_kneel",
+    "animation.directorate.machine_gun_team.prone_fire",
+    "animation.directorate.machine_gun_team.launcher_aim",
+    "animation.directorate.machine_gun_team.crouch_reload",
+    "animation.directorate.machine_gun_team.prone_reload",
+    "animation.directorate.machine_gun_team.signal",
+    "animation.directorate.machine_gun_team.hit_ahead",
+    "animation.directorate.machine_gun_team.hit_left",
+    "animation.directorate.machine_gun_team.hit_right",
+    "animation.directorate.machine_gun_team.fall_ahead",
+    "animation.directorate.machine_gun_team.fall_back",
+    "animation.directorate.machine_gun_team.fall_left",
+    "animation.directorate.machine_gun_team.fall_right",
+    "animation.directorate.machine_gun_team.blown_ahead",
+    "animation.directorate.machine_gun_team.blown_back"
+  ],
+  "sockets": [
+    {
+      "name": "weapon_muzzle",
+      "x": 0.058565,
+      "y": -0.008353,
+      "z": 0.67517
+    }
+  ],
+  "skinSockets": [
+    {
+      "name": "weapon_muzzle",
+      "joint": "member_0_weapon"
+    }
+  ]
+}

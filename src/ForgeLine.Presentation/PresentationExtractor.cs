@@ -626,7 +626,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                     context.Tick);
             if (unitFeature.IsSpecified && !unitFeature.IsWreck &&
                 entities.TryGetComponent(entity, out UnitIdentity movingUnit) &&
-                movingUnit.UnitId != UnitIds.RifleSquad && movingUnit.UnitId != UnitIds.CombatEngineer &&
+                !UnitIds.IsInfantry(movingUnit.UnitId) &&
                 _mechanicalHistory.HasMoved(entity))
             {
                 Vector3 dust = transform.Position - Vector3.Transform(Vector3.UnitZ * MathF.Abs(transform.Scale.Z) * .35f, transform.Rotation);
@@ -1319,19 +1319,24 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     private InfantryActionInput ResolveInfantryAction(EntityRegistry entities, EntityId entity, UnitFeaturePresentationMetadata feature,
         SimulationTick tick, double tickSeconds)
     {
-        if (feature.Unit != UnitIds.RifleSquad && feature.Unit != UnitIds.CombatEngineer) return default;
+        if (!UnitIds.IsInfantry(feature.Unit)) return default;
         bool hasWeapon = entities.TryGetComponent(entity, out WeaponState weapon);
         bool reload = hasWeapon && weapon.ReloadUntilTick > tick;
+        ulong busyUntil = weapon.ReloadUntilTick.Value;
+        // Putting a weapon down looks like loading it: the cover opens and the belt goes in.
+        if (entities.TryGetComponent(entity, out WeaponSetupState setup) && setup.Status == WeaponSetupStatus.SettingUp && setup.ReadyAt > tick) (reload, busyUntil) = (true, setup.ReadyAt.Value);
         return new(true, feature.IsWreck, feature.IsWreck && entities.TryGetComponent(entity, out UnitWreckPresentationIdentity wreck) && _infantryDeaths.Contains(wreck.SourceEntity),
-            hasWeapon && (weapon.Target.IsValid || entities.HasComponent<AreaFire>(entity)), reload, reload ? (weapon.ReloadUntilTick.Value - tick.Value) * tickSeconds : 0,
+            hasWeapon && (weapon.Target.IsValid || entities.HasComponent<AreaFire>(entity)), reload, reload ? (busyUntil - tick.Value) * tickSeconds : 0,
             _infantryHits.ContainsKey(entity), ResolvePosture(entities, entity))
             { BodiesStay = feature.IsWreck && _fallen.SunkOf(entity, tick.Value * tickSeconds).HasValue, Slope = _extraction is not null && entities.TryGetComponent(entity, out WorldTransform place) ? InfantryAnimationState.SlopeAt(_extraction.Scenario.Terrain, place) : default };
     }
 
     private SquadInput ResolveSquad(EntityRegistry entities, EntityId entity, UnitFeaturePresentationMetadata feature, double seconds)
     {
-        if (_surroundings is null || feature.Unit != UnitIds.RifleSquad && feature.Unit != UnitIds.CombatEngineer) return default;
-        int strength = entities.TryGetComponent(entity, out HealthState health) ? SquadSoldiers.Strength(health.Current, health.Maximum) : SquadSoldiers.Count;
+        if (_surroundings is null || !UnitIds.IsInfantry(feature.Unit)) return default;
+        bool crew = feature.Unit == UnitIds.MachineGunTeam;
+        int count = crew ? SquadSoldiers.CrewCount : SquadSoldiers.Count;
+        int strength = entities.TryGetComponent(entity, out HealthState health) ? SquadSoldiers.Strength(health.Current, health.Maximum, count) : count;
         EntityId source = feature.IsWreck && entities.TryGetComponent(entity, out UnitWreckPresentationIdentity wreck) ? wreck.SourceEntity : default;
         return new(_surroundings, strength, source)
         {
@@ -1339,6 +1344,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             MiddleHeight = entities.TryGetComponent(entity, out WorldTransform place) ? place.Scale.Y * .5f : 0,
             Hit = _infantryHits.GetValueOrDefault(feature.IsWreck ? source : entity),
             HasSupport = feature.Unit == UnitIds.RifleSquad,
+            IsCrew = crew,
+            WeaponIsDown = entities.TryGetComponent(entity, out WeaponSetupState setup) && setup.Status != WeaponSetupStatus.Packed,
             AimsAtArmor = entities.TryGetComponent(entity, out WeaponState weapon) && weapon.Target.IsValid &&
                 entities.TryGetComponent(weapon.Target, out Targetable target) && target.Class != TargetClass.Infantry,
             Sunk = feature.IsWreck ? _fallen.SunkOf(entity, seconds) ?? 0 : 0
@@ -1563,7 +1570,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         Vector3 delta = end - start;
         float distance = delta.Length();
         if (!float.IsFinite(distance) || distance <= .001f) return;
-        bool machineGun = weapon == DirectorateContent.WeaponIds.ScoutAutocannon;
+        bool machineGun = weapon == DirectorateContent.WeaponIds.ScoutAutocannon || weapon == DirectorateContent.WeaponIds.MachineGun;
         float spacing = MathF.Max(machineGun ? 8 : 14, distance / 16);
         float streak = machineGun ? 3 : 4.5f;
         Vector3 direction = delta / distance;
@@ -1643,11 +1650,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                 entities.GetComponent<WorldTransform>(
                     entity);
 
-            bool infantry =
-                wreck.UnitId ==
-                    UnitIds.RifleSquad ||
-                wreck.UnitId ==
-                    UnitIds.CombatEngineer;
+            bool infantry = UnitIds.IsInfantry(wreck.UnitId);
 
             if (infantry)
             {
@@ -1993,7 +1996,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                     break;
 
                 case UnitPresentationDamageState.Wreck
-                    when unit.Unit != UnitIds.RifleSquad && unit.Unit != UnitIds.CombatEngineer:
+                    when !UnitIds.IsInfantry(unit.Unit):
                     QueueSmoldering(VfxEffectKind.PersistentHeavySmoke, VfxEffectKind.PersistentFire, anchor, entity, tick);
                     break;
             }

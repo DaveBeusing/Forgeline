@@ -369,7 +369,7 @@ public sealed class RtsSelectionController
     {
         foreach (EntityId entity in Selection.Entities)
             if (world.TryGetInterpolatedInstance(entity, 1, out RenderInstance instance) && MoveOrderPreview.IsMovable(instance) &&
-                instance.UnitFeature.Unit is { } unit && (unit == UnitIds.RifleSquad || unit == UnitIds.CombatEngineer)) return true;
+                instance.UnitFeature.Unit is { } unit && (UnitIds.IsInfantry(unit))) return true;
         return false;
     }
 

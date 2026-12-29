@@ -503,6 +503,12 @@ public sealed class TargetAcquisitionSystem : ISimulationSystem
             return false;
         }
 
+        if (!WeaponSetupSystem.Covers(context.Entities, source, sourceTransform.Position, candidatePosition))
+        {
+            Reject(source, candidate, candidatePosition, TargetRejectionReason.OutsideArc, recordRejection);
+            return false;
+        }
+
         if (!_targetAvailability.IsTargetAvailable(
                 source,
                 candidate))

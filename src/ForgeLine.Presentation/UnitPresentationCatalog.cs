@@ -148,8 +148,7 @@ public static class UnitPresentationCatalog
                 1.12f);
         }
 
-        if (unit == UnitIds.RifleSquad ||
-            unit == UnitIds.CombatEngineer)
+        if (UnitIds.IsInfantry(unit))
         {
             return new Vector3(
                 1.15f,
@@ -169,7 +168,7 @@ public static class UnitPresentationCatalog
     private sealed record StateAssets(string Damaged, string Critical, string Wreck);
 
     private static readonly Dictionary<UnitId, StateAssets> ProductionStates =
-        new[] { UnitIds.RifleSquad, UnitIds.CombatEngineer, UnitIds.MainBattleTank, UnitIds.ScoutVehicle, UnitIds.MobileArtillery, UnitIds.CargoTruck, UnitIds.SupplyTruck }
+        new[] { UnitIds.RifleSquad, UnitIds.CombatEngineer, UnitIds.MachineGunTeam, UnitIds.MainBattleTank, UnitIds.ScoutVehicle, UnitIds.MobileArtillery, UnitIds.CargoTruck, UnitIds.SupplyTruck }
         .ToDictionary(unit => unit, unit =>
         {
             string prefix = Get(unit).MeshAssetId;
@@ -181,7 +180,7 @@ public static class UnitPresentationCatalog
             ? states.Wreck : Get(feature.Unit).Lod2AssetId;
 
     public static string? ResolveStateAttachmentAssetId(in UnitFeaturePresentationMetadata feature, UnitAssetLod lod) =>
-        lod == UnitAssetLod.Lod2 && feature.Unit != UnitIds.RifleSquad && feature.Unit != UnitIds.CombatEngineer
+        lod == UnitAssetLod.Lod2 && !UnitIds.IsInfantry(feature.Unit)
             ? null : ResolveStateAttachmentAssetId(feature);
 
     public static string? ResolveStateAttachmentAssetId(in UnitFeaturePresentationMetadata feature) =>
@@ -230,6 +229,15 @@ public static class UnitPresentationCatalog
         Add(UnitIds.CombatEngineer, "combat_engineer", new Vector4(0.31f, 0.34f, 0.29f, 1.0f),
             80, 220, ["weapon_muzzle"]);
         result[UnitIds.CombatEngineer] = result[UnitIds.CombatEngineer] with
+        {
+            MaterialAssetId = result[UnitIds.RifleSquad].MaterialAssetId,
+            CollisionAssetId = result[UnitIds.RifleSquad].CollisionAssetId,
+            StrategicSymbolAssetId = result[UnitIds.RifleSquad].StrategicSymbolAssetId
+        };
+
+        Add(UnitIds.MachineGunTeam, "machine_gun_team", new Vector4(0.31f, 0.34f, 0.29f, 1.0f),
+            80, 220, ["weapon_muzzle"]);
+        result[UnitIds.MachineGunTeam] = result[UnitIds.MachineGunTeam] with
         {
             MaterialAssetId = result[UnitIds.RifleSquad].MaterialAssetId,
             CollisionAssetId = result[UnitIds.RifleSquad].CollisionAssetId,

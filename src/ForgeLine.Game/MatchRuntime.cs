@@ -703,6 +703,7 @@ public sealed class MatchRuntime : IDisposable
             cargoConvoys,
             navigation,
             groundMovement,
+            new WeaponSetupSystem(),
             new SpatialIndexSystem(
                 spatialSynchronizer),
             battlefieldIntelligence,

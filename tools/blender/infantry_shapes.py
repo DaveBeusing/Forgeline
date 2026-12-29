@@ -390,10 +390,23 @@ def pouches(detail, kind):
     return mesh.join(tube((.06, .985, -.15), (.06, 1.09, -.15), .036, 9, 'pack', PELVIS))
 
 
+def ammunition_box(detail, joints):
+    mesh = block((0, 0, 0), (.115, .19, .27), 'pouch', joints, .012 if not detail else 0)
+    if detail < 2: mesh.join(block((0, .102, 0), (.121, .022, .276), 'steel', joints, .006 if not detail else 0))
+    if not detail: mesh.join(tube((0, .13, -.06), (0, .13, .06), .008, 6, 'steel', joints), *(tube((0, .11, z), (0, .13, z), .006, 5, 'steel', joints) for z in (-.06, .06)))
+    return mesh
+
+
 def backpack(detail, kind):
     if kind == 'gunner':
         mesh = block((0, 1.22, -.215), (.27, .31, .13), 'pack', SPINE, .03 if not detail else 0)
         if not detail: mesh.join(pouch((.075, 1.15, -.295), (.11, .13, .05), SPINE), pouch((-.075, 1.15, -.295), (.11, .13, .05), SPINE))
+        return mesh
+    if kind == 'loader':
+        # A carrying frame with two boxes of belted ammunition across the back.
+        mesh = block((0, 1.22, -.175), (.33, .46, .03), 'strap', SPINE, .008 if not detail else 0)
+        for y in (1.10, 1.335):
+            mesh.join(ammunition_box(detail, SPINE).moved(turn(Y, math.pi / 2), (0, y, -.25)) if detail < 2 else block((0, y, -.25), (.27, .19, .115), 'pouch', SPINE))
         return mesh
     if kind == 'launcher':
         mesh = block((0, 1.18, -.205), (.25, .24, .11), 'pack', SPINE, .025 if not detail else 0)
@@ -498,7 +511,8 @@ WEAPONS = dict(rifle=rifle, carbine=carbine, machine_gun=machine_gun, launcher=l
 GRIPS = dict(rifle=((0, .012, .255), (0, .068, .52)), carbine=((0, .012, .235), (0, .068, .40)), machine_gun=((0, .01, .30), (0, .072, .76)), launcher=((0, -.09, .22), (0, 0, .53)))
 # The four figures of each squad: role, weapon.
 SQUADS = dict(rifle_squad=(('leader', 'carbine'), ('gunner', 'machine_gun'), ('rifleman', 'rifle'), ('launcher', 'rifle')),
-              combat_engineer=(('leader', 'carbine'), ('engineer', 'carbine'), ('engineer', 'rifle'), ('engineer', 'carbine')))
+              combat_engineer=(('leader', 'carbine'), ('engineer', 'carbine'), ('engineer', 'rifle'), ('engineer', 'carbine')),
+              machine_gun_team=(('gunner', 'machine_gun'), ('leader', 'carbine'), ('loader', 'carbine')))
 
 
 def figure(role, weapon, detail, engineers=False):

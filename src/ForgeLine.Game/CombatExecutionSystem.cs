@@ -298,7 +298,8 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                 definition.RangeMeters *
                 definition.RangeMeters;
 
-            if (distanceSquared > maximumRangeSquared)
+            if (distanceSquared > maximumRangeSquared ||
+                !WeaponSetupSystem.CanFire(context.Entities, entity, sourceTransform.Position, targetTransform.Position))
             {
                 continue;
             }
@@ -393,6 +394,7 @@ public sealed class CombatExecutionSystem : ISimulationSystem
         }
 
         if (!state.IsReady(context.Tick) ||
+            !WeaponSetupSystem.CanFire(context.Entities, entity, context.Entities.GetComponent<WorldTransform>(entity).Position, area.Center) ||
             context.Entities.TryGetComponent(entity, out SuppressionState suppression) &&
             suppression.Level == SuppressionLevel.Pinned)
         {

@@ -238,6 +238,9 @@ public sealed class UnitFactory
         if (definition.SmokeCharges > 0)
             _entities.AddComponent(entity, new SmokeLauncher(definition.SmokeCharges, definition.SmokeCharges, default));
 
+        if (definition.Setup is { } setup)
+            _entities.AddComponent(entity, new WeaponSetupState(setup, WeaponSetupStatus.Packed, Vector3.UnitZ, default, default));
+
         if (definition.HasDirectWeapon)
         {
             _entities.AddComponent(

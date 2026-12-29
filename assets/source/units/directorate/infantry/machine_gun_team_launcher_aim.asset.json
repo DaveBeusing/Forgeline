@@ -1,0 +1,7 @@
+{
+  "id": "animation.directorate.machine_gun_team.launcher_aim",
+  "type": "animation",
+  "source": "../authoring/infantry/machine_gun_team.glb",
+  "skeletalAnimation": true,
+  "animationClip": "launcher_aim"
+}
