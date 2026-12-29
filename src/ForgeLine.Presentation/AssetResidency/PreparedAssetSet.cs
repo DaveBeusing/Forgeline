@@ -11,7 +11,8 @@ internal readonly record struct AssetResidencyProgress(long Generation, AssetRes
 /// <summary>Bounded startup work. No device calls, tasks, or source-format decoding.</summary>
 internal sealed class PreparedAssetSet
 {
-    internal const long MaximumPayloadBytes = 128 * 1024 * 1024;
+    // The complete catalog takes 145 MiB. It is in the memory of the game, not on the graphics card.
+    internal const long MaximumPayloadBytes = 192 * 1024 * 1024;
     internal const long MaximumContainerBytes = 16 * 1024 * 1024;
     internal const long StepBytes = 4 * 1024 * 1024;
     internal static readonly TimeSpan StepTime = TimeSpan.FromMilliseconds(4);

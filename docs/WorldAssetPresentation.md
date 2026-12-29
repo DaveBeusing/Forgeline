@@ -123,7 +123,7 @@ Intentional exceptions are the authored decal carrier and purpose-specific VFX/s
 
 ## LOD
 
-Props, vegetation, and resource deposits define an explicit LOD1 mesh reference in source metadata. Production rendering chooses High or Reduced from projected bounding-sphere size around a 65-reference-pixel threshold with 12% hysteresis. Catalog distance helpers remain available for compatibility. See [Camera and Input](CameraAndInput.md).
+Props, vegetation, and resource deposits define an explicit LOD1 mesh reference in source metadata. Production rendering chooses High or Reduced from projected bounding-sphere size around a 65-reference-pixel threshold. Every object has a threshold of its own, up to a quarter higher or lower, and shares its pixels between both forms right at it, see [smooth detail changes](adr/SmoothDetailChanges.md). Catalog distance helpers remain available for compatibility. See [Camera and Input](CameraAndInput.md).
 
 Reduced LOD assets retain deliberately compact source geometry. High-detail
 props now use manufactured bevels or new functional drum, pipe, pallet, fence,

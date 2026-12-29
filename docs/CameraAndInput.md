@@ -298,7 +298,7 @@ Own squads have an underline and enemy squads a full frame, in the colors of the
 
 ### Overview symbols
 
-Between 1,000 m and 1,300 m, symbols fade in for units, convoys, buildings and enemy contacts, and the terrain loses most of its color. Unit models shrink away from 1,300 m to 1,800 m; building models stay. Symbols take over pointer input at the middle of the fade, 1,150 m. Views without the whole-map overview have no symbols.
+Between 1,000 m and 1,300 m, symbols fade in for units, convoys, buildings and enemy contacts, and the terrain loses most of its color. Unit models fade into their symbols from 1,300 m to 1,800 m; building models stay. Symbols take over pointer input at the middle of the fade, 1,150 m. Views without the whole-map overview have no symbols.
 
 - **Groups** are the cells of a fixed world grid. The cell size doubles with the distance, so that symbols (28 px) are at least about 44 px apart. Panning and rotating therefore never regroup, and zooming in only splits groups. Units, convoys, buildings and each enemy kind have separate groups; their symbols move apart where they would overlap.
 - **Limit**: at most 512 symbols. A map that would need more gets larger cells, so nothing is left out.

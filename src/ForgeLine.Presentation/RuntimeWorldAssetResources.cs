@@ -67,6 +67,11 @@ internal readonly record struct RuntimeMaterialResources(
     public Vector2 UvOffset { get; init; }
     public bool Foliage { get; init; }
     public bool TeamColor { get; init; }
+    public bool Views { get; init; }
+
+    internal SurfaceKind Kind => Views ? Foliage ? SurfaceKind.FoliageCard : SurfaceKind.Card : Foliage ? SurfaceKind.Foliage : SurfaceKind.Textured;
+    /// <summary>The shadow has the shape of the picture and not that of the mesh.</summary>
+    internal bool CutsShadows => Foliage || Views;
 
     /// <summary>The entry in the shared table. Whoever created these resources disposes it.</summary>
     public IGraphicsMaterial? Entry { get; init; }
