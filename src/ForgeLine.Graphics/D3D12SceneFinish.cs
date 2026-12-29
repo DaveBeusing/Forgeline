@@ -26,7 +26,7 @@ internal sealed partial class D3D12GraphicsDevice
     internal float? BrightnessStepSeconds { get; set; }
     /// <summary>Stops of change, measured brightness in stops, and one after the first measurement.</summary>
     internal IGraphicsBuffer? BrightnessBuffer => _finish?.Eye;
-    private long FinishBytes => _finish?.Bytes ?? 0;
+    private long FinishBytes => (_finish?.Bytes ?? 0) + AirBytes;
 
     private sealed record FinishSteps(IGraphicsComputePipeline Start, IGraphicsComputePipeline Shrink, IGraphicsComputePipeline Grow,
         IGraphicsComputePipeline Count, IGraphicsComputePipeline Adapt, IGraphicsComputePipeline Table, IGraphicsComputePipeline Colors, D3D12GraphicsPipeline Output)
@@ -98,8 +98,9 @@ internal sealed partial class D3D12GraphicsDevice
         IGraphicsWritableTexture glow = strength > 0 ? RecordGlow(context, use, steps) : use.Joined;
         FillTable(context, use, steps);
 
-        Span<float> constants = stackalloc float[SceneFinishShaders.ConstantCount];
+        Span<float> constants = stackalloc float[SceneFinishShaders.ConstantCount + (ShowsAir ? SceneFinishShaders.AirConstantCount : 0)];
         WriteAtmosphereConstants(constants);
+        if (ShowsAir) WriteAirRange(constants[SceneFinishShaders.ConstantCount..]);
         constants[32] = strength; constants[33] = GlowLimit; constants[34] = adapts ? 1 : 0; constants[35] = TemporalAntialiasing ? 1 : 0;
         MemoryMarshal.Cast<float, uint>(constants)[36] = (uint)WorldWidth; MemoryMarshal.Cast<float, uint>(constants)[37] = (uint)WorldHeight;
         constants[38] = constants[39] = 0;
@@ -111,7 +112,8 @@ internal sealed partial class D3D12GraphicsDevice
         context.SetComputeTexture(2, use.Table);
         int slot = 3;
         if (_atmosphere.Enabled) context.SetComputeTarget(slot++, DeclaredTarget(GameFrameTarget.Depth), _atmosphereDepthDescriptor);
-        if (_ambientOcclusion.Enabled && !TemporalAntialiasing) context.SetComputeTarget(slot, DeclaredTarget(GameFrameTarget.Occlusion), _occlusionDescriptor);
+        if (_ambientOcclusion.Enabled && !TemporalAntialiasing) context.SetComputeTarget(slot++, DeclaredTarget(GameFrameTarget.Occlusion), _occlusionDescriptor);
+        if (ShowsAir) context.SetComputeTexture(slot, _air!.Sum);
         context.SetComputeWritableTexture(0, use.Picture);
         Dispatch(context, WorldWidth, WorldHeight);
     }

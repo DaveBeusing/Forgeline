@@ -682,6 +682,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         _shadowRecorded = _shadowRecording = _worldDrawRecorded = false;
         _particleRecording = _particleRecorded = _smokeRecording = _smokeRecorded = false;
         _atmosphereView = null;
+        _airLit = false;
         _ambientOcclusionView = null;
         _recordedOcclusion = false;
         _temporalView = null;
@@ -1386,12 +1387,14 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         CreateReflectionView();
         CreateSmokeView();
         CreateFinishResources();
+        CreateAirResources();
         CreateShadowViews();
     }
 
     private void ReleaseRenderTargets()
     {
         ReleaseFinishResources();
+        ReleaseAirResources();
         ReleaseSceneViews();
         ReleaseOcclusionViews();
         ReleaseTemporalViews();

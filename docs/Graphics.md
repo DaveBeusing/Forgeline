@@ -653,13 +653,25 @@ The persisted controls are `quality`, `colorRed/Green/Blue` (linear RGB, 0–4),
 | Distance | Exponential distance after the start threshold | 0 | 1 | 0 |
 | Height | Distance weighted by exponential height density | 0 | 1 | 0 |
 
-A pixel-center depth read reconstructs world position using the copied inverse view-projection. Height fog uses a bounded analytic segment average with a stable near-horizontal limit; deduction of start distance uses that mean density. Density is compensated toward a 420 m RTS reference using a clamped 0.35–2 multiplier. The opacity ceiling retains at least 35% of surface contribution. Fog color is mixed into linear lighting before the one existing exposure/ACES/sRGB transform. There is no temporal history, blur, neighborhood sampling or volumetric lighting.
+A pixel-center depth read reconstructs world position using the copied inverse view-projection. Height fog uses a bounded analytic segment average with a stable near-horizontal limit; deduction of start distance uses that mean density. Density is compensated toward a 420 m RTS reference using a clamped 0.35–2 multiplier. The opacity ceiling retains at least 35% of surface contribution. Fog color is mixed into linear lighting before the one existing exposure/ACES/sRGB transform. The plain fog has no temporal history, blur, neighborhood sampling or volumetric lighting; those belong to [light in the air](#light-in-the-air).
 
 The graphics-owned depth buffer uses typeless R32 storage with D32 write and R32 sample views when enabled. The surface-owned depth payload is reused; the composition only reads it, and the overlay gets it back for writing. Resolution changes retire/recreate the descriptor with the existing idle/fault policy. Clear-depth pixels, output-space clear/debug colors and a missing camera bypass fog. Missing camera data produces an explicit diagnostic reason; incomplete frame recording never publishes an applied submission.
 
 Enabling fog from direct output still requires the FP16 scene target: 7.0 MiB at 1280×720, 11.0 MiB at 1600×900 or 84.4 MiB at 5120×2160. There is no additional fog target beyond it. `GraphicsDiagnostics.Atmosphere` and client `metrics.atmosphere` distinguish zero additional depth-target bytes, required scene payload, one depth descriptor, effective density, successful CPU submission identity and completed-fence composition GPU time. The latter includes output transfer and fog; it is not a separate arithmetic-only fog timer. `Frame.Plan.DepthShaderReadable` declares the scene-depth contract.
 
 HUD, minimap, tactical icons, warnings, debug lines and intelligence markers stay in the later output-space Overlay pass. Fog consumes only depth/color already rendered from authorized immutable visuals; it does not read faction data, expose hidden entities or change targetability. Existing opaque VFX keep their normal world-depth ordering. General transparent volumetric smoke/soft particles remain outside the opaque scene-composition contract. See [Atmospheric Scene Depth Composition](adr/AtmosphericSceneDepthComposition.md) and [Battlefield Intelligence](BattlefieldIntelligence.md).
+
+### Light in the air
+
+From Medium on, a coarse volume in front of the camera holds the light of the air: shadows of houses and hills, fog on low ground, and dust and smoke that glow next to fires. The plain fog stays below it. The reasons are in [Light in the air](adr/LightInTheAir.md).
+
+- The setting **Light in the air**, or `FORGELINE_AIR_LIGHT`, is `Off`, `Normal` or `High`. It needs atmosphere, shadows and the finish in steps.
+- `AirLightRenderer` collects the clouds of the visible effects and hands a `GraphicsAirFrame` to `IGraphicsCommandContext.LightAir`, after the local lights and before the terrain.
+- `MatchDaylightPresets` sets the fog on low ground (`SceneLightingSettings.LowFog`). Clear day has none.
+- Shader files: `AirLight.cs.hlsl`, `AirSum.cs.hlsl` and `AirVolume.hlsli`. `SceneFinish.cs.hlsl` puts the result over the scene.
+- The time is part of the composition, the memory part of `GraphicsDiagnostics.PostProcessing.FinishBytes`.
+
+[A battle in a town](evidence/light-in-the-air/before-after.jpg) and [in a village](evidence/light-in-the-air/village.jpg) at dusk, above without and below with it. [Clear day, overcast and night](evidence/light-in-the-air/presets.jpg), left without and right with it.
 
 Reproducible pixel comparisons:
 

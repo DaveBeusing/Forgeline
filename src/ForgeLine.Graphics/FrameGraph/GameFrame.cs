@@ -31,7 +31,7 @@ internal enum GameFrameTarget { Picture, Scene, Depth, OverlayDepth, Shadows, Oc
 
 /// <summary>Everything the order of a frame depends on. Two equal keys give the same graph.</summary>
 internal readonly record struct GameFrameKey(int Width, int Height, int BufferCount, bool LinearScene, float ResolutionScale,
-    bool Atmosphere, bool ParticleDepth, int ShadowResolution, bool KeepTargets, int ShadowCascades = 1, bool AmbientOcclusion = false, bool Temporal = false, bool Reflections = false, bool Finish = false);
+    bool Atmosphere, bool ParticleDepth, int ShadowResolution, bool KeepTargets, int ShadowCascades = 1, bool AmbientOcclusion = false, bool Temporal = false, bool Reflections = false, bool Finish = false, bool Air = false);
 
 /// <summary>
 /// Declares the frame of the game. Passes that copy targets for diagnostics are always declared, so they never change
@@ -66,7 +66,7 @@ internal sealed class GameFrame
             Pass(GameFramePass.CopyShadows).Reads(map, FrameTargetUse.CopySource).UsedOutsideTheFrame();
         }
         var world = Pass(GameFramePass.World).Changes(color, FrameTargetUse.RenderTarget).Changes(depth, FrameTargetUse.DepthWrite);
-        if (shadows is { } readMap) world.Reads(readMap, FrameTargetUse.PixelShaderRead);
+        if (shadows is { } readMap) world.Reads(readMap, key.Air ? FrameTargetUse.ShaderRead : FrameTargetUse.PixelShaderRead);
         color = color.Next; depth = depth.Next;
         FrameTargetContent? occlusion = null;
         if (plan.Motion is { } moved)
