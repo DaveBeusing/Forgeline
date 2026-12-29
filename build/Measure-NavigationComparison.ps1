@@ -36,7 +36,7 @@ try {
     $created = $true
     Push-Location $baseline
     try {
-        Invoke-Checked git @('sparse-checkout', 'set', 'src', 'benchmarks', 'assets/maps', 'build')
+        Invoke-Checked git @('sparse-checkout', 'set', 'src', 'benchmarks', 'assets/maps', 'build/navigation')
         # This uniquely created, initially empty checkout contains no user work.
         Invoke-Checked git @('reset', '--hard', $BaseRef)
         # Older regional sources fail the current CA1512 analyzer before measurement. Apply only
