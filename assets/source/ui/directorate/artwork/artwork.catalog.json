@@ -32580,6 +32580,11 @@
     },
     {
       "domain": "UnitId",
+      "member": "10",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
       "member": "8",
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     },
