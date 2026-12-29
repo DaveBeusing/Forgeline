@@ -31,6 +31,7 @@ public class GuidedMissileBenchmarks
         {
             float z = (pair - Pairs / 2) * 5;
             EntityId team = Unit(UnitIds.AntiTankTeam, -90, z, 1);
+            entities.SetComponent(team, entities.GetComponent<GroundMovementState>(team) with { HeadingRadians = MathF.PI / 2 });
             if (!Fires) entities.SetComponent(team, new FirePolicyState(FirePolicy.HoldFire));
             EntityId tank = Unit(UnitIds.MainBattleTank, 90, z, 2);
             entities.SetComponent(tank, new FirePolicyState(FirePolicy.HoldFire));

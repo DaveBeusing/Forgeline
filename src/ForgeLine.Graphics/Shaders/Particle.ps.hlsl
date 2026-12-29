@@ -163,6 +163,8 @@ float4 PSMain(Output input) : SV_Target0 {
         if (trail) place.x = input.Light.w * .8;
         float billow = Billow(place) * .65 + Billow(place * 2.3 + 4.1) * .35;
         coverage = smoothstep(.12, .75, (1 - radius) * 1.15 + (billow - .5) * .9);
+        // A thin trail frays along its whole width.
+        if (trail) coverage = smoothstep(.1, 1.1, 1 - radius + (billow - .5) * 2.6);
         coverage *= saturate((1 - radius) * 4);
         if (input.Shape.z < 1.5 || input.Shape.z == 11 || input.Shape.z == 12) {
             float3 normal = float3(input.Uv, sqrt(saturate(1 - radius)));

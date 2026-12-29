@@ -677,7 +677,7 @@ public static class VfxPresentationCatalog
             new(.18f, .18f, 1), 60, 1050, new(.35f, .34f, .32f, .45f));
         // The player should be able to follow a missile from the shooter to its end.
         Add(VfxEffectKind.MissileTrail, "vfx.combat.projectile.generic_explosive", "material.vfx.projectile",
-            new(.32f, .32f, 1), 60, 1050, new(.92f, .9f, .86f, .8f));
+            new(.26f, .26f, 1), 60, 1050, new(.74f, .73f, .7f, .75f));
         foreach (VfxPresentationDefinition definition in result.Values) definition.Validate();
         return result;
 
