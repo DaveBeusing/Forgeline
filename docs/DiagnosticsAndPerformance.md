@@ -162,7 +162,7 @@ For integrated readiness work, the headless host can execute the complete Centra
 dotnet run --project src/ForgeLine.Headless/ForgeLine.Headless.csproj --configuration Release -- --scenario central-divide --profile validation --ticks 120000 --seed 2026 --require-terminal --diagnostics-output artifacts/opponent-full-match.json
 ```
 
-The limit was 80,000 ticks until version 0.1.608. How long a match lasts depends on small differences: version 0.1.608 needs 67,676 ticks with seed 2026, 93,988 with seed 7 and 98,374 with seed 8. Version 0.1.609 needs 81,585 with seed 2026 and 89,414 with seed 7. The check therefore allows 120,000 ticks and still demands a winner.
+The limit was 80,000 ticks until version 0.1.609. How long a match lasts depends on small differences: version 0.1.608 needs 67,676 ticks with seed 2026, 93,988 with seed 7 and 98,374 with seed 8. Version 0.1.610 needs 81,585, 89,414 and 80,502 ticks with the same seeds. The check therefore allows 120,000 ticks and still demands a winner.
 
 The vertical-slice report adds match outcome/pacing, entity and pending-command state, tick timing, observed allocation/GC activity, Cargo Transport completion/failure/route counters, Automated Distribution state, Battlefield Supply transfer totals, Artillery shot/impact totals, and per-side economy/power/industry/intelligence/readiness/force summaries.
 
