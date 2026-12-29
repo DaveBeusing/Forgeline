@@ -210,6 +210,8 @@ public sealed record UnitDefinition
                 $"Unit '{Key}' requires exactly one supported production capability.");
         }
 
+        ArgumentOutOfRangeException.ThrowIfNegative(PassengerCapacity);
+
         if (ProductionTicks == 0)
         {
             throw new InvalidOperationException(

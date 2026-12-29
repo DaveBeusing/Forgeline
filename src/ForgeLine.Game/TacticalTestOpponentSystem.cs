@@ -89,6 +89,8 @@ public sealed class TacticalTestOpponentSystem : ISimulationSystem
                 continue;
             }
 
+            if (SkirmishOpponentSystem.TakesPartInRide(context.Entities, entity)) continue;
+
             if (context.Entities.HasComponent<ResupplyOrder>(entity))
             {
                 resupplies++;
