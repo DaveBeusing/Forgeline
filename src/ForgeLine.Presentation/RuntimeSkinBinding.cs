@@ -8,7 +8,8 @@ namespace ForgeLine.Presentation;
 internal sealed class RuntimeSkinBinding
 {
     private static readonly string[] Names = ["idle","walk","run","aim","fire","reload","hit","suppression","death","cover","pinned","crouch_fire","crouch_walk",
-        "sprint","crouch_run","crawl","step_left","step_right","step_back","turn_left","turn_right","idle_check","idle_radio","idle_kneel"];
+        "sprint","crouch_run","crawl","step_left","step_right","step_back","turn_left","turn_right","idle_check","idle_radio","idle_kneel",
+        "prone_fire","launcher_aim","crouch_reload","prone_reload","signal","hit_ahead","hit_left","hit_right","fall_ahead","fall_back","fall_left","fall_right","blown_ahead","blown_back"];
     // All detail levels of a role play the same clips on the same joints.
     private static readonly ConditionalWeakTable<RuntimeAnimationData, SampledClip> Sampled = [];
     private readonly SampledClip?[] _clips = new SampledClip?[Names.Length];

@@ -186,6 +186,22 @@ internal sealed class SquadSurroundings
         _terrain is not null && _terrain.TrySampleHeight(squad.X, squad.Z, out float ground) && MathF.Abs(ground - squad.Y) <= BridgeStep &&
         _terrain.TrySampleHeight(position.X, position.Y, out float height) ? height - ground : 0;
 
+    /// <summary>
+    /// The slope, in metres per metre along x and z, of a level board that touches the ground at both places. This is how a
+    /// body lies there, also where the ground bends.
+    /// </summary>
+    internal Vector2 SlopeAt(Vector2 from, Vector2 to, Vector3 squad)
+    {
+        const float steepest = 1;
+        Vector2 middle = (from + to) * .5f, way = to - from;
+        if (_terrain is null || !_terrain.TrySampleHeight(squad.X, squad.Z, out float ground) || MathF.Abs(ground - squad.Y) > BridgeStep ||
+            !_terrain.TrySampleHeight(from.X, from.Y, out float start) || !_terrain.TrySampleHeight(to.X, to.Y, out float end) ||
+            !_terrain.TrySampleNormal(middle.X, middle.Y, out Vector3 normal) || !(normal.Y > .1f)) return default;
+        Vector2 slope = new Vector2(-normal.X, -normal.Z) / normal.Y;
+        slope += way * ((end - start - Vector2.Dot(slope, way)) / way.LengthSquared());
+        return slope.Length() > steepest ? slope * (steepest / slope.Length()) : slope;
+    }
+
     private void Register(Dictionary<(int, int), List<int>> cells, Vector2 low, Vector2 high, int index)
     {
         (int minimumX, int minimumZ) = Cell(low); (int maximumX, int maximumZ) = Cell(high);

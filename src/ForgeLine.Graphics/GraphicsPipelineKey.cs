@@ -20,6 +20,7 @@ internal static class GraphicsPipelineKey
             .Append(CultureInfo.InvariantCulture, $"{description.DepthEnabled} {description.DepthAlwaysPass} {description.DepthTest} {description.AlphaBlendEnabled} ")
             .Append(CultureInfo.InvariantCulture, $"{description.SceneDepthReceiver} {description.SceneColorReceiver} {description.LocalLightReceiver} {description.FadesSurfaceAlpha} {description.VertexConstantsInBuffer} {description.DirectionalShadowReceiver} {description.MaterialTable} {description.VertexTextures} {description.TargetFormat}");
         if (description.VertexShaderBuffer) text.Append(" vertex-buffer");
+        if (description.OverlaysLayer) text.Append(" layer");
         foreach (GraphicsVertexElement element in description.VertexElements)
             text.Append(CultureInfo.InvariantCulture, $" {element.SemanticName}{element.SemanticIndex} {element.Format} {element.OffsetInBytes} {element.InputSlot} {element.InputRate} {element.InstanceStepRate}");
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text.ToString())));

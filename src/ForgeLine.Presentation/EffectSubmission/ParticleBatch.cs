@@ -22,7 +22,7 @@ internal enum ParticleLaunch
 [StructLayout(LayoutKind.Sequential)]
 internal struct ParticleBatch
 {
-    internal const int SizeInBytes = 144;
+    internal const int SizeInBytes = 160;
     internal const uint Continuous = 1 << 4, Lands = 1 << 5, HasPictures = 1 << 6, FillsRadius = 1 << 7;
 
     internal Vector3 Origin;
@@ -50,6 +50,35 @@ internal struct ParticleBatch
     internal int Trail;
     internal float CloudRadius;
     internal int Variants;
+    /// <summary>Zero as long as every particle is drawn. Otherwise each drawn one stands for this many, see <see cref="GraphicsParticle.StandFor"/>.</summary>
+    internal float Layers;
+    /// <summary>How many particles are drawn. The last one may be drawn in part, so that nothing appears or vanishes at once.</summary>
+    internal float Kept;
+    /// <summary>Spreads the drawn ones evenly over the layer. It has no common divisor with <see cref="Count"/>.</summary>
+    internal int Stride;
+    /// <summary>Size of the drawn particles against the usual one.</summary>
+    internal float Enlarged;
+
+    /// <summary>Draws only a share of the particles, but larger and denser ones, so that the cloud stays as thick as before.</summary>
+    internal void Thin(float share)
+    {
+        // The edge of a cloud that fills a radius shows where nobody sees through, so its puffs keep their size.
+        float largest = (Options & FillsRadius) != 0 ? 1 : MathF.Min(1.25f, LargestRadius / Radius);
+        share = Math.Max(share, 1f / Count);
+        if (share >= 1) return;
+        (Layers, Kept, Stride, Enlarged) = (1 / share, share * Count, EvenStride(Count), MathF.Min(largest, MathF.Pow(share, -.1f)));
+    }
+
+    private readonly float LargestRadius => (Options & HasPictures) != 0 ? 28 : 16;
+
+    internal static int EvenStride(int count)
+    {
+        int stride = Math.Max(1, (int)MathF.Round(count * .618f));
+        while (Gcd(stride, count) != 1) stride++;
+        return stride;
+
+        static int Gcd(int a, int b) { while (b != 0) (a, b) = (b, a % b); return a; }
+    }
 }
 
 /// <summary>
@@ -98,6 +127,14 @@ internal static class ParticleMotion
             created = new(new(batch.Origin, batch.Elapsed), new(direction, batch.Life), batch.Tint, new(batch.Radius, 0, batch.Kind, 0));
             return true;
         }
+        float layers = 1, radius = batch.Radius, alpha = batch.Tint.W;
+        if (batch.Layers > 0)
+        {
+            layers = Math.Clamp(batch.Kept - particle * batch.Stride % batch.Count, 0, 1) * batch.Layers;
+            if (layers <= 0) return false;
+            radius *= batch.Enlarged;
+            alpha = GraphicsParticle.StandFor(alpha, layers);
+        }
         float age = Age(batch, particle);
         // Dust behind a clod starts and ends later than the clod.
         if (batch.Trail > 0 && (age < 0 || age >= batch.Life)) return false;
@@ -137,7 +174,7 @@ internal static class ParticleMotion
             gravity = 0;
         }
         else if (launch != ParticleLaunch.Lying) speed += batch.Drift;
-        created = new(new(place, age), new(speed, batch.Life), batch.Tint, new(batch.Radius, gravity, kind, angle));
+        created = new(new(place, age), new(speed, batch.Life), batch.Tint with { W = alpha }, new(radius, gravity, kind, angle));
         return true;
     }
 

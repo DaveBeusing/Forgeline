@@ -33,6 +33,8 @@ internal sealed class SoldierPoses(IGraphicsDevice graphics) : IBlockWork, IDisp
     private const float LatestStart = .3f, LatestChange = .5f;
     // A waiting soldier has the chance to do something every few seconds.
     private const double RestSeconds = 9, RestingSeconds = 4.5, FirstRest = 1.5;
+    // The share of a fall after which a soldier lies on the ground.
+    private const float Landed = .67f;
     private const float RestFade = .08f, StepHeight = .12f;
 
     private readonly List<SoldierSquad> _squads = [];
@@ -78,12 +80,16 @@ internal sealed class SoldierPoses(IGraphicsDevice graphics) : IBlockWork, IDisp
     /// <summary>Works out all joints. The result depends only on the squads, not on their order or on the workers.</summary>
     internal void Compose(WorkerTeam? workers)
     {
-        if (_squads.Count > MaximumSquads)
+        // The fallen are limited themselves. They come on top, because standing up again would be worse than anything else.
+        int fallen = 0;
+        foreach (ref readonly SoldierSquad squad in CollectionsMarshal.AsSpan(_squads)) if (squad.Pose.Action == InfantryAction.Death) fallen++;
+        int maximum = MaximumSquads + Math.Min(fallen, FallenSoldiers.Maximum);
+        if (_squads.Count > maximum)
         {
-            Unposed = _squads.Count - MaximumSquads;
-            _squads.Sort(static (left, right) => left.InMainView != right.InMainView ? right.InMainView.CompareTo(left.InMainView) :
+            Unposed = _squads.Count - maximum;
+            _squads.Sort(static (left, right) => (left.Pose.Action == InfantryAction.Death) != (right.Pose.Action == InfantryAction.Death) ? left.Pose.Action == InfantryAction.Death ? -1 : 1 : left.InMainView != right.InMainView ? right.InMainView.CompareTo(left.InMainView) :
                 right.Diameter.CompareTo(left.Diameter) is not 0 and int size ? size : left.Root.CompareTo(right.Root));
-            _squads.RemoveRange(MaximumSquads, Unposed);
+            _squads.RemoveRange(maximum, Unposed);
             _numbers.Clear();
             for (int i = 0; i < _squads.Count; i++) _numbers.Add(_squads[i].Root, i);
         }
@@ -189,7 +195,12 @@ internal sealed class SoldierPoses(IGraphicsDevice graphics) : IBlockWork, IDisp
     // The clips show a soldier in his fixed place in the mesh. This takes him to where he is.
     private static void PlaceFigure(RuntimeSkinBinding skin, int figure, in Soldier soldier, Vector2 slope, Span<Vector4> target)
     {
-        (float sine, float cosine) = MathF.SinCos(soldier.Turn);
+        // Whoever falls ends up flat on his own piece of ground, whatever its slope.
+        float lies = InfantryGaits.IsFall(soldier.Pose.Action) ? Smooth(MathF.Min(1, (float)soldier.Pose.Phase / Landed)) : 0;
+        (float sine, float cosine) = MathF.SinCos(soldier.Turn + soldier.Twist * lies);
+        slope *= 1 - lies;
+        bool tilts = lies > 0 && soldier.Ground != Vector2.Zero;
+        Matrix4x4 tilt = tilts ? Matrix4x4.CreateFromQuaternion(Quaternion.Slerp(Quaternion.Identity, Between(Vector3.UnitY, new(-soldier.Ground.X, 1, -soldier.Ground.Y)), lies)) : default;
         Vector2 from = SquadSoldiers.MeshPlaces[figure] / GameScale, to = soldier.Place / GameScale;
         for (int joint = 0; joint < skin.Parents.Length; joint++)
         {
@@ -199,7 +210,14 @@ internal sealed class SoldierPoses(IGraphicsDevice graphics) : IBlockWork, IDisp
             if (!soldier.IsPresent) { columns.Clear(); continue; }
             Vector4 left = columns[0] - new Vector4(0, 0, 0, from.X), ahead = columns[2] - new Vector4(0, 0, 0, from.Y);
             (left, ahead) = (left * cosine + ahead * sine, ahead * cosine - left * sine);
-            columns[1] += left * slope.X + ahead * slope.Y + new Vector4(0, 0, 0, soldier.Rise / GameScale);
+            if (tilts)
+            {
+                // The ground is half a unit below the middle of the mesh.
+                Vector4 up = columns[1] + new Vector4(0, 0, 0, .5f);
+                (left, columns[1], ahead) = (left * tilt.M11 + up * tilt.M21 + ahead * tilt.M31, left * tilt.M12 + up * tilt.M22 + ahead * tilt.M32 - new Vector4(0, 0, 0, .5f),
+                    left * tilt.M13 + up * tilt.M23 + ahead * tilt.M33);
+            }
+            columns[1] += left * slope.X + ahead * slope.Y + new Vector4(0, 0, 0, (soldier.Rise - soldier.Sunk) / GameScale);
             columns[0] = left + new Vector4(0, 0, 0, to.X); columns[2] = ahead + new Vector4(0, 0, 0, to.Y);
         }
     }

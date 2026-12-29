@@ -6,7 +6,7 @@ from mathutils import Matrix,Quaternion,Vector
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from asset_contract import Catalog,fixture_selection,read_geometry,write_glb,write_json,sha,require,game_to_blender
 from roundtrip import import_scene,export_scene,pivot_of,G2B
-from motion_contract import validate_motion,edited_definition,AXES
+from motion_contract import validate_motion,edited_definition,AXES,LINK
 
 SAMPLES=[
  {'name':'idle'}, {'name':'forward','travel':1.7,'active':2}, {'name':'reverse','travel':-1.7,'active':2},
@@ -83,8 +83,11 @@ def compose(parts,definition,sample,world,scale):
             elif kind in ('fan','radar'):angle=phase
             elif kind=='crane':angle=math.sin(phase)*travel
             elif kind=='infantryStride':axis=(1,0,0);angle=math.sin(math.remainder(sample.get('travel',0)*rate,math.tau))*travel
+            elif kind=='trackWrap':axis=(1,0,0);angle=(sample.get('travel',0)/LINK%1)*travel
             rotation=Quaternion(axis,angle)
-            if kind=='door':translation.y=sample.get('door',0)*travel
+            if kind=='trackRun':
+                way=(sample.get('travel',0)/LINK%1)*travel;translation=Vector((0,math.sin(rate)*way/scale[1],math.cos(rate)*way/scale[2]))
+            elif kind=='door':translation.y=sample.get('door',0)*travel
             elif kind=='cannon':
                 shot=sample.get('shot',-1);age=sample.get('seconds',2)-shot
                 pulse=(age/.05 if age<.05 else 1-(age-.05)/.30) if shot>=0 and 0<=age<.35 else 0

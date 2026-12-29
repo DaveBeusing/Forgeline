@@ -68,6 +68,9 @@ public sealed record GraphicsPipelineDescription(
     /// <summary>With ambient occlusion, the alpha of the scene is the share of sky light. Particles cover that share.</summary>
     public bool FadesSurfaceAlpha { get; init; }
 
+    /// <summary>Lays a finished layer over the scene. Its color is added, its alpha is the share of the scene that stays visible.</summary>
+    public bool OverlaysLayer { get; init; }
+
     public bool VertexConstantsInBuffer { get; init; }
     public bool DirectionalShadowReceiver { get; init; }
 
@@ -97,9 +100,11 @@ public sealed record GraphicsPipelineDescription(
             throw new ArgumentException("Scene-depth receivers require a blended color pipeline without depth writes and reserve t15.");
         if (SceneColorReceiver && (!SceneDepthReceiver || TargetFormat != GraphicsFrameTargetFormat.Rgba16Float || PixelTextureCount > 14))
             throw new ArgumentException("Reflections of the scene require a reader of the scene depth in the linear scene and reserve t14.");
-        if (FadesSurfaceAlpha && !SceneDepthReceiver) throw new ArgumentException("Only particles cover the sky light of a surface.");
+        if (FadesSurfaceAlpha && !SceneDepthReceiver && !OverlaysLayer) throw new ArgumentException("Only particles cover the sky light of a surface.");
+        if (OverlaysLayer && (!AlphaBlendEnabled || DepthEnabled || SceneDepthReceiver || TargetFormat != GraphicsFrameTargetFormat.Rgba16Float))
+            throw new ArgumentException("A layer over the scene requires blending in the linear scene without a depth test.");
         if (LocalLightReceiver && !SceneDepthReceiver && !DirectionalShadowReceiver) throw new ArgumentException("Local lights require a shadow receiver or a reader of the scene depth.");
-        if (TargetFormat == GraphicsFrameTargetFormat.Rgba16Float && AlphaBlendEnabled && !SceneDepthReceiver && !MarksSurface)
+        if (TargetFormat == GraphicsFrameTargetFormat.Rgba16Float && AlphaBlendEnabled && !SceneDepthReceiver && !MarksSurface && !OverlaysLayer)
             throw new NotSupportedException("Linear blending requires the depth-aware particle path or a read-only surface mark.");
 
         if (VertexShader.Stage != GraphicsShaderStage.Vertex)

@@ -260,7 +260,8 @@ public sealed class MatchRuntime : IDisposable
                     {
                         Enabled =
                             runtimeSettings.EnableDiagnostics,
-                        TrackPhaseTiming = runtimeSettings.EnablePhaseTiming
+                        TrackPhaseTiming = runtimeSettings.EnablePhaseTiming,
+                        SystemObserver = runtimeSettings.SystemObserver
                     });
 
         var spatialIndex =

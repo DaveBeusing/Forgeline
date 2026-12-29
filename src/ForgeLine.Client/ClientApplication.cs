@@ -369,11 +369,12 @@ internal sealed class ClientApplication
 
         simulation.AttachTickObserver(
             commandGateway);
+        var pictureExtractor = new PresentationExtractor(
+            snapshotBuffer,
+            presentationExtraction,
+            runtimeAssets, loadedSession.Decorations, loadedSession.TerrainProfile);
         using var presentationExtractor =
-            new BackgroundPresentationExtractor(new PresentationExtractor(
-                snapshotBuffer,
-                presentationExtraction,
-                runtimeAssets, loadedSession.Decorations, loadedSession.TerrainProfile));
+            new BackgroundPresentationExtractor(pictureExtractor);
         simulation.AttachTickObserver(
             presentationExtractor);
 
@@ -737,6 +738,7 @@ internal sealed class ClientApplication
                 inputState.SuppressHeldInput();
             }
             navigationDiagnostics.BindSession(simulationHost.SessionId);
+            pictureExtractor.FallenSoldiersStay = renderHost.LatestQualification?.QualityProfile.FallenSoldiers ?? true;
             pauseMenu.SetDeveloperToolsAvailable(developerSessionActive);
             bool wasShellBlocking = pauseMenuActive;
             var guidanceLayout = GameplayHudLayout.Create(window.ClientSize.Width, window.ClientSize.Height, window.Dpi, _settings.UiScale);

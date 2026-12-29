@@ -82,6 +82,7 @@ internal sealed partial class D3D12GraphicsDevice
             throw new ArgumentException("Local lights exceed the selected quality limit.", nameof(frame));
         Span<float> header = stackalloc float[GraphicsLocalLightFrame.HeaderBytes / 4];
         frame.WriteHeader(header);
+        header.CopyTo(_localLightHeader);
         _shadowConstants![_frameIndex].SetData<float>(header, LocalLightOffset);
         RecordCaptureInput(MemoryMarshal.AsBytes(header));
         _localLightCount = frame.Count;

@@ -262,7 +262,10 @@ public sealed class WeaponEffectReadabilityTests
         if (knownAtShot)
         {
             var muzzle = Assert.Single(muzzles);
-            Assert.Equal(shot.MuzzlePosition, muzzle.Transform.Position);
+            // The tank lies on uneven ground, which carries its muzzle a little. Both ways show it in the same place.
+            var immediateMuzzle = Assert.Single(immediate.Instances.ToArray(), x => x.VfxFeature.Kind == VfxEffectKind.MuzzleTankCannon);
+            Assert.Equal(immediateMuzzle.Transform, muzzle.Transform);
+            Assert.InRange(Vector3.Distance(shot.MuzzlePosition, muzzle.Transform.Position), 0, .05f);
             Assert.Equal(shot.MuzzleRotation, muzzle.Transform.Rotation);
             Assert.Contains(prepared.Instances.ToArray(), x => x.VfxFeature.Kind == VfxEffectKind.EjectedCasing);
         }

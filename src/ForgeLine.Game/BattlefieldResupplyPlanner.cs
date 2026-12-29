@@ -31,6 +31,18 @@ public static class BattlefieldResupplyPlanner
         PlayerId owner,
         SimulationTick submittedAtTick,
         BattlefieldSupplyResource requiredResources,
+        out EntityId providerEntity) =>
+        TryIssueNearestProviderOrder(context, inventories, recipient, owner, submittedAtTick, requiredResources, null, out providerEntity);
+
+    /// <param name="orders">All orders of this tick, kept up to date by the caller. Without them they are searched for each provider.</param>
+    internal static bool TryIssueNearestProviderOrder(
+        SimulationContext context,
+        InventoryStore? inventories,
+        EntityId recipient,
+        PlayerId owner,
+        SimulationTick submittedAtTick,
+        BattlefieldSupplyResource requiredResources,
+        ResupplyOrderIndex? orders,
         out EntityId providerEntity)
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -88,7 +100,7 @@ public static class BattlefieldResupplyPlanner
 
             friendlyProviders++;
             ResupplyProviderRejection rejection = EvaluateProvider(
-                context, inventories, candidate, recipient, provider, requiredResources);
+                context, inventories, candidate, recipient, provider, requiredResources, orders);
             if (rejection != ResupplyProviderRejection.None)
             {
                 rejections |= rejection;
@@ -132,7 +144,7 @@ public static class BattlefieldResupplyPlanner
             {
                 rejection = EvaluateRescueTravel(
                     context, inventories, candidate, recipient,
-                    distanceSquared, provider.ResupplyRangeMeters);
+                    distanceSquared, provider.ResupplyRangeMeters, orders);
                 if (rejection != ResupplyProviderRejection.None)
                 {
                     rejections |= ResupplyProviderRejection.RecipientTravelUnavailable | rejection;
@@ -202,7 +214,8 @@ public static class BattlefieldResupplyPlanner
                 providerEntity,
                 recipient,
                 bestDistanceSquared,
-                selectedProvider.ResupplyRangeMeters);
+                selectedProvider.ResupplyRangeMeters,
+                orders);
 
         if (!alreadyInProviderRange)
         {
@@ -243,6 +256,7 @@ public static class BattlefieldResupplyPlanner
                 recipient,
                 resupplyOrder);
         }
+        orders?.Set(recipient, providerEntity);
 
         if (alreadyInProviderRange)
         {
@@ -350,7 +364,8 @@ public static class BattlefieldResupplyPlanner
         EntityId candidate,
         EntityId recipient,
         in SupplyProvider provider,
-        BattlefieldSupplyResource requiredResources)
+        BattlefieldSupplyResource requiredResources,
+        ResupplyOrderIndex? orders)
     {
         if (candidate == recipient)
         {
@@ -389,25 +404,7 @@ public static class BattlefieldResupplyPlanner
                 return ResupplyProviderRejection.ProviderRefueling;
             }
 
-            foreach (EntityId otherRecipient in
-                     context.Entities.Query<ResupplyOrder>(
-                         QueryIterationOrder.StableByEntityIndex))
-            {
-                if (otherRecipient == recipient ||
-                    !context.Entities.IsAlive(otherRecipient))
-                {
-                    continue;
-                }
-
-                ResupplyOrder activeOrder =
-                    context.Entities.GetComponent<ResupplyOrder>(
-                        otherRecipient);
-
-                if (activeOrder.Provider == candidate)
-                {
-                    return ResupplyProviderRejection.ProviderBusy;
-                }
-            }
+            if (ServesAnother(context.Entities, orders, candidate, recipient)) return ResupplyProviderRejection.ProviderBusy;
         }
 
         if (inventories is null)
@@ -443,7 +440,8 @@ public static class BattlefieldResupplyPlanner
         EntityId provider,
         EntityId recipient,
         float distanceSquared,
-        float range)
+        float range,
+        ResupplyOrderIndex? orders)
     {
         if (!context.Entities.HasComponent<SupplyTruck>(
                 provider) ||
@@ -467,26 +465,7 @@ public static class BattlefieldResupplyPlanner
             return false;
         }
 
-        foreach (EntityId candidate in
-                 context.Entities.Query<ResupplyOrder>(
-                     QueryIterationOrder.StableByEntityIndex))
-        {
-            if (candidate == recipient ||
-                !context.Entities.IsAlive(
-                    candidate))
-            {
-                continue;
-            }
-
-            if (context.Entities.GetComponent<ResupplyOrder>(
-                    candidate).Provider ==
-                provider)
-            {
-                return false;
-            }
-        }
-
-        return true;
+        return !ServesAnother(context.Entities, orders, provider, recipient);
     }
 
     internal static bool CanProviderReachImmobileRecipient(
@@ -495,8 +474,9 @@ public static class BattlefieldResupplyPlanner
         EntityId provider,
         EntityId recipient,
         float distanceSquared,
-        float range) =>
-        EvaluateRescueTravel(context, inventories, provider, recipient, distanceSquared, range) ==
+        float range,
+        ResupplyOrderIndex? orders = null) =>
+        EvaluateRescueTravel(context, inventories, provider, recipient, distanceSquared, range, orders) ==
         ResupplyProviderRejection.None;
 
     private static ResupplyProviderRejection EvaluateRescueTravel(
@@ -505,7 +485,8 @@ public static class BattlefieldResupplyPlanner
         EntityId provider,
         EntityId recipient,
         float distanceSquared,
-        float range)
+        float range,
+        ResupplyOrderIndex? orders)
     {
         if (!context.Entities.HasComponent<SupplyTruck>(provider) ||
             !context.Entities.HasComponent<GroundMovement>(provider))
@@ -534,22 +515,16 @@ public static class BattlefieldResupplyPlanner
             return ResupplyProviderRejection.ProviderFuelUnavailable;
         }
 
-        foreach (EntityId candidate in
-                 context.Entities.Query<ResupplyOrder>(QueryIterationOrder.StableByEntityIndex))
-        {
-            if (candidate == recipient)
-            {
-                continue;
-            }
+        return ServesAnother(context.Entities, orders, provider, recipient)
+            ? ResupplyProviderRejection.ProviderBusy : ResupplyProviderRejection.None;
+    }
 
-            ResupplyOrder order = context.Entities.GetComponent<ResupplyOrder>(candidate);
-            if (order.Provider == provider && context.Entities.IsAlive(candidate))
-            {
-                return ResupplyProviderRejection.ProviderBusy;
-            }
-        }
-
-        return ResupplyProviderRejection.None;
+    private static bool ServesAnother(EntityRegistry entities, ResupplyOrderIndex? orders, EntityId provider, EntityId recipient)
+    {
+        if (orders is not null) return orders.ServesAnother(provider, recipient);
+        foreach (EntityId other in entities.Query<ResupplyOrder>())
+            if (other != recipient && entities.IsAlive(other) && entities.GetComponent<ResupplyOrder>(other).Provider == provider) return true;
+        return false;
     }
 
     private static MovementOrder SetMovementOrder(

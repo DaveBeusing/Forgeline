@@ -127,11 +127,11 @@ public sealed class D3D12PreparedPipelineTests : IDisposable
             basis with { AlphaBlendEnabled = true }, basis with { SceneDepthReceiver = true }, basis with { SceneColorReceiver = true }, basis with { VertexConstantsInBuffer = true },
             basis with { DirectionalShadowReceiver = true }, basis with { TargetFormat = GraphicsFrameTargetFormat.Rgba16Float },
             basis with { FadesSurfaceAlpha = true }, basis with { MaterialTable = true }, basis with { MaterialTable = true, VertexTextures = true }, basis with { LocalLightReceiver = true },
-            basis with { VertexShaderBuffer = true }
+            basis with { VertexShaderBuffer = true }, basis with { OverlaysLayer = true }
         ];
         Assert.Equal(changed.Length, changed.Select(GraphicsPipelineKey.Create).Distinct().Count());
         // A new property needs a place in the key and in this test.
-        Assert.Equal(21, typeof(GraphicsPipelineDescription).GetProperties().Count(static property => property.CanWrite));
+        Assert.Equal(22, typeof(GraphicsPipelineDescription).GetProperties().Count(static property => property.CanWrite));
         Assert.Equal(GraphicsPipelineKey.Create(basis), GraphicsPipelineKey.Create(basis with { }));
     }
 

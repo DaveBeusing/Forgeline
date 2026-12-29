@@ -38,7 +38,7 @@ public sealed class InfantryAnimationTests
         Assert.Equal(still, Step(low));
         Assert.Equal(moving, Step(low, 3.2));
         Assert.Equal(still, Step(low with { Hit = true }));
-        Assert.Equal(still, Step(low with { Reloading = true, ReloadRemainingSeconds = 2 }));
+        Assert.Equal(low.Posture == InfantryPosture.Pinned ? InfantryAction.ProneReload : InfantryAction.CrouchReload, Step(low with { Reloading = true, ReloadRemainingSeconds = 2 }));
         Assert.Equal(still, Step(low with { Aiming = true }));
         Assert.Equal(InfantryAction.CrouchFire, Step(low, shot: 0));
         Assert.Equal(InfantryAction.Death, Step(low with { Wreck = true, FreshDeath = true }));

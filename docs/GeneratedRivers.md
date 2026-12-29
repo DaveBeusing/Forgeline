@@ -40,7 +40,14 @@ A layout that misses one of these is tried again with another river, at most six
 
 `ForgeLine.MapCompiler --survey-generated-maps --side 8 --rivers 1 --first 1 --count 100` counts the seeds that give a valid map.
 
-SURVEYTABLE
+| Map | Rivers | Valid of seeds 1 to 100 |
+| ---: | ---: | ---: |
+| 2048 m | 1 | 100 |
+| 2048 m | 2 | 96 |
+| 3072 m | 1 | 100 |
+| 3072 m | 2 | 100 |
+| 4096 m | 1 | 100 |
+| 4096 m | 2 | 100 |
 
 ## Places at the water
 
