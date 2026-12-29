@@ -20,7 +20,8 @@ internal readonly record struct HoverTooltipContent(
     string ActionTitle = "", string ActionStatus = "",
     ProductionInputInformation? ProductionInput = null,
     ProductionOutputStock? ProductionOutput = null,
-    BuildingConveyorConnectionSnapshot? BuildingConveyors = null);
+    BuildingConveyorConnectionSnapshot? BuildingConveyors = null,
+    string FireStatus = "");
 
 internal static class HoverTooltipResolver
 {
@@ -45,6 +46,7 @@ internal static class HoverTooltipResolver
                 WrapDetails: true, Selection: experience.Selection,
                 Group: ring.Group is not null && group?.Tick == snapshot.Tick && group.TotalCount == experience.Selection.Count ? group : null,
                 Formation: formation, Feedback: experience.Feedback,
+                FireStatus: snapshot.FireStatus is { } fire && fire.Tick == snapshot.Tick ? fire.Summary : "",
                 BuildingConveyors: SelectionInspectorHudModel.ResolveConveyors(snapshot, experience.Selection),
                 OwnedActions: experience.Selection.Count == 1 &&
                     snapshot.PlayerActions is { } actions &&
@@ -77,7 +79,8 @@ internal static class HoverTooltipResolver
             {
                 var contact = intelligence.Contacts[i];
                 if (contact.ContactKey == view.Contact && contact.IsCurrent && contact.State == IntelligenceState.Detected)
-                    return new("UNKNOWN CONTACT", "DETECTED", "IDENTITY UNAVAILABLE", "");
+                    return new("UNKNOWN CONTACT", "DETECTED", "IDENTITY UNAVAILABLE", "",
+                        FireStatus: snapshot.FireStatus is { Armed: > 0 } ? FireObstacleText.Get(new(FireObstacle.NotIdentified)) : "", WrapDetails: true);
             }
             return null;
         }
@@ -111,6 +114,7 @@ internal static class HoverTooltipResolver
         }
         if(world.Category==PlayerHoverCategory.Conveyor) explanation=world.Requirement;
         return new(world.DisplayName, role, world.ExtractionState, hint, world, Explanation: explanation,
+            FireStatus: snapshot.FireStatus is { } status && status.Tick == snapshot.Tick && status.HoverTarget == world.Entity ? status.Hover : "",
             WrapDetails: true, ProductionInput: world.ProductionInput, ProductionOutput: world.ProductionOutput);
     }
 

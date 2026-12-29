@@ -83,6 +83,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     private const int MaximumKnownPosts = 512;
     private readonly Dictionary<(GarrisonPlace Place, int Slot), SquadPost[]> _posts = [];
     private Vehicles.VehicleGround? _vehicleGround;
+    private readonly FireStatusCapture _fireStatus = new();
     private int[] _collapsedHouses = [];
     private ulong _houseGeometry;
 
@@ -278,6 +279,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             ? scenario.Inventories.GetAvailableQuantity(storage.InventoryId, ResourceIds.Steel) : 0;
         frame.SelectedOrders = interaction.SelectedEntities.Count == 0 ? null
             : SelectedUnitOrderSnapshotFactory.Capture(context, extraction, interaction.SelectedEntities);
+        frame.FireStatus = _fireStatus.Capture(context, extraction, interaction.SelectedEntities,
+            frame.Hover is { Category: PlayerHoverCategory.IdentifiedContact } enemy ? enemy.Entity : default);
     }
 
     /// <summary>
@@ -383,6 +386,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             GroundMarks = _groundMarks.Capture(),
             WorldAudio = _worldAudio?.Complete(playerExperience, this),
             SelectedOrders = frame.SelectedOrders,
+            FireStatus = frame.FireStatus,
             MapObstacles = frame.MapObstacles,
             Strongholds = _extraction is null ? StrongholdSnapshot.Empty : _strongholds.Capture(context.Entities, _extraction.Scenario.Services.Garrisons,
                 _extraction.Player, frame.CollapsedHouses, entity => IsVisibleToViewer(context.Entities, entity)),

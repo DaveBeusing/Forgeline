@@ -105,6 +105,8 @@ public sealed class MatchRuntimeServices
     public ConveyorSimulationSystem ConveyorFlow { get; internal set; } = null!;
 
     public CoverAdvanceSystem CoverAdvance { get; internal set; } = null!;
+    /// <summary>Tells why a unit does not fire. Reads only and changes nothing.</summary>
+    public FireObstacleFinder FireObstacles { get; internal set; } = null!;
 
     public InfantryCoverSystem InfantryCover { get; internal set; } = null!;
 

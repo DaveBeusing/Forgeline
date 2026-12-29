@@ -143,6 +143,8 @@ public sealed class PresentationSnapshot
     public LogisticsZoneSnapshot? DockingZones { get; init; }
 
     public SelectedUnitOrderSnapshot? SelectedOrders { get; init; }
+    /// <summary>Why the selected units do not fire.</summary>
+    public FireStatusSnapshot? FireStatus { get; init; }
 
     public SelectedSightSnapshot? SelectedSight { get; init; }
 
