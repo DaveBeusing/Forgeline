@@ -15,6 +15,7 @@ namespace ForgeLine.Presentation.Vehicles;
 internal static class VehicleReferenceScene
 {
     private const double Step = .05;
+    private const float Facing = 2.5f;
     private const int Ticks = 100, Capture = Ticks - 1;
     private static readonly JsonSerializerOptions Options = new() { IncludeFields = true };
 
@@ -42,8 +43,11 @@ internal static class VehicleReferenceScene
         for (int i = 0; i < Situations.Length; i++)
         {
             places[i] = target + new Vector2((i % 4 - 1.5f) * -9.5f, i < 4 ? 7 : -4.5f);
-            if (float.IsFinite(Situations[i].CraterAhead))
-                marks.Add(new(GroundMarkKind.Crater, At(places[i] + new Vector2(.9f, Situations[i].CraterAhead)), Vector3.UnitY, 4.5f, .95f));
+            if (!float.IsFinite(Situations[i].CraterAhead)) continue;
+            (float sine, float cosine) = MathF.SinCos(Facing);
+            var offset = new Vector2(1.1f, Situations[i].CraterAhead);
+            offset = new(offset.X * cosine + offset.Y * sine, offset.Y * cosine - offset.X * sine);
+            marks.Add(new(GroundMarkKind.Crater, At(places[i] + offset), Vector3.UnitY, 4.5f, .95f));
         }
         var ground = new VehicleGround(terrain, marks, null);
         var catalog = DirectorateContent.CreateUnitCatalog();
@@ -65,8 +69,8 @@ internal static class VehicleReferenceScene
                 at += new Vector2((float)Math.Sin(yaw), (float)Math.Cos(yaw)) * (float)(Math.Max(0, now.Speed(before)) * Step);
                 way[tick] = (at, yaw);
             }
-            // The vehicles end up side by side, seen from the front and a little from the left.
-            double turn = .45 - yaw;
+            // All of them end up in the same direction.
+            double turn = Facing - yaw;
             var history = new MechanicalPoseHistory();
             MechanicalPose pose = default;
             Vector3 middle = default;
