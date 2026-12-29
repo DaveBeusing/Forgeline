@@ -31891,6 +31891,12 @@
     },
     {
       "domain": "PlayerActionRequestKind",
+      "member": "ReinforceSquads",
+      "role": "command.repair",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "PlayerActionRequestKind",
       "member": "AdvanceFast",
       "role": "command.attack_move",
       "availability": "runtime_required"
