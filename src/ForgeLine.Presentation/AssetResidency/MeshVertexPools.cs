@@ -16,10 +16,19 @@ internal sealed class MeshVertexPools
 
     private readonly List<List<RuntimeMeshVertex>> _pools = [];
     // One place for each vertex. A second pool with the same vertex keeps its copy to itself.
-    private readonly Dictionary<RuntimeMeshVertex, Place> _places = new(ByContent.Instance);
+    private Dictionary<RuntimeMeshVertex, Place> _places = new(ByContent.Instance);
     private readonly Dictionary<AssetId, Mesh> _meshes = [];
     private bool _frozen;
-    internal void Freeze() => _frozen = true;
+    internal bool Frozen => _frozen;
+    internal void Freeze()
+    {
+        if (_frozen) return;
+        _frozen = true;
+        // No further Add/Related lookup is possible. Keep only the published vertices and remapped indices.
+        // Drop the construction table in constant time rather than clearing hundreds of MB in one preparation step.
+        _places = new(ByContent.Instance);
+        _pools.TrimExcess();
+    }
 
     internal int Count => _pools.Count;
     internal bool TryGet(AssetId id, out Mesh mesh) => _meshes.TryGetValue(id, out mesh);
@@ -48,12 +57,29 @@ internal sealed class MeshVertexPools
         _meshes.Add(id, new(pool, indices));
     }
 
+    /// <summary>
+    /// With streaming, a shared buffer stays as long as the match, no matter how few of its meshes are in view. Pools that save
+    /// less than half are taken apart again if a coarser model can replace one of their meshes. Those can then leave completely.
+    /// </summary>
+    internal void Separate(Func<AssetId, bool> replaceable, Func<AssetId, int> verticesOf)
+    {
+        if (_frozen) throw new InvalidOperationException("Completed vertex pools cannot change after publication.");
+        foreach (var pool in _meshes.Keys.GroupBy(id => _meshes[id].Pool).ToArray())
+        {
+            if (!pool.Any(replaceable) || pool.Sum(id => (long)verticesOf(id)) >= 2L * _pools[pool.Key].Count) continue;
+            foreach (AssetId id in pool) _meshes.Remove(id);
+            _pools[pool.Key] = [];
+        }
+    }
+
     internal void Clear()
     {
         _frozen = false;
         _pools.Clear();
-        _places.Clear();
+        _pools.TrimExcess();
+        _places = new(ByContent.Instance);
         _meshes.Clear();
+        _meshes.TrimExcess();
     }
 
     // Every fourth vertex is enough to tell.

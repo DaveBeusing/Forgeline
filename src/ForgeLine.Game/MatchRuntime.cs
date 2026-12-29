@@ -260,7 +260,8 @@ public sealed class MatchRuntime : IDisposable
                     {
                         Enabled =
                             runtimeSettings.EnableDiagnostics,
-                        TrackPhaseTiming = runtimeSettings.EnablePhaseTiming
+                        TrackPhaseTiming = runtimeSettings.EnablePhaseTiming,
+                        SystemObserver = runtimeSettings.SystemObserver
                     });
 
         var spatialIndex =
@@ -355,7 +356,7 @@ public sealed class MatchRuntime : IDisposable
         NavigationWorld navigationWorld =
             NavigationWorld.Build(
                 terrain,
-                battlefield.StaticNavigationObstacles,
+                battlefield.StandingObstacles,
                 gridSettings,
                 sectorSettings);
         var pathfinder =
@@ -399,6 +400,8 @@ public sealed class MatchRuntime : IDisposable
                 {
                     CellSizeMeters = 32.0f
                 });
+        var settlementKnowledge = new SettlementBuildingKnowledge(settlementBuildings, battlefield.Settlement,
+            intelligence, matchConfiguration.Participants.Select(participant => participant.Faction));
         var tacticalAreas = battlefield.TacticalAreas;
         var cover = new CoverMap(tacticalAreas);
         var smokeScreens = new SmokeScreenSet();
@@ -456,10 +459,10 @@ public sealed class MatchRuntime : IDisposable
                 simulation);
         var navigationObstacles =
             new List<AxisAlignedBounds>(
-                battlefield.StaticNavigationObstacles.Count +
+                battlefield.StandingObstacles.Count +
                 entityObstacles.Length);
         navigationObstacles.AddRange(
-            battlefield.StaticNavigationObstacles);
+            battlefield.StandingObstacles);
         navigationObstacles.AddRange(
             entityObstacles);
 
@@ -499,7 +502,7 @@ public sealed class MatchRuntime : IDisposable
                 logistics,
                 terrain,
                 navigation,
-                battlefield.StaticNavigationObstacles,
+                battlefield.StandingObstacles,
                 gridSettings,
                 sectorSettings) { CostPolicy = costPolicy, SettlementBuildings = settlementBuildings };
         strategicInfrastructure.BindBridgeRepairs(simulation, inventories, intelligence);
@@ -747,7 +750,8 @@ public sealed class MatchRuntime : IDisposable
             readiness,
             matchObjectives,
             combatDebugSnapshots,
-            new SettlementNavigationCommitSystem(strategicInfrastructure)
+            new SettlementNavigationCommitSystem(strategicInfrastructure),
+            settlementKnowledge
         ];
 
         systems = runtimeSettings.Composition.ConfigureSystems(systems).ToArray();
@@ -803,6 +807,7 @@ public sealed class MatchRuntime : IDisposable
 
         services.StrategicInfrastructure = strategicInfrastructure;
         services.SettlementBuildings = settlementBuildings;
+        services.SettlementKnowledge = settlementKnowledge;
         services.Conveyors = conveyors;
         services.CostPolicy = costPolicy;
         services.ConveyorFlow = conveyorFlow;

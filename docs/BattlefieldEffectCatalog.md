@@ -31,8 +31,8 @@ Reuse the 36 stable effect IDs and their compiled mesh/material fallback.
 Explosions play the [picture sheet](#the-picture-sheet). Everything else needs no
 atlas or external source: procedural smoke, dust, sparks,
 blast, heavy muzzle and fire use the existing 64-byte initial-condition stream.
-The 512/2048/4096 populations, 2048 emitter identities, single draw and fixed
-frame uploads remain the limits. Directional plumes use copied rotations;
+The limits of the particle count, 2048 emitter identities and the single draw
+remain. Directional plumes use copied rotations;
 smoke rises slowly, dust spreads low, sparks lose brightness quickly, and
 blast heat transitions into dark smoke. Large events retain normal-view
 readability while strategic distance suppresses detail under existing policy.
@@ -107,10 +107,13 @@ the same visibility checks as before, on every tick.
 
 | Budget | Low | Medium | High |
 | --- | ---: | ---: | ---: |
-| Particles | 512 | 2,048 | 4,096 |
-| Summed quad area | 0.5 frames | 1 frame | 2 frames |
+| Particles | 16,384 | 65,536 | 131,072 |
+| Summed quad area without smoke | 0.5 frames | 1 frame | 2 frames |
+| Smoke and dust in addition | 1 frame | 1 frame | 1 frame |
 
-Low halves the count of every layer and leaves out sparks, shock rings and trails.
+Smoke and dust never lose a cloud to these limits. Where they would fill too much, fewer
+and denser particles stand for all of them, see [Dense smoke](adr/DenseSmoke.md). Low halves
+the count of every layer and leaves out sparks, shock rings and trails.
 A building loss uses 27 particles over its lifetime on Medium, a vehicle loss 17, an
 artillery hit 51, most of them small clods. `EffectsBarrage` starts 256 building losses at
 once and stays inside these limits; frame time on the reference machine has not been

@@ -12,10 +12,13 @@ public readonly record struct GraphicsColorLook
     /// <summary>Factors for dark and for bright places. Everything between is blended.</summary>
     public Vector3 ShadowTint { get; init; } = Vector3.One;
     public Vector3 HighlightTint { get; init; } = Vector3.One;
+    /// <summary>How far the exposure may follow the brightness of the scene.</summary>
+    public GraphicsExposureRange Exposure { get; init; }
     public static GraphicsColorLook Neutral => new();
 
     public void Validate()
     {
+        Exposure.Validate();
         Require(Contrast, .8f, 2.5f, nameof(Contrast));
         Require(Saturation, .5f, 1.3f, nameof(Saturation));
         foreach (float value in (ReadOnlySpan<float>)[ShadowTint.X, ShadowTint.Y, ShadowTint.Z]) Require(value, .7f, 1.3f, nameof(ShadowTint));

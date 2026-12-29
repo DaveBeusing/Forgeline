@@ -71,3 +71,29 @@ def pack(mesh, path, generator='ForgeLine settlement authoring'):
 
 def write_json(path, value):
     path.write_text(json.dumps(value, indent=2) + '\n', encoding='utf-8', newline='\n')
+
+
+def write_views(world, name, picture, columns, sources, materials, texture, card):
+    """Describe a sheet with pictures of the meshes from 32 directions. The asset compiler takes them.
+
+    sources names the photographed mesh of every card. materials maps the source materials to those of the cards. texture and
+    card are the prefix of the textures and a function that gives the id of a card.
+    """
+    folder = world / 'meshes' / name
+    sheet = f'{name}.views.json'
+    write_json(folder / sheet, dict(picture=picture, yaws=8, pitches=4, columns=columns, materials=[source for source, *_ in materials], meshes=list(sources)))
+    # Normals and surfaces need less detail than the colours.
+    half = max(columns * 8, -(-len(sources) // columns) * 4) * picture // 2
+    shared = dict(type='texture', source=sheet, textureGenerateMipmaps=True, textureFormat='bc7Unorm', textureMaxMipLevels=5, textureCompressionQuality='fast')
+    for source, target, definition in materials:
+        season = target.rsplit('.', 1)[1]
+        write_json(folder / f'{name}_{season}.asset.json', dict(
+            id=f'{texture}{season}', viewsOf=source, textureUsage='baseColor', textureColorSpace='srgb', **shared))
+        write_json(folder / f'{name}_{season}_material.asset.json', dict(id=target, type='material', source=f'{name}_{season}.material.json'))
+        write_json(folder / f'{name}_{season}.material.json', dict(
+            definition, baseColorTexture=f'{texture}{season}', normalTexture=f'{texture}views_normal', ormTexture=f'{texture}views_orm', views=True))
+    write_json(folder / f'{name}_views_normal.asset.json', dict(id=f'{texture}views_normal', textureUsage='normal', textureColorSpace='linear', textureMaxDimension=half, **dict(shared, textureMaxMipLevels=4)))
+    write_json(folder / f'{name}_views_orm.asset.json', dict(id=f'{texture}views_orm', textureUsage='orm', textureColorSpace='linear', textureMaxDimension=half, **dict(shared, textureMaxMipLevels=4)))
+    for source in sources:
+        stem = source.rsplit('.', 1)[1].rsplit('_lod', 1)[0]
+        write_json(folder / f'{stem}_lod3.asset.json', dict(id=card(stem), type='mesh', source=sheet, viewsOf=source, materialReferences=[materials[0][1]]))

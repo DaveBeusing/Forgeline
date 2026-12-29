@@ -1,4 +1,5 @@
 using System.Numerics;
+using ForgeLine.Presentation.TerrainResidency;
 using ForgeLine.World;
 
 namespace ForgeLine.Presentation;
@@ -53,6 +54,7 @@ public sealed class LandscapeBelt
         Ground = new(new() { ChunkSizeMeters = chunk, HeightSamplesPerSide = SamplesPerSide }, chunks);
         var profile = new TerrainPresentationProfile(materials.Materials) { Landscape = this };
         Chunks = [.. Ground.Chunks.Select(item => new Chunk(item, CreateVertices(item), TerrainSplatMapBuilder.Build(item, profile)))];
+        Heights = new(Chunks.Min(static c => c.Vertices.Min(static v => v.Position.Y)), Chunks.Max(static c => c.Vertices.Max(static v => v.Position.Y)));
     }
 
     /// <summary>The ground around the map, without the map itself.</summary>
@@ -64,10 +66,32 @@ public sealed class LandscapeBelt
     /// <summary>How far the ground reaches beyond the border.</summary>
     public float Reach { get; }
 
-    internal readonly record struct Chunk(TerrainChunk Terrain, TerrainRenderer.TerrainRenderVertex[] Vertices, TerrainChunkSplatData Splat);
+    internal readonly record struct Chunk(TerrainChunk Terrain, Vertex[] Vertices, TerrainChunkSplatData Splat);
 
-    /// <summary>Ready for the graphics memory. It is worked out once, while the match loads.</summary>
+    /// <param name="Position">A point of the ground, or the foot of the wall at the border.</param>
+    /// <param name="Ground">Brightness, direction of field rows, and wetness above zero or stubble below it. Below minus one: haze.</param>
+    internal readonly record struct Vertex(Vector3 Position, Vector3 Normal, Vector4 Ground);
+
+    /// <summary>It is worked out once, while the match loads.</summary>
     internal Chunk[] Chunks { get; }
+
+    /// <summary>The lowest and the highest vertex, with the walls at the border.</summary>
+    internal Vector2 Heights { get; }
+
+    /// <summary>The vertices as the textures that <see cref="TerrainTexels"/> describes.</summary>
+    internal static (byte[] Surface, byte[] Work) CreateTiles(in Chunk chunk, float lowest, float range)
+    {
+        var surface = new byte[chunk.Vertices.Length * 4];
+        var work = new byte[surface.Length];
+        for (int index = 0; index < chunk.Vertices.Length; index++)
+        {
+            Vertex vertex = chunk.Vertices[index];
+            TerrainTexels.Surface(surface.AsSpan(index * 4, 4), (vertex.Position.Y - lowest) / range, vertex.Normal);
+            float haze = vertex.Ground.W < -1 ? (-1 - vertex.Ground.W) / 8 : 0;
+            TerrainTexels.Work(work.AsSpan(index * 4, 4), new(new(vertex.Ground.Y, vertex.Ground.Z), haze > 0 ? 0 : vertex.Ground.W) { Brightness = vertex.Ground.X, Haze = haze });
+        }
+        return (surface, work);
+    }
 
     internal MapWater? Water => _materials.Water;
 
@@ -176,7 +200,7 @@ public sealed class LandscapeBelt
         Vector2 point = new(position.X, position.Z);
         Vector3 rows = _rows.Sample(point);
         float wet = River(point.X, point.Y) is { } river && river.Across < river.Width / 2 + 12 ? Math.Clamp(1 - (position.Y - river.Level) / 1.1f, 0, 1) : 0;
-        float brightness = TerrainRenderer.CalculateMacroVariation(position) * (FieldAt(point)?.Tint ?? 1 - .38f * Wood(point.X, point.Y));
+        float brightness = FieldAt(point)?.Tint ?? 1 - .38f * Wood(point.X, point.Y);
         return new(brightness, rows.X, rows.Y, Math.Clamp(wet - rows.Z, -1, 1));
     }
 
@@ -230,16 +254,13 @@ public sealed class LandscapeBelt
     /// The vertices of one chunk. Next to the map the last row of cells ends in a wall that hangs down at the border. It
     /// closes the gaps to the finer ground of the map.
     /// </summary>
-    internal TerrainRenderer.TerrainRenderVertex[] CreateVertices(TerrainChunk chunk)
+    internal Vertex[] CreateVertices(TerrainChunk chunk)
     {
         const int last = SamplesPerSide - 1;
         float size = chunk.Heightfield.ChunkSizeMeters, spacing = chunk.Heightfield.SampleSpacing;
         AxisAlignedBounds place = chunk.Bounds;
-        Vector3 center = place.Center;
-        bool besideX = center.Z > _bounds.Minimum.Z && center.Z < _bounds.Maximum.Z, besideZ = center.X > _bounds.Minimum.X && center.X < _bounds.Maximum.X;
-        bool west = besideX && Touches(place.Maximum.X, _bounds.Minimum.X), east = besideX && Touches(place.Minimum.X, _bounds.Maximum.X);
-        bool south = besideZ && Touches(place.Maximum.Z, _bounds.Minimum.Z), north = besideZ && Touches(place.Minimum.Z, _bounds.Maximum.Z);
-        var vertices = new TerrainRenderer.TerrainRenderVertex[SamplesPerSide * SamplesPerSide];
+        var (west, east, south, north) = Borders(chunk);
+        var vertices = new Vertex[SamplesPerSide * SamplesPerSide];
         for (int row = 0; row <= last; row++)
         for (int column = 0; column <= last; column++)
         {
@@ -255,9 +276,19 @@ public sealed class LandscapeBelt
             float haze = Haze(x, z);
             // The far land has no rows. The shader reads values below minus one as haze.
             if (haze > 0) ground = new(ground.X, 0, 0, -1 - 8 * haze);
-            vertices[row * SamplesPerSide + column] = new(hangs ? position - new Vector3(0, SkirtMeters, 0) : position, Normal(x, z), new(u / (float)last, v / (float)last), ground);
+            vertices[row * SamplesPerSide + column] = new(hangs ? position - new Vector3(0, SkirtMeters, 0) : position, Normal(x, z), ground);
         }
         return vertices;
+    }
+
+    /// <summary>On which sides of the map a chunk lies directly at its border.</summary>
+    internal (bool West, bool East, bool South, bool North) Borders(TerrainChunk chunk)
+    {
+        AxisAlignedBounds place = chunk.Bounds;
+        Vector3 center = place.Center;
+        bool besideX = center.Z > _bounds.Minimum.Z && center.Z < _bounds.Maximum.Z, besideZ = center.X > _bounds.Minimum.X && center.X < _bounds.Maximum.X;
+        return (besideX && Touches(place.Maximum.X, _bounds.Minimum.X), besideX && Touches(place.Minimum.X, _bounds.Maximum.X),
+            besideZ && Touches(place.Maximum.Z, _bounds.Minimum.Z), besideZ && Touches(place.Minimum.Z, _bounds.Maximum.Z));
     }
 
     private static bool Touches(float a, float b) => MathF.Abs(a - b) < .5f;

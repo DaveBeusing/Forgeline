@@ -246,17 +246,25 @@ public sealed class SettlementBuildingDestructionTests
         runtime.Simulation.RunTicks(240, Token);
         Assert.Equal(1, command.AcceptedTargetCount);
         Assert.Equal(SettlementBuildingStage.Rubble, runtime.Services.SettlementBuildings.GetCondition(0).Stage);
+        var known = runtime.Services.SettlementKnowledge.Capture(new(1)).Get(0);
+        Assert.Equal(SettlementBuildingStage.Rubble, known.Stage);
+        Assert.NotNull(known.WitnessedAtTick);
         var save = MatchPersistenceSerializer.DeserializeSave(MatchPersistenceSerializer.SerializeSave(MatchPersistenceService.CaptureSave(runtime)));
         var replay = MatchPersistenceSerializer.DeserializeReplay(MatchPersistenceSerializer.SerializeReplay(MatchPersistenceService.CaptureReplay(runtime)));
         using var restored = MatchPersistenceService.Restore(save, _ => composition);
         using var playback = MatchPersistenceService.PlayReplay(replay, _ => composition);
         Assert.Equal(runtime.Services.SettlementBuildings.CaptureChanges(), restored.Services.SettlementBuildings.CaptureChanges());
         Assert.Equal(runtime.Services.SettlementBuildings.CaptureChanges(), playback.Services.SettlementBuildings.CaptureChanges());
+        Assert.Equal(known, restored.Services.SettlementKnowledge.Capture(new(1)).Get(0));
+        Assert.Equal(known, playback.Services.SettlementKnowledge.Capture(new(1)).Get(0));
         Assert.Equal(MatchAuthoritativeSnapshot.Capture(runtime).ComputeSha256(), MatchAuthoritativeSnapshot.Capture(restored).ComputeSha256());
         Assert.Equal(MatchAuthoritativeSnapshot.Capture(runtime).ComputeSha256(), MatchAuthoritativeSnapshot.Capture(playback).ComputeSha256());
-        var old = save with { State = save.State with { SchemaVersion = 23 } };
-        Assert.Equal(MatchPersistenceFailureReason.IncompatibleVersion,
-            Assert.Throws<MatchPersistenceException>(() => MatchPersistenceService.Restore(old, _ => composition)).Reason);
+        foreach (int schema in new[] { 23, 24 })
+        {
+            var old = save with { State = save.State with { SchemaVersion = schema } };
+            Assert.Equal(MatchPersistenceFailureReason.IncompatibleVersion,
+                Assert.Throws<MatchPersistenceException>(() => MatchPersistenceService.Restore(old, _ => composition)).Reason);
+        }
     }
 
     private static MatchRuntime Create(MatchComposition composition) => MatchRuntime.Create(

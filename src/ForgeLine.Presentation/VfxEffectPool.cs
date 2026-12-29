@@ -87,7 +87,7 @@ public sealed class VfxEffectPool
     public bool TrySpawn(
         VfxEffectKind kind,
         in RenderTransform transform,
-        SimulationTick tick, Vector3? visibilityStart = null, Vector3? visibilityEnd = null)
+        SimulationTick tick, Vector3? visibilityStart = null, Vector3? visibilityEnd = null, Vector3 sourceVelocity = default)
     {
         VfxPresentationDefinition definition =
             VfxPresentationCatalog.Get(
@@ -121,7 +121,7 @@ public sealed class VfxEffectPool
                 transform,
                 tick,
                 new SimulationTick(
-                    expiresAt)) { VisibilityStart = visibilityStart, VisibilityEnd = visibilityEnd };
+                    expiresAt)) { VisibilityStart = visibilityStart, VisibilityEnd = visibilityEnd, SourceVelocity = sourceVelocity };
 
         _activeCount++;
         _totalSpawned++;
@@ -203,4 +203,5 @@ public readonly record struct VfxPooledEffect(
     public int SlotIndex { get; init; } = -1;
     public Vector3? VisibilityStart { get; init; }
     public Vector3? VisibilityEnd { get; init; }
+    public Vector3 SourceVelocity { get; init; }
 }

@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.Intrinsics;
 using System.Text.Json;
 
 namespace ForgeLine.Navigation;
@@ -433,12 +434,13 @@ public sealed class VehicleRoutingKernel : INavigationSearchKernel<VehicleRoutin
                 int end = _grid.ObstaclesOfVehicles.Count > ManyObstacles
                     ? Math.Min(_state.Obstacle + ObstaclesPerStep, _grid.ObstaclesOfVehicles.Count) : _state.Obstacle + 1;
                 float padding = _grid.Settings.StaticObstacleClearanceMeters;
+                // Lower sides and negated upper sides, so that one comparison of four numbers tells an overlap.
+                var sweep = Vector128.Create(_state.SweepMaximum.X, _state.SweepMaximum.Y, -_state.SweepMinimum.X, -_state.SweepMinimum.Y);
+                ReadOnlySpan<Vector128<float>> sides = _grid.ObstacleSides;
                 while (_state.Obstacle < end)
                 {
-                    var obstacle = _grid.ObstaclesOfVehicles[_state.Obstacle++];
-                    if (obstacle.Maximum.X + padding >= _state.SweepMinimum.X && obstacle.Minimum.X - padding <= _state.SweepMaximum.X &&
-                        obstacle.Maximum.Z + padding >= _state.SweepMinimum.Y && obstacle.Minimum.Z - padding <= _state.SweepMaximum.Y &&
-                        !IsDepartureFrom(obstacle, padding))
+                    int index = _state.Obstacle++;
+                    if (Vector128.LessThanOrEqualAll(sides[index], sweep) && !IsDepartureFrom(_grid.ObstaclesOfVehicles[index], padding))
                         return false;
                 }
                 return true;

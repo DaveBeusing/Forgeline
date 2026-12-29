@@ -116,7 +116,7 @@ composite, shadows, particles and atmosphere can overlap and must not be summed.
 Existing submission/resource records distinguish instance upload traffic and
 capacity, retained textures, retirement and fence waits. Native upload-arena
 destination/staging bytes and pressure belong to the separately owned upload
-probe and are unavailable in this host. SkinUploadBytes is the size of the joints of one picture, not measured frame
+probe and are unavailable in this host. SkinUploadBytes is retained skin-buffer capacity, not measured frame
 traffic. These and DXGI usage overlap; no fabricated total VRAM is reported.
 UMA/cache-coherent UMA and PIX captures remain unavailable unless independently
 observed. Keep raw sample count, invalid reasons and each repeat's p50/p95/p99.

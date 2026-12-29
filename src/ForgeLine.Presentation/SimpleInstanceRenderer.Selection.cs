@@ -126,7 +126,7 @@ public sealed partial class SimpleInstanceRenderer
         {
             CameraPosition = camera.Position,
             SceneryShare = DecorationSource?.DetailShare(camera) ?? RtsOverviewDetail.SceneryShare(camera),
-            UnitScale = RtsOverviewDetail.UnitScale(camera),
+            UnitShare = RtsOverviewDetail.UnitShare(camera),
             MainViews = mainViews
         };
         _cardSelects = false;
@@ -250,12 +250,16 @@ public sealed partial class SimpleInstanceRenderer
         }
     }
 
-    private int SelectDecorationLod(in RenderInstance instance, float diameter, int previousLod)
-    {
-        if (!instance.Decoration.IsSettlement) return ScreenSpaceLod.Select(diameter, previousLod, 65, 18, _lodDiameterScale) > 0 ? 1 : 0;
-        float meters = instance.Transform.Scale.Length();
-        return ScreenSpaceLod.Select(diameter, previousLod, meters * 5, meters * 1.6f, _lodDiameterScale);
-    }
+    // Houses change their level at a number of pixels per meter, small objects at a size.
+    private static readonly float[] HouseLevelPixels = [5, 1.6f, .9f], ObjectLevelPixels = [65];
+
+    private (int Level, float NextShare) SelectDecorationLod(in RenderInstance instance, float diameter) => instance.Decoration.IsSettlement
+        ? SceneryDetail.Choose(HouseLevelPixels, diameter / instance.Transform.Scale.Length(), _lodDiameterScale, LimitShift(instance.Decoration.StableId))
+        : SceneryDetail.Choose(ObjectLevelPixels, diameter, _lodDiameterScale, instance.Decoration.StableId);
+
+    // Buildings that can be damaged keep their number in the plan where other items keep their rank, see SceneryItem.
+    private float LimitShift(ulong stableId) => DecorationSource is { } source && SettlementDecoration.TryBuildingObjectIndex(source.Settlement, stableId, out int building)
+        ? SceneryDetail.Shift((uint)building + 1) : SceneryDetail.Shift(stableId);
     private sealed class SelectionWork(SimpleInstanceRenderer owner) : IBlockWork
     {
         public void Run(int block, int worker)
@@ -376,7 +380,7 @@ public sealed partial class SimpleInstanceRenderer
     private struct SelectionFrame
     {
         internal Vector3 CameraPosition;
-        internal float SceneryShare, UnitScale;
+        internal float SceneryShare, UnitShare;
         internal int MainViews;
     }
 
@@ -417,7 +421,9 @@ public sealed partial class SimpleInstanceRenderer
         internal int RetainedLod;
         internal bool Building;
         internal bool Forest;
-        internal int ForestLevel, FadeMesh, ShadowMesh;
+        internal int ForestLevel, FadeMesh, ShadowMesh, CardMaterial;
+        // The level into which scenery changes at this size, or zero.
+        internal int NextLevel;
         internal float FadeShare;
     }
 
@@ -459,5 +465,5 @@ public sealed partial class SimpleInstanceRenderer
     }
 
     private readonly record struct PartGroupKey(int Mesh, int Material, int Part, bool Decal);
-    private readonly record struct SelectedLod((EntityId Entity, uint Identity) Object, int Lod);
+    private readonly record struct SelectedLod((EntityId Entity, uint Identity) Object, LevelFade Fade);
 }

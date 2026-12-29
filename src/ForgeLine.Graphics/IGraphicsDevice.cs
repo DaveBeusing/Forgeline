@@ -33,6 +33,8 @@ public interface IGraphicsDevice : IGraphicsPipelineFactory, IDisposable
     }
     bool SupportsParticleRendering => false;
     void ConfigureParticleDepth(bool enabled) { if (enabled) throw new NotSupportedException("Depth-aware particles are unsupported."); }
+    /// <summary>Needs linear scene output. Readers of the scene depth can then also read the colors of the scene behind them.</summary>
+    void ConfigureSceneReflections(bool enabled) { if (enabled) throw new NotSupportedException("Reflections of the scene are unsupported."); }
     void ConfigureAtmosphere(GraphicsAtmosphereSettings settings)
     {
         settings.Validate();
