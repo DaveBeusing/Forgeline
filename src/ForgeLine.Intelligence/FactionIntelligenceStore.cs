@@ -251,6 +251,14 @@ public sealed class FactionIntelligenceStore
             record.State == IntelligenceState.Identified;
     }
 
+    /// <summary>Where a faction identified an entity last, even if it cannot see it any more.</summary>
+    public bool TryGetLastIdentifiedPosition(FactionId faction, EntityId entity, out Vector3 position)
+    {
+        bool known = TryGetRecord(faction, entity, out ContactRecord record) && record.State == IntelligenceState.Identified;
+        position = known ? record.LastKnownPosition : default;
+        return known;
+    }
+
     public bool TryResolveCurrentlyIdentifiedEntity(
         FactionId faction,
         IntelligenceContactKey key,

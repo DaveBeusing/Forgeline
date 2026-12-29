@@ -34,6 +34,8 @@ internal sealed class PresentationFrame
     internal CoverMap? Cover;
     /// <summary>Houses of the map that are only rubble. The same array until another one collapses.</summary>
     internal int[] CollapsedHouses = [];
+    /// <summary>Houses and rocks that stop sight and shots. The same list until one of them changes.</summary>
+    internal IReadOnlyList<SolidBox> MapObstacles = [];
     internal PlayerExperienceSnapshot? Experience;
     internal CargoFleetCapacityObservation? CargoFleet;
     internal PlayerActionSnapshot? Actions;

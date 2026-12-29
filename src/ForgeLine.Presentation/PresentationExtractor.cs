@@ -226,6 +226,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             _collapsedHouses = [.. houses.CaptureChanges().Where(static house => house.Health == 0).Select(static house => house.ObjectIndex)];
         }
         frame.CollapsedHouses = _collapsedHouses;
+        frame.MapObstacles = scenario.Services.Obstacles.Fixed;
         _cargoReader!.Read(context.Entities, scenario.Inventories, frame.Cargo);
 
         PlayerExperienceSnapshot experience = CapturePlayerExperience(context, interaction);
@@ -374,6 +375,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             GroundMarks = _groundMarks.Capture(),
             WorldAudio = _worldAudio?.Complete(playerExperience, this),
             SelectedOrders = frame.SelectedOrders,
+            MapObstacles = frame.MapObstacles,
             SelectedSight = selected ? SelectedSightSnapshot.Capture(context, _extraction!, interaction.SelectedEntities) : null,
             DockingZones = _extraction is null ? null : LogisticsZoneSnapshot.Capture(context.Entities, _extraction.Player,
                 _extraction.Scenario.Terrain, interaction.SelectedEntities,
@@ -2096,6 +2098,9 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         if (!observed.PositionVisible) return;
         if (impact.Weapon == DirectorateContent.WeaponIds.MobileArtillery || impact.Weapon == DirectorateContent.WeaponIds.MainBattleCannon)
         {
+            // A shell that bursts on a roof leaves nothing on the ground.
+            if (_extraction is not null && _extraction.Scenario.Terrain.TrySampleHeight(impact.Position.X, impact.Position.Z, out float ground) &&
+                impact.Position.Y > ground + 3) return;
             bool artillery = impact.Weapon == DirectorateContent.WeaponIds.MobileArtillery;
             MarkGround(artillery ? GroundMarkKind.Crater : GroundMarkKind.Scorch, impact.Position, artillery ? 5 : 2.2f, artillery ? .95f : .7f);
             return;

@@ -298,7 +298,7 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
                     return;
                 }
 
-                if (!VisualClear(sensorPosition, targetTransform.Position, ref sensorBudget)) return;
+                if (!VisualClear(context, sensorEntity, candidate, sensorPosition, targetTransform.Position, ref sensorBudget)) return;
                 _intelligence.Observe(
                     sensor.Faction,
                     candidate,
@@ -347,7 +347,7 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
                     identificationRange > 0.0f &&
                     delta.LengthSquared() <=
                     identificationRangeSquared &&
-                    VisualClear(sensorPosition, targetTransform.Position, ref sensorBudget)
+                    VisualClear(context, sensorEntity, candidate, sensorPosition, targetTransform.Position, ref sensorBudget)
                         ? IntelligenceState.Identified
                         : IntelligenceState.Detected;
 
@@ -382,12 +382,13 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
         return relative < admitted ? Math.Min(MaximumVisualTracesPerSensor, MaximumVisualTracesPerTick / admitted) : 0;
     }
 
-    private bool VisualClear(Vector3 source, Vector3 target, ref int sensorBudget)
+    private bool VisualClear(SimulationContext context, EntityId sensor, EntityId candidate, Vector3 source, Vector3 target, ref int sensorBudget)
     {
         if (_visualOcclusion is null) return true;
         if (sensorBudget <= 0 || _visualTracesRemaining <= 0) return false;
         sensorBudget--; _visualTracesRemaining--;
-        return _visualOcclusion.Evaluate(source, target) == VisualTraceResult.Clear;
+        return _visualOcclusion.Evaluate(source, target, InfantryEyes.Lowered(context.Entities, sensor),
+            InfantryEyes.Lowered(context.Entities, candidate)) == VisualTraceResult.Clear;
     }
 
     private void ForEachCandidate(
