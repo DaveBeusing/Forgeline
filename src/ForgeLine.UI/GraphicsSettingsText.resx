@@ -95,6 +95,8 @@
   <data name="FrameLimitHelp" xml:space="preserve"><value>Highest number of pictures per second. 141, 162 and 237 suit displays with 144, 165 and 240 Hz and a variable refresh rate. Menus use at most 60, an inactive window 30.</value></data>
   <data name="LowDelay" xml:space="preserve"><value>LOW DELAY</value></data>
   <data name="LowDelayHelp" xml:space="preserve"><value>Mouse and camera react sooner. Large battles can lose frames per second.</value></data>
+<data name="MovingClouds" xml:space="preserve"><value>MOVING CLOUDS</value></data>
+<data name="MovingCloudsHelp" xml:space="preserve"><value>CLOUDS AND THEIR SHADOWS MOVE OVER THE MAP WITH THE WIND. SHADOWS HAVE TO BE ON. NEXT MATCH.</value></data>
 <data name="AirLight" xml:space="preserve"><value>LIGHT IN THE AIR</value></data>
 <data name="AirLightHelp" xml:space="preserve"><value>LIGHT BEAMS BETWEEN HOUSES, GLOWING SMOKE AND FOG IN VALLEYS. NEEDS ATMOSPHERE AND SHADOWS. NEXT MATCH.</value></data>
 <data name="Glow" xml:space="preserve"><value>GLOW</value></data>

@@ -8,6 +8,7 @@
     <EmbeddedResource Include="../ForgeLine.Graphics/Shaders/Depth.hlsli" LogicalName="Shaders/Depth.hlsli" />
     <EmbeddedResource Include="../ForgeLine.Graphics/Shaders/SceneReflection.hlsli" LogicalName="Shaders/SceneReflection.hlsli" />
     <EmbeddedResource Include="../ForgeLine.Graphics/Shaders/LocalLightFrame.hlsli" LogicalName="Shaders/LocalLightFrame.hlsli" />
+    <EmbeddedResource Include="../ForgeLine.Graphics/Shaders/Clouds.hlsli" LogicalName="Shaders/Clouds.hlsli" />
     <EmbeddedResource Include="../ForgeLine.Graphics/Shaders/LocalLightLists.hlsli" LogicalName="Shaders/LocalLightLists.hlsli" />
   </ItemGroup>
   <ItemGroup>

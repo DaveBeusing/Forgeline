@@ -80,11 +80,6 @@ float3 ApplySceneLighting(float3 albedo,float3 worldNormal,float3 geometricNorma
     float3 dx=ddx(n), dy=ddy(n);
     roughness=PbrSpecularRoughness(roughness,dx,dy);
     float2 shadow=SampleDirectionalShadow(worldPosition,PbrNormalize(geometricNormal,n),l);
-#if WORLD_ENVIRONMENT
-    // A fixed world-space cloud field avoids camera-relative shimmer and adds no texture reads.
-    float cloud=.5+.5*sin(worldPosition.x*.0041+worldPosition.z*.0027)*sin(worldPosition.z*.0033-worldPosition.x*.0019);
-    shadow.x*=1-.18*WorldCloudCover*cloud;
-#endif
     float3 direct=PbrDirect(albedo,metallic,roughness,n,v,l)*directionalAmbient.rgb*light.w*shadow.x;
 #ifdef FOLIAGE
     direct+=LeafLight(albedo,n,v,l,shadow.x)*directionalAmbient.rgb*light.w;
