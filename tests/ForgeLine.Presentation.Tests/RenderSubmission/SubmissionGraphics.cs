@@ -15,6 +15,7 @@ internal static class SubmissionGraphics
         public int FailBufferCreation { get; set; }
         public List<FakeGraphicsBuffer> Buffers { get; } = [];
         public List<FakeGraphicsPipeline> Pipelines { get; } = [];
+        public ulong PresentedFrameCount { get; set; }
         public GraphicsDiagnostics Diagnostics =>
             throw new NotSupportedException();
 
@@ -138,7 +139,19 @@ internal static class SubmissionGraphics
     internal sealed record DrawRecord(IGraphicsBuffer Geometry, IGraphicsBuffer Indices,
         IGraphicsBuffer Instances, IGraphicsPipeline Pipeline, int IndexCount, int InstanceCount,
         int StartIndex, int InstanceOffset, int InstanceStride,
-        IReadOnlyDictionary<int, IGraphicsTexture> Textures);
+        IReadOnlyDictionary<int, IGraphicsTexture> Textures)
+    {
+        /// <summary>The joints of all soldiers and, for every squad of the draw, where its own begin now and began before.</summary>
+        public (IGraphicsBuffer Buffer, int Offset)? Joints { get; init; }
+        public (IGraphicsBuffer Buffer, int Offset) Poses { get; init; }
+
+        /// <summary>The bytes of the joints that the draw reads, squad by squad.</summary>
+        public byte[] PoseOf(int squad, int joints, bool earlier = false)
+        {
+            int number = System.Runtime.InteropServices.MemoryMarshal.Read<int>(((FakeGraphicsBuffer)Poses.Buffer).LastUpload.AsSpan(Poses.Offset + squad * 8 + (earlier ? 4 : 0)));
+            return ((FakeGraphicsBuffer)Joints!.Value.Buffer).LastUpload.AsSpan(Joints.Value.Offset + number * 48, joints * 48).ToArray();
+        }
+    }
 
     internal sealed class FakeGraphicsCommandContext :
         IGraphicsCommandContext
@@ -154,6 +167,7 @@ internal static class SubmissionGraphics
         private IGraphicsBuffer? _instances;
         private IGraphicsBuffer? _geometry;
         private IGraphicsBuffer? _indices;
+        private (IGraphicsBuffer Buffer, int Offset) _joints, _poses;
         private int _instanceOffset;
         private int _instanceStride;
         private IGraphicsPipeline? _pipeline;
@@ -200,7 +214,8 @@ internal static class SubmissionGraphics
             int inputSlot = 0)
         {
             if (inputSlot == 0) _geometry = buffer;
-            else { _instances = buffer; _instanceOffset = offsetInBytes; _instanceStride = strideInBytes; }
+            else if (inputSlot == 3) _poses = (buffer, offsetInBytes);
+            else if (inputSlot == 1) { _instances = buffer; _instanceOffset = offsetInBytes; _instanceStride = strideInBytes; }
         }
 
         public void SetIndexBuffer(
@@ -211,6 +226,7 @@ internal static class SubmissionGraphics
             _indices = buffer;
         }
 
+        public void SetVertexShaderBuffer(IGraphicsBuffer buffer, int offsetInBytes = 0) => _joints = (buffer, offsetInBytes);
         public void SetVertexConstants(
             ReadOnlySpan<float> values)
         {
@@ -242,7 +258,8 @@ internal static class SubmissionGraphics
             if (_instances is FakeGraphicsBuffer buffer) buffer.LastUseFence = SubmissionFence;
             if (CaptureDraws) Draws.Add(new(_geometry!, _indices!, _instances!, _pipeline!,
                 indexCount, instanceCount, startIndex, _instanceOffset, _instanceStride,
-                new Dictionary<int, IGraphicsTexture>(PixelTextures)));
+                new Dictionary<int, IGraphicsTexture>(PixelTextures))
+                { Joints = _pipeline!.Description.VertexShaderBuffer ? _joints : null, Poses = _poses });
             LastInstanceCount =
                 instanceCount;
         }

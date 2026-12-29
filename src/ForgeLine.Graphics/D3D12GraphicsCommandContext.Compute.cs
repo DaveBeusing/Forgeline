@@ -4,10 +4,10 @@ namespace ForgeLine.Graphics;
 
 internal sealed partial class D3D12GraphicsCommandContext
 {
-    private const int VertexSlots = 32;
+    private const int VertexSlots = 32, ShaderBufferSlot = VertexSlots + 1;
     private const int MaximumGroups = 65535;
     private D3D12ComputePipeline? _computePipeline;
-    // Written by the graphics card and bound as vertices or, in the last entry, as indices.
+    // Written by the graphics card and bound as vertices or, in the last two entries, as indices and for the vertex shader.
     private D3D12GraphicsBuffer?[]? _writableInputs;
 
     public bool MayUseEarlierFrames => _owner.MayUseEarlierFrames;
@@ -274,7 +274,7 @@ internal sealed partial class D3D12GraphicsCommandContext
 
     private void RememberInput(int slot, D3D12GraphicsBuffer buffer)
     {
-        if (buffer.Description.Writable) (_writableInputs ??= new D3D12GraphicsBuffer?[VertexSlots + 1])[slot] = buffer;
+        if (buffer.Description.Writable) (_writableInputs ??= new D3D12GraphicsBuffer?[VertexSlots + 2])[slot] = buffer;
         else if (_writableInputs is not null && slot < _writableInputs.Length) _writableInputs[slot] = null;
     }
 

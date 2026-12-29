@@ -18,7 +18,7 @@ No redundant production transfer, allocation churn or retirement gap has been de
 
 The native override in `ResourceScheduling/D3D12UploadArena.cs` allocates `HeapType.Default`, returns `GpuLocal`, consumes the CPU span before returning, batches copies, promotes Common to CopyDest and explicitly transitions to VertexAndConstantBuffer or IndexBuffer. Tests query native `GetHeapProperties`, then compare indexed native pixels. The interface default implementation remains a compatibility Upload path for other backends/doubles; it is not evidence of native heap selection.
 
-Dynamic instance and shadow-instance buffers in `SimpleInstanceRenderer`, bone matrices in `SkinFrameCache`, particle instance frames, debug draw, UI text/skin batches and HUD/overlay vertices correctly remain Upload-backed because their contents change per admitted frame. `FrontendMenuBackground` also writes its per-frame vertices. Those callers and shared interfaces are read-only here.
+Dynamic instance and shadow-instance buffers in `SimpleInstanceRenderer`, bone matrices in `SoldierPoses`, particle instance frames, debug draw, UI text/skin batches and HUD/overlay vertices correctly remain Upload-backed because their contents change per admitted frame. `FrontendMenuBackground` also writes its per-frame vertices. Those callers and shared interfaces are read-only here.
 
 ## Ownership, ordering and failure contracts
 

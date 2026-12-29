@@ -194,6 +194,9 @@ public sealed class ParallelSelectionTests
                         }));
                         trace.Add($"draw {draw.IndexCount} {draw.StartIndex} {draw.InstanceCount} {draw.InstanceOffset} {bound} " + Convert.ToHexString(SHA256.HashData(
                             ((FakeGraphicsBuffer)draw.Instances).LastUpload.AsSpan(draw.InstanceOffset, draw.InstanceCount * draw.InstanceStride))));
+                        if (draw.Joints is null) continue;
+                        for (int squad = 0; squad < draw.InstanceCount; squad++)
+                            trace.Add("joints " + Convert.ToHexString(SHA256.HashData([.. draw.PoseOf(squad, 68), .. draw.PoseOf(squad, 68, earlier: true)])));
                     }
                 }
                 trace.Add($"{renderer.LastDiagnostics}");
