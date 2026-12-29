@@ -255,6 +255,13 @@ internal static class SkinPresentationBounds
             var original = PresentationBounds.ResolveAxisAlignedBounds(instance);
             return new(Vector3.Min(original.Minimum, field.Bounds.Minimum), Vector3.Max(original.Maximum, field.Bounds.Maximum));
         }
+        if (instance.MechanicalPose.Vehicle.Now is { } body)
+        {
+            // A vehicle on a slope sticks out above and below its level box.
+            AxisAlignedBounds level = PresentationBounds.ResolveAxisAlignedBounds(instance);
+            float reach = Vector3.Abs(instance.Transform.Scale).Length() * .5f * MathF.Min(1, MathF.Abs(body.Pitch) + MathF.Abs(body.Roll)) + MathF.Abs(body.Rise);
+            return new(level.Minimum - new Vector3(reach), level.Maximum + new Vector3(reach));
+        }
         if (!instance.MechanicalPose.Infantry.IsSpecified) return PresentationBounds.ResolveAxisAlignedBounds(instance);
         float radius = Vector3.Abs(instance.Transform.Scale).Length() * RuntimeSkinData.CullingRadius;
         return new(instance.Transform.Position - new Vector3(radius), instance.Transform.Position + new Vector3(radius));

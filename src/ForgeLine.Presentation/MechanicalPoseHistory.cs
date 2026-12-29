@@ -1,6 +1,7 @@
 using System.Numerics;
 using ForgeLine.Core;
 using ForgeLine.Presentation.Squads;
+using ForgeLine.Presentation.Vehicles;
 using ForgeLine.Simulation;
 
 namespace ForgeLine.Presentation;
@@ -35,7 +36,7 @@ internal sealed class MechanicalPoseHistory
 
     public MechanicalPose Capture(EntityId entity, Vector3 position, Quaternion rotation,
         bool active, bool shot, float elevation, bool openDoor, bool allowDoorMotion = true, InfantryActionInput infantry = default,
-        SquadInput squad = default)
+        SquadInput squad = default, VehicleInput vehicle = default)
     {
         // A completed tick owns one cosmetic pose per full entity identity.
         // In particular, a second extraction must not lose a one-shot recoil.
@@ -81,8 +82,22 @@ internal sealed class MechanicalPoseHistory
             pose.LastShotSeconds < 0 ? -1 : pose.Seconds - pose.LastShotSeconds) };
         if (squad.Surroundings is not null && pose.Infantry.IsSpecified) pose = pose with { Infantry = pose.Infantry with
             { Soldiers = Soldiers(entity, position, rotation, pose, infantry, squad, found && travels ? previous : null), SoldiersBefore = null } };
+        if (vehicle.Ground is not null)
+            pose = pose with { Vehicle = new(Body(position, rotation, travel, shot, vehicle, found && travels ? previous : null)) };
         _current.Add(entity, new Entry(position, pose, rotation, ahead));
         return pose;
+    }
+
+    private VehicleBody Body(Vector3 position, Quaternion rotation, double travel, bool shot, in VehicleInput input, Entry? before)
+    {
+        VehicleBody? last = before?.Pose.Vehicle.Now;
+        float yaw = SquadMovement.YawOf(rotation);
+        GroundBoard ground = input.Ground!.Below(position - new Vector3(0, input.Traits.Lift, 0), yaw,
+            new Vector2(input.Size.X * VehiclePose.Side, input.Size.Z * VehiclePose.LastWheel), input.Traits.WheelPlay);
+        if (input.Wreck) return VehicleBody.Wreck(last, ground, input.Traits.Lift);
+        double turned = before is { } earlier ? Math.IEEERemainder(yaw - SquadMovement.YawOf(earlier.Rotation), Math.Tau) : 0;
+        return VehicleBody.Advance(last, input.Traits, new(ground, travel, turned, _step, input.Traits.Lift, shot, input.AimYaw)
+            { Deployed = input.Deployed, Alert = input.Alert });
     }
 
     private SquadSoldiers? Soldiers(EntityId entity, Vector3 position, Quaternion rotation, in MechanicalPose pose, in InfantryActionInput input, in SquadInput squad, Entry? before)
@@ -116,7 +131,15 @@ internal sealed class MechanicalPoseHistory
     internal Vector3 MoveMuzzle(EntityId squad, Vector3 position, Vector3 muzzle)
     {
         // Events come before the instances of their tick, so the soldiers of the last tick are the newest ones.
-        if (!(_current.TryGetValue(squad, out Entry entry) || _previous.TryGetValue(squad, out entry)) || entry.Pose.Infantry.Soldiers is not { } soldiers || !soldiers[0].IsPresent) return muzzle;
+        if (!(_current.TryGetValue(squad, out Entry entry) || _previous.TryGetValue(squad, out entry))) return muzzle;
+        if (entry.Pose.Vehicle.Now is { } body)
+        {
+            // The gun keeps its direction on a slope, but the vehicle carries it to another place.
+            float turn = SquadMovement.YawOf(entry.Rotation), height = muzzle.Y - position.Y;
+            Vector3 carried = Vector3.Transform(new Vector3(0, height, 0), VehiclePose.Tilt(body.Ground.Pitch, body.Ground.Roll, body.Ground.Rise, body.Lift));
+            return muzzle + Vector3.Transform(carried - new Vector3(0, height, 0), Quaternion.CreateFromAxisAngle(Vector3.UnitY, turn));
+        }
+        if (entry.Pose.Infantry.Soldiers is not { } soldiers || !soldiers[0].IsPresent) return muzzle;
         Soldier leader = soldiers[0];
         float yaw = SquadMovement.YawOf(entry.Rotation);
         Vector2 local = SquadMovement.Turned(new Vector2(muzzle.X - position.X, muzzle.Z - position.Z), -yaw);

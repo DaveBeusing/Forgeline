@@ -14,6 +14,9 @@ ROOT = Path(__file__).resolve().parents[1]
 _geometry_spec = importlib.util.spec_from_file_location('forgeline_source_geometry', Path(__file__).with_name('source_geometry.py'))
 source_geometry = importlib.util.module_from_spec(_geometry_spec)
 _geometry_spec.loader.exec_module(source_geometry)
+_tracks_spec = importlib.util.spec_from_file_location('vehicle_parts', Path(__file__).with_name('vehicle_parts.py'))
+vehicle_parts = importlib.util.module_from_spec(_tracks_spec)
+_tracks_spec.loader.exec_module(vehicle_parts)
 SOURCE = ROOT / 'assets/source/units/directorate'
 spec = importlib.util.spec_from_file_location('directorate_geometry', Path(__file__).with_name('Author-CommandCore.py'))
 geometry = importlib.util.module_from_spec(spec)
@@ -92,6 +95,17 @@ class Mesh(geometry.Mesh):
                     self.face(points[indices],1,n)
 
 
+# Metres of the instance and of its middle above the ground. The other parts of the kit are shares of them.
+SCALE = np.array([4., 3., 7.2])
+MIDDLE = np.array([0, 1.5, 0])
+
+
+def normalized(mesh, pivot):
+    mesh.positions=[(p-MIDDLE)/SCALE for p in mesh.positions]
+    mesh.normals=[(n*SCALE)/np.linalg.norm(n*SCALE) for n in mesh.normals]
+    return ((np.asarray(pivot,float)-MIDDLE)/SCALE).tolist()
+
+
 def boxes(mesh, parts, lod):
     for p in parts:
         if lod in p.get('lods',[0,1,2]):
@@ -115,39 +129,36 @@ def chassis(kit,lod,modules=None):
         if lod>0:
             for p in profile:
                 if p[1]==-.494: p[1]=-.5
-        m.belt(profile,x0,x1,track['innerInset'])
-        m.tread_pads(track['outerProfile'],x0-.01,x1+.01,track['padStep'][lod],track['padThickness'])
+        if lod>0: m.belt(profile,x0,x1,track['innerInset'])
         for z0,z1 in track['guardSegments'] if lod<2 else [(-.39,.33)]:
             lo,hi=sorted([side*.36,side*.49])
             m.box([lo,-.08,z0],[hi,.015,z1],0,.006 if lod==0 else 0)
         if lod<2:
             for number,z in enumerate(track['wheelCenters']):
                 a,b=sorted(side*np.array(track['wheelX']))
-                m.wheel(a,b,track['wheelY'],z,*track['wheelRadius'],2,track['sides'][lod],inner=.70 if lod==0 else 0)
-                if lod==0:
+                if lod>0: m.wheel(a,b,track['wheelY'],z,*track['wheelRadius'],2,track['sides'][lod])
+                else:
                     m.cylinder([side*.33,-.235,z-.03],[side*.405,track['wheelY'],z],.012,1,10)
                     m.cylinder([side*.32,-.235,z-.03],[side*.37,-.235,z-.03],.026,15,12)
-                    m.wheel(a+.005,b-.005,track['wheelY'],z,
-                            track['wheelRadius'][0]*.70,track['wheelRadius'][1]*.70,1,track['sides'][lod])
-                    pivot=[side*.43,track['wheelY'],z]
-                    part=Mesh(); r=track['hubRadius']
+                    pivot=[side*sum(track['wheelX'])/2,track['wheelY'],z]
+                    part=Mesh(); r=track['hubRadius']; ry,rz=track['wheelRadius']
+                    part.wheel(a,b,track['wheelY'],z,ry,rz,2,track['sides'][0],inner=.74)
+                    part.wheel(a+.006,b-.006,track['wheelY'],z,ry*.74,rz*.74,15,track['sides'][0])
                     part.cylinder([pivot[0]-.052,pivot[1],z],[pivot[0]+.052,pivot[1],z],r,15,8)
                     for angle in (0,np.pi/2,np.pi,3*np.pi/2):
                         # Elliptical canonical spokes become circular in gameplay metres.
-                        arm=Mesh(); arm.box([-.003,.018,-.004],[.003,.118,.004],1)
+                        arm=Mesh(); arm.box([-.003,.018,-.006],[.003,ry*.72,.006],1)
                         cosine,sine=np.cos(angle),np.sin(angle)
                         rotation=np.array([[1,0,0],[0,cosine,-sine],[0,sine,cosine]])
                         scale=np.array([1,1,3/7.2])
-                        arm.positions=[(rotation@v)*scale+np.array([side*.478,pivot[1],z]) for v in arm.positions]
+                        arm.positions=[(rotation@v)*scale for v in arm.positions]
                         arm.normals=[(rotation@n)/scale for n in arm.normals]
-                        arm.normals=[n/np.linalg.norm(n) for n in arm.normals];part.merge(arm)
+                        arm.normals=[n/np.linalg.norm(n) for n in arm.normals]
+                        for x in (a+.004,b-.004):
+                            spoke=arm.segment(); spoke.positions=[v+np.array([x,pivot[1],z]) for v in arm.positions]; part.merge(spoke)
                     name=f'road_wheel_{1 if side<0 else 2}_{number}'
                     wheel_parts.append((name,part,pivot))
                     sockets.append(dict(name='motion_'+name,x=pivot[0],y=pivot[1],z=pivot[2]))
-            if lod==0:
-                for z in (-.365,.353):
-                    a,b=sorted(side*np.array([.397,.473]))
-                    m.wheel(a,b,-.35,z,.115,.048,1,track['sides'][lod],inner=.50)
         if lod==0:
             for z in (-.275,-.08,.115,.295):
                 lo,hi=sorted(side*np.array([.362,.493]))
@@ -161,8 +172,17 @@ def chassis(kit,lod,modules=None):
     parts=[dict(name='body',firstIndex=0,indexCount=len(m.indices),parent=-1,motion='static')]
     for name,part,pivot in wheel_parts:
         parts.append(dict(name=name,firstIndex=len(m.indices),indexCount=len(part.indices),
-                          parent=-1,motion='wheel',socket='motion_'+name,rate=track['rate'],travel=0))
+                          parent=-1,motion='wheel',socket='motion_'+name,rate=1/(track['wheelRadius'][0]*SCALE[1]),travel=0))
         m.merge(part)
+    if lod==0:
+        for side in (-1,1):
+            for piece in vehicle_parts.pieces(dict(track['run'],x=sorted(side*v for v in track['run']['x']))):
+                part=Mesh(); vehicle_parts.draw(part,piece,sorted(side*v for v in track['run']['x']))
+                name=f"track_{1 if side<0 else 2}_{piece['name']}"; pivot=normalized(part,piece['pivot'])
+                parts.append(dict(name=name,firstIndex=len(m.indices),indexCount=len(part.indices),parent=-1,
+                                  motion=piece['motion'],socket='motion_'+name,rate=piece['rate'],travel=piece['travel']))
+                sockets.append(dict(name='motion_'+name,x=pivot[0],y=pivot[1],z=pivot[2]))
+                m.merge(part)
     return m,parts,sockets
 
 
@@ -176,7 +196,7 @@ def turret(kit,lod,modules=None):
     sides=t['cannon']['sides'][lod]
     m.cylinder([0,0,.02],[0,.067,.02],.19,1,sides)
     if lod<2:
-        for x,y,z,r in t['hatches']:
+        for x,y,z,r in t['hatches'] if lod else t['hatches'][1:]:
             m.cylinder([x,y,z],[x,min(.29,y+.021),z],r,15,sides)
             if lod==0:
                 m.box([x-r*.6,y+.019,z-.005],[x+r*.6,y+.03,z+.005],1,.002)
@@ -198,13 +218,26 @@ def turret(kit,lod,modules=None):
         for a,b in (([-.035,.139,.59],[-.013,.181,.64]),([.013,.139,.59],[.035,.181,.64]),
                     ([-.013,.126,.59],[.013,.147,.64]),([-.013,.173,.59],[.013,.194,.64])):
             cannon.box(a,b,7,.002 if lod==0 else 0)
+    moving=[]
+    if lod==0:
+        x,y,z,r=t['lid']
+        # A dark ring stays below the open lid.
+        ring=Mesh(); ring.cylinder([x,y-.06,z],[x,y,z],r*1.1,15,12,r*.88); ring.cylinder([x,y-.06,z],[x,y-.045,z],r*.9,2,10); normalized(ring,[0,0,0]); m.merge(ring)
+        part=Mesh(); vehicle_parts.lid(part,[x,y,z],r); moving.append(('hatch',part,'hatch',normalized(part,[x,y,z-r]),1,-1.9))
+        for number,(x,y,z,height) in enumerate(t['antennas']):
+            part=Mesh(); vehicle_parts.antenna(part,[x,y,z],height); moving.append((f'antenna_{number}',part,'antenna',normalized(part,[x,y,z]),1,0))
     parts=[dict(name='body',firstIndex=0,indexCount=len(m.indices),parent=-1,motion='static'),
            dict(name='cannon',firstIndex=len(m.indices),indexCount=len(cannon.indices),parent=-1,
                 motion='cannon',socket='motion_cannon',rate=1,travel=c['travel'])]
     if modules is not None:
         modules['turret_body']=m.segment(); modules['cannon']=cannon
     m.merge(cannon)
-    return m,parts,[dict(name='motion_cannon',x=0,y=.16,z=.10)]
+    anchors=[dict(name='motion_cannon',x=0,y=.16,z=.10)]
+    for name,part,kind,pivot,rate,travel in moving:
+        parts.append(dict(name=name,firstIndex=len(m.indices),indexCount=len(part.indices),parent=-1,motion=kind,socket='motion_'+name,rate=rate,travel=travel))
+        anchors.append(dict(name='motion_'+name,x=pivot[0],y=pivot[1],z=pivot[2]))
+        m.merge(part)
+    return m,parts,anchors
 
 
 def state_mesh(kit,state):

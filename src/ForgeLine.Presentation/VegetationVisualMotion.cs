@@ -17,8 +17,8 @@ internal static class VegetationVisualMotion
 
     internal static AxisAlignedBounds CullingBounds(in RenderInstance instance)
     {
+        if (!Applies(instance)) return SkinPresentationBounds.Resolve(instance);
         AxisAlignedBounds bounds = PresentationBounds.ResolveAxisAlignedBounds(instance);
-        if (!Applies(instance)) return bounds;
         // Authored vegetation spans local Y=0..1, with its root at the origin.
         Vector3 center = Vector3.Transform(new Vector3(0, .5f, 0), instance.Transform.ToMatrix());
         Vector3 extents = PresentationBounds.ResolveWorldAxisAlignedHalfExtents(instance);

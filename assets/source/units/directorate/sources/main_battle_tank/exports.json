@@ -1,8 +1,8 @@
 {
   "meshes": {
     "chassis_lod0": {
-      "vertices": 10928,
-      "triangles": 5528,
+      "vertices": 18152,
+      "triangles": 9248,
       "minimum": [
         -0.49000000953674316,
         -0.5,
@@ -13,11 +13,11 @@
         0.10000000149011612,
         0.4099999964237213
       ],
-      "sha256": "5be09d10901d2b89fda0d1851fae706d31dd798a424046bafd141c1553af3537"
+      "sha256": "c6154fe502482fb7713841764eff677e4737feff9573140221e888b151ffce95"
     },
     "turret_lod0": {
-      "vertices": 3648,
-      "triangles": 1736,
+      "vertices": 4128,
+      "triangles": 2004,
       "minimum": [
         -0.27000001072883606,
         0.0,
@@ -25,14 +25,14 @@
       ],
       "maximum": [
         0.27000001072883606,
-        0.28999999165534973,
+        0.7733333110809326,
         0.6399999856948853
       ],
-      "sha256": "a3f700d3083bc6eda6cd6f958b46276943f63f6f56c225f779693af18daf11e0"
+      "sha256": "76eb964a6ae2844d3be51616d82f1cf93fd056b650d472c64b803f773b532a3d"
     },
     "combined_lod1": {
-      "vertices": 1784,
-      "triangles": 892,
+      "vertices": 1880,
+      "triangles": 948,
       "minimum": [
         -0.49000000953674316,
         -0.5,
@@ -43,7 +43,7 @@
         0.2809999883174896,
         0.6399999856948853
       ],
-      "sha256": "ead074a58a60b350e573bb26c1639a163f63e228db0288c73dfddc57225fe108"
+      "sha256": "663120552a46f94d779689abda5a6af1558098088abbacd98be46a8ed5fe2c6a"
     },
     "combined_lod2": {
       "vertices": 532,
@@ -121,38 +121,38 @@
       "sha256": "eae4b3dfc7a411226857d59cd0fddf5196b5465db4e8aadfee8c10c5d663acf2"
     },
     "kit.left_track": {
-      "vertices": 4512,
-      "triangles": 2328,
+      "vertices": 4388,
+      "triangles": 2312,
       "minimum": [
         -0.49000000953674316,
-        -0.5,
-        -0.4219503104686737
+        -0.47200000286102295,
+        -0.38999998569488525
       ],
       "maximum": [
         -0.3199999928474426,
         0.02800000086426735,
-        0.4009999930858612
+        0.33000001311302185
       ],
-      "sha256": "fbbc8ad2f16ae795d1ac365a924f9b245603185ffb82ac9ea4261c3db05a47bd"
+      "sha256": "e28f42fae16b0d555cad05e8f68617da52c4d836caac73208ecdf97d93769a8c"
     },
     "kit.right_track": {
-      "vertices": 4512,
-      "triangles": 2328,
+      "vertices": 4388,
+      "triangles": 2312,
       "minimum": [
         0.3199999928474426,
-        -0.5,
-        -0.4219503104686737
+        -0.47200000286102295,
+        -0.38999998569488525
       ],
       "maximum": [
         0.49000000953674316,
         0.02800000086426735,
-        0.4009999930858612
+        0.33000001311302185
       ],
-      "sha256": "0b97fb628aa58fce259443905aa1f9c96691259d9c68f2a747a1872c4bb97762"
+      "sha256": "35948323eddc99bff42723740f469091f3178f1b2c00ceb209c2721911aac78e"
     },
     "kit.turret_body": {
-      "vertices": 2400,
-      "triangles": 1132,
+      "vertices": 2484,
+      "triangles": 1176,
       "minimum": [
         -0.27000001072883606,
         0.0,
@@ -160,10 +160,10 @@
       ],
       "maximum": [
         0.27000001072883606,
-        0.28999999165534973,
+        0.27399998903274536,
         0.20999999344348907
       ],
-      "sha256": "ef63f7d2c8c9cea0d53a20150a17354f8b88e3f3b540f7702559941a3b039517"
+      "sha256": "e299197056f8c3e0fb70abbf35ad9e212baf1ff0409d02a9b3398de04146a13c"
     },
     "kit.cannon": {
       "vertices": 1248,
@@ -187,89 +187,229 @@
         {
           "name": "body",
           "firstIndex": 0,
-          "indexCount": 14760,
+          "indexCount": 7128,
           "parent": -1,
           "motion": "static"
         },
         {
           "name": "road_wheel_1_0",
-          "firstIndex": 14760,
-          "indexCount": 228,
+          "firstIndex": 7128,
+          "indexCount": 936,
           "parent": -1,
           "motion": "wheel",
           "socket": "motion_road_wheel_1_0",
-          "rate": 1.5,
+          "rate": 2.500006250015625,
           "travel": 0
         },
         {
           "name": "road_wheel_1_1",
-          "firstIndex": 14988,
-          "indexCount": 228,
+          "firstIndex": 8064,
+          "indexCount": 936,
           "parent": -1,
           "motion": "wheel",
           "socket": "motion_road_wheel_1_1",
-          "rate": 1.5,
+          "rate": 2.500006250015625,
           "travel": 0
         },
         {
           "name": "road_wheel_1_2",
-          "firstIndex": 15216,
-          "indexCount": 228,
+          "firstIndex": 9000,
+          "indexCount": 936,
           "parent": -1,
           "motion": "wheel",
           "socket": "motion_road_wheel_1_2",
-          "rate": 1.5,
+          "rate": 2.500006250015625,
           "travel": 0
         },
         {
           "name": "road_wheel_1_3",
-          "firstIndex": 15444,
-          "indexCount": 228,
+          "firstIndex": 9936,
+          "indexCount": 936,
           "parent": -1,
           "motion": "wheel",
           "socket": "motion_road_wheel_1_3",
-          "rate": 1.5,
+          "rate": 2.500006250015625,
+          "travel": 0
+        },
+        {
+          "name": "road_wheel_1_4",
+          "firstIndex": 10872,
+          "indexCount": 936,
+          "parent": -1,
+          "motion": "wheel",
+          "socket": "motion_road_wheel_1_4",
+          "rate": 2.500006250015625,
           "travel": 0
         },
         {
           "name": "road_wheel_2_0",
-          "firstIndex": 15672,
-          "indexCount": 228,
+          "firstIndex": 11808,
+          "indexCount": 936,
           "parent": -1,
           "motion": "wheel",
           "socket": "motion_road_wheel_2_0",
-          "rate": 1.5,
+          "rate": 2.500006250015625,
           "travel": 0
         },
         {
           "name": "road_wheel_2_1",
-          "firstIndex": 15900,
-          "indexCount": 228,
+          "firstIndex": 12744,
+          "indexCount": 936,
           "parent": -1,
           "motion": "wheel",
           "socket": "motion_road_wheel_2_1",
-          "rate": 1.5,
+          "rate": 2.500006250015625,
           "travel": 0
         },
         {
           "name": "road_wheel_2_2",
-          "firstIndex": 16128,
-          "indexCount": 228,
+          "firstIndex": 13680,
+          "indexCount": 936,
           "parent": -1,
           "motion": "wheel",
           "socket": "motion_road_wheel_2_2",
-          "rate": 1.5,
+          "rate": 2.500006250015625,
           "travel": 0
         },
         {
           "name": "road_wheel_2_3",
-          "firstIndex": 16356,
-          "indexCount": 228,
+          "firstIndex": 14616,
+          "indexCount": 936,
           "parent": -1,
           "motion": "wheel",
           "socket": "motion_road_wheel_2_3",
-          "rate": 1.5,
+          "rate": 2.500006250015625,
           "travel": 0
+        },
+        {
+          "name": "road_wheel_2_4",
+          "firstIndex": 15552,
+          "indexCount": 936,
+          "parent": -1,
+          "motion": "wheel",
+          "socket": "motion_road_wheel_2_4",
+          "rate": 2.500006250015625,
+          "travel": 0
+        },
+        {
+          "name": "track_1_top",
+          "firstIndex": 16488,
+          "indexCount": 1056,
+          "parent": -1,
+          "motion": "trackRun",
+          "socket": "motion_track_1_top",
+          "rate": 0.0,
+          "travel": 0.3075
+        },
+        {
+          "name": "track_1_front_wheel",
+          "firstIndex": 17544,
+          "indexCount": 1626,
+          "parent": -1,
+          "motion": "trackWrap",
+          "socket": "motion_track_1_front_wheel",
+          "rate": 1,
+          "travel": 0.7853981633974483
+        },
+        {
+          "name": "track_1_front_slope",
+          "firstIndex": 19170,
+          "indexCount": 132,
+          "parent": -1,
+          "motion": "trackRun",
+          "socket": "motion_track_1_front_slope",
+          "rate": -2.3561944901923453,
+          "travel": 0.25
+        },
+        {
+          "name": "track_1_ground",
+          "firstIndex": 19302,
+          "indexCount": 1056,
+          "parent": -1,
+          "motion": "trackRun",
+          "socket": "motion_track_1_ground",
+          "rate": 3.141592653589793,
+          "travel": 0.2970676880317322
+        },
+        {
+          "name": "track_1_rear_slope",
+          "firstIndex": 20358,
+          "indexCount": 132,
+          "parent": -1,
+          "motion": "trackRun",
+          "socket": "motion_track_1_rear_slope",
+          "rate": 2.3561944901923453,
+          "travel": 0.25
+        },
+        {
+          "name": "track_1_rear_wheel",
+          "firstIndex": 20490,
+          "indexCount": 1626,
+          "parent": -1,
+          "motion": "trackWrap",
+          "socket": "motion_track_1_rear_wheel",
+          "rate": 1,
+          "travel": 0.7853981633974483
+        },
+        {
+          "name": "track_2_top",
+          "firstIndex": 22116,
+          "indexCount": 1056,
+          "parent": -1,
+          "motion": "trackRun",
+          "socket": "motion_track_2_top",
+          "rate": 0.0,
+          "travel": 0.3075
+        },
+        {
+          "name": "track_2_front_wheel",
+          "firstIndex": 23172,
+          "indexCount": 1626,
+          "parent": -1,
+          "motion": "trackWrap",
+          "socket": "motion_track_2_front_wheel",
+          "rate": 1,
+          "travel": 0.7853981633974483
+        },
+        {
+          "name": "track_2_front_slope",
+          "firstIndex": 24798,
+          "indexCount": 132,
+          "parent": -1,
+          "motion": "trackRun",
+          "socket": "motion_track_2_front_slope",
+          "rate": -2.3561944901923453,
+          "travel": 0.25
+        },
+        {
+          "name": "track_2_ground",
+          "firstIndex": 24930,
+          "indexCount": 1056,
+          "parent": -1,
+          "motion": "trackRun",
+          "socket": "motion_track_2_ground",
+          "rate": 3.141592653589793,
+          "travel": 0.2970676880317322
+        },
+        {
+          "name": "track_2_rear_slope",
+          "firstIndex": 25986,
+          "indexCount": 132,
+          "parent": -1,
+          "motion": "trackRun",
+          "socket": "motion_track_2_rear_slope",
+          "rate": 2.3561944901923453,
+          "travel": 0.25
+        },
+        {
+          "name": "track_2_rear_wheel",
+          "firstIndex": 26118,
+          "indexCount": 1626,
+          "parent": -1,
+          "motion": "trackWrap",
+          "socket": "motion_track_2_rear_wheel",
+          "rate": 1,
+          "travel": 0.7853981633974483
         }
       ],
       "sockets": [
@@ -305,51 +445,135 @@
         },
         {
           "name": "motion_road_wheel_1_0",
-          "x": -0.43,
-          "y": -0.3,
-          "z": -0.2624
+          "x": -0.435,
+          "y": -0.338667,
+          "z": -0.244444
         },
         {
           "name": "motion_road_wheel_1_1",
-          "x": -0.43,
-          "y": -0.3,
-          "z": -0.0874666667
+          "x": -0.435,
+          "y": -0.338667,
+          "z": -0.122222
         },
         {
           "name": "motion_road_wheel_1_2",
-          "x": -0.43,
-          "y": -0.3,
-          "z": 0.0874666667
+          "x": -0.435,
+          "y": -0.338667,
+          "z": 0
         },
         {
           "name": "motion_road_wheel_1_3",
-          "x": -0.43,
-          "y": -0.3,
-          "z": 0.2624
+          "x": -0.435,
+          "y": -0.338667,
+          "z": 0.122222
+        },
+        {
+          "name": "motion_road_wheel_1_4",
+          "x": -0.435,
+          "y": -0.338667,
+          "z": 0.244444
         },
         {
           "name": "motion_road_wheel_2_0",
-          "x": 0.43,
-          "y": -0.3,
-          "z": -0.2624
+          "x": 0.435,
+          "y": -0.338667,
+          "z": -0.244444
         },
         {
           "name": "motion_road_wheel_2_1",
-          "x": 0.43,
-          "y": -0.3,
-          "z": -0.0874666667
+          "x": 0.435,
+          "y": -0.338667,
+          "z": -0.122222
         },
         {
           "name": "motion_road_wheel_2_2",
-          "x": 0.43,
-          "y": -0.3,
-          "z": 0.0874666667
+          "x": 0.435,
+          "y": -0.338667,
+          "z": 0
         },
         {
           "name": "motion_road_wheel_2_3",
-          "x": 0.43,
-          "y": -0.3,
-          "z": 0.2624
+          "x": 0.435,
+          "y": -0.338667,
+          "z": 0.122222
+        },
+        {
+          "name": "motion_road_wheel_2_4",
+          "x": 0.435,
+          "y": -0.338667,
+          "z": 0.244444
+        },
+        {
+          "name": "motion_track_1_top",
+          "x": -0.425,
+          "y": -0.14579328371301528,
+          "z": -0.00555555555555556
+        },
+        {
+          "name": "motion_track_1_front_wheel",
+          "x": -0.425,
+          "y": -0.2731172381865315,
+          "z": 0.3361111111111111
+        },
+        {
+          "name": "motion_track_1_front_slope",
+          "x": -0.425,
+          "y": -0.422074434901121,
+          "z": 0.3490719721597909
+        },
+        {
+          "name": "motion_track_1_ground",
+          "x": -0.425,
+          "y": -0.48100000000000004,
+          "z": -0.00555555555555556
+        },
+        {
+          "name": "motion_track_1_rear_slope",
+          "x": -0.425,
+          "y": -0.422074434901121,
+          "z": -0.36018308327090204
+        },
+        {
+          "name": "motion_track_1_rear_wheel",
+          "x": -0.425,
+          "y": -0.2731172381865315,
+          "z": -0.3472222222222222
+        },
+        {
+          "name": "motion_track_2_top",
+          "x": 0.425,
+          "y": -0.14579328371301528,
+          "z": -0.00555555555555556
+        },
+        {
+          "name": "motion_track_2_front_wheel",
+          "x": 0.425,
+          "y": -0.2731172381865315,
+          "z": 0.3361111111111111
+        },
+        {
+          "name": "motion_track_2_front_slope",
+          "x": 0.425,
+          "y": -0.422074434901121,
+          "z": 0.3490719721597909
+        },
+        {
+          "name": "motion_track_2_ground",
+          "x": 0.425,
+          "y": -0.48100000000000004,
+          "z": -0.00555555555555556
+        },
+        {
+          "name": "motion_track_2_rear_slope",
+          "x": 0.425,
+          "y": -0.422074434901121,
+          "z": -0.36018308327090204
+        },
+        {
+          "name": "motion_track_2_rear_wheel",
+          "x": 0.425,
+          "y": -0.2731172381865315,
+          "z": -0.3472222222222222
         }
       ]
     },
@@ -358,19 +582,49 @@
         {
           "name": "body",
           "firstIndex": 0,
-          "indexCount": 3396,
+          "indexCount": 3528,
           "parent": -1,
           "motion": "static"
         },
         {
           "name": "cannon",
-          "firstIndex": 3396,
+          "firstIndex": 3528,
           "indexCount": 1812,
           "parent": -1,
           "motion": "cannon",
           "socket": "motion_cannon",
           "rate": 1,
           "travel": 0.045
+        },
+        {
+          "name": "hatch",
+          "firstIndex": 5340,
+          "indexCount": 312,
+          "parent": -1,
+          "motion": "hatch",
+          "socket": "motion_hatch",
+          "rate": 1,
+          "travel": -1.9
+        },
+        {
+          "name": "antenna_0",
+          "firstIndex": 5652,
+          "indexCount": 180,
+          "parent": -1,
+          "motion": "antenna",
+          "socket": "motion_antenna_0",
+          "rate": 1,
+          "travel": 0
+        },
+        {
+          "name": "antenna_1",
+          "firstIndex": 5832,
+          "indexCount": 180,
+          "parent": -1,
+          "motion": "antenna",
+          "socket": "motion_antenna_1",
+          "rate": 1,
+          "travel": 0
         }
       ],
       "sockets": [
@@ -379,6 +633,24 @@
           "x": 0,
           "y": 0.16,
           "z": 0.1
+        },
+        {
+          "name": "motion_hatch",
+          "x": -0.105,
+          "y": 0.25,
+          "z": -0.10416666666666666
+        },
+        {
+          "name": "motion_antenna_0",
+          "x": -0.17,
+          "y": 0.2066666666666667,
+          "z": -0.1388888888888889
+        },
+        {
+          "name": "motion_antenna_1",
+          "x": 0.17,
+          "y": 0.2066666666666667,
+          "z": -0.1388888888888889
         }
       ]
     }

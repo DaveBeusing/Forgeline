@@ -45,98 +45,156 @@
       "z": -0.04
     },
     {
-      "name": "motion_roadwheel_n1_n2_12",
-      "x": -0.3973684210526316,
-      "y": -0.29374999999999996,
-      "z": -0.2826666666666667
-    },
-    {
-      "name": "motion_roadwheel_n1_n1_09",
-      "x": -0.3973684210526316,
-      "y": -0.29374999999999996,
-      "z": -0.14533333333333334
-    },
-    {
       "name": "motion_roadwheel_n1_0",
-      "x": -0.3973684210526316,
-      "y": -0.29374999999999996,
+      "x": -0.40657894736842104,
+      "y": -0.30078124999999994,
+      "z": -0.24533333333333335
+    },
+    {
+      "name": "motion_roadwheel_n1_1",
+      "x": -0.40657894736842104,
+      "y": -0.30078124999999994,
+      "z": -0.12266666666666667
+    },
+    {
+      "name": "motion_roadwheel_n1_2",
+      "x": -0.40657894736842104,
+      "y": -0.30078124999999994,
       "z": 0.0
     },
     {
-      "name": "motion_roadwheel_n1_1_09",
-      "x": -0.3973684210526316,
-      "y": -0.29374999999999996,
-      "z": 0.14533333333333334
+      "name": "motion_roadwheel_n1_3",
+      "x": -0.40657894736842104,
+      "y": -0.30078124999999994,
+      "z": 0.12266666666666667
     },
     {
-      "name": "motion_roadwheel_n1_2_12",
-      "x": -0.3973684210526316,
-      "y": -0.29374999999999996,
-      "z": 0.2826666666666667
-    },
-    {
-      "name": "motion_roadwheel_1_n2_12",
-      "x": 0.3973684210526316,
-      "y": -0.29374999999999996,
-      "z": -0.2826666666666667
-    },
-    {
-      "name": "motion_roadwheel_1_n1_09",
-      "x": 0.3973684210526316,
-      "y": -0.29374999999999996,
-      "z": -0.14533333333333334
+      "name": "motion_roadwheel_n1_4",
+      "x": -0.40657894736842104,
+      "y": -0.30078124999999994,
+      "z": 0.24533333333333335
     },
     {
       "name": "motion_roadwheel_1_0",
-      "x": 0.3973684210526316,
-      "y": -0.29374999999999996,
+      "x": 0.40657894736842104,
+      "y": -0.30078124999999994,
+      "z": -0.24533333333333335
+    },
+    {
+      "name": "motion_roadwheel_1_1",
+      "x": 0.40657894736842104,
+      "y": -0.30078124999999994,
+      "z": -0.12266666666666667
+    },
+    {
+      "name": "motion_roadwheel_1_2",
+      "x": 0.40657894736842104,
+      "y": -0.30078124999999994,
       "z": 0.0
     },
     {
-      "name": "motion_roadwheel_1_1_09",
-      "x": 0.3973684210526316,
-      "y": -0.29374999999999996,
-      "z": 0.14533333333333334
+      "name": "motion_roadwheel_1_3",
+      "x": 0.40657894736842104,
+      "y": -0.30078124999999994,
+      "z": 0.12266666666666667
     },
     {
-      "name": "motion_roadwheel_1_2_12",
-      "x": 0.3973684210526316,
-      "y": -0.29374999999999996,
-      "z": 0.2826666666666667
+      "name": "motion_roadwheel_1_4",
+      "x": 0.40657894736842104,
+      "y": -0.30078124999999994,
+      "z": 0.24533333333333335
+    },
+    {
+      "name": "motion_spade",
+      "x": 0.0,
+      "y": -0.25625,
+      "z": -0.42266666666666663
+    },
+    {
+      "name": "motion_track_n1_top",
+      "x": -0.40657894736842104,
+      "y": -0.18046338596398018,
+      "z": -0.004666666666666685
+    },
+    {
+      "name": "motion_track_n1_front_wheel",
+      "x": -0.40657894736842104,
+      "y": -0.2849088173680365,
+      "z": 0.3453333333333333
+    },
+    {
+      "name": "motion_track_n1_front_slope",
+      "x": -0.40657894736842104,
+      "y": -0.3993491997288644,
+      "z": 0.346649283681456
+    },
+    {
+      "name": "motion_track_n1_ground",
+      "x": -0.40657894736842104,
+      "y": -0.4196875,
+      "z": -0.004666666666666685
+    },
+    {
+      "name": "motion_track_n1_rear_slope",
+      "x": -0.40657894736842104,
+      "y": -0.3993491997288644,
+      "z": -0.35598261701478934
+    },
+    {
+      "name": "motion_track_n1_rear_wheel",
+      "x": -0.40657894736842104,
+      "y": -0.2849088173680365,
+      "z": -0.3546666666666667
+    },
+    {
+      "name": "motion_track_1_top",
+      "x": 0.40657894736842104,
+      "y": -0.18046338596398018,
+      "z": -0.004666666666666685
+    },
+    {
+      "name": "motion_track_1_front_wheel",
+      "x": 0.40657894736842104,
+      "y": -0.2849088173680365,
+      "z": 0.3453333333333333
+    },
+    {
+      "name": "motion_track_1_front_slope",
+      "x": 0.40657894736842104,
+      "y": -0.3993491997288644,
+      "z": 0.346649283681456
+    },
+    {
+      "name": "motion_track_1_ground",
+      "x": 0.40657894736842104,
+      "y": -0.4196875,
+      "z": -0.004666666666666685
+    },
+    {
+      "name": "motion_track_1_rear_slope",
+      "x": 0.40657894736842104,
+      "y": -0.3993491997288644,
+      "z": -0.35598261701478934
+    },
+    {
+      "name": "motion_track_1_rear_wheel",
+      "x": 0.40657894736842104,
+      "y": -0.2849088173680365,
+      "z": -0.3546666666666667
     }
   ],
   "mechanicalParts": [
     {
       "name": "body",
       "firstIndex": 0,
-      "indexCount": 5904,
+      "indexCount": 7344,
       "parent": -1,
       "motion": "static"
     },
     {
-      "name": "roadwheel_n1_n2_12",
-      "firstIndex": 5904,
-      "indexCount": 804,
-      "parent": 0,
-      "motion": "wheel",
-      "socket": "motion_roadwheel_n1_n2_12",
-      "rate": 2.857142857142857,
-      "travel": 0
-    },
-    {
-      "name": "roadwheel_n1_n1_09",
-      "firstIndex": 6708,
-      "indexCount": 804,
-      "parent": 0,
-      "motion": "wheel",
-      "socket": "motion_roadwheel_n1_n1_09",
-      "rate": 2.857142857142857,
-      "travel": 0
-    },
-    {
       "name": "roadwheel_n1_0",
-      "firstIndex": 7512,
-      "indexCount": 804,
+      "firstIndex": 7344,
+      "indexCount": 1176,
       "parent": 0,
       "motion": "wheel",
       "socket": "motion_roadwheel_n1_0",
@@ -144,49 +202,49 @@
       "travel": 0
     },
     {
-      "name": "roadwheel_n1_1_09",
-      "firstIndex": 8316,
-      "indexCount": 804,
+      "name": "roadwheel_n1_1",
+      "firstIndex": 8520,
+      "indexCount": 1176,
       "parent": 0,
       "motion": "wheel",
-      "socket": "motion_roadwheel_n1_1_09",
+      "socket": "motion_roadwheel_n1_1",
       "rate": 2.857142857142857,
       "travel": 0
     },
     {
-      "name": "roadwheel_n1_2_12",
-      "firstIndex": 9120,
-      "indexCount": 804,
+      "name": "roadwheel_n1_2",
+      "firstIndex": 9696,
+      "indexCount": 1176,
       "parent": 0,
       "motion": "wheel",
-      "socket": "motion_roadwheel_n1_2_12",
+      "socket": "motion_roadwheel_n1_2",
       "rate": 2.857142857142857,
       "travel": 0
     },
     {
-      "name": "roadwheel_1_n2_12",
-      "firstIndex": 9924,
-      "indexCount": 804,
+      "name": "roadwheel_n1_3",
+      "firstIndex": 10872,
+      "indexCount": 1176,
       "parent": 0,
       "motion": "wheel",
-      "socket": "motion_roadwheel_1_n2_12",
+      "socket": "motion_roadwheel_n1_3",
       "rate": 2.857142857142857,
       "travel": 0
     },
     {
-      "name": "roadwheel_1_n1_09",
-      "firstIndex": 10728,
-      "indexCount": 804,
+      "name": "roadwheel_n1_4",
+      "firstIndex": 12048,
+      "indexCount": 1176,
       "parent": 0,
       "motion": "wheel",
-      "socket": "motion_roadwheel_1_n1_09",
+      "socket": "motion_roadwheel_n1_4",
       "rate": 2.857142857142857,
       "travel": 0
     },
     {
       "name": "roadwheel_1_0",
-      "firstIndex": 11532,
-      "indexCount": 804,
+      "firstIndex": 13224,
+      "indexCount": 1176,
       "parent": 0,
       "motion": "wheel",
       "socket": "motion_roadwheel_1_0",
@@ -194,24 +252,174 @@
       "travel": 0
     },
     {
-      "name": "roadwheel_1_1_09",
-      "firstIndex": 12336,
-      "indexCount": 804,
+      "name": "roadwheel_1_1",
+      "firstIndex": 14400,
+      "indexCount": 1176,
       "parent": 0,
       "motion": "wheel",
-      "socket": "motion_roadwheel_1_1_09",
+      "socket": "motion_roadwheel_1_1",
       "rate": 2.857142857142857,
       "travel": 0
     },
     {
-      "name": "roadwheel_1_2_12",
-      "firstIndex": 13140,
-      "indexCount": 804,
+      "name": "roadwheel_1_2",
+      "firstIndex": 15576,
+      "indexCount": 1176,
       "parent": 0,
       "motion": "wheel",
-      "socket": "motion_roadwheel_1_2_12",
+      "socket": "motion_roadwheel_1_2",
       "rate": 2.857142857142857,
       "travel": 0
+    },
+    {
+      "name": "roadwheel_1_3",
+      "firstIndex": 16752,
+      "indexCount": 1176,
+      "parent": 0,
+      "motion": "wheel",
+      "socket": "motion_roadwheel_1_3",
+      "rate": 2.857142857142857,
+      "travel": 0
+    },
+    {
+      "name": "roadwheel_1_4",
+      "firstIndex": 17928,
+      "indexCount": 1176,
+      "parent": 0,
+      "motion": "wheel",
+      "socket": "motion_roadwheel_1_4",
+      "rate": 2.857142857142857,
+      "travel": 0
+    },
+    {
+      "name": "spade",
+      "firstIndex": 19104,
+      "indexCount": 672,
+      "parent": 0,
+      "motion": "spade",
+      "socket": "motion_spade",
+      "rate": 1,
+      "travel": -2.0
+    },
+    {
+      "name": "track_n1_top",
+      "firstIndex": 19776,
+      "indexCount": 1188,
+      "parent": 0,
+      "motion": "trackRun",
+      "socket": "motion_track_n1_top",
+      "rate": 0.0,
+      "travel": 0.2916666666666667
+    },
+    {
+      "name": "track_n1_front_wheel",
+      "firstIndex": 20964,
+      "indexCount": 1446,
+      "parent": 0,
+      "motion": "trackWrap",
+      "socket": "motion_track_n1_front_wheel",
+      "rate": 1,
+      "travel": 0.8975979010256552
+    },
+    {
+      "name": "track_n1_front_slope",
+      "firstIndex": 22410,
+      "indexCount": 66,
+      "parent": 0,
+      "motion": "trackRun",
+      "socket": "motion_track_n1_front_slope",
+      "rate": -2.692793703076966,
+      "travel": 0.30000000000000004
+    },
+    {
+      "name": "track_n1_ground",
+      "firstIndex": 22476,
+      "indexCount": 1122,
+      "parent": 0,
+      "motion": "trackRun",
+      "socket": "motion_track_n1_ground",
+      "rate": 3.141592653589793,
+      "travel": 0.29408521146183025
+    },
+    {
+      "name": "track_n1_rear_slope",
+      "firstIndex": 23598,
+      "indexCount": 66,
+      "parent": 0,
+      "motion": "trackRun",
+      "socket": "motion_track_n1_rear_slope",
+      "rate": 2.692793703076966,
+      "travel": 0.30000000000000004
+    },
+    {
+      "name": "track_n1_rear_wheel",
+      "firstIndex": 23664,
+      "indexCount": 1446,
+      "parent": 0,
+      "motion": "trackWrap",
+      "socket": "motion_track_n1_rear_wheel",
+      "rate": 1,
+      "travel": 0.8975979010256552
+    },
+    {
+      "name": "track_1_top",
+      "firstIndex": 25110,
+      "indexCount": 1188,
+      "parent": 0,
+      "motion": "trackRun",
+      "socket": "motion_track_1_top",
+      "rate": 0.0,
+      "travel": 0.2916666666666667
+    },
+    {
+      "name": "track_1_front_wheel",
+      "firstIndex": 26298,
+      "indexCount": 1446,
+      "parent": 0,
+      "motion": "trackWrap",
+      "socket": "motion_track_1_front_wheel",
+      "rate": 1,
+      "travel": 0.8975979010256552
+    },
+    {
+      "name": "track_1_front_slope",
+      "firstIndex": 27744,
+      "indexCount": 66,
+      "parent": 0,
+      "motion": "trackRun",
+      "socket": "motion_track_1_front_slope",
+      "rate": -2.692793703076966,
+      "travel": 0.30000000000000004
+    },
+    {
+      "name": "track_1_ground",
+      "firstIndex": 27810,
+      "indexCount": 1122,
+      "parent": 0,
+      "motion": "trackRun",
+      "socket": "motion_track_1_ground",
+      "rate": 3.141592653589793,
+      "travel": 0.29408521146183025
+    },
+    {
+      "name": "track_1_rear_slope",
+      "firstIndex": 28932,
+      "indexCount": 66,
+      "parent": 0,
+      "motion": "trackRun",
+      "socket": "motion_track_1_rear_slope",
+      "rate": 2.692793703076966,
+      "travel": 0.30000000000000004
+    },
+    {
+      "name": "track_1_rear_wheel",
+      "firstIndex": 28998,
+      "indexCount": 1446,
+      "parent": 0,
+      "motion": "trackWrap",
+      "socket": "motion_track_1_rear_wheel",
+      "rate": 1,
+      "travel": 0.8975979010256552
     }
   ]
 }

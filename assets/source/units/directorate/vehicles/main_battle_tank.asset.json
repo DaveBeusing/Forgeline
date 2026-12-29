@@ -1,24 +1,251 @@
 {
+  "collisionReference": "unit.directorate.main_battle_tank.collision",
+  "collisionRequired": true,
   "id": "unit.directorate.main_battle_tank",
-  "type": "mesh",
-  "source": "../sources/main_battle_tank/blender/unit.directorate.main_battle_tank.glb",
-  "materialReferences": [
-    "material.directorate.unit.main_battle_tank"
-  ],
   "lods": [
     {
-      "level": 1,
       "assetId": "unit.directorate.main_battle_tank.lod1",
+      "level": 1,
       "maxDistance": 140
     },
     {
-      "level": 2,
       "assetId": "unit.directorate.main_battle_tank.lod2",
+      "level": 2,
       "maxDistance": 380
     }
   ],
-  "collisionRequired": true,
-  "collisionReference": "unit.directorate.main_battle_tank.collision",
+  "materialReferences": [
+    "material.directorate.unit.main_battle_tank"
+  ],
+  "mechanicalParts": [
+    {
+      "firstIndex": 0,
+      "indexCount": 7128,
+      "motion": "static",
+      "name": "body",
+      "parent": -1
+    },
+    {
+      "firstIndex": 7128,
+      "indexCount": 936,
+      "motion": "wheel",
+      "name": "road_wheel_1_0",
+      "parent": -1,
+      "rate": 2.500006250015625,
+      "socket": "motion_road_wheel_1_0",
+      "travel": 0
+    },
+    {
+      "firstIndex": 8064,
+      "indexCount": 936,
+      "motion": "wheel",
+      "name": "road_wheel_1_1",
+      "parent": -1,
+      "rate": 2.500006250015625,
+      "socket": "motion_road_wheel_1_1",
+      "travel": 0
+    },
+    {
+      "firstIndex": 9000,
+      "indexCount": 936,
+      "motion": "wheel",
+      "name": "road_wheel_1_2",
+      "parent": -1,
+      "rate": 2.500006250015625,
+      "socket": "motion_road_wheel_1_2",
+      "travel": 0
+    },
+    {
+      "firstIndex": 9936,
+      "indexCount": 936,
+      "motion": "wheel",
+      "name": "road_wheel_1_3",
+      "parent": -1,
+      "rate": 2.500006250015625,
+      "socket": "motion_road_wheel_1_3",
+      "travel": 0
+    },
+    {
+      "firstIndex": 10872,
+      "indexCount": 936,
+      "motion": "wheel",
+      "name": "road_wheel_1_4",
+      "parent": -1,
+      "rate": 2.500006250015625,
+      "socket": "motion_road_wheel_1_4",
+      "travel": 0
+    },
+    {
+      "firstIndex": 11808,
+      "indexCount": 936,
+      "motion": "wheel",
+      "name": "road_wheel_2_0",
+      "parent": -1,
+      "rate": 2.500006250015625,
+      "socket": "motion_road_wheel_2_0",
+      "travel": 0
+    },
+    {
+      "firstIndex": 12744,
+      "indexCount": 936,
+      "motion": "wheel",
+      "name": "road_wheel_2_1",
+      "parent": -1,
+      "rate": 2.500006250015625,
+      "socket": "motion_road_wheel_2_1",
+      "travel": 0
+    },
+    {
+      "firstIndex": 13680,
+      "indexCount": 936,
+      "motion": "wheel",
+      "name": "road_wheel_2_2",
+      "parent": -1,
+      "rate": 2.500006250015625,
+      "socket": "motion_road_wheel_2_2",
+      "travel": 0
+    },
+    {
+      "firstIndex": 14616,
+      "indexCount": 936,
+      "motion": "wheel",
+      "name": "road_wheel_2_3",
+      "parent": -1,
+      "rate": 2.500006250015625,
+      "socket": "motion_road_wheel_2_3",
+      "travel": 0
+    },
+    {
+      "firstIndex": 15552,
+      "indexCount": 936,
+      "motion": "wheel",
+      "name": "road_wheel_2_4",
+      "parent": -1,
+      "rate": 2.500006250015625,
+      "socket": "motion_road_wheel_2_4",
+      "travel": 0
+    },
+    {
+      "firstIndex": 16488,
+      "indexCount": 1056,
+      "motion": "trackRun",
+      "name": "track_1_top",
+      "parent": -1,
+      "rate": 0.0,
+      "socket": "motion_track_1_top",
+      "travel": 0.3075
+    },
+    {
+      "firstIndex": 17544,
+      "indexCount": 1626,
+      "motion": "trackWrap",
+      "name": "track_1_front_wheel",
+      "parent": -1,
+      "rate": 1,
+      "socket": "motion_track_1_front_wheel",
+      "travel": 0.7853981633974483
+    },
+    {
+      "firstIndex": 19170,
+      "indexCount": 132,
+      "motion": "trackRun",
+      "name": "track_1_front_slope",
+      "parent": -1,
+      "rate": -2.3561944901923453,
+      "socket": "motion_track_1_front_slope",
+      "travel": 0.25
+    },
+    {
+      "firstIndex": 19302,
+      "indexCount": 1056,
+      "motion": "trackRun",
+      "name": "track_1_ground",
+      "parent": -1,
+      "rate": 3.141592653589793,
+      "socket": "motion_track_1_ground",
+      "travel": 0.2970676880317322
+    },
+    {
+      "firstIndex": 20358,
+      "indexCount": 132,
+      "motion": "trackRun",
+      "name": "track_1_rear_slope",
+      "parent": -1,
+      "rate": 2.3561944901923453,
+      "socket": "motion_track_1_rear_slope",
+      "travel": 0.25
+    },
+    {
+      "firstIndex": 20490,
+      "indexCount": 1626,
+      "motion": "trackWrap",
+      "name": "track_1_rear_wheel",
+      "parent": -1,
+      "rate": 1,
+      "socket": "motion_track_1_rear_wheel",
+      "travel": 0.7853981633974483
+    },
+    {
+      "firstIndex": 22116,
+      "indexCount": 1056,
+      "motion": "trackRun",
+      "name": "track_2_top",
+      "parent": -1,
+      "rate": 0.0,
+      "socket": "motion_track_2_top",
+      "travel": 0.3075
+    },
+    {
+      "firstIndex": 23172,
+      "indexCount": 1626,
+      "motion": "trackWrap",
+      "name": "track_2_front_wheel",
+      "parent": -1,
+      "rate": 1,
+      "socket": "motion_track_2_front_wheel",
+      "travel": 0.7853981633974483
+    },
+    {
+      "firstIndex": 24798,
+      "indexCount": 132,
+      "motion": "trackRun",
+      "name": "track_2_front_slope",
+      "parent": -1,
+      "rate": -2.3561944901923453,
+      "socket": "motion_track_2_front_slope",
+      "travel": 0.25
+    },
+    {
+      "firstIndex": 24930,
+      "indexCount": 1056,
+      "motion": "trackRun",
+      "name": "track_2_ground",
+      "parent": -1,
+      "rate": 3.141592653589793,
+      "socket": "motion_track_2_ground",
+      "travel": 0.2970676880317322
+    },
+    {
+      "firstIndex": 25986,
+      "indexCount": 132,
+      "motion": "trackRun",
+      "name": "track_2_rear_slope",
+      "parent": -1,
+      "rate": 2.3561944901923453,
+      "socket": "motion_track_2_rear_slope",
+      "travel": 0.25
+    },
+    {
+      "firstIndex": 26118,
+      "indexCount": 1626,
+      "motion": "trackWrap",
+      "name": "track_2_rear_wheel",
+      "parent": -1,
+      "rate": 1,
+      "socket": "motion_track_2_rear_wheel",
+      "travel": 0.7853981633974483
+    }
+  ],
   "sockets": [
     {
       "name": "turret_pivot",
@@ -52,140 +279,137 @@
     },
     {
       "name": "motion_road_wheel_1_0",
-      "x": -0.43,
-      "y": -0.3,
-      "z": -0.2624
+      "x": -0.435,
+      "y": -0.338667,
+      "z": -0.244444
     },
     {
       "name": "motion_road_wheel_1_1",
-      "x": -0.43,
-      "y": -0.3,
-      "z": -0.0874666667
+      "x": -0.435,
+      "y": -0.338667,
+      "z": -0.122222
     },
     {
       "name": "motion_road_wheel_1_2",
-      "x": -0.43,
-      "y": -0.3,
-      "z": 0.0874666667
+      "x": -0.435,
+      "y": -0.338667,
+      "z": 0
     },
     {
       "name": "motion_road_wheel_1_3",
-      "x": -0.43,
-      "y": -0.3,
-      "z": 0.2624
+      "x": -0.435,
+      "y": -0.338667,
+      "z": 0.122222
+    },
+    {
+      "name": "motion_road_wheel_1_4",
+      "x": -0.435,
+      "y": -0.338667,
+      "z": 0.244444
     },
     {
       "name": "motion_road_wheel_2_0",
-      "x": 0.43,
-      "y": -0.3,
-      "z": -0.2624
+      "x": 0.435,
+      "y": -0.338667,
+      "z": -0.244444
     },
     {
       "name": "motion_road_wheel_2_1",
-      "x": 0.43,
-      "y": -0.3,
-      "z": -0.0874666667
+      "x": 0.435,
+      "y": -0.338667,
+      "z": -0.122222
     },
     {
       "name": "motion_road_wheel_2_2",
-      "x": 0.43,
-      "y": -0.3,
-      "z": 0.0874666667
+      "x": 0.435,
+      "y": -0.338667,
+      "z": 0
     },
     {
       "name": "motion_road_wheel_2_3",
-      "x": 0.43,
-      "y": -0.3,
-      "z": 0.2624
+      "x": 0.435,
+      "y": -0.338667,
+      "z": 0.122222
+    },
+    {
+      "name": "motion_road_wheel_2_4",
+      "x": 0.435,
+      "y": -0.338667,
+      "z": 0.244444
+    },
+    {
+      "name": "motion_track_1_top",
+      "x": -0.425,
+      "y": -0.14579328371301528,
+      "z": -0.00555555555555556
+    },
+    {
+      "name": "motion_track_1_front_wheel",
+      "x": -0.425,
+      "y": -0.2731172381865315,
+      "z": 0.3361111111111111
+    },
+    {
+      "name": "motion_track_1_front_slope",
+      "x": -0.425,
+      "y": -0.422074434901121,
+      "z": 0.3490719721597909
+    },
+    {
+      "name": "motion_track_1_ground",
+      "x": -0.425,
+      "y": -0.48100000000000004,
+      "z": -0.00555555555555556
+    },
+    {
+      "name": "motion_track_1_rear_slope",
+      "x": -0.425,
+      "y": -0.422074434901121,
+      "z": -0.36018308327090204
+    },
+    {
+      "name": "motion_track_1_rear_wheel",
+      "x": -0.425,
+      "y": -0.2731172381865315,
+      "z": -0.3472222222222222
+    },
+    {
+      "name": "motion_track_2_top",
+      "x": 0.425,
+      "y": -0.14579328371301528,
+      "z": -0.00555555555555556
+    },
+    {
+      "name": "motion_track_2_front_wheel",
+      "x": 0.425,
+      "y": -0.2731172381865315,
+      "z": 0.3361111111111111
+    },
+    {
+      "name": "motion_track_2_front_slope",
+      "x": 0.425,
+      "y": -0.422074434901121,
+      "z": 0.3490719721597909
+    },
+    {
+      "name": "motion_track_2_ground",
+      "x": 0.425,
+      "y": -0.48100000000000004,
+      "z": -0.00555555555555556
+    },
+    {
+      "name": "motion_track_2_rear_slope",
+      "x": 0.425,
+      "y": -0.422074434901121,
+      "z": -0.36018308327090204
+    },
+    {
+      "name": "motion_track_2_rear_wheel",
+      "x": 0.425,
+      "y": -0.2731172381865315,
+      "z": -0.3472222222222222
     }
   ],
-  "mechanicalParts": [
-    {
-      "firstIndex": 0,
-      "indexCount": 14760,
-      "motion": "static",
-      "name": "body",
-      "parent": -1
-    },
-    {
-      "firstIndex": 14760,
-      "indexCount": 228,
-      "motion": "wheel",
-      "name": "road_wheel_1_0",
-      "parent": -1,
-      "rate": 1.5,
-      "socket": "motion_road_wheel_1_0",
-      "travel": 0
-    },
-    {
-      "firstIndex": 14988,
-      "indexCount": 228,
-      "motion": "wheel",
-      "name": "road_wheel_1_1",
-      "parent": -1,
-      "rate": 1.5,
-      "socket": "motion_road_wheel_1_1",
-      "travel": 0
-    },
-    {
-      "firstIndex": 15216,
-      "indexCount": 228,
-      "motion": "wheel",
-      "name": "road_wheel_1_2",
-      "parent": -1,
-      "rate": 1.5,
-      "socket": "motion_road_wheel_1_2",
-      "travel": 0
-    },
-    {
-      "firstIndex": 15444,
-      "indexCount": 228,
-      "motion": "wheel",
-      "name": "road_wheel_1_3",
-      "parent": -1,
-      "rate": 1.5,
-      "socket": "motion_road_wheel_1_3",
-      "travel": 0
-    },
-    {
-      "firstIndex": 15672,
-      "indexCount": 228,
-      "motion": "wheel",
-      "name": "road_wheel_2_0",
-      "parent": -1,
-      "rate": 1.5,
-      "socket": "motion_road_wheel_2_0",
-      "travel": 0
-    },
-    {
-      "firstIndex": 15900,
-      "indexCount": 228,
-      "motion": "wheel",
-      "name": "road_wheel_2_1",
-      "parent": -1,
-      "rate": 1.5,
-      "socket": "motion_road_wheel_2_1",
-      "travel": 0
-    },
-    {
-      "firstIndex": 16128,
-      "indexCount": 228,
-      "motion": "wheel",
-      "name": "road_wheel_2_2",
-      "parent": -1,
-      "rate": 1.5,
-      "socket": "motion_road_wheel_2_2",
-      "travel": 0
-    },
-    {
-      "firstIndex": 16356,
-      "indexCount": 228,
-      "motion": "wheel",
-      "name": "road_wheel_2_3",
-      "parent": -1,
-      "rate": 1.5,
-      "socket": "motion_road_wheel_2_3",
-      "travel": 0
-    }
-  ]
+  "source": "../sources/main_battle_tank/blender/unit.directorate.main_battle_tank.glb",
+  "type": "mesh"
 }

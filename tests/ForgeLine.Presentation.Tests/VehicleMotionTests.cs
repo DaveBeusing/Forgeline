@@ -1,0 +1,219 @@
+using System.Numerics;
+using ForgeLine.Assets;
+using ForgeLine.Core;
+using ForgeLine.Game;
+using ForgeLine.Presentation.Vehicles;
+using ForgeLine.World;
+using Xunit;
+
+namespace ForgeLine.Presentation.Tests;
+
+public sealed class VehicleMotionTests
+{
+    private const double Tick = .05;
+
+    public static TheoryData<UnitId> Vehicles => [UnitIds.MainBattleTank, UnitIds.MobileArtillery, UnitIds.ScoutVehicle, UnitIds.CargoTruck, UnitIds.SupplyTruck];
+
+    [Theory, MemberData(nameof(Vehicles))]
+    public void BrakingDropsTheBowAndTheHullRocksBackToRest(UnitId unit)
+    {
+        VehicleTraits traits = Traits(unit);
+        VehicleBody body = Drive(traits, null, 60, Tick, _ => 8, _ => 0);
+        Assert.InRange(MathF.Abs(body.Pitch), 0, .002f);
+        float lowest = 0, highest = 0;
+        for (int i = 0; i < 200; i++)
+        {
+            body = VehicleBody.Advance(body, traits, Step(Math.Max(0, 8 - (i + 1) * .4) * Tick));
+            lowest = MathF.Max(lowest, body.Pitch); highest = MathF.Min(highest, body.Pitch);
+        }
+        Assert.InRange(lowest, .035f, .14f);
+        Assert.InRange(highest, -.08f, -.005f);
+        Assert.Equal(0, body.Pitch);
+        Assert.Equal(default, body.Swing);
+        // At rest the same object stays, so that nothing is sent again.
+        body = body with { Alert = 0, Hatch = 1 };
+        Assert.Same(body, VehicleBody.Advance(body, traits, Step(0)));
+    }
+
+    [Theory, MemberData(nameof(Vehicles))]
+    public void SpringsStayStableFromHalfToFourfoldSpeed(UnitId unit)
+    {
+        VehicleTraits traits = Traits(unit);
+        foreach (double step in new[] { Tick * .5, Tick, Tick * 2, Tick * 4, 1 })
+        {
+            VehicleBody? body = null; float most = 0;
+            for (int i = 0; i < 4_000; i++)
+            {
+                // Full acceleration, full braking and the sharpest turns, with a shot at every chance.
+                double speed = i % 40 < 20 ? 14 : -6;
+                body = VehicleBody.Advance(body, traits, new(default, speed * step, (i % 14 < 7 ? 2.5 : -2.5) * step, step, traits.Lift, i % 9 == 0, i * .7f));
+                Assert.True(float.IsFinite(body.Pitch) && float.IsFinite(body.Roll) && float.IsFinite(body.Rise));
+                most = MathF.Max(most, MathF.Max(MathF.Abs(body.Pitch), MathF.Abs(body.Roll)));
+                Assert.InRange(body.Antenna.Length(), 0, .501f);
+            }
+            Assert.InRange(most, .02f, .45f);
+        }
+    }
+
+    [Fact]
+    public void TheSameWayLooksTheSameInLongerSteps()
+    {
+        VehicleTraits traits = Traits(UnitIds.MainBattleTank);
+        VehicleBody fine = Drive(traits, null, 81, Tick, i => Math.Min(8, i * .25), _ => 0), coarse = Drive(traits, null, 21, Tick * 4, i => Math.Min(8, i), _ => 0);
+        Assert.InRange(MathF.Abs(fine.Pitch - coarse.Pitch), 0, .01f);
+    }
+
+    [Theory]
+    [InlineData(0f, -1, 0)]
+    [InlineData(MathF.PI / 2, 0, 1)]
+    [InlineData(-MathF.PI / 2, 0, -1)]
+    [InlineData(MathF.PI, 1, 0)]
+    public void AShotRocksTheHullAgainstItsDirection(float aim, int pitch, int roll)
+    {
+        VehicleTraits traits = Traits(UnitIds.MobileArtillery);
+        VehicleBody body = Drive(traits, null, 5, Tick, _ => 0, _ => 0);
+        body = VehicleBody.Advance(body, traits, Step(0) with { Shot = true, AimYaw = aim });
+        Vector2 peak = default;
+        for (int i = 0; i < 6; i++)
+        {
+            Vector2 now = new(body.Pitch, body.Roll);
+            if (now.Length() > peak.Length()) peak = now;
+            body = VehicleBody.Advance(body, traits, Step(0));
+        }
+        Assert.InRange(peak.Length(), traits.Recoil * .6f, traits.Recoil * 1.4f);
+        Assert.InRange(Vector2.Dot(Vector2.Normalize(peak), new(pitch, roll)), .99f, 1.001f);
+        Assert.True(traits.Recoil > Traits(UnitIds.MainBattleTank).Recoil);
+    }
+
+    [Fact]
+    public void TheHullLeansOutOfATurnAndBackwardsTheOtherWay()
+    {
+        VehicleTraits traits = Traits(UnitIds.CargoTruck);
+        // To the left the left side comes up.
+        Assert.InRange(Drive(traits, null, 80, Tick, _ => 9, _ => .8).Roll, .02f, .1f);
+        Assert.InRange(Drive(traits, null, 80, Tick, _ => -9, _ => .8).Roll, -.1f, -.02f);
+    }
+
+    [Fact]
+    public void TheGroundTiltsTheVehicleAndTheGunKeepsItsAim()
+    {
+        // Rises 1 m on 5 m ahead and 1 m on 10 m to the left.
+        var ground = new VehicleGround(new Plane(.1f, .2f), null, null);
+        foreach (float yaw in new[] { 0f, .7f, 2.4f, -1.9f })
+        {
+            GroundBoard board = ground.Below(new(40, 40 * .1f + 60 * .2f, 60), yaw, new(1.7f, 2.7f), .1f);
+            Vector3 normal = Vector3.Transform(Vector3.UnitY, VehiclePose.Tilt(board.Pitch, board.Roll, 0, 0) * Matrix4x4.CreateRotationY(yaw));
+            Assert.InRange(Vector3.Dot(normal, Vector3.Normalize(new(-.1f, 1, -.2f))), .9995f, 1.0001f);
+            for (int i = 0; i < 5; i++) Assert.InRange(MathF.Abs(board.Left[i]), 0, .08f);
+
+            var pose = new VehiclePose(VehicleBody.AtRest(board, 1.5f));
+            foreach (float aim in new[] { 0f, 1.1f, 3f, -1.6f })
+            {
+                Vector3 barrel = Vector3.Transform(Vector3.UnitZ, Matrix4x4.CreateRotationX(-pose.GunCorrection(aim)) * Matrix4x4.CreateRotationY(aim) *
+                    VehiclePose.Tilt(board.Pitch, board.Roll, 0, 0));
+                Assert.InRange(MathF.Abs(barrel.Y), 0, .012f);
+            }
+        }
+    }
+
+    [Fact]
+    public void ABridgeStaysLevelAndCratersLiftTheWheels()
+    {
+        var marks = new GroundMarkField();
+        var ground = new VehicleGround(new Plane(0, 0), marks, null);
+        Assert.Equal(default, ground.Below(new(10, 4, 10), 0, new(1.7f, 2.7f), .1f));
+        GroundBoard before = ground.Below(new(10, 0, 10), 0, new(1.7f, 2.7f), .1f);
+        // The wall of the crater is below the front wheels.
+        marks.Add(new(GroundMarkKind.Crater, new(10, 0, 16), Vector3.UnitY, 5, 1));
+        GroundBoard climbs = ground.Below(new(10, 0, 10), 0, new(1.7f, 2.7f), .1f);
+        Assert.InRange(climbs.Pitch - before.Pitch, -.1f, -.02f);
+        marks.Add(new(GroundMarkKind.Scorch, new(60, 0, 60), Vector3.UnitY, 5, 1));
+        Assert.Equal(ground.Below(new(60, 0, 60), 0, new(1.7f, 2.7f), .1f), new VehicleGround(new Plane(0, 0), null, null).Below(new(60, 0, 60), 0, new(1.7f, 2.7f), .1f));
+    }
+
+    [Fact]
+    public void WheelsStayOnTheGroundWhileTheHullSwingsAndTracksRunApartInATurn()
+    {
+        VehicleTraits traits = Traits(UnitIds.MainBattleTank);
+        VehicleBody body = VehicleBody.AtRest(default, traits.Lift) with { Pitch = .06f, Roll = -.04f, Turned = .5 };
+        var scale = new Vector3(4, 3, 7.2f);
+        var instance = new RenderInstance(new EntityId(1, 1), new(new(0, 1.5f, 0), Quaternion.Identity, scale), new(1), RenderMaterialHandle.Default, RenderVisibilityMask.World,
+            UnitFeature: new(UnitIds.MainBattleTank, UnitPresentationDamageState.Intact), MechanicalPose: new MechanicalPose(true, 2, 0, 0, -1, 0, 0) { Vehicle = new(body) });
+        MechanicalPartBinding[] parts =
+        [
+            Part("body", MechanicalMotionKind.Static, default, -1, 1, 0),
+            Part("left", MechanicalMotionKind.Wheel, new(.43f, -.3f, .2f), 0, 1.5f, 0),
+            Part("right", MechanicalMotionKind.Wheel, new(-.43f, -.3f, .2f), 0, 1.5f, 0),
+            Part("run", MechanicalMotionKind.TrackRun, new(.43f, -.5f, 0), 0, 0, .3f)
+        ];
+        var transforms = new Matrix4x4[4];
+        Matrix4x4 world = instance.MechanicalPose.Vehicle.Hull(scale) * instance.Transform.ToMatrix();
+        MechanicalTransforms.Compose(parts, instance, world, transforms);
+        foreach (int wheel in new[] { 1, 2 })
+        {
+            Vector3 hub = Vector3.Transform(parts[wheel].Pivot, transforms[wheel]);
+            Assert.InRange(Vector3.Distance(hub, new Vector3(0, 1.5f, 0) + parts[wheel].Pivot * scale), 0, 1e-3f);
+        }
+        // The left side went back while the tank turned to the left.
+        float left = Angle(transforms[1]), right = Angle(transforms[2]);
+        Assert.InRange(MathF.Abs(MathF.IEEERemainder(right - left - 2 * .5f * 1.72f * 1.5f, MathF.Tau)), 0, .01f);
+        double links = (2 - .5 * 1.72) / VehiclePose.LinkMeters;
+        Vector3 link = Vector3.Transform(parts[3].Pivot, transforms[3]);
+        Assert.InRange(MathF.Abs(link.Z - (float)((links - Math.Floor(links)) * .3)), 0, 1e-3f);
+        Assert.InRange(MathF.Abs(Vector3.Transform(new Vector3(0, -.5f, 0), transforms[0]).Y), 0, 1e-3f);
+        Assert.True(Vector3.Transform(new Vector3(0, -.5f, .5f), transforms[0]).Y < -.15f);
+
+        static float Angle(Matrix4x4 matrix) { Vector3 spoke = Vector3.TransformNormal(new(0, 1 / 3f, 0), matrix); return MathF.Atan2(spoke.Z, spoke.Y); }
+    }
+
+    private static MechanicalPartBinding Part(string name, MechanicalMotionKind kind, Vector3 pivot, int parent, float rate, float travel) =>
+        new(new(name, 0, 3, parent, kind, name, rate, travel), pivot);
+
+    [Fact]
+    public void SpadeGoesDownBeforeTheShotAndTheHatchOpensWhenItIsQuiet()
+    {
+        VehicleTraits traits = Traits(UnitIds.MobileArtillery);
+        VehicleBody body = VehicleBody.Advance(null, traits, Step(0) with { Alert = true });
+        Assert.Equal((0f, 0f), (body.Spade, body.Hatch));
+        for (int i = 0; i < 30; i++) body = VehicleBody.Advance(body, traits, Step(0) with { Deployed = true, Alert = true });
+        Assert.Equal((1f, 0f), (body.Spade, body.Hatch));
+        body = VehicleBody.Advance(body, traits, Step(.2) with { Deployed = true });
+        Assert.InRange(body.Spade, 0, .99f);
+        body = Drive(traits, body, 400, Tick, _ => 0, _ => 0);
+        Assert.Equal((0f, 1f), (body.Spade, body.Hatch));
+    }
+
+    private static VehicleTraits Traits(UnitId unit) { Assert.True(VehicleTraits.TryGet(unit, out VehicleTraits traits)); return traits; }
+    private static VehicleStep Step(double travel) => new(default, travel, 0, Tick, 1.4f, false, 0);
+
+    private static VehicleBody Drive(VehicleTraits traits, VehicleBody? body, int count, double step, Func<int, double> speed, Func<int, double> turn)
+    {
+        for (int i = 0; i < count; i++) body = VehicleBody.Advance(body, traits, new(default, speed(i) * step, turn(i) * step, step, traits.Lift, false, 0));
+        return body!;
+    }
+
+    [Fact]
+    public void TheReferenceSceneShowsAllSituationsAndIsAlwaysTheSame()
+    {
+        TerrainWorld terrain = CentralDivideTerrainFactory.Create(CentralDivideBattlefield.Create());
+        VisualReferenceScene scene = VisualReferenceScene.Create(VisualReferenceSceneKind.VehicleMotion, terrain);
+        Assert.Equal(scene.Fingerprint, VisualReferenceScene.Create(VisualReferenceSceneKind.VehicleMotion, terrain).Fingerprint);
+        VehicleBody[] bodies = [.. Enumerable.Range(0, 8).Select(i => scene.Snapshot.GetInstance(i).MechanicalPose.Vehicle.Now!)];
+        // Relative to the ground: the tank dives, the truck leans out of its turn, the gun rocks back.
+        Assert.InRange(bodies[0].Pitch - bodies[0].Ground.Pitch, .03f, .2f);
+        Assert.InRange(MathF.Abs(bodies[1].Roll - bodies[1].Ground.Roll), .03f, .2f);
+        Assert.InRange(bodies[2].Pitch - bodies[2].Ground.Pitch, -.2f, -.02f);
+        Assert.Equal(1, bodies[2].Spade);
+        Assert.InRange(MathF.Abs(bodies[4].Roll - bodies[4].Ground.Roll), .015f, .2f);
+        Assert.All(new[] { bodies[3], bodies[5] }, body => Assert.InRange(MathF.Abs(body.Ground.Pitch) + MathF.Abs(body.Ground.Roll), .03f, .6f));
+        Assert.Equal(1, bodies[6].Hatch);
+        Assert.NotEqual(0, bodies[7].Turned);
+    }
+
+    private sealed class Plane(float x, float z) : ITerrainQuery
+    {
+        public AxisAlignedBounds WorldBounds => new(new(-1e4f), new(1e4f));
+        public bool TrySampleHeight(float worldX, float worldZ, out float height) { height = worldX * x + worldZ * z; return true; }
+        public bool TrySampleNormal(float worldX, float worldZ, out Vector3 normal) { normal = Vector3.Normalize(new(-x, 1, -z)); return true; }
+    }
+}
