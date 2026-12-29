@@ -120,12 +120,11 @@ def sidesteps(pose, phase, gait, direction, lift):
         pose.feet[side] = ((sign * (.14 if direction[0] else .09) + direction[0] * z, y, sign * .07 * abs(direction[0]) + direction[1] * z), 0., sign * .14); pose.knees[side] = (sign * .15, .1, 1.)
 
 
-def turning(pose, phase, direction, place):
-    """Steps on the spot. A standing foot keeps its place on the ground while the squad turns around its centre."""
-    place = np.array((place[0], 0, place[1]))
+def turning(pose, phase, direction):
+    """Steps on the spot. A standing foot keeps its place on the ground while the soldier turns around himself."""
     for side, sign, offset in (('left', 1, 0.), ('right', -1, .5)):
         share, y, _ = stride(phase + offset, .6, 1., .07); angle = direction * share * TURN * .3
-        x, _, z = turn(Y, angle) @ (np.array((sign * .11, 0, sign * .04)) + place) - place
+        x, _, z = turn(Y, angle) @ np.array((sign * .11, 0, sign * .04))
         pose.feet[side] = ((x, y, z), 0., sign * .14 + angle); pose.knees[side] = (sign * .15 + math.sin(angle), .1, 1.)
 
 
@@ -220,7 +219,7 @@ def figure_pose(action, member, weapon, time):
         sidesteps(pose, phase, action, (0, -1) if back else (1 if action == 'step_left' else -1, 0), .08); lower(pose, (0, -.055 + .02 * (1 - bob), 0)); pose.chest = rotation(.02 if back else .08, -.30)
     elif action in ('turn_left', 'turn_right'):
         phase = time + offset; bob = abs(math.cos(math.tau * phase)); direction = 1 if action == 'turn_left' else -1
-        turning(pose, phase, direction, PLACES[member]); lower(pose, (0, -.045 + .02 * (1 - bob), 0)); pose.chest = rotation(.05, -.32 + .10 * direction); pose.head = rotation(.02, .30 * direction)
+        turning(pose, phase, direction); lower(pose, (0, -.045 + .02 * (1 - bob), 0)); pose.chest = rotation(.05, -.32 + .10 * direction); pose.head = rotation(.02, .30 * direction)
     elif action == 'crawl':
         # Flat on the ground, pushed by one leg after the other. The upper body swings towards the leg that is drawn up.
         phase = time + offset; sway = math.sin(math.tau * phase); wave = 0.

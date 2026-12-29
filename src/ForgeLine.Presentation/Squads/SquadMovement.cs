@@ -64,7 +64,9 @@ internal static class SquadMovement
             float look = before + soldier.Turn;
             Vector2 velocity = Turned(soldier.Velocity, look), way = targets[i] - places[i];
             float distance = way.Length(), speed = velocity.Length();
-            Vector2 wanted = moves ? squad.Way / step + way * 1.6f : distance > (speed > 0 ? Reached : Restless) ? way * MathF.Min(1 / step, 2.2f) : Vector2.Zero;
+            // Whoever stands, or has gone a little too far, stays there.
+            bool stays = distance <= Reached || distance <= Restless && (speed <= 0 || Vector2.Dot(way, velocity) < 0);
+            Vector2 wanted = moves ? squad.Way / step + way * 1.6f : !stays ? way * MathF.Min(1 / step, 2.2f) : Vector2.Zero;
             // While a squad advances under fire, one pair covers the other.
             if (moves && squad.Input.Posture == InfantryPosture.Suppressed && way.Length() < FarthestBehind &&
                 ((int)(squad.Seconds / StageSeconds) + i & 1) == 0) wanted = Vector2.Zero;
@@ -73,10 +75,10 @@ internal static class SquadMovement
             Vector2 change = wanted - velocity;
             if (change.Length() > Acceleration * step) change *= Acceleration * step / change.Length();
             velocity += change;
-            if (!moves && distance <= Reached && velocity.Length() < .5f) velocity = Vector2.Zero;
-            Vector2 next = surroundings.KeepOutside(places[i] + velocity * step);
-            Vector2 apart = next - center;
+            if (!moves && stays && velocity.Length() < .5f) velocity = Vector2.Zero;
+            Vector2 next = places[i] + velocity * step, apart = next - center;
             if (apart.Length() > SquadSoldiers.MostDistance) next = center + apart * (SquadSoldiers.MostDistance / apart.Length());
+            next = surroundings.KeepOutside(next);
             velocity = (next - places[i]) / step;
             speed = velocity.Length();
             // Soldiers look where they go, unless there is somebody to look at.

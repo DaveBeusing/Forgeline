@@ -65,8 +65,8 @@ class InfantryTests(unittest.TestCase):
         if gait in poses.STRIDES:
             ahead, along = direction; places += np.outer(times * poses.STRIDES[gait], (ahead, 0, along))
         else:
-            x, z = poses.PLACES[member]; direction = 1 if gait == 'turn_left' else -1
-            places = np.array([shapes.turn(poses.Y, direction * time * poses.TURN) @ (place + (x, 0, z)) for time, place in zip(times, places)])
+            direction = 1 if gait == 'turn_left' else -1
+            places = np.array([shapes.turn(poses.Y, direction * time * poses.TURN) @ place for time, place in zip(times, places)])
         if gait != 'crawl': self.assertGreater(standing.sum(), 4, gait)
         first = None
         for index, stands in enumerate(standing):

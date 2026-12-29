@@ -14,7 +14,7 @@ internal readonly record struct Soldier(bool IsPresent, Vector2 Place, float Tur
 /// The soldiers of one squad after a completed tick. This is only a picture that follows from the squad, its surroundings
 /// and its identity. The simulation knows a squad as a single unit and none of this is saved.
 /// </summary>
-internal sealed class SquadSoldiers(Soldier[] soldiers)
+internal sealed class SquadSoldiers(Soldier[] soldiers) : IEquatable<SquadSoldiers>
 {
     internal const int Count = 4;
     /// <summary>No soldier goes farther from the middle of his squad.</summary>
@@ -24,6 +24,10 @@ internal sealed class SquadSoldiers(Soldier[] soldiers)
 
     internal ReadOnlySpan<Soldier> All => soldiers;
     internal Soldier this[int index] => soldiers[index];
+
+    public bool Equals(SquadSoldiers? other) => ReferenceEquals(this, other) || other is not null && All.SequenceEqual(other.All);
+    public override bool Equals(object? obj) => Equals(obj as SquadSoldiers);
+    public override int GetHashCode() => HashCode.Combine(soldiers[0].Place, soldiers[1].Place, soldiers[2].Place, soldiers[3].Place);
 
     /// <summary>Soldiers who can still be seen standing. One is left as long as the squad lives.</summary>
     internal static int Strength(double health, double maximum) =>
