@@ -56,6 +56,10 @@ docs/qualification/logistics-trucks/*.json -text -whitespace
 docs/qualification/logistics-trucks/*.json.gz binary
 docs/qualification/logistics-trucks/*.png binary
 
+# Saved infantry sources.
+assets/source/units/directorate/authoring/infantry/*.blend binary
+assets/source/units/directorate/authoring/infantry/*.glb binary
+
 # Saved tank sources and immutable native finish evidence.
 assets/source/units/directorate/authoring/main_battle_tank.blend binary
 assets/source/units/directorate/sources/main_battle_tank/blender/*.glb binary

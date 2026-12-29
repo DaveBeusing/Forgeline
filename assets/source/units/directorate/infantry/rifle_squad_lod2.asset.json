@@ -1,8 +1,17 @@
 {
   "id": "unit.directorate.rifle_squad.lod2",
   "type": "mesh",
-  "source": "../sources/infantry/rifle_squad_lod2.gltf",
+  "source": "../authoring/infantry/rifle_squad_lod2.glb",
   "materialReferences": [
     "material.directorate.unit.rifle_squad"
+  ],
+  "skinReference": "skin.directorate.rifle_squad.lod2",
+  "sockets": [
+    {
+      "name": "weapon_muzzle",
+      "x": 0.083385,
+      "y": 0.065231,
+      "z": 0.5387
+    }
   ]
 }

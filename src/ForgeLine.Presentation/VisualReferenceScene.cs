@@ -27,6 +27,10 @@ public sealed record ReferenceMap(TerrainWorld Terrain, TerrainPresentationProfi
 public sealed record VisualReferenceScene(VisualReferenceSceneKind Kind, Vector3 Target,
     PresentationSnapshot Snapshot, EntityId HiddenEnemy, string Fingerprint)
 {
+    /// <summary>The player who looks at a reference scene, and the opponent.</summary>
+    public static PlayerId OwnSide { get; } = new(1);
+    public static PlayerId OtherSide { get; } = new(2);
+
     // Optional immutable history for reference fixtures that exercise correspondence.
     // Existing scenes keep their single-snapshot behavior and identity.
     public PresentationSnapshot? PreviousSnapshot { get; init; }

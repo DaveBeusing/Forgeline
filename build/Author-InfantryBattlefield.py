@@ -1,4 +1,4 @@
-"""Deterministic editable infantry and battlefield component exporter.
+"""Deterministic editable wreck and battlefield component exporter. Infantry comes from tools/blender/infantry_models.py.
 
 Repository geometry recipes own all parts, LOD membership and rigid pivots.
 Requires NumPy. Runtime payloads remain exclusively owned by the asset compiler.
@@ -65,7 +65,6 @@ def write_metadata(path, definition, output):
 
 def author(output, update):
     unit_source = SOURCE/'units/directorate'
-    kit = json.loads((unit_source/'authoring/infantry.kit.json').read_text())
     battlefield = json.loads((SOURCE/'world/authoring/battlefield.kit.json').read_text())
     report = {}
     unit_output = output/'units' if output else unit_source/'sources/infantry'
@@ -76,25 +75,6 @@ def author(output, update):
         definition = json.loads(definition_path.read_text(encoding='utf-8-sig'))
         if '/combat_support/' in definition.get('source', '').replace('\\', '/'):
             dedicated_units.add(definition['id'])
-    rifle_primary = json.loads((unit_source/'infantry/rifle_squad.asset.json').read_text(encoding='utf-8-sig'))
-    for family, recipe in kit['families'].items():
-        for lod in range(3):
-            path = unit_output/f'{family}_lod{lod}.gltf'
-            entry = export(recipe['modules'],lod,path,kit['axes']); report[f'{family}.lod{lod}'] = entry
-            if update:
-                metadata = unit_source/'infantry'/(family+(f'_lod{lod}' if lod else '')+'.asset.json')
-                definition = json.loads(metadata.read_text(encoding='utf-8-sig')) if metadata.exists() else dict(id='unit.directorate.'+family+(f'.lod{lod}' if lod else ''),type='mesh')
-                if lod == 0 and definition.get('skinReference'):
-                    continue  # Editable skeletal master owns the production bind mesh.
-                definition['materialReferences']=['material.directorate.unit.rifle_squad']
-                if lod == 0:
-                    definition.update(lods=[dict(level=i,assetId='unit.directorate.'+family+f'.lod{i}',maxDistance=80 if i==1 else 220) for i in (1,2)],collisionRequired=True,collisionReference=rifle_primary['collisionReference'],sockets=recipe['sockets'],mechanicalParts=entry['groups'])
-                else:
-                    definition.pop('mechanicalParts',None)
-                write_metadata(metadata,definition,path)
-        for module in recipe['modules']:
-            path = unit_output/'kit'/family/(module['name']+'.gltf')
-            report[family+'.kit.'+module['name']] = export([module],0,path,kit['axes'])
     for recipe in battlefield['families']:
         name = recipe['name']; world = recipe['id'].startswith('mesh.world.')
         for lod in range(2 if world else 1):
@@ -110,9 +90,6 @@ def author(output, update):
                 if world and not lod and 'collisionReference' in recipe:
                     definition.update(collisionRequired=True,collisionReference=recipe['collisionReference'])
                 write_metadata(metadata,definition,path)
-    for family in kit['families']:
-        counts=[report[family+f'.lod{i}']['triangles'] for i in range(3)]
-        if not counts[0]>counts[1]>counts[2]:raise ValueError('Infantry LODs must strictly decrease: '+str(counts))
     report_path=(output if output else unit_output)/'exports.json'; report_path.parent.mkdir(parents=True,exist_ok=True)
     report_path.write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8', newline='\n')
     print(json.dumps({key:value['triangles'] for key,value in report.items()},indent=2))

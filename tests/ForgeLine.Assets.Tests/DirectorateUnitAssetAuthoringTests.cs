@@ -1,3 +1,4 @@
+using System.Numerics;
 using System.Text.Json;
 using ForgeLine.AssetCompiler;
 using ForgeLine.Assets;
@@ -117,12 +118,24 @@ public sealed class DirectorateUnitAssetAuthoringTests
                 Assert.Equal("skin.directorate." + family, primary.SkinReference);
                 var skinRecord = catalog.Get(AssetId.Parse(primary.SkinReference!));
                 var skin = RuntimeSkinData.FromPayload(catalog.Read(AssetId.Parse(skinRecord.Id)).Payload);
-                Assert.Equal(44, skin.Joints.Count); Assert.Equal(13, skinRecord.AnimationReferences.Count);
-                foreach (string clipId in skinRecord.AnimationReferences)
-                    Assert.Equal(44, skin.Bind(RuntimeAnimationData.FromPayload(catalog.Read(AssetId.Parse(clipId)).Payload)).Length);
+                Assert.Equal(68, skin.Joints.Count); Assert.Equal(13, skinRecord.AnimationReferences.Count);
+                // Every detail level moves with the same clips.
+                foreach (string suffix in InfantryLodSuffixes)
+                {
+                    var levelRecord = catalog.Get(AssetId.Parse(catalog.Get(AssetId.Parse(id + suffix)).SkinReference!));
+                    Assert.Equal(skinRecord.AnimationReferences, levelRecord.AnimationReferences);
+                    var level = RuntimeSkinData.FromPayload(catalog.Read(AssetId.Parse(levelRecord.Id)).Payload);
+                    foreach (string clipId in levelRecord.AnimationReferences)
+                        Assert.Equal(68, level.Bind(RuntimeAnimationData.FromPayload(catalog.Read(AssetId.Parse(clipId)).Payload)).Length);
+                }
+                // The muzzle sits at the tip of the first weapon.
+                var weapon = skin.Joints.ToList().FindIndex(j => j.Name == "member_0_weapon");
+                var muzzle = Assert.Single(skin.Sockets, s => s.Name == "weapon_muzzle");
+                Assert.Equal(weapon, muzzle.Joint);
+                Assert.Contains(skin.Mesh.Vertices, v => Vector3.Distance(new(v.X, v.Y, v.Z), muzzle.BindPosition) < .012f);
                 int leftArm = skin.Joints.ToList().FindIndex(j => j.Name == "member_0_forearm_left");
                 Assert.Contains(skin.Influences, v => v.A == leftArm && v.Weights.X > 0 || v.B == leftArm && v.Weights.Y > 0);
-                Assert.Contains(primary.Sockets, socket => socket.Name == "weapon_muzzle" && socket.X == .05f && socket.Y == .05f && socket.Z == .42f);
+                Assert.Contains(primary.Sockets, socket => socket.Name == "weapon_muzzle" && Vector3.Distance(new(socket.X, socket.Y, socket.Z), muzzle.BindPosition) < .00001f);
                 RuntimeMeshData[] lods = InfantryLodSuffixes.Select(suffix => RuntimeMeshData.FromPayload(catalog.Read(AssetId.Parse(id + suffix)).Payload)).ToArray();
                 Assert.True(lods[0].Indices.Count > lods[1].Indices.Count && lods[1].Indices.Count > lods[2].Indices.Count);
                 MechanicalMeshValidation.Validate(primary.MechanicalParts, primary.Sockets, lods[0].Indices.Count);

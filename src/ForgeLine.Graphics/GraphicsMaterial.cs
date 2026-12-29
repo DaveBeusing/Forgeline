@@ -27,6 +27,8 @@ public sealed record GraphicsMaterialDescription(
     public float Roughness { get; init; } = 1;
     public float Metallic { get; init; }
     public float EmissiveStrength { get; init; }
+    /// <summary>The alpha of the base color tells the own color from the color of the team, and the surface is opaque.</summary>
+    public bool TeamColor { get; init; }
 
     internal void Validate()
     {
@@ -44,7 +46,7 @@ public sealed record GraphicsMaterialDescription(
 internal readonly record struct GraphicsMaterialEntry(
     uint BaseColor, uint Normal, uint Orm, uint Emissive,
     Vector2 UvScale, float Roughness, float Metallic,
-    float EmissiveStrength, Vector2 UvOffset, float Padding = 0)
+    float EmissiveStrength, Vector2 UvOffset, float TeamColor = 0)
 {
     internal const int SizeInBytes = 48;
 }

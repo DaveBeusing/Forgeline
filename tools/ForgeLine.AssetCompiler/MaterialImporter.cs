@@ -85,6 +85,9 @@ internal static class MaterialImporter
                 "Material uvScale must contain two finite positive values.");
         }
 
+        if (definition.TeamColor && (definition.Foliage || string.IsNullOrWhiteSpace(definition.BaseColorTexture)))
+            throw new InvalidDataException("Material teamColor needs a base color texture and excludes foliage, because both use its alpha.");
+
         foreach (var id in definition.ReferencedTextureIds)
         {
             _ = AssetId.Parse(id);

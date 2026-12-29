@@ -18,7 +18,7 @@ public sealed class InfantrySkinPipelineTests
         Assert.Equal(15, result.CompiledCount); Assert.Equal(15, fixture.Compile().SkippedCount);
         var catalog = RuntimeAssetCatalog.LoadCancellable(fixture.Runtime, CancellationToken.None, true);
         var skin = RuntimeSkinData.FromPayload(catalog.Read(AssetId.Parse("skin.test.infantry")).Payload);
-        Assert.Equal(44, skin.Joints.Count); Assert.Equal(skin.ToPayload(), RuntimeSkinData.FromPayload(skin.ToPayload()).ToPayload());
+        Assert.Equal(68, skin.Joints.Count); Assert.Equal(skin.ToPayload(), RuntimeSkinData.FromPayload(skin.ToPayload()).ToPayload());
         using var report = JsonDocument.Parse(File.ReadAllText(Path.Combine(fixture.Repo, "tools/fixtures/infantry-skin/samples.json")));
         var samples = report.RootElement.GetProperty("families").EnumerateArray().Single(f => f.GetProperty("family").GetString() == family).GetProperty("samples");
         var palette = new Matrix4x4[RuntimeSkinData.MaximumJoints]; var output = new RuntimeMeshVertex[skin.Mesh.Vertices.Count];
@@ -134,7 +134,7 @@ public sealed class InfantrySkinPipelineTests
         foreach(int length in new[]{0,1,20,payload.Length-1}) Assert.Throws<InvalidDataException>(()=>RuntimeSkinData.FromPayload(payload[..length]));
         Assert.Throws<InvalidDataException>(()=>RuntimeSkinData.FromPayload(new byte[RuntimeSkinData.MaximumPayloadBytes+1]));
         var json=JsonNode.Parse(payload)!;json["Version"]=99;Assert.Throws<InvalidDataException>(()=>RuntimeSkinData.FromPayload(JsonSerializer.SerializeToUtf8Bytes(json)));
-        json=JsonNode.Parse(payload)!;json["Joints"]=new JsonArray(Enumerable.Range(0,49).Select(_=>json["Joints"]![0]!.DeepClone()).ToArray());
+        json=JsonNode.Parse(payload)!;json["Joints"]=new JsonArray(Enumerable.Range(0,RuntimeSkinData.MaximumJoints+1).Select(_=>json["Joints"]![0]!.DeepClone()).ToArray());
         Assert.Throws<InvalidDataException>(()=>RuntimeSkinData.FromPayload(JsonSerializer.SerializeToUtf8Bytes(json)));
     }
 
@@ -154,7 +154,7 @@ public sealed class InfantrySkinPipelineTests
             File.WriteAllText(Path.Combine(Source,"surface.json"),"{}");
             WriteDefinition("surface",new{id="material.test.infantry",type="material",source="surface.json"});
             foreach(string action in Actions)WriteDefinition(action,new{id="animation.test."+action,type="animation",source="skin.gltf",skeletalAnimation=true,animationClip=action});
-            Skin=JsonSerializer.SerializeToNode(new{id="skin.test.infantry",type="skin",source="skin.gltf",materialReferences=Materials,animationReferences=Actions.Select(a=>"animation.test."+a),sockets=new[]{new AssetSocket("weapon_muzzle",.05f,.05f,.42f)},skinSockets=new[]{new SkinSocketSource("weapon_muzzle","member_0_forearm_right")}})!;
+            Skin=JsonSerializer.SerializeToNode(new{id="skin.test.infantry",type="skin",source="skin.gltf",materialReferences=Materials,animationReferences=Actions.Select(a=>"animation.test."+a),sockets=new[]{new AssetSocket("weapon_muzzle",.083385f,.065231f,.5387f)},skinSockets=new[]{new SkinSocketSource("weapon_muzzle","member_0_weapon")}})!;
             Write();
         }
         void WriteDefinition(string name,object value)=>File.WriteAllText(Path.Combine(Source,name+".asset.json"),JsonSerializer.Serialize(value));

@@ -30,7 +30,7 @@ internal sealed class SkinFrameCache(IGraphicsDevice graphics) : IDisposable
     /// <summary>Beyond the shared variants, only an action that is not drawn yet in this frame gets a new one.</summary>
     internal const int MaximumVariants = 24, SharedVariants = 12, MaximumFrameSlots = 4;
     private const int BlendSteps = 3;
-    internal const long MaximumSlotBytes = 16 * 1024 * 1024;
+    internal const long MaximumSlotBytes = 24 * 1024 * 1024;
     private readonly Dictionary<int, Slot> _frames = [];
     private Slot? _current;
     private int _lastIndex = -1;

@@ -48,9 +48,12 @@ def saved_master(source, root):
     relative = source.relative_to(root).as_posix()
     if relative.startswith('units/directorate/sources/main_battle_tank/blender/'):
         candidate = root / 'units/directorate/authoring/main_battle_tank.blend'
-    elif relative in ('units/directorate/authoring/infantry/rifle_squad.glb',
-                      'units/directorate/authoring/infantry/combat_engineer.glb'):
-        candidate = source.with_suffix('.blend')
+    elif relative.startswith('units/directorate/authoring/infantry/') and relative.endswith('.glb'):
+        # One master holds every detail level and the lost equipment of its squad.
+        family = next((name for name in ('rifle_squad', 'combat_engineer') if source.stem.startswith(name)), None)
+        if family is None:
+            return None
+        candidate = source.with_name(family + '.blend')
     else:
         return None
     return candidate if candidate.is_file() else None

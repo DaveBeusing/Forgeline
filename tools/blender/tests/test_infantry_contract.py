@@ -1,0 +1,60 @@
+"""Budgets, joints and poses of the soldiers. They are computed without Blender from the same functions that build the masters."""
+from pathlib import Path
+import sys
+import unittest
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import infantry_poses as poses
+import infantry_shapes as shapes
+
+FIGURES = [(family, member, role, weapon) for family, squad in shapes.SQUADS.items() for member, (role, weapon) in enumerate(squad)]
+# The weapon leaves the hands of the dead, and the left hand fetches a new magazine.
+FREE_HANDS = {('death', 'left'), ('death', 'right'), ('reload', 'left')}
+
+
+class InfantryTests(unittest.TestCase):
+    def test_every_soldier_keeps_its_triangle_budget_at_every_level(self):
+        for family, _, role, weapon in FIGURES:
+            for detail, (least, most) in enumerate(((3000, 4500), (900, 1300), (250, 400))):
+                parts = shapes.figure(role, weapon, detail, family == 'combat_engineer')
+                triangles = len(shapes.Mesh().join(*parts.values()).finish()[4])
+                with self.subTest(role=role, detail=detail):
+                    self.assertTrue(least <= triangles <= most, triangles)
+
+    def test_meshes_are_finite_and_follow_at_most_four_joints(self):
+        for family, _, role, weapon in FIGURES:
+            positions, normals, uv, weights, indices = shapes.Mesh().join(*shapes.figure(role, weapon, 0, family == 'combat_engineer').values()).finish()
+            self.assertTrue(np.isfinite(positions).all() and np.isfinite(uv).all())
+            np.testing.assert_allclose(np.linalg.norm(normals, axis=1), 1, atol=1e-5)
+            np.testing.assert_allclose(weights.sum(1), 1, atol=1e-5)
+            self.assertLessEqual((weights > 0).sum(1).max(), 4)
+            self.assertTrue((uv >= 0).all() and (uv <= 1).all())
+            self.assertLess(indices.max(), len(positions))
+
+    def test_hands_hold_the_weapon_and_feet_stay_on_the_ground(self):
+        for family, member, role, weapon in FIGURES:
+            positions, normals, _, weights, _ = shapes.Mesh().join(*shapes.figure(role, weapon, 2, family == 'combat_engineer').values()).finish()
+            for action in poses.ACTIONS:
+                for time in np.linspace(0, 1, 5):
+                    pose = poses.figure_pose(action, member, weapon, time)
+                    with self.subTest(role=role, action=action, time=time):
+                        for side in ('left', 'right'):
+                            if (action, side) in FREE_HANDS: continue
+                            forearm = pose['hand_' + side][1] - pose['forearm_' + side][1]
+                            palm = pose['hand_' + side][1] + forearm / np.linalg.norm(forearm) * poses.HAND_LENGTH
+                            turned, origin = pose['weapon']
+                            grip = origin + turned @ (np.array(shapes.GRIPS[weapon][0]) if side == 'left' else poses.RIGHT_GRIP)
+                            self.assertLess(np.linalg.norm(palm - grip), .05)
+                        if action != 'death':
+                            self.assertGreater(poses.apply(pose, positions, normals, weights)[0][:, 1].min(), -.1)
+
+    def test_repeating_actions_end_where_they_begin(self):
+        for member, weapon in enumerate(('carbine', 'machine_gun', 'rifle', 'rifle')):
+            for action in poses.LOOPS:
+                first, last = (poses.figure_pose(action, member, weapon, time) for time in (0, 1))
+                for bone in shapes.BONES: np.testing.assert_allclose(first[bone][1], last[bone][1], atol=1e-6, err_msg=action)
+
+
+if __name__ == '__main__': unittest.main()

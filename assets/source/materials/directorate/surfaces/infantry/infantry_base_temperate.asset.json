@@ -1,0 +1,12 @@
+{
+  "id": "texture.directorate.infantry.base_temperate",
+  "type": "texture",
+  "source": "infantry_base_temperate.png",
+  "textureUsage": "baseColor",
+  "textureColorSpace": "srgb",
+  "textureGenerateMipmaps": true,
+  "textureMaxDimension": 1024,
+  "textureFormat": "bc7Unorm",
+  "textureMaxMipLevels": 6,
+  "textureCompressionQuality": "balanced"
+}

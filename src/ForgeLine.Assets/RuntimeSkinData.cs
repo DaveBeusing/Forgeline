@@ -14,7 +14,7 @@ public sealed record SkinSocketSource(string Name, string Joint);
 /// <summary>Immutable bounded skin. Clip sampling reuses the shared animation channel evaluator.</summary>
 public sealed class RuntimeSkinData
 {
-    public const int CurrentVersion = 1, MaximumJoints = 48, MaximumClips = 16, MaximumVertices = 32768, MaximumIndices = 98304;
+    public const int CurrentVersion = 2, MaximumJoints = 72, MaximumClips = 16, MaximumVertices = 32768, MaximumIndices = 98304;
     public const float CullingRadius = 2;
     public const int MaximumPayloadBytes = 8 * 1024 * 1024;
     private static readonly JsonSerializerOptions Options = new() { IncludeFields = true, MaxDepth = 32 };
@@ -177,8 +177,11 @@ public sealed class RuntimeSkinData
             Vector3 p, n, t;
             if (influence.Weights.X == 1)
             {
-                // Most vertices of the figures belong to one joint only.
+                // Most vertices of the figures belong to one joint only. Joints have no scale, so the basis stays as it is.
                 p = Vector3.Transform(position, first); n = Vector3.TransformNormal(normal, first); t = Vector3.TransformNormal(tangent, first);
+                if (!Finite(p + n + t)) throw new InvalidDataException("Skin deformation produced an invalid vertex basis.");
+                destination[i] = new(p.X, p.Y, p.Z, n.X, n.Y, n.Z, v.U, v.V, t.X, t.Y, t.Z, v.TangentW);
+                continue;
             }
             else
             {
@@ -199,7 +202,7 @@ public sealed class RuntimeSkinData
             if (t.LengthSquared() < 1e-12f) t = Vector3.Cross(MathF.Abs(n.Y) < .9f ? Vector3.UnitY : Vector3.UnitX, n);
             t = Vector3.Normalize(t);
             if (!Finite(p) || !Finite(n) || !Finite(t)) throw new InvalidDataException("Skin deformation produced an invalid vertex basis.");
-            destination[i] = v with { X = p.X, Y = p.Y, Z = p.Z, NormalX = n.X, NormalY = n.Y, NormalZ = n.Z, TangentX = t.X, TangentY = t.Y, TangentZ = t.Z };
+            destination[i] = new(p.X, p.Y, p.Z, n.X, n.Y, n.Z, v.U, v.V, t.X, t.Y, t.Z, v.TangentW);
         }
     }
     public Vector3 SocketPosition(string name, ReadOnlySpan<Matrix4x4> palette)

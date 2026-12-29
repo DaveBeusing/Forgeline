@@ -4,5 +4,5 @@
   "materialReferences": [
     "material.directorate.unit.rifle_squad"
   ],
-  "source": "../sources/infantry/rifle_squad_critical.gltf"
+  "source": "../authoring/infantry/rifle_squad_critical.glb"
 }

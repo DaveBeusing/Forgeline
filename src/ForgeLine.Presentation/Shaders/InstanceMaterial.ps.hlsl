@@ -17,6 +17,9 @@ struct PixelInput
     nointerpolation float4 SceneDirectionalAmbient : TEXCOORD6;
     nointerpolation float4 SceneAmbientExposure : TEXCOORD7;
     nointerpolation float2 SceneGroundTone : TEXCOORD8;
+#if !defined(FOLIAGE) && !defined(DECAL)
+    nointerpolation float3 TeamColor : TEXCOORD9;
+#endif
 };
 
 float3 BuildFallbackTangent(float3 normal)
@@ -43,6 +46,15 @@ float4 PSMain(PixelInput input) : SV_Target0
         VARYING_TEXTURE(material.BaseColor).Sample(
             WorldMaterialSampler,
             uv);
+#if !defined(FOLIAGE) && !defined(DECAL)
+    // On uniforms the alpha is the share of the own color. The rest is cloth in the color of the team.
+    baseColor.rgb *= lerp(1, input.TeamColor, material.TeamColor * (1 - baseColor.a));
+    // From far away an armband is less than a pixel wide, so the whole figure leans towards the color of the team.
+    static const float TeamTintStart = 50, TeamTintEnd = 110, TeamTintShare = 0.12f;
+    baseColor.rgb = lerp(baseColor.rgb, input.TeamColor * 0.7f,
+        material.TeamColor * TeamTintShare * smoothstep(TeamTintStart, TeamTintEnd, length(input.WorldView)));
+    baseColor.a = max(baseColor.a, material.TeamColor);
+#endif
 #ifdef DECAL
     clip(baseColor.a * input.Color.a - 0.004f);
 #else

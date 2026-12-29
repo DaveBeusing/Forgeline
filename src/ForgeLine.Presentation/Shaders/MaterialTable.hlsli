@@ -10,7 +10,7 @@ struct Material
     float Metallic;
     float EmissiveStrength;
     float2 UvOffset;
-    float Padding;
+    float TeamColor;  // 1: the alpha of the base color is the share of the own color, the rest takes the color of the team
 };
 
 Texture2D Textures[] : register(t0, space1);

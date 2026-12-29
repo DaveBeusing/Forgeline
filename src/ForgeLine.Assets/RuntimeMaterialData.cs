@@ -17,6 +17,8 @@ public sealed record RuntimeMaterialData(
     public Vector2 UvOffset { get; init; }
     /// <summary>Leaf clusters: cut out by their alpha, visible from both sides and lit through by the sun.</summary>
     public bool Foliage { get; init; }
+    /// <summary>Opaque cloth that takes the color of the team where the alpha of the base color is low.</summary>
+    public bool TeamColor { get; init; }
 
     public static RuntimeMaterialData FromPayload(
         ReadOnlySpan<byte> payload)
@@ -94,10 +96,14 @@ public sealed record RuntimeMaterialData(
             uvScale)
         {
             UvOffset = ReadFiniteVector2(root, "uvOffset"),
-            Foliage = root.TryGetProperty("foliage", out JsonElement foliage) && (foliage.ValueKind is JsonValueKind.True or JsonValueKind.False
-                ? foliage.GetBoolean() : throw new InvalidDataException("Runtime material property 'foliage' must be true or false."))
+            Foliage = ReadFlag(root, "foliage"),
+            TeamColor = ReadFlag(root, "teamColor")
         };
     }
+
+    private static bool ReadFlag(JsonElement root, string name) =>
+        root.TryGetProperty(name, out JsonElement value) && (value.ValueKind is JsonValueKind.True or JsonValueKind.False
+            ? value.GetBoolean() : throw new InvalidDataException($"Runtime material property '{name}' must be true or false."));
 
     private static Vector2 ReadFiniteVector2(JsonElement root, string name)
     {
