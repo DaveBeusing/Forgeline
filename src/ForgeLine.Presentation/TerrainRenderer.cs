@@ -153,7 +153,7 @@ public sealed partial class TerrainRenderer : IDisposable
                 AssetPreparationScope.ThrowIfStopped();
                 TerrainLayerResource[] layers = LayersOf(tile.Splat.Palette);
                 _materials[index] = Describe(layers);
-                foreach (TerrainLayerResource layer in layers) colors[(int)layer.Slot] = layer.Material.MeanColor;
+                foreach (TerrainLayerResource layer in layers) colors[(int)layer.Slot] = layer.MeanColor;
             }
             _materialMilliseconds = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
@@ -469,7 +469,8 @@ public sealed partial class TerrainRenderer : IDisposable
                     slot,
                     material,
                     worldUvScale,
-                    material.BaseColorFactor * new Vector4(definition.Tint, 1));
+                    material.BaseColorFactor * new Vector4(definition.Tint, 1),
+                    material.MeanColor * definition.Tint);
         }
 
         return layers;
@@ -588,5 +589,6 @@ public sealed partial class TerrainRenderer : IDisposable
         TerrainMaterialSlot Slot,
         RuntimeMaterialResources Material,
         Vector2 WorldUvScale,
-        Vector4 Color);
+        Vector4 Color,
+        Vector3 MeanColor);
 }
