@@ -15,7 +15,7 @@ public sealed class InfantrySkinPipelineTests
     {
         using var fixture = new Workspace(family);
         var result = fixture.Compile(); Assert.True(result.Success, string.Join(";", result.Diagnostics.Select(d => d.Message)));
-        Assert.Equal(15, result.CompiledCount); Assert.Equal(15, fixture.Compile().SkippedCount);
+        Assert.Equal(26, result.CompiledCount); Assert.Equal(26, fixture.Compile().SkippedCount);
         var catalog = RuntimeAssetCatalog.LoadCancellable(fixture.Runtime, CancellationToken.None, true);
         var skin = RuntimeSkinData.FromPayload(catalog.Read(AssetId.Parse("skin.test.infantry")).Payload);
         Assert.Equal(68, skin.Joints.Count); Assert.Equal(skin.ToPayload(), RuntimeSkinData.FromPayload(skin.ToPayload()).ToPayload());
@@ -42,7 +42,7 @@ public sealed class InfantrySkinPipelineTests
         }
         Directory.Delete(fixture.Source, true);
         var qualification = RuntimeAssetQualification.Run(fixture.Runtime, true);
-        Assert.True(qualification.Success); Assert.Equal(1, qualification.SkinCount); Assert.Equal(13, qualification.AnimationCount);
+        Assert.True(qualification.Success); Assert.Equal(1, qualification.SkinCount); Assert.Equal(24, qualification.AnimationCount);
     }
 
     // The runtime sometimes counts bytes on the measuring thread that the measured code did not allocate, for example
@@ -141,7 +141,8 @@ public sealed class InfantrySkinPipelineTests
     private sealed class Workspace : IDisposable
     {
         internal static readonly string[] Materials=["material.test.infantry"];
-        internal static readonly string[] Actions=["idle","walk","run","aim","fire","reload","hit","suppression","death","cover","pinned","crouch_fire","crouch_walk"];
+        internal static readonly string[] Actions=["idle","walk","run","aim","fire","reload","hit","suppression","death","cover","pinned","crouch_fire","crouch_walk",
+            "sprint","crouch_run","crawl","step_left","step_right","step_back","turn_left","turn_right","idle_check","idle_radio","idle_kneel"];
         readonly string _root=Path.Combine(Path.GetTempPath(),"infantry-skin-"+Guid.NewGuid().ToString("N"));
         public string Repo {get;} public string Source=>Path.Combine(_root,"source");public string Runtime=>Path.Combine(_root,"runtime");
         public JsonObject Gltf {get;} public byte[] Binary {get;} public JsonNode Skin {get;}
