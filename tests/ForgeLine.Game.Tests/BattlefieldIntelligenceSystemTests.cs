@@ -420,6 +420,30 @@ public sealed class BattlefieldIntelligenceSystemTests
             }
     }
 
+    [Fact]
+    public void AnEnemyStaysInViewWhileManySensorsShareTheTraces()
+    {
+        var simulation = new SimulationCoordinator();
+        var store = new FactionIntelligenceStore();
+        simulation.RegisterSystem(new BattlefieldIntelligenceSystem(store,
+            visualOcclusion: new VisualOcclusionPolicy(new FlatTerrain(), ForgeLine.World.TacticalAreaSet.Empty)));
+        // Two hundred sensors without anything to see leave ten traces for each one.
+        for (int i = 0; i < 200; i++)
+            simulation.Entities.AddComponent(CreateSensorEntity(simulation, BlueFaction, new Vector3(5_000, 0, 5_000)), new VisualSensorState(BlueFaction, 100, updateIntervalTicks: 1));
+        simulation.Entities.AddComponent(CreateSensorEntity(simulation, BlueFaction, new Vector3(10, 0, 10)), new VisualSensorState(BlueFaction, 100, updateIntervalTicks: 1));
+        EntityId[] targets = [.. Enumerable.Range(0, 40).Select(i => CreateSignatureEntity(simulation, RedFaction, new Vector3(20 + i, 0, 10), (uint)i + 1))];
+        simulation.RunTicks(30, TestContext.Current.CancellationToken);
+        for (int tick = 0; tick < 20; tick++)
+        {
+            simulation.AdvanceOneTick();
+            Assert.All(targets, target => Assert.True(store.IsEntityCurrentlyIdentified(BlueFaction, target)));
+        }
+        // Out of range it is lost at once.
+        simulation.Entities.SetComponent(targets[0], simulation.Entities.GetComponent<WorldTransform>(targets[0]) with { Position = new(500, 0, 10) });
+        simulation.AdvanceOneTick();
+        Assert.False(store.IsEntityCurrentlyIdentified(BlueFaction, targets[0]));
+    }
+
     private sealed class FlatTerrain : ForgeLine.World.ITerrainQuery
     {
         public ForgeLine.World.AxisAlignedBounds WorldBounds => new(Vector3.Zero, new Vector3(256, 20, 256));
