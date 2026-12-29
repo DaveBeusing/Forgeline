@@ -171,6 +171,10 @@ internal sealed partial class LogisticsNavigationCoordinator
         foreach (ref readonly var body in CollectionsMarshal.AsSpan(_physicalBodies))
         {
             if (!NavigationMotionCapture.Spend(Limits.WorkPerTick, ref consumed)) return null;
+            // Most bodies are far away. A body never reaches further than this, however it is turned.
+            float farthest = (body.HalfExtents.X + body.HalfExtents.Y + body.HalfExtents.Z) * 1.5f + incoming + .1f;
+            if (body.Pose.Position.X + farthest < coverage.Minimum.X || body.Pose.Position.X - farthest > coverage.Maximum.X ||
+                body.Pose.Position.Z + farthest < coverage.Minimum.Z || body.Pose.Position.Z - farthest > coverage.Maximum.Z) continue;
             Vector3 projected = Vector3.Abs(Vector3.Transform(Vector3.UnitX, body.Pose.Rotation)) * body.HalfExtents.X +
                 Vector3.Abs(Vector3.Transform(Vector3.UnitY, body.Pose.Rotation)) * body.HalfExtents.Y +
                 Vector3.Abs(Vector3.Transform(Vector3.UnitZ, body.Pose.Rotation)) * body.HalfExtents.Z;
