@@ -29,7 +29,7 @@ internal static class InfantryCombatReferenceScene
         for (int i = 0; i < 8; i++)
         {
             bool engineers = i == 3;
-            var place = target + new Vector2((i % 4 - 1.5f) * -9.5f, i < 4 ? 6 : -5);
+            var place = target + new Vector2((i % 4 - 1.5f) * -8.5f + 3, i < 4 ? 7 : -3);
             Vector3 feet = At(place);
             SquadSoldiers? soldiers = null;
             for (int tick = 0; tick < Ticks; tick++)
