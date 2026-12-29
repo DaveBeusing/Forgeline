@@ -18,7 +18,7 @@ public sealed class ChunkDecorationProvider(ChunkDecorationSnapshot snapshot) : 
 
 public sealed class ChunkDecorationSnapshot
 {
-    public const int MaximumChunks = 4096, MaximumInstances = 1_000_000, MaximumAssets = 192;
+    public const int MaximumChunks = 4096, MaximumInstances = 2_000_000, MaximumAssets = 192;
     internal readonly ChunkDecorationChunk[] Chunks;
     public int ChunkCount => Chunks.Length;
     public int InstanceCount { get; }
