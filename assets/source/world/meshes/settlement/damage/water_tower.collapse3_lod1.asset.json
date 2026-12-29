@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.damage.water_tower.collapse3_lod1",
+  "type": "mesh",
+  "source": "water_tower.collapse3_lod1.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

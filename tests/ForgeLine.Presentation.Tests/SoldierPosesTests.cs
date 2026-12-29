@@ -296,7 +296,7 @@ public sealed class SoldierPosesTests
     private static RuntimeAnimationData ReadClip(string family, InfantryAction action)
     {
         RuntimeAssetCatalog assets = CardSelectionTests.Assets.Value;
-        string name = action switch { InfantryAction.CrouchFire => "crouch_fire", InfantryAction.CrouchWalk => "crouch_walk", _ => action.ToString().ToLowerInvariant() };
+        string name = System.Text.RegularExpressions.Regex.Replace(action.ToString(), "(?<=.)([A-Z])", "_$1").ToLowerInvariant();
         return assets.Get(AssetId.Parse("skin.directorate." + family)).AnimationReferences
             .Select(id => RuntimeAnimationData.FromPayload(assets.Read(AssetId.Parse(id)).Payload)).Single(clip => clip.Name == name);
     }

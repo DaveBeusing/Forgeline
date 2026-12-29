@@ -31900,6 +31900,13 @@
       "role": "utility.display",
       "availability": "runtime_required",
       "dynamicLabelRequired": true
+    },
+    {
+      "domain": "FrontendSettingsField",
+      "member": "SoldierMotion",
+      "role": "utility.display",
+      "availability": "runtime_required",
+      "dynamicLabelRequired": true
     }
   ],
   "referenceOnly": [

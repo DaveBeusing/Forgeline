@@ -18,7 +18,18 @@
     "animation.directorate.rifle_squad.cover",
     "animation.directorate.rifle_squad.pinned",
     "animation.directorate.rifle_squad.crouch_fire",
-    "animation.directorate.rifle_squad.crouch_walk"
+    "animation.directorate.rifle_squad.crouch_walk",
+    "animation.directorate.rifle_squad.sprint",
+    "animation.directorate.rifle_squad.crouch_run",
+    "animation.directorate.rifle_squad.crawl",
+    "animation.directorate.rifle_squad.step_left",
+    "animation.directorate.rifle_squad.step_right",
+    "animation.directorate.rifle_squad.step_back",
+    "animation.directorate.rifle_squad.turn_left",
+    "animation.directorate.rifle_squad.turn_right",
+    "animation.directorate.rifle_squad.idle_check",
+    "animation.directorate.rifle_squad.idle_radio",
+    "animation.directorate.rifle_squad.idle_kneel"
   ],
   "sockets": [
     {

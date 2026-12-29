@@ -85,6 +85,11 @@ internal sealed class ParticleEffectSubmission
     internal void Prepare(RenderWorld world, RtsCamera camera, int width, int height, double deltaSeconds, bool paused)
     {
         ArgumentNullException.ThrowIfNull(world);
+        Prepare(world.CurrentSnapshot, camera, width, height, deltaSeconds, paused);
+    }
+
+    internal void Prepare(PresentationSnapshot? snapshot, RtsCamera camera, int width, int height, double deltaSeconds, bool paused)
+    {
         ArgumentNullException.ThrowIfNull(camera);
         if (!double.IsFinite(deltaSeconds) || deltaSeconds < 0) throw new ArgumentOutOfRangeException(nameof(deltaSeconds));
         if (width <= 0 || height <= 0) throw new ArgumentOutOfRangeException(nameof(width));
@@ -95,7 +100,6 @@ internal sealed class ParticleEffectSubmission
         _currentEffects.Clear();
         _authorized.Clear();
         _prepared = true;
-        var snapshot = world.CurrentSnapshot;
         if (snapshot is not null && (snapshot.SessionId != _session || snapshot.Tick.Value < _lastTick))
         {
             _emitters.Clear();
@@ -114,7 +118,7 @@ internal sealed class ParticleEffectSubmission
         var matrices = camera.GetMatrices(width, height);
         var frustum = ViewFrustum.FromViewProjection(matrices.ViewProjection);
         if (snapshot is not null)
-        for (int i = 0; i < world.InstanceCount; i++)
+        for (int i = 0; i < snapshot.InstanceCount; i++)
         {
             ref readonly InstanceCore core = ref snapshot.GetCore(i);
             if (!core.VfxFeature.IsSpecified || (core.Visibility & RenderVisibilityMask.World) == 0) continue;

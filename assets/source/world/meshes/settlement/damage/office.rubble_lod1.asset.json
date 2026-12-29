@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.damage.office.rubble_lod1",
+  "type": "mesh",
+  "source": "office.rubble_lod1.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

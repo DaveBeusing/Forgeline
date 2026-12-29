@@ -17,7 +17,7 @@ import infantry_shapes as shapes
 
 FAMILIES = tuple(shapes.SQUADS)
 JOINTS = tuple(f'member_{member}_{bone}' for member in range(4) for bone in shapes.BONES)
-KEY_STEP, FRAMES, RATE = 2, 24, 24
+KEY_STEP, FRAMES, RATE = 1, 24, 24
 # Game space (left, up, forward) to Blender space (x, y, z).
 TO_BLENDER = np.array(((1., 0, 0), (0, 0, -1), (0, 1, 0)))
 

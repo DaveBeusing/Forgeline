@@ -146,4 +146,7 @@ public readonly record struct DecorationRenderMetadata(ulong StableId, string? M
     /// <summary>A model of the settlement kit. It changes its form by the pixels that a meter covers.</summary>
     public bool IsSettlement { get; init; }
     public bool IsCrop { get; init; }
+    /// <summary>A bounded visual part whose copied transform changes between ticks, such as a falling wall section.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool HasTransformMotion { get; init; }
 }

@@ -7,7 +7,8 @@ namespace ForgeLine.Presentation;
 /// <summary>A skin together with the clips of all infantry actions.</summary>
 internal sealed class RuntimeSkinBinding
 {
-    private static readonly string[] Names = ["idle","walk","run","aim","fire","reload","hit","suppression","death","cover","pinned","crouch_fire","crouch_walk"];
+    private static readonly string[] Names = ["idle","walk","run","aim","fire","reload","hit","suppression","death","cover","pinned","crouch_fire","crouch_walk",
+        "sprint","crouch_run","crawl","step_left","step_right","step_back","turn_left","turn_right","idle_check","idle_radio","idle_kneel"];
     // All detail levels of a role play the same clips on the same joints.
     private static readonly ConditionalWeakTable<RuntimeAnimationData, SampledClip> Sampled = [];
     private readonly SampledClip?[] _clips = new SampledClip?[Names.Length];
@@ -20,6 +21,16 @@ internal sealed class RuntimeSkinBinding
         // Every joint without a parent begins a soldier. All others belong to the one of their parent.
         Figures = new int[Parents.Length];
         for (int joint = 0; joint < Parents.Length; joint++) Figures[joint] = Parents[joint] < 0 ? FigureCount++ : Figures[Parents[joint]];
+        Limbs = new FigureLimbs[FigureCount];
+        IsUpper = new bool[Parents.Length];
+        for (int figure = 0; figure < FigureCount; figure++)
+        {
+            int Joint(string bone) => data.Joints.ToList().FindIndex(joint => joint.Name == $"member_{figure}_{bone}");
+            Limbs[figure] = new(Joint("spine"), new(Joint("thigh_left"), Joint("shin_left"), Joint("foot_left")), new(Joint("thigh_right"), Joint("shin_right"), Joint("foot_right")));
+            if (Limbs[figure] is { Spine: < 0 } or { Left: { Thigh: < 0 } or { Shin: < 0 } or { Foot: < 0 } } or { Right: { Thigh: < 0 } or { Shin: < 0 } or { Foot: < 0 } })
+                throw new InvalidDataException("Infantry skins require the joints of a spine and two legs for every soldier.");
+        }
+        for (int joint = 0; joint < Parents.Length; joint++) IsUpper[joint] = joint == Limbs[Figures[joint]].Spine || Parents[joint] >= 0 && IsUpper[Parents[joint]];
         foreach (var clip in clips)
         {
             int action = Array.IndexOf(Names, clip.Name);
@@ -35,6 +46,9 @@ internal sealed class RuntimeSkinBinding
     internal int[] Parents { get; }
     internal int[] Figures { get; }
     internal int FigureCount { get; }
+    internal FigureLimbs[] Limbs { get; }
+    /// <summary>The spine and everything that hangs on it: arms, head and weapon.</summary>
+    internal bool[] IsUpper { get; }
     internal SampledClip Get(InfantryAction action) => (uint)action < _clips.Length ? _clips[(int)action]! : throw new ArgumentOutOfRangeException(nameof(action));
 
     /// <summary>Joints and weights of every vertex in 8 bytes: four joints, then four weights that add up to 255.</summary>
@@ -90,6 +104,8 @@ internal sealed class RuntimeSkinBinding
                     int place = step * Joints + joint;
                     SoldierPoses.Store(palette[joint], Matrices.AsSpan(place * 3, 3));
                     (Translations[place], Rotations[place]) = skin.SampleJoint(joint, clip, nodes[joint], time);
+                    // Both signs mean the same turn, but only one of them is close to the step before.
+                    if (step > 0 && Quaternion.Dot(Rotations[place - Joints], Rotations[place]) < 0) Rotations[place] = -Rotations[place];
                 }
             }
         }
@@ -130,6 +146,9 @@ internal sealed class RuntimeSkinBinding
             return new(first, step - first);
         }
     }
+
+    internal readonly record struct Leg(int Thigh, int Shin, int Foot);
+    internal readonly record struct FigureLimbs(int Spine, Leg Left, Leg Right);
 
     /// <summary>A place between two neighbouring poses of a clip.</summary>
     internal readonly record struct PoseSample(int Step, float Share);

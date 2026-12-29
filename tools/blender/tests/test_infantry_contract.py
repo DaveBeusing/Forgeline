@@ -10,8 +10,8 @@ import infantry_poses as poses
 import infantry_shapes as shapes
 
 FIGURES = [(family, member, role, weapon) for family, squad in shapes.SQUADS.items() for member, (role, weapon) in enumerate(squad)]
-# The weapon leaves the hands of the dead, and the left hand fetches a new magazine.
-FREE_HANDS = {('death', 'left'), ('death', 'right'), ('reload', 'left')}
+# The weapon leaves the hands of the dead. The left hand fetches a new magazine or goes to the headset.
+FREE_HANDS = {('death', 'left'), ('death', 'right'), ('reload', 'left'), ('idle_radio', 'left')}
 
 
 class InfantryTests(unittest.TestCase):
@@ -49,6 +49,39 @@ class InfantryTests(unittest.TestCase):
                             self.assertLess(np.linalg.norm(palm - grip), .05)
                         if action != 'death':
                             self.assertGreater(poses.apply(pose, positions, normals, weights)[0][:, 1].min(), -.1)
+
+    def test_a_standing_foot_stays_in_its_place_while_the_body_moves_on(self):
+        directions = dict(step_left=(1, 0), step_right=(-1, 0), step_back=(0, -1)); times = np.linspace(0, 1, 49)
+        for member, weapon in enumerate(('carbine', 'machine_gun', 'rifle', 'rifle')):
+            for gait in (*poses.STRIDES, 'turn_left', 'turn_right'):
+                cycle = [poses.figure_pose(gait, member, weapon, time) for time in times]
+                for side in ('left', 'right'):
+                    foot = 'foot_' + side; middle = np.array((shapes.JOINTS[foot][0], 0, 0)) - shapes.JOINTS[foot]
+                    for edge in (poses.TOE, poses.HEEL):
+                        self.check_sole(gait, member, times, np.array([pose[foot][1] + pose[foot][0] @ (middle + (0, 0, edge)) for pose in cycle]), directions.get(gait, (0, 1)))
+
+    def check_sole(self, gait, member, times, places, direction):
+        standing = places[:, 1] < .004; self.assertGreater(places[:, 1].min(), -.012, gait)
+        if gait in poses.STRIDES:
+            ahead, along = direction; places += np.outer(times * poses.STRIDES[gait], (ahead, 0, along))
+        else:
+            x, z = poses.PLACES[member]; direction = 1 if gait == 'turn_left' else -1
+            places = np.array([shapes.turn(poses.Y, direction * time * poses.TURN) @ (place + (x, 0, z)) for time, place in zip(times, places)])
+        if gait != 'crawl': self.assertGreater(standing.sum(), 4, gait)
+        first = None
+        for index, stands in enumerate(standing):
+            if not stands: first = None; continue
+            first = index if first is None else first
+            with self.subTest(gait=gait, member=member, time=times[index]):
+                self.assertLess(np.linalg.norm(places[index] - places[first]), .02)
+
+    def test_quiet_actions_begin_and_end_in_the_quiet_stance(self):
+        for member, weapon in enumerate(('carbine', 'machine_gun', 'rifle', 'rifle')):
+            quiet = poses.figure_pose('idle', member, weapon, 0)
+            for action in ('idle_check', 'idle_radio', 'idle_kneel'):
+                for time in (0, 1):
+                    pose = poses.figure_pose(action, member, weapon, time)
+                    for bone in shapes.BONES: np.testing.assert_allclose(pose[bone][1], quiet[bone][1], atol=1e-6, err_msg=action)
 
     def test_repeating_actions_end_where_they_begin(self):
         for member, weapon in enumerate(('carbine', 'machine_gun', 'rifle', 'rifle')):

@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.damage.apartment_tower_b.rubble_lod1",
+  "type": "mesh",
+  "source": "apartment_tower_b.rubble_lod1.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}
