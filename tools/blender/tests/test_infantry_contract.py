@@ -13,6 +13,8 @@ FIGURES = [(family, member, role, weapon) for family, squad in shapes.SQUADS.ite
 # The weapon leaves the hands of the dead. The left hand fetches a new magazine or goes to the headset.
 FALLS = tuple(action for action in poses.ACTIONS if action == 'death' or action.startswith(('fall_', 'blown_')))
 FREE_HANDS = {(action, side) for action in (*FALLS, 'launcher_aim') for side in ('left', 'right')} | {(action, 'left') for action in ('reload', 'crouch_reload', 'prone_reload', 'idle_radio', 'signal')}
+# The medic needs both hands, or has put the case on the ground.
+CASE_DOWN = {('medic', action) for action in ('step_back', 'cover', 'suppression', 'crouch_fire', 'crouch_reload', 'idle_kneel')}
 
 
 class InfantryTests(unittest.TestCase):
@@ -42,7 +44,7 @@ class InfantryTests(unittest.TestCase):
                     pose = poses.figure_pose(action, member, weapon, time, role)
                     with self.subTest(role=role, action=action, time=time):
                         for side in ('left', 'right'):
-                            if (action, side) in FREE_HANDS: continue
+                            if (action, side) in FREE_HANDS or (role, action) in CASE_DOWN or role == 'medic' and side == 'left': continue
                             forearm = pose['hand_' + side][1] - pose['forearm_' + side][1]
                             palm = pose['hand_' + side][1] + forearm / np.linalg.norm(forearm) * poses.HAND_LENGTH
                             turned, origin = pose['weapon']
@@ -94,6 +96,16 @@ class InfantryTests(unittest.TestCase):
             forearm = pose['hand_' + side][1] - pose['forearm_' + side][1]
             self.assertLess(np.linalg.norm(pose['hand_' + side][1] + forearm / np.linalg.norm(forearm) * poses.HAND_LENGTH - origin - tube @ grip), .05)
         self.assertGreater((tube @ poses.Z)[2], .95); self.assertLess(np.linalg.norm(pose['upperarm_right'][1] - origin), .25)
+
+    def test_the_medic_reaches_the_wounded_soldier(self):
+        # The places in which SquadMovement puts the second figure, seen from the medic.
+        for action, ahead, turned in (('step_back', 1.1, 0.), ('launcher_aim', .55, np.pi / 2)):
+            for time in np.linspace(0, 1, 7):
+                medic, lying = poses.figure_pose(action, 0, 'medical_case', time, 'medic'), poses.figure_pose('launcher_aim', 1, 'rifle', time, 'wounded')
+                around = shapes.turn(poses.Y, turned); body = [around @ lying[bone][1] + (0, 0, ahead) for bone in ('neck', 'spine', 'pelvis', 'upperarm_left', 'upperarm_right')]
+                for side in ('left', 'right'):
+                    with self.subTest(action=action, side=side, time=time):
+                        self.assertLess(min(np.linalg.norm(medic['hand_' + side][1] - part) for part in body), .32)
 
     def test_quiet_actions_begin_and_end_in_the_quiet_stance(self):
         for member, weapon in enumerate(('carbine', 'machine_gun', 'rifle', 'rifle')):

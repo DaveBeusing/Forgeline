@@ -151,7 +151,8 @@ def equipment(family, state, material):
     place(pouch(), .55, .62, .7); place(magazine(), .42, .50, 2.); place(magazine(), -.30, .74, .4)
     if state != 'damaged': place(helmet(), -.42, .10, 1.1); place(pack(), .28, -.62, .5); place(pouch(), -.86, -.20, 1.8); place(magazine(), -.62, -.30, .9)
     if state == 'wreck':
-        for member, (_, weapon) in enumerate(shapes.SQUADS[family]):
+        # The wounded soldier belongs to another squad.
+        for member, (_, weapon) in enumerate(shapes.SQUADS[family][:1 if family == 'field_medic' else None]):
             x, z = poses.PLACES[member]; place(shapes.WEAPONS[weapon](detail), x + .18, z, .8 + 1.9 * member, .03 if weapon != 'machine_gun' else .07, flat)
             place(helmet(), x - .25, z + .22, 2. * member); place(pack(), x - .10, z - .28, 1.3 * member + .4)
         if engineers: place(shapes.tube((0, .02, -.4), (0, .02, .4), .014, 6, 'wood', shapes.PELVIS).join(shapes.block((0, .02, .48), (.17, .02, .2), 'steel', shapes.PELVIS)), .10, .95, 1.2)
@@ -163,6 +164,8 @@ def equipment(family, state, material):
         elif family == 'mortar_team':
             place(shapes.mortar(detail), -.05, -1.0, 1.3, .06, flat)
             for x, z, yaw in ((.55, -.85, .5), (.70, -.72, .9), (.42, -.66, 1.7)): place(shapes.mortar_bomb(detail, shapes.PELVIS), x, z, yaw, .04)
+        elif family == 'field_medic':
+            place(shapes.medical_case(detail), .30, -.55, .9, .285); place(pouch(), .62, -.30, 2.2)
         else: place(shapes.launcher(detail), -.05, -1.0, 1.3, .06)
     positions, normals, uv, _, indices = mesh.finish()
     positions[:, 1] -= positions[:, 1].min()
@@ -209,7 +212,7 @@ def rebuild_family(source, output, family):
 
 
 def rebuild_weapons(source, output):
-    """All six weapons beside each other, for new roles and later animations."""
+    """All weapons beside each other, for new roles and later animations."""
     bpy.ops.wm.read_factory_settings(use_empty=True); material = surface_material(source); objects = {}
     for index, (name, weapon) in enumerate(shapes.WEAPONS.items()):
         for detail in range(3):

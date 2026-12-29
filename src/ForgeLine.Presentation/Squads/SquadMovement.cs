@@ -1,5 +1,6 @@
 using System.Numerics;
 using ForgeLine.Core;
+using ForgeLine.Game;
 
 namespace ForgeLine.Presentation.Squads;
 
@@ -25,6 +26,8 @@ internal readonly record struct SquadStep(Vector3 Position, Quaternion Rotation,
     internal bool HasMortar { get; init; }
     /// <summary>A missile is on its way and he may not put the launcher down.</summary>
     internal bool MissileFlies { get; init; }
+    /// <summary>What a medic does with a wounded soldier, who is then the second figure of the squad.</summary>
+    internal MedicPhase Care { get; init; }
     /// <summary>The crew has put its weapon down, or is doing so.</summary>
     internal bool WeaponIsDown { get; init; }
     internal float Speed => Step > 0 ? (float)(Way.Length() / Step) : 0;
@@ -46,6 +49,9 @@ internal static class SquadMovement
     private const float LyingBack = 1.6f;
     private const int Gunner = 1, Kneeling = 2, LauncherCarrier = 3;
     private const uint BothStagger = 3;
+    private const int Wounded = 1;
+    // From the medic to the feet of the wounded soldier in the mesh. The poses in infantry_poses.py fit to these.
+    private const float DraggedAhead = 1.1f, TreatedAhead = .55f;
 
     // Left and ahead of the squad, in the direction in which it moves or looks.
     private static readonly Vector2[] Wedge = [new(0, 1.5f), new(1.9f, -.1f), new(-1.9f, -.4f), new(.3f, -2)];
@@ -68,6 +74,12 @@ internal static class SquadMovement
         for (int i = 0; i < SquadSoldiers.Count; i++)
             places[i] = previous is null || !previous[i].IsPresent ? center : old + Turned(previous[i].Place, before);
         FindPlaces(squad, center, yaw, surroundings, places, previous is not null, targets, looks, out bool alongCover);
+        if (squad.Care == MedicPhase.Treating && previous is not null && previous[Wounded].IsPresent)
+        {
+            // He kneels down at the side of the soldier whom he has just brought here.
+            looks[0] = before + previous[Wounded].Turn - MathF.PI / 2;
+            targets[0] = places[Wounded] - Turned(new(0, TreatedAhead), looks[0]);
+        }
 
         bool moves = squad.Speed > MovingSpeed;
         var soldiers = new Soldier[SquadSoldiers.Count];
@@ -114,7 +126,7 @@ internal static class SquadMovement
             speed = velocity.Length();
             // Soldiers look where they go, unless there is somebody to look at.
             bool fights = squad.Input.Aiming || squad.Input.Posture is InfantryPosture.Suppressed or InfantryPosture.Pinned;
-            float wish = speed > .4f && !(fights && speed < InfantryGaits.RunSpeed) ? MathF.Atan2(velocity.X, velocity.Y) : looks[i];
+            float wish = squad.Care == MedicPhase.Dragging && speed > .4f ? MathF.Atan2(-velocity.X, -velocity.Y) : speed > .4f && !(fights && speed < InfantryGaits.RunSpeed) ? MathF.Atan2(velocity.X, velocity.Y) : looks[i];
             float turn = Math.Clamp(MathF.IEEERemainder(wish - look, MathF.Tau), -(speed > .4f ? TurnWhileMoving : TurnWhileStanding) * step, (speed > .4f ? TurnWhileMoving : TurnWhileStanding) * step);
             // A small difference is not worth a step.
             if (speed <= .4f && MathF.Abs(MathF.IEEERemainder(wish - look, MathF.Tau)) < .12f && !InfantryGaits.IsTurn(soldier.Pose.Action)) turn = 0;
@@ -125,7 +137,36 @@ internal static class SquadMovement
             bool signals = i == 0 && moves && !fights && soldier.Velocity.Length() < MovingSpeed && speed >= InfantryGaits.MovingSpeed;
             soldiers[i] = Put(soldier, squad, center, yaw, next, look, motion, surroundings, i, alongCover, signals);
         }
+        if (squad.Care is MedicPhase.Dragging or MedicPhase.Treating && soldiers[0].IsPresent)
+            soldiers[Wounded] = Lay(previous is not null ? previous[Wounded] : default, soldiers[0], squad, center, yaw, before, places[Wounded], surroundings);
         return new(soldiers);
+    }
+
+    /// <summary>The soldier whom a medic pulls behind himself, head first, or treats.</summary>
+    private static Soldier Lay(in Soldier previous, in Soldier medic, in SquadStep squad, Vector2 center, float yaw, float before, Vector2 last, SquadSurroundings surroundings)
+    {
+        Vector2 at = center + Turned(medic.Place, yaw), place = last;
+        float look = yaw + medic.Turn;
+        if (squad.Care == MedicPhase.Dragging)
+        {
+            // The medic has to turn around first.
+            if (!previous.IsPresent && (squad.Speed <= MovingSpeed || Vector2.Dot(Turned(new(0, 1), look), squad.Way) > -.9f * squad.Way.Length())) return default;
+            if (previous.IsPresent)
+            {
+                float most = TurnWhileMoving * (float)squad.Step, now = before + previous.Turn;
+                look = now + Math.Clamp(MathF.IEEERemainder(look - now, MathF.Tau), -most, most);
+            }
+            place = at + Turned(new(0, DraggedAhead), look);
+        }
+        else if (previous.IsPresent) look = before + previous.Turn;
+        else
+        {
+            place = surroundings.KeepOutside(at + Turned(new(0, TreatedAhead), look));
+            look += MathF.PI / 2;
+        }
+        InfantryActionInput input = squad.Input with { Posture = InfantryPosture.Standing, Stance = SoldierStance.Launcher, Signals = false, Hit = false };
+        return new(true, Turned(place - center, -yaw), MathF.IEEERemainder(look - yaw, MathF.Tau), surroundings.RiseAt(place, squad.Position),
+            InfantryAnimationState.Advance(previous.Pose, input, squad.Step, default, -1), default);
     }
 
     /// <summary>
@@ -200,6 +241,7 @@ internal static class SquadMovement
         bool settled = alert > 0 && squad.Speed <= MovingSpeed && motion.Speed <= InfantryGaits.MovingSpeed / 2 && squad.Input.Posture is InfantryPosture.Standing or InfantryPosture.Cover;
         // A crew stays with its weapon, whether somebody is there to shoot at or not.
         if (squad.IsCrew) settled = squad.WeaponIsDown && squad.Speed <= MovingSpeed && motion.Speed <= InfantryGaits.MovingSpeed / 2 && squad.Input.Posture is (InfantryPosture.Standing or InfantryPosture.Cover);
+        if (squad.Care == MedicPhase.Treating) settled = motion.Speed <= InfantryGaits.MovingSpeed / 2;
         InfantryActionInput input = squad.Input with
         {
             Signals = signals,
@@ -207,6 +249,7 @@ internal static class SquadMovement
             Stagger = squad.Hit.Stagger(place, center, look),
             Stance = !settled ? SoldierStance.None : number switch
             {
+                0 when squad.Care == MedicPhase.Treating => SoldierStance.Launcher,
                 // Between two missiles he takes the empty tube down and gets the next one.
                 0 when squad.SteersMissiles => squad.Input.Reloading && !squad.MissileFlies ? SoldierStance.Kneels : SoldierStance.Launcher,
                 0 when squad.HasMortar => SoldierStance.Launcher,
@@ -313,6 +356,7 @@ internal readonly record struct SquadInput(SquadSurroundings? Surroundings, int 
     internal bool HasMortar { get; init; }
     internal bool MissileFlies { get; init; }
     internal bool WeaponIsDown { get; init; }
+    internal MedicPhase Care { get; init; }
     /// <summary>Metres that the soldiers of a wreck have sunk into the ground.</summary>
     internal float Sunk { get; init; }
 }

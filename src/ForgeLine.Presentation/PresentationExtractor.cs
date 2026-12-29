@@ -1351,6 +1351,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             SteersMissiles = feature.Unit == UnitIds.AntiTankTeam,
             HasMortar = feature.Unit == UnitIds.MortarTeam,
             MissileFlies = feature.Unit == UnitIds.AntiTankTeam && SteersNow(entities, entity),
+            Care = entities.TryGetComponent(entity, out MedicState medic) ? medic.Phase : MedicPhase.None,
             WeaponIsDown = entities.TryGetComponent(entity, out WeaponSetupState setup) && setup.Status != WeaponSetupStatus.Packed,
             AimsAtArmor = entities.TryGetComponent(entity, out WeaponState weapon) && weapon.Target.IsValid &&
                 entities.TryGetComponent(weapon.Target, out Targetable target) && target.Class != TargetClass.Infantry,

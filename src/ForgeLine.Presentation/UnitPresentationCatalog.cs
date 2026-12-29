@@ -171,7 +171,7 @@ public static class UnitPresentationCatalog
     private sealed record StateAssets(string Damaged, string Critical, string Wreck);
 
     private static readonly Dictionary<UnitId, StateAssets> ProductionStates =
-        new[] { UnitIds.RifleSquad, UnitIds.CombatEngineer, UnitIds.MachineGunTeam, UnitIds.AntiTankTeam, UnitIds.MortarTeam, UnitIds.MainBattleTank, UnitIds.ScoutVehicle, UnitIds.MobileArtillery, UnitIds.InfantryFightingVehicle, UnitIds.CargoTruck, UnitIds.SupplyTruck }
+        new[] { UnitIds.RifleSquad, UnitIds.CombatEngineer, UnitIds.MachineGunTeam, UnitIds.AntiTankTeam, UnitIds.MortarTeam, UnitIds.FieldMedic, UnitIds.MainBattleTank, UnitIds.ScoutVehicle, UnitIds.MobileArtillery, UnitIds.InfantryFightingVehicle, UnitIds.CargoTruck, UnitIds.SupplyTruck }
         .ToDictionary(unit => unit, unit =>
         {
             string prefix = Get(unit).MeshAssetId;
@@ -238,7 +238,7 @@ public static class UnitPresentationCatalog
             StrategicSymbolAssetId = result[UnitIds.RifleSquad].StrategicSymbolAssetId
         };
 
-        foreach (var (team, name) in new[] { (UnitIds.MachineGunTeam, "machine_gun_team"), (UnitIds.AntiTankTeam, "anti_tank_team"), (UnitIds.MortarTeam, "mortar_team") })
+        foreach (var (team, name) in new[] { (UnitIds.MachineGunTeam, "machine_gun_team"), (UnitIds.AntiTankTeam, "anti_tank_team"), (UnitIds.MortarTeam, "mortar_team"), (UnitIds.FieldMedic, "field_medic") })
         {
             Add(team, name, new Vector4(0.31f, 0.34f, 0.29f, 1.0f),
                 80, 220, ["weapon_muzzle"]);

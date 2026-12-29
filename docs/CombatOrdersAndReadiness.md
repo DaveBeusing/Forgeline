@@ -27,6 +27,7 @@
   - [Mortar Team](#mortar-team)
   - [Infantry Fighting Vehicle](#infantry-fighting-vehicle)
   - [Smoke](#smoke)
+  - [Treatment and New Soldiers](#treatment-and-new-soldiers)
 - [Read Models and Diagnostics](#read-models-and-diagnostics)
 - [Tactical Test Opponent](#tactical-test-opponent)
 - [Development Battle](#development-battle)
@@ -545,7 +546,58 @@ A vehicle carries 2 charges. Vehicles closer than 10 m to a wall of the same tic
 
 The computer opponents only use the smoke that their vehicles launch by themselves [against missiles](#anti-tank-team).
 
-`RepairRecoverySystem` runs in the Supply phase after damage resolution. Owned damaged units inside an owned `RepairProvider` radius consume physical Steel from that provider's authoritative inventory and restore bounded Health. Command Cores and completed Supply Depots are the first recovery providers. Repair never creates material implicitly: a provider can restore Health only from Steel that physically exists in its inventory, so recovery remains coupled to the existing production/logistics economy without adding automatic high-priority transport demand.
+### Treatment and New Soldiers
+
+An experienced squad is worth keeping, so there are two ways back to full strength. Treatment is free but ends at 60% of the
+full health. Everything above that are new soldiers, who are paid from the stock of the place that sends them.
+
+![A medic kneels beside a wounded soldier next to a wall](evidence/field-medicine/medic-at-work.jpg)
+
+| Place | Range | Treats | Sends new soldiers |
+| --- | ---: | --- | --- |
+| [Aid Station](BuildingPlacementAndConstruction.md#field-defences) | 35 m | yes | yes, from its own stock |
+| Barracks | 35 m | no | yes, from its own stock |
+| Infantry Fighting Vehicle | 15 m | no | yes, from 24 Steel and 6 Electronics on board, which a supply provider refills |
+| Field Medic | at the squad | only soldiers who still stand | no |
+
+**Order:** `REINFORCE` in the combat ring (`K`) sends every damaged squad of the selection to the nearest place that has
+material. The squad stays there until it is complete and leaves with the next order. Squads that are in range anyway are
+treated without an order, but get no new soldiers before they are ordered to, or retreat there.
+
+**Price:** the lost share of the price of the squad in Steel and Electronics, and three times the build time of that share. A rifle
+squad with one soldier left pays 18 Steel and 4.5 Electronics instead of 24 and 6. Nothing is restored
+before the material has left the stock. Without material the squad still gets the free treatment and shows what is missing.
+
+**Under fire** neither treatment nor reinforcement goes on. A squad counts as calm when it is not suppressed and has no target.
+
+**Retreat to recovery** leads infantry to the nearest of these buildings and vehicles to the nearest place with Steel. A mixed
+group goes where most of its damaged units find help. The Steel repair at Command Cores and Supply Depots now only works for
+vehicles.
+
+**Field Medic:** the Barracks train one unarmed soldier after Field Engineering. Without orders the medic stays within 16 m
+of the nearest squad and looks for wounded soldiers in squads within 40 m that are not in a fight. The medic pulls one of them behind the nearest cover,
+walking backwards, and treats the soldier for four seconds. After that nobody who still stands in the squad is wounded, but no one who
+fell comes back. Every order of the player goes first, and `HOLD` keeps the medic within 20 m. Other units pick a medic last
+as a target.
+
+| Rule | Value |
+| --- | ---: |
+| Free treatment | up to 60% of the full health, 2% per second |
+| New soldiers | up to 100%, three times the build time |
+| Treatment by a medic | 4 s, up to the full health of the soldiers who still stand |
+
+**Computer opponent:** squads below 60% health go for new soldiers if a place with material is within 350 m, and return to the
+fight if it runs out. It trains one Field Medic.
+
+**On the map** each squad that recovers shows a line above it, such as `NEW SOLDIERS 3/4`. The figures of the squad follow its health,
+so the new ones walk up from behind.
+
+`FieldMedicineSystem` runs in the Supply phase right after the repair of vehicles. The wounded soldier whom a medic treats is only a
+figure of the picture. In the simulation the squad stays one unit and only its health changes.
+
+### Repair of Vehicles
+
+`RepairRecoverySystem` runs in the Supply phase after damage resolution. Owned damaged vehicles inside an owned `RepairProvider` radius consume physical Steel from that provider's authoritative inventory and restore bounded Health. Command Cores and completed Supply Depots are the first recovery providers. Repair never creates material implicitly: a provider can restore Health only from Steel that physically exists in its inventory, so recovery remains coupled to the existing production/logistics economy without adding automatic high-priority transport demand. Infantry recovers in [another way](#treatment-and-new-soldiers).
 
 Destroyed units are never repaired, and missing repair material produces an explicit `NoMaterial` recovery state.
 

@@ -91,7 +91,8 @@ public sealed class DirectorateBuildingPresentationTests
             BuildingIds.Radar,
             BuildingIds.Trench,
             BuildingIds.BarrierWall,
-            BuildingIds.WeaponPosition
+            BuildingIds.WeaponPosition,
+            BuildingIds.AidStation
         ];
 
         foreach (BuildingId building in

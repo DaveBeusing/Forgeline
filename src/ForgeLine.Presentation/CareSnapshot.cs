@@ -53,5 +53,5 @@ public static class CareText
 {
     private static readonly ResourceManager Resources = new("ForgeLine.Presentation.CareText", typeof(CareText).Assembly);
 
-    public static string Of(in CareView view) => string.Format(CultureInfo.CurrentUICulture, Resources.GetString(view.Kind.ToString(), CultureInfo.CurrentUICulture) ?? view.Kind.ToString(), view.Standing, view.Full);
+    public static string Of(in CareView view) => string.Format(CultureInfo.InvariantCulture, Resources.GetString(view.Kind.ToString(), CultureInfo.CurrentUICulture) ?? view.Kind.ToString(), view.Standing, view.Full);
 }

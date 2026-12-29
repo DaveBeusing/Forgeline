@@ -1,0 +1,62 @@
+{
+  "id": "skin.directorate.field_medic",
+  "type": "skin",
+  "source": "../authoring/infantry/field_medic.glb",
+  "materialReferences": [
+    "material.directorate.unit.rifle_squad"
+  ],
+  "animationReferences": [
+    "animation.directorate.field_medic.idle",
+    "animation.directorate.field_medic.walk",
+    "animation.directorate.field_medic.run",
+    "animation.directorate.field_medic.aim",
+    "animation.directorate.field_medic.fire",
+    "animation.directorate.field_medic.reload",
+    "animation.directorate.field_medic.hit",
+    "animation.directorate.field_medic.suppression",
+    "animation.directorate.field_medic.death",
+    "animation.directorate.field_medic.cover",
+    "animation.directorate.field_medic.pinned",
+    "animation.directorate.field_medic.crouch_fire",
+    "animation.directorate.field_medic.crouch_walk",
+    "animation.directorate.field_medic.sprint",
+    "animation.directorate.field_medic.crouch_run",
+    "animation.directorate.field_medic.crawl",
+    "animation.directorate.field_medic.step_left",
+    "animation.directorate.field_medic.step_right",
+    "animation.directorate.field_medic.step_back",
+    "animation.directorate.field_medic.turn_left",
+    "animation.directorate.field_medic.turn_right",
+    "animation.directorate.field_medic.idle_check",
+    "animation.directorate.field_medic.idle_radio",
+    "animation.directorate.field_medic.idle_kneel",
+    "animation.directorate.field_medic.prone_fire",
+    "animation.directorate.field_medic.launcher_aim",
+    "animation.directorate.field_medic.crouch_reload",
+    "animation.directorate.field_medic.prone_reload",
+    "animation.directorate.field_medic.signal",
+    "animation.directorate.field_medic.hit_ahead",
+    "animation.directorate.field_medic.hit_left",
+    "animation.directorate.field_medic.hit_right",
+    "animation.directorate.field_medic.fall_ahead",
+    "animation.directorate.field_medic.fall_back",
+    "animation.directorate.field_medic.fall_left",
+    "animation.directorate.field_medic.fall_right",
+    "animation.directorate.field_medic.blown_ahead",
+    "animation.directorate.field_medic.blown_back"
+  ],
+  "sockets": [
+    {
+      "name": "weapon_muzzle",
+      "x": -0.033196,
+      "y": 0.037138,
+      "z": 0.415685
+    }
+  ],
+  "skinSockets": [
+    {
+      "name": "weapon_muzzle",
+      "joint": "member_0_weapon"
+    }
+  ]
+}

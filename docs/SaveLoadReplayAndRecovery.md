@@ -146,11 +146,13 @@ Payload 19 adds the commands that turn [automatic smoke](CombatOrdersAndReadines
 
 Payload 20 adds the orders to [board and leave vehicles](CombatOrdersAndReadiness.md#infantry-fighting-vehicle). Authoritative schema 32 adds the `TroopCarrier`, `BoardOrder`, `AwaitsPassengers`, `UnloadOrder` and `Passenger` components. Saves and replays with schema 31 or earlier are rejected as incompatible.
 
+Payload 21 adds the order to [reinforce squads](CombatOrdersAndReadiness.md#treatment-and-new-soldiers). Authoritative schema 33 adds the `TreatmentProvider`, `ReinforcementProvider`, `ReinforceOrder` and `MedicState` components. Saves and replays with schema 32 or earlier are rejected as incompatible.
+
 | Boundary | Current version | Contract |
 | --- | ---: | --- |
 | Document envelope | 1 | Header, document kind, serialized payload, and payload checksum |
-| Save/replay payload | 20 | Configuration, recorded command history, and checkpoint/replay metadata |
-| Authoritative simulation state | 32 | Deterministic reconstruction and checkpoint comparison |
+| Save/replay payload | 21 | Configuration, recorded command history, and checkpoint/replay metadata |
+| Authoritative simulation state | 33 | Deterministic reconstruction and checkpoint comparison |
 
 New captures before developer action persistence use payload schema 7 and authoritative schema 9. The reader accepts supported payload schemas 1 through 18, but discovery, loading and replaying now require authoritative schema 30. An older payload layout being readable does not establish simulation compatibility. The schema-1 composition migration still runs only after the envelope checksum is validated and does not upgrade an old authoritative checkpoint.
 

@@ -354,15 +354,16 @@ The critical invariants are:
 
 ## Field defences
 
-The build menu offers three field defences.
+The build menu offers three field defences and one place to recover.
 
 | Structure | Cost | Build time | Effect |
 | --- | --- | --- | --- |
 | Trench, 8 m × 4 m | free | 10 s | Infantry inside takes 40% less direct damage and suppression. Everyone can walk and drive across it. |
 | Barrier Wall, 14.9 m × 2.9 m | 20 Steel | 10 s | Closes the way for all ground units. Standing units shoot over it. On maps with settlements it [hides and protects infantry that ducks behind it](CoverAndVisualOcclusion.md#houses-rocks-and-buildings). |
 | Weapon Position, 6.9 m × 6.9 m | 60 Steel, 40 Ammunition | 15 s | An autocannon that turns by itself. Its magazine holds 120 rounds and starts with 40. |
+| Aid Station, 12 m × 9 m | 50 Steel, 15 Electronics | 12 s | [Treats infantry and sends new soldiers](CombatOrdersAndReadiness.md#treatment-and-new-soldiers) within 35 m. Trucks bring Steel and Electronics to its stock. |
 
-A field defence can stand in the own building areas or within 60 m of an own armed unit, but never in the base of another player. Near own troops, it also cannot stand on ground that no unit can enter, such as the river in the divide of a map. A Weapon Position takes ammunition from the same suppliers as units: a Command Core or Supply Depot in range, or a Supply Truck. Without a supplier it falls silent when the magazine is empty. Its fire policy is the same as for units.
+An Aid Station and a field defence can stand in the own building areas or within 60 m of an own armed unit, but never in the base of another player. Near own troops, it also cannot stand on ground that no unit can enter, such as the river in the divide of a map. A Weapon Position takes ammunition from the same suppliers as units: a Command Core or Supply Depot in range, or a Supply Truck. Without a supplier it falls silent when the magazine is empty. Its fire policy is the same as for units.
 
 Weapons ignore trenches and walls until the player gives an explicit attack order. A group order does not pick them either. A damaged field defence follows the same rules as any other building: it can be demolished for a refund, but not repaired.
 

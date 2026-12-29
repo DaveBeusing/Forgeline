@@ -10,7 +10,7 @@ namespace ForgeLine.Assets.Tests;
 public sealed class InfantrySkinPipelineTests
 {
     [Theory]
-    [InlineData("rifle_squad")][InlineData("combat_engineer")][InlineData("machine_gun_team")][InlineData("anti_tank_team")][InlineData("mortar_team")]
+    [InlineData("rifle_squad")][InlineData("combat_engineer")][InlineData("machine_gun_team")][InlineData("anti_tank_team")][InlineData("mortar_team")][InlineData("field_medic")]
     public void SavedBlenderRigMatchesRuntimeAndDeploysWithoutSources(string family)
     {
         using var fixture = new Workspace(family);
@@ -19,7 +19,7 @@ public sealed class InfantrySkinPipelineTests
         var catalog = RuntimeAssetCatalog.LoadCancellable(fixture.Runtime, CancellationToken.None, true);
         var skin = RuntimeSkinData.FromPayload(catalog.Read(AssetId.Parse("skin.test.infantry")).Payload);
         // The soldier with the launcher has a joint for it.
-        Assert.Equal(family switch { "rifle_squad" => 69, "combat_engineer" => 68, "machine_gun_team" => 51, "mortar_team" => 52, _ => 35 }, skin.Joints.Count); Assert.Equal(skin.ToPayload(), RuntimeSkinData.FromPayload(skin.ToPayload()).ToPayload());
+        Assert.Equal(family switch { "rifle_squad" => 69, "combat_engineer" => 68, "machine_gun_team" => 51, "mortar_team" => 52, "field_medic" => 34, _ => 35 }, skin.Joints.Count); Assert.Equal(skin.ToPayload(), RuntimeSkinData.FromPayload(skin.ToPayload()).ToPayload());
         using var report = JsonDocument.Parse(File.ReadAllText(Path.Combine(fixture.Repo, "tools/fixtures/infantry-skin/samples.json")));
         var samples = report.RootElement.GetProperty("families").EnumerateArray().Single(f => f.GetProperty("family").GetString() == family).GetProperty("samples");
         var palette = new Matrix4x4[RuntimeSkinData.MaximumJoints]; var output = new RuntimeMeshVertex[skin.Mesh.Vertices.Count];
