@@ -19,7 +19,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     private static readonly ArtilleryWeaponCatalog DefaultArtilleryWeapons = DirectorateContent.CreateArtilleryWeaponCatalog();
     private readonly MechanicalPoseHistory _mechanicalHistory = new();
     private readonly HashSet<EntityId> _mechanicalShots = [];
-    private readonly HashSet<EntityId> _infantryHits = [];
+    private readonly Dictionary<EntityId, SquadHit> _infantryHits = [];
     private readonly HashSet<EntityId> _infantryDeaths = [];
     private readonly Dictionary<string, (RuntimeSkinData Skin, RuntimeAnimationData Clip, int[] Nodes)> _infantrySockets = new(StringComparer.Ordinal);
     private readonly Dictionary<string, (RuntimeSkinData Skin, RuntimeAnimationData Clip, int[] Nodes)> _captureInfantrySockets = new(StringComparer.Ordinal);
@@ -75,6 +75,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     private readonly FallenSoldiers _fallen = new();
     private Func<Vector3, bool>? _isVisible;
     private SquadSurroundings? _surroundings;
+    private Vehicles.VehicleGround? _vehicleGround;
     private int[] _collapsedHouses = [];
     private ulong _houseGeometry;
 
@@ -167,6 +168,9 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
 
     /// <summary>Changes whenever another extraction of the same tick would answer a new player request.</summary>
     public ulong InteractionRevision => _extraction?.Interaction.Revision ?? 0;
+
+    /// <summary>Off, fallen soldiers disappear as soon as they lie on the ground.</summary>
+    public bool FallenSoldiersStay { get => _fallen.Stay; set => _fallen.Stay = value; }
 
     /// <summary>The player requests that the last capture has seen.</summary>
     public ulong CapturedInteractionRevision { get; private set; }
@@ -588,8 +592,13 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                     MechanicalDoorPolicy.CanMove(buildingFeature.State,
                         ownedProductionMotion && entities.TryGetComponent(entity, out UnitProductionFacility motionFactory) ? motionFactory.Status : null,
                         ownedProductionMotion && entities.TryGetComponent(entity, out ProductionFacility motionProduction) ? motionProduction.Status : null),
-                    ResolveInfantryAction(entities, entity, unitFeature, context.Tick, context.TickDuration.TotalSeconds), ResolveSquad(entities, entity, unitFeature)) : default;
-            if (draft.MechanicalPose.Infantry.Soldiers is { } soldiers && !unitFeature.IsWreck) _fallen.Compare(draft, soldiers, _mechanicalHistory, entity);
+                    ResolveInfantryAction(entities, entity, unitFeature, context.Tick, context.TickDuration.TotalSeconds), ResolveSquad(entities, entity, unitFeature, context.Tick.Value * context.TickDuration.TotalSeconds),
+                    ResolveVehicle(entities, entity, unitFeature)) : default;
+            if (draft.MechanicalPose.Infantry.Soldiers is { } soldiers)
+            {
+                if (!unitFeature.IsWreck) _fallen.Compare(draft, soldiers, _mechanicalHistory, entity, _infantryHits.GetValueOrDefault(entity), _surroundings);
+                else if (draft.MechanicalPose.Infantry.Phase == 0) _fallen.AddWreck(entity, soldiers, _mechanicalHistory.Seconds);
+            }
             _instances.AddDraft();
 
             CaptureWorldAudioEntity(entities, entity, transform.Position, selectable, unitFeature, buildingFeature);
@@ -1264,7 +1273,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                 continue;
             }
 
-            if (combatEvent.Type == CombatEventType.DamageApplied && combatEvent.Amount > 0) _infantryHits.Add(combatEvent.Target);
+            if (combatEvent.Type == CombatEventType.DamageApplied && combatEvent.Amount > 0)
+                _infantryHits[combatEvent.Target] = _infantryHits.GetValueOrDefault(combatEvent.Target).Or(SquadHit.Of(combatEvent, observed));
             if (combatEvent.Type == CombatEventType.EntityDestroyed) _infantryDeaths.Add(combatEvent.Target);
             CaptureWorldAudioCombat(combatEvent, observed);
 
@@ -1300,16 +1310,35 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         bool reload = hasWeapon && weapon.ReloadUntilTick > tick;
         return new(true, feature.IsWreck, feature.IsWreck && entities.TryGetComponent(entity, out UnitWreckPresentationIdentity wreck) && _infantryDeaths.Contains(wreck.SourceEntity),
             hasWeapon && (weapon.Target.IsValid || entities.HasComponent<AreaFire>(entity)), reload, reload ? (weapon.ReloadUntilTick.Value - tick.Value) * tickSeconds : 0,
-            _infantryHits.Contains(entity), ResolvePosture(entities, entity))
-            { Slope = _extraction is not null && entities.TryGetComponent(entity, out WorldTransform place) ? InfantryAnimationState.SlopeAt(_extraction.Scenario.Terrain, place) : default };
+            _infantryHits.ContainsKey(entity), ResolvePosture(entities, entity))
+            { BodiesStay = feature.IsWreck && _fallen.SunkOf(entity, tick.Value * tickSeconds).HasValue, Slope = _extraction is not null && entities.TryGetComponent(entity, out WorldTransform place) ? InfantryAnimationState.SlopeAt(_extraction.Scenario.Terrain, place) : default };
     }
 
-    private SquadInput ResolveSquad(EntityRegistry entities, EntityId entity, UnitFeaturePresentationMetadata feature)
+    private SquadInput ResolveSquad(EntityRegistry entities, EntityId entity, UnitFeaturePresentationMetadata feature, double seconds)
     {
         if (_surroundings is null || feature.Unit != UnitIds.RifleSquad && feature.Unit != UnitIds.CombatEngineer) return default;
         int strength = entities.TryGetComponent(entity, out HealthState health) ? SquadSoldiers.Strength(health.Current, health.Maximum) : SquadSoldiers.Count;
-        return new(_surroundings, strength, feature.IsWreck && entities.TryGetComponent(entity, out UnitWreckPresentationIdentity wreck) ? wreck.SourceEntity : default)
-            { MiddleHeight = entities.TryGetComponent(entity, out WorldTransform place) ? place.Scale.Y * .5f : 0 };
+        EntityId source = feature.IsWreck && entities.TryGetComponent(entity, out UnitWreckPresentationIdentity wreck) ? wreck.SourceEntity : default;
+        return new(_surroundings, strength, source)
+        {
+            MiddleHeight = entities.TryGetComponent(entity, out WorldTransform place) ? place.Scale.Y * .5f : 0,
+            Hit = _infantryHits.GetValueOrDefault(feature.IsWreck ? source : entity),
+            HasSupport = feature.Unit == UnitIds.RifleSquad,
+            AimsAtArmor = entities.TryGetComponent(entity, out WeaponState weapon) && weapon.Target.IsValid &&
+                entities.TryGetComponent(weapon.Target, out Targetable target) && target.Class != TargetClass.Infantry,
+            Sunk = feature.IsWreck ? _fallen.SunkOf(entity, seconds) ?? 0 : 0
+        };
+    }
+
+    private Vehicles.VehicleInput ResolveVehicle(EntityRegistry entities, EntityId entity, UnitFeaturePresentationMetadata feature)
+    {
+        if (_extraction is null || !Vehicles.VehicleTraits.TryGet(feature.Unit, out Vehicles.VehicleTraits traits) ||
+            !entities.TryGetComponent(entity, out WorldTransform place)) return default;
+        _vehicleGround ??= new(_extraction.Scenario.Terrain, _groundMarks, _surroundings);
+        bool aims = entities.TryGetComponent(entity, out WeaponState weapon) && weapon.Target.IsValid && IsVisibleToViewer(entities, weapon.Target) ||
+            TryReadGroundAim(entities, entity, out _, out _);
+        return new(_vehicleGround, traits, Vector3.Abs(place.Scale), feature.AimYawRadians, feature.IsWreck,
+            traits.HasSpade && (aims || _mechanicalShots.Contains(entity)), aims || _infantryHits.ContainsKey(entity));
     }
 
     private InfantryPosture ResolvePosture(EntityRegistry entities, EntityId entity)

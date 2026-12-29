@@ -3,8 +3,11 @@ import copy
 import math
 from asset_contract import require
 
-KINDS=('static','turretYaw','cannon','wheel','fan','radar','door','crane','infantryStride')
-AXES={'static':'none','turretYaw':'+Y','cannon':'-X / -Z recoil','wheel':'+X','fan':'+Y','radar':'+Y','door':'+Y translation','crane':'+Y','infantryStride':'+X'}
+KINDS=('static','turretYaw','cannon','wheel','fan','radar','door','crane','infantryStride','trackRun','trackWrap','antenna','hatch','spade')
+AXES={'static':'none','turretYaw':'+Y','cannon':'-X / -Z recoil','wheel':'+X','fan':'+Y','radar':'+Y','door':'+Y translation','crane':'+Y','infantryStride':'+X',
+      'trackRun':'+Z turned by rate','trackWrap':'+X','antenna':'-X / -Z','hatch':'+X','spade':'+X'}
+# Length of one link of every track in metres, as in VehiclePose.LinkMeters.
+LINK=.3
 
 
 def validate_motion(definition,index_count):

@@ -2,7 +2,7 @@
 
 [Documentation](README.md) · [Complete catalog](DocumentationIndex.md)
 
-Rifle squads and combat engineers consist of four modelled soldiers each. Their editable Blender masters are in `assets/source/units/directorate/authoring/infantry`. All three detail levels reference `skin.directorate.*` assets and share the 24 `animation.directorate.*` clips of their role. Each squad remains one simulation entity. Footprint, collision and all gameplay values are the same as before.
+Rifle squads and combat engineers consist of four modelled soldiers each. Their editable Blender masters are in `assets/source/units/directorate/authoring/infantry`. All three detail levels reference `skin.directorate.*` assets and share the 38 `animation.directorate.*` clips of their role. Each squad remains one simulation entity. Footprint, collision and all gameplay values are the same as before.
 
 ## The soldiers
 
@@ -49,7 +49,7 @@ An armband is less than a pixel wide from far away. Between 50 and 110 m the who
 
 ## Rig and compiler
 
-Compiler 1.15.0 supports the bounded optional skin subset described in [the decision](adr/BoundedInfantrySkinning.md). Each figure has pelvis, spine, neck, head, left/right upper arms, forearms, hands, thighs, shins and feet, and a joint for its weapon. Four figures share one armature with 68 joints. Joint TR uses metre coordinates and unit scale. glTF inverse binds must be finite, invertible and match the rest hierarchy; weights must be nonnegative and sum to one, with at most four influences. Float `WEIGHTS_0` and unsigned byte/short `JOINTS_0` are supported. Morphs, sparse/normalized accessors, second influence sets, non-unit scale animation, required extensions and retargeting are rejected. Constant unit-scale channels exported by Blender are validated then omitted.
+Compiler 1.15.0 supports the bounded optional skin subset described in [the decision](adr/BoundedInfantrySkinning.md). Each figure has pelvis, spine, neck, head, left/right upper arms, forearms, hands, thighs, shins and feet, and a joint for its weapon. The soldier with the launcher has one more for the tube. Four figures share one armature with 69 joints, the engineers with 68. Joint TR uses metre coordinates and unit scale. glTF inverse binds must be finite, invertible and match the rest hierarchy; weights must be nonnegative and sum to one, with at most four influences. Float `WEIGHTS_0` and unsigned byte/short `JOINTS_0` are supported. Morphs, sparse/normalized accessors, second influence sets, non-unit scale animation, required extensions and retargeting are rejected. Constant unit-scale channels exported by Blender are validated then omitted.
 
 Skin container type 6 carries an independent version-2 bounded payload including bind geometry, joint hierarchy, inverse binds, weights and sockets. Mesh payload version 2 remains unchanged. Existing rigid Animation version 1 remains byte-compatible; skeletal Animation version 2 adds the complete bind-rig SHA-256 signature before the common clip data. A clip selects one named action from the source GLB through `skeletalAnimation: true` and `animationClip`. References participate in normal dependency hashing, incremental builds, sealing and source-less validation. Rebuild/reinstall a complete matching catalog/player when a version or dependency fails; the player never compiles sources.
 
@@ -59,7 +59,7 @@ The reader limits each skin to 72 joints, 32768 vertices, 98304 indices, 32 sock
 
 Completed-tick snapshots copy movement speed, target, reload timing, accepted shot events, visible hit events, actual suppression and wreck lifecycle. Fire, crouch fire, hit, reload, death and the actions of waiting soldiers run once, everything else repeats. Existing event visibility gates prevent hidden events from selecting actions. A cosmetic source-entity identity links a newly generated wreck to its destruction event without depending on the impact position or changing wreck behavior. Death lasts one second before the static mesh of the equipment left behind resumes. Old/revealed wrecks do not replay death. Session changes, discontinuous ticks, hidden/reappearing units and generation changes reset visual history. Repeated completed ticks freeze poses. No wall-clock value drives gameplay.
 
-The graphics card moves the vertices. For every picture the processor only works out the joints of the visible squads, 68 matrices of 48 bytes each, and sends them once. Color, shadows, outlines and motion vectors all read the same joints, so they can never show different poses. `SoldierPoses` fills them:
+The graphics card moves the vertices. For every picture the processor only works out the joints of the visible squads, 68 or 69 matrices of 48 bytes each, and sends them once. Color, shadows, outlines and motion vectors all read the same joints, so they can never show different poses. `SoldierPoses` fills them:
 
 1. Every clip is sampled once when it is loaded, 24 poses per second. A frame only mixes two neighbouring poses. Clips in which a joint turns very fast keep up to eight times as many poses, because mixed matrices would shrink on the way.
 2. Every soldier has his own place in a loop and starts and ends a change of action a little earlier or later than his neighbours. Both follow from the identity of the squad, so the same squad always moves the same way. The first soldier keeps the time of the squad in single actions, so that the shot that everybody sees and hears stays in time.
@@ -79,12 +79,12 @@ A squad shows its state by how low it keeps. No symbol is needed to tell the sta
 
 | State | Standing still | Moving | Firing |
 | --- | --- | --- | --- |
-| Normal | Upright: idle, aim, reload | Walk, run, sprint, steps to a side or back | Upright |
-| In cover | Kneels with the head up (`cover`) | Walk, run | Kneels (`crouch_fire`) |
+| Normal | Upright: idle, aim, reload. [In a firefight](#fighting-and-falling) some kneel or lie | Walk, run, sprint, steps to a side or back | Upright |
+| In cover | Kneels with the head up (`cover`, `crouch_reload`) | Walk, run | Kneels (`crouch_fire`) |
 | Suppressed | Kneels, bent low over the weapon (`suppression`) | Bent over with short steps (`crouch_walk`), faster `crouch_run` | Kneels (`crouch_fire`) |
-| Pinned | Lies flat (`pinned`) | Crawls (`crawl`) | Cannot fire |
+| Pinned | Lies flat (`pinned`, `prone_reload`) | Crawls (`crawl`) | Cannot fire |
 
-The posture comes from the suppression level and the [cover area](CoverAndVisualOcclusion.md#infantry-cover-rule) at the squad's position in the completed tick. While a squad keeps low, hits and reloading do not make it stand up. The four figures of a squad move out of step.
+The posture comes from the suppression level and the [cover area](CoverAndVisualOcclusion.md#infantry-cover-rule) at the squad's position in the completed tick. While a squad keeps low, hits do not make it stand up, and it reloads as low as it is. The four figures of a squad move out of step.
 
 [The pictures of all actions](#the-soldiers) show each posture.
 
@@ -103,11 +103,45 @@ The simulation knows one position, one direction and one health value per squad.
 | Moves while suppressed | One pair moves while the other covers it, in turns of 1.8 seconds |
 
 - **Ways:** a soldier walks to his place himself with the [steps](#movement) that fit his own speed and direction. Nobody goes further than 4 m from the middle of the squad, and nobody enters a building or a rock. `SquadSurroundings` holds the roads, rocks, houses, finished buildings and trenches of the map in cells, so a squad only looks at what is near. It knows the real walls of a house that stands at an angle, and forgets a house that has collapsed. Parked cars, fences and lamps have no collision in the simulation, so soldiers do not avoid them either.
-- **Losses:** the number of soldiers standing always follows the health of the squad: 4 above 75 %, 3 above 50 %, 2 above 25 %, otherwise 1. It is worked out from the current health in every tick, so it is right after loading too. A lost soldier falls where he stood and lies there for 14 seconds. At most 128 lie on the map at a time. The leader falls last.
+- **Losses:** the number of soldiers standing always follows the health of the squad: 4 above 75 %, 3 above 50 %, 2 above 25 %, otherwise 1. It is worked out from the current health in every tick, so it is right after loading too. A lost soldier [falls where he stood](#fighting-and-falling). The leader falls last.
 - **Reinforcement:** when a squad is healed, the missing soldiers come up from behind.
 - **Selection:** a click on any visible soldier selects the squad, and so does a selection box that touches one. Fallen soldiers cannot be selected and do not show up on the minimap.
 
 `SquadFormationTests` and `SquadLossesTests` check these rules. The reference scene `SquadFormations` shows them in a village of a real match.
+
+### Fighting and falling
+
+![The same eight squads before and now, at 40 m. In the back: against infantry, against a vehicle, reloading, engineers. In front: setting off, hit by bullets, in the middle of an explosion, and after it.](evidence/combat-animations/before-after-40m.jpg)
+
+A squad that stands and has a target takes its fighting positions. It keeps them for 4 seconds after the last target is gone.
+
+| Soldier | In the open | Along a wall or in a trench |
+| --- | --- | --- |
+| Squad leader | Stands | Stands, or kneels in cover |
+| Machine gunner | Lies behind his gun | Kneels |
+| Rifleman, second engineer | Kneels | Kneels |
+| Rifleman with launcher | Stands. Against vehicles and buildings he kneels with the tube on his shoulder | The same, or kneels in cover |
+
+Whoever lies gets up before he walks. When a squad sets off without an enemy, its leader waves the others on. The launcher only aims. The simulation gives a rifle squad one weapon, so the picture shows no shot that did not happen.
+
+`SquadHit` works out from the events of the tick what pushed a squad:
+
+| Hit | What is known | Who staggers | How the lost fall |
+| --- | --- | --- | --- |
+| Bullet, shooter in sight | Direction of the shot | One soldier, sometimes two | With the bullet: ahead, back, to the left or to the right |
+| Bullet, shooter hidden | Nothing | The same | The neutral fall `death` |
+| Artillery | Place of the explosion, if the player sees it | All | Thrown away from it |
+| Tank shell, shooter in sight | Place of the explosion | All | Thrown away from it |
+| Tank shell, shooter hidden | Only that it exploded | All | Thrown away from the middle of the squad |
+
+- **Hidden shooters:** a shell bursts on the side from which it comes, so its place is only used when the shooter is in sight. `CombatReactionTests` fires from eight hidden directions and demands exactly the same picture for all of them.
+- **Direction:** a clip exists for every quarter, and for explosions for both halves. The soldier turns by the rest of the angle while he falls. A wall behind him turns the flight into a simple fall.
+- **Slopes:** a falling body tilts until it lies flat on the ground between its feet and its head. On a slope of 30° it touches the ground exactly as it does on level ground.
+- **How long they stay:** 45 seconds, then they sink into the ground within 2 seconds. This is true for single losses and for destroyed squads, whose equipment remains as before. No more than 200 lie on the map. From 180 on, the oldest make room.
+
+![The new actions, four pictures each](evidence/combat-animations/new-actions.jpg)
+
+The setting **Fallen soldiers** or `FORGELINE_FALLEN_SOLDIERS=false` lets them disappear as soon as they have fallen. It is off in the Low preset. The reference scene `InfantryCombat` shows the picture above.
 
 ### Movement
 
@@ -136,7 +170,7 @@ The simulation knows one position, one direction and one health value per squad.
 
 ![Actions for moving and waiting](evidence/infantry-movement/new-actions.jpg)
 
-![All 24 actions in the game, at 24 m](evidence/infantry-movement/all-actions.jpg)
+![The first 24 actions in the game, at 24 m](evidence/infantry-movement/all-actions.jpg)
 
 Shots, hits and deaths show at once. All of this is only a picture: it never moves a squad, and a body stays within 0.4 m of the place that the simulation knows.
 
@@ -155,7 +189,7 @@ Up to 400 squads, that is 1,600 soldiers, move at the same time. If more are vis
 | All actions, soldier movement off | 0.35 ms | 0.16 ms | 1.3 MB |
 | Every squad is changing, soldier movement off | 3.44 ms | 0.90 ms | 1.3 MB |
 
-Places of their own for all soldiers add up to 0.1 ms per frame. `SquadMovementBenchmarks` measures how the places are found: 0.7 ms per simulation step for 400 squads behind walls, 1.2 ms if all of them march. This happens on the thread that prepares the picture, beside the simulation.
+Places of their own for all soldiers add up to 0.1 ms per frame. `SquadMovementBenchmarks` measures how the places are found: 0.7 ms per simulation step for 400 squads behind walls, 1.2 ms if all of them march. This happens on the thread that prepares the picture, beside the simulation. 200 fallen soldiers, each on his own slope, add about 0.1 ms with four threads and 0.2 to 0.3 ms with one. They come on top of the 400 squads.
 
 Before, the processor moved every vertex. It could show 24 different poses, and 200 squads took up to 11.8 ms and 24 MB of uploads. With temporal antialiasing the joints of the last picture are sent as well, which doubles the upload.
 
@@ -177,4 +211,4 @@ dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.
 ./build/Prepare-InfantrySkinQualification.ps1 -OutputRoot artifacts/infantry-review
 ```
 
-The preparation produces identical bind geometry/materials with optional skin playback enabled/disabled in isolated source-less catalogs. Capture `InfantrySkinning` and `InfantrySkinningEngineer` for the 24 actions, and `InfantrySkinningRepeated` for 1000 squads/4000 figures. `-MechanicalSeconds .375` selects a fixed bounded phase and enters capture identity. Use close/normal/strategic views and the unchanged performance comparison gate; commit and rebuild first. Fixed pose references do not prove smooth live motion or human acceptance. Package only compiled assets through the normal publisher; Blender and source assets never ship. See [qualification](InfantrySkinQualification.md) for measured status.
+The preparation produces identical bind geometry/materials with optional skin playback enabled/disabled in isolated source-less catalogs. Capture `InfantrySkinning` and `InfantrySkinningEngineer` for the 38 actions, and `InfantrySkinningRepeated` for 1000 squads/4000 figures. `-MechanicalSeconds .375` selects a fixed bounded phase and enters capture identity. Use close/normal/strategic views and the unchanged performance comparison gate; commit and rebuild first. Fixed pose references do not prove smooth live motion or human acceptance. Package only compiled assets through the normal publisher; Blender and source assets never ship. See [qualification](InfantrySkinQualification.md) for measured status.

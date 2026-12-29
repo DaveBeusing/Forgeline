@@ -60,7 +60,7 @@ public sealed class ArtilleryBlenderPoseTests
                 }
             }
         }
-        Assert.Equal(429,compared);
+        Assert.Equal(957,compared);
         File.WriteAllBytes(Path.Combine(root,"pose-comparison.json"),JsonSerializer.SerializeToUtf8Bytes(new {comparedMatrices=compared,maximumMatrixError,variants=3}));
     }
     private static float Number(JsonElement element,string key,float fallback=0)=>element.TryGetProperty(key,out var value)?value.GetSingle():fallback;

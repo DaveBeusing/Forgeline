@@ -62,6 +62,29 @@ public sealed class ParticleCloudTests
     }
 
     [Fact]
+    public void BothCreateTheSameFewerAndLargerClouds()
+    {
+        using var stage = new Stage();
+        using var clouds = new ParticleClouds(stage.Graphics, 65_536, Ground.Heights) { OnCard = true };
+        ParticleEffectSubmission effects = Submission(ParticleQuality.Low);
+        var world = ParticleEffectSubmissionTests.World([.. Enumerable.Range(0, 40).Select(i =>
+            ParticleEffectSubmissionTests.Effect((uint)i + 1, VfxEffectKind.ExplosionBuilding, false, Place + new Vector3(i % 8 * 4 - 14, 0, i / 8 * 4 - 8)))]);
+        for (int i = 0; i < 16; i++) effects.Prepare(world, Camera(60), 1280, 720, .1, false);
+        Assert.InRange(effects.Diagnostics.SmokeShare, .01f, .9f);
+        GraphicsParticle[] expected = effects.Particles.ToArray();
+        GraphicsParticle[] actual = [.. stage.Run(clouds, context => clouds.Create(context, effects)).Where(static particle => particle.Shape.X > 0)];
+        Assert.Equal(expected.Length, actual.Length);
+        Assert.Contains(actual, static particle => particle.Color.W >= 2);
+        for (int i = 0; i < expected.Length; i++)
+        {
+            AssertClose(expected[i].OriginAge, actual[i].OriginAge, .02f);
+            // The number of particles that one stands for comes in steps of 1/64.
+            AssertClose(expected[i].Color, actual[i].Color, expected[i].Color.W < 2 ? .0001f : 1.01f);
+            AssertClose(expected[i].Shape, actual[i].Shape, .1f);
+        }
+    }
+
+    [Fact]
     public void SplintersFlyLandAndLieStill()
     {
         foreach (VfxEffectKind kind in (VfxEffectKind[])[VfxEffectKind.ExplosionMedium, VfxEffectKind.EjectedCasing, VfxEffectKind.ImpactBrick, VfxEffectKind.ArmorRicochet])

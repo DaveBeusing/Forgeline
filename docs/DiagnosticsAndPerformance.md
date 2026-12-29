@@ -159,8 +159,10 @@ These values make results interpretable across different machines. They are meas
 For integrated readiness work, the headless host can execute the complete Central Divide vertical slice:
 
 ```powershell
-dotnet run --project src/ForgeLine.Headless/ForgeLine.Headless.csproj --configuration Release -- --scenario central-divide --profile validation --ticks 80000 --seed 2026 --require-terminal --diagnostics-output artifacts/opponent-full-match.json
+dotnet run --project src/ForgeLine.Headless/ForgeLine.Headless.csproj --configuration Release -- --scenario central-divide --profile validation --ticks 120000 --seed 2026 --require-terminal --diagnostics-output artifacts/opponent-full-match.json
 ```
+
+The limit was 80,000 ticks until version 0.1.609. The same seed can take a different course on Windows and on Linux, because small differences in the calculation add up. Matches ran for very long, or did not end at all, when an opponent waited for tanks or a supply truck it could no longer get, and when trucks blocked each other for good. The opponent now attacks with what it has after three minutes of waiting ([Skirmish opponent](SkirmishOpponent.md)), and blocked trucks back off ([Vehicle docking](VehicleDocking.md)). On Linux the match now ends at tick 67,173 with seed 2026 (81,585 before), at 59,296 with seed 7 (89,414) and at 76,016 with seed 11 (108,492). The check still allows 120,000 ticks and demands a winner.
 
 The vertical-slice report adds match outcome/pacing, entity and pending-command state, tick timing, observed allocation/GC activity, Cargo Transport completion/failure/route counters, Automated Distribution state, Battlefield Supply transfer totals, Artillery shot/impact totals, and per-side economy/power/industry/intelligence/readiness/force summaries.
 

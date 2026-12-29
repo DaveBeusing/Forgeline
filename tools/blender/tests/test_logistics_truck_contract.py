@@ -31,7 +31,8 @@ class LogisticsTruckContractTests(unittest.TestCase):
                 aid, definition, geometry = self.geometry(family, suffix)
                 parts = component_parts(definition, geometry)
                 moving = [p for p in parts if p['motion'] != 'static']
-                self.assertEqual(len(moving), 8 if not suffix else 0)
+                self.assertEqual(len(moving), 10 if not suffix else 0)
+                self.assertEqual(sum(p['motion'] == 'wheel' for p in parts), 8 if not suffix else 0)
                 for part in moving:
                     original = next(p for p in definition['mechanicalParts'] if p['name'] == part['name'])
                     self.assertEqual({k:v for k,v in part.items() if k != 'parent'},

@@ -242,7 +242,7 @@ public sealed class SoldierPosesTests
     }
 
     // The same steps as in Posing.hlsli.
-    private static (Vector3 Position, Vector3 Normal) Move(Vector4[] joints, ReadOnlySpan<uint> influence, Vector3 position, Vector3 normal)
+    internal static (Vector3 Position, Vector3 Normal) Move(Vector4[] joints, ReadOnlySpan<uint> influence, Vector3 position, Vector3 normal)
     {
         Vector4 x = default, y = default, z = default;
         for (int shift = 0; shift < 32; shift += 8)
