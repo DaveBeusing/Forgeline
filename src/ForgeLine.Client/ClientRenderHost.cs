@@ -548,6 +548,7 @@ internal sealed partial class ClientRenderHost : IDisposable
             if (_referenceFixture is not null) instanceRenderer.EnableContentEvidence();
             else instanceRenderer.DecorationSettings = new() { MaximumResidentChunks = 256, MaximumAdmissionsPerPrepare = 256 };
             instanceRenderer.DecorationSettings = instanceRenderer.DecorationSettings with { GroundCover = qualityProfile.GroundCover };
+            instanceRenderer.SoldierMotion = qualityProfile.SoldierMotion;
             using var coverRenderer = new GroundCoverRenderer(graphics, terrain, terrainRenderer.PresentationProfile, lighting,
                 qualityProfile.GroundCover, qualityProfile.Environment, qualityProfile.VegetationMotion) { Complete = _referenceFixture is not null };
             using var particleRenderer = new ParticleVfxRenderer(graphics, _runtimeAssets, qualityProfile.Particles, lighting,

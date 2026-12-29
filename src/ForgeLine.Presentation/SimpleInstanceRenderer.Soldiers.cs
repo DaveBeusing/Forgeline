@@ -11,6 +11,9 @@ public sealed partial class SimpleInstanceRenderer
     private const int PosedPart = -2, PoseNumberBytes = 8, InfluenceBytes = 8;
     private const int InfluenceSlot = 2, PoseNumberSlot = 3;
 
+    /// <summary>Off, soldiers move with fewer poses and change their posture without steps.</summary>
+    public bool SoldierMotion { get; set; } = true;
+
     private readonly SoldierPoses _poses;
     private readonly List<PoseNumbers> _poseNumbers = [];
     private long _posedSelection = -1;
@@ -53,7 +56,7 @@ public sealed partial class SimpleInstanceRenderer
                 if (group.Mesh.Skin is not { } skin || group.Mesh.Influences is null) continue;
                 ref readonly RenderInstance instance = ref _preparedRoots.Get(_selectionInput.World, part.Root).Instance;
                 _poses.Add(new(part.Root, skin, instance.MechanicalPose.Infantry, instance.Entity, instance.DebugIdentity, part.SkinDetail, part.Diameter,
-                    (part.Views & _selectionFrame.MainViews) != 0, SkinPresentationBounds.LevelOf(group.Key.RuntimeMeshId) == 2));
+                    (part.Views & _selectionFrame.MainViews) != 0, SkinPresentationBounds.LevelOf(group.Key.RuntimeMeshId) == 2) { Simple = !SoldierMotion });
             }
         }
         _poses.Compose(_parallel ? _workers : null);

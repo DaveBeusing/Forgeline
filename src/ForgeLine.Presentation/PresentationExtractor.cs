@@ -1281,7 +1281,21 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         bool reload = hasWeapon && weapon.ReloadUntilTick > tick;
         return new(true, feature.IsWreck, feature.IsWreck && entities.TryGetComponent(entity, out UnitWreckPresentationIdentity wreck) && _infantryDeaths.Contains(wreck.SourceEntity),
             hasWeapon && (weapon.Target.IsValid || entities.HasComponent<AreaFire>(entity)), reload, reload ? (weapon.ReloadUntilTick.Value - tick.Value) * tickSeconds : 0,
-            _infantryHits.Contains(entity), ResolvePosture(entities, entity));
+            _infantryHits.Contains(entity), ResolvePosture(entities, entity)) { Slope = ResolveSlope(entities, entity) };
+    }
+
+    // Units keep their level pose on a hill. Only the soldiers of a squad stand on their own piece of ground.
+    private Vector2 ResolveSlope(EntityRegistry entities, EntityId entity)
+    {
+        const float MostSlope = .6f, OnGround = .3f;
+        if (_extraction is null || !entities.TryGetComponent(entity, out WorldTransform transform)) return default;
+        Vector3 position = transform.Position;
+        // A bridge is level, whatever the ground below it does.
+        if (!_extraction.Scenario.Terrain.TrySampleHeight(position.X, position.Z, out float height) || MathF.Abs(height - position.Y) > OnGround ||
+            !_extraction.Scenario.Terrain.TrySampleNormal(position.X, position.Z, out Vector3 normal) || !(normal.Y > .1f)) return default;
+        Vector3 left = Vector3.Transform(Vector3.UnitX, transform.Rotation), ahead = Vector3.Transform(Vector3.UnitZ, transform.Rotation);
+        var slope = new Vector2(-(normal.X * left.X + normal.Z * left.Z), -(normal.X * ahead.X + normal.Z * ahead.Z)) / normal.Y;
+        return Vector2.Clamp(slope, new(-MostSlope), new(MostSlope));
     }
 
     private InfantryPosture ResolvePosture(EntityRegistry entities, EntityId entity)
