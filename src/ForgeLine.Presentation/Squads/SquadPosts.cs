@@ -20,7 +20,7 @@ internal static class SquadPosts
     /// <summary>The sill is this far above the feet, so a rifle at the shoulder looks through the lower half of the window.</summary>
     private const float SillHeight = 1.02f;
     /// <summary>Metres between the outside of the wall and the middle of a soldier.</summary>
-    private const float Behind = .32f;
+    private const float Behind = .22f;
     private const float MostTurn = 1.1f;
 
     /// <summary>All places that belong to one place of a squad in a building.</summary>
