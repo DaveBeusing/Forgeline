@@ -42,6 +42,7 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
     private int _visualTracesRemaining;
     private int _sensorSlots, _sensorOrdinal;
     private readonly List<EntityId> _bridgeCandidates = new(32);
+    private readonly List<EntityId> _enemies = new(64);
     private readonly SpatialQueryBuffer _queryBuffer = new(512);
     private readonly Dictionary<EntityId, VisualCoverage> _visualCoverage =
         new();
@@ -282,6 +283,10 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
     {
         ForEachCandidate(
             context,
+            sensorEntity,
+            sensor.Faction,
+            visual: true,
+            sensorBudget,
             sensorPosition,
             sensor.RangeMeters,
             candidate =>
@@ -324,6 +329,10 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
 
         ForEachCandidate(
             context,
+            sensorEntity,
+            sensor.Faction,
+            visual: false,
+            sensorBudget,
             sensorPosition,
             sensor.DetectionRangeMeters,
             candidate =>
@@ -392,6 +401,10 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
 
     private void ForEachCandidate(
         SimulationContext context,
+        EntityId sensorEntity,
+        FactionId faction,
+        bool visual,
+        int sensorBudget,
         Vector3 center,
         float rangeMeters,
         Action<EntityId> visitor, ulong rotation = 0)
@@ -401,9 +414,10 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
             _spatialIndex.QueryRadius(
                 center,
                 rangeMeters,
-                _queryBuffer,
-                order: SpatialQueryOrder.StableEntityId);
+                _queryBuffer);
+            if (TryVisitAll(context, sensorEntity, faction, visual, sensorBudget, center, rangeMeters, visitor)) return;
 
+            _queryBuffer.SortStable();
             ReadOnlySpan<EntityId> candidates =
                 _queryBuffer.Results;
 
@@ -443,6 +457,45 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
             _totalCandidates++;
             visitor(fallback[(int)(((long)offset + index) % fallback.Count)]);
         }
+    }
+
+    /// <summary>
+    /// Most sensors see few enemies among many friends. While every enemy in range can be traced, their order makes
+    /// no difference, so neither the order nor the friends cost anything. Returns false without a visit otherwise.
+    /// </summary>
+    private bool TryVisitAll(
+        SimulationContext context,
+        EntityId sensorEntity,
+        FactionId faction,
+        bool visual,
+        int sensorBudget,
+        Vector3 center,
+        float rangeMeters,
+        Action<EntityId> visitor)
+    {
+        int traces = _visualOcclusion is null ? int.MaxValue : Math.Min(sensorBudget, _visualTracesRemaining);
+        int total = _queryBuffer.Count;
+        _enemies.Clear();
+        foreach (EntityId candidate in _queryBuffer.Results)
+        {
+            if (TryGetEnemySignature(context.Entities, sensorEntity, faction, candidate, visual, out _, out _))
+                _enemies.Add(candidate);
+        }
+
+        foreach (EntityId bridge in _bridgeCandidates)
+        {
+            Vector3 delta = context.Entities.GetComponent<WorldTransform>(bridge).Position - center;
+            if (delta.LengthSquared() > rangeMeters * rangeMeters) continue;
+            total++;
+            if (TryGetEnemySignature(context.Entities, sensorEntity, faction, bridge, visual, out _, out _))
+                _enemies.Add(bridge);
+        }
+
+        if (_enemies.Count > traces) return false;
+        _candidatesThisTick += total;
+        _totalCandidates += (ulong)total;
+        foreach (EntityId enemy in _enemies) visitor(enemy);
+        return true;
     }
 
     private static bool TryGetEnemySignature(

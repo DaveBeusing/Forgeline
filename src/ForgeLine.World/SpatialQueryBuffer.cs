@@ -6,6 +6,7 @@ namespace ForgeLine.World;
 public sealed class SpatialQueryBuffer
 {
     private readonly List<EntityId> _entities;
+    private ulong[] _keys = [];
 
     public SpatialQueryBuffer(int initialCapacity = 64)
     {
@@ -32,8 +33,26 @@ public sealed class SpatialQueryBuffer
         _entities.Add(entity);
     }
 
-    internal void SortStable()
+    /// <summary>Puts the results in the order of their identifiers.</summary>
+    public void SortStable()
     {
-        _entities.Sort();
+        // Plain numbers in the order of the identifiers sort several times faster than the identifiers themselves.
+        Span<EntityId> entities = CollectionsMarshal.AsSpan(_entities);
+        if (_keys.Length < entities.Length)
+        {
+            _keys = new ulong[_entities.Capacity];
+        }
+
+        Span<ulong> keys = _keys.AsSpan(0, entities.Length);
+        for (int index = 0; index < keys.Length; index++)
+        {
+            keys[index] = (ulong)entities[index].Index << 32 | entities[index].Generation;
+        }
+
+        keys.Sort();
+        for (int index = 0; index < keys.Length; index++)
+        {
+            entities[index] = new EntityId((uint)(keys[index] >> 32), (uint)keys[index]);
+        }
     }
 }

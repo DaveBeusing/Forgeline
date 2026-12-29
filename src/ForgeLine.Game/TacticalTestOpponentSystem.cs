@@ -236,8 +236,15 @@ public sealed class TacticalTestOpponentSystem : ISimulationSystem
         return contacts;
     }
 
-    private readonly record struct Prospect(
-        IntelligenceContact Contact, EntityId Candidate, TargetClass Class, bool IsLogistics, bool IsCore);
+    private readonly struct Prospect(
+        in IntelligenceContact contact, EntityId candidate, TargetClass targetClass, bool isLogistics, bool isCore)
+    {
+        public readonly IntelligenceContact Contact = contact;
+        public readonly EntityId Candidate = candidate;
+        public readonly TargetClass Class = targetClass;
+        public readonly bool IsLogistics = isLogistics;
+        public readonly bool IsCore = isCore;
+    }
 
     /// <summary>
     /// The contacts of this tick that a unit may go for, looked up once for all units of a side. An identified
@@ -254,7 +261,7 @@ public sealed class TacticalTestOpponentSystem : ISimulationSystem
             if (!contact.IsCurrent) continue;
             if (contact.State == IntelligenceState.Detected)
             {
-                prospects.Add(new(contact, EntityId.Invalid, default, IsLogistics: false, IsCore: false));
+                prospects.Add(new(contact, EntityId.Invalid, default, isLogistics: false, isCore: false));
                 continue;
             }
 
@@ -304,10 +311,27 @@ public sealed class TacticalTestOpponentSystem : ISimulationSystem
 
         foreach (ref readonly Prospect prospect in CollectionsMarshal.AsSpan(Prospects(context.Entities, faction)))
         {
-            IntelligenceContact contact = prospect.Contact;
+            ref readonly IntelligenceContact contact = ref prospect.Contact;
             EntityId candidate = prospect.Candidate;
             int stateRank = candidate.IsValid ? 1 : 0;
             int objectiveRank = prospect.IsCore ? 1 : 0;
+            float distanceSquared =
+                HorizontalDistanceSquared(
+                    origin,
+                    contact.LastKnownPosition);
+            bool better =
+                !found ||
+                stateRank > bestStateRank ||
+                (stateRank == bestStateRank &&
+                 (objectiveRank > bestObjectiveRank ||
+                  (objectiveRank == bestObjectiveRank &&
+                   (distanceSquared < bestDistanceSquared ||
+                    (distanceSquared == bestDistanceSquared &&
+                     contact.ContactKey < selected.ContactKey)))));
+            if (!better)
+            {
+                continue;
+            }
 
             if (candidate.IsValid &&
                 (weapon is null || !weapon.Effectiveness.CanEngage(prospect.Class)))
@@ -321,26 +345,11 @@ public sealed class TacticalTestOpponentSystem : ISimulationSystem
                     defenseRadius * defenseRadius)
                 continue;
 
-            float distanceSquared =
-                HorizontalDistanceSquared(
-                    origin,
-                    contact.LastKnownPosition);
-
-            if (!found ||
-                stateRank > bestStateRank ||
-                (stateRank == bestStateRank &&
-                 (objectiveRank > bestObjectiveRank ||
-                  (objectiveRank == bestObjectiveRank &&
-                   (distanceSquared < bestDistanceSquared ||
-                    (distanceSquared == bestDistanceSquared &&
-                     contact.ContactKey < selected.ContactKey))))))
-            {
-                selected = contact;
-                bestStateRank = stateRank;
-                bestObjectiveRank = objectiveRank;
-                bestDistanceSquared = distanceSquared;
-                found = true;
-            }
+            selected = contact;
+            bestStateRank = stateRank;
+            bestObjectiveRank = objectiveRank;
+            bestDistanceSquared = distanceSquared;
+            found = true;
         }
 
         if (!found)
