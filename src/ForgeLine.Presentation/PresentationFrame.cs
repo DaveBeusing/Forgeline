@@ -32,6 +32,8 @@ internal sealed class PresentationFrame
     internal long CaptureTicks;
     internal FactionIntelligenceSnapshot? Intelligence;
     internal CoverMap? Cover;
+    /// <summary>Houses of the map that are only rubble. The same array until another one collapses.</summary>
+    internal int[] CollapsedHouses = [];
     internal PlayerExperienceSnapshot? Experience;
     internal CargoFleetCapacityObservation? CargoFleet;
     internal PlayerActionSnapshot? Actions;

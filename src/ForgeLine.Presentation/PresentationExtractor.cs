@@ -75,6 +75,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     private readonly FallenSoldiers _fallen = new();
     private Func<Vector3, bool>? _isVisible;
     private SquadSurroundings? _surroundings;
+    private int[] _collapsedHouses = [];
+    private ulong _houseGeometry;
 
     public PresentationExtractor(
         PresentationSnapshotBuffer buffer,
@@ -213,6 +215,13 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         ref readonly PresentationInteractionRequestSnapshot interaction = ref frame.Interaction;
         MatchRuntime scenario = extraction.Scenario;
         frame.Cover = scenario.Services.Cover.Freeze();
+        SettlementBuildingState houses = scenario.Services.SettlementBuildings;
+        if (_houseGeometry != houses.GeometryVersion)
+        {
+            _houseGeometry = houses.GeometryVersion;
+            _collapsedHouses = [.. houses.CaptureChanges().Where(static house => house.Health == 0).Select(static house => house.ObjectIndex)];
+        }
+        frame.CollapsedHouses = _collapsedHouses;
         _cargoReader!.Read(context.Entities, scenario.Inventories, frame.Cargo);
 
         PlayerExperienceSnapshot experience = CapturePlayerExperience(context, interaction);
@@ -271,7 +280,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         SimulationTick first = frame.Steps[0].Tick;
         _cover = frame.Cover;
         if (_extraction is { } match)
-            (_surroundings ??= SquadSurroundings.Of(match.Scenario.Battlefield, match.Scenario.Terrain)).Update(context.Entities, frame.Cover);
+            (_surroundings ??= SquadSurroundings.Of(match.Scenario)).Update(context.Entities, frame.CollapsedHouses);
         LookWith(intelligenceSnapshot);
 
         SimulationSessionId session = _extraction?.Scenario.Simulation.SessionId ?? SimulationSessionId.None;

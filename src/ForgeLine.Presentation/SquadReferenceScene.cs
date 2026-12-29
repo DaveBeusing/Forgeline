@@ -6,6 +6,7 @@ using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Ecs;
 using ForgeLine.Game;
+using ForgeLine.Presentation.Squads;
 using ForgeLine.Simulation;
 using ForgeLine.World;
 
@@ -36,26 +37,26 @@ internal static class SquadReferenceScene
             new PresentationExtractionContext(match, Player, new PresentationInteractionState(), gateway), assets,
             new ChunkDecorationProvider(AuthoredGroundDetail.Create(match.Battlefield, match.Terrain))));
         EntityRegistry entities = match.Simulation.Entities;
-        (Vector2 street, Vector2 along, AxisAlignedBounds house) = FindStreet(match.Battlefield);
+        (Vector2 street, Vector2 along, Vector2 wall) = FindStreet(match);
         var used = new List<Vector2>();
+        (Vector2 Middle, float Radius)[] scenery = [.. match.Battlefield.Settlement.Objects
+            .Where(static item => SettlementCatalog.Models[item.Model].Role != SettlementRole.Crop).Select(static item => GroundBox.Of(item))
+            .Where(box => Vector2.Distance(box.Middle, street) < Reach * 2).Select(static box => (box.Middle, MathF.Max(box.Half.X, box.Half.Y)))];
 
-        // The long side of the house that looks towards the street.
-        Vector2 middle = Flat((house.Minimum + house.Maximum) * .5f), half = Flat(house.Maximum - house.Minimum) * .5f;
-        Vector2 behind = half.X > half.Y ? new(middle.X, middle.Y + MathF.CopySign(half.Y + 1.2f, street.Y - middle.Y))
-            : new(middle.X + MathF.CopySign(half.X + 1.2f, street.X - middle.X), middle.Y);
-        used.Add(behind);
-        Squad(behind, street - behind);
-        Vector2 target = (street + behind) * .5f;
+        used.Add(wall);
+        Squad(wall, street - wall);
+        Vector2 target = (street + wall) * .5f;
 
         BuildingDefinition trench = match.Services.BuildingDefinitions[BuildingIds.Trench];
         Vector2 dug = Free(6);
         EntityId work = entities.CreateEntity();
-        entities.AddComponent(work, new WorldTransform(Ground(dug) + Vector3.UnitY * trench.Footprint.Height * .5f, Quaternion.Identity,
+        entities.AddComponent(work, new WorldTransform(Ground(dug) + Vector3.UnitY * trench.Footprint.Height * .5f, Look(along) * Quaternion.CreateFromAxisAngle(Vector3.UnitY, MathF.PI / 2),
             new(trench.Footprint.Width, trench.Footprint.Height, trench.Footprint.Depth)));
         entities.AddComponent(work, new VisualIdentity(trench.VisualId));
         entities.AddComponent(work, new CompletedBuilding(BuildingIds.Trench, Player, SimulationTick.Zero));
+        entities.AddComponent(work, new Fortification(FortificationKind.Trench));
         entities.AddComponent(work, new ControllableEntity(Player, ControllableEntityCategory.Building));
-        Squad(dug, Vector2.UnitY);
+        Squad(dug, street - dug);
         Squad(Free(4), along);
         EntityId losing = Squad(Free(4), along);
         Vector2 start = street - along * (Ticks * MarchMetersPerTick * .8f);
@@ -74,6 +75,13 @@ internal static class SquadReferenceScene
         }
         if (!snapshots.TryReadLatest(out PresentationSnapshot? snapshot)) throw new InvalidOperationException("The match published no snapshot.");
         Vector3 view = Ground(target);
+        // The effects of the match belong to other moments than the picture.
+        snapshot = new(snapshot.Tick, snapshot.TickDuration, snapshot.SimulationEntityCount,
+            [.. snapshot.Instances.ToArray().Where(static instance => !instance.VfxFeature.IsSpecified)], snapshot.Intelligence, snapshot.SessionId,
+            snapshot.PlayerExperience, playerActions: snapshot.PlayerActions, vfxMetrics: snapshot.VfxMetrics, strategicOverlay: snapshot.StrategicOverlay)
+        {
+            ChunkDecorations = snapshot.ChunkDecorations, DecalMetrics = snapshot.DecalMetrics
+        };
         string fingerprint = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(
             new { kind = VisualReferenceSceneKind.SquadFormations, version = 1, composition.Key, composition.Identity, view, instances = snapshot.Instances.ToArray() }, JsonOptions)));
         TerrainPresentationProfile surface = AuthoredGroundDetail.CreateTerrainProfile(match.Battlefield, match.Terrain, assets);
@@ -90,7 +98,7 @@ internal static class SquadReferenceScene
         EntityId Squad(Vector2 place, Vector2 look)
         {
             EntityId entity = match.UnitFactory.Create(match.Services.UnitDefinitions[UnitIds.RifleSquad], Ground(place), Player);
-            entities.SetComponent(entity, entities.GetComponent<WorldTransform>(entity) with { Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, MathF.Atan2(look.X, look.Y)) });
+            entities.SetComponent(entity, entities.GetComponent<WorldTransform>(entity) with { Rotation = Look(look) });
             return entity;
         }
 
@@ -103,7 +111,7 @@ internal static class SquadReferenceScene
                     (float sine, float cosine) = MathF.SinCos(i * MathF.Tau / 24);
                     Vector2 place = target + new Vector2(sine, cosine) * distance, away = place - street;
                     if (MathF.Abs(away.X * along.Y - away.Y * along.X) < 4 + room || used.Any(other => Vector2.Distance(other, place) < 9) ||
-                        match.Battlefield.StaticNavigationObstacles.Any(solid => Distance(solid, place) < room)) continue;
+                        scenery.Any(item => Vector2.Distance(item.Middle, place) < item.Radius + room)) continue;
                     used.Add(place);
                     return place;
                 }
@@ -111,32 +119,37 @@ internal static class SquadReferenceScene
         }
     }
 
-    /// <summary>A place on a village street with the longest house next to it, and the direction of the street.</summary>
-    private static (Vector2 Street, Vector2 Along, AxisAlignedBounds House) FindStreet(BattlefieldDefinition map)
+    private static Quaternion Look(Vector2 ahead) => Quaternion.CreateFromAxisAngle(Vector3.UnitY, MathF.Atan2(ahead.X, ahead.Y));
+
+    /// <summary>A place on a village street, its direction, and a place at the long wall of the house next to it.</summary>
+    private static (Vector2 Street, Vector2 Along, Vector2 Wall) FindStreet(MatchRuntime match)
     {
-        Vector2[] villages = [.. map.Settlement.Places.Where(static place => place.Kind == SettlementKind.Village).Select(static place => new Vector2(place.X, place.Z) / 1000)];
-        var best = (Street: default(Vector2), Along: default(Vector2), House: default(AxisAlignedBounds), Size: 0f);
-        foreach (var street in map.Settlement.Streets)
+        SettlementPlan settlement = match.Battlefield.Settlement;
+        Vector2[] villages = [.. settlement.Places.Where(static place => place.Kind == SettlementKind.Village).Select(static place => new Vector2(place.X, place.Z) / 1000)];
+        GroundBox[] houses = [.. match.Services.SettlementBuildings.Buildings.Select(house => GroundBox.Of(settlement.Objects[house.ObjectIndex]))
+            .Where(static house => MathF.Max(house.Half.X, house.Half.Y) is > 3.5f and < 9)];
+        (Vector2 Street, Vector2 Along, Vector2 Wall) best = default;
+        float longest = 0;
+        foreach (var street in settlement.Streets)
         {
             Vector2 way = street.End - street.Start;
             float length = way.Length();
             if (length < 40 || !villages.Any(village => Vector2.Distance(village, (street.Start + street.End) * .5f) < 120)) continue;
             way /= length;
-            foreach (AxisAlignedBounds house in map.StaticNavigationObstacles)
+            foreach (GroundBox house in houses)
             {
-                Vector2 middle = Flat((house.Minimum + house.Maximum) * .5f);
-                float at = Vector2.Dot(middle - street.Start, way);
+                float at = Vector2.Dot(house.Middle - street.Start, way);
                 if (at < 18 || at > length - 8) continue;
-                Vector2 place = street.Start + way * at, size = Flat(house.Maximum - house.Minimum);
-                if (Distance(house, place) is < 4 or > 14 || MathF.Max(size.X, size.Y) is var side && (side > 16 || side <= best.Size)) continue;
-                best = (place, way, house, side);
+                Vector2 place = street.Start + way * at, local = house.ToLocal(place);
+                bool across = house.Half.X >= house.Half.Y;
+                float side = across ? house.Half.X : house.Half.Y, away = MathF.Abs(across ? local.Y : local.X) - (across ? house.Half.Y : house.Half.X);
+                if (away is < 5 or > 14 || side <= longest) continue;
+                longest = side;
+                best = (place, way, house.ToWorld(across ? new(0, MathF.CopySign(house.Half.Y + 1.2f, local.Y)) : new(MathF.CopySign(house.Half.X + 1.2f, local.X), 0)));
             }
         }
-        return best.Size > 0 ? (best.Street, best.Along, best.House) : throw new InvalidOperationException("The map has no village street with a house.");
+        return longest > 0 ? best : throw new InvalidOperationException("The map has no village street with a house.");
     }
-
-    private static float Distance(in AxisAlignedBounds solid, Vector2 place) =>
-        Vector2.Distance(place, Vector2.Clamp(place, Flat(solid.Minimum), Flat(solid.Maximum)));
 
     private static Vector2 Flat(Vector3 value) => new(value.X, value.Z);
 }

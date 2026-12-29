@@ -3,7 +3,6 @@ using BenchmarkDotNet.Attributes;
 using ForgeLine.Core;
 using ForgeLine.Presentation;
 using ForgeLine.Presentation.Squads;
-using ForgeLine.World;
 
 namespace ForgeLine.Rendering.Benchmarks;
 
@@ -25,8 +24,8 @@ public class SquadMovementBenchmarks
     [GlobalSetup]
     public void Setup()
     {
-        AxisAlignedBounds[] walls = [.. Enumerable.Range(0, Squads).Select(static i => new AxisAlignedBounds(
-            new(i % Columns * Apart - 6, 0, i / Columns * Apart - 3), new(i % Columns * Apart + 6, 3, i / Columns * Apart - 2)))];
+        GroundBox[] walls = [.. Enumerable.Range(0, Squads).Select(static i => new GroundBox(
+            new(i % Columns * Apart, i / Columns * Apart - 2.5f), Vector2.UnitX, new(6, .5f)))];
         (Vector2, Vector2, float)[] roads = [.. Enumerable.Range(0, 200).Select(static i => (new Vector2(i * 4, 0), new Vector2(i * 4, 800), 3f))];
         _surroundings = new(null, walls, roads);
         for (int i = 0; i < Squads; i++) _positions[i] = new(i % Columns * Apart, 0, i / Columns * Apart);

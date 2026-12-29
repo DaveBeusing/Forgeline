@@ -1,5 +1,8 @@
 using System.Numerics;
 using ForgeLine.Core;
+using ForgeLine.Ecs;
+using ForgeLine.Game;
+using ForgeLine.Simulation;
 using ForgeLine.Presentation.Squads;
 using ForgeLine.World;
 using Xunit;
@@ -48,7 +51,7 @@ public sealed class SquadFormationTests
     public void BehindAWallASquadLinesUpAlongIt(float x, float z, bool alongX)
     {
         // A wall of 12 m by 1 m around the origin.
-        var wall = new SquadSurroundings(null, [new(new(-6, 0, -.5f), new(6, 3, .5f))], []);
+        var wall = new SquadSurroundings(null, [GroundBox.Of(new AxisAlignedBounds(new(-6, 0, -.5f), new(6, 3, .5f)))], []);
         var squad = new Squad(wall, new(x, z)); squad.Wait(200);
         Vector2[] places = [.. Enumerable.Range(0, 4).Select(i => squad.Place(i) + new Vector2(x, z))];
         if (alongX)
@@ -64,9 +67,12 @@ public sealed class SquadFormationTests
     [Fact]
     public void InATrenchASquadSpreadsAlongTheTrench()
     {
-        var cover = new CoverMap(TacticalAreaSet.Empty);
-        cover.SetBuilt([new(new(new(-1, 0, -4), new(1, 1, 4)), .5)]);
-        var ground = new SquadSurroundings(null, [], []); ground.Update(new(), cover);
+        var entities = new EntityRegistry();
+        EntityId trench = entities.CreateEntity();
+        entities.AddComponent(trench, new WorldTransform(default, Quaternion.CreateFromAxisAngle(Vector3.UnitY, MathF.PI / 2), new(8, 1, 2)));
+        entities.AddComponent(trench, new CompletedBuilding(BuildingIds.Trench, new(1), SimulationTick.Zero));
+        entities.AddComponent(trench, new Fortification(FortificationKind.Trench));
+        var ground = new SquadSurroundings(null, [], []); ground.Update(entities, []);
         var squad = new Squad(ground, new(.8f, 1)); squad.Wait(200);
         Vector2[] places = [.. Enumerable.Range(0, 4).Select(i => squad.Place(i) + new Vector2(.8f, 1))];
         Assert.All(places, static place => { Assert.InRange(place.X, -.5f, .5f); Assert.InRange(place.Y, -4, 4); });
@@ -75,9 +81,26 @@ public sealed class SquadFormationTests
     }
 
     [Fact]
+    public void ASquadLinesUpAlongATurnedHouseUntilItCollapses()
+    {
+        Vector2 across = Vector2.Normalize(new(2, 1));
+        var walls = new GroundBox(new(20, 30), across, new(7, 3));
+        var ground = new SquadSurroundings(null, [], [], [(5, walls, false)]);
+        Vector2 start = walls.ToWorld(new(1, 5));
+        var squad = new Squad(ground, start); squad.Wait(200);
+        Vector2[] places = [.. Enumerable.Range(0, 4).Select(i => walls.ToLocal(squad.Place(i) + start))];
+        Assert.All(places, static place => Assert.Equal(3 + SquadSurroundings.BodyRadius + .15f, place.Y, .15f));
+        Assert.True(places.Max(static place => place.X) - places.Min(static place => place.X) > 4);
+        Assert.True(ground.IsInside(walls.Middle));
+        ground.Update(new(), [5]);
+        Assert.False(ground.IsInside(walls.Middle));
+        Assert.False(ground.TryFindCover(start, out _));
+    }
+
+    [Fact]
     public void NobodyWalksThroughAHouse()
     {
-        SquadSurroundings house = new SquadSurroundings(null, [new(new(1, 0, 10), new(9, 6, 20))], []), inside = new SquadSurroundings(null, [new(new(1.02f, 0, 10.02f), new(8.98f, 6, 19.98f))], []);
+        SquadSurroundings house = new SquadSurroundings(null, [GroundBox.Of(new AxisAlignedBounds(new(1, 0, 10), new(9, 6, 20)))], []), inside = new SquadSurroundings(null, [GroundBox.Of(new AxisAlignedBounds(new(1.02f, 0, 10.02f), new(8.98f, 6, 19.98f)))], []);
         var squad = new Squad(house);
         for (int tick = 0; tick < 200; tick++)
         {
