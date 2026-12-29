@@ -37,11 +37,16 @@ internal static class InfantryGaits
     /// <summary>The legs are busy, but the upper body can do something else.</summary>
     internal static bool LeavesArmsFree(InfantryAction action) => action != InfantryAction.Crawl && (IsGait(action) || IsTurn(action));
 
+    internal static bool IsHit(InfantryAction action) => action is InfantryAction.Hit or InfantryAction.HitAhead or InfantryAction.HitLeft or InfantryAction.HitRight;
+    /// <summary>Ends on the ground and stays there.</summary>
+    internal static bool IsFall(InfantryAction action) => action == InfantryAction.Death || action is >= InfantryAction.FallAhead and <= InfantryAction.BlownBack;
+
     /// <summary>0 stands, 1 kneels or keeps low, 2 lies.</summary>
     internal static int Height(InfantryAction action) => action switch
     {
-        InfantryAction.Pinned or InfantryAction.Crawl => 2,
-        InfantryAction.Cover or InfantryAction.Suppression or InfantryAction.CrouchFire or InfantryAction.CrouchWalk or InfantryAction.CrouchRun => 1,
+        InfantryAction.Pinned or InfantryAction.Crawl or InfantryAction.ProneFire or InfantryAction.ProneReload => 2,
+        InfantryAction.Cover or InfantryAction.Suppression or InfantryAction.CrouchFire or InfantryAction.CrouchWalk or InfantryAction.CrouchRun or
+            InfantryAction.CrouchReload or InfantryAction.LauncherAim => 1,
         _ => 0
     };
 

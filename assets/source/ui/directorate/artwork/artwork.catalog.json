@@ -31910,6 +31910,13 @@
     },
     {
       "domain": "FrontendSettingsField",
+      "member": "FallenSoldiers",
+      "role": "utility.display",
+      "availability": "runtime_required",
+      "dynamicLabelRequired": true
+    },
+    {
+      "domain": "FrontendSettingsField",
       "member": "Glow",
       "role": "utility.display",
       "availability": "runtime_required",

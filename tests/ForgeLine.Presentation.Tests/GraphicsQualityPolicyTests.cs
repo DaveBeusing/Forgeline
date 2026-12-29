@@ -21,6 +21,7 @@ public sealed class GraphicsQualityPolicyTests
         Assert.Equal(textures, profile.Textures);
         Assert.Equal(wind, profile.VegetationMotion);
         Assert.Equal(quality != RenderQuality.Low, profile.SoldierMotion);
+        Assert.Equal(quality != RenderQuality.Low, profile.FallenSoldiers);
         Assert.Equal((quality != RenderQuality.Low, quality == RenderQuality.Low ? 0 : .5f), (profile.PostProcessing.InSteps, profile.PostProcessing.Glow));
         Assert.Equal(occlusion, profile.AmbientOcclusion.Quality);
         Assert.Equal(quality >= RenderQuality.High, profile.Reflections);
@@ -64,7 +65,7 @@ public sealed class GraphicsQualityPolicyTests
         {
             Quality = RenderQuality.Ultra, ResolutionScale = .75f, Antialiasing = AntialiasingMode.Disabled,
             Shadows = DirectionalShadowQuality.Low, Textures = TextureDetailQuality.Half,
-            ObjectDetail = RenderQuality.Low, SurfaceDetail = false, VegetationMotion = false, SoldierMotion = false,
+            ObjectDetail = RenderQuality.Low, SurfaceDetail = false, VegetationMotion = false, SoldierMotion = false, FallenSoldiers = false,
             Atmosphere = AtmosphereQuality.Distance, Particles = ParticleQuality.Disabled,
             AmbientOcclusion = AmbientOcclusionQuality.Low
         };
@@ -77,6 +78,7 @@ public sealed class GraphicsQualityPolicyTests
         Assert.False(profile.TerrainDetail.Enabled);
         Assert.False(profile.VegetationMotion);
         Assert.False(profile.SoldierMotion);
+        Assert.False(profile.FallenSoldiers);
         Assert.Equal(AtmosphereQuality.Distance, profile.Atmosphere);
         Assert.Equal(0, profile.Particles.Capacity);
         Assert.Equal(AmbientOcclusionQuality.Low, profile.AmbientOcclusion.Quality);

@@ -276,6 +276,7 @@ internal static class FrontendPresentationAdapter
                 new(GraphicsSettingsText.Get("UnitBrightening"), Toggle(graphics.UnitBrightening, effective.UnitBrightening), IsFocused: focused == FrontendSettingsField.UnitBrightening, CanDecrease: true, CanIncrease: true),
                 new(GraphicsSettingsText.Get("GroundCover"), Choice(graphics.GroundCover, effective.GroundCover.Density), IsFocused: focused == FrontendSettingsField.GroundCover, CanDecrease: true, CanIncrease: true),
                 new(GraphicsSettingsText.Get("SoldierMotion"), Toggle(graphics.SoldierMotion, effective.SoldierMotion), IsFocused: focused == FrontendSettingsField.SoldierMotion, CanDecrease: true, CanIncrease: true),
+                new(GraphicsSettingsText.Get("FallenSoldiers"), Toggle(graphics.FallenSoldiers, effective.FallenSoldiers), IsFocused: focused == FrontendSettingsField.FallenSoldiers, CanDecrease: true, CanIncrease: true),
                 new(GraphicsSettingsText.Get("Glow"), Share(graphics.Glow, effective.PostProcessing.Glow), IsFocused: focused == FrontendSettingsField.Glow, CanDecrease: true, CanIncrease: true),
                 new(GraphicsSettingsText.Get("Sharpness"), Share(graphics.Sharpness, effective.PostProcessing.Sharpness), IsFocused: focused == FrontendSettingsField.Sharpness, CanDecrease: true, CanIncrease: true),
                 new(GraphicsSettingsText.Get("AirLight"), Choice(graphics.AirLight, effective.AirLight), IsFocused: focused == FrontendSettingsField.AirLight, CanDecrease: true, CanIncrease: true),
@@ -289,7 +290,7 @@ internal static class FrontendPresentationAdapter
                 FrontendSettingsField.ZoomToPointer or FrontendSettingsField.CameraSmoothing or FrontendSettingsField.NormalSpeedOnAlert or
                 FrontendSettingsField.HighContrast or FrontendSettingsField.WorldSoundEnabled or FrontendSettingsField.ReducedUiMotion or FrontendSettingsField.UiSoundEnabled or FrontendSettingsField.SurfaceDetail or
                 FrontendSettingsField.VerticalSync or FrontendSettingsField.LowDelay or
-                FrontendSettingsField.VegetationMotion or FrontendSettingsField.UnitBrightening or FrontendSettingsField.SoldierMotion or FrontendSettingsField.InformationalAlerts => FrontendValueKind.Toggle,
+                FrontendSettingsField.VegetationMotion or FrontendSettingsField.UnitBrightening or FrontendSettingsField.SoldierMotion or FrontendSettingsField.FallenSoldiers or FrontendSettingsField.InformationalAlerts => FrontendValueKind.Toggle,
                 FrontendSettingsField.TooltipDelay or FrontendSettingsField.UiScale or FrontendSettingsField.CameraSpeed or FrontendSettingsField.UiSoundVolume or
                 FrontendSettingsField.MasterSoundVolume or FrontendSettingsField.WorldSoundVolume or FrontendSettingsField.AlertSoundVolume or FrontendSettingsField.AmbienceSoundVolume or FrontendSettingsField.ResolutionScale or
                 FrontendSettingsField.Glow or FrontendSettingsField.Sharpness => FrontendValueKind.Slider,
@@ -315,6 +316,7 @@ internal static class FrontendPresentationAdapter
                 FrontendSettingsField.VegetationMotion => graphics.VegetationMotion ?? effective.VegetationMotion,
                 FrontendSettingsField.UnitBrightening => graphics.UnitBrightening ?? effective.UnitBrightening,
                 FrontendSettingsField.SoldierMotion => graphics.SoldierMotion ?? effective.SoldierMotion,
+                FrontendSettingsField.FallenSoldiers => graphics.FallenSoldiers ?? effective.FallenSoldiers,
                 _ => false
             };
             float normalized = settingField switch
