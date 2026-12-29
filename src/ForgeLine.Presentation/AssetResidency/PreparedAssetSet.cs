@@ -29,6 +29,7 @@ internal sealed class PreparedAssetSet
     internal readonly Dictionary<AssetId, RuntimeAnimationData> Animations = [];
     /// <summary>The vertices of all meshes without a skin. A skin deforms its own copy of the vertices.</summary>
     internal readonly MeshVertexPools Vertices = new();
+    private readonly Func<AssetId, bool>? _replaceable;
     private AssetId[]? _unpooled;
     private int _pooled;
     internal long ContainerReads { get; private set; }
@@ -37,9 +38,10 @@ internal sealed class PreparedAssetSet
     internal bool Complete => _pending.Count == 0 && (_failures.Count > 0 || _unpooled is not null && _pooled == _unpooled.Length);
     internal bool Successful => Complete && _failures.Count == 0;
     internal int AssetCount => _planned.Count;
-    internal PreparedAssetSet(RuntimeAssetCatalog catalog, long maximumBytes = MaximumPayloadBytes)
+    /// <param name="replaceable">With streaming: tells whether a coarser model can take the place of a mesh.</param>
+    internal PreparedAssetSet(RuntimeAssetCatalog catalog, long maximumBytes = MaximumPayloadBytes, Func<AssetId, bool>? replaceable = null)
     {
-        _catalog = catalog; _maximumBytes = maximumBytes;
+        _catalog = catalog; _maximumBytes = maximumBytes; _replaceable = replaceable;
         // A closed superset of every reachable visual state in this immutable catalog.
         // UI/audio-only assets are not roots. LOD, skin, damage/attachment material and clip
         // dependencies are followed, including payload references in legacy containers.
@@ -119,7 +121,9 @@ internal sealed class PreparedAssetSet
             Vertices.Add(_unpooled[_pooled], Meshes[_unpooled[_pooled]]);
             _pooled++;
         }
-        if (_pooled == _unpooled.Length) Vertices.Freeze();
+        if (_pooled < _unpooled.Length || Vertices.Frozen) return;
+        if (_replaceable is not null) Vertices.Separate(_replaceable, id => Meshes[id].Vertices.Count);
+        Vertices.Freeze();
     }
     internal void RequireSuccess()
     {

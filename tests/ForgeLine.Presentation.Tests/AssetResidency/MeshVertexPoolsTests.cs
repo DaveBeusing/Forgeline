@@ -36,6 +36,31 @@ public sealed class MeshVertexPoolsTests
     }
 
     [Fact]
+    public void WithStreamingOnlyPoolsThatSaveMuchKeepMeshesThatCanBeReplaced()
+    {
+        AssetId alone = AssetId.Parse("mesh.test.alone"), last = AssetId.Parse("mesh.test.last");
+        AssetId[] states = [.. Enumerable.Range(0, 3).Select(static state => AssetId.Parse($"mesh.test.state{state}"))];
+        var meshes = new Dictionary<AssetId, RuntimeMeshData>
+        {
+            [alone] = Mesh([.. Enumerable.Range(1000, 40)]), [last] = Mesh([.. Enumerable.Range(2000, 40)]),
+            [states[0]] = Mesh([.. Enumerable.Range(0, 100)]), [states[1]] = Mesh([.. Enumerable.Range(1, 100)]), [states[2]] = Mesh([.. Enumerable.Range(2, 100)])
+        };
+        var pools = new MeshVertexPools();
+        foreach ((AssetId id, RuntimeMeshData mesh) in meshes) pools.Add(id, mesh);
+        Assert.Equal(3, pools.Count);
+        pools.Separate(id => id != last, id => meshes[id].Vertices.Count);
+        pools.Freeze();
+        Assert.False(pools.TryGet(alone, out _));
+        Assert.True(pools.TryGet(last, out _));
+        Assert.All(states, id => Assert.True(pools.TryGet(id, out _)));
+        // The emptied pool takes no memory, and the numbers of the others stay.
+        Assert.True(pools.Vertices(0).IsEmpty);
+        Assert.False(pools.Vertices(1).IsEmpty);
+        Assert.False(pools.Vertices(2).IsEmpty);
+        Assert.Throws<InvalidOperationException>(() => pools.Separate(static _ => true, static _ => 0));
+    }
+
+    [Fact]
     public void StreamedPooledMeshesDropOnlyTheirIndicesAndCanReturnWithEveryCorner()
     {
         using var fixture = new ResidencyFixture();

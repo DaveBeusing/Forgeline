@@ -19,6 +19,7 @@ internal sealed class MeshVertexPools
     private Dictionary<RuntimeMeshVertex, Place> _places = new(ByContent.Instance);
     private readonly Dictionary<AssetId, Mesh> _meshes = [];
     private bool _frozen;
+    internal bool Frozen => _frozen;
     internal void Freeze()
     {
         if (_frozen) return;
@@ -54,6 +55,21 @@ internal sealed class MeshVertexPools
         var indices = new uint[mesh.Indices.Count];
         for (int i = 0; i < indices.Length; i++) indices[i] = moved[mesh.Indices[i]];
         _meshes.Add(id, new(pool, indices));
+    }
+
+    /// <summary>
+    /// With streaming, a shared buffer stays as long as the match, no matter how few of its meshes are in view. Pools that save
+    /// less than half are taken apart again if a coarser model can replace one of their meshes. Those can then leave completely.
+    /// </summary>
+    internal void Separate(Func<AssetId, bool> replaceable, Func<AssetId, int> verticesOf)
+    {
+        if (_frozen) throw new InvalidOperationException("Completed vertex pools cannot change after publication.");
+        foreach (var pool in _meshes.Keys.GroupBy(id => _meshes[id].Pool).ToArray())
+        {
+            if (!pool.Any(replaceable) || pool.Sum(id => (long)verticesOf(id)) >= 2L * _pools[pool.Key].Count) continue;
+            foreach (AssetId id in pool) _meshes.Remove(id);
+            _pools[pool.Key] = [];
+        }
     }
 
     internal void Clear()

@@ -115,18 +115,20 @@ internal sealed partial class ResidentAssetStore : IDisposable
         ArgumentOutOfRangeException.ThrowIfGreaterThan(residentBudget, MaximumResidentBytes);
         _residentBudget = residentBudget;
         _textureDetail = textureDetail;
-        _prepared = streaming is null ? new(catalog) : new(catalog, MaximumStreamedPayloadBytes);
+        if (streaming is not null)
+            foreach (RuntimeAssetRecord record in catalog.Manifest.Assets)
+                if (record is { Type: RuntimeAssetType.Mesh, Lods.Count: > 0 })
+                {
+                    // The last level can be a card with a material of its own. It cannot stand in for a mesh, the level before it can.
+                    AssetId[] levels = [AssetId.Parse(record.Id), .. record.Lods.Select(static lod => AssetId.Parse(lod.AssetId))];
+                    levels = [.. levels.Where(id => catalog.TryGet(id, out var level) && level!.MaterialReferences.SequenceEqual(record.MaterialReferences))];
+                    foreach (AssetId id in levels.SkipLast(1)) _coarsest.TryAdd(id, levels[^1]);
+                }
+        _prepared = streaming is null ? new(catalog) : new(catalog, MaximumStreamedPayloadBytes, _coarsest.ContainsKey);
         while (!_prepared.PrepareStep(CancellationToken.None)) { }
         AssetPreparationScope.ThrowIfStopped();
         if (streaming is { } detail)
         {
-            foreach (RuntimeAssetRecord record in catalog.Manifest.Assets)
-                if (record is { Type: RuntimeAssetType.Mesh, Lods.Count: > 0 })
-                {
-                    AssetId coarsest = AssetId.Parse(record.Lods[^1].AssetId);
-                    _coarsest.TryAdd(AssetId.Parse(record.Id), coarsest);
-                    foreach (var lod in record.Lods.Take(record.Lods.Count - 1)) _coarsest.TryAdd(AssetId.Parse(lod.AssetId), coarsest);
-                }
             _streamer = new(graphics, catalog, detail.BudgetBytes);
             // Pool vertices cannot be evicted separately: reserve each frozen pool once, even before its first fine mesh arrives.
             for (int pool = 0; pool < _prepared.Vertices.Count; pool++)
