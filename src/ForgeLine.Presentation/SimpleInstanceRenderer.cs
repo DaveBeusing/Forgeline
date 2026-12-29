@@ -281,7 +281,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
             int submitted = LastDiagnostics.RuntimeMeshInstances + LastDiagnostics.FallbackMeshInstances;
             return new InstanceSubmissionMetrics(_instanceStaging.Length, retained, _batches.Count,
                 submitted, _viewUploadBytes, WorkMetrics.PipelineBindings, WorkMetrics.TextureBindings)
-            { FrameUploadBytes = _frameUploadBytes, SelectedPartCapacity = SelectedPartCapacity, SnapshotIndexBytes = _snapshotIndexBytes, MechanicalPartInstances = mechanical, MechanicalTransformScratchBytes = MechanicalMeshValidation.MaximumParts * 64, SkinEvaluatedPoses = _skinFrames?.EvaluatedPoses ?? 0, SkinStaticFallbacks = _skinFrames?.StaticFallbacks ?? 0, SkinUploadBytes = _skinFrames?.ResidentBytes ?? 0 };
+            { FrameUploadBytes = _frameUploadBytes, SelectedPartCapacity = SelectedPartCapacity, SnapshotIndexBytes = _snapshotIndexBytes, MechanicalPartInstances = mechanical, MechanicalTransformScratchBytes = MechanicalMeshValidation.MaximumParts * 64, SkinEvaluatedPoses = _skinFrames.Sum(static poses => poses?.EvaluatedPoses ?? 0), SkinStaticFallbacks = _skinFrames.Sum(static poses => poses?.StaticFallbacks ?? 0), SkinUploadBytes = _skinFrames.Sum(static poses => poses?.ResidentBytes ?? 0) };
         }
     }
 
@@ -376,7 +376,8 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         _preparedRoots.Clear();
         _worldLods.Clear(); _activeLodHistory = null;
         _decorations?.Dispose(); _decorations = null;
-        _skinFrames?.Dispose(); _skinFrames = null;
+        foreach (SkinFrameCache? poses in _skinFrames) poses?.Dispose();
+        Array.Clear(_skinFrames);
         _runtimeAssets?.Dispose();
         _indexBuffer.Dispose();
         _vertexBuffer.Dispose();

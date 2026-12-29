@@ -33,6 +33,8 @@ internal sealed class UnitHighlights
     private PlayerId _player;
     private float _pixelScale = 1;
 
+    internal uint Player => (uint)_player.Value;
+
     public bool Active => _player.IsSpecified && _settings.UnitHighlights != UnitHighlightMode.Off;
 
     public ReadOnlySpan<Vector2> OutlineDirections =>
@@ -60,7 +62,6 @@ internal sealed class UnitHighlights
     /// <summary>The same colors for units that the graphics card chooses.</summary>
     internal void Describe(SelectionFrameData frame, Vector2 pixel)
     {
-        frame[SelectionFrameData.Player] = (uint)_player.Value;
         frame[SelectionFrameData.HighlightMode] = _settings.UnitHighlights == UnitHighlightMode.All ? 1u : 2u;
         ReadOnlySpan<Vector2> directions = OutlineDirections;
         frame[SelectionFrameData.OutlineCount] = (uint)directions.Length;
@@ -72,6 +73,22 @@ internal sealed class UnitHighlights
             Vector4 color = _settings.TeamColor(enemy, enemy ? Enemy : Friendly);
             frame.SetColors(enemy, color, color, PointedColor(color));
         }
+    }
+
+    /// <summary>Whose cloth a unit wears, even while no unit is highlighted: 0 nobody's, 1 the player's, 2 the enemy's.</summary>
+    internal float TeamOf(in RenderInstance instance)
+    {
+        PlayerId owner = instance.Selectable.Owner;
+        return !instance.UnitFeature.IsSpecified || instance.UnitFeature.IsWreck || !owner.IsSpecified ? 0 : owner == _player ? 1 : 2;
+    }
+
+    /// <summary>The colors of both sides for the shaders. Their highest byte stays empty, so that the bits are never an invalid number.</summary>
+    internal (float Own, float Enemy) TeamColors()
+    {
+        return (Pack(_settings.TeamColor(false, Friendly)), Pack(_settings.TeamColor(true, Enemy)));
+
+        static float Pack(Vector4 color) => BitConverter.UInt32BitsToSingle(Channel(color.X) | Channel(color.Y) << 8 | Channel(color.Z) << 16);
+        static uint Channel(float value) => (uint)MathF.Round(Math.Clamp(value, 0, 1) * 255);
     }
 
     // Pointing at a unit or its group stands out from the current selection.

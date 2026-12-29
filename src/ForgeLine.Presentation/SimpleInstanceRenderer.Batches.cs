@@ -19,7 +19,8 @@ public sealed partial class SimpleInstanceRenderer
     private int _activeBatchCount;
     private InstanceRenderData[] _instanceStaging = [];
     private bool _stagingPooled;
-    private SkinFrameCache? _skinFrames;
+    // One for every detail level, so that squads in the distance do not take the room of those in front.
+    private readonly SkinFrameCache?[] _skinFrames = new SkinFrameCache?[3];
     // The memory that the workers fill for the current view: the upload buffer itself, or staging memory.
     private Memory<byte> _gatherMemory;
     private InstanceRenderData[]? _gatherStaging;
@@ -34,7 +35,7 @@ public sealed partial class SimpleInstanceRenderer
         ResetBatches();
         bool main = _views[view].IsMain;
         if (main) RetainLods();
-        _skinFrames?.Begin(frameIndex, !main, cascade > 0);
+        foreach (SkinFrameCache? poses in _skinFrames) poses?.Begin(frameIndex, !main, cascade > 0);
         Span<PartGroup> groups = CollectionsMarshal.AsSpan(_partGroups);
         foreach (ref PartGroup group in groups) group.Batch = group.ForegroundBatch = null;
         // Whole groups of a block go into a batch without looking at their parts.
@@ -129,8 +130,9 @@ public sealed partial class SimpleInstanceRenderer
     // Returns null if the soldiers keep their unposed mesh. They then share the draw call of all other copies.
     private InstanceBatch? PosedBatch(in PartGroup group, in SelectedPart part, int frameIndex, int cascade, bool main, bool foreground, long order)
     {
-        if (_skinFrames is null) { _skinFrames = new SkinFrameCache(_graphics); _skinFrames.Begin(frameIndex, !main, cascade > 0); }
-        RuntimeMeshBuffers mesh = _skinFrames.Resolve(group.Key.RuntimeMeshId, group.Mesh,
+        ref SkinFrameCache? poses = ref _skinFrames[SkinPresentationBounds.LevelOf(group.Key.RuntimeMeshId)];
+        if (poses is null) { poses = new SkinFrameCache(_graphics); poses.Begin(frameIndex, !main, cascade > 0); }
+        RuntimeMeshBuffers mesh = poses.Resolve(group.Key.RuntimeMeshId, group.Mesh,
             _preparedRoots.Get(_selectionInput.World, part.Root).Instance.MechanicalPose.Infantry, part.SkinDetail, out int variant);
         if (variant < 0) return null;
         InstanceBatchKey key = group.Key with { PartIndex = -2 - variant, Kind = foreground ? InstanceBatchKind.Foreground : group.Key.Kind };
@@ -357,8 +359,8 @@ public sealed partial class SimpleInstanceRenderer
         internal void Release() { Parts.Release(); Copies.Release(); MotionParts.Release(); }
     }
 
-    private static InstanceRenderData CreateInstanceRenderData(in Matrix4x4 world, Vector4 color, int material, float unitLight) =>
-        new(world, color, new(BitConverter.Int32BitsToSingle(material), 0, 0, 0), new(0, 0, 0, unitLight));
+    private static InstanceRenderData CreateInstanceRenderData(in Matrix4x4 world, Vector4 color, int material, float unitLight, float team) =>
+        new(world, color, new(BitConverter.Int32BitsToSingle(material), 0, 0, 0), new(team, 0, 0, unitLight));
 
     // The size is part of the recorded picture data. Highlights keep their placement where objects have the material.
     [StructLayout(LayoutKind.Sequential)]

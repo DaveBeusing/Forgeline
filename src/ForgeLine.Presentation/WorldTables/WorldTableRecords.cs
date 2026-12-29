@@ -54,13 +54,14 @@ internal record struct PartRecord
     internal int Material;
     internal float UnitLight;
     internal uint Object;
-    private readonly uint _unused;
+    /// <summary>Whose colors it wears: 0 nobody's, 1 those of the player, 2 those of the enemy.</summary>
+    internal float Team;
 
-    internal static PartRecord Create(in Matrix4x4 place, Vector4 color, int material, float unitLight, bool onObject) => new()
+    internal static PartRecord Create(in Matrix4x4 place, Vector4 color, int material, float unitLight, float team, bool onObject) => new()
     {
         X = new(place.M11, place.M12, place.M13), Y = new(place.M21, place.M22, place.M23),
         Z = new(place.M31, place.M32, place.M33), Origin = new(place.M41, place.M42, place.M43),
-        Color = color, Material = material, UnitLight = unitLight, Object = onObject ? 0 : NoObject
+        Color = color, Material = material, UnitLight = unitLight, Team = team, Object = onObject ? 0 : NoObject
     };
 
     private static ReadOnlySpan<byte> BytesOf(in PartRecord record) => MemoryMarshal.AsBytes(new ReadOnlySpan<PartRecord>(in record));

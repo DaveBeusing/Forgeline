@@ -66,6 +66,7 @@ internal readonly record struct RuntimeMaterialResources(
 {
     public Vector2 UvOffset { get; init; }
     public bool Foliage { get; init; }
+    public bool TeamColor { get; init; }
     public bool Views { get; init; }
 
     internal SurfaceKind Kind => Views ? Foliage ? SurfaceKind.FoliageCard : SurfaceKind.Card : Foliage ? SurfaceKind.Foliage : SurfaceKind.Textured;
@@ -84,7 +85,8 @@ internal readonly record struct RuntimeMaterialResources(
 
     internal GraphicsMaterialDescription Describe() => new(BaseColorTexture, NormalTexture, OrmTexture, EmissiveTexture)
     {
-        UvScale = UvScale, UvOffset = UvOffset, Roughness = RoughnessFactor, Metallic = MetallicFactor, EmissiveStrength = EmissiveMultiplier
+        UvScale = UvScale, UvOffset = UvOffset, Roughness = RoughnessFactor, Metallic = MetallicFactor, EmissiveStrength = EmissiveMultiplier,
+        TeamColor = TeamColor
     };
 }
 

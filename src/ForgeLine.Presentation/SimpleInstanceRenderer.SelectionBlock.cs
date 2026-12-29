@@ -269,9 +269,11 @@ public sealed partial class SimpleInstanceRenderer
             look.Mesh = look.Material = look.Attachment = look.Turret = look.FadeMesh = look.ShadowMesh = -1;
             look.RetainedLod = -1;
             bool drawn = ResolveLook(input, instance, diameter, past?.Level ?? 0, views, firstViews, ref look);
+            float skinDetail = instance.MechanicalPose.Infantry.IsSpecified ? MechanicalDetailWeight(diameter, SkinPresentationBounds.PosedPixels, owner._lodDiameterScale) : -1;
             LevelFade fade = default;
-            // Without fades, level 0 is also the answer for an object that is not listed.
-            if ((look.RetainedLod > 0 || look.RetainedLod == 0 && owner._fadeClock != 0) && lodKey is { } key && (views & frame.MainViews) != 0)
+            // Without fades, level 0 is also the answer for an object that is not listed. The graphics card may show squads that stand
+            // still, and keeps their level for itself. They always have the lowest one, so the next choice starts anew on every path.
+            if ((look.RetainedLod > 0 || look.RetainedLod == 0 && owner._fadeClock != 0) && skinDetail != 0 && lodKey is { } key && (views & frame.MainViews) != 0)
             {
                 fade = owner._fadeClock != 0 && past is { } known ? known.Next(look.RetainedLod, owner._fadeClock) : new(look.RetainedLod, look.RetainedLod, 0);
                 Lods.Add(new(key, fade));
@@ -362,10 +364,10 @@ public sealed partial class SimpleInstanceRenderer
                 Root = rootIndex, FreePlace = free, Views = (byte)views, Foreground = unit || effect,
                 Decal = textured && (decal || instance.WorldFeature.Kind == WorldPresentationKind.Decal),
                 Material = textured ? look.Material : -1, Color = color, Motion = motion, Diameter = diameter,
+                Team = owner._highlights.TeamOf(instance),
                 Light = unit && !instance.UnitFeature.IsWreck ? owner._lighting.UnitLight :
                     infrastructure && !instance.InfrastructureFeature.CastsShadow ? GroundLit : 0,
-                SkinDetail = instance.MechanicalPose.Infantry.IsSpecified
-                    ? MechanicalDetailWeight(diameter, SkinPresentationBounds.DetailThreshold(instance), owner._lodDiameterScale) : -1
+                SkinDetail = skinDetail
             };
             if (look.Forest) AddForest(transform, place, look, part, frame.MainViews);
             else AddParts(instance, transform, place, look.Mesh, part);
@@ -396,7 +398,7 @@ public sealed partial class SimpleInstanceRenderer
                 UnitPresentationDefinition definition = UnitPresentationCatalog.Get(instance.UnitFeature.Unit);
                 material = definition.MaterialAssetId;
                 bool wreck = instance.UnitFeature.IsWreck;
-                look.Mesh = FindMesh(wreck && !(lod == UnitAssetLod.Lod0 && instance.MechanicalPose.Infantry is { IsSpecified: true, Action: InfantryAction.Death })
+                look.Mesh = FindMesh(wreck && !SkinPresentationBounds.ShowsDeath(instance, diameter, owner._lodDiameterScale)
                     ? UnitPresentationCatalog.ResolveWreckAssetId(instance.UnitFeature) : definition.GetMeshAssetId(lod));
                 if (look.Mesh < 0 && !_unresolved && owner._runtimeAssets is not null && lod != UnitAssetLod.Lod0 && !wreck)
                 {
@@ -499,7 +501,7 @@ public sealed partial class SimpleInstanceRenderer
 
             if (look.Mesh >= 0 && !look.Building && instance.WorldFeature.Kind != WorldPresentationKind.ResourceDeposit && owner.MeshOf(look.Mesh).HasMaterial)
                 material = owner.MeshOf(look.Mesh).MaterialId.Value;
-            if (owner._runtimeAssets is not null && material is not null) look.Material = FindMaterial(material);
+            if (owner._runtimeAssets is not null && material is not null) look.Material = FindMaterial(UnitCamouflageMaterials.Resolve(material, owner.Camouflage));
             return true;
         }
 
@@ -562,8 +564,8 @@ public sealed partial class SimpleInstanceRenderer
             if (source.Moves)
                 Moving.Add(new(mesh >= 0 ? owner._passMeshEntries[mesh].Id : default, geometryPart, _partSway.HasValue, _partSway ?? default));
             int material = source.Material >= 0 ? owner.MaterialOf(source.Material).TableIndex : 0;
-            Data.Add(CreateInstanceRenderData(transform, source.Color, material, source.Light));
-            Records.Add(PartRecord.Create(place, source.Color, material, source.Light, onObject: !source.FreePlace));
+            Data.Add(CreateInstanceRenderData(transform, source.Color, material, source.Light, source.Team));
+            Records.Add(PartRecord.Create(place, source.Color, material, source.Light, source.Team, onObject: !source.FreePlace));
             if (skinned || source.Foreground) Special.Add(position);
             if (skinned) return;
             bool foreground = source.Foreground && !source.Decal;

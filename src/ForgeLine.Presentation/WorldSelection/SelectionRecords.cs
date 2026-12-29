@@ -18,8 +18,6 @@ internal enum SelectionTraits : uint
     CastsShadow = 16,
     /// <summary>Its motion counts for the picture.</summary>
     Moves = 32,
-    /// <summary>A squad that keeps low. It shows its full detail for longer, because the others only know standing figures.</summary>
-    KeepsLow = 64,
     /// <summary>Keeps its place and its look, so its shadow can be kept too.</summary>
     Still = 128
 }

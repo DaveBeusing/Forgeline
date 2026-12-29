@@ -85,19 +85,17 @@ internal static class SkinPresentationBounds
     {
         var pose = instance.MechanicalPose.Infantry;
         if (instance.UnitFeature.IsWreck && !(pose.IsSpecified && pose.Action == InfantryAction.Death)) return 2;
-        float threshold = DetailThreshold(instance);
-        if (threshold < StandardDetailPixels && (double)diameter * scale >= threshold * (previous == 0 ? 1 : 1 + ScreenSpaceLod.Hysteresis)) return 0;
         return ScreenSpaceLod.Select(diameter, previous, diameterScale: scale);
     }
-    private const float StandardDetailPixels = 90, LowPostureDetailPixels = 30;
     /// <summary>
-    /// Diameter on screen below which a unit shows its unposed mesh. The reduced meshes only show standing figures,
-    /// so squads that keep low stay posed for longer. Otherwise their state would vanish at normal playing distance.
+    /// Diameter on screen in pixels below which a squad stands still. All detail levels have the same joints,
+    /// so what a squad does stays readable at every playing distance.
     /// </summary>
-    internal static float DetailThreshold(in RenderInstance instance) =>
-        KeepsLow(instance.MechanicalPose.Infantry) ? LowPostureDetailPixels : StandardDetailPixels;
-    internal static bool KeepsLow(in InfantryAnimationPose pose) => pose is { IsSpecified: true, Action: InfantryAction.Suppression or InfantryAction.Cover or
-        InfantryAction.Pinned or InfantryAction.CrouchFire or InfantryAction.CrouchWalk };
+    internal const float PosedPixels = 12;
+    internal static bool ShowsDeath(in RenderInstance instance, float diameter, float scale) =>
+        instance.MechanicalPose.Infantry is { IsSpecified: true, Action: InfantryAction.Death } && SimpleInstanceRenderer.MechanicalDetailWeight(diameter, PosedPixels, scale) > 0;
+    /// <summary>The detail level that a mesh of a unit is made for.</summary>
+    internal static int LevelOf(AssetId mesh) => mesh.Value.EndsWith(".lod2", StringComparison.Ordinal) ? 2 : mesh.Value.EndsWith(".lod1", StringComparison.Ordinal) ? 1 : 0;
     internal static AxisAlignedBounds Resolve(in RenderInstance instance)
     {
         if (instance.ResourceField is { } field)

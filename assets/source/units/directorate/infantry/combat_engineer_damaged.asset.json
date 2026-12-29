@@ -4,5 +4,5 @@
   "materialReferences": [
     "material.directorate.unit.rifle_squad"
   ],
-  "source": "../sources/infantry/combat_engineer_damaged.gltf"
+  "source": "../authoring/infantry/combat_engineer_damaged.glb"
 }

@@ -10,6 +10,41 @@ namespace ForgeLine.Presentation.Tests;
 
 public sealed class UnitHighlightTests
 {
+    [Fact]
+    public void UniformsWearTheColorOfTheirSideEvenWithoutHighlights()
+    {
+        PlayerId player = new(1), opponent = new(2);
+        var highlights = new UnitHighlights();
+        highlights.Configure(new(player), new() { UnitHighlights = UnitHighlightMode.Off }, 1);
+        RenderInstance own = Squad(player, UnitPresentationDamageState.Intact);
+        Assert.Equal(1, highlights.TeamOf(own));
+        Assert.Equal(2, highlights.TeamOf(Squad(opponent, UnitPresentationDamageState.Critical)));
+        Assert.Equal(0, highlights.TeamOf(Squad(opponent, UnitPresentationDamageState.Wreck)));
+        Assert.Equal(0, highlights.TeamOf(own with { Selectable = default }));
+
+        (float ownColor, float enemyColor) = highlights.TeamColors();
+        Assert.Equal(0x00EBD157u, BitConverter.SingleToUInt32Bits(ownColor));
+        Assert.Equal(0x00334CF2u, BitConverter.SingleToUInt32Bits(enemyColor));
+        highlights.Configure(new(player), new() { TeamPalette = TacticalTeamPalette.BlueOrange }, 1);
+        Assert.NotEqual((ownColor, enemyColor), highlights.TeamColors());
+
+        static RenderInstance Squad(PlayerId owner, UnitPresentationDamageState state) =>
+            new(new(1, 1), new(Vector3.Zero, Quaternion.Identity, Vector3.One), new(1), RenderMaterialHandle.Default, RenderVisibilityMask.World,
+                Selectable: new(owner, ControllableEntityCategory.Unit), UnitFeature: new(UnitIds.RifleSquad, state));
+    }
+
+    [Theory]
+    [InlineData(UnitCamouflage.Temperate, "material.directorate.unit.rifle_squad")]
+    [InlineData(UnitCamouflage.Winter, "material.directorate.unit.infantry.winter")]
+    [InlineData(UnitCamouflage.Desert, "material.directorate.unit.infantry.desert")]
+    public void OnlyUniformsFollowTheClimate(UnitCamouflage camouflage, string uniform)
+    {
+        foreach (UnitId squad in (UnitId[])[UnitIds.RifleSquad, UnitIds.CombatEngineer])
+            Assert.Equal(uniform, UnitCamouflageMaterials.Resolve(UnitPresentationCatalog.Get(squad).MaterialAssetId, camouflage));
+        string tank = UnitPresentationCatalog.Get(UnitIds.MainBattleTank).MaterialAssetId;
+        Assert.Equal(tank, UnitCamouflageMaterials.Resolve(tank, camouflage));
+    }
+
     private static readonly PlayerId Player = new(1);
 
     [Fact]

@@ -100,7 +100,7 @@ public sealed partial class SimpleInstanceRenderer
             constants[
                 MatrixRootConstantCount..]);
 
-        constants[30] = 0; constants[31] = 0;
+        (constants[30], constants[31]) = _highlights.TeamColors();
         constants[32] = camera.Position.X; constants[33] = camera.Position.Y; constants[34] = camera.Position.Z;
 
         Span<float> highlightConstants = stackalloc float[UnitHighlightPipeline.RootConstantCount];

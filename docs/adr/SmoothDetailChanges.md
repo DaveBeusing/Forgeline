@@ -17,6 +17,7 @@ Units, buildings and houses jumped from one detail level to the next. Plants ble
 - **View cards:** the last level of trees, bushes, dead trunks and large houses is a card of two triangles that always faces the camera. It shows a picture of the object from about the same direction, out of eight directions around it and four heights. The pixel follows its line of sight through the depth of the picture, which corrects the outline between two directions. Around the middle between them the pattern mixes both pictures.
 - **The asset compiler takes the pictures.** A file `*.views.json` names the meshes and materials. The compiler draws them without a graphics card and writes colors, normals with the depth, and the surface. Trees use 64 pixels per picture in one sheet for summer and one for autumn. Houses use 48.
 - **Cards are lit and placed like the object.** The normals turn with it. The depth moves every pixel to its place, so a card meets the ground, its neighbors and the shadows like a mesh. Pixels only move back from the front of the card, so hidden cards are still rejected early.
+- **Leaves in the gaps of a crown** are darker in the pictures, because a card casts no shadow on itself. The strength is chosen so that a card is as bright as the crown that it replaces.
 - **Shadows of cards** turn to the light and show what the light sees.
 
 ## Alternatives
@@ -29,8 +30,10 @@ Units, buildings and houses jumped from one detail level to the next. Plants ble
 
 ## Consequences
 
-- @@MEASURE
-- The sheets add about 17 MB of graphics memory at full texture detail and are loaded in levels like other textures.
+- Between 40 m and 1,930 m, about 0.2 percent of the plants were drawn twice, and 3 percent at the worst height. The limit is 5 percent.
+- In a zoom from 50 m to 1,900 m over a wood with houses, no picture differed from the one before it by more than 1.25 times the difference around it. `ZoomPathTests` checks this.
+- A distant tree has two triangles instead of eight, a distant house two instead of up to 646.
+- The sheets add about 19 MB of graphics memory at full texture detail and are loaded in levels like other textures.
 - The first compilation of the sheets takes a few minutes. Blocks that repeat in a texture are now encoded only once, which also speeds up other sheets with empty places.
 - Pictures of cards do not follow the wind. At their size a crown moves by less than one pixel.
 - The time on a graphics card is an open measurement.

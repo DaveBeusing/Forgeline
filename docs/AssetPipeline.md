@@ -77,7 +77,7 @@ existing unit/building geometry, rigid ranges and socket frames in editable Blen
 projects, exporting verified glTF/GLB source clones for this same compiler. Source
 material/texture definitions stay authoritative; outputs are isolated under artifacts.
 
-The optional [infantry skinning path](InfantrySkinAssets.md) extends the shared animation sampler with bounded glTF skins, editable four-figure rigs and CPU skinning through existing instanced draws. Compiler 1.12.0 appends Skin type 6 and skeletal clip payload version 2; rigid version-1 clips and static meshes remain compatible.
+The optional [infantry skinning path](InfantrySkinAssets.md) extends the shared animation sampler with bounded glTF skins, editable four-figure rigs and CPU skinning through existing instanced draws. Skin type 6 has payload version 2 and skeletal clips have version 2; rigid version-1 clips and static meshes remain compatible.
 
 ## Purpose
 
@@ -639,7 +639,7 @@ See [World Asset Presentation](WorldAssetPresentation.md) for how stable world a
 
 ## Committed Directorate Vertical Slice unit assets
 
-The first production-oriented gameplay-unit set lives below `assets/source/units/directorate/`. Six unit families provide stable LOD0/LOD1/LOD2 meshes, separate collision assets, runtime materials, strategic-symbol materials, and required gameplay-facing sockets. The existing Combat Engineer reuses the Rifle Squad visual family rather than creating a duplicate asset lineage.
+The first production-oriented gameplay-unit set lives below `assets/source/units/directorate/`. Six unit families provide stable LOD0/LOD1/LOD2 meshes, separate collision assets, runtime materials, strategic-symbol materials, and required gameplay-facing sockets. Rifle Squad and Combat Engineer have models of their own and share one uniform material.
 
 The production units retain their established typed mechanical articulation and VFX sockets. Optional independent rigid clips are available through the [bounded clip contract](RigidClipAssets.md); production unit definitions do not opt into clips automatically.
 
@@ -714,6 +714,8 @@ The Blender masters of the former flat textures stay as saved sources, see [Save
 
 A material with `"foliage": true` in its source file is drawn from both sides and cut out by the alpha of its base color. The blue part of its ORM texture says how much of a pixel is leaf, so that light shines through leaves and not through bark. Shadows use the same cut.
 
+A material with `"teamColor": true` is an opaque uniform. The alpha of its base color is the share of the painted color; the rest takes the [color of the side](InfantrySkinAssets.md#uniforms-and-team-color). It cannot be combined with foliage.
+
 ### View sheets
 
 A file `*.views.json` describes a sheet with pictures of objects from many directions. The [view cards](Graphics.md#view-cards) of distant trees and houses show them. The file holds the size of a picture in pixels, the number of directions around the object (`yaws`) and of heights (`pitches`), the number of objects side by side (`columns`), the materials that may appear, and the meshes.
@@ -786,13 +788,13 @@ state mappings are retained. Qualification totals describe recorded revisions.
 
 ## Infantry and battlefield source owner
 
-`build/Author-InfantryBattlefield.py` reads editable infantry and battlefield JSON
-recipes, exporting 58 actual glTFs with inspectable groups. `--output` isolates
+The infantry comes from the [Blender masters of the soldiers](InfantrySkinAssets.md).
+`build/Author-InfantryBattlefield.py` reads the editable JSON recipes of vehicle wrecks
+and broken infrastructure and exports them as glTFs with inspectable groups. `--output` isolates
 byte-identical re-export; `--update-metadata` refreshes owned bindings. Current
 integrated catalog: 482 assets (299 meshes, 56 textures, 127 materials). Collision
 proxies and PBR masters remain independent; runtime files remain compiler-owned.
-New rigid InfantryStride reuses completed-tick travel, existing bounded ranges
-and neutral LOD fade, without a new animation asset type. See
+See
 [source mapping and qualification](InfantryBattlefieldProduction.md).
 
 ## Combat and support vehicle source ownership

@@ -1,0 +1,5 @@
+{
+  "id": "material.directorate.unit.infantry.desert",
+  "type": "material",
+  "source": "infantry_desert.material.json"
+}

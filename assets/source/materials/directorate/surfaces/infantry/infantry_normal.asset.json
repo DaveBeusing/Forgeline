@@ -1,0 +1,12 @@
+{
+  "id": "texture.directorate.infantry.normal",
+  "type": "texture",
+  "source": "infantry_normal.png",
+  "textureUsage": "normal",
+  "textureColorSpace": "linear",
+  "textureGenerateMipmaps": true,
+  "textureMaxDimension": 512,
+  "textureFormat": "bc7Unorm",
+  "textureMaxMipLevels": 5,
+  "textureCompressionQuality": "balanced"
+}

@@ -258,6 +258,7 @@ Central Divide and Split Basin have a river in the blocked divide. `AuthoredWate
 
 - **Ground:** inside the blockers the drawn ground is cut down to a gorge. In crossings it stays as it is, and the water is a layer of up to 0.6 m that vehicles drive through. Where players can build inside a blocker, the river runs underground. `MapWater.Ground` is the ground to draw; picking, sight and movement keep using the ground of the simulation.
 - **Check:** `MapWater.Validate` rejects water outside of blockers and crossings, deep water in a crossing, and blockers without water.
+- **Native checks:** water-light captures use the actual graphics surface dimensions for light projection, readback size and pixel locations. Win32 can enlarge narrow requested windows. The light-on/off check covers both GPU-built clusters and the CPU cluster path used by diagnostic captures at small and regular window sizes.
 - **Drawing:** `WaterRenderer` draws one mesh after everything solid, in the same submission as the particles. It reads the scene depth: thin water is clear, deep water is dark green, and the shore is where the depth reaches zero. The waves are computed and need no texture. They follow the flow in two pictures that take turns. The time counts as terrain.
 - **Sun:** the sun does not move during a match, so each point of the mesh stores how much sunlight reaches it past the walls of the gorge.
 - **Foam:** in rapids, beside the deck of a bridge, where a road runs through a ford, and along the shore.
@@ -631,6 +632,10 @@ Trees, bushes and large houses that are far away are drawn as one square with a 
 - **Levels:** a tree changes to its card at a size of 58 pixels, a house where a meter covers 0.9 pixels. Buildings of the players keep their meshes.
 
 ![Meshes and their cards from six directions](evidence/smooth-detail/cards.png)
+
+The same fields before and after the change, seen from 1,000 m:
+
+![Fields and woods from above with meshes and with cards](evidence/smooth-detail/fields-before-after.jpg)
 
 The reasons are in the decision record about [smooth detail changes](adr/SmoothDetailChanges.md).
 
