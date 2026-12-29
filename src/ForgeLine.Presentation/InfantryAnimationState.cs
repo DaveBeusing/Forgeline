@@ -1,5 +1,6 @@
 using System.Numerics;
 using ForgeLine.Assets;
+using ForgeLine.Game;
 using ForgeLine.Presentation.Squads;
 using ForgeLine.World;
 
@@ -172,6 +173,22 @@ internal static class InfantryAnimationState
 
     private static double Reload(in InfantryAnimationPose previous, in InfantryActionInput input, double step) =>
         PhaseOf(previous, InfantryAction.Reload) is { } phase ? phase + (1 - phase) * step / Math.Max(step, input.ReloadRemainingSeconds + step) : 0;
+
+    /// <summary>
+    /// The hill below a squad, see <see cref="InfantryAnimationPose.Slope"/>. Units keep their level pose on a hill, only
+    /// the soldiers of a squad stand on their own piece of ground.
+    /// </summary>
+    internal static Vector2 SlopeAt(ITerrainQuery terrain, in WorldTransform squad)
+    {
+        const float MostSlope = .6f, OnGround = .3f;
+        // The position is the middle of the soldiers. A bridge is level, whatever the ground below it does.
+        Vector3 feet = squad.Position - new Vector3(0, squad.Scale.Y * .5f, 0);
+        if (!terrain.TrySampleHeight(feet.X, feet.Z, out float height) || MathF.Abs(height - feet.Y) > OnGround ||
+            !terrain.TrySampleNormal(feet.X, feet.Z, out Vector3 normal) || !(normal.Y > .1f)) return default;
+        Vector3 left = Vector3.Transform(Vector3.UnitX, squad.Rotation), ahead = Vector3.Transform(Vector3.UnitZ, squad.Rotation);
+        var slope = new Vector2(-(normal.X * left.X + normal.Z * left.Z), -(normal.X * ahead.X + normal.Z * ahead.Z)) / normal.Y;
+        return Vector2.Clamp(slope, new(-MostSlope), new(MostSlope));
+    }
 
     // Weight goes ahead when a squad speeds up, back when it brakes, and into a curve.
     private static Vector2 Lean(Vector2 lean, InfantryAction action, in InfantryMotion motion, float step)

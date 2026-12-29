@@ -96,7 +96,7 @@ internal sealed class MechanicalPoseHistory
         }
         Vector3 way = before is { } last ? position - last.Position : Vector3.Zero;
         return SquadMovement.Advance(before?.Pose.Infantry.Soldiers, before?.Position ?? position, before?.Rotation ?? rotation,
-            new(position, rotation, new(way.X, way.Z), _seconds, _step, squad.Strength, entity.Index * 0x9E3779B1u ^ entity.Generation, input,
+            new(position - new Vector3(0, squad.MiddleHeight, 0), rotation, new(way.X, way.Z), _seconds, _step, squad.Strength, entity.Index * 0x9E3779B1u ^ entity.Generation, input,
                 pose.LastShotSeconds < 0 ? -1 : pose.Seconds - pose.LastShotSeconds), squad.Surroundings!);
     }
 

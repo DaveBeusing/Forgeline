@@ -1,6 +1,8 @@
 using System.Numerics;
 using ForgeLine.Assets;
 using ForgeLine.Core;
+using ForgeLine.Game;
+using ForgeLine.World;
 using Xunit;
 
 namespace ForgeLine.Presentation.Tests;
@@ -120,6 +122,30 @@ public sealed class InfantryStepTests
             Assert.Equal(a.X, b.X, 5); Assert.Equal(a.Z, b.Z, 5);
             Assert.Equal(a.Y + a.X * slope.X + a.Z * slope.Y, b.Y, 4);
         }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void TheHillBelowASquadIsFoundForUnitsAsTheGameCreatesThem(bool engineer)
+    {
+        var hill = new Hill();
+        UnitDefinition unit = DirectorateContent.CreateUnitCatalog()[engineer ? UnitIds.CombatEngineer : UnitIds.RifleSquad];
+        var place = new WorldTransform(new(30, 30 * .1f + 40 * .2f + unit.Movement.HeightOffset, 40), Quaternion.Identity, unit.VisualScale);
+        Vector2 slope = InfantryAnimationState.SlopeAt(hill, place);
+        Assert.Equal(.1f, slope.X, 4); Assert.Equal(.2f, slope.Y, 4);
+        // Looking to the left, the rise ahead is now the one to the left before.
+        slope = InfantryAnimationState.SlopeAt(hill, place with { Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, MathF.PI / 2) });
+        Assert.Equal(-.2f, slope.X, 4); Assert.Equal(.1f, slope.Y, 4);
+        // A bridge above the ground is level.
+        Assert.Equal(default, InfantryAnimationState.SlopeAt(hill, place with { Position = place.Position + new Vector3(0, 2, 0) }));
+    }
+
+    private sealed class Hill : ITerrainQuery
+    {
+        public AxisAlignedBounds WorldBounds => new(new(-1000f), new(1000f));
+        public bool TrySampleHeight(float x, float z, out float height) { height = x * .1f + z * .2f; return true; }
+        public bool TrySampleNormal(float x, float z, out Vector3 normal) { normal = Vector3.Normalize(new(-.1f, 1, -.2f)); return true; }
     }
 
     [Fact]

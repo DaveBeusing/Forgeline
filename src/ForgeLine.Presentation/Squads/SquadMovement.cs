@@ -4,6 +4,7 @@ using ForgeLine.Core;
 namespace ForgeLine.Presentation.Squads;
 
 /// <summary>What a squad does in a tick, as far as its soldiers have to know.</summary>
+/// <param name="Position">On the ground below the middle of the squad.</param>
 /// <param name="Way">Metres that the squad moved since the last tick, on the ground plan.</param>
 /// <param name="Strength">Soldiers who are still standing.</param>
 /// <param name="Seed">Tells one squad from another. The same squad always spreads out in the same way.</param>
@@ -176,4 +177,8 @@ internal static class SquadMovement
 /// <summary>What the soldiers of a squad need besides its action.</summary>
 /// <param name="Surroundings">Null leaves the squad in one piece.</param>
 /// <param name="Source">For a wreck, the squad that it was.</param>
-internal readonly record struct SquadInput(SquadSurroundings? Surroundings, int Strength, EntityId Source = default);
+internal readonly record struct SquadInput(SquadSurroundings? Surroundings, int Strength, EntityId Source = default)
+{
+    /// <summary>The position of a squad is this high above its feet.</summary>
+    internal float MiddleHeight { get; init; }
+}
