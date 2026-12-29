@@ -118,7 +118,7 @@ public sealed class DirectorateUnitAssetAuthoringTests
                 Assert.Equal("skin.directorate." + family, primary.SkinReference);
                 var skinRecord = catalog.Get(AssetId.Parse(primary.SkinReference!));
                 var skin = RuntimeSkinData.FromPayload(catalog.Read(AssetId.Parse(skinRecord.Id)).Payload);
-                Assert.Equal(68, skin.Joints.Count); Assert.Equal(13, skinRecord.AnimationReferences.Count);
+                Assert.Equal(68, skin.Joints.Count); Assert.Equal(24, skinRecord.AnimationReferences.Count);
                 // Every detail level moves with the same clips.
                 foreach (string suffix in InfantryLodSuffixes)
                 {

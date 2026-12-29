@@ -254,8 +254,12 @@ public sealed partial class SimpleInstanceRenderer
     private static readonly float[] HouseLevelPixels = [5, 1.6f, .9f], ObjectLevelPixels = [65];
 
     private (int Level, float NextShare) SelectDecorationLod(in RenderInstance instance, float diameter) => instance.Decoration.IsSettlement
-        ? SceneryDetail.Choose(HouseLevelPixels, diameter / instance.Transform.Scale.Length(), _lodDiameterScale, instance.Decoration.StableId)
+        ? SceneryDetail.Choose(HouseLevelPixels, diameter / instance.Transform.Scale.Length(), _lodDiameterScale, LimitShift(instance.Decoration.StableId))
         : SceneryDetail.Choose(ObjectLevelPixels, diameter, _lodDiameterScale, instance.Decoration.StableId);
+
+    // Buildings that can be damaged keep their number in the plan where other items keep their rank, see SceneryItem.
+    private float LimitShift(ulong stableId) => DecorationSource is { } source && SettlementDecoration.TryBuildingObjectIndex(source.Settlement, stableId, out int building)
+        ? SceneryDetail.Shift((uint)building + 1) : SceneryDetail.Shift(stableId);
     private sealed class SelectionWork(SimpleInstanceRenderer owner) : IBlockWork
     {
         public void Run(int block, int worker)

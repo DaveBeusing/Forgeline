@@ -7,8 +7,15 @@ import math
 import numpy as np
 from infantry_shapes import BONES, FOREARM, GRIPS, JOINTS, PARENTS, SHIN, THIGH, UPPER_ARM, smooth, turn, unit
 
-ACTIONS = ('idle', 'walk', 'run', 'aim', 'fire', 'reload', 'hit', 'suppression', 'death', 'cover', 'pinned', 'crouch_fire', 'crouch_walk')
-LOOPS = ('idle', 'walk', 'run', 'aim', 'suppression', 'cover', 'pinned', 'crouch_walk')
+ACTIONS = ('idle', 'walk', 'run', 'aim', 'fire', 'reload', 'hit', 'suppression', 'death', 'cover', 'pinned', 'crouch_fire', 'crouch_walk',
+           'sprint', 'crouch_run', 'crawl', 'step_left', 'step_right', 'step_back', 'turn_left', 'turn_right', 'idle_check', 'idle_radio', 'idle_kneel')
+LOOPS = ('idle', 'walk', 'run', 'aim', 'suppression', 'cover', 'pinned', 'crouch_walk', 'sprint', 'crouch_run', 'crawl', 'step_left', 'step_right', 'step_back', 'turn_left', 'turn_right')
+# Share of a cycle in which a foot stands, and how far it moves to either side of the body meanwhile, in metres.
+GAITS = dict(walk=(.6, .40), run=(.36, .47), sprint=(.27, .56), crouch_walk=(.6, .31), crouch_run=(.42, .42), crawl=(.6, .20), step_left=(.6, .19), step_right=(.6, .19), step_back=(.62, .28))
+# Way of the body in one cycle. The game plays a cycle in exactly this distance, so that a standing foot does not slide. InfantryGaits.cs has the same numbers.
+STRIDES = {gait: 2 * reach / stance for gait, (stance, reach) in GAITS.items()}
+# Angle that a squad turns in one cycle, in radians.
+TURN = 1.2
 X, Y, Z = np.eye(3)
 GAME_SCALE = 1.8
 # Where the four figures stand around the squad centre, in metres (left, forward).
@@ -17,6 +24,8 @@ PLACES = ((.09, .40), (-.72, .25), (.72, -.25), (-.34, -.72))
 RESTING_YAW = (.0, -.45, .5, .2)
 RIGHT_GRIP = np.array((0, -.035, -.008))
 HAND_LENGTH = .062
+# Ends of the sole, ahead of the ankle.
+TOE, HEEL = .198, -.092
 
 
 def rotation(pitch=0., yaw=0., roll=0.):
@@ -72,9 +81,9 @@ class Pose:
             places[fore], places[hand] = elbow, wrist; turns[hand] = turns[fore]
             (x, y, z), lift, yaw = self.feet[side]
             turns[foot] = turn(Y, yaw) @ turn(X, lift)
-            # A lifted heel turns the foot around the ball and then the toe, a lifted toe around the heel.
-            ankle = JOINTS[foot] - np.array((JOINTS[foot][0], 0, 0)); ball = np.array((0, 0, .11 + .08 * min(1., lift) if lift > 0 else -.07))
-            target = np.array((x, y, z)) + turn(Y, yaw) @ ball + turns[foot] @ (ankle - ball)
+            # A lifted heel turns the foot around the tip of the shoe, a lifted toe around the heel. Neither slides on the ground.
+            ankle = JOINTS[foot] - np.array((JOINTS[foot][0], 0, 0)); edge = np.array((0, 0, TOE if lift > 0 else HEEL if lift < 0 else 0.))
+            target = np.array((x, y, z)) + turn(Y, yaw) @ edge + turns[foot] @ (ankle - edge)
             knee, end = bend(places[thigh], target, THIGH, SHIN, self.knees[side])
             self._limb(turns, thigh, shin, places[thigh], knee, end, self.knees[side], Z)
             places[shin], places[foot] = knee, end
@@ -82,8 +91,10 @@ class Pose:
 
     @staticmethod
     def _limb(turns, first, second, start, middle, end, pole, rest_pole):
+        # Both bones turn around the same axis across the limb. It keeps its side even when a bone swings past the pole.
+        across = unit(np.cross(end - start, pole))
         for bone, child, a, b in ((first, second, start, middle), (second, {'forearm': 'hand', 'shin': 'foot'}[second.split('_')[0]] + '_' + second.split('_')[1], middle, end)):
-            turns[bone] = frame(b - a, pole) @ frame(JOINTS[child] - JOINTS[bone], rest_pole).T
+            along = unit(b - a); turns[bone] = np.column_stack((along, across, np.cross(along, across))) @ frame(JOINTS[child] - JOINTS[bone], rest_pole).T
 
 
 def stride(phase, stance, reach, lift):
@@ -95,9 +106,49 @@ def stride(phase, stance, reach, lift):
     return -reach * math.cos(math.pi * share), lift * height, .75 * (1 - share) ** 1.5 - .18 * share ** 3
 
 
-def steps(pose, phase, stance, reach, lift, width=.085):
+def steps(pose, phase, gait, lift, width=.085):
+    stance, reach = GAITS[gait]
     for side, sign, offset in (('left', 1, 0.), ('right', -1, .5)):
         z, y, heel = stride(phase + offset, stance, reach, lift); pose.feet[side] = ((sign * width, y, z), heel, sign * .08); pose.knees[side] = (sign * .05, .1, 1.)
+
+
+def sidesteps(pose, phase, gait, direction, lift):
+    """Steps to a side or back while the body keeps looking ahead. The feet stay flat and pass each other without crossing."""
+    stance, reach = GAITS[gait]
+    for side, sign, offset in (('left', 1, 0.), ('right', -1, .5)):
+        z, y, _ = stride(phase + offset, stance, reach, lift)
+        pose.feet[side] = ((sign * (.14 if direction[0] else .09) + direction[0] * z, y, sign * .07 * abs(direction[0]) + direction[1] * z), 0., sign * .14); pose.knees[side] = (sign * .15, .1, 1.)
+
+
+def turning(pose, phase, direction, place):
+    """Steps on the spot. A standing foot keeps its place on the ground while the squad turns around its centre."""
+    place = np.array((place[0], 0, place[1]))
+    for side, sign, offset in (('left', 1, 0.), ('right', -1, .5)):
+        share, y, _ = stride(phase + offset, .6, 1., .07); angle = direction * share * TURN * .3
+        x, _, z = turn(Y, angle) @ (np.array((sign * .11, 0, sign * .04)) + place) - place
+        pose.feet[side] = ((x, y, z), 0., sign * .14 + angle); pose.knees[side] = (sign * .15 + math.sin(angle), .1, 1.)
+
+
+def between(first, second, share):
+    """The pose between two others. Feet that change their place are lifted."""
+    result = Pose(first.weapon)
+    def turned(a, b):
+        u, _, v = np.linalg.svd(a * (1 - share) + b * share); return u @ v
+    for name in ('pelvis', 'grip'): setattr(result, name, mix(getattr(first, name), getattr(second, name), share))
+    for name in ('pelvis_turn', 'chest', 'neck', 'head', 'gun'): setattr(result, name, turned(getattr(first, name), getattr(second, name)))
+    for side, start, end in (('left', 0., .6), ('right', .4, 1.)):
+        step = smooth(start, end, share); (a, lift_a, yaw_a), (b, lift_b, yaw_b) = first.feet[side], second.feet[side]
+        place = mix(a, b, step) + (0, .08 * math.sin(math.pi * step), 0)
+        result.feet[side] = (tuple(place), lift_a + (lift_b - lift_a) * step, yaw_a + (yaw_b - yaw_a) * step)
+        result.knees[side] = tuple(mix(first.knees[side], second.knees[side], step)); result.elbows[side] = tuple(mix(first.elbows[side], second.elbows[side], share))
+    return result
+
+
+def resting(pose, member, time):
+    """The quiet stance of a waiting soldier."""
+    offset = member * 1.7 / math.tau; wave = math.sin(math.tau * (time + offset))
+    pose.grip = pose.grip + (0, .004 * wave, 0); pose.chest = rotation(.04 + .008 * wave, -.35)
+    look = .45 * math.sin(math.tau * (time + offset)); pose.neck = rotation(.04, look * .4 - .05); pose.head = rotation(.03, look)
 
 
 def aim(pose, low=False):
@@ -134,18 +185,50 @@ def figure_pose(action, member, weapon, time):
     kick = math.sin(math.pi * min(1., time * 3)) if time < 1 / 3 else 0.
     yaw = 0.
     if action == 'idle':
-        yaw = RESTING_YAW[member]; pose.grip = pose.grip + (0, .004 * wave, 0); pose.chest = rotation(.04 + .008 * wave, -.35)
-        look = .45 * math.sin(math.tau * (time + offset)); pose.neck = rotation(.04, look * .4 - .05); pose.head = rotation(.03, look)
-    elif action in ('walk', 'run', 'crouch_walk'):
+        yaw = RESTING_YAW[member]; resting(pose, member, time)
+    elif action in ('idle_check', 'idle_radio', 'idle_kneel'):
+        # These begin and end in the quiet stance, so that they fit into it at any time.
+        yaw = RESTING_YAW[member]; resting(pose, member, 0); share = smooth(0, .22, time) * (1 - smooth(.78, 1, time))
+        if action == 'idle_check':
+            base, tilt = pose.grip, share * (.75 + .25 * math.sin(math.tau * 2 * time))
+            pose.grip = mix(base, (-.10, 1.20, .27), share); pose.gun = pose.gun @ rotation(-.45 * share, 0, .7 * tilt); pose.neck = pose.neck @ rotation(.22 * share); pose.head = pose.head @ rotation(.40 * share, -.12 * share)
+        elif action == 'idle_radio':
+            # The left hand goes to the headset. The right one keeps the weapon down.
+            grasp = pose.grip + pose.gun @ pose.hold['left']; pose.gun = rotation(.20 * share) @ pose.gun; grasp = mix(grasp, pose.grip + pose.gun @ pose.hold['left'], share)
+            pose.hands['left'] = mix(grasp, (.15, 1.565, .035), share) + np.array((.25, 0, .1)) * 4 * share * (1 - share); pose.elbows['left'] = tuple(mix(pose.elbows['left'], (1., -.5, .35), share)); pose.neck = pose.neck @ rotation(.08 * share); pose.head = pose.head @ rotation(.10 * share, .30 * share + .12 * share * math.sin(math.tau * 2 * time))
+        else:
+            low = Pose(weapon)
+            if gunner: low.grip, low.gun = pose.grip.copy(), pose.gun.copy()
+            kneel(low); bent(low, .16); look = .5 * math.sin(math.tau * 1.5 * time); low.neck = rotation(.12, look * .4); low.head = rotation(.06, look); pose = between(pose, low, share)
+    elif action in ('walk', 'run', 'crouch_walk', 'sprint', 'crouch_run'):
         phase = time + offset; sway = math.sin(math.tau * phase); bob = abs(math.cos(math.tau * phase))
         if action == 'walk':
-            steps(pose, phase, .6, .40, .10); lower(pose, (0, -.035 + .022 * (1 - bob), .02)); pose.chest = rotation(.09, -.28 + .07 * sway); pose.neck = rotation(.05, -.08)
+            steps(pose, phase, 'walk', .10); lower(pose, (0, -.035 + .022 * (1 - bob), .02)); pose.chest = rotation(.09, -.28 + .07 * sway); pose.neck = rotation(.05, -.08)
         elif action == 'run':
-            steps(pose, phase, .36, .47, .27); lower(pose, (0, -.085 + .055 * bob, .03)); pose.chest = rotation(.30, -.10 + .16 * sway)
+            steps(pose, phase, 'run', .27); lower(pose, (0, -.085 + .055 * bob, .03)); pose.chest = rotation(.30, -.10 + .16 * sway)
             pose.neck = rotation(.12); pose.head = rotation(.04)
             pose.grip, pose.gun = np.array((-.15, 1.08 + .04 * bob, .27)), rotation(-.32 if not gunner else -.1, .85 if not gunner else .5)
+        elif action == 'sprint':
+            steps(pose, phase, 'sprint', .36, .07); lower(pose, (0, -.105 + .07 * bob, .05)); pose.chest = rotation(.44, -.06 + .22 * sway); pose.neck = rotation(.03); pose.head = rotation(-.12)
+            pose.grip, pose.gun = np.array((-.16 - .03 * sway, 1.03 + .05 * bob, .33)), rotation(-.40 if not gunner else -.15, .95 if not gunner else .6)
+        elif action == 'crouch_run':
+            steps(pose, phase, 'crouch_run', .18, .10); lower(pose, (0, -.215 + .035 * bob, -.05)); bent(pose, .62); pose.chest = pose.chest @ rotation(0, .10 * sway); pose.neck = rotation(.30, -.05); pose.head = rotation(.02)
         else:
-            steps(pose, phase, .6, .31, .09, .11); lower(pose, (0, -.225 + .02 * (1 - bob), -.06)); bent(pose, .5); pose.neck = rotation(.36, -.05); pose.head = rotation(.12)
+            steps(pose, phase, 'crouch_walk', .09, .11); lower(pose, (0, -.225 + .02 * (1 - bob), -.06)); bent(pose, .5); pose.neck = rotation(.36, -.05); pose.head = rotation(.12)
+    elif action in ('step_left', 'step_right', 'step_back'):
+        phase = time + offset; bob = abs(math.cos(math.tau * phase)); back = action == 'step_back'
+        sidesteps(pose, phase, action, (0, -1) if back else (1 if action == 'step_left' else -1, 0), .08); lower(pose, (0, -.055 + .02 * (1 - bob), 0)); pose.chest = rotation(.02 if back else .08, -.30)
+    elif action in ('turn_left', 'turn_right'):
+        phase = time + offset; bob = abs(math.cos(math.tau * phase)); direction = 1 if action == 'turn_left' else -1
+        turning(pose, phase, direction, PLACES[member]); lower(pose, (0, -.045 + .02 * (1 - bob), 0)); pose.chest = rotation(.05, -.32 + .10 * direction); pose.head = rotation(.02, .30 * direction)
+    elif action == 'crawl':
+        # Flat on the ground, pushed by one leg after the other. The upper body swings towards the leg that is drawn up.
+        phase = time + offset; sway = math.sin(math.tau * phase); wave = 0.
+        pose.pelvis = np.array((.03 * sway, .135, -.22)); pose.pelvis_turn = rotation(0, .16 * sway) @ rotation(1.50); pose.chest = rotation(0, -.14 * sway) @ rotation(1.30, 0, .05 * sway); pose.neck = rotation(.98); pose.head = rotation(.46, -.08 * sway)
+        pose.grip = np.array((-.12 - .02 * sway, .17, .50 + .05 * math.cos(math.tau * phase))) if not gunner else np.array((-.15, .17, .43 + .04 * math.cos(math.tau * phase))); pose.gun = rotation(-.01, .03 - .06 * sway)
+        pose.elbows = dict(left=(1., -.6, .1), right=(-1., -.6, .1))
+        for side, sign, late in (('left', 1, 0.), ('right', -1, .5)):
+            z, y, _ = stride(phase + late, *GAITS['crawl'], .05); pose.feet[side] = ((sign * .25, y, -.84 + z), 1.30, sign * .6); pose.knees[side] = (sign * 1., -.05, .15)
     elif action in ('aim', 'fire'):
         aim(pose); pose.grip = pose.grip + (0, .003 * wave * (action == 'aim'), -.035 * kick); pose.gun = turn(X, -.05 * kick) @ pose.gun; pose.chest = turn(X, -.05 * kick) @ pose.chest
     elif action == 'reload':

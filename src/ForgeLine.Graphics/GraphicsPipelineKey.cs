@@ -18,7 +18,7 @@ internal static class GraphicsPipelineKey
             $"{Convert.ToHexString(SHA256.HashData(description.VertexShader.Data.Span))} {Convert.ToHexString(SHA256.HashData(description.PixelShader.Data.Span))} ")
             .Append(CultureInfo.InvariantCulture, $"{description.VertexRootConstantCount} {description.PixelTextureCount} {description.PrimitiveTopology} {description.CullMode} ")
             .Append(CultureInfo.InvariantCulture, $"{description.DepthEnabled} {description.DepthAlwaysPass} {description.DepthTest} {description.AlphaBlendEnabled} ")
-            .Append(CultureInfo.InvariantCulture, $"{description.SceneDepthReceiver} {description.LocalLightReceiver} {description.FadesSurfaceAlpha} {description.VertexConstantsInBuffer} {description.DirectionalShadowReceiver} {description.MaterialTable} {description.VertexTextures} {description.TargetFormat}");
+            .Append(CultureInfo.InvariantCulture, $"{description.SceneDepthReceiver} {description.SceneColorReceiver} {description.LocalLightReceiver} {description.FadesSurfaceAlpha} {description.VertexConstantsInBuffer} {description.DirectionalShadowReceiver} {description.MaterialTable} {description.VertexTextures} {description.TargetFormat}");
         if (description.VertexShaderBuffer) text.Append(" vertex-buffer");
         foreach (GraphicsVertexElement element in description.VertexElements)
             text.Append(CultureInfo.InvariantCulture, $" {element.SemanticName}{element.SemanticIndex} {element.Format} {element.OffsetInBytes} {element.InputSlot} {element.InputRate} {element.InstanceStepRate}");

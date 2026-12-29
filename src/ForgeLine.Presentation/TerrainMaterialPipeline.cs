@@ -8,6 +8,7 @@ internal static class TerrainMaterialPipeline
     /// <summary>The view, the debug flags with the camera, the light, and what the vertices need to find their place.</summary>
     internal const int RootConstantCount = 20 + SceneLightingSettings.ShaderConstantCount + 10;
     internal const int ShadowConstantCount = 24;
+    internal const int ReflectionConstantCount = RootConstantCount + 2;
 
     internal static IGraphicsPipeline CreateTerrainPipeline(
         IGraphicsPipelineFactory graphics, TerrainSurfaceDetailSettings surfaceDetail, WorldEnvironmentSettings environment)
@@ -36,6 +37,27 @@ internal static class TerrainMaterialPipeline
                     GraphicsCullMode.None,
                 DepthEnabled =
                     true
+            });
+    }
+
+    /// <summary>Draws patches of the picture again and lets their puddles mirror it.</summary>
+    internal static IGraphicsPipeline CreateReflectionPipeline(IGraphicsPipelineFactory graphics, TerrainSurfaceDetailSettings surfaceDetail)
+    {
+        const string wet = "#define WET_REFLECTION 1\n";
+        return graphics.CreateGraphicsPipeline(
+            new GraphicsPipelineDescription(
+                PresentationShaders.Vertex("Terrain.vs.hlsl", "WetGroundVertex.hlsl", wet),
+                PresentationShaders.Pixel("Terrain.ps.hlsl", "WetGroundPixel.hlsl", wet + "#define LINEAR_SCENE 1\n#define DIRECTIONAL_SHADOWS 0\n#define DEBUG_ALPHA -2.0f\n" +
+                    TerrainSurfaceShader.Constants(surfaceDetail)))
+            {
+                SceneDepthReceiver = true, SceneColorReceiver = true, AlphaBlendEnabled = true,
+                FadesSurfaceAlpha = graphics.AmbientOcclusion.Enabled && !graphics.TemporalAntialiasing,
+                TargetFormat = GraphicsFrameTargetFormat.Rgba16Float,
+                VertexElements = Patch(materials: true),
+                VertexRootConstantCount = ReflectionConstantCount,
+                MaterialTable = true,
+                VertexTextures = true,
+                CullMode = GraphicsCullMode.None
             });
     }
 

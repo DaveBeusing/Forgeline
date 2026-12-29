@@ -32,6 +32,7 @@ internal sealed class PresentationFrame
     internal long CaptureTicks;
     internal FactionIntelligenceSnapshot? Intelligence;
     internal CoverMap? Cover;
+    internal SettlementBuildingKnowledgeSnapshot? SettlementDamage;
     internal PlayerExperienceSnapshot? Experience;
     internal CargoFleetCapacityObservation? CargoFleet;
     internal PlayerActionSnapshot? Actions;
@@ -72,6 +73,7 @@ internal sealed class PresentationFrame
         Events.Clear();
         CombatFacts.Clear();
         Cargo.Clear();
+        SettlementDamage = null;
     }
 
     internal void AddStep(SimulationTick tick, IReadOnlyList<CombatEvent>? events, FactionIntelligenceSnapshot? intelligence)

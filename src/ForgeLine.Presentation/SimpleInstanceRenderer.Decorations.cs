@@ -16,7 +16,10 @@ public sealed partial class SimpleInstanceRenderer
     private readonly ConcurrentDictionary<(string, int), string> _decorationMeshes = [];
     private readonly ConcurrentDictionary<(AssetId, float), Matrix4x4> _decorationNormalizations = [];
     internal void ResetDecorationBindings() { _decorationMeshes.Clear(); _forestMeshes.Clear(); _decorationNormalizations.Clear(); _worldLods.Clear(); InvalidateSelection(); }
+    // The source palette remains fixed; derived visual states have a separately counted, explicit binding allowance.
+    private static int MaximumDecorationLooks => ChunkDecorationSnapshot.MaximumAssets + SettlementBuildingDamageCatalog.DerivedAssetCount;
     private Func<SimpleInstanceRenderer>? _decorationFactory;
+    internal SimpleInstanceRenderer CreateDecorationCompanion() => _decorationFactory!();
     private ChunkDecorationRenderer? _decorations;
     /// <summary>For tests: what draws the scenery.</summary>
     internal ChunkDecorationRenderer? Decorations => _decorations;
@@ -31,6 +34,7 @@ public sealed partial class SimpleInstanceRenderer
         if (world.CurrentSnapshot?.ChunkDecorations is null) return;
         _decorations ??= new(_decorationFactory!());
         _decorations.Renderer.ThinsScenery = ThinsScenery;
+        _decorations.Renderer.AnimateCollapses = AnimateCollapses;
         _decorations.Renderer.BlendsLevels = BlendsLevels;
         _decorations.Renderer.ScenerySelectsOnCard = ScenerySelectsOnCard ?? (WritesFromTables == false ? false : null);
         _decorations.Prepare(camera, world, request, DecorationSettings);
@@ -43,7 +47,7 @@ public sealed partial class SimpleInstanceRenderer
         string result = high;
         if (level > 0 && _decorationCatalog is not null && _decorationCatalog.TryGet(AssetId.Parse(high), out var record))
             result = record!.Lods.Where(l => l.Level > 0 && l.Level <= level).OrderBy(l => l.Level).Select(l => l.AssetId).LastOrDefault() ?? high;
-        if (_decorationMeshes.Count >= ForestCatalog.Levels * ChunkDecorationSnapshot.MaximumAssets) throw new InvalidOperationException("Decoration LOD binding budget exceeded.");
+        if (_decorationMeshes.Count >= ForestCatalog.Levels * MaximumDecorationLooks) throw new InvalidOperationException("Decoration LOD binding budget exceeded.");
         _decorationMeshes.TryAdd((high, level), result);
         return result;
     }
@@ -56,7 +60,7 @@ public sealed partial class SimpleInstanceRenderer
         if (!_decorationCatalog.TryGet(mesh, out var record) || record!.Bounds is not { IsValid: true } box)
             throw new InvalidOperationException("Decoration requires valid compiled mesh bounds for every admitted LOD.");
         normalization = NormalizeDecorationBounds(box, decoration.PivotHeight);
-        if (_decorationNormalizations.Count >= ForestCatalog.Levels * ChunkDecorationSnapshot.MaximumAssets) throw new InvalidOperationException("Decoration normalization budget exceeded.");
+        if (_decorationNormalizations.Count >= ForestCatalog.Levels * MaximumDecorationLooks) throw new InvalidOperationException("Decoration normalization budget exceeded.");
         _decorationNormalizations.TryAdd((mesh, decoration.PivotHeight), normalization);
         return normalization;
     }

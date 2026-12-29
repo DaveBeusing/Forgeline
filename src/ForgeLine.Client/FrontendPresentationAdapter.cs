@@ -274,6 +274,7 @@ internal static class FrontendPresentationAdapter
                 new(GraphicsSettingsText.Get("AmbientOcclusion"), Choice(graphics.AmbientOcclusion, effective.AmbientOcclusion.Quality), IsFocused: focused == FrontendSettingsField.AmbientOcclusion, CanDecrease: true, CanIncrease: true),
                 new(GraphicsSettingsText.Get("UnitBrightening"), Toggle(graphics.UnitBrightening, effective.UnitBrightening), IsFocused: focused == FrontendSettingsField.UnitBrightening, CanDecrease: true, CanIncrease: true),
                 new(GraphicsSettingsText.Get("GroundCover"), Choice(graphics.GroundCover, effective.GroundCover.Density), IsFocused: focused == FrontendSettingsField.GroundCover, CanDecrease: true, CanIncrease: true),
+                new(GraphicsSettingsText.Get("SoldierMotion"), Toggle(graphics.SoldierMotion, effective.SoldierMotion), IsFocused: focused == FrontendSettingsField.SoldierMotion, CanDecrease: true, CanIncrease: true),
             };
         interaction ??= new SettingsInteractionModel();
         foreach (var settingField in Enum.GetValues<FrontendSettingsField>())
@@ -284,7 +285,7 @@ internal static class FrontendPresentationAdapter
                 FrontendSettingsField.ZoomToPointer or FrontendSettingsField.CameraSmoothing or FrontendSettingsField.NormalSpeedOnAlert or
                 FrontendSettingsField.HighContrast or FrontendSettingsField.WorldSoundEnabled or FrontendSettingsField.ReducedUiMotion or FrontendSettingsField.UiSoundEnabled or FrontendSettingsField.SurfaceDetail or
                 FrontendSettingsField.VerticalSync or FrontendSettingsField.LowDelay or
-                FrontendSettingsField.VegetationMotion or FrontendSettingsField.UnitBrightening or FrontendSettingsField.InformationalAlerts => FrontendValueKind.Toggle,
+                FrontendSettingsField.VegetationMotion or FrontendSettingsField.UnitBrightening or FrontendSettingsField.SoldierMotion or FrontendSettingsField.InformationalAlerts => FrontendValueKind.Toggle,
                 FrontendSettingsField.TooltipDelay or FrontendSettingsField.UiScale or FrontendSettingsField.CameraSpeed or FrontendSettingsField.UiSoundVolume or
                 FrontendSettingsField.MasterSoundVolume or FrontendSettingsField.WorldSoundVolume or FrontendSettingsField.AlertSoundVolume or FrontendSettingsField.AmbienceSoundVolume or FrontendSettingsField.ResolutionScale => FrontendValueKind.Slider,
                 FrontendSettingsField.BindingKey => FrontendValueKind.Binding,
@@ -308,6 +309,7 @@ internal static class FrontendPresentationAdapter
                 FrontendSettingsField.LowDelay => settings.FramePresentation.LowDelay,
                 FrontendSettingsField.VegetationMotion => graphics.VegetationMotion ?? effective.VegetationMotion,
                 FrontendSettingsField.UnitBrightening => graphics.UnitBrightening ?? effective.UnitBrightening,
+                FrontendSettingsField.SoldierMotion => graphics.SoldierMotion ?? effective.SoldierMotion,
                 _ => false
             };
             float normalized = settingField switch

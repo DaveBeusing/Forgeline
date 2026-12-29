@@ -83,7 +83,10 @@ To write the files again after an intended change, run the [map compiler](Develo
 | `build/settlement/details.py` | openings, doors, roof courses, gutters, balconies, stairs, railings |
 | `build/settlement/near.py` | the fittings of every kind of building in its near form |
 | `build/settlement/props.py` | the 26 things that stand in yards and on streets |
+| `build/settlement/damage.py` | derived damage stages, grounded rubble and clipped large-building collapse sections |
 | `build/settlement/surfaces.py` | the atlas: plaster, brick, concrete panel, metal sheet and wood with wear, panes, roofs, signs |
+
+Derived settlement damage uses a separate `damage` subfolder and `damage-exports.json`; it does not enter the procedural model-choice palette or the intact `exports.json`. `--damage-only` generates those variants without rewriting intact meshes or textures. Every derived LOD keeps its original normalization bounds and pivot. The four damage states, faction-owned knowledge and pending qualification are described in [settlement building damage](SettlementBuildingDestruction.md).
 
 ![Town, housing estate and factory before and after the second generation of buildings](evidence/settlements/buildings-before-after.jpg)
 

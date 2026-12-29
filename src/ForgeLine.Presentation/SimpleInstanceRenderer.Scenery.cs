@@ -71,6 +71,7 @@ public sealed partial class SimpleInstanceRenderer
         try
         {
             FollowScenery(snapshot.ChunkDecorations!, removals);
+            _scenery!.ObserveBuildings(snapshot.SettlementDamage);
             ReportScenery();
             _runtimeAssets.EndPrepare();
         }
@@ -130,6 +131,9 @@ public sealed partial class SimpleInstanceRenderer
             bool forest = ForestCatalog.Find(decoration.MeshAssetId) is not null;
             look.Traits = (sample.WorldFeature.Kind == Game.WorldPresentationKind.Vegetation ? SceneryTraits.Plant : 0) | (forest ? SceneryTraits.Forest : 0) |
                 (decoration.IsSettlement && !forest ? SceneryTraits.LimitsBySize : 0) | (decoration.IsCrop ? SceneryTraits.Crop : 0) | (forest ? SceneryTraits.CardsAtTheEnd : 0);
+            // Upper sixteen bits name the first derived building look plus one. Lower traits remain vegetation-owned.
+            if (field.BuildingDamageLooks[number] >= 0)
+                look.Traits |= (SceneryTraits)((uint)(field.BuildingDamageLooks[number] + 1) << 16);
             float meters = look.Size.Length();
             look.Limits = forest ? new(ForestLevelPixels[0], ForestLevelPixels[1], ForestLevelPixels[2]) :
                 decoration.IsSettlement ? new(meters * HouseLevelPixels[0], meters * HouseLevelPixels[1], meters * HouseLevelPixels[2]) : new(ObjectLevelPixels[0], 0, 0);
@@ -148,7 +152,8 @@ public sealed partial class SimpleInstanceRenderer
             }
             int first = levels[number, 0].Mesh;
             Vector4 color = ResolveColor(sample, first >= 0 && _sceneryMeshes[first].Kind != SurfaceKind.Plain ? _sceneryMeshes[first].Material.BaseColorFactor : null);
-            look.Color = new(color.X, color.Y, color.Z);
+            // Per-item tint is applied by WRITE; a derived look also carries its copied stage tint.
+            look.Color = new Vector3(color.X, color.Y, color.Z) * decoration.Tint;
         }
 
         // The first draw call is empty. It stands for everything that has no mesh.
