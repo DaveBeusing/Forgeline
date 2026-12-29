@@ -1050,7 +1050,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 ResourceId resource =
                     RawResources[index];
 
-                if (!NeedsExtractor(context, controller, owned, resource))
+                if (!NeedsExtractor(context, controller, owned, economy, resource))
                 {
                     continue;
                 }
@@ -1108,7 +1108,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             ResourceId resource =
                 RawResources[index];
 
-            if (!NeedsExtractor(context, controller, owned, resource))
+            if (!NeedsExtractor(context, controller, owned, economy, resource))
             {
                 continue;
             }
@@ -3278,7 +3278,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         if (powerRecoveryRequired && GetBuildingCount(owned, BuildingIds.PowerPlant) < MaximumRecoveryPowerPlants &&
             !HasPendingBuilding(owned, BuildingIds.PowerPlant)) nextConstruction = _buildings[BuildingIds.PowerPlant];
         foreach (ResourceId resource in RawResources)
-            if (nextConstruction is null && NeedsExtractor(context, controller, owned, resource)) nextConstruction = _buildings[BuildingIds.Extractor];
+            if (nextConstruction is null && NeedsExtractor(context, controller, owned, economy, resource)) nextConstruction = _buildings[BuildingIds.Extractor];
         foreach (BuildingId building in IndustrialPlan)
             if (nextConstruction is null && GetBuildingCount(owned, building) == 0 && !HasPendingBuilding(owned, building))
                 nextConstruction = _buildings[building];
@@ -4939,6 +4939,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         return deposit.Center + new Vector3(0, 0, deposit.HalfExtents.Z - depth * 0.5f);
     }
     private const double ExhaustedDepositFraction = 0.25;
+    private const double OutpostStoreLevel = 500;
 
     private bool TryIssueExtractor(
         SimulationContext context,
@@ -4958,9 +4959,17 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
     }
 
     /// <summary>Whether nothing delivers the resource for much longer although a deposit is left that the player could work.</summary>
-    private bool NeedsExtractor(SimulationContext context, SkirmishOpponentController controller, OwnedState owned, ResourceId resource) =>
-        !HasOperationalExtractor(context, owned, resource) && !HasPendingExtractor(context, owned, resource) &&
-        FindWorkableDeposits(context, controller, owned, resource).Count > 0;
+    private bool NeedsExtractor(SimulationContext context, SkirmishOpponentController controller, OwnedState owned,
+        in SkirmishEconomyAssessment economy, ResourceId resource)
+    {
+        if (HasOperationalExtractor(context, owned, resource) || HasPendingExtractor(context, owned, resource)) return false;
+        var deposits = FindWorkableDeposits(context, controller, owned, resource);
+        // An outpost costs steel and ties up trucks on a long way. It can wait while the store is still full.
+        return deposits.Count > 0 && (!deposits[0].Contested || StoredQuantity(economy, resource) < OutpostStoreLevel);
+    }
+
+    private static double StoredQuantity(in SkirmishEconomyAssessment economy, ResourceId resource) =>
+        resource == ResourceIds.FerrousOre ? economy.FerrousOre : resource == ResourceIds.Volatiles ? economy.Volatiles : economy.Silicates;
 
     private static bool IsExhausted(SimulationContext context, in BattlefieldResourceDepositDefinition definition)
     {
