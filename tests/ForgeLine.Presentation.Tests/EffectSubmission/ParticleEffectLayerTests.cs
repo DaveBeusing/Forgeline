@@ -31,7 +31,7 @@ public sealed class ParticleEffectLayerTests
                 Assert.True(definition.Reach >= layer.ReachMeters);
                 for (int i = 0; i < 32; i++)
                 {
-                    Vector3 velocity = layer.InitialVelocity(i * .3f, .3f + i / 31f * .7f, Quaternion.Identity);
+                    Vector3 velocity = ParticleEffectSubmissionTests.Velocity(layer, i * .3f, .3f + i / 31f * .7f, Quaternion.Identity);
                     Assert.True(velocity.Length() * layer.Descriptor.LifetimeSeconds <= layer.ReachMeters + .001f);
                 }
             }
@@ -199,10 +199,10 @@ public sealed class ParticleEffectLayerTests
     {
         ParticleLayer[] layers = ParticleEffectDefinitions.All[(int)VfxEffectKind.ExplosionMedium].Layers;
         ParticleLayer trail = Assert.Single(layers, x => x.Trail > 0), clods = Assert.Single(layers, x => x.Descriptor.Visual == ParticleVisualKind.Debris);
-        Assert.Equal(clods.Descriptor.Count, trail.PathOf(trail.Descriptor.Count - 1) + 1);
-        Assert.Equal((clods.Descriptor.SpeedMetersPerSecond, clods.Descriptor.Gravity, clods.Rise, clods.Descriptor.LifetimeSeconds),
-            (trail.Descriptor.SpeedMetersPerSecond, trail.Descriptor.Gravity, trail.Rise, trail.Descriptor.LifetimeSeconds));
-        for (int i = 1; i < trail.Trail; i++) Assert.True(trail.Age(i, trail.Descriptor.Count, 1, false) < trail.Age(i - 1, trail.Descriptor.Count, 1, false));
+        Assert.Equal(clods.Descriptor.Count, trail.Descriptor.Count / trail.Trail);
+        Assert.Equal((clods.Descriptor.SpeedMetersPerSecond, clods.Descriptor.Gravity, clods.Rise, clods.Drag, clods.Descriptor.LifetimeSeconds),
+            (trail.Descriptor.SpeedMetersPerSecond, trail.Descriptor.Gravity, trail.Rise, trail.Drag, trail.Descriptor.LifetimeSeconds));
+        Assert.True(trail.TrailSeconds > 0);
     }
 
     [Fact]

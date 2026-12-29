@@ -43,12 +43,14 @@ internal sealed partial class D3D12GraphicsDevice
         }
     }
 
-    internal void BeginParticlePass()
+    internal void BeginParticlePass(bool reflects)
     {
         ValidateRecording();
         if (!_particleDepth || _shadowRecording || _motionRecording || _particleRecording || _particleRecorded || _passState.Current != GraphicsFramePass.World)
             throw new InvalidOperationException("Particles require one bounded submission after opaque world and before overlay.");
         RecordTemporalBlend();
+        _reflectionRecorded = false;
+        if (reflects) RecordReflectionCopy();
         _particleRecording = _particleRecorded = true;
         EnterFramePass(GameFramePass.Particles);
         if (_particleQueries is not null)
@@ -83,6 +85,10 @@ internal sealed partial class D3D12GraphicsDevice
         _commandList.SetDescriptorHeaps(_shaderResourceHeap);
         _commandList.SetGraphicsRootDescriptorTable(checked((uint)(1 + pipeline.Description.PixelTextureCount)),
             new GpuDescriptorHandle(_shaderResourceHeap.GetGPUDescriptorHandleForHeapStart(), _atmosphereDepthDescriptor, _shaderResourceDescriptorSize));
+        if (!pipeline.Description.SceneColorReceiver) return;
+        if (!_reflectionRecorded) throw new InvalidOperationException("Pipelines that mirror the scene require a submission with reflections.");
+        _commandList.SetGraphicsRootDescriptorTable(checked((uint)(2 + pipeline.Description.PixelTextureCount)),
+            new GpuDescriptorHandle(_shaderResourceHeap.GetGPUDescriptorHandleForHeapStart(), _reflectionDescriptor, _shaderResourceDescriptorSize));
     }
 
     private void ReadCompletedParticleTiming(int frameIndex)

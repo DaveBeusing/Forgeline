@@ -22,8 +22,10 @@ public sealed class GraphicsQualityPolicyTests
         Assert.Equal(wind, profile.VegetationMotion);
         Assert.Equal(quality != RenderQuality.Low, profile.SoldierMotion);
         Assert.Equal(occlusion, profile.AmbientOcclusion.Quality);
+        Assert.Equal(quality >= RenderQuality.High, profile.Reflections);
         Assert.Equal(settings, profile.RequestedSettings);
-        Assert.InRange(profile.Particles.Capacity, 0, 4096);
+        Assert.Equal((ParticleQuality)((int)quality + 1), profile.Particles.Quality);
+        Assert.InRange(profile.Particles.Capacity, 16_384, 262_144);
     }
 
     [Fact]
@@ -73,13 +75,14 @@ public sealed class GraphicsQualityPolicyTests
         var software = settings.Resolve(true, true, 320, 240, 3);
         Assert.Equal(RenderQuality.Low, software.Active);
         Assert.Equal(1024, software.Shadows.Resolution);
-        Assert.Equal(512, software.Particles.Capacity);
+        Assert.Equal(16_384, software.Particles.Capacity);
         Assert.Equal(TextureDetailQuality.Quarter, software.Textures);
         Assert.Equal(AntialiasingMode.Disabled, software.PostProcessing.Antialiasing);
         RenderQualitySettings temporal = settings with { Antialiasing = AntialiasingMode.Temporal, Quality = RenderQuality.Ultra };
         Assert.True(temporal.Resolve(true, false, 1920, 1080, 3).PostProcessing.Temporal);
         Assert.False(temporal.Resolve(true, true, 1920, 1080, 3).PostProcessing.Temporal);
         Assert.False(software.AmbientOcclusion.Enabled);
+        Assert.False(software.Reflections);
         Assert.False(settings.Resolve(true, false, 320, 240, 3, occlusionSupported: false).AmbientOcclusion.Enabled);
         Assert.Contains("Software", software.FallbackReason);
         Assert.Equal(settings, software.RequestedSettings);

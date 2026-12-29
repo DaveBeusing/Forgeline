@@ -70,8 +70,8 @@ public sealed class WorldEnvironmentNativeTests
                     context.BeginPass(GraphicsFramePass.Overlay);
                     context.SetPipeline(marker); context.Draw(3);
                 });
-                Assert.Equal(13, ground.LastDiagnostics.MaximumTextureSamplesPerPixel);
-                Assert.Equal(37, ground.LastDiagnostics.RootSignatureDwords);
+                Assert.Equal(20, ground.LastDiagnostics.MaximumTextureSamplesPerPixel);
+                Assert.Equal(47, ground.LastDiagnostics.RootSignatureDwords);
                 Assert.Equal(1, objects.LastDiagnostics.VisibleInstances);
                 Assert.Equal(1, ground.LastDiagnostics.ResidentChunks);
                 return pixels;

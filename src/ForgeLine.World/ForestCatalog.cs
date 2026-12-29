@@ -15,6 +15,11 @@ public static class ForestCatalog
 {
     public const string AssetPrefix = "mesh.world.forest.";
     public const string SummerMaterialId = "material.world.forest.summer", AutumnMaterialId = "material.world.forest.autumn";
+    /// <summary>The last level is a card with pictures of the plant, which has materials of its own.</summary>
+    public const int CardLevel = Levels - 1;
+    public const string SummerCardMaterialId = "material.world.forest.views_summer", AutumnCardMaterialId = "material.world.forest.views_autumn";
+
+    public static string MaterialFor(bool autumn, bool card) => card ? autumn ? AutumnCardMaterialId : SummerCardMaterialId : autumn ? AutumnMaterialId : SummerMaterialId;
     /// <summary>Detail levels of a tree, from near to the flat distant view. Stumps have no flat view.</summary>
     public const int Levels = 4;
 

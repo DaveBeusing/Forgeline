@@ -1,8 +1,9 @@
 {
   "id": "mesh.world.forest.elder_lod3",
   "type": "mesh",
-  "source": "elder_lod3.glb",
+  "source": "forest.views.json",
+  "viewsOf": "mesh.world.forest.elder_lod1",
   "materialReferences": [
-    "material.world.forest.summer"
+    "material.world.forest.views_summer"
   ]
 }

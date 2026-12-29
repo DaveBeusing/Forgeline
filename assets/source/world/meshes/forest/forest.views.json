@@ -1,0 +1,36 @@
+{
+  "picture": 64,
+  "yaws": 8,
+  "pitches": 4,
+  "columns": 4,
+  "materials": [
+    "material.world.forest.summer",
+    "material.world.forest.autumn"
+  ],
+  "meshes": [
+    "mesh.world.forest.oak_a_lod1",
+    "mesh.world.forest.oak_b_lod1",
+    "mesh.world.forest.oak_c_lod1",
+    "mesh.world.forest.beech_a_lod1",
+    "mesh.world.forest.beech_b_lod1",
+    "mesh.world.forest.beech_c_lod1",
+    "mesh.world.forest.birch_a_lod1",
+    "mesh.world.forest.birch_b_lod1",
+    "mesh.world.forest.birch_c_lod1",
+    "mesh.world.forest.poplar_a_lod1",
+    "mesh.world.forest.poplar_b_lod1",
+    "mesh.world.forest.poplar_c_lod1",
+    "mesh.world.forest.spruce_a_lod1",
+    "mesh.world.forest.spruce_b_lod1",
+    "mesh.world.forest.spruce_c_lod1",
+    "mesh.world.forest.pine_a_lod1",
+    "mesh.world.forest.pine_b_lod1",
+    "mesh.world.forest.pine_c_lod1",
+    "mesh.world.forest.hazel_lod1",
+    "mesh.world.forest.hawthorn_lod1",
+    "mesh.world.forest.elder_lod1",
+    "mesh.world.forest.juniper_lod1",
+    "mesh.world.forest.dead_a_lod1",
+    "mesh.world.forest.dead_b_lod1"
+  ]
+}

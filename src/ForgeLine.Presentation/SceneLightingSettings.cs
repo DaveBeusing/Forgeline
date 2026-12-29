@@ -48,8 +48,16 @@ public readonly record struct SceneLightingSettings(
             0.40f,
             SceneToneMappingMode.AcesFitted);
 
+    /// <summary>Color of the sky at the horizon, up to 1. Without it the sky has the same light everywhere.</summary>
+    public Vector3? Horizon { get; init; }
+
     public void Validate()
     {
+        if (Horizon is { } horizon)
+        {
+            ValidateColor(horizon, nameof(Horizon));
+            if (MathF.Max(horizon.X, MathF.Max(horizon.Y, horizon.Z)) > 1) throw new ArgumentOutOfRangeException(nameof(Horizon));
+        }
         ValidateNonNegative(UnitLight, nameof(UnitLight));
         Look.Validate();
 
@@ -153,7 +161,7 @@ public readonly record struct SceneLightingSettings(
         destination[12] =
             GroundAmbientFactor;
         destination[13] =
-            (float)ToneMapping;
+            (float)ToneMapping + 2 * SkyLight.Pack(Horizon);
     }
 
     private static void ValidateColor(

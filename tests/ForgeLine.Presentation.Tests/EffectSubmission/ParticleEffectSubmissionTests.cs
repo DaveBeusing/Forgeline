@@ -79,7 +79,7 @@ public sealed class ParticleEffectSubmissionTests
         Assert.Equal(forward.Particles.ToArray(), reversed.Particles.ToArray());
         Assert.Equal(forward.Diagnostics.SuppressedEffects, reversed.Diagnostics.SuppressedEffects);
         Assert.True(forward.Diagnostics.SuppressedEffects > 0);
-        Assert.InRange(forward.Diagnostics.ActiveParticles, 1, 512);
+        Assert.InRange(forward.Diagnostics.ActiveParticles, 1, new ParticleSettings(ParticleQuality.Low).Capacity);
         Assert.InRange(forward.Diagnostics.ScreenCoverage, 0, .5f);
     }
 
@@ -252,7 +252,7 @@ public sealed class ParticleEffectSubmissionTests
             seed ^= seed >> 13;
             float angle = (seed & 65535) / 65535f * MathF.Tau;
             float spread = .3f + ((seed >> 16) & 255) / 255f * .7f;
-            Vector3 velocity = layer.InitialVelocity(angle, spread, Quaternion.Identity);
+            Vector3 velocity = Velocity(layer, angle, spread, Quaternion.Identity);
             float visual = (float)layer.Descriptor.Visual;
             if (layer.Clip is { } clip)
             {
@@ -265,6 +265,10 @@ public sealed class ParticleEffectSubmissionTests
         foreach (GraphicsParticle particle in submission.Particles)
             Assert.Contains((particle.VelocityLife, particle.Color, particle.Shape.Z, particle.Shape.W), expected);
     }
+
+    /// <summary>The speed with which a particle of a layer leaves, including the wind.</summary>
+    internal static Vector3 Velocity(in ParticleLayer layer, float angle, float spread, Quaternion rotation) => layer.Drift + ParticleMotion.Launch(
+        new() { Rise = layer.Rise, Speed = layer.Descriptor.SpeedMetersPerSecond, Turn = new(rotation.X, rotation.Y, rotation.Z, rotation.W) }, layer.Launch, angle, spread);
 
     internal static ParticleEffectSubmission Create(ParticleQuality quality = ParticleQuality.Medium)
     {

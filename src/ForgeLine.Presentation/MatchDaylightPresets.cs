@@ -16,16 +16,18 @@ public static class MatchDaylightPresets
         new(.42f, .45f, .48f), .0009f, .05f, new() { Contrast = 1.55f, Saturation = 1, ShadowTint = new(.97f, .99f, 1.05f) });
     private static readonly GraphicsColorLook ClearDayLook = new() { Contrast = 1.25f, Saturation = 1.03f, ShadowTint = new(.96f, .99f, 1.06f), HighlightTint = new(1.03f, 1, .96f) };
     private const float ClearDayUnitLight = .04f;
+    // The sky ends in the haze, and the land beyond the border fades into it.
+    private static readonly Vector3 ClearDayHorizon = SceneAtmosphereSettings.Default.Graphics.Color;
 
     public static SceneLightingSettings Lighting(MatchDaylight daylight, SceneLightingSettings clearDay)
     {
-        if (daylight == MatchDaylight.ClearDay) return clearDay with { UnitLight = ClearDayUnitLight, Look = ClearDayLook };
+        if (daylight == MatchDaylight.ClearDay) return clearDay with { UnitLight = ClearDayUnitLight, Look = ClearDayLook, Horizon = ClearDayHorizon };
         Preset preset = Get(daylight);
         return clearDay with
         {
             DirectionToLight = Vector3.Normalize(preset.Direction), DirectionalIntensity = preset.Sun, DirectionalColor = preset.SunColor,
             AmbientIntensity = preset.Ambient, AmbientColor = preset.AmbientColor, GroundAmbientFactor = preset.Ground,
-            UnitLight = preset.UnitLight, Look = preset.Look,
+            UnitLight = preset.UnitLight, Look = preset.Look, Horizon = preset.Haze,
             // Keeps the brightness that the player set, up to the limit that all renderers accept.
             Exposure = MathF.Min(clearDay.Exposure * preset.Exposure / SceneLightingSettings.Default.Exposure, MathF.Max(4, clearDay.Exposure))
         };
