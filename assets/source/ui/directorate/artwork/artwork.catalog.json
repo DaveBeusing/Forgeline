@@ -32214,6 +32214,12 @@
       "availability": "runtime_required"
     },
     {
+      "domain": "TacticalTargetingMode",
+      "member": "Unload",
+      "role": "command.attack_move",
+      "availability": "runtime_required"
+    },
+    {
       "domain": "BattlefieldSupplyStatus",
       "member": "Supplied",
       "role": "status.supplied",
