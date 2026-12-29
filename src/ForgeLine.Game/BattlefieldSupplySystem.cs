@@ -721,7 +721,10 @@ public sealed class BattlefieldSupplySystem : ISimulationSystem
 
                 SupplyMovementConstraint constraint =
                     BattlefieldSupplyFactory.CreateMovementConstraint(
-                        fuelFraction);
+                        fuelFraction,
+                        CargoDeliveryFuelPolicy.IsLeavingDock(
+                            context.Entities,
+                            recipient.Entity));
 
                 if (context.Entities.HasComponent<
                         SupplyMovementConstraint>(recipient.Entity))

@@ -61,6 +61,32 @@ public sealed class CargoAutonomousFuelServiceTests
         public void Execute(SimulationContext context) => action(context);
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(0.1)]
+    public void ATruckWithAnEmptyTankStillClearsTheExitOfTheBay(double fuel)
+    {
+        var f = new Fixture(providerFuel: 0, initialFuel: fuel);
+        var entities = f.Simulation.Entities;
+        bool left = false;
+        f.Simulation.RegisterSystem(new Callback(context =>
+        {
+            if (left) return;
+            left = true;
+            var docks = new VehicleDockingService();
+            Assert.True(docks.TryReserve(context, f.Truck, f.Provider, Owner, out var visit));
+            entities.SetComponent(f.Truck, entities.GetComponent<WorldTransform>(f.Truck) with
+            { Position = visit.Pose.Service, Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, visit.Pose.Heading) });
+            entities.SetComponent(f.Truck, GroundMovementState.Stationary(visit.Pose.Heading));
+            entities.SetComponent(f.Truck, visit with { Status = VehicleDockStatus.Docked, LaneEntered = true });
+            entities.AddComponent(f.Truck, new CargoFuelServiceState(f.Provider, CargoFuelServicePhase.Exiting,
+                CargoFuelServiceReason.None, context.Tick));
+        }));
+        f.Simulation.RunTicks(1100, TestContext.Current.CancellationToken);
+        Assert.False(entities.HasComponent<VehicleDockSlot>(f.Provider));
+        Assert.InRange(f.Inventories.GetQuantity(f.DriveInventory, ResourceIds.Fuel), 0, fuel);
+    }
+
     [Fact]
     public void EmptyTruckAtOwnedDepotPhysicallyRefuelsWithoutCreatingFuel()
     {
