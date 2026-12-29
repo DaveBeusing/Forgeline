@@ -132,6 +132,8 @@ Authoritative schema 24 adds civil settlement-building damage. Stable identities
 
 Authoritative schema 25 additionally records the actual civil-building stage transition tick and sparse faction-owned observed conditions in `world.settlement_knowledge.v1`. A changed condition is learned only when every intelligence cell overlapping the original footprint is visible. Hidden damage preserves the old known stage. Only a transition observed in its actual tick carries a witnessed time; later discovery records its observation time without disclosing the unseen impact's age. Both the global clock and independent knowledge histories are reconstructed by command replay without requiring a renderer. Saves and replays with authoritative schema 24 or earlier are explicitly incompatible; envelope 1 and payload 16 remain unchanged.
 
+See [settlement building damage](SettlementBuildingDestruction.md) for copied visual conditions, bounded transitions and qualification status.
+
 | Boundary | Current version | Contract |
 | --- | ---: | --- |
 | Document envelope | 1 | Header, document kind, serialized payload, and payload checksum |
