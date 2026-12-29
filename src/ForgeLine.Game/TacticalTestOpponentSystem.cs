@@ -23,6 +23,7 @@ public sealed class TacticalTestOpponentSystem : ISimulationSystem
     private readonly FactionIntelligenceStore _intelligence;
     private readonly WeaponCatalog _weapons;
     private readonly List<EntityId> _units = new();
+    private readonly Dictionary<FactionId, IntelligenceContact[]> _contacts = [];
 
     private ulong _totalAttackDecisions;
     private ulong _totalAdvanceDecisions;
@@ -49,6 +50,7 @@ public sealed class TacticalTestOpponentSystem : ISimulationSystem
         ArgumentNullException.ThrowIfNull(context);
 
         _units.Clear();
+        _contacts.Clear();
 
         foreach (EntityId entity in
                  context.Entities.Query<
@@ -223,6 +225,14 @@ public sealed class TacticalTestOpponentSystem : ISimulationSystem
                 _totalRetreatDecisions);
     }
 
+    /// <summary>All units of a side share the contacts of this tick. Nothing in this system changes them.</summary>
+    private IntelligenceContact[] Contacts(FactionId faction)
+    {
+        if (!_contacts.TryGetValue(faction, out IntelligenceContact[]? contacts))
+            _contacts.Add(faction, contacts = _intelligence.CaptureContacts(faction, SkirmishOpponentSystem.IsIgnoredIdentity));
+        return contacts;
+    }
+
     private bool TryFindBestContact(
         SimulationContext context,
         EntityId source,
@@ -234,8 +244,7 @@ public sealed class TacticalTestOpponentSystem : ISimulationSystem
         selected = default;
         identifiedTarget = EntityId.Invalid;
 
-        FactionIntelligenceSnapshot snapshot =
-            _intelligence.Capture(faction, SkirmishOpponentSystem.IsIgnoredIdentity);
+        IntelligenceContact[] contacts = Contacts(faction);
 
         bool found = false;
         int bestStateRank = int.MinValue;
@@ -244,11 +253,11 @@ public sealed class TacticalTestOpponentSystem : ISimulationSystem
             float.PositiveInfinity;
 
         for (int index = 0;
-             index < snapshot.Contacts.Count;
+             index < contacts.Length;
              index++)
         {
             IntelligenceContact contact =
-                snapshot.Contacts[index];
+                contacts[index];
 
             if (!contact.IsCurrent ||
                 contact.State is not
@@ -344,18 +353,17 @@ public sealed class TacticalTestOpponentSystem : ISimulationSystem
         Vector3 origin,
         float distanceMeters)
     {
-        FactionIntelligenceSnapshot snapshot =
-            _intelligence.Capture(faction, SkirmishOpponentSystem.IsIgnoredIdentity);
+        IntelligenceContact[] contacts = Contacts(faction);
 
         Vector3 threatCentroid = Vector3.Zero;
         int threatCount = 0;
 
         for (int index = 0;
-             index < snapshot.Contacts.Count;
+             index < contacts.Length;
              index++)
         {
             IntelligenceContact contact =
-                snapshot.Contacts[index];
+                contacts[index];
 
             if (!contact.IsCurrent)
             {

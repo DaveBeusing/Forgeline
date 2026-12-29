@@ -19,6 +19,7 @@ public readonly record struct AutomaticResupplyDecisionMetrics(
 public sealed class AutomaticResupplyDecisionSystem : ISimulationSystem
 {
     private readonly InventoryStore _inventories;
+    private readonly ResupplyOrderIndex _orders = new();
     private readonly List<ResupplyCandidate> _candidates = new();
     private readonly List<EntityId> _rescueProviders = new();
     private ulong _totalOrdersIssued;
@@ -45,6 +46,7 @@ public sealed class AutomaticResupplyDecisionSystem : ISimulationSystem
         ArgumentNullException.ThrowIfNull(context);
 
         RefreshRescueAssignments(context);
+        _orders.Rebuild(context.Entities);
         _candidates.Clear();
 
         foreach (EntityId entity in
@@ -154,6 +156,7 @@ public sealed class AutomaticResupplyDecisionSystem : ISimulationSystem
                 ClearResupplyIntentIfPresent(
                     context,
                     entity);
+                _orders.Remove(entity);
                 MarkResupplyRequested(
                     context,
                     entity,
@@ -200,6 +203,7 @@ public sealed class AutomaticResupplyDecisionSystem : ISimulationSystem
                 ClearResupplyIntentIfPresent(
                     context,
                     entity);
+                _orders.Remove(entity);
             }
 
             if (BattlefieldResupplyPlanner.TryIssueNearestProviderOrder(
@@ -209,6 +213,7 @@ public sealed class AutomaticResupplyDecisionSystem : ISimulationSystem
                     controllable.Owner,
                     context.Tick,
                     requiredResources,
+                    _orders,
                     out _))
             {
                 issued++;
@@ -371,7 +376,7 @@ public sealed class AutomaticResupplyDecisionSystem : ISimulationSystem
                 if (!recipientCanMove &&
                     (!BattlefieldResupplyPlanner.CanProviderReachImmobileRecipient(
                          context, _inventories, providerEntity, recipient,
-                         distanceSquared, provider.ResupplyRangeMeters) ||
+                         distanceSquared, provider.ResupplyRangeMeters, _orders) ||
                      !SupplyRescueTravel.ValidateRemainingRoute(context, providerEntity, recipient)))
                 {
                     return false;

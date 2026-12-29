@@ -347,12 +347,7 @@ public sealed class FactionIntelligenceStore
                                 : IntelligenceState.Explored))
                 .ToArray();
 
-        IntelligenceContact[] contacts =
-            state.Contacts.Values
-                .Where(contact => isIdentityExcluded is null || !isIdentityExcluded(contact.IdentityKey))
-                .OrderBy(static contact => contact.ContactKey)
-                .Select(ToPublicContact)
-                .ToArray();
+        IntelligenceContact[] contacts = CaptureContacts(faction, isIdentityExcluded);
 
         return new FactionIntelligenceSnapshot(
             faction,
@@ -360,6 +355,17 @@ public sealed class FactionIntelligenceStore
             _settings.CellSizeMeters,
             cells,
             contacts);
+    }
+
+    /// <summary>The contacts of a full capture without its explored area, which grows with the map.</summary>
+    public IntelligenceContact[] CaptureContacts(FactionId faction, Func<uint, bool>? isIdentityExcluded = null)
+    {
+        RequireFaction(faction);
+        return !_factions.TryGetValue(faction, out FactionState? state) ? [] :
+            [.. state.Contacts.Values
+                .Where(contact => isIdentityExcluded is null || !isIdentityExcluded(contact.IdentityKey))
+                .OrderBy(static contact => contact.ContactKey)
+                .Select(ToPublicContact)];
     }
 
     public FactionIntelligenceSnapshot Capture(
