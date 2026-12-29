@@ -15,6 +15,7 @@ namespace ForgeLine.Presentation.Tests.WorldSelection;
 public sealed class SceneryOnCardTests
 {
     private const int MaterialWord = 20;
+    private const System.Reflection.BindingFlags Hidden = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
     private static RuntimeAssetCatalog Assets => CardSelectionTests.Assets.Value;
 
     [Theory]
@@ -58,6 +59,35 @@ public sealed class SceneryOnCardTests
         Assert.True(distance > 200 || moved.Count > 50);
 
         static bool Moves(DrawnRow row) => Enumerable.Range(0, 16).Any(word => MathF.Abs(row.Words[word] - row.Words[word + 16]) > 2e-3f);
+    }
+
+    [Fact]
+    public void ShadowsOfLeavesFollowAPictureThatIsExchangedLater()
+    {
+        using var stage = new SelectionStage();
+        AssetStreamingSettings.Configure(stage.Graphics, new(1024L * 1024 * 1024));
+        using SimpleInstanceRenderer card = Card(stage);
+        var request = new ViewRequest(ChunkDecorationFixture.Camera(new(256, 0, 256), 150), World(new(ChunkDecorationFixture.Mixed())), 1, 0);
+        stage.Draw(card, request);
+        card.SettleDetail(TimeSpan.FromSeconds(60));
+        stage.Draw(card, request);
+
+        // Only pictures change now, no meshes.
+        var session = (RenderAssetSession)Private(card, "_runtimeAssets");
+        var store = (ResidentAssetStore)typeof(RuntimeWorldAssetResources).GetProperty("Store", Hidden)!.GetValue(Private(session, "_resources"))!;
+        var leaves = ((Dictionary<AssetId, RuntimeMaterialResources>)Private(store, "_materials")).Values.Where(static material => material.CutsShadows).Select(static material => material.BaseColorTexture).ToHashSet();
+        AssetId[] pictures = [.. ((Dictionary<AssetId, RuntimeTextureResource>)Private(store, "_textures")).Where(pair => leaves.Contains(pair.Value.Texture)).Select(static pair => pair.Key)];
+        Assert.NotEmpty(pictures);
+        long meshes = store.MeshGeneration;
+        foreach (AssetId id in pictures)
+        {
+            RuntimeTextureData data = RuntimeTextureData.FromPayload(Assets.Read(id).Payload);
+            typeof(ResidentAssetStore).GetMethod("ShowTexture", Hidden)!.Invoke(store, [new StreamedTexture(id, data, 0), data, Math.Min(1, data.Mips.Count - 1)]);
+        }
+        Assert.Equal(meshes, store.MeshGeneration);
+        Assert.True(stage.Draw(card, request)[..^2].Sum(static view => view.Count) > 0);
+
+        static object Private(object owner, string field) => owner.GetType().GetField(field, Hidden)!.GetValue(owner)!;
     }
 
     [Fact]
