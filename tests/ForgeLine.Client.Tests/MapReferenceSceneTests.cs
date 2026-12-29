@@ -40,6 +40,8 @@ public sealed class MapReferenceSceneTests
         MapWater water = scene.Map!.Profile.Water!;
         Assert.Same(water.Ground, scene.Map.Terrain);
         water.Validate();
+        // The ground with the river bed is the one that is drawn, so its materials must belong to it.
+        foreach (TerrainChunk chunk in scene.Map.Terrain.Chunks) TerrainSplatMapBuilder.Build(chunk, scene.Map.Profile);
         Assert.Contains(scene.Snapshot.Instances.ToArray(), instance => instance.InfrastructureFeature.Kind == InfrastructurePresentationKind.RoadBridge &&
             System.Numerics.Vector3.Distance(instance.Transform.Position, scene.Target) < 10);
     }
