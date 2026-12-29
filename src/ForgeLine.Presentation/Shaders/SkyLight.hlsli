@@ -11,7 +11,7 @@ struct SkyLight
 };
 
 // The glow falls off with exp(sharpness * (cosine - 1)). Level ground receives this share of it when the sun is overhead.
-static const float SkyGlowSharpness = 12, SkyGlowMean = 2 / SkyGlowSharpness, SkyGlowOfSun = .1;
+static const float SkyGlowSharpness = 12, SkyGlowMean = 2 / SkyGlowSharpness, SkyGlowOfSun = .2;
 static const float SkyHorizonMean = .1;    // the same for the horizon
 
 bool SkyMapsTones(float packed) { return fmod(packed, 2) >= .5; }
