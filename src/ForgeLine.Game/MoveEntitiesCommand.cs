@@ -124,7 +124,7 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
             {
                 // GarrisonSystem knows the door and sends the squad there in this tick.
                 TacticalCommandUtilities.ClearMovementIntent(context, entity);
-                context.Entities.AddComponent(entity, new GarrisonOrder(building, Issuer, SubmittedAtTick, default, default));
+                context.Entities.AddComponent(entity, new GarrisonOrder(building, Issuer, SubmittedAtTick, default, default) { Assault = Shape is { Assault: true } });
             }
             else if (IsMovementCapable(context, entity))
             {

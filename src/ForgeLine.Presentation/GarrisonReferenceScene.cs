@@ -12,14 +12,15 @@ using ForgeLine.World;
 
 namespace ForgeLine.Presentation;
 
-/// <summary>An apartment block with three squads and a house with one, in a town of a real match. An enemy squad comes along the street.</summary>
+/// <summary>An apartment block with three squads and a house with one, in a town of a real match. An enemy squad comes along the street.
+/// In the other scene an enemy squad holds the block, and two squads are about to storm it.</summary>
 internal static class GarrisonReferenceScene
 {
     private const int Ticks = 90;
     private static readonly PlayerId Player = new(1), Enemy = new(2);
     private static readonly JsonSerializerOptions JsonOptions = new() { IncludeFields = true };
 
-    internal static VisualReferenceScene Create(RuntimeAssetCatalog? assets)
+    internal static VisualReferenceScene Create(RuntimeAssetCatalog? assets, VisualReferenceSceneKind kind)
     {
         MatchComposition composition = ScenarioRegistry.Default.Resolve(SettledBattlefields.CentralDivideKey);
         using MatchRuntime match = MatchRuntime.Create(CentralDivideScenario.CreateHeadless(
@@ -35,12 +36,21 @@ internal static class GarrisonReferenceScene
         EntityRegistry entities = match.Simulation.Entities;
         (Stronghold block, GarrisonPlace blockPlace, Stronghold house, GarrisonPlace housePlace) = FindPair(match);
 
-        for (int i = 0; i < 3; i++) Enter(blockPlace, block, i);
-        Enter(housePlace, house, 0);
-        Vector2 middle = block.Door + block.Outward * 1;
-        for (int tick = 0; tick < Ticks; tick++)
+        bool assault = kind == VisualReferenceSceneKind.AssaultedHouse;
+        var attackers = new List<EntityId>();
+        if (assault) Enter(blockPlace, block, 0, Enemy);
+        else for (int i = 0; i < 3; i++) Enter(blockPlace, block, i, Player);
+        Enter(housePlace, house, 0, Player);
+        Vector2 middle = block.Door + block.Outward * (assault ? -6 : 1);
+        for (int tick = 0; tick < (assault ? 3 : 1) * Ticks; tick++)
         {
-            if (tick == Ticks / 2)
+            if (tick == Ticks / 2 && assault)
+                for (int i = 0; i < 2; i++)
+                {
+                    Vector2 along = new(block.Outward.Y, -block.Outward.X);
+                    attackers.Add(match.UnitFactory.Create(match.Services.UnitDefinitions[UnitIds.RifleSquad], Ground(block.Door + block.Outward * 30 + along * (i * 12 - 6)), Player));
+                }
+            else if (tick == Ticks / 2)
             {
                 EntityId enemy = match.UnitFactory.Create(match.Services.UnitDefinitions[UnitIds.RifleSquad], Ground(block.Door + block.Outward * 45), Enemy);
                 entities.SetComponent(enemy, new FirePolicyState(FirePolicy.HoldFire));
@@ -58,11 +68,12 @@ internal static class GarrisonReferenceScene
             ChunkDecorations = snapshot.ChunkDecorations, DecalMetrics = snapshot.DecalMetrics, Strongholds = strongholds
         };
         string fingerprint = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(
-            new { kind = VisualReferenceSceneKind.OccupiedHouses, version = 1, composition.Key, composition.Identity, view, instances = snapshot.Instances.ToArray() }, JsonOptions)));
+            new { kind, version = 1, composition.Key, composition.Identity, view, instances = snapshot.Instances.ToArray() }, JsonOptions)));
         TerrainPresentationProfile surface = AuthoredGroundDetail.CreateTerrainProfile(match.Battlefield, match.Terrain, assets);
         var badges = new DebugDraw { Enabled = true };
-        strongholds.Draw(badges, null);
-        return new(VisualReferenceSceneKind.OccupiedHouses, view, snapshot, default, fingerprint)
+        StrongholdView? target = assault ? strongholds.Places.First(item => item.Place == blockPlace) : null;
+        strongholds.Draw(badges, target, target is null ? null : strongholds.ExpectAssault(target, attackers));
+        return new(kind, view, snapshot, default, fingerprint)
         {
             Map = new(surface.Water?.Ground ?? match.Terrain, surface),
             Overlay = new(badges, default, StrategicOverlayMode.None)
@@ -71,11 +82,11 @@ internal static class GarrisonReferenceScene
         Vector3 Ground(Vector2 place) => match.Terrain.TrySampleHeight(place.X, place.Y, out float height)
             ? new(place.X, height, place.Y) : throw new InvalidOperationException("The squads stand outside the map.");
 
-        void Enter(GarrisonPlace place, in Stronghold home, int number)
+        void Enter(GarrisonPlace place, in Stronghold home, int number, PlayerId owner)
         {
             Vector2 side = new(home.Outward.Y, -home.Outward.X);
-            EntityId squad = match.UnitFactory.Create(match.Services.UnitDefinitions[UnitIds.RifleSquad], Ground(home.Door + home.Outward * 3 + side * (number * 2 - 2)), Player);
-            entities.AddComponent(squad, new GarrisonOrder(place, Player, match.Simulation.CurrentTick, default, default));
+            EntityId squad = match.UnitFactory.Create(match.Services.UnitDefinitions[UnitIds.RifleSquad], Ground(home.Door + home.Outward * 3 + side * (number * 2 - 2)), owner);
+            entities.AddComponent(squad, new GarrisonOrder(place, owner, match.Simulation.CurrentTick, default, default));
         }
     }
 

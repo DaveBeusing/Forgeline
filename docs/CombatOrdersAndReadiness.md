@@ -345,7 +345,7 @@ Select infantry and right click on a house. The outline and `ENTER 1/2` show whi
 - A squad takes a quarter of the damage that the building takes. Guns that cannot hit infantry, such as the cannon of a tank, may fire at a building with enemies inside for this reason, also on their own and for computer opponents. The enemy has to be identified first.
 - When a house collapses, every squad inside loses 60 % of its full strength. The survivors lie pinned next to the rubble.
 - Any movement order makes a squad leave through the door. An order for another building leads it straight there.
-- Enemies cannot share a building. Whoever comes to an occupied or full building stops at its door.
+- Enemies share a building only while they fight for it. Whoever comes to a full building, or to an occupied one without an order to storm it, stops at its door.
 - Supply, repair and selection work as outside: the squad stays the same unit at a place inside the walls.
 
 Above a building with known squads stands `SQUADS 1/2`, or `ENEMY SQUADS 1` as long as they are identified. Nothing shows enemies that nobody has seen. Soldiers stand at the windows of their floor, on the side of their target or spread over all sides. The first squad of a building with a flat roof kneels behind its edge. The generator of the settlement models writes the places of all windows to `windows.json`. Models without known windows, such as player buildings, show no soldiers, only the flashes of their shots.
@@ -353,6 +353,31 @@ Above a building with known squads stands `SQUADS 1/2`, or `ENEMY SQUADS 1` as l
 ![Squads at the windows and on the roof of an apartment block](evidence/occupied-buildings/apartment-block.jpg)
 
 `GarrisonSystem` runs in the order phase before movement. The state is one component for the way to the door and one for the place inside. Capacity, floors and doors follow from the map.
+
+### Storming A Building
+
+A right click with infantry on a house with known enemies is an order to storm it. The badge shows the odds first, for example `ASSAULT EVEN 48 %, MAY BE MORE`. They come from 200 fights with the same rules, the selected squads and the enemies that the player has identified. `MAY BE MORE` means that the house has room for squads that nobody has seen. The outline is green from 65 % on, yellow in between and red up to 35 %.
+
+1. Every squad takes the nearest door. Each house has one to the street and one on the opposite side. A door that the defenders fire out of counts as 60 m farther.
+2. The squad gets its grenades ready at the door for 2 seconds. Until then any other order calls the assault off.
+3. The grenades cost the defenders 10 health per attacking squad. Then they fight inside. Nobody takes orders or shoots out of the windows until it is over. As many attackers as the house has places fight at once. The others wait at the door and follow.
+4. A squad that has lost three quarters of its health gives up. Attackers run out through the door they came through, defenders through the other one. After 22 seconds the weaker side gives up in any case. If the house collapses, everybody is thrown out.
+
+Strength is health. Engineers count 70 %, defenders 30 % more, suppressed squads 60 % and pinned ones 35 % of it. What counts is the suppression at the start. Each side lands a burst in one of four seconds, so the smaller one keeps a chance. Share of assaults that succeed out of 500, with rifle squads in full health:
+
+| Attackers : defenders | Ready defenders | Suppressed | Pinned |
+| --- | ---: | ---: | ---: |
+| 1 : 2 | 2 % | 6 % | 27 % |
+| 2 : 3 | 11 % | 27 % | 71 % |
+| 1 : 1 or 2 : 2 | 48 % | 78 % | 99 % |
+| 3 : 2 | 88 % | 99 % | 100 % |
+| 2 : 1 | 98 % | 100 % | 100 % |
+
+During the fight the badge says `FIGHT INSIDE`, and grenades and shots flash out of the windows, but only while the player knows one of the squads inside. Player buildings, such as a Command Core, cannot be stormed.
+
+![Two squads about to storm an apartment block with an enemy squad inside](evidence/building-assault/outlook.jpg)
+
+The rules are in `CloseCombatRules`. `GarrisonSystem` runs them for the match.
 
 ### Smoke
 
