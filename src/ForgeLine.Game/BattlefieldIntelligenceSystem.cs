@@ -85,6 +85,9 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
 
     public bool DebugCaptureEnabled { get; set; }
 
+    /// <summary>Positions under nets, which sensors find later.</summary>
+    public CamouflageMap? Camouflage { get; init; }
+
     public IReadOnlyList<IntelligenceSensorDebugEntry> DebugSensors =>
         _debugSensors;
 
@@ -172,7 +175,7 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
             {
                 EntityId target = targets[i];
                 if (!entities.IsAlive(target) || _intelligence.IsEntityCurrentlyIdentified(sensor.Faction, target) ||
-                    !TryGetEnemySignature(entities, sensorEntity, sensor.Faction, target, visual: true, out IntelligenceSignature signature, out WorldTransform place) ||
+                    !TryGetEnemySignature(entities, sensorEntity, sensor.Faction, target, visual: true, position, sensor.RangeMeters, out IntelligenceSignature signature, out WorldTransform place) ||
                     Vector3.DistanceSquared(place.Position, position) > sensor.RangeMeters * sensor.RangeMeters) continue;
                 int one = 1;
                 if (!VisualClear(context, sensor.Faction, sensorEntity, target, position, place.Position, ref one)) continue;
@@ -319,7 +322,7 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
                         sensorEntity,
                         sensor.Faction,
                         candidate,
-                        visual: true,
+                        visual: true, sensorPosition, sensor.RangeMeters,
                         out IntelligenceSignature signature,
                         out WorldTransform targetTransform))
                 {
@@ -367,7 +370,7 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
                         sensorEntity,
                         sensor.Faction,
                         candidate,
-                        visual: false,
+                        visual: false, sensorPosition, sensor.DetectionRangeMeters,
                         out IntelligenceSignature signature,
                         out WorldTransform targetTransform))
                 {
@@ -481,12 +484,13 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
         }
     }
 
-    private static bool TryGetEnemySignature(
+    private bool TryGetEnemySignature(
         EntityRegistry entities,
         EntityId sensorEntity,
         FactionId sensorFaction,
         EntityId candidate,
         bool visual,
+        Vector3 from, float rangeMeters,
         out IntelligenceSignature signature,
         out WorldTransform transform)
     {
@@ -502,7 +506,9 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
             !entities.TryGetComponent(
                 candidate,
                 out transform) ||
-            Minefield.IsHiddenFrom(entities, candidate, new PlayerId(sensorFaction.Value)))
+            Minefield.IsHiddenFrom(entities, candidate, new PlayerId(sensorFaction.Value)) ||
+            Camouflage is not null && Vector3.DistanceSquared(from, transform.Position) is var distance &&
+                distance > rangeMeters * rangeMeters * CamouflageNets.RangeFactor * CamouflageNets.RangeFactor && Camouflage.Hides(entities, candidate, transform.Position))
         {
             return false;
         }

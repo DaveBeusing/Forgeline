@@ -1292,7 +1292,7 @@ public sealed class TacticalCombatSystem : ISimulationSystem
                 !_targetAvailability.IsTargetAvailable(
                     member,
                     candidate.Entity) ||
-                !GarrisonRules.CanFight(context.Entities, weapon.Effectiveness, candidate.Entity, candidate.TargetClass) ||
+                !GarrisonRules.CanFight(context.Entities, weapon.Effectiveness, candidate.Entity, candidate.TargetClass) || !GarrisonRules.CanAim(context.Entities, member, candidate.Entity) ||
                 !firePolicy.Permits(
                     candidate.Entity))
             {
@@ -1430,7 +1430,7 @@ public sealed class TacticalCombatSystem : ISimulationSystem
                 _weapons.GetRequired(
                     weaponState.WeaponId);
 
-            if (!GarrisonRules.CanFight(context.Entities, weapon.Effectiveness, target, resolvedTargetable.Class))
+            if (!GarrisonRules.CanFight(context.Entities, weapon.Effectiveness, target, resolvedTargetable.Class) || !GarrisonRules.CanAim(context.Entities, source, target))
             {
                 return false;
             }

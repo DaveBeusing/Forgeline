@@ -31,6 +31,7 @@ public static class DirectorateContent
         public static readonly ArmorProfileId MobileArtillery = new(20_004);
         public static readonly ArmorProfileId LogisticsVehicle = new(20_005);
         public static readonly ArmorProfileId InfantryFightingVehicle = new(20_006);
+        public static readonly ArmorProfileId Bunker = new(20_007);
     }
 
     public static FactionContentDefinition CreateFactionDefinition() =>
@@ -61,7 +62,8 @@ public static class DirectorateContent
                 new(BuildingIds.AidStation, ContentAvailabilityTier.IndustrialFoundation),
                 new(BuildingIds.BarbedWire, ContentAvailabilityTier.IndustrialFoundation),
                 new(BuildingIds.TankTraps, ContentAvailabilityTier.IndustrialFoundation),
-                new(BuildingIds.Minefield, ContentAvailabilityTier.IndustrialFoundation)
+                new(BuildingIds.Minefield, ContentAvailabilityTier.IndustrialFoundation),
+                new(BuildingIds.Bunker, ContentAvailabilityTier.IndustrialFoundation)
             ],
             Units =
             [
@@ -333,6 +335,13 @@ public static class DirectorateContent
                 side: 58.0,
                 rear: 38.0,
                 top: 28.0));
+        catalog.Add(
+            new ArmorProfileDefinition(
+                ArmorIds.Bunker,
+                front: 130.0,
+                side: 120.0,
+                rear: 40.0,
+                top: 60.0));
 
         return catalog;
     }

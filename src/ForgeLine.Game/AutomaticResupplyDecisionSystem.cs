@@ -115,7 +115,7 @@ public sealed class AutomaticResupplyDecisionSystem : ISimulationSystem
                     out ControllableEntity controllable) ||
                 !controllable.IsControllable ||
                 // A truck in range serves a squad in a building. It never gives up the building by itself.
-                context.Entities.HasComponent<Garrison>(entity) || context.Entities.HasComponent<Passenger>(entity) || context.Entities.HasComponent<BoardOrder>(entity) || context.Entities.HasComponent<ReinforceOrder>(entity) || context.Entities.HasComponent<ClearObstacleOrder>(entity) || context.Entities.HasComponent<UnloadOrder>(entity) || context.Entities.HasComponent<GarrisonOrder>(entity))
+                context.Entities.HasComponent<Garrison>(entity) || context.Entities.HasComponent<Passenger>(entity) || context.Entities.HasComponent<BoardOrder>(entity) || context.Entities.HasComponent<ReinforceOrder>(entity) || context.Entities.HasComponent<ClearObstacleOrder>(entity) || context.Entities.HasComponent<FieldWorkOrder>(entity) || context.Entities.HasComponent<UnloadOrder>(entity) || context.Entities.HasComponent<GarrisonOrder>(entity))
             {
                 continue;
             }

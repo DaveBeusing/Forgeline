@@ -302,6 +302,7 @@ public sealed class MatchRuntime : IDisposable
                 runtimeSettings.Participants
                     .Where(participant => !participant.IsComputerControlled)
                     .Select(participant => participant.Player));
+        var camouflage = new CamouflageMap();
         var buildingCommands =
             new BuildingCommandProcessingSystem(
                 buildingDefinitions,
@@ -409,6 +410,7 @@ public sealed class MatchRuntime : IDisposable
                 intelligence,
                 spatialIndex, technologyDefinitions, visualOcclusion)
             {
+                Camouflage = camouflage,
                 TimingEnabled =
                     runtimeSettings.EnableDebugCapture,
                 DebugCaptureEnabled =
@@ -733,6 +735,7 @@ public sealed class MatchRuntime : IDisposable
             production,
             unitProduction,
             technologyResearch,
+            new FieldWorkSystem(inventories, buildingDefinitions, camouflage, navigation, terrain) { CostPolicy = costPolicy },
             buildingConstruction,
             extraction,
             conveyorFlow,

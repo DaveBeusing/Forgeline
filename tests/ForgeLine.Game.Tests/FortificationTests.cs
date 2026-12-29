@@ -297,9 +297,12 @@ public sealed class FortificationTests
             BuildingDefinition definition = Match.Services.BuildingDefinitions[building];
             position = ConstructionGrid.Snap(position, definition, orientation);
             Submit(new BuildCommand(Blue, building, position, orientation, Core, Match.Simulation.CurrentTick, playerGrid: true));
-            Run((int)definition.ConstructionTicks + 3);
+            Run(1);
             Assert.True(Match.Services.BuildingCommands.TryGetLastResult(Blue, out BuildCommandResult result));
             Assert.True(result.Accepted, $"{result.RejectionReason} {result.PlacementFailure}");
+            // Most tests are not about the builders, so the site grows by itself like any other building.
+            if (Entities.HasComponent<SiteCrew>(result.CreatedSite)) Entities.RemoveComponent<SiteCrew>(result.CreatedSite);
+            Run((int)definition.ConstructionTicks + 2);
             Assert.True(Entities.HasComponent<CompletedBuilding>(result.CreatedSite));
             return result.CreatedSite;
         }
