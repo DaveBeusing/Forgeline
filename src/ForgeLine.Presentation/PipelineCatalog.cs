@@ -1,4 +1,5 @@
 using ForgeLine.Graphics;
+using ForgeLine.Presentation.EffectSubmission;
 using ForgeLine.Presentation.WorldTables;
 
 namespace ForgeLine.Presentation;
@@ -65,6 +66,7 @@ public static class PipelineCatalog
         WorldTableShaders.CreateMotion(recorder);
         for (int step = 0; step < WorldTableShaders.SelectionSteps; step++) WorldTableShaders.CreateSelection(recorder, step);
         for (int step = 0; step < WorldTableShaders.ScenerySteps; step++) WorldTableShaders.CreateScenery(recorder, step);
+        ParticleClouds.CreatePipeline(recorder);
         return recorder.ComputeDescriptions;
     }
 
