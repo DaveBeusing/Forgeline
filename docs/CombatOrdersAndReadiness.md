@@ -22,6 +22,7 @@
 - [Unit Readiness](#unit-readiness)
 - [Group Readiness](#group-readiness)
 - [Suppression and Recovery](#suppression-and-recovery)
+  - [Machine Gun Team](#machine-gun-team)
   - [Smoke](#smoke)
 - [Read Models and Diagnostics](#read-models-and-diagnostics)
 - [Tactical Test Opponent](#tactical-test-opponent)
@@ -276,6 +277,7 @@ Shots of direct weapons also suppress enemy infantry they do not hit. The effect
 | --- | --- | --- | --- |
 | Rifle squad | 0.18 | 8 m | yes |
 | Combat engineer carbine | 0.14 | 8 m | yes |
+| Machine gun team | 0.12, up to 6.7 shots per second | 12 m | yes |
 | Scout autocannon | 0.16 | 8 m | yes |
 | Main battle cannon | 0.40 | 12 m | no |
 
@@ -402,6 +404,25 @@ During the fight the badge says `FIGHT INSIDE`, and grenades and shots flash out
 ![The odds of storming an apartment block with two known enemy squads on the roof and at the windows](evidence/building-assault/outlook.jpg)
 
 The rules are in `CloseCombatRules`. `GarrisonSystem` runs them for the match.
+
+### Machine Gun Team
+
+A machine gun team stops an advance instead of winning a duel. Three soldiers with 80 health carry a belt-fed gun that reaches 220 m and suppresses everything within 12 m of a hit. The gun has to be set up first and then covers one direction only.
+
+| State | What it does | Changes when |
+| --- | --- | --- |
+| Packed | The team moves and cannot fire | It stops: setting up begins |
+| Setting up | 3 seconds, no fire. The gun points at the ordered or found target, otherwise ahead | Time is up: ready |
+| Ready | Fires at targets within 45° to either side | It moves: packed at once |
+
+- **Turning** the gun takes as long as setting it up. The team turns for an attack order, for [Suppress Area](#suppress-area), and when it is shot at from a direction the gun does not cover. It does not turn by itself towards an enemy that merely passes at its side.
+- **Weakness:** a squad that comes from the side has 3 seconds without return fire. A squad that walks straight into the gun is pinned at about 140 m, before its rifles reach. `WeaponSetupTests` plays both approaches with 50 seeds.
+- **Display:** the arc of a selected team shows on the ground. While the gun is being set up, the arc fills. `NOT SET UP` and `OUTSIDE ITS ARC` name the [reason](BattlefieldStatusReadability.md#why-a-unit-does-not-fire) when the team does not fire.
+- **In buildings** a team fights like other infantry, with the same setup time.
+
+A unit definition with a `Setup` has these rules. Time and angle are part of the content identity. The state is a component, so it is part of every checkpoint.
+
+![Two selected teams: one is ready, the other is still setting up](evidence/machine-gun-team/arcs.jpg)
 
 ### Smoke
 
