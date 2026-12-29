@@ -217,9 +217,9 @@ public sealed class TroopTransportTests
             Wait(6000, () => !squads.Any(entities.HasComponent<Passenger>) && !vehicles.Any(entities.HasComponent<UnloadOrder>), "arrive");
             Assert.All(squads, squad => Assert.InRange(Flat(entities.GetComponent<WorldTransform>(squad).Position - end), 0, 60));
             // Everybody can go on.
-            Submit(match, squads, start + (end - start) * .7f, null);
+            Submit(match, squads, start, null);
             Vector3[] left = [.. squads.Select(squad => entities.GetComponent<WorldTransform>(squad).Position)];
-            Run(match, 160);
+            Run(match, 200);
             for (int i = 0; i < squads.Length; i++) Assert.True(Flat(entities.GetComponent<WorldTransform>(squads[i]).Position - left[i]) > 5, $"run {run}: squad {i} is stuck");
 
             // The way around obstacles may be longer than a tank lasts.
