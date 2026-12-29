@@ -11,6 +11,8 @@ The client defaults to Medium. Settings offers Low, Medium, High and Ultra, with
 | High | 4 × 2048 | High | High | 4096 / 2 | Height | Enabled | 1.1 | Full | High, 30% |
 | Ultra | 4 × 2048 | High | High | 4096 / 2 | Height | Enabled | 1.25 | Full | High, 30% |
 
+From High on, water and puddles also [mirror what the picture shows around them](adr/LightAndReflectionsOfTheSky.md). This has no switch of its own.
+
 All presets default to 100% world resolution. Ultra retains more object detail; it shares the bounded High shadow/particle/AA/occlusion resources. It does not enable additional effects. Vegetation motion controls wind animation, not vegetation visibility or gameplay coverage.
 
 <details>
