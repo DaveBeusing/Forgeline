@@ -309,6 +309,11 @@ internal static class CargoDeliveryFuelPolicy
         var entities = context.Entities;
         if (entities.HasComponent<NavigationPendingPath>(entity) || entities.HasComponent<NavigationRouteState>(entity) ||
             !entities.TryGetComponent(entity, out MovementOrder movement)) return;
+        if (IsLeavingDock(entities, entity))
+        {
+            ClearTravelState(entities, entity);
+            return;
+        }
         if (ShouldDeferMovement(entities, inventories, entity, movement, version))
         {
             entities.RemoveComponent<MovementOrder>(entity);
@@ -318,6 +323,13 @@ internal static class CargoDeliveryFuelPolicy
         if (movement.Kind == MovementOrderKind.LocalApproach && !ValidateLocalMovement(context, entity, movement, version))
             entities.RemoveComponent<MovementOrder>(entity);
     }
+
+    /// <summary>
+    /// A truck that leaves a loading bay always rolls clear, even with an empty tank. If it stopped for
+    /// fuel in the exit, nobody could use the bay again, not even the truck that brings the fuel.
+    /// </summary>
+    internal static bool IsLeavingDock(EntityRegistry entities, EntityId entity) =>
+        entities.TryGetComponent(entity, out VehicleDockVisit visit) && visit.Status == VehicleDockStatus.Exiting;
 
     private static bool ValidateLocalMovement(SimulationContext context, EntityId entity, MovementOrder movement, NavigationVersion version)
     {
