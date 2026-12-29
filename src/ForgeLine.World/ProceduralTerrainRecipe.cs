@@ -4,6 +4,8 @@ namespace ForgeLine.World;
 public sealed record ProceduralTerrainRecipe
 {
     public const string ProfileId = "terrain.landforms.v1";
+    /// <summary>The same landforms, into which the rivers of the map later cut their valleys.</summary>
+    public const string RiverProfileId = "terrain.landforms.rivers.v1";
     public WorldGenerationRecipe Generation { get; init; } = new() { TerrainProfileId = ProfileId };
     public uint Version { get; init; } = 1;
     public int BaseHeightMillimeters { get; init; } = 20_000;
@@ -26,7 +28,7 @@ public sealed record ProceduralTerrainRecipe
     {
         if (Generation is null) throw new InvalidOperationException("A generation recipe is required.");
         Generation.Validate();
-        if (Version != 1 || Generation.TerrainProfileId != ProfileId)
+        if (Version != 1 || Generation.TerrainProfileId is not (ProfileId or RiverProfileId))
             throw new InvalidOperationException("Unsupported landform version or terrain profile.");
         // Keep the established 4 m grid and float-based ITerrainQuery coordinates representable.
         if (Generation.ChunkSizeMillimeters != 256_000 || Generation.SamplesPerSide != 65 ||

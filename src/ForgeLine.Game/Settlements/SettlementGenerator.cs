@@ -43,7 +43,7 @@ public static class SettlementGenerator
         return new(map.Metadata, map.Starts.ToArray(), map.Resources.ToArray(), map.WorldObjects.ToArray(), map.Sites.ToArray(),
             map.RoadNodes.ToArray(), map.RoadEdges.ToArray(), map.Crossings.ToArray(), map.Objectives.ToArray(),
             [.. map.StaticNavigationObstacles, .. plan.Obstacles], map.TerrainVisual)
-        { MapRevision = mapRevision, TacticalAreas = new([.. map.TacticalAreas.Areas, .. cover]), Settlement = plan };
+        { MapRevision = mapRevision, TacticalAreas = new([.. map.TacticalAreas.Areas, .. cover]), Settlement = plan, Rivers = map.Rivers };
     }
 }
 
@@ -211,7 +211,6 @@ internal sealed partial class SettlementBuilder
             Area(site.BuildArea.Minimum.X, site.BuildArea.Minimum.Z, site.BuildArea.Maximum.X, site.BuildArea.Maximum.Z, 20 * Meter);
         foreach (var deposit in _map.Resources)
             Area(deposit.Center.X - 60, deposit.Center.Z - 60, deposit.Center.X + 60, deposit.Center.Z + 60, 16 * Meter);
-        // Generated maps have none of these when their settlements are built.
         foreach (var crossing in _map.Crossings)
             Area(crossing.PassageBounds.Minimum.X, crossing.PassageBounds.Minimum.Z, crossing.PassageBounds.Maximum.X, crossing.PassageBounds.Maximum.Z, 60 * Meter);
         foreach (var obstacle in _map.StaticNavigationObstacles)
@@ -239,7 +238,8 @@ internal sealed partial class SettlementBuilder
     {
         var positions = map.RoadNodes.ToDictionary(n => n.Key, n => (X: Millimeters(n.Position.X), Z: Millimeters(n.Position.Z)), StringComparer.Ordinal);
         // Authored maps draw each link as one straight road between its nodes.
-        if (map.RoadEdges.Any(e => Length(positions[e.DestinationNodeKey].X - positions[e.SourceNodeKey].X,
+        var crossed = map.Crossings.Select(c => c.LogisticsEdgeKey).ToHashSet(StringComparer.Ordinal);
+        if (map.RoadEdges.Any(e => (map.Rivers.Count == 0 || !crossed.Contains(e.Key)) && Length(positions[e.DestinationNodeKey].X - positions[e.SourceNodeKey].X,
             positions[e.DestinationNodeKey].Z - positions[e.SourceNodeKey].Z) > LongestCellLink))
             return [.. map.RoadEdges.Where(e => map.Crossings.All(c => c.LogisticsEdgeKey != e.Key))
                 .Select(e => Straight(positions[e.SourceNodeKey], positions[e.DestinationNodeKey]))];
@@ -247,6 +247,7 @@ internal sealed partial class SettlementBuilder
         foreach (string key in positions.Keys) neighbors.Add(key, new(StringComparer.Ordinal));
         foreach (var edge in map.RoadEdges)
         {
+            if (crossed.Contains(edge.Key)) continue;
             neighbors[edge.SourceNodeKey].Add(edge.DestinationNodeKey);
             neighbors[edge.DestinationNodeKey].Add(edge.SourceNodeKey);
         }

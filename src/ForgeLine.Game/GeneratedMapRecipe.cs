@@ -42,7 +42,24 @@ public sealed record GeneratedMapRecipe
             Generation = Terrain.Generation with
             {
                 WidthInChunks = widthInChunks, HeightInChunks = heightInChunks,
-                GeographyProfileId = ProceduralStrategicLayoutGenerator.ProfileFor(widthInChunks, heightInChunks)
+                GeographyProfileId = ProceduralStrategicLayoutGenerator.ProfileFor(widthInChunks, heightInChunks, Rivers)
+            }
+        }
+    };
+
+    /// <summary>How many rivers cross the map.</summary>
+    [JsonIgnore]
+    public int Rivers => ProceduralStrategicLayoutGenerator.RiversOf(Terrain.Generation.GeographyProfileId);
+
+    /// <summary>The same recipe with none, one or two rivers. Without a river it is exactly the recipe of older maps.</summary>
+    public GeneratedMapRecipe WithRivers(int count) => this with
+    {
+        Terrain = Terrain with
+        {
+            Generation = Terrain.Generation with
+            {
+                TerrainProfileId = count == 0 ? ProceduralTerrainRecipe.ProfileId : ProceduralTerrainRecipe.RiverProfileId,
+                GeographyProfileId = ProceduralStrategicLayoutGenerator.ProfileFor(Terrain.Generation.WidthInChunks, Terrain.Generation.HeightInChunks, count)
             }
         }
     };
@@ -53,13 +70,15 @@ public sealed record GeneratedMapRecipe
             throw new InvalidDataException("Unsupported generated map generator version or missing terrain recipe.");
         Terrain.Validate();
         var grid = Terrain.Generation;
-        bool large = grid.GeographyProfileId == ProceduralStrategicLayoutGenerator.LargeGeographyProfile;
+        bool river = Rivers > 0;
+        bool large = grid.GeographyProfileId == ProceduralStrategicLayoutGenerator.LargeGeographyProfile || river && grid.WidthInChunks > ProceduralStrategicLayoutGenerator.StandardSideInChunks;
         var (smallest, largest) = large ? (ProceduralStrategicLayoutGenerator.StandardSideInChunks + 1, ProceduralStrategicLayoutGenerator.LargeSideInChunks)
             : (8, ProceduralStrategicLayoutGenerator.StandardSideInChunks);
         if (grid.Origin != new ChunkCoordinate(0, 0) || grid.WidthInChunks < smallest || grid.WidthInChunks > largest ||
             grid.HeightInChunks < smallest || grid.HeightInChunks > largest || grid.RegionSizeInChunks != 8 ||
             grid.ClimateProfileId != "climate.temperate.v1" ||
-            !large && grid.GeographyProfileId != ProceduralStrategicLayoutGenerator.GeographyProfile ||
+            !large && !river && grid.GeographyProfileId != ProceduralStrategicLayoutGenerator.GeographyProfile ||
+            river != (grid.TerrainProfileId == ProceduralTerrainRecipe.RiverProfileId) ||
             grid.RulesProfileId != ProceduralStrategicLayoutGenerator.RulesProfile ||
             TacticalProfileId != "tactical.site-cover.v1" || !EnvironmentScatterProfile.IsKnown(ScatterProfileId) ||
             MaterialProfileId != "terrain.biome.v1" ||
