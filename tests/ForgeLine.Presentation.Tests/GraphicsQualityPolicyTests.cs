@@ -24,7 +24,8 @@ public sealed class GraphicsQualityPolicyTests
         Assert.Equal(occlusion, profile.AmbientOcclusion.Quality);
         Assert.Equal(quality >= RenderQuality.High, profile.Reflections);
         Assert.Equal(settings, profile.RequestedSettings);
-        Assert.InRange(profile.Particles.Capacity, 0, 4096);
+        Assert.Equal((ParticleQuality)((int)quality + 1), profile.Particles.Quality);
+        Assert.InRange(profile.Particles.Capacity, 16_384, 262_144);
     }
 
     [Fact]
@@ -74,7 +75,7 @@ public sealed class GraphicsQualityPolicyTests
         var software = settings.Resolve(true, true, 320, 240, 3);
         Assert.Equal(RenderQuality.Low, software.Active);
         Assert.Equal(1024, software.Shadows.Resolution);
-        Assert.Equal(512, software.Particles.Capacity);
+        Assert.Equal(16_384, software.Particles.Capacity);
         Assert.Equal(TextureDetailQuality.Quarter, software.Textures);
         Assert.Equal(AntialiasingMode.Disabled, software.PostProcessing.Antialiasing);
         RenderQualitySettings temporal = settings with { Antialiasing = AntialiasingMode.Temporal, Quality = RenderQuality.Ultra };

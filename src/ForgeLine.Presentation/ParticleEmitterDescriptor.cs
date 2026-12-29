@@ -1,8 +1,6 @@
-using System.Numerics;
-
 namespace ForgeLine.Presentation;
 
-public enum ParticleQuality { Disabled, Low, Medium, High }
+public enum ParticleQuality { Disabled, Low, Medium, High, Ultra }
 public enum ParticleVisualKind { Smoke, Dust, Spark, Explosion, Fire, Muzzle, Flash, Debris, GroundShadow, Ribbon = 11, SmokeScreen = 12, SmokeBase = 13, Casing = 14 }
 
 public readonly record struct ParticleEmitterDescriptor(int Version, VfxEffectKind Effect, string MeshAssetId,
@@ -64,30 +62,19 @@ public readonly record struct ParticleEmitterDescriptor(int Version, VfxEffectKi
             descriptor = descriptor with { Count = 1, LifetimeSeconds = 3, RadiusMeters = .18f, SpeedMetersPerSecond = 0, Gravity = 0 };
         return true;
     }
-
-    internal Vector3 InitialVelocity(float angle, float spread, Quaternion rotation)
-    {
-        Vector3 direction = Effect == VfxEffectKind.EjectedCasing
-            ? Vector3.Transform(new Vector3(1, .4f + spread * .3f, MathF.Sin(angle) * .1f), rotation)
-            : Visual switch
-        {
-            ParticleVisualKind.Dust => new(MathF.Cos(angle), .08f + spread * .12f, MathF.Sin(angle)),
-            ParticleVisualKind.Smoke or ParticleVisualKind.Fire => new(MathF.Cos(angle) * .18f, 1, MathF.Sin(angle) * .18f),
-            ParticleVisualKind.Muzzle => Vector3.Transform(new Vector3(MathF.Cos(angle) * .18f, MathF.Sin(angle) * .18f, 1), rotation),
-            _ => new(MathF.Cos(angle), .2f + spread, MathF.Sin(angle))
-        };
-        // Speed is a magnitude limit, also used by conservative culling/fill estimates.
-        return Vector3.Normalize(direction) * SpeedMetersPerSecond * (.4f + spread * .6f);
-    }
 }
 
 public readonly record struct ParticleSettings(ParticleQuality Quality)
 {
     public static ParticleSettings Default => new(ParticleQuality.Medium);
-    public int Capacity => Quality switch { ParticleQuality.Low => 512, ParticleQuality.Medium => 2048, ParticleQuality.High => 4096, _ => 0 };
+    /// <summary>Particles that can live at once.</summary>
+    public int Capacity => Quality switch
+    { ParticleQuality.Low => 16_384, ParticleQuality.Medium => 65_536, ParticleQuality.High => 131_072, ParticleQuality.Ultra => 262_144, _ => 0 };
+    /// <summary>Layers of effects that can be in the picture at once. The processor describes each of them once per picture.</summary>
+    public int BatchCapacity => Math.Min(8192, Capacity / 4);
     /// <summary>Lasting craters and scorch marks drawn at once.</summary>
-    public int GroundMarkCapacity => Quality switch { ParticleQuality.Low => 512, ParticleQuality.Medium => 2048, ParticleQuality.High => 4096, _ => 0 };
-    public int MaximumFallbackEffects => Quality switch { ParticleQuality.Low => 32, ParticleQuality.Medium => 64, ParticleQuality.High => 128, _ => 128 };
-    public float MaximumScreenCoverage => Quality switch { ParticleQuality.Low => .5f, ParticleQuality.Medium => 1, ParticleQuality.High => 2, _ => 0 };
+    public int GroundMarkCapacity => Quality switch { ParticleQuality.Low => 512, ParticleQuality.Medium => 2048, ParticleQuality.High or ParticleQuality.Ultra => 4096, _ => 0 };
+    public int MaximumFallbackEffects => Quality switch { ParticleQuality.Low => 32, ParticleQuality.Medium => 64, ParticleQuality.High or ParticleQuality.Ultra => 128, _ => 128 };
+    public float MaximumScreenCoverage => Quality switch { ParticleQuality.Low => .5f, ParticleQuality.Medium => 1, ParticleQuality.High or ParticleQuality.Ultra => 2, _ => 0 };
     public void Validate() { if (!Enum.IsDefined(Quality)) throw new ArgumentOutOfRangeException(nameof(Quality)); }
 }

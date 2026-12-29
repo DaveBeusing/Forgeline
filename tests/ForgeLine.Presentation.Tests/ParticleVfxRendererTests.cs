@@ -30,6 +30,7 @@ public sealed class ParticleVfxRendererTests : IDisposable
 
     private readonly string _root = Path.Combine(Path.GetTempPath(),"forgeline-particle-contract-"+Guid.NewGuid().ToString("N"));
     private readonly RuntimeAssetCatalog _catalog;
+    internal RuntimeAssetCatalog Catalog => _catalog;
     public ParticleVfxRendererTests()
     {
         Directory.CreateDirectory(_root);
