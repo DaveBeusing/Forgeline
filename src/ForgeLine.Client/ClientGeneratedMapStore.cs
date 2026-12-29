@@ -68,7 +68,8 @@ internal sealed class ClientGeneratedMapStore(string root, string assetSha256, R
         try
         {
             return TerrainVisualProfileResolver.Resolve(map.TerrainVisual, world, environment,
-                TerrainInfrastructureMask.ForGeneratedMap(map), assets).WithBiome(BiomeLook.For(map.TerrainVisual.BiomeProfileId), assets).WithFields(map.Settlement);
+                TerrainInfrastructureMask.ForGeneratedMap(map), assets).WithBiome(BiomeLook.For(map.TerrainVisual.BiomeProfileId), assets).WithFields(map.Settlement)
+                .WithWater(MapWater.Create(map, world));
         }
         catch (InvalidOperationException error)
         { throw new InvalidDataException("Generated map qualification failed: terrain material profile is unsupported for this map.", error); }

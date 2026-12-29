@@ -26,6 +26,7 @@ internal static class RiverPlanner
     internal const float BankMeters = 20;
     internal const float Inset = 1;
     private const float Width = 56, Depth = 3.2f, BridgeWidth = 30, BridgeDepth = .3f, FordWidth = 48, FordDepth = .4f;
+    private const float SmallestRelief = 26, LargestSink = 12;
     private const float LakeWidth = 120, LakeDepth = 4;
     private const float RowStep = 64, ColumnStep = 32, FlatHalfWidth = 64;
     // Meanders stay straight this far from a crossing, so that roads meet the water at a right angle.
@@ -52,7 +53,10 @@ internal static class RiverPlanner
         var crossings = new List<RiverCrossing>();
         for (int river = 0; river < rivers.Length; river++)
             for (int row = 0; row < rows.Length; row++)
-                crossings.Add(new(river, row, MathF.Round(rivers[river].At(rows[row]).X / Cell) * Cell, rows[row], row != 1));
+            {
+                float z = river == 0 ? rows[row] : height - rows[rows.Length - 1 - row];
+                crossings.Add(new(river, row, MathF.Round(rivers[river].At(z).X / Cell) * Cell, z, row != 1));
+            }
         foreach (var river in rivers) terrain = Carve(terrain, river);
         return new(rivers, terrain, [.. rivers.SelectMany((river, index) => Blockers(river, height, [.. crossings.Where(c => c.River == index)]))], [.. crossings]);
 
@@ -143,6 +147,9 @@ internal static class RiverPlanner
         MakeFalling(floor);
         if (reversed) Array.Reverse(floor);
         floor = Smooth(Smooth(floor, 12), 12);
+        // In flat country the valley lies deeper, so that its sides are worth holding.
+        double sink = Math.Clamp(floor.Min() - (Highest(terrain) - SmallestRelief), 0, LargestSink);
+        for (int i = 0; i < floor.Length; i++) floor[i] -= sink;
         var chunks = new List<TerrainChunk>(terrain.Chunks.Count);
         foreach (TerrainChunk chunk in terrain.Chunks)
         {
@@ -175,6 +182,14 @@ internal static class RiverPlanner
             chunks.Add(heights is null ? chunk : new(chunk.Coordinate, new(side, source.ChunkSizeMeters, heights)));
         }
         return new(terrain.Settings, chunks);
+    }
+
+    private static float Highest(TerrainWorld terrain)
+    {
+        float highest = float.NegativeInfinity;
+        for (float z = 32; z < terrain.WorldBounds.Maximum.Z; z += 64)
+            for (float x = 32; x < terrain.WorldBounds.Maximum.X; x += 64) highest = MathF.Max(highest, HeightAt(terrain, x, z));
+        return highest;
     }
 
     /// <summary>The falling line with the smallest squared distance: neighbours that rise share their average.</summary>

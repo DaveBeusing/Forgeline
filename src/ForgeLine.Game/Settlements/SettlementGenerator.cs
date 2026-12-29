@@ -69,6 +69,7 @@ internal sealed partial class SettlementBuilder
     /// <summary>Links of generated roads are one navigation cell long.</summary>
     private const int LongestCellLink = 24 * Meter;
     private const int FieldTile = 8 * Meter, LargestFieldStep = 450;
+    private const int BridgeBonus = 40;
     private const int SlopeCell = 16;
     private const float SteepestNormal = .9925f;
     private const SettlementUse Occupied = SettlementUse.Reserved | SettlementUse.Road | SettlementUse.Building | SettlementUse.Street | SettlementUse.Object;
@@ -92,6 +93,8 @@ internal sealed partial class SettlementBuilder
     private readonly bool[] _steep;
     private readonly List<RoadPoint[]> _roads;
     private readonly RoadPoint[] _roadPoints;
+    // Both are empty on a map without a river, whose settlements stay where they always were.
+    private readonly RoadPoint[] _bridgeRoads, _banks;
     private readonly List<SettlementObject> _objects = [];
     private readonly List<SettlementStreet> _streets = [];
     private readonly List<SettlementGround> _grounds = [];
@@ -115,6 +118,13 @@ internal sealed partial class SettlementBuilder
         Reserve();
         _roads = TraceRoads(map);
         _roadPoints = [.. _roads.SelectMany(r => r)];
+        var bridges = map.Rivers.Count == 0 ? [] : map.Crossings.Select(c => (X: Millimeters(c.Position.X), Z: Millimeters(c.Position.Z))).ToArray();
+        _bridgeRoads = [.. _roadPoints.Where(p => bridges.Any(b => Length(p.X - b.X, p.Z - b.Z) is > 90 * Meter and < 420 * Meter))];
+        _banks = [.. map.Rivers.SelectMany(river => Enumerable.Range(1, _heightMeters / 48 - 1).Select(i =>
+        {
+            RiverPoint before = river.At(i * 48 - 24), at = river.At(i * 48), after = river.At(i * 48 + 24);
+            return new RoadPoint(Millimeters(at.X), Millimeters(at.Z), SettlementFrame.Along(Millimeters(after.X - before.X), Millimeters(after.Z - before.Z)));
+        }))];
     }
 
     internal SettlementPlan Build(string profile)
@@ -393,22 +403,25 @@ internal sealed partial class SettlementBuilder
     /// The best of several places for a rectangle. Its negative V side faces the road from which it was found.
     /// </summary>
     private SettlementFrame? FindPlace(SettlementDraw draw, long halfU, long halfV, bool onRoad, int minimumDistance = 34, int maximumDistance = 110,
-        int required = 82, int remote = 1, bool central = false)
+        int required = 82, int remote = 1, bool central = false, bool crossing = false)
     {
+        // Towns grow where a road reaches a bridge or a ford.
+        crossing = crossing && _bridgeRoads.Length > 0 && (central || draw.Chance(65));
         SettlementFrame? best = null;
         int bestScore = required - 1;
         for (int candidate = 0; candidate < 64 && (central || bestScore < 98); candidate++)
         {
-            var road = draw.Pick(_roadPoints);
+            var road = draw.Pick(crossing && candidate < 48 ? _bridgeRoads : _roadPoints);
             var frame = new SettlementFrame(road.X, road.Z, road.Step + (draw.Chance(50) ? HalfTurn : 0));
             // The roads of a map leave its middle and its corners empty. Some places lie there on their own.
-            if (!onRoad) frame = candidate % 5 < remote
+            if (!onRoad) frame = candidate % 5 < remote && !(crossing && candidate < 48)
                 ? new(draw.Range(0, _widthMeters) * (long)Meter, draw.Range(0, _heightMeters) * (long)Meter, frame.Step)
                 : frame.At(0, halfV + draw.Range(minimumDistance, maximumDistance) * Meter);
             int score = Score(frame, halfU, halfV, onRoad);
             if (score < required) continue;
             // The largest places belong between the two sides, where the fighting is.
             if (central) score += (int)(60 - Length(frame.X - _widthMeters * 500L, frame.Z - Front(frame.Z)) * 60 / (_widthMeters * 700L));
+            if (central && crossing && candidate < 48) score += BridgeBonus;
             if (score > bestScore) (bestScore, best) = (score, frame);
         }
         return best;
@@ -460,7 +473,7 @@ internal sealed partial class SettlementBuilder
     private void Village(SettlementDraw draw)
     {
         const int halfU = 140 * Meter, halfV = 104 * Meter;
-        if (FindPlace(draw, halfU, halfV, onRoad: true, required: 70) is not { } frame) return;
+        if (FindPlace(draw, halfU, halfV, onRoad: true, required: 70, crossing: true) is not { } frame) return;
         Claim(SettlementKind.Village, frame, halfU, halfV);
         int ruins = RuinChance(frame);
         foreach (int side in new[] { 0, HalfTurn })
@@ -512,7 +525,7 @@ internal sealed partial class SettlementBuilder
         foreach (var (c, r) in new[] { (3, 3), (3, 2), (2, 2) })
         {
             (columns, rows) = (c, r);
-            found = FindPlace(draw, columns * pitchU / 2 + 10 * Meter, rows * pitchV / 2 + 10 * Meter, onRoad: false, 26, 200, 80, central: _attempt < SettlementGenerator.MaximumAttempts / 2);
+            found = FindPlace(draw, columns * pitchU / 2 + 10 * Meter, rows * pitchV / 2 + 10 * Meter, onRoad: false, 26, 200, 80, central: _attempt < SettlementGenerator.MaximumAttempts / 2, crossing: true);
             if (found is not null) break;
         }
         if (found is not { } frame) return;
@@ -679,7 +692,14 @@ internal sealed partial class SettlementBuilder
         {
             int c = draw.Range(7, 15), r = draw.Range(5, 10);
             SettlementFrame frame;
-            if (_farmland.Count > 0 && draw.Chance(80))
+            if (_banks.Length > 0 && draw.Chance(35))
+            {
+                // Long fields follow the banks, where the valley is level.
+                c += 4;
+                var bank = draw.Pick(_banks);
+                frame = new SettlementFrame(bank.X, bank.Z, bank.Step).At(0, (draw.Chance(50) ? 1 : -1) * ((r * tile / 2) + draw.Range(56, 90) * Meter));
+            }
+            else if (_farmland.Count > 0 && draw.Chance(80))
             {
                 // Fields share the direction of their village and lie next to it.
                 var home = draw.Pick(_farmland);

@@ -22,7 +22,7 @@ public sealed class RiverMapTests
             recipe = recipe with { Generation = recipe.Generation with { Seed = (ulong)(first + i) } };
             var result = ProceduralStrategicLayoutGenerator.Generate(ProceduralTerrainFactory.Create(recipe).Terrain, recipe.Generation);
             if (result.Layout is not null) Interlocked.Increment(ref valid);
-            lines[i] = $"{first + i} {(result.Layout is null ? "FAIL" : "ok " + result.Layout.Attempts)} {watch.ElapsedMilliseconds} ms " + string.Join(" | ", result.Attempts.Select(a => a.Code + ": " + a.Message[..Math.Min(150, a.Message.Length)]));
+            lines[i] = $"{first + i} {(result.Layout is null ? "FAIL" : "ok " + result.Layout.Attempts)} {watch.ElapsedMilliseconds} ms " + string.Join(" | ", result.Attempts.Select(a => a.Code + ": " + a.Message.ReplaceLineEndings(" ")[..Math.Min(900, a.Message.Length)]));
         });
         File.WriteAllLines($"/tmp/survey-{side}-{rivers}.txt", [$"{valid} of {count}", .. lines]);
     }

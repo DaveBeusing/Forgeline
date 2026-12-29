@@ -13,6 +13,10 @@ public static partial class ProceduralStrategicLayoutGenerator
     /// <summary>Longest allowed way to the nearest crossing compared with the other side.</summary>
     public const float LargestCrossingRatio = 1.15f;
     private const ulong RiverStream = 3;
+    /// <summary>Extractors may stand this far from the middle of a deposit, so the river stays outside.</summary>
+    private const float DepositZone = 120;
+    // A base needs its deposits close by, so they move at most 48 m.
+    private static readonly (int X, int Z)[] CloseOffsets = [.. Offsets.Where(offset => offset.X * offset.X + offset.Z * offset.Z <= 48 * 48)];
 
     /// <summary>How many rivers a geography profile has.</summary>
     public static int RiversOf(string geographyProfileId) => geographyProfileId switch
@@ -41,7 +45,7 @@ public static partial class ProceduralStrategicLayoutGenerator
         float width = terrain.WorldBounds.Maximum.X, height = terrain.WorldBounds.Maximum.Z, middle = width * .5f;
         bool large = width > StandardSideInChunks * 256;
         float approach = large ? 675 + width * .1875f : width * .33f;
-        var used = new List<AxisAlignedBounds>(plan.Blockers.Select(b => new AxisAlignedBounds(b.Minimum - new Vector3(12, 0, 0), b.Maximum + new Vector3(12, 0, 0))));
+        var used = new List<AxisAlignedBounds>();
         // The road and the open ground in front of every crossing.
         foreach (var crossing in plan.Crossings)
             used.Add(new(new(crossing.X - 104, -64, crossing.Z - crossing.HalfPassage - 24), new(crossing.X + 104, 128, crossing.Z + crossing.HalfPassage + 24)));
@@ -56,8 +60,9 @@ public static partial class ProceduralStrategicLayoutGenerator
             return (((int)(draw % span) - cells) * 16, ((int)(draw / span % span) - cells) * 16);
         }
 
+        // The search for a way works in squares of eight cells. Every try puts the bases at another place in them.
         var home = Shift(4);
-        for (int side = 0; side < 2; side++) PlaceStart(side, approach + home.X * (large ? 2 : .5f), home.Z);
+        PlaceStarts(approach + home.X * (large ? 2 : .5f), ((home.Z / 16 + 4 + attempt) % 8 - 4) * 16);
 
         (float West, float Z, BattlefieldSiteKind Kind)[] places =
         [
@@ -69,10 +74,11 @@ public static partial class ProceduralStrategicLayoutGenerator
         ];
         var shifts = new (float X, float Z)[places.Length];
         for (int i = 0; i < places.Length; i++) shifts[i] = Shift(large ? 8 : 3);
+        Vector3[][] centers = [.. places.Select((place, i) => Pair(place.West + shifts[i].X, height * place.Z + shifts[i].Z, 96, "strategic site"))];
         for (int side = 0; side < 2; side++)
             for (int i = 0; i < places.Length; i++)
             {
-                var center = Position(side, places[i].West + shifts[i].X, height * places[i].Z + shifts[i].Z, 96, "strategic site");
+                var center = centers[i][side];
                 string key = Key("site", side, i);
                 sites.Add(new(key, key, places[i].Kind, center, Bounds(center.X, center.Z, 96)));
             }
@@ -81,9 +87,11 @@ public static partial class ProceduralStrategicLayoutGenerator
             for (int row = 0; row < 2; row++)
             {
                 var shift = Shift(8);
-                for (int side = 0; side < 2; side++)
-                    for (int type = 0; type < 3; type++)
-                        Deposit("reserve", side * 2 + row, type, Position(side, approach * 1.5f + shift.X + (1 - type) * 176, height * (row == 0 ? -.38f : .38f) + shift.Z, 48, "reserve"), 1, false);
+                for (int type = 0; type < 3; type++)
+                {
+                    var pair = Pair(approach * 1.5f + shift.X + (1 - type) * 176, height * (row == 0 ? -.38f : .38f) + shift.Z, 48, "reserve");
+                    for (int side = 0; side < 2; side++) Deposit("reserve", side * 2 + row, type, pair[side], 1, false);
+                }
             }
 
         // One river: the deposits lie on both banks, and each kind has a place on the own bank. Two rivers: between them.
@@ -94,37 +102,70 @@ public static partial class ProceduralStrategicLayoutGenerator
             for (int type = 0; type < 3; type++)
             {
                 float z = height * rows[row] + shift.Z + (type - 1) * 112;
-                float west = plan.Rivers.Length == 2 ? 0 : middle - plan.Rivers[0].At(height * .5f + z).X + ((type + row) % 2 == 0 ? 1 : -1) * 152;
-                for (int side = 0; side < 2; side++)
-                    Deposit("contested", side == 0 ? row : rows.Length * 2 - 1 - row, type, Position(side, west, z, 48, "contested resource"), 2, true);
+                float west = plan.Rivers.Length == 2 ? 0 : middle - plan.Rivers[0].At(height * .5f + z).X + ((type + row) % 2 == 0 ? 1 : -1) * 184;
+                var pair = Pair(west, z, 48, "contested resource");
+                for (int side = 0; side < 2; side++) Deposit("contested", side == 0 ? row : rows.Length * 2 - 1 - row, type, pair[side], 2, true);
             }
         }
         return new(starts, resources, sites, [(0, places.Length + 1), (2, places.Length + 2), (1, places.Length)]);
 
-        void PlaceStart(int side, float west, float z)
+        void PlaceStarts(float west, float z)
         {
+            // Both yards first look for one place that suits them after half a turn, then each for its own.
             foreach (var offset in WideOffsets)
             {
-                cancellationToken.ThrowIfCancellationRequested();
                 int before = used.Count;
-                int inward = side == 0 ? 1 : -1;
-                if (TryPosition(side, west + offset.X, z + offset.Z, 128) is { } yard)
+                if (TryStart(0, west + offset.X, z + offset.Z) is { } first && TryStart(1, west + offset.X, z + offset.Z) is { } second)
                 {
-                    // The deposits of a base keep the same order from south to north on both sides, as on maps without a river.
-                    var deposits = new List<Vector3>();
-                    for (int type = 0; type < 3; type++)
-                        if (Nearest(side, inward * (middle - yard.X) - 224, inward * (yard.Z - height * .5f + (type - 1) * 160), 48, Offsets) is { } center) deposits.Add(center);
-                    float coreX = yard.X + inward * 48;
-                    if (deposits.Count == 3 && terrain.TrySampleHeight(coreX, yard.Z, out float coreY))
-                    {
-                        starts[side] = new(new PlayerId((ulong)side + 1), yard, new(coreX, coreY, yard.Z), Bounds(yard.X, yard.Z, 128));
-                        for (int type = 0; type < 3; type++) Deposit("local", side, type, deposits[type], 1, false);
-                        return;
-                    }
+                    AddStart(0, first);
+                    AddStart(1, second);
+                    return;
                 }
                 used.RemoveRange(before, used.Count - before);
             }
-            throw new LayoutRejectedException("PlacementExhausted", "start: no clear yard with three deposits.");
+            for (int side = 0; side < 2; side++)
+            {
+                (Vector3, List<Vector3>)? found = null;
+                foreach (var offset in WideOffsets)
+                    if ((found = TryStart(side, west + offset.X, z + offset.Z)) is not null) break;
+                AddStart(side, found ?? throw new LayoutRejectedException("PlacementExhausted", "start: no clear yard with three deposits."));
+            }
+        }
+
+        (Vector3 Yard, List<Vector3> Deposits)? TryStart(int side, float west, float z)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            int before = used.Count, inward = side == 0 ? 1 : -1;
+            if (TryPosition(side, west, z, 128) is { } yard)
+            {
+                // The deposits of a base keep the same order from south to north on both sides, as on maps without a river.
+                var deposits = new List<Vector3>();
+                for (int type = 0; type < 3; type++)
+                    if (Nearest(side, inward * (middle - yard.X) - 224, inward * (yard.Z - height * .5f + (type - 1) * 160), 48, CloseOffsets) is { } center) deposits.Add(center);
+                if (deposits.Count == 3) return (yard, deposits);
+            }
+            used.RemoveRange(before, used.Count - before);
+            return null;
+        }
+
+        void AddStart(int side, (Vector3 Yard, List<Vector3> Deposits) place)
+        {
+            float coreX = place.Yard.X + (side == 0 ? 48 : -48), coreY = RiverPlanner.HeightAt(terrain, coreX, place.Yard.Z);
+            starts[side] = new(new PlayerId((ulong)side + 1), place.Yard, new(coreX, coreY, place.Yard.Z), Bounds(place.Yard.X, place.Yard.Z, 128));
+            for (int type = 0; type < 3; type++) Deposit("local", side, type, place.Deposits[type], 1, false);
+        }
+
+        // The same place on both sides, or the nearest one for each where the ground does not allow that.
+        Vector3[] Pair(float west, float z, float radius, string label)
+        {
+            foreach (var offset in Offsets)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                int before = used.Count;
+                if (TryPosition(0, west + offset.X, z + offset.Z, radius) is { } first && TryPosition(1, west + offset.X, z + offset.Z, radius) is { } second) return [first, second];
+                used.RemoveRange(before, used.Count - before);
+            }
+            return [Position(0, west, z, radius, label), Position(1, west, z, radius, label)];
         }
 
         void Deposit(string kind, int row, int type, Vector3 center, int richness, bool contested) =>
@@ -152,7 +193,7 @@ public static partial class ProceduralStrategicLayoutGenerator
             float px = MathF.Floor(x / 16) * 16 + 8, pz = MathF.Floor(along / 16) * 16 + 8;
             var area = Bounds(px, pz, radius);
             if (area.Minimum.X < 16 || area.Minimum.Z < 16 || area.Maximum.X >= width - 16 || area.Maximum.Z >= height - 16 ||
-                used.Any(b => Overlap(b, area)) || !IsSuitableConstructionFootprint(terrain, area) ||
+                used.Any(b => Overlap(b, area)) || Array.Exists(plan.Blockers, b => Overlap(b, Bounds(px, pz, radius == 48 ? DepositZone : radius + 12))) || !IsSuitableConstructionFootprint(terrain, area) ||
                 !terrain.TrySampleHeight(px, pz, out float y)) return null;
             used.Add(area);
             return new(px, y, pz);
