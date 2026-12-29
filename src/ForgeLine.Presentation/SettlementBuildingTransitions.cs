@@ -45,8 +45,9 @@ internal sealed class SettlementBuildingTransitions
         _lastTick = snapshot.Tick.Value;
         _collapseCandidates.Clear(); _fireCandidates.Clear(); _scorchCandidates.Clear();
         if (!animate) { Collapses = []; Fires = []; Scorches = []; return; }
-        foreach (KnownSettlementBuilding building in knowledge.Buildings)
+        for (int number = 0; number < knowledge.Buildings.Count; number++)
         {
+            KnownSettlementBuilding building = knowledge.Buildings[number];
             if ((uint)building.ObjectIndex >= source.Settlement.Objects.Count) continue;
             SettlementObject item = source.Settlement.Objects[building.ObjectIndex];
             float distance = Vector3.DistanceSquared(new Vector3(item.X, item.Y, item.Z) / 1000, camera);
@@ -65,12 +66,15 @@ internal sealed class SettlementBuildingTransitions
         Fires = Nearest(_fireCandidates);
         Scorches = Nearest(_scorchCandidates);
 
+        // Most pictures show no damage at all and must not allocate anything.
+        if (_standing.Count == 0) return;
         _kept.Clear();
         foreach (var value in Collapses.Concat(Fires).Concat(Scorches)) _kept.Add(value.ObjectIndex);
         foreach (int key in _standing.Keys.Where(key => !_kept.Contains(key)).ToArray()) _standing.Remove(key);
 
         SettlementBuildingTransition[] Nearest(PriorityQueue<Candidate, (float Distance, int Object)> candidates)
         {
+            if (candidates.Count == 0) return [];
             var result = new List<SettlementBuildingTransition>(candidates.Count);
             foreach (var value in candidates.UnorderedItems.Select(item => item.Element).OrderBy(value => value.Distance).ThenBy(value => value.Object))
                 if (TryStanding(value.Object, out RenderInstance standing)) result.Add(new(value.Object, standing, value.Age));
@@ -148,6 +152,7 @@ internal sealed class SettlementBuildingTransitions
 
     internal RenderInstance[] CaptureCollapseParts()
     {
+        if (Collapses.Length == 0 && Scorches.Length == 0) return [];
         var result = new List<RenderInstance>(MaximumCollapses * 4);
         foreach (var collapse in Collapses)
         {
@@ -180,6 +185,7 @@ internal sealed class SettlementBuildingTransitions
 
     internal RenderInstance[] CaptureParticleEffects(PresentationSnapshot snapshot, bool reduced = false)
     {
+        if (Collapses.Length == 0 && Fires.Length == 0) return [];
         var result = new List<RenderInstance>(MaximumParticleOverlays);
         foreach (var collapse in Collapses.Take(reduced ? 4 : MaximumCollapses))
             for (int edge = 0; edge < (reduced ? 1 : 4); edge++)
