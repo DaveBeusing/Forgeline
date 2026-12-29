@@ -192,6 +192,11 @@ void ApplyTerrainRows(TerrainRows rows, float4 weights, uint slots, inout float3
 #endif
 }
 
+#if WET_REFLECTION
+// How much standing water the place has that was looked at last.
+static float TerrainPuddle = 0;
+#endif
+
 // Damp ground is darker and smoother. Water stands in the lowest places of the material.
 void ApplyTerrainWater(float2 p, float wet, float height, float ridge, float4 weights, uint slots, float3 up,
     inout float3 color, inout float3 normal, inout float roughness)
@@ -207,6 +212,9 @@ void ApplyTerrainWater(float2 p, float wet, float height, float ridge, float4 we
     color *= 1 - .24 * damp;
     roughness *= 1 - .22 * damp;
     float puddle = smoothstep(0, .1, wet * .95 - .42 - (height - .5) * .45 - ridge * .08 + noise.y * .3) * smoothstep(.45, .8, open);
+#if WET_REFLECTION
+    TerrainPuddle = puddle;
+#endif
     color = lerp(color, color * .5 + float3(.012, .013, .013), puddle);
     roughness = lerp(roughness, .09, puddle);
     normal = normalize(lerp(normal, up, puddle * .95));

@@ -171,7 +171,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
             _rtvHeap = _device.CreateDescriptorHeap(
                 new DescriptorHeapDescription(
                     DescriptorHeapType.RenderTargetView,
-                    (uint)configuration.BufferCount + 6));
+                    (uint)configuration.BufferCount + 7));
             _rtvDescriptorSize =
                 _device.GetDescriptorHandleIncrementSize(DescriptorHeapType.RenderTargetView);
             _dsvHeap = _device.CreateDescriptorHeap(
@@ -382,6 +382,8 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
             throw new NotSupportedException("Shadow receiver pipelines require enabled directional shadows.");
         if (description.SceneDepthReceiver && !_particleDepth)
             throw new NotSupportedException("Particle depth must be configured before pipeline creation.");
+        if (description.SceneColorReceiver && !SceneReflections)
+            throw new NotSupportedException("Reflections of the scene must be configured before pipeline creation.");
         // The frame tape records every native creation in order and takes no prepared or stored pipeline.
         if (_postFrameTape is null) return CreatePreparedOrNew(description, creationStarted);
 
@@ -912,6 +914,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         ReleaseCompute();
         ReleaseDirectionalShadows();
         ReleaseParticleQueries();
+        _reflectionCopy?.Dispose();
         if (_renderTargets is not null)
         {
             ReleaseRenderTargets();
@@ -1378,6 +1381,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         CreateSceneViews();
         CreateOcclusionViews();
         CreateTemporalViews();
+        CreateReflectionView();
         CreateShadowViews();
     }
 
@@ -1386,6 +1390,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         ReleaseSceneViews();
         ReleaseOcclusionViews();
         ReleaseTemporalViews();
+        ReleaseTargetView(ref _reflectionDescriptor);
         ReleaseShadowViews();
         ReleaseAtmosphereDepthView();
         ReleaseFrameTargets();

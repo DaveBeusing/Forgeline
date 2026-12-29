@@ -41,7 +41,7 @@ public sealed class ParticleVfxRenderer : IDisposable
         var available = new bool[ParticleEffectDefinitions.All.Length];
         if (_settings.Capacity == 0 || !graphics.SupportsParticleRendering || catalog is null)
         {
-            if (graphics.SupportsParticleRendering) graphics.ConfigureParticleDepth(false);
+            if (graphics.SupportsParticleRendering && !graphics.SceneReflections) graphics.ConfigureParticleDepth(false);
             _submission = new(_settings, available);
             _groundMarks = new(0, 0, null);
             return;

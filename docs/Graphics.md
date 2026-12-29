@@ -255,6 +255,7 @@ Central Divide and Split Basin have a river in the blocked divide. `AuthoredWate
 - **Check:** `MapWater.Validate` rejects water outside of blockers and crossings, deep water in a crossing, and blockers without water.
 - **Native checks:** water-light captures use the actual graphics surface dimensions for light projection, readback size and pixel locations. Win32 can enlarge narrow requested windows. The light-on/off check covers both GPU-built clusters and the CPU cluster path used by diagnostic captures at small and regular window sizes.
 - **Drawing:** `WaterRenderer` draws one mesh after everything solid, in the same submission as the particles. It reads the scene depth: thin water is clear, deep water is dark green, and the shore is where the depth reaches zero. The waves are computed and need no texture. They follow the flow in two pictures that take turns. The time counts as terrain.
+- **Reflections:** the water mirrors the sky of the time of day, and from High on also banks, bridges and vehicles that the picture shows.
 - **Sun:** the sun does not move during a match, so each point of the mesh stores how much sunlight reaches it past the walls of the gorge.
 - **Foam:** in rapids, beside the deck of a bridge, where a road runs through a ford, and along the shore.
 - **Traces:** vehicles leave rings behind them, and impacts throw up spray instead of soil. Craters do not stay in water.
@@ -363,7 +364,7 @@ The Windows graphics smoke path now compiles the terrain vertex/pixel shaders, c
 World presentation uses one explicit scene-lighting configuration composed by the client render host and consumed by both terrain and repeated-instance rendering. The baseline is deliberately stable for an RTS camera rather than camera-reactive:
 
 - one normalized directional light with an explicit color and intensity;
-- a hemisphere-style ambient contribution that keeps shadow-facing geometry readable;
+- light of the sky with a horizon and a glow around the sun, which materials also mirror, see [the decision](adr/LightAndReflectionsOfTheSky.md);
 - ambient occlusion as a bounded local visibility modifier rather than a substitute for lighting;
 - one manual exposure value;
 - an ACES-fitted tone-mapping curve;
@@ -393,7 +394,7 @@ Two groups of reference scenes check light and ground. `UnitContrast` puts the s
 
 The terrain shader already uses thirteen SRV descriptor tables. D3D12 root signatures are limited to 64 DWORDs, so terrain per-layer Base Color factors are packed as RGB10 values and roughness/metallic factors as paired UNorm16 values before scene-lighting constants are appended. The resulting terrain root-signature cost remains within the existing hardware limit without adding descriptors or draw calls.
 
-Terrain, textured objects and fallback objects share GGX/Smith/Schlick direct lighting with a camera-relative view vector and bounded hemispheric ambient approximation. AO affects ambient only; emissive remains linear. Screen-space normal variance broadens small specular lobes, with a 0.045 perceptual roughness floor. Terrain uses 51 direct constants plus thirteen texture tables (64 DWORDs); instances use 35 constants. No production texture allocation or asset format changes are introduced. See [material lighting qualification](PbrFoundationQualification.md) and its ADR for model limits and evidence.
+Terrain, textured objects and fallback objects share GGX/Smith/Schlick direct lighting with a camera-relative view vector and the same light of the sky, see [Light and reflections of the sky](adr/LightAndReflectionsOfTheSky.md). AO affects ambient only; emissive remains linear. Screen-space normal variance broadens small specular lobes, with a 0.045 perceptual roughness floor. Terrain uses 51 direct constants plus thirteen texture tables (64 DWORDs); instances use 35 constants. No production texture allocation or asset format changes are introduced. See [material lighting qualification](PbrFoundationQualification.md) and its ADR for model limits and evidence.
 
 The optional directional depth pass adds cast shadows and bounded local contact occlusion to this lighting path. Its coverage, quality budgets and qualification are described below.
 

@@ -52,7 +52,8 @@ internal sealed partial class D3D12GraphicsCommandContext : IGraphicsCommandCont
 
     public int FrameIndex { get; }
 
-    public void BeginParticlePass() { ValidateRecording(); _owner.BeginParticlePass(); _owner.TapeOwnerTargets(PostFrameTapeOwnerPostcondition.ParticleTargets); InvalidatePipelineBindings(); }
+    public void BeginParticlePass() => BeginParticlePass(reflects: false);
+    public void BeginParticlePass(bool reflects) { ValidateRecording(); _owner.BeginParticlePass(reflects); _owner.TapeOwnerTargets(PostFrameTapeOwnerPostcondition.ParticleTargets); InvalidatePipelineBindings(); }
     public void EndParticlePass() { ValidateRecording(); _owner.EndParticlePass(); _owner.TapeOwnerTargets(PostFrameTapeOwnerPostcondition.ParticleReturnTargets); InvalidatePipelineBindings(); }
 
     public void SetAtmosphereView(GraphicsAtmosphereView view)

@@ -348,7 +348,8 @@ public sealed partial class SimpleInstanceRenderer
                 if (draws == maximumDraws) break;
                 context.SetPipeline(PipelineOf(InstanceBatchKind.World, shadow.HasValue, run.Kind));
                 context.SetVertexConstants(shadow.HasValue ? constants[..MatrixRootConstantCount] : constants);
-                if (shadow.HasValue && run.Material.CutsShadows && run.Kind != SurfaceKind.Plain) context.SetPixelTexture(0, run.Material.BaseColorTexture);
+                // The picture may have been exchanged for a finer one since the draw calls were sorted.
+                if (shadow.HasValue && run.Material.CutsShadows && run.Kind != SurfaceKind.Plain) context.SetPixelTexture(0, _runtimeAssets.ResolveMaterial(run.Material.MaterialId.Value).BaseColorTexture);
                 BindScenery(context, _scenery!.Rows, InstanceStride);
                 context.DrawIndexedIndirect(_scenery.Arguments, run.Count, _scenery.ArgumentOffset(list, run.First));
                 draws++;

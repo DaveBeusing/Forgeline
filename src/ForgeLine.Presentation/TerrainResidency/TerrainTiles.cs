@@ -120,6 +120,21 @@ internal sealed class TerrainTiles
         return new(Surface(0, chunkX, chunkZ), TerrainSplatMapBuilder.Build(chunk, _profile), WorkTexels(chunkX, chunkZ));
     }
 
+    /// <summary>True if puddles can stand somewhere on the tile, see ApplyTerrainWater in TerrainSurface.hlsli.</summary>
+    internal static bool HoldsWater(TerrainFineTile tile)
+    {
+        for (int i = 3; tile.Work is { } work && i < work.Length; i += 4)
+            if (work[i] >= 128 + 12) return true;
+        ReadOnlySpan<byte> weights = tile.Splat.Mips[0].Pixels;
+        for (int slot = 0; slot < TerrainChunkSplatData.LayerCount; slot++)
+        {
+            if (tile.Splat.Palette[slot] != TerrainMaterialSlot.Mud) continue;
+            for (int i = slot; i < weights.Length; i += 4)
+                if (weights[i] >= 255 / 4) return true;
+        }
+        return false;
+    }
+
     private byte[]? WorkTexels(int chunkX, int chunkZ)
     {
         if (!_detailed) return null;

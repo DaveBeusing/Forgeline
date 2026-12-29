@@ -37,5 +37,10 @@ WaterVertex VSMain(VertexInput input)
     output.Drift = Drift;
     output.Color = WaterColor;
     output.Ripples = input.Ripples;
+#if SCENE_REFLECTIONS
+    output.CameraX = ViewProjection._11_21_31_41;
+    output.CameraY = ViewProjection._12_22_32_42;
+    output.CameraW = ViewProjection._14_24_34_44;
+#endif
     return output;
 }

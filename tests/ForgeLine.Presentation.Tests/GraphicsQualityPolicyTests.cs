@@ -21,6 +21,7 @@ public sealed class GraphicsQualityPolicyTests
         Assert.Equal(textures, profile.Textures);
         Assert.Equal(wind, profile.VegetationMotion);
         Assert.Equal(occlusion, profile.AmbientOcclusion.Quality);
+        Assert.Equal(quality >= RenderQuality.High, profile.Reflections);
         Assert.Equal(settings, profile.RequestedSettings);
         Assert.InRange(profile.Particles.Capacity, 0, 4096);
     }
@@ -78,6 +79,7 @@ public sealed class GraphicsQualityPolicyTests
         Assert.True(temporal.Resolve(true, false, 1920, 1080, 3).PostProcessing.Temporal);
         Assert.False(temporal.Resolve(true, true, 1920, 1080, 3).PostProcessing.Temporal);
         Assert.False(software.AmbientOcclusion.Enabled);
+        Assert.False(software.Reflections);
         Assert.False(settings.Resolve(true, false, 320, 240, 3, occlusionSupported: false).AmbientOcclusion.Enabled);
         Assert.Contains("Software", software.FallbackReason);
         Assert.Equal(settings, software.RequestedSettings);
