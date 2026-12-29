@@ -18482,6 +18482,191 @@
       "availability": "runtime_required"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.anti_tank.p16",
+      "logicalRole": "unit_role.anti_tank",
+      "file": "unit_role/anti_tank_16.png",
+      "editableSource": "unit_role/anti_tank.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        16,
+        16
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "3eeadf1f99eec0e497b13a54d10b23f84f32a03da5b72ada973a8b70f4affc4d",
+      "editableSha256": "ce0e8a52bd5d0dd8f856836bb6af2f5595cac2462b4d65f0384445a7feabe18c",
+      "visibleBounds": [
+        1,
+        1,
+        15,
+        14
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.anti_tank.p24",
+      "logicalRole": "unit_role.anti_tank",
+      "file": "unit_role/anti_tank_24.png",
+      "editableSource": "unit_role/anti_tank.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        24,
+        24
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "d9a05989f47e7dc5a1cee540f073efaffec771d71c7197610718a5f0d1b8587e",
+      "editableSha256": "ce0e8a52bd5d0dd8f856836bb6af2f5595cac2462b4d65f0384445a7feabe18c",
+      "visibleBounds": [
+        1,
+        1,
+        23,
+        21
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.anti_tank.p32",
+      "logicalRole": "unit_role.anti_tank",
+      "file": "unit_role/anti_tank_32.png",
+      "editableSource": "unit_role/anti_tank.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        32,
+        32
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "912bff9b53aa0d2eea0fe75e2e5f784ca17a0f4b6103595962fef1857563262c",
+      "editableSha256": "ce0e8a52bd5d0dd8f856836bb6af2f5595cac2462b4d65f0384445a7feabe18c",
+      "visibleBounds": [
+        1,
+        1,
+        30,
+        30
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.anti_tank.p48",
+      "logicalRole": "unit_role.anti_tank",
+      "file": "unit_role/anti_tank_48.png",
+      "editableSource": "unit_role/anti_tank.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        48,
+        48
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "363b339ead4d82752c7d7435486bff7ffaf9a74e11933d4069ec691808dc3700",
+      "editableSha256": "ce0e8a52bd5d0dd8f856836bb6af2f5595cac2462b4d65f0384445a7feabe18c",
+      "visibleBounds": [
+        1,
+        2,
+        47,
+        42
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.anti_tank.p64",
+      "logicalRole": "unit_role.anti_tank",
+      "file": "unit_role/anti_tank_64.png",
+      "editableSource": "unit_role/anti_tank.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        64,
+        64
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "ced8e5edac15bf0be92fe390a9fca4e35121f84d0e0e9bf1352c87f7003faf74",
+      "editableSha256": "ce0e8a52bd5d0dd8f856836bb6af2f5595cac2462b4d65f0384445a7feabe18c",
+      "visibleBounds": [
+        2,
+        3,
+        61,
+        56
+      ],
+      "availability": "runtime_required"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.armor.p16",
       "logicalRole": "unit_role.armor",
       "file": "unit_role/armor_16.png",
@@ -30500,6 +30685,13 @@
     },
     {
       "domain": "RtsUiIcon",
+      "member": "UnitAntiTank",
+      "role": "unit_role.anti_tank",
+      "legacyAssetId": "ui.icon.unit_role.anti_tank",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "RtsUiIcon",
       "member": "BuildingCommand",
       "role": "building_role.command",
       "legacyAssetId": "ui.icon.building_role.command",
@@ -31089,6 +31281,18 @@
       "domain": "PlayerActionRequestKind",
       "member": "AdvanceBalanced",
       "role": "command.attack_move",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "PlayerActionRequestKind",
+      "member": "SmokeWhenAimedAt",
+      "role": "command.retreat",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "PlayerActionRequestKind",
+      "member": "SmokeOnOrder",
+      "role": "command.hold",
       "availability": "runtime_required"
     },
     {
@@ -32185,6 +32389,11 @@
     {
       "domain": "UnitId",
       "member": "8",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
+      "member": "9",
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     },
     {

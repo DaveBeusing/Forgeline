@@ -199,7 +199,8 @@ public static class VfxPresentationCatalog
                 DirectorateContent.WeaponIds.ScoutAutocannon =>
                 VfxEffectKind.MuzzleMachineGun,
             var id when id ==
-                DirectorateContent.WeaponIds.MainBattleCannon =>
+                DirectorateContent.WeaponIds.MainBattleCannon ||
+                id == DirectorateContent.WeaponIds.AntiTankMissile =>
                 VfxEffectKind.MuzzleTankCannon,
             var id when id ==
                 DirectorateContent.WeaponIds.MobileArtillery =>
@@ -270,7 +271,8 @@ public static class VfxPresentationCatalog
                 DirectorateContent.WeaponIds.MobileArtillery =>
                 VfxEffectKind.ExplosionMedium,
             var id when id ==
-                DirectorateContent.WeaponIds.MainBattleCannon =>
+                DirectorateContent.WeaponIds.MainBattleCannon ||
+                id == DirectorateContent.WeaponIds.AntiTankMissile =>
                 VfxEffectKind.ExplosionSmall,
             _ =>
                 null

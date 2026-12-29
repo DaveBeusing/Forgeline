@@ -24,7 +24,7 @@ public sealed class FireStatusSnapshot
     public SimulationTick Tick { get; }
     /// <summary>Selected units that have a weapon.</summary>
     public int Armed { get; }
-    /// <summary>The most common reason for the current orders and targets, with what helps.</summary>
+    /// <summary>Why a missile just missed, or else the most common reason for the current orders and targets, with what helps.</summary>
     public string Summary { get; }
     /// <summary>The identified enemy under the pointer.</summary>
     public EntityId HoverTarget { get; }
@@ -41,6 +41,8 @@ internal sealed class FireStatusCapture
     /// <summary>Larger selections are examined over several ticks.</summary>
     internal const int UnitsPerTick = 32;
     internal const double SettleSeconds = .5;
+    /// <summary>So long the player reads why a missile missed.</summary>
+    internal const double MissileLossSeconds = 5;
     private static readonly int Reasons = Enum.GetValues<FireObstacle>().Length;
 
     private struct Memory
@@ -79,12 +81,15 @@ internal sealed class FireStatusCapture
         Span<float> orderMeters = stackalloc float[orderCounts.Length], hoverMeters = stackalloc float[orderCounts.Length];
         orderCounts.Clear(); hoverCounts.Clear(); orderMeters.Clear(); hoverMeters.Clear();
         int armed = 0, closing = 0;
+        MissileReport lost = default;
+        ulong readable = (ulong)Math.Ceiling(MissileLossSeconds / context.TickDuration.TotalSeconds);
         for (int i = 0; i < selected.Count; i++)
         {
             EntityId unit = selected[i];
             if (!entities.IsAlive(unit) || !entities.TryGetComponent(unit, out ControllableEntity control) || control.Owner != extraction.Player ||
                 !entities.TryGetComponent(unit, out WeaponState weapon)) continue;
             armed++;
+            if (entities.TryGetComponent(unit, out MissileReport missile) && missile.Loss != MissileLoss.None && tick - missile.EndedAt.Value < readable && missile.EndedAt >= lost.EndedAt) lost = missile;
             bool due = (tick + (ulong)i) % stride == 0;
             if (!_orders.TryGetValue(unit, out Memory order) || due)
             {
@@ -110,7 +115,8 @@ internal sealed class FireStatusCapture
         }
         Forget(_orders, tick);
         Forget(_hovers, tick);
-        return new(context.Tick, armed, units, Sum(orderCounts, orderMeters, armed, closing), hover, Sum(hoverCounts, hoverMeters, armed, 0));
+        string summary = FireObstacleText.Of(lost.Loss);
+        return new(context.Tick, armed, units, summary.Length > 0 ? summary : Sum(orderCounts, orderMeters, armed, closing), hover, Sum(hoverCounts, hoverMeters, armed, 0));
     }
 
     private void Forget(Dictionary<EntityId, Memory> all, ulong tick)

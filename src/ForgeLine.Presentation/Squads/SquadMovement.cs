@@ -16,8 +16,13 @@ internal readonly record struct SquadStep(Vector3 Position, Quaternion Rotation,
     internal bool HasSupport { get; init; }
     /// <summary>The squad aims at a vehicle or a building.</summary>
     internal bool AimsAtArmor { get; init; }
-    /// <summary>A crew with one heavy weapon.</summary>
-    internal bool IsCrew { get; init; }
+    /// <summary>The soldiers of a crew with one heavy weapon, see <see cref="SquadSoldiers.CrewOf"/>.</summary>
+    internal int Crew { get; init; }
+    internal bool IsCrew => Crew > 0;
+    /// <summary>The first soldier of the crew has a launcher on his shoulder and not a weapon on the ground.</summary>
+    internal bool SteersMissiles { get; init; }
+    /// <summary>A missile is on its way and he may not put the launcher down.</summary>
+    internal bool MissileFlies { get; init; }
     /// <summary>The crew has put its weapon down, or is doing so.</summary>
     internal bool WeaponIsDown { get; init; }
     internal float Speed => Step > 0 ? (float)(Way.Length() / Step) : 0;
@@ -44,6 +49,8 @@ internal static class SquadMovement
     private static readonly Vector2[] Wedge = [new(0, 1.5f), new(1.9f, -.1f), new(-1.9f, -.4f), new(.3f, -2)];
     // The weapon in front, one soldier beside it with the ammunition, and one who watches over both.
     private static readonly Vector2[] Crew = [new(0, .9f), new(.95f, .35f), new(-1.5f, -.9f), default];
+    // Behind the launcher it is dangerous.
+    private static readonly Vector2[] MissileCrew = [new(-.45f, .5f), new(1, .1f), default, default];
     private static readonly Vector2[] Column = [new(.8f, 2.7f), new(-.8f, .9f), new(.8f, -.9f), new(-.8f, -2.7f)];
     // Waiting soldiers watch all sides.
     private static readonly float[] Watch = [0, 1, -1, 2.6f];
@@ -142,7 +149,7 @@ internal static class SquadMovement
             InfantryActionInput input = squad.Input with
             {
                 Posture = posture, Slope = default, Signals = false, Hit = squad.Hit.Force != HitForce.None && Staggers(i, squad),
-                Stance = i == LauncherCarrier && squad.HasSupport && squad.AimsAtArmor && !post.IsRoof && squad.Input.Aiming ? SoldierStance.Launcher : SoldierStance.None
+                Stance = !post.IsRoof && (i == LauncherCarrier && squad.HasSupport && squad.AimsAtArmor && squad.Input.Aiming || i == 0 && squad.SteersMissiles && squad.WeaponIsDown && (squad.MissileFlies || !squad.Input.Reloading)) ? SoldierStance.Launcher : SoldierStance.None
             };
             Vector2 place = new(post.Feet.X, post.Feet.Z);
             // Who lies down must not stick out of the wall.
@@ -196,6 +203,8 @@ internal static class SquadMovement
             Stagger = squad.Hit.Stagger(place, center, look),
             Stance = !settled ? SoldierStance.None : number switch
             {
+                // Between two missiles he takes the empty tube down and gets the next one.
+                0 when squad.SteersMissiles => squad.Input.Reloading && !squad.MissileFlies ? SoldierStance.Kneels : SoldierStance.Launcher,
                 _ when squad.IsCrew => number == 0 && !alongCover ? SoldierStance.Lies : SoldierStance.Kneels,
                 // Behind a wall he could not see anything from the ground.
                 Gunner when squad.HasSupport => alongCover ? SoldierStance.Kneels : SoldierStance.Lies,
@@ -242,7 +251,7 @@ internal static class SquadMovement
             {
                 uint own = squad.Seed * 0x9E3779B9u + (uint)i * 0x85EBCA77u; own ^= own >> 15;
                 Vector2 loose = column ? default : new Vector2((own & 255) / 255f - .5f, (own >> 8 & 255) / 255f - .5f) * .7f;
-                targets[i] = center + Turned((column ? Column[i] : squad.IsCrew ? Crew[i] : Wedge[i]) + (squad.IsCrew ? loose * .3f : loose), heading);
+                targets[i] = center + Turned((column ? Column[i] : squad.SteersMissiles ? MissileCrew[i] : squad.IsCrew ? Crew[i] : Wedge[i]) + (squad.IsCrew ? loose * .3f : loose), heading);
                 looks[i] = moves ? heading : alert || squad.WeaponIsDown ? yaw : yaw + Watch[i] + loose.X;
             }
         }
@@ -293,7 +302,10 @@ internal readonly record struct SquadInput(SquadSurroundings? Surroundings, int 
     internal SquadHit Hit { get; init; }
     internal bool HasSupport { get; init; }
     internal bool AimsAtArmor { get; init; }
-    internal bool IsCrew { get; init; }
+    internal int Crew { get; init; }
+    internal bool IsCrew => Crew > 0;
+    internal bool SteersMissiles { get; init; }
+    internal bool MissileFlies { get; init; }
     internal bool WeaponIsDown { get; init; }
     /// <summary>Metres that the soldiers of a wreck have sunk into the ground.</summary>
     internal float Sunk { get; init; }

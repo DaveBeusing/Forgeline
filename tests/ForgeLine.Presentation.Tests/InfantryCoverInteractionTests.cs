@@ -50,13 +50,15 @@ public sealed class InfantryCoverInteractionTests
     {
         using MatchRuntime match = WorldHoverExtractionTests.CreateScenario();
         EntityRegistry entities = match.Simulation.Entities;
+        // Two squads share a route from the start. A single one gets it when it meets an enemy.
         EntityId squad = match.GetBase(new PlayerId(1)).StartingUnits.First(entities.HasComponent<SuppressionProfile>);
+        EntityId[] squads = [squad, match.UnitFactory.Create(match.Services.UnitDefinitions[UnitIds.RifleSquad], entities.GetComponent<WorldTransform>(squad).Position + new Vector3(0, 0, 6), new(1))];
         var interaction = new PresentationInteractionState();
         interaction.SetSelection([squad]);
         PresentationSnapshotBuffer buffer = WorldHoverExtractionTests.Observe(match, interaction);
         Vector3 start = entities.GetComponent<WorldTransform>(squad).Position, spot = start + new Vector3(8, 0, 0), end = start + new Vector3(60, 0, 0);
         entities.AddComponent(squad, new AdvanceStyle(AdvanceBehaviour.Careful));
-        match.Simulation.SubmitCommand(new AttackMoveCommand(new(1), [squad], end, match.Simulation.CurrentTick), match.Simulation.CurrentTick.Next());
+        match.Simulation.SubmitCommand(new AttackMoveCommand(new(1), squads, end, match.Simulation.CurrentTick), match.Simulation.CurrentTick.Next());
         match.Simulation.RunTicks(10, TestContext.Current.CancellationToken);
         SimulationTick now = match.Simulation.CurrentTick;
         entities.AddComponent(squad, new CoverAdvance(spot, start, CoverAdvanceStatus.Running, now, now, end, 0, now, now));
@@ -132,6 +134,32 @@ public sealed class InfantryCoverInteractionTests
 
         PlayerActionDockItemState state = PlayerActionDockHudModel.ResolveItemState(PlayerActionPanelMode.Tactical, item, Select(vehicle));
         Assert.False(state.CanActivate);
+    }
+
+    [Theory]
+    [InlineData(20, PlayerActionRequestKind.SmokeWhenAimedAt)]
+    [InlineData(21, PlayerActionRequestKind.SmokeOnOrder)]
+    public void OnlyVehiclesWithChargesOfferSmokeByItself(int item, PlayerActionRequestKind kind)
+    {
+        using MatchRuntime match = WorldHoverExtractionTests.CreateScenario();
+        EntityRegistry entities = match.Simulation.Entities;
+        IReadOnlyList<EntityId> units = match.GetBase(new PlayerId(1)).StartingUnits;
+        EntityId squad = units.First(entities.HasComponent<SuppressionProfile>), vehicle = match.UnitFactory.Create(match.Services.UnitDefinitions[UnitIds.MainBattleTank], entities.GetComponent<WorldTransform>(units[0]).Position + new Vector3(12, 0, 12), new(1));
+        var interaction = new PresentationInteractionState();
+        PresentationSnapshotBuffer buffer = WorldHoverExtractionTests.Observe(match, interaction);
+        PlayerActionSnapshot Select(params EntityId[] selection)
+        {
+            interaction.SetSelection(selection);
+            match.Simulation.AdvanceOneTick();
+            Assert.True(buffer.TryReadLatest(out PresentationSnapshot snapshot));
+            return snapshot.PlayerActions!;
+        }
+
+        PlayerActionSnapshot mixed = Select(squad, vehicle);
+        Assert.Equal(1, mixed.Tactical!.EligibleCount(item));
+        Assert.True(PlayerActionDockHudModel.ResolveItemState(PlayerActionPanelMode.Tactical, item, mixed).CanActivate);
+        Assert.Equal(kind, PlayerActionRequest.SetAutomaticSmoke([vehicle], item == 20).Kind);
+        Assert.False(PlayerActionDockHudModel.ResolveItemState(PlayerActionPanelMode.Tactical, item, Select(squad)).CanActivate);
     }
 
     private static void TacticalStop(MatchRuntime match, EntityId squad)

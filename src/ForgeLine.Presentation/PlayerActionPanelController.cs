@@ -932,6 +932,8 @@ public sealed partial class PlayerActionPanelController
                 17 => PlayerActionRequest.SetAdvance(tactical.SelectedEntities, AdvanceBehaviour.Fast),
                 18 => PlayerActionRequest.SetAdvance(tactical.SelectedEntities, AdvanceBehaviour.Balanced),
                 19 => PlayerActionRequest.SetAdvance(tactical.SelectedEntities, AdvanceBehaviour.Careful),
+                20 => PlayerActionRequest.SetAutomaticSmoke(tactical.SelectedEntities, automatic: true),
+                21 => PlayerActionRequest.SetAutomaticSmoke(tactical.SelectedEntities, automatic: false),
                 _ =>
                     default
             };

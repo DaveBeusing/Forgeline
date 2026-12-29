@@ -1,4 +1,6 @@
 using System.Numerics;
+using ForgeLine.Core;
+using ForgeLine.Game;
 
 namespace ForgeLine.Presentation.Squads;
 
@@ -30,8 +32,11 @@ internal sealed class SquadSoldiers(Soldier[] soldiers) : IEquatable<SquadSoldie
 {
     /// <summary>The most soldiers in a squad.</summary>
     internal const int Count = 4;
-    /// <summary>A crew that carries one heavy weapon together. Its first soldier serves the weapon.</summary>
-    internal const int CrewCount = 3;
+    /// <summary>
+    /// The soldiers of a crew that carries one heavy weapon together, or 0 for any other squad. The first one serves the
+    /// weapon.
+    /// </summary>
+    internal static int CrewOf(UnitId unit) => unit == UnitIds.MachineGunTeam ? 3 : unit == UnitIds.AntiTankTeam ? 2 : 0;
     /// <summary>No soldier goes farther from the middle of his squad.</summary>
     internal const float MostDistance = 4;
     /// <summary>Metres to the left and ahead at which the figures stand in the mesh. PLACES in infantry_poses.py has the same.</summary>
@@ -50,8 +55,8 @@ internal sealed class SquadSoldiers(Soldier[] soldiers) : IEquatable<SquadSoldie
     internal static int Strength(double health, double maximum, int count = Count) =>
         !(maximum > 0) || !(health > 0) ? 0 : Math.Clamp((int)Math.Ceiling(health / maximum * count - 1e-9), 1, count);
 
-    /// <summary>A crew has no fourth soldier. These seeds put him last in the order of <see cref="Stands"/>.</summary>
-    internal static uint CrewSeed(uint seed) => unchecked(seed - seed % 6 + ((seed >> 4 & 1) == 0 ? 0u : 4u));
+    /// <summary>The places that a crew leaves empty. These seeds put them last in the order of <see cref="Stands"/>.</summary>
+    internal static uint CrewSeed(uint seed, int crew) => unchecked(seed - seed % 6 + (crew == 2 || (seed >> 4 & 1) == 0 ? 0u : 4u));
 
     /// <summary>
     /// Whether a soldier is among the first <paramref name="strength"/>. The leader is the last to fall, because the squad

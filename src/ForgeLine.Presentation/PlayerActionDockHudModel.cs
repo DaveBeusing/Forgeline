@@ -56,7 +56,8 @@ internal static class PlayerActionDockHudModel
             10 => "Free fire", 11 => compact ? "Supp" : "Suppress",
             12 => "Cover", 13 => "Stay put",
             14 => "Smoke", 15 => compact ? "Smk ret" : "Smoke retreat", 16 => compact ? "Smk fire" : "Smoke rounds",
-            17 => compact ? "Adv fast" : "Advance fast", 18 => compact ? "Adv bal" : "Advance balanced", 19 => compact ? "Adv care" : "Advance careful", _ => ""
+            17 => compact ? "Adv fast" : "Advance fast", 18 => compact ? "Adv bal" : "Advance balanced", 19 => compact ? "Adv care" : "Advance careful",
+            20 => compact ? "Smk auto" : "Smoke by itself", 21 => compact ? "Smk ord" : "Smoke on order", _ => ""
         };
     }
 
@@ -360,6 +361,8 @@ internal static class PlayerActionDockHudModel
                     17 => "ADVANCE FAST",
                     18 => "ADVANCE BALANCED",
                     19 => "ADVANCE CAREFUL",
+                    20 => "SMOKE WHEN AIMED AT",
+                    21 => "SMOKE ON ORDER ONLY",
                     _ =>
                         string.Empty
                 };
@@ -1342,7 +1345,7 @@ internal static class PlayerActionDockHudModel
                 "NO ELIGIBLE UNITS");
         }
 
-        if (index is 8 or 9 or 10 or 12 or 13 or 17 or 18 or 19 && tactical.RequestedSelectionCount > 1024)
+        if (index is 8 or 9 or 10 or 12 or 13 or 17 or 18 or 19 or 20 or 21 && tactical.RequestedSelectionCount > 1024)
             return PlayerActionDockItemState.Disabled("SELECTION LIMIT 1024");
 
         if (index is 8 or 9 or 10 && tactical.FirePolicyEligibleCount == 0)
@@ -1353,6 +1356,9 @@ internal static class PlayerActionDockHudModel
 
         if (index is 12 or 13 or 17 or 18 or 19 && tactical.CoverEligibleCount == 0)
             return PlayerActionDockItemState.Disabled("NO INFANTRY");
+
+        if (index is 20 or 21 && tactical.SmokeLauncherCount == 0)
+            return PlayerActionDockItemState.Disabled("NO SMOKE LAUNCHER");
 
         if (index is 14 or 15 && tactical.SmokeReadyCount == 0)
             return PlayerActionDockItemState.Disabled(tactical.SmokeLauncherCount == 0 ? "NO SMOKE LAUNCHER" : "SMOKE EMPTY / RESUPPLY");

@@ -5,6 +5,7 @@ using ForgeLine.Core;
 using ForgeLine.Ecs;
 using ForgeLine.Economy;
 using ForgeLine.Game;
+using ForgeLine.Presentation.Squads;
 using ForgeLine.World;
 using Xunit;
 
@@ -111,6 +112,70 @@ public sealed class FireStatusTests
         for (int tick = 0; tick < 12; tick++) last = scene.Next();
         Assert.Equal("NO AMMUNITION / RESUPPLY", last.FireStatus!.Summary);
     });
+
+    [Fact]
+    public void TwoSoldiersAimTheirMissileAndSayWhyItMissed() => In("en", () =>
+    {
+        using var scene = new Scene();
+        EntityRegistry entities = scene.Match.Simulation.Entities;
+        EntityId team = scene.Unit(UnitIds.AntiTankTeam, Blue, new(-60, 0, -45)), tank = scene.Unit(UnitIds.MainBattleTank, Red, new(60, 0, -45));
+        entities.SetComponent(tank, new FirePolicyState(FirePolicy.HoldFire));
+        entities.AddComponent(tank, new KeepsSmoke());
+        entities.SetComponent(scene.Unit(UnitIds.ScoutVehicle, Blue, new(45, 0, -65)), new FirePolicyState(FirePolicy.HoldFire));
+        scene.Interaction.SetSelection([team]);
+        PresentationSnapshot last = scene.Next();
+        for (int tick = 0; tick < 5; tick++) scene.Next();
+        scene.Attack(team, tank);
+        for (int tick = 0; tick < 200 && !Flies(); tick++) last = scene.Next();
+        Assert.True(Flies());
+        bool Flies() { foreach (EntityId _ in entities.Query<GuidedMissile>()) return true; return false; }
+
+        SquadSoldiers Crew() => last.Instances.ToArray().Single(instance => instance.Entity == team).MechanicalPose.Infantry.Soldiers!;
+        for (int tick = 0; tick < 8; tick++) last = scene.Next();
+        Assert.Equal([true, true, false, false], Enumerable.Range(0, SquadSoldiers.Count).Select(i => Crew()[i].IsPresent));
+        Assert.Equal(InfantryAction.LauncherAim, Crew()[0].Pose.Action);
+        Assert.DoesNotContain("MISSILE", last.FireStatus!.Summary, StringComparison.Ordinal);
+
+        // Whoever walks away lets go of the missile.
+        Vector3 back = entities.GetComponent<WorldTransform>(team).Position - Vector3.UnitX * 20;
+        scene.Match.Simulation.SubmitCommand(new MoveEntitiesCommand(Blue, [team], back, scene.Match.Simulation.CurrentTick), scene.Match.Simulation.CurrentTick.Next());
+        for (int tick = 0; tick < 4; tick++) last = scene.Next();
+        Assert.Equal("MISSILE LOST / CREW MOVED", last.FireStatus!.Summary);
+        for (int tick = 0; tick < 100; tick++) last = scene.Next();
+        Assert.DoesNotContain("MISSILE", last.FireStatus!.Summary, StringComparison.Ordinal);
+    });
+
+    [Fact]
+    public void EveryLossOfAMissileHasATextInBothLanguages()
+    {
+        var seen = new HashSet<string>();
+        foreach (string language in (string[])["en", "de"])
+            In(language, () =>
+            {
+                foreach (MissileLoss loss in Enum.GetValues<MissileLoss>())
+                {
+                    string text = FireObstacleText.Of(loss);
+                    if (loss is MissileLoss.None or MissileLoss.ShooterGone) { Assert.Equal("", text); continue; }
+                    Assert.True(seen.Add(text), text);
+                    Assert.DoesNotContain(loss.ToString(), text, StringComparison.Ordinal);
+                    foreach (float scale in (float[])[1, 2])
+                        Assert.True(UiFontMetrics.Default.Measure(text, 13 * scale) * 1.1f <= SelectedUnitOrderStatusSurface.ReasonWidth * scale, text);
+                }
+            });
+    }
+
+    [Fact]
+    public void ACrewLosesItsLoaderFirst()
+    {
+        for (uint seed = 0; seed < 500; seed++)
+            foreach (int crew in (int[])[2, 3])
+                for (int strength = 1; strength <= crew; strength++)
+                {
+                    bool[] stands = [.. Enumerable.Range(0, SquadSoldiers.Count).Select(i => SquadSoldiers.Stands(i, strength, SquadSoldiers.CrewSeed(seed, crew)))];
+                    Assert.True(stands[0]);
+                    Assert.Equal(strength, stands.Take(crew).Count(static present => present));
+                }
+    }
 
     private static void In(string language, Action test)
     {
