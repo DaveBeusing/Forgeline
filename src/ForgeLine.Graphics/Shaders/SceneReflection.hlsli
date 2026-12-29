@@ -5,6 +5,9 @@ Texture2D<float4> SceneColor : register(t14);
 // What a ray needs of the camera: the columns of its matrix for x, y and w, and the range of ViewDistance.
 struct ReflectionCamera { float4 X, Y, W; float2 Range; };
 
+// Real water mirrors only 2 percent of what lies straight above it. The camera of the game looks down steeply, and there
+// reflections would hardly be seen, so what the picture shows is mirrored at least this much.
+static const float ReflectionLeast = .3;
 static const float ReflectionReach = 60;
 static const int ReflectionSteps = 24, ReflectionRefinements = 5;
 

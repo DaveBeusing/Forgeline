@@ -46,6 +46,7 @@ internal sealed partial class D3D12GraphicsDevice
         ReadOnlySpan<float> constants = [1f / WorldWidth, 1f / WorldHeight, 0, 0];
         DrawFullscreen(_reflectionCopy!, ReflectionRtv, HalfOf(WorldWidth), HalfOf(WorldHeight), constants, _sceneDescriptor);
         SetWorldViewport();
+        _commandList.RSSetScissorRect(Vortice.Mathematics.RectI.FromLTRB(0, 0, WorldWidth, WorldHeight));
         _reflectionRecorded = true;
     }
 

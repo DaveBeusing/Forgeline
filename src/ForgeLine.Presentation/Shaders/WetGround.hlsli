@@ -25,13 +25,14 @@ float4 PSMain(PixelInput input) : SV_Target0
         float3 view = normalize(input.WorldView), mirrored = reflect(-view, ground.Normal);
         ReflectionCamera camera = { input.CameraX, input.CameraY, input.CameraW, input.DepthRange };
         float4 found = TraceReflection(input.WorldPosition, normalize(float3(mirrored.x, max(mirrored.y, .02), mirrored.z)), camera);
-        // The missing part of the ground is only its own color, so this changes nothing else in it.
         float2 part = PbrMirrored(.09, saturate(dot(ground.Normal, view)));
-        float strength = found.a * TerrainPuddle * (.04 * (part.x - part.y) + part.y);
+        float mirrors = .04 * (part.x - part.y) + part.y, most = max(mirrors, ReflectionLeast);
+        float strength = found.a * TerrainPuddle * most;
         SkyLight sky = MakeSkyLight(normalize(input.SceneLight.xyz), input.SceneDirectionalAmbient.rgb * input.SceneLight.w,
             input.SceneAmbientExposure.rgb * input.SceneDirectionalAmbient.w, input.SceneGroundTone.x, input.SceneGroundTone.y);
         float3 here = SceneColor.SampleLevel(ClampSampler, input.Position.xy / size, 0).rgb;
-        result = float4(max(0, here + found.rgb - SkyReflection(sky, mirrored, .09)), strength);
+        // The ground already shows its part of the sky. That goes, and the rest of the ground fades a little.
+        result = float4(max(0, found.rgb + (here - SkyReflection(sky, mirrored, .09)) * (mirrors / most)), strength);
     }
     clip(result.a - .001);
     return result;

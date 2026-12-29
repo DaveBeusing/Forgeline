@@ -109,12 +109,16 @@ float4 PSMain(WaterVertex input) : SV_Target0
     SkyLight above = MakeSkyLight(light, input.DirectionalAmbient.rgb * input.Light.w, sky, input.GroundToneRange.x, input.GroundToneRange.y);
     float3 reflection = SkyReflection(above, normalize(float3(mirrored.x, abs(mirrored.y), mirrored.z)), lerp(.1, .4, saturate(footprint * .3))) * (.55 + .45 * input.World.w);
 #if SCENE_REFLECTIONS
-    // Banks, trees and bridges stand in front of the sky. Far away and straight from above the water hardly mirrors.
-    [branch] if (fresnel > .021 && footprint < .8)
+    // Banks, trees and bridges stand in front of the sky. Far away they are too small to be seen in the waves.
+    [branch] if (footprint < .8)
     {
         ReflectionCamera camera = { input.CameraX, input.CameraY, input.CameraW, range };
-        float4 found = TraceReflection(input.World.xyz, normalize(float3(mirrored.x, max(mirrored.y, .02), mirrored.z)), camera);
-        reflection = lerp(reflection, found.rgb, found.a * saturate(2 - footprint * 2.5));
+        // Rays fan out less than the waves do, otherwise the edges of a reflection fall apart into single pixels.
+        float3 calm = reflect(-view, normalize(float3(-waves.x * .4, 1, -waves.y * .4)));
+        float4 found = TraceReflection(input.World.xyz, normalize(float3(calm.x, max(calm.y, .02), calm.z)), camera);
+        found.a *= saturate(2 - footprint * 2.5);
+        reflection = lerp(reflection, found.rgb, found.a);
+        fresnel = max(fresnel, ReflectionLeast * found.a);
     }
 #endif
     float3 middle = normalize(light + view);
