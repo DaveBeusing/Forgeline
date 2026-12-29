@@ -2,7 +2,7 @@
 
 [Documentation](README.md) · [Complete catalog](DocumentationIndex.md)
 
-A generated map can have no river, one river or two rivers. A river divides the map from the south to the north border. Nobody can cross the water except on two bridges and one ford per river, so the crossings decide where armies meet and where convoys go.
+A generated map can have no river, one river or two rivers. A river divides the map from the north to the south border. Nobody can cross the water except on two bridges and one ford per river, so the crossings decide where armies meet and where convoys go.
 
 ## Choose it
 

@@ -6,7 +6,7 @@ namespace ForgeLine.Game;
 public readonly record struct RiverPoint(float X, float Z, float WidthMeters, float DepthMeters);
 
 /// <summary>
-/// A river of a generated map, from the south to the north border. Its blockers are part of the static navigation
+/// A river of a generated map, from the north to the south border. Its blockers are part of the static navigation
 /// obstacles and its bridges and fords are crossings, so the simulation needs nothing else. The picture follows the points.
 /// </summary>
 public sealed class MapRiver
@@ -17,7 +17,7 @@ public sealed class MapRiver
         ArgumentNullException.ThrowIfNull(points);
         if (points.Count < 2) throw new ArgumentException("A river needs at least two points.", nameof(points));
         for (int i = 1; i < points.Count; i++)
-            if (!(points[i].Z > points[i - 1].Z)) throw new ArgumentException("The points of a river run from south to north.", nameof(points));
+            if (!(points[i].Z > points[i - 1].Z)) throw new ArgumentException("The points of a river run from north to south.", nameof(points));
         Key = key;
         Points = Array.AsReadOnly(points.ToArray());
     }
