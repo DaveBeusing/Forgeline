@@ -63,6 +63,12 @@ public sealed record SourceAssetDefinition
     /// </summary>
     public float? TextureContrast { get; init; }
 
+    /// <summary>
+    /// For assets whose source is a view sheet. A mesh becomes the card of this photographed mesh. A base color texture shows the
+    /// objects in this material; without it, the first material of the sheet.
+    /// </summary>
+    public string? ViewsOf { get; init; }
+
     public RuntimeTextureFormat TextureFormat { get; init; } = RuntimeTextureFormat.Rgba8Unorm;
 
     public TextureCompressionQuality TextureCompressionQuality { get; init; } = TextureCompressionQuality.Best;
@@ -120,6 +126,10 @@ public sealed record MaterialSourceDefinition
     /// <summary>Leaf clusters: cut out by their alpha, visible from both sides and lit through by the sun.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool Foliage { get; init; }
+
+    /// <summary>The textures are a view sheet: cards show them, turned to the camera.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Views { get; init; }
 
     /// <summary>Opaque cloth that takes the color of the team where the alpha of the base color is low.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]

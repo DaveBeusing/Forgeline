@@ -22,6 +22,10 @@ internal sealed class SceneryField
     /// <summary>Items without the empty places at the ends of the chunks.</summary>
     internal int Count { get; }
     internal ChunkDecorationSnapshot Source { get; }
+    /// <summary>First of three damage looks, or -1. Original looks and item identities retain their ordering.</summary>
+    internal int[] BuildingDamageLooks { get; }
+    internal IReadOnlyDictionary<int, int> BuildingPlaces { get; }
+    internal int BuildingStageWordCount => Math.Max(1, (Source.Settlement.Objects.Count + 15) / 16);
 
     // Place of every item of the snapshot, or -1 if the density leaves it out.
     private readonly int[] _places;
@@ -44,6 +48,7 @@ internal sealed class SceneryField
         var chunkLooks = new List<ChunkLook>();
         var near = new Dictionary<(int Species, string? Asset), int>();
         var largest = new Dictionary<int, float>();
+        var buildingPlaces = new Dictionary<int, int>();
         int first = 0;
         for (int number = 0; number < source.Chunks.Length; number++)
         {
@@ -63,8 +68,18 @@ internal sealed class SceneryField
                 largest[look] = MathF.Max(largest.GetValueOrDefault(look), scale);
                 ScatterTransform transform = chunk.Transform(item);
                 _places[first + index] = items.Count;
+                uint rankBits = (uint)(rank * 65536);
+                SceneryMarks marks = item.Classification == ScatterClassification.Landmark ? SceneryMarks.Landmark : 0;
+                if (SettlementDecoration.TryBuildingObjectIndex(source.Settlement, item.StableId, out int objectIndex))
+                {
+                    if (objectIndex >= ushort.MaxValue || item.Classification != ScatterClassification.Landmark)
+                        throw new InvalidOperationException("Settlement building indices must fit the marked, unthinned scenery slot.");
+                    buildingPlaces.Add(objectIndex, items.Count);
+                    // Buildings are landmarks and never use the thinning rank. Reuse those bits, preserving the 24-byte layout.
+                    rankBits = (uint)objectIndex + 1; marks |= SceneryMarks.SettlementBuilding;
+                }
                 items.Add(new(transform.PositionMeters, SceneryItem.PackTurn(transform.YawDegrees * MathF.PI / 180), item.ScalePermille | (uint)(look + 1) << 16,
-                    (uint)(rank * 65536) | (uint)item.TintUnorm8 << 16 | (uint)(item.Classification == ScatterClassification.Landmark ? SceneryMarks.Landmark : 0) << 24));
+                    rankBits | (uint)item.TintUnorm8 << 16 | (uint)marks << 24));
                 // Encloses every turn, the wind and the growth, wherever the pivot lies.
                 Vector3 size = looks[look].Transform.Scale * scale * MostGrowth;
                 float reach = size.Length() * (1 + VegetationVisualMotion.MaximumAngle);
@@ -88,7 +103,28 @@ internal sealed class SceneryField
                 lowest = new(float.PositiveInfinity); highest = new(float.NegativeInfinity);
             }
         }
+        int originalLooks = looks.Count;
+        var damageLooks = Enumerable.Repeat(-1, originalLooks).ToList();
+        for (int index = 0; index < originalLooks; index++)
+        {
+            RenderInstance original = looks[index];
+            if (!SettlementBuildingDamageCatalog.Contains(original.Decoration.MeshAssetId)) continue;
+            if (looks.Count + 3 > ushort.MaxValue) throw new InvalidOperationException("The scenery has too many damage looks.");
+            damageLooks[index] = looks.Count;
+            foreach (SettlementBuildingStage stage in new[] { SettlementBuildingStage.Damaged, SettlementBuildingStage.Ruined, SettlementBuildingStage.Rubble })
+            {
+                float shade = stage == SettlementBuildingStage.Damaged ? .9f : stage == SettlementBuildingStage.Ruined ? .72f : .65f;
+                looks.Add(original with { Decoration = original.Decoration with
+                    { MeshAssetId = SettlementBuildingDamageCatalog.AssetFor(original.Decoration.MeshAssetId!, stage), Tint = shade } });
+                damageLooks.Add(-1);
+            }
+        }
+        // Request the derived geometry through the same bounded material/mesh residency path as intact scenery.
+        foreach (ChunkLook chunk in chunkLooks.ToArray())
+            if (damageLooks[chunk.Look] is >= 0 and var firstDamage)
+                for (int stage = 0; stage < 3; stage++) chunkLooks.Add(chunk with { Look = firstDamage + stage });
         Items = [.. items]; Clusters = [.. clusters]; Looks = [.. looks]; ChunkLooks = [.. chunkLooks];
+        BuildingDamageLooks = [.. damageLooks]; BuildingPlaces = buildingPlaces;
 
         int LookOf(ChunkDecorationChunk chunk, in ScatterInstance item, bool autumn)
         {

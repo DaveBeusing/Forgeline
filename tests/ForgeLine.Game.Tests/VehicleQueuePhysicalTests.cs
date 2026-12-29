@@ -1,5 +1,6 @@
 using System.Numerics;
 using ForgeLine.Core;
+using ForgeLine.Navigation;
 using ForgeLine.Simulation;
 using ForgeLine.World;
 using Xunit;
@@ -148,6 +149,32 @@ public sealed class VehicleQueuePhysicalTests
         Assert.Contains(fixture.Trucks, truck => fixture.Simulation.Entities.HasComponent<VehicleQueueHolding>(truck));
     }
 
+    [Fact]
+    public void AQueueMovesWhenABuildingCutsItsFrontOffFromAllRoutes()
+    {
+        var terrain = FlatTerrain();
+        var settings = new NavigationGridSettings { CellSizeMeters = 32 };
+        using var navigation = new HierarchicalNavigationSystem(new HierarchicalPathfinder(NavigationWorld.Build(terrain, [], settings)));
+        var fixture = new Traffic(1, false, navigation: navigation);
+        var entities = fixture.Simulation.Entities;
+        entities.AddComponent(fixture.Trucks[0], new NavigationAgent(NavigationMovementClass.Wheeled));
+        fixture.Simulation.AdvanceOneTick();
+        Vector3 front = entities.GetComponent<VehicleQueueLane>(fixture.Building).Front;
+        VehicleDockingService.Cancel(entities, fixture.Trucks[0]);
+        // The house stands beside the waiting place, but in the same navigation cell.
+        navigation.UpdateWorld(NavigationWorld.Build(terrain, [new(new(548, 0, 542), new(560, 8, 560))], settings));
+        Assert.True(navigation.World.Grid.TryWorldToCell(front, out var cell));
+        Assert.False(navigation.World.Grid.IsTraversable(cell, NavigationCapabilities.For(NavigationMovementClass.Wheeled)));
+
+        for (int tick = 0; tick < 3_000 && fixture.Completed.Count == 0; tick++) fixture.Simulation.AdvanceOneTick();
+
+        Assert.NotEqual(front, entities.GetComponent<VehicleQueueLane>(fixture.Building).Front);
+        Assert.Single(fixture.Completed);
+    }
+
+    private static TerrainWorld FlatTerrain() => new(new WorldGridSettings { ChunkSizeMeters = 1024, HeightSamplesPerSide = 3 },
+        [new TerrainChunk(new(0, 0), new TerrainHeightfield(3, 1024, new float[9]))]);
+
     private static bool BodiesOverlap(in WorldTransform first, in WorldTransform second)
     {
         Vector3 aRight = Vector3.Transform(Vector3.UnitX, first.Rotation), aForward = Vector3.Transform(Vector3.UnitZ, first.Rotation);
@@ -176,13 +203,12 @@ public sealed class VehicleQueuePhysicalTests
         public HashSet<EntityId> Ignored { get; } = new();
         public SimulationPhase Phase => SimulationPhase.Logistics;
 
-        public Traffic(int count, bool opposing, BuildingId? family = null, int quarterTurns = 0)
+        public Traffic(int count, bool opposing, BuildingId? family = null, int quarterTurns = 0, HierarchicalNavigationSystem? navigation = null)
         {
             _rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, quarterTurns * MathF.PI / 2);
             _synchronizer = new(_spatial);
-            var terrain = new TerrainWorld(new WorldGridSettings { ChunkSizeMeters = 1024, HeightSamplesPerSide = 3 },
-                [new TerrainChunk(new(0, 0), new TerrainHeightfield(3, 1024, new float[9]))]);
-            _docks = new(terrain, _spatial);
+            var terrain = FlatTerrain();
+            _docks = new(terrain, _spatial, navigation);
             Building = Simulation.Entities.CreateEntity();
             Simulation.Entities.AddComponent(Building, new CompletedBuilding(BuildingIds.StorageDepot, new(1), SimulationTick.Zero));
             Simulation.Entities.AddComponent(Building, new WorldTransform(new(600, 0, 512), Quaternion.Identity, new(20, 8, 20)));

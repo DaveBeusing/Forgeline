@@ -116,6 +116,7 @@ internal static class BattleTheatreLiveRun
             textureDetail: profile.Textures, vegetationMotion: profile.VegetationMotion, environment: profile.Environment, vegetation: profile.Vegetation, workers: workers) { SoldierMotion = profile.SoldierMotion };
         using var particles = new ParticleVfxRenderer(graphics, catalog, profile.Particles, lighting, terrain, ground.PresentationProfile, profile.Textures);
         var lights = new LocalLightRenderer(graphics, lighting);
+        var air = new AirLightRenderer(lighting, terrain);
         var world = new RenderWorld();
         var keptShadows = new KeptShadows { Enabled = request.KeepsShadows };
         RtsCameraSettings cameraSettings = BattleTheatreTour.CreateCameraSettings(theatre.Fronts[0], terrain.WorldBounds, RtsReferenceZoom.CloseTactical, wholeMap: false);
@@ -217,11 +218,11 @@ internal static class BattleTheatreLiveRun
             GraphicsShadowCascades? shadow = profile.Shadows.Enabled ? DirectionalShadowProjection.Create(camera, width, height, lighting, profile.Shadows, keepsShadows) : null;
             double visualSeconds = (shownTick + alpha) / theatre.TicksPerSecond;
             particles.Prepare(world, camera, width, height, elapsed);
-            ground.Prepare(camera, width, height, shadow);
+            ground.Prepare(camera, width, height);
             objects.Prepare(camera, world, new(width, height, alpha, shadow, profile.Shadows.MaximumCasters, visualSeconds, true) { KeepsShadows = keepsShadows }, particles);
             graphics.RenderFrame(GraphicsColor.ForgeLineClear, context =>
             {
-                var passes = new ClientWorldPassRecorder(ground, objects, particles, lights, world, camera, alpha, visualSeconds, keptShadows: keptShadows);
+                var passes = new ClientWorldPassRecorder(ground, objects, particles, lights, world, camera, alpha, visualSeconds, keptShadows: keptShadows, air: air);
                 ClientWorldPassSequence.Record(context,
                     composition.Atmosphere.Enabled ? SceneAtmosphereSettings.CreateView(camera, context.Width, context.Height) : null,
                     shadow, profile.Shadows, ref passes);

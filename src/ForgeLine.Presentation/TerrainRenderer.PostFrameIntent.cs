@@ -1,4 +1,5 @@
 using ForgeLine.Graphics;
+using ForgeLine.Presentation.TerrainResidency;
 
 namespace ForgeLine.Presentation;
 
@@ -9,34 +10,35 @@ public sealed partial class TerrainRenderer
     {
         ArgumentNullException.ThrowIfNull(roster); ThrowIfDisposed();
         if (_graphics.IsRecording) throw new InvalidOperationException("Terrain intent is available only after completed capture.");
-        if (_resources.Count > GraphicsPostFrameLimits.TerrainChunks || _source.Patterns.Ranges.Length > GraphicsPostFrameLimits.IndexRangesPerChunk)
-            throw new InvalidDataException("Late terrain intent exceeds structural capacity.");
-        var result = new GraphicsPostFrameTerrainChunk[_resources.Count];
-        for (int order = 0; order < _resources.Count; order++)
+        if (_fineCount > GraphicsPostFrameLimits.TerrainChunks) throw new InvalidDataException("Late terrain intent exceeds structural capacity.");
+        var result = new List<GraphicsPostFrameTerrainChunk>(_fineCount);
+        for (int index = 0; index < _fine.Length; index++)
         {
-            var chunk = _resources[order];
-            var references = new List<GraphicsPostFrameResourceReference>(19)
+            if (_fine[index] is not { } tile) continue;
+            var chunk = _tiles.Chunk(index);
+            uint palette = _materials[index].PaletteSlots;
+            TerrainLayerResource[] layers = _palettes[palette];
+            var references = new List<GraphicsPostFrameResourceReference>(20)
             {
-                new(roster.AddBuffer("terrain-resident-vertex", chunk.VertexBuffer), "vertex"),
-                new(roster.AddBuffer("terrain-shared-indices", chunk.IndexBuffer), "shared-indices"),
-                new(roster.AddTexture("terrain-control", chunk.ControlTexture), "control")
+                new(roster.AddTexture("terrain-surface", tile.Surface), "surface"),
+                new(roster.AddBuffer("terrain-shared-indices", _indices), "shared-indices"),
+                new(roster.AddTexture("terrain-control", tile.Control), "control")
             };
-            if (chunk.Layers.Length > 32) throw new InvalidDataException("Late terrain palette exceeds structural capacity.");
-            var keys = new string[chunk.Layers.Length];
-            for (int layer = 0; layer < chunk.Layers.Length; layer++)
+            if (tile.Work is { } work) references.Add(new(roster.AddTexture("terrain-work", work), "work"));
+            var keys = new string[layers.Length];
+            for (int layer = 0; layer < layers.Length; layer++)
             {
-                var material = chunk.Layers[layer].Material;
+                var material = layers[layer].Material;
                 keys[layer] = GraphicsPostFrameLimits.ValidateOptionalString(material.MaterialId.Value) ?? string.Empty;
                 references.Add(new(roster.AddTexture("terrain-palette-base-color", (material.Entry?.Description.BaseColor ?? material.BaseColorTexture)), "layer-" + layer + "-base-color"));
                 references.Add(new(roster.AddTexture("terrain-palette-normal", (material.Entry?.Description.Normal ?? material.NormalTexture)), "layer-" + layer + "-normal"));
                 references.Add(new(roster.AddTexture("terrain-palette-orm", (material.Entry?.Description.Orm ?? material.OrmTexture)), "layer-" + layer + "-orm"));
                 references.Add(new(roster.AddTexture("terrain-palette-retained-emissive", (material.Entry?.Description.Emissive ?? material.EmissiveTexture)), "layer-" + layer + "-retained-emissive"));
             }
-            var ranges = _source.Patterns.Ranges.Select(r => new GraphicsPostFrameIndexRange(r.FirstIndex, r.IndexCount, r.Step)).ToArray();
-            result[order] = new(order, chunk.ChunkIndex, chunk.Coordinate.X, chunk.Coordinate.Z, chunk.Bounds.Minimum, chunk.Bounds.Maximum,
-                _mainLods[chunk.ChunkIndex], "Stored main LOD history; culled entries may be stale. Visibility is not recomputed or asserted.",
-                chunk.PaletteKey, keys, ranges, references.ToArray());
+            result.Add(new(result.Count, index, chunk.Coordinate.X, chunk.Coordinate.Z, chunk.Bounds.Minimum, chunk.Bounds.Maximum,
+                0, "Chunk resident at full detail. The drawn level varies inside a chunk. Visibility is not recomputed or asserted.",
+                palette, keys, [new(0, TerrainPatch.Indices, 1)], references.ToArray()));
         }
-        return result;
+        return [.. result];
     }
 }

@@ -620,6 +620,7 @@ public sealed partial class VehicleDockingService
     public void Cleanup(EntityRegistry entities)
     {
         _queues.Cleanup(entities);
+        _roads.Invalidate();
         _occupiedBuildings.Clear();
         foreach (EntityId truck in entities.Query<VehicleQueueHolding>())
         {

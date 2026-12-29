@@ -141,8 +141,9 @@ public sealed class FrameGraphTests
                         foreach (int shadow in new[] { 0, 1024 })
                         foreach (bool occlusion in linear ? new[] { false, true } : [false])
                         foreach (bool temporal in linear ? new[] { false, true } : [false])
+                        foreach (bool reflections in linear ? new[] { false, true } : [false])
                         {
-                            var frame = new GameFrame(Key(linear, scale, atmosphere, particles, shadow) with { AmbientOcclusion = occlusion, Temporal = temporal });
+                            var frame = new GameFrame(Key(linear, scale, atmosphere, particles, shadow) with { AmbientOcclusion = occlusion, Temporal = temporal, Reflections = reflections });
                             string[] names = Names(frame.Graph);
                             // The temporal blend already needs the occlusion, the composition otherwise.
                             string[] order = [.. Enum.GetValues<GameFramePass>().OrderBy(pass => temporal && pass is (GameFramePass.OcclusionSearch or
@@ -155,6 +156,8 @@ public sealed class FrameGraphTests
                             Assert.Equal(occlusion, names.Contains(nameof(GameFramePass.OcclusionSmoothing)));
                             foreach (GameFramePass pass in new[] { GameFramePass.Motion, GameFramePass.TemporalBlend, GameFramePass.CopyTemporalPicture })
                                 Assert.Equal(temporal, names.Contains(pass.ToString()));
+                            // Whatever mirrors the scene is drawn with the particles.
+                            Assert.Equal(reflections && particles, names.Contains(nameof(GameFramePass.CopyReflection)));
                             Assert.Equal(nameof(GameFramePass.Present), names[^1]);
                         }
     }
@@ -166,7 +169,9 @@ public sealed class FrameGraphTests
     {
         var frame = new GameFrame(Key(true, scale, true, true, 4096));
         var memory = Place(frame);
-        Assert.Equal(shares, memory.TotalBytes < memory.SeparateBytes);
+        // The smoke always finds a place in the memory of the shadow map.
+        Assert.True(memory.TotalBytes < memory.SeparateBytes);
+        Assert.True(memory.Overlap(frame.IndexOf(GameFrameTarget.Smoke), frame.IndexOf(GameFrameTarget.Shadows)));
         if (shares)
             Assert.True(memory.Overlap(frame.IndexOf(GameFrameTarget.OverlayDepth), frame.IndexOf(GameFrameTarget.Shadows)));
         TestContext.Current.TestOutputHelper?.WriteLine($"scale {scale}: {memory.TotalBytes} of {memory.SeparateBytes} bytes");

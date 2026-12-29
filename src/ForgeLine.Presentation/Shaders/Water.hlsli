@@ -13,4 +13,9 @@ struct WaterVertex
     nointerpolation float4 Drift : TEXCOORD7;
     nointerpolation float4 Color : TEXCOORD8;
     nointerpolation float4 Ripples[RIPPLES] : TEXCOORD9;
+#if SCENE_REFLECTIONS
+    nointerpolation float4 CameraX : TEXCOORD17;
+    nointerpolation float4 CameraY : TEXCOORD18;
+    nointerpolation float4 CameraW : TEXCOORD19;
+#endif
 };

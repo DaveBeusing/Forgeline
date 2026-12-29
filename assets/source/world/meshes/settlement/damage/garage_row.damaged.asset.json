@@ -1,0 +1,20 @@
+{
+  "id": "mesh.world.settlement.damage.garage_row.damaged",
+  "type": "mesh",
+  "source": "garage_row.damaged.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.damage.garage_row.damaged_lod1",
+      "maxDistance": 260
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.settlement.damage.garage_row.damaged_lod2",
+      "maxDistance": 780
+    }
+  ]
+}

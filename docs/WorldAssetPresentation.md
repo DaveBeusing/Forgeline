@@ -39,7 +39,7 @@ Runtime code never opens files from `assets/source`. CI and local authoring work
 
 ## Terrain material family
 
-Terrain surface refinement keeps the eight IDs and four active layers per chunk. Base color remains sRGB; normals and ORM remain linear. The world sampler remains 8x anisotropic with the compiled mip chain. Terrain still binds thirteen textures and performs at most thirteen material/control samples per pixel. The direct root signature costs 63 DWORDs; shadow receivers retain buffered constants and cost 18. No extra texture, descriptor, target, overlay geometry or terrain draw is introduced.
+Terrain surface refinement keeps the eight IDs and four active layers per chunk. Base color remains sRGB; normals and ORM remain linear. The world sampler remains 8x anisotropic with the compiled mip chain. Terrain reads up to three textures for each of the four materials, besides the small textures of the chunk itself.
 
 `TerrainSurfaceDetailSettings` is a copied construction-time presentation value. Its default enables a 4m repeating color/normal detail with strengths 0.04/0.06. The pixel footprint fades detail between 0.08 and 0.30 of that tile (0.32–1.20m per pixel by default), before minified detail aliases. Color strength is limited to 0–0.08, normal strength to 0–0.12, tile size to 1–32m, and rock slope start/end to validated ordered thresholds. Disabled compiles out both additions; recreate the renderer to change this shader policy. Broad world-space macro tint remains within its existing 0.90–1.08 bound.
 
@@ -123,7 +123,7 @@ Intentional exceptions are the authored decal carrier and purpose-specific VFX/s
 
 ## LOD
 
-Props, vegetation, and resource deposits define an explicit LOD1 mesh reference in source metadata. Production rendering chooses High or Reduced from projected bounding-sphere size around a 65-reference-pixel threshold with 12% hysteresis. Catalog distance helpers remain available for compatibility. See [Camera and Input](CameraAndInput.md).
+Props, vegetation, and resource deposits define an explicit LOD1 mesh reference in source metadata. Production rendering chooses High or Reduced from projected bounding-sphere size around a 65-reference-pixel threshold. Every object has a threshold of its own, up to a quarter higher or lower, and shares its pixels between both forms right at it, see [smooth detail changes](adr/SmoothDetailChanges.md). Catalog distance helpers remain available for compatibility. See [Camera and Input](CameraAndInput.md).
 
 Reduced LOD assets retain deliberately compact source geometry. High-detail
 props now use manufactured bevels or new functional drum, pipe, pallet, fence,

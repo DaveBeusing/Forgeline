@@ -21,7 +21,8 @@ internal sealed record LogisticsNavigationPlan(
 /// <summary>Simulation-thread coordinator. GroundMovement retains every transform/order commit.</summary>
 internal sealed partial class LogisticsNavigationCoordinator
 {
-    internal const int MaximumVehicles = 128, MaximumBodies = 4096, MaximumLocalBodies = 128;
+    // Four times the houses of a small map, which is what an 8 km map may have, and the units and buildings of a match.
+    internal const int MaximumVehicles = 128, MaximumBodies = 4 * SettlementPlan.MaximumObstacles + 4096, MaximumLocalBodies = 128;
     private const int MaximumHistory = 512, MaximumWaypoints = 4096;
     private readonly HierarchicalNavigationSystem _navigation;
     private readonly TerrainWorld _terrain;
@@ -53,6 +54,10 @@ internal sealed partial class LogisticsNavigationCoordinator
     private bool _legacyComplete = true;
     private readonly List<NavigationCollisionBody> _protectedLogistics = new(MaximumVehicles);
     private bool _protectedComplete;
+    private readonly List<NavigationCollisionBody> _physicalBodies = new(256);
+    private readonly List<NavigationCollisionBody> _localBodies = new(MaximumLocalBodies);
+    // Every unit of a tick that comes near a vehicle meets the same bodies, so they are put together once.
+    private NavigationCollisionFrame? _protectedFrame;
     private int _legacyWork;
     private bool _overflow;
     private ulong _tick;
@@ -97,7 +102,7 @@ internal sealed partial class LogisticsNavigationCoordinator
         _tick = context.Tick.Value; _active.Clear(); _overflow = false;
         _diagnosticMotions.Clear(); _diagnosticHorizons.Clear();
         _legacyEnvelopes.Clear(); _legacyVetoes.Clear(); _physicalWaits.Clear(); _legacyComplete = true; _legacyWork = 0;
-        _protectedLogistics.Clear(); _protectedComplete = true;
+        _protectedLogistics.Clear(); _protectedComplete = true; _protectedFrame = null;
         foreach (var key in _actors.Keys.ToArray())
         {
             if (!context.Entities.IsAlive(key)) { _actors.Remove(key); _routes.Remove(key); _diagnosticReplans.Remove(key); }

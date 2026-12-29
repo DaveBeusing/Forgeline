@@ -6,7 +6,20 @@ using ForgeLine.World;
 
 namespace ForgeLine.Game;
 
-public readonly record struct RoadTrafficCorridor(Vector3 Start, Vector3 End, float HalfWidth);
+public readonly record struct RoadTrafficCorridor(Vector3 Start, Vector3 End, float HalfWidth)
+{
+    /// <summary>False when a vehicle of this radius cannot touch the road anywhere on its way from one point to the other.</summary>
+    internal bool MayTouch(Vector3 from, Vector3 to, float radius)
+    {
+        // A little more than the exact distance, so that rounding never leaves out a road that is touched.
+        float reach = HalfWidth + radius + 0.5f;
+        return MathF.Max(Start.X, End.X) + reach >= MathF.Min(from.X, to.X) &&
+               MathF.Min(Start.X, End.X) - reach <= MathF.Max(from.X, to.X) &&
+               MathF.Max(Start.Z, End.Z) + reach >= MathF.Min(from.Z, to.Z) &&
+               MathF.Min(Start.Z, End.Z) - reach <= MathF.Max(from.Z, to.Z);
+    }
+}
+
 public readonly record struct VehicleQueueMotion(Vector3 Front, Vector3 Tail, float Heading,
     EntityId Predecessor, float Gap, ulong Generation);
 public readonly record struct VehicleQueueHolding(EntityId Building, Vector3 Target, VehicleQueueWaitReason Reason,
@@ -14,9 +27,12 @@ public readonly record struct VehicleQueueHolding(EntityId Building, Vector3 Tar
 
 public sealed partial class VehicleDockingService
 {
+    private const int LaneCheckTicks = 20;
     private readonly VehicleQueueCoordinator _queues = new();
     private readonly List<EntityId> _queueMembers = new();
     private readonly SpatialQueryBuffer _queueNeighbors = new(32);
+    private readonly List<RoadTrafficCorridor> _queueRoads = new();
+    private readonly RoadCorridorIndex _roads = new();
 
     private bool StageBeforeReservation(SimulationContext context, EntityId truck, EntityId building, PlayerId owner)
     {
@@ -63,7 +79,7 @@ public sealed partial class VehicleDockingService
                 return !_queues.IsHead(entities, truck, building, context.Tick);
             }
         }
-        if (!TryQueueLane(entities, truck, building, pose, transform, movement, out var lane))
+        if (!TryQueueLane(context, truck, building, pose, transform, movement, out var lane))
         {
             StopDockMotion(entities, truck);
             Put(entities, truck, new VehicleDockVisit(building, 0, VehicleDockStatus.Blocked, VehicleDockBlockReason.Obstructed, pose));
@@ -158,10 +174,19 @@ public sealed partial class VehicleDockingService
         return true;
     }
 
-    private bool TryQueueLane(EntityRegistry entities, EntityId truck, EntityId building, in VehicleDockPose pose,
+    /// <summary>Whether something was built so close to the queue that no route leads to its front any more.</summary>
+    private bool IsLaneCutOff(SimulationContext context, EntityId truck, EntityId building, in VehicleQueueLane lane) =>
+        (context.Tick.Value + building.Index) % LaneCheckTicks == 0 && _navigation is not null &&
+        context.Entities.TryGetComponent(truck, out NavigationAgent agent) &&
+        !(_navigation.World.Grid.TryWorldToCell(lane.Front, out var cell) && _navigation.World.Grid.IsTraversable(cell, agent.Capabilities));
+
+    private bool TryQueueLane(SimulationContext context, EntityId truck, EntityId building, in VehicleDockPose pose,
         in WorldTransform transform, in GroundMovement movement, out VehicleQueueLane lane)
     {
-        if (entities.TryGetComponent(building, out lane)) return true;
+        var entities = context.Entities;
+        bool known = entities.TryGetComponent(building, out VehicleQueueLane current);
+        lane = current;
+        if (known && !IsLaneCutOff(context, truck, building, current)) return true;
         Vector3 forward = new(MathF.Sin(pose.Heading), 0, MathF.Cos(pose.Heading));
         Vector3 outward = new(-forward.Z, 0, forward.X);
         if (entities.TryGetComponent(building, out WorldTransform origin) &&
@@ -196,8 +221,8 @@ public sealed partial class VehicleDockingService
                 return true;
             }
         }
-        lane = default;
-        return false;
+        lane = current;
+        return known;
     }
 
     private void RefreshQueueTargets(SimulationContext context, EntityId building, in VehicleQueueLane lane)
@@ -294,6 +319,8 @@ public sealed partial class VehicleDockingService
             if (_terrain is not null && _terrain.TrySampleHeight(target.X, target.Z, out float height)) target.Y = height + movement.HeightOffset;
             QueueMove(context, truck, owner, target, lane.Heading, lane);
         }
+        // Without a waiting place, a truck that stopped here would never get into the free queue.
+        else if (reason == VehicleQueueWaitReason.None) QueueMove(context, truck, owner, lane.Front, lane.Heading, lane);
         else StopDockMotion(entities, truck);
         Put(entities, truck, new VehicleDockVisit(building, 0, VehicleDockStatus.Blocked, VehicleDockBlockReason.Obstructed,
             pose with { ApproachStart = found ? target : null }));
@@ -365,6 +392,13 @@ public sealed partial class VehicleDockingService
                 if (neighbor != truck && neighbor != building && entities.IsAlive(neighbor) && !Fortification.IsPassable(entities, neighbor) &&
                     (!entities.HasComponent<GroundMovement>(neighbor) || !Operational(entities, neighbor))) return false;
         }
+        // Large maps have many roads and a place touches few of them, so the distant ones are left out first.
+        _queueRoads.Clear();
+        if (preserveRoad)
+        {
+            _roads.Refresh(entities);
+            _roads.Collect(start, end, radius, _queueRoads);
+        }
         int steps = Math.Max(1, (int)MathF.Ceiling(Vector3.Distance(start, end) / 2));
         for (int step = 0; step <= steps; step++)
         {
@@ -384,10 +418,8 @@ public sealed partial class VehicleDockingService
                         normal.Y < MathF.Cos(slope * MathF.PI / 180)) return false;
                 }
             }
-            foreach (EntityId road in entities.Query<RoadTrafficCorridor>())
+            foreach (RoadTrafficCorridor corridor in _queueRoads)
             {
-                if (!preserveRoad) break;
-                var corridor = entities.GetComponent<RoadTrafficCorridor>(road);
                 Vector3 delta = corridor.End - corridor.Start; delta.Y = 0;
                 Vector3 offset = point - corridor.Start; offset.Y = 0;
                 float amount = delta.LengthSquared() > 0 ? Math.Clamp(Vector3.Dot(offset, delta) / delta.LengthSquared(), 0, 1) : 0;

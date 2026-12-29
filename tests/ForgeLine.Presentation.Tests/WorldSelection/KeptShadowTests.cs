@@ -280,7 +280,7 @@ public sealed class KeptShadowTests
             bool recorded = false;
             int width = _graphics.Diagnostics.Surface.Width, height = _graphics.Diagnostics.Surface.Height;
             GraphicsShadowCascades shadows = DirectionalShadowProjection.Create(camera, width, height, SceneLightingSettings.Default, _graphics.DirectionalShadows, steady: true);
-            _terrain.Prepare(camera, width, height, shadows);
+            _terrain.Prepare(camera, width, height);
             _objects.Prepare(camera, world, new(width, height, alpha, shadows, 100_000, 1) { KeepsShadows = Keeps.Enabled });
             byte[] result = _graphics.CaptureFrame(GraphicsColor.ForgeLineClear, context =>
             {

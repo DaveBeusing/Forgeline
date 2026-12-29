@@ -1,4 +1,4 @@
-"""Paint the forest atlas: leaf clusters, bark and room for the flat distant views.
+"""Paint the forest atlas: leaf clusters and bark.
 
 Leaves, needles and bark are drawn from fixed seeds with NumPy and Pillow. No photo, scan or outside texture is used.
 Summer and autumn share the layout, the normals and the surface image, so only the colours differ.
@@ -37,8 +37,7 @@ BARK = {
     'wood_cut': ((168, 138, 98), (194, 166, 124), 'rings'),
 }
 CELLS = {name: index for index, name in enumerate([*LEAVES, *BARK])}
-FIRST_VIEW = 16      # the flat distant views start in the third row
-if len(CELLS) > FIRST_VIEW:
+if len(CELLS) > GRID * GRID:
     raise ValueError('Forest atlas is full')
 
 

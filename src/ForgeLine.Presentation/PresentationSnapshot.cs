@@ -11,6 +11,8 @@ public sealed class PresentationSnapshot
 
     [System.Text.Json.Serialization.JsonIgnore]
     public ChunkDecorationSnapshot? ChunkDecorations { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public SettlementBuildingKnowledgeSnapshot? SettlementDamage { get; init; }
 
     public NavigationDiagnosticSnapshot? NavigationDiagnosis { get; init; }
     public MatchDebriefSummary? MatchDebrief { get; init; }
