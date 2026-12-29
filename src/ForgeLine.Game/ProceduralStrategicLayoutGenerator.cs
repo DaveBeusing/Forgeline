@@ -37,7 +37,9 @@ public static partial class ProceduralStrategicLayoutGenerator
         if (invalid is not null)
             return new(null, [new(0, "InvalidInput", invalid)]);
         var random = new WorldGenerationRandom(recipe);
-        for (int attempt = 0; attempt < maximumAttempts; attempt++)
+        // A river takes away much of the room, so more tries fail. Maps without a river keep their number of tries and with it their result.
+        int tries = RiversOf(recipe.GeographyProfileId) > 0 ? maximumAttempts * 2 : maximumAttempts;
+        for (int attempt = 0; attempt < tries; attempt++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             try

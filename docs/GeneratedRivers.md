@@ -36,7 +36,7 @@ Besides all other checks of a generated map:
 - The way to the nearest crossing differs by at most 15 percent between both sides.
 - Only the state in which all crossings are destroyed may divide the map.
 
-A layout that misses one of these is tried again with another river, at most eight times. After that the seed is rejected with the reason.
+A layout that misses one of these is tried again with another river, at most sixteen times. After that the seed is rejected with the reason.
 
 `ForgeLine.MapCompiler --survey-river-maps --side 8 --rivers 1 --first 1 --count 100` counts the seeds that give a valid map.
 
