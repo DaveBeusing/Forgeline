@@ -200,7 +200,7 @@ internal static class ProceduralMapMeasurements
                         Distance=distance*(1+.2f*MathF.Sin(2*phase))});
                     seconds=2+(moving ? frame/(double)Math.Max(1,total-1)*4 : 0);
                     shadow=profile.Shadows.Enabled ? DirectionalShadowProjection.Create(camera.CaptureState(),lighting,profile.Shadows) : null;
-                    ground.Prepare(camera,request.Width,request.Height,shadow);
+                    ground.Prepare(camera,request.Width,request.Height);
                     objects.Prepare(camera,world,new(request.Width,request.Height,1,shadow,profile.Shadows.MaximumCasters,seconds,true));
                 }
                 void Draw(IGraphicsCommandContext context)

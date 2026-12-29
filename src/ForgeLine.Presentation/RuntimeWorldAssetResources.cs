@@ -65,6 +65,8 @@ internal readonly record struct RuntimeMaterialResources(
     bool UsesDevelopmentFallback)
 {
     public Vector2 UvOffset { get; init; }
+    /// <summary>The base color as it looks from far away: the mean of the texture with the factor of the material, linear.</summary>
+    public Vector3 MeanColor { get; init; }
     public bool Foliage { get; init; }
     public bool TeamColor { get; init; }
     public bool Views { get; init; }

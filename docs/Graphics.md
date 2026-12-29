@@ -228,14 +228,9 @@ Debug line/procedural rendering remains independent and is not forced through th
 
 ## Production terrain material path
 
-The production terrain path uses one RGBA control texture and four active material layers per visible chunk. The fixed binding layout is:
+The ground is divided into squares in levels, from the chunks of the map up to one square for the whole map. `TerrainTiles` prepares them while a match loads: a texture with height and slope, and for the coarse levels one with color. `TerrainPatchSelector` covers the picture with patches of 16 x 16 cells, small ones near the camera and large ones far away, and one draw call shows them all. `Shaders/TerrainPatch.hlsli` reads the heights in the vertex shader and blends each level into the next one, so there is neither a gap nor a jump. The coarse levels are always loaded, so the whole map is there with the first picture. The reasons are in [the decision record](adr/CompleteTerrainAtEveryDistance.md).
 
-```text
-t0       chunk control map
-t1-t4    layer Base Color
-t5-t8    layer Normal
-t9-t12   layer ORM
-```
+Near the camera, each chunk has one RGBA control texture and four active materials with Base Color, Normal and ORM. All of them are read by their numbers from [the material table](adr/MaterialTable.md). A material with almost no share in a pixel is skipped. Further away the ground shows the prepared color of the coarse level.
 
 Terrain material coordinates come from world X/Z rather than chunk-local repeating coordinates, so neighboring chunks sample the same material field at their shared edge. With surface detail enabled, three steps hide the repeating texture grid without another texture sample: smooth world-space noise bends the coordinates by up to about 50 m; textures that shrink to a few dozen pixels use smoother mips; and large dry and lush areas vary the color of natural ground, less on paved ground. The same noise frays soft material transitions, so pads and roads have worn edges. The noise uses integer world cells and is identical on both sides of a chunk border. Low quality has surface detail disabled and keeps the plain grid, soft borders and even fields. Each material applies its explicit tile scale. The control map remains chunk-local and clamp-sampled.
 
@@ -250,7 +245,7 @@ With surface detail enabled the ground also gets these, without another texture 
 
 Bare ground also marks starting bases and crossings on every map. [The village before and after, and a harvested field, all from 40 m](evidence/ground-materials/village-before-after-field.jpg), drawn by the software adapter.
 
-The four values of the vertex color carry what the shader needs: brightness, the direction across the rows with twice its angle, and wetness above zero or stubble below it. Twice the angle makes opposite directions equal and lets the rows of two fields cancel out where they meet at a right angle. A chunk with fields always uses its finest triangles, so that rows do not smear. The reasons are in [the decision record](adr/GroundMaterialsWithHeight.md).
+A small texture per chunk carries what the shader needs: brightness, the direction across the rows with twice its angle, their strength, and wetness above zero or stubble below it. A chunk without fields and wet ground has none. Twice the angle makes opposite directions equal and lets the rows of two fields cancel out where they meet at a right angle. The reasons are in [the decision record](adr/GroundMaterialsWithHeight.md).
 
 ## Water
 
@@ -273,7 +268,7 @@ Central Divide and Split Basin have a river in the blocked divide. `AuthoredWate
 
 A map does not end in darkness. `LandscapeBelt` continues it by at least 1,500 m on all sides. The client creates it once while a match loads, from the drawn ground of the map, so the same map always has the same surroundings. Authored and generated maps both have it.
 
-- **Ground:** the heights and materials of the border continue outward and turn into rolling hills. Fields and woods lie between them. The skirt at the border hides the finer steps of the map.
+- **Ground:** the heights and materials of the border continue outward and turn into rolling hills. Fields and woods lie between them. A wall that hangs down at the border closes the gap to the finer ground of the map.
 - **River:** it leaves the map with its width and level and flows on through a valley.
 - **Woods:** `LandscapeWoods` plants trees in the two rings of chunks next to the map. The renderer keeps at most 256 chunks of plants, so a map with more than 144 chunks has one ring or none. Further out, darker ground stands for the woods.
 - **Haze:** from 450 m outside the border the land fades into the haze color of the [time of day](#match-daylight), and the same color fills the sky (`SceneBackground`). A material of its own (`LANDSCAPE`) does this, so the ground of the map does not pay for it.
@@ -285,11 +280,11 @@ A map does not end in darkness. `LandscapeBelt` continues it by at least 1,500 m
 
 ## Terrain texture budget
 
-The shader sample/binding budget is deliberately bounded at thirteen textures per draw, with a maximum of four active material layers. Material GPU textures are cached and reused, and each terrain chunk owns one persistent control texture. No descriptors are allocated during ordinary per-frame terrain submission.
+A chunk near the camera has at most four materials. A pixel reads the control texture, the slope, the field texture if the chunk has one, and three textures for each material with a visible share. Far ground reads only slope and color. Material textures are shared. A chunk owns its height, control and field textures, about 23 to 27 KiB. No descriptors are allocated during ordinary frames.
 
 ## Resource Foundation
 
-`IGraphicsDevice.CreateBuffer` establishes explicit buffer ownership for GPU-local default-heap buffers and CPU-visible upload-heap buffers. `IGraphicsBuffer.SetData` provides bounded initialization of upload buffers. The terrain renderer creates persistent per-chunk vertex and index buffers once and reuses them across frames. Repeated world presentation uses one upload instance stream per swap-chain frame index so transform/tint data can be refreshed only after that frame resource has been synchronized for reuse.
+`IGraphicsDevice.CreateBuffer` establishes explicit buffer ownership for GPU-local default-heap buffers and CPU-visible upload-heap buffers. `IGraphicsBuffer.SetData` provides bounded initialization of upload buffers. The terrain renderer has one index buffer for all patches and writes the list of patches in each frame. Repeated world presentation uses one upload instance stream per swap-chain frame index so transform/tint data can be refreshed only after that frame resource has been synchronized for reuse.
 
 The returned `IGraphicsBuffer` is caller-owned and disposable. Graphics resources must be released before the graphics device is destroyed. Debug live-object reporting helps surface lifetime violations.
 

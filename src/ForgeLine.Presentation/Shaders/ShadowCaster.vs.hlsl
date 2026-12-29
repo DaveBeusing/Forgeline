@@ -15,9 +15,7 @@ struct Input
 #ifdef FOLIAGE
     float2 Uv : TEXCOORD0;
 #endif
-#if INSTANCED
     float4 R0 : INSTANCEWORLD0; float4 R1 : INSTANCEWORLD1; float4 R2 : INSTANCEWORLD2; float4 R3 : INSTANCEWORLD3;
-#endif
 #ifdef POSED
     uint2 Influence : SKININFLUENCE; uint2 Pose : INSTANCEPOSE;
 #endif
@@ -45,9 +43,7 @@ Output VSMain(Input input)
 #ifdef POSED
     position.xyz = mul(PoseAt(input.Pose.x, input.Influence), position);
 #endif
-#if INSTANCED
     position = mul(position, float4x4(input.R0, input.R1, input.R2, input.R3));
-#endif
     output.Position = mul(position, ViewProjection);
 #ifdef FOLIAGE
     output.Uv = input.Uv;

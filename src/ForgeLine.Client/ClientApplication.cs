@@ -1682,7 +1682,7 @@ internal sealed class ClientApplication
 
             bool gameplayActive =
                 currentExperience?.MatchStatus ==
-                PlayerMatchStatus.Active && !renderHost.IsPreparingTerrain;
+                PlayerMatchStatus.Active;
 
             if (restoredControlGroups is { } savedGroups && SelectedCombatGroup.Resolve(currentSnapshot) is { } groupSnapshot)
             {

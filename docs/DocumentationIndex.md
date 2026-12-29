@@ -498,6 +498,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Client Execution Ownership](adr/ClientExecutionOwnership.md) | Decision | `docs/adr/ClientExecutionOwnership.md` |
 | [Command Core refill editing and production output stock](adr/CommandCoreRefillAndProductionStock.md) | Decision | `docs/adr/CommandCoreRefillAndProductionStock.md` |
 | [Committed inbound storage admission](adr/CommittedInboundStorageAdmission.md) | Decision | `docs/adr/CommittedInboundStorageAdmission.md` |
+| [Complete terrain at every distance](adr/CompleteTerrainAtEveryDistance.md) | Decision | `docs/adr/CompleteTerrainAtEveryDistance.md` |
 | [Compute work and minimum graphics hardware](adr/ComputeWorkAndMinimumGraphicsHardware.md) | Decision | `docs/adr/ComputeWorkAndMinimumGraphicsHardware.md` |
 | [Conservative snapshot culling and spatial reconstruction](adr/ConservativeSnapshotCullingAndSpatialReconstruction.md) | Decision | `docs/adr/ConservativeSnapshotCullingAndSpatialReconstruction.md` |
 | [Copied contextual information and local tooltip preferences](adr/CopiedContextualInformation.md) | Decision | `docs/adr/CopiedContextualInformation.md` |
