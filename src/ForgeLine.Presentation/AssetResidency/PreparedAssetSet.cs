@@ -12,8 +12,9 @@ internal readonly record struct AssetResidencyProgress(long Generation, AssetRes
 internal sealed class PreparedAssetSet
 {
     // The complete catalog with damaged buildings and view cards measures 255,689,939 serialized payload bytes.
+    // A climate with its own ground and plants adds about 12,000,000.
     // This bounds startup decoding; it is separate from pinned GPU residency and reference frame/memory budgets.
-    internal const long MaximumPayloadBytes = 256 * 1024 * 1024;
+    internal const long MaximumPayloadBytes = 320 * 1024 * 1024;
     internal const long MaximumContainerBytes = 16 * 1024 * 1024;
     internal const long StepBytes = 4 * 1024 * 1024;
     internal static readonly TimeSpan StepTime = TimeSpan.FromMilliseconds(4);
