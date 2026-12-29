@@ -6,14 +6,12 @@ namespace ForgeLine.World;
 public sealed class SpatialQueryBuffer
 {
     private readonly List<EntityId> _entities;
-    private readonly HashSet<EntityId> _seen;
 
     public SpatialQueryBuffer(int initialCapacity = 64)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(initialCapacity);
 
         _entities = new List<EntityId>(initialCapacity);
-        _seen = new HashSet<EntityId>();
     }
 
     public int Count => _entities.Count;
@@ -24,18 +22,11 @@ public sealed class SpatialQueryBuffer
     public void Clear()
     {
         _entities.Clear();
-        _seen.Clear();
     }
 
-    internal bool Add(EntityId entity)
+    internal void Add(EntityId entity)
     {
-        if (!_seen.Add(entity))
-        {
-            return false;
-        }
-
         _entities.Add(entity);
-        return true;
     }
 
     internal void SortStable()

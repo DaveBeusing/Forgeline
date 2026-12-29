@@ -409,9 +409,10 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
 
             int total = candidates.Length + _bridgeCandidates.Count;
             int first = total == 0 ? 0 : (int)(rotation % (ulong)total);
+            int slot = first - 1;
             for (int index = 0; index < total; index++)
             {
-                int slot = (int)(((long)first + index) % total);
+                if (++slot == total) slot = 0;
                 EntityId candidate = slot < candidates.Length ? candidates[slot] : _bridgeCandidates[slot - candidates.Length];
                 if (slot >= candidates.Length)
                 {

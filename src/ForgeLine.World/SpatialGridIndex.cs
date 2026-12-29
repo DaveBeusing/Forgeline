@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Numerics;
+using System.Runtime.InteropServices;
 using ForgeLine.Core;
 
 namespace ForgeLine.World;
@@ -9,7 +10,7 @@ public sealed class SpatialGridIndex
     private readonly SpatialGridSettings _settings;
     private readonly int _cellsPerChunk;
     private readonly Dictionary<EntityId, EntryState> _entries = new();
-    private readonly Dictionary<SpatialCellAddress, List<EntityId>> _cells = new();
+    private readonly Dictionary<CellKey, List<EntryState>> _cells = new();
 
     private long _queryCount;
     private long _totalQueryStopwatchTicks;
@@ -42,8 +43,9 @@ public sealed class SpatialGridIndex
             entry.Bounds,
             _settings);
 
-        _entries.Add(entry.Entity, new EntryState(entry, range));
-        AddToCells(entry.Entity, range);
+        var state = new EntryState(entry, range);
+        _entries.Add(entry.Entity, state);
+        AddToCells(state, range);
     }
 
     public bool Update(in SpatialEntry entry)
@@ -61,8 +63,8 @@ public sealed class SpatialGridIndex
 
         if (state.Range != newRange)
         {
-            RemoveFromCells(entry.Entity, state.Range);
-            AddToCells(entry.Entity, newRange);
+            RemoveFromCells(state, state.Range);
+            AddToCells(state, newRange);
             state.Range = newRange;
         }
 
@@ -85,7 +87,7 @@ public sealed class SpatialGridIndex
             return false;
         }
 
-        RemoveFromCells(entity, state.Range);
+        RemoveFromCells(state, state.Range);
         return true;
     }
 
@@ -115,25 +117,24 @@ public sealed class SpatialGridIndex
         SpatialQueryOrder order = SpatialQueryOrder.Unspecified)
     {
         ArgumentNullException.ThrowIfNull(buffer);
-        ValidateAddress(address);
+        CellKey cell = KeyOf(address);
 
         long started = BeginQuery();
         try
         {
             buffer.Clear();
 
-            if (!_cells.TryGetValue(address, out List<EntityId>? bucket))
+            if (!_cells.TryGetValue(cell, out List<EntryState>? bucket))
             {
                 return 0;
             }
 
             for (int index = 0; index < bucket.Count; index++)
             {
-                EntityId entity = bucket[index];
-                if (_entries.TryGetValue(entity, out EntryState? state) &&
-                    filter.Matches(state.Entry))
+                EntryState state = bucket[index];
+                if (filter.Matches(state.Entry))
                 {
-                    buffer.Add(entity);
+                    buffer.Add(state.Entry.Entity);
                 }
             }
 
@@ -160,23 +161,22 @@ public sealed class SpatialGridIndex
         {
             buffer.Clear();
 
-            SpatialCellAddress address = SpatialAddressing.WorldToCell(
+            CellKey cell = KeyOf(SpatialAddressing.WorldToCell(
                 point,
-                _settings);
+                _settings));
 
-            if (!_cells.TryGetValue(address, out List<EntityId>? bucket))
+            if (!_cells.TryGetValue(cell, out List<EntryState>? bucket))
             {
                 return 0;
             }
 
             for (int index = 0; index < bucket.Count; index++)
             {
-                EntityId entity = bucket[index];
-                if (_entries.TryGetValue(entity, out EntryState? state) &&
-                    filter.Matches(state.Entry) &&
+                EntryState state = bucket[index];
+                if (filter.Matches(state.Entry) &&
                     SpatialGeometry.Contains(state.Entry.Bounds, point))
                 {
-                    buffer.Add(entity);
+                    buffer.Add(state.Entry.Entity);
                 }
             }
 
@@ -322,7 +322,7 @@ public sealed class SpatialGridIndex
         int maximumOccupancy = 0;
         long totalOccupancy = 0;
 
-        foreach (List<EntityId> bucket in _cells.Values)
+        foreach (List<EntryState> bucket in _cells.Values)
         {
             maximumOccupancy = Math.Max(maximumOccupancy, bucket.Count);
             totalOccupancy += bucket.Count;
@@ -355,12 +355,13 @@ public sealed class SpatialGridIndex
         var cells = new SpatialDebugCell[_cells.Count];
         int index = 0;
 
-        foreach (KeyValuePair<SpatialCellAddress, List<EntityId>> pair in _cells)
+        foreach (KeyValuePair<CellKey, List<EntryState>> pair in _cells)
         {
+            SpatialCellAddress address = AddressFromGlobalCell(pair.Key.X, pair.Key.Z);
             cells[index++] = new SpatialDebugCell(
-                pair.Key,
+                address,
                 SpatialAddressing.GetCellBounds(
-                    pair.Key,
+                    address,
                     _settings,
                     planeY - 0.05f,
                     planeY + 0.05f),
@@ -386,24 +387,21 @@ public sealed class SpatialGridIndex
         {
             for (int x = range.Minimum.X; x <= range.Maximum.X; x++)
             {
-                SpatialCellAddress address = AddressFromGlobalCell(x, z);
-
-                if (!_cells.TryGetValue(address, out List<EntityId>? bucket))
+                if (!_cells.TryGetValue(new CellKey(x, z), out List<EntryState>? bucket))
                 {
                     continue;
                 }
 
-                for (int index = 0; index < bucket.Count; index++)
+                foreach (EntryState state in CollectionsMarshal.AsSpan(bucket))
                 {
-                    EntityId entity = bucket[index];
-                    if (!_entries.TryGetValue(entity, out EntryState? state) ||
+                    if (!IsFirstCell(state.Range.Minimum, range.Minimum, x, z) ||
                         !filter.Matches(state.Entry) ||
                         !SpatialGeometry.Intersects(state.Entry.Bounds, bounds))
                     {
                         continue;
                     }
 
-                    buffer.Add(entity);
+                    buffer.Add(state.Entry.Entity);
                 }
             }
         }
@@ -420,17 +418,14 @@ public sealed class SpatialGridIndex
         {
             for (int x = range.Minimum.X; x <= range.Maximum.X; x++)
             {
-                SpatialCellAddress address = AddressFromGlobalCell(x, z);
-
-                if (!_cells.TryGetValue(address, out List<EntityId>? bucket))
+                if (!_cells.TryGetValue(new CellKey(x, z), out List<EntryState>? bucket))
                 {
                     continue;
                 }
 
-                for (int index = 0; index < bucket.Count; index++)
+                foreach (EntryState state in CollectionsMarshal.AsSpan(bucket))
                 {
-                    EntityId entity = bucket[index];
-                    if (!_entries.TryGetValue(entity, out EntryState? state) ||
+                    if (!IsFirstCell(state.Range.Minimum, range.Minimum, x, z) ||
                         !filter.Matches(state.Entry) ||
                         SpatialGeometry.HorizontalDistanceSquared(
                             center,
@@ -439,52 +434,48 @@ public sealed class SpatialGridIndex
                         continue;
                     }
 
-                    buffer.Add(entity);
+                    buffer.Add(state.Entry.Entity);
                 }
             }
         }
     }
 
     private void AddToCells(
-        EntityId entity,
+        EntryState entry,
         SpatialCellRange range)
     {
         for (int z = range.Minimum.Z; z <= range.Maximum.Z; z++)
         {
             for (int x = range.Minimum.X; x <= range.Maximum.X; x++)
             {
-                SpatialCellAddress address = AddressFromGlobalCell(x, z);
-
-                if (!_cells.TryGetValue(address, out List<EntityId>? bucket))
+                if (!_cells.TryGetValue(new CellKey(x, z), out List<EntryState>? bucket))
                 {
-                    bucket = new List<EntityId>(4);
-                    _cells.Add(address, bucket);
+                    bucket = new List<EntryState>(4);
+                    _cells.Add(new CellKey(x, z), bucket);
                 }
 
-                bucket.Add(entity);
+                bucket.Add(entry);
             }
         }
     }
 
     private void RemoveFromCells(
-        EntityId entity,
+        EntryState entry,
         SpatialCellRange range)
     {
         for (int z = range.Minimum.Z; z <= range.Maximum.Z; z++)
         {
             for (int x = range.Minimum.X; x <= range.Maximum.X; x++)
             {
-                SpatialCellAddress address = AddressFromGlobalCell(x, z);
-
-                if (!_cells.TryGetValue(address, out List<EntityId>? bucket))
+                if (!_cells.TryGetValue(new CellKey(x, z), out List<EntryState>? bucket))
                 {
                     continue;
                 }
 
-                bucket.Remove(entity);
+                bucket.Remove(entry);
                 if (bucket.Count == 0)
                 {
-                    _cells.Remove(address);
+                    _cells.Remove(new CellKey(x, z));
                 }
             }
         }
@@ -509,10 +500,16 @@ public sealed class SpatialGridIndex
         }
     }
 
-    private void ValidateAddress(SpatialCellAddress address)
+    private CellKey KeyOf(SpatialCellAddress address)
     {
-        _ = SpatialAddressing.ToGlobalCell(address, _settings);
+        SpatialCellCoordinate global = SpatialAddressing.ToGlobalCell(address, _settings);
+        return new CellKey(global.X, global.Z);
     }
+
+    // An entry lies in every cell that it touches. A query reports it in the first of them that it visits, which
+    // makes each result unique without remembering the ones before.
+    private static bool IsFirstCell(SpatialCellCoordinate entry, SpatialCellCoordinate query, int x, int z) =>
+        x == Math.Max(entry.X, query.X) && z == Math.Max(entry.Z, query.Z);
 
     private static void ValidatePoint(Vector3 point)
     {
@@ -565,17 +562,32 @@ public sealed class SpatialGridIndex
                 (double)stopwatchTicks / Stopwatch.Frequency);
     }
 
+    private readonly struct CellKey(int x, int z) : IEquatable<CellKey>
+    {
+        public int X { get; } = x;
+
+        public int Z { get; } = z;
+
+        public bool Equals(CellKey other) => X == other.X && Z == other.Z;
+
+        public override bool Equals(object? obj) => obj is CellKey other && Equals(other);
+
+        public override int GetHashCode() => unchecked(Z * 16777619 + X);
+    }
+
     private sealed class EntryState
     {
         public EntryState(
             SpatialEntry entry,
             SpatialCellRange range)
         {
-            Entry = entry;
+            _entry = entry;
             Range = range;
         }
 
-        public SpatialEntry Entry { get; set; }
+        private SpatialEntry _entry;
+
+        public ref SpatialEntry Entry => ref _entry;
 
         public SpatialCellRange Range { get; set; }
     }

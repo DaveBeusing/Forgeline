@@ -6,7 +6,20 @@ using ForgeLine.World;
 
 namespace ForgeLine.Game;
 
-public readonly record struct RoadTrafficCorridor(Vector3 Start, Vector3 End, float HalfWidth);
+public readonly record struct RoadTrafficCorridor(Vector3 Start, Vector3 End, float HalfWidth)
+{
+    /// <summary>False when a vehicle of this radius cannot touch the road anywhere on its way from one point to the other.</summary>
+    internal bool MayTouch(Vector3 from, Vector3 to, float radius)
+    {
+        // A little more than the exact distance, so that rounding never leaves out a road that is touched.
+        float reach = HalfWidth + radius + 0.5f;
+        return MathF.Max(Start.X, End.X) + reach >= MathF.Min(from.X, to.X) &&
+               MathF.Min(Start.X, End.X) - reach <= MathF.Max(from.X, to.X) &&
+               MathF.Max(Start.Z, End.Z) + reach >= MathF.Min(from.Z, to.Z) &&
+               MathF.Min(Start.Z, End.Z) - reach <= MathF.Max(from.Z, to.Z);
+    }
+}
+
 public readonly record struct VehicleQueueMotion(Vector3 Front, Vector3 Tail, float Heading,
     EntityId Predecessor, float Gap, ulong Generation);
 public readonly record struct VehicleQueueHolding(EntityId Building, Vector3 Target, VehicleQueueWaitReason Reason,
@@ -18,6 +31,7 @@ public sealed partial class VehicleDockingService
     private readonly VehicleQueueCoordinator _queues = new();
     private readonly List<EntityId> _queueMembers = new();
     private readonly SpatialQueryBuffer _queueNeighbors = new(32);
+    private readonly List<RoadTrafficCorridor> _queueRoads = new();
 
     private bool StageBeforeReservation(SimulationContext context, EntityId truck, EntityId building, PlayerId owner)
     {
@@ -377,6 +391,16 @@ public sealed partial class VehicleDockingService
                 if (neighbor != truck && neighbor != building && entities.IsAlive(neighbor) && !Fortification.IsTrench(entities, neighbor) &&
                     (!entities.HasComponent<GroundMovement>(neighbor) || !Operational(entities, neighbor))) return false;
         }
+        // Large maps have many roads and a place touches few of them, so the distant ones are left out first.
+        _queueRoads.Clear();
+        if (preserveRoad)
+        {
+            foreach (EntityId road in entities.Query<RoadTrafficCorridor>())
+            {
+                var corridor = entities.GetComponent<RoadTrafficCorridor>(road);
+                if (corridor.MayTouch(start, end, radius)) _queueRoads.Add(corridor);
+            }
+        }
         int steps = Math.Max(1, (int)MathF.Ceiling(Vector3.Distance(start, end) / 2));
         for (int step = 0; step <= steps; step++)
         {
@@ -396,10 +420,8 @@ public sealed partial class VehicleDockingService
                         normal.Y < MathF.Cos(slope * MathF.PI / 180)) return false;
                 }
             }
-            foreach (EntityId road in entities.Query<RoadTrafficCorridor>())
+            foreach (RoadTrafficCorridor corridor in _queueRoads)
             {
-                if (!preserveRoad) break;
-                var corridor = entities.GetComponent<RoadTrafficCorridor>(road);
                 Vector3 delta = corridor.End - corridor.Start; delta.Y = 0;
                 Vector3 offset = point - corridor.Start; offset.Y = 0;
                 float amount = delta.LengthSquared() > 0 ? Math.Clamp(Vector3.Dot(offset, delta) / delta.LengthSquared(), 0, 1) : 0;
