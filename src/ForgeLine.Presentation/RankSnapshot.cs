@@ -16,6 +16,9 @@ public sealed record RankSnapshot(IReadOnlyList<RankView> Units)
 {
     public const int MaximumMarks = 64;
     internal static readonly Vector4 Color = new(.98f, .80f, .36f, 1);
+    internal static readonly Vector4 Edge = new(.05f, .05f, .04f, 1);
+    /// <summary>Above the heads of standing soldiers.</summary>
+    private const float LowestMarkMeters = 2.2f;
     public static RankSnapshot Empty { get; } = new([]);
 
     internal static RankSnapshot Capture(EntityRegistry entities, PlayerId player, IReadOnlyList<EntityId> selected)
@@ -26,7 +29,7 @@ public sealed record RankSnapshot(IReadOnlyList<RankView> Units)
             UnitRank rank = UnitExperienceRules.RankOf(entities, unit);
             if (rank == UnitRank.None || !entities.TryGetComponent(unit, out ControllableEntity control) || control.Owner != player ||
                 entities.HasComponent<Passenger>(unit) || !entities.TryGetComponent(unit, out WorldTransform pose)) continue;
-            (units ??= []).Add(new(unit, pose.Position + Vector3.UnitY * (MathF.Abs(pose.Scale.Y) * .5f), rank));
+            (units ??= []).Add(new(unit, pose.Position + Vector3.UnitY * (MathF.Max(LowestMarkMeters, MathF.Abs(pose.Scale.Y) * .5f)), rank));
             if (units.Count == MaximumMarks) break;
         }
         return units is null ? Empty : new(units);

@@ -325,7 +325,11 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                 LastRankMarks++;
                 // One stripe for every rank, above the place of the health bar.
                 for (int stripe = 0; stripe < (int)unit.Rank; stripe++)
-                    _skin.Bar(new(anchor.Position.X - 7 * scale, anchor.Position.Y - (17 + stripe * 4) * scale, 14 * scale, 2.5f * scale), 1, RankSnapshot.Color);
+                {
+                    float x = anchor.Position.X - 10 * scale, y = anchor.Position.Y - (20 + stripe * 6) * scale;
+                    _skin.Bar(new(x - scale, y - scale, 22 * scale, 6 * scale), 1, RankSnapshot.Edge);
+                    _skin.Bar(new(x, y, 20 * scale, 4 * scale), 1, RankSnapshot.Color);
+                }
             }
         if (targeting.HasPointerTarget)
         {
