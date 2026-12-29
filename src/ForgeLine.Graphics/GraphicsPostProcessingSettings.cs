@@ -56,6 +56,6 @@ public readonly record struct GraphicsPostProcessingDiagnostics(bool Supported, 
     float ResolutionScale, int SceneTargets, long ScenePayloadBytes, int IntermediateTargets,
     int HistoryTargets, int MaximumSceneSamples, ulong GpuSubmissionFence, double? GpuMilliseconds)
 {
-    /// <summary>Memory of glow, color table and colored picture. Zero while a single pass finishes the picture.</summary>
+    /// <summary>Memory of glow, color table, colored picture and lit air. Zero while a single pass finishes the picture.</summary>
     public long FinishBytes { get; init; }
 }

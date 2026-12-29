@@ -19,7 +19,7 @@ internal readonly record struct ClientRenderConfiguration(
             graphics.SupportsDirectionalShadows, graphics.SupportsAtmosphere, graphics.SupportsAmbientOcclusion);
         if (profile.LinearScene) profile = profile with { PostProcessing = profile.PostProcessing with { Look = lighting.Look } };
         if (!profile.UnitBrightening) lighting = lighting with { UnitLight = 0 };
-        return new(profile, profile.Environment.ResolveLighting(lighting), atmosphere with { Quality = profile.Atmosphere });
+        return new(profile, profile.Environment.ResolveLighting(lighting), atmosphere with { Quality = profile.Atmosphere, Air = profile.AirLight });
     }
 
     internal void Apply(IGraphicsDevice graphics)

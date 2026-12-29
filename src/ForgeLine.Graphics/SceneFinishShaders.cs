@@ -3,14 +3,19 @@ namespace ForgeLine.Graphics;
 /// <summary>The steps that finish the picture: glow, exposure, color table, and the output with crisp edges.</summary>
 public static class SceneFinishShaders
 {
-    internal const int ConstantCount = 40, OutputConstantCount = 8, TableSize = 32, BrightnessBins = 64;
+    internal const int ConstantCount = 40, AirConstantCount = 8, OutputConstantCount = 8, TableSize = 32, BrightnessBins = 64;
 
     /// <summary>All compute steps. Haze of single places is written into the shader and not part of this list.</summary>
     public static void CreateAll(IGraphicsPipelineFactory graphics)
     {
         foreach (string step in (ReadOnlySpan<string>)["GlowStart", "GlowShrink", "GlowGrow", "BrightnessCount", "BrightnessAdapt", "LookTable"]) CreateStep(graphics, step);
         foreach (bool haze in (ReadOnlySpan<bool>)[false, true])
-            foreach (bool occlusion in (ReadOnlySpan<bool>)[false, true]) CreateColors(graphics, haze ? GraphicsAtmosphereSettings.Default : GraphicsAtmosphereSettings.Default with { Quality = AtmosphereQuality.Disabled }, occlusion);
+            foreach (bool occlusion in (ReadOnlySpan<bool>)[false, true])
+            {
+                GraphicsAtmosphereSettings atmosphere = GraphicsAtmosphereSettings.Default with { Quality = haze ? AtmosphereQuality.Height : AtmosphereQuality.Disabled };
+                CreateColors(graphics, atmosphere, occlusion);
+                if (haze) CreateColors(graphics, atmosphere with { Air = AirLightQuality.Normal }, occlusion);
+            }
     }
 
     internal static IGraphicsComputePipeline CreateStep(IGraphicsPipelineFactory graphics, string step)
@@ -32,10 +37,11 @@ public static class SceneFinishShaders
     }
 
     internal static IGraphicsComputePipeline CreateColors(IGraphicsPipelineFactory graphics, GraphicsAtmosphereSettings atmosphere, bool occlusion) =>
-        graphics.CreateComputePipeline(new(Compile((atmosphere.Enabled ? atmosphere.LocalHaze?.ShaderConstants() + "#define ATMOSPHERE 1\n" : "") +
+        graphics.CreateComputePipeline(new(Compile((atmosphere.Enabled ? atmosphere.LocalHaze?.ShaderConstants() + "#define ATMOSPHERE 1\n" : "") + (atmosphere.LightsAir ? "#define AIR 1\n" : "") +
             (occlusion ? "#define OCCLUSION 1\n" : ""), "SceneFinish.cs.hlsl"))
         {
-            ConstantCount = ConstantCount, BufferCount = 1, TextureCount = 3 + (atmosphere.Enabled ? 1 : 0) + (occlusion ? 1 : 0), WritableTextureCount = 1
+            ConstantCount = ConstantCount + (atmosphere.LightsAir ? AirConstantCount : 0), BufferCount = 1,
+            TextureCount = 3 + (atmosphere.Enabled ? 1 : 0) + (occlusion ? 1 : 0) + (atmosphere.LightsAir ? 1 : 0), WritableTextureCount = 1
         });
 
     public static IGraphicsPipeline CreateOutput(IGraphicsPipelineFactory graphics)

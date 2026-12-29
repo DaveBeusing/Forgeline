@@ -74,6 +74,7 @@ public static class PipelineCatalog
         for (int step = 0; step < WorldTableShaders.ScenerySteps; step++) WorldTableShaders.CreateScenery(recorder, step);
         ParticleClouds.CreatePipeline(recorder);
         SceneFinishShaders.CreateAll(recorder);
+        AirVolumeShaders.CreateAll(recorder);
         return recorder.ComputeDescriptions;
     }
 

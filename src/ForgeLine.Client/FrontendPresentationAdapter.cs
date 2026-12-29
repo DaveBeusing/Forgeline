@@ -278,6 +278,7 @@ internal static class FrontendPresentationAdapter
                 new(GraphicsSettingsText.Get("SoldierMotion"), Toggle(graphics.SoldierMotion, effective.SoldierMotion), IsFocused: focused == FrontendSettingsField.SoldierMotion, CanDecrease: true, CanIncrease: true),
                 new(GraphicsSettingsText.Get("Glow"), Share(graphics.Glow, effective.PostProcessing.Glow), IsFocused: focused == FrontendSettingsField.Glow, CanDecrease: true, CanIncrease: true),
                 new(GraphicsSettingsText.Get("Sharpness"), Share(graphics.Sharpness, effective.PostProcessing.Sharpness), IsFocused: focused == FrontendSettingsField.Sharpness, CanDecrease: true, CanIncrease: true),
+                new(GraphicsSettingsText.Get("AirLight"), Choice(graphics.AirLight, effective.AirLight), IsFocused: focused == FrontendSettingsField.AirLight, CanDecrease: true, CanIncrease: true),
             };
         interaction ??= new SettingsInteractionModel();
         foreach (var settingField in Enum.GetValues<FrontendSettingsField>())

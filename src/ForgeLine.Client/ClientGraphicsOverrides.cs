@@ -25,6 +25,7 @@ internal static class ClientGraphicsOverrides
             GroundCover = EnumValue<GroundCoverDensity>("FORGELINE_GROUND_COVER") ?? saved.GroundCover,
             UnitBrightening = BooleanValue("FORGELINE_UNIT_BRIGHTENING") ?? saved.UnitBrightening,
             SoldierMotion = BooleanValue("FORGELINE_SOLDIER_MOTION") ?? saved.SoldierMotion,
+            AirLight = EnumValue<AirLightQuality>("FORGELINE_AIR_LIGHT") ?? saved.AirLight,
             Glow = FloatValue("FORGELINE_GLOW") ?? saved.Glow,
             Sharpness = FloatValue("FORGELINE_SHARPNESS") ?? saved.Sharpness
         };

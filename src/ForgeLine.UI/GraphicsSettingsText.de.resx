@@ -10,6 +10,8 @@
   <data name="LowDelayHelp" xml:space="preserve"><value>Maus und Kamera reagieren schneller. Grosse Schlachten koennen Bilder pro Sekunde verlieren.</value></data>
   <data name="Antialiasing" xml:space="preserve"><value>KANTENGLAETTUNG</value></data>
   <data name="AntialiasingHelp" xml:space="preserve"><value>Low und High glaetten Kanten in einem Bild. Temporal verbindet mehrere Bilder und beruhigt Zaeune und Gras. Gilt ab dem naechsten Gefecht.</value></data>
+  <data name="AirLight" xml:space="preserve"><value>LICHT IN DER LUFT</value></data>
+  <data name="AirLightHelp" xml:space="preserve"><value>Lichtstrahlen zwischen Haeusern, leuchtender Rauch und Nebel in Taelern. Braucht Atmosphaere und Schatten. Gilt ab dem naechsten Gefecht.</value></data>
   <data name="Glow" xml:space="preserve"><value>LEUCHTEN</value></data>
   <data name="GlowHelp" xml:space="preserve"><value>Explosionen, Muendungsfeuer und Sonne strahlen in ihre Umgebung. Markierungen bleiben unveraendert. Gilt ab dem naechsten Gefecht.</value></data>
   <data name="Sharpness" xml:space="preserve"><value>BILDSCHAERFE</value></data>
