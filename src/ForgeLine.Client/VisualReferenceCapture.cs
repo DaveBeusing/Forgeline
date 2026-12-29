@@ -12,6 +12,7 @@ using ForgeLine.Graphics;
 using ForgeLine.Platform;
 using ForgeLine.Platform.Windows;
 using ForgeLine.Presentation;
+using ForgeLine.World;
 
 namespace ForgeLine.Client;
 
@@ -67,6 +68,8 @@ internal sealed record VisualReferenceCaptureRequest
     public GraphicsLocalHazeSettings? LocalHaze { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public MatchDaylight Daylight { get; init; }
+    /// <summary>The climate of the generated map scenes, see <see cref="BiomeProfiles"/>. Null is the temperate one.</summary>
+    public string? BiomeProfileId { get; init; }
     public TerrainSurfaceMark[] SurfaceMarks { get; init; } = [];
     public RenderQuality[] Profiles { get; init; } = Enum.GetValues<RenderQuality>();
     public RtsReferenceDisplay[] Displays { get; init; } = RtsVisualReference.Displays.ToArray();
@@ -103,6 +106,8 @@ internal sealed record VisualReferenceCaptureRequest
         GraphicsSettings?.Validate();
         LocalHaze?.Validate();
         if (!Enum.IsDefined(Daylight)) throw new ArgumentException("Unsupported daylight preset.");
+        if (!BiomeProfiles.IsValidChoice(BiomeProfileId) || BiomeProfileId is not null && !Scenes.All(MapReferenceScene.IsGenerated))
+            throw new ArgumentException("A biome profile needs a known climate and scenes of a generated map.");
         ArgumentNullException.ThrowIfNull(SurfaceMarks);
         _ = new TerrainSurfaceMarks(SurfaceMarks);
         ArgumentException.ThrowIfNullOrWhiteSpace(OutputRoot);
@@ -186,7 +191,7 @@ internal static class VisualReferenceCapture
             string runtimeFingerprint = RuntimeFingerprint(request.RuntimeRoot);
             var catalog = ReferenceRuntimeSeal.Load(request.RuntimeRoot, out object runtimeSeal);
             var reviewTerrain = CentralDivideTerrainFactory.Create(CentralDivideBattlefield.Create());
-            var fixtures = request.Scenes.Select(x => x == VisualReferenceSceneKind.BattleTheatre ? BattleTheatreMap.CreateScene(catalog) : MapReferenceScene.Contains(x) ? MapReferenceScene.Create(x, catalog) :
+            var fixtures = request.Scenes.Select(x => x == VisualReferenceSceneKind.BattleTheatre ? BattleTheatreMap.CreateScene(catalog) : MapReferenceScene.Contains(x) ? MapReferenceScene.Create(x, catalog, biomeProfileId: request.BiomeProfileId) :
                 VisualReferenceScene.Create(x, reviewTerrain, runtimeAssets: catalog, mechanicalSeconds: request.MechanicalSeconds)).ToArray();
             provenanceScope = request.CaptureBoundInputProvenanceVersion == 1 ? new GraphicsBoundInputProvenanceScope() : null;
             using var capturePower = new ReferenceCapturePowerLease();
@@ -225,9 +230,10 @@ internal static class VisualReferenceCapture
                 graphics.Resize(display.Width, display.Height);
                 graphics.RenderFrame(GraphicsColor.ForgeLineClear);
                 var settings = (request.GraphicsSettings ?? new RenderQualitySettings()) with { Quality = quality };
+                BiomeLook biome = BiomeLook.For(request.BiomeProfileId);
                 var composition = ClientRenderConfiguration.Resolve(graphics, settings, display.Width, display.Height,
-                    MatchDaylightPresets.Lighting(request.Daylight, SceneLightingSettings.Default),
-                    MatchDaylightPresets.Atmosphere(request.Daylight, GraphicsAtmosphereSettings.Default) with { LocalHaze = request.LocalHaze });
+                    biome.Light(MatchDaylightPresets.Lighting(request.Daylight, SceneLightingSettings.Default)),
+                    biome.Air(MatchDaylightPresets.Atmosphere(request.Daylight, GraphicsAtmosphereSettings.Default)) with { LocalHaze = request.LocalHaze });
                 composition.Apply(graphics);
                 var profile = composition.Profile;
                 lighting = composition.Lighting;
@@ -254,7 +260,7 @@ internal static class VisualReferenceCapture
                     {
                     using var meshes = new SimpleInstanceRenderer(graphics, catalog, lighting: lighting,
                         lodDiameterScale: profile.LodDiameterScale, textureDetail: profile.Textures, vegetationMotion: profile.VegetationMotion,
-                        environment: profile.Environment, vegetation: profile.Vegetation);
+                        environment: profile.Environment, vegetation: profile.Vegetation) { Camouflage = biome.Camouflage };
                     // Uniforms show their side, but nothing is marked.
                     meshes.ConfigureHighlights(new(VisualReferenceScene.OwnSide), new() { UnitHighlights = UnitHighlightMode.Off }, 1);
                     // A picture is complete at once; the budgets that spread decoration over many frames do not apply.
@@ -271,7 +277,7 @@ internal static class VisualReferenceCapture
                     using var particles = new ParticleVfxRenderer(graphics, catalog, profile.Particles, lighting,
                         terrain, ground.PresentationProfile, profile.Textures);
                     using var clouds = new CloudRenderer(graphics, lighting, profile.MovingClouds, profile.Environment.CloudCover);
-                    using var water = new WaterRenderer(graphics, ground.PresentationProfile.Water, lighting, profile.TerrainDetail, profile.VegetationMotion, ground.PresentationProfile.Surroundings);
+                    using var water = new WaterRenderer(graphics, ground.PresentationProfile.Water, lighting, profile.TerrainDetail, profile.VegetationMotion, ground.PresentationProfile.Surroundings) { Color = biome.Water };
                     try
                     {
                     using var hud = new GameplayHudRenderer(graphics, catalog) { River = ground.PresentationProfile.Water?.Reaches ?? [] };
@@ -302,6 +308,7 @@ internal static class VisualReferenceCapture
                     if (!platform.PumpEvents()) throw new OperationCanceledException("Reference window was closed.");
                     string key = $"{fixture.Kind}-{display.Width}x{display.Height}-{quality}-{zoom}";
                     if (request.Daylight != MatchDaylight.ClearDay) key += $"-{request.Daylight}";
+                    if (request.BiomeProfileId is { } climate) key += "-" + climate.Split('.')[1];
                     if (request.RasterDpi != 0) key += $"-Dpi{request.RasterDpi}";
                     if (request.YawDegrees != 45) key += $"-Yaw{request.YawDegrees.ToString(System.Globalization.CultureInfo.InvariantCulture)}";
                     if (request.MechanicalSeconds is double poseTime) key += $"-MechanicalT{poseTime.ToString(System.Globalization.CultureInfo.InvariantCulture)}";

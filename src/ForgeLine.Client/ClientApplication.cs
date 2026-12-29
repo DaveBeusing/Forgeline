@@ -513,8 +513,9 @@ internal sealed class ClientApplication
         _startup.Begin(StartupPhase.GameplayRenderer, sessionId);
         // Saves and replays bring their own time of day in the scenario settings.
         MatchDaylight daylight = scenario.RuntimeSettings.Scenario.Daylight;
-        SceneLightingSettings lighting = MatchDaylightPresets.Lighting(daylight, _settings.CreateSceneLightingSettings());
-        SceneAtmosphereSettings atmosphere = MatchDaylightPresets.Atmosphere(daylight, _settings.SceneAtmosphere);
+        BiomeLook biome = loadedSession.TerrainProfile?.Biome ?? BiomeLook.Temperate;
+        SceneLightingSettings lighting = biome.Light(MatchDaylightPresets.Lighting(daylight, _settings.CreateSceneLightingSettings()));
+        SceneAtmosphereSettings atmosphere = biome.Air(MatchDaylightPresets.Atmosphere(daylight, _settings.SceneAtmosphere));
         using var renderHost =
             new ClientRenderHost(
                 graphicsTarget,
