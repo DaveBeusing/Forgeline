@@ -24,6 +24,14 @@ public sealed class SettlementDamageRuntimeReadinessTests
     public void All798DamageMeshesReachNativeReadinessWithOriginalBoundsMaterialsAndUploadedCorners()
     {
         string root = RepositoryRoot();
+        string? evidence = Environment.GetEnvironmentVariable("FORGELINE_SETTLEMENT_READINESS_OUTPUT");
+        if (!string.IsNullOrWhiteSpace(evidence))
+        {
+            evidence = Path.GetFullPath(evidence, root);
+            Assert.StartsWith(Path.Combine(root, "artifacts") + Path.DirectorySeparatorChar, evidence, StringComparison.OrdinalIgnoreCase);
+            Assert.False(File.Exists(evidence), "Use a fresh readiness evidence file.");
+            Directory.CreateDirectory(Path.GetDirectoryName(evidence)!);
+        }
         RuntimeAssetCatalog catalog = RuntimeAssetCatalog.Load(Path.Combine(root, "assets/runtime"));
         Derivation[] expected = ExpectedAssets();
         Assert.Equal(798, expected.Length);
@@ -116,6 +124,7 @@ public sealed class SettlementDamageRuntimeReadinessTests
             Assert.Equal(0, prepared.PayloadBytes);
             Assert.Empty(prepared.Meshes); Assert.Empty(prepared.Textures); Assert.Empty(prepared.Materials);
             Assert.Equal(0, prepared.Vertices.Count);
+            Assert.InRange(new SettlementAssetMemoryCensus(catalog).PoolBackingArrayBytes(prepared.Vertices), 0L, 1024L);
             Report("after-last-owner-release-and-idle-test-readback-resources-remain-until-stage-disposal", null);
         }
 
@@ -130,7 +139,18 @@ public sealed class SettlementDamageRuntimeReadinessTests
         {
             var diagnostics = stage.Graphics.Diagnostics;
             using var process = Process.GetCurrentProcess();
-            TestContext.Current.TestOutputHelper?.WriteLine(JsonSerializer.Serialize(new
+            long pooledVertices = 0, indexBytes = 0, unpooledVertices = 0, textureBytes = 0;
+            if (prepared is not null)
+            {
+                for (int pool = 0; pool < prepared.Vertices.Count; pool++) pooledVertices += (long)prepared.Vertices.Vertices(pool).Length * RuntimeMeshData.VertexStride;
+                foreach (var pair in prepared.Meshes)
+                {
+                    indexBytes += (long)pair.Value.Indices.Count * sizeof(uint);
+                    if (!prepared.Vertices.TryGet(pair.Key, out _)) unpooledVertices += (long)pair.Value.Vertices.Count * RuntimeMeshData.VertexStride;
+                }
+                textureBytes = prepared.Textures.Values.Sum(texture => texture.Mips.Sum(mip => mip.Pixels.LongLength));
+            }
+            string json = JsonSerializer.Serialize(new
             {
                 checkpoint,
                 scope = "Complete-catalog native asset readiness and byte validation; not a frame-time or complete memory-budget qualification.",
@@ -146,6 +166,10 @@ public sealed class SettlementDamageRuntimeReadinessTests
                 startupSerializedPayloadLimitBytes = PreparedAssetSet.MaximumPayloadBytes,
                 preparation = prepared is null ? null : new { serializedPayloadCounterBytes = prepared.PayloadBytes,
                     managedBackingStorage = new SettlementAssetMemoryCensus(catalog).Measure(prepared) },
+                logicalPinnedUpperBound = new { pooledVertexBytes = pooledVertices, allMeshIndexBytes = indexBytes,
+                    unpooledVertexBytes = unpooledVertices, requiredTextureMipBytes = textureBytes,
+                    sumBytes = pooledVertices + indexBytes + unpooledVertices + textureBytes,
+                    caveat = "Directly counted prepared arrays, not an allocator/VRAM total. Counts every mesh's indices and vertices outside shared pools; runtime aliases may reduce actual pinned usage. Skin/clip caches, alignment, staging and targets remain separate." },
                 managed = new { observedBytesWithoutForcedCollection = GC.GetTotalMemory(false),
                     allocatedBytesAllThreads = GC.GetTotalAllocatedBytes(), processWorkingSetBytes = process.WorkingSet64,
                     processPrivateBytes = process.PrivateMemorySize64, processPeakWorkingSetBytes = process.PeakWorkingSet64,
@@ -154,7 +178,9 @@ public sealed class SettlementDamageRuntimeReadinessTests
                 diagnostics.MemoryUse,
                 diagnostics.Health,
                 caveat = "Ready checkpoint precedes validation readbacks. Later checkpoints include test readbacks/copies and device/common assets; do not sum overlapping resource and allocator views. Last-owner checkpoint explicitly keeps stage readback resources alive until stage disposal. No resident/frame/reference budget acceptance is inferred from the bounded startup allowance."
-            }));
+            });
+            TestContext.Current.TestOutputHelper?.WriteLine(json);
+            if (!string.IsNullOrWhiteSpace(evidence)) File.AppendAllText(evidence, json + Environment.NewLine);
         }
     }
 

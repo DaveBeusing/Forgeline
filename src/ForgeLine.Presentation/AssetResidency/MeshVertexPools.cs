@@ -16,10 +16,18 @@ internal sealed class MeshVertexPools
 
     private readonly List<List<RuntimeMeshVertex>> _pools = [];
     // One place for each vertex. A second pool with the same vertex keeps its copy to itself.
-    private readonly Dictionary<RuntimeMeshVertex, Place> _places = new(ByContent.Instance);
+    private Dictionary<RuntimeMeshVertex, Place> _places = new(ByContent.Instance);
     private readonly Dictionary<AssetId, Mesh> _meshes = [];
     private bool _frozen;
-    internal void Freeze() => _frozen = true;
+    internal void Freeze()
+    {
+        if (_frozen) return;
+        _frozen = true;
+        // No further Add/Related lookup is possible. Keep only the published vertices and remapped indices.
+        // Drop the construction table in constant time rather than clearing hundreds of MB in one preparation step.
+        _places = new(ByContent.Instance);
+        _pools.TrimExcess();
+    }
 
     internal int Count => _pools.Count;
     internal bool TryGet(AssetId id, out Mesh mesh) => _meshes.TryGetValue(id, out mesh);
@@ -52,8 +60,10 @@ internal sealed class MeshVertexPools
     {
         _frozen = false;
         _pools.Clear();
-        _places.Clear();
+        _pools.TrimExcess();
+        _places = new(ByContent.Instance);
         _meshes.Clear();
+        _meshes.TrimExcess();
     }
 
     // Every fourth vertex is enough to tell.

@@ -9,6 +9,33 @@ namespace ForgeLine.Presentation.Tests.AssetResidency;
 public sealed class MeshVertexPoolsTests
 {
     [Fact]
+    public void FrozenAndRetiredPoolsDropConstructionStorageAndCanStartAgain()
+    {
+        using var fixture = new ResidencyFixture();
+        var catalog = fixture.Catalog();
+        RuntimeMeshData source = Mesh([.. Enumerable.Range(0, 1000)]);
+        AssetId id = AssetId.Parse("mesh.test.frozen");
+        var pools = new MeshVertexPools();
+        for (int generation = 0; generation < 2; generation++)
+        {
+            pools.Add(id, source); pools.Freeze();
+            Assert.Throws<InvalidOperationException>(() => pools.Add(AssetId.Parse("mesh.test.late"), source));
+            Assert.True(pools.TryGet(id, out var mesh));
+            for (int corner = 0; corner < mesh.Indices.Length; corner++)
+                Assert.Equal(source.Vertices[(int)source.Indices[corner]], pools.Vertices(mesh.Pool)[(int)mesh.Indices[corner]]);
+            long published = (long)source.Vertices.Count * RuntimeMeshData.VertexStride + (long)source.Indices.Count * sizeof(uint);
+            // Published lists retain their ordinary growth capacity; the construction dictionary must be gone.
+            long maximumPublishedCapacity = (long)source.Vertices.Count * RuntimeMeshData.VertexStride * 2 +
+                (long)source.Indices.Count * sizeof(uint) + 4096;
+            Assert.InRange(new SettlementAssetMemoryCensus(catalog).PoolBackingArrayBytes(pools), published, maximumPublishedCapacity);
+            pools.Clear();
+            Assert.False(pools.TryGet(id, out _));
+            Assert.Equal(0, pools.Count);
+            Assert.InRange(new SettlementAssetMemoryCensus(catalog).PoolBackingArrayBytes(pools), 0L, 1024L);
+        }
+    }
+
+    [Fact]
     public void StreamedPooledMeshesDropOnlyTheirIndicesAndCanReturnWithEveryCorner()
     {
         using var fixture = new ResidencyFixture();

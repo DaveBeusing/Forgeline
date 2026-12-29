@@ -14,6 +14,13 @@ internal sealed class SettlementAssetMemoryCensus
 
     internal SettlementAssetMemoryCensus(RuntimeAssetCatalog catalog) => Visit(catalog);
 
+    internal long PoolBackingArrayBytes(MeshVertexPools pools)
+    {
+        long before = _arrayBytes;
+        Visit(pools);
+        return _arrayBytes - before;
+    }
+
     internal object Measure(PreparedAssetSet prepared)
     {
         object meshes = Bucket(prepared.Meshes), pools = Bucket(prepared.Vertices), textures = Bucket(prepared.Textures);
