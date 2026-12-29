@@ -64,6 +64,7 @@ public sealed class AtmosphereIntegrationTests
         byte[] Capture(AtmosphereQuality quality)
         {
             graphics.ConfigureAtmosphere(GraphicsAtmosphereSettings.Default with { Quality = quality });
+            terrainRenderer.Prepare(camera, graphics.Diagnostics.Surface.Width, graphics.Diagnostics.Surface.Height);
             byte[] result = graphics.CaptureFrame(GraphicsColor.ForgeLineClear, context =>
             {
                 if (quality != AtmosphereQuality.Disabled)

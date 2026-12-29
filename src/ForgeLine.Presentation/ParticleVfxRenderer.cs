@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Diagnostics;
 using ForgeLine.Assets;
 using ForgeLine.Graphics;
 using ForgeLine.Presentation.EffectSubmission;
@@ -24,9 +25,10 @@ public sealed class ParticleVfxRenderer : IDisposable
     private readonly GpuParticleRenderer? _renderer;
     private readonly ParticleEffectSubmission _submission;
     private readonly GroundMarkSubmission _groundMarks;
-    private readonly GraphicsParticle[] _stream = [];
+    private readonly ParticleClouds? _clouds;
     private readonly bool _linearOutput;
     private bool _disposed;
+    private readonly SettlementBuildingTransitions _settlementEffects = new();
 
     public ParticleVfxRenderer(IGraphicsDevice graphics, RuntimeAssetCatalog? catalog, ParticleSettings? settings = null,
         SceneLightingSettings? lighting = null, TerrainWorld? terrain = null, TerrainPresentationProfile? terrainMaterials = null,
@@ -39,7 +41,7 @@ public sealed class ParticleVfxRenderer : IDisposable
         var available = new bool[ParticleEffectDefinitions.All.Length];
         if (_settings.Capacity == 0 || !graphics.SupportsParticleRendering || catalog is null)
         {
-            if (graphics.SupportsParticleRendering) graphics.ConfigureParticleDepth(false);
+            if (graphics.SupportsParticleRendering && !graphics.SceneReflections) graphics.ConfigureParticleDepth(false);
             _submission = new(_settings, available);
             _groundMarks = new(0, 0, null);
             return;
@@ -69,11 +71,13 @@ public sealed class ParticleVfxRenderer : IDisposable
         _submission = new(_settings, available, ground, _lighting.DirectionToLight, MatchDaylightPresets.CloudLight(_lighting));
         _groundMarks = new(_settings.GroundMarkCapacity, _settings.MaximumScreenCoverage, ground);
         if (!available.Contains(true)) return;
-        _stream = new GraphicsParticle[_settings.GroundMarkCapacity + _settings.Capacity];
-        _renderer = new(graphics, _stream.Length, sheet);
+        _clouds = new(graphics, _settings.Capacity, ground?.Heights);
+        try { _renderer = new(graphics, _settings.GroundMarkCapacity, sheet); }
+        catch { _clouds.Dispose(); throw; }
     }
 
     internal ReadOnlySpan<GraphicsParticle> Particles => _submission.Particles;
+    internal ParticleClouds? Clouds => _clouds;
     public ParticleVfxDiagnostics Diagnostics { get; private set; }
     public int MaximumMeshFallbackEffects => _settings.MaximumFallbackEffects;
     /// <summary>Changes with every <see cref="Prepare"/>, so that a choice made from <see cref="Replaces"/> can be recognized as outdated.</summary>
@@ -83,35 +87,50 @@ public sealed class ParticleVfxRenderer : IDisposable
     public void Prepare(RenderWorld world, RtsCamera camera, int width, int height, double deltaSeconds, bool paused = false)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
+        long started = Stopwatch.GetTimestamp();
         Revision++;
-        _submission.Prepare(world, camera, width, height, deltaSeconds, paused);
+        PresentationSnapshot? effectSnapshot = world.CurrentSnapshot;
+        if (world.CurrentSnapshot is { } snapshot)
+        {
+            _settlementEffects.Prepare(snapshot, camera.Position, _settings.Capacity > 0);
+            RenderInstance[] effects = _settlementEffects.CaptureParticleEffects(snapshot, _settings.Quality == ParticleQuality.Low);
+            if (effects.Length > 0)
+            {
+                // This small header owns no copied scenery, intelligence or live simulation reference.
+                effectSnapshot = new(snapshot.Tick, snapshot.TickDuration, snapshot.SimulationEntityCount,
+                    RenderInstanceList.WithOverlay(snapshot.Instances, effects), sessionId: snapshot.SessionId);
+            }
+        }
+        else _settlementEffects.Clear();
+        _submission.Prepare(effectSnapshot, camera, width, height, deltaSeconds, paused);
         _groundMarks.Prepare(world.CurrentSnapshot?.GroundMarks, camera, width, height);
-        Diagnostics = _submission.Diagnostics with { BufferBytes = _renderer?.BufferBytes ?? 0, GroundMarks = _groundMarks.Marks.Length };
+        Diagnostics = _submission.Diagnostics with { BufferBytes = (_renderer?.BufferBytes ?? 0) + (_clouds?.BufferBytes ?? 0), GroundMarks = _groundMarks.Marks.Length,
+            PreparationCpuMilliseconds = Stopwatch.GetElapsedTime(started).TotalMilliseconds };
     }
 
     /// <param name="passOpen">Water has already opened the submission for readers of the scene depth. Its owner also ends it.</param>
     public void Render(IGraphicsCommandContext context, RtsCamera camera, bool passOpen = false)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        int marks = _groundMarks.Marks.Length, count = marks + Particles.Length;
-        if (_renderer is null || count == 0) return;
-        // Marks lie on the ground, so they blend before every cloud above them.
-        _groundMarks.Marks.CopyTo(_stream);
-        Particles.CopyTo(_stream.AsSpan(marks));
+        if (_renderer is null || _groundMarks.Marks.Length + _submission.ParticleCount == 0) return;
+        GraphicsParticleCloud cloud = _clouds!.Create(context, _submission);
         CameraMatrices matrices = camera.GetMatrices(context.Width, context.Height);
         Matrix4x4.Invert(matrices.View, out var inverse);
-        _renderer.Render(context, _stream.AsSpan(0, count), matrices.ViewProjection, new(inverse.M11, inverse.M12, inverse.M13),
+        // Marks lie on the ground, so they blend before every cloud above them.
+        _renderer.Render(context, _groundMarks.Marks, matrices.ViewProjection, new(inverse.M11, inverse.M12, inverse.M13),
             new(inverse.M21, inverse.M22, inverse.M23), -matrices.Projection.M33, matrices.Projection.M43,
             _lighting.Exposure, _lighting.ToneMapping == SceneToneMappingMode.AcesFitted, _linearOutput,
-            camera.Position, Vector3.Normalize(_lighting.DirectionToLight), passOpen);
-        Diagnostics = Diagnostics with { DrawCalls = 1 };
+            camera.Position, Vector3.Normalize(_lighting.DirectionToLight), passOpen, cloud);
+        Diagnostics = Diagnostics with { DrawCalls = (_groundMarks.Marks.IsEmpty ? 0 : 1) + (cloud.Count > 0 ? 1 : 0) };
     }
 
     public void Dispose()
     {
         if (_disposed) return;
         _renderer?.Dispose();
+        _clouds?.Dispose();
         _submission.Clear();
+        _settlementEffects.Clear();
         _disposed = true;
     }
 }

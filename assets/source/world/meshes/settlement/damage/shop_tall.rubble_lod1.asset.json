@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.damage.shop_tall.rubble_lod1",
+  "type": "mesh",
+  "source": "shop_tall.rubble_lod1.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

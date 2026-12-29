@@ -1,8 +1,9 @@
 {
   "id": "mesh.world.forest.beech_c_lod3",
   "type": "mesh",
-  "source": "beech_c_lod3.glb",
+  "source": "forest.views.json",
+  "viewsOf": "mesh.world.forest.beech_c_lod1",
   "materialReferences": [
-    "material.world.forest.summer"
+    "material.world.forest.views_summer"
   ]
 }

@@ -1,0 +1,20 @@
+{
+  "id": "mesh.world.settlement.damage.barn_dark.rubble",
+  "type": "mesh",
+  "source": "barn_dark.rubble.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.damage.barn_dark.rubble_lod1",
+      "maxDistance": 260
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.settlement.damage.barn_dark.rubble_lod2",
+      "maxDistance": 780
+    }
+  ]
+}

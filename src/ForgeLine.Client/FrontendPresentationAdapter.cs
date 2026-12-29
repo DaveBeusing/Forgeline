@@ -99,7 +99,7 @@ internal static class FrontendPresentationAdapter
         if (model.FocusedRow == 1 && !busy) seed = model.SeedSelectAll ? "[" + seed + "]" : seed + "|";
         Add(Text("Seed"), seed, !busy);
         Add(Text("Size"), $"{draft.SizeInChunks * 256} X {draft.SizeInChunks * 256} M", !busy,
-            !busy && draft.SizeInChunks > 8, !busy && draft.SizeInChunks < 16, kind: FrontendValueKind.Choice);
+            !busy && draft.CanShrink, !busy && draft.CanGrow, warning: draft.SizeAdvice is not null, kind: FrontendValueKind.Choice);
         Add(Text("Profile"), Text(draft.Profile.ToString()), !busy, !busy, !busy, kind: FrontendValueKind.Choice);
         Add(Text("Daylight"), Text(model.Configuration.Daylight.ToString()), !busy, !busy, !busy, kind: FrontendValueKind.Choice);
         Add(Text("Players"), draft.Players.ToString(System.Globalization.CultureInfo.InvariantCulture));
@@ -113,7 +113,7 @@ internal static class FrontendPresentationAdapter
         bool valid = draft.TryCreateRecipe(out _);
         string footer = !string.IsNullOrEmpty(draft.Feedback) ? draft.Feedback : busy ? Text(draft.State.ToString()) :
             draft.Ready ? $"V{draft.Identity!.Value.GeneratorVersion} / SHA-256 {draft.Identity.Value.GameplaySha256[..16]} / " + Text("GeneratedFooter") :
-            Text(model.FocusedRow == 1 ? "SeedFooter" : "GeneratedFooter");
+            model.FocusedRow == 2 && draft.SizeAdvice is { } advice ? advice : Text(model.FocusedRow == 1 ? "SeedFooter" : "GeneratedFooter");
         return FrontendSurfaceView.Detail("NEW GAME", lines.Skip(model.VisibleStart).Take(model.VisibleCapacity).ToArray(), footer,
             busy || !valid ? string.Empty : Text(draft.Ready ? "Start" : "Validate"), Text(busy ? "Cancel" : "Back")) with
         {

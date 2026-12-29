@@ -10,6 +10,8 @@ public interface IGraphicsPipelineFactory
     GraphicsAmbientOcclusionSettings AmbientOcclusion => default;
     /// <summary>True if renderers have to write the motion of their objects.</summary>
     bool TemporalAntialiasing => false;
+    /// <summary>True if water and wet ground can mirror the picture around them.</summary>
+    bool SceneReflections => false;
 
     IGraphicsPipeline CreateGraphicsPipeline(GraphicsPipelineDescription description);
 

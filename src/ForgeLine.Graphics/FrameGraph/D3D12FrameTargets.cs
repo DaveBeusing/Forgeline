@@ -28,7 +28,7 @@ internal sealed partial class D3D12GraphicsDevice
 
     private GameFrameKey CurrentFrameKey(int width, int height) => new(width, height, _configuration.BufferCount, _sceneOutput.Enabled,
         _sceneOutput.Enabled ? _sceneOutput.ResolutionScale : 1, _atmosphere.Enabled, _particleDepth, _directionalShadows.Resolution,
-        _postFrameCoverageMode is not null || !_configuration.ShareTargetMemory, Math.Max(1, _directionalShadows.CascadeCount), _ambientOcclusion.Enabled, TemporalAntialiasing);
+        _postFrameCoverageMode is not null || !_configuration.ShareTargetMemory, Math.Max(1, _directionalShadows.CascadeCount), _ambientOcclusion.Enabled, TemporalAntialiasing, SceneReflections);
 
     /// <summary>Creates all targets that live on the card between passes. The swap chain brings the picture itself.</summary>
     private void CreateFrameTargets(int width, int height)
@@ -74,6 +74,7 @@ internal sealed partial class D3D12GraphicsDevice
         _occlusionSearchTarget = NativeTarget(GameFrameTarget.OcclusionSearch);
         _occlusionTarget = NativeTarget(GameFrameTarget.Occlusion);
         _motionTarget = NativeTarget(GameFrameTarget.Motion);
+        _reflectionTarget = NativeTarget(GameFrameTarget.Reflection);
         Console.WriteLine($"[graphics:targets] size={width}x{height} bytes={_frameMemory.TotalBytes} " +
             $"withoutSharing={_frameMemory.SeparateBytes} passes={graph.Order.Count} enhancedBarriers={_barriers.Enhanced}");
 
@@ -106,7 +107,7 @@ internal sealed partial class D3D12GraphicsDevice
         foreach (ref FrameTargetSlot slot in _frameSlots.AsSpan())
             if (slot.Resource is { } resource && Array.IndexOf(_renderTargets, resource) < 0) resource.Dispose();
         _frameSlots = [];
-        _depthTarget = _sceneTarget = _overlayDepthTarget = _shadowTarget = _occlusionSearchTarget = _occlusionTarget = _motionTarget = null;
+        _depthTarget = _sceneTarget = _overlayDepthTarget = _shadowTarget = _occlusionSearchTarget = _occlusionTarget = _motionTarget = _reflectionTarget = null;
         _frameHeap?.Dispose();
         _frameHeap = null;
         _frameMemory = null;

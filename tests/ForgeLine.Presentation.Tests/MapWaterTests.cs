@@ -262,12 +262,16 @@ public sealed class MapWaterTests
         }
     }
 
-    [Fact]
-    public void FiresLightTheWaterAroundThem()
+    [Theory]
+    [InlineData(160, 90, false)]
+    [InlineData(160, 90, true)]
+    [InlineData(320, 180, false)]
+    [InlineData(320, 180, true)]
+    public void FiresLightTheWaterAroundThem(int requestedWidth, int requestedHeight, bool diagnosticCapture)
     {
         Map map = Load(SplitBasinBattlefield.CompositionKey);
         using var platform = new WindowsPlatform();
-        using var window = platform.CreateWindow(new("FORGELINE Water at Night", 160, 90));
+        using var window = platform.CreateWindow(new("FORGELINE Water at Night", requestedWidth, requestedHeight));
         using var graphics = GraphicsDeviceFactory.CreateForWindow(window, new() { ForceSoftwareAdapter = true, EnableVSync = false, EnableDebugLayer = false });
         graphics.ConfigureDirectionalShadows(new(DirectionalShadowQuality.Low));
         graphics.ConfigureLocalLights(new(1));
@@ -277,24 +281,33 @@ public sealed class MapWaterTests
         Vector3 target = new(1_024, map.Water.Level(1_300), 1_300);
         var camera = ChunkDecorationFixture.Camera(target, 60);
         var lights = new GraphicsLocalLightFrame();
+        // Win32 can enlarge a narrow titled window. Both the light clusters and pixel addresses must use the actual surface.
+        int width = graphics.Diagnostics.Surface.Width, height = graphics.Diagnostics.Surface.Height;
         byte[] dark = Capture(false), lit = Capture(true);
-        int center = (45 * 160 + 80) * 4, corner = (2 * 160 + 2) * 4;
-        Assert.True(lit[center] > dark[center] + 10);
+        Assert.Equal(width * height * 4, dark.Length);
+        Assert.Equal(dark.Length, lit.Length);
+        int center = (height / 2 * width + width / 2) * 4, corner = (2 * width + 2) * 4;
+        TestContext.Current.TestOutputHelper!.WriteLine($"Requested {requestedWidth}x{requestedHeight}, surface {width}x{height}, diagnostic={diagnosticCapture}; " +
+            $"dark RGB={dark[center]},{dark[center + 1]},{dark[center + 2]}; lit RGB={lit[center]},{lit[center + 1]},{lit[center + 2]}.");
+        Assert.True(lit[center] > dark[center] + 10, $"Water center red: dark={dark[center]}, lit={lit[center]}.");
         Assert.Equal(dark[corner..(corner + 4)], lit[corner..(corner + 4)]);
         Assert.Equal(dark, Capture(false));
 
         byte[] Capture(bool fire)
         {
-            lights.Begin(camera.GetMatrices(160, 90).ViewProjection);
+            lights.Begin(camera.GetMatrices(width, height).ViewProjection);
             if (fire) lights.Add(new(target + Vector3.UnitY * 3, 14, new(9, 4, 1)));
-            return graphics.CaptureFrame(GraphicsColor.ForgeLineClear, context =>
+            void Record(IGraphicsCommandContext context)
             {
                 context.BeginDirectionalShadowPass(new GraphicsDirectionalShadowFrame(Matrix4x4.Identity, Vector3.Zero, 1, 1));
                 context.EndDirectionalShadowPass();
                 context.SetLocalLights(lights);
                 context.BeginPass(GraphicsFramePass.World);
                 if (water.Render(context, camera, world, 3)) context.EndParticlePass();
-            });
+            }
+            // Evidence recording uses the CPU cluster builder; ordinary capture exercises GPU compute.
+            return diagnosticCapture ? graphics.CaptureFrameDiagnostics(GraphicsColor.ForgeLineClear, Record,
+                GraphicsCaptureStages.FinalColor).FinalRgba : graphics.CaptureFrame(GraphicsColor.ForgeLineClear, Record);
         }
     }
 }

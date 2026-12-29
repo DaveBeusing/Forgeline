@@ -110,16 +110,20 @@ public sealed class MaterialNumericsTests
         using var textured=InstanceMaterialPipeline.CreateTexturedPipeline(graphics,world);
         using var terrain=TerrainMaterialPipeline.CreateTerrainPipeline(graphics,TerrainSurfaceDetailSettings.Default,world);
         using var terrainPlain=TerrainMaterialPipeline.CreateTerrainPipeline(graphics,TerrainSurfaceDetailSettings.Disabled,world);
-        using var caster=DirectionalShadowCasterPipeline.Create(graphics,true);
+        using var caster=DirectionalShadowCasterPipeline.Create(graphics);
+        using var terrainCaster=TerrainMaterialPipeline.CreateShadowPipeline(graphics);
         Assert.Equal(35,plain.Description.VertexRootConstantCount);
         Assert.Equal(35,textured.Description.VertexRootConstantCount);
-        Assert.Equal(34,terrain.Description.VertexRootConstantCount);
+        Assert.Equal(44,terrain.Description.VertexRootConstantCount);
+        Assert.True(terrain.Description.VertexTextures && terrainCaster.Description.VertexTextures);
+        Assert.Equal(24,terrainCaster.Description.VertexRootConstantCount);
         Assert.True(textured.Description.MaterialTable && terrain.Description.MaterialTable);
         Assert.Equal(0,textured.Description.PixelTextureCount+terrain.Description.PixelTextureCount);
         Assert.Equal(shadows,textured.Description.DirectionalShadowReceiver);
         Assert.Equal(shadows,terrain.Description.VertexConstantsInBuffer);
         Assert.Equal(linear ? GraphicsFrameTargetFormat.Rgba16Float:GraphicsFrameTargetFormat.Rgba8Unorm,textured.Description.TargetFormat);
         Assert.Equal(GraphicsFrameTargetFormat.Depth32Float,caster.Description.TargetFormat);
+        Assert.Equal(GraphicsFrameTargetFormat.Depth32Float,terrainCaster.Description.TargetFormat);
         Assert.Equal(16,caster.Description.VertexRootConstantCount);
     }
 
