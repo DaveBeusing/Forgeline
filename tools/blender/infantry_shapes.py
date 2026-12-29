@@ -504,14 +504,14 @@ def missile_launcher(detail):
     """Launch tube of a guided missile with thick ends and a large sight. Its grips are where the light launcher has them."""
     w = WEAPON; mesh = Mesh(); rings = [(-.62, .086), (-.54, .086), (-.53, .064), (.55, .064), (.56, .086), (.66, .086)]
     if detail == 2: rings = [(-.62, .072), (.66, .072)]
-    mesh.join(loft([((0, 0, z), X * r, Y * r) for z, r in rings], (16, 8, 5)[detail], 'paint', w, caps=(True, True), crease=40))
+    mesh.join(loft([((0, 0, z), X * r, Y * r) for z, r in rings], (12, 8, 5)[detail], 'paint', w, caps=(True, True), crease=40))
     if detail == 2: return mesh.join(block((.10, .02, .16), (.10, .15, .22), 'polymer', w), block((0, -.10, .12), (.04, .10, .26), 'polymer', w))
     bevel = .008 if not detail else 0
     mesh.join(block((0, -.105, .02), (.034, .10, .045), 'polymer', w, bevel, turn(X, .25)), block((0, -.105, .22), (.034, .10, .045), 'polymer', w, bevel), block((.105, .02, .17), (.10, .15, .22), 'polymer', w, bevel))
     if not detail:
-        mesh.join(tube((.105, .045, .28), (.105, .045, .33), .038, 12, 'metal', w), block((.105, .045, .331), (.044, .044, .003), 'lens', w), tube((.105, -.025, .28), (.105, -.025, .30), .02, 10, 'metal', w),
+        mesh.join(tube((.105, .045, .28), (.105, .045, .33), .038, 9, 'metal', w), block((.105, .045, .331), (.044, .044, .003), 'lens', w), tube((.105, -.025, .28), (.105, -.025, .30), .02, 10, 'metal', w),
                   tube((.105, .045, .06), (.105, .045, .0), .024, 10, 'polymer', w), block((0, -.075, -.16), (.075, .03, .18), 'pouch', w, .01),
-                  *[loft([((0, 0, z - .014), X * .069, Y * .069), ((0, 0, z + .014), X * .069, Y * .069)], 16, 'polymer', w, caps=(True, True)) for z in (-.32, .40)])
+                  *[loft([((0, 0, z - .014), X * .069, Y * .069), ((0, 0, z + .014), X * .069, Y * .069)], 9, 'polymer', w, caps=(True, True)) for z in (-.32, .40)])
     return mesh
 
 
