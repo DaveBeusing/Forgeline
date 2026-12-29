@@ -51,6 +51,17 @@ internal sealed class BattleGround
         throw new InvalidOperationException("The battle has no free place left.");
     }
 
+    /// <summary>A free place within 25 m of another one, or null if there is none.</summary>
+    internal Vector3? Beside(Vector3 place, float clearance)
+    {
+        for (int attempt = 0; attempt < 60; attempt++)
+        {
+            (float sine, float cosine) = MathF.SinCos(Next() * MathF.Tau);
+            if (TryUse(new Vector2(place.X, place.Z) + new Vector2(sine, cosine) * (2 * clearance + Next() * 18), clearance, out Vector3 position)) return position;
+        }
+        return null;
+    }
+
     private bool TryUse(bool own, float along, float behind, float clearance, out Vector3 position) =>
         TryUse(new Vector2(Target.X, Target.Z) + Across * along - Ahead * (own ? behind : -behind), clearance, out position);
 

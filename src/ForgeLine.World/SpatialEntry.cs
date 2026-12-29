@@ -8,7 +8,10 @@ public enum SpatialMobility : byte
     Mobile = 1,
 
     /// <summary>Lies in the ground. Queries find it, but it does not stand in the way of movement.</summary>
-    Passable = 2
+    Passable = 2,
+
+    /// <summary>Belongs to a flying unit. Nothing on the ground avoids it or is blocked by it.</summary>
+    Airborne = 3
 }
 
 public readonly record struct SpatialEntryMetadata(
