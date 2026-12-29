@@ -90,14 +90,15 @@ internal sealed class MechanicalPoseHistory
         if (input.Wreck)
         {
             // What is left of the squad falls where it stood. A wreck without that memory shows all of them.
-            SquadSoldiers? standing = before?.Pose.Infantry.Soldiers ??
-                (_previous.TryGetValue(squad.Source, out Entry source) ? source.Pose.Infantry.Soldiers : null);
-            return standing is null ? null : SquadMovement.Fall(standing, pose.Infantry with { Soldiers = null });
+            SquadSoldiers? fallen = before?.Pose.Infantry.Soldiers;
+            if (fallen is null && _previous.TryGetValue(squad.Source, out Entry source) && source.Pose.Infantry.Soldiers is { } standing)
+                fallen = SquadMovement.Fall(standing, squad.Hit, source.Position - new Vector3(0, squad.MiddleHeight, 0), source.Rotation, squad.Surroundings);
+            return fallen is null ? null : SquadMovement.Lying(fallen, pose.Infantry.Phase, squad.Sunk);
         }
         Vector3 way = before is { } last ? position - last.Position : Vector3.Zero;
         return SquadMovement.Advance(before?.Pose.Infantry.Soldiers, before?.Position ?? position, before?.Rotation ?? rotation,
             new(position - new Vector3(0, squad.MiddleHeight, 0), rotation, new(way.X, way.Z), _seconds, _step, squad.Strength, entity.Index * 0x9E3779B1u ^ entity.Generation, input,
-                pose.LastShotSeconds < 0 ? -1 : pose.Seconds - pose.LastShotSeconds), squad.Surroundings!);
+                pose.LastShotSeconds < 0 ? -1 : pose.Seconds - pose.LastShotSeconds) { Hit = squad.Hit, HasSupport = squad.HasSupport, AimsAtArmor = squad.AimsAtArmor }, squad.Surroundings!);
     }
 
     internal double Seconds => _seconds;
