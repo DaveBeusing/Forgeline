@@ -100,12 +100,12 @@ The simulation knows one position, one direction and one health value per squad.
 | Stands in a trench | One line along the trench |
 | Moves while suppressed | One pair moves while the other covers it, in turns of 1.8 seconds |
 
-- **Ways:** a soldier walks to his place himself with the [steps](#movement) that fit his own speed and direction. Nobody goes further than 4 m from the middle of the squad, and nobody enters a building or a rock. `SquadSurroundings` holds the roads, obstacles, finished buildings and trenches of the map in cells, so a squad only looks at what is near.
+- **Ways:** a soldier walks to his place himself with the [steps](#movement) that fit his own speed and direction. Nobody goes further than 4 m from the middle of the squad, and nobody enters a building or a rock. `SquadSurroundings` holds the roads, rocks, houses, finished buildings and trenches of the map in cells, so a squad only looks at what is near. It knows the real walls of a house that stands at an angle, and forgets a house that has collapsed. Parked cars, fences and lamps have no collision in the simulation, so soldiers do not avoid them either.
 - **Losses:** the number of soldiers standing always follows the health of the squad: 4 above 75 %, 3 above 50 %, 2 above 25 %, otherwise 1. It is worked out from the current health in every tick, so it is right after loading too. A lost soldier falls where he stood and lies there for 14 seconds. At most 128 lie on the map at a time. The leader falls last.
 - **Reinforcement:** when a squad is healed, the missing soldiers come up from behind.
 - **Selection:** a click on any visible soldier selects the squad, and so does a selection box that touches one. Fallen soldiers cannot be selected and do not show up on the minimap.
 
-`SquadFormationTests` and `SquadLossesTests` check these rules.
+`SquadFormationTests` and `SquadLossesTests` check these rules. The reference scene `SquadFormations` shows them in a village of a real match.
 
 ### Movement
 
