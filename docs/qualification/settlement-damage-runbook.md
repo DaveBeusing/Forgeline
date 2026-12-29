@@ -117,7 +117,7 @@ Expect 52 images: 13 forms ×120/420m ×requested Low/Medium, each showing all f
 
 ## 5. Genuine ten-collapse event and frame qualification
 
-`SettlementDamagePerformanceQualificationTests` is a separately coordinated opt-in fixture under preparation; compile it before enabling its output variable. Its protocol must remain an actual command-driven finite event, with no replaced health mutation or reset witness times:
+`SettlementDamagePerformanceQualificationTests` is a separately coordinated opt-in fixture; compile it before enabling its output variable. It writes `qualification.json` inside a fresh output directory. Its first workload uses ten small one-section wood houses and does not establish a forty-section large-block budget. Its protocol must remain an actual command-driven finite event, with no replaced health mutation or reset witness times:
 
 1. Use seed2026, ten deterministic settlement targets, production artillery/scout units and the normal copied presentation extractor. Keep original IDs, command parameters and participant/stock settings fixed across repetitions.
 2. Warm 64 intact frames with the simulation tick frozen. Only then submit ten real `FireMissionCoordinate` commands and begin the 20Hz wallclock-driven simulation/render loop. No collapse lifetime is consumed by warmup.
@@ -129,7 +129,7 @@ Expect 52 images: 13 forms ×120/420m ×requested Low/Medium, each showing all f
 The intended invocation, once the fixture is compiled and Root grants the isolated measurement slot, is:
 
 ```powershell
-$env:FORGELINE_SETTLEMENT_TRANSITION_QUALIFICATION_OUTPUT = "$run/ten-collapse.json"
+$env:FORGELINE_SETTLEMENT_TRANSITION_QUALIFICATION_OUTPUT = "$run/ten-collapse"
 try {
     dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj -c Release --no-build -- `
         --filter-class '*SettlementDamagePerformanceQualificationTests' --parallel none
