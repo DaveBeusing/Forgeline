@@ -542,7 +542,7 @@ internal sealed partial class ClientRenderHost : IDisposable
             using var frameWorkers = new WorkerTeam(SimpleInstanceRenderer.HelpersFor(Environment.ProcessorCount), "ForgeLine Frame");
             using var instanceRenderer = new SimpleInstanceRenderer(graphics, _runtimeAssets, lighting,
                 lodDiameterScale: qualityProfile.LodDiameterScale, textureDetail: qualityProfile.Textures, vegetationMotion: qualityProfile.VegetationMotion,
-                environment: qualityProfile.Environment, vegetation: qualityProfile.Vegetation, unitHighlights: true, workers: frameWorkers);
+                environment: qualityProfile.Environment, vegetation: qualityProfile.Vegetation, unitHighlights: true, workers: frameWorkers) { Camouflage = terrainRenderer.PresentationProfile.Biome.Camouflage };
             if (_referenceFixture is not null) instanceRenderer.EnableContentEvidence();
             else instanceRenderer.DecorationSettings = ChunkDecorationRenderSettings.WholeMap;
             instanceRenderer.DecorationSettings = instanceRenderer.DecorationSettings with { GroundCover = qualityProfile.GroundCover };
@@ -552,7 +552,7 @@ internal sealed partial class ClientRenderHost : IDisposable
             using var particleRenderer = new ParticleVfxRenderer(graphics, _runtimeAssets, qualityProfile.Particles, lighting,
                 terrain, terrainRenderer.PresentationProfile, qualityProfile.Textures);
             using var waterRenderer = new WaterRenderer(graphics, _terrainProfile?.Water, lighting, qualityProfile.TerrainDetail, qualityProfile.VegetationMotion,
-                _terrainProfile?.Surroundings);
+                _terrainProfile?.Surroundings) { Color = _terrainProfile?.Biome.Water };
             var localLights = new LocalLightRenderer(graphics, lighting);
             long lastParticleFrame = Stopwatch.GetTimestamp();
             var dockFeedback = new UiInteractionFeedback();
