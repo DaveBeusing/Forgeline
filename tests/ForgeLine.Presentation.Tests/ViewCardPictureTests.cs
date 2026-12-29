@@ -17,10 +17,10 @@ public sealed class ViewCardPictureTests
     private const int Width = 480, Height = RtsVisualReference.Height, Crop = 160;
 
     [Theory]
-    [InlineData("mesh.world.forest.oak_a", 12, 58, .72, 14)]
-    [InlineData("mesh.world.forest.spruce_b", 14, 58, .68, 22)]
-    [InlineData("mesh.world.settlement.house_village", 12.15, 0, .72, 26)]
-    [InlineData("mesh.world.settlement.apartment_mid", 18.5, 0, .78, 32)]
+    [InlineData("mesh.world.forest.oak_a", 12, 58, .75, 14)]
+    [InlineData("mesh.world.forest.spruce_b", 14, 58, .74, 22)]
+    [InlineData("mesh.world.settlement.house_village", 12.15, 0, .82, 26)]
+    [InlineData("mesh.world.settlement.apartment_mid", 18.5, 0, .84, 42)]
     public void ACardShowsTheSameAsTheMeshFromEveryDirection(string asset, float height, float limit, float overlap, float difference)
     {
         using var platform = new WindowsPlatform();

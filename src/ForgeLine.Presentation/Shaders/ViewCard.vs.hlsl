@@ -41,7 +41,7 @@ struct VertexOutput
     nointerpolation float3 NormalX : TEXCOORD8;     // these turn the normals of the pictures into the world
     nointerpolation float3 NormalY : TEXCOORD9;
     nointerpolation float3 NormalZ : TEXCOORD10;
-    nointerpolation uint Material : TEXCOORD11;
+    nointerpolation uint Material : TEXCOORD11;     // and in the upper half what shifts the pattern of this object
     nointerpolation float4 SceneLight : TEXCOORD12;
     nointerpolation float4 SceneDirectionalAmbient : TEXCOORD13;
     nointerpolation float4 SceneAmbientExposure : TEXCOORD14;
@@ -70,7 +70,8 @@ VertexOutput VSMain(VertexInput input)
     output.NormalX = cross(basis[1], basis[2]) * side;
     output.NormalY = cross(basis[2], basis[0]) * side;
     output.NormalZ = cross(basis[0], basis[1]) * side;
-    output.Material = input.Material.x;
+    // Objects behind each other leave out different pixels, so a distant wood is closed.
+    output.Material = input.Material.x | uint(frac(dot(input.WorldRow3.xz, float2(.7548777, .5698403))) * 16) << 16;
     output.SceneLight = SceneLightDirectionIntensity;
     output.SceneDirectionalAmbient = SceneDirectionalColorAmbientIntensity;
     output.SceneAmbientExposure = SceneAmbientColorExposure;

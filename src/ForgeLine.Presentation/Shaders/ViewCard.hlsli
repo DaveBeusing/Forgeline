@@ -75,5 +75,5 @@ float2 PlaceInPicture(PictureRay ray, float distance)
     return clamp(float2(place.x, -place.y) * .5 + .5, .004, .996);
 }
 
-// Edges are one pixel wide. Where a picture is smaller than its texture, the share of the pixels follows the alpha.
-float CardCoverage(float alpha, float texelsPerPixel) { return saturate((alpha - .5) / clamp(texelsPerPixel, .05, 1) + .5); }
+// Edges are half a pixel wide. Where a picture is smaller than its texture, the pixels around an outline follow the alpha.
+float CardCoverage(float alpha, float texelsPerPixel) { return saturate((alpha - .5) / clamp(texelsPerPixel * .5, .05, .5) + .5); }

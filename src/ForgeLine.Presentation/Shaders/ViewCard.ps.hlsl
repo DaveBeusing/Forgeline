@@ -38,7 +38,7 @@ PixelOutput PSMain(PixelInput input)
 {
     float2 across = ddx(input.Local), down = ddy(input.Local);
     float opacity = FadeLevel(input.Color.a, input.Position.xy);
-    Material material = Materials[input.Material];
+    Material material = Materials[input.Material & 0xFFFF];
     float2 pixel = floor(input.Position.xy * .5); // the same for four neighbours, which find the size of a texel together
     float2 pick = PickView(input.View.xy, input.View.zw, float2(Noise(pixel), Noise(pixel + float2(47.3, 17.9))));
     across *= input.Sheet.zw; down *= input.Sheet.zw;
@@ -56,7 +56,8 @@ PixelOutput PSMain(PixelInput input)
     float4 base = VARYING_TEXTURE(material.BaseColor).SampleGrad(WorldMaterialSampler, uv, across, down);
     float2 size;
     VARYING_TEXTURE(material.BaseColor).GetDimensions(size.x, size.y);
-    uint2 place = uint2(input.Position.xy) & 3;
+    uint shift = input.Material >> 16;
+    uint2 place = uint2(input.Position.xy) + uint2(shift, shift >> 2) & 3;
     clip(CardCoverage(base.a, max(length(across * size), length(down * size))) * opacity - CoverageThresholds[place.y * 4 + place.x]);
 
     float3 direction = VARYING_TEXTURE(material.Normal).SampleGrad(WorldMaterialSampler, uv, across, down).xyz * 2 - 1;
