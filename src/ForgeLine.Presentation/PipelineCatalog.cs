@@ -20,20 +20,25 @@ public static class PipelineCatalog
         if (recorder.SceneReflections && terrainDetail.Enabled) TerrainMaterialPipeline.CreateReflectionPipeline(recorder, terrainDetail);
         InstanceMaterialPipeline.CreatePipeline(recorder, appearance);
         InstanceMaterialPipeline.CreateTexturedPipeline(recorder, appearance);
+        InstanceMaterialPipeline.CreateTexturedPipeline(recorder, appearance, posed: true);
         FoliageMaterialPipeline.Create(recorder, appearance);
         ViewCardPipeline.Create(recorder, appearance, foliage: false);
         ViewCardPipeline.Create(recorder, appearance, foliage: true);
         DecalMaterialPipeline.Create(recorder, appearance);
         GroundCoverPipeline.Create(recorder, appearance);
-        UnitHighlightPipeline.Create(recorder, hiddenOnly: true);
-        UnitHighlightPipeline.Create(recorder, hiddenOnly: false);
-        if (recorder.TemporalAntialiasing) InstanceMotionPipeline.Create(recorder);
+        foreach (bool posed in (ReadOnlySpan<bool>)[false, true])
+        {
+            UnitHighlightPipeline.Create(recorder, hiddenOnly: true, posed);
+            UnitHighlightPipeline.Create(recorder, hiddenOnly: false, posed);
+            if (recorder.TemporalAntialiasing) InstanceMotionPipeline.Create(recorder, posed);
+        }
         if (recorder.DirectionalShadows.Enabled)
         {
             TerrainMaterialPipeline.CreateShadowPipeline(recorder);
             DirectionalShadowCasterPipeline.Create(recorder);
             DirectionalShadowCasterPipeline.Create(recorder, foliage: true);
             DirectionalShadowCasterPipeline.Create(recorder, views: true);
+            DirectionalShadowCasterPipeline.Create(recorder, posed: true);
         }
         GpuParticleRenderer.CreatePipeline(recorder);
         GpuParticleRenderer.CreatePipeline(recorder, hasSheet: true);

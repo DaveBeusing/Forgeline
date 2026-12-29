@@ -10,8 +10,7 @@ using ForgeLine.Presentation.RenderSubmission;
 namespace ForgeLine.Presentation;
 
 // Sorts the selected parts of one view into draw calls. Nothing is searched for here: every part already
-// knows its mesh and material. Posed soldiers are the exception, because their vertices live in the memory
-// of the current frame, which is only known while it is recorded.
+// knows its mesh and material. Posed soldiers are named one by one, because each of them brings its joints.
 public sealed partial class SimpleInstanceRenderer
 {
     private readonly Dictionary<InstanceBatchKey, InstanceBatch> _batchLookup = [];
@@ -19,8 +18,6 @@ public sealed partial class SimpleInstanceRenderer
     private int _activeBatchCount;
     private InstanceRenderData[] _instanceStaging = [];
     private bool _stagingPooled;
-    // One for every detail level, so that squads in the distance do not take the room of those in front.
-    private readonly SkinFrameCache?[] _skinFrames = new SkinFrameCache?[3];
     // The memory that the workers fill for the current view: the upload buffer itself, or staging memory.
     private Memory<byte> _gatherMemory;
     private InstanceRenderData[]? _gatherStaging;
@@ -29,13 +26,11 @@ public sealed partial class SimpleInstanceRenderer
     private int _gatherView;
     private bool _gatherForeground;
 
-    private void BuildBatches(int view, int frameIndex, int cascade, bool highlighting, int width, int height)
+    private void BuildBatches(int view, bool highlighting, int width, int height)
     {
         long started = Stopwatch.GetTimestamp();
         ResetBatches();
-        bool main = _views[view].IsMain;
-        if (main) RetainLods();
-        foreach (SkinFrameCache? poses in _skinFrames) poses?.Begin(frameIndex, !main, cascade > 0);
+        if (_views[view].IsMain) RetainLods();
         Span<PartGroup> groups = CollectionsMarshal.AsSpan(_partGroups);
         foreach (ref PartGroup group in groups) group.Batch = group.ForegroundBatch = null;
         // Whole groups of a block go into a batch without looking at their parts.
@@ -51,14 +46,14 @@ public sealed partial class SimpleInstanceRenderer
                 if (foreground.Count > 0) BatchOf(ref group, highlighting, Order(i, foreground.First)).Planned += foreground.Count;
             }
         }
-        for (int i = 0; i < _activeBlocks; i++) AddSpecialParts(i, view, groups, frameIndex, cascade, main, highlighting, width, height);
+        for (int i = 0; i < _activeBlocks; i++) AddSpecialParts(i, view, groups, highlighting, width, height);
         SortBatches();
         double milliseconds = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
         _selectionMilliseconds += milliseconds;
         if (_decorationPass) DecorationCullingMilliseconds += milliseconds;
     }
 
-    private void AddSpecialParts(int blockIndex, int view, Span<PartGroup> groups, int frameIndex, int cascade, bool main, bool highlighting, int width, int height)
+    private void AddSpecialParts(int blockIndex, int view, Span<PartGroup> groups, bool highlighting, int width, int height)
     {
         SelectionBlock block = _blocks[blockIndex];
         if (block.Special.Count == 0) return;
@@ -71,22 +66,21 @@ public sealed partial class SimpleInstanceRenderer
             if ((part.Views & bit) == 0 || part.SkinDetail < 0 && !highlighting) continue;
             ref PartGroup group = ref groups[members[part.Group].Group];
             long order = Order(blockIndex, index);
-            RuntimeMeshBuffers mesh = group.Mesh;
             int partIndex = group.Key.PartIndex;
             if (part.SkinDetail >= 0)
             {
                 bool foreground = highlighting && part.Foreground && group.Key.Kind == InstanceBatchKind.World;
                 InstanceBatch batch;
-                if (PosedBatch(group, part, frameIndex, cascade, main, foreground, order) is { } posed)
+                if (PosedBatch(group, part.Root, foreground, order) is { } posed)
                 {
-                    batch = posed; mesh = posed.RuntimeMesh; partIndex = posed.Key.PartIndex;
+                    batch = posed; partIndex = PosedPart;
                 }
                 else batch = BatchOf(ref group, foreground, order);
                 batch.Parts.Add(new(blockIndex, index, part.Root));
             }
             if (!highlighting || !part.Foreground) continue;
             if (part.Root != highlightedRoot) { highlightedRoot = part.Root; BeginHighlight(part.Root, width, height); }
-            AddHighlights(group.Key.UsesRuntimeMesh, mesh, group.Key.RuntimeMeshId, partIndex, block.Data.Items[index].World, order);
+            AddHighlights(group.Key.UsesRuntimeMesh, group.Mesh, group.Key.RuntimeMeshId, partIndex, part.Root, block.Data.Items[index].World, order);
         }
     }
 
@@ -127,16 +121,12 @@ public sealed partial class SimpleInstanceRenderer
             foreach (SelectedLod lod in CollectionsMarshal.AsSpan(_blocks[i].Lods)) history.Current[lod.Object] = lod.Fade;
     }
 
-    // Returns null if the soldiers keep their unposed mesh. They then share the draw call of all other copies.
-    private InstanceBatch? PosedBatch(in PartGroup group, in SelectedPart part, int frameIndex, int cascade, bool main, bool foreground, long order)
+    // Returns null if the soldiers stand still. They then share the draw call of all other copies.
+    private InstanceBatch? PosedBatch(in PartGroup group, int root, bool foreground, long order)
     {
-        ref SkinFrameCache? poses = ref _skinFrames[SkinPresentationBounds.LevelOf(group.Key.RuntimeMeshId)];
-        if (poses is null) { poses = new SkinFrameCache(_graphics); poses.Begin(frameIndex, !main, cascade > 0); }
-        RuntimeMeshBuffers mesh = poses.Resolve(group.Key.RuntimeMeshId, group.Mesh,
-            _preparedRoots.Get(_selectionInput.World, part.Root).Instance.MechanicalPose.Infantry, part.SkinDetail, out int variant);
-        if (variant < 0) return null;
-        InstanceBatchKey key = group.Key with { PartIndex = -2 - variant, Kind = foreground ? InstanceBatchKind.Foreground : group.Key.Kind };
-        if (!_batchLookup.TryGetValue(key, out InstanceBatch? batch)) _batchLookup.Add(key, batch = RentBatch(key, mesh, group.Material, order));
+        if (!group.Key.UsesRuntimeMaterial || _poses.Find(root) is null) return null;
+        InstanceBatchKey key = group.Key with { PartIndex = PosedPart, Kind = foreground ? InstanceBatchKind.Foreground : group.Key.Kind };
+        if (!_batchLookup.TryGetValue(key, out InstanceBatch? batch)) _batchLookup.Add(key, batch = RentBatch(key, group.Mesh, group.Material, order));
         return batch;
     }
 
@@ -334,6 +324,8 @@ public sealed partial class SimpleInstanceRenderer
         internal RuntimeMeshBuffers RuntimeMesh;
         internal RuntimeMaterialResources RuntimeMaterial;
         internal int InstanceOffset, NextTarget, Sequence;
+        /// <summary>Position of the first soldiers in the list that names their joints.</summary>
+        internal int PoseOffset;
         internal float LargestDiameter;
         /// <summary>Block and position of the first part.</summary>
         internal long Order;
@@ -345,18 +337,21 @@ public sealed partial class SimpleInstanceRenderer
         internal PooledSubmissionList<PartAddress> MotionParts { get; } = new();
         /// <summary>Extra copies for silhouettes and outlines. Such a batch has no parts.</summary>
         internal PooledSubmissionList<InstanceRenderData> Copies { get; } = new();
+        /// <summary>The object of every copy, if the batch shows soldiers.</summary>
+        internal PooledSubmissionList<int> CopyRoots { get; } = new();
         internal InstanceBatchKind Kind => Key.Kind;
+        internal bool IsPosed => Key.PartIndex == PosedPart;
         internal bool UsesRuntimeMesh => Key.UsesRuntimeMesh;
         internal bool UsesRuntimeMaterial => Key.UsesRuntimeMaterial;
         internal int Count => Planned + Parts.Count + Copies.Count;
-        internal int Capacity => Parts.Capacity + Copies.Capacity + MotionParts.Capacity;
+        internal int Capacity => Parts.Capacity + Copies.Capacity + CopyRoots.Capacity + MotionParts.Capacity;
 
         internal void Reset()
         {
-            Parts.Clear(); Copies.Clear(); MotionParts.Clear();
-            Key = default; RuntimeMesh = default; RuntimeMaterial = default; InstanceOffset = Planned = 0;
+            Parts.Clear(); Copies.Clear(); CopyRoots.Clear(); MotionParts.Clear();
+            Key = default; RuntimeMesh = default; RuntimeMaterial = default; InstanceOffset = PoseOffset = Planned = 0;
         }
-        internal void Release() { Parts.Release(); Copies.Release(); MotionParts.Release(); }
+        internal void Release() { Parts.Release(); Copies.Release(); CopyRoots.Release(); MotionParts.Release(); }
     }
 
     private static InstanceRenderData CreateInstanceRenderData(in Matrix4x4 world, Vector4 color, int material, float unitLight, float team) =>

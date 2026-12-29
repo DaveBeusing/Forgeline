@@ -8,7 +8,6 @@ public sealed partial class SimpleInstanceRenderer
     public RenderPreparationReuseMetrics PreparationReuse => new(
         _runtimeAssets?.ReusedMeshLookups ?? 0,
         _runtimeAssets?.ReusedMaterialLookups ?? 0,
-        _skinFrames.Sum(static poses => poses?.DeformationEvaluations ?? 0),
-        _skinFrames.Sum(static poses => poses?.ReusedPoses ?? 0),
-        _skinFrames.Sum(static poses => poses?.ReusedUploads ?? 0));
+        // Every squad has its own joints. All views of a picture share them.
+        _poses.Count, 0, 0);
 }

@@ -313,6 +313,22 @@ internal sealed partial class D3D12GraphicsCommandContext : IGraphicsCommandCont
         }
     }
 
+    public void SetVertexShaderBuffer(IGraphicsBuffer buffer, int offsetInBytes = 0)
+    {
+        D3D12GraphicsBuffer native = ValidateBuffer(buffer);
+        if (_pipeline is not { Description.VertexShaderBuffer: true })
+            throw new InvalidOperationException("The current graphics pipeline does not declare a buffer for its vertex shader.");
+        if (native.Description.Memory == GraphicsBufferMemory.Readback)
+            throw new ArgumentException("A shader cannot read a readback buffer.", nameof(buffer));
+        if (offsetInBytes % 4 != 0) throw new ArgumentOutOfRangeException(nameof(offsetInBytes), "Shader buffers start at a multiple of four bytes.");
+        ValidateBufferOffset(native, offsetInBytes);
+        RememberInput(ShaderBufferSlot, native);
+        // The runtime may read the data as soon as it is bound, so a fresh copy must be readable before that.
+        native.UseForReading(_commandList);
+        _commandList.SetGraphicsRootShaderResourceView(checked((uint)D3D12GraphicsDevice.VertexShaderBufferRoot(_pipeline.Description)),
+            native.Resource.GPUVirtualAddress + (ulong)offsetInBytes);
+    }
+
     public void SetVertexConstants(ReadOnlySpan<float> values)
     {
         ValidateRecording();

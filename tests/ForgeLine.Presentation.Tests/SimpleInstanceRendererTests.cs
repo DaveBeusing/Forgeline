@@ -970,6 +970,7 @@ public sealed class SimpleInstanceRendererTests : IDisposable
         {
         }
 
+        public void SetVertexShaderBuffer(IGraphicsBuffer buffer, int offsetInBytes = 0) { }
         public void SetVertexConstants(
             ReadOnlySpan<float> values)
         {

@@ -153,6 +153,8 @@ public sealed class RuntimeSkinData
             palette[i] = joint.InverseBind * global[i];
         }
     }
+    /// <summary>Where a joint stands relative to its parent.</summary>
+    public (Vector3 Translation, Quaternion Rotation) SampleJoint(int joint, RuntimeAnimationData clip, int node, float time) => Sample(Joints[joint], clip, node, time);
     private static (Vector3 Translation, Quaternion Rotation) Sample(in SkinJoint joint, RuntimeAnimationData clip, int node, float time)
     {
         Vector3 translation = joint.Translation; Quaternion rotation = joint.Rotation;

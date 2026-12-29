@@ -475,6 +475,7 @@ public sealed class WorldTableTests
         public void SetScissor(int left, int top, int right, int bottom) => inner.SetScissor(left, top, right, bottom);
         public void SetPipeline(IGraphicsPipeline pipeline) => inner.SetPipeline(pipeline);
         public void SetIndexBuffer(IGraphicsBuffer buffer, GraphicsIndexFormat format, int offsetInBytes = 0) => inner.SetIndexBuffer(buffer, format, offsetInBytes);
+        public void SetVertexShaderBuffer(IGraphicsBuffer buffer, int offsetInBytes = 0) => inner.SetVertexShaderBuffer(buffer, offsetInBytes);
         public void SetVertexConstants(ReadOnlySpan<float> values) => inner.SetVertexConstants(values);
         public void Draw(int vertexCount, int startVertex = 0) => inner.Draw(vertexCount, startVertex);
         public void DrawIndexed(int indexCount, int startIndex = 0, int baseVertex = 0) => inner.DrawIndexed(indexCount, startIndex, baseVertex);

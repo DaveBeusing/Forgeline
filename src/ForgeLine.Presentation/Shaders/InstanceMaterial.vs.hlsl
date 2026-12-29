@@ -1,4 +1,7 @@
 #include "PbrTransforms.hlsli"
+#ifdef POSED
+#include "Posing.hlsli"
+#endif
 
 cbuffer InstanceFrame : register(b0)
 {
@@ -24,6 +27,10 @@ struct VertexInput
     float4 Color : INSTANCECOLOR0;
     uint4 Material : INSTANCEMATERIAL0;  // x: number in the material table
     float4 Light : INSTANCEMATERIAL1;    // x: team (0 nobody, 1 own side, 2 enemy), w: unit light
+#ifdef POSED
+    uint2 Influence : SKININFLUENCE;
+    uint2 Pose : INSTANCEPOSE;           // first joint now and in the last picture
+#endif
 };
 
 struct VertexOutput
@@ -54,6 +61,12 @@ float3 TeamColorOf(float team)
 VertexOutput VSMain(VertexInput input)
 {
     VertexOutput output;
+#ifdef POSED
+    float3x4 pose = PoseAt(input.Pose.x, input.Influence);
+    input.Position = mul(pose, float4(input.Position, 1));
+    input.Normal = mul((float3x3)pose, input.Normal);
+    input.Tangent.xyz = mul((float3x3)pose, input.Tangent.xyz);
+#endif
     row_major float4x4 world =
         float4x4(
             input.WorldRow0,

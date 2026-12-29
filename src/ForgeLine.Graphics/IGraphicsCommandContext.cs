@@ -65,6 +65,10 @@ public interface IGraphicsCommandContext
 
     void SetVertexConstants(ReadOnlySpan<float> values);
 
+    // For pipelines with VertexShaderBuffer. It lasts until the next pipeline.
+    void SetVertexShaderBuffer(IGraphicsBuffer buffer, int offsetInBytes = 0) =>
+        throw new NotSupportedException("This graphics command context does not support buffers for vertex shaders.");
+
     void SetPixelTexture(
         int slot,
         IGraphicsTexture texture) =>

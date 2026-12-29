@@ -177,6 +177,8 @@ internal sealed partial class D3D12GraphicsDevice
                 0, DescriptorRangeFlags.DescriptorsVolatile | DescriptorRangeFlags.DataVolatile)),
                 description.VertexTextures ? ShaderVisibility.All : ShaderVisibility.Pixel));
         }
+        if (description.VertexShaderBuffer)
+            rootParameters.Add(new RootParameter1(RootParameterType.ShaderResourceView, new RootDescriptor1(0, 4), ShaderVisibility.Vertex));
 
         StaticSamplerDescription[]? samplers =
             description.PixelTextureCount > 0 || description.MaterialTable || description.SceneColorReceiver
