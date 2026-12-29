@@ -2,7 +2,7 @@
 
 [Documentation](README.md) · [Complete catalog](DocumentationIndex.md)
 
-Rifle squads and combat engineers consist of four modelled soldiers each. Their editable Blender masters are in `assets/source/units/directorate/authoring/infantry`. All three detail levels reference `skin.directorate.*` assets and share the 24 `animation.directorate.*` clips of their role. Each squad remains one simulation entity. Footprint, selection, collision and all gameplay values are the same as before.
+Rifle squads and combat engineers consist of four modelled soldiers each. Their editable Blender masters are in `assets/source/units/directorate/authoring/infantry`. All three detail levels reference `skin.directorate.*` assets and share the 24 `animation.directorate.*` clips of their role. Each squad remains one simulation entity. Footprint, collision and all gameplay values are the same as before.
 
 ## The soldiers
 
@@ -71,7 +71,7 @@ The same formation [at 120 m](evidence/infantry-skinning/before-after-120m.jpg),
 
 `Posing.hlsli` is the only place in the shaders that moves soldiers. The five pipelines that draw them are the usual ones, compiled with `POSED`. The mesh keeps its vertices, and a second stream adds joints and weights with 8 bytes per vertex. Weights have 8 bits and add up to 255. Skins on the processor stay within the limits of eight assets and 32 MiB, clips within 128 clips and 16 MiB. The shot-socket reader still caches at most eight skins and fire clips. Diagnostics report posed squads, squads that stand still because of the limit, and the bytes of the joints.
 
-The detail levels change at 90 and 28 pixels on screen with hysteresis. All of them have the same joints and play the same clips, so what a squad does stays readable at every playing distance. The far level uses 12 poses per second. Squads move down to 3 pixels, which is further away than the normal camera ever gets, and fade into the standing figures just before that. The `weapon_muzzle` socket sits at the tip of the first soldier's barrel and follows the weapon joint at the completed-tick fire pose, so the flash leaves the visible barrel. Authoritative hit trajectories remain independent. The clips keep the hands on the weapon and the feet on the ground when they are authored. At runtime only [changes of posture](#movement) place feet anew. There is no individual cover position, ragdoll or per-soldier controller.
+The detail levels change at 90 and 28 pixels on screen with hysteresis. All of them have the same joints and play the same clips, so what a squad does stays readable at every playing distance. The far level uses 12 poses per second. Squads move down to 3 pixels, which is further away than the normal camera ever gets, and fade into the standing figures just before that. The `weapon_muzzle` socket sits at the tip of the first soldier's barrel and follows the weapon joint at the completed-tick fire pose, so the flash leaves the visible barrel. Authoritative hit trajectories remain independent. The clips keep the hands on the weapon and the feet on the ground when they are authored. At runtime only [changes of posture](#movement) place feet anew. Where each soldier stands follows from the [formation](#formation-and-losses). There is no ragdoll.
 
 ### Postures
 
@@ -88,6 +88,25 @@ The posture comes from the suppression level and the [cover area](CoverAndVisual
 
 [The pictures of all actions](#the-soldiers) show each posture.
 
+### Formation and losses
+
+The simulation knows one position, one direction and one health value per squad. `SquadMovement` leads every soldier to his own place around it. Nothing of this reaches the simulation, saves or the network.
+
+| Where the squad is | How it stands |
+| --- | --- |
+| Open ground | Wedge with the leader in front, waiting soldiers watch all sides |
+| Moves along a road | Two staggered files on both sides of the middle |
+| Stands behind a wall or next to a finished building | One line along it |
+| Stands in a trench | One line along the trench |
+| Moves while suppressed | One pair moves while the other covers it, in turns of 1.8 seconds |
+
+- **Ways:** a soldier walks to his place himself with the [steps](#movement) that fit his own speed and direction. Nobody goes further than 4 m from the middle of the squad, and nobody enters a building or a rock. `SquadSurroundings` holds the roads, obstacles, finished buildings and trenches of the map in cells, so a squad only looks at what is near.
+- **Losses:** the number of soldiers standing always follows the health of the squad: 4 above 75 %, 3 above 50 %, 2 above 25 %, otherwise 1. It is worked out from the current health in every tick, so it is right after loading too. A lost soldier falls where he stood and lies there for 14 seconds. At most 128 lie on the map at a time. The leader falls last.
+- **Reinforcement:** when a squad is healed, the missing soldiers come up from behind.
+- **Selection:** a click on any visible soldier selects the squad, and so does a selection box that touches one. Fallen soldiers cannot be selected and do not show up on the minimap.
+
+`SquadFormationTests` and `SquadLossesTests` check these rules.
+
 ### Movement
 
 `InfantryGaits` chooses the steps from the measured movement of the squad, and `InfantryAnimationState` adds what else it does.
@@ -99,7 +118,7 @@ The posture comes from the suppression level and the [cover area](CoverAndVisual
 | Sprint | From 5.2 m/s | 4.15 |
 | Step to a side | Moves more than 50° away from where it looks | 0.63 |
 | Step back | More than 130° away | 0.90 |
-| Turn | Stands and turns faster than 17° per second | 69° per cycle |
+| Turn | A soldier stands and turns faster than 17° per second | 69° per cycle |
 | Crouched walk, run | Suppressed, run from 1.7 m/s | 1.03, 2.00 |
 | Crawl | Pinned | 0.67 |
 
