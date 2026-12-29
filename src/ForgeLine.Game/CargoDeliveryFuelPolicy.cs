@@ -325,11 +325,12 @@ internal static class CargoDeliveryFuelPolicy
     }
 
     /// <summary>
-    /// A truck that leaves a loading bay always rolls clear, even with an empty tank. If it stopped for
+    /// A cargo truck that leaves a loading bay always rolls clear, even with an empty tank. If it stopped for
     /// fuel in the exit, nobody could use the bay again, not even the truck that brings the fuel.
     /// </summary>
     internal static bool IsLeavingDock(EntityRegistry entities, EntityId entity) =>
-        entities.TryGetComponent(entity, out VehicleDockVisit visit) && visit.Status == VehicleDockStatus.Exiting;
+        entities.TryGetComponent(entity, out VehicleDockVisit visit) && visit.Status == VehicleDockStatus.Exiting &&
+        !entities.HasComponent<SupplyTruck>(entity);
 
     private static bool ValidateLocalMovement(SimulationContext context, EntityId entity, MovementOrder movement, NavigationVersion version)
     {
