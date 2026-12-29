@@ -16,6 +16,7 @@ Generated maps ended at 4,096 m per side. The layout knows two fronts and three 
 - The menu offers 2, 3, 4, 6 and 8 km. From 6 km on it names the memory and time that a map needs, and warns when the computer has less.
 - Deposits still keep roads and houses away, but they are no obstacles in a match. Before, trucks could not reach an extractor on a generated map.
 - Trucks leave a queue whose front was built over and get a new one. The number of obstacles that traffic can watch follows the largest settlement.
+- A truck that waits for fuel goes on as soon as its tank is enough. When no depot of its owner has fuel for a minute, it also spends the reserve that it normally keeps. It may carry the goods that new fuel is made of, and waiting would stop the whole economy for good.
 - Computer opponents prefer building places that leave room at every loading dock, their own and the new one. If there is no such place, they take the first valid one.
 
 ## Measurements
