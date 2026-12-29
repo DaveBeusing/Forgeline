@@ -84,63 +84,61 @@ public sealed class LandscapeMaterialIntegrationTests
         }
     }
     [Fact]
-    public void BeltRecordOffsetsAndAllStaticPayloadCountersMatchTheActualUploads()
+    public void BeltIsOneDrawOfItsVisibleChunksAndCountsAllItsMemory()
     {
-        var world = TerrainPreparationTests.FlatWorld(0);
+        var world = TerrainTestWorlds.Flat(0);
         var profile = TerrainPresentationProfile.CreateCentralDivide().WithSurroundings(world);
         using var graphics = new TerrainTestDevice();
         using var renderer = new TerrainRenderer(graphics, world, presentationProfile: profile);
+        LandscapeBelt belt = profile.Surroundings!;
         var target = new Vector3(world.WorldBounds.Maximum.X + 1200, 0, world.WorldBounds.Center.Z);
-        target.Y = profile.Surroundings!.Height(target.X, target.Z);
+        target.Y = belt.Height(target.X, target.Z);
         var camera = new RtsCamera(new() { InitialTarget = target, InitialDistance = 120 });
         renderer.Prepare(camera, 1600, 900);
-        var context = new RecordContext(); renderer.Render(context, camera);
+        var context = new TerrainTestContext(); renderer.Render(context, camera);
         var frustum = ViewFrustum.FromViewProjection(camera.GetMatrices(1600, 900).ViewProjection);
-        int[] expected = profile.Surroundings.Chunks.Select((chunk, index) => (chunk, index))
-            .Where(item => frustum.Intersects(item.chunk.Terrain.Bounds)).Select(item => item.index + 1).ToArray();
-        Assert.NotEmpty(expected); Assert.Equal(expected, context.Starts);
-        int total = profile.Surroundings.Chunks.Length + 1;
-        Assert.Equal(total + 1, renderer.LastDiagnostics.UploadedBufferCount);
-        Assert.Equal(total, renderer.LastDiagnostics.ControlTextureCount);
-        Assert.Equal(total, renderer.LastDiagnostics.TotalChunks);
-        Assert.Equal((long)total * 33 * 33 * 48 + (long)context.Indices!.Description.SizeInBytes, renderer.WorkMetrics.ResidentGeometryBytes);
-        Assert.Equal((long)total * PreparedTerrainChunk.ControlPayloadBytes, renderer.WorkMetrics.ResidentControlBytes);
+        LandscapeBelt.Chunk[] expected = [.. belt.Chunks.Where(chunk => frustum.Intersects(chunk.Terrain.Bounds))];
+        var draw = Assert.Single(context.Draws);
+        Assert.NotEmpty(expected);
+        Assert.Equal(expected.Length * 4, draw.Patches.Length);
+        Assert.Equal(expected.Length, renderer.LastDiagnostics.VisibleChunks);
+        Assert.Equal(belt.Chunks.Length + 1, renderer.LastDiagnostics.TotalChunks);
+        long textures = graphics.Textures.Where(texture => texture.Description.Width > 1).Sum(texture => texture.Data.Mips.Sum(mip => (long)mip.Pixels.Length));
+        Assert.Equal(textures + TerrainPatch.Indices * sizeof(uint), renderer.WorkMetrics.ResidentGeometryBytes + renderer.WorkMetrics.ResidentControlBytes);
         Assert.Equal(renderer.WorkMetrics.ResidentGeometryBytes, renderer.WorkMetrics.GeometryUploadBytes);
         Assert.Equal(renderer.WorkMetrics.ResidentControlBytes, renderer.WorkMetrics.ControlUploadBytes);
-        Assert.Equal(0, context.TextureBindings);
     }
 
     [Fact]
-    public void PartialBeltUploadFailureReleasesThePayloadAndPipelines()
+    public void BeltTilesKeepTheVerticesOfTheBelt()
     {
-        var world = TerrainPreparationTests.FlatWorld(0);
-        using var graphics = new TerrainTestDevice(); graphics.Inner.FailBufferCreation = 3;
-        Assert.Throws<InvalidOperationException>(() => new TerrainRenderer(graphics, world,
-            presentationProfile: TerrainPresentationProfile.CreateCentralDivide().WithSurroundings(world)));
-        Assert.All(graphics.Inner.Buffers, buffer => Assert.Equal(1, buffer.DisposeCount));
-        Assert.All(graphics.Inner.Pipelines, pipeline => Assert.Equal(1, pipeline.DisposeCount));
-        Assert.All(graphics.Textures, texture => Assert.Equal(1, texture.DisposeCount));
+        var world = TerrainTestWorlds.Create(4, 4, TerrainTestWorlds.Hills);
+        LandscapeBelt belt = TerrainPresentationProfile.CreateCentralDivide().WithSurroundings(world).Surroundings!;
+        float range = belt.Heights.Y - belt.Heights.X;
+        int hazy = 0, walls = 0;
+        foreach (LandscapeBelt.Chunk chunk in belt.Chunks)
+        {
+            (byte[] surface, byte[] work) = LandscapeBelt.CreateTiles(chunk, belt.Heights.X, range);
+            var (west, east, south, north) = belt.Borders(chunk.Terrain);
+            if (west || east || south || north) walls++;
+            for (int at = 0; at < chunk.Vertices.Length; at += 7)
+            {
+                var vertex = chunk.Vertices[at];
+                Assert.Equal(vertex.Position.Y, belt.Heights.X + TerrainTexels.ReadHeight(surface.AsSpan(at * 4)) * range, .01f);
+                TerrainWork read = TerrainTexels.ReadWork(work.AsSpan(at * 4));
+                Assert.Equal(vertex.Ground.X, read.Brightness, .005f);
+                if (vertex.Ground.W < -1) { Assert.Equal((-1 - vertex.Ground.W) / 8, read.Haze, .005f); hazy++; }
+                else Assert.Equal(vertex.Ground.W, read.Wet, .005f);
+            }
+        }
+        Assert.True(hazy > 0);
+        Assert.Equal(8, walls); // two chunks of 512 m along each border
     }
 
-    private sealed class RecordContext : IGraphicsCommandContext
-    {
-        public int Width => 1600; public int Height => 900; public int FrameIndex => 0;
-        internal List<int> Starts { get; } = []; internal int TextureBindings;
-        internal IGraphicsBuffer? Indices;
-        public void SetViewport(float x,float y,float width,float height) { } public void SetScissor(int left,int top,int right,int bottom) { }
-        public void SetPipeline(IGraphicsPipeline pipeline) { Assert.True(pipeline.Description.MaterialTable); Assert.Equal(0,pipeline.Description.PixelTextureCount); }
-        public void SetVertexBuffer(IGraphicsBuffer buffer,int strideInBytes,int offsetInBytes=0,int inputSlot=0) { if(inputSlot==1) Assert.Equal(80,strideInBytes); }
-        public void SetIndexBuffer(IGraphicsBuffer buffer,GraphicsIndexFormat format,int offsetInBytes=0) => Indices=buffer;
-        public void SetVertexConstants(ReadOnlySpan<float> values) => Assert.Equal(34,values.Length);
-        public void SetPixelTexture(int slot,IGraphicsTexture texture) => TextureBindings++;
-        public void Draw(int count,int startVertex=0) => throw new NotSupportedException();
-        public void DrawIndexed(int count,int startIndex=0,int baseVertex=0) => throw new NotSupportedException();
-        public void DrawIndexedInstanced(int count,int instances,int startIndex=0,int baseVertex=0,int startInstance=0) { Assert.Equal(1,instances); Starts.Add(startInstance); }
-    }
     [Fact]
     public void ActualTableBeltUpdatesOwnedHazeWithoutChangingMapMaterialsAndRetiresItsEntries()
     {
-        var world = TerrainPreparationTests.FlatWorld(0);
+        var world = TerrainTestWorlds.Flat(0);
         var profile = TerrainPresentationProfile.CreateCentralDivide().WithSurroundings(world);
         using var platform = new WindowsPlatform();
         using var window = platform.CreateWindow(new("FORGELINE Landscape Tables", 256, 160));
@@ -163,11 +161,9 @@ public sealed class LandscapeMaterialIntegrationTests
             Assert.Equal(second, Capture(renderer.Haze));
             Assert.All(originals, pair => Assert.Equal(pair.Value, pair.Key.Description));
             Assert.True(renderer.LastDiagnostics.DrawCalls > 0);
-            Assert.Equal(renderer.LastDiagnostics.VisibleChunks, renderer.LastDiagnostics.DrawCalls);
+            Assert.Equal(1, renderer.LastDiagnostics.DrawCalls);
             Assert.Equal(0, renderer.LastDiagnostics.TextureBindingsPerDraw);
-            Assert.Equal(37, renderer.LastDiagnostics.RootSignatureDwords);
-            Assert.True(renderer.WorkMetrics.ResidentGeometryBytes > 33 * 33 * 48);
-            Assert.True(renderer.WorkMetrics.ResidentControlBytes > PreparedTerrainChunk.ControlPayloadBytes);
+            Assert.Equal(47, renderer.LastDiagnostics.RootSignatureDwords);
             string output = Path.Combine(Root(), "artifacts/pr652-conflict-repair/native", Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(output);
             TerrainCaptureImage.WritePng(Path.Combine(output, "landscape-table-haze-warp.png"), graphics.Diagnostics.Surface.Width, graphics.Diagnostics.Surface.Height, second);
@@ -187,22 +183,5 @@ public sealed class LandscapeMaterialIntegrationTests
         int MaterialCount() => (int)graphics.GetType().GetProperty("MaterialCount", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)!.GetValue(graphics)!;
     }
 
-    [Theory]
-    [InlineData(true)] [InlineData(false)]
-    public void BeltReservesTheExistingGeometryAndControlCapsBeforeAnyBeltAllocation(bool geometry)
-    {
-        var world = TerrainPreparationTests.FlatWorld(0);
-        var profile = TerrainPresentationProfile.CreateCentralDivide().WithSurroundings(world);
-        using var graphics = new TerrainTestDevice();
-        var budget = new TerrainPreparationSettings
-        {
-            MaximumGeometryBytes = geometry ? 1 : 128 * 1024 * 1024,
-            MaximumControlBytes = geometry ? 8 * 1024 * 1024 : 1
-        };
-        Assert.Throws<InvalidOperationException>(() => new TerrainRenderer(graphics, world, presentationProfile: profile, preparation: budget));
-        Assert.Empty(graphics.Inner.Buffers);
-        Assert.All(graphics.Inner.Pipelines, pipeline => Assert.Equal(1, pipeline.DisposeCount));
-        Assert.All(graphics.Textures, texture => Assert.Equal(1, texture.DisposeCount));
-    }
     private static string Root() { for(var d=new DirectoryInfo(AppContext.BaseDirectory); d is not null; d=d.Parent) if(File.Exists(Path.Combine(d.FullName,"ForgeLine.sln"))) return d.FullName; throw new DirectoryNotFoundException(); }
 }

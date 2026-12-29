@@ -1,0 +1,20 @@
+{
+  "id": "mesh.world.settlement.damage.apartment_tower_b.collapse3",
+  "type": "mesh",
+  "source": "apartment_tower_b.collapse3.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.damage.apartment_tower_b.collapse3_lod1",
+      "maxDistance": 420
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.settlement.damage.apartment_tower_b.collapse3_lod2",
+      "maxDistance": 1260
+    }
+  ]
+}

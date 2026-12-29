@@ -208,12 +208,12 @@ public sealed class OverviewSymbolTests
         foreach (var camera in new[] { Camera(1000), reference })
         {
             Assert.Equal(0, RtsOverviewDetail.SymbolStrength(camera));
-            Assert.Equal(1, RtsOverviewDetail.UnitScale(camera));
+            Assert.Equal(1, RtsOverviewDetail.UnitShare(camera));
         }
 
         Assert.Equal(1, RtsOverviewDetail.SymbolStrength(Camera(1300)));
-        Assert.Equal(1, RtsOverviewDetail.UnitScale(Camera(1300)));
-        Assert.Equal(0, RtsOverviewDetail.UnitScale(Camera(1800)));
+        Assert.Equal(1, RtsOverviewDetail.UnitShare(Camera(1300)));
+        Assert.Equal(0, RtsOverviewDetail.UnitShare(Camera(1800)));
     }
 
     [Fact]

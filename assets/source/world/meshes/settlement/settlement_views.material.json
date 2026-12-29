@@ -1,0 +1,18 @@
+{
+  "baseColorFactor": [
+    1,
+    1,
+    1,
+    1
+  ],
+  "metallicFactor": 1,
+  "roughnessFactor": 1,
+  "baseColorTexture": "texture.world.settlement.views",
+  "normalTexture": "texture.world.settlement.views_normal",
+  "ormTexture": "texture.world.settlement.views_orm",
+  "uvScale": [
+    1,
+    1
+  ],
+  "views": true
+}

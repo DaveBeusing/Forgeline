@@ -10,7 +10,7 @@ using ForgeLine.World;
 namespace ForgeLine.Game;
 
 /// <summary>Offline two-player placement with bounded search and the existing qualification gates.</summary>
-public static class ProceduralStrategicLayoutGenerator
+public static partial class ProceduralStrategicLayoutGenerator
 {
     public const string GeographyProfile = "geography.strategic.two-player.v1";
     public const string RulesProfile = "rules.directorate.strategic.v1";
@@ -42,7 +42,7 @@ public static class ProceduralStrategicLayoutGenerator
             cancellationToken.ThrowIfCancellationRequested();
             try
             {
-                var map = Place(terrain, random, attempt, cancellationToken);
+                var map = Place(terrain, random, recipe.GeographyProfileId == LargeGeographyProfile, attempt, cancellationToken);
                 BattlefieldValidator.ValidateDefinition(map);
                 var geography = BattlefieldOperationalGeographyValidator.Validate(map, terrain);
                 var audit = StrategicMapAudit.Analyze(map, terrain, cancellationToken: cancellationToken);
@@ -71,21 +71,35 @@ public static class ProceduralStrategicLayoutGenerator
     private static string? ValidateInput(TerrainWorld terrain, WorldGenerationRecipe recipe)
     {
         if (recipe.GetValidationError() is { } error) return error.Code + ": " + error.Message;
-        if (recipe.GeographyProfileId != GeographyProfile || recipe.RulesProfileId != RulesProfile)
+        bool large = recipe.GeographyProfileId == LargeGeographyProfile;
+        if (!large && recipe.GeographyProfileId != GeographyProfile || recipe.RulesProfileId != RulesProfile)
             return "Unavailable strategic geography or rules profile.";
         var bounds = terrain.WorldBounds;
         float size = recipe.ChunkSizeMillimeters / 1000f;
         if (recipe.Origin != new ChunkCoordinate(0, 0) || bounds.Minimum.X != 0 || bounds.Minimum.Z != 0 ||
             bounds.Maximum.X != recipe.WidthInChunks * size || bounds.Maximum.Z != recipe.HeightInChunks * size ||
             size != terrain.Settings.ChunkSizeMeters || recipe.SamplesPerSide != terrain.Settings.HeightSamplesPerSide ||
-            bounds.Maximum.X is < 2048 or > 4096 || bounds.Maximum.Z is < 2048 or > 4096 ||
+            !large && (bounds.Maximum.X is < 2048 or > 4096 || bounds.Maximum.Z is < 2048 or > 4096) ||
+            large && (bounds.Maximum.X is <= 4096 or > 8192 || bounds.Maximum.Z is <= 4096 or > 8192) ||
             size % 16 != 0 || terrain.Chunks.Count != recipe.WidthInChunks * recipe.HeightInChunks ||
             terrain.Chunks.Any(c => c.Heightfield.SamplesPerSide != recipe.SamplesPerSide))
-            return "Version 1 requires a complete zero-origin 2048..4096 m rectangle matching the recipe and a 16 m navigation lattice.";
+            return large ? "Version 2 requires a complete zero-origin rectangle above 4096 and up to 8192 m matching the recipe and a 16 m navigation lattice."
+                : "Version 1 requires a complete zero-origin 2048..4096 m rectangle matching the recipe and a 16 m navigation lattice.";
         return null;
     }
 
-    private static BattlefieldDefinition Place(TerrainWorld terrain, WorldGenerationRandom random, int attempt,
+    private static BattlefieldDefinition Place(TerrainWorld terrain, WorldGenerationRandom random, bool large, int attempt,
+        CancellationToken cancellationToken)
+    {
+        var placement = large ? PlaceLarge(terrain, random, attempt, cancellationToken) : PlaceStandard(terrain, random, attempt, cancellationToken);
+        return Connect(terrain, placement, large ? MaximumLargeRoadNodes : 2048, cancellationToken);
+    }
+
+    /// <summary>Starts, deposits and sites before the roads. A corridor names a site on each side by its index.</summary>
+    private sealed record Placement(BattlefieldStartPosition[] Starts, List<BattlefieldResourceDepositDefinition> Resources,
+        List<BattlefieldSiteDefinition> Sites, (int West, int East)[] Corridors);
+
+    private static Placement PlaceStandard(TerrainWorld terrain, WorldGenerationRandom random, int attempt,
         CancellationToken cancellationToken)
     {
         float width = terrain.WorldBounds.Maximum.X;
@@ -142,6 +156,15 @@ public static class ProceduralStrategicLayoutGenerator
                 resources.Add(new(Key("contested", row, type), Vital[type], center, new(42, 4, 42),
                     Quantities[type] * 2, Rates[type] * 1.3, true));
             }
+        return new(starts, resources, sites, [(0, 3), (1, 4)]);
+    }
+
+    /// <summary>Draws the roads between the starts and sites, and refuses a layout without independent ways.</summary>
+    private static BattlefieldDefinition Connect(TerrainWorld terrain, Placement placement, int maximumRoadNodes, CancellationToken cancellationToken)
+    {
+        var (starts, resources, sites, corridors) = placement;
+        float width = terrain.WorldBounds.Maximum.X;
+        float height = terrain.WorldBounds.Maximum.Z;
         var obstacles = resources.Select(r => Bounds(r.Center.X, r.Center.Z, 44)).ToArray();
         var world = NavigationWorld.Build(terrain, obstacles,
             new NavigationGridSettings { CellSizeMeters = 16, StaticObstacleClearanceMeters = .5f });
@@ -182,16 +205,16 @@ public static class ProceduralStrategicLayoutGenerator
                     nodes[cells[i]].Position), 120));
                 keys.Add(key);
             }
-            if (nodes.Count > 2048 || edges.Count > 8192)
+            if (nodes.Count > maximumRoadNodes || edges.Count > 8192)
                 throw new LayoutRejectedException("TopologyBudget", "Road graph exceeds bounded map topology.");
             return keys;
         }
-        // Two separated waypoints create a cycle. All cell intersections share one actual node.
+        // Separated waypoints create cycles. All cell intersections share one actual node.
         var cuts = new List<string>();
-        for (int row = 0; row < 2; row++)
+        foreach (var (westSite, eastSite) in corridors)
         {
-            var west = sites[row].Position;
-            var east = sites[3 + row].Position;
+            var west = sites[westSite].Position;
+            var east = sites[eastSite].Position;
             Route(starts[0].Position, west);
             var corridor = Route(west, east);
             cuts.Add(corridor.OrderBy(key => MathF.Abs(nodes.Values.First(n => n.Key == edges[key].SourceNodeKey).Position.X - width / 2))
@@ -211,7 +234,7 @@ public static class ProceduralStrategicLayoutGenerator
             obstacles, visual);
     }
 
-    /// <summary>Checks the version-1 16 m footprint lattice against the six-degree placement limit.</summary>
+    /// <summary>Checks the 16 m footprint lattice against the six-degree placement limit.</summary>
     public static bool IsSuitableConstructionFootprint(ITerrainQuery terrain, AxisAlignedBounds area)
     {
         ArgumentNullException.ThrowIfNull(terrain);
@@ -274,10 +297,11 @@ public static class ProceduralStrategicLayoutGenerator
     {
         var byKey = nodes.ToDictionary(n => n.Key, StringComparer.Ordinal);
         var cutEdges = cuts.Select(key => edges.First(e => e.Key == key)).ToArray();
-        if (cutEdges.Length != 2 || cutEdges[0].Key == cutEdges[1].Key ||
-            MathF.Abs(byKey[cutEdges[0].SourceNodeKey].Position.Z - byKey[cutEdges[1].SourceNodeKey].Position.Z) <
-            terrain.WorldBounds.Maximum.Z / 4)
+        var rows = cutEdges.Select(edge => byKey[edge.SourceNodeKey].Position.Z).Order().ToArray();
+        if (cutEdges.Length < 2 || Enumerable.Range(1, rows.Length - 1).Any(i => rows[i] - rows[i - 1] < terrain.WorldBounds.Maximum.Z / (cutEdges.Length + 2)))
             throw new LayoutRejectedException("NoIndependentCorridors", "Northern and southern road corridors do not remain separated.");
+        var links = edges.SelectMany(edge => new[] { (From: edge.SourceNodeKey, To: edge.DestinationNodeKey, edge.Key), (From: edge.DestinationNodeKey, To: edge.SourceNodeKey, edge.Key) })
+            .ToLookup(link => link.From, StringComparer.Ordinal);
         foreach (var cut in cutEdges)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -285,13 +309,8 @@ public static class ProceduralStrategicLayoutGenerator
             var queue = new Queue<string>();
             queue.Enqueue("west.start");
             while (queue.TryDequeue(out var current))
-                foreach (var edge in edges)
-                {
-                    if (edge.Key == cut.Key) continue;
-                    string? next = edge.SourceNodeKey == current ? edge.DestinationNodeKey :
-                        edge.DestinationNodeKey == current ? edge.SourceNodeKey : null;
-                    if (next is not null && visited.Add(next)) queue.Enqueue(next);
-                }
+                foreach (var link in links[current])
+                    if (link.Key != cut.Key && visited.Add(link.To)) queue.Enqueue(link.To);
             if (!visited.Contains("east.start"))
                 throw new LayoutRejectedException("NoAlternateRoad", "Removing a central corridor edge disconnects the logistics graph.");
             var point = byKey[cut.SourceNodeKey].Position;

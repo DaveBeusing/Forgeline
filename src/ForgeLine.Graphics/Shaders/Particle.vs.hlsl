@@ -44,7 +44,7 @@ Output Sheet(Particle p, float2 corner) {
     o.WorldPosition = position + (right * corner.x + up * corner.y) * size;
     return o;
 }
-Output VSMain(Particle p, uint vertex : SV_VertexID) {
+Output Create(Particle p, uint vertex) {
     float2 corners[4] = { float2(-1,-1), float2(-1,1), float2(1,-1), float2(1,1) };
     if (p.Shape.z >= SheetKind) return Sheet(p, corners[vertex]);
     float age = p.OriginAge.w; float fraction = saturate(age / p.VelocityLife.w);
@@ -117,5 +117,17 @@ Output VSMain(Particle p, uint vertex : SV_VertexID) {
         o.Shape.xy = float2(dot(light, right), dot(light, up));
         o.DepthSettings.zw = view.xy; o.OutputSettings.w = view.z;
     }
+    return o;
+}
+Output VSMain(Particle p, uint vertex : SV_VertexID) {
+    // An alpha of two or more also says for how many particles this one stands, see GraphicsParticle.StandFor.
+    float layers = 1;
+    if (p.Color.w >= 2) {
+        float packed = p.Color.w - 2;
+        layers = floor(packed) / 64;
+        p.Color.w = frac(packed);
+    }
+    Output o = Create(p, vertex);
+    if (o.DepthSettings.w == 0) o.DepthSettings.w = layers;
     return o;
 }

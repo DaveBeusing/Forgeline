@@ -1,0 +1,20 @@
+{
+  "id": "mesh.world.settlement.damage.church.damaged",
+  "type": "mesh",
+  "source": "church.damaged.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.damage.church.damaged_lod1",
+      "maxDistance": 420
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.settlement.damage.church.damaged_lod2",
+      "maxDistance": 1260
+    }
+  ]
+}

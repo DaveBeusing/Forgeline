@@ -1,0 +1,20 @@
+{
+  "id": "mesh.world.settlement.damage.hall_saw.collapse2",
+  "type": "mesh",
+  "source": "hall_saw.collapse2.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.damage.hall_saw.collapse2_lod1",
+      "maxDistance": 420
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.settlement.damage.hall_saw.collapse2_lod2",
+      "maxDistance": 1260
+    }
+  ]
+}

@@ -5,8 +5,8 @@ $ErrorActionPreference = 'Stop'
 
 function Metrics([int]$Draws, $Lod1 = $null, $Lod2 = $null) {
     $result = [ordered]@{
-        visibleTerrainChunks = 15; totalTerrainChunks = 144; terrainDrawCalls = 15
-        visibleInstances = 1000; instanceDrawCalls = $Draws; totalMeasuredDrawCalls = 15 + $Draws + 1 + 48
+        visibleTerrainChunks = 15; totalTerrainChunks = 144; terrainDrawCalls = 2
+        visibleInstances = 1000; instanceDrawCalls = $Draws; totalMeasuredDrawCalls = 2 + $Draws + 1 + 48
         framePasses = [pscustomobject]@{ compositeDrawCalls = 1 }; directionalShadows = [pscustomobject]@{ drawCalls = 48 }
     }
     if ($null -ne $Lod1) { $result.lod1Instances = $Lod1 }
@@ -45,6 +45,16 @@ $invalid.totalMeasuredDrawCalls++
 Reject $invalid
 $invalid = Metrics 13 1 1
 $invalid.terrainDrawCalls++
+Reject $invalid
+# The number of visible chunks does not change the number of draws, and a map without country around it needs one.
+foreach ($terrain in @(0, 1, 2, 3, 15)) {
+    $value = Metrics 11
+    $value.totalMeasuredDrawCalls += $terrain - $value.terrainDrawCalls
+    $value.terrainDrawCalls = $terrain
+    if ($terrain -eq 1 -or $terrain -eq 2) { Check $value } else { Reject $value }
+}
+$invalid = Metrics 11
+$invalid.visibleTerrainChunks = 145
 Reject $invalid
 # Highlights have their own limit and never widen the canonical batch ceiling.
 function Highlighted([int]$Draws, [int]$Highlights) {
