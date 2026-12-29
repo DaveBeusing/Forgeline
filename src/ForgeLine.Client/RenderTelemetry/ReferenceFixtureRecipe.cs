@@ -64,8 +64,9 @@ internal sealed class ReferenceFixtureRecipe
         CaseKey = BuildCaseKey(fixture.Kind, request, display, quality, zoom, uiScale);
         Fixture = fixture; Display = display; RasterDpi = rasterDpi; UiScale = uiScale;
         Settings = (request.GraphicsSettings ?? new RenderQualitySettings()) with { Quality = quality };
-        Atmosphere = MatchDaylightPresets.Atmosphere(request.Daylight, GraphicsAtmosphereSettings.Default) with { LocalHaze = request.LocalHaze };
-        Lighting = MatchDaylightPresets.Lighting(request.Daylight, SceneLightingSettings.Default);
+        BiomeLook biome = BiomeLook.For(request.BiomeProfileId);
+        Atmosphere = biome.Air(MatchDaylightPresets.Atmosphere(request.Daylight, GraphicsAtmosphereSettings.Default)) with { LocalHaze = request.LocalHaze };
+        Lighting = biome.Light(MatchDaylightPresets.Lighting(request.Daylight, SceneLightingSettings.Default));
         TerrainProfile = fixture.ResolveTerrainProfile(TerrainPresentationProfile.CreateCentralDivide(catalog));
         if (request.SurfaceMarks.Length > 0) TerrainProfile = TerrainProfile.WithSurfaceMarks(new TerrainSurfaceMarks(request.SurfaceMarks));
         CameraSettings = (fixture.Kind == VisualReferenceSceneKind.BattleTheatre
@@ -149,6 +150,7 @@ internal sealed class ReferenceFixtureRecipe
     {
         string key = $"{kind}-{display.Width}x{display.Height}-{quality}-{zoom}";
         if (request.Daylight != MatchDaylight.ClearDay) key += $"-{request.Daylight}";
+        if (request.BiomeProfileId is { } climate) key += "-" + climate.Split('.')[1];
         if (request.RasterDpi != 0) key += $"-Dpi{request.RasterDpi}";
         if (request.YawDegrees != 45) key += "-Yaw" + request.YawDegrees.ToString(System.Globalization.CultureInfo.InvariantCulture);
         if (request.MechanicalSeconds is double seconds) key += "-MechanicalT" + seconds.ToString(System.Globalization.CultureInfo.InvariantCulture);
