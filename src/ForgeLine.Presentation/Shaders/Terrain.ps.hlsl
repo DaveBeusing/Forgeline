@@ -21,6 +21,12 @@ struct PixelInput
     nointerpolation float4 SceneDirectionalAmbient : TEXCOORD11;
     nointerpolation float4 SceneAmbientExposure : TEXCOORD12;
     nointerpolation float2 SceneGroundTone : TEXCOORD13;
+#if WET_REFLECTION
+    nointerpolation float4 CameraX : TEXCOORD15;
+    nointerpolation float4 CameraY : TEXCOORD16;
+    nointerpolation float4 CameraW : TEXCOORD17;
+    nointerpolation float2 DepthRange : TEXCOORD18;
+#endif
 };
 
 float4 NormalizeWeights(float4 weights)
@@ -80,6 +86,9 @@ float3 UnpackRgb10(uint packed)
 #include "TerrainSurface.hlsli"
 #include "TerrainGround.hlsli"
 
+#if WET_REFLECTION
+#include "WetGround.hlsli"
+#else
 float4 PSMain(PixelInput input) : SV_Target0
 {
     float2 share = saturate((input.WorldPosition.xz - input.Tile.xy) / input.Tile.z);
@@ -146,3 +155,4 @@ float4 PSMain(PixelInput input) : SV_Target0
 
     return float4(color, SURFACE_ALPHA(1.0f));
 }
+#endif

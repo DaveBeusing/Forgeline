@@ -158,6 +158,8 @@ internal sealed partial class D3D12GraphicsDevice
         if (description.SceneDepthReceiver)
         {
             rootParameters.Add(new RootParameter1(new RootDescriptorTable1(new DescriptorRange1(DescriptorRangeType.ShaderResourceView, 1, 15)), ShaderVisibility.Pixel));
+            if (description.SceneColorReceiver)
+                rootParameters.Add(new RootParameter1(new RootDescriptorTable1(new DescriptorRange1(DescriptorRangeType.ShaderResourceView, 1, 14)), ShaderVisibility.Pixel));
         }
         if (description.LocalLightReceiver)
         {
@@ -177,7 +179,7 @@ internal sealed partial class D3D12GraphicsDevice
         }
 
         StaticSamplerDescription[]? samplers =
-            description.PixelTextureCount > 0 || description.MaterialTable
+            description.PixelTextureCount > 0 || description.MaterialTable || description.SceneColorReceiver
                 ? [
                     new StaticSamplerDescription(
                         0,

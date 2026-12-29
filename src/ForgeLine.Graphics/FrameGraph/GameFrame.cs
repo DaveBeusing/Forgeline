@@ -10,6 +10,7 @@ internal enum GameFramePass
     Motion,
     TemporalBlend,
     CopyTemporalPicture,
+    CopyReflection,
     Particles,
     CopyScene,
     CopyWorldDepth,
@@ -23,11 +24,11 @@ internal enum GameFramePass
     Present
 }
 
-internal enum GameFrameTarget { Picture, Scene, Depth, OverlayDepth, Shadows, OcclusionSearch, Occlusion, Motion }
+internal enum GameFrameTarget { Picture, Scene, Depth, OverlayDepth, Shadows, OcclusionSearch, Occlusion, Motion, Reflection }
 
 /// <summary>Everything the order of a frame depends on. Two equal keys give the same graph.</summary>
 internal readonly record struct GameFrameKey(int Width, int Height, int BufferCount, bool LinearScene, float ResolutionScale,
-    bool Atmosphere, bool ParticleDepth, int ShadowResolution, bool KeepTargets, int ShadowCascades = 1, bool AmbientOcclusion = false, bool Temporal = false);
+    bool Atmosphere, bool ParticleDepth, int ShadowResolution, bool KeepTargets, int ShadowCascades = 1, bool AmbientOcclusion = false, bool Temporal = false, bool Reflections = false);
 
 /// <summary>
 /// Declares the frame of the game. Passes that copy targets for diagnostics are always declared, so they never change
@@ -43,7 +44,7 @@ internal sealed class GameFrame
         Key = key;
         Array.Fill(_passes, -1); Array.Fill(_targets, -1);
         var plan = new GraphicsFramePlan(key.Width, key.Height, key.BufferCount, key.LinearScene, key.ShadowResolution,
-            key.Atmosphere || key.ParticleDepth, key.ResolutionScale, key.ShadowCascades, key.AmbientOcclusion, key.Temporal);
+            key.Atmosphere || key.ParticleDepth, key.ResolutionScale, key.ShadowCascades, key.AmbientOcclusion, key.Temporal, key.Reflections && key.ParticleDepth);
         OcclusionBytes = (plan.OcclusionSearch?.PayloadBytes ?? 0) + (plan.Occlusion?.PayloadBytes ?? 0);
         TemporalBytes = (plan.Motion?.PayloadBytes ?? 0) + (plan.History?.PayloadBytes ?? 0);
         var graph = new FrameGraphBuilder();
@@ -80,8 +81,15 @@ internal sealed class GameFrame
         }
         if (key.ParticleDepth)
         {
-            Pass(GameFramePass.Particles, GraphicsTimingPass.Particles).Changes(color, FrameTargetUse.RenderTarget)
+            FrameTargetContent? mirrored = null;
+            if (plan.Reflection is { } small)
+            {
+                mirrored = Target(GameFrameTarget.Reflection, small);
+                Pass(GameFramePass.CopyReflection, GraphicsTimingPass.Terrain).Reads(color, FrameTargetUse.PixelShaderRead).Writes(mirrored.Value, FrameTargetUse.RenderTarget);
+            }
+            var particles = Pass(GameFramePass.Particles, GraphicsTimingPass.Particles).Changes(color, FrameTargetUse.RenderTarget)
                 .Reads(depth, FrameTargetUse.PixelShaderRead);
+            if (mirrored is { } reflection) particles.Reads(reflection, FrameTargetUse.PixelShaderRead);
             color = color.Next;
         }
         if (key.LinearScene)

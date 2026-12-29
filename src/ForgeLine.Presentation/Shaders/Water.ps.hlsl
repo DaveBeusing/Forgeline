@@ -2,6 +2,9 @@
 #include "Depth.hlsli"
 #include "SkyLight.hlsli"
 Texture2D<float> SceneDepth : register(t15);
+#if SCENE_REFLECTIONS
+#include "SceneReflection.hlsli"
+#endif
 static const float WaterPi = 3.14159265;
 #if LOCAL_LIGHTS
 #include "LocalLightFrame.hlsli"
@@ -104,6 +107,15 @@ float4 PSMain(WaterVertex input) : SV_Target0
     // Waves too small to see blur the sky. The walls of a gorge hide part of it.
     SkyLight above = MakeSkyLight(light, input.DirectionalAmbient.rgb * input.Light.w, sky, input.GroundToneRange.x, input.GroundToneRange.y);
     float3 reflection = SkyReflection(above, normalize(float3(mirrored.x, abs(mirrored.y), mirrored.z)), lerp(.1, .4, saturate(footprint * .3))) * (.55 + .45 * input.World.w);
+#if SCENE_REFLECTIONS
+    // Banks, trees and bridges stand in front of the sky. Far away and straight from above the water hardly mirrors.
+    [branch] if (fresnel > .021 && footprint < .8)
+    {
+        ReflectionCamera camera = { input.CameraX, input.CameraY, input.CameraW, range };
+        float4 found = TraceReflection(input.World.xyz, normalize(float3(mirrored.x, max(mirrored.y, .02), mirrored.z)), camera);
+        reflection = lerp(reflection, found.rgb, found.a * saturate(2 - footprint * 2.5));
+    }
+#endif
     float3 middle = normalize(light + view);
     float sharp = lerp(420, 60, saturate(footprint * .6));
     float glint = pow(saturate(dot(normal, middle)), sharp) * (sharp + 8) / (8 * WaterPi) * (.02 + .98 * pow(1 - saturate(dot(middle, view)), 5));

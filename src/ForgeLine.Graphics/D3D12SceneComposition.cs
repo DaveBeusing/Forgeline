@@ -101,8 +101,8 @@ internal sealed partial class D3D12GraphicsDevice
         ThrowIfRecording();
         settings.Validate();
         if (settings.Enabled && !SupportsPostProcessing) throw new NotSupportedException("Linear scene formats are unsupported.");
-        if ((_atmosphere.Enabled || _ambientOcclusion.Enabled || _postProcessing != GraphicsPostProcessingSettings.Neutral) && !settings.Enabled)
-            throw new InvalidOperationException("Disable atmosphere, ambient occlusion and postprocessing before disabling linear scene composition.");
+        if ((_atmosphere.Enabled || _ambientOcclusion.Enabled || _sceneReflections || _postProcessing != GraphicsPostProcessingSettings.Neutral) && !settings.Enabled)
+            throw new InvalidOperationException("Disable atmosphere, ambient occlusion, reflections and postprocessing before disabling linear scene composition.");
         if (settings == _sceneOutput)
             return;
         if (settings.Enabled == _sceneOutput.Enabled && settings.ResolutionScale == _sceneOutput.ResolutionScale)

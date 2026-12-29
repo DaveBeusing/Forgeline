@@ -58,6 +58,8 @@ public sealed record GraphicsPipelineDescription(
     internal bool MarksSurface => AlphaBlendEnabled && DepthTest == GraphicsDepthTest.VisibleReadOnly;
 
     public bool SceneDepthReceiver { get; init; }
+    /// <summary>The pixel shader also reads the copy of the scene for reflections, at t14.</summary>
+    public bool SceneColorReceiver { get; init; }
     /// <summary>The pixel shader reads the small lights of the frame, see LocalLightLists.hlsli. Shadow receivers and readers of the scene depth can.</summary>
     public bool LocalLightReceiver { get; init; }
     /// <summary>With ambient occlusion, the alpha of the scene is the share of sky light. Particles cover that share.</summary>
@@ -90,6 +92,8 @@ public sealed record GraphicsPipelineDescription(
             throw new ArgumentException("Shadow receivers use buffered frame constants and reserve texture register t15.");
         if (SceneDepthReceiver && (DepthEnabled || DirectionalShadowReceiver || PixelTextureCount > 15 || !AlphaBlendEnabled || TargetFormat == GraphicsFrameTargetFormat.Depth32Float))
             throw new ArgumentException("Scene-depth receivers require a blended color pipeline without depth writes and reserve t15.");
+        if (SceneColorReceiver && (!SceneDepthReceiver || TargetFormat != GraphicsFrameTargetFormat.Rgba16Float || PixelTextureCount > 14))
+            throw new ArgumentException("Reflections of the scene require a reader of the scene depth in the linear scene and reserve t14.");
         if (FadesSurfaceAlpha && !SceneDepthReceiver) throw new ArgumentException("Only particles cover the sky light of a surface.");
         if (LocalLightReceiver && !SceneDepthReceiver && !DirectionalShadowReceiver) throw new ArgumentException("Local lights require a shadow receiver or a reader of the scene depth.");
         if (TargetFormat == GraphicsFrameTargetFormat.Rgba16Float && AlphaBlendEnabled && !SceneDepthReceiver && !MarksSurface)
@@ -124,7 +128,7 @@ public sealed record GraphicsPipelineDescription(
         }
 
         if ((VertexConstantsInBuffer ? 2 : VertexRootConstantCount) +
-            PixelTextureCount + (DirectionalShadowReceiver ? 3 : 0) + (SceneDepthReceiver ? 1 : 0) + (LocalLightReceiver ? SceneDepthReceiver ? 4 : 2 : 0) + (MaterialTable ? D3D12GraphicsDevice.MaterialTableRootWords : 0) >
+            PixelTextureCount + (DirectionalShadowReceiver ? 3 : 0) + (SceneDepthReceiver ? 1 : 0) + (SceneColorReceiver ? 1 : 0) + (LocalLightReceiver ? SceneDepthReceiver ? 4 : 2 : 0) + (MaterialTable ? D3D12GraphicsDevice.MaterialTableRootWords : 0) >
             64)
         {
             throw new ArgumentException(

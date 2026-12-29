@@ -3,6 +3,8 @@ namespace ForgeLine.Graphics;
 public interface IGraphicsCommandContext
 {
     void BeginParticlePass() => throw new NotSupportedException();
+    /// <summary>With reflections the submission starts with a small copy of the scene for pipelines that mirror it.</summary>
+    void BeginParticlePass(bool reflects) => BeginParticlePass();
     void EndParticlePass() => throw new NotSupportedException();
     void SetAtmosphereView(GraphicsAtmosphereView view) => throw new NotSupportedException();
     // Precedes all world draws. Without a call the frame has no ambient occlusion.

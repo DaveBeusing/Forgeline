@@ -71,6 +71,7 @@ public readonly record struct RenderQualitySettings
             return checked((ulong)w * (ulong)h * (8 + 4) +
                 (profile.ResolutionScale < 1 ? (ulong)width * (ulong)height * 4 : 0) + textureAllowance +
                 (profile.AmbientOcclusion.Enabled ? (ulong)w * (ulong)h * 2 : 0) +
+                (profile.Reflections ? (ulong)((w + 1) / 2) * (ulong)((h + 1) / 2) * 8 : 0) +
                 // Motion, and the smoothed picture of this frame and of the one before.
                 (profile.PostProcessing.Temporal ? (ulong)w * (ulong)h * (4 + 2 * 8) : 0) + (ulong)profile.Shadows.PayloadBytes + (ulong)profile.Shadows.ConstantUploadPayloadBytes(buffers) +
                 (ulong)profile.Particles.Capacity * 64 * (ulong)buffers + 12);
@@ -131,6 +132,7 @@ public readonly record struct RenderQualitySettings
                 LocalLights = linear && (input.LocalLights ?? true) && shadow != DirectionalShadowQuality.Disabled && selected != RenderQuality.Low
                     ? new(GraphicsLocalLightSettings.MaximumLights, selected == RenderQuality.Medium ? 4 : GraphicsLocalLightSettings.MaximumShadows) : default,
                 AmbientOcclusion = new(occlusion),
+                Reflections = linear && !software && selected >= RenderQuality.High,
                 ResolutionScale = linear ? input.ResolutionScale ?? 1 : 1,
                 Textures = linear ? textures : TextureDetailQuality.Quarter,
                 VegetationMotion = !limited || selected != RenderQuality.Low ? input.VegetationMotion ?? selected != RenderQuality.Low : false,
@@ -158,6 +160,8 @@ public readonly record struct RenderQualityProfile(RenderQuality Requested, Rend
 {
     public GraphicsLocalLightSettings LocalLights { get; init; }
     public GraphicsAmbientOcclusionSettings AmbientOcclusion { get; init; }
+    /// <summary>Water and puddles mirror what the picture shows around them, not only the sky.</summary>
+    public bool Reflections { get; init; }
     public float ResolutionScale { get; init; } = 1;
     public TextureDetailQuality Textures { get; init; } = TextureDetailQuality.Full;
     public bool VegetationMotion { get; init; } = true;

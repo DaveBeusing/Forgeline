@@ -39,7 +39,7 @@ public readonly record struct GraphicsFrameTargetDescriptor(
 public readonly record struct GraphicsFramePlan
 {
     public GraphicsFramePlan(int width, int height, int bufferCount, bool linearScene = false, int shadowResolution = 0, bool sampledDepth = false, float resolutionScale = 1,
-        int shadowCascades = 1, bool ambientOcclusion = false, bool temporal = false)
+        int shadowCascades = 1, bool ambientOcclusion = false, bool temporal = false, bool reflections = false)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
@@ -70,6 +70,11 @@ public readonly record struct GraphicsFramePlan
             // One picture is read while the next one is written.
             History = new(worldWidth, worldHeight, GraphicsFrameTargetFormat.Rgba16Float, GraphicsFrameTargetLifetime.Surface, 2);
         }
+        if (reflections)
+        {
+            if (!linearScene) throw new ArgumentException("Reflections require linear scene composition.", nameof(reflections));
+            Reflection = new((worldWidth + 1) / 2, (worldHeight + 1) / 2, GraphicsFrameTargetFormat.Rgba16Float, GraphicsFrameTargetLifetime.Surface, 1);
+        }
         ArgumentOutOfRangeException.ThrowIfNegative(shadowResolution);
         ArgumentOutOfRangeException.ThrowIfLessThan(shadowCascades, 1);
         // All shadow views lie next to each other in one map.
@@ -89,8 +94,10 @@ public readonly record struct GraphicsFramePlan
     /// <summary>How far moving objects went on the screen since the last picture.</summary>
     public GraphicsFrameTargetDescriptor? Motion { get; }
     public GraphicsFrameTargetDescriptor? History { get; }
+    /// <summary>The scene at half resolution, which water and wet ground mirror.</summary>
+    public GraphicsFrameTargetDescriptor? Reflection { get; }
     public long TransientPayloadBytes => checked((Scene?.PayloadBytes ?? 0) + (Shadow?.PayloadBytes ?? 0) +
-        (OcclusionSearch?.PayloadBytes ?? 0) + (Occlusion?.PayloadBytes ?? 0) + (Motion?.PayloadBytes ?? 0));
+        (OcclusionSearch?.PayloadBytes ?? 0) + (Occlusion?.PayloadBytes ?? 0) + (Motion?.PayloadBytes ?? 0) + (Reflection?.PayloadBytes ?? 0));
     internal static int ScaledDimension(int value, float scale) => Math.Max(1, checked((int)Math.Ceiling(value * (double)scale)));
 }
 

@@ -17,6 +17,7 @@ public static class PipelineCatalog
         WorldEnvironmentSettings appearance = environment with { ReceivesLocalLights = recorder.LocalLights.Enabled };
         TerrainMaterialPipeline.CreateTerrainPipeline(recorder, terrainDetail, appearance);
         TerrainMaterialPipeline.CreateTerrainPipeline(recorder, terrainDetail with { Landscape = true }, appearance);
+        if (recorder.SceneReflections && terrainDetail.Enabled) TerrainMaterialPipeline.CreateReflectionPipeline(recorder, terrainDetail);
         InstanceMaterialPipeline.CreatePipeline(recorder, appearance);
         InstanceMaterialPipeline.CreateTexturedPipeline(recorder, appearance);
         FoliageMaterialPipeline.Create(recorder, appearance);
@@ -68,7 +69,7 @@ public static class PipelineCatalog
     /// </summary>
     public static IEnumerable<Func<IReadOnlyList<GraphicsPipelineDescription>>> DescribeAll()
     {
-        var known = new HashSet<(bool Linear, bool Shadows, bool Lights, bool Atmosphere, bool Scaled, bool Detail, AmbientOcclusionQuality Occlusion, bool Temporal)>();
+        var known = new HashSet<(bool Linear, bool Shadows, bool Lights, bool Atmosphere, bool Scaled, bool Detail, AmbientOcclusionQuality Occlusion, bool Temporal, bool Reflections)>();
         foreach (RenderQuality quality in Enum.GetValues<RenderQuality>())
         foreach (DirectionalShadowQuality? shadows in (DirectionalShadowQuality?[])[null, DirectionalShadowQuality.Disabled, DirectionalShadowQuality.Medium])
         foreach (AtmosphereQuality? atmosphere in (AtmosphereQuality?[])[null, AtmosphereQuality.Disabled, AtmosphereQuality.Height])
@@ -88,10 +89,10 @@ public static class PipelineCatalog
             foreach (bool lit in profile.LocalLights.Enabled ? (bool[])[false, true] : [false])
             {
                 if (!known.Add((profile.LinearScene, profile.Shadows.Enabled, lit, profile.Atmosphere != AtmosphereQuality.Disabled,
-                    profile.ResolutionScale < 1, profile.TerrainDetail.Enabled, profile.AmbientOcclusion.Quality, profile.PostProcessing.Temporal))) continue;
+                    profile.ResolutionScale < 1, profile.TerrainDetail.Enabled, profile.AmbientOcclusion.Quality, profile.PostProcessing.Temporal, profile.Reflections))) continue;
                 var settings = new GraphicsPipelineRecorder(new(profile.LinearScene, 1, true, profile.ResolutionScale),
                     GraphicsAtmosphereSettings.Default with { Quality = profile.Atmosphere }, profile.Shadows,
-                    lit ? profile.LocalLights : default, profile.AmbientOcclusion, profile.PostProcessing.Temporal);
+                    lit ? profile.LocalLights : default, profile.AmbientOcclusion, profile.PostProcessing.Temporal, profile.Reflections);
                 yield return () =>
                 {
                     IReadOnlyList<GraphicsPipelineDescription> match = Describe(settings, profile.TerrainDetail, new());
@@ -111,6 +112,7 @@ public static class PipelineCatalog
                         TemporalBlendShader.CreatePipeline(settings);
                         TemporalBlendShader.CreateCopy(settings);
                     }
+                    if (settings.SceneReflections) SceneReflectionShader.CreateCopy(settings);
                     return [.. match, .. settings.Descriptions];
                 };
             }
