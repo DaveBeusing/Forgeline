@@ -1,15 +1,15 @@
 {
   "assets": {
     "unit.directorate.main_battle_tank": {
-      "definition": "9f4dcbef59d466bcdae23238c0393a10f67c4c01cf5330cb7dd0a65eddeb3aec",
+      "definition": "56e56b2d1f33759f3d4b377d2c6ecd5c957ac2f45de109312b58b6b7ecbf61c3",
       "primitives": [
         {
           "channels": {
-            "NORMAL": "a21c96d2671f8a30700ce7bdcd9e1254b8e3ec1d043a0aaffbcdf5bd7a12981a",
-            "POSITION": "6e50f5f26b5ef2af67aaa37a97d8a0eba82168b03160d50b81ec88495e0699dd",
-            "TEXCOORD_0": "97b72252946762768662ca8296ae89b0124a8a7778eddba154cd9b5d60707616"
+            "NORMAL": "d07a58cffc9a0de432c263a0f8fd832efaad028f50d95775cc97434534185be7",
+            "POSITION": "9a2a24b3d07682afce817d6b009fb63b9d4da8fc5fef4ee28bb650d1d6806976",
+            "TEXCOORD_0": "2e20d3d10963cd2d3e5dcf183b273438731a48923079c696d64801cb559aab0c"
           },
-          "identity": "08d68ba096c6eeb1ec43dde2b3f726542ec1315e260256cdfe0e630d1b49b815"
+          "identity": "ad493e49a0e8c28f2e69c2238bb2ef4af20470f704283bf28ade9405037b7d1f"
         }
       ]
     },
@@ -55,11 +55,11 @@
       "primitives": [
         {
           "channels": {
-            "NORMAL": "ddb417d0050356ae3e8c764a46dfffa10ee7b3a976878c52426fa8e3db909028",
-            "POSITION": "04dfdfb9ce8d81d6020907345330a5f324525c607e51a580acf29eb0ec4256cc",
-            "TEXCOORD_0": "a33d1d5b889a1fd35635d1d3c4ec56ee33bc2bfd482467379f054c27831c360d"
+            "NORMAL": "eb592c090b1b4ff5ab3e608a5e83f27ee183d078a5f3088991cd3956dacc7bcb",
+            "POSITION": "50013cf9575c0513bf7a9562a2e8f1a7bb265ec8079e2b3cf2bdea756c1eded7",
+            "TEXCOORD_0": "19e9347e4a6eed9a84dffa20acec40d07f70fe07c528792cca947022a106fc7b"
           },
-          "identity": "4ac2c89c02fe3c1931ee904471afef31a1d9f83b3113fa0bcc710c105651a623"
+          "identity": "e3c3aeeac9d0ea0709f1be305e406261ba4de9ae4c1b67c2005b6c9b85db3922"
         }
       ]
     },
@@ -77,15 +77,15 @@
       ]
     },
     "unit.directorate.main_battle_tank.turret": {
-      "definition": "2bc637de935daf3410eec2b7befa49abe8fd5fa404fd2af493f7f0e74edc6f6d",
+      "definition": "3a256ca5baa0b974a40104db77692a41f22dcdd749e2a6ed8f4a7e3aebe178ba",
       "primitives": [
         {
           "channels": {
-            "NORMAL": "b18fc6ccac074cc87f2ca8809a279e10564d852c7fdf14cd18916c1c2a797345",
-            "POSITION": "dcd16d169e48d27831540ea1c71e6150505b409170e9667982a5b65c6e9038e2",
-            "TEXCOORD_0": "e8a87380e070403aa3ee26794251bb4a66a5a3f296c1a9f5ee4193e6ea74b58d"
+            "NORMAL": "8028361445ac7339d90d9657826bf091b774311df4090d2ae913535abfba3cf4",
+            "POSITION": "67301fed6d98b16b44a0ae3341911d6378453c47272bc614b018e46ede23639c",
+            "TEXCOORD_0": "a6a5fb21a7051e019c7c4c367b6f17b96e24fdbf7d20ffa755682c4d68e7f667"
           },
-          "identity": "6821aa97fd87a19253a11f60b5c0f584931a204b17ce6a25ef87ed80dd941c32"
+          "identity": "63e67703b26da2bf716b9ae76f6e0cd425d7a62f3b74c932f463befa4e70991f"
         }
       ]
     },

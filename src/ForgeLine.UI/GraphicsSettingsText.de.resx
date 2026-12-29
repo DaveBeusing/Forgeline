@@ -10,10 +10,20 @@
   <data name="LowDelayHelp" xml:space="preserve"><value>Maus und Kamera reagieren schneller. Grosse Schlachten koennen Bilder pro Sekunde verlieren.</value></data>
   <data name="Antialiasing" xml:space="preserve"><value>KANTENGLAETTUNG</value></data>
   <data name="AntialiasingHelp" xml:space="preserve"><value>Low und High glaetten Kanten in einem Bild. Temporal verbindet mehrere Bilder und beruhigt Zaeune und Gras. Gilt ab dem naechsten Gefecht.</value></data>
+  <data name="MovingClouds" xml:space="preserve"><value>ZIEHENDE WOLKEN</value></data>
+  <data name="MovingCloudsHelp" xml:space="preserve"><value>Wolken und ihre Schatten ziehen mit dem Wind ueber die Karte. Braucht Schatten. Gilt ab dem naechsten Gefecht.</value></data>
+  <data name="AirLight" xml:space="preserve"><value>LICHT IN DER LUFT</value></data>
+  <data name="AirLightHelp" xml:space="preserve"><value>Lichtstrahlen zwischen Haeusern, leuchtender Rauch und Nebel in Taelern. Braucht Atmosphaere und Schatten. Gilt ab dem naechsten Gefecht.</value></data>
+  <data name="Glow" xml:space="preserve"><value>LEUCHTEN</value></data>
+  <data name="GlowHelp" xml:space="preserve"><value>Explosionen, Muendungsfeuer und Sonne strahlen in ihre Umgebung. Markierungen bleiben unveraendert. Gilt ab dem naechsten Gefecht.</value></data>
+  <data name="Sharpness" xml:space="preserve"><value>BILDSCHAERFE</value></data>
+  <data name="SharpnessHelp" xml:space="preserve"><value>Hebt feine Einzelheiten hervor. Hohe Werte koennen Gras und Zaeune unruhig machen. Gilt ab dem naechsten Gefecht.</value></data>
   <data name="GroundCover" xml:space="preserve"><value>GRAS UND GETREIDE</value></data>
   <data name="GroundCoverHelp" xml:space="preserve"><value>Dichtes Gras, Weizen und Feldpflanzen rund um die Kamera. Kein Einfluss auf Sicht und Deckung. Gilt ab dem naechsten Gefecht.</value></data>
   <data name="SoldierMotion" xml:space="preserve"><value>SOLDATENBEWEGUNG</value></data>
   <data name="SoldierMotionHelp" xml:space="preserve"><value>Fliessende Schritte beim Wechsel der Haltung, Neigen beim Laufen und kleine Gesten beim Warten. Aus spart Rechenzeit. Gilt ab dem naechsten Gefecht.</value></data>
+  <data name="FallenSoldiers" xml:space="preserve"><value>GEFALLENE SOLDATEN</value></data>
+  <data name="FallenSoldiersHelp" xml:space="preserve"><value>Gefallene bleiben eine Weile liegen, hoechstens 200. Aus verschwinden sie sofort. Gilt ab dem naechsten Gefecht.</value></data>
   <data name="UnitBrightening" xml:space="preserve"><value>EINHEITEN AUFHELLEN</value></data>
   <data name="UnitBrighteningHelp" xml:space="preserve"><value>Etwas mehr Licht und ein heller Rand heben Einheiten vom Boden ab. Gilt ab dem naechsten Gefecht.</value></data>
   <data name="AmbientOcclusion" xml:space="preserve"><value>UMGEBUNGSVERDECKUNG</value></data>

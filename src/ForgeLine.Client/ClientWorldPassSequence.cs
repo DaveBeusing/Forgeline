@@ -5,7 +5,8 @@ namespace ForgeLine.Client;
 
 internal interface IClientWorldPassRecorder
 {
-    int TerrainShadow(IGraphicsCommandContext context, GraphicsDirectionalShadowFrame frame, int maximumDraws, bool kept = false);
+    /// <summary>Returns the draw calls. One of them draws many pieces of ground, and each piece counts as a caster.</summary>
+    int TerrainShadow(IGraphicsCommandContext context, GraphicsDirectionalShadowFrame frame, int maximumDraws, bool kept, out int casters);
     void InstanceShadows(IGraphicsCommandContext context, GraphicsDirectionalShadowFrame frame, int maximumCasters, int maximumDraws, ShadowPart part = ShadowPart.All);
     /// <summary>Decides which views use shadows of earlier frames.</summary>
     KeptShadowPlan PlanShadows(IGraphicsCommandContext context, in GraphicsShadowCascades cascades) => default;
@@ -58,10 +59,10 @@ internal static class ClientWorldPassSequence
 
                 void DrawAll(ref T recorder, GraphicsDirectionalShadowFrame view, bool kept)
                 {
-                    int draws = recorder.TerrainShadow(context, view, terrainBudget, kept);
-                    if (draws < 0 || draws > terrainBudget)
+                    int draws = recorder.TerrainShadow(context, view, terrainBudget, kept, out int casters);
+                    if (draws < 0 || draws > terrainBudget || casters < 0)
                         throw new InvalidOperationException("Terrain shadow submission exceeded its existing draw/caster budget.");
-                    recorder.InstanceShadows(context, view, mostCasters - draws, shadows.MaximumDraws - draws, kept ? ShadowPart.Still : ShadowPart.All);
+                    recorder.InstanceShadows(context, view, Math.Max(0, mostCasters - casters), shadows.MaximumDraws - draws, kept ? ShadowPart.Still : ShadowPart.All);
                 }
             }
             finally { context.EndDirectionalShadowPass(); }
@@ -83,10 +84,14 @@ internal static class ClientWorldPassSequence
 
 internal readonly struct ClientWorldPassRecorder(TerrainRenderer terrain, SimpleInstanceRenderer instances,
     ParticleVfxRenderer particles, LocalLightRenderer lights, RenderWorld world, RtsCamera camera, float alpha, double visualSeconds,
-    GroundCoverRenderer? cover = null, WaterRenderer? water = null, KeptShadows? keptShadows = null) : IClientWorldPassRecorder
+    GroundCoverRenderer? cover = null, WaterRenderer? water = null, KeptShadows? keptShadows = null, AirLightRenderer? air = null, CloudRenderer? clouds = null) : IClientWorldPassRecorder
 {
-    public int TerrainShadow(IGraphicsCommandContext context, GraphicsDirectionalShadowFrame frame, int maximumDraws, bool kept) =>
-        terrain.RenderShadow(context, frame, maximumDraws, kept);
+    public int TerrainShadow(IGraphicsCommandContext context, GraphicsDirectionalShadowFrame frame, int maximumDraws, bool kept, out int casters)
+    {
+        int draws = terrain.RenderShadow(context, frame, maximumDraws, kept);
+        casters = draws == 0 ? 0 : terrain.LastShadowPatches;
+        return draws;
+    }
     public KeptShadowPlan PlanShadows(IGraphicsCommandContext context, in GraphicsShadowCascades cascades) =>
         keptShadows?.Plan(context, cascades, camera, terrain, instances) ?? default;
     public void InstanceShadows(IGraphicsCommandContext context, GraphicsDirectionalShadowFrame frame, int maximumCasters, int maximumDraws, ShadowPart part)
@@ -99,6 +104,8 @@ internal readonly struct ClientWorldPassRecorder(TerrainRenderer terrain, Simple
     {
         // Terrain is the first receiver, so the lights of this frame go in right before it.
         lights.Render(context, world, camera, alpha, visualSeconds);
+        clouds?.Prepare(context, visualSeconds);
+        air?.Render(context, world, camera, visualSeconds);
         context.MarkTiming(GraphicsTimingPass.Terrain);
         terrain.Render(context, camera);
     }
@@ -123,6 +130,7 @@ internal readonly struct ClientWorldPassRecorder(TerrainRenderer terrain, Simple
         // Puddles and water lie below every cloud and read the same scene depth, so all share one submission.
         bool open = terrain.RenderReflections(context, camera);
         open |= water?.Render(context, camera, world, visualSeconds, open) ?? false;
+        open |= clouds?.Render(context, camera, visualSeconds, open) ?? false;
         particles.Render(context, camera, open);
         if (open) context.EndParticlePass();
     }

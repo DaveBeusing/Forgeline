@@ -54,6 +54,12 @@ public readonly record struct SceneLightingSettings(
     /// <summary>How much snow lies on everything that faces up, from 0 to 1. The ground has its own materials for it.</summary>
     public float Snow { get; init; }
 
+    /// <summary>Fog on low ground between hills, per meter. Only lit air shows it.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public float LowFog { get; init; }
+
+    /// <summary>Share of the sun that the middle of a passing cloud takes away. Zero leaves the sky open.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public float CloudShadow { get; init; }
+
     public void Validate()
     {
         if (!(Snow is >= 0 and <= 1)) throw new ArgumentOutOfRangeException(nameof(Snow));
@@ -63,6 +69,8 @@ public readonly record struct SceneLightingSettings(
             if (MathF.Max(horizon.X, MathF.Max(horizon.Y, horizon.Z)) > 1) throw new ArgumentOutOfRangeException(nameof(Horizon));
         }
         ValidateNonNegative(UnitLight, nameof(UnitLight));
+        ValidateNonNegative(LowFog, nameof(LowFog));
+        ValidateNonNegative(CloudShadow, nameof(CloudShadow));
         Look.Validate();
 
         if (!IsFinite(

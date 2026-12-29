@@ -11,7 +11,8 @@ import infantry_shapes as shapes
 
 FIGURES = [(family, member, role, weapon) for family, squad in shapes.SQUADS.items() for member, (role, weapon) in enumerate(squad)]
 # The weapon leaves the hands of the dead. The left hand fetches a new magazine or goes to the headset.
-FREE_HANDS = {('death', 'left'), ('death', 'right'), ('reload', 'left'), ('idle_radio', 'left')}
+FALLS = tuple(action for action in poses.ACTIONS if action == 'death' or action.startswith(('fall_', 'blown_')))
+FREE_HANDS = {(action, side) for action in (*FALLS, 'launcher_aim') for side in ('left', 'right')} | {(action, 'left') for action in ('reload', 'crouch_reload', 'prone_reload', 'idle_radio', 'signal')}
 
 
 class InfantryTests(unittest.TestCase):
@@ -47,7 +48,7 @@ class InfantryTests(unittest.TestCase):
                             turned, origin = pose['weapon']
                             grip = origin + turned @ (np.array(shapes.GRIPS[weapon][0]) if side == 'left' else poses.RIGHT_GRIP)
                             self.assertLess(np.linalg.norm(palm - grip), .05)
-                        if action != 'death':
+                        if action not in FALLS:
                             self.assertGreater(poses.apply(pose, positions, normals, weights)[0][:, 1].min(), -.1)
 
     def test_a_standing_foot_stays_in_its_place_while_the_body_moves_on(self):
@@ -74,6 +75,25 @@ class InfantryTests(unittest.TestCase):
             first = index if first is None else first
             with self.subTest(gait=gait, member=member, time=times[index]):
                 self.assertLess(np.linalg.norm(places[index] - places[first]), .02)
+
+    def test_the_fallen_lie_on_the_ground_in_the_direction_of_the_push(self):
+        ways = dict(fall_ahead=(0, 1), fall_back=(0, -1), fall_left=(1, 0), fall_right=(-1, 0), blown_ahead=(0, 1), blown_back=(0, -1))
+        for family, member, role, weapon in FIGURES:
+            positions, normals, _, weights, _ = shapes.Mesh().join(*shapes.figure(role, weapon, 1, family == 'combat_engineer').values()).finish()
+            for action in FALLS:
+                for time in (.9, 1.):
+                    pose = poses.figure_pose(action, member, weapon, time); body = poses.apply(pose, positions, normals, weights)[0]
+                    with self.subTest(role=role, action=action, time=time):
+                        self.assertTrue(-.10 < body[:, 1].min() < .02, body[:, 1].min()); self.assertLess(pose['head'][1][1], .45); self.assertLess(pose['pelvis'][1][1], .28)
+                        if action in ways:
+                            head = pose['head'][1]; self.assertGreater(head[[0, 2]] @ np.array(ways[action]), .5 if action.startswith('fall') else 1.2)
+
+    def test_the_launcher_lies_on_the_shoulder_and_in_both_hands(self):
+        pose = poses.figure_pose('launcher_aim', 3, 'rifle', .3); turned, origin = pose['launcher']; tube = turned @ shapes.SLUNG
+        for side, grip in (('right', (0, -.145, .03)), ('left', (0, -.145, .23))):
+            forearm = pose['hand_' + side][1] - pose['forearm_' + side][1]
+            self.assertLess(np.linalg.norm(pose['hand_' + side][1] + forearm / np.linalg.norm(forearm) * poses.HAND_LENGTH - origin - tube @ grip), .05)
+        self.assertGreater((tube @ poses.Z)[2], .95); self.assertLess(np.linalg.norm(pose['upperarm_right'][1] - origin), .25)
 
     def test_quiet_actions_begin_and_end_in_the_quiet_stance(self):
         for member, weapon in enumerate(('carbine', 'machine_gun', 'rifle', 'rifle')):
