@@ -19,7 +19,8 @@ namespace ForgeLine.Presentation.Tests;
 [Collection("Native scene output")]
 public sealed class SettlementDamagePerformanceQualificationTests
 {
-    private const int Seed = 2026, Targets = 10, Rounds = 2, Warmups = 64, SteadyFrames = 128;
+    private const int Seed = 2026, Targets = 10, GunsPerTarget = 2, Rounds = 1, Warmups = 64, SteadyFrames = 128;
+    private const string FixtureVersion = "settlement-real-ten-small-wood-collapses.v2";
     private static readonly PlayerId Player = new(1);
     private static readonly FactionId Faction = new(1);
     private static readonly string[] RequiredPhases = ["intact", "active-collapse", "final-frozen-building-state"];
@@ -63,7 +64,9 @@ public sealed class SettlementDamagePerformanceQualificationTests
                         Save();
                         Assert.True(result.CompletedTargets == Targets, "All ten actual command targets must reach rubble; report retained.");
                         Assert.True(result.WitnessedTargets == Targets, "Every actual transition must be witnessed at its unchanged authoritative tick.");
-                        Assert.True(result.AcceptedCommands == Targets, "All ten regular fire-mission commands must be accepted.");
+                        Assert.True(result.AcceptedCommandObjects == Targets, "All ten regular fire-mission command objects must be accepted.");
+                        Assert.True(result.AcceptedArtilleryUnits == Targets * GunsPerTarget,
+                            "Each of the twenty distinct regular artillery units must accept its one-round mission.");
                         Assert.True(result.CompleteTimingEvidence, "Every submitted measured frame must have its unique timing fence and all three comparison phases need GPU samples.");
                         Assert.True(result.TickWindow <= 20, "The actual ten-collapse cohort did not fit one simulation second.");
                         Assert.True(result.WallWindow <= 1, "The actual ten-collapse cohort did not fit one wallclock second.");
@@ -83,7 +86,7 @@ public sealed class SettlementDamagePerformanceQualificationTests
             presentationAssemblySha256 = HashFile(typeof(SimpleInstanceRenderer).Assembly.Location),
             gameAssemblySha256 = HashFile(typeof(MatchRuntime).Assembly.Location), catalogSignature = catalog.Manifest.ContentSignature,
             method = "Fresh deterministic real-command episodes in the explicitly recorded scope; native1920x1080 requested. 64 intact render warmups with simulation frozen before commands. Actual20Hz wallclock accumulator; no ApplyDamage, injected Impact, rewritten WitnessedAt or active-age reset. GPU times join the exact submitted fence to its original tick/phase. No per-frame idle/readback or timed JSON/hash work.",
-            limitations = "Versioned ten small wood-house fixture with one falling part each, not canonical BattleStress, a40-section workload, complete client UI/water or reference583 acceptance. Intact/final are frozen-tick renderer controls; the live approach/active phases also include simulation and synchronous extraction, separately timed. Low/Medium effective features are recorded. No portable frame/memory threshold is asserted. Final building geometry may coexist with remaining production artillery smoke, which is recorded rather than erased.",
+            limitations = "Version2 uses two regular guns per small wood house, one round per gun and one falling part per house. Its twenty-gun roster and deterministic controls differ from the failed version1 ten-gun/two-round fixture. This is not canonical BattleStress, a40-section workload, complete client UI/water or reference583 acceptance. Intact/final are frozen-tick renderer controls; the live approach/active phases also include simulation and synchronous extraction, separately timed. Low/Medium effective features are recorded. No portable frame/memory threshold is asserted. Final building geometry may coexist with remaining production artillery smoke, which is recorded rather than erased.",
             records
         }, Json));
     }
@@ -104,7 +107,8 @@ public sealed class SettlementDamagePerformanceQualificationTests
         match.Simulation.RegisterTickObserver(audit);
         match.Simulation.RunTicks(3, TestContext.Current.CancellationToken);
         Assert.Equal(TimeSpan.FromMilliseconds(50), match.Simulation.Clock.TickDuration);
-        Assert.Equal(Targets, fixture.Guns.Count);
+        Assert.Equal(Targets * GunsPerTarget, fixture.Guns.Count);
+        Assert.Equal(Targets * GunsPerTarget, fixture.Guns.Distinct().Count());
         Assert.All(match.Services.SettlementBuildings.Buildings, building => Assert.Equal(SettlementBuildingStage.Intact,
             match.Services.SettlementBuildings.GetCondition(building.ObjectIndex).Stage));
         var world = new RenderWorld(); Assert.True(world.Update(snapshots));
@@ -112,8 +116,12 @@ public sealed class SettlementDamagePerformanceQualificationTests
         string initialState = MatchAuthoritativeSnapshot.Capture(match).ComputeSha256();
         string commandControl = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new
         {
-            Seed, model = "house_cottage", Rounds, executeTick = intactTick + 1,
-            targets = fixture.Targets, guns = fixture.Guns.ToArray()
+            fixture = FixtureVersion, Seed, model = "house_cottage", GunsPerTarget, Rounds, executeTick = intactTick + 1,
+            missions = Enumerable.Range(0, Targets).Select(index => new
+            {
+                targetIndex = index, target = fixture.Targets[index],
+                guns = fixture.Guns.GetRange(index * GunsPerTarget, GunsPerTarget).ToArray()
+            }).ToArray()
         })));
         using var platform = new WindowsPlatform();
         using var window = platform.CreateWindow(new("FORGELINE real settlement transition qualification", 1920, 1080));
@@ -166,7 +174,8 @@ public sealed class SettlementDamagePerformanceQualificationTests
         var commands = new List<PlayerTacticalActionCommand>(Targets);
         for (int index = 0; index < Targets; index++)
         {
-            var command = PlayerTacticalActionCommand.FireMissionCoordinate(Player, [fixture.Guns[index]], fixture.Targets[index],
+            var command = PlayerTacticalActionCommand.FireMissionCoordinate(Player,
+                fixture.Guns.GetRange(index * GunsPerTarget, GunsPerTarget).ToArray(), fixture.Targets[index],
                 Rounds, match.Simulation.CurrentTick, match.Intelligence, match.Services.Weapons, match.Services.ArtilleryWeapons);
             match.Simulation.SubmitCommand(command, match.Simulation.CurrentTick.Next()); commands.Add(command);
         }
@@ -228,9 +237,18 @@ public sealed class SettlementDamagePerformanceQualificationTests
             requested, effective = profile.Active, profile, distance, episode, width, height, camera = camera.CaptureState(),
             graphics.Diagnostics.Device, graphics.Diagnostics.Surface, initialState, finalState, observerFreeReplayState,
             actualEndTick = match.Simulation.CurrentTick.Value, observerFreeReplayComparedAtActualEndTick = true,
-            commandControl, fixture = "settlement-real-ten-small-wood-collapses.v1", seed = Seed,
+            commandControl, fixture = FixtureVersion, seed = Seed,
             targets = fixture.Targets, guns = fixture.Guns.ToArray(), requestedRoundsPerGun = Rounds,
-            acceptedCommands = commands.Sum(command => command.AcceptedTargetCount), completed, witnessed, tickWindow,
+            gunCount = fixture.Guns.Count, commandObjectCount = commands.Count,
+            missions = commands.Select((command, index) => new
+            {
+                targetIndex = index, target = fixture.Targets[index],
+                guns = fixture.Guns.GetRange(index * GunsPerTarget, GunsPerTarget).ToArray(),
+                acceptedArtilleryUnits = command.AcceptedTargetCount, rejectedArtilleryUnits = command.RejectedTargetCount
+            }).ToArray(),
+            acceptedCommandObjects = commands.Count(command => command.AcceptedTargetCount == GunsPerTarget && command.RejectedTargetCount == 0),
+            acceptedArtilleryUnits = commands.Sum(command => command.AcceptedTargetCount),
+            rejectedArtilleryUnits = commands.Sum(command => command.RejectedTargetCount), completed, witnessed, tickWindow,
             wallWindowSeconds = double.IsFinite(wallWindow) ? (double?)wallWindow : null, completeTimingEvidence,
             maximumSchedulerLagSeconds = maximumLag, realTimelineSeconds = clock.Elapsed.TotalSeconds,
             intactWarmupFrames = Warmups, intactWarmupTick = intactTick, ticks, impacts = audit.Impacts, collapses = audit.Collapses,
@@ -251,7 +269,9 @@ public sealed class SettlementDamagePerformanceQualificationTests
             resources = graphics.Diagnostics.Resources, allocator = graphics.Diagnostics.MemoryUse,
             caveat = "Unpaced VSync-off renderer. Simulation advances only with20Hz wallclock deadlines; frozen controls do not advance simulation or particle clocks. Each GPU fence belongs to its original phase; drain-only frames are excluded. Frame CPU excludes audit/bookkeeping and JSON/hash output. Full snapshot extraction occurs inside separately timed AdvanceOneTick. No image readbacks or per-measured-frame WaitForIdle. Ten one-part wood collapses do not prove40-section load. No reference583 or complete-memory acceptance."
         };
-        return new(report, commandControl, completed, witnessed, commands.Sum(command => command.AcceptedTargetCount), tickWindow, wallWindow, maximumLag, completeTimingEvidence);
+        return new(report, commandControl, completed, witnessed,
+            commands.Count(command => command.AcceptedTargetCount == GunsPerTarget && command.RejectedTargetCount == 0),
+            commands.Sum(command => command.AcceptedTargetCount), tickWindow, wallWindow, maximumLag, completeTimingEvidence);
 
         void Draw(string phase, bool measured, double simulationCpu, double publicationCpu, int advanced)
         {
@@ -365,20 +385,23 @@ public sealed class SettlementDamagePerformanceQualificationTests
         var map = new BattlefieldDefinition(old.Metadata, old.Starts.ToArray(), old.Resources.ToArray(), old.WorldObjects.ToArray(),
             old.Sites.ToArray(), old.RoadNodes.ToArray(), old.RoadEdges.ToArray(), old.Crossings.ToArray(), old.Objectives.ToArray(),
             [.. old.StaticNavigationObstacles, .. obstacles], old.TerrainVisual) { Settlement = plan };
-        var guns = new List<EntityId>(Targets);
+        var guns = new List<EntityId>(Targets * GunsPerTarget);
         MatchComposition composition = original with
         {
-            Key = "test.settlement.real-ten-small-wood-collapses.v1", Battlefield = map, Identity = null,
+            Key = "test." + FixtureVersion, Battlefield = map, Identity = null,
             CreateStartingBase = (entities, inventories, factory, ground, start, content, stock) =>
             {
                 var result = original.CreateStartingBase(entities, inventories, factory, ground, start, content, stock);
                 if (start.Player != Player) return result;
-                var added = new List<EntityId>(Targets * 2);
+                var added = new List<EntityId>(Targets * (GunsPerTarget + 1));
                 foreach (Vector3 point in targets)
                 {
-                    EntityId gun = factory.Create(content.Units[UnitIds.MobileArtillery], point + new Vector3(140, 0, 0), start.Player);
-                    AssertSafeSetup(entities.GetComponent<WorldTransform>(gun).Position);
-                    guns.Add(gun); added.Add(gun);
+                    for (int gunIndex = 0; gunIndex < GunsPerTarget; gunIndex++)
+                    {
+                        EntityId gun = factory.Create(content.Units[UnitIds.MobileArtillery], point + new Vector3(135 + gunIndex * 10, 0, 0), start.Player);
+                        AssertSafeSetup(entities.GetComponent<WorldTransform>(gun).Position);
+                        guns.Add(gun); added.Add(gun);
+                    }
                     EntityId scout = factory.Create(content.Units[UnitIds.ScoutVehicle], point + new Vector3(0, 0, 100), start.Player);
                     AssertSafeSetup(entities.GetComponent<WorldTransform>(scout).Position);
                     added.Add(scout);
@@ -436,7 +459,7 @@ public sealed class SettlementDamagePerformanceQualificationTests
         public double CycleCpuMilliseconds { get; set; }
     }
     private sealed record EpisodeResult(object Report, string CommandControl, int CompletedTargets, int WitnessedTargets,
-        int AcceptedCommands, ulong TickWindow, double WallWindow, double MaximumSchedulerLag, bool CompleteTimingEvidence);
+        int AcceptedCommandObjects, int AcceptedArtilleryUnits, ulong TickWindow, double WallWindow, double MaximumSchedulerLag, bool CompleteTimingEvidence);
     private static object Summarize(IEnumerable<double> values)
     {
         double[] sorted = values.Order().ToArray();
