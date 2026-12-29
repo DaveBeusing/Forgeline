@@ -281,6 +281,7 @@ public sealed class FieldObstacleSystem(
             if (context.Tick.Value >= order.StartedAtTick.Value + work)
             {
                 combat.QueueRemoval(order.Target);
+                UnitExperienceRules.RecordSupport(entities, engineer, engineer, UnitExperienceRules.ClearingPoints, context.Tick);
                 _cleared++;
             }
         }

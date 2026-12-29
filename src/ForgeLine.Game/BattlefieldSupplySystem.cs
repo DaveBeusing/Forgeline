@@ -519,6 +519,7 @@ public sealed class BattlefieldSupplySystem : ISimulationSystem
                 {
                     double actual = TransferAvailable(provider.Provider.InventoryId, fuel.InventoryId, ResourceIds.Fuel, deficit);
                     fuelTransferred += actual;
+                    UnitExperienceRules.RecordSupport(context.Entities, provider.Entity, recipient.Entity, UnitExperienceRules.SupplyPoints * actual / fuel.Capacity, context.Tick);
                     if (context.Entities.HasComponent<SupplyTruck>(provider.Entity))
                         Progress?.Record(context.Tick, recipient.Owner, GameplayProgressKind.FieldFuelTransferred, provider.Entity,
                             provider.Entity, recipient.Entity, context.Tick.Value, ResourceIds.Fuel, actual);
@@ -549,6 +550,7 @@ public sealed class BattlefieldSupplySystem : ISimulationSystem
                 {
                     double actual = TransferAvailable(provider.Provider.InventoryId, ammunition.InventoryId, ResourceIds.Ammunition, deficit);
                     ammunitionTransferred += actual;
+                    UnitExperienceRules.RecordSupport(context.Entities, provider.Entity, recipient.Entity, UnitExperienceRules.SupplyPoints * actual / ammunition.Capacity, context.Tick);
                     if (context.Entities.HasComponent<SupplyTruck>(provider.Entity))
                         Progress?.Record(context.Tick, recipient.Owner, GameplayProgressKind.FieldAmmunitionTransferred, provider.Entity,
                             provider.Entity, recipient.Entity, context.Tick.Value, ResourceIds.Ammunition, actual);

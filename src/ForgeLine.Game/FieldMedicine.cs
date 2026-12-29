@@ -286,6 +286,7 @@ public sealed class FieldMedicineSystem : ISimulationSystem
         double current = Math.Min(health.Maximum, health.Current + share * health.Maximum);
         if (health.Maximum - current < 1e-6) current = health.Maximum;
         entities.SetComponent(unit, new HealthState(current, health.Maximum));
+        UnitExperienceRules.Dilute(entities, unit, health.Current, current);
         state = new(provider, current >= health.Maximum ? RepairRecoveryStatus.FullyRecovered : RepairRecoveryStatus.Repairing, current - health.Current, steel + electronics, context.Tick);
         return true;
     }
@@ -368,6 +369,7 @@ public sealed class FieldMedicineSystem : ISimulationSystem
                 case MedicPhase.Treating when context.Tick.Value >= state.Since.Value + FieldMedicineRules.TreatTicks:
                     HealthState health = entities.GetComponent<HealthState>(state.Patient);
                     entities.SetComponent(state.Patient, new HealthState(FieldMedicineRules.HealthOfTheStanding(entities.GetComponent<UnitIdentity>(state.Patient).UnitId, health), health.Maximum));
+                    UnitExperienceRules.RecordSupport(entities, medic, state.Patient, UnitExperienceRules.TreatmentPoints, context.Tick);
                     state = state with { Patient = EntityId.Invalid, Phase = MedicPhase.None, Since = context.Tick };
                     break;
             }

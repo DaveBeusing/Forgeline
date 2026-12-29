@@ -33,10 +33,16 @@ public sealed record MatchDebriefEvent(ulong Tick, MatchDebriefEventKind Kind, i
     };
 }
 
+/// <summary>One of the best units of a side. It has no identity that leads back into the match.</summary>
+public sealed record MatchDebriefUnit(bool Own, string Name, UnitRank Rank, double Points, int Destroyed, double DamageDealt, double DamageSurvived, bool Lost);
+
 /// <summary>Player-scoped first/latest evidence, not a complete history or a causal analysis.</summary>
 public sealed class MatchDebriefSummary
 {
-    public const int CurrentSchemaVersion = 1;
+    public const int CurrentSchemaVersion = 2;
+    /// <summary>Reports of this version have no best units.</summary>
+    public const int FirstSchemaVersion = 1;
+    public const int MaximumUnits = 24;
     public const int MaximumEvents = 128;
     public const int MaximumSubjectLength = 48;
     public const int MaximumScenarioLength = 128;
@@ -44,15 +50,21 @@ public sealed class MatchDebriefSummary
     [JsonConstructor]
     public MatchDebriefSummary(int schemaVersion, ulong sessionId, ulong player, string scenario, int tickRate,
         ulong startedAtTick, ulong observedThroughTick, ulong? resultAtTick, MatchDebriefOutcome outcome,
-        MatchDebriefReason reason, bool truncated, IReadOnlyList<MatchDebriefEvent> events)
+        MatchDebriefReason reason, bool truncated, IReadOnlyList<MatchDebriefEvent> events,
+        IReadOnlyList<MatchDebriefUnit>? bestUnits = null)
     {
         ArgumentNullException.ThrowIfNull(events);
-        if (schemaVersion != CurrentSchemaVersion || sessionId == 0 || player == 0 || tickRate is < 1 or > 1000 ||
+        bestUnits ??= [];
+        if (schemaVersion is < FirstSchemaVersion or > CurrentSchemaVersion || bestUnits.Count > (schemaVersion == FirstSchemaVersion ? 0 : MaximumUnits) || sessionId == 0 || player == 0 || tickRate is < 1 or > 1000 ||
             startedAtTick > observedThroughTick || !ValidText(scenario, MaximumScenarioLength) ||
             !Enum.IsDefined(outcome) || !Enum.IsDefined(reason) || events.Count > MaximumEvents ||
             (outcome == MatchDebriefOutcome.Incomplete ? resultAtTick.HasValue || reason != MatchDebriefReason.Unknown :
                 !resultAtTick.HasValue || resultAtTick.Value < startedAtTick || resultAtTick.Value > observedThroughTick))
             throw new ArgumentException("Invalid or unsupported player debrief.");
+        foreach (var unit in bestUnits)
+            if (unit is null || !ValidText(unit.Name, MaximumSubjectLength) || !Enum.IsDefined(unit.Rank) || unit.Destroyed < 0 || !IsAmount(unit.Points) || !IsAmount(unit.DamageDealt) || !IsAmount(unit.DamageSurvived) ||
+                !unit.Own && outcome == MatchDebriefOutcome.Incomplete)
+                throw new ArgumentException("Invalid unit in the debrief.");
         ulong previous = startedAtTick;
         int resultEvents = 0;
         foreach (var item in events)
@@ -77,7 +89,7 @@ public sealed class MatchDebriefSummary
             throw new ArgumentException("Debrief result evidence is inconsistent.");
         SchemaVersion = schemaVersion; SessionId = sessionId; Player = player; Scenario = scenario; TickRate = tickRate;
         StartedAtTick = startedAtTick; ObservedThroughTick = observedThroughTick; ResultAtTick = resultAtTick;
-        Outcome = outcome; Reason = reason; Truncated = truncated; Events = Array.AsReadOnly(events.ToArray());
+        Outcome = outcome; Reason = reason; Truncated = truncated; Events = Array.AsReadOnly(events.ToArray()); BestUnits = Array.AsReadOnly(bestUnits.ToArray());
     }
     public int SchemaVersion { get; }
     public ulong SessionId { get; }
@@ -91,6 +103,9 @@ public sealed class MatchDebriefSummary
     public MatchDebriefReason Reason { get; }
     public bool Truncated { get; }
     public IReadOnlyList<MatchDebriefEvent> Events { get; }
+    /// <summary>Up to three units of the player, then up to three of every other side once the match is over.</summary>
+    public IReadOnlyList<MatchDebriefUnit> BestUnits { get; }
+    private static bool IsAmount(double value) => double.IsFinite(value) && value >= 0;
     internal static bool ValidText(string? text, int maximum) => !string.IsNullOrWhiteSpace(text) &&
         text.Length <= maximum && !text.Any(char.IsControl);
 }
@@ -106,12 +121,30 @@ public static class MatchDebriefCapture
         var tick = runtime.Simulation.CurrentTick;
         return FromPublished(runtime.Simulation.SessionId, player, runtime.RuntimeSettings.Composition.Key,
             runtime.Simulation.Clock.TicksPerSecond, tick, runtime.GetMatchState(),
-            runtime.Progress.CaptureFirst(player, tick), runtime.Progress.Capture(player, tick), item => Subject(runtime, item));
+            runtime.Progress.CaptureFirst(player, tick), runtime.Progress.Capture(player, tick), item => Subject(runtime, item), BestUnits(runtime, player));
+    }
+
+    private static List<MatchDebriefUnit> BestUnits(MatchRuntime runtime, PlayerId player)
+    {
+        var units = new List<MatchDebriefUnit>();
+        Add(player);
+        // The other sides stay secret until the match has a result.
+        if (runtime.GetMatchState() is { IsTerminal: true, HasResult: true, Outcome: MatchOutcome.Victory or MatchOutcome.Draw })
+            foreach (var participant in runtime.MatchConfiguration.Participants)
+                if (participant.Player != player && units.Count + UnitExperienceRules.RecordsPerSide <= MatchDebriefSummary.MaximumUnits) Add(participant.Player);
+        return units;
+
+        void Add(PlayerId side)
+        {
+            foreach (UnitServiceRecord record in UnitExperienceRules.BestOf(runtime.Simulation.Entities, runtime.Services.CombatRuntime.LostUnits, UnitFactory.ToFactionId(side)))
+                units.Add(new(side == player, Clean(runtime.Services.UnitDefinitions.TryGet(record.Unit, out var definition) ? definition.DisplayName : "", "UNIT"),
+                    record.Rank, record.Points, record.Destroyed, record.DamageDealt, record.DamageSurvived, record.Lost));
+        }
     }
 
     internal static MatchDebriefSummary FromPublished(SimulationSessionId session, PlayerId player, string scenario,
         int tickRate, SimulationTick through, MatchState state, IReadOnlyList<GameplayProgressEvent> first,
-        IReadOnlyList<GameplayProgressEvent> latest, Func<GameplayProgressEvent, string> subject)
+        IReadOnlyList<GameplayProgressEvent> latest, Func<GameplayProgressEvent, string> subject, IReadOnlyList<MatchDebriefUnit>? bestUnits = null)
     {
         bool hasResult = state.IsTerminal && state.HasResult && state.Outcome is MatchOutcome.Victory or MatchOutcome.Draw;
         var retained = new Dictionary<ulong, (GameplayProgressEvent Event, MatchDebriefEventKind Kind, MatchDebriefEvidence Evidence)>();
@@ -143,7 +176,7 @@ public static class MatchDebriefCapture
         };
         if (hasResult) rows.Add(new(end, MatchDebriefEventKind.MatchEnded, 0, "PUBLIC MATCH RESULT", null, MatchDebriefEvidence.PublicResult));
         return new(MatchDebriefSummary.CurrentSchemaVersion, session.Value, player.Value, scenario, tickRate,
-            state.StartedAtTick.Value, through.Value, hasResult ? end : null, outcome, reason, ordered.Length > limit, rows);
+            state.StartedAtTick.Value, through.Value, hasResult ? end : null, outcome, reason, ordered.Length > limit, rows, bestUnits);
 
         void Add(IReadOnlyList<GameplayProgressEvent> source, MatchDebriefEvidence evidence)
         {

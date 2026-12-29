@@ -67,6 +67,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
     public int LastGuidanceVertexCount { get; private set; }
     internal int LastWorldCorners { get; private set; }
     internal int LastWorldMeters { get; private set; }
+    internal int LastRankMarks { get; private set; }
     private readonly HudRect[] _worldLabelBounds = new HudRect[64];
     internal int LastWorldLabels { get; private set; }
 
@@ -96,7 +97,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         LastGuidanceBounds = default;
         LastGuidanceTextSize = 0;
         LastGuidanceVertexCount = 0;
-        LastWorldCorners = LastWorldMeters = 0;
+        LastWorldCorners = LastWorldMeters = LastRankMarks = 0;
         LastWorldLabels = 0;
         LastLogisticsCapacityItems = LastLogisticsCapacityOmitted = 0;
 
@@ -316,6 +317,16 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                 _skin.Bar(new(x+25*scale,y+5*scale,23*scale,3*scale), facts.AmmunitionFraction, new(.7f,.85f,1,1));
             }
         }
+        if (!symbols)
+            foreach (RankView unit in snapshot.Ranks.Units)
+            {
+                var anchor = camera.WorldToScreen(unit.Top, width, height);
+                if (!anchor.IsVisible) continue;
+                LastRankMarks++;
+                // One stripe for every rank, above the place of the health bar.
+                for (int stripe = 0; stripe < (int)unit.Rank; stripe++)
+                    _skin.Bar(new(anchor.Position.X - 7 * scale, anchor.Position.Y - (17 + stripe * 4) * scale, 14 * scale, 2.5f * scale), 1, RankSnapshot.Color);
+            }
         if (targeting.HasPointerTarget)
         {
             var point = camera.WorldToScreen(targeting.PointerWorldTarget, width, height);

@@ -167,7 +167,7 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
         foreach (EntityId sensorEntity in entities.Query<VisualSensorState, WorldTransform>(QueryIterationOrder.StableByEntityIndex))
         {
             if (!_found.TryGetValue(sensorEntity, out List<EntityId>? targets) || targets.Count == 0) continue;
-            VisualSensorState sensor = entities.GetComponent<VisualSensorState>(sensorEntity);
+            VisualSensorState sensor = UnitExperienceRules.SensorOf(entities, sensorEntity, entities.GetComponent<VisualSensorState>(sensorEntity));
             if (!IsSensorDue(context.Tick, sensorEntity, sensor.UpdateIntervalTicks)) continue;
             Vector3 position = entities.GetComponent<WorldTransform>(sensorEntity).Position;
             int kept = 0;
@@ -197,8 +197,8 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
         {
             int traceBudget = NextSensorBudget(context.Tick);
             VisualSensorState sensor =
-                context.Entities.GetComponent<VisualSensorState>(
-                    sensorEntity);
+                UnitExperienceRules.SensorOf(context.Entities, sensorEntity, context.Entities.GetComponent<VisualSensorState>(
+                    sensorEntity));
             WorldTransform transform =
                 context.Entities.GetComponent<WorldTransform>(
                     sensorEntity);

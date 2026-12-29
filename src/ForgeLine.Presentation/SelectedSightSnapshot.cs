@@ -59,7 +59,7 @@ public sealed record SelectedSightSnapshot(SimulationSessionId Session, EntityId
             }
             if (result is null)
             {
-                float visual = entities.TryGetComponent(id, out VisualSensorState sensor) ? sensor.RangeMeters : 0;
+                float visual = entities.TryGetComponent(id, out VisualSensorState sensor) ? UnitExperienceRules.SensorOf(entities, id, sensor).RangeMeters : 0;
                 float weapon = entities.TryGetComponent(id, out WeaponState state) &&
                     scenario.Services.Weapons.TryGet(state.WeaponId, out WeaponDefinition? direct) && direct is not null ? direct.RangeMeters : 0;
                 ArtilleryWeaponDefinition? artillery = null;

@@ -260,6 +260,7 @@ public sealed class UnitFactory
         _entities.AddComponent(
             entity,
             HealthState.Full(definition.MaximumHealth));
+        _entities.AddComponent(entity, new UnitExperience(definition.RankBonus, 0, 0, 0, 0, 0, default));
         if (definition.TargetClass == TargetClass.Infantry)
         {
             _entities.AddComponent(
@@ -336,7 +337,7 @@ public sealed class UnitFactory
         }
     }
 
-    private static FactionId ToFactionId(PlayerId owner)
+    internal static FactionId ToFactionId(PlayerId owner)
     {
         if (owner.Value > uint.MaxValue)
         {

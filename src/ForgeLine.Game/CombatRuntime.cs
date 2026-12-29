@@ -72,6 +72,19 @@ public sealed class CombatRuntime
     private double _totalDamageApplied;
     private ulong _totalDestructions;
 
+    private readonly List<UnitServiceRecord> _lost = [];
+
+    /// <summary>The best units that each side has lost, for the report after the match.</summary>
+    public IReadOnlyList<UnitServiceRecord> LostUnits => _lost;
+
+    internal void RecordLoss(in UnitServiceRecord record)
+    {
+        FactionId side = record.Side;
+        _lost.Add(record);
+        if (_lost.Count(item => item.Side == side) > UnitExperienceRules.RecordsPerSide)
+            _lost.Remove(UnitExperienceRules.Sort(_lost.Where(item => item.Side == side)).Last());
+    }
+
     internal event Action<Guid, EntityId, double>? DeveloperDamageApplied;
 
     public SimulationTick CurrentTick => _tick;

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+<resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+<resheader name="version"><value>2.0</value></resheader>
+<data name="None" xml:space="preserve"><value>NO RANK</value></data>
+<data name="Seasoned" xml:space="preserve"><value>SEASONED</value></data>
+<data name="Veteran" xml:space="preserve"><value>VETERAN</value></data>
+<data name="Elite" xml:space="preserve"><value>ELITE</value></data>
+<data name="Rank" xml:space="preserve"><value>RANK: {0}</value></data>
+<data name="Results" xml:space="preserve"><value>RANK: {0} / DESTROYED {1} / DAMAGE {2:0}</value></data>
+<data name="Next" xml:space="preserve"><value> / {0:0}% TO {1}</value></data>
+<data name="Bonuses" xml:space="preserve"><value>RELOAD -{0:0}% / RECOVERY +{1:0}% / SIGHT +{2:0}%</value></data>
+<data name="Report" xml:space="preserve"><value>{0}: {1} / {2} / DESTROYED {3} / DAMAGE {4:0} / SURVIVED {5:0}</value></data>
+<data name="Own" xml:space="preserve"><value>OWN</value></data>
+<data name="Enemy" xml:space="preserve"><value>ENEMY</value></data>
+<data name="Lost" xml:space="preserve"><value> / LOST</value></data>
+</root>
