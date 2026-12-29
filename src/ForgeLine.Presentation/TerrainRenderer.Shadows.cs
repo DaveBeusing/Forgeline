@@ -10,6 +10,9 @@ public sealed partial class TerrainRenderer
     private readonly ulong?[] _keptGround = new ulong?[GraphicsShadowCascades.MaximumCount];
     private readonly int[] _keptVersion = new int[GraphicsShadowCascades.MaximumCount];
 
+    /// <summary>The pieces of ground in the shadow view that was drawn last. The graphics device counts each one as a caster.</summary>
+    public int LastShadowPatches { get; private set; }
+
     /// <summary>
     /// Draws the ground into one shadow view. It has the same shape as in the picture, so the camera has to be known: call
     /// <see cref="Prepare(RtsCamera, int, int)"/> first.
@@ -55,6 +58,7 @@ public sealed partial class TerrainRenderer
         context.SetVertexConstants(constants);
         context.SetIndexBuffer(_indices, GraphicsIndexFormat.ThirtyTwoBit);
         DrawPatches(context, frame.Cascade, _nodes.Count, DescribeNodes());
+        LastShadowPatches = _nodes.Count;
         _shadowTriangles += (long)_nodes.Count * TerrainPatch.Indices / 3;
         return 1;
     }
