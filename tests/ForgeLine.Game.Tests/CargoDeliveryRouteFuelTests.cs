@@ -15,8 +15,10 @@ public sealed class CargoDeliveryRouteFuelTests
     private static readonly Vector3 Start = new(4.0f, 0.0f, 4.0f);
     private static readonly Vector3 Destination = new(60.0f, 0.0f, 4.0f);
 
-    [Fact]
-    public void PhysicalDetourBeyondMovementFuelIsDeferredBeforeTravel()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void PhysicalDetourBeyondMovementFuelIsDeferredBeforeTravel(bool rescued)
     {
         var settings = new WorldGridSettings
         {
@@ -215,5 +217,13 @@ public sealed class CargoDeliveryRouteFuelTests
         Assert.Equal(
             1UL,
             navigation.LastDiagnostics.QueuedPathCount);
+
+        // Nobody can refill the truck. It goes on as soon as somebody brings fuel,
+        // and after a minute of waiting also on its reserve.
+        if (rescued) Assert.True(inventories.Add(fuelInventory, ResourceIds.Fuel, 8.0).Succeeded);
+        simulation.RunTicks(rescued ? 60UL : 1_100UL, TestContext.Current.CancellationToken);
+        Assert.Equal(!rescued, simulation.Entities.GetComponent<WorldTransform>(truck).Position == Start);
+        simulation.RunTicks(1_500, TestContext.Current.CancellationToken);
+        Assert.Equal(40.0, inventories.GetQuantity(destinationInventory, ResourceIds.Steel), precision: 6);
     }
 }

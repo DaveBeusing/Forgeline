@@ -23,7 +23,7 @@ or generator version. Version 1 defines no optional rule bits; Options must be z
 Dimensions are 1..256 chunks, samples 2..129, region size 1..32 and chunk size
 1..16,000,000 mm. Size must be divisible by samples minus one, making the lattice
 spacing an exact integer millimeter count. The allocation contract counts every
-per-chunk height sample (including duplicated border storage), at most 4,000,000.
+per-chunk height sample (including duplicated border storage), at most 4,400,000.
 The final included chunk must fit signed int X/Z. Validation precedes generation
 or fingerprint serialization and performs products in signed 64-bit arithmetic.
 

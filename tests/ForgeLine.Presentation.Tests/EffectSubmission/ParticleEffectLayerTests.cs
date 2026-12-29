@@ -31,7 +31,7 @@ public sealed class ParticleEffectLayerTests
                 Assert.True(definition.Reach >= layer.ReachMeters);
                 for (int i = 0; i < 32; i++)
                 {
-                    Vector3 velocity = layer.InitialVelocity(i * .3f, .3f + i / 31f * .7f, Quaternion.Identity);
+                    Vector3 velocity = ParticleEffectSubmissionTests.Velocity(layer, i * .3f, .3f + i / 31f * .7f, Quaternion.Identity);
                     Assert.True(velocity.Length() * layer.Descriptor.LifetimeSeconds <= layer.ReachMeters + .001f);
                 }
             }
@@ -88,10 +88,41 @@ public sealed class ParticleEffectLayerTests
             .Select(i => ParticleEffectSubmissionTests.Effect((uint)i, VfxEffectKind.ExplosionVehicle, position: new(i - 30, 0, 0))).ToArray();
         var world = ParticleEffectSubmissionTests.World(effects);
         for (int i = 0; i < 12; i++) submission.Prepare(world, ParticleEffectSubmissionTests.Camera(280), 1280, 720, i == 0 ? 0 : .1, false);
-        Assert.True(submission.Diagnostics.DroppedParticles > 0);
         Assert.Equal(60, submission.Diagnostics.ActiveEmitters);
         Assert.Equal(0, submission.Diagnostics.SuppressedEffects);
-        Assert.Equal(60 * 2, Visuals(submission).Count(x => x == ParticleVisualKind.Explosion));
+        // Fewer clouds stand for all of them, but no fireball is missing.
+        Assert.InRange(Visuals(submission).Count(x => x == ParticleVisualKind.Explosion), 60, 60 * 4);
+        Assert.Equal(0UL, submission.Diagnostics.DroppedParticles);
+    }
+
+    [Fact]
+    public void FewerCloudsStandForAsManyAndTheirNumberGrowsBackSlowly()
+    {
+        var submission = ParticleEffectSubmissionTests.Create(ParticleQuality.Medium);
+        RenderInstance[] clouds = [.. Enumerable.Range(1, 60).Select(i =>
+            ParticleEffectSubmissionTests.Effect((uint)i, VfxEffectKind.SmokeScreen, true, new(i % 10 * 3 - 15, 0, i / 10 * 3 - 9)) with
+                { Transform = new(new(i % 10 * 3 - 15, 0, i / 10 * 3 - 9), Quaternion.Identity, new(10)) })];
+        var camera = ParticleEffectSubmissionTests.Camera(40);
+        for (int i = 0; i < 20; i++) submission.Prepare(ParticleEffectSubmissionTests.World(clouds), camera, 1280, 720, .1, false);
+        float crowded = submission.Diagnostics.SmokeShare;
+        Assert.InRange(crowded, .01f, .8f);
+        foreach (ref readonly ParticleBatch batch in submission.Batches)
+        {
+            if (batch.Layers == 0) continue;
+            Assert.Equal(batch.Count, batch.Layers * batch.Kept, .01f);
+            (int stride, int count) = (batch.Stride, batch.Count);
+            Assert.Equal(count, Enumerable.Range(0, count).Select(i => i * stride % count).Distinct().Count());
+        }
+        // The other clouds are gone, and what is left must not change at once.
+        var few = ParticleEffectSubmissionTests.World(clouds[..1]);
+        float last = crowded;
+        for (int i = 0; i < 120; i++)
+        {
+            submission.Prepare(few, camera, 1280, 720, 1 / 60.0, false);
+            Assert.InRange(submission.Diagnostics.SmokeShare, last, last + .1f);
+            last = submission.Diagnostics.SmokeShare;
+        }
+        Assert.InRange(last, .99f, 1);
     }
 
     [Fact]
@@ -199,10 +230,10 @@ public sealed class ParticleEffectLayerTests
     {
         ParticleLayer[] layers = ParticleEffectDefinitions.All[(int)VfxEffectKind.ExplosionMedium].Layers;
         ParticleLayer trail = Assert.Single(layers, x => x.Trail > 0), clods = Assert.Single(layers, x => x.Descriptor.Visual == ParticleVisualKind.Debris);
-        Assert.Equal(clods.Descriptor.Count, trail.PathOf(trail.Descriptor.Count - 1) + 1);
-        Assert.Equal((clods.Descriptor.SpeedMetersPerSecond, clods.Descriptor.Gravity, clods.Rise, clods.Descriptor.LifetimeSeconds),
-            (trail.Descriptor.SpeedMetersPerSecond, trail.Descriptor.Gravity, trail.Rise, trail.Descriptor.LifetimeSeconds));
-        for (int i = 1; i < trail.Trail; i++) Assert.True(trail.Age(i, trail.Descriptor.Count, 1, false) < trail.Age(i - 1, trail.Descriptor.Count, 1, false));
+        Assert.Equal(clods.Descriptor.Count, trail.Descriptor.Count / trail.Trail);
+        Assert.Equal((clods.Descriptor.SpeedMetersPerSecond, clods.Descriptor.Gravity, clods.Rise, clods.Drag, clods.Descriptor.LifetimeSeconds),
+            (trail.Descriptor.SpeedMetersPerSecond, trail.Descriptor.Gravity, trail.Rise, trail.Drag, trail.Descriptor.LifetimeSeconds));
+        Assert.True(trail.TrailSeconds > 0);
     }
 
     [Fact]

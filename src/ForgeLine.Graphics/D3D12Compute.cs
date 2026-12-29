@@ -60,6 +60,8 @@ internal sealed partial class D3D12GraphicsDevice
             GraphicsWritableTextureFormat.R32Float => Format.R32_Float,
             GraphicsWritableTextureFormat.R32Uint => Format.R32_UInt,
             GraphicsWritableTextureFormat.Rgba16Float => Format.R16G16B16A16_Float,
+            GraphicsWritableTextureFormat.Rg11B10Float => Format.R11G11B10_Float,
+            GraphicsWritableTextureFormat.Rgb10A2Unorm => Format.R10G10B10A2_UNorm,
             _ => Format.R8G8B8A8_UNorm
         };
         D3D12MemoryPool.PooledResource memory = _computedMemory!.Create(

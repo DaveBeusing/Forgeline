@@ -1,0 +1,20 @@
+{
+  "id": "mesh.world.settlement.damage.shop_plaster_b.damaged",
+  "type": "mesh",
+  "source": "shop_plaster_b.damaged.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.damage.shop_plaster_b.damaged_lod1",
+      "maxDistance": 260
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.settlement.damage.shop_plaster_b.damaged_lod2",
+      "maxDistance": 780
+    }
+  ]
+}

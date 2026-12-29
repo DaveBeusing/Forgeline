@@ -8,14 +8,16 @@ namespace ForgeLine.Graphics.Tests;
 
 public sealed class D3D12FrameGraphTests
 {
-    [Fact]
-    public void DynamicBackgroundLeavesTemporalCameraAndMotionSubmissionAvailable()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void DynamicBackgroundLeavesTemporalCameraAndMotionSubmissionAvailable(bool inSteps)
     {
         using var platform = new WindowsPlatform();
         using IWindow window = Open(platform);
         using var graphics = (D3D12GraphicsDevice)GraphicsDeviceFactory.CreateForWindow(window, Configuration);
         Configure(graphics);
-        graphics.ConfigurePostProcessing(new() { Antialiasing = AntialiasingMode.Temporal });
+        graphics.ConfigurePostProcessing(new() { Antialiasing = AntialiasingMode.Temporal, InSteps = inSteps });
         Matrix4x4 projection = GraphicsDepth.CreatePerspectiveFieldOfView(.6f, 4f / 3, .5f, 500);
         for (int i = 0; i < 3; i++)
             graphics.CaptureFrame(new GraphicsColor(.125f, .25f, .5f, 1) { IsSceneLight = true }, context =>
@@ -83,8 +85,10 @@ public sealed class D3D12FrameGraphTests
         Assert.Equal(0, graphics.Diagnostics.Debug.WarningCount);
     }
 
-    [Fact]
-    public void BothKindsOfBarriersAndSharedMemoryGiveTheSamePicture()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void BothKindsOfBarriersAndSharedMemoryGiveTheSamePicture(bool inSteps)
     {
         byte[]? expected = null;
         foreach (bool enhanced in new[] { false, true })
@@ -96,11 +100,17 @@ public sealed class D3D12FrameGraphTests
                     Configuration with { AllowEnhancedBarriers = enhanced, ShareTargetMemory = share });
                 if (!graphics.SupportsAtmosphere) return;
                 Configure(graphics);
+                graphics.ConfigurePostProcessing(graphics.PostProcessing with { InSteps = inSteps, Look = new() { Exposure = new(-3, .1f, .1f) } });
                 Assert.Equal(share, graphics.FrameMemory.TotalBytes < graphics.FrameMemory.SeparateBytes);
                 Assert.True(enhanced || !graphics.UsesEnhancedBarriers);
                 byte[] picture = [];
                 // More frames than buffers, so every target is taken over several times.
-                for (int i = 0; i < 5; i++) picture = graphics.CaptureFrame(GraphicsColor.ForgeLineClear, Draw);
+                for (int i = 0; i < 5; i++)
+                {
+                    picture = graphics.CaptureFrame(GraphicsColor.ForgeLineClear, Draw);
+                    // Only ordinary frames measure the brightness.
+                    graphics.RenderFrame(GraphicsColor.ForgeLineClear, Draw);
+                }
                 expected ??= picture;
                 Assert.Equal(expected, picture);
                 Assert.Equal(0, graphics.Diagnostics.Debug.ErrorCount);

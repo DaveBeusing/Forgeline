@@ -75,6 +75,7 @@ public sealed class DirectionalShadowIntegrationTests
 
         byte[] Capture(bool prepare)
         {
+            terrain.Prepare(camera, 320, 240);
             if (prepare) objects.Prepare(camera, world, new(320, 240, 1, shadow));
             byte[] picture = graphics.CaptureFrame(GraphicsColor.ForgeLineClear, context =>
             {
@@ -211,6 +212,7 @@ public sealed class DirectionalShadowIntegrationTests
                 includeHidden ? [visible, hidden] : [visible]));
             var world = new RenderWorld();
             Assert.True(world.Update(snapshots));
+            renderer.Prepare(camera, graphics.Diagnostics.Surface.Width, graphics.Diagnostics.Surface.Height);
             return graphics.CaptureFrame(GraphicsColor.ForgeLineClear, context =>
             {
                 if (enabled)

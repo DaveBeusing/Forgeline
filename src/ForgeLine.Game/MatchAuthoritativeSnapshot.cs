@@ -25,7 +25,7 @@ public sealed record MatchAuthoritativeSnapshot(
     InventoryStoreSnapshot Inventories,
     IReadOnlyList<AuthoritativeDomainSnapshot> Domains)
 {
-    public const int CurrentSchemaVersion = 33;
+    public const int CurrentSchemaVersion = 34;
 
     private static readonly JsonSerializerOptions s_jsonOptions =
         new()
@@ -70,6 +70,8 @@ public sealed record MatchAuthoritativeSnapshot(
             domains.Add(CaptureDomain("world.settlement_buildings.v1", scenario.Services.SettlementBuildings.CaptureChanges()));
         if (scenario.Services.DerivedCover.CaptureCraters() is { Length: > 0 } craters)
             domains.Add(CaptureDomain("world.craters.v1", craters));
+        if (scenario.Services.SettlementKnowledge.HasKnownChanges)
+            domains.Add(CaptureDomain("world.settlement_knowledge.v1", scenario.Services.SettlementKnowledge.CaptureAuthoritative()));
         // Keep the legacy no-rules snapshot unchanged for existing save compatibility.
         if (operations.Count > 0)
             domains.Add(CaptureDomain("operations.rules", operations));

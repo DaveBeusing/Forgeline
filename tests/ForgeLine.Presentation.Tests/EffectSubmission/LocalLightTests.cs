@@ -271,7 +271,7 @@ public sealed class LocalLightTests
             var lights = new LocalLightRenderer(graphics, lighting) { Steady = true };
             var world = World(instances);
             var shadow = DirectionalShadowProjection.Create(camera.CaptureState(), lighting, graphics.DirectionalShadows)[0];
-            ground.Prepare(camera, 320, 200, shadow);
+            ground.Prepare(camera, 320, 200);
             void Draw(IGraphicsCommandContext context)
             {
                 context.BeginDirectionalShadowPass(shadow);
