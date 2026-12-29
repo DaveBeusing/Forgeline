@@ -3480,7 +3480,7 @@ internal sealed class ClientApplication
             new LoadGameModel(startupSaves);
         using var newGameSelection = new NewGameSelectionController(newGame, generatedMaps ??
             new ClientGeneratedMapStore(Path.Combine(ResolveSaveDirectory(), "generated-maps"), menuAssets?.Manifest.ContentSignature ?? string.Empty, menuAssets),
-            new WindowsSeedClipboard(window.NativeHandle.Value));
+            new WindowsSeedClipboard(window.NativeHandle.Value), settings: new SkirmishSettingsStore(Path.Combine(ResolveSaveDirectory(), SkirmishSettingsStore.FileName)));
         var settingsInteraction =
             new SettingsInteractionModel();
         var settings = new SettingsModel(ClientSettingsFrontendAdapter.ToSnapshot(_settings));

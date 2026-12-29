@@ -47,7 +47,7 @@ public sealed partial class FrontendOverlayRenderer
         int width = context.Width, height = context.Height;
         float scale = layout.Scale;
         _vertexCount = 0; LastSkinnedControlCount = 0;
-        _vertexLimit = MaxVertices;
+        _vertexLimit = view.MapPreview is null ? MaxVertices : MaxDetailVertices;
         skin.Begin(width, height, context.FrameIndex);
         bool paused = view.Kind == FrontendSurfaceKind.PauseMenu || view.PauseContext;
         bool navigation = view.Kind is FrontendSurfaceKind.MainMenu or FrontendSurfaceKind.PauseMenu;
@@ -199,6 +199,7 @@ public sealed partial class FrontendOverlayRenderer
                 Control(layout.PrimaryAction, "control.button", false, false, false, false);
                 Row(view.DisabledPrimaryAction, layout.PrimaryAction with { X = layout.PrimaryAction.X + 16 * scale, Width = layout.PrimaryAction.Width - 32 * scale }, ForgeLineUiPalette.TextDisabled, 17, true, UiTextAlignment.Center);
             }
+            if (view.MapPreview is { } preview) MapPreview(preview, layout.MapPreview);
             Action(view.PrimaryAction, layout.PrimaryAction, true, view.PrimaryHovered, view.PrimaryPressed);
             Action(view.SecondaryAction, layout.SecondaryAction, false, view.SecondaryHovered, view.SecondaryPressed);
         }
@@ -230,6 +231,61 @@ public sealed partial class FrontendOverlayRenderer
         _text.Render(context);
         LastRenderedVertexCount = _vertexCount + skin.Diagnostics.Vertices + _text.VertexCount + (fullImage ? 6 : 0);
 
+        void MapPreview(MapPreviewView preview, FrontendRegion place)
+        {
+            if (place.Width <= 0) return;
+            float frame = MathF.Max(1, MathF.Round(2 * scale));
+            Fill(new(place.X - frame, place.Y - frame, place.Width + 2 * frame, place.Height + 2 * frame), ForgeLineUiPalette.Border, ForgeLineUiPalette.Border);
+            if (preview.Picture is not { } picture)
+            {
+                Fill(place, deep, deep);
+                var hint = Wrap(preview.Hint, MathF.Max(1, place.Width - 32 * scale) / scale, 16);
+                for (int i = 0; i < Math.Min(4, hint.Length); i++)
+                    Row(hint[i], new(place.X + 16 * scale, place.Y + place.Height * .5f + (i - hint.Length * .5f) * 24 * scale, place.Width - 32 * scale, 24 * scale),
+                        ForgeLineUiPalette.TextMuted, 16, false, UiTextAlignment.Center);
+                return;
+            }
+            const int side = MapPreviewPicture.Side;
+            float cell = place.Width / side;
+            for (int z = 0; z < side; z++)
+                for (int x = 0; x < side;)
+                {
+                    int end = x + 1;
+                    Vector4 color = picture.Ground[z * side + x];
+                    while (end < side && picture.Ground[z * side + end] == color) end++;
+                    Fill(new(place.X + x * cell, place.Y + z * cell, (end - x) * cell, cell), color, color);
+                    x = end;
+                }
+            foreach (MapPreviewLine line in picture.Lines)
+            {
+                Vector2 from = Point(line.From), to = Point(line.To), along = to - from;
+                if (along.LengthSquared() < .01f) continue;
+                Vector2 across = Vector2.Normalize(new(-along.Y, along.X)) * MathF.Max(1.5f, line.Width * place.Width) * .5f;
+                Vector2 a = Clip(from + across), b = Clip(to + across), c = Clip(to - across), d = Clip(from - across);
+                EmitTriangle(a.X, a.Y, b.X, b.Y, c.X, c.Y, line.Color);
+                EmitTriangle(a.X, a.Y, c.X, c.Y, d.X, d.Y, line.Color);
+            }
+            foreach (MapPreviewMark mark in picture.Marks)
+            {
+                bool labeled = mark.Label.Length > 0;
+                float size = MathF.Max(labeled ? 18 * scale : 2, mark.Size * place.Width);
+                Vector2 center = Point(mark.Position);
+                var square = new FrontendRegion(Math.Clamp(center.X - size / 2, place.X, place.Right - size), Math.Clamp(center.Y - size / 2, place.Y, place.Bottom - size), size, size);
+                if (size > 5) Fill(new(square.X - 1, square.Y - 1, size + 2, size + 2), new(0, 0, 0, 1), new(0, 0, 0, 1));
+                Fill(square, mark.Color, mark.Color);
+                if (labeled) Row(mark.Label, square, new(0, 0, 0, 1), size * .8f / scale, true, UiTextAlignment.Center);
+            }
+            // The names of the colors, three in a line.
+            for (int i = 0; i < Math.Min(6, preview.Legend.Count); i++)
+            {
+                var entry = new FrontendRegion(place.X + i % 3 * place.Width / 3, place.Bottom + (10 + i / 3 * 22) * scale, place.Width / 3, 20 * scale);
+                Fill(new(entry.X, entry.Y + 5 * scale, 10 * scale, 10 * scale), preview.Legend[i].Color, preview.Legend[i].Color);
+                Row(preview.Legend[i].Name, entry with { X = entry.X + 16 * scale, Width = entry.Width - 20 * scale }, ForgeLineUiPalette.TextMuted, 12);
+            }
+
+            Vector2 Point(Vector2 part) => new(place.X + Math.Clamp(part.X, 0, 1) * place.Width, place.Y + Math.Clamp(part.Y, 0, 1) * place.Height);
+            Vector2 Clip(Vector2 pixel) => new(Math.Clamp(pixel.X, place.X, place.Right) / width * 2 - 1, 1 - Math.Clamp(pixel.Y, place.Y, place.Bottom) / height * 2);
+        }
         void Colored(int start, int count) { context.SetPipeline(_pipeline); context.SetVertexBuffer(buffer!, VertexStride); context.Draw(count, start); }
         void Text(string text, FrontendRegion region, Vector4 color, float factor = 1) =>
             EmitText(text, region.X, region.Y, color, width, height, scale * factor, MathF.Max(1, region.Width / (scale * factor)));

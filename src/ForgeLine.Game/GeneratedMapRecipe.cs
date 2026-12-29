@@ -28,6 +28,9 @@ public sealed record GeneratedMapRecipe
     /// <summary>The climate, which only changes the picture. Null is the temperate one and is not written.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? BiomeProfileId { get; init; }
+    /// <summary>How many villages, towns, factories and farms, compared with the usual 1,000. Null is the usual number and is not written.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? SettlementDensityPermille { get; init; }
     public int ScatterDensityPermille { get; init; } = 650;
     public int MaximumScatterInstances { get; init; } = 1_000_000;
 
@@ -42,7 +45,7 @@ public sealed record GeneratedMapRecipe
             Generation = Terrain.Generation with
             {
                 WidthInChunks = widthInChunks, HeightInChunks = heightInChunks,
-                GeographyProfileId = ProceduralStrategicLayoutGenerator.ProfileFor(widthInChunks, heightInChunks, Rivers)
+                GeographyProfileId = ProceduralStrategicLayoutGenerator.ProfileFor(widthInChunks, heightInChunks, Rivers, CornerStarts)
             }
         }
     };
@@ -59,7 +62,22 @@ public sealed record GeneratedMapRecipe
             Generation = Terrain.Generation with
             {
                 TerrainProfileId = count == 0 ? ProceduralTerrainRecipe.ProfileId : ProceduralTerrainRecipe.RiverProfileId,
-                GeographyProfileId = ProceduralStrategicLayoutGenerator.ProfileFor(Terrain.Generation.WidthInChunks, Terrain.Generation.HeightInChunks, count)
+                GeographyProfileId = ProceduralStrategicLayoutGenerator.ProfileFor(Terrain.Generation.WidthInChunks, Terrain.Generation.HeightInChunks, count, CornerStarts)
+            }
+        }
+    };
+
+    /// <summary>Whether the bases stand in opposite corners instead of opposite sides.</summary>
+    [JsonIgnore]
+    public bool CornerStarts => ProceduralStrategicLayoutGenerator.HasCornerStarts(Terrain.Generation.GeographyProfileId);
+
+    public GeneratedMapRecipe WithCornerStarts(bool corners) => this with
+    {
+        Terrain = Terrain with
+        {
+            Generation = Terrain.Generation with
+            {
+                GeographyProfileId = ProceduralStrategicLayoutGenerator.ProfileFor(Terrain.Generation.WidthInChunks, Terrain.Generation.HeightInChunks, Rivers, corners)
             }
         }
     };
@@ -70,19 +88,20 @@ public sealed record GeneratedMapRecipe
             throw new InvalidDataException("Unsupported generated map generator version or missing terrain recipe.");
         Terrain.Validate();
         var grid = Terrain.Generation;
-        bool river = Rivers > 0;
-        bool large = grid.GeographyProfileId == ProceduralStrategicLayoutGenerator.LargeGeographyProfile || river && grid.WidthInChunks > ProceduralStrategicLayoutGenerator.StandardSideInChunks;
+        bool river = Rivers > 0, turned = ProceduralStrategicLayoutGenerator.IsTurned(grid.GeographyProfileId);
+        bool large = grid.GeographyProfileId == ProceduralStrategicLayoutGenerator.LargeGeographyProfile || turned && grid.WidthInChunks > ProceduralStrategicLayoutGenerator.StandardSideInChunks;
         var (smallest, largest) = large ? (ProceduralStrategicLayoutGenerator.StandardSideInChunks + 1, ProceduralStrategicLayoutGenerator.LargeSideInChunks)
             : (8, ProceduralStrategicLayoutGenerator.StandardSideInChunks);
         if (grid.Origin != new ChunkCoordinate(0, 0) || grid.WidthInChunks < smallest || grid.WidthInChunks > largest ||
             grid.HeightInChunks < smallest || grid.HeightInChunks > largest || grid.RegionSizeInChunks != 8 ||
             grid.ClimateProfileId != "climate.temperate.v1" ||
-            !large && !river && grid.GeographyProfileId != ProceduralStrategicLayoutGenerator.GeographyProfile ||
+            !large && !turned && grid.GeographyProfileId != ProceduralStrategicLayoutGenerator.GeographyProfile ||
             river != (grid.TerrainProfileId == ProceduralTerrainRecipe.RiverProfileId) ||
             grid.RulesProfileId != ProceduralStrategicLayoutGenerator.RulesProfile ||
             TacticalProfileId != "tactical.site-cover.v1" || !EnvironmentScatterProfile.IsKnown(ScatterProfileId) ||
             MaterialProfileId != "terrain.biome.v1" ||
             SettlementProfileId is not null && !SettlementGenerator.IsProfile(SettlementProfileId) ||
+            SettlementDensityPermille is { } density && (SettlementProfileId is null || density is < SettlementGenerator.LowestDensityPermille or > SettlementGenerator.HighestDensityPermille or 1000) ||
             // The desert settlement uses models that no other climate loads.
             SettlementGenerator.IsDesert(SettlementProfileId) && BiomeProfileId != BiomeProfiles.Desert ||
             !BiomeProfiles.IsValidChoice(BiomeProfileId))

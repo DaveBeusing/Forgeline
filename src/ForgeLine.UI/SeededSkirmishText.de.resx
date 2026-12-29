@@ -12,7 +12,6 @@
 <data name="Town" xml:space="preserve"><value>STADT</value></data>
 <data name="Industrial" xml:space="preserve"><value>INDUSTRIE</value></data>
 <data name="Temperate" xml:space="preserve"><value>NATUR</value></data>
-<data name="Sparse" xml:space="preserve"><value>NATUR / LOCKER</value></data>
 <data name="Climate" xml:space="preserve"><value>KLIMA</value></data>
 <data name="Summer" xml:space="preserve"><value>SOMMER</value></data>
 <data name="Winter" xml:space="preserve"><value>WINTER</value></data>
@@ -53,4 +52,51 @@
 <data name="SizeAdvice" xml:space="preserve"><value>DIESE GROESSE BRAUCHT ETWA {0} GB SPEICHER, DIESER PC HAT {1} GB. VORBEREITUNG: ETWA {2} S.</value></data>
 <data name="GeneratedFooter" xml:space="preserve"><value>TAB / HOCH / RUNTER  FOKUS   LINKS / RECHTS  AENDERN   ENTER  PRUEFEN / STARTEN</value></data>
 <data name="SeedFooter" xml:space="preserve"><value>TAB WEITER   SEED EINGEBEN   STRG+A  ERSETZEN   STRG+C / V  KOPIEREN / EINFUEGEN   RUECKTASTE  LOESCHEN</value></data>
+<data name="Preset" xml:space="preserve"><value>VORLAGE</value></data>
+<data name="PresetNone" xml:space="preserve"><value>EIGENE AUSWAHL</value></data>
+<data name="PresetOpenLand" xml:space="preserve"><value>OFFENES LAND</value></data>
+<data name="PresetRiverTowns" xml:space="preserve"><value>STAEDTE AM FLUSS</value></data>
+<data name="PresetWinterForest" xml:space="preserve"><value>WINTERWALD</value></data>
+<data name="PresetFactories" xml:space="preserve"><value>FABRIKGUERTEL</value></data>
+<data name="PresetDesert" xml:space="preserve"><value>WUESTENBERGE</value></data>
+<data name="Settlements" xml:space="preserve"><value>ORTE</value></data>
+<data name="NoSettlements" xml:space="preserve"><value>KEINE</value></data>
+<data name="FewSettlements" xml:space="preserve"><value>WENIGE</value></data>
+<data name="NormalSettlements" xml:space="preserve"><value>NORMAL</value></data>
+<data name="ManySettlements" xml:space="preserve"><value>VIELE</value></data>
+<data name="Forest" xml:space="preserve"><value>WALD</value></data>
+<data name="LightForest" xml:space="preserve"><value>LICHT</value></data>
+<data name="NormalForest" xml:space="preserve"><value>NORMAL</value></data>
+<data name="DenseForest" xml:space="preserve"><value>DICHT</value></data>
+<data name="Hills" xml:space="preserve"><value>HUEGEL</value></data>
+<data name="FlatLand" xml:space="preserve"><value>FLACH</value></data>
+<data name="NormalHills" xml:space="preserve"><value>NORMAL</value></data>
+<data name="HighHills" xml:space="preserve"><value>HOCH</value></data>
+<data name="Starts" xml:space="preserve"><value>STARTPLAETZE</value></data>
+<data name="OppositeStarts" xml:space="preserve"><value>GEGENUEBER</value></data>
+<data name="CornerStarts" xml:space="preserve"><value>ECKEN</value></data>
+<data name="RandomStarts" xml:space="preserve"><value>ZUFAELLIG</value></data>
+<data name="RandomCombination" xml:space="preserve"><value>ZUFALLSKOMBINATION</value></data>
+<data name="Favorite" xml:space="preserve"><value>GESPEICHERTE KARTE</value></data>
+<data name="FavoriteChoose" xml:space="preserve"><value>AUSWAEHLEN</value></data>
+<data name="FavoriteNone" xml:space="preserve"><value>KEINE GESPEICHERT</value></data>
+<data name="FavoriteName" xml:space="preserve"><value>NAME</value></data>
+<data name="SaveFavorite" xml:space="preserve"><value>DIESE KARTE SPEICHERN</value></data>
+<data name="RemoveFavorite" xml:space="preserve"><value>KARTE ENTFERNEN</value></data>
+<data name="FavoriteSaved" xml:space="preserve"><value>KARTE GESPEICHERT</value></data>
+<data name="FavoriteRemoved" xml:space="preserve"><value>KARTE ENTFERNT</value></data>
+<data name="FavoritesFull" xml:space="preserve"><value>ZEHN KARTEN SIND GESPEICHERT. ERST EINE ENTFERNEN.</value></data>
+<data name="NameFooter" xml:space="preserve"><value>NAMEN TIPPEN   RUECKTASTE / ENTF  LOESCHEN   RUNTER  SPEICHERN</value></data>
+<data name="PreviewHint" xml:space="preserve"><value>KARTE VALIDIEREN, UM SIE HIER ZU SEHEN</value></data>
+<data name="LegendOwn" xml:space="preserve"><value>EIGENE BASIS</value></data>
+<data name="LegendOpponent" xml:space="preserve"><value>GEGNER</value></data>
+<data name="LegendTown" xml:space="preserve"><value>GEBAEUDE</value></data>
+<data name="LegendOre" xml:space="preserve"><value>ERZ</value></data>
+<data name="LegendVolatiles" xml:space="preserve"><value>FLUECHTIGE</value></data>
+<data name="LegendSilicates" xml:space="preserve"><value>SILIKATE</value></data>
+<data name="ChangeSettlements" xml:space="preserve"><value>KEINE FAIRE KARTE. WENIGER ORTE ODER ANDEREN SEED WAEHLEN.</value></data>
+<data name="ChangeProfile" xml:space="preserve"><value>KEINE FAIRE KARTE. PROFIL ODER SEED AENDERN.</value></data>
+<data name="ChangeHills" xml:space="preserve"><value>KEIN PLATZ FUER EINE BASIS. FLACHERE HUEGEL ODER ANDEREN SEED WAEHLEN.</value></data>
+<data name="ChangeWater" xml:space="preserve"><value>KEINE FAIRE KARTE. WENIGER FLUESSE ODER ANDEREN SEED WAEHLEN.</value></data>
+<data name="ChangeStarts" xml:space="preserve"><value>KEINE FAIRE KARTE. STARTPLAETZE ODER SEED AENDERN.</value></data>
 </root>

@@ -29,6 +29,15 @@ public readonly record struct FrontendGeometry
     public FrontendRegion Feedback { get; init; }
     public FrontendRegion Decorative { get; init; }
     public FrontendRegion MenuArtwork { get; init; }
+    /// <summary>The square for the picture of a map beside the rows, with room for two lines of explanation below. Empty if the window is too narrow.</summary>
+    public FrontendRegion MapPreview
+    {
+        get
+        {
+            float side = MathF.Floor(MathF.Min(Decorative.Width, Decorative.Height - 56 * Scale));
+            return side < 140 ? default : new(Decorative.X, Decorative.Y, side, side);
+        }
+    }
     public float MenuStride { get; init; }
     public float DetailStride { get; init; }
     public bool Controls { get; init; }

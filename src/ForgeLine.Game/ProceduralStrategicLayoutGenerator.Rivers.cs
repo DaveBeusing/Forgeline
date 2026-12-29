@@ -10,6 +10,12 @@ public static partial class ProceduralStrategicLayoutGenerator
 {
     public const string RiverGeographyProfile = "geography.strategic.two-player.river.v1";
     public const string TwoRiversGeographyProfile = "geography.strategic.two-player.two-rivers.v1";
+    /// <summary>Bases in opposite corners instead of opposite sides, without a river, with one and with two.</summary>
+    public const string CornerGeographyProfile = "geography.strategic.two-player.corners.v1";
+    public const string CornerRiverGeographyProfile = "geography.strategic.two-player.corners-river.v1";
+    public const string CornerTwoRiversGeographyProfile = "geography.strategic.two-player.corners-two-rivers.v1";
+    /// <summary>Bases on opposite sides of a map of 2 km. The first layout never finds room for its deposits there.</summary>
+    public const string SmallGeographyProfile = "geography.strategic.two-player.small.v1";
     /// <summary>Longest allowed way to the nearest crossing compared with the other side.</summary>
     public const float LargestCrossingRatio = 1.15f;
     private const ulong RiverStream = 3;
@@ -21,17 +27,24 @@ public static partial class ProceduralStrategicLayoutGenerator
     /// <summary>How many rivers a geography profile has.</summary>
     public static int RiversOf(string geographyProfileId) => geographyProfileId switch
     {
-        RiverGeographyProfile => 1,
-        TwoRiversGeographyProfile => 2,
+        RiverGeographyProfile or CornerRiverGeographyProfile => 1,
+        TwoRiversGeographyProfile or CornerTwoRiversGeographyProfile => 2,
         _ => 0
     };
 
-    /// <summary>The profile for a size and a number of rivers.</summary>
-    public static string ProfileFor(int widthInChunks, int heightInChunks, int rivers) => rivers switch
+    /// <summary>Whether the bases stand in opposite corners.</summary>
+    public static bool HasCornerStarts(string geographyProfileId) =>
+        geographyProfileId is CornerGeographyProfile or CornerRiverGeographyProfile or CornerTwoRiversGeographyProfile;
+
+    /// <summary>Small maps and maps with rivers or with bases in corners are the same after half a turn. The others keep the older layouts.</summary>
+    internal static bool IsTurned(string geographyProfileId) => RiversOf(geographyProfileId) > 0 || HasCornerStarts(geographyProfileId) || geographyProfileId == SmallGeographyProfile;
+
+    /// <summary>The profile for a size, a number of rivers and the place of the bases.</summary>
+    public static string ProfileFor(int widthInChunks, int heightInChunks, int rivers, bool cornerStarts = false) => rivers switch
     {
-        0 => ProfileFor(widthInChunks, heightInChunks),
-        1 => RiverGeographyProfile,
-        2 => TwoRiversGeographyProfile,
+        0 => cornerStarts ? CornerGeographyProfile : ProfileFor(widthInChunks, heightInChunks),
+        1 => cornerStarts ? CornerRiverGeographyProfile : RiverGeographyProfile,
+        2 => cornerStarts ? CornerTwoRiversGeographyProfile : TwoRiversGeographyProfile,
         _ => throw new ArgumentOutOfRangeException(nameof(rivers), "A map has at most two rivers.")
     };
 
@@ -39,7 +52,7 @@ public static partial class ProceduralStrategicLayoutGenerator
     /// Everything on the east side is the west side after half a turn around the middle of the map, as far as the ground
     /// allows it. Rivers follow the same rule, so both sides need equal ways to the crossings.
     /// </summary>
-    private static Placement PlaceBesideRivers(TerrainWorld terrain, WorldGenerationRandom random, RiverPlan plan, int attempt,
+    private static Placement PlaceTurned(TerrainWorld terrain, WorldGenerationRandom random, RiverPlan plan, bool corners, int attempt,
         CancellationToken cancellationToken)
     {
         float width = terrain.WorldBounds.Maximum.X, height = terrain.WorldBounds.Maximum.Z, middle = width * .5f;
@@ -62,7 +75,9 @@ public static partial class ProceduralStrategicLayoutGenerator
 
         // The search for a way works in squares of eight cells. Every try puts the bases at another place in them.
         var home = Shift(4);
-        PlaceStarts(approach + home.X * (large ? 2 : .5f), ((home.Z / 16 + 4 + attempt) % 8 - 4) * 16);
+        // The seed says in which pair of corners the bases stand.
+        float corner = !corners ? 0 : MathF.Floor(height * .27f / 128) * ((random.At(WorldGenerationDomain.Geography, new(0, 1), 0, RiverStream) & 1) == 0 ? -128 : 128);
+        PlaceStarts(approach + home.X * (large ? 2 : .5f), corner + ((home.Z / 16 + 4 + attempt) % 8 - 4) * 16);
 
         (float West, float Z, BattlefieldSiteKind Kind)[] places =
         [
@@ -95,19 +110,21 @@ public static partial class ProceduralStrategicLayoutGenerator
             }
 
         // One river: the deposits lie on both banks, and each kind has a place on the own bank. Two rivers: between them.
-        float[] rows = large ? [-.39f, -.14f] : [-.14f];
+        float[] rows = large ? [-.39f, -.14f] : plan.Rivers.Length == 0 ? [-.2f] : [-.14f];
         for (int row = 0; row < rows.Length; row++)
         {
             var shift = Shift(2);
             for (int type = 0; type < 3; type++)
             {
                 float z = height * rows[row] + shift.Z + (type - 1) * 112;
-                float west = plan.Rivers.Length == 2 ? 0 : middle - plan.Rivers[0].At(height * .5f + z).X + ((type + row) % 2 == 0 ? 1 : -1) * 184;
+                float west = plan.Rivers.Length != 1 ? 0 : middle - plan.Rivers[0].At(height * .5f + z).X + ((type + row) % 2 == 0 ? 1 : -1) * 184;
                 var pair = Pair(west, z, 48, "contested resource");
                 for (int side = 0; side < 2; side++) Deposit("contested", side == 0 ? row : rows.Length * 2 - 1 - row, type, pair[side], 2, true);
             }
         }
-        return new(starts, resources, sites, [(0, places.Length + 1), (2, places.Length + 2), (1, places.Length)]);
+        (int, int) south = (0, places.Length + 1), between = (2, places.Length + 2), north = (1, places.Length);
+        // Without crossings that keep them apart, only large maps have room for a third road through the middle.
+        return new(starts, resources, sites, plan.Rivers.Length == 0 && !large ? [south, north] : [south, between, north]);
 
         void PlaceStarts(float west, float z)
         {

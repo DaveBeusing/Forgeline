@@ -71,8 +71,8 @@ public sealed class SeededSkirmishTests
         draft.AdjustSize(-1); draft.AdjustSize(-1);
         Assert.Equal(16, draft.SizeInChunks);
         // One step back from the first landscape is the last one.
-        draft.AdjustProfile(-1);
-        Assert.Equal(SeededSkirmishProfile.Sparse, draft.Profile);
+        draft.AdjustProfile(-1); draft.AdjustForest(-1);
+        Assert.Equal(SeededSkirmishProfile.Temperate, draft.Profile);
         Assert.True(draft.TryCreateRecipe(out var recipe));
         recipe!.Validate(); Assert.Equal(350, recipe.ScatterDensityPermille); Assert.Equal(17UL, recipe.Terrain.Generation.Seed);
         Assert.Equal(2, draft.Players);
@@ -213,12 +213,12 @@ public sealed class SeededSkirmishTests
         input.Apply(PlatformInputEvent.MouseButtonChanged(PlatformInputEventKind.MouseButtonDown, PlatformMouseButton.Left, (int)(mode.X + 20), (int)(mode.Y + 10)));
         Assert.Null(controller.Handle(input, layout, false, false, true)); Assert.Equal(SkirmishMapKind.Generated, model.MapKind);
         model.Generated.Complete(new(1, new string('a', 64), new string('b', 64)));
-        for (int row = 13; row < 21; row++)
+        for (int row = NewGameModel.FirstHashRow; row < NewGameModel.GeneratedRowCount; row++)
         {
             model.FocusRow(row); var view = FrontendPresentationAdapter.NewGame(model);
-            Assert.Equal(21, view.TotalDetailRows); Assert.InRange(view.DetailLines.Count, 1, layout.Geometry.VisibleDetailRows);
+            Assert.Equal(NewGameModel.GeneratedRowCount, view.TotalDetailRows); Assert.InRange(view.DetailLines.Count, 1, layout.Geometry.VisibleDetailRows);
             var focused = Assert.Single(view.DetailLines, line => line.IsFocused);
-            Assert.Equal(new string(row < 17 ? 'a' : 'b', 16), focused.Value);
+            Assert.Equal(new string(row < NewGameModel.FirstHashRow + 4 ? 'a' : 'b', 16), focused.Value);
             Assert.True(layout.Geometry.DetailRow(row - model.VisibleStart).Interactive);
         }
     }

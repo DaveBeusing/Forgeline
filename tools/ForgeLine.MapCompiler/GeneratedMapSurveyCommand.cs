@@ -5,15 +5,16 @@ using ForgeLine.World;
 
 namespace ForgeLine.MapCompiler;
 
-/// <summary>Counts how many seeds of one size give a valid map with rivers, and says why the others do not.</summary>
-internal static class RiverSurveyCommand
+/// <summary>Counts how many seeds of one size give a valid map, and says why the others do not.</summary>
+internal static class GeneratedMapSurveyCommand
 {
     internal static int Run(string[] args)
     {
-        int side = Read("--side", 8), rivers = Read("--rivers", 1), first = Read("--first", 1), count = Read("--count", 20);
+        int side = Read("--side", 8), rivers = Read("--rivers", 0), first = Read("--first", 1), count = Read("--count", 20);
         if (args.Length % 2 != 1 || count is < 1 or > 1000 || first < 0)
-            throw new ArgumentException("Use --survey-river-maps [--side chunks] [--rivers 1|2] [--first seed] [--count 1..1000].");
-        GeneratedMapRecipe recipe = new GeneratedMapRecipe().WithSize(side, side).WithRivers(rivers);
+            throw new ArgumentException("Use --survey-generated-maps [--side chunks] [--rivers 0|1|2] [--corner-starts 0|1] [--hill-height mm] [--ridge-height mm] [--first seed] [--count 1..1000].");
+        GeneratedMapRecipe recipe = new GeneratedMapRecipe().WithSize(side, side).WithRivers(rivers).WithCornerStarts(Read("--corner-starts", 0) != 0);
+        recipe = recipe with { Terrain = recipe.Terrain with { HillHeightMillimeters = Read("--hill-height", 18_000), RidgeHeightMillimeters = Read("--ridge-height", 24_000) } };
         recipe.Validate();
         var lines = new string[count];
         int valid = 0;
