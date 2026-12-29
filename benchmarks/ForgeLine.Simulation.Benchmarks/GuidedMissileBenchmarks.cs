@@ -65,7 +65,7 @@ public class GuidedMissileBenchmarks
         return _match.UnitFactory.Create(_match.Services.UnitDefinitions[kind], place, new PlayerId(side));
     }
 
-    private static Vector3 FindOpenGround(MatchRuntime match)
+    internal static Vector3 FindOpenGround(MatchRuntime match)
     {
         for (float z = 400; z < 2800; z += 30)
             for (float x = 400; x < 2600; x += 30)
