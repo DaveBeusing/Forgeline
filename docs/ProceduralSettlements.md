@@ -12,7 +12,7 @@ Generated maps contain villages, towns, housing estates, factories, farms and fi
 
 ## Landscapes
 
-New Game offers five landscapes for a generated map. The first three set `SettlementProfileId` in the [map recipe](GeneratedBattlefieldMaps.md):
+New Game offers four landscapes for a generated map. The first three set `SettlementProfileId` in the [map recipe](GeneratedBattlefieldMaps.md):
 
 | Landscape | Profile | Contents on a 3072 m map |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ New Game offers five landscapes for a generated map. The first three set `Settle
 | Industry | `settlement.industrial.v1` | 7 factories, 3 estates, 3 villages, 6 farms |
 | Desert countryside | `settlement.desert.v1` | 8 villages of walled yards, 18 single yards, palm gardens; only with the [desert climate](MapClimates.md#desert) |
 | Desert town | `settlement.desert_town.v1` | up to 3 towns with 16 to 30 plots, 3 villages, 8 single yards; only with the desert climate |
-| Nature, Nature / Sparse | none | the terrain without settlements, as before |
+| Nature | none | the terrain without settlements, as before |
 
 Other sizes scale these numbers with the area. A place is left out when the map has no free, level ground for it.
 

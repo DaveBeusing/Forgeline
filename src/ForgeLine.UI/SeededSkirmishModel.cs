@@ -196,7 +196,7 @@ public sealed class SeededSkirmishModel
         Invalidate();
     }
 
-    private static bool SameName(string a, string b) => string.Equals(a, b, StringComparison.CurrentCultureIgnoreCase);
+    private static bool SameName(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
     private static T Next<T>(T value, int direction) where T : struct, Enum
     {
         var values = Enum.GetValues<T>();
