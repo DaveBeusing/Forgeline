@@ -1,6 +1,7 @@
 using System.Numerics;
 using ForgeLine.Game;
 using ForgeLine.Core;
+using ForgeLine.Simulation;
 using ForgeLine.Graphics;
 
 namespace ForgeLine.Presentation.EffectSubmission;
@@ -24,6 +25,7 @@ internal sealed class LocalLightBlockers
     private int[] _housePlaces = [];
     private FactionId? _houseFaction;
     private ulong _houseRevision;
+    private SimulationSessionId _houseSession;
     private int _count;
 
     /// <summary>Asks for a shadow of a light in the frame that is prepared next.</summary>
@@ -37,7 +39,7 @@ internal sealed class LocalLightBlockers
     internal void Prepare(RenderWorld world, PresentationSnapshot snapshot, float alpha, GraphicsLocalLightFrame frame)
     {
         if (_count == 0) return;
-        ReadScenery(snapshot.ChunkDecorations, snapshot.SettlementDamage);
+        ReadScenery(snapshot.ChunkDecorations, snapshot.SettlementDamage, snapshot.SessionId);
         Array.Clear(_counts);
         for (int i = 0; i < world.InstanceCount; i++)
         {
@@ -99,11 +101,12 @@ internal sealed class LocalLightBlockers
         }
     }
 
-    private void ReadScenery(ChunkDecorationSnapshot? scenery, SettlementBuildingKnowledgeSnapshot? knowledge)
+    private void ReadScenery(ChunkDecorationSnapshot? scenery, SettlementBuildingKnowledgeSnapshot? knowledge, SimulationSessionId session)
     {
-        bool fresh = !ReferenceEquals(scenery, _scenery) || knowledge?.Faction != _houseFaction;
+        bool fresh = !ReferenceEquals(scenery, _scenery) || knowledge?.Faction != _houseFaction || session != _houseSession ||
+            (knowledge?.Revision ?? 0) < _houseRevision;
         if (!fresh && (knowledge?.Revision ?? 0) == _houseRevision) return;
-        _scenery = scenery; _houseFaction = knowledge?.Faction; _houseRevision = knowledge?.Revision ?? 0;
+        _scenery = scenery; _houseFaction = knowledge?.Faction; _houseRevision = knowledge?.Revision ?? 0; _houseSession = session;
         if (fresh)
         {
             _housePlaces = scenery is null ? [] : Enumerable.Repeat(-1, scenery.Settlement.Objects.Count).ToArray();

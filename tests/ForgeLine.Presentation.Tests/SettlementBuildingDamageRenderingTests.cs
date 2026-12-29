@@ -3,6 +3,9 @@ using ForgeLine.Game;
 using ForgeLine.World;
 using System.Security.Cryptography;
 using System.Text.Json;
+using System.Numerics;
+using ForgeLine.Graphics;
+using ForgeLine.Presentation.WorldTables;
 using Xunit;
 using LocalLightBlockers = ForgeLine.Presentation.EffectSubmission.LocalLightBlockers;
 
@@ -121,6 +124,65 @@ public sealed class SettlementBuildingDamageRenderingTests
         Assert.Equal(intact.Center.Y - intact.HalfHeight, core.Center.Y - core.HalfHeight, 4);
         Assert.Equal(intact, LocalLightBlockers.House(house, SettlementBuildingStage.Damaged));
         Assert.Equal(intact, LocalLightBlockers.House(house, SettlementBuildingStage.Ruined));
+    }
+
+    [Fact]
+    public void LocalShadowKnowledgeResetsAcrossSessionsAndRewinds()
+    {
+        var source = ChunkDecorationFixture.Settlement(Plan());
+        var blockers = new LocalLightBlockers();
+        Assert.Equal(0, ShadowCount(session: 1, revision: 1, rubble: true));
+        Assert.Equal(1, ShadowCount(session: 2, revision: 0, rubble: false));
+        Assert.Equal(0, ShadowCount(session: 2, revision: 1, rubble: true));
+        Assert.Equal(1, ShadowCount(session: 2, revision: 0, rubble: false));
+
+        int ShadowCount(ulong session, ulong revision, bool rubble)
+        {
+            var frame = new GraphicsLocalLightFrame(); frame.Begin(Matrix4x4.Identity);
+            int light = frame.Add(new(new(100, 1, 128), 60, Vector3.One));
+            blockers.Add(light, 1);
+            KnownSettlementBuilding[] known = rubble ? [new(0, SettlementBuildingStage.Rubble, 10, 10)] : [];
+            var snapshot = new PresentationSnapshot(new(rubble ? 10UL : 1UL), TimeSpan.FromMilliseconds(50), 0, [], sessionId: new(session))
+                { ChunkDecorations = source, SettlementDamage = new(new(1), Array.AsReadOnly(known), [], revision) };
+            var world = new RenderWorld(); world.Replace(snapshot);
+            blockers.Prepare(world, snapshot, 1, frame);
+            return frame.ShadowCount;
+        }
+    }
+
+    [Fact]
+    public void RewoundCopiedHistoryClearsActualPackedGpuStageWords()
+    {
+        var field = new SceneryField(ChunkDecorationFixture.Settlement(Plan()), new());
+        using var words = new MirroredTable<uint>();
+        var rubble = Knowledge(1, SettlementBuildingStage.Rubble);
+        SceneryBuildingStages.Update(field, words, null, rubble);
+        int objectIndex = 0, shift = (objectIndex & 15) * 2;
+        Assert.Equal(3u, words[objectIndex >> 4] >> shift & 3);
+        var rewound = new SettlementBuildingKnowledgeSnapshot(new(1), [], [], 0);
+        SceneryBuildingStages.Update(field, words, rubble, rewound);
+        Assert.Equal(0u, words[objectIndex >> 4] >> shift & 3);
+        SceneryBuildingStages.Update(field, words, rewound, rubble);
+        Assert.Equal(3u, words[objectIndex >> 4] >> shift & 3);
+        SceneryBuildingStages.Update(field, words, rubble, new(new(2), [], [], 1));
+        Assert.Equal(0u, words[objectIndex >> 4] >> shift & 3);
+    }
+
+    [Fact]
+    public void PackedStagesUseOriginalPlanSlotsRatherThanReorderedGpuItemPlaces()
+    {
+        var plan = new SettlementPlan([new(SettlementCatalog.IndexOf("car_sedan"), 200000, 0, 128000, 0, 1000, 255),
+            new(SettlementCatalog.IndexOf("house_cottage"), 128000, 0, 128000, 0, 1000, 255)], [], [], [], [], null);
+        var field = new SceneryField(ChunkDecorationFixture.Settlement(plan), new());
+        int place = field.BuildingPlaces[1];
+        Assert.NotEqual(1, place);
+        Assert.Equal(2u, field.Items[place].RankTintMarks & 65535);
+        Assert.NotEqual(0u, field.Items[place].RankTintMarks >> 24 & (uint)SceneryMarks.SettlementBuilding);
+        Assert.Equal(1, field.BuildingStageWordCount);
+        using var words = new MirroredTable<uint>();
+        var known = new SettlementBuildingKnowledgeSnapshot(new(1), [new(1, SettlementBuildingStage.Rubble, 2, 2)], [], 1);
+        SceneryBuildingStages.Update(field, words, null, known);
+        Assert.Equal(12u, words[0] & 15);
     }
 
     [Fact]

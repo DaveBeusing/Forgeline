@@ -22,6 +22,10 @@ public sealed class SettlementBuildingTransitionsTests
         Assert.Equal(Enumerable.Range(0, 16), transitions.Collapses.Select(value => value.ObjectIndex));
         transitions.Prepare(current, new(250, 0, 128), true);
         Assert.Equal(Enumerable.Range(24, 16).Reverse(), transitions.Collapses.Select(value => value.ObjectIndex));
+        transitions.Prepare(current, new(110, 0, 128), true);
+        Assert.Equal(20, transitions.Collapses[0].ObjectIndex);
+        Assert.Contains(transitions.Collapses, value => value.ObjectIndex == 12);
+        Assert.DoesNotContain(transitions.Collapses, value => value.ObjectIndex == 28);
         transitions.Prepare(current, Vector3.Zero, false);
         Assert.Empty(transitions.Collapses);
         Assert.Empty(transitions.Fires);

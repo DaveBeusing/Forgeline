@@ -62,8 +62,12 @@ float FrameValue(uint index) { return asfloat(Frame.Load(index * 4)); }
 uint BuildingLook(uint number, uint encodedLook)
 {
     if (encodedLook == 0) return 0;
+    uint packed = Items.Load(number * ItemBytes + 20);
+    // Only mapped plan buildings repurpose their unused thinning rank. Arbitrary authored scatter keeps its original rank.
+    if ((packed >> 24 & 4) == 0) return encodedLook;
     uint first = Looks.Load((encodedLook - 1) * LookBytes + 28) >> 16;
-    uint stage = BuildingStages.Load((number >> 4) * 4) >> ((number & 15) * 2) & 3;
+    uint objectIndex = (packed & 65535) - 1;
+    uint stage = BuildingStages.Load((objectIndex >> 4) * 4) >> ((objectIndex & 15) * 2) & 3;
     return first != 0 && stage != 0 ? first + stage - 1 : encodedLook;
 }
 #endif

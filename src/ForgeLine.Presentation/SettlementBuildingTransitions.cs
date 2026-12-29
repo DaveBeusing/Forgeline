@@ -20,6 +20,11 @@ internal sealed class SettlementBuildingTransitions
     private FactionId _faction;
     private ulong _firstTick, _lastTick;
     private readonly Dictionary<int, RenderInstance> _standing = [];
+    private readonly PriorityQueue<Candidate, (float Distance, int Object)> _collapseCandidates = new(MaximumCollapses);
+    private readonly PriorityQueue<Candidate, (float Distance, int Object)> _fireCandidates = new(MaximumFires);
+    private readonly PriorityQueue<Candidate, (float Distance, int Object)> _scorchCandidates = new(32);
+    private readonly HashSet<int> _kept = [];
+    private readonly record struct Candidate(int Object, float Age, float Distance);
 
     internal SettlementBuildingTransition[] Collapses { get; private set; } = [];
     internal SettlementBuildingTransition[] Fires { get; private set; } = [];
@@ -38,40 +43,47 @@ internal sealed class SettlementBuildingTransitions
             Reset(); _source = source; _session = snapshot.SessionId; _faction = knowledge.Faction; _firstTick = snapshot.Tick.Value;
         }
         _lastTick = snapshot.Tick.Value;
+        _collapseCandidates.Clear(); _fireCandidates.Clear(); _scorchCandidates.Clear();
         if (!animate) { Collapses = []; Fires = []; Scorches = []; return; }
-        var collapses = new List<(int Object, float Age, float Distance)>();
-        var fires = new List<(int Object, float Age, float Distance)>();
-        var scorches = new List<(int Object, float Age, float Distance)>();
         foreach (KnownSettlementBuilding building in knowledge.Buildings)
         {
             if ((uint)building.ObjectIndex >= source.Settlement.Objects.Count) continue;
             SettlementObject item = source.Settlement.Objects[building.ObjectIndex];
             float distance = Vector3.DistanceSquared(new Vector3(item.X, item.Y, item.Z) / 1000, camera);
             if (building.Stage is SettlementBuildingStage.Ruined or SettlementBuildingStage.Rubble)
-                scorches.Add((building.ObjectIndex, 0, distance));
+                Offer(_scorchCandidates, 32, new(building.ObjectIndex, 0, distance));
             if (building.WitnessedAtTick is not { } witnessed || witnessed <= _firstTick || witnessed > snapshot.Tick.Value) continue;
             float age = (float)((snapshot.Tick.Value - witnessed) * snapshot.TickDuration.TotalSeconds);
             bool collapse = building.Stage == SettlementBuildingStage.Rubble && age < CollapseSeconds;
             bool fire = building.Stage == SettlementBuildingStage.Ruined && age < FireSeconds;
             if (!collapse && !fire) continue;
             if (!CurrentlyVisible(snapshot, item)) continue;
-            if (collapse) collapses.Add((building.ObjectIndex, age, distance));
-            if (fire) fires.Add((building.ObjectIndex, age, distance));
+            if (collapse) Offer(_collapseCandidates, MaximumCollapses, new(building.ObjectIndex, age, distance));
+            if (fire) Offer(_fireCandidates, MaximumFires, new(building.ObjectIndex, age, distance));
         }
-        Collapses = Nearest(collapses, MaximumCollapses);
-        Fires = Nearest(fires, MaximumFires);
-        Scorches = Nearest(scorches, 32);
+        Collapses = Nearest(_collapseCandidates);
+        Fires = Nearest(_fireCandidates);
+        Scorches = Nearest(_scorchCandidates);
 
-        var kept = Collapses.Concat(Fires).Concat(Scorches).Select(value => value.ObjectIndex).ToHashSet();
-        foreach (int key in _standing.Keys.Where(key => !kept.Contains(key)).ToArray()) _standing.Remove(key);
+        _kept.Clear();
+        foreach (var value in Collapses.Concat(Fires).Concat(Scorches)) _kept.Add(value.ObjectIndex);
+        foreach (int key in _standing.Keys.Where(key => !_kept.Contains(key)).ToArray()) _standing.Remove(key);
 
-        SettlementBuildingTransition[] Nearest(List<(int Object, float Age, float Distance)> candidates, int maximum)
+        SettlementBuildingTransition[] Nearest(PriorityQueue<Candidate, (float Distance, int Object)> candidates)
         {
-            var result = new List<SettlementBuildingTransition>(maximum);
-            foreach (var value in candidates.OrderBy(value => value.Distance).ThenBy(value => value.Object).Take(maximum))
+            var result = new List<SettlementBuildingTransition>(candidates.Count);
+            foreach (var value in candidates.UnorderedItems.Select(item => item.Element).OrderBy(value => value.Distance).ThenBy(value => value.Object))
                 if (TryStanding(value.Object, out RenderInstance standing)) result.Add(new(value.Object, standing, value.Age));
             return [.. result];
         }
+    }
+
+    private static void Offer(PriorityQueue<Candidate, (float Distance, int Object)> candidates, int maximum, Candidate value)
+    {
+        // The smallest priority is the farthest candidate, with larger identities losing equal-distance ties.
+        var priority = (-value.Distance, -value.Object);
+        if (candidates.Count < maximum) candidates.Enqueue(value, priority);
+        else candidates.EnqueueDequeue(value, priority);
     }
 
     private bool TryStanding(int objectIndex, out RenderInstance standing)
@@ -97,6 +109,7 @@ internal sealed class SettlementBuildingTransitions
     private void Reset()
     {
         _source = null; _standing.Clear(); Collapses = []; Fires = []; Scorches = []; _firstTick = _lastTick = 0;
+        _collapseCandidates.Clear(); _fireCandidates.Clear(); _scorchCandidates.Clear(); _kept.Clear();
     }
 
     internal void Clear() => Reset();

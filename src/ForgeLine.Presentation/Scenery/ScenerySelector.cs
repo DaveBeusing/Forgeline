@@ -68,7 +68,7 @@ internal sealed class ScenerySelector : IDisposable
     internal SceneryFrame Frame { get; } = new();
     /// <summary>One bit for every place whose item has gone.</summary>
     internal MirroredTable<uint> Removed { get; } = new();
-    /// <summary>Two copied, faction-authorized stage bits per immutable item place.</summary>
+    /// <summary>Two copied faction-authorized bits per original settlement-plan slot, independent of plant population.</summary>
     internal MirroredTable<uint> BuildingStages { get; } = new();
     internal MirroredTable<SceneryLook> Looks { get; } = new();
     internal MirroredTable<SceneryGroup> Groups { get; } = new();
@@ -97,7 +97,7 @@ internal sealed class ScenerySelector : IDisposable
         Reset();
         _field = field;
         for (int word = (field.Items.Length + 31) / 32; word > 0;) Removed.Set(--word, 0);
-        for (int word = Math.Max(1, (field.Items.Length + 15) / 16); word > 0;)
+        for (int word = field.BuildingStageWordCount; word > 0;)
         {
             // Explicitly upload initial zeroes; newly allocated GPU memory is not a state value.
             BuildingStages.Set(--word, uint.MaxValue); BuildingStages.Set(word, 0);
@@ -107,15 +107,7 @@ internal sealed class ScenerySelector : IDisposable
     internal void ObserveBuildings(SettlementBuildingKnowledgeSnapshot? knowledge)
     {
         if (ReferenceEquals(knowledge, _buildingKnowledge)) return;
-        if (knowledge?.Faction != _buildingKnowledge?.Faction)
-            for (int word = Math.Max(1, (_field!.Items.Length + 15) / 16); word > 0;) BuildingStages.Set(--word, 0);
-        if (knowledge is not null)
-            foreach (KnownSettlementBuilding building in knowledge.Buildings)
-            {
-                if (!_field!.BuildingPlaces.TryGetValue(building.ObjectIndex, out int place)) continue;
-                int word = place >> 4, shift = (place & 15) * 2;
-                BuildingStages.Set(word, (BuildingStages[word] & ~(3u << shift)) | (uint)building.Stage << shift);
-            }
+        SceneryBuildingStages.Update(_field!, BuildingStages, _buildingKnowledge, knowledge);
         _buildingKnowledge = knowledge;
     }
 

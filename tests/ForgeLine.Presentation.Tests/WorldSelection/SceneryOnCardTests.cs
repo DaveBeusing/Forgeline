@@ -37,6 +37,10 @@ public sealed class SceneryOnCardTests
         world.Replace(new(new(1), TimeSpan.FromMilliseconds(50), 0, []) { ChunkDecorations = scenery,
             SettlementDamage = new(new(1), Array.AsReadOnly(known), Array.AsReadOnly(chunks), 1) });
         CompareCurrent();
+        // A replay rewind keeps the same scene/session/faction, but its earlier history must clear old stage bits.
+        world.Replace(new(new(0), TimeSpan.FromMilliseconds(50), 0, []) { ChunkDecorations = scenery,
+            SettlementDamage = new(new(1), [], [], 0) });
+        CompareCurrent();
         // Same immutable item field, another faction with no observations: all stage bits must clear.
         world.Replace(new(new(2), TimeSpan.FromMilliseconds(50), 0, []) { ChunkDecorations = scenery,
             SettlementDamage = new(new(2), [], [], 1) });
