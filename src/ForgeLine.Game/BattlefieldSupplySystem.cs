@@ -722,7 +722,7 @@ public sealed class BattlefieldSupplySystem : ISimulationSystem
                 SupplyMovementConstraint constraint =
                     BattlefieldSupplyFactory.CreateMovementConstraint(
                         fuelFraction,
-                        CargoDeliveryFuelPolicy.IsLeavingDock(
+                        CargoDeliveryFuelPolicy.MayCrawl(
                             context.Entities,
                             recipient.Entity));
 

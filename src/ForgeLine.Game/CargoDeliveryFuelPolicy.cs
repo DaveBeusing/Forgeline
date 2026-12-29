@@ -173,7 +173,7 @@ internal static class CargoDeliveryFuelPolicy
         MovementOrder movement,
         bool replenishesFuelProduction)
     {
-        if (!IsCargoTravel(entities, entity) ||
+        if (!IsCargoTravel(entities, entity) || entities.HasComponent<CargoFuelReserveRelease>(entity) ||
             !entities.TryGetComponent(entity, out UnitFuelState fuel) ||
             !inventories.Contains(fuel.InventoryId) ||
             fuel.ConsumptionPerMeter <= QuantityEpsilon)
@@ -188,7 +188,7 @@ internal static class CargoDeliveryFuelPolicy
                 fuel.InventoryId,
                 ResourceIds.Fuel),
             fuel.ConsumptionPerMeter,
-            entities.HasComponent<CargoFuelServiceState>(entity) || entities.HasComponent<CargoFuelReserveRelease>(entity) ? 0.0 :
+            entities.HasComponent<CargoFuelServiceState>(entity) ? 0.0 :
                 ResolveReserveFuel(
                     fuel,
                     replenishesFuelProduction),
@@ -309,7 +309,7 @@ internal static class CargoDeliveryFuelPolicy
         var entities = context.Entities;
         if (entities.HasComponent<NavigationPendingPath>(entity) || entities.HasComponent<NavigationRouteState>(entity) ||
             !entities.TryGetComponent(entity, out MovementOrder movement)) return;
-        if (IsLeavingDock(entities, entity))
+        if (MayCrawl(entities, entity))
         {
             ClearTravelState(entities, entity);
             return;
@@ -328,7 +328,9 @@ internal static class CargoDeliveryFuelPolicy
     /// A cargo truck that leaves a loading bay always rolls clear, even with an empty tank. If it stopped for
     /// fuel in the exit, nobody could use the bay again, not even the truck that brings the fuel.
     /// </summary>
-    internal static bool IsLeavingDock(EntityRegistry entities, EntityId entity) =>
+    /// <remarks>So does a truck that has waited for fuel in vain, see <see cref="CargoFuelReserveRelease"/>.</remarks>
+    internal static bool MayCrawl(EntityRegistry entities, EntityId entity) =>
+        entities.HasComponent<CargoFuelReserveRelease>(entity) ||
         entities.TryGetComponent(entity, out VehicleDockVisit visit) && visit.Status == VehicleDockStatus.Exiting &&
         !entities.HasComponent<SupplyTruck>(entity);
 
