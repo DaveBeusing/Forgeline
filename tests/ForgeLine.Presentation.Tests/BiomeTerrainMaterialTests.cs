@@ -267,7 +267,7 @@ public sealed class BiomeTerrainMaterialTests
         Assert.Throws<ArgumentException>(() => new TerrainInfrastructureMask([many[0], many[0]]));
         Assert.Throws<ArgumentException>(() => new TerrainInfrastructureMask([many[0] with { Strength = float.NaN }]));
         Assert.Throws<ArgumentOutOfRangeException>(() => TerrainInfrastructureMask.Road(Vector2.Zero, Vector2.Zero, 1));
-        Assert.Throws<ArgumentException>(() => Resolve(Flat(Enumerable.Range(0, 257).Select(i => new ChunkCoordinate(i, 0)).ToArray()), new Field()));
+        Assert.Throws<ArgumentException>(() => Resolve(Flat(Enumerable.Range(0, 1025).Select(i => new ChunkCoordinate(i, 0)).ToArray()), new Field()));
         var definition = TerrainVisualProfileResolver.CreateBiomeDefinition();
         Assert.Throws<InvalidOperationException>(() => TerrainVisualProfileResolver.Resolve(
             definition with { MaterialAssetIds = definition.MaterialAssetIds.Reverse().ToArray() }, world, new Field()));

@@ -1057,14 +1057,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 ResourceId resource =
                     RawResources[index];
 
-                if (HasOperationalExtractor(
-                        context,
-                        owned,
-                        resource) ||
-                    HasPendingExtractor(
-                        context,
-                        owned,
-                        resource))
+                if (!NeedsExtractor(context, controller, owned, economy, resource))
                 {
                     continue;
                 }
@@ -1073,8 +1066,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                         context,
                         controller,
                         owned,
-                        resource,
-                        contestedAllowed: false))
+                        resource))
                 {
                     goal =
                         SkirmishStrategicGoal.SecureResources;
@@ -1123,14 +1115,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             ResourceId resource =
                 RawResources[index];
 
-            if (HasOperationalExtractor(
-                    context,
-                    owned,
-                    resource) ||
-                HasPendingExtractor(
-                    context,
-                    owned,
-                    resource))
+            if (!NeedsExtractor(context, controller, owned, economy, resource))
             {
                 continue;
             }
@@ -1141,8 +1126,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 context,
                 controller,
                 owned,
-                resource,
-                contestedAllowed: false);
+                resource);
         }
 
         for (int index = 0;
@@ -3301,8 +3285,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         if (powerRecoveryRequired && GetBuildingCount(owned, BuildingIds.PowerPlant) < MaximumRecoveryPowerPlants &&
             !HasPendingBuilding(owned, BuildingIds.PowerPlant)) nextConstruction = _buildings[BuildingIds.PowerPlant];
         foreach (ResourceId resource in RawResources)
-            if (nextConstruction is null && !HasOperationalExtractor(context, owned, resource) &&
-                !HasPendingExtractor(context, owned, resource)) nextConstruction = _buildings[BuildingIds.Extractor];
+            if (nextConstruction is null && NeedsExtractor(context, controller, owned, economy, resource)) nextConstruction = _buildings[BuildingIds.Extractor];
         foreach (BuildingId building in IndustrialPlan)
             if (nextConstruction is null && GetBuildingCount(owned, building) == 0 && !HasPendingBuilding(owned, building))
                 nextConstruction = _buildings[building];
@@ -4968,36 +4951,82 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         float depth = _buildings[BuildingIds.Extractor].Footprint.Depth;
         return deposit.Center + new Vector3(0, 0, deposit.HalfExtents.Z - depth * 0.5f);
     }
+    private const double ExhaustedDepositFraction = 0.25;
+    private const double OutpostStoreLevel = 500;
+
     private bool TryIssueExtractor(
         SimulationContext context,
         SkirmishOpponentController controller,
         OwnedState owned,
-        ResourceId resource,
-        bool contestedAllowed)
+        ResourceId resource)
     {
-        BattlefieldResourceDepositDefinition? deposit =
-            _battlefield.Resources
-                .Where(
-                    candidate =>
-                        candidate.ResourceId ==
-                        resource &&
-                        (contestedAllowed ||
-                         !candidate.Contested))
-                .OrderBy(
-                    candidate =>
-                        HorizontalDistanceSquared(
-                            controller.HomePosition,
-                            candidate.Center))
-                .Cast<BattlefieldResourceDepositDefinition?>()
-                .FirstOrDefault();
+        foreach (BattlefieldResourceDepositDefinition deposit in FindWorkableDeposits(context, controller, owned, resource))
+        {
+            if (TryIssueBuilding(context, controller, owned, BuildingIds.Extractor, ResolveExtractorServiceSite(deposit)))
+                return true;
+            // What stands in the way at home goes away again. Further out the next deposit may be free.
+            if (!deposit.Contested) return false;
+        }
 
-        return deposit.HasValue &&
-               TryIssueBuilding(
-                   context,
-                   controller,
-                   owned,
-                   BuildingIds.Extractor,
-                   ResolveExtractorServiceSite(deposit.Value));
+        return false;
+    }
+
+    /// <summary>Whether nothing delivers the resource for much longer although a deposit is left that the player could work.</summary>
+    private bool NeedsExtractor(SimulationContext context, SkirmishOpponentController controller, OwnedState owned,
+        in SkirmishEconomyAssessment economy, ResourceId resource)
+    {
+        if (HasOperationalExtractor(context, owned, resource) || HasPendingExtractor(context, owned, resource)) return false;
+        var deposits = FindWorkableDeposits(context, controller, owned, resource);
+        // An outpost costs steel and ties up trucks on a long way. It can wait while the store is still full.
+        return deposits.Count > 0 && (!deposits[0].Contested || StoredQuantity(economy, resource) < OutpostStoreLevel);
+    }
+
+    private static double StoredQuantity(in SkirmishEconomyAssessment economy, ResourceId resource) =>
+        resource == ResourceIds.FerrousOre ? economy.FerrousOre : resource == ResourceIds.Volatiles ? economy.Volatiles : economy.Silicates;
+
+    private static bool IsExhausted(SimulationContext context, in BattlefieldResourceDepositDefinition definition)
+    {
+        foreach (EntityId entity in context.Entities.Query<ResourceDeposit>(QueryIterationOrder.StableByEntityIndex))
+        {
+            ResourceDeposit deposit = context.Entities.GetComponent<ResourceDeposit>(entity);
+            if (deposit.IsDepleted && Contains(deposit.Bounds, definition.Center)) return true;
+        }
+
+        return false;
+    }
+
+    private static bool Contains(in AxisAlignedBounds area, Vector3 position) =>
+        position.X >= area.Minimum.X && position.X <= area.Maximum.X && position.Z >= area.Minimum.Z && position.Z <= area.Maximum.Z;
+
+    /// <summary>The deposit at home, then the contested ones by distance, without those the player has exhausted or already works.</summary>
+    private List<BattlefieldResourceDepositDefinition> FindWorkableDeposits(
+        SimulationContext context, SkirmishOpponentController controller, OwnedState owned, ResourceId resource)
+    {
+        var deposits = new List<BattlefieldResourceDepositDefinition>();
+        BattlefieldResourceDepositDefinition? home = null;
+        float homeDistance = float.PositiveInfinity;
+        foreach (BattlefieldResourceDepositDefinition candidate in _battlefield.Resources)
+        {
+            if (candidate.ResourceId != resource) continue;
+            if (candidate.Contested)
+            {
+                deposits.Add(candidate);
+                continue;
+            }
+
+            float distance = HorizontalDistanceSquared(controller.HomePosition, candidate.Center);
+            if (distance >= homeDistance) continue;
+            home = candidate;
+            homeDistance = distance;
+        }
+
+        deposits = deposits.OrderBy(candidate => HorizontalDistanceSquared(controller.HomePosition, candidate.Center)).ToList();
+        if (home is { } own && !IsExhausted(context, own)) deposits.Insert(0, own);
+        foreach (EntityId building in owned.Buildings)
+            if (context.Entities.TryGetComponent(building, out ResourceExtractor extractor) && extractor.ResourceId == resource &&
+                context.Entities.TryGetComponent(extractor.Deposit, out ResourceDeposit worked))
+                deposits.RemoveAll(candidate => Contains(worked.Bounds, candidate.Center));
+        return deposits;
     }
 
     private bool TryIssueNearestContestedExtractor(
@@ -5108,12 +5137,15 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         out Vector3 placement, out BuildingOrientation orientation)
     {
         orientation = BuildingOrientation.North;
+        BuildingPlacementResult? obstructing = null;
         if (requestedPosition.HasValue)
         {
             BuildingPlacementResult direct =
-                EvaluateLoadingPlacement(context, controller, buildingId, requestedPosition.Value);
+                EvaluateLoadingPlacement(context, controller, buildingId, requestedPosition.Value, out bool directObstructs);
 
-            if (direct.IsValid)
+            // An extractor has to stand on its deposit.
+            if (directObstructs && buildingId != BuildingIds.Extractor) obstructing = direct;
+            else if (direct.IsValid)
             {
                 placement =
                     direct.GroundPosition;
@@ -5158,9 +5190,10 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                         offset.Y);
 
                 BuildingPlacementResult nearby =
-                    EvaluateLoadingPlacement(context, controller, buildingId, candidate);
+                    EvaluateLoadingPlacement(context, controller, buildingId, candidate, out bool nearbyObstructs);
 
-                if (nearby.IsValid)
+                if (nearbyObstructs) obstructing ??= nearby;
+                else if (nearby.IsValid)
                 {
                     placement =
                         nearby.GroundPosition;
@@ -5252,7 +5285,13 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                     offset.Y);
 
             BuildingPlacementResult result =
-                EvaluateLoadingPlacement(context, controller, buildingId, candidate);
+                EvaluateLoadingPlacement(context, controller, buildingId, candidate, out bool obstructs);
+
+            if (obstructs)
+            {
+                obstructing ??= result;
+                continue;
+            }
 
             if (result.IsValid)
             {
@@ -5263,26 +5302,94 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             }
         }
 
-        placement = default;
+        // A building at a bad place is still better than none.
+        placement = obstructing?.GroundPosition ?? default;
+        orientation = obstructing?.Orientation ?? orientation;
+        return obstructing is not null;
+    }
+
+    /// <summary>Whether trucks would get stuck because the building stands in front of one of the player's own docks, or its own dock has no room.</summary>
+    private bool ObstructsTrucks(SimulationContext context, PlayerId owner, BuildingId buildingId, in BuildingPlacementResult place)
+    {
+        var entities = context.Entities;
+        var definition = _buildings[buildingId];
+        bool turned = place.Orientation is BuildingOrientation.East or BuildingOrientation.West;
+        var half = new Vector3(turned ? definition.Footprint.Depth : definition.Footprint.Width, 0,
+            turned ? definition.Footprint.Width : definition.Footprint.Depth) * .5f;
+        var body = new AxisAlignedBounds(place.GroundPosition - half, place.GroundPosition + half);
+        AxisAlignedBounds? ownDock = definition.LoadingDock is { } dock
+            ? DockRoom(dock, place.GroundPosition, BuildingFootprint.GetRotation(place.Orientation)) : null;
+        foreach (EntityId building in entities.Query<WorldTransform>(QueryIterationOrder.StableByEntityIndex))
+        {
+            if (!entities.HasComponent<CompletedBuilding>(building) && !entities.HasComponent<ConstructionSite>(building)) continue;
+            var other = entities.GetComponent<WorldTransform>(building);
+            if (ownDock is { } room && Overlap(room, BuildingBounds(other))) return true;
+            if (entities.TryGetComponent(building, out BuildingLoadingDock theirs) &&
+                entities.TryGetComponent(building, out CompletedBuilding completed) && completed.Owner == owner &&
+                Overlap(DockRoom(theirs, other.Position, other.Rotation), body)) return true;
+        }
+        if (ownDock is { } lane)
+            foreach (var obstacle in _battlefield.StandingObstacles)
+                if (Overlap(lane, obstacle)) return true;
+        return CutsOffQueue(context, owner, body);
+    }
+
+    /// <summary>Whether the building would block the navigation cell in which trucks queue for one of the player's own docks.</summary>
+    private bool CutsOffQueue(SimulationContext context, PlayerId owner, in AxisAlignedBounds body)
+    {
+        if (_navigation is null) return false;
+        var grid = _navigation.World.Grid;
+        var clearance = new Vector3(grid.Settings.StaticObstacleClearanceMeters, 0, grid.Settings.StaticObstacleClearanceMeters);
+        var blocked = new AxisAlignedBounds(body.Minimum - clearance, body.Maximum + clearance);
+        foreach (EntityId building in context.Entities.Query<VehicleQueueLane, CompletedBuilding>(QueryIterationOrder.StableByEntityIndex))
+            if (context.Entities.GetComponent<CompletedBuilding>(building).Owner == owner &&
+                grid.TryWorldToCell(context.Entities.GetComponent<VehicleQueueLane>(building).Front, out var cell) &&
+                Overlap(blocked, grid.GetCellBounds(cell))) return true;
         return false;
     }
 
+    /// <summary>The lane beside a loading dock, with room at both ends for a waiting truck and for turning away.</summary>
+    private static AxisAlignedBounds DockRoom(in BuildingLoadingDock dock, Vector3 position, Quaternion rotation)
+    {
+        const float turningRoom = 20, halfWidth = 5;
+        Vector3 forward = Vector3.Transform(dock.Forward, rotation);
+        Vector3 service = position + Vector3.Transform(dock.ServicePosition, rotation);
+        var half = Vector3.Abs(forward) * (dock.ApproachLength + turningRoom) +
+            new Vector3(MathF.Abs(forward.Z), 0, MathF.Abs(forward.X)) * halfWidth;
+        return new(service - half, service + half);
+    }
+
+    private static AxisAlignedBounds BuildingBounds(in WorldTransform building)
+    {
+        Vector3 right = Vector3.Abs(Vector3.Transform(Vector3.UnitX, building.Rotation)) * building.Scale.X * .5f;
+        Vector3 forward = Vector3.Abs(Vector3.Transform(Vector3.UnitZ, building.Rotation)) * building.Scale.Z * .5f;
+        return new(building.Position - right - forward, building.Position + right + forward);
+    }
+
+    private static bool Overlap(in AxisAlignedBounds first, in AxisAlignedBounds second) =>
+        first.Minimum.X < second.Maximum.X && first.Maximum.X > second.Minimum.X &&
+        first.Minimum.Z < second.Maximum.Z && first.Maximum.Z > second.Minimum.Z;
+
     private BuildingPlacementResult EvaluateLoadingPlacement(SimulationContext context,
-        SkirmishOpponentController controller, BuildingId buildingId, Vector3 position)
+        SkirmishOpponentController controller, BuildingId buildingId, Vector3 position, out bool obstructs)
     {
         var definition = _buildings[buildingId];
-        if (buildingId == BuildingIds.Extractor || definition.LoadingDock is not BuildingLoadingDock dock)
-            return _placement.Evaluate(context.Entities, controller.Player, buildingId, position, BuildingOrientation.North);
-        BuildingOrientation preferred = dock.OrientationToward(controller.HomePosition - position);
-        var first = _placement.Evaluate(context.Entities, controller.Player, buildingId, position, preferred);
-        if (first.IsValid) return first;
-        for (int index = 1; index < 4; index++)
+        bool turns = buildingId != BuildingIds.Extractor && definition.LoadingDock.HasValue;
+        BuildingOrientation preferred = turns
+            ? definition.LoadingDock!.Value.OrientationToward(controller.HomePosition - position) : BuildingOrientation.North;
+        BuildingPlacementResult? valid = null, first = null;
+        for (int index = 0; index < (turns ? 4 : 1); index++)
         {
             var candidate = _placement.Evaluate(context.Entities, controller.Player, buildingId, position,
                 (BuildingOrientation)(((int)preferred + index) % 4));
-            if (candidate.IsValid) return candidate;
+            first ??= candidate;
+            if (!candidate.IsValid) continue;
+            obstructs = ObstructsTrucks(context, controller.Player, buildingId, candidate);
+            if (!obstructs) return candidate;
+            valid ??= candidate;
         }
-        return first;
+        obstructs = valid is not null;
+        return valid ?? first!.Value;
     }
 
     private static bool HasPendingBuildRequest(
@@ -5330,7 +5437,10 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                     out ResourceExtractor extractor) &&
                 extractor.ResourceId ==
                 resource &&
-                extractor.Enabled)
+                extractor.Enabled &&
+                // The next deposit is further away, so its extractor has to stand before this one runs dry.
+                (!context.Entities.TryGetComponent(extractor.Deposit, out ResourceDeposit deposit) ||
+                 deposit.RemainingFraction > ExhaustedDepositFraction))
             {
                 return true;
             }

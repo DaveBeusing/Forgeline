@@ -62,7 +62,12 @@ public sealed class SeededSkirmishTests
         draft.SetSeedText("0x11");
         draft.AdjustSize(-1); draft.AdjustSize(-1);
         Assert.Equal(8, draft.SizeInChunks);
+        draft.AdjustSize(1); draft.AdjustSize(1);
+        Assert.Equal(16, draft.SizeInChunks);
         draft.AdjustSize(1); draft.AdjustSize(1); draft.AdjustSize(1);
+        Assert.Equal(32, draft.SizeInChunks);
+        Assert.True(draft.TryCreateRecipe(out var large)); large!.Validate();
+        draft.AdjustSize(-1); draft.AdjustSize(-1);
         Assert.Equal(16, draft.SizeInChunks);
         // One step back from the first landscape is the last one.
         draft.AdjustProfile(-1);
@@ -70,6 +75,24 @@ public sealed class SeededSkirmishTests
         Assert.True(draft.TryCreateRecipe(out var recipe));
         recipe!.Validate(); Assert.Equal(350, recipe.ScatterDensityPermille); Assert.Equal(17UL, recipe.Terrain.Generation.Seed);
         Assert.Equal(2, draft.Players);
+    }
+
+    [Theory]
+    [InlineData(16, 4, 2, false)]
+    [InlineData(24, 16, 8, false)]
+    [InlineData(24, 8, 8, true)]
+    [InlineData(32, 16, 8, false)]
+    [InlineData(32, 16, 4, true)]
+    [InlineData(32, 12, 16, true)]
+    public void LargeSizesWarnAComputerThatIsTooSmallButStayAvailable(int side, int memoryGigabytes, int threads, bool warns)
+    {
+        // Windows reports a little less than the installed memory.
+        var draft = new SeededSkirmishModel(new SkirmishMachine((long)(memoryGigabytes * .95 * 1024 * 1024 * 1024), threads));
+        while (draft.SizeInChunks < side) draft.AdjustSize(1);
+
+        Assert.Equal(warns, draft.SizeAdvice is not null);
+        Assert.DoesNotContain("{", draft.SizeAdvice ?? "", StringComparison.Ordinal);
+        Assert.True(draft.TryCreateRecipe(out _));
     }
 
     [Theory]

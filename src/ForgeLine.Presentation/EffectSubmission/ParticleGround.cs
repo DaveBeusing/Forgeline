@@ -17,6 +17,9 @@ internal sealed class ParticleGround(TerrainWorld terrain, TerrainPresentationPr
     /// <summary>Drops and foam scatter nearly all light.</summary>
     private static readonly Vector3 Spray = new(.62f, .68f, .7f);
 
+    /// <summary>The ground on which clods, splinters and cartridge cases land.</summary>
+    internal ParticleHeights Heights { get; } = new(terrain);
+
     internal bool IsWater(Vector3 position) => materials.Water?.Depth(position.X, position.Z) > .05f;
 
     internal bool TrySample(Vector3 position, out ParticleGroundSample sample)

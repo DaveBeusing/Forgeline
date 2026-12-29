@@ -14,7 +14,7 @@ The shaders read their textures from fixed slots. Objects set four textures for 
 - All textures already have a fixed place in one descriptor heap. Shaders now read this heap directly by number. It grows from 4,096 to 16,384 places.
 - A pipeline with `MaterialTable = true` gets the buffer and the heap when it is set. Nothing else has to be bound. `Shaders/MaterialTable.hlsli` is the matching part for shaders.
 - Objects, buildings, decorations and ground marks carry the number of their material in the instance data. Neighboring pixels can need different textures, so the shader marks the number as not uniform.
-- The ground keeps one draw call per chunk. A buffer holds one record per chunk with its control texture, its four materials, scales and colors. The draw call picks the record with its first instance.
+- The ground keeps one draw call per chunk (since [Complete terrain at every distance](CompleteTerrainAtEveryDistance.md): one for all). A buffer holds one record per chunk with its control texture, its four materials, scales and colors. The draw call picks the record with its first instance.
 - Changed entries are copied on the graphics card between the draws that read the old and the new content. An entry may therefore change at any time.
 - A frame that uses the table may read any texture. Textures and entries that are given back stay until that frame is finished. A free entry points to an empty texture, so a wrong number shows black and never an old picture.
 

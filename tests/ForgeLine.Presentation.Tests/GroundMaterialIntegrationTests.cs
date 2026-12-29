@@ -2,6 +2,8 @@ using System.Numerics;
 using System.Runtime.InteropServices;
 using ForgeLine.Graphics;
 using ForgeLine.Platform.Windows;
+using ForgeLine.Presentation.TerrainResidency;
+using ForgeLine.World;
 using Xunit;
 
 namespace ForgeLine.Presentation.Tests;
@@ -33,6 +35,15 @@ public sealed class GroundMaterialIntegrationTests
                 resources.Add(materials[i]);
             }
             var control = Texture(128, 128, 0, 0);
+            IGraphicsTexture Tile(int side, Action<byte[], int> write, GraphicsTextureColorSpace space = GraphicsTextureColorSpace.Linear)
+            {
+                var pixels = new byte[side * side * 4];
+                for (int at = 0; at < pixels.Length; at += 4) write(pixels, at);
+                var texture = device.CreateTexture(TerrainTexels.Texture(pixels, side, space == GraphicsTextureColorSpace.Srgb));
+                resources.Add(texture); return texture;
+            }
+            var surface = Tile(TerrainTiles.Points, static (pixels, at) => TerrainTexels.Surface(pixels.AsSpan(at, 4), 0, Vector3.UnitY));
+            var distant = Tile(TerrainTiles.Points, static (pixels, at) => TerrainTexels.Color(pixels.AsSpan(at, 4), new(.2f, .4f, .1f, 1)), GraphicsTextureColorSpace.Srgb);
             // Same colors, normals, AO, roughness and metallic; only the two ORM.b heights exchange places.
             var swapped = new IGraphicsMaterial[4];
             for (int i = 0; i < 4; i++)
@@ -40,8 +51,8 @@ public sealed class GroundMaterialIntegrationTests
                 swapped[i] = device.CreateMaterial(new(colors[i], normal, i == 0 ? high : low, black) { Roughness = 1, Metallic = 0 });
                 resources.Add(swapped[i]);
             }
-            using var index = device.CreateBuffer(new(12, GraphicsBufferMemory.Upload));
-            index.SetData<ushort>([0, 1, 2, 2, 1, 3]);
+            using var index = device.CreateBuffer(new(TerrainPatch.Indices * sizeof(uint), GraphicsBufferMemory.Upload));
+            index.SetData<uint>(TerrainPatchSelector.CreateIndices());
             byte[] near = Capture(2, Vector4.UnitX, true), plain = Capture(2, Vector4.UnitX, false);
             Assert.NotEqual(plain, near); // Material.Metallic is zero: ORM.b must still influence the blend.
             Assert.Equal(near, Capture(2, Vector4.UnitX, true));
@@ -59,37 +70,45 @@ public sealed class GroundMaterialIntegrationTests
             Assert.NotEqual(Capture(2, new(1, 1, 0, -.8f), true), Capture(2, new(1, -1, 0, -.8f), true));
             Assert.NotEqual(near, Capture(2, new(1, 0, 0, 1), true));
             Assert.Equal(plain, Capture(2, new(1, 1, 0, 1), false));
+            // Behind the end of the materials only the mean color is left, whatever they show.
+            byte[] distantPixels = Capture(2, Vector4.UnitX, true, materialEnd: .001f);
+            Assert.Equal(distantPixels, Capture(2, new(1, 1, 0, -.8f), true, swapHeights: true, materialEnd: .001f));
+            Assert.True(distantPixels[center + 1] > distantPixels[center] && distantPixels[center] > distantPixels[center + 2]);
             Assert.False((new RenderQualitySettings { Quality = RenderQuality.Low }).Resolve(true, false, 256, 256, 3).TerrainDetail.Enabled);
             Assert.Equal(0, device.Diagnostics.Resources.TextureBindingFailureCount);
             Assert.Equal(0, device.Diagnostics.Health.SubmissionFaultCount);
             string folder = Path.Combine(Root(), "artifacts/pr649-conflict-repair/native"); Directory.CreateDirectory(folder);
             TerrainCaptureImage.WritePng(Path.Combine(folder, "controlled-ground-warp.png"), 256, 256, Capture(2, new(1, 1, 0, -.8f), true));
 
-            byte[] Capture(float extent, Vector4 ground, bool detail, bool swapHeights = false, bool neutralBlend = false)
+            byte[] Capture(float extent, Vector4 ground, bool detail, bool swapHeights = false, bool neutralBlend = false, float materialEnd = 1e9f)
             {
                 using var pipeline = TerrainMaterialPipeline.CreateTerrainPipeline(device, TerrainSurfaceDetailSettings.Default with { Enabled = detail }, new());
                 Assert.True(pipeline.Description.MaterialTable); Assert.Equal(0, pipeline.Description.PixelTextureCount);
                 Assert.Equal(TerrainMaterialPipeline.RootConstantCount, pipeline.Description.VertexRootConstantCount);
-                // 34 declared constants plus the material-table root parameters cost 37 DWORDs unshadowed.
-                Assert.Equal(37, pipeline.Description.VertexRootConstantCount + 3);
-                using var vertices = device.CreateBuffer(new(4 * 48, GraphicsBufferMemory.Upload));
-                vertices.SetData<Vertex>([new(new(-extent,0,-extent), Vector3.UnitY, new(0,0), ground), new(new(extent,0,-extent), Vector3.UnitY, new(1,0), ground),
-                    new(new(-extent,0,extent), Vector3.UnitY, new(0,1), ground), new(new(extent,0,extent), Vector3.UnitY, new(1,1), ground)]);
+                // 44 constants plus the material-table root parameters cost 47 DWORDs unshadowed.
+                Assert.Equal(47, pipeline.Description.VertexRootConstantCount + 3);
                 IGraphicsMaterial[] selected = swapHeights ? swapped : materials;
-                uint[] chunk = [(uint)control.TableIndex, neutralBlend ? 0x03040303u : 0x03020100u, 0, 0, (uint)selected[0].Index, (uint)selected[1].Index, (uint)selected[2].Index, (uint)selected[3].Index,
-                    0,0,0,0,0,0,0,0,0x3fffffff,0x3fffffff,0x3fffffff,0x3fffffff];
-                for(int i=8;i<16;i++) chunk[i]=BitConverter.SingleToUInt32Bits(1);
-                Assert.Equal(80, chunk.Length * sizeof(uint));
-                using var chunks = device.CreateBuffer(new(80, GraphicsBufferMemory.Upload)); chunks.SetData<uint>(chunk);
+                var work = Tile(TerrainTiles.WorkPoints, (pixels, at) => TerrainTexels.Work(pixels.AsSpan(at, 4), new(new(ground.Y, ground.Z), ground.W) { Brightness = ground.X }));
+                using var patches = device.CreateBuffer(new(TerrainPatch.SizeInBytes, GraphicsBufferMemory.Upload));
+                patches.SetData<TerrainPatch>([new()
+                {
+                    Place = new(-extent), CellMeters = extent / 8, TilePlace = new(-extent), TileMeters = extent * 2, TileCells = TerrainTiles.Cells,
+                    Textures = new((uint)surface.TableIndex, (uint)surface.TableIndex, 0, (uint)distant.TableIndex), Flags = TerrainPatchFlags.NextIsSame,
+                    Control = (uint)control.TableIndex, Work = (uint)work.TableIndex,
+                    Materials = new((uint)selected[0].Index, (uint)selected[1].Index, (uint)selected[2].Index, (uint)selected[3].Index, Vector2.One, Vector2.One, Vector2.One, Vector2.One,
+                        0x3fffffff, 0x3fffffff, 0x3fffffff, 0x3fffffff, neutralBlend ? 0x03040303u : 0x03020100u)
+                }]);
                 return device.CaptureFrame(GraphicsColor.ForgeLineClear, context =>
                 {
                     Span<float> constants = stackalloc float[TerrainMaterialPipeline.RootConstantCount];
                     var matrix = new Matrix4x4 { M11 = 1/extent, M32 = 1/extent, M43 = .5f, M44 = 1 };
                     MemoryMarshal.Cast<float, Matrix4x4>(constants[..16])[0] = matrix;
                     constants[18]=10; SceneLightingSettings.Default.WriteShaderConstants(constants[20..]);
+                    constants[35] = 1; constants[39] = 1000; constants[40] = constants[41] = extent; // height scale, reach of a cell, end of the map
+                    constants[42] = materialEnd * .5f; constants[43] = materialEnd;
                     context.SetPipeline(pipeline); context.SetVertexConstants(constants);
-                    context.SetVertexBuffer(vertices,48); context.SetVertexBuffer(chunks,80,inputSlot:1);
-                    context.SetIndexBuffer(index,GraphicsIndexFormat.SixteenBit); context.DrawIndexedInstanced(6,1);
+                    context.SetVertexBuffer(patches, TerrainPatch.SizeInBytes);
+                    context.SetIndexBuffer(index,GraphicsIndexFormat.ThirtyTwoBit); context.DrawIndexedInstanced(TerrainPatch.Indices,1);
                     context.BeginPass(GraphicsFramePass.Overlay);
                 });
             }
@@ -97,6 +116,5 @@ public sealed class GroundMaterialIntegrationTests
         finally { for(int i=resources.Count-1;i>=0;i--) resources[i].Dispose(); }
     }
     private static long Difference(byte[] a, byte[] b) { long difference=0; for(int i=0;i<a.Length;i++) difference+=Math.Abs(a[i]-b[i]); return difference; }
-    [StructLayout(LayoutKind.Sequential)] private readonly record struct Vertex(Vector3 Position, Vector3 Normal, Vector2 Uv, Vector4 Ground);
     private static string Root() { for(var d=new DirectoryInfo(AppContext.BaseDirectory);d is not null;d=d.Parent) if(File.Exists(Path.Combine(d.FullName,"ForgeLine.sln"))) return d.FullName; throw new DirectoryNotFoundException(); }
 }

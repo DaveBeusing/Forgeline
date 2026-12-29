@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.damage.garage_row.ruined_lod2",
+  "type": "mesh",
+  "source": "garage_row.ruined_lod2.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

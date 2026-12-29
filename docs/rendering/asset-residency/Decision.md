@@ -9,14 +9,14 @@ explicit development fallback remains available to legacy direct material caller
 
 CPU reads, integrity checks and typed payload decoding run in bounded startup steps (up to sixteen
 assets, 4 MiB and four milliseconds between assets), before the first rendered frame. One bounded
-asset may exceed a step; sealed containers above 16 MiB and total encoded payload above 176 MiB
+asset may exceed a step; sealed containers above 16 MiB and total encoded payload above 272 MiB
 are rejected. Startup drains required steps synchronously rather than blocking a frame on Task
 Wait/Result. There is no background GPU work or asynchronous result that can outlive its owner.
 Cancellation is checked at every publication boundary. No unsupported worker integration is claimed.
 
 GPU publication uses the existing initialized static-buffer and texture contracts, on the render
 owner, in similarly bounded steps. Required readiness means the complete plan is published. The
-96-MiB geometry plus texture-mip policy is logical data, not physical heap allocation; skins/clips
+128-MiB geometry plus texture-mip policy is logical data, not physical heap allocation; skins/clips
 retain their separate existing bounds. Allocator padding, staging and DXGI usage require native
 observations and remain separate metrics. Initial readiness/cold construction costs are measured,
 not removed from the evidence by shifting the warmup start.
@@ -68,8 +68,8 @@ by the existing device implementation before CreateTexture returns; GPU consumpt
 its queue-ordered transfer and barrier. Required startup publication therefore does not issue one
 blocking fence wait per material texture. No backend queue, barrier or fence semantics are changed.
 
-The 96-MiB geometry/mip cap is per live device/catalog/profile store. With the explicit limit of
-two live generations, at most 192 MiB of that logical data can be pinned during reconstruction.
+The 224-MiB geometry/mip cap is per live device/catalog/profile store. With the explicit limit of
+two live generations, at most 448 MiB of that logical data can be pinned during reconstruction.
 Terrain chunks, transient frame buffers, render targets, native allocator padding and CPU decode
 storage are separately bounded/observed systems and are not silently included in that number.
 

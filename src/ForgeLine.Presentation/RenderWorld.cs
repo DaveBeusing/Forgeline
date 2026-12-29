@@ -104,7 +104,7 @@ public sealed class RenderWorld
     }
 
     /// <summary>False for effects and other things that stand where the current tick puts them.</summary>
-    internal static bool MovesBetweenTicks(in InstanceCore instance) => instance.Features.Details is not { } details ||
+    internal static bool MovesBetweenTicks(in InstanceCore instance) => instance.Features.Details is not { } details || details.Decoration.HasTransformMotion ||
         !(details.Decoration.IsSpecified || details.Vfx.IsSpecified || details.Decal.IsSpecified && details.Decal.Surface == DecalSurface.Ground);
 
     public bool TryGetInterpolatedInstance(

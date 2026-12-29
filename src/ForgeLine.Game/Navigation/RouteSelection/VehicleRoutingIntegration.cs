@@ -136,6 +136,9 @@ public sealed partial class HierarchicalNavigationSystem
     {
         if (_fleetScheduler is null || _vehicleSearches.ContainsKey(entity) ||
             _vehicleSearches.Count == MaximumFleetEntries || _fleetSubmissionsThisTick == MaximumSubmissionsPerTick) return;
+        // With many units a request can wait for its turn while a building goes up or falls. It is asked again for the new map.
+        if (pending.Request.NavigationVersion != World.Version)
+        { CompleteVehicleFailure(pending, NavigationFailureReason.StaleNavigationVersion); return; }
         if (!NavigationReadAdapter.TryCaptureVehicle(context.Entities, entity, _routingClearance, out var vehicle) ||
             vehicle.Owner != pending.OriginalOrder.Issuer ||
             vehicle.Pose.Position != pending.Request.Start || vehicle.Pose.Rotation != pending.StartRotation)

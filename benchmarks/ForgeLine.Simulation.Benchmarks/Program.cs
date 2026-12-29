@@ -29,6 +29,13 @@ internal static class Program
                 phaseTiming: args[0] == "--scalability");
             return;
         }
+        if (args.Length is >= 3 and <= 6 && args[0] == "--large-battle")
+        {
+            int Number(int index, int fallback) => args.Length > index
+                ? int.Parse(args[index], System.Globalization.CultureInfo.InvariantCulture) : fallback;
+            LargeBattleMeasurements.Run(args[1], args[2], unitsPerSide: Number(3, 500), ticks: Number(4, 36_000), workers: Number(5, 0));
+            return;
+        }
         BenchmarkSwitcher.FromAssembly(typeof(Program).Assembly).Run(args);
     }
 }

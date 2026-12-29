@@ -6,7 +6,7 @@ namespace ForgeLine.Presentation;
 /// <summary>One plant or object of the scenery, as the graphics card reads it.</summary>
 /// <param name="Turn">Cosine and sine of the turn around the vertical, 16 bits each.</param>
 /// <param name="SizeAndLook">The size in thousandths, then the number of the look plus one. Zero marks an empty place.</param>
-/// <param name="RankTintMarks">The rank in 16 bits, the tint in eight and the <see cref="SceneryMarks"/>.</param>
+/// <param name="RankTintMarks">Rank in 16 bits (original plan index plus one for marked buildings), tint in eight and the <see cref="SceneryMarks"/>.</param>
 [StructLayout(LayoutKind.Sequential)]
 internal readonly record struct SceneryItem(Vector3 Position, uint Turn, uint SizeAndLook, uint RankTintMarks)
 {
@@ -21,7 +21,7 @@ internal readonly record struct SceneryItem(Vector3 Position, uint Turn, uint Si
 }
 
 [Flags]
-internal enum SceneryMarks : uint { None = 0, Landmark = 1 }
+internal enum SceneryMarks : uint { None = 0, Landmark = 1, SettlementBuilding = 4 }
 
 /// <summary>The box around 64 items that follow each other.</summary>
 [StructLayout(LayoutKind.Sequential)]
@@ -41,7 +41,9 @@ internal enum SceneryTraits : uint
     /// <summary>The limits of the levels grow with the size of the item.</summary>
     LimitsBySize = 4,
     /// <summary>The low ground of a field, which rises where the ground cover ends.</summary>
-    Crop = 8
+    Crop = 8,
+    /// <summary>The last level is a card, whose pictures do not follow the wind.</summary>
+    CardsAtTheEnd = 16
 }
 
 /// <summary>What all items of one kind share.</summary>
