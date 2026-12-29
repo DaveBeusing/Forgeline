@@ -96,7 +96,7 @@ public static class StrategicMapAudit
         var starts = map.Starts.OrderBy(s => s.Player.Value).ToArray();
         var resources = map.Resources.OrderBy(r => r.Key, StringComparer.Ordinal).ToArray();
         var gridSettings = new NavigationGridSettings { CellSizeMeters = 16, StaticObstacleClearanceMeters = .5f };
-        var sectors = new NavigationSectorSettings { SectorSizeCells = 8 };
+        var sectors = new NavigationSectorSettings { SectorSizeCells = 8, SplitSectors = map.Rivers.Count > 0 };
         int queryCount = 0;
 
         void Diagnose(string severity, string code, string state, string movement, ulong player,

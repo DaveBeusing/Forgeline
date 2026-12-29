@@ -19,10 +19,10 @@ internal static class MapReferenceScene
     private static readonly PlayerId Player = new(1);
 
     internal static bool Contains(VisualReferenceSceneKind kind) =>
-        kind is >= VisualReferenceSceneKind.MapCentralDivide and <= VisualReferenceSceneKind.MapGenerated or VisualReferenceSceneKind.MapForest or VisualReferenceSceneKind.MapFields;
+        kind is >= VisualReferenceSceneKind.MapCentralDivide and <= VisualReferenceSceneKind.MapGenerated or VisualReferenceSceneKind.MapForest or VisualReferenceSceneKind.MapFields or VisualReferenceSceneKind.MapRiver;
 
     internal static bool IsGenerated(VisualReferenceSceneKind kind) =>
-        kind is VisualReferenceSceneKind.MapGenerated or VisualReferenceSceneKind.MapForest or VisualReferenceSceneKind.MapFields;
+        kind is VisualReferenceSceneKind.MapGenerated or VisualReferenceSceneKind.MapForest or VisualReferenceSceneKind.MapFields or VisualReferenceSceneKind.MapRiver;
 
     /// <summary>The place with the most trees on one side and the fewest on the other, away from the map border.</summary>
     private static Vector3 FindForestEdge(GeneratedMapPackage package)
@@ -89,14 +89,18 @@ internal static class MapReferenceScene
             case VisualReferenceSceneKind.MapGenerated:
             case VisualReferenceSceneKind.MapForest:
             case VisualReferenceSceneKind.MapFields:
+            case VisualReferenceSceneKind.MapRiver:
                 bool desert = biomeProfileId == BiomeProfiles.Desert;
                 // The package is only looked at, never stored, so it needs no real asset identity.
-                GeneratedMapPackage package = GeneratedMapCompiler.Compile(kind != VisualReferenceSceneKind.MapGenerated
+                GeneratedMapRecipe recipe = kind != VisualReferenceSceneKind.MapGenerated
                     ? new() { ScatterProfileId = EnvironmentScatterProfile.TemperateWoodsId, SettlementProfileId = desert ? SettlementGenerator.DesertProfile : SettlementGenerator.CountrysideProfile, BiomeProfileId = biomeProfileId }
-                    : new() { BiomeProfileId = biomeProfileId }, new string('0', 64), token);
+                    : new() { BiomeProfileId = biomeProfileId };
+                if (kind == VisualReferenceSceneKind.MapRiver) recipe = recipe.WithRivers(1);
+                GeneratedMapPackage package = GeneratedMapCompiler.Compile(recipe, new string('0', 64), token);
                 composition = package.CreateComposition();
                 generated = package;
                 profile = ClientGeneratedMapStore.CreateTerrainProfile(package, assets);
+                if (kind == VisualReferenceSceneKind.MapRiver) focus = package.Definition.Crossings[0].Position;
                 if (kind == VisualReferenceSceneKind.MapForest) focus = FindForestEdge(package);
                 if (kind == VisualReferenceSceneKind.MapFields) focus = desert ? FindYards(package.Definition.Settlement) : SettlementFields.FindHarvest(package.Definition.Settlement);
                 break;

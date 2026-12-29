@@ -7,6 +7,12 @@ public sealed record NavigationSectorSettings
 {
     public int SectorSizeCells { get; init; } = 8;
 
+    /// <summary>
+    /// Plans over the connected parts of the sectors instead of whole sectors. Maps with rivers need it. Other maps keep
+    /// the plan over whole sectors, so that their matches stay the same.
+    /// </summary>
+    public bool SplitSectors { get; init; }
+
     public void Validate(NavigationGrid grid)
     {
         ArgumentNullException.ThrowIfNull(grid);

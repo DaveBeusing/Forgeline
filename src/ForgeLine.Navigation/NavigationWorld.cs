@@ -61,6 +61,15 @@ public sealed class NavigationWorld
             candidate).Value;
     }
 
+    private readonly ConcurrentDictionary<NavigationCapabilities, Lazy<NavigationRegionGraph>> _regions = new();
+
+    internal NavigationRegionGraph GetRegionGraph(NavigationCapabilities capabilities) =>
+        _regions.TryGetValue(capabilities, out Lazy<NavigationRegionGraph>? cached) ? cached.Value : CreateRegionGraph(capabilities);
+
+    private NavigationRegionGraph CreateRegionGraph(NavigationCapabilities capabilities) =>
+        _regions.GetOrAdd(capabilities, new Lazy<NavigationRegionGraph>(
+            () => NavigationRegionGraph.Build(Grid, GetSectorGraph(capabilities), capabilities))).Value;
+
     public static NavigationWorld Build(
         TerrainWorld terrain,
         IEnumerable<AxisAlignedBounds>? staticObstacles = null,

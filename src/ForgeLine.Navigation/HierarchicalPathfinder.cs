@@ -92,12 +92,14 @@ public sealed class HierarchicalPathfinder
             world.Version,
             capabilities,
             startSector,
-            destinationSector);
+            destinationSector,
+            world.SectorSettings.SplitSectors ? world.GetRegionGraph(capabilities).RegionOf(grid, startCell) : -1,
+            world.SectorSettings.SplitSectors ? world.GetRegionGraph(capabilities).RegionOf(grid, destinationCell) : -1);
 
         bool cacheHit = true;
         if (!_highLevelCache.TryGetValue(cacheKey, out var cached))
         {
-            cached = GetOrCreateHighLevelRoute(graph, cacheKey, out cacheHit);
+            cached = GetOrCreateHighLevelRoute(world, graph, cacheKey, out cacheHit);
         }
 
         HighLevelRouteCacheEntry highLevel = cached.Value;
@@ -192,6 +194,7 @@ public sealed class HierarchicalPathfinder
     }
 
     private Lazy<HighLevelRouteCacheEntry> GetOrCreateHighLevelRoute(
+        NavigationWorld world,
         NavigationSectorGraph graph,
         HighLevelRouteCacheKey key,
         out bool cacheHit)
@@ -199,7 +202,7 @@ public sealed class HierarchicalPathfinder
         // Keep closure creation on the miss path. Concurrent misses still
         // publish one lazy entry and evaluate its graph search only once.
         var candidate = new Lazy<HighLevelRouteCacheEntry>(
-            () => CreateHighLevelRouteEntry(graph, key),
+            () => CreateHighLevelRouteEntry(world, graph, key),
             LazyThreadSafetyMode.ExecutionAndPublication);
         Lazy<HighLevelRouteCacheEntry> cached =
             _highLevelCache.GetOrAdd(key, candidate);
@@ -287,15 +290,17 @@ public sealed class HierarchicalPathfinder
     }
 
     private static HighLevelRouteCacheEntry CreateHighLevelRouteEntry(
+        NavigationWorld world,
         NavigationSectorGraph graph,
         HighLevelRouteCacheKey key)
     {
-        bool found =
-            HighLevelRouteSearch.TryFindRoute(
+        bool found = key.StartRegion >= 0
+            ? world.GetRegionGraph(key.Capabilities).TryFindRoute(world.Grid, key.StartRegion, key.DestinationRegion, out HighLevelRoute route)
+            : HighLevelRouteSearch.TryFindRoute(
                 graph,
                 key.Start,
                 key.Destination,
-                out HighLevelRoute route);
+                out route);
 
         return new HighLevelRouteCacheEntry(
             found,
@@ -316,7 +321,9 @@ public sealed class HierarchicalPathfinder
         NavigationVersion Version,
         NavigationCapabilities Capabilities,
         NavigationSectorCoordinate Start,
-        NavigationSectorCoordinate Destination);
+        NavigationSectorCoordinate Destination,
+        int StartRegion,
+        int DestinationRegion);
 
     private readonly record struct HighLevelRouteCacheEntry(
         bool Found,

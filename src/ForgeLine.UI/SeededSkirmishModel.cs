@@ -11,6 +11,8 @@ public enum SeededSkirmishState { Draft, Generating, Verifying, Cancelling, Read
 public enum SeededSkirmishProfile { Countryside, Town, Industrial, Temperate, Sparse }
 /// <summary>Climate of a generated map. It only changes the picture.</summary>
 public enum SeededSkirmishClimate { Summer, Winter, Autumn, Desert }
+/// <summary>Rivers of a generated map, in the order of their number.</summary>
+public enum SeededSkirmishWater { NoRiver, OneRiver, TwoRivers }
 public readonly record struct SeededSkirmishIdentity(int GeneratorVersion, string GameplaySha256, string VisualSha256);
 
 public static class SeededSkirmishText
@@ -35,6 +37,7 @@ public sealed class SeededSkirmishModel
     public string? SizeAdvice => _machine.AdviceFor(SizeInChunks);
     public SeededSkirmishProfile Profile { get; private set; }
     public SeededSkirmishClimate Climate { get; private set; }
+    public SeededSkirmishWater Water { get; private set; }
     public int Players { get; } = 2;
     public SeededSkirmishState State { get; private set; }
     public SeededSkirmishIdentity? Identity { get; private set; }
@@ -84,6 +87,13 @@ public sealed class SeededSkirmishModel
         Climate = (SeededSkirmishClimate)(((int)Climate + Math.Sign(direction) + count) % count);
         Invalidate();
     }
+    public void AdjustWater(int direction)
+    {
+        if (Busy || direction == 0) return;
+        int count = Enum.GetValues<SeededSkirmishWater>().Length;
+        Water = (SeededSkirmishWater)(((int)Water + Math.Sign(direction) + count) % count);
+        Invalidate();
+    }
     public bool TryCreateRecipe(out GeneratedMapRecipe? recipe)
     {
         recipe = null;
@@ -112,7 +122,7 @@ public sealed class SeededSkirmishModel
                 _ => null
             }
         };
-        recipe = recipe.WithSize(SizeInChunks, SizeInChunks);
+        recipe = recipe.WithSize(SizeInChunks, SizeInChunks).WithRivers((int)Water);
         recipe.Validate();
         return true;
     }

@@ -13,7 +13,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | :--- | ---: |
 | [Start here and governance](#start-here-and-governance) | 11 |
 | [Client, interface and audio](#client-interface-and-audio) | 55 |
-| [World, maps and movement](#world-maps-and-movement) | 29 |
+| [World, maps and movement](#world-maps-and-movement) | 30 |
 | [Industry, logistics and operations](#industry-logistics-and-operations) | 32 |
 | [Simulation, warfare and recovery](#simulation-warfare-and-recovery) | 48 |
 | [Graphics and measurement](#graphics-and-measurement) | 18 |
@@ -122,6 +122,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Actionable Alerts and Strategic Map](ActionableAlertsAndStrategicMap.md) | Guide / contract | `docs/ActionableAlertsAndStrategicMap.md` |
 | [Biome and ecology fields](BiomeAndEcologyFields.md) | Guide / contract | `docs/BiomeAndEcologyFields.md` |
 | [Biome terrain materials](BiomeTerrainMaterials.md) | Guide / contract | `docs/BiomeTerrainMaterials.md` |
+| [Generated rivers](GeneratedRivers.md) | Guide / contract | `docs/GeneratedRivers.md` |
 | [Prototype Battlefield: Central Divide](CentralDivideBattlefield.md) | Guide / contract | `docs/CentralDivideBattlefield.md` |
 | [Directorate Vertical Slice](CentralDivideScenario.md) | Guide / contract | `docs/CentralDivideScenario.md` |
 | [Chunk decoration rendering](ChunkDecorationRendering.md) | Guide / contract | `docs/ChunkDecorationRendering.md` |

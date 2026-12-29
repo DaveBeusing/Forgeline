@@ -33,6 +33,17 @@ public sealed class MapReferenceSceneTests
     }
 
     [Fact]
+    public void TheRiverSceneLooksAtABridge()
+    {
+        VisualReferenceScene scene = MapReferenceScene.Create(VisualReferenceSceneKind.MapRiver, assets: null, token: TestContext.Current.CancellationToken);
+        MapWater water = scene.Map!.Profile.Water!;
+        Assert.Same(water.Ground, scene.Map.Terrain);
+        water.Validate();
+        Assert.Contains(scene.Snapshot.Instances.ToArray(), instance => instance.InfrastructureFeature.Kind == InfrastructurePresentationKind.RoadBridge &&
+            System.Numerics.Vector3.Distance(instance.Transform.Position, scene.Target) < 10);
+    }
+
+    [Fact]
     public void TheForestSceneLooksAtTheEdgeOfAWood()
     {
         VisualReferenceScene scene = MapReferenceScene.Create(VisualReferenceSceneKind.MapForest, assets: null, token: TestContext.Current.CancellationToken);

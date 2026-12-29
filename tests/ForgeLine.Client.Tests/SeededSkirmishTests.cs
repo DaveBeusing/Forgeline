@@ -110,6 +110,25 @@ public sealed class SeededSkirmishTests
         Assert.NotEqual(draft.Profile.ToString(), SeededSkirmishText.Get(draft.Profile.ToString()));
     }
 
+    [Fact]
+    public void TheWaterRowChoosesTheNumberOfRivers()
+    {
+        var draft = new SeededSkirmishModel();
+        Assert.True(draft.TryCreateRecipe(out var dry));
+        foreach (int rivers in (int[])[1, 2, 0])
+        {
+            draft.AdjustWater(1);
+            draft.AdjustSize(rivers == 2 ? 1 : 0);
+            Assert.True(draft.TryCreateRecipe(out var recipe));
+            Assert.Equal(rivers, recipe!.Rivers);
+            Assert.NotEqual(draft.Water.ToString(), SeededSkirmishText.Get(draft.Water.ToString()));
+        }
+        draft.AdjustSize(-1);
+        // Without a river a draft is the recipe that older versions made.
+        Assert.True(draft.TryCreateRecipe(out var again));
+        Assert.Equal(dry, again);
+    }
+
     [Theory]
     [InlineData(0, null, "biome.temperate.v1")]
     [InlineData(1, "biome.winter.v1", "biome.winter.v1")]
@@ -194,12 +213,12 @@ public sealed class SeededSkirmishTests
         input.Apply(PlatformInputEvent.MouseButtonChanged(PlatformInputEventKind.MouseButtonDown, PlatformMouseButton.Left, (int)(mode.X + 20), (int)(mode.Y + 10)));
         Assert.Null(controller.Handle(input, layout, false, false, true)); Assert.Equal(SkirmishMapKind.Generated, model.MapKind);
         model.Generated.Complete(new(1, new string('a', 64), new string('b', 64)));
-        for (int row = 12; row < 20; row++)
+        for (int row = 13; row < 21; row++)
         {
             model.FocusRow(row); var view = FrontendPresentationAdapter.NewGame(model);
-            Assert.Equal(20, view.TotalDetailRows); Assert.InRange(view.DetailLines.Count, 1, layout.Geometry.VisibleDetailRows);
+            Assert.Equal(21, view.TotalDetailRows); Assert.InRange(view.DetailLines.Count, 1, layout.Geometry.VisibleDetailRows);
             var focused = Assert.Single(view.DetailLines, line => line.IsFocused);
-            Assert.Equal(new string(row < 16 ? 'a' : 'b', 16), focused.Value);
+            Assert.Equal(new string(row < 17 ? 'a' : 'b', 16), focused.Value);
             Assert.True(layout.Geometry.DetailRow(row - model.VisibleStart).Interactive);
         }
     }

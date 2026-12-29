@@ -271,6 +271,25 @@ public sealed class HierarchicalPathfinderTests
     }
 
     [Fact]
+    public void ARiverThroughSectorsIsCrossedAtItsBridgeWithoutTheGeneralSearch()
+    {
+        // The water cuts every sector of one column in two, except where the bridge is.
+        AxisAlignedBounds[] water = [new(new Vector3(28.1f, -1, 0), new Vector3(28.9f, 2, 53.9f)), new(new Vector3(28.1f, -1, 55.1f), new Vector3(28.9f, 2, 64))];
+        NavigationWorld world = NavigationWorld.Build(CreateFlatWorld(), water,
+            new NavigationGridSettings { CellSizeMeters = 1, StaticObstacleClearanceMeters = 0 },
+            new NavigationSectorSettings { SectorSizeCells = 8, SplitSectors = true });
+        var pathfinder = new HierarchicalPathfinder(world, maximumFallbackExpandedNodes: 1);
+        var capabilities = NavigationCapabilities.For(NavigationMovementClass.Tracked);
+        var over = pathfinder.FindPath(new Vector3(4.5f, 0, 4.5f), new Vector3(60.5f, 0, 4.5f), capabilities);
+        Assert.True(over.Succeeded, over.FailureReason.ToString());
+        Assert.Contains(over.Path!.RefinedCells, cell => cell.Z == 54);
+        // Both banks of one sector are planned apart, although they share it.
+        var bank = pathfinder.FindPath(new Vector3(26.5f, 0, 4.5f), new Vector3(30.5f, 0, 4.5f), capabilities);
+        Assert.True(bank.Succeeded, bank.FailureReason.ToString());
+        Assert.True(pathfinder.FindPath(new Vector3(26.5f, 0, 4.5f), new Vector3(24.5f, 0, 6.5f), capabilities).Path!.Diagnostics.RouteLengthMeters < 5);
+    }
+
+    [Fact]
     public void DifferentSectorDetourEscapesTheFalseCoarseCorridor()
     {
         var wall = new AxisAlignedBounds(new Vector3(28.1f, -1, 0), new Vector3(28.9f, 2, 47.9f));
@@ -284,10 +303,13 @@ public sealed class HierarchicalPathfinderTests
     }
 
     [Theory]
-    [InlineData(NavigationMovementClass.Infantry)]
-    [InlineData(NavigationMovementClass.Wheeled)]
-    [InlineData(NavigationMovementClass.Tracked)]
-    public void SmallSeededMapsAgreeWithReferenceReachability(NavigationMovementClass movementClass)
+    [InlineData(NavigationMovementClass.Infantry, false)]
+    [InlineData(NavigationMovementClass.Wheeled, false)]
+    [InlineData(NavigationMovementClass.Tracked, false)]
+    [InlineData(NavigationMovementClass.Infantry, true)]
+    [InlineData(NavigationMovementClass.Wheeled, true)]
+    [InlineData(NavigationMovementClass.Tracked, true)]
+    public void SmallSeededMapsAgreeWithReferenceReachability(NavigationMovementClass movementClass, bool splitSectors)
     {
         var capabilities = NavigationCapabilities.For(movementClass);
         for (int seed = 0; seed < 24; seed++)
@@ -301,7 +323,7 @@ public sealed class HierarchicalPathfinderTests
                             new Vector3(x * 4 + 3.9f, 2, z * 4 + 3.9f)));
             NavigationWorld world = NavigationWorld.Build(CreateFlatWorld(), obstacles,
                 new NavigationGridSettings { CellSizeMeters = 4, StaticObstacleClearanceMeters = 0 },
-                new NavigationSectorSettings { SectorSizeCells = 4 });
+                new NavigationSectorSettings { SectorSizeCells = 4, SplitSectors = splitSectors });
             var start = new NavigationCellCoordinate(0, 0);
             var destination = new NavigationCellCoordinate(15, 15);
             var queue = new Queue<NavigationCellCoordinate>();
@@ -318,7 +340,8 @@ public sealed class HierarchicalPathfinderTests
                               !world.Grid.IsTraversable(new(cell.X, cell.Z + dz), capabilities)))) continue;
                         if (visited.Add(next)) queue.Enqueue(next);
                     }
-            var result = new HierarchicalPathfinder(world).FindPath(world.Grid.GetCellCenter(start),
+            // A plan over connected parts of the sectors never needs the general search.
+            var result = new HierarchicalPathfinder(world, splitSectors ? 1 : 16_384).FindPath(world.Grid.GetCellCenter(start),
                 world.Grid.GetCellCenter(destination), capabilities);
             Assert.Equal(visited.Contains(destination), result.Succeeded);
             if (result.Path is not null)
