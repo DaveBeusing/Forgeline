@@ -1,4 +1,6 @@
 using System.Numerics;
+using System.Diagnostics;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -34,11 +36,14 @@ public sealed class SettlementDamageRuntimeReadinessTests
         var copies = new Dictionary<IGraphicsBuffer, byte[]>(ReferenceEqualityComparer.Instance);
         int checkedMeshes = 0;
         long checkedCorners = 0;
+        PreparedAssetSet? prepared = null;
         Report("device-before-asset-lease", null);
         using var resources = new RuntimeWorldAssetResources(stage.Graphics, catalog);
+        var store = (ResidentAssetStore)typeof(RuntimeWorldAssetResources).GetProperty("Store", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(resources)!;
+        prepared = store.Prepared;
         try
         {
-            // This is the existing complete-catalog root path, not a hand-picked gallery or a raised residency allowance.
+            // Existing complete-catalog roots and strict bindings; the documented startup allowance is separate from residency.
             resources.PrepareRequiredAssets(CancellationToken.None);
             Assert.Equal(AssetResidencyState.Ready, resources.Residency.State);
             Assert.Equal(catalog.Manifest.Assets.Count(record => record.Type == RuntimeAssetType.Mesh), resources.MaterialDiagnostics.LoadedMeshCount);
@@ -104,6 +109,13 @@ public sealed class SettlementDamageRuntimeReadinessTests
         finally
         {
             Report("after-validation-readbacks-including-test-owned-copies", resources);
+            copies.Clear();
+            resources.Dispose();
+            stage.Graphics.WaitForIdle();
+            Assert.Equal(0, prepared.PayloadBytes);
+            Assert.Empty(prepared.Meshes); Assert.Empty(prepared.Textures); Assert.Empty(prepared.Materials);
+            Assert.Equal(0, prepared.Vertices.Count);
+            Report("after-last-owner-release-and-idle-test-readback-resources-remain-until-stage-disposal", null);
         }
 
         byte[] Read(IGraphicsBuffer buffer)
@@ -116,6 +128,7 @@ public sealed class SettlementDamageRuntimeReadinessTests
         void Report(string checkpoint, RuntimeWorldAssetResources? assets)
         {
             var diagnostics = stage.Graphics.Diagnostics;
+            using var process = Process.GetCurrentProcess();
             TestContext.Current.TestOutputHelper?.WriteLine(JsonSerializer.Serialize(new
             {
                 checkpoint,
@@ -129,10 +142,17 @@ public sealed class SettlementDamageRuntimeReadinessTests
                 validationCopiedBuffers = copies.Count,
                 assets = assets?.Residency,
                 material = assets?.MaterialDiagnostics,
+                startupSerializedPayloadLimitBytes = PreparedAssetSet.MaximumPayloadBytes,
+                preparation = prepared is null ? null : new { serializedPayloadCounterBytes = prepared.PayloadBytes,
+                    managedBackingStorage = new SettlementAssetMemoryCensus(catalog).Measure(prepared) },
+                managed = new { observedBytesWithoutForcedCollection = GC.GetTotalMemory(false),
+                    allocatedBytesAllThreads = GC.GetTotalAllocatedBytes(), processWorkingSetBytes = process.WorkingSet64,
+                    processPrivateBytes = process.PrivateMemorySize64, processPeakWorkingSetBytes = process.PeakWorkingSet64,
+                    caveat = "Whole-process observations, including WARP/testhost/temporary work; not an ownership sum or forced-GC retained-heap proof." },
                 diagnostics.Resources,
                 diagnostics.MemoryUse,
                 diagnostics.Health,
-                caveat = "Ready checkpoint precedes validation readbacks. Later checkpoints include test readbacks/copies and device/common assets; do not sum overlapping resource and allocator views. No resource allowance is increased."
+                caveat = "Ready checkpoint precedes validation readbacks. Later checkpoints include test readbacks/copies and device/common assets; do not sum overlapping resource and allocator views. Last-owner checkpoint explicitly keeps stage readback resources alive until stage disposal. No resident/frame/reference budget acceptance is inferred from the bounded startup allowance."
             }));
         }
     }
