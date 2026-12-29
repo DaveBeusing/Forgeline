@@ -36,6 +36,8 @@ public sealed record GraphicsPipelineDescription(
 
     /// <summary>The pixel shader reads materials and textures by number, see MaterialTable.hlsli.</summary>
     public bool MaterialTable { get; init; }
+    /// <summary>The vertex shader reads textures by number too.</summary>
+    public bool VertexTextures { get; init; }
 
     public GraphicsPrimitiveTopology PrimitiveTopology { get; init; } =
         GraphicsPrimitiveTopology.TriangleList;
@@ -75,6 +77,7 @@ public sealed record GraphicsPipelineDescription(
         if (VertexConstantsInBuffer && VertexRootConstantCount == 0)
             throw new ArgumentException("Buffered vertex constants require a nonzero constant count.");
         if (DepthAlwaysPass && !DepthEnabled) throw new ArgumentException("Always-pass depth requires depth writes.");
+        if (VertexTextures && !MaterialTable) throw new ArgumentException("Vertex shaders read textures from the material table.");
         if (!Enum.IsDefined(DepthTest)) throw new ArgumentOutOfRangeException(nameof(DepthTest));
         if (DepthTest != GraphicsDepthTest.Visible && (!DepthEnabled || DepthAlwaysPass || TargetFormat == GraphicsFrameTargetFormat.Depth32Float))
             throw new ArgumentException("Read-only depth tests require a color pipeline with depth enabled.");

@@ -79,7 +79,7 @@ Recheck these source anchors whenever the renderer changes:
 
 | Contract | Current source anchor / meaning |
 | --- | --- |
-| Terrain | `TerrainMaterialPipeline.cs`: 13 textures, four active material layers, control texture plus four Base Color/Normal/ORM sets |
+| Terrain | `TerrainMaterialPipeline.cs`: four active material layers with Base Color/Normal/ORM sets from the material table, control texture and small ground textures per chunk |
 | Instance material channels | `InstanceMaterialPipeline.cs`: Base Color, Normal, ORM and Emissive; renderer-owned shadow bindings remain separate |
 | Shared surface runtime maps | `ProductionSurfaceMasters.md`: 2048 Base Color / 1024 Normal / 512 ORM, BC7 full mips; 7,323,648 logical texture bytes |
 | Gameplay compiled textures | Existing window qualification: 56 MiB container gate, with its existing explicit splash exclusions |

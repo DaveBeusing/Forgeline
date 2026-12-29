@@ -56,7 +56,6 @@ The initial defaults are:
 | Chunk size | 256 m × 256 m |
 | Region size | 8 × 8 chunks |
 | Height samples per chunk side | 65 |
-| Terrain render vertices per chunk side | 33 |
 
 Chunk size, region size, heightfield resolution, and render mesh resolution remain configurable.
 
@@ -98,17 +97,7 @@ The generated landscape combines broad hills, crossing ridges, and a basin. It i
 
 ## Terrain Mesh Generation
 
-`TerrainMeshGenerator` converts one terrain chunk into presentation-ready CPU mesh data.
-
-Each vertex contains:
-
-- world-space position
-- terrain normal
-- chunk-local UV coordinates
-
-Each quad is emitted as two indexed triangles. The current render resolution remains 33 × 33 vertices per chunk and can be changed independently of heightfield resolution. Terrain-albedo sampling therefore uses deliberately broad world-space tile scales so the authored variation remains readable at RTS camera distances without increasing terrain buffer density.
-
-CPU mesh generation is deterministic for a given terrain chunk and mesh configuration.
+`TerrainMeshGenerator` converts one terrain chunk into CPU mesh data with position, normal and chunk-local UV. The result is deterministic for a given chunk and configuration. The renderer does not use it: it draws the ground from height textures, see [Complete terrain at every distance](adr/CompleteTerrainAtEveryDistance.md).
 
 ## Rendering Ownership
 
@@ -118,17 +107,17 @@ Terrain rendering follows this ownership flow:
 ForgeLine.World
     terrain chunks + heightfields
         ↓
-TerrainMeshGenerator
-    CPU mesh data
+ForgeLine.Presentation.TerrainResidency.TerrainTiles
+    heights, slopes and colors in levels
         ↓
 ForgeLine.Presentation.TerrainRenderer
     visibility + presentation resources
         ↓
 ForgeLine.Graphics
-    D3D12 buffers, pipeline, depth target, commands
+    D3D12 textures, pipeline, depth target, commands
 ```
 
-The production `TerrainRenderer` prepares bounded GPU residency for the current camera/shadow union before recording. Chunk buffers and control textures are created on admission and reused while resident; eviction uses native fence retirement. Standalone construction without residency settings retains eager loading. See [World environment rendering](WorldEnvironmentRendering.md) for preparation, capacity failure and diagnostics.
+The production `TerrainRenderer` keeps coarse levels of the whole map in graphics memory and loads chunks at full detail around the camera. Standalone construction without residency settings loads every chunk. See [World environment rendering](WorldEnvironmentRendering.md) for preparation and diagnostics.
 
 The graphics layer owns native D3D12 resources and command submission. The world layer has no graphics reference.
 
@@ -138,23 +127,17 @@ The Vertical Slice terrain presentation defines eight stable material IDs for gr
 
 Each terrain chunk derives a deterministic local palette of exactly four active materials from the eight-material library. `TerrainPresentationProfile.CalculateMaterialWeights` converts the existing Central Divide elevation, slope, and authored blend-region rules into explicit normalized material weights. `TerrainSplatMapBuilder` selects the four dominant materials for that chunk and generates a 33 x 33 RGBA control texture. Every texel is normalized to a byte sum of 255; invalid or zero weights select layer zero deterministically. The control texture carries a complete normalized mip chain.
 
-The production D3D12 terrain shader binds one control texture plus four Base Color, four Normal, and four ORM textures. Base Color is blended with the control weights. Tangent-space normal samples are decoded, transformed against the terrain geometric basis, blended, and renormalized. ORM channels remain linear material data. The visual blend never becomes a gameplay terrain-classification input.
+The production D3D12 terrain shader reads the control texture and the Base Color, Normal and ORM textures of the four materials from the material table. Base Color is blended with the control weights. Tangent-space normal samples are decoded, transformed against the terrain geometric basis, blended, and renormalized. ORM channels remain linear material data. The visual blend never becomes a gameplay terrain-classification input.
 
 Terrain material UVs are calculated from world X/Z coordinates and a per-material tile scale. The world-space convention remains continuous across chunk boundaries and independent of screen resolution. Material textures use the shared anisotropic/trilinear wrap sampler and their compiler-generated mip chains; the control texture uses the shared linear clamp sampler. No negative global mip bias or forced highest-mip behavior is used.
 
-Vertex color no longer contains final terrain albedo. The 48-byte terrain vertex keeps its color attribute only as a deterministic low-frequency macro/readability multiplier, leaving high-frequency Base Color and normal detail in tiled GPU textures. The macro multiplier combines two low-frequency world-space waves and is explicitly bounded to 0.90-1.08 so large terrain areas break up without producing high-contrast noise that competes with units or overlays.
+The shader varies the brightness of the ground slowly between 0.90 and 1.08, so large areas break up without high-contrast noise that competes with units or overlays.
 
 The Central Divide readability baseline deliberately separates the eight material families by value as well as hue. Grass/vegetated ground remains the dominant natural mid-value surface; dirt and mud are warmer and darker; rock and gravel are lighter mineral families; industrial ground and concrete form a distinct constructed range; scorched ground remains the darkest family without using pure black. These values are presentation inputs only and never classify gameplay terrain.
 
 ## Frustum Culling
 
-Chunk visibility is evaluated in presentation from the current RTS camera view-projection matrix.
-
-`ViewFrustum` extracts six normalized planes using the Direct3D-compatible 0..1 depth convention and tests each chunk's world-space axis-aligned bounds.
-
-Only intersecting chunks submit indexed draws.
-
-Culling is intentionally chunk-level in this stage. Occlusion culling, hierarchical GPU culling, indirect execution, and finer-grained terrain visibility are deferred until measurements justify them.
+The ground is drawn in patches. `TerrainPatchSelector` starts with the whole map and splits every patch in sight until its cells are small enough for their distance. `ViewFrustum` extracts six normalized planes of the RTS camera with the Direct3D-compatible 0..1 depth convention and tests the world-space bounds of each patch. All patches in sight are one instanced draw.
 
 ## Debug Visualization
 

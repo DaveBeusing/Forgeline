@@ -38,18 +38,18 @@ public sealed class TerrainFieldTests
     }
 
     [Fact]
-    public void FieldsReachTheVerticesAndKeepTheirChunkInFullDetail()
+    public void FieldsReachTheGroundTiles()
     {
         var world = new TerrainWorld(new(), [new(new(0, 0), new TerrainHeightfield(65, 256, new float[65 * 65].Select(_ => 20f).ToArray()))]);
-        var plain = new TerrainPreparedSource(world, new(), new([]), new()).Build(0, CancellationToken.None);
-        Assert.False(plain.ProtectedSurface);
-        Assert.All(plain.Vertices, v => Assert.Equal(Vector3.Zero, new(v.Ground.Y, v.Ground.Z, v.Ground.W)));
+        Assert.Null(new TerrainTiles(world, new([])).BuildFine(0).Work);
 
         var profile = new TerrainPresentationProfile([]) { FieldRows = new([new(new(new(128, 128), 40, 40, 0), true)]) };
-        var worked = new TerrainPreparedSource(world, new(), profile, new()).Build(0, CancellationToken.None);
-        Assert.True(worked.ProtectedSurface);
-        Assert.Equal(new Vector3(1, 0, -1), worked.Vertices.Where(v => v.Position is { X: 128, Z: 128 }).Select(v => new Vector3(v.Ground.Y, v.Ground.Z, v.Ground.W)).Single());
-        Assert.Equal(plain.Vertices.Select(v => v.Ground.X), worked.Vertices.Select(v => v.Ground.X));
+        byte[] worked = new TerrainTiles(world, profile).BuildFine(0).Work!;
+        TerrainWork middle = TerrainTexels.ReadWork(worked.AsSpan((16 * 33 + 16) * 4));
+        Assert.Equal(new Vector3(1, 0, -1), new Vector3(middle.Rows, middle.Wet));
+        Assert.Equal(TerrainWork.None, TerrainTexels.ReadWork(worked));
+        // Ground without surface detail shows no rows, so it does not carry them.
+        Assert.Null(new TerrainTiles(world, profile, detailed: false).BuildFine(0).Work);
     }
 
     [Fact]
@@ -65,11 +65,11 @@ public sealed class TerrainFieldTests
                     + 2 * MathF.Exp(-Vector2.DistanceSquared(point, new(192, 64)) / 400) + MathF.Max(0, point.Y - 160) * .4f;
             }
         var world = new TerrainWorld(new(), [new(new(0, 0), new TerrainHeightfield(65, 256, heights))]);
-        var vertices = new TerrainPreparedSource(world, new(), new([]), new()).Build(0, CancellationToken.None).Vertices;
+        byte[] work = new TerrainTiles(world, new([])).BuildFine(0).Work!;
         Assert.True(Wet(64, 64) > .7f);
         Assert.Equal(0, Wet(192, 64));
         Assert.Equal(0, Wet(128, 208));
 
-        float Wet(float x, float z) => vertices.Single(v => v.Position.X == x && v.Position.Z == z).Ground.W;
+        float Wet(int x, int z) => TerrainTexels.ReadWork(work.AsSpan((z / 8 * 33 + x / 8) * 4)).Wet;
     }
 }

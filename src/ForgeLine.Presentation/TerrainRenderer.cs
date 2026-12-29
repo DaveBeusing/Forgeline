@@ -1,11 +1,11 @@
-using System.Runtime.InteropServices;
-using ForgeLine.Presentation.TerrainResidency;
-using ForgeLine.Graphics.RenderContracts;
 using System.Diagnostics;
 using System.Numerics;
+using System.Runtime.InteropServices;
 using ForgeLine.Assets;
 using ForgeLine.Game;
 using ForgeLine.Graphics;
+using ForgeLine.Graphics.RenderContracts;
+using ForgeLine.Presentation.TerrainResidency;
 using ForgeLine.World;
 
 namespace ForgeLine.Presentation;
@@ -20,140 +20,96 @@ public enum TerrainDebugVisualizationMode : byte
     MaterialPalette = 5
 }
 
+/// <summary>
+/// Draws the ground of a map from any distance. The coarser levels of the whole map are always in the graphics memory.
+/// Chunks with their materials join them around the camera, or everywhere if the map is small enough.
+/// </summary>
 public sealed partial class TerrainRenderer : IDisposable
 {
-    // The control texture and three textures for each layer.
-    private const int TextureSamplesPerPixel = 13;
+    // Ground, material shares, four points of the worked ground, three textures for each of four materials, and the next level.
+    private const int TextureSamplesPerPixel = 1 + 1 + 4 + 12 + 2;
     private const int LayerCount = TerrainChunkSplatData.LayerCount;
 
+    private readonly IGraphicsDevice _graphics;
     private readonly IGraphicsPipeline _pipeline;
     private readonly IGraphicsPipeline? _shadowPipeline;
-    private readonly List<TerrainChunkRenderResource> _resources;
-    private readonly IGraphicsDevice _graphics;
-    private readonly IReadOnlyList<TerrainChunk> _chunks;
-    private readonly TerrainChunkRenderResource?[] _resident;
-    private bool[] _required;
-    private bool[] _mainRequired, _scratchRequired, _scratchMain;
-    private readonly float _lowestGround;
-    private readonly bool[] _prefetchTried, _prefetchRejected;
-    private readonly TerrainMeshSettings _meshSettings;
     private readonly TerrainPresentationProfile _profile;
-
-    /// <summary>The materials that this renderer resolved for the map.</summary>
-    public TerrainPresentationProfile PresentationProfile => _profile;
     private readonly TerrainResidencySettings _residency;
-    private long _generation, _uploads, _evictions;
-    private int _requiredCount;
-    private double _residencyMilliseconds;
-    private Matrix4x4? _preparedView, _planView;
-    private GraphicsShadowCascades? _preparedShadow, _planShadow;
-    private int _preparedWidth, _preparedHeight, _planWidth, _planHeight, _planCursor, _missing;
-    private TerrainChunkRenderResource? _oldest, _newest;
-    private Vector3 _lastTarget, _prefetchTarget;
-    private bool _hasTarget, _prefetchExhausted;
-    private long _evictionVisits, _preparationSteps, _lastShadowTriangles;
-    private int _lastTextureBindings, _reducedMainChunks, _reducedShadowChunks;
-    private readonly int[] _mainLods, _shadowLods;
-    private RtsCamera? _lodCamera;
-    private readonly Func<int, CancellationToken, PreparedTerrainChunk> _buildCpu;
+    private readonly SceneLightingSettings _lighting;
+    private readonly TerrainSurfaceDetailSettings _surfaceDetail;
     private readonly RuntimeWorldAssetResources? _runtimeAssets;
     private readonly IGraphicsTexture? _fallbackBaseColor;
     private readonly IGraphicsTexture? _fallbackNormal;
     private readonly IGraphicsTexture? _fallbackOrm;
-    private readonly SceneLightingSettings _lighting;
-    private readonly TerrainSurfaceDetailSettings _surfaceDetail;
-
-    private readonly TerrainPreparationSettings _preparation;
-    private readonly TerrainPreparedSource _source;
-    private readonly TerrainPreparedCache _prepared;
-    private readonly TerrainPreparationWorker _worker = new();
-    private readonly Dictionary<uint, TerrainPalette> _palettes = [];
     private readonly Dictionary<TerrainMaterialSlot, RuntimeMaterialResources> _fallbackMaterials = [];
-    private IGraphicsBuffer? _sharedIndices;
-    private long _meshBuilds, _splatBuilds, _geometryUploadBytes, _controlUploadBytes;
-    private long _geometryEvictionBytes, _controlEvictionBytes;
-    private double _meshMilliseconds, _splatMilliseconds, _uploadMilliseconds, _materialMilliseconds;
+    private readonly Dictionary<uint, TerrainLayerResource[]> _palettes = [];
+
+    private readonly TerrainTiles _tiles;
+    private readonly TerrainPatchSelector _selector;
+    private readonly CoarseTile[][] _coarse;
+    private readonly TerrainPatchMaterials[] _materials;
+    private readonly IGraphicsBuffer _indices;
+    private readonly List<TerrainPatchSelector.Node> _nodes = [];
+    private TerrainPatch[] _patches = new TerrainPatch[256];
+    private readonly Dictionary<(int Frame, int Use), FramePatches> _patchBuffers = [];
+
     private readonly int _owner = Environment.CurrentManagedThreadId;
+    private TerrainView? _view;
+    private ViewFrustum _frustum;
+    private long _surfaceBytes, _materialBytes, _surfaceUploadBytes, _materialUploadBytes, _surfaceEvictionBytes, _materialEvictionBytes;
+    private long _uploads, _evictions, _preparationSteps, _shadowTriangles;
+    private double _tileMilliseconds, _colorMilliseconds, _uploadMilliseconds, _materialMilliseconds, _prepareMilliseconds;
     private bool _disposed;
+
+    private readonly record struct CoarseTile(IGraphicsTexture Surface, IGraphicsTexture Color);
+    private sealed class FramePatches { internal IGraphicsBuffer? Buffer; internal int Capacity; }
+
+    /// <summary>The materials that this renderer resolved for the map.</summary>
+    public TerrainPresentationProfile PresentationProfile => _profile;
 
     public TerrainRenderer(
         BattlefieldTerrainVisualDefinition visual, IGraphicsDevice graphics, TerrainWorld world,
         IEnvironmentQuery? environmentQuery = null, TerrainInfrastructureMask? infrastructure = null,
-        TerrainMeshSettings? meshSettings = null, RuntimeAssetCatalog? runtimeAssets = null,
+        RuntimeAssetCatalog? runtimeAssets = null,
         SceneLightingSettings? lighting = null, TerrainSurfaceDetailSettings? surfaceDetail = null,
         TextureDetailQuality textureDetail = TextureDetailQuality.Full, TerrainResidencySettings? residency = null,
-        WorldEnvironmentSettings? environment = null, TerrainPreparationSettings? preparation = null)
-        : this(graphics, world, meshSettings,
+        WorldEnvironmentSettings? environment = null)
+        : this(graphics, world,
             TerrainVisualProfileResolver.Resolve(visual, world, environmentQuery, infrastructure, runtimeAssets),
-            runtimeAssets, lighting, surfaceDetail, textureDetail, residency, environment, preparation)
+            runtimeAssets, lighting, surfaceDetail, textureDetail, residency, environment)
     {
     }
 
     public TerrainRenderer(
         IGraphicsDevice graphics,
         TerrainWorld world,
-        TerrainMeshSettings? meshSettings = null,
         TerrainPresentationProfile? presentationProfile = null,
         RuntimeAssetCatalog? runtimeAssets = null,
         SceneLightingSettings? lighting = null,
         TerrainSurfaceDetailSettings? surfaceDetail = null, TextureDetailQuality textureDetail = TextureDetailQuality.Full,
-        TerrainResidencySettings? residency = null, WorldEnvironmentSettings? environment = null,
-        TerrainPreparationSettings? preparation = null)
+        TerrainResidencySettings? residency = null, WorldEnvironmentSettings? environment = null)
     {
         ArgumentNullException.ThrowIfNull(graphics);
         ArgumentNullException.ThrowIfNull(world);
         _graphics = graphics;
-        _chunks = world.Chunks;
-        _resident = new TerrainChunkRenderResource?[_chunks.Count];
-        _required = new bool[_chunks.Count];
-        _lowestGround = _chunks.Count == 0 ? 0 : _chunks.Min(chunk => chunk.Bounds.Minimum.Y);
-        _mainRequired = new bool[_chunks.Count]; _scratchRequired = new bool[_chunks.Count]; _scratchMain = new bool[_chunks.Count];
-        _prefetchTried = new bool[_chunks.Count]; _prefetchRejected = new bool[_chunks.Count];
-        _mainLods = new int[_chunks.Count]; _shadowLods = new int[_chunks.Count * GraphicsShadowCascades.MaximumCount];
         _residency = residency ?? TerrainResidencySettings.Eager;
         _residency.Validate();
         WorldEnvironmentSettings appearance = (environment ?? new()) with { ReceivesLocalLights = graphics.LocalLights.Enabled };
         appearance.Validate();
-
-        _lighting =
-            lighting ??
-            SceneLightingSettings.Default;
+        _lighting = lighting ?? SceneLightingSettings.Default;
         _lighting.Validate();
         _surfaceDetail = surfaceDetail ?? TerrainSurfaceDetailSettings.Default;
         _surfaceDetail.Validate();
-
-        TerrainMeshSettings resolvedMeshSettings =
-            meshSettings ??
-            new TerrainMeshSettings();
-        TerrainPresentationProfile resolvedProfile =
-            presentationProfile ??
-            TerrainPresentationProfile.CreateCentralDivide(
-                runtimeAssets);
-        resolvedMeshSettings.Validate();
-        _meshSettings = resolvedMeshSettings;
-        _profile = resolvedProfile;
-        _preparation = preparation ?? new(); _preparation.Validate();
-        _source = new(world, resolvedMeshSettings, resolvedProfile, _preparation);
-        _buildCpu = _source.Build;
-        _chunks = _source.Chunks;
-        if (_source.Patterns.Bytes >= _preparation.MaximumPreparedBytes)
-            throw new ArgumentOutOfRangeException(nameof(preparation), "Shared terrain indices exceed the CPU preparation budget.");
-        _prepared = new(_preparation with { MaximumPreparedBytes = _preparation.MaximumPreparedBytes - _source.Patterns.Bytes });
-
-        var resources = new List<TerrainChunkRenderResource>(Math.Min(world.Chunks.Count, _residency.MaximumResidentChunks));
+        _profile = presentationProfile ?? TerrainPresentationProfile.CreateCentralDivide(runtimeAssets);
+        _coarse = [];
         try
         {
-            _pipeline =
-                TerrainMaterialPipeline.CreateTerrainPipeline(
-                    graphics, _surfaceDetail, appearance);
-            if (graphics.DirectionalShadows.Enabled) _shadowPipeline = DirectionalShadowCasterPipeline.Create(graphics, false);
-            _runtimeAssets =
-                runtimeAssets is null
-                    ? null
-                    : new RuntimeWorldAssetResources(
-                        graphics,
-                        runtimeAssets, textureDetail);
-
+            long started = Stopwatch.GetTimestamp();
+            _tiles = new(world, _profile, _profile.Surroundings?.Heights, _surfaceDetail.Enabled);
+            _selector = new(_tiles);
+            _pipeline = TerrainMaterialPipeline.CreateTerrainPipeline(graphics, _surfaceDetail, appearance);
+            if (graphics.DirectionalShadows.Enabled) _shadowPipeline = TerrainMaterialPipeline.CreateShadowPipeline(graphics);
+            _runtimeAssets = runtimeAssets is null ? null : new RuntimeWorldAssetResources(graphics, runtimeAssets, textureDetail);
             if (_runtimeAssets is null)
             {
                 _fallbackBaseColor =
@@ -183,503 +139,291 @@ public sealed partial class TerrainRenderer : IDisposable
             }
 
             LoadLandscape(appearance);
-            EnsureRequiredBudgets(0);
-            long indexStarted = Stopwatch.GetTimestamp();
-            _sharedIndices = graphics.CreateInitializedStaticBuffer(
-                new((ulong)_source.Patterns.Bytes, StaticGraphicsBufferUsage.Index),
-                MemoryMarshal.AsBytes(_source.Patterns.Indices.AsSpan()));
-            _geometryUploadBytes += _source.Patterns.Bytes;
-            _uploadMilliseconds += Stopwatch.GetElapsedTime(indexStarted).TotalMilliseconds;
-            if (!_residency.Enabled)
-            {
-                EnsureRequiredBudgets(_chunks.Count);
-                for (int index = 0; index < _chunks.Count; index++)
-                {
-                    var resource = LoadChunk(index);
-                    _resident[index] = resource;
-                    resources.Add(resource); Touch(resource);
-                    _uploads++;
-                }
-            }
-            _resources =
-                resources;
-        }
-        catch
-        {
-            foreach (TerrainChunkRenderResource resource in resources)
-            {
-                resource.Dispose();
-            }
+            _fineData = BuildFineTiles();
+            _tileMilliseconds = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 
-            _sharedIndices?.Dispose();
-            _prepared.Clear(); _worker.Dispose(); _palettes.Clear();
-            DisposeLandscape();
-            ReleaseFallbackMaterials();
-            _fallbackOrm?.Dispose();
-            _fallbackNormal?.Dispose();
-            _fallbackBaseColor?.Dispose();
-            _runtimeAssets?.Dispose();
-            _pipeline?.Dispose();
-            _shadowPipeline?.Dispose();
-            throw;
-        }
-
-        LastDiagnostics =
-            new TerrainRenderDiagnostics(
-                _chunks.Count + _landscape.Count,
-                0,
-                _chunks.Count + _landscape.Count,
-                0,
-                0,
-                checked(_resources.Count + _landscape.Count + 1),
-                _resources.Count + _landscape.Count,
-                0,
-                TextureSamplesPerPixel,
-                0.0);
-    }
-
-    private TerrainChunkRenderResource LoadChunk(int chunkIndex)
-    {
-        ThrowIfDisposed(); AssetPreparationScope.ThrowIfStopped();
-        PreparedTerrainChunk? prepared = _prepared.Get(chunkIndex);
-        if (prepared is null)
-        {
-            prepared = _source.Build(chunkIndex, CancellationToken.None);
-            ObserveBuild(prepared); _prepared.Admit(chunkIndex, prepared);
-        }
-        AssetPreparationScope.ThrowIfStopped();
-        TerrainChunk chunk = _chunks[chunkIndex];
-        TerrainPalette? palette = null;
-        IGraphicsTexture? control = null; IGraphicsBuffer? vertex = null;
-        try
-        {
-            long started = Stopwatch.GetTimestamp();
-            palette = AcquirePalette(prepared.Splat.Palette);
-            _materialMilliseconds += Stopwatch.GetElapsedTime(started).TotalMilliseconds;
             started = Stopwatch.GetTimestamp();
-            control = _graphics.CreateTexture(prepared.Splat.CreateTextureData());
-            long vertexBytes = (long)prepared.Vertices.Length * TerrainRenderVertex.SizeInBytes;
-            vertex = _graphics.CreateInitializedStaticBuffer(new((ulong)vertexBytes, StaticGraphicsBufferUsage.Vertex),
-                MemoryMarshal.AsBytes(prepared.Vertices.AsSpan()));
-            _geometryUploadBytes += vertexBytes; _controlUploadBytes += prepared.ControlBytes;
+            _materials = new TerrainPatchMaterials[_tiles.ChunkCount];
+            var colors = new Vector3[TerrainPresentationProfile.MaterialSlotCount];
+            for (int index = 0; index < _materials.Length; index++)
+            {
+                TerrainFineTile tile = _fineData[index];
+                AssetPreparationScope.ThrowIfStopped();
+                TerrainLayerResource[] layers = LayersOf(tile.Splat.Palette);
+                _materials[index] = Describe(layers);
+                foreach (TerrainLayerResource layer in layers) colors[(int)layer.Slot] = layer.Material.MeanColor;
+            }
+            _materialMilliseconds = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+
+            started = Stopwatch.GetTimestamp();
+            TerrainCoarseTile[][] coarse = _tiles.BuildCoarse(_fineData, colors);
+            _colorMilliseconds = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+            AssetPreparationScope.ThrowIfStopped();
+
+            started = Stopwatch.GetTimestamp();
+            _indices = graphics.CreateInitializedStaticBuffer(new(TerrainPatch.Indices * sizeof(uint), StaticGraphicsBufferUsage.Index),
+                MemoryMarshal.AsBytes(TerrainPatchSelector.CreateIndices().AsSpan()));
+            CountSurface(TerrainPatch.Indices * sizeof(uint));
+            _coarse = new CoarseTile[coarse.Length][];
+            for (int level = 0; level < coarse.Length; level++) _coarse[level] = new CoarseTile[coarse[level].Length];
+            for (int level = 0; level < coarse.Length; level++)
+            for (int index = 0; index < coarse[level].Length; index++)
+            {
+                AssetPreparationScope.ThrowIfStopped();
+                TerrainCoarseTile tile = coarse[level][index];
+                IGraphicsTexture surface = graphics.CreateTexture(TerrainTexels.Texture(tile.Surface, TerrainTiles.Points));
+                _coarse[level][index] = new(surface, null!);
+                CountSurface(tile.Surface.Length);
+                _coarse[level][index] = new(surface, graphics.CreateTexture(TerrainTexels.Texture(tile.Color, TerrainTiles.Points, color: true)));
+                CountMaterial(tile.Color.Length);
+            }
             _uploadMilliseconds += Stopwatch.GetElapsedTime(started).TotalMilliseconds;
-            TerrainIndexRange full = _source.Patterns.Ranges[0];
-            return new(chunk.Coordinate, chunk.Bounds, vertex, _sharedIndices!, control, palette.Layers,
-                full.IndexCount, full.IndexCount / 3, chunkIndex, prepared.ControlBytes)
-            { PaletteKey = palette.Key, HeightErrors = prepared.HeightErrors, NormalErrors = prepared.NormalErrors, TintErrors = prepared.TintErrors, ProtectedSurface = prepared.ProtectedSurface };
+            LoadFineTiles();
         }
         catch
         {
-            vertex?.Dispose(); control?.Dispose();
-            if (palette is not null) ReleasePalette(palette.Key);
+            ReleaseResources();
             throw;
         }
+
+        LastDiagnostics = Diagnose(0, 0, 0, 0);
     }
 
-    private void ObserveBuild(PreparedTerrainChunk data)
+    private void CountSurface(long bytes) { _surfaceBytes += bytes; _surfaceUploadBytes += bytes; }
+    private void CountMaterial(long bytes) { _materialBytes += bytes; _materialUploadBytes += bytes; }
+
+    private TerrainLayerResource[] LayersOf(IReadOnlyList<TerrainMaterialSlot> slots)
     {
-        _meshBuilds++; _splatBuilds++; _meshMilliseconds += data.MeshMilliseconds;
-        _splatMilliseconds += data.SplatMilliseconds;
+        uint key = PaletteKey(slots);
+        if (!_palettes.TryGetValue(key, out TerrainLayerResource[]? layers)) _palettes.Add(key, layers = CreateLayers(slots, _profile));
+        return layers;
     }
-    private long VertexBytesPerChunk => checked((long)_meshSettings.VertexSamplesPerSide * _meshSettings.VertexSamplesPerSide * TerrainRenderVertex.SizeInBytes);
-    private const long ControlBytesPerChunk = PreparedTerrainChunk.ControlPayloadBytes;
-    private int ResidentLimit => (int)Math.Min(_residency.MaximumResidentChunks,
-        Math.Min((_preparation.MaximumGeometryBytes - _source.Patterns.Bytes - _landscapeGeometryBytes) / VertexBytesPerChunk,
-            (_preparation.MaximumControlBytes - _landscapeControlBytes) / ControlBytesPerChunk));
-    private void EnsureRequiredBudgets(int count)
+
+    private static uint PaletteKey(IReadOnlyList<TerrainMaterialSlot> slots) =>
+        (uint)slots[0] | (uint)slots[1] << 8 | (uint)slots[2] << 16 | (uint)slots[3] << 24;
+
+    private static TerrainPatchMaterials Describe(TerrainLayerResource[] layers)
     {
-        if (checked(_source.Patterns.Bytes + _landscapeGeometryBytes + VertexBytesPerChunk * count) > _preparation.MaximumGeometryBytes ||
-            checked(_landscapeControlBytes + ControlBytesPerChunk * count) > _preparation.MaximumControlBytes)
-            throw new InvalidOperationException("Required terrain exceeds its geometry or control-texture byte budget; coverage cannot be dropped.");
+        if (layers.Length != LayerCount) throw new InvalidOperationException($"Terrain rendering requires {LayerCount} active material layers.");
+        return new((uint)layers[0].Material.TableIndex, (uint)layers[1].Material.TableIndex, (uint)layers[2].Material.TableIndex, (uint)layers[3].Material.TableIndex,
+            layers[0].WorldUvScale, layers[1].WorldUvScale, layers[2].WorldUvScale, layers[3].WorldUvScale,
+            PackRgb10(layers[0].Material.BaseColorFactor), PackRgb10(layers[1].Material.BaseColorFactor),
+            PackRgb10(layers[2].Material.BaseColorFactor), PackRgb10(layers[3].Material.BaseColorFactor),
+            (uint)layers[0].Slot | (uint)layers[1].Slot << 8 | (uint)layers[2].Slot << 16 | (uint)layers[3].Slot << 24);
     }
-    private TerrainPalette AcquirePalette(IReadOnlyList<TerrainMaterialSlot> slots)
-    {
-        uint key = (uint)slots[0] | (uint)slots[1] << 8 | (uint)slots[2] << 16 | (uint)slots[3] << 24;
-        if (!_palettes.TryGetValue(key, out TerrainPalette? palette))
-        { palette = new(key, CreateLayers(slots, _profile)); _palettes.Add(key, palette); }
-        palette.References++; return palette;
-    }
-    private void ReleasePalette(uint key)
-    {
-        TerrainPalette palette = _palettes[key];
-        if (--palette.References == 0) _palettes.Remove(key);
-    }
-    private sealed class TerrainPalette(uint key, TerrainLayerResource[] layers)
-    {
-        internal readonly uint Key = key;
-        internal readonly TerrainLayerResource[] Layers = layers;
-        internal int References;
-    }
-    private void Evict(TerrainChunkRenderResource resource)
-    {
-        Unlink(resource); _resources.RemoveAt(FindResourceSlot(resource.ChunkIndex)); _resident[resource.ChunkIndex] = null;
-        _geometryEvictionBytes += (long)resource.VertexBuffer.Description.SizeInBytes;
-        _controlEvictionBytes += resource.ControlBytes;
-        resource.Dispose(); ReleasePalette(resource.PaletteKey); _evictions++;
-    }
+
     public TerrainWorkMetrics WorkMetrics => new()
     {
-        MeshBuilds = _meshBuilds, SplatBuilds = _splatBuilds, CacheHits = _prepared.Hits,
-        CpuEvictions = _prepared.Evictions, PreparedChunks = _prepared.Count,
-        PreparedBytes = _prepared.Bytes + _source.Patterns.CpuBytes, PendingCpuChunks = _worker.PendingCount,
-        DiscardedWorkerResults = _worker.Discarded, GeometryUploadBytes = _geometryUploadBytes,
-        ControlUploadBytes = _controlUploadBytes, GeometryEvictionBytes = _geometryEvictionBytes,
-        ControlEvictionBytes = _controlEvictionBytes, ResidentGeometryBytes = GeometryBytes(),
-        ResidentControlBytes = ControlBytes(), RequiredChunks = _residency.Enabled ? _requiredCount : _resources.Count, ResidentChunks = _resources.Count,
-        IndexPatterns = _source.Patterns.Ranges.Length, MainTriangles = LastDiagnostics.SubmittedTriangles,
-        MeshMilliseconds = _meshMilliseconds, SplatMilliseconds = _splatMilliseconds,
-        UploadMilliseconds = _uploadMilliseconds, MaterialMilliseconds = _materialMilliseconds,
-        PrepareMilliseconds = _residencyMilliseconds, OptionalCpuMilliseconds = _worker.CpuMilliseconds,
-        EvictionCandidateVisits = _evictionVisits, PreparationSteps = _preparationSteps,
-        IsPrepared = IsPrepared, TextureBindings = _lastTextureBindings,
-        ShadowTriangles = _lastShadowTriangles, ReducedMainChunks = _reducedMainChunks, ReducedShadowChunks = _reducedShadowChunks
+        MeshBuilds = _tiles.ChunkCount, SplatBuilds = _tiles.ChunkCount,
+        PreparedChunks = _fineData.Length, PreparedBytes = _fineDataBytes,
+        GeometryUploadBytes = _surfaceUploadBytes, ControlUploadBytes = _materialUploadBytes,
+        GeometryEvictionBytes = _surfaceEvictionBytes, ControlEvictionBytes = _materialEvictionBytes,
+        ResidentGeometryBytes = _surfaceBytes, ResidentControlBytes = _materialBytes,
+        RequiredChunks = _wantedCount, ResidentChunks = _fineCount, IndexPatterns = 1,
+        TextureBindings = 1, MainTriangles = LastDiagnostics.SubmittedTriangles, ShadowTriangles = _shadowTriangles,
+        IsPrepared = IsPrepared, PreparationSteps = _preparationSteps, MeshMilliseconds = _tileMilliseconds, SplatMilliseconds = _colorMilliseconds,
+        UploadMilliseconds = _uploadMilliseconds, MaterialMilliseconds = _materialMilliseconds, PrepareMilliseconds = _prepareMilliseconds
     };
 
-    /// <summary>Drain bounded preparation steps on the render owner before recording. No partial view is published.</summary>
-    public void Prepare(RtsCamera camera, int width, int height, GraphicsShadowCascades? shadow = null)
-    {
-        long started = Stopwatch.GetTimestamp();
-        while (!PrepareStep(camera, width, height, shadow)) { }
-        _residencyMilliseconds = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
-    }
+    public bool IsPrepared => !_disposed && _view is not null;
 
-    public bool IsPrepared => !_disposed && (!_residency.Enabled || _preparedView.HasValue);
-
-    /// <summary>Admit at most the requested new chunks (also a 4 MiB/4 ms soft step limit). False forbids recording this view.</summary>
-    public bool PrepareStep(RtsCamera camera, int width, int height, GraphicsShadowCascades? shadow = null, int maximumNewChunks = 2)
-    {
-        ThrowIfDisposed(); ArgumentNullException.ThrowIfNull(camera);
-        if (maximumNewChunks is < 1 or > 4) throw new ArgumentOutOfRangeException(nameof(maximumNewChunks));
-        if (_graphics.IsRecording) throw new InvalidOperationException("Prepare terrain residency before frame recording.");
-        AssetPreparationScope.ThrowIfStopped();
-        PrepareLandscapeHaze();
-        CameraMatrices matrices = camera.GetMatrices(width, height);
-        if (shadow is { } frame) frame.Validate();
-        if (!_residency.Enabled) return true;
-        long started = Stopwatch.GetTimestamp(); _preparationSteps++;
-        HarvestOptional();
-        if (_planView != matrices.ViewProjection || _planShadow != shadow || _planWidth != width || _planHeight != height)
-        {
-            ViewFrustum main = ViewFrustum.FromViewProjection(matrices.ViewProjection);
-            int lightCount = shadow?.Count ?? 0;
-            Span<ViewFrustum> lights = stackalloc ViewFrustum[GraphicsShadowCascades.MaximumCount];
-            for (int i = 0; i < lightCount; i++) lights[i] = ViewFrustum.FromViewProjection(shadow!.Value[i].ViewProjection);
-            int required = 0, missing = 0;
-            for (int i = 0; i < _chunks.Count; i++)
-            {
-                bool visible = main.Intersects(_chunks[i].Bounds);
-                bool needed = visible;
-                for (int light = 0; !needed && light < lightCount; light++)
-                    needed = lights[light].Intersects(_chunks[i].Bounds) &&
-                        DirectionalShadowProjection.ShadowReaches(main, shadow!.Value[light].ViewProjection, _chunks[i].Bounds, _lowestGround);
-                _scratchMain[i] = visible; _scratchRequired[i] = needed;
-                if (needed) { required++; if (_resident[i] is null) missing++; }
-            }
-            if (required > _residency.MaximumResidentChunks)
-                throw new InvalidOperationException($"Terrain view requires {required} chunks; residency limit is {_residency.MaximumResidentChunks}. Required coverage is never dropped.");
-            EnsureRequiredBudgets(required); AssetPreparationScope.ThrowIfStopped();
-            _preparedView = null; _preparedShadow = null;
-            (_required, _scratchRequired) = (_scratchRequired, _required);
-            (_mainRequired, _scratchMain) = (_scratchMain, _mainRequired);
-            _requiredCount = required; _missing = missing; _planCursor = 0;
-            _planView = matrices.ViewProjection; _planShadow = shadow; _planWidth = width; _planHeight = height;
-            _generation++;
-            foreach (var resource in _resources)
-                if (_required[resource.ChunkIndex]) { resource.LastRequired = _generation; Touch(resource); }
-            Vector3 movement = _hasTarget ? camera.Target - _lastTarget : Vector3.Zero;
-            float size = _chunks[0].Heightfield.ChunkSizeMeters;
-            if (movement.LengthSquared() > size * size * 4) _worker.Cancel();
-            if (movement.LengthSquared() > size * size) movement = Vector3.Normalize(movement) * size;
-            _prefetchTarget = camera.Target + movement; _lastTarget = camera.Target; _hasTarget = true;
-            Array.Clear(_prefetchTried); _prefetchExhausted = false;
-        }
-        while (_resources.Count + _missing > ResidentLimit)
-        {
-            TerrainChunkRenderResource candidate = _oldest ?? throw new InvalidOperationException("No terrain eviction candidate.");
-            _evictionVisits++;
-            if (_required[candidate.ChunkIndex]) throw new InvalidOperationException("Required terrain cannot be evicted.");
-            Evict(candidate);
-        }
-        int admitted = 0; long bytesBefore = _geometryUploadBytes + _controlUploadBytes;
-        while (_missing > 0 && _planCursor < _chunks.Count)
-        {
-            int index = _planCursor;
-            if (!_required[index] || _resident[index] is not null) { _planCursor++; continue; }
-            AssetPreparationScope.ThrowIfStopped();
-            TerrainChunkRenderResource resource = LoadChunk(index);
-            _resident[index] = resource; InsertSorted(resource); Touch(resource);
-            resource.LastRequired = _generation; _uploads++; _missing--; _planCursor++; admitted++;
-            if (admitted >= maximumNewChunks || _geometryUploadBytes + _controlUploadBytes - bytesBefore >= 4 * 1024 * 1024 ||
-                Stopwatch.GetElapsedTime(started).TotalMilliseconds >= 4) break;
-        }
-        if (_missing == 0)
-        {
-            _preparedView = matrices.ViewProjection; _preparedShadow = shadow;
-            _preparedWidth = width; _preparedHeight = height; ScheduleOptional();
-        }
-        _residencyMilliseconds = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
-        return _missing == 0;
-    }
-
-    private void HarvestOptional()
-    {
-        TerrainPreparationWorker.Result? result = _worker.Harvest();
-        foreach (int failed in _worker.TakeFailures()) _prefetchRejected[failed] = true;
-        if (result is null) return;
-        for (int i = 0; i < result.Indices.Length; i++)
-        { ObserveBuild(result.Chunks[i]); _prepared.Admit(result.Indices[i], result.Chunks[i]); }
-    }
-    private void ScheduleOptional()
-    {
-        if (!_preparation.PrefetchEnabled || _worker.Busy || _prefetchExhausted) return;
-        long chunkBytes = VertexBytesPerChunk + ControlBytesPerChunk + _source.Patterns.Ranges.Length * 12;
-        if (_preparation.MaximumPreparedChunks < _requiredCount + _preparation.PrefetchChunksPerStep ||
-            chunkBytes * (_requiredCount + _preparation.PrefetchChunksPerStep) + _source.Patterns.Bytes > _preparation.MaximumPreparedBytes)
-        { _prefetchExhausted = true; return; }
-        Span<int> planned = stackalloc int[4]; int count = 0;
-        for (int item = 0; item < _preparation.PrefetchChunksPerStep; item++)
-        {
-            int best = -1; float distance = float.PositiveInfinity;
-            foreach (var resource in _resources)
-            {
-                if (!_mainRequired[resource.ChunkIndex]) continue;
-                for (int dz = -1; dz <= 1; dz++)
-                    for (int dx = -1; dx <= 1; dx++)
-                    {
-                        int next = _source.Neighbour(resource.ChunkIndex, dx, dz);
-                        if (next < 0 || _required[next] || _prefetchTried[next] || _prefetchRejected[next] || _prepared.Contains(next)) continue;
-                        var bounds = _chunks[next].Bounds;
-                        float score = Vector3.DistanceSquared((bounds.Minimum + bounds.Maximum) * .5f, _prefetchTarget);
-                        if (score < distance) { best = next; distance = score; }
-                    }
-            }
-            if (best < 0) break;
-            _prefetchTried[best] = true; planned[count++] = best;
-        }
-        if (count == 0) { _prefetchExhausted = true; return; }
-        _worker.Start(planned[..count].ToArray(), _buildCpu);
-    }
-    private void InsertSorted(TerrainChunkRenderResource resource)
-        => _resources.Insert(FindResourceSlot(resource.ChunkIndex), resource);
-
-    private int FindResourceSlot(int chunkIndex)
-    {
-        int low = 0, high = _resources.Count;
-        while (low < high) { int middle = (low + high) / 2; if (_resources[middle].ChunkIndex < chunkIndex) low = middle + 1; else high = middle; }
-        return low;
-    }
-    private void Touch(TerrainChunkRenderResource resource)
-    {
-        if (resource.InLru) Unlink(resource);
-        resource.Previous = _newest; resource.Next = null; resource.InLru = true;
-        if (_newest is not null) _newest.Next = resource; else _oldest = resource;
-        _newest = resource;
-    }
-    private void Unlink(TerrainChunkRenderResource resource)
-    {
-        if (resource.Previous is { } previous) previous.Next = resource.Next; else _oldest = resource.Next;
-        if (resource.Next is { } next) next.Previous = resource.Previous; else _newest = resource.Previous;
-        resource.Previous = resource.Next = null; resource.InLru = false;
-    }
     public bool DebugChunksEnabled { get; set; } = true;
 
     public TerrainDebugVisualizationMode DebugVisualizationMode { get; set; }
 
-    public SceneLightingSettings Lighting =>
-        _lighting;
+    public SceneLightingSettings Lighting => _lighting;
 
     public TerrainRenderDiagnostics LastDiagnostics { get; private set; }
 
-    public RuntimeMaterialDiagnostics MaterialDiagnostics =>
-        _runtimeAssets?.MaterialDiagnostics ??
-        default;
+    public RuntimeMaterialDiagnostics MaterialDiagnostics => _runtimeAssets?.MaterialDiagnostics ?? default;
 
-    public void Render(
-        IGraphicsCommandContext context,
-        RtsCamera camera)
+    /// <summary>Loads everything that this view wants before it returns, for pictures that have to be complete.</summary>
+    public void Prepare(RtsCamera camera, int width, int height) => Prepare(camera, width, height, int.MaxValue);
+
+    /// <summary>
+    /// Follows the camera. Loads at most this many chunks. Until the others are there, their place shows the next coarser level.
+    /// </summary>
+    public void PrepareStep(RtsCamera camera, int width, int height, int maximumNewChunks = 2)
+    {
+        if (maximumNewChunks is < 1 or > 16) throw new ArgumentOutOfRangeException(nameof(maximumNewChunks));
+        Prepare(camera, width, height, maximumNewChunks);
+    }
+
+    private void Prepare(RtsCamera camera, int width, int height, int maximumNewChunks)
+    {
+        ThrowIfDisposed();
+        ArgumentNullException.ThrowIfNull(camera);
+        if (_graphics.IsRecording) throw new InvalidOperationException("Prepare the terrain before recording a frame.");
+        AssetPreparationScope.ThrowIfStopped();
+        long started = Stopwatch.GetTimestamp();
+        _preparationSteps++;
+        PrepareLandscapeHaze();
+        See(camera, width, height);
+        FollowCamera(maximumNewChunks);
+        _prepareMilliseconds = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+    }
+
+    private void See(RtsCamera camera, int width, int height)
+    {
+        TerrainView view = TerrainView.Create(camera, width, height);
+        _view = view;
+        _frustum = ViewFrustum.FromViewProjection(camera.GetMatrices(width, height).ViewProjection);
+        // A material pixel should still cover a few texels of the smallest useful mips, and patches of one chunk end here.
+        _wantedMaterialEnd = MathF.Min(view.CellReach * PixelsPerMaterial, view.CellReach * _selector.CellMeters(TerrainPatchSelector.LastChunkLevel) * .98f);
+        if (AllFineLoaded) _materialEnd = _wantedMaterialEnd;
+    }
+
+    public void Render(IGraphicsCommandContext context, RtsCamera camera)
     {
         ThrowIfDisposed();
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(camera);
+        long started = Stopwatch.GetTimestamp();
+        See(camera, context.Width, context.Height);
+        TerrainView view = _view!.Value;
+        _nodes.Clear();
+        _selector.Select(view, _frustum, _nodes);
 
-        long startedAt =
-            Stopwatch.GetTimestamp();
-        CameraMatrices matrices =
-            camera.GetMatrices(
-                context.Width,
-                context.Height);
-        ViewFrustum frustum =
-            ViewFrustum.FromViewProjection(
-                matrices.ViewProjection);
-        if (_residency.Enabled && (_preparedView != matrices.ViewProjection || _preparedWidth != context.Width || _preparedHeight != context.Height))
-            throw new InvalidOperationException("Terrain camera or viewport changed without preparing residency.");
-
-        if (!ReferenceEquals(_lodCamera, camera)) { Array.Clear(_mainLods); _lodCamera = camera; }
-        _reducedMainChunks = 0;
-        int visibleChunks = 0;
-        int drawCalls = 0;
-        long submittedTriangles = 0;
-
-        context.SetPipeline(
-            _pipeline);
-
-        Span<float> constants =
-            stackalloc float[
-                TerrainMaterialPipeline.RootConstantCount];
-        WriteMatrix(
-            matrices.ViewProjection,
-            constants);
-        _lighting.WriteShaderConstants(
-            constants[
-                20..]);
-
+        Span<float> constants = stackalloc float[TerrainMaterialPipeline.RootConstantCount];
+        WriteMatrix(camera.GetMatrices(context.Width, context.Height).ViewProjection, constants);
         int muting = (int)MathF.Round(RtsOverviewDetail.SymbolStrength(camera) * 255);
         constants[16] = BitConverter.Int32BitsToSingle((muting << 8) | ((int)DebugVisualizationMode << 1) | (DebugChunksEnabled ? 1 : 0));
         constants[17] = camera.Position.X; constants[18] = camera.Position.Y; constants[19] = camera.Position.Z;
-        context.SetVertexConstants(constants);
-        context.SetIndexBuffer(_sharedIndices!, GraphicsIndexFormat.ThirtyTwoBit);
-        if (_resources.Count + _landscape.Count > 0) context.SetVertexBuffer(WriteChunkRecords(context.FrameIndex), TerrainChunkRecord.SizeInBytes, inputSlot: 1);
-        for (int order = 0; order < _resources.Count; order++)
+        _lighting.WriteShaderConstants(constants[20..]);
+        constants[34] = _tiles.LowestHeight; constants[35] = _tiles.HeightRange;
+        view.Constants.CopyTo(constants[36..]);
+        (_tiles.Origin + _tiles.Size).CopyTo(constants[40..]);
+        constants[42] = _materialEnd * .55f; constants[43] = _materialEnd * .97f;
+
+        int draws = 0;
+        context.SetIndexBuffer(_indices, GraphicsIndexFormat.ThirtyTwoBit);
+        if (_nodes.Count > 0)
         {
-            TerrainChunkRenderResource resource = _resources[order];
-            if (!frustum.Intersects(
-                    resource.Bounds))
-            {
-                continue;
-            }
-
-            visibleChunks++;
-            int level = TerrainLodSelector.Select(resource.HeightErrors, resource.NormalErrors, resource.TintErrors,
-                TerrainLodProjection.Main(resource.Bounds, matrices, context.Width, context.Height), _preparation,
-                _mainLods[resource.ChunkIndex], resource.ProtectedSurface);
-            _mainLods[resource.ChunkIndex] = level; if (level > 0) _reducedMainChunks++;
-            TerrainIndexRange range = _source.Patterns.Ranges[level];
-            submittedTriangles += range.IndexCount / 3;
-            context.SetVertexBuffer(resource.VertexBuffer, TerrainRenderVertex.SizeInBytes);
-            context.DrawIndexedInstanced(range.IndexCount, 1, range.FirstIndex, startInstance: order);
-            drawCalls++;
+            context.SetPipeline(_pipeline);
+            context.SetVertexConstants(constants);
+            DrawPatches(context, MainUse, _nodes.Count, DescribeNodes());
+            draws++;
         }
+        int patches = _nodes.Count, landscape = RenderLandscape(context, constants);
+        if (landscape > 0) { draws++; patches += landscape; }
 
-        var landscape = RenderLandscape(context, frustum, constants);
-        drawCalls += landscape.Draws; submittedTriangles += landscape.Triangles;
+        int visible = 0;
+        for (int index = 0; index < _tiles.ChunkCount; index++)
+            if (_frustum.Intersects(_tiles.Chunk(index).Bounds)) visible++;
+        LastDiagnostics = Diagnose(visible + landscape / LandscapePatches, (long)patches * TerrainPatch.Indices / 3, draws, Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+    }
 
-        double submissionMilliseconds =
-            Stopwatch.GetElapsedTime(
-                    startedAt)
-                .TotalMilliseconds;
+    private TerrainRenderDiagnostics Diagnose(int visible, long triangles, int draws, double milliseconds)
+    {
+        int total = _tiles.ChunkCount + _landscape.Count;
+        return new(total, visible, total - visible, triangles, draws, 1, _fineCount + _landscape.Count, 0, TextureSamplesPerPixel, milliseconds)
+        {
+            SurfaceDetailEnabled = _surfaceDetail.Enabled,
+            RootSignatureDwords = _shadowPipeline is null ? TerrainMaterialPipeline.RootConstantCount + 3 : 8,
+            ResidentChunks = _fineCount, RequiredChunks = _wantedCount,
+            ResidentGeometryBytes = _surfaceBytes, ResidentControlBytes = _materialBytes,
+            ChunkUploads = _uploads, ChunkEvictions = _evictions, ResidencyCpuMilliseconds = _prepareMilliseconds
+        };
+    }
 
-        _lastTextureBindings = 1;
-        LastDiagnostics =
-            new TerrainRenderDiagnostics(
-                _chunks.Count + _landscape.Count,
-                visibleChunks + landscape.Draws,
-                _chunks.Count + _landscape.Count - visibleChunks - landscape.Draws,
-                submittedTriangles,
-                drawCalls,
-                checked(_resources.Count + _landscape.Count + 1),
-                _resources.Count + _landscape.Count,
-                0,
-                TextureSamplesPerPixel,
-                submissionMilliseconds)
+    private ReadOnlySpan<TerrainPatch> DescribeNodes()
+    {
+        if (_patches.Length < _nodes.Count) _patches = new TerrainPatch[_nodes.Count * 2];
+        for (int index = 0; index < _nodes.Count; index++) Describe(_nodes[index], out _patches[index]);
+        return _patches.AsSpan(0, _nodes.Count);
+    }
+
+    private void Describe(TerrainPatchSelector.Node node, out TerrainPatch patch)
+    {
+        patch = default;
+        patch.CellMeters = _selector.CellMeters(node.Level);
+        patch.Place = _tiles.Origin + new Vector2(node.X, node.Z) * (patch.CellMeters * TerrainPatch.Cells);
+        patch.Level = node.Level;
+        patch.TileCells = TerrainTiles.Cells;
+        (patch.Rise, patch.NextRise) = _selector.Rise(node);
+        if (node.Level <= TerrainPatchSelector.LastChunkLevel)
+        {
+            int shift = TerrainPatchSelector.LastChunkLevel - node.Level, x = node.X >> shift, z = node.Z >> shift, chunk = z * _tiles.ChunksX + x;
+            CoarseTile next = _coarse[0][(z >> 1) * _tiles.TilesX(1) + (x >> 1)];
+            if (_fine[chunk] is { } fine)
             {
-                SurfaceDetailEnabled = _surfaceDetail.Enabled,
-                RootSignatureDwords = _shadowPipeline is null ? TerrainMaterialPipeline.RootConstantCount + 3 : 8,
-                ResidentChunks = _resources.Count,
-                RequiredChunks = _residency.Enabled ? _requiredCount : _resources.Count,
-                ResidentGeometryBytes = GeometryBytes(),
-                ResidentControlBytes = ControlBytes(),
-                ChunkUploads = _uploads, ChunkEvictions = _evictions,
-                ResidencyCpuMilliseconds = _residencyMilliseconds
-            };
+                patch.TilePlace = _tiles.Origin + new Vector2(x, z) * _tiles.ChunkMeters;
+                patch.TileMeters = _tiles.ChunkMeters;
+                patch.Textures = new((uint)fine.Surface.TableIndex, (uint)next.Surface.TableIndex, 0, (uint)next.Color.TableIndex);
+                patch.Flags = Half(x, z) | (fine.Work is null ? TerrainPatchFlags.Unworked : 0);
+                patch.Missing = MissingAt(x, z);
+                patch.Control = (uint)fine.Control.TableIndex;
+                patch.Work = (uint)(fine.Work?.TableIndex ?? 0);
+                patch.Materials = _materials[chunk];
+            }
+            else
+            {
+                patch.TilePlace = _tiles.Origin + new Vector2(x >> 1, z >> 1) * (_tiles.ChunkMeters * 2);
+                patch.TileMeters = _tiles.ChunkMeters * 2;
+                patch.Textures = new((uint)next.Surface.TableIndex, (uint)next.Surface.TableIndex, 0, (uint)next.Color.TableIndex);
+                patch.Flags = TerrainPatchFlags.NextIsSame;
+                patch.Missing = uint.MaxValue;
+            }
+            // Wherever ground is missing, the next tile shows, which is as coarse as level 1.
+            if (patch.Missing != 0) patch.Rise = MathF.Max(patch.Rise, _selector.Rise(1, node));
+            return;
+        }
+        int level = node.Level - TerrainPatchSelector.LastChunkLevel;
+        CoarseTile tile = _coarse[level - 1][node.Z * _tiles.TilesX(level) + node.X];
+        bool last = level == _tiles.CoarseLevels;
+        CoarseTile coarser = last ? tile : _coarse[level][(node.Z >> 1) * _tiles.TilesX(level + 1) + (node.X >> 1)];
+        patch.TilePlace = patch.Place;
+        patch.TileMeters = patch.CellMeters * TerrainPatch.Cells;
+        patch.Textures = new((uint)tile.Surface.TableIndex, (uint)coarser.Surface.TableIndex, (uint)tile.Color.TableIndex, (uint)coarser.Color.TableIndex);
+        patch.Flags = TerrainPatchFlags.Coarse | (last ? TerrainPatchFlags.NextIsSame : Half(node.X, node.Z));
+    }
+
+    private static TerrainPatchFlags Half(int x, int z) =>
+        ((x & 1) != 0 ? TerrainPatchFlags.NextRight : 0) | ((z & 1) != 0 ? TerrainPatchFlags.NextFront : 0);
+
+    // Every use of a frame has its own memory, because an earlier draw of the frame still reads the other.
+    private const int MainUse = GraphicsShadowCascades.MaximumCount, LandscapeUse = MainUse + 1;
+
+    private void DrawPatches(IGraphicsCommandContext context, int use, int count, ReadOnlySpan<TerrainPatch> patches)
+    {
+        if (!_patchBuffers.TryGetValue((context.FrameIndex, use), out FramePatches? frame)) _patchBuffers.Add((context.FrameIndex, use), frame = new());
+        if (frame.Capacity < count)
+        {
+            frame.Buffer?.Dispose(); frame.Buffer = null; frame.Capacity = 0;
+            int capacity = (int)BitOperations.RoundUpToPowerOf2((uint)Math.Max(count, 64));
+            frame.Buffer = _graphics.CreateBuffer(new((ulong)capacity * TerrainPatch.SizeInBytes, GraphicsBufferMemory.Upload));
+            frame.Capacity = capacity;
+        }
+        frame.Buffer!.SetData(patches);
+        context.SetVertexBuffer(frame.Buffer, TerrainPatch.SizeInBytes);
+        context.DrawIndexedInstanced(TerrainPatch.Indices, count);
     }
 
     public void Dispose()
     {
-        if (_disposed)
-        {
-            return;
-        }
-
+        if (_disposed) return;
         if (_owner != Environment.CurrentManagedThreadId) throw new InvalidOperationException("Dispose terrain on its creating render owner.");
-        foreach (TerrainChunkRenderResource resource in _resources)
-        {
-            resource.Dispose();
-        }
-        _resources.Clear(); Array.Clear(_resident); _oldest = _newest = null; _lodCamera = null; _preparedView = null; _preparedShadow = null;
-        _worker.Dispose(); _prepared.Clear(); _palettes.Clear(); _source.Patterns.ReleaseCpuIndices();
-        _sharedIndices?.Dispose(); _sharedIndices = null;
+        ReleaseResources();
+        _disposed = true;
+    }
+
+    private void ReleaseResources()
+    {
+        ReleaseFineTiles();
+        foreach (CoarseTile[] level in _coarse)
+        foreach (CoarseTile tile in level) { tile.Surface?.Dispose(); tile.Color?.Dispose(); }
+        _indices?.Dispose();
+        foreach (FramePatches frame in _patchBuffers.Values) frame.Buffer?.Dispose();
+        _patchBuffers.Clear();
         DisposeLandscape();
-        ReleaseChunkRecords(); ReleaseFallbackMaterials();
+        _palettes.Clear();
+        ReleaseFallbackMaterials();
         _fallbackOrm?.Dispose();
         _fallbackNormal?.Dispose();
         _fallbackBaseColor?.Dispose();
         _runtimeAssets?.Dispose();
-        _pipeline.Dispose();
+        _pipeline?.Dispose();
         _shadowPipeline?.Dispose();
-        _disposed = true;
-    }
-
-    public int RenderShadow(IGraphicsCommandContext context, GraphicsDirectionalShadowFrame frame, int maximumDraws, bool kept = false)
-    {
-        ThrowIfDisposed();
-        ArgumentNullException.ThrowIfNull(context);
-        frame.Validate();
-        if (_residency.Enabled && !(_preparedShadow is { } prepared && prepared.Shows(frame.ViewProjection)))
-            throw new InvalidOperationException("Prepare terrain shadow coverage before frame recording.");
-        ArgumentOutOfRangeException.ThrowIfNegative(maximumDraws);
-        context.SetPipeline(_shadowPipeline ?? throw new NotSupportedException("Terrain shadows were not configured at construction."));
-        Span<float> constants = stackalloc float[16];
-        WriteMatrix(frame.ViewProjection, constants);
-        context.SetVertexConstants(constants);
-        ViewFrustum frustum = ViewFrustum.FromViewProjection(frame.ViewProjection);
-        int draws = 0, retained = frame.Cascade * _chunks.Count; long triangles = 0;
-        if (kept) KeptChunksOf(frame.Cascade).Clear();
-        if (frame.Cascade == 0) { _lastShadowTriangles = 0; _reducedShadowChunks = 0; }
-        context.SetIndexBuffer(_sharedIndices!, GraphicsIndexFormat.ThirtyTwoBit);
-        TerrainLodProjection lightProjection = TerrainLodProjection.Shadow(frame.ViewProjection, _graphics.DirectionalShadows.Resolution);
-        foreach (TerrainChunkRenderResource resource in _resources)
-        {
-            if (draws >= maximumDraws) break;
-            if (_residency.Enabled && !_required[resource.ChunkIndex]) continue; // Its shadow falls outside the picture.
-            if (!frustum.Intersects(resource.Bounds) || !kept && ShownEarlier(resource.Bounds, frame.Cascade)) continue;
-            if (kept) _keptShadowChunks[retained + resource.ChunkIndex] = true;
-            int level = TerrainLodSelector.Select(resource.HeightErrors, resource.NormalErrors, resource.TintErrors,
-                lightProjection, _preparation, _shadowLods[retained + resource.ChunkIndex], resource.ProtectedSurface);
-            _shadowLods[retained + resource.ChunkIndex] = level; if (level > 0) _reducedShadowChunks++;
-            TerrainIndexRange range = _source.Patterns.Ranges[level];
-            context.SetVertexBuffer(resource.VertexBuffer, TerrainRenderVertex.SizeInBytes);
-            context.DrawIndexed(range.IndexCount, range.FirstIndex); triangles += range.IndexCount / 3;
-            draws++;
-        }
-        _lastShadowTriangles += triangles;
-        return draws;
-    }
-
-    // The chunks that the kept part of every shadow view shows.
-    private bool[] _keptShadowChunks = [];
-
-    private Span<bool> KeptChunksOf(int cascade)
-    {
-        if (_keptShadowChunks.Length == 0) _keptShadowChunks = new bool[GraphicsShadowCascades.MaximumCount * _chunks.Count];
-        return _keptShadowChunks.AsSpan(cascade * _chunks.Count, _chunks.Count);
-    }
-
-    /// <summary>True if the kept shadow shows all chunks that this frame needs. Only chunks near the picture are loaded.</summary>
-    internal bool KeepsShadow(in GraphicsDirectionalShadowFrame frame)
-    {
-        ReadOnlySpan<bool> kept = KeptChunksOf(frame.Cascade);
-        ViewFrustum frustum = ViewFrustum.FromViewProjection(frame.ViewProjection);
-        foreach (TerrainChunkRenderResource resource in _resources)
-            if (!kept[resource.ChunkIndex] && (!_residency.Enabled || _required[resource.ChunkIndex]) && frustum.Intersects(resource.Bounds)) return false;
-        return true;
-    }
-
-    private bool ShownEarlier(in AxisAlignedBounds bounds, int cascade)
-    {
-        if (_preparedShadow is not { } shadow) return false;
-        for (int earlier = 0; earlier < cascade; earlier++)
-            if (DirectionalShadowProjection.Covers(shadow[earlier].ViewProjection, bounds)) return true;
-        return false;
     }
 
     private TerrainLayerResource[] CreateLayers(
@@ -731,7 +475,7 @@ public sealed partial class TerrainRenderer : IDisposable
         if (_fallbackMaterials.TryGetValue(slot, out RuntimeMaterialResources known)) return known;
         RuntimeMaterialResources material = new RuntimeMaterialResources(AssetId.Parse(definition.AssetId),
             _fallbackBaseColor!, _fallbackNormal!, _fallbackOrm!, _fallbackBaseColor!, new Vector4(definition.BaseColor, 1),
-            definition.Roughness, definition.Metallic, 0, Vector2.One, false).Publish(_graphics);
+            definition.Roughness, definition.Metallic, 0, Vector2.One, false) { MeanColor = definition.BaseColor }.Publish(_graphics);
         _fallbackMaterials.Add(slot, material);
         return material;
     }
@@ -740,35 +484,6 @@ public sealed partial class TerrainRenderer : IDisposable
     {
         foreach (RuntimeMaterialResources material in _fallbackMaterials.Values) material.Entry!.Dispose();
         _fallbackMaterials.Clear();
-    }
-
-    internal static float CalculateMacroVariation(
-        Vector3 position)
-    {
-        float broad =
-            MathF.Sin(
-                position.X *
-                    0.0019f +
-                position.Z *
-                    0.0013f);
-        float secondary =
-            MathF.Sin(
-                position.X *
-                    0.0047f -
-                position.Z *
-                    0.0039f +
-                MathF.Sin(
-                    position.Z *
-                        0.0011f));
-
-        return Math.Clamp(
-            1.0f +
-            broad *
-                0.055f +
-            secondary *
-                0.025f,
-            0.90f,
-            1.08f);
     }
 
     private static uint PackRgb10(
@@ -806,16 +521,6 @@ public sealed partial class TerrainRenderer : IDisposable
             (uint)MathF.Round(
                 clamped *
                 maximum));
-    }
-
-    internal readonly record struct TerrainRenderVertex(
-        Vector3 Position,
-        Vector3 Normal,
-        Vector2 LocalUv,
-        // Brightness, direction of field rows (see TerrainFieldRows), and wetness above zero or stubble below it.
-        Vector4 Ground)
-    {
-        public const int SizeInBytes = 48;
     }
 
     private static IGraphicsTexture CreateSolidTexture(
@@ -868,102 +573,14 @@ public sealed partial class TerrainRenderer : IDisposable
         destination[15] = matrix.M44;
     }
 
-    private long GeometryBytes()
-    {
-        long bytes = _sharedIndices is null ? 0 : (long)_sharedIndices.Description.SizeInBytes;
-        foreach (var resource in _resources) bytes += checked((long)resource.VertexBuffer.Description.SizeInBytes);
-        foreach (var resource in _landscape) bytes += checked((long)resource.VertexBuffer.Description.SizeInBytes);
-        return bytes;
-    }
-
-    private long ControlBytes()
-    {
-        long bytes = 0;
-        foreach (var resource in _resources) bytes += resource.ControlBytes;
-        foreach (var resource in _landscape) bytes += resource.ControlBytes;
-        return bytes;
-    }
-
     private void ThrowIfDisposed()
     {
         if (_owner != Environment.CurrentManagedThreadId) throw new InvalidOperationException("Terrain GPU resources belong to their creating render owner.");
-        ObjectDisposedException.ThrowIf(
-            _disposed,
-            this);
+        ObjectDisposedException.ThrowIf(_disposed, this);
     }
 
     private readonly record struct TerrainLayerResource(
         TerrainMaterialSlot Slot,
         RuntimeMaterialResources Material,
         Vector2 WorldUvScale);
-
-    private sealed class TerrainChunkRenderResource : IDisposable
-    {
-        internal TerrainChunkRenderResource(
-            ChunkCoordinate coordinate,
-            AxisAlignedBounds bounds,
-            IGraphicsBuffer vertexBuffer,
-            IGraphicsBuffer indexBuffer,
-            IGraphicsTexture controlTexture,
-            TerrainLayerResource[] layers,
-            int indexCount,
-            int triangleCount, int chunkIndex, long controlBytes)
-        {
-            ChunkIndex = chunkIndex; ControlBytes = controlBytes;
-            Coordinate =
-                coordinate;
-            Bounds =
-                bounds;
-            VertexBuffer =
-                vertexBuffer;
-            IndexBuffer =
-                indexBuffer;
-            ControlTexture =
-                controlTexture;
-            Layers =
-                layers ??
-                throw new ArgumentNullException(
-                    nameof(layers));
-            Record =
-                DescribeChunk(controlTexture, layers);
-            IndexCount =
-                indexCount;
-            TriangleCount =
-                triangleCount;
-        }
-
-        internal TerrainChunkRenderResource? Previous, Next;
-        internal bool InLru;
-        internal bool ProtectedSurface { get; init; }
-        internal uint PaletteKey { get; init; }
-        internal float[] HeightErrors { get; init; } = [];
-        internal float[] NormalErrors { get; init; } = [];
-        internal float[] TintErrors { get; init; } = [];
-        internal int ChunkIndex { get; }
-        internal long ControlBytes { get; }
-        internal long LastRequired { get; set; }
-        internal ChunkCoordinate Coordinate { get; }
-
-        internal AxisAlignedBounds Bounds { get; }
-
-        internal IGraphicsBuffer VertexBuffer { get; }
-
-        internal IGraphicsBuffer IndexBuffer { get; }
-
-        internal IGraphicsTexture ControlTexture { get; }
-
-        internal TerrainLayerResource[] Layers { get; }
-
-        internal TerrainChunkRecord Record { get; }
-
-        internal int IndexCount { get; }
-
-        internal int TriangleCount { get; }
-
-        public void Dispose()
-        {
-            ControlTexture.Dispose();
-            VertexBuffer.Dispose();
-        }
-    }
 }

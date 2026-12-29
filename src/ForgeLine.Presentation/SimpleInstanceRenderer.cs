@@ -104,7 +104,7 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
         try
         {
             _pipeline = InstanceMaterialPipeline.CreatePipeline(graphics, appearance);
-            if (graphics.DirectionalShadows.Enabled) _shadowPipeline = DirectionalShadowCasterPipeline.Create(graphics, true);
+            if (graphics.DirectionalShadows.Enabled) _shadowPipeline = DirectionalShadowCasterPipeline.Create(graphics);
             if (graphics.TemporalAntialiasing) _motionPipeline = InstanceMotionPipeline.Create(graphics);
             if (graphics.SupportsCompute) _tableViews = new(graphics, motion: _motionPipeline is not null);
             if (unitHighlights)
@@ -132,8 +132,8 @@ public sealed partial class SimpleInstanceRenderer : IDisposable
                 _foliageCardPipeline = ViewCardPipeline.Create(graphics, appearance, foliage: true);
                 if (graphics.DirectionalShadows.Enabled)
                 {
-                    _foliageShadowPipeline = DirectionalShadowCasterPipeline.Create(graphics, true, foliage: true);
-                    _cardShadowPipeline = DirectionalShadowCasterPipeline.Create(graphics, true, views: true);
+                    _foliageShadowPipeline = DirectionalShadowCasterPipeline.Create(graphics, foliage: true);
+                    _cardShadowPipeline = DirectionalShadowCasterPipeline.Create(graphics, views: true);
                 }
             }
 
