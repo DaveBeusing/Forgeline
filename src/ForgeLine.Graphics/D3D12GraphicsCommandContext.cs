@@ -322,6 +322,8 @@ internal sealed partial class D3D12GraphicsCommandContext : IGraphicsCommandCont
         if (offsetInBytes % 4 != 0) throw new ArgumentOutOfRangeException(nameof(offsetInBytes), "Shader buffers start at a multiple of four bytes.");
         ValidateBufferOffset(native, offsetInBytes);
         RememberInput(ShaderBufferSlot, native);
+        // The runtime may read the data as soon as it is bound, so a fresh copy must be readable before that.
+        native.UseForReading(_commandList);
         _commandList.SetGraphicsRootShaderResourceView(checked((uint)D3D12GraphicsDevice.VertexShaderBufferRoot(_pipeline.Description)),
             native.Resource.GPUVirtualAddress + (ulong)offsetInBytes);
     }
