@@ -51,6 +51,9 @@ public sealed class CombatExecutionSystem : ISimulationSystem
 
     public SimulationPhase Phase => SimulationPhase.Combat;
 
+    /// <summary>What stops shots on the way. Null when only units and buildings do.</summary>
+    public SolidObstacleSet? Obstacles { get; init; }
+
     public void Execute(SimulationContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -101,14 +104,27 @@ public sealed class CombatExecutionSystem : ISimulationSystem
             Vector3 end =
                 start + state.Velocity * deltaSeconds;
 
-            if (TryFindProjectileHit(
-                    context.Entities,
-                    projectile,
-                    state,
-                    start,
-                    end,
-                    out EntityId target,
-                    out Vector3 impactPosition))
+            bool hits = TryFindProjectileHit(
+                context.Entities,
+                projectile,
+                state,
+                start,
+                end,
+                out EntityId target,
+                out Vector3 impactPosition);
+
+            // The weapon damages a house where the shot meets it. An enemy building in front of the shot takes it as before.
+            if (TryStop(start, end, out Vector3 wall) &&
+                (!hits || Vector3.DistanceSquared(start, wall) < Vector3.DistanceSquared(start, impactPosition)))
+            {
+                context.Entities.SetComponent(projectile, transform with { Position = wall });
+                context.Entities.SetComponent(projectile, state with { HasImpacted = true });
+                _runtime.RecordImpact(state.Source, EntityId.Invalid, projectile, state.Weapon, wall);
+                _runtime.QueueProjectileRemoval(projectile);
+                continue;
+            }
+
+            if (hits)
             {
                 context.Entities.SetComponent(
                     projectile,
@@ -393,11 +409,23 @@ public sealed class CombatExecutionSystem : ISimulationSystem
         Vector3 impact = SuppressiveFire.ImpactPoint(area.Center, entity, context.Tick);
         if (_terrain is not null && _terrain.TrySampleHeight(impact.X, impact.Z, out float height)) impact.Y = height;
 
+        if (TryStop(transform.Position, impact, out Vector3 wall)) impact = wall;
+
         _runtime.RecordShot(entity, EntityId.Invalid, definition.Id, transform.Position, definition.AmmunitionPerShot);
         _runtime.RecordImpact(entity, EntityId.Invalid, EntityId.Invalid, definition.Id, impact);
         _runtime.QueueGroundImpact(entity, definition.Id, impact,
             CreateProjectileDirection(impact - transform.Position, transform.Rotation));
         context.Entities.SetComponent(entity, AfterShot(state, definition, context.Tick));
+    }
+
+    // Units aim at this height, so a shot meets exactly what the line of fire has checked.
+    private bool TryStop(Vector3 start, Vector3 end, out Vector3 wall)
+    {
+        wall = default;
+        Vector3 aim = Vector3.UnitY * SolidObstacleSet.AimHeightMeters;
+        if (Obstacles is not { IsEmpty: false } || !Obstacles.TryHit(start + aim, end + aim, out float part)) return false;
+        wall = Vector3.Lerp(start, end, part);
+        return true;
     }
 
     // Runs after the weapon query, which does not allow components to be added or removed.
