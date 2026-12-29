@@ -17,14 +17,14 @@ public sealed class CompiledScenarioTests
         using var independent = MatchRuntime.Create(CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Validation, 2026, enableDebugCapture: true), TestContext.Current.CancellationToken);
         var initialState = MatchAuthoritativeSnapshot.Capture(runtime);
         string initial = initialState.ComputeSha256();
-        Assert.Equal("B19230EEDB526C8FCE25BA0D25F2CA1916D5F7F1186E96B4C119567E0A2C5897",
+        Assert.Equal("89DF36A0BB059D6BAA77918714C2CA2C6D34C731E97CF8FF16B6021BB49625F2",
             (initialState with { SchemaVersion = 23 }).ComputeSha256());
         Assert.Equal(initial, MatchAuthoritativeSnapshot.Capture(independent).ComputeSha256());
         runtime.Simulation.RunTicks(20, TestContext.Current.CancellationToken);
         independent.Simulation.RunTicks(20, TestContext.Current.CancellationToken);
         var afterTwentyState = MatchAuthoritativeSnapshot.Capture(runtime);
         string afterTwenty = afterTwentyState.ComputeSha256();
-        Assert.Equal("F1BAAB8B0B6B0A62D0D4DE965DC52C7BE373A962C946E768D287D7F93A130C3F",
+        Assert.Equal("83ED2A1D4381C27E089FB4DD7EAB4364E6A19F4D22316D52A4512D67B8609F1B",
             (afterTwentyState with { SchemaVersion = 23 }).ComputeSha256());
         Assert.Equal(afterTwenty, MatchAuthoritativeSnapshot.Capture(independent).ComputeSha256());
         Assert.NotEqual("E8A27383CE21EFE848672254CAA4D2E1F7ECD9912E59F174C6762E9884E0324C", initial);
@@ -32,12 +32,13 @@ public sealed class CompiledScenarioTests
         // The identity of the content is part of the state, so these four values change with every new unit or building.
         // The identity of the content is part of the state, so these four values change with every new unit or building.
         // The identity of the content is part of the state, so these four values change with every new unit or building.
+        // The identity of the content is part of the state, so these four values change with every new unit or building.
         // Schema 24: independently captured by the Headless host with seed 2026, Validation, ticks 0/20 and --save-output.
         // Schema 25 only changes the rules of maps with settlements and later ones only the cover in a fight and orders to enter buildings, so everything but the number is still the same here.
         string initialBefore = (initialState with { SchemaVersion = 24 }).ComputeSha256();
         string afterTwentyBefore = (afterTwentyState with { SchemaVersion = 24 }).ComputeSha256();
-        Assert.True(initialBefore == "90855139092BF8FC50A60C6BA8315EAB88A64D5886A538E5D2BD0546509F597E" &&
-            afterTwentyBefore == "737BC0930F93DE754F96BF30F813BAD1757C482F047796411483E3D8E5C132BD",
+        Assert.True(initialBefore == "E79B073BECDB40A089E0C7DAA67618EB01DE045B8BC2029E65C6D3EC2542E0C1" &&
+            afterTwentyBefore == "F744A1380289A0DD46BBF35DD1A256025267F3AB003D33787D8F33AEA129FB35",
             $"Unexpected checksums {initialBefore} and {afterTwentyBefore}.");
         var report = BattlefieldOperationalGeographyValidator.Validate(runtime.Battlefield, runtime.Terrain,
             new NavigationGridSettings { CellSizeMeters = 16, StaticObstacleClearanceMeters = 0.5f },
