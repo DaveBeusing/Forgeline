@@ -142,14 +142,14 @@ public static class BattlefieldSupplyFactory
 
     internal static SupplyMovementConstraint CreateMovementConstraint(
         double fuelFraction,
-        bool leavesDock = false)
+        bool mayCrawl = false)
     {
         double clamped = Math.Clamp(fuelFraction, 0.0, 1.0);
 
-        return clamped <= 0.0 && !leavesDock
+        return clamped <= 0.0
             ? new SupplyMovementConstraint(
-                maximumSpeedScale: 0.0f,
-                canMove: false)
+                maximumSpeedScale: mayCrawl ? 0.3f : 0.0f,
+                canMove: mayCrawl)
             : clamped < 0.2
                 ? new SupplyMovementConstraint(
                     maximumSpeedScale: 0.7f,

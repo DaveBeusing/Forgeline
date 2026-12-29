@@ -163,6 +163,48 @@ public sealed class CargoAutonomousFuelServiceTests
     }
 
     [Fact]
+    public void ATruckThatWaitsForFuelInVainCrawlsOnAndRefuelsLater()
+    {
+        var f = new Fixture(providerFuel: 0, initialFuel: 0);
+        var entities = f.Simulation.Entities;
+        EntityId destination = entities.CreateEntity();
+        var destinationInventory = f.Inventories.CreateInventory(new InventorySpecification(500));
+        entities.AddComponent(destination, new InventoryStorage(destinationInventory));
+        entities.AddComponent(destination, new WorldTransform(new(120, 0, 0), Quaternion.Identity, Vector3.One));
+        var origin = f.Network.AddNode(f.Provider, Vector3.Zero, LogisticsNodeKind.StorageDepot,
+            LogisticsNodeCapabilities.CargoSource | LogisticsNodeCapabilities.CargoDestination);
+        var target = f.Network.AddNode(destination, new(120, 0, 0), LogisticsNodeKind.StorageDepot,
+            LogisticsNodeCapabilities.CargoDestination);
+        f.Network.AddEdge(origin, target, LogisticsTransportMode.GroundRoad,
+            distanceMeters: 120, baseCost: 120, capacityPerSecond: 100);
+        Assert.True(f.Inventories.Add(f.ProviderInventory, ResourceIds.Steel, 40).Succeeded);
+        Assert.True(f.Cargo.TryAssignOrder(entities, f.Truck,
+            new CargoTransportOrder(origin, target, ResourceIds.Steel, 40, SimulationTick.Zero), SimulationTick.Zero));
+
+        f.Simulation.RunTicks(1100, TestContext.Current.CancellationToken);
+        Assert.Equal(CargoFuelServicePhase.AwaitingFuelRescue, entities.GetComponent<CargoFuelServiceState>(f.Truck).Phase);
+        for (int tick = 0; tick < 6000 && entities.HasComponent<CargoTransportOrder>(f.Truck); tick++)
+            f.Simulation.AdvanceOneTick();
+        Assert.Equal(40, f.Inventories.GetQuantity(destinationInventory, ResourceIds.Steel));
+        Assert.Equal(0, f.Inventories.GetQuantity(f.DriveInventory, ResourceIds.Fuel));
+        Assert.True(entities.HasComponent<CargoFuelReserveRelease>(f.Truck));
+    }
+
+    [Fact]
+    public void AnEmptyDepotEndsTheVisitOfATruckThatStillWaitsForItsTurn()
+    {
+        var f = new Fixture(providerFuel: 300, initialFuel: 20);
+        var entities = f.Simulation.Entities;
+        entities.SetComponent(f.Truck, entities.GetComponent<WorldTransform>(f.Truck) with { Position = new(-60, 1, 14) });
+        entities.AddComponent(f.Truck, new CargoFuelServiceState(f.Provider, CargoFuelServicePhase.ToProvider,
+            CargoFuelServiceReason.None, f.Simulation.CurrentTick));
+        Assert.True(f.Inventories.Remove(f.ProviderInventory, ResourceIds.Fuel, 300).Succeeded);
+        f.Simulation.RunTicks(3, TestContext.Current.CancellationToken);
+        Assert.False(entities.HasComponent<VehicleDockVisit>(f.Truck));
+        Assert.False(entities.TryGetComponent(f.Truck, out CargoFuelServiceState service) && service.Phase == CargoFuelServicePhase.ToProvider);
+    }
+
+    [Fact]
     public void UnreachableOrEmptyProviderReportsRescueInsteadOfIdleOrFreeFuel()
     {
         var f = new Fixture(providerFuel: 0, initialFuel: 0);
