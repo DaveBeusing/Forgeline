@@ -179,6 +179,10 @@ The opponent does not build field defences, but it can deal with them. Its route
 2. The force moves to the last place it can still reach. Main Battle Tanks attack the obstacle once it is identified and in range. The other units cover them.
 3. When the obstacle is destroyed, the force goes on. If the next wall is also in the way, it starts again.
 
+Tank traps count like walls, but only for vehicles. Wire does not stop an attack.
+
+The opponent also clears wire and mines that it has found within 150 m of its troops. It sends the nearest Combat Engineer within 400 m that is not in a fight, one for each line. It has to find mines like every other player, and its troops do not avoid them.
+
 A force without Main Battle Tanks cannot break through, because its weapons do not damage walls. Identified trenches and walls do not count as enemy forces and are no targets for artillery.
 
 ## Configuration

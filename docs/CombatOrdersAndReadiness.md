@@ -595,6 +595,10 @@ so the new ones walk up from behind.
 `FieldMedicineSystem` runs in the Supply phase right after the repair of vehicles. The wounded soldier whom a medic treats is only a
 figure of the picture. In the simulation the squad stays one unit and only its health changes.
 
+### Clearing Obstacles
+
+Combat Engineers remove [barbed wire and mines](BuildingPlacementAndConstruction.md#wire-tank-traps-and-mines) of an enemy with a right click.
+
 ### Repair of Vehicles
 
 `RepairRecoverySystem` runs in the Supply phase after damage resolution. Owned damaged vehicles inside an owned `RepairProvider` radius consume physical Steel from that provider's authoritative inventory and restore bounded Health. Command Cores and completed Supply Depots are the first recovery providers. Repair never creates material implicitly: a provider can restore Health only from Steel that physically exists in its inventory, so recovery remains coupled to the existing production/logistics economy without adding automatic high-priority transport demand. Infantry recovers in [another way](#treatment-and-new-soldiers).
