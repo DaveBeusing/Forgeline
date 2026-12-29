@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Diagnostics;
 using ForgeLine.Assets;
 using ForgeLine.Graphics;
 using ForgeLine.Presentation.EffectSubmission;
@@ -27,6 +28,7 @@ public sealed class ParticleVfxRenderer : IDisposable
     private readonly GraphicsParticle[] _stream = [];
     private readonly bool _linearOutput;
     private bool _disposed;
+    private readonly SettlementBuildingTransitions _settlementEffects = new();
 
     public ParticleVfxRenderer(IGraphicsDevice graphics, RuntimeAssetCatalog? catalog, ParticleSettings? settings = null,
         SceneLightingSettings? lighting = null, TerrainWorld? terrain = null, TerrainPresentationProfile? terrainMaterials = null,
@@ -83,10 +85,25 @@ public sealed class ParticleVfxRenderer : IDisposable
     public void Prepare(RenderWorld world, RtsCamera camera, int width, int height, double deltaSeconds, bool paused = false)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
+        long started = Stopwatch.GetTimestamp();
         Revision++;
-        _submission.Prepare(world, camera, width, height, deltaSeconds, paused);
+        PresentationSnapshot? effectSnapshot = world.CurrentSnapshot;
+        if (world.CurrentSnapshot is { } snapshot)
+        {
+            _settlementEffects.Prepare(snapshot, camera.Position, _settings.Capacity > 0);
+            RenderInstance[] effects = _settlementEffects.CaptureParticleEffects(snapshot, _settings.Quality == ParticleQuality.Low);
+            if (effects.Length > 0)
+            {
+                // This small header owns no copied scenery, intelligence or live simulation reference.
+                effectSnapshot = new(snapshot.Tick, snapshot.TickDuration, snapshot.SimulationEntityCount,
+                    RenderInstanceList.WithOverlay(snapshot.Instances, effects), sessionId: snapshot.SessionId);
+            }
+        }
+        else _settlementEffects.Clear();
+        _submission.Prepare(effectSnapshot, camera, width, height, deltaSeconds, paused);
         _groundMarks.Prepare(world.CurrentSnapshot?.GroundMarks, camera, width, height);
-        Diagnostics = _submission.Diagnostics with { BufferBytes = _renderer?.BufferBytes ?? 0, GroundMarks = _groundMarks.Marks.Length };
+        Diagnostics = _submission.Diagnostics with { BufferBytes = _renderer?.BufferBytes ?? 0, GroundMarks = _groundMarks.Marks.Length,
+            PreparationCpuMilliseconds = Stopwatch.GetElapsedTime(started).TotalMilliseconds };
     }
 
     /// <param name="passOpen">Water has already opened the submission for readers of the scene depth. Its owner also ends it.</param>
@@ -112,6 +129,7 @@ public sealed class ParticleVfxRenderer : IDisposable
         if (_disposed) return;
         _renderer?.Dispose();
         _submission.Clear();
+        _settlementEffects.Clear();
         _disposed = true;
     }
 }
