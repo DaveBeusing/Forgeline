@@ -421,7 +421,7 @@ internal sealed partial class ResidentAssetStore : IDisposable
             catch (Exception exception) { failure ??= exception; }
         }
         if (_streamer is not null) Release(_streamer);
-        foreach (var (id, mesh) in _meshes) if (!_standIns.Contains(id)) Release(mesh.IndexBuffer);
+        foreach (var (id, mesh) in _meshes) if (!_standIns.Contains(id)) { Release(mesh.IndexBuffer); if (mesh.Influences is { } influences) Release(influences); }
         // Several meshes can share one vertex buffer.
         foreach (var vertices in _meshes.Values.Select(static mesh => mesh.VertexBuffer).Concat(_vertexPools.Values).Distinct()) Release(vertices);
         foreach (var material in _materials.Values) if (material.Entry is { } entry) Release(entry);
