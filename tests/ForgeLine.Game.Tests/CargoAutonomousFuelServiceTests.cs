@@ -205,6 +205,40 @@ public sealed class CargoAutonomousFuelServiceTests
     }
 
     [Fact]
+    public void ATruckWithBarelyTooLittleFuelStillSetsOffToRefuel()
+    {
+        // Captured from a match: the bay was in reach, the waiting place behind it was not.
+        // The truck asked for the same route every tick and stood there until the end.
+        double length = Drive(50, ticks: 40, out _);
+        Assert.InRange(length, 200, 2500);
+        Drive(length * 0.02 - 0.1, ticks: 6000, out double fuel);
+        Assert.InRange(fuel, 100, 120);
+
+        static double Drive(double initialFuel, int ticks, out double fuel)
+        {
+            using var scene = CentralDivideScenario.Create(CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Gameplay, 2026) with
+            { Participants = CentralDivideScenario.CreateDefaultParticipants(false, false) }, TestContext.Current.CancellationToken);
+            var entities = scene.Simulation.Entities;
+            InventoryId stock = entities.GetComponent<InventoryStorage>(scene.GetBase(Owner).CommandCore).InventoryId;
+            Assert.True(scene.Inventories.Add(stock, ResourceIds.Fuel, 300).Succeeded);
+            Assert.True(scene.Terrain.TrySampleHeight(1305.1f, 965.8f, out float ground));
+            var truck = scene.UnitFactory.Create(DirectorateContent.CreateUnitCatalog()[UnitIds.CargoTruck],
+                new(1305.1f, ground + 1.1f, 965.8f), Owner);
+            InventoryId tank = entities.GetComponent<UnitFuelState>(truck).InventoryId;
+            Assert.True(scene.Inventories.Remove(tank, ResourceIds.Fuel, scene.Inventories.GetQuantity(tank, ResourceIds.Fuel) - initialFuel).Succeeded);
+            double length = 0;
+            for (int tick = 0; tick < ticks && scene.Inventories.GetQuantity(tank, ResourceIds.Fuel) < 100; tick++)
+            {
+                scene.Simulation.AdvanceOneTick();
+                if (length == 0 && entities.TryGetComponent(truck, out NavigationRouteState route))
+                    length = route.Path.Diagnostics.RouteLengthMeters;
+            }
+            fuel = scene.Inventories.GetQuantity(tank, ResourceIds.Fuel);
+            return length;
+        }
+    }
+
+    [Fact]
     public void UnreachableOrEmptyProviderReportsRescueInsteadOfIdleOrFreeFuel()
     {
         var f = new Fixture(providerFuel: 0, initialFuel: 0);

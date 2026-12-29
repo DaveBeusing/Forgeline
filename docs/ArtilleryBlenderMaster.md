@@ -17,6 +17,10 @@
 
 </details>
 
+## Current state
+
+The artillery now has 10,148 triangles on its chassis and 1,964 on its weapon, with running tracks, a recoil spade, a hatch and two antennas. The masters and exports in `assets/staged/artillery` were built from these models with `build/artillery/Qualify-Master.ps1`, twice with the same bytes, and `retained.py` checks them. The numbers and records below describe the first master. [Vehicle motion](VehicleMotion.md) explains the moving parts.
+
 ## Current-source audit
 
 Integration/default branch `master` was fetched at

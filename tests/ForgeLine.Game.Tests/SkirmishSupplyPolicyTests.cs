@@ -105,6 +105,42 @@ public sealed class SkirmishSupplyPolicyTests
     }
 
     [Theory]
+    [InlineData(4, 5u, true)]
+    [InlineData(4, 3_600u, false)]
+    [InlineData(1, 5u, false)]
+    public void AfterALongWaitSquadsAttackWithoutTankOrSupplyTruck(int count, uint patience, bool attacks)
+    {
+        MatchScenarioSettings settings = CentralDivideScenario.CreateSettings(MatchScenarioProfile.Validation);
+        settings = settings with
+        {
+            OpponentConfigurations = new Dictionary<ulong, SkirmishOpponentConfiguration>
+            {
+                [1] = settings.OpponentConfigurations[1] with { OffensivePatienceTicks = patience },
+                [2] = settings.OpponentConfigurations[2]
+            }
+        };
+        using var scenario = CentralDivideScenario.Create(settings);
+        var entities = scenario.Simulation.Entities;
+        var side = scenario.GetBase(new PlayerId(1));
+        foreach (EntityId controller in entities.Query<SkirmishOpponentController, SkirmishOpponentState>())
+            if (entities.GetComponent<SkirmishOpponentController>(controller).Player == side.Player)
+                entities.SetComponent(controller, entities.GetComponent<SkirmishOpponentState>(controller) with
+                    { DeepOffensiveCommitted = true });
+        Vector3 home = entities.GetComponent<WorldTransform>(side.CommandCore).Position;
+        var catalog = DirectorateContent.CreateUnitCatalog();
+        for (int index = 0; index < count; index++)
+            scenario.UnitFactory.Create(catalog[UnitIds.RifleSquad], home + new Vector3(900, 0, 100 + index * 8), side.Player);
+
+        scenario.Simulation.RunTicks(12, TestContext.Current.CancellationToken);
+        Assert.Equal(attacks, scenario.GetOpponentState(side.Player).ActiveGoal == SkirmishStrategicGoal.AttackObjective);
+
+        // The attack must go on, although it is not a long wait any more.
+        scenario.Simulation.RunTicks(40, TestContext.Current.CancellationToken);
+        Assert.Equal(attacks, scenario.GetOpponentState(side.Player).ActiveGoal == SkirmishStrategicGoal.AttackObjective);
+        Assert.Equal(attacks, scenario.GetOpponentState(side.Player).LastPush);
+    }
+
+    [Theory]
     [InlineData(1, false)]
     [InlineData(2, true)]
     public void AdvancingSquadsKeepTheirOwnSupplyTruck(int trucks, bool escorted)

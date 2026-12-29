@@ -1,5 +1,6 @@
 using ForgeLine.Core;
 using ForgeLine.Jobs;
+using ForgeLine.Simulation;
 
 namespace ForgeLine.Game;
 
@@ -30,6 +31,9 @@ public sealed record MatchRuntimeSettings
     public bool EnableDiagnostics { get; init; }
 
     public bool EnablePhaseTiming { get; init; }
+
+    /// <summary>See <see cref="SimulationDiagnosticsOptions.SystemObserver"/>.</summary>
+    public Action<ISimulationSystem, TimeSpan, long>? SystemObserver { get; init; }
 
     public bool EnableDebugCapture { get; init; }
 

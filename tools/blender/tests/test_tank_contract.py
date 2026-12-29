@@ -19,9 +19,16 @@ class TankContractTests(unittest.TestCase):
             aid=row['id'];p,d=self.catalog.definitions[aid];before=row['definition']
             for key in set(before)|set(d):
                 if key in ('source','mechanicalParts'):continue
-                self.assertEqual(before.get(key),d.get(key),(aid,key))
-            a=before.get('mechanicalParts',[]);b=d.get('mechanicalParts',[])
-            self.assertEqual([{k:v for k,v in x.items() if k not in ('firstIndex','indexCount')} for x in a],[{k:v for k,v in x.items() if k not in ('firstIndex','indexCount')} for x in b])
+                if key=='sockets':
+                    # Wheels, tracks, antennas and hatches belong to the picture. Everything the game reads stays in place.
+                    fixed=lambda x:[s for s in x.get(key,[]) if not s['name'].startswith('motion_') or s['name']=='motion_cannon']
+                    self.assertEqual(fixed(before),fixed(d),(aid,key))
+                else:self.assertEqual(before.get(key),d.get(key),(aid,key))
+            guns=lambda x:[{k:v for k,v in p.items() if k not in ('firstIndex','indexCount')} for p in x.get('mechanicalParts',[]) if p['motion']=='cannon']
+            self.assertEqual(guns(before),guns(d))
+            kinds=[p['motion'] for p in d.get('mechanicalParts',[])]
+            if aid==ROOT:self.assertEqual((10,12),(kinds.count('wheel'),sum(k.startswith('track') for k in kinds)))
+            if aid==ROOT+'.turret':self.assertEqual((2,1),(kinds.count('antenna'),kinds.count('hatch')))
             if aid.endswith('.collision'):self.assertEqual(row['sourceSha256'],sha(self.catalog.source(aid)))
     def test_all_current_geometry_meets_existing_budgets(self):
         for suffix,limit in LIMITS.items():
