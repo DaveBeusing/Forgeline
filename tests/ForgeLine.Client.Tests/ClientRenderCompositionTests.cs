@@ -8,7 +8,7 @@ namespace ForgeLine.Client.Tests;
 public sealed class ClientRenderCompositionTests
 {
     private static readonly string[] ReconfigurationCalls =
-        ["post", "atmosphere", "shadows", "particles", "scene", "atmosphere", "shadows", "post"];
+        ["reflections", "post", "atmosphere", "shadows", "particles", "scene", "atmosphere", "shadows", "post", "reflections"];
 
     [Fact]
     public void UnsupportedEffectsAreDisabledIndividuallyWithoutChangingRequestedSettings()
@@ -87,10 +87,12 @@ public sealed class ClientRenderCompositionTests
         device.ConfigureSceneOutput(new(true, 1, true, .75f));
         device.ConfigureAtmosphere(GraphicsAtmosphereSettings.Default with { Quality = AtmosphereQuality.Height });
         device.ConfigureParticleDepth(true);
+        device.ConfigureSceneReflections(true);
         device.Calls.Clear();
         Resolve(device, new() { Quality = RenderQuality.Low }).Apply(device);
         Assert.Equal(ReconfigurationCalls, device.Calls);
         Assert.False(device.ParticleDepthEnabled);
+        Assert.False(device.SceneReflections);
         Assert.Equal(1, device.SceneOutput.ResolutionScale);
     }
 
