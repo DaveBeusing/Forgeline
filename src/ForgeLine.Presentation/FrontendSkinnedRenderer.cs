@@ -262,8 +262,8 @@ public sealed partial class FrontendOverlayRenderer
                 if (along.LengthSquared() < .01f) continue;
                 Vector2 across = Vector2.Normalize(new(-along.Y, along.X)) * MathF.Max(1.5f, line.Width * place.Width) * .5f;
                 Vector2 a = Clip(from + across), b = Clip(to + across), c = Clip(to - across), d = Clip(from - across);
-                EmitTriangle(a.X, a.Y, b.X, b.Y, c.X, c.Y, line.Color);
-                EmitTriangle(a.X, a.Y, c.X, c.Y, d.X, d.Y, line.Color);
+                EmitTriangle(d.X, d.Y, c.X, c.Y, b.X, b.Y, line.Color);
+                EmitTriangle(d.X, d.Y, b.X, b.Y, a.X, a.Y, line.Color);
             }
             foreach (MapPreviewMark mark in picture.Marks)
             {
@@ -271,7 +271,7 @@ public sealed partial class FrontendOverlayRenderer
                 float size = MathF.Max(labeled ? 18 * scale : 2, mark.Size * place.Width);
                 Vector2 center = Point(mark.Position);
                 var square = new FrontendRegion(Math.Clamp(center.X - size / 2, place.X, place.Right - size), Math.Clamp(center.Y - size / 2, place.Y, place.Bottom - size), size, size);
-                if (size > 5) Fill(new(square.X - 1, square.Y - 1, size + 2, size + 2), new(0, 0, 0, 1), new(0, 0, 0, 1));
+                if (mark.Size > .015f && size > 5) Fill(new(square.X - 1, square.Y - 1, size + 2, size + 2), new(0, 0, 0, 1), new(0, 0, 0, 1));
                 Fill(square, mark.Color, mark.Color);
                 if (labeled) Row(mark.Label, square, new(0, 0, 0, 1), size * .8f / scale, true, UiTextAlignment.Center);
             }

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text.Json;
+using ForgeLine.Assets;
 using ForgeLine.Game;
 using ForgeLine.Graphics;
 using ForgeLine.Platform;
@@ -24,6 +25,12 @@ public sealed class SeededSkirmishNativeTests
         using var graphics = GraphicsDeviceFactory.CreateForWindow(window, new()
         { ForceSoftwareAdapter = true, EnableVSync = false, EnableDebugLayer = false });
         using var renderer = new FrontendOverlayRenderer(graphics);
+        // With the prepared assets the pictures show the menu of the game, without them its plain fallback.
+        if (Environment.GetEnvironmentVariable("FORGELINE_SEEDED_CAPTURE_ASSETS") is { } assets)
+        {
+            renderer.PrepareSkin(RuntimeAssetCatalog.Load(assets));
+            Assert.True(renderer.SkinReady, renderer.SkinFailure);
+        }
         string? output = Environment.GetEnvironmentVariable("FORGELINE_SEEDED_CAPTURE_ROOT");
         if (output is not null) Directory.CreateDirectory(output);
         var reports = new List<object>();

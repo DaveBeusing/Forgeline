@@ -34,8 +34,8 @@ public readonly record struct FrontendGeometry
     {
         get
         {
-            float side = MathF.Floor(MathF.Min(Decorative.Width, Decorative.Height - 56 * Scale));
-            return side < 140 ? default : new(Decorative.X, Decorative.Y, side, side);
+            float side = MathF.Floor(MathF.Min(Decorative.Width, PrimaryAction.Bottom - Title.Y - 56 * Scale));
+            return side < 140 ? default : new(Decorative.X, Title.Y, side, side);
         }
     }
     public float MenuStride { get; init; }

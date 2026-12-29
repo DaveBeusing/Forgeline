@@ -133,9 +133,9 @@ public sealed class SkirmishChoiceTests
     {
         var geometry = FrontendDesign.ResolveLayout(width, height, scale, dpi).Geometry;
         var place = geometry.MapPreview;
-        Assert.True(place.Width >= 180, $"{place.Width}");
+        Assert.True(place.Width >= 300, $"{place.Width}");
         Assert.True(place.X >= geometry.Details.Right && place.Right <= width);
-        Assert.True(place.Y >= geometry.Details.Y && place.Bottom + 52 * geometry.Scale <= geometry.PrimaryAction.Y);
+        Assert.True(place.Y >= 0 && place.Bottom + 52 * geometry.Scale <= geometry.PrimaryAction.Bottom);
     }
 
     [Fact]
