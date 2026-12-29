@@ -1,3 +1,6 @@
+using System.Numerics;
+using ForgeLine.Core;
+using ForgeLine.Ecs;
 using ForgeLine.World;
 using Xunit;
 
@@ -77,6 +80,37 @@ public sealed class LargeGeneratedMapTests
         for (int step = 0; step < 24 && Delivered(match) == 0; step++) match.Simulation.RunTicks(250, TestContext.Current.CancellationToken);
 
         Assert.True(Delivered(match) > 0, "No cargo arrived within 6,000 ticks.");
+    }
+
+    [Fact]
+    public void ComputerOpponentsKeepRoomForTrucksAtTheirDocks()
+    {
+        var map = Compile(32, 1, SettlementGenerator.TownProfile);
+        using var match = MatchRuntime.Create(CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Validation, 2026,
+            composition: map.CreateComposition()), TestContext.Current.CancellationToken);
+        for (int step = 0; step < 40; step++) match.Simulation.RunTicks(250, TestContext.Current.CancellationToken);
+
+        var entities = match.Simulation.Entities;
+        EntityId[] buildings = [.. entities.Query<CompletedBuilding, WorldTransform>(QueryIterationOrder.StableByEntityIndex)];
+        Assert.True(buildings.Count(building => entities.GetComponent<CompletedBuilding>(building).BuildingId == BuildingIds.Barracks) >= 2);
+        foreach (EntityId dock in buildings)
+        {
+            if (!entities.TryGetComponent(dock, out BuildingLoadingDock definition)) continue;
+            var own = entities.GetComponent<WorldTransform>(dock);
+            Vector3 service = own.Position + Vector3.Transform(definition.ServicePosition, own.Rotation);
+            Vector3 along = Vector3.Transform(definition.Forward, own.Rotation);
+            Vector3 across = new(along.Z, 0, -along.X);
+            foreach (EntityId other in buildings)
+            {
+                if (other == dock) continue;
+                var transform = entities.GetComponent<WorldTransform>(other);
+                Vector3 relative = transform.Position - service;
+                float half = MathF.Min(transform.Scale.X, transform.Scale.Z) * .5f;
+                Assert.False(MathF.Abs(Vector3.Dot(relative, along)) < definition.ApproachLength + 18 + half &&
+                    MathF.Abs(Vector3.Dot(relative, across)) < 4 + half,
+                    $"{entities.GetComponent<CompletedBuilding>(other).BuildingId} stands in front of the dock of {entities.GetComponent<CompletedBuilding>(dock).BuildingId}.");
+            }
+        }
     }
 
     [Fact]

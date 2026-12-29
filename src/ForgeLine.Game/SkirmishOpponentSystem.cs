@@ -5095,12 +5095,15 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         out Vector3 placement, out BuildingOrientation orientation)
     {
         orientation = BuildingOrientation.North;
+        BuildingPlacementResult? obstructing = null;
         if (requestedPosition.HasValue)
         {
             BuildingPlacementResult direct =
-                EvaluateLoadingPlacement(context, controller, buildingId, requestedPosition.Value);
+                EvaluateLoadingPlacement(context, controller, buildingId, requestedPosition.Value, out bool directObstructs);
 
-            if (direct.IsValid)
+            // An extractor has to stand on its deposit.
+            if (directObstructs && buildingId != BuildingIds.Extractor) obstructing = direct;
+            else if (direct.IsValid)
             {
                 placement =
                     direct.GroundPosition;
@@ -5145,9 +5148,10 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                         offset.Y);
 
                 BuildingPlacementResult nearby =
-                    EvaluateLoadingPlacement(context, controller, buildingId, candidate);
+                    EvaluateLoadingPlacement(context, controller, buildingId, candidate, out bool nearbyObstructs);
 
-                if (nearby.IsValid)
+                if (nearbyObstructs) obstructing ??= nearby;
+                else if (nearby.IsValid)
                 {
                     placement =
                         nearby.GroundPosition;
@@ -5221,7 +5225,6 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             offsets = nearbyAccess.Concat(offsets).ToArray();
         }
 
-        BuildingPlacementResult? cutsQueue = null;
         for (int index = 0;
              index < offsets.Length;
              index++)
@@ -5240,11 +5243,11 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                     offset.Y);
 
             BuildingPlacementResult result =
-                EvaluateLoadingPlacement(context, controller, buildingId, candidate);
+                EvaluateLoadingPlacement(context, controller, buildingId, candidate, out bool obstructs);
 
-            if (result.IsValid && CutsOffQueue(context, controller.Player, buildingId, result))
+            if (obstructs)
             {
-                cutsQueue ??= result;
+                obstructing ??= result;
                 continue;
             }
 
@@ -5258,47 +5261,93 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         }
 
         // A building at a bad place is still better than none.
-        placement = cutsQueue?.GroundPosition ?? default;
-        orientation = cutsQueue?.Orientation ?? orientation;
-        return cutsQueue is not null;
+        placement = obstructing?.GroundPosition ?? default;
+        orientation = obstructing?.Orientation ?? orientation;
+        return obstructing is not null;
+    }
+
+    /// <summary>Whether trucks would get stuck because the building stands in front of one of the player's own docks, or its own dock has no room.</summary>
+    private bool ObstructsTrucks(SimulationContext context, PlayerId owner, BuildingId buildingId, in BuildingPlacementResult place)
+    {
+        var entities = context.Entities;
+        var definition = _buildings[buildingId];
+        bool turned = place.Orientation is BuildingOrientation.East or BuildingOrientation.West;
+        var half = new Vector3(turned ? definition.Footprint.Depth : definition.Footprint.Width, 0,
+            turned ? definition.Footprint.Width : definition.Footprint.Depth) * .5f;
+        var body = new AxisAlignedBounds(place.GroundPosition - half, place.GroundPosition + half);
+        AxisAlignedBounds? ownDock = definition.LoadingDock is { } dock
+            ? DockRoom(dock, place.GroundPosition, BuildingFootprint.GetRotation(place.Orientation)) : null;
+        foreach (EntityId building in entities.Query<WorldTransform>(QueryIterationOrder.StableByEntityIndex))
+        {
+            if (!entities.HasComponent<CompletedBuilding>(building) && !entities.HasComponent<ConstructionSite>(building)) continue;
+            var other = entities.GetComponent<WorldTransform>(building);
+            if (ownDock is { } room && Overlap(room, BuildingBounds(other))) return true;
+            if (entities.TryGetComponent(building, out BuildingLoadingDock theirs) &&
+                entities.TryGetComponent(building, out CompletedBuilding completed) && completed.Owner == owner &&
+                Overlap(DockRoom(theirs, other.Position, other.Rotation), body)) return true;
+        }
+        if (ownDock is { } lane)
+            foreach (var obstacle in _battlefield.StandingObstacles)
+                if (Overlap(lane, obstacle)) return true;
+        return CutsOffQueue(context, owner, body);
     }
 
     /// <summary>Whether the building would block the navigation cell in which trucks queue for one of the player's own docks.</summary>
-    private bool CutsOffQueue(SimulationContext context, PlayerId owner, BuildingId buildingId, in BuildingPlacementResult place)
+    private bool CutsOffQueue(SimulationContext context, PlayerId owner, in AxisAlignedBounds body)
     {
         if (_navigation is null) return false;
         var grid = _navigation.World.Grid;
-        var footprint = _buildings[buildingId].Footprint;
-        bool turned = place.Orientation is BuildingOrientation.East or BuildingOrientation.West;
-        float halfX = (turned ? footprint.Depth : footprint.Width) * .5f + grid.Settings.StaticObstacleClearanceMeters;
-        float halfZ = (turned ? footprint.Width : footprint.Depth) * .5f + grid.Settings.StaticObstacleClearanceMeters;
+        var clearance = new Vector3(grid.Settings.StaticObstacleClearanceMeters, 0, grid.Settings.StaticObstacleClearanceMeters);
+        var blocked = new AxisAlignedBounds(body.Minimum - clearance, body.Maximum + clearance);
         foreach (EntityId building in context.Entities.Query<VehicleQueueLane, CompletedBuilding>(QueryIterationOrder.StableByEntityIndex))
-        {
-            if (context.Entities.GetComponent<CompletedBuilding>(building).Owner != owner ||
-                !grid.TryWorldToCell(context.Entities.GetComponent<VehicleQueueLane>(building).Front, out var cell)) continue;
-            var bounds = grid.GetCellBounds(cell);
-            if (place.GroundPosition.X + halfX > bounds.Minimum.X && place.GroundPosition.X - halfX < bounds.Maximum.X &&
-                place.GroundPosition.Z + halfZ > bounds.Minimum.Z && place.GroundPosition.Z - halfZ < bounds.Maximum.Z) return true;
-        }
+            if (context.Entities.GetComponent<CompletedBuilding>(building).Owner == owner &&
+                grid.TryWorldToCell(context.Entities.GetComponent<VehicleQueueLane>(building).Front, out var cell) &&
+                Overlap(blocked, grid.GetCellBounds(cell))) return true;
         return false;
     }
 
+    /// <summary>The lane beside a loading dock, with room at both ends for a waiting truck and for turning away.</summary>
+    private static AxisAlignedBounds DockRoom(in BuildingLoadingDock dock, Vector3 position, Quaternion rotation)
+    {
+        const float turningRoom = 20, halfWidth = 5;
+        Vector3 forward = Vector3.Transform(dock.Forward, rotation);
+        Vector3 service = position + Vector3.Transform(dock.ServicePosition, rotation);
+        var half = Vector3.Abs(forward) * (dock.ApproachLength + turningRoom) +
+            new Vector3(MathF.Abs(forward.Z), 0, MathF.Abs(forward.X)) * halfWidth;
+        return new(service - half, service + half);
+    }
+
+    private static AxisAlignedBounds BuildingBounds(in WorldTransform building)
+    {
+        Vector3 right = Vector3.Abs(Vector3.Transform(Vector3.UnitX, building.Rotation)) * building.Scale.X * .5f;
+        Vector3 forward = Vector3.Abs(Vector3.Transform(Vector3.UnitZ, building.Rotation)) * building.Scale.Z * .5f;
+        return new(building.Position - right - forward, building.Position + right + forward);
+    }
+
+    private static bool Overlap(in AxisAlignedBounds first, in AxisAlignedBounds second) =>
+        first.Minimum.X < second.Maximum.X && first.Maximum.X > second.Minimum.X &&
+        first.Minimum.Z < second.Maximum.Z && first.Maximum.Z > second.Minimum.Z;
+
     private BuildingPlacementResult EvaluateLoadingPlacement(SimulationContext context,
-        SkirmishOpponentController controller, BuildingId buildingId, Vector3 position)
+        SkirmishOpponentController controller, BuildingId buildingId, Vector3 position, out bool obstructs)
     {
         var definition = _buildings[buildingId];
-        if (buildingId == BuildingIds.Extractor || definition.LoadingDock is not BuildingLoadingDock dock)
-            return _placement.Evaluate(context.Entities, controller.Player, buildingId, position, BuildingOrientation.North);
-        BuildingOrientation preferred = dock.OrientationToward(controller.HomePosition - position);
-        var first = _placement.Evaluate(context.Entities, controller.Player, buildingId, position, preferred);
-        if (first.IsValid) return first;
-        for (int index = 1; index < 4; index++)
+        bool turns = buildingId != BuildingIds.Extractor && definition.LoadingDock.HasValue;
+        BuildingOrientation preferred = turns
+            ? definition.LoadingDock!.Value.OrientationToward(controller.HomePosition - position) : BuildingOrientation.North;
+        BuildingPlacementResult? valid = null, first = null;
+        for (int index = 0; index < (turns ? 4 : 1); index++)
         {
             var candidate = _placement.Evaluate(context.Entities, controller.Player, buildingId, position,
                 (BuildingOrientation)(((int)preferred + index) % 4));
-            if (candidate.IsValid) return candidate;
+            first ??= candidate;
+            if (!candidate.IsValid) continue;
+            obstructs = ObstructsTrucks(context, controller.Player, buildingId, candidate);
+            if (!obstructs) return candidate;
+            valid ??= candidate;
         }
-        return first;
+        obstructs = valid is not null;
+        return valid ?? first!.Value;
     }
 
     private static bool HasPendingBuildRequest(
