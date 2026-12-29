@@ -1,6 +1,7 @@
 using System.Numerics;
 using ForgeLine.Combat;
 using ForgeLine.Core;
+using ForgeLine.Economy;
 using ForgeLine.Intelligence;
 using ForgeLine.Navigation;
 using ForgeLine.Simulation;
@@ -136,6 +137,21 @@ public sealed class GarrisonTests
         Assert.True(town.Match.Services.SettlementBuildings.GetCondition(0).Health < town.Match.Services.SettlementBuildings.GetCondition(0).MaximumHealth);
         Assert.True(town.Health(squad) < before);
         Assert.True(town.Entities.IsAlive(tank));
+    }
+
+    [Fact]
+    public void ATruckInFrontOfTheHouseSuppliesTheSquadInside()
+    {
+        using var town = new SolidObstacleTests.Town("house_row", 0, reach: 10);
+        EntityId squad = InHouse(town), truck = town.Unit(UnitIds.SupplyTruck, Blue, new(0, 0, 14));
+        InventoryStore stock = town.Match.Inventories;
+        InventoryId own = town.Entities.GetComponent<AmmunitionState>(squad).InventoryId;
+        double held = stock.GetQuantity(own, ResourceIds.Ammunition);
+        Assert.True(stock.Remove(own, ResourceIds.Ammunition, held).Succeeded);
+        Assert.True(stock.Add(town.Entities.GetComponent<InventoryStorage>(truck).InventoryId, ResourceIds.Ammunition, 100).Succeeded);
+        town.Run(200);
+        Assert.True(stock.GetQuantity(own, ResourceIds.Ammunition) > held * .5);
+        Assert.True(town.Entities.HasComponent<Garrison>(squad));
     }
 
     [Fact]

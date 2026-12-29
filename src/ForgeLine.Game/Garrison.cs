@@ -112,8 +112,23 @@ public sealed class GarrisonSystem : ISimulationSystem
 
     public SimulationPhase Phase => SimulationPhase.OrderProcessing;
 
-    /// <summary>The building as it stands now. False if it has fallen or if nobody can enter it.</summary>
+    /// <summary>The houses of the map by their place in the plan. Some of them are too small for a squad.</summary>
+    public IEnumerable<int> Houses => _known;
+
+    /// <summary>The building as it stands now. False if it has fallen or if this player cannot enter it.</summary>
     public bool TryGet(EntityRegistry entities, GarrisonPlace place, PlayerId visitor, out Stronghold stronghold)
+    {
+        stronghold = default;
+        if (place.IsHouse ? !_known.Contains(place.House) || _houses.GetCondition(place.House).Stage == SettlementBuildingStage.Rubble
+            : !entities.IsAlive(place.Building) || !entities.TryGetComponent(place.Building, out ControllableEntity control) || control.Owner != visitor) return false;
+        return TryDescribe(entities, place, out stronghold);
+    }
+
+    /// <summary>
+    /// The building without a look at the condition of houses. It only reads the map and the entities, so it may run beside the simulation
+    /// on a copy of them.
+    /// </summary>
+    public bool TryDescribe(EntityRegistry entities, GarrisonPlace place, out Stronghold stronghold)
     {
         ArgumentNullException.ThrowIfNull(entities);
         stronghold = default;
@@ -121,7 +136,7 @@ public sealed class GarrisonSystem : ISimulationSystem
         int storeys = 1, capacity = GarrisonRules.BuildingSquads;
         if (place.IsHouse)
         {
-            if (!_known.Contains(place.House) || _houses.GetCondition(place.House).Stage == SettlementBuildingStage.Rubble) return false;
+            if (!_known.Contains(place.House)) return false;
             SettlementObject item = _map.Settlement.Objects[place.House];
             capacity = GarrisonRules.CapacityOf(SettlementCatalog.Models[item.Model], item.ScalePermille, out storeys);
             walls = SolidObstacles.Of(item);
@@ -129,7 +144,6 @@ public sealed class GarrisonSystem : ISimulationSystem
         else
         {
             if (!entities.IsAlive(place.Building) || !entities.TryGetComponent(place.Building, out CompletedBuilding building) || !GarrisonRules.CanHold(building.BuildingId) ||
-                !entities.TryGetComponent(place.Building, out ControllableEntity control) || control.Owner != visitor ||
                 entities.TryGetComponent(place.Building, out HealthState health) && health.IsDepleted) return false;
             WorldTransform pose = entities.GetComponent<WorldTransform>(place.Building);
             walls = SolidObstacles.OfBuilding(pose.Position, pose.Rotation, pose.Scale);

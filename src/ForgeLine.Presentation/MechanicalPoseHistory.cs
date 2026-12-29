@@ -111,9 +111,13 @@ internal sealed class MechanicalPoseHistory
             return fallen is null ? null : SquadMovement.Lying(fallen, pose.Infantry.Phase, squad.Sunk);
         }
         Vector3 way = before is { } last ? position - last.Position : Vector3.Zero;
-        return SquadMovement.Advance(before?.Pose.Infantry.Soldiers, before?.Position ?? position, before?.Rotation ?? rotation,
-            new(position - new Vector3(0, squad.MiddleHeight, 0), rotation, new(way.X, way.Z), _seconds, _step, squad.Strength, entity.Index * 0x9E3779B1u ^ entity.Generation, input,
-                pose.LastShotSeconds < 0 ? -1 : pose.Seconds - pose.LastShotSeconds) { Hit = squad.Hit, HasSupport = squad.HasSupport, AimsAtArmor = squad.AimsAtArmor }, squad.Surroundings!);
+        SquadSoldiers? soldiers = before?.Pose.Infantry.Soldiers;
+        // Whoever leaves a building appears in front of it.
+        if (squad.Posts is null && soldiers is { Reach: > 0 }) (soldiers, before) = (null, null);
+        var step = new SquadStep(position - new Vector3(0, squad.MiddleHeight, 0), rotation, new(way.X, way.Z), _seconds, _step, squad.Strength, entity.Index * 0x9E3779B1u ^ entity.Generation, input,
+                pose.LastShotSeconds < 0 ? -1 : pose.Seconds - pose.LastShotSeconds) { Hit = squad.Hit, HasSupport = squad.HasSupport, AimsAtArmor = squad.AimsAtArmor };
+        return squad.Posts is { } posts ? SquadMovement.Hold(soldiers, before?.Rotation ?? rotation, posts, step)
+            : SquadMovement.Advance(soldiers, before?.Position ?? position, before?.Rotation ?? rotation, step, squad.Surroundings!);
     }
 
     internal double Seconds => _seconds;

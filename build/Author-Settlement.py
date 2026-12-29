@@ -52,6 +52,27 @@ def ranges(mesh):
     return {name: [sum(counts[:i]), counts[i]] for i, name in enumerate(models.PARTS)}
 
 
+def windows(mesh, lo, hi):
+    """Where soldiers can look out, in centimetres from the middle of the model and from its lower edge.
+
+    Windows of one wall that repeat on several floors share an entry: the way out (x, z), the distance of the wall from the
+    middle, the lower edges of the windows, and their places along the wall."""
+    middle, rows = (lo + hi) / 2, {}
+    for x, z, sill, out_x, out_z in mesh.openings:
+        side = (round(out_x), round(out_z))
+        x, z = x - middle[0], z - middle[2]
+        wall, place = (z * side[1], x) if side[1] else (x * side[0], z)
+        rows.setdefault((side, round(wall * 100), round((sill - lo[1]) * 100)), []).append(round(place * 100))
+    shared = {}
+    for (side, wall, sill), places in rows.items():
+        shared.setdefault((side, wall, tuple(sorted(set(places)))), []).append(sill)
+    entry = dict(walls=[dict(out=side, wall=wall, sills=sorted(sills), places=places) for (side, wall, places), sills in shared.items()])
+    if mesh.flat:
+        x0, z0, x1, z1, y = mesh.flat
+        entry['roof'] = [round(float(v) * 100) for v in (x0 - middle[0], z0 - middle[2], x1 - middle[0], z1 - middle[2], y - lo[1])]
+    return entry
+
+
 def write_textures():
     folder = WORLD / 'textures/settlement'
     surfaces.write(folder)
@@ -75,7 +96,7 @@ def main():
     arguments = parser.parse_args()
     kit = json.loads((WORLD / 'authoring/settlement.kit.json').read_text(encoding='utf-8'))
     arguments.output.mkdir(parents=True, exist_ok=True)
-    report = {}
+    report, openings = {}, {}
     for name in kit['models']:
         recipe = resolve(kit, name)
         meshes = [models.build(recipe, detail) for detail in models.levels(recipe)]
@@ -85,6 +106,8 @@ def main():
         near = np.asarray(meshes[0].positions)
         if (near.min(0) < lo - .0005).any() or (near.max(0) > hi + .0005).any():
             raise ValueError(f'The near form of {name} is larger than its reduced forms.')
+        if meshes[0].openings:
+            openings[name] = windows(meshes[0], lo, hi)
         triangles = []
         for level, mesh in enumerate(meshes):
             sort_parts(mesh)
@@ -104,6 +127,8 @@ def main():
         if len(meshes) > 2:
             report[name]['parts'] = ranges(meshes[0])
     write_json(arguments.output / 'exports.json', report)
+    lines = ',\n'.join(f'"{name}":{json.dumps(entry, separators=(",", ":"))}' for name, entry in openings.items())
+    (arguments.output / 'windows.json').write_text('{\n' + lines + '\n}\n', encoding='utf-8', newline='\n')
     if not arguments.models_only:
         write_textures()
     for name, entry in report.items():

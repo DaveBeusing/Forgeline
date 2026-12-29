@@ -18,6 +18,8 @@ internal readonly record struct Soldier(bool IsPresent, Vector2 Place, float Tur
     internal float Sunk { get; init; }
     /// <summary>Seconds for which he still keeps the place from which he fought.</summary>
     internal float Alert { get; init; }
+    /// <summary>His window or place on a roof, see <see cref="SquadPost.Number"/>. 0 in the open.</summary>
+    internal int Post { get; init; }
 }
 
 /// <summary>
@@ -34,6 +36,8 @@ internal sealed class SquadSoldiers(Soldier[] soldiers) : IEquatable<SquadSoldie
 
     internal ReadOnlySpan<Soldier> All => soldiers;
     internal Soldier this[int index] => soldiers[index];
+    /// <summary>Metres from the middle of the squad to the farthest soldier in a building. 0 in the open.</summary>
+    internal float Reach { get; init; }
 
     public bool Equals(SquadSoldiers? other) => ReferenceEquals(this, other) || other is not null && All.SequenceEqual(other.All);
     public override bool Equals(object? obj) => Equals(obj as SquadSoldiers);
@@ -65,7 +69,7 @@ internal sealed class SquadSoldiers(Soldier[] soldiers) : IEquatable<SquadSoldie
         return found.IsPresent;
     }
 
-    internal static Soldier Interpolate(in Soldier before, in Soldier now, float alpha) => !before.IsPresent || !now.IsPresent ? now : now with
+    internal static Soldier Interpolate(in Soldier before, in Soldier now, float alpha) => !before.IsPresent || !now.IsPresent || before.Post != now.Post ? now : now with
     {
         Place = Vector2.Lerp(before.Place, now.Place, alpha),
         Turn = before.Turn + MathF.IEEERemainder(now.Turn - before.Turn, MathF.Tau) * alpha,

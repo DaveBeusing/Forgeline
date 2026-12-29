@@ -75,6 +75,10 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     private readonly FallenSoldiers _fallen = new();
     private Func<Vector3, bool>? _isVisible;
     private SquadSurroundings? _surroundings;
+    private readonly StrongholdCapture _strongholds = new();
+    // The windows of each place in a building do not change.
+    private const int MaximumKnownPosts = 512;
+    private readonly Dictionary<(GarrisonPlace Place, int Slot), SquadPost[]> _posts = [];
     private Vehicles.VehicleGround? _vehicleGround;
     private int[] _collapsedHouses = [];
     private ulong _houseGeometry;
@@ -294,7 +298,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         _mechanicalHistory.Begin(session, context.Tick.Value, context.TickDuration.TotalSeconds, first.Value);
         if (_vfxTick.HasValue && (session != _vfxSession || first.Value < _vfxTick.Value))
         {
-            _vfxPool.Reset(); _decals.Reset(); _groundMarks.Reset(); _seenWrecks.Clear(); _instances.Restart(); _replacedRoads.Clear(); _knownCrossings.Clear(); _collapses.Clear(); _fallen.Clear(); _previousSupplyStates.Clear(); _vfxTick = _dustTick = null;
+            _vfxPool.Reset(); _decals.Reset(); _groundMarks.Reset(); _seenWrecks.Clear(); _instances.Restart(); _replacedRoads.Clear(); _knownCrossings.Clear(); _collapses.Clear(); _fallen.Clear(); _posts.Clear(); _previousSupplyStates.Clear(); _vfxTick = _dustTick = null;
             _projectileTrailPositions.Clear(); _visibleTrailProjectiles.Clear(); _retiredTrailProjectiles.Clear();
         }
         _decalEntities = context.Entities;
@@ -376,6 +380,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             WorldAudio = _worldAudio?.Complete(playerExperience, this),
             SelectedOrders = frame.SelectedOrders,
             MapObstacles = frame.MapObstacles,
+            Strongholds = _extraction is null ? StrongholdSnapshot.Empty : _strongholds.Capture(context.Entities, _extraction.Scenario.Services.Garrisons,
+                _extraction.Player, frame.CollapsedHouses, entity => IsVisibleToViewer(context.Entities, entity)),
             SelectedSight = selected ? SelectedSightSnapshot.Capture(context, _extraction!, interaction.SelectedEntities) : null,
             DockingZones = _extraction is null ? null : LogisticsZoneSnapshot.Capture(context.Entities, _extraction.Player,
                 _extraction.Scenario.Terrain, interaction.SelectedEntities,
@@ -1321,6 +1327,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         EntityId source = feature.IsWreck && entities.TryGetComponent(entity, out UnitWreckPresentationIdentity wreck) ? wreck.SourceEntity : default;
         return new(_surroundings, strength, source)
         {
+            Posts = FindPosts(entities, entity),
             MiddleHeight = entities.TryGetComponent(entity, out WorldTransform place) ? place.Scale.Y * .5f : 0,
             Hit = _infantryHits.GetValueOrDefault(feature.IsWreck ? source : entity),
             HasSupport = feature.Unit == UnitIds.RifleSquad,
@@ -1328,6 +1335,26 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                 entities.TryGetComponent(weapon.Target, out Targetable target) && target.Class != TargetClass.Infantry,
             Sunk = feature.IsWreck ? _fallen.SunkOf(entity, seconds) ?? 0 : 0
         };
+    }
+
+    private SquadPost[]? FindPosts(EntityRegistry entities, EntityId entity)
+    {
+        if (_extraction is null || !entities.TryGetComponent(entity, out Garrison garrison) || !entities.TryGetComponent(entity, out WorldTransform place) ||
+            !_extraction.Scenario.Services.Garrisons.TryDescribe(entities, garrison.Place, out Stronghold home)) return null;
+        if (!_posts.TryGetValue((garrison.Place, garrison.Slot), out SquadPost[]? posts))
+        {
+            HouseWindows? windows = null; float scale = 1;
+            if (garrison.Place.IsHouse)
+            {
+                SettlementObject house = _extraction.Scenario.Battlefield.Settlement.Objects[garrison.Place.House];
+                (windows, scale) = (HouseWindows.Of(SettlementCatalog.Models[house.Model].Name), house.ScalePermille * .001f);
+            }
+            if (_posts.Count >= MaximumKnownPosts) _posts.Clear();
+            _posts.Add((garrison.Place, garrison.Slot), posts = SquadPosts.Of(windows, scale, home, garrison.Slot, place.Position));
+        }
+        bool aims = entities.TryGetComponent(entity, out WeaponState weapon) && weapon.Target.IsValid && IsVisibleToViewer(entities, weapon.Target) ||
+            TryReadGroundAim(entities, entity, out _, out _);
+        return SquadPosts.Choose(posts, place.Position, aims ? SquadMovement.YawOf(place.Rotation) + ResolveAimYaw(entities, entity) : null);
     }
 
     private Vehicles.VehicleInput ResolveVehicle(EntityRegistry entities, EntityId entity, UnitFeaturePresentationMetadata feature)

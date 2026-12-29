@@ -329,6 +329,31 @@ The combat ring has two settings for it (`K`, fourth page): `USE COVER`, the def
 
 In this test scene the selected squad gets a move order into the open (left). It counts as under fire there and runs back into cover (right).
 
+### Infantry In Buildings
+
+Select infantry and right click on a house. The outline and `ENTER 1/2` show which building it is and how many of its places are taken. The squads walk to the door on the street side and disappear inside. Shift adds the building to a queue. Other units of the selection stop in front of it.
+
+| Building | Squads |
+| --- | --- |
+| Houses, shops, halls and barns | 1 to 6: one, and one more for every 300 m² of all floors together |
+| Own Command Core, Barracks, Supply Depot, Storage Depot and Logistics Hub | 2 |
+| Towers, silos, tanks, sheds and everything smaller than 60 m² | none |
+
+- Walls keep off 60 % of direct fire. Cover beside the house does not add to that.
+- The first squad takes the highest floor, the next ones the floors below it. From an upper floor a squad sees 20 % farther.
+- Squads fire to all sides. They hold their place: they shoot at what they see but never run after it.
+- A squad takes a quarter of the damage that the building takes. Guns that cannot hit infantry, such as the cannon of a tank, may fire at a building with enemies inside for this reason, also on their own and for computer opponents. The enemy has to be identified first.
+- When a house collapses, every squad inside loses 60 % of its full strength. The survivors lie pinned next to the rubble.
+- Any movement order makes a squad leave through the door. An order for another building leads it straight there.
+- Enemies cannot share a building. Whoever comes to an occupied or full building stops at its door.
+- Supply, repair and selection work as outside: the squad stays the same unit at a place inside the walls.
+
+Above a building with known squads stands `SQUADS 1/2`, or `ENEMY SQUADS 1` as long as they are identified. Nothing shows enemies that nobody has seen. Soldiers stand at the windows of their floor, on the side of their target or spread over all sides. The first squad of a building with a flat roof kneels behind its edge. The generator of the settlement models writes the places of all windows to `windows.json`. Models without known windows, such as player buildings, show no soldiers, only the flashes of their shots.
+
+![Squads at the windows and on the roof of an apartment block](evidence/occupied-buildings/apartment-block.jpg)
+
+`GarrisonSystem` runs in the order phase before movement. The state is one component for the way to the door and one for the place inside. Capacity, floors and doors follow from the map.
+
 ### Smoke
 
 Smoke blocks sight for a short time. It does not stop shots, movement or radar. `SmokeSystem` owns the clouds in the simulation, and the [sight checks](CoverAndVisualOcclusion.md#smoke) and the picture both read the same circles.
