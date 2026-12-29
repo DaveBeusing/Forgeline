@@ -56,6 +56,30 @@ public sealed class RiverPictureTests
         Assert.Null(RoadVisualNetwork.Create(ScenarioRegistry.Default.Resolve(CentralDivideScenario.CompositionKey).Battlefield));
     }
 
+    [Fact]
+    public void TheRoadReachesTheDeckOfEveryBridge()
+    {
+        (BattlefieldDefinition map, TerrainWorld terrain) = Create(12, 2, 2);
+        CrossingVisualLayout layout = CrossingVisualLayout.Create(map, terrain);
+
+        foreach (BattlefieldCrossingDefinition bridge in map.Crossings.Where(c => c.LogisticsEdgeKey.Contains("bridge", StringComparison.Ordinal)))
+        {
+            Vector3 along = Vector3.Transform(Vector3.UnitZ, layout.Crossings[bridge.Key].Rotation);
+            foreach (float distance in (ReadOnlySpan<float>)[-28, -25, -22, 22, 25, 28])
+            {
+                Vector3 place = bridge.Position + along * distance;
+                Assert.Contains(layout.Approaches, piece => piece.InfrastructureFeature.Kind == InfrastructurePresentationKind.RoadSegment &&
+                    Covers(piece.Transform, place));
+            }
+        }
+
+        static bool Covers(RenderTransform piece, Vector3 place)
+        {
+            Vector3 local = Vector3.Transform(place - piece.Position, Quaternion.Inverse(piece.Rotation));
+            return MathF.Abs(local.X) <= piece.Scale.X / 2 && MathF.Abs(local.Z) <= piece.Scale.Z / 2;
+        }
+    }
+
     private static float Ground(MapWater water, float x, float z) => water.Ground.TrySampleHeight(x, z, out float height) ? height : 0;
 
     private static bool Contains(AxisAlignedBounds box, float x, float z) => x >= box.Minimum.X && x <= box.Maximum.X && z >= box.Minimum.Z && z <= box.Maximum.Z;
