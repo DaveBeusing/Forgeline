@@ -41,16 +41,17 @@ internal static class ForestPalette
     internal static (string AssetId, float Height) InDryLand(string assetId, double pick)
     {
         ForestModel? model = ForestCatalog.Find(assetId);
-        // Nobody plants a poplar here. Of the wild trees only few find enough water, so a wood becomes open scrub.
-        if (Array.IndexOf(Poplars, assetId) >= 0) return (Choose(Palms, pick), .66f);
         double rest = pick * 20 % 1;
-        return model?.Plant switch
+        // Nobody plants a poplar here. Of the wild trees only few find enough water, so a wood becomes open scrub.
+        string? plant = model?.Plant switch
         {
-            ForestPlant.Tree when pick < .10 => (Choose(ThornTrees, rest), .36f),
-            ForestPlant.Tree => (Choose(ThornBushes, rest), .11f),
-            ForestPlant.Shrub => (Choose(ThornBushes, rest), .42f),
-            _ => (assetId, 1)
+            _ when Array.IndexOf(Poplars, assetId) >= 0 => Choose(Palms, pick),
+            ForestPlant.Tree when pick < .10 => Choose(ThornTrees, rest),
+            ForestPlant.Tree or ForestPlant.Shrub => Choose(ThornBushes, rest),
+            _ => null
         };
+        // A tall wood tree becomes a plant of its own usual size, not a tall thorn bush.
+        return plant is null ? (assetId, 1) : (plant, ForestCatalog.Find(plant)!.Height / (float)model!.Height);
 
         static string Choose(string[] plants, double pick) => plants[(int)(pick * plants.Length)];
     }

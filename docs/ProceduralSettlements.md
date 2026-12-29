@@ -77,7 +77,7 @@ To write the files again after an intended change, run the [map compiler](Develo
 
 ## Models
 
-`python build/Author-Settlement.py` creates all 108 models and one shared texture atlas from [`settlement.kit.json`](../assets/source/world/authoring/settlement.kit.json). It needs NumPy and Pillow. Each recipe has a seed, a size and materials. A variant names another recipe with `like` and changes some values.
+`python build/Author-Settlement.py` creates all 131 models and one shared texture atlas from [`settlement.kit.json`](../assets/source/world/authoring/settlement.kit.json). It needs NumPy and Pillow. Each recipe has a seed, a size and materials. A variant names another recipe with `like` and changes some values.
 
 | Part of the generator | Contents |
 | --- | --- |

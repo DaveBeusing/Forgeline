@@ -10,6 +10,8 @@ public sealed class DesertTests
 {
     private static readonly BiomeLook Desert = BiomeLook.For(BiomeProfiles.Desert);
 
+    private static readonly string[] Kinds = ["palm", "acacia", "thorn"];
+
     [Fact]
     public void OnlyTheDesertLoadsItsGroundAndHouses()
     {
@@ -31,7 +33,7 @@ public sealed class DesertTests
                 (string asset, float height) = ForestPalette.InDryLand(model.AssetId, i / 200.0);
                 ForestModel plant = ForestCatalog.Find(asset)!;
                 string kind = plant.Name[..^2];
-                Assert.Contains(kind, new[] { "palm", "acacia", "thorn" });
+                Assert.Contains(kind, Kinds);
                 if (model.Name.StartsWith("poplar", StringComparison.Ordinal)) Assert.Equal("palm", kind);
                 if (plant.Plant == ForestPlant.Tree) trees++;
                 // No plant is stretched far beyond the size it was drawn for.

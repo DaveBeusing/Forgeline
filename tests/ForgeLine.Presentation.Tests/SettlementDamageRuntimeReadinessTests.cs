@@ -21,7 +21,7 @@ public sealed class SettlementDamageRuntimeReadinessTests
     private static readonly int[] LodLevels = [1, 2];
 
     [Fact]
-    public void All798DamageMeshesReachNativeReadinessWithOriginalBoundsMaterialsAndUploadedCorners()
+    public void EveryDamageMeshReachesNativeReadinessWithOriginalBoundsMaterialsAndUploadedCorners()
     {
         string root = RepositoryRoot();
         string? evidence = Environment.GetEnvironmentVariable("FORGELINE_SETTLEMENT_READINESS_OUTPUT");
@@ -34,8 +34,8 @@ public sealed class SettlementDamageRuntimeReadinessTests
         }
         RuntimeAssetCatalog catalog = RuntimeAssetCatalog.Load(Path.Combine(root, "assets/runtime"));
         Derivation[] expected = ExpectedAssets();
-        Assert.Equal(798, expected.Length);
-        Assert.Equal(798, expected.Select(value => value.Derived).Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(1005, expected.Length);
+        Assert.Equal(1005, expected.Select(value => value.Derived).Distinct(StringComparer.Ordinal).Count());
         Assert.Equal(expected.Select(value => value.Derived).Order(StringComparer.Ordinal).ToArray(),
             catalog.Manifest.Assets.Where(record => record.Type == RuntimeAssetType.Mesh && record.Id.StartsWith(DamagePrefix, StringComparison.Ordinal))
                 .Select(record => record.Id).Order(StringComparer.Ordinal).ToArray());
@@ -113,7 +113,7 @@ public sealed class SettlementDamageRuntimeReadinessTests
                 checkedCorners += mesh.IndexCount;
                 checkedMeshes++;
             }
-            Assert.Equal(798, checkedMeshes);
+            Assert.Equal(1005, checkedMeshes);
             Assert.Equal(0, resources.MaterialDiagnostics.BindingFailureCount);
             Assert.Equal(0, stage.Graphics.Diagnostics.Resources.TextureBindingFailureCount);
             Assert.Equal(0, stage.Graphics.Diagnostics.Health.SubmissionFaultCount);
@@ -189,9 +189,9 @@ public sealed class SettlementDamageRuntimeReadinessTests
 
     private static Derivation[] ExpectedAssets()
     {
-        var result = new List<Derivation>(798);
+        var result = new List<Derivation>(1005);
         SettlementModel[] buildings = SettlementCatalog.Models.Where(model => model.Role == SettlementRole.Building).ToArray();
-        Assert.Equal(58, buildings.Length);
+        Assert.Equal(77, buildings.Length);
         int large = 0;
         foreach (SettlementModel model in buildings)
         {
