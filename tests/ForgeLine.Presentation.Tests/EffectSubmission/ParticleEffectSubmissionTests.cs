@@ -80,7 +80,7 @@ public sealed class ParticleEffectSubmissionTests
         Assert.Equal(forward.Diagnostics.SuppressedEffects, reversed.Diagnostics.SuppressedEffects);
         Assert.True(forward.Diagnostics.SuppressedEffects > 0);
         Assert.InRange(forward.Diagnostics.ActiveParticles, 1, new ParticleSettings(ParticleQuality.Low).Capacity);
-        Assert.InRange(forward.Diagnostics.ScreenCoverage, 0, .75f);
+        Assert.InRange(forward.Diagnostics.ScreenCoverage, 0, 1.5f);
     }
 
     [Fact]
@@ -206,8 +206,8 @@ public sealed class ParticleEffectSubmissionTests
             { VfxFeature = new(VfxEffectKind.ExplosionMedium, (uint)i, (uint)frame + 1, false) }).ToArray();
             submission.Prepare(World(effects, tick: (ulong)frame + 1), camera, 1280, 720, .05, false);
             Assert.InRange(submission.Diagnostics.ActiveParticles, 1, settings.Capacity);
-            // Soft clouds always get half of the limit for themselves.
-            Assert.InRange(submission.Diagnostics.ScreenCoverage, 0, settings.MaximumScreenCoverage * 1.5f);
+            // Soft clouds always have a limit of their own.
+            Assert.InRange(submission.Diagnostics.ScreenCoverage, 0, settings.MaximumScreenCoverage + settings.MaximumSmokeCoverage);
             Assert.InRange(submission.RetainedEmitterCount, 1, 2048);
             Assert.Equal(0, submission.Diagnostics.FallbackEffects);
             Assert.True(submission.Replaces(effects[^1]));

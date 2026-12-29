@@ -96,6 +96,36 @@ public sealed class ParticleEffectLayerTests
     }
 
     [Fact]
+    public void FewerCloudsStandForAsManyAndTheirNumberGrowsBackSlowly()
+    {
+        var submission = ParticleEffectSubmissionTests.Create(ParticleQuality.Medium);
+        RenderInstance[] clouds = [.. Enumerable.Range(1, 60).Select(i =>
+            ParticleEffectSubmissionTests.Effect((uint)i, VfxEffectKind.SmokeScreen, true, new(i % 10 * 3 - 15, 0, i / 10 * 3 - 9)) with
+                { Transform = new(new(i % 10 * 3 - 15, 0, i / 10 * 3 - 9), Quaternion.Identity, new(10)) })];
+        var camera = ParticleEffectSubmissionTests.Camera(40);
+        for (int i = 0; i < 20; i++) submission.Prepare(ParticleEffectSubmissionTests.World(clouds), camera, 1280, 720, .1, false);
+        float crowded = submission.Diagnostics.SmokeShare;
+        Assert.InRange(crowded, .01f, .8f);
+        foreach (ref readonly ParticleBatch batch in submission.Batches)
+        {
+            if (batch.Layers == 0) continue;
+            Assert.Equal(batch.Count, batch.Layers * batch.Kept, .01f);
+            (int stride, int count) = (batch.Stride, batch.Count);
+            Assert.Equal(count, Enumerable.Range(0, count).Select(i => i * stride % count).Distinct().Count());
+        }
+        // The other clouds are gone, and what is left must not change at once.
+        var few = ParticleEffectSubmissionTests.World(clouds[..1]);
+        float last = crowded;
+        for (int i = 0; i < 120; i++)
+        {
+            submission.Prepare(few, camera, 1280, 720, 1 / 60.0, false);
+            Assert.InRange(submission.Diagnostics.SmokeShare, last, last + .1f);
+            last = submission.Diagnostics.SmokeShare;
+        }
+        Assert.InRange(last, .99f, 1);
+    }
+
+    [Fact]
     public void EarthTakesTheGroundColorAndLargeCloudsDarkenTheSlope()
     {
         TerrainWorld terrain = CentralDivideTerrainFactory.Create(CentralDivideBattlefield.Create());

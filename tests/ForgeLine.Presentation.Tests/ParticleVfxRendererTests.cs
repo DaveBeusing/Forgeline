@@ -208,7 +208,7 @@ public sealed class ParticleVfxRendererTests : IDisposable
             var current=effects.Select(x=>x with { VfxFeature=x.VfxFeature with { EmitterGeneration=(uint)frame+1 } }).ToArray();
             renderer.Prepare(World(current),camera,1280,720,.05);
             Assert.InRange(renderer.Diagnostics.ActiveParticles,1,settings.Capacity);
-            Assert.InRange(renderer.Diagnostics.ScreenCoverage,0,settings.MaximumScreenCoverage * 1.5f);
+            Assert.InRange(renderer.Diagnostics.ScreenCoverage,0,settings.MaximumScreenCoverage + settings.MaximumSmokeCoverage);
             // Either every explosion has its smoke, or the rest is counted.
             Assert.True(renderer.Diagnostics.SuppressedEffects>0 || renderer.Diagnostics.ActiveEmitters==effects.Length);
             Assert.Equal(0, renderer.Diagnostics.FallbackEffects);

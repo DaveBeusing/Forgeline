@@ -131,7 +131,7 @@ public sealed class ParticleVfxRenderer : IDisposable
             new(inverse.M21, inverse.M22, inverse.M23), -matrices.Projection.M33, matrices.Projection.M43,
             _lighting.Exposure, _lighting.ToneMapping == SceneToneMappingMode.AcesFitted, _linearOutput,
             camera.Position, Vector3.Normalize(_lighting.DirectionToLight), passOpen, cloud);
-        Diagnostics = Diagnostics with { DrawCalls = (_groundMarks.Marks.IsEmpty ? 0 : 1) + (cloud.Count > 0 ? 1 : 0) };
+        Diagnostics = Diagnostics with { DrawCalls = _renderer.DrawCalls };
     }
 
     public void Dispose()

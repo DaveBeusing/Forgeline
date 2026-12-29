@@ -101,6 +101,9 @@ public sealed class GpuParticleRenderer : IDisposable
     /// <summary>Whether the last picture had its large smoke at half resolution.</summary>
     public bool DrawsSmokeSmall { get; private set; }
 
+    /// <summary>Draws of the last picture, with the one that lays the smoke over the scene.</summary>
+    public int DrawCalls { get; private set; }
+
     public long BufferBytes => (long)_capacity * 64 * _frames.Length + 12;
 
     public void Render(IGraphicsCommandContext context, ReadOnlySpan<GraphicsParticle> particles, Matrix4x4 viewProjection,
@@ -128,6 +131,7 @@ public sealed class GpuParticleRenderer : IDisposable
             constants[20]=up.X; constants[21]=up.Y; constants[22]=up.Z; constants[23]=cameraPosition.Y;
             constants[24]=projectionA; constants[25]=projectionB; constants[26]=cameraPosition.Z; constants[27]=directionToLight.X;
             constants[28]=exposure; constants[29]=aces ? 1 : 0; constants[30]=linearOutput ? 1 : 0; constants[31]=directionToLight.Z;
+            DrawCalls = 0;
             Use(_pipeline, constants);
             // The given particles lie on the ground or behind everything else, so they come first.
             if (!particles.IsEmpty) Draw(_frames[context.FrameIndex], 0, particles.Length);
@@ -137,7 +141,7 @@ public sealed class GpuParticleRenderer : IDisposable
                 bool half = context.BeginSmoke();
                 if (half) Use(_smokePipeline, constants);
                 DrawPart(cloud.SmokeStart, cloud.SmokeCount);
-                if (half) { context.EndSmoke(new(projectionA, projectionB)); Use(_pipeline, constants); }
+                if (half) { DrawCalls++; context.EndSmoke(new(projectionA, projectionB)); Use(_pipeline, constants); }
                 int front = cloud.SmokeStart + cloud.SmokeCount;
                 DrawPart(front, cloud.Count - front);
                 DrawsSmokeSmall = half;
@@ -161,6 +165,7 @@ public sealed class GpuParticleRenderer : IDisposable
 
         void Draw(IGraphicsBuffer buffer, int offset, int count)
         {
+            DrawCalls++;
             context.SetVertexBuffer(buffer, GraphicsParticle.SizeInBytes, offset);
             context.DrawIndexedInstanced(6, count);
         }

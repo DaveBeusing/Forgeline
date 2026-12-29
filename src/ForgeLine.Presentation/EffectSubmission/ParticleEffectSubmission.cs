@@ -129,6 +129,7 @@ internal sealed class ParticleEffectSubmission
         byType.Clear();
         var matrices = camera.GetMatrices(width, height);
         var frustum = ViewFrustum.FromViewProjection(matrices.ViewProjection);
+        Vector2 picture = new(1 / matrices.Projection.M11, 1 / matrices.Projection.M22);
         if (snapshot is not null)
         for (int i = 0; i < snapshot.InstanceCount; i++)
         {
@@ -233,12 +234,12 @@ internal sealed class ParticleEffectSubmission
                 float area = layer.CoveredArea(first, end, count, progress.Elapsed, continuous);
                 float size = MathF.Pow(radius * 2 * pixelsPerMeter, 2) / (width * (float)height);
                 // A particle right in front of the camera cannot cover more than the whole picture.
-                area *= layer.IsSoft ? MathF.Min(size, 1) : size;
+                area *= layer.IsSoft ? MathF.Min(size, 1) * VisiblePart(candidate.Direction, (reach + radius) / candidate.Depth, picture) : size;
                 if (ParticleEffectDefinitions.HasRibbon(candidate.Key.Kind)) area *= 64 / radius;
                 bool isLarge = layer.IsSoft && radius * pixelsPerMeter >= (layer.Clip is null ? LargePuff : LargePicture);
                 progress.Requested = true;
                 if (active > _settings.Capacity - _count || _batchCount == _batches.Length ||
-                    (layer.IsSoft ? least + LeastArea(area, count, isLarge) > _settings.MaximumScreenCoverage / 2 : coverage + area > _settings.MaximumScreenCoverage))
+                    (layer.IsSoft ? candidate.Key.Kind != VfxEffectKind.SmokeScreen && least + LeastArea(area, count, isLarge) > _settings.MaximumSmokeCoverage : coverage + area > _settings.MaximumScreenCoverage))
                 { _dropped += (uint)active; continue; }
                 // Dormant cached sources must not block a higher-ranked visible event when the fixed emitter pool is full.
                 if (progress.State < 0 && !TryStart(candidate, i, instance, ref progress))
@@ -267,7 +268,7 @@ internal sealed class ParticleEffectSubmission
             if (_progress[i].Drawn && snapshot!.GetCore(_candidates[i].InstanceIndex).VfxFeature.Continuous)
                 CountCycles(_candidates[i].Key.Kind, _progress[i]);
         }
-        float drawn = ThinSmoke(MathF.Max(_settings.MaximumScreenCoverage - coverage, _settings.MaximumScreenCoverage / 2), large, deltaSeconds);
+        float drawn = ThinSmoke(MathF.Max(_settings.MaximumScreenCoverage - coverage, _settings.MaximumSmokeCoverage), large, deltaSeconds);
         _places.AsSpan(0, _batchCount).Sort();
         int start = 0;
         for (int i = 0; i < _batchCount; i++)
@@ -302,10 +303,17 @@ internal sealed class ParticleEffectSubmission
     }
 
     // Radius in pixels. Smaller particles would show their corners at half resolution. The pictures of the sheet carry more detail than a puff.
-    private const float LargePuff = 24, LargePicture = 64;
+    private const float LargePuff = 16, LargePicture = 32;
     // Half resolution costs a pass of its own. It starts and ends at different amounts, so that it does not switch back and forth.
     private const float StartHalving = .25f, EndHalving = .15f;
-    private const float SmallestShare = .08f, LowShare = .5f, ShareSpeed = 6;
+    private const float SmallestShare = .08f, LowShare = .5f, FewClouds = 5, ShareSpeed = 6;
+
+    /// <summary>Which part of a cloud lies inside the picture. Nobody pays for smoke behind the camera.</summary>
+    private static float VisiblePart(Vector2 direction, float reach, Vector2 picture)
+    {
+        Vector2 size = Vector2.Max(Vector2.Min(direction + new Vector2(reach), picture) - Vector2.Max(direction - new Vector2(reach), -picture), Vector2.Zero);
+        return MathF.Max(size.X * size.Y / (4 * reach * reach), .02f);
+    }
 
     /// <summary>What a soft layer fills at the smallest share. Below it, whole layers stay out.</summary>
     private float LeastArea(float area, int count, bool isLarge) => area * MathF.Max(SmallestShare, 1f / count) * (isLarge && AllowsHalfResolution ? .25f : 1);
@@ -345,9 +353,9 @@ internal sealed class ParticleEffectSubmission
         }
     }
 
-    // Low draws half of the clouds of an effect. Smoke that blocks sight stays complete as long as possible.
+    // Low draws half of the clouds of an effect, but a handful of them shows its shape. Smoke that blocks sight stays complete as long as possible.
     private float ShareOf(int batch, float share) => _settings.Quality == ParticleQuality.Low && (_batches[batch].Options & ParticleBatch.FillsRadius) == 0
-        ? MathF.Min(share, LowShare) : share;
+        ? MathF.Min(share, MathF.Max(LowShare, FewClouds / _batches[batch].Count)) : share;
 
     /// <summary>Zero behind the large smoke, one for the smoke itself, two in front of it.</summary>
     private int PartOf(int batch)

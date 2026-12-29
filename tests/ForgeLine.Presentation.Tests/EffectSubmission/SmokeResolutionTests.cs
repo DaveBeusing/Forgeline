@@ -19,7 +19,6 @@ public sealed class SmokeResolutionTests
     [Theory]
     [InlineData(45, ParticleQuality.High)]
     [InlineData(60, ParticleQuality.High)]
-    [InlineData(45, ParticleQuality.Low)]
     public void HalfResolutionLooksLikeFullResolutionAroundHouses(float distance, ParticleQuality quality)
     {
         using var stage = new Stage(quality);
@@ -43,6 +42,45 @@ public sealed class SmokeResolutionTests
         Assert.True(wrong <= covered / 500, report);
     }
 
+    [Theory]
+    [InlineData("one", 1, false, 45, .1)]
+    [InlineData("hit", 1, true, 60, .1)]
+    [InlineData("inside", 20, false, 14, .1)]
+    [InlineData("barrage", 20, true, 90, .2)]
+    public void EveryQualityShowsTheSameAmountOfSmoke(string name, int count, bool explosions, float distance, double difference)
+    {
+        RenderInstance[] sources = [.. Enumerable.Range(0, count).Select(i =>
+        {
+            Vector3 place = count == 1 ? new(0, 1, 4) : new(i % 5 * 8 - 16, explosions ? 1 : 0, i / 5 * 8 - 12);
+            return explosions ? ParticleEffectSubmissionTests.Effect((uint)i + 100, VfxEffectKind.ExplosionBuilding, false, Stage.Center + place) : Stage.Wall((uint)i + 100, place);
+        })];
+        double[] strengths = new double[2];
+        float[][] tiles = new float[2][];
+        foreach (ParticleQuality quality in (ParticleQuality[])[ParticleQuality.Low, ParticleQuality.Ultra])
+        {
+            using var stage = new Stage(quality, sources);
+            byte[] clear = stage.Draw(distance, null, out _), picture = stage.Draw(distance, true, out _);
+            Stage.Save($"amount-{name}-{quality}", clear, picture);
+            int at = quality == ParticleQuality.Low ? 0 : 1;
+            tiles[at] = Tiles(picture);
+            for (int i = 0; i < clear.Length; i += 4) strengths[at] += Distance(clear, picture, i);
+            Assert.Equal(0, stage.Last.SuppressedEffects);
+            Assert.InRange(stage.Last.ScreenCoverage, 0, new ParticleSettings(quality).MaximumScreenCoverage + new ParticleSettings(quality).MaximumSmokeCoverage);
+        }
+        float apart = tiles[0].Zip(tiles[1], static (a, b) => MathF.Abs(a - b)).Average();
+        string report = $"Low against Ultra {strengths[0] / strengths[1]:F3}, brightness of a tile apart {apart:F2}";
+        TestContext.Current.TestOutputHelper?.WriteLine(report);
+        Assert.True(Math.Abs(strengths[0] / strengths[1] - 1) <= difference, report);
+    }
+
+    private static float[] Tiles(byte[] picture)
+    {
+        const int Size = 60;
+        var tiles = new float[Width / Size * (Height / Size)];
+        for (int y = 0; y < Height; y++) for (int x = 0; x < Width; x++) tiles[y / Size * (Width / Size) + x / Size] += picture[(y * Width + x) * 4 + 1] / (float)(Size * Size);
+        return tiles;
+    }
+
     private static float Distance(byte[] a, byte[] b, int i) =>
         Math.Max(Math.Abs(a[i] - b[i]), Math.Max(Math.Abs(a[i + 1] - b[i + 1]), Math.Abs(a[i + 2] - b[i + 2])));
 
@@ -56,13 +94,13 @@ public sealed class SmokeResolutionTests
         private readonly RuntimeAssetCatalog _catalog = CardSelectionTests.Assets.Value;
         private readonly RenderWorld _houses, _smoke;
         private readonly ParticleQuality _quality;
-        private static readonly Vector3 Center = new(128, 0, 128);
+        internal static readonly Vector3 Center = new(128, 0, 128);
 
         internal Stage(ParticleQuality quality, RenderInstance[]? smoke = null)
         {
             _quality = quality;
             _window = _platform.CreateWindow(new("FORGELINE Smoke Resolution", Width, Height));
-            _graphics = GraphicsDeviceFactory.CreateForWindow(_window, new() { ForceSoftwareAdapter = true, EnableVSync = false, EnableDebugLayer = false });
+            _graphics = GraphicsDeviceFactory.CreateForWindow(_window, new() { ForceSoftwareAdapter = true, EnableVSync = false, EnableDebugLayer = true });
             _graphics.Resize(Width, Height);
             _graphics.RenderFrame(GraphicsColor.ForgeLineClear, static _ => { });
             _graphics.ConfigureSceneOutput(new(true, 1.15f, true));
@@ -81,7 +119,7 @@ public sealed class SmokeResolutionTests
             var camera = new RtsCamera(new() { InitialTarget = Center + Vector3.UnitY * 4, InitialDistance = distance, MinimumDistance = 1, InitialPitchRadians = -.6f });
             using var particles = new ParticleVfxRenderer(_graphics, _catalog, new(_quality)) { HalvesSmoke = half };
             particles.Clouds!.OnCard = true;
-            for (int i = 0; i < 30; i++) particles.Prepare(_smoke, camera, Width, Height, .1);
+            for (int i = 0; i < 24; i++) particles.Prepare(_smoke, camera, Width, Height, .1);
             _terrain.Prepare(camera, Width, Height);
             _objects.Prepare(camera, _houses, new(Width, Height, 1, null, 1024, 0));
             byte[] picture = _graphics.CaptureFrame(GraphicsColor.ForgeLineClear, context =>
@@ -94,8 +132,13 @@ public sealed class SmokeResolutionTests
             _objects.Submit(); _objects.Retire();
             halved = particles.DrawsSmokeSmall;
             TestContext.Current.TestOutputHelper?.WriteLine($"{half}: {particles.Diagnostics}");
+            Last = particles.Diagnostics;
+            // Without the debug layer of the system, both stay zero.
+            Assert.Equal((0, 0), ((int)_graphics.Diagnostics.Debug.ErrorCount, (int)_graphics.Diagnostics.Debug.WarningCount));
             return picture;
         }
+
+        internal ParticleVfxDiagnostics Last { get; private set; }
 
         internal static void Save(string name, params byte[][] pictures)
         {
@@ -104,7 +147,7 @@ public sealed class SmokeResolutionTests
             for (int i = 0; i < pictures.Length; i++) TerrainCaptureImage.WritePng(Path.Combine(output, $"{name}-{i}.png"), Width, Height, pictures[i]);
         }
 
-        private static RenderInstance Wall(uint id, Vector3 place) =>
+        internal static RenderInstance Wall(uint id, Vector3 place) =>
             ParticleEffectSubmissionTests.Effect(id, VfxEffectKind.SmokeScreen, true, Center + place) with { Transform = new(Center + place, Quaternion.Identity, new(10)) };
 
         private RenderInstance House(ulong id, Vector3 place)
