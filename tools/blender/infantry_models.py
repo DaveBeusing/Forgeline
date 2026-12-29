@@ -165,7 +165,7 @@ def equipment(family, state, material):
             place(shapes.fallen_mortar(detail), -.05, -1.0, 1.3)
             for x, z, yaw in ((.55, -.85, .5), (.70, -.72, .9), (.42, -.66, 1.7)): place(shapes.mortar_bomb(detail, shapes.PELVIS), x, z, yaw, .04)
         elif family == 'field_medic':
-            place(shapes.medical_case(detail), .30, -.55, .9, .285); place(pouch(), .62, -.30, 2.2)
+            place(shapes.medical_case(detail), .30, -.55, .9, .08, flat); place(pouch(), .62, -.30, 2.2)
         else: place(shapes.launcher(detail), -.05, -1.0, 1.3, .06)
     positions, normals, uv, _, indices = mesh.finish()
     positions[:, 1] -= positions[:, 1].min()
