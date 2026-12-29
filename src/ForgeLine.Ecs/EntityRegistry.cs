@@ -36,8 +36,6 @@ public sealed class EntityRegistry
     /// <summary>The registry this one was last copied from, otherwise this registry. Copies of one registry share it.</summary>
     public EntityRegistry Origin => _origin ?? this;
 
-    internal int SlotCount => _entities.SlotCount;
-
     internal ulong StructuralVersion => _structuralVersion;
 
     public EntityId CreateEntity()
@@ -332,11 +330,6 @@ public sealed class EntityRegistry
         TryGetStore<TFirst>(out ComponentStore<TFirst>? first);
         TryGetStore<TSecond>(out ComponentStore<TSecond>? second);
         return new EntityQuery<TFirst, TSecond>(this, first, second, order);
-    }
-
-    internal bool TryGetEntityAtIndex(int index, out EntityId entity)
-    {
-        return _entities.TryGetAliveEntity(index, out entity);
     }
 
     private int GetTotalComponentCount()

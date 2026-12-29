@@ -7,7 +7,7 @@ public sealed class SimulationCoordinator
 {
     private readonly SimulationContext _context;
     private readonly SimulationCommandSchedule _commands = new();
-    private readonly SimulationSystemPipeline _systems = new();
+    private readonly SimulationSystemPipeline _systems;
     private readonly List<ISimulationTickObserver> _tickObservers = new();
     private ulong _commandsProcessed;
     private ulong _systemInvocations;
@@ -26,6 +26,7 @@ public sealed class SimulationCoordinator
         Random = new SimulationRandom(seed);
         _context = new SimulationContext(entities, Random, jobScheduler);
         Diagnostics = new SimulationDiagnostics(diagnosticsOptions);
+        _systems = new SimulationSystemPipeline { Observer = diagnosticsOptions?.SystemObserver };
     }
 
     public SimulationSessionId SessionId { get; }

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.ExceptionServices;
 
 namespace ForgeLine.Simulation;
@@ -7,6 +8,8 @@ public sealed class SimulationSystemPipeline
     private readonly List<Registration> _systems = new();
     private ulong _nextRegistrationOrder;
     private bool _sealed;
+
+    internal Action<ISimulationSystem, TimeSpan, long>? Observer { get; init; }
 
     public int SystemCount => _systems.Count;
 
@@ -46,7 +49,19 @@ public sealed class SimulationSystemPipeline
 
             if (registration.System.Phase == phase)
             {
-                ExecuteSystem(registration.System, context);
+                if (Observer is null)
+                {
+                    ExecuteSystem(registration.System, context);
+                }
+                else
+                {
+                    long bytes = GC.GetTotalAllocatedBytes(precise: false);
+                    long started = Stopwatch.GetTimestamp();
+                    ExecuteSystem(registration.System, context);
+                    TimeSpan elapsed = Stopwatch.GetElapsedTime(started);
+                    Observer(registration.System, elapsed, GC.GetTotalAllocatedBytes(precise: false) - bytes);
+                }
+
                 executionCount++;
             }
         }

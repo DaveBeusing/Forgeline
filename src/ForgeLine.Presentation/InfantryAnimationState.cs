@@ -7,9 +7,12 @@ using ForgeLine.World;
 namespace ForgeLine.Presentation;
 
 public enum InfantryAction { Idle, Walk, Run, Aim, Fire, Reload, Hit, Suppression, Death, Cover, Pinned, CrouchFire, CrouchWalk,
-    Sprint, CrouchRun, Crawl, StepLeft, StepRight, StepBack, TurnLeft, TurnRight, IdleCheck, IdleRadio, IdleKneel }
+    Sprint, CrouchRun, Crawl, StepLeft, StepRight, StepBack, TurnLeft, TurnRight, IdleCheck, IdleRadio, IdleKneel,
+    ProneFire, LauncherAim, CrouchReload, ProneReload, Signal, HitAhead, HitLeft, HitRight, FallAhead, FallBack, FallLeft, FallRight, BlownAhead, BlownBack }
 /// <summary>How low a squad keeps. Every value has its own silhouette, so that the state is readable without a symbol.</summary>
 internal enum InfantryPosture { Standing, Cover, Suppressed, Pinned }
+/// <summary>How one soldier fights from where he stands, while his squad keeps upright or in cover.</summary>
+internal enum SoldierStance { None, Kneels, Lies, Launcher }
 /// <param name="Phase">Cycles of a repeating action, otherwise the finished share.</param>
 public readonly record struct InfantryAnimationPose(bool IsSpecified, InfantryAction Action, double Phase, bool Loop)
 {
@@ -72,11 +75,18 @@ internal readonly record struct InfantryActionInput(bool Enabled, bool Wreck, bo
 {
     /// <summary>See <see cref="InfantryAnimationPose.Slope"/>.</summary>
     public Vector2 Slope { get; init; }
+    public SoldierStance Stance { get; init; }
+    /// <summary>How he staggers when <see cref="Hit"/> is set. Without a direction it is <see cref="InfantryAction.Hit"/>.</summary>
+    public InfantryAction Stagger { get; init; } = InfantryAction.Hit;
+    /// <summary>Begins to wave his comrades on.</summary>
+    public bool Signals { get; init; }
+    /// <summary>The soldiers of this wreck are still lying there.</summary>
+    public bool BodiesStay { get; init; }
 }
 /// <summary>Decides what a squad shows. It only follows copied facts of completed ticks and never changes the simulation.</summary>
 internal static class InfantryAnimationState
 {
-    private const double ShotSeconds = .18, HitSeconds = .3;
+    private const double ShotSeconds = .18, HitSeconds = .3, SignalSeconds = 1.6;
     // Seconds in which the arms begin or end something of their own.
     private const double ArmSeconds = .2;
     private const float LeanPerAcceleration = .02f, LeanPerSideways = .008f, MostLean = .16f, LeanPerSecond = 1.2f;
@@ -93,7 +103,12 @@ internal static class InfantryAnimationState
         if (next.Action == previous.Action)
             (from, fromPhase, fromLoop, share) = (previous.From, previous.FromPhase, previous.FromLoop, previous.FromShare);
         // A shot and a hit must show at once.
-        else if (next.Action is InfantryAction.Fire or InfantryAction.CrouchFire or InfantryAction.Hit or InfantryAction.Death) return next;
+        else if (next.Action is InfantryAction.Fire or InfantryAction.CrouchFire or InfantryAction.ProneFire or InfantryAction.Death || InfantryGaits.IsHit(next.Action))
+        {
+            // Nobody drops to the ground at once just to shoot from there.
+            if (input.Stance == SoldierStance.None || InfantryGaits.Height(previous.Action) == InfantryGaits.Height(next.Action)) return next;
+            (from, fromPhase, fromLoop, share) = (previous.Action, previous.Phase, previous.Loop, 1);
+        }
         else (from, fromPhase, fromLoop, share) = (previous.Action, previous.Phase, previous.Loop, 1);
         share = Math.Max(0, share - step / InfantryGaits.ChangeSeconds(from, next.Action));
         // Both ways of moving keep the same foot on the ground.
@@ -108,24 +123,31 @@ internal static class InfantryAnimationState
         if (input.Wreck)
         {
             if (input.FreshDeath) return new(true, InfantryAction.Death, 0, false);
-            if (previous.IsSpecified && previous.Action == InfantryAction.Death && previous.Phase + step < 1)
-                return previous with { Phase = previous.Phase + step };
+            if (previous.IsSpecified && previous.Action == InfantryAction.Death && (input.BodiesStay || previous.Phase + step < 1))
+                return previous with { Phase = Math.Min(1, previous.Phase + step / FallenSoldiers.FallSeconds) };
             return default;
         }
         // A low squad stays low: hits and reloading would make it stand up.
         bool shooting = shotAge is >= 0 and < ShotSeconds;
-        if (InfantryGaits.Select(input.Posture, motion, previous.IsSpecified ? previous.Action : InfantryAction.Idle) is { } steps)
+        if (InfantryGaits.Select(input.Stance == SoldierStance.None ? input.Posture : InfantryPosture.Cover, motion, previous.IsSpecified ? previous.Action : InfantryAction.Idle) is { } steps)
         {
             bool goesOn = previous.IsSpecified && (steps == previous.Action || InfantryGaits.IsGait(steps) && InfantryGaits.IsGait(previous.Action));
             var pose = new InfantryAnimationPose(true, steps, (goesOn ? previous.Phase : 0) + (previous.IsSpecified ? InfantryGaits.Advance(steps, motion, step) : 0), true);
             return InfantryGaits.LeavesArmsFree(steps) ? WithArms(pose, previous, input, step, shooting, shotAge) : WithoutArms(pose, previous, step);
         }
         InfantryAction action; bool loop = false; double phase;
-        bool low = input.Posture != InfantryPosture.Standing;
-        if (!low && input.Hit) { action = InfantryAction.Hit; phase = 0; }
-        else if (!low && PhaseOf(previous, InfantryAction.Hit) is { } hit && hit + step / HitSeconds < 1) { action = InfantryAction.Hit; phase = hit + step / HitSeconds; }
-        else if (shooting) { action = low ? InfantryAction.CrouchFire : InfantryAction.Fire; phase = shotAge / ShotSeconds; }
-        else if (!low && input.Reloading) { action = InfantryAction.Reload; phase = Reload(previous, input, step); }
+        bool low = input.Posture != InfantryPosture.Standing || input.Stance != SoldierStance.None, lies = input.Stance == SoldierStance.Lies;
+        if (!low && Stagger(previous, input, step) is { } hit) (action, phase) = hit;
+        // The launcher has no shots of its own in the simulation, so it only aims.
+        else if (input.Stance == SoldierStance.Launcher) { action = InfantryAction.LauncherAim; loop = true; phase = previous.IsSpecified && previous.Action == action ? previous.Phase + step : 0; }
+        else if (shooting) { action = lies ? InfantryAction.ProneFire : low ? InfantryAction.CrouchFire : InfantryAction.Fire; phase = shotAge / ShotSeconds; }
+        else if (input.Reloading)
+        {
+            action = lies || input.Posture == InfantryPosture.Pinned ? InfantryAction.ProneReload : low ? InfantryAction.CrouchReload : InfantryAction.Reload;
+            phase = Reload(previous, input, step);
+        }
+        // The end of a shot is the aim.
+        else if (input.Stance != SoldierStance.None) { action = lies ? InfantryAction.ProneFire : InfantryAction.CrouchFire; phase = 1; }
         else
         {
             loop = true;
@@ -146,16 +168,17 @@ internal static class InfantryAnimationState
     {
         bool low = InfantryGaits.Height(pose.Action) > 0;
         InfantryAction action; double phase; bool loop = false;
-        if (PhaseOf(previous, InfantryAction.Hit) is { } hit && !input.Hit && hit + step / HitSeconds < 1 && !low) (action, phase) = (InfantryAction.Hit, hit + step / HitSeconds);
-        else if (input.Hit && !low) (action, phase) = (InfantryAction.Hit, 0);
+        if (!low && Stagger(previous, input, step) is { } hit) (action, phase) = hit;
         else if (shooting) (action, phase) = (low ? InfantryAction.CrouchFire : InfantryAction.Fire, shotAge / ShotSeconds);
-        else if (input.Reloading) (action, phase) = (InfantryAction.Reload, Reload(previous, input, step));
+        else if (input.Reloading) (action, phase) = (low ? InfantryAction.CrouchReload : InfantryAction.Reload, Reload(previous, input, step));
         // Nobody aims while sprinting. The end of a shot from the knee is the aim of a low squad.
         else if (input.Aiming && pose.Action != InfantryAction.Sprint)
             (action, phase, loop) = low ? (InfantryAction.CrouchFire, 1, false) : (InfantryAction.Aim, (PhaseOf(previous, InfantryAction.Aim) ?? 0) + step, true);
+        else if (input.Signals) (action, phase) = (InfantryAction.Signal, 0);
+        else if (PhaseOf(previous, InfantryAction.Signal) is { } signal && signal + step / SignalSeconds < 1) (action, phase) = (InfantryAction.Signal, signal + step / SignalSeconds);
         else return WithoutArms(pose, previous, step);
         // Arms that already did this go on. A shot and a hit show at once.
-        double share = !previous.IsSpecified || action is InfantryAction.Fire or InfantryAction.Hit || shooting || previous.Action is InfantryAction.Aim or InfantryAction.Fire or InfantryAction.Reload or InfantryAction.CrouchFire or InfantryAction.Hit
+        double share = !previous.IsSpecified || action == InfantryAction.Fire || InfantryGaits.IsHit(action) || shooting || InfantryGaits.IsHit(previous.Action) || previous.Action is InfantryAction.Aim or InfantryAction.Fire or InfantryAction.Reload or InfantryAction.CrouchFire or InfantryAction.CrouchReload
             ? 1 : Math.Min(1, previous.UpperShare + step / ArmSeconds);
         return pose with { Upper = action, UpperPhase = Math.Clamp(phase, 0, loop ? double.MaxValue : 1), UpperLoop = loop, UpperShare = share };
     }
@@ -171,8 +194,17 @@ internal static class InfantryAnimationState
     private static double? PhaseOf(in InfantryAnimationPose pose, InfantryAction action) => !pose.IsSpecified ? null :
         pose.Action == action ? pose.Phase : pose.UpperShare > 0 && pose.Upper == action ? pose.UpperPhase : null;
 
+    /// <summary>The hit that shows now: a new one, or the rest of the last one.</summary>
+    private static (InfantryAction Action, double Phase)? Stagger(in InfantryAnimationPose previous, in InfantryActionInput input, double step)
+    {
+        if (input.Hit) return (input.Stagger, 0);
+        if (!previous.IsSpecified) return null;
+        InfantryAction action = InfantryGaits.IsHit(previous.Action) ? previous.Action : previous.Upper;
+        return InfantryGaits.IsHit(action) && PhaseOf(previous, action) is { } phase && phase + step / HitSeconds < 1 ? (action, phase + step / HitSeconds) : null;
+    }
+
     private static double Reload(in InfantryAnimationPose previous, in InfantryActionInput input, double step) =>
-        PhaseOf(previous, InfantryAction.Reload) is { } phase ? phase + (1 - phase) * step / Math.Max(step, input.ReloadRemainingSeconds + step) : 0;
+        (PhaseOf(previous, InfantryAction.Reload) ?? PhaseOf(previous, InfantryAction.CrouchReload) ?? PhaseOf(previous, InfantryAction.ProneReload)) is { } phase ? phase + (1 - phase) * step / Math.Max(step, input.ReloadRemainingSeconds + step) : 0;
 
     /// <summary>
     /// The hill below a squad, see <see cref="InfantryAnimationPose.Slope"/>. Units keep their level pose on a hill, only

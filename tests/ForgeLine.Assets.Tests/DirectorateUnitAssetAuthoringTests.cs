@@ -118,7 +118,8 @@ public sealed class DirectorateUnitAssetAuthoringTests
                 Assert.Equal("skin.directorate." + family, primary.SkinReference);
                 var skinRecord = catalog.Get(AssetId.Parse(primary.SkinReference!));
                 var skin = RuntimeSkinData.FromPayload(catalog.Read(AssetId.Parse(skinRecord.Id)).Payload);
-                Assert.Equal(68, skin.Joints.Count); Assert.Equal(24, skinRecord.AnimationReferences.Count);
+                int joints = family == "rifle_squad" ? 69 : 68;
+                Assert.Equal(joints, skin.Joints.Count); Assert.Equal(38, skinRecord.AnimationReferences.Count);
                 // Every detail level moves with the same clips.
                 foreach (string suffix in InfantryLodSuffixes)
                 {
@@ -126,7 +127,7 @@ public sealed class DirectorateUnitAssetAuthoringTests
                     Assert.Equal(skinRecord.AnimationReferences, levelRecord.AnimationReferences);
                     var level = RuntimeSkinData.FromPayload(catalog.Read(AssetId.Parse(levelRecord.Id)).Payload);
                     foreach (string clipId in levelRecord.AnimationReferences)
-                        Assert.Equal(68, level.Bind(RuntimeAnimationData.FromPayload(catalog.Read(AssetId.Parse(clipId)).Payload)).Length);
+                        Assert.Equal(joints, level.Bind(RuntimeAnimationData.FromPayload(catalog.Read(AssetId.Parse(clipId)).Payload)).Length);
                 }
                 // The muzzle sits at the tip of the first weapon.
                 var weapon = skin.Joints.ToList().FindIndex(j => j.Name == "member_0_weapon");
