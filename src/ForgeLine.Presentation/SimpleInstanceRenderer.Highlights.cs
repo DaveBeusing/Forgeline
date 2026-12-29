@@ -45,16 +45,21 @@ public sealed partial class SimpleInstanceRenderer
         _outlineExtent = new Vector2(2f / width, 2f / height) * _highlights.OutlineWidth;
     }
 
-    private void AddHighlights(bool usesMesh, in RuntimeMeshBuffers mesh, AssetId meshId, int part, in Matrix4x4 world, long order)
+    private void AddHighlights(bool usesMesh, in RuntimeMeshBuffers mesh, AssetId meshId, int part, int root, in Matrix4x4 world, long order)
     {
         if (_silhouetteColor is { } silhouette)
-            HighlightBatch(InstanceBatchKind.Silhouette, usesMesh, mesh, meshId, part, order).Copies.Add(
+            AddCopy(HighlightBatch(InstanceBatchKind.Silhouette, usesMesh, mesh, meshId, part, order), root,
                 new(world, silhouette, new(0, 0, UnitHighlights.SilhouetteDepthTolerance, 0), default));
         if (_outlineColor is not { } outline) return;
         InstanceBatch batch = HighlightBatch(InstanceBatchKind.Outline, usesMesh, mesh, meshId, part, order);
         foreach (Vector2 direction in _highlights.OutlineDirections)
-            batch.Copies.Add(new(world, outline,
-                new(direction * _outlineExtent, UnitHighlights.OutlineDepthTolerance, 0), default));
+            AddCopy(batch, root, new(world, outline, new(direction * _outlineExtent, UnitHighlights.OutlineDepthTolerance, 0), default));
+    }
+
+    private static void AddCopy(InstanceBatch batch, int root, in InstanceRenderData copy)
+    {
+        batch.Copies.Add(copy);
+        if (batch.IsPosed) batch.CopyRoots.Add(root);
     }
 
     private InstanceBatch HighlightBatch(InstanceBatchKind kind, bool usesMesh, in RuntimeMeshBuffers mesh, AssetId meshId, int part, long order)

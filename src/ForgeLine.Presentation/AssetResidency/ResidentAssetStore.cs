@@ -421,7 +421,7 @@ internal sealed partial class ResidentAssetStore : IDisposable
             catch (Exception exception) { failure ??= exception; }
         }
         if (_streamer is not null) Release(_streamer);
-        foreach (var (id, mesh) in _meshes) if (!_standIns.Contains(id)) Release(mesh.IndexBuffer);
+        foreach (var (id, mesh) in _meshes) if (!_standIns.Contains(id)) { Release(mesh.IndexBuffer); if (mesh.Influences is { } influences) Release(influences); }
         // Several meshes can share one vertex buffer.
         foreach (var vertices in _meshes.Values.Select(static mesh => mesh.VertexBuffer).Concat(_vertexPools.Values).Distinct()) Release(vertices);
         foreach (var material in _materials.Values) if (material.Entry is { } entry) Release(entry);
@@ -766,14 +766,19 @@ internal sealed partial class ResidentAssetStore : IDisposable
                 indices.Length *
                 sizeof(uint));
 
-        Reserve(checked(vertexByteCount + indexByteCount));
+        uint[]? influences = skin?.PackInfluences();
+        int influenceByteCount = (influences?.Length ?? 0) * sizeof(uint);
+        Reserve(checked(vertexByteCount + indexByteCount + influenceByteCount));
         IGraphicsBuffer vertexBuffer = shared ?? _graphics.CreateInitializedStaticBuffer(
             new(checked((ulong)vertexByteCount), StaticGraphicsBufferUsage.Vertex), MemoryMarshal.AsBytes(vertices));
-        IGraphicsBuffer? indexBuffer = null;
+        IGraphicsBuffer? indexBuffer = null, influenceBuffer = null;
         try
         {
             indexBuffer = _graphics.CreateInitializedStaticBuffer(
                 new(checked((ulong)indexByteCount), StaticGraphicsBufferUsage.Index), MemoryMarshal.AsBytes(indices.AsSpan()));
+            if (influences is not null)
+                influenceBuffer = _graphics.CreateInitializedStaticBuffer(new(checked((ulong)influenceByteCount), StaticGraphicsBufferUsage.Vertex),
+                    MemoryMarshal.AsBytes(influences.AsSpan()));
 
             int[] materialSlots =
                 data.Sections
@@ -805,7 +810,7 @@ internal sealed partial class ResidentAssetStore : IDisposable
                     "[graphics:mesh] development fallback reason=\"multiple material slots require split draw support\"");
             }
 
-            _residentMeshBytes += vertexByteCount + indexByteCount;
+            _residentMeshBytes += vertexByteCount + indexByteCount + influenceByteCount;
             if (pooled)
             {
                 _vertexPools[place.Pool] = vertexBuffer;
@@ -826,11 +831,11 @@ internal sealed partial class ResidentAssetStore : IDisposable
                 materialId,
                 hasMaterial,
                 usesDevelopmentFallback,
-                data.Sections.Count) { MechanicalParts = parts, Clip = clip, Skin = skin, Lowest = lowest, Highest = highest };
+                data.Sections.Count) { MechanicalParts = parts, Clip = clip, Skin = skin, Influences = influenceBuffer, Lowest = lowest, Highest = highest };
         }
         catch
         {
-            indexBuffer?.Dispose();
+            indexBuffer?.Dispose(); influenceBuffer?.Dispose();
             if (shared is null) vertexBuffer.Dispose();
             throw;
         }
