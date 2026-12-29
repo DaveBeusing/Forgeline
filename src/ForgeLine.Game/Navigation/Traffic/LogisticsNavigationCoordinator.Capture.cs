@@ -13,14 +13,17 @@ internal sealed partial class LogisticsNavigationCoordinator
 {
     private readonly record struct Candidate(NavigationVehicleObservation Vehicle, NavigationOrderBinding Binding,
         NavigationRouteProposal Route, float MaximumSpeed, bool CanMove);
-    private sealed record PhysicalCapture(NavigationCollisionFrame Collision, float MaximumSpeed, int Work);
+    /// <summary>Bodies of the whole world in <see cref="_physicalBodies"/>, valid until the next capture.</summary>
+    private readonly record struct PhysicalCapture(AxisAlignedBounds Coverage, bool IsComplete, float MaximumSpeed, int Work);
 
     private LogisticsNavigationPlan PrepareCaptured(SimulationContext context)
     {
         var snapshot = _snapshot!;
         var physical = CapturePhysical(context, snapshot, Limits.WorkPerTick - _legacyWork);
         int consumed = _legacyWork + physical.Work;
-        if (!physical.Collision.IsComplete) return Unavailable(NavigationBlockReason.MissingGeometry, consumed);
+        if (!physical.IsComplete) return Unavailable(NavigationBlockReason.MissingGeometry, consumed);
+        var world = new NavigationCollisionFrame(snapshot, context.Tick.Value, physical.Coverage, true,
+            CollectionsMarshal.AsSpan(_physicalBodies), MaximumBodies);
         var candidates = new Candidate[_active.Count];
         var observations = new NavigationVehicleObservation[_active.Count];
         var intents = new NavigationTrafficIntent[_active.Count];
@@ -76,7 +79,7 @@ internal sealed partial class LogisticsNavigationCoordinator
         if (!passageCapture.Complete) return Unavailable(NavigationBlockReason.SearchWork, consumed);
         var reservations = CaptureServiceReservations(context, ref consumed, out bool reservationsComplete);
         if (!reservationsComplete) return Unavailable(NavigationBlockReason.MissingGeometry, consumed);
-        var frame = new NavigationTrafficFrame(context.Tick, physical.Collision, true, observations,
+        var frame = new NavigationTrafficFrame(context.Tick, world, true, observations,
             reservations, Limits, passageCapture.Passages.ToArray(), neighborhoods);
         var physicalWaits = new List<NavigationPhysicalWait>(_physicalWaits.Count);
         foreach (var observation in _physicalWaits.Values)
@@ -101,7 +104,8 @@ internal sealed partial class LogisticsNavigationCoordinator
 
     private PhysicalCapture CapturePhysical(SimulationContext context, NavigationWorldSnapshot snapshot, int allowance)
     {
-        var bodies = new List<NavigationCollisionBody>(Math.Min(MaximumBodies, 256));
+        var bodies = _physicalBodies;
+        bodies.Clear();
         bool complete = !_authoredOverflow && _legacyComplete;
         int consumed = 0;
         float maximumSpeed = 0;
@@ -149,23 +153,23 @@ internal sealed partial class LogisticsNavigationCoordinator
             bodies.Add(envelope);
         }
         if (!float.IsFinite(maximumSpeed)) complete = false;
-        return new(new(snapshot, context.Tick.Value, coverage, complete, CollectionsMarshal.AsSpan(bodies), MaximumBodies),
-            maximumSpeed, consumed);
+        return new(coverage, complete, maximumSpeed, consumed);
     }
 
     private NavigationCollisionFrame? CaptureNeighborhood(PhysicalCapture physical,
         in NavigationVehicleObservation vehicle, SimulationTick tick, ref int consumed)
     {
         float radius = MathF.Max(24, vehicle.Profile.MaximumSpeed * Limits.PlanningHorizonSeconds) + vehicle.Profile.HalfExtents.Length() + 2;
-        var whole = physical.Collision.Coverage;
+        var whole = physical.Coverage;
         var center = vehicle.Pose.Position;
         var coverage = new AxisAlignedBounds(new(MathF.Max(whole.Minimum.X, center.X - radius), whole.Minimum.Y,
                 MathF.Max(whole.Minimum.Z, center.Z - radius)),
             new(MathF.Min(whole.Maximum.X, center.X + radius), whole.Maximum.Y, MathF.Min(whole.Maximum.Z, center.Z + radius)));
-        var bodies = new List<NavigationCollisionBody>(MaximumLocalBodies);
+        var bodies = _localBodies;
+        bodies.Clear();
         float incoming = physical.MaximumSpeed * Limits.PlanningHorizonSeconds;
-        bool complete = physical.Collision.IsComplete;
-        foreach (var body in physical.Collision.Bodies)
+        bool complete = physical.IsComplete;
+        foreach (ref readonly var body in CollectionsMarshal.AsSpan(_physicalBodies))
         {
             if (!NavigationMotionCapture.Spend(Limits.WorkPerTick, ref consumed)) return null;
             Vector3 projected = Vector3.Abs(Vector3.Transform(Vector3.UnitX, body.Pose.Rotation)) * body.HalfExtents.X +

@@ -1,6 +1,7 @@
 using System.Numerics;
 using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
+using System.Runtime.Intrinsics;
 using ForgeLine.World;
 
 namespace ForgeLine.Navigation;
@@ -66,6 +67,7 @@ public sealed class NavigationGrid
     // Empty while nothing is blocked.
     private readonly bool[] _blocked;
     private readonly NavigationPosts? _postLayout;
+    private readonly Vector128<float>[] _obstacleSides;
 
     internal NavigationGrid(
         Vector2 origin,
@@ -92,6 +94,15 @@ public sealed class NavigationGrid
         _blocked = blocked;
         HasExactObstacleGeometry = staticObstacles is not null;
         StaticObstacles = Array.AsReadOnly(staticObstacles?.ToArray() ?? []);
+        float padding = settings.StaticObstacleClearanceMeters;
+        _obstacleSides = new Vector128<float>[StaticObstacles.Count];
+        for (int index = 0; index < _obstacleSides.Length; index++)
+        {
+            AxisAlignedBounds obstacle = StaticObstacles[index];
+            _obstacleSides[index] = Vector128.Create(
+                obstacle.Minimum.X - padding, obstacle.Minimum.Z - padding,
+                -(obstacle.Maximum.X + padding), -(obstacle.Maximum.Z + padding));
+        }
     }
 
     public bool HasExactObstacleGeometry { get; }
@@ -107,6 +118,9 @@ public sealed class NavigationGrid
         (Barriers is null || !Barriers.Blocks(from, to)) && (_postLayout is null || !_postLayout.Blocks(from, to));
 
     public IReadOnlyList<AxisAlignedBounds> StaticObstacles { get; }
+
+    /// <summary>The padded sides of each static obstacle: lowest X and Z, then the negated highest X and Z.</summary>
+    internal ReadOnlySpan<Vector128<float>> ObstacleSides => _obstacleSides;
 
     public Vector2 Origin { get; }
 
