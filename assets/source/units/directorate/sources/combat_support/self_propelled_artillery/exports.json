@@ -809,7 +809,7 @@
           "motion": "spade",
           "socket": "motion_spade",
           "rate": 1,
-          "travel": -2.0
+          "travel": -1.85
         },
         {
           "name": "track_n1_top",

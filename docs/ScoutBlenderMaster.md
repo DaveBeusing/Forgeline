@@ -17,6 +17,10 @@
 
 </details>
 
+## Current state
+
+The Scout now has 7,616 triangles at LOD0 plus 460 on its weapon, with a hatch and two antennas that move. The masters and exports in `assets/staged/scout` belong to this state, and 429 pose matrices match the runtime. The numbers and records below describe the first master. [Vehicle motion](VehicleMotion.md) explains the moving parts.
+
 ## Current synchronization (0.1.436)
 
 PR 280 is synchronized with master f151362883134eda0fe50f8fb70d9102b3635446 (0.1.435), including resource-deposit PR 279 and infantry PR 277. All 94 master scene enum IDs are preserved. Resource-deposit scenes retain 90–93, infantry scenes retain 84–89, and Scout appends at 94–98. The resource-deposit, infantry and Scout dispatch paths are retained. The branch contains exactly one PATCH increment to 0.1.436.

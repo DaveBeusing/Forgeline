@@ -1,8 +1,10 @@
 using System.Numerics;
 using ForgeLine.Assets;
 using ForgeLine.Core;
+using ForgeLine.Ecs;
 using ForgeLine.Game;
 using ForgeLine.Presentation.Vehicles;
+using ForgeLine.Simulation;
 using ForgeLine.World;
 using Xunit;
 
@@ -190,6 +192,41 @@ public sealed class VehicleMotionTests
     {
         for (int i = 0; i < count; i++) body = VehicleBody.Advance(body, traits, new(default, speed(i) * step, turn(i) * step, step, traits.Lift, false, 0));
         return body!;
+    }
+
+    [Fact]
+    public void InAMatchVehiclesBrakeOnTheirSpringsAndAReplayShowsTheSame()
+    {
+        VehicleBody[] first = Play(), second = Play();
+        Assert.Equal(first, second);
+        // It drives level, dives when it stops and comes to rest.
+        Assert.InRange(first[..40].Max(static body => body.Pitch - body.Ground.Pitch) + .2f, .2f, .24f);
+        Assert.InRange(first[40..].Max(static body => body.Pitch - body.Ground.Pitch), .03f, .2f);
+        Assert.Same(first[^2], first[^1]);
+
+        static VehicleBody[] Play()
+        {
+            using MatchRuntime match = WorldHoverExtractionTests.CreateScenario();
+            EntityRegistry entities = match.Simulation.Entities;
+            WorldTransform near = entities.GetComponent<WorldTransform>(match.GetBase(new PlayerId(1)).StartingUnits[0]);
+            UnitDefinition definition = match.Services.UnitDefinitions[UnitIds.MainBattleTank];
+            EntityId tank = match.UnitFactory.Create(definition, near.Position, new PlayerId(1));
+            PresentationSnapshotBuffer buffer = WorldHoverExtractionTests.Observe(match, new PresentationInteractionState());
+            var bodies = new VehicleBody[340];
+            float way = 0;
+            for (int tick = 0; tick < bodies.Length; tick++)
+            {
+                // 7 m/s, then it brakes with 8 m/s².
+                way += Math.Clamp((57 - tick) * .02f, 0, .35f);
+                Vector3 place = near.Position + Vector3.UnitZ * way;
+                Assert.True(match.Terrain.TrySampleHeight(place.X, place.Z, out float height));
+                entities.SetComponent(tank, new WorldTransform(place with { Y = height + definition.Movement.HeightOffset }, Quaternion.Identity, definition.VisualScale));
+                match.Simulation.AdvanceOneTick();
+                Assert.True(buffer.TryReadLatest(out PresentationSnapshot snapshot));
+                bodies[tick] = snapshot.Instances.ToArray().Single(instance => instance.Entity == tank).MechanicalPose.Vehicle.Now!;
+            }
+            return bodies;
+        }
     }
 
     [Fact]

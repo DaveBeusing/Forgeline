@@ -115,7 +115,7 @@ def boxes(mesh, parts, lod):
 def chassis(kit,lod,modules=None):
     m=Mesh(); hull=kit['hull']; track=kit['tracks']
     m.loft(hull['profiles'],0,hull['edge'][lod]); boxes(m,hull['boxes'],lod)
-    if lod<2: m.loft(hull['armorProfiles'],8,.004 if lod==0 else 0)
+    if lod<2: m.loft(hull['armorProfiles'],0,.004 if lod==0 else 0)
     if lod==0:
         for z in (-.34,-.30,-.26):
             for x in (-.18,-.06,.06,.18):
@@ -191,7 +191,7 @@ def turret(kit,lod,modules=None):
     if lod==0 and 'cheekArmor' in t:
         armor=t['cheekArmor']
         for side in (-1,1):
-            plate=Mesh();plate.loft(armor['profiles'],8,armor['bevel'])
+            plate=Mesh();plate.loft(armor['profiles'],0,armor['bevel'])
             plate.positions=[v+np.array([side*armor['offsetX'],0,0]) for v in plate.positions];m.merge(plate)
     sides=t['cannon']['sides'][lod]
     m.cylinder([0,0,.02],[0,.067,.02],.19,1,sides)

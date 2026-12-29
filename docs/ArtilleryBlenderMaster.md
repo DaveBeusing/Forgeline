@@ -17,6 +17,10 @@
 
 </details>
 
+## Current state
+
+The artillery now has 10,148 triangles on its chassis and 1,964 on its weapon, with running tracks, a recoil spade, a hatch and two antennas. The masters and exports in `assets/staged/artillery` belong to this state, and 957 pose matrices match the runtime. The numbers and records below describe the first master. [Vehicle motion](VehicleMotion.md) explains the moving parts.
+
 ## Current-source audit
 
 Integration/default branch `master` was fetched at

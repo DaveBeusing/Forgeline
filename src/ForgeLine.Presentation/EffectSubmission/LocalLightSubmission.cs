@@ -355,8 +355,8 @@ internal sealed class LocalLightSubmission
         if (strength <= 0) return false;
         Vector3 size = Vector3.Abs(instance.Transform.Scale);
         // The pool of both lamps on the way ahead. It is close enough to light the bow as well.
-        Vector3 ahead = Vector3.Transform(new Vector3(0, 0, size.Z * .5f + 3.5f), instance.Transform.Rotation);
-        light = new(instance.Transform.Position + ahead + Vector3.UnitY * .4f, 10, Lamp * (2.6f * strength));
+        Vector3 ahead = Vector3.Transform(new Vector3(0, 0, size.Z * .5f + 2.2f), instance.Transform.Rotation);
+        light = new(instance.Transform.Position + ahead + Vector3.UnitY * .4f, 10, Lamp * (5 * strength));
         return true;
     }
 

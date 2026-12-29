@@ -84,6 +84,8 @@ float4 Ground(Output input, float depth, float sceneZ, float particleZ) {
     // What stands on the ground, such as a unit in a crater, stays clean.
     float alpha = input.Color.a * (1 - smoothstep(.12, .28, abs(place.z)));
     if (input.Shape.z < 8.5) return float4(0, 0, 0, alpha * (1 - r * r) * (1 - r * r));
+    // A mark is many times wider than a shadow, so the same share of it would reach up to the top of a wheel.
+    alpha = input.Color.a * (1 - smoothstep(.05, .12, abs(place.z)));
     float2 seed = input.Shape.w * float2(5.3, 2.9);
     float coarse = Billow(place.xy * 2.6 + seed), fine = Billow(place.xy * 9 + seed);
     float edge = r * (.82 + .36 * coarse);
