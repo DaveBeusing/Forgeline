@@ -1854,7 +1854,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             Quaternion rotation =
                 CreateDirectionRotation(
                     projectile.Velocity);
-            QueueProjectileTrail(entity, kind, transform.Position, context.Tick);
+            QueueProjectileTrail(entity, projectile.Weapon == DirectorateContent.WeaponIds.AntiTankMissile ? VfxEffectKind.MissileTrail :
+                kind is VfxEffectKind.ProjectileArtilleryShell or VfxEffectKind.ProjectileGenericExplosive ? VfxEffectKind.ProjectileSmokeTrail : null, transform.Position, context.Tick);
 
             QueueVfx(
                 new QueuedVfxInstance(
@@ -1893,7 +1894,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             Vector3 direction =
                 projectile.TargetPosition -
                 transform.Position;
-            QueueProjectileTrail(entity, kind, transform.Position, context.Tick);
+            QueueProjectileTrail(entity, projectile.Weapon == DirectorateContent.WeaponIds.AntiTankMissile ? VfxEffectKind.MissileTrail :
+                kind is VfxEffectKind.ProjectileArtilleryShell or VfxEffectKind.ProjectileGenericExplosive ? VfxEffectKind.ProjectileSmokeTrail : null, transform.Position, context.Tick);
 
             QueueVfx(
                 new QueuedVfxInstance(
@@ -1910,14 +1912,14 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         foreach (EntityId entity in _retiredTrailProjectiles) _projectileTrailPositions.Remove(entity);
     }
 
-    private void QueueProjectileTrail(EntityId entity, VfxEffectKind kind, Vector3 position, SimulationTick tick)
+    private void QueueProjectileTrail(EntityId entity, VfxEffectKind? trail, Vector3 position, SimulationTick tick)
     {
-        if (kind is not (VfxEffectKind.ProjectileArtilleryShell or VfxEffectKind.ProjectileGenericExplosive)) return;
+        if (trail is not { } kind) return;
         if (_projectileTrailPositions.Count >= MaximumSnapshotEffects && !_projectileTrailPositions.ContainsKey(entity)) return;
         _visibleTrailProjectiles.Add(entity);
         if (_projectileTrailPositions.TryGetValue(entity, out var previous) && previous.Tick + 1 == tick.Value &&
             Vector3.DistanceSquared(previous.Position, position) is > .0001f and <= 4096 && IsPositionVisible(previous.Position))
-            QueueBeamVfx(VfxEffectKind.ProjectileSmokeTrail, previous.Position, position, tick);
+            QueueBeamVfx(kind, previous.Position, position, tick);
         _projectileTrailPositions[entity] = (position, tick.Value);
     }
 

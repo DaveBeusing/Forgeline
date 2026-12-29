@@ -41,7 +41,7 @@ public sealed class ParticleEmitterDescriptorTests
             Assert.Throws<ArgumentException>(() => (descriptor with { MaterialAssetId = "material.missing" }).Validate());
         }
         // The smoke trail and nine weapon additions extend the original descriptor families.
-        Assert.Equal(38, count);
+        Assert.Equal(39, count);
         Assert.False(ParticleEmitterDescriptor.TryResolve(VfxEffectKind.ProjectileBulletTracer, out _));
         Assert.Equal(0, new ParticleSettings(ParticleQuality.Disabled).Capacity);
         Assert.Throws<ArgumentOutOfRangeException>(() => new ParticleSettings((ParticleQuality)255).Validate());

@@ -136,6 +136,9 @@ float4 PSMain(Output input) : SV_Target0 {
 #else
     if (input.Shape.z >= SheetKind) return PSSheet(input);
 #endif
+    // The pieces of a trail join to one band without round ends.
+    bool trail = input.Shape.z == 11 && input.Shape.y == 0;
+    if (trail) input.Uv.x = 0;
     float radius = dot(input.Uv,input.Uv);
     int2 size; SceneDepth.GetDimensions(size.x, size.y);
     float depth = DepthInside(SceneDepth, int2(input.Position.xy), size);
@@ -157,6 +160,7 @@ float4 PSMain(Output input) : SV_Target0 {
     if (input.Shape.z < 1.5 || input.Shape.z == 3 || input.Shape.z == 11 || input.Shape.z == 12) {
         // Ragged, slowly churning edges and a brighter crown give the puff volume.
         float2 place = input.Uv * 1.7 + input.Shape.w * float2(5.3, 2.9) - float2(0, input.DepthSettings.z * 1.2);
+        if (trail) place.x = input.Light.w * .8;
         float billow = Billow(place) * .65 + Billow(place * 2.3 + 4.1) * .35;
         coverage = smoothstep(.12, .75, (1 - radius) * 1.15 + (billow - .5) * .9);
         coverage *= saturate((1 - radius) * 4);

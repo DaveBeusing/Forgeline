@@ -310,9 +310,10 @@ internal sealed class ParticleEffectSubmission
     {
         if (ParticleEffectDefinitions.HasRibbon(key.Kind))
         {
+            Vector4 color = VfxPresentationCatalog.Get(key.Kind).FallbackTint;
             Vector3 segment = Vector3.Transform(Vector3.UnitZ, instance.Transform.Rotation) * instance.Transform.Scale.Z;
             _particles[_count++] = new(new(instance.Transform.Position - segment * .5f, progress.Elapsed),
-                new(segment, layer.Descriptor.LifetimeSeconds), new(_cloudLight * new Vector3(.35f, .34f, .32f), .45f),
+                new(segment, layer.Descriptor.LifetimeSeconds), new(_cloudLight * new Vector3(color.X, color.Y, color.Z), color.W),
                 new(radius, 0, (float)ParticleVisualKind.Ribbon, 0));
             return;
         }

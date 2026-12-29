@@ -31,7 +31,7 @@ public readonly record struct ParticleEmitterDescriptor(int Version, VfxEffectKi
         switch (source.MaterialAssetId)
         {
             case "material.vfx.smoke" or "material.vfx.smoke_screen": visual = ParticleVisualKind.Smoke; break;
-            case "material.vfx.projectile" when effect == VfxEffectKind.ProjectileSmokeTrail:
+            case "material.vfx.projectile" when EffectSubmission.ParticleEffectDefinitions.HasRibbon(effect):
                 visual = ParticleVisualKind.Dust; break;
             case "material.vfx.dust": case "material.vfx.impact.dirt": visual = ParticleVisualKind.Dust; break;
             case "material.vfx.spark": case "material.vfx.impact.metal": visual = ParticleVisualKind.Spark; break;
@@ -60,8 +60,8 @@ public readonly record struct ParticleEmitterDescriptor(int Version, VfxEffectKi
             descriptor = descriptor with { Count = 6, LifetimeSeconds = .3f, RadiusMeters = .12f, SpeedMetersPerSecond = 4 };
         else if (effect == VfxEffectKind.EjectedCasing)
             descriptor = descriptor with { Visual = ParticleVisualKind.Casing, Count = 2, LifetimeSeconds = 1.3f, RadiusMeters = .045f, SpeedMetersPerSecond = 2.8f, Gravity = -9.8f, Priority = 2 };
-        else if (effect == VfxEffectKind.ProjectileSmokeTrail)
-            descriptor = descriptor with { Count = 1, LifetimeSeconds = 3, RadiusMeters = .18f, SpeedMetersPerSecond = 0, Gravity = 0 };
+        else if (EffectSubmission.ParticleEffectDefinitions.HasRibbon(effect))
+            descriptor = descriptor with { Count = 1, LifetimeSeconds = 3, RadiusMeters = source.BaseScale.X, SpeedMetersPerSecond = 0, Gravity = 0 };
         return true;
     }
 

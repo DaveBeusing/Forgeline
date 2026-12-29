@@ -134,6 +134,7 @@ public sealed class FireStatusTests
         for (int tick = 0; tick < 8; tick++) last = scene.Next();
         Assert.Equal([true, true, false, false], Enumerable.Range(0, SquadSoldiers.Count).Select(i => Crew()[i].IsPresent));
         Assert.Equal(InfantryAction.LauncherAim, Crew()[0].Pose.Action);
+        Assert.Contains(last.Instances.ToArray(), static instance => instance.VfxFeature.Kind == VfxEffectKind.MissileTrail);
         Assert.DoesNotContain("MISSILE", last.FireStatus!.Summary, StringComparison.Ordinal);
 
         // Whoever walks away lets go of the missile.
