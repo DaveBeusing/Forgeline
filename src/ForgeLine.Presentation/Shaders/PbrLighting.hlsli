@@ -65,12 +65,28 @@ float3 LeafLight(float3 albedo,float3 n,float3 v,float3 l,float shadow) {
 }
 #endif
 
+#ifndef GROUND_SURFACE
+// Set by the material: uniforms stay free of snow and vehicles shake off a part of it.
+static float SnowShare = 1;
+static const float3 SnowColor = float3(.66,.70,.76);
+// Snow lies on what faces up. The relief of the material breaks its edge.
+void ApplySnow(float ground,float3 n,float ao,inout float3 albedo,inout float roughness,inout float metallic) {
+    float snow=SceneSnow(ground)*SnowShare*smoothstep(.42,.80,n.y-(1-ao)*.25);
+    albedo=lerp(albedo,SnowColor,snow);
+    roughness=lerp(roughness,.8,snow);
+    metallic*=1-snow;
+}
+#endif
+
 float3 ApplySceneLighting(float3 albedo,float3 worldNormal,float3 geometricNormal,float ao,float roughness,float metallic,
     float3 emissive,float4 light,float4 directionalAmbient,float4 ambientExposure,float2 groundTone,
     float3 worldPosition,float3 viewVector) {
     float3 n=PbrNormalize(worldNormal,float3(0,1,0));
     float3 v=PbrNormalize(viewVector,n), l=PbrNormalize(light.xyz,float3(0,1,0));
     albedo=saturate(albedo); metallic=saturate(metallic); roughness=saturate(roughness);
+#ifndef GROUND_SURFACE
+    [branch] if(groundTone.x>=2) ApplySnow(groundTone.x,n,saturate(ao),albedo,roughness,metallic);
+#endif
 #if WORLD_ENVIRONMENT
     float wet=WorldWetness*saturate(n.y)*(1-metallic);
     albedo*=1-.15*wet;

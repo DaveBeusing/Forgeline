@@ -51,8 +51,12 @@ public readonly record struct SceneLightingSettings(
     /// <summary>Color of the sky at the horizon, up to 1. Without it the sky has the same light everywhere.</summary>
     public Vector3? Horizon { get; init; }
 
+    /// <summary>How much snow lies on everything that faces up, from 0 to 1. The ground has its own materials for it.</summary>
+    public float Snow { get; init; }
+
     public void Validate()
     {
+        if (!(Snow is >= 0 and <= 1)) throw new ArgumentOutOfRangeException(nameof(Snow));
         if (Horizon is { } horizon)
         {
             ValidateColor(horizon, nameof(Horizon));
@@ -159,7 +163,7 @@ public readonly record struct SceneLightingSettings(
             Exposure;
 
         destination[12] =
-            GroundAmbientFactor;
+            GroundAmbientFactor + 2 * SkyLight.PackSnow(Snow);
         destination[13] =
             (float)ToneMapping + 2 * SkyLight.Pack(Horizon);
     }

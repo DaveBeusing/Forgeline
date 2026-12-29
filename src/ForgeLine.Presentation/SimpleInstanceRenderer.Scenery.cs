@@ -142,8 +142,8 @@ public sealed partial class SimpleInstanceRenderer
             for (int level = 0; level < SceneryLook.Levels; level++)
             {
                 string name = forest ? ForestMeshNames(decoration.MeshAssetId!)[level] : DecorationMesh(decoration, Math.Min(level, (int)look.Deepest));
-                int mesh = AddMesh(name, sample, forest, decoration.Autumn, card: forest && level == ForestCatalog.CardLevel);
-                if (mesh < 0 && !forest) mesh = AddMesh(decoration.MeshAssetId!, sample, forest, decoration.Autumn);
+                int mesh = AddMesh(name, sample, forest, decoration.Season, card: forest && level == ForestCatalog.CardLevel);
+                if (mesh < 0 && !forest) mesh = AddMesh(decoration.MeshAssetId!, sample, forest, decoration.Season);
                 // Stumps have no fourth view and keep their last real mesh.
                 if (mesh < 0 && level > 0) { levels[number, level] = levels[number, level - 1]; continue; }
                 if (mesh < 0) { levels[number, level] = (-1, default, default); continue; }
@@ -184,9 +184,9 @@ public sealed partial class SimpleInstanceRenderer
         }
         _sceneryMeshes.Clear(); _sceneryMeshes.AddRange(sorted);
 
-        int AddMesh(string name, in RenderInstance sample, bool forest, bool autumn, bool card = false)
+        int AddMesh(string name, in RenderInstance sample, bool forest, ForestSeason season, bool card = false)
         {
-            string? wanted = forest ? ForestCatalog.MaterialFor(autumn, card) : null;
+            string? wanted = forest ? ForestCatalog.MaterialFor(season, card) : null;
             if (known.TryGetValue((name, wanted), out int found)) return found;
             if (!_runtimeAssets!.TryGetMesh(name, out RuntimeMeshBuffers mesh, out AssetId id) || !mesh.IsValid) { known.Add((name, wanted), -1); return -1; }
             string materialName = mesh.HasMaterial && !forest ? mesh.MaterialId.Value : wanted ?? WorldPresentationCatalog.Get(sample.WorldFeature.Visual).MaterialAssetId;

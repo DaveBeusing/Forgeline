@@ -1,0 +1,11 @@
+{
+  "id": "texture.world.winter.fresh_snow_normal",
+  "textureColorSpace": "linear",
+  "textureCompressionQuality": "balanced",
+  "textureFormat": "bc7Unorm",
+  "textureGenerateMipmaps": true,
+  "textureMaxDimension": 512,
+  "textureUsage": "normal",
+  "type": "texture",
+  "source": "ground/fresh_snow_normal.png"
+}

@@ -101,7 +101,7 @@ internal sealed partial class ResidentAssetStore : IDisposable
     public ResidentAssetStore(
         IGraphicsDevice graphics,
         RuntimeAssetCatalog catalog, TextureDetailQuality textureDetail = TextureDetailQuality.Full,
-        long residentBudget = MaximumResidentBytes, AssetStreamingSettings? streaming = null)
+        long residentBudget = MaximumResidentBytes, AssetStreamingSettings? streaming = null, BiomeLook? climate = null)
     {
         _graphics =
             graphics ??
@@ -124,7 +124,7 @@ internal sealed partial class ResidentAssetStore : IDisposable
                     levels = [.. levels.Where(id => catalog.TryGet(id, out var level) && level!.MaterialReferences.SequenceEqual(record.MaterialReferences))];
                     foreach (AssetId id in levels.SkipLast(1)) _coarsest.TryAdd(id, levels[^1]);
                 }
-        _prepared = streaming is null ? new(catalog) : new(catalog, MaximumStreamedPayloadBytes, _coarsest.ContainsKey);
+        _prepared = streaming is null ? new(catalog, climate: climate) : new(catalog, MaximumStreamedPayloadBytes, _coarsest.ContainsKey, climate);
         while (!_prepared.PrepareStep(CancellationToken.None)) { }
         AssetPreparationScope.ThrowIfStopped();
         if (streaming is { } detail)

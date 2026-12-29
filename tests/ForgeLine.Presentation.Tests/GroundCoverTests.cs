@@ -87,7 +87,7 @@ public sealed class GroundCoverTests
         {
             var weights = new float[TerrainPresentationProfile.MaterialSlotCount];
             foreach (var (slot, share) in ground) weights[(int)slot] = share;
-            return GroundCoverField.Growth(weights);
+            return GroundCoverField.Growth(weights, BiomeLook.Temperate.Meadow);
         }
         Assert.Equal(1, Growth((TerrainMaterialSlot.GrassGround, .8f), (TerrainMaterialSlot.Dirt, .2f)).X, 3);
         Assert.InRange(Growth((TerrainMaterialSlot.Dirt, 1)).Y, .3f, .6f);

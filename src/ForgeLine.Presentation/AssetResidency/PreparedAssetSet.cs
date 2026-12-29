@@ -39,14 +39,14 @@ internal sealed class PreparedAssetSet
     internal bool Successful => Complete && _failures.Count == 0;
     internal int AssetCount => _planned.Count;
     /// <param name="replaceable">With streaming: tells whether a coarser model can take the place of a mesh.</param>
-    internal PreparedAssetSet(RuntimeAssetCatalog catalog, long maximumBytes = MaximumPayloadBytes, Func<AssetId, bool>? replaceable = null)
+    internal PreparedAssetSet(RuntimeAssetCatalog catalog, long maximumBytes = MaximumPayloadBytes, Func<AssetId, bool>? replaceable = null, BiomeLook? climate = null)
     {
         _catalog = catalog; _maximumBytes = maximumBytes; _replaceable = replaceable;
         // A closed superset of every reachable visual state in this immutable catalog.
-        // UI/audio-only assets are not roots. LOD, skin, damage/attachment material and clip
+        // UI/audio-only assets and those of other climates are not roots. LOD, skin, damage/attachment material and clip
         // dependencies are followed, including payload references in legacy containers.
         foreach (var record in catalog.Manifest.Assets.OrderBy(static r => r.Id, StringComparer.Ordinal))
-            if (record.Type is RuntimeAssetType.Mesh or RuntimeAssetType.Material) Enqueue(AssetId.Parse(record.Id));
+            if (record.Type is RuntimeAssetType.Mesh or RuntimeAssetType.Material && climate?.Uses(record.Id) != false) Enqueue(AssetId.Parse(record.Id));
     }
     private void Enqueue(AssetId id)
     {

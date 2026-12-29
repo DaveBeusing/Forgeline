@@ -332,6 +332,7 @@ internal static class VisualReferenceCapture
                     else if (panel.IsOpen)
                         panel=ObjectActionRingCapture.Present(snapshot,panel,world,camera,
                             GameplayHudLayout.Create(display.Width,display.Height,rasterDpi,uiScale),rasterDpi,uiScale);
+                    ground.ObserveAll(MapReferenceScene.Approach(fixture.Snapshot).Append(fixture.Snapshot));
                     particles.Prepare(world, camera, display.Width, display.Height, 0);
                     double particlePrimingStep = ReferenceFixtureRecipe.ParticlePrimingStepSecondsFor(fixture.Kind);
                     particles.Prepare(world, camera, display.Width, display.Height, particlePrimingStep);

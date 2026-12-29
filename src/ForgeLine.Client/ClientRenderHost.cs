@@ -909,6 +909,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                     ? DirectionalShadowProjection.Create(renderCamera, worldWidth, worldHeight, lighting, shadowSettings, keepsShadows) : null;
                 double selectionBeforePrepare = instanceRenderer.SelectionMilliseconds;
                 long terrainStarted = Stopwatch.GetTimestamp();
+                terrainRenderer.Observe(snapshot);
                 if (_referenceFixture is not null) terrainRenderer.Prepare(renderCamera, worldWidth, worldHeight);
                 else terrainRenderer.PrepareStep(renderCamera, worldWidth, worldHeight);
                 long terrainEndedAt = Stopwatch.GetTimestamp();
