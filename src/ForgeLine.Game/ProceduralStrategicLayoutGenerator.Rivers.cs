@@ -232,7 +232,7 @@ public static partial class ProceduralStrategicLayoutGenerator
 
     private static BattlefieldCrossingDefinition ToDefinition(RiverCrossing crossing, TerrainWorld terrain, int rivers)
     {
-        string side = crossing.Row switch { 0 => "South", 1 => "Middle", _ => "North" }, bank = rivers == 1 ? "" : crossing.River == 0 ? "West " : "East ";
+        string side = crossing.Row switch { 0 => "North", 1 => "Middle", _ => "South" }, bank = rivers == 1 ? "" : crossing.River == 0 ? "West " : "East ";
         float y = RiverPlanner.HeightAt(terrain, crossing.X, crossing.Z);
         return new($"crossing.river{crossing.River}.{side.ToLowerInvariant()}_{(crossing.Bridge ? "bridge" : "ford")}",
             crossing.Bridge ? $"{bank}{side} Bridge" : $"{bank}Ford", new(crossing.X, y, crossing.Z),
