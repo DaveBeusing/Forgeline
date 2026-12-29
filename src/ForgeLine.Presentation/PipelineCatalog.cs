@@ -99,14 +99,15 @@ public static class PipelineCatalog
             RenderQualityProfile profile = new RenderQualitySettings
             {
                 Quality = quality, Shadows = shadows, Atmosphere = atmosphere, LocalLights = lights, SurfaceDetail = detail, AmbientOcclusion = occlusion, ResolutionScale = scale,
-                Antialiasing = temporal ? AntialiasingMode.Temporal : null
+                // Without a choice, smaller pictures are smoothed over time as well.
+                Antialiasing = temporal ? AntialiasingMode.Temporal : scale < 1 ? AntialiasingMode.Low : null
             }.Resolve(supported, software: false, 1920, 1080, 3);
             // A device may lack local lights although the profile asks for them.
             foreach (bool lit in profile.LocalLights.Enabled ? (bool[])[false, true] : [false])
             {
                 if (!known.Add((profile.LinearScene, profile.Shadows.Enabled, lit, profile.Atmosphere != AtmosphereQuality.Disabled,
                     profile.ResolutionScale < 1, profile.TerrainDetail.Enabled, profile.AmbientOcclusion.Quality, profile.PostProcessing.Temporal, profile.Reflections))) continue;
-                var settings = new GraphicsPipelineRecorder(new(profile.LinearScene, 1, true, profile.ResolutionScale),
+                var settings = new GraphicsPipelineRecorder(new(profile.LinearScene, 1, true, profile.ResolutionScale, profile.VariableScale),
                     GraphicsAtmosphereSettings.Default with { Quality = profile.Atmosphere }, profile.Shadows,
                     lit ? profile.LocalLights : default, profile.AmbientOcclusion, profile.PostProcessing.Temporal, profile.Reflections);
                 yield return () =>

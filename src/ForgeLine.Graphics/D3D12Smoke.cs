@@ -40,7 +40,7 @@ internal sealed partial class D3D12GraphicsDevice
         _smokeRecording = false;
         EnterFramePass(GameFramePass.SmokeBlend);
         ReadOnlySpan<float> constants = [WorldWidth, WorldHeight, depthRange.X, depthRange.Y];
-        DrawFullscreen(_smokeLayer!, SceneRtv, WorldWidth, WorldHeight, constants, _smokeDescriptor, _atmosphereDepthDescriptor);
+        DrawFullscreen(_smokeLayer!, SceneRtv, WorldWidth, WorldHeight, constants, _smokeDescriptor, DepthDescriptor);
         SetWorldViewport();
         _commandList.RSSetScissorRect(Vortice.Mathematics.RectI.FromLTRB(0, 0, WorldWidth, WorldHeight));
     }

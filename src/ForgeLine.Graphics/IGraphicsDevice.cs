@@ -31,6 +31,13 @@ public interface IGraphicsDevice : IGraphicsPipelineFactory, IDisposable
         settings.Validate();
         if (settings != GraphicsPostProcessingSettings.Neutral) throw new NotSupportedException("Postprocessing is unsupported.");
     }
+    /// <summary>
+    /// Sets the size of the world relative to the window for the next frames. It needs <see cref="GraphicsSceneOutputSettings.VariableScale"/>
+    /// and temporal antialiasing, creates nothing and keeps the earlier pictures.
+    /// </summary>
+    void SetWorldScale(float scale) => throw new NotSupportedException("The size of the world cannot change between frames.");
+    /// <summary>Size of the world in the next frame relative to the window.</summary>
+    float WorldScale => SceneOutput.ResolutionScale;
     bool SupportsParticleRendering => false;
     void ConfigureParticleDepth(bool enabled) { if (enabled) throw new NotSupportedException("Depth-aware particles are unsupported."); }
     /// <summary>Needs linear scene output. Readers of the scene depth can then also read the colors of the scene behind them.</summary>

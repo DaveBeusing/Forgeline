@@ -27,7 +27,7 @@ public sealed class TemporalAntialiasingTests
         struct Input { float4 Position : SV_Position; float2 World : TEXCOORD0; nointerpolation float4 Look : TEXCOORD1; };
         float4 PSMain(Input input) : SV_Target0 {
             float across = frac((input.World.x + input.World.y * 0.13) / 0.5) * 0.5;
-            return float4(across < 0.02 ? float3(0.8, 0.8, 0.7) : float3(0.05, 0.06, 0.05), 0);
+            return float4(across < 0.02 ? float3(0.8, 0.8, 0.7) : float3(0.05, 0.06, 0.05) + input.Look.x, 0);
         }
         """;
     private const string Flat = """
@@ -80,6 +80,80 @@ public sealed class TemporalAntialiasingTests
         for (int i = 0; i < picture.Length; i += 4) file.Write(picture.AsSpan(i, 3));
     }
 
+    [Theory]
+    [InlineData(.67f)]
+    [InlineData(.5f)]
+    public void SmallerPicturesBecomeOneOfFullSize(float scale)
+    {
+        using var bench = new Bench();
+        bench.Graphics.ConfigurePostProcessing(new() { Antialiasing = AntialiasingMode.Temporal });
+        byte[] full = Settled();
+        bench.Graphics.ConfigureSceneOutput(new(true, 1, false, scale));
+        byte[] enlarged = Settled();
+        Assert.True(bench.Graphics.EnlargesOverTime);
+        bench.Graphics.ConfigurePostProcessing(GraphicsPostProcessingSettings.Neutral);
+        byte[] single = Settled();
+        Save(full, "full"); Save(enlarged, $"enlarged-{scale}"); Save(single, $"single-{scale}");
+        double error = Error(enlarged, full), alone = Error(single, full);
+        TestContext.Current.TestOutputHelper?.WriteLine($"scale {scale}: error {alone:F3} -> {error:F3}");
+        Assert.True(error < alone * .5, $"{alone:F3} -> {error:F3}");
+
+        byte[] Settled() { for (int i = 0; i < 120; i++) bench.Render(3); return bench.Capture(3); }
+        static double Error(byte[] picture, byte[] reference)
+        {
+            double sum = 0;
+            for (int i = 1; i < picture.Length; i += 4) sum += Math.Abs(picture[i] - reference[i]);
+            return sum / (Width * Height);
+        }
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(.67f)]
+    public void ShortLightDoesNotLinger(float scale)
+    {
+        using var bench = new Bench();
+        bench.Graphics.ConfigureSceneOutput(new(true, 1, false, scale));
+        bench.Graphics.ConfigurePostProcessing(new() { Antialiasing = AntialiasingMode.Temporal });
+        for (int i = 0; i < 120; i++) bench.Render(3);
+        double dark = Brightness();
+        bench.Light = .3f;
+        for (int i = 0; i < 6; i++) bench.Render(3);
+        double lit = Brightness();
+        bench.Light = 0;
+        for (int i = 0; i < 12; i++) bench.Render(3);
+        double after = Brightness();
+        TestContext.Current.TestOutputHelper?.WriteLine($"light {scale}: {dark:F1} {lit:F1} {after:F1}");
+        Assert.True(lit - dark > 40, $"{dark:F1} {lit:F1}");
+        Assert.InRange(after - dark, -3, (lit - dark) * .12);
+
+        double Brightness() => bench.Capture(3).Where(static (_, index) => index % 4 == 1).Average(static value => value);
+    }
+
+    [Fact]
+    public void ASizeThatChangesCreatesNothingAndKeepsEarlierPictures()
+    {
+        using var bench = new Bench();
+        bench.Graphics.ConfigureSceneOutput(new(true, 1, false, 1, VariableScale: true));
+        bench.Graphics.ConfigurePostProcessing(new() { Antialiasing = AntialiasingMode.Temporal });
+        for (int i = 0; i < 120; i++) bench.Render(3);
+        byte[] before = bench.Capture(3);
+        long buffers = bench.Graphics.WorkTotals.BuffersCreated, memory = bench.Graphics.Diagnostics.Temporal.TargetBytes, resets = bench.Graphics.Diagnostics.Temporal.Resets;
+        for (int step = 0; step <= 10; step++) { bench.Graphics.SetWorldScale(1 - step * .05f); bench.Render(3); }
+        byte[] after = bench.Capture(3);
+        Save(before, "variable-full"); Save(after, "variable-half");
+        double change = before.Zip(after, static (a, b) => (double)Math.Abs(a - b)).Average();
+        TestContext.Current.TestOutputHelper?.WriteLine($"change {change:F3}");
+        Assert.InRange(change, 0, 1.5);
+        Assert.Equal(resets, bench.Graphics.Diagnostics.Temporal.Resets);
+        Assert.Equal(buffers, bench.Graphics.WorkTotals.BuffersCreated);
+        Assert.Equal(memory, bench.Graphics.Diagnostics.Temporal.TargetBytes);
+        Assert.Equal(.5f, bench.Graphics.WorldScale);
+        Assert.Throws<ArgumentOutOfRangeException>(() => bench.Graphics.SetWorldScale(.4f));
+        bench.Graphics.ConfigureSceneOutput(new(true, 1, false, .75f));
+        Assert.Throws<InvalidOperationException>(() => bench.Graphics.SetWorldScale(.6f));
+    }
+
     // Some graphics cards leave out the last column while the picture is shifted to the left.
     [Theory]
     [InlineData(false)]
@@ -103,17 +177,22 @@ public sealed class TemporalAntialiasingTests
         Assert.InRange(worst, 0, 18);
     }
 
-    [Fact]
-    public void MovingBlocksAndSparksLeaveNoTrail()
+    [Theory]
+    [InlineData(1)]
+    [InlineData(.67f)]
+    public void MovingBlocksAndSparksLeaveNoTrail(float scale)
     {
         using var bench = new Bench();
+        bench.Graphics.ConfigureSceneOutput(new(true, 1, false, scale));
         bench.Graphics.ConfigurePostProcessing(new() { Antialiasing = AntialiasingMode.Temporal });
-        for (int i = 0; i < 40; i++) bench.Render(0);
+        // Smaller pictures need longer until the wires are complete.
+        int settling = (int)(40 / (scale * scale));
+        for (int i = 0; i < settling; i++) bench.Render(0);
         byte[] empty = bench.Capture(0);
         // The block crosses the picture in steps of eight pixels.
         for (int i = 0; i < 20; i++) bench.Render(0, block: -0.5f + i * 0.05f, blockMotion: 0.05f);
         byte[] passing = bench.Capture(0, block: 0.5f, blockMotion: 0.05f);
-        Save(empty, "empty"); Save(passing, "block");
+        Save(empty, $"empty-{scale}"); Save(passing, $"block-{scale}");
         // Right behind the block the wires are new and not yet smooth, but nothing of its red is left.
         for (int y = 0; y < Height; y++) for (int x = 0; x < 239; x++)
             Assert.True(passing[(y * Width + x) * 4] - passing[(y * Width + x) * 4 + 1] < 24, $"The block left something at {x}, {y}.");
@@ -123,7 +202,8 @@ public sealed class TemporalAntialiasingTests
         byte[] spark = bench.Capture(0, spark: true);
         Assert.InRange(spark[(40 * Width + 40) * 4 + 2], 200, 255);
         bench.Render(0, spark: true);
-        for (int i = 0; i < 40; i++) bench.Render(0);
+        for (int i = 0; i < settling; i++) bench.Render(0);
+        Save(bench.Capture(0), $"later-{scale}");
         Assert.InRange(Difference(bench.Capture(0), empty, 0, Width), 0, 20);
         bench.Render(0, spark: true);
         Assert.InRange(Difference(bench.Capture(0), empty, 20, 60), 0, 20);
@@ -161,7 +241,7 @@ public sealed class TemporalAntialiasingTests
     [Fact]
     public void ShiftsCoverThePixelAndPositionsMatchTheEarlierCamera()
     {
-        Vector2[] shifts = [.. Enumerable.Range(0, GraphicsTemporalView.Shifts).Select(GraphicsTemporalView.ShiftOf)];
+        Vector2[] shifts = [.. Enumerable.Range(0, GraphicsTemporalView.Shifts).Select(static frame => GraphicsTemporalView.ShiftOf(frame))];
         Assert.Equal(shifts.Length, shifts.Distinct().Count());
         Assert.All(shifts, static shift => Assert.True(Math.Abs(shift.X) < .5f && Math.Abs(shift.Y) < .5f));
         Assert.InRange(shifts.Aggregate(Vector2.Zero, static (sum, shift) => sum + shift).Length() / shifts.Length, 0, .1);
@@ -191,6 +271,7 @@ public sealed class TemporalAntialiasingTests
         internal D3D12GraphicsDevice Graphics { get; }
         internal ulong Scene { get; set; } = 1;
         internal bool EmptyColumn { get; set; }
+        internal float Light { get; set; }
         internal bool Haze { get; init; }
 
         internal Bench()
@@ -230,7 +311,7 @@ public sealed class TemporalAntialiasingTests
             float half = WallDistance / Projection.M11;
             context.SetPipeline(_wires);
             float share = EmptyColumn ? 1 - 1f / Width : 1;
-            context.SetVertexConstants([-1, -1, 2 * share - 1, 2 * share - 1, x - half, -half * Height / Width, DepthAt(WallDistance), half * 2 * share, 0, 0, 0, 0]);
+            context.SetVertexConstants([-1, -1, 2 * share - 1, 2 * share - 1, x - half, -half * Height / Width, DepthAt(WallDistance), half * 2 * share, Light, 0, 0, 0]);
             Quad(context);
             if (block is { } left)
             {
