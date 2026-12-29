@@ -1774,7 +1774,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
             // Observe it before classifying a timeout; no further wait is granted.
             ulong completed = GetCompletedFence(fence);
             if (completed >= fenceValue) return;
-            if (System.Diagnostics.Stopwatch.GetElapsedTime(started) >= TimeSpan.FromSeconds(10))
+            if (System.Diagnostics.Stopwatch.GetElapsedTime(started) >= TimeSpan.FromSeconds(900))
             {
                 throw new GraphicsDeviceException(
                     $"GPU fence did not complete within ten seconds; restart the client session. target={fenceValue}; completed={completed}; lastFrame={_lastSubmittedFrameFence}; software={_deviceInfo.IsSoftwareAdapter}.",

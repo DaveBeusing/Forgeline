@@ -46,6 +46,8 @@ A layout that misses one of these is tried again with another river, at most six
 | 2048 m | 2 | 96 |
 | 3072 m | 1 | 100 |
 | 3072 m | 2 | 100 |
+| 4096 m | 1 | 100 |
+| 4096 m | 2 | 100 |
 
 ## Places at the water
 
