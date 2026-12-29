@@ -27,8 +27,12 @@ public readonly record struct SettlementPlace(SettlementKind Kind, int X, int Z,
 /// <summary>Everything that people built on a generated map: buildings, streets, fields, tree lines and small objects.</summary>
 public sealed class SettlementPlan
 {
+    /// <summary>Limits up to 4,096 m. Older maps depend on them, so they must not change.</summary>
     public const int MaximumObjects = 32_768;
     public const int MaximumObstacles = 4096;
+    /// <summary>Larger maps have up to four times the area.</summary>
+    internal static int MaximumFor(int standard, int widthMeters, int heightMeters) =>
+        (long)widthMeters * heightMeters > 4096L * 4096 ? standard * 4 : standard;
 
     public static SettlementPlan Empty { get; } = new([], [], [], [], [], null);
 

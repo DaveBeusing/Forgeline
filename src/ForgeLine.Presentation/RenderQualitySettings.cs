@@ -22,7 +22,13 @@ public readonly record struct RenderQualitySettings
     public bool? UnitBrightening { get; init; }
     public bool? SoldierMotion { get; init; }
     public bool? FallenSoldiers { get; init; }
+    /// <summary>How much bright light spreads in the picture, from zero to one.</summary>
+    public float? Glow { get; init; }
+    /// <summary>How crisp the picture is, from zero to one.</summary>
+    public float? Sharpness { get; init; }
     public AtmosphereQuality? Atmosphere { get; init; }
+    /// <summary>Light beams and fog in the air. It needs the atmosphere and shadows.</summary>
+    public AirLightQuality? AirLight { get; init; }
     public ParticleQuality? Particles { get; init; }
     public bool? LocalLights { get; init; }
     public WorldEnvironmentSettings Environment { get; init; } = new();
@@ -36,12 +42,15 @@ public readonly record struct RenderQualitySettings
         Environment.Validate(); Vegetation.Validate(); TerrainResidency.Validate();
         if (ResolutionScale is { } scale && (!float.IsFinite(scale) || scale is < .5f or > 1))
             throw new ArgumentOutOfRangeException(nameof(ResolutionScale));
+        if (Glow is { } glow && (!float.IsFinite(glow) || glow is < 0 or > 1)) throw new ArgumentOutOfRangeException(nameof(Glow));
+        if (Sharpness is { } sharpness && (!float.IsFinite(sharpness) || sharpness is < 0 or > 1)) throw new ArgumentOutOfRangeException(nameof(Sharpness));
         if (Antialiasing is { } aa) Require(aa, nameof(Antialiasing));
         if (Shadows is { } shadow) Require(shadow, nameof(Shadows));
         if (AmbientOcclusion is { } occlusion) Require(occlusion, nameof(AmbientOcclusion));
         if (Textures is { } texture) Require(texture, nameof(Textures));
         if (ObjectDetail is { } detail) Require(detail, nameof(ObjectDetail));
         if (Atmosphere is { } atmosphere) Require(atmosphere, nameof(Atmosphere));
+        if (AirLight is { } air) Require(air, nameof(AirLight));
         if (Particles is { } particles) Require(particles, nameof(Particles));
         if (GroundCover is { } cover) Require(cover, nameof(GroundCover));
     }
@@ -73,9 +82,14 @@ public readonly record struct RenderQualitySettings
             return checked((ulong)w * (ulong)h * (8 + 4) +
                 (profile.ResolutionScale < 1 ? (ulong)width * (ulong)height * 4 : 0) + textureAllowance +
                 (profile.AmbientOcclusion.Enabled ? (ulong)w * (ulong)h * 2 : 0) +
+                (profile.Reflections ? (ulong)((w + 1) / 2) * (ulong)((h + 1) / 2) * 8 : 0) +
                 // Motion, and the smoothed picture of this frame and of the one before.
-                (profile.PostProcessing.Temporal ? (ulong)w * (ulong)h * (4 + 2 * 8) : 0) + (ulong)profile.Shadows.PayloadBytes + (ulong)profile.Shadows.ConstantUploadPayloadBytes(buffers) +
-                (ulong)profile.Particles.Capacity * 64 * (ulong)buffers + 12);
+                (profile.PostProcessing.Temporal ? (ulong)w * (ulong)h * (4 + 2 * 8) : 0) +
+                // The colored picture, two sets of shrinking pictures for the glow, and the color table.
+                (profile.PostProcessing.InSteps ? (ulong)w * (ulong)h * 7 + 256 * 1024 : 0) +
+                (ulong)GraphicsAirFrame.BytesFor(profile.AirLight) + (ulong)profile.Shadows.PayloadBytes + (ulong)profile.Shadows.ConstantUploadPayloadBytes(buffers) +
+                (ulong)profile.Particles.GroundMarkCapacity * GraphicsParticle.SizeInBytes * (ulong)buffers + 12 +
+                (ulong)profile.Particles.Capacity * GraphicsParticle.SizeInBytes);
         }
 
         RenderQualityProfile Profile(RenderQuality selected, bool linear, string? fallback)
@@ -83,13 +97,13 @@ public readonly record struct RenderQualitySettings
             bool limited = selected < input.Quality || software;
             int tier = Math.Min((int)selected, (int)RenderQuality.High);
             var shadow = input.Shadows ?? (DirectionalShadowQuality)(tier + 1);
-            var particles = input.Particles ?? (ParticleQuality)(tier + 1);
+            var particles = input.Particles ?? (ParticleQuality)((int)selected + 1);
             var textures = input.Textures ?? (selected == RenderQuality.Low ? TextureDetailQuality.Quarter : TextureDetailQuality.Full);
             var detail = input.ObjectDetail ?? selected;
             if (limited)
             {
                 shadow = (DirectionalShadowQuality)Math.Min((int)shadow, tier + 1);
-                particles = (ParticleQuality)Math.Min((int)particles, tier + 1);
+                particles = (ParticleQuality)Math.Min((int)particles, (int)selected + 1);
                 textures = (TextureDetailQuality)Math.Max((int)textures, selected == RenderQuality.Low ? 2 : 0);
                 detail = (RenderQuality)Math.Min((int)detail, (int)selected);
             }
@@ -109,6 +123,8 @@ public readonly record struct RenderQualitySettings
                 aa = (AntialiasingMode)Math.Min((int)aa, selected == RenderQuality.Low ? 0 : selected == RenderQuality.Medium ? 1 : 2);
                 if (software) atmosphere = AtmosphereQuality.Disabled;
             }
+            // Low keeps the single cheaper pass unless the player asks for more.
+            bool inSteps = linear && !software && (selected != RenderQuality.Low || !limited && (input.Glow > 0 || input.Sharpness > 0 || input.AirLight > AirLightQuality.Off));
             if (!shadowsSupported && shadow != DirectionalShadowQuality.Disabled)
             {
                 shadow = DirectionalShadowQuality.Disabled;
@@ -121,6 +137,9 @@ public readonly record struct RenderQualitySettings
             }
             if (!particlesSupported && particles != ParticleQuality.Disabled)
                 fallback = string.IsNullOrEmpty(fallback) ? "Particle rendering is unsupported." : fallback + " Particle rendering is unsupported.";
+            var air = input.AirLight ?? (AirLightQuality)tier;
+            if (limited) air = (AirLightQuality)Math.Min((int)air, tier);
+            if (!inSteps || atmosphere == AtmosphereQuality.Disabled || shadow == DirectionalShadowQuality.Disabled) air = AirLightQuality.Off;
             return new(input.Quality, selected, linear,
                 new(linear ? shadow : DirectionalShadowQuality.Disabled),
                 linear ? atmosphere : AtmosphereQuality.Disabled,
@@ -128,11 +147,15 @@ public readonly record struct RenderQualitySettings
                 (input.SurfaceDetail ?? selected != RenderQuality.Low) && (!limited || selected != RenderQuality.Low)
                     ? TerrainSurfaceDetailSettings.Default : TerrainSurfaceDetailSettings.Disabled,
                 detail switch { RenderQuality.Low => .8f, RenderQuality.High => 1.1f, RenderQuality.Ultra => 1.25f, _ => 1 },
-                linear ? input.ColorGrade with { Antialiasing = aa } : GraphicsPostProcessingSettings.Neutral, fallback)
+                linear ? input.ColorGrade with { Antialiasing = aa, InSteps = inSteps, Glow = input.Glow ?? (selected == RenderQuality.Low ? 0 : .5f),
+                    // The temporal mode takes some detail, so there it is never left out by default.
+                    Sharpness = input.Sharpness ?? (selected == RenderQuality.Low && aa != AntialiasingMode.Temporal ? 0 : .5f) } : GraphicsPostProcessingSettings.Neutral, fallback)
             {
                 LocalLights = linear && (input.LocalLights ?? true) && shadow != DirectionalShadowQuality.Disabled && selected != RenderQuality.Low
                     ? new(GraphicsLocalLightSettings.MaximumLights, selected == RenderQuality.Medium ? 4 : GraphicsLocalLightSettings.MaximumShadows) : default,
                 AmbientOcclusion = new(occlusion),
+                AirLight = air,
+                Reflections = linear && !software && selected >= RenderQuality.High,
                 ResolutionScale = linear ? input.ResolutionScale ?? 1 : 1,
                 Textures = linear ? textures : TextureDetailQuality.Quarter,
                 VegetationMotion = !limited || selected != RenderQuality.Low ? input.VegetationMotion ?? selected != RenderQuality.Low : false,
@@ -162,6 +185,9 @@ public readonly record struct RenderQualityProfile(RenderQuality Requested, Rend
 {
     public GraphicsLocalLightSettings LocalLights { get; init; }
     public GraphicsAmbientOcclusionSettings AmbientOcclusion { get; init; }
+    public AirLightQuality AirLight { get; init; }
+    /// <summary>Water and puddles mirror what the picture shows around them, not only the sky.</summary>
+    public bool Reflections { get; init; }
     public float ResolutionScale { get; init; } = 1;
     public TextureDetailQuality Textures { get; init; } = TextureDetailQuality.Full;
     public bool VegetationMotion { get; init; } = true;

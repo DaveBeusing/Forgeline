@@ -19,7 +19,7 @@ public sealed class PostFrameIntentTests
         int buffers=device.Inner.Buffers.Count,textures=device.Textures.Count;var diagnostics=renderer.LastDiagnostics;
         var roster=new GraphicsPostFrameRoster();var first=renderer.CapturePostFrameIntent(roster);
         Assert.NotEmpty(first);Assert.Equal(Enumerable.Range(0,first.Length),first.Select(x=>x.Order));
-        Assert.All(first,x=>{Assert.Contains(x.Resources,r=>r.Role=="vertex");Assert.Contains(x.Resources,r=>r.Role=="shared-indices");Assert.NotEmpty(x.IndexRanges);});
+        Assert.All(first,x=>{Assert.Contains(x.Resources,r=>r.Role=="surface");Assert.Contains(x.Resources,r=>r.Role=="shared-indices");Assert.Contains(x.Resources,r=>r.Role=="control");Assert.NotEmpty(x.IndexRanges);});
         Assert.Equal(diagnostics,renderer.LastDiagnostics);Assert.Equal(buffers,device.Inner.Buffers.Count);Assert.Equal(textures,device.Textures.Count);
         first[0].MaterialKeys[0]="changed copied array";Assert.NotEqual(first[0].MaterialKeys[0],renderer.CapturePostFrameIntent(new())[0].MaterialKeys[0]);
         device.Recording=true;Assert.Throws<InvalidOperationException>(()=>renderer.CapturePostFrameIntent(new()));device.Recording=false;

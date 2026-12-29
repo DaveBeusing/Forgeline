@@ -21,10 +21,16 @@ public static class SeededSkirmishText
 public sealed class SeededSkirmishModel
 {
     public const int MaximumSeedLength = 22;
-    private static readonly int[] Sizes = [8, 12, 16];
+    private static readonly int[] Sizes = [8, 12, 16, 24, 32];
+    private readonly SkirmishMachine _machine;
+    public SeededSkirmishModel(SkirmishMachine? machine = null) => _machine = machine ?? SkirmishMachine.Current;
     private bool _rejectedSeed;
     public string SeedText { get; private set; } = "17";
     public int SizeInChunks { get; private set; } = 12;
+    public bool CanShrink => SizeInChunks > Sizes[0];
+    public bool CanGrow => SizeInChunks < Sizes[^1];
+    /// <summary>What the selected size needs, if this computer has less than recommended. Otherwise null.</summary>
+    public string? SizeAdvice => _machine.AdviceFor(SizeInChunks);
     public SeededSkirmishProfile Profile { get; private set; }
     public int Players { get; } = 2;
     public SeededSkirmishState State { get; private set; }
@@ -75,8 +81,7 @@ public sealed class SeededSkirmishModel
         var defaults = new GeneratedMapRecipe();
         recipe = defaults with
         {
-            Terrain = defaults.Terrain with { Generation = defaults.Terrain.Generation with
-            { Seed = seed, WidthInChunks = SizeInChunks, HeightInChunks = SizeInChunks } },
+            Terrain = defaults.Terrain with { Generation = defaults.Terrain.Generation with { Seed = seed } },
             ScatterProfileId = EnvironmentScatterProfile.TemperateWoodsId,
             ScatterDensityPermille = Profile == SeededSkirmishProfile.Sparse ? 350 : 650,
             SettlementProfileId = Profile switch
@@ -87,6 +92,7 @@ public sealed class SeededSkirmishModel
                 _ => null
             }
         };
+        recipe = recipe.WithSize(SizeInChunks, SizeInChunks);
         recipe.Validate();
         return true;
     }

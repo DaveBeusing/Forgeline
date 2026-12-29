@@ -14,6 +14,41 @@ public sealed class BattlefieldIntelligenceSystemTests
     private static readonly FactionId RedFaction = new(2);
 
     [Fact]
+    public void SightCirclesCoverExactlyTheCellsTheyTouch()
+    {
+        var random = new Random(610);
+        var store = new FactionIntelligenceStore();
+        float size = store.Settings.CellSizeMeters;
+        var explored = new HashSet<VisibilityCellCoordinate>();
+        for (uint tick = 1; tick <= 40; tick++)
+        {
+            store.BeginTick(new SimulationTick(tick));
+            var visible = new HashSet<VisibilityCellCoordinate>();
+            for (int circle = 0; circle < 3; circle++)
+            {
+                var center = new Vector3(random.NextSingle() * 2400 - 1200, 0, random.NextSingle() * 2400 - 1200);
+                float radius = 1 + random.NextSingle() * 260;
+                var middle = store.WorldToCell(center);
+                int reach = (int)(radius / size) + 2, added = 0;
+                for (int z = middle.Z - reach; z <= middle.Z + reach; z++)
+                for (int x = middle.X - reach; x <= middle.X + reach; x++)
+                {
+                    float dx = center.X - Math.Clamp(center.X, x * size, x * size + size);
+                    float dz = center.Z - Math.Clamp(center.Z, z * size, z * size + size);
+                    if (dx * dx + dz * dz <= radius * radius && visible.Add(new(x, z))) added++;
+                }
+
+                Assert.Equal(added, store.MarkVisibleCircle(BlueFaction, center, radius));
+            }
+
+            explored.UnionWith(visible);
+            Assert.Equal((visible.Count, explored.Count), (store.GetVisibleCellCount(BlueFaction), store.GetExploredCellCount(BlueFaction)));
+            Assert.Equal(explored.Order().Select(cell => new VisibilityCellSnapshot(cell,
+                visible.Contains(cell) ? IntelligenceState.Visible : IntelligenceState.Explored)), store.Capture(BlueFaction).Cells);
+        }
+    }
+
+    [Fact]
     public void ExplorationPersistsAfterVisualVisibilityIsLost()
     {
         var simulation = new SimulationCoordinator();

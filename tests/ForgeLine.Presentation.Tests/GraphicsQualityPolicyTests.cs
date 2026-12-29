@@ -22,9 +22,40 @@ public sealed class GraphicsQualityPolicyTests
         Assert.Equal(wind, profile.VegetationMotion);
         Assert.Equal(quality != RenderQuality.Low, profile.SoldierMotion);
         Assert.Equal(quality != RenderQuality.Low, profile.FallenSoldiers);
+        Assert.Equal((quality != RenderQuality.Low, quality == RenderQuality.Low ? 0 : .5f), (profile.PostProcessing.InSteps, profile.PostProcessing.Glow));
         Assert.Equal(occlusion, profile.AmbientOcclusion.Quality);
+        Assert.Equal(quality >= RenderQuality.High, profile.Reflections);
         Assert.Equal(settings, profile.RequestedSettings);
-        Assert.InRange(profile.Particles.Capacity, 0, 4096);
+        Assert.Equal((ParticleQuality)((int)quality + 1), profile.Particles.Quality);
+        Assert.InRange(profile.Particles.Capacity, 16_384, 262_144);
+    }
+
+    [Fact]
+    public void LightInTheAirFollowsThePresetAndNeedsHazeShadowsAndTheSteps()
+    {
+        AirLightQuality Air(RenderQualitySettings settings, bool software = false) => settings.Resolve(true, software, 1920, 1080, 3).AirLight;
+        Assert.Equal([AirLightQuality.Off, AirLightQuality.Normal, AirLightQuality.High, AirLightQuality.High],
+            Enum.GetValues<RenderQuality>().Select(quality => Air(new() { Quality = quality })));
+        Assert.Equal(AirLightQuality.Off, Air(new() { AirLight = AirLightQuality.Off }));
+        Assert.Equal(AirLightQuality.High, Air(new() { AirLight = AirLightQuality.High }));
+        Assert.Equal(AirLightQuality.Normal, Air(new() { Quality = RenderQuality.Low, Atmosphere = AtmosphereQuality.Height, AirLight = AirLightQuality.Normal }));
+        Assert.Equal(AirLightQuality.Off, Air(new() { Quality = RenderQuality.Low, AirLight = AirLightQuality.Normal }));
+        Assert.Equal(AirLightQuality.Off, Air(new() { Atmosphere = AtmosphereQuality.Disabled }));
+        Assert.Equal(AirLightQuality.Off, Air(new() { Shadows = DirectionalShadowQuality.Disabled }));
+        Assert.Equal(AirLightQuality.Off, Air(new() { AirLight = AirLightQuality.High }, software: true));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new RenderQualitySettings { AirLight = (AirLightQuality)9 }.Validate());
+    }
+
+    [Fact]
+    public void GlowAndSharpnessWorkInEveryPresetButNotWithoutAGraphicsCard()
+    {
+        var low = new RenderQualitySettings { Quality = RenderQuality.Low };
+        Assert.True((low with { Glow = .75f }).Resolve(true, false, 1920, 1080, 3).PostProcessing is { InSteps: true, Glow: .75f, Sharpness: 0 });
+        Assert.True((low with { Sharpness = .25f }).Resolve(true, false, 1920, 1080, 3).PostProcessing is { InSteps: true, Glow: 0, Sharpness: .25f });
+        Assert.False((low with { Glow = 0 }).Resolve(true, false, 1920, 1080, 3).PostProcessing.InSteps);
+        Assert.False(new RenderQualitySettings { Glow = 1 }.Resolve(true, true, 1920, 1080, 3).PostProcessing.InSteps);
+        Assert.Throws<ArgumentOutOfRangeException>(() => (low with { Glow = 1.5f }).Validate());
+        Assert.Throws<ArgumentOutOfRangeException>(() => (low with { Sharpness = float.NaN }).Validate());
     }
 
     [Fact]
@@ -75,13 +106,14 @@ public sealed class GraphicsQualityPolicyTests
         var software = settings.Resolve(true, true, 320, 240, 3);
         Assert.Equal(RenderQuality.Low, software.Active);
         Assert.Equal(1024, software.Shadows.Resolution);
-        Assert.Equal(512, software.Particles.Capacity);
+        Assert.Equal(16_384, software.Particles.Capacity);
         Assert.Equal(TextureDetailQuality.Quarter, software.Textures);
         Assert.Equal(AntialiasingMode.Disabled, software.PostProcessing.Antialiasing);
         RenderQualitySettings temporal = settings with { Antialiasing = AntialiasingMode.Temporal, Quality = RenderQuality.Ultra };
         Assert.True(temporal.Resolve(true, false, 1920, 1080, 3).PostProcessing.Temporal);
         Assert.False(temporal.Resolve(true, true, 1920, 1080, 3).PostProcessing.Temporal);
         Assert.False(software.AmbientOcclusion.Enabled);
+        Assert.False(software.Reflections);
         Assert.False(settings.Resolve(true, false, 320, 240, 3, occlusionSupported: false).AmbientOcclusion.Enabled);
         Assert.Contains("Software", software.FallbackReason);
         Assert.Equal(settings, software.RequestedSettings);

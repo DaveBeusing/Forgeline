@@ -15,6 +15,11 @@
       "level": 2,
       "assetId": "mesh.world.settlement.water_tower_lod2",
       "maxDistance": 1260
+    },
+    {
+      "level": 3,
+      "assetId": "mesh.world.settlement.water_tower_lod3",
+      "maxDistance": 2520
     }
   ]
 }

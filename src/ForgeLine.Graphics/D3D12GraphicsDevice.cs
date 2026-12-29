@@ -171,7 +171,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
             _rtvHeap = _device.CreateDescriptorHeap(
                 new DescriptorHeapDescription(
                     DescriptorHeapType.RenderTargetView,
-                    (uint)configuration.BufferCount + 6));
+                    (uint)configuration.BufferCount + 8));
             _rtvDescriptorSize =
                 _device.GetDescriptorHandleIncrementSize(DescriptorHeapType.RenderTargetView);
             _dsvHeap = _device.CreateDescriptorHeap(
@@ -277,11 +277,11 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
                 Temporal = TemporalDiagnostics,
                 PostProcessing = new(true, _sceneOutput.Enabled ? _postProcessing.Antialiasing : AntialiasingMode.Disabled,
                     _sceneOutput.ResolutionScale, _sceneTarget is null ? 0 : 1, _sceneTarget is null ? 0 : checked((long)WorldWidth * WorldHeight * 8),
-                    0, TemporalAntialiasing ? 2 : 0, _sceneOutput.Enabled ? (_postProcessing.EdgeBlend > 0 ? 5 : 1) * (ScaledScene ? 4 : 1) : 0, _gpuTimingFence, _compositeGpuMilliseconds),
+                    0, TemporalAntialiasing ? 2 : 0, _sceneOutput.Enabled ? (_postProcessing.EdgeBlend > 0 ? 5 : 1) * (ScaledScene ? 4 : 1) : 0, _gpuTimingFence, _compositeGpuMilliseconds) { FinishBytes = FinishBytes },
                 Particles = new(_particleDepth, _particleGpuFence, _particleGpu, _particleDepth ? 1 : 0),
                 Frame = new GraphicsFrameDiagnostics(
                     new GraphicsFramePlan(_surfaceLifecycle.Width, _surfaceLifecycle.Height, _configuration.BufferCount, _sceneOutput.Enabled, _directionalShadows.Resolution, _atmosphere.Enabled || _particleDepth, _sceneOutput.ResolutionScale,
-                        Math.Max(1, _directionalShadows.CascadeCount), _ambientOcclusion.Enabled, TemporalAntialiasing),
+                        Math.Max(1, _directionalShadows.CascadeCount), _ambientOcclusion.Enabled, TemporalAntialiasing, halfSmoke: _sceneOutput.Enabled && _particleDepth),
                     _cpuTimingSubmission, _worldCpuMilliseconds, _overlayCpuMilliseconds,
                     _gpuTimingFence, _worldGpuMilliseconds, _overlayGpuMilliseconds)
                 {
@@ -382,6 +382,8 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
             throw new NotSupportedException("Shadow receiver pipelines require enabled directional shadows.");
         if (description.SceneDepthReceiver && !_particleDepth)
             throw new NotSupportedException("Particle depth must be configured before pipeline creation.");
+        if (description.SceneColorReceiver && !SceneReflections)
+            throw new NotSupportedException("Reflections of the scene must be configured before pipeline creation.");
         // The frame tape records every native creation in order and takes no prepared or stored pipeline.
         if (_postFrameTape is null) return CreatePreparedOrNew(description, creationStarted);
 
@@ -678,8 +680,9 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         _recordingNumber++;
         _constantOffset = 256;
         _shadowRecorded = _shadowRecording = _worldDrawRecorded = false;
-        _particleRecording = _particleRecorded = false;
+        _particleRecording = _particleRecorded = _smokeRecording = _smokeRecorded = false;
         _atmosphereView = null;
+        _airLit = false;
         _ambientOcclusionView = null;
         _recordedOcclusion = false;
         _temporalView = null;
@@ -912,6 +915,9 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         ReleaseCompute();
         ReleaseDirectionalShadows();
         ReleaseParticleQueries();
+        _reflectionCopy?.Dispose();
+        _smokeLayer?.Dispose();
+        ReleaseFinishSteps();
         if (_renderTargets is not null)
         {
             ReleaseRenderTargets();
@@ -1231,7 +1237,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         _sceneOutput.Enabled && _passState.Current == GraphicsFramePass.World
         ? GraphicsFrameTargetFormat.Rgba16Float : GraphicsFrameTargetFormat.Rgba8Unorm;
 
-    internal bool BeginPass(GraphicsFramePass pass)
+    internal bool BeginPass(GraphicsFramePass pass, D3D12GraphicsCommandContext context)
     {
         ValidateRecording();
         if (_shadowRecording || _particleRecording) throw new InvalidOperationException("End shadow/particle submission before entering world or overlay passes.");
@@ -1240,7 +1246,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         long now = System.Diagnostics.Stopwatch.GetTimestamp();
         _recordedWorldCpuMilliseconds = System.Diagnostics.Stopwatch.GetElapsedTime(_passStartedAt, now).TotalMilliseconds;
         WritePassBoundary();
-        ComposeScene();
+        ComposeScene(context);
         EnterFramePass(GameFramePass.Overlay);
         _commandList.OMSetRenderTargets(PictureRtv, OverlayDsv);
         WriteOverlayBoundary();
@@ -1378,14 +1384,22 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         CreateSceneViews();
         CreateOcclusionViews();
         CreateTemporalViews();
+        CreateReflectionView();
+        CreateSmokeView();
+        CreateFinishResources();
+        CreateAirResources();
         CreateShadowViews();
     }
 
     private void ReleaseRenderTargets()
     {
+        ReleaseFinishResources();
+        ReleaseAirResources();
         ReleaseSceneViews();
         ReleaseOcclusionViews();
         ReleaseTemporalViews();
+        ReleaseTargetView(ref _reflectionDescriptor);
+        ReleaseTargetView(ref _smokeDescriptor);
         ReleaseShadowViews();
         ReleaseAtmosphereDepthView();
         ReleaseFrameTargets();

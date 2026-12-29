@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.damage.barn_dark_b.ruined_lod2",
+  "type": "mesh",
+  "source": "barn_dark_b.ruined_lod2.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

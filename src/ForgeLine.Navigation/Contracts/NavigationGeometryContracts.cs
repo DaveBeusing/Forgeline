@@ -39,8 +39,9 @@ public sealed class NavigationCollisionFrame
             throw new ArgumentException("Collision frame exceeds its configured bound.", nameof(bodies));
         if (!Finite(coverage.Minimum) || !Finite(coverage.Maximum))
             throw new ArgumentException("Coverage bounds must be finite.", nameof(coverage));
-        var identities = new HashSet<NavigationObstacleIdentity>();
-        foreach (NavigationCollisionBody body in bodies)
+        HashSet<NavigationObstacleIdentity> identities = s_identities ??= new(ReusedIdentities);
+        if (bodies.Length > ReusedIdentities) identities = new(bodies.Length); else identities.Clear();
+        foreach (ref readonly NavigationCollisionBody body in bodies)
         {
             if (!body.Pose.IsValid || !Finite(body.HalfExtents) ||
                 body.HalfExtents.X <= 0 || body.HalfExtents.Y <= 0 || body.HalfExtents.Z <= 0 ||
@@ -54,8 +55,15 @@ public sealed class NavigationCollisionFrame
         Coverage = coverage;
         IsComplete = isComplete;
         BodyPosesAreFixed = bodyPosesAreFixed;
-        Bodies = Array.AsReadOnly(bodies.ToArray());
+        _bodies = bodies.ToArray();
+        Bodies = Array.AsReadOnly(_bodies);
     }
+
+    // Moving vehicles build a small frame several times per step.
+    private const int ReusedIdentities = 128;
+    [ThreadStatic] private static HashSet<NavigationObstacleIdentity>? s_identities;
+    private readonly NavigationCollisionBody[] _bodies;
+    internal ReadOnlySpan<NavigationCollisionBody> BodySpan => _bodies;
 
     public NavigationWorldSnapshot World { get; }
     public ulong Tick { get; }
