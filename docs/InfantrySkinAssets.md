@@ -92,6 +92,8 @@ The posture comes from the suppression level and the [cover area](CoverAndVisual
 
 The simulation knows one position, one direction and one health value per squad. `SquadMovement` leads every soldier to his own place around it. Nothing of this reaches the simulation, saves or the network.
 
+![A village before and now: a squad on the street, one behind a house, one in a trench, and one that has just lost two soldiers](evidence/squad-formations/before-after.jpg)
+
 | Where the squad is | How it stands |
 | --- | --- |
 | Open ground | Wedge with the leader in front, waiting soldiers watch all sides |
@@ -152,6 +154,8 @@ Up to 400 squads, that is 1,600 soldiers, move at the same time. If more are vis
 | Every squad is just changing its action | 4.61 ms | 1.39 ms | 1.3 MB |
 | All actions, soldier movement off | 0.35 ms | 0.16 ms | 1.3 MB |
 | Every squad is changing, soldier movement off | 3.44 ms | 0.90 ms | 1.3 MB |
+
+Places of their own for all soldiers add up to 0.1 ms per frame. `SquadMovementBenchmarks` measures how the places are found: 0.7 ms per simulation step for 400 squads behind walls, 1.2 ms if all of them march. This happens on the thread that prepares the picture, beside the simulation.
 
 Before, the processor moved every vertex. It could show 24 different poses, and 200 squads took up to 11.8 ms and 24 MB of uploads. With temporal antialiasing the joints of the last picture are sent as well, which doubles the upload.
 
