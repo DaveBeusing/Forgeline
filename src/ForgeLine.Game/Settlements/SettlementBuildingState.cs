@@ -1,5 +1,6 @@
 using System.Numerics;
 using ForgeLine.Navigation;
+using ForgeLine.Simulation;
 using ForgeLine.World;
 
 namespace ForgeLine.Game;
@@ -11,7 +12,10 @@ public enum SettlementMaterialClass : byte { Wood, Brick, Concrete, Metal }
 public sealed record SettlementBuildingDefinition(int ObjectIndex, SettlementMaterialClass Material,
     int MaximumHealth, AxisAlignedBounds Bounds, bool RetainsCore, IReadOnlyList<AxisAlignedBounds> OriginalObstacles);
 
-public readonly record struct SettlementBuildingChange(int ObjectIndex, int Health);
+public readonly record struct SettlementBuildingChange(int ObjectIndex, int Health)
+{
+    public ulong StageChangedAtTick { get; init; }
+}
 public readonly record struct SettlementBuildingCondition(int Health, int MaximumHealth, SettlementBuildingStage Stage);
 
 /// <summary>Only changed health is stored. Map objects and unchanged/intact conditions remain implied.</summary>
@@ -19,11 +23,13 @@ public sealed class SettlementBuildingState
 {
     private readonly Dictionary<int, SettlementBuildingDefinition> _byObject = new();
     private readonly SortedDictionary<int, int> _health = new();
+    private readonly Dictionary<int, ulong> _stageTicks = new();
     private readonly AxisAlignedBounds[] _permanent;
     private readonly List<AxisAlignedBounds> _static = new();
     private readonly List<AxisAlignedBounds> _scenery = new();
     private readonly List<AxisAlignedBounds> _rubble = new();
     private ulong _builtGeometry;
+    private ulong _tick;
 
     public SettlementBuildingState(BattlefieldDefinition map)
     {
@@ -78,7 +84,11 @@ public sealed class SettlementBuildingState
         return new(health, definition.MaximumHealth, stage);
     }
 
-    public SettlementBuildingChange[] CaptureChanges() => _health.Select(pair => new SettlementBuildingChange(pair.Key, pair.Value)).ToArray();
+    public SettlementBuildingChange[] CaptureChanges() => _health.Select(pair => new SettlementBuildingChange(pair.Key, pair.Value)
+        { StageChangedAtTick = _stageTicks.GetValueOrDefault(pair.Key) }).ToArray();
+
+    internal void BeginDamageTick(SimulationTick tick) => _tick = tick.Value;
+    internal ulong StageChangedAtTick(int objectIndex) => _stageTicks.GetValueOrDefault(objectIndex);
 
     internal bool ApplyDamage(int objectIndex, int damage)
     {
@@ -87,6 +97,7 @@ public sealed class SettlementBuildingState
         int after = Math.Max(0, before.Health - damage);
         if (after == before.Health) return false;
         _health[objectIndex] = after;
+        if (GetCondition(objectIndex).Stage != before.Stage) _stageTicks[objectIndex] = _tick;
         if (after == 0) GeometryVersion++;
         return true;
     }
