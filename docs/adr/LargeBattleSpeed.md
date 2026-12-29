@@ -18,7 +18,8 @@ Every change but one keeps the results bit for bit. The state after a battle was
 - **Sight** marks whole rows of a circle in tiles of 64 x 64 bits. Sensors that may trace every enemy in range no longer sort them.
 - **Navigation** samples the terrain once per map and cell size. A new building only changes what is blocked. Before, every building sampled the whole map again.
 - **Route search** compares a vehicle with all four sides of an obstacle at once.
-- **Movement near trucks** builds the picture of the nearby trucks once per step and reuses its buffers.
+- **Movement near trucks** builds the picture of the nearby trucks once per step and reuses its buffers. It skips bodies that are too far away before it turns or sweeps them.
+- **Waiting trucks** look up the roads in their area in an index instead of testing all roads of the map.
 
 One change affects results:
 
@@ -30,7 +31,20 @@ A match with such an order therefore runs differently than before. Saves replay 
 
 ## Measurements
 
-@@MEASURE@@
+500 units per side on an 8,192 m map, two computer opponents, 36,000 ticks (30 minutes of play), one thread. The machine is a virtual one with four slow processors, and another match ran beside the measurement. The report without its raw samples is in [battle-500-per-side.json](../evidence/large-battle/battle-500-per-side.json).
+
+| Value | First 36,000 ticks measured | After the last changes |
+| --- | ---: | ---: |
+| Tick p50 | 57.5 ms | 38.6 ms |
+| Tick p95 | 83.9 ms | 57.0 ms |
+| Tick p99 | 97.2 ms | 68.3 ms |
+| Longest tick | 301 ms | 239 ms |
+| Ticks above 100 ms | 313 | 55 |
+| Memory per tick | 5.8 MB | 4.3 MB |
+
+The first column already contains a part of the changes. Before all of them only short runs were measured, with 99 ms for a typical tick in battle. An ordered unit moves after one tick at p99, and after 53 ticks at worst.
+
+The limits of p95 25 ms and p99 40 ms are therefore missed on this machine. Vehicles on the ground (10.5 ms on average), sight (8.0 ms), loading (4.6 ms) and supply (4.4 ms) take the most time.
 
 ## Consequences
 
