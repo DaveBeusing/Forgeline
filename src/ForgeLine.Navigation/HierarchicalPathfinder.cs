@@ -39,7 +39,8 @@ public sealed class HierarchicalPathfinder
         NavigationWorld world = World;
         NavigationGrid grid = world.Grid;
         Vector3 requestedDestination = destination;
-        bool projectedStart = false;
+        bool projectedStart = false, openEnd = false;
+        Vector3? lastSteps = null;
 
         if (!grid.TryWorldToCell(
                 start,
@@ -62,7 +63,7 @@ public sealed class HierarchicalPathfinder
         if (!grid.IsTraversable(startCell, capabilities))
         {
             if (!projectBlockedEndpoints ||
-                !TryProjectEndpoint(grid, start, capabilities, out startCell))
+                !TryProjectEndpoint(grid, start, capabilities, out startCell, out _))
             {
                 return Failure(world.Version, NavigationFailureReason.StartBlocked);
             }
@@ -73,12 +74,13 @@ public sealed class HierarchicalPathfinder
         if (!grid.IsTraversable(destinationCell, capabilities))
         {
             if (!projectBlockedEndpoints ||
-                !TryProjectEndpoint(grid, destination, capabilities, out destinationCell))
+                !TryProjectEndpoint(grid, destination, capabilities, out destinationCell, out openEnd))
             {
                 return Failure(world.Version, NavigationFailureReason.DestinationBlocked);
             }
 
             destination = grid.GetCellCenter(destinationCell);
+            if (openEnd) lastSteps = requestedDestination;
         }
 
         NavigationSectorGraph graph =
@@ -165,6 +167,8 @@ public sealed class HierarchicalPathfinder
         {
             waypoints = [grid.GetCellCenter(startCell), .. waypoints];
         }
+        if (lastSteps is { } end)
+            waypoints = local.Cells.Length <= 1 && grid.IsOpenLine(start, end) ? [end] : [.. waypoints, end];
         float length =
             CalculateRouteLength(start, waypoints);
 
@@ -211,15 +215,35 @@ public sealed class HierarchicalPathfinder
         NavigationGrid grid,
         Vector3 position,
         in NavigationCapabilities capabilities,
-        out NavigationCellCoordinate projected)
+        out NavigationCellCoordinate projected,
+        out bool open)
     {
         projected = default;
+        // A house blocks whole cells. Soldiers still find room between its wall and the middle of the next free cell.
+        bool onFoot = open = capabilities.MovementClass == NavigationMovementClass.Infantry && grid.IsOpenGround(position, capabilities);
         if (!grid.TryWorldToCell(position, out NavigationCellCoordinate origin))
         {
             return false;
         }
 
         float bestDistance = float.PositiveInfinity;
+        if (onFoot)
+        {
+            for (int z = origin.Z - 2; z <= origin.Z + 2; z++)
+                for (int x = origin.X - 2; x <= origin.X + 2; x++)
+                {
+                    var candidate = new NavigationCellCoordinate(x, z);
+                    if (!grid.IsTraversable(candidate, capabilities)) continue;
+                    Vector3 center = grid.GetCellCenter(candidate), delta = center - position;
+                    float distance = delta.X * delta.X + delta.Z * delta.Z;
+                    if (distance >= bestDistance || !grid.IsOpenLine(position, center)) continue;
+                    bestDistance = distance;
+                    projected = candidate;
+                }
+            if (float.IsFinite(bestDistance)) return true;
+            open = false;
+        }
+
         for (int z = origin.Z - 2; z <= origin.Z + 2; z++)
         {
             for (int x = origin.X - 2; x <= origin.X + 2; x++)

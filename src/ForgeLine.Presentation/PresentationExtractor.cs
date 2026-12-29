@@ -1345,9 +1345,11 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     {
         if (entities.TryGetComponent(entity, out SuppressionState suppression) && suppression.Level != SuppressionLevel.Normal)
             return suppression.Level == SuppressionLevel.Pinned ? InfantryPosture.Pinned : InfantryPosture.Suppressed;
-        return _cover is not null && entities.TryGetComponent(entity, out WorldTransform transform) &&
-            _cover.ProtectionAt(transform.Position).DamageMultiplier < 1
-                ? InfantryPosture.Cover : InfantryPosture.Standing;
+        if (_cover is null || !entities.TryGetComponent(entity, out WorldTransform transform)) return InfantryPosture.Standing;
+        // A squad that only walks past a wall stays on its feet.
+        bool rests = !entities.TryGetComponent(entity, out GroundMovementState motion) || motion.Velocity.LengthSquared() < .04f;
+        InfantryProtection protection = rests ? _cover.ProtectionAt(transform.Position) : _cover.ProtectionAllAround(transform.Position);
+        return protection.DamageMultiplier < 1 ? InfantryPosture.Cover : InfantryPosture.Standing;
     }
 
     private void CaptureWorldAudioEntity(EntityRegistry entities, EntityId entity, Vector3 position,
