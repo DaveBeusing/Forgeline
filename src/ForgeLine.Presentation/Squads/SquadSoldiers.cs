@@ -1,0 +1,65 @@
+using System.Numerics;
+
+namespace ForgeLine.Presentation.Squads;
+
+/// <summary>Where one soldier of a squad is and what he does.</summary>
+/// <param name="Place">Metres to the left (X) and ahead (Y) of the squad.</param>
+/// <param name="Turn">Radians by which he looks further to the left than the squad.</param>
+/// <param name="Rise">Metres that his ground is higher than the squad.</param>
+/// <param name="Pose">What he does. Every soldier walks for himself.</param>
+/// <param name="Velocity">Metres per second to his left (X) and ahead of him (Y).</param>
+internal readonly record struct Soldier(bool IsPresent, Vector2 Place, float Turn, float Rise, InfantryAnimationPose Pose, Vector2 Velocity);
+
+/// <summary>
+/// The soldiers of one squad after a completed tick. This is only a picture that follows from the squad, its surroundings
+/// and its identity. The simulation knows a squad as a single unit and none of this is saved.
+/// </summary>
+internal sealed class SquadSoldiers(Soldier[] soldiers) : IEquatable<SquadSoldiers>
+{
+    internal const int Count = 4;
+    /// <summary>No soldier goes farther from the middle of his squad.</summary>
+    internal const float MostDistance = 4;
+    /// <summary>Metres to the left and ahead at which the figures stand in the mesh. PLACES in infantry_poses.py has the same.</summary>
+    internal static readonly Vector2[] MeshPlaces = [new(.09f, .40f), new(-.72f, .25f), new(.72f, -.25f), new(-.34f, -.72f)];
+
+    internal ReadOnlySpan<Soldier> All => soldiers;
+    internal Soldier this[int index] => soldiers[index];
+
+    public bool Equals(SquadSoldiers? other) => ReferenceEquals(this, other) || other is not null && All.SequenceEqual(other.All);
+    public override bool Equals(object? obj) => Equals(obj as SquadSoldiers);
+    public override int GetHashCode() => HashCode.Combine(soldiers[0].Place, soldiers[1].Place, soldiers[2].Place, soldiers[3].Place);
+
+    /// <summary>Soldiers who can still be seen standing. One is left as long as the squad lives.</summary>
+    internal static int Strength(double health, double maximum) =>
+        !(maximum > 0) || !(health > 0) ? 0 : Math.Clamp((int)Math.Ceiling(health / maximum * Count - 1e-9), 1, Count);
+
+    /// <summary>
+    /// Whether a soldier is among the first <paramref name="strength"/>. The leader is the last to fall, because the squad
+    /// speaks and shoots through him. The others follow in an order of their own for every squad.
+    /// </summary>
+    internal static bool Stands(int soldier, int strength, uint seed)
+    {
+        if (soldier == 0) return strength > 0;
+        int first = (int)(seed % 3), second = (int)(seed / 3 % 2);
+        int rank = (soldier - 1 - first + 3) % 3;
+        if (rank > 0 && second == 1) rank = 3 - rank;
+        return rank + 1 < strength;
+    }
+
+    /// <summary>Where the feet of a soldier are in the world, for squads whose instance is in the middle of the ground plan.</summary>
+    internal static bool TryLocate(in RenderInstance squad, int soldier, out Vector3 feet)
+    {
+        Soldier found = squad.MechanicalPose.Infantry.SoldierAt(soldier);
+        feet = squad.Transform.Position + Vector3.Transform(new Vector3(found.Place.X, 0, found.Place.Y), squad.Transform.Rotation);
+        feet.Y += found.Rise - squad.Transform.Scale.Y * .5f;
+        return found.IsPresent;
+    }
+
+    internal static Soldier Interpolate(in Soldier before, in Soldier now, float alpha) => !before.IsPresent || !now.IsPresent ? now : now with
+    {
+        Place = Vector2.Lerp(before.Place, now.Place, alpha),
+        Turn = before.Turn + MathF.IEEERemainder(now.Turn - before.Turn, MathF.Tau) * alpha,
+        Rise = before.Rise + (now.Rise - before.Rise) * alpha,
+        Pose = InfantryAnimationPose.Interpolate(before.Pose, now.Pose, alpha)
+    };
+}

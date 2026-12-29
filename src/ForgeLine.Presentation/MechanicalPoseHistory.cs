@@ -1,5 +1,6 @@
 using System.Numerics;
 using ForgeLine.Core;
+using ForgeLine.Presentation.Squads;
 using ForgeLine.Simulation;
 
 namespace ForgeLine.Presentation;
@@ -33,7 +34,8 @@ internal sealed class MechanicalPoseHistory
     }
 
     public MechanicalPose Capture(EntityId entity, Vector3 position, Quaternion rotation,
-        bool active, bool shot, float elevation, bool openDoor, bool allowDoorMotion = true, InfantryActionInput infantry = default)
+        bool active, bool shot, float elevation, bool openDoor, bool allowDoorMotion = true, InfantryActionInput infantry = default,
+        SquadInput squad = default)
     {
         // A completed tick owns one cosmetic pose per full entity identity.
         // In particular, a second extraction must not lose a one-shot recoil.
@@ -42,6 +44,7 @@ internal sealed class MechanicalPoseHistory
         bool found = _previous.TryGetValue(entity, out Entry previous);
         MechanicalPose pose = found ? previous.Pose : new MechanicalPose(true, 0, 0, _seconds, -1, elevation, 0);
         double travel = 0, ahead = 0;
+        bool travels = false;
         InfantryMotion motion = default;
         if (found)
         {
@@ -49,6 +52,7 @@ internal sealed class MechanicalPoseHistory
             // Teleports reset visual travel instead of producing extreme wheel spin.
             if (delta.LengthSquared() < 400)
             {
+                travels = true;
                 travel = Vector3.Dot(delta, Vector3.Transform(Vector3.UnitZ, rotation));
                 if (_step > 0 && infantry.Enabled)
                 {
@@ -75,8 +79,48 @@ internal sealed class MechanicalPoseHistory
         };
         pose = pose with { Infantry = InfantryAnimationState.Advance(pose.Infantry, infantry, _step, motion,
             pose.LastShotSeconds < 0 ? -1 : pose.Seconds - pose.LastShotSeconds) };
+        if (squad.Surroundings is not null && pose.Infantry.IsSpecified) pose = pose with { Infantry = pose.Infantry with
+            { Soldiers = Soldiers(entity, position, rotation, pose, infantry, squad, found && travels ? previous : null), SoldiersBefore = null } };
         _current.Add(entity, new Entry(position, pose, rotation, ahead));
         return pose;
+    }
+
+    private SquadSoldiers? Soldiers(EntityId entity, Vector3 position, Quaternion rotation, in MechanicalPose pose, in InfantryActionInput input, in SquadInput squad, Entry? before)
+    {
+        if (input.Wreck)
+        {
+            // What is left of the squad falls where it stood. A wreck without that memory shows all of them.
+            SquadSoldiers? standing = before?.Pose.Infantry.Soldiers ??
+                (_previous.TryGetValue(squad.Source, out Entry source) ? source.Pose.Infantry.Soldiers : null);
+            return standing is null ? null : SquadMovement.Fall(standing, pose.Infantry with { Soldiers = null });
+        }
+        Vector3 way = before is { } last ? position - last.Position : Vector3.Zero;
+        return SquadMovement.Advance(before?.Pose.Infantry.Soldiers, before?.Position ?? position, before?.Rotation ?? rotation,
+            new(position - new Vector3(0, squad.MiddleHeight, 0), rotation, new(way.X, way.Z), _seconds, _step, squad.Strength, entity.Index * 0x9E3779B1u ^ entity.Generation, input,
+                pose.LastShotSeconds < 0 ? -1 : pose.Seconds - pose.LastShotSeconds), squad.Surroundings!);
+    }
+
+    internal double Seconds => _seconds;
+
+    /// <summary>The soldiers of a visible squad in the last completed tick and where the squad was.</summary>
+    internal bool TryGetSoldiersBefore(EntityId entity, out SquadSoldiers soldiers, out Vector3 position, out Quaternion rotation)
+    {
+        soldiers = null!; position = default; rotation = default;
+        if (!_previous.TryGetValue(entity, out Entry previous) || previous.Pose.Infantry.Soldiers is not { } before) return false;
+        (soldiers, position, rotation) = (before, previous.Position, previous.Rotation);
+        return true;
+    }
+
+    /// <summary>A muzzle is measured on the mesh, where the first soldier stands in a fixed place. Here it goes along with him.</summary>
+    internal Vector3 MoveMuzzle(EntityId squad, Vector3 position, Vector3 muzzle)
+    {
+        // Events come before the instances of their tick, so the soldiers of the last tick are the newest ones.
+        if (!(_current.TryGetValue(squad, out Entry entry) || _previous.TryGetValue(squad, out entry)) || entry.Pose.Infantry.Soldiers is not { } soldiers || !soldiers[0].IsPresent) return muzzle;
+        Soldier leader = soldiers[0];
+        float yaw = SquadMovement.YawOf(entry.Rotation);
+        Vector2 local = SquadMovement.Turned(new Vector2(muzzle.X - position.X, muzzle.Z - position.Z), -yaw);
+        local = SquadMovement.Turned(SquadMovement.Turned(local - SquadSoldiers.MeshPlaces[0], leader.Turn) + leader.Place, yaw);
+        return new(position.X + local.X, muzzle.Y + leader.Rise, position.Z + local.Y);
     }
 
     public bool HasMoved(EntityId entity) => _current.TryGetValue(entity, out var current) &&

@@ -2,6 +2,7 @@ using System.Numerics;
 using ForgeLine.Assets;
 using ForgeLine.Core;
 using ForgeLine.Game;
+using ForgeLine.Presentation.Squads;
 using ForgeLine.World;
 using Xunit;
 
@@ -42,7 +43,10 @@ public sealed class InfantryStepTests
             for (int frame = 0; frame < 3; frame++)
             {
                 float seconds = (tick + frame / 3f) * (float)Tick;
-                soles.Follow(InfantryAnimationPose.Interpolate(pose, next, frame / 3f), velocity * seconds, Quaternion.CreateFromAxisAngle(Vector3.UnitY, turning * seconds));
+                // Every soldier turns around himself.
+                InfantryAnimationPose shown = InfantryAnimationPose.Interpolate(pose, next, frame / 3f);
+                if (turning != 0) shown = shown with { Soldiers = new([.. SquadSoldiers.MeshPlaces.Select(place => new Soldier(true, place, turning * seconds, 0, shown, default))]) };
+                soles.Follow(shown, velocity * seconds, Quaternion.Identity);
             }
             pose = next;
         }
@@ -171,7 +175,7 @@ public sealed class InfantryStepTests
         return new(Vector4.Dot(joints[joint * 3], point), Vector4.Dot(joints[joint * 3 + 1], point), Vector4.Dot(joints[joint * 3 + 2], point));
     }
 
-    private sealed class Soles
+    internal sealed class Soles
     {
         private readonly RuntimeSkinBinding _skin = SoldierPosesTests.Levels.Value[1];
         private readonly (int Joint, Vector3 Place)[] _vertices;
@@ -189,6 +193,9 @@ public sealed class InfantryStepTests
         }
 
         internal int Contacts { get; private set; }
+        private readonly List<float> _ways = [];
+        /// <summary>Nineteen of twenty steps slide less than this.</summary>
+        internal float TypicalSlide => _ways.Order().ElementAtOrDefault((int)(_ways.Count * .95f));
         internal float FarthestSlide { get; private set; }
         internal float Lowest { get; private set; }
 
@@ -202,7 +209,7 @@ public sealed class InfantryStepTests
                 float height = place.Y + Scale / 2;
                 Lowest = MathF.Min(Lowest, height);
                 // Half a centimetre above the ground is still a contact.
-                if (height > .005f) { _standing[i] = default; continue; }
+                if (height > .005f) { if (_standing[i].Place != default) _ways.Add(_standing[i].Way); _standing[i] = default; continue; }
                 float way = _standing[i].Place == default ? 0 : _standing[i].Way + Vector2.Distance(new(place.X, place.Z), new(_standing[i].Place.X, _standing[i].Place.Z));
                 if (_standing[i].Place == default) Contacts++;
                 _standing[i] = (place, way);

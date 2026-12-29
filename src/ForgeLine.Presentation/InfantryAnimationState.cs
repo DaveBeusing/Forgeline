@@ -1,6 +1,7 @@
 using System.Numerics;
 using ForgeLine.Assets;
 using ForgeLine.Game;
+using ForgeLine.Presentation.Squads;
 using ForgeLine.World;
 
 namespace ForgeLine.Presentation;
@@ -29,7 +30,23 @@ public readonly record struct InfantryAnimationPose(bool IsSpecified, InfantryAc
     /// <summary>Rise of the ground per metre to the left (X) and ahead (Y) of the squad.</summary>
     public Vector2 Slope { get; init; }
 
+    /// <summary>Where the single soldiers are. Null shows the whole squad in this pose, as in the reference scenes.</summary>
+    internal SquadSoldiers? Soldiers { get; init; }
+    /// <summary>The soldiers of the tick before. The picture shows them <see cref="SoldiersShare"/> of the way to <see cref="Soldiers"/>.</summary>
+    internal SquadSoldiers? SoldiersBefore { get; init; }
+    internal float SoldiersShare { get; init; }
+
+    /// <summary>One soldier in the moment of the picture. Only for squads with <see cref="Soldiers"/>.</summary>
+    internal Soldier SoldierAt(int index) => SoldiersBefore is { } before ? SquadSoldiers.Interpolate(before[index], Soldiers![index], SoldiersShare) : Soldiers![index];
+
     public static InfantryAnimationPose Interpolate(InfantryAnimationPose a, InfantryAnimationPose b, float alpha)
+    {
+        InfantryAnimationPose pose = InterpolateAction(a, b, alpha);
+        return b.Soldiers is null || a.Soldiers is null ? pose
+            : pose with { SoldiersBefore = a.Soldiers, SoldiersShare = Math.Clamp(float.IsFinite(alpha) ? alpha : 1, 0, 1) };
+    }
+
+    private static InfantryAnimationPose InterpolateAction(in InfantryAnimationPose a, in InfantryAnimationPose b, float alpha)
     {
         if (!a.IsSpecified || !b.IsSpecified) return b;
         alpha = Math.Clamp(float.IsFinite(alpha) ? alpha : 1, 0, 1);
