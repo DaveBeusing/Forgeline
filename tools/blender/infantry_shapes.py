@@ -560,6 +560,15 @@ def mortar(detail):
     return mesh
 
 
+def fallen_mortar(detail):
+    """The mortar in its parts on the ground at y = 0: the tube on its side with the bipod folded along it, the base plate in front of it."""
+    w = WEAPON; mesh = Mesh()
+    mesh.join(tube((0, .05, -.45), (0, .05, .57), .049, (14, 7, 5)[detail], 'paint', w),
+              tube((.10, 0, -.72), (.10, .035, -.72), .20, (12, 7, 6)[detail], 'metal', w, .15), block((0, .05, .21), (.14, .09, .05), 'metal', w, .01 if not detail else 0))
+    for side in (-1, 1): mesh.join(tube((side * .075, .03, .20), (side * .11, .015, -.36), .013, (7, 4, 3)[detail], 'metal', w))
+    return mesh
+
+
 def medical_case(detail, w=WEAPON):
     """A case with a handle on top. It takes the place of a weapon, because the medic has none."""
     mesh = block((0, -.175, -.008), (.15, .22, .36), 'paint', w, .02 if not detail else 0)
