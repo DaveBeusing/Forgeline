@@ -356,6 +356,13 @@ public sealed partial class SimpleInstanceRenderer
                 transform = lift * transform; place = lift * place;
             }
 
+            if (instance.MechanicalPose.Vehicle.IsSpecified)
+            {
+                // Everything hangs on the hull. Wheels and tracks find their way back to the ground in MechanicalTransforms.
+                Matrix4x4 hull = instance.MechanicalPose.Vehicle.Hull(Vector3.Abs(instance.Transform.Scale));
+                transform = hull * transform; place = hull * place;
+            }
+
             float motion = MechanicalDetailWeight(diameter, look.Building ? 150 : 90, owner._lodDiameterScale);
             _partSway = swayed;
             var part = new PartSource

@@ -48,6 +48,9 @@ canonical GLBs and saves the resulting rest master. It refuses an already-migrat
 source. The original kit remains the reconstruction seed; after an intentional
 seed reconstruction and `Author`, first adopt its reviewed GLB baseline and saved
 master through the standard pipeline, then apply this explicit finish migration again.
+The kit now uses cell 0 itself. A reconstruction gives the finished surface and the
+migration is history. The triangle counts above belong to that state;
+[Editable Directorate tank](BlenderTankProduction.md) has the current ones.
 Never replace the saved master with an unreviewed reconstruction.
 
 ```powershell

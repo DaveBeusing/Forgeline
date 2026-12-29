@@ -97,9 +97,11 @@ public sealed class DirectorateUnitAssetAuthoringTests
                 Assert.InRange(pivot.Y, vertices.Min(v => v.Y), vertices.Max(v => v.Y));
                 Assert.InRange(pivot.Z, vertices.Min(v => v.Z), vertices.Max(v => v.Z));
             }
-            Assert.Equal(8, tankRecord.MechanicalParts.Count(p => p.Motion == MechanicalMotionKind.Wheel));
+            Assert.Equal(10, tankRecord.MechanicalParts.Count(p => p.Motion == MechanicalMotionKind.Wheel));
+            Assert.Equal(12, tankRecord.MechanicalParts.Count(p => p.Motion is MechanicalMotionKind.TrackRun or MechanicalMotionKind.TrackWrap));
             var turretRecord = catalog.Get(AssetId.Parse("unit.directorate.main_battle_tank.turret"));
-            Assert.Equal(2, turretRecord.MechanicalParts.Count);
+            // The body, the gun, a hatch and two antennas.
+            Assert.Equal(5, turretRecord.MechanicalParts.Count);
             Assert.Contains(turretRecord.Sockets, s => s.Name == "motion_cannon" && s.Y == .16f && s.Z == .10f);
             foreach (string state in new[] { ".damaged", ".critical", ".wreck" })
             {

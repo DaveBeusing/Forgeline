@@ -341,6 +341,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Saved terrain PBR sources](TerrainPbrBlender.md) | Guide / contract | `docs/TerrainPbrBlender.md` |
 | [Terrain Blender material qualification](TerrainPbrBlenderQualification.md) | Qualification / record | `docs/TerrainPbrBlenderQualification.md` |
 | [Rooted vegetation Blender sources](VegetationBlenderMasters.md) | Guide / contract | `docs/VegetationBlenderMasters.md` |
+| [Vehicle motion](VehicleMotion.md) | Guide / contract | `docs/VehicleMotion.md` |
 | [World Asset Presentation](WorldAssetPresentation.md) | Guide / contract | `docs/WorldAssetPresentation.md` |
 | [World prop Blender masters](WorldPropBlenderMasters.md) | Guide / contract | `docs/WorldPropBlenderMasters.md` |
 
@@ -507,6 +508,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Dense smoke](adr/DenseSmoke.md) | Decision | `docs/adr/DenseSmoke.md` |
 | [Finish of the picture](adr/FinishOfThePicture.md) | Decision | `docs/adr/FinishOfThePicture.md` |
 | [Light in the air](adr/LightInTheAir.md) | Decision | `docs/adr/LightInTheAir.md` |
+| [Clouds and wind](adr/CloudsAndWind.md) | Decision | `docs/adr/CloudsAndWind.md` |
 | [Detail of textures and models as needed](adr/DetailAsNeeded.md) | Decision | `docs/adr/DetailAsNeeded.md` |
 | [Developer visualization menu and function-key retirement](adr/DeveloperVisualizationMenu.md) | Decision | `docs/adr/DeveloperVisualizationMenu.md` |
 | [Directional shadow depth and contact occlusion](adr/DirectionalShadowDepthAndContactOcclusion.md) | Decision | `docs/adr/DirectionalShadowDepthAndContactOcclusion.md` |

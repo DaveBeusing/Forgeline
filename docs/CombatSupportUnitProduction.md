@@ -42,8 +42,7 @@ contiguous component ranges are inspectable in recipes and glTF extras.
 `python build/Author-CombatSupportUnits.py --update-metadata` uses the existing
 Command Core/Tank geometry primitives without changing their implementations.
 `--family` narrows ownership and `--output` supports independent byte-identical
-exports. There are 145 glTFs: 12 LODs, two weapons, 12 state meshes and 119 individual
-modules. The compiler still owns runtime outputs. Generic bevel/detail/mechanical
+exports. Next to 12 LODs, two weapons and 12 state meshes there is one glTF per module. The compiler still owns runtime outputs. Generic bevel/detail/mechanical
 passes skip this dedicated source subtree; the old running-gear pass only handles
 its existing production filenames. No unrelated family is regenerated.
 
@@ -56,23 +55,26 @@ No new material, texture, descriptor family or shader is required.
 
 | Family | Existing width × height × depth | Root height offset | LOD0 total / LOD1 / LOD2 triangles |
 | --- | --- | --- | --- |
-| Scout Vehicle | 3.0 × 2.4 × 5.2 m | 1.2 m | 2700 / 736 / 284 |
-| Self-Propelled Artillery | 3.8 × 3.2 × 7.5 m | 1.4 m | 5288 / 1196 / 508 |
-| Cargo Truck | 3.2 × 2.4 × 6.4 m | 1.1 m | 4014 / 1010 / 376 |
-| Supply Truck | 3.4 × 2.5 × 6.8 m | 1.1 m | 4226 / 1178 / 392 |
+| Scout Vehicle | 3.0 × 2.4 × 5.2 m | 1.2 m | 8076 / 736 / 284 |
+| Self-Propelled Artillery | 3.8 × 3.2 × 7.5 m | 1.4 m | 12112 / 1196 / 508 |
+| Cargo Truck | 3.2 × 2.4 × 6.4 m | 1.1 m | 9516 / 1010 / 376 |
+| Supply Truck | 3.4 × 2.5 × 6.8 m | 1.1 m | 9816 / 1178 / 392 |
+
+`build/vehicle_parts.py` holds the parts that several vehicles share: running tracks, antennas and the hatch of the commander.
+At LOD0 every vehicle now has them, together with tools, lamps, mirrors, handles and bolts at the level of the tank.
 
 Scout is a six-wheel reconnaissance hull with elevated rotating sensor and a
-separate small weapon. Artillery has continuous track belts, 10 road-wheel hubs,
+separate small weapon. Artillery has tracks with real links, 10 road wheels, a recoil spade,
 rear weapon mass, trunnions, recoil cylinders and a long hollow cannon. Cargo
 and Supply share physical chassis/cab templates and eight wheels: Cargo exposes
 two pallet modules/straps and a loading platform; Supply separates a cylindrical
 fuel vessel, ammunition locker, maintenance cabinet and transfer connector.
 Cargo/payload geometry is static and does not infer inventory quantities.
 
-LOD0 totals include separate Scout 188-triangle and Artillery 640-triangle weapons;
-their primary chassis meshes have 2512 and 4648 triangles. Reduced LODs combine
-neutral silhouettes and omit motion metadata. Ground contact follows unchanged
-height offsets; no terrain grading, suspension solver or gameplay geometry is added.
+LOD0 totals include the separate weapons: 460 triangles for the Scout and 1964 for the Artillery.
+Reduced LODs combine neutral silhouettes and omit motion metadata. Ground contact follows unchanged
+height offsets; no terrain grading or gameplay geometry is added. How the vehicles
+hang on their springs is described in [Vehicle motion](VehicleMotion.md).
 Independent simplified collision references and all gameplay footprints are retained.
 The long cannon retains its established neutral muzzle overhang.
 
@@ -99,8 +101,7 @@ composes in scaled local metric space before returning to normalized coordinates
 preventing anisotropic vehicle scale from deforming circular wheels or changing
 barrel length. Normalized door/recoil travel and neutral LOD fade retain their
 contracts. The same transform convention resolves turret and visual muzzle
-positions, including narrow compatibility with the existing tank path. No tank
-geometry, skeleton runtime, tread circulation or physical suspension is recreated.
+positions, including narrow compatibility with the existing tank path.
 
 Owned active artillery FireMission coordinates supply yaw and the tangent of the
 existing parabolic arc (rise 4×apex), clamped to the established cosmetic elevation
