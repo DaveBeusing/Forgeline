@@ -2558,6 +2558,31 @@
       "sha256": "cc496792bf5f7e9a579c5c49e0e4dac16e75f4410621c1d4737cf964b840fa86"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.anti_tank.p16",
+      "source": "artwork/unit_role/anti_tank_16.png",
+      "sha256": "3eeadf1f99eec0e497b13a54d10b23f84f32a03da5b72ada973a8b70f4affc4d"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.anti_tank.p24",
+      "source": "artwork/unit_role/anti_tank_24.png",
+      "sha256": "d9a05989f47e7dc5a1cee540f073efaffec771d71c7197610718a5f0d1b8587e"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.anti_tank.p32",
+      "source": "artwork/unit_role/anti_tank_32.png",
+      "sha256": "912bff9b53aa0d2eea0fe75e2e5f784ca17a0f4b6103595962fef1857563262c"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.anti_tank.p48",
+      "source": "artwork/unit_role/anti_tank_48.png",
+      "sha256": "363b339ead4d82752c7d7435486bff7ffaf9a74e11933d4069ec691808dc3700"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.anti_tank.p64",
+      "source": "artwork/unit_role/anti_tank_64.png",
+      "sha256": "ced8e5edac15bf0be92fe390a9fca4e35121f84d0e0e9bf1352c87f7003faf74"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.armor.p16",
       "source": "artwork/unit_role/armor_16.png",
       "sha256": "01a44c56687b3258eca8acc72b9a3e101fc4107cfb0c408a52ddea2599c29e05"

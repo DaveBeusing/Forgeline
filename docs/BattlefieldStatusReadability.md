@@ -18,6 +18,8 @@ The reason is copied for the selected units together with the rest of the tick. 
 
 - `NO LINE OF FIRE / GO AROUND THE OBSTACLE`
 - `OUT OF RANGE / MOVE 40 M CLOSER`, or `OUT OF RANGE / IS MOVING CLOSER` for units that already pursue their target
+- `TOO CLOSE / MOVE 15 M AWAY` for weapons with a minimum range
+- `MISSILE LOST / SMOKE IN BETWEEN`, or [another reason](CombatOrdersAndReadiness.md#anti-tank-team), for 5 seconds after a guided missile missed
 - `3 OF 8: NO LINE OF FIRE / GO AROUND THE OBSTACLE` for groups
 
 It appears below the order above the unit and on the card of the selection. While the pointer rests on an identified enemy, the card at the pointer says the same before the click: what would keep the selection from firing at this enemy. Artillery with fire missions keeps its own status. Squads that fight inside a building have no reason, because they do not use their weapon state there.

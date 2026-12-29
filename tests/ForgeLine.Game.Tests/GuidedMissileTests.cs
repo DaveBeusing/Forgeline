@@ -203,6 +203,52 @@ public sealed class GuidedMissileTests
         }
     }
 
+    [Fact]
+    public void ATeamBeatsATankFromTheSideMoreOftenThanFromTheFront()
+    {
+        int side = Wins(90), front = Wins(0), charged = Wins(0, charges: true);
+        Assert.True(side >= 25 && front <= 10 && charged <= 5, $"side {side}, front {front}, charged {charged} of 50");
+
+        // The tank uses its smoke. Whatever still stands after a minute and a half has won.
+        static int Wins(int degrees, bool charges = false)
+        {
+            int wins = 0;
+            for (int seed = 0; seed < 50; seed++)
+            {
+                var random = new Random(seed);
+                using var field = new Range(degrees + random.Next(-25, 26), keepsSmoke: false, distance: random.Next(110, 260));
+                if (charges) field.Field.Order(new AttackMoveCommand(Red, [field.Tank], field.Field.Position(field.Team), field.Field.Now));
+                field.Field.Run(random.Next(0, 40));
+                for (int tick = 0; tick < 1800 && field.Lives(field.Tank); tick += 5)
+                {
+                    field.Field.Run(5);
+                    if (charges && Vector3.Distance(field.Field.Position(field.Tank), field.Field.Position(field.Team)) < 30) break;
+                }
+                if (!field.Lives(field.Tank)) wins++;
+            }
+            return wins;
+        }
+    }
+
+    [Fact]
+    public void ARifleSquadAlwaysBeatsTheTeam()
+    {
+        int wins = 0;
+        for (int seed = 0; seed < 50; seed++)
+        {
+            var random = new Random(seed);
+            using var field = new Range(90, distance: 280);
+            field.Entities.DestroyEntity(field.Scout);
+            float angle = random.NextSingle() * 1.2f - .6f, distance = random.Next(100, 200);
+            EntityId squad = field.Field.Unit(UnitIds.RifleSquad, Red, Post + new Vector3(MathF.Cos(angle), 0, MathF.Sin(angle)) * distance);
+            field.Field.Order(new AttackMoveCommand(Red, [squad], field.Field.Position(field.Team), field.Field.Now));
+            for (int tick = 0; tick < 1800 && field.Lives(field.Team); tick += 5) field.Field.Run(5);
+            Assert.Equal(field.Field.FullHealth(squad), field.Field.Health(squad));
+            if (!field.Lives(field.Team)) wins++;
+        }
+        Assert.Equal(50, wins);
+    }
+
     /// <summary>A team in the open and a tank that only stands there, seen from the side that the angle names.</summary>
     private sealed class Range : IDisposable
     {
@@ -218,14 +264,15 @@ public sealed class GuidedMissileTests
             Entities.SetComponent(Tank, new FirePolicyState(FirePolicy.HoldFire));
             if (keepsSmoke) Entities.AddComponent(Tank, new KeepsSmoke());
             // The tank is known without a scout.
-            EntityId scout = Field.Unit(UnitIds.ScoutVehicle, Blue, Post + new Vector3(distance * .5f, 0, 25));
-            Entities.SetComponent(scout, new FirePolicyState(FirePolicy.HoldFire));
+            Scout = Field.Unit(UnitIds.ScoutVehicle, Blue, Post + new Vector3(distance * .5f, 0, 25));
+            Entities.SetComponent(Scout, new FirePolicyState(FirePolicy.HoldFire));
         }
 
         internal WeaponSetupTests.Field Field { get; }
         internal EntityRegistry Entities => Field.Entities;
         internal EntityId Team { get; }
         internal EntityId Tank { get; }
+        internal EntityId Scout { get; }
         internal int Charges => Entities.GetComponent<SmokeLauncher>(Tank).Charges;
         internal MissileReport Report => Entities.GetComponent<MissileReport>(Team);
         internal double Ammunition => Stock(Team);
@@ -249,6 +296,7 @@ public sealed class GuidedMissileTests
             Entities.AddComponent(cloud, new SmokeCloud(place, 10, Field.Now, new(Field.Now.Value + 200)));
         }
 
+        internal bool Lives(EntityId unit) => Entities.IsAlive(unit) && Field.Health(unit) > 0;
         internal void UntilLaunch() => Until(() => Missile.IsValid);
         internal void UntilMissileIsGone() => Until(() => !Missile.IsValid);
         internal void Until(Func<bool> done, int ticks = 400)

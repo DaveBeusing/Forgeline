@@ -142,11 +142,13 @@ Payload 17 adds the commands that set [how infantry advances](CombatOrdersAndRea
 
 Payload 18 belongs to the [machine gun team](CombatOrdersAndReadiness.md#machine-gun-team): its recorded commands have the same layout as before. Authoritative schema 30 adds the `WeaponSetupState` component. Saves and replays with schema 29 or earlier are rejected as incompatible.
 
+Payload 19 adds the commands that turn [automatic smoke](CombatOrdersAndReadiness.md#anti-tank-team) on and off. Authoritative schema 31 adds the `GuidedMissile`, `MissileReport` and `KeepsSmoke` components. Saves and replays with schema 30 or earlier are rejected as incompatible.
+
 | Boundary | Current version | Contract |
 | --- | ---: | --- |
 | Document envelope | 1 | Header, document kind, serialized payload, and payload checksum |
-| Save/replay payload | 18 | Configuration, recorded command history, and checkpoint/replay metadata |
-| Authoritative simulation state | 30 | Deterministic reconstruction and checkpoint comparison |
+| Save/replay payload | 19 | Configuration, recorded command history, and checkpoint/replay metadata |
+| Authoritative simulation state | 31 | Deterministic reconstruction and checkpoint comparison |
 
 New captures before developer action persistence use payload schema 7 and authoritative schema 9. The reader accepts supported payload schemas 1 through 18, but discovery, loading and replaying now require authoritative schema 30. An older payload layout being readable does not establish simulation compatibility. The schema-1 composition migration still runs only after the envelope checksum is validated and does not upgrade an old authoritative checkpoint.
 

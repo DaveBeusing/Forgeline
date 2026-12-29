@@ -2,7 +2,7 @@
 
 [Documentation](README.md) · [Complete catalog](DocumentationIndex.md)
 
-Rifle squads and combat engineers consist of four modelled soldiers each, machine gun teams of three. Their editable Blender masters are in `assets/source/units/directorate/authoring/infantry`. All three detail levels reference `skin.directorate.*` assets and share the 38 `animation.directorate.*` clips of their role. Each squad remains one simulation entity. Footprint, collision and all gameplay values are the same as before.
+Rifle squads and combat engineers consist of four modelled soldiers each, machine gun teams of three and anti-tank teams of two. Their editable Blender masters are in `assets/source/units/directorate/authoring/infantry`. All three detail levels reference `skin.directorate.*` assets and share the 38 `animation.directorate.*` clips of their role. Each squad remains one simulation entity. Footprint, collision and all gameplay values are the same as before.
 
 ## The soldiers
 
@@ -14,6 +14,8 @@ Rifle squads and combat engineers consist of four modelled soldiers each, machin
 | Rifleman with launcher | Assault rifle | Launcher tube across the back |
 | Combat engineer | Carbine or rifle | Goggles over the eyes, tool pack with shovel and bolt cutter |
 | Loader of the machine gun team | Carbine | Two ammunition boxes across the back |
+| Gunner of the anti-tank team | Carbine, slung while he aims | Thick launch tube with a large sight, on the back or on the shoulder |
+| Loader of the anti-tank team | Carbine | Two sealed missiles across the back |
 
 The masters also contain a mortar. No unit uses it yet.
 
@@ -22,6 +24,7 @@ The masters also contain a mortar. No unit uses it yet.
 | Rifle squad, triangles | 17,120 | 4,272 | 1,310 |
 | Combat engineers, triangles | 17,384 | 4,480 | 1,340 |
 | Machine gun team, triangles | 12,640 | 3,180 | 978 |
+| Anti-tank team, triangles | 8,868 | 2,348 | 712 |
 
 `infantry_shapes.py` builds the bodies, the equipment and the weapons, `infantry_poses.py` the actions, `infantry_textures.py` the painted atlas, and `infantry_models.py` turns them into Blender files. Everything is original. There are no real insignia.
 
