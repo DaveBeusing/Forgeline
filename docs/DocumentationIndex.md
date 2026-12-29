@@ -503,6 +503,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Compute work and minimum graphics hardware](adr/ComputeWorkAndMinimumGraphicsHardware.md) | Decision | `docs/adr/ComputeWorkAndMinimumGraphicsHardware.md` |
 | [Conservative snapshot culling and spatial reconstruction](adr/ConservativeSnapshotCullingAndSpatialReconstruction.md) | Decision | `docs/adr/ConservativeSnapshotCullingAndSpatialReconstruction.md` |
 | [Copied contextual information and local tooltip preferences](adr/CopiedContextualInformation.md) | Decision | `docs/adr/CopiedContextualInformation.md` |
+| [Dense smoke](adr/DenseSmoke.md) | Decision | `docs/adr/DenseSmoke.md` |
 | [Detail of textures and models as needed](adr/DetailAsNeeded.md) | Decision | `docs/adr/DetailAsNeeded.md` |
 | [Developer visualization menu and function-key retirement](adr/DeveloperVisualizationMenu.md) | Decision | `docs/adr/DeveloperVisualizationMenu.md` |
 | [Directional shadow depth and contact occlusion](adr/DirectionalShadowDepthAndContactOcclusion.md) | Decision | `docs/adr/DirectionalShadowDepthAndContactOcclusion.md` |
@@ -511,6 +512,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Explicit engagement policies and saved control groups](adr/ExplicitEngagementPoliciesAndSavedControlGroups.md) | Decision | `docs/adr/ExplicitEngagementPoliciesAndSavedControlGroups.md` |
 | [Explicit Frame Passes and Scene Composition](adr/ExplicitFramePassesAndSceneComposition.md) | Decision | `docs/adr/ExplicitFramePassesAndSceneComposition.md` |
 | [Forest kit and woods](adr/ForestKitAndWoods.md) | Decision | `docs/adr/ForestKitAndWoods.md` |
+| [Speed of large battles](adr/LargeBattleSpeed.md) | Decision | `docs/adr/LargeBattleSpeed.md` |
 | [Light and reflections of the sky](adr/LightAndReflectionsOfTheSky.md) | Decision | `docs/adr/LightAndReflectionsOfTheSky.md` |
 | [Particles on the graphics card](adr/ParticlesOnTheGraphicsCard.md) | Decision | `docs/adr/ParticlesOnTheGraphicsCard.md` |
 | [Passes declare their targets](adr/FrameGraph.md) | Decision | `docs/adr/FrameGraph.md` |

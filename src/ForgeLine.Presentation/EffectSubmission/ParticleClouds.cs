@@ -54,7 +54,7 @@ internal sealed class ParticleClouds : IDisposable
             (IGraphicsBuffer complete, int place) = _uploads.Write(particles);
             return new(complete, place, particles.Length);
         }
-        return Create(context, effects.Batches, count);
+        return Create(context, effects.Batches, count) with { SmokeStart = effects.SmokeStart, SmokeCount = effects.SmokeCount };
     }
 
     internal GraphicsParticleCloud Create(IGraphicsCommandContext context, ReadOnlySpan<ParticleBatch> described, int count)

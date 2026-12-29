@@ -99,6 +99,8 @@
 <data name="GroundCoverHelp" xml:space="preserve"><value>DENSE GRASS, WHEAT AND CROPS AROUND THE CAMERA. NO EFFECT ON SIGHT OR COVER. NEXT MATCH.</value></data>
 <data name="SoldierMotion" xml:space="preserve"><value>SOLDIER MOVEMENT</value></data>
 <data name="SoldierMotionHelp" xml:space="preserve"><value>SMOOTH STEPS BETWEEN POSTURES, LEANING AND SMALL GESTURES WHILE WAITING. OFF SAVES PROCESSOR TIME. NEXT MATCH.</value></data>
+<data name="FallenSoldiers" xml:space="preserve"><value>FALLEN SOLDIERS</value></data>
+<data name="FallenSoldiersHelp" xml:space="preserve"><value>FALLEN SOLDIERS STAY ON THE GROUND FOR A WHILE, AT MOST 200. OFF, THEY DISAPPEAR AT ONCE. NEXT MATCH.</value></data>
 <data name="UnitBrightening" xml:space="preserve"><value>UNIT BRIGHTENING</value></data>
 <data name="UnitBrighteningHelp" xml:space="preserve"><value>A LITTLE EXTRA LIGHT AND A BRIGHT RIM SET UNITS APART FROM THE GROUND. NEXT MATCH.</value></data>
 <data name="AmbientOcclusion" xml:space="preserve"><value>AMBIENT OCCLUSION</value></data>

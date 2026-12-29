@@ -108,9 +108,12 @@ the same visibility checks as before, on every tick.
 | Budget | Low | Medium | High |
 | --- | ---: | ---: | ---: |
 | Particles | 16,384 | 65,536 | 131,072 |
-| Summed quad area | 0.5 frames | 1 frame | 2 frames |
+| Summed quad area without smoke | 0.5 frames | 1 frame | 2 frames |
+| Smoke and dust in addition | 1 frame | 1 frame | 1 frame |
 
-Low halves the count of every layer and leaves out sparks, shock rings and trails.
+Smoke and dust never lose a cloud to these limits. Where they would fill too much, fewer
+and denser particles stand for all of them, see [Dense smoke](adr/DenseSmoke.md). Low halves
+the count of every layer and leaves out sparks, shock rings and trails.
 A building loss uses 27 particles over its lifetime on Medium, a vehicle loss 17, an
 artillery hit 51, most of them small clods. `EffectsBarrage` starts 256 building losses at
 once and stays inside these limits; frame time on the reference machine has not been

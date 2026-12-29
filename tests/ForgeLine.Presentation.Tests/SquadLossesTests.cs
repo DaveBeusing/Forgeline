@@ -50,9 +50,11 @@ public sealed class SquadLossesTests
             Assert.False(one.UnitFeature.IsWreck);
         }
         // They stay for a while and never come back.
-        for (int tick = 0; tick < 100; tick++) after = Next();
+        int seconds = (int)(FallenSoldiers.Seconds * 20);
+        for (int tick = 0; tick < seconds - 60; tick++) after = Next();
         Assert.Equal(2, Fallen(after).Length);
-        for (int tick = 0; tick < 200; tick++) after = Next();
+        Assert.All(Fallen(after), static one => Assert.All(one.MechanicalPose.Infantry.Soldiers!.All.ToArray(), static soldier => Assert.Equal(0, soldier.Sunk)));
+        for (int tick = 0; tick < 100; tick++) after = Next();
         Assert.Empty(Fallen(after));
 
         SetHealth(1);

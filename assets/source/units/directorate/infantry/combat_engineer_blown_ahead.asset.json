@@ -1,0 +1,7 @@
+{
+  "id": "animation.directorate.combat_engineer.blown_ahead",
+  "type": "animation",
+  "source": "../authoring/infantry/combat_engineer.glb",
+  "skeletalAnimation": true,
+  "animationClip": "blown_ahead"
+}

@@ -56,6 +56,15 @@ internal sealed partial class D3D12GraphicsCommandContext : IGraphicsCommandCont
     public void BeginParticlePass(bool reflects) { ValidateRecording(); _owner.BeginParticlePass(reflects); _owner.TapeOwnerTargets(PostFrameTapeOwnerPostcondition.ParticleTargets); InvalidatePipelineBindings(); }
     public void EndParticlePass() { ValidateRecording(); _owner.EndParticlePass(); _owner.TapeOwnerTargets(PostFrameTapeOwnerPostcondition.ParticleReturnTargets); InvalidatePipelineBindings(); }
 
+    public bool BeginSmoke()
+    {
+        ValidateRecording();
+        if (!_owner.BeginSmoke()) return false;
+        InvalidatePipelineBindings();
+        return true;
+    }
+    public void EndSmoke(System.Numerics.Vector2 depthRange) { ValidateRecording(); _owner.EndSmoke(depthRange); InvalidatePipelineBindings(); }
+
     public void SetAtmosphereView(GraphicsAtmosphereView view)
     {
         ValidateRecording();

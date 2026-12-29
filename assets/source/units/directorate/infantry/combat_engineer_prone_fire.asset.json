@@ -1,0 +1,7 @@
+{
+  "id": "animation.directorate.combat_engineer.prone_fire",
+  "type": "animation",
+  "source": "../authoring/infantry/combat_engineer.glb",
+  "skeletalAnimation": true,
+  "animationClip": "prone_fire"
+}

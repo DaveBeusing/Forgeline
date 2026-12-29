@@ -8,7 +8,17 @@ namespace ForgeLine.Presentation.Squads;
 /// <param name="Rise">Metres that his ground is higher than the squad.</param>
 /// <param name="Pose">What he does. Every soldier walks for himself.</param>
 /// <param name="Velocity">Metres per second to his left (X) and ahead of him (Y).</param>
-internal readonly record struct Soldier(bool IsPresent, Vector2 Place, float Turn, float Rise, InfantryAnimationPose Pose, Vector2 Velocity);
+internal readonly record struct Soldier(bool IsPresent, Vector2 Place, float Turn, float Rise, InfantryAnimationPose Pose, Vector2 Velocity)
+{
+    /// <summary>Radians by which he turns further to the left while he falls.</summary>
+    internal float Twist { get; init; }
+    /// <summary>Rise per metre to the left (X) and ahead (Y) of the squad of the ground on which a fallen soldier lies.</summary>
+    internal Vector2 Ground { get; init; }
+    /// <summary>Metres that a fallen soldier has disappeared into the ground.</summary>
+    internal float Sunk { get; init; }
+    /// <summary>Seconds for which he still keeps the place from which he fought.</summary>
+    internal float Alert { get; init; }
+}
 
 /// <summary>
 /// The soldiers of one squad after a completed tick. This is only a picture that follows from the squad, its surroundings
@@ -60,6 +70,7 @@ internal sealed class SquadSoldiers(Soldier[] soldiers) : IEquatable<SquadSoldie
         Place = Vector2.Lerp(before.Place, now.Place, alpha),
         Turn = before.Turn + MathF.IEEERemainder(now.Turn - before.Turn, MathF.Tau) * alpha,
         Rise = before.Rise + (now.Rise - before.Rise) * alpha,
+        Sunk = before.Sunk + (now.Sunk - before.Sunk) * alpha,
         Pose = InfantryAnimationPose.Interpolate(before.Pose, now.Pose, alpha)
     };
 }

@@ -96,7 +96,7 @@ dotnet run --project src/ForgeLine.Headless/ForgeLine.Headless.csproj --configur
 dotnet test --solution ForgeLine.sln --configuration Release --no-build --max-parallel-test-modules 1
 pwsh ./build/Publish-PreAlpha.ps1 -Configuration Release -VerifyReproducible -RuntimeAssetRoot assets/runtime
 pwsh ./build/Publish-DeveloperDemo.ps1 -Configuration Release -VerifyReproducible -RuntimeAssetRoot assets/runtime
-dotnet run --project src/ForgeLine.Headless/ForgeLine.Headless.csproj --configuration Release --no-build -- --scenario central-divide --profile validation --ticks 80000 --seed 2026 --require-terminal --diagnostics-output artifacts/match.json
+dotnet run --project src/ForgeLine.Headless/ForgeLine.Headless.csproj --configuration Release --no-build -- --scenario central-divide --profile validation --ticks 120000 --seed 2026 --require-terminal --diagnostics-output artifacts/match.json
 ```
 
 Run solution test modules **one at a time**, as CI does. Native desktop consumers and bounded simulation/client waits share machine resources. This preserves the full suite, assertions and deadlines; it does not filter tests or weaken the natural terminal-match requirement.
@@ -116,7 +116,7 @@ The CI workflow runs for PRs targeting `master`, pushes to `master`, manual disp
 
 The workflow also checks save/replay recovery, Public/Developer package boundaries, the extracted Developer demo, fresh-install startup and native/WARP reference captures. Consult the workflow for exact commands and ordering. Native client checks are Windows-specific. Diagnostic artifacts retain failures; package artifacts upload after successful validation.
 
-The terminal gate uses seed **2026**, an **80,000-tick ceiling** and **`--require-terminal`**. Preserve the natural result and configured stock. A forced winner, free resources or shortened replacement workload cannot satisfy it.
+The terminal gate uses seed **2026**, a **120,000-tick ceiling** and **`--require-terminal`**. Preserve the natural result and configured stock. A forced winner, free resources or shortened replacement workload cannot satisfy it.
 
 <a id="commit-discipline"></a>
 

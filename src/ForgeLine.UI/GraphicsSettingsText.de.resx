@@ -14,6 +14,8 @@
   <data name="GroundCoverHelp" xml:space="preserve"><value>Dichtes Gras, Weizen und Feldpflanzen rund um die Kamera. Kein Einfluss auf Sicht und Deckung. Gilt ab dem naechsten Gefecht.</value></data>
   <data name="SoldierMotion" xml:space="preserve"><value>SOLDATENBEWEGUNG</value></data>
   <data name="SoldierMotionHelp" xml:space="preserve"><value>Fliessende Schritte beim Wechsel der Haltung, Neigen beim Laufen und kleine Gesten beim Warten. Aus spart Rechenzeit. Gilt ab dem naechsten Gefecht.</value></data>
+  <data name="FallenSoldiers" xml:space="preserve"><value>GEFALLENE SOLDATEN</value></data>
+  <data name="FallenSoldiersHelp" xml:space="preserve"><value>Gefallene bleiben eine Weile liegen, hoechstens 200. Aus verschwinden sie sofort. Gilt ab dem naechsten Gefecht.</value></data>
   <data name="UnitBrightening" xml:space="preserve"><value>EINHEITEN AUFHELLEN</value></data>
   <data name="UnitBrighteningHelp" xml:space="preserve"><value>Etwas mehr Licht und ein heller Rand heben Einheiten vom Boden ab. Gilt ab dem naechsten Gefecht.</value></data>
   <data name="AmbientOcclusion" xml:space="preserve"><value>UMGEBUNGSVERDECKUNG</value></data>
