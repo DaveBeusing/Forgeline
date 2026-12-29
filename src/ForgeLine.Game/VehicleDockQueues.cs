@@ -304,6 +304,8 @@ public sealed partial class VehicleDockingService
             if (_terrain is not null && _terrain.TrySampleHeight(target.X, target.Z, out float height)) target.Y = height + movement.HeightOffset;
             QueueMove(context, truck, owner, target, lane.Heading, lane);
         }
+        // Without a waiting place, a truck that stopped here would never get into the free queue.
+        else if (reason == VehicleQueueWaitReason.None) QueueMove(context, truck, owner, lane.Front, lane.Heading, lane);
         else StopDockMotion(entities, truck);
         Put(entities, truck, new VehicleDockVisit(building, 0, VehicleDockStatus.Blocked, VehicleDockBlockReason.Obstructed,
             pose with { ApproachStart = found ? target : null }));

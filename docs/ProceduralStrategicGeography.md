@@ -40,9 +40,28 @@ Diagnostics identify placement, route, corridor, topology or qualification
 rejection. Every retry starts a new candidate without modifying the terrain,
 rules, validator thresholds or an already produced layout.
 
+## Version 2 profile
+
+`geography.strategic.two-player.v2` covers maps above 4096 and up to 8192 meters per axis, that is 17..32 chunks. `ProceduralStrategicLayoutGenerator.ProfileFor` returns the profile of a size, and each profile rejects the sizes of the other one. Version 1 is unchanged, so existing maps keep their hashes. The [decision record](adr/LargeGeneratedMaps.md) explains the reasons.
+
+| | Version 1 | Version 2 |
+| --- | --- | --- |
+| Fronts | North and south | North, center and south, at 20, 50 and 80 percent of the height |
+| Distance between the starts | Grows with the map | 1350 m plus 37.5 percent of the width, so the room behind the starts grows instead |
+| Sites per side | 3 | 5: one on each front and two behind the start |
+| Uncontested deposits per side | One group at the start | The same group, plus two reserves of three deposits in the rear corners |
+| Contested deposit groups in the middle | 2 | 3 up to 6 km, 4 above |
+| Search radius for a place | 128 m | 384 m |
+| Road nodes | At most 2048 | At most 4096 |
+
+The three road corridors must stay apart by at least the height divided by the number of corridors plus two. Each one can be cut without separating the starts. All other gates are the same as in version 1.
+
 ## Navigation and logistics
 
-Deposits contribute conservative 44 m half-extent navigation obstacles. All road
+Deposits contribute conservative 44 m half-extent navigation obstacles. They keep
+roads and houses off the ore and belong to the identity of the map, but nothing
+stands there. A match therefore uses `BattlefieldDefinition.StandingObstacles`,
+which leaves them out, so trucks reach the extractor on a deposit. All road
 segments are adjacent refined cells returned by the existing HierarchicalPathfinder;
 endpoint projection is disabled. All three existing movement classes must reach
 the road endpoints. The retained road geometry uses the Wheeled route. Shared

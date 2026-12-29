@@ -519,6 +519,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Ground cover around the camera](adr/GroundCoverAroundTheCamera.md) | Decision | `docs/adr/GroundCoverAroundTheCamera.md` |
 | [Kept shadows](adr/KeptShadows.md) | Decision | `docs/adr/KeptShadows.md` |
 | [Landscape beyond the border](adr/LandscapeBeyondTheBorder.md) | Decision | `docs/adr/LandscapeBeyondTheBorder.md` |
+| [Large generated maps](adr/LargeGeneratedMaps.md) | Decision | `docs/adr/LargeGeneratedMaps.md` |
 | [Scene depth runs backwards](adr/ReversedDepth.md) | Decision | `docs/adr/ReversedDepth.md` |
 | [Rivers in the blocked divide](adr/RiversInTheBlockedDivide.md) | Decision | `docs/adr/RiversInTheBlockedDivide.md` |
 | [Match runtime and scenario composition](adr/MatchRuntimeAndScenarioComposition.md) | Decision | `docs/adr/MatchRuntimeAndScenarioComposition.md` |

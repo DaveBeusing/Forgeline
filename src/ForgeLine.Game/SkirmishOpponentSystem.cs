@@ -5221,6 +5221,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             offsets = nearbyAccess.Concat(offsets).ToArray();
         }
 
+        BuildingPlacementResult? cutsQueue = null;
         for (int index = 0;
              index < offsets.Length;
              index++)
@@ -5241,6 +5242,12 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             BuildingPlacementResult result =
                 EvaluateLoadingPlacement(context, controller, buildingId, candidate);
 
+            if (result.IsValid && CutsOffQueue(context, controller.Player, buildingId, result))
+            {
+                cutsQueue ??= result;
+                continue;
+            }
+
             if (result.IsValid)
             {
                 placement =
@@ -5250,7 +5257,29 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             }
         }
 
-        placement = default;
+        // A building at a bad place is still better than none.
+        placement = cutsQueue?.GroundPosition ?? default;
+        orientation = cutsQueue?.Orientation ?? orientation;
+        return cutsQueue is not null;
+    }
+
+    /// <summary>Whether the building would block the navigation cell in which trucks queue for one of the player's own docks.</summary>
+    private bool CutsOffQueue(SimulationContext context, PlayerId owner, BuildingId buildingId, in BuildingPlacementResult place)
+    {
+        if (_navigation is null) return false;
+        var grid = _navigation.World.Grid;
+        var footprint = _buildings[buildingId].Footprint;
+        bool turned = place.Orientation is BuildingOrientation.East or BuildingOrientation.West;
+        float halfX = (turned ? footprint.Depth : footprint.Width) * .5f + grid.Settings.StaticObstacleClearanceMeters;
+        float halfZ = (turned ? footprint.Width : footprint.Depth) * .5f + grid.Settings.StaticObstacleClearanceMeters;
+        foreach (EntityId building in context.Entities.Query<VehicleQueueLane, CompletedBuilding>(QueryIterationOrder.StableByEntityIndex))
+        {
+            if (context.Entities.GetComponent<CompletedBuilding>(building).Owner != owner ||
+                !grid.TryWorldToCell(context.Entities.GetComponent<VehicleQueueLane>(building).Front, out var cell)) continue;
+            var bounds = grid.GetCellBounds(cell);
+            if (place.GroundPosition.X + halfX > bounds.Minimum.X && place.GroundPosition.X - halfX < bounds.Maximum.X &&
+                place.GroundPosition.Z + halfZ > bounds.Minimum.Z && place.GroundPosition.Z - halfZ < bounds.Maximum.Z) return true;
+        }
         return false;
     }
 
