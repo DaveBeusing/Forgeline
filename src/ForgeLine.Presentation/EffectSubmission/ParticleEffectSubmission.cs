@@ -12,9 +12,10 @@ internal sealed class ParticleEffectSubmission
     private const int MaximumPass = 4;
     private readonly ParticleSettings _settings;
     private readonly bool[] _available;
-    private GraphicsParticle[] _particles;
-    private GraphicsParticle[] _orderedParticles;
-    private readonly EmitterBatch[] _batches;
+    private readonly ParticleBatch[] _batches, _orderedBatches;
+    private readonly BatchPlace[] _places;
+    private GraphicsParticle[] _particles = [];
+    private int _expanded = -1;
     private int _batchCount;
     private readonly Candidate[] _candidates = new Candidate[PresentationExtractor.MaximumSnapshotEffects];
     private readonly Progress[] _progress = new Progress[PresentationExtractor.MaximumSnapshotEffects];
@@ -52,12 +53,30 @@ internal sealed class ParticleEffectSubmission
         _available = new bool[ParticleEffectDefinitions.All.Length];
         if (available.Length != _available.Length) throw new ArgumentException("Effect availability must cover the catalog.", nameof(available));
         if (settings.Capacity > 0) available.CopyTo(_available);
-        _particles = new GraphicsParticle[settings.Capacity];
-        _orderedParticles = new GraphicsParticle[settings.Capacity];
-        _batches = new EmitterBatch[settings.Capacity];
+        _batches = new ParticleBatch[settings.BatchCapacity];
+        _orderedBatches = new ParticleBatch[settings.BatchCapacity];
+        _places = new BatchPlace[settings.BatchCapacity];
     }
 
-    internal ReadOnlySpan<GraphicsParticle> Particles => _particles.AsSpan(0, _count);
+    /// <summary>What the graphics card needs to create the particles of this picture, from the back to the front.</summary>
+    internal ReadOnlySpan<ParticleBatch> Batches => _orderedBatches.AsSpan(0, _batchCount);
+    /// <summary>Number of particles in all batches.</summary>
+    internal int ParticleCount => _count;
+
+    /// <summary>The particles themselves, created by the processor. Only captures and tests ask for them.</summary>
+    internal ReadOnlySpan<GraphicsParticle> Particles
+    {
+        get
+        {
+            if (_expanded < 0)
+            {
+                if (_particles.Length < _count) _particles = new GraphicsParticle[BitOperations.RoundUpToPowerOf2((uint)_count)];
+                _expanded = ParticleMotion.Expand(Batches, _count, _ground?.Heights, _particles);
+            }
+            return _particles.AsSpan(0, _expanded);
+        }
+    }
+
     internal ParticleVfxDiagnostics Diagnostics { get; private set; }
     internal int RetainedEmitterCount => _emitters.Count;
     internal bool Replaces(in RenderInstance instance) => _prepared && instance.VfxFeature.IsSpecified &&
@@ -70,8 +89,8 @@ internal sealed class ParticleEffectSubmission
         if (!double.IsFinite(deltaSeconds) || deltaSeconds < 0) throw new ArgumentOutOfRangeException(nameof(deltaSeconds));
         if (width <= 0 || height <= 0) throw new ArgumentOutOfRangeException(nameof(width));
         long started = Stopwatch.GetTimestamp();
-        _count = 0;
-        _batchCount = 0;
+        _count = _batchCount = 0;
+        _expanded = -1;
         _meshFallback.Clear();
         _currentEffects.Clear();
         _authorized.Clear();
@@ -185,7 +204,8 @@ internal sealed class ParticleEffectSubmission
                 int active = end - first;
                 if (active <= 0) continue;
                 // Particles drift toward the camera, but a tall column must not count as if it stood right before it.
-                float reach = layer.Reach(continuous ? layer.Descriptor.LifetimeSeconds : MathF.Min(progress.Elapsed, layer.Descriptor.LifetimeSeconds)) * scale;
+                float reach = layer.Reach(continuous ? layer.Descriptor.LifetimeSeconds : MathF.Min(progress.Elapsed, layer.Descriptor.LifetimeSeconds)) * scale +
+                    instance.VfxFeature.SourceVelocity.Length() * layer.Inherited * layer.Descriptor.LifetimeSeconds;
                 float nearest = MathF.Max(camera.NearPlane, candidate.Depth - MathF.Min(reach + 4, candidate.Depth * .5f));
                 float pixelsPerMeter = height * matrices.Projection.M22 / nearest * .5f;
                 float radius = layer.FillsRadius ? instance.Transform.Scale.X * ParticleLayer.PuffShare : Radius(layer, scale, pixelsPerMeter, height);
@@ -194,14 +214,11 @@ internal sealed class ParticleEffectSubmission
                 // What lies outside the picture must not use up the budget of what is inside.
                 Vector3 extent = new(reach + radius * 2 + layer.CloudHeightMeters * 2 + (layer.FillsRadius ? instance.Transform.Scale.X : 0));
                 if (!frustum.Intersects(new AxisAlignedBounds(instance.Transform.Position - extent, instance.Transform.Position + extent))) continue;
-                float area = 0;
-                for (int particle = first; particle < end; particle++)
-                    area += layer.FillsRadius ? 1 : MathF.Pow(layer.Growth(Math.Clamp(
-                        layer.Age(particle, count, progress.Elapsed, continuous) / layer.Descriptor.LifetimeSeconds, 0, 1)), 2);
+                float area = layer.CoveredArea(first, end, count, progress.Elapsed, continuous);
                 area *= MathF.Pow(radius * 2 * pixelsPerMeter, 2) / (width * (float)height);
                 if (ParticleEffectDefinitions.HasRibbon(candidate.Key.Kind)) area *= 64 / radius;
                 progress.Requested = true;
-                if (active > _particles.Length - _count || 
+                if (active > _settings.Capacity - _count || _batchCount == _batches.Length ||
                     (layer.FillsRadius ? smokeCoverage + area > _settings.MaximumScreenCoverage / 2 : coverage + area > _settings.MaximumScreenCoverage))
                 { _dropped += (uint)active; continue; }
                 // Dormant cached sources must not block a higher-ranked visible event when the fixed emitter pool is full.
@@ -211,11 +228,10 @@ internal sealed class ParticleEffectSubmission
                 if (layer.Descriptor.Visual == ParticleVisualKind.SmokeBase) progress.SightCovered = true;
                 byType[TypeIndex(layer.Descriptor.Visual)] += active;
                 if (layer.FillsRadius) smokeCoverage += area; else coverage += area;
-                int batchStart = _count;
-                Emit(layer, candidate.Key, instance, progress, scale, radius, count, first, end);
-                if (_count > batchStart)
-                    _batches[_batchCount++] = new(batchStart, _count - batchStart,
-                        layer.Descriptor.Visual is ParticleVisualKind.GroundShadow or ParticleVisualKind.SmokeBase ? float.MaxValue : candidate.Depth);
+                _places[_batchCount] = new(_batchCount, active,
+                    layer.Descriptor.Visual is ParticleVisualKind.GroundShadow or ParticleVisualKind.SmokeBase ? float.MaxValue : candidate.Depth);
+                _batches[_batchCount++] = Describe(layer, candidate.Key, instance, progress, scale, radius, count, first);
+                _count += active;
             }
         }
         for (int i = 0; i < candidateCount; i++)
@@ -229,14 +245,15 @@ internal sealed class ParticleEffectSubmission
             if (_progress[i].Drawn && snapshot!.GetCore(_candidates[i].InstanceIndex).VfxFeature.Continuous)
                 CountCycles(_candidates[i].Key.Kind, _progress[i]);
         }
-        _batches.AsSpan(0, _batchCount).Sort();
-        int ordered = 0;
-        foreach (EmitterBatch batch in _batches.AsSpan(0, _batchCount))
+        _places.AsSpan(0, _batchCount).Sort();
+        int start = 0;
+        for (int i = 0; i < _batchCount; i++)
         {
-            _particles.AsSpan(batch.Start, batch.Count).CopyTo(_orderedParticles.AsSpan(ordered));
-            ordered += batch.Count;
+            BatchPlace place = _places[i];
+            _orderedBatches[i] = _batches[place.Index];
+            _orderedBatches[i].Start = start;
+            start += place.Count;
         }
-        (_particles, _orderedParticles) = (_orderedParticles, _particles);
         _peak = Math.Max(_peak, _count);
         Diagnostics = new(_settings.Quality, _count, _peak, activeEmitters, _settings.Capacity, _emitted, _dropped, fallback,
             0, 0, Stopwatch.GetElapsedTime(started).TotalMilliseconds, coverage + smokeCoverage)
@@ -253,21 +270,21 @@ internal sealed class ParticleEffectSubmission
         _currentEffects.Clear();
         _authorized.Clear();
         _prepared = false;
-        _count = 0;
+        _count = _batchCount = 0;
+        _expanded = -1;
     }
 
     private int Count(in ParticleLayer layer) => _settings.Quality == ParticleQuality.Low && !layer.FillsRadius && layer.Descriptor.Count > 2
         ? Math.Max(2, layer.Descriptor.Count / 2) : layer.Descriptor.Count;
 
-    private static (int First, int End) ActiveRange(in ParticleLayer layer, int count, float elapsed)
+    internal static (int First, int End) ActiveRange(in ParticleLayer layer, int count, float elapsed)
     {
         float since = elapsed - layer.DelaySeconds;
         if (since < 0) return default;
         if (layer.StaggerSeconds <= 0) return since < layer.EndSeconds - layer.DelaySeconds ? (0, count) : default;
-        int first = 0;
-        while (first < count && since - first * layer.StaggerSeconds >= layer.Descriptor.LifetimeSeconds) first++;
-        int end = first;
-        while (end < count && since - end * layer.StaggerSeconds >= 0) end++;
+        int first = since < layer.Descriptor.LifetimeSeconds ? 0
+            : Math.Min(count, (int)((since - layer.Descriptor.LifetimeSeconds) / layer.StaggerSeconds) + 1);
+        int end = Math.Clamp((int)(since / layer.StaggerSeconds) + 1, first, count);
         return (first, end);
     }
 
@@ -305,21 +322,29 @@ internal sealed class ParticleEffectSubmission
         _cycles[progress.State] = cycles;
     }
 
-    private void Emit(in ParticleLayer layer, EffectKey key, in RenderInstance instance, in Progress progress,
-        float scale, float radius, int count, int first, int end)
+    private ParticleBatch Describe(in ParticleLayer layer, EffectKey key, in RenderInstance instance, in Progress progress,
+        float scale, float radius, int count, int first)
     {
+        ParticleEmitterDescriptor descriptor = layer.Descriptor;
+        var batch = new ParticleBatch
+        {
+            Elapsed = progress.Elapsed, Seed = Seed(key), First = first, Count = count, Radius = radius, Gravity = descriptor.Gravity,
+            Life = descriptor.LifetimeSeconds, Speed = descriptor.SpeedMetersPerSecond * scale, Rise = layer.Rise,
+            Delay = layer.DelaySeconds, Stagger = layer.StaggerSeconds, Trail = layer.Trail, TrailSeconds = layer.TrailSeconds,
+            Drift = layer.Drift * scale + instance.VfxFeature.SourceVelocity * layer.Inherited, Drag = layer.Drag, Kind = (float)descriptor.Visual
+        };
         if (ParticleEffectDefinitions.HasRibbon(key.Kind))
         {
             Vector3 segment = Vector3.Transform(Vector3.UnitZ, instance.Transform.Rotation) * instance.Transform.Scale.Z;
-            _particles[_count++] = new(new(instance.Transform.Position - segment * .5f, progress.Elapsed),
-                new(segment, layer.Descriptor.LifetimeSeconds), new(_cloudLight * new Vector3(.35f, .34f, .32f), .45f),
-                new(radius, 0, (float)ParticleVisualKind.Ribbon, 0));
-            return;
+            batch.Origin = instance.Transform.Position - segment * .5f;
+            batch.Turn = new(segment, 0);
+            batch.Tint = new(_cloudLight * new Vector3(.35f, .34f, .32f), .45f);
+            batch.Kind = (float)ParticleVisualKind.Ribbon;
+            batch.Options = (uint)ParticleLaunch.Segment;
+            return batch;
         }
-        ParticleEmitterDescriptor descriptor = layer.Descriptor;
         bool shadow = descriptor.Visual == ParticleVisualKind.GroundShadow;
         bool smokeBase = descriptor.Visual == ParticleVisualKind.SmokeBase;
-        float life = descriptor.LifetimeSeconds;
         Vector3 origin = instance.Transform.Position;
         Vector4 tint = layer.Tint;
         // Smoke, dust and debris do not glow, so at dusk and at night they darken with the scene.
@@ -342,26 +367,27 @@ internal sealed class ParticleEffectSubmission
         // Fire starts above the ground, so that the surface does not cut the ball in half.
         if (layer.Clip is null && layer.Rise >= 0 && descriptor.Visual is ParticleVisualKind.Explosion || descriptor.Visual == ParticleVisualKind.Flash)
             origin.Y += radius * .6f;
-        for (int particle = first; particle < end; particle++)
+        batch.Origin = origin;
+        batch.Tint = tint;
+        bool lying = shadow || lies || smokeBase;
+        Quaternion rotation = instance.Transform.Rotation;
+        batch.Turn = lying ? new(normal, 0) : new(rotation.X, rotation.Y, rotation.Z, rotation.W);
+        batch.Options = (uint)(lying ? ParticleLaunch.Lying : layer.Launch);
+        if (instance.VfxFeature.Continuous) batch.Options |= ParticleBatch.Continuous;
+        if (layer.Lands) batch.Options |= ParticleBatch.Lands;
+        if (layer.FillsRadius)
         {
-            uint seed = Seed(key, layer.PathOf(particle));
-            float angle = (seed & 65535) / 65535f * MathF.Tau;
-            float spread = .3f + ((seed >> 16) & 255) / 255f * .7f;
-            Vector3 velocity = shadow || lies || smokeBase ? normal : layer.InitialVelocity(angle, spread, instance.Transform.Rotation) * scale;
-            float age = layer.Age(particle, count, progress.Elapsed, instance.VfxFeature.Continuous);
-            // Dust behind a clod starts and ends later than the clod.
-            if (layer.Trail > 0 && (age < 0 || age >= life)) continue;
-            Vector3 place = layer.FillsRadius ? origin + ParticleLayer.PuffOffset(particle, count, instance.Transform.Scale.X) : origin;
-            float visual = layer.FillsRadius ? (float)ParticleVisualKind.SmokeScreen : (float)descriptor.Visual;
-            if (layer.Clip is { } clip)
-            {
-                // Events count upwards, so neighbors start with different variants. The clouds of one event take turns.
-                uint look = unchecked((uint)key.Id + key.Generation + (uint)particle);
-                visual = clip.KindOf((int)(look % (uint)clip.Variants));
-                angle = (angle / MathF.Tau * 2 - 1) * clip.Turn + ((seed >> 24 & 1) == 0 ? 0 : ParticlePicture.Mirrored);
-            }
-            _particles[_count++] = new(new(place, age), new(velocity, life), tint, new(radius, descriptor.Gravity, visual, angle));
+            batch.Options |= ParticleBatch.FillsRadius;
+            batch.CloudRadius = instance.Transform.Scale.X;
+            batch.Kind = (float)ParticleVisualKind.SmokeScreen;
         }
+        if (layer.Clip is { } clip)
+        {
+            batch.Options |= ParticleBatch.HasPictures;
+            batch.Look = unchecked((uint)key.Id + key.Generation);
+            (batch.Kind, batch.KindStep, batch.Variants, batch.LargestTurn) = (clip.KindOf(0), clip.FrameCount, clip.Variants, clip.Turn);
+        }
+        return batch;
     }
 
     private bool TryGround(int state, Vector3 position, out ParticleGroundSample sample)
@@ -417,13 +443,9 @@ internal sealed class ParticleEffectSubmission
     private static EffectKey Key(in RenderInstance instance) => new(instance.VfxFeature.EmitterId != 0 ? instance.VfxFeature.EmitterId :
         ((ulong)instance.Entity.Generation << 32) | instance.Entity.Index, instance.VfxFeature.EmitterGeneration, instance.VfxFeature.Kind);
 
-    private static uint Seed(EffectKey key, int index)
-    {
-        uint value = unchecked((uint)key.Id ^ (uint)(key.Id >> 32) ^ key.Generation * 747796405U ^ (uint)key.Kind * 2891336453U ^ (uint)index * 277803737U);
-        value ^= value >> 16;
-        value = unchecked(value * 2246822519U);
-        return value ^ (value >> 13);
-    }
+    /// <summary>The start value of an effect. Every particle mixes its number into it.</summary>
+    private static uint Seed(EffectKey key) =>
+        unchecked((uint)key.Id ^ (uint)(key.Id >> 32) ^ key.Generation * 747796405U ^ (uint)key.Kind * 2891336453U);
 
     private static int CompareKeys(EffectKey a, EffectKey b)
     {
@@ -464,12 +486,12 @@ internal sealed class ParticleEffectSubmission
     }
 
     private readonly record struct EffectKey(ulong Id, uint Generation, VfxEffectKind Kind);
-    private readonly record struct EmitterBatch(int Start, int Count, float Depth) : IComparable<EmitterBatch>
+    private readonly record struct BatchPlace(int Index, int Count, float Depth) : IComparable<BatchPlace>
     {
-        public int CompareTo(EmitterBatch other)
+        public int CompareTo(BatchPlace other)
         {
             int depth = other.Depth.CompareTo(Depth);
-            return depth != 0 ? depth : Start.CompareTo(other.Start);
+            return depth != 0 ? depth : Index.CompareTo(other.Index);
         }
     }
     private readonly record struct Candidate(EffectKey Key, int InstanceIndex, float Offset, float Depth,
