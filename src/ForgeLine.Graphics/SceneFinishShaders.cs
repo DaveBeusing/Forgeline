@@ -3,7 +3,7 @@ namespace ForgeLine.Graphics;
 /// <summary>The steps that finish the picture: glow, exposure, color table, and the output with crisp edges.</summary>
 public static class SceneFinishShaders
 {
-    internal const int ConstantCount = 40, AirConstantCount = 8, OutputConstantCount = 8, TableSize = 32, BrightnessBins = 64;
+    internal const int ConstantCount = 40, AirConstantCount = 8, OutputConstantCount = 8, WideConstantCount = 12, TableSize = 32, BrightnessBins = 64;
 
     /// <summary>All compute steps. Haze of single places is written into the shader and not part of this list.</summary>
     public static void CreateAll(IGraphicsPipelineFactory graphics)
@@ -36,27 +36,43 @@ public static class SceneFinishShaders
         });
     }
 
-    internal static IGraphicsComputePipeline CreateColors(IGraphicsPipelineFactory graphics, GraphicsAtmosphereSettings atmosphere, bool occlusion) =>
-        graphics.CreateComputePipeline(new(Compile((atmosphere.Enabled ? atmosphere.LocalHaze?.ShaderConstants() + "#define ATMOSPHERE 1\n" : "") + (atmosphere.LightsAir ? "#define AIR 1\n" : "") +
+    internal static IGraphicsComputePipeline CreateColors(IGraphicsPipelineFactory graphics, GraphicsAtmosphereSettings atmosphere, bool occlusion, bool wide = false) =>
+        graphics.CreateComputePipeline(new(Compile((wide ? Wide : "") + (atmosphere.Enabled ? atmosphere.LocalHaze?.ShaderConstants() + "#define ATMOSPHERE 1\n" : "") + (atmosphere.LightsAir ? "#define AIR 1\n" : "") +
             (occlusion ? "#define OCCLUSION 1\n" : ""), "SceneFinish.cs.hlsl"))
         {
             ConstantCount = ConstantCount + (atmosphere.LightsAir ? AirConstantCount : 0), BufferCount = 1,
             TextureCount = 3 + (atmosphere.Enabled ? 1 : 0) + (occlusion ? 1 : 0) + (atmosphere.LightsAir ? 1 : 0), WritableTextureCount = 1
         });
 
-    public static IGraphicsPipeline CreateOutput(IGraphicsPipelineFactory graphics)
+    public static IGraphicsPipeline CreateOutput(IGraphicsPipelineFactory graphics, bool wide = false)
     {
         ArgumentNullException.ThrowIfNull(graphics);
         bool scaled = graphics.SceneOutput.ResolutionScale < 1 && !graphics.TemporalAntialiasing;
         string text = GraphicsShaderText.Read(typeof(SceneFinishShaders).Assembly, "FinishOutput.hlsl");
         return graphics.CreateGraphicsPipeline(new(
             GraphicsShaders.Default.Compile(text, GraphicsShaderStage.Vertex, "VSMain", "FinishOutputVertex.hlsl"),
-            GraphicsShaders.Default.Compile((scaled ? "#define UPSAMPLE 1\n" : "") + text, GraphicsShaderStage.Pixel, "PSMain", "FinishOutputPixel.hlsl"))
+            GraphicsShaders.Default.Compile((scaled ? "#define UPSAMPLE 1\n" : "") + (wide ? Wide : "") + text, GraphicsShaderStage.Pixel, "PSMain", "FinishOutputPixel.hlsl"))
         {
             CullMode = GraphicsCullMode.None, PixelTextureCount = scaled ? 2 : 1, DepthEnabled = scaled, DepthAlwaysPass = scaled,
             VertexRootConstantCount = OutputConstantCount
         });
     }
+
+    /// <summary>The last step for a display with a wide range, with a scene or only with the interface.</summary>
+    public static IGraphicsPipeline CreateWideOutput(IGraphicsPipelineFactory graphics, bool scene)
+    {
+        ArgumentNullException.ThrowIfNull(graphics);
+        string text = (scene ? "#define SCENE 1\n" : "") + GraphicsShaderText.Read(typeof(SceneFinishShaders).Assembly, "WideOutput.hlsl");
+        return graphics.CreateGraphicsPipeline(new(
+            GraphicsShaders.Default.Compile(text, GraphicsShaderStage.Vertex, "VSMain", "WideOutputVertex.hlsl"),
+            GraphicsShaders.Default.Compile(text, GraphicsShaderStage.Pixel, "PSMain", "WideOutputPixel.hlsl"))
+        {
+            CullMode = GraphicsCullMode.None, PixelTextureCount = scene ? 2 : 1, VertexRootConstantCount = WideConstantCount,
+            TargetFormat = GraphicsFrameTargetFormat.Rgb10A2Unorm
+        });
+    }
+
+    private const string Wide = "#define WIDE 1\n";
 
     private static GraphicsShaderBytecode Compile(string defines, string file) => GraphicsShaders.Default.Compile(
         defines + GraphicsShaderText.Read(typeof(SceneFinishShaders).Assembly, file), GraphicsShaderStage.Compute, "CSMain", file);

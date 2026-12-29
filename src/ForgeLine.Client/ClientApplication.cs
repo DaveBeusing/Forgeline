@@ -3546,6 +3546,7 @@ internal sealed class ClientApplication
                 continue;
             }
             settingsInteraction.VisibleCapacity = frontendLayout.Geometry.VisibleDetailRows;
+            settingsInteraction.HdrOffered = ShownDisplay.OffersHdr;
             bool enter =
                 ConsumeKeyPress(
                     input,

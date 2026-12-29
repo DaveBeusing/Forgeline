@@ -22,7 +22,7 @@ internal sealed partial class D3D12GraphicsDevice
         foreach (GraphicsPipelineDescription requested in descriptions)
         {
             requested.Validate();
-            GraphicsPipelineDescription description = WithTextureDetail(requested);
+            GraphicsPipelineDescription description = ForThisDevice(requested);
             string key = GraphicsPipelineKey.Create(description);
             if (_preparedPipelines.ContainsKey(key)) continue;
             Task<NativePipeline> task = Task.Run(() => CreateNativePipeline(description, key));
@@ -44,8 +44,9 @@ internal sealed partial class D3D12GraphicsDevice
     }
 
     // A smaller world would choose coarser textures. The picture that several frames make together has room for the finer ones.
-    private GraphicsPipelineDescription WithTextureDetail(GraphicsPipelineDescription description) =>
-        EnlargesOverTime && description.TargetFormat == GraphicsFrameTargetFormat.Rgba16Float && (description.PixelTextureCount > 0 || description.MaterialTable)
+    private GraphicsPipelineDescription ForThisDevice(GraphicsPipelineDescription description) =>
+        _configuration.KeepsInterfaceShare && description.AlphaBlendEnabled && description.TargetFormat == GraphicsFrameTargetFormat.Rgba8Unorm
+            ? description with { AddsShare = true } : EnlargesOverTime && description.TargetFormat == GraphicsFrameTargetFormat.Rgba16Float && (description.PixelTextureCount > 0 || description.MaterialTable)
             ? description with { TextureLevelBias = TextureLevelBias } : description;
 
     private D3D12GraphicsPipeline CreatePreparedOrNew(GraphicsPipelineDescription description, long creationStarted)
@@ -298,6 +299,14 @@ internal sealed partial class D3D12GraphicsDevice
             if (description.DepthTest == GraphicsDepthTest.HiddenReadOnly) depth.DepthFunc = ComparisonFunction.Less;
             pipelineStateDescription.DepthStencilState = depth;
         }
+        if (description.AddsShare)
+        {
+            // Colors stay the same. Alpha adds up to the share of a pixel that the interface covers.
+            var blend = BlendDescription.NonPremultiplied;
+            blend.RenderTarget[0].SourceBlendAlpha = Blend.One;
+            blend.RenderTarget[0].DestinationBlendAlpha = Blend.InverseSourceAlpha;
+            pipelineStateDescription.BlendState = blend;
+        }
         if (description.MarksSurface)
         {
             // The alpha of the surface tells the final output transform how to treat the pixel.
@@ -348,6 +357,7 @@ internal sealed partial class D3D12GraphicsDevice
         GraphicsFrameTargetFormat.Rgba16Float => Format.R16G16B16A16_Float,
         GraphicsFrameTargetFormat.Rg16Float => Format.R16G16_Float,
         GraphicsFrameTargetFormat.R8Unorm => Format.R8_UNorm,
+        GraphicsFrameTargetFormat.Rgb10A2Unorm => Format.R10G10B10A2_UNorm,
         GraphicsFrameTargetFormat.Rgba8Unorm => BackBufferFormat,
         _ => throw new ArgumentOutOfRangeException(nameof(format))
     };

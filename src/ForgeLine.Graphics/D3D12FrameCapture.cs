@@ -48,8 +48,8 @@ internal sealed partial class D3D12GraphicsDevice
                 GraphicsCaptureStages.ShadowDepth => _directionalShadows.Enabled ? _shadowTarget! : null,
                 GraphicsCaptureStages.WorldDepth => _sceneOutput.Enabled ? _depthTarget : null,
                 GraphicsCaptureStages.SceneLinear => _sceneOutput.Enabled ? FinishedScene : null,
-                GraphicsCaptureStages.ComposedColor => _sceneOutput.Enabled ? _renderTargets[_frameIndex] : null,
-                _ => _renderTargets[_frameIndex]
+                GraphicsCaptureStages.ComposedColor => _sceneOutput.Enabled ? WindowPicture : null,
+                _ => WindowPicture
             };
             if (resource is null) { result.Add(new(stage, null, 0, "Stage is unavailable in the effective graphics configuration.")); continue; }
             var footprints = new PlacedSubresourceFootPrint[1];
@@ -86,7 +86,7 @@ internal sealed partial class D3D12GraphicsDevice
         if (_surfaceLifecycle.IsSuspended || _surfaceLifecycle.HasPendingResize || _surfaceLifecycle.IsOccluded)
             throw new InvalidOperationException("Frame capture requires an active, settled surface.");
         PlacedSubresourceFootPrint[] footprints = new PlacedSubresourceFootPrint[1];
-        _device.GetCopyableFootprints(_renderTargets[_frameIndex].Description, 0, 1, 0,
+        _device.GetCopyableFootprints(WindowPicture.Description, 0, 1, 0,
             footprints, new uint[1], new ulong[1], out ulong bytes);
         _captureFootprint = footprints[0];
         ID3D12Resource readback = _device.CreateCommittedResource(HeapType.Readback,
@@ -130,7 +130,7 @@ internal sealed partial class D3D12GraphicsDevice
                 {
                     AddStageTarget(stages, GraphicsCaptureStages.SceneLinear, FinishedScene);
                     AddStageTarget(stages, GraphicsCaptureStages.WorldDepth, _depthTarget!);
-                    AddStageTarget(stages, GraphicsCaptureStages.ComposedColor, _renderTargets[_frameIndex]);
+                    AddStageTarget(stages, GraphicsCaptureStages.ComposedColor, WindowPicture);
                 }
             }
             if (stages != 0)
@@ -176,7 +176,7 @@ internal sealed partial class D3D12GraphicsDevice
                 {
                     if ((stages & stage) == 0) continue;
                     if (stage == GraphicsCaptureStages.FinalColor)
-                        observations.Add(new(stage, Layout(_renderTargets[_captureRecordedFrameIndex].Description, _captureFootprint), padded, null));
+                        observations.Add(new(stage, Layout(WindowPicture.Description, _captureFootprint), padded, null));
                     else if (stage == GraphicsCaptureStages.ShadowDepth)
                         observations.Add(new(stage, CaptureShadowLayout, CaptureShadowDepth,
                             _captureShadowRecorded ? null : "Directional shadow depth was not recorded in this frame."));
