@@ -36,6 +36,8 @@ public sealed record GraphicsPipelineDescription(
 
     /// <summary>The pixel shader reads materials and textures by number, see MaterialTable.hlsli.</summary>
     public bool MaterialTable { get; init; }
+    /// <summary>The vertex shader reads textures by number too.</summary>
+    public bool VertexTextures { get; init; }
 
     /// <summary>The vertex shader reads a byte buffer at t0 in space 4, see <see cref="IGraphicsCommandContext.SetVertexShaderBuffer"/>.</summary>
     public bool VertexShaderBuffer { get; init; }
@@ -59,10 +61,15 @@ public sealed record GraphicsPipelineDescription(
     internal bool MarksSurface => AlphaBlendEnabled && DepthTest == GraphicsDepthTest.VisibleReadOnly;
 
     public bool SceneDepthReceiver { get; init; }
+    /// <summary>The pixel shader also reads the copy of the scene for reflections, at t14.</summary>
+    public bool SceneColorReceiver { get; init; }
     /// <summary>The pixel shader reads the small lights of the frame, see LocalLightLists.hlsli. Shadow receivers and readers of the scene depth can.</summary>
     public bool LocalLightReceiver { get; init; }
     /// <summary>With ambient occlusion, the alpha of the scene is the share of sky light. Particles cover that share.</summary>
     public bool FadesSurfaceAlpha { get; init; }
+
+    /// <summary>Lays a finished layer over the scene. Its color is added, its alpha is the share of the scene that stays visible.</summary>
+    public bool OverlaysLayer { get; init; }
 
     public bool VertexConstantsInBuffer { get; init; }
     public bool DirectionalShadowReceiver { get; init; }
@@ -78,6 +85,7 @@ public sealed record GraphicsPipelineDescription(
         if (VertexConstantsInBuffer && VertexRootConstantCount == 0)
             throw new ArgumentException("Buffered vertex constants require a nonzero constant count.");
         if (DepthAlwaysPass && !DepthEnabled) throw new ArgumentException("Always-pass depth requires depth writes.");
+        if (VertexTextures && !MaterialTable) throw new ArgumentException("Vertex shaders read textures from the material table.");
         if (!Enum.IsDefined(DepthTest)) throw new ArgumentOutOfRangeException(nameof(DepthTest));
         if (DepthTest != GraphicsDepthTest.Visible && (!DepthEnabled || DepthAlwaysPass || TargetFormat == GraphicsFrameTargetFormat.Depth32Float))
             throw new ArgumentException("Read-only depth tests require a color pipeline with depth enabled.");
@@ -90,9 +98,13 @@ public sealed record GraphicsPipelineDescription(
             throw new ArgumentException("Shadow receivers use buffered frame constants and reserve texture register t15.");
         if (SceneDepthReceiver && (DepthEnabled || DirectionalShadowReceiver || PixelTextureCount > 15 || !AlphaBlendEnabled || TargetFormat == GraphicsFrameTargetFormat.Depth32Float))
             throw new ArgumentException("Scene-depth receivers require a blended color pipeline without depth writes and reserve t15.");
-        if (FadesSurfaceAlpha && !SceneDepthReceiver) throw new ArgumentException("Only particles cover the sky light of a surface.");
+        if (SceneColorReceiver && (!SceneDepthReceiver || TargetFormat != GraphicsFrameTargetFormat.Rgba16Float || PixelTextureCount > 14))
+            throw new ArgumentException("Reflections of the scene require a reader of the scene depth in the linear scene and reserve t14.");
+        if (FadesSurfaceAlpha && !SceneDepthReceiver && !OverlaysLayer) throw new ArgumentException("Only particles cover the sky light of a surface.");
+        if (OverlaysLayer && (!AlphaBlendEnabled || DepthEnabled || SceneDepthReceiver || TargetFormat != GraphicsFrameTargetFormat.Rgba16Float))
+            throw new ArgumentException("A layer over the scene requires blending in the linear scene without a depth test.");
         if (LocalLightReceiver && !SceneDepthReceiver && !DirectionalShadowReceiver) throw new ArgumentException("Local lights require a shadow receiver or a reader of the scene depth.");
-        if (TargetFormat == GraphicsFrameTargetFormat.Rgba16Float && AlphaBlendEnabled && !SceneDepthReceiver && !MarksSurface)
+        if (TargetFormat == GraphicsFrameTargetFormat.Rgba16Float && AlphaBlendEnabled && !SceneDepthReceiver && !MarksSurface && !OverlaysLayer)
             throw new NotSupportedException("Linear blending requires the depth-aware particle path or a read-only surface mark.");
 
         if (VertexShader.Stage != GraphicsShaderStage.Vertex)
@@ -124,7 +136,7 @@ public sealed record GraphicsPipelineDescription(
         }
 
         if ((VertexConstantsInBuffer ? 2 : VertexRootConstantCount) +
-            PixelTextureCount + (DirectionalShadowReceiver ? 3 : 0) + (SceneDepthReceiver ? 1 : 0) + (LocalLightReceiver ? SceneDepthReceiver ? 4 : 2 : 0) + (MaterialTable ? D3D12GraphicsDevice.MaterialTableRootWords : 0) + (VertexShaderBuffer ? 2 : 0) >
+            PixelTextureCount + (DirectionalShadowReceiver ? 3 : 0) + (SceneDepthReceiver ? 1 : 0) + (SceneColorReceiver ? 1 : 0) + (LocalLightReceiver ? SceneDepthReceiver ? 4 : 2 : 0) + (MaterialTable ? D3D12GraphicsDevice.MaterialTableRootWords : 0) + (VertexShaderBuffer ? 2 : 0) >
             64)
         {
             throw new ArgumentException(

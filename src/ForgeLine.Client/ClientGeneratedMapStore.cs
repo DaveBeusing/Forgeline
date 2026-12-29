@@ -78,16 +78,5 @@ internal sealed class ClientGeneratedMapStore(string root, string assetSha256, R
         CreateDecorations(package, profile, package.CreateTerrain(), token);
 
     private static ChunkDecorationProvider CreateDecorations(GeneratedMapPackage package, TerrainPresentationProfile profile, TerrainWorld terrain, CancellationToken token) =>
-        new(new ChunkDecorationSnapshot([.. Chunks(package, token), .. profile.CreateSurroundingPlants(terrain, token)], package.Definition.Settlement, ground: terrain));
-
-    // Iterator is evaluated on the construction owner by the snapshot constructor, never on the platform owner.
-    private static IEnumerable<EnvironmentScatterChunk> Chunks(GeneratedMapPackage package, CancellationToken token)
-    {
-        var grid = package.Manifest.Recipe.Terrain.Generation;
-        for (int z = 0; z < grid.HeightInChunks; z++) for (int x = 0; x < grid.WidthInChunks; x++)
-        {
-            token.ThrowIfCancellationRequested();
-            yield return package.GenerateDecoration(new(x, z));
-        }
-    }
+        new(new ChunkDecorationSnapshot([.. package.GenerateDecorations(token), .. profile.CreateSurroundingPlants(terrain, token)], package.Definition.Settlement, ground: terrain));
 }

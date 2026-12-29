@@ -14,7 +14,7 @@ public sealed class MatchDaylightPresetTests
     public void ClearDayKeepsTheLightAndOnlyAddsItsMood()
     {
         SceneLightingSettings day = MatchDaylightPresets.Lighting(MatchDaylight.ClearDay, Day);
-        Assert.Equal(Day, day with { UnitLight = 0, Look = GraphicsColorLook.Neutral });
+        Assert.Equal(Day, day with { UnitLight = 0, Look = GraphicsColorLook.Neutral, Horizon = null });
         Assert.NotEqual(GraphicsColorLook.Neutral, day.Look);
         Assert.Equal(SceneAtmosphereSettings.Default, MatchDaylightPresets.Atmosphere(MatchDaylight.ClearDay, SceneAtmosphereSettings.Default));
         Assert.Equal(GraphicsAtmosphereSettings.Default, MatchDaylightPresets.Atmosphere(MatchDaylight.ClearDay, GraphicsAtmosphereSettings.Default));

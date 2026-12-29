@@ -1,7 +1,5 @@
 using System.Numerics;
-using System.Runtime.InteropServices;
 using ForgeLine.Graphics;
-using ForgeLine.Graphics.RenderContracts;
 using ForgeLine.Presentation.TerrainResidency;
 using ForgeLine.World;
 
@@ -10,10 +8,13 @@ namespace ForgeLine.Presentation;
 public sealed partial class TerrainRenderer
 {
     private IGraphicsPipeline? _landscapePipeline;
-    private readonly List<TerrainChunkRenderResource> _landscape = [];
+    private readonly List<LandscapeChunk> _landscape = [];
     private readonly Dictionary<(IGraphicsMaterial Source, int Channel), IGraphicsMaterial> _landscapeMaterials = [];
     private GraphicsColor? _publishedHaze;
-    private long _landscapeGeometryBytes, _landscapeControlBytes;
+
+    // 32 x 32 cells.
+    private const int LandscapePatches = 4;
+    private readonly record struct LandscapeChunk(AxisAlignedBounds Bounds, List<IGraphicsTexture> Textures, TerrainPatch[] Patches);
 
     /// <summary>
     /// What is seen where nothing is drawn. The country around the map fades into this color. Without such a country it
@@ -26,54 +27,55 @@ public sealed partial class TerrainRenderer
 
     private void LoadLandscape(WorldEnvironmentSettings appearance)
     {
-        if (_profile.Surroundings is not { } belt || _meshSettings.VertexSamplesPerSide != LandscapeBelt.SamplesPerSide) return;
-        foreach (LandscapeBelt.Chunk chunk in belt.Chunks)
-            _landscapeGeometryBytes = checked(_landscapeGeometryBytes + (long)chunk.Vertices.Length * TerrainRenderVertex.SizeInBytes);
-        _landscapeControlBytes = checked((long)belt.Chunks.Length * PreparedTerrainChunk.ControlPayloadBytes);
-        EnsureRequiredBudgets(_residency.Enabled ? Math.Min(1, _chunks.Count) : _chunks.Count);
+        if (_profile.Surroundings is not { } belt) return;
         _landscapePipeline = TerrainMaterialPipeline.CreateTerrainPipeline(_graphics, _surfaceDetail with { Landscape = true }, appearance);
-        TerrainIndexRange full = _source.Patterns.Ranges[0];
+        float size = belt.Ground.Settings.ChunkSizeMeters;
         foreach (LandscapeBelt.Chunk chunk in belt.Chunks)
         {
             AssetPreparationScope.ThrowIfStopped();
-            TerrainPalette palette = AcquirePalette(chunk.Splat.Palette);
-            IGraphicsTexture? control = null; IGraphicsBuffer? vertices = null;
-            try
+            var layers = (TerrainLayerResource[])LayersOf(chunk.Splat.Palette).Clone();
+            for (int channel = 0; channel < 3; channel++)
             {
-                control = _graphics.CreateTexture(chunk.Splat.CreateTextureData());
-                ReadOnlySpan<byte> bytes = MemoryMarshal.AsBytes(chunk.Vertices.AsSpan());
-                vertices = _graphics.CreateInitializedStaticBuffer(new((ulong)bytes.Length, StaticGraphicsBufferUsage.Vertex), bytes);
-                _geometryUploadBytes += bytes.Length;
-                _controlUploadBytes += PreparedTerrainChunk.ControlPayloadBytes;
-                TerrainLayerResource[] layers = (TerrainLayerResource[])palette.Layers.Clone();
-                for (int channel = 0; channel < 3; channel++)
+                IGraphicsMaterial source = layers[channel].Material.Entry!;
+                if (!_landscapeMaterials.TryGetValue((source, channel), out var entry))
                 {
-                    IGraphicsMaterial source = layers[channel].Material.Entry!;
-                    if (!_landscapeMaterials.TryGetValue((source, channel), out var entry))
+                    entry = _graphics.CreateMaterial(source.Description);
+                    try
                     {
-                        entry = _graphics.CreateMaterial(source.Description);
-                        try
-                        {
-                            _runtimeAssets?.RegisterTextureDependent(source, entry);
-                            _landscapeMaterials.Add((source, channel), entry);
-                        }
-                        catch
-                        {
-                            _runtimeAssets?.UnregisterTextureDependent(source, entry);
-                            entry.Dispose();
-                            throw;
-                        }
+                        _runtimeAssets?.RegisterTextureDependent(source, entry);
+                        _landscapeMaterials.Add((source, channel), entry);
                     }
-                    layers[channel] = layers[channel] with { Material = layers[channel].Material with { Entry = entry } };
+                    catch
+                    {
+                        _runtimeAssets?.UnregisterTextureDependent(source, entry);
+                        entry.Dispose();
+                        throw;
+                    }
                 }
-                _landscape.Add(new(chunk.Terrain.Coordinate, chunk.Terrain.Bounds, vertices, vertices, control, layers,
-                    full.IndexCount, full.IndexCount / 3, -1, PreparedTerrainChunk.ControlPayloadBytes) { PaletteKey = palette.Key });
+                layers[channel] = layers[channel] with { Material = layers[channel].Material with { Entry = entry } };
             }
-            catch
-            {
-                control?.Dispose(); vertices?.Dispose(); ReleasePalette(palette.Key);
-                throw;
-            }
+            (byte[] surface, byte[] work) = LandscapeBelt.CreateTiles(chunk, _tiles.LowestHeight, _tiles.HeightRange);
+            var textures = new List<IGraphicsTexture>(3);
+            _landscape.Add(new(chunk.Terrain.Bounds, textures, new TerrainPatch[LandscapePatches]));
+            textures.Add(_graphics.CreateTexture(TerrainTexels.Texture(surface, LandscapeBelt.SamplesPerSide)));
+            textures.Add(_graphics.CreateTexture(chunk.Splat.CreateTextureData()));
+            textures.Add(_graphics.CreateTexture(TerrainTexels.Texture(work, LandscapeBelt.SamplesPerSide)));
+            CountSurface(surface.Length);
+            CountMaterial(work.Length + chunk.Splat.Mips.Sum(static mip => (long)mip.Pixels.Length));
+
+            var (west, east, south, north) = belt.Borders(chunk.Terrain);
+            TerrainPatchFlags flags = TerrainPatchFlags.Border | TerrainPatchFlags.NextIsSame |
+                (west ? TerrainPatchFlags.WallWest : 0) | (east ? TerrainPatchFlags.WallEast : 0) |
+                (south ? TerrainPatchFlags.WallSouth : 0) | (north ? TerrainPatchFlags.WallNorth : 0);
+            Vector2 corner = new(chunk.Terrain.Bounds.Minimum.X, chunk.Terrain.Bounds.Minimum.Z);
+            for (int part = 0; part < LandscapePatches; part++)
+                _landscape[^1].Patches[part] = new()
+                {
+                    Place = corner + new Vector2(part & 1, part >> 1) * (size / 2), CellMeters = size / (LandscapeBelt.SamplesPerSide - 1),
+                    TilePlace = corner, TileMeters = size, TileCells = LandscapeBelt.SamplesPerSide - 1,
+                    Textures = new((uint)textures[0].TableIndex, (uint)textures[0].TableIndex, 0, 0), Flags = flags,
+                    Control = (uint)textures[1].TableIndex, Work = (uint)textures[2].TableIndex, Materials = Describe(layers)
+                };
         }
         PrepareLandscapeHaze();
     }
@@ -89,29 +91,29 @@ public sealed partial class TerrainRenderer
         _publishedHaze = color;
     }
 
-    private (int Draws, long Triangles) RenderLandscape(IGraphicsCommandContext context, ViewFrustum frustum, Span<float> constants)
+    /// <summary>Returns the number of patches.</summary>
+    private int RenderLandscape(IGraphicsCommandContext context, Span<float> constants)
     {
-        if (_landscapePipeline is null) return default;
-        int draws = 0; long triangles = 0;
-        for (int order = 0; order < _landscape.Count; order++)
+        int count = 0;
+        foreach (LandscapeChunk chunk in _landscape)
         {
-            TerrainChunkRenderResource chunk = _landscape[order];
-            if (!frustum.Intersects(chunk.Bounds)) continue;
-            if (draws == 0)
-            {
-                context.SetPipeline(_landscapePipeline);
-                context.SetVertexConstants(constants);
-            }
-            context.SetVertexBuffer(chunk.VertexBuffer, TerrainRenderVertex.SizeInBytes);
-            context.DrawIndexedInstanced(chunk.IndexCount, 1, startInstance: _resources.Count + order);
-            draws++; triangles += chunk.TriangleCount;
+            if (!_frustum.Intersects(chunk.Bounds)) continue;
+            if (_patches.Length < count + LandscapePatches) Array.Resize(ref _patches, Math.Max(_patches.Length * 2, count + LandscapePatches));
+            chunk.Patches.CopyTo(_patches, count);
+            count += LandscapePatches;
         }
-        return (draws, triangles);
+        if (count == 0) return 0;
+        // It has no coarser levels, so its materials never end.
+        constants[42] = float.MaxValue / 4; constants[43] = float.MaxValue / 2;
+        context.SetPipeline(_landscapePipeline!);
+        context.SetVertexConstants(constants);
+        DrawPatches(context, LandscapeUse, count, _patches.AsSpan(0, count));
+        return count;
     }
 
     private void DisposeLandscape()
     {
-        foreach (TerrainChunkRenderResource chunk in _landscape) chunk.Dispose();
+        foreach (LandscapeChunk chunk in _landscape) foreach (IGraphicsTexture texture in chunk.Textures) texture.Dispose();
         _landscape.Clear();
         foreach (var pair in _landscapeMaterials)
         {
@@ -119,7 +121,6 @@ public sealed partial class TerrainRenderer
             pair.Value.Dispose();
         }
         _landscapeMaterials.Clear(); _publishedHaze = null;
-        _landscapeGeometryBytes = _landscapeControlBytes = 0;
         _landscapePipeline?.Dispose();
         _landscapePipeline = null;
     }

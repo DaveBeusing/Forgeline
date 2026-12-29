@@ -6,7 +6,7 @@ namespace ForgeLine.Graphics;
 /// </summary>
 public sealed class GraphicsPipelineRecorder(GraphicsSceneOutputSettings sceneOutput, GraphicsAtmosphereSettings atmosphere,
     GraphicsDirectionalShadowSettings directionalShadows, GraphicsLocalLightSettings localLights,
-    GraphicsAmbientOcclusionSettings ambientOcclusion = default, bool temporalAntialiasing = false) : IGraphicsPipelineFactory
+    GraphicsAmbientOcclusionSettings ambientOcclusion = default, bool temporalAntialiasing = false, bool sceneReflections = false) : IGraphicsPipelineFactory
 {
     private readonly List<GraphicsPipelineDescription> _descriptions = [];
     private readonly List<GraphicsComputePipelineDescription> _computeDescriptions = [];
@@ -17,6 +17,7 @@ public sealed class GraphicsPipelineRecorder(GraphicsSceneOutputSettings sceneOu
     public GraphicsLocalLightSettings LocalLights { get; } = localLights;
     public GraphicsAmbientOcclusionSettings AmbientOcclusion { get; } = ambientOcclusion;
     public bool TemporalAntialiasing { get; } = temporalAntialiasing;
+    public bool SceneReflections { get; } = sceneReflections;
     public IReadOnlyList<GraphicsPipelineDescription> Descriptions => _descriptions;
     public IReadOnlyList<GraphicsComputePipelineDescription> ComputeDescriptions => _computeDescriptions;
 
@@ -24,7 +25,7 @@ public sealed class GraphicsPipelineRecorder(GraphicsSceneOutputSettings sceneOu
     {
         ArgumentNullException.ThrowIfNull(graphics);
         return new(graphics.SceneOutput, graphics.Atmosphere, graphics.DirectionalShadows, graphics.LocalLights, graphics.AmbientOcclusion,
-            graphics.TemporalAntialiasing);
+            graphics.TemporalAntialiasing, graphics.SceneReflections);
     }
 
     public IGraphicsPipeline CreateGraphicsPipeline(GraphicsPipelineDescription description)

@@ -253,7 +253,7 @@ Following reads only the displayed snapshot. It sends no command, and a new sess
 - **Pan, edge-scroll and drag speed** grow with the distance above 1,000 m, so crossing the screen takes the same time.
 - **Target**: from half the maximum distance on, the allowed area shrinks toward the map centre. At the maximum distance the view is always centred, so panning, Home and minimap clicks do not move it there.
 - **Depth**: the near plane moves out by 0.05 m per metre of camera distance, and by 0.1 m per metre above 1,000 m. The far plane lies at 40,000 m and moves out only where the map needs it. Depth [runs backwards](adr/ReversedDepth.md), so a road stays apart from the ground 3 cm below it at every distance. Reference pictures use the same share, so they show no flicker that a match does not have.
-- **Terrain**: maps of up to 16 x 16 chunks stay completely in GPU memory (about 57 KiB per chunk), so zooming out never waits for terrain.
+- **Terrain**: coarse ground of the whole map is always in graphics memory, so zooming out never waits for terrain. Maps of up to 16 x 16 chunks also keep all fine chunks.
 - **Detail that is too small to read** fades out. Vegetation and scattered rocks leave one after another as they become tiny on the screen; forests stay visible as a whole, see [Forests](Graphics.md#forests). Where the processor draws them, they shrink away from 1,200 m to 3,000 m instead. Shadows fade from 1,200 m to 2,400 m. Haze keeps the strength it has at 1,200 m.
 
 With zoom to cursor, the pointed ground is exact at the end of each zoom motion. While the pitch changes as well, it can drift slightly during the motion.
@@ -298,7 +298,7 @@ Own squads have an underline and enemy squads a full frame, in the colors of the
 
 ### Overview symbols
 
-Between 1,000 m and 1,300 m, symbols fade in for units, convoys, buildings and enemy contacts, and the terrain loses most of its color. Unit models shrink away from 1,300 m to 1,800 m; building models stay. Symbols take over pointer input at the middle of the fade, 1,150 m. Views without the whole-map overview have no symbols.
+Between 1,000 m and 1,300 m, symbols fade in for units, convoys, buildings and enemy contacts, and the terrain loses most of its color. Unit models fade into their symbols from 1,300 m to 1,800 m; building models stay. Symbols take over pointer input at the middle of the fade, 1,150 m. Views without the whole-map overview have no symbols.
 
 - **Groups** are the cells of a fixed world grid. The cell size doubles with the distance, so that symbols (28 px) are at least about 44 px apart. Panning and rotating therefore never regroup, and zooming in only splits groups. Units, convoys, buildings and each enemy kind have separate groups; their symbols move apart where they would overlap.
 - **Limit**: at most 512 symbols. A map that would need more gets larger cells, so nothing is left out.

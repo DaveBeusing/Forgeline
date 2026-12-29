@@ -1,15 +1,18 @@
 namespace ForgeLine.Presentation;
 
-/// <summary>GPU chunk residency only; authoritative terrain remains fully available.</summary>
-public readonly record struct TerrainResidencySettings(bool Enabled, int MaximumResidentChunks = 128)
+/// <summary>
+/// How many chunks of the ground are in the graphics memory at full detail. The coarser levels of the whole map are always there.
+/// </summary>
+/// <param name="Enabled">False keeps every chunk at full detail.</param>
+/// <param name="MaximumResidentChunks">
+/// About 27 KiB each. With the default, a map of 8,192 m needs less than one and a half times the memory of a map of 4,096 m.
+/// </param>
+public readonly record struct TerrainResidencySettings(bool Enabled, int MaximumResidentChunks = 96)
 {
-    public static TerrainResidencySettings Default => new(true, 128);
-    public static TerrainResidencySettings Eager => new(false, 128);
+    public static TerrainResidencySettings Default => new(true);
+    public static TerrainResidencySettings Eager => new(false);
 
-    /// <summary>
-    /// Keeps a map of up to 16 x 16 chunks completely on the GPU, about 57 KiB per chunk.
-    /// The overview shows every chunk, and streaming them in would interrupt the zoom.
-    /// </summary>
+    /// <summary>A map of up to 16 x 16 chunks stays completely loaded.</summary>
     public TerrainResidencySettings ForGameplay(int chunkCount) =>
         chunkCount <= 256 ? this with { Enabled = false } : this;
 

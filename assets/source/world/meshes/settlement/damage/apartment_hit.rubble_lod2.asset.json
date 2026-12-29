@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.damage.apartment_hit.rubble_lod2",
+  "type": "mesh",
+  "source": "apartment_hit.rubble_lod2.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

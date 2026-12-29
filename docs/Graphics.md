@@ -228,14 +228,9 @@ Debug line/procedural rendering remains independent and is not forced through th
 
 ## Production terrain material path
 
-The production terrain path uses one RGBA control texture and four active material layers per visible chunk. The fixed binding layout is:
+The ground is divided into squares in levels, from the chunks of the map up to one square for the whole map. `TerrainTiles` prepares them while a match loads: a texture with height and slope, and for the coarse levels one with color. `TerrainPatchSelector` covers the picture with patches of 16 x 16 cells, small ones near the camera and large ones far away, and one draw call shows them all. `Shaders/TerrainPatch.hlsli` reads the heights in the vertex shader and blends each level into the next one, so there is neither a gap nor a jump. The coarse levels are always loaded, so the whole map is there with the first picture. The reasons are in [the decision record](adr/CompleteTerrainAtEveryDistance.md).
 
-```text
-t0       chunk control map
-t1-t4    layer Base Color
-t5-t8    layer Normal
-t9-t12   layer ORM
-```
+Near the camera, each chunk has one RGBA control texture and four active materials with Base Color, Normal and ORM. All of them are read by their numbers from [the material table](adr/MaterialTable.md). A material with almost no share in a pixel is skipped. Further away the ground shows the prepared color of the coarse level.
 
 Terrain material coordinates come from world X/Z rather than chunk-local repeating coordinates, so neighboring chunks sample the same material field at their shared edge. With surface detail enabled, three steps hide the repeating texture grid without another texture sample: smooth world-space noise bends the coordinates by up to about 50 m; textures that shrink to a few dozen pixels use smoother mips; and large dry and lush areas vary the color of natural ground, less on paved ground. The same noise frays soft material transitions, so pads and roads have worn edges. The noise uses integer world cells and is identical on both sides of a chunk border. Low quality has surface detail disabled and keeps the plain grid, soft borders and even fields. Each material applies its explicit tile scale. The control map remains chunk-local and clamp-sampled.
 
@@ -250,7 +245,7 @@ With surface detail enabled the ground also gets these, without another texture 
 
 Bare ground also marks starting bases and crossings on every map. [The village before and after, and a harvested field, all from 40 m](evidence/ground-materials/village-before-after-field.jpg), drawn by the software adapter.
 
-The four values of the vertex color carry what the shader needs: brightness, the direction across the rows with twice its angle, and wetness above zero or stubble below it. Twice the angle makes opposite directions equal and lets the rows of two fields cancel out where they meet at a right angle. A chunk with fields always uses its finest triangles, so that rows do not smear. The reasons are in [the decision record](adr/GroundMaterialsWithHeight.md).
+A small texture per chunk carries what the shader needs: brightness, the direction across the rows with twice its angle, their strength, and wetness above zero or stubble below it. A chunk without fields and wet ground has none. Twice the angle makes opposite directions equal and lets the rows of two fields cancel out where they meet at a right angle. The reasons are in [the decision record](adr/GroundMaterialsWithHeight.md).
 
 ## Water
 
@@ -258,7 +253,9 @@ Central Divide and Split Basin have a river in the blocked divide. `AuthoredWate
 
 - **Ground:** inside the blockers the drawn ground is cut down to a gorge. In crossings it stays as it is, and the water is a layer of up to 0.6 m that vehicles drive through. Where players can build inside a blocker, the river runs underground. `MapWater.Ground` is the ground to draw; picking, sight and movement keep using the ground of the simulation.
 - **Check:** `MapWater.Validate` rejects water outside of blockers and crossings, deep water in a crossing, and blockers without water.
+- **Native checks:** water-light captures use the actual graphics surface dimensions for light projection, readback size and pixel locations. Win32 can enlarge narrow requested windows. The light-on/off check covers both GPU-built clusters and the CPU cluster path used by diagnostic captures at small and regular window sizes.
 - **Drawing:** `WaterRenderer` draws one mesh after everything solid, in the same submission as the particles. It reads the scene depth: thin water is clear, deep water is dark green, and the shore is where the depth reaches zero. The waves are computed and need no texture. They follow the flow in two pictures that take turns. The time counts as terrain.
+- **Reflections:** the water mirrors the sky of the time of day, and from High on also banks, bridges and vehicles that the picture shows.
 - **Sun:** the sun does not move during a match, so each point of the mesh stores how much sunlight reaches it past the walls of the gorge.
 - **Foam:** in rapids, beside the deck of a bridge, where a road runs through a ford, and along the shore.
 - **Traces:** vehicles leave rings behind them, and impacts throw up spray instead of soil. Craters do not stay in water.
@@ -272,7 +269,7 @@ Central Divide and Split Basin have a river in the blocked divide. `AuthoredWate
 
 A map does not end in darkness. `LandscapeBelt` continues it by at least 1,500 m on all sides. The client creates it once while a match loads, from the drawn ground of the map, so the same map always has the same surroundings. Authored and generated maps both have it.
 
-- **Ground:** the heights and materials of the border continue outward and turn into rolling hills. Fields and woods lie between them. The skirt at the border hides the finer steps of the map.
+- **Ground:** the heights and materials of the border continue outward and turn into rolling hills. Fields and woods lie between them. A wall that hangs down at the border closes the gap to the finer ground of the map.
 - **River:** it leaves the map with its width and level and flows on through a valley.
 - **Woods:** `LandscapeWoods` plants trees in the two rings of chunks next to the map. The renderer keeps at most 256 chunks of plants, so a map with more than 144 chunks has one ring or none. Further out, darker ground stands for the woods.
 - **Haze:** from 450 m outside the border the land fades into the haze color of the [time of day](#match-daylight), and the same color fills the sky (`SceneBackground`). A material of its own (`LANDSCAPE`) does this, so the ground of the map does not pay for it.
@@ -284,11 +281,11 @@ A map does not end in darkness. `LandscapeBelt` continues it by at least 1,500 m
 
 ## Terrain texture budget
 
-The shader sample/binding budget is deliberately bounded at thirteen textures per draw, with a maximum of four active material layers. Material GPU textures are cached and reused, and each terrain chunk owns one persistent control texture. No descriptors are allocated during ordinary per-frame terrain submission.
+A chunk near the camera has at most four materials. A pixel reads the control texture, the slope, the field texture if the chunk has one, and three textures for each material with a visible share. Far ground reads only slope and color. Material textures are shared. A chunk owns its height, control and field textures, about 23 to 27 KiB. No descriptors are allocated during ordinary frames.
 
 ## Resource Foundation
 
-`IGraphicsDevice.CreateBuffer` establishes explicit buffer ownership for GPU-local default-heap buffers and CPU-visible upload-heap buffers. `IGraphicsBuffer.SetData` provides bounded initialization of upload buffers. The terrain renderer creates persistent per-chunk vertex and index buffers once and reuses them across frames. Repeated world presentation uses one upload instance stream per swap-chain frame index so transform/tint data can be refreshed only after that frame resource has been synchronized for reuse.
+`IGraphicsDevice.CreateBuffer` establishes explicit buffer ownership for GPU-local default-heap buffers and CPU-visible upload-heap buffers. `IGraphicsBuffer.SetData` provides bounded initialization of upload buffers. The terrain renderer has one index buffer for all patches and writes the list of patches in each frame. Repeated world presentation uses one upload instance stream per swap-chain frame index so transform/tint data can be refreshed only after that frame resource has been synchronized for reuse.
 
 The returned `IGraphicsBuffer` is caller-owned and disposable. Graphics resources must be released before the graphics device is destroyed. Debug live-object reporting helps surface lifetime violations.
 
@@ -367,7 +364,7 @@ The Windows graphics smoke path now compiles the terrain vertex/pixel shaders, c
 World presentation uses one explicit scene-lighting configuration composed by the client render host and consumed by both terrain and repeated-instance rendering. The baseline is deliberately stable for an RTS camera rather than camera-reactive:
 
 - one normalized directional light with an explicit color and intensity;
-- a hemisphere-style ambient contribution that keeps shadow-facing geometry readable;
+- light of the sky with a horizon and a glow around the sun, which materials also mirror, see [the decision](adr/LightAndReflectionsOfTheSky.md);
 - ambient occlusion as a bounded local visibility modifier rather than a substitute for lighting;
 - one manual exposure value;
 - an ACES-fitted tone-mapping curve;
@@ -397,7 +394,7 @@ Two groups of reference scenes check light and ground. `UnitContrast` puts the s
 
 The terrain shader already uses thirteen SRV descriptor tables. D3D12 root signatures are limited to 64 DWORDs, so terrain per-layer Base Color factors are packed as RGB10 values and roughness/metallic factors as paired UNorm16 values before scene-lighting constants are appended. The resulting terrain root-signature cost remains within the existing hardware limit without adding descriptors or draw calls.
 
-Terrain, textured objects and fallback objects share GGX/Smith/Schlick direct lighting with a camera-relative view vector and bounded hemispheric ambient approximation. AO affects ambient only; emissive remains linear. Screen-space normal variance broadens small specular lobes, with a 0.045 perceptual roughness floor. Terrain uses 51 direct constants plus thirteen texture tables (64 DWORDs); instances use 35 constants. No production texture allocation or asset format changes are introduced. See [material lighting qualification](PbrFoundationQualification.md) and its ADR for model limits and evidence.
+Terrain, textured objects and fallback objects share GGX/Smith/Schlick direct lighting with a camera-relative view vector and the same light of the sky, see [Light and reflections of the sky](adr/LightAndReflectionsOfTheSky.md). AO affects ambient only; emissive remains linear. Screen-space normal variance broadens small specular lobes, with a 0.045 perceptual roughness floor. Terrain uses 51 direct constants plus thirteen texture tables (64 DWORDs); instances use 35 constants. No production texture allocation or asset format changes are introduced. See [material lighting qualification](PbrFoundationQualification.md) and its ADR for model limits and evidence.
 
 The optional directional depth pass adds cast shadows and bounded local contact occlusion to this lighting path. Its coverage, quality budgets and qualification are described below.
 
@@ -610,9 +607,9 @@ Trees, bushes, dead trunks and stumps come from one kit of 26 models with leaves
 
 - **Plants:** oak, beech, birch, poplar, spruce and pine in three shapes each, hazel, hawthorn, elder and juniper, two dead trunks and two stumps. `ForestCatalog` holds their names and sizes. `build/Author-Forest.py` creates them, see [Asset pipeline](AssetPipeline.md#forest-kit).
 - **Leaves:** crowns are clusters of small planes with leaves. The pixel shader cuts them out and smooths the edge with the samples of multisampling. The normals follow the crown and not the single plane, so a crown is shaded as one round shape. Light from behind shines through the leaves (`LeafLight` in `PbrLighting.hlsli`).
-- **Distance:** a tree has four levels, from 1,500 to 4,000 triangles nearby down to a flat picture of eight triangles far away. The size on the screen chooses the level (`SelectForestLevel`). Around each threshold both levels are drawn, each with its share of the pixels, so nothing jumps.
-- **Shadows:** shadows are cut out like the leaves and use the third level or a coarser one.
-- **Wind:** the whole plant bends in the wave of the wind, as before.
+- **Distance:** a tree has four levels, from 1,500 to 4,000 triangles nearby down to a [view card](#view-cards) of two triangles far away. The size on the screen chooses the level (`SelectForestLevel`). Every tree has limits of its own, so a wood changes tree by tree. Right at its limit a tree shows both levels, each with its share of the pixels, so nothing jumps.
+- **Shadows:** shadows are cut out like the leaves and use the third level or a coarser one. The card turns to the light and shows what the light sees.
+- **Wind:** the whole plant bends in the wave of the wind, as before. View cards stand still, because at their size a crown would move by less than a pixel.
 - **Places:** new skirmish maps use the profile `scatter.temperate.v2` with woods, clearings and rows of trees, see [Deterministic environment scatter](EnvironmentScatter.md#version-2-woods). Older maps and saves keep every place. `ForestPalette` only shows a new plant of the same height there.
 - Plants stay a picture. They do not block movement or sight, as before.
 - **Far away:** the graphics card chooses the visible plants from the whole map. Where trees become tiny, some leave one after another and the others grow a little, so a wood looks equally dense. Forests stay visible in the whole-map overview.
@@ -620,6 +617,23 @@ Trees, bushes, dead trunks and stumps come from one kit of 26 models with leaves
 - **Less work for the graphics card:** the setting **Object detail** chooses how early a tree changes to a coarser level. The preset `Low` changes earliest.
 
 The reasons are in the decision records about [the forest kit](adr/ForestKitAndWoods.md) and [plants placed by the graphics card](adr/PlantsPlacedByTheGraphicsCard.md).
+
+### View cards
+
+Trees, bushes and large houses that are far away are drawn as one square with a picture of the object, `ViewCard` in the asset library and `ViewCard.hlsli` in the shaders.
+
+- **Pictures:** eight directions around the object and four heights from 10 to 85 degrees. The asset compiler takes them, see [view sheets](AssetPipeline.md#view-sheets). The square always faces the camera.
+- **Between two pictures:** the pixel follows its line of sight through the depth of the picture, so the outline is right although the picture was taken from a slightly different direction. Near the middle between two directions, a fixed pattern mixes both pictures.
+- **Light and depth:** the pictures hold colors, normals, the surface and the depth. Cards are lit like meshes, receive shadows and meet the ground and their neighbors at the right place.
+- **Levels:** a tree changes to its card at a size of 58 pixels, a house where a meter covers 0.9 pixels. Buildings of the players keep their meshes.
+
+![Meshes and their cards from six directions](evidence/smooth-detail/cards.png)
+
+The same fields before and after the change, seen from 1,000 m:
+
+![Fields and woods from above with meshes and with cards](evidence/smooth-detail/fields-before-after.jpg)
+
+The reasons are in the decision record about [smooth detail changes](adr/SmoothDetailChanges.md).
 
 ## Direction of scene depth
 
@@ -681,13 +695,13 @@ Production-client windowed/borderless qualification passed with Height fog, Medi
 
 ## Depth-aware GPU particles
 
-Graphics exposes an explicit bounded particle submission within World, after opaque terrain/instances and before scene composition/Overlay. `GpuParticleRenderer` owns fixed frame-indexed upload streams and an indexed quad. Its vertex shader evaluates seeded analytic motion and lifetime; no compute/UAV or indirect API is introduced. `ConfigureParticleDepth` recreates the existing depth surface as typeless at an idle boundary and adds/shares its SRV. No extra render target is allocated.
+Graphics exposes an explicit bounded particle submission within World, after opaque terrain/instances and before scene composition/Overlay. `GpuParticleRenderer` owns an indexed quad and upload streams for ground marks, and it draws particles that are already in a buffer. [A compute step creates them](adr/ParticlesOnTheGraphicsCard.md) right before. `ConfigureParticleDepth` recreates the existing depth surface as typeless at an idle boundary and adds/shares its SRV. Large smoke goes to a target of half the width and height, which lies in the memory of the shadow map, and is laid over the scene along the edges of its depth. [Dense smoke](adr/DenseSmoke.md) describes this pass and when it is used.
 
 The renderer can take a sheet of 256 pictures in three textures. A particle whose kind is a `ParticlePicture` plays a range of its frames; without a sheet, such particles stay invisible. The textures and the shading are described in [Layered explosions](BattlefieldEffectCatalog.md#the-picture-sheet).
 
 Particle pipelines require alpha blending, reserve t15 for scene depth and forbid depth writes. The procedural baseline needs 33 root DWORDs (32 vertex constants plus one depth table); the current three-texture sheet pipeline needs 36, including its three texture tables. Their submission unbinds the DSV, transitions DepthWrite→PixelShaderResource and restores the world depth state before output/overlay. Linear blending is supported only by this explicit depth-aware contract; unrelated opaque pipeline rules remain. FP16 blend alpha does not preserve the negative clear/debug sentinel.
 
-Two particle timestamps per synchronized frame measure the combined analytic update/render workload and publish only after the associated fence completes. Resize resets samples, and disposal/device-removal follows existing native lifetime rules. Presentation owns admission, visual policy and copied event identity; Graphics owns resources, barriers, recording order and retirement. See [Bounded analytic GPU particles](adr/BoundedAnalyticGpuParticles.md), [Combat and logistics VFX](CombatAndLogisticsVfx.md) and [qualification](GpuParticleQualification.md).
+Two particle timestamps per synchronized frame measure creating and drawing the particles together and publish only after the associated fence completes. Resize resets samples, and disposal/device-removal follows existing native lifetime rules. Presentation owns admission, visual policy and copied event identity; Graphics owns resources, barriers, recording order and retirement. See [Bounded analytic GPU particles](adr/BoundedAnalyticGpuParticles.md), [Combat and logistics VFX](CombatAndLogisticsVfx.md) and [qualification](GpuParticleQualification.md).
 
 ## Final image and quality profiles
 
@@ -722,7 +736,7 @@ static. No new GPU resources or per-entity render controllers are allocated.
 Smoke, dust, sparks, blast, fire and heavy muzzle visuals share the existing
 64-byte analytic particle stream and depth-fade path. Type-specific velocity,
 growth, heat decay and admission diagnostics retain the procedural baseline without
-additional render targets, UAV simulation or a scheduler. The explosion playback
+additional render targets or a scheduler. The explosion playback
 path additionally owns its three compiled sheet textures. See [effect contracts and qualification](BattlefieldEffectCatalog.md).
 
 ## World environment integration

@@ -9,10 +9,11 @@ namespace ForgeLine.Assets.Tests;
 public sealed class TexturePipelineTests
 {
     [Theory]
-    [InlineData("fast")]
-    [InlineData("balanced")]
-    [InlineData("best")]
-    public void BandedCompressionMatchesSerialBytesAcrossMipsAndPartialBands(string quality)
+    [InlineData("fast", false)]
+    [InlineData("balanced", false)]
+    [InlineData("best", false)]
+    [InlineData("fast", true)]
+    public void BandedCompressionMatchesSerialBytesAcrossMipsAndPartialBands(string quality, bool empty)
     {
         using var workspace = new TextureWorkspace();
         const string id = "texture.test.band_parity";
@@ -21,6 +22,10 @@ public sealed class TexturePipelineTests
         byte[] pixels = new byte[width * height * 4];
         for (int index = 0; index < pixels.Length; index++)
             pixels[index] = (byte)((index * 37 + index / 19) % 256);
+        // Blocks that come again are encoded only once.
+        if (empty)
+            for (int pixel = 0; pixel < width * height; pixel++)
+                if ((pixel % width / 8 + pixel / width / 8) % 3 != 0) pixels.AsSpan(pixel * 4, 4).Clear();
         workspace.WriteTexture(id, RuntimeTextureUsage.BaseColor, RuntimeTextureColorSpace.Srgb,
             width, height, pixels);
         Assert.True(workspace.Compile().Success);

@@ -226,6 +226,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             _collapsedHouses = [.. houses.CaptureChanges().Where(static house => house.Health == 0).Select(static house => house.ObjectIndex)];
         }
         frame.CollapsedHouses = _collapsedHouses;
+        frame.SettlementDamage = scenario.Services.SettlementKnowledge.Capture(_viewingFaction);
         _cargoReader!.Read(context.Entities, scenario.Inventories, frame.Cargo);
 
         PlayerExperienceSnapshot experience = CapturePlayerExperience(context, interaction);
@@ -364,6 +365,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         {
             Changes = changes,
             ChunkDecorations = _decorations?.Capture(),
+            SettlementDamage = frame.SettlementDamage,
             Diagnosis = frame.Diagnosis,
             OperationsCauses = frame.Causes,
             MatchDebrief = frame.Debrief,
@@ -670,7 +672,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                     (uint)queued.Kind,
                     VfxFeature:
                         new VfxFeaturePresentationMetadata(
-                            queued.Kind, queued.EmitterId, queued.Generation, queued.Continuous, queued.SpawnedAtTick)));
+                            queued.Kind, queued.EmitterId, queued.Generation, queued.Continuous, queued.SpawnedAtTick) { SourceVelocity = queued.SourceVelocity }));
         }
         _instances.EndSection();
 
@@ -1408,18 +1410,20 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             VfxPresentationCatalog.Get(
                 muzzle);
 
+        // Whoever fires on the move takes the flash and the cartridge along. Only a visible source tells its speed.
+        Vector3 speed = observed.SourceVisible ? _mechanicalHistory.Velocity(combatEvent.Source, sourceTransform.Position) : Vector3.Zero;
         _vfxPool.TrySpawn(
             muzzle,
             new RenderTransform(
                 muzzlePosition,
                 observed.MuzzleRotation,
                 muzzleDefinition.BaseScale),
-            combatEvent.Tick);
+            combatEvent.Tick, sourceVelocity: speed);
 
         if (observed.SourceVisible)
         {
             var casing = VfxPresentationCatalog.Get(VfxEffectKind.EjectedCasing);
-            _vfxPool.TrySpawn(casing.Kind, new(muzzlePosition, sourceTransform.Rotation, casing.BaseScale), combatEvent.Tick);
+            _vfxPool.TrySpawn(casing.Kind, new(muzzlePosition, sourceTransform.Rotation, casing.BaseScale), combatEvent.Tick, sourceVelocity: speed);
         }
 
         if (combatEvent.Weapon ==
@@ -1873,7 +1877,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             QueueVfx(
                 new QueuedVfxInstance(
                     effect.Kind,
-                    effect.Transform, 0x8000_0000_0000_0000UL | (uint)(index + 1), effect.Generation, false, effect.SpawnedAtTick.Value));
+                    effect.Transform, 0x8000_0000_0000_0000UL | (uint)(index + 1), effect.Generation, false, effect.SpawnedAtTick.Value, effect.SourceVelocity));
         }
     }
 
@@ -2418,7 +2422,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         ulong EmitterId = 0,
         uint Generation = 0,
         bool Continuous = false,
-        ulong SpawnedAtTick = 0);
+        ulong SpawnedAtTick = 0, Vector3 SourceVelocity = default);
 
     private static void ApplyDebugCaptureState(
         MatchRuntime scenario,

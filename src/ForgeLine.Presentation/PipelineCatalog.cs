@@ -1,4 +1,5 @@
 using ForgeLine.Graphics;
+using ForgeLine.Presentation.EffectSubmission;
 using ForgeLine.Presentation.WorldTables;
 
 namespace ForgeLine.Presentation;
@@ -17,10 +18,13 @@ public static class PipelineCatalog
         WorldEnvironmentSettings appearance = environment with { ReceivesLocalLights = recorder.LocalLights.Enabled };
         TerrainMaterialPipeline.CreateTerrainPipeline(recorder, terrainDetail, appearance);
         TerrainMaterialPipeline.CreateTerrainPipeline(recorder, terrainDetail with { Landscape = true }, appearance);
+        if (recorder.SceneReflections && terrainDetail.Enabled) TerrainMaterialPipeline.CreateReflectionPipeline(recorder, terrainDetail);
         InstanceMaterialPipeline.CreatePipeline(recorder, appearance);
         InstanceMaterialPipeline.CreateTexturedPipeline(recorder, appearance);
         InstanceMaterialPipeline.CreateTexturedPipeline(recorder, appearance, posed: true);
         FoliageMaterialPipeline.Create(recorder, appearance);
+        ViewCardPipeline.Create(recorder, appearance, foliage: false);
+        ViewCardPipeline.Create(recorder, appearance, foliage: true);
         DecalMaterialPipeline.Create(recorder, appearance);
         GroundCoverPipeline.Create(recorder, appearance);
         foreach (bool posed in (ReadOnlySpan<bool>)[false, true])
@@ -31,13 +35,20 @@ public static class PipelineCatalog
         }
         if (recorder.DirectionalShadows.Enabled)
         {
-            DirectionalShadowCasterPipeline.Create(recorder, instanced: true);
-            DirectionalShadowCasterPipeline.Create(recorder, instanced: false);
-            DirectionalShadowCasterPipeline.Create(recorder, instanced: true, foliage: true);
-            DirectionalShadowCasterPipeline.Create(recorder, instanced: true, posed: true);
+            TerrainMaterialPipeline.CreateShadowPipeline(recorder);
+            DirectionalShadowCasterPipeline.Create(recorder);
+            DirectionalShadowCasterPipeline.Create(recorder, foliage: true);
+            DirectionalShadowCasterPipeline.Create(recorder, views: true);
+            DirectionalShadowCasterPipeline.Create(recorder, posed: true);
         }
         GpuParticleRenderer.CreatePipeline(recorder);
         GpuParticleRenderer.CreatePipeline(recorder, hasSheet: true);
+        if (recorder.SceneOutput.Enabled)
+        {
+            GpuParticleRenderer.CreatePipeline(recorder, hasSheet: false, forSmoke: true);
+            GpuParticleRenderer.CreatePipeline(recorder, hasSheet: true, forSmoke: true);
+            SmokeLayerShader.Create(recorder);
+        }
         WaterRenderer.CreatePipeline(recorder, terrainDetail);
         foreach (bool depth in (ReadOnlySpan<bool>)[false, true])
         {
@@ -61,6 +72,7 @@ public static class PipelineCatalog
         WorldTableShaders.CreateMotion(recorder);
         for (int step = 0; step < WorldTableShaders.SelectionSteps; step++) WorldTableShaders.CreateSelection(recorder, step);
         for (int step = 0; step < WorldTableShaders.ScenerySteps; step++) WorldTableShaders.CreateScenery(recorder, step);
+        ParticleClouds.CreatePipeline(recorder);
         return recorder.ComputeDescriptions;
     }
 
@@ -70,7 +82,7 @@ public static class PipelineCatalog
     /// </summary>
     public static IEnumerable<Func<IReadOnlyList<GraphicsPipelineDescription>>> DescribeAll()
     {
-        var known = new HashSet<(bool Linear, bool Shadows, bool Lights, bool Atmosphere, bool Scaled, bool Detail, AmbientOcclusionQuality Occlusion, bool Temporal)>();
+        var known = new HashSet<(bool Linear, bool Shadows, bool Lights, bool Atmosphere, bool Scaled, bool Detail, AmbientOcclusionQuality Occlusion, bool Temporal, bool Reflections)>();
         foreach (RenderQuality quality in Enum.GetValues<RenderQuality>())
         foreach (DirectionalShadowQuality? shadows in (DirectionalShadowQuality?[])[null, DirectionalShadowQuality.Disabled, DirectionalShadowQuality.Medium])
         foreach (AtmosphereQuality? atmosphere in (AtmosphereQuality?[])[null, AtmosphereQuality.Disabled, AtmosphereQuality.Height])
@@ -90,10 +102,10 @@ public static class PipelineCatalog
             foreach (bool lit in profile.LocalLights.Enabled ? (bool[])[false, true] : [false])
             {
                 if (!known.Add((profile.LinearScene, profile.Shadows.Enabled, lit, profile.Atmosphere != AtmosphereQuality.Disabled,
-                    profile.ResolutionScale < 1, profile.TerrainDetail.Enabled, profile.AmbientOcclusion.Quality, profile.PostProcessing.Temporal))) continue;
+                    profile.ResolutionScale < 1, profile.TerrainDetail.Enabled, profile.AmbientOcclusion.Quality, profile.PostProcessing.Temporal, profile.Reflections))) continue;
                 var settings = new GraphicsPipelineRecorder(new(profile.LinearScene, 1, true, profile.ResolutionScale),
                     GraphicsAtmosphereSettings.Default with { Quality = profile.Atmosphere }, profile.Shadows,
-                    lit ? profile.LocalLights : default, profile.AmbientOcclusion, profile.PostProcessing.Temporal);
+                    lit ? profile.LocalLights : default, profile.AmbientOcclusion, profile.PostProcessing.Temporal, profile.Reflections);
                 yield return () =>
                 {
                     IReadOnlyList<GraphicsPipelineDescription> match = Describe(settings, profile.TerrainDetail, new());
@@ -113,6 +125,7 @@ public static class PipelineCatalog
                         TemporalBlendShader.CreatePipeline(settings);
                         TemporalBlendShader.CreateCopy(settings);
                     }
+                    if (settings.SceneReflections) SceneReflectionShader.CreateCopy(settings);
                     return [.. match, .. settings.Descriptions];
                 };
             }

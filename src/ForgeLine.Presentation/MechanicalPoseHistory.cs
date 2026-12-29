@@ -151,5 +151,9 @@ internal sealed class MechanicalPoseHistory
         _previous.TryGetValue(entity, out var previous) &&
         Math.Abs(current.Pose.TravelMeters - previous.Pose.TravelMeters) > .02;
 
+    /// <summary>Speed since the last tick. It is zero for whoever was not seen then or has jumped.</summary>
+    public Vector3 Velocity(EntityId entity, Vector3 position) => _step > 0 && _previous.TryGetValue(entity, out Entry previous) &&
+        Vector3.DistanceSquared(position, previous.Position) < 400 ? (position - previous.Position) / (float)_step : Vector3.Zero;
+
     private readonly record struct Entry(Vector3 Position, MechanicalPose Pose, Quaternion Rotation, double Ahead);
 }
