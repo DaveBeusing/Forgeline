@@ -22,6 +22,8 @@ public readonly record struct RenderQualitySettings
     public bool? UnitBrightening { get; init; }
     public bool? SoldierMotion { get; init; }
     public bool? FallenSoldiers { get; init; }
+    /// <summary>Clouds and their shadows move over the map.</summary>
+    public bool? MovingClouds { get; init; }
     /// <summary>How much bright light spreads in the picture, from zero to one.</summary>
     public float? Glow { get; init; }
     /// <summary>How crisp the picture is, from zero to one.</summary>
@@ -161,6 +163,7 @@ public readonly record struct RenderQualitySettings
                 VegetationMotion = !limited || selected != RenderQuality.Low ? input.VegetationMotion ?? selected != RenderQuality.Low : false,
                 GroundCover = new(cover),
                 UnitBrightening = input.UnitBrightening ?? true,
+                MovingClouds = input.MovingClouds ?? selected != RenderQuality.Low,
                 FallenSoldiers = input.FallenSoldiers ?? selected != RenderQuality.Low,
                 SoldierMotion = (input.SoldierMotion ?? selected != RenderQuality.Low) && (!limited || selected != RenderQuality.Low),
                 RequestedSettings = input,
@@ -197,6 +200,8 @@ public readonly record struct RenderQualityProfile(RenderQuality Requested, Rend
     public bool SoldierMotion { get; init; } = true;
     /// <summary>Fallen soldiers stay on the battlefield for a while. Otherwise they disappear as soon as they lie on the ground.</summary>
     public bool FallenSoldiers { get; init; } = true;
+    /// <summary>Clouds and their shadows move over the map with the wind.</summary>
+    public bool MovingClouds { get; init; } = true;
     public RenderQualitySettings RequestedSettings { get; init; }
     public WorldEnvironmentSettings Environment { get; init; } = new();
     public VegetationRenderSettings Vegetation { get; init; } = new();
