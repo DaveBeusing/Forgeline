@@ -37,6 +37,8 @@ public readonly record struct IntelligenceContactKey(ulong Value)
         return new IntelligenceContactKey(value);
     }
 
+    internal EntityId ToEntity() => new((uint)Value, (uint)(Value >> 32));
+
     public static bool operator <(
         IntelligenceContactKey left,
         IntelligenceContactKey right) =>

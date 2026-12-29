@@ -632,6 +632,41 @@ public sealed class FormationMovementSystemTests
             navigationSystem.LastDiagnostics.QueuedPathCount);
     }
 
+    [Fact]
+    public void AGroupWithoutARouteDoesNotSearchTheMapAgainAtOnce()
+    {
+        TerrainWorld terrain = CreateFlatWorld(4, 4);
+        // A closed ring around the destination.
+        AxisAlignedBounds[] ring =
+        [
+            new(new(80, 0, 40), new(124, 5, 44)), new(new(80, 0, 84), new(124, 5, 88)),
+            new(new(80, 0, 40), new(84, 5, 88)), new(new(120, 0, 40), new(124, 5, 88))
+        ];
+        NavigationWorld Build(IEnumerable<AxisAlignedBounds> obstacles, uint version) => NavigationWorld.Build(terrain, obstacles,
+            new NavigationGridSettings { CellSizeMeters = 4 }, new NavigationSectorSettings { SectorSizeCells = 4 },
+            new NavigationVersion(version));
+        var simulation = new SimulationCoordinator(ticksPerSecond: 20);
+        var formations = new FormationMovementSystem(new HierarchicalPathfinder(Build(ring, 1)));
+        simulation.RegisterSystem(formations);
+        EntityId[] units = CreateUnits(simulation, 6, new Vector3(8, .5f, 8));
+        var command = new MoveEntitiesCommand(LocalPlayer, units, new Vector3(102, 0, 64), SimulationTick.Zero, FormationTemplate.Line);
+        simulation.SubmitCommand(command, new SimulationTick(1), new SimulationCommandSource(LocalPlayer.Value));
+
+        simulation.RunTicks(80, TestContext.Current.CancellationToken);
+
+        Assert.Equal(1UL, formations.LastDiagnostics.SharedPathRequestCount);
+        Assert.Equal(MovementGroupStatus.Failed,
+            simulation.Entities.GetComponent<MovementGroupState>(command.CreatedMovementGroup).Status);
+
+        // It tries again now and then, and at once when something was built or torn down.
+        simulation.RunTicks(120, TestContext.Current.CancellationToken);
+        Assert.Equal(2UL, formations.LastDiagnostics.SharedPathRequestCount);
+        formations.UpdateWorld(Build(ring[1..], 2));
+        simulation.RunTicks(3, TestContext.Current.CancellationToken);
+        Assert.Equal(3UL, formations.LastDiagnostics.SharedPathRequestCount);
+        Assert.True(simulation.Entities.HasComponent<MovementGroupRoute>(command.CreatedMovementGroup));
+    }
+
     private static FormationScenario CreateScenario(
         int unitCount,
         FormationTemplate formation)

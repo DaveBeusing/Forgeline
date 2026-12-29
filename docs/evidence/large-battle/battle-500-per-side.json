@@ -1,0 +1,732 @@
+{
+  "SchemaVersion": 1,
+  "CapturedUtc": "2026-12-29T18:35:31.8521313+00:00",
+  "Backend": "Headless CPU; whole match with two computer opponents.",
+  "Runtime": ".NET 10.0.13",
+  "OS": "Ubuntu 24.04.5 LTS",
+  "Architecture": "X64",
+  "ProcessorCount": 4,
+  "Processor": null,
+  "CpuModel": null,
+  "Revision": null,
+  "HardwareReference": null,
+  "DriverMetadata": null,
+  "ClockAndPowerSettings": null,
+  "Assemblies": [
+    {
+      "Name": "ForgeLine.Simulation.dll",
+      "Sha256": "8703E21154E5D7E0374051DE172795E414FC80EA2E217C9F198EA2C5ADA1402F"
+    },
+    {
+      "Name": "ForgeLine.Game.dll",
+      "Sha256": "D5B5693956A2EB0A4DB72FEFC008C911463CDBE8D431DC0ECBD1AF9B19216030"
+    }
+  ],
+  "Policy": "Timing and memory trends are advisory; null metadata is unqualified, never inferred. Process private bytes are not GPU committed memory; working set is not GPU residency.",
+  "Results": [
+    {
+      "Measurement": {
+        "Name": "large-battle-500-per-side",
+        "Scope": "One 20-Hz tick of a whole match without graphics",
+        "Samples": 36000,
+        "Warmup": 128,
+        "BudgetMilliseconds": 25,
+        "Timing": {
+          "P50Milliseconds": 38.5754,
+          "P95Milliseconds": 57.0047,
+          "P99Milliseconds": 68.3417,
+          "MaximumMilliseconds": 239.1268,
+          "OverBudget": 34770,
+          "HitchesOver100Milliseconds": 55
+        },
+        "AllocatedBytesPerOperation": 4448194.637111112,
+        "GenCollections": [
+          910,
+          565,
+          549
+        ],
+        "AllocationScope": "All process threads during action; excludes prepare, observation and report capture. GC includes entire sampling loop.",
+        "SamplingWallMilliseconds": 1424782.3555,
+        "Memory": [
+          {
+            "CompletedSamples": 0,
+            "PrivateMemorySize64": 452300800,
+            "WorkingSet64": 412553216,
+            "ManagedBytes": 116630056,
+            "HeapSizeBytes": 171611448,
+            "FragmentedBytes": 55312968,
+            "Counters": {
+              "Tick": 128,
+              "EntityCount": 11465
+            }
+          },
+          {
+            "CompletedSamples": 9000,
+            "PrivateMemorySize64": 627236864,
+            "WorkingSet64": 601399296,
+            "ManagedBytes": 254476376,
+            "HeapSizeBytes": 299836064,
+            "FragmentedBytes": 91631344,
+            "Counters": {
+              "Tick": 9128,
+              "EntityCount": 14279
+            }
+          },
+          {
+            "CompletedSamples": 18000,
+            "PrivateMemorySize64": 643149824,
+            "WorkingSet64": 618811392,
+            "ManagedBytes": 392039632,
+            "HeapSizeBytes": 304140336,
+            "FragmentedBytes": 117381704,
+            "Counters": {
+              "Tick": 18128,
+              "EntityCount": 14279
+            }
+          },
+          {
+            "CompletedSamples": 27000,
+            "PrivateMemorySize64": 633618432,
+            "WorkingSet64": 609562624,
+            "ManagedBytes": 269003032,
+            "HeapSizeBytes": 361062112,
+            "FragmentedBytes": 157829688,
+            "Counters": {
+              "Tick": 27128,
+              "EntityCount": 14279
+            }
+          },
+          {
+            "CompletedSamples": 36000,
+            "PrivateMemorySize64": 677658624,
+            "WorkingSet64": 651362304,
+            "ManagedBytes": 364219096,
+            "HeapSizeBytes": 434817400,
+            "FragmentedBytes": 203847168,
+            "Counters": {
+              "Tick": 36128,
+              "EntityCount": 14279
+            }
+          }
+        ],
+        "LastResult": 36128,
+        "Counters": {
+          "Units": 1000,
+          "CreatedUnits": 2659,
+          "Workers": 0,
+          "GarbageCollectionPauseMilliseconds": 2405.605,
+          "TicksUntilAnOrderedUnitMoves": {
+            "P50Milliseconds": 1,
+            "P95Milliseconds": 1,
+            "P99Milliseconds": 1,
+            "MaximumMilliseconds": 53,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "OrderedUnitsWithoutMovement": 0,
+          "StateSha256": "C1E63FB57A98D24E5BFF70E2430B5BAB02DE0CA494112B232E9EAB18780C94B3"
+        }
+      },
+      "Systems": [
+        {
+          "Name": "GroundMovementSystem",
+          "MeanMilliseconds": 10.516599027750749,
+          "Timing": {
+            "P50Milliseconds": 10.2684,
+            "P95Milliseconds": 16.0794,
+            "P99Milliseconds": 18.8594,
+            "MaximumMilliseconds": 65.7854,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 1156512
+        },
+        {
+          "Name": "BattlefieldIntelligenceSystem",
+          "MeanMilliseconds": 7.99501877552154,
+          "Timing": {
+            "P50Milliseconds": 7.8362,
+            "P95Milliseconds": 11.1716,
+            "P99Milliseconds": 12.5272,
+            "MaximumMilliseconds": 93.6656,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 144755
+        },
+        {
+          "Name": "CargoTransportSystem",
+          "MeanMilliseconds": 4.610366187949643,
+          "Timing": {
+            "P50Milliseconds": 4.7964,
+            "P95Milliseconds": 5.9977,
+            "P99Milliseconds": 6.7769,
+            "MaximumMilliseconds": 15.9487,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 30388
+        },
+        {
+          "Name": "BattlefieldSupplySystem",
+          "MeanMilliseconds": 4.429598624961794,
+          "Timing": {
+            "P50Milliseconds": 4.4939,
+            "P95Milliseconds": 7.2545,
+            "P99Milliseconds": 8.5912,
+            "MaximumMilliseconds": 45.6411,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 556933
+        },
+        {
+          "Name": "TargetAcquisitionSystem",
+          "MeanMilliseconds": 2.3714865829606655,
+          "Timing": {
+            "P50Milliseconds": 2.3458,
+            "P95Milliseconds": 3.4257,
+            "P99Milliseconds": 3.7816,
+            "MaximumMilliseconds": 26.4871,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 0
+        },
+        {
+          "Name": "HierarchicalNavigationSystem",
+          "MeanMilliseconds": 2.366714730964769,
+          "Timing": {
+            "P50Milliseconds": 1.6784,
+            "P95Milliseconds": 2.6839,
+            "P99Milliseconds": 28.7924,
+            "MaximumMilliseconds": 84.3476,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 213647
+        },
+        {
+          "Name": "AutomaticResupplyDecisionSystem",
+          "MeanMilliseconds": 2.3592922553404443,
+          "Timing": {
+            "P50Milliseconds": 2.2972,
+            "P95Milliseconds": 3.7255,
+            "P99Milliseconds": 4.5012,
+            "MaximumMilliseconds": 56.9706,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 536886
+        },
+        {
+          "Name": "TacticalTestOpponentSystem",
+          "MeanMilliseconds": 2.1023666851857192,
+          "Timing": {
+            "P50Milliseconds": 2.1257,
+            "P95Milliseconds": 2.5235,
+            "P99Milliseconds": 3.1746,
+            "MaximumMilliseconds": 98.3417,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 347959
+        },
+        {
+          "Name": "TacticalCombatSystem",
+          "MeanMilliseconds": 0.7810055334870407,
+          "Timing": {
+            "P50Milliseconds": 0.728,
+            "P95Milliseconds": 1.1475,
+            "P99Milliseconds": 1.4721,
+            "MaximumMilliseconds": 18.1591,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 19523
+        },
+        {
+          "Name": "AutomatedDistributionSystem",
+          "MeanMilliseconds": 0.5678886191283106,
+          "Timing": {
+            "P50Milliseconds": 0.433,
+            "P95Milliseconds": 1.1809,
+            "P99Milliseconds": 1.6783,
+            "MaximumMilliseconds": 16.0257,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 1390685
+        },
+        {
+          "Name": "CombatReadinessSystem",
+          "MeanMilliseconds": 0.3001192033112032,
+          "Timing": {
+            "P50Milliseconds": 0.2871,
+            "P95Milliseconds": 0.4486,
+            "P99Milliseconds": 0.5979,
+            "MaximumMilliseconds": 18.7631,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 68
+        },
+        {
+          "Name": "SkirmishOpponentSystem",
+          "MeanMilliseconds": 0.2129814911525421,
+          "Timing": {
+            "P50Milliseconds": 0.0901,
+            "P95Milliseconds": 0.9618,
+            "P99Milliseconds": 2.4317,
+            "MaximumMilliseconds": 44.4249,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 29358
+        },
+        {
+          "Name": "SpatialIndexSystem",
+          "MeanMilliseconds": 0.18275688769132326,
+          "Timing": {
+            "P50Milliseconds": 0.1744,
+            "P95Milliseconds": 0.2705,
+            "P99Milliseconds": 0.3777,
+            "MaximumMilliseconds": 8.2662,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 64
+        },
+        {
+          "Name": "FormationMovementSystem",
+          "MeanMilliseconds": 0.17405441262256927,
+          "Timing": {
+            "P50Milliseconds": 0.1709,
+            "P95Milliseconds": 0.2417,
+            "P99Milliseconds": 0.3459,
+            "MaximumMilliseconds": 11.792,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 2824
+        },
+        {
+          "Name": "SettlementBuildingKnowledge",
+          "MeanMilliseconds": 0.11626405455707299,
+          "Timing": {
+            "P50Milliseconds": 0.1075,
+            "P95Milliseconds": 0.1612,
+            "P99Milliseconds": 0.2056,
+            "MaximumMilliseconds": 4.1679,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 39
+        },
+        {
+          "Name": "TacticalOrderPreparationSystem",
+          "MeanMilliseconds": 0.09962658684963435,
+          "Timing": {
+            "P50Milliseconds": 0.093,
+            "P95Milliseconds": 0.1558,
+            "P99Milliseconds": 0.2113,
+            "MaximumMilliseconds": 12.8537,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 0
+        },
+        {
+          "Name": "RepairRecoverySystem",
+          "MeanMilliseconds": 0.03708910525292439,
+          "Timing": {
+            "P50Milliseconds": 0.0349,
+            "P95Milliseconds": 0.0549,
+            "P99Milliseconds": 0.0748,
+            "MaximumMilliseconds": 4.5574,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 24
+        },
+        {
+          "Name": "StrategicInfrastructureSystem",
+          "MeanMilliseconds": 0.033691213644823026,
+          "Timing": {
+            "P50Milliseconds": 0.028,
+            "P95Milliseconds": 0.0566,
+            "P99Milliseconds": 0.0779,
+            "MaximumMilliseconds": 9.994,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 10834
+        },
+        {
+          "Name": "PowerNetworkSystem",
+          "MeanMilliseconds": 0.020852490346953946,
+          "Timing": {
+            "P50Milliseconds": 0.0197,
+            "P95Milliseconds": 0.028,
+            "P99Milliseconds": 0.041,
+            "MaximumMilliseconds": 4.1936,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 4666
+        },
+        {
+          "Name": "CombatExecutionSystem",
+          "MeanMilliseconds": 0.020378535514874528,
+          "Timing": {
+            "P50Milliseconds": 0.0155,
+            "P95Milliseconds": 0.0447,
+            "P99Milliseconds": 0.082,
+            "MaximumMilliseconds": 4.1316,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 31
+        },
+        {
+          "Name": "ProductionSystem",
+          "MeanMilliseconds": 0.017631031417539692,
+          "Timing": {
+            "P50Milliseconds": 0.0168,
+            "P95Milliseconds": 0.0233,
+            "P99Milliseconds": 0.038,
+            "MaximumMilliseconds": 4.5187,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 27
+        },
+        {
+          "Name": "BuildingLogisticsRegistrationSystem",
+          "MeanMilliseconds": 0.017090796966582392,
+          "Timing": {
+            "P50Milliseconds": 0.0162,
+            "P95Milliseconds": 0.0251,
+            "P99Milliseconds": 0.037,
+            "MaximumMilliseconds": 0.3094,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 9
+        },
+        {
+          "Name": "SuppressionSystem",
+          "MeanMilliseconds": 0.016150818078278915,
+          "Timing": {
+            "P50Milliseconds": 0.0139,
+            "P95Milliseconds": 0.0251,
+            "P99Milliseconds": 0.0547,
+            "MaximumMilliseconds": 5.7231,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 9
+        },
+        {
+          "Name": "ArtilleryFireMissionSystem",
+          "MeanMilliseconds": 0.0137381510597516,
+          "Timing": {
+            "P50Milliseconds": 0.0126,
+            "P95Milliseconds": 0.0202,
+            "P99Milliseconds": 0.033,
+            "MaximumMilliseconds": 4.0429,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 87
+        },
+        {
+          "Name": "SpatialIndexCleanupSystem",
+          "MeanMilliseconds": 0.01286409622489528,
+          "Timing": {
+            "P50Milliseconds": 0.0111,
+            "P95Milliseconds": 0.0237,
+            "P99Milliseconds": 0.0351,
+            "MaximumMilliseconds": 2.4824,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 0
+        },
+        {
+          "Name": "UnitProductionSystem",
+          "MeanMilliseconds": 0.011330211950331891,
+          "Timing": {
+            "P50Milliseconds": 0.011,
+            "P95Milliseconds": 0.0146,
+            "P99Milliseconds": 0.0284,
+            "MaximumMilliseconds": 5.6035,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 0
+        },
+        {
+          "Name": "ResourceExtractionSystem",
+          "MeanMilliseconds": 0.010669426928526037,
+          "Timing": {
+            "P50Milliseconds": 0.0097,
+            "P95Milliseconds": 0.0159,
+            "P99Milliseconds": 0.028,
+            "MaximumMilliseconds": 4.065,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 26
+        },
+        {
+          "Name": "SettlementBuildingDamageSystem",
+          "MeanMilliseconds": 0.008109875274316128,
+          "Timing": {
+            "P50Milliseconds": 0.0006,
+            "P95Milliseconds": 0.003,
+            "P99Milliseconds": 0.196,
+            "MaximumMilliseconds": 6.6619,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 19
+        },
+        {
+          "Name": "RoadAccessSystem",
+          "MeanMilliseconds": 0.005418514403178112,
+          "Timing": {
+            "P50Milliseconds": 0.0049,
+            "P95Milliseconds": 0.0066,
+            "P99Milliseconds": 0.0089,
+            "MaximumMilliseconds": 4.2812,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 34
+        },
+        {
+          "Name": "CombatEntityLifecycleSystem",
+          "MeanMilliseconds": 0.00475967387982682,
+          "Timing": {
+            "P50Milliseconds": 0.0007,
+            "P95Milliseconds": 0.0239,
+            "P99Milliseconds": 0.0581,
+            "MaximumMilliseconds": 49.4359,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 12
+        },
+        {
+          "Name": "InfantryCoverSystem",
+          "MeanMilliseconds": 0.004196030445290128,
+          "Timing": {
+            "P50Milliseconds": 0.0034,
+            "P95Milliseconds": 0.0084,
+            "P99Milliseconds": 0.0132,
+            "MaximumMilliseconds": 0.4215,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 0
+        },
+        {
+          "Name": "MatchObjectiveSystem",
+          "MeanMilliseconds": 0.002387746881857876,
+          "Timing": {
+            "P50Milliseconds": 0.0022,
+            "P95Milliseconds": 0.0032,
+            "P99Milliseconds": 0.0047,
+            "MaximumMilliseconds": 0.1425,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 0
+        },
+        {
+          "Name": "TechnologyResearchSystem",
+          "MeanMilliseconds": 0.0022073752048668576,
+          "Timing": {
+            "P50Milliseconds": 0.002,
+            "P95Milliseconds": 0.0027,
+            "P99Milliseconds": 0.0032,
+            "MaximumMilliseconds": 2.2876,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 32
+        },
+        {
+          "Name": "BuildingCommandProcessingSystem",
+          "MeanMilliseconds": 0.00204197338814977,
+          "Timing": {
+            "P50Milliseconds": 0.0017,
+            "P95Milliseconds": 0.0024,
+            "P99Milliseconds": 0.0029,
+            "MaximumMilliseconds": 3.5921,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 0
+        },
+        {
+          "Name": "CombatDamageResolutionSystem",
+          "MeanMilliseconds": 0.0019117447706885396,
+          "Timing": {
+            "P50Milliseconds": 0.0005,
+            "P95Milliseconds": 0.013,
+            "P99Milliseconds": 0.0218,
+            "MaximumMilliseconds": 2.0448,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 1
+        },
+        {
+          "Name": "BuildingConstructionSystem",
+          "MeanMilliseconds": 0.0017930998083277964,
+          "Timing": {
+            "P50Milliseconds": 0.0013,
+            "P95Milliseconds": 0.0019,
+            "P99Milliseconds": 0.0025,
+            "MaximumMilliseconds": 6.1551,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 155
+        },
+        {
+          "Name": "SettlementNavigationCommitSystem",
+          "MeanMilliseconds": 0.0014111836439907612,
+          "Timing": {
+            "P50Milliseconds": 0.0004,
+            "P95Milliseconds": 0.0007,
+            "P99Milliseconds": 0.0009,
+            "MaximumMilliseconds": 4.7678,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 1582
+        },
+        {
+          "Name": "ConveyorSimulationSystem",
+          "MeanMilliseconds": 0.001105586266285416,
+          "Timing": {
+            "P50Milliseconds": 0.001,
+            "P95Milliseconds": 0.0015,
+            "P99Milliseconds": 0.002,
+            "MaximumMilliseconds": 0.0552,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 162
+        },
+        {
+          "Name": "FieldCoverSystem",
+          "MeanMilliseconds": 0.0009154198727744166,
+          "Timing": {
+            "P50Milliseconds": 0.0008,
+            "P95Milliseconds": 0.0012,
+            "P99Milliseconds": 0.0014,
+            "MaximumMilliseconds": 0.0568,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 0
+        },
+        {
+          "Name": "BuildingDemolitionSystem",
+          "MeanMilliseconds": 0.0006490652518123395,
+          "Timing": {
+            "P50Milliseconds": 0.0005,
+            "P95Milliseconds": 0.0008,
+            "P99Milliseconds": 0.0009,
+            "MaximumMilliseconds": 4.0255,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 0
+        },
+        {
+          "Name": "CargoConvoySystem",
+          "MeanMilliseconds": 0.0006242951193087181,
+          "Timing": {
+            "P50Milliseconds": 0.0006,
+            "P95Milliseconds": 0.001,
+            "P99Milliseconds": 0.0012,
+            "MaximumMilliseconds": 0.0575,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 0
+        },
+        {
+          "Name": "QueuedOrderSystem",
+          "MeanMilliseconds": 0.0005591544209560976,
+          "Timing": {
+            "P50Milliseconds": 0.0005,
+            "P95Milliseconds": 0.0008,
+            "P99Milliseconds": 0.001,
+            "MaximumMilliseconds": 0.0509,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 0
+        },
+        {
+          "Name": "LogisticsDisruptionSystem",
+          "MeanMilliseconds": 0.00040448901358367093,
+          "Timing": {
+            "P50Milliseconds": 0.0003,
+            "P95Milliseconds": 0.0007,
+            "P99Milliseconds": 0.0008,
+            "MaximumMilliseconds": 0.0581,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 0
+        },
+        {
+          "Name": "CombatDebugSnapshotSystem",
+          "MeanMilliseconds": 0.0003918831078641208,
+          "Timing": {
+            "P50Milliseconds": 0.0003,
+            "P95Milliseconds": 0.0006,
+            "P99Milliseconds": 0.0008,
+            "MaximumMilliseconds": 0.0609,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 0
+        },
+        {
+          "Name": "OperationsRuleSystem",
+          "MeanMilliseconds": 0.0003882080057779287,
+          "Timing": {
+            "P50Milliseconds": 0.0003,
+            "P95Milliseconds": 0.0007,
+            "P99Milliseconds": 0.0009,
+            "MaximumMilliseconds": 0.0852,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 0
+        },
+        {
+          "Name": "SmokeSystem",
+          "MeanMilliseconds": 0.00028096613794829846,
+          "Timing": {
+            "P50Milliseconds": 0.0002,
+            "P95Milliseconds": 0.0005,
+            "P99Milliseconds": 0.0006,
+            "MaximumMilliseconds": 0.397,
+            "OverBudget": null,
+            "HitchesOver100Milliseconds": 0
+          },
+          "BytesPerTick": 0
+        }
+      ]
+    }
+  ]
+}
