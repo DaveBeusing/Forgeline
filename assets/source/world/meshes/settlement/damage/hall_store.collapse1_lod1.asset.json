@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.damage.hall_store.collapse1_lod1",
+  "type": "mesh",
+  "source": "hall_store.collapse1_lod1.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

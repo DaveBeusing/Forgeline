@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Numerics;
 using System.Runtime.CompilerServices;
+using ForgeLine.Core;
 using ForgeLine.Game;
 using ForgeLine.Graphics;
 using ForgeLine.Presentation.RenderContracts;
@@ -41,14 +42,20 @@ public readonly record struct ChunkDecorationDiagnostics(int SourceChunks, int S
     public ForgeLine.Presentation.RenderSubmission.SubmissionWorkMetrics Work { get; init; }
     public InstanceRenderDiagnostics Shadow { get; init; }
     public RuntimeMaterialDiagnostics SharedAssets { get; init; }
+    public int SettlementInstances { get; init; }
+    public InstanceRenderDiagnostics SettlementRender { get; init; }
+    public InstanceRenderDiagnostics SettlementShadow { get; init; }
+    public long SettlementInstanceBufferBytes { get; init; }
+    public RuntimeMaterialDiagnostics SettlementAssets { get; init; }
 }
 
 internal sealed class ChunkDecorationResidency
 {
-    private sealed record Entry(RenderInstance[] Instances, ulong Use);
+    private sealed record Entry(RenderInstance[] Instances, ulong Use, ulong BuildingRevision);
     private readonly Dictionary<ChunkCoordinate, Entry> _resident = [];
     private ChunkDecorationSnapshot? _snapshot;
     private object? _removed;
+    private FactionId? _buildingFaction;
     private SimulationSessionId _session;
     private ulong _use;
     // The renderer sizes every item itself, so a resident set may hold more than the zoom needs.
@@ -64,7 +71,8 @@ internal sealed class ChunkDecorationResidency
     private int _level;
 
     internal void Prepare(ChunkDecorationSnapshot snapshot, SimulationSessionId session, RtsCamera camera,
-        in RenderPreparationRequest request, ChunkDecorationRenderSettings settings, SceneryRemovals? removals = null)
+        in RenderPreparationRequest request, ChunkDecorationRenderSettings settings, SceneryRemovals? removals = null,
+        SettlementBuildingKnowledgeSnapshot? buildings = null)
     {
         settings.Validate();
         if (request.Width < 1 || request.Height < 1) throw new ArgumentOutOfRangeException(nameof(request));
@@ -88,7 +96,8 @@ internal sealed class ChunkDecorationResidency
             level--;
             candidates = Population(level);
         }
-        bool replaced = !ReferenceEquals(snapshot, _snapshot) || session != _session || !ReferenceEquals(removals?.State, _removed);
+        bool replaced = !ReferenceEquals(snapshot, _snapshot) || session != _session || !ReferenceEquals(removals?.State, _removed) ||
+            buildings?.Faction != _buildingFaction;
         if (level > 0)
         {
             int reserve = Math.Min(ReserveInstances, settings.MaximumResidentInstances);
@@ -97,14 +106,18 @@ internal sealed class ChunkDecorationResidency
             candidates = Population(level);
         }
         bool changed = replaced || level != _level;
-        int admissions = required.Count(c => changed || !_resident.ContainsKey(c.Coordinate));
+        int admissions = required.Count(c => changed || !_resident.TryGetValue(c.Coordinate, out var entry) ||
+            entry.BuildingRevision != (buildings?.ChunkRevision(c.Coordinate) ?? 0));
         if (required.Length > settings.MaximumResidentChunks || candidates > settings.MaximumResidentInstances ||
             admissions > settings.MaximumAdmissionsPerPrepare)
             throw new InvalidOperationException("Visible decoration exceeds the chunk, instance or admission budget; increase the explicit budget before recording.");
         // Budget rejection leaves the prior generation/cache intact.
         Prepared = false;
         int evictions = changed ? _resident.Count : 0;
-        if (changed) { _resident.Clear(); _snapshot = snapshot; _session = session; _level = level; _removed = removals?.State; }
+        if (changed) { _resident.Clear(); _snapshot = snapshot; _session = session; _level = level; _removed = removals?.State; _buildingFaction = buildings?.Faction; }
+        // A stage change invalidates only its owning chunks, including chunks that are not currently visible.
+        foreach (var pair in _resident.Where(p => p.Value.BuildingRevision != (buildings?.ChunkRevision(p.Key) ?? 0)).ToArray())
+            _resident.Remove(pair.Key);
         _use++;
         var keys = required.Select(c => c.Coordinate).ToHashSet();
         int newInstances = required.Where(c => !_resident.ContainsKey(c.Coordinate)).Sum(c => c.Count(level));
@@ -118,7 +131,8 @@ internal sealed class ChunkDecorationResidency
         foreach (var chunk in required)
         {
             if (_resident.TryGetValue(chunk.Coordinate, out var prior)) _resident[chunk.Coordinate] = prior with { Use = _use };
-            else _resident.Add(chunk.Coordinate, new(Expand(snapshot, chunk, level, removals), _use));
+            else _resident.Add(chunk.Coordinate, new(Expand(snapshot, chunk, level, removals, buildings), _use,
+                buildings?.ChunkRevision(chunk.Coordinate) ?? 0));
         }
         if (changed || admissions > 0 || evictions > 0)
         {
@@ -150,7 +164,8 @@ internal sealed class ChunkDecorationResidency
             throw new InvalidOperationException("Prepare decoration for this camera, viewport and shadow before recording.");
     }
 
-    private static RenderInstance[] Expand(ChunkDecorationSnapshot snapshot, ChunkDecorationChunk chunk, int level, SceneryRemovals? removals)
+    private static RenderInstance[] Expand(ChunkDecorationSnapshot snapshot, ChunkDecorationChunk chunk, int level, SceneryRemovals? removals,
+        SettlementBuildingKnowledgeSnapshot? buildings)
     {
         var result = new RenderInstance[chunk.Count(level)];
         int written = 0, number = chunk.Number;
@@ -158,7 +173,8 @@ internal sealed class ChunkDecorationResidency
         {
             ref readonly var item = ref chunk.Instances[index];
             if (!ChunkDecorationChunk.IncludedAt(level, item) || removals?.Contains(number, index) == true) continue;
-            result[written++] = Describe(chunk, item, chunk.FirstOrdinal + (uint)index, snapshot.Autumn);
+            RenderInstance original = Describe(chunk, item, chunk.FirstOrdinal + (uint)index, snapshot.Autumn);
+            result[written++] = SettlementBuildingDamageRendering.Project(original, snapshot.Settlement, buildings);
         }
         if (written < result.Length) Array.Resize(ref result, written);
         return result;

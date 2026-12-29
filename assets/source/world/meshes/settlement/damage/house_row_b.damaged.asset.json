@@ -1,0 +1,20 @@
+{
+  "id": "mesh.world.settlement.damage.house_row_b.damaged",
+  "type": "mesh",
+  "source": "house_row_b.damaged.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.damage.house_row_b.damaged_lod1",
+      "maxDistance": 260
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.settlement.damage.house_row_b.damaged_lod2",
+      "maxDistance": 780
+    }
+  ]
+}
