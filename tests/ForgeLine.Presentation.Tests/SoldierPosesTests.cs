@@ -1,6 +1,11 @@
 using System.Numerics;
 using ForgeLine.Assets;
 using ForgeLine.Core;
+using ForgeLine.Game;
+using ForgeLine.Graphics;
+using ForgeLine.Input;
+using ForgeLine.Simulation;
+using static ForgeLine.Presentation.Tests.RenderSubmission.SubmissionGraphics;
 using ForgeLine.Jobs;
 using ForgeLine.Presentation.Tests.WorldSelection;
 using Xunit;
@@ -162,6 +167,65 @@ public sealed class SoldierPosesTests
     }
 
     [Fact]
+    public void AllViewsOfAPictureUseTheSameJointsAndAPausedPictureKeepsThem()
+    {
+        using var graphics = new FakeGraphicsDevice { CaptureUploads = true, TemporalAntialiasing = true, DirectionalShadows = new(DirectionalShadowQuality.Medium) };
+        using var renderer = new SimpleInstanceRenderer(graphics, CardSelectionTests.Assets.Value, unitHighlights: true) { SelectsOnCard = false };
+        var camera = new RtsCamera(new() { InitialDistance = 120 });
+        RenderInstance[] squads = Enumerable.Range(0, 12).Select(i => Instance(i + 1, camera.Target + new Vector3(i * 12 - 66, 0, 0), new(true, InfantryAction.Walk, .2, true))).ToArray();
+        renderer.ConfigureHighlights(new(new PlayerId(1), Selected: [squads[0].Entity]), new(), 1);
+        RenderWorld world = World(squads);
+        List<string> first = Record(out int joints), paused = Record(out _);
+        Assert.Equal(first, paused);
+        Assert.True(first.Count > squads.Length * 2);
+        Assert.Contains(first, static line => line.StartsWith("shadow", StringComparison.Ordinal));
+        Assert.Contains(first, static line => line.StartsWith("view UnitHighlight", StringComparison.Ordinal));
+        // Nothing moves in a paused picture.
+        Assert.DoesNotContain(first, static line => line.StartsWith("motion", StringComparison.Ordinal));
+        // Every squad walks in its own step, and every view shows the same twelve.
+        foreach (IGrouping<string, string> view in first.GroupBy(static line => line[..line.LastIndexOf(' ')]).Where(static view => !view.Key.Contains("Highlight", StringComparison.Ordinal)))
+            Assert.Equal(squads.Length, view.Select(static line => line[(line.LastIndexOf(' ') + 1)..]).Distinct().Count());
+        Assert.Equal(squads.Length, first.Select(static line => line[(line.LastIndexOf(' ') + 1)..]).Distinct().Count());
+        Assert.Equal(squads.Length * joints * 3 * 16 * 2, renderer.SubmissionMetrics.SkinUploadBytes);
+        for (int i = 0; i < squads.Length; i++) squads[i] = squads[i] with { MechanicalPose = squads[i].MechanicalPose with { Infantry = squads[i].MechanicalPose.Infantry with { Phase = .3 } } };
+        world = World(squads);
+        List<string> later = Record(out _);
+        Assert.Empty(first.Intersect(later));
+        Assert.Equal(squads.Length, later.Count(static line => line.StartsWith("motion", StringComparison.Ordinal)));
+        Assert.Equal(squads.Length, later.Select(static line => line[(line.LastIndexOf(' ') + 1)..]).Distinct().Count());
+
+        List<string> Record(out int jointCount)
+        {
+            var lines = new List<string>();
+            int count = 0;
+            for (int picture = 0; picture < 2; picture++)
+            {
+                GraphicsShadowCascades shadow = DirectionalShadowProjection.Create(camera.CaptureState(), SceneLightingSettings.Default, graphics.DirectionalShadows);
+                renderer.Prepare(camera, world, new(1600, 900, 1, shadow, 100000, 1));
+                var context = new FakeGraphicsCommandContext { CaptureDraws = true };
+                for (int cascade = 0; cascade < shadow.Count; cascade++) renderer.RenderShadow(context, camera, world, 1, shadow[cascade], 100000, 100000, 1);
+                int shadows = context.Draws.Count;
+                renderer.Render(context, camera, world, 1, 1);
+                int views = context.Draws.Count;
+                renderer.RenderMotion(context, new GraphicsMotionCamera(camera.GetMatrices(1600, 900).ViewProjection, Matrix4x4.Identity));
+                for (int i = 0; i < context.Draws.Count; i++)
+                {
+                    DrawRecord draw = context.Draws[i];
+                    if (draw.Joints is null) continue;
+                    count = Skins.Value["rifle_squad"].Parents.Length;
+                    string view = i < shadows ? "shadow" : i < views ? "view" : "motion";
+                    for (int squad = 0; squad < draw.InstanceCount; squad++)
+                        lines.Add($"{view} {draw.Pipeline.Description.VertexShader.SourceName} {Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(draw.PoseOf(squad, count)))}");
+                }
+                renderer.Submit(); renderer.Retire();
+            }
+            jointCount = count;
+            lines.Sort(StringComparer.Ordinal);
+            return [.. lines.Distinct()];
+        }
+    }
+
+    [Fact]
     public void PackedWeightsAddUpAndStayCloseToTheSource()
     {
         foreach (RuntimeSkinBinding skin in Skins.Value.Values)
@@ -200,6 +264,34 @@ public sealed class SoldierPosesTests
 
     private static SoldierSquad Squad(int number, InfantryAnimationPose pose, RuntimeSkinBinding skin) =>
         new(number, skin, pose, new EntityId((uint)number, 1), 0, 1, 100, true, false);
+
+    internal static RenderInstance Instance(int number, Vector3 position, InfantryAnimationPose pose) =>
+        new(new EntityId((uint)number, 1), new(position, Quaternion.Identity, DirectorateContent.CreateUnitCatalog()[UnitIds.RifleSquad].VisualScale), new RenderMeshHandle(1),
+            RenderMaterialHandle.Default, RenderVisibilityMask.World, (uint)number)
+        {
+            Selectable = new(new PlayerId(1), ControllableEntityCategory.Unit),
+            UnitFeature = new(UnitIds.RifleSquad, UnitPresentationDamageState.Intact),
+            MechanicalPose = new(true, 0, 0, 0, 1, 0, 0) { Infantry = pose }
+        };
+
+    internal static Func<RuntimeSkinBinding, SoldierSquad> Squad(RenderInstance instance) =>
+        skin => new(1, skin, instance.MechanicalPose.Infantry, instance.Entity, instance.DebugIdentity, 1, 100, true, false);
+
+    internal static RenderWorld World(params RenderInstance[] instances)
+    {
+        var snapshots = new PresentationSnapshotBuffer();
+        snapshots.Publish(new(new SimulationTick(1), TimeSpan.FromMilliseconds(50), instances.Length, instances));
+        var world = new RenderWorld();
+        Assert.True(world.Update(snapshots));
+        return world;
+    }
+
+    /// <summary>All levels of detail of the rifle squad.</summary>
+    internal static readonly Lazy<RuntimeSkinBinding[]> Levels = new(() =>
+    {
+        RuntimeAssetCatalog assets = CardSelectionTests.Assets.Value;
+        return [.. ((string[])["", ".lod1", ".lod2"]).Select(level => Load("rifle_squad" + level))];
+    });
 
     private static RuntimeAnimationData ReadClip(string family, InfantryAction action)
     {
