@@ -106,6 +106,8 @@ After the d2cd3d94 infantry-master integration, exact deaafded preparation measu
 
 Exact5f516bae remeasurement confirmed retired pool backing of108bytes and a conservative logical fully pinned requirement of186,295,104bytes:115,098,192pooled vertex bytes,18,039,168index bytes,2,809,200unpooled vertex bytes and50,348,544texture mip bytes. The separately bounded fully pinned default is therefore192MiB (201,326,592bytes), leaving15,031,488bytes over that upper bound; runtime aliases may reduce actual usage. Explicit lower budgets still fail when exhausted. The limit counts logical pinned mesh/mip bytes, not allocator alignment or heap residency, and excludes separately bounded skin/clip caches, staging, targets and shared catalog ownership. It changes neither streaming/frame budgets nor the4,096-asset/16MiB-container/strict-readiness guards. Reference-machine aggregate RAM/VRAM and frame acceptance remain open. Subsequent native Ready/byte/state/image and real-command results must use their exact new source identity and the unchanged qualified catalog signature.
 
+Native parity also checks stage tint and actual motion matrices. The GPU look bake applies the copied stage multiplier as well as item tint. Falling sections have distinct stable reserved presentation IDs and explicit transform-motion metadata, never newly allocated simulation entities. Their private copied-part world keeps the previous pose, resetting history for source/session/faction/rewind or resumed admission; it owns no live simulation or full intelligence/knowledge reference. Static decorations keep their previous behavior. Fixtures publish chunk revisions consistently with production knowledge capture. The strict main/shadow/motion assertions and original tolerances remain intact.
+
 ## 4. All-family visual captures
 
 Use a fresh native slot after runtime correctness. A successful image capture is input for visual review, not automatic acceptance of state readability.
@@ -146,6 +148,8 @@ try {
     if ($LASTEXITCODE) { throw 'Ten-collapse qualification failed.' }
 } finally { $env:FORGELINE_SETTLEMENT_TRANSITION_QUALIFICATION_OUTPUT = $null }
 ```
+
+For the first coordinated workload validation before handing the machine to another issue, use the separate `ValidateFirstRealTenCollapseCommandEpisodeWithoutRestartingAges` method with the same output variable and `FORGELINE_SETTLEMENT_TRANSITION_FIRST_ONLY=1`. It runs one fresh Medium120m episode with all actual rate, timing and replay controls intact and records that the twelve-episode matrix was not run. Clear both variables afterward. The original complete three-repetition Low/Medium by120/420m fact remains separate and unchanged in scope.
 
 ## 6. Integration and final acceptance
 

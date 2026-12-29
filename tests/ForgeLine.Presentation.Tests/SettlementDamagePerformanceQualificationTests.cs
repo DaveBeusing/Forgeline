@@ -23,11 +23,21 @@ public sealed class SettlementDamagePerformanceQualificationTests
     private static readonly PlayerId Player = new(1);
     private static readonly FactionId Faction = new(1);
     private static readonly string[] RequiredPhases = ["intact", "active-collapse", "final-frozen-building-state"];
+    private static readonly RenderQuality[] AllQualities = [RenderQuality.Low, RenderQuality.Medium], FirstQuality = [RenderQuality.Medium];
+    private static readonly float[] AllDistances = [120, 420], FirstDistance = [120];
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true, IncludeFields = true };
-    public static bool Enabled => !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("FORGELINE_SETTLEMENT_TRANSITION_QUALIFICATION_OUTPUT"));
+    private static bool OutputRequested => !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("FORGELINE_SETTLEMENT_TRANSITION_QUALIFICATION_OUTPUT"));
+    private static bool FirstRequested => Environment.GetEnvironmentVariable("FORGELINE_SETTLEMENT_TRANSITION_FIRST_ONLY") == "1";
+    public static bool Enabled => OutputRequested && !FirstRequested;
+    public static bool FirstEnabled => OutputRequested && FirstRequested;
 
     [Fact(Skip = "Set FORGELINE_SETTLEMENT_TRANSITION_QUALIFICATION_OUTPUT for an isolated native command/clock qualification slot.", SkipUnless = nameof(Enabled))]
-    public void MeasureThreeRealTenCollapseEpisodesPerQualityAndDistanceWithoutRestartingAges()
+    public void MeasureThreeRealTenCollapseEpisodesPerQualityAndDistanceWithoutRestartingAges() => Measure(firstOnly: false);
+
+    [Fact(Skip = "Set the qualification output and FORGELINE_SETTLEMENT_TRANSITION_FIRST_ONLY=1 for one Medium120m command workload validation.", SkipUnless = nameof(FirstEnabled))]
+    public void ValidateFirstRealTenCollapseCommandEpisodeWithoutRestartingAges() => Measure(firstOnly: true);
+
+    private static void Measure(bool firstOnly)
     {
         string root = Root();
         string output = Path.GetFullPath(Environment.GetEnvironmentVariable("FORGELINE_SETTLEMENT_TRANSITION_QUALIFICATION_OUTPUT")!, root);
@@ -42,9 +52,9 @@ public sealed class SettlementDamagePerformanceQualificationTests
         string? commandControl = null;
         try
         {
-            foreach (RenderQuality quality in new[] { RenderQuality.Low, RenderQuality.Medium })
-                foreach (float distance in new[] { 120f, 420f })
-                    for (int episode = 0; episode < 3; episode++)
+            foreach (RenderQuality quality in firstOnly ? FirstQuality : AllQualities)
+                foreach (float distance in firstOnly ? FirstDistance : AllDistances)
+                    for (int episode = 0; episode < (firstOnly ? 1 : 3); episode++)
                     {
                         EpisodeResult result = RunEpisode(catalog, quality, distance, episode);
                         records.Add(result.Report);
@@ -62,13 +72,17 @@ public sealed class SettlementDamagePerformanceQualificationTests
                     }
         }
         finally { Save(); }
+        Assert.Equal(firstOnly ? 1 : 12, records.Count);
 
         void Save() => File.WriteAllText(Path.Combine(output, "qualification.json"), JsonSerializer.Serialize(new
         {
             sourceCommit = head, sourceCleanAtStart = true, version,
+            qualificationScope = firstOnly ? "One Medium120m real command workload validation; the full twelve-episode matrix is not run." :
+                "Full three-episode requested Low/Medium by120/420m matrix.",
+            requestedEpisodes = firstOnly ? 1 : 12,
             presentationAssemblySha256 = HashFile(typeof(SimpleInstanceRenderer).Assembly.Location),
             gameAssemblySha256 = HashFile(typeof(MatchRuntime).Assembly.Location), catalogSignature = catalog.Manifest.ContentSignature,
-            method = "Three fresh deterministic real-command episodes per requested Low/Medium and120/420m; native1920x1080 requested. 64 intact render warmups with simulation frozen before commands. Actual20Hz wallclock accumulator; no ApplyDamage, injected Impact, rewritten WitnessedAt or active-age reset. GPU times join the exact submitted fence to its original tick/phase. No per-frame idle/readback or timed JSON/hash work.",
+            method = "Fresh deterministic real-command episodes in the explicitly recorded scope; native1920x1080 requested. 64 intact render warmups with simulation frozen before commands. Actual20Hz wallclock accumulator; no ApplyDamage, injected Impact, rewritten WitnessedAt or active-age reset. GPU times join the exact submitted fence to its original tick/phase. No per-frame idle/readback or timed JSON/hash work.",
             limitations = "Versioned ten small wood-house fixture with one falling part each, not canonical BattleStress, a40-section workload, complete client UI/water or reference583 acceptance. Intact/final are frozen-tick renderer controls; the live approach/active phases also include simulation and synchronous extraction, separately timed. Low/Medium effective features are recorded. No portable frame/memory threshold is asserted. Final building geometry may coexist with remaining production artillery smoke, which is recorded rather than erased.",
             records
         }, Json));
