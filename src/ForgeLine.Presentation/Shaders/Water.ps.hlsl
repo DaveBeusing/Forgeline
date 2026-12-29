@@ -3,6 +3,7 @@
 #include "SkyLight.hlsli"
 Texture2D<float> SceneDepth : register(t15);
 #if SCENE_REFLECTIONS
+SamplerState ClampSampler : register(s1);
 #include "SceneReflection.hlsli"
 #endif
 static const float WaterPi = 3.14159265;

@@ -30,7 +30,7 @@ float4 PSMain(PixelInput input) : SV_Target0
         float strength = found.a * TerrainPuddle * (.04 * (part.x - part.y) + part.y);
         SkyLight sky = MakeSkyLight(normalize(input.SceneLight.xyz), input.SceneDirectionalAmbient.rgb * input.SceneLight.w,
             input.SceneAmbientExposure.rgb * input.SceneDirectionalAmbient.w, input.SceneGroundTone.x, input.SceneGroundTone.y);
-        float3 here = SceneColor.SampleLevel(ReflectionSampler, input.Position.xy / size, 0).rgb;
+        float3 here = SceneColor.SampleLevel(ClampSampler, input.Position.xy / size, 0).rgb;
         result = float4(max(0, here + found.rgb - SkyReflection(sky, mirrored, .09)), strength);
     }
     clip(result.a - .001);

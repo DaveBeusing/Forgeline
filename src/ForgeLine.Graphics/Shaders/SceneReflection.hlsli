@@ -1,7 +1,6 @@
 // Reflections of what the picture already shows. A ray follows the mirrored direction through the scene depth until it
-// goes behind something. Include Depth.hlsli first; the depth is SceneDepth.
+// goes behind something. Include Depth.hlsli first and name SceneDepth and ClampSampler.
 Texture2D<float4> SceneColor : register(t14);
-SamplerState ReflectionSampler : register(s1);
 
 // What a ray needs of the camera: the columns of its matrix for x, y and w, and the range of ViewDistance.
 struct ReflectionCamera { float4 X, Y, W; float2 Range; };
@@ -53,7 +52,7 @@ float4 TraceReflection(float3 from, float3 direction, ReflectionCamera camera)
             // The picture ends at its border, and the search after some way. Both fade.
             float2 inside = min(place.xy, 1 - place.xy);
             float sure = saturate(min(inside.x, inside.y) / .08) * (1 - smoothstep(.7, 1, at)) * saturate(2 - gap);
-            return float4(SceneColor.SampleLevel(ReflectionSampler, place.xy, 0).rgb, sure);
+            return float4(SceneColor.SampleLevel(ClampSampler, place.xy, 0).rgb, sure);
         }
         before = at; earlier = distance;
     }
