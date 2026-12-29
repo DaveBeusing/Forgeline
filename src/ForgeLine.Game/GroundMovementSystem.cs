@@ -16,6 +16,7 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
     private readonly SpatialGridIndex? _spatialIndex;
     private readonly GroundMovementSystemOptions _options;
     private const float CarrierGapMeters = .5f, CarrierOutlineMeters = 2;
+    private const int CarrierPatienceTicks = 20;
 
     private readonly SpatialQueryBuffer _neighborBuffer = new(128);
     private readonly SpatialQueryBuffer _obstacleBuffer = new(64);
@@ -515,7 +516,7 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
             stopRadius + 0.01f);
 
         ResolveMobilePenetration(
-            entities, entity,
+            entities, entity, position,
             ref candidate,
             movement);
         ResolveStaticPenetration(
@@ -790,7 +791,7 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
             {
                 // Squads come and go right beside these vehicles. They follow the outline on the shorter side.
                 float against = -Vector3.Dot(aside, targetDirection);
-                if (gap > CarrierOutlineMeters || against <= 0) continue;
+                if (gap > CarrierOutlineMeters || against <= 0 || SqueezesPast(entities, entity, gap)) continue;
                 var along = new Vector3(-aside.Z, 0, aside.X);
                 float turn = Vector3.Dot(along, targetDirection);
                 steering += aside * against + (MathF.Abs(turn) < .05f ? PerpendicularAvoidanceAxis(targetDirection, entity) : along * MathF.Sign(turn)) * against;
@@ -959,9 +960,14 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
         return true;
     }
 
+    // Several vehicles close together can form a pocket. A squad that got stuck there climbs over them, and goes on once it has begun.
+    private static bool SqueezesPast(EntityRegistry entities, EntityId entity, float gap) =>
+        gap < CarrierGapMeters - .05f || entities.TryGetComponent(entity, out GroundMovementState state) && state.StalledTicks > CarrierPatienceTicks;
+
     private void ResolveMobilePenetration(
         EntityRegistry entities,
         EntityId entity,
+        Vector3 position,
         ref Vector3 candidate,
         in GroundMovement movement)
     {
@@ -986,7 +992,8 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
 
             if (AwayFromCarrier(entities, entity, neighbor, candidate, out Vector3 aside, out float gap))
             {
-                if (gap < CarrierGapMeters) candidate += aside * (CarrierGapMeters - gap);
+                if (gap < CarrierGapMeters &&
+                    !(AwayFromCarrier(entities, entity, neighbor, position, out _, out float before) && SqueezesPast(entities, entity, before))) candidate += aside * (CarrierGapMeters - gap);
                 continue;
             }
 

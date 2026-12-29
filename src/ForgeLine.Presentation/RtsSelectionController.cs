@@ -74,10 +74,14 @@ public sealed class RtsSelectionController
 
     /// <summary>What an order to storm that building promises. Nothing while no enemy is known there.</summary>
     public AssaultOutlook? HoveredAssault { get; private set; }
+
+    /// <summary>The own vehicle that the selected infantry would board with a click.</summary>
+    public CarrierView? HoveredCarrier { get; private set; }
     private (StrongholdSnapshot? Snapshot, StrongholdView? View, ulong Selection) _expected;
 
     private const float WaitingMeters = 8;
     private StrongholdView? _moveInto;
+    private CarrierView? _moveAboard;
 
     /// <summary>The right button is held and has moved far enough to set a facing.</summary>
     public bool IsMoveDragging => _moveGestureActive && _moveDragged;
@@ -307,7 +311,8 @@ public sealed class RtsSelectionController
                 viewportHeight,
                 out Vector3 worldTarget);
         PointerMovementTarget = worldTarget;
-        HoveredStronghold = PointerMovementTargetValid && HasInfantry(world)
+        HoveredCarrier = PointerMovementTargetValid && HasInfantry(world) ? PickCarrier(world, PointerMovementTarget) : null;
+        HoveredStronghold = PointerMovementTargetValid && HoveredCarrier is null && HasInfantry(world)
             ? world.CurrentSnapshot?.Strongholds.Pick(camera, pointer, viewportWidth, viewportHeight, PointerMovementTarget) : null;
         (StrongholdSnapshot? Snapshot, StrongholdView? View, ulong Selection) asked = HoveredStronghold is null ? default : (world.CurrentSnapshot?.Strongholds, HoveredStronghold, Selection.Revision);
         if (asked != _expected)
@@ -331,10 +336,10 @@ public sealed class RtsSelectionController
             _lastClickEntity = EntityId.Invalid;
             _moveStart = pressed ? press : pointer;
             _moveDragged = false;
-            _moveInto = null;
+            (_moveInto, _moveAboard) = (null, null);
             _moveGestureActive = TryResolveMovementTarget(camera, terrain, _moveStart, viewportWidth, viewportHeight, out _moveStartWorld);
             _moveCurrentWorld = _moveStartWorld;
-            if (_moveGestureActive && HasInfantry(world))
+            if (_moveGestureActive && HasInfantry(world) && (_moveAboard = PickCarrier(world, _moveStartWorld)) is null)
                 _moveInto = world.CurrentSnapshot?.Strongholds.Pick(camera, _moveStart, viewportWidth, viewportHeight, _moveStartWorld);
             if (!_moveGestureActive && camera.TryScreenPointToWorldOnHorizontalPlane(_moveStart, camera.GroundHeight,
                     viewportWidth, viewportHeight, out Vector3 fallbackTarget))
@@ -351,6 +356,12 @@ public sealed class RtsSelectionController
         (Vector3 target, MoveShape shape) = _moveDragged
             ? DraggedMove(world, reverse) : (_moveStartWorld, new MoveShape(Reverse: reverse));
         bool patrols = input.IsKeyDown(PlatformKey.LeftControl) || input.IsKeyDown(PlatformKey.RightControl);
+        if (_moveAboard is { } vehicle && !_moveDragged && !patrols)
+        {
+            // Vehicles that come along drive there, unless they are to be boarded themselves.
+            target = vehicle.Position;
+            shape = shape with { Transport = TransportOrder.Board, Vehicle = vehicle.Vehicle };
+        }
         if (_moveInto is { } house && !_moveDragged && !patrols)
         {
             // Infantry goes inside. Vehicles that come along wait in front of the door.
@@ -364,6 +375,9 @@ public sealed class RtsSelectionController
             input.IsKeyDown(PlatformKey.LeftShift) || input.IsKeyDown(PlatformKey.RightShift), patrols,
             shape == default ? null : shape);
     }
+
+    private static CarrierView? PickCarrier(RenderWorld world, Vector3 ground) =>
+        world.CurrentSnapshot?.Transports.Pick(ground) is { Free: > 0 } vehicle ? vehicle : null;
 
     private bool HasInfantry(RenderWorld world)
     {

@@ -279,6 +279,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             ? scenario.Inventories.GetAvailableQuantity(storage.InventoryId, ResourceIds.Steel) : 0;
         frame.SelectedOrders = interaction.SelectedEntities.Count == 0 ? null
             : SelectedUnitOrderSnapshotFactory.Capture(context, extraction, interaction.SelectedEntities);
+        frame.Transports = TransportSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities);
         frame.FireStatus = _fireStatus.Capture(context, extraction, interaction.SelectedEntities,
             frame.Hover is { Category: PlayerHoverCategory.IdentifiedContact } enemy ? enemy.Entity : default);
     }
@@ -387,6 +388,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             WorldAudio = _worldAudio?.Complete(playerExperience, this),
             SelectedOrders = frame.SelectedOrders,
             FireStatus = frame.FireStatus,
+            Transports = frame.Transports,
             MapObstacles = frame.MapObstacles,
             Strongholds = _extraction is null ? StrongholdSnapshot.Empty : _strongholds.Capture(context.Entities, _extraction.Scenario.Services.Garrisons,
                 _extraction.Player, frame.CollapsedHouses, entity => IsVisibleToViewer(context.Entities, entity)),
@@ -2580,6 +2582,9 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         EntityRegistry entities,
         EntityId entity, PresentationSight? sight = null)
     {
+        // Whoever rides in a vehicle is not on the battlefield.
+        if (entities.HasComponent<Passenger>(entity)) return false;
+
         if (_intelligence is null ||
             !_viewingFaction.IsSpecified)
         {

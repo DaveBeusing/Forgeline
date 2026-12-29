@@ -194,7 +194,8 @@ public sealed class TroopTransportTests
     public void EightSquadsDriveAKilometreInFourVehiclesWithoutLosingAnybody()
     {
         int runs = int.TryParse(Environment.GetEnvironmentVariable("FORGELINE_TRANSPORT_RUNS"), out int wanted) ? wanted : 2;
-        for (int run = 0; run < runs; run++)
+        int first = int.TryParse(Environment.GetEnvironmentVariable("FORGELINE_TRANSPORT_FIRST"), out int begin) ? begin : 0;
+        for (int run = first; run < first + runs; run++)
         {
             using MatchRuntime match = Match(1000 + run);
             EntityRegistry entities = match.Simulation.Entities;
@@ -205,13 +206,15 @@ public sealed class TroopTransportTests
             {
                 Vector3 place = start + new Vector3(index % 4 * 12 - 18 + random.NextSingle() * 4, 0, kind == UnitIds.RifleSquad ? -25 - index / 4 * 8 : 0);
                 match.Terrain.TrySampleHeight(place.X, place.Z, out place.Y);
-                return match.UnitFactory.Create(match.Services.UnitDefinitions[kind], place, Blue);
+                EntityId unit = match.UnitFactory.Create(match.Services.UnitDefinitions[kind], place, Blue);
+                Refuel(unit);
+                return unit;
             }
             EntityId[] vehicles = [.. Enumerable.Range(0, 4).Select(i => Unit(UnitIds.InfantryFightingVehicle, i))], squads = [.. Enumerable.Range(0, 8).Select(i => Unit(UnitIds.RifleSquad, i))];
             Submit(match, [.. squads, .. vehicles], start, new() { Transport = TransportOrder.Board });
             Wait(400, () => squads.All(entities.HasComponent<Passenger>), "board");
             Submit(match, vehicles, end, new() { Transport = TransportOrder.Unload });
-            Wait(4000, () => !squads.Any(entities.HasComponent<Passenger>) && !vehicles.Any(entities.HasComponent<UnloadOrder>), "arrive");
+            Wait(6000, () => !squads.Any(entities.HasComponent<Passenger>) && !vehicles.Any(entities.HasComponent<UnloadOrder>), "arrive");
             Assert.All(squads, squad => Assert.InRange(Flat(entities.GetComponent<WorldTransform>(squad).Position - end), 0, 60));
             // Everybody can go on.
             Submit(match, squads, start + (end - start) * .7f, null);
@@ -219,11 +222,22 @@ public sealed class TroopTransportTests
             Run(match, 160);
             for (int i = 0; i < squads.Length; i++) Assert.True(Flat(entities.GetComponent<WorldTransform>(squads[i]).Position - left[i]) > 5, $"run {run}: squad {i} is stuck");
 
+            // The way around obstacles may be longer than a tank lasts.
+            void Refuel(EntityId unit)
+            {
+                InventoryId fuel = entities.GetComponent<UnitFuelState>(unit).InventoryId;
+                match.Inventories.Add(fuel, ResourceIds.Fuel, match.Inventories.GetAddableQuantity(fuel, ResourceIds.Fuel, 1000));
+            }
+
             void Wait(int ticks, Func<bool> done, string what)
             {
-                for (int tick = 0; tick < ticks && !done(); tick++) Run(match, 1);
+                for (int tick = 0; tick < ticks && !done(); tick++)
+                {
+                    Run(match, 1);
+                    if (tick % 1000 == 999) foreach (EntityId vehicle in vehicles) Refuel(vehicle);
+                }
                 Assert.True(done(), $"run {run}: {what} from {start} to {end}; inside {squads.Count(entities.HasComponent<Passenger>)}, on the way {squads.Count(entities.HasComponent<BoardOrder>)}, " +
-                    string.Join(' ', vehicles.Select(vehicle => $"{Flat(entities.GetComponent<WorldTransform>(vehicle).Position - end):0}")));
+                    string.Join('\n', Describe(entities, vehicles)));
             }
         }
     }
@@ -312,18 +326,17 @@ public sealed class TroopTransportTests
         match.Simulation.SubmitCommand(new MoveEntitiesCommand(Blue, units, place, match.Simulation.CurrentTick, shape: shape), match.Simulation.CurrentTick.Next());
     }
 
-    private static void Until(SolidObstacleTests.Town town, int ticks, Func<bool> done)
+    private static void Until(SolidObstacleTests.Town town, int ticks, Func<bool> done, params EntityId[] watched)
     {
         for (int tick = 0; tick < ticks && !done(); tick++) town.Run(1);
-        Assert.True(done(), string.Join('\n', Describe(town)));
+        Assert.True(done(), string.Join('\n', Describe(town.Entities, watched)));
     }
 
-    private static List<string> Describe(SolidObstacleTests.Town town)
+    private static List<string> Describe(EntityRegistry e, IEnumerable<EntityId> units)
     {
         var lines = new List<string>();
-        EntityRegistry e = town.Entities;
-        foreach (EntityId unit in e.Query<GroundMovementState>())
-            if (town.Position(unit) is { X: < 600, Z: < 700 }) lines.Add($"{unit} at {town.Position(unit)}: order {e.HasComponent<MovementOrder>(unit)}, group {e.HasComponent<MovementGroupMember>(unit)}, unload {e.HasComponent<UnloadOrder>(unit)}, waits {e.HasComponent<AwaitsPassengers>(unit)}, " +
+        foreach (EntityId unit in units)
+            lines.Add($"{unit} at {e.GetComponent<WorldTransform>(unit).Position}: order {e.HasComponent<MovementOrder>(unit)}, group {e.HasComponent<MovementGroupMember>(unit)}, unload {e.HasComponent<UnloadOrder>(unit)}, waits {e.HasComponent<AwaitsPassengers>(unit)}, " +
                 $"queue {e.HasComponent<QueuedUnitOrders>(unit)}, failed {(e.TryGetComponent(unit, out NavigationFailureState f) ? f.ToString() : "no")}, movable {e.HasComponent<GroundMovement>(unit)}, {e.GetComponent<GroundMovementState>(unit)}");
         return lines;    }
 

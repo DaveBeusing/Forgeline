@@ -2344,6 +2344,7 @@ internal sealed class ClientApplication
             case PlayerActionRequestKind.BeginRetreatTargeting:
             case PlayerActionRequestKind.BeginFireMissionTargeting:
             case PlayerActionRequestKind.BeginSuppressAreaTargeting:
+            case PlayerActionRequestKind.BeginUnloadTargeting:
                 if (buildingPlacementController.IsActive)
                 {
                     buildingPlacementController.Cancel(
@@ -2366,12 +2367,12 @@ internal sealed class ClientApplication
         RtsCommandFeedback? marker = request.Kind is PlayerActionRequestKind.SubmitAttack or
             PlayerActionRequestKind.SubmitAttackMove or PlayerActionRequestKind.SubmitRetreat or
             PlayerActionRequestKind.SubmitFireMissionCoordinate or PlayerActionRequestKind.SubmitFireMissionContact or
-            PlayerActionRequestKind.SubmitSuppressArea
+            PlayerActionRequestKind.SubmitSuppressArea or PlayerActionRequestKind.SubmitUnload
             ? tacticalTargetingController.CommandFeedback : null;
         if (request.Kind is PlayerActionRequestKind.SubmitAttackMove or PlayerActionRequestKind.SubmitRetreat or
-            PlayerActionRequestKind.SubmitFireMissionCoordinate or PlayerActionRequestKind.SubmitSuppressArea)
+            PlayerActionRequestKind.SubmitFireMissionCoordinate or PlayerActionRequestKind.SubmitSuppressArea or PlayerActionRequestKind.SubmitUnload)
             marker!.Show(request.TacticalWorldTarget, true,
-                request.Kind != PlayerActionRequestKind.SubmitRetreat,
+                request.Kind is not (PlayerActionRequestKind.SubmitRetreat or PlayerActionRequestKind.SubmitUnload),
                 request.Kind == PlayerActionRequestKind.SubmitAttackMove);
         RequireSubmission(
             simulationHost,
@@ -2619,6 +2620,7 @@ internal sealed class ClientApplication
             plannedOrders.HasMarkers ||
             selectionController.CommandFeedback.IsVisible ||
             renderWorld.CurrentSnapshot?.Strongholds.Occupied.Count > 0 ||
+            renderWorld.CurrentSnapshot?.Transports.Carriers.Count > 0 ||
             strategicOverlayMode !=
                 StrategicOverlayMode.None;
         gameplayDraw.Enabled =
@@ -2633,6 +2635,8 @@ internal sealed class ClientApplication
         tacticalFeedback.Draw(gameplayDraw);
         plannedOrders.Draw(gameplayDraw);
         // From far away the symbols of the squads say enough.
+        if (!overviewSymbols && !buildingPlacementController.IsActive)
+            renderWorld.CurrentSnapshot?.Transports.Draw(gameplayDraw, tacticalTargeting.IsActive || selectionController.IsMoveDragging ? null : selectionController.HoveredCarrier);
         if (!overviewSymbols && !buildingPlacementController.IsActive && !tacticalTargeting.IsActive)
             renderWorld.CurrentSnapshot?.Strongholds.Draw(gameplayDraw, selectionController.IsMoveDragging ? null : selectionController.HoveredStronghold,
                 selectionController.HoveredAssault);

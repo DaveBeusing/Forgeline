@@ -22,6 +22,19 @@ public static class PlayerActionRequestDispatcher
                 QueuedOrderEdit.Append, false, observedTick, request.TacticalFormation);
             return true;
         }
+        if (request.Kind is PlayerActionRequestKind.BoardVehicles or PlayerActionRequestKind.SubmitUnload)
+        {
+            var shape = new MoveShape
+            {
+                Transport = request.Kind == PlayerActionRequestKind.BoardVehicles ? TransportOrder.Board
+                    : request.Smoke ? TransportOrder.UnloadUnderSmoke : TransportOrder.Unload
+            };
+            receipt = request.AppendOrders
+                ? gateway.SubmitQueuedOrders(player, request.TacticalEntities ?? [], request.TacticalWorldTarget, default, QueuedOrderKind.Move,
+                    QueuedOrderEdit.Append, false, observedTick, request.TacticalFormation, shape)
+                : gateway.SubmitMovement(player, request.TacticalEntities ?? [], request.TacticalWorldTarget, observedTick, request.TacticalFormation, shape);
+            return true;
+        }
         switch (request.Kind)
         {
             case PlayerActionRequestKind.RepairBridge:

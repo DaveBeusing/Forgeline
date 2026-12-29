@@ -154,6 +154,8 @@ public sealed class PresentationSnapshot
     /// <summary>Buildings that infantry can enter and the squads that are known to be inside.</summary>
     public StrongholdSnapshot Strongholds { get; init; } = StrongholdSnapshot.Empty;
 
+    public TransportSnapshot Transports { get; init; } = TransportSnapshot.Empty;
+
     public VfxPresentationMetrics VfxMetrics { get; }
 
     public DecalPresentationMetrics DecalMetrics { get; init; }

@@ -28,7 +28,9 @@ public readonly record struct BoardOrder(EntityId Vehicle, PlayerId Issuer, Simu
 
 /// <summary>A vehicle that lets everybody out at the end of its move.</summary>
 /// <param name="NextTick">When the next squad gets out. Zero until the vehicle stands.</param>
-public readonly record struct UnloadOrder(bool UnderSmoke, SimulationTick NextTick);
+/// <param name="Goal">Where it was sent.</param>
+/// <param name="StandingSince">Since when it has stood on its way.</param>
+public readonly record struct UnloadOrder(bool UnderSmoke, Vector3 Goal, SimulationTick NextTick = default, SimulationTick StandingSince = default);
 
 /// <summary>A squad inside a vehicle. It stays the same unit, but takes no part in anything outside.</summary>
 /// <param name="Place">Its place inside, from 0 to the capacity.</param>
@@ -119,8 +121,8 @@ public static class TransportRules
 /// </summary>
 public sealed class TroopTransportSystem : ISimulationSystem
 {
-    private const float ReachMeters = 3, CrowdedReachMeters = 9, FollowMeters = 4, RampMeters = 1.5f, StandingSpeed = .3f, OpenRampMeters = 14, ExitSpreadMeters = 2.2f;
-    private const int RetryTicks = 40, MaximumAttempts = 8, LeaveIntervalTicks = 16, SmokeTicks = 30, CloseTicks = 30;
+    private const float ReachMeters = 3, CrowdedReachMeters = 9, FollowMeters = 4, RampMeters = 1.5f, StandingSpeed = .3f, OpenRampMeters = 14, ExitSpreadMeters = 2.2f, NearGoalMeters = 25;
+    private const int RetryTicks = 40, MaximumAttempts = 8, LeaveIntervalTicks = 16, SmokeTicks = 30, CloseTicks = 30, PatienceTicks = 30, BlockedTicks = 200;
     private readonly HierarchicalNavigationSystem _navigation;
     private readonly ITerrainQuery _terrain;
     private readonly CombatRuntime _combat;
@@ -279,9 +281,23 @@ public sealed class TroopTransportSystem : ISimulationSystem
         EntityRegistry entities = context.Entities;
         UnloadOrder order = entities.GetComponent<UnloadOrder>(vehicle);
         if (entities.HasComponent<CombatOrderState>(vehicle) || !Works(entities, vehicle)) { entities.RemoveComponent<UnloadOrder>(vehicle); return; }
-        // A vehicle that cannot get any farther lets the squads walk the rest.
-        bool blocked = entities.HasComponent<NavigationFailureState>(vehicle);
-        if (!blocked && (entities.HasComponent<MovementGroupMember>(vehicle) || TacticalCommandUtilities.TryGetMovementIntent(context, vehicle, out _)) || !Stands(entities, vehicle)) return;
+        // A vehicle that cannot get any farther for some time lets the squads walk the rest.
+        bool blocked = entities.HasComponent<NavigationFailureState>(vehicle) || entities.GetComponent<GroundMovementState>(vehicle).Status == GroundMovementStatus.OutOfFuel;
+        bool stands = Stands(entities, vehicle);
+        bool travels = TacticalCommandUtilities.TryGetMovementIntent(context, vehicle, out _);
+        if (order.NextTick == default && (blocked || travels || entities.HasComponent<MovementGroupMember>(vehicle)))
+        {
+            SimulationTick since = !stands ? default : order.StandingSince == default ? context.Tick : order.StandingSince;
+            if (since != order.StandingSince) entities.SetComponent(vehicle, order = order with { StandingSince = since });
+            // Vehicles with the same goal block each other there. Close to it, that is near enough.
+            Vector3 position = entities.GetComponent<WorldTransform>(vehicle).Position;
+            if (since == default || context.Tick.Value < since.Value + (ulong)(blocked ? BlockedTicks : PatienceTicks) || !blocked &&
+                (!travels || VehicleDockPose.HorizontalDistanceSquared(position, order.Goal) > NearGoalMeters * NearGoalMeters)) return;
+            TacticalCommandUtilities.ClearMovementIntent(context, vehicle);
+            TacticalCommandUtilities.RemoveIfPresent<MovementGroupMember>(context, vehicle);
+            TacticalCommandUtilities.RemoveIfPresent<FormationMovementConstraint>(context, vehicle);
+        }
+        if (!stands) return;
         if (!_inside.TryGetValue(vehicle, out List<EntityId>? squads) || squads.Count == 0)
         {
             entities.RemoveComponent<UnloadOrder>(vehicle);

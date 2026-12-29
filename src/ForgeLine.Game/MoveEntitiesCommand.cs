@@ -136,7 +136,7 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
             TacticalCommandUtilities.RemoveIfPresent<BoardOrder>(context, entity);
             TacticalCommandUtilities.RemoveIfPresent<UnloadOrder>(context, entity);
             if (Shape is { Transport: TransportOrder.Unload or TransportOrder.UnloadUnderSmoke } unload && context.Entities.HasComponent<TroopCarrier>(entity))
-                context.Entities.AddComponent(entity, new UnloadOrder(unload.Transport == TransportOrder.UnloadUnderSmoke, default));
+                context.Entities.AddComponent(entity, new UnloadOrder(unload.Transport == TransportOrder.UnloadUnderSmoke, WorldTarget));
 
             if (Shape?.Enter is { } building && GarrisonRules.CanEnter(context.Entities, entity))
             {
