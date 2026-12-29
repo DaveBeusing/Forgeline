@@ -9,7 +9,7 @@ internal sealed class HeldFrameRate
     private readonly IGraphicsDevice _graphics;
     private readonly IGraphicsFrameObservation _frames;
     private readonly ResolutionController _controller;
-    // Frames that the graphics card has not finished yet. Those without a measurement are dropped after a while.
+    // Frames that the graphics card has not finished yet.
     private readonly (ulong Fence, float Scale)[] _running = new (ulong, float)[8];
     private int _first, _count;
 
@@ -25,11 +25,16 @@ internal sealed class HeldFrameRate
     /// <summary>Sets the size for the next frame.</summary>
     internal void Choose()
     {
-        while (_count > 0 && _frames.TryGetPassTimings(_running[_first].Fence, out GraphicsPassTimings timings))
+        // The device only keeps the last few times, so a frame that was missed must not hold up the ones after it.
+        int finished = 0;
+        for (int i = 0; i < _count; i++)
         {
-            _controller.Observe(timings.TotalMilliseconds, _running[_first].Scale);
-            Forget();
+            (ulong fence, float scale) = _running[(_first + i) % _running.Length];
+            if (!_frames.TryGetPassTimings(fence, out GraphicsPassTimings timings)) continue;
+            _controller.Observe(timings.TotalMilliseconds, scale);
+            finished = i + 1;
         }
+        while (finished-- > 0) Forget();
         _graphics.SetWorldScale(_controller.Scale);
     }
 
