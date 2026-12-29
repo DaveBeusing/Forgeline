@@ -1,5 +1,8 @@
 # Bounded terrain preparation and boundary-preserving geometry
 
+**Superseded** by [Complete terrain at every distance](../../adr/CompleteTerrainAtEveryDistance.md). The text
+below describes the earlier design and stays for its measurements in [Results](Results.md).
+
 Decision: render-owned immutable CPU preparation, independent GPU admission and
 conservative geometry selection. This extends the existing terrain residency
 contract without changing authoritative heightfields, graphics layouts, shaders,

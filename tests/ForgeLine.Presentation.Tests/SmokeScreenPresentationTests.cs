@@ -43,7 +43,7 @@ public sealed class SmokeScreenPresentationTests
         Vector3 center = new(128, 0, 128);
         var camera = new RtsCamera(new() { InitialTarget = center, InitialDistance = 40,
             InitialPitchRadians = pitchDegrees * MathF.PI / 180 });
-        using var terrain = new TerrainRenderer(graphics, TerrainResidency.TerrainPreparationTests.FlatWorld(0))
+        using var terrain = new TerrainRenderer(graphics, TerrainResidency.TerrainTestWorlds.Flat(0))
             { DebugChunksEnabled = false };
         using var particles = new GpuParticleRenderer(graphics, 32);
         var submission = ParticleEffectSubmissionTests.Create();

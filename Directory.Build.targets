@@ -2,6 +2,22 @@
   <ItemGroup Condition="'$(ForgeLineEnableDeveloperTools)' != 'true'">
     <Compile Remove="DeveloperTools/Implementation/**/*.cs" />
   </ItemGroup>
+  <!-- Local builds take their number from the Git history. CI and packaging pass FORGELINE_BUILD_VERSION instead. -->
+  <Target Name="ResolveForgeLineVersion" BeforeTargets="BeforeBuild;GetAssemblyVersion;GenerateAssemblyInfo;CoreGenerateAssemblyInfo"
+          Condition="'$(FORGELINE_BUILD_VERSION)' == ''">
+    <!-- One shared project instance, so that Git runs once per build and not once per project. -->
+    <MSBuild Projects="$(MSBuildThisFileDirectory)build/Version.proj" Targets="GetProductVersion"
+             Properties="ForgeLineMajorMinor=$(ForgeLineVersionMajor).$(ForgeLineVersionMinor);ForgeLineOffset=$(ForgeLineVersionOffset);ForgeLineFallbackPatch=$(ForgeLineVersionPatch)"
+             RemoveProperties="Configuration;Platform;TargetFramework;RuntimeIdentifier;SelfContained;ForgeLineEnableDeveloperTools;OutputPath;PublishDir;_IsPublishing">
+      <Output TaskParameter="TargetOutputs" PropertyName="VersionPrefix" />
+    </MSBuild>
+    <PropertyGroup>
+      <Version>$(VersionPrefix)-dev</Version>
+      <PackageVersion>$(Version)</PackageVersion>
+      <FileVersion>$(VersionPrefix).0</FileVersion>
+      <InformationalVersion>$(Version)</InformationalVersion>
+    </PropertyGroup>
+  </Target>
   <Target Name="ValidateDeveloperToolsBuild" BeforeTargets="PrepareForBuild">
     <Error Condition="'$(ForgeLineEnableDeveloperTools)' != 'true' and '$(ForgeLineEnableDeveloperTools)' != 'false'" Text="ForgeLineEnableDeveloperTools must be true or false." />
     <Error Condition="('$(ForgeLineEnableDeveloperTools)' == 'true' and '$(ForgeLineBuildVariant)' != 'Developer') or ('$(ForgeLineEnableDeveloperTools)' == 'false' and '$(ForgeLineBuildVariant)' != 'Public')" Text="Developer-tools capability and build variant disagree." />

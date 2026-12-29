@@ -3,7 +3,16 @@ namespace ForgeLine.Graphics;
 public interface IGraphicsCommandContext
 {
     void BeginParticlePass() => throw new NotSupportedException();
+    /// <summary>With reflections the submission starts with a small copy of the scene for pipelines that mirror it.</summary>
+    void BeginParticlePass(bool reflects) => BeginParticlePass();
     void EndParticlePass() => throw new NotSupportedException();
+    /// <summary>
+    /// Inside a particle submission: what follows is drawn at half resolution until <see cref="EndSmoke"/> lays it over the
+    /// scene. False if this frame has no such layer. Pipelines and their inputs have to be set again after both calls.
+    /// </summary>
+    bool BeginSmoke() => false;
+    /// <param name="depthRange">Holds -M33 and M43 of the projection.</param>
+    void EndSmoke(System.Numerics.Vector2 depthRange) => throw new NotSupportedException();
     void SetAtmosphereView(GraphicsAtmosphereView view) => throw new NotSupportedException();
     // Precedes all world draws. Without a call the frame has no ambient occlusion.
     /// <summary>Starts temporal antialiasing for this frame. Only valid if the device has it enabled.</summary>
@@ -36,6 +45,11 @@ public interface IGraphicsCommandContext
     void UseKeptShadows(uint cascades) => throw new NotSupportedException();
     // Follows the shadow pass and precedes all world draws. Without a call the frame has no local lights.
     void SetLocalLights(GraphicsLocalLightFrame frame) => throw new NotSupportedException();
+
+    /// <summary>True if this frame can show light in the air.</summary>
+    bool LightsAir => false;
+    // Follows the local lights and precedes all world draws. Without a call the frame only has the plain haze.
+    void LightAir(GraphicsAirFrame frame) => throw new NotSupportedException();
 
     // Markers preserve the direct-output submission path. World precedes Overlay;
     // repeating the current marker is harmless. Native contexts validate ordering.

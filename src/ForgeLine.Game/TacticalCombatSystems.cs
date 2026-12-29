@@ -1284,19 +1284,8 @@ public sealed class TacticalCombatSystem : ISimulationSystem
             GroupCandidate candidate =
                 _candidates[index];
 
-            if (!_intelligence.IsEntityCurrentlyIdentified(
-                    faction,
-                    candidate.Entity) ||
-                !_targetAvailability.IsTargetAvailable(
-                    member,
-                    candidate.Entity) ||
-                !GarrisonRules.CanFight(context.Entities, weapon.Effectiveness, candidate.Entity, candidate.TargetClass) ||
-                !firePolicy.Permits(
-                    candidate.Entity))
-            {
-                continue;
-            }
-
+            // The line of fire samples the ground many times. So the cheap comparisons come first and only a
+            // candidate that would be chosen is followed over the terrain.
             float distanceSquared =
                 Vector3.DistanceSquared(
                     memberPosition,
@@ -1305,12 +1294,7 @@ public sealed class TacticalCombatSystem : ISimulationSystem
                 weapon.RangeMeters *
                 weapon.RangeMeters;
 
-            if (distanceSquared > rangeSquared ||
-                !_lineOfFire.HasLineOfFire(
-                    member,
-                    candidate.Entity,
-                    memberPosition,
-                    candidate.Position))
+            if (distanceSquared > rangeSquared)
             {
                 continue;
             }
@@ -1321,25 +1305,44 @@ public sealed class TacticalCombatSystem : ISimulationSystem
                     out int count)
                     ? count
                     : 0;
-
-            if (assignments < bestAssignments ||
+            bool better =
+                assignments < bestAssignments ||
                 (assignments == bestAssignments &&
                  (candidate.Priority > bestPriority ||
                   (candidate.Priority == bestPriority &&
                    (distanceSquared < bestDistanceSquared ||
                     (distanceSquared == bestDistanceSquared &&
                      (!best.IsValid ||
-                      candidate.Entity < best)))))))
+                      candidate.Entity < best))))));
+
+            if (!better ||
+                !_intelligence.IsEntityCurrentlyIdentified(
+                    faction,
+                    candidate.Entity) ||
+                !_targetAvailability.IsTargetAvailable(
+                    member,
+                    candidate.Entity) ||
+                !GarrisonRules.CanFight(context.Entities, weapon.Effectiveness, candidate.Entity,
+                    candidate.TargetClass) ||
+                !firePolicy.Permits(
+                    candidate.Entity) ||
+                !_lineOfFire.HasLineOfFire(
+                    member,
+                    candidate.Entity,
+                    memberPosition,
+                    candidate.Position))
             {
-                best =
-                    candidate.Entity;
-                bestAssignments =
-                    assignments;
-                bestPriority =
-                    candidate.Priority;
-                bestDistanceSquared =
-                    distanceSquared;
+                continue;
             }
+
+            best =
+                candidate.Entity;
+            bestAssignments =
+                assignments;
+            bestPriority =
+                candidate.Priority;
+            bestDistanceSquared =
+                distanceSquared;
         }
 
         _ = context;

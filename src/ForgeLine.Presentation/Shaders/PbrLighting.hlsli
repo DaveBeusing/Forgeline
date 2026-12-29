@@ -18,11 +18,32 @@ float3 PbrDirect(float3 albedo,float metallic,float roughness,float3 n,float3 v,
     float3 diffuse=(1-fresnel)*(1-metallic)*albedo/PbrPi;
     return (diffuse+distribution*visibility*fresnel)*noL;
 }
+// How much light of an even surrounding a surface mirrors, for a reflectance of 1 (x) and the part that is there at a
+// reflectance of 0 because of the flat view (y). Fitted to the integral of the reflection in PbrDirect.
+float2 PbrMirrored(float roughness,float noV) {
+    float lost=pow(roughness,1.321)*(9.818-36.594*noV+roughness*(99.825*noV-5.213))/(1+noV*(15.075+34.655*noV)+46.14*roughness);
+    float flat=pow(1-noV,4.629-3.094*roughness)*exp(-roughness*(1.163+5.146*roughness))/(1-.938*roughness*roughness);
+    float all=saturate(1-lost);
+    return float2(all,min(flat,all));
+}
+// Light of the surroundings. Light that rough metal mirrors more than once is not lost, so a white surface in white
+// surroundings stays white at every roughness.
+float3 PbrAmbient(float3 albedo,float metallic,float roughness,float noV,float3 diffuse,float3 mirrored,float open) {
+    float2 share=PbrMirrored(max(0.045,roughness),max(noV,0.03));
+    float missing=1-share.x;
+    // Metal with its own color, and in the last channel everything else. Only that has a color below what it mirrors.
+    float4 f0=float4(albedo,0.04);
+    float4 once=f0*(share.x-share.y)+share.y, mean=f0+(1-f0)/21;
+    float4 again=once*mean/(1-missing*mean)*missing;
+    return lerp(once.aaa,once.rgb,metallic)*mirrored*open+
+        lerp(again.a+albedo*(1-once.a-again.a),again.rgb,metallic)*diffuse;
+}
 float3 PbrEncode(float3 value) {
     value=max(value,0);
     return lerp(value*12.92,1.055*pow(max(value,0.0031308),1.0/2.4)-0.055,step(0.0031308.xxx,value));
 }
 
+#include "SkyLight.hlsli"
 #include "LocalLights.hlsli"
 
 #if AMBIENT_SHARE
@@ -71,12 +92,13 @@ float3 ApplySceneLighting(float3 albedo,float3 worldNormal,float3 geometricNorma
 #if LOCAL_LIGHTS
     direct+=LocalLighting(worldPosition,albedo,metallic,roughness,n,v);
 #endif
-    float3 f0=lerp(0.04.xxx,albedo,metallic);
-    float3 ambientF=f0+(max((1-roughness).xxx,f0)-f0)*PbrPow5(1-saturate(dot(n,v)));
-    float hemisphere=lerp(groundTone.x,1,saturate(n.y*0.5+0.5));
-    // Bounded hemispheric sky approximation, not an environment-map/IBL integration.
-    float3 ambient=((1-ambientF)*(1-metallic)*albedo+ambientF*(1-0.5*roughness))*
-        ambientExposure.rgb*directionalAmbient.w*hemisphere*saturate(ao)*shadow.y;
+    float noV=saturate(dot(n,v));
+    SkyLight sky=MakeSkyLight(l,directionalAmbient.rgb*light.w,ambientExposure.rgb*directionalAmbient.w,groundTone.x,groundTone.y);
+    // Rough surfaces mirror more of what lies straight above them.
+    float3 mirror=PbrNormalize(lerp(reflect(-v,n),n,roughness*roughness),n);
+    ao=saturate(ao);
+    float open=saturate(pow(noV+ao,exp2(-16*roughness-1))-1+ao);
+    float3 ambient=PbrAmbient(albedo,metallic,roughness,noV,SkyDiffuse(sky,n)*ao,SkyReflection(sky,mirror,roughness),open)*shadow.y;
     float3 color=max(0,direct+ambient+emissive);
 #if AMBIENT_SHARE
     float3 luminance=float3(0.2126,0.7152,0.0722);
@@ -86,7 +108,7 @@ float3 ApplySceneLighting(float3 albedo,float3 worldNormal,float3 geometricNorma
     return color;
 #else
     color*=ambientExposure.w;
-    if(groundTone.y>=0.5) color=saturate((color*(2.51*color+0.03))/(color*(2.43*color+0.59)+0.14));
+    if(SkyMapsTones(groundTone.y)) color=saturate((color*(2.51*color+0.03))/(color*(2.43*color+0.59)+0.14));
     else color=saturate(color);
     return PbrEncode(color);
 #endif

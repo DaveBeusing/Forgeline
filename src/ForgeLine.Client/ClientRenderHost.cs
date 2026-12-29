@@ -212,8 +212,6 @@ internal sealed partial class ClientRenderHost : IDisposable
     private int _stopping;
     private int _telemetryWindowPending = string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("FORGELINE_RENDER_TELEMETRY_OUTPUT")) ? 0 : 1;
     internal bool TelemetryWindowCompleted => Volatile.Read(ref _telemetryWindowPending) == 0;
-    private int _terrainPreparing;
-    internal bool IsPreparingTerrain => Volatile.Read(ref _terrainPreparing) != 0;
     internal bool NeedsFramePublication => _publication.NeedsFramePublication;
     private readonly Func<FramePresentationSettings>? _framePresentation;
     private long _inputSampledAt;
@@ -546,7 +544,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                 lodDiameterScale: qualityProfile.LodDiameterScale, textureDetail: qualityProfile.Textures, vegetationMotion: qualityProfile.VegetationMotion,
                 environment: qualityProfile.Environment, vegetation: qualityProfile.Vegetation, unitHighlights: true, workers: frameWorkers);
             if (_referenceFixture is not null) instanceRenderer.EnableContentEvidence();
-            else instanceRenderer.DecorationSettings = new() { MaximumResidentChunks = 256, MaximumAdmissionsPerPrepare = 256 };
+            else instanceRenderer.DecorationSettings = ChunkDecorationRenderSettings.WholeMap;
             instanceRenderer.DecorationSettings = instanceRenderer.DecorationSettings with { GroundCover = qualityProfile.GroundCover };
             instanceRenderer.SoldierMotion = qualityProfile.SoldierMotion;
             using var coverRenderer = new GroundCoverRenderer(graphics, terrain, terrainRenderer.PresentationProfile, lighting,
@@ -556,6 +554,7 @@ internal sealed partial class ClientRenderHost : IDisposable
             using var waterRenderer = new WaterRenderer(graphics, _terrainProfile?.Water, lighting, qualityProfile.TerrainDetail, qualityProfile.VegetationMotion,
                 _terrainProfile?.Surroundings);
             var localLights = new LocalLightRenderer(graphics, lighting);
+            var airLight = new AirLightRenderer(lighting, terrain);
             long lastParticleFrame = Stopwatch.GetTimestamp();
             var dockFeedback = new UiInteractionFeedback();
             var ringMotion = new ObjectActionRingMotion();
@@ -659,7 +658,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                 int setupHeight = Math.Max(1, (int)Math.Ceiling(initialTarget.Height * (double)qualityProfile.ResolutionScale));
                 GraphicsShadowCascades? setupShadow = shadowSettings.Enabled
                     ? DirectionalShadowProjection.Create(renderCamera, setupWidth, setupHeight, lighting, shadowSettings) : null;
-                terrainRenderer.Prepare(renderCamera, setupWidth, setupHeight, setupShadow);
+                terrainRenderer.Prepare(renderCamera, setupWidth, setupHeight);
                 instanceRenderer.Prepare(renderCamera, renderWorld, new(setupWidth, setupHeight, 1, setupShadow, shadowSettings.MaximumCasters, fixtureSetup.VisualSeconds, true), particleRenderer);
             }
             if (_asynchronousStartup)
@@ -675,7 +674,6 @@ internal sealed partial class ClientRenderHost : IDisposable
             using var limiter = new FrameLimiter();
             var keptShadows = new KeptShadows();
             var pacing = new FramePacingStatistics();
-            long terrainDeferredFrames = 0;
             bool cycleLoopCompleted=false;
             try
             {
@@ -912,42 +910,10 @@ internal sealed partial class ClientRenderHost : IDisposable
                     ? DirectionalShadowProjection.Create(renderCamera, worldWidth, worldHeight, lighting, shadowSettings, keepsShadows) : null;
                 double selectionBeforePrepare = instanceRenderer.SelectionMilliseconds;
                 long terrainStarted = Stopwatch.GetTimestamp();
-                bool terrainReady;
-                if (_referenceFixture is not null) { terrainRenderer.Prepare(renderCamera, worldWidth, worldHeight, preparedShadow); terrainReady = true; }
-                else terrainReady = terrainRenderer.PrepareStep(renderCamera, worldWidth, worldHeight, preparedShadow);
+                if (_referenceFixture is not null) terrainRenderer.Prepare(renderCamera, worldWidth, worldHeight);
+                else terrainRenderer.PrepareStep(renderCamera, worldWidth, worldHeight);
                 long terrainEndedAt = Stopwatch.GetTimestamp();
                 double terrainPrepareMs = Stopwatch.GetElapsedTime(terrainStarted, terrainEndedAt).TotalMilliseconds;
-                if (!terrainReady)
-                {
-                    Volatile.Write(ref _terrainPreparing, 1);
-                    terrainDeferredFrames++;
-                    // Never record a partial main/light union. Keep the event owner
-                    // responsive and show a truthful preparation surface instead.
-                    graphics.RenderFrame(GraphicsColor.ForgeLineClear, context =>
-                    {
-                        context.BeginPass(GraphicsFramePass.Overlay);
-                        frontendRenderer.Render(context, current.Frontend ??
-                            FrontendSurfaceView.Loading("Preparing terrain", false, 0), current.UiScale);
-                    });
-                    presentedLastIteration = current.MetricsActive && graphics.PresentedFrameCount > presentedBefore;
-                    lock (_frameGate)
-                    {
-                        _latestActionRing = default;
-                        if (_latestQualification is { } pending)
-                            _latestQualification = pending with
-                            {
-                                RenderWork = new(terrainPrepareMs, 0, true, terrainDeferredFrames,
-                                    instanceRenderer.PreparationReuse),
-                                Publication = _publication.Metrics
-                            };
-                    }
-                    Interlocked.Increment(ref _completedFrames);
-                    Volatile.Write(ref _lastCompletedFrameAt, Stopwatch.GetTimestamp());
-                    slowFrames?.Add(new() { EndTick = Stopwatch.GetTimestamp(), State = "terrain-preparing", SimulationTick = snapshot.Tick.Value }, gameplay: false, submitted: graphics.PresentedFrameCount > presentedBefore);
-                    RejectFixtureEarlyExit("terrain-preparing");
-                    CompleteLiveTelemetry(liveTelemetry, liveStart, "terrain-preparing", terrainStarted, terrainEndedAt);
-                    continue;
-                }
                 lastParticleFrame = now;
                 localLights.Steady = current.FeedbackSettings.ReducedMotion;
                 instanceRenderer.AnimateCollapses = current.FeedbackSettings.Animate(qualityProfile.Active);
@@ -968,7 +934,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                     {
                         var worldPasses = new ClientWorldPassRecorder(terrainRenderer, instanceRenderer, particleRenderer, localLights,
                             renderWorld, renderCamera, renderAlpha,
-                            _referenceFixture?.VisualSeconds ?? (double)(renderStartedAt - visualMotionStartedAt) / Stopwatch.Frequency, coverRenderer, waterRenderer, keptShadows);
+                            _referenceFixture?.VisualSeconds ?? (double)(renderStartedAt - visualMotionStartedAt) / Stopwatch.Frequency, coverRenderer, waterRenderer, keptShadows, airLight);
                         ClientWorldPassSequence.Record(context,
                             atmosphere.Enabled ? SceneAtmosphereSettings.CreateView(renderCamera, context.Width, context.Height) : null,
                             preparedShadow, shadowSettings, ref worldPasses,
@@ -1079,7 +1045,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                     fixtureRecord = recordFrame;
                     fixturePrepareReadback = () =>
                     {
-                        terrainRenderer.Prepare(renderCamera, worldWidth, worldHeight, preparedShadow);
+                        terrainRenderer.Prepare(renderCamera, worldWidth, worldHeight);
                         if (!instanceRenderer.AssetsPrepared) instanceRenderer.Prepare(renderCamera, renderWorld,
                             new(worldWidth, worldHeight, 1, preparedShadow, shadowSettings.MaximumCasters, _referenceFixture.VisualSeconds, true), particleRenderer);
                     };
@@ -1089,7 +1055,6 @@ internal sealed partial class ClientRenderHost : IDisposable
                 if (graphics.PresentedFrameCount > presentedBefore)
                 {
                     if (hidden) { hiddenFrames--; Interlocked.Increment(ref _hiddenFramesDrawn); }
-                    Volatile.Write(ref _terrainPreparing, 0);
                     lock (_frameGate) _latestActionRing = inputRing;
                 }
 
@@ -1167,8 +1132,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                         {
                             AssetPreparation = instanceRenderer.AssetFrameMetrics,
                             AssetStreaming = instanceRenderer.StreamingDiagnostics,
-                            RenderWork = new(terrainPrepareMs, assetPrepareMs, false, terrainDeferredFrames,
-                                instanceRenderer.PreparationReuse),
+                            RenderWork = new(terrainPrepareMs, assetPrepareMs, instanceRenderer.PreparationReuse),
                             Publication = _publication.Metrics
                         };
 
@@ -1193,7 +1157,6 @@ internal sealed partial class ClientRenderHost : IDisposable
                         $"pendingRetirement={graphics.Diagnostics.Health.PendingRetirementCount} " +
                         $"terrainSubmitMs={terrainRenderer.LastDiagnostics.CpuSubmissionMilliseconds:F3} " +
                         $"terrainPrepareMs={terrainPrepareMs:F3} assetPrepareMs={assetPrepareMs:F3} " +
-                        $"terrainDeferredFrames={terrainDeferredFrames} " +
                         $"skinDeforms={instanceRenderer.PreparationReuse.DeformedPoses} skinReuse={instanceRenderer.PreparationReuse.ReusedPoses} " +
                         $"terrainTextures={terrainRenderer.LastDiagnostics.TextureBindingsPerDraw} " +
                         $"light={_sceneLighting.DirectionalIntensity:F2}/{_sceneLighting.AmbientIntensity:F2} " +
@@ -1622,5 +1585,4 @@ internal readonly record struct ClientRenderHealth(
     bool Faulted);
 
 internal readonly record struct ClientRenderWorkMetrics(double TerrainPrepareMilliseconds,
-    double InstancePrepareMilliseconds, bool TerrainPending, long TerrainDeferredFrames,
-    RenderPreparationReuseMetrics Reuse);
+    double InstancePrepareMilliseconds, RenderPreparationReuseMetrics Reuse);
