@@ -95,7 +95,8 @@ internal static class HoverTooltipResolver
         string role = world.Category switch
         {
             PlayerHoverCategory.Building when building == BuildingIds.Trench || building == BuildingIds.BarrierWall ||
-                building == BuildingIds.WeaponPosition => "FIELD DEFENCE",
+                building == BuildingIds.WeaponPosition || building == BuildingIds.BarbedWire || building == BuildingIds.TankTraps ||
+                building == BuildingIds.Minefield => "FIELD DEFENCE",
             PlayerHoverCategory.Building when building == BuildingIds.AidStation => "FIELD MEDICINE",
             PlayerHoverCategory.Conveyor => "CONVEYOR INFRASTRUCTURE",
             PlayerHoverCategory.Deposit => "RESOURCE DEPOSIT",
@@ -115,6 +116,8 @@ internal static class HoverTooltipResolver
         }
         foreach (CarrierView carrier in snapshot.Transports.Carriers)
             if (carrier.Vehicle == world.Entity) explanation = TransportText.Places(carrier.Inside, carrier.Expected, carrier.Capacity) + (explanation.Length > 0 ? ". " + explanation : "");
+        foreach (ObstacleView obstacle in snapshot.Obstacles.Obstacles)
+            if (obstacle.Entity == world.Entity) explanation = ObstacleText.Remaining(obstacle);
         if(world.Category==PlayerHoverCategory.Conveyor) explanation=world.Requirement;
         return new(world.DisplayName, role, world.ExtractionState, hint, world, Explanation: explanation,
             FireStatus: snapshot.FireStatus is { } status && status.Tick == snapshot.Tick && status.HoverTarget == world.Entity ? status.Hover : "",

@@ -77,11 +77,15 @@ public sealed class RtsSelectionController
 
     /// <summary>The own vehicle that the selected infantry would board with a click.</summary>
     public CarrierView? HoveredCarrier { get; private set; }
+
+    /// <summary>The wire or mines that a click would let the selected engineers clear.</summary>
+    public ObstacleView? HoveredObstacle { get; private set; }
     private (StrongholdSnapshot? Snapshot, StrongholdView? View, ulong Selection) _expected;
 
     private const float WaitingMeters = 8;
     private StrongholdView? _moveInto;
     private CarrierView? _moveAboard;
+    private ObstacleView? _moveClear;
 
     /// <summary>The right button is held and has moved far enough to set a facing.</summary>
     public bool IsMoveDragging => _moveGestureActive && _moveDragged;
@@ -312,7 +316,8 @@ public sealed class RtsSelectionController
                 out Vector3 worldTarget);
         PointerMovementTarget = worldTarget;
         HoveredCarrier = PointerMovementTargetValid && HasInfantry(world) ? PickCarrier(world, PointerMovementTarget) : null;
-        HoveredStronghold = PointerMovementTargetValid && HoveredCarrier is null && HasInfantry(world)
+        HoveredObstacle = PointerMovementTargetValid && HoveredCarrier is null && HasEngineer(world) ? world.CurrentSnapshot?.Obstacles.Pick(PointerMovementTarget) : null;
+        HoveredStronghold = PointerMovementTargetValid && HoveredCarrier is null && HoveredObstacle is null && HasInfantry(world)
             ? world.CurrentSnapshot?.Strongholds.Pick(camera, pointer, viewportWidth, viewportHeight, PointerMovementTarget) : null;
         (StrongholdSnapshot? Snapshot, StrongholdView? View, ulong Selection) asked = HoveredStronghold is null ? default : (world.CurrentSnapshot?.Strongholds, HoveredStronghold, Selection.Revision);
         if (asked != _expected)
@@ -336,10 +341,11 @@ public sealed class RtsSelectionController
             _lastClickEntity = EntityId.Invalid;
             _moveStart = pressed ? press : pointer;
             _moveDragged = false;
-            (_moveInto, _moveAboard) = (null, null);
+            (_moveInto, _moveAboard, _moveClear) = (null, null, null);
             _moveGestureActive = TryResolveMovementTarget(camera, terrain, _moveStart, viewportWidth, viewportHeight, out _moveStartWorld);
             _moveCurrentWorld = _moveStartWorld;
-            if (_moveGestureActive && HasInfantry(world) && (_moveAboard = PickCarrier(world, _moveStartWorld)) is null)
+            if (_moveGestureActive && HasInfantry(world) && (_moveAboard = PickCarrier(world, _moveStartWorld)) is null &&
+                (_moveClear = HasEngineer(world) ? world.CurrentSnapshot?.Obstacles.Pick(_moveStartWorld) : null) is null)
                 _moveInto = world.CurrentSnapshot?.Strongholds.Pick(camera, _moveStart, viewportWidth, viewportHeight, _moveStartWorld);
             if (!_moveGestureActive && camera.TryScreenPointToWorldOnHorizontalPlane(_moveStart, camera.GroundHeight,
                     viewportWidth, viewportHeight, out Vector3 fallbackTarget))
@@ -362,6 +368,7 @@ public sealed class RtsSelectionController
             target = vehicle.Position;
             shape = shape with { Transport = TransportOrder.Board, Vehicle = vehicle.Vehicle };
         }
+        if (_moveClear is { } obstacle && !_moveDragged && !patrols) shape = shape with { Clear = obstacle.Entity };
         if (_moveInto is { } house && !_moveDragged && !patrols)
         {
             // Infantry goes inside. Vehicles that come along wait in front of the door.
@@ -378,6 +385,14 @@ public sealed class RtsSelectionController
 
     private static CarrierView? PickCarrier(RenderWorld world, Vector3 ground) =>
         world.CurrentSnapshot?.Transports.Pick(ground) is { Free: > 0 } vehicle ? vehicle : null;
+
+    private bool HasEngineer(RenderWorld world)
+    {
+        foreach (EntityId entity in Selection.Entities)
+            if (world.TryGetInterpolatedInstance(entity, 1, out RenderInstance instance) && MoveOrderPreview.IsMovable(instance) &&
+                instance.UnitFeature.Unit == UnitIds.CombatEngineer) return true;
+        return false;
+    }
 
     private bool HasInfantry(RenderWorld world)
     {

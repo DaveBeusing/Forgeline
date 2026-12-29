@@ -391,6 +391,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             FireStatus = frame.FireStatus,
             Transports = frame.Transports,
             Care = frame.Care,
+            Obstacles = _extraction is null ? ObstacleSnapshot.Empty
+                : ObstacleSnapshot.Capture(context.Entities, _extraction.Player, context.Tick.Value, entity => IsVisibleToViewer(context.Entities, entity)),
             MapObstacles = frame.MapObstacles,
             Strongholds = _extraction is null ? StrongholdSnapshot.Empty : _strongholds.Capture(context.Entities, _extraction.Scenario.Services.Garrisons,
                 _extraction.Player, frame.CollapsedHouses, entity => IsVisibleToViewer(context.Entities, entity)),
@@ -2585,6 +2587,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         EntityRegistry entities,
         EntityId entity, PresentationSight? sight = null)
     {
+        // Mines that nobody has found look like open ground, even while they are laid.
+        if (_viewingFaction.IsSpecified && Minefield.IsHiddenFrom(entities, entity, new PlayerId(_viewingFaction.Value))) return false;
         // Whoever rides in a vehicle is not on the battlefield.
         if (entities.HasComponent<Passenger>(entity)) return false;
 

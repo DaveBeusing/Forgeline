@@ -232,7 +232,8 @@ public static class RtsMinimapModelBuilder
                         instance.Entity,
                         true,
                         isSelected)
-                    { IsFieldWork = building == BuildingIds.Trench || building == BuildingIds.BarrierWall });
+                    { IsFieldWork = building == BuildingIds.Trench || building == BuildingIds.BarrierWall ||
+                        building == BuildingIds.BarbedWire || building == BuildingIds.TankTraps || building == BuildingIds.Minefield });
 
                 if (building == BuildingIds.CommandCore)
                 {

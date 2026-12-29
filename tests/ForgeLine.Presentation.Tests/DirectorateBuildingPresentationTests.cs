@@ -92,7 +92,10 @@ public sealed class DirectorateBuildingPresentationTests
             BuildingIds.Trench,
             BuildingIds.BarrierWall,
             BuildingIds.WeaponPosition,
-            BuildingIds.AidStation
+            BuildingIds.AidStation,
+            BuildingIds.BarbedWire,
+            BuildingIds.TankTraps,
+            BuildingIds.Minefield
         ];
 
         foreach (BuildingId building in
