@@ -341,7 +341,7 @@ In this test scene the selected squad gets a move order into the open (left). It
 | `ADVANCE CAREFUL` | Like balanced, but runs up to 15 m for cover and lays smoke towards the fire when it is hit in the open and nobody in the group sees an enemy. Each squad does this at most every 45 seconds. |
 
 - The formation stays together. Squads with a target fire, the others come up with the group.
-- Cover must stand towards the enemy, reach him with the squad's weapon, be free, and lie at most 30 m from the shared route. The way must be straight and passable, so no stage starts a long search for a route.
+- Cover must stand towards the enemy, reach him with the squad's weapon, be free, and lie at most 30 m from the shared route. A squad on its own gets such a route when it meets an enemy. The way must be straight and passable, so no stage starts a long search for a route.
 - A squad that is nearly pinned on its way runs back to its last cover if that is closer than the next one. In cover it waits until it is calmer.
 - After 60 seconds without getting on or having a target a squad goes straight on until its next order.
 - At most 32 squads look for cover in one tick.
