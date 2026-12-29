@@ -6,13 +6,14 @@ using ForgeLine.Game;
 using ForgeLine.Graphics;
 using ForgeLine.Simulation;
 using ForgeLine.World;
+using ForgeLine.Intelligence;
 using Xunit;
 
 namespace ForgeLine.Presentation.Tests.WorldSelection;
 
 /// <summary>The graphics card has to place the same plants as the processor and to thin them out evenly.</summary>
 [Collection("Native scene output")]
-public sealed class SceneryOnCardTests
+public sealed partial class SceneryOnCardTests
 {
     private const int MaterialWord = 20;
     private static RuntimeAssetCatalog Assets => CardSelectionTests.Assets.Value;
@@ -34,29 +35,86 @@ public sealed class SceneryOnCardTests
         card.AnimateCollapses = reference.AnimateCollapses = false;
         var camera = ChunkDecorationFixture.Camera(new(122, 0, 122), 420);
         var world = new RenderWorld();
-        world.Replace(new(new(1), TimeSpan.FromMilliseconds(50), 0, []) { ChunkDecorations = scenery,
+        world.Replace(new(new(1), TimeSpan.FromMilliseconds(50), 0, [], sessionId: new(1)) { ChunkDecorations = scenery,
             SettlementDamage = new(new(1), Array.AsReadOnly(known), Array.AsReadOnly(chunks), 1) });
-        CompareCurrent();
+        CompareCurrent(0);
+        world.Replace(new(new(2), TimeSpan.FromMilliseconds(50), 0, [], sessionId: new(1)) { ChunkDecorations = scenery,
+            SettlementDamage = new(new(1), Array.AsReadOnly(known), Array.AsReadOnly(chunks), 1) });
+        CompareCurrent(.1);
         // A replay rewind keeps the same scene/session/faction, but its earlier history must clear old stage bits.
-        world.Replace(new(new(0), TimeSpan.FromMilliseconds(50), 0, []) { ChunkDecorations = scenery,
+        world.Replace(new(new(0), TimeSpan.FromMilliseconds(50), 0, [], sessionId: new(1)) { ChunkDecorations = scenery,
             SettlementDamage = new(new(1), [], [], 0) });
-        CompareCurrent();
+        CompareCurrent(.2);
         // Same immutable item field, another faction with no observations: all stage bits must clear.
-        world.Replace(new(new(2), TimeSpan.FromMilliseconds(50), 0, []) { ChunkDecorations = scenery,
+        world.Replace(new(new(2), TimeSpan.FromMilliseconds(50), 0, [], sessionId: new(1)) { ChunkDecorations = scenery,
             SettlementDamage = new(new(2), [], [], 1) });
-        CompareCurrent();
+        CompareCurrent(.3);
+        world.Replace(new(new(3), TimeSpan.FromMilliseconds(50), 0, [], sessionId: new(1)) { ChunkDecorations = scenery,
+            SettlementDamage = new(new(1), Array.AsReadOnly(known), Array.AsReadOnly(chunks), 1) });
+        CompareCurrent(.4);
+        world.Replace(new(new(1), TimeSpan.FromMilliseconds(50), 0, [], sessionId: new(2)) { ChunkDecorations = scenery,
+            SettlementDamage = new(new(1), [], [], 0) });
+        CompareCurrent(.5);
+        world.Replace(new(new(3), TimeSpan.FromMilliseconds(50), 0, [], sessionId: new(1)) { ChunkDecorations = scenery,
+            SettlementDamage = new(new(1), Array.AsReadOnly(known), Array.AsReadOnly(chunks), 1) });
+        CompareCurrent(.6);
 
-        void CompareCurrent()
+        void CompareCurrent(double seconds)
         {
-            var request = new ViewRequest(camera, world, 1, 0);
-            List<DrawnRow> expected = stage.DrawReference(reference, request)[^2], actual = stage.Draw(card, request)[^2];
+            var request = new ViewRequest(camera, world, 1, seconds);
+            List<DrawnRow>[] expected = stage.DrawReference(reference, request), actual = stage.Draw(card, request);
             Assert.True(card.Decorations!.OnCard);
             Assert.False(reference.Decorations!.OnCard);
-            Assert.Equal(16, expected.Count);
-            (List<DrawnRow> missing, List<DrawnRow> extra) = Compare(expected, actual);
-            Assert.Empty(missing); Assert.Empty(extra);
+            Assert.Equal(16, expected[^2].Count);
+            AssertSettlementViews(expected, actual, expectMotion: false);
             Assert.Equal(0, card.DecorationDiagnostics.Render.FallbackMeshInstances);
         }
+    }
+
+    [Fact]
+    public void WitnessedCollapseSectionsKeepMainShadowAndMovingRowsOnCpuAndCardPaths()
+    {
+        var plan = new SettlementPlan([new(SettlementCatalog.IndexOf("office"), 128000, 0, 128000, 0, 1000, 255),
+            new(SettlementCatalog.IndexOf("house_cottage"), 176000, 0, 128000, 0, 1000, 255)], [], [], [], [], null);
+        var scenery = ChunkDecorationFixture.Settlement(plan);
+        using var stage = new SelectionStage();
+        using SimpleInstanceRenderer card = Card(stage), reference = stage.CreateReference(Assets);
+        var world = new RenderWorld();
+        var camera = ChunkDecorationFixture.Camera(new(152, 0, 128), 180);
+        var known = new[] { new KnownSettlementBuilding(0, SettlementBuildingStage.Rubble, 2, 2), new KnownSettlementBuilding(1, SettlementBuildingStage.Rubble, 2, 2) };
+        Draw(1, [], false);
+        Draw(2, known, false);
+        Draw(26, known, true);
+
+        void Draw(ulong tick, KnownSettlementBuilding[] buildings, bool moving)
+        {
+            var sight = new FactionIntelligenceStore(); sight.BeginTick(new(tick)); sight.MarkVisibleCircle(new(1), new(152, 0, 128), 300);
+            world.Replace(new(new(tick), TimeSpan.FromMilliseconds(50), 0, [], sight.Capture(new(1)), sessionId: new(1))
+                { ChunkDecorations = scenery, SettlementDamage = new(new(1), Array.AsReadOnly(buildings), [], tick == 1 ? 0UL : 1UL) });
+            var request = new ViewRequest(camera, world, 1, tick * .05);
+            List<DrawnRow>[] expected = stage.DrawReference(reference, request), actual = stage.Draw(card, request);
+            AssertSettlementViews(expected, actual, moving);
+            if (tick >= 2)
+            {
+                Assert.Equal(7, card.DecorationDiagnostics.SettlementInstances);
+                Assert.True(card.DecorationDiagnostics.SettlementRender.RuntimeMeshInstances > 0);
+                Assert.Equal(0, card.DecorationDiagnostics.SettlementRender.FallbackMeshInstances);
+            }
+        }
+    }
+
+    private static void AssertSettlementViews(List<DrawnRow>[] expected, List<DrawnRow>[] actual, bool expectMotion)
+    {
+        Assert.Equal(expected.Length, actual.Length);
+        var main = Compare(expected[^2], actual[^2]); Assert.Empty(main.Missing); Assert.Empty(main.Extra);
+        for (int view = 0; view < expected.Length - 2; view++) Assert.Empty(Compare(expected[view], actual[view]).Extra);
+        var shadows = Compare(ShadowUnion(expected), ShadowUnion(actual));
+        Assert.Empty(shadows.Missing); Assert.Empty(shadows.Extra);
+        var motion = Compare(expected[^1], actual[^1]); Assert.Empty(motion.Missing); Assert.Empty(motion.Extra);
+        if (expectMotion) { Assert.NotEmpty(expected[^1]); Assert.NotEmpty(actual[^1]); }
+
+        static List<DrawnRow> ShadowUnion(List<DrawnRow>[] views) => views[..^2].SelectMany(view => view)
+            .DistinctBy(row => (row.IndexCount, MathF.Round(row.Words[12], 2), MathF.Round(row.Words[13], 2), MathF.Round(row.Words[14], 2))).ToList();
     }
 
     [Theory]
