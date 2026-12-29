@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools/blender'))
 from asset_contract import Catalog, compare_geometry, fixture_selection, read_geometry, require, sha, write_json
+from retained_candidate import preserve
 
 FIXTURE = Path(__file__).with_name('fixture.json')
 TARGET = ROOT / 'assets/staged/scout'
@@ -40,13 +41,7 @@ def retain(root, refresh=False):
     report = json.loads((first / 'roundtrip-report.json').read_text(encoding='utf-8'))
     require(report['success'] and report['sourceSignature'] == catalog.signature(ids)[0], 'Source changed')
     require(report.get('canonicalSourceFloats') is True, 'Requalify through the exact Scout exporter first')
-    if TARGET.exists() and {p.name for p in TARGET.iterdir()} - {'.gitattributes'}:
-        require(refresh, 'Existing candidate requires explicit --refresh after native qualification')
-        validate(require_exact=False)
-        previous = json.loads((TARGET / 'lineage.json').read_text(encoding='utf-8'))
-        owned = {'.gitattributes', 'lineage.json'} | {x['path'] for x in previous['masters']} | {x['source'] for x in previous['exports']}
-        require({p.name for p in TARGET.iterdir()} == owned, 'Unknown candidate files; preserve them explicitly first')
-        shutil.copytree(TARGET, root / 'previous-retained-candidate')
+    preserve(TARGET, root, refresh)
     TARGET.mkdir(parents=True, exist_ok=True)
     files = []
     for source, target in [('authoring.blend', 'scout.blend'), ('inspection.blend', 'scout_inspection.blend')]:
@@ -69,7 +64,7 @@ def retain(root, refresh=False):
                'editorStorageNoiseLimit': 5e-8, 'humanArtApproval': 'pending'})
 
 
-def validate(require_exact=True):
+def validate():
     catalog = Catalog(ROOT / 'assets/source')
     ids, families = fixture_selection(catalog, FIXTURE, [])
     lineage = json.loads((TARGET / 'lineage.json').read_text(encoding='utf-8'))
@@ -93,9 +88,8 @@ def validate(require_exact=True):
         require(entry['sha256'] == sha(exported), 'Export hash changed')
         deviations = compare_geometry(read_geometry(catalog.source(entry['id']), catalog.root, definition),
                                       read_geometry(exported, TARGET, definition))
-        if require_exact:
-            require(lineage.get('sourceAttributesExact') is True and max(deviations.values()) == 0,
-                    'Retained Scout vertex channels must be exact canonical values')
+        require(lineage.get('sourceAttributesExact') is True and max(deviations.values()) == 0,
+                'Retained Scout vertex channels must be exact canonical values')
     print('Scout: two native projects and eight geometry exports match current sources')
 
 
