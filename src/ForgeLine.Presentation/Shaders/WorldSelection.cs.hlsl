@@ -544,7 +544,7 @@ void CSMain(uint3 id : SV_DispatchThreadID)
         if (fades) blended.w = asuint(goes ? -share : 2 + share);
         if (goes)
         {
-            WriteRow(choice & 1 ? 0 : LateView, rest.z, placement, blended, uint4(rest.x, 0, 0, 0), uint4(0, 0, 0, rest.y));
+            WriteRow(choice & 1 ? 0 : LateView, rest.z, placement, blended, uint4(rest.x, 0, 0, 0), uint4(team, 0, 0, rest.y));
             continue;
         }
         for (uint view = 0; view < RealViews; view++)

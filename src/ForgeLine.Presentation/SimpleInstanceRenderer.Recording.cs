@@ -37,7 +37,7 @@ public sealed partial class SimpleInstanceRenderer
         if (_cardSelects && !CardUsable(context) || _fadeClock != 0 && BlendsLevels != true && !context.MayUseEarlierFrames)
         {
             // A capture has begun after the preparation. It needs everything from the processor, without the past.
-            _cardRefused |= _cardSelects;
+            _cardRefused |= _cardSelects && !CardUsable(context);
             _fadeClock = 0;
             try { SelectAgain(); }
             finally { _cardRefused = false; }
