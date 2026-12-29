@@ -1,0 +1,155 @@
+using ForgeLine.Core;
+using ForgeLine.Game;
+using ForgeLine.World;
+using System.Security.Cryptography;
+using System.Text.Json;
+using Xunit;
+using LocalLightBlockers = ForgeLine.Presentation.EffectSubmission.LocalLightBlockers;
+
+namespace ForgeLine.Presentation.Tests;
+
+public sealed class SettlementBuildingDamageRenderingTests
+{
+    private static readonly string[] StateSuffixes = [".damaged", ".ruined", ".rubble"];
+    [Fact]
+    public void AuthoredDamageCoversEveryFamilyAndLodAndLeavesIntactExportsUnchanged()
+    {
+        string root = FindRoot(), folder = Path.Combine(root, "assets/source/world/meshes/settlement");
+        using var originals = JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, "exports.json")));
+        using var derived = JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, "damage/damage-exports.json")));
+        JsonElement models = derived.RootElement.GetProperty("models");
+        int meshes = 0;
+        Assert.Equal(58, models.EnumerateObject().Count());
+        foreach (SettlementModel model in SettlementCatalog.Models.Where(model => model.Role == SettlementRole.Building))
+        {
+            string originalHash = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Path.Combine(folder, model.Name + ".glb")))).ToLowerInvariant();
+            Assert.Equal(originals.RootElement.GetProperty(model.Name).GetProperty("sha256").GetString(), originalHash);
+            JsonElement report = models.GetProperty(model.Name);
+            foreach (SettlementBuildingStage stage in new[] { SettlementBuildingStage.Damaged, SettlementBuildingStage.Ruined, SettlementBuildingStage.Rubble })
+            {
+                string suffix = stage.ToString().ToLowerInvariant();
+                JsonElement state = report.GetProperty(suffix);
+                Assert.Equal(3, state.GetProperty("triangles").GetArrayLength());
+                Assert.All(state.GetProperty("triangles").EnumerateArray(), count => Assert.True(count.GetInt32() > 0));
+                for (int lod = 0; lod < 3; lod++)
+                {
+                    string stem = model.Name + "." + suffix + (lod == 0 ? "" : "_lod" + lod);
+                    string path = Path.Combine(folder, "damage", stem + ".glb");
+                    Assert.Equal(state.GetProperty("sha256")[lod].GetString(), Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path))).ToLowerInvariant());
+                    using var manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, "damage", stem + ".asset.json")));
+                    Assert.Equal(SettlementBuildingDamageCatalog.AssetFor(model.AssetId, stage) + (lod == 0 ? "" : "_lod" + lod), manifest.RootElement.GetProperty("id").GetString());
+                    Assert.Equal("material.world.settlement", Assert.Single(manifest.RootElement.GetProperty("materialReferences").EnumerateArray()).GetString());
+                    if (lod == 0) Assert.Equal(2, manifest.RootElement.GetProperty("lods").GetArrayLength());
+                    meshes++;
+                }
+            }
+            int sections = SettlementBuildingDamageCatalog.CollapseSections(model.AssetId);
+            Assert.Equal(sections == 4 ? 4 : 0, report.GetProperty("collapseSections").GetArrayLength());
+            meshes += report.GetProperty("collapseSections").GetArrayLength() * 3;
+        }
+        Assert.Equal(798, meshes);
+    }
+
+    [Fact]
+    public void EveryBuildingAppearanceHasDistinctDamageAssetsOutsideTheProceduralPalette()
+    {
+        string[] original = SettlementCatalog.Models.Select(model => model.AssetId).ToArray();
+        var assets = new HashSet<string>(StringComparer.Ordinal);
+        foreach (SettlementModel model in SettlementCatalog.Models.Where(model => model.Role == SettlementRole.Building))
+        {
+            Assert.Equal(model.AssetId, SettlementBuildingDamageCatalog.AssetFor(model.AssetId, SettlementBuildingStage.Intact));
+            foreach (SettlementBuildingStage stage in new[] { SettlementBuildingStage.Damaged, SettlementBuildingStage.Ruined, SettlementBuildingStage.Rubble })
+            {
+                string derived = SettlementBuildingDamageCatalog.AssetFor(model.AssetId, stage);
+                Assert.StartsWith(SettlementCatalog.AssetPrefix + "damage.", derived, StringComparison.Ordinal);
+                Assert.DoesNotContain(derived, original);
+                Assert.True(assets.Add(derived));
+            }
+        }
+        Assert.Equal(58 * 3, assets.Count);
+        Assert.Equal(original, SettlementCatalog.Models.Select(model => model.AssetId));
+    }
+
+    [Fact]
+    public void ProjectionUsesTheOriginalPlanIdentityAndPreservesPoseAndPicking()
+    {
+        SettlementPlan plan = Plan();
+        var source = ChunkDecorationFixture.Settlement(plan);
+        var chunk = Assert.Single(source.Chunks);
+        int index = Array.FindIndex(chunk.Instances, item => item.StableId == SettlementDecoration.BuildingIdentity(0));
+        var original = ChunkDecorationResidency.Describe(chunk, chunk.Instances[index], (uint)index, false);
+        var projected = SettlementBuildingDamageRendering.Project(original, plan, Knowledge(1, SettlementBuildingStage.Rubble));
+        Assert.Equal(original.Transform, projected.Transform);
+        Assert.Equal(original.Decoration.StableId, projected.Decoration.StableId);
+        Assert.Equal(original.Entity, projected.Entity);
+        Assert.Equal(original.Selectable, projected.Selectable);
+        Assert.Equal(original.WorldFeature, projected.WorldFeature);
+        Assert.EndsWith(".rubble", projected.Decoration.MeshAssetId, StringComparison.Ordinal);
+        Assert.Equal(original, SettlementBuildingDamageRendering.Project(original, plan, null));
+        Assert.False(SettlementDecoration.TryBuildingObjectIndex(plan, SettlementDecoration.BuildingIdentity(1), out _));
+        Assert.False(SettlementDecoration.TryBuildingObjectIndex(plan, 1, out _));
+    }
+
+    [Fact]
+    public void CpuResidencyRetainsUnchangedGenerationButSeparatesFactionsWithEqualRevisions()
+    {
+        var source = ChunkDecorationFixture.Settlement(Plan());
+        var cache = new ChunkDecorationResidency();
+        var camera = ChunkDecorationFixture.Camera(new(128, 0, 128), 180);
+        cache.Prepare(source, default, camera, new(1600, 900, 1), new(), buildings: Knowledge(1, SettlementBuildingStage.Damaged));
+        var damaged = cache.World.CurrentSnapshot!;
+        Assert.EndsWith(".damaged", Assert.Single(damaged.Instances.ToArray()).Decoration.MeshAssetId, StringComparison.Ordinal);
+        cache.Prepare(source, default, camera, new(1600, 900, 1), new(), buildings: Knowledge(1, SettlementBuildingStage.Damaged));
+        Assert.Same(damaged, cache.World.CurrentSnapshot);
+        cache.Prepare(source, default, camera, new(1600, 900, 1), new(), buildings: Knowledge(2, SettlementBuildingStage.Rubble));
+        Assert.EndsWith(".rubble", Assert.Single(cache.World.CurrentSnapshot!.Instances.ToArray()).Decoration.MeshAssetId, StringComparison.Ordinal);
+        cache.Prepare(source, default, camera, new(1600, 900, 1), new());
+        Assert.DoesNotContain(".damage.", Assert.Single(cache.World.CurrentSnapshot!.Instances.ToArray()).Decoration.MeshAssetId!, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void KnownRubbleChangesTheCopiedLocalShadowBoxAndGroundsTallCores()
+    {
+        var house = new SettlementObject(SettlementCatalog.IndexOf("house_cottage"), 128000, 7000, 128000, 0, 1000, 255);
+        var low = LocalLightBlockers.House(house, SettlementBuildingStage.Rubble);
+        Assert.Equal(0, low.HalfHeight);
+        house = house with { Model = SettlementCatalog.IndexOf("office") };
+        var intact = LocalLightBlockers.House(house, SettlementBuildingStage.Intact);
+        var core = LocalLightBlockers.House(house, SettlementBuildingStage.Rubble);
+        Assert.Equal(intact.HalfHeight * .4f, core.HalfHeight);
+        Assert.Equal(intact.HalfSides * .4f, core.HalfSides);
+        Assert.Equal(intact.Center.Y - intact.HalfHeight, core.Center.Y - core.HalfHeight, 4);
+        Assert.Equal(intact, LocalLightBlockers.House(house, SettlementBuildingStage.Damaged));
+        Assert.Equal(intact, LocalLightBlockers.House(house, SettlementBuildingStage.Ruined));
+    }
+
+    [Fact]
+    public void CardFieldKeepsOriginalItemPlacesAndAppendsAllThreeBuildingLooks()
+    {
+        var source = ChunkDecorationFixture.Settlement(Plan());
+        var field = new SceneryField(source, new());
+        int place = Assert.Single(field.BuildingPlaces).Value;
+        int originalLook = (int)(field.Items[place].SizeAndLook >> 16) - 1;
+        int first = field.BuildingDamageLooks[originalLook];
+        Assert.True(first > originalLook);
+        Assert.True(SettlementBuildingDamageCatalog.Contains(field.Looks[originalLook].Decoration.MeshAssetId));
+        Assert.Equal(StateSuffixes, field.Looks.Skip(first).Take(3)
+            .Select(item => item.Decoration.MeshAssetId![item.Decoration.MeshAssetId!.LastIndexOf('.')..]));
+        Assert.Equal(4, field.ChunkLooks.Length);
+        Assert.Equal(1, field.Count);
+        Assert.Equal(24, System.Runtime.InteropServices.Marshal.SizeOf<SceneryItem>());
+    }
+
+    private static SettlementPlan Plan() => new([new(SettlementCatalog.IndexOf("house_cottage"), 128000, 0, 128000, 0, 1000, 255)],
+        [], [], [], [], null);
+    private static SettlementBuildingKnowledgeSnapshot Knowledge(int faction, SettlementBuildingStage stage) =>
+        new(new FactionId((uint)faction), Array.AsReadOnly(new[] { new KnownSettlementBuilding(0, stage, 3, 3) }),
+            Array.AsReadOnly(new[] { new SettlementBuildingChunkRevision(new ChunkCoordinate(0, 0), 1) }), 1);
+
+    private static string FindRoot()
+    {
+        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
+            if (File.Exists(Path.Combine(directory.FullName, "ForgeLine.sln"))) return directory.FullName;
+        throw new DirectoryNotFoundException("Repository root is missing.");
+    }
+}

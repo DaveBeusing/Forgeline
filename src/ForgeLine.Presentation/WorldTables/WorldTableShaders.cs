@@ -31,7 +31,7 @@ internal static class WorldTableShaders
     /// <summary>The steps are described at the start of the shader.</summary>
     internal static IGraphicsComputePipeline CreateScenery(IGraphicsPipelineFactory graphics, int step)
     {
-        (int buffers, int writable) = step switch { 0 => (5, 2), 1 => (1, 1), 2 => (4, 2), 3 => (2, 3), _ => (4, 3) };
+        (int buffers, int writable) = step switch { 0 => (6, 2), 1 => (1, 1), 2 => (5, 2), 3 => (2, 3), _ => (5, 3) };
         return graphics.CreateComputePipeline(new(Compile("ScenerySelection.cs.hlsl", $"#define STEP {step}\n")) { BufferCount = buffers, WritableBufferCount = writable });
     }
 

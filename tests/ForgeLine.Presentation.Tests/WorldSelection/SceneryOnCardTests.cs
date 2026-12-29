@@ -17,6 +17,44 @@ public sealed class SceneryOnCardTests
     private const int MaterialWord = 20;
     private static RuntimeAssetCatalog Assets => CardSelectionTests.Assets.Value;
 
+    [Fact]
+    public void CopiedSettlementStagesAndFactionSwitchUseTheSameCpuAndCardMeshes()
+    {
+        string[] names = ["house_cottage", "apartment_hit", "office", "water_tower"];
+        var objects = names.SelectMany((name, family) => Enumerable.Range(0, 4).Select(stageIndex =>
+            new SettlementObject(SettlementCatalog.IndexOf(name), 32000 + stageIndex * 60000, 0, 32000 + family * 60000,
+                0, 1000, 255))).ToArray();
+        var plan = new SettlementPlan(objects, [], [], [], [], null);
+        var scenery = ChunkDecorationFixture.Settlement(plan);
+        var known = objects.Select((_, index) => new KnownSettlementBuilding(index, (SettlementBuildingStage)(index % 4), 1, null))
+            .Where(item => item.Stage != SettlementBuildingStage.Intact).ToArray();
+        var chunks = scenery.Chunks.Select(chunk => new SettlementBuildingChunkRevision(chunk.Coordinate, 1)).ToArray();
+        using var stage = new SelectionStage();
+        using SimpleInstanceRenderer card = Card(stage), reference = stage.CreateReference(Assets);
+        card.AnimateCollapses = reference.AnimateCollapses = false;
+        var camera = ChunkDecorationFixture.Camera(new(122, 0, 122), 420);
+        var world = new RenderWorld();
+        world.Replace(new(new(1), TimeSpan.FromMilliseconds(50), 0, []) { ChunkDecorations = scenery,
+            SettlementDamage = new(new(1), Array.AsReadOnly(known), Array.AsReadOnly(chunks), 1) });
+        CompareCurrent();
+        // Same immutable item field, another faction with no observations: all stage bits must clear.
+        world.Replace(new(new(2), TimeSpan.FromMilliseconds(50), 0, []) { ChunkDecorations = scenery,
+            SettlementDamage = new(new(2), [], [], 1) });
+        CompareCurrent();
+
+        void CompareCurrent()
+        {
+            var request = new ViewRequest(camera, world, 1, 0);
+            List<DrawnRow> expected = stage.DrawReference(reference, request)[^2], actual = stage.Draw(card, request)[^2];
+            Assert.True(card.Decorations!.OnCard);
+            Assert.False(reference.Decorations!.OnCard);
+            Assert.Equal(16, expected.Count);
+            (List<DrawnRow> missing, List<DrawnRow> extra) = Compare(expected, actual);
+            Assert.Empty(missing); Assert.Empty(extra);
+            Assert.Equal(0, card.DecorationDiagnostics.Render.FallbackMeshInstances);
+        }
+    }
+
     [Theory]
     [InlineData(150, 0)]
     [InlineData(420, 3.2)]

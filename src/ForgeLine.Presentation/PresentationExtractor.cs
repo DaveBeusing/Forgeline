@@ -209,6 +209,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         ref readonly PresentationInteractionRequestSnapshot interaction = ref frame.Interaction;
         MatchRuntime scenario = extraction.Scenario;
         frame.Cover = scenario.Services.Cover.Freeze();
+        frame.SettlementDamage = scenario.Services.SettlementKnowledge.Capture(_viewingFaction);
         _cargoReader!.Read(context.Entities, scenario.Inventories, frame.Cargo);
 
         PlayerExperienceSnapshot experience = CapturePlayerExperience(context, interaction);
@@ -345,6 +346,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         {
             Changes = changes,
             ChunkDecorations = _decorations?.Capture(),
+            SettlementDamage = frame.SettlementDamage,
             Diagnosis = frame.Diagnosis,
             OperationsCauses = frame.Causes,
             MatchDebrief = frame.Debrief,
