@@ -695,13 +695,13 @@ Production-client windowed/borderless qualification passed with Height fog, Medi
 
 ## Depth-aware GPU particles
 
-Graphics exposes an explicit bounded particle submission within World, after opaque terrain/instances and before scene composition/Overlay. `GpuParticleRenderer` owns fixed frame-indexed upload streams and an indexed quad. Its vertex shader evaluates seeded analytic motion and lifetime; no compute/UAV or indirect API is introduced. `ConfigureParticleDepth` recreates the existing depth surface as typeless at an idle boundary and adds/shares its SRV. No extra render target is allocated.
+Graphics exposes an explicit bounded particle submission within World, after opaque terrain/instances and before scene composition/Overlay. `GpuParticleRenderer` owns an indexed quad and upload streams for ground marks, and it draws particles that are already in a buffer. [A compute step creates them](adr/ParticlesOnTheGraphicsCard.md) right before. `ConfigureParticleDepth` recreates the existing depth surface as typeless at an idle boundary and adds/shares its SRV. No extra render target is allocated.
 
 The renderer can take a sheet of 256 pictures in three textures. A particle whose kind is a `ParticlePicture` plays a range of its frames; without a sheet, such particles stay invisible. The textures and the shading are described in [Layered explosions](BattlefieldEffectCatalog.md#the-picture-sheet).
 
 Particle pipelines require alpha blending, reserve t15 for scene depth and forbid depth writes. The procedural baseline needs 33 root DWORDs (32 vertex constants plus one depth table); the current three-texture sheet pipeline needs 36, including its three texture tables. Their submission unbinds the DSV, transitions DepthWrite→PixelShaderResource and restores the world depth state before output/overlay. Linear blending is supported only by this explicit depth-aware contract; unrelated opaque pipeline rules remain. FP16 blend alpha does not preserve the negative clear/debug sentinel.
 
-Two particle timestamps per synchronized frame measure the combined analytic update/render workload and publish only after the associated fence completes. Resize resets samples, and disposal/device-removal follows existing native lifetime rules. Presentation owns admission, visual policy and copied event identity; Graphics owns resources, barriers, recording order and retirement. See [Bounded analytic GPU particles](adr/BoundedAnalyticGpuParticles.md), [Combat and logistics VFX](CombatAndLogisticsVfx.md) and [qualification](GpuParticleQualification.md).
+Two particle timestamps per synchronized frame measure creating and drawing the particles together and publish only after the associated fence completes. Resize resets samples, and disposal/device-removal follows existing native lifetime rules. Presentation owns admission, visual policy and copied event identity; Graphics owns resources, barriers, recording order and retirement. See [Bounded analytic GPU particles](adr/BoundedAnalyticGpuParticles.md), [Combat and logistics VFX](CombatAndLogisticsVfx.md) and [qualification](GpuParticleQualification.md).
 
 ## Final image and quality profiles
 
@@ -736,7 +736,7 @@ static. No new GPU resources or per-entity render controllers are allocated.
 Smoke, dust, sparks, blast, fire and heavy muzzle visuals share the existing
 64-byte analytic particle stream and depth-fade path. Type-specific velocity,
 growth, heat decay and admission diagnostics retain the procedural baseline without
-additional render targets, UAV simulation or a scheduler. The explosion playback
+additional render targets or a scheduler. The explosion playback
 path additionally owns its three compiled sheet textures. See [effect contracts and qualification](BattlefieldEffectCatalog.md).
 
 ## World environment integration
