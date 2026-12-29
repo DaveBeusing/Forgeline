@@ -6,6 +6,13 @@ public interface IGraphicsCommandContext
     /// <summary>With reflections the submission starts with a small copy of the scene for pipelines that mirror it.</summary>
     void BeginParticlePass(bool reflects) => BeginParticlePass();
     void EndParticlePass() => throw new NotSupportedException();
+    /// <summary>
+    /// Inside a particle submission: what follows is drawn at half resolution until <see cref="EndSmoke"/> lays it over the
+    /// scene. False if this frame has no such layer. Pipelines and their inputs have to be set again after both calls.
+    /// </summary>
+    bool BeginSmoke() => false;
+    /// <param name="depthRange">Holds -M33 and M43 of the projection.</param>
+    void EndSmoke(System.Numerics.Vector2 depthRange) => throw new NotSupportedException();
     void SetAtmosphereView(GraphicsAtmosphereView view) => throw new NotSupportedException();
     // Precedes all world draws. Without a call the frame has no ambient occlusion.
     /// <summary>Starts temporal antialiasing for this frame. Only valid if the device has it enabled.</summary>

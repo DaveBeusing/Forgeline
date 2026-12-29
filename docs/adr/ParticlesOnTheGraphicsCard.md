@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted. It replaces the creation of particles, the upload and the limits of [Bounded analytic GPU particles](BoundedAnalyticGpuParticles.md). What that decision says about authority, visibility, order and composition stays in force.
+Accepted. [Dense smoke](DenseSmoke.md) changes the limits of the covered area. It replaces the creation of particles, the upload and the limits of [Bounded analytic GPU particles](BoundedAnalyticGpuParticles.md). What that decision says about authority, visibility, order and composition stays in force.
 
 ## Context
 
@@ -10,7 +10,7 @@ The processor wrote every particle of every picture: its start, speed, age, colo
 
 ## Decision
 
-- **The processor describes effects, not particles.** Each visible layer of an effect becomes one record of 144 bytes with its place, age, color, number of particles and start value. A compute step turns all records into particles.
+- **The processor describes effects, not particles.** Each visible layer of an effect becomes one record of 160 bytes with its place, age, color, number of particles and start value. A compute step turns all records into particles.
 - **A particle has no memory.** Its place follows from the record, its number and its age. Nothing is kept from one picture to the next. A pause, a jump in time, another frame rate or an effect that comes into view late therefore need no special care, and two captures of the same moment are the same.
 - **The way it is drawn stays.** The compute step writes the same 64 bytes that the processor wrote before, and the same shader draws them.
 - **Contact with the ground.** Clods, splinters, sparks and cartridge cases land on the heights of the map, jump once and lie still. A flight is followed in 24 equal steps of the lifetime, so the place of the impact does not depend on the frame rate. The dust behind a clod ends where the clod lands.

@@ -60,7 +60,7 @@ internal sealed partial class D3D12GraphicsDevice
             slot.Resource = _barriers.CreateTarget(_device, _frameHeap, checked((ulong)_frameMemory.OffsetOf(i)), descriptions[i], use,
                 use == FrameTargetUse.DepthWrite ? new ClearValue(DepthBufferFormat, i == _frame.IndexOf(GameFrameTarget.Shadows) ? 1 : GraphicsDepth.Background, 0)
                     : new ClearValue(descriptions[i].Format, i == _frame.IndexOf(GameFrameTarget.Scene) ? RenderTargetClearColor(GraphicsColor.ForgeLineClear, true) :
-                        i == _frame.IndexOf(GameFrameTarget.Motion) ? NoMotion : OcclusionClear));
+                        i == _frame.IndexOf(GameFrameTarget.Motion) ? NoMotion : i == _frame.IndexOf(GameFrameTarget.Smoke) ? ClearAir : OcclusionClear));
             slot.Resource.Name = $"ForgeLine {graph.Targets[i].Name}";
             slot.Use = use;
             for (int other = 0; other < count; other++) slot.Shared |= _frameMemory.Overlap(i, other);
@@ -75,6 +75,7 @@ internal sealed partial class D3D12GraphicsDevice
         _occlusionTarget = NativeTarget(GameFrameTarget.Occlusion);
         _motionTarget = NativeTarget(GameFrameTarget.Motion);
         _reflectionTarget = NativeTarget(GameFrameTarget.Reflection);
+        _smokeTarget = NativeTarget(GameFrameTarget.Smoke);
         Console.WriteLine($"[graphics:targets] size={width}x{height} bytes={_frameMemory.TotalBytes} " +
             $"withoutSharing={_frameMemory.SeparateBytes} passes={graph.Order.Count} enhancedBarriers={_barriers.Enhanced}");
 
@@ -107,7 +108,7 @@ internal sealed partial class D3D12GraphicsDevice
         foreach (ref FrameTargetSlot slot in _frameSlots.AsSpan())
             if (slot.Resource is { } resource && Array.IndexOf(_renderTargets, resource) < 0) resource.Dispose();
         _frameSlots = [];
-        _depthTarget = _sceneTarget = _overlayDepthTarget = _shadowTarget = _occlusionSearchTarget = _occlusionTarget = _motionTarget = _reflectionTarget = null;
+        _depthTarget = _sceneTarget = _overlayDepthTarget = _shadowTarget = _occlusionSearchTarget = _occlusionTarget = _motionTarget = _reflectionTarget = _smokeTarget = null;
         _frameHeap?.Dispose();
         _frameHeap = null;
         _frameMemory = null;

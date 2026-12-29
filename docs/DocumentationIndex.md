@@ -503,6 +503,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Compute work and minimum graphics hardware](adr/ComputeWorkAndMinimumGraphicsHardware.md) | Decision | `docs/adr/ComputeWorkAndMinimumGraphicsHardware.md` |
 | [Conservative snapshot culling and spatial reconstruction](adr/ConservativeSnapshotCullingAndSpatialReconstruction.md) | Decision | `docs/adr/ConservativeSnapshotCullingAndSpatialReconstruction.md` |
 | [Copied contextual information and local tooltip preferences](adr/CopiedContextualInformation.md) | Decision | `docs/adr/CopiedContextualInformation.md` |
+| [Dense smoke](adr/DenseSmoke.md) | Decision | `docs/adr/DenseSmoke.md` |
 | [Detail of textures and models as needed](adr/DetailAsNeeded.md) | Decision | `docs/adr/DetailAsNeeded.md` |
 | [Developer visualization menu and function-key retirement](adr/DeveloperVisualizationMenu.md) | Decision | `docs/adr/DeveloperVisualizationMenu.md` |
 | [Directional shadow depth and contact occlusion](adr/DirectionalShadowDepthAndContactOcclusion.md) | Decision | `docs/adr/DirectionalShadowDepthAndContactOcclusion.md` |

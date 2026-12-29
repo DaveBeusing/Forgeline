@@ -695,7 +695,7 @@ Production-client windowed/borderless qualification passed with Height fog, Medi
 
 ## Depth-aware GPU particles
 
-Graphics exposes an explicit bounded particle submission within World, after opaque terrain/instances and before scene composition/Overlay. `GpuParticleRenderer` owns an indexed quad and upload streams for ground marks, and it draws particles that are already in a buffer. [A compute step creates them](adr/ParticlesOnTheGraphicsCard.md) right before. `ConfigureParticleDepth` recreates the existing depth surface as typeless at an idle boundary and adds/shares its SRV. No extra render target is allocated.
+Graphics exposes an explicit bounded particle submission within World, after opaque terrain/instances and before scene composition/Overlay. `GpuParticleRenderer` owns an indexed quad and upload streams for ground marks, and it draws particles that are already in a buffer. [A compute step creates them](adr/ParticlesOnTheGraphicsCard.md) right before. `ConfigureParticleDepth` recreates the existing depth surface as typeless at an idle boundary and adds/shares its SRV. Large smoke goes to a target of half the width and height, which lies in the memory of the shadow map, and is laid over the scene along the edges of its depth. [Dense smoke](adr/DenseSmoke.md) describes this pass and when it is used.
 
 The renderer can take a sheet of 256 pictures in three textures. A particle whose kind is a `ParticlePicture` plays a range of its frames; without a sheet, such particles stay invisible. The textures and the shading are described in [Layered explosions](BattlefieldEffectCatalog.md#the-picture-sheet).
 
