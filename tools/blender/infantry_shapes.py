@@ -548,6 +548,15 @@ def mortar(detail):
     return mesh
 
 
+def fallen_mortar(detail):
+    """The mortar in its parts on the ground at y = 0: the tube on its side with the bipod folded along it, the base plate in front of it."""
+    w = WEAPON; mesh = Mesh()
+    mesh.join(tube((0, .05, -.45), (0, .05, .57), .049, (14, 7, 5)[detail], 'paint', w),
+              tube((.10, 0, -.72), (.10, .035, -.72), .20, (12, 7, 6)[detail], 'metal', w, .15), block((0, .05, .21), (.14, .09, .05), 'metal', w, .01 if not detail else 0))
+    for side in (-1, 1): mesh.join(tube((side * .075, .03, .20), (side * .11, .015, -.36), .013, (7, 4, 3)[detail], 'metal', w))
+    return mesh
+
+
 WEAPONS = dict(rifle=rifle, carbine=carbine, machine_gun=machine_gun, launcher=launcher, mortar=mortar, missile_launcher=missile_launcher)
 # Grip of the left hand and the end of the barrel, in the frame of the weapon.
 GRIPS = dict(rifle=((0, .012, .255), (0, .068, .52)), carbine=((0, .012, .235), (0, .068, .40)), machine_gun=((0, .01, .30), (0, .072, .76)), launcher=((0, -.09, .22), (0, 0, .53)),
