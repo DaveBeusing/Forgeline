@@ -405,6 +405,8 @@ A Bunker follows the rules for [squads in buildings](CombatOrdersAndReadiness.md
 
 Trenches that touch look like one trench with corners, junctions and closed ends. Each half of a trench fills one 4 m cell. `TrenchNetwork` looks at the neighbouring cells and opens the walls where one of the two trenches ends. Two lines side by side stay apart. The rule only changes the picture. The footprints, the protection and the paths stay the same, and a trench that the player does not see never changes the look of another one.
 
+![A trench line with a corner and a junction, a bunker, camouflage nets and engineers at work](evidence/bunkers/joined-trenches.jpg)
+
 ### Drawing a line
 
 Press the left button, drag and release. The line runs along the longer axis and has up to 16 segments. Every segment is checked on its own, so one blocked place leaves a gap instead of stopping the line. The status line names the number of segments and the total cost. Only segments that the Command Core can pay for are requested, starting at the first point. The first `Esc` or right click drops the line, the second one puts the tool away. The tool stays active after a line, so the next one can follow at once.
