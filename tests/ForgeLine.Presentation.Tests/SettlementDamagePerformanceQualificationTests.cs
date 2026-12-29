@@ -272,7 +272,8 @@ public sealed class SettlementDamagePerformanceQualificationTests
             {
                 context.BeginPass(GraphicsFramePass.World);
                 var matrices = camera.GetMatrices(context.Width, context.Height);
-                context.SetTemporalView(new(matrices.ViewProjection, new(-matrices.Projection.M33, matrices.Projection.M43), camera.Position, camera.Distance, 1));
+                if (graphics.TemporalAntialiasing)
+                    context.SetTemporalView(new(matrices.ViewProjection, new(-matrices.Projection.M33, matrices.Projection.M43), camera.Position, camera.Distance, 1));
                 if (graphics.Atmosphere.Enabled) context.SetAtmosphereView(SceneAtmosphereSettings.CreateView(camera, context.Width, context.Height));
                 context.BeginDirectionalShadowPass(shadows);
                 for (int view = 0; view < shadows.Count; view++)
