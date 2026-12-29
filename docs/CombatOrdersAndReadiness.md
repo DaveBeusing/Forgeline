@@ -25,6 +25,7 @@
   - [Machine Gun Team](#machine-gun-team)
   - [Anti-Tank Team](#anti-tank-team)
   - [Mortar Team](#mortar-team)
+  - [Infantry Fighting Vehicle](#infantry-fighting-vehicle)
   - [Smoke](#smoke)
 - [Read Models and Diagnostics](#read-models-and-diagnostics)
 - [Tactical Test Opponent](#tactical-test-opponent)
@@ -480,6 +481,46 @@ Order it like [artillery](ArtilleryAndIndirectFire.md): select the team, choose 
 **Against a trench:** the bombs pin a squad in a trench within three rounds, but 85% of their damage stays outside. In 50 shellings with all 24 rounds and fixed seeds the mortar never destroyed the squad, which kept 36% of its health on average. In the open nobody survived. To take the trench, send a rifle squad while the bombs fall. `MortarTeamTests` plays all of them.
 
 The team cannot defend itself, cannot fire at a place that its side has never seen, and cannot enter a house. The computer opponents do not build it yet.
+
+### Infantry Fighting Vehicle
+
+The Vehicle Factory builds the `Infantry Fighting Vehicle` after Mechanized Systems. It carries two squads of any infantry
+to the front at 13.5 m/s, which is about twice as fast as they walk, and supports them with an autocannon.
+
+![An infantry fighting vehicle on a village street with its ramp down while a squad gets out](evidence/infantry-fighting-vehicle/ramp-down.jpg)
+
+**Getting in:** select squads and right-click a vehicle with free places, or select squads and vehicles together and choose
+`BOARD` in the command ring. Every squad takes the nearest vehicle that has a place left. Without a selected vehicle, own ones
+within 120 m count. The vehicle stops, waits and lowers its ramp when the first squad is 14 m away.
+
+**Getting out:** `UNLOAD HERE` and `UNLOAD UNDER SMOKE` ask for a place on the ground or on the minimap. The vehicle drives
+there, lowers its ramp and lets the squads out one after the other. If other vehicles block the last 25 m, it stops there.
+If there is no way at all, the squads get out after ten seconds and walk the rest. With smoke it first launches one of its two
+charges. All three orders can be queued.
+
+**Inside:** the squads keep their health and supplies, burn no fuel, and can neither be hit nor see, fire or be selected. The
+vehicle shows `SQUADS 1/2`, and its places when the pointer rests on it.
+
+**When the vehicle is destroyed**, every squad lies pinned next to the wreck and loses 60% of its full health. Whoever had less
+than that dies. The place is searched in rings around the ramp and has to be open ground in a straight line from the vehicle,
+so nobody ends up behind a wall, in a house or in a river next to a bridge. If there is no such place, the squad gets the
+place of the vehicle itself.
+
+| Rule | Value |
+| --- | ---: |
+| Squads per vehicle | 2 |
+| Ramp opens or closes | 1 s |
+| Time between two squads | 0.8 s |
+| Health lost with the vehicle | 60% of the full health |
+| Autocannon | 18 damage, 72 penetration, 200 m, 4 shots per second, suppresses within 9 m |
+
+**Computer opponent:** it builds two vehicles once its first attack force stands. Squads that set out for a goal more than 500 m
+away ride there and get out 180 m before it, or at once when the vehicle has lost 40% of its health. Until all of them are out,
+neither the squads nor the vehicle get other orders.
+
+`TroopTransportSystem` runs in the order phase before movement. A passenger keeps its entity and only loses the components with
+which it moves, sees, fires and can be hit. It gets them back from its definition. Infantry walks around the oriented hull of
+such a vehicle instead of around a circle, because the way to the ramp leads close along it.
 
 ### Smoke
 

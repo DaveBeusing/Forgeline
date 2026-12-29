@@ -197,7 +197,8 @@ public static class VfxPresentationCatalog
                 DirectorateContent.WeaponIds.EngineerCarbine =>
                 VfxEffectKind.MuzzleInfantry,
             var id when id ==
-                DirectorateContent.WeaponIds.ScoutAutocannon =>
+                DirectorateContent.WeaponIds.ScoutAutocannon ||
+                id == DirectorateContent.WeaponIds.InfantryAutocannon =>
                 VfxEffectKind.MuzzleMachineGun,
             var id when id ==
                 DirectorateContent.WeaponIds.MainBattleCannon ||
@@ -219,7 +220,7 @@ public static class VfxPresentationCatalog
                 id ==
                 DirectorateContent.WeaponIds.EngineerCarbine =>
                 VfxEffectKind.ProjectileBulletTracer,
-            var id when id == DirectorateContent.WeaponIds.ScoutAutocannon || id == DirectorateContent.WeaponIds.MachineGun => VfxEffectKind.ProjectileMachineGunTracer,
+            var id when id == DirectorateContent.WeaponIds.ScoutAutocannon || id == DirectorateContent.WeaponIds.InfantryAutocannon || id == DirectorateContent.WeaponIds.MachineGun => VfxEffectKind.ProjectileMachineGunTracer,
             var id when id ==
                 DirectorateContent.WeaponIds.MainBattleCannon =>
                 VfxEffectKind.ProjectileCannonShell,

@@ -19222,6 +19222,191 @@
       "availability": "runtime_required"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.infantry_vehicle.p16",
+      "logicalRole": "unit_role.infantry_vehicle",
+      "file": "unit_role/infantry_vehicle_16.png",
+      "editableSource": "unit_role/infantry_vehicle.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        16,
+        16
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "f3fcfd6e2ae7aa28cc5d67d4b0c51a89bf01e308e6284a96537f0aabeb4da22f",
+      "editableSha256": "290d47c961f34c08ca111f074f1c2bf4d0c0efde0dac27c0d8536439f2ddf67a",
+      "visibleBounds": [
+        1,
+        3,
+        15,
+        15
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.infantry_vehicle.p24",
+      "logicalRole": "unit_role.infantry_vehicle",
+      "file": "unit_role/infantry_vehicle_24.png",
+      "editableSource": "unit_role/infantry_vehicle.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        24,
+        24
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "8b5dd58bdaab23fa1a075dbab23bec84aa9402e4911ef69292f4672e4fa18ad8",
+      "editableSha256": "290d47c961f34c08ca111f074f1c2bf4d0c0efde0dac27c0d8536439f2ddf67a",
+      "visibleBounds": [
+        1,
+        3,
+        23,
+        22
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.infantry_vehicle.p32",
+      "logicalRole": "unit_role.infantry_vehicle",
+      "file": "unit_role/infantry_vehicle_32.png",
+      "editableSource": "unit_role/infantry_vehicle.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        32,
+        32
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "fb16d0abc7a7656d87e3ba2591a028c292f60d22db47ce3d9e0523d1eb48ce11",
+      "editableSha256": "290d47c961f34c08ca111f074f1c2bf4d0c0efde0dac27c0d8536439f2ddf67a",
+      "visibleBounds": [
+        1,
+        5,
+        31,
+        31
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.infantry_vehicle.p48",
+      "logicalRole": "unit_role.infantry_vehicle",
+      "file": "unit_role/infantry_vehicle_48.png",
+      "editableSource": "unit_role/infantry_vehicle.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        48,
+        48
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "37e595f6658d1636b50f3d21dc7f2f6638baaad31b6059a5ef743895b94a40dc",
+      "editableSha256": "290d47c961f34c08ca111f074f1c2bf4d0c0efde0dac27c0d8536439f2ddf67a",
+      "visibleBounds": [
+        2,
+        8,
+        47,
+        45
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.infantry_vehicle.p64",
+      "logicalRole": "unit_role.infantry_vehicle",
+      "file": "unit_role/infantry_vehicle_64.png",
+      "editableSource": "unit_role/infantry_vehicle.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        64,
+        64
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "9a17e499751d2766ef98d8a1e22122da521d41a90a1621c50e60022a8bc0c57e",
+      "editableSha256": "290d47c961f34c08ca111f074f1c2bf4d0c0efde0dac27c0d8536439f2ddf67a",
+      "visibleBounds": [
+        2,
+        12,
+        63,
+        59
+      ],
+      "availability": "runtime_required"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.logistics.p16",
       "logicalRole": "unit_role.logistics",
       "file": "unit_role/logistics_16.png",
@@ -30884,6 +31069,13 @@
     },
     {
       "domain": "RtsUiIcon",
+      "member": "UnitInfantryVehicle",
+      "role": "unit_role.infantry_vehicle",
+      "legacyAssetId": "ui.icon.unit_role.infantry_vehicle",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "RtsUiIcon",
       "member": "BuildingCommand",
       "role": "building_role.command",
       "legacyAssetId": "ui.icon.building_role.command",
@@ -32594,6 +32786,16 @@
     {
       "domain": "BuildingId",
       "member": "16",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
+      "member": "10",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
+      "member": "11",
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     },
     {
