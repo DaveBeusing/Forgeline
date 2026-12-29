@@ -8,7 +8,7 @@ namespace ForgeLine.Graphics;
 public sealed record GraphicsComputePipelineDescription
 {
     public const int MaximumSlots = 8;
-    public const int MaximumConstants = 32;
+    public const int MaximumConstants = 48;
 
     public GraphicsComputePipelineDescription(GraphicsShaderBytecode shader) => Shader = shader;
 

@@ -28,21 +28,40 @@ public sealed record GeneratedMapRecipe
     public int ScatterDensityPermille { get; init; } = 650;
     public int MaximumScatterInstances { get; init; } = 1_000_000;
 
+    /// <summary>The same recipe for another size, with the geography profile of that size.</summary>
+    public GeneratedMapRecipe WithSize(int widthInChunks, int heightInChunks) => this with
+    {
+        // The limit is shared by all chunks. Twice as many keep a large map as green as a small one.
+        MaximumScatterInstances = widthInChunks * heightInChunks > ProceduralStrategicLayoutGenerator.StandardSideInChunks * ProceduralStrategicLayoutGenerator.StandardSideInChunks
+            ? Math.Max(MaximumScatterInstances, 2_000_000) : MaximumScatterInstances,
+        Terrain = Terrain with
+        {
+            Generation = Terrain.Generation with
+            {
+                WidthInChunks = widthInChunks, HeightInChunks = heightInChunks,
+                GeographyProfileId = ProceduralStrategicLayoutGenerator.ProfileFor(widthInChunks, heightInChunks)
+            }
+        }
+    };
+
     public void Validate()
     {
         if (GeneratorVersion != CurrentVersion || Terrain is null)
             throw new InvalidDataException("Unsupported generated map generator version or missing terrain recipe.");
         Terrain.Validate();
         var grid = Terrain.Generation;
-        if (grid.Origin != new ChunkCoordinate(0, 0) || grid.WidthInChunks is < 8 or > 16 ||
-            grid.HeightInChunks is < 8 or > 16 || grid.RegionSizeInChunks != 8 ||
+        bool large = grid.GeographyProfileId == ProceduralStrategicLayoutGenerator.LargeGeographyProfile;
+        var (smallest, largest) = large ? (ProceduralStrategicLayoutGenerator.StandardSideInChunks + 1, ProceduralStrategicLayoutGenerator.LargeSideInChunks)
+            : (8, ProceduralStrategicLayoutGenerator.StandardSideInChunks);
+        if (grid.Origin != new ChunkCoordinate(0, 0) || grid.WidthInChunks < smallest || grid.WidthInChunks > largest ||
+            grid.HeightInChunks < smallest || grid.HeightInChunks > largest || grid.RegionSizeInChunks != 8 ||
             grid.ClimateProfileId != "climate.temperate.v1" ||
-            grid.GeographyProfileId != ProceduralStrategicLayoutGenerator.GeographyProfile ||
+            !large && grid.GeographyProfileId != ProceduralStrategicLayoutGenerator.GeographyProfile ||
             grid.RulesProfileId != ProceduralStrategicLayoutGenerator.RulesProfile ||
             TacticalProfileId != "tactical.site-cover.v1" || !EnvironmentScatterProfile.IsKnown(ScatterProfileId) ||
             MaterialProfileId != "terrain.biome.v1" ||
             SettlementProfileId is not null && !SettlementGenerator.IsProfile(SettlementProfileId))
-            throw new InvalidDataException("Unsupported generated map size or profile; version 1 requires 8..16 zero-origin chunks per axis.");
+            throw new InvalidDataException("Unsupported generated map size or profile; geography version 1 requires 8..16 and version 2 requires 17..32 zero-origin chunks per axis.");
         _ = EnvironmentScatterProfile.ForMap(ScatterProfileId, ScatterDensityPermille, MaximumScatterInstances);
     }
 }

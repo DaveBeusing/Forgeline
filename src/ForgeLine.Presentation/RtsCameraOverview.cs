@@ -134,8 +134,8 @@ public static class RtsOverviewDetail
     /// <summary>Whether symbols replace the 3D models for pointer input and selection marks.</summary>
     public static bool ShowsSymbols(RtsCamera camera) => SymbolStrength(camera) >= 0.5f;
 
-    /// <summary>Unit models shrink away once their symbols are complete. Buildings stay as landmarks.</summary>
-    internal static float UnitScale(RtsCamera camera) => camera.Settings.Overview is { } overview
+    /// <summary>Opacity of the unit models. They fade into their symbols once those are complete. Buildings stay as landmarks.</summary>
+    internal static float UnitShare(RtsCamera camera) => camera.Settings.Overview is { } overview
         ? 1.0f - Math.Clamp((camera.Distance - overview.StartDistance - SymbolFade) / UnitFade, 0.0f, 1.0f)
         : 1.0f;
 

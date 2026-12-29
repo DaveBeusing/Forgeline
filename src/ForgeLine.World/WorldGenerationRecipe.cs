@@ -4,7 +4,7 @@ namespace ForgeLine.World;
 public sealed record WorldGenerationRecipe
 {
     public const uint CurrentGeneratorVersion = 1;
-    public const long MaximumSamples = 4_000_000;
+    public const long MaximumSamples = 4_400_000;
 
     public uint GeneratorVersion { get; init; } = CurrentGeneratorVersion;
     public ulong Seed { get; init; }

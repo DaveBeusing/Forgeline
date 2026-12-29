@@ -1,0 +1,9 @@
+{
+  "id": "mesh.world.settlement.shop_plaster_lod3",
+  "type": "mesh",
+  "source": "settlement.views.json",
+  "viewsOf": "mesh.world.settlement.shop_plaster_lod1",
+  "materialReferences": [
+    "material.world.settlement.views"
+  ]
+}

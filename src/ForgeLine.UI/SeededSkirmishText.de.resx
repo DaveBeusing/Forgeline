@@ -41,6 +41,7 @@
 <data name="Copied" xml:space="preserve"><value>SEED KOPIERT</value></data>
 <data name="ClipboardError" xml:space="preserve"><value>ZWISCHENABLAGE NICHT VERFUEGBAR ODER SEED ZU LANG</value></data>
 <data name="Cancelled" xml:space="preserve"><value>GENERIERUNG ABGEBROCHEN</value></data>
+<data name="SizeAdvice" xml:space="preserve"><value>DIESE GROESSE BRAUCHT ETWA {0} GB SPEICHER, DIESER PC HAT {1} GB. VORBEREITUNG: ETWA {2} S.</value></data>
 <data name="GeneratedFooter" xml:space="preserve"><value>TAB / HOCH / RUNTER  FOKUS   LINKS / RECHTS  AENDERN   ENTER  PRUEFEN / STARTEN</value></data>
 <data name="SeedFooter" xml:space="preserve"><value>TAB WEITER   SEED EINGEBEN   STRG+A  ERSETZEN   STRG+C / V  KOPIEREN / EINFUEGEN   RUECKTASTE  LOESCHEN</value></data>
 </root>

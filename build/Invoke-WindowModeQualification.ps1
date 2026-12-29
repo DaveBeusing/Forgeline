@@ -142,9 +142,11 @@ function Invoke-ClientSmoke {
         throw "No visible terrain draw was submitted during '$ExpectedMode' qualification."
     }
 
-    if ($metrics.terrainTextureBindingsPerDraw -gt 13 -or
-        $metrics.terrainMaximumTextureSamplesPerPixel -gt 13) {
-        throw "Terrain texture/sample budget exceeded the four-layer baseline during '$ExpectedMode' qualification."
+    # Ground, material shares, four points of the worked ground, three textures for each of four materials, and the next level.
+    # All of them come from the shared texture table, so a draw binds none.
+    if ($metrics.terrainTextureBindingsPerDraw -gt 0 -or
+        $metrics.terrainMaximumTextureSamplesPerPixel -gt 20) {
+        throw "Terrain uses $($metrics.terrainTextureBindingsPerDraw) texture bindings and $($metrics.terrainMaximumTextureSamplesPerPixel) samples and exceeded its budget of 0 and 20 during '$ExpectedMode' qualification."
     }
 
     & (Join-Path $PSScriptRoot 'Validate-VisualDrawBudgets.ps1') -Metrics $metrics
@@ -160,8 +162,9 @@ function Invoke-ClientSmoke {
         throw "Peak resident texture bytes $($metrics.peakResidentTextureBytes) exceeded the scene budget of $($metrics.assetStreaming.budgetBytes) bytes and 8 MiB."
     }
 
-    if ($metrics.peakShaderResourceDescriptorsUsed -gt 512) {
-        throw "Peak SRV descriptor use $($metrics.peakShaderResourceDescriptorsUsed) exceeded the accepted budget of 512."
+    # Each of the 144 terrain chunks has up to three textures of its own, and the coarser levels of the whole map stay loaded.
+    if ($metrics.peakShaderResourceDescriptorsUsed -gt 768) {
+        throw "Peak SRV descriptor use $($metrics.peakShaderResourceDescriptorsUsed) exceeded the accepted budget of 768."
     }
 
     if ($metrics.textureUploadCount -ne

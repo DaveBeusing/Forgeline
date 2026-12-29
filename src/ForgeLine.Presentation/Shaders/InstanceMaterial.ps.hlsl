@@ -35,6 +35,7 @@ float3 BuildFallbackTangent(float3 normal)
 }
 
 #include "FoliageCoverage.hlsli"
+#include "LevelFade.hlsli"
 
 float4 PSMain(PixelInput input) : SV_Target0
 {
@@ -60,22 +61,13 @@ float4 PSMain(PixelInput input) : SV_Target0
 #else
     // Ordered coverage preserves transparent sprite edges in
     // the existing depth-tested instanced pass without sorting.
-    static const float coverageThresholds[16] = {
-        0.03125f, 0.53125f, 0.15625f, 0.65625f,
-        0.78125f, 0.28125f, 0.90625f, 0.40625f,
-        0.21875f, 0.71875f, 0.09375f, 0.59375f,
-        0.96875f, 0.46875f, 0.84375f, 0.34375f
-    };
+    float levelOpacity = FadeLevel(input.Color.a, input.Position.xy);
     uint2 coveragePixel = uint2(input.Position.xy) & 3;
+    float coverageThreshold = CoverageThresholds[coveragePixel.y * 4 + coveragePixel.x];
 #ifdef FOLIAGE
-    // While a plant changes its detail level, both levels share the pixels. A negative share is the rest of the other one.
-    uint2 levelPixel = (coveragePixel + uint2(2, 1)) & 3;
-    float levelThreshold = coverageThresholds[levelPixel.y * 4 + levelPixel.x];
-    clip(input.Color.a >= 0 ? input.Color.a - levelThreshold : levelThreshold + input.Color.a);
-    clip(FoliageCoverage(baseColor.a, uv) - coverageThresholds[coveragePixel.y * 4 + coveragePixel.x]);
+    clip(FoliageCoverage(baseColor.a, uv) - coverageThreshold);
 #else
-    clip(baseColor.a * input.Color.a -
-        coverageThresholds[coveragePixel.y * 4 + coveragePixel.x]);
+    clip(baseColor.a * levelOpacity - coverageThreshold);
 #endif
 #endif
     float3 tangentNormal =
@@ -172,8 +164,10 @@ float4 PSMain(PixelInput input) : SV_Target0
 
 #ifdef FOLIAGE
     float opacity = 1;
-#else
+#elif defined(DECAL)
     float opacity = baseColor.a * input.Color.a;
+#else
+    float opacity = baseColor.a * levelOpacity;
 #endif
 #if !DECAL
     opacity = SURFACE_ALPHA(opacity);

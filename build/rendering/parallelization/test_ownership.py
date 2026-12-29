@@ -42,7 +42,7 @@ def closing_brace(text,start):
 
 SHADER_FILES={
     'InstanceMaterialPipeline':('Instance.vs.hlsl','Instance.ps.hlsl','InstanceMaterial.vs.hlsl','InstanceMaterial.ps.hlsl','MaterialTable.hlsli'),
-    'TerrainMaterialPipeline':('Terrain.vs.hlsl','Terrain.ps.hlsl')}
+    'TerrainMaterialPipeline':('Terrain.vs.hlsl','Terrain.ps.hlsl','TerrainShadow.vs.hlsl','TerrainPatch.hlsli')}
 SCENE_FORMAT='graphics.SceneOutput.Enabled ? GraphicsFrameTargetFormat.Rgba16Float : GraphicsFrameTargetFormat.Rgba8Unorm'
 
 def current_shaders(factory):
@@ -128,7 +128,8 @@ class OwnershipTests(unittest.TestCase):
     def test_changes_in_the_shader_files_are_rejected(self):
         for target,index,old,new in (('InstanceMaterialPipeline',0,'register(b0)','register(b2)'),
             ('InstanceMaterialPipeline',4,'register(t0, space1)','register(t0, space3)'),('InstanceMaterialPipeline',4,'float2 UvScale;','float4 UvScale;'),('InstanceMaterialPipeline',2,'float3 CameraPosition;','float4 CameraPosition;'),
-            ('InstanceMaterialPipeline',2,'INSTANCEWORLD0','INSTANCEWORLD4'),('TerrainMaterialPipeline',0,'uint4 LayerMaterials : CHUNK1;','uint4 LayerMaterials : CHUNK2;')):
+            ('InstanceMaterialPipeline',2,'INSTANCEWORLD0','INSTANCEWORLD4'),('TerrainMaterialPipeline',0,'uint4 LayerMaterials : PATCH4;','uint4 LayerMaterials : PATCH5;'),
+            ('TerrainMaterialPipeline',3,'float4 Tile : PATCH1;','float4 Tile : PATCH2;')):
             with self.subTest(shader=SHADER_FILES[target][index],mutation=old):
                 source=current_shaders(target)[index]
                 self.assertIn(old,source)

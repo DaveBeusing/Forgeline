@@ -1,0 +1,39 @@
+<Project>
+  <!-- The same rule as Get-ProductVersion in Versioning.ps1; Test-VersionAllocation.ps1 compares both. -->
+  <Target Name="GetProductVersion" Returns="$(ForgeLineProductVersion)">
+    <PropertyGroup>
+      <GitRepository>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)', '..'))</GitRepository>
+    </PropertyGroup>
+    <Exec Command="git rev-parse --is-shallow-repository" WorkingDirectory="$(GitRepository)" ConsoleToMSBuild="true" StandardOutputImportance="low" StandardErrorImportance="low" IgnoreExitCode="true" IgnoreStandardErrorWarningFormat="true">
+      <Output TaskParameter="ConsoleOutput" PropertyName="GitShallow" />
+    </Exec>
+    <PropertyGroup>
+      <GitMainline>refs/remotes/origin/master</GitMainline>
+    </PropertyGroup>
+    <Exec Condition="'$(GitShallow)' == 'false'" Command="git show-ref --verify --quiet $(GitMainline)" WorkingDirectory="$(GitRepository)" StandardOutputImportance="low" StandardErrorImportance="low" IgnoreExitCode="true">
+      <Output TaskParameter="ExitCode" PropertyName="GitMainlineMissing" />
+    </Exec>
+    <PropertyGroup>
+      <GitMainline Condition="'$(GitMainlineMissing)' != '0'">HEAD</GitMainline>
+    </PropertyGroup>
+    <Exec Condition="'$(GitShallow)' == 'false'" Command="git rev-parse HEAD" WorkingDirectory="$(GitRepository)" ConsoleToMSBuild="true" StandardOutputImportance="low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="GitHead" />
+    </Exec>
+    <Exec Condition="'$(GitShallow)' == 'false'" Command="git rev-list --first-parent --count $(GitMainline)" WorkingDirectory="$(GitRepository)" ConsoleToMSBuild="true" StandardOutputImportance="low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="GitTotal" />
+    </Exec>
+    <Exec Condition="'$(GitShallow)' == 'false'" Command="git rev-list --first-parent --count $(GitMainline) --not HEAD" WorkingDirectory="$(GitRepository)" ConsoleToMSBuild="true" StandardOutputImportance="low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="GitLater" />
+    </Exec>
+    <Exec Condition="'$(GitShallow)' == 'false'" Command="git rev-list --first-parent --max-count=1 --skip=$(GitLater) $(GitMainline)" WorkingDirectory="$(GitRepository)" ConsoleToMSBuild="true" StandardOutputImportance="low">
+      <Output TaskParameter="ConsoleOutput" PropertyName="GitIntegrated" />
+    </Exec>
+    <PropertyGroup>
+      <Patch>$(ForgeLineFallbackPatch)</Patch>
+      <Patch Condition="'$(GitShallow)' == 'false'">$([MSBuild]::Subtract($([MSBuild]::Add($(GitTotal), $(ForgeLineOffset))), $(GitLater)))</Patch>
+      <Patch Condition="'$(GitShallow)' == 'false' and '$(GitIntegrated)' != '$(GitHead)'">$([MSBuild]::Add($(Patch), 1))</Patch>
+      <ForgeLineProductVersion>$(ForgeLineMajorMinor).$(Patch)</ForgeLineProductVersion>
+    </PropertyGroup>
+    <Error Condition="$(Patch) &gt; 65534" Text="PATCH exceeds .NET metadata limits; select a new MAJOR/MINOR boundary explicitly." />
+  </Target>
+</Project>
