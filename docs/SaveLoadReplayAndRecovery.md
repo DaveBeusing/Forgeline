@@ -148,6 +148,8 @@ Payload 20 adds the orders to [board and leave vehicles](CombatOrdersAndReadines
 
 Payload 21 adds the order to [reinforce squads](CombatOrdersAndReadiness.md#treatment-and-new-soldiers). Authoritative schema 33 adds the `TreatmentProvider`, `ReinforcementProvider`, `ReinforceOrder` and `MedicState` components. Saves and replays with schema 32 or earlier are rejected as incompatible.
 
+Payload 22 adds the order to [clear obstacles](CombatOrdersAndReadiness.md#clearing-obstacles). Authoritative schema 34 adds the `Minefield` and `ClearObstacleOrder` components. Saves and replays with schema 33 or earlier are rejected as incompatible.
+
 | Boundary | Current version | Contract |
 | --- | ---: | --- |
 | Document envelope | 1 | Header, document kind, serialized payload, and payload checksum |

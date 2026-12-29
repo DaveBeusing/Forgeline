@@ -551,7 +551,7 @@ The computer opponents only use the smoke that their vehicles launch by themselv
 An experienced squad is worth keeping, so there are two ways back to full strength. Treatment is free but ends at 60% of the
 full health. Everything above that are new soldiers, who are paid from the stock of the place that sends them.
 
-![A medic kneels beside a wounded soldier next to a wall](evidence/field-medicine/medic-at-work.jpg)
+![A medic kneels beside a wounded soldier at the edge of a village street](evidence/field-medicine/medic-at-work.jpg)
 
 | Place | Range | Treats | Sends new soldiers |
 | --- | ---: | --- | --- |

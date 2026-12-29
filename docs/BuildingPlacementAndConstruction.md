@@ -383,6 +383,8 @@ Press the left button, drag and release. The line runs along the longer axis and
 
 A defence mixes these three: wire holds infantry in the open, tank traps close a street for vehicles, and mines punish whoever goes around. All three are drawn as a line and snap to the borders between navigation cells like walls.
 
+![Tank traps close a village street behind barbed wire and mines](evidence/field-obstacles/closed-street.jpg)
+
 | Rule | Barbed Wire | Tank Traps | Minefield |
 | --- | --- | --- | --- |
 | Infantry | crawls at 30% speed | walks through | one mine deals 60 damage to a squad |
