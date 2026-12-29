@@ -55,6 +55,10 @@ internal readonly record struct ParticleLayer(ParticleEmitterDescriptor Descript
 
     internal Vector3 Drift => Wind * WindShare;
 
+    /// <summary>Clouds without sharp edges. Few large ones can stand for many of them.</summary>
+    internal bool IsSoft => Clip is { } clip ? !clip.Lies : FillsRadius || Descriptor.Visual is
+        ParticleVisualKind.Smoke or ParticleVisualKind.Dust or ParticleVisualKind.Explosion or ParticleVisualKind.Fire;
+
     internal ParticleLaunch Launch => Rise >= 0 ? ParticleLaunch.Rise : Descriptor.Effect == VfxEffectKind.EjectedCasing ? ParticleLaunch.Casing
         : Descriptor.Visual switch
         {

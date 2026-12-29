@@ -12,6 +12,8 @@ internal enum GameFramePass
     CopyTemporalPicture,
     CopyReflection,
     Particles,
+    Smoke,
+    SmokeBlend,
     CopyScene,
     CopyWorldDepth,
     // Come before the temporal blend if there is one.
@@ -24,7 +26,7 @@ internal enum GameFramePass
     Present
 }
 
-internal enum GameFrameTarget { Picture, Scene, Depth, OverlayDepth, Shadows, OcclusionSearch, Occlusion, Motion, Reflection }
+internal enum GameFrameTarget { Picture, Scene, Depth, OverlayDepth, Shadows, OcclusionSearch, Occlusion, Motion, Reflection, Smoke }
 
 /// <summary>Everything the order of a frame depends on. Two equal keys give the same graph.</summary>
 internal readonly record struct GameFrameKey(int Width, int Height, int BufferCount, bool LinearScene, float ResolutionScale,
@@ -44,7 +46,7 @@ internal sealed class GameFrame
         Key = key;
         Array.Fill(_passes, -1); Array.Fill(_targets, -1);
         var plan = new GraphicsFramePlan(key.Width, key.Height, key.BufferCount, key.LinearScene, key.ShadowResolution,
-            key.Atmosphere || key.ParticleDepth, key.ResolutionScale, key.ShadowCascades, key.AmbientOcclusion, key.Temporal, key.Reflections && key.ParticleDepth);
+            key.Atmosphere || key.ParticleDepth, key.ResolutionScale, key.ShadowCascades, key.AmbientOcclusion, key.Temporal, key.Reflections && key.ParticleDepth, key.LinearScene && key.ParticleDepth);
         OcclusionBytes = (plan.OcclusionSearch?.PayloadBytes ?? 0) + (plan.Occlusion?.PayloadBytes ?? 0);
         TemporalBytes = (plan.Motion?.PayloadBytes ?? 0) + (plan.History?.PayloadBytes ?? 0);
         var graph = new FrameGraphBuilder();
@@ -91,6 +93,15 @@ internal sealed class GameFrame
                 .Reads(depth, FrameTargetUse.PixelShaderRead);
             if (mirrored is { } reflection) particles.Reads(reflection, FrameTargetUse.PixelShaderRead);
             color = color.Next;
+            if (plan.Smoke is { } clouds)
+            {
+                // Frames with little smoke leave both passes out.
+                FrameTargetContent smoke = Target(GameFrameTarget.Smoke, clouds);
+                Pass(GameFramePass.Smoke, GraphicsTimingPass.Particles).Reads(depth, FrameTargetUse.PixelShaderRead).Writes(smoke, FrameTargetUse.RenderTarget);
+                Pass(GameFramePass.SmokeBlend, GraphicsTimingPass.Particles).Changes(color, FrameTargetUse.RenderTarget)
+                    .Reads(depth, FrameTargetUse.PixelShaderRead).Reads(smoke, FrameTargetUse.PixelShaderRead);
+                color = color.Next;
+            }
         }
         if (key.LinearScene)
         {

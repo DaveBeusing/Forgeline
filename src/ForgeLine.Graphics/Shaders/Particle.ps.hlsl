@@ -7,6 +7,19 @@ float Billow(float2 p) {
         lerp(Hash(cell + float2(0,1)), Hash(cell + float2(1,1)), part.x), part.y);
 }
 Texture2D<float> SceneDepth : register(t15);
+#ifdef PARTICLE_HALF
+#include "SmokeDepth.hlsli"
+#endif
+float DepthBehind(Output input) {
+    int2 size; SceneDepth.GetDimensions(size.x, size.y);
+#ifdef PARTICLE_HALF
+    return SmokeDepth(SceneDepth, int2(input.Position.xy), size);
+#else
+    return DepthInside(SceneDepth, int2(input.Position.xy), size);
+#endif
+}
+// Several particles behind each other let through as much as this one alone.
+float Together(float alpha, float layers) { return layers == 1 ? alpha : 1 - pow(saturate(1 - alpha), layers); }
 #ifdef PARTICLE_LOCAL_LIGHTS
 #include "LocalLightFrame.hlsli"
 cbuffer ParticleLights : register(b1) {
@@ -108,8 +121,7 @@ float4 ToOutput(float3 value, float alpha, float4 settings) {
 }
 #ifndef PARTICLE_NO_SHEET
 float4 PSSheet(Output input) {
-    int2 size; SceneDepth.GetDimensions(size.x, size.y);
-    float depth = DepthInside(SceneDepth, int2(input.Position.xy), size);
+    float depth = DepthBehind(input);
     float sceneZ = ViewDistance(depth, input.DepthSettings.xy), particleZ = ViewDistance(input.Position.z, input.DepthSettings.xy);
     float2 at = input.Picture;
     float fade = 1;
@@ -124,6 +136,7 @@ float4 PSSheet(Output input) {
     // Fade before the near plane clips a billboard into a hard edge.
     if (!ReadPicture(input.Shape.z).Lies) fade *= smoothstep(.25, 1.25, particleZ);
     color.a *= fade;
+    if (!ReadPicture(input.Shape.z).Lies) color.a = Together(color.a, input.DepthSettings.w);
     clip(color.a - .001);
     return ToOutput(color.rgb, color.a, input.OutputSettings);
 }
@@ -135,8 +148,7 @@ float4 PSMain(Output input) : SV_Target0 {
     if (input.Shape.z >= SheetKind) return PSSheet(input);
 #endif
     float radius = dot(input.Uv,input.Uv);
-    int2 size; SceneDepth.GetDimensions(size.x, size.y);
-    float depth = DepthInside(SceneDepth, int2(input.Position.xy), size);
+    float depth = DepthBehind(input);
     float sceneZ = ViewDistance(depth, input.DepthSettings.xy);
     float particleZ = ViewDistance(input.Position.z, input.DepthSettings.xy);
     bool grounded = (input.Shape.z >= 7.5 && input.Shape.z < 10.5) || input.Shape.z == 13;
@@ -175,7 +187,9 @@ float4 PSMain(Output input) : SV_Target0 {
         Output cloud = input;
         cloud.Shape.x = 1;
         cloud.Light.w = 72 + floor(frac(input.Shape.w * .37) * 3) * 24 + input.DepthSettings.z * 23;
-        value = ShadeSheet(cloud, input.Uv).rgb;
+        // The puff reaches further than its picture, whose colors say nothing where it is empty.
+        float4 picture = ShadeSheet(cloud, input.Uv);
+        value = lerp(value, picture.rgb, smoothstep(.1, .6, picture.a / max(input.Color.a, .001)));
     }
 #endif
     if (input.Shape.z == 7) {
@@ -188,6 +202,7 @@ float4 PSMain(Output input) : SV_Target0 {
     float alpha = input.Color.a * coverage * fade;
     if (input.Shape.z < 1.5 || input.Shape.z == 11 || input.Shape.z == 12) value += input.Color.rgb * SmokeLighting(input.WorldPosition);
     if (grounded) { alpha = mark.a; value = mark.rgb; }
+    else alpha = Together(alpha, input.DepthSettings.w);
     clip(alpha-.001);
     return ToOutput(value, alpha, input.OutputSettings);
 }

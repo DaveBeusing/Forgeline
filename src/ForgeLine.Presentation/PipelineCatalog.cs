@@ -43,6 +43,12 @@ public static class PipelineCatalog
         }
         GpuParticleRenderer.CreatePipeline(recorder);
         GpuParticleRenderer.CreatePipeline(recorder, hasSheet: true);
+        if (recorder.SceneOutput.Enabled)
+        {
+            GpuParticleRenderer.CreatePipeline(recorder, hasSheet: false, forSmoke: true);
+            GpuParticleRenderer.CreatePipeline(recorder, hasSheet: true, forSmoke: true);
+            SmokeLayerShader.Create(recorder);
+        }
         WaterRenderer.CreatePipeline(recorder, terrainDetail);
         foreach (bool depth in (ReadOnlySpan<bool>)[false, true])
         {

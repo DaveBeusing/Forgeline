@@ -14,6 +14,10 @@ public readonly record struct ParticleVfxDiagnostics(ParticleQuality Quality, in
     public ParticleTypeCounts ByType { get; init; }
     public int SuppressedEffects { get; init; }
     public int GroundMarks { get; init; }
+    /// <summary>Share of the soft particles that is drawn. The drawn ones are denser in return.</summary>
+    public float SmokeShare { get; init; }
+    /// <summary>Large smoke is drawn at half resolution.</summary>
+    public bool HalvesSmoke { get; init; }
 }
 
 public readonly record struct ParticleTypeCounts(int Smoke, int Dust, int Sparks, int Blast, int Fire, int Muzzle);
@@ -27,6 +31,7 @@ public sealed class ParticleVfxRenderer : IDisposable
     private readonly GroundMarkSubmission _groundMarks;
     private readonly ParticleClouds? _clouds;
     private readonly bool _linearOutput;
+    private readonly IGraphicsDevice _graphics;
     private bool _disposed;
     private readonly SettlementBuildingTransitions _settlementEffects = new();
 
@@ -35,6 +40,7 @@ public sealed class ParticleVfxRenderer : IDisposable
         TextureDetailQuality textureDetail = TextureDetailQuality.Full)
     {
         ArgumentNullException.ThrowIfNull(graphics);
+        _graphics = graphics;
         _settings = settings ?? ParticleSettings.Default; _settings.Validate();
         _lighting = lighting ?? SceneLightingSettings.Default; _lighting.Validate();
         _linearOutput = graphics.SceneOutput.Enabled;
@@ -78,6 +84,9 @@ public sealed class ParticleVfxRenderer : IDisposable
 
     internal ReadOnlySpan<GraphicsParticle> Particles => _submission.Particles;
     internal ParticleClouds? Clouds => _clouds;
+    /// <summary>Tests decide with it whether large smoke goes to half resolution.</summary>
+    internal bool? HalvesSmoke { get; set; }
+    internal bool DrawsSmokeSmall => _renderer?.DrawsSmokeSmall == true;
     public ParticleVfxDiagnostics Diagnostics { get; private set; }
     public int MaximumMeshFallbackEffects => _settings.MaximumFallbackEffects;
     /// <summary>Changes with every <see cref="Prepare"/>, so that a choice made from <see cref="Replaces"/> can be recognized as outdated.</summary>
@@ -102,6 +111,7 @@ public sealed class ParticleVfxRenderer : IDisposable
             }
         }
         else _settlementEffects.Clear();
+        _submission.AllowsHalfResolution = HalvesSmoke ?? _linearOutput && _graphics.MayUseEarlierFrames;
         _submission.Prepare(effectSnapshot, camera, width, height, deltaSeconds, paused);
         _groundMarks.Prepare(world.CurrentSnapshot?.GroundMarks, camera, width, height);
         Diagnostics = _submission.Diagnostics with { BufferBytes = (_renderer?.BufferBytes ?? 0) + (_clouds?.BufferBytes ?? 0), GroundMarks = _groundMarks.Marks.Length,

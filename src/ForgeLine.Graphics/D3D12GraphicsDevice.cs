@@ -171,7 +171,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
             _rtvHeap = _device.CreateDescriptorHeap(
                 new DescriptorHeapDescription(
                     DescriptorHeapType.RenderTargetView,
-                    (uint)configuration.BufferCount + 7));
+                    (uint)configuration.BufferCount + 8));
             _rtvDescriptorSize =
                 _device.GetDescriptorHandleIncrementSize(DescriptorHeapType.RenderTargetView);
             _dsvHeap = _device.CreateDescriptorHeap(
@@ -680,7 +680,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         _recordingNumber++;
         _constantOffset = 256;
         _shadowRecorded = _shadowRecording = _worldDrawRecorded = false;
-        _particleRecording = _particleRecorded = false;
+        _particleRecording = _particleRecorded = _smokeRecording = _smokeRecorded = false;
         _atmosphereView = null;
         _ambientOcclusionView = null;
         _recordedOcclusion = false;
@@ -915,6 +915,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         ReleaseDirectionalShadows();
         ReleaseParticleQueries();
         _reflectionCopy?.Dispose();
+        _smokeLayer?.Dispose();
         if (_renderTargets is not null)
         {
             ReleaseRenderTargets();
@@ -1382,6 +1383,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         CreateOcclusionViews();
         CreateTemporalViews();
         CreateReflectionView();
+        CreateSmokeView();
         CreateShadowViews();
     }
 
@@ -1391,6 +1393,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         ReleaseOcclusionViews();
         ReleaseTemporalViews();
         ReleaseTargetView(ref _reflectionDescriptor);
+        ReleaseTargetView(ref _smokeDescriptor);
         ReleaseShadowViews();
         ReleaseAtmosphereDepthView();
         ReleaseFrameTargets();

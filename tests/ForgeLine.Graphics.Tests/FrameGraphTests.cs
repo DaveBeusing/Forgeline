@@ -169,7 +169,9 @@ public sealed class FrameGraphTests
     {
         var frame = new GameFrame(Key(true, scale, true, true, 4096));
         var memory = Place(frame);
-        Assert.Equal(shares, memory.TotalBytes < memory.SeparateBytes);
+        // The smoke always finds a place in the memory of the shadow map.
+        Assert.True(memory.TotalBytes < memory.SeparateBytes);
+        Assert.True(memory.Overlap(frame.IndexOf(GameFrameTarget.Smoke), frame.IndexOf(GameFrameTarget.Shadows)));
         if (shares)
             Assert.True(memory.Overlap(frame.IndexOf(GameFrameTarget.OverlayDepth), frame.IndexOf(GameFrameTarget.Shadows)));
         TestContext.Current.TestOutputHelper?.WriteLine($"scale {scale}: {memory.TotalBytes} of {memory.SeparateBytes} bytes");

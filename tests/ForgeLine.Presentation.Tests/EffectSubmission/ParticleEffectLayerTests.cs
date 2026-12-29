@@ -88,10 +88,11 @@ public sealed class ParticleEffectLayerTests
             .Select(i => ParticleEffectSubmissionTests.Effect((uint)i, VfxEffectKind.ExplosionVehicle, position: new(i - 30, 0, 0))).ToArray();
         var world = ParticleEffectSubmissionTests.World(effects);
         for (int i = 0; i < 12; i++) submission.Prepare(world, ParticleEffectSubmissionTests.Camera(280), 1280, 720, i == 0 ? 0 : .1, false);
-        Assert.True(submission.Diagnostics.DroppedParticles > 0);
         Assert.Equal(60, submission.Diagnostics.ActiveEmitters);
         Assert.Equal(0, submission.Diagnostics.SuppressedEffects);
-        Assert.Equal(60 * 2, Visuals(submission).Count(x => x == ParticleVisualKind.Explosion));
+        // Fewer clouds stand for all of them, but no fireball is missing.
+        Assert.InRange(Visuals(submission).Count(x => x == ParticleVisualKind.Explosion), 60, 60 * 4);
+        Assert.Equal(0UL, submission.Diagnostics.DroppedParticles);
     }
 
     [Fact]
