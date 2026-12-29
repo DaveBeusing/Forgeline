@@ -15,13 +15,15 @@ public class FortificationBenchmarks
     private readonly FortificationRouteCheck _check = new();
     private MatchRuntime _match = null!;
     private AxisAlignedBounds[] _obstacles = [];
-    private AxisAlignedBounds[] _walls = [];
+    private AxisAlignedBounds[] _walls = [], _traps = [], _wire = [];
     private NavigationSectorSettings _sectors = null!;
     private Vector3 _start, _end;
 
-    /// <summary>Two players with as many walls as the limit allows.</summary>
-    [Params(0, 2 * Fortification.MaximumPerPlayer)]
-    public int Walls { get; set; }
+    public enum Defences { None, Walls, WireAndTraps }
+
+    /// <summary>Two players with as many field defences as the limit allows.</summary>
+    [ParamsAllValues]
+    public Defences With { get; set; }
 
     [GlobalSetup]
     public void Setup()
@@ -36,12 +38,14 @@ public class FortificationBenchmarks
         Vector3 home = _match.Battlefield.Starts[0].Position;
         _start = home + new Vector3(-120, 0, 80);
         _end = _start + new Vector3((Fortification.MaximumLineSegments - 1) * Cell, 0, 0);
-        _walls = new AxisAlignedBounds[Walls];
-        for (int wall = 0; wall < Walls; wall++)
+        var segments = new AxisAlignedBounds[With == Defences.None ? 0 : 2 * Fortification.MaximumPerPlayer];
+        for (int wall = 0; wall < segments.Length; wall++)
         {
             var center = new Vector3((20 + wall % 32) * Cell + Cell / 2, 0, (40 + wall / 32 * 2) * Cell);
-            _walls[wall] = new(center - new Vector3(7.45f, 0, 1.45f), center + new Vector3(7.45f, 2.6f, 1.45f));
+            segments[wall] = new(center - new Vector3(7.45f, 0, 1.45f), center + new Vector3(7.45f, 2.6f, 1.45f));
         }
+        if (With == Defences.Walls) _walls = segments;
+        else (_traps, _wire) = (segments[..(segments.Length / 2)], segments[(segments.Length / 2)..]);
     }
 
     [GlobalCleanup]
@@ -50,7 +54,7 @@ public class FortificationBenchmarks
     /// <summary>Runs once in the tick in which any building or wall appears or disappears.</summary>
     [Benchmark]
     public NavigationWorld RebuildNavigation() =>
-        NavigationWorld.Build(_match.Terrain, _obstacles, _match.Services.Navigation.World.Grid.Settings, _sectors, walls: _walls);
+        NavigationWorld.Build(_match.Terrain, _obstacles, _match.Services.Navigation.World.Grid.Settings, _sectors, walls: _walls, traps: _traps, wire: _wire);
 
     /// <summary>Runs in every tick while the player drags a line of the greatest length.</summary>
     [Benchmark]
