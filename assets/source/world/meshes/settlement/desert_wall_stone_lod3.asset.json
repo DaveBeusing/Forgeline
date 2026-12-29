@@ -1,0 +1,9 @@
+{
+  "id": "mesh.world.settlement.desert_wall_stone_lod3",
+  "type": "mesh",
+  "source": "settlement.views.json",
+  "viewsOf": "mesh.world.settlement.desert_wall_stone_lod1",
+  "materialReferences": [
+    "material.world.settlement.views"
+  ]
+}

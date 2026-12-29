@@ -41,9 +41,19 @@ internal sealed class ParticleEffectSubmission
     private ulong _emitted, _dropped;
     private bool _prepared;
 
-    internal ParticleEffectSubmission(ParticleSettings settings, ReadOnlySpan<bool> available, ParticleGround? ground = null,
-        Vector3? directionToLight = null, Vector3? cloudLight = null)
+    private readonly float _dust;
+
+    /// <summary>Dry ground throws up more dust behind a vehicle.</summary>
+    private float Scale(in RenderInstance instance)
     {
+        float scale = ParticleEffectDefinitions.Scale(instance);
+        return instance.VfxFeature.Kind == VfxEffectKind.PersistentDust ? MathF.Min(ParticleEffectDefinitions.MaximumScale, scale * _dust) : scale;
+    }
+
+    internal ParticleEffectSubmission(ParticleSettings settings, ReadOnlySpan<bool> available, ParticleGround? ground = null,
+        Vector3? directionToLight = null, Vector3? cloudLight = null, float dust = 1)
+    {
+        _dust = dust;
         _cloudLight = cloudLight ?? Vector3.One;
         _ground = ground;
         Vector3 sun = Vector3.Normalize(directionToLight ?? Vector3.UnitY);
@@ -137,7 +147,7 @@ internal sealed class ParticleEffectSubmission
                 useFallback = true;
             if (!useFallback) _authorized.Add(key, -1);
             if (!float.IsFinite(distance) || definition.MaximumDistance <= 0 || distance > definition.MaximumDistance) continue;
-            float reach = useFallback ? MathF.Max(definition.MeshReach, instance.Transform.Scale.Length() * 2) : definition.Reach * ParticleEffectDefinitions.Scale(instance);
+            float reach = useFallback ? MathF.Max(definition.MeshReach, instance.Transform.Scale.Length() * 2) : definition.Reach * Scale(instance);
             if (ParticleEffectDefinitions.HasRibbon(instance.VfxFeature.Kind)) reach = MathF.Max(reach, instance.Transform.Scale.Z);
             if (!float.IsFinite(reach)) continue;
             var bounds = new AxisAlignedBounds(position - new Vector3(reach), position + new Vector3(reach));
@@ -197,7 +207,7 @@ internal sealed class ParticleEffectSubmission
             int tier = pass - candidate.Priority;
             if (tier is < 0 or > 2) continue;
             RenderInstance instance = snapshot!.GetInstance(candidate.InstanceIndex);
-            float scale = ParticleEffectDefinitions.Scale(instance);
+            float scale = Scale(instance);
             foreach (ref readonly ParticleLayer layer in ParticleEffectDefinitions.All[(int)candidate.Key.Kind].Layers.AsSpan())
             {
                 if (layer.Tier != tier || layer.Extra && _settings.Quality == ParticleQuality.Low) continue;

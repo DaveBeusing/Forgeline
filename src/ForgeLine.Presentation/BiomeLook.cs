@@ -22,7 +22,6 @@ public sealed record BiomeLook
 {
     public static BiomeLook Temperate { get; } = new() { Id = BiomeProfiles.Temperate };
 
-    // The desert borrows the temperate materials until it gets its own.
     private static readonly BiomeLook[] Looks =
     [
         Temperate,
@@ -54,13 +53,18 @@ public sealed record BiomeLook
         },
         new()
         {
-            Id = BiomeProfiles.Desert, Camouflage = UnitCamouflage.Desert,
+            Id = BiomeProfiles.Desert, Camouflage = UnitCamouflage.Desert, Season = ForestSeason.Dry,
             Ground =
             [
-                new(TerrainMaterialSlot.GrassGround, TerrainMaterialSlot.Dirt, new(1, .90f, .70f)), new(TerrainMaterialSlot.Dirt, TerrainMaterialSlot.Gravel, new(1, .86f, .64f)),
-                new(TerrainMaterialSlot.Mud, TerrainMaterialSlot.Dirt, new(.86f, .72f, .54f)), new(TerrainMaterialSlot.Rock, TerrainMaterialSlot.Rock, new(1, .86f, .68f))
+                new(TerrainMaterialSlot.GrassGround, TerrainMaterialSlot.Dirt, Vector3.One) { Own = "material.world.desert.fine_sand" },
+                new(TerrainMaterialSlot.Dirt, TerrainMaterialSlot.Dirt, Vector3.One) { Own = "material.world.desert.packed_sand" },
+                new(TerrainMaterialSlot.Gravel, TerrainMaterialSlot.Gravel, Vector3.One) { Own = "material.world.desert.gravel_plain" },
+                new(TerrainMaterialSlot.Mud, TerrainMaterialSlot.Dirt, Vector3.One) { Own = "material.world.desert.dry_riverbed" },
+                new(TerrainMaterialSlot.Rock, TerrainMaterialSlot.Rock, Vector3.One) { Own = "material.world.desert.desert_rock" }
             ],
-            SunColor = new(1, .95f, .84f), SkyColor = new(.96f, .98f, 1), HazeColor = new(1, .92f, .78f), Water = new(.050f, .090f, .070f)
+            // Single dry tufts. The sun is warm and the open sky fills the shadows with blue.
+            Meadow = new(0, .05f), Dust = 1.6f,
+            SunColor = new(1, .92f, .76f), SkyColor = new(.80f, .92f, 1), HazeColor = new(1, .92f, .78f), Water = new(.050f, .090f, .070f)
         }
     ];
 
@@ -78,6 +82,8 @@ public sealed record BiomeLook
     internal Vector2 Meadow { get; init; } = Vector2.UnitX;
     /// <summary>How much moss grows on houses and walls, from 0 to 1.</summary>
     public float Moss { get; init; }
+    /// <summary>How large the dust behind vehicles grows, against the temperate climate.</summary>
+    internal float Dust { get; init; } = 1;
     /// <summary>Leaves drift through the air.</summary>
     public bool Leaves { get; init; }
     /// <summary>Pumpkins ripen on the fields, wood is stacked for the winter and camps stand on the harvested land.</summary>
@@ -144,10 +150,12 @@ public sealed record BiomeLook
     internal bool Uses(string assetId)
     {
         foreach (BiomeLook look in Looks)
-            if (look != this && assetId.Contains(look.Mark, StringComparison.Ordinal)) return false;
+            if (look != this && (assetId.Contains(look.Mark, StringComparison.Ordinal) || assetId.Contains(look.Kit, StringComparison.Ordinal))) return false;
         return true;
     }
 
     // Everything that belongs to one climate has its name in the id, such as material.world.winter.fresh_snow.
-    private string Mark => ".world." + Id.Split('.')[1] + ".";
+    private string Mark { get => field ??= ".world." + Id.Split('.')[1] + "."; }
+    // The same for models of a kit that all climates share, such as mesh.world.settlement.desert_house.
+    private string Kit { get => field ??= "." + Id.Split('.')[1] + "_"; }
 }

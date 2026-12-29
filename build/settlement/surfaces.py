@@ -28,6 +28,12 @@ WALLS = {
     'sheet_blue': ('sheet', (88, 112, 132), (72, 78, 84)),
     'sheet_rust': ('sheet', (142, 98, 68), (90, 74, 62)),
 }
+# The walls of a dry country. Their cells follow all others.
+DRY_WALLS = {
+    'clay': ('plaster', (184, 148, 106), (150, 112, 76)),
+    'lime': ('plaster', (214, 202, 178), (112, 132, 138)),
+    'sandstone': ('brick', (188, 158, 116), (206, 186, 150)),
+}
 WALL_PARTS = ('plain', 'window', 'window_dark', 'door')
 SURFACES = (
     'roof_tile_red', 'roof_tile_brown', 'roof_slate', 'roof_sheet', 'roof_sheet_rust', 'roof_bitumen', 'roof_gravel',
@@ -46,7 +52,7 @@ ADDITIONS = (
     'shutter_green', 'shutter_blue', 'shutter_brown', 'door_green', 'door_blue', 'door_brown', 'door_steel',
     'pane_broken', 'pane_boarded', 'pane_blind', 'gutter', 'grille', 'sign_red', 'sign_blue', 'sign_green', 'sign_yellow',
     'cloth_white', 'cloth_red', 'cloth_blue', 'firewood', 'soil', 'sand', 'greenhouse', 'mesh_wire', 'clock', 'louvre',
-    'pumpkin', 'canvas')
+    'pumpkin', 'canvas', *(f'{wall}.{part}' for wall in DRY_WALLS for part in (*WALL_PARTS, 'trim', 'worn')), 'roof_clay', 'dome')
 CELLS |= {name: len(CELLS) + index for index, name in enumerate(ADDITIONS)}
 if len(CELLS) > GRID * GRID:
     raise ValueError('Settlement atlas is full')
@@ -120,7 +126,7 @@ def bricks(cell, columns, rows, mortar=(168, 160, 148), depth=.012):
 
 
 def wall_base(name):
-    kind, colour, _ = WALLS[name]
+    kind, colour, _ = (WALLS | DRY_WALLS)[name]
     cell = Cell(name, colour)
     if kind == 'plaster':
         weather(cell, .09)
@@ -128,7 +134,10 @@ def wall_base(name):
         cell.blend(fallen * .75, (128, 100, 80))
         cell.height -= fallen * .015
     elif kind == 'brick':
-        bricks(cell, 12, 36)
+        if name == 'sandstone':
+            bricks(cell, 5, 9, (150, 128, 96), .02)
+        else:
+            bricks(cell, 12, 36)
         weather(cell, .1)
     elif kind == 'panel':
         weather(cell, .07)
@@ -222,7 +231,7 @@ def opening(cell, x0, y0, x1, y1, trim, glass, bars, broken=False):
 
 
 def wall_cell(name, part):
-    kind, _, trim = WALLS[name]
+    kind, _, trim = (WALLS | DRY_WALLS)[name]
     if part == 'trim':
         cell = Cell(f'{name}.trim', trim, .8)
         weather(cell, .08)
@@ -330,7 +339,8 @@ def addition(name):
         'grille': (72, 76, 78), 'sign_red': (142, 46, 38), 'sign_blue': (48, 78, 122), 'sign_green': (52, 96, 66),
         'sign_yellow': (188, 150, 62), 'cloth_white': (212, 210, 202), 'cloth_red': (160, 62, 54), 'cloth_blue': (92, 118, 152),
         'firewood': (92, 68, 46), 'soil': (78, 60, 44), 'sand': (184, 164, 122), 'greenhouse': (150, 168, 164),
-        'mesh_wire': (92, 94, 92), 'clock': (196, 190, 172), 'louvre': (76, 66, 54), 'pumpkin': (204, 108, 34), 'canvas': (118, 112, 82)}
+        'mesh_wire': (92, 94, 92), 'clock': (196, 190, 172), 'louvre': (76, 66, 54), 'pumpkin': (204, 108, 34), 'canvas': (118, 112, 82),
+        'roof_clay': (190, 160, 118), 'dome': (74, 128, 132)}
     cell = Cell(name, colours[name])
     if name == 'roof_tile_grey':
         roof(name, cell)
@@ -389,6 +399,20 @@ def addition(name):
         cell.shade(1 + .10 * cell.noise(9))
         cell.height -= .012 * rib ** 3
         cell.rough[:] = .55
+    elif name == 'roof_clay':
+        weather(cell, .1)
+        crack = np.abs(cell.noise(5, 4)) < .02
+        cell.blend(crack * .5, (132, 104, 72))
+        cell.height -= crack * .006
+    elif name == 'dome':
+        # Glazed tiles in rings, some of them pale or gone.
+        rows, columns = 9, 9
+        row = (cell.y * rows).astype(int)
+        draw = cell.rng.random((rows, columns))[row, ((cell.x * columns + row % 2 * .5) % columns).astype(int)]
+        cell.shade(.86 + .28 * draw)
+        cell.blend((draw > .93) * .8, (186, 168, 132))
+        cell.blend(((cell.y * rows) % 1 < .08) * .6, (52, 84, 88))
+        cell.rough[:] = .42
     elif name == 'canvas':
         cell.shade(1 + .10 * cell.noise(6, 4) - .10 * (np.abs(((cell.x * 4) % 1) - .5) > .47))
         cell.height += .004 * cell.noise(60, 1)

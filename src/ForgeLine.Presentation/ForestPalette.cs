@@ -16,6 +16,9 @@ internal static class ForestPalette
     private static readonly string[] Planted = Names("oak_b", "oak_a", "beech_b", "beech_a", "birch_b");
     private static readonly string[] Poplars = Names("poplar_a", "poplar_b", "poplar_c");
 
+    private static readonly string[] Palms = Names("palm_a", "palm_b", "palm_c");
+    private static readonly string[] ThornTrees = Names("acacia_a", "acacia_b"), ThornBushes = Names("thorn_a", "thorn_b");
+
     private static string[] Names(params string[] names) => [.. names.Select(static n => ForestCatalog.Get(n).AssetId)];
 
     /// <summary>The plant that is drawn in place of a model of an older map, or null.</summary>
@@ -32,6 +35,24 @@ internal static class ForestPalette
             _ => null
         };
         return choices?[(int)(pick * choices.Length)];
+    }
+
+    /// <summary>The plant of a dry country in place of a plant of the forest kit, and its height against that plant.</summary>
+    internal static (string AssetId, float Height) InDryLand(string assetId, double pick)
+    {
+        ForestModel? model = ForestCatalog.Find(assetId);
+        // Nobody plants a poplar here. Of the wild trees only few find enough water, so a wood becomes open scrub.
+        if (Array.IndexOf(Poplars, assetId) >= 0) return (Choose(Palms, pick), .66f);
+        double rest = pick * 20 % 1;
+        return model?.Plant switch
+        {
+            ForestPlant.Tree when pick < .10 => (Choose(ThornTrees, rest), .36f),
+            ForestPlant.Tree => (Choose(ThornBushes, rest), .11f),
+            ForestPlant.Shrub => (Choose(ThornBushes, rest), .42f),
+            _ => (assetId, 1)
+        };
+
+        static string Choose(string[] plants, double pick) => plants[(int)(pick * plants.Length)];
     }
 
     /// <summary>Turns the scale of a plant into the size of its model at the same height.</summary>

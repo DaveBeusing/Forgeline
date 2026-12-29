@@ -315,8 +315,79 @@ def mossy_concrete():
     return height + moss * (.10 + .06 * cushion), color, rough + (.95 - rough) * moss, relief
 
 
+def fine_sand():
+    # Loose sand: the wind drew ripples across it. They fork, and in some places it blew them away again.
+    drift = layers(4, 1001, 4, .5) * .5 + .5
+    bend = layers(4, 1011, 4) * 1.5 + layers(12, 1015, 3) * .22
+    phase = (Y * 17 + bend) % 1
+    # The side in the lee is steeper than the one that the wind climbs.
+    ripple = np.where(phase < .72, phase / .72, (1 - phase) / .28)
+    ripple = ripple * ripple * (3 - 2 * ripple) * (.45 + .55 * smooth(-.35, .35, layers(5, 1021, 3)))
+    grain, coarse = layers(256, 1031, 2), layers(64, 1041, 3)
+    height = .2 + drift * .3 + ripple * .30 + grain * .02
+    tone = (ripple - .4) * 17 + grain * 7 + coarse * 4 + (drift - .5) * 10
+    color = np.asarray([206, 176, 128], np.float32) + tone[..., None] * [1, .96, .84]
+    return height, color, .95 - .06 * smooth(.3, .9, grain), 7
+
+
+def packed_sand():
+    # Sand that wheels and feet pressed hard, with a thin broken crust, loose rests and small stones.
+    base = layers(7, 1101, 6, .55) * .5 + .5
+    plates = Cells(24, 1111, .9)
+    crust = smooth(-.15, .3, layers(6, 1121, 4))
+    crack = (1 - smooth(.01, .06, plates.second - plates.first)) * crust
+    fine, grain = layers(96, 1131, 3), layers(256, 1141, 2)
+    pebbles = Cells(70, 1151).stones(.22, .08, .30)
+    height = .34 + base * .26 + crust * (.08 + plates.random(0) * .06) - crack * .15 + fine * .05 + pebbles * .2
+    tone = (base - .5) * 28 + (crust - .5) * 9 + fine * 9 + grain * 5 - crack * 24
+    color = np.asarray([184, 150, 104], np.float32) + tone[..., None] * [1, .95, .84]
+    color = paint(color, [150, 132, 106], fine * 14, smooth(.03, .25, pebbles) * .85)
+    return height, color, np.full_like(height, .93), 8
+
+
+def gravel_plain():
+    # The wind carried the sand away and left a pavement of dark, polished stones.
+    bed = layers(9, 1201, 5) * .5 + .5
+    grain = layers(256, 1211, 2)
+    height, color = bed * .24 + grain * .012, np.asarray([178, 148, 106], np.float32) + ((bed - .5) * 26 + grain * 8)[..., None]
+    share = .35 + .5 * smooth(-.35, .3, layers(6, 1221, 4))
+    for cells, tall, most in ((Cells(128, 1231), .22, 1.), (Cells(72, 1241), .36, .7), (Cells(27, 1251), .52, .24)):
+        stones = cells.stones(share * most, .22, .50)
+        shade = (cells.random(1) - .5) * 46 + stones * 16 - 10
+        warm = (cells.random(2) - .3) * 26
+        tint = np.stack([126 + warm, 108 + warm * .5, 88 - warm * .1], -1) + shade[..., None]
+        level = stones * tall + height * .4
+        top = (stones > .03) & (level > height)
+        color, height = np.where(top[..., None], tint, color), np.where(top, level, height)
+    return height, color, np.full_like(height, .86), 8
+
+
+def dry_riverbed():
+    # Clay that dried after the last flood: plates in two sizes with raised rims, and sand in the wide cracks.
+    plates, small = Cells(13, 1301, .5), Cells(38, 1311, .5)
+    gap, split = plates.second - plates.first, small.second - small.first
+    crack, fissure = 1 - smooth(.03, .13, gap), (1 - smooth(.02, .10, split)) * (plates.random(3) < .7)
+    rim = np.exp(-((gap - .19) / .08) ** 2)
+    fine, soft = layers(128, 1321, 3), layers(10, 1331, 4) * .5 + .5
+    height = .5 + plates.random(0) * .12 + rim * .10 + soft * .08 + fine * .02 - crack * .42 - fissure * .16
+    tone = (plates.random(1) - .5) * 20 + rim * 11 + (soft - .5) * 14 + fine * 6 - fissure * 34
+    color = np.asarray([172, 146, 112], np.float32) + tone[..., None] * [1, .95, .86]
+    color = paint(color, [122, 94, 62], fine * 14, crack * .85)
+    return height, color, .90 + .05 * crack, 9
+
+
+def desert_rock():
+    # The same broken layers as at home, warm in color, with sand in every hollow.
+    height, color, rough, relief = rock()
+    grey = color.mean(-1, keepdims=True)
+    color = np.asarray([172, 134, 92], np.float32) + (grey - grey.mean()) * [1.05, .95, .80]
+    sand = smooth(.44, .20, height + layers(24, 1411, 3) * .06)
+    color = paint(color, [204, 172, 122], layers(128, 1421, 3) * 9, sand * .9)
+    return np.maximum(height, .26 + layers(12, 1431, 3) * .02), color, rough, relief
+
+
 # These belong to one climate, all others to the terrain of every map.
-CLIMATES = {'golden_grass': 'autumn', 'wet_dirt': 'autumn', 'mossy_concrete': 'autumn', 'fresh_snow': 'winter', 'trampled_snow': 'winter', 'frozen_mud': 'winter'}
+CLIMATES = {'fine_sand': 'desert', 'packed_sand': 'desert', 'gravel_plain': 'desert', 'dry_riverbed': 'desert', 'desert_rock': 'desert', 'golden_grass': 'autumn', 'wet_dirt': 'autumn', 'mossy_concrete': 'autumn', 'fresh_snow': 'winter', 'trampled_snow': 'winter', 'frozen_mud': 'winter'}
 
 # Texture name, recipe and average color. The averages keep the ground as bright as the maps were tuned for.
 SURFACES = {
@@ -324,6 +395,8 @@ SURFACES = {
     'bedrock': (rock, (130, 128, 118)), 'crushed_gravel': (gravel, (121, 117, 103)), 'concrete_base': (concrete, (152, 150, 138)),
     'dark_ash': (ash, (68, 66, 59)),
     'fresh_snow': (fresh_snow, (212, 218, 226)), 'trampled_snow': (trampled_snow, (170, 173, 176)), 'frozen_mud': (frozen_mud, (112, 106, 98)),
+    'fine_sand': (fine_sand, (188, 160, 116)), 'packed_sand': (packed_sand, (166, 136, 96)), 'gravel_plain': (gravel_plain, (144, 121, 90)),
+    'dry_riverbed': (dry_riverbed, (156, 131, 99)), 'desert_rock': (desert_rock, (152, 122, 87)),
     'golden_grass': (golden_grass, (146, 120, 70)), 'wet_dirt': (wet_dirt, (108, 86, 60)), 'mossy_concrete': (mossy_concrete, (138, 134, 116)),
 }
 
