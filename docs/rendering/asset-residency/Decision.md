@@ -16,7 +16,7 @@ Cancellation is checked at every publication boundary. No unsupported worker int
 
 GPU publication uses the existing initialized static-buffer and texture contracts, on the render
 owner, in similarly bounded steps. Required readiness means the complete plan is published. The
-96-MiB geometry plus texture-mip policy is logical data, not physical heap allocation; skins/clips
+128-MiB geometry plus texture-mip policy is logical data, not physical heap allocation; skins/clips
 retain their separate existing bounds. Allocator padding, staging and DXGI usage require native
 observations and remain separate metrics. Initial readiness/cold construction costs are measured,
 not removed from the evidence by shifting the warmup start.
@@ -68,8 +68,8 @@ by the existing device implementation before CreateTexture returns; GPU consumpt
 its queue-ordered transfer and barrier. Required startup publication therefore does not issue one
 blocking fence wait per material texture. No backend queue, barrier or fence semantics are changed.
 
-The 96-MiB geometry/mip cap is per live device/catalog/profile store. With the explicit limit of
-two live generations, at most 192 MiB of that logical data can be pinned during reconstruction.
+The 128-MiB geometry/mip cap is per live device/catalog/profile store. With the explicit limit of
+two live generations, at most 256 MiB of that logical data can be pinned during reconstruction.
 Terrain chunks, transient frame buffers, render targets, native allocator padding and CPU decode
 storage are separately bounded/observed systems and are not silently included in that number.
 
