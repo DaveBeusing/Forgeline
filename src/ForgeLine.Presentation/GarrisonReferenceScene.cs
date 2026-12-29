@@ -38,17 +38,19 @@ internal static class GarrisonReferenceScene
 
         bool assault = kind == VisualReferenceSceneKind.AssaultedHouse;
         var attackers = new List<EntityId>();
-        if (assault) Enter(blockPlace, block, 0, Enemy);
+        if (assault) for (int i = 0; i < 2; i++) Enter(blockPlace, block, i, Enemy);
         else for (int i = 0; i < 3; i++) Enter(blockPlace, block, i, Player);
         Enter(housePlace, house, 0, Player);
         Vector2 middle = block.Door + block.Outward * (assault ? -6 : 1);
-        for (int tick = 0; tick < (assault ? 3 : 1) * Ticks; tick++)
+        for (int tick = 0; tick < Ticks; tick++)
         {
             if (tick == Ticks / 2 && assault)
                 for (int i = 0; i < 2; i++)
                 {
                     Vector2 along = new(block.Outward.Y, -block.Outward.X);
-                    attackers.Add(match.UnitFactory.Create(match.Services.UnitDefinitions[UnitIds.RifleSquad], Ground(block.Door + block.Outward * 30 + along * (i * 12 - 6)), Player));
+                    EntityId attacker = match.UnitFactory.Create(match.Services.UnitDefinitions[UnitIds.RifleSquad], Ground(block.Door + block.Outward * 30 + along * (i * 12 - 6)), Player);
+                    entities.SetComponent(attacker, new FirePolicyState(FirePolicy.HoldFire));
+                    attackers.Add(attacker);
                 }
             else if (tick == Ticks / 2)
             {
@@ -86,6 +88,8 @@ internal static class GarrisonReferenceScene
         {
             Vector2 side = new(home.Outward.Y, -home.Outward.X);
             EntityId squad = match.UnitFactory.Create(match.Services.UnitDefinitions[UnitIds.RifleSquad], Ground(home.Door + home.Outward * 3 + side * (number * 2 - 2)), owner);
+            // Nobody shoots before the player gives the order.
+            if (assault) entities.SetComponent(squad, new FirePolicyState(FirePolicy.HoldFire));
             entities.AddComponent(squad, new GarrisonOrder(place, owner, match.Simulation.CurrentTick, default, default));
         }
     }

@@ -375,7 +375,7 @@ Strength is health. Engineers count 70 %, defenders 30 % more, suppressed squads
 
 During the fight the badge says `FIGHT INSIDE`, and grenades and shots flash out of the windows, but only while the player knows one of the squads inside. Player buildings, such as a Command Core, cannot be stormed.
 
-![Two squads about to storm an apartment block with an enemy squad inside](evidence/building-assault/outlook.jpg)
+![The odds of storming an apartment block with two known enemy squads on the roof and at the windows](evidence/building-assault/outlook.jpg)
 
 The rules are in `CloseCombatRules`. `GarrisonSystem` runs them for the match.
 
