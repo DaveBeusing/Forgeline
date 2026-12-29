@@ -46,7 +46,7 @@ internal sealed class InfantryMarkers
         {
             ref readonly InstanceCore instance = ref instances.Core(i);
             UnitId unit = instance.Features.Unit.Unit;
-            if (!instance.UnitFeature.IsSpecified || instance.UnitFeature.IsWreck || !instance.Selectable.Owner.IsSpecified ||
+            if (!instance.UnitFeature.IsSpecified || instance.UnitFeature.IsWreck || instance.Motion?.IsDying == true || !instance.Selectable.Owner.IsSpecified ||
                 (instance.Visibility & RenderVisibilityMask.World) == 0) continue;
             bool enemy = instance.Selectable.Owner != player;
             if (!enemy && (!showOwn || unit != UnitIds.RifleSquad && unit != UnitIds.CombatEngineer)) continue;

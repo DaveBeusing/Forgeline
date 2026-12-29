@@ -3,6 +3,7 @@ using ForgeLine.Assets;
 using ForgeLine.Core;
 using ForgeLine.Jobs;
 using ForgeLine.Presentation;
+using ForgeLine.Presentation.Squads;
 
 namespace ForgeLine.Rendering.Benchmarks;
 
@@ -19,6 +20,10 @@ public class SoldierPosesBenchmarks : IDisposable
     /// <summary>Whether all squads are just changing from one action to another, which is the most expensive case.</summary>
     [Params(false, true)]
     public bool Changing { get; set; }
+
+    /// <summary>Whether every soldier has a place and an action of his own, as in a match.</summary>
+    [Params(false, true)]
+    public bool Spread { get; set; }
 
     [Params(0, 3)]
     public int Helpers { get; set; }
@@ -40,6 +45,7 @@ public class SoldierPosesBenchmarks : IDisposable
         {
             InfantryAnimationPose pose = new(true, (InfantryAction)(i % actions), i * .137, true);
             if (Changing) pose = pose with { From = InfantryAction.Walk, FromPhase = i * .071, FromLoop = true, FromShare = .2 + i % 4 * .2 };
+            if (Spread) pose = pose with { Soldiers = new([.. Enumerable.Range(0, SquadSoldiers.Count).Select(k => new Soldier(true, new(k % 2 * 3 - 1.5f, k / 2 * 3 - 1.5f), k * .4f, 0, pose with { Phase = pose.Phase + k * .2 }, default))]) };
             _squads[i] = new(i, skins[i / 13 % 2], pose, new EntityId((uint)i + 1, 1), 0, 1, 40, true, false);
         }
         for (int frame = 0; frame < 8; frame++) OneFrame();

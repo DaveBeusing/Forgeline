@@ -4,6 +4,7 @@ using ForgeLine.Assets;
 using ForgeLine.Core;
 using ForgeLine.Graphics;
 using ForgeLine.Jobs;
+using ForgeLine.Presentation.Squads;
 using ForgeLine.Presentation.WorldTables;
 
 namespace ForgeLine.Presentation;
@@ -159,12 +160,15 @@ internal sealed class SoldierPoses(IGraphicsDevice graphics) : IBlockWork, IDisp
         uint seed = Mix(squad.Entity.Index * 0x9E3779B1u ^ squad.Entity.Generation * 0x85EBCA77u ^ squad.Identity);
         bool coarse = squad.Coarse || squad.Simple;
         int joints = skin.Parents.Length;
+        bool alone = pose.Soldiers is not null && skin.FigureCount == SquadSoldiers.Count;
         for (int figure = 0; figure < skin.FigureCount; figure++)
         {
-            SoldierPlan plan = Plan(squad, seed, figure, coarse);
-            if (plan.IsPlain) PoseFromClip(skin, plan.Action, figure, target); else PoseInLayers(skin, plan, figure, target);
+            if (!alone) { PoseFigure(squad, seed, figure, coarse, target); continue; }
+            Soldier soldier = pose.SoldierAt(figure);
+            if (soldier.IsPresent) PoseFigure(squad with { Pose = soldier.Pose }, seed, figure, coarse, target);
+            PlaceFigure(skin, figure, soldier, pose.Slope, target);
         }
-        if (pose.Slope != Vector2.Zero)
+        if (!alone && pose.Slope != Vector2.Zero)
             // Every soldier stands upright on his own piece of the hill.
             for (int joint = 0; joint < joints; joint++) target[joint * 3 + 1] += target[joint * 3] * pose.Slope.X + target[joint * 3 + 2] * pose.Slope.Y;
         if (squad.Detail < 1)
@@ -174,6 +178,30 @@ internal sealed class SoldierPoses(IGraphicsDevice graphics) : IBlockWork, IDisp
                 target[joint * 3 + 1] = Vector4.Lerp(Vector4.UnitY, target[joint * 3 + 1], squad.Detail);
                 target[joint * 3 + 2] = Vector4.Lerp(Vector4.UnitZ, target[joint * 3 + 2], squad.Detail);
             }
+    }
+
+    private static void PoseFigure(in SoldierSquad squad, uint seed, int figure, bool coarse, Span<Vector4> target)
+    {
+        SoldierPlan plan = Plan(squad, seed, figure, coarse);
+        if (plan.IsPlain) PoseFromClip(squad.Skin, plan.Action, figure, target); else PoseInLayers(squad.Skin, plan, figure, target);
+    }
+
+    // The clips show a soldier in his fixed place in the mesh. This takes him to where he is.
+    private static void PlaceFigure(RuntimeSkinBinding skin, int figure, in Soldier soldier, Vector2 slope, Span<Vector4> target)
+    {
+        (float sine, float cosine) = MathF.SinCos(soldier.Turn);
+        Vector2 from = SquadSoldiers.MeshPlaces[figure] / GameScale, to = soldier.Place / GameScale;
+        for (int joint = 0; joint < skin.Parents.Length; joint++)
+        {
+            if (skin.Figures[joint] != figure) continue;
+            Span<Vector4> columns = target.Slice(joint * 3, 3);
+            // Whoever is missing shrinks to a point, which nothing draws.
+            if (!soldier.IsPresent) { columns.Clear(); continue; }
+            Vector4 left = columns[0] - new Vector4(0, 0, 0, from.X), ahead = columns[2] - new Vector4(0, 0, 0, from.Y);
+            (left, ahead) = (left * cosine + ahead * sine, ahead * cosine - left * sine);
+            columns[1] += left * slope.X + ahead * slope.Y + new Vector4(0, 0, 0, soldier.Rise / GameScale);
+            columns[0] = left + new Vector4(0, 0, 0, to.X); columns[2] = ahead + new Vector4(0, 0, 0, to.Y);
+        }
     }
 
     /// <summary>A clip and a place in it.</summary>
