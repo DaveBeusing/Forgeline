@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.damage.apartment_tower_b.ruined_lod2",
+  "type": "mesh",
+  "source": "apartment_tower_b.ruined_lod2.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

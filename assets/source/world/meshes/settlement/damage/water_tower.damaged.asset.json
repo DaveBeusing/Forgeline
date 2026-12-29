@@ -1,0 +1,20 @@
+{
+  "id": "mesh.world.settlement.damage.water_tower.damaged",
+  "type": "mesh",
+  "source": "water_tower.damaged.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.damage.water_tower.damaged_lod1",
+      "maxDistance": 420
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.settlement.damage.water_tower.damaged_lod2",
+      "maxDistance": 1260
+    }
+  ]
+}
