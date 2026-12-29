@@ -115,6 +115,14 @@ internal sealed partial class D3D12GraphicsCommandContext : IGraphicsCommandCont
         _owner.SetLocalLights(this, frame);
     }
 
+    public bool LightsAir => _owner.LightsAir;
+
+    public void LightAir(GraphicsAirFrame frame)
+    {
+        ArgumentNullException.ThrowIfNull(frame);
+        _owner.LightAir(this, frame);
+    }
+
     public void EndDirectionalShadowPass()
     {
         ValidateRecording();
@@ -134,7 +142,7 @@ internal sealed partial class D3D12GraphicsCommandContext : IGraphicsCommandCont
     public void BeginPass(GraphicsFramePass pass)
     {
         ValidateRecording();
-        if (_owner.BeginPass(pass))
+        if (_owner.BeginPass(pass, this))
         {
             if (_owner.ActivePostFrameTape is { } tape)
             {

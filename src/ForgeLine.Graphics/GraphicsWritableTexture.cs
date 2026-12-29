@@ -8,6 +8,10 @@ public enum GraphicsWritableTextureFormat
     R32Uint = 2,
     Rgba16Float = 3,
     Rgba8Unorm = 4,
+    /// <summary>Light without alpha. Passes can write it but not read it back while writing.</summary>
+    Rg11B10Float = 5,
+    /// <summary>Finer steps than eight bits, but only four values of alpha.</summary>
+    Rgb10A2Unorm = 6,
 }
 
 public sealed record GraphicsWritableTextureDescription(int Width, int Height, GraphicsWritableTextureFormat Format, int MipCount = 1)

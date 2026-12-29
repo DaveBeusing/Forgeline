@@ -51,6 +51,9 @@ public readonly record struct SceneLightingSettings(
     /// <summary>Color of the sky at the horizon, up to 1. Without it the sky has the same light everywhere.</summary>
     public Vector3? Horizon { get; init; }
 
+    /// <summary>Fog on low ground between hills, per meter. Only lit air shows it.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public float LowFog { get; init; }
+
     public void Validate()
     {
         if (Horizon is { } horizon)
@@ -59,6 +62,7 @@ public readonly record struct SceneLightingSettings(
             if (MathF.Max(horizon.X, MathF.Max(horizon.Y, horizon.Z)) > 1) throw new ArgumentOutOfRangeException(nameof(Horizon));
         }
         ValidateNonNegative(UnitLight, nameof(UnitLight));
+        ValidateNonNegative(LowFog, nameof(LowFog));
         Look.Validate();
 
         if (!IsFinite(

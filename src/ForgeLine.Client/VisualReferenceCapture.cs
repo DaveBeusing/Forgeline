@@ -267,6 +267,7 @@ internal static class VisualReferenceCapture
                     {
                     if (sharedFixture is not null) meshes.EnableContentEvidence();
                     var localLights = new LocalLightRenderer(graphics, lighting);
+                    var air = new AirLightRenderer(lighting, terrain);
                     using var particles = new ParticleVfxRenderer(graphics, catalog, profile.Particles, lighting,
                         terrain, ground.PresentationProfile, profile.Textures);
                     using var water = new WaterRenderer(graphics, ground.PresentationProfile.Water, lighting, profile.TerrainDetail, profile.VegetationMotion, ground.PresentationProfile.Surroundings);
@@ -396,7 +397,7 @@ internal static class VisualReferenceCapture
                         particles.Prepare(world, camera, Math.Max(1, (int)Math.Ceiling(context.Width * (double)profile.ResolutionScale)),
                             Math.Max(1, (int)Math.Ceiling(context.Height * (double)profile.ResolutionScale)), 0, paused: true);
                         var worldPasses = new ClientWorldPassRecorder(ground, meshes, particles, localLights, world, camera, 1,
-                            captureVisualSeconds, cover, water);
+                            captureVisualSeconds, cover, water, air: air);
                         ClientWorldPassSequence.Record(context,
                             composition.Atmosphere.Enabled ? SceneAtmosphereSettings.CreateView(camera, context.Width, context.Height) : null,
                             profile.Shadows.Enabled ? ShadowViews() : null,

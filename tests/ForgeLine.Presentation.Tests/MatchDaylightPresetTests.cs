@@ -15,6 +15,7 @@ public sealed class MatchDaylightPresetTests
     {
         SceneLightingSettings day = MatchDaylightPresets.Lighting(MatchDaylight.ClearDay, Day);
         Assert.Equal(Day, day with { UnitLight = 0, Look = GraphicsColorLook.Neutral, Horizon = null });
+        Assert.NotNull(day.Horizon);
         Assert.NotEqual(GraphicsColorLook.Neutral, day.Look);
         Assert.Equal(SceneAtmosphereSettings.Default, MatchDaylightPresets.Atmosphere(MatchDaylight.ClearDay, SceneAtmosphereSettings.Default));
         Assert.Equal(GraphicsAtmosphereSettings.Default, MatchDaylightPresets.Atmosphere(MatchDaylight.ClearDay, GraphicsAtmosphereSettings.Default));
@@ -47,6 +48,20 @@ public sealed class MatchDaylightPresetTests
         float[] units = Enum.GetValues<MatchDaylight>().Select(x => MatchDaylightPresets.Lighting(x, Day).UnitLight).ToArray();
         Assert.All(units, static light => Assert.InRange(light, .02f, .12f));
         Assert.Equal(units.Max(), units[(int)MatchDaylight.Night]);
+    }
+
+    [Fact]
+    public void ExposureFollowsTheSceneOnlyALittle()
+    {
+        foreach (MatchDaylight daylight in Enum.GetValues<MatchDaylight>())
+        {
+            GraphicsExposureRange range = MatchDaylightPresets.Lighting(daylight, Day).Look.Exposure;
+            range.Validate();
+            Assert.True(range.Adapts);
+            Assert.InRange(range.Darker + range.Brighter, .1f, GraphicsExposureRange.MaximumStops);
+        }
+        float[] scenes = [.. Enum.GetValues<MatchDaylight>().Select(x => MatchDaylightPresets.Lighting(x, Day).Look.Exposure.Reference)];
+        Assert.Equal(scenes.Min(), scenes[(int)MatchDaylight.Night]);
     }
 
     [Fact]
