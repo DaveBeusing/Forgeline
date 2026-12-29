@@ -1,28 +1,18 @@
 {
   "id": "unit.directorate.main_battle_tank.turret",
-  "type": "mesh",
-  "source": "../sources/main_battle_tank/blender/unit.directorate.main_battle_tank.turret.glb",
   "materialReferences": [
     "material.directorate.unit.main_battle_tank"
-  ],
-  "sockets": [
-    {
-      "name": "motion_cannon",
-      "x": 0,
-      "y": 0.16,
-      "z": 0.1
-    }
   ],
   "mechanicalParts": [
     {
       "firstIndex": 0,
-      "indexCount": 3396,
+      "indexCount": 3528,
       "motion": "static",
       "name": "body",
       "parent": -1
     },
     {
-      "firstIndex": 3396,
+      "firstIndex": 3528,
       "indexCount": 1812,
       "motion": "cannon",
       "name": "cannon",
@@ -30,6 +20,64 @@
       "rate": 1,
       "socket": "motion_cannon",
       "travel": 0.045
+    },
+    {
+      "firstIndex": 5340,
+      "indexCount": 312,
+      "motion": "hatch",
+      "name": "hatch",
+      "parent": -1,
+      "rate": 1,
+      "socket": "motion_hatch",
+      "travel": -1.9
+    },
+    {
+      "firstIndex": 5652,
+      "indexCount": 180,
+      "motion": "antenna",
+      "name": "antenna_0",
+      "parent": -1,
+      "rate": 1,
+      "socket": "motion_antenna_0",
+      "travel": 0
+    },
+    {
+      "firstIndex": 5832,
+      "indexCount": 180,
+      "motion": "antenna",
+      "name": "antenna_1",
+      "parent": -1,
+      "rate": 1,
+      "socket": "motion_antenna_1",
+      "travel": 0
     }
-  ]
+  ],
+  "sockets": [
+    {
+      "name": "motion_cannon",
+      "x": 0,
+      "y": 0.16,
+      "z": 0.1
+    },
+    {
+      "name": "motion_hatch",
+      "x": -0.105,
+      "y": 0.25,
+      "z": -0.10416666666666666
+    },
+    {
+      "name": "motion_antenna_0",
+      "x": -0.17,
+      "y": 0.2066666666666667,
+      "z": -0.1388888888888889
+    },
+    {
+      "name": "motion_antenna_1",
+      "x": 0.17,
+      "y": 0.2066666666666667,
+      "z": -0.1388888888888889
+    }
+  ],
+  "source": "../sources/main_battle_tank/blender/unit.directorate.main_battle_tank.turret.glb",
+  "type": "mesh"
 }

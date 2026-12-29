@@ -15,6 +15,7 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
     private readonly ITerrainQuery? _terrainQuery;
     private readonly SpatialGridIndex? _spatialIndex;
     private readonly GroundMovementSystemOptions _options;
+    private const ulong StalledRollTicks = 3 * FixedTickClock.DefaultTicksPerSecond;
     private readonly SpatialQueryBuffer _neighborBuffer = new(128);
     private readonly SpatialQueryBuffer _obstacleBuffer = new(64);
     private readonly List<EntityId> _completedOrders = new();
@@ -545,6 +546,7 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
         // speed; final heading alignment and entered service lanes retain their owner.
         if (motionBlocked && _navigationControl is not null && speed > 0 &&
             (order.TargetHeadingRadians is null || freeQueueApproach) &&
+            !entities.HasComponent<StalledUnitDetour>(entity) &&
             (!entities.TryGetComponent(entity, out VehicleDockVisit turnVisit) || !turnVisit.LaneEntered) &&
             (!entities.TryGetComponent(entity, out VehicleQueueEntry turnQueue) || !turnQueue.ArrivedAtService))
         {
@@ -585,24 +587,25 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
                 }
             }
         }
-        // A stalled truck next to an obstacle cannot turn on the spot. Roll straight ahead
-        // or back away, whichever is free, until it can.
-        if (motionBlocked && _navigationControl is not null && entities.HasComponent<StalledUnitDetour>(entity))
+        // A stalled truck next to an obstacle cannot turn on the spot. It rolls straight ahead or backs off for a
+        // few metres before it tries again. After a single step it would only return to where it was blocked.
+        if (_navigationControl is not null && entities.TryGetComponent(entity, out StalledUnitDetour detour) &&
+            (motionBlocked || detour.RollUntil.Value > context.Tick.Value))
         {
-            var ahead = new Vector3(MathF.Sin(state.HeadingRadians), 0, MathF.Cos(state.HeadingRadians)) *
-                (MathF.Min(1, maximumSpeed) * deltaSeconds);
-            if (Vector3.Dot(order.WorldTarget - position, ahead) < 0) ahead = -ahead;
-            for (int attempt = 0; attempt < 2 && motionBlocked; attempt++, ahead = -ahead)
+            Vector3 ahead = new(MathF.Sin(state.HeadingRadians), 0, MathF.Cos(state.HeadingRadians));
+            int direction = detour.Roll != 0 ? detour.Roll : Vector3.Dot(order.WorldTarget - position, ahead) < 0 ? -1 : 1;
+            for (int attempt = 0; attempt < 2; attempt++, direction = -direction)
             {
-                Vector3 roll = position + ahead;
+                Vector3 roll = position + ahead * (direction * MathF.Min(1, maximumSpeed) * deltaSeconds);
                 if (!TryApplyTerrain(ref roll, movement)) continue;
                 var departure = transform with { Position = roll };
-                if (!VehicleDockingService.BlocksStagingStep(entities, entity, transform, departure) &&
-                    _navigationControl.TryApproveLegacyPose(context, entity, transform, departure))
-                {
-                    candidate = roll; candidateTransform = departure; heading = state.HeadingRadians;
-                    motionBlocked = false;
-                }
+                if (VehicleDockingService.BlocksStagingStep(entities, entity, transform, departure) ||
+                    !_navigationControl.TryApproveLegacyPose(context, entity, transform, departure)) continue;
+                candidate = roll; candidateTransform = departure; heading = state.HeadingRadians;
+                motionBlocked = false;
+                if (detour.Roll != direction || detour.RollUntil.Value <= context.Tick.Value)
+                    entities.SetComponent(entity, detour with { Roll = direction, RollUntil = new(context.Tick.Value + StalledRollTicks) });
+                break;
             }
         }
         if (motionBlocked)

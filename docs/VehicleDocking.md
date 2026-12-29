@@ -118,6 +118,12 @@ choice for the visit. The vehicle clears the through lane sideways before its
 job ends. Collision and terrain restrictions remain active; an obstructed or
 fuel-blocked departure retains ownership and reports `Exit blocked`.
 
+A vehicle that stays within three metres for a minute although it has somewhere to
+go counts as stalled, even if it rocks back and forth. It then moves to free ground
+nearby and continues its journey afterwards. If it cannot turn there, it rolls
+straight ahead or back for up to three seconds before it tries to turn again.
+A truck without enough fuel for the reserve still sets off for the fuel station.
+
 An empty loading source or full destination yields its bay after a safe exit.
 The order remains pending outside, allowing another truck to replenish or drain
 that same inventory. Supply retries stock/capacity admission at one-second tick

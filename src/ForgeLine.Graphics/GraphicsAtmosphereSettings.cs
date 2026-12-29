@@ -11,6 +11,9 @@ public readonly record struct GraphicsAtmosphereSettings(
     float BaseHeight, float HeightFalloff, float MaximumOpacity, float ZoomCompensation)
 {
     public GraphicsLocalHazeSettings? LocalHaze { get; init; }
+    /// <summary>Light in the air on top of the haze. It only shows with shadows and a finish in steps, and never in recorded evidence.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public AirLightQuality Air { get; init; }
+    internal bool LightsAir => Enabled && Air != AirLightQuality.Off;
     public bool Enabled => Quality != AtmosphereQuality.Disabled;
     public static GraphicsAtmosphereSettings Default => new(AtmosphereQuality.Disabled,
         new(0.58f, 0.66f, 0.76f), 0.0005f, 100, 0, 0.02f, 0.5f, 0.75f);
@@ -30,6 +33,7 @@ public readonly record struct GraphicsAtmosphereSettings(
     public void Validate()
     {
         if (!Enum.IsDefined(Quality)) throw new ArgumentOutOfRangeException(nameof(Quality));
+        if (!Enum.IsDefined(Air)) throw new ArgumentOutOfRangeException(nameof(Air));
         Range(Color.X, 0, 4, nameof(Color)); Range(Color.Y, 0, 4, nameof(Color)); Range(Color.Z, 0, 4, nameof(Color));
         Range(Density, 0, 0.01f, nameof(Density)); Range(StartDistance, 0, 2000, nameof(StartDistance));
         Range(BaseHeight, -1000, 10000, nameof(BaseHeight)); Range(HeightFalloff, 0, 0.1f, nameof(HeightFalloff));

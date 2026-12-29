@@ -85,20 +85,38 @@
       "x": 0.0,
       "y": 0.48,
       "z": 0.019999999999999997
+    },
+    {
+      "name": "motion_commander_hatch",
+      "x": 0.16,
+      "y": 0.20833333333333334,
+      "z": -0.12884615384615386
+    },
+    {
+      "name": "motion_antenna_0",
+      "x": -0.3066666666666667,
+      "y": 0.17500000000000007,
+      "z": -0.3365384615384615
+    },
+    {
+      "name": "motion_antenna_1",
+      "x": 0.3066666666666667,
+      "y": 0.17500000000000007,
+      "z": -0.3365384615384615
     }
   ],
   "mechanicalParts": [
     {
       "name": "body",
       "firstIndex": 0,
-      "indexCount": 2328,
+      "indexCount": 9288,
       "parent": -1,
       "motion": "static"
     },
     {
       "name": "wheel_n1_n1_47",
-      "firstIndex": 2328,
-      "indexCount": 840,
+      "firstIndex": 9288,
+      "indexCount": 2040,
       "parent": 0,
       "motion": "wheel",
       "socket": "motion_wheel_n1_n1_47",
@@ -107,8 +125,8 @@
     },
     {
       "name": "wheel_1_n1_47",
-      "firstIndex": 3168,
-      "indexCount": 840,
+      "firstIndex": 11328,
+      "indexCount": 2040,
       "parent": 0,
       "motion": "wheel",
       "socket": "motion_wheel_1_n1_47",
@@ -117,8 +135,8 @@
     },
     {
       "name": "wheel_n1_0",
-      "firstIndex": 4008,
-      "indexCount": 840,
+      "firstIndex": 13368,
+      "indexCount": 2040,
       "parent": 0,
       "motion": "wheel",
       "socket": "motion_wheel_n1_0",
@@ -127,8 +145,8 @@
     },
     {
       "name": "wheel_1_0",
-      "firstIndex": 4848,
-      "indexCount": 840,
+      "firstIndex": 15408,
+      "indexCount": 2040,
       "parent": 0,
       "motion": "wheel",
       "socket": "motion_wheel_1_0",
@@ -137,8 +155,8 @@
     },
     {
       "name": "wheel_n1_1_47",
-      "firstIndex": 5688,
-      "indexCount": 840,
+      "firstIndex": 17448,
+      "indexCount": 2040,
       "parent": 0,
       "motion": "wheel",
       "socket": "motion_wheel_n1_1_47",
@@ -147,8 +165,8 @@
     },
     {
       "name": "wheel_1_1_47",
-      "firstIndex": 6528,
-      "indexCount": 840,
+      "firstIndex": 19488,
+      "indexCount": 2040,
       "parent": 0,
       "motion": "wheel",
       "socket": "motion_wheel_1_1_47",
@@ -157,12 +175,42 @@
     },
     {
       "name": "sensor",
-      "firstIndex": 7368,
-      "indexCount": 168,
+      "firstIndex": 21528,
+      "indexCount": 648,
       "parent": 0,
       "motion": "radar",
       "socket": "motion_sensor",
       "rate": 0.6,
+      "travel": 0
+    },
+    {
+      "name": "commander_hatch",
+      "firstIndex": 22176,
+      "indexCount": 312,
+      "parent": 0,
+      "motion": "hatch",
+      "socket": "motion_commander_hatch",
+      "rate": 1,
+      "travel": -1.9
+    },
+    {
+      "name": "antenna_0",
+      "firstIndex": 22488,
+      "indexCount": 180,
+      "parent": 0,
+      "motion": "antenna",
+      "socket": "motion_antenna_0",
+      "rate": 1,
+      "travel": 0
+    },
+    {
+      "name": "antenna_1",
+      "firstIndex": 22668,
+      "indexCount": 180,
+      "parent": 0,
+      "motion": "antenna",
+      "socket": "motion_antenna_1",
+      "rate": 1,
       "travel": 0
     }
   ]

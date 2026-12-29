@@ -14,6 +14,11 @@ internal sealed class ParticleEffectSubmission
     private readonly bool[] _available;
     private readonly ParticleBatch[] _batches, _orderedBatches;
     private readonly BatchPlace[] _places;
+    private readonly SeenBatch[] _seen;
+    private readonly List<int> _largeSmoke = [];
+    // The share of the soft particles that is drawn. It follows its goal over some pictures, so that no cloud changes at once.
+    private float _softShare = -1;
+    private bool _halvesSmoke;
     private GraphicsParticle[] _particles = [];
     private int _expanded = -1;
     private int _batchCount;
@@ -66,12 +71,18 @@ internal sealed class ParticleEffectSubmission
         _batches = new ParticleBatch[settings.BatchCapacity];
         _orderedBatches = new ParticleBatch[settings.BatchCapacity];
         _places = new BatchPlace[settings.BatchCapacity];
+        _seen = new SeenBatch[settings.BatchCapacity];
     }
 
     /// <summary>What the graphics card needs to create the particles of this picture, from the back to the front.</summary>
     internal ReadOnlySpan<ParticleBatch> Batches => _orderedBatches.AsSpan(0, _batchCount);
     /// <summary>Number of particles in all batches.</summary>
     internal int ParticleCount => _count;
+    /// <summary>The large soft particles, which can be drawn at half resolution. The ones before them lie behind, the others in front.</summary>
+    internal int SmokeStart { get; private set; }
+    internal int SmokeCount { get; private set; }
+    /// <summary>Whether large smoke may go to half resolution. Captures of evidence and pictures without a linear scene do not have it.</summary>
+    internal bool AllowsHalfResolution { get; set; }
 
     /// <summary>The particles themselves, created by the processor. Only captures and tests ask for them.</summary>
     internal ReadOnlySpan<GraphicsParticle> Particles
@@ -104,7 +115,8 @@ internal sealed class ParticleEffectSubmission
         if (!double.IsFinite(deltaSeconds) || deltaSeconds < 0) throw new ArgumentOutOfRangeException(nameof(deltaSeconds));
         if (width <= 0 || height <= 0) throw new ArgumentOutOfRangeException(nameof(width));
         long started = Stopwatch.GetTimestamp();
-        _count = _batchCount = 0;
+        _count = _batchCount = SmokeStart = SmokeCount = 0;
+        _largeSmoke.Clear();
         _expanded = -1;
         _meshFallback.Clear();
         _currentEffects.Clear();
@@ -122,11 +134,12 @@ internal sealed class ParticleEffectSubmission
         if (snapshot is not null) _lastTick = snapshot.Tick.Value;
         if (!paused) _time += Math.Min(deltaSeconds, .1);
         int candidateCount = 0, fallback = 0, suppressed = 0;
-        float coverage = 0, smokeCoverage = 0;
+        float coverage = 0, least = 0, large = 0;
         Span<int> byType = stackalloc int[6];
         byType.Clear();
         var matrices = camera.GetMatrices(width, height);
         var frustum = ViewFrustum.FromViewProjection(matrices.ViewProjection);
+        Vector2 picture = new(1 / matrices.Projection.M11, 1 / matrices.Projection.M22);
         if (snapshot is not null)
         for (int i = 0; i < snapshot.InstanceCount; i++)
         {
@@ -158,10 +171,10 @@ internal sealed class ParticleEffectSubmission
             float offset = new Vector2(seen.X, seen.Y).Length() / depth;
             if (useFallback)
             {
-                _candidates[candidateCount++] = new(key, i, offset, 0, definition.AdmissionPriority, true);
+                _candidates[candidateCount++] = new(key, i, offset, 0, definition.AdmissionPriority, true, default);
                 continue;
             }
-            _candidates[candidateCount++] = new(key, i, offset, depth, definition.AdmissionPriority, false);
+            _candidates[candidateCount++] = new(key, i, offset, depth, definition.AdmissionPriority, false, new Vector2(seen.X, seen.Y) / depth);
         }
 
         int retireCount = 0;
@@ -229,11 +242,14 @@ internal sealed class ParticleEffectSubmission
                 Vector3 extent = new(reach + radius * 2 + layer.CloudHeightMeters * 2 + (layer.FillsRadius ? instance.Transform.Scale.X : 0));
                 if (!frustum.Intersects(new AxisAlignedBounds(instance.Transform.Position - extent, instance.Transform.Position + extent))) continue;
                 float area = layer.CoveredArea(first, end, count, progress.Elapsed, continuous);
-                area *= MathF.Pow(radius * 2 * pixelsPerMeter, 2) / (width * (float)height);
+                float size = MathF.Pow(radius * 2 * pixelsPerMeter, 2) / (width * (float)height);
+                // A particle right in front of the camera cannot cover more than the whole picture.
+                area *= layer.IsSoft ? MathF.Min(size, 1) * VisiblePart(candidate.Direction, (reach + radius) / candidate.Depth, picture) : size;
                 if (ParticleEffectDefinitions.HasRibbon(candidate.Key.Kind)) area *= 64 / radius;
+                bool isLarge = layer.IsSoft && radius * pixelsPerMeter >= (layer.Clip is null ? LargePuff : LargePicture);
                 progress.Requested = true;
                 if (active > _settings.Capacity - _count || _batchCount == _batches.Length ||
-                    (layer.FillsRadius ? smokeCoverage + area > _settings.MaximumScreenCoverage / 2 : coverage + area > _settings.MaximumScreenCoverage))
+                    (layer.IsSoft ? candidate.Key.Kind != VfxEffectKind.SmokeScreen && least + LeastArea(area, count, isLarge) > _settings.MaximumSmokeCoverage : coverage + area > _settings.MaximumScreenCoverage))
                 { _dropped += (uint)active; continue; }
                 // Dormant cached sources must not block a higher-ranked visible event when the fixed emitter pool is full.
                 if (progress.State < 0 && !TryStart(candidate, i, instance, ref progress))
@@ -241,7 +257,10 @@ internal sealed class ParticleEffectSubmission
                 if (!progress.Drawn) { progress.Drawn = true; activeEmitters++; }
                 if (layer.Descriptor.Visual == ParticleVisualKind.SmokeBase) progress.SightCovered = true;
                 byType[TypeIndex(layer.Descriptor.Visual)] += active;
-                if (layer.FillsRadius) smokeCoverage += area; else coverage += area;
+                if (layer.IsSoft) least += LeastArea(area, count, isLarge); else coverage += area;
+                if (isLarge) { large += area; _largeSmoke.Add(_batchCount); }
+                bool lies = layer.Descriptor.Visual is ParticleVisualKind.GroundShadow or ParticleVisualKind.SmokeBase || layer.Clip is { Lies: true };
+                _seen[_batchCount] = new(candidate.Direction, (reach + radius * 2) / candidate.Depth, candidate.Depth, layer.IsSoft ? area : 0, isLarge, lies);
                 _places[_batchCount] = new(_batchCount, active,
                     layer.Descriptor.Visual is ParticleVisualKind.GroundShadow or ParticleVisualKind.SmokeBase ? float.MaxValue : candidate.Depth);
                 _batches[_batchCount++] = Describe(layer, candidate.Key, instance, progress, scale, radius, count, first);
@@ -259,6 +278,7 @@ internal sealed class ParticleEffectSubmission
             if (_progress[i].Drawn && snapshot!.GetCore(_candidates[i].InstanceIndex).VfxFeature.Continuous)
                 CountCycles(_candidates[i].Key.Kind, _progress[i]);
         }
+        float drawn = ThinSmoke(MathF.Max(_settings.MaximumScreenCoverage - coverage, _settings.MaximumSmokeCoverage), large, deltaSeconds);
         _places.AsSpan(0, _batchCount).Sort();
         int start = 0;
         for (int i = 0; i < _batchCount; i++)
@@ -266,14 +286,16 @@ internal sealed class ParticleEffectSubmission
             BatchPlace place = _places[i];
             _orderedBatches[i] = _batches[place.Index];
             _orderedBatches[i].Start = start;
+            if (place.Part == 1) SmokeCount += place.Count;
+            else if (place.Part == 0) SmokeStart += place.Count;
             start += place.Count;
         }
         _peak = Math.Max(_peak, _count);
         Diagnostics = new(_settings.Quality, _count, _peak, activeEmitters, _settings.Capacity, _emitted, _dropped, fallback,
-            0, 0, Stopwatch.GetElapsedTime(started).TotalMilliseconds, coverage + smokeCoverage)
+            0, 0, Stopwatch.GetElapsedTime(started).TotalMilliseconds, coverage + drawn)
         {
             ByType = new(byType[0], byType[1], byType[2], byType[3], byType[4], byType[5]),
-            SuppressedEffects = suppressed
+            SuppressedEffects = suppressed, SmokeShare = _softShare, HalvesSmoke = _halvesSmoke
         };
     }
 
@@ -284,11 +306,83 @@ internal sealed class ParticleEffectSubmission
         _currentEffects.Clear();
         _authorized.Clear();
         _prepared = false;
-        _count = _batchCount = 0;
+        _softShare = -1;
+        _halvesSmoke = false;
+        _count = _batchCount = SmokeStart = SmokeCount = 0;
         _expanded = -1;
     }
 
-    private int Count(in ParticleLayer layer) => _settings.Quality == ParticleQuality.Low && !layer.FillsRadius && layer.Descriptor.Count > 2
+    // Radius in pixels. Smaller particles would show their corners at half resolution. The pictures of the sheet carry more detail than a puff.
+    private const float LargePuff = 16, LargePicture = 32;
+    // Half resolution costs a pass of its own. It starts and ends at different amounts, so that it does not switch back and forth.
+    private const float StartHalving = .25f, EndHalving = .15f;
+    private const float SmallestShare = .08f, LowShare = .5f, FewClouds = 5, ShareSpeed = 6;
+
+    /// <summary>Which part of a cloud lies inside the picture. Nobody pays for smoke behind the camera.</summary>
+    private static float VisiblePart(Vector2 direction, float reach, Vector2 picture)
+    {
+        Vector2 size = Vector2.Max(Vector2.Min(direction + new Vector2(reach), picture) - Vector2.Max(direction - new Vector2(reach), -picture), Vector2.Zero);
+        return MathF.Max(size.X * size.Y / (4 * reach * reach), .02f);
+    }
+
+    /// <summary>What a soft layer fills at the smallest share. Below it, whole layers stay out.</summary>
+    private float LeastArea(float area, int count, bool isLarge) => area * MathF.Max(SmallestShare, 1f / count) * (isLarge && AllowsHalfResolution ? .25f : 1);
+
+    /// <summary>
+    /// Decides how many of the soft particles are drawn and which of them go to half resolution. Returns the filled area in
+    /// pictures, where the area at half resolution counts a quarter.
+    /// </summary>
+    private float ThinSmoke(float limit, float large, double deltaSeconds)
+    {
+        _halvesSmoke = AllowsHalfResolution && large > (_halvesSmoke ? EndHalving : StartHalving);
+        float goal = 1;
+        if (Cost(goal) > limit)
+        {
+            float low = SmallestShare;
+            for (int i = 0; i < 10; i++)
+            {
+                float middle = (low + goal) * .5f;
+                if (Cost(middle) > limit) goal = middle; else low = middle;
+            }
+            goal = low;
+        }
+        // A new explosion must not cost too much, so the share falls at once. It grows again over some pictures.
+        _softShare = _softShare < goal && _softShare >= 0 ? goal + (_softShare - goal) * MathF.Exp(-ShareSpeed * (float)Math.Min(deltaSeconds, 1)) : goal;
+        for (int i = 0; i < _batchCount; i++) if (_seen[i].Area > 0) _batches[i].Thin(ShareOf(i, _softShare));
+        if (_halvesSmoke)
+            for (int i = 0; i < _batchCount; i++) _places[i] = _places[i] with { Part = PartOf(i) };
+        return Cost(_softShare);
+
+        float Cost(float share)
+        {
+            float cost = 0;
+            for (int i = 0; i < _batchCount; i++)
+                if (_seen[i].Area > 0)
+                    cost += _seen[i].Area * MathF.Max(ShareOf(i, share), 1f / _batches[i].Count) * (_halvesSmoke && _seen[i].Large ? .25f : 1);
+            return cost;
+        }
+    }
+
+    // Low draws half of the clouds of an effect, but a handful of them shows its shape. Smoke that blocks sight stays complete as long as possible.
+    private float ShareOf(int batch, float share) => _settings.Quality == ParticleQuality.Low && (_batches[batch].Options & ParticleBatch.FillsRadius) == 0
+        ? MathF.Min(share, MathF.Max(LowShare, FewClouds / _batches[batch].Count)) : share;
+
+    /// <summary>Zero behind the large smoke, one for the smoke itself, two in front of it.</summary>
+    private int PartOf(int batch)
+    {
+        ref readonly SeenBatch own = ref _seen[batch];
+        if (own.Large) return 1;
+        if (own.Lies) return 0;
+        foreach (int smoke in _largeSmoke)
+        {
+            ref readonly SeenBatch cloud = ref _seen[smoke];
+            float reach = own.Reach + cloud.Reach;
+            if (cloud.Depth < own.Depth && Vector2.DistanceSquared(cloud.Direction, own.Direction) < reach * reach) return 0;
+        }
+        return 2;
+    }
+
+    private int Count(in ParticleLayer layer) => _settings.Quality == ParticleQuality.Low && !layer.IsSoft && layer.Descriptor.Count > 2
         ? Math.Max(2, layer.Descriptor.Count / 2) : layer.Descriptor.Count;
 
     internal static (int First, int End) ActiveRange(in ParticleLayer layer, int count, float elapsed)
@@ -500,16 +594,19 @@ internal sealed class ParticleEffectSubmission
     }
 
     private readonly record struct EffectKey(ulong Id, uint Generation, VfxEffectKind Kind);
-    private readonly record struct BatchPlace(int Index, int Count, float Depth) : IComparable<BatchPlace>
+    /// <summary>Where the middle of a batch is seen, how far it reaches from there, and how it takes part in the smoke.</summary>
+    private readonly record struct SeenBatch(Vector2 Direction, float Reach, float Depth, float Area, bool Large, bool Lies);
+    private readonly record struct BatchPlace(int Index, int Count, float Depth, int Part = 0) : IComparable<BatchPlace>
     {
         public int CompareTo(BatchPlace other)
         {
+            if (Part != other.Part) return Part.CompareTo(other.Part);
             int depth = other.Depth.CompareTo(Depth);
             return depth != 0 ? depth : Index.CompareTo(other.Index);
         }
     }
     private readonly record struct Candidate(EffectKey Key, int InstanceIndex, float Offset, float Depth,
-        int Priority, bool Fallback);
+        int Priority, bool Fallback, Vector2 Direction);
 
     private struct Progress
     {

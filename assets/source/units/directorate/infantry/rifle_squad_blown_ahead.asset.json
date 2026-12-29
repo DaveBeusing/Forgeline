@@ -1,0 +1,7 @@
+{
+  "id": "animation.directorate.rifle_squad.blown_ahead",
+  "type": "animation",
+  "source": "../authoring/infantry/rifle_squad.glb",
+  "skeletalAnimation": true,
+  "animationClip": "blown_ahead"
+}

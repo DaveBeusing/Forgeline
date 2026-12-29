@@ -126,10 +126,12 @@ VertexOutput VSMain(VertexInput input)
 
     float profile = t < .5 ? lerp(plant.Stem, 1, t * 2) : lerp(1, plant.Top, t * 2 - 1);
     float width = plant.Width * further * grown * (.8 + .4 * random.x) * .5 * profile;
-    // The wave of VegetationVisualMotion, with shorter gusts on top. All of them repeat after the same eight seconds.
-    float phase = sin(root.x * .017 + root.z * .023) * Pi;
-    float wind = sin(WindTime + phase) + .25 * sin(2 * WindTime + phase) + .45 * sin(3 * WindTime + root.x * .21 + root.z * .13 + random.y);
-    float2 bend = float2(facing.y, -facing.x) * lean + float2(-.514, .857) * wind * Cover.w * (plant.Rows > 0 ? .7 : 1);
+    // The gust of WindField, with shorter ones on top. All of them travel with the wind and repeat after the same eight seconds.
+    static const float2 Downwind = float2(.916157, .400819);
+    float along = dot(root.xz, Downwind), across = dot(root.xz, float2(Downwind.y, -Downwind.x));
+    float phase = .9 * sin(across * .021 + along * .004) - along * (2 * Pi / 112);
+    float wind = sin(WindTime + phase) + .25 * sin(2 * WindTime + phase) + .45 * sin(3 * WindTime - along * .21 + across * .06 + random.y);
+    float2 bend = float2(facing.y, -facing.x) * lean + Downwind * (wind + .4) * Cover.w * (plant.Rows > 0 ? .7 : 1);
     float3 position = root;
     position.xz += broad * input.Blade.x * width + bend * height * t * t;
     // Roots start a little below the ground, because the drawn ground is not exactly as high as the patch.

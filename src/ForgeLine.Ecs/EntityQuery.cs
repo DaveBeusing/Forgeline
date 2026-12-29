@@ -1,3 +1,4 @@
+using System.Numerics;
 using ForgeLine.Core;
 
 namespace ForgeLine.Ecs;
@@ -31,6 +32,7 @@ public readonly struct EntityQuery<T>
         private readonly QueryIterationOrder _order;
         private readonly ulong _structuralVersion;
         private int _position;
+        private ulong _pending;
         private EntityId _current;
 
         internal Enumerator(
@@ -43,6 +45,7 @@ public readonly struct EntityQuery<T>
             _order = order;
             _structuralVersion = registry.StructuralVersion;
             _position = -1;
+            _pending = 0;
             _current = default;
         }
 
@@ -77,17 +80,21 @@ public readonly struct EntityQuery<T>
 
         private bool MoveNextStable()
         {
-            while (++_position < _registry.SlotCount)
+            // Here the position counts words of 64 entity indices, and the pending bits are those still to come.
+            ReadOnlySpan<ulong> members = _store!.Members;
+            while (_pending == 0)
             {
-                if (_registry.TryGetEntityAtIndex(_position, out EntityId entity)
-                    && _store!.Contains(entity))
+                if (_position + 1 >= members.Length)
                 {
-                    _current = entity;
-                    return true;
+                    return false;
                 }
+
+                _pending = members[++_position];
             }
 
-            return false;
+            _current = _store.GetMember((_position << 6) + BitOperations.TrailingZeroCount(_pending));
+            _pending &= _pending - 1;
+            return true;
         }
 
         private readonly void EnsureUnmodified()
