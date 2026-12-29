@@ -280,7 +280,7 @@ public sealed class TacticalTestOpponentSystem : ISimulationSystem
                  !context.Entities.TryGetComponent(candidate, out Targetable targetable) ||
                  !context.Entities.HasComponent<WorldTransform>(candidate) ||
                  !context.Entities.TryGetComponent(source, out WeaponState weapon) ||
-                 !_weapons.GetRequired(weapon.WeaponId).Effectiveness.CanEngage(targetable.Class)))
+                 !GarrisonRules.CanFight(context.Entities, _weapons.GetRequired(weapon.WeaponId).Effectiveness, candidate, targetable.Class)))
             {
                 continue;
             }

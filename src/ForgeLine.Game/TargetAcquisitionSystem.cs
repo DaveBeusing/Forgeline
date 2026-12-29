@@ -441,8 +441,7 @@ public sealed class TargetAcquisitionSystem : ISimulationSystem
         }
 
         if (hasTargetClass &&
-            !weapon.Effectiveness.CanEngage(
-                targetable.Class))
+            !GarrisonRules.CanFight(context.Entities, weapon.Effectiveness, candidate, targetable.Class))
         {
             Reject(
                 source,

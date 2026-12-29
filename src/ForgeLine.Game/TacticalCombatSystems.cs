@@ -1287,8 +1287,7 @@ public sealed class TacticalCombatSystem : ISimulationSystem
                 !_targetAvailability.IsTargetAvailable(
                     member,
                     candidate.Entity) ||
-                !weapon.Effectiveness.CanEngage(
-                    candidate.TargetClass) ||
+                !GarrisonRules.CanFight(context.Entities, weapon.Effectiveness, candidate.Entity, candidate.TargetClass) ||
                 !firePolicy.Permits(
                     candidate.Entity))
             {
@@ -1425,8 +1424,7 @@ public sealed class TacticalCombatSystem : ISimulationSystem
                 _weapons.GetRequired(
                     weaponState.WeaponId);
 
-            if (!weapon.Effectiveness.CanEngage(
-                    resolvedTargetable.Class))
+            if (!GarrisonRules.CanFight(context.Entities, weapon.Effectiveness, target, resolvedTargetable.Class))
             {
                 return false;
             }

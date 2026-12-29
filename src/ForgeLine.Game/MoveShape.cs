@@ -14,10 +14,14 @@ public readonly record struct MoveShape(float? HeadingRadians = null, float Widt
 {
     public const float MaximumWidthMeters = 400;
 
+    /// <summary>The building that infantry enters at the destination. Absent for plain orders, so that existing replays keep their exact text.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public GarrisonPlace? Enter { get; init; }
+
     public bool IsValid =>
         (!HeadingRadians.HasValue || float.IsFinite(HeadingRadians.Value)) &&
         float.IsFinite(WidthMeters) && WidthMeters is >= 0 and <= MaximumWidthMeters &&
-        (WidthMeters == 0 || HeadingRadians.HasValue);
+        (WidthMeters == 0 || HeadingRadians.HasValue) && Enter is not { IsValid: false };
 
     public static Vector3 Forward(float headingRadians) => new(MathF.Sin(headingRadians), 0, MathF.Cos(headingRadians));
 
