@@ -61,19 +61,18 @@ Blender is required for Blender authoring/export tasks, not an ordinary build fr
 
 ## Semantic versioning
 
-Each PR commits **one PATCH increment relative to current master**, including documentation-only PRs. Repeating preparation against the same base is idempotent; extra commits and CI attempts do not consume versions.
+A PR carries **no version number**. PATCH counts the integrations on `master`, so every merge gets the next number by itself, and a branch builds with the number that it would get next.
 
 ```powershell
-pwsh ./build/Increment-PrVersion.ps1 -BaseRef origin/master
 pwsh ./build/Validate-SemVer.ps1 -BaseRef origin/master
 ```
 
-Rebase concurrent PRs onto current master and refresh their version before integration. [PR Versioning](ReleaseVersioning.md) owns the policy, artifact metadata and validation contracts. CI performs no automatic tag allocation or release publication. The generic [Unified Versioning Standard](UnifiedVersioningStandard.md) remains a historical proposal rather than the current repository increment policy.
+Concurrent PRs therefore need no version update when another one merges first. [PR Versioning](ReleaseVersioning.md) owns the policy, artifact metadata and validation contracts. CI performs no automatic tag allocation or release publication. The generic [Unified Versioning Standard](UnifiedVersioningStandard.md) remains a historical proposal rather than the current repository increment policy.
 
 ## Canonical validation path
 
 > [!IMPORTANT]
-> The sequence below covers the core local checks. The [CI workflow](../.github/workflows/ci.yml) defines the complete required job, including focused feature gates and native captures. The remote `build-test` result belongs to the exact source under review.
+> The sequence below covers the core local checks. The [CI workflow](../.github/workflows/ci.yml) defines the complete required checks, including focused feature gates and native captures. The remote `build-test` result belongs to the exact source under review.
 
 ```powershell
 # 1. Version, restore, project graph and Release build
@@ -97,14 +96,27 @@ dotnet run --project src/ForgeLine.Headless/ForgeLine.Headless.csproj --configur
 dotnet test --solution ForgeLine.sln --configuration Release --no-build --max-parallel-test-modules 1
 pwsh ./build/Publish-PreAlpha.ps1 -Configuration Release -VerifyReproducible -RuntimeAssetRoot assets/runtime
 pwsh ./build/Publish-DeveloperDemo.ps1 -Configuration Release -VerifyReproducible -RuntimeAssetRoot assets/runtime
-dotnet run --project src/ForgeLine.Headless/ForgeLine.Headless.csproj --configuration Release --no-build -- --scenario central-divide --profile validation --ticks 80000 --seed 2026 --require-terminal --diagnostics-output artifacts/match.json
+dotnet run --project src/ForgeLine.Headless/ForgeLine.Headless.csproj --configuration Release --no-build -- --scenario central-divide --profile validation --ticks 120000 --seed 2026 --require-terminal --diagnostics-output artifacts/match.json
 ```
 
 Run solution test modules **one at a time**, as CI does. Native desktop consumers and bounded simulation/client waits share machine resources. This preserves the full suite, assertions and deadlines; it does not filter tests or weaken the natural terminal-match requirement.
 
-The CI workflow runs for PRs targeting `master`, pushes to `master` and manual dispatch. It also checks save/replay recovery, Public/Developer package boundaries, the extracted Developer demo, fresh-install startup and native/WARP reference captures. Consult the workflow for exact commands and ordering. Native client checks are Windows-specific. Diagnostic artifacts retain failures; package artifacts upload after successful validation.
+The CI workflow runs for PRs targeting `master`, pushes to `master`, manual dispatch and every night. Its jobs run side by side:
 
-The terminal gate uses seed **2026**, an **80,000-tick ceiling** and **`--require-terminal`**. Preserve the natural result and configured stock. A forced winner, free resources or shortened replacement workload cannot satisfy it.
+| Job | Content |
+| :--- | :--- |
+| `assets` | Compiles and qualifies the runtime assets once and hands them to the jobs that need them. |
+| `contracts` | Version, script, tool, map, headless and recovery checks. |
+| `match` | The natural terminal match. |
+| `test-game`, `test-presentation`, `test-rendering` | The complete test projects, grouped by `build/Invoke-TestGroup.ps1`. A check keeps the groups equal to the solution. |
+| `package` | Native captures, window modes, benchmarks, packages and their smoke tests. |
+| `build-test` | Succeeds only if every other job did. |
+
+`assets` keeps its result in a cache. The compiler reuses an asset only if the hashes of its sources, its dependencies and its payload match; a change of the compiler starts an empty cache. The nightly run ignores the cache and compiles everything, in the asset tests a second time. `workflow_dispatch` with `fresh` does the same on demand.
+
+The workflow also checks save/replay recovery, Public/Developer package boundaries, the extracted Developer demo, fresh-install startup and native/WARP reference captures. Consult the workflow for exact commands and ordering. Native client checks are Windows-specific. Diagnostic artifacts retain failures; package artifacts upload after successful validation.
+
+The terminal gate uses seed **2026**, a **120,000-tick ceiling** and **`--require-terminal`**. Preserve the natural result and configured stock. A forced winner, free resources or shortened replacement workload cannot satisfy it.
 
 <a id="commit-discipline"></a>
 
@@ -112,9 +124,9 @@ The terminal gate uses seed **2026**, an **80,000-tick ceiling** and **`--requir
 
 | Requirement | Meaning |
 | :--- | :--- |
-| **Required check** | GitHub Actions `build-test`, covering the complete job. |
+| **Required check** | GitHub Actions `build-test`, which requires every job of the workflow. |
 | **Branch** | Short-lived feature/fix/technical work based on current `master`. |
-| **Version** | Exactly one PATCH increment per PR. |
+| **Version** | Assigned by the merge; a PR leaves the version settings alone. |
 | **Commits** | Small, logically complete English commits; preserve technical history. |
 | **Integration** | Ordinary merge and rebase remain permitted; the existing no-squash policy remains in force. |
 | **Protection** | Required checks, up-to-date enforcement and effective repository settings need actual GitHub readback. |

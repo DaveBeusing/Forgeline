@@ -554,6 +554,7 @@ internal sealed partial class ClientRenderHost : IDisposable
             using var waterRenderer = new WaterRenderer(graphics, _terrainProfile?.Water, lighting, qualityProfile.TerrainDetail, qualityProfile.VegetationMotion,
                 _terrainProfile?.Surroundings);
             var localLights = new LocalLightRenderer(graphics, lighting);
+            var airLight = new AirLightRenderer(lighting, terrain);
             long lastParticleFrame = Stopwatch.GetTimestamp();
             var dockFeedback = new UiInteractionFeedback();
             var ringMotion = new ObjectActionRingMotion();
@@ -933,7 +934,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                     {
                         var worldPasses = new ClientWorldPassRecorder(terrainRenderer, instanceRenderer, particleRenderer, localLights,
                             renderWorld, renderCamera, renderAlpha,
-                            _referenceFixture?.VisualSeconds ?? (double)(renderStartedAt - visualMotionStartedAt) / Stopwatch.Frequency, coverRenderer, waterRenderer, keptShadows);
+                            _referenceFixture?.VisualSeconds ?? (double)(renderStartedAt - visualMotionStartedAt) / Stopwatch.Frequency, coverRenderer, waterRenderer, keptShadows, airLight);
                         ClientWorldPassSequence.Record(context,
                             atmosphere.Enabled ? SceneAtmosphereSettings.CreateView(renderCamera, context.Width, context.Height) : null,
                             preparedShadow, shadowSettings, ref worldPasses,
