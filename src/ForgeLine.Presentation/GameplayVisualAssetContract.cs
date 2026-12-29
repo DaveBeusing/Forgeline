@@ -21,6 +21,10 @@ public static class GameplayVisualAssetContract
                 if (BuildingPresentationCatalog.ResolveStateAttachmentAssetId(feature) is { } attachment)
                     required[attachment] = RuntimeAssetType.Mesh;
             }
+        foreach (var piece in Enum.GetValues<TrenchPiece>())
+            for (int lod = 0; lod < 3; lod++) required[TrenchJoints.MeshAssetId(piece, lod)] = RuntimeAssetType.Mesh;
+        foreach (var position in new[] { BuildingIds.Trench, BuildingIds.WeaponPosition, BuildingIds.Bunker })
+            required[BuildingPresentationCatalog.ResolveNetsAssetId(new(position, BuildingPresentationState.Operational) { IsCamouflaged = true })!] = RuntimeAssetType.Mesh;
         required["material.infrastructure.directorate.conveyor"] = RuntimeAssetType.Material;
         foreach (var module in Enum.GetValues<ConveyorModule>())
         {

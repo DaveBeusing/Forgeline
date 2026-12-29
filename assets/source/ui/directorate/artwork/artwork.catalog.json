@@ -33001,6 +33001,11 @@
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     },
     {
+      "domain": "BuildingId",
+      "member": "21",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
       "domain": "UnitId",
       "member": "10",
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."

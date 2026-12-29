@@ -357,7 +357,7 @@ The critical invariants are:
 
 ## Field defences
 
-The build menu offers six field defences and one place to recover.
+The build menu offers seven field defences and one place to recover. Field defences are [built by troops](#builders-repairs-and-nets), not by a timer alone.
 
 | Structure | Cost | Build time | Effect |
 | --- | --- | --- | --- |
@@ -367,11 +367,43 @@ The build menu offers six field defences and one place to recover.
 | Barbed Wire, 14.9 m × 3.9 m | 8 Steel | 4 s | [Slows down infantry and wheels](#wire-tank-traps-and-mines) to 30%. Tracks flatten it. |
 | Tank Traps, 14.9 m × 2.4 m | 30 Steel | 10 s | [Stop vehicles](#wire-tank-traps-and-mines). Infantry walks through. |
 | Minefield, 14.9 m × 3.9 m | 10 Steel, 20 Ammunition | 8 s | [Four hidden mines](#wire-tank-traps-and-mines). |
+| Bunker, 6.9 m × 6.9 m | 90 Steel | 30 s | [Holds one squad](#bunker) that fires to the front through its slits. |
 | Aid Station, 12 m × 9 m | 50 Steel, 15 Electronics | 12 s | [Treats infantry and sends new soldiers](CombatOrdersAndReadiness.md#treatment-and-new-soldiers) within 35 m. Trucks bring Steel and Electronics to its stock. |
 
 An Aid Station and a field defence can stand in the own building areas or within 60 m of an own armed unit, but never in the base of another player. Near own troops, it also cannot stand on ground that no unit can enter, such as the river in the divide of a map. A Weapon Position takes ammunition from the same suppliers as units: a Command Core or Supply Depot in range, or a Supply Truck. Without a supplier it falls silent when the magazine is empty. Its fire policy is the same as for units.
 
-Weapons ignore trenches, walls and these obstacles until the player gives an explicit attack order. A group order does not pick them either. A damaged field defence follows the same rules as any other building: it can be demolished for a refund, but not repaired.
+Weapons ignore trenches, walls and these obstacles until the player gives an explicit attack order. A group order does not pick them either. A damaged field defence can be demolished for a refund like any other building, or [repaired](#builders-repairs-and-nets).
+
+### Builders, repairs and nets
+
+The build time in the table is for one Combat Engineer. An Infantry squad needs three times as long. Up to three units share the work on one site, so three engineers finish in a third of the time. Without anybody within 4 m the site waits and says `NEEDS A BUILDER`. It keeps what is done and what is paid, so the next builder goes on from there. An Aid Station still builds itself.
+
+| Work | How | Who |
+| --- | --- | --- |
+| Build | right-click the site, or wait: idle units within 60 m go there by themselves | engineers and Infantry squads |
+| Repair | right-click a damaged field defence | engineers |
+| Camouflage nets | right-click a finished Trench, Weapon Position or Bunker with nothing but engineers selected | engineers |
+
+Idle engineers help first. A squad only helps where nobody works yet, and stops when somebody shoots at it. A builder goes on with the next site of the same line within 24 m. Every other order ends the work, and nobody works under fire.
+
+A repair takes as long as building the lost share. It costs half of that share of the price in Steel, which the Command Core pays bit by bit. Without Steel the work stops and says so. A Trench costs nothing. A Minefield cannot be filled up.
+
+Nets take one engineer 5 s and cost nothing. Enemy eyes and radar find the position and everybody in it only from half the distance. A unit that aims at somebody is seen as before. A position that falls below half of its health loses its nets.
+
+`FieldWorkSystem` runs in the Economy phase right before the progress of the sites. `SiteCrew` counts the work of a tick in thirds, so that the result does not depend on the order of the units.
+
+### Bunker
+
+A Bunker follows the rules for [squads in buildings](CombatOrdersAndReadiness.md#infantry-in-buildings): right-click it with infantry to go in. There is room for one squad.
+
+- The squad fires only to the front, within an arc of 160 degrees.
+- Direct fire from the front does 15% of its damage to the squad, and fire through the door behind it 90%.
+- Bullets and light shells do nothing to the concrete. Weapons with a penetration of at least 100, such as the launcher of an Anti-Tank Team, break it. The back is weaker than the front.
+- Squads storm it through the door like a house.
+
+### Trenches that belong together
+
+Trenches that touch look like one trench with corners, junctions and closed ends. Each half of a trench fills one 4 m cell. `TrenchNetwork` looks at the neighbouring cells and opens the walls where one of the two trenches ends. Two lines side by side stay apart. The rule only changes the picture. The footprints, the protection and the paths stay the same, and a trench that the player does not see never changes the look of another one.
 
 ### Drawing a line
 

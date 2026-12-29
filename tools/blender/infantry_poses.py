@@ -374,6 +374,7 @@ def figure_pose(action, member, weapon, time, role=None):
         free = smooth(.1, .5, time) if action not in ('pinned', 'crawl', 'prone_fire', 'prone_reload') else 1.; spine = pose.pelvis + pose.pelvis_turn @ (JOINTS['spine'] - JOINTS['pelvis']); u, _, v = np.linalg.svd(mix(pose.chest @ SLUNG, turned, free))
         pose.tube = (mix(spine + pose.chest @ (JOINTS['launcher'] - JOINTS['spine']), place, free), u @ v)
     if role == 'medic': carry(pose, action, time)
+    elif role in ('engineer', 'rifleman') and action == 'launcher_aim': build(pose, (time + offset) % 1)
     elif role == 'wounded' and action == 'launcher_aim': wounded(pose, time)
     result = pose.solve()
     if yaw:
@@ -407,6 +408,16 @@ def carry(pose, action, time):
     if pose.hands['left'] is None or action.endswith('reload'):
         pose.hands['left'] = shoulder('left') + (np.array((.08, -.52, .10 + swing)) if action not in ('run', 'sprint', 'crouch_run') else np.array((.03, -.30, .28 + swing))) if not low else np.array((.16, .56, pose.pelvis[2] + .36))
         pose.elbows['left'] = (.5, -.5, -1.)
+
+
+def build(pose, time):
+    """These two have no launcher. They bend down for a load, lift it, set it down ahead and press it on, with the rifle on the back."""
+    low = smooth(.86, 1, time) + 1 - smooth(.10, .34, time); up = smooth(.10, .34, time) * (1 - smooth(.50, .66, time)); ahead = 1 - low - up; press = ahead * math.sin(math.tau * 3 * time)
+    lower(pose, (0, -.20 * low - .04 * up - .13 * ahead, -.12 * low - .02 * up - .02 * ahead)); pose.feet = dict(left=((.17, 0., .13), 0., .25), right=((-.17, 0., -.14), 0., -.35))
+    pose.chest = rotation(.98 * low + .16 * up + .66 * ahead + .05 * press, .10 * low); pose.neck = rotation(.30 * low + .10 * up + .28 * ahead); pose.head = rotation(.14 * low + .10 * up + .22 * ahead)
+    middle = low * np.array((0, .23, .42)) + up * np.array((0, 1.02, .40)) + ahead * np.array((0, .52 - .025 * press, .60))
+    pose.hands = dict(left=middle + (.15, 0, 0), right=middle - (.15, 0, 0)); pose.elbows = dict(left=(1., -.2, -.7), right=(-1., -.2, -.7))
+    turned = pose.chest @ turn(Z, .6) @ turn(X, 1.45); pose.gun = turned; pose.grip = pose.pelvis + pose.chest @ np.array((-.10, .22, -.27))
 
 
 def wounded(pose, time):

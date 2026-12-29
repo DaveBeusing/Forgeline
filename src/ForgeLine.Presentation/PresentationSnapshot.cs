@@ -161,6 +161,9 @@ public sealed class PresentationSnapshot
     /// <summary>Wire and mines that the player knows, and the engineers that clear them.</summary>
     public ObstacleSnapshot Obstacles { get; init; } = ObstacleSnapshot.Empty;
 
+    /// <summary>Own field defences that are built, repaired or camouflaged.</summary>
+    public FieldWorkSnapshot FieldWork { get; init; } = FieldWorkSnapshot.Empty;
+
     public VfxPresentationMetrics VfxMetrics { get; }
 
     public DecalPresentationMetrics DecalMetrics { get; init; }

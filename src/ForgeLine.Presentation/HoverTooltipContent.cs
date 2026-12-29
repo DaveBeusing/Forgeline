@@ -96,7 +96,7 @@ internal static class HoverTooltipResolver
         {
             PlayerHoverCategory.Building when building == BuildingIds.Trench || building == BuildingIds.BarrierWall ||
                 building == BuildingIds.WeaponPosition || building == BuildingIds.BarbedWire || building == BuildingIds.TankTraps ||
-                building == BuildingIds.Minefield => "FIELD DEFENCE",
+                building == BuildingIds.Minefield || building == BuildingIds.Bunker => "FIELD DEFENCE",
             PlayerHoverCategory.Building when building == BuildingIds.AidStation => "FIELD MEDICINE",
             PlayerHoverCategory.Conveyor => "CONVEYOR INFRASTRUCTURE",
             PlayerHoverCategory.Deposit => "RESOURCE DEPOSIT",

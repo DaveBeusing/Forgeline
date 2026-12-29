@@ -247,7 +247,7 @@ public sealed partial class SimpleInstanceRenderer
             ref readonly SelectionFrame frame = ref owner._selectionFrame;
             bool effect = instance.VfxFeature.IsSpecified, decal = instance.DecalFeature.IsSpecified, unit = instance.UnitFeature.IsSpecified;
             SelectedLook look = default;
-            look.Mesh = look.Material = look.Attachment = look.Turret = look.FadeMesh = look.ShadowMesh = -1;
+            look.Mesh = look.Material = look.Attachment = look.Nets = look.TrenchStart = look.TrenchEnd = look.Turret = look.FadeMesh = look.ShadowMesh = -1;
             look.RetainedLod = -1;
             bool drawn = ResolveLook(input, instance, diameter, previousLod, views, firstViews, ref look);
             float skinDetail = instance.MechanicalPose.Infantry.IsSpecified ? MechanicalDetailWeight(diameter, SkinPresentationBounds.PosedPixels, owner._lodDiameterScale) : -1;
@@ -335,7 +335,14 @@ public sealed partial class SimpleInstanceRenderer
                 SkinDetail = skinDetail
             };
             if (look.Forest) AddForest(transform, place, look, part, frame.MainViews);
+            else if (look.TrenchStart >= 0 && look.TrenchEnd >= 0)
+            {
+                Matrix4x4 start = instance.BuildingFeature.Joints.Half(0).Place, end = instance.BuildingFeature.Joints.Half(1).Place;
+                AddPart(start * transform, start * place, look.TrenchStart, -1, part);
+                AddPart(end * transform, end * place, look.TrenchEnd, -1, part);
+            }
             else AddParts(instance, transform, place, look.Mesh, part);
+            if (look.Nets >= 0) AddPart(transform, place, look.Nets, -1, part with { Foreground = false, Decal = false, SkinDetail = -1 });
             if (look.Turret >= 0)
             {
                 Matrix4x4 hinge = CreateHinge(transform, look.TurretPivot, instance.UnitFeature.AimYawRadians * motion);
@@ -395,6 +402,12 @@ public sealed partial class SimpleInstanceRenderer
                 CountLod(views, (int)lod);
                 if (look.Building && BuildingPresentationCatalog.ResolveStateAttachmentAssetId(instance.BuildingFeature) is { } state)
                     look.Attachment = FindMesh(state);
+                if (BuildingPresentationCatalog.ResolveNetsAssetId(instance.BuildingFeature) is { } nets) look.Nets = FindMesh(nets);
+                if (instance.BuildingFeature.Joints.IsSpecified && owner._runtimeAssets is not null)
+                {
+                    look.TrenchStart = FindMesh(TrenchJoints.MeshAssetId(instance.BuildingFeature.Joints.Half(0).Piece, (int)lod));
+                    look.TrenchEnd = FindMesh(TrenchJoints.MeshAssetId(instance.BuildingFeature.Joints.Half(1).Piece, (int)lod));
+                }
             }
             else if (instance.VfxFeature.IsSpecified)
             {

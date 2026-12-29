@@ -150,11 +150,13 @@ Payload 21 adds the order to [reinforce squads](CombatOrdersAndReadiness.md#trea
 
 Payload 22 adds the order to [clear obstacles](CombatOrdersAndReadiness.md#clearing-obstacles). Authoritative schema 34 adds the `Minefield` and `ClearObstacleOrder` components. Saves and replays with schema 33 or earlier are rejected as incompatible.
 
+Payload 23 adds the order to [work on a field defence](BuildingPlacementAndConstruction.md#builders-repairs-and-nets). Authoritative schema 35 adds the `FieldWorkOrder`, `SiteCrew` and `CamouflageNets` components. Saves and replays with schema 34 or earlier are rejected as incompatible.
+
 | Boundary | Current version | Contract |
 | --- | ---: | --- |
 | Document envelope | 1 | Header, document kind, serialized payload, and payload checksum |
-| Save/replay payload | 22 | Configuration, recorded command history, and checkpoint/replay metadata |
-| Authoritative simulation state | 34 | Deterministic reconstruction and checkpoint comparison |
+| Save/replay payload | 23 | Configuration, recorded command history, and checkpoint/replay metadata |
+| Authoritative simulation state | 35 | Deterministic reconstruction and checkpoint comparison |
 
 New captures before developer action persistence use payload schema 7 and authoritative schema 9. The reader accepts supported payload schemas 1 through 18, but discovery, loading and replaying now require authoritative schema 30. An older payload layout being readable does not establish simulation compatibility. The schema-1 composition migration still runs only after the envelope checksum is validated and does not upgrade an old authoritative checkpoint.
 

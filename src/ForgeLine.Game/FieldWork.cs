@@ -15,9 +15,10 @@ public enum FieldWorkKind : byte { Build, Repair, Camouflage }
 /// <param name="Origin">The place of the first one. The unit stays near it.</param>
 /// <param name="StartedAtTick">When the current way began.</param>
 /// <param name="Meeting">Where the current way ends. Any other way comes from the player.</param>
+/// <param name="Unpaid">The Command Core has no Steel for the repair.</param>
 /// <param name="OnItsOwn">Nobody sent the unit, so it only builds and stops when somebody shoots at it.</param>
 public readonly record struct FieldWorkOrder(EntityId Target, FieldWorkKind Kind, Vector3 Origin, PlayerId Issuer,
-    SimulationTick SubmittedAtTick, SimulationTick StartedAtTick, Vector3 Meeting, bool Working, bool OnItsOwn);
+    SimulationTick SubmittedAtTick, SimulationTick StartedAtTick, Vector3 Meeting, bool Working, bool OnItsOwn, bool Unpaid = false);
 
 /// <summary>Who builds a field defence. Without anybody the work waits.</summary>
 /// <param name="Workers">Units that work on it in this tick.</param>
@@ -100,6 +101,9 @@ public static class FieldWork
         kind = FieldWorkKind.Repair;
         return IsPossible(entities, place, kind);
     }
+
+    public static bool CanRepair(EntityRegistry entities, EntityId place, PlayerId player) =>
+        IsOwn(entities, place, player) && IsPossible(entities, place, FieldWorkKind.Repair);
 
     public static bool CanCamouflage(EntityRegistry entities, EntityId place, PlayerId player) =>
         IsOwn(entities, place, player) && IsPossible(entities, place, FieldWorkKind.Camouflage);
@@ -275,13 +279,13 @@ public sealed class FieldWorkSystem(InventoryStore inventories, BuildingDefiniti
         if (FieldPlaces.DistanceSquared(bounds, position) <= FieldPlaces.WorkMeters * FieldPlaces.WorkMeters)
         {
             if (travels) TacticalCommandUtilities.ClearMovementIntent(context, unit);
-            order = order with { Working = calm, StartedAtTick = begun ? order.StartedAtTick : context.Tick };
+            order = order with { Working = calm, Unpaid = false, StartedAtTick = begun ? order.StartedAtTick : context.Tick };
             (int workers, int work) = _work.GetValueOrDefault(order.Target);
             if (calm && workers < FieldWork.MaximumCrew)
             {
                 int done = FieldWork.WorkOf(entities, unit);
                 _work[order.Target] = (workers + 1, work + done);
-                if (order.Kind == FieldWorkKind.Repair) Repair(entities, order, done);
+                if (order.Kind == FieldWorkKind.Repair) order = order with { Unpaid = !Repair(entities, order, done) };
                 else if (order.Kind == FieldWorkKind.Camouflage)
                 {
                     int nets = entities.TryGetComponent(order.Target, out CamouflageNets before) ? before.Done : 0;
@@ -299,14 +303,15 @@ public sealed class FieldWorkSystem(InventoryStore inventories, BuildingDefiniti
     }
 
     // The whole repair takes as long as building the position. Every bit of it is paid first.
-    private void Repair(EntityRegistry entities, in FieldWorkOrder order, int done)
+    private bool Repair(EntityRegistry entities, in FieldWorkOrder order, int done)
     {
         BuildingDefinition definition = definitions[entities.GetComponent<CompletedBuilding>(order.Target).BuildingId];
         HealthState health = entities.GetComponent<HealthState>(order.Target);
         double share = Math.Min(done / (double)(FieldWork.EngineerWork * definition.ConstructionTicks), 1 - health.Current / health.Maximum);
         double steel = CostPolicy.WaivesMaterials(order.Issuer) ? 0 : share * FieldWork.RepairPrice * definition.Costs.Where(static cost => cost.ResourceId == ResourceIds.Steel).Sum(static cost => cost.Quantity);
-        if (steel > 0 && (!TryFindStock(entities, order.Issuer, steel, out InventoryId stock) || !inventories.Remove(stock, ResourceIds.Steel, steel).Succeeded)) return;
+        if (steel > 0 && (!TryFindStock(entities, order.Issuer, steel, out InventoryId stock) || !inventories.Remove(stock, ResourceIds.Steel, steel).Succeeded)) return false;
         entities.SetComponent(order.Target, new HealthState(Math.Min(health.Maximum, health.Current + share * health.Maximum), health.Maximum));
+        return true;
     }
 
     private bool TryFindStock(EntityRegistry entities, PlayerId player, double steel, out InventoryId stock)
