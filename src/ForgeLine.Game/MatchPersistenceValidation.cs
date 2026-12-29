@@ -77,6 +77,8 @@ internal static class MatchPersistenceValidation
                     Require(payloadSchema >= 15, "Cover settings need a newer payload version.");
                 if (command.TacticalOperation is >= PlayerTacticalActionOperation.RetreatWithSmoke and <= PlayerTacticalActionOperation.FireSmokeMission)
                     Require(payloadSchema >= 16, "Smoke orders need a newer payload version.");
+                if (command.TacticalOperation is >= PlayerTacticalActionOperation.AdvanceBalanced and <= PlayerTacticalActionOperation.AdvanceCareful)
+                    Require(payloadSchema >= 17, "Settings for the advance need a newer payload version.");
             }
             if (command.Kind == ReplayCommandKind.QueuedOrders)
                 Require(payloadSchema >= 11 && command.Issuer.IsSpecified && command.Entities.Length is > 0 and <= QueuedUnitOrders.MaximumUnits &&

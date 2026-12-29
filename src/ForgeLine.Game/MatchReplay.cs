@@ -1002,6 +1002,14 @@ public static class ReplayCommandCodec
                 PlayerTacticalActionCommand.SetCoverUse(command.Issuer, command.Entities,
                     command.TacticalOperation == PlayerTacticalActionOperation.UseCover,
                     submittedAtTick, scenario.Intelligence, scenario.Services.Weapons, scenario.Services.ArtilleryWeapons),
+            PlayerTacticalActionOperation.AdvanceBalanced or PlayerTacticalActionOperation.AdvanceFast or PlayerTacticalActionOperation.AdvanceCareful =>
+                PlayerTacticalActionCommand.SetAdvance(command.Issuer, command.Entities, command.TacticalOperation switch
+                    {
+                        PlayerTacticalActionOperation.AdvanceFast => AdvanceBehaviour.Fast,
+                        PlayerTacticalActionOperation.AdvanceCareful => AdvanceBehaviour.Careful,
+                        _ => AdvanceBehaviour.Balanced
+                    },
+                    submittedAtTick, scenario.Intelligence, scenario.Services.Weapons, scenario.Services.ArtilleryWeapons),
             PlayerTacticalActionOperation.SuppressArea =>
                 PlayerTacticalActionCommand.SuppressArea(
                     command.Issuer,

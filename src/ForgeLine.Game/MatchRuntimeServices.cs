@@ -104,6 +104,8 @@ public sealed class MatchRuntimeServices
 
     public ConveyorSimulationSystem ConveyorFlow { get; internal set; } = null!;
 
+    public CoverAdvanceSystem CoverAdvance { get; internal set; } = null!;
+
     public InfantryCoverSystem InfantryCover { get; internal set; } = null!;
 
     public CoverMap Cover { get; internal set; } = null!;

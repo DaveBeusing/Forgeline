@@ -21,6 +21,8 @@ public readonly record struct SelectedUnitOrderView(
     bool HasTarget,
     EntityId TargetEntity = default)
 {
+    /// <summary>The cover that the squad runs to on its way.</summary>
+    public Vector3? Stage { get; init; }
     public SelectedUnitOrderKind NextKind { get; init; }
     public Vector3 NextTarget { get; init; }
     public bool HasNextTarget { get; init; }
@@ -243,8 +245,12 @@ internal static class SelectedUnitOrderSnapshotFactory
                     }
                     return View(SelectedUnitOrderKind.Attack, "ATTACK — " + status);
                 case CombatOrderKind.AttackMove:
-                    return View(SelectedUnitOrderKind.AttackMove, "ATTACK MOVE — " + status,
-                        combat.Destination, combat.HasDestination);
+                    bool staged = entities.TryGetComponent(id, out CoverAdvance advance) && advance.Moves && Finite(advance.Spot);
+                    if (staged) status = advance.Status == CoverAdvanceStatus.FallingBack ? "FALLING BACK TO COVER" : "RUNNING TO COVER";
+                    AdvanceBehaviour behaviour = CoverAdvanceSystem.BehaviourOf(entities, id);
+                    return View(SelectedUnitOrderKind.AttackMove, "ATTACK MOVE — " + status +
+                        (behaviour == AdvanceBehaviour.Balanced ? "" : " / " + behaviour.ToString().ToUpperInvariant()),
+                        combat.Destination, combat.HasDestination) with { Stage = staged ? advance.Spot : null };
                 case CombatOrderKind.Retreat:
                     return View(SelectedUnitOrderKind.Retreat, "RETREAT — " + status,
                         combat.Destination, combat.HasDestination);
