@@ -2,6 +2,9 @@
 
 [Documentation](README.md) · [Complete catalog](DocumentationIndex.md)
 
+> This page describes the earlier infantry models. The scripts it names are gone. The current soldiers have an atlas of their
+> own, see [Infantry skeletal assets](InfantrySkinAssets.md).
+
 **Current PR: 0.1.434 on tank-integrated master `3c732aa5`.** See the final
 post-tank section and [current evidence index](qualification/infantry-surfaces/post-tank/index.json).
 Earlier 0.1.432/433 observations below retain their actual source identities.

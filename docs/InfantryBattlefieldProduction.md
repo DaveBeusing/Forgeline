@@ -1,5 +1,8 @@
 # Infantry and battlefield production
 
+> The infantry described here was replaced by the modelled soldiers in [Infantry skeletal assets](InfantrySkinAssets.md). The recipes for
+> vehicle wrecks and broken infrastructure are still in use. Measurements and pictures describe the recorded revision.
+
 [Documentation](README.md) · [Complete catalog](DocumentationIndex.md)
 
 Rifle Squad and Combat Engineer now have distinct editable four-member figure

@@ -7,7 +7,7 @@ cbuffer InstanceFrame : register(b0)
     float4 SceneDirectionalColorAmbientIntensity;
     float4 SceneAmbientColorExposure;
     float2 SceneGroundAmbientToneMapping;
-    float2 FramePadding;
+    uint2 TeamColors;  // own side and enemies, as they appear on the screen, 8 bits per channel
     float3 CameraPosition;
 };
 
@@ -23,7 +23,7 @@ struct VertexInput
     float4 WorldRow3 : INSTANCEWORLD3;
     float4 Color : INSTANCECOLOR0;
     uint4 Material : INSTANCEMATERIAL0;  // x: number in the material table
-    float4 Light : INSTANCEMATERIAL1;    // w: unit light
+    float4 Light : INSTANCEMATERIAL1;    // x: team (0 nobody, 1 own side, 2 enemy), w: unit light
 };
 
 struct VertexOutput
@@ -41,7 +41,15 @@ struct VertexOutput
     nointerpolation float4 SceneDirectionalAmbient : TEXCOORD6;
     nointerpolation float4 SceneAmbientExposure : TEXCOORD7;
     nointerpolation float2 SceneGroundTone : TEXCOORD8;
+    nointerpolation float3 TeamColor : TEXCOORD9;
 };
+
+float3 TeamColorOf(float team)
+{
+    if (team == 0) return float3(0.16f, 0.16f, 0.15f);
+    uint color = team == 1 ? TeamColors.x : TeamColors.y;
+    return pow(float3(color & 255, color >> 8 & 255, color >> 16 & 255) / 255, 2.2f);
+}
 
 VertexOutput VSMain(VertexInput input)
 {
@@ -100,5 +108,7 @@ VertexOutput VSMain(VertexInput input)
         SceneAmbientColorExposure;
     output.SceneGroundTone =
         SceneGroundAmbientToneMapping;
+    output.TeamColor =
+        TeamColorOf(input.Light.x);
     return output;
 }

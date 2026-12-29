@@ -14,7 +14,7 @@ $actions=@('idle','walk','run','aim','fire','reload','hit','suppression','death'
 $results=@()
 foreach($run in @('committed','export-a','export-b','edited')) {
     if($run -in @('export-a','export-b')) {
-        & "$PSScriptRoot/Invoke-Blender.ps1" -Action Script -Script "$PSScriptRoot/infantry_skin.py" -InputRoot assets/source -OutputRoot (Join-Path $root "$run/export") -ScriptArguments '--reopen'
+        & "$PSScriptRoot/Invoke-Blender.ps1" -Action Script -Script "$PSScriptRoot/infantry_models.py" -InputRoot assets/source -OutputRoot (Join-Path $root "$run/export")
     }
     foreach($family in @('rifle_squad','combat_engineer')) {
         $work=Join-Path $root "$run/$family"
@@ -25,7 +25,7 @@ foreach($run in @('committed','export-a','export-b','edited')) {
         '{}' | Set-Content -LiteralPath (Join-Path $source 'surface.json') -Encoding utf8NoBOM
         @{id='material.test.infantry';type='material';source='surface.json'} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $source 'surface.asset.json') -Encoding utf8NoBOM
         foreach($action in $actions){@{id="animation.test.$action";type='animation';source='infantry.glb';skeletalAnimation=$true;animationClip=$action} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $source "$action.asset.json") -Encoding utf8NoBOM}
-        @{id='skin.test.infantry';type='skin';source='infantry.glb';materialReferences=@('material.test.infantry');animationReferences=@($actions|ForEach-Object{"animation.test.$_"});sockets=@(@{name='weapon_muzzle';x=.05;y=.05;z=.42});skinSockets=@(@{name='weapon_muzzle';joint='member_0_forearm_right'})} | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath (Join-Path $source 'skin.asset.json') -Encoding utf8NoBOM
+        @{id='skin.test.infantry';type='skin';source='infantry.glb';materialReferences=@('material.test.infantry');animationReferences=@($actions|ForEach-Object{"animation.test.$_"});sockets=@(@{name='weapon_muzzle';x=.083385;y=.065231;z=.5387});skinSockets=@(@{name='weapon_muzzle';joint='member_0_weapon'})} | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath (Join-Path $source 'skin.asset.json') -Encoding utf8NoBOM
         $runtime=Join-Path $work 'runtime'
         & dotnet $compiler --mode build --source $source --runtime $runtime --qualification-output (Join-Path $work 'qualification.json') *> (Join-Path $work 'compile.log')
         if($LASTEXITCODE -ne 0){throw "Infantry compilation failed: $work/compile.log"}

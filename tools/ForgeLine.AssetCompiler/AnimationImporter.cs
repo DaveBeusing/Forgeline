@@ -51,7 +51,7 @@ internal static class AnimationImporter
         var matches = animations.EnumerateArray().Where(a => clipName is null || a.GetProperty("name").GetString() == clipName).ToArray();
         if (matches.Length != 1) throw new InvalidDataException("Animation clip name must select exactly one authored clip.");
         var animation = matches[0]; var sourceChannels = animation.GetProperty("channels"); var samplers = animation.GetProperty("samplers");
-        if (sourceChannels.GetArrayLength() < 1 || sourceChannels.GetArrayLength() > (skeletal ? 192 : 64) || samplers.GetArrayLength() > (skeletal ? 192 : 64))
+        if (sourceChannels.GetArrayLength() < 1 || sourceChannels.GetArrayLength() > (skeletal ? 240 : 64) || samplers.GetArrayLength() > (skeletal ? 240 : 64))
             throw new InvalidDataException("Clip channel/sampler count exceeds 64.");
         var channels = new List<AnimationChannel>(); int total = 0;
         foreach (var channel in sourceChannels.EnumerateArray())

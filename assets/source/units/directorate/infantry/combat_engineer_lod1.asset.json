@@ -1,8 +1,17 @@
 {
   "id": "unit.directorate.combat_engineer.lod1",
   "type": "mesh",
+  "source": "../authoring/infantry/combat_engineer_lod1.glb",
   "materialReferences": [
     "material.directorate.unit.rifle_squad"
   ],
-  "source": "../sources/infantry/combat_engineer_lod1.gltf"
+  "skinReference": "skin.directorate.combat_engineer.lod1",
+  "sockets": [
+    {
+      "name": "weapon_muzzle",
+      "x": 0.083385,
+      "y": 0.065231,
+      "z": 0.5387
+    }
+  ]
 }

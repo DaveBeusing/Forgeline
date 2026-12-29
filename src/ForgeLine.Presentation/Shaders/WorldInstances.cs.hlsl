@@ -53,7 +53,7 @@ void CSMain(uint3 id : SV_DispatchThreadID)
     Rows.Store4(row + 48, asuint(float4(placement.Origin, 1)));
     Rows.Store4(row + 64, color);
     Rows.Store4(row + 80, uint4(rest.x, 0, 0, 0));
-    Rows.Store4(row + 96, uint4(0, 0, 0, rest.y));
+    Rows.Store4(row + 96, uint4(rest.w, 0, 0, rest.y));
 #if KEEPS_PLACES
     uint place = entry * PlaceBytes;
     Places.Store4(place, asuint(float4(placement.X, placement.Y.x)));

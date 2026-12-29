@@ -66,6 +66,7 @@ internal readonly record struct RuntimeMaterialResources(
 {
     public Vector2 UvOffset { get; init; }
     public bool Foliage { get; init; }
+    public bool TeamColor { get; init; }
 
     /// <summary>The entry in the shared table. Whoever created these resources disposes it.</summary>
     public IGraphicsMaterial? Entry { get; init; }
@@ -79,7 +80,8 @@ internal readonly record struct RuntimeMaterialResources(
 
     internal GraphicsMaterialDescription Describe() => new(BaseColorTexture, NormalTexture, OrmTexture, EmissiveTexture)
     {
-        UvScale = UvScale, UvOffset = UvOffset, Roughness = RoughnessFactor, Metallic = MetallicFactor, EmissiveStrength = EmissiveMultiplier
+        UvScale = UvScale, UvOffset = UvOffset, Roughness = RoughnessFactor, Metallic = MetallicFactor, EmissiveStrength = EmissiveMultiplier,
+        TeamColor = TeamColor
     };
 }
 
