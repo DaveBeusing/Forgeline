@@ -212,7 +212,7 @@ public sealed class AttackMoveCommand : ISimulationCommand
                     Destination,
                     SubmittedAtTick,
                     Formation,
-                    preserveCombatIntent: true) { AdvancesInStages = true };
+                    preserveCombatIntent: true);
             movement.Execute(context);
             CreatedMovementGroup =
                 movement.CreatedMovementGroup;

@@ -73,7 +73,7 @@ public sealed class CoverAdvanceSystem(
     private const double NearlyPinned = .6, CalmEnough = .45;
 
     private readonly Dictionary<EntityId, List<EntityId>> _groups = [];
-    private readonly List<EntityId> _order = [], _ended = [];
+    private readonly List<EntityId> _order = [], _ended = [], _alone = [];
     private readonly HashSet<(int, int)> _taken = [];
     private readonly List<CoverSpot> _spots = [];
     private readonly List<Vector3> _way = [];
@@ -106,6 +106,7 @@ public sealed class CoverAdvanceSystem(
             if (Advances(entities, unit)) _taken.Add(Cell(entities.GetComponent<CoverAdvance>(unit).Spot));
             else _ended.Add(unit);
         foreach (EntityId unit in _ended) entities.RemoveComponent<CoverAdvance>(unit);
+        RouteSingleSquads(context);
         foreach (EntityId unit in entities.Query<CombatOrderState, MovementGroupMember>(QueryIterationOrder.StableByEntityIndex))
         {
             if (!Advances(entities, unit)) continue;
@@ -124,11 +125,31 @@ public sealed class CoverAdvanceSystem(
         Metrics = new(squads, moving, Math.Min(searches, MaximumSearchesPerTick), _stages, _retreats);
     }
 
+    /// <summary>A squad on its own walks without a shared route until it meets an enemy. Only its stages from cover to cover need one.</summary>
+    private void RouteSingleSquads(SimulationContext context)
+    {
+        EntityRegistry entities = context.Entities;
+        _alone.Clear();
+        foreach (EntityId unit in entities.Query<CombatOrderState, MovementOrder>(QueryIterationOrder.StableByEntityIndex))
+            if (MayAdvance(entities, unit) && !entities.HasComponent<MovementGroupMember>(unit) && entities.HasComponent<NavigationAgent>(unit) &&
+                entities.GetComponent<CombatOrderState>(unit) is var order && !entities.HasComponent<StalledUnitDetour>(unit) &&
+                Vector2.Distance(Flat(entities.GetComponent<WorldTransform>(unit).Position), Flat(order.Destination)) >= FinishMeters &&
+                (HasTarget(entities, unit) || IsUnderFire(context, unit, out _))) _alone.Add(unit);
+        foreach (EntityId unit in _alone)
+        {
+            CombatOrderState order = entities.GetComponent<CombatOrderState>(unit);
+            MoveEntitiesCommand.CreateMovementGroup(context, [unit], order.Destination, order.Issuer, order.Formation, order.SubmittedAtTick);
+        }
+    }
+
     private static bool Advances(EntityRegistry entities, EntityId unit) =>
+        MayAdvance(entities, unit) && entities.TryGetComponent(unit, out MovementGroupMember member) && entities.IsAlive(member.Group) &&
+        entities.HasComponent<MovementGroupRoute>(member.Group);
+
+    private static bool MayAdvance(EntityRegistry entities, EntityId unit) =>
         entities.TryGetComponent(unit, out CombatOrderState order) && order.Kind == CombatOrderKind.AttackMove &&
         !(entities.TryGetComponent(unit, out TacticalCombatState state) && state.Status is CombatOrderStatus.Complete or CombatOrderStatus.Cancelled) &&
         entities.HasComponent<SuppressionProfile>(unit) && entities.HasComponent<WeaponState>(unit) && entities.HasComponent<WorldTransform>(unit) &&
-        entities.TryGetComponent(unit, out MovementGroupMember member) && entities.IsAlive(member.Group) && entities.HasComponent<MovementGroupRoute>(member.Group) &&
         // A crew with a weapon to set up covers the others from where it first sees an enemy.
         !entities.HasComponent<WeaponSetupState>(unit) && !entities.HasComponent<ResupplyOrder>(unit) && !entities.HasComponent<Garrison>(unit) &&
         !(entities.TryGetComponent(unit, out HealthState health) && health.IsDepleted) &&
@@ -267,8 +288,7 @@ public sealed class CoverAdvanceSystem(
                 (closest, sum, targets) = (gap, enemy.Position, 1);
         if (targets == 0)
             foreach (EntityId unit in members)
-                if (entities.TryGetComponent(unit, out SuppressionState fire) && fire.LastImpactTick.Value > 0 &&
-                    context.Tick.Value - fire.LastImpactTick.Value <= UnderFireTicks && fire.FireDirection != Vector3.Zero)
+                if (IsUnderFire(context, unit, out SuppressionState fire))
                 {
                     // Nobody knows how far away the shooter is.
                     sum += entities.GetComponent<WorldTransform>(unit).Position - Vector3.Normalize(fire.FireDirection) * 90;
@@ -277,6 +297,10 @@ public sealed class CoverAdvanceSystem(
         threat = targets + hits == 0 ? default : sum / (targets + hits);
         return targets + hits > 0;
     }
+
+    private static bool IsUnderFire(SimulationContext context, EntityId unit, out SuppressionState fire) =>
+        context.Entities.TryGetComponent(unit, out fire) && fire.LastImpactTick.Value > 0 &&
+        context.Tick.Value - fire.LastImpactTick.Value <= UnderFireTicks && fire.FireDirection != Vector3.Zero;
 
     private static bool HasTarget(EntityRegistry entities, EntityId unit) =>
         entities.GetComponent<WeaponState>(unit).Target is { IsValid: true } target && entities.IsAlive(target);

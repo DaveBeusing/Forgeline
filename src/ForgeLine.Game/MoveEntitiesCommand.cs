@@ -142,10 +142,10 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
         // The order may shorten a reverse move, so both paths below use the resolved destination.
         Vector3 destination = ApplyShape(context, formationTargets, out float? facing, out bool reversing);
 
-        if (formationTargets.Count >= 2 || AdvancesInStages && formationTargets.Count == 1 && context.Entities.HasComponent<SuppressionProfile>(formationTargets[0]))
+        if (formationTargets.Count >= 2)
         {
             CreatedMovementGroup =
-                CreateMovementGroup(context, formationTargets, destination);
+                CreateMovementGroup(context, formationTargets, destination, Issuer, Formation, SubmittedAtTick);
             if (facing is { } heading)
             {
                 float width = Shape!.Value.WidthMeters;
@@ -177,9 +177,6 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
         RejectedTargetCount = rejected;
         ExecutedAtTick = context.Tick;
     }
-
-    /// <summary>Infantry on an attack move follows a shared route even alone, because its stages from cover to cover need one.</summary>
-    internal bool AdvancesInStages { get; init; }
 
     private Vector3 ApplyShape(
         SimulationContext context,
@@ -226,19 +223,22 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
         return ReverseMovement.Limit(origin / backing, WorldTarget);
     }
 
-    private EntityId CreateMovementGroup(
+    internal static EntityId CreateMovementGroup(
         SimulationContext context,
         List<EntityId> formationTargets,
-        Vector3 destination)
+        Vector3 destination,
+        PlayerId issuer,
+        FormationTemplate formation,
+        SimulationTick submittedAt)
     {
         EntityId group = context.Entities.CreateEntity();
         context.Entities.AddComponent(
             group,
             new MovementGroupOrder(
-                Issuer,
+                issuer,
                 destination,
-                Formation,
-                SubmittedAtTick,
+                formation,
+                submittedAt,
                 context.Tick));
         context.Entities.AddComponent(
             group,

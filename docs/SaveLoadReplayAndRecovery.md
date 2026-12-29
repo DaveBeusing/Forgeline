@@ -138,7 +138,7 @@ Authoritative schema 27 adds [infantry in buildings](CombatOrdersAndReadiness.md
 
 Authoritative schema 28 adds [assaults on buildings](CombatOrdersAndReadiness.md#storming-a-building). `CloseCombat` is a component of every squad that fights inside, `GarrisonOrder` also keeps the door and the time of the breach, and a move command can ask for an assault. A fight takes its luck from the random numbers of the match. Saves and replays with schema 27 or earlier are rejected as incompatible.
 
-Payload 17 adds the commands that set [how infantry advances](CombatOrdersAndReadiness.md#advancing-under-fire). Authoritative schema 29 adds the `AdvanceStyle` and `CoverAdvance` components, and a single squad on an attack move now follows a shared route like a group. Saves and replays with schema 28 or earlier are rejected as incompatible.
+Payload 17 adds the commands that set [how infantry advances](CombatOrdersAndReadiness.md#advancing-under-fire). Authoritative schema 29 adds the `AdvanceStyle` and `CoverAdvance` components, and a single squad on an attack move follows a shared route like a group as soon as it meets an enemy. Saves and replays with schema 28 or earlier are rejected as incompatible.
 
 Payload 18 belongs to the [machine gun team](CombatOrdersAndReadiness.md#machine-gun-team): its recorded commands have the same layout as before. Authoritative schema 30 adds the `WeaponSetupState` component. Saves and replays with schema 29 or earlier are rejected as incompatible.
 
