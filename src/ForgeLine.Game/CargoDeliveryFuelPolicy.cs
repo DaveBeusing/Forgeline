@@ -188,7 +188,7 @@ internal static class CargoDeliveryFuelPolicy
                 fuel.InventoryId,
                 ResourceIds.Fuel),
             fuel.ConsumptionPerMeter,
-            entities.HasComponent<CargoFuelServiceState>(entity) ? 0.0 :
+            entities.HasComponent<CargoFuelServiceState>(entity) || entities.HasComponent<CargoFuelReserveRelease>(entity) ? 0.0 :
                 ResolveReserveFuel(
                     fuel,
                     replenishesFuelProduction),

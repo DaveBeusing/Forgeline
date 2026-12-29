@@ -45,7 +45,8 @@ public sealed class CargoAutonomousFuelServiceTests
                 MovementOrderKind.LocalApproach, visit.Pose.Heading);
             entities.AddComponent(f.Truck, new CargoDeliveryFuelDeferral(movement, 26, 24.05, default, context.Tick));
         }));
-        f.Simulation.RunTicks(1500, TestContext.Current.CancellationToken);
+        // Shorter than the minute after which a waiting truck may use its reserve.
+        f.Simulation.RunTicks(1100, TestContext.Current.CancellationToken);
         Assert.False(entities.HasComponent<VehicleDockSlot>(f.Provider));
         Assert.Equal(order, entities.GetComponent<CargoTransportOrder>(f.Truck));
         Assert.Equal(reservation, entities.GetComponent<CargoTransportReservation>(f.Truck));

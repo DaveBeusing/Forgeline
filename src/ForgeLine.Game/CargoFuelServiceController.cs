@@ -38,6 +38,12 @@ public readonly record struct CargoFuelServiceState(
 /// <summary>Tagged when an otherwise available cargo vehicle cannot afford a dispatched route.</summary>
 public readonly record struct CargoFuelServiceDemand(SimulationTick ObservedAtTick);
 
+/// <summary>
+/// The owner has had no fuel to refill the truck for a long time. It may spend its operating reserve,
+/// because it might carry the very goods that fuel is made of.
+/// </summary>
+public readonly record struct CargoFuelReserveRelease(SimulationTick ReleasedAtTick);
+
 /// <summary>Independent service owner using the existing physical loading bay and InventoryStore.</summary>
 internal sealed class CargoFuelServiceController(
     InventoryStore inventories,
@@ -47,6 +53,7 @@ internal sealed class CargoFuelServiceController(
     private const double Epsilon = 0.000000001;
     private const double StartFraction = 0.45;
     private const ulong RetryTicks = 20;
+    private const ulong ReserveReleaseTicks = 60 * FixedTickClock.DefaultTicksPerSecond;
     private const double BatchSize = 20;
     private readonly HierarchicalPathfinder? _pathfinder =
         navigation is null ? null : new HierarchicalPathfinder(navigation.World);
@@ -82,13 +89,17 @@ internal sealed class CargoFuelServiceController(
             }
         }
 
+        if (entities.HasComponent<CargoFuelReserveRelease>(truck) &&
+            (available >= fuel.Capacity * StartFraction || HasStockedProvider(entities, cargo.Owner)))
+            entities.RemoveComponent<CargoFuelReserveRelease>(truck);
         bool dispatchNeedsFuel = entities.HasComponent<CargoFuelServiceDemand>(truck);
         if (available + Epsilon >= fuel.Capacity && dispatchNeedsFuel)
         {
             entities.RemoveComponent<CargoFuelServiceDemand>(truck);
             dispatchNeedsFuel = false;
         }
-        bool routeDeferred = entities.HasComponent<CargoDeliveryFuelDeferral>(truck);
+        // A rescue may have brought enough fuel since the route was turned down.
+        bool routeDeferred = CargoDeliveryFuelPolicy.RequiresRefueling(entities, inventories, truck);
         if (available >= fuel.Capacity * StartFraction && !routeDeferred && !dispatchNeedsFuel)
             return true;
         // Let hierarchical navigation establish the actual physical-route fuel
@@ -131,6 +142,7 @@ internal sealed class CargoFuelServiceController(
         if (!TryChooseProvider(context, truck, cargo.Owner, fuel, available,
                 out EntityId provider, out CargoFuelServiceReason reason))
         {
+            if ((routeDeferred || dispatchNeedsFuel) && available > Epsilon && MayContinueWithoutProvider(context, truck, cargo.Owner)) return true;
             Mark(context, truck, new(EntityId.Invalid, CargoFuelServicePhase.AwaitingFuelRescue,
                 reason, context.Tick, context.Tick.Value + RetryTicks));
             return false;
@@ -140,6 +152,32 @@ internal sealed class CargoFuelServiceController(
         ClearServiceMovement(entities, truck);
         Mark(context, truck, new(provider, CargoFuelServicePhase.ToProvider,
             CargoFuelServiceReason.None, context.Tick));
+        return false;
+    }
+
+    /// <summary>Lets a truck go on when waiting is pointless, because none of its owner's buildings has any fuel to give.</summary>
+    private bool MayContinueWithoutProvider(SimulationContext context, EntityId truck, PlayerId owner)
+    {
+        var entities = context.Entities;
+        if (!entities.HasComponent<CargoTransportOrder>(truck) || HasStockedProvider(entities, owner)) return false;
+        if (entities.TryGetComponent(truck, out CargoDeliveryFuelDeferral deferral))
+        {
+            // The route is too long even without the reserve, or a rescue may still come.
+            if (entities.HasComponent<CargoFuelReserveRelease>(truck) ||
+                context.Tick.Value - deferral.DeferredAtTick.Value < ReserveReleaseTicks) return false;
+            entities.AddComponent(truck, new CargoFuelReserveRelease(context.Tick));
+            CargoDeliveryFuelPolicy.ClearTravelState(entities, truck);
+        }
+        // The demand asked for a full tank that nobody can fill. The next route decides whether the fuel is enough.
+        if (entities.HasComponent<CargoFuelServiceDemand>(truck)) entities.RemoveComponent<CargoFuelServiceDemand>(truck);
+        return true;
+    }
+
+    private bool HasStockedProvider(EntityRegistry entities, PlayerId owner)
+    {
+        foreach (EntityId candidate in entities.Query<SupplyProvider>())
+            if (ValidProvider(entities, owner, candidate, out InventoryId source) &&
+                inventories.GetAvailableQuantity(source, ResourceIds.Fuel) > Epsilon) return true;
         return false;
     }
 
