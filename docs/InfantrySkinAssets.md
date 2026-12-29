@@ -115,6 +115,8 @@ The posture comes from the suppression level and the [cover area](CoverAndVisual
 
 ![Actions for moving and waiting](evidence/infantry-movement/new-actions.jpg)
 
+![All 24 actions in the game, at 24 m](evidence/infantry-movement/all-actions.jpg)
+
 Shots, hits and deaths show at once. All of this is only a picture: it never moves a squad, and a body stays within 0.4 m of the place that the simulation knows.
 
 The setting **Soldier movement** or `FORGELINE_SOLDIER_MOTION=false` turns off the lifted feet, leaning and the actions while waiting, and shows 12 poses per second. It is off in the Low preset.
