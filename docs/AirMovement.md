@@ -53,7 +53,8 @@ Flying units are not supplied by trucks and depots on the ground.
 
 - Flying units have `SpatialMobility.Airborne`. Placement, exits, traffic and ground collision skip them.
 - Shells that burst on the ground do not hit units in the air.
-- Weapons and sensors still treat them like any other unit. That changes with detection and combat in the air.
+- Radar, sight and sound have their own rules for units in the air. See [Detection in the air](BattlefieldIntelligence.md#detection-in-the-air).
+- Weapons still treat them like any other unit. That changes with combat in the air.
 
 ## Saves and replays
 

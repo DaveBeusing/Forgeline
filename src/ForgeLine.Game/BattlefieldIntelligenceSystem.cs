@@ -31,7 +31,7 @@ public readonly record struct BattlefieldIntelligenceMetrics(
     ulong TotalDetectedContacts,
     ulong TotalIdentifiedContacts);
 
-public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
+public sealed partial class BattlefieldIntelligenceSystem : ISimulationSystem
 {
     private readonly FactionIntelligenceStore _intelligence;
     private readonly TechnologyDefinitionCatalog _technologies;
@@ -43,6 +43,7 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
     private int _sensorSlots, _sensorOrdinal;
     private readonly List<EntityId> _bridgeCandidates = new(32);
     private readonly List<EntityId> _enemies = new(64);
+    private readonly List<AirTarget> _airTargets = new();
     private readonly SpatialQueryBuffer _queryBuffer = new(512);
     private readonly Dictionary<EntityId, VisualCoverage> _visualCoverage =
         new();
@@ -140,6 +141,7 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
             if (_bridgeCandidates.Count == 32) break;
             _bridgeCandidates.Add(bridge);
         }
+        CollectAirTargets(context.Entities);
         _sensorSlots = (int)Math.Max(1, Math.Min(int.MaxValue,
             (long)context.Entities.GetComponentCount<VisualSensorState>() + context.Entities.GetComponentCount<RadarSensorState>()));
         _intelligence.BeginTick(context.Tick);
@@ -148,6 +150,7 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
         RemoveStaleVisualCoverage();
         ReapplyVisualCoverage();
         ProcessRadarSensors(context);
+        ProcessSounds(context);
 
         if (TimingEnabled)
         {
@@ -281,6 +284,8 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
         VisualSensorState sensor,
         Vector3 sensorPosition, int sensorBudget)
     {
+        bool flying = IsAirborne(context.Entities, sensorEntity);
+        ScanAir(context, sensorEntity, sensor, sensorPosition, ref sensorBudget);
         ForEachCandidate(
             context,
             sensorEntity,
@@ -303,7 +308,7 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
                     return;
                 }
 
-                if (!VisualClear(sensorPosition, targetTransform.Position, ref sensorBudget)) return;
+                if (!VisualClear(sensorPosition, targetTransform.Position, ref sensorBudget, flying)) return;
                 _intelligence.Observe(
                     sensor.Faction,
                     candidate,
@@ -326,6 +331,7 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
     {
         float identificationRange = RadarOperation.IdentificationRange(context.Entities, sensorEntity, sensor, _technologies);
         float identificationRangeSquared = identificationRange * identificationRange;
+        ScanAir(context, sensorEntity, sensor, identificationRange, sensorPosition, ref sensorBudget);
 
         ForEachCandidate(
             context,
@@ -391,12 +397,13 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
         return relative < admitted ? Math.Min(MaximumVisualTracesPerSensor, MaximumVisualTracesPerTick / admitted) : 0;
     }
 
-    private bool VisualClear(Vector3 source, Vector3 target, ref int sensorBudget)
+    private bool VisualClear(Vector3 source, Vector3 target, ref int sensorBudget, bool inAir = false)
     {
         if (_visualOcclusion is null) return true;
         if (sensorBudget <= 0 || _visualTracesRemaining <= 0) return false;
         sensorBudget--; _visualTracesRemaining--;
-        return _visualOcclusion.Evaluate(source, target) == VisualTraceResult.Clear;
+        return (inAir ? _visualOcclusion.EvaluateInAir(source, target) : _visualOcclusion.Evaluate(source, target)) ==
+            VisualTraceResult.Clear;
     }
 
     private void ForEachCandidate(
@@ -498,7 +505,7 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
         return true;
     }
 
-    private static bool TryGetEnemySignature(
+    private bool TryGetEnemySignature(
         EntityRegistry entities,
         EntityId sensorEntity,
         FactionId sensorFaction,
@@ -516,6 +523,8 @@ public sealed class BattlefieldIntelligenceSystem : ISimulationSystem
                 candidate,
                 out signature) ||
             signature.Faction == sensorFaction ||
+            // What flies is handled on its own.
+            _airTargets.Count != 0 && IsAirborne(entities, candidate) ||
             !entities.TryGetComponent(
                 candidate,
                 out transform))

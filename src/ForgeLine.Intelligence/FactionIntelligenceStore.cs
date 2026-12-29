@@ -148,7 +148,8 @@ public sealed class FactionIntelligenceStore
         in IntelligenceSignature signature,
         Vector3 position,
         IntelligenceState state,
-        SimulationTick tick)
+        SimulationTick tick,
+        bool isAir = false)
     {
         RequireFaction(observingFaction);
 
@@ -193,12 +194,34 @@ public sealed class FactionIntelligenceStore
                 state == IntelligenceState.Detected ? CoarsePosition(position) : position,
                 state,
                 tick,
-                identityKey);
+                identityKey,
+                isAir,
+                IsHeard: false);
     }
 
-    private Vector3 CoarsePosition(Vector3 position)
+    /// <summary>Cell of the rough place of a unit that is only heard.</summary>
+    public const float HeardCellMeters = 128.0f;
+
+    /// <summary>A sound never replaces something better that is not older than this.</summary>
+    public const int HeardDelayTicks = 20;
+
+    /// <summary>Notes that a unit in the air is heard. The contact is rough and says nothing about its type.</summary>
+    public void Hear(FactionId observingFaction, EntityId entity, Vector3 position, SimulationTick tick)
     {
-        float spacing = _settings.CellSizeMeters;
+        RequireFaction(observingFaction);
+        if (!entity.IsValid) throw new ArgumentException("Heard contacts require a valid entity.", nameof(entity));
+        ValidatePosition(position);
+        FactionState faction = GetOrCreate(observingFaction);
+        if (faction.Contacts.TryGetValue(entity, out ContactRecord existing) && !existing.IsHeard &&
+            tick.Value - existing.LastSeenTick.Value < HeardDelayTicks) return;
+        faction.Contacts[entity] = new ContactRecord(IntelligenceContactKey.FromEntity(entity),
+            CoarsePosition(position, HeardCellMeters), IntelligenceState.Detected, tick, 0, IsAir: true, IsHeard: true);
+    }
+
+    private Vector3 CoarsePosition(Vector3 position) => CoarsePosition(position, _settings.CellSizeMeters);
+
+    private static Vector3 CoarsePosition(Vector3 position, float spacing)
+    {
         return new Vector3(MathF.Round(position.X / spacing) * spacing, 0,
             MathF.Round(position.Z / spacing) * spacing);
     }
@@ -524,7 +547,9 @@ public sealed class FactionIntelligenceStore
             record.State,
             record.LastSeenTick,
             record.IdentityKey,
-            record.LastSeenTick == CurrentTick);
+            record.LastSeenTick == CurrentTick,
+            record.IsAir,
+            record.IsHeard);
 
     private bool CircleIntersectsCell(
         Vector3 center,
@@ -607,5 +632,7 @@ public sealed class FactionIntelligenceStore
         Vector3 LastKnownPosition,
         IntelligenceState State,
         SimulationTick LastSeenTick,
-        uint IdentityKey);
+        uint IdentityKey,
+        bool IsAir,
+        bool IsHeard);
 }
