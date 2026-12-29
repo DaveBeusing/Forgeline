@@ -1,3 +1,4 @@
+using ForgeLine.Game;
 using ForgeLine.Presentation;
 using ForgeLine.World;
 using Xunit;
