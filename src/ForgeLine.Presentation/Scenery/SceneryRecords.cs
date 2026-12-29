@@ -41,7 +41,9 @@ internal enum SceneryTraits : uint
     /// <summary>The limits of the levels grow with the size of the item.</summary>
     LimitsBySize = 4,
     /// <summary>The low ground of a field, which rises where the ground cover ends.</summary>
-    Crop = 8
+    Crop = 8,
+    /// <summary>The last level is a card, whose pictures do not follow the wind.</summary>
+    CardsAtTheEnd = 16
 }
 
 /// <summary>What all items of one kind share.</summary>

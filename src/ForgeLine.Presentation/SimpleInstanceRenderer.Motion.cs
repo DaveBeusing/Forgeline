@@ -19,6 +19,7 @@ public sealed partial class SimpleInstanceRenderer
     private long _motionPicture = 1;
     private readonly List<MotionInstance> _motionInstances = [];
     private readonly List<uint> _motionPlaces = [];
+    private readonly List<PoseNumbers> _motionPoses = [];
     private readonly List<(InstanceBatch Batch, int First, int Count)> _motionDraws = [];
     private double? _motionSeconds;
 
@@ -41,7 +42,7 @@ public sealed partial class SimpleInstanceRenderer
 
     private void CollectMotion()
     {
-        _motionInstances.Clear(); _motionDraws.Clear(); _motionPlaces.Clear();
+        _motionInstances.Clear(); _motionDraws.Clear(); _motionPlaces.Clear(); _motionPoses.Clear();
         MotionInstances = 0;
         int main = -1;
         for (int view = 0; view < _viewCount; view++) if (_views[view].IsMain) { main = view; break; }
@@ -101,9 +102,12 @@ public sealed partial class SimpleInstanceRenderer
             // The wind of the last picture is known even if this plant was not in it.
             known = true; earlier = moving.Earlier;
         }
-        if (!known || earlier == world) return;
+        bool posed = batch.IsPosed && _poses.Moved(block.Parts[index].Root);
+        if (!known || earlier == world && !posed) return;
         _motionInstances.Add(new(world, earlier));
         _motionPlaces.Add((uint)place);
+        // One entry for every instance, so that both lists have the same places.
+        _motionPoses.Add(batch.IsPosed && _poses.Find(block.Parts[index].Root) is { } joints ? new(joints.Now, joints.Earlier) : default);
     }
 
     private void DrawMotion(IGraphicsCommandContext context, in GraphicsMotionCamera camera)
@@ -123,13 +127,17 @@ public sealed partial class SimpleInstanceRenderer
             buffer.SetData<MotionInstance>(CollectionsMarshal.AsSpan(_motionInstances));
             CountUpload((long)_motionInstances.Count * MotionStride);
         }
+        IGraphicsBuffer? poseNumbers = null;
+        int poseNumberOffset = 0;
+        foreach ((InstanceBatch batch, _, _) in _motionDraws) if (batch.IsPosed) { poseNumbers = WritePoseNumbers(context, _motionPoses, out poseNumberOffset); break; }
         Span<float> constants = stackalloc float[InstanceMotionPipeline.RootConstantCount];
         WriteMatrix(camera.ViewProjection, constants);
         WriteMatrix(camera.EarlierViewProjection, constants[16..]);
-        context.SetPipeline(_motionPipeline);
-        context.SetVertexConstants(constants);
+        IGraphicsPipeline? bound = null;
         foreach ((InstanceBatch batch, int first, int count) in _motionDraws)
         {
+            Bind(batch.IsPosed ? _posedMotionPipeline! : _motionPipeline, constants);
+            if (batch.IsPosed) BindSoldiers(context, batch, poseNumbers!, poseNumberOffset + first * PoseNumberBytes);
             context.SetVertexBuffer(batch.UsesRuntimeMesh ? batch.RuntimeMesh.VertexBuffer : _vertexBuffer,
                 batch.UsesRuntimeMesh ? batch.RuntimeMesh.VertexStride : FallbackVertexStride);
             context.SetIndexBuffer(batch.UsesRuntimeMesh ? batch.RuntimeMesh.IndexBuffer : _indexBuffer,
@@ -138,12 +146,23 @@ public sealed partial class SimpleInstanceRenderer
             context.DrawIndexedInstanced(batch.UsesRuntimeMesh ? batch.RuntimeMesh.IndexCount : 36, count,
                 startIndex: batch.UsesRuntimeMesh ? batch.RuntimeMesh.FirstIndex : 0);
         }
-        if (_cardPlacesKept) DrawCardMotion(context);
+        if (!_cardPlacesKept) return;
+        Bind(_motionPipeline, constants);
+        DrawCardMotion(context);
+
+        void Bind(IGraphicsPipeline pipeline, ReadOnlySpan<float> values)
+        {
+            if (ReferenceEquals(bound, pipeline)) return;
+            context.SetPipeline(bound = pipeline);
+            context.SetVertexConstants(values);
+            BindJoints(context, pipeline);
+        }
     }
 
     private void KeepMotion()
     {
         _motionPicture++;
+        _poses.Keep();
         if (_placesKept) _tableViews!.KeepPlaces();
         if (_cardPlacesKept) _selector!.KeepPlaces();
         _cardPlacesKept = false;

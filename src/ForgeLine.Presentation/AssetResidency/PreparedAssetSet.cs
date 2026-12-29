@@ -11,7 +11,7 @@ internal readonly record struct AssetResidencyProgress(long Generation, AssetRes
 /// <summary>Bounded startup work. No device calls, tasks, or source-format decoding.</summary>
 internal sealed class PreparedAssetSet
 {
-    // The pre-infantry #549 catalog measured 224,594,413 serialized payload bytes; remeasure after catalog integration.
+    // The complete catalog with damaged buildings and view cards measures 255,689,939 serialized payload bytes.
     // This bounds startup decoding; it is separate from pinned GPU residency and reference frame/memory budgets.
     internal const long MaximumPayloadBytes = 256 * 1024 * 1024;
     internal const long MaximumContainerBytes = 16 * 1024 * 1024;

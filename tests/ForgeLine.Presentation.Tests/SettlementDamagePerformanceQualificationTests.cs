@@ -283,7 +283,7 @@ public sealed class SettlementDamagePerformanceQualificationTests
             double delta = frozen ? 0 : Math.Max(0, elapsed - previousParticleSeconds); previousParticleSeconds = elapsed;
             long started = Stopwatch.GetTimestamp();
             GraphicsShadowCascades shadows = DirectionalShadowProjection.Create(camera.CaptureState(), lighting, profile.Shadows);
-            terrain.Prepare(camera, width, height, shadows);
+            terrain.Prepare(camera, width, height);
             particles.Prepare(world, camera, width, height, delta, paused: frozen);
             meshes.Prepare(camera, world, new(width, height, 1, shadows, profile.Shadows.MaximumCasters, visualSeconds), particles);
             double prepareCpu = Stopwatch.GetElapsedTime(started).TotalMilliseconds;

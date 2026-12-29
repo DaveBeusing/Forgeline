@@ -46,7 +46,7 @@ RWByteAddressBuffer MotionRows : register(u2);
 // View 0 is the main camera, 1 to 4 are shadows. The last list shows what moves in the main view once more.
 static const uint RealViews = 5, MotionList = 5, Lists = 6;
 static const uint ItemBytes = 24, LookBytes = 192, ClusterBytes = 32, RowBytes = 112, MotionRowBytes = 128;
-static const uint PlantTrait = 1, Forest = 2, LimitsBySize = 4, Crop = 8, Landmark = 1;
+static const uint PlantTrait = 1, Forest = 2, LimitsBySize = 4, Crop = 8, CardsAtTheEnd = 16, Landmark = 1;
 // A choice holds a bit for every list, then the level, whether the next one shows too, the rank and the size.
 static const uint LevelShift = 6, FadeBit = 1u << 8, RankShift = 9, SizeShift = 17;
 // The totals begin with the parts of the views and with numbers for the diagnostics.
@@ -148,22 +148,19 @@ void ReadMoment()
 uint GroupOf(uint look, uint level) { return Looks.Load(look * LookBytes + 64 + level * 32); }
 
 // The size falls from one level to the next around a limit. There both cover a part of the pixels.
-uint LevelOf(Shape shape, float size, float pixels, out float next)
+uint LevelOf(Shape shape, Item item, float pixels, out float next)
 {
     next = 0;
     float shown = pixels > 1e30 ? pixels : pixels * FrameValue(5);
-    if (shape.Traits & Forest)
+    // Every item has limits of its own, see SceneryDetail.
+    float3 limits = shape.Limits * (shape.Traits & LimitsBySize ? item.Size : 1) * (1 + .25 * (((uint)(item.Rank * 65536) * 40503 & 0xFFFF) / 32768.0 - 1));
+    for (uint level = 0; level < 3; level++)
     {
-        for (uint level = 0; level < 3; level++)
-        {
-            float upper = shape.Limits[level] * 1.1, lower = shape.Limits[level] * .9;
-            if (shown >= upper) return level;
-            if (shown > lower) { next = (upper - shown) / (upper - lower); return level; }
-        }
-        return 3;
+        float upper = limits[level] * 1.008, lower = limits[level] * .992;
+        if (shown >= upper) return level;
+        if (shown > lower) { next = (upper - shown) / (upper - lower); return level; }
     }
-    float2 limits = shape.Limits.xy * (shape.Traits & LimitsBySize ? size : 1) * .88;
-    return min(shown < limits.y ? 2 : shown < limits.x ? 1 : 0, shape.Deepest);
+    return 3;
 }
 #endif
 
@@ -243,7 +240,7 @@ void CSMain(uint3 id : SV_DispatchThreadID, uint3 group : SV_GroupID)
     if (shown == 0) return;
 
     float next;
-    uint level = LevelOf(shape, item.Size, pixels, next), ignored;
+    uint level = LevelOf(shape, item, pixels, next), ignored;
     bool fades = next > 0 && GroupOf(look, level + 1) != GroupOf(look, level);
     uint choice = shown | level << LevelShift | (fades ? FadeBit : 0) | min((uint)(place * 256), 255) << RankShift;
     if (shown & 1)
@@ -251,7 +248,7 @@ void CSMain(uint3 id : SV_DispatchThreadID, uint3 group : SV_GroupID)
         Totals.InterlockedAdd(0, fades ? 2 : 1, ignored);
         Totals.InterlockedAdd(VisibleTotal, 1, ignored);
         Totals.InterlockedAdd(LevelTotals + level * 4, 1, ignored);
-        if (shape.Sway > 0 && pixels > 18 && FrameWord(20) != 0)
+        if (shape.Sway > 0 && pixels > 18 && FrameWord(20) != 0 && !(shape.Traits & CardsAtTheEnd && level == 3))
         {
             Totals.InterlockedAdd(MovingTotal, 1, ignored);
             if (FrameWord(21) != 0) choice |= 1u << MotionList;
@@ -315,7 +312,7 @@ void CSMain(uint3 id : SV_DispatchThreadID, uint3 group : SV_GroupID)
         if (!(choice >> list & 1)) continue;
         bool shadowList = list > 0 && list < RealViews;
         Counts.InterlockedAdd((list * groups + (shadowList ? shaded : near)) * 4, 1, ignored);
-        if (!shadowList && choice & FadeBit) Counts.InterlockedAdd((list * groups + GroupOf(look, level + 1)) * 4, 1, ignored);
+        if (!shadowList && choice & FadeBit && !(list == MotionList && level == 2)) Counts.InterlockedAdd((list * groups + GroupOf(look, level + 1)) * 4, 1, ignored);
     }
 }
 #endif
@@ -421,8 +418,8 @@ void CSMain(uint3 id : SV_DispatchThreadID, uint3 group : SV_GroupID)
     float pixels = PixelsOf(item, shape.Radius * item.Size), place, next;
     float scale = ScaleOf(item, shape.Traits & PlantTrait, pixels, place);
     float height = shape.Traits & Crop ? CropHeight(distance(item.Position, asfloat(Frame.Load3(64)))) : 1;
-    uint level = LevelOf(shape, item.Size, pixels, next);
-    float stays = choice & FadeBit ? 1 - next : 1;
+    uint level = LevelOf(shape, item, pixels, next);
+    float stays = choice & FadeBit ? 1 - next : 1, opacity = choice & FadeBit ? 2 + stays : 1;
     Placement whole = PlaceItem(item, shape, scale, height, asfloat(Frame.Load2(48))), before = whole;
     if (choice >> MotionList & 1) before = PlaceItem(item, shape, scale, height, asfloat(Frame.Load2(56)));
     float3 color = shape.Color * item.Tint;
@@ -430,8 +427,9 @@ void CSMain(uint3 id : SV_DispatchThreadID, uint3 group : SV_GroupID)
     {
         if (!(choice >> list & 1)) continue;
         bool shadowList = list > 0 && list < RealViews;
-        WriteLevel(look, shadowList ? max(level, shape.ShadowLevel) : level, list, whole, before, color, shadowList ? 1 : stays);
-        if (!shadowList && choice & FadeBit) WriteLevel(look, level + 1, list, whole, before, color, -stays);
+        WriteLevel(look, shadowList ? max(level, shape.ShadowLevel) : level, list, whole, before, color, shadowList ? 1 : opacity);
+        // What is still a mesh moves with the wind, the card that comes after it does not.
+        if (!shadowList && choice & FadeBit && !(list == MotionList && level == 2)) WriteLevel(look, level + 1, list, whole, before, color, -stays);
     }
 }
 #endif

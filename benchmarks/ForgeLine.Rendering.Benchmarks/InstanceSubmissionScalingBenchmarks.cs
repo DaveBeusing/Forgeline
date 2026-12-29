@@ -182,6 +182,7 @@ public class InstanceSubmissionScalingBenchmarks : IDisposable
         public void SetVertexBuffer(IGraphicsBuffer buffer, int strideInBytes, int offsetInBytes = 0, int inputSlot = 0)
         { if (inputSlot == 1) InstanceCapacityBytes = buffer.Description.SizeInBytes; }
         public void SetIndexBuffer(IGraphicsBuffer buffer, GraphicsIndexFormat format, int offsetInBytes = 0) { }
+        public void SetVertexShaderBuffer(IGraphicsBuffer buffer, int offsetInBytes = 0) { }
         public void SetVertexConstants(ReadOnlySpan<float> values) { }
         public void SetPixelTexture(int slot, IGraphicsTexture texture) { }
         public void Draw(int vertexCount, int startVertex = 0) { }

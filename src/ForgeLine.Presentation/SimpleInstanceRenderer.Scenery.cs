@@ -37,10 +37,9 @@ public sealed partial class SimpleInstanceRenderer
     private float[] _sceneryNext = [], _scenerySizes = [];
     private int _measuredLooks, _sceneryPictures;
 
-    private readonly record struct SceneryMesh(string Name, AssetId Id, RuntimeMeshBuffers Buffers, int Kind, RuntimeMaterialResources Material);
+    private readonly record struct SceneryMesh(string Name, AssetId Id, RuntimeMeshBuffers Buffers, SurfaceKind Kind, RuntimeMaterialResources Material);
     /// <summary>Draw calls that follow each other with the same pipeline.</summary>
-    private readonly record struct SceneryRun(int First, int Count, int Kind, RuntimeMaterialResources Material);
-    private const int PlainKind = 0, TexturedKind = 1, FoliageKind = 2;
+    private readonly record struct SceneryRun(int First, int Count, SurfaceKind Kind, RuntimeMaterialResources Material);
 
     internal bool CardMayShowScenery(ChunkDecorationSnapshot scenery) => _runtimeAssets is not null && _graphics.SupportsCompute && _clusterCulling &&
         (ScenerySelectsOnCard ?? _graphics.MayUseEarlierFrames && scenery.InstanceCount >= SmallestCardScenery);
@@ -131,19 +130,19 @@ public sealed partial class SimpleInstanceRenderer
             look.Sway = new Vector2(sway.X, sway.Y).Length();
             bool forest = ForestCatalog.Find(decoration.MeshAssetId) is not null;
             look.Traits = (sample.WorldFeature.Kind == Game.WorldPresentationKind.Vegetation ? SceneryTraits.Plant : 0) | (forest ? SceneryTraits.Forest : 0) |
-                (decoration.IsSettlement && !forest ? SceneryTraits.LimitsBySize : 0) | (decoration.IsCrop ? SceneryTraits.Crop : 0);
+                (decoration.IsSettlement && !forest ? SceneryTraits.LimitsBySize : 0) | (decoration.IsCrop ? SceneryTraits.Crop : 0) | (forest ? SceneryTraits.CardsAtTheEnd : 0);
             // Upper sixteen bits name the first derived building look plus one. Lower traits remain vegetation-owned.
             if (field.BuildingDamageLooks[number] >= 0)
                 look.Traits |= (SceneryTraits)((uint)(field.BuildingDamageLooks[number] + 1) << 16);
             float meters = look.Size.Length();
             look.Limits = forest ? new(ForestLevelPixels[0], ForestLevelPixels[1], ForestLevelPixels[2]) :
-                decoration.IsSettlement ? new(meters * 5, meters * 1.6f, 0) : new(65, 18, 0);
-            look.Deepest = forest ? 3u : decoration.IsSettlement ? 2u : 1;
+                decoration.IsSettlement ? new(meters * HouseLevelPixels[0], meters * HouseLevelPixels[1], meters * HouseLevelPixels[2]) : new(ObjectLevelPixels[0], 0, 0);
+            look.Deepest = forest || decoration.IsSettlement ? 3u : 1;
             look.ShadowLevel = forest ? 2u : 0;
             for (int level = 0; level < SceneryLook.Levels; level++)
             {
                 string name = forest ? ForestMeshNames(decoration.MeshAssetId!)[level] : DecorationMesh(decoration, Math.Min(level, (int)look.Deepest));
-                int mesh = AddMesh(name, sample, forest, decoration.Autumn);
+                int mesh = AddMesh(name, sample, forest, decoration.Autumn, card: forest && level == ForestCatalog.CardLevel);
                 if (mesh < 0 && !forest) mesh = AddMesh(decoration.MeshAssetId!, sample, forest, decoration.Autumn);
                 // Stumps have no fourth view and keep their last real mesh.
                 if (mesh < 0 && level > 0) { levels[number, level] = levels[number, level - 1]; continue; }
@@ -152,7 +151,7 @@ public sealed partial class SimpleInstanceRenderer
                 levels[number, level] = (mesh, place.Translation, new(place.M11, place.M22, place.M33));
             }
             int first = levels[number, 0].Mesh;
-            Vector4 color = ResolveColor(sample, first >= 0 && _sceneryMeshes[first].Kind != PlainKind ? _sceneryMeshes[first].Material.BaseColorFactor : null);
+            Vector4 color = ResolveColor(sample, first >= 0 && _sceneryMeshes[first].Kind != SurfaceKind.Plain ? _sceneryMeshes[first].Material.BaseColorFactor : null);
             // Per-item tint is applied by WRITE; a derived look also carries its copied stage tint.
             look.Color = new Vector3(color.X, color.Y, color.Z) * decoration.Tint;
         }
@@ -168,8 +167,8 @@ public sealed partial class SimpleInstanceRenderer
             groups[order[i]] = i + 1;
             _scenery.Groups.Set(i + 1, new((uint)mesh.Buffers.IndexCount, index, vertex));
             index += (uint)mesh.Buffers.IndexCount; vertex += (uint)VerticesOf(mesh.Buffers);
-            // The shadow of leaves needs the picture of its material. Everything else finds its material in a table.
-            if (_sceneryRuns.Count > 0 && _sceneryRuns[^1] is var last && last.Kind == mesh.Kind && (mesh.Kind != FoliageKind || last.Material.MaterialId == mesh.Material.MaterialId))
+            // The shadow of leaves and cards needs the picture of its material. Everything else finds its material in a table.
+            if (_sceneryRuns.Count > 0 && _sceneryRuns[^1] is var last && last.Kind == mesh.Kind && (mesh.Kind <= SurfaceKind.Textured || last.Material.MaterialId == mesh.Material.MaterialId))
                 _sceneryRuns[^1] = last with { Count = last.Count + 1 };
             else _sceneryRuns.Add(new(i + 1, 1, mesh.Kind, mesh.Material));
         }
@@ -179,20 +178,20 @@ public sealed partial class SimpleInstanceRenderer
             for (int level = 0; level < SceneryLook.Levels; level++)
             {
                 (int mesh, Vector3 offset, Vector3 scale) = levels[number, level];
-                looks[number].Set(level, mesh < 0 ? default : new((uint)groups[mesh], _sceneryMeshes[mesh].Kind == PlainKind ? 0 : (uint)_sceneryMeshes[mesh].Material.TableIndex, offset, scale));
+                looks[number].Set(level, mesh < 0 ? default : new((uint)groups[mesh], _sceneryMeshes[mesh].Kind == SurfaceKind.Plain ? 0 : (uint)_sceneryMeshes[mesh].Material.TableIndex, offset, scale));
             }
             _scenery.Looks.Set(number, looks[number]);
         }
         _sceneryMeshes.Clear(); _sceneryMeshes.AddRange(sorted);
 
-        int AddMesh(string name, in RenderInstance sample, bool forest, bool autumn)
+        int AddMesh(string name, in RenderInstance sample, bool forest, bool autumn, bool card = false)
         {
-            string? wanted = forest ? autumn ? ForestCatalog.AutumnMaterialId : ForestCatalog.SummerMaterialId : null;
+            string? wanted = forest ? ForestCatalog.MaterialFor(autumn, card) : null;
             if (known.TryGetValue((name, wanted), out int found)) return found;
             if (!_runtimeAssets!.TryGetMesh(name, out RuntimeMeshBuffers mesh, out AssetId id) || !mesh.IsValid) { known.Add((name, wanted), -1); return -1; }
             string materialName = mesh.HasMaterial && !forest ? mesh.MaterialId.Value : wanted ?? WorldPresentationCatalog.Get(sample.WorldFeature.Visual).MaterialAssetId;
             RuntimeMaterialResources material = _runtimeAssets.ResolveMaterial(materialName);
-            int kind = !mesh.SupportsTexturedMaterial ? PlainKind : material.Foliage ? FoliageKind : TexturedKind;
+            SurfaceKind kind = !mesh.SupportsTexturedMaterial ? SurfaceKind.Plain : material.Kind;
             known.Add((name, wanted), found = _sceneryMeshes.Count);
             _sceneryMeshes.Add(new(name, id, mesh, kind, material));
             return found;
@@ -254,7 +253,7 @@ public sealed partial class SimpleInstanceRenderer
             for (int level = 0; level <= look.Deepest && size > 0; level++)
             {
                 // The level is in use up to this size.
-                float limit = level == 0 ? size : MathF.Min(size, look.Limits[level - 1] * 1.1f / _lodDiameterScale), next = level == look.Deepest ? 0 : look.Limits[level] * .88f;
+                float limit = level == 0 ? size : MathF.Min(size, look.Limits[level - 1] * SceneryDetail.Highest / _lodDiameterScale), next = level == look.Deepest ? 0 : look.Limits[level] * SceneryDetail.Lowest;
                 if (size * _lodDiameterScale < next || look[level].Group == 0) continue;
                 streamer.Want(_sceneryMeshes[(int)look[level].Group - 1].Id, (int)look[level].Material, limit * pixels);
             }
@@ -347,9 +346,9 @@ public sealed partial class SimpleInstanceRenderer
             foreach (SceneryRun run in _sceneryRuns)
             {
                 if (draws == maximumDraws) break;
-                context.SetPipeline(PipelineOf(InstanceBatchKind.World, shadow.HasValue, run.Kind != PlainKind, run.Kind == FoliageKind));
+                context.SetPipeline(PipelineOf(InstanceBatchKind.World, shadow.HasValue, run.Kind));
                 context.SetVertexConstants(shadow.HasValue ? constants[..MatrixRootConstantCount] : constants);
-                if (shadow.HasValue && run.Kind == FoliageKind) context.SetPixelTexture(0, run.Material.BaseColorTexture);
+                if (shadow.HasValue && run.Material.CutsShadows && run.Kind != SurfaceKind.Plain) context.SetPixelTexture(0, run.Material.BaseColorTexture);
                 BindScenery(context, _scenery!.Rows, InstanceStride);
                 context.DrawIndexedIndirect(_scenery.Arguments, run.Count, _scenery.ArgumentOffset(list, run.First));
                 draws++;

@@ -40,9 +40,9 @@ internal sealed partial class ResidentAssetStore : IDisposable
     private readonly PreparedAssetSet _prepared;
     private long _residentTextureMipBytes;
     private readonly long _residentBudget;
-    // The integrated complete visual catalog has a conservative logical upper bound of 186,295,104 B.
+    // The integrated complete visual catalog has a conservative logical upper bound of 205,589,016 B.
     // This pinned-payload policy is separate from allocator/VRAM totals and streaming/frame budgets.
-    internal const long MaximumResidentBytes = 192 * 1024 * 1024;
+    internal const long MaximumResidentBytes = 224 * 1024 * 1024;
     internal bool RequiredReady { get; private set; }
     internal PreparedAssetSet Prepared => _prepared;
     internal long ResidentTextureMipBytes => _residentTextureMipBytes;
@@ -423,7 +423,7 @@ internal sealed partial class ResidentAssetStore : IDisposable
             catch (Exception exception) { failure ??= exception; }
         }
         if (_streamer is not null) Release(_streamer);
-        foreach (var (id, mesh) in _meshes) if (!_standIns.Contains(id)) Release(mesh.IndexBuffer);
+        foreach (var (id, mesh) in _meshes) if (!_standIns.Contains(id)) { Release(mesh.IndexBuffer); if (mesh.Influences is { } influences) Release(influences); }
         // Several meshes can share one vertex buffer.
         foreach (var vertices in _meshes.Values.Select(static mesh => mesh.VertexBuffer).Concat(_vertexPools.Values).Distinct()) Release(vertices);
         foreach (var material in _materials.Values) if (material.Entry is { } entry) Release(entry);
@@ -431,7 +431,7 @@ internal sealed partial class ResidentAssetStore : IDisposable
         Release(_missingBaseColor); Release(_blackEmissive); Release(_neutralOrm);
         Release(_flatNormal); Release(_whiteBaseColor);
         _meshes.Clear(); _standIns.Clear(); _vertexPools.Clear(); _materials.Clear(); _textures.Clear(); _clips.Clear(); _skins.Clear();
-        _textureDependents.Clear();
+        _textureDependents.Clear(); _meanColors.Clear();
         _prepared.Release();
         _residentMeshBytes = _residentTextureMipBytes = _residentClipBytes = _residentSkinBytes = 0;
         _disposed = true;
@@ -499,7 +499,9 @@ internal sealed partial class ResidentAssetStore : IDisposable
             hasBindingFailure)
         {
             UvOffset = data.UvOffset,
+            MeanColor = _meanColors.GetValueOrDefault(baseColor, Vector3.One) * new Vector3(baseColorFactor.X, baseColorFactor.Y, baseColorFactor.Z),
             Foliage = data.Foliage,
+            Views = data.Views,
             TeamColor = data.TeamColor && !hasBindingFailure
         };
     }
@@ -610,7 +612,16 @@ internal sealed partial class ResidentAssetStore : IDisposable
         }
     }
 
+    private readonly Dictionary<IGraphicsTexture, Vector3> _meanColors = [];
+
     private IGraphicsTexture CreateGraphicsTexture(AssetId id, RuntimeTextureData data)
+    {
+        IGraphicsTexture texture = CreateDetail(id, data);
+        if (data.Usage == RuntimeTextureUsage.Color) _meanColors.Add(texture, TextureMeanColor.Of(data));
+        return texture;
+    }
+
+    private IGraphicsTexture CreateDetail(AssetId id, RuntimeTextureData data)
     {
         int skip = Math.Min((int)_textureDetail, data.Mips.Count - 1);
         // BC7 top levels retain block-aligned dimensions; tiny/odd chains keep the nearest usable level.
@@ -768,14 +779,19 @@ internal sealed partial class ResidentAssetStore : IDisposable
                 indices.Length *
                 sizeof(uint));
 
-        Reserve(checked(vertexByteCount + indexByteCount));
+        uint[]? influences = skin?.PackInfluences();
+        int influenceByteCount = (influences?.Length ?? 0) * sizeof(uint);
+        Reserve(checked(vertexByteCount + indexByteCount + influenceByteCount));
         IGraphicsBuffer vertexBuffer = shared ?? _graphics.CreateInitializedStaticBuffer(
             new(checked((ulong)vertexByteCount), StaticGraphicsBufferUsage.Vertex), MemoryMarshal.AsBytes(vertices));
-        IGraphicsBuffer? indexBuffer = null;
+        IGraphicsBuffer? indexBuffer = null, influenceBuffer = null;
         try
         {
             indexBuffer = _graphics.CreateInitializedStaticBuffer(
                 new(checked((ulong)indexByteCount), StaticGraphicsBufferUsage.Index), MemoryMarshal.AsBytes(indices.AsSpan()));
+            if (influences is not null)
+                influenceBuffer = _graphics.CreateInitializedStaticBuffer(new(checked((ulong)influenceByteCount), StaticGraphicsBufferUsage.Vertex),
+                    MemoryMarshal.AsBytes(influences.AsSpan()));
 
             int[] materialSlots =
                 data.Sections
@@ -807,7 +823,7 @@ internal sealed partial class ResidentAssetStore : IDisposable
                     "[graphics:mesh] development fallback reason=\"multiple material slots require split draw support\"");
             }
 
-            _residentMeshBytes += vertexByteCount + indexByteCount;
+            _residentMeshBytes += vertexByteCount + indexByteCount + influenceByteCount;
             if (pooled)
             {
                 _vertexPools[place.Pool] = vertexBuffer;
@@ -828,11 +844,11 @@ internal sealed partial class ResidentAssetStore : IDisposable
                 materialId,
                 hasMaterial,
                 usesDevelopmentFallback,
-                data.Sections.Count) { MechanicalParts = parts, Clip = clip, Skin = skin, Lowest = lowest, Highest = highest };
+                data.Sections.Count) { MechanicalParts = parts, Clip = clip, Skin = skin, Influences = influenceBuffer, Lowest = lowest, Highest = highest };
         }
         catch
         {
-            indexBuffer?.Dispose();
+            indexBuffer?.Dispose(); influenceBuffer?.Dispose();
             if (shared is null) vertexBuffer.Dispose();
             throw;
         }

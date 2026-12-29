@@ -74,8 +74,11 @@ public sealed class SettlementDamageRuntimeReadinessTests
                 Assert.Equal(original.Bounds, derived.Bounds);
                 if (value.Level == 0)
                 {
-                    Assert.Equal(LodLevels, original.Lods.Select(lod => lod.Level).ToArray());
-                    Assert.Equal(original.Lods.Select(lod => new AssetLodReference(lod.Level,
+                    // Large intact houses end with a card that shows pictures of them. Damaged ones keep their last mesh instead.
+                    AssetLodReference[] meshes = [.. original.Lods.Where(static lod => lod.Level <= 2)];
+                    Assert.Equal(LodLevels, meshes.Select(lod => lod.Level).ToArray());
+                    Assert.All(original.Lods.Skip(meshes.Length), static lod => Assert.Equal(3, lod.Level));
+                    Assert.Equal(meshes.Select(lod => new AssetLodReference(lod.Level,
                         value.Derived + "_lod" + lod.Level, lod.MaxDistance)).ToArray(), derived.Lods.ToArray());
                 }
                 else Assert.Empty(derived.Lods);

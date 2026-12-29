@@ -436,8 +436,7 @@ internal static class VisualReferenceCapture
                         if (frontend is not null && frontendView?.Kind != FrontendSurfaceKind.PauseMenu && frontendView?.PauseContext != true) return;
                         ground.Prepare(camera,
                             Math.Max(1, (int)Math.Ceiling(display.Width * (double)profile.ResolutionScale)),
-                            Math.Max(1, (int)Math.Ceiling(display.Height * (double)profile.ResolutionScale)),
-                            profile.Shadows.Enabled ? ShadowViews() : null);
+                            Math.Max(1, (int)Math.Ceiling(display.Height * (double)profile.ResolutionScale)));
                         if (materialReference is null && !meshes.AssetsPrepared) meshes.Prepare(camera, world, new(
                             Math.Max(1, (int)Math.Ceiling(display.Width * (double)profile.ResolutionScale)),
                             Math.Max(1, (int)Math.Ceiling(display.Height * (double)profile.ResolutionScale)), 1,

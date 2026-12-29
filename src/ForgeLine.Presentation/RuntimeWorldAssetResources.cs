@@ -65,8 +65,15 @@ internal readonly record struct RuntimeMaterialResources(
     bool UsesDevelopmentFallback)
 {
     public Vector2 UvOffset { get; init; }
+    /// <summary>The base color as it looks from far away: the mean of the texture with the factor of the material, linear.</summary>
+    public Vector3 MeanColor { get; init; }
     public bool Foliage { get; init; }
     public bool TeamColor { get; init; }
+    public bool Views { get; init; }
+
+    internal SurfaceKind Kind => Views ? Foliage ? SurfaceKind.FoliageCard : SurfaceKind.Card : Foliage ? SurfaceKind.Foliage : SurfaceKind.Textured;
+    /// <summary>The shadow has the shape of the picture and not that of the mesh.</summary>
+    internal bool CutsShadows => Foliage || Views;
 
     /// <summary>The entry in the shared table. Whoever created these resources disposes it.</summary>
     public IGraphicsMaterial? Entry { get; init; }
@@ -106,6 +113,8 @@ internal readonly record struct RuntimeMeshBuffers(
     public Vector3 Highest { get; init; }
     public RuntimeAnimationData? Clip { get; init; }
     public RuntimeSkinBinding? Skin { get; init; }
+    /// <summary>The joints of every vertex of a mesh with a skin.</summary>
+    public IGraphicsBuffer? Influences { get; init; }
     public MechanicalPartBinding[]? MechanicalParts { get; init; }
 
     public bool IsValid =>
@@ -129,5 +138,6 @@ internal readonly record struct RuntimeMeshBuffers(
     {
         IndexBuffer?.Dispose();
         VertexBuffer?.Dispose();
+        Influences?.Dispose();
     }
 }

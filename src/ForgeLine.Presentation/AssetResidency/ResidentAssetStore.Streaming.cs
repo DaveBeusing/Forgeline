@@ -64,7 +64,7 @@ internal sealed partial class ResidentAssetStore
     }
 
     private static long PayloadBytes(in RuntimeMeshBuffers mesh) =>
-        checked((long)(mesh.VertexBuffer.Description.SizeInBytes + mesh.IndexBuffer.Description.SizeInBytes));
+        checked((long)(mesh.VertexBuffer.Description.SizeInBytes + mesh.IndexBuffer.Description.SizeInBytes + (mesh.Influences?.Description.SizeInBytes ?? 0)));
 
     private void ShowMesh(StreamedMesh item, RuntimeMeshData data)
     {
@@ -99,7 +99,7 @@ internal sealed partial class ResidentAssetStore
         foreach (AssetId id in _usingMaterials)
         {
             RuntimeMaterialResources material = _materials[id];
-            silhouetteChanged |= material.Foliage && ReferenceEquals(material.BaseColorTexture, before.Texture);
+            silhouetteChanged |= material.CutsShadows && ReferenceEquals(material.BaseColorTexture, before.Texture);
             RuntimeMaterialResources changed = material with
             {
                 BaseColorTexture = Now(material.BaseColorTexture), NormalTexture = Now(material.NormalTexture),

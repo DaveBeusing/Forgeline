@@ -84,10 +84,12 @@ internal static class InstanceMaterialPipeline
             });
     }
 
+    /// <param name="posed">Moves the vertices with the joints of soldiers.</param>
     internal static IGraphicsPipeline CreateTexturedPipeline(
-        IGraphicsPipelineFactory graphics, WorldEnvironmentSettings environment)
+        IGraphicsPipelineFactory graphics, WorldEnvironmentSettings environment, bool posed = false)
     {
-        GraphicsShaderBytecode vertexShader = PresentationShaders.Vertex("InstanceMaterial.vs.hlsl", "InstanceMaterialVertex.hlsl");
+        GraphicsShaderBytecode vertexShader = PresentationShaders.Vertex("InstanceMaterial.vs.hlsl", "InstanceMaterialVertex.hlsl",
+            posed ? SimpleInstanceRenderer.PosedDefine : "");
         GraphicsShaderBytecode pixelShader = PresentationShaders.Pixel("InstanceMaterial.ps.hlsl", "InstanceMaterialPixel.hlsl",
             environment.ShaderConstants() + PresentationShaders.SceneDefines(graphics));
 
@@ -177,8 +179,10 @@ internal static class InstanceMaterialPipeline
                         96,
                         1,
                         GraphicsVertexInputRate.PerInstance,
-                        1)
+                        1),
+                    .. posed ? SimpleInstanceRenderer.PosedElements : []
                 ],
+                VertexShaderBuffer = posed,
                 VertexRootConstantCount =
                     RootConstantCount,
                 MaterialTable = true,
