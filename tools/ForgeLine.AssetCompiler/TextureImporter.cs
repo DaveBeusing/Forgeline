@@ -19,45 +19,12 @@ internal static class TextureImporter
         int? maxDimension = null,
         RuntimeTextureFormat format = RuntimeTextureFormat.Rgba8Unorm,
         TextureCompressionQuality compressionQuality = TextureCompressionQuality.Best,
-        AssetCompilationReporter? reporter = null, string? assetId = null, int? evenPatches = null, float? contrast = null)
+        AssetCompilationReporter? reporter = null, string? assetId = null, int? evenPatches = null, float? contrast = null, TextureData? picture = null)
     {
         using AssetCompilationReporter? ownedReporter = reporter is null ? new(null) : null;
         reporter ??= ownedReporter!;
         using IDisposable texturePermit = Bc7TextureEncoder.AcquireTextureSlot(reporter, assetId, path);
-        var extension = Path.GetExtension(path);
-        TextureData texture = reporter.Measure("texture-decode", () => extension.ToLowerInvariant() switch
-        {
-            ".png" => ImportPng(path),
-            ".tga" => ImportTga(path),
-            _ => throw new InvalidDataException($"Texture format '{extension}' is not supported."),
-        }, assetId, path);
-
-        reporter.Report("texture-decoded", "completed", id: assetId, path: path,
-            detail: $"width={texture.Width} height={texture.Height} rgbaBytes={texture.Pixels.LongLength} targetMax={maxDimension}");
-
-        if (maxDimension is int limit)
-        {
-            if (limit <= 0 || limit > MaxDimension)
-            {
-                throw new InvalidDataException("textureMaxDimension must be between 1 and 16384.");
-            }
-
-            while (texture.Width > limit || texture.Height > limit)
-            {
-                texture = reporter.Measure("texture-resize", () => Downsample(texture, colorSpace, usage), assetId, path, $"width={texture.Width} height={texture.Height} targetMax={limit}");
-            }
-        }
-
-        if (evenPatches is int cells)
-        {
-            texture = reporter.Measure("texture-even-patches", () => EvenPatches(texture, cells), assetId, path, $"cells={cells}");
-        }
-
-        if (contrast is float amount)
-        {
-            texture = reporter.Measure("texture-contrast", () => usage == RuntimeTextureUsage.Normal ? FlattenNormals(texture, amount) : ReduceContrast(texture, amount), assetId, path, FormattableString.Invariant($"contrast={amount}"));
-        }
-
+        TextureData texture = Prepare(picture, path, colorSpace, usage, maxDimension, evenPatches, contrast, reporter, assetId);
         RuntimeTextureMipLevel[] mips =
             reporter.Measure("texture-mips", () => GenerateMipChain(
                 texture,
@@ -115,6 +82,55 @@ internal static class TextureImporter
                 compressLosslessly: format == RuntimeTextureFormat.Rgba8Unorm && usage == RuntimeTextureUsage.DisplayImage), assetId, path),
             null,
             []);
+    }
+
+    /// <summary>Reads a texture and applies the settings of its definition, without smaller copies.</summary>
+    private static TextureData Prepare(TextureData? picture, string path, RuntimeTextureColorSpace colorSpace, RuntimeTextureUsage usage, int? maxDimension,
+        int? evenPatches, float? contrast, AssetCompilationReporter reporter, string? assetId)
+    {
+        var extension = Path.GetExtension(path);
+        TextureData texture = picture ?? reporter.Measure("texture-decode", () => extension.ToLowerInvariant() switch
+        {
+            ".png" => ImportPng(path),
+            ".tga" => ImportTga(path),
+            _ => throw new InvalidDataException($"Texture format '{extension}' is not supported."),
+        }, assetId, path);
+
+        reporter.Report("texture-decoded", "completed", id: assetId, path: path,
+            detail: $"width={texture.Width} height={texture.Height} rgbaBytes={texture.Pixels.LongLength} targetMax={maxDimension}");
+
+        if (maxDimension is int limit)
+        {
+            if (limit <= 0 || limit > MaxDimension)
+            {
+                throw new InvalidDataException("textureMaxDimension must be between 1 and 16384.");
+            }
+
+            while (texture.Width > limit || texture.Height > limit)
+            {
+                texture = reporter.Measure("texture-resize", () => Downsample(texture, colorSpace, usage), assetId, path, $"width={texture.Width} height={texture.Height} targetMax={limit}");
+            }
+        }
+
+        if (evenPatches is int cells)
+        {
+            texture = reporter.Measure("texture-even-patches", () => EvenPatches(texture, cells), assetId, path, $"cells={cells}");
+        }
+
+        if (contrast is float amount)
+        {
+            texture = reporter.Measure("texture-contrast", () => usage == RuntimeTextureUsage.Normal ? FlattenNormals(texture, amount) : ReduceContrast(texture, amount), assetId, path, FormattableString.Invariant($"contrast={amount}"));
+        }
+
+        return texture;
+    }
+
+    /// <summary>A source texture with all its smaller copies, to photograph objects that use it.</summary>
+    internal static ViewTexture ReadLevels(string path, SourceAssetDefinition definition, AssetCompilationReporter reporter)
+    {
+        TextureData texture = Prepare(null, path, definition.TextureColorSpace, definition.TextureUsage, definition.TextureMaxDimension, definition.TextureEvenPatches, definition.TextureContrast, reporter, definition.Id);
+        float[]? linear = definition.TextureColorSpace == RuntimeTextureColorSpace.Srgb ? [.. Enumerable.Range(0, 256).Select(static value => (float)SrgbToLinear((byte)value))] : null;
+        return new([.. GenerateMipChain(texture, definition.TextureColorSpace, definition.TextureUsage, true, null).Select(level => new TextureData(level.Width, level.Height, level.Pixels) { Linear = linear })]);
     }
 
     /// <summary>
@@ -823,7 +839,7 @@ internal static class TextureImporter
                  count / 2) /
                 count));
 
-    private static double SrgbToLinear(
+    internal static double SrgbToLinear(
         byte value)
     {
         double normalized =
@@ -839,7 +855,7 @@ internal static class TextureImporter
                 2.4);
     }
 
-    private static byte LinearToSrgbByte(
+    internal static byte LinearToSrgbByte(
         double value)
     {
         double clamped =
@@ -937,5 +953,11 @@ internal static class TextureImporter
         }
     }
 
-    private sealed record TextureData(int Width, int Height, byte[] Pixels);
+    }
+
+/// <summary>An image with eight bits per channel.</summary>
+internal sealed record TextureData(int Width, int Height, byte[] Pixels)
+{
+    /// <summary>Linear brightness of every byte, for colors.</summary>
+    internal float[]? Linear { get; init; }
 }

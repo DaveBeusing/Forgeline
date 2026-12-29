@@ -128,6 +128,8 @@ internal sealed class AssetStreamer : IDisposable
             covered += Math.Abs((b.U - a.U) * (double)(c.V - a.V) - (c.U - a.U) * (double)(b.V - a.V));
         }
         float length = (highest - lowest).Length(), perLength = surface > 0 ? (float)Math.Sqrt(covered / surface) : 0;
+        // The corners of a card do not tell how large its picture is.
+        if (ViewCard.SheetPerMeter(data) is { } sheet) perLength = sheet;
         _texelNeeds[id] = length * perLength is > 0 and float share ? Math.Min(1 / share, 64) : 1;
     }
 

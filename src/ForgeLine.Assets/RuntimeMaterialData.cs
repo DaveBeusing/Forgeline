@@ -17,6 +17,8 @@ public sealed record RuntimeMaterialData(
     public Vector2 UvOffset { get; init; }
     /// <summary>Leaf clusters: cut out by their alpha, visible from both sides and lit through by the sun.</summary>
     public bool Foliage { get; init; }
+    /// <summary>The textures hold pictures from many directions for the cards of <see cref="ViewCard"/>.</summary>
+    public bool Views { get; init; }
     /// <summary>Opaque cloth that takes the color of the team where the alpha of the base color is low.</summary>
     public bool TeamColor { get; init; }
 
@@ -97,6 +99,7 @@ public sealed record RuntimeMaterialData(
         {
             UvOffset = ReadFiniteVector2(root, "uvOffset"),
             Foliage = ReadFlag(root, "foliage"),
+            Views = ReadFlag(root, "views"),
             TeamColor = ReadFlag(root, "teamColor")
         };
     }

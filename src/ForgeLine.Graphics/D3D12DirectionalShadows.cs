@@ -172,6 +172,7 @@ internal sealed partial class D3D12GraphicsDevice
         _shadowStarted = System.Diagnostics.Stopwatch.GetTimestamp();
         Span<float> data = stackalloc float[ShadowFrameWords];
         WriteShadowFrame(cascades, data);
+        data.CopyTo(_shadowFrame);
         _shadowConstants![_frameIndex].SetData<float>(data);
         RecordCaptureInput(MemoryMarshal.AsBytes(data));
         ClearLocalLights();

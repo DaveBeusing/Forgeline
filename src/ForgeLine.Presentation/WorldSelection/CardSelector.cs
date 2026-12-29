@@ -16,8 +16,8 @@ internal static class CardView
 /// <summary>The values that the shader reads at the start of every step.</summary>
 internal sealed class SelectionFrameData
 {
-    internal const int Words = 340, Moment = 4, ViewScale = 5, LevelScale = 6, ViewDepth = 8, Wind = 12, SceneryShare = 14, UnitScale = 15,
-        Camera = 16, PlantDistance = 19, Casters = 20, Player = 21, HighlightMode = 22, OutlineCount = 23, SilhouetteTolerance = 29, OutlineTolerance = 30;
+    internal const int Words = 340, Moment = 4, ViewScale = 5, LevelScale = 6, ViewDepth = 8, Wind = 12, SceneryShare = 14, UnitShare = 15,
+        Camera = 16, PlantDistance = 19, Casters = 20, Player = 21, HighlightMode = 22, OutlineCount = 23, SilhouetteTolerance = 29, OutlineTolerance = 30, FadeClock = 31;
     private const int Views = 64, ViewWords = 40, Colors = 304, Directions = 32, Depth = 328, DepthSize = 336, Phase = 339, KeptBefore = 264;
     private readonly uint[] _words = new uint[Words];
 
@@ -110,6 +110,7 @@ internal sealed class CardSelector : IDisposable
     private IGraphicsBuffer? _marks, _choices, _levels, _totals, _counts, _arguments, _rows, _motionRows, _places, _earlierPlaces;
     private int _objects, _groups;
     private uint _picture;
+    internal const int MarkBits = 15;
 
     internal CardSelector(IGraphicsDevice graphics)
     {
@@ -149,7 +150,7 @@ internal sealed class CardSelector : IDisposable
         ReadCounts(context.FrameIndex);
         Reserve(context, tables.ObjectCapacity, groupCount, rows, stamp != 0 ? mainRows : 0);
         LookTable looks = selection.Looks;
-        _frame[0] = (uint)tables.ObjectEnd; _frame[1] = ++_picture; _frame[2] = (uint)groupCount; _frame[27] = (uint)_groups;
+        _frame[0] = (uint)tables.ObjectEnd; _frame[1] = NextPicture(context); _frame[2] = (uint)groupCount; _frame[27] = (uint)_groups;
         _frame.SetPhase(leaveOutHidden ? 1u : 0);
         _frame[7] = (uint)mainRows; _frame[24] = stamp; _frame[25] = (uint)rows; _frame[26] = (uint)mainRows; _frame[28] = (uint)named.Length / 2;
         (IGraphicsBuffer values, int offset) = arena.Write(_frame.Content);
@@ -182,6 +183,7 @@ internal sealed class CardSelector : IDisposable
         context.SetComputeBuffer(4, looks.Parts.Buffer!);
         context.SetComputeBuffer(5, _totals!);
         context.SetComputeBuffer(6, _earlierPlaces!);
+        context.SetComputeBuffer(7, _levels!);
         context.SetComputeWritableBuffer(0, _choices!);
         context.SetComputeWritableBuffer(1, _counts!);
         context.SetComputeWritableBuffer(2, _places!);
@@ -192,6 +194,14 @@ internal sealed class CardSelector : IDisposable
         void Begin(Step step) => SetStep(context, step, values, offset);
 
         void BindObjects() => SetObjects(context, tables, selection);
+    }
+
+    // The marks have room for this many pictures.
+    private uint NextPicture(IGraphicsCommandContext context)
+    {
+        if (++_picture <= uint.MaxValue >> MarkBits) return _picture;
+        context.ClearBuffer(_marks!);
+        return _picture = 1;
     }
 
     /// <summary>Compares what the first list has not drawn with the depth of the world, and fills the second list.</summary>
@@ -216,6 +226,7 @@ internal sealed class CardSelector : IDisposable
         context.SetComputeBuffer(4, selection.Looks.Parts.Buffer!);
         context.SetComputeBuffer(5, _totals!);
         context.SetComputeBuffer(6, _earlierPlaces!);
+        context.SetComputeBuffer(7, _levels!);
         context.SetComputeWritableBuffer(0, _choices!);
         context.SetComputeWritableBuffer(1, _counts!);
         context.SetComputeWritableBuffer(2, _places!);
@@ -253,6 +264,7 @@ internal sealed class CardSelector : IDisposable
         context.SetComputeBuffer(4, looks.Parts.Buffer!);
         context.SetComputeBuffer(5, _choices!);
         context.SetComputeBuffer(6, _earlierPlaces!);
+        context.SetComputeBuffer(7, _levels!);
         context.SetComputeWritableBuffer(0, _counts!);
         context.SetComputeWritableBuffer(1, _rows!);
         context.SetComputeWritableBuffer(2, _motionRows!);

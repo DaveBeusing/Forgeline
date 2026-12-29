@@ -6,12 +6,14 @@ The client defaults to Medium. Settings offers Low, Medium, High and Ultra, with
 
 | Preset | Shadow views | Ambient occlusion | Ground cover | Particles / fill areas | Atmosphere | Surface detail / vegetation motion | Object LOD diameter | Texture detail | Spatial AA |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Low | 1 × 1024 | Disabled | Low | 512 / 0.5 | Disabled | Disabled | 0.8 | Quarter | Disabled |
-| Medium | 3 × 2048 | Low | Medium | 2048 / 1 | Height | Enabled | 1 | Full | Low, 20% |
-| High | 4 × 2048 | High | High | 4096 / 2 | Height | Enabled | 1.1 | Full | High, 30% |
-| Ultra | 4 × 2048 | High | High | 4096 / 2 | Height | Enabled | 1.25 | Full | High, 30% |
+| Low | 1 × 1024 | Disabled | Low | 16384 / 0.5 | Disabled | Disabled | 0.8 | Quarter | Disabled |
+| Medium | 3 × 2048 | Low | Medium | 65536 / 1 | Height | Enabled | 1 | Full | Low, 20% |
+| High | 4 × 2048 | High | High | 131072 / 2 | Height | Enabled | 1.1 | Full | High, 30% |
+| Ultra | 4 × 2048 | High | High | 262144 / 2 | Height | Enabled | 1.25 | Full | High, 30% |
 
-All presets default to 100% world resolution. Ultra retains more object detail; it shares the bounded High shadow/particle/AA/occlusion resources. It does not enable additional effects. Vegetation motion controls wind animation, not vegetation visibility or gameplay coverage.
+From High on, water and puddles also [mirror what the picture shows around them](adr/LightAndReflectionsOfTheSky.md). This has no switch of its own.
+
+All presets default to 100% world resolution. Ultra retains more object detail; it shares the bounded High shadow/AA/occlusion resources and allows twice as many particles. It does not enable additional effects. Vegetation motion controls wind animation, not vegetation visibility or gameplay coverage.
 
 <details>
 <summary>On this page</summary>
@@ -26,7 +28,7 @@ All presets default to 100% world resolution. Ultra retains more object detail; 
 
 ## Independent controls and persistence
 
-`RenderQualitySettings` owns nullable overrides for `resolutionScale` (finite 0.5–1), `antialiasing` (Disabled/Low/High/Temporal), `shadows` (Disabled/Low/Medium/High), `ambientOcclusion` (Disabled/Low/High), `textures` (Full/Half/Quarter), `objectDetail` (Low/Medium/High/Ultra), `surfaceDetail`, `vegetationMotion`, `unitBrightening` (on in every preset), `soldierMotion` (off in Low), `groundCover` (Off/Low/Medium/High), `atmosphere` (Disabled/Distance/Height) and `particles` (Disabled/Low/Medium/High). The frontend offers resolution steps 50/75/100%; fixture requests can use the full validated range. Low and High are the bounded spatial filter. Temporal blends several pictures, see [Temporal antialiasing](adr/TemporalAntialiasing.md); no preset selects it. Cosmetic decals are implemented through the instance path and have no independent settings row. Deferred rendering techniques likewise have no settings row. The [renderer feature inventory](RendererFeatureInventory.md) maps production consumers, optional paths, tests and native qualification limits.
+`RenderQualitySettings` owns nullable overrides for `resolutionScale` (finite 0.5–1), `antialiasing` (Disabled/Low/High/Temporal), `shadows` (Disabled/Low/Medium/High), `ambientOcclusion` (Disabled/Low/High), `textures` (Full/Half/Quarter), `objectDetail` (Low/Medium/High/Ultra), `surfaceDetail`, `vegetationMotion`, `unitBrightening` (on in every preset), `soldierMotion` (off in Low), `glow` and `sharpness` (both 0–1, 0.5 from Medium on and 0 in Low), `airLight` (Off/Normal/High: Off in Low, Normal in Medium, High above), `groundCover` (Off/Low/Medium/High), `atmosphere` (Disabled/Distance/Height) and `particles` (Disabled/Low/Medium/High/Ultra). The frontend offers resolution steps 50/75/100%; fixture requests can use the full validated range. Low and High are the bounded spatial filter. Temporal blends several pictures, see [Temporal antialiasing](adr/TemporalAntialiasing.md); no preset selects it. Cosmetic decals are implemented through the instance path and have no independent settings row. Deferred rendering techniques likewise have no settings row. The [renderer feature inventory](RendererFeatureInventory.md) maps production consumers, optional paths, tests and native qualification limits.
 
 Texture detail sets the maximum supplied mip detail, dropping at most one or two top levels. Small textures retain a usable mip; compressed top levels must preserve legal BC7 block dimensions. During a match, [asset streaming](adr/DetailAsNeeded.md) selects resident texture and mesh detail within its quality-dependent budget. The texture setting and streaming budget are separate controls. Captures load full detail subject to the selected texture setting.
 
@@ -82,7 +84,7 @@ At reduced world resolution, world color and depth use ceil(output × scale), wh
 
 Build the exact clean source and qualify canonical assets before capturing. Run hardware workloads sequentially; do not overlap builds or GPU tests. Existing development environment overrides remain available, including `FORGELINE_RENDER_QUALITY`. Prefer typed fixture settings for reproducible per-feature comparisons; manifests record requested settings, effective profile, fallback and actual resource dimensions.
 
-Development overrides use `FORGELINE_RENDER_SCALE` (invariant decimal 0.5–1), `FORGELINE_ANTIALIASING`, `FORGELINE_SHADOW_QUALITY`, `FORGELINE_AMBIENT_OCCLUSION`, `FORGELINE_TEXTURE_QUALITY`, `FORGELINE_OBJECT_DETAIL`, `FORGELINE_ATMOSPHERE_QUALITY`, `FORGELINE_PARTICLE_QUALITY`, `FORGELINE_LOCAL_LIGHTS`, `FORGELINE_SURFACE_DETAIL`, `FORGELINE_VEGETATION_MOTION`, `FORGELINE_GROUND_COVER`, `FORGELINE_SOLDIER_MOTION`, `FORGELINE_FALLEN_SOLDIERS` and `FORGELINE_UNIT_BRIGHTENING`. Enum values match the typed controls above; boolean values are `true`/`false`. Invalid values fail validation before renderer construction, and environment choices do not overwrite saved preferences.
+Development overrides use `FORGELINE_RENDER_SCALE` (invariant decimal 0.5–1), `FORGELINE_ANTIALIASING`, `FORGELINE_SHADOW_QUALITY`, `FORGELINE_AMBIENT_OCCLUSION`, `FORGELINE_TEXTURE_QUALITY`, `FORGELINE_OBJECT_DETAIL`, `FORGELINE_ATMOSPHERE_QUALITY`, `FORGELINE_PARTICLE_QUALITY`, `FORGELINE_LOCAL_LIGHTS`, `FORGELINE_SURFACE_DETAIL`, `FORGELINE_VEGETATION_MOTION`, `FORGELINE_GROUND_COVER`, `FORGELINE_SOLDIER_MOTION`, `FORGELINE_FALLEN_SOLDIERS`, `FORGELINE_GLOW`, `FORGELINE_SHARPNESS` (both decimal 0–1) and `FORGELINE_UNIT_BRIGHTENING`. Enum values match the typed controls above; boolean values are `true`/`false`. Invalid values fail validation before renderer construction, and environment choices do not overwrite saved preferences.
 
 ```powershell
 dotnet build ForgeLine.sln --configuration Release

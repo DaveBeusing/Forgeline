@@ -285,6 +285,30 @@ public sealed class AssetResidencyTests
         Assert.Equal(2,prepared.ContainerReads);
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void ExplicitPreparedPayloadBudgetKeepsTheExactClosureBoundary(int offset)
+    {
+        using var fixture = new ResidencyFixture();
+        var catalog = fixture.Catalog();
+        long closure = catalog.AssetIds.Sum(id => catalog.Read(id).Payload.LongLength);
+        var prepared = new PreparedAssetSet(catalog, maximumBytes: closure + offset);
+        while (!prepared.PrepareStep(TestContext.Current.CancellationToken)) { }
+        if (offset == 0)
+        {
+            prepared.ValidateBindings();
+            Assert.Equal(closure, prepared.PayloadBytes);
+            Assert.True(prepared.Successful);
+        }
+        else
+        {
+            Assert.Throws<InvalidDataException>(prepared.RequireSuccess);
+            Assert.False(prepared.Successful);
+            Assert.True(prepared.PayloadBytes < closure);
+        }
+    }
+
     [Fact]
     public void LastRetirementDropsPreparedCpuPayloadEvenIfTheDisposedStoreIsStillReferenced()
     {

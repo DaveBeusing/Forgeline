@@ -1,0 +1,53 @@
+# Speed of large battles
+
+## Status
+
+Accepted
+
+## Context
+
+A simulation step has 50 ms. With 500 units per side on an 8,192 m map a typical step in battle took 99 ms, and the worst one 190 ms. Orders and movement then lag behind the picture. The most expensive systems compared every unit with every other one, sorted what nobody read in order, or copied the whole world for each moving unit.
+
+## Decision
+
+Every change but one keeps the results bit for bit. The state after a battle was compared before and after each step.
+
+- **Entity queries** in entity order walk a bit set instead of sorting.
+- **Area queries** keep the entries themselves in the cells of the grid, and group 8 x 8 cells into blocks. Each entry belongs to the first cell of the query that it touches, so no set of seen entries is needed.
+- **Automatic resupply, group targets and computer opponents** collect the possible depots, trucks and targets once per step. They try the cheap comparisons before the line of fire.
+- **Sight** marks whole rows of a circle in tiles of 64 x 64 bits. Sensors that may trace every enemy in range no longer sort them.
+- **Navigation** samples the terrain once per map and cell size. A new building only changes what is blocked. Before, every building sampled the whole map again.
+- **Route search** compares a vehicle with all four sides of an obstacle at once.
+- **Movement near trucks** builds the picture of the nearby trucks once per step and reuses its buffers. It skips bodies that are too far away before it turns or sweeps them.
+- **Waiting trucks** look up the roads in their area in an index instead of testing all roads of the map.
+
+One change affects results:
+
+- **A group whose destination cannot be reached waits five seconds before it searches again**, or until the navigation changes. Before, it searched the whole map every second step for as long as the order stood. The selected units show that their route is blocked.
+
+A match with such an order therefore runs differently than before. Saves replay their commands, so a save from an older version that contains such an order can end in a different state.
+
+`ForgeLine.Simulation.Benchmarks --large-battle <map> <report.json> [units per side] [ticks] [workers]` measures a battle on any map package. It reports each system, the memory per step, the pauses of the garbage collector, and how many steps pass until an ordered unit moves.
+
+## Measurements
+
+500 units per side on an 8,192 m map, two computer opponents, 36,000 ticks (30 minutes of play), one thread. The machine is a virtual one with four slow processors, and another match ran beside the measurement. The report without its raw samples is in [battle-500-per-side.json](../evidence/large-battle/battle-500-per-side.json).
+
+| Value | First 36,000 ticks measured | After the last changes |
+| --- | ---: | ---: |
+| Tick p50 | 57.5 ms | 38.6 ms |
+| Tick p95 | 83.9 ms | 57.0 ms |
+| Tick p99 | 97.2 ms | 68.3 ms |
+| Longest tick | 301 ms | 239 ms |
+| Ticks above 100 ms | 313 | 55 |
+| Memory per tick | 5.8 MB | 4.3 MB |
+
+The first column already contains a part of the changes. Before all of them only short runs were measured, with 99 ms for a typical tick in battle. An ordered unit moves after one tick at p99, and after 53 ticks at worst.
+
+The limits of p95 25 ms and p99 40 ms are therefore missed on this machine. Vehicles on the ground (10.5 ms on average), sight (8.0 ms), loading (4.6 ms) and supply (4.4 ms) take the most time.
+
+## Consequences
+
+- New systems should collect shared candidates once per step instead of scanning per unit.
+- Whoever changes terrain heights in a running match must build a new terrain object, because the samples belong to that object.
+- The limits of the issue are meant for the reference computer. Its measurement is still open.

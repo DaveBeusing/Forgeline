@@ -1,0 +1,58 @@
+name: Compile runtime assets
+description: >
+  Compile and qualify assets/runtime. The compiler reuses a cached asset only if the hashes of its sources,
+  its dependencies and its payload match, and rebuilds everything else. Needs a built asset compiler.
+
+inputs:
+  fresh:
+    description: Ignore the cache and rebuild every asset
+    default: 'false'
+  save:
+    description: Store the result for later runs
+    default: 'false'
+
+runs:
+  using: composite
+  steps:
+    # A change of the compiler or its libraries starts an empty cache, even if CompilerVersion stays the same.
+    - name: Identify compiler and sources
+      id: identity
+      shell: pwsh
+      run: |
+        $parts = @(& git rev-parse HEAD:tools/ForgeLine.AssetCompiler HEAD:src/ForgeLine.Assets HEAD:src/ForgeLine.Core HEAD:Directory.Packages.props HEAD:global.json)
+        if ($LASTEXITCODE -ne 0) { throw 'Cannot identify the asset compiler.' }
+        $compiler = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($parts -join "`n"))).Substring(0, 16).ToLowerInvariant()
+        $sources = (& git rev-parse HEAD:assets/source).Trim()
+        if ($LASTEXITCODE -ne 0) { throw 'Cannot identify the asset sources.' }
+        "prefix=runtime-assets-$env:RUNNER_OS-$compiler-" >> $env:GITHUB_OUTPUT
+        "key=runtime-assets-$env:RUNNER_OS-$compiler-$sources" >> $env:GITHUB_OUTPUT
+    - name: Restore compiled assets
+      id: restore
+      if: inputs.fresh != 'true'
+      uses: actions/cache/restore@v4
+      with:
+        path: assets/runtime
+        key: ${{ steps.identity.outputs.key }}
+        restore-keys: ${{ steps.identity.outputs.prefix }}
+    - name: Compile and qualify runtime assets
+      shell: pwsh
+      env:
+        FRESH: ${{ inputs.fresh }}
+      run: |
+        $arguments = @('--mode', 'build', '--source', 'assets/source', '--runtime', 'assets/runtime', '--qualification-output', 'artifacts/asset-qualification.json')
+        if ($env:FRESH -eq 'true') { $arguments += '--clean' }
+        dotnet run --project tools/ForgeLine.AssetCompiler/ForgeLine.AssetCompiler.csproj --configuration Release --no-build -- @arguments
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        # Payloads of assets that no longer exist must not travel from cache to cache.
+        $root = (Resolve-Path assets/runtime).Path
+        $known = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+        foreach ($asset in (Get-Content assets/runtime/manifest.json -Raw | ConvertFrom-Json).assets) { [void]$known.Add([IO.Path]::GetFullPath($asset.runtimePath, $root)) }
+        $stale = @(Get-ChildItem -LiteralPath $root -Recurse -File -Filter '*.flasset' | Where-Object { -not $known.Contains($_.FullName) })
+        $stale | Remove-Item
+        Write-Host "$($known.Count) assets are current, $($stale.Count) stale payloads removed."
+    - name: Store compiled assets
+      if: inputs.save == 'true' && inputs.fresh != 'true' && steps.restore.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: assets/runtime
+        key: ${{ steps.identity.outputs.key }}

@@ -93,13 +93,7 @@ The Direct3D 12 renderer includes instancing, GPU object selection and occlusion
 
 <a id="pull-requests-and-versions"></a>
 
-Start from current `master`, use a short-lived branch and prepare one PATCH increment per PR:
-
-```powershell
-pwsh ./build/Increment-PrVersion.ps1 -BaseRef origin/master
-```
-
-Additional commits and CI reruns do not increment again. [PR Versioning](docs/ReleaseVersioning.md) defines the policy.
+Start from current `master` and use a short-lived branch. A PR carries no version number: the merge into `master` assigns the next PATCH. [PR Versioning](docs/ReleaseVersioning.md) defines the policy.
 
 <a id="headless-recovery-and-packaging-commands"></a>
 

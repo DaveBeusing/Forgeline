@@ -279,6 +279,40 @@ public sealed class HierarchicalNavigationSystemTests
             simulation.Entities.GetComponent<WorldTransform>(unit).Position), 0.0f, 1.0f);
     }
 
+    [Fact]
+    public void ABuildingThatGoesUpWhileManyTrucksWaitForTheirRouteStopsNone()
+    {
+        using MatchRuntime match = MatchRuntime.Create(
+            CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Gameplay, 610), TestContext.Current.CancellationToken);
+        var entities = match.Simulation.Entities;
+        UnitDefinition truck = DirectorateContent.CreateUnitCatalog()[UnitIds.CargoTruck];
+        NavigationGrid grid = match.Services.Navigation.World.Grid;
+        float width = match.Battlefield.Metadata.WidthMeters, height = match.Battlefield.Metadata.HeightMeters;
+        var trucks = new List<EntityId>();
+        for (int slot = 0; trucks.Count < 40; slot++)
+        {
+            var place = new Vector3(width * .25f + slot % 10 * 12, 0, height * .5f + slot / 10 * 12);
+            if (grid.TryWorldToCell(place, out NavigationCellCoordinate cell) &&
+                grid.IsTraversable(cell, NavigationCapabilities.For(NavigationMovementClass.Wheeled)))
+                trucks.Add(match.UnitFactory.Create(truck, place, LocalPlayer));
+        }
+
+        foreach (EntityId unit in trucks)
+            entities.AddComponent(unit, new MovementOrder(LocalPlayer, entities.GetComponent<WorldTransform>(unit).Position + new Vector3(120, 0, 0),
+                SimulationTick.Zero, SimulationTick.Zero.Next()));
+        match.Simulation.RunTicks(2, TestContext.Current.CancellationToken);
+        Assert.Contains(trucks, unit => entities.TryGetComponent(unit, out NavigationPendingPath pending) && pending.BoundSearch is null);
+
+        NavigationVersion before = match.Services.Navigation.World.Version;
+        EntityId building = entities.CreateEntity();
+        entities.AddComponent(building, new WorldTransform(new Vector3(width * .3f, 0, height * .4f), Quaternion.Identity, Vector3.One));
+        entities.AddComponent(building, new SpatialPresence(new Vector3(8), new SpatialEntryMetadata(1, 0, SpatialMobility.Static)));
+        match.Simulation.RunTicks(60, TestContext.Current.CancellationToken);
+
+        Assert.NotEqual(before, match.Services.Navigation.World.Version);
+        Assert.DoesNotContain(trucks, unit => entities.HasComponent<NavigationPendingPath>(unit));
+    }
+
     private static EntityId AddUnit(
         SimulationCoordinator simulation,
         Vector3 position)
