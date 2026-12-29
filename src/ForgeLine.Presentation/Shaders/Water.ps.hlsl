@@ -1,5 +1,6 @@
 #include "Water.hlsli"
 #include "Depth.hlsli"
+#include "SkyLight.hlsli"
 Texture2D<float> SceneDepth : register(t15);
 static const float WaterPi = 3.14159265;
 #if LOCAL_LIGHTS
@@ -100,8 +101,9 @@ float4 PSMain(WaterVertex input) : SV_Target0
     float facing = saturate(dot(normal, view));
     float fresnel = .02 + .98 * pow(1 - facing, 5);
     float3 mirrored = reflect(-view, normal);
-    // The sky is paler at the horizon. The walls of a gorge hide part of it.
-    float3 reflection = lerp(sky * 1.9 + sun * .05, sky * 1.15, saturate(mirrored.y)) * (.55 + .45 * input.World.w);
+    // Waves too small to see blur the sky. The walls of a gorge hide part of it.
+    SkyLight above = MakeSkyLight(light, input.DirectionalAmbient.rgb * input.Light.w, sky, input.GroundToneRange.x, input.GroundToneRange.y);
+    float3 reflection = SkyReflection(above, normalize(float3(mirrored.x, abs(mirrored.y), mirrored.z)), lerp(.1, .4, saturate(footprint * .3))) * (.55 + .45 * input.World.w);
     float3 middle = normalize(light + view);
     float sharp = lerp(420, 60, saturate(footprint * .6));
     float glint = pow(saturate(dot(normal, middle)), sharp) * (sharp + 8) / (8 * WaterPi) * (.02 + .98 * pow(1 - saturate(dot(middle, view)), 5));
@@ -148,7 +150,7 @@ float4 PSMain(WaterVertex input) : SV_Target0
     clip(cover - .003);
 #if !LINEAR_SCENE
     color *= input.AmbientExposure.w;
-    if (input.GroundToneRange.y >= .5) color = saturate(color * (2.51 * color + .03) / (color * (2.43 * color + .59) + .14));
+    if (SkyMapsTones(input.GroundToneRange.y)) color = saturate(color * (2.51 * color + .03) / (color * (2.43 * color + .59) + .14));
     color = saturate(color);
     color = lerp(1.055 * pow(max(color, .0031308), 1 / 2.4) - .055, color * 12.92, step(color, .0031308));
 #endif
