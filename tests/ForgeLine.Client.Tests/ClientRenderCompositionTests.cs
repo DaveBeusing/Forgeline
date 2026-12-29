@@ -108,6 +108,7 @@ public sealed class ClientRenderCompositionTests
         Assert.Equal(old.Atmosphere, device.Atmosphere);
         Assert.Equal(old.Profile.Shadows, device.DirectionalShadows);
         Assert.Equal(old.Profile.PostProcessing, device.PostProcessing);
+        Assert.True(device.SceneReflections);
         Assert.True(device.ParticleDepthEnabled);
     }
 
@@ -169,6 +170,7 @@ public sealed class ClientRenderCompositionTests
         public GraphicsDirectionalShadowSettings DirectionalShadows { get; private set; }
         public GraphicsPostProcessingSettings PostProcessing { get; private set; } = GraphicsPostProcessingSettings.Neutral;
         public bool ParticleDepthEnabled { get; private set; }
+        public bool SceneReflections { get; private set; }
         public List<string> Calls { get; } = [];
         public List<(int Width, int Height)> ResizeRequests { get; } = [];
         internal string? FailNext { get; set; }
@@ -178,7 +180,7 @@ public sealed class ClientRenderCompositionTests
         public void ConfigureSceneOutput(GraphicsSceneOutputSettings settings)
         {
             settings.Validate(); Touch("scene");
-            if (!settings.Enabled && (Atmosphere.Enabled || PostProcessing != GraphicsPostProcessingSettings.Neutral))
+            if (!settings.Enabled && (Atmosphere.Enabled || SceneReflections || PostProcessing != GraphicsPostProcessingSettings.Neutral))
                 throw new InvalidOperationException("Dependent effects must retire first.");
             SceneOutput = settings;
         }
@@ -186,6 +188,7 @@ public sealed class ClientRenderCompositionTests
         public void ConfigureDirectionalShadows(GraphicsDirectionalShadowSettings settings) { settings.Validate(); Touch("shadows"); DirectionalShadows = settings; }
         public void ConfigurePostProcessing(GraphicsPostProcessingSettings settings) { settings.Validate(); Touch("post"); PostProcessing = settings; }
         public void ConfigureParticleDepth(bool enabled) { Touch("particles"); ParticleDepthEnabled = enabled; }
+        public void ConfigureSceneReflections(bool enabled) { Touch("reflections"); SceneReflections = enabled; }
         public void Resize(int width, int height) { ResizeRequests.Add((width, height)); Touch("resize"); }
         private void Touch(string operation)
         {
