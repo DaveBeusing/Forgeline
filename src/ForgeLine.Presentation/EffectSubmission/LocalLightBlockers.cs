@@ -1,5 +1,7 @@
 using System.Numerics;
 using ForgeLine.Game;
+using ForgeLine.Core;
+using ForgeLine.Simulation;
 using ForgeLine.Graphics;
 
 namespace ForgeLine.Presentation.EffectSubmission;
@@ -20,6 +22,10 @@ internal sealed class LocalLightBlockers
     private readonly float[] _distances = new float[GraphicsLocalLightSettings.MaximumShadows * GraphicsLocalLightFrame.BlockersPerLight];
     private ChunkDecorationSnapshot? _scenery;
     private GraphicsLightBlocker[] _houses = [];
+    private int[] _housePlaces = [];
+    private FactionId? _houseFaction;
+    private ulong _houseRevision;
+    private SimulationSessionId _houseSession;
     private int _count;
 
     /// <summary>Asks for a shadow of a light in the frame that is prepared next.</summary>
@@ -33,7 +39,7 @@ internal sealed class LocalLightBlockers
     internal void Prepare(RenderWorld world, PresentationSnapshot snapshot, float alpha, GraphicsLocalLightFrame frame)
     {
         if (_count == 0) return;
-        ReadScenery(snapshot.ChunkDecorations);
+        ReadScenery(snapshot.ChunkDecorations, snapshot.SettlementDamage, snapshot.SessionId);
         Array.Clear(_counts);
         for (int i = 0; i < world.InstanceCount; i++)
         {
@@ -95,17 +101,41 @@ internal sealed class LocalLightBlockers
         }
     }
 
-    private void ReadScenery(ChunkDecorationSnapshot? scenery)
+    private void ReadScenery(ChunkDecorationSnapshot? scenery, SettlementBuildingKnowledgeSnapshot? knowledge, SimulationSessionId session)
     {
-        if (ReferenceEquals(scenery, _scenery)) return;
-        _scenery = scenery;
-        _houses = scenery is null ? [] : [.. scenery.Settlement.Objects.Where(o => SettlementCatalog.Models[o.Model].Role == SettlementRole.Building).Select(House)];
+        bool fresh = !ReferenceEquals(scenery, _scenery) || knowledge?.Faction != _houseFaction || session != _houseSession ||
+            (knowledge?.Revision ?? 0) < _houseRevision;
+        if (!fresh && (knowledge?.Revision ?? 0) == _houseRevision) return;
+        _scenery = scenery; _houseFaction = knowledge?.Faction; _houseRevision = knowledge?.Revision ?? 0; _houseSession = session;
+        if (fresh)
+        {
+            _housePlaces = scenery is null ? [] : Enumerable.Repeat(-1, scenery.Settlement.Objects.Count).ToArray();
+            var houses = new List<GraphicsLightBlocker>();
+            for (int index = 0; index < _housePlaces.Length; index++)
+            {
+                SettlementObject item = scenery!.Settlement.Objects[index];
+                if (SettlementCatalog.Models[item.Model].Role != SettlementRole.Building) continue;
+                _housePlaces[index] = houses.Count; houses.Add(House(item, SettlementBuildingStage.Intact));
+            }
+            _houses = [.. houses];
+        }
+        if (knowledge is null || scenery is null) return;
+        foreach (KnownSettlementBuilding building in knowledge.Buildings)
+        {
+            if ((uint)building.ObjectIndex >= _housePlaces.Length || _housePlaces[building.ObjectIndex] < 0) continue;
+            _houses[_housePlaces[building.ObjectIndex]] = House(scenery.Settlement.Objects[building.ObjectIndex], building.Stage);
+        }
     }
 
-    private static GraphicsLightBlocker House(SettlementObject house)
+    internal static GraphicsLightBlocker House(SettlementObject house, SettlementBuildingStage stage)
     {
         SettlementModel model = SettlementCatalog.Models[house.Model];
         Vector3 half = new Vector3(model.Width, model.Height, model.Depth) * (house.ScalePermille / 2_000_000f);
+        if (stage == SettlementBuildingStage.Rubble)
+        {
+            if (half.Y * 2 < 18) return default;
+            half *= .4f;
+        }
         (float sine, float cosine) = MathF.SinCos(house.YawCentidegrees * MathF.PI / 18_000);
         // The model stands on its lowest point.
         return new(new Vector3(house.X, house.Y, house.Z) / 1000 + Vector3.UnitY * half.Y, half.Y, new(cosine, -sine), new(half.X, half.Z));

@@ -10,11 +10,28 @@ internal static class SettlementDecoration
     // Wild scenery uses its map cell as identity. This range lies far outside every map.
     private const ulong FirstIdentity = 0x5E00_0000_0000_0000;
 
+    internal static ulong BuildingIdentity(int objectIndex)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(objectIndex);
+        return FirstIdentity + (uint)objectIndex;
+    }
+
+    internal static bool TryBuildingObjectIndex(SettlementPlan plan, ulong identity, out int objectIndex)
+    {
+        objectIndex = -1;
+        if (identity < FirstIdentity || identity - FirstIdentity >= (ulong)plan.Objects.Count) return false;
+        int index = (int)(identity - FirstIdentity);
+        if (SettlementCatalog.Models[plan.Objects[index].Model].Role != SettlementRole.Building) return false;
+        objectIndex = index; return true;
+    }
+
     internal static Dictionary<ChunkCoordinate, (ScatterSpecies[] Species, ScatterInstance[] Instances)> CreateChunks(SettlementPlan plan, bool keepTrees = false,
         ITerrainQuery? ground = null)
     {
         var result = new Dictionary<ChunkCoordinate, (ScatterSpecies[], ScatterInstance[])>();
-        var items = SettlementYards.Create(plan, ground).Select((item, index) => (Item: item, Identity: FirstIdentity + (ulong)index));
+        SettlementObject[] roster = SettlementYards.Create(plan, ground);
+        ValidatePlanPrefix(plan, roster);
+        var items = roster.Select((item, index) => (Item: item, Identity: FirstIdentity + (ulong)index));
         foreach (var chunk in items.GroupBy(o => new ChunkCoordinate(o.Item.X / ChunkMillimeters, o.Item.Z / ChunkMillimeters)))
         {
             ushort[] models = [.. chunk.Select(o => o.Item.Model).Distinct().Order()];
@@ -25,6 +42,20 @@ internal static class SettlementDecoration
             result.Add(chunk.Key, ([.. models.Select(m => Species(SettlementCatalog.Models[m]))], [.. instances]));
         }
         return result;
+    }
+
+    private static void ValidatePlanPrefix(SettlementPlan plan, SettlementObject[] roster)
+    {
+        if (roster.Length < plan.Objects.Count) throw new InvalidOperationException("Settlement decoration lost its original plan prefix.");
+        for (int index = 0; index < plan.Objects.Count; index++)
+        {
+            SettlementObject original = plan.Objects[index], displayed = roster[index];
+            SettlementModel before = SettlementCatalog.Models[original.Model], after = SettlementCatalog.Models[displayed.Model];
+            if (original.X != displayed.X || original.Y != displayed.Y || original.Z != displayed.Z ||
+                original.YawCentidegrees != displayed.YawCentidegrees || original.ScalePermille != displayed.ScalePermille ||
+                before.Role != after.Role || before.Width != after.Width || before.Height != after.Height || before.Depth != after.Depth)
+                throw new InvalidOperationException("Settlement appearance variants must preserve their plan object's identity and pose.");
+        }
     }
 
     /// <summary>A crop that the ground cover grows again. Furrows keep their full depth.</summary>

@@ -158,6 +158,8 @@ internal sealed partial class D3D12GraphicsDevice
         if (description.SceneDepthReceiver)
         {
             rootParameters.Add(new RootParameter1(new RootDescriptorTable1(new DescriptorRange1(DescriptorRangeType.ShaderResourceView, 1, 15)), ShaderVisibility.Pixel));
+            if (description.SceneColorReceiver)
+                rootParameters.Add(new RootParameter1(new RootDescriptorTable1(new DescriptorRange1(DescriptorRangeType.ShaderResourceView, 1, 14)), ShaderVisibility.Pixel));
         }
         if (description.LocalLightReceiver)
         {
@@ -172,13 +174,14 @@ internal sealed partial class D3D12GraphicsDevice
             rootParameters.Add(new RootParameter1(RootParameterType.ShaderResourceView, new RootDescriptor1(0, 2), ShaderVisibility.Pixel));
             // Entries of the heap come and go while frames are recorded and drawn.
             rootParameters.Add(new RootParameter1(new RootDescriptorTable1(new DescriptorRange1(DescriptorRangeType.ShaderResourceView, uint.MaxValue, 0, 1,
-                0, DescriptorRangeFlags.DescriptorsVolatile | DescriptorRangeFlags.DataVolatile)), ShaderVisibility.Pixel));
+                0, DescriptorRangeFlags.DescriptorsVolatile | DescriptorRangeFlags.DataVolatile)),
+                description.VertexTextures ? ShaderVisibility.All : ShaderVisibility.Pixel));
         }
         if (description.VertexShaderBuffer)
             rootParameters.Add(new RootParameter1(RootParameterType.ShaderResourceView, new RootDescriptor1(0, 4), ShaderVisibility.Vertex));
 
         StaticSamplerDescription[]? samplers =
-            description.PixelTextureCount > 0 || description.MaterialTable
+            description.PixelTextureCount > 0 || description.MaterialTable || description.SceneColorReceiver
                 ? [
                     new StaticSamplerDescription(
                         0,
@@ -303,6 +306,15 @@ internal sealed partial class D3D12GraphicsDevice
             var blend = BlendDescription.NonPremultiplied;
             blend.RenderTarget[0].SourceBlendAlpha = description.FadesSurfaceAlpha ? Blend.Zero : Blend.One;
             blend.RenderTarget[0].DestinationBlendAlpha = description.FadesSurfaceAlpha ? Blend.InverseSourceAlpha : Blend.Zero;
+            pipelineStateDescription.BlendState = blend;
+        }
+        if (description.OverlaysLayer)
+        {
+            var blend = BlendDescription.NonPremultiplied;
+            blend.RenderTarget[0].SourceBlend = Blend.One;
+            blend.RenderTarget[0].DestinationBlend = Blend.SourceAlpha;
+            blend.RenderTarget[0].SourceBlendAlpha = description.FadesSurfaceAlpha ? Blend.Zero : Blend.One;
+            blend.RenderTarget[0].DestinationBlendAlpha = description.FadesSurfaceAlpha ? Blend.SourceAlpha : Blend.Zero;
             pipelineStateDescription.BlendState = blend;
         }
         return pipelineStateDescription;

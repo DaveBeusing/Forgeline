@@ -6,11 +6,11 @@ The production client combines bounded terrain GPU residency, existing four-laye
 
 ## Terrain residency
 
-`TerrainResidencySettings.Default` enables a 128-chunk cache (validated range 1–4096). Live matches use `ForGameplay`, which keeps maps of up to 256 chunks completely resident, so that the [whole-map overview](CameraAndInput.md#whole-map-overview) never streams. Call `TerrainRenderer.Prepare(camera, width, height, shadowFrame)` on its creating render thread before recording. Preparation covers the union of camera and shadow frusta, loads every required chunk and evicts least-recently-used nonrequired chunks. If coverage exceeds capacity, preparation fails before changing residency; it never silently drops visible terrain. A changed pose or viewport without preparation is rejected. The standalone constructor retains eager loading when the residency argument is omitted.
+The ground of the whole map is always in graphics memory in coarse levels, so no view can show a hole. `TerrainResidencySettings` only decides how many chunks are there at full detail. `Default` keeps 96 (validated range 1–4096). Live matches use `ForGameplay`, which keeps all chunks of a map of up to 256 chunks. See [Complete terrain at every distance](adr/CompleteTerrainAtEveryDistance.md).
 
-CPU world data remains available for all chunks. Geometry and normalized control mipmaps are created on admission and reused while resident; material textures remain shared in a bounded cache. Control uploads queue their copy and transition before subsequent direct-queue rendering. Their staging buffers, allocators and lists retire at the upload fence. Evicted geometry, textures and descriptors retire at their last submission fence. The existing 4,096-entry retirement bound can synchronize under exceptional pressure.
+Call `TerrainRenderer.PrepareStep(camera, width, height, maximumNewChunks)` on its creating render thread before recording. It chooses the patches for the view and loads at most the given number of fine chunks, nearest first. Until a chunk is there, its place shows the next level and then blends over within 0.35 s. `Prepare` loads all fine chunks that the view wants at once and is meant for captures and tests. The oldest chunks outside the view leave when the budget is full. Shadow views need no preparation of their own.
 
-Diagnostics include required/resident chunks, geometry/control payload bytes, admissions, evictions and preparation CPU time. Payload bytes are logical data sizes, distinct from DXGI local-memory usage and its allocation granularity. Existing world-space macro/micro and slope refinement, normal blending, four-material palettes, normalized mipmaps and the 13-texture budget are retained.
+Diagnostics include wanted and loaded chunks, bytes of the ground and its materials, admissions, evictions and preparation time. Payload bytes are logical data sizes, distinct from DXGI local-memory usage and its allocation granularity.
 
 ## Authored surface wear and vegetation
 
@@ -43,6 +43,8 @@ Development overrides are `FORGELINE_WORLD_DAYLIGHT`, `FORGELINE_CLOUD_COVER`, `
 Native automated checks cover cache traversal/eager pixel equality, shadow coverage, budget failure, resize, haze isolation, repeatability, neutral and altered shader variants, overlay preservation and settings persistence. Physical-monitor readability, long traversal/resize soak, real device removal and sustained 60 FPS remain separate acceptance work. Reference screenshots are evidence, not accepted art goldens.
 
 ## Measured qualification and limits
+
+The numbers in this section come from version 0.1.358 and its terrain meshes.
 
 The [portable measurement summary](qualification/world-environment.json) retains the initial failed cohort and the renewed passing cohort. Rendering source is `663897d8e18657445b3552a2d86c305ff3943776`, version 0.1.358; matched master is `378eed96f6afc80a0ac5dac752ed1b3839b4d596`. Release hardware is NVIDIA RTX PRO 5000 Blackwell Generation Laptop GPU, driver 32.0.15.9653, Windows 10.0.26300 and .NET 10.0.12, VSync off.
 

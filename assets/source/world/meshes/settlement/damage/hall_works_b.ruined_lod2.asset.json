@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.damage.hall_works_b.ruined_lod2",
+  "type": "mesh",
+  "source": "hall_works_b.ruined_lod2.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

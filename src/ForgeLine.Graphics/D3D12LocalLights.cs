@@ -82,6 +82,7 @@ internal sealed partial class D3D12GraphicsDevice
             throw new ArgumentException("Local lights exceed the selected quality limit.", nameof(frame));
         Span<float> header = stackalloc float[GraphicsLocalLightFrame.HeaderBytes / 4];
         frame.WriteHeader(header);
+        header.CopyTo(_localLightHeader);
         _shadowConstants![_frameIndex].SetData<float>(header, LocalLightOffset);
         RecordCaptureInput(MemoryMarshal.AsBytes(header));
         _localLightCount = frame.Count;
@@ -118,7 +119,7 @@ internal sealed partial class D3D12GraphicsDevice
         if (!_localLights.Enabled || !_shadowRecorded || _shadowRecording || description.SceneDepthReceiver && !_particleRecording)
             throw new InvalidOperationException("Receivers of local lights require a completed shadow pass in the same frame.");
         uint root = checked((uint)((description.VertexRootConstantCount > 0 ? 1 : 0) + description.PixelTextureCount +
-            (description.DirectionalShadowReceiver ? 2 : 1)));
+            (description.DirectionalShadowReceiver ? 2 : 1) + (description.SceneColorReceiver ? 1 : 0)));
         if (description.SceneDepthReceiver) _commandList.SetGraphicsRootConstantBufferView(root++, _shadowConstants![_frameIndex].GPUVirtualAddress);
         UseResource(_boundLocalLights!.Lifetime);
         _boundLocalLights.UseForReading(_commandList);

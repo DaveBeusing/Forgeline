@@ -33,10 +33,12 @@ public sealed class ForestRuntimeIntegrationTests
         int[] counts = Enumerable.Range(0, ForestCatalog.Levels).Select(level => RuntimeMeshData.FromPayload(
             Assets.Value.Read(AssetId.Parse(plant.Decoration.MeshAssetId + (level == 0 ? "" : "_lod" + level))).Payload).Indices.Count).ToArray();
         var materials = new Dictionary<int, int>();
-        foreach (float pixels in new[] { 600f, 420f, 250f, 165f, 90f, 58f, 25f })
+        float shift = SceneryDetail.Shift(plant.Decoration.StableId);
+        foreach (float size in new[] { 600f, 420f, 250f, 165f, 90f, 58f, 25f })
         {
+            float pixels = size * shift;
             SetDiameter(camera, plant, pixels);
-            (int level, float share) = SimpleInstanceRenderer.SelectForestLevel(pixels, 1);
+            (int level, float share) = SimpleInstanceRenderer.SelectForestLevel(pixels, 1, plant.Decoration.StableId);
             var request = new ViewRequest(camera, world, 1, 2);
             List<DrawnRow>[] expected = stage.DrawReference(cpu, request), actual = stage.Draw(gpu, request);
             Assert.False(gpu.CardSelects); // Decoration stays on the processor; only its rows are computed on the GPU.
@@ -50,7 +52,7 @@ public sealed class ForestRuntimeIntegrationTests
             if (share > 0)
             {
                 Assert.Contains(main, row => row.IndexCount == counts[level + 1]);
-                Assert.Contains(main, row => row.Words[19] > 0 && row.Words[19] < 1);
+                Assert.Contains(main, row => row.Words[19] > 2 && row.Words[19] < 3);
                 Assert.Contains(main, row => row.Words[19] < 0 && row.Words[19] > -1);
             }
             Assert.All(actual[..^2].SelectMany(rows => rows), row => Assert.Equal(counts[Math.Max(level, 2)], row.IndexCount));

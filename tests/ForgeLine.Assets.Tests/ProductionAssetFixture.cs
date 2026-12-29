@@ -21,14 +21,19 @@ public sealed class ProductionAssetFixture : IDisposable
     {
         var fixture = Fixture.Value;
         if (!fixture.Result.Success) return fixture.Result;
-        Directory.CreateDirectory(runtimeRoot);
-        foreach (string source in Directory.EnumerateFiles(fixture.Root, "*", SearchOption.AllDirectories))
+        CopyFiles(fixture.Root, runtimeRoot);
+        return fixture.Result;
+    }
+
+    private static void CopyFiles(string from, string to)
+    {
+        Directory.CreateDirectory(to);
+        foreach (string source in Directory.EnumerateFiles(from, "*", SearchOption.AllDirectories))
         {
-            string destination = Path.Combine(runtimeRoot, Path.GetRelativePath(fixture.Root, source));
+            string destination = Path.Combine(to, Path.GetRelativePath(from, source));
             Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
             File.Copy(source, destination, overwrite: true);
         }
-        return fixture.Result;
     }
 
     public static void AssertCatalog(RuntimeAssetCatalog catalog, AssetCompilationResult result) =>
@@ -43,7 +48,11 @@ public sealed class ProductionAssetFixture : IDisposable
         string root = Path.Combine(Path.GetTempPath(), "forgeline-production-fixture-" + Guid.NewGuid().ToString("N"));
         string sourceRoot = Path.Combine(repository.FullName, "assets", "source");
         IReadOnlyList<ProductionSourceAsset> sources = ProductionAssetCatalogContract.ReadSources(sourceRoot);
-        var result = AssetPipelineCompiler.Compile(sourceRoot, root, clean: true);
+        // CI passes the catalog that the same run has just compiled. The compiler checks every record against its
+        // source and payload hash and rebuilds what differs. Without a seed, everything is compiled here.
+        string? seed = Environment.GetEnvironmentVariable("FORGELINE_PRODUCTION_ASSET_SEED");
+        if (!string.IsNullOrWhiteSpace(seed)) CopyFiles(Path.GetFullPath(seed, repository.FullName), root);
+        var result = AssetPipelineCompiler.Compile(sourceRoot, root, clean: string.IsNullOrWhiteSpace(seed));
         return (root, result, sources);
     }
 }

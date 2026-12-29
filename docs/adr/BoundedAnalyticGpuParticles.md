@@ -1,5 +1,7 @@
 # Bounded analytic GPU particles
 
+The creation, the upload and the limits of particles are superseded by [Particles on the graphics card](ParticlesOnTheGraphicsCard.md).
+
 ## Context
 
 Combat/destruction/logistics extraction already publishes viewer-authorized effect instances through a bounded mesh VFX pool. The graphics backend has one direct queue, frame-indexed upload resources and optional linear scene/atmospheric composition, but no general compute/indirect resource contract. A first particle runtime must preserve that authority and lifetime boundary.

@@ -73,6 +73,14 @@ public sealed class RenderInstanceList : IReadOnlyList<RenderInstance>
         return new([new(pages, instances.Length, ascends)], 0);
     }
 
+    /// <summary>A bounded visual overlay shares original immutable pages instead of copying the gameplay picture.</summary>
+    internal static RenderInstanceList WithOverlay(RenderInstanceList original, ReadOnlySpan<RenderInstance> overlay)
+    {
+        if (overlay.IsEmpty) return original;
+        RenderInstanceList extra = From(overlay);
+        return new([.. original.Sections, .. extra.Sections], original.ClockSeconds);
+    }
+
     /// <summary>Instances of one origin, for example everything the simulation owns, or the scenery that never moves.</summary>
     internal readonly record struct Section(InstanceCore[][] Pages, int Count, bool Ascends = false)
     {
