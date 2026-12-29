@@ -24,7 +24,7 @@ The masters also contain a mortar. No unit uses it yet.
 | Rifle squad, triangles | 17,120 | 4,272 | 1,310 |
 | Combat engineers, triangles | 17,384 | 4,480 | 1,340 |
 | Machine gun team, triangles | 12,640 | 3,180 | 978 |
-| Anti-tank team, triangles | 8,868 | 2,348 | 712 |
+| Anti-tank team, triangles | 8,752 | 2,348 | 712 |
 
 `infantry_shapes.py` builds the bodies, the equipment and the weapons, `infantry_poses.py` the actions, `infantry_textures.py` the painted atlas, and `infantry_models.py` turns them into Blender files. Everything is original. There are no real insignia.
 
