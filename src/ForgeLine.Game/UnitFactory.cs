@@ -125,12 +125,7 @@ public sealed class UnitFactory
             new NavigationAgent(definition.MovementClass));
         _entities.AddComponent(
             entity,
-            new SpatialPresence(
-                definition.VisualScale * 0.5f,
-                new SpatialEntryMetadata(
-                    owner.Value,
-                    (ulong)ControllableEntityCategory.Unit,
-                    SpatialMobility.Mobile)));
+            PresenceOf(definition, owner));
 
         return entity;
     }
@@ -182,6 +177,68 @@ public sealed class UnitFactory
         return entity;
     }
 
+    /// <summary>What a unit needs to be seen, hit and fight.</summary>
+    private static void AttachCombatPresence(EntityRegistry entities, EntityId entity, UnitDefinition definition, FactionId ownerFaction)
+    {
+        entities.AddComponent(
+            entity,
+            new Targetable(definition.TargetClass));
+        entities.AddComponent(
+            entity,
+            new CombatHitbox(
+                definition.VisualScale * 0.5f));
+
+        entities.AddComponent(
+            entity,
+            new IntelligenceSignature(
+                ownerFaction,
+                definition.Id.Value));
+
+        if (definition.HasDirectWeapon)
+        {
+            entities.AddComponent(
+                entity,
+                new WeaponState(
+                    definition.WeaponId,
+                    EntityId.Invalid));
+            // A squad that was inside a vehicle keeps the policy of the player.
+            if (!entities.HasComponent<FirePolicyState>(entity)) entities.AddComponent(entity, FirePolicyState.FireAtWill);
+            entities.AddComponent(
+                entity,
+                AutoTargetState.EnabledByDefault);
+        }
+
+        if (definition.HasArtilleryWeapon)
+        {
+            entities.AddComponent(
+                entity,
+                new ArtilleryCapability(
+                    definition.ArtilleryWeaponId));
+        }
+
+        if (definition.VisualSensorRangeMeters > 0.0f)
+        {
+            entities.AddComponent(
+                entity,
+                new VisualSensorState(
+                    ownerFaction,
+                    definition.VisualSensorRangeMeters,
+                    definition.VisualSensorUpdateIntervalTicks));
+        }
+    }
+
+    /// <summary>Puts a squad back into the world after it was inside a vehicle.</summary>
+    internal static void AttachPresence(EntityRegistry entities, EntityId entity, UnitDefinition definition, PlayerId owner)
+    {
+        entities.AddComponent(entity, definition.Movement);
+        entities.AddComponent(entity, new NavigationAgent(definition.MovementClass));
+        entities.AddComponent(entity, PresenceOf(definition, owner));
+        AttachCombatPresence(entities, entity, definition, ToFactionId(owner));
+    }
+
+    private static SpatialPresence PresenceOf(UnitDefinition definition, PlayerId owner) =>
+        new(definition.VisualScale * 0.5f, new SpatialEntryMetadata(owner.Value, (ulong)ControllableEntityCategory.Unit, SpatialMobility.Mobile));
+
     private void AttachCommonGameplay(
         EntityId entity,
         UnitDefinition definition,
@@ -199,18 +256,10 @@ public sealed class UnitFactory
             new Combatant(ownerFaction));
         _entities.AddComponent(
             entity,
-            new Targetable(definition.TargetClass));
-        _entities.AddComponent(
-            entity,
             new TargetPriority(definition.TargetPriority));
         _entities.AddComponent(
             entity,
             HealthState.Full(definition.MaximumHealth));
-        _entities.AddComponent(
-            entity,
-            new CombatHitbox(
-                definition.VisualScale * 0.5f));
-
         if (definition.TargetClass == TargetClass.Infantry)
         {
             _entities.AddComponent(
@@ -220,12 +269,6 @@ public sealed class UnitFactory
                 entity,
                 SuppressionState.Clear);
         }
-
-        _entities.AddComponent(
-            entity,
-            new IntelligenceSignature(
-                ownerFaction,
-                definition.Id.Value));
 
         if (definition.ArmorProfileId.IsSpecified)
         {
@@ -244,39 +287,6 @@ public sealed class UnitFactory
         if (definition.SteersMissiles)
             _entities.AddComponent(entity, default(MissileReport));
 
-        if (definition.HasDirectWeapon)
-        {
-            _entities.AddComponent(
-                entity,
-                new WeaponState(
-                    definition.WeaponId,
-                    EntityId.Invalid));
-            _entities.AddComponent(
-                entity,
-                FirePolicyState.FireAtWill);
-            _entities.AddComponent(
-                entity,
-                AutoTargetState.EnabledByDefault);
-        }
-
-        if (definition.HasArtilleryWeapon)
-        {
-            _entities.AddComponent(
-                entity,
-                new ArtilleryCapability(
-                    definition.ArtilleryWeaponId));
-        }
-
-        if (definition.VisualSensorRangeMeters > 0.0f)
-        {
-            _entities.AddComponent(
-                entity,
-                new VisualSensorState(
-                    ownerFaction,
-                    definition.VisualSensorRangeMeters,
-                    definition.VisualSensorUpdateIntervalTicks));
-        }
-
         if (definition.HasRadar)
         {
             _entities.AddComponent(
@@ -287,6 +297,10 @@ public sealed class UnitFactory
                     definition.RadarIdentificationRangeMeters,
                     definition.RadarUpdateIntervalTicks));
         }
+
+        AttachCombatPresence(_entities, entity, definition, ownerFaction);
+        if (definition.PassengerCapacity > 0)
+            _entities.AddComponent(entity, new TroopCarrier(definition.PassengerCapacity, false, default, default));
 
         BattlefieldSupplyFactory.AttachUnitSupply(
             _entities,

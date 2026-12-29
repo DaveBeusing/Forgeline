@@ -44,6 +44,8 @@ public static class UnitIds
     public static readonly UnitId MortarTeam = new(10);
 
     /// <summary>Soldiers on foot. They are drawn and hidden differently from vehicles.</summary>
+    public static readonly UnitId InfantryFightingVehicle = new(11);
+
     public static bool IsInfantry(UnitId unit) => unit == RifleSquad || unit == CombatEngineer || unit == MachineGunTeam || unit == AntiTankTeam || unit == MortarTeam;
 }
 
@@ -141,6 +143,9 @@ public sealed record UnitDefinition
 
     /// <summary>Smoke charges of the vehicle's launcher. 0 means that it has none.</summary>
     public int SmokeCharges { get; init; }
+
+    /// <summary>How many squads the vehicle can carry.</summary>
+    public int PassengerCapacity { get; init; }
 
     /// <summary>Only for weapons that must be set up before they fire.</summary>
     public WeaponSetup? Setup { get; init; }

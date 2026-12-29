@@ -581,6 +581,7 @@ public sealed class MatchRuntime : IDisposable
             };
         var derivedCover = new DerivedCoverSystem(cover, battlefield, terrain, settlementBuildings, combatRuntime, artilleryWeapons, unitDefinitions);
         var garrisons = new GarrisonSystem(battlefield, settlementBuildings, navigation, terrain, combatRuntime);
+        var transport = new TroopTransportSystem(navigation, terrain, combatRuntime, unitDefinitions);
         var coverAdvance = new CoverAdvanceSystem(cover, navigation, terrain, weapons);
         var infantryCover = new InfantryCoverSystem(terrain, cover, navigation, spatialIndex);
         var combatDebugSnapshots =
@@ -700,6 +701,7 @@ public sealed class MatchRuntime : IDisposable
             solidObstacles,
             derivedCover,
             garrisons,
+            transport,
             infantryCover,
             coverAdvance,
             new MissileWarningSystem(),

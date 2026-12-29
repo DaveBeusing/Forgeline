@@ -22,10 +22,19 @@ public readonly record struct MoveShape(float? HeadingRadians = null, float Widt
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool Assault { get; init; }
 
+    /// <summary>Squads get into vehicles, or vehicles let them out at the destination.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public TransportOrder Transport { get; init; }
+
+    /// <summary>The vehicle that all squads get into. Without it every squad takes the nearest one with a free place.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public EntityId? Vehicle { get; init; }
+
     public bool IsValid =>
         (!HeadingRadians.HasValue || float.IsFinite(HeadingRadians.Value)) &&
         float.IsFinite(WidthMeters) && WidthMeters is >= 0 and <= MaximumWidthMeters &&
-        (WidthMeters == 0 || HeadingRadians.HasValue) && Enter is not { IsValid: false } && (!Assault || Enter is { IsHouse: true });
+        (WidthMeters == 0 || HeadingRadians.HasValue) && Enter is not { IsValid: false } && (!Assault || Enter is { IsHouse: true }) &&
+        Enum.IsDefined(Transport) && (Transport == TransportOrder.None || Enter is null) && (Vehicle is not { } vehicle || vehicle.IsValid && Transport == TransportOrder.Board);
 
     public static Vector3 Forward(float headingRadians) => new(MathF.Sin(headingRadians), 0, MathF.Cos(headingRadians));
 

@@ -87,6 +87,7 @@ internal static class MatchPersistenceValidation
                     Enum.IsDefined(command.QueueEdit) && Enum.IsDefined(command.QueueKind) && Enum.IsDefined(command.Formation) &&
                     (!command.Patrol || command.QueueKind == QueuedOrderKind.Move) &&
                     (command.QueueKind != QueuedOrderKind.Attack || command.TargetEntity.IsValid), "Invalid queued order command.");
+            Require(command.Shape is not { Transport: not TransportOrder.None } || payloadSchema >= 20, "Orders for squads in vehicles need a newer payload version.");
             if (command.Shape is { } shape)
                 Require(payloadSchema >= 13 && shape.IsValid && (command.Kind == ReplayCommandKind.Movement ||
                     command.Kind == ReplayCommandKind.QueuedOrders && command.QueueKind == QueuedOrderKind.Move && !command.Patrol),
