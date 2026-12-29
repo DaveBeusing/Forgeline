@@ -194,7 +194,7 @@ atomic hardware/input read. DXGI memory is cached250ms. Preserve null/lagged fac
 No extra wait, drain, Prepare, Enable or ObserveFrameDiagnostics call is added.
 *Milliseconds leaves are separated as timingFacts. Other values are labelled
 stateAndActivityFacts: expected cumulative/per-draw activity is not an invariant.
-SkinUploadBytes is resident skin-slot accounting and UploadBytes logical submitted
+SkinUploadBytes is the size of the joints of one picture and UploadBytes logical submitted
 bytes. Public logical staging/pending bytes are separate from physical memory.
 Internal upload-arena state and actual full GPU bindings/contents remain unobserved.
 

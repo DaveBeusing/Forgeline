@@ -318,7 +318,7 @@ jobs:
 
       - name: Rigid motion lifecycle and allocation contracts
         shell: pwsh
-        run: dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Presentation.Tests.MechanicalMotionTests ForgeLine.Presentation.Tests.MechanicalMotionQualityTests ForgeLine.Presentation.Tests.MechanicalGeometryBatchingTests ForgeLine.Presentation.Tests.MechanicalDoorPolicyTests ForgeLine.Presentation.Tests.RigidClipPlaybackTests ForgeLine.Presentation.Tests.RigidClipRendererTests ForgeLine.Presentation.Tests.InfantryAnimationTests ForgeLine.Presentation.Tests.InfantrySkinRendererTests --parallel none
+        run: dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj --configuration Release --no-build -- --filter-class ForgeLine.Presentation.Tests.MechanicalMotionTests ForgeLine.Presentation.Tests.MechanicalMotionQualityTests ForgeLine.Presentation.Tests.MechanicalGeometryBatchingTests ForgeLine.Presentation.Tests.MechanicalDoorPolicyTests ForgeLine.Presentation.Tests.RigidClipPlaybackTests ForgeLine.Presentation.Tests.RigidClipRendererTests ForgeLine.Presentation.Tests.InfantryAnimationTests ForgeLine.Presentation.Tests.SoldierPosesTests --parallel none
 
       - name: Rigid clip compilation and deployment contracts
         shell: pwsh

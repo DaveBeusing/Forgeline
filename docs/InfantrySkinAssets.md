@@ -59,9 +59,15 @@ The reader limits each skin to 72 joints, 32768 vertices, 98304 indices, 32 sock
 
 Completed-tick snapshots copy movement speed, target, reload timing, accepted shot events, visible hit events, actual suppression and wreck lifecycle. Idle, walk, run, aim, suppression, cover, pinned and crouch walk loop. Fire, crouch fire, hit, reload and death have bounded phases. Existing event visibility gates prevent hidden events from selecting actions. A cosmetic source-entity identity links a newly generated wreck to its destruction event without depending on the impact position or changing wreck behavior. Death lasts one second before the static mesh of the equipment left behind resumes. Old/revealed wrecks do not replay death. Session changes, discontinuous ticks, hidden/reappearing units and generation changes reset visual history. Repeated completed ticks freeze poses. No wall-clock value drives gameplay.
 
-CPU skinning uses the existing channel sampler and instanced renderer. A shared `(mesh, action, 24 Hz phase, detail)` key produces one deformed vertex upload for all matching squads. Existing material/index resources and shadow/color pose buffers are shared. Each fence-owned frame slot retains at most twenty-four variants and 24 MiB GPU upload vertices per detail level; at most four slots are accepted. Overflow follows the [limits](#limits) below. Renderer skin CPU resources are session-cached at most eight assets/32 MiB payload, alongside the existing 128-clip/16 MiB cache. CPU vertex scratch is bounded by those upload pools; two 72-matrix stack spans serve evaluation. Deformation and sampling allocate no managed memory after storage is supplied. The separate shot-socket reader caches at most eight bounded skins and fire clips; the two production roles reuse their immutable CPU skin data without per-entity resource creation. Resource and submission diagnostics expose renderer skin bytes, evaluated poses and fallback counts.
+The graphics card moves the vertices. For every picture the processor only works out the joints of the visible squads, 68 matrices of 48 bytes each, and sends them once. Color, shadows, outlines and motion vectors all read the same joints, so they can never show different poses. `SoldierPoses` fills them:
 
-The detail levels change at 90 and 28 pixels on screen with hysteresis. All of them have the same joints and play the same clips, so what a squad does stays readable at every playing distance. Below about 19 pixels the poses fade through three weights into the standing figures, and below 13 pixels a squad stands still. The `weapon_muzzle` socket sits at the tip of the first soldier's barrel and follows the weapon joint at the completed-tick fire pose, so the flash leaves the visible barrel. Authoritative hit trajectories remain independent. The clips keep the hands on the weapon and the feet on the ground when they are authored. At runtime there is no foot IK, individual cover position, ragdoll or per-soldier controller.
+1. Every clip is sampled once when it is loaded, 24 poses per second. A frame only mixes two neighbouring poses. Clips in which a joint turns very fast keep up to eight times as many poses, because mixed matrices would shrink on the way.
+2. Every soldier has his own place in a loop and starts and ends a change of action a little earlier or later than his neighbours. Both follow from the identity of the squad, so the same squad always moves the same way. The first soldier keeps the time of the squad in single actions, so that the shot that everybody sees and hears stays in time.
+3. The time comes from the completed tick. A paused game shows the same pose in every picture.
+
+`Posing.hlsli` is the only place in the shaders that moves soldiers. The five pipelines that draw them are the usual ones, compiled with `POSED`. The mesh keeps its vertices, and a second stream adds joints and weights with 8 bytes per vertex. Weights have 8 bits and add up to 255. Skins on the processor stay within the limits of eight assets and 32 MiB, clips within 128 clips and 16 MiB. The shot-socket reader still caches at most eight skins and fire clips. Diagnostics report posed squads, squads that stand still because of the limit, and the bytes of the joints.
+
+The detail levels change at 90 and 28 pixels on screen with hysteresis. All of them have the same joints and play the same clips, so what a squad does stays readable at every playing distance. The far level uses 12 poses per second. Squads move down to 3 pixels, which is further away than the normal camera ever gets, and fade into the standing figures just before that. The `weapon_muzzle` socket sits at the tip of the first soldier's barrel and follows the weapon joint at the completed-tick fire pose, so the flash leaves the visible barrel. Authoritative hit trajectories remain independent. The clips keep the hands on the weapon and the feet on the ground when they are authored. At runtime there is no foot IK, individual cover position, ragdoll or per-soldier controller.
 
 ### Postures
 
@@ -78,20 +84,20 @@ The posture comes from the suppression level and the [cover area](CoverAndVisual
 
 [The pictures of all actions](#the-soldiers) show each posture.
 
-Changes between actions take a quarter of a second. During that time each joint moves from the frozen old pose to the new one in three steps. Shots, hits and deaths show at once.
+Changes between actions take a quarter of a second. During that time each joint turns from the frozen old pose to the new one. Shots, hits and deaths show at once.
 
 ### Limits
 
-Each detail level has its own store with four frame slots. A slot holds at most 24 different poses and 24 MiB. The first twelve poses of a frame go to the squads as they come. After that a squad gets a new pose only if its action is not drawn yet. Otherwise it shares the closest drawn phase of the same action. When all poses are in use, it shares a pose of another action that is equally low. Only if there is none does it show the static mesh.
+Up to 400 squads, that is 1,600 soldiers, move at the same time. If more are visible, the smallest ones on screen stand still. Squads that only cast a shadow into the picture count last.
 
-`SkinFrameCacheBenchmarks` measures one frame with 200 visible squads of both roles. The values come from a Linux container without a GPU, so they cover only the CPU work.
+`SoldierPosesBenchmarks` measures the joints of one frame with 400 squads of both roles, each soldier in his own step. The values come from a Linux container with four cores, so they cover only the work of the processor.
 
-| Scene | New poses | Time | Upload memory per slot |
+| Scene | One thread | Four threads | Joints per frame |
 | --- | --- | --- | --- |
-| All squads walk in step | 2 | 1.3 ms | 2.0 MB |
-| Every squad has its own action, phase and change | 24 | 11.8 ms | 24.1 MB |
+| All actions side by side | 0.38 ms | 0.18 ms | 1.3 MB |
+| Every squad is just changing its action | 3.34 ms | 0.97 ms | 1.3 MB |
 
-The numbers are for the near detail level, which only squads close to the camera use. One pose of it takes 0.49 ms. The middle level has less than a third of the vertices and the far level about a ninth, and the cost falls with them. The clips have 24 steps per second, so at higher frame rates most frames reuse the poses of the last one.
+Before, the processor moved every vertex. It could show 24 different poses, and 200 squads took up to 11.8 ms and 24 MB of uploads. With temporal antialiasing the joints of the last picture are sent as well, which doubles the upload.
 
 ## Author, edit and qualify
 
@@ -107,7 +113,7 @@ The authoring gate reopens both masters twice, exports all actions, compares eve
 
 ```powershell
 dotnet test --project tests/ForgeLine.Assets.Tests/ForgeLine.Assets.Tests.csproj -c Release --no-build -- --filter-class ForgeLine.Assets.Tests.InfantrySkinPipelineTests ForgeLine.Assets.Tests.RigidClipPipelineTests --parallel none
-dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj -c Release --no-build -- --filter-class ForgeLine.Presentation.Tests.InfantryAnimationTests ForgeLine.Presentation.Tests.InfantrySkinRendererTests --parallel none
+dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj -c Release --no-build -- --filter-class ForgeLine.Presentation.Tests.InfantryAnimationTests ForgeLine.Presentation.Tests.SoldierPosesTests --parallel none
 ./build/Prepare-InfantrySkinQualification.ps1 -OutputRoot artifacts/infantry-review
 ```
 
