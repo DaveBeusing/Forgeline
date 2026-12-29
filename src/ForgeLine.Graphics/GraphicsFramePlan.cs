@@ -39,7 +39,7 @@ public readonly record struct GraphicsFrameTargetDescriptor(
 public readonly record struct GraphicsFramePlan
 {
     public GraphicsFramePlan(int width, int height, int bufferCount, bool linearScene = false, int shadowResolution = 0, bool sampledDepth = false, float resolutionScale = 1,
-        int shadowCascades = 1, bool ambientOcclusion = false, bool temporal = false, bool reflections = false)
+        int shadowCascades = 1, bool ambientOcclusion = false, bool temporal = false, bool reflections = false, bool halfSmoke = false)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
@@ -75,6 +75,11 @@ public readonly record struct GraphicsFramePlan
             if (!linearScene) throw new ArgumentException("Reflections require linear scene composition.", nameof(reflections));
             Reflection = new((worldWidth + 1) / 2, (worldHeight + 1) / 2, GraphicsFrameTargetFormat.Rgba16Float, GraphicsFrameTargetLifetime.Surface, 1);
         }
+        if (halfSmoke)
+        {
+            if (!linearScene) throw new ArgumentException("Smoke at half resolution requires linear scene composition.", nameof(halfSmoke));
+            Smoke = new((worldWidth + 1) / 2, (worldHeight + 1) / 2, GraphicsFrameTargetFormat.Rgba16Float, GraphicsFrameTargetLifetime.Surface, 1);
+        }
         ArgumentOutOfRangeException.ThrowIfNegative(shadowResolution);
         ArgumentOutOfRangeException.ThrowIfLessThan(shadowCascades, 1);
         // All shadow views lie next to each other in one map.
@@ -96,8 +101,10 @@ public readonly record struct GraphicsFramePlan
     public GraphicsFrameTargetDescriptor? History { get; }
     /// <summary>The scene at half resolution, which water and wet ground mirror.</summary>
     public GraphicsFrameTargetDescriptor? Reflection { get; }
+    /// <summary>Large soft particles at half resolution: their light, and in alpha what they let through.</summary>
+    public GraphicsFrameTargetDescriptor? Smoke { get; }
     public long TransientPayloadBytes => checked((Scene?.PayloadBytes ?? 0) + (Shadow?.PayloadBytes ?? 0) +
-        (OcclusionSearch?.PayloadBytes ?? 0) + (Occlusion?.PayloadBytes ?? 0) + (Motion?.PayloadBytes ?? 0) + (Reflection?.PayloadBytes ?? 0));
+        (OcclusionSearch?.PayloadBytes ?? 0) + (Occlusion?.PayloadBytes ?? 0) + (Motion?.PayloadBytes ?? 0) + (Reflection?.PayloadBytes ?? 0) + (Smoke?.PayloadBytes ?? 0));
     internal static int ScaledDimension(int value, float scale) => Math.Max(1, checked((int)Math.Ceiling(value * (double)scale)));
 }
 

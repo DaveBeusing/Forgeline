@@ -16,7 +16,16 @@ import infantry_poses as poses
 import infantry_shapes as shapes
 
 FAMILIES = tuple(shapes.SQUADS)
-JOINTS = tuple(f'member_{member}_{bone}' for member in range(4) for bone in shapes.BONES)
+
+
+def bones(family, member):
+    """Only one soldier carries a launcher, so only he has a joint for it."""
+    return tuple(bone for bone in shapes.BONES if bone != 'launcher' or shapes.SQUADS[family][member][0] == 'launcher')
+
+
+def joints_of(family): return tuple(f'member_{member}_{bone}' for member in range(4) for bone in bones(family, member))
+
+
 KEY_STEP, FRAMES, RATE = 1, 24, 24
 # Game space (left, up, forward) to Blender space (x, y, z).
 TO_BLENDER = np.array(((1., 0, 0), (0, 0, -1), (0, 1, 0)))
@@ -38,19 +47,20 @@ def bone_transform(pose, bone): return homogeneous(*pose[bone]) @ homogeneous(np
 
 def squad_geometry(family, detail):
     """All four figures in their bind pose, in game space, with weights for every joint of the squad."""
-    parts = []; first = 0
+    parts = []; first = 0; names = joints_of(family)
     for member, (role, weapon) in enumerate(shapes.SQUADS[family]):
         whole = shapes.Mesh().join(*shapes.figure(role, weapon, detail, family == 'combat_engineer').values())
         positions, normals, uv, weights, indices = whole.finish()
         positions, normals = poses.apply(poses.bind_pose(weapon), positions, normals, weights)
         # The soles of the bind pose stand exactly on the ground.
         positions[:, 1] -= positions[:, 1].min()
-        joints = np.zeros((len(positions), len(JOINTS))); joints[:, member * len(shapes.BONES):(member + 1) * len(shapes.BONES)] = weights
+        joints = np.zeros((len(positions), len(names)))
+        for bone in bones(family, member): joints[:, names.index(f'member_{member}_{bone}')] = weights[:, shapes.BONES.index(bone)]
         parts.append((poses.to_game(positions, member), normals, uv, joints, indices + first)); first += len(positions)
     return [np.concatenate(items) for items in zip(*parts)]
 
 
-def mesh_object(name, geometry, material, rig=None):
+def mesh_object(name, geometry, material, rig=None, joints=()):
     positions, normals, uv, weights, indices = geometry
     mesh = bpy.data.meshes.new(name); mesh.from_pydata((positions @ TO_BLENDER.T).tolist(), [], indices.tolist()); mesh.update()
     corners = indices.reshape(-1); layer = mesh.uv_layers.new(name='UVMap')
@@ -59,7 +69,7 @@ def mesh_object(name, geometry, material, rig=None):
     mesh.attributes.new('custom_normal', 'FLOAT_VECTOR', 'POINT').data.foreach_set('vector', (normals @ TO_BLENDER.T).astype(np.float32).reshape(-1)); mesh.materials.append(material)
     result = bpy.data.objects.new(name, mesh); bpy.context.collection.objects.link(result)
     if rig is None: return result
-    for index, joint in enumerate(JOINTS):
+    for index, joint in enumerate(joints):
         group = result.vertex_groups.new(name=joint)
         for vertex in np.nonzero(weights[:, index] > .001)[0]: group.add([int(vertex)], float(weights[vertex, index]), 'REPLACE')
     result.parent = rig; modifier = result.modifiers.new('Infantry skin', 'ARMATURE'); modifier.object = rig
@@ -87,11 +97,11 @@ def surface_material(source):
 def build_rig(family):
     armature = bpy.data.armatures.new('InfantryRig'); rig = bpy.data.objects.new('InfantryRig', armature); bpy.context.collection.objects.link(rig)
     bpy.context.view_layer.objects.active = rig; rig.select_set(True); bpy.ops.object.mode_set(mode='EDIT')
-    tips = dict(head=(0, .2, 0), hand_left=shapes.ARM * .1, hand_right=shapes.ARM * (-1, 1, 1) * .1, foot_left=(0, -.03, .16), foot_right=(0, -.03, .16), weapon=(0, 0, .3), pelvis=(0, .1, 0), spine=(0, .37, 0))
+    tips = dict(head=(0, .2, 0), hand_left=shapes.ARM * .1, hand_right=shapes.ARM * (-1, 1, 1) * .1, foot_left=(0, -.03, .16), foot_right=(0, -.03, .16), weapon=(0, 0, .3), launcher=(0, -.3, 0), pelvis=(0, .1, 0), spine=(0, .37, 0))
     child = dict(neck='head', **{f'{a}_{side}': f'{b}_{side}' for a, b in (('upperarm', 'forearm'), ('forearm', 'hand'), ('thigh', 'shin'), ('shin', 'foot')) for side in ('left', 'right')})
     for member, (_, weapon) in enumerate(shapes.SQUADS[family]):
         bind = poses.bind_pose(weapon); space = squad_space(member)
-        for bone in shapes.BONES:
+        for bone in bones(family, member):
             start = shapes.JOINTS[bone]; end = shapes.JOINTS[child[bone]] if bone in child else start + np.array(tips[bone]); transform = space @ bone_transform(bind, bone)
             edit = armature.edit_bones.new(f'member_{member}_{bone}')
             edit.head = Vector((transform @ (*start, 1))[:3]); edit.tail = Vector((transform @ (*end, 1))[:3])
@@ -110,14 +120,14 @@ def author_actions(rig, family):
         for frame in range(0, FRAMES + 1, KEY_STEP):
             for member, (_, weapon) in enumerate(shapes.SQUADS[family]):
                 bind, pose = poses.bind_pose(weapon), poses.figure_pose(action, member, weapon, frame / FRAMES); space = squad_space(member); back = np.linalg.inv(space)
-                moved = {bone: space @ bone_transform(pose, bone) @ np.linalg.inv(bone_transform(bind, bone)) @ back for bone in shapes.BONES}
-                for bone, parent in shapes.PARENTS.items():
-                    name = f'member_{member}_{bone}'; rest = rests[name]; above = np.linalg.inv(moved[parent]) if parent else np.eye(4)
+                moved = {bone: space @ bone_transform(pose, bone) @ np.linalg.inv(bone_transform(bind, bone)) @ back for bone in bones(family, member)}
+                for bone in moved:
+                    parent = shapes.PARENTS[bone]; name = f'member_{member}_{bone}'; rest = rests[name]; above = np.linalg.inv(moved[parent]) if parent else np.eye(4)
                     location, rotation, _ = Matrix(np.linalg.inv(rest) @ above @ moved[bone] @ rest).decompose()
                     if name in earlier and earlier[name].dot(rotation) < 0: rotation.negate()
                     earlier[name] = rotation; target = rig.pose.bones[name]; target.rotation_quaternion = rotation; target.keyframe_insert('rotation_quaternion', frame=frame)
-                    # Only the hip and the weapon change their place. All other joints just turn.
-                    if bone in ('pelvis', 'weapon'): target.location = location; target.keyframe_insert('location', frame=frame)
+                    # Only the hip and what the soldier carries change their place. All other joints just turn.
+                    if bone in ('pelvis', 'weapon', 'launcher'): target.location = location; target.keyframe_insert('location', frame=frame)
                     elif location.length > 1e-4: raise ValueError(f'{action}: joint {name} leaves its parent by {location.length:.5f}.')
         authored = rig.animation_data.action; authored.name = action
         for curve in curves(authored):
@@ -183,7 +193,7 @@ def export_family(output, family):
 def rebuild_family(source, output, family):
     bpy.ops.wm.read_factory_settings(use_empty=True); scene = bpy.context.scene; scene.render.fps = RATE; scene.frame_start, scene.frame_end = 0, FRAMES
     material = surface_material(source); rig = build_rig(family)
-    for detail in range(3): mesh_object(f'Squad_LOD{detail}', squad_geometry(family, detail), material, rig).hide_set(detail > 0)
+    for detail in range(3): mesh_object(f'Squad_LOD{detail}', squad_geometry(family, detail), material, rig, joints_of(family)).hide_set(detail > 0)
     author_actions(rig, family)
     for state in ('damaged', 'critical', 'wreck'): equipment(family, state, material).hide_set(True)
     bpy.ops.wm.save_as_mainfile(filepath=str(output / f'{family}.blend'), relative_remap=False, compress=True)
@@ -223,7 +233,7 @@ def samples():
             for frame in (0, 10, 18, 24):
                 for member, (_, weapon) in enumerate(figures):
                     bind, pose = poses.bind_pose(weapon), poses.figure_pose(action, member, weapon, frame / FRAMES)
-                    for bone in shapes.BONES:
+                    for bone in bones(family, member):
                         rows.append(dict(action=action, seconds=frame / RATE, joint=f'member_{member}_{bone}', bind=[round(float(v), 6) for v in poses.to_game(bind[bone][1], member)],
                                          position=[round(float(v), 6) for v in poses.to_game(pose[bone][1], member)]))
         families.append(dict(family=family, samples=rows))

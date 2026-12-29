@@ -19,6 +19,7 @@ struct Batch
     float3 Drift; float Drag;
     float Kind, KindStep; uint Look; float LargestTurn;
     uint Options; int Trail; float CloudRadius; int Variants;
+    float Layers, Kept; int Stride; float Enlarged;
 };
 struct Particle { float4 OriginAge, VelocityLife, Color, Shape; };
 StructuredBuffer<Batch> Batches : register(t0);
@@ -183,8 +184,17 @@ Particle Create(Batch batch, int number)
     }
     else if (launch != LaunchLying) speed += batch.Drift;
     result.OriginAge = float4(place, age); result.VelocityLife = float4(speed, batch.Life); result.Color = batch.Tint;
+    float radius = batch.Radius;
+    if (batch.Layers > 0)
+    {
+        // Fewer, larger and denser particles, see ParticleBatch.Thin and GraphicsParticle.StandFor.
+        float layers = saturate(batch.Kept - (uint)(number * batch.Stride) % (uint)batch.Count) * batch.Layers;
+        shown = shown && layers > 0;
+        radius *= batch.Enlarged;
+        result.Color.w = 2 + floor(clamp(layers, 0, 64) * 64 + .5) + clamp(batch.Tint.w, 0, .999);
+    }
     // Without a size nothing is drawn.
-    result.Shape = float4(shown ? batch.Radius : 0, gravity, kind, angle);
+    result.Shape = float4(shown ? radius : 0, gravity, kind, angle);
     return result;
 }
 

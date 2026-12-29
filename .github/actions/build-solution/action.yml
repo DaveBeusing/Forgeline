@@ -1,0 +1,29 @@
+name: Build solution
+description: Build the Release solution of the checked-out commit and optionally add the runtime assets of this run.
+
+inputs:
+  runtime-assets:
+    description: Download the runtime assets that the assets job compiled
+    default: 'false'
+
+runs:
+  using: composite
+  steps:
+    - name: Assign validation build identity
+      shell: pwsh
+      run: ./build/Set-BuildVersion.ps1
+    - name: Set up .NET
+      uses: actions/setup-dotnet@v6
+      with:
+        global-json-file: global.json
+    - name: Restore
+      shell: pwsh
+      run: dotnet restore ForgeLine.sln
+    - name: Build
+      shell: pwsh
+      run: dotnet build ForgeLine.sln --configuration Release --no-restore
+    - name: Download runtime assets
+      if: inputs.runtime-assets == 'true'
+      uses: actions/download-artifact@v4
+      with:
+        name: runtime-assets

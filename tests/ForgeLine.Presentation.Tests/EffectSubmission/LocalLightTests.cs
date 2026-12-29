@@ -41,6 +41,34 @@ public sealed class LocalLightTests
     }
 
     [Fact]
+    public void CalmVehiclesDriveWithLightsAtNight()
+    {
+        RenderInstance calm = Vehicle(open: true);
+        Assert.Equal(1, Prepare([calm]).Count);
+        Assert.Equal(0, Prepare([calm], SceneLightingSettings.Default).Count);
+        Assert.Equal(0, Prepare([Vehicle(open: false)]).Count);
+        Assert.Equal(0, Prepare([calm with { Visibility = RenderVisibilityMask.Debug }]).Count);
+        Assert.Equal(0, Prepare([calm with { UnitFeature = calm.UnitFeature with { DamageState = UnitPresentationDamageState.Wreck } }]).Count);
+        Assert.Equal(0, Prepare([calm with { UnitFeature = new(UnitIds.RifleSquad, UnitPresentationDamageState.Intact), MechanicalPose = default }]).Count);
+        // The light goes along between two ticks and stays ahead of the bow.
+        var submission = new LocalLightSubmission(new(48), Night);
+        var world = new RenderWorld();
+        var buffer = new PresentationSnapshotBuffer();
+        buffer.Publish(Snapshot(1, calm));
+        Assert.True(world.Update(buffer));
+        buffer.Publish(Snapshot(2, calm with { Transform = calm.Transform with { Position = new(1, 0, 4) } }));
+        Assert.True(world.Update(buffer));
+        submission.Prepare(world, Camera(), 1920, 1080, .5f, 0, true);
+        Assert.InRange(submission.Frame.Lights[0].Position.Z, 2 + 2.6f, 2 + 10);
+        Assert.Equal(.5f, submission.Frame.Lights[0].Position.X, 3);
+
+        static PresentationSnapshot Snapshot(ulong tick, RenderInstance instance) => new(new(tick), TimeSpan.FromMilliseconds(50), 1, [instance]);
+        static RenderInstance Vehicle(bool open) => new(new EntityId(1, 1), new(Vector3.Zero, Quaternion.Identity, new(3, 2.4f, 5.2f)), new(1), RenderMaterialHandle.Default, RenderVisibilityMask.World,
+            UnitFeature: new(UnitIds.ScoutVehicle, UnitPresentationDamageState.Intact),
+            MechanicalPose: new MechanicalPose(true, 0, 0, 0, -1, 0, 0) { Vehicle = new(Vehicles.VehicleBody.AtRest(default, 1.2f) with { Hatch = open ? 1 : 0 }) });
+    }
+
+    [Fact]
     public void BurstsFadeAndWreckFiresBurnDown()
     {
         RenderInstance blast = Effect(1, VfxEffectKind.ExplosionMedium, Vector3.Zero, false);

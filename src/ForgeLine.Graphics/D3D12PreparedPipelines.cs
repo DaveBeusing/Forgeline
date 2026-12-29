@@ -308,6 +308,15 @@ internal sealed partial class D3D12GraphicsDevice
             blend.RenderTarget[0].DestinationBlendAlpha = description.FadesSurfaceAlpha ? Blend.InverseSourceAlpha : Blend.Zero;
             pipelineStateDescription.BlendState = blend;
         }
+        if (description.OverlaysLayer)
+        {
+            var blend = BlendDescription.NonPremultiplied;
+            blend.RenderTarget[0].SourceBlend = Blend.One;
+            blend.RenderTarget[0].DestinationBlend = Blend.SourceAlpha;
+            blend.RenderTarget[0].SourceBlendAlpha = description.FadesSurfaceAlpha ? Blend.Zero : Blend.One;
+            blend.RenderTarget[0].DestinationBlendAlpha = description.FadesSurfaceAlpha ? Blend.SourceAlpha : Blend.Zero;
+            pipelineStateDescription.BlendState = blend;
+        }
         return pipelineStateDescription;
     }
 

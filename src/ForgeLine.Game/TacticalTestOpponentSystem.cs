@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.InteropServices;
 using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Ecs;
@@ -23,6 +24,8 @@ public sealed class TacticalTestOpponentSystem : ISimulationSystem
     private readonly FactionIntelligenceStore _intelligence;
     private readonly WeaponCatalog _weapons;
     private readonly List<EntityId> _units = new();
+    private readonly Dictionary<FactionId, IntelligenceContact[]> _contacts = [];
+    private readonly Dictionary<FactionId, List<Prospect>> _prospects = [];
 
     private ulong _totalAttackDecisions;
     private ulong _totalAdvanceDecisions;
@@ -49,6 +52,8 @@ public sealed class TacticalTestOpponentSystem : ISimulationSystem
         ArgumentNullException.ThrowIfNull(context);
 
         _units.Clear();
+        _contacts.Clear();
+        _prospects.Clear();
 
         foreach (EntityId entity in
                  context.Entities.Query<
@@ -223,6 +228,61 @@ public sealed class TacticalTestOpponentSystem : ISimulationSystem
                 _totalRetreatDecisions);
     }
 
+    /// <summary>All units of a side share the contacts of this tick. Nothing in this system changes them.</summary>
+    private IntelligenceContact[] Contacts(FactionId faction)
+    {
+        if (!_contacts.TryGetValue(faction, out IntelligenceContact[]? contacts))
+            _contacts.Add(faction, contacts = _intelligence.CaptureContacts(faction, SkirmishOpponentSystem.IsIgnoredIdentity));
+        return contacts;
+    }
+
+    private readonly struct Prospect(
+        in IntelligenceContact contact, EntityId candidate, TargetClass targetClass, bool isLogistics, bool isCore)
+    {
+        public readonly IntelligenceContact Contact = contact;
+        public readonly EntityId Candidate = candidate;
+        public readonly TargetClass Class = targetClass;
+        public readonly bool IsLogistics = isLogistics;
+        public readonly bool IsCore = isCore;
+    }
+
+    /// <summary>
+    /// The contacts of this tick that a unit may go for, looked up once for all units of a side. An identified
+    /// sensor contact can be visible infrastructure rather than a combat target. The combat system's target
+    /// contract applies before it overrides a valid strategic advance with an attack. Detected-only contacts
+    /// still use their observed coordinate.
+    /// </summary>
+    private List<Prospect> Prospects(EntityRegistry entities, FactionId faction)
+    {
+        if (_prospects.TryGetValue(faction, out List<Prospect>? prospects)) return prospects;
+        _prospects.Add(faction, prospects = []);
+        foreach (IntelligenceContact contact in Contacts(faction))
+        {
+            if (!contact.IsCurrent) continue;
+            if (contact.State == IntelligenceState.Detected)
+            {
+                prospects.Add(new(contact, EntityId.Invalid, default, isLogistics: false, isCore: false));
+                continue;
+            }
+
+            if (contact.State != IntelligenceState.Identified ||
+                !_intelligence.TryResolveCurrentlyIdentifiedEntity(faction, contact.ContactKey, out EntityId candidate) ||
+                !entities.IsAlive(candidate) ||
+                !entities.TryGetComponent(candidate, out Combatant combatant) ||
+                combatant.Faction == faction ||
+                !entities.TryGetComponent(candidate, out HealthState health) ||
+                health.IsDepleted ||
+                !entities.TryGetComponent(candidate, out Targetable targetable) ||
+                !entities.HasComponent<WorldTransform>(candidate)) continue;
+            prospects.Add(new(contact, candidate, targetable.Class,
+                SkirmishRaidPlanner.IsLogisticsTarget(entities, candidate),
+                entities.TryGetComponent(candidate, out CompletedBuilding completed) &&
+                completed.BuildingId == BuildingIds.CommandCore));
+        }
+
+        return prospects;
+    }
+
     private bool TryFindBestContact(
         SimulationContext context,
         EntityId source,
@@ -234,8 +294,14 @@ public sealed class TacticalTestOpponentSystem : ISimulationSystem
         selected = default;
         identifiedTarget = EntityId.Invalid;
 
-        FactionIntelligenceSnapshot snapshot =
-            _intelligence.Capture(faction, SkirmishOpponentSystem.IsIgnoredIdentity);
+        WeaponDefinition? weapon =
+            context.Entities.TryGetComponent(source, out WeaponState weaponState)
+                ? _weapons.GetRequired(weaponState.WeaponId)
+                : null;
+        float defenseRadius =
+            context.Entities.TryGetComponent(source, out TacticalTestOpponent strategy)
+                ? strategy.LogisticsDefenseRadiusMeters
+                : 0;
 
         bool found = false;
         int bestStateRank = int.MinValue;
@@ -243,82 +309,47 @@ public sealed class TacticalTestOpponentSystem : ISimulationSystem
         float bestDistanceSquared =
             float.PositiveInfinity;
 
-        for (int index = 0;
-             index < snapshot.Contacts.Count;
-             index++)
+        foreach (ref readonly Prospect prospect in CollectionsMarshal.AsSpan(Prospects(context.Entities, faction)))
         {
-            IntelligenceContact contact =
-                snapshot.Contacts[index];
-
-            if (!contact.IsCurrent ||
-                contact.State is not
-                    IntelligenceState.Detected and not
-                    IntelligenceState.Identified)
-            {
-                continue;
-            }
-
-            int stateRank =
-                contact.State == IntelligenceState.Identified
-                    ? 1
-                    : 0;
-            int objectiveRank = 0;
-
-            EntityId candidate = EntityId.Invalid;
-            // An identified sensor contact can be visible infrastructure rather
-            // than a combat target. Apply the combat system's target contract
-            // before overriding a valid strategic advance with an attack.
-            // Detected-only contacts still use their observed coordinate.
-            if (contact.State == IntelligenceState.Identified &&
-                (!_intelligence.TryResolveCurrentlyIdentifiedEntity(
-                    faction, contact.ContactKey, out candidate) ||
-                 !context.Entities.IsAlive(candidate) ||
-                 !context.Entities.TryGetComponent(candidate, out Combatant combatant) ||
-                 combatant.Faction == faction ||
-                 !context.Entities.TryGetComponent(candidate, out HealthState health) ||
-                 health.IsDepleted ||
-                 !context.Entities.TryGetComponent(candidate, out Targetable targetable) ||
-                 !context.Entities.HasComponent<WorldTransform>(candidate) ||
-                 !context.Entities.TryGetComponent(source, out WeaponState weapon) ||
-                 !_weapons.GetRequired(weapon.WeaponId).Effectiveness.CanEngage(targetable.Class)))
-            {
-                continue;
-            }
-
-            if ((!candidate.IsValid || SkirmishRaidPlanner.IsLogisticsTarget(context.Entities, candidate)) &&
-                context.Entities.TryGetComponent(source, out TacticalTestOpponent strategy) &&
-                strategy.LogisticsDefenseRadiusMeters > 0 &&
-                HorizontalDistanceSquared(strategy.LogisticsDefenseCenter, contact.LastKnownPosition) >
-                    strategy.LogisticsDefenseRadiusMeters * strategy.LogisticsDefenseRadiusMeters)
-                continue;
-
-            if (candidate.IsValid &&
-                context.Entities.TryGetComponent(candidate, out CompletedBuilding completed) &&
-                completed.BuildingId == BuildingIds.CommandCore)
-            {
-                objectiveRank = 1;
-            }
-
+            ref readonly IntelligenceContact contact = ref prospect.Contact;
+            EntityId candidate = prospect.Candidate;
+            int stateRank = candidate.IsValid ? 1 : 0;
+            int objectiveRank = prospect.IsCore ? 1 : 0;
             float distanceSquared =
                 HorizontalDistanceSquared(
                     origin,
                     contact.LastKnownPosition);
-
-            if (!found ||
+            bool better =
+                !found ||
                 stateRank > bestStateRank ||
                 (stateRank == bestStateRank &&
                  (objectiveRank > bestObjectiveRank ||
                   (objectiveRank == bestObjectiveRank &&
                    (distanceSquared < bestDistanceSquared ||
                     (distanceSquared == bestDistanceSquared &&
-                     contact.ContactKey < selected.ContactKey))))))
+                     contact.ContactKey < selected.ContactKey)))));
+            if (!better)
             {
-                selected = contact;
-                bestStateRank = stateRank;
-                bestObjectiveRank = objectiveRank;
-                bestDistanceSquared = distanceSquared;
-                found = true;
+                continue;
             }
+
+            if (candidate.IsValid &&
+                (weapon is null || !weapon.Effectiveness.CanEngage(prospect.Class)))
+            {
+                continue;
+            }
+
+            if ((!candidate.IsValid || prospect.IsLogistics) &&
+                defenseRadius > 0 &&
+                HorizontalDistanceSquared(strategy.LogisticsDefenseCenter, contact.LastKnownPosition) >
+                    defenseRadius * defenseRadius)
+                continue;
+
+            selected = contact;
+            bestStateRank = stateRank;
+            bestObjectiveRank = objectiveRank;
+            bestDistanceSquared = distanceSquared;
+            found = true;
         }
 
         if (!found)
@@ -344,18 +375,17 @@ public sealed class TacticalTestOpponentSystem : ISimulationSystem
         Vector3 origin,
         float distanceMeters)
     {
-        FactionIntelligenceSnapshot snapshot =
-            _intelligence.Capture(faction, SkirmishOpponentSystem.IsIgnoredIdentity);
+        IntelligenceContact[] contacts = Contacts(faction);
 
         Vector3 threatCentroid = Vector3.Zero;
         int threatCount = 0;
 
         for (int index = 0;
-             index < snapshot.Contacts.Count;
+             index < contacts.Length;
              index++)
         {
             IntelligenceContact contact =
-                snapshot.Contacts[index];
+                contacts[index];
 
             if (!contact.IsCurrent)
             {

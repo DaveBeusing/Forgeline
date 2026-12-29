@@ -9,19 +9,49 @@
     {
       "name": "turret_body",
       "firstIndex": 0,
-      "indexCount": 528,
+      "indexCount": 3120,
       "parent": -1,
       "motion": "static"
     },
     {
       "name": "cannon",
-      "firstIndex": 528,
-      "indexCount": 1392,
+      "firstIndex": 3120,
+      "indexCount": 2100,
       "parent": 0,
       "motion": "cannon",
       "socket": "motion_cannon",
       "rate": 1,
       "travel": 0.022
+    },
+    {
+      "name": "commander_hatch",
+      "firstIndex": 5220,
+      "indexCount": 312,
+      "parent": 0,
+      "motion": "hatch",
+      "socket": "motion_commander_hatch",
+      "rate": 1,
+      "travel": -1.9
+    },
+    {
+      "name": "antenna_0",
+      "firstIndex": 5532,
+      "indexCount": 180,
+      "parent": 0,
+      "motion": "antenna",
+      "socket": "motion_antenna_0",
+      "rate": 1,
+      "travel": 0
+    },
+    {
+      "name": "antenna_1",
+      "firstIndex": 5712,
+      "indexCount": 180,
+      "parent": 0,
+      "motion": "antenna",
+      "socket": "motion_antenna_1",
+      "rate": 1,
+      "travel": 0
     }
   ],
   "sockets": [
@@ -54,6 +84,24 @@
       "x": 0.0,
       "y": 0.24000000000000007,
       "z": -0.04
+    },
+    {
+      "name": "motion_commander_hatch",
+      "x": -0.15263157894736842,
+      "y": 0.3125,
+      "z": -0.20133333333333334
+    },
+    {
+      "name": "motion_antenna_0",
+      "x": -0.19473684210526315,
+      "y": 0.2562500000000001,
+      "z": -0.26
+    },
+    {
+      "name": "motion_antenna_1",
+      "x": 0.19473684210526315,
+      "y": 0.2562500000000001,
+      "z": -0.26
     }
   ]
 }

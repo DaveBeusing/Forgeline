@@ -55,7 +55,7 @@ internal sealed partial class D3D12GraphicsDevice
         ThrowIfDisposed(); ThrowIfRecording(); settings.Validate();
         if (!_sceneOutput.Enabled && settings != GraphicsPostProcessingSettings.Neutral)
             throw new InvalidOperationException("Postprocessing requires linear scene output.");
-        bool rebuild = settings.Temporal != _postProcessing.Temporal;
+        bool rebuild = settings.Temporal != _postProcessing.Temporal || settings.InSteps != _postProcessing.InSteps;
         if (!rebuild) { _postProcessing = settings; ResetFrameMeasurements(); return; }
         WaitForIdle();
         ReleaseRenderTargets();
@@ -177,10 +177,13 @@ internal sealed partial class D3D12GraphicsDevice
         _sceneDescriptor = -1;
     }
 
-    private D3D12GraphicsPipeline CreateSceneComposite() =>
-        (D3D12GraphicsPipeline)SceneCompositeShader.CreatePipeline(this);
+    private D3D12GraphicsPipeline CreateSceneComposite()
+    {
+        CreateFinishSteps();
+        return (D3D12GraphicsPipeline)SceneCompositeShader.CreatePipeline(this);
+    }
 
-    private void ComposeScene()
+    private void ComposeScene(D3D12GraphicsCommandContext context)
     {
         _recordedCompositeCpuMilliseconds = null;
         if (!_sceneOutput.Enabled)
@@ -189,6 +192,8 @@ internal sealed partial class D3D12GraphicsDevice
         RecordTemporalBlend();
         RecordPreCompositionCapture();
         if (!TemporalAntialiasing) RecordAmbientOcclusion();
+        bool inSteps = _finish is not null && !RecordsFrameEvidence;
+        if (inSteps) RecordFinishSteps(context);
         EnterFramePass(GameFramePass.Composition);
         if (ScaledScene)
         {
@@ -199,6 +204,14 @@ internal sealed partial class D3D12GraphicsDevice
         _commandList.OMSetRenderTargets(PictureRtv, ScaledScene ? OverlayDsv : null);
         _commandList.RSSetViewport(0, 0, _surfaceLifecycle.Width, _surfaceLifecycle.Height);
         _commandList.RSSetScissorRect(Vortice.Mathematics.RectI.FromLTRB(0, 0, _surfaceLifecycle.Width, _surfaceLifecycle.Height));
+        if (inSteps) DrawFinishedPicture();
+        else DrawSinglePass();
+        RecordPreOverlayCapture();
+        _recordedCompositeCpuMilliseconds = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+    }
+
+    private void DrawSinglePass()
+    {
         UseResource(_sceneComposite!.Lifetime);
         _commandList.SetGraphicsRootSignature(_sceneComposite.RootSignature);
         _commandList.SetPipelineState(_sceneComposite.PipelineState);
@@ -217,17 +230,13 @@ internal sealed partial class D3D12GraphicsDevice
         }
         Span<float> constants = stackalloc float[SceneCompositeShader.ConstantCount];
         WriteAtmosphereConstants(constants);
-        constants[32] = _postProcessing.WhiteBalance; constants[33] = _postProcessing.Tint;
-        constants[34] = _postProcessing.Contrast; constants[35] = _postProcessing.Saturation;
+        Span<float> look = stackalloc float[12];
+        WriteLookConstants(look);
+        look[..4].CopyTo(constants[32..]); look[4..].CopyTo(constants[40..]);
         constants[36] = _postProcessing.EdgeBlend;
         constants[37] = _surfaceLifecycle.Width; constants[38] = _surfaceLifecycle.Height; constants[39] = _postProcessing.Sharpening;
-        GraphicsColorLook look = _postProcessing.Look;
-        look.ShadowTint.CopyTo(constants[40..]); constants[43] = look.Contrast;
-        look.HighlightTint.CopyTo(constants[44..]); constants[47] = look.Saturation;
         RecordCaptureInput(System.Runtime.InteropServices.MemoryMarshal.AsBytes(constants));
         _commandList.SetGraphicsRoot32BitConstants(0, constants);
         _commandList.DrawInstanced(3, 1, 0, 0);
-        RecordPreOverlayCapture();
-        _recordedCompositeCpuMilliseconds = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
     }
 }

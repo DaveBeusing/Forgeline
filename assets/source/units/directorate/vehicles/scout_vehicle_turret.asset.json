@@ -9,14 +9,14 @@
     {
       "name": "turret_body",
       "firstIndex": 0,
-      "indexCount": 84,
+      "indexCount": 480,
       "parent": -1,
       "motion": "static"
     },
     {
       "name": "weapon",
-      "firstIndex": 84,
-      "indexCount": 480,
+      "firstIndex": 480,
+      "indexCount": 900,
       "parent": 0,
       "motion": "cannon",
       "socket": "motion_weapon",

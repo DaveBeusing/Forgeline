@@ -10,6 +10,8 @@ internal sealed class ComponentStore<T> : IComponentStore
     private EntityId[] _entities;
     private T[] _components;
     private int _count;
+    // One bit for each entity index that has the component. Queries in entity order walk these instead of every index.
+    private ulong[] _members;
     // Rises when an entity gains or loses the component. Values change without it. The journal holds the places in
     // the two index arrays that the last changes touched, so an earlier copy need not take over whole arrays.
     private const int JournalLength = 256;
@@ -26,11 +28,18 @@ internal sealed class ComponentStore<T> : IComponentStore
         _sparse = new int[capacity];
         _entities = new EntityId[capacity];
         _components = new T[capacity];
+        _members = new ulong[WordsFor(capacity)];
     }
 
     public Type ComponentType => typeof(T);
 
     public int Count => _count;
+
+    /// <summary>Bit <c>n</c> of word <c>w</c> tells whether the entity with index <c>64 w + n</c> has the component.</summary>
+    internal ReadOnlySpan<ulong> Members => _members;
+
+    /// <summary>The entity of an index that is among <see cref="Members"/>.</summary>
+    internal EntityId GetMember(int entityIndex) => _entities[_sparse[entityIndex] - 1];
 
     public bool Contains(EntityId entity)
     {
@@ -52,6 +61,7 @@ internal sealed class ComponentStore<T> : IComponentStore
         _entities[denseIndex] = entity;
         _components[denseIndex] = component;
         _sparse[(int)entity.Index] = denseIndex + 1;
+        _members[entity.Index >> 6] |= 1UL << (int)(entity.Index & 63);
         _count++;
         Touch((int)entity.Index, denseIndex);
     }
@@ -65,6 +75,7 @@ internal sealed class ComponentStore<T> : IComponentStore
 
         int lastIndex = _count - 1;
         _sparse[(int)entity.Index] = 0;
+        _members[entity.Index >> 6] &= ~(1UL << (int)(entity.Index & 63));
 
         if (denseIndex != lastIndex)
         {
@@ -163,6 +174,7 @@ internal sealed class ComponentStore<T> : IComponentStore
             {
                 (int sparse, int dense) = _journal[version % JournalLength];
                 copy._sparse[sparse] = _sparse[sparse];
+                copy._members[sparse >> 6] = _members[sparse >> 6];
                 copy._entities[dense] = _entities[dense];
             }
         }
@@ -176,9 +188,11 @@ internal sealed class ComponentStore<T> : IComponentStore
             if (copy._sparse.Length != _sparse.Length)
             {
                 copy._sparse = new int[_sparse.Length];
+                copy._members = new ulong[_members.Length];
             }
 
             Array.Copy(_sparse, copy._sparse, _sparse.Length);
+            Array.Copy(_members, copy._members, _members.Length);
             Array.Copy(_entities, copy._entities, _entities.Length);
             // Only stores that are copied pay for a journal.
             _journal ??= new (int, int)[JournalLength];
@@ -239,7 +253,10 @@ internal sealed class ComponentStore<T> : IComponentStore
         }
 
         Array.Resize(ref _sparse, newCapacity);
+        Array.Resize(ref _members, WordsFor(newCapacity));
     }
+
+    private static int WordsFor(int entityCount) => (entityCount + 63) >> 6;
 
     private void EnsureDenseCapacity(int requiredCapacity)
     {

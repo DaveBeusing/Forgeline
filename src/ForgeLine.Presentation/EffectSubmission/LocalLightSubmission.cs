@@ -101,14 +101,19 @@ internal sealed class LocalLightSubmission
         {
             ref readonly InstanceCore core = ref snapshot.GetCore(i);
             if ((core.Visibility & RenderVisibilityMask.World) == 0 ||
-                !core.VfxFeature.IsSpecified && !core.Features.Building.IsSpecified) continue;
-            RenderInstance instance = snapshot.GetInstance(i);
+                !core.VfxFeature.IsSpecified && !core.Features.Building.IsSpecified && !(_lampStrength > 0 && core.Features.Unit.IsSpecified)) continue;
+            // Only vehicles carry their light around.
+            RenderInstance instance = core.Features.Unit.IsSpecified ? world.GetInterpolatedInstance(i, alpha) : snapshot.GetInstance(i);
             GraphicsLocalLight light;
             bool lasting = true;
             if (instance.VfxFeature.IsSpecified)
             {
                 double age = instance.VfxFeature.SpawnedAtTick > 0 ? Math.Max(0, tick - instance.VfxFeature.SpawnedAtTick) * snapshot.TickDuration.TotalSeconds : 0;
                 if (!TryEffect(instance, (float)age, visualSeconds, steady, out light, out lasting)) continue;
+            }
+            else if (instance.UnitFeature.IsSpecified)
+            {
+                if (!TryVehicle(instance, out light)) continue;
             }
             else if (!instance.BuildingFeature.IsSpecified || !TryBuilding(instance, visualSeconds, steady, out light)) continue;
             if (!float.IsFinite(light.Position.LengthSquared()) || !IsInPicture(frustum, light)) continue;
@@ -338,6 +343,20 @@ internal sealed class LocalLightSubmission
         light = furnace
             ? new(position, 22, Fire * (6 * Flicker(instance, seconds, steady, .12f)))
             : new(position, Math.Clamp(MathF.Max(size.X, size.Z) * 1.1f, 14, 34), Lamp * (4 * _lampStrength));
+        return true;
+    }
+
+    /// <summary>A calm crew drives with its lights on. It switches them off together with closing its hatches.</summary>
+    private bool TryVehicle(in RenderInstance instance, out GraphicsLocalLight light)
+    {
+        light = default;
+        if (instance.UnitFeature.IsWreck || !instance.MechanicalPose.Vehicle.IsSpecified) return false;
+        float strength = _lampStrength * instance.MechanicalPose.Vehicle.Hatch;
+        if (strength <= 0) return false;
+        Vector3 size = Vector3.Abs(instance.Transform.Scale);
+        // The pool of both lamps on the way ahead. It is close enough to light the bow as well.
+        Vector3 ahead = Vector3.Transform(new Vector3(0, 0, size.Z * .5f + 2.2f), instance.Transform.Rotation);
+        light = new(instance.Transform.Position + ahead + Vector3.UnitY * .4f, 10, Lamp * (5 * strength));
         return true;
     }
 

@@ -2,45 +2,42 @@
 
 [Documentation](README.md) · [Complete catalog](DocumentationIndex.md)
 
-FORGELINE increments the tracked PATCH exactly once per pull request.
+FORGELINE assigns the PATCH when a pull request is merged into `master`.
 This repository policy supersedes the automatic preview/RC allocation and
-publication mapping introduced with Unified Versioning Standard 1.0.
-The standard remains a historical reference; its release-only product-version
-rule does not govern the current PR increment policy.
+publication mapping introduced with Unified Versioning Standard 1.0, and the
+later rule that every PR commits its own PATCH increment.
 
-## Preparing a PR
+## How the number is found
 
-Fetch current master, then run:
+PATCH is the number of integrations on `master`, that is the commits along the
+first parents, plus `ForgeLineVersionOffset` from Directory.Build.props. Nothing
+is written back: the same commit always has the same number, on every machine.
 
-```powershell
-pwsh ./build/Increment-PrVersion.ps1 -BaseRef origin/master
-```
+| Source | PATCH |
+| --- | --- |
+| A commit on `master` | its own position |
+| A branch or a local change | the position after the last integration it contains |
+| A shallow clone or an archive | `ForgeLineVersionPatch`, a stand-in without meaning |
 
-Commit the resulting Directory.Build.props change with the PR. Repeating the
-command against the same base leaves the version unchanged. Additional commits,
-CI attempts and master builds do not consume PATCH. CI requires the PR head to
-contain exactly base PATCH + 1, with unchanged MAJOR/MINOR. Rebase concurrent
-PRs onto current master and prepare their version again before integration.
-MAJOR/MINOR boundaries require a separate policy change; PATCH never wraps
-beyond the .NET numeric metadata limit.
+`origin/master` of the clone decides what counts as integrated, so fetch before
+you compare numbers. `Get-ProductVersion` in `build/Versioning.ps1` and
+`build/Version.proj` apply the same rule to scripts and to local builds.
 
-This policy change itself advances 0.1.337 to 0.1.338.
+## Pull requests
 
-## Sequential integration and reconciliation
+A PR does not touch the version settings. It stays valid when another one is
+merged first, and each merge gets a number of its own. CI rejects a PR that
+changes MAJOR, MINOR or the offset. A `ForgeLineVersionPatch` that a branch
+still raised under the former rule has no effect.
 
-When two PRs both branch from PATCH 417, both may initially prepare PATCH 418.
-The first merged PR consumes 418; the second must synchronize with the new
-`master` and prepare 419 before merging. A successful Git merge does not
-guarantee that the version contract was preserved. Verify the PR base is still
-current and rerun the SemVer and CI gates immediately before integration.
+MAJOR/MINOR boundaries require a separate policy change that also sets the
+offset. The history of `master` must never be rewritten, because the number
+depends on it. PATCH never wraps beyond the .NET numeric metadata limit.
 
-On 20 October 2026, the radial HUD correction (PR #254) and cargo docking
-recovery (PR #255) were merged with the same 0.1.418 version. The resulting
-`master` commit `f2be6532d759ab0840f2a4674c28d00446fe75ea` still
-carried 418, while its version validation expected 419. The reconciliation
-advances only PATCH to 419 from that exact master base; no historic merge or
-release tag is rewritten. This is an integration-history correction, not a new
-MAJOR/MINOR allocation or an automatic build-time version change.
+The offset continues the former numbers: 490 integrations and the offset 119
+give 0.1.609, the version of `master` before this rule. Under the former rule
+two PRs could be merged with the same number, for example #254 and #255 with
+0.1.418 and #675 and #676 with 0.1.609.
 
 ## CI and metadata
 
@@ -62,8 +59,8 @@ release procedure. No release is published by a PR, master push or CI rerun.
 
 ## Validation
 
-Version contracts cover missing/double increments, .NET limits, idempotent
-preparation, explicit Git refs, PR/master identities and tag-free reruns.
+Version contracts cover concurrent PRs, integrations in any order, .NET limits,
+equal numbers in scripts and MSBuild, PR/master identities and tag-free reruns.
 The isolated repository test exercises the actual scripts and rejects any GitHub
 transport call. Run:
 
