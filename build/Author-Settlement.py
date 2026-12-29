@@ -158,7 +158,16 @@ def main():
                             sha256=hashlib.sha256((arguments.output / f'{name}.glb').read_bytes()).hexdigest())
         if len(meshes) > 2:
             report[name]['parts'] = ranges(meshes[0])
-    write_json(arguments.output / 'damage' / 'damage-exports.json', dict(version=1, material=MATERIAL, models=damage_report))
+    original_folder = WORLD / 'meshes/settlement' if arguments.damage_only else arguments.output
+    original_hashes = {}
+    for name in damage_report:
+        original_hashes[name] = []
+        for level in range(3):
+            suffix = f'_lod{level}' if level else ''
+            path = original_folder / f'{name}{suffix}.glb'
+            original_hashes[name].append(hashlib.sha256(path.read_bytes()).hexdigest())
+    write_json(arguments.output / 'damage' / 'damage-exports.json',
+               dict(version=1, material=MATERIAL, models=damage_report, originalMeshesSha256=original_hashes))
     if not arguments.damage_only:
         write_json(arguments.output / 'exports.json', report)
     if not arguments.models_only and not arguments.damage_only:

@@ -1,0 +1,144 @@
+# Settlement damage qualification sequence
+
+This is the executable sequence for #549, not a record of successful qualification. The new asset/readiness/capture harnesses must first compile in an explicitly coordinated local slot. No damage exports, native captures or performance results are established merely by this document. Keep the earlier dirty-source functional evidence bound to its original file manifests.
+
+## Slot and source preparation
+
+Run from the #549 worktree. Root coordinates exclusive build, authoring, native and measurement slots with #550/#551. Before and after every slot retain a process inventory, exact HEAD, Git status and logs in a fresh `artifacts` directory. Do not start a second runner. Do not edit sources or build outputs during a running cohort. A running GitHub job does not block source work or another independent CI job.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$env:PATH = (Resolve-Path ../.tools/dotnet).Path + ';' + $env:PATH
+$stamp = (Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssfff')
+$run = Join-Path (Get-Location) "artifacts/549-qualification-$stamp"
+New-Item -ItemType Directory -Path $run | Out-Null
+Get-CimInstance Win32_Process | Where-Object {
+    $_.Name -match '^(dotnet|ForgeLine.*|python|blender)\.exe$'
+} | Select-Object ProcessId, Name, ExecutablePath, CommandLine |
+    ConvertTo-Json -Depth 4 | Set-Content "$run/processes-before.json"
+git rev-parse HEAD
+git status --short
+git var GIT_AUTHOR_IDENT
+git var GIT_COMMITTER_IDENT
+```
+
+Both Git identities must be Dave Beusing's existing identity. Every native/capture/measurement result must identify the actual compiled assembly SHA and informational source version, the runtime catalog signature, requested/effective quality and actual surface dimensions. A dirty-source compile may diagnose a problem but cannot become a clean-head acceptance record by relabeling its log.
+
+## 1. Small harness compile, then clean source commit
+
+After the explicit slot handoff, first parse the PowerShell runner and compile the new C# fixtures. This does not require the 798 exported assets. Do not execute asset-dependent native facts in this step.
+
+```powershell
+$tokens = $null; $parseErrors = $null
+[System.Management.Automation.Language.Parser]::ParseFile(
+    (Join-Path (Get-Location) 'build/Qualify-SettlementDamageAssets.ps1'),
+    [ref]$tokens, [ref]$parseErrors) | Out-Null
+if ($parseErrors.Count) { throw ($parseErrors | Out-String) }
+dotnet build tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj -c Release
+if ($LASTEXITCODE) { throw 'Presentation fixture compilation failed.' }
+dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj -c Release --no-build -- `
+    --filter-class '*SettlementBuildingTransitionsTests' --filter-class '*SettlementBuildingParticleOverlayTests' --parallel none
+if ($LASTEXITCODE) { throw 'Nonnative transition/overlay regression failed.' }
+dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj -c Release --no-build -- `
+    --filter-method '*EveryBuildingAppearanceHasDistinctDamageAssetsOutsideTheProceduralPalette' `
+    --filter-method '*ProjectionUsesTheOriginalPlanIdentityAndPreservesPoseAndPicking' `
+    --filter-method '*CpuResidencyRetainsUnchangedGenerationButSeparatesFactionsWithEqualRevisions' `
+    --filter-method '*KnownRubbleChangesTheCopiedLocalShadowBoxAndGroundsTallCores' `
+    --filter-method '*LocalShadowKnowledgeResetsAcrossSessionsAndRewinds' `
+    --filter-method '*RewoundCopiedHistoryClearsActualPackedGpuStageWords' `
+    --filter-method '*PackedStagesUseOriginalPlanSlotsRatherThanReorderedGpuItemPlaces' `
+    --filter-method '*CardFieldKeepsOriginalItemPlacesAndAppendsAllThreeBuildingLooks' --parallel none
+if ($LASTEXITCODE) { throw 'Nonnative stage/packing regression failed.' }
+```
+
+The two test invocations cover the14 nonnative transition, packing and overlay cases and exclude the asset-dependent test. Knowledge/destruction and independent0/20/seed831 golden probes remain part of the final integrated Game verification. Preserve failures and frozen source manifests. Fix actual compiler/contract failures before proceeding, review the diff, and commit the checked source under Dave. The authoring runner requires a clean input tree.
+
+## 2. Two complete exports and intact byte proof
+
+The existing settlement exporter is a standalone NumPy/Pillow exporter. It does not invoke Blender. The pinned Blender version remains relevant to other authored workflows; absence of Blender is not a reason to substitute a new settlement authoring pipeline. Use the already available real Python interpreter with NumPy and Pillow, not a WindowsApps launcher alias or a newly installed dependency.
+
+```powershell
+$python = 'C:\Program Files\WindowsApps\OpenAI.CodexPrimaryRuntime.v26-1130-87-0_26.1130.87.0_x64__3k8sg7r9htsxt\dependencies\python\python.exe'
+pwsh ./build/Qualify-SettlementDamageAssets.ps1 `
+    -OutputRoot "$run/assets" -PythonPath $python `
+    -IntactBaseline a0396cdfc03361e0c17be1e05f37cd35116fb77f -PublishSource
+if ($LASTEXITCODE) { throw 'Settlement asset qualification failed.' }
+```
+
+The runner executes the complete geometry contracts and two independent damage-only exports. Each run must contain exactly 522 state GLBs plus 276 section GLBs, their 798 manifests, and one report: 1,597 files. Every relative file/hash must match between runs. The independent committed baseline covers every original GLB, including LOD1/2, and binary texture. All original manifests, exports, materials and texture/mesh bytes are also inventoried before/after; Git must show no tracked source mutation during authoring. Committed JSON and working-tree JSON may differ by Git's checkout line-ending conversion, so the baseline's binary identity is kept separate from the complete working-tree before/after byte proof.
+
+Publish only the verified derived `damage` directory. Existing mismatching output is an error, not permission to delete or overwrite it. Review size growth and commit the generated assets separately under Dave. Do not alter the original 105-model palette, original IDs, material or LOD distances.
+
+## 3. Complete runtime compilation and native correctness
+
+On the new clean generated-asset head, rebuild the compiler and test assembly. Native tests use `assets/runtime`; the output/progress records are unique to this run.
+
+```powershell
+dotnet build tools/ForgeLine.AssetCompiler/ForgeLine.AssetCompiler.csproj -c Release
+if ($LASTEXITCODE) { throw 'Asset compiler build failed.' }
+pwsh ./build/Build-RuntimeAssets.ps1 -Mode build -NoBuild `
+    -QualificationOutput "$run/runtime-assets.json" -ProgressLog "$run/runtime-assets.jsonl"
+if ($LASTEXITCODE) { throw 'Runtime asset compilation failed.' }
+dotnet build tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj -c Release
+if ($LASTEXITCODE) { throw 'Exact-head test build failed.' }
+dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj -c Release --no-build -- `
+    --filter-class '*SettlementBuildingDamageRenderingTests' --filter-class '*SettlementBuildingTransitionsTests' `
+    --filter-class '*SettlementBuildingParticleOverlayTests' --parallel none
+if ($LASTEXITCODE) { throw 'Settlement source/state regressions failed.' }
+dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj -c Release --no-build -- `
+    --filter-class '*SettlementDamageRuntimeReadinessTests' --parallel none
+if ($LASTEXITCODE) { throw 'Complete damage-catalog native readiness failed.' }
+dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj -c Release --no-build -- `
+    --filter-method '*CopiedSettlementStagesAndFactionSwitchUseTheSameCpuAndCardMeshes' `
+    --filter-method '*WitnessedCollapseSectionsKeepMainShadowAndMovingRowsOnCpuAndCardPaths' --parallel none
+if ($LASTEXITCODE) { throw 'CPU/card main-shadow-motion parity failed.' }
+```
+
+The coverage test reads all 798 actual GLBs/manifests, their hashes, IDs, material and LOD links, including all 276 section GLBs. The readiness fixture uses the existing complete-catalog `AllMesh` root and unchanged residency rules, requires all mesh assets Ready with no fallbacks, and validates actual GPU index/48-byte vertex-corner data. Its post-readback memory includes test-owned copies and is not a runtime memory-budget claim. Native parity includes copied states, faction 1→2→1, same-faction rewind, session switch and moving collapse companions; main, strict shadow union and motion rows are separate assertions. Current GPU665 choose/count/write stage bindings must compile and execute, rather than silently falling back to CPU scenery.
+
+## 4. All-family visual captures
+
+Use a fresh native slot after runtime correctness. A successful image capture is input for visual review, not automatic acceptance of state readability.
+
+```powershell
+$env:FORGELINE_SETTLEMENT_CAPTURE_OUTPUT = "$run/families-native"
+$env:FORGELINE_SETTLEMENT_CAPTURE_WARP = $null
+try {
+    dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj -c Release --no-build -- `
+        --filter-class '*SettlementDamageFamilyCaptureTests' --parallel none
+    if ($LASTEXITCODE) { throw 'All-family capture failed.' }
+} finally {
+    $env:FORGELINE_SETTLEMENT_CAPTURE_OUTPUT = $null
+    $env:FORGELINE_SETTLEMENT_CAPTURE_WARP = $null
+}
+```
+
+Expect 52 images: 13 forms ×120/420m ×requested Low/Medium, each showing all four copied final states. The manifest records actual surface size, camera, effective profile, software flag, stable fixture positions and source/catalog signatures. Images must repeat byte-for-byte after detail settlement and contain no fallback meshes. Inspect holes, exposed floors, roofs, grounded low debris and the tall 40% core at both distances. WARP may be run separately with `FORGELINE_SETTLEMENT_CAPTURE_WARP=1`, but its effective Low downgrade cannot establish Medium/reference-hardware acceptance. Human review of all forms remains explicit.
+
+## 5. Genuine ten-collapse event and frame qualification
+
+`SettlementDamagePerformanceQualificationTests` is a separately coordinated opt-in fixture under preparation; compile it before enabling its output variable. Its protocol must remain an actual command-driven finite event, with no replaced health mutation or reset witness times:
+
+1. Use seed2026, ten deterministic settlement targets, production artillery/scout units and the normal copied presentation extractor. Keep original IDs, command parameters and participant/stock settings fixed across repetitions.
+2. Warm 64 intact frames with the simulation tick frozen. Only then submit ten real `FireMissionCoordinate` commands and begin the 20Hz wallclock-driven simulation/render loop. No collapse lifetime is consumed by warmup.
+3. Record actual authoritative stage transitions and copied `WitnessedAtTick`; require ten rubble transitions within at most20 ticks. Also report the real wallclock interval and scheduler catch-up. Failing the rate condition fails the fixture rather than shifting ages.
+4. Separate intact, active finite event and final cohorts. Never count final-state frames as active because a finite event produced fewer than512 frames. If repetitions are needed, run complete fresh runtimes with the same commands/seed and report their per-episode counts and age distributions.
+5. Map `IGraphicsFrameObservation.LastSubmittedFence` to the original sample phase/tick and later query `TryGetPassTimings(fence)` exactly once. Exclude warmup fences. Drain only after the measured phase; no `WaitForIdle`, capture readback, JSON serialization or authoritative hashing inside the measured frame loop.
+6. Report simulation/observer, preparation, render submission including Present/fence reuse, total/world/particle GPU passes, active sections/particles, allocations and resource/residency peaks separately. Actual Low/Medium1080p and120/420m must be recorded. A small isolated geometry fixture does not establish full-match frame acceptance; the integrated scene/reference-machine remainder must remain visible.
+
+The intended invocation, once the fixture is compiled and Root grants the isolated measurement slot, is:
+
+```powershell
+$env:FORGELINE_SETTLEMENT_TRANSITION_QUALIFICATION_OUTPUT = "$run/ten-collapse.json"
+try {
+    dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj -c Release --no-build -- `
+        --filter-class '*SettlementDamagePerformanceQualificationTests' --parallel none
+    if ($LASTEXITCODE) { throw 'Ten-collapse qualification failed.' }
+} finally { $env:FORGELINE_SETTLEMENT_TRANSITION_QUALIFICATION_OUTPUT = $null }
+```
+
+## 6. Integration and final acceptance
+
+After Root's ordered #550/#551 integration, resolve schema/version from actual master and keep exactly one PATCH increment. Preserve both scenery/building copied views, RuntimeIdentity, owner reductions, stable-ID parity, complete appended-look metadata arrays and explicit merged GPU bindings. Reprobe independent current schema goldens; do not relabel historical24/23 hashes or remove unrelated domains to make them match.
+
+Run the complete current `docs/Development.md` and `.github/workflows/ci.yml` canonical sequence on the final clean committed head, including full solution modules serially, reproducible Public and DeveloperDemo packages, recovery/startup boundaries, and the natural seed2026 terminal match with stock unchanged and `--require-terminal`. Use unique package output roots. Push/PR/merge remains coordinated with Root; all full exact-head remote workflows and branch requirements must pass. Keep human/reference-machine remainders explicitly in #583, without publishing local hardware identifiers or absolute artifact paths.

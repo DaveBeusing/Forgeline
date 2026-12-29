@@ -25,32 +25,60 @@ public sealed class SettlementBuildingDamageRenderingTests
         Assert.Equal(58, models.EnumerateObject().Count());
         foreach (SettlementModel model in SettlementCatalog.Models.Where(model => model.Role == SettlementRole.Building))
         {
-            string originalHash = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Path.Combine(folder, model.Name + ".glb")))).ToLowerInvariant();
-            Assert.Equal(originals.RootElement.GetProperty(model.Name).GetProperty("sha256").GetString(), originalHash);
+            JsonElement intactHashes = derived.RootElement.GetProperty("originalMeshesSha256").GetProperty(model.Name);
+            Assert.Equal(3, intactHashes.GetArrayLength());
+            for (int lod = 0; lod < 3; lod++)
+            {
+                string originalPath = Path.Combine(folder, model.Name + (lod == 0 ? "" : "_lod" + lod) + ".glb");
+                string actual = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(originalPath))).ToLowerInvariant();
+                Assert.Equal(intactHashes[lod].GetString(), actual);
+                if (lod == 0) Assert.Equal(originals.RootElement.GetProperty(model.Name).GetProperty("sha256").GetString(), actual);
+            }
+            using var intactManifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, model.Name + ".asset.json")));
+            JsonElement intactLods = intactManifest.RootElement.GetProperty("lods");
             JsonElement report = models.GetProperty(model.Name);
             foreach (SettlementBuildingStage stage in new[] { SettlementBuildingStage.Damaged, SettlementBuildingStage.Ruined, SettlementBuildingStage.Rubble })
             {
                 string suffix = stage.ToString().ToLowerInvariant();
                 JsonElement state = report.GetProperty(suffix);
-                Assert.Equal(3, state.GetProperty("triangles").GetArrayLength());
-                Assert.All(state.GetProperty("triangles").EnumerateArray(), count => Assert.True(count.GetInt32() > 0));
-                for (int lod = 0; lod < 3; lod++)
-                {
-                    string stem = model.Name + "." + suffix + (lod == 0 ? "" : "_lod" + lod);
-                    string path = Path.Combine(folder, "damage", stem + ".glb");
-                    Assert.Equal(state.GetProperty("sha256")[lod].GetString(), Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path))).ToLowerInvariant());
-                    using var manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, "damage", stem + ".asset.json")));
-                    Assert.Equal(SettlementBuildingDamageCatalog.AssetFor(model.AssetId, stage) + (lod == 0 ? "" : "_lod" + lod), manifest.RootElement.GetProperty("id").GetString());
-                    Assert.Equal("material.world.settlement", Assert.Single(manifest.RootElement.GetProperty("materialReferences").EnumerateArray()).GetString());
-                    if (lod == 0) Assert.Equal(2, manifest.RootElement.GetProperty("lods").GetArrayLength());
-                    meshes++;
-                }
+                CheckEveryLod(SettlementBuildingDamageCatalog.AssetFor(model.AssetId, stage), model.Name + "." + suffix, state, intactLods);
             }
             int sections = SettlementBuildingDamageCatalog.CollapseSections(model.AssetId);
             Assert.Equal(sections == 4 ? 4 : 0, report.GetProperty("collapseSections").GetArrayLength());
-            meshes += report.GetProperty("collapseSections").GetArrayLength() * 3;
+            for (int section = 0; section < report.GetProperty("collapseSections").GetArrayLength(); section++)
+                CheckEveryLod(SettlementBuildingDamageCatalog.SectionAssetFor(model.AssetId, section), model.Name + ".collapse" + section,
+                    report.GetProperty("collapseSections")[section], intactLods);
         }
         Assert.Equal(798, meshes);
+
+        void CheckEveryLod(string baseId, string baseStem, JsonElement report, JsonElement intactLods)
+        {
+            Assert.Equal(3, report.GetProperty("triangles").GetArrayLength());
+            Assert.Equal(3, report.GetProperty("sha256").GetArrayLength());
+            Assert.All(report.GetProperty("triangles").EnumerateArray(), count => Assert.True(count.GetInt32() > 0));
+            for (int lod = 0; lod < 3; lod++)
+            {
+                string suffix = lod == 0 ? "" : "_lod" + lod, stem = baseStem + suffix;
+                string path = Path.Combine(folder, "damage", stem + ".glb");
+                Assert.Equal(report.GetProperty("sha256")[lod].GetString(), Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path))).ToLowerInvariant());
+                using var manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, "damage", stem + ".asset.json")));
+                JsonElement asset = manifest.RootElement;
+                Assert.Equal(baseId + suffix, asset.GetProperty("id").GetString());
+                Assert.Equal("mesh", asset.GetProperty("type").GetString()); Assert.Equal(stem + ".glb", asset.GetProperty("source").GetString());
+                Assert.Equal("material.world.settlement", Assert.Single(asset.GetProperty("materialReferences").EnumerateArray()).GetString());
+                if (lod == 0)
+                {
+                    JsonElement lods = asset.GetProperty("lods"); Assert.Equal(2, lods.GetArrayLength());
+                    for (int next = 1; next <= 2; next++)
+                    {
+                        Assert.Equal(next, lods[next - 1].GetProperty("level").GetInt32());
+                        Assert.Equal(baseId + "_lod" + next, lods[next - 1].GetProperty("assetId").GetString());
+                        Assert.Equal(intactLods[next - 1].GetProperty("maxDistance").GetDouble(), lods[next - 1].GetProperty("maxDistance").GetDouble());
+                    }
+                }
+                meshes++;
+            }
+        }
     }
 
     [Fact]
