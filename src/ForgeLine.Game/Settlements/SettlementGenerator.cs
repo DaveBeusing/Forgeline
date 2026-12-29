@@ -82,7 +82,7 @@ internal sealed class SettlementBuilder
     private readonly BattlefieldDefinition _map;
     private readonly ITerrainQuery _terrain;
     private readonly WorldGenerationRandom _random;
-    private readonly int _attempt, _widthMeters, _heightMeters;
+    private readonly int _attempt, _widthMeters, _heightMeters, _maximumObjects, _maximumObstacles;
     private readonly CancellationToken _cancellation;
     private readonly SettlementRaster _raster;
     private readonly bool[] _steep;
@@ -104,6 +104,8 @@ internal sealed class SettlementBuilder
         _random = new(recipe);
         _widthMeters = (int)map.Metadata.WidthMeters;
         _heightMeters = (int)map.Metadata.HeightMeters;
+        _maximumObjects = SettlementPlan.MaximumFor(SettlementPlan.MaximumObjects, _widthMeters, _heightMeters);
+        _maximumObstacles = SettlementPlan.MaximumFor(SettlementPlan.MaximumObstacles, _widthMeters, _heightMeters);
         _raster = new(_widthMeters, _heightMeters);
         _steep = Steepness();
         Reserve();
@@ -289,7 +291,7 @@ internal sealed class SettlementBuilder
         ushort index = SettlementCatalog.IndexOf(name);
         var model = SettlementCatalog.Models[index];
         bool building = model.Role == SettlementRole.Building;
-        if (_objects.Count >= SettlementPlan.MaximumObjects) return false;
+        if (_objects.Count >= _maximumObjects) return false;
         var pose = frame.At(u, v, turn);
         long halfU = (long)model.Width * scale / 2000, halfV = (long)model.Depth * scale / 2000;
         if (building) blocked |= SettlementUse.Roadside | SettlementUse.Field;
@@ -306,7 +308,7 @@ internal sealed class SettlementBuilder
             _ => (lowest + highest) / 2
         };
         AxisAlignedBounds[] walls = building ? Walls(pose, halfU, halfV, lowest, model.Height) : [];
-        if (_obstacles.Count + walls.Length > SettlementPlan.MaximumObstacles) return false;
+        if (_obstacles.Count + walls.Length > _maximumObstacles) return false;
         _obstacles.AddRange(walls);
         _objects.Add(new(index, checked((int)pose.X), height, checked((int)pose.Z), pose.YawCentidegrees, (ushort)scale, (byte)draw.Range(212, 255)));
         _raster.Fill(pose, halfU, halfV, model.Role switch
@@ -390,10 +392,18 @@ internal sealed class SettlementBuilder
             int score = Score(frame, halfU, halfV, onRoad);
             if (score < required) continue;
             // The largest places belong between the two sides, where the fighting is.
-            if (central) score += (int)(60 - Length(frame.X - _widthMeters * 500L, frame.Z - _heightMeters * 500L) * 60 / (_widthMeters * 700L));
+            if (central) score += (int)(60 - Length(frame.X - _widthMeters * 500L, frame.Z - Front(frame.Z)) * 60 / (_widthMeters * 700L));
             if (score > bestScore) (bestScore, best) = (score, frame);
         }
         return best;
+    }
+
+    /// <summary>The middle of the map, or on a large map the closest of its three fronts, in millimeters.</summary>
+    private long Front(long z)
+    {
+        if (_heightMeters <= 4096) return _heightMeters * 500L;
+        long third = _heightMeters * 300L;
+        return _heightMeters * 500L + Math.Clamp((long)Math.Round((z - _heightMeters * 500L) / (double)third), -1, 1) * third;
     }
 
     /// <summary>Share of free, level ground in percent.</summary>

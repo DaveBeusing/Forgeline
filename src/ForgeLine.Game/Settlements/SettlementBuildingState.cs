@@ -34,9 +34,9 @@ public sealed class SettlementBuildingState
     public SettlementBuildingState(BattlefieldDefinition map)
     {
         ArgumentNullException.ThrowIfNull(map);
-        int permanentCount = map.StaticNavigationObstacles.Count - map.Settlement.Obstacles.Count;
+        int permanentCount = map.StandingObstacles.Count - map.Settlement.Obstacles.Count;
         if (permanentCount < 0) throw new ArgumentException("Settlement obstacles must belong to the map.", nameof(map));
-        _permanent = map.StaticNavigationObstacles.Take(permanentCount).ToArray();
+        _permanent = map.StandingObstacles.Take(permanentCount).ToArray();
         var buildings = new List<SettlementBuildingDefinition>();
         int obstacle = 0;
         for (int index = 0; index < map.Settlement.Objects.Count; index++)

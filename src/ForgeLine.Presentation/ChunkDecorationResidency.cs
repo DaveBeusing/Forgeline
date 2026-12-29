@@ -16,12 +16,15 @@ public readonly record struct ChunkDecorationRenderSettings
     public int MaximumResidentChunks { get; init; } = 32;
     public int MaximumResidentInstances { get; init; } = 65_536;
     public int MaximumAdmissionsPerPrepare { get; init; } = 32;
+    /// <summary>Holds every chunk of the largest map, for cameras that can show all of it at once.</summary>
+    public static ChunkDecorationRenderSettings WholeMap => new()
+    { MaximumResidentChunks = ChunkDecorationSnapshot.MaximumChunks, MaximumAdmissionsPerPrepare = ChunkDecorationSnapshot.MaximumChunks };
     /// <summary>Where this cover grows plants, the crop models become the low ground of the field.</summary>
     public GroundCoverSettings GroundCover { get; init; }
     public void Validate()
     {
-        if (MaximumResidentChunks is < 1 or > 256 || MaximumResidentInstances is < 1 or > 65_536 ||
-            MaximumAdmissionsPerPrepare is < 1 or > 256)
+        if (MaximumResidentChunks is < 1 or > ChunkDecorationSnapshot.MaximumChunks || MaximumResidentInstances is < 1 or > 65_536 ||
+            MaximumAdmissionsPerPrepare is < 1 or > ChunkDecorationSnapshot.MaximumChunks)
             throw new ArgumentOutOfRangeException(nameof(MaximumResidentChunks));
     }
 }
@@ -94,6 +97,15 @@ internal sealed class ChunkDecorationResidency
         while (camera.Settings.Overview is not null && candidates > settings.MaximumResidentInstances && level > 1)
         {
             level--;
+            candidates = Population(level);
+        }
+        if (camera.Settings.Overview is not null && candidates > settings.MaximumResidentInstances)
+        {
+            // Even the thinnest level of a very large map is too much. The chunks around the camera stay.
+            Vector3 target = camera.Target;
+            int left = settings.MaximumResidentInstances;
+            required = [.. required.OrderBy(c => Vector3.DistanceSquared((c.Bounds.Minimum + c.Bounds.Maximum) * .5f, target))
+                .TakeWhile(c => (left -= c.Count(level)) >= 0)];
             candidates = Population(level);
         }
         bool replaced = !ReferenceEquals(snapshot, _snapshot) || session != _session || !ReferenceEquals(removals?.State, _removed) ||

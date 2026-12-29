@@ -21,7 +21,8 @@ internal sealed record LogisticsNavigationPlan(
 /// <summary>Simulation-thread coordinator. GroundMovement retains every transform/order commit.</summary>
 internal sealed partial class LogisticsNavigationCoordinator
 {
-    internal const int MaximumVehicles = 128, MaximumBodies = 4096, MaximumLocalBodies = 128;
+    // Four times the houses of a small map, which is what an 8 km map may have, and the units and buildings of a match.
+    internal const int MaximumVehicles = 128, MaximumBodies = 4 * SettlementPlan.MaximumObstacles + 4096, MaximumLocalBodies = 128;
     private const int MaximumHistory = 512, MaximumWaypoints = 4096;
     private readonly HierarchicalNavigationSystem _navigation;
     private readonly TerrainWorld _terrain;

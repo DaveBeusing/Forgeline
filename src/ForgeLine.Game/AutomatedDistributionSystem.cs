@@ -943,7 +943,8 @@ public sealed class AutomatedDistributionSystem
         if (!entities.TryGetComponent(
                 entity,
                 out UnitFuelState fuel) ||
-            fuel.ConsumptionPerMeter <= QuantityEpsilon)
+            fuel.ConsumptionPerMeter <= QuantityEpsilon ||
+            entities.HasComponent<CargoFuelReserveRelease>(entity))
         {
             return true;
         }

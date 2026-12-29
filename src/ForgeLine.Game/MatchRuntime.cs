@@ -354,7 +354,7 @@ public sealed class MatchRuntime : IDisposable
         NavigationWorld navigationWorld =
             NavigationWorld.Build(
                 terrain,
-                battlefield.StaticNavigationObstacles,
+                battlefield.StandingObstacles,
                 gridSettings,
                 sectorSettings);
         var pathfinder =
@@ -454,10 +454,10 @@ public sealed class MatchRuntime : IDisposable
                 simulation);
         var navigationObstacles =
             new List<AxisAlignedBounds>(
-                battlefield.StaticNavigationObstacles.Count +
+                battlefield.StandingObstacles.Count +
                 entityObstacles.Length);
         navigationObstacles.AddRange(
-            battlefield.StaticNavigationObstacles);
+            battlefield.StandingObstacles);
         navigationObstacles.AddRange(
             entityObstacles);
 
@@ -495,7 +495,7 @@ public sealed class MatchRuntime : IDisposable
                 logistics,
                 terrain,
                 navigation,
-                battlefield.StaticNavigationObstacles,
+                battlefield.StandingObstacles,
                 gridSettings,
                 sectorSettings) { CostPolicy = costPolicy, SettlementBuildings = settlementBuildings };
         strategicInfrastructure.BindBridgeRepairs(simulation, inventories, intelligence);

@@ -624,7 +624,7 @@ internal sealed class ClientApplication
         bool planningPause = false;
         var plannedOrders = new RtsPlannedOrders();
         var sightPreview = new SightPreview(terrainWorld, prototypeBattlefield.TacticalAreas);
-        var movePreview = new MoveOrderPreview(terrainWorld, prototypeBattlefield.StaticNavigationObstacles,
+        var movePreview = new MoveOrderPreview(terrainWorld, prototypeBattlefield.StandingObstacles,
             scenario.RuntimeSettings.Scenario.NavigationCellSizeMeters);
         StrategicTacticalAreaReadModel[] coverAreas = StrategicTacticalAreaReadModel.CaptureCover(terrainWorld, prototypeBattlefield.TacticalAreas);
         var gameSpeedControl = new GameSpeedControl();
