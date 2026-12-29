@@ -41,19 +41,24 @@ public sealed class WeaponArcTests
         Assert.True(Points(begun).Length > 0);
         Vector3 origin = ready.Position;
         Assert.All(Points(ready), point => Assert.InRange(Angle(point - origin, ready.Direction), 0, 45.5f));
-        Assert.True(Points(half).Where(point => Flat(point - origin).Length() < 7).Max(point => Side(point - origin, half.Direction)) <
-            Points(ready).Where(point => Flat(point - origin).Length() < 7).Max(point => Side(point - origin, ready.Direction)));
+        Assert.InRange(ProgressEnd(half), -.5f, .5f);
+        Assert.InRange(ProgressEnd(ready), 4, 4.5f);
         scenario.Simulation.SubmitCommand(new MoveEntitiesCommand(player, [team], place + new Vector3(0, 0, 40), scenario.Simulation.CurrentTick), scenario.Simulation.CurrentTick.Next());
         scenario.Simulation.RunTicks(15, TestContext.Current.CancellationToken);
         Assert.True(buffer.TryReadLatest(out PresentationSnapshot moving));
         Assert.Empty(moving.SelectedSight!.WeaponArcs);
     }
 
-    private static Vector3[] Points(WeaponArc arc)
+    private static Vector3[] Points(WeaponArc arc) => [.. Lines(arc).SelectMany(static line => new[] { line.Start, line.End })];
+
+    /// <summary>How far the short bow, which is the only opaque one, has come across the direction of the weapon.</summary>
+    private static float ProgressEnd(WeaponArc arc) => Lines(arc).Where(static line => line.Color.W == 1).Max(line => Side(line.End - arc.Position, arc.Direction));
+
+    private static DebugLine[] Lines(WeaponArc arc)
     {
         var draw = new DebugDraw { Enabled = true };
         WeaponArc.Draw(draw, [arc], null);
-        return [.. draw.Lines.ToArray().SelectMany(static line => new[] { line.Start, line.End })];
+        return draw.Lines.ToArray();
     }
 
     private static Vector2 Flat(Vector3 value) => new(value.X, value.Z);
