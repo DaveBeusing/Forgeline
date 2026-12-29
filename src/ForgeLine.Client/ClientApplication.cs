@@ -2621,6 +2621,7 @@ internal sealed class ClientApplication
             selectionController.CommandFeedback.IsVisible ||
             renderWorld.CurrentSnapshot?.Strongholds.Occupied.Count > 0 ||
             renderWorld.CurrentSnapshot?.Transports.Carriers.Count > 0 ||
+            renderWorld.CurrentSnapshot?.Care.Squads.Count > 0 ||
             strategicOverlayMode !=
                 StrategicOverlayMode.None;
         gameplayDraw.Enabled =
@@ -2635,6 +2636,8 @@ internal sealed class ClientApplication
         tacticalFeedback.Draw(gameplayDraw);
         plannedOrders.Draw(gameplayDraw);
         // From far away the symbols of the squads say enough.
+        if (!overviewSymbols && !buildingPlacementController.IsActive)
+            renderWorld.CurrentSnapshot?.Care.Draw(gameplayDraw);
         if (!overviewSymbols && !buildingPlacementController.IsActive)
             renderWorld.CurrentSnapshot?.Transports.Draw(gameplayDraw, tacticalTargeting.IsActive || selectionController.IsMoveDragging ? null : selectionController.HoveredCarrier);
         if (!overviewSymbols && !buildingPlacementController.IsActive && !tacticalTargeting.IsActive)

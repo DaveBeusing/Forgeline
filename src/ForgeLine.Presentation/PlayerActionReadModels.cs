@@ -558,6 +558,12 @@ public sealed class PlayerTacticalActionReadModel
     /// <summary>Selected vehicles with squads inside or on their way.</summary>
     public int CarrierCount { get; init; }
 
+    /// <summary>Selected squads with losses or wounds.</summary>
+    public int HurtInfantryCount { get; init; }
+
+    /// <summary>The same squads, or none while the player has no place that sends new soldiers.</summary>
+    public int ReinforceableCount { get; init; }
+
     /// <summary>Selected vehicles with at least one smoke charge.</summary>
     public int SmokeReadyCount { get; }
 
@@ -572,6 +578,7 @@ public sealed class PlayerTacticalActionReadModel
         20 or 21 => SmokeLauncherCount,
         22 => BoardingCount,
         23 or 24 => CarrierCount,
+        25 => ReinforceableCount,
         _ => CombatEligibleCount
     };
 
@@ -1125,6 +1132,7 @@ internal static partial class PlayerActionSnapshotFactory
         int smokeLaunchers = 0;
         int smokeReady = 0;
         int carriers = 0;
+        int hurtInfantry = 0;
         bool observedRetreatRecovery = false;
         bool mixedRetreatRecovery = false;
         RetreatRecoveryReason retreatReason =
@@ -1170,6 +1178,7 @@ internal static partial class PlayerActionSnapshotFactory
                     smokeLaunchers++;
                     if (smoke.Charges > 0) smokeReady++;
                 }
+                if (FieldMedicineRules.IsHurtInfantry(entities, entity, out _)) hurtInfantry++;
                 if (entities.TryGetComponent(entity, out TroopCarrier carrier) && TransportRules.FreePlaces(entities, entity) < carrier.Capacity) carriers++;
                 if (entities.HasComponent<WeaponState>(entity) && entities.HasComponent<FirePolicyState>(entity) &&
                     (!entities.TryGetComponent(entity, out HealthState policyHealth) || !policyHealth.IsDepleted)) firePolicyEligible++;
@@ -1442,7 +1451,9 @@ internal static partial class PlayerActionSnapshotFactory
         {
             BoardingCount = infantryUnits == 0 || entities.GetComponentCount<TroopCarrier>() == 0 ? 0
                 : TransportRules.Assign(entities, player, CollectionsMarshal.AsSpan(owned), null).Count,
-            CarrierCount = carriers
+            CarrierCount = carriers,
+            HurtInfantryCount = hurtInfantry,
+            ReinforceableCount = hurtInfantry > 0 && FieldMedicineRules.CanReinforce(entities, player) ? hurtInfantry : 0
         };
     }
 

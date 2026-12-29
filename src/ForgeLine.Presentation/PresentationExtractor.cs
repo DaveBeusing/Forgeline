@@ -280,6 +280,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         frame.SelectedOrders = interaction.SelectedEntities.Count == 0 ? null
             : SelectedUnitOrderSnapshotFactory.Capture(context, extraction, interaction.SelectedEntities);
         frame.Transports = TransportSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities);
+        frame.Care = CareSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities);
         frame.FireStatus = _fireStatus.Capture(context, extraction, interaction.SelectedEntities,
             frame.Hover is { Category: PlayerHoverCategory.IdentifiedContact } enemy ? enemy.Entity : default);
     }
@@ -389,6 +390,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             SelectedOrders = frame.SelectedOrders,
             FireStatus = frame.FireStatus,
             Transports = frame.Transports,
+            Care = frame.Care,
             MapObstacles = frame.MapObstacles,
             Strongholds = _extraction is null ? StrongholdSnapshot.Empty : _strongholds.Capture(context.Entities, _extraction.Scenario.Services.Garrisons,
                 _extraction.Player, frame.CollapsedHouses, entity => IsVisibleToViewer(context.Entities, entity)),

@@ -19777,6 +19777,191 @@
       "availability": "runtime_required"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.medic.p16",
+      "logicalRole": "unit_role.medic",
+      "file": "unit_role/medic_16.png",
+      "editableSource": "unit_role/medic.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        16,
+        16
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "7476d5cb5dc3d49e330cc601523a80563c288daa94a30f886ba969926acdcc9a",
+      "editableSha256": "65545fb62e208a4120eb504f4617c3ffb5e0e649ee5936595e21244ee0e5a8a1",
+      "visibleBounds": [
+        1,
+        1,
+        15,
+        14
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.medic.p24",
+      "logicalRole": "unit_role.medic",
+      "file": "unit_role/medic_24.png",
+      "editableSource": "unit_role/medic.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        24,
+        24
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "77f488e087824c9c29832a64348c71c62af1c6587a94e64f2f469674d38d96a8",
+      "editableSha256": "65545fb62e208a4120eb504f4617c3ffb5e0e649ee5936595e21244ee0e5a8a1",
+      "visibleBounds": [
+        2,
+        2,
+        22,
+        21
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.medic.p32",
+      "logicalRole": "unit_role.medic",
+      "file": "unit_role/medic_32.png",
+      "editableSource": "unit_role/medic.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        32,
+        32
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "35327256de5c304551e1a3e6c53c2660405493f6ff7c845c77b422953a17f400",
+      "editableSha256": "65545fb62e208a4120eb504f4617c3ffb5e0e649ee5936595e21244ee0e5a8a1",
+      "visibleBounds": [
+        1,
+        3,
+        29,
+        30
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.medic.p48",
+      "logicalRole": "unit_role.medic",
+      "file": "unit_role/medic_48.png",
+      "editableSource": "unit_role/medic.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        48,
+        48
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "c3283e9936b8df6d9f6e2b551c1210e7092df745961eb988abb631d9b958b86a",
+      "editableSha256": "65545fb62e208a4120eb504f4617c3ffb5e0e649ee5936595e21244ee0e5a8a1",
+      "visibleBounds": [
+        5,
+        3,
+        44,
+        42
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.medic.p64",
+      "logicalRole": "unit_role.medic",
+      "file": "unit_role/medic_64.png",
+      "editableSource": "unit_role/medic.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        64,
+        64
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "a11364265d7d9121335e79ef28fe50c1bd1a0a3cf78efcc5477f97630e361f8d",
+      "editableSha256": "65545fb62e208a4120eb504f4617c3ffb5e0e649ee5936595e21244ee0e5a8a1",
+      "visibleBounds": [
+        6,
+        7,
+        58,
+        56
+      ],
+      "availability": "runtime_required"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.mortar.p16",
       "logicalRole": "unit_role.mortar",
       "file": "unit_role/mortar_16.png",
@@ -31076,6 +31261,13 @@
     },
     {
       "domain": "RtsUiIcon",
+      "member": "UnitMedic",
+      "role": "unit_role.medic",
+      "legacyAssetId": "ui.icon.unit_role.medic",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "RtsUiIcon",
       "member": "BuildingCommand",
       "role": "building_role.command",
       "legacyAssetId": "ui.icon.building_role.command",
@@ -32789,6 +32981,11 @@
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     },
     {
+      "domain": "BuildingId",
+      "member": "17",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
       "domain": "UnitId",
       "member": "10",
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
@@ -32796,6 +32993,11 @@
     {
       "domain": "UnitId",
       "member": "11",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
+      "member": "12",
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     },
     {

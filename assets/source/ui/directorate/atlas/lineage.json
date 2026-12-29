@@ -2733,6 +2733,31 @@
       "sha256": "172421df5778af4fd5d70466a89d84cd33f2c116997dcbe9dde3dd0369054216"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.medic.p16",
+      "source": "artwork/unit_role/medic_16.png",
+      "sha256": "7476d5cb5dc3d49e330cc601523a80563c288daa94a30f886ba969926acdcc9a"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.medic.p24",
+      "source": "artwork/unit_role/medic_24.png",
+      "sha256": "77f488e087824c9c29832a64348c71c62af1c6587a94e64f2f469674d38d96a8"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.medic.p32",
+      "source": "artwork/unit_role/medic_32.png",
+      "sha256": "35327256de5c304551e1a3e6c53c2660405493f6ff7c845c77b422953a17f400"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.medic.p48",
+      "source": "artwork/unit_role/medic_48.png",
+      "sha256": "c3283e9936b8df6d9f6e2b551c1210e7092df745961eb988abb631d9b958b86a"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.medic.p64",
+      "source": "artwork/unit_role/medic_64.png",
+      "sha256": "a11364265d7d9121335e79ef28fe50c1bd1a0a3cf78efcc5477f97630e361f8d"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.mortar.p16",
       "source": "artwork/unit_role/mortar_16.png",
       "sha256": "3ca580d3f53b4c14f217d339e51796fd5d65d4f541c88349ccbfca645718cff0"

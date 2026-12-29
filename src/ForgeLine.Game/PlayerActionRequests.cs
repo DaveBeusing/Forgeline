@@ -53,7 +53,9 @@ public enum PlayerActionRequestKind : byte
     SmokeOnOrder = 43,
     BoardVehicles = 44,
     BeginUnloadTargeting = 45,
-    SubmitUnload = 46
+    SubmitUnload = 46,
+    /// <summary>Damaged squads go to the nearest place that sends new soldiers.</summary>
+    ReinforceSquads = 47
 }
 
 public readonly record struct PlayerActionRequest(
@@ -378,6 +380,9 @@ public readonly record struct PlayerActionRequest(
         CreateTactical(PlayerActionRequestKind.LaunchSmoke, entities);
 
     /// <summary>The selected squads get into the selected vehicles, or into the ones nearby.</summary>
+    public static PlayerActionRequest ReinforceSquads(IReadOnlyList<EntityId> entities) =>
+        CreateTactical(PlayerActionRequestKind.ReinforceSquads, entities);
+
     public static PlayerActionRequest BoardVehicles(IReadOnlyList<EntityId> entities) =>
         CreateTactical(PlayerActionRequestKind.BoardVehicles, entities);
 

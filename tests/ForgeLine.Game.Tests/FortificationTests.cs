@@ -271,7 +271,7 @@ public sealed class FortificationTests
     private static Vector2 Flat(Vector3 value) => new(value.X, value.Z);
 
     /// <summary>A real match with an open field that is far from both bases.</summary>
-    private sealed class Field : IDisposable
+    internal sealed class Field : IDisposable
     {
         public Field()
         {

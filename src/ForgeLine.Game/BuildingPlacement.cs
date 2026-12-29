@@ -355,7 +355,7 @@ public sealed class BuildingPlacementService
         }
 
         // Combat troops can also dig in outside the building areas, but not in the base of an enemy.
-        bool isFieldDefence = definition.Fortification != FortificationKind.None;
+        bool isFieldDefence = definition.Fortification != FortificationKind.None || definition.StandsInField;
         AxisAlignedBounds site = gridEnvelope ?? bounds;
         bool inBuildArea = _buildableArea.IsBuildable(issuer, site);
         if (!inBuildArea &&

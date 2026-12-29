@@ -301,6 +301,14 @@ public sealed class UnitFactory
         AttachCombatPresence(_entities, entity, definition, ownerFaction);
         if (definition.PassengerCapacity > 0)
             _entities.AddComponent(entity, new TroopCarrier(definition.PassengerCapacity, false, default, default));
+        if (definition.ReplacementStock.Count > 0)
+        {
+            InventoryId stock = _inventories.CreateInventory(new InventorySpecification(definition.ReplacementStock.Sum(static item => item.Quantity),
+                definition.ReplacementStock.Select(static item => item.ResourceId)));
+            foreach (UnitResourceCost item in definition.ReplacementStock) _inventories.Add(stock, item.ResourceId, item.Quantity);
+            _entities.AddComponent(entity, new ReinforcementProvider(stock, owner, FieldMedicineRules.VehicleRangeMeters));
+        }
+        if (definition.Id == UnitIds.FieldMedic) _entities.AddComponent(entity, default(MedicState));
 
         BattlefieldSupplyFactory.AttachUnitSupply(
             _entities,

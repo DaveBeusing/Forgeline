@@ -57,7 +57,8 @@ public static class DirectorateContent
                 new(BuildingIds.Radar, ContentAvailabilityTier.IndustrialFoundation),
                 new(BuildingIds.Trench, ContentAvailabilityTier.Bootstrap),
                 new(BuildingIds.BarrierWall, ContentAvailabilityTier.IndustrialFoundation),
-                new(BuildingIds.WeaponPosition, ContentAvailabilityTier.IndustrialFoundation)
+                new(BuildingIds.WeaponPosition, ContentAvailabilityTier.IndustrialFoundation),
+                new(BuildingIds.AidStation, ContentAvailabilityTier.IndustrialFoundation)
             ],
             Units =
             [
@@ -71,7 +72,8 @@ public static class DirectorateContent
                 new(UnitIds.MobileArtillery, ContentAvailabilityTier.MechanizedWarfare),
                 new(UnitIds.AntiTankTeam, ContentAvailabilityTier.MechanizedWarfare),
                 new(UnitIds.MortarTeam, ContentAvailabilityTier.IndustrialFoundation),
-                new(UnitIds.InfantryFightingVehicle, ContentAvailabilityTier.MechanizedWarfare)
+                new(UnitIds.InfantryFightingVehicle, ContentAvailabilityTier.MechanizedWarfare),
+                new(UnitIds.FieldMedic, ContentAvailabilityTier.IndustrialFoundation)
             ]
         };
 
@@ -91,7 +93,8 @@ public static class DirectorateContent
             CreateMachineGunTeam(),
             CreateAntiTankTeam(),
             CreateMortarTeam(),
-            CreateInfantryFightingVehicle()
+            CreateInfantryFightingVehicle(),
+            CreateFieldMedic()
         ]);
 
     public static WeaponCatalog CreateWeaponCatalog()
@@ -559,6 +562,49 @@ public static class DirectorateContent
             TargetPriority = 50
         };
 
+    private static UnitDefinition CreateFieldMedic() =>
+        new()
+        {
+            Id = UnitIds.FieldMedic,
+            RequiredTechnologyCapability = TechnologyCapabilityIds.FieldEngineering,
+            Faction = FactionId,
+            Key = "directorate.unit.field_medic",
+            DisplayName = "Field Medic",
+            RequiredProductionCapability = UnitProductionCapability.Infantry,
+            ProductionTicks = 80,
+            Costs =
+            [
+                new UnitResourceCost(ResourceIds.Steel, 10.0),
+                new UnitResourceCost(ResourceIds.Electronics, 12.0),
+                new UnitResourceCost(ResourceIds.Fuel, 5.0)
+            ],
+            MovementClass = NavigationMovementClass.Infantry,
+            Movement =
+                new GroundMovement(
+                    maximumSpeed: 7.2f,
+                    acceleration: 9.0f,
+                    deceleration: 11.0f,
+                    turnRateRadiansPerSecond: MathF.PI * 1.6f,
+                    radius: 0.8f,
+                    stopRadius: 0.6f,
+                    separationRadius: 2.0f,
+                    obstacleLookAhead: 4.0f,
+                    maximumSlopeDegrees: 45.0f,
+                    heightOffset: 0.9f),
+            VisualScale = new Vector3(1.4f, 1.8f, 1.4f),
+            VisualId = 212,
+            TargetClass = TargetClass.Infantry,
+            MaximumHealth = 40.0,
+            ArmorProfileId = ArmorIds.Infantry,
+            VisualSensorRangeMeters = 100.0f,
+            FuelCapacity = 8.0,
+            AmmunitionCapacity = 1.0,
+            FuelConsumptionPerMeter = 0.004,
+            InitialFuelFraction = 0.5,
+            InitialAmmunitionFraction = 0.0,
+            TargetPriority = 0
+        };
+
     private static UnitDefinition CreateScoutVehicle() =>
         new()
         {
@@ -619,8 +665,8 @@ public static class DirectorateContent
             ProductionTicks = 180,
             Costs =
             [
-                new UnitResourceCost(ResourceIds.Steel, 130.0),
-                new UnitResourceCost(ResourceIds.Electronics, 40.0),
+                new UnitResourceCost(ResourceIds.Steel, 154.0),
+                new UnitResourceCost(ResourceIds.Electronics, 46.0),
                 new UnitResourceCost(ResourceIds.Fuel, 90.0),
                 new UnitResourceCost(ResourceIds.Ammunition, 90.0)
             ],
@@ -648,6 +694,7 @@ public static class DirectorateContent
             AmmunitionCapacity = 180.0,
             SmokeCharges = 2,
             PassengerCapacity = 2,
+            ReplacementStock = [new UnitResourceCost(ResourceIds.Steel, 24.0), new UnitResourceCost(ResourceIds.Electronics, 6.0)],
             FuelConsumptionPerMeter = 0.075,
             InitialFuelFraction = 0.6,
             InitialAmmunitionFraction = 0.5,

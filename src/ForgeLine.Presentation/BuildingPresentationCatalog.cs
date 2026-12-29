@@ -237,7 +237,7 @@ public static class BuildingPresentationCatalog
             BuildingIds.ElectronicsPlant, BuildingIds.Refinery, BuildingIds.AmmunitionPlant,
             BuildingIds.VehicleFactory, BuildingIds.PowerPlant, BuildingIds.Barracks, BuildingIds.Radar,
             BuildingIds.StorageDepot, BuildingIds.SupplyDepot, BuildingIds.LogisticsHub,
-            BuildingIds.Trench, BuildingIds.BarrierWall, BuildingIds.WeaponPosition }
+            BuildingIds.Trench, BuildingIds.BarrierWall, BuildingIds.WeaponPosition, BuildingIds.AidStation }
         .ToDictionary(building => building, building =>
         {
             string prefix = Get(building).MeshAssetId;
@@ -444,6 +444,7 @@ public static class BuildingPresentationCatalog
         Add(BuildingIds.Trench, "trench", "supply", new Vector4(0.36f, 0.33f, 0.24f, 1.0f));
         Add(BuildingIds.BarrierWall, "barrier_wall", "supply", new Vector4(0.36f, 0.35f, 0.27f, 1.0f));
         Add(BuildingIds.WeaponPosition, "weapon_position", "supply", new Vector4(0.34f, 0.34f, 0.27f, 1.0f));
+        Add(BuildingIds.AidStation, "aid_station", "supply", new Vector4(0.34f, 0.35f, 0.28f, 1.0f));
 
         return result;
 
