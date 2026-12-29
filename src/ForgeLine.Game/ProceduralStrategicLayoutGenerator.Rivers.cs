@@ -138,7 +138,7 @@ public static partial class ProceduralStrategicLayoutGenerator
             int before = used.Count, inward = side == 0 ? 1 : -1;
             if (TryPosition(side, west, z, 128) is { } yard)
             {
-                // The deposits of a base keep the same order from south to north on both sides, as on maps without a river.
+                // The deposits of a base keep the same order from north to south on both sides, as on maps without a river.
                 var deposits = new List<Vector3>();
                 for (int type = 0; type < 3; type++)
                     if (Nearest(side, inward * (middle - yard.X) - 224, inward * (yard.Z - height * .5f + (type - 1) * 160), 48, CloseOffsets) is { } center) deposits.Add(center);

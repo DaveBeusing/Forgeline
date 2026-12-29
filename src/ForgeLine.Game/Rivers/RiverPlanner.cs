@@ -14,7 +14,7 @@ internal readonly record struct RiverCrossing(int River, int Row, float X, float
 }
 
 /// <summary>
-/// Lays rivers from the south to the north border along low ground. The map looks the same after half a turn around its
+/// Lays rivers from the north to the south border along low ground. The map looks the same after half a turn around its
 /// middle, so both sides have equal ways to the crossings.
 /// </summary>
 internal static class RiverPlanner
@@ -42,8 +42,8 @@ internal static class RiverPlanner
         float Unit(int slot) => (Draw(slot) >> 40) / (float)(1 << 24);
 
         // A ford in the middle and a bridge on each flank.
-        float south = Snap(height * (.20f + .06f * Unit(0)));
-        float[] rows = [south, height * .5f + Cell / 2, height - south];
+        float north = Snap(height * (.20f + .06f * Unit(0)));
+        float[] rows = [north, height * .5f + Cell / 2, height - north];
         float[] line = Trace(terrain, count == 1 ? width * .5f : Snap(width * .4f) - Cell / 2, width * .07f, rows, count == 1,
             slot => Unit(slot + 16));
         var points = Points(line, rows, height, Unit(1) < .5f ? 0 : 1);
