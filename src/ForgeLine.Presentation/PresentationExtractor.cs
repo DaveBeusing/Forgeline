@@ -1283,7 +1283,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         bool reload = hasWeapon && weapon.ReloadUntilTick > tick;
         return new(true, feature.IsWreck, feature.IsWreck && entities.TryGetComponent(entity, out UnitWreckPresentationIdentity wreck) && _infantryDeaths.Contains(wreck.SourceEntity),
             hasWeapon && (weapon.Target.IsValid || entities.HasComponent<AreaFire>(entity)), reload, reload ? (weapon.ReloadUntilTick.Value - tick.Value) * tickSeconds : 0,
-            _infantryHits.Contains(entity), ResolvePosture(entities, entity));
+            _infantryHits.Contains(entity), ResolvePosture(entities, entity)) 
+            { Slope = _extraction is not null && entities.TryGetComponent(entity, out WorldTransform place) ? InfantryAnimationState.SlopeAt(_extraction.Scenario.Terrain, place) : default };
     }
 
     private InfantryPosture ResolvePosture(EntityRegistry entities, EntityId entity)

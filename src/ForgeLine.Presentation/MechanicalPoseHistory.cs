@@ -41,13 +41,24 @@ internal sealed class MechanicalPoseHistory
         if (_current.Count >= Capacity) return default;
         bool found = _previous.TryGetValue(entity, out Entry previous);
         MechanicalPose pose = found ? previous.Pose : new MechanicalPose(true, 0, 0, _seconds, -1, elevation, 0);
-        double travel = 0, speed = 0;
+        double travel = 0, ahead = 0;
+        InfantryMotion motion = default;
         if (found)
         {
             Vector3 delta = position - previous.Position;
             // Teleports reset visual travel instead of producing extreme wheel spin.
             if (delta.LengthSquared() < 400)
-                { travel = Vector3.Dot(delta, Vector3.Transform(Vector3.UnitZ, rotation)); speed = _step > 0 ? delta.Length() / _step : 0; }
+            {
+                travel = Vector3.Dot(delta, Vector3.Transform(Vector3.UnitZ, rotation));
+                if (_step > 0 && infantry.Enabled)
+                {
+                    ahead = travel / _step;
+                    float side = Vector3.Dot(delta, Vector3.Transform(Vector3.UnitX, rotation));
+                    Quaternion turned = rotation * Quaternion.Conjugate(previous.Rotation);
+                    double angle = 2 * Math.Atan2(turned.Y, turned.W);
+                    motion = new(delta.Length() / _step, Math.Atan2(side, travel), Math.IEEERemainder(angle, 2 * Math.PI) / _step, (ahead - previous.Ahead) / _step);
+                }
+            }
         }
         float doorTarget = openDoor ? 1 : 0;
         float door = allowDoorMotion
@@ -62,9 +73,9 @@ internal sealed class MechanicalPoseHistory
             Elevation = elevation,
             Door = door
         };
-        pose = pose with { Infantry = InfantryAnimationState.Advance(pose.Infantry, infantry, _step, speed,
+        pose = pose with { Infantry = InfantryAnimationState.Advance(pose.Infantry, infantry, _step, motion,
             pose.LastShotSeconds < 0 ? -1 : pose.Seconds - pose.LastShotSeconds) };
-        _current.Add(entity, new Entry(position, pose));
+        _current.Add(entity, new Entry(position, pose, rotation, ahead));
         return pose;
     }
 
@@ -72,5 +83,5 @@ internal sealed class MechanicalPoseHistory
         _previous.TryGetValue(entity, out var previous) &&
         Math.Abs(current.Pose.TravelMeters - previous.Pose.TravelMeters) > .02;
 
-    private readonly record struct Entry(Vector3 Position, MechanicalPose Pose);
+    private readonly record struct Entry(Vector3 Position, MechanicalPose Pose, Quaternion Rotation, double Ahead);
 }

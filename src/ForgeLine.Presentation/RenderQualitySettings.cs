@@ -20,6 +20,7 @@ public readonly record struct RenderQualitySettings
     public bool? VegetationMotion { get; init; }
     public GroundCoverDensity? GroundCover { get; init; }
     public bool? UnitBrightening { get; init; }
+    public bool? SoldierMotion { get; init; }
     public AtmosphereQuality? Atmosphere { get; init; }
     public ParticleQuality? Particles { get; init; }
     public bool? LocalLights { get; init; }
@@ -138,6 +139,7 @@ public readonly record struct RenderQualitySettings
                 VegetationMotion = !limited || selected != RenderQuality.Low ? input.VegetationMotion ?? selected != RenderQuality.Low : false,
                 GroundCover = new(cover),
                 UnitBrightening = input.UnitBrightening ?? true,
+                SoldierMotion = (input.SoldierMotion ?? selected != RenderQuality.Low) && (!limited || selected != RenderQuality.Low),
                 RequestedSettings = input,
                 Environment = limited && selected == RenderQuality.Low ? input.Environment with { CloudCover = 0, Wetness = 0 } : input.Environment,
                 Vegetation = input.Vegetation, TerrainResidency = input.TerrainResidency
@@ -167,6 +169,8 @@ public readonly record struct RenderQualityProfile(RenderQuality Requested, Rend
     public bool VegetationMotion { get; init; } = true;
     public GroundCoverSettings GroundCover { get; init; }
     public bool UnitBrightening { get; init; } = true;
+    /// <summary>Soldiers take steps between two postures, lean and pass the time. Otherwise they also move with fewer poses per second.</summary>
+    public bool SoldierMotion { get; init; } = true;
     public RenderQualitySettings RequestedSettings { get; init; }
     public WorldEnvironmentSettings Environment { get; init; } = new();
     public VegetationRenderSettings Vegetation { get; init; } = new();

@@ -2,7 +2,7 @@
 
 [Documentation](README.md) · [Complete catalog](DocumentationIndex.md)
 
-Rifle squads and combat engineers consist of four modelled soldiers each. Their editable Blender masters are in `assets/source/units/directorate/authoring/infantry`. All three detail levels reference `skin.directorate.*` assets and share the thirteen `animation.directorate.*` clips of their role. Each squad remains one simulation entity. Footprint, selection, collision and all gameplay values are the same as before.
+Rifle squads and combat engineers consist of four modelled soldiers each. Their editable Blender masters are in `assets/source/units/directorate/authoring/infantry`. All three detail levels reference `skin.directorate.*` assets and share the 24 `animation.directorate.*` clips of their role. Each squad remains one simulation entity. Footprint, selection, collision and all gameplay values are the same as before.
 
 ## The soldiers
 
@@ -57,7 +57,7 @@ The reader limits each skin to 72 joints, 32768 vertices, 98304 indices, 32 sock
 
 ## Gameplay mapping and rendering
 
-Completed-tick snapshots copy movement speed, target, reload timing, accepted shot events, visible hit events, actual suppression and wreck lifecycle. Idle, walk, run, aim, suppression, cover, pinned and crouch walk loop. Fire, crouch fire, hit, reload and death have bounded phases. Existing event visibility gates prevent hidden events from selecting actions. A cosmetic source-entity identity links a newly generated wreck to its destruction event without depending on the impact position or changing wreck behavior. Death lasts one second before the static mesh of the equipment left behind resumes. Old/revealed wrecks do not replay death. Session changes, discontinuous ticks, hidden/reappearing units and generation changes reset visual history. Repeated completed ticks freeze poses. No wall-clock value drives gameplay.
+Completed-tick snapshots copy movement speed, target, reload timing, accepted shot events, visible hit events, actual suppression and wreck lifecycle. Fire, crouch fire, hit, reload, death and the actions of waiting soldiers run once, everything else repeats. Existing event visibility gates prevent hidden events from selecting actions. A cosmetic source-entity identity links a newly generated wreck to its destruction event without depending on the impact position or changing wreck behavior. Death lasts one second before the static mesh of the equipment left behind resumes. Old/revealed wrecks do not replay death. Session changes, discontinuous ticks, hidden/reappearing units and generation changes reset visual history. Repeated completed ticks freeze poses. No wall-clock value drives gameplay.
 
 The graphics card moves the vertices. For every picture the processor only works out the joints of the visible squads, 68 matrices of 48 bytes each, and sends them once. Color, shadows, outlines and motion vectors all read the same joints, so they can never show different poses. `SoldierPoses` fills them:
 
@@ -71,7 +71,7 @@ The same formation [at 120 m](evidence/infantry-skinning/before-after-120m.jpg),
 
 `Posing.hlsli` is the only place in the shaders that moves soldiers. The five pipelines that draw them are the usual ones, compiled with `POSED`. The mesh keeps its vertices, and a second stream adds joints and weights with 8 bytes per vertex. Weights have 8 bits and add up to 255. Skins on the processor stay within the limits of eight assets and 32 MiB, clips within 128 clips and 16 MiB. The shot-socket reader still caches at most eight skins and fire clips. Diagnostics report posed squads, squads that stand still because of the limit, and the bytes of the joints.
 
-The detail levels change at 90 and 28 pixels on screen with hysteresis. All of them have the same joints and play the same clips, so what a squad does stays readable at every playing distance. The far level uses 12 poses per second. Squads move down to 3 pixels, which is further away than the normal camera ever gets, and fade into the standing figures just before that. The `weapon_muzzle` socket sits at the tip of the first soldier's barrel and follows the weapon joint at the completed-tick fire pose, so the flash leaves the visible barrel. Authoritative hit trajectories remain independent. The clips keep the hands on the weapon and the feet on the ground when they are authored. At runtime there is no foot IK, individual cover position, ragdoll or per-soldier controller.
+The detail levels change at 90 and 28 pixels on screen with hysteresis. All of them have the same joints and play the same clips, so what a squad does stays readable at every playing distance. The far level uses 12 poses per second. Squads move down to 3 pixels, which is further away than the normal camera ever gets, and fade into the standing figures just before that. The `weapon_muzzle` socket sits at the tip of the first soldier's barrel and follows the weapon joint at the completed-tick fire pose, so the flash leaves the visible barrel. Authoritative hit trajectories remain independent. The clips keep the hands on the weapon and the feet on the ground when they are authored. At runtime only [changes of posture](#movement) place feet anew. There is no individual cover position, ragdoll or per-soldier controller.
 
 ### Postures
 
@@ -79,16 +79,47 @@ A squad shows its state by how low it keeps. No symbol is needed to tell the sta
 
 | State | Standing still | Moving | Firing |
 | --- | --- | --- | --- |
-| Normal | Upright: idle, aim, reload | Walk, run | Upright |
+| Normal | Upright: idle, aim, reload | Walk, run, sprint, steps to a side or back | Upright |
 | In cover | Kneels with the head up (`cover`) | Walk, run | Kneels (`crouch_fire`) |
-| Suppressed | Kneels, bent low over the weapon (`suppression`) | Bent over with short steps (`crouch_walk`) | Kneels (`crouch_fire`) |
-| Pinned | Lies flat (`pinned`) | Cannot move | Cannot fire |
+| Suppressed | Kneels, bent low over the weapon (`suppression`) | Bent over with short steps (`crouch_walk`), faster `crouch_run` | Kneels (`crouch_fire`) |
+| Pinned | Lies flat (`pinned`) | Crawls (`crawl`) | Cannot fire |
 
 The posture comes from the suppression level and the [cover area](CoverAndVisualOcclusion.md#infantry-cover-rule) at the squad's position in the completed tick. While a squad keeps low, hits and reloading do not make it stand up. The four figures of a squad move out of step.
 
 [The pictures of all actions](#the-soldiers) show each posture.
 
-Changes between actions take a quarter of a second. During that time each joint turns from the frozen old pose to the new one. Shots, hits and deaths show at once.
+### Movement
+
+`InfantryGaits` chooses the steps from the measured movement of the squad, and `InfantryAnimationState` adds what else it does.
+
+| Steps | When | Metres per cycle |
+| --- | --- | ---: |
+| Walk | Up to 2.4 m/s | 1.33 |
+| Run | From 2.4 m/s | 2.61 |
+| Sprint | From 5.2 m/s | 4.15 |
+| Step to a side | Moves more than 50° away from where it looks | 0.63 |
+| Step back | More than 130° away | 0.90 |
+| Turn | Stands and turns faster than 17° per second | 69° per cycle |
+| Crouched walk, run | Suppressed, run from 1.7 m/s | 1.03, 2.00 |
+| Crawl | Pinned | 0.67 |
+
+- **Feet:** a clip plays as fast as the squad moves, so a standing foot stays in its place. `GAITS` in `infantry_poses.py` and `InfantryGaits` hold the same numbers. The foot rolls over the tip of the shoe without slipping. `InfantryStepTests` follows every vertex of the soles through whole cycles: each one moves less than 2 cm on the ground per step.
+- **Steps between two actions:** a new action starts from the old one and takes 0.25 to 0.8 seconds. Between two ways of walking the step goes on where it was. When a standing or kneeling squad changes its posture, one foot after the other is lifted to its new place and the knee bends to fit. The way between standing and lying leads over the knees.
+- **Arms:** walking and running squads aim, fire and reload with the upper body while their legs keep walking.
+- **Leaning:** the upper bodies lean into acceleration, braking and curves, by at most 9°. On a slope every soldier stands upright with his feet on his own piece of ground.
+- **Waiting:** now and then a soldier checks his weapon, uses the radio or takes a knee and looks around. Each does so at his own moments.
+
+![Changes between postures, eight pictures each](evidence/infantry-movement/transitions-postures.jpg)
+
+![Changes between ways of moving, eight pictures each](evidence/infantry-movement/transitions-movement.jpg)
+
+![Actions for moving and waiting](evidence/infantry-movement/new-actions.jpg)
+
+![All 24 actions in the game, at 24 m](evidence/infantry-movement/all-actions.jpg)
+
+Shots, hits and deaths show at once. All of this is only a picture: it never moves a squad, and a body stays within 0.4 m of the place that the simulation knows.
+
+The setting **Soldier movement** or `FORGELINE_SOLDIER_MOTION=false` turns off the lifted feet, leaning and the actions while waiting, and shows 12 poses per second. It is off in the Low preset.
 
 ### Limits
 
@@ -98,8 +129,10 @@ Up to 400 squads, that is 1,600 soldiers, move at the same time. If more are vis
 
 | Scene | One thread | Four threads | Joints per frame |
 | --- | --- | --- | --- |
-| All actions side by side | 0.38 ms | 0.18 ms | 1.3 MB |
-| Every squad is just changing its action | 3.34 ms | 0.97 ms | 1.3 MB |
+| All actions side by side | 0.58 ms | 0.25 ms | 1.3 MB |
+| Every squad is just changing its action | 4.61 ms | 1.39 ms | 1.3 MB |
+| All actions, soldier movement off | 0.35 ms | 0.16 ms | 1.3 MB |
+| Every squad is changing, soldier movement off | 3.44 ms | 0.90 ms | 1.3 MB |
 
 Before, the processor moved every vertex. It could show 24 different poses, and 200 squads took up to 11.8 ms and 24 MB of uploads. With temporal antialiasing the joints of the last picture are sent as well, which doubles the upload.
 
@@ -117,8 +150,8 @@ The authoring gate reopens both masters twice, exports all actions, compares eve
 
 ```powershell
 dotnet test --project tests/ForgeLine.Assets.Tests/ForgeLine.Assets.Tests.csproj -c Release --no-build -- --filter-class ForgeLine.Assets.Tests.InfantrySkinPipelineTests ForgeLine.Assets.Tests.RigidClipPipelineTests --parallel none
-dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj -c Release --no-build -- --filter-class ForgeLine.Presentation.Tests.InfantryAnimationTests ForgeLine.Presentation.Tests.SoldierPosesTests --parallel none
+dotnet test --project tests/ForgeLine.Presentation.Tests/ForgeLine.Presentation.Tests.csproj -c Release --no-build -- --filter-class ForgeLine.Presentation.Tests.InfantryAnimationTests ForgeLine.Presentation.Tests.SoldierPosesTests ForgeLine.Presentation.Tests.InfantryStepTests --parallel none
 ./build/Prepare-InfantrySkinQualification.ps1 -OutputRoot artifacts/infantry-review
 ```
 
-The preparation produces identical bind geometry/materials with optional skin playback enabled/disabled in isolated source-less catalogs. Capture `InfantrySkinning` and `InfantrySkinningEngineer` for the thirteen actions, and `InfantrySkinningRepeated` for 1000 squads/4000 figures. `-MechanicalSeconds .375` selects a fixed bounded phase and enters capture identity. Use close/normal/strategic views and the unchanged performance comparison gate; commit and rebuild first. Fixed pose references do not prove smooth live motion or human acceptance. Package only compiled assets through the normal publisher; Blender and source assets never ship. See [qualification](InfantrySkinQualification.md) for measured status.
+The preparation produces identical bind geometry/materials with optional skin playback enabled/disabled in isolated source-less catalogs. Capture `InfantrySkinning` and `InfantrySkinningEngineer` for the 24 actions, and `InfantrySkinningRepeated` for 1000 squads/4000 figures. `-MechanicalSeconds .375` selects a fixed bounded phase and enters capture identity. Use close/normal/strategic views and the unchanged performance comparison gate; commit and rebuild first. Fixed pose references do not prove smooth live motion or human acceptance. Package only compiled assets through the normal publisher; Blender and source assets never ship. See [qualification](InfantrySkinQualification.md) for measured status.
