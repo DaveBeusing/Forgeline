@@ -23,7 +23,7 @@ public sealed partial class SimpleInstanceRenderer
     private void CreatePosedPipelines(IGraphicsPipelineFactory graphics, WorldEnvironmentSettings appearance, bool unitHighlights)
     {
         _posedPipeline = InstanceMaterialPipeline.CreateTexturedPipeline(graphics, appearance, posed: true);
-        if (graphics.DirectionalShadows.Enabled) _posedShadowPipeline = DirectionalShadowCasterPipeline.Create(graphics, true, posed: true);
+        if (graphics.DirectionalShadows.Enabled) _posedShadowPipeline = DirectionalShadowCasterPipeline.Create(graphics, posed: true);
         if (graphics.TemporalAntialiasing) _posedMotionPipeline = InstanceMotionPipeline.Create(graphics, posed: true);
         if (!unitHighlights) return;
         _posedSilhouettePipeline = UnitHighlightPipeline.Create(graphics, hiddenOnly: true, posed: true);

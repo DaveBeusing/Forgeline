@@ -79,13 +79,13 @@ Recheck these source anchors whenever the renderer changes:
 
 | Contract | Current source anchor / meaning |
 | --- | --- |
-| Terrain | `TerrainMaterialPipeline.cs`: 13 textures, four active material layers, control texture plus four Base Color/Normal/ORM sets |
+| Terrain | `TerrainMaterialPipeline.cs`: four active material layers with Base Color/Normal/ORM sets from the material table, control texture and small ground textures per chunk |
 | Instance material channels | `InstanceMaterialPipeline.cs`: Base Color, Normal, ORM and Emissive; renderer-owned shadow bindings remain separate |
 | Shared surface runtime maps | `ProductionSurfaceMasters.md`: 2048 Base Color / 1024 Normal / 512 ORM, BC7 full mips; 7,323,648 logical texture bytes |
 | Gameplay compiled textures | Existing window qualification: 56 MiB container gate, with its existing explicit splash exclusions |
 | Native scene texture residency | Existing 64 MiB peak-texture gate; a different metric from container file lengths |
-| Prepared payloads | `AssetResidency/PreparedAssetSet.cs`: 16 MiB per container, 128 MiB admitted payloads |
-| Pinned mesh and texture mips | `AssetResidency/ResidentAssetStore.cs`: 96 MiB per device/catalog/profile; separate skin/clip bounds |
+| Prepared payloads | `AssetResidency/PreparedAssetSet.cs`: 16 MiB per container, 192 MiB admitted payloads |
+| Pinned mesh and texture mips | `AssetResidency/ResidentAssetStore.cs`: 128 MiB per device/catalog/profile; separate skin/clip bounds |
 | Skin / clip caches | 8 skins / 32 MiB, 128 clips / 16 MiB |
 | LOD hysteresis | `ScreenSpaceLod.cs`: 12%; retain asset-specific selection thresholds and world High/Reduced conventions |
 

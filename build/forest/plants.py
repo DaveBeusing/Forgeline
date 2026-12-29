@@ -7,7 +7,7 @@ import math
 import numpy as np
 from atlas import uv_rect
 
-LEVELS = 3           # the flat distant view is a fourth level
+LEVELS = 3           # the card with pictures is a fourth level
 # Share of the leaf clusters that stays at each level.
 KEEP = (1, .32, .11)
 

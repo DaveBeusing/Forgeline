@@ -136,10 +136,12 @@ public sealed class SettlementPresentationTests
         {
             var size = exports.RootElement.GetProperty(model.Name).GetProperty("sizeMeters");
             Assert.Equal((model.Width, model.Height, model.Depth), (Millimeters(size[0]), Millimeters(size[1]), Millimeters(size[2])));
-            // A building stands as three forms, with its walls, floors and roof apart in the first one.
+            // A building stands as three forms, with its walls, floors and roof apart in the first one. Large ones end with a card.
             var export = exports.RootElement.GetProperty(model.Name);
             int[] triangles = [.. export.GetProperty("triangles").EnumerateArray().Select(t => t.GetInt32())];
-            Assert.Equal(model.Role == SettlementRole.Building ? 3 : 2, triangles.Length);
+            bool card = model.Role == SettlementRole.Building && Math.Max(model.Width, Math.Max(model.Height, model.Depth)) >= 9000;
+            Assert.Equal(model.Role != SettlementRole.Building ? 2 : card ? 4 : 3, triangles.Length);
+            if (card) Assert.Equal(2, triangles[3]);
             Assert.True(triangles[0] is > 0 and <= 6000 && triangles[^1] <= triangles[0]);
             if (model.Role == SettlementRole.Building)
             {

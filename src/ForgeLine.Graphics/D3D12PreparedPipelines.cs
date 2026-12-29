@@ -172,7 +172,8 @@ internal sealed partial class D3D12GraphicsDevice
             rootParameters.Add(new RootParameter1(RootParameterType.ShaderResourceView, new RootDescriptor1(0, 2), ShaderVisibility.Pixel));
             // Entries of the heap come and go while frames are recorded and drawn.
             rootParameters.Add(new RootParameter1(new RootDescriptorTable1(new DescriptorRange1(DescriptorRangeType.ShaderResourceView, uint.MaxValue, 0, 1,
-                0, DescriptorRangeFlags.DescriptorsVolatile | DescriptorRangeFlags.DataVolatile)), ShaderVisibility.Pixel));
+                0, DescriptorRangeFlags.DescriptorsVolatile | DescriptorRangeFlags.DataVolatile)),
+                description.VertexTextures ? ShaderVisibility.All : ShaderVisibility.Pixel));
         }
         if (description.VertexShaderBuffer)
             rootParameters.Add(new RootParameter1(RootParameterType.ShaderResourceView, new RootDescriptor1(0, 4), ShaderVisibility.Vertex));

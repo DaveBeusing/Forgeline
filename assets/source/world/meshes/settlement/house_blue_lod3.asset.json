@@ -1,0 +1,9 @@
+{
+  "id": "mesh.world.settlement.house_blue_lod3",
+  "type": "mesh",
+  "source": "settlement.views.json",
+  "viewsOf": "mesh.world.settlement.house_blue_lod1",
+  "materialReferences": [
+    "material.world.settlement.views"
+  ]
+}

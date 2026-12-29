@@ -40,7 +40,7 @@ internal sealed partial class ResidentAssetStore : IDisposable
     private readonly PreparedAssetSet _prepared;
     private long _residentTextureMipBytes;
     private readonly long _residentBudget;
-    internal const long MaximumResidentBytes = 96 * 1024 * 1024;
+    internal const long MaximumResidentBytes = 128 * 1024 * 1024;
     internal bool RequiredReady { get; private set; }
     internal PreparedAssetSet Prepared => _prepared;
     internal long ResidentTextureMipBytes => _residentTextureMipBytes;
@@ -93,7 +93,7 @@ internal sealed partial class ResidentAssetStore : IDisposable
     {
         if (_streamer is not null) return;
         if (checked(_residentMeshBytes + _residentTextureMipBytes + bytes) > _residentBudget)
-            throw new InvalidDataException("Required pinned visual assets exceed the 96 MiB resident policy.");
+            throw new InvalidDataException("Required pinned visual assets exceed the 128 MiB resident policy.");
     }
 
     public ResidentAssetStore(
@@ -429,7 +429,7 @@ internal sealed partial class ResidentAssetStore : IDisposable
         Release(_missingBaseColor); Release(_blackEmissive); Release(_neutralOrm);
         Release(_flatNormal); Release(_whiteBaseColor);
         _meshes.Clear(); _standIns.Clear(); _vertexPools.Clear(); _materials.Clear(); _textures.Clear(); _clips.Clear(); _skins.Clear();
-        _textureDependents.Clear();
+        _textureDependents.Clear(); _meanColors.Clear();
         _prepared.Release();
         _residentMeshBytes = _residentTextureMipBytes = _residentClipBytes = _residentSkinBytes = 0;
         _disposed = true;
@@ -497,7 +497,9 @@ internal sealed partial class ResidentAssetStore : IDisposable
             hasBindingFailure)
         {
             UvOffset = data.UvOffset,
+            MeanColor = _meanColors.GetValueOrDefault(baseColor, Vector3.One) * new Vector3(baseColorFactor.X, baseColorFactor.Y, baseColorFactor.Z),
             Foliage = data.Foliage,
+            Views = data.Views,
             TeamColor = data.TeamColor && !hasBindingFailure
         };
     }
@@ -608,7 +610,16 @@ internal sealed partial class ResidentAssetStore : IDisposable
         }
     }
 
+    private readonly Dictionary<IGraphicsTexture, Vector3> _meanColors = [];
+
     private IGraphicsTexture CreateGraphicsTexture(AssetId id, RuntimeTextureData data)
+    {
+        IGraphicsTexture texture = CreateDetail(id, data);
+        if (data.Usage == RuntimeTextureUsage.Color) _meanColors.Add(texture, TextureMeanColor.Of(data));
+        return texture;
+    }
+
+    private IGraphicsTexture CreateDetail(AssetId id, RuntimeTextureData data)
     {
         int skip = Math.Min((int)_textureDetail, data.Mips.Count - 1);
         // BC7 top levels retain block-aligned dimensions; tiny/odd chains keep the nearest usable level.

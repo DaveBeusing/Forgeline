@@ -44,10 +44,11 @@ public sealed class TerrainSurfaceDetailTests
         Assert.Equal(before.DrawCalls, after.DrawCalls);
         Assert.Equal(before.TextureBindingsPerDraw, after.TextureBindingsPerDraw);
         Assert.Equal(0, after.TextureBindingsPerDraw);
-        Assert.Equal(13, after.MaximumTextureSamplesPerPixel);
+        Assert.Equal(20, after.MaximumTextureSamplesPerPixel);
         Assert.InRange(after.RootSignatureDwords, 1, 64);
-        Assert.Equal(shadowed ? 8 : 37, after.RootSignatureDwords);
-        Assert.Equal(baselineBytes, detailBytes);
+        Assert.Equal(shadowed ? 8 : 47, after.RootSignatureDwords);
+        // Rows and wetness of nine chunks at most.
+        Assert.InRange(detailBytes - baselineBytes, 0, 9 * 33 * 33 * 4);
         Assert.Equal(0, graphics.Diagnostics.Health.SubmissionFaultCount);
         graphics.Resize(640, 400);
         graphics.RenderFrame(GraphicsColor.ForgeLineClear);
@@ -56,6 +57,7 @@ public sealed class TerrainSurfaceDetailTests
         byte[] Capture(TerrainSurfaceDetailSettings settings, out TerrainRenderDiagnostics diagnostics, out long bytes)
         {
             using var renderer = new TerrainRenderer(graphics, terrain, surfaceDetail: settings) { DebugChunksEnabled = false };
+            renderer.Prepare(camera, graphics.Diagnostics.Surface.Width, graphics.Diagnostics.Surface.Height);
             byte[] pixels = graphics.CaptureFrame(GraphicsColor.ForgeLineClear, context =>
             {
                 if (shadowed)
