@@ -69,7 +69,7 @@ To write the files again after an intended change, run the [map compiler](Develo
 - Fences, cars, lamps, crops and trees are scenery without collision.
 - Heavy-weapon impacts damage nearby buildings; small arms do not. Each building keeps its existing object index in the settlement plan as its stable identity. Wood, brick, concrete and metal determine its initial strength. Only changed integer health is stored in a compact state table, without adding simulation entities.
 - Buildings progress through intact, damaged, ruined and rubble. Rubble opens the footprint to infantry and reduces vehicle speed to 55% for wheels and 70% for tracks. Buildings at least 18 m tall retain a smaller blocked core. Spawn search, placement and the current collision/navigation snapshots use the updated geometry. All civil collapses of one tick share a single topology publication; unchanged ticks do not rebuild it.
-- Buildings still do not block shots or sight. Visible damage and collapse animation are separate work; this simulation change does not replace the authored scenery models.
+- Buildings [stop sight and shots](CoverAndVisualOcclusion.md#houses-rocks-and-buildings) until they are rubble. Visible damage and collapse animation are separate work; this simulation change does not replace the authored scenery models.
 
 ## Drawing
 

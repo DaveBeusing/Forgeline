@@ -11,14 +11,14 @@ Hold G to see what the selected unit can see and hit, and Shift+G to see the sam
 | Ground | Meaning |
 | --- | --- |
 | Green | the unit sees a target there and can hit it |
-| Blue | it sees the target but cannot hit it: too far for the weapon, or terrain blocks the shot |
+| Blue | it sees the target but cannot hit it: too far for the weapon, or something blocks the shot |
 | Yellow | it can hit the target if another unit sees it |
-| Red stripes | in range, but terrain or a screen blocks everything |
+| Red stripes | in range, but terrain, a house or a screen blocks everything |
 | No color | out of range |
 
 Labeled rings show the exact ranges. Artillery fires over terrain, so it only shows its minimum and maximum range. With several units selected, the first own unit that can see or fire counts. While infantry is selected, all cover areas are outlined with their damage reduction, without opening the Sensors layer. [Preview with a screen and terrain in the way](evidence/sight-preview/screen-and-ridge.jpg).
 
-The preview asks VisualOcclusionPolicy and TerrainLineOfFirePolicy, the same rules as the simulation, in its own instances on the client thread. It reads only public map data and the copied ranges of the own unit, so it uses nothing from the sensors' trace budget and reveals nothing about enemies. It checks 96 directions with 32 steps each, at most 512 cells per client update, and shows a new picture once it is complete. Targets are assumed to be as low as the lowest unit (0.9 m), so taller units can be visible where the preview shows blocked ground, but never the other way round. At the longest range a cell is about 10 m by 21 m, so the edges of blocked ground are approximate.
+The preview asks VisualOcclusionPolicy and TerrainLineOfFirePolicy, the same rules as the simulation, in its own instances on the client thread. It reads only public map data, the houses that still stand, the buildings that the player sees and the copied ranges of the own unit, so it uses nothing from the sensors' trace budget and reveals nothing about enemies. It checks 96 directions with 32 steps each, at most 512 cells per client update, and shows a new picture once it is complete. Targets are assumed to be as low as the lowest unit (0.9 m), so taller units can be visible where the preview shows blocked ground, but never the other way round. At the longest range a cell is about 10 m by 21 m, so the edges of blocked ground are approximate.
 
 Move units through the existing movement commands. A single owned unit's selection-status or hover tooltip reports its current cover and screen from a completed simulation tick. Idle infantry under fire [runs into cover nearby](CombatOrdersAndReadiness.md#idle-infantry-takes-cover) by itself unless it is set to hold its exact position. No other stance, resource, order queue or UI-owned protection state is introduced. An infantry unit in cover shows its direct-damage reduction; a vehicle in the same region explicitly has no infantry protection. A screen at an owned unit's position is not a promise that every opposing observer is blocked.
 
@@ -50,6 +50,28 @@ Radar identification still requires its configured/technology-enabled identifica
 
 Terrain fog cells retain the existing explored/range-coverage semantics. A Visible terrain cell does not authorize an enemy entity: current Identified contact state remains the presentation/selection/direct-target gate. Hidden enemy health, inventory, readiness, cover occupancy and other private state are never added to these read models.
 
+## Houses, rocks and buildings
+
+On maps with settlements a unit behind a house can neither be seen nor hit, and it cannot see or hit anything through the house either. `SolidObstacleSet` holds one upright box for each obstacle, turned like the obstacle itself:
+
+| Obstacle | Box |
+| --- | --- |
+| Houses of a settlement | walls and full height until the house is rubble; a house of at least 18 m keeps a core of 40 % of its size |
+| Finished buildings of all players, barrier walls and weapon positions | their footprint and height; trenches and construction sites never block |
+| Rocks and barriers that belong to the map | the size of the model, for rocks 80 % of its width |
+
+`VisualOcclusionPolicy` and `TerrainLineOfFirePolicy` ask the same set, so it applies to identification, target selection, the last check before a shot, suppressive fire and the sight preview. Sight uses the eye heights above. Shots use 1.5 m above the position at both ends, so the line is the same for both sides. The building that a unit stands in, or that is the target itself, does not count.
+
+An obstacle of up to 3 m, such as a barrier wall, is low. Everybody who stands looks and shoots over it. Infantry under fire ducks by 1 m, and pinned infantry by 1.8 m. Then the wall hides and protects it, but it cannot shoot over the wall either. Enemy shells still hit a wall on their way as before.
+
+A shell from a direct weapon that meets a house bursts there and damages it like any heavy impact near it. Shells that meet an own building burst without damage. Suppressive fire ends at the wall. Artillery flies over everything and bursts on the roof if a building stands where the shell comes down.
+
+A unit with an attack order drives on until its line is free. If a house hides the target completely, the unit drives to the place where its side saw the target last, within the usual pursuit limit. On maps without settlements the set stays empty, and all rules work as before.
+
+`SolidObstacleSystem` updates the boxes at the start of the order phase, so a collapsed house opens the line in the next tick. The boxes are derived from the map, the health of the houses and the finished buildings, and are never saved. They lie in squares of 32 m. A check only visits the squares along its line, and the limits for sight checks below stay the same.
+
+`TownFightBenchmarks` lets 400 units fight among houses for 100 ticks. On a shared four-core Linux container a tick takes 25.6 ms with solid houses and 28.3 ms without them, so the checks cost less than the shots and searches that houses prevent. Memory per tick does not change.
+
 ## Smoke
 
 [Smoke clouds](CombatOrdersAndReadiness.md#smoke) act like authored screens that come and go. `SmokeScreenSet` holds the circles of the current tick. A sight line that touches one is blocked with `SmokeOccluded`, except within 32 m horizontally. Like a screen, a cloud has no height, does not affect radar detection and does not stop projectiles.
@@ -62,7 +84,7 @@ A TacticalAreaSet copies, validates and ordinally sorts at most 32 unique areas.
 
 `SmokeSightBenchmarks` measures the most sight checks of one tick (2,048) in a Linux container. They take 3.2 ms without smoke and 3.7 ms with the maximum of 64 clouds.
 
-New trace work is capped at 2,048 attempts per simulation tick and 128 per sensor, shared with radar-identification checks. A deterministic rotating sensor-slot window divides admission across current visual/radar components; inactive or not-due slots can leave work unused. Spatial candidate starts rotate by scheduled scan ordinal and stable source index; the existing spatial query remains the broad phase and the retained bridge list contains at most 32 entries. There is no growing admission history or new persisted cursor. Index-free compositions retain the existing fallback candidate enumeration. Budget pressure may delay exact acquisition; exhaustion means no new identification, never proof that a location is clear.
+New trace work is capped at 2,048 attempts per simulation tick and 128 per sensor, shared with radar-identification checks. A deterministic rotating sensor-slot window divides admission across current visual/radar components; inactive or not-due slots can leave work unused. Spatial candidate starts rotate by scheduled scan ordinal and stable source index; the existing spatial query remains the broad phase and the retained bridge list contains at most 32 entries. The sensor that found an enemy checks it first in the next tick, and an enemy that one sensor has identified costs the others no trace. So a known enemy stays in view however many units share the traces, and the rest of them looks for new ones. This memory holds one entry per visible enemy and is not saved, because loading replays the match. Index-free compositions retain the existing fallback candidate enumeration. Budget pressure may delay exact acquisition; exhaustion means no new identification, never proof that a location is clear.
 
 Copied overlay geometry contains at most 32 regions, four terrain-projected corners each, 128 outline segments and at most 16 labels (eight in All). Existing rendering limits remain unchanged. No performance gain or final layout acceptance is claimed.
 
