@@ -98,17 +98,17 @@ fence retirement controls its eventual native release. A future Default-heap ove
 must preserve these publication/readiness/lifetime guarantees.
 
 Instance data stays 112 bytes: world matrix at 0, color at 64, the number of the
-material at 80, unit light at 108, per-instance input slot 1. Mesh and terrain vertices
-stay 48 bytes. Terrain adds an 80 byte record per chunk in input slot 1.
+material at 80, unit light at 108, per-instance input slot 1. Mesh vertices
+stay 48 bytes. Terrain has no vertices, but one record of 144 bytes per patch in input slot 0.
 Mesh position/normal/UV/tangent offsets remain 0/12/24/32. Instance root constants stay
-35 floats, terrain uses 34. Both read materials and textures from
+35 floats, terrain uses 44 and its second draw for puddles 46. Both read materials and textures from
 [one table](../../adr/MaterialTable.md) in register spaces 1 and 2 instead of texture
 slots, and directional shadows retain t15 and b1. sRGB Base Color, linear tangent Normal and AO/Roughness/Metallic
 packing remain unchanged. Pipeline target profiles, defines, layouts, registers,
 constant-buffer/input declarations and C# factory configuration remain frozen.
 The [factory hashes](FactorySources.json) certify the mechanical extraction at
 `integratedFoundationSha`; the executable source contract checks that immutable
-historical source against the original hashes. The interface in force is revision 2 in
+historical source against the original hashes. The interface in force is revision 4 in
 [MaterialInterface.json](MaterialInterface.json); revision 1 was the extracted source.
 Current factory checks preserve all C# configuration and shader declarations while allowing only HLSL function
 implementation statements to evolve in their assigned material/shadow ownership.

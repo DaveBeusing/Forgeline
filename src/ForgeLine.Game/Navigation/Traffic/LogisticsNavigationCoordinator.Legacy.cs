@@ -38,10 +38,8 @@ internal sealed partial class LogisticsNavigationCoordinator
         EnsureWorld();
         var physical = CapturePhysical(context, _snapshot!, Limits.WorkPerTick - _legacyWork);
         _legacyWork += physical.Work;
-        if (!physical.Collision.IsComplete) return false;
-        var collision = CaptureNeighborhood(physical, vehicle, context.Tick, ref _legacyWork);
-        if (collision is null || !collision.IsComplete) return false;
-        collision = FreezePoses(collision, ref _legacyWork);
+        if (!physical.IsComplete) return false;
+        var collision = CaptureNeighborhood(physical, vehicle, context.Tick, ref _legacyWork, onlyComplete: true);
         if (collision is null) return false;
         var from = new NavigationPose(start.Position, start.Rotation);
         var to = new NavigationPose(end.Position, end.Rotation);
@@ -178,10 +176,8 @@ internal sealed partial class LogisticsNavigationCoordinator
         EnsureWorld();
         var physical = CapturePhysical(context, _snapshot!, Limits.WorkPerTick - _legacyWork);
         _legacyWork += physical.Work;
-        if (!physical.Collision.IsComplete) return false;
-        var collision = CaptureNeighborhood(physical, vehicle, context.Tick, ref _legacyWork);
-        if (collision is null || !collision.IsComplete) return false;
-        collision = FreezePoses(collision, ref _legacyWork);
+        if (!physical.IsComplete) return false;
+        var collision = CaptureNeighborhood(physical, vehicle, context.Tick, ref _legacyWork, onlyComplete: true);
         if (collision is null) return false;
         float clearance = vehicle.Profile.HalfExtents.Length() + blocker.HalfExtents.Length() + vehicle.Profile.ClearanceMeters + 2;
         Vector3 side = new(direction.Z, 0, -direction.X);
@@ -277,11 +273,14 @@ internal sealed partial class LogisticsNavigationCoordinator
         }
         if (!near) return true;
         EnsureWorld();
-        var bounds = _snapshot!.WorldBounds;
-        var coverage = new ForgeLine.World.AxisAlignedBounds(new(bounds.Minimum.X, bounds.Minimum.Y - 1024, bounds.Minimum.Z),
-            new(bounds.Maximum.X, bounds.Maximum.Y + 1024, bounds.Maximum.Z));
-        var collision = new NavigationCollisionFrame(_snapshot, context.Tick.Value, coverage, true,
-            _protectedLogistics.Select(static b => b with { Velocity = Vector3.Zero }).ToArray(), MaximumVehicles, bodyPosesAreFixed: true);
+        if (_protectedFrame is not { } collision || collision.World != _snapshot || collision.Tick != context.Tick.Value)
+        {
+            var bounds = _snapshot!.WorldBounds;
+            var coverage = new ForgeLine.World.AxisAlignedBounds(new(bounds.Minimum.X, bounds.Minimum.Y - 1024, bounds.Minimum.Z),
+                new(bounds.Maximum.X, bounds.Maximum.Y + 1024, bounds.Maximum.Z));
+            _protectedFrame = collision = new NavigationCollisionFrame(_snapshot, context.Tick.Value, coverage, true,
+                _protectedLogistics.Select(static b => b with { Velocity = Vector3.Zero }).ToArray(), MaximumVehicles, bodyPosesAreFixed: true);
+        }
         int allowance = Limits.WorkPerTick - _legacyWork;
         if (allowance <= 0) return false;
         var result = _geometry!.Sweep(collision, new(NavigationReadAdapter.GetObstacleIdentity(entity), from, to,

@@ -898,12 +898,17 @@ public sealed class ConveyorConstructionService
                 !request.DestinationPortBuilding.IsValid?old.Attachment:request.DestinationPortBuilding
         };
     private static bool Finite(Vector3 v)=>float.IsFinite(v.X)&&float.IsFinite(v.Y)&&float.IsFinite(v.Z);
+    private (Vector3 Start,Vector3 End)[]? _roadLinks;
     private bool OnRoad(Vector3 p)
     {
-        foreach(var edge in _battlefield.RoadEdges)
+        if(_roadLinks is null)
         {
-            Vector3 a=_battlefield.RoadNodes.First(n=>n.Key==edge.SourceNodeKey).Position;
-            Vector3 b=_battlefield.RoadNodes.First(n=>n.Key==edge.DestinationNodeKey).Position;
+            // A large map has thousands of links, so their ends are looked up once.
+            var nodes=_battlefield.RoadNodes.ToDictionary(n=>n.Key,n=>n.Position,StringComparer.Ordinal);
+            _roadLinks=[.. _battlefield.RoadEdges.Select(edge=>(nodes[edge.SourceNodeKey],nodes[edge.DestinationNodeKey]))];
+        }
+        foreach(var (a,b) in _roadLinks)
+        {
             Vector2 d=new(b.X-a.X,b.Z-a.Z),q=new(p.X-a.X,p.Z-a.Z);
             float t=Math.Clamp(Vector2.Dot(q,d)/MathF.Max(d.LengthSquared(),.01f),0,1);
             if ((q-d*t).Length()<5.4f)return true;

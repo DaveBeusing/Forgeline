@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.InteropServices;
 using ForgeLine.World;
 
 namespace ForgeLine.Navigation;
@@ -95,7 +96,7 @@ public sealed class NavigationVehicleGeometry : INavigationGeometryQuery
         if (!double.IsFinite(intervals) || !float.IsFinite((float)radius))
             return Result(frame, NavigationGeometryStatus.InvalidInput, 0, NavigationBlockReason.Unknown, null, work);
 
-        IReadOnlyList<NavigationCollisionBody> candidates = frame.Bodies;
+        ReadOnlySpan<NavigationCollisionBody> candidates = frame.BodySpan;
         if (movement.PrefilterFixedBodies && frame.BodyPosesAreFixed)
         {
             // Union the exact interval envelopes before scanning fixed bodies. A
@@ -120,7 +121,7 @@ public sealed class NavigationVehicleGeometry : INavigationGeometryQuery
                 previous = fraction;
             }
             var relevant = new List<NavigationCollisionBody>();
-            foreach (var body in frame.Bodies)
+            foreach (ref readonly NavigationCollisionBody body in frame.BodySpan)
             {
                 if (!work.TrySpend())
                     return Result(frame, NavigationGeometryStatus.BudgetExhausted, 0, NavigationBlockReason.SearchWork, null, work);
@@ -133,7 +134,7 @@ public sealed class NavigationVehicleGeometry : INavigationGeometryQuery
                     bounds.Maximum.Z < minimum.Z || bounds.Minimum.Z > maximum.Z) continue;
                 relevant.Add(body);
             }
-            candidates = relevant;
+            candidates = CollectionsMarshal.AsSpan(relevant);
         }
 
         float approved = 0;
@@ -160,10 +161,18 @@ public sealed class NavigationVehicleGeometry : INavigationGeometryQuery
 
             NavigationObstacleIdentity? blocker = null;
             NavigationBlockReason blockReason = NavigationBlockReason.None;
-            foreach (NavigationCollisionBody body in candidates)
+            double reach = NavigationCollisionBox.Radius(swept.HalfExtents) + movement.Vehicle.ClearanceMeters + 1;
+            foreach (ref readonly NavigationCollisionBody body in candidates)
             {
                 if (!work.TrySpend())
                     return Result(frame, NavigationGeometryStatus.BudgetExhausted, approved, NavigationBlockReason.SearchWork, null, work);
+                if (frame.BodyPosesAreFixed)
+                {
+                    // Spheres around both boxes that stay a meter apart rule out a contact before any box is built.
+                    Vector3 apart = body.Pose.Position - swept.Center;
+                    double touching = reach + NavigationCollisionBox.Radius(body.HalfExtents);
+                    if (NavigationCollisionBox.Dot(apart, apart) > touching * touching) continue;
+                }
                 if (body.Identity == movement.Mover) continue;
                 if (!TryObstacleEnvelope(body, frame.BodyPosesAreFixed, movement.DurationSeconds, approved, endFraction, out NavigationCollisionBox obstacle))
                     return Result(frame, NavigationGeometryStatus.InvalidInput, 0, NavigationBlockReason.Unknown, null, work);

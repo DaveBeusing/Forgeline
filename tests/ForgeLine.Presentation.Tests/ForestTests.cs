@@ -35,16 +35,35 @@ public sealed class ForestTests
     [Fact]
     public void DetailLevelsFadeIntoEachOtherWithoutAJump()
     {
-        (int Level, float Next) previous = SimpleInstanceRenderer.SelectForestLevel(2_000, 1);
+        (int Level, float Next) previous = SimpleInstanceRenderer.SelectForestLevel(2_000, 1, 7);
         Assert.Equal((0, 0f), previous);
-        for (float diameter = 2_000; diameter > 5; diameter *= .999f)
+        for (float diameter = 2_000; diameter > 5; diameter *= .9999f)
         {
-            (int Level, float Next) current = SimpleInstanceRenderer.SelectForestLevel(diameter, 1);
+            (int Level, float Next) current = SimpleInstanceRenderer.SelectForestLevel(diameter, 1, 7);
             Assert.InRange(current.Level + current.Next - previous.Level - previous.Next, 0, .02f);
             previous = current;
         }
         Assert.Equal((3, 0f), previous);
-        Assert.Equal((0, 0f), SimpleInstanceRenderer.SelectForestLevel(float.MaxValue, 1.25f));
+        Assert.Equal((0, 0f), SimpleInstanceRenderer.SelectForestLevel(float.MaxValue, 1.25f, 7));
+    }
+
+    [Fact]
+    public void AWoodChangesTreeByTreeAndFewTreesAreDrawnTwice()
+    {
+        const int trees = 20_000;
+        for (float diameter = 700; diameter > 30; diameter *= .97f)
+        {
+            int twice = 0, coarse = 0;
+            for (ulong id = 0; id < trees; id++)
+            {
+                (int level, float next) = SimpleInstanceRenderer.SelectForestLevel(diameter, 1, id);
+                if (next > 0) twice++;
+                if (level > 0) coarse++;
+            }
+            Assert.InRange(twice, 0, trees * .043);
+            // At the limit one half has changed and the other one has not.
+            if (MathF.Abs(diameter / 420 - 1) < .015f) Assert.InRange(coarse, trees * .44, trees * .56);
+        }
     }
 
     [Theory]

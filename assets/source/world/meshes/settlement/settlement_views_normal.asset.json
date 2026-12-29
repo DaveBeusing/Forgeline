@@ -1,0 +1,12 @@
+{
+  "id": "texture.world.settlement.views_normal",
+  "textureUsage": "normal",
+  "textureColorSpace": "linear",
+  "textureMaxDimension": 1152,
+  "type": "texture",
+  "source": "settlement.views.json",
+  "textureGenerateMipmaps": true,
+  "textureFormat": "bc7Unorm",
+  "textureMaxMipLevels": 4,
+  "textureCompressionQuality": "fast"
+}

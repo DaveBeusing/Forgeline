@@ -228,6 +228,38 @@ public sealed class SkirmishOpponentTests
                 scenario.GetBase(new ForgeLine.Game.PlayerId(2)).Player).DecisionsTaken > 0);
     }
 
+    [Fact]
+    public void AnOpponentOpensTheNextDepositBeforeTheOneAtHomeRunsDry()
+    {
+        SkirmishScenarioHarness scenario = SkirmishScenarioHarness.Create(startingStock: new SkirmishStartingStock(
+            FerrousOre: 500, Volatiles: 60, Silicates: 200, Steel: 2_400, Fuel: 1_200, Electronics: 1_200, Ammunition: 600));
+        var player = scenario.West.Player;
+        var entities = scenario.Simulation.Entities;
+        ResourceExtractor[] Working()
+        {
+            var working = new List<ResourceExtractor>();
+            foreach (EntityId entity in entities.Query<ResourceExtractor, CompletedBuilding>(QueryIterationOrder.StableByEntityIndex))
+                if (entities.GetComponent<CompletedBuilding>(entity).Owner == player &&
+                    entities.GetComponent<ResourceExtractor>(entity) is var extractor && extractor.ResourceId == ResourceIds.Volatiles)
+                    working.Add(extractor);
+            return [.. working];
+        }
+
+        Assert.True(scenario.RunUntil(_ => Working().Length == 1, 8_000, TestContext.Current.CancellationToken), DescribeScenario(scenario));
+        EntityId home = Working()[0].Deposit;
+        ResourceDeposit deposit = entities.GetComponent<ResourceDeposit>(home);
+        entities.SetComponent(home, ResourceDeposit.Restore(deposit.ResourceId, deposit.Bounds, deposit.TotalQuantity,
+            deposit.TotalQuantity * .2, deposit.BaseExtractionRatePerSecond, deposit.Richness, deposit.Owner));
+
+        Assert.True(scenario.RunUntil(_ => Working().Any(extractor => extractor.Deposit != home), 8_000, TestContext.Current.CancellationToken),
+            DescribeScenario(scenario));
+        // One new extractor is enough, the opponent does not take every deposit at once.
+        Assert.Equal(2, Working().Length);
+        ResourceDeposit next = entities.GetComponent<ResourceDeposit>(Working().Single(extractor => extractor.Deposit != home).Deposit);
+        Assert.True(scenario.Battlefield.Resources.Single(definition => definition.ResourceId == ResourceIds.Volatiles &&
+            next.Bounds.Minimum.X <= definition.Center.X && next.Bounds.Maximum.X >= definition.Center.X &&
+            next.Bounds.Minimum.Z <= definition.Center.Z && next.Bounds.Maximum.Z >= definition.Center.Z).Contested);
+    }
 
     [Fact]
     public void PowerRecoveryCanAddCapacityWhenFourPlantsStillCannotMeetDemand()

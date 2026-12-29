@@ -77,7 +77,7 @@ public static class StrategicMapAudit
         rules.Validate();
         rules = rules with { VitalResources = Array.AsReadOnly(rules.VitalResources.ToArray()) };
         if (map.Starts.Count > 16 || map.Resources.Count > 4096 || map.Sites.Count > 256 ||
-            map.Crossings.Count > 128 || map.RoadNodes.Count > 2048 || map.RoadEdges.Count > 8192 ||
+            map.Crossings.Count > 128 || map.RoadNodes.Count > 4096 || map.RoadEdges.Count > 8192 ||
             map.Metadata.WidthMeters > 8192 || map.Metadata.HeightMeters > 8192)
             throw new ArgumentException("Map exceeds offline audit bounds.", nameof(map));
 
@@ -349,23 +349,26 @@ public static class StrategicMapAudit
         Dictionary<string, bool> availability)
     {
         if (source is null || destination is null || source == destination) return 0;
-        var capacity = map.RoadNodes.ToDictionary(n => n.Key, _ => 0.0, StringComparer.Ordinal);
+        var closed = map.Crossings.Where(c => !availability[c.Key]).Select(c => c.LogisticsEdgeKey).ToHashSet(StringComparer.Ordinal);
+        var links = map.RoadEdges.Where(edge => !closed.Contains(edge.Key))
+            .SelectMany(edge => new[] { (From: edge.SourceNodeKey, To: edge.DestinationNodeKey, edge.CapacityPerSecond), (From: edge.DestinationNodeKey, To: edge.SourceNodeKey, edge.CapacityPerSecond) })
+            .ToLookup(link => link.From, StringComparer.Ordinal);
+        var capacity = new Dictionary<string, double>(StringComparer.Ordinal) { [source] = double.MaxValue };
         var settled = new HashSet<string>(StringComparer.Ordinal);
-        capacity[source] = double.MaxValue;
-        while (true)
+        var open = new PriorityQueue<string, double>();
+        open.Enqueue(source, -double.MaxValue);
+        while (open.TryDequeue(out string? current, out _))
         {
-            string? current = capacity.Where(p => !settled.Contains(p.Key) && p.Value > 0)
-                .OrderByDescending(p => p.Value).ThenBy(p => p.Key, StringComparer.Ordinal).Select(p => p.Key).FirstOrDefault();
-            if (current is null) return 0;
+            if (!settled.Add(current)) continue;
             if (current == destination) return capacity[current];
-            settled.Add(current);
-            foreach (var edge in map.RoadEdges.OrderBy(e => e.Key, StringComparer.Ordinal))
+            foreach (var link in links[current])
             {
-                if (map.Crossings.Any(c => c.LogisticsEdgeKey == edge.Key && !availability[c.Key])) continue;
-                string? next = edge.SourceNodeKey == current ? edge.DestinationNodeKey :
-                    edge.DestinationNodeKey == current ? edge.SourceNodeKey : null;
-                if (next is not null) capacity[next] = Math.Max(capacity[next], Math.Min(capacity[current], edge.CapacityPerSecond));
+                double reached = Math.Min(capacity[current], link.CapacityPerSecond);
+                if (reached <= capacity.GetValueOrDefault(link.To)) continue;
+                capacity[link.To] = reached;
+                open.Enqueue(link.To, -reached);
             }
         }
+        return 0;
     }
 }

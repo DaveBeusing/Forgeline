@@ -120,8 +120,9 @@ internal readonly struct ClientWorldPassRecorder(TerrainRenderer terrain, Simple
 
     public void Particles(IGraphicsCommandContext context)
     {
-        // Water lies below every cloud and reads the same scene depth, so both share one submission.
-        bool open = water?.Render(context, camera, world, visualSeconds) ?? false;
+        // Puddles and water lie below every cloud and read the same scene depth, so all share one submission.
+        bool open = terrain.RenderReflections(context, camera);
+        open |= water?.Render(context, camera, world, visualSeconds, open) ?? false;
         particles.Render(context, camera, open);
         if (open) context.EndParticlePass();
     }

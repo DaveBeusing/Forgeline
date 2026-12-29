@@ -75,6 +75,7 @@ public sealed class RenderQualityQualificationTests
                 var camera=new RtsCamera(new() { InitialTarget=target, InitialDistance=distance, MaximumDistance=2000 });
                 var measuredCamera=camera.CaptureState();
                 particles.Prepare(world,camera,1280,720,.1);particles.Prepare(world,camera,1280,720,.1);particles.Prepare(world,camera,1280,720,.1);
+                ground.Prepare(camera,1280,720);
                 Action<IGraphicsCommandContext> record=context=> {
                     if(graphics.Atmosphere.Enabled) context.SetAtmosphereView(SceneAtmosphereSettings.CreateView(camera,context.Width,context.Height));
                     var shadow=DirectionalShadowProjection.Create(camera.CaptureState(),lighting,profile.Shadows);

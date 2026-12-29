@@ -22,15 +22,11 @@ internal static class BattleTheatreMap
         var plan = new BattleTheatrePlan(scale);
         var defaults = new GeneratedMapRecipe();
         // The package is only looked at, never stored, so it needs no real asset identity.
-        GeneratedMapPackage package = GeneratedMapCompiler.Compile(defaults with
+        GeneratedMapPackage package = GeneratedMapCompiler.Compile((defaults with
         {
-            Terrain = defaults.Terrain with
-            {
-                Generation = defaults.Terrain.Generation with
-                { Seed = Seed, WidthInChunks = plan.MapSizeInChunks, HeightInChunks = plan.MapSizeInChunks }
-            },
+            Terrain = defaults.Terrain with { Generation = defaults.Terrain.Generation with { Seed = Seed } },
             SettlementProfileId = SettlementGenerator.TownProfile
-        }, new string('0', 64), token);
+        }).WithSize(plan.MapSizeInChunks, plan.MapSizeInChunks), new string('0', 64), token);
         var ground = ClientGeneratedMapStore.CreateTerrainProfile(package, assets).WithSurroundings(package.CreateTerrain());
         return new(plan, package.CreateComposition(), ClientGeneratedMapStore.CreateDecorations(package, ground, token), ground, assets, background, token);
     }

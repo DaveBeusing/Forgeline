@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.InteropServices;
 using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Economy;
@@ -19,8 +20,10 @@ public readonly record struct AutomaticResupplyDecisionMetrics(
 public sealed class AutomaticResupplyDecisionSystem : ISimulationSystem
 {
     private readonly InventoryStore _inventories;
+    private readonly ResupplyOrderIndex _orders = new();
     private readonly List<ResupplyCandidate> _candidates = new();
     private readonly List<EntityId> _rescueProviders = new();
+    private readonly List<ProviderPlace> _providerPlaces = new();
     private ulong _totalOrdersIssued;
     private ulong _totalProviderUnavailable;
 
@@ -45,7 +48,9 @@ public sealed class AutomaticResupplyDecisionSystem : ISimulationSystem
         ArgumentNullException.ThrowIfNull(context);
 
         RefreshRescueAssignments(context);
+        _orders.Rebuild(context.Entities);
         _candidates.Clear();
+        GatherProviderPlaces(context.Entities);
 
         foreach (EntityId entity in
                  context.Entities.Query<
@@ -154,6 +159,7 @@ public sealed class AutomaticResupplyDecisionSystem : ISimulationSystem
                 ClearResupplyIntentIfPresent(
                     context,
                     entity);
+                _orders.Remove(entity);
                 MarkResupplyRequested(
                     context,
                     entity,
@@ -200,6 +206,7 @@ public sealed class AutomaticResupplyDecisionSystem : ISimulationSystem
                 ClearResupplyIntentIfPresent(
                     context,
                     entity);
+                _orders.Remove(entity);
             }
 
             if (BattlefieldResupplyPlanner.TryIssueNearestProviderOrder(
@@ -209,6 +216,7 @@ public sealed class AutomaticResupplyDecisionSystem : ISimulationSystem
                     controllable.Owner,
                     context.Tick,
                     requiredResources,
+                    _orders,
                     out _))
             {
                 issued++;
@@ -371,7 +379,7 @@ public sealed class AutomaticResupplyDecisionSystem : ISimulationSystem
                 if (!recipientCanMove &&
                     (!BattlefieldResupplyPlanner.CanProviderReachImmobileRecipient(
                          context, _inventories, providerEntity, recipient,
-                         distanceSquared, provider.ResupplyRangeMeters) ||
+                         distanceSquared, provider.ResupplyRangeMeters, _orders) ||
                      !SupplyRescueTravel.ValidateRemainingRoute(context, providerEntity, recipient)))
                 {
                     return false;
@@ -472,7 +480,24 @@ public sealed class AutomaticResupplyDecisionSystem : ISimulationSystem
         BattlefieldSupplyPriority Priority,
         float ProviderDistanceSquared);
 
-    private static float DistanceSquaredToNearestProvider(
+    private readonly record struct ProviderPlace(EntityId Entity, PlayerId Owner, Vector3 Position);
+
+    // The places stand still while the units are put in order, so they are read once and not for each unit.
+    private void GatherProviderPlaces(EntityRegistry entities)
+    {
+        _providerPlaces.Clear();
+        foreach (EntityId entity in entities.Query<SupplyProvider, WorldTransform>(QueryIterationOrder.StableByEntityIndex))
+        {
+            SupplyProvider provider = entities.GetComponent<SupplyProvider>(entity);
+            if (provider.Enabled)
+            {
+                _providerPlaces.Add(new ProviderPlace(
+                    entity, provider.Owner, entities.GetComponent<WorldTransform>(entity).Position));
+            }
+        }
+    }
+
+    private float DistanceSquaredToNearestProvider(
         EntityRegistry entities,
         EntityId recipient)
     {
@@ -484,17 +509,14 @@ public sealed class AutomaticResupplyDecisionSystem : ISimulationSystem
 
         float nearest = float.PositiveInfinity;
 
-        foreach (EntityId candidate in
-                 entities.Query<SupplyProvider, WorldTransform>(
-                     QueryIterationOrder.StableByEntityIndex))
+        foreach (ref readonly ProviderPlace place in CollectionsMarshal.AsSpan(_providerPlaces))
         {
-            SupplyProvider provider = entities.GetComponent<SupplyProvider>(candidate);
-            if (candidate == recipient || !provider.Enabled || provider.Owner != controllable.Owner)
+            if (place.Entity == recipient || place.Owner != controllable.Owner)
             {
                 continue;
             }
 
-            Vector3 offset = entities.GetComponent<WorldTransform>(candidate).Position - transform.Position;
+            Vector3 offset = place.Position - transform.Position;
             nearest = MathF.Min(nearest, offset.X * offset.X + offset.Z * offset.Z);
         }
 

@@ -13,12 +13,16 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).with_name('settlement')))
 import models      # noqa: E402
 import surfaces    # noqa: E402
-from model_files import pack, write_json    # noqa: E402
+import damage     # noqa: E402
+from model_files import pack, write_json, write_views    # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 WORLD = ROOT / 'assets/source/world'
 PREFIX = 'mesh.world.settlement.'
 MATERIAL = 'material.world.settlement'
+LARGE = 9           # houses of this size in meters end with a card that shows pictures of them
+SURFACE = dict(baseColorFactor=[1, 1, 1, 1], metallicFactor=1, roughnessFactor=1, baseColorTexture='texture.world.settlement.base',
+               normalTexture='texture.world.settlement.normal', ormTexture='texture.world.settlement.orm', uvScale=[1, 1])
 
 
 def pin_bounds(mesh, lo, hi):
@@ -63,19 +67,67 @@ def write_textures():
             textureMaxMipLevels=mips, textureCompressionQuality='balanced'))
     folder = WORLD / 'materials/common'
     write_json(folder / 'settlement.asset.json', dict(id=MATERIAL, type='material', source='settlement.material.json'))
-    write_json(folder / 'settlement.material.json', dict(
-        baseColorFactor=[1, 1, 1, 1], metallicFactor=1, roughnessFactor=1, baseColorTexture='texture.world.settlement.base',
-        normalTexture='texture.world.settlement.normal', ormTexture='texture.world.settlement.orm', uvScale=[1, 1]))
+    write_json(folder / 'settlement.material.json', SURFACE)
+
+
+def write_damage(name, recipe, meshes, lo, hi, folder):
+    """Use the original coordinates and material. Derived assets never enter the procedural model palette."""
+    folder.mkdir(parents=True, exist_ok=True)
+    report = {}
+    for state in damage.STATES:
+        entry = dict(originalBounds=[lo.tolist(), hi.tolist()], triangles=[], sha256=[], visibleBounds=[], parts=[])
+        for level, source in enumerate(meshes):
+            mesh = damage.derive(source, recipe, state, lo, hi)
+            visible = np.asarray(mesh.positions)
+            entry['visibleBounds'].append([visible.min(0).tolist(), visible.max(0).tolist()])
+            sort_parts(mesh)
+            entry['parts'].append(ranges(mesh))
+            pin_bounds(mesh, lo, hi)
+            suffix = f'_lod{level}' if level else ''
+            stem = f'{name}.{state}{suffix}'
+            path = folder / f'{stem}.glb'
+            entry['triangles'].append(pack(mesh, path))
+            entry['sha256'].append(hashlib.sha256(path.read_bytes()).hexdigest())
+            definition = dict(id=PREFIX + 'damage.' + stem, type='mesh', source=path.name, materialReferences=[MATERIAL])
+            if not level:
+                distance = recipe.get('distance', 260)
+                definition['lods'] = [dict(level=i, assetId=f'{PREFIX}damage.{name}.{state}_lod{i}',
+                                          maxDistance=distance * (1 if i == 1 else 3)) for i in range(1, len(meshes))]
+            write_json(folder / f'{stem}.asset.json', definition)
+        report[state] = entry
+    section_levels = [damage.collapse_sections(source, recipe, lo, hi) for source in meshes]
+    report['collapseSections'] = []
+    for section in range(len(section_levels[0])):
+        entry = dict(triangles=[], sha256=[])
+        for level, sections in enumerate(section_levels):
+            mesh = sections[section]
+            sort_parts(mesh)
+            pin_bounds(mesh, lo, hi)
+            suffix = f'_lod{level}' if level else ''
+            stem = f'{name}.collapse{section}{suffix}'
+            path = folder / f'{stem}.glb'
+            entry['triangles'].append(pack(mesh, path))
+            entry['sha256'].append(hashlib.sha256(path.read_bytes()).hexdigest())
+            definition = dict(id=PREFIX + 'damage.' + stem, type='mesh', source=path.name, materialReferences=[MATERIAL])
+            if not level:
+                distance = recipe.get('distance', 260)
+                definition['lods'] = [dict(level=i, assetId=f'{PREFIX}damage.{name}.collapse{section}_lod{i}',
+                                          maxDistance=distance * (1 if i == 1 else 3)) for i in range(1, len(meshes))]
+            write_json(folder / f'{stem}.asset.json', definition)
+        report['collapseSections'].append(entry)
+    return report
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, default=WORLD / 'meshes/settlement', help='folder for the models')
     parser.add_argument('--models-only', action='store_true', help='keep the textures')
+    parser.add_argument('--damage-only', action='store_true', help='write derived building damage without touching intact exports or textures')
     arguments = parser.parse_args()
     kit = json.loads((WORLD / 'authoring/settlement.kit.json').read_text(encoding='utf-8'))
     arguments.output.mkdir(parents=True, exist_ok=True)
-    report = {}
+    report, views = {}, []
+    damage_report = {}
     for name in kit['models']:
         recipe = resolve(kit, name)
         meshes = [models.build(recipe, detail) for detail in models.levels(recipe)]
@@ -85,6 +137,10 @@ def main():
         near = np.asarray(meshes[0].positions)
         if (near.min(0) < lo - .0005).any() or (near.max(0) > hi + .0005).any():
             raise ValueError(f'The near form of {name} is larger than its reduced forms.')
+        if recipe['form'] in models.FOUNDED:
+            damage_report[name] = write_damage(name, recipe, meshes, lo, hi, arguments.output / 'damage')
+        if arguments.damage_only:
+            continue
         triangles = []
         for level, mesh in enumerate(meshes):
             sort_parts(mesh)
@@ -94,18 +150,35 @@ def main():
             triangles.append(pack(mesh, path))
             definition = dict(id=PREFIX + name + suffix, type='mesh', source=path.name, materialReferences=[MATERIAL])
             if not level:
+                card = len(meshes) == 3 and (hi - lo).max() >= LARGE
                 distance = recipe.get('distance', 260)
-                definition['lods'] = [dict(level=i, assetId=f'{PREFIX}{name}_lod{i}', maxDistance=distance * (1 if i == 1 else 3))
-                                      for i in range(1, len(meshes))]
+                definition['lods'] = [dict(level=i, assetId=f'{PREFIX}{name}_lod{i}', maxDistance=distance * (1, 3, 6)[i - 1])
+                                      for i in range(1, len(meshes) + card)]
+                if card:
+                    views.append(f'{PREFIX}{name}_lod1')
             write_json(arguments.output / f'{name}{suffix}.asset.json', definition)
+        if card:
+            triangles.append(2)
         size = [round(float(v), 3) for v in hi - lo]
         report[name] = dict(sizeMeters=size, centreMeters=[round(float(v), 3) for v in ((lo + hi) / 2)[[0, 2]]], triangles=triangles,
                             sha256=hashlib.sha256((arguments.output / f'{name}.glb').read_bytes()).hexdigest())
         if len(meshes) > 2:
             report[name]['parts'] = ranges(meshes[0])
-    write_json(arguments.output / 'exports.json', report)
-    if not arguments.models_only:
+    original_folder = WORLD / 'meshes/settlement' if arguments.damage_only else arguments.output
+    original_hashes = {}
+    for name in damage_report:
+        original_hashes[name] = []
+        for level in range(3):
+            suffix = f'_lod{level}' if level else ''
+            path = original_folder / f'{name}{suffix}.glb'
+            original_hashes[name].append(hashlib.sha256(path.read_bytes()).hexdigest())
+    write_json(arguments.output / 'damage' / 'damage-exports.json',
+               dict(version=1, material=MATERIAL, models=damage_report, originalMeshesSha256=original_hashes))
+    if not arguments.damage_only:
+        write_json(arguments.output / 'exports.json', report)
+    if not arguments.models_only and not arguments.damage_only:
         write_textures()
+        write_views(WORLD, 'settlement', 48, 5, views, [(MATERIAL, f'{MATERIAL}.views', SURFACE)], 'texture.world.settlement.', lambda stem: f'{PREFIX}{stem}_lod3')
     for name, entry in report.items():
         print(f"{name:22} {entry['triangles']}  {entry['sizeMeters']}")
 
