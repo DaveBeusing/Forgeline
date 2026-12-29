@@ -58,8 +58,9 @@ public sealed class WaterRenderer : IDisposable
 
     internal static IGraphicsPipeline CreatePipeline(IGraphicsPipelineFactory graphics, TerrainSurfaceDetailSettings detail)
     {
+        string reflections = graphics.SceneReflections ? "#define SCENE_REFLECTIONS 1\n" : "";
         string defines = PresentationShaders.SceneDefines(graphics) + (detail.Enabled ? "#define DETAIL 1\n#define WAVES 4\n" : "#define DETAIL 0\n#define WAVES 2\n") +
-            (graphics.LocalLights.Enabled ? "#define LOCAL_LIGHTS 1\n" : "");
+            (graphics.LocalLights.Enabled ? "#define LOCAL_LIGHTS 1\n" : "") + reflections;
         var elements = new List<GraphicsVertexElement>
         {
             new("POSITION", 0, GraphicsVertexElementFormat.Float4, 0),
@@ -68,9 +69,10 @@ public sealed class WaterRenderer : IDisposable
         for (int i = 0; i < WaterRipples.Maximum; i++)
             elements.Add(new("RIPPLE", i, GraphicsVertexElementFormat.Float4, i * 16, 1, GraphicsVertexInputRate.PerInstance, 1));
         return graphics.CreateGraphicsPipeline(new GraphicsPipelineDescription(
-            PresentationShaders.Vertex("Water.vs.hlsl", "WaterVertex.hlsl"), PresentationShaders.Pixel("Water.ps.hlsl", "WaterPixel.hlsl", defines))
+            PresentationShaders.Vertex("Water.vs.hlsl", "WaterVertex.hlsl", reflections), PresentationShaders.Pixel("Water.ps.hlsl", "WaterPixel.hlsl", defines))
         {
-            VertexRootConstantCount = RootConstantCount, CullMode = GraphicsCullMode.None, AlphaBlendEnabled = true, SceneDepthReceiver = true, LocalLightReceiver = graphics.LocalLights.Enabled,
+            VertexRootConstantCount = RootConstantCount, CullMode = GraphicsCullMode.None, AlphaBlendEnabled = true, SceneDepthReceiver = true,
+            SceneColorReceiver = graphics.SceneReflections, LocalLightReceiver = graphics.LocalLights.Enabled,
             FadesSurfaceAlpha = graphics.AmbientOcclusion.Enabled && !graphics.TemporalAntialiasing,
             TargetFormat = PresentationShaders.SceneFormat(graphics), VertexElements = [.. elements]
         });
@@ -80,7 +82,8 @@ public sealed class WaterRenderer : IDisposable
     /// Returns true if water was drawn. Then the submission for readers of the scene depth is still open, so that the
     /// particles can follow, and the caller has to end it.
     /// </summary>
-    public bool Render(IGraphicsCommandContext context, RtsCamera camera, RenderWorld world, double seconds)
+    /// <param name="passOpen">Wet ground has already opened the submission, with reflections.</param>
+    public bool Render(IGraphicsCommandContext context, RtsCamera camera, RenderWorld world, double seconds, bool passOpen = false)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(camera);
@@ -108,7 +111,7 @@ public sealed class WaterRenderer : IDisposable
         Vector3 color = _water!.Course.Color;
         (constants[40], constants[41], constants[42]) = (color.X, color.Y, color.Z);
 
-        context.BeginParticlePass();
+        if (!passOpen) context.BeginParticlePass(reflects: true);
         context.MarkTiming(GraphicsTimingPass.Terrain);
         context.SetPipeline(_pipeline);
         context.SetVertexConstants(constants);

@@ -45,6 +45,18 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Generated replay validation failed.' }
     dotnet $headless --generated-map $first --generated-asset-sha256 ('b' * 64) --ticks 1
     if ($LASTEXITCODE -ne 1) { throw 'Asset conflict must return a controlled failure (exit 1).' }
+    # The largest size uses the second geography profile. A town exercises the obstacle limits of the match.
+    $large = Join-Path $runRoot 'large'
+    dotnet $compiler --generate-map --seed 1 --width-chunks 32 --height-chunks 32 --settlement-profile settlement.town.v1 --scatter-density 0 --output $large --asset-sha256 $assetIdentity
+    if ($LASTEXITCODE -ne 0) { throw 'Large map generation failed.' }
+    $largeSave = Join-Path $runRoot 'large.save.json'
+    $largeArgs = @('--generated-map', $large, '--generated-asset-sha256', $assetIdentity)
+    dotnet $headless @largeArgs --profile validation --ticks 20 --save-output $largeSave
+    if ($LASTEXITCODE -ne 0) { throw 'Large headless match failed.' }
+    dotnet $headless @largeArgs --load-input $largeSave
+    if ($LASTEXITCODE -ne 0) { throw 'Large save recovery failed.' }
+    dotnet $compiler --generate-map --seed 1 --width-chunks 33 --height-chunks 33 --output (Join-Path $runRoot 'too-large') --asset-sha256 $assetIdentity
+    if ($LASTEXITCODE -ne 1) { throw 'A map above the largest size was accepted.' }
     dotnet $compiler --generate-map --seed invalid --output (Join-Path $runRoot 'invalid') --asset-sha256 $assetIdentity
     if ($LASTEXITCODE -ne 1) { throw 'Invalid seed must return a controlled failure (exit 1).' }
     Write-Host "Generated map contracts passed: $runRoot; manifest=$manifest."

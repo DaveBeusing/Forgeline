@@ -14,7 +14,7 @@ public sealed class BiomeTerrainMaterialNativeTests
     private static readonly JsonSerializerOptions ReportOptions = new() { WriteIndented = true };
 
     [Fact]
-    public void ExplicitBiomeProfileKeepsThirteenBindingsAndNoPerFrameFieldWork()
+    public void ExplicitBiomeProfileKeepsItsSamplesAndNoPerFrameFieldWork()
     {
         var world = BiomeTerrainMaterialTests.Flat(new(-1, 0), new(0, 0));
         var field = new BiomeTerrainMaterialTests.Field((x, z) =>
@@ -50,10 +50,10 @@ public sealed class BiomeTerrainMaterialNativeTests
             byte[] pixels = graphics.CaptureFrame(GraphicsColor.ForgeLineClear, c => renderer.Render(c, camera));
             Assert.Equal(pixels, graphics.CaptureFrame(GraphicsColor.ForgeLineClear, c => renderer.Render(c, camera)));
             Assert.Equal(640 * 360 * 4, pixels.Length);
-            Assert.Equal(renderer.LastDiagnostics.VisibleChunks, renderer.LastDiagnostics.DrawCalls);
-            Assert.InRange(renderer.LastDiagnostics.DrawCalls, 1, 2);
+            Assert.Equal(1, renderer.LastDiagnostics.DrawCalls);
+            Assert.Equal(2, renderer.LastDiagnostics.VisibleChunks);
             Assert.Equal(0, renderer.LastDiagnostics.TextureBindingsPerDraw);
-            Assert.Equal(13, renderer.LastDiagnostics.MaximumTextureSamplesPerPixel);
+            Assert.Equal(20, renderer.LastDiagnostics.MaximumTextureSamplesPerPixel);
             Assert.Equal(preparedQueries, field.Calls);
             if (regular is null) regular = pixels;
             else Assert.NotEqual(regular, pixels);

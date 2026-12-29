@@ -63,6 +63,24 @@ public sealed class SoldierPosesNativeTests
         }
     }
 
+    [Fact]
+    public void JointsOnTheGraphicsCardAreReadableBeforeTheyAreBound()
+    {
+        using var platform = new WindowsPlatform();
+        using var window = platform.CreateWindow(new("FORGELINE Soldiers", Width, Height));
+        using var graphics = GraphicsDeviceFactory.CreateForWindow(window, new() { ForceSoftwareAdapter = true, EnableVSync = false, EnableDebugLayer = true });
+        using var renderer = new SimpleInstanceRenderer(graphics, CardSelectionTests.Assets.Value, unitHighlights: true) { WritesFromTables = true };
+        var camera = new RtsCamera(new() { InitialDistance = 26 });
+        RenderWorld world = SoldierPosesTests.World(SoldierPosesTests.Instance(1, camera.Target, new(true, InfantryAction.Walk, .37, true)));
+        int posed = 0;
+        for (int i = 0; i < 4; i++)
+            graphics.RenderFrame(GraphicsColor.ForgeLineClear, context => { renderer.Render(context, camera, world, 1); posed += (int)renderer.PreparationReuse.DeformedPoses; });
+        graphics.WaitForIdle();
+        Assert.True(posed > 0);
+        // Machines without the debug layer only check that the pictures are drawn.
+        Assert.Equal(0, graphics.Diagnostics.Debug.ErrorCount);
+    }
+
     /// <summary>The same pipelines without the joints, and the vertices that belong to them.</summary>
     private sealed record PlainPipelines : IDisposable
     {

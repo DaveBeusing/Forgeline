@@ -77,6 +77,36 @@ public sealed class StalledUnitReliefTests
         Assert.True(entities.HasComponent<ResupplyOrder>(squad));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ATruckInTheLaneOfABlockedBayMakesRoom(bool waitsForTheSameBay)
+    {
+        using var scene = CentralDivideScenario.Create(CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Gameplay, 2026) with
+        { Participants = CentralDivideScenario.CreateDefaultParticipants(false, false) }, TestContext.Current.CancellationToken);
+        var entities = scene.Simulation.Entities;
+        var owner = new PlayerId(1);
+        var bay = scene.GetBase(owner).CommandCore;
+        var units = DirectorateContent.CreateUnitCatalog();
+        var first = scene.UnitFactory.Create(units[UnitIds.SupplyTruck], new(429, 6.3f, 1550.5f), owner);
+        var second = scene.UnitFactory.Create(units[UnitIds.SupplyTruck], new(487, 6.1f, 1551), owner);
+        Assert.True(scene.Inventories.Add(entities.GetComponent<InventoryStorage>(bay).InventoryId, ResourceIds.Fuel, 300).Succeeded);
+        entities.AddComponent(first, new SupplyLoadingOrder(bay, scene.Simulation.CurrentTick));
+        scene.Simulation.RunTicks(2, TestContext.Current.CancellationToken);
+        if (waitsForTheSameBay) entities.AddComponent(second, new SupplyLoadingOrder(bay, scene.Simulation.CurrentTick));
+
+        SupplyTruck supply = entities.GetComponent<SupplyTruck>(first);
+        double loaded = scene.Inventories.GetQuantity(supply.InventoryId, ResourceIds.Fuel);
+        for (int tick = 0; tick < 4000 && loaded < 1; tick++)
+        {
+            scene.Simulation.AdvanceOneTick();
+            loaded = scene.Inventories.GetQuantity(supply.InventoryId, ResourceIds.Fuel);
+        }
+
+        Assert.True(loaded >= 1, $"first={entities.GetComponent<WorldTransform>(first).Position} " +
+            $"{(entities.TryGetComponent(first, out VehicleDockVisit visit) ? visit : default)}; second={entities.GetComponent<WorldTransform>(second).Position}");
+    }
+
     [Fact]
     public void ATruckBesideADockExitRollsClearOfTheDepartingTruck()
     {

@@ -180,7 +180,8 @@ public sealed class BattleTheatre : IDisposable
             snapshot.Intelligence, snapshot.SessionId, snapshot.PlayerExperience, playerActions: snapshot.PlayerActions,
             vfxMetrics: snapshot.VfxMetrics, strategicOverlay: snapshot.StrategicOverlay)
         {
-            ChunkDecorations = snapshot.ChunkDecorations, DecalMetrics = snapshot.DecalMetrics, GroundMarks = groundMarks
+            ChunkDecorations = snapshot.ChunkDecorations, SettlementDamage = snapshot.SettlementDamage,
+            DecalMetrics = snapshot.DecalMetrics, GroundMarks = groundMarks
         };
         string fingerprint = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new
         {

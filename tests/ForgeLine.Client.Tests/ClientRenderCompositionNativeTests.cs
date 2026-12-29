@@ -116,7 +116,7 @@ public sealed class ClientRenderCompositionNativeTests
         {
             int width = graphics.Diagnostics.Surface.Width, height = graphics.Diagnostics.Surface.Height;
             shadows = DirectionalShadowProjection.Create(camera, width, height, SceneLightingSettings.Default, graphics.DirectionalShadows, steady: true);
-            terrain.Prepare(camera, width, height, shadows);
+            terrain.Prepare(camera, width, height);
             if (streaming && !publishedAfterTerrainPrepare && instances.LastDiagnostics.RuntimeMeshInstances > 0)
             {
                 long loadedBefore = instances.StreamingDiagnostics!.Value.Loaded;
@@ -212,7 +212,7 @@ public sealed class ClientRenderCompositionNativeTests
         {
             int width = graphics.Diagnostics.Surface.Width, height = graphics.Diagnostics.Surface.Height;
             shadows = DirectionalShadowProjection.Create(camera, width, height, SceneLightingSettings.Default, graphics.DirectionalShadows, steady: true);
-            terrain.Prepare(camera, width, height, shadows);
+            terrain.Prepare(camera, width, height);
             particles.Prepare(world, camera, width, height, 0);
             instances.Prepare(camera, world, new(width, height, 1, shadows, graphics.DirectionalShadows.MaximumCasters, 3) { KeepsShadows = true });
         }

@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.damage.water_tower.damaged_lod2",
+  "type": "mesh",
+  "source": "water_tower.damaged_lod2.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

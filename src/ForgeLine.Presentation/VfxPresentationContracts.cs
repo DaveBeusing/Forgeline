@@ -126,6 +126,9 @@ public readonly record struct VfxFeaturePresentationMetadata(
     bool Continuous = false,
     ulong SpawnedAtTick = 0)
 {
+    /// <summary>Speed of the unit that caused the effect at that moment, in meters per second.</summary>
+    public Vector3 SourceVelocity { get; init; }
+
     public static VfxFeaturePresentationMetadata None =>
         default;
 

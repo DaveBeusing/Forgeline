@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted for presentation ownership and bounded resource contracts. Performance and visual acceptance require measured qualification.
+Accepted for presentation ownership and bounded resource contracts. Performance and visual acceptance require measured qualification. The parts about terrain chunks are superseded by [Complete terrain at every distance](CompleteTerrainAtEveryDistance.md).
 
 ## Decision
 

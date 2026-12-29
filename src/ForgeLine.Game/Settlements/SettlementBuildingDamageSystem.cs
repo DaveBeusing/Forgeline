@@ -16,6 +16,7 @@ public sealed class SettlementBuildingDamageSystem(SettlementBuildingState build
         ArgumentNullException.ThrowIfNull(context);
         if (_lastTick == context.Tick) return;
         _lastTick = context.Tick;
+        buildings.BeginDamageTick(context.Tick);
         ChangedBuildingsThisTick = 0;
         foreach (CombatEvent item in combat.Events)
         {

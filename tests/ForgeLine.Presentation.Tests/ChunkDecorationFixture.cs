@@ -1,11 +1,24 @@
 using System.Numerics;
 using ForgeLine.Simulation;
+using ForgeLine.Game;
 using ForgeLine.World;
 
 namespace ForgeLine.Presentation.Tests;
 
 internal static class ChunkDecorationFixture
 {
+    internal static ChunkDecorationSnapshot Settlement(SettlementPlan plan)
+    {
+        var coordinates = plan.Objects.Select(item => new ChunkCoordinate(item.X / 256000, item.Z / 256000)).Distinct().ToArray();
+        if (coordinates.Length == 0) return new([]);
+        var recipe = new WorldGenerationRecipe { Origin = new(coordinates.Min(value => value.X), coordinates.Min(value => value.Z)),
+            WidthInChunks = coordinates.Max(value => value.X) - coordinates.Min(value => value.X) + 1,
+            HeightInChunks = coordinates.Max(value => value.Z) - coordinates.Min(value => value.Z) + 1 };
+        var generator = new EnvironmentScatterGenerator(recipe, EnvironmentScatterProfile.Temperate(densityPermille: 0, maximumTotalInstances: 1),
+            new Field(), new ScatterClearanceIndex([]));
+        return new(coordinates.Select(generator.GenerateChunk), plan);
+    }
+
     internal static EnvironmentScatterChunk[] Generate(int count, int side = 2, ChunkCoordinate origin = default,
         int heightMillimeters = 16000)
     {
