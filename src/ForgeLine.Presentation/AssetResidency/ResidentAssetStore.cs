@@ -40,7 +40,9 @@ internal sealed partial class ResidentAssetStore : IDisposable
     private readonly PreparedAssetSet _prepared;
     private long _residentTextureMipBytes;
     private readonly long _residentBudget;
-    internal const long MaximumResidentBytes = 96 * 1024 * 1024;
+    // The integrated complete visual catalog has a conservative logical upper bound of 186,295,104 B.
+    // This pinned-payload policy is separate from allocator/VRAM totals and streaming/frame budgets.
+    internal const long MaximumResidentBytes = 192 * 1024 * 1024;
     internal bool RequiredReady { get; private set; }
     internal PreparedAssetSet Prepared => _prepared;
     internal long ResidentTextureMipBytes => _residentTextureMipBytes;
@@ -93,7 +95,7 @@ internal sealed partial class ResidentAssetStore : IDisposable
     {
         if (_streamer is not null) return;
         if (checked(_residentMeshBytes + _residentTextureMipBytes + bytes) > _residentBudget)
-            throw new InvalidDataException("Required pinned visual assets exceed the 96 MiB resident policy.");
+            throw new InvalidDataException("Required pinned visual assets exceed the configured resident policy.");
     }
 
     public ResidentAssetStore(
