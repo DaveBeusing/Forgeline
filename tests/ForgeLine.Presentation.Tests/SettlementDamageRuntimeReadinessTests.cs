@@ -41,6 +41,7 @@ public sealed class SettlementDamageRuntimeReadinessTests
         using var resources = new RuntimeWorldAssetResources(stage.Graphics, catalog);
         var store = (ResidentAssetStore)typeof(RuntimeWorldAssetResources).GetProperty("Store", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(resources)!;
         prepared = store.Prepared;
+        Report("prepared-cpu-before-gpu-mesh-publication", resources);
         try
         {
             // Existing complete-catalog roots and strict bindings; the documented startup allowance is separate from residency.
