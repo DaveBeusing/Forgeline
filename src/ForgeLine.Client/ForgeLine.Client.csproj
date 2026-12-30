@@ -23,6 +23,8 @@
     <Content Include="../../assets/source/audio/ui/*.wav" Link="assets/runtime/audio/ui/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="../../assets/source/audio/ui/NOTICE.txt" Link="ThirdPartyNotices/UiAudio.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="../../assets/source/audio/NOTICE.txt" Link="ThirdPartyNotices/IndustrialAudio.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../assets/source/maps/LICENCES.md" Link="ThirdPartyNotices/MapData.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../assets/source/maps/ODbL-1.0.txt" Link="ThirdPartyNotices/ODbL-1.0.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <ProjectReference Include="../ForgeLine.Platform.Windows/ForgeLine.Platform.Windows.csproj" />
     <ProjectReference Include="../ForgeLine.Graphics/ForgeLine.Graphics.csproj" />
     <ProjectReference Include="../ForgeLine.Audio/ForgeLine.Audio.csproj" />

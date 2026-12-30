@@ -20,6 +20,14 @@ WORLD = ROOT / 'assets/source/world'
 PREFIX = 'mesh.world.forest.'
 MATERIAL = 'material.world.forest.'
 TEXTURE = 'texture.world.forest.'
+# What only one climate shows has its name in the id, so that other matches do not load it.
+WINTER = 'world.winter.forest'
+
+
+def season_id(kind, season, views=False):
+    if season == 'winter':
+        return f'{kind}.{WINTER}' + ('_views' if views else '')
+    return f'{kind}.world.forest.' + ('views_' if views else '') + season
 
 
 def recipes(kit):
@@ -41,7 +49,7 @@ def pin_bounds(mesh, lo, hi):
 
 
 def material(season):
-    return dict(baseColorFactor=[1, 1, 1, 1], metallicFactor=0, roughnessFactor=1, baseColorTexture=TEXTURE + season,
+    return dict(baseColorFactor=[1, 1, 1, 1], metallicFactor=0, roughnessFactor=1, baseColorTexture=season_id('texture', season),
                 normalTexture=TEXTURE + 'normal', ormTexture=TEXTURE + 'orm', uvScale=[1, 1], foliage=True)
 
 
@@ -51,12 +59,12 @@ def write_textures(pictures):
     for name, usage, space, size, mips in (*((season, 'baseColor', 'srgb', 1024, 5) for season in atlas.SEASONS),
                                            ('normal', 'normal', 'linear', 512, 4), ('orm', 'orm', 'linear', 512, 4)):
         write_json(folder / f'forest_{name}.asset.json', dict(
-            id=TEXTURE + name, type='texture', source=f'forest_{name}.png', textureUsage=usage, textureColorSpace=space,
+            id=season_id('texture', name) if name in atlas.SEASONS else TEXTURE + name, type='texture', source=f'forest_{name}.png', textureUsage=usage, textureColorSpace=space,
             textureGenerateMipmaps=True, textureMaxDimension=size, textureFormat='bc7Unorm', textureMaxMipLevels=mips,
             textureCompressionQuality='balanced'))
     folder = WORLD / 'materials/common'
     for season in atlas.SEASONS:
-        write_json(folder / f'forest_{season}.asset.json', dict(id=MATERIAL + season, type='material', source=f'forest_{season}.material.json'))
+        write_json(folder / f'forest_{season}.asset.json', dict(id=season_id('material', season), type='material', source=f'forest_{season}.material.json'))
         write_json(folder / f'forest_{season}.material.json', material(season))
 
 
@@ -97,7 +105,7 @@ def main():
     write_json(arguments.output / 'exports.json', report)
     if not arguments.models_only:
         write_views(WORLD, 'forest', 64, 4, views, [
-            (MATERIAL + season, f'{MATERIAL}views_{season}', material(season)) for season in atlas.SEASONS], TEXTURE, lambda stem: f'{PREFIX}{stem}_lod3')
+            (season_id('material', season), season_id('material', season, views=True), material(season)) for season in atlas.SEASONS], TEXTURE, lambda stem: f'{PREFIX}{stem}_lod3')
         write_textures(atlas.Atlas())
 
 
