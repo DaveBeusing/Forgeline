@@ -100,6 +100,15 @@ public sealed class SceneryBreakChunk
     internal SceneryBreakChunk Known(ReadOnlySpan<ulong> crushed, ReadOnlySpan<ulong> blasted) =>
         new(Coordinate, crushed.ToArray(), blasted.ToArray(), [.. _turns]);
 
+    /// <summary>Adds the places that this chunk has more than an earlier state of it.</summary>
+    public void AddNew(SceneryBreakChunk? earlier, List<int> cells)
+    {
+        ArgumentNullException.ThrowIfNull(cells);
+        for (int word = 0; word < Words; word++)
+            for (ulong bits = _crushed[word] & ~(earlier?._crushed[word] ?? 0) | _blasted[word] & ~(earlier?._blasted[word] ?? 0); bits != 0; bits &= bits - 1)
+                cells.Add(word * 64 + BitOperations.TrailingZeroCount(bits));
+    }
+
     internal static bool Has(ReadOnlySpan<ulong> bits, int cell) => (bits[cell >> 6] >> cell & 1) != 0;
     private static int TurnOfCell(int cell) => cell / CellsPerSide / 2 * TurnsPerSide + cell % CellsPerSide / 2;
 
@@ -109,14 +118,14 @@ public sealed class SceneryBreakChunk
         return Has(bits, first) || Has(bits, first + 1) || Has(bits, first + CellsPerSide) || Has(bits, first + CellsPerSide + 1);
     }
 
-    internal static (ChunkCoordinate Chunk, int Cell) At(Vector2 place)
+    public static (ChunkCoordinate Chunk, int Cell) At(Vector2 place)
     {
         int x = (int)MathF.Floor(place.X / CellMeters), z = (int)MathF.Floor(place.Y / CellMeters);
         int chunkX = (int)Math.Floor(x / (double)CellsPerSide), chunkZ = (int)Math.Floor(z / (double)CellsPerSide);
         return (new(chunkX, chunkZ), (z - chunkZ * CellsPerSide) * CellsPerSide + x - chunkX * CellsPerSide);
     }
 
-    internal static Vector2 Middle(ChunkCoordinate chunk, int cell) => new Vector2(
+    public static Vector2 Middle(ChunkCoordinate chunk, int cell) => new Vector2(
         chunk.X * CellsPerSide + cell % CellsPerSide + .5f, chunk.Z * CellsPerSide + cell / CellsPerSide + .5f) * CellMeters;
 }
 
@@ -125,6 +134,15 @@ public sealed class SceneryBreakChunk
 public sealed record SceneryBreakSnapshot(IReadOnlyList<SceneryBreakChunk> Chunks, IReadOnlyList<WitnessedSceneryBreak> Witnessed, ulong Revision)
 {
     public static SceneryBreakSnapshot Empty { get; } = new([], [], 0);
+    /// <summary>The side that knows this.</summary>
+    public FactionId Faction { get; init; }
+
+    public SceneryBreakPlace At(Vector2 place)
+    {
+        (ChunkCoordinate chunk, int cell) = SceneryBreakChunk.At(place);
+        foreach (SceneryBreakChunk known in Chunks) if (known.Coordinate == chunk) return known[cell];
+        return default;
+    }
 }
 
 /// <summary>
@@ -241,7 +259,7 @@ public sealed class SceneryKnowledge : ISimulationSystem
         _scenery = scenery ?? throw new ArgumentNullException(nameof(scenery));
         _intelligence = intelligence ?? throw new ArgumentNullException(nameof(intelligence));
         ArgumentNullException.ThrowIfNull(factions);
-        _factions = [.. factions.Distinct().OrderBy(static faction => faction.Value).Select(static faction => (faction, new State()))];
+        _factions = [.. factions.Distinct().OrderBy(static faction => faction.Value).Select(static faction => (faction, new State(faction)))];
     }
 
     public SimulationPhase Phase => SimulationPhase.SnapshotEvents;
@@ -314,7 +332,7 @@ public sealed class SceneryKnowledge : ISimulationSystem
 
     private sealed class Known { internal readonly ulong[] Crushed = new ulong[SceneryBreakChunk.Words], Blasted = new ulong[SceneryBreakChunk.Words]; }
 
-    private sealed class State
+    private sealed class State(FactionId faction)
     {
         internal readonly Dictionary<ChunkCoordinate, Known> Chunks = [];
         /// <summary>Chunks with breaks that this side has not seen.</summary>
@@ -323,7 +341,7 @@ public sealed class SceneryKnowledge : ISimulationSystem
         internal readonly List<ChunkCoordinate> Gone = [];
         internal readonly List<WitnessedSceneryBreak> Fresh = [];
         private readonly Dictionary<ChunkCoordinate, SceneryBreakChunk> _shown = [];
-        internal SceneryBreakSnapshot Snapshot { get; private set; } = SceneryBreakSnapshot.Empty;
+        internal SceneryBreakSnapshot Snapshot { get; private set; } = SceneryBreakSnapshot.Empty with { Faction = faction };
 
         internal Known Learn(ChunkCoordinate chunk, int cell, SceneryBreak kind)
         {
@@ -338,7 +356,7 @@ public sealed class SceneryKnowledge : ISimulationSystem
             Fresh.RemoveAll(item => item.Tick + FreshTicks < tick);
             foreach (ChunkCoordinate chunk in Changed) _shown[chunk] = scenery.Get(chunk).Known(Chunks[chunk].Crushed, Chunks[chunk].Blasted);
             Changed.Clear();
-            Snapshot = new([.. _shown.Values.OrderBy(static chunk => chunk.Coordinate.Z).ThenBy(static chunk => chunk.Coordinate.X)], [.. Fresh], Snapshot.Revision + 1);
+            Snapshot = Snapshot with { Chunks = [.. _shown.Values.OrderBy(static chunk => chunk.Coordinate.Z).ThenBy(static chunk => chunk.Coordinate.X)], Witnessed = [.. Fresh], Revision = Snapshot.Revision + 1 };
         }
     }
 }

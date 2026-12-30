@@ -25,7 +25,7 @@ public sealed partial class SimpleInstanceRenderer
     private ScenerySelector? _scenery;
     private SceneryField? _sceneryField;
     private object? _sceneryMatch;
-    private int _sceneryGone;
+    private int _sceneryGone, _sceneryBroken;
     private readonly List<SceneryMesh> _sceneryMeshes = [];
     private readonly List<SceneryRun> _sceneryRuns = [];
     private IGraphicsBuffer? _sceneryVertices, _sceneryIndices;
@@ -93,7 +93,7 @@ public sealed partial class SimpleInstanceRenderer
         }
         if (fresh || !ReferenceEquals(_sceneryMatch, removals.Match))
         {
-            _sceneryMatch = removals.Match; _sceneryGone = 0;
+            _sceneryMatch = removals.Match; _sceneryGone = _sceneryBroken = 0;
             _scenery.Reset(); _scenery.Use(_sceneryField!);
             fresh = true;
         }
@@ -102,12 +102,16 @@ public sealed partial class SimpleInstanceRenderer
             (int chunk, int item) = removals.Gone[_sceneryGone];
             _scenery.Remove(_sceneryField!.PlaceOf(chunk, item));
         }
+        for (; _sceneryBroken < removals.Broken.Count; _sceneryBroken++) Lay(removals.Broken[_sceneryBroken]);
+        for (int i = 0; i < removals.FallCount; i++) Lay(removals.Falling(i));
         if (!fresh && _meshGeneration == _runtimeAssets!.MeshGeneration) return;
         _meshGeneration = _runtimeAssets!.MeshGeneration;
         // Most of the meshes that come and go belong to units and buildings.
         if (!fresh && _sceneryMeshes.TrueForAll(known => _runtimeAssets.TryGetMesh(known.Name, out RuntimeMeshBuffers mesh, out _) &&
             ReferenceEquals(mesh.VertexBuffer, known.Buffers.VertexBuffer) && ReferenceEquals(mesh.IndexBuffer, known.Buffers.IndexBuffer))) return;
         DescribeScenery();
+
+        void Lay((int Chunk, int Item) broken) => _scenery!.Lay(_sceneryField!.PlaceOf(broken.Chunk, broken.Item), removals.RestOf(broken.Chunk, broken.Item));
     }
 
     /// <summary>Finds the meshes and materials of all looks and sorts them into draw calls.</summary>
@@ -131,9 +135,11 @@ public sealed partial class SimpleInstanceRenderer
             bool forest = ForestCatalog.Find(decoration.MeshAssetId) is not null;
             look.Traits = (sample.WorldFeature.Kind == Game.WorldPresentationKind.Vegetation ? SceneryTraits.Plant : 0) | (forest ? SceneryTraits.Forest : 0) |
                 (decoration.IsSettlement && !forest ? SceneryTraits.LimitsBySize : 0) | (decoration.IsCrop ? SceneryTraits.Crop : 0) | (forest ? SceneryTraits.CardsAtTheEnd : 0);
-            // Upper sixteen bits name the first derived building look plus one. Lower traits remain vegetation-owned.
+            // Upper sixteen bits name the first derived look plus one. Lower traits remain vegetation-owned.
             if (field.BuildingDamageLooks[number] >= 0)
                 look.Traits |= (SceneryTraits)((uint)(field.BuildingDamageLooks[number] + 1) << 16);
+            // The remains of everything else take the same place.
+            else if (field.RuinLooks[number] >= 0) look.Traits |= (SceneryTraits)((uint)(field.RuinLooks[number] + 1) << 16);
             float meters = look.Size.Length();
             look.Limits = forest ? new(ForestLevelPixels[0], ForestLevelPixels[1], ForestLevelPixels[2]) :
                 decoration.IsSettlement ? new(meters * HouseLevelPixels[0], meters * HouseLevelPixels[1], meters * HouseLevelPixels[2]) : new(ObjectLevelPixels[0], 0, 0);

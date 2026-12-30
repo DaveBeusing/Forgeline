@@ -245,6 +245,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         frame.CollapsedHouses = _collapsedHouses;
         frame.MapObstacles = scenario.Services.Obstacles.Fixed;
         frame.SettlementDamage = scenario.Services.SettlementKnowledge.Capture(_viewingFaction);
+        frame.SceneryBreaks = scenario.Services.SceneryKnowledge.Capture(_viewingFaction);
         _cargoReader!.Read(context.Entities, scenario.Inventories, frame.Cargo);
 
         PlayerExperienceSnapshot experience = CapturePlayerExperience(context, interaction);
@@ -405,6 +406,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             Changes = changes,
             ChunkDecorations = _decorations?.Capture(),
             SettlementDamage = frame.SettlementDamage,
+            SceneryBreaks = frame.SceneryBreaks,
             Diagnosis = frame.Diagnosis,
             Situation = frame.Situation,
             OperationsCauses = frame.Causes,

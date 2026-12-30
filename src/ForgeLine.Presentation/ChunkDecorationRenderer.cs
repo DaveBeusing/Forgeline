@@ -39,9 +39,10 @@ internal sealed class ChunkDecorationRenderer(SimpleInstanceRenderer renderer) :
         var snapshot = source.CurrentSnapshot ?? throw new InvalidOperationException("No presentation snapshot.");
         var decorations = snapshot.ChunkDecorations ?? throw new InvalidOperationException("No decoration snapshot.");
         _removals.Observe(snapshot, decorations);
-        if (!ReferenceEquals(_contentRemovals, _removals.State) || !ReferenceEquals(_contentBuildings, snapshot.SettlementDamage))
+        _removals.Advance(snapshot.Tick.Value - 1 + (double)request.Alpha, snapshot.TickDuration.TotalSeconds);
+        if (!ReferenceEquals(_contentRemovals, _removals.ShadowState) || !ReferenceEquals(_contentBuildings, snapshot.SettlementDamage))
         {
-            _contentRemovals = _removals.State; _contentBuildings = snapshot.SettlementDamage; _content = new object();
+            _contentRemovals = _removals.ShadowState; _contentBuildings = snapshot.SettlementDamage; _content = new object();
         }
         _onCard = renderer.CardMayShowScenery(decorations);
         bool hadTransitions = _hasTransitions;

@@ -137,7 +137,7 @@ internal static class BattleReferenceScene
             snapshot.Intelligence, snapshot.SessionId, snapshot.PlayerExperience, playerActions: snapshot.PlayerActions,
             vfxMetrics: snapshot.VfxMetrics, strategicOverlay: snapshot.StrategicOverlay)
         {
-            ChunkDecorations = snapshot.ChunkDecorations, SettlementDamage = snapshot.SettlementDamage,
+            ChunkDecorations = snapshot.ChunkDecorations, SettlementDamage = snapshot.SettlementDamage, SceneryBreaks = snapshot.SceneryBreaks,
             DecalMetrics = snapshot.DecalMetrics, GroundMarks = groundMarks
         };
         string fingerprint = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new

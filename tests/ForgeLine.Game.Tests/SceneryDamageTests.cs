@@ -53,7 +53,7 @@ public sealed class SceneryDamageTests
         town.Run(200);
         Assert.Equal(0, town.Match.Services.Scenery.ChunkCount);
         Assert.False(town.Match.Services.SceneryKnowledge.HasKnownBreaks);
-        Assert.Same(SceneryBreakSnapshot.Empty, town.Match.Services.SceneryKnowledge.Capture(Seeing));
+        Assert.Empty(town.Match.Services.SceneryKnowledge.Capture(Seeing).Chunks);
     }
 
     [Fact]
@@ -96,8 +96,9 @@ public sealed class SceneryDamageTests
         knowledge.Execute(Context(1)); scenery.Begin(); knowledge.Execute(Context(2));
         SceneryBreakSnapshot seen = knowledge.Capture(Seeing);
         Assert.NotEmpty(seen.Witnessed);
-        Assert.Equal(SceneryBreak.Blasted, At(seen, place).Breaks);
-        Assert.Same(SceneryBreakSnapshot.Empty, knowledge.Capture(Blind));
+        Assert.Equal(SceneryBreak.Blasted, seen.At(place).Breaks);
+        Assert.Empty(knowledge.Capture(Blind).Chunks);
+        Assert.Equal((Seeing, Blind), (seen.Faction, knowledge.Capture(Blind).Faction));
 
         // Later somebody looks there: the trees lie already.
         sight.BeginTick(new(100));
@@ -202,12 +203,6 @@ public sealed class SceneryDamageTests
     }
 
     private static Vector2 At(SolidObstacleTests.Town town, Vector3 offset) { Vector3 place = town.Ground(offset); return new(place.X, place.Z); }
-
-    private static SceneryBreakPlace At(SceneryBreakSnapshot known, Vector2 place)
-    {
-        (ChunkCoordinate chunk, int cell) = SceneryBreakChunk.At(place);
-        return known.Chunks.Single(item => item.Coordinate == chunk)[cell];
-    }
 
     private static int Count(SceneryBreakChunk chunk) => Enumerable.Range(0, SceneryBreakChunk.Cells).Count(cell => chunk[cell].Breaks != 0);
     private static SimulationContext Context(ulong tick) => SimulationContext.ForObservation(new EntityRegistry(), new(tick), TimeSpan.FromMilliseconds(50));
