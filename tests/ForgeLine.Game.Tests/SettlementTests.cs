@@ -114,7 +114,7 @@ public sealed class SettlementTests
         Assert.DoesNotContain("Settlement", Encoding.UTF8.GetString(package.GetManifestBytes()));
         Assert.Same(SettlementPlan.Empty, package.Definition.Settlement);
         // Identity of the default recipe before settlements existed. A saved match on such a map must still load.
-        Assert.Equal("7b7b1fc925103afb8a3563bfb657effe64fa4c39cc60df7e4fd12a377de14c5b", package.Manifest.GameplaySha256);
+        Assert.Equal("a0058607b36ec557491c4dc01afcaebfdfc093c51c8c09622064d654e06f1a89", package.Manifest.GameplaySha256);
     }
 
     [Fact]

@@ -1,5 +1,6 @@
 using System.Numerics;
 using ForgeLine.Assets;
+using ForgeLine.Game;
 using ForgeLine.Presentation.Vehicles;
 
 namespace ForgeLine.Presentation;
@@ -94,6 +95,9 @@ internal static class MechanicalMotionSpace
 
 internal static class MechanicalTransforms
 {
+    /// <summary>Guns against targets in the air rise almost straight up.</summary>
+    public const float MostFlakElevation = 1.35f;
+
     public static void Compose(ReadOnlySpan<MechanicalPartBinding> parts, in RenderInstance instance,
         Matrix4x4 world, Span<Matrix4x4> transforms, float weight = 1, RuntimeAnimationData? clip = null) =>
         Compose(parts, instance, world, transforms, Matrix4x4.Identity, default, weight, clip);
@@ -128,7 +132,8 @@ internal static class MechanicalTransforms
                 {
                     MechanicalMotionKind.TurretYaw => Quaternion.CreateFromAxisAngle(Vector3.UnitY,
                         instance.UnitFeature.AimYawRadians + instance.BuildingFeature.AimYawRadians),
-                    MechanicalMotionKind.Cannon => Quaternion.CreateFromAxisAngle(Vector3.UnitX, -Math.Clamp(pose.Elevation + (vehicle.IsSpecified ? vehicle.GunCorrection(instance.UnitFeature.AimYawRadians) : 0), -0.15f, 0.55f)),
+                    MechanicalMotionKind.Cannon => Quaternion.CreateFromAxisAngle(Vector3.UnitX, -Math.Clamp(pose.Elevation + (vehicle.IsSpecified ? vehicle.GunCorrection(instance.UnitFeature.AimYawRadians) : 0), -0.15f,
+                        instance.UnitFeature.Unit == UnitIds.FlakTank ? MostFlakElevation : 0.55f)),
                     MechanicalMotionKind.InfantryStride => Quaternion.CreateFromAxisAngle(Vector3.UnitX,
                         MathF.Sin((float)Math.IEEERemainder(pose.TravelMeters * part.Rate, Math.Tau)) * part.Travel),
                     MechanicalMotionKind.Wheel => Quaternion.CreateFromAxisAngle(Vector3.UnitX, (float)Math.IEEERemainder(travel * part.Rate, Math.Tau)),

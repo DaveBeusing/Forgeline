@@ -50,6 +50,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     private CoverMap? _cover;
     internal long CaptureScratchRetainedBytes => _instances.RetainedBytes +
         (long)_combatGroupScratch.Capacity * System.Runtime.CompilerServices.Unsafe.SizeOf<CombatGroupMemberReadModel>();
+    private readonly KnownAirDefence _knownAirDefence = new();
     private readonly VfxEffectPool _vfxPool = new();
     private readonly DecalPool _decals = new();
     private readonly GroundMarkField _groundMarks = new();
@@ -242,9 +243,11 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         }
         frame.Experience = experience;
         frame.Actions = PlayerActionSnapshotFactory.Capture(context, extraction, interaction);
+        if (frame.Intelligence is { } known)
+            _knownAirDefence.Observe(known, position => IsPositionVisible(position, _captureSight), scenario.Simulation.Clock.TicksPerSecond);
         frame.StrategicOverlay = interaction.StrategicOverlay == StrategicOverlayMode.None ? null
             : StrategicOverlaySnapshotFactory.Capture(context, extraction, interaction.StrategicOverlay,
-                frame.Intelligence, _crossingLayout);
+                frame.Intelligence, _crossingLayout, _knownAirDefence);
         frame.PlacementPreview = CapturePlacementPreview(context, interaction);
         frame.Construction = CaptureConstruction(context, interaction.DebugEnabled);
         frame.Debug = diagnosticsRequested ? CaptureDebug(context, interaction, frame.Construction) : null;
@@ -629,7 +632,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                     entities.TryGetComponent(entity, out IntelligenceSignature signature) && signature.Faction == _viewingFaction))
                 {
                     Vector3 trackPosition = dust with { Y = dust.Y - .09f };
-                    bool tracked = movingUnit.UnitId == UnitIds.MainBattleTank || movingUnit.UnitId == UnitIds.MobileArtillery;
+                    bool tracked = movingUnit.UnitId == UnitIds.MainBattleTank || movingUnit.UnitId == UnitIds.MobileArtillery || movingUnit.UnitId == UnitIds.FlakTank;
                     _decals.TrySpawn(new(tracked ? DecalKind.TrackedVehicle : DecalKind.TireTrack, DecalSurface.Ground,
                         new(trackPosition, transform.Rotation, new(Math.Clamp(MathF.Abs(transform.Scale.X) * .8f, .5f, 12), 1, 4)),
                         LifetimeTicks: 200, Strength: .28f), context.Tick, out _);
@@ -772,6 +775,13 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         EntityRegistry entities,
         EntityId entity, PresentationSight? sight = null)
     {
+        // A gun that needs time to turn shows where it points, also on the way to its target.
+        if (entities.TryGetComponent(entity, out GunMount mount) && entities.TryGetComponent(entity, out WorldTransform hull))
+        {
+            Vector3 ahead = Vector3.Transform(Vector3.UnitZ, hull.Rotation);
+            return MathF.IEEERemainder(mount.HeadingRadians - MathF.Atan2(ahead.X, ahead.Z), MathF.Tau);
+        }
+
         if (!entities.TryGetComponent(
                 entity,
                 out WeaponState weapon) ||
@@ -837,7 +847,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                 MathF.Sqrt(missionDirection.X * missionDirection.X + missionDirection.Z * missionDirection.Z)), -0.15f, 0.55f);
         }
         Vector3 direction = Vector3.Transform(target.Position - source.Position, Quaternion.Inverse(source.Rotation));
-        return Math.Clamp(MathF.Atan2(direction.Y, MathF.Sqrt(direction.X * direction.X + direction.Z * direction.Z)), -0.15f, 0.55f);
+        return Math.Clamp(MathF.Atan2(direction.Y, MathF.Sqrt(direction.X * direction.X + direction.Z * direction.Z)), -0.15f,
+            entities.HasComponent<GunMount>(entity) ? MechanicalTransforms.MostFlakElevation : 0.55f);
     }
     /// <summary>Aim of a weapon that fires at a place, not at a unit.</summary>
     private bool TryReadGroundAim(EntityRegistry entities, EntityId entity, out Vector3 direction, out float launchRise)
@@ -1240,7 +1251,9 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
 
     private CombatPresentationFacts CaptureCombatFacts(EntityRegistry entities, in CombatEvent item, PresentationSight? sight)
     {
-        bool positionVisible = IsPositionVisible(item.Position, sight);
+        // The crew sees its own shells burst in the sky, also beyond the ground in sight.
+        bool ownAirburst = item.Type == CombatEventType.Impact && IsAirburst(item) && IsOwnedAudioEntity(entities, item.Source);
+        bool positionVisible = ownAirburst || IsPositionVisible(item.Position, sight);
         bool sourceVisible = item.Source.IsValid && entities.IsAlive(item.Source) && IsVisibleToViewer(entities, item.Source, sight);
         bool targetVisible = item.Target.IsValid && entities.IsAlive(item.Target) && IsVisibleToViewer(entities, item.Target, sight);
         var source = new WorldTransform(item.Position, Quaternion.Identity, Vector3.One);
@@ -1252,11 +1265,12 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         Quaternion rotation = Quaternion.Identity;
         if (item.Type == CombatEventType.ShotFired && hasSource)
         {
-            muzzle = ResolveSocketWorldPosition(entities, item.Source, "weapon_muzzle", source.Position, sight);
+            muzzle = ResolveSocketWorldPosition(entities, item.Source, "weapon_muzzle", source.Position, sight,
+                otherBarrel: item.Weapon == DirectorateContent.WeaponIds.TwinFlak && item.Tick.Value % 2 == 1);
             rotation = source.Rotation * Quaternion.CreateFromYawPitchRoll(ResolveAimYaw(entities, item.Source, sight),
                 -ResolveAimElevation(entities, item.Source, sight), 0);
         }
-        return new(IsCombatEffectVisible(entities, item, sight), positionVisible, sourceVisible, targetVisible,
+        return new(ownAirburst || IsCombatEffectVisible(entities, item, sight), positionVisible, sourceVisible, targetVisible,
             hasSource && (IsOwnedAudioEntity(entities, item.Source) || IsPositionVisible(source.Position, sight)),
             target.HasValue && (IsOwnedAudioEntity(entities, item.Target) || IsPositionVisible(target.Value.Position, sight)),
             source, target, muzzle, rotation, targetClass,
@@ -1385,6 +1399,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     private void CaptureWorldAudioCombat(in CombatEvent item, in CombatPresentationFacts observed)
     {
         if (_extraction is null) return;
+        // Twenty shells a second would fill the sound queue. A few of them sound like the whole burst.
+        if (item.Weapon == DirectorateContent.WeaponIds.TwinFlak && item.Tick.Value % 4 != 0) return;
         if (item.Type == CombatEventType.ShotFired)
         {
             if (!observed.SourceAudioKnown && !observed.PositionVisible) return;
@@ -1486,14 +1502,30 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                 continue;
             }
 
-            QueueWeaponTracer(combatEvent.Weapon, muzzlePosition, candidate.Position, combatEvent.Tick);
+            // Only own bursts count as seen where the ground is not in sight.
+            QueueWeaponTracer(combatEvent.Weapon, muzzlePosition, candidate.Position, combatEvent.Tick, isKnown: !IsPositionVisible(candidate.Position));
             break;
         }
     }
 
+    private const float AirburstMeters = 12;
+
+    private bool IsAirburst(in CombatEvent item) => item.Weapon == DirectorateContent.WeaponIds.TwinFlak && _extraction is not null &&
+        _extraction.Scenario.Terrain.TrySampleHeight(item.Position.X, item.Position.Z, out float below) &&
+        item.Position.Y > below + AirburstMeters;
+
     private void CaptureImpactVfx(
         in CombatEvent combatEvent, in CombatPresentationFacts observed)
     {
+        if (IsAirburst(combatEvent))
+        {
+            // One puff for every few shells keeps the sky readable.
+            if (combatEvent.Tick.Value % 3 == 0)
+                _vfxPool.TrySpawn(VfxEffectKind.ExplosionAirburst, new(combatEvent.Position, Quaternion.Identity,
+                    VfxPresentationCatalog.Get(VfxEffectKind.ExplosionAirburst).BaseScale), combatEvent.Tick, isKnown: observed.PositionVisible);
+            return;
+        }
+
         // A miss in the air hits nothing.
         if (!combatEvent.Target.IsValid && _extraction is not null &&
             _extraction.Scenario.Terrain.TrySampleHeight(combatEvent.Position.X, combatEvent.Position.Z, out float ground) &&
@@ -1535,20 +1567,25 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         return ImpactSurfaces.FromTerrain(_impactTerrain, position, normal);
     }
 
-    private void QueueWeaponTracer(WeaponId weapon, Vector3 start, Vector3 end, SimulationTick tick)
+    /// <summary>The mesh is as thin as a bullet. Tracers of flak have to be seen from the height of the camera.</summary>
+    private const float FlakTracerWidth = 64;
+
+    private void QueueWeaponTracer(WeaponId weapon, Vector3 start, Vector3 end, SimulationTick tick, bool isKnown = false)
     {
         Vector3 delta = end - start;
         float distance = delta.Length();
         if (!float.IsFinite(distance) || distance <= .001f) return;
-        bool machineGun = weapon == DirectorateContent.WeaponIds.ScoutAutocannon;
-        float spacing = MathF.Max(machineGun ? 8 : 14, distance / 16);
-        float streak = machineGun ? 3 : 4.5f;
+        bool flak = weapon == DirectorateContent.WeaponIds.TwinFlak, machineGun = flak || weapon == DirectorateContent.WeaponIds.ScoutAutocannon;
+        float spacing = MathF.Max(flak ? 16 : machineGun ? 8 : 14, distance / (flak ? 8 : 16));
+        float streak = flak ? 7 : machineGun ? 3 : 4.5f;
+        // The streams of two fast guns never stop, so their streaks move on from shot to shot.
+        float ahead = flak ? spacing * (tick.Value % 4) * .25f : 0;
         Vector3 direction = delta / distance;
         VfxEffectKind kind = VfxPresentationCatalog.ResolveProjectile(weapon);
-        for (int i = 0; i < 16 && i * spacing < distance; i++)
+        for (int i = 0; i < 16 && i * spacing + ahead < distance; i++)
         {
-            float offset = i * spacing;
-            QueueBeamVfx(kind, start + direction * offset, start + direction * MathF.Min(distance, offset + streak), tick);
+            float offset = i * spacing + ahead;
+            QueueBeamVfx(kind, start + direction * offset, start + direction * MathF.Min(distance, offset + streak), tick, flak ? FlakTracerWidth : 1, isKnown);
         }
     }
 
@@ -1883,9 +1920,9 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             VfxPooledEffect effect =
                 slots[index];
 
-            if (!effect.Active || !IsPositionVisible(effect.Transform.Position) ||
+            if (!effect.Active || !effect.IsKnown && (!IsPositionVisible(effect.Transform.Position) ||
                 effect.VisibilityStart is { } start && !IsPositionVisible(start) ||
-                effect.VisibilityEnd is { } end && !IsPositionVisible(end))
+                effect.VisibilityEnd is { } end && !IsPositionVisible(end)))
             {
                 continue;
             }
@@ -2196,7 +2233,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         VfxEffectKind kind,
         Vector3 start,
         Vector3 end,
-        SimulationTick tick)
+        SimulationTick tick, float width = 1, bool isKnown = false)
     {
         Vector3 delta =
             end -
@@ -2215,11 +2252,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             VfxPresentationCatalog.Get(
                 kind);
         Vector3 scale =
-            definition.BaseScale with
-            {
-                Z =
-                    length
-            };
+            new(definition.BaseScale.X * width, definition.BaseScale.Y * width, length);
 
         _vfxPool.TrySpawn(
             kind,
@@ -2229,14 +2262,14 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                 CreateDirectionRotation(
                     delta),
                 scale),
-            tick, start, end);
+            tick, start, end, isKnown: isKnown);
     }
 
     private Vector3 ResolveSocketWorldPosition(
         EntityRegistry entities,
         EntityId entity,
         string socketName,
-        Vector3 fallback, PresentationSight? sight = null)
+        Vector3 fallback, PresentationSight? sight = null, bool otherBarrel = false)
     {
         if (socketName == "weapon_muzzle" && entities.TryGetComponent(entity, out CompletedBuilding emplacement) &&
             emplacement.BuildingId == BuildingIds.WeaponPosition)
@@ -2284,6 +2317,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             if (socketName == "weapon_muzzle" && definition.HasArticulatedTurret)
             {
                 Vector3 gunPivot = definition.TurretPivot;
+                if (otherBarrel) local.X = -local.X;
                 foreach (var anchor in record.Sockets)
                     if (anchor.Name == "gun_pivot") gunPivot = new(anchor.X, anchor.Y, anchor.Z);
                 local = MechanicalMotionSpace.RotateOffset(local - gunPivot, transform.Scale,

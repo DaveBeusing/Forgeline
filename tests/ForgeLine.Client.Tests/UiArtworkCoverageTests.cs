@@ -55,12 +55,18 @@ public sealed class UiArtworkCoverageTests
             Assert.Equal(5, sprites.Count(s => s.GetProperty("logicalRole").GetString() == resource.Key));
         JsonElement[] portraits = sprites.Where(static s => s.GetProperty("logicalRole").GetString()!.StartsWith("portrait.", StringComparison.Ordinal)).ToArray();
         Assert.Equal(100, portraits.Length);
-        foreach (UnitDefinition unit in DirectorateContent.CreateUnitCatalog().Definitions)
-            Verify("unit", unit.Id.Value, unit.Key, UnitPresentationCatalog.Get(unit.Id).MeshAssetId);
-        // Portraits need a capture on real graphics hardware. Until then these buildings show their role icon.
-        string[] waiting = [.. document.RootElement.GetProperty("intentionalExceptions").EnumerateArray()
-            .Where(static e => e.TryGetProperty("domain", out JsonElement domain) && domain.GetString() == nameof(BuildingId))
+        // Portraits need a capture on real graphics hardware. Until then these units and buildings show their role icon.
+        string[] Waiting(string kind) => [.. document.RootElement.GetProperty("intentionalExceptions").EnumerateArray()
+            .Where(e => e.TryGetProperty("domain", out JsonElement domain) && domain.GetString() == kind)
             .Select(static e => e.GetProperty("member").GetString()!)];
+        string[] waitingUnits = Waiting(nameof(UnitId));
+        Assert.Equal(["20"], waitingUnits);
+        Assert.DoesNotContain(portraits, p => p.GetProperty("gameplayKind").GetString() == "unit" &&
+            waitingUnits.Contains(p.GetProperty("gameplayId").GetUInt32().ToString(System.Globalization.CultureInfo.InvariantCulture)));
+        foreach (UnitDefinition unit in DirectorateContent.CreateUnitCatalog().Definitions.Where(u =>
+            !waitingUnits.Contains(u.Id.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))))
+            Verify("unit", unit.Id.Value, unit.Key, UnitPresentationCatalog.Get(unit.Id).MeshAssetId);
+        string[] waiting = Waiting(nameof(BuildingId));
         Assert.Equal(["14", "15", "16"], waiting);
         Assert.DoesNotContain(portraits, p => p.GetProperty("gameplayKind").GetString() == "building" &&
             waiting.Contains(p.GetProperty("gameplayId").GetUInt32().ToString(System.Globalization.CultureInfo.InvariantCulture)));

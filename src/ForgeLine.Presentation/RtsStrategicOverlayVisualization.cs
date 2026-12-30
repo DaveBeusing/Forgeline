@@ -60,6 +60,7 @@ public static class RtsStrategicOverlayVisualization
                 draw,
                 snapshot,
                 all);
+            DrawAirDefences(draw, snapshot.AirDefences, all);
         }
 
         if (all ||
@@ -481,6 +482,21 @@ public static class RtsStrategicOverlayVisualization
             draw.Line(area.A, area.B, color); draw.Line(area.B, area.C, color);
             draw.Line(area.C, area.D, color); draw.Line(area.D, area.A, color);
             if (labels++ < (compact ? 8 : 16)) draw.Label((area.A + area.C) * .5f + Vector3.UnitY, area.Label, color);
+        }
+    }
+
+    /// <summary>Red is where the enemy's known guns reach into the air, green is where the own ones do.</summary>
+    private static void DrawAirDefences(DebugDraw draw, IReadOnlyList<StrategicAirDefenceReadModel> defences, bool compact)
+    {
+        for (int index = 0; index < Math.Min(defences.Count, compact ? 24 : 64); index++)
+        {
+            StrategicAirDefenceReadModel defence = defences[index];
+            // A place that nobody sees any more is old news, so its line is weaker.
+            float alpha = (compact ? .45f : .8f) * (defence.IsCurrent ? 1 : .5f);
+            draw.Circle(defence.WorldPosition + Vector3.UnitY * .24f, defence.RangeMeters,
+                defence.IsHostile ? new Vector4(1, .24f, .16f, alpha) : new Vector4(.3f, .95f, .45f, alpha), segments: compact ? 24 : 48);
+            if (!compact && defence.IsHostile)
+                draw.Label(defence.WorldPosition + Vector3.UnitY * 6, defence.IsCurrent ? "FLAK" : "FLAK / LAST SEEN", new Vector4(1, .24f, .16f, 1));
         }
     }
 

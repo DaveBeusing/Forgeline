@@ -313,7 +313,7 @@ public static class RtsMinimapModelBuilder
                     intelligence.Contacts[index];
 
                 if (contact.State != IntelligenceState.Detected &&
-                    contact.IsCurrent)
+                    contact.IsCurrent || AirGroundMarks.IsOld(contact, intelligence))
                 {
                     continue;
                 }

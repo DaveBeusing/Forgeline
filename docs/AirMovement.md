@@ -58,9 +58,12 @@ Flying units are not supplied by trucks and depots on the ground.
 
 ## Combat
 
-- `TargetClass` has `Drone`, `Helicopter` and `Aircraft`. No weapon of the game has one of them yet. They come with the first units that fly.
+- `TargetClass` has `Drone`, `Helicopter` and `Aircraft`. The [flak tank](CombatOrdersAndReadiness.md#flak-tank) is the first unit whose weapon reaches them.
 - The range counts in space, so height costs range.
 - `AirAccuracy` gives bullets a chance to hit a target in flight. It falls with the angle that the target covers each second. A target that crosses is therefore harder to hit than one that comes closer. The result depends only on shooter, target and tick, so a replay gives the same one.
+- `AirBurst` lets shells burst next to the target. All enemies in flight around it take damage, less towards the edge, and the own side takes none. A miss still bursts there, but the target itself stays unharmed.
+- `TraverseRadiansPerSecond` gives a gun a real turning speed (`GunMount`). It fires only when it points at its target, so attacks from two sides at once are harder to stop.
+- `GroundRangeMeters` is a shorter range against the ground.
 - Shells are aimed at the place where the target will be if it keeps its speed. Targets on the ground are aimed at as before.
 - At a third of its health or less, a unit flies at 70% of its speed, but never below its minimum speed. The fuel reserve for the way back takes this into account.
 - A unit that is shot down falls in the direction of its flight (`FallingWreckSystem`). It cannot leave the map. Where it comes down it damages both sides within twice its radius, with half of its full health in the middle and an eighth at the edge. The wreck stays there and burns.
@@ -69,7 +72,7 @@ Flying units are not supplied by trucks and depots on the ground.
 
 - A line leads from the unit straight down to the ground and ends in a circle, in the color of its side. In the overview the symbols replace both.
 - On the map, on the minimap and on the unit markers of the tactical view a small roof above the symbol marks everything that flies. It is a shape and not a color, so it works in every color mode. Units in the air and on the ground form separate groups.
-- A contact without an identification shows the usual contact symbol with the roof, a circle on the ground and the tooltip `AIR CONTACT`. It has no line, because its height is not known. A contact that was only heard gets a circle of 64 m.
+- A contact without an identification shows the usual contact symbol with the roof, a circle on the ground and the tooltip `AIR CONTACT`. It has no line, because its height is not known. A contact that was only heard gets a circle of 64 m. When nobody sees or hears it any more, everything about it fades within three seconds.
 - `AIR ATTACK` warns about known enemies in the air. See [Air attack warning](ActionableAlertsAndStrategicMap.md#air-attack-warning).
 
 All of it reads the snapshot of the own side, so nothing that is still hidden can be seen this way.

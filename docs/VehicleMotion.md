@@ -13,6 +13,7 @@ Vehicles look heavy: the hull hangs on springs, follows the ground and rocks whe
 | Slope, crater, bump | The vehicle lies on the ground below it. Every wheel goes up and down on its own |
 | Firing | The hull rocks against the direction of the shot. Artillery rocks most |
 | Artillery with a target | Lowers its spade before it fires. The spade takes a third of the push |
+| Flak tank | The turret shows where the guns really point, also while they still turn. The guns rise almost straight up, and the search radar turns all the time |
 | Something to aim at, or just hit | The hatch of the commander closes and the lights go out |
 | 12 seconds of calm | The hatch opens. At night the vehicle drives with its lights on |
 | All the time | Antennas lag behind the hull and swing back |

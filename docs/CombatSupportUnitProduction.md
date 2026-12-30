@@ -2,7 +2,7 @@
 
 [Documentation](README.md) · [Complete catalog](DocumentationIndex.md)
 
-Scout Vehicle, Self-Propelled Artillery, Cargo Truck and Supply Truck use
+Scout Vehicle, Self-Propelled Artillery, Flak Tank, Cargo Truck and Supply Truck use
 editable component kits, real glTF geometry, three distinct LODs and dedicated
 damaged/critical/wreck meshes. Stable primary/LOD/material/collision/symbol IDs,
 authoritative scales, movement, hitboxes, navigation, cargo and supply rules remain.
@@ -57,6 +57,7 @@ No new material, texture, descriptor family or shader is required.
 | --- | --- | --- | --- |
 | Scout Vehicle | 3.0 × 2.4 × 5.2 m | 1.2 m | 8076 / 736 / 284 |
 | Self-Propelled Artillery | 3.8 × 3.2 × 7.5 m | 1.4 m | 12112 / 1196 / 508 |
+| Flak Tank | 3.6 × 3.2 × 6.8 m | 1.45 m | 12200 / 1660 / 636 |
 | Cargo Truck | 3.2 × 2.4 × 6.4 m | 1.1 m | 9516 / 1010 / 376 |
 | Supply Truck | 3.4 × 2.5 × 6.8 m | 1.1 m | 9816 / 1178 / 392 |
 

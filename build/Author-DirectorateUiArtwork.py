@@ -19,19 +19,37 @@ SIZES = (16, 24, 32, 48, 64)
 spec = importlib.util.spec_from_file_location("skin_authoring", ROOT / "build/Author-DirectorateUiSkin.py")
 skin = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(skin)
-PALETTE = skin.palette()
-INK = PALETTE["TextPrimary"]
-EDGE = (*PALETTE["BackgroundDeep"][:3], 255)
+# The colors of the shipped pictograms. They stay when the interface palette changes, so that a new one matches.
+INK = (237, 245, 242, 255)
+EDGE = (4, 6, 8, 255)
 
 
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+class Drawing:
+    """Emits one hard-edged shape list twice: as editable SVG and as a PNG that is reduced afterwards."""
+    def __init__(self, width, height):
+        self.image = Image.new("RGBA", (width, height))
+        self.draw = ImageDraw.Draw(self.image)
+        self.svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">']
+
+    def polygon(self, points, color):
+        self.draw.polygon(points, fill=color)
+        coordinates = " ".join(f"{x},{y}" for x, y in points)
+        self.svg.append(f'<polygon points="{coordinates}" fill="rgb{color[:3]}" fill-opacity="{color[3] / 255:.8f}"/>')
+
+    def line(self, points, color, width=1):
+        self.draw.line(points, fill=color, width=width)
+        coordinates = " ".join(f"{x},{y}" for x, y in points)
+        self.svg.append(f'<polyline points="{coordinates}" fill="none" stroke="rgb{color[:3]}" stroke-opacity="{color[3] / 255:.8f}" stroke-width="{width}" stroke-linecap="square"/>')
+
+
 class Glyph:
     def __init__(self, size, drawing=None, factor=1, offset=(0, 0)):
         self.size = size
-        self.drawing = drawing or skin.Drawing(size, size)
+        self.drawing = drawing or Drawing(size, size)
         self.factor, self.offset = factor, offset
 
     def points(self, points):
@@ -115,6 +133,9 @@ def draw(g, name):
     elif n in ("artillery", "fire_mission"):
         g.circle(19, 47, 7); g.circle(41, 47, 7); g.line([(14, 39), (45, 39)], width=6); g.line([(27, 35), (51, 10)], width=7)
         if n == "fire_mission": g.line([(8, 20), (15, 14), (24, 12)], width=2)
+    elif n == "air_defence":
+        g.rect(11, 38, 42, 9); g.line([(15, 53), (49, 53)], width=8); g.rect(21, 27, 22, 11)
+        g.line([(25, 29), (10, 9)], width=6); g.line([(39, 29), (54, 9)], width=6); g.line([(24, 17), (40, 17)], width=4); g.line([(32, 17), (32, 27)], width=4)
     elif n in ("logistics", "truck"):
         g.rect(8, 22, 29, 23); g.polygon([(38, 28), (47, 28), (57, 38), (57, 45), (38, 45)]); g.circle(19, 48, 6); g.circle(47, 48, 6)
     elif n in ("repair", "maintenance"):
@@ -261,7 +282,7 @@ def enum_members(path, name):
 GAMEPLAY = dict(zip("Build Process Units Logistics Supply Combat Technology NextItem PrimarySetting SecondarySetting Decrease Increase Activate CancelJob FocusBase Formation Overlay Minimap Pause CorePlacement PowerPlacement ExtractorPlacement StoragePlacement SmelterPlacement RotatePlacement Demolish".split(),
                     "command.build building_role.processing unit_role.infantry unit_role.logistics command.supply command.attack utility.research utility.next_item utility.primary_setting utility.secondary_setting utility.decrease utility.increase status.activate command.cancel building_role.command utility.formation utility.overlay utility.minimap utility.pause building_role.command building_role.power building_role.extraction building_role.storage building_role.processing utility.rotate status.destroyed".split()))
 GAMEPLAY.update({"Attack":"command.attack","AttackMove":"command.attack_move","Stop":"command.stop","Hold":"command.hold","Retreat":"command.retreat","FireMission":"command.fire_mission","CancelFireMission":"command.cancel","RetreatToRecovery":"command.retreat"})
-GAMEPLAY.update({"NextAlert":"utility.next_item","SlowerGame":"utility.decrease","FasterGame":"utility.increase","SightPreview":"utility.overlay","ReverseMove":"command.retreat","SuppressArea":"command.fire_mission","FollowSelection":"utility.group","Protect":"command.hold"})
+GAMEPLAY.update({"NextAlert":"utility.next_item","SlowerGame":"utility.decrease","FasterGame":"utility.increase","SightPreview":"utility.overlay","ReverseMove":"command.retreat","SuppressArea":"command.fire_mission","FollowSelection":"utility.group"})
 REQUESTS = dict(zip("BeginBuildingPlacement QueueProduction SetProductionPaused CancelProduction QueueUnitProduction CancelUnitProduction SetStockPolicy RemoveStockPolicy SetAutomaticResupplyPolicy RequestResupply BeginAttackTargeting BeginAttackMoveTargeting SubmitStopCombat SubmitHoldPosition BeginRetreatTargeting BeginFireMissionTargeting CancelFireMission SubmitAttack SubmitAttackMove SubmitRetreat SubmitFireMissionCoordinate SubmitFireMissionContact Surrender SetSupplyPriority SubmitRetreatToRecovery StartTechnologyResearch CancelTechnologyResearch CreateCargoConvoy DissolveCargoConvoy".split(),
                     "command.build building_role.factory command.production_pause command.cancel_production command.unit_production command.cancel_unit_production command.stock command.remove_stock command.automatic_resupply command.supply command.attack command.attack_move command.stop command.hold command.retreat command.fire_mission command.cancel_fire_mission command.attack command.attack_move command.retreat command.fire_mission command.fire_mission command.surrender command.priority command.recovery utility.research command.cancel_research utility.group command.cancel".split()))
 REQUESTS["SubmitOperationsRule"] = "utility.settings"
@@ -285,11 +306,63 @@ def validate_command_bindings():
             raise ValueError(f'{domain} artwork bindings differ: missing {sorted(missing)}, unexpected {sorted(unexpected)}')
 
 
+def author_role(role, entries):
+    """Draw one role in every size and append its catalog entries."""
+    family,name=role.split('.',1)
+    folder=OUT/family;folder.mkdir(exist_ok=True)
+    master=folder/(name+'.svg')
+    g=Glyph(64);draw(g,role)
+    master.write_text('\n'.join(g.drawing.svg+['</svg>','']), encoding='utf-8', newline='\n')
+    unavailable=role=='command.patrol'
+    for size in SIZES:
+        # Independent vector rasterization per target size; no upscaled bitmap.
+        g=Glyph(size*4);draw(g,role)
+        image=g.drawing.image.resize((size,size),Image.Resampling.LANCZOS)
+        # Reserve explicit transparent exterior and suppress tiny resampling tails.
+        pixels=image.load()
+        for y in range(size):
+            for x in range(size):
+                if x in (0,size-1) or y in (0,size-1) or pixels[x,y][3]<4:pixels[x,y]=(0,0,0,0)
+        file=folder/f'{name}_{size}.png';image.save(file)
+        identifier=f'ui.artwork.directorate.{role}.p{size}'
+        entry={'id':identifier,'logicalRole':role,'file':file.relative_to(OUT).as_posix(),'editableSource':master.relative_to(OUT).as_posix(),
+               'width':size,'height':size,'insets':[0]*4,'contentPadding':[0]*4,'minimumSize':[size,size],
+               'scaling':'fixed','edgePolicy':'stretch','centerPolicy':'stretch','alphaMode':'straight',
+               'sha256':sha(file),'editableSha256':sha(master),'visibleBounds':list(image.getbbox()),
+               'availability':'intentionally_unavailable' if unavailable else 'inspection_only' if family=='cursor' and size==16 else 'runtime_required'}
+        if family=='cursor':
+            entry['hotspot']=[round(8*size/64),round(6*size/64)];entry['activation']='source_only_no_cursor_enabled'
+            entry['minimumIntendedDisplaySize']=24
+        entries.append(entry)
+        if entry['availability']=='runtime_required':
+            (file.with_suffix('.asset.json')).write_text(json.dumps({'id':identifier,'type':'texture','source':file.name,'textureUsage':'displayImage','textureColorSpace':'linear','textureGenerateMipmaps':False,'textureFormat':'rgba8Unorm'},indent=2)+'\n')
+        elif file.with_suffix('.asset.json').exists():
+            file.with_suffix('.asset.json').unlink()
+
+
+def add_role(role, member):
+    """Add one role to the shipped set without touching the other pictures."""
+    catalog = json.loads((OUT/'artwork.catalog.json').read_text())
+    sprites = catalog['sprites']
+    assert all(sprite['logicalRole'] != role for sprite in sprites), f'{role} exists'
+    entries = []
+    author_role(role, entries)
+    place = next(index for index, sprite in enumerate(sprites) if sprite['logicalRole'].startswith('portrait.') or sprite['logicalRole'] > role)
+    if role.split('.')[0] > 'portrait': place = next(index for index, sprite in enumerate(sprites) if 'gameplayId' not in sprite and sprite['logicalRole'] > role)
+    sprites[place:place] = entries
+    icons = [index for index, binding in enumerate(catalog['bindings']) if binding['domain'] == 'RtsUiIcon' and binding['role'].split('.')[0] == role.split('.')[0]]
+    catalog['bindings'].insert(icons[-1] + 1, {'domain': 'RtsUiIcon', 'member': member, 'role': role, 'legacyAssetId': 'ui.icon.' + role, 'availability': 'runtime_required'})
+    (OUT/'artwork.catalog.json').write_text(json.dumps(catalog, indent=2) + '\n')
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--portraits",type=Path,required=True)
-    parser.add_argument("--preview",type=Path,required=True)
+    parser.add_argument("--portraits",type=Path)
+    parser.add_argument("--preview",type=Path)
+    parser.add_argument("--add-role",nargs=2,metavar=("ROLE","ICON"),help="add one icon role to the shipped set and leave the rest as it is")
     args=parser.parse_args()
+    if args.add_role: add_role(*args.add_role); return
+    if args.portraits is None or args.preview is None: parser.error("--portraits and --preview are required")
     validate_command_bindings()
     OUT.mkdir(parents=True,exist_ok=True)
     source=(ROOT/'src/ForgeLine.Presentation/RtsInformationLayer.cs').read_text()
@@ -299,36 +372,7 @@ def main():
     roles|={"world.selection_corner","world.ring_segment","world.target","world.move","world.attack_move"}
     entries=[]
     for role in sorted(roles):
-        family,name=role.split('.',1)
-        folder=OUT/family;folder.mkdir(exist_ok=True)
-        master=folder/(name+'.svg')
-        g=Glyph(64);draw(g,role)
-        master.write_text('\n'.join(g.drawing.svg+['</svg>','']), encoding='utf-8', newline='\n')
-        unavailable=role=='command.patrol'
-        for size in SIZES:
-            # Independent vector rasterization per target size; no upscaled bitmap.
-            g=Glyph(size*4);draw(g,role)
-            image=g.drawing.image.resize((size,size),Image.Resampling.LANCZOS)
-            # Reserve explicit transparent exterior and suppress tiny resampling tails.
-            pixels=image.load()
-            for y in range(size):
-                for x in range(size):
-                    if x in (0,size-1) or y in (0,size-1) or pixels[x,y][3]<4:pixels[x,y]=(0,0,0,0)
-            file=folder/f'{name}_{size}.png';image.save(file)
-            identifier=f'ui.artwork.directorate.{role}.p{size}'
-            entry={'id':identifier,'logicalRole':role,'file':file.relative_to(OUT).as_posix(),'editableSource':master.relative_to(OUT).as_posix(),
-                   'width':size,'height':size,'insets':[0]*4,'contentPadding':[0]*4,'minimumSize':[size,size],
-                   'scaling':'fixed','edgePolicy':'stretch','centerPolicy':'stretch','alphaMode':'straight',
-                   'sha256':sha(file),'editableSha256':sha(master),'visibleBounds':list(image.getbbox()),
-                   'availability':'intentionally_unavailable' if unavailable else 'inspection_only' if family=='cursor' and size==16 else 'runtime_required'}
-            if family=='cursor':
-                entry['hotspot']=[round(8*size/64),round(6*size/64)];entry['activation']='source_only_no_cursor_enabled'
-                entry['minimumIntendedDisplaySize']=24
-            entries.append(entry)
-            if entry['availability']=='runtime_required':
-                (file.with_suffix('.asset.json')).write_text(json.dumps({'id':identifier,'type':'texture','source':file.name,'textureUsage':'displayImage','textureColorSpace':'linear','textureGenerateMipmaps':False,'textureFormat':'rgba8Unorm'},indent=2)+'\n')
-            elif file.with_suffix('.asset.json').exists():
-                file.with_suffix('.asset.json').unlink()
+        author_role(role, entries)
     capture=json.loads((args.portraits/'portraits.json').read_text())
     portrait_dir=OUT/'portrait';portrait_dir.mkdir(exist_ok=True)
     for item in capture['captures']:
@@ -349,7 +393,7 @@ def main():
         ('PauseMenuCommand','src/ForgeLine.UI/PauseMenuModel.cs',{'Resume':'utility.play','SaveGame':'utility.save','SaveAndReturnToMenu':'utility.save_return','ReturnToMenu':'utility.return_menu','Controls':'utility.controls','Settings':'utility.settings','RetryPractice':'utility.play'}),
         ('StrategicOverlayMode','src/ForgeLine.Presentation/RtsInformationLayer.cs',{'Conveyors':'unit_role.logistics','Cargo':'unit_role.logistics','FieldLogistics':'command.supply','Logistics':'unit_role.logistics','Supply':'command.supply','Sensors':'unit_role.reconnaissance','Navigation':'utility.overlay','Power':'building_role.power','All':'utility.overlay','Front':'command.attack'}),
         ('FrontendSettingsSection','src/ForgeLine.UI/FrontendInteraction.cs',{'General':'utility.general','Graphics':'utility.display','Audio':'utility.audio','Bindings':'utility.bindings'}),
-        ('TacticalTargetingMode','src/ForgeLine.Presentation/RtsTacticalTargetingController.cs',{'Attack':'command.attack','AttackMove':'command.attack_move','Retreat':'command.retreat','FireMission':'command.fire_mission','Rally':'command.move','SuppressArea':'command.fire_mission','Protect':'command.hold'}),
+        ('TacticalTargetingMode','src/ForgeLine.Presentation/RtsTacticalTargetingController.cs',{'Attack':'command.attack','AttackMove':'command.attack_move','Retreat':'command.retreat','FireMission':'command.fire_mission','Rally':'command.move','SuppressArea':'command.fire_mission'}),
         ('BattlefieldSupplyStatus','src/ForgeLine.Game/BattlefieldSupplyContracts.cs',{'Supplied':'status.supplied','LowSupply':'status.low','Critical':'status.critical','Unsupplied':'status.unsupplied'}),
         ('PlayerCommandFeedbackState','src/ForgeLine.Game/PlayerExperienceSnapshot.cs',{'Accepted':'status.accepted','Partial':'status.partial','Rejected':'status.rejected'}),
         ('UnitPresentationDamageState','src/ForgeLine.Presentation/UnitPresentationCatalog.cs',{'Intact':'status.operational','Damaged':'status.damaged','Critical':'status.critical','Wreck':'status.destroyed'}),
@@ -378,6 +422,7 @@ def main():
                                       {'domain':'BuildingId','member':'14','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
                                       {'domain':'BuildingId','member':'15','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
                                       {'domain':'BuildingId','member':'16','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
+                                      {'domain':'UnitId','member':'20','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
                                       {'role':'cursor.*.p16','reason':'Inspection-only: action badge is too small; intended cursor sizes begin at 24 pixels; no runtime definitions.'},
                                       {'role':'command.patrol','reason':'Legacy icon role exists; no implemented patrol submission; source-only, no texture registration.'}],
              'privacy':'Detected contacts use only generic contact geometry; portraits require permitted identification. Markers never infer an enemy class.',

@@ -23,6 +23,7 @@ public sealed class DirectorateUnitAssetAuthoringTests
         new(
             "self_propelled_artillery",
             ["gun_pivot", "weapon_muzzle", "recoil_anchor"]),
+        new("flak_tank", ["turret_pivot", "gun_pivot", "weapon_muzzle", "recoil_anchor"]),
         new(
             "cargo_truck",
             ["cargo_load"]),
@@ -156,7 +157,7 @@ public sealed class DirectorateUnitAssetAuthoringTests
                     if (state == ".wreck") Assert.True(mesh.Vertices.Max(vertex => vertex.Y) < -.35f);
                 }
             }
-            foreach (string family in new[] { "scout_vehicle", "self_propelled_artillery", "cargo_truck", "supply_truck" })
+            foreach (string family in new[] { "scout_vehicle", "self_propelled_artillery", "flak_tank", "cargo_truck", "supply_truck" })
             {
                 var wreck = RuntimeMeshData.FromPayload(catalog.Read(AssetId.Parse("unit.directorate." + family + ".wreck")).Payload);
                 Assert.True(wreck.HasNormals && wreck.HasUv0 && wreck.HasTangents);
@@ -167,24 +168,27 @@ public sealed class DirectorateUnitAssetAuthoringTests
             RuntimeMeshData ReadTank(string suffix) => RuntimeMeshData.FromPayload(
                 catalog.Read(AssetId.Parse("unit.directorate.main_battle_tank" + suffix)).Payload);
 
-            foreach (var (family, wheels) in new[] { ("scout_vehicle", 6), ("self_propelled_artillery", 10), ("cargo_truck", 8), ("supply_truck", 8) })
+            foreach (var (family, wheels) in new[] { ("scout_vehicle", 6), ("self_propelled_artillery", 10), ("flak_tank", 10), ("cargo_truck", 8), ("supply_truck", 8) })
             {
                 string id = "unit.directorate." + family;
                 RuntimeMeshData Read(string suffix) => RuntimeMeshData.FromPayload(catalog.Read(AssetId.Parse(id + suffix)).Payload);
                 RuntimeMeshData hull = Read("");
                 RuntimeMeshData[] lods = [Read(".lod1"), Read(".lod2")];
                 int highIndices = hull.Indices.Count;
-                if (family is "scout_vehicle" or "self_propelled_artillery")
+                if (family is "scout_vehicle" or "self_propelled_artillery" or "flak_tank")
                 {
                     RuntimeMeshData turret = Read(".turret");
                     highIndices += turret.Indices.Count;
                     var muzzle = Assert.Single(catalog.Get(AssetId.Parse(id)).Sockets, x => x.Name == "weapon_muzzle");
-                    float sx = family == "scout_vehicle" ? 3 : 3.8f;
-                    float sy = family == "scout_vehicle" ? 2.4f : 3.2f;
-                    float outer = family == "scout_vehicle" ? .048f : .16f;
+                    (float sx, float sy, float outer) = family switch
+                    {
+                        "scout_vehicle" => (3, 2.4f, .048f),
+                        "flak_tank" => (3.6f, 3.2f, .085f),
+                        _ => (3.8f, 3.2f, .16f)
+                    };
                     var front = turret.Vertices.Where(v => v.Z > muzzle.Z - .0001f).ToArray();
                     Assert.NotEmpty(front);
-                    Assert.All(front, v => Assert.InRange(MathF.Sqrt(v.X * sx * v.X * sx +
+                    Assert.All(front, v => Assert.InRange(MathF.Sqrt((MathF.Abs(v.X) - MathF.Abs(muzzle.X)) * sx * (MathF.Abs(v.X) - MathF.Abs(muzzle.X)) * sx +
                         (v.Y - muzzle.Y) * sy * (v.Y - muzzle.Y) * sy), outer * .45f, outer + .0001f));
                     Assert.Contains(catalog.Get(AssetId.Parse(id + ".turret")).MechanicalParts, p => p.Motion == MechanicalMotionKind.Cannon);
                 }

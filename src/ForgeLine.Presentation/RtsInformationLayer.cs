@@ -19,6 +19,7 @@ public enum RtsUiIcon : byte
     UnitReconnaissance,
     UnitArmor,
     UnitArtillery,
+    UnitAirDefence,
     UnitLogistics,
     UnitRepair,
     BuildingCommand,
@@ -349,6 +350,7 @@ public static class RtsUiIconCatalog
             var id when id == UnitIds.ScoutVehicle => RtsUiIcon.UnitReconnaissance,
             var id when id == UnitIds.MainBattleTank => RtsUiIcon.UnitArmor,
             var id when id == UnitIds.MobileArtillery => RtsUiIcon.UnitArtillery,
+            var id when id == UnitIds.FlakTank => RtsUiIcon.UnitAirDefence,
             var id when id == UnitIds.CargoTruck || id == UnitIds.SupplyTruck =>
                 RtsUiIcon.UnitLogistics,
             _ => RtsUiIcon.UnitInfantry
@@ -426,6 +428,7 @@ public static class RtsUiIconCatalog
         Add(RtsUiIcon.UnitReconnaissance, "ui.icon.unit_role.reconnaissance", RtsUiGlyph.Reconnaissance, friendly, "RECON");
         Add(RtsUiIcon.UnitArmor, "ui.icon.unit_role.armor", RtsUiGlyph.Armor, friendly, "ARMOR");
         Add(RtsUiIcon.UnitArtillery, "ui.icon.unit_role.artillery", RtsUiGlyph.Artillery, friendly, "ARTY");
+        Add(RtsUiIcon.UnitAirDefence, "ui.icon.unit_role.air_defence", RtsUiGlyph.Artillery, friendly, "FLAK");
         Add(RtsUiIcon.UnitLogistics, "ui.icon.unit_role.logistics", RtsUiGlyph.Truck, supply, "LOG");
         Add(RtsUiIcon.UnitRepair, "ui.icon.unit_role.repair", RtsUiGlyph.Repair, supply, "ENG");
         Add(RtsUiIcon.BuildingCommand, "ui.icon.building_role.command", RtsUiGlyph.Command, command, "CMD");

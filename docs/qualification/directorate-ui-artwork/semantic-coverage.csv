@@ -12,6 +12,7 @@ RtsUiIcon,UnitReconnaissance,unit_role.reconnaissance,runtime_required
 RtsUiIcon,UnitArmor,unit_role.armor,runtime_required
 RtsUiIcon,UnitArtillery,unit_role.artillery,runtime_required
 RtsUiIcon,UnitLogistics,unit_role.logistics,runtime_required
+RtsUiIcon,UnitAirDefence,unit_role.air_defence,runtime_required
 RtsUiIcon,UnitRepair,unit_role.repair,runtime_required
 RtsUiIcon,BuildingCommand,building_role.command,runtime_required
 RtsUiIcon,BuildingExtraction,building_role.extraction,runtime_required

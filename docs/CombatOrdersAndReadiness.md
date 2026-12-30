@@ -17,6 +17,7 @@
 - [Retreat / Disengage](#retreat--disengage)
 - [Protect](#protect)
 - [Fire Policy](#fire-policy)
+- [Flak Tank](#flak-tank)
 - [Combat Groups and Target Assignment](#combat-groups-and-target-assignment)
 - [Pursuit Leash](#pursuit-leash)
 - [Automatic Resupply](#automatic-resupply)
@@ -204,6 +205,29 @@ The tactical layer reuses the existing `FirePolicyState`:
 Combat intent does not bypass Fire Policy.
 
 Two more policies are for weapons that reach the air. `AIR TARGETS ONLY` ignores the ground, so that ammunition is left for the next attack. `HOLD FOR AIR TARGETS` also stays silent until the target is within two thirds of the range, which hides the position longer and brings better hits. A fight that has begun goes on in the full range. Units whose weapon does not reach the air keep their old policy.
+
+## Flak Tank
+
+The Vehicle Factory builds the `Flak Tank` after Industrial Standardization. It drives with a column at 12.5 m/s, best with [`PROTECT`](#protect), and keeps drones and helicopters away from it.
+
+![Two flak tanks next to battle tanks fire at test targets in the air by day](evidence/flak-tank/day.jpg)
+
+![The same place at night](evidence/flak-tank/night.jpg)
+
+| Rule | Value |
+| --- | ---: |
+| Range against the air / the ground | 350 m / 200 m |
+| Guns turn | 86° per second |
+| Shells burst | hit every enemy in flight within 7 m, a third as strong at the edge |
+| Search radar | finds what flies within 500 m and identifies it within 400 m, sees nothing on the ground |
+| Full load of ammunition | lasts for less than a minute of fire |
+
+- As soon as something flies in range, the guns leave a target on the ground.
+- One flak tank stops six attack drones that come from one direction, but not twelve. The same number from two sides keeps the guns turning, so many more of them get through.
+- Against infantry and light vehicles the guns are useful. At equal cost battle tanks win clearly.
+- The Sensors overlay shows [how far known air defence reaches](RTSInformationLayer.md): the own one in green and the enemy's in red.
+
+![The Sensors overlay with a red circle around an enemy flak tank and green ones around two own](evidence/flak-tank/reach.jpg)
 
 ## Combat Groups and Target Assignment
 

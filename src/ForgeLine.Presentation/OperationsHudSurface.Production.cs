@@ -99,7 +99,7 @@ internal sealed partial class OperationsHudSurface
     { var previous = _bounds; _bounds = new(panel.X, panel.Y+y*_scale, panel.Width, 22*_scale); _line=0; Line(text,primary); _bounds=previous; }
     private static string FilterLabel(GlobalProductionFilter filter) => filter switch
     { GlobalProductionFilter.Selected=>"SELECTED", GlobalProductionFilter.Infantry=>"INFANTRY", GlobalProductionFilter.Vehicles=>"VEHICLES", GlobalProductionFilter.Logistics=>"LOGISTICS", GlobalProductionFilter.Blocked=>"BLOCKED", _=>"ALL" };
-    private static string ShortUnit(UnitId unit) => unit == UnitIds.MainBattleTank ? "MBT" : unit == UnitIds.ScoutVehicle ? "SCOUT" : unit == UnitIds.RifleSquad ? "RIFLE" : unit == UnitIds.CargoTruck ? "CARGO" : unit == UnitIds.SupplyTruck ? "SUPPLY" : "UNIT";
+    private static string ShortUnit(UnitId unit) => unit == UnitIds.MainBattleTank ? "MBT" : unit == UnitIds.ScoutVehicle ? "SCOUT" : unit == UnitIds.FlakTank ? "FLAK" : unit == UnitIds.RifleSquad ? "RIFLE" : unit == UnitIds.CargoTruck ? "CARGO" : unit == UnitIds.SupplyTruck ? "SUPPLY" : "UNIT";
     private static string RoleLabel(UnitProductionCapability capability) => capability switch
     { UnitProductionCapability.Infantry=>"INF", UnitProductionCapability.Vehicle=>"VEH", UnitProductionCapability.Logistics=>"LOG", _=>"MIXED" };
     private static string StatusLabel(UnitProductionStatus status) => status switch

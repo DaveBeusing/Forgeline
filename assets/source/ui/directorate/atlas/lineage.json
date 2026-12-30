@@ -2558,6 +2558,31 @@
       "sha256": "cc496792bf5f7e9a579c5c49e0e4dac16e75f4410621c1d4737cf964b840fa86"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.air_defence.p16",
+      "source": "artwork/unit_role/air_defence_16.png",
+      "sha256": "b7802928b8e815c881adba1c04d05fb7506f6f9ac27197423a5608d98aa56378"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.air_defence.p24",
+      "source": "artwork/unit_role/air_defence_24.png",
+      "sha256": "5b458c6fd46655763666306db4ef4270e25a89e2bd9453f91513e193997b3e80"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.air_defence.p32",
+      "source": "artwork/unit_role/air_defence_32.png",
+      "sha256": "236edde85779981513972b5cb9f2eefdbe011c51ebd4f96882ee2ee02c8f23e1"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.air_defence.p48",
+      "source": "artwork/unit_role/air_defence_48.png",
+      "sha256": "49932825bc45f234effb419451d1958115b8a93ef72dd4ba7b72c71dc1b8a071"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.air_defence.p64",
+      "source": "artwork/unit_role/air_defence_64.png",
+      "sha256": "455837cb0838452659b6770b0b891a6c50d8a17c2a06969489239eadb4d9166a"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.armor.p16",
       "source": "artwork/unit_role/armor_16.png",
       "sha256": "01a44c56687b3258eca8acc72b9a3e101fc4107cfb0c408a52ddea2599c29e05"

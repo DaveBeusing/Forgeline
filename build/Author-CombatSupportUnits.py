@@ -13,7 +13,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'assets/source/units/directorate'
-FOLDERS = dict(scout_vehicle='vehicles', self_propelled_artillery='artillery', cargo_truck='logistics', supply_truck='logistics')
+FOLDERS = dict(scout_vehicle='vehicles', flak_tank='vehicles', self_propelled_artillery='artillery', cargo_truck='logistics', supply_truck='logistics')
 spec = importlib.util.spec_from_file_location('combat_support_geometry', Path(__file__).with_name('Author-MainBattleTank.py'))
 geometry = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(geometry)
