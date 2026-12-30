@@ -170,12 +170,12 @@ public sealed class TerrainPresentationProfile
         new(_materials.Values, [.. regions, .. _regions], _surfaceMarks, _biome) { FieldRows = FieldRows, Water = Water, Surroundings = Surroundings, Biome = Biome };
 
     /// <summary>The same ground in another climate. It has to come before the country around the map.</summary>
-    public TerrainPresentationProfile WithBiome(BiomeLook biome)
+    public TerrainPresentationProfile WithBiome(BiomeLook biome, RuntimeAssetCatalog? assets = null)
     {
         ArgumentNullException.ThrowIfNull(biome);
         if (Surroundings is not null || Biome != BiomeLook.Temperate) throw new InvalidOperationException("The climate belongs to the plain ground of a map.");
         return biome == BiomeLook.Temperate ? this :
-            new(biome.Dress([.. _materials.Values]), _regions, _surfaceMarks, _biome) { FieldRows = FieldRows, Water = Water, Biome = biome };
+            new(biome.Dress([.. _materials.Values], assets), _regions, _surfaceMarks, _biome) { FieldRows = FieldRows, Water = Water, Biome = biome };
     }
 
     /// <summary>The same ground with furrows and stubble rows on the fields of the map.</summary>
@@ -578,6 +578,10 @@ public sealed class TerrainPresentationProfile
                 slot == TerrainMaterialSlot.Mud ? 18 : 8, MathF.Atan2(delta.Y, delta.X));
         }
     }
+
+    /// <summary>The material with this id, or the other one if the assets do not have it.</summary>
+    internal static TerrainMaterialDefinition ResolveOwnMaterial(RuntimeAssetCatalog? assets, TerrainMaterialDefinition other, string id) =>
+        assets?.TryGet(AssetId.Parse(id), out _) == true ? ResolveRuntimeMaterial(assets, other with { AssetId = id }) : other;
 
     private static TerrainMaterialDefinition ResolveRuntimeMaterial(
         RuntimeAssetCatalog? runtimeAssets,
