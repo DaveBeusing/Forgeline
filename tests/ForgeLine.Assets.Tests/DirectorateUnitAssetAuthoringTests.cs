@@ -25,6 +25,7 @@ public sealed class DirectorateUnitAssetAuthoringTests
             ["gun_pivot", "weapon_muzzle", "recoil_anchor"]),
         new("infantry_fighting_vehicle", ["turret_pivot", "gun_pivot", "weapon_muzzle", "recoil_anchor", "ramp"]),
         new("flak_tank", ["turret_pivot", "gun_pivot", "weapon_muzzle", "recoil_anchor"]),
+        new("recon_drone", ["sensor_origin"]),
         new(
             "cargo_truck",
             ["cargo_load"]),
@@ -158,7 +159,7 @@ public sealed class DirectorateUnitAssetAuthoringTests
                     if (state == ".wreck") Assert.True(mesh.Vertices.Max(vertex => vertex.Y) < -.35f);
                 }
             }
-            foreach (string family in new[] { "scout_vehicle", "self_propelled_artillery", "infantry_fighting_vehicle", "flak_tank", "cargo_truck", "supply_truck" })
+            foreach (string family in new[] { "scout_vehicle", "self_propelled_artillery", "infantry_fighting_vehicle", "flak_tank", "cargo_truck", "supply_truck", "recon_drone" })
             {
                 var wreck = RuntimeMeshData.FromPayload(catalog.Read(AssetId.Parse("unit.directorate." + family + ".wreck")).Payload);
                 Assert.True(wreck.HasNormals && wreck.HasUv0 && wreck.HasTangents);
@@ -169,7 +170,7 @@ public sealed class DirectorateUnitAssetAuthoringTests
             RuntimeMeshData ReadTank(string suffix) => RuntimeMeshData.FromPayload(
                 catalog.Read(AssetId.Parse("unit.directorate.main_battle_tank" + suffix)).Payload);
 
-            foreach (var (family, wheels) in new[] { ("scout_vehicle", 6), ("self_propelled_artillery", 10), ("infantry_fighting_vehicle", 12), ("flak_tank", 10), ("cargo_truck", 8), ("supply_truck", 8) })
+            foreach (var (family, wheels) in new[] { ("scout_vehicle", 6), ("self_propelled_artillery", 10), ("infantry_fighting_vehicle", 12), ("flak_tank", 10), ("cargo_truck", 8), ("supply_truck", 8), ("recon_drone", 0) })
             {
                 string id = "unit.directorate." + family;
                 RuntimeMeshData Read(string suffix) => RuntimeMeshData.FromPayload(catalog.Read(AssetId.Parse(id + suffix)).Payload);
@@ -202,6 +203,7 @@ public sealed class DirectorateUnitAssetAuthoringTests
                 float ground = -kit.RootElement.GetProperty("heightOffsetMeters").GetSingle() /
                     kit.RootElement.GetProperty("gameScaleMeters")[1].GetSingle();
                 Assert.Equal(ground, hull.Vertices.Min(v => v.Y), precision: 5);
+                if (family == "recon_drone") Assert.Equal(4, record.MechanicalParts.Count(p => p.Motion == MechanicalMotionKind.Fan));
                 foreach (var part in record.MechanicalParts.Where(p => p.Motion == MechanicalMotionKind.Wheel))
                 {
                     var pivot = Assert.Single(record.Sockets, s => s.Name == part.Socket);
