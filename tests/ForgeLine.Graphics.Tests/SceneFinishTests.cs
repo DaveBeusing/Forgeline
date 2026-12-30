@@ -270,7 +270,8 @@ public sealed class SceneFinishTests : IDisposable
 
     private byte[] Capture(int kind, float[]? first = null, float[]? second = null, float columns = 1, float rows = 1, float size = 1)
     {
-        byte[] picture = _graphics.CaptureFrame(new(.25f, .5f, .125f, 1), context => Draw(context, kind, first ?? [0, 0, 0, 1], second ?? [0, 0, 0, 1], columns, rows, size));
+        // No part of the background lies halfway between two levels, where the last bit would decide.
+        byte[] picture = _graphics.CaptureFrame(new(.25f, .51f, .125f, 1), context => Draw(context, kind, first ?? [0, 0, 0, 1], second ?? [0, 0, 0, 1], columns, rows, size));
         if (Environment.GetEnvironmentVariable("FORGELINE_POST_REGRESSION_OUTPUT") is { Length: > 0 } folder)
         {
             using var file = File.Create(Path.Combine(folder, $"finish-{TestContext.Current.TestMethod?.MethodName}-{kind}-{_graphics.PostProcessing.Glow}-{columns}.ppm"));

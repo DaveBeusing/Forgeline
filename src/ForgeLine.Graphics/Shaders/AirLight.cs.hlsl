@@ -1,7 +1,8 @@
 // How much light every cell of the air volume sends to the camera, and how much it takes away, both per meter.
 #include "AirVolume.hlsli"
 #include "LocalLightFrame.hlsli"
-static const int CloudStart = 30;
+#include "Clouds.hlsli"
+static const int CloudStart = 31;
 StructuredBuffer<float4> Frame : register(t0);
 #define LOCAL_LIGHT_REGISTER register(t1)
 static row_major float4x4 LocalLightView;
@@ -72,7 +73,7 @@ float4 Light(float3 fromCamera) {
     const float forward = .6;
     float along = dot(normalize(fromCamera), Frame[4].xyz);
     float phase = .55 + .45 * (1 - forward * forward) / pow(1 + forward * forward - 2 * forward * along, 1.5);
-    float shines = SunReaches(position);
+    float shines = SunReaches(position) * CloudSun(position, Frame[4].xyz, Frame[30]);
     return float4(Frame[5].rgb * phase * (shines * dense + (shines - .97) * thin * Frame[5].w) + Frame[6].rgb * dense + SmallLights(position) * (total * Frame[4].w), dense);
 }
 
