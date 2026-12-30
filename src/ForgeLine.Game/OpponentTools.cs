@@ -29,7 +29,9 @@ public enum OpponentTools
     Care = 1 << 8,
     /// <summary>Experienced units leave the fight earlier.</summary>
     SaveVeterans = 1 << 9,
-    All = (1 << 10) - 1
+    /// <summary>Vehicles drive at identified artillery that threatens the base.</summary>
+    HuntGuns = 1 << 10,
+    All = (1 << 11) - 1
 }
 
 /// <summary>Why a tool was used. It never names an enemy unit or its place.</summary>
