@@ -190,7 +190,7 @@ If resupply temporarily takes precedence, the stored Retreat destination can res
 
 ## Protect
 
-`PROTECT` lets the selected units stay with an own unit and everybody who travels with it. Pick the unit in the world after the order (`K`, fifth page, or a key from the settings).
+`PROTECT` lets the selected units stay with an own unit and everybody who travels with it. Pick the unit in the world after the order (`K`, seventh page, or a key from the settings).
 
 - The group is fixed with the order: the picked unit and its movement group or truck convoy. A unit that stands without an order brings its neighbors within 40 m, as long as they stand too. At most 64 units belong to a group.
 - On the way a protecting unit drives to the same destination and keeps 22 m behind the last vehicle, the next one 12 m more. It hurries when it is late and drops back when it is too far forward, so it does not block the column. Farther away than 120 m it drives to the group first.
