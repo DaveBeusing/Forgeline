@@ -372,7 +372,7 @@ Placement PlaceItem(Item item, Shape shape, float scale, float height, float2 wi
     whole.Origin = item.Position;
     if (shape.Sway > 0 && FrameWord(20) != 0)
     {
-        float phase = sin(item.Position.x * .017 + item.Position.z * .023) * 3.14159274;
+        float phase = GustPhase(item.Position);
         whole = Sway(whole, float3(shape.Sway * cos(phase), shape.Sway * sin(phase), shape.Radius * item.Size), wind);
     }
     whole.X *= scale; whole.Y *= scale * height; whole.Z *= scale;

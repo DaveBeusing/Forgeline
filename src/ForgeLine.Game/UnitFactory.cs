@@ -60,7 +60,7 @@ public sealed class UnitFactory
         {
             if (!_terrain.TrySampleHeight(position.X, position.Z, out float height) || !float.IsFinite(height))
                 throw new ArgumentOutOfRangeException(nameof(position), "Unit spawn requires terrain.");
-            position.Y = height + definition.Movement.HeightOffset;
+            position.Y = height + (definition.Flight?.LowHeightMeters ?? definition.Movement.HeightOffset);
         }
 
         EntityId entity =
@@ -114,15 +114,19 @@ public sealed class UnitFactory
             new ControllableEntity(
                 owner,
                 ControllableEntityCategory.Unit));
-        _entities.AddComponent(
-            entity,
-            definition.Movement);
-        _entities.AddComponent(
-            entity,
-            GroundMovementState.Stationary());
-        _entities.AddComponent(
-            entity,
-            new NavigationAgent(definition.MovementClass));
+        if (definition.Flight is { } flight)
+        {
+            _entities.AddComponent(entity, flight);
+            _entities.AddComponent(entity, AirMovementState.At(position));
+            _entities.AddComponent(entity, new AirHome(position));
+        }
+        else
+        {
+            _entities.AddComponent(entity, definition.Movement);
+            _entities.AddComponent(entity, GroundMovementState.Stationary());
+            _entities.AddComponent(entity, new NavigationAgent(definition.MovementClass));
+        }
+
         _entities.AddComponent(
             entity,
             new SpatialPresence(
@@ -130,7 +134,7 @@ public sealed class UnitFactory
                 new SpatialEntryMetadata(
                     owner.Value,
                     (ulong)ControllableEntityCategory.Unit,
-                    SpatialMobility.Mobile)));
+                    definition.Flight is null ? SpatialMobility.Mobile : SpatialMobility.Airborne)));
 
         return entity;
     }
@@ -300,7 +304,8 @@ public sealed class UnitFactory
                 definition.InitialAmmunitionFraction,
             definition.SupplyPriority);
 
-        if (definition.AutomaticResupply)
+        // Flying units return on their own. Trucks and depots reach them only on the ground.
+        if (definition.AutomaticResupply && definition.Flight is null)
         {
             _entities.AddComponent(
                 entity,

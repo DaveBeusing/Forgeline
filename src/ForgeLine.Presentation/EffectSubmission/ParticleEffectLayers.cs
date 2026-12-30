@@ -73,7 +73,8 @@ internal readonly record struct ParticleLayer(ParticleEmitterDescriptor Descript
         ParticleVisualKind.Debris or ParticleVisualKind.Casing or ParticleVisualKind.Spark or ParticleVisualKind.Ribbon;
 
     // A steady light breeze in meters per second. It is only visual and does not come from the simulation.
-    private static readonly Vector3 Wind = new(3.2f, 0, 1.4f);
+    // Smoke keeps close to its fire, so it drifts slower than the clouds.
+    private static readonly Vector3 Wind = WindField.Direction * 3.5f;
 
     /// <summary>First drawn radius of a puff against the radius of the cloud. It doubles until the puff fades.</summary>
     internal const float PuffShare = .38f;

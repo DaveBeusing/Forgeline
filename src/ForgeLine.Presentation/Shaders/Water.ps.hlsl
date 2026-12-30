@@ -12,8 +12,10 @@ static const float WaterPi = 3.14159265;
 cbuffer WaterLights : register(b1) {
     float4 ShadowFrame[10];
     LOCAL_LIGHT_FRAME
+    float4 CloudFrame;
 };
 #include "LocalLightLists.hlsli"
+#include "Clouds.hlsli"
 #endif
 
 float WaterHash(float2 cell) { return frac(sin(dot(cell, float2(127.1, 311.7))) * 43758.5453); }
@@ -96,6 +98,9 @@ float4 PSMain(WaterVertex input) : SV_Target0
 
     float3 light = normalize(input.Light.xyz);
     float3 sun = input.DirectionalAmbient.rgb * input.Light.w * input.World.w;
+#if LOCAL_LIGHTS
+    sun *= CloudSun(input.World.xyz, light, CloudFrame);
+#endif
     float3 sky = input.AmbientExposure.rgb * input.DirectionalAmbient.w;
     float3 daylight = sky + sun * saturate(light.y) / WaterPi;
 

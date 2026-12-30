@@ -82,6 +82,9 @@ public sealed record SkirmishOpponentConfiguration
 
     public uint ArtilleryCadenceTicks { get; init; } = 80;
 
+    /// <summary>How long the opponent waits for a tank and a supply truck before it attacks without them.</summary>
+    public uint OffensivePatienceTicks { get; init; } = 3_600;
+
     public void Validate()
     {
         ArgumentNullException.ThrowIfNull(Raids);
@@ -145,6 +148,7 @@ public sealed record SkirmishOpponentConfiguration
             1);
         ArgumentOutOfRangeException.ThrowIfZero(
             ArtilleryCadenceTicks);
+        ArgumentOutOfRangeException.ThrowIfZero(OffensivePatienceTicks);
 
         if (!float.IsFinite(DefensiveRadiusMeters) ||
             DefensiveRadiusMeters <= 0.0f)
@@ -237,6 +241,12 @@ public readonly record struct SkirmishOpponentState(
     int DecisionsTaken)
 {
     public bool DeepOffensiveCommitted { get; init; }
+
+    /// <summary>When the opponent last had an attack under way.</summary>
+    public SimulationTick LastOffensiveTick { get; init; }
+
+    /// <summary>The current attack goes on without a tank or a supply truck, because waiting for them took too long.</summary>
+    public bool LastPush { get; init; }
 
     public static SkirmishOpponentState Initial =>
         new(
