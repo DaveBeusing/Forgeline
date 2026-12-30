@@ -2349,6 +2349,7 @@ internal sealed class ClientApplication
             case PlayerActionRequestKind.BeginFireMissionTargeting:
             case PlayerActionRequestKind.BeginSuppressAreaTargeting:
             case PlayerActionRequestKind.BeginUnloadTargeting:
+            case PlayerActionRequestKind.BeginBringTargeting:
             case PlayerActionRequestKind.BeginProtectTargeting:
                 if (buildingPlacementController.IsActive)
                 {
@@ -2372,12 +2373,12 @@ internal sealed class ClientApplication
         RtsCommandFeedback? marker = request.Kind is PlayerActionRequestKind.SubmitAttack or
             PlayerActionRequestKind.SubmitAttackMove or PlayerActionRequestKind.SubmitRetreat or
             PlayerActionRequestKind.SubmitFireMissionCoordinate or PlayerActionRequestKind.SubmitFireMissionContact or
-            PlayerActionRequestKind.SubmitSuppressArea or PlayerActionRequestKind.SubmitUnload or PlayerActionRequestKind.SubmitProtect
+            PlayerActionRequestKind.SubmitSuppressArea or PlayerActionRequestKind.SubmitUnload or PlayerActionRequestKind.SubmitBring or PlayerActionRequestKind.SubmitProtect
             ? tacticalTargetingController.CommandFeedback : null;
         if (request.Kind is PlayerActionRequestKind.SubmitAttackMove or PlayerActionRequestKind.SubmitRetreat or
-            PlayerActionRequestKind.SubmitFireMissionCoordinate or PlayerActionRequestKind.SubmitSuppressArea or PlayerActionRequestKind.SubmitUnload)
+            PlayerActionRequestKind.SubmitFireMissionCoordinate or PlayerActionRequestKind.SubmitSuppressArea or PlayerActionRequestKind.SubmitUnload or PlayerActionRequestKind.SubmitBring)
             marker!.Show(request.TacticalWorldTarget, true,
-                request.Kind is not (PlayerActionRequestKind.SubmitRetreat or PlayerActionRequestKind.SubmitUnload),
+                request.Kind is not (PlayerActionRequestKind.SubmitRetreat or PlayerActionRequestKind.SubmitUnload or PlayerActionRequestKind.SubmitBring),
                 request.Kind == PlayerActionRequestKind.SubmitAttackMove);
         RequireSubmission(
             simulationHost,

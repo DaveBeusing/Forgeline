@@ -61,7 +61,7 @@ internal static class PlayerActionDockHudModel
             22 => "Board", 23 => compact ? "Unl" : "Unload here", 24 => compact ? "Unl smk" : "Unload in smoke",
             25 => compact ? "Reinf" : "Reinforce",
             26 => "Protect", 27 => "Air only", 28 => compact ? "Hold air" : "Hold for air",
-            29 => compact ? "Aim crew" : "Crews first", 30 => compact ? "Aim spec" : "Specialists first", 31 => compact ? "Aim near" : "Nearest first", _ => ""
+            29 => compact ? "Aim crew" : "Crews first", 30 => compact ? "Aim spec" : "Specialists first", 31 => compact ? "Aim near" : "Nearest first", 32 => "Bring to", _ => ""
         };
     }
 
@@ -377,6 +377,7 @@ internal static class PlayerActionDockHudModel
                     29 => "WEAPON CREWS FIRST",
                     30 => "SPECIALISTS FIRST",
                     31 => "NEAREST TARGET FIRST",
+                    32 => "BRING TO",
                     _ =>
                         string.Empty
                 };
@@ -1382,6 +1383,9 @@ internal static class PlayerActionDockHudModel
 
         if (index == 22 && tactical.BoardingCount == 0)
             return PlayerActionDockItemState.Disabled(tactical.CoverEligibleCount == 0 ? "NO INFANTRY" : "NO FREE PLACE NEARBY");
+
+        if (index == 32 && tactical.RidingCount == 0)
+            return PlayerActionDockItemState.Disabled(tactical.CoverEligibleCount == 0 ? "NO INFANTRY" : "NO FREE TRUCK NEARBY");
 
         if (index is 23 or 24 && tactical.CarrierCount == 0)
             return PlayerActionDockItemState.Disabled("NOBODY INSIDE");

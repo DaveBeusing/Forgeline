@@ -94,6 +94,15 @@ public static partial class UnitPresentationCatalog
                 IdleSound = WorldAudioCue.VehiclesTruckIdleLoop, MoveSound = WorldAudioCue.VehiclesTruckMoveLoop,
                 Vehicle = new(1.25f, .30f, .0070f, .0065f, .090f, 0, .14f, 1.1f)
             };
+        yield return Vehicle(UnitIds.TroopTruck, "troop_truck", new Vector4(0.32f, 0.35f, 0.28f, 1.0f), 130, 360,
+            ["ramp"])
+            with
+            {
+                Icon = RtsUiIcon.UnitTroopTruck, ShortName = "TROOPS", SelectionType = SelectionType.Cargo,
+                ReadabilityScale = new Vector3(1.10f, 1.10f, 1.12f),
+                IdleSound = WorldAudioCue.VehiclesTruckIdleLoop, MoveSound = WorldAudioCue.VehiclesTruckMoveLoop,
+                Vehicle = new(1.25f, .30f, .0070f, .0065f, .090f, 0, .14f, 1.1f)
+            };
     }
 
     /// <summary>All squads share the material, the collision body and the map symbol of the rifle squad.</summary>

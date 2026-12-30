@@ -2958,6 +2958,31 @@
       "sha256": "74baa743c45d683a3f247fd689f9409212142b7ef24037d79283d0bf1f2943f8"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.troop_truck.p16",
+      "source": "artwork/unit_role/troop_truck_16.png",
+      "sha256": "035cda65c304d34c0d0d4356f0a52b62650737d7c6eb7cd5a7cec61be128a170"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.troop_truck.p24",
+      "source": "artwork/unit_role/troop_truck_24.png",
+      "sha256": "cdbb6f4d1012d70d917a5e6482f78b338d99b2f30614d873c4fddb9806e4f4b2"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.troop_truck.p32",
+      "source": "artwork/unit_role/troop_truck_32.png",
+      "sha256": "6402373e71f5c16f125473d86fad9a4566a1b58a4996377407036477fa84efed"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.troop_truck.p48",
+      "source": "artwork/unit_role/troop_truck_48.png",
+      "sha256": "1306747e1be1ed84fe5fa0080564630ace24c04e4435a7f6fbeb1ebf99cb6174"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.troop_truck.p64",
+      "source": "artwork/unit_role/troop_truck_64.png",
+      "sha256": "04c0196e84a4dd2e36c88e1088a622cee220d43e2b81db9014135082eff03cb6"
+    },
+    {
       "id": "ui.artwork.directorate.utility.audio.p16",
       "source": "artwork/utility/audio_16.png",
       "sha256": "fe1ad5cb966a20cc25628d19a55e2ccda0edff72c97891c7b2b5755d7d392d19"

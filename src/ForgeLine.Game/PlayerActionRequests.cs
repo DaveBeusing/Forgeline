@@ -60,7 +60,9 @@ public enum PlayerActionRequestKind : byte
     SubmitProtect = 61,
     CrewsFirst = 62,
     SpecialistsFirst = 63,
-    NearestFirst = 64
+    NearestFirst = 64,
+    BeginBringTargeting = 65,
+    SubmitBring = 66
 }
 
 public readonly record struct PlayerActionRequest(
@@ -397,6 +399,13 @@ public readonly record struct PlayerActionRequest(
     /// <summary>The vehicles drive to the place and let everybody out there.</summary>
     public static PlayerActionRequest Unload(IReadOnlyList<EntityId> entities, Vector3 place, FormationTemplate formation, bool underSmoke) =>
         CreateTactical(PlayerActionRequestKind.SubmitUnload, entities, tacticalWorldTarget: place, tacticalFormation: formation) with { Smoke = underSmoke };
+
+    public static PlayerActionRequest BeginBringTargeting(IReadOnlyList<EntityId> entities) =>
+        CreateTactical(PlayerActionRequestKind.BeginBringTargeting, entities);
+
+    /// <summary>Trucks bring the squads to the place.</summary>
+    public static PlayerActionRequest Bring(IReadOnlyList<EntityId> entities, Vector3 place, FormationTemplate formation) =>
+        CreateTactical(PlayerActionRequestKind.SubmitBring, entities, tacticalWorldTarget: place, tacticalFormation: formation);
 
     public static PlayerActionRequest SetCoverUse(IReadOnlyList<EntityId> entities, bool useCover) =>
         CreateTactical(useCover ? PlayerActionRequestKind.UseCover : PlayerActionRequestKind.StayInPlace, entities);

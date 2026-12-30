@@ -21442,6 +21442,191 @@
       "availability": "runtime_required"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.troop_truck.p16",
+      "logicalRole": "unit_role.troop_truck",
+      "file": "unit_role/troop_truck_16.png",
+      "editableSource": "unit_role/troop_truck.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        16,
+        16
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "035cda65c304d34c0d0d4356f0a52b62650737d7c6eb7cd5a7cec61be128a170",
+      "editableSha256": "36826b872f81155fe740744a4ff2a3e7695202bff24df56fb7df18b51048772e",
+      "visibleBounds": [
+        1,
+        2,
+        15,
+        15
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.troop_truck.p24",
+      "logicalRole": "unit_role.troop_truck",
+      "file": "unit_role/troop_truck_24.png",
+      "editableSource": "unit_role/troop_truck.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        24,
+        24
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "cdbb6f4d1012d70d917a5e6482f78b338d99b2f30614d873c4fddb9806e4f4b2",
+      "editableSha256": "36826b872f81155fe740744a4ff2a3e7695202bff24df56fb7df18b51048772e",
+      "visibleBounds": [
+        1,
+        3,
+        23,
+        23
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.troop_truck.p32",
+      "logicalRole": "unit_role.troop_truck",
+      "file": "unit_role/troop_truck_32.png",
+      "editableSource": "unit_role/troop_truck.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        32,
+        32
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "6402373e71f5c16f125473d86fad9a4566a1b58a4996377407036477fa84efed",
+      "editableSha256": "36826b872f81155fe740744a4ff2a3e7695202bff24df56fb7df18b51048772e",
+      "visibleBounds": [
+        1,
+        5,
+        31,
+        31
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.troop_truck.p48",
+      "logicalRole": "unit_role.troop_truck",
+      "file": "unit_role/troop_truck_48.png",
+      "editableSource": "unit_role/troop_truck.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        48,
+        48
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "1306747e1be1ed84fe5fa0080564630ace24c04e4435a7f6fbeb1ebf99cb6174",
+      "editableSha256": "36826b872f81155fe740744a4ff2a3e7695202bff24df56fb7df18b51048772e",
+      "visibleBounds": [
+        2,
+        7,
+        46,
+        46
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.troop_truck.p64",
+      "logicalRole": "unit_role.troop_truck",
+      "file": "unit_role/troop_truck_64.png",
+      "editableSource": "unit_role/troop_truck.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        64,
+        64
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "04c0196e84a4dd2e36c88e1088a622cee220d43e2b81db9014135082eff03cb6",
+      "editableSha256": "36826b872f81155fe740744a4ff2a3e7695202bff24df56fb7df18b51048772e",
+      "visibleBounds": [
+        2,
+        10,
+        61,
+        61
+      ],
+      "availability": "runtime_required"
+    },
+    {
       "id": "ui.artwork.directorate.utility.audio.p16",
       "logicalRole": "utility.audio",
       "file": "utility/audio_16.png",
@@ -32224,6 +32409,13 @@
       "member": "Icon",
       "role": "unit_role.assault_squad",
       "legacyAssetId": "ui.icon.unit_role.assault_squad",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "RtsUiIcon",
+      "member": "UnitTroopTruck",
+      "role": "unit_role.troop_truck",
+      "legacyAssetId": "ui.icon.unit_role.troop_truck",
       "availability": "runtime_required"
     },
     {

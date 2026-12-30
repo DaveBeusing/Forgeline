@@ -32,6 +32,7 @@
   - [Assault Squad](#assault-squad)
   - [Infantry Fighting Vehicle](#infantry-fighting-vehicle)
   - [Patrol Vehicle](#patrol-vehicle)
+  - [Troop Truck](#troop-truck)
   - [Smoke](#smoke)
   - [Treatment and New Soldiers](#treatment-and-new-soldiers)
 - [Read Models and Diagnostics](#read-models-and-diagnostics)
@@ -614,6 +615,35 @@ An open car with a machine gun on its roof brings one squad anywhere fast. The V
 - **Weakness:** one hit of a tank gun destroys it, and rifles do so within some seconds. It survives the splinters of a mortar shell that kill a small team. The squad inside loses 60% of its full health with the vehicle.
 
 `UnitDefinition.PassengerFire` holds how fast passengers fire. 0, the value of all closed vehicles, means not at all. The computer opponents do not build the vehicle yet.
+
+### Troop Truck
+
+A truck without weapon and armor takes four squads far across the map. The Vehicle Factory builds it without research for 50 Steel, 10 Electronics and 110 Fuel, about the price of a cargo truck.
+
+![Troop trucks on a road with squads getting in](evidence/troop-truck/loading.jpg)
+
+| | Value |
+| --- | --- |
+| Speed | 20 m/s on roads and streets, 13 m/s beside them |
+| Health | 140, with the thin armor of the logistics trucks |
+| Room | Four squads, which cannot fire from inside |
+| Sight | 170 m, no radar |
+
+**`BRING TO`** in the command ring asks for a place on the ground or on the minimap and does the rest:
+
+1. Every selected squad walks to the nearest free truck within 120 m. If vehicles are selected too, the squads take those, and those can also be patrol or infantry fighting vehicles. Whoever finds no place walks to the goal.
+2. A truck sets out as soon as its squads are on board. It takes the road wherever that saves time, and never one over a broken bridge.
+3. At the goal the squads get out and take their places. The trucks stop behind them.
+4. The empty trucks drive back to where they waited. On the way back other groups can have them already.
+
+- **Enemies:** the truck stops 60 m outside the range of the next enemy ahead that your side knows of, or 260 m before a contact that nobody has identified. The squads get out and walk the rest. Hidden enemies are a risk, so send scouts first.
+- **A lost truck:** its squads get out as with every [vehicle](#infantry-fighting-vehicle) and walk on to the same goal.
+- **Rally points:** new squads take a free truck next to their barracks when the rally point is more than 600 m away. The truck waits 20 s for more squads with the same goal.
+- Every other order ends the trip. `BOARD` and `UNLOAD HERE` work as well.
+
+Forty squads with twenty trucks need 187 s for a way of 2.7 km over the northern bridge of Central Divide. On foot it takes 489 s, and their supplies do not last that long.
+
+`RoadMap` finds the fastest way over the roads of the map and the streets of its settlements. `TroopShuttleSystem` runs in the order phase and holds each trip in `ShuttleOrder` and `RideOrder`. `TroopTruckTests` drives the trips. The computer opponents do not build the truck yet.
 
 ### Infantry Fighting Vehicle
 

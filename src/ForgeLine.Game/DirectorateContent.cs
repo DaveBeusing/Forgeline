@@ -1045,7 +1045,7 @@ public static class DirectorateContent
                     maximumSlopeDegrees: 24.0f,
                     heightOffset: 1.1f),
             OffRoadSlowdown = 0.35f,
-            VisualScale = new Vector3(3.2f, 2.6f, 6.8f),
+            VisualScale = new Vector3(3.2f, 2.4f, 6.4f),
             VisualId = 225,
             Roles = UnitRole.TroopCarrier | UnitRole.TroopTruck,
             TargetClass = TargetClass.LightVehicle,
