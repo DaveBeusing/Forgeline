@@ -28,6 +28,8 @@ public readonly record struct TerrainMaterialDefinition(
     TerrainSurfaceTexture? BaseColorTexture = null,
     float TextureTileMeters = 128.0f)
 {
+    /// <summary>The color that a climate gives the material, from 0 to 1.</summary>
+    public Vector3 Tint { get; init; } = Vector3.One;
     /// <summary>Optional surface authored by a biome without changing the existing terrain slot identities.</summary>
     public ImpactSurface? ImpactSurface { get; init; }
 }
@@ -54,6 +56,9 @@ public sealed class TerrainPresentationProfile
 
     internal TerrainFieldRows FieldRows { get; init; } = TerrainFieldRows.Empty;
 
+    /// <summary>The climate of the map.</summary>
+    public BiomeLook Biome { get; private init; } = BiomeLook.Temperate;
+
     /// <summary>The river of the map, if it has one.</summary>
     public MapWater? Water { get; private init; }
 
@@ -79,7 +84,7 @@ public sealed class TerrainPresentationProfile
                 !float.IsFinite(material.Roughness) || material.Roughness < 0 || material.Roughness > 1 ||
                 !float.IsFinite(material.Metallic) || material.Metallic < 0 || material.Metallic > 1 ||
                 !float.IsFinite(material.BaseColor.X) || !float.IsFinite(material.BaseColor.Y) || !float.IsFinite(material.BaseColor.Z) ||
-                material.BaseColor.X < 0 || material.BaseColor.Y < 0 || material.BaseColor.Z < 0)
+                Vector3.Clamp(material.Tint, Vector3.Zero, Vector3.One) != material.Tint || material.BaseColor.X < 0 || material.BaseColor.Y < 0 || material.BaseColor.Z < 0)
                 throw new ArgumentException("Terrain materials require valid IDs, slots, finite factors and a 1–512m tile.", nameof(materials));
         }
 
@@ -151,29 +156,41 @@ public sealed class TerrainPresentationProfile
         _surfaceMarks.CopyTo(priority, 0);
         for (int index = 0; index < marks.Length; index++)
             regions[_regions.Length + index] = priority[_surfaceMarks.Length + index] = marks[index].ToBlendRegion();
-        return new(_materials.Values, regions, priority, _biome) { FieldRows = FieldRows, Water = Water, Surroundings = Surroundings };
+        return new(_materials.Values, regions, priority, _biome) { FieldRows = FieldRows, Water = Water, Surroundings = Surroundings, Biome = Biome };
     }
 
     internal TerrainPresentationProfile WithRegions(IEnumerable<TerrainBlendRegion> regions) =>
-        new(_materials.Values, [.. _regions, .. regions], _surfaceMarks, _biome) { FieldRows = FieldRows, Water = Water, Surroundings = Surroundings };
+        new(_materials.Values, [.. _regions, .. regions], _surfaceMarks, _biome) { FieldRows = FieldRows, Water = Water, Surroundings = Surroundings, Biome = Biome };
+
+    /// <summary>The same materials with other places.</summary>
+    internal TerrainPresentationProfile WithOnlyRegions(IEnumerable<TerrainBlendRegion> regions) => new(_materials.Values, regions) { Biome = Biome };
 
     /// <summary>Adds regions under the existing ones, so that they do not cover roads and paved yards.</summary>
     internal TerrainPresentationProfile WithRegionsBelow(IEnumerable<TerrainBlendRegion> regions) =>
-        new(_materials.Values, [.. regions, .. _regions], _surfaceMarks, _biome) { FieldRows = FieldRows, Water = Water, Surroundings = Surroundings };
+        new(_materials.Values, [.. regions, .. _regions], _surfaceMarks, _biome) { FieldRows = FieldRows, Water = Water, Surroundings = Surroundings, Biome = Biome };
+
+    /// <summary>The same ground in another climate. It has to come before the country around the map.</summary>
+    public TerrainPresentationProfile WithBiome(BiomeLook biome)
+    {
+        ArgumentNullException.ThrowIfNull(biome);
+        if (Surroundings is not null || Biome != BiomeLook.Temperate) throw new InvalidOperationException("The climate belongs to the plain ground of a map.");
+        return biome == BiomeLook.Temperate ? this :
+            new(biome.Dress([.. _materials.Values]), _regions, _surfaceMarks, _biome) { FieldRows = FieldRows, Water = Water, Biome = biome };
+    }
 
     /// <summary>The same ground with furrows and stubble rows on the fields of the map.</summary>
     public TerrainPresentationProfile WithFields(SettlementPlan settlement) =>
-        new(_materials.Values, _regions, _surfaceMarks, _biome) { FieldRows = new(SettlementFields.Create(settlement)), Water = Water, Surroundings = Surroundings };
+        new(_materials.Values, _regions, _surfaceMarks, _biome) { FieldRows = new(SettlementFields.Create(settlement)), Water = Water, Surroundings = Surroundings, Biome = Biome };
 
     /// <summary>The same ground with the bed and the banks of a river.</summary>
     public TerrainPresentationProfile WithWater(MapWater? water) => water is null ? this :
-        new(_materials.Values, [.. _regions, .. water.Surface], _surfaceMarks, _biome) { FieldRows = FieldRows, Water = water, Surroundings = Surroundings };
+        new(_materials.Values, [.. _regions, .. water.Surface], _surfaceMarks, _biome) { FieldRows = FieldRows, Water = water, Surroundings = Surroundings, Biome = Biome };
 
     /// <summary>The same ground with the country around the map.</summary>
     /// <param name="terrain">The ground of the simulation.</param>
     public TerrainPresentationProfile WithSurroundings(TerrainWorld terrain) =>
         new(_materials.Values, _regions, _surfaceMarks, _biome)
-        { FieldRows = FieldRows, Water = Water, Surroundings = LandscapeBelt.Create(Water?.Ground ?? terrain, this) };
+        { FieldRows = FieldRows, Water = Water, Surroundings = LandscapeBelt.Create(Water?.Ground ?? terrain, this), Biome = Biome };
 
     /// <summary>Trees around the map. Empty without a country around it.</summary>
     /// <param name="map">The ground of the simulation.</param>
@@ -689,7 +706,7 @@ public sealed class TerrainPresentationProfile
 
         if (texture is null)
         {
-            return material.BaseColor;
+            return material.BaseColor * material.Tint;
         }
 
         Vector2 point =
@@ -722,7 +739,7 @@ public sealed class TerrainPresentationProfile
                 secondary,
                 SecondaryTextureInfluence);
 
-        return Vector3.Lerp(
+        return material.Tint * Vector3.Lerp(
             material.BaseColor,
             sampled,
             TextureInfluence);

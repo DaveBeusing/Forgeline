@@ -21,6 +21,9 @@ internal static class MapReferenceScene
     internal static bool Contains(VisualReferenceSceneKind kind) =>
         kind is >= VisualReferenceSceneKind.MapCentralDivide and <= VisualReferenceSceneKind.MapGenerated or VisualReferenceSceneKind.MapForest or VisualReferenceSceneKind.MapFields;
 
+    internal static bool IsGenerated(VisualReferenceSceneKind kind) =>
+        kind is VisualReferenceSceneKind.MapGenerated or VisualReferenceSceneKind.MapForest or VisualReferenceSceneKind.MapFields;
+
     /// <summary>The place with the most trees on one side and the fewest on the other, away from the map border.</summary>
     private static Vector3 FindForestEdge(GeneratedMapPackage package)
     {
@@ -48,7 +51,7 @@ internal static class MapReferenceScene
         return new((best.X + .5f) * Cell, 0, best.Z * Cell);
     }
 
-    internal static VisualReferenceScene Create(VisualReferenceSceneKind kind, RuntimeAssetCatalog? assets, CancellationToken token = default)
+    internal static VisualReferenceScene Create(VisualReferenceSceneKind kind, RuntimeAssetCatalog? assets, string? biomeProfileId = null, CancellationToken token = default)
     {
         TerrainPresentationProfile? profile = null;
         GeneratedMapPackage? generated = null;
@@ -67,8 +70,8 @@ internal static class MapReferenceScene
             case VisualReferenceSceneKind.MapFields:
                 // The package is only looked at, never stored, so it needs no real asset identity.
                 GeneratedMapPackage package = GeneratedMapCompiler.Compile(kind != VisualReferenceSceneKind.MapGenerated
-                    ? new() { ScatterProfileId = EnvironmentScatterProfile.TemperateWoodsId, SettlementProfileId = SettlementGenerator.CountrysideProfile }
-                    : new(), new string('0', 64), token);
+                    ? new() { ScatterProfileId = EnvironmentScatterProfile.TemperateWoodsId, SettlementProfileId = SettlementGenerator.CountrysideProfile, BiomeProfileId = biomeProfileId }
+                    : new() { BiomeProfileId = biomeProfileId }, new string('0', 64), token);
                 composition = package.CreateComposition();
                 generated = package;
                 profile = ClientGeneratedMapStore.CreateTerrainProfile(package, assets);

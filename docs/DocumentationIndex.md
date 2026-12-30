@@ -138,6 +138,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Central Divide modular environment kit](ModularEnvironmentKit.md) | Guide / contract | `docs/ModularEnvironmentKit.md` |
 | [Navigation and Movement Quality](NavigationMovementQuality.md) | Guide / contract | `docs/NavigationMovementQuality.md` |
 | [Procedural map qualification](ProceduralMapQualification.md) | Qualification / record | `docs/ProceduralMapQualification.md` |
+| [Map climates](MapClimates.md) | Guide / contract | `docs/MapClimates.md` |
 | [Procedural settlements](ProceduralSettlements.md) | Guide / contract | `docs/ProceduralSettlements.md` |
 | [Settlement building damage presentation](SettlementBuildingDestruction.md) | Guide / contract | `docs/SettlementBuildingDestruction.md` |
 | [Procedural strategic geography](ProceduralStrategicGeography.md) | Guide / contract | `docs/ProceduralStrategicGeography.md` |
