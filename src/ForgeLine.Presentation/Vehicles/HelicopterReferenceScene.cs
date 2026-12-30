@@ -115,6 +115,6 @@ internal static class HelicopterReferenceScene
                 AircraftCondition.Falling or AircraftCondition.Wreck => UnitPresentationDamageState.Wreck,
                 AircraftCondition.Shaky => UnitPresentationDamageState.Critical,
                 _ => UnitPresentationDamageState.Intact
-            }) { IsAirborne = _airborne && _condition < AircraftCondition.Falling }, MechanicalPose: _pose);
+            }) { IsAirborne = _airborne }, MechanicalPose: _pose);
     }
 }

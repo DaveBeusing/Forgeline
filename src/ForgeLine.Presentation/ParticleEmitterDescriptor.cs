@@ -1,7 +1,7 @@
 namespace ForgeLine.Presentation;
 
 public enum ParticleQuality { Disabled, Low, Medium, High, Ultra }
-public enum ParticleVisualKind { Smoke, Dust, Spark, Explosion, Fire, Muzzle, Flash, Debris, GroundShadow, Ribbon = 11, SmokeScreen = 12, SmokeBase = 13, Casing = 14 }
+public enum ParticleVisualKind { Smoke, Dust, Spark, Explosion, Fire, Muzzle, Flash, Debris, GroundShadow, Ribbon = 11, SmokeScreen = 12, SmokeBase = 13, Casing = 14, RotorDisc = 15 }
 
 public readonly record struct ParticleEmitterDescriptor(int Version, VfxEffectKind Effect, string MeshAssetId,
     string MaterialAssetId, ParticleVisualKind Visual, int Count, float LifetimeSeconds, float RadiusMeters,

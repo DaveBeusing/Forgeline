@@ -152,7 +152,7 @@ internal sealed class InstanceFeatures
     internal bool Matches(InstanceDraft instance) =>
         DebugIdentity == instance.DebugIdentity && Mesh == instance.Mesh && Material == instance.Material &&
         Visibility == instance.Visibility && Selectable == instance.Selectable &&
-        Unit.Unit == instance.UnitFeature.Unit && Unit.DamageState == instance.UnitFeature.DamageState &&
+        Unit == instance.UnitFeature with { AimYawRadians = 0 } &&
         Building == instance.BuildingFeature with { AimYawRadians = 0 } &&
         Infrastructure == instance.InfrastructureFeature &&
         (Details is null ? !instance.HasDetails : instance.HasDetails && Details.Matches(instance));

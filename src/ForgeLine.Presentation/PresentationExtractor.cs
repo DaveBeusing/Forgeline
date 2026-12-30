@@ -779,7 +779,10 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         {
             return new UnitFeaturePresentationMetadata(
                 wreck.UnitId,
-                UnitPresentationDamageState.Wreck);
+                UnitPresentationDamageState.Wreck)
+            {
+                IsAirborne = entities.HasComponent<FallingWreck>(entity)
+            };
         }
 
         if (!entities.TryGetComponent(
@@ -1493,7 +1496,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         _vehicleGround ??= new(_extraction.Scenario.Terrain, _groundMarks, _surroundings);
         if (feature.IsWreck && entities.TryGetComponent(entity, out UnitWreckPresentationIdentity wreck)) source = wreck.SourceEntity;
         // On a pad the engine runs on while the crew takes on fuel. Next to the pads it is off.
-        return new(_vehicleGround, traits, Vector3.Abs(place.Scale), entities.HasComponent<FallingWreck>(entity) ? Vehicles.AircraftCondition.Falling
+        return new(_vehicleGround, traits, Vector3.Abs(place.Scale), feature.IsFalling ? Vehicles.AircraftCondition.Falling
             : feature.IsWreck ? Vehicles.AircraftCondition.Wreck : feature.DamageState == UnitPresentationDamageState.Critical ? Vehicles.AircraftCondition.Shaky : Vehicles.AircraftCondition.Sound,
             feature.IsAirborne, entities.TryGetComponent(entity, out Helicopter helicopter) && helicopter.Step is HelicopterStep.Service or HelicopterStep.Ready);
     }

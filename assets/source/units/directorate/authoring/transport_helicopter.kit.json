@@ -2249,35 +2249,6 @@
       ]
     },
     {
-      "name": "main_disc",
-      "parent": null,
-      "group": "main_disc",
-      "parts": [
-        {
-          "kind": "disc",
-          "pivot": [
-            0,
-            4.02,
-            1.0
-          ],
-          "inner": 0.95,
-          "radius": 7.0,
-          "droop": -0.05,
-          "sides": [
-            40,
-            28,
-            18
-          ],
-          "cell": 2,
-          "lods": [
-            0,
-            1,
-            2
-          ]
-        }
-      ]
-    },
-    {
       "name": "tail_rotor",
       "parent": null,
       "group": "tail_rotor",
@@ -2323,35 +2294,6 @@
           "sideways": true,
           "cell": 2,
           "tipCell": 6,
-          "lods": [
-            0,
-            1,
-            2
-          ]
-        }
-      ]
-    },
-    {
-      "name": "tail_disc",
-      "parent": null,
-      "group": "tail_disc",
-      "parts": [
-        {
-          "kind": "disc",
-          "pivot": [
-            0.34,
-            3.72,
-            -7.55
-          ],
-          "inner": 0.12,
-          "radius": 0.94,
-          "sideways": true,
-          "sides": [
-            20,
-            14,
-            10
-          ],
-          "cell": 2,
           "lods": [
             0,
             1,
@@ -2945,16 +2887,6 @@
       "rate": 18,
       "travel": 0
     },
-    "main_disc": {
-      "kind": "rotorDisc",
-      "pivot": [
-        0,
-        4.02,
-        1.0
-      ],
-      "rate": 0,
-      "travel": 0
-    },
     "tail_rotor": {
       "kind": "rotor",
       "pivot": [
@@ -2964,16 +2896,6 @@
       ],
       "rate": 20,
       "travel": 1
-    },
-    "tail_disc": {
-      "kind": "rotorDisc",
-      "pivot": [
-        0.34,
-        3.72,
-        -7.55
-      ],
-      "rate": 0,
-      "travel": 1
     }
   },
   "chassisModules": [
@@ -2982,9 +2904,7 @@
     "tail",
     "landing_gear",
     "main_rotor",
-    "main_disc",
-    "tail_rotor",
-    "tail_disc"
+    "tail_rotor"
   ],
   "turretModules": [],
   "intactModules": [
@@ -2993,9 +2913,7 @@
     "tail",
     "landing_gear",
     "main_rotor",
-    "main_disc",
-    "tail_rotor",
-    "tail_disc"
+    "tail_rotor"
   ],
   "states": {
     "damaged": [

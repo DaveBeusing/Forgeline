@@ -10,7 +10,7 @@ namespace ForgeLine.Presentation.EffectSubmission;
 /// </summary>
 internal sealed class DownwashDust(ParticleQuality quality, ParticleGround? ground)
 {
-    private const float LifeSeconds = 1.5f, SprayLifeSeconds = 1.1f, PuffVisual = 1, WashOff = .06f;
+    private const float LifeSeconds = 1.5f, SprayLifeSeconds = 1.1f, PuffVisual = 1, WashOff = .06f, DustGain = 1.25f;
     private readonly GraphicsParticle[] _particles = new GraphicsParticle[CapacityOf(quality)];
     private double _seconds;
     private int _count;
@@ -47,9 +47,9 @@ internal sealed class DownwashDust(ParticleQuality quality, ParticleGround? grou
                 float way = source.Radius * (.55f + 1.9f * pace * (1 - (1 - age) * (1 - age)));
                 var place = new Vector3(middle.X + sine * way, 0, middle.Z + cosine * way);
                 if (!ground.TrySample(place, out ParticleGroundSample below)) continue;
-                float radius = source.Radius * (.10f + .24f * age), alpha = MathF.Min(1, age * 7) * (1 - age) * (1 - age) * share * (water ? .5f : .42f);
-                place.Y = below.Height + radius * .55f + source.Radius * .22f * age * age;
-                _particles[_count++] = new(new(place, age * life), new(0, 0, 0, life), new(below.Color * 1.12f, alpha), new(radius, 0, PuffVisual, angle + age * .8f));
+                float radius = source.Radius * (.24f + .36f * age), alpha = MathF.Min(1, age * 3) * share * (water ? .3f : .24f);
+                place.Y = below.Height + radius * .4f + source.Radius * .22f * age * age;
+                _particles[_count++] = new(new(place, age * life), new(0, 0, 0, life), new(below.Color * (water ? 1.12f : DustGain), alpha), new(radius, 0, PuffVisual, angle + age * .8f));
             }
         }
     }

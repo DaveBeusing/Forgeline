@@ -145,7 +145,7 @@ internal static class MechanicalTransforms
         if (parts.Length > MechanicalMeshValidation.MaximumParts || transforms.Length < parts.Length)
             throw new ArgumentException("Insufficient bounded mechanical transform storage.");
         MechanicalPose pose = instance.MechanicalPose;
-        bool enabled = pose.IsSpecified && !instance.UnitFeature.IsWreck && !instance.BuildingFeature.IsDestroyed;
+        bool enabled = pose.IsSpecified && instance.UnitFeature.Look != UnitPresentationDamageState.Wreck && !instance.BuildingFeature.IsDestroyed;
         if (!Matrix4x4.Decompose(world, out Vector3 scale, out _, out _)) scale = instance.Transform.Scale;
         VehiclePose vehicle = pose.Vehicle;
         // Wheels and tracks stay on the ground while the hull moves on its springs.
@@ -223,15 +223,11 @@ internal static class MechanicalTransforms
     }
 
     /// <summary>
-    /// Share of the pixels that a part of a rotor covers. Its blades melt into the disc when it gets faster. The pattern of
-    /// the shares is the one of the detail levels, so no part needs to be drawn behind another one.
+    /// Share of the pixels that the blades of a rotor cover. They melt into a disc when it gets faster, see RotorDiscs.
+    /// The pattern of the share is the one of the detail levels.
     /// </summary>
-    internal static float Coverage(MechanicalMotionKind motion, in MechanicalPose pose)
-    {
-        if (motion is not (MechanicalMotionKind.Rotor or MechanicalMotionKind.RotorDisc)) return 1;
-        float blur = pose.IsSpecified && pose.Aircraft.IsSpecified ? AircraftPose.Blur(pose.Aircraft.Rotor) : 0;
-        return motion == MechanicalMotionKind.Rotor ? 1 - blur : blur * AircraftPose.DiscCoverage;
-    }
+    internal static float Coverage(MechanicalMotionKind motion, in MechanicalPose pose) =>
+        motion == MechanicalMotionKind.Rotor && pose.IsSpecified && pose.Aircraft.IsSpecified ? 1 - AircraftPose.Blur(pose.Aircraft.Rotor) : 1;
 
     /// <summary>Way of a track since its links were last in the place of their neighbours, as a share of one link.</summary>
     private static float LinkShare(double travel)

@@ -92,6 +92,12 @@ Output Create(Particle p, uint vertex) {
         view = float3(dot(eye, right), dot(eye, up), dot(eye, normal)) / size;
         size *= 1.3;
     }
+    if (p.Shape.z == 15) {
+        // The disc of a rotor hangs in the air; the velocity slot holds its axis.
+        float3 axis = normalize(p.VelocityLife.xyz);
+        right = normalize(cross(axis, abs(axis.y) < .9 ? float3(0,1,0) : float3(0,0,1)));
+        up = cross(right, axis);
+    }
     Output o; o.Position = mul(float4(position + (right * corner.x + up * corner.y) * size,1), VP);
     o.Uv = p.Shape.z == 14 ? corners[vertex] : corner; o.Color = p.Color;
     float fadeIn = p.Shape.z == 2 || (p.Shape.z >= 5 && p.Shape.z < 7.5) ? 1 : smoothstep(0,.08,fraction);
@@ -105,7 +111,7 @@ Output Create(Particle p, uint vertex) {
     if (p.Shape.z == 4)
         o.Color.rgb = lerp(float3(1.1,.48,.12), float3(.22,.09,.035), fraction);
     if (p.Shape.z == 0) o.Color.rgb *= .7 + .3 * fraction;
-    if ((p.Shape.z > 8.5 && p.Shape.z < 10.5) || p.Shape.z == 13) o.Color = p.Color;
+    if ((p.Shape.z > 8.5 && p.Shape.z < 10.5) || p.Shape.z == 13 || p.Shape.z == 15) o.Color = p.Color;
     float3 sunDirection = float3(DepthSettings.w, 0, OutputSettings.w);
     sunDirection.y = sqrt(saturate(1 - dot(sunDirection, sunDirection)));
     o.Light = float4(dot(sunDirection, right), dot(sunDirection, up), dot(sunDirection, cross(right, up)), along);

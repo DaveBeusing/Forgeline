@@ -1,49 +1,49 @@
 {
   "meshes": {
     "lod0": {
-      "vertices": 8164,
-      "triangles": 4208,
+      "vertices": 7684,
+      "triangles": 3968,
       "minimum": [
-        -0.4794520437717438,
+        -0.34992098808288574,
         -0.4987339675426483,
-        -0.49941176176071167
+        -0.48639845848083496
       ],
       "maximum": [
-        0.4794520437717438,
-        0.47083333134651184,
-        0.47058823704719543
+        0.34992098808288574,
+        0.4247446060180664,
+        0.3894117772579193
       ],
-      "sha256": "d1a02d2e7f9fc24b11b6668280d54e344ec5a71637b7e297f8e3f1beed9b5ef5"
+      "sha256": "d0faa2c567ca32cbcaf7f688904942e490cba7788f0bd2f9bb07d0e46a63addd"
     },
     "lod1": {
-      "vertices": 3584,
-      "triangles": 1860,
+      "vertices": 3248,
+      "triangles": 1692,
       "minimum": [
-        -0.4794520437717438,
+        -0.34992098808288574,
         -0.5,
-        -0.49802541732788086
+        -0.48639845848083496
       ],
       "maximum": [
-        0.4794520437717438,
-        0.47083333134651184,
-        0.47058823704719543
+        0.34992098808288574,
+        0.4247446060180664,
+        0.3894117772579193
       ],
-      "sha256": "8b11cdfc5234540d24e1bd1a5202f86589fb211d1160ce9037ff120da12ae8d5"
+      "sha256": "fb66c62808a74aa2bf6342ec350d3fcf88fbca968a1d27a774418e4d519184ab"
     },
     "lod2": {
-      "vertices": 1454,
-      "triangles": 728,
+      "vertices": 1230,
+      "triangles": 616,
       "minimum": [
-        -0.4794520437717438,
+        -0.34992098808288574,
         -0.49274304509162903,
-        -0.49670547246932983
+        -0.48639845848083496
       ],
       "maximum": [
-        0.4794520437717438,
-        0.47083333134651184,
-        0.46433261036872864
+        0.34992098808288574,
+        0.4247446060180664,
+        0.3894117772579193
       ],
-      "sha256": "66577f3c3802b3fe2791f95478f82e8050a1660d13d8e20cfb6084888bfd20cc"
+      "sha256": "a00a4865b277cbc0c30c8d8e79b446b5f8bdea32f2061a52bed99a5052ed1d23"
     },
     "damaged": {
       "vertices": 96,
@@ -165,21 +165,6 @@
       ],
       "sha256": "897081a30d8d3d312add6e637ff6c163809f3e457a91a6b88e6833e4a2b426ea"
     },
-    "kit/main_disc": {
-      "vertices": 320,
-      "triangles": 160,
-      "minimum": [
-        -0.4794520437717438,
-        0.3375000059604645,
-        -0.3529411852359772
-      ],
-      "maximum": [
-        0.4794520437717438,
-        0.3479166626930237,
-        0.47058823704719543
-      ],
-      "sha256": "bad9d05760f351b3f974288c712642afc71d66cd508d1d464ae4a7e0153b0c8e"
-    },
     "kit/tail_rotor": {
       "vertices": 284,
       "triangles": 148,
@@ -194,21 +179,6 @@
         -0.4018368124961853
       ],
       "sha256": "bb78608e2b0d9dd058bd895843725b128e662a04b63b6ad76c954940ba19d321"
-    },
-    "kit/tail_disc": {
-      "vertices": 160,
-      "triangles": 80,
-      "minimum": [
-        0.02328767068684101,
-        0.07916666567325592,
-        -0.49941176176071167
-      ],
-      "maximum": [
-        0.02328767068684101,
-        0.47083333134651184,
-        -0.388823539018631
-      ],
-      "sha256": "807ee26ed705e52ee994d5052cd400fa1313313733f020bcef9e06096d16819e"
     },
     "kit/damaged_shell": {
       "vertices": 96,
@@ -277,33 +247,13 @@
           "travel": 0
         },
         {
-          "name": "main_disc",
-          "firstIndex": 11460,
-          "indexCount": 480,
-          "parent": 0,
-          "motion": "rotorDisc",
-          "socket": "motion_main_disc",
-          "rate": 0,
-          "travel": 0
-        },
-        {
           "name": "tail_rotor",
-          "firstIndex": 11940,
+          "firstIndex": 11460,
           "indexCount": 444,
           "parent": 0,
           "motion": "rotor",
           "socket": "motion_tail_rotor",
           "rate": 20,
-          "travel": 1
-        },
-        {
-          "name": "tail_disc",
-          "firstIndex": 12384,
-          "indexCount": 240,
-          "parent": 0,
-          "motion": "rotorDisc",
-          "socket": "motion_tail_disc",
-          "rate": 0,
           "travel": 1
         }
       ],
@@ -327,19 +277,7 @@
           "z": 0.058823529411764705
         },
         {
-          "name": "motion_main_disc",
-          "x": 0.0,
-          "y": 0.33749999999999997,
-          "z": 0.058823529411764705
-        },
-        {
           "name": "motion_tail_rotor",
-          "x": 0.023287671232876714,
-          "y": 0.2750000000000001,
-          "z": -0.4441176470588235
-        },
-        {
-          "name": "motion_tail_disc",
           "x": 0.023287671232876714,
           "y": 0.2750000000000001,
           "z": -0.4441176470588235
@@ -366,33 +304,13 @@
           "travel": 0
         },
         {
-          "name": "main_disc",
-          "firstIndex": 4776,
-          "indexCount": 336,
-          "parent": 0,
-          "motion": "rotorDisc",
-          "socket": "motion_main_disc",
-          "rate": 0,
-          "travel": 0
-        },
-        {
           "name": "tail_rotor",
-          "firstIndex": 5112,
+          "firstIndex": 4776,
           "indexCount": 300,
           "parent": 0,
           "motion": "rotor",
           "socket": "motion_tail_rotor",
           "rate": 20,
-          "travel": 1
-        },
-        {
-          "name": "tail_disc",
-          "firstIndex": 5412,
-          "indexCount": 168,
-          "parent": 0,
-          "motion": "rotorDisc",
-          "socket": "motion_tail_disc",
-          "rate": 0,
           "travel": 1
         }
       ],
@@ -416,19 +334,7 @@
           "z": 0.058823529411764705
         },
         {
-          "name": "motion_main_disc",
-          "x": 0.0,
-          "y": 0.33749999999999997,
-          "z": 0.058823529411764705
-        },
-        {
           "name": "motion_tail_rotor",
-          "x": 0.023287671232876714,
-          "y": 0.2750000000000001,
-          "z": -0.4441176470588235
-        },
-        {
-          "name": "motion_tail_disc",
           "x": 0.023287671232876714,
           "y": 0.2750000000000001,
           "z": -0.4441176470588235
@@ -455,33 +361,13 @@
           "travel": 0
         },
         {
-          "name": "main_disc",
-          "firstIndex": 1668,
-          "indexCount": 216,
-          "parent": 0,
-          "motion": "rotorDisc",
-          "socket": "motion_main_disc",
-          "rate": 0,
-          "travel": 0
-        },
-        {
           "name": "tail_rotor",
-          "firstIndex": 1884,
+          "firstIndex": 1668,
           "indexCount": 180,
           "parent": 0,
           "motion": "rotor",
           "socket": "motion_tail_rotor",
           "rate": 20,
-          "travel": 1
-        },
-        {
-          "name": "tail_disc",
-          "firstIndex": 2064,
-          "indexCount": 120,
-          "parent": 0,
-          "motion": "rotorDisc",
-          "socket": "motion_tail_disc",
-          "rate": 0,
           "travel": 1
         }
       ],
@@ -505,19 +391,7 @@
           "z": 0.058823529411764705
         },
         {
-          "name": "motion_main_disc",
-          "x": 0.0,
-          "y": 0.33749999999999997,
-          "z": 0.058823529411764705
-        },
-        {
           "name": "motion_tail_rotor",
-          "x": 0.023287671232876714,
-          "y": 0.2750000000000001,
-          "z": -0.4441176470588235
-        },
-        {
-          "name": "motion_tail_disc",
           "x": 0.023287671232876714,
           "y": 0.2750000000000001,
           "z": -0.4441176470588235

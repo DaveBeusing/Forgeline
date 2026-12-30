@@ -59,7 +59,7 @@ def component(part, lod):
                 x = (part['x0'], middle+.02) if side == 0 else (middle-.02, part['x1'])
                 place = (part['z']+part['radius']*np.sin(angle), part['y']+part['radius']*np.cos(angle), -angle)
                 vehicle_parts.block(mesh, x, place, (-part['length']/2, part['length']/2), (-part['height'], 0), cell)
-    elif kind in ('shell', 'rotor', 'disc'):
+    elif kind in ('shell', 'rotor'):
         aircraft_parts.draw(mesh, part, lod)
     elif kind == 'panel':
         mesh.face(part['points'], cell, part['outward'])

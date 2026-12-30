@@ -33,6 +33,7 @@ public sealed class ParticleVfxRenderer : IDisposable
     private readonly ClimateAir? _air;
     private readonly Vehicles.Downwash? _downwash;
     private readonly DownwashDust? _downwashDust;
+    private readonly RotorDiscs? _rotors;
     private double _clock;
     private GraphicsParticle[] _first = [];
     private int _firstCount;
@@ -89,7 +90,8 @@ public sealed class ParticleVfxRenderer : IDisposable
         if (air > 0) _air = new(_settings.Quality, _lighting, leaves);
         int blown = ground is null ? 0 : DownwashDust.CapacityOf(_settings.Quality);
         if (blown > 0) (_downwash, _downwashDust) = (new(terrain), new(_settings.Quality, ground));
-        _first = new GraphicsParticle[_settings.GroundMarkCapacity + air + blown];
+        _rotors = new(_settings.Quality, ground);
+        _first = new GraphicsParticle[_settings.GroundMarkCapacity + air + blown + RotorDiscs.CapacityOf(_settings.Quality)];
         try { _renderer = new(graphics, _first.Length, sheet); }
         catch { _clouds.Dispose(); throw; }
     }
@@ -105,7 +107,7 @@ public sealed class ParticleVfxRenderer : IDisposable
     internal ulong Revision { get; private set; }
     public bool Replaces(in RenderInstance instance) => _submission.Replaces(instance);
 
-    public void Prepare(RenderWorld world, RtsCamera camera, int width, int height, double deltaSeconds, bool paused = false)
+    public void Prepare(RenderWorld world, RtsCamera camera, int width, int height, double deltaSeconds, bool paused = false, float share = 1)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         long started = Stopwatch.GetTimestamp();
@@ -139,6 +141,9 @@ public sealed class ParticleVfxRenderer : IDisposable
             blown.CopyTo(_first.AsSpan(_groundMarks.Marks.Length));
             falling.CopyTo(_first.AsSpan(_groundMarks.Marks.Length + blown.Length));
             _firstCount = _groundMarks.Marks.Length + blown.Length + falling.Length;
+            _rotors!.Prepare(world, camera, width, height, share);
+            _rotors.Particles.CopyTo(_first.AsSpan(_firstCount));
+            _firstCount += _rotors.Particles.Length;
         }
         Diagnostics = _submission.Diagnostics with { BufferBytes = (_renderer?.BufferBytes ?? 0) + (_clouds?.BufferBytes ?? 0), GroundMarks = _groundMarks.Marks.Length,
             PreparationCpuMilliseconds = Stopwatch.GetElapsedTime(started).TotalMilliseconds };

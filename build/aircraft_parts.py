@@ -79,16 +79,5 @@ def rotor(mesh, part, lod):
             mesh.face([p+pivot for p in turned(ring, angle, sideways)], part.get('tipCell', part['cell']) if way > 0 else part['cell'], outward)
 
 
-def disc(mesh, part, lod):
-    """What is left of fast blades for the eye: a flat ring with two faces."""
-    pivot, sideways, sides = np.asarray(part['pivot'], float), part.get('sideways', False), part['sides'][lod]
-    up = np.array([1., 0, 0]) if sideways else np.array([0, 1., 0])
-    for k in range(sides):
-        a, b = 2*np.pi*k/sides, 2*np.pi*(k+1)/sides
-        droop = -part.get('droop', 0)
-        points = turned([(part['inner'], 0, 0), (part['radius'], droop, 0)], a, sideways)+turned([(part['radius'], droop, 0), (part['inner'], 0, 0)], b, sideways)
-        for way in (up, -up): mesh.face([p+pivot for p in points], part['cell'], way)
-
-
 def draw(mesh, part, lod):
-    dict(shell=shell, rotor=rotor, disc=disc)[part['kind']](mesh, part, lod)
+    dict(shell=shell, rotor=rotor)[part['kind']](mesh, part, lod)

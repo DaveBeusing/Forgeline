@@ -106,7 +106,7 @@ public readonly record struct UnitFeaturePresentationMetadata(
 {
     public static UnitFeaturePresentationMetadata None => default;
 
-    /// <summary>In the air right now. A unit that has landed or fallen is not.</summary>
+    /// <summary>In the air right now. A unit that has landed or fallen is not, but one that still falls is.</summary>
     public bool IsAirborne { get; init; }
 
     public bool IsSpecified =>
@@ -114,6 +114,14 @@ public readonly record struct UnitFeaturePresentationMetadata(
 
     public bool IsWreck =>
         DamageState == UnitPresentationDamageState.Wreck;
+
+    /// <summary>Shot down and still on its way to the ground. It keeps its hull and its rotors until it hits.</summary>
+    public bool IsFalling =>
+        IsWreck && IsAirborne;
+
+    /// <summary>The state of its model. Everything else counts it as a wreck from the moment it is shot down.</summary>
+    public UnitPresentationDamageState Look =>
+        IsFalling ? UnitPresentationDamageState.Critical : DamageState;
 }
 
 public static partial class UnitPresentationCatalog
@@ -181,7 +189,7 @@ public static partial class UnitPresentationCatalog
             ? null : ResolveStateAttachmentAssetId(feature);
 
     public static string? ResolveStateAttachmentAssetId(in UnitFeaturePresentationMetadata feature) =>
-        TryGet(feature.Unit, out UnitPresentationDefinition? definition) ? feature.DamageState switch
+        TryGet(feature.Unit, out UnitPresentationDefinition? definition) ? feature.Look switch
         {
             UnitPresentationDamageState.Damaged => definition.DamagedAssetId,
             UnitPresentationDamageState.Critical => definition.CriticalAssetId,
@@ -191,7 +199,7 @@ public static partial class UnitPresentationCatalog
     public static Vector4 ApplyDamageTint(
         in UnitFeaturePresentationMetadata feature,
         Vector4 baseTint) =>
-        feature.DamageState switch
+        feature.Look switch
         {
             UnitPresentationDamageState.Intact =>
                 baseTint,

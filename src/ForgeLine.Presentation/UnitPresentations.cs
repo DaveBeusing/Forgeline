@@ -137,7 +137,7 @@ public static partial class UnitPresentationCatalog
                 Icon = RtsUiIcon.UnitDrone, ShortName = "LIFT", SelectionType = SelectionType.Cargo,
                 ReadabilityScale = new Vector3(1.05f, 1.1f, 1.05f),
                 IdleSound = WorldAudioCue.VehiclesRotorIdleLoop, MoveSound = WorldAudioCue.VehiclesRotorLoop,
-                Aircraft = new(.42f, .62f, .55f, .085f, .36f, .38f, 2.4f, 1.75f, 7.0f)
+                Aircraft = new(.42f, .62f, .55f, .085f, .36f, .38f, 2.4f, 1.75f, 7.0f) { Discs = [new(new(0, 1.62f, 1), 7), new(new(.34f, 1.32f, -7.55f), .94f, Sideways: true)] }
             };
         yield return Vehicle(UnitIds.CargoTruck, "cargo_truck", new Vector4(0.33f, 0.35f, 0.30f, 1.0f), 130, 360,
             ["cargo_load"])

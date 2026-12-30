@@ -15,6 +15,9 @@ namespace ForgeLine.Presentation.Vehicles;
 /// <param name="RotorMeters">Radius of the rotor, or of all rotors together. The air below it is as wide.</param>
 internal readonly record struct AircraftTraits(float Frequency, float Damping, float Lean, float Drag, float Most, float Sway, float Lift, float Hub, float RotorMeters)
 {
+    /// <summary>What is left to see of its rotors when they turn fast. Without them the blades stay solid.</summary>
+    internal RotorDisc[]? Discs { get; init; }
+
     internal static bool TryGet(UnitId unit, out AircraftTraits traits)
     {
         AircraftTraits? known = UnitPresentationCatalog.TryGet(unit, out UnitPresentationDefinition? definition) ? definition.Aircraft : null;
@@ -22,6 +25,10 @@ internal readonly record struct AircraftTraits(float Frequency, float Damping, f
         return known.HasValue;
     }
 }
+
+/// <param name="Hub">Metres from the middle of the instance.</param>
+/// <param name="Sideways">It turns around the axis from left to right, like a tail rotor.</param>
+internal readonly record struct RotorDisc(Vector3 Hub, float Radius, bool Sideways = false);
 
 internal enum AircraftCondition : byte
 {
@@ -119,7 +126,7 @@ internal sealed record AircraftBody(float Pitch, float Roll, Vector2 Swing, Vect
             }
         }
         if (share <= 0 && now.Condition != AircraftCondition.Falling && swing.LengthSquared() < 1e-7f && (target - place).LengthSquared() < 1e-8f) (place, swing) = (target, default);
-        float rotor = Approach(before.Rotor, spun, step / (spun < before.Rotor ? StopSeconds : now.IsAirborne ? TakeOffSeconds : StartSeconds));
+        float rotor = now.Condition == AircraftCondition.Wreck ? 0 : Approach(before.Rotor, spun, step / (spun < before.Rotor ? StopSeconds : now.IsAirborne ? TakeOffSeconds : StartSeconds));
         var next = new AircraftBody(place.X, place.Y, swing, now.Velocity, rotor, before.Turned + (before.Rotor + rotor) * .5 * now.Step)
         {
             Yaw = yaw, Drift = drift, Afloat = share
@@ -145,8 +152,6 @@ internal readonly record struct AircraftPose(AircraftBody? Now)
 {
     // Slow blades can be followed with the eye. Fast ones melt into a disc.
     private const float DiscBegins = .38f, DiscEnds = .82f;
-    /// <summary>Share of the pixels that the disc of a fast rotor covers.</summary>
-    internal const float DiscCoverage = .3f;
 
     internal AircraftBody? Before { get; init; }
     internal float Share { get; init; }

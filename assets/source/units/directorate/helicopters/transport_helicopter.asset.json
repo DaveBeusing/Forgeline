@@ -38,33 +38,13 @@
       "travel": 0
     },
     {
-      "name": "main_disc",
-      "firstIndex": 11460,
-      "indexCount": 480,
-      "parent": 0,
-      "motion": "rotorDisc",
-      "socket": "motion_main_disc",
-      "rate": 0,
-      "travel": 0
-    },
-    {
       "name": "tail_rotor",
-      "firstIndex": 11940,
+      "firstIndex": 11460,
       "indexCount": 444,
       "parent": 0,
       "motion": "rotor",
       "socket": "motion_tail_rotor",
       "rate": 20,
-      "travel": 1
-    },
-    {
-      "name": "tail_disc",
-      "firstIndex": 12384,
-      "indexCount": 240,
-      "parent": 0,
-      "motion": "rotorDisc",
-      "socket": "motion_tail_disc",
-      "rate": 0,
       "travel": 1
     }
   ],
@@ -88,19 +68,7 @@
       "z": 0.058823529411764705
     },
     {
-      "name": "motion_main_disc",
-      "x": 0.0,
-      "y": 0.33749999999999997,
-      "z": 0.058823529411764705
-    },
-    {
       "name": "motion_tail_rotor",
-      "x": 0.023287671232876714,
-      "y": 0.2750000000000001,
-      "z": -0.4441176470588235
-    },
-    {
-      "name": "motion_tail_disc",
       "x": 0.023287671232876714,
       "y": 0.2750000000000001,
       "z": -0.4441176470588235

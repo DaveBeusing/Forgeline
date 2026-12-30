@@ -112,25 +112,58 @@ public sealed class AircraftMotionTests
     }
 
     [Fact]
-    public void BladesMeltIntoTheDiscAndTogetherTheyNeverCoverMoreThanOnePixel()
+    public void BladesMeltAwayWhenTheRotorGetsFast()
     {
-        float before = 0;
+        float before = 1;
         for (float rotor = 0; rotor <= 1; rotor += .01f)
         {
             var pose = new MechanicalPose(true, 0, 0, 0, -1, 0, 0) { Aircraft = new(new AircraftBody(0, 0, default, default, rotor, 0)) };
-            float blades = MechanicalTransforms.Coverage(MechanicalMotionKind.Rotor, pose), disc = MechanicalTransforms.Coverage(MechanicalMotionKind.RotorDisc, pose);
-            Assert.InRange(blades + disc, 0, 1);
-            Assert.True(disc >= before && disc - before < .02f);
-            before = disc;
+            float blades = MechanicalTransforms.Coverage(MechanicalMotionKind.Rotor, pose);
+            Assert.True(blades <= before && before - blades < .05f);
+            before = blades;
         }
-        Assert.Equal(AircraftPose.DiscCoverage, before, 3);
+        Assert.Equal(0, before, 3);
         Assert.Equal(1, MechanicalTransforms.Coverage(MechanicalMotionKind.Rotor, default));
-        Assert.Equal(0, MechanicalTransforms.Coverage(MechanicalMotionKind.RotorDisc, default));
-        // While the detail level changes, both levels together show as much of the disc as one alone.
+        // While the detail level changes, both levels together show as much of the blades as one alone.
         for (float share = .25f; share < 1; share += .25f)
         {
             float coming = LevelFade.Covering(LevelFade.Coming(share), .3f) - 2, going = 1 + LevelFade.Covering(LevelFade.Going(share), .3f);
             Assert.Equal(.3f, coming + going, 4);
+        }
+    }
+
+    [Fact]
+    public void EachFastRotorHasOneDiscAroundItsAxis()
+    {
+        TerrainWorld terrain = CentralDivideTerrainFactory.Create(CentralDivideBattlefield.Create());
+        VisualReferenceScene scene = HelicopterReferenceScene.Create(VisualReferenceSceneKind.HelicopterMotion, terrain);
+        var world = new RenderWorld();
+        world.Replace(scene.Snapshot);
+        var discs = new RotorDiscs(ParticleQuality.Low, null);
+        var camera = new RtsCamera(new() { InitialTarget = scene.Target, InitialDistance = 140 });
+        discs.Prepare(world, camera, 1920, 1080, 1);
+        int fast = world.CurrentSnapshot!.Instances.ToArray().Count(static item => item.MechanicalPose.Aircraft.IsSpecified && AircraftPose.Blur(item.MechanicalPose.Aircraft.Rotor) > .02f);
+        Assert.True(fast > 2);
+        Assert.Equal(fast * 2, discs.Particles.Length);
+        var ground = new ParticleGround(terrain, TerrainPresentationProfile.CreateCentralDivide(), SceneLightingSettings.Default);
+        var dust = new DownwashDust(ParticleQuality.Medium, ground);
+        dust.Prepare(new Downwash(terrain).Update(scene.Snapshot, scene.Target, 0), .1);
+        Assert.True(dust.Particles.Length > 40);
+        Assert.Contains(dust.Particles.ToArray(), static puff => puff.Color.W > .15f);
+        Assert.Empty(new RotorDiscs(ParticleQuality.Disabled, null).Particles.ToArray());
+    }
+
+    [Fact]
+    public void TheDiscsLieWhereTheModelHasItsRotors()
+    {
+        using var file = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(Repository(), "assets/source/units/directorate/helicopters/transport_helicopter.asset.json")));
+        RotorDisc[] discs = Lift.Discs!;
+        string[] rotors = ["motion_main_rotor", "motion_tail_rotor"];
+        for (int i = 0; i < rotors.Length; i++)
+        {
+            System.Text.Json.JsonElement socket = file.RootElement.GetProperty("sockets").EnumerateArray().Single(item => item.GetProperty("name").GetString() == rotors[i]);
+            Vector3 hub = new Vector3(socket.GetProperty("x").GetSingle(), socket.GetProperty("y").GetSingle(), socket.GetProperty("z").GetSingle()) * HelicopterReferenceScene.Course.Size;
+            Assert.InRange(Vector3.Distance(hub, discs[i].Hub), 0, .02f);
         }
     }
 
@@ -144,7 +177,7 @@ public sealed class AircraftMotionTests
             return string.Join(' ', file.RootElement.GetProperty("mechanicalParts").EnumerateArray().Select(part => $"{part.GetProperty("name")} {part.GetProperty("motion")} " + (part.TryGetProperty("socket", out var socket)
                 ? $"{part.GetProperty("rate")} {part.GetProperty("travel")} " + file.RootElement.GetProperty("sockets").EnumerateArray().Single(item => item.GetProperty("name").GetString() == socket.GetString()) : "")));
         }).ToArray();
-        Assert.Contains("rotorDisc", levels[0], StringComparison.Ordinal);
+        Assert.Contains("rotor", levels[0], StringComparison.Ordinal);
         Assert.Equal(levels[0], levels[1]);
         Assert.Equal(levels[0], levels[2]);
     }
