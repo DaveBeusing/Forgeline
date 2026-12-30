@@ -77,7 +77,8 @@ public sealed partial class SkirmishOpponentSystem
         FactionIntelligenceSnapshot intelligence, SkirmishOpponentConfiguration configuration)
     {
         EntityRegistry entities = context.Entities;
-        EntityId[] mortars = [.. owned.CombatUnits.Where(unit => owned.UnitByEntity.TryGetValue(unit, out UnitId type) && type == UnitIds.MortarTeam)];
+        EntityId[] mortars = [.. owned.CombatUnits.Where(unit => owned.UnitByEntity.TryGetValue(unit, out UnitId type) && UnitRoles.Of(type).Has(UnitRole.SupportWeapon) &&
+            entities.HasComponent<ArtilleryCapability>(unit))];
         if (mortars.Length == 0) return;
         owned.CombatUnits.RemoveAll(mortars.Contains);
         if (_artilleryWeapons is null || !configuration.Tools.HasFlag(OpponentTools.Mortars)) return;
