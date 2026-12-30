@@ -138,6 +138,10 @@ def draw(g, name):
         g.line([(45, 26), (37, 54)], width=4); g.line([(45, 26), (55, 54)], width=4)
     elif n == "mortar":
         g.line([(20, 50), (38, 14)], width=11); g.line([(34, 27), (52, 52)], width=4); g.line([(8, 54), (30, 54)], width=6); g.polygon([(33, 8), (46, 14), (40, 22)])
+    elif n == "infantry_vehicle":
+        g.polygon([(5, 40), (18, 26), (57, 26), (57, 44), (5, 44)]); g.rect(25, 15, 17, 11); g.line([(27, 20), (7, 17)], width=4)
+        for x in (12, 23, 34, 45, 54): g.circle(x, 49, 5)
+        g.line([(44, 26), (44, 44)], EDGE, 3)
     elif n == "anti_tank":
         g.line([(8, 47), (43, 18)], width=11); g.line([(5, 42), (13, 52)], width=4); g.polygon([(39, 10), (58, 6), (53, 25)]); g.rect(24, 40, 10, 14)
     elif n in ("logistics", "truck"):
@@ -295,6 +299,7 @@ REQUESTS["SetFirePolicy"] = "command.hold"
 REQUESTS.update({"BeginSuppressAreaTargeting":"command.fire_mission","SubmitSuppressArea":"command.fire_mission","UseCover":"command.hold","StayInPlace":"command.hold","LaunchSmoke":"command.retreat"})
 REQUESTS.update({x:"command.attack_move" for x in ("AdvanceBalanced","AdvanceFast","AdvanceCareful")})
 REQUESTS.update({"SmokeWhenAimedAt":"command.retreat","SmokeOnOrder":"command.hold"})
+REQUESTS.update({"BoardVehicles":"command.attack_move","BeginUnloadTargeting":"command.attack_move","SubmitUnload":"command.attack_move"})
 REQUESTS["SetConveyorRouting"] = "command.priority"
 UTILITY = "settings controls audio muted pause play new_game load save save_return exit return_menu credits display general bindings group rotate research next_item primary_setting secondary_setting decrease increase expand collapse scroll_up scroll_down back forward info formation overlay minimap".split()
 STATUS = "health fuel ammunition power alert damaged maintenance warning critical pending accepted rejected invalid unavailable supplied low unsupplied activate operational construction idle unpowered destroyed partial".split()
@@ -399,7 +404,7 @@ def main():
         ('PauseMenuCommand','src/ForgeLine.UI/PauseMenuModel.cs',{'Resume':'utility.play','SaveGame':'utility.save','SaveAndReturnToMenu':'utility.save_return','ReturnToMenu':'utility.return_menu','Controls':'utility.controls','Settings':'utility.settings','RetryPractice':'utility.play'}),
         ('StrategicOverlayMode','src/ForgeLine.Presentation/RtsInformationLayer.cs',{'Conveyors':'unit_role.logistics','Cargo':'unit_role.logistics','FieldLogistics':'command.supply','Logistics':'unit_role.logistics','Supply':'command.supply','Sensors':'unit_role.reconnaissance','Navigation':'utility.overlay','Power':'building_role.power','All':'utility.overlay','Front':'command.attack'}),
         ('FrontendSettingsSection','src/ForgeLine.UI/FrontendInteraction.cs',{'General':'utility.general','Graphics':'utility.display','Audio':'utility.audio','Bindings':'utility.bindings'}),
-        ('TacticalTargetingMode','src/ForgeLine.Presentation/RtsTacticalTargetingController.cs',{'Attack':'command.attack','AttackMove':'command.attack_move','Retreat':'command.retreat','FireMission':'command.fire_mission','Rally':'command.move','SuppressArea':'command.fire_mission'}),
+        ('TacticalTargetingMode','src/ForgeLine.Presentation/RtsTacticalTargetingController.cs',{'Attack':'command.attack','AttackMove':'command.attack_move','Retreat':'command.retreat','FireMission':'command.fire_mission','Rally':'command.move','SuppressArea':'command.fire_mission','Unload':'command.attack_move'}),
         ('BattlefieldSupplyStatus','src/ForgeLine.Game/BattlefieldSupplyContracts.cs',{'Supplied':'status.supplied','LowSupply':'status.low','Critical':'status.critical','Unsupplied':'status.unsupplied'}),
         ('PlayerCommandFeedbackState','src/ForgeLine.Game/PlayerExperienceSnapshot.cs',{'Accepted':'status.accepted','Partial':'status.partial','Rejected':'status.rejected'}),
         ('UnitPresentationDamageState','src/ForgeLine.Presentation/UnitPresentationCatalog.cs',{'Intact':'status.operational','Damaged':'status.damaged','Critical':'status.critical','Wreck':'status.destroyed'}),
@@ -430,6 +435,7 @@ def main():
                                       {'domain':'BuildingId','member':'16','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
                                       {'domain':'UnitId','member':'8','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
                                       {'domain':'UnitId','member':'9','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
+                                      {'domain':'UnitId','member':'11','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
                                       {'domain':'UnitId','member':'10','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
                                       {'role':'cursor.*.p16','reason':'Inspection-only: action badge is too small; intended cursor sizes begin at 24 pixels; no runtime definitions.'},
                                       {'role':'command.patrol','reason':'Legacy icon role exists; no implemented patrol submission; source-only, no texture registration.'}],

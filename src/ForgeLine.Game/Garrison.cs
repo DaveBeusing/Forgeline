@@ -89,7 +89,10 @@ public static class GarrisonRules
         weapon.CanEngage(targetClass) || weapon.CanEngage(TargetClass.Structure) && entities.HasComponent<Garrison>(target);
 
     // A mortar cannot fire through a roof, so its crew stays outside.
-    public static bool CanEnter(EntityRegistry entities, EntityId unit) => !entities.HasComponent<ArtilleryCapability>(unit) &&
+    public static bool CanEnter(EntityRegistry entities, EntityId unit) => !entities.HasComponent<ArtilleryCapability>(unit) && IsInfantry(entities, unit);
+
+    /// <summary>A squad on foot that can take part in the fight.</summary>
+    internal static bool IsInfantry(EntityRegistry entities, EntityId unit) =>
         entities.TryGetComponent(unit, out NavigationAgent agent) && agent.MovementClass == NavigationMovementClass.Infantry &&
         entities.HasComponent<GroundMovement>(unit) && entities.HasComponent<Combatant>(unit) && entities.HasComponent<WorldTransform>(unit);
 }
@@ -407,7 +410,7 @@ public sealed class GarrisonSystem : ISimulationSystem
     private static bool Superseded(SimulationContext context, EntityId unit, in GarrisonOrder order) =>
         context.Entities.HasComponent<MovementGroupMember>(unit) ||
         TacticalCommandUtilities.TryGetMovementIntent(context, unit, out MovementOrder travel) &&
-            (travel.AcceptedAtTick != order.StartedAtTick || travel.WorldTarget != order.Door);
+            (travel.SubmittedAtTick != order.SubmittedAtTick || travel.WorldTarget != order.Door);
 
     private void Enter(SimulationContext context, EntityId unit, GarrisonPlace place, in Stronghold home, int slot)
     {
@@ -486,39 +489,9 @@ public sealed class GarrisonSystem : ISimulationSystem
     {
         (Vector2 door, Vector2 outward) = home.DoorOf(side);
         door += outward * DoorMeters;
-        NavigationGrid grid = _navigation.World.Grid;
-        NavigationCapabilities foot = NavigationCapabilities.For(NavigationMovementClass.Infantry);
-        Vector3? second = null;
-        for (int ring = 0; ring < 24; ring++)
-        {
-            float away = ring * 2;
-            for (int step = 0; step < (ring == 0 ? 1 : 16); step++)
-            {
-                // Turns to both sides, beginning in front of the door.
-                float turn = (step % 2 == 0 ? step / 2 : -(step + 1) / 2) * (MathF.Tau / 16);
-                (float sine, float cosine) = MathF.SinCos(turn);
-                Vector2 way = outward * cosine + new Vector2(-outward.Y, outward.X) * sine, place = door + way * away;
-                if (home.Walls.Covers(place.X, place.Y) || !_terrain.TrySampleHeight(place.X, place.Y, out float height)) continue;
-                var spot = new Vector3(place.X, height, place.Y);
-                if (!grid.IsOpenGround(spot, foot) || !LeadsOn(grid, spot, foot)) continue;
-                if (_exits.TrueForAll(taken => Vector2.DistanceSquared(taken, place) > 9)) return spot;
-                second ??= spot;
-            }
-        }
+        if (ExitSearch.TryFind(_navigation.World.Grid, _terrain, door, outward, home.Walls, _exits, out Vector3 exit)) return exit;
         _terrain.TrySampleHeight(door.X, door.Y, out float ground);
-        return second ?? new(door.X, ground, door.Y);
-    }
-
-    private static bool LeadsOn(NavigationGrid grid, Vector3 spot, in NavigationCapabilities foot)
-    {
-        if (!grid.TryWorldToCell(spot, out NavigationCellCoordinate cell)) return false;
-        for (int z = -1; z <= 1; z++)
-            for (int x = -1; x <= 1; x++)
-            {
-                var next = new NavigationCellCoordinate(cell.X + x, cell.Z + z);
-                if (grid.IsTraversable(next, foot) && grid.IsOpenLine(spot, grid.GetCellCenter(next))) return true;
-            }
-        return false;
+        return new(door.X, ground, door.Y);
     }
 
     private double Health(EntityRegistry entities, GarrisonPlace place) => place.IsHouse ? _houses.GetCondition(place.House).Health

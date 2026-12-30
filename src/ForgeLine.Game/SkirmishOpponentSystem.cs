@@ -258,6 +258,8 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 context,
                 owned,
                 intelligence);
+        if (context.Entities.GetComponentCount<TroopCarrier>() > 0)
+            owned.CombatUnits.RemoveAll(unit => TakesPartInRide(context.Entities, unit));
 
         bool raiding = context.Entities.TryGetComponent(controllerEntity, out SkirmishRaidState raid) && raid.IsActive;
         if (!raiding)
@@ -272,6 +274,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         ClearIdleDockObstruction(context, controller, owned);
         ClearParkedGuard(context, controller, owned);
         PlaceMachineGunTeams(context, controller, owned, configuration);
+        CarrySquads(context, controller, owned, configuration);
         EnsureEconomyPolicies(
             context,
             controller,
@@ -4821,6 +4824,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             UnitIds.ScoutVehicle,
             UnitIds.MainBattleTank,
             UnitIds.MobileArtillery,
+            UnitIds.InfantryFightingVehicle,
             UnitIds.MachineGunTeam,
             UnitIds.CombatEngineer
         ];
@@ -4832,6 +4836,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                     ? Math.Max(6, ResolveOffensiveInfantryTarget(owned, configuration))
                     : ResolveOffensiveInfantryTarget(owned, configuration),
                 [UnitIds.MachineGunTeam] = HasLiveCoreAssaultForce(owned, configuration) ? MachineGunTeams : 0,
+                [UnitIds.InfantryFightingVehicle] = HasLiveCoreAssaultForce(owned, configuration) ? TroopCarriers : 0,
                 [UnitIds.CombatEngineer] = 1,
                 [UnitIds.ScoutVehicle] = HasLiveCoreAssaultForce(owned, configuration) ? 2 : 1,
                 [UnitIds.CargoTruck] = HasLiveCoreAssaultForce(owned, configuration)

@@ -38,6 +38,7 @@ Simulation remains authoritative for movement, combat, health, supply, ownership
 | Anti-Tank Team | `unit.directorate.anti_tank_team` | two-person crew: gunner with a thick launch tube, loader with two missiles across the back |
 | Mortar Team | `unit.directorate.mortar_team` | three-person crew: gunner kneels behind a tube on a base plate, loader beside it with bombs across the back |
 | Scout Vehicle | `unit.directorate.scout_vehicle` | light 6×6-style reconnaissance silhouette with dominant sensor mast |
+| Infantry Fighting Vehicle | `unit.directorate.infantry_fighting_vehicle` | high tracked hull with a sloped bow, small turret with a thin gun and a launcher box, rear ramp with a troop compartment behind it |
 | Main Battle Tank | `unit.directorate.main_battle_tank` | wide tracked chassis, angular turret, long cannon |
 | Mobile Artillery | `unit.directorate.self_propelled_artillery` | tracked chassis with rear weapon mass and dominant long artillery barrel |
 | Cargo Truck | `unit.directorate.cargo_truck` | heavy logistics chassis with general cargo module |
@@ -113,6 +114,7 @@ The LOD0 assets expose the anchors currently required by gameplay or near-term V
 | Anti-Tank Team | `weapon_muzzle`, at the end of the launch tube |
 | Mortar Team | `weapon_muzzle`, at the mouth of the tube |
 | Scout Vehicle | `weapon_muzzle`, `sensor_origin` |
+| Infantry Fighting Vehicle | `turret_pivot`, `gun_pivot`, `weapon_muzzle`, `recoil_anchor`, `ramp` |
 | Main Battle Tank | `turret_pivot`, `gun_pivot`, `weapon_muzzle`, `recoil_anchor` |
 | Mobile Artillery | `gun_pivot`, `weapon_muzzle`, `recoil_anchor` |
 | Cargo Truck | `cargo_load` |

@@ -934,6 +934,9 @@ public sealed partial class PlayerActionPanelController
                 19 => PlayerActionRequest.SetAdvance(tactical.SelectedEntities, AdvanceBehaviour.Careful),
                 20 => PlayerActionRequest.SetAutomaticSmoke(tactical.SelectedEntities, automatic: true),
                 21 => PlayerActionRequest.SetAutomaticSmoke(tactical.SelectedEntities, automatic: false),
+                22 => PlayerActionRequest.BoardVehicles(tactical.SelectedEntities),
+                23 => PlayerActionRequest.BeginUnloadTargeting(tactical.SelectedEntities, underSmoke: false),
+                24 => PlayerActionRequest.BeginUnloadTargeting(tactical.SelectedEntities, underSmoke: true),
                 _ =>
                     default
             };

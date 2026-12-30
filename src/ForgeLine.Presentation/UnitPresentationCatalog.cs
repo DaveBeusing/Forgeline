@@ -119,6 +119,9 @@ public static class UnitPresentationCatalog
                 1.35f);
         }
 
+        if (unit == UnitIds.InfantryFightingVehicle)
+            return new Vector3(1.15f, 1.20f, 1.25f);
+
         if (unit == UnitIds.MobileArtillery)
         {
             return new Vector3(
@@ -171,7 +174,7 @@ public static class UnitPresentationCatalog
     private sealed record StateAssets(string Damaged, string Critical, string Wreck);
 
     private static readonly Dictionary<UnitId, StateAssets> ProductionStates =
-        new[] { UnitIds.RifleSquad, UnitIds.CombatEngineer, UnitIds.MachineGunTeam, UnitIds.AntiTankTeam, UnitIds.MortarTeam, UnitIds.MainBattleTank, UnitIds.ScoutVehicle, UnitIds.MobileArtillery, UnitIds.CargoTruck, UnitIds.SupplyTruck }
+        new[] { UnitIds.RifleSquad, UnitIds.CombatEngineer, UnitIds.MachineGunTeam, UnitIds.AntiTankTeam, UnitIds.MortarTeam, UnitIds.MainBattleTank, UnitIds.ScoutVehicle, UnitIds.MobileArtillery, UnitIds.InfantryFightingVehicle, UnitIds.CargoTruck, UnitIds.SupplyTruck }
         .ToDictionary(unit => unit, unit =>
         {
             string prefix = Get(unit).MeshAssetId;
@@ -291,6 +294,13 @@ public static class UnitPresentationCatalog
         {
             TurretMeshAssetId = "unit.directorate.self_propelled_artillery.turret",
             TurretPivot = new Vector3(0.0f, 0.24f, -0.04f)
+        };
+        Add(UnitIds.InfantryFightingVehicle, "infantry_fighting_vehicle", new Vector4(0.29f, 0.32f, 0.27f, 1.0f),
+            140, 380, ["turret_pivot", "gun_pivot", "weapon_muzzle", "recoil_anchor", "ramp"]);
+        result[UnitIds.InfantryFightingVehicle] = result[UnitIds.InfantryFightingVehicle] with
+        {
+            TurretMeshAssetId = "unit.directorate.infantry_fighting_vehicle.turret",
+            TurretPivot = new Vector3(0.0f, 0.19655f, 0.01471f)
         };
         Add(
             UnitIds.CargoTruck,

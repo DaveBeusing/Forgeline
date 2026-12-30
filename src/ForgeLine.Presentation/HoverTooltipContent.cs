@@ -116,6 +116,8 @@ internal static class HoverTooltipResolver
                 explanation = supply.IsFixedGun ? LogisticsStatusCatalog.FieldSupply(supply)
                     : $"{LogisticsStatusCatalog.FieldSupply(supply)}. {LogisticsStatusCatalog.ServiceDetails(supply.Service)}";
         }
+        foreach (CarrierView carrier in snapshot.Transports.Carriers)
+            if (carrier.Vehicle == world.Entity) explanation = TransportText.Places(carrier.Inside, carrier.Expected, carrier.Capacity) + (explanation.Length > 0 ? ". " + explanation : "");
         if(world.Category==PlayerHoverCategory.Conveyor) explanation=world.Requirement;
         return new(world.DisplayName, role, world.ExtractionState, hint, world, Explanation: explanation,
             FireStatus: snapshot.FireStatus is { } status && status.Tick == snapshot.Tick && status.HoverTarget == world.Entity ? status.Hover : "",

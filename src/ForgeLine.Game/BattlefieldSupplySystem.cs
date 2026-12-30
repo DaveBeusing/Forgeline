@@ -164,7 +164,8 @@ public sealed class BattlefieldSupplySystem : ISimulationSystem
                 continue;
             }
 
-            if (fuel.HasObservedPosition)
+            // Whoever is carried burns nothing.
+            if (fuel.HasObservedPosition && !context.Entities.HasComponent<Passenger>(entity))
             {
                 double distance =
                     HorizontalDistance(

@@ -51,6 +51,7 @@ public static class GameContentValidator
         UnitIds.MachineGunTeam,
         UnitIds.AntiTankTeam,
         UnitIds.MortarTeam,
+        UnitIds.InfantryFightingVehicle,
         UnitIds.ScoutVehicle,
         UnitIds.MainBattleTank,
         UnitIds.MobileArtillery,

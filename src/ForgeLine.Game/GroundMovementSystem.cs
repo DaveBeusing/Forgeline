@@ -15,6 +15,9 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
     private readonly ITerrainQuery? _terrainQuery;
     private readonly SpatialGridIndex? _spatialIndex;
     private readonly GroundMovementSystemOptions _options;
+    private const float CarrierGapMeters = .5f, CarrierOutlineMeters = 2;
+    private const int CarrierPatienceTicks = 20;
+
     private const ulong StalledRollTicks = 3 * FixedTickClock.DefaultTicksPerSecond;
     private readonly SpatialQueryBuffer _neighborBuffer = new(128);
     private readonly SpatialQueryBuffer _obstacleBuffer = new(64);
@@ -376,6 +379,7 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
         float vehicleTop = position.Y + MathF.Abs(transform.Scale.Y) * 0.5f;
 
         steering += CalculateSeparationSteering(
+            entities,
             entity,
             position,
             targetDirection,
@@ -513,7 +517,7 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
             stopRadius + 0.01f);
 
         ResolveMobilePenetration(
-            entity,
+            entities, entity, position,
             ref candidate,
             movement);
         ResolveStaticPenetration(
@@ -760,6 +764,7 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
     }
 
     private Vector3 CalculateSeparationSteering(
+        EntityRegistry entities,
         EntityId entity,
         Vector3 position,
         Vector3 targetDirection,
@@ -782,6 +787,18 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
                     neighbor,
                     out SpatialEntry entry))
             {
+                continue;
+            }
+
+            if (AwayFromCarrier(entities, entity, neighbor, position, out Vector3 aside, out float gap))
+            {
+                // Squads come and go right beside these vehicles. They follow the outline on the shorter side.
+                float against = -Vector3.Dot(aside, targetDirection);
+                if (gap > CarrierOutlineMeters || against <= 0 || SqueezesPast(entities, entity, gap)) continue;
+                var along = new Vector3(-aside.Z, 0, aside.X);
+                float turn = Vector3.Dot(along, targetDirection);
+                steering += aside * against + (MathF.Abs(turn) < .05f ? PerpendicularAvoidanceAxis(targetDirection, entity) : along * MathF.Sign(turn)) * against;
+                adjustmentCount++;
                 continue;
             }
 
@@ -922,8 +939,38 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
         return steering;
     }
 
+    // Vehicles are circles for each other. For a squad that would close the gaps between vehicles that stand side by side, so it
+    // keeps to the hull of a vehicle that carries squads.
+    private static bool AwayFromCarrier(EntityRegistry entities, EntityId entity, EntityId neighbor, Vector3 position, out Vector3 away, out float gap)
+    {
+        (away, gap) = (default, 0);
+        if (!entities.HasComponent<TroopCarrier>(neighbor) || !GarrisonRules.IsInfantry(entities, entity)) return false;
+        WorldTransform hull = entities.GetComponent<WorldTransform>(neighbor);
+        Vector3 forward = NormalizeHorizontal(Vector3.Transform(Vector3.UnitZ, hull.Rotation)), right = new(forward.Z, 0, -forward.X);
+        Vector3 offset = Horizontal(position - hull.Position);
+        float x = Vector3.Dot(offset, right), z = Vector3.Dot(offset, forward);
+        float outX = MathF.Abs(x) - hull.Scale.X * .5f, outZ = MathF.Abs(z) - hull.Scale.Z * .5f;
+        Vector3 sideways = right * (x < 0 ? -1 : 1), lengthways = forward * (z < 0 ? -1 : 1);
+        if (outX <= 0 || outZ <= 0)
+        {
+            // In front of one side, or inside the hull and next to that side.
+            bool side = outX > outZ;
+            (away, gap) = side ? (sideways, outX) : (lengthways, outZ);
+            return true;
+        }
+        gap = MathF.Sqrt(outX * outX + outZ * outZ);
+        away = (sideways * outX + lengthways * outZ) / gap;
+        return true;
+    }
+
+    // Several vehicles close together can form a pocket. A squad that got stuck there climbs over them, and goes on once it has begun.
+    private static bool SqueezesPast(EntityRegistry entities, EntityId entity, float gap) =>
+        gap < CarrierGapMeters - .05f || entities.TryGetComponent(entity, out GroundMovementState state) && state.StalledTicks > CarrierPatienceTicks;
+
     private void ResolveMobilePenetration(
+        EntityRegistry entities,
         EntityId entity,
+        Vector3 position,
         ref Vector3 candidate,
         in GroundMovement movement)
     {
@@ -943,6 +990,13 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
                     out SpatialEntry entry) ||
                 entry.Metadata.Mobility != SpatialMobility.Mobile)
             {
+                continue;
+            }
+
+            if (AwayFromCarrier(entities, entity, neighbor, candidate, out Vector3 aside, out float gap))
+            {
+                if (gap < CarrierGapMeters &&
+                    !(AwayFromCarrier(entities, entity, neighbor, position, out _, out float before) && SqueezesPast(entities, entity, before))) candidate += aside * (CarrierGapMeters - gap);
                 continue;
             }
 

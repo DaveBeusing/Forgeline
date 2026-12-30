@@ -2658,6 +2658,31 @@
       "sha256": "477905ef8121ef5861b11c889be59b689873ecf56a2263fd04977235e46c2514"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.infantry_vehicle.p16",
+      "source": "artwork/unit_role/infantry_vehicle_16.png",
+      "sha256": "f3fcfd6e2ae7aa28cc5d67d4b0c51a89bf01e308e6284a96537f0aabeb4da22f"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.infantry_vehicle.p24",
+      "source": "artwork/unit_role/infantry_vehicle_24.png",
+      "sha256": "8b5dd58bdaab23fa1a075dbab23bec84aa9402e4911ef69292f4672e4fa18ad8"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.infantry_vehicle.p32",
+      "source": "artwork/unit_role/infantry_vehicle_32.png",
+      "sha256": "fb16d0abc7a7656d87e3ba2591a028c292f60d22db47ce3d9e0523d1eb48ce11"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.infantry_vehicle.p48",
+      "source": "artwork/unit_role/infantry_vehicle_48.png",
+      "sha256": "37e595f6658d1636b50f3d21dc7f2f6638baaad31b6059a5ef743895b94a40dc"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.infantry_vehicle.p64",
+      "source": "artwork/unit_role/infantry_vehicle_64.png",
+      "sha256": "9a17e499751d2766ef98d8a1e22122da521d41a90a1621c50e60022a8bc0c57e"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.logistics.p16",
       "source": "artwork/unit_role/logistics_16.png",
       "sha256": "02e68a33c8edd76c418e8bfa30d5bf05acfc23a12b75262f7128c3ca2c966592"
