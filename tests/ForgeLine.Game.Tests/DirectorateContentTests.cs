@@ -122,7 +122,8 @@ public sealed class DirectorateContentTests
                 UnitIds.FlakTank,
                 UnitIds.PatrolVehicle,
                 UnitIds.TroopTruck,
-                UnitIds.ArmouredCarrier
+                UnitIds.ArmouredCarrier,
+                UnitIds.LightTank
             },
             industrialVehicles);
         Assert.Contains(
