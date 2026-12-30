@@ -1,0 +1,5 @@
+{
+  "id": "material.directorate.unit.attack_drone",
+  "type": "material",
+  "source": "attack_drone.material.json"
+}

@@ -49,22 +49,6 @@ public static class GameContentValidator
         BuildingIds.Bunker
     ];
 
-    private static readonly UnitId[] RequiredDirectorateUnits =
-    [
-        UnitIds.RifleSquad,
-        UnitIds.CombatEngineer,
-        UnitIds.MachineGunTeam,
-        UnitIds.AntiTankTeam,
-        UnitIds.MortarTeam,
-        UnitIds.InfantryFightingVehicle,
-        UnitIds.FieldMedic,
-        UnitIds.ScoutVehicle,
-        UnitIds.MainBattleTank,
-        UnitIds.MobileArtillery,
-        UnitIds.CargoTruck,
-        UnitIds.SupplyTruck
-    ];
-
     public static void ValidateDirectorate(
         FactionContentDefinition faction,
         ResourceCatalog resources,
@@ -252,7 +236,8 @@ public static class GameContentValidator
                 .Select(static entry => entry.UnitId)
                 .ToHashSet();
 
-        foreach (UnitId required in RequiredDirectorateUnits)
+        // Every defined unit has a place in the faction, and every place has a unit.
+        foreach (UnitId required in units.Definitions.Select(static unit => unit.Id).Union(factionUnits).Order())
         {
             if (!factionUnits.Contains(required))
             {
@@ -304,6 +289,14 @@ public static class GameContentValidator
                 errors);
         }
 
+        foreach (UnitDefinition unit in units.Definitions)
+        {
+            if (unit.LaunchedDrone.IsSpecified && (!units.TryGet(unit.LaunchedDrone, out UnitDefinition? drone) || drone.Link is null))
+                errors.Add($"Unit '{unit.Key}' starts unit ID '{unit.LaunchedDrone}', which is no drone.");
+            else if (unit.Link is not null && !units.Definitions.Any(team => team.LaunchedDrone == unit.Id))
+                errors.Add($"No unit starts the drone '{unit.Key}'.");
+        }
+
         foreach (UnitAvailability entry in faction.Units)
         {
             if (!units.TryGet(entry.UnitId, out _))
@@ -348,10 +341,28 @@ public static class GameContentValidator
         }
 
         bool guided = weapons.TryGet(definition.WeaponId, out WeaponDefinition? weapon) && weapon!.DeliveryModel == WeaponDeliveryModel.GuidedMissile;
+        if (definition.AttackDrones > 0 != (weapon?.DeliveryModel == WeaponDeliveryModel.AttackDrone) || definition.AttackDrones > 0 && !definition.LaunchedDrone.IsSpecified)
+        {
+            errors.Add(
+                $"Unit '{definition.Key}' must carry attack drones exactly if they are its weapon.");
+        }
+
+        if (definition.Jammer is { IsValid: false } || definition.Jammer is not null != definition.Roles.Has(UnitRole.Jammer))
+        {
+            errors.Add(
+                $"Unit '{definition.Key}' needs a valid jammer exactly if that is its role.");
+        }
+
         if (definition.SteersMissiles != guided)
         {
             errors.Add(
                 $"Unit '{definition.Key}' must steer missiles exactly if its weapon fires them.");
+        }
+
+        if (definition.ChangesPosition != (weapon?.RoundReloadTicks is not null))
+        {
+            errors.Add(
+                $"Unit '{definition.Key}' must have a rack exactly if its weapon is loaded round by round.");
         }
 
         if (definition.ArtilleryWeaponId.IsSpecified &&
@@ -428,6 +439,9 @@ public static class GameContentValidator
         UnitDefinition unit,
         List<string> errors)
     {
+        // Another unit starts it, so no building has to make it.
+        if (unit.Link is not null) return;
+
         UnitAvailability availability =
             faction.Units.First(entry => entry.UnitId == unit.Id);
 

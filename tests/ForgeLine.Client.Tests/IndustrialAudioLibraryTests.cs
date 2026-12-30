@@ -19,7 +19,7 @@ public sealed class IndustrialAudioLibraryTests
     }
 
     [Fact]
-    public void AllSixtyClipsPassTheirSeparatePcmContractsAndManifestIdentity()
+    public void AllClipsPassTheirSeparatePcmContractsAndManifestIdentity()
     {
         string root = Root();
         using var manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "assets/source/audio/library.json")));
@@ -52,7 +52,7 @@ public sealed class IndustrialAudioLibraryTests
             if (loop) loops++;
             total += entry.GetProperty("pcm_bytes").GetInt32(); count++;
         }
-        Assert.Equal(60, count); Assert.Equal(15, loops); Assert.Equal(4, ui); Assert.Equal(20852160, total);
+        Assert.Equal(61, count); Assert.Equal(16, loops); Assert.Equal(4, ui); Assert.Equal(21236160, total);
     }
 
     [Theory]

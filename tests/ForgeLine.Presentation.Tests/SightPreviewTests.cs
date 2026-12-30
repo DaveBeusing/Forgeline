@@ -201,8 +201,8 @@ public sealed class SightPreviewTests
         Assert.Equal(scenario.Simulation.Entities.GetComponent<VisualSensorState>(friendly).RangeMeters, sight.VisualRangeMeters);
         Assert.InRange(sight.HeightAboveGround, .5f, 3);
 
-        // No unit is lower than the assumed target, so clear ground is clear for each of them.
-        Assert.All(scenario.Services.UnitDefinitions.Definitions, unit => Assert.True(unit.Movement.HeightOffset >= SightPreview.TargetHeightMeters));
+        // No unit on the ground is lower than the assumed target, so clear ground is clear for each of them.
+        Assert.All(scenario.Services.UnitDefinitions.Definitions.Where(static unit => unit.Flight is null), unit => Assert.True(unit.Movement.HeightOffset >= SightPreview.TargetHeightMeters));
     }
 
     [Fact]

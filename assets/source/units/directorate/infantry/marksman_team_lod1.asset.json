@@ -1,0 +1,17 @@
+{
+  "id": "unit.directorate.marksman_team.lod1",
+  "type": "mesh",
+  "source": "../authoring/infantry/marksman_team_lod1.glb",
+  "materialReferences": [
+    "material.directorate.unit.rifle_squad"
+  ],
+  "skinReference": "skin.directorate.marksman_team.lod1",
+  "sockets": [
+    {
+      "name": "weapon_muzzle",
+      "x": 0.205965,
+      "y": -0.092635,
+      "z": 0.763081
+    }
+  ]
+}

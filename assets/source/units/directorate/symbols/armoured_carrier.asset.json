@@ -1,0 +1,5 @@
+{
+  "id": "material.directorate.symbol.armoured_carrier",
+  "type": "material",
+  "source": "armoured_carrier.material.json"
+}

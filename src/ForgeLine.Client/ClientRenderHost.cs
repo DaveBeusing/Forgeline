@@ -915,7 +915,8 @@ internal sealed partial class ClientRenderHost : IDisposable
                 var animatedPanel = dockFeedback.Gameplay(current.ActionPanel, snapshot, uiNow,
                     current.MetricsActive && current.Frontend is null && current.PreAlphaUx.Mode == PreAlphaUxMode.None, current.FeedbackSettings, qualityProfile.Active);
                 FrontendSurfaceView? animatedFrontend = current.Frontend.HasValue ? frontendFeedback.Frontend(
-                    current.Frontend.Value with { FeedbackSettings = current.FeedbackSettings, BackgroundQuality = qualityProfile.Active },
+                    current.Frontend.Value with { FeedbackSettings = current.FeedbackSettings, BackgroundQuality = qualityProfile.Active,
+                        ScreenEffect = !current.TacticalDisplay.HighContrast },
                     uiNow, current.MetricsActive, graphics.Diagnostics.Device.IsSoftwareAdapter) : null;
                 if (animatedFrontend.HasValue ? frontendFeedback.ResetAudio : dockFeedback.ResetAudio) uiAudio.StopPlayback();
                 uiAudio.Update(animatedFrontend.HasValue ? frontendFeedback.Cue : dockFeedback.Cue,

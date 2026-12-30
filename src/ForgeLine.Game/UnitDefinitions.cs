@@ -44,9 +44,18 @@ public static class UnitIds
     public static readonly UnitId MortarTeam = new(10);
     public static readonly UnitId InfantryFightingVehicle = new(11);
     public static readonly UnitId FieldMedic = new(12);
-
-    /// <summary>Soldiers on foot. They are drawn and hidden differently from vehicles.</summary>
-    public static bool IsInfantry(UnitId unit) => unit == RifleSquad || unit == CombatEngineer || unit == MachineGunTeam || unit == AntiTankTeam || unit == MortarTeam || unit == FieldMedic;
+    public static readonly UnitId FlakTank = new(20);
+    public static readonly UnitId ReconTeam = new(21);
+    public static readonly UnitId MarksmanTeam = new(22);
+    public static readonly UnitId PatrolVehicle = new(23);
+    public static readonly UnitId AssaultSquad = new(24);
+    public static readonly UnitId TroopTruck = new(25);
+    public static readonly UnitId ArmouredCarrier = new(26);
+    public static readonly UnitId MissileCarrier = new(27);
+    public static readonly UnitId ReconDrone = new(40);
+    public static readonly UnitId DroneTeam = new(41);
+    public static readonly UnitId AttackDrone = new(42);
+    public static readonly UnitId JammingVehicle = new(43);
 }
 
 [Flags]
@@ -56,6 +65,8 @@ public enum UnitProductionCapability : byte
     Infantry = 1 << 0,
     Vehicle = 1 << 1,
     Logistics = 1 << 2,
+    /// <summary>No building makes it. Another unit starts it in the field.</summary>
+    Field = 1 << 7,
     All = Infantry | Vehicle | Logistics
 }
 
@@ -115,11 +126,38 @@ public sealed record UnitDefinition
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public AirMovement? Flight { get; init; }
 
+    /// <summary>Only for drones that need a team nearby. They carry no fuel or ammunition, because their time is limited.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DroneLinkSetup? Link { get; init; }
+
+    /// <summary>The drone that this unit carries. Its costs include the first one.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public UnitId LaunchedDrone { get; init; }
+
+    /// <summary>How many drones it carries as its weapon. Zero for a team with one drone for reconnaissance.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int AttackDrones { get; init; }
+
+    /// <summary>Breaks the links of drones around it. Null for units without a jammer.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public JammerSetup? Jammer { get; init; }
+
     public required Vector3 VisualScale { get; init; }
 
     public required uint VisualId { get; init; }
 
     public required TargetClass TargetClass { get; init; }
+
+    /// <summary>
+    /// What the unit is there for. Not part of the content identity: the program decided it by ID before, and saved
+    /// matches must still load.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public UnitRole Roles { get; init; }
+
+    /// <summary>Soldiers of a full squad, or 0 for vehicles. Not part of the content identity, like <see cref="Roles"/>.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public byte Soldiers { get; init; }
 
     public required double MaximumHealth { get; init; }
 
@@ -133,11 +171,30 @@ public sealed record UnitDefinition
 
     public int VisualSensorUpdateIntervalTicks { get; init; } = 1;
 
+    /// <summary>
+    /// The part of their range from which enemies detect the unit while it neither moves nor fires. 0 means that it cannot
+    /// hide. Left out of the content identity while it is not set.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public float StillDetectionFactor { get; init; }
+
+    /// <summary>Only for units that see farther ahead once they stand still. Some of them also mark targets for the guns.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ObservationSetup? Observation { get; init; }
+
     public float RadarDetectionRangeMeters { get; init; }
 
     public float RadarIdentificationRangeMeters { get; init; }
 
     public int RadarUpdateIntervalTicks { get; init; } = 4;
+
+    /// <summary>The radar finds only targets in flight. Left out of the content identity while it is not set.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool RadarSeesOnlyAir { get; init; }
+
+    /// <summary>The weapon sits on a mount that needs time to turn.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool HasGunMount { get; init; }
 
     public double FuelCapacity { get; init; }
 
@@ -151,6 +208,33 @@ public sealed record UnitDefinition
     /// <summary>How many squads the vehicle can carry.</summary>
     public int PassengerCapacity { get; init; }
 
+    /// <summary>
+    /// How fast squads inside fire compared with squads outside. 0 means that the vehicle is closed. Left out of the content
+    /// identity while it is not set.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public float PassengerFire { get; init; }
+
+    /// <summary>
+    /// Squads leave on the side away from the enemy, the standing hull is cover, and the vehicle behaves as it was told once they
+    /// are out. Left out of the content identity while it is not set.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool SideDoors { get; init; }
+
+    /// <summary>
+    /// Loads its rack one missile after the other and leaves its place after it has fired. Left out of the content identity
+    /// while it is not set.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool ChangesPosition { get; init; }
+
+    /// <summary>
+    /// Share of its speed that the unit loses beside the roads. Left out of the content identity while it is not set.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public float OffRoadSlowdown { get; init; }
+
     /// <summary>Material for new soldiers that the vehicle carries from the start. Its costs include it.</summary>
     public IReadOnlyList<UnitResourceCost> ReplacementStock { get; init; } = [];
 
@@ -159,6 +243,10 @@ public sealed record UnitDefinition
 
     /// <summary>Only for weapons that must be set up before they fire.</summary>
     public WeaponSetup? Setup { get; init; }
+
+    /// <summary>Only for squads that throw grenades and place charges. Left out of the content identity while no unit does.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public AssaultKit? Assault { get; init; }
 
     /// <summary>Must be set exactly for units whose weapon fires guided missiles.</summary>
     public bool SteersMissiles { get; init; }
@@ -211,8 +299,15 @@ public sealed record UnitDefinition
         ArgumentException.ThrowIfNullOrWhiteSpace(Key);
         ArgumentException.ThrowIfNullOrWhiteSpace(DisplayName);
 
+        if (Link is not null != (RequiredProductionCapability == UnitProductionCapability.Field) ||
+            Link is { } link && (!link.IsValid || Flight is not { MinimumSpeed: 0.0f }))
+        {
+            throw new InvalidOperationException(
+                $"Unit '{Key}' must have a link and hover if, and only if, another unit starts it.");
+        }
+
         if (RequiredProductionCapability == UnitProductionCapability.None ||
-            (RequiredProductionCapability & ~UnitProductionCapability.All) != 0 ||
+            (RequiredProductionCapability & ~(UnitProductionCapability.All | UnitProductionCapability.Field)) != 0 ||
             (((byte)RequiredProductionCapability &
               ((byte)RequiredProductionCapability - 1)) != 0))
         {
@@ -221,9 +316,16 @@ public sealed record UnitDefinition
         }
 
         ArgumentOutOfRangeException.ThrowIfNegative(PassengerCapacity);
+        if (!(OffRoadSlowdown is >= 0 and < 1)) throw new InvalidOperationException($"Unit '{Key}' can lose only a part of its speed beside the roads.");
+        if (!(PassengerFire is >= 0 and <= 1) || PassengerFire > 0 && PassengerCapacity == 0)
+            throw new InvalidOperationException($"Unit '{Key}' lets passengers fire at an invalid speed, or has no room for them.");
+        if (SideDoors && PassengerCapacity == 0) throw new InvalidOperationException($"Unit '{Key}' has doors for squads, but no room for them.");
         ArgumentNullException.ThrowIfNull(ReplacementStock);
         if (ReplacementStock.Any(item => !Costs.Any(cost => cost.ResourceId == item.ResourceId && cost.Quantity >= item.Quantity)))
             throw new InvalidOperationException($"Unit '{Key}' starts with material that its costs do not contain.");
+
+        if (Assault is { } kit && (!kit.IsValid || TargetClass != TargetClass.Infantry))
+            throw new InvalidOperationException($"Unit '{Key}' has an invalid assault kit, or is not on foot.");
 
         if (!RankBonus.IsValid) throw new InvalidOperationException($"Unit '{Key}' has an invalid bonus for its ranks.");
 
@@ -274,6 +376,26 @@ public sealed record UnitDefinition
                 $"Unit '{Key}' has an invalid target class.");
         }
 
+        if (Roles == UnitRole.None)
+        {
+            throw new InvalidOperationException(
+                $"Unit '{Key}' requires at least one role.");
+        }
+
+        if (Roles.Has(UnitRole.Infantry) != (Soldiers > 0) ||
+            Roles.Has(UnitRole.Infantry) != (TargetClass == TargetClass.Infantry))
+        {
+            throw new InvalidOperationException(
+                $"Unit '{Key}' must have soldiers and the target class of infantry if, and only if, its role is infantry.");
+        }
+
+        if (Roles.Has(UnitRole.SupplyTruck) != IsSupplyTruck ||
+            Roles.Has(UnitRole.CargoTruck) != (IsCargoTransport && !IsSupplyTruck))
+        {
+            throw new InvalidOperationException(
+                $"Unit '{Key}' has a truck role that does not match its cargo.");
+        }
+
         if (!double.IsFinite(MaximumHealth) || MaximumHealth <= 0.0)
         {
             throw new InvalidOperationException(
@@ -285,6 +407,18 @@ public sealed record UnitDefinition
         {
             throw new InvalidOperationException(
                 $"Unit '{Key}' has an invalid visual sensor range.");
+        }
+
+        if (!float.IsFinite(StillDetectionFactor) || StillDetectionFactor is < 0.0f or >= 1.0f)
+        {
+            throw new InvalidOperationException(
+                $"Unit '{Key}' has an invalid detection range while it is still.");
+        }
+
+        if (Observation is { } observation && (!observation.IsValid || observation.RangeMeters < VisualSensorRangeMeters))
+        {
+            throw new InvalidOperationException(
+                $"Unit '{Key}' has an invalid observation post.");
         }
 
         if (VisualSensorRangeMeters > 0.0f &&
@@ -310,8 +444,11 @@ public sealed record UnitDefinition
                 $"Unit '{Key}' has an invalid radar update interval.");
         }
 
-        ValidatePositiveFinite(FuelCapacity, nameof(FuelCapacity));
-        ValidatePositiveFinite(AmmunitionCapacity, nameof(AmmunitionCapacity));
+        if (Link is null)
+        {
+            ValidatePositiveFinite(FuelCapacity, nameof(FuelCapacity));
+            ValidatePositiveFinite(AmmunitionCapacity, nameof(AmmunitionCapacity));
+        }
 
         if (!double.IsFinite(FuelConsumptionPerMeter) ||
             FuelConsumptionPerMeter < 0.0)

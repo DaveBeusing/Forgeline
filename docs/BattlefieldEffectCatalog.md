@@ -11,6 +11,7 @@ copied, viewer-authorized instances, never combat or logistics state directly.
 | --- | --- | --- |
 | ShotFired | one muzzle emitter; heavy-weapon ground dust | current tick, source or event position visible |
 | Hitscan shot followed by matching impact | one connecting tracer | both endpoints must be visible |
+| Flak shell that bursts in the air | bright streaks from both barrels, a flash and a dark puff for every third shell | visible place, or an own flak tank fired it |
 | Impact | surface fragment layer plus heavy-weapon blast | impact position/target authorized independently of shooter |
 | ProjectileState / IndirectFireProjectileState | existing projectile mesh | current authorized projectile only |
 | Newly observed wreck | blast, debris, dust; sustained smoke/fire from wreck state | full entity generation, once; no collision-bearing debris; a building that was visible also [collapses](CombatAndLogisticsVfx.md#building-collapse) |

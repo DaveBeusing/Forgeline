@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Numerics;
 using System.Resources;
+using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Ecs;
 using ForgeLine.Game;
@@ -8,15 +9,16 @@ using ForgeLine.World;
 
 namespace ForgeLine.Presentation;
 
-/// <summary>Wire or mines that the player knows and sees.</summary>
-/// <param name="Mines">Mines that are left, or 0 for wire.</param>
-public readonly record struct ObstacleView(EntityId Entity, AxisAlignedBounds Bounds, bool IsOwn, bool IsMinefield, int Mines);
+/// <summary>Wire, mines or a solid obstacle that the player knows and sees.</summary>
+/// <param name="Mines">Mines that are left, or 0 for everything else.</param>
+/// <param name="IsSolid">A wall, a tank trap, a weapon position or a bunker. Only a charge opens it.</param>
+public readonly record struct ObstacleView(EntityId Entity, AxisAlignedBounds Bounds, bool IsOwn, bool IsMinefield, int Mines, bool IsSolid = false);
 
-/// <summary>An own engineer that clears obstacles.</summary>
+/// <summary>An own squad that clears obstacles or sets a charge.</summary>
 /// <param name="Progress">Share of the current segment, or a negative number on the way there.</param>
-public readonly record struct ClearingView(EntityId Engineer, Vector3 Position, float Height, float Progress);
+public readonly record struct ClearingView(EntityId Engineer, Vector3 Position, float Height, float Progress, bool SetsCharge = false);
 
-/// <summary>What the player sees of wire and mines, and the own engineers that clear them.</summary>
+/// <summary>What the player sees of obstacles, and the own squads that open them.</summary>
 public sealed record ObstacleSnapshot(IReadOnlyList<ObstacleView> Obstacles, IReadOnlyList<ClearingView> Clearing)
 {
     private const float PickMeters = 4;
@@ -34,10 +36,12 @@ public sealed record ObstacleSnapshot(IReadOnlyList<ObstacleView> Obstacles, IRe
         foreach (EntityId entity in entities.Query<Fortification, CompletedBuilding>(QueryIterationOrder.StableByEntityIndex))
         {
             FortificationKind kind = entities.GetComponent<Fortification>(entity).Kind;
-            if (kind is not (FortificationKind.Wire or FortificationKind.Minefield) || !isVisible(entity) ||
+            bool solid = ObstacleClearing.IsSolid(kind), own = entities.TryGetComponent(entity, out ControllableEntity control) && control.Owner == player;
+            // Nobody opens an own wall.
+            if (!(kind is FortificationKind.Wire or FortificationKind.Minefield || solid && !own) || !isVisible(entity) ||
                 !entities.TryGetComponent(entity, out SpatialPresence presence) || !entities.TryGetComponent(entity, out WorldTransform pose)) continue;
-            (obstacles ??= []).Add(new(entity, presence.CreateEntry(entity, pose).Bounds, entities.TryGetComponent(entity, out ControllableEntity control) && control.Owner == player,
-                kind == FortificationKind.Minefield, entities.TryGetComponent(entity, out Minefield mines) ? mines.Remaining : 0));
+            (obstacles ??= []).Add(new(entity, presence.CreateEntry(entity, pose).Bounds, own,
+                kind == FortificationKind.Minefield, entities.TryGetComponent(entity, out Minefield mines) ? mines.Remaining : 0, solid));
         }
         List<ClearingView>? clearing = null;
         foreach (EntityId engineer in entities.Query<ClearObstacleOrder, WorldTransform>(QueryIterationOrder.StableByEntityIndex))
@@ -46,20 +50,22 @@ public sealed record ObstacleSnapshot(IReadOnlyList<ObstacleView> Obstacles, IRe
             if (order.Issuer != player) continue;
             WorldTransform pose = entities.GetComponent<WorldTransform>(engineer);
             float progress = order.Working ? Math.Clamp((tick - (float)order.StartedAtTick.Value) /
-                (entities.HasComponent<Minefield>(order.Target) ? ObstacleClearing.MineTicks : ObstacleClearing.WireTicks), 0, 1) : -1;
-            (clearing ??= []).Add(new(engineer, pose.Position, MathF.Abs(pose.Scale.Y), progress));
+                ObstacleClearing.WorkTicks(entities, engineer, order.Target), 0, 1) : -1;
+            (clearing ??= []).Add(new(engineer, pose.Position, MathF.Abs(pose.Scale.Y), progress, entities.HasComponent<AssaultKitState>(engineer)));
         }
         return obstacles is null && clearing is null ? Empty : new(obstacles ?? [], clearing ?? []);
     }
 
-    /// <summary>The segment of another player under the pointer.</summary>
-    public ObstacleView? Pick(Vector3 ground)
+    /// <summary>The obstacle of another player under the pointer.</summary>
+    /// <param name="ground">Where the pointer meets the ground.</param>
+    /// <param name="charges">Whether somebody has a charge for solid obstacles.</param>
+    public ObstacleView? Pick(Vector3 ground, bool charges = false)
     {
         ObstacleView? found = null;
         float nearest = PickMeters * PickMeters;
         foreach (ObstacleView item in Obstacles)
         {
-            if (item.IsOwn) continue;
+            if (item.IsOwn || item.IsSolid && !charges) continue;
             Vector3 near = Vector3.Clamp(ground, item.Bounds.Minimum, item.Bounds.Maximum);
             float distance = Vector2.DistanceSquared(new(near.X, near.Z), new(ground.X, ground.Z));
             if (distance < nearest) (nearest, found) = (distance, item);
@@ -68,14 +74,14 @@ public sealed record ObstacleSnapshot(IReadOnlyList<ObstacleView> Obstacles, IRe
     }
 
     /// <summary>A frame around every minefield, because the mines are hard to see, and what an engineer would do or does.</summary>
-    public void Draw(DebugDraw draw, ObstacleView? hovered)
+    public void Draw(DebugDraw draw, ObstacleView? hovered, bool charges = false)
     {
         ArgumentNullException.ThrowIfNull(draw);
         foreach (ObstacleView item in Obstacles)
         {
             bool offered = hovered?.Entity == item.Entity;
             if (item.IsMinefield || offered) Frame(draw, item.Bounds, item.IsOwn ? OwnColor : ForeignColor);
-            if (offered) draw.Label(item.Bounds.Center + Vector3.UnitY * 1.6f, ObstacleText.Offer(item), WorkColor);
+            if (offered) draw.Label(item.Bounds.Center + Vector3.UnitY * 1.6f, ObstacleText.Offer(item, charges), WorkColor);
         }
         foreach (ClearingView item in Clearing)
             draw.Label(item.Position + Vector3.UnitY * (item.Height * .5f + 1), ObstacleText.Work(item), WorkColor);
@@ -98,9 +104,11 @@ public static class ObstacleText
 {
     private static readonly ResourceManager Resources = new("ForgeLine.Presentation.ObstacleText", typeof(ObstacleText).Assembly);
 
-    public static string Offer(in ObstacleView view) => Text(view.IsMinefield ? "ClearMines" : "CutWire");
-    public static string Work(in ClearingView view) => view.Progress < 0 ? Text("OnTheWay") : Text("Clearing", (int)(view.Progress * 100));
-    public static string Remaining(in ObstacleView view) => view.IsMinefield ? Text("Mines", view.Mines, Minefield.MinesPerSegment) : Text("Wire");
+    /// <param name="view">The obstacle.</param>
+    /// <param name="charges">Only squads with charges are selected, or it takes one.</param>
+    public static string Offer(in ObstacleView view, bool charges = false) => Text(charges || view.IsSolid ? "SetCharge" : view.IsMinefield ? "ClearMines" : "CutWire");
+    public static string Work(in ClearingView view) => view.Progress < 0 ? Text(view.SetsCharge ? "OnTheWayWithCharge" : "OnTheWay") : Text(view.SetsCharge ? "SettingCharge" : "Clearing", (int)(view.Progress * 100));
+    public static string Remaining(in ObstacleView view) => view.IsMinefield ? Text("Mines", view.Mines, Minefield.MinesPerSegment) : Text(view.IsSolid ? "Solid" : "Wire");
 
     private static string Text(string name, params object[] numbers) =>
         string.Format(CultureInfo.InvariantCulture, Resources.GetString(name, CultureInfo.CurrentUICulture) ?? name, numbers);

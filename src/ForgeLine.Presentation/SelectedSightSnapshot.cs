@@ -29,6 +29,9 @@ public sealed record SelectedSightSnapshot(SimulationSessionId Session, EntityId
     /// <summary>What the selected crews cover with weapons that are set up or on the way to it.</summary>
     public IReadOnlyList<WeaponArc> WeaponArcs { get; init; } = [];
 
+    /// <summary>The drones of the selected teams, also while they are not in the air.</summary>
+    public IReadOnlyList<DroneView> Drones { get; init; } = [];
+
     private static CoverSpot[] FindCover(MatchRuntime scenario, Vector3 position)
     {
         var grid = scenario.Services.Navigation.World.Grid;
@@ -77,7 +80,8 @@ public sealed record SelectedSightSnapshot(SimulationSessionId Session, EntityId
         {
             SelectionHasInfantry = infantry,
             CoverSpots = infantry ? FindCover(scenario, squad) : [],
-            WeaponArcs = WeaponArc.Capture(context, extraction, selected)
+            WeaponArcs = WeaponArc.Capture(context, extraction, selected),
+            Drones = DroneView.Capture(context, extraction, selected)
         };
     }
 }

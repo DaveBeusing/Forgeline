@@ -1,0 +1,8 @@
+{
+  "id": "unit.directorate.missile_carrier.lod1",
+  "type": "mesh",
+  "source": "../sources/combat_support/missile_carrier/lod1.gltf",
+  "materialReferences": [
+    "material.directorate.unit.missile_carrier"
+  ]
+}
