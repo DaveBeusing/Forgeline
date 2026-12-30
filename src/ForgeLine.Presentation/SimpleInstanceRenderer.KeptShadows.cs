@@ -15,7 +15,7 @@ public sealed partial class SimpleInstanceRenderer
 
     internal bool KeepsShadows => _keepsShadows;
     /// <summary>Changes while the zoom fades scenery out.</summary>
-    internal float ShadowSceneryShare => _selectionFrame.SceneryShare + 2 * (_decorations?.SceneryShare ?? 1);
+    internal float ShadowSceneryShare => _selectionFrame.SceneryShare + 2 * (_decorations?.SceneryShare ?? 1) + (NearPlantShadows ? 4 : 0);
     /// <summary>Another object means other trees or houses of the map.</summary>
     internal object? ShadowDecorations => _decorations?.Content;
 

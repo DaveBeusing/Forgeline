@@ -24,6 +24,15 @@ public sealed partial class SimpleInstanceRenderer
     /// <summary>The uniforms of all squads. It belongs to the climate of a map, so it is set before the first picture.</summary>
     public UnitCamouflage Camouflage { get; init; }
 
+    /// <summary>The color of the dust on objects, linear. It comes from the ground of the map.</summary>
+    public Vector3 Dust { get; init; } = BiomeLook.Temperate.Dust;
+
+    private float PackedDust()
+    {
+        Vector3 color = Vector3.Clamp(Dust, Vector3.Zero, Vector3.One) * 255 + new Vector3(.5f);
+        return BitConverter.UInt32BitsToSingle((uint)color.X | (uint)color.Y << 8 | (uint)color.Z << 16);
+    }
+
     /// <summary>Sets the highlighted units for the next recorded frame. <paramref name="pixelScale"/> converts
     /// design pixels to rendered pixels and includes display scale and resolution scale.</summary>
     public void ConfigureHighlights(in UnitHighlightView view, TacticalDisplaySettings settings, float pixelScale)

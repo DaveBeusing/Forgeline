@@ -100,13 +100,8 @@ public sealed class AmbientOcclusionTests
         Assert.Throws<InvalidOperationException>(() => graphics.ConfigureAmbientOcclusion(new(quality)));
         graphics.ConfigureSceneOutput(new(true, 1, false));
         if (atmosphere) graphics.ConfigureAtmosphere(GraphicsAtmosphereSettings.Default with { Quality = AtmosphereQuality.Height });
-        var compiler = new DxcShaderCompiler();
-        var vertex = compiler.Compile("float4 VSMain(uint id:SV_VertexID):SV_Position { float2 uv=float2((id<<1)&2,id&2); return float4(uv*float2(2,-2)+float2(-1,1),.5,1); }",
-            GraphicsShaderStage.Vertex, "VSMain", "OcclusionSceneVertex.hlsl");
-        using var scene = graphics.CreateGraphicsPipeline(new(vertex, compiler.Compile(BoxOnGround, GraphicsShaderStage.Pixel, "PSMain", "OcclusionScenePixel.hlsl"))
-            { TargetFormat = GraphicsFrameTargetFormat.Rgba16Float, CullMode = GraphicsCullMode.None, DepthEnabled = true });
-        using var overlay = graphics.CreateGraphicsPipeline(new(vertex, compiler.Compile("float4 PSMain():SV_Target0 { return float4(.1,.8,.3,1); }",
-            GraphicsShaderStage.Pixel, "PSMain", "OcclusionOverlayPixel.hlsl")) { CullMode = GraphicsCullMode.None });
+        using var scene = CreateFullscreen(graphics, BoxOnGround, scene: true);
+        using var overlay = CreateFullscreen(graphics, "float4 PSMain():SV_Target0 { return float4(.1,.8,.3,1); }", scene: false);
 
         byte[] before = Capture(null);
         graphics.ConfigureAmbientOcclusion(new(quality));
@@ -160,6 +155,70 @@ public sealed class AmbientOcclusionTests
             context.BeginPass(GraphicsFramePass.Overlay);
             context.SetScissor(400, 40, 500, 90);
             context.SetPipeline(overlay); context.Draw(3);
+        }
+    }
+
+    private static IGraphicsPipeline CreateFullscreen(D3D12GraphicsDevice graphics, string pixel, bool scene)
+    {
+        var compiler = new DxcShaderCompiler();
+        var vertex = compiler.Compile("float4 VSMain(uint id:SV_VertexID):SV_Position { float2 uv=float2((id<<1)&2,id&2); return float4(uv*float2(2,-2)+float2(-1,1),.5,1); }",
+            GraphicsShaderStage.Vertex, "VSMain", "OcclusionSceneVertex.hlsl");
+        return graphics.CreateGraphicsPipeline(new(vertex, compiler.Compile(pixel, GraphicsShaderStage.Pixel, "PSMain", "OcclusionScenePixel.hlsl"))
+        {
+            TargetFormat = scene ? GraphicsFrameTargetFormat.Rgba16Float : GraphicsFrameTargetFormat.Rgba8Unorm, CullMode = GraphicsCullMode.None, DepthEnabled = scene
+        });
+    }
+
+    [Theory]
+    [InlineData(AntialiasingMode.Disabled)]
+    [InlineData(AntialiasingMode.Temporal)]
+    public void SunlightStopsRightBehindTheFootOfABox(AntialiasingMode antialiasing)
+    {
+        using var platform = new WindowsPlatform();
+        using IWindow window = platform.CreateWindow(new("FORGELINE Contact Shadow Test", Width, Height));
+        using var graphics = (D3D12GraphicsDevice)GraphicsDeviceFactory.CreateForWindow(window,
+            new() { ForceSoftwareAdapter = true, EnableVSync = false, EnableDebugLayer = false });
+        graphics.ConfigureSceneOutput(new(true, 1, false));
+        graphics.ConfigurePostProcessing(new() { Antialiasing = antialiasing });
+        // The left half is ground in the sun, the right half something that glows without any light from the sky.
+        using var scene = CreateFullscreen(graphics, BoxOnGround.Replace("p.x < 320 ? 1 : 0", "p.x < 320 ? .2 : 0", StringComparison.Ordinal), scene: true);
+        graphics.ConfigureAmbientOcclusion(new(AmbientOcclusionQuality.High));
+        // The camera looks down at 45 degrees along +Z. The sun stands low behind the box.
+        Vector3 forward = Vector3.Normalize(new(0, -1, 1)), up = Vector3.Normalize(new(0, 1, 1)), sun = Vector3.Normalize(new(0, 1, 1));
+        GraphicsAmbientOcclusionView lit = View with { ToLight = new(sun.X, Vector3.Dot(sun, up), Vector3.Dot(sun, forward)) };
+        byte[] without = Capture(lit);
+        graphics.ConfigureAmbientOcclusion(new(AmbientOcclusionQuality.High) { ContactShadows = true });
+        Assert.Equal(Width * Height * 3, graphics.Diagnostics.AmbientOcclusion.TargetBytes);
+        // Without a direction to the sun there is nothing to follow.
+        Assert.Equal(without, Capture(View));
+        byte[] with = Capture(lit);
+
+        (int x, int foot) = Project(new(-1, 0, -2));
+        Assert.InRange(Share(x, foot + 4), .2, .85);
+        // The shadow ends after a short way, which is the task of the shadow maps.
+        (int endX, int end) = Project(new(-1, 0, -4));
+        Assert.InRange(Share(endX, end), .985, 1.001);
+        (int openX, int openY) = Project(new(-7, 0, -3));
+        Assert.InRange(Share(openX, openY), .985, 1.001);
+        for (int y = 0; y < Height; y++)
+            for (int px = Width / 2 + 4; px < Width; px++)
+                Assert.InRange(with[(y * Width + px) * 4] - without[(y * Width + px) * 4], -1, 1);
+        // From far away the shadow is smaller than a pixel.
+        Assert.Throws<ArgumentException>(() => new GraphicsAmbientOcclusionSettings(AmbientOcclusionQuality.Disabled) { ContactShadows = true }.Validate());
+
+        double Share(int px, int py) => with[(py * Width + px) * 4] / (double)without[(py * Width + px) * 4];
+        byte[] Capture(GraphicsAmbientOcclusionView view)
+        {
+            byte[] pixels = graphics.CaptureFrame(GraphicsColor.ForgeLineClear, context =>
+            {
+                context.SetAmbientOcclusionView(view);
+                if (antialiasing == AntialiasingMode.Temporal)
+                    context.SetTemporalView(new(Matrix4x4.CreateLookAt(new(0, 12, -12), Vector3.Zero, Vector3.UnitY) *
+                        new Matrix4x4(View.Focal.X, 0, 0, 0, 0, View.Focal.Y, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0), View.DepthRange, new(0, 12, -12), 17, 1));
+                context.SetPipeline(scene); context.Draw(3);
+            });
+            for (int i = 3; i < pixels.Length; i += 4) pixels[i] = 255;
+            return pixels;
         }
     }
 

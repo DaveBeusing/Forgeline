@@ -139,6 +139,8 @@ For entities with `NavigationAgent`, `HierarchicalNavigationSystem` performs the
 
 Path jobs never mutate transforms or ECS state.
 
+Workers finish in any order, and a match may not depend on it. The simulation therefore settles the end points and the place in the route cache of every search before a worker gets it (`HierarchicalPathfinder.Prepare`), and takes the finished routes in the order of their requests (`CompletedPaths`).
+
 If no scheduler is configured, the same result queue is used and results still enter through the navigation phase boundary.
 
 ## Cancellation and Stale Results
