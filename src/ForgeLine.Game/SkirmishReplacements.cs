@@ -35,7 +35,8 @@ public sealed partial class SkirmishOpponentSystem
                 !FieldMedicineRules.HasMaterial(_inventories, entities.GetComponent<ReinforcementProvider>(provider))) continue;
             (sent ??= []).Add(unit);
         }
-        if (sent is not null)
-            new MoveEntitiesCommand(controller.Player, sent.ToArray(), entities.GetComponent<WorldTransform>(sent[0]).Position, context.Tick, shape: new() { Reinforce = true }).Execute(context);
+        if (sent is null) return;
+        new MoveEntitiesCommand(controller.Player, sent.ToArray(), entities.GetComponent<WorldTransform>(sent[0]).Position, context.Tick, shape: new() { Reinforce = true }).Execute(context);
+        Record(context, controller.Player, OpponentTools.Care, OpponentToolReason.DecimatedSquad);
     }
 }

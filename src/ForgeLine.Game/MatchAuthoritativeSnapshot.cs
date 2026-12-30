@@ -25,7 +25,7 @@ public sealed record MatchAuthoritativeSnapshot(
     InventoryStoreSnapshot Inventories,
     IReadOnlyList<AuthoritativeDomainSnapshot> Domains)
 {
-    public const int CurrentSchemaVersion = 37;
+    public const int CurrentSchemaVersion = 39;
 
     private static readonly JsonSerializerOptions s_jsonOptions =
         new()
@@ -75,6 +75,12 @@ public sealed record MatchAuthoritativeSnapshot(
         // Keep the legacy no-rules snapshot unchanged for existing save compatibility.
         if (operations.Count > 0)
             domains.Add(CaptureDomain("operations.rules", operations));
+
+        if (scenario.FrontLine is { } frontLine)
+            domains.Add(CaptureDomain("match.front_line.v1", frontLine.CaptureAuthoritative()));
+
+        if (scenario.HoldTheLine is { } holdTheLine)
+            domains.Add(CaptureDomain("match.hold_the_line.v1", holdTheLine.CaptureAuthoritative()));
 
         if (scenario.Services.Navigation.VehicleRoutingConnected)
             domains.Add(CaptureDomain("navigation.routing.v1", scenario.Services.Navigation.CaptureRoutingState()));

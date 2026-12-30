@@ -105,7 +105,9 @@ internal static class FrontendPresentationAdapter
     /// <summary>The situation, the forces and the goal of a new match. The numbers come from the finished map.</summary>
     private static FrontendPanelView Situation(NewGameModel model, MapPreviewPicture? map)
     {
-        var lines = new List<FrontendPanelLineView> { new(string.Empty, "You and the enemy start with a base of the same size. The rest of the country belongs to nobody yet.") };
+        var lines = new List<FrontendPanelLineView> { new(string.Empty, model.Configuration.HoldTheLine is not null ?
+            "You hold a town with a small garrison. The attackers come in ten waves, each stronger than the last." :
+            "You and the enemy start with a base of the same size. The rest of the country belongs to nobody yet.") };
         if (map is not null)
         {
             lines.Add(new("Size", FormattableString.Invariant($"{map.WidthMeters / 1000:0.0} x {map.DepthMeters / 1000:0.0} km")));
@@ -120,13 +122,18 @@ internal static class FrontendPresentationAdapter
         lines.Add(new("Your forces", model.Configuration.FactionName));
         lines.Add(new("Enemy", "Computer"));
         lines.Add(new("Light", SeededSkirmishText.Get(model.Configuration.Daylight.ToString())));
-        lines.Add(new(string.Empty, "Goal: destroy the enemy Command Core and keep your own."));
+        lines.Add(new(string.Empty, model.Configuration.HoldTheLine is not null ? "Goal: hold the center of the town until the last attack is beaten." :
+            model.Configuration.PointGoal > 0 ? "Goal: collect the points of the sectors before the enemy does, or destroy the enemy Command Core." :
+            "Goal: destroy the enemy Command Core and keep your own."));
         return new("SIT", "SITUATION", lines);
     }
 
     internal static FrontendSurfaceView NewGame(NewGameModel model, ClientMapSheets? sheets = null)
     {
         string Text(string key) => SeededSkirmishText.Get(key);
+        string Commander() => Text(model.Configuration.Commander is { } commander ? "Commander" + commander : "CommanderRandom");
+        string MatchType() => model.Configuration.HoldTheLine is { } attacks ? Text("HoldTheLine" + attacks) : model.Configuration.PointGoal == 0 ? Text("Annihilation") :
+            string.Format(System.Globalization.CultureInfo.InvariantCulture, Text("FrontLine"), model.Configuration.PointGoal);
         var lines = new List<FrontendDetailLineView>();
         void Add(string label, string value, bool selectable = false, bool decrease = false, bool increase = false,
             bool warning = false, FrontendValueKind kind = FrontendValueKind.Text) => lines.Add(new(label, value, warning,
@@ -141,6 +148,8 @@ internal static class FrontendPresentationAdapter
             Add("BATTLEFIELD", model.Configuration.MapName);
             if (!string.IsNullOrEmpty(model.SelectedScenario.Description)) Add("GEOGRAPHY", model.SelectedScenario.Description);
             Add("FACTION", model.Configuration.FactionName);
+            Add(Text("MatchType"), MatchType(), true, true, true, kind: FrontendValueKind.Choice);
+            Add(Text("Commander"), Commander(), true, true, true, kind: FrontendValueKind.Choice);
             Add(Text("Daylight"), Text(model.Configuration.Daylight.ToString()), true, true, true, kind: FrontendValueKind.Choice);
             Add("SEED", model.Configuration.Seed.ToString(System.Globalization.CultureInfo.InvariantCulture),
                 decrease: model.Configuration.Seed > 0, increase: model.Configuration.Seed < ulong.MaxValue);
@@ -171,6 +180,8 @@ internal static class FrontendPresentationAdapter
         Choice("Water", draft.Water.ToString());
         Choice("Starts", draft.Options.Starts.ToString());
         Choice("Daylight", model.Configuration.Daylight.ToString());
+        Add(Text("Commander"), Commander(), !busy, !busy, !busy, kind: FrontendValueKind.Choice);
+        Add(Text("MatchType"), MatchType(), !busy, !busy, !busy, kind: FrontendValueKind.Choice);
         Add(Text("Players"), draft.Players.ToString(System.Globalization.CultureInfo.InvariantCulture));
         Add(Text("Randomize"), Text("Action"), !busy);
         Add(Text("RandomCombination"), Text("Action"), !busy);

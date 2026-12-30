@@ -36,7 +36,8 @@ internal sealed partial class OperationsHudSurface
         Vector4 result = report.Outcome switch { MatchDebriefOutcome.Victory => ForgeLineUiPalette.Ready, MatchDebriefOutcome.Defeat => ForgeLineUiPalette.Critical, _ => GameplayHudVisualStyle.TextPrimary };
         Write(words.Result, right + 12 * s, panel.Y + 8 * s, 24 * s, result, 420 * s, true);
         Write(words.Duration, panel.X + 460 * s, panel.Y + 15 * s, 16 * s, GameplayHudVisualStyle.TextSecondary, 360 * s);
-        if (view.SavedReport is not null) Write(HudText.Get("Debrief.SavedReport"), panel.X + 848 * s, panel.Y + 15 * s, 16 * s, GameplayHudVisualStyle.Warning, 376 * s, alignment: UiTextAlignment.Right);
+        if (view.SavedReport is null) Write(words.Commander, panel.X + 848 * s, panel.Y + 15 * s, 16 * s, GameplayHudVisualStyle.TextSecondary, 376 * s, alignment: UiTextAlignment.Right);
+        else Write(HudText.Get("Debrief.SavedReport"), panel.X + 848 * s, panel.Y + 15 * s, 16 * s, GameplayHudVisualStyle.Warning, 376 * s, alignment: UiTextAlignment.Right);
 
         // The strength of both sides over the time.
         HudRect box = Pane("STR", "Debrief.Strength", 452, 56, 380, 200);
