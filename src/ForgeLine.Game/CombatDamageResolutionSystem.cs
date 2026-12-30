@@ -20,9 +20,8 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
 
     private readonly CombatRuntime _runtime;
     private readonly WeaponCatalog? _weapons;
-    private readonly ArmorCatalog? _armor;
+    private readonly HitDamageRules _rules;
     private readonly ArtilleryWeaponCatalog? _artilleryWeapons;
-    private readonly CoverMap _cover;
     private readonly SpatialGridIndex? _spatialIndex;
     private readonly SpatialQueryBuffer _nearFireQuery = new(64);
     private int _impactsSearched;
@@ -45,9 +44,8 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
         _runtime = runtime ??
             throw new ArgumentNullException(nameof(runtime));
         _weapons = weapons;
-        _armor = armor;
         _artilleryWeapons = artilleryWeapons;
-        _cover = cover ?? new CoverMap(TacticalAreaSet.Empty);
+        _rules = new(weapons, armor, artilleryWeapons, cover ?? new CoverMap(TacticalAreaSet.Empty));
         _spatialIndex = spatialIndex;
     }
 
@@ -99,27 +97,10 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
                 continue;
             }
 
-            DamagePayload resolvedDamage =
-                ResolveDamage(
-                    context,
-                    request, out ArmorDamageResult? armorResult);
-            // Cover reduces direct damage to infantry from its own side, and shell fragments only in trenches and craters.
-            // Structures, vehicles and untyped developer damage are excluded.
-            if (request.Source.IsValid && request.DeveloperCorrelation == Guid.Empty &&
-                _weapons is not null && (_artilleryWeapons?.TryGet(request.Weapon, out _) == true || _weapons.TryGet(request.Weapon, out _)) &&
-                context.Entities.TryGetComponent(request.Target, out Targetable targetable) &&
-                targetable.Class == TargetClass.Infantry &&
-                context.Entities.TryGetComponent(request.Target, out WorldTransform pose))
-            {
-                // A shell that bursts on a building reaches the squads inside through the building, see GarrisonSystem.
-                ArtilleryWeaponDefinition? artillery = null;
-                bool shell = _artilleryWeapons?.TryGet(request.Weapon, out artillery) == true, inside = context.Entities.HasComponent<Garrison>(request.Target);
-                if (shell && inside) continue;
-                double multiplier = shell ? _cover.FragmentMultiplierAt(pose.Position)
-                    : Protection(context, request.Target, pose.Position, request.IncomingDirection);
-                if (shell && multiplier < 1) multiplier *= artillery!.EntrenchedDamageMultiplier;
-                if (multiplier < 1) resolvedDamage = new DamagePayload(resolvedDamage.Amount * multiplier);
-            }
+            bool reaches = _rules.TryResolve(context.Entities, request.Target, request.Weapon, request.Damage, request.IncomingDirection,
+                    request.Source.IsValid && request.DeveloperCorrelation == Guid.Empty, out DamagePayload resolvedDamage, out ArmorDamageResult? armorResult);
+            if (armorResult is { } armored) CountArmoredHit(armored);
+            if (!reaches) continue;
 
             HealthState updated =
                 health.ApplyDamage(
@@ -160,55 +141,11 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
         _runtime.ClearPendingDamage();
     }
 
-    private DamagePayload ResolveDamage(
-        SimulationContext context,
-        in PendingCombatDamage request, out ArmorDamageResult? armorResult)
+    private void CountArmoredHit(in ArmorDamageResult result)
     {
-        armorResult = null;
-        // Falling walls hurt whoever is under them, whatever the armor.
-        if (request.Weapon == WeaponId.None || !context.Entities.TryGetComponent(
-                request.Target,
-                out ArmorState armorState))
-        {
-            return request.Damage;
-        }
-
-        if (_armor is null)
-        {
-            throw new InvalidOperationException(
-                "Armored combatants require an armor catalog during damage resolution.");
-        }
-
-        if (!context.Entities.TryGetComponent(
-                request.Target,
-                out WorldTransform targetTransform))
-        {
-            throw new InvalidOperationException(
-                $"Armored entity {request.Target} has no authoritative world transform.");
-        }
-
-        WeaponEffectiveness effectiveness =
-            ResolveEffectiveness(
-                request.Weapon);
-        ArmorProfileDefinition armor =
-            _armor.GetRequired(
-                armorState.ProfileId);
-        ArmorZone zone =
-            ArmorFacing.Classify(
-                targetTransform.Rotation,
-                request.IncomingDirection);
-        ArmorDamageResult result =
-            ArmorDamageResolver.Resolve(
-                request.Damage,
-                effectiveness,
-                armor,
-                zone);
-        armorResult = result;
-
         _armoredHits++;
         _totalMitigatedDamage += result.MitigatedDamage;
-
-        switch (zone)
+        switch (result.Zone)
         {
             case ArmorZone.Front:
                 _frontHits++;
@@ -224,36 +161,8 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
                 break;
             default:
                 throw new InvalidOperationException(
-                    $"Unsupported armor zone '{zone}'.");
+                    $"Unsupported armor zone '{result.Zone}'.");
         }
-
-        return result.AppliedDamage > 0 ? new DamagePayload(result.AppliedDamage) : default;
-    }
-
-    private WeaponEffectiveness ResolveEffectiveness(WeaponId weapon)
-    {
-        if (weapon == DirectorateContent.WeaponIds.FallingWreck) return FallingWreckSystem.Effectiveness;
-
-        if (_weapons is not null &&
-            _weapons.TryGet(
-                weapon,
-                out WeaponDefinition? direct) &&
-            direct is not null)
-        {
-            return direct.Effectiveness;
-        }
-
-        if (_artilleryWeapons is not null &&
-            _artilleryWeapons.TryGet(
-                weapon,
-                out ArtilleryWeaponDefinition? artillery) &&
-            artillery is not null)
-        {
-            return artillery.Effectiveness;
-        }
-
-        throw new KeyNotFoundException(
-            $"Unknown weapon definition '{weapon}' during armored damage resolution.");
     }
 
     /// <summary>
@@ -347,7 +256,7 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
     }
 
     private double Protection(SimulationContext context, EntityId unit, Vector3 position, Vector3 direction) =>
-        context.Entities.HasComponent<Garrison>(unit) ? GarrisonRules.DamageShare(context.Entities, unit, direction) : _cover.ProtectionAt(position, direction).DamageMultiplier;
+        _rules.Protection(context.Entities, unit, position, direction);
 
     private WeaponSuppression? DirectSuppression(WeaponId weapon) =>
         _weapons is not null && _weapons.TryGet(weapon, out WeaponDefinition? definition) ? definition!.Suppression : null;

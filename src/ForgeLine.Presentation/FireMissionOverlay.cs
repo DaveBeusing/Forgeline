@@ -27,7 +27,7 @@ public static class FireMissionOverlay
         if (radius <= 0) return;
         Vector4 color = Sees(snapshot!.Intelligence, target) ? Seen : Unseen;
         for (int index = 0; index < Segments; index++) draw.Line(Point(index, radius), Point(index + 1, radius), color);
-        draw.Label(Point(Segments / 4, radius + 5), string.Create(CultureInfo.InvariantCulture, $"SCATTER {radius:0} M"), color);
+        draw.Label(Point(Segments / 4, radius + 5), string.Create(CultureInfo.InvariantCulture, $"{HudText.Get("Aim.Spread")} {radius:0} m"), color);
 
         Vector3 Point(int index, float distance)
         {
@@ -38,7 +38,7 @@ public static class FireMissionOverlay
     }
 
     // The cells are the rows of a rectangle, one after the other.
-    private static bool Sees(FactionIntelligenceSnapshot? known, Vector3 place)
+    internal static bool Sees(FactionIntelligenceSnapshot? known, Vector3 place)
     {
         if (known is not { Cells: { Count: > 0 } cells }) return false;
         VisibilityCellCoordinate first = cells[0].Cell, last = cells[^1].Cell;

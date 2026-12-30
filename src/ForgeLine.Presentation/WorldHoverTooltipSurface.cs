@@ -53,7 +53,7 @@ internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
         var view = context.HoverTooltip;
         if (context.Graphics.Width != view.ViewportWidth || context.Graphics.Height != view.ViewportHeight ||
             context.Layout.Scale != view.Scale || context.InformationLayer.IsDragSelecting ||
-            context.TacticalTargeting.Mode != TacticalTargetingMode.None) return;
+            context.TacticalTargeting.Mode != TacticalTargetingMode.None || AimReadoutSurface.Resolve(context) is not null) return;
         var content = HoverTooltipResolver.Resolve(context.Snapshot, view, context.ActionPanel,
             context.CombatGroups.Selection, context.ActiveFormation);
         if (content is not { } resolved) return;

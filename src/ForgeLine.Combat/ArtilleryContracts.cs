@@ -150,6 +150,14 @@ public sealed class ArtilleryWeaponDefinition
     /// <summary>Radius of the cloud of a smoke round. 0 means that the weapon has no smoke rounds.</summary>
     public float SmokeRadiusMeters { get; }
 
+    /// <summary>Whole ticks from the shot to the burst. Only the distance on the map counts.</summary>
+    public ulong FlightTicks(Vector3 source, Vector3 target, TimeSpan tickDuration)
+    {
+        float x = target.X - source.X, z = target.Z - source.Z;
+        double seconds = MathF.Sqrt(x * x + z * z) / ProjectileSpeedMetersPerSecond;
+        return Math.Max(1UL, checked((ulong)Math.Ceiling(seconds / tickDuration.TotalSeconds)));
+    }
+
     public bool IsInRange(Vector3 source, Vector3 target)
     {
         float x = target.X - source.X;

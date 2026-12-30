@@ -649,4 +649,35 @@
   <data name="Crew.Number" xml:space="preserve"><value>Anzahl</value></data>
   <data name="Crew.Weakest" xml:space="preserve"><value>Schwächste</value></data>
   <data name="Crew.Others" xml:space="preserve"><value>weitere</value></data>
+  <data name="Aim.Distance" xml:space="preserve"><value>Entfernung</value></data>
+  <data name="Aim.Side" xml:space="preserve"><value>Getroffene Seite</value></data>
+  <data name="Aim.Front" xml:space="preserve"><value>Front</value></data>
+  <data name="Aim.Flank" xml:space="preserve"><value>Flanke</value></data>
+  <data name="Aim.Rear" xml:space="preserve"><value>Heck</value></data>
+  <data name="Aim.Top" xml:space="preserve"><value>Oben</value></data>
+  <data name="Aim.NoArmor" xml:space="preserve"><value>Ohne Panzerung</value></data>
+  <data name="Aim.Effect" xml:space="preserve"><value>Wirkung</value></data>
+  <data name="Aim.EffectFull" xml:space="preserve"><value>Hoch</value></data>
+  <data name="Aim.EffectReduced" xml:space="preserve"><value>Vermindert</value></data>
+  <data name="Aim.EffectLittle" xml:space="preserve"><value>Kaum</value></data>
+  <data name="Aim.EffectNone" xml:space="preserve"><value>Keine</value></data>
+  <data name="Aim.LineOfFire" xml:space="preserve"><value>Schusslinie</value></data>
+  <data name="Aim.Clear" xml:space="preserve"><value>Frei</value></data>
+  <data name="Aim.Checking" xml:space="preserve"><value>Wird geprüft</value></data>
+  <data name="Aim.NotClear" xml:space="preserve"><value>Verdeckt</value></data>
+  <data name="Aim.NoLine" xml:space="preserve"><value>–</value></data>
+  <data name="Aim.FireMission" xml:space="preserve"><value>Feuerauftrag</value></data>
+  <data name="Aim.SmokeMission" xml:space="preserve"><value>Nebelauftrag</value></data>
+  <data name="Aim.Square" xml:space="preserve"><value>Planquadrat</value></data>
+  <data name="Aim.Rounds" xml:space="preserve"><value>Schuss</value></data>
+  <data name="Aim.Guns" xml:space="preserve"><value>Geschütze in Reichweite</value></data>
+  <data name="Aim.Spread" xml:space="preserve"><value>Streuung</value></data>
+  <data name="Aim.Flight" xml:space="preserve"><value>Flugzeit</value></data>
+  <data name="Aim.Danger" xml:space="preserve"><value>Eigene Kräfte im Gefahrenbereich</value></data>
+  <data name="Aim.Safe" xml:space="preserve"><value>Keine eigenen Kräfte im Gefahrenbereich</value></data>
+  <data name="Aim.SmokeSafe" xml:space="preserve"><value>Nebel verletzt niemanden</value></data>
+  <data name="Aim.TooClose" xml:space="preserve"><value>Zu nah für diese Geschütze</value></data>
+  <data name="Aim.TooFar" xml:space="preserve"><value>Außer Reichweite</value></data>
+  <data name="Aim.Minimum" xml:space="preserve"><value>Min.</value></data>
+  <data name="Aim.Maximum" xml:space="preserve"><value>Max.</value></data>
 </root>

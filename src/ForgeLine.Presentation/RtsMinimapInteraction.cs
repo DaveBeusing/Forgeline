@@ -819,7 +819,7 @@ public sealed class RtsMinimapInteractionController
         return target.IsValid;
     }
 
-    private static bool TryPickContact(
+    internal static bool TryPickContact(
         FactionIntelligenceSnapshot? intelligence,
         Vector3 worldTarget,
         in AxisAlignedBounds worldBounds,

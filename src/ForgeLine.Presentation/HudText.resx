@@ -649,4 +649,35 @@
   <data name="Crew.Number" xml:space="preserve"><value>Number</value></data>
   <data name="Crew.Weakest" xml:space="preserve"><value>Weakest</value></data>
   <data name="Crew.Others" xml:space="preserve"><value>more</value></data>
+  <data name="Aim.Distance" xml:space="preserve"><value>Distance</value></data>
+  <data name="Aim.Side" xml:space="preserve"><value>Side that is hit</value></data>
+  <data name="Aim.Front" xml:space="preserve"><value>Front</value></data>
+  <data name="Aim.Flank" xml:space="preserve"><value>Side</value></data>
+  <data name="Aim.Rear" xml:space="preserve"><value>Rear</value></data>
+  <data name="Aim.Top" xml:space="preserve"><value>Top</value></data>
+  <data name="Aim.NoArmor" xml:space="preserve"><value>No armour</value></data>
+  <data name="Aim.Effect" xml:space="preserve"><value>Effect</value></data>
+  <data name="Aim.EffectFull" xml:space="preserve"><value>High</value></data>
+  <data name="Aim.EffectReduced" xml:space="preserve"><value>Reduced</value></data>
+  <data name="Aim.EffectLittle" xml:space="preserve"><value>Hardly any</value></data>
+  <data name="Aim.EffectNone" xml:space="preserve"><value>None</value></data>
+  <data name="Aim.LineOfFire" xml:space="preserve"><value>Line of fire</value></data>
+  <data name="Aim.Clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="Aim.Checking" xml:space="preserve"><value>Checking</value></data>
+  <data name="Aim.NotClear" xml:space="preserve"><value>Blocked</value></data>
+  <data name="Aim.NoLine" xml:space="preserve"><value>–</value></data>
+  <data name="Aim.FireMission" xml:space="preserve"><value>Fire mission</value></data>
+  <data name="Aim.SmokeMission" xml:space="preserve"><value>Smoke mission</value></data>
+  <data name="Aim.Square" xml:space="preserve"><value>Grid square</value></data>
+  <data name="Aim.Rounds" xml:space="preserve"><value>Rounds</value></data>
+  <data name="Aim.Guns" xml:space="preserve"><value>Guns in range</value></data>
+  <data name="Aim.Spread" xml:space="preserve"><value>Spread</value></data>
+  <data name="Aim.Flight" xml:space="preserve"><value>Time of flight</value></data>
+  <data name="Aim.Danger" xml:space="preserve"><value>Own forces in the danger area</value></data>
+  <data name="Aim.Safe" xml:space="preserve"><value>No own forces in the danger area</value></data>
+  <data name="Aim.SmokeSafe" xml:space="preserve"><value>Smoke does no harm</value></data>
+  <data name="Aim.TooClose" xml:space="preserve"><value>Too close for these guns</value></data>
+  <data name="Aim.TooFar" xml:space="preserve"><value>Out of range</value></data>
+  <data name="Aim.Minimum" xml:space="preserve"><value>Min</value></data>
+  <data name="Aim.Maximum" xml:space="preserve"><value>Max</value></data>
 </root>

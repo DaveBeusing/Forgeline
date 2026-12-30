@@ -39,6 +39,7 @@ public sealed class GameplayHudRenderer : IDisposable
             prepared.Add(_information);
             prepared.Add(new SelectedUnitOrderStatusSurface(graphics));
             prepared.Add(new WorldHoverTooltipSurface(graphics, runtimeAssets));
+            prepared.Add(new AimReadoutSurface(graphics, runtimeAssets));
             prepared.Add(new OperationsHudSurface(graphics, runtimeAssets));
             prepared.Add(new NavigationDiagnosticsHudSurface(graphics));
             _surfaces = prepared.ToArray();

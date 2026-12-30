@@ -36,10 +36,23 @@ public readonly record struct TacticalTargetingView(
     public bool PointerTargetValid { get; init; }
 
     public Vector3 PointerWorldTarget { get; init; }
+
+    /// <summary>The enemy that a click would attack.</summary>
+    public EntityId AttackTarget { get; init; }
+
+    /// <summary>The contact that a fire mission would follow, or else nothing and the rounds go to the place.</summary>
+    public Vector3? ContactPosition { get; init; }
+
+    public bool Smoke { get; init; }
+
+    /// <summary>Where the rounds of a fire mission would go.</summary>
+    public Vector3 MissionTarget => ContactPosition ?? PointerWorldTarget;
 }
 
 public sealed class RtsTacticalTargetingController
 {
+    private EntityId _pointerAttackTarget;
+    private Vector3? _pointerContact;
     private RallyPointPlacement? _pendingRally;
     private (int Width, int Height) _rallyViewport;
     public void BeginRally(EntityId factory, SimulationSessionId session)
@@ -282,7 +295,10 @@ public sealed class RtsTacticalTargetingController
             PointerTargetValid =
                 _pointerTargetValid,
             PointerWorldTarget =
-                _pointerWorldTarget
+                _pointerWorldTarget,
+            AttackTarget = _pointerAttackTarget,
+            ContactPosition = _pointerContact,
+            Smoke = IsSmoke
         };
 
     public void Cancel()
@@ -315,6 +331,9 @@ public sealed class RtsTacticalTargetingController
                 viewportHeight,
                 out _pointerWorldTarget);
 
+        _pointerAttackTarget = EntityId.Invalid;
+        _pointerContact = null;
+        IntelligenceContactKey contact = IntelligenceContactKey.None;
         _pointerTargetValid =
             Mode switch
             {
@@ -325,7 +344,7 @@ public sealed class RtsTacticalTargetingController
                         pointer,
                         viewportWidth,
                         viewportHeight,
-                        out _),
+                        out _pointerAttackTarget),
                 TacticalTargetingMode.Rally => _hasPointerTarget && pointer.X >= 0 && pointer.Y >= 0 &&
                     pointer.X < viewportWidth && pointer.Y < viewportHeight &&
                     float.IsFinite(_pointerWorldTarget.X) && float.IsFinite(_pointerWorldTarget.Y) && float.IsFinite(_pointerWorldTarget.Z),
@@ -335,17 +354,20 @@ public sealed class RtsTacticalTargetingController
                 TacticalTargetingMode.Retreat =>
                     _hasPointerTarget,
                 TacticalTargetingMode.FireMission =>
-                    TryPickContact(
+                    !_smoke && TryPickContact(
                         camera,
                         snapshot?.Intelligence,
                         pointer,
                         viewportWidth,
                         viewportHeight,
-                        out _) ||
+                        out contact) ||
                     _hasPointerTarget,
                 _ =>
                     false
             };
+        if (contact.IsSpecified)
+            foreach (IntelligenceContact known in snapshot!.Intelligence!.Contacts)
+                if (known.ContactKey == contact) { _pointerContact = known.LastKnownPosition; break; }
     }
 
     private void ResetPreview()
@@ -353,6 +375,8 @@ public sealed class RtsTacticalTargetingController
         _hasPointerTarget = false;
         _pointerTargetValid = false;
         _pointerWorldTarget = default;
+        _pointerAttackTarget = EntityId.Invalid;
+        _pointerContact = null;
     }
 
     private void TryResolveTarget(

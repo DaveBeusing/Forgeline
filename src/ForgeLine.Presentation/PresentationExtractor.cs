@@ -86,6 +86,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     private readonly Dictionary<(GarrisonPlace Place, int Slot), SquadPost[]> _posts = [];
     private Vehicles.VehicleGround? _vehicleGround;
     private readonly FireStatusCapture _fireStatus = new();
+    private readonly AimCapture _aim = new();
     private int[] _collapsedHouses = [];
     private ulong _houseGeometry;
 
@@ -286,8 +287,9 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         frame.Care = CareSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities);
         frame.Ranks = RankSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities);
         frame.Crew = CrewDetail.Capture(context, extraction, interaction.SelectedEntities, entity => ResolveAimYaw(context.Entities, entity));
-        frame.FireStatus = _fireStatus.Capture(context, extraction, interaction.SelectedEntities,
-            frame.Hover is { Category: PlayerHoverCategory.IdentifiedContact } enemy ? enemy.Entity : default);
+        EntityId aimed = frame.Hover is { Category: PlayerHoverCategory.IdentifiedContact } enemy ? enemy.Entity : default;
+        frame.FireStatus = _fireStatus.Capture(context, extraction, interaction.SelectedEntities, aimed);
+        frame.Aim = _aim.Capture(context, extraction, interaction.SelectedEntities, aimed, frame.Events, frame.CombatFacts);
     }
 
     /// <summary>
@@ -404,6 +406,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             Care = frame.Care,
             Ranks = frame.Ranks,
             Crew = frame.Crew,
+            Aim = frame.Aim,
             Obstacles = _extraction is null ? ObstacleSnapshot.Empty
                 : ObstacleSnapshot.Capture(context.Entities, _extraction.Player, context.Tick.Value, entity => IsVisibleToViewer(context.Entities, entity)),
             FieldWork = _extraction is null ? FieldWorkSnapshot.Empty : FieldWorkSnapshot.Capture(context.Entities, _extraction.Player),

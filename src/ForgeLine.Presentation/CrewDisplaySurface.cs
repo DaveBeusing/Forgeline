@@ -101,7 +101,7 @@ internal sealed class CrewDisplaySurface : IGameplayHudSurface
             (_snapshot, _selected, _culture, _display) = (context.Snapshot, selected, culture, CrewDisplay.Create(context.Snapshot, selected));
         if (_display is not { } display) return;
 
-        var painter = new Painter(_text, _skin, context.Graphics.Width, context.Graphics.Height);
+        var painter = new HudPainter(_text, _skin, context.Graphics.Width, context.Graphics.Height);
         _skin.Panel(layout.Bounds, "panel.primary");
         if (display.Rows.Count > 0 || display.Others > 0) DrawTable(painter, display, layout);
         else DrawOne(painter, display, layout);
@@ -111,7 +111,7 @@ internal sealed class CrewDisplaySurface : IGameplayHudSurface
         LastRenderedVertexCount = _text.VertexCount + _skin.Vertices;
     }
 
-    private static void DrawOne(in Painter paint, CrewDisplay display, in CrewDisplayLayout layout)
+    private static void DrawOne(in HudPainter paint, CrewDisplay display, in CrewDisplayLayout layout)
     {
         float s = layout.Scale;
         HudRect drawing = layout.Drawing, words = layout.Words;
@@ -132,20 +132,20 @@ internal sealed class CrewDisplaySurface : IGameplayHudSurface
         float inside = DrawPassengers(paint, display.Detail, words, s);
         float mark = 14 * s, y = words.Y + 27 * s;
         paint.Mark(display.StatusLevel, words.X + 4 * s, y + 3 * s, mark);
-        paint.Line(display.Status, words.X + 30 * s, y, 16 * s, words.Width - 36 * s - inside, Color(display.StatusLevel), true);
+        paint.Line(display.Status, words.X + 30 * s, y, 16 * s, words.Width - 36 * s - inside, HudPainter.Color(display.StatusLevel), true);
 
         for (int i = 0; i < display.Fields.Count; i++)
         {
             CrewField field = display.Fields[i];
             HudRect cell = layout.Field(i);
             paint.Line(field.Caption, cell.X, cell.Y, Caption * s, cell.Width, ForgeLineUiPalette.TextSecondary);
-            paint.Line(field.Value, cell.X, cell.Y + 16 * s, Value * s, cell.Width, field.Level is CrewLevel.Caution or CrewLevel.Warning ? Color(field.Level) : ForgeLineUiPalette.TextPrimary, true);
+            paint.Line(field.Value, cell.X, cell.Y + 16 * s, Value * s, cell.Width, field.Level is CrewLevel.Caution or CrewLevel.Warning ? HudPainter.Color(field.Level) : ForgeLineUiPalette.TextPrimary, true);
             if (field.Share is { } share) paint.Bar(new(cell.X, cell.Y + 37 * s, cell.Width, MathF.Max(2, 3 * s)), share, field.Level);
         }
     }
 
     /// <summary>The front is at the top, with a bar and a number for the armour of every side. The turret turns as in the world.</summary>
-    private static void DrawVehicle(in Painter paint, CrewDisplay display, in UnitPlans.Plan plan, HudRect area, float s)
+    private static void DrawVehicle(in HudPainter paint, CrewDisplay display, in UnitPlans.Plan plan, HudRect area, float s)
     {
         ArmorProfileDefinition? armor = display.Detail?.Armor;
         // Turrets reach farther than the hull, so the field is larger than the place between the bars.
@@ -172,7 +172,7 @@ internal sealed class CrewDisplaySurface : IGameplayHudSurface
     }
 
     /// <summary>Everyone of the squad stands in a row. Who is wounded is filled in part, and who has fallen stays dark.</summary>
-    private static void DrawSquad(in Painter paint, CrewDisplay display, HudRect area, float s, int standing, int all)
+    private static void DrawSquad(in HudPainter paint, CrewDisplay display, HudRect area, float s, int standing, int all)
     {
         float step = area.Width / Math.Max(all, 4), size = MathF.Min(step * 1.5f, area.Height * .62f);
         float x = area.X + (area.Width - step * all) * .5f, y = area.Y + (area.Height - size - 24 * s) * .5f;
@@ -190,7 +190,7 @@ internal sealed class CrewDisplaySurface : IGameplayHudSurface
     }
 
     /// <summary>The places of a carrier at the right of the status, each with its squad and how many of it still stand.</summary>
-    private static float DrawPassengers(in Painter paint, CrewDetail? detail, HudRect words, float s)
+    private static float DrawPassengers(in HudPainter paint, CrewDetail? detail, HudRect words, float s)
     {
         if (detail is not { PassengerPlaces: > 0 }) return 0;
         const float Place = 62;
@@ -211,7 +211,7 @@ internal sealed class CrewDisplaySurface : IGameplayHudSurface
         return width + 8 * s;
     }
 
-    private static void DrawTable(in Painter paint, CrewDisplay display, in CrewDisplayLayout layout)
+    private static void DrawTable(in HudPainter paint, CrewDisplay display, in CrewDisplayLayout layout)
     {
         float s = layout.Scale;
         paint.Line(display.Title, layout.Bounds.X + 12 * s, layout.Bounds.Y + 5 * s, 18 * s, layout.Bounds.Width - 24 * s, ForgeLineUiPalette.TextPrimary, true);
@@ -246,13 +246,13 @@ internal sealed class CrewDisplaySurface : IGameplayHudSurface
             paint.Line(text[..(length + words.Length)], line.X + 4 * s, line.Y, size, line.Width, ForgeLineUiPalette.TextSecondary);
         }
 
-        void Share(in Painter paint, double? share, int column, HudRect line, ReadOnlySpan<float> starts, double caution, double warning, double? weakest)
+        void Share(in HudPainter paint, double? share, int column, HudRect line, ReadOnlySpan<float> starts, double caution, double warning, double? weakest)
         {
             float x = line.X + starts[column] * line.Width, width = (starts[column + 1] - starts[column]) * line.Width - 14 * s;
             if (share is not { } value) { paint.Line("–", x, line.Y, size, width, ForgeLineUiPalette.TextDisabled); return; }
             CrewLevel level = value <= warning ? CrewLevel.Warning : value <= caution ? CrewLevel.Caution : CrewLevel.Calm;
             Span<char> number = stackalloc char[16];
-            paint.Line(number[..ReadoutFormat.Percent(number, value, HudText.Language)], x, line.Y, size, 48 * s, level == CrewLevel.Calm ? ForgeLineUiPalette.TextPrimary : Color(level));
+            paint.Line(number[..ReadoutFormat.Percent(number, value, HudText.Language)], x, line.Y, size, 48 * s, level == CrewLevel.Calm ? ForgeLineUiPalette.TextPrimary : HudPainter.Color(level));
             float mark = line.Height * .62f, before = column == 2 ? 52 * s + mark : 50 * s;
             var bar = new HudRect(x + before, line.Y + line.Height * .5f - 2 * s, MathF.Max(8, width - before), MathF.Max(3, 4 * s));
             paint.Bar(bar, value, level);
@@ -264,59 +264,11 @@ internal sealed class CrewDisplaySurface : IGameplayHudSurface
         }
     }
 
-    private static Vector4 Color(CrewLevel level) => level switch
-    {
-        CrewLevel.Warning => GameplayHudVisualStyle.Critical,
-        CrewLevel.Caution => GameplayHudVisualStyle.Warning,
-        CrewLevel.Ready => ForgeLineUiPalette.Ready,
-        _ => ForgeLineUiPalette.TextPrimary
-    };
-
     public void Dispose()
     {
         if (_disposed) return;
         _skin.Dispose();
         _text.Dispose();
         _disposed = true;
-    }
-
-    /// <summary>The few shapes that the display is made of.</summary>
-    private readonly record struct Painter(UiTextBatch Text, GameplayHudSkin Skin, int Width, int Height)
-    {
-        internal void Quad(HudRect area, Vector4 color) => Skin.SymbolPlate(area, color);
-
-        /// <summary>A line that gets a little smaller before it loses letters.</summary>
-        internal void Line(ReadOnlySpan<char> words, float x, float y, float size, float room, Vector4 color, bool bold = false)
-        {
-            if (words.IsEmpty || room <= 1) return;
-            float needed = UiFontMetrics.Default.Measure(words, size, bold), fitted = needed <= room ? size : Math.Clamp(size * room / needed * .99f, size * .75f, size);
-            Text.Add(words, x, y + (size - fitted) * .5f, fitted, color, Width, Height, room, bold: bold);
-        }
-
-        internal void Number(double value, float x, float y, float size)
-        {
-            Span<char> text = stackalloc char[16];
-            Line(text[..ReadoutFormat.Amount(text, value, 0, HudText.Language)], x, y, size, size * 3, ForgeLineUiPalette.TextSecondary);
-        }
-
-        internal void Bar(HudRect area, double share, CrewLevel level)
-        {
-            Quad(area, ForgeLineUiPalette.Border with { W = .8f });
-            float filled = area.Width * (float)Math.Clamp(double.IsFinite(share) ? share : 0, 0, 1);
-            if (filled > 0) Quad(area with { Width = filled }, level == CrewLevel.Calm ? ForgeLineUiPalette.TextPrimary : Color(level));
-        }
-
-        internal void Mark(CrewLevel level, float x, float y, float size)
-        {
-            if (level is CrewLevel.Calm or CrewLevel.Ready)
-            {
-                // A filled bar for a unit that can act, an empty one for a unit that waits.
-                Quad(new(x, y, size, size), level == CrewLevel.Ready ? ForgeLineUiPalette.Ready : ForgeLineUiPalette.Border);
-                if (level == CrewLevel.Calm) Quad(new(x + size * .2f, y + size * .2f, size * .6f, size * .6f), ForgeLineUiPalette.BackgroundDeep);
-                return;
-            }
-            Span<(HudRect Area, Vector4 Color)> parts = stackalloc (HudRect, Vector4)[HudLevelMark.MaximumParts];
-            foreach (var (area, color) in parts[..HudLevelMark.Create(level == CrewLevel.Warning ? HudAlertSeverity.Critical : HudAlertSeverity.Warning, x, y, size, 1, parts)]) Quad(area, color);
-        }
     }
 }
