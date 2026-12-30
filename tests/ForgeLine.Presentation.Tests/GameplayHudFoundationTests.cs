@@ -78,7 +78,7 @@ public sealed class GameplayHudFoundationTests
             layout.SafeArea.X >=
             GameplayHudVisualStyle.MinimumSafeMargin);
         var strip = ResourceStripLayout.Create(layout);
-        Assert.Equal((strip.TwoRows ? 80 : 48) * strip.Scale, layout.TopStatusBar.Height, 3);
+        Assert.Equal((strip.TwoRows ? 88 : 52) * strip.Scale, layout.TopStatusBar.Height, 3);
     }
 
     [Fact]

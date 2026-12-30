@@ -22,7 +22,7 @@ public sealed class InfantryMarkerTests
         RenderInstance wreck = OverviewSymbolTests.Unit(7, Center - Vector3.UnitX * 80, Local, UnitIds.RifleSquad, UnitPresentationDamageState.Wreck);
         var markers = Update([Squad(1, 0, Local), Squad(2, 30, Foreign), Squad(3, -30, Local, UnitIds.CombatEngineer),
             OverviewSymbolTests.Unit(4, Center + Vector3.UnitZ * 40, Local), hidden, wreck], 420);
-        Assert.Equal([(RtsUiIcon.UnitInfantry, false), (RtsUiIcon.UnitInfantry, true), (RtsUiIcon.UnitRepair, false)],
+        Assert.Equal([(RtsUiIcon.SymbolInfantry, false), (RtsUiIcon.SymbolInfantry, true), (RtsUiIcon.SymbolEngineer, false)],
             markers.Select(m => (m.Icon, m.Enemy)));
         var camera = OverviewSymbolTests.Camera(420);
         Assert.All(markers.Zip([0, 30, -30]), pair => Assert.True(

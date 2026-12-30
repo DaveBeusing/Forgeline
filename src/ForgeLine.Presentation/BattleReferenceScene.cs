@@ -148,7 +148,7 @@ internal static class BattleReferenceScene
         TerrainPresentationProfile surface = AuthoredGroundDetail.CreateTerrainProfile(match.Battlefield, match.Terrain, assets);
         return new(kind, ground.Target, battle, default, fingerprint)
         {
-            Map = new(surface.Water?.Ground ?? match.Terrain, surface),
+            Map = new(surface.Water?.Ground ?? match.Terrain, surface, match.Battlefield),
             // An empty overlay keeps the reference selection rings away.
             Overlay = new(new DebugDraw { Enabled = true }, default, StrategicOverlayMode.None)
         };

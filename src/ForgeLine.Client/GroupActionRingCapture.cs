@@ -47,7 +47,7 @@ internal static class GroupActionRingCapture
         input.BeginFrame();input.Apply(PlatformInputEvent.MouseButtonChanged(PlatformInputEventKind.MouseButtonDown,PlatformMouseButton.Left,500,400));
         input.Apply(PlatformInputEvent.MouseButtonChanged(PlatformInputEventKind.MouseButtonUp,PlatformMouseButton.Left,500,400));
         controller.SynchronizeObjectRing(input,snapshot,world,selection,true,true);
-        var occupied=new HudRect[8];
+        var occupied=new HudRect[9];
         RadialActionLayout.ResolveObstacles(occupied,layout,OnboardingPresentation.Resolve(layout,0),
             notifications:ActionableAlertLayout.Resolve(snapshot,layout));
         var panel=controller.CreateView(layout.ViewportWidth,layout.ViewportHeight,snapshot.PlayerActions,dpi,scale);

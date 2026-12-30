@@ -74,4 +74,9 @@
 <data name="AtmosphereHelp" xml:space="preserve"><value>Dunst in der Ferne oder am Boden.</value></data>
 <data name="Particles" xml:space="preserve"><value>PARTIKEL</value></data>
 <data name="ParticlesHelp" xml:space="preserve"><value>Menge an Rauch, Staub und Funken.</value></data>
+  <data name="MapSymbols" xml:space="preserve"><value>KARTENZEICHEN</value></data>
+  <data name="MapSymbolsHelp" xml:space="preserve"><value>Militärisch: Rechteck eigene, Raute Gegner, Quadrat neutral, Kleeblatt unbekannt. Das Zeichen darin zeigt die Art. Ein gestrichelter Rahmen ist eine alte oder unsichere Meldung.</value></data>
+  <data name="MilitaryMapSymbols" xml:space="preserve"><value>MILITÄRISCH</value></data>
+  <data name="PicturesMapSymbols" xml:space="preserve"><value>BILDER</value></data>
+  <data name="BothMapSymbols" xml:space="preserve"><value>BEIDES</value></data>
 </root>

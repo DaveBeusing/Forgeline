@@ -15,11 +15,11 @@ public sealed class GameplayHudRuntimeTests
     [InlineData(1280, 720, 144, 1.25f)]
     [InlineData(1920, 1080, 192, 2.0f)]
     [InlineData(3440, 1440, 144, 1.0f)]
-    public void StatusStripUsesTheRightAlignedSharedLayout(int width, int height, uint dpi, float scale)
+    public void StatusStripSpansTheSharedSafeWidth(int width, int height, uint dpi, float scale)
     {
         GameplayHudLayout layout = GameplayHudLayout.Create(width, height, dpi, scale);
         Assert.Equal(layout.SafeArea.Right, layout.TopStatusBar.Right, 3);
-        Assert.True(layout.TopStatusBar.Width <= 2 * layout.AlertStack.Width);
+        Assert.Equal(layout.SafeArea.X, layout.TopStatusBar.X, 3);
 
         using var device = new RecordingDevice();
         using var renderer = new ResourcePowerHudRenderer(device, null);

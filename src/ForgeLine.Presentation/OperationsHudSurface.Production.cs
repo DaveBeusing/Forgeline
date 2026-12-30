@@ -20,9 +20,10 @@ internal sealed partial class OperationsHudSurface
             for (int i = 0; i < data.Factories.Count; i++)
                 if (GlobalProductionSnapshot.Matches(data.Factories[i], view.Filter, selection))
                 { factories++; orders += data.Factories[i].QueueCount; }
-        b.Append("QUEUES / "); b.Append(FilterLabel(view.Filter)); b.Append(" / "); b.Number(factories, "0");
-        b.Append(" F / "); b.Number(orders,"0"); b.Append(" Q");
-        if (data?.Limited == true) b.Append(" / LIMITED");
+        b.Append(HudText.Get("Prod.Title")); b.Append(": "); b.Append(HudText.Get(FilterLabel(view.Filter))); b.Append(", ");
+        b.Number(factories, "0"); b.Append(" "); b.Word(factories == 1 ? "Prod.Factory" : "Prod.Factories");
+        b.Number(orders, "0"); b.Append(" "); b.Append(HudText.Get(orders == 1 ? "Prod.Job" : "Prod.Jobs"));
+        if (data?.Limited == true) b.Append("+");
         ProductionLine(panel, 32, b.Written, true);
         if (view.Collapsed) return;
         ProductionControl(layout, view, 1, FilterLabel(view.Filter));
@@ -34,52 +35,50 @@ internal sealed partial class OperationsHudSurface
             b = new(text);
             if (factory is not null)
             {
-                b.Append(RoleLabel(factory.Capabilities)); b.Append(" #"); b.Number(factory.Entity.Index, "0"); b.Append(" / ");
+                b.Append(HudText.Get(RoleLabel(factory.Capabilities))); b.Append(" "); b.Number(factory.Entity.Index, "0"); b.Append(": ");
                 if (factory.Orders.Count > 0)
-                { b.Number(factory.Progress * 100, "0"); b.Append("% / "); b.Append(ShortUnit(factory.Orders[0].Unit)); }
-                else b.Append("IDLE");
-                b.Append(" / Q "); b.Number(factory.QueueCount,"0");
+                { b.Append(HudText.Get(factory.Orders[0].Name)); b.Append(" "); b.Number(factory.Progress * 100, "0"); b.Append("%"); }
+                else b.Append(HudText.Get("IDLE"));
+                if (factory.QueueCount > 1) { b.Append(", "); b.Number(factory.QueueCount,"0"); b.Append(" "); b.Append(HudText.Get("Prod.Jobs")); }
             }
-            else if (i == 0) b.Append(data is null ? "WAITING FOR OWNED QUEUES" : "NO MATCHING FACTORIES");
+            else if (i == 0) b.Append(HudText.Get(data is null ? "Prod.Waiting" : "Prod.NoMatch"));
             ProductionControl(layout, view, i+10, b.Written, factory is not null,
                 factory?.Entity == view.Factory, factory?.BlockReason is not (null or UnitProductionBlockReason.None));
         }
         var selected = data?.Find(view.Factory);
         var order = GlobalProductionLayout.Order(selected, view.Request);
-        if (selected is null) ProductionLine(panel, 234, "SELECT FACTORY / DETAILS FOR INPUTS AND RALLY");
+        if (selected is null) ProductionLine(panel, 234, HudText.Get("Prod.Select"));
         else if (view.DetailPage > 0 && order is not null && view.DetailPage <= order.Materials.Count)
         {
             var material = order.Materials[view.DetailPage-1];
-            b = new(text); b.Append(material.Name); b.Append(" / NEED "); b.Number(material.Required,"0.##");
-            b.Append(order.InputsReserved ? " / HELD" : " / NOT HELD");
+            b = new(text); b.Append(HudText.Get(material.Name)); b.Append(": "); b.Word("Prod.Needs"); b.Number(material.Required,"0.##");
+            b.Append(", "); b.Append(HudText.Get(order.InputsReserved ? "Prod.Held" : "Prod.NotHeld"));
             ProductionLine(panel, 234, b.Written, true);
             b = new(text);
             var stock = selected.StockIndex >= 0 && selected.StockIndex < data!.Stocks.Count ? data.Stocks[selected.StockIndex] : null;
-            if (stock is not { Available: true }) b.Append("FACTORY INVENTORY UNAVAILABLE");
+            if (stock is not { Available: true }) b.Append(HudText.Get("Prod.NoStorage"));
             else
                 for (int i=0;i<stock.Amounts.Count;i++)
                     if (stock.Amounts[i].Resource == material.Resource)
-                    { b.Append("LOCAL FREE "); b.Number(stock.Amounts[i].Available,"0.##"); b.Append(" / ALL HELD "); b.Number(stock.Amounts[i].Reserved,"0.##"); break; }
+                    { b.Append(HudText.Get("Prod.Here")); b.Append(": "); b.Number(stock.Amounts[i].Available,"0.##"); b.Append(" "); b.Append(HudText.Get("Prod.Free")); b.Append(", "); b.Number(stock.Amounts[i].Reserved,"0.##"); b.Append(" "); b.Append(HudText.Get("Prod.Held")); break; }
             ProductionLine(panel, 252, b.Written);
             var sum = data!.Sum(material.Resource, view.Filter, selection);
-            b = new(text); b.Append("KNOWN FREE "); b.Number(sum.Available,"0.##");
-            b.Append(" HELD "); b.Number(sum.Reserved,"0.##"); 
+            b = new(text); b.Append(HudText.Get("Prod.All")); b.Append(": "); b.Number(sum.Available,"0.##"); b.Append(" "); b.Append(HudText.Get("Prod.Free"));
+            b.Append(", "); b.Number(sum.Reserved,"0.##"); b.Append(" "); b.Append(HudText.Get("Prod.Held"));
             ProductionLine(panel, 270, b.Written);
         }
         else
         {
-            b = new(text); if (order is null) b.Append(selected.Name);
-            if (order is not null) { b.Append(order.Name); b.Append(" / "); b.Append(PriorityLabel(order.Priority)); }
+            b = new(text); if (order is null) b.Append(HudText.Get(selected.Name));
+            if (order is not null) { b.Append(HudText.Get(order.Name)); b.Append(", "); b.Word("Prod.Priority"); b.Append(HudText.Get(PriorityLabel(order.Priority))); }
             ProductionLine(panel, 234, b.Written, true);
-            b = new(text); b.Append(selected.BlockReason == UnitProductionBlockReason.None ? StatusLabel(selected.Status) : BlockLabel(selected.BlockReason));
-            if (order?.Paused == true) b.Append(" / ORDER PAUSED");
-            b.Append(order?.InputsReserved == true ? " / INPUTS HELD" : " / INPUTS NOT HELD"); b.Append(" / ETA N/A");
+            b = new(text); b.Append(HudText.Get(selected.BlockReason == UnitProductionBlockReason.None ? StatusLabel(selected.Status) : BlockLabel(selected.BlockReason)));
+            if (order?.Paused == true) { b.Append(", "); b.Append(HudText.Get("Prod.OrderPaused")); }
+            if (order is not null) { b.Append(", "); b.Append(HudText.Get(order.InputsReserved ? "Prod.InputsHeld" : "Prod.InputsMissing")); }
             ProductionLine(panel, 252, b.Written);
             b = new(text);
-            if (selected.RallyPoint is { } rally)
-            { b.Append("RALLY "); b.Number(rally.X,"0.#"); b.Append(", "); b.Number(rally.Z,"0.#"); b.Append(" / ROUTE ON SPAWN"); }
-            else b.Append("RALLY DEFAULT SPAWN / ROUTE ON SPAWN");
-            ProductionLine(panel, 270, string.IsNullOrEmpty(view.Feedback) ? b.Written : view.Feedback.AsSpan());
+            b.Append(HudText.Get(selected.RallyPoint.HasValue ? "Prod.Rally" : "Prod.NoRally"));
+            ProductionLine(panel, 270, string.IsNullOrEmpty(view.Feedback) ? b.Written : HudText.Say(view.Feedback));
         }
         bool visible = selected is not null && OperationsWorldOverlay.CanFocus(context.Snapshot, selected.Entity);
         ProductionControl(layout, view, 20, "FOCUS", visible);
@@ -99,7 +98,6 @@ internal sealed partial class OperationsHudSurface
     { var previous = _bounds; _bounds = new(panel.X, panel.Y+y*_scale, panel.Width, 22*_scale); _line=0; Line(text,primary); _bounds=previous; }
     private static string FilterLabel(GlobalProductionFilter filter) => filter switch
     { GlobalProductionFilter.Selected=>"SELECTED", GlobalProductionFilter.Infantry=>"INFANTRY", GlobalProductionFilter.Vehicles=>"VEHICLES", GlobalProductionFilter.Logistics=>"LOGISTICS", GlobalProductionFilter.Blocked=>"BLOCKED", _=>"ALL" };
-    private static string ShortUnit(UnitId unit) => UnitPresentationCatalog.TryGet(unit, out UnitPresentationDefinition? definition) ? definition.ShortName : "UNIT";
     private static string RoleLabel(UnitProductionCapability capability) => capability switch
     { UnitProductionCapability.Infantry=>"INF", UnitProductionCapability.Vehicle=>"VEH", UnitProductionCapability.Logistics=>"LOG", _=>"MIXED" };
     private static string StatusLabel(UnitProductionStatus status) => status switch

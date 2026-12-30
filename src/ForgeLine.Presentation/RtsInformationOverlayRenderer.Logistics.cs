@@ -56,21 +56,29 @@ public sealed partial class RtsInformationOverlayRenderer
             bool selected = view.SelectedEntities is { } selectedEntities && Array.IndexOf(selectedEntities, item.Entity) >= 0;
             if (labels >= 12 || item.IsLink && !selected || labels >= 8 && !selected) continue;
             var title = new HudTextBuilder(titleBuffer);
-            title.Append(StrategicLogisticsCapacityFilters.NetworkLabel(item.Network)); title.Append(" "); title.Append(CapacityState(item));title.Append(" / OPS");
+            title.Append(HudText.Get("Net." + item.Network)); title.Append(", "); title.Append(HudText.Get(CapacityState(item)));
+            // Only what is known. An unknown value has no place on the label.
             var text = new HudTextBuilder(buffer);
             if (item.Network == StrategicLogisticsNetwork.Conveyor)
             {
-                text.Append("OUT "); if(item.OutputPerSecond is { } rate) text.Append(rate); else text.Append("N/A");
-                text.Append("/s BUF "); if(item.BufferedQuantity is { } stock)text.Append(stock);else text.Append("N/A");
-                text.Append("/"); if(item.BufferCapacity is { } cap)text.Append(cap);else text.Append("N/A");
+                if (item.OutputPerSecond is { } rate) { text.Append(HudText.Get("Net.Delivers")); text.Append(" "); text.Append(rate); text.Append("/s"); }
+                if (item.BufferedQuantity is { } stock)
+                {
+                    if (text.Written.Length > 0) text.Append(", ");
+                    text.Append(HudText.Get("Net.OnBelt")); text.Append(" "); text.Append(stock);
+                    if (item.BufferCapacity is { } most) { text.Append(" / "); text.Append(most); }
+                }
             }
             else if (item.Network == StrategicLogisticsNetwork.Cargo)
             {
-                text.Append("RESV "); if(item.ScheduledUtilization is { } load){text.Append(load*100);text.Append("%");}else text.Append("N/A");
-                text.Append(" CAP ");if(item.CapacityPerSecond is { } cap)text.Append(cap);else text.Append("N/A");text.Append("/s Q N/A");
+                if (item.ScheduledUtilization is { } load) { text.Append(HudText.Get("Net.Planned")); text.Append(" "); text.Append(load * 100); text.Append("%"); }
+                if (item.CapacityPerSecond is { } cap)
+                {
+                    if (text.Written.Length > 0) text.Append(", ");
+                    text.Append(HudText.Get("Net.Most")); text.Append(" "); text.Append(cap); text.Append("/s");
+                }
             }
-            else text.Append("RATE/QUEUE N/A");
-            text.Append(" DOWN N/A");
+            if (text.Written.Length == 0) text.Append(HudText.Get("Net.Click"));
             HudRect label = default;
             // The backing ends where the longer line does.
             float titleSize = UiTypography.Style(UiTextRole.Telemetry).Size*.8f, textSize = titleSize*.875f;

@@ -41,7 +41,7 @@ public sealed class ResponsiveHudLayoutTests
         Assert.True(layout.SecondaryView.Contains(new(bounds.X,bounds.Y)));
         Assert.True(layout.SecondaryView.Contains(new(bounds.Right,bounds.Bottom)));
         Assert.False(bounds.Intersects(GameplayGuidanceLayout.Resolve(layout,true)));
-        Span<HudRect> occupied=stackalloc HudRect[8];
+        Span<HudRect> occupied=stackalloc HudRect[9];
         RadialActionLayout.ResolveObstacles(occupied,layout,groups:groups);
         Assert.Equal(bounds,occupied[1]);
         Assert.True(occupied[7].IsEmpty);

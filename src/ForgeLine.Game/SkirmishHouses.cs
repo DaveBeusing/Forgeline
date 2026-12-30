@@ -156,7 +156,7 @@ public sealed partial class SkirmishOpponentSystem
         entities.TryGetComponent(unit, out CombatOrderState order) && order.Kind == CombatOrderKind.SuppressArea;
 
     private static bool IsRifleSquad(OwnedState owned, EntityId unit) =>
-        owned.UnitByEntity.TryGetValue(unit, out UnitId type) && type == UnitIds.RifleSquad;
+        owned.UnitByEntity.TryGetValue(unit, out UnitId type) && UnitRoles.Of(type).Has(UnitRole.LineInfantry);
 
     private static bool IsFitForHouse(EntityRegistry entities, EntityId unit, SkirmishOpponentConfiguration configuration) =>
         entities.TryGetComponent(unit, out HealthState health) && health.Current >= health.Maximum * HouseHealthShare &&
