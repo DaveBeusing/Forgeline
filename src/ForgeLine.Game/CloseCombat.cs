@@ -36,7 +36,7 @@ public static class CloseCombatRules
     // A side lands a burst in one of so many seconds. That gives the smaller side a chance.
     private const int SecondsPerBurst = 4;
 
-    public static double SkillOf(UnitId unit) => unit == UnitIds.CombatEngineer ? EngineerSkill : 1;
+    public static double SkillOf(UnitRole roles) => roles.Has(UnitRole.Engineer) ? EngineerSkill : 1;
 
     /// <summary>Pinned defenders are worth about as much to the attackers as a second squad.</summary>
     public static double ReadinessOf(SuppressionLevel suppression) => suppression switch

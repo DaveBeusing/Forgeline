@@ -11,7 +11,13 @@ namespace ForgeLine.Game;
 
 public readonly record struct UnitIdentity(
     UnitId UnitId,
-    FactionId ContentFaction);
+    FactionId ContentFaction)
+{
+    /// <summary>Copied from the definition, so that rules need no catalog to ask for it.</summary>
+    public UnitRole Roles { get; init; } = UnitRoles.Of(UnitId);
+
+    public byte Soldiers { get; init; } = UnitRoles.SoldiersOf(UnitId);
+}
 
 public sealed class UnitFactory
 {
@@ -256,7 +262,11 @@ public sealed class UnitFactory
             entity,
             new UnitIdentity(
                 definition.Id,
-                definition.Faction));
+                definition.Faction)
+            {
+                Roles = definition.Roles,
+                Soldiers = definition.Soldiers
+            });
         _entities.AddComponent(
             entity,
             new Combatant(ownerFaction));
@@ -315,7 +325,7 @@ public sealed class UnitFactory
             foreach (UnitResourceCost item in definition.ReplacementStock) _inventories.Add(stock, item.ResourceId, item.Quantity);
             _entities.AddComponent(entity, new ReinforcementProvider(stock, owner, FieldMedicineRules.VehicleRangeMeters));
         }
-        if (definition.Id == UnitIds.FieldMedic) _entities.AddComponent(entity, default(MedicState));
+        if (definition.Roles.Has(UnitRole.Medic)) _entities.AddComponent(entity, default(MedicState));
 
         BattlefieldSupplyFactory.AttachUnitSupply(
             _entities,

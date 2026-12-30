@@ -1,0 +1,86 @@
+# Adding units
+
+[Documentation](README.md) · [Complete catalog](DocumentationIndex.md)
+
+A unit is one definition for the rules and one description for the picture, the sound and the interface. This page leads from the first line to a unit that players can build. Tests name whatever is missing.
+
+<details>
+<summary>On this page</summary>
+
+- [The units and their roles](#the-units-and-their-roles)
+- [1. Define the rules](#1-define-the-rules)
+- [2. Make the model and the icon](#2-make-the-model-and-the-icon)
+- [3. Describe the picture, the sound and the name](#3-describe-the-picture-the-sound-and-the-name)
+- [4. Update what depends on the content](#4-update-what-depends-on-the-content)
+- [5. Check it](#5-check-it)
+- [What still names units](#what-still-names-units)
+
+</details>
+
+## The units and their roles
+
+Rules ask for a role and never for a fixed ID. A new unit takes part in every rule of its roles.
+
+| Unit | Roles | What the rules take from them |
+| --- | --- | --- |
+| Rifle Squad | Infantry, line infantry | Builds and repairs field defences, joins assaults |
+| Combat Engineer | Infantry, engineer | Clears obstacles, repairs bridges, builds faster, fights better at close range |
+| Machine Gun Team | Infantry, support weapon | Its crew stays at one weapon |
+| Anti-Tank Team | Infantry, support weapon | Its crew stays at one weapon |
+| Mortar Team | Infantry, support weapon | Its crew stays at one weapon |
+| Field Medic | Infantry, medic | Follows and treats squads |
+| Scout Vehicle | Scout | Counts for the first reconnaissance |
+| Main Battle Tank | Battle tank | Counts for the first tank |
+| Mobile Artillery | Artillery | Shows its aim while a fire mission runs |
+| Infantry Fighting Vehicle | Troop carrier | |
+| Flak Tank | Air defence | |
+| Cargo Truck | Cargo truck | Uses the routes of the logistics network |
+| Supply Truck | Supply truck | Uses the routes of the logistics network and supplies units |
+
+All infantry can enter buildings, needs treatment instead of repairs and is drawn as single soldiers. Roles that have no rule yet are there for the computer opponent.
+
+## 1. Define the rules
+
+1. Add an ID to `UnitIds`, and IDs for a new weapon or armor to `DirectorateContent.WeaponIds` and `ArmorIds`. IDs are never used again, because saved matches contain them.
+2. Add a method such as `CreateFlakTank` to `DirectorateContent` and list it in `CreateUnitCatalog`. Set `Roles`, and `Soldiers` for infantry. A definition whose roles do not fit its values is rejected at the start.
+3. Give the unit a place in the faction in `CreateFactionDefinition`, with the tier in which the production menu shows it. `RequiredTechnologyCapability` decides which research it needs.
+
+Abilities follow from values. A unit with `PassengerCapacity` carries squads, one with `SmokeCharges` launches smoke, one with `Setup` sets up its weapon, and one with `Flight` flies.
+
+A role is worth a new entry in `UnitRole` when a rule needs it. Do not compare IDs. An architecture test fails for each comparison outside the definitions.
+
+## 2. Make the model and the icon
+
+1. Vehicles are written as a kit in `assets/source/units/directorate/authoring/`. `build/Author-CombatSupportUnits.py --family <name> --update-metadata` turns it into the model with its three levels of detail, the damaged states and the wreck. [Unit production](CombatSupportUnitProduction.md) explains the kit, and [Directorate unit assets](DirectorateUnitAssets.md) the sockets.
+2. Infantry shares the body, the material and the map symbol of the rifle squad. Only the model and its poses are new.
+3. A new icon is drawn in `build/Author-DirectorateUiArtwork.py`. `--add-role unit_role.<name> <member of RtsUiIcon>` adds it to the set, and `build/Author-UiAtlas.py` packs the atlas. The portrait needs a capture on real graphics hardware. Until then, list the unit under the exceptions of the artwork catalog.
+
+## 3. Describe the picture, the sound and the name
+
+Add one entry to `UnitPresentations.cs`. `Squad` and `Vehicle` derive the IDs of all assets from the name of the model. An entry holds:
+
+- the icon, a name of at most six letters for narrow places, and the counter in the selection bar
+- the sounds of the engine and the tint while a model is loading
+- the distances for the simpler models and the size for clicks
+- the pivot of the turret, how high the gun rises, whether the vehicle leaves marks of tracks, and how its hull moves
+- the weapon that a crew on foot carries
+
+The interface is in English only, so a unit has one name, its `DisplayName`.
+
+## 4. Update what depends on the content
+
+New units, weapons and armor change the identity of the game content. Update the checksums in `ScenarioRegistry.cs`, in the four maps under `assets/maps/runtime` with their `.sha256` files, in `SplitBasinBattlefield.md` and `DeveloperPresets.md`, and in the fixtures of the tests. Roles and the number of soldiers are not part of the identity.
+
+Add the unit to the table on this page.
+
+## 5. Check it
+
+- `UnitCompletenessTests` names everything that a unit lacks, down to the missing asset.
+- `DirectorateContentTests` checks references between definitions and the production menus.
+- `UnitRolesTests` builds, saves and destroys a unit that exists only in the test. It shows that a definition alone is enough for the rules.
+- Look at the unit in the game by day and at night, as an enemy, damaged and destroyed.
+
+## What still names units
+
+- Lessons, the start base, the report of a match and staged pictures want one particular unit, so they name it.
+- The computer opponent still counts and orders units by ID. `UnitRolesTests` lists its files. It does not build a new unit until it learns to use it.

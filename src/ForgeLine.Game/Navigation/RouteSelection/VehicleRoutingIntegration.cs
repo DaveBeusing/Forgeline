@@ -61,7 +61,7 @@ public sealed partial class HierarchicalNavigationSystem
 
     private bool UsesVehicleKernel(SimulationContext context, EntityId entity) =>
         VehicleRoutingConnected && context.Entities.TryGetComponent(entity, out UnitIdentity unit) &&
-        (unit.UnitId == UnitIds.CargoTruck || unit.UnitId == UnitIds.SupplyTruck) &&
+        unit.Roles.Has(UnitRole.Truck) &&
         context.Entities.TryGetComponent(entity, out NavigationAgent agent) &&
         agent.MovementClass == NavigationMovementClass.Wheeled;
 

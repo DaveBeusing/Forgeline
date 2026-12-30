@@ -14,7 +14,7 @@ Use the guide for your task. The [complete catalog](DocumentationIndex.md) lists
 | Select or generate a battlefield | [Seeded skirmish selection](SeededSkirmishSelection.md) | [Generated packages](GeneratedBattlefieldMaps.md), [Central Divide](CentralDivideBattlefield.md), [Split Basin](SplitBasinBattlefield.md) |
 | Understand simulation | [Simulation runtime](SimulationRuntime.md) | [ECS](Ecs.md), [jobs](JobSystem.md), [presentation](PresentationExtractionAndDebugging.md), [save/load/replay](SaveLoadReplayAndRecovery.md) |
 | Work on rendering | [Graphics](Graphics.md) | [Feature inventory](RendererFeatureInventory.md), [frame composition](RenderPassComposition.md), [scalable rendering](ScalableRendering.md) |
-| Author assets | [Asset pipeline](AssetPipeline.md) | [Blender round-trip](BlenderAssetRoundTrip.md), [buildings](DirectorateBuildingAssets.md), [units](DirectorateUnitAssets.md), [world assets](WorldAssetPresentation.md) |
+| Author assets | [Asset pipeline](AssetPipeline.md) | [Blender round-trip](BlenderAssetRoundTrip.md), [buildings](DirectorateBuildingAssets.md), [units](DirectorateUnitAssets.md), [adding units](AddingUnits.md), [world assets](WorldAssetPresentation.md) |
 | Capture or review results | [Visual review](UiVisualReview.md) | [Windows renderer runbook](WindowsRendererQualification.md), [reference performance](GraphicsReferencePerformance.md), [visual evidence](VisualReferenceEvidence.md) |
 
 ## Gameplay systems

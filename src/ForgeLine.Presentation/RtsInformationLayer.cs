@@ -348,23 +348,7 @@ public static class RtsUiIconCatalog
         };
 
     public static RtsUiIcon ResolveUnitRole(UnitId unit) =>
-        unit switch
-        {
-            var id when id == UnitIds.RifleSquad => RtsUiIcon.UnitInfantry,
-            var id when id == UnitIds.MachineGunTeam => RtsUiIcon.UnitMachineGun,
-            var id when id == UnitIds.AntiTankTeam => RtsUiIcon.UnitAntiTank,
-            var id when id == UnitIds.MortarTeam => RtsUiIcon.UnitMortar,
-            var id when id == UnitIds.InfantryFightingVehicle => RtsUiIcon.UnitInfantryVehicle,
-            var id when id == UnitIds.FieldMedic => RtsUiIcon.UnitMedic,
-            var id when id == UnitIds.CombatEngineer => RtsUiIcon.UnitRepair,
-            var id when id == UnitIds.ScoutVehicle => RtsUiIcon.UnitReconnaissance,
-            var id when id == UnitIds.MainBattleTank => RtsUiIcon.UnitArmor,
-            var id when id == UnitIds.MobileArtillery => RtsUiIcon.UnitArtillery,
-            var id when id == UnitIds.FlakTank => RtsUiIcon.UnitAirDefence,
-            var id when id == UnitIds.CargoTruck || id == UnitIds.SupplyTruck =>
-                RtsUiIcon.UnitLogistics,
-            _ => RtsUiIcon.UnitInfantry
-        };
+        UnitPresentationCatalog.TryGet(unit, out UnitPresentationDefinition? definition) ? definition.Icon : RtsUiIcon.UnitInfantry;
 
     public static RtsUiIcon ResolveBuildingRole(BuildingId building) =>
         building.Value>=ConveyorGeometry.MenuBase ? RtsUiIcon.CommandBuild :

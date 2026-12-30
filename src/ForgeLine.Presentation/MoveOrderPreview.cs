@@ -131,7 +131,7 @@ public sealed class MoveOrderPreview
         int backing = 0;
         foreach (var unit in _units)
         {
-            if (!ReverseMovement.Supports(unit.Definition.MovementClass, unit.Definition.Id) ||
+            if (!ReverseMovement.Supports(unit.Definition.MovementClass, unit.Definition.Roles) ||
                 !ReverseMovement.CanReach(unit.Position, unit.Heading, destination)) continue;
             origin += unit.Position;
             front += MoveShape.Forward(unit.Heading);

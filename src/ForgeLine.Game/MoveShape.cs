@@ -104,12 +104,12 @@ public readonly record struct ReverseMovement(float HeadingRadians)
     }
 
     /// <summary>Infantry turns freely, and logistics trucks belong to their own routing.</summary>
-    public static bool Supports(NavigationMovementClass movementClass, UnitId unit) =>
-        movementClass != NavigationMovementClass.Infantry && unit != UnitIds.CargoTruck && unit != UnitIds.SupplyTruck;
+    public static bool Supports(NavigationMovementClass movementClass, UnitRole roles) =>
+        movementClass != NavigationMovementClass.Infantry && !roles.Has(UnitRole.Truck);
 
     internal static bool Supports(EntityRegistry entities, EntityId entity) =>
         entities.TryGetComponent(entity, out NavigationAgent agent) &&
-        Supports(agent.Capabilities.MovementClass, entities.TryGetComponent(entity, out UnitIdentity identity) ? identity.UnitId : default);
+        Supports(agent.Capabilities.MovementClass, entities.TryGetComponent(entity, out UnitIdentity identity) ? identity.Roles : default);
 }
 
 /// <summary>Facing and width that a movement group takes up at its destination.</summary>

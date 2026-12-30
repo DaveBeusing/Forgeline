@@ -257,9 +257,8 @@ internal sealed class WorldAudioEventBridge(Func<long>? clock = null)
     private static bool Finite(Vector3 p) => float.IsFinite(p.X) && float.IsFinite(p.Y) && float.IsFinite(p.Z);
     private static bool ValidSupply(UnitSupplyState s) => double.IsFinite(s.FuelFraction) && s.FuelFraction is >= 0 and <= 1 &&
         double.IsFinite(s.AmmunitionFraction) && s.AmmunitionFraction is >= 0 and <= 1 && Enum.IsDefined(s.Status);
-    private static Cue Vehicle(UnitId id, bool moving) => id == UnitIds.ScoutVehicle ? moving ? Cue.VehiclesScoutMoveLoop : Cue.VehiclesScoutIdleLoop :
-        id == UnitIds.CargoTruck || id == UnitIds.SupplyTruck ? moving ? Cue.VehiclesTruckMoveLoop : Cue.VehiclesTruckIdleLoop :
-        id == UnitIds.MainBattleTank || id == UnitIds.MobileArtillery || id == UnitIds.FlakTank ? moving ? Cue.VehiclesTankMoveLoop : Cue.VehiclesTankIdleLoop : Cue.None;
+    private static Cue Vehicle(UnitId id, bool moving) => !UnitPresentationCatalog.TryGet(id, out UnitPresentationDefinition? unit) ? Cue.None :
+        moving ? unit.MoveSound : unit.IdleSound;
     private static Cue Industry(BuildingId id) => id == BuildingIds.Extractor ? Cue.IndustryExtractorLoop :
         id == BuildingIds.Smelter ? Cue.IndustrySmelterLoop : id == BuildingIds.Refinery ? Cue.IndustryRefineryLoop :
         id == BuildingIds.PowerPlant ? Cue.IndustryPowerPlantLoop :

@@ -49,23 +49,6 @@ public static class GameContentValidator
         BuildingIds.Bunker
     ];
 
-    private static readonly UnitId[] RequiredDirectorateUnits =
-    [
-        UnitIds.RifleSquad,
-        UnitIds.CombatEngineer,
-        UnitIds.MachineGunTeam,
-        UnitIds.AntiTankTeam,
-        UnitIds.MortarTeam,
-        UnitIds.InfantryFightingVehicle,
-        UnitIds.FieldMedic,
-        UnitIds.ScoutVehicle,
-        UnitIds.MainBattleTank,
-        UnitIds.MobileArtillery,
-        UnitIds.FlakTank,
-        UnitIds.CargoTruck,
-        UnitIds.SupplyTruck
-    ];
-
     public static void ValidateDirectorate(
         FactionContentDefinition faction,
         ResourceCatalog resources,
@@ -253,7 +236,8 @@ public static class GameContentValidator
                 .Select(static entry => entry.UnitId)
                 .ToHashSet();
 
-        foreach (UnitId required in RequiredDirectorateUnits)
+        // Every defined unit has a place in the faction, and every place has a unit.
+        foreach (UnitId required in units.Definitions.Select(static unit => unit.Id).Union(factionUnits).Order())
         {
             if (!factionUnits.Contains(required))
             {

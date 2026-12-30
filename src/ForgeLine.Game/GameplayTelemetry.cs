@@ -1007,11 +1007,11 @@ public sealed partial class GameplayTelemetryCollector
         UnitId unitId)
     {
         string name =
-            unitId == UnitIds.ScoutVehicle
+            UnitRoles.Of(unitId).Has(UnitRole.Scout)
                 ? GameplayMilestoneNames.FirstScoutProduced
-                : unitId == UnitIds.MainBattleTank
+                : UnitRoles.Of(unitId).Has(UnitRole.BattleTank)
                     ? GameplayMilestoneNames.FirstMainBattleTankProduced
-                    : unitId == UnitIds.MobileArtillery
+                    : UnitRoles.Of(unitId).Has(UnitRole.Artillery)
                         ? GameplayMilestoneNames.FirstArtilleryProduced
                         : string.Empty;
 

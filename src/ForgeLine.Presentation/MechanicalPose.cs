@@ -115,6 +115,7 @@ internal static class MechanicalTransforms
         VehiclePose vehicle = pose.Vehicle;
         // Wheels and tracks stay on the ground while the hull moves on its springs.
         Matrix4x4 undercarriage = vehicle.IsSpecified ? vehicle.Undercarriage(scale) : Matrix4x4.Identity;
+        float highest = UnitPresentationCatalog.TryGet(instance.UnitFeature.Unit, out UnitPresentationDefinition? unit) ? unit.HighestGunRadians : 0.55f;
         float clipTime = clip?.LoopTime(pose.ActiveSeconds) ?? 0;
         for (int i = 0; i < parts.Length; i++)
         {
@@ -133,7 +134,7 @@ internal static class MechanicalTransforms
                     MechanicalMotionKind.TurretYaw => Quaternion.CreateFromAxisAngle(Vector3.UnitY,
                         instance.UnitFeature.AimYawRadians + instance.BuildingFeature.AimYawRadians),
                     MechanicalMotionKind.Cannon => Quaternion.CreateFromAxisAngle(Vector3.UnitX, -Math.Clamp(pose.Elevation + (vehicle.IsSpecified ? vehicle.GunCorrection(instance.UnitFeature.AimYawRadians) : 0), -0.15f,
-                        instance.UnitFeature.Unit == UnitIds.FlakTank ? MostFlakElevation : 0.55f)),
+                        highest)),
                     MechanicalMotionKind.InfantryStride => Quaternion.CreateFromAxisAngle(Vector3.UnitX,
                         MathF.Sin((float)Math.IEEERemainder(pose.TravelMeters * part.Rate, Math.Tau)) * part.Travel),
                     MechanicalMotionKind.Wheel => Quaternion.CreateFromAxisAngle(Vector3.UnitX, (float)Math.IEEERemainder(travel * part.Rate, Math.Tau)),

@@ -22,7 +22,7 @@ internal sealed partial class LogisticsNavigationCoordinator
 
     internal static bool IsLogisticsVehicle(EntityRegistry entities, EntityId entity) =>
         entities.TryGetComponent(entity, out UnitIdentity identity) &&
-        (identity.UnitId == UnitIds.CargoTruck || identity.UnitId == UnitIds.SupplyTruck);
+        identity.Roles.Has(UnitRole.Truck);
 
     internal bool TryApproveLegacyPose(SimulationContext context, EntityId entity,
         in WorldTransform start, in WorldTransform end)

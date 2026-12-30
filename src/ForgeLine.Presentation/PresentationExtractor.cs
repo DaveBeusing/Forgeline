@@ -582,8 +582,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                     entities.TryGetComponent(entity, out InfrastructurePresentationIdentity crossingIdentity) &&
                     _crossingLayout.Crossings.TryGetValue(crossingIdentity.Key, out var crossingTransform))
                     renderTransform = crossingTransform;
-                if (!unitFeature.IsWreck && (unitFeature.Unit == UnitIds.CargoTruck || unitFeature.Unit == UnitIds.SupplyTruck))
-                    renderTransform = _crossingLayout.GroundTruck(renderTransform, unitFeature.Unit == UnitIds.CargoTruck,
+                if (!unitFeature.IsWreck && UnitRoles.Of(unitFeature.Unit).Has(UnitRole.Truck))
+                    renderTransform = _crossingLayout.GroundTruck(renderTransform, UnitRoles.Of(unitFeature.Unit).Has(UnitRole.CargoTruck),
                         bridgeOperational, fordOperational);
             }
             ConveyorFeaturePresentationMetadata conveyor=default;
@@ -649,7 +649,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                     context.Tick);
             if (unitFeature.IsSpecified && !unitFeature.IsWreck &&
                 entities.TryGetComponent(entity, out UnitIdentity movingUnit) &&
-                !UnitIds.IsInfantry(movingUnit.UnitId) &&
+                !movingUnit.Roles.Has(UnitRole.Infantry) &&
                 _mechanicalHistory.HasMoved(entity))
             {
                 Vector3 dust = transform.Position - Vector3.Transform(Vector3.UnitZ * MathF.Abs(transform.Scale.Z) * .35f, transform.Rotation);
@@ -660,7 +660,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                     entities.TryGetComponent(entity, out IntelligenceSignature signature) && signature.Faction == _viewingFaction))
                 {
                     Vector3 trackPosition = dust with { Y = dust.Y - .09f };
-                    bool tracked = movingUnit.UnitId == UnitIds.MainBattleTank || movingUnit.UnitId == UnitIds.MobileArtillery || movingUnit.UnitId == UnitIds.FlakTank;
+                    bool tracked = UnitPresentationCatalog.TryGet(movingUnit.UnitId, out UnitPresentationDefinition? moving) && moving.IsTracked;
                     _decals.TrySpawn(new(tracked ? DecalKind.TrackedVehicle : DecalKind.TireTrack, DecalSurface.Ground,
                         new(trackPosition, transform.Rotation, new(Math.Clamp(MathF.Abs(transform.Scale.X) * .8f, .5f, 12), 1, 4)),
                         LifetimeTicks: 200, Strength: .28f), context.Tick, out _);
@@ -891,7 +891,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     {
         direction = Vector3.Zero;
         launchRise = 0;
-        if (!entities.TryGetComponent(entity, out UnitIdentity unit) || unit.UnitId != UnitIds.MobileArtillery ||
+        if (!entities.TryGetComponent(entity, out UnitIdentity unit) || !unit.Roles.Has(UnitRole.Artillery) ||
             (_viewingFaction.IsSpecified && (!entities.TryGetComponent(entity, out IntelligenceSignature signature) ||
                 signature.Faction != _viewingFaction)) ||
             !entities.TryGetComponent(entity, out FireMissionState mission) ||
@@ -1356,7 +1356,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
     private InfantryActionInput ResolveInfantryAction(EntityRegistry entities, EntityId entity, UnitFeaturePresentationMetadata feature,
         SimulationTick tick, double tickSeconds)
     {
-        if (!UnitIds.IsInfantry(feature.Unit)) return default;
+        if (!UnitRoles.IsInfantry(feature.Unit)) return default;
         bool hasWeapon = entities.TryGetComponent(entity, out WeaponState weapon);
         bool reload = hasWeapon && weapon.ReloadUntilTick > tick;
         ulong busyUntil = weapon.ReloadUntilTick.Value;
@@ -1370,7 +1370,8 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
 
     private SquadInput ResolveSquad(EntityRegistry entities, EntityId entity, UnitFeaturePresentationMetadata feature, double seconds)
     {
-        if (_surroundings is null || !UnitIds.IsInfantry(feature.Unit)) return default;
+        if (_surroundings is null || !UnitRoles.IsInfantry(feature.Unit)) return default;
+        CrewWeapon weapon = UnitPresentationCatalog.Get(feature.Unit).CrewWeapon;
         int crew = SquadSoldiers.CrewOf(feature.Unit), count = crew > 0 ? crew : SquadSoldiers.Count;
         int strength = entities.TryGetComponent(entity, out HealthState health) ? SquadSoldiers.Strength(health.Current, health.Maximum, count) : count;
         EntityId source = feature.IsWreck && entities.TryGetComponent(entity, out UnitWreckPresentationIdentity wreck) ? wreck.SourceEntity : default;
@@ -1379,16 +1380,16 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             Posts = FindPosts(entities, entity),
             MiddleHeight = entities.TryGetComponent(entity, out WorldTransform place) ? place.Scale.Y * .5f : 0,
             Hit = _infantryHits.GetValueOrDefault(feature.IsWreck ? source : entity),
-            HasSupport = feature.Unit == UnitIds.RifleSquad,
+            HasSupport = UnitRoles.Of(feature.Unit).Has(UnitRole.LineInfantry),
             Crew = crew,
-            SteersMissiles = feature.Unit == UnitIds.AntiTankTeam,
-            HasMortar = feature.Unit == UnitIds.MortarTeam,
-            MissileFlies = feature.Unit == UnitIds.AntiTankTeam && SteersNow(entities, entity),
+            SteersMissiles = weapon == CrewWeapon.GuidedMissile,
+            HasMortar = weapon == CrewWeapon.Mortar,
+            MissileFlies = weapon == CrewWeapon.GuidedMissile && SteersNow(entities, entity),
             Care = entities.TryGetComponent(entity, out MedicState medic) ? medic.Phase : MedicPhase.None,
             Work = WorkOf(entities, entity),
             WeaponIsDown = entities.TryGetComponent(entity, out WeaponSetupState setup) && setup.Status != WeaponSetupStatus.Packed,
-            AimsAtArmor = entities.TryGetComponent(entity, out WeaponState weapon) && weapon.Target.IsValid &&
-                entities.TryGetComponent(weapon.Target, out Targetable target) && target.Class != TargetClass.Infantry,
+            AimsAtArmor = entities.TryGetComponent(entity, out WeaponState aim) && aim.Target.IsValid &&
+                entities.TryGetComponent(aim.Target, out Targetable target) && target.Class != TargetClass.Infantry,
             Sunk = feature.IsWreck ? _fallen.SunkOf(entity, seconds) ?? 0 : 0
         };
     }
@@ -1739,7 +1740,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                 entities.GetComponent<WorldTransform>(
                     entity);
 
-            bool infantry = UnitIds.IsInfantry(wreck.UnitId);
+            bool infantry = UnitRoles.IsInfantry(wreck.UnitId);
 
             if (infantry)
             {
@@ -2087,7 +2088,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                     break;
 
                 case UnitPresentationDamageState.Wreck
-                    when !UnitIds.IsInfantry(unit.Unit):
+                    when !UnitRoles.IsInfantry(unit.Unit):
                     QueueSmoldering(VfxEffectKind.PersistentHeavySmoke, VfxEffectKind.PersistentFire, anchor, entity, tick);
                     break;
             }
@@ -2394,7 +2395,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                 out WorldTransform transform) ||
             !UnitPresentationCatalog.TryGet(
                 unit.UnitId,
-                out UnitPresentationDefinition definition) ||
+                out UnitPresentationDefinition? definition) ||
             !_runtimeAssets.TryGet(
                 AssetId.Parse(
                     definition.MeshAssetId),
