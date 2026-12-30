@@ -1,0 +1,8 @@
+{
+  "id": "building.directorate.trench_tee.lod1",
+  "type": "mesh",
+  "source": "sources/fortifications/trench_tee_lod1.gltf",
+  "materialReferences": [
+    "material.directorate.building.structural"
+  ]
+}

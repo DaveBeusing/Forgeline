@@ -28,7 +28,9 @@ public enum PlayerTacticalActionOperation : byte
     FireSmokeMission = 18,
     AdvanceBalanced = 19,
     AdvanceFast = 20,
-    AdvanceCareful = 21
+    AdvanceCareful = 21,
+    SmokeWhenAimedAt = 22,
+    SmokeOnOrder = 23
 }
 
 public enum PlayerTacticalActionFailureReason : byte
@@ -461,6 +463,26 @@ public sealed class PlayerTacticalActionCommand : ISimulationCommand
             issuer, units, default, default, default, FormationTemplate.Compact, 0, tick,
             intelligence, weapons, artilleryWeapons);
 
+    public static PlayerTacticalActionCommand SetAutomaticSmoke(PlayerId issuer, ReadOnlySpan<EntityId> units,
+        bool automatic, SimulationTick tick, FactionIntelligenceStore intelligence,
+        WeaponCatalog weapons, ArtilleryWeaponCatalog artilleryWeapons) =>
+        new(automatic ? PlayerTacticalActionOperation.SmokeWhenAimedAt : PlayerTacticalActionOperation.SmokeOnOrder,
+            issuer, units, default, default, default, FormationTemplate.Compact, 0, tick,
+            intelligence, weapons, artilleryWeapons);
+
+    private void ExecuteAutomaticSmoke(SimulationContext context)
+    {
+        foreach (EntityId unit in TacticalCommandUtilities.FilterOwnedCombatUnits(context, Issuer, _units, out _))
+        {
+            if (!context.Entities.HasComponent<SmokeLauncher>(unit)) continue;
+            TacticalCommandUtilities.RemoveIfPresent<KeepsSmoke>(context, unit);
+            if (Operation == PlayerTacticalActionOperation.SmokeOnOrder) context.Entities.AddComponent(unit, new KeepsSmoke());
+            AcceptedTargetCount++;
+        }
+        RejectedTargetCount = _units.Length - AcceptedTargetCount;
+        if (AcceptedTargetCount == 0) FailureReason = PlayerTacticalActionFailureReason.NoEligibleUnits;
+    }
+
     private void ExecuteAdvance(SimulationContext context, AdvanceBehaviour behaviour)
     {
         foreach (EntityId unit in TacticalCommandUtilities.FilterOwnedCombatUnits(context, Issuer, _units, out _))
@@ -537,6 +559,10 @@ public sealed class PlayerTacticalActionCommand : ISimulationCommand
             case PlayerTacticalActionOperation.UseCover:
             case PlayerTacticalActionOperation.StayInPlace:
                 ExecuteCoverUse(context);
+                break;
+            case PlayerTacticalActionOperation.SmokeWhenAimedAt:
+            case PlayerTacticalActionOperation.SmokeOnOrder:
+                ExecuteAutomaticSmoke(context);
                 break;
             case PlayerTacticalActionOperation.AdvanceBalanced:
                 ExecuteAdvance(context, AdvanceBehaviour.Balanced);

@@ -1,0 +1,134 @@
+{
+  "asset": {
+    "version": "2.0",
+    "generator": "ForgeLine operational building component exporter"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 1824,
+      "uri": "data:application/octet-stream;base64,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"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 576,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 576,
+      "byteLength": 576,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1152,
+      "byteLength": 384,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1536,
+      "byteLength": 288,
+      "target": 34963
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 48,
+      "type": "VEC3",
+      "min": [
+        -0.1354532241821289,
+        -0.49254289269447327,
+        -0.3137969672679901
+      ],
+      "max": [
+        0.1893288642168045,
+        -0.01654803194105625,
+        0.2881559431552887
+      ]
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 48,
+      "type": "VEC3",
+      "min": [
+        -0.9858897924423218,
+        -0.17275837063789368,
+        -0.7084142565727234
+      ],
+      "max": [
+        0.9858897924423218,
+        0.17275837063789368,
+        0.7084142565727234
+      ]
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 48,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5125,
+      "count": 72,
+      "type": "SCALAR"
+    }
+  ],
+  "meshes": [
+    {
+      "name": "barbed_wire_damaged",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "mode": 4
+        }
+      ]
+    }
+  ],
+  "extras": {
+    "componentHierarchy": [
+      {
+        "module": "cut_wire",
+        "part": "loose_strand",
+        "group": "static",
+        "firstIndex": 0,
+        "indexCount": 36
+      },
+      {
+        "module": "cut_wire",
+        "part": "bent_picket",
+        "group": "static",
+        "firstIndex": 36,
+        "indexCount": 36
+      }
+    ],
+    "axes": "+Y up, +Z forward",
+    "state": "damaged",
+    "lod": 1
+  }
+}

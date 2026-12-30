@@ -179,6 +179,8 @@ public readonly record struct PlayerSelectionSummary(
     public PlayerTacticalProtectionSummary? TacticalProtection { get; init; }
     public PlayerBattlefieldStatus BattlefieldStatus { get; init; }
     public double? Strength { get; init; }
+    /// <summary>Only for a single own unit.</summary>
+    public UnitExperience? Experience { get; init; }
 
     public bool HasSingleEntityDetails =>
         Count == 1;
@@ -764,7 +766,8 @@ public static class PlayerExperienceSnapshotFactory
         {
             BattlefieldStatus = hasSingleEntityDetails
                 ? PlayerBattlefieldStatusCapture.Capture(entities, primary, player) : default,
-            Strength = hasReadiness ? readiness.Strength : null
+            Strength = hasReadiness ? readiness.Strength : null,
+            Experience = hasSingleEntityDetails && entities.TryGetComponent(primary, out UnitExperience experience) ? experience : null
         };
     }
 

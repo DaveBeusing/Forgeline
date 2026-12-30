@@ -39,6 +39,14 @@ public static class UnitIds
     public static readonly UnitId MobileArtillery = new(5);
     public static readonly UnitId CargoTruck = new(6);
     public static readonly UnitId SupplyTruck = new(7);
+    public static readonly UnitId MachineGunTeam = new(8);
+    public static readonly UnitId AntiTankTeam = new(9);
+    public static readonly UnitId MortarTeam = new(10);
+    public static readonly UnitId InfantryFightingVehicle = new(11);
+    public static readonly UnitId FieldMedic = new(12);
+
+    /// <summary>Soldiers on foot. They are drawn and hidden differently from vehicles.</summary>
+    public static bool IsInfantry(UnitId unit) => unit == RifleSquad || unit == CombatEngineer || unit == MachineGunTeam || unit == AntiTankTeam || unit == MortarTeam || unit == FieldMedic;
 }
 
 [Flags]
@@ -140,6 +148,21 @@ public sealed record UnitDefinition
     /// <summary>Smoke charges of the vehicle's launcher. 0 means that it has none.</summary>
     public int SmokeCharges { get; init; }
 
+    /// <summary>How many squads the vehicle can carry.</summary>
+    public int PassengerCapacity { get; init; }
+
+    /// <summary>Material for new soldiers that the vehicle carries from the start. Its costs include it.</summary>
+    public IReadOnlyList<UnitResourceCost> ReplacementStock { get; init; } = [];
+
+    /// <summary>What the unit gains with every rank.</summary>
+    public RankBonus RankBonus { get; init; } = RankBonus.Default;
+
+    /// <summary>Only for weapons that must be set up before they fire.</summary>
+    public WeaponSetup? Setup { get; init; }
+
+    /// <summary>Must be set exactly for units whose weapon fires guided missiles.</summary>
+    public bool SteersMissiles { get; init; }
+
     public double InitialFuelFraction { get; init; } = 1.0;
 
     public double InitialAmmunitionFraction { get; init; } = 1.0;
@@ -196,6 +219,13 @@ public sealed record UnitDefinition
             throw new InvalidOperationException(
                 $"Unit '{Key}' requires exactly one supported production capability.");
         }
+
+        ArgumentOutOfRangeException.ThrowIfNegative(PassengerCapacity);
+        ArgumentNullException.ThrowIfNull(ReplacementStock);
+        if (ReplacementStock.Any(item => !Costs.Any(cost => cost.ResourceId == item.ResourceId && cost.Quantity >= item.Quantity)))
+            throw new InvalidOperationException($"Unit '{Key}' starts with material that its costs do not contain.");
+
+        if (!RankBonus.IsValid) throw new InvalidOperationException($"Unit '{Key}' has an invalid bonus for its ranks.");
 
         if (ProductionTicks == 0)
         {
@@ -294,6 +324,12 @@ public sealed record UnitDefinition
         ValidateFraction(
             InitialAmmunitionFraction,
             nameof(InitialAmmunitionFraction));
+
+        if (Setup is { } setup && (!HasDirectWeapon && !HasArtilleryWeapon || setup.Ticks <= 0))
+        {
+            throw new InvalidOperationException(
+                $"Unit '{Key}' sets up a weapon that it does not have, or in no time.");
+        }
 
         if (!Enum.IsDefined(SupplyPriority))
         {

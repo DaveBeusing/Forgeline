@@ -1,0 +1,7 @@
+{
+  "id": "animation.directorate.anti_tank_team.step_back",
+  "type": "animation",
+  "source": "../authoring/infantry/anti_tank_team.glb",
+  "skeletalAnimation": true,
+  "animationClip": "step_back"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "building.directorate.barbed_wire.partial_shell",
+  "type": "mesh",
+  "source": "sources/fortifications/barbed_wire_partial_shell.gltf",
+  "materialReferences": [
+    "material.directorate.building.structural"
+  ]
+}

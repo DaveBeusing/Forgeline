@@ -47,7 +47,7 @@ public sealed class FireObstacleTests
         town.Entities.SetComponent(tank, there with { Position = town.Position(behind) + away * (gun.RangeMeters + 37) });
         FireReport far = town.Match.Services.FireObstacles.Find(town.Entities, town.Match.Simulation.CurrentTick, tank, behind);
         Assert.Equal(FireObstacle.OutOfRange, far.Obstacle);
-        Assert.Equal(37, far.MetersTooFar, 1);
+        Assert.Equal(37, far.Meters, 1);
 
         SimulationTick now = town.Match.Simulation.CurrentTick;
         town.Entities.AddComponent(tank, new SuppressionState(1, SuppressionLevel.Pinned, now, now));

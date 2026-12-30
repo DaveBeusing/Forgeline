@@ -45,6 +45,8 @@ internal sealed class FallenSoldiers
         for (int i = 0; i < SquadSoldiers.Count; i++)
         {
             if (!before[i].IsPresent || now[i].IsPresent || before[i].Post != 0) continue;
+            // The soldier whom a medic treated goes back to his squad.
+            if (i > 0 && SquadSoldiers.CrewOf(squad.UnitFeature.Unit) == 1) continue;
             // The same tick can be shown more than once.
             int soldier = i;
             if (_fallen.Exists(known => known.Instance.DebugIdentity == entity.Index && known.Soldier == soldier && known.Since == history.Seconds)) continue;

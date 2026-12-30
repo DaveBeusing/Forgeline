@@ -78,7 +78,7 @@ Rail-specific movement, road bonuses, air/naval navigation, and faction-specific
 - static obstacle bounds;
 - obstacle clearance.
 
-A [barrier wall](BuildingPlacementAndConstruction.md#walls-and-routes) blocks no cell. It closes the border between two cells, and every search asks `NavigationGrid.CanCross` before it steps across. A diagonal step needs all four borders around its corner.
+A [barrier wall](BuildingPlacementAndConstruction.md#walls-and-routes) blocks no cell. It closes the border between two cells, and every search asks `NavigationGrid.CanCross` before it steps across. A diagonal step needs all four borders around its corner. [Tank traps and wire](BuildingPlacementAndConstruction.md#wire-tank-traps-and-mines) lie on such borders too. Traps close them for vehicles only, and wire makes the step more expensive for infantry and wheels.
 
 The default cell size is 8 m and must divide the world chunk size exactly. Each cell records sampled height, slope, terrain presence, and static blockage.
 

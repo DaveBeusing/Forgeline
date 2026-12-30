@@ -20,7 +20,10 @@ public sealed class ArtilleryWeaponDefinition
         float apexHeightMeters,
         float dispersionRadiusMeters = 0.0f,
         WeaponEffectiveness? effectiveness = null,
-        float smokeRadiusMeters = 0.0f)
+        float smokeRadiusMeters = 0.0f,
+        float? observedDispersionRadiusMeters = null,
+        WeaponSuppression? suppression = null,
+        double entrenchedDamageMultiplier = 1.0)
     {
         if (!id.IsSpecified)
         {
@@ -85,7 +88,15 @@ public sealed class ArtilleryWeaponDefinition
         if (!float.IsFinite(smokeRadiusMeters) || smokeRadiusMeters is < 0.0f or > 32.0f)
             throw new ArgumentOutOfRangeException(nameof(smokeRadiusMeters));
 
+        if (observedDispersionRadiusMeters is { } observed && (!float.IsFinite(observed) || observed < 0.0f || observed > dispersionRadiusMeters))
+            throw new ArgumentOutOfRangeException(nameof(observedDispersionRadiusMeters));
+
         SmokeRadiusMeters = smokeRadiusMeters;
+        ObservedDispersionRadiusMeters = observedDispersionRadiusMeters ?? dispersionRadiusMeters;
+        Suppression = suppression;
+        if (!double.IsFinite(entrenchedDamageMultiplier) || entrenchedDamageMultiplier is <= 0.0 or > 1.0)
+            throw new ArgumentOutOfRangeException(nameof(entrenchedDamageMultiplier));
+        EntrenchedDamageMultiplier = entrenchedDamageMultiplier;
         Id = id;
         MinimumRangeMeters = minimumRangeMeters;
         MaximumRangeMeters = maximumRangeMeters;
@@ -124,6 +135,15 @@ public sealed class ArtilleryWeaponDefinition
     public float ApexHeightMeters { get; }
 
     public float DispersionRadiusMeters { get; }
+
+    /// <summary>Scatter while the own side sees the target. The same as the normal scatter unless the weapon says otherwise.</summary>
+    public float ObservedDispersionRadiusMeters { get; }
+
+    /// <summary>What is left of the damage to squads in trenches and craters, on top of their protection. Small shells hardly reach them.</summary>
+    public double EntrenchedDamageMultiplier { get; }
+
+    /// <summary>How the burst suppresses infantry that it does not hit. Null when only damage suppresses.</summary>
+    public WeaponSuppression? Suppression { get; }
 
     public WeaponEffectiveness Effectiveness { get; }
 

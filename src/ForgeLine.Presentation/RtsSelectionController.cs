@@ -74,10 +74,21 @@ public sealed class RtsSelectionController
 
     /// <summary>What an order to storm that building promises. Nothing while no enemy is known there.</summary>
     public AssaultOutlook? HoveredAssault { get; private set; }
+
+    /// <summary>The own vehicle that the selected infantry would board with a click.</summary>
+    public CarrierView? HoveredCarrier { get; private set; }
+
+    /// <summary>The wire or mines that a click would let the selected engineers clear.</summary>
+    public ObstacleView? HoveredObstacle { get; private set; }
+    /// <summary>The own field defence under the pointer and what the selected units would do there.</summary>
+    public (FieldWorkPlace Place, FieldWorkKind Kind)? HoveredWork { get; private set; }
     private (StrongholdSnapshot? Snapshot, StrongholdView? View, ulong Selection) _expected;
 
     private const float WaitingMeters = 8;
     private StrongholdView? _moveInto;
+    private CarrierView? _moveAboard;
+    private ObstacleView? _moveClear;
+    private (FieldWorkPlace Place, FieldWorkKind Kind)? _moveWork;
 
     /// <summary>The right button is held and has moved far enough to set a facing.</summary>
     public bool IsMoveDragging => _moveGestureActive && _moveDragged;
@@ -307,7 +318,10 @@ public sealed class RtsSelectionController
                 viewportHeight,
                 out Vector3 worldTarget);
         PointerMovementTarget = worldTarget;
-        HoveredStronghold = PointerMovementTargetValid && HasInfantry(world)
+        HoveredCarrier = PointerMovementTargetValid && HasInfantry(world) ? PickCarrier(world, PointerMovementTarget) : null;
+        HoveredObstacle = PointerMovementTargetValid && HoveredCarrier is null && HasEngineer(world) ? world.CurrentSnapshot?.Obstacles.Pick(PointerMovementTarget) : null;
+        HoveredWork = PointerMovementTargetValid && HoveredCarrier is null && HoveredObstacle is null ? PickWork(world, PointerMovementTarget) : null;
+        HoveredStronghold = PointerMovementTargetValid && HoveredCarrier is null && HoveredObstacle is null && HoveredWork is null && HasInfantry(world)
             ? world.CurrentSnapshot?.Strongholds.Pick(camera, pointer, viewportWidth, viewportHeight, PointerMovementTarget) : null;
         (StrongholdSnapshot? Snapshot, StrongholdView? View, ulong Selection) asked = HoveredStronghold is null ? default : (world.CurrentSnapshot?.Strongholds, HoveredStronghold, Selection.Revision);
         if (asked != _expected)
@@ -331,10 +345,12 @@ public sealed class RtsSelectionController
             _lastClickEntity = EntityId.Invalid;
             _moveStart = pressed ? press : pointer;
             _moveDragged = false;
-            _moveInto = null;
+            (_moveInto, _moveAboard, _moveClear, _moveWork) = (null, null, null, null);
             _moveGestureActive = TryResolveMovementTarget(camera, terrain, _moveStart, viewportWidth, viewportHeight, out _moveStartWorld);
             _moveCurrentWorld = _moveStartWorld;
-            if (_moveGestureActive && HasInfantry(world))
+            if (_moveGestureActive && HasInfantry(world) && (_moveAboard = PickCarrier(world, _moveStartWorld)) is null &&
+                (_moveClear = HasEngineer(world) ? world.CurrentSnapshot?.Obstacles.Pick(_moveStartWorld) : null) is null &&
+                (_moveWork = PickWork(world, _moveStartWorld)) is null)
                 _moveInto = world.CurrentSnapshot?.Strongholds.Pick(camera, _moveStart, viewportWidth, viewportHeight, _moveStartWorld);
             if (!_moveGestureActive && camera.TryScreenPointToWorldOnHorizontalPlane(_moveStart, camera.GroundHeight,
                     viewportWidth, viewportHeight, out Vector3 fallbackTarget))
@@ -351,6 +367,14 @@ public sealed class RtsSelectionController
         (Vector3 target, MoveShape shape) = _moveDragged
             ? DraggedMove(world, reverse) : (_moveStartWorld, new MoveShape(Reverse: reverse));
         bool patrols = input.IsKeyDown(PlatformKey.LeftControl) || input.IsKeyDown(PlatformKey.RightControl);
+        if (_moveAboard is { } vehicle && !_moveDragged && !patrols)
+        {
+            // Vehicles that come along drive there, unless they are to be boarded themselves.
+            target = vehicle.Position;
+            shape = shape with { Transport = TransportOrder.Board, Vehicle = vehicle.Vehicle };
+        }
+        if (_moveClear is { } obstacle && !_moveDragged && !patrols) shape = shape with { Clear = obstacle.Entity };
+        if (_moveWork is { } work && !_moveDragged && !patrols) shape = shape with { Work = work.Place.Entity, Camouflage = work.Kind == FieldWorkKind.Camouflage };
         if (_moveInto is { } house && !_moveDragged && !patrols)
         {
             // Infantry goes inside. Vehicles that come along wait in front of the door.
@@ -365,11 +389,37 @@ public sealed class RtsSelectionController
             shape == default ? null : shape);
     }
 
+    private static CarrierView? PickCarrier(RenderWorld world, Vector3 ground) =>
+        world.CurrentSnapshot?.Transports.Pick(ground) is { Free: > 0 } vehicle ? vehicle : null;
+
+    private (FieldWorkPlace, FieldWorkKind)? PickWork(RenderWorld world, Vector3 ground)
+    {
+        if (world.CurrentSnapshot?.FieldWork is not { Places.Count: > 0 } known) return null;
+        bool engineer = false, builder = false, others = false;
+        foreach (EntityId entity in Selection.AsSpan())
+        {
+            if (!world.TryGetInterpolatedInstance(entity, 1, out RenderInstance instance) || !MoveOrderPreview.IsMovable(instance)) continue;
+            bool digs = instance.UnitFeature.Unit == UnitIds.CombatEngineer;
+            engineer |= digs;
+            others |= !digs;
+            builder |= digs || instance.UnitFeature.Unit == UnitIds.RifleSquad;
+        }
+        return builder && known.Pick(ground) is { } place && place.Offer(engineer, builder, engineer && !others) is { } kind ? (place, kind) : null;
+    }
+
+    private bool HasEngineer(RenderWorld world)
+    {
+        foreach (EntityId entity in Selection.AsSpan())
+            if (world.TryGetInterpolatedInstance(entity, 1, out RenderInstance instance) && MoveOrderPreview.IsMovable(instance) &&
+                instance.UnitFeature.Unit == UnitIds.CombatEngineer) return true;
+        return false;
+    }
+
     private bool HasInfantry(RenderWorld world)
     {
         foreach (EntityId entity in Selection.AsSpan())
             if (world.TryGetInterpolatedInstance(entity, 1, out RenderInstance instance) && MoveOrderPreview.IsMovable(instance) &&
-                instance.UnitFeature.Unit is { } unit && (unit == UnitIds.RifleSquad || unit == UnitIds.CombatEngineer)) return true;
+                instance.UnitFeature.Unit is { } unit && (UnitIds.IsInfantry(unit))) return true;
         return false;
     }
 

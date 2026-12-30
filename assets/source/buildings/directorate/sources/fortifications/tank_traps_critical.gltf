@@ -1,0 +1,141 @@
+{
+  "asset": {
+    "version": "2.0",
+    "generator": "ForgeLine operational building component exporter"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 2736,
+      "uri": "data:application/octet-stream;base64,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"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 864,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 864,
+      "byteLength": 864,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1728,
+      "byteLength": 576,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 2304,
+      "byteLength": 432,
+      "target": 34963
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 72,
+      "type": "VEC3",
+      "min": [
+        -0.15178219974040985,
+        -0.4932670593261719,
+        -0.375
+      ],
+      "max": [
+        0.3401162326335907,
+        -0.2402479350566864,
+        0.375
+      ]
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 72,
+      "type": "VEC3",
+      "min": [
+        -1.0,
+        -1.0,
+        -1.0
+      ],
+      "max": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 72,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5125,
+      "count": 108,
+      "type": "SCALAR"
+    }
+  ],
+  "meshes": [
+    {
+      "name": "tank_traps_critical",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "mode": 4
+        }
+      ]
+    }
+  ],
+  "extras": {
+    "componentHierarchy": [
+      {
+        "module": "broken_cross",
+        "part": "broken_beam_0",
+        "group": "static",
+        "firstIndex": 0,
+        "indexCount": 36
+      },
+      {
+        "module": "broken_cross",
+        "part": "broken_beam_1",
+        "group": "static",
+        "firstIndex": 36,
+        "indexCount": 36
+      },
+      {
+        "module": "broken_cross",
+        "part": "burst_ground",
+        "group": "static",
+        "firstIndex": 72,
+        "indexCount": 36
+      }
+    ],
+    "axes": "+Y up, +Z forward",
+    "state": "critical",
+    "lod": 1
+  }
+}

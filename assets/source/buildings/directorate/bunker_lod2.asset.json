@@ -1,0 +1,8 @@
+{
+  "id": "building.directorate.bunker.lod2",
+  "type": "mesh",
+  "source": "sources/fortifications/bunker_lod2.gltf",
+  "materialReferences": [
+    "material.directorate.building.structural"
+  ]
+}
