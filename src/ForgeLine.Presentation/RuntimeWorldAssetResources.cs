@@ -116,6 +116,8 @@ internal readonly record struct RuntimeMeshBuffers(
     /// <summary>The joints of every vertex of a mesh with a skin.</summary>
     public IGraphicsBuffer? Influences { get; init; }
     public MechanicalPartBinding[]? MechanicalParts { get; init; }
+    /// <summary>How many indices draw the body with its hatches and antennas in one go. Zero without such fittings.</summary>
+    public int FittedBody { get; init; }
 
     public bool IsValid =>
         VertexBuffer is not null &&
