@@ -10,6 +10,7 @@ public sealed class GameplayGuidanceInteractionTests
 {
     private static readonly GameplayHudLayout Layout = GameplayHudLayout.Create(1920, 1080, 96);
     private static readonly SimulationSessionId Session = new(1);
+    private static readonly double Slide = OnboardingPresentation.Duration.TotalMilliseconds;
     private static void Update(GameplayGuidanceInteraction guide, InputState input, double ms,
         bool enabled = true, bool animate = true, bool blocked = false) =>
         guide.Update(input, Session, enabled, Layout, TimeSpan.FromMilliseconds(ms), animate, blocked);
@@ -51,10 +52,10 @@ public sealed class GameplayGuidanceInteractionTests
         var input = new InputState(); var guide = new GameplayGuidanceInteraction();
         Update(guide, input, 0); Click(input, Layout.OnboardingBounds.X + 5, Layout.OnboardingBounds.Y + 5); Update(guide, input, 1);
         Release(input);
-        for (double t = 1000.0 / hz; t < 110; t += 1000.0 / hz) Update(guide, input, 1 + t);
-        Update(guide, input, 111);
+        for (double t = 1000.0 / hz; t < Slide / 2; t += 1000.0 / hz) Update(guide, input, 1 + t);
+        Update(guide, input, 1 + Slide / 2);
         Assert.Equal(.5f, guide.View.Collapse, 5);
-        Update(guide, input, 221);
+        Update(guide, input, 1 + Slide);
         Assert.Equal(1, guide.View.Collapse); Assert.Equal(OnboardingPhase.Collapsed, guide.View.Phase);
     }
 
@@ -63,11 +64,11 @@ public sealed class GameplayGuidanceInteractionTests
     {
         var input = new InputState(); var guide = new GameplayGuidanceInteraction();
         Update(guide, input, 0); Click(input, Layout.OnboardingBounds.X + 5, Layout.OnboardingBounds.Y + 5); Update(guide, input, 1);
-        Release(input); Update(guide, input, 111); var halfway = guide.View;
-        Click(input, halfway.Tab.X + 5, halfway.Tab.Y + 5); Update(guide, input, 111);
+        Release(input); Update(guide, input, 1 + Slide / 2); var halfway = guide.View;
+        Click(input, halfway.Tab.X + 5, halfway.Tab.Y + 5); Update(guide, input, 1 + Slide / 2);
         Assert.Equal(halfway.Panel, guide.View.Panel); Assert.Equal(OnboardingPhase.Expanding, guide.View.Phase);
-        Release(input); Update(guide, input, 221); Assert.Equal(.25f, guide.View.Collapse, 5);
-        Update(guide, input, 331); Assert.Equal(0, guide.View.Collapse);
+        Release(input); Update(guide, input, 1 + Slide); Assert.Equal(.25f, guide.View.Collapse, 5);
+        Update(guide, input, 1 + Slide * 1.5); Assert.Equal(0, guide.View.Collapse);
     }
 
     [Theory]
@@ -119,9 +120,9 @@ public sealed class GameplayGuidanceInteractionTests
     {
         var input = new InputState(); var guide = new GameplayGuidanceInteraction();
         Update(guide, input, 0); Click(input, Layout.OnboardingBounds.X + 5, Layout.OnboardingBounds.Y + 5); Update(guide, input, 1);
-        Release(input); Update(guide, input, 56); Assert.InRange(guide.View.Collapse, .15f, .16f);
-        Update(guide, input, 57, enabled: false); Assert.False(guide.View.Visible);
-        Update(guide, input, 58); Assert.Equal(OnboardingPhase.Collapsed, guide.View.Phase);
+        Release(input); Update(guide, input, 1 + Slide / 4); Assert.InRange(guide.View.Collapse, .15f, .16f);
+        Update(guide, input, 2 + Slide / 4, enabled: false); Assert.False(guide.View.Visible);
+        Update(guide, input, 3 + Slide / 4); Assert.Equal(OnboardingPhase.Collapsed, guide.View.Phase);
     }
 
     [Fact]
