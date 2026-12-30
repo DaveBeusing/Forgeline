@@ -26,6 +26,17 @@ public sealed class SmokeScreenSet
         return true;
     }
 
+    /// <summary>Whether a point lies in a cloud, seen from above.</summary>
+    public bool Contains(Vector3 position)
+    {
+        foreach (Vector3 cloud in _clouds.AsSpan(0, Count))
+        {
+            float x = cloud.X - position.X, z = cloud.Y - position.Z;
+            if (x * x + z * z <= cloud.Z) return true;
+        }
+        return false;
+    }
+
     public bool BlocksVisual(Vector3 source, Vector3 target)
     {
         if (Count == 0) return false;
