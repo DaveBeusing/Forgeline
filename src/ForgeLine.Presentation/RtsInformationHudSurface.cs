@@ -46,7 +46,9 @@ internal sealed class RtsInformationHudSurface : IGameplayHudSurface
             context.TacticalTargeting,
             context.PresentationTime,
             context.AnimateNotifications,
-            context.GameplayOverlay);
+            context.GameplayOverlay,
+            context.Operations is { Open: true, Suppressed: false } page ? page.Production is { } queues
+                ? GlobalProductionLayout.Panel(context.Layout, queues.Collapsed) : OperationsLayout.Panel(context.Layout) : default);
     }
 
     public void Dispose() =>

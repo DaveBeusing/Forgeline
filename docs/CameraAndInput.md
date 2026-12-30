@@ -231,6 +231,16 @@ General settings expose `ZOOM TO CURSOR` and `SMOOTH CAMERA`; both are on by def
 
 Pan speed scales with camera distance using configurable limits so strategic zoom remains usable without making close zoom excessively fast.
 
+## Interface keys
+
+| Action | Default | Effect |
+| :--- | :--- | :--- |
+| `AcknowledgeAlerts` | N | Marks all current reports as seen |
+| `ReducedInterface` | Z | Only what needs attention, and back |
+| `HideInterface` | V | Hides all panels and map symbols, and back |
+
+See [command station](GraphicalBattlefieldHud.md#command-station). While a building is being placed, the full interface is always on.
+
 ## Following units
 
 J keeps the camera on the selected units (`FollowSelection`, rebindable in the controls settings; a saved binding that already uses J keeps it). A hint shows for three seconds what is followed and how to stop, for example `FOLLOWING 4 X SCOUT VEHICLE / J OR PAN STOPS`.

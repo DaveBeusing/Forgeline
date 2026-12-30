@@ -83,10 +83,12 @@ geometry remains an independent bootstrap/debug path. [Domain cards, operations 
 | Surface / actual states | Owner / existing graphics | Layout and hit geometry | Required production family / migration |
 | --- | --- | --- | --- |
 | WaitingForSnapshot, WaitingForPlayerData | `ResourcePowerHudSurface.RenderWaiting`; compiled resource panel and live waiting text | `GameplayHudLayout.TopStatusBar` | panel.resource; explicit required-asset failure and independent bootstrap; implemented |
-| Seven resource quantities, compact two-row/unavailable/zero | `ResourcePowerHudSurface`; compiled resource cells/icons and live totals | `ResourceStripLayout.Create`, `Resource(index)` | panel.resource; seven mapped semantic icons; implemented |
+| Status strip: time, seven resources with trend, supply, goal; one row, two rows, reduced view | `ResourcePowerHudSurface.Station`; compiled panel and live readouts | `ResourceStripLayout.Create`, `Time`, `Resource(index)`, `Supply`, `Goal` | panel.resource; implemented |
+| Page keys ready/active | `OperationsHudSurface.RenderPageKeys` | `GameplayHudLayout.PageKey(index)`, `OperationsPages.KeyAt` | control.button_compact; implemented |
+| View notice for reduced and hidden view | `RtsInformationOverlayRenderer.EmitViewNotice` | bottom centre, no input | panel.raised; implemented |
 | Power generation/demand, low power | `ResourcePowerHudSurface`; compiled power cell and state overlay | `ResourceStripLayout.Power` | panel.resource, overlay.warning/error; HUD |
 | Command result feedback accepted/partial/rejected | `ResourcePowerHudSurface`; compiled cards, live labels/rails | `HudInformationLayout.Alerts` | panel.raised, severity overlays and live OK/PART/FAIL labels; implemented |
-| Alerts standard/warning/critical; facility/core/supply focus | `ResourcePowerHudSurface`; live severity and semantic icons | `ActionableAlertLayout`, `GameplayHudLayout.AlertStack` | panel.raised, overlays.warning/error; implemented |
+| Warning panel: warning/caution/advice, acknowledged or not, details, summary | `ResourcePowerHudSurface.Station`; level marks and live words | `ActionableAlertLayout`, `GameplayHudLayout.AlertStack` | panel.raised, overlays.warning/error; implemented |
 | FPS/TPS and expanded runtime diagnostics | `ResourcePowerHudSurface`; independent text/quads | `GameplayHudLayout.RuntimeMetrics` | retain independent diagnostic path |
 | Empty selection, single owned unit/building, permitted enemy/contact | `SelectionInspectorHudSurface`; compiled shell and permitted roster portrait | `GameplayHudLayout.SelectionInspector`, `HudInformationLayout.InspectorScale` | panel.primary/portrait; mapped roster portraits for permitted single identities; implemented |
 | Health, ammunition, fuel, supply/readiness, copied work | `SelectionInspectorHudSurface`; clipped atlas fills/tracks and live text | inspector internal fitted bounds | progress.*, panel.inset; live quantities and permitted facts; HUD |

@@ -82,6 +82,11 @@ public sealed class AlertLifecycleTracker
         8 => PlayerAlertState.SectorEndangered, 9 => PlayerAlertState.AirAttack,
         _ => PlayerAlertState.None
     };
+    internal static int Slot(PlayerAlertState kind)
+    {
+        for (int i = 0; i < Categories; i++) if (Kind(i) == kind) return i;
+        return 0;
+    }
     public static AlertSeverity Severity(PlayerAlertState kind) => kind switch
     {
         PlayerAlertState.CommandCoreDestroyed or PlayerAlertState.CommandCoreUnderAttack or

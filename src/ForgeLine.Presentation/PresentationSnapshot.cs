@@ -16,6 +16,7 @@ public sealed class PresentationSnapshot
 
     public NavigationDiagnosticSnapshot? NavigationDiagnosis { get; init; }
     public MatchDebriefSummary? MatchDebrief { get; init; }
+    public MatchGoalReadModel Goal { get; init; }
 
     public PresentationSnapshot(
         SimulationTick tick,

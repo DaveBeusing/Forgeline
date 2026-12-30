@@ -28,7 +28,7 @@ public static class LogisticsStatusCatalog
         VehicleDockBlockReason.InvalidOwner => "BAY UNAVAILABLE",
         _ => VehicleService(queue)
     } : work.LoadingQueue is { } loading ? loading.ExitBlocked ? "EXIT BLOCKED" :
-        loading.ServiceOccupied ? "BAY OCCUPIED" : "VEHICLES QUEUED" : "ACCESS NOT OBSERVED";
+        loading.ServiceOccupied ? "BAY OCCUPIED" : "VEHICLES QUEUED" : "ACCESS UNKNOWN";
 
     private static string VehicleService(PlayerVehicleQueueSummary queue) => queue.Status switch
     {
