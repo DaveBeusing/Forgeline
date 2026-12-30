@@ -15,7 +15,7 @@ public sealed partial class VehicleDockingService
 {
     // Regular waits for a crossing, queue or dock end well before this. A unit that has not
     // moved for this long is part of a circular wait the local traffic rules cannot see.
-    private const int StallTicks = 60 * FixedTickClock.DefaultTicksPerSecond;
+    internal const int StallTicks = 20 * FixedTickClock.DefaultTicksPerSecond;
     // Two vehicles that push against each other rock back and forth by a metre or two without getting anywhere.
     private const float StallRadiusMeters = 3;
     private const int DetourTicks = 10 * FixedTickClock.DefaultTicksPerSecond;

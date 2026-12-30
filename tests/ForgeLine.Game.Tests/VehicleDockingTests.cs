@@ -429,7 +429,7 @@ public sealed class VehicleDockingTests
         entities.AddComponent(fixture.OtherTruck, GroundMovement.CreateDefault());
 
         // Replanning alternates between a waypoint and a pending path without moving the truck.
-        for (int tick = 0; tick < 1200; tick++)
+        for (int tick = 0; tick < VehicleDockingService.StallTicks; tick++)
             fixture.Step(context =>
             {
                 var journey = new MovementOrder(new(1), goal, SimulationTick.Zero, SimulationTick.Zero);
@@ -479,7 +479,7 @@ public sealed class VehicleDockingTests
         entities.AddComponent(fixture.Truck, new MovementOrder(new(1), start + Vector3.UnitX * slotDistance,
             SimulationTick.Zero, SimulationTick.Zero, MovementOrderKind.FormationLocal));
 
-        for (int tick = 0; tick <= 1200; tick++) fixture.Step(fixture.Docks.RelieveStalledUnits);
+        for (int tick = 0; tick <= VehicleDockingService.StallTicks; tick++) fixture.Step(fixture.Docks.RelieveStalledUnits);
 
         var order = entities.GetComponent<MovementOrder>(fixture.Truck);
         Assert.Equal(staysInFormation, entities.HasComponent<MovementGroupMember>(fixture.Truck));

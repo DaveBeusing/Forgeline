@@ -118,7 +118,7 @@ choice for the visit. The vehicle clears the through lane sideways before its
 job ends. Collision and terrain restrictions remain active; an obstructed or
 fuel-blocked departure retains ownership and reports `Exit blocked`.
 
-A vehicle that stays within three metres for a minute although it has somewhere to
+A vehicle that stays within three metres for 20 seconds although it has somewhere to
 go counts as stalled, even if it rocks back and forth. It then moves to free ground
 nearby and continues its journey afterwards. If it cannot turn there, it rolls
 straight ahead or back for up to three seconds before it tries to turn again.
