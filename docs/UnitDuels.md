@@ -56,6 +56,6 @@ A group of one kind is not an army. Units that help others look weak here: engin
 
 ## All units in one picture
 
-The reference scene `UnitGallery` shows every unit side by side at the same scale, with its wreck behind it. New units appear on their own. Captures at the three zoom levels show the detail levels of the models.
+The reference scene `UnitGallery` shows every unit side by side at the same scale, with its wreck behind it. New units appear on their own. It is easiest to look at with a camera angle of 180 degrees. Captures at the three zoom levels show the detail levels of the models.
 
 ![All units with their wrecks](evidence/unit-duels/gallery.jpg)
