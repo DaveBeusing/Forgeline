@@ -50,7 +50,7 @@ public sealed record UnitPresentationDefinition(
     public required string ShortName { get; init; }
 
     /// <summary>The place in the bar that counts the selected units.</summary>
-    public required SelectionType SelectionType { get; init; }
+    public required UnitGroup Group { get; init; }
 
     /// <summary>How much larger than its body the unit is for clicks and markers.</summary>
     public required Vector3 ReadabilityScale { get; init; }

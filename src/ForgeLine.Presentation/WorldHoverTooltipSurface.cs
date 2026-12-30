@@ -90,7 +90,7 @@ internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
             var notifications=ActionableAlertLayout.Resolve(context.Snapshot,context.Layout,
                 localFeedback:context.PreAlphaUx.Placement.Visible ? "" : context.PreAlphaUx.InteractionHint);
             RadialActionLayout.ResolveObstacles(occupied,context.Layout,context.PreAlphaUx.Onboarding,context.Operations,
-                context.CombatGroups,notifications);
+                context.CombatGroups,notifications,context.ActionPanel.UnitMenu);
             float preferred=_scale;
             for(int attempt=0;attempt<9;attempt++) {
                 _scale=MathF.Min(preferred,MathF.Max(.5f,preferred-attempt*.125f));

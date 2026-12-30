@@ -67,7 +67,7 @@ public sealed class EngagementGroupTests
         Assert.Equal("OBJECTIVE MIXED", summary.ObjectiveLabel);
         Assert.Equal(0, summary.ReadinessCount);
         Assert.Equal(0, summary.SupplyCount);
-        Assert.Equal(1, summary.Composition(5));
+        Assert.Equal(1, summary.Composition((int)UnitGroup.Transport));
     }
 
     [Fact]

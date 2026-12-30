@@ -500,7 +500,8 @@ public sealed class PlayerCommandGateway : ISimulationTickObserver
         EntityId facility,
         UnitId unitId,
         SimulationTick observedTick,
-        ProductionPriority priority = ProductionPriority.Normal)
+        ProductionPriority priority = ProductionPriority.Normal,
+        int count = 1)
     {
         if (!TryBeginSubmission(
                 PlayerCommandKind.UnitProduction,
@@ -520,7 +521,8 @@ public sealed class PlayerCommandGateway : ISimulationTickObserver
                 facility,
                 unitId,
                 observedTick,
-                priority);
+                priority,
+                count);
 
         SimulationCommandEnvelope envelope =
             _simulation.SubmitCommand(
@@ -628,6 +630,17 @@ public sealed class PlayerCommandGateway : ISimulationTickObserver
             source,
             observedTick,
             envelope);
+    }
+
+    /// <summary>Without a unit the repeat order of the factory ends.</summary>
+    public PlayerCommandSubmissionReceipt SubmitUnitProductionRepeat(PlayerId issuer, EntityId facility, UnitId unitId, SimulationTick observedTick)
+    {
+        if (!TryBeginSubmission(PlayerCommandKind.UnitProduction, issuer, observedTick,
+                out var correlation, out var targetTick, out var source, out var rejected)) return rejected;
+        var command = PlayerUnitProductionActionCommand.SetRepeat(issuer, facility, unitId, observedTick);
+        var envelope = _simulation.SubmitCommand(command, targetTick, source);
+        _pending.Add(PendingCommand.ForUnitProduction(correlation, envelope, command));
+        return AcceptedReceipt(correlation, PlayerCommandKind.UnitProduction, source, observedTick, envelope);
     }
 
     public PlayerCommandSubmissionReceipt SubmitUnitProductionPriority(PlayerId issuer,

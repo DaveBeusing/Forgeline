@@ -1101,7 +1101,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                         Span<HudRect> occupied = stackalloc HudRect[8];
                         RadialActionLayout.ResolveObstacles(occupied,ringLayout,current.PreAlphaUx.Onboarding,current.Operations,current.CombatGroups,
                             ActionableAlertLayout.Resolve(snapshot,ringLayout,localFeedback:current.PreAlphaUx.Placement.Visible ? "" : current.PreAlphaUx.InteractionHint,
-                                expansion: current.NotificationExpansion));
+                                expansion: current.NotificationExpansion), animatedPanel.UnitMenu);
                         animatedPanel = animatedPanel with { Ring = animatedPanel.Ring.Project(renderWorld, renderCamera,
                             renderAlpha, snapshot, ringLayout, occupied) };
                         inputRing = animatedPanel.Ring;

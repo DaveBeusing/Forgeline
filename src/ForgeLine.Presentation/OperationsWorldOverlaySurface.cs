@@ -46,7 +46,7 @@ internal sealed class OperationsWorldOverlaySurface : IGameplayHudSurface
         float scale = Math.Clamp(context.Layout.Scale, .7f, 1.75f);
         Span<HudRect> occupied = stackalloc HudRect[8];
         RadialActionLayout.ResolveObstacles(occupied, context.Layout, context.PreAlphaUx.Onboarding,
-            context.Operations, context.CombatGroups);
+            context.Operations, context.CombatGroups, unitMenu: context.ActionPanel.UnitMenu);
         var ring = context.ActionPanel.Ring.Geometry;
         int linkLabelCount = 0;
         // No hit regions are added. The existing controls are drawn afterwards and keep input ownership.

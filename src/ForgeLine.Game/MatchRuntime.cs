@@ -821,6 +821,7 @@ public sealed class MatchRuntime : IDisposable
 
         services.StrategicInfrastructure = strategicInfrastructure;
         services.SettlementBuildings = settlementBuildings;
+        services.Armor = armor;
         services.SettlementKnowledge = settlementKnowledge;
         services.Conveyors = conveyors;
         services.CostPolicy = costPolicy;

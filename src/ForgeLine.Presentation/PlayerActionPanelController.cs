@@ -57,6 +57,7 @@ public readonly record struct PlayerActionPanelView(
     public string StockPreview { get; init; } = string.Empty;
     public bool StockConflict { get; init; }
     public ObjectActionRingView Ring { get; init; }
+    public UnitMenuView UnitMenu { get; init; }
     public bool DockExpanded => IsOpen && !Ring.UsesRing;
     public bool IsOpen =>
         Mode != PlayerActionPanelMode.Closed;
@@ -336,6 +337,7 @@ public sealed partial class PlayerActionPanelController
             _logisticsSteps = 1;
             if (_ringContext) { _ringPage = SelectedIndex / 4; _parameterItem = ObjectActionRingView.ItemKey(Mode, SelectedIndex, actions); _ringRevision++; _presentedRing = default; }
         }
+        if (UpdateUnitMenu(input, actions, layout, freshPress, globalShortcutsBlocked)) return;
         SynchronizeStockEditor(actions);
         SynchronizeSupplyEditor(actions);
         bool requestPending = actions?.PendingCommandCount > 0 ||
@@ -388,6 +390,7 @@ public sealed partial class PlayerActionPanelController
             UpdateRingPointer(input, snapshot, actions, layout, view, freshPress);
         }
         else PointerCaptured = false;
+        PointerCaptured |= _unitMenu.IsPointerInside;
 
         bool activate =
             Mode != PlayerActionPanelMode.Closed &&
@@ -395,17 +398,8 @@ public sealed partial class PlayerActionPanelController
 
         if (activate && !requestPending && Mode == PlayerActionPanelMode.UnitProduction &&
             actions?.UnitProduction is { } lockedProduction && SelectedIndex >= 0 &&
-            SelectedIndex < lockedProduction.Units.Count && !lockedProduction.Units[SelectedIndex].TechnologyUnlocked)
-        {
-            TechnologyCapabilityId capability = lockedProduction.Units[SelectedIndex].RequiredTechnologyCapability;
-            for (int index = 0; index < actions.Technology.Count; index++)
-                if (actions.Technology[index].Unlocks.Contains(capability))
-                {
-                    ToggleMode(PlayerActionPanelMode.Technology);
-                    if (Mode == PlayerActionPanelMode.Technology) SelectedIndex = index;
-                    return;
-                }
-        }
+            SelectedIndex < lockedProduction.Units.Count && !lockedProduction.Units[SelectedIndex].TechnologyUnlocked &&
+            OpenResearch(actions, lockedProduction.Units[SelectedIndex])) return;
 
         if (activate &&
             PlayerActionDockHudModel.CanUseControl(PlayerActionDockControlKind.Activate,
@@ -475,7 +469,7 @@ public sealed partial class PlayerActionPanelController
             _contextualActivationTick,
             _sessionId,
             !PlayerActionDockHudModel.MatchesSelection(actions, _currentSelection), _bindings, _contextualHoveredIndex, _contextualPressed)
-        { Ring = BuildRing(actions), LogisticsSteps = _logisticsSteps,
+        { Ring = BuildRing(actions), UnitMenu = _unitMenu, LogisticsSteps = _logisticsSteps,
             StockConflict = _stockDraftStale,
             StockPreview = _stockDraftStale ? "POLICY CHANGED / CURRENT VALUES LOADED / REVIEW BEFORE APPLY" :
                 _stockProposal is not null && _stockResourceFromProposal ? _stockPreviewLabel : string.Empty };
@@ -498,7 +492,7 @@ public sealed partial class PlayerActionPanelController
 
     public bool ContainsControl(System.Numerics.Vector2 point, PresentationSnapshot? snapshot, in GameplayHudLayout layout)
     {
-        return _ringContext && _presentedRing.TryHit(point, out _);
+        return _unitMenu.Open && _unitMenu.Bounds.Contains(point) || _ringContext && _presentedRing.TryHit(point, out _);
     }
 
     public void DismissTransient(InputState input, bool preserveSelectionGesture = false)
@@ -515,6 +509,7 @@ public sealed partial class PlayerActionPanelController
     public void Close()
     {
         CloseRing();
+        _unitMenu = default;
         Feedback = string.Empty;
         _feedbackRemaining = default;
         Mode =

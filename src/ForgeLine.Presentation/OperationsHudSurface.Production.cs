@@ -37,7 +37,8 @@ internal sealed partial class OperationsHudSurface
                 b.Append(RoleLabel(factory.Capabilities)); b.Append(" #"); b.Number(factory.Entity.Index, "0"); b.Append(" / ");
                 if (factory.Orders.Count > 0)
                 { b.Number(factory.Progress * 100, "0"); b.Append("% / "); b.Append(ShortUnit(factory.Orders[0].Unit)); }
-                else b.Append("IDLE");
+                else b.Append(factory.RepeatedUnit.IsSpecified ? "REPEAT " : "IDLE");
+                if (factory.RepeatedUnit.IsSpecified) b.Append(factory.Orders.Count > 0 ? " / REPEAT" : ShortUnit(factory.RepeatedUnit));
                 b.Append(" / Q "); b.Number(factory.QueueCount,"0");
             }
             else if (i == 0) b.Append(data is null ? "WAITING FOR OWNED QUEUES" : "NO MATCHING FACTORIES");
@@ -98,7 +99,7 @@ internal sealed partial class OperationsHudSurface
     private void ProductionLine(HudRect panel, float y, ReadOnlySpan<char> text, bool primary = false)
     { var previous = _bounds; _bounds = new(panel.X, panel.Y+y*_scale, panel.Width, 22*_scale); _line=0; Line(text,primary); _bounds=previous; }
     private static string FilterLabel(GlobalProductionFilter filter) => filter switch
-    { GlobalProductionFilter.Selected=>"SELECTED", GlobalProductionFilter.Infantry=>"INFANTRY", GlobalProductionFilter.Vehicles=>"VEHICLES", GlobalProductionFilter.Logistics=>"LOGISTICS", GlobalProductionFilter.Blocked=>"BLOCKED", _=>"ALL" };
+    { GlobalProductionFilter.Selected=>"SELECTED", GlobalProductionFilter.Blocked=>"BLOCKED", GlobalProductionFilter.All=>"ALL", _=>UnitMenuText.Group((UnitGroup)(filter - GlobalProductionFilter.Infantry)) };
     private static string ShortUnit(UnitId unit) => UnitPresentationCatalog.TryGet(unit, out UnitPresentationDefinition? definition) ? definition.ShortName : "UNIT";
     private static string RoleLabel(UnitProductionCapability capability) => capability switch
     { UnitProductionCapability.Infantry=>"INF", UnitProductionCapability.Vehicle=>"VEH", UnitProductionCapability.Logistics=>"LOG", _=>"MIXED" };

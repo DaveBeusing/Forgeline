@@ -95,7 +95,12 @@ public static class PlayerActionRequestDispatcher
                         request.Facility,
                         request.UnitId,
                         observedTick,
-                        request.Priority);
+                        request.Priority,
+                        Math.Clamp(request.UnitCount, 1, RepeatOrder.MaximumBatch));
+                return true;
+
+            case PlayerActionRequestKind.RepeatUnitProduction:
+                receipt = gateway.SubmitUnitProductionRepeat(player, request.Facility, request.UnitId, observedTick);
                 return true;
 
             case PlayerActionRequestKind.CancelUnitProduction:
