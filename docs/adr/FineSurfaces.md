@@ -36,3 +36,5 @@ them. From far away, relief that is smaller than a pixel made highlights sparkle
 - The limit for assets that are never released rises from 224 to 256 MB.
 - The compiler version rises, so all assets are compiled again once.
 - The cost on real graphics cards is still open and listed with the other measurements.
+
+The Blender masters under `assets/staged` were qualified with the materials before this change. Shapes, exports and masters are the same, so their `lineage.json` files now name the changed materials. The masters themselves were not opened again. World props keep the earlier value as `qualifiedSourceSignature`, the other families as `sourceSignature`.
