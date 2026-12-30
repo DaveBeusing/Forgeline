@@ -667,7 +667,7 @@ public sealed class OperationsTests
     }
 
     [Fact]
-    public void ClosedOperationsHudDoesNotDrawPersistentToggle()
+    public void ClosedOperationsHudDrawsOnlyThePageKeysAndNothingInTheReducedView()
     {
         var layout = GameplayHudLayout.Create(1600, 900, 96);
         using var device = new SelectionOverlayRenderingTests.RecordingDevice();
@@ -677,6 +677,9 @@ public sealed class OperationsTests
             default, default, default, default, CombatGroupOverviewView.Empty, default,
             layout, 96, 1, null);
         renderer.Render(context);
+        // One plain field per key while neither skin nor font is loaded.
+        Assert.Equal(6 * GameplayHudLayout.PageKeys, renderer.LastRenderedVertexCount);
+        renderer.Render(context with { Layout = layout.For(HudViewMode.Reduced) });
         Assert.Equal(0, renderer.LastRenderedVertexCount);
         Assert.Equal(0, renderer.TextDiagnostics.Glyphs);
     }
@@ -734,7 +737,7 @@ public sealed class OperationsTests
     {
         var overlays = new RtsInformationLayerController();
         Assert.True(overlays.MinimapEnabled);
-        overlays.CycleOverlay();
+        overlays.SetOverlay(StrategicOverlayMode.Logistics);
         Assert.Equal(StrategicOverlayMode.Logistics, overlays.OverlayMode);
         Assert.False(string.IsNullOrWhiteSpace(RtsStrategicOverlayHudModel.Legend(overlays.OverlayMode)));
         overlays.ToggleMinimap();

@@ -49,47 +49,18 @@ internal sealed class NotificationDetailText
         if (changed)
         {
             var text = new StringBuilder();
-            Span<char> buffer = stackalloc char[2048];
             int notifications = ResourcePowerHudModel.ResolveNotificationCount(experience);
             for (int i = 0; i < notifications; i++)
-            {
-                var item = ActionableAlertLayout.Ordered(experience, i);
-                if (!item.Feedback && alerts is not null)
-                {
-                    string label = AlertLifecycleTracker.Label(item.Kind);
-                    for (int a = 0; a < alerts.Alerts.Count; a++) if (alerts.Alerts[a].Identity.Kind == item.Kind) label = alerts.Alerts[a].Label;
-                    text.Append(ResourcePowerHudModel.ResolveAlertSeverity(item.Kind) switch { HudAlertSeverity.Critical => "CRITICAL / ", HudAlertSeverity.Warning => "WARNING / ", _ => "INFO / " });
-                    text.Append(label);
-                    if (item.Kind == PlayerAlertState.CargoFleetShortage && _fleet is { } fleet)
-                    {
-                        text.Append(" / BACKLOG ").Append(fleet.BacklogRequests);
-                        text.Append(" ACTIVE ").Append(fleet.ActiveTrucks);
-                        text.Append(" IDLE ").Append(fleet.IdleTrucks);
-                        text.Append(" EFFECTIVE ").Append(fleet.EffectiveTrucks);
-                    }
-                    int affected = item.Kind == PlayerAlertState.SupplyCritical ? experience.CriticalSupplyUnits :
-                        item.Kind == PlayerAlertState.ProductionBlocked ? experience.BlockedProductionFacilities : 0;
-                    if (affected > 0) text.Append(" / ").Append(affected);
-                    text.AppendLine();
-                }
-                else text.AppendLine(NotificationText.Format(experience, alerts, item, buffer).ToString());
-            }
+                text.Append(NotificationText.Line(experience, alerts, ActionableAlertLayout.Ordered(experience, i))).Append('\n');
             if (causes is not null)
             {
                 foreach (var group in causes.Groups)
-                {
-                    text.Append("SHARED CAUSE / ").Append(OperationsDiagnosisSnapshot.Label(group.Reason));
-                    if (group.Network.IsSpecified) text.Append(" / POWER NETWORK ").Append(group.Network);
-                    if (group.Cause.IsValid) text.Append(" / CAUSE ").Append(group.Cause);
-                    if (group.Resource.IsSpecified) text.Append(" / RESOURCE ").Append(group.Resource);
-                    text.Append(" / ").Append(group.Members.Count).AppendLine(" OBSERVED FACILITIES");
-                    foreach (var member in group.Members) text.Append("FACILITY ").AppendLine(member.ToString());
-                }
-                text.AppendLine(causes.Limited ? "CAUSE CAPTURE LIMITED / OTHER CAUSES MAY BE UNOBSERVED" : "CAUSES FROM CURRENT OWNED OBSERVATIONS / NO COMPLETE-BASE CLAIM");
-                if (causes.Groups.Count > 0) text.AppendLine("FACILITIES: USE FOCUS, TRACE NEXT AND OPEN EXISTING CONTROLS");
+                    text.Append(HudText.Get(OperationsDiagnosisSnapshot.Label(group.Reason))).Append(": ").Append(group.Members.Count).Append(' ')
+                        .Append(HudText.Get(group.Members.Count == 1 ? "Alert.Facility" : "Alert.Facilities")).Append('\n');
+                if (causes.Limited) text.Append(HudText.Get("Alert.Partial")).Append('\n');
             }
-            if (local.Length > 0) text.AppendLine(local);
-            _content = text.Length > 0 ? text.ToString() : "NO CURRENT NOTIFICATIONS";
+            if (local.Length > 0) text.Append(HudText.Say(local)).Append('\n');
+            _content = text.Length > 0 ? text.ToString() : HudText.Get("Alert.None");
         }
         _page = page; _pageSize = pageSize;
         int count = 0, offset = 0;

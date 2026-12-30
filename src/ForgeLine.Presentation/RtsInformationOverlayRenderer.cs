@@ -20,6 +20,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
     {
         _displaySettings = settings;
         _text.HighContrast = settings.HighContrast;
+        _skin.SymbolMode = settings.MapSymbols;
     }
     private readonly GameplayHudSkin _skin;
     private readonly IGraphicsPipeline _pipeline;
@@ -53,8 +54,9 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                 : new RuntimeUiIconPalette(
                     runtimeAssets);
         _text = new UiTextBatch(graphics);
-        try { _skin = new(graphics, runtimeAssets, icons: true, portraits: false, maximumIcons: 4096); }
-        catch { _text.Dispose(); _pipeline.Dispose(); throw; }
+        _chart = new(graphics);
+        try { _skin = new(graphics, runtimeAssets, icons: true, portraits: false, maximumIcons: 4096, mapSymbols: true); }
+        catch { _chart.Dispose(); _text.Dispose(); _pipeline.Dispose(); throw; }
     }
 
     public UiTextDiagnostics TextDiagnostics => _text.Diagnostics;
@@ -84,7 +86,8 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         TacticalTargetingView targeting = default,
         TimeSpan presentationTime = default,
         bool animateNotifications = false,
-        DebugDraw? gameplayOverlay = null)
+        DebugDraw? gameplayOverlay = null,
+        HudRect openPage = default)
     {
         ThrowIfDisposed();
         _text.Begin();
@@ -101,6 +104,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         LastLogisticsCapacityItems = LastLogisticsCapacityOmitted = 0;
 
         LastBattlefieldStatusMarkers = 0;
+        _chartMap = default;
         LastOverviewSymbols = 0;
 
         if (context.Width <= 0 ||
@@ -117,8 +121,14 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                 context.Width,
                 context.Height,
                 dpi,
-                uiScale);
+                uiScale).For(view.View);
         _skin.Begin(context, layout.Scale);
+        if (view.SituationMap.Open)
+        {
+            EmitSituationMap(camera, snapshot, worldBounds, view, combatGroups, layout, context.Width, context.Height);
+            Flush(context);
+            return;
+        }
         if (view.MinimapEnabled && !view.MinimapBounds.IsEmpty &&
             view.MinimapBounds.X >= layout.SafeArea.X &&
             view.MinimapBounds.Y >= layout.SafeArea.Y &&
@@ -132,9 +142,12 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         {
             EmitLogisticsCapacity(camera, snapshot, view, layout, context.Width, context.Height);
             EmitWorldArtwork(camera, snapshot, view, targeting, layout, context.Width, context.Height);
-            EmitInfantryMarkers(camera, snapshot, view, layout, context.Width, context.Height);
-            EmitBattlefieldStatus(camera, snapshot, view, layout, context.Width, context.Height);
-            EmitOverviewSymbols(camera, snapshot, view, layout, context.Width, context.Height);
+            if (view.View != HudViewMode.Hidden)
+            {
+                EmitInfantryMarkers(camera, snapshot, view, layout, context.Width, context.Height);
+                EmitBattlefieldStatus(camera, snapshot, view, layout, context.Width, context.Height);
+                EmitOverviewSymbols(camera, snapshot, view, layout, context.Width, context.Height);
+            }
             EmitGameplayLabels(camera, gameplayOverlay, ActionableAlertLayout.Resolve(snapshot, layout).PaintedBounds, layout, context.Width, context.Height);
         }
         if (view.MinimapEnabled)
@@ -160,7 +173,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
 
         bool placementVisible = preAlphaUx.Placement.Visible && preAlphaUx.Placement.SessionId == snapshot.SessionId && preAlphaUx.Placement.Tick == snapshot.Tick;
         bool contextVisible = preAlphaUx.Mode == PreAlphaUxMode.None && !view.IsDragSelecting && snapshot.PlayerExperience is { IsMatchComplete: false } &&
-            ((preAlphaUx.Guidance.Visible && preAlphaUx.Guidance.SessionId == snapshot.SessionId) ||
+            ((view.View == HudViewMode.Full && preAlphaUx.Guidance.Visible && preAlphaUx.Guidance.SessionId == snapshot.SessionId) ||
                 placementVisible);
         if (contextVisible)
         {
@@ -182,12 +195,16 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                             { W = NotificationSurfaceVisuals.BackgroundOpacity * opacity }, context.Width, context.Height);
                 }
         }
+        // At a large interface size an open page takes the place of the groups. Their number keys keep working.
+        HudRect groupBounds = layout.GroupOverviewBounds(combatGroups);
+        if (!groupBounds.Intersects(openPage))
         EmitCombatGroupOverview(
             combatGroups,
-            layout.GroupOverviewBounds(combatGroups),
+            groupBounds,
             layout.GroupOverviewScale,
             context.Width,
             context.Height);
+        EmitViewNotice(view.View, layout, presentationTime, context.Width, context.Height);
         if (preAlphaUx.Debrief is not { } debrief || !debrief.IsCurrent(snapshot))
         EmitSystemOverlay(
             snapshot.PlayerExperience,
@@ -206,6 +223,11 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                 context.Height);
         }
 
+        Flush(context);
+    }
+
+    private void Flush(IGraphicsCommandContext context)
+    {
         if (_vertexCount == 0 && _skin.Vertices == 0 && _text.VertexCount == 0)
         {
             LastRenderedVertexCount = 0;
@@ -213,6 +235,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         }
 
         _skin.FlushPanels(context);
+        if (!_chartMap.IsEmpty) _chart.Draw(context, _chartMap);
         if (_vertexCount > 0)
         {
             IGraphicsBuffer vertexBuffer =
@@ -255,6 +278,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         _vertexBuffers.Clear();
         _skin.Dispose();
         _text.Dispose();
+        _chart.Dispose();
         _pipeline.Dispose();
         _disposed = true;
     }
@@ -455,116 +479,15 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         float mapHeight =
             map.Height;
 
-        EmitQuad(
-            left,
-            top,
-            mapWidth,
-            mapHeight,
-            new Vector4(.115f, .125f, .118f, 1),
-            width,
-            height);
+        _chartMap = map;
+        if (!_chart.Ready) EmitQuad(left, top, mapWidth, mapHeight, new Vector4(.115f, .125f, .118f, 1), width, height);
 
-        float cellSize =
-            model.IntelligenceCellSizeMeters;
-
-        for (int index = 0;
-             index < model.FogCells.Count;
-             index++)
-        {
-            RtsFogCell fog =
-                model.FogCells[index];
-
-            if (fog.Presentation.Pattern ==
-                RtsFogPattern.Clear)
-            {
-                continue;
-            }
-
-            Vector3 worldMin =
-                new(
-                    fog.Cell.X *
-                        cellSize,
-                    0.0f,
-                    fog.Cell.Z *
-                        cellSize);
-            Vector3 worldMax =
-                worldMin +
-                new Vector3(
-                    cellSize,
-                    0.0f,
-                    cellSize);
-            Vector2 first =
-                RtsMinimapModelBuilder.NormalizeWorldPosition(
-                    worldMin,
-                    model.WorldBounds);
-            Vector2 second =
-                RtsMinimapModelBuilder.NormalizeWorldPosition(
-                    worldMax,
-                    model.WorldBounds);
-
-            float cellLeft =
-                left +
-                first.X *
-                mapWidth;
-            float cellRight =
-                left +
-                second.X *
-                mapWidth;
-            float cellTop =
-                top +
-                (1.0f -
-                 second.Y) *
-                mapHeight;
-            float cellBottom =
-                top +
-                (1.0f -
-                 first.Y) *
-                mapHeight;
-
-            Vector4 fogColor =
-                fog.Presentation.Pattern ==
-                    RtsFogPattern.Solid
-                    ? new Vector4(.034f, .037f, .041f, 1)
-                    : new Vector4(.078f, .084f, .084f, 1);
-
-            EmitQuad(
-                cellLeft,
-                cellTop,
-                Math.Max(
-                    1.0f,
-                    cellRight -
-                    cellLeft),
-                Math.Max(
-                    1.0f,
-                    cellBottom -
-                    cellTop),
-                fogColor,
-                width,
-                height);
-
-            if (fog.Presentation.Pattern ==
-                RtsFogPattern.Hatch)
-            {
-                EmitQuad(
-                    cellLeft,
-                    (cellTop +
-                     cellBottom) *
-                    0.5f,
-                    Math.Max(
-                        1.0f,
-                        cellRight -
-                        cellLeft),
-                    1.0f,
-                    new Vector4(.150f, .160f, .156f, 1),
-                    width,
-                    height);
-            }
-        }
-
-        foreach (WaterPoint[] reach in River) EmitRiver(reach, map, model.WorldBounds, scale, width, height);
+        EmitFog(model, map, width, height);
+        EmitMapGrid(map, model.WorldBounds, scale, width, height);
         if (overlay?.Sectors is { } sectors) EmitSectors(sectors, view.OverlayMode == StrategicOverlayMode.Front, map, model.WorldBounds, scale, width, height);
 
         _skin.IconClip(map);
+        bool military = Military;
         for (int index = 0;
              index < model.Symbols.Count;
              index++)
@@ -581,9 +504,10 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                 mapWidth;
             float y =
                 top +
-                (1.0f -
-                 normalized.Y) *
+                normalized.Y *
                 mapHeight;
+
+            if (military && EmitMinimapSymbol(symbol, x, y, scale, width, height)) continue;
 
             float symbolSize =
                 symbol.Kind is
@@ -628,7 +552,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                 symbol.IsActiveGroup)
             {
                 float bracketSize =
-                    11.0f *
+                    (military ? 18.0f : 11.0f) *
                     scale;
                 float half =
                     bracketSize *
@@ -723,8 +647,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             mapWidth;
         float cameraY =
             top +
-            (1.0f -
-             cameraPosition.Y) *
+            cameraPosition.Y *
             mapHeight;
         Vector4 cameraColor =
             new(
@@ -798,6 +721,71 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         }
     }
 
+    private void EmitFog(in RtsMinimapFrame model, in HudRect map, int width, int height)
+    {
+        float left = map.X, top = map.Y, mapWidth = map.Width, mapHeight = map.Height;
+        float cellSize =
+            model.IntelligenceCellSizeMeters;
+
+        for (int index = 0;
+             index < model.FogCells.Count;
+             index++)
+        {
+            RtsFogCell fog =
+                model.FogCells[index];
+
+            if (fog.Presentation.Pattern ==
+                RtsFogPattern.Clear)
+            {
+                continue;
+            }
+
+            Vector3 worldMin =
+                new(
+                    fog.Cell.X *
+                        cellSize,
+                    0.0f,
+                    fog.Cell.Z *
+                        cellSize);
+            Vector3 worldMax =
+                worldMin +
+                new Vector3(
+                    cellSize,
+                    0.0f,
+                    cellSize);
+            Vector2 first =
+                RtsMinimapModelBuilder.NormalizeWorldPosition(
+                    worldMin,
+                    model.WorldBounds);
+            Vector2 second =
+                RtsMinimapModelBuilder.NormalizeWorldPosition(
+                    worldMax,
+                    model.WorldBounds);
+
+            float cellLeft =
+                left +
+                first.X *
+                mapWidth;
+            float cellRight =
+                left +
+                second.X *
+                mapWidth;
+            float cellTop =
+                top +
+                first.Y *
+                mapHeight;
+            float cellBottom =
+                top +
+                second.Y *
+                mapHeight;
+
+            // The land is known. The veil is lighter where the own troops have been before.
+            bool solid = fog.Presentation.Pattern == RtsFogPattern.Solid;
+            EmitQuad(cellLeft, cellTop, cellRight - cellLeft, cellBottom - cellTop,
+                solid ? new Vector4(.020f, .024f, .028f, .46f) : new Vector4(.030f, .036f, .038f, .24f), width, height);
+        }
+    }
+
     private void EmitOverlaySelector(
         StrategicOverlayMode selectedMode,
         in HudRect selector,
@@ -823,7 +811,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             EmitIcon(RtsStrategicOverlayHudModel.ResolveIcon(mode),
                 _skin.Ready ? rect.X + (rect.Width - iconSize) * .5f : rect.X + 2 * scale,
                 rect.Y + (_skin.Ready ? 1 : 3) * scale, iconSize, width, height, selected ? 1 : .72f);
-            string label = RtsStrategicOverlayHudModel.ResolveShortLabel(mode);
+            string label = HudText.Get(RtsStrategicOverlayHudModel.ResolveShortLabel(mode));
             Vector4 color = selected ? GameplayHudVisualStyle.TextPrimary : GameplayHudVisualStyle.TextSecondary;
             var caption = new HudRect(rect.X, rect.Y + 11 * scale, rect.Width, 11 * scale);
             if (!_text.AddCentered(label, caption, 9.5f * scale, color, width, height, selected))
@@ -853,10 +841,10 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
 
         Span<char> buffer = stackalloc char[96];
         var text = new HudTextBuilder(buffer);
-        text.Append(RtsStrategicOverlayHudModel.Label(mode));
+        text.Append(HudText.Get(RtsStrategicOverlayHudModel.Label(mode)));
         if (mode != StrategicOverlayMode.None)
         {
-            if (overlay is null) text.Append(" N/A - UPDATING");
+            if (overlay is null) { text.Append(", "); text.Append(HudText.Get("Layer.Updating")); }
             else
             {
                 int count = mode switch
@@ -869,16 +857,56 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                     StrategicOverlayMode.Front => overlay.Sectors?.Sectors.Count ?? 0,
                     _ => overlay.LogisticsNodes.Count + overlay.Supply.Count + overlay.PowerEntities.Count
                 };
-                text.Append(mode == StrategicOverlayMode.Front ? " SECTORS " : " SAMPLED "); text.Append(count);
-                if (overlay.LogisticsCapacity is { } capacity && (capacity.Omitted > 0 || capacity.ScanLimited)) text.Append(" +LIMIT");
+                text.Append(", "); text.Append(count); text.Append(" "); text.Append(HudText.Get(mode == StrategicOverlayMode.Front ? "Layer.Sectors" : "Layer.Marks"));
+                if (overlay.LogisticsCapacity is { } capacity && (capacity.Omitted > 0 || capacity.ScanLimited)) { text.Append(" "); text.Append(HudText.Get("Layer.More")); }
             }
         }
         float fittedScale = MathF.Min(scale * .8f, legend.Height / 30);
         EmitText(text.Written, legend.X + 6 * scale, legend.Y + 2 * scale, legend.Right - 4 * scale,
             GameplayHudVisualStyle.TextPrimary, fittedScale, width, height);
-        EmitText(_bindings.Text(RtsStrategicOverlayHudModel.Legend(mode)), legend.X + 6 * scale, legend.Y + 15 * scale, legend.Right - 4 * scale,
+        EmitText(LayerLegend(mode), legend.X + 6 * scale, legend.Y + 15 * scale, legend.Right - 4 * scale,
             GameplayHudVisualStyle.TextSecondary, fittedScale, width, height);
     }
+
+    private string LayerLegend(StrategicOverlayMode mode)
+    {
+        if (mode != StrategicOverlayMode.None) return HudText.Get(RtsStrategicOverlayHudModel.Legend(mode));
+        // Rebuilt only for other keys or another language.
+        if (_layerKeys.Bindings != _bindings || _layerKeys.German != HudText.German)
+            _layerKeys = (_bindings, HudText.German, $"{_bindings.Prompt(GameplayAction.Overlay)} {HudText.Get("Layer.Key")}, {_bindings.Prompt(GameplayAction.Minimap)} {HudText.Get("Layer.MapKey")}");
+        return _layerKeys.Text;
+    }
+
+    private HudViewMode _lastView;
+    private TimeSpan _viewNoticeEnd;
+
+    /// <summary>For four seconds after the change, a line says which key brings the interface back.</summary>
+    private void EmitViewNotice(HudViewMode mode, in GameplayHudLayout layout, TimeSpan now, int width, int height)
+    {
+        if (_lastView != mode) (_lastView, _viewNoticeEnd) = (mode, now + TimeSpan.FromSeconds(4));
+        if (mode == HudViewMode.Full || now >= _viewNoticeEnd) return;
+        Span<char> buffer = stackalloc char[96];
+        var text = new HudTextBuilder(buffer);
+        text.Append(HudText.Get(mode == HudViewMode.Reduced ? "View.Reduced" : "View.Hidden"));
+        text.Append(": ");
+        text.Append(_bindings.Prompt(mode == HudViewMode.Reduced ? GameplayAction.ReducedInterface : GameplayAction.HideInterface));
+        text.Append(" ");
+        text.Append(HudText.Get("View.Back"));
+        float scale = MathF.Min(layout.Scale, 1.5f), wide = MathF.Min(layout.SafeArea.Width, 360 * scale);
+        var bounds = new HudRect((width - wide) * .5f, layout.SafeArea.Bottom - 34 * scale, wide, 28 * scale);
+        EmitSurface(bounds, scale, width, height);
+        if (!_text.AddCentered(text.Written, bounds, 14 * scale, GameplayHudVisualStyle.TextPrimary, width, height))
+            EmitText(text.Written, bounds.X + 8 * scale, bounds.Y + 6 * scale, bounds.Right, GameplayHudVisualStyle.TextPrimary, scale, width, height);
+    }
+
+    private string PauseHint()
+    {
+        if (_pauseKeys.Bindings != _bindings || _pauseKeys.German != HudText.German)
+            _pauseKeys = (_bindings, HudText.German, $"{_bindings.Prompt(GameplayAction.Pause)} {HudText.Get("Pause.Resume")}, ESC {HudText.Get("Pause.Menu")}");
+        return _pauseKeys.Text;
+    }
+
+    private (GameplayBindingRegistry? Bindings, bool German, string Text) _layerKeys, _pauseKeys;
 
     private void EmitSystemOverlay(
         PlayerExperienceSnapshot? experience,
@@ -972,9 +1000,10 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         if (!speed.IsBehind) return;
         Span<char> buffer = stackalloc char[32];
         var text = new HudTextBuilder(buffer);
-        text.Append("ACTUAL ");
+        text.Append(HudText.Get("Speed.Real"));
+        text.Append(" ");
         text.Append(speed.Achieved.GetValueOrDefault());
-        text.Append("X");
+        text.Append("x");
         EmitText(text.Written, layout.GameSpeedStepBounds(GameSpeed.Steps.Length - 1).Right + 8 * scale, row.Y + 6 * scale,
             row.Right, GameplayHudVisualStyle.Warning, scale, width, height);
     }
@@ -987,12 +1016,14 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         EmitSurface(bounds, scale, width, height);
         Span<char> buffer = stackalloc char[48];
         var text = new HudTextBuilder(buffer);
-        text.Append("PAUSED / ");
+        text.Append(HudText.Get("Pause.Title"));
+        text.Append(": ");
         text.Append(plannedOrders);
-        text.Append(plannedOrders == 1 ? " ORDER PLANNED" : " ORDERS PLANNED");
+        text.Append(" ");
+        text.Append(HudText.Get(plannedOrders == 1 ? "Pause.Order" : "Pause.Orders"));
         float x = bounds.X + 12 * scale, right = bounds.Right - 6 * scale;
         EmitText(text.Written, x, bounds.Y + 7 * scale, right, GameplayHudVisualStyle.TextPrimary, scale, width, height);
-        EmitText(_bindings.Text(PlayerSystemHudModel.PlanningPauseHint), x, bounds.Y + 28 * scale, right,
+        EmitText(PauseHint(), x, bounds.Y + 28 * scale, right,
             GameplayHudVisualStyle.TextSecondary, scale * .78f, width, height);
     }
 
@@ -1098,7 +1129,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                 layout.SafeArea.Width);
         float panelHeight =
             MathF.Min(
-                250.0f * scale,
+                (Military ? 330.0f : 250.0f) * scale,
                 layout.SafeArea.Height);
         float x =
             layout.SafeArea.X +
@@ -1141,6 +1172,8 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                 width,
                 height);
         }
+        if (Military)
+            EmitSymbolLegend(x + 16.0f * scale, y + 292.0f * scale, x + panelWidth - 12.0f * scale, scale, width, height);
     }
 
     private void EmitGameplayLabels(RtsCamera camera, DebugDraw? draw, HudRect notifications, in GameplayHudLayout layout, int width, int height)
@@ -1169,7 +1202,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                 bounds = bounds with { Y = bounds.Y - bounds.Height };
             }
             if (overlaps || bounds.Y < layout.SafeArea.Y || bounds.Bottom > layout.SafeArea.Bottom ||
-                bounds.Intersects(layout.SecondaryView) || bounds.Intersects(layout.TopStatusBar) ||
+                bounds.Intersects(layout.SecondaryView) || bounds.Intersects(layout.CrewBounds) || bounds.Intersects(layout.TopStatusBar) ||
                 bounds.Intersects(layout.Minimap) || bounds.Intersects(layout.OnboardingBounds) ||
                 bounds.Intersects(notifications)) continue;
             _worldLabelBounds[LastWorldLabels++] = bounds;
@@ -1495,7 +1528,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             MathF.Max(
                 layout.TopStatusBar.Bottom +
                 gap,
-                layout.SafeArea.Bottom -
+                (layout.CrewBounds.IsEmpty ? layout.SafeArea.Bottom : layout.CrewBounds.Y) -
                 18.0f * scale);
 
         EmitText(
@@ -1578,7 +1611,8 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
 
         Span<char> buffer = stackalloc char[128];
         var header = new HudTextBuilder(buffer);
-        header.Append("COMBAT GROUPS ");
+        header.Append(HudText.Get("COMBAT GROUPS"));
+        header.Append(" ");
         header.Append(assigned);
         float headerSize = 11 * scale;
         if (!_text.Add(header.Written, region.X + padding + 3 * scale, region.Y + 5 * scale, headerSize,
@@ -1603,7 +1637,6 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             var overflow = new HudTextBuilder(buffer);
             overflow.Append("+");
             overflow.Append(assigned - visibleRows);
-            overflow.Append(" MORE");
             if (!_text.Add(overflow.Written, region.Right - 70 * scale, region.Y + 5 * scale, headerSize,
                 GameplayHudVisualStyle.TextSecondary, width, height, 64 * scale, alignment: UiTextAlignment.Right))
                 EmitText(overflow.Written, region.Right - 66 * scale, region.Y + 5 * scale, region.Right - padding,
@@ -1630,15 +1663,18 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
 
         float line = 12 * scale, textX = slot.Right + 6 * scale, right = card.Right - 6 * scale;
         text = new HudTextBuilder(buffer);
-        text.Append(group.Label);
-        text.Append(" / ");
+        // A group without a name of its own shows the word in the player's language.
+        if (group.Label.StartsWith("GROUP ", StringComparison.Ordinal) && int.TryParse(group.Label.AsSpan(6), out int number) && number == group.Slot) { text.Append(HudText.Get("Group.Name")); text.Append(" "); text.Append(group.Slot); }
+        else text.Append(group.Label);
+        text.Append(", ");
         text.Append(group.MemberCount);
-        text.Append(group.MemberCount == 1 ? " UNIT" : " UNITS");
+        text.Append(" ");
+        text.Append(HudText.Get(group.MemberCount == 1 ? "Alert.Unit" : "Alert.Units"));
         // The triangle of an active group keeps its corner.
         if (marked && _skin.Ready) right -= 10 * GameplayHudSkin.FrameScale(scale);
         float nameRight = right;
-        string state = group.IsActive ? "ACTIVE" : group.IsSelected ? "SELECTED" : group.HasOrder ?
-            group.MixedOrder ? "MIXED ORDERS" : ResolveOrderLabel(group.Order) : "";
+        string state = group.IsActive ? HudText.Get("Group.Active") : group.IsSelected ? HudText.Get("SELECTED") : group.HasOrder ?
+            HudText.Get(group.MixedOrder ? "MIXED ORDERS" : ResolveOrderLabel(group.Order)) : "";
         if (state.Length > 0 && _text.Ready)
         {
             float stateWidth = MathF.Min(card.Width * .4f, UiFontMetrics.Default.Measure(state, 10.5f * scale) + scale);
@@ -1666,9 +1702,10 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         Span<char> buffer, int width, int height)
     {
         var text = new HudTextBuilder(buffer);
-        text.Append(label);
+        text.Append(HudText.Get(label));
         text.Append(" ");
         text.Append(Percent(fraction));
+        text.Append("%");
         if (!_text.Add(text.Written, x, y - 2 * scale, 9.5f * scale, GameplayHudVisualStyle.TextSecondary, width, height, columnWidth - 4 * scale))
             EmitText(text.Written, x, y - scale, x + columnWidth, GameplayHudVisualStyle.TextSecondary, scale * .55f, width, height);
         var bar = new HudRect(x, y + 11 * scale, columnWidth - 6 * scale, MathF.Max(2, 3 * scale));

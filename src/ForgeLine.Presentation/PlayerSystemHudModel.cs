@@ -38,7 +38,7 @@ internal static class PlayerSystemHudModel
             3 =>
                 "B BUILD  P PROCESS  U UNITS  L LOGISTICS  Y SUPPLY",
             4 =>
-                "F10 STRATEGIC OVERLAY  F11 MINIMAP  ESC PAUSE / CONTROLS",
+                "F10 SITUATION MAP  F11 MINIMAP  ESC PAUSE / CONTROLS",
             5 =>
                 "SPACE PAUSE AND GIVE ORDERS  ESC MENU / CONTROLS",
             6 => "SHIFT+F12 EXPAND / COLLAPSE OPTIONAL MATCH GUIDE",

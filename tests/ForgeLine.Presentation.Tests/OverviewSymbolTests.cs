@@ -82,10 +82,10 @@ public sealed class OverviewSymbolTests
         symbols.Update(snapshot, Camera(4000), Local, Width, Height, 1);
         Assert.Equal(3, symbols.Count);
         var units = symbols.Symbols.ToArray().Single(s => s.Kind == OverviewSymbolKind.Unit);
-        Assert.Equal((RtsUiIcon.UnitArmor, 3, .3f, BattlefieldSupplyStatus.Critical), (units.Icon, units.Count, units.Health, units.Supply));
-        Assert.Equal(RtsUiIcon.UnitLogistics, symbols.Symbols.ToArray().Single(s => s.Kind == OverviewSymbolKind.Convoy).Icon);
+        Assert.Equal((RtsUiIcon.SymbolArmor, 3, .3f, BattlefieldSupplyStatus.Critical), (units.Icon, units.Count, units.Health, units.Supply));
+        Assert.Equal(RtsUiIcon.SymbolCargo, symbols.Symbols.ToArray().Single(s => s.Kind == OverviewSymbolKind.Convoy).Icon);
         var buildings = symbols.Symbols.ToArray().Single(s => s.Kind == OverviewSymbolKind.Building);
-        Assert.Equal((RtsUiIcon.BuildingCommand, 3), (buildings.Icon, buildings.Count));
+        Assert.Equal((RtsUiIcon.SymbolCommand, 3), (buildings.Icon, buildings.Count));
 
         // Symbols of one place never cover each other, wherever the objects stand in it.
         foreach (Vector3 place in new[] { at, new Vector3(2048, 0, 2048) })
@@ -131,7 +131,7 @@ public sealed class OverviewSymbolTests
         Assert.All(contacts, contact =>
         {
             Assert.Equal(EntityId.Invalid, contact.Representative);
-            Assert.Equal(RtsUiIcon.MinimapDetectedContact, contact.Icon);
+            Assert.Equal((RtsUiIcon.SymbolUnidentified, MapSide.Unknown), (contact.Icon, contact.Side));
         });
         var members = new List<EntityId>();
         for (int i = 0; i < symbols.Count; i++) symbols.AddMembers(i, Filter, members);
@@ -284,7 +284,7 @@ public sealed class OverviewSymbolTests
             RenderVisibilityMask.World, Selectable: new(owner, ControllableEntityCategory.Unit),
             UnitFeature: new(unit ?? UnitIds.MainBattleTank, damage));
 
-    private static RenderInstance Building(uint id, Vector3 position, BuildingId building) =>
+    internal static RenderInstance Building(uint id, Vector3 position, BuildingId building) =>
         new(new(id, 1), RenderTransform.Identity with { Position = position }, new(1), RenderMaterialHandle.Default,
             RenderVisibilityMask.World, Selectable: new(Local, ControllableEntityCategory.Building),
             BuildingFeature: new(building, BuildingPresentationState.Operational));

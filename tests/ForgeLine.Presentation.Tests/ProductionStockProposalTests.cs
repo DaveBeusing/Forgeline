@@ -58,7 +58,7 @@ public sealed class ProductionStockProposalTests
         Assert.Equal(reason == VehicleQueueWaitReason.GeometryBlocked,LogisticsStatusCatalog.IsBlocked(work));
         if (!LogisticsStatusCatalog.IsBlocked(work)) Assert.Empty(LogisticsStatusCatalog.BlockedCause(work));
         Assert.Contains("POSITION 4", LogisticsStatusCatalog.ServiceDetails(work));
-        Assert.Equal("ACCESS NOT OBSERVED", LogisticsStatusCatalog.Service(default));
+        Assert.Equal("ACCESS UNKNOWN", LogisticsStatusCatalog.Service(default));
     }
 
     [Fact]

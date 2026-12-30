@@ -161,10 +161,10 @@ internal static class HoverTooltipPlacement
     public static HudRect BesideRing(in ObjectActionRingView ring, in GameplayHudLayout layout,
         ReadOnlySpan<HudRect> published, float width, float height)
     {
-        if(published.Length>8) throw new ArgumentException("Tooltip supports the eight published HUD obstacles.",nameof(published));
+        if(published.Length>9) throw new ArgumentException("Tooltip supports the nine published HUD obstacles.",nameof(published));
         var safe=layout.SafeArea;
         if(safe.IsEmpty || width<=0 || height<=0 || width>safe.Width || height>safe.Height || !ring.Geometry.IsValid) return default;
-        Span<HudRect> occupied=stackalloc HudRect[16];int count=0;
+        Span<HudRect> occupied=stackalloc HudRect[17];int count=0;
         foreach(var rectangle in published) if(!rectangle.IsEmpty) occupied[count++]=rectangle;
         for(int slot=0;slot<ring.Geometry.Count;slot++) if(ring.Slots[slot].Present)
             occupied[count++]=ring.Geometry.SectorBounds(slot);

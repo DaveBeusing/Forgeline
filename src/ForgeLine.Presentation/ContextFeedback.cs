@@ -28,7 +28,7 @@ public static class PlacementContextFeedback
         }
         if (controller.AwaitingResult)
             return new(PlacementContextState.Pending, "BUILDING PLACEMENT", "BUILD REQUEST PENDING",
-                "WAIT FOR THE AUTHORITATIVE RESULT", SessionId: snapshot?.SessionId ?? default, Tick: snapshot?.Tick ?? default);
+                "WAIT A MOMENT", SessionId: snapshot?.SessionId ?? default, Tick: snapshot?.Tick ?? default);
         var view = Resolve(controller.ActiveBuilding, controller.PreviewFreshness, controller.Preview, snapshot);
         return view with { Hint = controller.Bindings.Text(view.Hint) };
     }
@@ -65,9 +65,9 @@ public static class PlacementContextFeedback
         PlayerConstructionActionReadModel? action = FindAction(building, snapshot);
         string title = action?.DisplayName ?? "BUILDING PLACEMENT";
         if (freshness == PlacementPreviewFreshness.Stale)
-            return new(PlacementContextState.Stale, title, "STALE PREVIEW", "WAIT FOR THE CURRENT LOCATION CHECK");
+            return new(PlacementContextState.Stale, title, "CHECKING THE LOCATION", "WAIT A MOMENT");
         if (freshness != PlacementPreviewFreshness.Current || preview is not { } current || current.BuildingId != building)
-            return new(PlacementContextState.Pending, title, "PLACEMENT CHECK PENDING", "MOVE THE POINTER TO A BUILDABLE LOCATION");
+            return new(PlacementContextState.Pending, title, "CHECKING THE LOCATION", "MOVE THE POINTER TO A BUILDABLE LOCATION");
         if (!current.IsValid)
             return new(PlacementContextState.Invalid, title, PlayerActionDockHudModel.ResolvePlacementFailureLabel(current.Failure),
                 current.Failure == BuildingPlacementFailureReason.TechnologyRequired
@@ -76,7 +76,7 @@ public static class PlacementContextFeedback
                     ? "PLACE THE EXTRACTOR ON A RESOURCE DEPOSIT" : "CHOOSE ANOTHER LOCATION / Q E ROTATE");
         if (action is { HasRequiredResources: false })
             return new(PlacementContextState.MissingMaterials, title, "MISSING CORE MATERIALS", "REPLENISH COMMAND CORE CONSTRUCTION STOCK", action.Costs);
-        return new(PlacementContextState.Valid, title, "LOCATION VALID AT CAPTURED TICK",
+        return new(PlacementContextState.Valid, title, "LOCATION FREE",
             "LEFT CLICK REQUEST / Q E ROTATE / ESC CANCEL", action?.Costs);
     }
 }
