@@ -111,7 +111,7 @@ public sealed class PlayerActionDockHudTests
                 tactical: tactical);
 
         Assert.Equal(
-            33,
+            34,
             PlayerActionDockInteractionLayout.GetItemCount(
                 PlayerActionPanelMode.Tactical,
                 actions));
@@ -119,7 +119,7 @@ public sealed class PlayerActionDockHudTests
         string[] titles =
             Enumerable.Range(
                     0,
-                    33)
+                    34)
                 .Select(
                     index =>
                         PlayerActionDockHudModel.ResolveItemTitle(

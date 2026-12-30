@@ -28,6 +28,7 @@ public enum RtsUiIcon : byte
     UnitTroopTruck,
     UnitArmouredCarrier,
     UnitMissileCarrier,
+    UnitLightTank,
     UnitLogistics,
     UnitRepair,
     UnitMachineGun,
@@ -438,6 +439,7 @@ public static class RtsUiIconCatalog
         Add(RtsUiIcon.UnitTroopTruck, "ui.icon.unit_role.troop_truck", RtsUiGlyph.Truck, friendly, "TT");
         Add(RtsUiIcon.UnitArmouredCarrier, "ui.icon.unit_role.armoured_carrier", RtsUiGlyph.Truck, friendly, "AC");
         Add(RtsUiIcon.UnitMissileCarrier, "ui.icon.unit_role.missile_carrier", RtsUiGlyph.Armor, friendly, "MC");
+        Add(RtsUiIcon.UnitLightTank, "ui.icon.unit_role.light_tank", RtsUiGlyph.Armor, friendly, "LT");
         Add(RtsUiIcon.UnitLogistics, "ui.icon.unit_role.logistics", RtsUiGlyph.Truck, supply, "LOG");
         Add(RtsUiIcon.UnitRepair, "ui.icon.unit_role.repair", RtsUiGlyph.Repair, supply, "ENG");
         Add(RtsUiIcon.UnitMachineGun, "ui.icon.unit_role.machine_gun", RtsUiGlyph.Infantry, friendly, "MG");

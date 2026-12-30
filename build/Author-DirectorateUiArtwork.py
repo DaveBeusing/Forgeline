@@ -177,6 +177,10 @@ def draw(g, name):
         g.polygon([(6, 43), (6, 30), (40, 30), (54, 36), (58, 43)]); g.rect(22, 24, 8, 7)
         for x in (17, 46): g.circle(x, 47, 7)
         for y in (9, 17): g.polygon([(6, y), (44, y), (52, y + 3), (44, y + 6), (6, y + 6)])
+    elif n == "light_tank":
+        # Low flat hull, a turret far forward and a long thin gun.
+        g.polygon([(5, 38), (9, 31), (42, 31), (58, 38), (54, 41), (8, 41)]); g.polygon([(17, 29), (21, 19), (35, 19), (41, 29)]); g.rect(39, 22, 22, 3)
+        g.polygon([(8, 44), (55, 44), (49, 54), (14, 54)]); g.rect(9, 14, 2, 15)
     elif n == "troop_truck":
         # Truck with a curved cover and three heads below it.
         g.polygon([(4, 45), (4, 19), (10, 11), (30, 11), (37, 19), (37, 45)]); g.polygon([(38, 28), (48, 28), (59, 38), (59, 47), (38, 47)])

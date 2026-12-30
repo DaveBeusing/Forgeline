@@ -67,7 +67,7 @@ public static partial class UnitPresentationCatalog
                 IsTracked = true, Vehicle = new(1.05f, .30f, .0075f, .0045f, .075f, .045f, .06f, 1.5f)
             };
         yield return Vehicle(UnitIds.LightTank, "light_tank", new Vector4(0.28f, 0.31f, 0.26f, 1.0f), 130, 360,
-            ["turret_pivot", "gun_pivot", "weapon_muzzle", "recoil_anchor"], turretPivot: new Vector3(0.0f, 0.10f, 0.02f))
+            ["turret_pivot", "gun_pivot", "weapon_muzzle", "recoil_anchor"], turretPivot: new Vector3(0.0f, 0.08f, -0.02586f))
             with
             {
                 Icon = RtsUiIcon.UnitLightTank, ShortName = "LT", SelectionType = SelectionType.Tank,

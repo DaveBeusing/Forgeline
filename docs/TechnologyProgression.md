@@ -41,7 +41,7 @@ The initial Directorate catalog is:
 
 | Technology | Domain | Phase | Prerequisite | Facility | Cost | Ticks | Effect |
 | --- | --- | --- | --- | --- | --- | ---: | --- |
-| Industrial Standardization | Industry | Industrial Foundation (T1) | — | Command Core | 80 Steel, 20 Electronics | 120 | Field Engineering: Combat Engineer, Flak Tank and Armoured Carrier production |
+| Industrial Standardization | Industry | Industrial Foundation (T1) | — | Command Core | 80 Steel, 20 Electronics | 120 | Field Engineering: Combat Engineer, Flak Tank, Armoured Carrier and Light Tank production |
 | Logistics Coordination | Logistics | Industrial Foundation (T1) | Industrial Standardization | Command Core | 60 Steel, 25 Electronics | 100 | Unlocks either splitter output's bounded 3:1 service preference; Balanced remains unrestricted |
 | Mechanized Systems | Warfare | Mechanized Warfare (T2) | Industrial Standardization | Vehicle Factory | 100 Steel, 50 Electronics | 160 | Mobile Artillery and Missile Carrier production |
 | Sensor Fusion | Intelligence | Mechanized Warfare (T2) | Industrial Standardization | Radar | 60 Steel, 70 Electronics | 140 | Owned powered radar identification x1.25, capped at detection |

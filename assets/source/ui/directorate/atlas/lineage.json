@@ -2758,6 +2758,31 @@
       "sha256": "9a17e499751d2766ef98d8a1e22122da521d41a90a1621c50e60022a8bc0c57e"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.light_tank.p16",
+      "source": "artwork/unit_role/light_tank_16.png",
+      "sha256": "b8e4b207dcb269dc21a80480bafb77c7a7abee30e2de8a9cfe2a2e6fae39e402"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.light_tank.p24",
+      "source": "artwork/unit_role/light_tank_24.png",
+      "sha256": "a780c1bb413b4ee43a0da5891928bbbcd6db755f2039e4d11d0ba898de6270a0"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.light_tank.p32",
+      "source": "artwork/unit_role/light_tank_32.png",
+      "sha256": "08910fa437dce0919497c3a07f5e83df1b21e6a194823005d0bd6d62e8e08231"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.light_tank.p48",
+      "source": "artwork/unit_role/light_tank_48.png",
+      "sha256": "ec60821070c0891131567d1d74464be611a18413ae3473131495bf0dccb74565"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.light_tank.p64",
+      "source": "artwork/unit_role/light_tank_64.png",
+      "sha256": "e1c28480579cfbba43f7ac3f95647c78551a2740d351dec0a9afd0f35651df9d"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.logistics.p16",
       "source": "artwork/unit_role/logistics_16.png",
       "sha256": "02e68a33c8edd76c418e8bfa30d5bf05acfc23a12b75262f7128c3ca2c966592"
