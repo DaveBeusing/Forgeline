@@ -27,6 +27,7 @@ internal sealed partial class OperationsHudSurface
         var units=UnitLines(report);
         Span<char> text=stackalloc char[256];var b=new OperationsTextBuilder(text);
         b.Append(PlayerSystemHudModel.ResolveMatchResultLabel(experience.MatchStatus));b.Append(" / AFTER ACTION");
+        if(report is {EnemyCommander:not OpponentCommanderId.None}){b.Append(" / ");b.Append(RankText.EnemyCommander(report.EnemyCommander));}
         DebriefLine(panel,8,b.Written,true);
         b=new(text);b.Append(view.SavedReport is null?"CURRENT FIRST/LATEST":"SAVED FIRST/LATEST");
         if(report is not null)

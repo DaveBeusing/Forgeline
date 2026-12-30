@@ -24,6 +24,9 @@ internal readonly record struct ClientSessionRequest(
     /// <summary>Choice for a new match. A restart or a save brings its own.</summary>
     internal MatchDaylight Daylight { get; init; }
 
+    /// <summary>Commander of all computer opponents in a new match. A restart or a save brings its own.</summary>
+    internal OpponentCommanderId Commander { get; init; }
+
     internal static ClientSessionRequest Restart(MatchRuntimeSettings settings) =>
         NewGame(settings with { Scheduler = null, SchedulerOwnership = MatchSchedulerOwnership.None }) with { ReloadScenario = true };
 
@@ -137,7 +140,14 @@ internal static class ClientSessionFactory
         if (composition.Key != request.ScenarioKey || (request.Identity is not null && composition.Identity != request.Identity))
             throw new InvalidOperationException("Resolved scenario differs from the requested session identity.");
         MatchRuntimeSettings settings = request.RuntimeSettings ?? CentralDivideScenario.CreateClient(scheduler, request.Seed, composition: composition);
-        if (request.RuntimeSettings is null) settings = settings with { Scenario = settings.Scenario with { Daylight = request.Daylight } };
+        if (request.RuntimeSettings is null)
+        {
+            MatchScenarioSettings scenario = settings.Scenario with { Daylight = request.Daylight };
+            if (request.Commander != OpponentCommanderId.None)
+                scenario = OpponentCommanders.Apply(scenario, settings.Participants.Where(p => p.IsComputerControlled && scenario.OpponentConfigurations.ContainsKey(p.Player.Value))
+                    .ToDictionary(p => p.Player.Value, _ => request.Commander));
+            settings = settings with { Scenario = scenario };
+        }
 #if FORGELINE_DEVELOPER_TOOLS
         if (settings.InitialDeveloperProfile is { } initial)
         {

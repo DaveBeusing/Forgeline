@@ -21,6 +21,12 @@
 <data name="NoRiver" xml:space="preserve"><value>OHNE FLUSS</value></data>
 <data name="OneRiver" xml:space="preserve"><value>EIN FLUSS</value></data>
 <data name="TwoRivers" xml:space="preserve"><value>ZWEI FLUESSE</value></data>
+<data name="Commander" xml:space="preserve"><value>GEGNERISCHER KOMMANDEUR</value></data>
+<data name="CommanderRandom" xml:space="preserve"><value>ZUFALL</value></data>
+<data name="CommanderHammer" xml:space="preserve"><value>HAMMER / GROSSE PANZERTRUPPE</value></data>
+<data name="CommanderFox" xml:space="preserve"><value>FUCHS / STREIFZUEGE UND FLANKEN</value></data>
+<data name="CommanderWall" xml:space="preserve"><value>MAUER / VERSCHANZT SICH</value></data>
+<data name="CommanderForeman" xml:space="preserve"><value>VORARBEITER / SPAET STARK</value></data>
 <data name="Daylight" xml:space="preserve"><value>TAGESZEIT</value></data>
 <data name="ClearDay" xml:space="preserve"><value>KLARER TAG</value></data>
 <data name="Overcast" xml:space="preserve"><value>BEWOELKT</value></data>

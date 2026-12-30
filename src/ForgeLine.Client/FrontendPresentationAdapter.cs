@@ -73,6 +73,7 @@ internal static class FrontendPresentationAdapter
     internal static FrontendSurfaceView NewGame(NewGameModel model)
     {
         string Text(string key) => SeededSkirmishText.Get(key);
+        string Commander() => Text(model.Configuration.Commander is { } commander ? "Commander" + commander : "CommanderRandom");
         var lines = new List<FrontendDetailLineView>();
         void Add(string label, string value, bool selectable = false, bool decrease = false, bool increase = false,
             bool warning = false, FrontendValueKind kind = FrontendValueKind.Text) => lines.Add(new(label, value, warning,
@@ -86,6 +87,7 @@ internal static class FrontendPresentationAdapter
             Add("BATTLEFIELD", model.Configuration.MapName);
             if (!string.IsNullOrEmpty(model.SelectedScenario.Description)) Add("GEOGRAPHY", model.SelectedScenario.Description);
             Add("FACTION", model.Configuration.FactionName);
+            Add(Text("Commander"), Commander(), true, true, true, kind: FrontendValueKind.Choice);
             Add(Text("Daylight"), Text(model.Configuration.Daylight.ToString()), true, true, true, kind: FrontendValueKind.Choice);
             Add("SEED", model.Configuration.Seed.ToString(System.Globalization.CultureInfo.InvariantCulture),
                 decrease: model.Configuration.Seed > 0, increase: model.Configuration.Seed < ulong.MaxValue);
@@ -112,6 +114,7 @@ internal static class FrontendPresentationAdapter
         Choice("Water", draft.Water.ToString());
         Choice("Starts", draft.Options.Starts.ToString());
         Choice("Daylight", model.Configuration.Daylight.ToString());
+        Add(Text("Commander"), Commander(), !busy, !busy, !busy, kind: FrontendValueKind.Choice);
         Add(Text("Players"), draft.Players.ToString(System.Globalization.CultureInfo.InvariantCulture));
         Add(Text("Randomize"), Text("Action"), !busy);
         Add(Text("RandomCombination"), Text("Action"), !busy);

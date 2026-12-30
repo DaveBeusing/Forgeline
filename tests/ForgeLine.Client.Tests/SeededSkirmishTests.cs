@@ -347,6 +347,47 @@ public sealed class SeededSkirmishTests
     }
 
     [Fact]
+    public async Task CommanderChoiceReachesTheMatchItsSaveAndItsRestart()
+    {
+        using var directory = new TemporaryMaps(); var model = new NewGameModel();
+        using var controller = new NewGameSelectionController(model, directory.Store, new Clipboard());
+        var layout = FrontendDesign.ResolveLayout(1920, 1080);
+        Assert.Null(model.Configuration.Commander);
+        // Random belongs to the seed.
+        Assert.Equal(OpponentCommanders.Draw(model.Configuration.Seed), controller.Primary()!.Value.Commander);
+        foreach (SkirmishMapKind kind in new[] { SkirmishMapKind.Authored, SkirmishMapKind.Generated })
+        {
+            model.SelectMapKind(kind); model.FocusRow(model.CommanderRow);
+            var input = new InputState(); input.Apply(PlatformInputEvent.KeyChanged(PlatformInputEventKind.KeyDown, PlatformKey.Right));
+            Assert.Null(controller.Handle(input, layout, false, false, false));
+            var focused = Assert.Single(FrontendPresentationAdapter.NewGame(model).DetailLines, line => line.IsFocused);
+            Assert.Equal(SeededSkirmishText.Get("Commander" + model.Configuration.Commander), focused.Value);
+            Assert.NotEqual("Commander" + model.Configuration.Commander, focused.Value);
+        }
+        Assert.Equal(OpponentCommanderId.Fox, model.Configuration.Commander);
+        Assert.Null(controller.Primary()); await Complete(controller);
+        Assert.Equal(OpponentCommanderId.Fox, controller.Primary()!.Value.Commander);
+
+        model.SelectMapKind(SkirmishMapKind.Authored);
+        using var session = ClientSessionFactory.CreateOwned(controller.Primary()!.Value, _ => { }, Token);
+        Assert.Equal(OpponentCommanderId.Fox, Commander(session.Runtime));
+        session.Runtime.Simulation.RunTicks(20, Token);
+        string path = System.IO.Path.Combine(directory.Path, "fox.save.json");
+        MatchPersistenceSerializer.WriteSaveCancellable(path, MatchPersistenceService.CaptureSave(session.Runtime), Token);
+        using var restored = ClientSessionFactory.CreateOwned(ClientSessionRequest.Load(new("fox", "fox", path, 20, LoadGameEntryState.Available)), _ => { }, Token);
+        Assert.Equal(OpponentCommanderId.Fox, Commander(restored.Runtime));
+        using var restarted = ClientSessionFactory.CreateOwned(ClientSessionRequest.Restart(restored.Runtime.RuntimeSettings), _ => { }, Token);
+        Assert.Equal(OpponentCommanderId.Fox, Commander(restarted.Runtime));
+        model.AdjustCommander(-1); model.AdjustCommander(-1);
+        Assert.Null(model.Configuration.Commander);
+        model.AdjustCommander(-1);
+        Assert.Equal(OpponentCommanderId.Foreman, model.Configuration.Commander);
+
+        static OpponentCommanderId Commander(MatchRuntime match) => match.RuntimeSettings.Scenario.OpponentConfigurations
+            [match.RuntimeSettings.Participants.First(p => p.IsComputerControlled).Player.Value].Commander.Id;
+    }
+
+    [Fact]
     public async Task CandidateMustMatchTheRequestedSeedAndPreset()
     {
         using var directory = new TemporaryMaps(); var model = new NewGameModel(); model.SelectMapKind(SkirmishMapKind.Generated);

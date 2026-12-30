@@ -77,6 +77,9 @@ Easy uses no smoke, no suppressive fire, no mortars, no field defences, storms n
 and does not save its veterans. Standard and Hard have the same tools. Hard only
 decides more often.
 
+A [commander](SkirmishOpponent.md#commanders) adds a style to a difficulty. It never changes the reaction time,
+the production queue or the tools. `Identify` then reports both keys, for example `skirmish.hard.v1+commander.fox.v1`.
+
 At 20 Hz, strategic cadences correspond to 2, 1 and 0.5 seconds. They alter
 strategic planning, not weapon simulation or local unit reflexes. Bounded attack
 and queue limits allow more coordination/lookahead only when units can actually

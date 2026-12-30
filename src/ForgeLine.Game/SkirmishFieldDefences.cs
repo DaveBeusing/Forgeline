@@ -13,8 +13,6 @@ public sealed partial class SkirmishOpponentSystem
     private const int UnfinishedDefences = 2;
     private const float NearestLineMeters = 90, FarthestLineMeters = 210, LineStepMeters = 20;
     private const float SideThreatMeters = 700, WorkerReachMeters = 260, SamePieceMeters = 5;
-    /// <summary>Field defences never take the Steel that factories and buildings wait for.</summary>
-    private const double SpareSteel = 300;
 
     // Guns decide more matches than anything else. The second one comes before support teams and everything that costs Steel in a line.
     private static bool HasFullBattery(OwnedState owned) =>
@@ -36,12 +34,12 @@ public sealed partial class SkirmishOpponentSystem
     {
         EntityRegistry entities = context.Entities;
         if (!configuration.Tools.HasFlag(OpponentTools.FieldDefences)) return;
-        SendWorkers(context, controller, owned, squads: intelligence.Contacts.Any(contact => !IsIgnoredIdentity(contact.IdentityKey) &&
+        SendWorkers(context, controller, owned, squads: configuration.Commander.DefendsEarly || intelligence.Contacts.Any(contact => !IsIgnoredIdentity(contact.IdentityKey) &&
             HorizontalDistanceSquared(contact.LastKnownPosition, controller.HomePosition) <= SideThreatMeters * SideThreatMeters));
-        if (owned.FieldSites.Count >= UnfinishedDefences || !HasLiveCoreAssaultForce(owned, configuration) || HasPendingBuildRequest(context, controller.Player, fieldDefences: true)) return;
+        if (owned.FieldSites.Count >= UnfinishedDefences || !configuration.Commander.DefendsEarly && !HasLiveCoreAssaultForce(owned, configuration) || HasPendingBuildRequest(context, controller.Player, fieldDefences: true)) return;
 
         Vector3 enemy = SelectDeepOffensiveWaypoint(controller) - controller.HomePosition;
-        bool steel = StoredQuantity(economy, ResourceIds.Steel) >= SpareSteel && HasFullBattery(owned);
+        bool steel = StoredQuantity(economy, ResourceIds.Steel) >= configuration.Commander.DefenceSteel && (configuration.Commander.DefendsEarly || HasFullBattery(owned));
         if (Continue(Side(enemy), Vector3.Normalize(enemy with { Y = 0 }))) return;
         // Whoever comes from another side gets a second line in his way.
         foreach (IntelligenceContact contact in intelligence.Contacts)

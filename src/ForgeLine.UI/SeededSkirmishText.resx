@@ -21,6 +21,12 @@
 <data name="NoRiver" xml:space="preserve"><value>NO RIVER</value></data>
 <data name="OneRiver" xml:space="preserve"><value>ONE RIVER</value></data>
 <data name="TwoRivers" xml:space="preserve"><value>TWO RIVERS</value></data>
+<data name="Commander" xml:space="preserve"><value>ENEMY COMMANDER</value></data>
+<data name="CommanderRandom" xml:space="preserve"><value>RANDOM</value></data>
+<data name="CommanderHammer" xml:space="preserve"><value>HAMMER / LARGE ARMORED FORCE</value></data>
+<data name="CommanderFox" xml:space="preserve"><value>FOX / RAIDS AND FLANKS</value></data>
+<data name="CommanderWall" xml:space="preserve"><value>WALL / FORTIFIES</value></data>
+<data name="CommanderForeman" xml:space="preserve"><value>FOREMAN / STRONG LATE</value></data>
 <data name="Daylight" xml:space="preserve"><value>TIME OF DAY</value></data>
 <data name="ClearDay" xml:space="preserve"><value>CLEAR DAY</value></data>
 <data name="Overcast" xml:space="preserve"><value>OVERCAST</value></data>
