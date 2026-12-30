@@ -559,6 +559,7 @@ public sealed class MatchRuntime : IDisposable
                 intelligenceAvailability,
                 terrainLineOfFire)
             {
+                Terrain = terrain,
                 DebugCaptureEnabled =
                     runtimeSettings.EnableDebugCapture
             };
@@ -878,7 +879,7 @@ public sealed class MatchRuntime : IDisposable
         services.CostPolicy = costPolicy;
         services.ConveyorFlow = conveyorFlow;
         services.CoverAdvance = coverAdvance;
-        services.FireObstacles = new FireObstacleFinder(weapons, inventories, intelligence, intelligenceAvailability, terrainLineOfFire);
+        services.FireObstacles = new FireObstacleFinder(weapons, inventories, intelligence, intelligenceAvailability, terrainLineOfFire) { Terrain = terrain };
         services.Shots = new ShotForecaster(weapons, new(weapons, armor, artilleryWeapons, cover), intelligence);
         services.InfantryCover = infantryCover;
         services.Cover = cover;
