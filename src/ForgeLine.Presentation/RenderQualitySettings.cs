@@ -7,6 +7,9 @@ public enum TextureDetailQuality { Full, Half, Quarter }
 
 public readonly record struct RenderQualitySettings
 {
+    /// <summary>Size of the world on Low, relative to the window. Several pictures together make up for it.</summary>
+    public const float LowResolutionScale = .6f;
+
     public RenderQualitySettings() { }
     public RenderQuality Quality { get; init; } = RenderQuality.Medium;
     public GraphicsPostProcessingSettings ColorGrade { get; init; } = GraphicsPostProcessingSettings.Neutral;
@@ -14,6 +17,8 @@ public readonly record struct RenderQualitySettings
     /// <summary>Pictures per second that the world gives up size for, down to <see cref="SmallestResolutionScale"/>. Zero keeps the size.</summary>
     public int? HeldFrameRate { get; init; }
     public float? SmallestResolutionScale { get; init; }
+    /// <summary>Leaves out expensive parts of the picture step by step while the graphics card stays too slow. On unless turned off.</summary>
+    public bool? OverloadRelief { get; init; }
     public AntialiasingMode? Antialiasing { get; init; }
     public DirectionalShadowQuality? Shadows { get; init; }
     public AmbientOcclusionQuality? AmbientOcclusion { get; init; }
@@ -76,45 +81,23 @@ public readonly record struct RenderQualitySettings
         while (true)
         {
             RenderQualityProfile profile = Profile(active, true, reason);
-            if (!availableBytes.HasValue || Payload(profile) <= availableBytes.Value) return profile;
+            if (!availableBytes.HasValue || profile.MemoryBytes(width, height, buffers) <= availableBytes.Value) return profile;
             if (active == RenderQuality.Low) return Profile(active, false, "Insufficient budget for linear scene targets.");
             active--;
             reason = "Quality reduced to fit the available graphics budget.";
-        }
-
-        ulong Payload(RenderQualityProfile profile)
-        {
-            int w = Math.Max(1, (int)Math.Ceiling(width * (double)profile.ResolutionScale));
-            int h = Math.Max(1, (int)Math.Ceiling(height * (double)profile.ResolutionScale));
-            ulong textureAllowance = (64UL * 1024 * 1024) >> (2 * (int)profile.Textures);
-            bool enlarges = profile.PostProcessing.Temporal && (profile.ResolutionScale < 1 || profile.VariableScale);
-            ulong world = checked((ulong)w * (ulong)h);
-            // What follows after a small world was enlarged has the size of the window.
-            if (enlarges) (w, h) = (width, height);
-            return checked(world * (8 + 4) +
-                (profile.ResolutionScale < 1 || enlarges ? (ulong)width * (ulong)height * 4 : 0) + (enlarges ? (ulong)width * (ulong)height * 8 : 0) + textureAllowance +
-                (profile.AmbientOcclusion.Enabled ? world * 2 : 0) +
-                (profile.Reflections ? (ulong)((w + 1) / 2) * (ulong)((h + 1) / 2) * 8 : 0) +
-                // Motion, and the smoothed picture of this frame and of the one before.
-                (profile.PostProcessing.Temporal ? world * 4 + (ulong)w * (ulong)h * (2 * 8) : 0) +
-                // The colored picture, two sets of shrinking pictures for the glow, and the color table.
-                (profile.PostProcessing.InSteps ? (ulong)w * (ulong)h * 7 + 256 * 1024 : 0) +
-                (ulong)GraphicsAirFrame.BytesFor(profile.AirLight) + (ulong)profile.Shadows.PayloadBytes + (ulong)profile.Shadows.ConstantUploadPayloadBytes(buffers) +
-                (ulong)profile.Particles.GroundMarkCapacity * GraphicsParticle.SizeInBytes * (ulong)buffers + 12 +
-                (ulong)profile.Particles.Capacity * GraphicsParticle.SizeInBytes);
         }
 
         RenderQualityProfile Profile(RenderQuality selected, bool linear, string? fallback)
         {
             bool limited = selected < input.Quality || software;
             int tier = Math.Min((int)selected, (int)RenderQuality.High);
-            var shadow = input.Shadows ?? (DirectionalShadowQuality)(tier + 1);
+            var shadow = input.Shadows ?? (DirectionalShadowQuality)((int)selected + 1);
             var particles = input.Particles ?? (ParticleQuality)((int)selected + 1);
             var textures = input.Textures ?? (selected == RenderQuality.Low ? TextureDetailQuality.Quarter : TextureDetailQuality.Full);
             var detail = input.ObjectDetail ?? selected;
             if (limited)
             {
-                shadow = (DirectionalShadowQuality)Math.Min((int)shadow, tier + 1);
+                shadow = (DirectionalShadowQuality)Math.Min((int)shadow, (int)selected + 1);
                 particles = (ParticleQuality)Math.Min((int)particles, (int)selected + 1);
                 textures = (TextureDetailQuality)Math.Max((int)textures, selected == RenderQuality.Low ? 2 : 0);
                 detail = (RenderQuality)Math.Min((int)detail, (int)selected);
@@ -122,14 +105,16 @@ public readonly record struct RenderQualitySettings
             var atmosphere = input.Atmosphere ?? (selected == RenderQuality.Low ? AtmosphereQuality.Disabled : AtmosphereQuality.Height);
             // Several pictures together replace what a smaller one leaves out. Holding a frame rate is only possible that way.
             bool holds = input.HeldFrameRate > 0;
-            var aa = holds ? AntialiasingMode.Temporal : input.Antialiasing ?? (input.ResolutionScale < 1 ? AntialiasingMode.Temporal : selected == RenderQuality.Low ? AntialiasingMode.Disabled :
-                selected >= RenderQuality.High ? AntialiasingMode.High : AntialiasingMode.Low);
-            var occlusion = input.AmbientOcclusion ?? (AmbientOcclusionQuality)tier;
-            if (limited) occlusion = (AmbientOcclusionQuality)Math.Min((int)occlusion, tier);
-            var cover = input.GroundCover ?? (GroundCoverDensity)(tier + 1);
+            // Low is the level for graphics chips without memory of their own. Fewer pixels help there more than anything else.
+            float scale = input.ResolutionScale ?? (selected == RenderQuality.Low && !limited ? LowResolutionScale : 1);
+            var aa = holds ? AntialiasingMode.Temporal : input.Antialiasing ?? (scale < 1 || selected == RenderQuality.Ultra ? AntialiasingMode.Temporal : selected == RenderQuality.Low ? AntialiasingMode.Disabled :
+                selected == RenderQuality.High ? AntialiasingMode.High : AntialiasingMode.Low);
+            var occlusion = input.AmbientOcclusion ?? (AmbientOcclusionQuality)(int)selected;
+            if (limited) occlusion = (AmbientOcclusionQuality)Math.Min((int)occlusion, (int)selected);
+            var cover = input.GroundCover ?? (GroundCoverDensity)((int)selected + 1);
             // Software rendering only grows it when asked: thousands of blades would take most of the frame.
             if (software) cover = input.GroundCover ?? GroundCoverDensity.Off;
-            else if (limited) cover = (GroundCoverDensity)Math.Min((int)cover, tier + 1);
+            else if (limited) cover = (GroundCoverDensity)Math.Min((int)cover, (int)selected + 1);
             if (software || !linear || !occlusionSupported) occlusion = AmbientOcclusionQuality.Disabled;
             // A capped preset falls back to the best mode that works on a single picture.
             if (limited)
@@ -170,9 +155,10 @@ public readonly record struct RenderQualitySettings
                 AmbientOcclusion = new(occlusion) { ContactShadows = occlusion != AmbientOcclusionQuality.Disabled && selected >= RenderQuality.High },
                 AirLight = air,
                 Reflections = linear && !software && selected >= RenderQuality.High,
-                ResolutionScale = linear ? input.ResolutionScale ?? 1 : 1,
+                ResolutionScale = linear ? scale : 1,
                 HeldFrameRate = linear && holds && aa == AntialiasingMode.Temporal ? input.HeldFrameRate!.Value : 0,
-                SmallestResolutionScale = Math.Min(input.SmallestResolutionScale ?? GraphicsSceneOutputSettings.SmallestScale, input.ResolutionScale ?? 1),
+                SmallestResolutionScale = Math.Min(input.SmallestResolutionScale ?? GraphicsSceneOutputSettings.SmallestScale, scale),
+                RelievesOverload = linear && !software && (input.OverloadRelief ?? true),
                 Textures = linear ? textures : TextureDetailQuality.Quarter,
                 VegetationMotion = !limited || selected != RenderQuality.Low ? input.VegetationMotion ?? selected != RenderQuality.Low : false,
                 GroundCover = new(cover),
@@ -215,6 +201,7 @@ public readonly record struct RenderQualityProfile(RenderQuality Requested, Rend
     /// <summary>Pictures per second that the size of the world adapts to, or zero for a fixed size.</summary>
     public int HeldFrameRate { get; init; }
     public float SmallestResolutionScale { get; init; } = 1;
+    public bool RelievesOverload { get; init; }
     public bool VariableScale => HeldFrameRate > 0 && SmallestResolutionScale < ResolutionScale;
     public TextureDetailQuality Textures { get; init; } = TextureDetailQuality.Full;
     public bool VegetationMotion { get; init; } = true;
@@ -230,4 +217,27 @@ public readonly record struct RenderQualityProfile(RenderQuality Requested, Rend
     public WorldEnvironmentSettings Environment { get; init; } = new();
     public VegetationRenderSettings Vegetation { get; init; } = new();
     public TerrainResidencySettings TerrainResidency { get; init; } = TerrainResidencySettings.Default;
+
+    /// <summary>Estimates the graphics memory of everything that depends on these settings. Models are streamed and not part of it.</summary>
+    public ulong MemoryBytes(int width, int height, int buffers)
+    {
+        int w = Math.Max(1, (int)Math.Ceiling(width * (double)ResolutionScale));
+        int h = Math.Max(1, (int)Math.Ceiling(height * (double)ResolutionScale));
+        ulong textureAllowance = (64UL * 1024 * 1024) >> (2 * (int)Textures);
+        bool enlarges = PostProcessing.Temporal && (ResolutionScale < 1 || VariableScale);
+        ulong world = checked((ulong)w * (ulong)h);
+        // What follows after a small world was enlarged has the size of the window.
+        if (enlarges) (w, h) = (width, height);
+        return checked(world * (8 + 4) +
+            (ResolutionScale < 1 || enlarges ? (ulong)width * (ulong)height * 4 : 0) + (enlarges ? (ulong)width * (ulong)height * 8 : 0) + textureAllowance +
+            (AmbientOcclusion.Enabled ? world * 2 : 0) +
+            (Reflections ? (ulong)((w + 1) / 2) * (ulong)((h + 1) / 2) * 8 : 0) +
+            // Motion, and the smoothed picture of this frame and of the one before.
+            (PostProcessing.Temporal ? world * 4 + (ulong)w * (ulong)h * (2 * 8) : 0) +
+            // The colored picture, two sets of shrinking pictures for the glow, and the color table.
+            (PostProcessing.InSteps ? (ulong)w * (ulong)h * 7 + 256 * 1024 : 0) +
+            (ulong)GraphicsAirFrame.BytesFor(AirLight) + (ulong)Shadows.PayloadBytes + (ulong)Shadows.ConstantUploadPayloadBytes(buffers) +
+            (ulong)Particles.GroundMarkCapacity * GraphicsParticle.SizeInBytes * (ulong)buffers + 12 +
+            (ulong)Particles.Capacity * GraphicsParticle.SizeInBytes);
+    }
 }

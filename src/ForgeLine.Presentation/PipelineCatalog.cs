@@ -76,6 +76,7 @@ public static class PipelineCatalog
         ParticleClouds.CreatePipeline(recorder);
         SceneFinishShaders.CreateAll(recorder);
         AirVolumeShaders.CreateAll(recorder);
+        SpeedTest.CreatePipeline(recorder);
         return recorder.ComputeDescriptions;
     }
 
@@ -91,7 +92,7 @@ public static class PipelineCatalog
         foreach (AtmosphereQuality? atmosphere in (AtmosphereQuality?[])[null, AtmosphereQuality.Disabled, AtmosphereQuality.Height])
         foreach (bool? lights in (bool?[])[null, false, true])
         foreach (bool? detail in (bool?[])[null, false, true])
-        foreach (AmbientOcclusionQuality? occlusion in (AmbientOcclusionQuality?[])[null, AmbientOcclusionQuality.Disabled, AmbientOcclusionQuality.Low, AmbientOcclusionQuality.High])
+        foreach (AmbientOcclusionQuality? occlusion in (AmbientOcclusionQuality?[])[null, AmbientOcclusionQuality.Disabled, AmbientOcclusionQuality.Low, AmbientOcclusionQuality.High, AmbientOcclusionQuality.Ultra])
         foreach (float scale in (float[])[1, .75f])
         foreach (bool temporal in (bool[])[false, true])
         foreach (bool supported in (bool[])[false, true])
