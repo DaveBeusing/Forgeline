@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / 'assets/source/world/textures/terrain/ground'
+OUTPUT = ROOT / 'assets/source/world/textures'
 SIZE = 1024
 SMALL = 512
 Y, X = np.mgrid[:SIZE, :SIZE].astype(np.float32) / SIZE
@@ -223,11 +223,63 @@ def ash():
     return height, color, .95 - .10 * rolled, 7
 
 
+def fresh_snow():
+    # Untouched snow: soft drifts, small dents where clumps fell from above, and grains that catch the light.
+    drift = layers(4, 701, 4, .45) * .5 + .5
+    ripple = np.sin((Y * 9 + layers(4, 711, 3) * 1.4) * 2 * np.pi) * smooth(-.2, .5, layers(5, 715, 3))
+    dents = Cells(22, 721, .4)
+    dent = np.clip(1 - dents.first * 2.6, 0, 1) ** 2 * (dents.random(0) < .35)
+    grain = layers(256, 731, 2)
+    height = .3 + drift * .5 + ripple * .035 - dent * .12 + grain * .012
+    # Hollows turn blue, because only the sky reaches them.
+    tone = (drift - .5) * 12 + ripple * 3 + grain * 5 - dent * 12
+    color = np.asarray([214, 220, 228], np.float32) + tone[..., None] * [1.1, 1, .8]
+    return height, color, .82 - .10 * smooth(.2, .8, grain), 5
+
+
+def trampled_snow():
+    # Pressed snow with steps, clods and places where the frozen ground comes through.
+    base = layers(7, 751, 5) * .5 + .5
+    worn = smooth(-.3, .25, layers(5, 755, 4))
+    clods = Cells(74, 771, .4)
+    step = np.maximum(Cells(27, 761).stones(.8, .18, .34), Cells(38, 765).stones(.55, .16, .34)) * worn
+    lumps = np.clip(1 - clods.first * 1.7, 0, 1) * (.3 + .7 * clods.random(0))
+    fine = layers(128, 781, 3)
+    height = .36 + base * .28 - step * .13 + lumps * .13 + fine * .03
+    color = np.asarray([188, 193, 199], np.float32) + ((base - .5) * 30 - step * 11 + lumps * 12 + fine * 9 + (1 - worn) * 20)[..., None] * [1.06, 1, .88]
+    bare = smooth(.10, .34, layers(24, 791, 5, .62) + (.44 - height) * .8) * worn
+    color = paint(color, [96, 82, 66], fine * 16 + lumps * 14, bare * .85)
+    return height, color, .74 + .18 * bare, 8
+
+
+def frozen_mud():
+    # Churned mud that froze: hard ridges, ice in the hollows and snow blown against the clods.
+    churn = layers(9, 801, 6, .6) * .5 + .5
+    clods = Cells(30, 811, .7)
+    lumps = np.clip(1 - clods.first * 1.35, 0, 1) * (.4 + .6 * clods.random(0))
+    fine = layers(128, 821, 3)
+    height = churn * .5 + lumps * .26 + fine * .03
+    color = np.asarray([82, 73, 63], np.float32) + ((churn - .5) * 40 + lumps * 18 + fine * 9)[..., None] * [1, .95, .86]
+    web = Cells(14, 831, 1.1)
+    crack = 1 - smooth(.01, .05, web.second - web.first)
+    ice = smooth(.31, .24, height)
+    color = paint(color, [126, 142, 152], fine * 8 + crack * 38, ice * .85)
+    # The wind blows from one side.
+    lee = height - np.roll(height, (9, 6), (0, 1))
+    snow = smooth(.01, .12, lee + layers(12, 841, 4) * .08) * (1 - ice)
+    color = paint(color, [206, 212, 220], fine * 8, snow * .9)
+    return height, color, .90 - .62 * ice - .08 * snow, 9
+
+
+# These belong to one climate, all others to the terrain of every map.
+CLIMATES = {'fresh_snow': 'winter', 'trampled_snow': 'winter', 'frozen_mud': 'winter'}
+
 # Texture name, recipe and average color. The averages keep the ground as bright as the maps were tuned for.
 SURFACES = {
     'rocky_scrub': (grass, (107, 114, 82)), 'dry_dirt': (dirt, (127, 108, 81)), 'cracked_earth': (mud, (96, 81, 62)),
     'bedrock': (rock, (130, 128, 118)), 'crushed_gravel': (gravel, (121, 117, 103)), 'concrete_base': (concrete, (152, 150, 138)),
     'dark_ash': (ash, (68, 66, 59)),
+    'fresh_snow': (fresh_snow, (212, 218, 226)), 'trampled_snow': (trampled_snow, (170, 173, 176)), 'frozen_mud': (frozen_mud, (112, 106, 98)),
 }
 
 
@@ -246,7 +298,9 @@ def wide_average(values, reach=48):
 
 
 def save(name, pixels):
-    Image.fromarray(np.clip(np.rint(pixels), 0, 255).astype(np.uint8)).save(OUTPUT / name, optimize=True)
+    folder = OUTPUT / CLIMATES.get(name.rsplit('_', 1)[0], 'terrain') / 'ground'
+    folder.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(np.clip(np.rint(pixels), 0, 255).astype(np.uint8)).save(folder / name, optimize=True)
 
 
 def author(name):
@@ -276,7 +330,6 @@ if __name__ == '__main__':
     parser.add_argument('--output', type=Path, default=OUTPUT)
     options = parser.parse_args()
     OUTPUT = options.output
-    OUTPUT.mkdir(parents=True, exist_ok=True)
     for name in options.names or SURFACES:
         author(name)
         print('Authored', name, flush=True)
