@@ -61,7 +61,14 @@ internal static class ClientSaveCatalog
                             Path.GetFileNameWithoutExtension(path)),
                         path,
                         save.SavedTick,
-                        ForgeLine.UI.LoadGameEntryState.Available));
+                        ForgeLine.UI.LoadGameEntryState.Available)
+                    {
+                        CompositionKey = save.Configuration.CompositionKey,
+                        ManifestSha256 = save.Configuration.Identity?.Generated?.ManifestSha256,
+                        Place = PlaceOf(save.Configuration),
+                        SavedAt = File.GetLastWriteTime(path),
+                        Situation = save.Summary
+                    });
             }
             catch (MatchPersistenceException exception)
             {
@@ -107,6 +114,11 @@ internal static class ClientSaveCatalog
         cancellationToken.ThrowIfCancellationRequested();
         return entries.AsReadOnly();
     }
+
+    internal static string PlaceOf(PersistedMatchConfiguration configuration) => PlaceOf(configuration.CompositionKey, configuration.Identity?.Generated is not null);
+
+    internal static string PlaceOf(string compositionKey, bool generated) => generated ? "GENERATED MAP" :
+        ScenarioRegistry.Default.Descriptors.FirstOrDefault(item => item.Key == compositionKey)?.DisplayName ?? "OTHER MAP";
 
     internal static MatchRuntime Restore(
         ForgeLine.UI.LoadGameEntry entry,
