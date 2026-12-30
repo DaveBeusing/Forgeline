@@ -152,7 +152,14 @@ public readonly record struct AirMovementState(
 public readonly record struct AirHome(Vector3 Position);
 
 /// <summary>A unit that hovers goes down here and stays on the ground. The place may move while it does.</summary>
-public readonly record struct LandingOrder(Vector3 Place);
+public readonly record struct LandingOrder(Vector3 Place)
+{
+    /// <summary>The nose turns this way before it touches down.</summary>
+    public float? Heading { get; init; }
+
+    /// <summary>It lands at the height of the place, which is the deck of a building.</summary>
+    public bool OnDeck { get; init; }
+}
 
 /// <summary>The speed that a flying group keeps, so that its members arrive together.</summary>
 public readonly record struct FlightPace(float MetersPerSecond);

@@ -2,7 +2,7 @@ namespace ForgeLine.Combat;
 
 /// <summary>What a unit is there for. Rules ask for a role, so that a new unit takes part in them without a change to the rule.</summary>
 [Flags]
-public enum UnitRole : ushort
+public enum UnitRole : uint
 {
     None = 0,
     /// <summary>Soldiers on foot. They are drawn, hidden and treated differently from vehicles.</summary>
@@ -31,6 +31,8 @@ public enum UnitRole : ushort
     Jammer = 1 << 14,
     /// <summary>A light vehicle that destroys armour from far away and then leaves.</summary>
     TankHunter = 1 << 15,
+    /// <summary>Hovers, burns fuel and needs a pad.</summary>
+    Helicopter = 1 << 16,
 
     /// <summary>Trucks follow the routes of the logistics network.</summary>
     Truck = CargoTruck | SupplyTruck

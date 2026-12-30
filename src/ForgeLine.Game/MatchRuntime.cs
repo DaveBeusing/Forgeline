@@ -748,6 +748,7 @@ public sealed class MatchRuntime : IDisposable
             new QueuedOrderSystem(intelligence, weapons, artilleryWeapons),
             new ProtectSystem(),
             new JammingSystem(inventories),
+            new HelipadSystem(inventories, combatRuntime, new LandingGround(terrain, spatialIndex, () => navigation.World.Grid)) { CostPolicy = costPolicy },
             new DroneSystem(unitFactory, unitDefinitions, intelligence, inventories, combatRuntime) { CostPolicy = costPolicy },
             tacticalPreparation,
             suppression,

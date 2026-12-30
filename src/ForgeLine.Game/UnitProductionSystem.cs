@@ -455,7 +455,9 @@ public sealed partial class UnitProductionSystem : ISimulationSystem
         EntityId requestEntity,
         UnitDefinition definition)
     {
-        if (!TryFindSpawn(context.Entities, facilityEntity, facility, definition, out Vector3 spawnPosition))
+        bool onDeck = definition.IsHelicopter && context.Entities.HasComponent<Helipad>(facilityEntity);
+        Vector3 spawnPosition = default;
+        if (onDeck ? !HelicopterRules.TryGetFreePad(context.Entities, facilityEntity, out _) : !TryFindSpawn(context.Entities, facilityEntity, facility, definition, out spawnPosition))
         {
             facility.Status = UnitProductionStatus.OutputBlocked;
             facility.BlockReason = UnitProductionBlockReason.OutputBlocked;
@@ -483,11 +485,13 @@ public sealed partial class UnitProductionSystem : ISimulationSystem
                 $"Unit production input commit failed for unit {definition.Id}.");
         }
 
+        if (onDeck) spawnPosition = HelicopterRules.DeckOf(context.Entities, facilityEntity);
         EntityId producedUnit =
             _unitFactory.Create(
                 definition,
                 spawnPosition,
                 facility.Owner);
+        if (onDeck) HelicopterRules.PlaceOnDeck(context.Entities, producedUnit, facilityEntity, context.Tick);
 
         if (context.Entities.TryGetComponent(
                 facilityEntity,

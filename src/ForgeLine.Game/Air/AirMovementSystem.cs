@@ -98,7 +98,7 @@ public sealed class AirMovementSystem : ISimulationSystem
 
         if (movement.Hovers && context.Entities.TryGetComponent(entity, out LandingOrder landing))
         {
-            if (state.Status != FlightStatus.Down) Land(context, index, landing.Place, seconds);
+            if (state.Status != FlightStatus.Down) Land(context, index, landing, seconds);
             return;
         }
 
@@ -218,11 +218,14 @@ public sealed class AirMovementSystem : ISimulationSystem
     {
         home = default;
         if (!double.IsFinite(fuelSeconds) || !context.Entities.TryGetComponent(entity, out AirHome station)) return false;
+        // It already has a pad or waits for one.
+        bool usesPads = context.Entities.TryGetComponent(entity, out Helicopter helicopter);
+        if (usesPads && helicopter.Step != HelicopterStep.Free) return false;
         home = KeepInside(station.Position, movement);
         // The turn and the first acceleration cost time as well.
         float turn = MathF.PI / movement.TurnRateRadiansPerSecond + movement.MaximumSpeed / movement.Acceleration;
         double needed = Vector2.Distance(Horizontal(position), Horizontal(home)) / pace * ReserveFactor +
-            turn + ReserveSeconds;
+            turn + ReserveSeconds + (usesPads ? HelicopterRules.HopSeconds : 0.0);
         return fuelSeconds <= (state.Status == FlightStatus.Returning ? needed * 2.0 : needed);
     }
 
@@ -251,10 +254,11 @@ public sealed class AirMovementSystem : ISimulationSystem
         velocity = velocity == Vector2.Zero ? Vector2.Zero : Vector2.Normalize(velocity) * speed;
         Vector3 next = ClampToMap(flyer.Position +
             new Vector3(velocity.X, -movement.ClimbRate, velocity.Y) * seconds, movement.Radius);
-        bool down = _terrain.TrySampleHeight(next.X, next.Z, out float ground) && next.Y <= ground + movement.Radius;
+        float height = StandingHeight(context.Entities, flyer.Entity, movement);
+        bool down = _terrain.TrySampleHeight(next.X, next.Z, out float ground) && next.Y <= ground + height;
         if (down)
         {
-            next.Y = ground + movement.Radius;
+            next.Y = ground + height;
             TacticalCommandUtilities.RemoveIfPresent<QueuedUnitOrders>(context, flyer.Entity);
             TacticalCommandUtilities.ClearMovementIntent(context, flyer.Entity);
         }
@@ -270,22 +274,31 @@ public sealed class AirMovementSystem : ISimulationSystem
     }
 
     // It first comes above the place and then goes straight down. A place that moves away is followed at the same height.
-    private void Land(SimulationContext context, int index, Vector3 place, float seconds)
+    private void Land(SimulationContext context, int index, in LandingOrder order, float seconds)
     {
         Flyer flyer = _flyers[index];
         AirMovement movement = flyer.Movement;
         Vector3 position = flyer.Position;
         float heading = flyer.State.HeadingRadians;
-        place = KeepInside(place, movement);
+        Vector3 place = KeepInside(order.Place, movement);
         Vector2 velocity = Hover(movement, position, place, PaceOf(context.Entities, flyer.Entity, movement), Vector2.Zero, false, seconds,
             ref heading, Horizontal(flyer.State.Velocity), out _);
         bool above = Vector2.Distance(Horizontal(position), Horizontal(place)) <= LandingMeters;
-        float vertical = Approach(flyer.State.Velocity.Y, above ? -movement.ClimbRate : 0.0f, movement.ClimbRate * 2.0f * seconds);
+        if (above && order.Heading is { } wanted) heading = Turn(flyer.State.HeadingRadians, wanted, movement.TurnRateRadiansPerSecond * seconds);
+        float height = StandingHeight(context.Entities, flyer.Entity, movement);
+        bool known = _terrain.TrySampleHeight(position.X, position.Z, out float ground);
+        float fall = movement.ClimbRate;
+        // Something heavy slows down before it touches the ground.
+        if (known && context.Entities.HasComponent<Helicopter>(flyer.Entity))
+            fall = MathF.Min(fall, 1.0f + 0.5f * MathF.Max(0.0f, position.Y - height - (order.OnDeck ? MathF.Max(ground, order.Place.Y) : ground)));
+        float vertical = Approach(flyer.State.Velocity.Y, above ? -fall : 0.0f, movement.ClimbRate * 2.0f * seconds);
         Vector3 next = ClampToMap(position + new Vector3(velocity.X, vertical, velocity.Y) * seconds, movement.Radius);
         bool down = false;
-        if (_terrain.TrySampleHeight(next.X, next.Z, out float ground) && next.Y <= ground + movement.Radius)
+        known = _terrain.TrySampleHeight(next.X, next.Z, out ground);
+        if (order.OnDeck && above) ground = MathF.Max(ground, order.Place.Y);
+        if (known && next.Y <= ground + height)
         {
-            next.Y = ground + movement.Radius;
+            next.Y = ground + height;
             down = above;
         }
 
@@ -299,6 +312,10 @@ public sealed class AirMovementSystem : ISimulationSystem
             ObservedOrderTick = SimulationTick.Zero
         });
     }
+
+    /// <summary>Height of its middle above the ground after a landing.</summary>
+    private static float StandingHeight(EntityRegistry entities, EntityId entity, in AirMovement movement) =>
+        entities.HasComponent<Helicopter>(entity) ? MathF.Abs(entities.GetComponent<WorldTransform>(entity).Scale.Y) * 0.5f : movement.Radius;
 
     private static Vector2 Hover(in AirMovement movement, Vector3 position, Vector3 target, float pace, Vector2 push, bool crowded, float seconds,
         ref float heading, Vector2 velocity, out bool arrived)

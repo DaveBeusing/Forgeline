@@ -127,7 +127,7 @@ def author(recipe,output,update):
             report[f'{name}.{suffix}']=entry
             if update:
                 meta=SOURCE/(name+(f'_lod{lod}' if state=='intact' and lod else '_'+state if state!='intact' else '')+'.asset.json')
-                d=json.loads(meta.read_text(encoding='utf-8-sig')) if meta.exists() else dict(id='building.directorate.'+name+'.'+state,type='mesh')
+                d=json.loads(meta.read_text(encoding='utf-8-sig')) if meta.exists() else dict(id='building.directorate.'+name+'.'+(f'lod{lod}' if state=='intact' else state),type='mesh')
                 d['source']=path.relative_to(SOURCE).as_posix()
                 d['materialReferences']=['material.directorate.building.'+(state if state in ('unpowered','damaged','critical','destroyed') else 'structural')]
                 d.pop('mechanicalParts',None)
@@ -146,4 +146,4 @@ if __name__=='__main__':
     parser.add_argument('--recipe',type=Path,default=SOURCE/'authoring/operational_buildings.kit.json')
     parser.add_argument('--output',type=Path,default=SOURCE/'sources/operational')
     parser.add_argument('--update-metadata',action='store_true')
-    args=parser.parse_args();author(args.recipe,args.output,args.update_metadata)
+    args=parser.parse_args();author(args.recipe,args.output.resolve(),args.update_metadata)
