@@ -35,6 +35,7 @@ normalized linear RGBA tokens, including alpha; the PNGs declare linear display
 image usage. Do not interpret these numeric bytes as an sRGB color palette.
 Production sprites use flat charcoal interiors, corner radii of 4 to 6 pixels,
 one hairline and a slightly lit top edge. Corner accents and bevels are not used.
+The [military interface](MilitaryInterface.md) replaces this look step by step.
 The center remains uniform behind text. No reference pixels, marks, labels,
 prices, illustrative units or population limits were copied. Canonical marks and
 `Build. Supply. Conquer.` remain owned by their existing renderers.

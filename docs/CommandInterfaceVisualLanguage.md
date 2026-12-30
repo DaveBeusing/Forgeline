@@ -51,6 +51,9 @@ Normal HUD counters are removed; diagnostics remain available through Shift+F1. 
 
 ## Visual Direction
 
+> [!NOTE]
+> The [military interface](MilitaryInterface.md) replaces this direction. New surfaces follow that guide; the rules below describe the skins that are still in use.
+
 The visual identity is **industrial command / tactical operations**: calm charcoal surfaces, legible off-white hierarchy, one amber accent, readable alert colors, and quiet geometry.
 
 - Surfaces are flat and nearly opaque, with one hairline and a corner radius of 4 to 6 pixels. Frames, bevels and corner ornaments are not used.
