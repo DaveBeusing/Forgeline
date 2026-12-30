@@ -1172,14 +1172,14 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         float font = 14 * layout.Scale;
         float line = UiFontMetrics.Default.Description.LineHeight / UiFontMetrics.Default.Description.PixelSize * font;
         if (layout.SafeArea.Width < 16 * layout.Scale || layout.SafeArea.Height < line) return;
-        Span<char> text = stackalloc char[256];
+        Span<char> text = stackalloc char[256], words = stackalloc char[256];
         foreach (var label in draw.Labels)
         {
             if (LastWorldLabels == _worldLabelBounds.Length) break;
             var point = camera.WorldToScreen(label.Position, width, height);
             if (!point.IsVisible) continue;
             float maximumWidth = MathF.Min(400 * layout.Scale, layout.SafeArea.Width);
-            var visible = NotificationText.Ellipsized(label.Text, maximumWidth - 8 * layout.Scale, font, text);
+            var visible = NotificationText.Ellipsized(HudText.Say(label.Text, words), maximumWidth - 8 * layout.Scale, font, text);
             float labelWidth = UiFontMetrics.Default.Measure(visible, font) + 8 * layout.Scale;
             var bounds = new HudRect(Math.Clamp(point.Position.X - labelWidth * .5f, layout.SafeArea.X,
                 layout.SafeArea.Right - labelWidth), point.Position.Y - line, labelWidth, line + 4 * layout.Scale);
@@ -1218,7 +1218,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         float line = lineRatio * font;
         var bounds = state.Panel with { Height = MathF.Min(state.Panel.Height, line * rows + 2 * padding) };
         if (bounds.IsEmpty) return;
-        ulong revision = unchecked((uint)HashCode.Combine(placement.State, placement.Title, placement.Reason, placement.Hint, placement.PortInformation));
+        ulong revision = unchecked((uint)HashCode.Combine(placement.State, placement.Title, placement.Reason, placement.Hint, placement.PortInformation, placement.Power));
         var visual = new NotificationStackLayout(bounds, font, 1,
             new(new(default, Local: true), bounds, default, default, default, false, revision));
         _placementMotion.Update(visual, placement.SessionId, layout, now, animate && !conveyor && !ports);
@@ -1245,13 +1245,20 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             bounds.Y + (bounds.Height - iconSize) * .5f, iconSize, width, height, opacity);
         Span<char> buffer = stackalloc char[512];
         var text = new HudTextBuilder(buffer);
-        text.Append(placement.Title ?? "");
+        Span<char> words = stackalloc char[256], hint = stackalloc char[256];
+        text.Append(HudText.Get(placement.Title ?? ""));
         text.Append(" / ");
-        text.Append(placement.Reason ?? "");
+        text.Append(HudText.Say(placement.Reason, words));
+        if (!string.IsNullOrEmpty(placement.Power))
+        {
+            text.Append(" / ");
+            text.Append(HudText.Say(placement.Power, words));
+        }
+        ReadOnlySpan<char> spokenHint = HudText.Say(placement.Hint, hint);
         if (!conveyor && !ports)
         {
             text.Append(" / ");
-            text.Append(placement.Hint ?? "");
+            text.Append(spokenHint);
         }
         var content = new HudRect(bounds.X + padding * 2 + iconSize,
             rows > 1 ? bounds.Y + padding : bounds.Y + (bounds.Height - line) * .5f,
@@ -1261,7 +1268,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         for (int row = 0; row < rows; row++)
         {
             if (ports && row == 1) remaining = placement.PortInformation.AsSpan();
-            if (rows > 1 && row == rows - 1) remaining = placement.Hint.AsSpan();
+            if (rows > 1 && row == rows - 1) remaining = spokenHint;
             scoped ReadOnlySpan<char> visible;
             if ((!ports && conveyor && row == 0) || (ports && row == 1))
             {
@@ -2314,6 +2321,11 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                 _length +=
                     value.Length;
             }
+        }
+
+        public void Append(ReadOnlySpan<char> value)
+        {
+            if (value.TryCopyTo(_buffer[_length..])) _length += value.Length;
         }
 
         public void Append(

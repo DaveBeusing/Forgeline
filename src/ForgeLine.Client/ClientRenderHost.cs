@@ -680,10 +680,11 @@ internal sealed partial class ClientRenderHost : IDisposable
                 new DebugDrawRenderer(
                     graphics,
                     depthEnabled: false,
-                    lineWidthPixels: 3.0f);
+                    lineWidthPixels: 3.0f,
+                    edgePixels: RtsSelectionVisualStyle.EdgePixels);
             using var selectedOrderRenderer =
-                new DebugDrawRenderer(graphics, depthEnabled: false, lineWidthPixels: 1.0f,
-                    maximumLines: 8192);
+                new DebugDrawRenderer(graphics, depthEnabled: false, lineWidthPixels: 2.0f,
+                    maximumLines: 8192, edgePixels: RtsSelectionVisualStyle.EdgePixels);
             var selectedOrderOverlay = new SelectedUnitOrderOverlay();
             using var debugDrawRenderer =
                 new DebugDrawRenderer(

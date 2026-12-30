@@ -18,7 +18,7 @@ public static class BuildingConstructionDebugVisualization
             ? validColor
             : invalidColor;
 
-        debugDraw.Box(preview.Bounds, color);
+        DrawOutline(debugDraw, preview.Bounds, color);
         if (preview.GridEnvelope is ForgeLine.World.AxisAlignedBounds reserved)
         {
             // A shallow outline shows reserved cells without expanding the mesh.
@@ -62,15 +62,33 @@ public static class BuildingConstructionDebugVisualization
 
         if (!label) return;
 
-        string state = preview.IsValid
-            ? "VALID"
-            : preview.Failure.ToString();
+        // The bar at the edge says the same, but the player looks at the place.
+        string state = preview.IsValid ? string.Empty : ": " + HudText.Get(PlayerActionDockHudModel.ResolvePlacementFailureLabel(preview.Failure));
 
         debugDraw.Label(
             preview.Bounds.Center +
             new Vector3(0.0f, preview.Bounds.Extents.Y + 2.0f, 0.0f),
-            $"{preview.DisplayName} [{state}]",
+            HudText.Get(preview.DisplayName) + state,
             color);
+    }
+
+    // The whole outline on the ground and only the corners above it, so that the ground inside stays visible.
+    private static void DrawOutline(DebugDraw draw, in ForgeLine.World.AxisAlignedBounds bounds, Vector4 color)
+    {
+        Vector3 low = bounds.Minimum, high = bounds.Maximum;
+        Vector3 arm = (high - low) * .22f;
+        for (int corner = 0; corner < 4; corner++)
+        {
+            float x = corner is 0 or 3 ? low.X : high.X, z = corner < 2 ? low.Z : high.Z;
+            float nextX = corner < 2 ? high.X : low.X, nextZ = corner is 1 or 2 ? high.Z : low.Z;
+            float inX = x == low.X ? arm.X : -arm.X, inZ = z == low.Z ? arm.Z : -arm.Z;
+            Vector3 foot = new(x, low.Y, z), top = new(x, high.Y, z);
+            draw.Line(foot, new(nextX, low.Y, nextZ), color);
+            draw.Line(foot, foot + Vector3.UnitY * arm.Y, color);
+            draw.Line(top, top - Vector3.UnitY * arm.Y, color);
+            draw.Line(top, top + Vector3.UnitX * inX, color);
+            draw.Line(top, top + Vector3.UnitZ * inZ, color);
+        }
     }
 
     /// <summary>Draws every segment of a planned line. A warning is written at its end.</summary>

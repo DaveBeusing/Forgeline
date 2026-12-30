@@ -1391,4 +1391,120 @@
   <data name="ENDCAP" xml:space="preserve"><value>Closes the end of the belt</value></data>
   <data name="SEALED SOCKET" xml:space="preserve"><value></value></data>
   <data name="NO THROUGH FLOW" xml:space="preserve"><value></value></data>
+  <data name="Placement.Entrance" xml:space="preserve"><value>Entrance</value></data>
+  <data name="Placement.Road" xml:space="preserve"><value>To the road</value></data>
+  <data name="Placement.NoRoad" xml:space="preserve"><value>No road near, no deliveries</value></data>
+  <data name="Placement.In" xml:space="preserve"><value>Goods come in from the</value></data>
+  <data name="Placement.Out" xml:space="preserve"><value>Goods go out to the</value></data>
+  <data name="Placement.North" xml:space="preserve"><value>north</value></data>
+  <data name="Placement.South" xml:space="preserve"><value>south</value></data>
+  <data name="Placement.East" xml:space="preserve"><value>east</value></data>
+  <data name="Placement.West" xml:space="preserve"><value>west</value></data>
+  <data name="ADDS # POWER" xml:space="preserve"><value>Adds # power</value></data>
+  <data name="NEEDS # POWER, # FREE" xml:space="preserve"><value>Needs # power, # free</value></data>
+  <data name="NEEDS # POWER, ONLY # FREE" xml:space="preserve"><value>Needs # power, but only # free</value></data>
+  <data name="Q E ROTATE" xml:space="preserve"><value>Q and E turn it</value></data>
+  <data name="ESC CANCEL" xml:space="preserve"><value>Esc stops</value></data>
+  <data name="LEFT CLICK REQUEST" xml:space="preserve"><value>Click to build</value></data>
+  <data name="RMB CANCEL" xml:space="preserve"><value>Right click stops</value></data>
+  <data name="RMB ESC CANCEL UNSENT" xml:space="preserve"><value>Right click or Esc stops the rest</value></data>
+  <data name="TAB BEND" xml:space="preserve"><value>Tab changes the bend</value></data>
+  <data name="T TIER" xml:space="preserve"><value>T changes the height</value></data>
+  <data name="V EDIT" xml:space="preserve"><value>V changes the tool</value></data>
+  <data name="T#" xml:space="preserve"><value>Height #</value></data>
+  <data name="CONVEYOR" xml:space="preserve"><value>Conveyor</value></data>
+  <data name="FIELD DEFENCES" xml:space="preserve"><value>Field defences</value></data>
+  <data name="HOLD LEFT AND DRAG A LINE" xml:space="preserve"><value>Hold the left button and draw a line</value></data>
+  <data name="MOVE OWN TROOPS TO THIS PLACE FIRST" xml:space="preserve"><value>Move own troops here first</value></data>
+  <data name="# SEGMENT" xml:space="preserve"><value># piece</value></data>
+  <data name="# SEGMENTS" xml:space="preserve"><value># pieces</value></data>
+  <data name="# OF # SEGMENTS" xml:space="preserve"><value># of # pieces</value></data>
+  <data name="MATERIALS ONLY FOR # SEGMENT" xml:space="preserve"><value>Material only for # piece</value></data>
+  <data name="MATERIALS ONLY FOR # SEGMENTS" xml:space="preserve"><value>Material only for # pieces</value></data>
+  <data name="MATERIALS ONLY FOR # OF # SEGMENTS" xml:space="preserve"><value>Material only for # of # pieces</value></data>
+  <data name="RELEASE TO BUILD ANYWAY" xml:space="preserve"><value>Release to build anyway</value></data>
+  <data name="ENCLOSES # OWN UNIT" xml:space="preserve"><value>Locks in # own unit</value></data>
+  <data name="ENCLOSES # OWN UNITS" xml:space="preserve"><value>Locks in # own units</value></data>
+  <data name="CUTS OFF # OWN BUILDING" xml:space="preserve"><value>Cuts off # own building</value></data>
+  <data name="CUTS OFF # OWN BUILDINGS" xml:space="preserve"><value>Cuts off # own buildings</value></data>
+  <data name="BLOCKS A SUPPLY ROAD" xml:space="preserve"><value>Blocks a supply road</value></data>
+  <data name="SELECT INPUT OR OUTPUT" xml:space="preserve"><value>Click an input or output</value></data>
+  <data name="SHIFT FOR DUAL-ROLE INPUT" xml:space="preserve"><value>Shift picks the input</value></data>
+  <data name="INPUT SNAPPED" xml:space="preserve"><value>Input found</value></data>
+  <data name="OUTPUT SNAPPED" xml:space="preserve"><value>Output found</value></data>
+  <data name="CLICK TO START" xml:space="preserve"><value>Click to start</value></data>
+  <data name="SELECT COMPATIBLE OUTPUT" xml:space="preserve"><value>Click a fitting output</value></data>
+  <data name="SELECT COMPATIBLE INPUT" xml:space="preserve"><value>Click a fitting input</value></data>
+  <data name="MATERIAL FLOW OUTPUT TO INPUT" xml:space="preserve"><value>Goods run from output to input</value></data>
+  <data name="CHOOSE INPUT" xml:space="preserve"><value>Click an input</value></data>
+  <data name="CLICK BUILDING OR BELT INPUT" xml:space="preserve"><value>at a building or belt</value></data>
+  <data name="CHECKING PLACEMENT" xml:space="preserve"><value>Checking the place</value></data>
+  <data name="CLICK TO REMOVE" xml:space="preserve"><value>Click to remove</value></data>
+  <data name="CLICK TO BUILD" xml:space="preserve"><value>Click to build</value></data>
+  <data name="SNAPPED" xml:space="preserve"><value>Connected</value></data>
+  <data name="# STEEL" xml:space="preserve"><value># steel</value></data>
+  <data name="NEED # STEEL" xml:space="preserve"><value>Needs # steel</value></data>
+  <data name="AVAILABLE #" xml:space="preserve"><value># in stock</value></data>
+  <data name="CHOOSE START AND END" xml:space="preserve"><value>Choose start and end</value></data>
+  <data name="AMBIGUOUS SOCKET" xml:space="preserve"><value>Several connections at this place</value></data>
+  <data name="SEPARATE OVERLAPPING CONNECTIONS" xml:space="preserve"><value>move them apart</value></data>
+  <data name="PORT BLOCKED" xml:space="preserve"><value>Connection blocked</value></data>
+  <data name="CHOOSE A FREE IN OR OUT POSITION" xml:space="preserve"><value>choose a free one</value></data>
+  <data name="INCOMPATIBLE SOCKET" xml:space="preserve"><value>This connection does not fit</value></data>
+  <data name="CHECK FLOW DIRECTION AND TIER" xml:space="preserve"><value>check direction and height</value></data>
+  <data name="SNAP BLOCKED" xml:space="preserve"><value>Connection blocked</value></data>
+  <data name="BUILDING BLOCKS ROUTE" xml:space="preserve"><value>A building is in the way</value></data>
+  <data name="MOVE END OR CHANGE BEND" xml:space="preserve"><value>move the end or change the bend</value></data>
+  <data name="BELT BLOCKS ROUTE" xml:space="preserve"><value>A belt is in the way</value></data>
+  <data name="SNAP TO AN IN OR OUT PORT" xml:space="preserve"><value>use its input or output</value></data>
+  <data name="VEHICLE OR OBJECT BLOCKS ROUTE" xml:space="preserve"><value>Something is in the way</value></data>
+  <data name="CLEAR MARKED AREA" xml:space="preserve"><value>clear the marked area</value></data>
+  <data name="SUPPORT BLOCKS LOADING LANE" xml:space="preserve"><value>A support blocks the loading bay</value></data>
+  <data name="MOVE ROUTE" xml:space="preserve"><value>move the belt</value></data>
+  <data name="MOVE THE ROUTE" xml:space="preserve"><value>move the belt</value></data>
+  <data name="EMPTY BELT" xml:space="preserve"><value>The belt is empty</value></data>
+  <data name="NO CARGO REFUND" xml:space="preserve"><value>nothing comes back</value></data>
+  <data name="NO STEEL REFUND" xml:space="preserve"><value>no steel comes back</value></data>
+  <data name="#% LOST" xml:space="preserve"><value>#% is lost</value></data>
+  <data name="INFRASTRUCTURE LIMIT: REMOVE UNUSED PARTS" xml:space="preserve"><value>Too many belts, remove unused ones</value></data>
+  <data name="TERRAIN EXCEEDS SUPPORT OR SLOPE LIMITS" xml:space="preserve"><value>The ground is too steep or too deep</value></data>
+  <data name="CHANGE ROUTE" xml:space="preserve"><value>choose another way</value></data>
+  <data name="SUPPORT BLOCKS ROAD" xml:space="preserve"><value>A support stands on the road</value></data>
+  <data name="OUTSIDE OWN BUILD AREA" xml:space="preserve"><value>Too far from your base</value></data>
+  <data name="MOVE CLOSER TO BASE" xml:space="preserve"><value>move closer</value></data>
+  <data name="BLOCKED BY BUILDING, VEHICLE OR BELT" xml:space="preserve"><value>Something is in the way</value></data>
+  <data name="NOT ENOUGH STEEL IN COMMAND CORE" xml:space="preserve"><value>Not enough steel in the command core</value></data>
+  <data name="PORTS DO NOT ALIGN" xml:space="preserve"><value>The connections do not meet</value></data>
+  <data name="MATCH TIER AND IN-OUT DIRECTION" xml:space="preserve"><value>check height and direction</value></data>
+  <data name="RESERVED CARGO MUST BE RELEASED" xml:space="preserve"><value>Goods on it are reserved</value></data>
+  <data name="LOADED REPLACEMENTS NEED AN EMPTY BUFFER" xml:space="preserve"><value>it must be empty first</value></data>
+  <data name="RECOVERY STORAGE FULL" xml:space="preserve"><value>No room for the goods on it</value></data>
+  <data name="FREE OWN STORAGE CAPACITY" xml:space="preserve"><value>make room in a storage</value></data>
+  <data name="OWN INFRASTRUCTURE ONLY" xml:space="preserve"><value>Only own belts</value></data>
+  <data name="ONLY TIERS # AND #" xml:space="preserve"><value>Only heights # and #</value></data>
+  <data name="RAMPS AND OVERPASS FROM TIER #" xml:space="preserve"><value>ramps start at height #</value></data>
+  <data name="ROUTE MUST BE # TO # METRES" xml:space="preserve"><value>A belt must be # to # metres long</value></data>
+  <data name="OWN COMPLETED COMMAND CORE WITH STOCK REQUIRED" xml:space="preserve"><value>Needs a command core with stock</value></data>
+  <data name="POINT AT OWN CONVEYOR" xml:space="preserve"><value>Point at an own belt</value></data>
+  <data name="INVALID EDIT" xml:space="preserve"><value>This change does not work</value></data>
+  <data name="CHECK PART AND REPAIR STATE" xml:space="preserve"><value>check the part and its damage</value></data>
+  <data name="RESUME AN ACTIVE MATCH" xml:space="preserve"><value>continue the match</value></data>
+  <data name="CONVEYOR CHANGE UNAVAILABLE" xml:space="preserve"><value>The belt cannot be changed now</value></data>
+  <data name="CHECKING COMPLETE DESIGN" xml:space="preserve"><value>Checking the whole plan</value></data>
+  <data name="CONNECTION INVALID" xml:space="preserve"><value>The connection does not work</value></data>
+  <data name="COST UNQUOTED" xml:space="preserve"><value>costs unknown</value></data>
+  <data name="CLICK: PAY EACH STEP" xml:space="preserve"><value>Click to build, each step is paid by itself</value></data>
+  <data name="NO UPFRONT RESERVATION" xml:space="preserve"><value>nothing is reserved</value></data>
+  <data name="INVALID OR MISSING TOTAL MATERIALS" xml:space="preserve"><value>Does not fit or material is missing</value></data>
+  <data name="SEE MARKED PARTS" xml:space="preserve"><value>see the marked parts</value></data>
+  <data name="COST UNAVAILABLE" xml:space="preserve"><value>costs unknown</value></data>
+  <data name="LOADING LANE - KEEP CLEAR" xml:space="preserve"><value>Way to the loading bay, keep it clear</value></data>
+  <data name="CARGO IN" xml:space="preserve"><value>Deliveries</value></data>
+  <data name="CARGO OUT" xml:space="preserve"><value>Pick-up</value></data>
+  <data name="CONNECTED IN" xml:space="preserve"><value>Connected, goods come in</value></data>
+  <data name="CONNECTED OUT" xml:space="preserve"><value>Connected, goods go out</value></data>
+  <data name="IN" xml:space="preserve"><value>In</value></data>
+  <data name="OUT" xml:space="preserve"><value>Out</value></data>
+  <data name="IN / OUT" xml:space="preserve"><value>In or out</value></data>
+  <data name="SECTOR CONTESTED" xml:space="preserve"><value>Sector contested</value></data>
 </root>
