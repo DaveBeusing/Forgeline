@@ -41,31 +41,16 @@ internal static class PlayerActionDockHudModel
         actions.Tick == snapshot.Tick && snapshot.PlayerExperience is not { IsMatchComplete: true }
             ? actions : null;
 
-    public static string ResolveRingItemTitle(PlayerActionPanelMode mode, int index, PlayerActionSnapshot? actions, bool compact)
+    /// <summary>What the entry costs, or null if it costs nothing by itself.</summary>
+    public static IReadOnlyList<PlayerActionResourceAmount>? ResolveCosts(PlayerActionPanelMode mode, int index, PlayerActionSnapshot? actions) => index < 0 ? null : mode switch
     {
-        if (mode == PlayerActionPanelMode.Logistics && actions?.Logistics is { } logistics &&
-            index >= logistics.OrderStartIndex && index < logistics.ItemCount) return "ORDER";
-        if (mode != PlayerActionPanelMode.Tactical) return ResolveItemTitle(mode,index,actions);
-        return index switch
-        {
-            0 => compact ? "Atk" : "Attack",
-            1 => compact ? "Atk-M" : "Atk move",
-            2 => "Stop", 3 => "Hold", 4 => compact ? "Ret" : "Retreat",
-            5 => "Fire", 6 => "Cease", 7 => compact ? "Rcv" : "Recover",
-            8 => "Hold fire", 9 => "Retaliate",
-            10 => "Free fire", 11 => compact ? "Supp" : "Suppress",
-            12 => "Cover", 13 => "Stay put",
-            14 => "Smoke", 15 => compact ? "Smk ret" : "Smoke retreat", 16 => compact ? "Smk fire" : "Smoke rounds",
-            17 => compact ? "Adv fast" : "Advance fast", 18 => compact ? "Adv bal" : "Advance balanced", 19 => compact ? "Adv care" : "Advance careful",
-            20 => compact ? "Smk auto" : "Smoke by itself", 21 => compact ? "Smk ord" : "Smoke on order",
-            22 => "Board", 23 => compact ? "Unl" : "Unload here", 24 => compact ? "Unl smk" : "Unload in smoke",
-            25 => compact ? "Reinf" : "Reinforce",
-            26 => "Protect", 27 => "Air only", 28 => compact ? "Hold air" : "Hold for air",
-            29 => compact ? "Aim crew" : "Crews first", 30 => compact ? "Aim spec" : "Specialists first", 31 => compact ? "Aim near" : "Nearest first", 32 => "Bring to",
-            33 => "Drone", 34 => compact ? "Dr circ" : "Drone circle", 35 => compact ? "Dr back" : "Drone back",
-            36 => "Fly low", 37 => "Fly high", 38 => compact ? "Jam" : "Jam links", 39 => compact ? "Jam off" : "Stop jamming", 40 => "Hunt", _ => ""
-        };
-    }
+        PlayerActionPanelMode.Construction when index < actions?.Construction.Count => actions.Construction[index].Costs,
+        PlayerActionPanelMode.Production when actions?.Production is { } plant && index < plant.QueueRecipes.Count => plant.QueueRecipes[index].Inputs,
+        PlayerActionPanelMode.UnitProduction when actions?.UnitProduction is { } factory && index < factory.Units.Count => factory.Units[index].Costs,
+        PlayerActionPanelMode.Technology when index < actions?.Technology.Count => actions.Technology[index].Costs,
+        40 => "Hunt",
+        _ => null
+    };
 
     public static string ResolveModeLabel(
         PlayerActionPanelMode mode) =>
@@ -841,7 +826,7 @@ internal static class PlayerActionDockHudModel
             TechnologyResearchBlockReason.MissingMaterials =>
                 "MATERIALS",
             TechnologyResearchBlockReason.InsufficientPower =>
-                "POWER",
+                "NO POWER",
             TechnologyResearchBlockReason.ResearchInProgress =>
                 "RESEARCH ACTIVE",
             _ =>
