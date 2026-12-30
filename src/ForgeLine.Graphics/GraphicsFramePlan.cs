@@ -12,7 +12,8 @@ public enum GraphicsFrameTargetFormat
     Rgba16Float,
     Depth32Float,
     Rg16Float,
-    R8Unorm
+    R8Unorm,
+    Rgb10A2Unorm
 }
 
 public enum GraphicsFrameTargetLifetime

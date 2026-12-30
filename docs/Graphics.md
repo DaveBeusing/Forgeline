@@ -139,6 +139,18 @@ Both change without a new device. Resizing keeps the flags and the waitable obje
 
 Once per second the client writes `[render:pacing]` with the median interval, the p95 deviation from it and the p95 time from reading the input to the end of `Present`, over the last 512 frames. The time until the display shows the picture is not included.
 
+### HDR output
+
+`GraphicsPresentationSettings.Hdr` asks for a wide brightness range. `IGraphicsDevice.Display` tells what the monitor with the window offers, whether the range is in use, and the peak it reports.
+
+- The frame is drawn into a window picture with 8 bits as usual. `WideOutput.hlsl` then writes PQ with BT.2020 colors into a swap chain with 10 bits. Without HDR neither exists.
+- The finished scene holds in its alpha how much brighter than the ordinary picture a place is (`WideRange.hlsli`).
+- `GraphicsConfiguration.KeepsInterfaceShare` lets pipelines that blend into the window add up how much of a pixel they cover. HDR needs it.
+- `ShowHdrCalibration` draws the picture for choosing the peak into a part of the window.
+- Captures hold the ordinary picture.
+
+The reasons are in [the decision record](adr/WideBrightnessOutput.md).
+
 ## Frame Lifecycle
 
 Each frame follows this lifecycle:

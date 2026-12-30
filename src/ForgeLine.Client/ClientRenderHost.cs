@@ -678,6 +678,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                 ? new HeldFrameRate(graphics, qualityProfile) : null;
             var keptShadows = new KeptShadows();
             var pacing = new FramePacingStatistics();
+            FrontendSurfaceView? shownFrontend = null;
             bool cycleLoopCompleted=false;
             try
             {
@@ -698,7 +699,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                 if (_referenceFixture is null && _framePresentation?.Invoke() is { } presentation)
                 {
                     // Wait before the frame is taken, so that it holds the newest input and camera.
-                    graphics.ConfigurePresentation(presentation.Graphics);
+                    graphics.ConfigurePresentation(ShownDisplay.Preview(presentation, shownFrontend));
                     limiter.Wait(FrameLimiter.Resolve(presentation.FrameLimit, menu, active));
                     graphics.WaitForPresentation();
                 }
@@ -735,6 +736,9 @@ internal sealed partial class ClientRenderHost : IDisposable
                 ClientRenderFrame current =
                     frame.Value;
                 frontendRenderer.ConfigureDisplay(current.TacticalDisplay);
+                shownFrontend = current.Frontend;
+                graphics.ShowHdrCalibration(ShownDisplay.Calibration(shownFrontend, current.ViewportWidth, current.ViewportHeight, current.UiScale));
+                ShownDisplay.Publish(graphics.Display);
                 (menu, active) = (current.Frontend.HasValue || current.PreAlphaUx.Mode != PreAlphaUxMode.None, current.MetricsActive);
 
                 if (!surface.Update(graphics, current.ViewportWidth, current.ViewportHeight, current.SurfaceSuspended, out bool surfaceChanged))

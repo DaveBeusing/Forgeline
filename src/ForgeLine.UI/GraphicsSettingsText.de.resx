@@ -32,4 +32,15 @@
   <data name="UnitBrighteningHelp" xml:space="preserve"><value>Etwas mehr Licht und ein heller Rand heben Einheiten vom Boden ab. Gilt ab dem naechsten Gefecht.</value></data>
   <data name="AmbientOcclusion" xml:space="preserve"><value>UMGEBUNGSVERDECKUNG</value></data>
   <data name="AmbientOcclusionHelp" xml:space="preserve"><value>Weiche Abdunklung in Ecken, Graeben und unter Fahrzeugen. Gilt ab dem naechsten Gefecht.</value></data>
+  <data name="HdrOutput" xml:space="preserve"><value>HDR-AUSGABE</value></data>
+  <data name="HdrOutputHelp" xml:space="preserve"><value>Feuer, Sonne und Leuchtspuren strahlen heller als Weiss. Gilt sofort.</value></data>
+  <data name="HdrPeak" xml:space="preserve"><value>HDR-SPITZENHELLIGKEIT</value></data>
+  <data name="HdrPeakHelp" xml:space="preserve"><value>Wert erhoehen, bis das innere Quadrat oben gerade im hellen verschwindet.</value></data>
+  <data name="HdrInterface" xml:space="preserve"><value>HDR-WEISSWERT</value></data>
+  <data name="HdrInterfaceHelp" xml:space="preserve"><value>Helligkeit der Bedienoberflaeche. Das Licht der Welt bleibt gleich.</value></data>
+  <data name="HdrFromDisplay" xml:space="preserve"><value>VOM BILDSCHIRM</value></data>
+  <data name="HdrNotAvailable" xml:space="preserve"><value>NICHT VERFUEGBAR</value></data>
+  <data name="HdrFirstHelp" xml:space="preserve"><value>Zuerst die HDR-Ausgabe einschalten.</value></data>
+  <data name="HdrOffInWindowsHelp" xml:space="preserve"><value>Der Bildschirm mit dem Spiel zeigt kein HDR, oder HDR ist in den Windows-Anzeigeeinstellungen aus.</value></data>
+  <data name="HdrNotSupportedHelp" xml:space="preserve"><value>Die Grafikkarte oder ihr Treiber kann in diesem Fenster kein HDR zeigen.</value></data>
 </root>

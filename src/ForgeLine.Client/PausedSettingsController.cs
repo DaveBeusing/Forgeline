@@ -49,6 +49,7 @@ internal sealed class PausedSettingsController : IDisposable
     {
         if (!Visible) return null;
         Interaction.VisibleCapacity = layout.Geometry.VisibleDetailRows;
+        Interaction.HdrOffered = ShownDisplay.OffersHdr;
         if (_display.Expire() || (!_window.IsFocused && _display.Active))
         {
             _display.Cancel();

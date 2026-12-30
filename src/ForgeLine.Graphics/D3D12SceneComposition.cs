@@ -161,7 +161,7 @@ internal sealed partial class D3D12GraphicsDevice
         _rtvHeap.GetCPUDescriptorHandleForHeapStart(), _configuration.BufferCount + (_enlarged ? 8 : 0), _rtvDescriptorSize);
 
     private CpuDescriptorHandle PictureRtv => new(
-        _rtvHeap.GetCPUDescriptorHandleForHeapStart(), _frameIndex, _rtvDescriptorSize);
+        _rtvHeap.GetCPUDescriptorHandleForHeapStart(), _wide ? _configuration.BufferCount + 9 : _frameIndex, _rtvDescriptorSize);
 
     private void CreateSceneViews()
     {
@@ -214,6 +214,7 @@ internal sealed partial class D3D12GraphicsDevice
         _commandList.OMSetRenderTargets(PictureRtv, ScaledScene ? OverlayDsv : null);
         _commandList.RSSetViewport(0, 0, _surfaceLifecycle.Width, _surfaceLifecycle.Height);
         _commandList.RSSetScissorRect(Vortice.Mathematics.RectI.FromLTRB(0, 0, _surfaceLifecycle.Width, _surfaceLifecycle.Height));
+        _wideScene = _wide && inSteps;
         if (inSteps) DrawFinishedPicture();
         else DrawSinglePass();
         RecordPreOverlayCapture();
