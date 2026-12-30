@@ -286,7 +286,7 @@ Production strategic overlays consume `StrategicOverlaySnapshot`, a dedicated im
 
 - Logistics and its network filters: owned known conveyor connections, regional Cargo-road topology and accepted field-service relations, with current capacity facts and explicit unknown observations;
 - Supply: owned provider/depot/truck and unit supply state;
-- Sensors: owned visual/radar sensor ranges;
+- Sensors: owned visual/radar sensor ranges, and how far known air defence reaches: green for own units, red for identified enemies, and a weaker red with `LAST SEEN` when nobody sees the enemy any more. The circle goes when the place is in sight again and empty;
 - Navigation: canonical navigation sectors and portals;
 - Power: owned generator/consumer state grouped by logical `PowerNetworkId`;
 - All: a bounded combination with explicit layer limits to avoid unreadable clutter.

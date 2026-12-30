@@ -26,10 +26,10 @@ internal static class SettlementDecoration
     }
 
     internal static Dictionary<ChunkCoordinate, (ScatterSpecies[] Species, ScatterInstance[] Instances)> CreateChunks(SettlementPlan plan, bool keepTrees = false,
-        ITerrainQuery? ground = null)
+        ITerrainQuery? ground = null, bool harvest = false)
     {
         var result = new Dictionary<ChunkCoordinate, (ScatterSpecies[], ScatterInstance[])>();
-        SettlementObject[] roster = SettlementYards.Create(plan, ground);
+        SettlementObject[] roster = SettlementYards.Create(plan, ground, harvest);
         ValidatePlanPrefix(plan, roster);
         var items = roster.Select((item, index) => (Item: item, Identity: FirstIdentity + (ulong)index));
         foreach (var chunk in items.GroupBy(o => new ChunkCoordinate(o.Item.X / ChunkMillimeters, o.Item.Z / ChunkMillimeters)))

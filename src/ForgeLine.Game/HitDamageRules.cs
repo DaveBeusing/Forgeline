@@ -45,7 +45,7 @@ public sealed class HitDamageRules(WeaponCatalog? weapons, ArmorCatalog? armor, 
             !entities.TryGetComponent(target, out WorldTransform pose)) return true;
         // A shell that bursts on a building reaches the squads inside through the building, see GarrisonSystem.
         if (shell && entities.HasComponent<Garrison>(target)) return false;
-        double multiplier = shell ? cover.FragmentMultiplierAt(pose.Position) : Protection(entities, target, pose.Position, incomingDirection);
+        double multiplier = shell ? artillery!.ReachesBehindCover ? 1 : cover.FragmentMultiplierAt(pose.Position) : Protection(entities, target, pose.Position, incomingDirection);
         if (shell && multiplier < 1) multiplier *= artillery!.EntrenchedDamageMultiplier;
         if (multiplier < 1 && resolved.Amount > 0) resolved = new DamagePayload(resolved.Amount * multiplier);
         return true;

@@ -14,7 +14,7 @@ Use the guide for your task. The [complete catalog](DocumentationIndex.md) lists
 | Select or generate a battlefield | [Seeded skirmish selection](SeededSkirmishSelection.md) | [Generated packages](GeneratedBattlefieldMaps.md), [Central Divide](CentralDivideBattlefield.md), [Split Basin](SplitBasinBattlefield.md) |
 | Understand simulation | [Simulation runtime](SimulationRuntime.md) | [ECS](Ecs.md), [jobs](JobSystem.md), [presentation](PresentationExtractionAndDebugging.md), [save/load/replay](SaveLoadReplayAndRecovery.md) |
 | Work on rendering | [Graphics](Graphics.md) | [Feature inventory](RendererFeatureInventory.md), [frame composition](RenderPassComposition.md), [scalable rendering](ScalableRendering.md) |
-| Author assets | [Asset pipeline](AssetPipeline.md) | [Blender round-trip](BlenderAssetRoundTrip.md), [buildings](DirectorateBuildingAssets.md), [units](DirectorateUnitAssets.md), [world assets](WorldAssetPresentation.md) |
+| Author assets | [Asset pipeline](AssetPipeline.md) | [Blender round-trip](BlenderAssetRoundTrip.md), [buildings](DirectorateBuildingAssets.md), [units](DirectorateUnitAssets.md), [adding units](AddingUnits.md), [world assets](WorldAssetPresentation.md) |
 | Capture or review results | [Visual review](UiVisualReview.md) | [Windows renderer runbook](WindowsRendererQualification.md), [reference performance](GraphicsReferencePerformance.md), [visual evidence](VisualReferenceEvidence.md) |
 
 ## Gameplay systems
@@ -33,7 +33,7 @@ Use the guide for your task. The [complete catalog](DocumentationIndex.md) lists
 | Stage | Guide |
 | --- | --- |
 | Recipe, coordinates and seeded randomness | [Deterministic contracts](DeterministicWorldGeneration.md) |
-| Terrain and strategic layout | [Terrain generation](ProceduralTerrain.md), [biomes](BiomeAndEcologyFields.md), [geography](ProceduralStrategicGeography.md), [climates](MapClimates.md), [settlements](ProceduralSettlements.md), [building damage](SettlementBuildingDestruction.md) |
+| Terrain and strategic layout | [Terrain generation](ProceduralTerrain.md), [biomes](BiomeAndEcologyFields.md), [geography](ProceduralStrategicGeography.md), [climates](MapClimates.md), [rivers](GeneratedRivers.md), [settlements](ProceduralSettlements.md), [building damage](SettlementBuildingDestruction.md) |
 | Presentation | [Terrain materials](BiomeTerrainMaterials.md), [decoration](ChunkDecorationRendering.md) |
 | Real geography | [Maps of real places](RealPlaces.md) |
 | Package, cache and save identity | [Generated maps](GeneratedBattlefieldMaps.md), [frontend selection](SeededSkirmishSelection.md) |

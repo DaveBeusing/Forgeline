@@ -211,6 +211,60 @@ def grow_dead(mesh, r, rng, level):
     branch(np.array((0, -.2, 0.0)), unit(np.array((r.get('lean', .04), 1, .02))), height * .58, r['trunk'], 0)
 
 
+def grow_palm(mesh, r, rng, level):
+    """A slender trunk that leans a little, and a crown of long leaves that bend under their weight."""
+    height, reach = r['height'], r['spread'] / 2
+    lean = np.array((r['lean'], 0, r['lean'] * .4))
+    count = (9, 4, 2)[level]
+    t = np.linspace(0, 1, count + 1)
+    path = np.stack([lean[0] * t ** 1.6, height * t, lean[2] * t ** 1.6], 1)
+    path[0, 1] = -.25
+    mesh.tube(path, r['trunk'] * (1.35 - .55 * np.minimum(1, t * 5)) * (1 - .1 * t), r['bark'], (9, 6, 4)[level])
+    top = path[-1]
+    draw = np.random.default_rng(r['seed'] + 7919)
+    fronds = r['fronds']
+    sample = [draw.uniform(size=5) for _ in range(fronds)]
+    step, wide, pieces = ((1, 1, 4), (2, 1.5, 2), (5, 2.6, 2))[level]
+    for i in range(0, fronds, step):
+        a, b, c, d, e = sample[i]
+        old = i / fronds
+        angle = i * 2.39996 + (a - .5) * .4
+        out = np.array((math.cos(angle), 0, math.sin(angle)))
+        across = np.array((-out[2], 0, out[0]))
+        rise = 1.15 - 1.75 * old + (b - .5) * .25
+        length, width = reach * (.92 + .2 * c), reach * .19 * wide
+        points, slope, at = [], rise, top + (0, .05, 0)
+        for k in range(pieces + 1):
+            points.append(at)
+            at = at + (out * math.cos(slope) + np.array((0, math.sin(slope), 0))) * length / pieces
+            slope -= (1.5 - .35 * old + .3 * d) / pieces
+        u0, v0, u1, v1 = uv_rect(r['leaf'])
+        twist = across + np.array((0, (e - .5) * .5, 0))
+        for k in range(pieces):
+            p, q = points[k], points[k + 1]
+            low, high = v1 + (v0 - v1) * k / pieces, v1 + (v0 - v1) * (k + 1) / pieces
+            # The two halves of a leaf hang like a roof.
+            for sign in (-1, 1) if level == 0 else (0,):
+                normal = unit(np.array((0, .8, 0)) + out * .45 + across * sign * .35)
+                if sign == 0:
+                    mesh.polygon((p - twist * width, p + twist * width, q + twist * width, q - twist * width),
+                                 ((u0, low), (u1, low), (u1, high), (u0, high)), [normal] * 4)
+                    continue
+                drop = np.array((0, -.28 * width, 0))
+                centre, edge = (u0 + u1) / 2, u1 if sign > 0 else u0
+                corners = [p, p + twist * width * sign + drop, q + twist * width * sign + drop, q]
+                texture = [(centre, low), (edge, low), (edge, high), (centre, high)]
+                if sign < 0:
+                    corners, texture = corners[::-1], texture[::-1]
+                mesh.polygon(corners, texture, [normal] * 4)
+    if level < 2:
+        for i in range(r['dates']):
+            angle = math.tau * i / r['dates'] + .4
+            out = np.array((math.cos(angle), 0, math.sin(angle)))
+            start = top + (0, -.1, 0)
+            mesh.tube((start, start + out * .45 + (0, -.25, 0), start + out * .6 + (0, -1.0, 0)), (.05, .2, .08), 'dates', (6, 4)[level])
+
+
 def grow_stump(mesh, r, rng, level):
     sides = (12, 8, 5)[level]
     radius, height = r['trunk'], r['height']
@@ -224,7 +278,7 @@ def grow_stump(mesh, r, rng, level):
                       (radius * .34, radius * .2, .03), r['bark'], (5, 4)[level])
 
 
-FORMS = {'crown': grow_crown, 'spruce': grow_spruce, 'dead': grow_dead, 'stump': grow_stump}
+FORMS = {'crown': grow_crown, 'spruce': grow_spruce, 'dead': grow_dead, 'stump': grow_stump, 'palm': grow_palm}
 
 
 def build(recipe, level):

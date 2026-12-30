@@ -1,0 +1,5 @@
+{
+  "id": "material.directorate.unit.jamming_vehicle",
+  "type": "material",
+  "source": "jamming_vehicle.material.json"
+}

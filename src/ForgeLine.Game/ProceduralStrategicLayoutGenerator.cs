@@ -15,6 +15,8 @@ public static partial class ProceduralStrategicLayoutGenerator
     public const string GeographyProfile = "geography.strategic.two-player.v1";
     public const string RulesProfile = "rules.directorate.strategic.v1";
     public const int MaximumAttempts = 8;
+    /// <summary>Flat country is a choice of the player, so generated maps need less relief than drawn ones.</summary>
+    internal const float MinimumReliefMeters = 4;
     private static readonly ResourceId[] Vital = [ResourceIds.FerrousOre, ResourceIds.Volatiles, ResourceIds.Silicates];
     private static readonly double[] Quantities = [5500, 3500, 4000];
     private static readonly double[] Rates = [7.5, 5, 5.5];
@@ -37,24 +39,29 @@ public static partial class ProceduralStrategicLayoutGenerator
         if (invalid is not null)
             return new(null, [new(0, "InvalidInput", invalid)]);
         var random = new WorldGenerationRandom(recipe);
-        for (int attempt = 0; attempt < maximumAttempts; attempt++)
+        // A river takes away much of the room, so more tries fail. Maps without a river keep their number of tries and with it their result.
+        int tries = RiversOf(recipe.GeographyProfileId) > 0 ? maximumAttempts * 2 : maximumAttempts;
+        for (int attempt = 0; attempt < tries; attempt++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             try
             {
-                var map = Place(terrain, random, recipe.GeographyProfileId == LargeGeographyProfile, attempt, cancellationToken);
+                int rivers = RiversOf(recipe.GeographyProfileId);
+                var water = rivers == 0 ? null : RiverPlanner.Create(terrain, random, rivers, attempt);
+                var ground = water?.Terrain ?? terrain;
+                bool corners = HasCornerStarts(recipe.GeographyProfileId);
+                var map = water is null && !IsTurned(recipe.GeographyProfileId) ? Place(terrain, random, recipe.GeographyProfileId == LargeGeographyProfile, attempt, cancellationToken)
+                    : Connect(ground, PlaceTurned(ground, random, water ?? new([], ground, [], []), corners, attempt, cancellationToken), MaximumLargeRoadNodes, cancellationToken, water);
                 BattlefieldValidator.ValidateDefinition(map);
-                var geography = BattlefieldOperationalGeographyValidator.Validate(map, terrain);
-                var audit = StrategicMapAudit.Analyze(map, terrain, cancellationToken: cancellationToken);
+                var geography = BattlefieldOperationalGeographyValidator.Validate(map, ground, minimumReliefMeters: MinimumReliefMeters);
+                var audit = StrategicMapAudit.Analyze(map, ground, cancellationToken: cancellationToken);
                 // Generated layouts have no implicit warning exceptions or asymmetry waivers.
-                if (audit.ErrorCount != 0 || audit.WarningCount != 0)
-                {
-                    var first = audit.Diagnostics.First(d => d.Severity is "Error" or "Warning");
+                if (FindUnaccepted(map, audit) is { } first)
                     throw new LayoutRejectedException("AuditRejected", first.Id + ": " + first.Message);
-                }
-                var mask = Reserve(map, terrain);
-                var fingerprint = Fingerprint(recipe, terrain, map, mask);
-                return new(new(map, mask, fingerprint, audit, geography, attempt + 1), attempts);
+                if (FindRiverFault(map, ground, audit) is { } fault) throw new LayoutRejectedException("RiverRejected", fault);
+                var mask = Reserve(map, ground);
+                var fingerprint = Fingerprint(recipe, ground, map, mask);
+                return new(new(map, ground, mask, fingerprint, audit, geography, attempt + 1), attempts);
             }
             catch (LayoutRejectedException error)
             {
@@ -71,8 +78,9 @@ public static partial class ProceduralStrategicLayoutGenerator
     private static string? ValidateInput(TerrainWorld terrain, WorldGenerationRecipe recipe)
     {
         if (recipe.GetValidationError() is { } error) return error.Code + ": " + error.Message;
-        bool large = recipe.GeographyProfileId == LargeGeographyProfile;
-        if (!large && recipe.GeographyProfileId != GeographyProfile || recipe.RulesProfileId != RulesProfile)
+        bool turned = IsTurned(recipe.GeographyProfileId);
+        bool large = recipe.GeographyProfileId == LargeGeographyProfile || turned && recipe.WidthInChunks > StandardSideInChunks;
+        if (!large && !turned && recipe.GeographyProfileId != GeographyProfile || recipe.RulesProfileId != RulesProfile)
             return "Unavailable strategic geography or rules profile.";
         var bounds = terrain.WorldBounds;
         float size = recipe.ChunkSizeMillimeters / 1000f;
@@ -160,13 +168,16 @@ public static partial class ProceduralStrategicLayoutGenerator
     }
 
     /// <summary>Draws the roads between the starts and sites, and refuses a layout without independent ways.</summary>
-    private static BattlefieldDefinition Connect(TerrainWorld terrain, Placement placement, int maximumRoadNodes, CancellationToken cancellationToken)
+    private static BattlefieldDefinition Connect(TerrainWorld terrain, Placement placement, int maximumRoadNodes, CancellationToken cancellationToken,
+        RiverPlan? water = null)
     {
         var (starts, resources, sites, corridors) = placement;
         float width = terrain.WorldBounds.Maximum.X;
         float height = terrain.WorldBounds.Maximum.Z;
-        var obstacles = resources.Select(r => Bounds(r.Center.X, r.Center.Z, 44)).ToArray();
-        var world = NavigationWorld.Build(terrain, obstacles,
+        AxisAlignedBounds[] obstacles = [.. resources.Select(r => Bounds(r.Center.X, r.Center.Z, 44)), .. water?.Blockers ?? []];
+        BattlefieldCrossingDefinition[] crossings = [.. water?.Crossings.Select(c => ToDefinition(c, terrain, water.Rivers.Length)) ?? []];
+        // Roads never touch the water outside of their crossings.
+        var world = NavigationWorld.Build(terrain, [.. obstacles, .. crossings.Select(c => c.PassageBounds)],
             new NavigationGridSettings { CellSizeMeters = 16, StaticObstacleClearanceMeters = .5f });
         var finder = new HierarchicalPathfinder(world, maximumFallbackExpandedNodes: world.Grid.CellCount);
         var nodes = new Dictionary<NavigationCellCoordinate, BattlefieldRoadNodeDefinition>();
@@ -211,12 +222,33 @@ public static partial class ProceduralStrategicLayoutGenerator
         }
         // Separated waypoints create cycles. All cell intersections share one actual node.
         var cuts = new List<string>();
-        foreach (var (westSite, eastSite) in corridors)
+        List<string> Corridor(Vector3 west, Vector3 east, int row)
         {
+            if (water is null) return Route(west, east);
+            var keys = new List<string>();
+            var from = west;
+            foreach (var crossing in water.Crossings.Where(c => c.Row == row).OrderBy(c => c.X))
+            {
+                var near = new Vector3(crossing.X - RiverPlanner.HalfCrossing, 0, crossing.Z);
+                var far = near with { X = crossing.X + RiverPlanner.HalfCrossing };
+                keys.AddRange(Route(from, near));
+                world.Grid.TryWorldToCell(near, out var nearCell);
+                world.Grid.TryWorldToCell(far, out var farCell);
+                string source = Node(nearCell), destination = Node(farCell), key = EdgeKey(crossing);
+                edges.Add(key, new(key, source, destination, Vector3.Distance(nodes[nearCell].Position, nodes[farCell].Position), 120));
+                keys.Add(key);
+                from = far;
+            }
+            keys.AddRange(Route(from, east));
+            return keys;
+        }
+        for (int row = 0; row < corridors.Length; row++)
+        {
+            var (westSite, eastSite) = corridors[row];
             var west = sites[westSite].Position;
             var east = sites[eastSite].Position;
             Route(starts[0].Position, west);
-            var corridor = Route(west, east);
+            var corridor = Corridor(west, east, row);
             cuts.Add(corridor.OrderBy(key => MathF.Abs(nodes.Values.First(n => n.Key == edges[key].SourceNodeKey).Position.X - width / 2))
                 .ThenBy(key => key, StringComparer.Ordinal).First());
             Route(east, starts[1].Position);
@@ -229,9 +261,9 @@ public static partial class ProceduralStrategicLayoutGenerator
             ["material.world.terrain.grass_ground", "material.world.terrain.dirt", "material.world.terrain.rock", "material.world.terrain.gravel"]);
         return new(new("battlefield.generated.strategic", "Generated Strategic Battlefield", width, height, 2), starts,
             resources.ToArray(), [], sites.ToArray(), nodes.Values.OrderBy(n => n.Key, StringComparer.Ordinal).ToArray(),
-            edges.Values.OrderBy(e => e.Key, StringComparer.Ordinal).ToArray(), [],
+            edges.Values.OrderBy(e => e.Key, StringComparer.Ordinal).ToArray(), crossings,
             starts.Select(s => new BattlefieldObjectiveDefinition(Key("objective", (int)s.Player.Value, 0), s.Player, s.CommandCorePosition)).ToArray(),
-            obstacles, visual);
+            obstacles, visual) { Rivers = water?.Rivers ?? [] };
     }
 
     /// <summary>Checks the 16 m footprint lattice against the six-degree placement limit.</summary>
@@ -333,6 +365,7 @@ public static partial class ProceduralStrategicLayoutGenerator
             .Concat(map.Sites.Select(s => (s.BuildArea, StrategicReservation.Construction)))
             .Concat(map.Resources.Select(r => (Bounds(r.Center.X, r.Center.Z, 114), StrategicReservation.Resource | StrategicReservation.Construction)))
             .Concat(map.RoadNodes.Select(n => (Bounds(n.Position.X, n.Position.Z, 16), StrategicReservation.Traffic)))
+            .Concat(map.Crossings.Select(c => (c.PassageBounds, StrategicReservation.Traffic)))
             .ToArray();
         for (int z = 0; z < grid.Height; z++)
             for (int x = 0; x < grid.Width; x++)
@@ -372,6 +405,18 @@ public static partial class ProceduralStrategicLayoutGenerator
         { writer.WriteIdentifier(e.Key); writer.WriteIdentifier(e.SourceNodeKey); writer.WriteIdentifier(e.DestinationNodeKey); Double(e.BaseCost); Double(e.CapacityPerSecond); }
         writer.WriteInt32(map.StaticNavigationObstacles.Count);
         foreach (var b in map.StaticNavigationObstacles) Area(b);
+        if (map.Rivers.Count > 0)
+        {
+            writer.WriteInt32(map.Crossings.Count);
+            foreach (var c in map.Crossings)
+            { writer.WriteIdentifier(c.Key); Point(c.Position); Area(c.PassageBounds); writer.WriteIdentifier(c.LogisticsEdgeKey); writer.WriteUInt32(c.RestorationTicks); }
+            writer.WriteInt32(map.Rivers.Count);
+            foreach (var river in map.Rivers)
+            {
+                writer.WriteIdentifier(river.Key); writer.WriteInt32(river.Points.Count);
+                foreach (var p in river.Points) { Float(p.X); Float(p.Z); Float(p.WidthMeters); Float(p.DepthMeters); }
+            }
+        }
         writer.WriteInt32(mask.Width); writer.WriteInt32(mask.Height);
         for (int z = 0; z < mask.Height; z++) for (int x = 0; x < mask.Width; x++) writer.WriteUInt32((uint)mask.GetCell(x, z));
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);

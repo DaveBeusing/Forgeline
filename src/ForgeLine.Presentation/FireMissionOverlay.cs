@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Numerics;
+using ForgeLine.Game;
 using ForgeLine.Intelligence;
 using ForgeLine.World;
 
@@ -11,12 +12,13 @@ public static class FireMissionOverlay
     private const int Segments = 40;
     private static readonly Vector4 Seen = new(1, .72f, .18f, .95f), Unseen = new(1, .4f, .15f, .95f);
 
-    /// <summary>The largest scatter among the selected guns, smaller where the player sees the ground. 0 without guns.</summary>
+    /// <summary>The largest scatter among the selected guns, smaller where the player sees the ground and next to a marked enemy. 0 without guns.</summary>
     public static float ScatterMeters(PresentationSnapshot? snapshot, Vector3 target)
     {
         if (snapshot?.PlayerActions?.Tactical is not { Artillery.Count: > 0 } tactical) return 0;
         bool seen = Sees(snapshot.Intelligence, target);
-        return tactical.Artillery.Max(gun => seen ? gun.ObservedScatterMeters : gun.ScatterMeters);
+        float marked = snapshot.Marks.Covers(target) ? TargetMarker.ScatterFactor : 1;
+        return marked * tactical.Artillery.Max(gun => seen ? gun.ObservedScatterMeters : gun.ScatterMeters);
     }
 
     public static void DrawPreview(DebugDraw draw, ITerrainQuery terrain, PresentationSnapshot? snapshot, Vector3 target)

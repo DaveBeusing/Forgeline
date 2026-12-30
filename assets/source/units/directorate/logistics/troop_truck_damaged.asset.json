@@ -1,0 +1,8 @@
+{
+  "id": "unit.directorate.troop_truck.damaged",
+  "type": "mesh",
+  "source": "../sources/combat_support/troop_truck/damaged.gltf",
+  "materialReferences": [
+    "material.directorate.unit.troop_truck"
+  ]
+}

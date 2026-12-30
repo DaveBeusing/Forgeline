@@ -1,0 +1,11 @@
+{
+  "id": "texture.world.autumn.golden_grass_orm",
+  "textureColorSpace": "linear",
+  "textureCompressionQuality": "balanced",
+  "textureFormat": "bc7Unorm",
+  "textureGenerateMipmaps": true,
+  "textureMaxDimension": 512,
+  "textureUsage": "orm",
+  "type": "texture",
+  "source": "ground/golden_grass_orm.png"
+}

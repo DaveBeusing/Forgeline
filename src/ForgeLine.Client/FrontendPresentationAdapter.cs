@@ -99,13 +99,30 @@ internal static class FrontendPresentationAdapter
         string seed = draft.SeedText;
         if (model.FocusedRow == 1 && !busy) seed = model.SeedSelectAll ? "[" + seed + "]" : seed + "|";
         Add(Text("Seed"), seed, !busy);
+        void Choice(string label, string value, bool enabled = true) =>
+            Add(Text(label), Text(value), !busy && enabled, !busy && enabled, !busy && enabled, kind: enabled ? FrontendValueKind.Choice : FrontendValueKind.Text);
+        Choice("Preset", draft.Options.Preset ?? "PresetNone");
         Add(Text("Size"), $"{draft.SizeInChunks * 256} X {draft.SizeInChunks * 256} M", !busy,
             !busy && draft.CanShrink, !busy && draft.CanGrow, warning: draft.SizeAdvice is not null, kind: FrontendValueKind.Choice);
-        Add(Text("Profile"), Text(draft.Profile.ToString()), !busy, !busy, !busy, kind: FrontendValueKind.Choice);
-        Add(Text("Climate"), Text(draft.Climate.ToString()), !busy, !busy, !busy, kind: FrontendValueKind.Choice);
-        Add(Text("Daylight"), Text(model.Configuration.Daylight.ToString()), !busy, !busy, !busy, kind: FrontendValueKind.Choice);
+        Choice("Profile", draft.Profile.ToString());
+        Choice("Settlements", draft.Options.HasSettlements ? draft.Options.Settlements.ToString() : "NoSettlements", draft.Options.HasSettlements);
+        Choice("Climate", draft.Climate.ToString());
+        Choice("Forest", draft.Options.Forest.ToString());
+        Choice("Hills", draft.Options.Hills.ToString());
+        Choice("Water", draft.Water.ToString());
+        Choice("Starts", draft.Options.Starts.ToString());
+        Choice("Daylight", model.Configuration.Daylight.ToString());
         Add(Text("Players"), draft.Players.ToString(System.Globalization.CultureInfo.InvariantCulture));
         Add(Text("Randomize"), Text("Action"), !busy);
+        Add(Text("RandomCombination"), Text("Action"), !busy);
+        bool favorites = draft.Favorites.Count > 0;
+        Add(Text("Favorite"), draft.Favorite?.Name.ToUpperInvariant() ?? (favorites ? Text("FavoriteChoose") : Text("FavoriteNone")), !busy, !busy && favorites, !busy && favorites,
+            kind: favorites ? FrontendValueKind.Choice : FrontendValueKind.Text);
+        string name = draft.FavoriteName.ToUpperInvariant();
+        Add(Text("FavoriteName"), model.FocusedRow == NewGameModel.FavoriteNameRow && !busy ? model.SeedSelectAll && name.Length > 0 ? "[" + name + "]" : name + "|" :
+            name.Length > 0 ? name : "-", !busy);
+        Add(Text("SaveFavorite"), Text("Action"), !busy);
+        Add(Text("RemoveFavorite"), draft.Favorite is null ? "-" : Text("Action"), !busy && draft.Favorite is not null);
         Add(Text("Copy"), Text("Action"), !busy);
         Add(Text("Paste"), Text("Action"), !busy);
         Add(Text("State"), Text(draft.State.ToString()), warning: draft.State == SeededSkirmishState.Failed);
@@ -115,13 +132,18 @@ internal static class FrontendPresentationAdapter
         bool valid = draft.TryCreateRecipe(out _);
         string footer = !string.IsNullOrEmpty(draft.Feedback) ? draft.Feedback : busy ? Text(draft.State.ToString()) :
             draft.Ready ? $"V{draft.Identity!.Value.GeneratorVersion} / SHA-256 {draft.Identity.Value.GameplaySha256[..16]} / " + Text("GeneratedFooter") :
-            model.FocusedRow == 2 && draft.SizeAdvice is { } advice ? advice : Text(model.FocusedRow == 1 ? "SeedFooter" : "GeneratedFooter");
+            model.FocusedRow == NewGameModel.SizeRow && draft.SizeAdvice is { } advice ? advice : Text(model.FocusedRow switch { 1 => "SeedFooter", NewGameModel.FavoriteNameRow => "NameFooter", _ => "GeneratedFooter" });
         return FrontendSurfaceView.Detail("NEW GAME", lines.Skip(model.VisibleStart).Take(model.VisibleCapacity).ToArray(), footer,
             busy || !valid ? string.Empty : Text(draft.Ready ? "Start" : "Validate"), Text(busy ? "Cancel" : "Back")) with
         {
             DisabledPrimaryAction = busy || !valid ? Text("Validate") : string.Empty,
             TotalDetailRows = lines.Count, DetailRowOffset = model.VisibleStart,
-            IsError = draft.State == SeededSkirmishState.Failed || !valid
+            IsError = draft.State == SeededSkirmishState.Failed || !valid,
+            MapPreview = new(draft.Preview, busy ? Text(draft.State.ToString()) : Text("PreviewHint"),
+            [
+                (Text("LegendOwn"), GeneratedMapPreview.Own), (Text("LegendOpponent"), GeneratedMapPreview.Opponent), (Text("LegendTown"), GeneratedMapPreview.Town),
+                (Text("LegendOre"), GeneratedMapPreview.Ore), (Text("LegendVolatiles"), GeneratedMapPreview.Volatiles), (Text("LegendSilicates"), GeneratedMapPreview.Silicates)
+            ])
         };
     }
 

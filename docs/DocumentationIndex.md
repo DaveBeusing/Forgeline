@@ -17,7 +17,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Industry, logistics and operations](#industry-logistics-and-operations) | 32 |
 | [Simulation, warfare and recovery](#simulation-warfare-and-recovery) | 48 |
 | [Graphics and measurement](#graphics-and-measurement) | 18 |
-| [Content and authoring](#content-and-authoring) | 54 |
+| [Content and authoring](#content-and-authoring) | 55 |
 | [Navigation design and diagnostics](#navigation-design-and-diagnostics) | 13 |
 | [Rendering lanes and source-bound records](#rendering-lanes-and-source-bound-records) | 53 |
 | [Qualification archives and integration records](#qualification-archives-and-integration-records) | 23 |
@@ -124,6 +124,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Air movement](AirMovement.md) | Guide / contract | `docs/AirMovement.md` |
 | [Biome and ecology fields](BiomeAndEcologyFields.md) | Guide / contract | `docs/BiomeAndEcologyFields.md` |
 | [Biome terrain materials](BiomeTerrainMaterials.md) | Guide / contract | `docs/BiomeTerrainMaterials.md` |
+| [Generated rivers](GeneratedRivers.md) | Guide / contract | `docs/GeneratedRivers.md` |
 | [Prototype Battlefield: Central Divide](CentralDivideBattlefield.md) | Guide / contract | `docs/CentralDivideBattlefield.md` |
 | [Directorate Vertical Slice](CentralDivideScenario.md) | Guide / contract | `docs/CentralDivideScenario.md` |
 | [Chunk decoration rendering](ChunkDecorationRendering.md) | Guide / contract | `docs/ChunkDecorationRendering.md` |
@@ -151,6 +152,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Strategic Map and Operational Geography](StrategicMapAndOperationalGeography.md) | Guide / contract | `docs/StrategicMapAndOperationalGeography.md` |
 | [Strategic map audit qualification](StrategicMapAuditQualification.md) | Qualification / record | `docs/StrategicMapAuditQualification.md` |
 | [Strategic map balance audit](StrategicMapBalanceAudit.md) | Guide / contract | `docs/StrategicMapBalanceAudit.md` |
+| [Unit duels](UnitDuels.md) | Guide / contract | `docs/UnitDuels.md` |
 | [World and Terrain](WorldAndTerrain.md) | Guide / contract | `docs/WorldAndTerrain.md` |
 | [World environment rendering](WorldEnvironmentRendering.md) | Guide / contract | `docs/WorldEnvironmentRendering.md` |
 
@@ -288,10 +290,11 @@ This catalog groups repository guides, contracts and retained records by topic. 
 ## Content and authoring
 
 <details>
-<summary>Browse 54 documents</summary>
+<summary>Browse 55 documents</summary>
 
 | Document | Kind | Repository path |
 | :--- | :--- | :--- |
+| [Adding units](AddingUnits.md) | Guide / contract | `docs/AddingUnits.md` |
 | [Artillery Blender preservation and inspection](ArtilleryBlenderMaster.md) | Guide / contract | `docs/ArtilleryBlenderMaster.md` |
 | [Asset Performance and Visual Qualification](AssetPerformanceQualification.md) | Qualification / record | `docs/AssetPerformanceQualification.md` |
 | [Asset Pipeline](AssetPipeline.md) | Guide / contract | `docs/AssetPipeline.md` |
@@ -448,6 +451,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Action-bar notification evidence](evidence/action-bar-notifications/README.md) | Qualification / record | `docs/evidence/action-bar-notifications/README.md` |
 | [Collapsible onboarding evidence](evidence/collapsible-onboarding/README.md) | Qualification / record | `docs/evidence/collapsible-onboarding/README.md` |
 | [Tactical display inspection](evidence/tactical-display/README.md) | Qualification / record | `docs/evidence/tactical-display/README.md` |
+| [Unit duel table](evidence/unit-duels/unit-duels.md) | Qualification / record | `docs/evidence/unit-duels/unit-duels.md` |
 | [Automatic refill CPU investigation (#402)](performance/refill/README.md) | Guide / contract | `docs/performance/refill/README.md` |
 | [Battlefield status qualification](qualification/battlefield-status/README.md) | Qualification / record | `docs/qualification/battlefield-status/README.md` |
 | [Guided practice qualification](qualification/guided-practice/README.md) | Qualification / record | `docs/qualification/guided-practice/README.md` |

@@ -30,7 +30,12 @@ public enum PlayerTacticalActionOperation : byte
     AdvanceFast = 20,
     AdvanceCareful = 21,
     SmokeWhenAimedAt = 22,
-    SmokeOnOrder = 23
+    SmokeOnOrder = 23,
+    AirOnly = 40,
+    HoldForAir = 41,
+    CrewsFirst = 42,
+    SpecialistsFirst = 43,
+    NearestFirst = 44
 }
 
 public enum PlayerTacticalActionFailureReason : byte
@@ -400,6 +405,8 @@ public sealed class PlayerTacticalActionCommand : ISimulationCommand
         new(policy switch { FirePolicy.HoldFire => PlayerTacticalActionOperation.HoldFire,
                 FirePolicy.ReturnFire => PlayerTacticalActionOperation.ReturnFire,
                 FirePolicy.FireAtWill => PlayerTacticalActionOperation.FireAtWill,
+                FirePolicy.AirOnly => PlayerTacticalActionOperation.AirOnly,
+                FirePolicy.HoldForAir => PlayerTacticalActionOperation.HoldForAir,
                 _ => throw new ArgumentOutOfRangeException(nameof(policy)) },
             issuer, units, default, default, default, FormationTemplate.Compact, 0, tick,
             intelligence, weapons, artilleryWeapons);
@@ -470,6 +477,32 @@ public sealed class PlayerTacticalActionCommand : ISimulationCommand
             issuer, units, default, default, default, FormationTemplate.Compact, 0, tick,
             intelligence, weapons, artilleryWeapons);
 
+    public static PlayerTacticalActionCommand SetTargetChoice(PlayerId issuer, ReadOnlySpan<EntityId> units,
+        TargetChoice choice, SimulationTick tick, FactionIntelligenceStore intelligence,
+        WeaponCatalog weapons, ArtilleryWeaponCatalog artilleryWeapons) =>
+        new(choice switch
+            {
+                TargetChoice.SpecialistsFirst => PlayerTacticalActionOperation.SpecialistsFirst,
+                TargetChoice.Nearest => PlayerTacticalActionOperation.NearestFirst,
+                _ => PlayerTacticalActionOperation.CrewsFirst
+            },
+            issuer, units, default, default, default, FormationTemplate.Compact, 0, tick,
+            intelligence, weapons, artilleryWeapons);
+
+    private void ExecuteTargetChoice(SimulationContext context, TargetChoice choice)
+    {
+        foreach (EntityId unit in TacticalCommandUtilities.FilterOwnedCombatUnits(context, Issuer, _units, out _))
+        {
+            if (!context.Entities.TryGetComponent(unit, out WeaponState weapon) ||
+                _weapons.GetRequired(weapon.WeaponId).PreferredTargets is not { Count: > 0 }) continue;
+            TacticalCommandUtilities.RemoveIfPresent<TargetChoiceState>(context, unit);
+            if (choice != TargetChoice.CrewsFirst) context.Entities.AddComponent(unit, new TargetChoiceState(choice));
+            AcceptedTargetCount++;
+        }
+        RejectedTargetCount = _units.Length - AcceptedTargetCount;
+        if (AcceptedTargetCount == 0) FailureReason = PlayerTacticalActionFailureReason.NoEligibleUnits;
+    }
+
     private void ExecuteAutomaticSmoke(SimulationContext context)
     {
         foreach (EntityId unit in TacticalCommandUtilities.FilterOwnedCombatUnits(context, Issuer, _units, out _))
@@ -487,7 +520,8 @@ public sealed class PlayerTacticalActionCommand : ISimulationCommand
     {
         foreach (EntityId unit in TacticalCommandUtilities.FilterOwnedCombatUnits(context, Issuer, _units, out _))
         {
-            if (!context.Entities.HasComponent<SuppressionProfile>(unit)) continue;
+            // A vehicle with side doors stays with its squads, follows them or leaves. A missile carrier changes its position.
+            if (!context.Entities.HasComponent<SuppressionProfile>(unit) && !CarrierConduct.Applies(context.Entities, unit) && !MissileCarrierSystem.Applies(context.Entities, unit)) continue;
             TacticalCommandUtilities.RemoveIfPresent<AdvanceStyle>(context, unit);
             if (behaviour != AdvanceBehaviour.Balanced) context.Entities.AddComponent(unit, new AdvanceStyle(behaviour));
             AcceptedTargetCount++;
@@ -515,20 +549,21 @@ public sealed class PlayerTacticalActionCommand : ISimulationCommand
 
     private void ExecuteFirePolicy(SimulationContext context)
     {
-        FirePolicy policy = Operation switch { PlayerTacticalActionOperation.HoldFire => FirePolicy.HoldFire,
-            PlayerTacticalActionOperation.ReturnFire => FirePolicy.ReturnFire, _ => FirePolicy.FireAtWill };
+        FirePolicy policy = FirePolicyRules.PolicyOf(Operation);
+        bool forAir = policy is FirePolicy.AirOnly or FirePolicy.HoldForAir;
         // Policy edits leave explicit movement, deferred orders, Hold and Retreat intact.
         var owned = TacticalCommandUtilities.FilterOwnedCombatUnits(context, Issuer, _units, out _);
         foreach (var unit in owned)
         {
             if (!context.Entities.HasComponent<FirePolicyState>(unit) ||
                 !context.Entities.TryGetComponent(unit, out WeaponState weapon) ||
-                context.Entities.TryGetComponent(unit, out HealthState health) && health.IsDepleted) continue;
+                context.Entities.TryGetComponent(unit, out HealthState health) && health.IsDepleted ||
+                forAir && !FirePolicyRules.ReachesAir(_weapons, weapon.WeaponId)) continue;
             var previous = context.Entities.GetComponent<FirePolicyState>(unit);
             var retaliation = previous.Policy == policy ? previous.RetaliationTarget : default;
             var next = new FirePolicyState(policy, retaliation);
             context.Entities.SetComponent(unit, next);
-            if (!next.Permits(weapon.Target))
+            if (!next.Permits(weapon.Target, FirePolicyRules.ClassOf(context.Entities, weapon.Target)))
                 context.Entities.SetComponent(unit, weapon with { Target = EntityId.Invalid });
             AcceptedTargetCount++;
         }
@@ -551,6 +586,8 @@ public sealed class PlayerTacticalActionCommand : ISimulationCommand
             case PlayerTacticalActionOperation.HoldFire:
             case PlayerTacticalActionOperation.ReturnFire:
             case PlayerTacticalActionOperation.FireAtWill:
+            case PlayerTacticalActionOperation.AirOnly:
+            case PlayerTacticalActionOperation.HoldForAir:
                 ExecuteFirePolicy(context);
                 break;
             case PlayerTacticalActionOperation.LaunchSmoke:
@@ -563,6 +600,15 @@ public sealed class PlayerTacticalActionCommand : ISimulationCommand
             case PlayerTacticalActionOperation.SmokeWhenAimedAt:
             case PlayerTacticalActionOperation.SmokeOnOrder:
                 ExecuteAutomaticSmoke(context);
+                break;
+            case PlayerTacticalActionOperation.CrewsFirst:
+                ExecuteTargetChoice(context, TargetChoice.CrewsFirst);
+                break;
+            case PlayerTacticalActionOperation.SpecialistsFirst:
+                ExecuteTargetChoice(context, TargetChoice.SpecialistsFirst);
+                break;
+            case PlayerTacticalActionOperation.NearestFirst:
+                ExecuteTargetChoice(context, TargetChoice.Nearest);
                 break;
             case PlayerTacticalActionOperation.AdvanceBalanced:
                 ExecuteAdvance(context, AdvanceBehaviour.Balanced);

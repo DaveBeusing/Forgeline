@@ -63,6 +63,25 @@
     "mesh.world.settlement.hall_works_b_lod1",
     "mesh.world.settlement.hall_store_b_lod1",
     "mesh.world.settlement.barn_red_b_lod1",
-    "mesh.world.settlement.barn_dark_b_lod1"
+    "mesh.world.settlement.barn_dark_b_lod1",
+    "mesh.world.settlement.desert_house_small_lod1",
+    "mesh.world.settlement.desert_house_lod1",
+    "mesh.world.settlement.desert_house_wide_lod1",
+    "mesh.world.settlement.desert_house_tall_lod1",
+    "mesh.world.settlement.desert_house_step_lod1",
+    "mesh.world.settlement.desert_court_small_lod1",
+    "mesh.world.settlement.desert_court_large_lod1",
+    "mesh.world.settlement.desert_block_two_lod1",
+    "mesh.world.settlement.desert_block_three_lod1",
+    "mesh.world.settlement.desert_block_four_lod1",
+    "mesh.world.settlement.desert_block_five_lod1",
+    "mesh.world.settlement.desert_workshop_lod1",
+    "mesh.world.settlement.desert_market_lod1",
+    "mesh.world.settlement.desert_water_tower_lod1",
+    "mesh.world.settlement.desert_dome_lod1",
+    "mesh.world.settlement.desert_ruin_lod1",
+    "mesh.world.settlement.desert_ruin_low_lod1",
+    "mesh.world.settlement.desert_wall_clay_lod1",
+    "mesh.world.settlement.desert_wall_stone_lod1"
   ]
 }
