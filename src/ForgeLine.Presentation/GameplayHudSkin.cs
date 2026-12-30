@@ -62,6 +62,7 @@ internal sealed class GameplayHudSkin : IDisposable
                 _ = _icons.Sprite("ui.artwork.directorate.world.selection_corner.p32");
                 foreach (string id in new[] { "ui.artwork.directorate.world.target.p32", "ui.artwork.directorate.world.move.p32",
                     "ui.artwork.directorate.world.attack_move.p32", "ui.artwork.directorate.status.invalid.p32" }) _ = _icons.Sprite(id);
+                foreach (string id in OrderSigns.RequiredSprites) _ = _icons.Sprite(id);
                 _symbols = new(graphics, _icons, maximumQuads: maximumIcons);
             }
             if (mapSymbols)
@@ -135,6 +136,11 @@ internal sealed class GameplayHudSkin : IDisposable
         if (id is null) return false;
         _symbols.Draw(id, new(x,y,size,size), tint ?? Vector4.One);
         return true;
+    }
+    /// <summary>The sign of an order or a control. It has no frame.</summary>
+    internal void Order(OrderSign sign, float x, float y, float size, Vector4 color)
+    {
+        if (sign != OrderSign.None) _symbols?.Draw(OrderSigns.Id(sign, size), new(x, y, size, size), color);
     }
     /// <summary>
     /// Frame in the color of the side and a dark sign on it. An old or uncertain report is hollow with a broken frame.

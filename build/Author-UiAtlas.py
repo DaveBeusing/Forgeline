@@ -23,7 +23,7 @@ def main():
                 continue
             path = folder / sprite["file"]
             assert hashlib.sha256(path.read_bytes()).hexdigest() == sprite["sha256"]
-            group = "core" if folder.name not in ("artwork", "plans") else "portraits" if folder.name == "plans" or sprite["logicalRole"].startswith("portrait.") else "icons"
+            group = "icons" if sprite.get("logicalRole", "").startswith(("symbol.order_", "symbol.cursor_")) else "core" if folder.name not in ("artwork", "plans") else "portraits" if folder.name == "plans" or sprite["logicalRole"].startswith("portrait.") else "icons"
             groups[group].append((sprite, path))
     pages, sprites, lineage = [], [], []
     for group, entries in groups.items():
@@ -39,7 +39,7 @@ def main():
                     "textureGenerateMipmaps": False, "textureFormat": "bc7Unorm" if group == "portraits" else "rgba8Unorm",
                     **({"textureCompressionQuality": "balanced"} if group == "portraits" else {})})
 
-        for entry, path in sorted(entries, key=lambda e: (e[1].parent.name == "symbols" and 1000 - e[0]["height"], e[0]["id"])):
+        for entry, path in sorted(entries, key=lambda e: ((group == "icons" or e[1].parent.name == "symbols") and 1000 - e[0]["height"], e[0]["id"])):
             image = Image.open(path).convert("RGBA")
             w, h = image.size
             assert (w, h) == (entry["width"], entry["height"])
@@ -74,7 +74,7 @@ def main():
         finish()
     write(OUT / "directorate.skin.json", {"schemaVersion": 1, "pages": pages, "sprites": sprites})
     write(OUT / "directorate.asset.json", {"id": "ui.skin.directorate.compiled", "type": "uiSkin", "source": "directorate.skin.json"})
-    write(OUT / "lineage.json", {"schemaVersion": 1, "packing": "ordinal ID shelves, map symbols by size; group isolation; 1024 square RGBA; two-pixel extrusion; mipless", "sources": lineage})
+    write(OUT / "lineage.json", {"schemaVersion": 1, "packing": "ordinal ID shelves, icons and map symbols by size; group isolation; 1024 square RGBA; two-pixel extrusion; mipless", "sources": lineage})
     print(f"Packed {len(sprites)} sprites into {len(pages)} pages; {len(pages) * SIZE * SIZE * 4} decoded bytes.")
 
 

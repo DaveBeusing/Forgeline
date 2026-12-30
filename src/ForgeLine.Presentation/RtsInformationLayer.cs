@@ -206,7 +206,11 @@ public enum RtsCursorKind : byte
     Supply,
     Invalid,
     Pan,
-    DragSelect
+    DragSelect,
+    /// <summary>A click sends the selected squads into this vehicle or position.</summary>
+    Enter,
+    /// <summary>A click names an area, not one target.</summary>
+    AreaFire
 }
 
 public enum StrategicOverlayMode : byte
@@ -259,7 +263,9 @@ public readonly record struct RtsCursorContext(
     bool MovementTargetValid = true,
     bool PointerCaptured = false,
     bool MovementSelectionSupported = true,
-    bool SupplyTargetSupported = false);
+    bool SupplyTargetSupported = false,
+    bool EnterOffered = false,
+    bool WorkOffered = false);
 
 public static class RtsCursorResolver
 {
@@ -299,7 +305,7 @@ public static class RtsCursorResolver
             {
                 TacticalTargetingMode.Attack => RtsCursorKind.Attack,
                 TacticalTargetingMode.AttackMove => RtsCursorKind.AttackMove,
-                TacticalTargetingMode.FireMission or TacticalTargetingMode.SuppressArea => RtsCursorKind.Attack,
+                TacticalTargetingMode.FireMission or TacticalTargetingMode.SuppressArea => RtsCursorKind.AreaFire,
                 TacticalTargetingMode.Retreat or TacticalTargetingMode.Rally or TacticalTargetingMode.Unload => RtsCursorKind.Move,
                 _ => RtsCursorKind.Default
             };
@@ -309,6 +315,9 @@ public static class RtsCursorResolver
         {
             return RtsCursorKind.Supply;
         }
+
+        if (context.EnterOffered) return RtsCursorKind.Enter;
+        if (context.WorkOffered) return RtsCursorKind.Repair;
 
         if (context.HoveredSelectable)
         {

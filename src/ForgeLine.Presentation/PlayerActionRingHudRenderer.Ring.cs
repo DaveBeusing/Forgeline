@@ -11,7 +11,7 @@ internal sealed partial class PlayerActionRingHudRenderer
         var ring = panel.Ring;
         var geometry = ring.Geometry;
         if (!ring.Resolved || !geometry.IsValid || ring.Opacity <= 0) return;
-        float scale = (geometry.OuterRadius - geometry.InnerRadius) / 96, opacity = Math.Clamp(ring.Opacity, 0, 1);
+        float scale = geometry.ContentScale, opacity = Math.Clamp(ring.Opacity, 0, 1);
         _scale = scale;
         // Tether is decoration only. Its width is one physical pixel and never owns input.
         Vector2 delta = geometry.Anchor - geometry.Center;
@@ -53,37 +53,30 @@ internal sealed partial class PlayerActionRingHudRenderer
             Vector4 fill = RadialActionVisuals.Background(enabled, hovered, ring.Pressed && hovered, pending, opacity);
             if (_displaySettings.HighContrast) fill = new(0, 0, 0, opacity);
             RingSegment(geometry, i, fill, width, height);
+            RingScale(geometry, i, enabled, hovered, scale, opacity, width, height);
             if (activeStockField && !hovered)
                 RingHoverArc(geometry, i, GameplayHudVisualStyle.Focus with { W = opacity },
                     RadialActionVisuals.HoverArcWidth(scale), width, height);
             if (hovered)
                 RingHoverArc(geometry, i, RadialActionVisuals.HoverArc(enabled, ring.Pressed, pending, opacity),
                     RadialActionVisuals.HoverArcWidth(scale), width, height);
-            Vector2 center = geometry.LabelCenter(i);
-            float iconSize = 20 * scale, halfWidth = geometry.LabelHalfWidth;
-            var icon = mode ? PlayerActionDockHudModel.ResolveModeIcon(target.Mode) :
-                item ? PlayerActionDockHudModel.ResolveItemIcon(panel.Mode, target.ItemIndex, actions) :
-                PlayerActionDockHudModel.ResolveModeIcon(panel.Mode);
-            // Navigation is plain text. The category symbol there would suggest a second command.
-            if (!navigation) _skin.Icon(icon, center.X - iconSize / 2, center.Y - 28 * scale, iconSize,
-                new Vector4(enabled ? 1 : .55f, enabled ? 1 : .55f, enabled ? 1 : .55f, opacity));
             bool unavailableGlobal = ring.Global && slot.Key.Kind == 255;
             string label = coreStock && target.Kind == PlayerActionDockControlKind.Activate ? "APPLY STOCK" :
                 coreStock && target.Kind == PlayerActionDockControlKind.Cancel ? "REMOVE RULE" : orderDetail ? i switch
             {
                 0 => "ORDER ID", 1 => "STATUS", 2 => "RESOURCE", 3 => "QUANTITY",
                 4 => "SOURCE", _ => "DESTINATION"
-            } : orderItem ? "ORDER" : unavailableGlobal ? "No target" : slot.Navigation switch
+            } : orderItem ? "ORDER" : unavailableGlobal ? "NO TARGET" : slot.Navigation switch
             {
-                ActionRingNavigation.Group => "Group",
+                ActionRingNavigation.Group => "GROUP",
                 ActionRingNavigation.GroupControl =>
                     target.ItemIndex == 11 && ring.Group?.CanCreateCargoConvoy == true
-                        ? "Create Convoy" : GroupActionRingContext.Label(target.ItemIndex),
-                ActionRingNavigation.Back => "Back", ActionRingNavigation.Close => "Close",
-                ActionRingNavigation.Next => "Next", ActionRingNavigation.Previous => "Prev",
-                ActionRingNavigation.Parameters => "Params", ActionRingNavigation.NextItem => "Next item",
+                        ? "CREATE CONVOY" : GroupActionRingContext.Label(target.ItemIndex),
+                ActionRingNavigation.Back => "BACK", ActionRingNavigation.Close => "CLOSE",
+                ActionRingNavigation.Next => "MORE ITEMS", ActionRingNavigation.Previous => "PREVIOUS ITEMS",
+                ActionRingNavigation.Parameters => "PARAMETERS", ActionRingNavigation.NextItem => "NEXT ITEM",
                 _ => mode ? PlayerActionDockHudModel.ResolveModeLabel(target.Mode) :
-                    item ? PlayerActionDockHudModel.ResolveRingItemTitle(panel.Mode, target.ItemIndex, actions, geometry.LabelHalfWidth < 38 * scale) :
+                    item ? PlayerActionDockHudModel.ResolveItemTitle(panel.Mode, target.ItemIndex, actions) :
                     target.Kind == PlayerActionDockControlKind.Cancel &&
                     panel.Mode == PlayerActionPanelMode.Logistics &&
                     actions?.Logistics?.SelectedConvoy is not null ? "DISBAND" :
@@ -91,27 +84,23 @@ internal sealed partial class PlayerActionRingHudRenderer
                     PlayerActionDockHudModel.ResolveFooterLabel(target.Kind, panel.Mode)
             };
             Vector4 text = enabled ? TextColor : MutedTextColor; text.W *= opacity;
-            if (slot.Navigation == ActionRingNavigation.Group && ring.Group is { } identity)
-            {
-                var heading = new HudTextBuilder(valueBuffer); heading.Append("Group "); heading.Append(identity.Count);
-                _text.AddCentered(heading.Written, new(center.X - halfWidth, center.Y - 7 * scale, halfWidth * 2, 20 * scale),
-                    14 * scale, text, width, height, true);
-            }
-            else EmitRingLabel(label, new(center.X - halfWidth, center.Y - 7 * scale, halfWidth * 2, 20 * scale), scale, text, width, height);
+            var costs = item || !navigation && target.Kind == PlayerActionDockControlKind.Activate
+                ? PlayerActionDockHudModel.ResolveCosts(panel.Mode, target.ItemIndex, actions) : null;
+            string key = "";
             var value = new HudTextBuilder(valueBuffer);
             if (slot.Navigation == ActionRingNavigation.GroupControl && ring.Group is { } group)
-            { if (group.HasOperationalFacts && ring.GroupFactsCurrent) value.Append(group.Participants(target.ItemIndex)); else value.Append("Updating"); value.Append(" / "); value.Append(group.SelectedCount); }
+            { if (group.HasOperationalFacts && ring.GroupFactsCurrent) value.Append(group.Participants(target.ItemIndex)); else value.Append("UPDATING"); value.Append(" / "); value.Append(group.SelectedCount); }
             else if (slot.Navigation == ActionRingNavigation.Group && ring.Group is { } summary)
-                value.Append(ring.VisibleMembers < summary.Count ? "Part visible" : "Selection tools");
+            { value.Append("SELECTED "); value.Append(summary.Count); }
             else if (unavailableGlobal) value.Append(
                 panel.Mode is PlayerActionPanelMode.Tactical or PlayerActionPanelMode.Supply
                     ? "SELECT UNIT" : "SELECT BUILDING");
             else if (item && panel.Mode == PlayerActionPanelMode.Tactical && ring.Group is { } participants && actions?.Tactical is { } tactical)
             {
-                if (!participants.MatchesSelection(tactical.SelectedEntities)) value.Append("Updating");
-                else if (!PlayerActionDockHudModel.ResolveItemState(panel.Mode,target.ItemIndex,actions,false).CanActivate) value.Append("Blocked");
+                if (!participants.MatchesSelection(tactical.SelectedEntities)) value.Append("UPDATING");
+                else if (!PlayerActionDockHudModel.ResolveItemState(panel.Mode,target.ItemIndex,actions,false).CanActivate) value.Append("BLOCKED");
                 else { value.Append(tactical.EligibleCount(target.ItemIndex)); value.Append("/");
-                    value.Append(participants.SelectedCount); value.Append(geometry.LabelHalfWidth < 38 * scale ? " elig" : " eligible"); }
+                    value.Append(participants.SelectedCount); value.Append(" ELIGIBLE"); }
             }
             else if (orderDetail && actions?.Logistics is { } details)
                 AppendOrderDetail(ref value, details.Orders[panel.SelectedIndex - details.OrderStartIndex], i);
@@ -149,7 +138,8 @@ internal sealed partial class PlayerActionRingHudRenderer
                     target.Kind == PlayerActionDockControlKind.Increase ? 1 : -1);
                 value.Append(reason.Reason);
             }
-            else if (!navigation && !mode && !item) AppendRingParameter(ref value, target.Kind, panel);
+            else if (!navigation && !mode && !item)
+            { AppendRingParameter(ref value, target.Kind, panel); key = (panel.Bindings ?? GameplayBindingRegistry.Default).Prompt(ParameterAction(target.Kind)); }
             else if (mode && target.Mode == PlayerActionPanelMode.Logistics &&
                 actions?.Logistics?.SelectedConvoy is { } convoy)
             {
@@ -160,7 +150,6 @@ internal sealed partial class PlayerActionRingHudRenderer
             }
             else if (mode && target.Mode == PlayerActionPanelMode.Logistics && actions?.Logistics is { } logisticsSummary)
             { value.Append("ORDERS "); value.Append(logisticsSummary.TotalOrderCount); }
-            else if (mode) value.Append(PlayerActionDockHudModel.ResolveModeShortcut(target.Mode, panel.Bindings));
             else if (item && panel.Mode == PlayerActionPanelMode.Logistics &&
                 actions?.BridgeRepairs.Count > 0 && target.ItemIndex < actions.BridgeRepairs.Count)
             {
@@ -187,10 +176,9 @@ internal sealed partial class PlayerActionRingHudRenderer
                     else if (stockPolicy.FailureReason != ForgeLine.Game.LogisticsTransportRequestFailureReason.None)
                     { value.Append(" / "); value.Append(PlayerActionDockHudModel.ResolveTransportFailureLabel(stockPolicy.FailureReason)); }
                     else { value.Append(" / "); value.Append(PlayerActionDockHudModel.ResolveDistributionStateLabel(stockPolicy.DistributionState)); }
-                    _text.AddCentered(value.Written, new(center.X - halfWidth, center.Y + 12 * scale, halfWidth * 2, 16 * scale),
-                        12 * scale, text, width, height);
-                    continue;
                 }
+                else
+                {
                 value.Append(PlayerActionDockHudModel.ResolveLogisticsPriorityLabel(stockPolicy.Priority));
                 if (stockPolicy.DispatchPriority != stockPolicy.Priority &&
                     stockPolicy.Enabled)
@@ -212,54 +200,159 @@ internal sealed partial class PlayerActionRingHudRenderer
                     value.Append(PlayerActionDockHudModel.ResolveDistributionStateLabel(stockPolicy.DistributionState));
                 }
                 else value.Append(" / IDLE");
+                }
             }
             else if (item && panel.Mode == PlayerActionPanelMode.Tactical)
             {
                 var state = PlayerActionDockHudModel.ResolveItemState(panel.Mode, target.ItemIndex, actions,
                     panel.ContextualPending && panel.ContextualActivationTick == actions?.Tick);
-                value.Append(state.CanActivate
-                    ? (GameplayBindingRegistry.HasTacticalAction(target.ItemIndex)
-                        ? (panel.Bindings ?? GameplayBindingRegistry.Default).TacticalShortcut(target.ItemIndex)
-                        : (panel.Bindings ?? GameplayBindingRegistry.Default).Prompt(GameplayAction.Activate))
-                    : state.DisabledReason);
+                if (!state.CanActivate) value.Append(state.DisabledReason);
             }
             else if (item)
             {
                 var state = PlayerActionDockHudModel.ResolveItemState(panel.Mode, target.ItemIndex, actions,
                     panel.ContextualPending && panel.ContextualActivationTick == actions?.Tick);
-                value.Append(!state.CanActivate ? state.DisabledReason :
-                    PlayerActionDockHudModel.ResolvePrimaryActionLabel(panel.Mode, target.ItemIndex, actions));
+                if (!state.CanActivate) value.Append(state.DisabledReason);
+                else if (costs is null) value.Append(PlayerActionDockHudModel.ResolvePrimaryActionLabel(panel.Mode, target.ItemIndex, actions));
             }
-            _text.AddCentered(value.Written, new(center.X - halfWidth, center.Y + 12 * scale, halfWidth * 2, 16 * scale),
-                12 * scale, text, width, height);
-        }
-        if (ring.Level == ActionRingLevel.Parameters)
-        {
-            // Keep the inner hole visually and interactively free. Parameter values sit on their controls.
-            Span<char> buffer = stackalloc char[192];
-            var text = new HudTextBuilder(buffer);
-            text.Append(PlayerActionDockHudModel.ResolveItemTitle(panel.Mode, ring.Slots[0].Target.ItemIndex, actions));
-            var selected = geometry.LabelCenter(6);
-            _text.AddCentered(text.Written, new(selected.X - geometry.LabelHalfWidth, selected.Y + 12 * scale, geometry.LabelHalfWidth * 2, 16 * scale),
-                12 * scale, MutedTextColor with { W = MutedTextColor.W * opacity }, width, height);
+            else if (slot.Navigation == ActionRingNavigation.NextItem)
+                value.Append(PlayerActionDockHudModel.ResolveItemTitle(panel.Mode, ring.Slots[0].Target.ItemIndex, actions));
+            if (mode) key = PlayerActionDockHudModel.ResolveModeShortcut(target.Mode, panel.Bindings);
+            else if (item && panel.Mode == PlayerActionPanelMode.Tactical && GameplayBindingRegistry.HasTacticalAction(target.ItemIndex))
+                key = (panel.Bindings ?? GameplayBindingRegistry.Default).Prompt(GameplayBindingRegistry.TacticalAction(target.ItemIndex));
+            // A missing amount is marked in the price. Any other reason is written out, and the card beside the ring names the price.
+            bool priced = costs is { Count: > 0 } && (enabled || MissesOnlyMaterial(costs, value.Written));
+            var sign = slot.Navigation == ActionRingNavigation.GroupControl ? OrderSigns.Group(target.ItemIndex) :
+                navigation ? OrderSigns.Navigation(slot.Navigation) : mode ? OrderSigns.Mode(target.Mode) :
+                orderItem ? OrderSign.Transport : orderDetail ? OrderSign.List :
+                item ? OrderSigns.Item(panel.Mode, target.ItemIndex, actions) : OrderSigns.Control(target.Kind, panel.Mode);
+            var picture = item && sign == OrderSign.None ? PlayerActionDockHudModel.ResolveItemIcon(panel.Mode, target.ItemIndex, actions) : RtsUiIcon.None;
+            EmitRingContent(geometry, i, sign, picture, label, key, value.Written, priced ? costs : null, enabled, text, scale, width, height);
         }
     }
 
-    /// <summary>Keeps the regular size when it fits, then uses two smaller lines before any ellipsis.</summary>
-    private void EmitRingLabel(ReadOnlySpan<char> label, in HudRect line, float scale, Vector4 color, int width, int height)
+    private static bool MissesOnlyMaterial(IReadOnlyList<PlayerActionResourceAmount> costs, ReadOnlySpan<char> reason)
     {
-        float size = 14 * scale, compact = 11.5f * scale;
-        int split = -1;
-        if (UiFontMetrics.Default.Measure(label, size, true) > line.Width)
+        if (reason is not ("MISSING MATERIALS" or "MISSING INPUT" or "MATERIALS")) return false;
+        for (int i = 0; i < costs.Count; i++) if (!costs[i].IsAvailable) return true;
+        return false;
+    }
+
+    /// <summary>The sign with its key, the name, and the price or the state, as one block in the middle of the field.</summary>
+    private void EmitRingContent(in RadialActionLayout geometry, int slot, OrderSign sign, RtsUiIcon picture, string label, string key,
+        ReadOnlySpan<char> state, IReadOnlyList<PlayerActionResourceAmount>? costs, bool enabled, Vector4 color, float scale, int width, int height)
+    {
+        Vector2 center = geometry.LabelCenter(slot);
+        float half = geometry.LabelHalfWidth, line = 15 * scale;
+        Span<Range> names = stackalloc Range[2], states = stackalloc Range[2];
+        string name = HudText.Short(label);
+        int nameCount = WrapRing(name, half * 2, scale, true, names, out float nameSize);
+        Span<char> spoken = stackalloc char[160];
+        var words = HudText.Say(state, spoken);
+        float stateSize = 14 * scale;
+        int priceRows = costs is null ? 0 : (Math.Min(costs.Count, 4) + 1) / 2;
+        int stateCount = costs is not null || words.IsEmpty ? 0 : WrapRing(words, half * 2, scale, false, states, out stateSize);
+        // With four lines the sign gets smaller, so that the block stays inside the field.
+        float icon = (nameCount + priceRows + stateCount > 3 ? 19 : 24) * scale;
+        float total = icon + 2 * scale + (nameCount + priceRows + stateCount) * line, y = center.Y - total / 2;
+        var tint = enabled ? new Vector4(1, 1, 1, color.W) : color;
+        bool shownKey = key.Length is > 0 and <= 6 && key is not ("UNBOUND" or "CAMERA KEY");
+        float keyWidth = shownKey ? MathF.Max(16 * scale, UiFontMetrics.Default.Measure(key, 14 * scale, true) + 6 * scale) : 0;
+        float x = center.X - (icon + (shownKey ? 4 * scale + keyWidth : 0)) / 2;
+        if (picture != RtsUiIcon.None) _skin.Icon(picture, x, y, icon, enabled ? tint : new(.55f, .55f, .55f, color.W));
+        else _skin.Order(sign, x, y, icon, tint);
+        if (shownKey)
         {
-            int fit = UiFontMetrics.Default.FitPrefix(label, line.Width, compact, true);
-            split = fit >= label.Length ? label.Length : label[..Math.Min(label.Length, fit + 1)].LastIndexOf(' ');
+            var cap = new HudRect(x + icon + 4 * scale, y + (icon - 18 * scale) / 2, keyWidth, 18 * scale);
+            Outline(cap, MathF.Max(1, scale), GameplayHudVisualStyle.TextSecondary with { W = .8f * color.W }, width, height);
+            _text.AddCentered(key, cap, 14 * scale, color, width, height, true);
         }
-        if (split <= 0) { _text.AddCentered(label, line, size, color, width, height, true); return; }
-        if (split == label.Length) { _text.AddCentered(label, line, compact, color, width, height, true); return; }
-        float lineHeight = 12 * scale;
-        _text.AddCentered(label[..split], new(line.X, line.Y - 2 * scale, line.Width, lineHeight), compact, color, width, height, true);
-        _text.AddCentered(label[(split + 1)..], new(line.X, line.Y - 2 * scale + lineHeight, line.Width, lineHeight), compact, color, width, height, true);
+        y += icon + 2 * scale;
+        for (int i = 0; i < nameCount; i++, y += line) EmitRingLine(name, names[i], center.X, y, half, nameSize, line, color, true, width, height);
+        for (int i = 0; i < stateCount; i++, y += line) EmitRingLine(words, states[i], center.X, y, half, stateSize, line, enabled ? MutedTextColor with { W = color.W } : GameplayHudVisualStyle.Warning with { W = color.W }, false, width, height);
+        for (int row = 0; row < priceRows; row++, y += line) EmitPrice(costs!, row * 2, center.X, y, half, line, scale, color, width, height);
+    }
+
+    private void EmitRingLine(ReadOnlySpan<char> text, Range range, float x, float y, float half, float size, float line, Vector4 color, bool bold, int width, int height)
+    {
+        Span<char> buffer = stackalloc char[96];
+        var part = text[range].Trim();
+        int length = 0;
+        foreach (char letter in part) if (letter != SoftHyphen && length < buffer.Length - 1) buffer[length++] = letter;
+        if (range.End.GetOffset(text.Length) is var end && end < text.Length && end > 0 && text[end - 1] == SoftHyphen) buffer[length++] = '-';
+        _text.AddCentered(buffer[..length], new(x - half, y, half * 2, line), size, color, width, height, bold);
+    }
+
+    /// <summary>Two resources next to each other: the sign and the amount, in the warning color where it is missing.</summary>
+    private void EmitPrice(IReadOnlyList<PlayerActionResourceAmount> costs, int first, float x, float y, float half, float line, float scale, Vector4 color, int width, int height)
+    {
+        float icon = 14 * scale, gap = 2 * scale, between = 6 * scale, size = 14 * scale, total = 0;
+        int count = Math.Min(2, costs.Count - first);
+        Span<char> digits = stackalloc char[16];
+        Span<float> widths = stackalloc float[2];
+        for (int i = 0; i < count; i++)
+        {
+            costs[first + i].RequiredQuantity.TryFormat(digits, out int length, "0", System.Globalization.CultureInfo.InvariantCulture);
+            widths[i] = UiFontMetrics.Default.Measure(digits[..length], size, true);
+            total += icon + gap + widths[i] + (i > 0 ? between : 0);
+        }
+        if (total > half * 2) { between -= total - half * 2; total = half * 2; }
+        x -= total / 2;
+        for (int i = 0; i < count; i++)
+        {
+            var cost = costs[first + i];
+            cost.RequiredQuantity.TryFormat(digits, out int length, "0", System.Globalization.CultureInfo.InvariantCulture);
+            _skin.Icon(ResourcePowerHudModel.GetResourceIcon(cost.ResourceId), x, y + (line - icon) / 2, icon, new(1, 1, 1, color.W));
+            x += icon + gap;
+            _text.AddCentered(digits[..length], new(x, y, widths[i] + 1, line), size, (cost.IsAvailable ? TextColor : GameplayHudVisualStyle.Warning) with { W = color.W }, width, height, true);
+            x += widths[i] + between;
+        }
+    }
+
+    internal const char SoftHyphen = '\u00AD';
+
+    /// <summary>One or two lines of 14 pixels at scale 1. Only a narrow ring uses smaller letters before a word is cut.</summary>
+    internal static int WrapRing(ReadOnlySpan<char> text, float width, float scale, bool bold, Span<Range> lines, out float size)
+    {
+        int count = 0;
+        foreach (float candidate in stackalloc[] { 14 * scale, 11.5f * scale })
+        {
+            size = candidate;
+            int rest = 0;
+            count = 0;
+            while (rest < text.Length && count < lines.Length)
+            {
+                int length = RingPrefix(text[rest..], width, candidate, bold, count == lines.Length - 1);
+                lines[count++] = rest..(rest + length);
+                rest += length;
+            }
+            if (rest >= text.Length && Fits(text, lines[..count], width, candidate, bold)) return count;
+        }
+        size = 14 * scale;
+        return count;
+    }
+
+    private static bool Fits(ReadOnlySpan<char> text, ReadOnlySpan<Range> lines, float width, float size, bool bold)
+    {
+        foreach (Range line in lines) if (Measure(text[line].Trim(), size, bold) > width) return false;
+        return true;
+    }
+
+    private static float Measure(ReadOnlySpan<char> text, float size, bool bold)
+    {
+        float hidden = 0;
+        int count = text.Count(SoftHyphen);
+        if (count > 0) hidden = count * UiFontMetrics.Default.Measure([SoftHyphen], size, bold);
+        return UiFontMetrics.Default.Measure(text, size, bold) - hidden + (text.EndsWith([SoftHyphen]) ? UiFontMetrics.Default.Measure("-", size, bold) : 0);
+    }
+
+    private static int RingPrefix(ReadOnlySpan<char> text, float width, float size, bool bold, bool last)
+    {
+        if (last || Measure(text, size, bold) <= width) return text.Length;
+        int best = 0;
+        for (int i = 0; i < text.Length; i++)
+            if (text[i] is ' ' or SoftHyphen && (best == 0 || Measure(text[..(i + 1)].TrimEnd(), size, bold) <= width)) best = i + 1;
+        return best > 0 ? best : text.Length;
     }
 
     private static string OrderState(ForgeLine.Game.LogisticsTransportRequestState state) => state switch
@@ -325,11 +418,51 @@ internal sealed partial class PlayerActionRingHudRenderer
                 { PlayerStockThresholdField.Minimum => panel.StockMinimum, PlayerStockThresholdField.Maximum => panel.StockMaximum, _ => panel.StockTarget } :
                 panel.DesiredStockQuantity, "F0");
         }
-        var binding = (panel.Bindings ?? GameplayBindingRegistry.Default).Prompt(kind switch
-        { PlayerActionDockControlKind.Activate => GameplayAction.Activate, PlayerActionDockControlKind.Cancel => GameplayAction.CancelJob,
-            PlayerActionDockControlKind.CyclePrimary => GameplayAction.PrimarySetting, PlayerActionDockControlKind.CycleSecondary => GameplayAction.SecondarySetting,
-            PlayerActionDockControlKind.Decrease => GameplayAction.Decrease, _ => GameplayAction.Increase });
-        text.Append(" "); text.Append(binding);
+    }
+
+    private static GameplayAction ParameterAction(PlayerActionDockControlKind kind) => kind switch
+    {
+        PlayerActionDockControlKind.Activate => GameplayAction.Activate, PlayerActionDockControlKind.Cancel => GameplayAction.CancelJob,
+        PlayerActionDockControlKind.CyclePrimary => GameplayAction.PrimarySetting, PlayerActionDockControlKind.CycleSecondary => GameplayAction.SecondarySetting,
+        PlayerActionDockControlKind.Decrease => GameplayAction.Decrease, _ => GameplayAction.Increase
+    };
+
+    /// <summary>
+    /// The edge of a field looks like the scale of an instrument. A field that cannot be used has only the marks and no line,
+    /// so it is recognizable without color.
+    /// </summary>
+    private void RingScale(in RadialActionLayout geometry, int slot, bool enabled, bool hovered, float scale, float opacity, int width, int height)
+    {
+        var line = GameplayHudVisualStyle.TextSecondary with { W = (hovered ? .95f : enabled ? .7f : .4f) * opacity };
+        float start = geometry.Start(slot), end = geometry.End(slot), thin = MathF.Max(1, scale);
+        if (enabled) RingArc(geometry, slot, geometry.OuterRadius - thin, geometry.OuterRadius, line, 12, width, height);
+        if (enabled) RingArc(geometry, slot, geometry.InnerRadius, geometry.InnerRadius + thin, line, 6, width, height);
+        const int marks = 8;
+        for (int i = 0; i <= marks; i++)
+        {
+            float length = (i is 0 or marks or marks / 2 ? 7 : 4) * scale;
+            var direction = RadialActionLayout.Direction(start + (end - start) * i / marks);
+            var side = new Vector2(-direction.Y, direction.X) * thin * .5f;
+            Vector2 outer = geometry.Center + direction * geometry.OuterRadius, inner = outer - direction * length;
+            RingQuad(inner - side, outer - side, outer + side, inner + side, line, width, height);
+        }
+    }
+
+    private void RingArc(in RadialActionLayout geometry, int slot, float inner, float outer, Vector4 color, int steps, int width, int height)
+    {
+        float start = geometry.Start(slot), end = geometry.End(slot);
+        for (int i = 0; i < steps; i++)
+        {
+            Vector2 a = RadialActionLayout.Direction(start + (end - start) * i / steps), b = RadialActionLayout.Direction(start + (end - start) * (i + 1) / steps), c = geometry.Center;
+            RingQuad(c + a * inner, c + a * outer, c + b * outer, c + b * inner, color, width, height);
+        }
+    }
+
+    private void Outline(in HudRect r, float line, Vector4 color, int width, int height)
+    {
+        void Box(float x, float y, float w, float h) => RingQuad(new(x, y), new(x + w, y), new(x + w, y + h), new(x, y + h), color, width, height);
+        Box(r.X, r.Y, r.Width, line); Box(r.X, r.Bottom - line, r.Width, line);
+        Box(r.X, r.Y, line, r.Height); Box(r.Right - line, r.Y, line, r.Height);
     }
 
     private void RingSegment(in RadialActionLayout geometry, int slot, Vector4 color, int width, int height)

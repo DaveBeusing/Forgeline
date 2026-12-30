@@ -737,4 +737,597 @@
   <data name="Report.LastSeen" xml:space="preserve"><value>Zuletzt in {0}: {1}</value></data>
   <data name="Report.Unknown" xml:space="preserve"><value>nicht erkannt</value></data>
   <data name="Report.Age" xml:space="preserve"><value>Alter</value></data>
+  <data name="COMBAT" xml:space="preserve"><value>Kampf</value></data>
+  <data name="TECH" xml:space="preserve"><value>Forschung</value></data>
+  <data name="ACTIONS" xml:space="preserve"><value>Befehle</value></data>
+  <data name="COMMANDS" xml:space="preserve"><value>Befehle</value></data>
+  <data name="GROUP" xml:space="preserve"><value>Gruppe</value></data>
+  <data name="PARAMETERS" xml:space="preserve"><value>Einstellen</value></data>
+  <data name="MORE ITEMS" xml:space="preserve"><value>Weitere</value></data>
+  <data name="PREVIOUS ITEMS" xml:space="preserve"><value>Vorherige</value></data>
+  <data name="NEXT ITEM" xml:space="preserve"><value>Nächster Eintrag</value></data>
+  <data name="FUEL THRESHOLD" xml:space="preserve"><value>Selbst tanken unter</value></data>
+  <data name="AMMO THRESHOLD" xml:space="preserve"><value>Selbst aufmunitionieren unter</value></data>
+  <data name="REQUEST RESUPPLY" xml:space="preserve"><value>Nachschub anfordern</value></data>
+  <data name="ATTACK" xml:space="preserve"><value>Angreifen</value></data>
+  <data name="ATTACK MOVE" xml:space="preserve"><value>Im Angriff vorgehen</value></data>
+  <data name="STOP" xml:space="preserve"><value>Halt</value></data>
+  <data name="HOLD" xml:space="preserve"><value>Stellung halten</value></data>
+  <data name="RETREAT" xml:space="preserve"><value>Zurückziehen</value></data>
+  <data name="FIRE MISSION" xml:space="preserve"><value>Feuerauftrag</value></data>
+  <data name="CANCEL FIRE" xml:space="preserve"><value>Feuer einstellen</value></data>
+  <data name="RECOVERY" xml:space="preserve"><value>Zur Reparatur</value></data>
+  <data name="HOLD FIRE" xml:space="preserve"><value>Nicht schießen</value></data>
+  <data name="RETURN FIRE" xml:space="preserve"><value>Feuer erwidern</value></data>
+  <data name="FIRE AT WILL" xml:space="preserve"><value>Feuer frei</value></data>
+  <data name="SUPPRESS AREA" xml:space="preserve"><value>Gebiet niederhalten</value></data>
+  <data name="USE COVER" xml:space="preserve"><value>Deckung nutzen</value></data>
+  <data name="HOLD EXACT POSITION" xml:space="preserve"><value>Genau hier bleiben</value></data>
+  <data name="LAUNCH SMOKE" xml:space="preserve"><value>Nebel werfen</value></data>
+  <data name="RETREAT WITH SMOKE" xml:space="preserve"><value>Rückzug im Nebel</value></data>
+  <data name="SMOKE FIRE MISSION" xml:space="preserve"><value>Nebelauftrag</value></data>
+  <data name="ADVANCE FAST" xml:space="preserve"><value>Schnell vorgehen</value></data>
+  <data name="ADVANCE BALANCED" xml:space="preserve"><value>Normal vorgehen</value></data>
+  <data name="ADVANCE CAREFUL" xml:space="preserve"><value>Vorsichtig vorgehen</value></data>
+  <data name="SMOKE WHEN AIMED AT" xml:space="preserve"><value>Nebel von selbst, wenn sie anvisiert wird</value></data>
+  <data name="SMOKE ON ORDER ONLY" xml:space="preserve"><value>Nebel nur auf Befehl</value></data>
+  <data name="BOARD" xml:space="preserve"><value>Aufsitzen</value></data>
+  <data name="UNLOAD HERE" xml:space="preserve"><value>Dort absitzen</value></data>
+  <data name="UNLOAD UNDER SMOKE" xml:space="preserve"><value>Im Nebel absitzen</value></data>
+  <data name="REINFORCE" xml:space="preserve"><value>Verluste ersetzen</value></data>
+  <data name="Ring.ATTACK MOVE" xml:space="preserve"><value>An­griffs­marsch</value></data>
+  <data name="Ring.HOLD" xml:space="preserve"><value>Halten</value></data>
+  <data name="Ring.RETREAT" xml:space="preserve"><value>Rück­zug</value></data>
+  <data name="Ring.FUEL THRESHOLD" xml:space="preserve"><value>Selbst tanken</value></data>
+  <data name="Ring.AMMO THRESHOLD" xml:space="preserve"><value>Selbst laden</value></data>
+  <data name="Ring.REQUEST RESUPPLY" xml:space="preserve"><value>Nach­schub rufen</value></data>
+  <data name="Ring.CANCEL FIRE" xml:space="preserve"><value>Feuer ein­stellen</value></data>
+  <data name="Ring.RECOVERY" xml:space="preserve"><value>Zur Repara­tur</value></data>
+  <data name="Ring.SUPPRESS AREA" xml:space="preserve"><value>Nieder­halten</value></data>
+  <data name="Ring.HOLD EXACT POSITION" xml:space="preserve"><value>Hier bleiben</value></data>
+  <data name="Ring.RETREAT WITH SMOKE" xml:space="preserve"><value>Rückzug im Nebel</value></data>
+  <data name="Ring.SMOKE FIRE MISSION" xml:space="preserve"><value>Nebel­auftrag</value></data>
+  <data name="Ring.FIRE MISSION" xml:space="preserve"><value>Feuer­auftrag</value></data>
+  <data name="Ring.ADVANCE FAST" xml:space="preserve"><value>Schnell vor</value></data>
+  <data name="Ring.ADVANCE BALANCED" xml:space="preserve"><value>Normal vor</value></data>
+  <data name="Ring.ADVANCE CAREFUL" xml:space="preserve"><value>Vor­sichtig vor</value></data>
+  <data name="Ring.SMOKE WHEN AIMED AT" xml:space="preserve"><value>Nebel von selbst</value></data>
+  <data name="Ring.SMOKE ON ORDER ONLY" xml:space="preserve"><value>Nebel auf Befehl</value></data>
+  <data name="Ring.USE COVER" xml:space="preserve"><value>Deckung nutzen</value></data>
+  <data name="Ring.UNLOAD HERE" xml:space="preserve"><value>Dort ab­sitzen</value></data>
+  <data name="Ring.UNLOAD UNDER SMOKE" xml:space="preserve"><value>Ab­sitzen im Nebel</value></data>
+  <data name="Ring.BOARD" xml:space="preserve"><value>Auf­sitzen</value></data>
+  <data name="Ring.REINFORCE" xml:space="preserve"><value>Ver­luste ersetzen</value></data>
+  <data name="Ring.LOGISTICS" xml:space="preserve"><value>Trans­port</value></data>
+  <data name="Ring.SUPPLY" xml:space="preserve"><value>Versor­gung</value></data>
+  <data name="Ring.PARAMETERS" xml:space="preserve"><value>Ein­stellen</value></data>
+  <data name="Ring.CLOSE" xml:space="preserve"><value>Schlie­ßen</value></data>
+  <data name="Ring.BACK" xml:space="preserve"><value>Zurück</value></data>
+  <data name="Ring.PROCESS" xml:space="preserve"><value>Verar­beitung</value></data>
+  <data name="Ring.Ammunition Plant" xml:space="preserve"><value>Muni­tions­werk</value></data>
+  <data name="Ring.Electronics Fabricator" xml:space="preserve"><value>Elek­tronik­werk</value></data>
+  <data name="Ring.Infantry Fighting Vehicle" xml:space="preserve"><value>Schützen­panzer</value></data>
+  <data name="Ring.Mobile Artillery" xml:space="preserve"><value>Panzer­haubitze</value></data>
+  <data name="Ring.Main Battle Tank" xml:space="preserve"><value>Kampf­panzer</value></data>
+  <data name="Ring.Industrial Standardization" xml:space="preserve"><value>Industrie­normen</value></data>
+  <data name="Ring.Logistics Coordination" xml:space="preserve"><value>Transport­leitung</value></data>
+  <data name="Ring.Mechanized Systems" xml:space="preserve"><value>Schwere Waffen</value></data>
+  <data name="Ring.Sensor Fusion" xml:space="preserve"><value>Sensor­verbund</value></data>
+  <data name="Industrial Standardization" xml:space="preserve"><value>Industrienormen</value></data>
+  <data name="Logistics Coordination" xml:space="preserve"><value>Transportleitung</value></data>
+  <data name="Mechanized Systems" xml:space="preserve"><value>Schwere Waffen</value></data>
+  <data name="Sensor Fusion" xml:space="preserve"><value>Sensorverbund</value></data>
+  <data name="Unlocks Combat Engineer production (Field Engineering)" xml:space="preserve"><value>Erlaubt die Ausbildung von Pionieren.</value></data>
+  <data name="Unlocks Mobile Artillery production" xml:space="preserve"><value>Erlaubt den Bau von Panzerhaubitzen.</value></data>
+  <data name="Main Battle Tank remains unrestricted" xml:space="preserve"><value>Kampfpanzer brauchen keine Forschung.</value></data>
+  <data name="Radar identification range x1.25, capped at detection range" xml:space="preserve"><value>Radar erkennt Ziele 25 % weiter entfernt.</value></data>
+  <data name="Requires operating power" xml:space="preserve"><value>Das Radar braucht dafür Strom.</value></data>
+  <data name="Unlocks 3:1 preference for either splitter output" xml:space="preserve"><value>Eine Weiche kann drei Teile in eine und einen Teil in die andere Richtung schicken.</value></data>
+  <data name="the other eligible branch retains one turn in four" xml:space="preserve"><value></value></data>
+  <data name="Balanced routing remains unrestricted" xml:space="preserve"><value></value></data>
+  <data name="NO DATA" xml:space="preserve"><value>Noch keine Daten</value></data>
+  <data name="REQUEST PENDING" xml:space="preserve"><value>Befehl ist unterwegs</value></data>
+  <data name="UNAVAILABLE" xml:space="preserve"><value>Zurzeit nicht möglich</value></data>
+  <data name="MISSING MATERIALS" xml:space="preserve"><value>Material fehlt</value></data>
+  <data name="MISSING INPUT" xml:space="preserve"><value>Material fehlt</value></data>
+  <data name="SELECT PROCESSOR" xml:space="preserve"><value>Verarbeitung auswählen</value></data>
+  <data name="SELECT FACTORY" xml:space="preserve"><value>Fabrik auswählen</value></data>
+  <data name="TECH REQUIRED" xml:space="preserve"><value>Forschung fehlt</value></data>
+  <data name="CANCEL ONLY" xml:space="preserve"><value>Nur abbrechen möglich</value></data>
+  <data name="SELECT BRIDGE" xml:space="preserve"><value>Brücke auswählen</value></data>
+  <data name="CAPACITY BELOW 50" xml:space="preserve"><value>Lager zu klein</value></data>
+  <data name="READ ONLY" xml:space="preserve"><value>Nur zur Ansicht</value></data>
+  <data name="SELECT LOGISTICS" xml:space="preserve"><value>Lager auswählen</value></data>
+  <data name="USE LOGISTICS FOR STOCK" xml:space="preserve"><value>Vorrat unter Transport einstellen</value></data>
+  <data name="SELECT SUPPLY UNIT" xml:space="preserve"><value>Einheit auswählen</value></data>
+  <data name="COMPLETED" xml:space="preserve"><value>Fertig</value></data>
+  <data name="RESEARCHING" xml:space="preserve"><value>Wird erforscht</value></data>
+  <data name="CLOSED" xml:space="preserve"><value>Geschlossen</value></data>
+  <data name="PLACE" xml:space="preserve"><value>Platzieren</value></data>
+  <data name="RESUME" xml:space="preserve"><value>Fortsetzen</value></data>
+  <data name="PAUSE" xml:space="preserve"><value>Anhalten</value></data>
+  <data name="QUEUE" xml:space="preserve"><value>Bestellen</value></data>
+  <data name="VIEW ORDER" xml:space="preserve"><value>Auftrag ansehen</value></data>
+  <data name="USE INPUTS" xml:space="preserve"><value>Material vorbereiten</value></data>
+  <data name="REPAIR" xml:space="preserve"><value>Reparieren</value></data>
+  <data name="REPAIR / RESUME" xml:space="preserve"><value>Reparieren</value></data>
+  <data name="APPLY ROUTING" xml:space="preserve"><value>Aufteilung nutzen</value></data>
+  <data name="EDIT STOCK" xml:space="preserve"><value>Grenzen setzen</value></data>
+  <data name="APPLY POLICY" xml:space="preserve"><value>Grenzen nutzen</value></data>
+  <data name="APPLY AUTO" xml:space="preserve"><value>Übernehmen</value></data>
+  <data name="REQUEST SUPPLY" xml:space="preserve"><value>Anfordern</value></data>
+  <data name="START RESEARCH" xml:space="preserve"><value>Erforschen</value></data>
+  <data name="ACT" xml:space="preserve"><value>Ausführen</value></data>
+  <data name="START" xml:space="preserve"><value>Erforschen</value></data>
+  <data name="MIN -" xml:space="preserve"><value>Untergrenze −</value></data>
+  <data name="MIN +" xml:space="preserve"><value>Untergrenze +</value></data>
+  <data name="MAX -" xml:space="preserve"><value>Obergrenze −</value></data>
+  <data name="MAX +" xml:space="preserve"><value>Obergrenze +</value></data>
+  <data name="Ring.MIN -" xml:space="preserve"><value>Unter­grenze −</value></data>
+  <data name="Ring.MIN +" xml:space="preserve"><value>Unter­grenze +</value></data>
+  <data name="Ring.MAX -" xml:space="preserve"><value>Ober­grenze −</value></data>
+  <data name="Ring.MAX +" xml:space="preserve"><value>Ober­grenze +</value></data>
+  <data name="-" xml:space="preserve"><value>Weniger</value></data>
+  <data name="+" xml:space="preserve"><value>Mehr</value></data>
+  <data name="PRIOR" xml:space="preserve"><value>Vorrang</value></data>
+  <data name="FIELD" xml:space="preserve"><value>Welcher Wert</value></data>
+  <data name="AUTO" xml:space="preserve"><value>Von selbst</value></data>
+  <data name="INVALID" xml:space="preserve"><value>Nicht möglich</value></data>
+  <data name="PREREQUISITE" xml:space="preserve"><value>Vorstufe fehlt</value></data>
+  <data name="NO FACILITY" xml:space="preserve"><value>Gebäude fehlt</value></data>
+  <data name="NO INVENTORY" xml:space="preserve"><value>Lager fehlt</value></data>
+  <data name="MATERIALS" xml:space="preserve"><value>Material fehlt</value></data>
+  <data name="RESEARCH ACTIVE" xml:space="preserve"><value>Andere Forschung läuft</value></data>
+  <data name="VALID" xml:space="preserve"><value>Passt hier</value></data>
+  <data name="NO TERRAIN" xml:space="preserve"><value>Hier ist kein Boden</value></data>
+  <data name="OUT OF BOUNDS" xml:space="preserve"><value>Außerhalb der Karte</value></data>
+  <data name="SLOPE" xml:space="preserve"><value>Der Boden ist zu steil</value></data>
+  <data name="OBSTRUCTED" xml:space="preserve"><value>Etwas steht im Weg</value></data>
+  <data name="NO BUILD AREA" xml:space="preserve"><value>Zu weit von der Basis</value></data>
+  <data name="DEPOSIT REQUIRED" xml:space="preserve"><value>Braucht ein Rohstoffvorkommen</value></data>
+  <data name="LOADING LANE BLOCKED" xml:space="preserve"><value>Die Zufahrt zur Laderampe ist versperrt</value></data>
+  <data name="OFF GRID" xml:space="preserve"><value>Nicht im Baurraster</value></data>
+  <data name="TOO CLOSE TO A BUILDING" xml:space="preserve"><value>Zu nah an einem Gebäude</value></data>
+  <data name="FIELD DEFENCE LIMIT REACHED" xml:space="preserve"><value>Mehr Feldbefestigungen gehen nicht</value></data>
+  <data name="OWN TROOPS REQUIRED NEARBY" xml:space="preserve"><value>Eigene Truppen müssen in der Nähe sein</value></data>
+  <data name="INVALID PRIORITY" xml:space="preserve"><value>Dieser Vorrang geht nicht</value></data>
+  <data name="CONVOY INELIGIBLE" xml:space="preserve"><value>Diese Lastwagen können keinen Konvoi bilden</value></data>
+  <data name="EXIT BLOCKED" xml:space="preserve"><value>Ausfahrt blockiert</value></data>
+  <data name="ASSIGNED" xml:space="preserve"><value>Lastwagen eingeteilt</value></data>
+  <data name="LOADING" xml:space="preserve"><value>Lädt</value></data>
+  <data name="TRAVELING" xml:space="preserve"><value>Unterwegs</value></data>
+  <data name="UNLOADING" xml:space="preserve"><value>Entlädt</value></data>
+  <data name="WAITING" xml:space="preserve"><value>Wartet</value></data>
+  <data name="FAILED" xml:space="preserve"><value>Gescheitert</value></data>
+  <data name="RETRY" xml:space="preserve"><value>Neuer Versuch</value></data>
+  <data name="IN TRANSIT" xml:space="preserve"><value>Unterwegs</value></data>
+  <data name="UNKNOWN" xml:space="preserve"><value>Unbekannt</value></data>
+  <data name="FULL" xml:space="preserve"><value>Voll</value></data>
+  <data name="OVER MAX" xml:space="preserve"><value>Über der Grenze</value></data>
+  <data name="SET MIN MAX" xml:space="preserve"><value>Noch keine Grenzen</value></data>
+  <data name="DEST UNAVAILABLE" xml:space="preserve"><value>Ziel fehlt</value></data>
+  <data name="RESERVATION" xml:space="preserve"><value>Material ist vergeben</value></data>
+  <data name="ASSIGNMENT" xml:space="preserve"><value>Kein Lastwagen zuteilbar</value></data>
+  <data name="TRANSPORT" xml:space="preserve"><value>Lieferung gescheitert</value></data>
+  <data name="RETRY LIMIT" xml:space="preserve"><value>Nach mehreren Versuchen aufgegeben</value></data>
+  <data name="DEST FULL" xml:space="preserve"><value>Ziel ist voll</value></data>
+  <data name="DISTRIBUTION" xml:space="preserve"><value>Lieferung gestoppt</value></data>
+  <data name="CRITICAL" xml:space="preserve"><value>dringend</value></data>
+  <data name="REPEAT" xml:space="preserve"><value>Wiederholen</value></data>
+  <data name="STOCK" xml:space="preserve"><value>Bis zu einem Vorrat</value></data>
+  <data name="ONCE" xml:space="preserve"><value>Einmal</value></data>
+  <data name="SELECT UNITS" xml:space="preserve"><value>Einheiten auswählen</value></data>
+  <data name="NO ELIGIBLE UNITS" xml:space="preserve"><value>Keine Einheit kann das</value></data>
+  <data name="SELECTION LIMIT 1024" xml:space="preserve"><value>Zu viele Einheiten ausgewählt</value></data>
+  <data name="NO ARMED UNITS" xml:space="preserve"><value>Keine bewaffneten Einheiten</value></data>
+  <data name="NO INFANTRY" xml:space="preserve"><value>Keine Infanterie</value></data>
+  <data name="NO FREE PLACE NEARBY" xml:space="preserve"><value>Kein freies Fahrzeug in der Nähe</value></data>
+  <data name="NOBODY INSIDE" xml:space="preserve"><value>Niemand sitzt darin</value></data>
+  <data name="SMOKE EMPTY" xml:space="preserve"><value>Kein Nebel mehr</value></data>
+  <data name="RESUPPLY" xml:space="preserve"><value>Nachschub holen</value></data>
+  <data name="NO LOSSES" xml:space="preserve"><value>Keine Verluste</value></data>
+  <data name="NEEDS AID STATION, BARRACKS OR IFV" xml:space="preserve"><value>Braucht Sanitätsposten, Kaserne oder Schützenpanzer in der Nähe</value></data>
+  <data name="NO SMOKE LAUNCHER" xml:space="preserve"><value>Keine Nebelwerfer</value></data>
+  <data name="NO IDENTIFIED TARGET" xml:space="preserve"><value>Kein Ziel erkannt</value></data>
+  <data name="NO AMMO" xml:space="preserve"><value>Keine Munition</value></data>
+  <data name="NO ACTIVE MISSION" xml:space="preserve"><value>Kein Feuerauftrag läuft</value></data>
+  <data name="APPLY STOCK" xml:space="preserve"><value>Grenzen nutzen</value></data>
+  <data name="REMOVE RULE" xml:space="preserve"><value>Grenzen löschen</value></data>
+  <data name="ORDER ID" xml:space="preserve"><value>Auftrag</value></data>
+  <data name="STATUS" xml:space="preserve"><value>Zustand</value></data>
+  <data name="RESOURCE" xml:space="preserve"><value>Material</value></data>
+  <data name="QUANTITY" xml:space="preserve"><value>Menge</value></data>
+  <data name="SOURCE" xml:space="preserve"><value>Von</value></data>
+  <data name="DESTINATION" xml:space="preserve"><value>Nach</value></data>
+  <data name="CREATE CONVOY" xml:space="preserve"><value>Konvoi bilden</value></data>
+  <data name="DISBAND" xml:space="preserve"><value>Konvoi auflösen</value></data>
+  <data name="UPDATING" xml:space="preserve"><value>Aktualisiert</value></data>
+  <data name="# SELECTED" xml:space="preserve"><value># ausgewählt</value></data>
+  <data name="SELECTED #" xml:space="preserve"><value># ausgewählt</value></data>
+  <data name="#/# ELIGIBLE" xml:space="preserve"><value># von # können</value></data>
+  <data name="SELECT UNIT" xml:space="preserve"><value>Einheit auswählen</value></data>
+  <data name="SELECT BUILDING" xml:space="preserve"><value>Gebäude auswählen</value></data>
+  <data name="EDIT #" xml:space="preserve"><value># ändern</value></data>
+  <data name="AUTO REFILL" xml:space="preserve"><value>kein Auffüllen mehr</value></data>
+  <data name="STEPS #" xml:space="preserve"><value># Schritte</value></data>
+  <data name="CVY # RENDEZVOUS" xml:space="preserve"><value># Lastwagen sammeln sich</value></data>
+  <data name="CVY # HOLDING" xml:space="preserve"><value># Lastwagen warten</value></data>
+  <data name="CVY # MOVING" xml:space="preserve"><value># Lastwagen fahren</value></data>
+  <data name="CVY # DISRUPTED" xml:space="preserve"><value>Konvoi zerrissen</value></data>
+  <data name="CVY # DISSOLVED" xml:space="preserve"><value>Konvoi aufgelöst</value></data>
+  <data name="CVY # UNAVAILABLE" xml:space="preserve"><value>Kein Konvoi</value></data>
+  <data name="ORDERS #" xml:space="preserve"><value># Aufträge</value></data>
+  <data name="HP #/#" xml:space="preserve"><value>Zustand # von #</value></data>
+  <data name="KIT PAID" xml:space="preserve"><value>Material ist bezahlt</value></data>
+  <data name="120 ST" xml:space="preserve"><value></value></data>
+  <data name="20 EL" xml:space="preserve"><value>120 Stahl, 20 Elektronik</value></data>
+  <data name="HAVE #/#" xml:space="preserve"><value># von #</value></data>
+  <data name="MIN #" xml:space="preserve"><value># bis</value></data>
+  <data name="REVIEW" xml:space="preserve"><value>prüfen</value></data>
+  <data name="#/#" xml:space="preserve"><value># von #</value></data>
+  <data name="AUTO ON" xml:space="preserve"><value>an</value></data>
+  <data name="AUTO OFF" xml:space="preserve"><value>aus</value></data>
+  <data name="MINIMUM" xml:space="preserve"><value>Untergrenze</value></data>
+  <data name="MAXIMUM" xml:space="preserve"><value>Obergrenze</value></data>
+  <data name="BALANCED" xml:space="preserve"><value>Gleichmäßig teilen</value></data>
+  <data name="BALANCED (SET)" xml:space="preserve"><value>Gleichmäßig teilen (jetzt)</value></data>
+  <data name="OUTPUT A 3:1" xml:space="preserve"><value>Mehr zu Ausgang A</value></data>
+  <data name="OUTPUT A 3:1 (SET)" xml:space="preserve"><value>Mehr zu Ausgang A (jetzt)</value></data>
+  <data name="OUTPUT B 3:1" xml:space="preserve"><value>Mehr zu Ausgang B</value></data>
+  <data name="OUTPUT B 3:1 (SET)" xml:space="preserve"><value>Mehr zu Ausgang B (jetzt)</value></data>
+  <data name="LOGISTICS COORDINATION REQUIRED" xml:space="preserve"><value>Erst Transportleitung erforschen</value></data>
+  <data name="ROUTING CHANGED" xml:space="preserve"><value>Die Aufteilung hat sich geändert</value></data>
+  <data name="ROUTING REVISION EXHAUSTED" xml:space="preserve"><value>Keine Änderung mehr möglich</value></data>
+  <data name="MATCH UNAVAILABLE" xml:space="preserve"><value>Die Partie ist vorbei</value></data>
+  <data name="SPLITTER DESTROYED" xml:space="preserve"><value>Die Weiche ist zerstört</value></data>
+  <data name="FOREIGN OWNER" xml:space="preserve"><value>Das gehört dir nicht</value></data>
+  <data name="INVALID ROUTING" xml:space="preserve"><value>Diese Aufteilung geht nicht</value></data>
+  <data name="SELECT SPLITTER" xml:space="preserve"><value>Weiche auswählen</value></data>
+  <data name="INVALID SPLITTER" xml:space="preserve"><value>Das ist keine Weiche</value></data>
+  <data name="Damaged" xml:space="preserve"><value>Beschädigt</value></data>
+  <data name="Supply focus" xml:space="preserve"><value>Brauchen Nachschub</value></data>
+  <data name="Formation" xml:space="preserve"><value>Formation</value></data>
+  <data name="Focus group" xml:space="preserve"><value>Gruppe zeigen</value></data>
+  <data name="ENG" xml:space="preserve"><value>Pioniere</value></data>
+  <data name="SCOUT" xml:space="preserve"><value>Aufklärer</value></data>
+  <data name="TANK" xml:space="preserve"><value>Panzer</value></data>
+  <data name="ART" xml:space="preserve"><value>Artillerie</value></data>
+  <data name="CARGO" xml:space="preserve"><value>Lastwagen</value></data>
+  <data name="OTHER" xml:space="preserve"><value>Andere</value></data>
+  <data name="Rare Elements" xml:space="preserve"><value>Seltene Erden</value></data>
+  <data name="Conveyor / Draw route" xml:space="preserve"><value>Förderstrecke</value></data>
+  <data name="Conveyor / Conveyor overpass" xml:space="preserve"><value>Förderbrücke</value></data>
+  <data name="Conveyor / Short belt" xml:space="preserve"><value>Kurzes Förderband</value></data>
+  <data name="Conveyor / Standard belt" xml:space="preserve"><value>Förderband</value></data>
+  <data name="Conveyor / Curve, left" xml:space="preserve"><value>Linkskurve</value></data>
+  <data name="Conveyor / Curve, right" xml:space="preserve"><value>Rechtskurve</value></data>
+  <data name="Conveyor / Ramp up" xml:space="preserve"><value>Rampe aufwärts</value></data>
+  <data name="Conveyor / Ramp down" xml:space="preserve"><value>Rampe abwärts</value></data>
+  <data name="Conveyor / Merger" xml:space="preserve"><value>Zusammenführung</value></data>
+  <data name="Conveyor / Splitter" xml:space="preserve"><value>Weiche</value></data>
+  <data name="Conveyor / Building output adapter" xml:space="preserve"><value>Gebäudeausgang</value></data>
+  <data name="Conveyor / Building input adapter" xml:space="preserve"><value>Gebäudeeingang</value></data>
+  <data name="Conveyor / End cap" xml:space="preserve"><value>Endstück</value></data>
+  <data name="Conveyor / Support" xml:space="preserve"><value>Stütze</value></data>
+  <data name="Conveyor / Raised support" xml:space="preserve"><value>Hohe Stütze</value></data>
+  <data name="Template / STORAGE LINK" xml:space="preserve"><value>Zwei verbundene Lager</value></data>
+  <data name="Template / SMELTER OUTPUT" xml:space="preserve"><value>Schmelze mit Lager</value></data>
+  <data name="Ring.Conveyor / Draw route" xml:space="preserve"><value>Förder­strecke</value></data>
+  <data name="Ring.Conveyor / Conveyor overpass" xml:space="preserve"><value>Förder­brücke</value></data>
+  <data name="Ring.Conveyor / Short belt" xml:space="preserve"><value>Kurzes Band</value></data>
+  <data name="Ring.Conveyor / Standard belt" xml:space="preserve"><value>Förder­band</value></data>
+  <data name="Ring.Conveyor / Curve, left" xml:space="preserve"><value>Links­kurve</value></data>
+  <data name="Ring.Conveyor / Curve, right" xml:space="preserve"><value>Rechts­kurve</value></data>
+  <data name="Ring.Conveyor / Ramp up" xml:space="preserve"><value>Rampe hoch</value></data>
+  <data name="Ring.Conveyor / Ramp down" xml:space="preserve"><value>Rampe runter</value></data>
+  <data name="Ring.Conveyor / Merger" xml:space="preserve"><value>Ein­mündung</value></data>
+  <data name="Ring.Conveyor / Building output adapter" xml:space="preserve"><value>Gebäude­ausgang</value></data>
+  <data name="Ring.Conveyor / Building input adapter" xml:space="preserve"><value>Gebäude­eingang</value></data>
+  <data name="Ring.Conveyor / Raised support" xml:space="preserve"><value>Hohe Stütze</value></data>
+  <data name="Ring.Template / STORAGE LINK" xml:space="preserve"><value>Lager­paar</value></data>
+  <data name="Ring.Template / SMELTER OUTPUT" xml:space="preserve"><value>Schmelze mit Lager</value></data>
+  <data name="AIR CONTACT" xml:space="preserve"><value>Luftfahrzeug</value></data>
+  <data name="HEARD" xml:space="preserve"><value>Gehört</value></data>
+  <data name="POSITION ROUGH" xml:space="preserve"><value>Ort nur ungefähr bekannt</value></data>
+  <data name="DETECTED" xml:space="preserve"><value>Geortet</value></data>
+  <data name="IDENTITY UNAVAILABLE" xml:space="preserve"><value>Art noch nicht bekannt</value></data>
+  <data name="UNKNOWN CONTACT" xml:space="preserve"><value>Unbekannter Kontakt</value></data>
+  <data name="IDENTIFIED CONTACT" xml:space="preserve"><value>Gegner</value></data>
+  <data name="FIELD DEFENCE" xml:space="preserve"><value>Feldbefestigung</value></data>
+  <data name="FIELD MEDICINE" xml:space="preserve"><value>Sanitätswesen</value></data>
+  <data name="CONVEYOR INFRASTRUCTURE" xml:space="preserve"><value>Förderband</value></data>
+  <data name="RESOURCE DEPOSIT" xml:space="preserve"><value>Rohstoffvorkommen</value></data>
+  <data name="CONSTRUCTION" xml:space="preserve"><value>Im Bau</value></data>
+  <data name="IDENTIFIED HOSTILE" xml:space="preserve"><value>Gegner</value></data>
+  <data name="LEFT CLICK TO SELECT" xml:space="preserve"><value>Klicken zum Auswählen</value></data>
+  <data name="SELECTION TOOLS" xml:space="preserve"><value>Werkzeuge für die Auswahl</value></data>
+  <data name="PART OF SELECTION VISIBLE" xml:space="preserve"><value>Einige sind nicht im Bild</value></data>
+  <data name="SELECTION VISIBLE" xml:space="preserve"><value></value></data>
+  <data name="HIDDEN MEMBERS GET THE ORDER TOO" xml:space="preserve"><value>Einheiten außerhalb des Bildes erhalten den Befehl auch.</value></data>
+  <data name="GROUP SELECTION" xml:space="preserve"><value>Gruppe</value></data>
+  <data name="ELIGIBLE #" xml:space="preserve"><value># Einheiten können das</value></data>
+  <data name="UPDATING GROUP DATA" xml:space="preserve"><value>Aktualisiert</value></data>
+  <data name="WAIT FOR CURRENT GROUP DATA" xml:space="preserve"><value>Einen Moment warten.</value></data>
+  <data name="NO ELIGIBLE MEMBERS" xml:space="preserve"><value>Keine Einheit der Gruppe kann das.</value></data>
+  <data name="FILTER CURRENT SELECTION" xml:space="preserve"><value>Wählt nur diese Einheiten aus.</value></data>
+  <data name="SAVED GROUP UNCHANGED" xml:space="preserve"><value>Die gespeicherte Gruppe bleibt, wie sie ist.</value></data>
+  <data name="CLICK TO REQUEST" xml:space="preserve"><value></value></data>
+  <data name="SELECTION COMMAND" xml:space="preserve"><value></value></data>
+  <data name="CLICK OR K / TAB / ENTER" xml:space="preserve"><value></value></data>
+  <data name="WATCH COMMAND FEEDBACK" xml:space="preserve"><value></value></data>
+  <data name="GROUP ACTION" xml:space="preserve"><value>Gruppenbefehl</value></data>
+  <data name="CURRENT SELECTION" xml:space="preserve"><value>Auswahl</value></data>
+  <data name="UPDATING SELECTION" xml:space="preserve"><value>Aktualisiert</value></data>
+  <data name="RING NAVIGATION" xml:space="preserve"><value>Menü</value></data>
+  <data name="PAGE CARDS" xml:space="preserve"><value>Seiten</value></data>
+  <data name="ACTION NAVIGATION" xml:space="preserve"><value></value></data>
+  <data name="CHANGES SELECTION" xml:space="preserve"><value></value></data>
+  <data name="CLICK" xml:space="preserve"><value></value></data>
+  <data name="WHEEL" xml:space="preserve"><value></value></data>
+  <data name="TAB" xml:space="preserve"><value></value></data>
+  <data name="ENTER TO ACT" xml:space="preserve"><value></value></data>
+  <data name="SELECT CARD" xml:space="preserve"><value></value></data>
+  <data name="CLICK TO ACT" xml:space="preserve"><value></value></data>
+  <data name="PARAMETERS TO EDIT" xml:space="preserve"><value></value></data>
+  <data name="UNAVAILABLE IN CURRENT CONTEXT" xml:space="preserve"><value>Zurzeit nicht möglich</value></data>
+  <data name="THE OTHERS KEEP THEIR ORDERS" xml:space="preserve"><value>Die anderen behalten ihre Befehle.</value></data>
+  <data name="REQUIRES RESOURCE DEPOSIT" xml:space="preserve"><value>Steht auf einem Rohstoffvorkommen.</value></data>
+  <data name="REQUIRES TECHNOLOGY" xml:space="preserve"><value>Muss erst erforscht werden.</value></data>
+  <data name="CLICK TO REPAIR / RESUME" xml:space="preserve"><value>Klicken zum Reparieren.</value></data>
+  <data name="USE INPUTS PREPARES EDITOR" xml:space="preserve"><value>Das trägt die Grenzen für das Material ein.</value></data>
+  <data name="APPLY POLICY FOR EACH RESOURCE" xml:space="preserve"><value>Bestätige danach jedes Material.</value></data>
+  <data name="SELECT MATERIAL / EDIT MIN MAX / APPLY STOCK ENABLES AUTO REFILL" xml:space="preserve"><value>Setze die Grenzen und bestätige sie. Dann füllen Lastwagen selbst auf.</value></data>
+  <data name="LOCAL PROVIDER INVENTORY UNAVAILABLE" xml:space="preserve"><value>Das Lager fehlt.</value></data>
+  <data name="LOGISTICS / APPLY POLICY REPLENISHES LOCAL PROVIDER STOCK" xml:space="preserve"><value>Setze unter Transport Grenzen, damit es aufgefüllt wird.</value></data>
+  <data name="POLICY SAVED" xml:space="preserve"><value>Grenzen sind gesetzt</value></data>
+  <data name="NO SAVED POLICY" xml:space="preserve"><value>Noch keine Grenzen</value></data>
+  <data name="BELOW MIN: FREE OWN CARGO TRUCK COLLECTS SOURCE SURPLUS AND REFILLS TO MAX" xml:space="preserve"><value>Unter der Untergrenze bringt ein freier Lastwagen Material bis zur Obergrenze.</value></data>
+  <data name="INCOMING STOCK COUNTS" xml:space="preserve"><value>Material auf dem Weg zählt mit.</value></data>
+  <data name="SHARED CAPACITY STILL APPLIES" xml:space="preserve"><value>Alle Materialien teilen sich das Lager.</value></data>
+  <data name="MIN TRIGGERS REFILL USING STOCK + OUTSTANDING" xml:space="preserve"><value>Unter der Untergrenze bringen Lastwagen Material. Material auf dem Weg zählt mit.</value></data>
+  <data name="TARGET REFILLS TO" xml:space="preserve"><value>Sie füllen bis zum Ziel auf.</value></data>
+  <data name="MAX IS SAVED POLICY, NOT A HARD CAP" xml:space="preserve"><value>Die Obergrenze kann überschritten werden.</value></data>
+  <data name="CATALOG INPUTS" xml:space="preserve"><value>Das braucht das Rezept.</value></data>
+  <data name="SHARED CAPACITY INCLUDES LOCAL STOCK AND OUTSTANDING DELIVERY DEMAND" xml:space="preserve"><value>Alle Materialien teilen sich das Lager.</value></data>
+  <data name="PREVIEW CREATES NO ORDERS" xml:space="preserve"><value>Noch wird nichts bestellt.</value></data>
+  <data name="ADJUST ADDITIONAL STEP COUNT WITH - / +" xml:space="preserve"><value>Ändere die Zahl der Schritte mit − und +.</value></data>
+  <data name="MIN: REQUEST WHEN STOCK + OUTSTANDING FALLS BELOW THIS VALUE" xml:space="preserve"><value>Untergrenze: Darunter bringen Lastwagen Material.</value></data>
+  <data name="MAX: VALIDATED AND SAVED" xml:space="preserve"><value>Obergrenze: Sie kann überschritten werden.</value></data>
+  <data name="DISPATCHER DOES NOT ENFORCE A HARD CAP" xml:space="preserve"><value></value></data>
+  <data name="TARGET: REFILL GOAL" xml:space="preserve"><value>Ziel: Bis dahin füllen Lastwagen auf.</value></data>
+  <data name="ACTUAL SHARED STORAGE CAPACITY STILL APPLIES" xml:space="preserve"><value>Alle Materialien teilen sich das Lager.</value></data>
+  <data name="ACTIVATE SELECTED ACTION" xml:space="preserve"><value>Bestätigen</value></data>
+  <data name="CANCEL SELECTED REQUEST" xml:space="preserve"><value>Abbrechen</value></data>
+  <data name="CYCLE PRIORITY" xml:space="preserve"><value>Vorrang ändern</value></data>
+  <data name="CYCLE PRODUCTION MODE" xml:space="preserve"><value>Einmal, wiederholen oder bis zu einem Vorrat</value></data>
+  <data name="TOGGLE AUTOMATIC RESUPPLY" xml:space="preserve"><value>Von selbst Nachschub holen</value></data>
+  <data name="CYCLE STOCK THRESHOLD FIELD" xml:space="preserve"><value>Wert zum Ändern wählen</value></data>
+  <data name="DECREASE REFILL TRIGGER" xml:space="preserve"><value>Untergrenze −</value></data>
+  <data name="INCREASE REFILL TRIGGER" xml:space="preserve"><value>Untergrenze +</value></data>
+  <data name="DECREASE REFILL GOAL" xml:space="preserve"><value>Obergrenze −</value></data>
+  <data name="INCREASE REFILL GOAL" xml:space="preserve"><value>Obergrenze +</value></data>
+  <data name="DECREASE SELECTED VALUE" xml:space="preserve"><value>Weniger</value></data>
+  <data name="INCREASE SELECTED VALUE" xml:space="preserve"><value>Mehr</value></data>
+  <data name="POLICY CHANGED" xml:space="preserve"><value>Die Grenzen haben sich geändert.</value></data>
+  <data name="CURRENT VALUES LOADED" xml:space="preserve"><value>aktuelle Werte werden gezeigt</value></data>
+  <data name="REVIEW BEFORE APPLY" xml:space="preserve"><value>vor dem Bestätigen prüfen</value></data>
+  <data name="ADDITIONAL OUTPUT MATERIALS NOT SHOWN" xml:space="preserve"><value>Es gibt weiteres Material.</value></data>
+  <data name="MATERIAL BREAKDOWN UNAVAILABLE" xml:space="preserve"><value>Noch keine Einzelheiten.</value></data>
+  <data name="ADDITIONAL INPUTS: SEE LOGISTICS REQUIREMENTS" xml:space="preserve"><value>Weiteres Material fehlt.</value></data>
+  <data name="AUTOMATIC PROCESSING: CONTROL INPUT DELIVERY" xml:space="preserve"><value>Arbeitet von selbst, sobald Material kommt.</value></data>
+  <data name="DELIVER INPUTS WITH CARGO / L LOGISTICS" xml:space="preserve"><value>Material bringen: Setze Vorratsgrenzen unter Transport.</value></data>
+  <data name="ADD POWER GENERATION" xml:space="preserve"><value>Baue mehr Kraftwerke.</value></data>
+  <data name="CHECK THE POWER HUD" xml:space="preserve"><value></value></data>
+  <data name="MOVE OUTPUT TO STORAGE / L LOGISTICS" xml:space="preserve"><value>Bringe die Ware in ein Lager.</value></data>
+  <data name="CHECK PAUSED REQUEST / CANCEL IF NEEDED" xml:space="preserve"><value>Der Auftrag ruht. Setze ihn fort oder brich ihn ab.</value></data>
+  <data name="STOCK TARGET MET" xml:space="preserve"><value>Der Vorrat ist erreicht.</value></data>
+  <data name="CHANGE IT IF NEEDED" xml:space="preserve"><value></value></data>
+  <data name="REPLENISH COMMAND CORE CONSTRUCTION STOCK" xml:space="preserve"><value>Bringe Material zur Kommandozentrale.</value></data>
+  <data name="H TECHNOLOGY / CHECK THE REQUIRED UNLOCK" xml:space="preserve"><value>Muss erst erforscht werden.</value></data>
+  <data name="CURRENT WORK: NO INPUT" xml:space="preserve"><value></value></data>
+  <data name="CURRENT WORK: NO POWER" xml:space="preserve"><value></value></data>
+  <data name="CURRENT WORK: OUTPUT FULL" xml:space="preserve"><value></value></data>
+  <data name="CURRENT WORK: PAUSED" xml:space="preserve"><value></value></data>
+  <data name="CURRENT WORK: STOCK TARGET MET" xml:space="preserve"><value></value></data>
+  <data name="CURRENT WORK: UNSUPPORTED" xml:space="preserve"><value></value></data>
+  <data name="CURRENT WORK: INVALID FACILITY / INVENTORY" xml:space="preserve"><value></value></data>
+  <data name="SELECTION" xml:space="preserve"><value>Auswahl</value></data>
+  <data name="BUILDING" xml:space="preserve"><value>Gebäude</value></data>
+  <data name="INFRASTRUCTURE" xml:space="preserve"><value>Förderband</value></data>
+  <data name="SUPPLIED" xml:space="preserve"><value>Versorgt</value></data>
+  <data name="LOW SUPPLY" xml:space="preserve"><value>Nachschub wird knapp</value></data>
+  <data name="UNSUPPLIED" xml:space="preserve"><value>Ohne Nachschub</value></data>
+  <data name="POWERED" xml:space="preserve"><value>Hat Strom</value></data>
+  <data name="NONE" xml:space="preserve"><value>Keine</value></data>
+  <data name="Tip.Unsupplied" xml:space="preserve"><value>Ohne Nachschub</value></data>
+  <data name="PINNED / MOVEMENT AND DIRECT FIRE BLOCKED" xml:space="preserve"><value>Niedergehalten: kann sich nicht bewegen und nicht schießen</value></data>
+  <data name="SUPPRESSED / MOVEMENT REDUCED" xml:space="preserve"><value>Unter Beschuss: bewegt sich langsam</value></data>
+  <data name="CANNOT FIRE / INSUFFICIENT AMMO FOR A SHOT / RESUPPLY" xml:space="preserve"><value>Munition reicht nicht für einen Schuss</value></data>
+  <data name="AMMO EMPTY / RESUPPLY BEFORE FIRE" xml:space="preserve"><value>Keine Munition</value></data>
+  <data name="FIRE MISSION ORDERED" xml:space="preserve"><value>Feuerauftrag erteilt</value></data>
+  <data name="FIRE MISSION / ACQUIRING" xml:space="preserve"><value>Geschütze richten sich aus</value></data>
+  <data name="CANNOT FIRE YET / RELOADING" xml:space="preserve"><value>Geschütze laden nach</value></data>
+  <data name="FIRE MISSION / FIRING" xml:space="preserve"><value>Geschütze feuern</value></data>
+  <data name="FIRE MISSION COMPLETE" xml:space="preserve"><value>Feuerauftrag beendet</value></data>
+  <data name="FIRE MISSION CANCELLED" xml:space="preserve"><value>Feuerauftrag abgebrochen</value></data>
+  <data name="NO ACTIVE FIRE MISSION" xml:space="preserve"><value>Kein Feuerauftrag</value></data>
+  <data name="RESUPPLY ORDER ACTIVE" xml:space="preserve"><value>Holt Nachschub</value></data>
+  <data name="INFANTRY COVER: VEHICLE NOT PROTECTED" xml:space="preserve"><value>Diese Deckung hilft nur Infanterie.</value></data>
+  <data name="SCREEN BYPASS WITHIN 32m / RADAR CAN DETECT" xml:space="preserve"><value>Ab 32 m wird sie gesehen, und Radar findet sie trotzdem.</value></data>
+  <data name="ENGAGEMENT N/A" xml:space="preserve"><value>Unbewaffnet</value></data>
+  <data name="ENGAGEMENT MIXED" xml:space="preserve"><value>Verschieden</value></data>
+  <data name="ENGAGEMENT HOLD FIRE" xml:space="preserve"><value>Nicht schießen</value></data>
+  <data name="ENGAGEMENT RETURN FIRE" xml:space="preserve"><value>Feuer erwidern</value></data>
+  <data name="ENGAGEMENT FIRE AT WILL" xml:space="preserve"><value>Feuer frei</value></data>
+  <data name="OBJECTIVE PATROL" xml:space="preserve"><value>Streife</value></data>
+  <data name="OBJECTIVE MIXED" xml:space="preserve"><value>Verschieden</value></data>
+  <data name="OBJECTIVE MOVE" xml:space="preserve"><value>Bewegen</value></data>
+  <data name="OBJECTIVE NONE" xml:space="preserve"><value>Keiner</value></data>
+  <data name="OBJECTIVE ATTACK" xml:space="preserve"><value>Angreifen</value></data>
+  <data name="OBJECTIVE ATTACK MOVE" xml:space="preserve"><value>Im Angriff vorgehen</value></data>
+  <data name="OBJECTIVE HOLD" xml:space="preserve"><value>Stellung halten</value></data>
+  <data name="OBJECTIVE STOP" xml:space="preserve"><value>Halt</value></data>
+  <data name="OBJECTIVE SUPPRESS AREA" xml:space="preserve"><value>Gebiet niederhalten</value></data>
+  <data name="OBJECTIVE RETREAT" xml:space="preserve"><value>Zurückziehen</value></data>
+  <data name="FORMATION LINE" xml:space="preserve"><value>Linie</value></data>
+  <data name="FORMATION COLUMN" xml:space="preserve"><value>Kolonne</value></data>
+  <data name="FORMATION WEDGE" xml:space="preserve"><value>Keil</value></data>
+  <data name="FORMATION COMPACT" xml:space="preserve"><value>Eng</value></data>
+  <data name="ACCESS BLOCKED" xml:space="preserve"><value>Zufahrt zur Laderampe versperrt</value></data>
+  <data name="NO LOADING BAY" xml:space="preserve"><value>Keine Laderampe</value></data>
+  <data name="BAY UNAVAILABLE" xml:space="preserve"><value>Laderampe nicht nutzbar</value></data>
+  <data name="BAY OCCUPIED" xml:space="preserve"><value>Laderampe besetzt</value></data>
+  <data name="VEHICLES QUEUED" xml:space="preserve"><value>Lastwagen warten</value></data>
+  <data name="ACCESS UNKNOWN" xml:space="preserve"><value></value></data>
+  <data name="ALIGNING" xml:space="preserve"><value>Richtet sich aus</value></data>
+  <data name="LEAVING BAY" xml:space="preserve"><value>Verlässt die Laderampe</value></data>
+  <data name="DOCKED" xml:space="preserve"><value>An der Laderampe</value></data>
+  <data name="APPROACHING BAY" xml:space="preserve"><value>Fährt zur Laderampe</value></data>
+  <data name="WAITING AREA FULL" xml:space="preserve"><value>Der Warteplatz ist voll</value></data>
+  <data name="WAITING FOR EXIT" xml:space="preserve"><value>Wartet auf die Ausfahrt</value></data>
+  <data name="WAITING FOR LOADING BAY" xml:space="preserve"><value>Wartet auf die Laderampe</value></data>
+  <data name="POSITION #" xml:space="preserve"><value>Platz # in der Reihe</value></data>
+  <data name="POSITION N/A" xml:space="preserve"><value></value></data>
+  <data name="WAITING #" xml:space="preserve"><value># warten</value></data>
+  <data name="CHECK SOURCE STOCK, PRODUCTION AND RESERVED AMOUNTS" xml:space="preserve"><value>Die Quelle hat nichts übrig. Prüfe ihre Produktion.</value></data>
+  <data name="CHECK CARGO WORK, RESERVATIONS AND DRIVE FUEL" xml:space="preserve"><value>Kein Lastwagen ist frei. Baue mehr Lastwagen oder prüfe ihren Treibstoff.</value></data>
+  <data name="SUPPLY TRUCKS ARE SEPARATE" xml:space="preserve"><value></value></data>
+  <data name="REFUEL THE CARGO TRUCK DRIVE TANK" xml:space="preserve"><value>Der Lastwagen hat keinen Treibstoff. Betanke ihn.</value></data>
+  <data name="PHYSICAL FUEL SERVICE MUST COMPLETE" xml:space="preserve"><value></value></data>
+  <data name="CHECK INFRASTRUCTURE" xml:space="preserve"><value>Es gibt keinen Weg. Prüfe Straßen und Brücken.</value></data>
+  <data name="GRAPH CONNECTION AND LOCAL ACCESS ARE SEPARATE" xml:space="preserve"><value></value></data>
+  <data name="CHECK LINK OR HUB LOAD" xml:space="preserve"><value>Der Weg oder das Zentrum ist überlastet.</value></data>
+  <data name="A BUSY BAY IS A SEPARATE WAIT" xml:space="preserve"><value></value></data>
+  <data name="CONSUME OR MOVE DESTINATION STOCK" xml:space="preserve"><value>Das Ziel ist voll. Verbrauche oder verlege seinen Vorrat.</value></data>
+  <data name="OPERATIONS / BLOCKED / OPEN EXISTING CONTROLS" xml:space="preserve"><value>Die Ursache steht in der Anlagenübersicht.</value></data>
+  <data name="FIXED GUN" xml:space="preserve"><value>Ein Geschütz in fester Stellung.</value></data>
+  <data name="A SUPPLIER IN RANGE BRINGS AMMUNITION" xml:space="preserve"><value>Ein Versorger in der Nähe bringt Munition.</value></data>
+  <data name="INVALID QUANTITY LIMIT" xml:space="preserve"><value>Diese Grenzen gehen nicht</value></data>
+  <data name="MINIMUM IS ZERO" xml:space="preserve"><value>Tiefer geht es nicht</value></data>
+  <data name="INCREASE TARGET FIRST" xml:space="preserve"><value>Erst das Ziel erhöhen</value></data>
+  <data name="DECREASE MIN FIRST" xml:space="preserve"><value>Erst die Untergrenze senken</value></data>
+  <data name="INCREASE MAX FIRST" xml:space="preserve"><value>Erst die Obergrenze erhöhen</value></data>
+  <data name="DECREASE TARGET FIRST" xml:space="preserve"><value>Erst das Ziel senken</value></data>
+  <data name="INVENTORY CAPACITY REACHED" xml:space="preserve"><value>Das Lager ist nicht größer</value></data>
+  <data name="CONVEYORS: CONNECTION UNAVAILABLE" xml:space="preserve"><value>Förderanschlüsse sind nicht bekannt.</value></data>
+  <data name="DISCONNECTED" xml:space="preserve"><value>Nicht verbunden</value></data>
+  <data name="FLOWING" xml:space="preserve"><value>Läuft</value></data>
+  <data name="REPAIR AVAILABLE" xml:space="preserve"><value>Kann repariert werden</value></data>
+  <data name="BRIDGE HEALTHY" xml:space="preserve"><value>Die Brücke ist unbeschädigt</value></data>
+  <data name="IDENTIFY BRIDGE FIRST" xml:space="preserve"><value>Erst die Brücke aufklären</value></data>
+  <data name="SELECT OWN COMBAT ENGINEER" xml:space="preserve"><value>Pionier auswählen</value></data>
+  <data name="ENGINEER OWNER CHANGED" xml:space="preserve"><value>Der Pionier gehört dir nicht</value></data>
+  <data name="ENGINEER UNAVAILABLE / RESUME WITH OWN ENGINEER" xml:space="preserve"><value>Der Pionier ist weg. Schicke einen anderen.</value></data>
+  <data name="ENGINEER MUST BE WITHIN 32m OF CROSSING" xml:space="preserve"><value>Der Pionier muss näher als 32 m sein</value></data>
+  <data name="ENGINEER ALREADY REPAIRING ANOTHER BRIDGE" xml:space="preserve"><value>Der Pionier repariert eine andere Brücke</value></data>
+  <data name="OTHER PLAYER'S REPAIR" xml:space="preserve"><value>Ein anderer Spieler repariert sie</value></data>
+  <data name="NEARBY STOCK NEEDS 120 STEEL / 20 ELECTRONICS" xml:space="preserve"><value>Braucht 120 Stahl und 20 Elektronik in einem Lager in der Nähe</value></data>
+  <data name="OWN COMPLETED STORAGE REQUIRED" xml:space="preserve"><value>Braucht ein eigenes Lager</value></data>
+  <data name="MATERIAL SOURCE OWNER CHANGED" xml:space="preserve"><value>Das Lager gehört dir nicht mehr</value></data>
+  <data name="MATERIAL SOURCE MUST BE WITHIN 64m OF ENGINEER" xml:space="preserve"><value>Das Lager muss näher als 64 m sein</value></data>
+  <data name="BRIDGE NOT RESTORABLE" xml:space="preserve"><value>Diese Brücke ist nicht zu reparieren</value></data>
+  <data name="BRIDGE CHANGED / REVIEW AGAIN" xml:space="preserve"><value>Die Brücke hat sich verändert. Sieh noch einmal nach.</value></data>
+  <data name="BRIDGE REVISION EXHAUSTED" xml:space="preserve"><value>Diese Brücke ist nicht zu reparieren</value></data>
+  <data name="REPAIR INTERRUPTED BY DAMAGE / KIT SPENT" xml:space="preserve"><value>Erneut beschädigt, das Material ist verloren</value></data>
+  <data name="REPAIR SERVICE UNAVAILABLE" xml:space="preserve"><value>Reparatur geht zurzeit nicht</value></data>
+  <data name="BRIDGE UNAVAILABLE" xml:space="preserve"><value>Die Brücke fehlt</value></data>
+  <data name="KIT PAID / PAYING PLAYER'S ENGINEER TO RESUME" xml:space="preserve"><value>Das Material ist bezahlt. Ein Pionier kann weitermachen.</value></data>
+  <data name="COMBAT ENGINEER WITHIN 32m / OWN STOCK WITHIN 64m / 120 STEEL + 20 ELECTRONICS" xml:space="preserve"><value>Zum Reparieren braucht es einen Pionier in 32 m Nähe sowie 120 Stahl und 20 Elektronik in einem Lager in 64 m Nähe.</value></data>
+  <data name="Processing" xml:space="preserve"><value>Verarbeitung</value></data>
+  <data name="Unit Production" xml:space="preserve"><value>Produktion</value></data>
+  <data name="Loading / unloading" xml:space="preserve"><value>Lädt oder entlädt</value></data>
+  <data name="Loading bay busy" xml:space="preserve"><value>Laderampe besetzt</value></data>
+  <data name="Loading bay blocked" xml:space="preserve"><value>Laderampe blockiert</value></data>
+  <data name="Approaching loading bay" xml:space="preserve"><value>Fährt zur Laderampe</value></data>
+  <data name="Dock approach" xml:space="preserve"><value>Fährt zur Laderampe</value></data>
+  <data name="Leaving loading bay" xml:space="preserve"><value>Verlässt die Laderampe</value></data>
+  <data name="Waiting for loading queue" xml:space="preserve"><value>Wartet auf einen Platz in der Reihe</value></data>
+  <data name="Loading queue · position #" xml:space="preserve"><value>Wartet auf Platz #</value></data>
+  <data name="Source empty" xml:space="preserve"><value>Quelle leer</value></data>
+  <data name="Target full" xml:space="preserve"><value>Ziel voll</value></data>
+  <data name="Loading source unavailable" xml:space="preserve"><value>Quelle fehlt</value></data>
+  <data name="Loading lane terrain blocked" xml:space="preserve"><value>Zufahrt zur Laderampe versperrt</value></data>
+  <data name="Realigning" xml:space="preserve"><value>Richtet sich neu aus</value></data>
+  <data name="Waiting for preceding vehicle" xml:space="preserve"><value>Wartet auf das Fahrzeug davor</value></data>
+  <data name="Waiting for exit clearance" xml:space="preserve"><value>Wartet auf die Ausfahrt</value></data>
+  <data name="No safe waiting position" xml:space="preserve"><value>Kein Platz zum Warten</value></data>
+  <data name="Vehicle out of fuel" xml:space="preserve"><value>Kein Treibstoff</value></data>
+  <data name="Buildings" xml:space="preserve"><value>Gebäude</value></data>
+  <data name="Construction Sites" xml:space="preserve"><value>Baustellen</value></data>
+  <data name="Mixed Selection" xml:space="preserve"><value>Gemischte Auswahl</value></data>
+  <data name="Crew.Readiness" xml:space="preserve"><value>Bereitschaft</value></data>
+  <data name="Tip.Price" xml:space="preserve"><value>Preis</value></data>
+  <data name="Tip.Have" xml:space="preserve"><value>vorhanden:</value></data>
+  <data name="Tip.Of" xml:space="preserve"><value>von</value></data>
+  <data name="Tip.Gives" xml:space="preserve"><value>Ergibt</value></data>
+  <data name="Tip.Time" xml:space="preserve"><value>Dauer</value></data>
+  <data name="Tip.Done" xml:space="preserve"><value>erforscht</value></data>
+  <data name="Tip.NotDone" xml:space="preserve"><value>fehlt</value></data>
+  <data name="Tip.Output" xml:space="preserve"><value>Fertige Ware im Lager</value></data>
+  <data name="Tip.MissingInput" xml:space="preserve"><value>Fehlendes Material</value></data>
+  <data name="Tip.Order" xml:space="preserve"><value>Befehl</value></data>
+  <data name="Tip.FirePolicy" xml:space="preserve"><value>Feuer</value></data>
+  <data name="Tip.Conveyors" xml:space="preserve"><value>Förderanschlüsse</value></data>
+  <data name="Tip.PortIn" xml:space="preserve"><value>Eingang</value></data>
+  <data name="Tip.PortOut" xml:space="preserve"><value>Ausgang</value></data>
+  <data name="Tip.PortFree" xml:space="preserve"><value>Freier Anschluss</value></data>
+  <data name="Tip.Free" xml:space="preserve"><value>frei</value></data>
+  <data name="Tip.MorePorts" xml:space="preserve"><value>Weitere Anschlüsse</value></data>
+  <data name="Side.N" xml:space="preserve"><value>Norden</value></data>
+  <data name="Side.E" xml:space="preserve"><value>Osten</value></data>
+  <data name="Side.S" xml:space="preserve"><value>Süden</value></data>
+  <data name="Side.W" xml:space="preserve"><value>Westen</value></data>
+  <data name="Tip.Storage" xml:space="preserve"><value>Lager</value></data>
+  <data name="Tip.Tank" xml:space="preserve"><value>Tank</value></data>
+  <data name="Tip.CargoFuel" xml:space="preserve"><value>Treibstoff für andere</value></data>
+  <data name="Tip.CargoAmmunition" xml:space="preserve"><value>Munition für andere</value></data>
+  <data name="Tip.ProviderFuel" xml:space="preserve"><value>Treibstoff beim Versorger</value></data>
+  <data name="Tip.ProviderAmmunition" xml:space="preserve"><value>Munition beim Versorger</value></data>
+  <data name="Tip.LastOrder" xml:space="preserve"><value>Letzter Befehl</value></data>
+  <data name="Tip.Screen" xml:space="preserve"><value>Verdeckt durch</value></data>
+  <data name="Tip.Remaining" xml:space="preserve"><value>Noch vorhanden</value></data>
+  <data name="Tip.Needs" xml:space="preserve"><value>Braucht</value></data>
+  <data name="Tip.Key" xml:space="preserve"><value>Taste</value></data>
+  <data name="Tip.Construction" xml:space="preserve"><value>Setzt neue Gebäude und Förderbänder.</value></data>
+  <data name="Tip.Production" xml:space="preserve"><value>Bestellt Material bei dieser Anlage.</value></data>
+  <data name="Tip.UnitProduction" xml:space="preserve"><value>Bestellt neue Einheiten bei dieser Fabrik.</value></data>
+  <data name="Tip.Logistics" xml:space="preserve"><value>Legt fest, wie viel Material auf Lager liegt.</value></data>
+  <data name="Tip.Supply" xml:space="preserve"><value>Treibstoff und Munition für Einheiten.</value></data>
+  <data name="Tip.Tactical" xml:space="preserve"><value>Befehle für den Kampf.</value></data>
+  <data name="Tip.Technology" xml:space="preserve"><value>Schaltet neue Einheiten und Fähigkeiten frei.</value></data>
+  <data name="Tip.Here" xml:space="preserve"><value>Vorhanden</value></data>
+  <data name="Tip.FreeReserved" xml:space="preserve"><value>Frei, reserviert</value></data>
+  <data name="Tip.OrderedComing" xml:space="preserve"><value>Bestellt, unterwegs</value></data>
+  <data name="Tip.Limits" xml:space="preserve"><value>Untergrenze, auffüllen bis</value></data>
+  <data name="Tip.Draft" xml:space="preserve"><value>Neue Grenzen</value></data>
+  <data name="Tip.Source" xml:space="preserve"><value>Quelle</value></data>
+  <data name="Tip.Destination" xml:space="preserve"><value>Ziel</value></data>
+  <data name="Tip.Truck" xml:space="preserve"><value>Lastwagen</value></data>
+  <data name="Tip.OnTheWay" xml:space="preserve"><value>unterwegs</value></data>
+  <data name="Tip.None" xml:space="preserve"><value>keine</value></data>
+  <data name="Tip.Fleet" xml:space="preserve"><value>Eigene Lastwagen, im Einsatz</value></data>
+  <data name="Tip.FleetIdle" xml:space="preserve"><value>Frei, ohne Treibstoff</value></data>
+  <data name="Tip.Network" xml:space="preserve"><value>Transportnetz</value></data>
+  <data name="Tip.Steps" xml:space="preserve"><value>Schritte</value></data>
+  <data name="Tip.Facility" xml:space="preserve"><value>Braucht</value></data>
+  <data name="Tip.CargoOrder" xml:space="preserve"><value>Ladung</value></data>
+  <data name="Wreck cargo retained; repair to resume" xml:space="preserve"><value>Reparieren, dann geht es weiter; das Material ist noch da</value></data>
+  <data name="Power or supporting foot unavailable" xml:space="preserve"><value>Kein Strom oder eine Stütze fehlt</value></data>
+  <data name="Transporting" xml:space="preserve"><value>Material läuft</value></data>
+  <data name="Unmated or closed port" xml:space="preserve"><value>Ein Anschluss ist offen</value></data>
+  <data name="Downstream full, reserved, offline or rejecting resource" xml:space="preserve"><value>Was danach kommt, ist voll oder nimmt etwas anderes</value></data>
+  <data name="No resource-compatible downstream building port" xml:space="preserve"><value>Kein Gebäude dahinter nimmt dieses Material</value></data>
+  <data name="No unreserved eligible input" xml:space="preserve"><value>Es kommt kein Material an</value></data>
+  <data name="Awaiting simulation" xml:space="preserve"><value></value></data>
+  <data name="IN # PER SECOND" xml:space="preserve"><value>rein # je Sekunde</value></data>
+  <data name="OUT # PER SECOND" xml:space="preserve"><value>raus # je Sekunde</value></data>
+  <data name="STRUCTURAL PART" xml:space="preserve"><value>Dieses Teil trägt nur</value></data>
+  <data name="Ring.Command Core" xml:space="preserve"><value>Kommando</value></data>
+  <data name="Ring.Barrier Wall" xml:space="preserve"><value>Sperr­mauer</value></data>
+  <data name="Ring.Smelter" xml:space="preserve"><value>Hütten­werk</value></data>
+  <data name="Ring.Vehicle Factory" xml:space="preserve"><value>Fahrzeug­werk</value></data>
+  <data name="Ring.Scout Vehicle" xml:space="preserve"><value>Späh­fahrzeug</value></data>
+  <data name="Ring.Barbed Wire" xml:space="preserve"><value>Stachel­draht</value></data>
+  <data name="Ring.Mortar Team" xml:space="preserve"><value>Mörser­trupp</value></data>
+  <data name="Ring.Mine / Extractor" xml:space="preserve"><value>Förder­anlage</value></data>
 </root>
