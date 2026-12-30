@@ -33,6 +33,8 @@ public sealed class GameplayHudRenderer : IDisposable
             _statusSurface = new ResourcePowerHudSurface(graphics, runtimeAssets);
             prepared.Add(_statusSurface);
             prepared.Add(new PlayerActionRingHudSurface(graphics, runtimeAssets));
+            // The enlarged map covers the crew display.
+            prepared.Add(new CrewDisplaySurface(graphics, runtimeAssets));
             _information = new RtsInformationHudSurface(graphics, runtimeAssets);
             prepared.Add(_information);
             prepared.Add(new SelectedUnitOrderStatusSurface(graphics));
@@ -143,6 +145,7 @@ public sealed class GameplayHudRenderer : IDisposable
                 context.Height,
                 dpi,
                 uiScale).For(snapshot is null ? HudViewMode.Full : informationLayer.View);
+        if (preAlphaUx.Mode == PreAlphaUxMode.None) layout = layout.WithCrew(snapshot, informationLayer.SelectedEntities, operations);
         _frameSkin = default;
         State = ResolveState(snapshot);
         LastRenderedVertexCount = 0;

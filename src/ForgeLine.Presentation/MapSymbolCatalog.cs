@@ -22,6 +22,7 @@ internal static class MapSymbolCatalog
     private static readonly string[] Structures = Sprites("structure");
     /// <summary>Plain field behind numbers and names, so that they stay readable on other symbols.</summary>
     internal static readonly string Plate = Sprites("plate")[0];
+    private static readonly string[] Soldiers = Sprites("soldier");
     private static readonly string[][] Frames = [.. new[] { "", "_reported" }
         .SelectMany(suffix => Enum.GetNames<MapSide>().Select(side => Sprites("frame_" + side.ToLowerInvariant() + suffix)))];
     private static readonly string[][] Signs = [.. Enum.GetValues<RtsUiIcon>().Where(IsType).Select(icon => Sprites("sign_" + Name(icon)))];
@@ -29,7 +30,7 @@ internal static class MapSymbolCatalog
     private static readonly BuildingDefinitionCatalog BuildingDefinitions = InitialBuildingDefinitions.CreateCatalog();
     private static readonly ResourceManager Texts = new("ForgeLine.Presentation.MapSymbolText", typeof(MapSymbolCatalog).Assembly);
 
-    internal static IEnumerable<string> RequiredSprites => Frames.Concat(Signs).Append(Structures).SelectMany(ids => ids).Append(Plate);
+    internal static IEnumerable<string> RequiredSprites => Frames.Concat(Signs).Append(Structures).Append(Soldiers).SelectMany(ids => ids).Append(Plate);
 
     /// <summary>True for every symbol, including one whose type is not known.</summary>
     internal static bool IsSymbol(RtsUiIcon icon) => icon >= RtsUiIcon.SymbolUnidentified;
@@ -38,6 +39,7 @@ internal static class MapSymbolCatalog
 
     internal static string Frame(MapSide side, bool reported, float pixels) => Frames[(int)side + (reported ? 4 : 0)][Step(pixels)];
     internal static string Sign(RtsUiIcon icon, float pixels) => Signs[icon - RtsUiIcon.SymbolUnidentified - 1][Step(pixels)];
+    internal static string Soldier(float pixels) => Soldiers[Step(pixels)];
     internal static string Structure(float pixels) => Structures[Step(pixels)];
 
     internal static RtsUiIcon Unit(UnitId unit) => unit switch

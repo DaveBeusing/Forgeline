@@ -16,10 +16,10 @@ public sealed partial class CommandStationTests
     [Fact]
     public void TheNormalViewCoversAtMostTwentyTwoPercentAndLeavesTheMiddleFree()
     {
-        var layout = GameplayHudLayout.Create(1920, 1080, 96);
+        var layout = GameplayHudLayout.Create(1920, 1080, 96) with { ShowsCrew = true };
         var alerts = ActionableAlertLayout.Resolve(Experience(1, (PlayerAlertState)31), layout).PaintedBounds;
         HudRect[] parts = [layout.TopStatusBar, layout.PageKeyColumn, alerts, layout.Minimap,
-            layout.SecondaryView with { Width = 440 }, layout.GameSpeedBounds];
+            layout.SecondaryView with { Width = 440 }, layout.GameSpeedBounds, layout.CrewBounds];
         float covered = parts.Sum(static part => part.Width * part.Height) / (1920 * 1080);
         Assert.InRange(covered, .05f, .22f);
         var middle = new HudRect(1920 * .25f, 1080 * .25f, 1920 * .5f, 1080 * .5f);

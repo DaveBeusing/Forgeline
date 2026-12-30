@@ -41,7 +41,7 @@ internal sealed class GameplayHudSkin : IDisposable
     internal bool Ready => _panels is not null;
     internal bool MapSymbolsReady => _marks is not null;
     internal int Vertices => (_panels?.Diagnostics.Vertices ?? 0) + (_symbols?.Diagnostics.Vertices ?? 0) + (_marks?.Diagnostics.Vertices ?? 0) + (_images?.Diagnostics.Vertices ?? 0);
-    internal GameplayHudSkin(IGraphicsDevice graphics, RuntimeAssetCatalog? catalog, bool icons = false, bool portraits = false, int maximumIcons = 256, bool panels = true, bool mapSymbols = false)
+    internal GameplayHudSkin(IGraphicsDevice graphics, RuntimeAssetCatalog? catalog, bool icons = false, bool portraits = false, int maximumIcons = 256, bool panels = true, bool mapSymbols = false, bool plans = false)
     {
         if (catalog is null || !graphics.SupportsUiText) return;
         try
@@ -74,7 +74,7 @@ internal sealed class GameplayHudSkin : IDisposable
             if (portraits)
             {
                 _portraits = new(graphics, catalog, UiSkinGroup.Portraits);
-                foreach (string id in GameplayHudArtwork.RequiredPortraits) _ = _portraits.Sprite(id);
+                foreach (string id in plans ? UnitPlans.RequiredSprites : GameplayHudArtwork.RequiredPortraits) _ = _portraits.Sprite(id);
                 _images = new(graphics, _portraits, maximumQuads: 64);
             }
         }
@@ -154,6 +154,34 @@ internal sealed class GameplayHudSkin : IDisposable
         if (sign && MapSymbolCatalog.IsType(icon))
             _marks.Draw(MapSymbolCatalog.Sign(icon, size), area, reported ? color : ForgeLineUiPalette.TextInverse with { W = color.W });
         return true;
+    }
+    /// <summary>The sign of a type alone, without a frame.</summary>
+    internal void Sign(RtsUiIcon icon, HudRect r, Vector4 color)
+    {
+        if (MapSymbolCatalog.IsType(icon)) _marks?.Draw(MapSymbolCatalog.Sign(icon, r.Width), Rect(r), color);
+    }
+    /// <summary>A soldier who is filled from his feet up to the share of his strength.</summary>
+    internal void Soldier(HudRect r, float share, Vector4 color, Vector4 empty)
+    {
+        if (_marks is null) return;
+        string id = MapSymbolCatalog.Soldier(r.Width);
+        _marks.Draw(id, Rect(r), empty);
+        if (share <= 0) return;
+        _marks.SetClip(new(r.X, r.Y + r.Height * (1 - share), r.Width, r.Height * share));
+        _marks.Draw(id, Rect(r), color);
+        _marks.SetClip(new(0, 0, float.MaxValue / 4, float.MaxValue / 4));
+    }
+    /// <summary>A drawing from above, turned to the left around a pivot that is a share of the field away from its middle.</summary>
+    internal void Plan(string id, Vector2 middle, float side, Vector2 pivot, float yaw, Vector4 color)
+    {
+        if (_images is null) return;
+        var (sine, cosine) = MathF.SinCos(float.IsFinite(yaw) ? -yaw : 0);
+        Vector2 Corner(float x, float y)
+        {
+            Vector2 from = new(x - pivot.X, y - pivot.Y);
+            return middle + side * (pivot + new Vector2(from.X * cosine - from.Y * sine, from.X * sine + from.Y * cosine));
+        }
+        _images.DrawProjected(id, Corner(-.5f, -.5f), Corner(.5f, -.5f), Corner(.5f, .5f), Corner(-.5f, .5f), color);
     }
     internal void SymbolPlate(HudRect r, Vector4 color) => _marks?.Draw(MapSymbolCatalog.Plate, Rect(r), color);
     internal void Projected(string id, Vector2 a, Vector2 b, Vector2 c, Vector2 d, Vector4 tint) => _symbols?.DrawProjected(id, a, b, c, d, tint);

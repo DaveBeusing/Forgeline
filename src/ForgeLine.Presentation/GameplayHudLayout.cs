@@ -1,4 +1,5 @@
 using System.Numerics;
+using ForgeLine.Core;
 
 namespace ForgeLine.Presentation;
 
@@ -49,6 +50,17 @@ public readonly record struct GameplayHudLayout(
 {
     public const int ContractVersion = 5;
     public HudViewMode View { get; init; }
+    /// <summary>Whether something is selected that the crew display shows.</summary>
+    public bool ShowsCrew { get; init; }
+    public bool PageOpen { get; init; }
+    /// <summary>The same layout with the place for the crew display while the selection has one.</summary>
+    public GameplayHudLayout WithCrew(PresentationSnapshot? snapshot, IReadOnlyCollection<EntityId>? selected, in OperationsView operations) => this with
+    {
+        ShowsCrew = CrewDisplay.IsShown(snapshot, selected),
+        PageOpen = operations is { Open: true, Suppressed: false }
+    };
+    /// <summary>The place of the crew display, or nothing while it is not on the screen.</summary>
+    public HudRect CrewBounds => CrewDisplayLayout.Create(this).Bounds;
     public const int PageKeys = 4;
     private const float PageKeyWidth = 176, PageKeyHeight = 36, PageKeyGap = 4;
 

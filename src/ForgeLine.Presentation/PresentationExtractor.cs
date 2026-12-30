@@ -297,6 +297,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         frame.Jamming = JammingSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities, entity => IsVisibleToViewer(context.Entities, entity));
         frame.Care = CareSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities);
         frame.Ranks = RankSnapshot.Capture(context.Entities, extraction.Player, interaction.SelectedEntities);
+        frame.Crew = CrewDetail.Capture(context, extraction, interaction.SelectedEntities, entity => ResolveAimYaw(context.Entities, entity));
         frame.FireStatus = _fireStatus.Capture(context, extraction, interaction.SelectedEntities,
             frame.Hover is { Category: PlayerHoverCategory.IdentifiedContact } enemy ? enemy.Entity : default);
     }
@@ -418,6 +419,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             Strikes = frame.Strikes,
             Jamming = frame.Jamming,
             Ranks = frame.Ranks,
+            Crew = frame.Crew,
             Obstacles = _extraction is null ? ObstacleSnapshot.Empty
                 : ObstacleSnapshot.Capture(context.Entities, _extraction.Player, context.Tick.Value, entity => IsVisibleToViewer(context.Entities, entity)),
             FieldWork = _extraction is null ? FieldWorkSnapshot.Empty : FieldWorkSnapshot.Capture(context.Entities, _extraction.Player),

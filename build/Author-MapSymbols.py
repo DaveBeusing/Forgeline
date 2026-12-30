@@ -110,6 +110,13 @@ def frame(s, name, reported):
         s.line(*[point(d % total) for d in steps], width=5)
 
 
+def soldier(s):
+    """A soldier from the front, with helmet, vest and rifle."""
+    s.arc(32, 14, 7, 180, 360, width=5); s.dot(32, 15, 6.5); s.box(23, 14, 41, 17)
+    s.area((20, 27), (25, 23), (39, 23), (44, 27), (46, 41), (41, 42), (40, 33), (40, 43), (24, 43), (24, 33), (23, 42), (18, 41))
+    s.area((24, 44), (31, 44), (30, 62), (23, 62)); s.area((33, 44), (40, 44), (41, 62), (34, 62))
+
+
 def sign(s, name):
     """All signs stay in the square from 18 to 46, which fits into every frame."""
     if name == "infantry":
@@ -227,6 +234,7 @@ BUILDINGS = ("command radar extraction smelter refinery electronics ammunition v
 SHAPES = {**{f"frame_{side}{suffix}": (lambda s, side=side, suffix=suffix: frame(s, side, bool(suffix))) for side in FRAMES for suffix in ("", "_reported")},
           "plate": lambda s: s.box(0, 0, 64, 64),
           "structure": lambda s: (s.box(17, 1, 47, 10, DARK), s.box(19.5, 3.5, 44.5, 8)),
+          "soldier": soldier,
           **{f"sign_{name}": (lambda s, name=name: sign(s, name)) for name in UNITS + BUILDINGS}}
 
 

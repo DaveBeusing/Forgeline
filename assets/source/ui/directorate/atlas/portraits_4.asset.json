@@ -1,0 +1,10 @@
+{
+  "id": "ui.atlas.directorate.portraits.p4",
+  "type": "texture",
+  "source": "portraits_4.png",
+  "textureUsage": "displayImage",
+  "textureColorSpace": "linear",
+  "textureGenerateMipmaps": false,
+  "textureFormat": "bc7Unorm",
+  "textureCompressionQuality": "balanced"
+}

@@ -1226,7 +1226,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                 bounds = bounds with { Y = bounds.Y - bounds.Height };
             }
             if (overlaps || bounds.Y < layout.SafeArea.Y || bounds.Bottom > layout.SafeArea.Bottom ||
-                bounds.Intersects(layout.SecondaryView) || bounds.Intersects(layout.TopStatusBar) ||
+                bounds.Intersects(layout.SecondaryView) || bounds.Intersects(layout.CrewBounds) || bounds.Intersects(layout.TopStatusBar) ||
                 bounds.Intersects(layout.Minimap) || bounds.Intersects(layout.OnboardingBounds) ||
                 bounds.Intersects(notifications)) continue;
             _worldLabelBounds[LastWorldLabels++] = bounds;
@@ -1552,7 +1552,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             MathF.Max(
                 layout.TopStatusBar.Bottom +
                 gap,
-                layout.SafeArea.Bottom -
+                (layout.CrewBounds.IsEmpty ? layout.SafeArea.Bottom : layout.CrewBounds.Y) -
                 18.0f * scale);
 
         EmitText(

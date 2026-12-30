@@ -2,7 +2,7 @@
 
 [Documentation](README.md) · [Complete catalog](DocumentationIndex.md)
 
-The player HUD contains the status strip, page keys, warnings, minimap, guidance, assigned-group overview, Operations and the existing single/group
+The player HUD contains the status strip, page keys, warnings, crew display, minimap, guidance, assigned-group overview, Operations and the existing single/group
 action rings. The rectangular ActionBar/Action Dock, global mode bar, contextual
 command band and SelectionPanel/selection inspector have been removed from
 render composition, pointer capture and layout. They have no hidden hit targets
@@ -20,6 +20,7 @@ remain world input. Central outside dismissal preserves the original world gestu
 <summary>On this page</summary>
 
 - [Command station](#command-station)
+- [Crew display](#crew-display)
 - [Selection and result information](#selection-and-result-information)
 - [Shared responsive layout](#shared-responsive-layout)
 - [Rendering and asset ownership](#rendering-and-asset-ownership)
@@ -41,6 +42,7 @@ Every kind of information has a fixed place, as at the crew station of a vehicle
 | Page keys, left edge | Production, Supply, Facilities, Reports | Click opens a page, a second click closes it |
 | Warnings, upper right | See [warning panel](ActionableAlertsAndStrategicMap.md#warning-panel) | Show, details, acknowledge |
 | Game speed, top centre | Four steps | As before |
+| Selection, bottom centre | See [crew display](#crew-display) | None, clicks there do not reach the world |
 | Groups, lower left | Assigned groups with condition, fuel and ammunition | As before |
 | Minimap, lower right | Map and layers | As before |
 
@@ -50,7 +52,22 @@ Every kind of information has a fixed place, as at the crew station of a vehicle
 - **Coverage**: at most 22 % at 1920 × 1080 with all warnings and groups and no open page. The strip takes at most 15 % of the height and changes to two rows on narrow screens and large sizes. At large sizes an open page covers the groups.
 - **Words**: `HudText` turns the fixed labels of the read models into words for the player, in English and German, from `HudText.resx` and `HudText.de.resx`. A label without its own entry is read part by part. A test fails if a label of the read models has no words or if an internal term appears.
 
-Tooltips, action rings and the first steps are still in English and get their new form with the issues for the crew display and the action rings.
+Tooltips, action rings and the first steps are still in English and get their new form with the issue for the action rings.
+
+## Crew display
+
+![Tank without a line of fire, rifle squad, carrier with two squads, howitzer, vehicle factory and a mixed group](evidence/crew-display/german.png)
+
+The selected unit or building appears at the bottom centre, as its crew sees it. [Whole screen with 43 units](evidence/crew-display/group.png).
+
+- **Drawing**: vehicles and buildings from above, front at the top. The turret turns as in the world. The bars and numbers around a vehicle are its armour at the front, the sides and the rear; a thicker bar is stronger. A squad shows every soldier: white is unhurt, yellow is wounded and filled up to the strength that is left, dark has fallen.
+- **Status line**: what the weapon or the facility does now. If it does nothing, the line says why. The reasons for not firing are those of [FireStatusSnapshot](CombatOrdersAndReadiness.md), so they are the same as beside the pointer.
+- **Readouts**: up to eight, each with a caption, a value and a bar if the value has a limit. Weapons show shots, reload and range, trucks their load, drones their flight time, their teams the drones that are left, jammers their range, unarmed units their sight and speed, buildings energy, stock, orders and progress.
+- **Carriers** name the squads inside and how many soldiers of each still stand.
+- **Several units** become a table by type with the mean condition, shots and fuel. A mark on the bar shows the weakest unit of the selection. The table has at most six lines; the last one counts the rest, and the type with the weakest unit always keeps its line.
+- **Size**: 780 × 154 at 1920 × 1080. Beside an open page it moves to the right, and it leaves the screen if there is no readable room. The reduced and the hidden view do not show it.
+
+`CrewDetail` copies the values once per tick for a single own selection, `CrewDisplay` makes the words, and `CrewDisplaySurface` draws them. A new unit or building needs its drawing: run `build/Author-UnitPlans.py`, which reads the types and sizes from the game code and renders the models from above, and then `build/Author-UiAtlas.py`. `CrewDisplayTests` fail if a type has no complete display.
 
 ## Selection and result information
 

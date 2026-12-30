@@ -454,18 +454,6 @@ internal sealed partial class ResourcePowerHudRenderer : IDisposable
         }
     }
 
-    private static Vector4 SeverityColor(
-        HudAlertSeverity severity) =>
-        severity switch
-        {
-            HudAlertSeverity.Critical =>
-                GameplayHudVisualStyle.Critical,
-            HudAlertSeverity.Warning =>
-                GameplayHudVisualStyle.Warning,
-            _ =>
-                GameplayHudVisualStyle.TextPrimary
-        };
-
     internal static string CommandLabel(
         PlayerCommandFeedbackKind kind) =>
         kind switch
