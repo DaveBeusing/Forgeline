@@ -56,7 +56,7 @@ internal static class ForestPalette
         dressed = instance with
         {
             Transform = instance.Transform with { Scale = Size(model, instance.Transform.Scale.Y) },
-            Decoration = new(identity, asset, PivotHeight(model), 1) { Autumn = autumn }
+            Decoration = new(identity, asset, PivotHeight(model), 1) { Season = autumn ? ForestSeason.Autumn : ForestSeason.Summer }
         };
         return true;
     }

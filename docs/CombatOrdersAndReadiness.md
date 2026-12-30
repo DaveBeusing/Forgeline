@@ -548,7 +548,9 @@ The computer opponents do not build it yet.
 
 Every recon team carries a drone for a look over the next hill. It is quiet, sees everything within 200 m from above and marks targets like its team.
 
-![A drone hovers over an enemy battery and marks it, a damaged one trails smoke on its way back](evidence/recon-drone/watch.jpg)
+![A drone hovers over an enemy battery and marks it, a second one flies back](evidence/recon-drone/watch.jpg)
+
+![The drone from close by](evidence/recon-drone/close.jpg)
 
 | | Value |
 | --- | --- |
