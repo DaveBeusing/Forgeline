@@ -97,7 +97,7 @@ public static class GeneratedMapCompiler
     private static Qualification Qualify(BattlefieldDefinition map, TerrainWorld terrain, CancellationToken cancellationToken)
     {
         BattlefieldValidator.ValidateDefinition(map);
-        var geography = BattlefieldOperationalGeographyValidator.Validate(map, terrain);
+        var geography = BattlefieldOperationalGeographyValidator.Validate(map, terrain, minimumReliefMeters: ProceduralStrategicLayoutGenerator.MinimumReliefMeters);
         var audit = StrategicMapAudit.Analyze(map, terrain, cancellationToken: cancellationToken);
         if (ProceduralStrategicLayoutGenerator.FindUnaccepted(map, audit) is { } finding)
             throw new InvalidDataException("Generated map failed the complete strategic audit: " + finding.Id);
@@ -112,7 +112,7 @@ public static class GeneratedMapCompiler
         if (recipe.SettlementProfileId is not { } profile) return (map, Qualify(map, terrain, cancellationToken));
         for (int attempt = 0; ; attempt++)
         {
-            var plan = SettlementGenerator.Generate(map, terrain, recipe.Terrain.Generation, profile, attempt, cancellationToken);
+            var plan = SettlementGenerator.Generate(map, terrain, recipe.Terrain.Generation, profile, attempt, recipe.SettlementDensityPermille ?? 1000, cancellationToken);
             var settled = SettlementGenerator.Apply(map, plan, map.MapRevision);
             try { return (settled, Qualify(settled, terrain, cancellationToken)); }
             // Buildings can make one side's routes much longer. Other places usually do not.

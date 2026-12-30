@@ -38,7 +38,7 @@ Besides all other checks of a generated map:
 
 A layout that misses one of these is tried again with another river, at most sixteen times. After that the seed is rejected with the reason.
 
-`ForgeLine.MapCompiler --survey-river-maps --side 8 --rivers 1 --first 1 --count 100` counts the seeds that give a valid map.
+`ForgeLine.MapCompiler --survey-generated-maps --side 8 --rivers 1 --first 1 --count 100` counts the seeds that give a valid map.
 
 | Map | Rivers | Valid of seeds 1 to 100 |
 | ---: | ---: | ---: |

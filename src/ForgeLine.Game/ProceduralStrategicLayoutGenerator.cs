@@ -15,6 +15,8 @@ public static partial class ProceduralStrategicLayoutGenerator
     public const string GeographyProfile = "geography.strategic.two-player.v1";
     public const string RulesProfile = "rules.directorate.strategic.v1";
     public const int MaximumAttempts = 8;
+    /// <summary>Flat country is a choice of the player, so generated maps need less relief than drawn ones.</summary>
+    internal const float MinimumReliefMeters = 4;
     private static readonly ResourceId[] Vital = [ResourceIds.FerrousOre, ResourceIds.Volatiles, ResourceIds.Silicates];
     private static readonly double[] Quantities = [5500, 3500, 4000];
     private static readonly double[] Rates = [7.5, 5, 5.5];
@@ -47,10 +49,11 @@ public static partial class ProceduralStrategicLayoutGenerator
                 int rivers = RiversOf(recipe.GeographyProfileId);
                 var water = rivers == 0 ? null : RiverPlanner.Create(terrain, random, rivers, attempt);
                 var ground = water?.Terrain ?? terrain;
-                var map = water is null ? Place(terrain, random, recipe.GeographyProfileId == LargeGeographyProfile, attempt, cancellationToken)
-                    : Connect(ground, PlaceBesideRivers(ground, random, water, attempt, cancellationToken), MaximumLargeRoadNodes, cancellationToken, water);
+                bool corners = HasCornerStarts(recipe.GeographyProfileId);
+                var map = water is null && !IsTurned(recipe.GeographyProfileId) ? Place(terrain, random, recipe.GeographyProfileId == LargeGeographyProfile, attempt, cancellationToken)
+                    : Connect(ground, PlaceTurned(ground, random, water ?? new([], ground, [], []), corners, attempt, cancellationToken), MaximumLargeRoadNodes, cancellationToken, water);
                 BattlefieldValidator.ValidateDefinition(map);
-                var geography = BattlefieldOperationalGeographyValidator.Validate(map, ground);
+                var geography = BattlefieldOperationalGeographyValidator.Validate(map, ground, minimumReliefMeters: MinimumReliefMeters);
                 var audit = StrategicMapAudit.Analyze(map, ground, cancellationToken: cancellationToken);
                 // Generated layouts have no implicit warning exceptions or asymmetry waivers.
                 if (FindUnaccepted(map, audit) is { } first)
@@ -75,9 +78,9 @@ public static partial class ProceduralStrategicLayoutGenerator
     private static string? ValidateInput(TerrainWorld terrain, WorldGenerationRecipe recipe)
     {
         if (recipe.GetValidationError() is { } error) return error.Code + ": " + error.Message;
-        int rivers = RiversOf(recipe.GeographyProfileId);
-        bool large = recipe.GeographyProfileId == LargeGeographyProfile || rivers > 0 && recipe.WidthInChunks > StandardSideInChunks;
-        if (!large && rivers == 0 && recipe.GeographyProfileId != GeographyProfile || recipe.RulesProfileId != RulesProfile)
+        bool turned = IsTurned(recipe.GeographyProfileId);
+        bool large = recipe.GeographyProfileId == LargeGeographyProfile || turned && recipe.WidthInChunks > StandardSideInChunks;
+        if (!large && !turned && recipe.GeographyProfileId != GeographyProfile || recipe.RulesProfileId != RulesProfile)
             return "Unavailable strategic geography or rules profile.";
         var bounds = terrain.WorldBounds;
         float size = recipe.ChunkSizeMillimeters / 1000f;

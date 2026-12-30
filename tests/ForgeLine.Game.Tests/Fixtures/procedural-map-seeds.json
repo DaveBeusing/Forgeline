@@ -9,7 +9,7 @@
       "BaseHeightMillimeters": 20000,
       "ExpectedOutcome": "rejected",
       "Fingerprints": {},
-      "ErrorSha256": "ccf7cf843e79fe0de3a8732fdc864af4941ec3425730a5572c4d5ac300f0203f"
+      "ErrorSha256": "9c99b8de6361f4f8194b9ae0d2f090b4c6e5a97ea450ae80db90e29954093a86"
     },
     {
       "Id": "small-0",

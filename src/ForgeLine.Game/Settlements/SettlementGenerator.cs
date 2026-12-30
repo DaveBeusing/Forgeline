@@ -9,6 +9,7 @@ namespace ForgeLine.Game;
 /// </summary>
 public static class SettlementGenerator
 {
+    public const int LowestDensityPermille = 250, HighestDensityPermille = 2000;
     public const string CountrysideProfile = "settlement.countryside.v1";
     public const string TownProfile = "settlement.town.v1";
     public const string IndustrialProfile = "settlement.industrial.v1";
@@ -22,14 +23,14 @@ public static class SettlementGenerator
     public static bool IsProfile(string id) => id is CountrysideProfile or TownProfile or IndustrialProfile || IsDesert(id);
 
     public static SettlementPlan Generate(BattlefieldDefinition map, ITerrainQuery terrain, WorldGenerationRecipe recipe,
-        string profile, int attempt = 0, CancellationToken cancellationToken = default)
+        string profile, int attempt = 0, int densityPermille = 1000, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(terrain);
         ArgumentNullException.ThrowIfNull(recipe);
         ArgumentOutOfRangeException.ThrowIfNegative(attempt);
         if (!IsProfile(profile)) throw new ArgumentException("Unknown settlement profile.", nameof(profile));
-        return new SettlementBuilder(map, terrain, recipe, attempt, cancellationToken).Build(profile);
+        return new SettlementBuilder(map, terrain, recipe, attempt, cancellationToken).Build(profile, densityPermille);
     }
 
     /// <summary>Adds the places to a map: scenery, obstacles and cover.</summary>
@@ -127,7 +128,7 @@ internal sealed partial class SettlementBuilder
         }))];
     }
 
-    internal SettlementPlan Build(string profile)
+    internal SettlementPlan Build(string profile, int densityPermille = 1000)
     {
         if (SettlementGenerator.IsDesert(profile))
         {
@@ -135,6 +136,7 @@ internal sealed partial class SettlementBuilder
             Repeat(1, city ? 3 : 0, DesertTown, omitted: Math.Max(0, _attempt - SettlementGenerator.MaximumAttempts / 2));
             Repeat(2, city ? 3 : 8, DesertVillage);
             Repeat(5, city ? 8 : 18, DesertFarm);
+            densityPermille = 1000;
             Repeat(6, 26, DesertGrove);
             Repeat(8, 220, DesertRocks);
             for (int road = 0; road < _roads.Count; road++) LineRoad(_roads[road], Draw(7, road), trees: false);
@@ -153,6 +155,7 @@ internal sealed partial class SettlementBuilder
         Repeat(3, factories, Factory);
         Repeat(4, estates, Estate);
         Repeat(5, farms, Farm);
+        densityPermille = 1000;
         Repeat(6, fields, Field);
         for (int road = 0; road < _roads.Count; road++) LineRoad(_roads[road], Draw(7, road));
         return new([.. _objects], [.. _streets], [.. _grounds], [.. _places], [.. _obstacles], _raster);
@@ -161,7 +164,7 @@ internal sealed partial class SettlementBuilder
         {
             long area = (long)_widthMeters * _heightMeters;
             const long reference = 3072L * 3072;
-            count = count == 0 ? 0 : (int)Math.Max(1, (count * area + reference / 2) / reference) - omitted;
+            count = count == 0 ? 0 : (int)Math.Max(1, (count * area * densityPermille / 1000 + reference / 2) / reference) - omitted;
             for (int index = 0; index < count; index++)
             {
                 _cancellation.ThrowIfCancellationRequested();

@@ -56,6 +56,19 @@ rules, validator thresholds or an already produced layout.
 
 The three road corridors must stay apart by at least the height divided by the number of corridors plus two. Each one can be cut without separating the starts. All other gates are the same as in version 1.
 
+## Turned layouts
+
+Some layouts look the same after half a turn around the middle of the map instead of being mirrored. They share one placement, `PlaceTurned`, for all sizes from 2048 to 8192 m:
+
+| Profile | Used for |
+| --- | --- |
+| `geography.strategic.two-player.small.v1` | maps of 2048 m without a river. Version 1 has no room there and rejected every seed |
+| `geography.strategic.two-player.corners.v1` | bases in opposite corners |
+| `geography.strategic.two-player.river.v1`, `.two-rivers.v1` | [rivers](GeneratedRivers.md) |
+| `geography.strategic.two-player.corners-river.v1`, `.corners-two-rivers.v1` | both |
+
+The seed says in which of the two pairs of corners the bases stand. All audits of this document apply. Two points differ: among equally close cells beside a deposit, the audit of a turned map measures the way to the one toward the base, because a fixed order would favour one side. And a generated map needs only 4 m between its lowest and highest ground instead of 20 m, because flat land is a choice of the player.
+
 ## Navigation and logistics
 
 Deposits contribute conservative 44 m half-extent navigation obstacles. They keep
