@@ -271,7 +271,7 @@ public sealed class DirectorateVerticalSliceSmokeTests
             TestContext.Current.CancellationToken);
 
         Assert.Equal(
-            18L,
+            19L,
             unitProduction.Metrics.CompletedUnits);
 
         var createdUnits =
