@@ -37,7 +37,10 @@ public sealed partial class VehicleDockingService
         _relieved.Clear();
         foreach (EntityId unit in entities.Query<GroundMovement, WorldTransform>(QueryIterationOrder.StableByEntityIndex))
             // Engineers follow their construction jobs. Pulling them aside would delay the build order.
-            if (!entities.TryGetComponent(unit, out UnitIdentity identity) || identity.UnitId != UnitIds.CombatEngineer)
+            // One without a job makes way like everybody else.
+            if (!entities.TryGetComponent(unit, out UnitIdentity identity) || identity.UnitId != UnitIds.CombatEngineer ||
+                entities.HasComponent<StalledUnitDetour>(unit) ||
+                !entities.HasComponent<FieldWorkOrder>(unit) && HasArrived(context, unit))
                 _relieved.Add(unit);
         _blockedLanes.Clear();
         foreach (EntityId truck in entities.Query<VehicleDockVisit>(QueryIterationOrder.StableByEntityIndex))
@@ -59,6 +62,7 @@ public sealed partial class VehicleDockingService
             bool departing = docking && visit.Generation == 0 && visit.Status == VehicleDockStatus.Exiting;
             bool intends = TacticalCommandUtilities.TryGetMovementIntent(context, unit, out MovementOrder order);
             bool blocksLane = StandsInBlockedLane(entities, unit, out var lane);
+            bool idle = blocksLane && HasArrived(context, unit);
             if (blocksLane && !intends)
             {
                 order = new MovementOrder(lane.Slot.Owner, entities.GetComponent<WorldTransform>(unit).Position, context.Tick, context.Tick);
@@ -85,11 +89,24 @@ public sealed partial class VehicleDockingService
             else if (context.Tick.Value - stalled.Since.Value >= (blocksLane || IsTruck(entities, unit) && !departing ? (ulong)StallTicks : TroopStallTicks))
             {
                 BeginDetour(context, unit, order, stalled);
+                // Whoever has nothing to do stays where it went. On its way back it would only stand in the lane again.
+                if (idle && entities.TryGetComponent(unit, out StalledUnitDetour away))
+                {
+                    Put(entities, unit, away with { Resume = order with { WorldTarget = away.Detour.WorldTarget } });
+                    if (entities.TryGetComponent(unit, out CombatOrderState combat) && combat.HasDestination && combat.Kind == CombatOrderKind.AttackMove)
+                        entities.SetComponent(unit, new CombatOrderState(combat.Kind, combat.Issuer, combat.ExplicitTarget, away.Detour.WorldTarget, true,
+                            away.Detour.WorldTarget, combat.PursuitLeashMeters, combat.Formation, combat.SubmittedAtTick, combat.AcceptedAtTick));
+                }
                 // Right beside the building there is no room to turn. A truck that lost its job in the bay leaves like all others.
                 if (blocksLane && !entities.HasComponent<StalledUnitDetour>(unit)) LeaveLaneAhead(context, unit, lane.Slot, lane.Building);
             }
         }
     }
+
+    // An attack move that has reached its end renews its last step for as long as the unit stands there.
+    private static bool HasArrived(SimulationContext context, EntityId unit) =>
+        !TacticalCommandUtilities.TryGetMovementIntent(context, unit, out MovementOrder order) || order.Kind == MovementOrderKind.Strategic &&
+        VehicleDockPose.HorizontalDistanceSquared(order.WorldTarget, context.Entities.GetComponent<WorldTransform>(unit).Position) <= 2 * 2;
 
     private static bool IsTruck(EntityRegistry entities, EntityId unit) =>
         entities.HasComponent<CargoTransport>(unit) || entities.HasComponent<SupplyTruck>(unit);

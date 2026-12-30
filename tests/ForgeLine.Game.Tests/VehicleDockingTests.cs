@@ -533,6 +533,35 @@ public sealed class VehicleDockingTests
     }
 
     [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public void AnEngineerWithoutAJobLeavesTheLaneForGood(bool working, bool leaves)
+    {
+        var fixture = new Fixture();
+        var entities = fixture.Simulation.Entities;
+        entities.AddComponent(fixture.Truck, GroundMovement.CreateDefault());
+        entities.AddComponent(fixture.Truck, new ControllableEntity(new(1), ControllableEntityCategory.Unit));
+        entities.AddComponent(fixture.Truck, new UnitIdentity(UnitIds.CombatEngineer, new(1)));
+        if (working) entities.AddComponent(fixture.Truck, new FieldWorkOrder());
+        entities.AddComponent(fixture.OtherTruck, new ControllableEntity(new(1), ControllableEntityCategory.Unit));
+        WorldTransform start = entities.GetComponent<WorldTransform>(fixture.Truck);
+        Assert.True(VehicleDockPose.TryCreate(entities.GetComponent<BuildingLoadingDock>(fixture.Building), WorldTransform.Identity, start, out VehicleDockPose pose));
+        entities.AddComponent(fixture.OtherTruck, new VehicleDockVisit(fixture.Building, 0, VehicleDockStatus.Blocked, VehicleDockBlockReason.Obstructed, pose));
+
+        // Its last attack move ended here and renews its final step again and again.
+        entities.AddComponent(fixture.Truck, new CombatOrderState(CombatOrderKind.AttackMove, new(1), EntityId.Invalid, start.Position, true,
+            start.Position, 80, FormationTemplate.Compact, SimulationTick.Zero, SimulationTick.Zero));
+        VehicleDockingService.Put(entities, fixture.Truck, new MovementOrder(new(1), start.Position, SimulationTick.Zero, SimulationTick.Zero));
+
+        for (int tick = 0; tick <= VehicleDockingService.StallTicks; tick++) fixture.Step(fixture.Docks.RelieveStalledUnits);
+
+        Assert.Equal(leaves, entities.TryGetComponent(fixture.Truck, out StalledUnitDetour detour));
+        if (!leaves) return;
+        Assert.Equal(detour.Detour.WorldTarget, detour.Resume.WorldTarget);
+        Assert.Equal(detour.Detour.WorldTarget, entities.GetComponent<CombatOrderState>(fixture.Truck).Destination);
+    }
+
+    [Theory]
     [InlineData(GroundMovementStatus.TacticallyPaused, true)]
     [InlineData(GroundMovementStatus.Arrived, false)]
     public void ATruckStoppedOnTheWayToItsQueuePlaceStepsAside(GroundMovementStatus status, bool stepsAside)
