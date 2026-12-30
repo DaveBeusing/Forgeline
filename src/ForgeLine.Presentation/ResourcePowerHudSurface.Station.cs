@@ -217,6 +217,7 @@ internal sealed partial class ResourcePowerHudRenderer
                 if (!_text.Add(visible, title.X, title.Y, size, TextColor with { W = visibility }, width, height, title.Width, bold: false))
                     EmitText(visible, title.X, title.Y, TextColor with { W = visibility }, width, height);
                 var detail = NotificationText.Detail(experience, alerts, item, buffer);
+                if (detail.Length > 0) detail = buffer[..(detail.Length + NotificationText.Age(buffer[detail.Length..], snapshot, item))];
                 if (detail.Length > 0 && !AddFitted(detail, title.X, title.Y + lineHeight, size * .93f, title.Width, MutedTextColor with { W = visibility }, width, height))
                     EmitText(detail, title.X, title.Y + lineHeight, MutedTextColor with { W = visibility }, width, height);
             }

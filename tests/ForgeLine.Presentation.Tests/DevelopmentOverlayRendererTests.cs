@@ -76,7 +76,8 @@ public sealed class DevelopmentOverlayRendererTests : IDisposable
         using var actions = new PlayerActionRingHudSurface(_graphics, null);
         using var information = new RtsInformationHudSurface(_graphics, null);
         using var development = new DevelopmentOverlayRenderer(_graphics);
-        Assert.Equal(5, _graphics.Pipelines.Count);
+        // Five for panels and text, and one for the chart under the map.
+        Assert.Equal(6, _graphics.Pipelines.Count);
         Assert.All(_graphics.Pipelines, pipeline =>
         {
             Assert.Equal(GraphicsCullMode.None, pipeline.CullMode);

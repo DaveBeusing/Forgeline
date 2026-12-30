@@ -31,25 +31,33 @@ public sealed partial class RtsInformationOverlayRenderer
             ? _overviewSymbols.Pick(view.PointerPosition) : -1;
         _skin.IconClip(clip);
         _text.Clip = clip;
+        EmitSymbols(_overviewSymbols, snapshot, clip, minimap, hovered, camera.Distance <= SymbolDetailMeters, strength, scale, width, height);
+        _text.Clip = null;
+        _skin.IconClip(new(0, 0, width, height));
+    }
+
+    private void EmitSymbols(OverviewSymbols groups, PresentationSnapshot snapshot, in HudRect clip, in HudRect minimap, int hovered, bool details, float strength,
+        float scale, int width, int height)
+    {
         float size = OverviewSymbols.SizePixels * scale, half = size * .5f, line = MathF.Max(1, 2 * scale);
         bool military = Military;
-        ReadOnlySpan<OverviewSymbol> symbols = _overviewSymbols.Symbols;
+        ReadOnlySpan<OverviewSymbol> symbols = groups.Symbols;
         for (int i = 0; i < symbols.Length; i++)
         {
             ref readonly OverviewSymbol symbol = ref symbols[i];
             float x = symbol.Screen.X - half, y = symbol.Screen.Y - half;
-            if (!symbol.OnScreen || y < clip.Y || y + size > clip.Bottom || x + size < 0 || x > width ||
+            if (!symbol.OnScreen || y < clip.Y || y + size > clip.Bottom || x + size < clip.X || x > clip.Right ||
                 minimap.Intersects(new(x, y, size, size))) continue;
             LastOverviewSymbols++;
             float opacity = symbol.Current ? strength : strength * .6f;
             Vector4 team = _displaySettings.TeamColor(symbol.Enemy, symbol.Enemy ? UnitHighlights.Enemy : UnitHighlights.Friendly);
-            Vector4 frame = _overviewSymbols.ContainsAny(i, _overviewSelection) ? RtsSelectionVisualStyle.Selected :
+            Vector4 frame = groups.ContainsAny(i, _overviewSelection) ? RtsSelectionVisualStyle.Selected :
                 i == hovered ? (symbol.Enemy ? RtsSelectionVisualStyle.ForeignHover : RtsSelectionVisualStyle.Hovered) : team;
             frame.W *= opacity; team.W *= opacity;
             if (military)
             {
                 EmitMilitarySymbol(symbol, x, y, size, scale, frame == RtsSelectionVisualStyle.Selected with { W = RtsSelectionVisualStyle.Selected.W * opacity },
-                    i == hovered, camera.Distance <= SymbolDetailMeters, strength, width, height);
+                    i == hovered, details, strength, width, height);
                 continue;
             }
 
@@ -89,9 +97,6 @@ public sealed partial class RtsInformationOverlayRenderer
             if (symbol.OnScreen && y >= clip.Y && y + size <= clip.Bottom && !minimap.Intersects(new(x, y, size, size)))
                 EmitMilitaryText(symbol, x, y, size, scale, i == hovered, snapshot, strength, width, height);
         }
-
-        _text.Clip = null;
-        _skin.IconClip(new(0, 0, width, height));
     }
 
     /// <summary>A roof above a symbol. Only what flies has it, so air and ground differ by shape and not by color.</summary>

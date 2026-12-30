@@ -29,7 +29,7 @@ The reports form one panel with a title. This section describes the current beha
 - **Order**: command core destroyed, under attack, damaged, supplies critical, refused order, air attack, sector, production, cargo fleet, power, accepted order, work completed. The first report always has the highest level. At most three are visible, and one line counts the rest and names a warning among them.
 - **Acknowledge**: a click on the title or N marks all current reports as seen. Opening a report or its place does the same for this one. If the condition lasts, it asks again after 60 seconds of match time. A new condition asks at once.
 - **Attention**: while a warning is not acknowledged, the title is red and the row flashes three times per second. With reduced motion both stay lit. Cautions and advice never flash.
-- **Row**: title, then level and number of affected units or facilities. Show jumps to the place, and a click on the text opens the details below.
+- **Row**: title, then level, map square, number of affected units or facilities, and how long it lasts. Show jumps to the place, and a click on the text opens the details below.
 
 `NextAlert` still jumps from place to place, and `AcknowledgeAlerts` can be rebound in the settings.
 
@@ -79,7 +79,7 @@ Operations remains in the left column while the right notification stack stays v
 
 ## Strategic layers
 
-The eight-button minimap selector has OFF, LOG, SUP, SEN, NAV, PWR, FRT and ALL. The selected legend gives the full layer name, local captured count and shape key. F10 still cycles layers and F11 still toggles the minimap. Existing map click/drag, right-click orders and tactical targeting remain on their original paths.
+The eight-button minimap selector has Off, Haul, Supp, Sight, Move, Pwr, Front and All. The selected legend gives the full layer name, local captured count and shape key. F10 opens the [situation map](GraphicalBattlefieldHud.md#situation-map), which shows any choice of layers together, and F11 still toggles the minimap. The buttons are the only way to change the layer of the minimap. Existing map click/drag, right-click orders and tactical targeting remain on their original paths.
 
 Strategic snapshots now copy read-only lists and carry player/session/tick/requested-mode identity. The legend says N/A - UPDATING and world strategic drawing is withheld while any identity differs or a match is terminal. Captured zero local items means zero captured items, not healthy global infrastructure. Unknown enemy infrastructure remains unknown: no markers, sensors or data are added to intelligence. Existing authorized local/observed extraction is reused.
 
@@ -87,7 +87,7 @@ Routes use lines with a cross for disabled links. Route capacity is configured t
 
 ## Front line and sector states
 
-The front layer (FRT, or F10 after Power) answers where the player is losing ground. It is an information view: sectors have no effect on income, supply or victory.
+The front layer (Front on the minimap, 6 on the situation map) answers where the player is losing ground. It is an information view: sectors have no effect on income, supply or victory.
 
 ![The front layer with sector names, states and the front line](evidence/front-line/front-layer.jpg)
 
@@ -164,7 +164,7 @@ The hover controller exposes the computed maximum scale for geometry diagnostics
 
 ## Contextual Operations access
 
-The former persistent OPERATIONS tab, its left-column hit rectangle and the related layout reservation have been removed. Resource/power entry, actionable OPS/MORE alerts and the optional Operations panel's current filters, notifications, navigation and CLOSE affordance remain supported. Empty former-toggle pixels are world-input space unless another visible HUD surface owns them. Strategic overlay selection and F10/F11 behavior retain their minimap selector and legend, including the current layer name, authorized local count and symbol key; no independent overlay-status widget was found in this revision.
+The former persistent OPERATIONS tab, its left-column hit rectangle and the related layout reservation have been removed. Resource/power entry, actionable OPS/MORE alerts and the optional Operations panel's current filters, notifications, navigation and CLOSE affordance remain supported. Empty former-toggle pixels are world-input space unless another visible HUD surface owns them. Strategic overlay selection retains its minimap selector and legend, including the current layer name, authorized local count and symbol key; no independent overlay-status widget was found in this revision.
 
 ## Sustained cargo fleet capacity warning
 

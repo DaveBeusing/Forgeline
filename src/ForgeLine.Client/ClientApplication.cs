@@ -516,6 +516,9 @@ internal sealed class ClientApplication
         BiomeLook biome = loadedSession.TerrainProfile?.Biome ?? BiomeLook.Temperate;
         SceneLightingSettings lighting = biome.Light(MatchDaylightPresets.Lighting(daylight, _settings.CreateSceneLightingSettings()), daylight);
         SceneAtmosphereSettings atmosphere = biome.Air(MatchDaylightPresets.Atmosphere(daylight, _settings.SceneAtmosphere), daylight);
+        // The painting takes a moment. Until then the map is plain, so the match does not wait for it.
+        Task<MapChart> mapChart = Task.Run(() => MapChart.Create(prototypeBattlefield, terrainWorld, loadedSession.TerrainProfile, loadedSession.Decorations));
+        _ = mapChart.ContinueWith(static painting => Console.Error.WriteLine($"[map-chart:failed] {painting.Exception!.GetBaseException()}"), TaskContinuationOptions.OnlyOnFaulted);
         using var renderHost =
             new ClientRenderHost(
                 graphicsTarget,
@@ -527,7 +530,7 @@ internal sealed class ClientApplication
                 _startup, asynchronousStartup: true, expectedSession: simulationHost.SessionId, framePresentation: () => _settings.FramePresentation,
                 transitionHost: sessionTransitionRenderer, simulationTelemetry: simulationHost.CaptureTelemetry,
                 sceneAtmosphere: atmosphere, particles: _settings.Particles, renderQuality: _settings.CreateRenderQualitySettings(), terrainProfile: loadedSession.TerrainProfile,
-                ownerObservationVersion:ownerObservationVersion,ownerCycleCapacity:ownerObservationVersion==1 ? OwnerObservationSettings.ReadCapacity() : 8192,platformWorkload:platformWorkload,
+                ownerObservationVersion:ownerObservationVersion,ownerCycleCapacity:ownerObservationVersion==1 ? OwnerObservationSettings.ReadCapacity() : 8192,platformWorkload:platformWorkload, mapChart: mapChart,
                 sessionOrigin: string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("FORGELINE_RENDER_TELEMETRY_OUTPUT")) ? null : LiveSessionOrigin.Create(sessionRequest, scenario.RuntimeSettings, smokeTest, renderInstanceCount,
                     _settings.CreateRenderQualitySettings(), lighting, atmosphere, _settings.Particles, camera.Settings));
         bool playable = ClientSessionLoadingLoop.WaitForPresentation(
@@ -560,7 +563,7 @@ internal sealed class ClientApplication
         bool overlayEnabled = false;
         bool debugMasterToggleHeld = false;
         bool formationToggleHeld = false;
-        bool strategicOverlayToggleHeld = false;
+        var situationMap = new SituationMapController();
         bool minimapToggleHeld = false;
         var interfaceViewHeld = new bool[3];
 #if FORGELINE_DEVELOPER_TOOLS
@@ -744,12 +747,27 @@ internal sealed class ClientApplication
             bool wasShellBlocking = pauseMenuActive;
             var guidanceLayout = GameplayHudLayout.Create(window.ClientSize.Width, window.ClientSize.Height, window.Dpi, _settings.UiScale).For(informationLayer.View);
             var inputGuidance = guidance.Update(renderWorld.CurrentSnapshot, true, bindings: _gameplayBindings, layout: guidanceLayout);
+            bool mapWasOpen = situationMap.View.Open;
+            Vector3? mapJump = situationMap.Update(inputState, _gameplayBindings, renderWorld.CurrentSnapshot, guidanceLayout, terrainWorld,
+                available: !wasShellBlocking && !pauseSettings.Visible && window.IsFocused && !window.IsMinimized && !window.ClientSize.IsEmpty);
+            if (mapJump is { } reported)
+            {
+                camera.GlideTo(reported);
+                minimapInteraction.Reset();
+            }
+            presentationInteraction.SetMapOpen(situationMap.View.Open);
+            if (situationMap.View.Open && !mapWasOpen)
+            {
+                selectionController.CancelPointerInteraction();
+                buildingPlacementController.Cancel(presentationInteraction);
+                cameraFocus.ResetFeedback();
+            }
             guidanceInteraction.Update(inputState, renderWorld.CurrentSnapshot?.SessionId ?? SimulationSessionId.None,
                 _settings.ShowOnboarding && !smokeTest && inputGuidance.Visible,
                 GameplayHudLayout.Create(window.ClientSize.Width, window.ClientSize.Height, window.Dpi, _settings.UiScale).For(informationLayer.View),
                 _platform.Clock.GetElapsedTime(startedAt, now),
                 _settings.CreateUiFeedbackSettings().Animate(renderHost.LatestQualification?.QualityProfile.Active ?? RenderQuality.Low),
-                wasShellBlocking || operationsController.View.Open || !window.IsFocused || window.IsMinimized || selectionController.IsDragSelecting ||
+                wasShellBlocking || situationMap.View.Open || operationsController.View.Open || !window.IsFocused || window.IsMinimized || selectionController.IsDragSelecting ||
                 buildingPlacementController.IsActive || tacticalTargetingController.IsActive || inputState.IsMouseButtonDown(PlatformMouseButton.Middle),
                 actionPanel.Mode == PlayerActionPanelMode.Closed && !operationsController.View.Open &&
                 !GameplayBindingRegistry.UsesCamera(_settings.CameraBindings, _gameplayBindings.Key(GameplayAction.NextItem)),
@@ -770,13 +788,13 @@ internal sealed class ClientApplication
             }
             bool statisticsInputOwned = statisticsPicker.Update(
                 inputState,
-                !wasShellBlocking && !pauseSettings.Visible &&
+                !wasShellBlocking && !situationMap.View.Open && !pauseSettings.Visible &&
                     !guidanceInteraction.ShortcutConsumedThisFrame &&
                     !operationsController.View.Open && window.IsFocused && !window.IsMinimized,
                 developerSessionActive, window.ClientSize.Width, window.ClientSize.Height,
                 RtsUiLayout.ScaleForDpi(window.Dpi) * _settings.UiScale,
                 debugOverlay, ref overlayEnabled);
-            bool modalFrame = wasShellBlocking ||
+            bool modalFrame = wasShellBlocking || situationMap.View.Open ||
                 guidanceInteraction.ShortcutConsumedThisFrame || statisticsInputOwned;
             if (!modalFrame)
             {
@@ -792,14 +810,6 @@ internal sealed class ClientApplication
                     inputState,
                     ref formationToggleHeld,
                     ref activeFormation);
-
-                if (ConsumeKeyPress(
-                        inputState,
-                        _gameplayBindings.Key(GameplayAction.Overlay),
-                        ref strategicOverlayToggleHeld))
-                {
-                    informationLayer.CycleOverlay();
-                }
 
                 if (ConsumeKeyPress(
                         inputState,
@@ -860,7 +870,7 @@ internal sealed class ClientApplication
                 debugOverlay.View,
                 camera.GroundHeight);
             presentationInteraction.SetStrategicOverlay(
-                informationLayer.OverlayMode);
+                situationMap.View.Open ? situationMap.View.Mode : informationLayer.OverlayMode);
 
             bool restartPressed =
                 !modalFrame && ConsumeKeyPress(
@@ -1121,7 +1131,6 @@ internal sealed class ClientApplication
                 returnHeld = false;
                 restartHeld = false;
                 formationToggleHeld = false;
-                strategicOverlayToggleHeld = false;
                 minimapToggleHeld = false;
                 Array.Clear(interfaceViewHeld);
                 debugMasterToggleHeld = false;
@@ -1384,7 +1393,12 @@ internal sealed class ClientApplication
                         [],
                         [],
                         window.Dpi,
-                        default,
+                        !situationMap.View.Open || pauseMenuActive ? default : RtsInformationLayerView.Empty with
+                        {
+                            SelectedEntities = [.. selectionController.Selection.Entities],
+                            View = informationLayer.View,
+                            SituationMap = situationMap.View
+                        },
                         _settings.UiScale,
                         preAlphaUx,
                         frontendSurface,

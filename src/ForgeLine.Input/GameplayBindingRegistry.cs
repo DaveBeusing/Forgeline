@@ -60,7 +60,7 @@ public sealed class GameplayBindingRegistry
         new(GameplayAction.CancelJob, PlatformKey.C, "CANCEL JOB", GameplayBindingScope.Dock),
         new(GameplayAction.FocusBase, PlatformKey.Home, "BASE FOCUS", GameplayBindingScope.Global),
         new(GameplayAction.Formation, PlatformKey.Unknown, "FORMATION", GameplayBindingScope.Global),
-        new(GameplayAction.Overlay, PlatformKey.F10, "STRATEGIC LAYER", GameplayBindingScope.Global),
+        new(GameplayAction.Overlay, PlatformKey.F10, "SITUATION MAP", GameplayBindingScope.Global),
         new(GameplayAction.Minimap, PlatformKey.F11, "MINIMAP", GameplayBindingScope.Global),
         new(GameplayAction.Pause, PlatformKey.Space, "PAUSE", GameplayBindingScope.Global),
         new(GameplayAction.CorePlacement, PlatformKey.Unknown, "PLACE CORE", GameplayBindingScope.Global),

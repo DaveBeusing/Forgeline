@@ -41,6 +41,7 @@ internal sealed class PresentationFrame
     internal CargoFleetCapacityObservation? CargoFleet;
     internal PlayerActionSnapshot? Actions;
     internal StrategicOverlaySnapshot? StrategicOverlay;
+    internal SituationSnapshot? Situation;
     internal BuildingPlacementPreviewReadModel? PlacementPreview;
     internal BuildingConstructionDebugSnapshot? Construction;
     internal PresentationDebugSnapshot? Debug;

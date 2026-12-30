@@ -23,7 +23,7 @@ public static class RtsStrategicOverlayHudModel
         StrategicOverlayMode.Navigation => "BOX SECTOR POINT PORTAL",
         StrategicOverlayMode.Power => "X OFF DIAMOND BROWNOUT",
         StrategicOverlayMode.Front => "S SAFE C FIGHT T THREAT L LOST",
-        StrategicOverlayMode.All => "LOCAL STATES - LOAD N/A", _ => "F10 LAYERS F11 MINIMAP"
+        StrategicOverlayMode.All => "LOCAL STATES - LOAD N/A", _ => "F10 SITUATION MAP F11 MINIMAP"
     };
     public static bool IsCurrent(PresentationSnapshot? snapshot, StrategicOverlayMode mode) =>
         snapshot is { SessionId.IsSpecified: true, PlayerExperience: { } experience, StrategicOverlay: { } overlay } &&
@@ -59,21 +59,21 @@ public static class RtsStrategicOverlayHudModel
         mode switch
         {
             StrategicOverlayMode.Logistics =>
-                "LOG",
+                "Layer.Transport",
             StrategicOverlayMode.Supply =>
-                "SUP",
+                "Layer.Supply",
             StrategicOverlayMode.Sensors =>
-                "SEN",
+                "Layer.Sight",
             StrategicOverlayMode.Navigation =>
-                "NAV",
+                "Layer.Movement",
             StrategicOverlayMode.Power =>
-                "PWR",
+                "Layer.Energy",
             StrategicOverlayMode.Front =>
-                "FRT",
+                "Layer.Front",
             StrategicOverlayMode.All =>
-                "ALL",
+                "Layer.All",
             _ =>
-                "OFF"
+                "Layer.Off"
         };
 
     public static RtsUiIcon ResolveIcon(

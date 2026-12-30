@@ -62,7 +62,32 @@ public static class MapGrid
         float size = SquareMeters(world), x = place.X - world.Minimum.X, z = place.Z - world.Minimum.Z;
         if (!(x >= 0) || !(z >= 0) || place.X > world.Maximum.X || place.Z > world.Maximum.Z) return 0;
         // The far edge still belongs to the last square.
-        int columns = Math.Max(1, (int)MathF.Ceiling((world.Maximum.X - world.Minimum.X) / size)), rows = Math.Max(1, (int)MathF.Ceiling((world.Maximum.Z - world.Minimum.Z) / size));
+        var (columns, rows) = Count(world);
         return ReadoutFormat.GridSquare(text, Math.Min((int)(x / size), columns - 1), Math.Min((int)(z / size), rows - 1));
+    }
+
+    internal static string Name(in AxisAlignedBounds world, Vector3 place)
+    {
+        Span<char> text = stackalloc char[8];
+        return text[..Square(text, world, place)].ToString();
+    }
+
+    /// <summary>The point of a place on a drawn map. North is at the top and lies towards smaller Z, so the map is not mirrored against the view.</summary>
+    internal static Vector2 OnMap(Vector3 place, in HudRect map, in AxisAlignedBounds world)
+    {
+        Vector2 share = RtsMinimapModelBuilder.NormalizeWorldPosition(place, world);
+        return new(map.X + share.X * map.Width, map.Y + share.Y * map.Height);
+    }
+
+    /// <summary>The place under a point of a drawn map, without a height.</summary>
+    internal static Vector3 Place(Vector2 point, in HudRect map, in AxisAlignedBounds world) =>
+        new(world.Minimum.X + (point.X - map.X) / map.Width * (world.Maximum.X - world.Minimum.X), 0,
+            world.Minimum.Z + (point.Y - map.Y) / map.Height * (world.Maximum.Z - world.Minimum.Z));
+
+    /// <summary>The squares from west to east and from north to south.</summary>
+    public static (int Columns, int Rows) Count(in AxisAlignedBounds world)
+    {
+        float size = SquareMeters(world);
+        return (Math.Max(1, (int)MathF.Ceiling((world.Maximum.X - world.Minimum.X) / size)), Math.Max(1, (int)MathF.Ceiling((world.Maximum.Z - world.Minimum.Z) / size)));
     }
 }

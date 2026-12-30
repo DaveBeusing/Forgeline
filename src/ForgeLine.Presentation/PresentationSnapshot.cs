@@ -146,6 +146,9 @@ public sealed class PresentationSnapshot
     public LogisticsZoneSnapshot? DockingZones { get; init; }
 
     public SelectedUnitOrderSnapshot? SelectedOrders { get; init; }
+
+    /// <summary>Orders and fire of the whole own side, while the situation map is open.</summary>
+    public SituationSnapshot? Situation { get; init; }
     /// <summary>Why the selected units do not fire.</summary>
     public FireStatusSnapshot? FireStatus { get; init; }
 

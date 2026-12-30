@@ -110,7 +110,7 @@ See [Windows application branding](WindowsApplicationBranding.md) for the source
 - [ ] L exposes logistics controls.
 - [ ] Y exposes battlefield supply controls.
 - [ ] K exposes tactical combat controls.
-- [ ] F10 cycles strategic overlays.
+- [ ] F10 opens the situation map; 1 to 9 switch its layers, a click on a report or a place moves the camera there, Escape or F10 closes it.
 - [ ] The front layer names each sector and its state, and shows no enemy that was never scouted.
 - [ ] F11 toggles the minimap.
 - [ ] J keeps the camera on moving selected units without visible steps; J again or panning ends it.

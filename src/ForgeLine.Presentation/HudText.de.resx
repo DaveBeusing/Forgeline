@@ -560,8 +560,8 @@
   <data name="Layer.Sectors" xml:space="preserve"><value>Gebiete</value></data>
   <data name="Layer.Marks" xml:space="preserve"><value>Zeichen</value></data>
   <data name="Layer.More" xml:space="preserve"><value>und weitere</value></data>
-  <data name="Layer.Key" xml:space="preserve"><value>Ebenen</value></data>
-  <data name="Layer.MapKey" xml:space="preserve"><value>Karte</value></data>
+  <data name="Layer.Key" xml:space="preserve"><value>Lagekarte</value></data>
+  <data name="Layer.MapKey" xml:space="preserve"><value>Minimap</value></data>
   <data name="OVERLAYS OFF" xml:space="preserve"><value>Keine Ebene</value></data>
   <data name="BELT / CARGO / FIELD" xml:space="preserve"><value>Alle Transporte</value></data>
   <data name="LOCAL CONVEYORS" xml:space="preserve"><value>Förderbänder</value></data>
@@ -764,4 +764,61 @@
   <data name="Aim.TooFar" xml:space="preserve"><value>Außer Reichweite</value></data>
   <data name="Aim.Minimum" xml:space="preserve"><value>Min.</value></data>
   <data name="Aim.Maximum" xml:space="preserve"><value>Max.</value></data>
+  <data name="Layer.Transport" xml:space="preserve"><value>Lkw</value></data>
+  <data name="Layer.Supply" xml:space="preserve"><value>Vers</value></data>
+  <data name="Layer.Sight" xml:space="preserve"><value>Sicht</value></data>
+  <data name="Layer.Movement" xml:space="preserve"><value>Weg</value></data>
+  <data name="Layer.Energy" xml:space="preserve"><value>Netz</value></data>
+  <data name="Layer.Front" xml:space="preserve"><value>Front</value></data>
+  <data name="Layer.All" xml:space="preserve"><value>Alle</value></data>
+  <data name="Layer.Off" xml:space="preserve"><value>Aus</value></data>
+  <data name="Map.Title" xml:space="preserve"><value>Lagekarte</value></data>
+  <data name="Map.Layers" xml:space="preserve"><value>Ebenen</value></data>
+  <data name="Map.Symbols" xml:space="preserve"><value>Zeichen</value></data>
+  <data name="Map.SideOwn" xml:space="preserve"><value>Eigene</value></data>
+  <data name="Map.SideEnemy" xml:space="preserve"><value>Gegner</value></data>
+  <data name="Map.SideNeutral" xml:space="preserve"><value>Neutral</value></data>
+  <data name="Map.SideUnknown" xml:space="preserve"><value>Unbekannt</value></data>
+  <data name="Map.SideOld" xml:space="preserve"><value>Alte Meldung</value></data>
+  <data name="Map.Units" xml:space="preserve"><value>Einheiten</value></data>
+  <data name="Map.Units.Help" xml:space="preserve"><value>Eigene und gemeldete</value></data>
+  <data name="Map.Supply" xml:space="preserve"><value>Versorgung</value></data>
+  <data name="Map.Supply.Help" xml:space="preserve"><value>Transportwege, Lager</value></data>
+  <data name="Map.Energy" xml:space="preserve"><value>Energie</value></data>
+  <data name="Map.Energy.Help" xml:space="preserve"><value>Kreuz: kein Strom</value></data>
+  <data name="Map.Sight" xml:space="preserve"><value>Sicht</value></data>
+  <data name="Map.Sight.Help" xml:space="preserve"><value>Reichweite, Radar</value></data>
+  <data name="Map.Movement" xml:space="preserve"><value>Bewegung</value></data>
+  <data name="Map.Movement.Help" xml:space="preserve"><value>Befehle, Ankunftszeit</value></data>
+  <data name="Map.Front" xml:space="preserve"><value>Front</value></data>
+  <data name="Map.Front.Help" xml:space="preserve"><value>S sicher, C Kampf, T bedroht</value></data>
+  <data name="Map.FireAreas" xml:space="preserve"><value>Feuerbereiche</value></data>
+  <data name="Map.FireAreas.Help" xml:space="preserve"><value>Eigenes Feuer, Nebel</value></data>
+  <data name="Map.Mines" xml:space="preserve"><value>Sperren</value></data>
+  <data name="Map.Mines.Help" xml:space="preserve"><value>Minen und Draht</value></data>
+  <data name="Map.Objectives" xml:space="preserve"><value>Ziele</value></data>
+  <data name="Map.Objectives.Help" xml:space="preserve"><value>Zentralen, Rohstoffe, Häuser</value></data>
+  <data name="Map.Grid" xml:space="preserve"><value>Raster</value></data>
+  <data name="Map.Contour" xml:space="preserve"><value>Höhenlinien</value></data>
+  <data name="Map.Pointer" xml:space="preserve"><value>Zeiger</value></data>
+  <data name="Map.Height" xml:space="preserve"><value>Höhe</value></data>
+  <data name="Map.Fire" xml:space="preserve"><value>Feuer</value></data>
+  <data name="Map.Smoke" xml:space="preserve"><value>Nebel</value></data>
+  <data name="Map.OrderAttack" xml:space="preserve"><value>Angriff</value></data>
+  <data name="Map.OrderMove" xml:space="preserve"><value>Marsch</value></data>
+  <data name="Map.OrderSupply" xml:space="preserve"><value>Versorgung</value></data>
+  <data name="Map.OrderRetreat" xml:space="preserve"><value>Rückzug</value></data>
+  <data name="Map.Jump" xml:space="preserve"><value>Zur Meldung</value></data>
+  <data name="Map.Enter" xml:space="preserve"><value>Enter</value></data>
+  <data name="Map.Close" xml:space="preserve"><value>Karte schließen</value></data>
+  <data name="Map.Balance" xml:space="preserve"><value>Kräfteverhältnis</value></data>
+  <data name="Map.BalanceNote" xml:space="preserve"><value>Vom Gegner zählen nur bekannte Einheiten.</value></data>
+  <data name="Balance.Vehicles" xml:space="preserve"><value>Fahrzeuge</value></data>
+  <data name="Balance.Infantry" xml:space="preserve"><value>Infanterie</value></data>
+  <data name="Balance.Artillery" xml:space="preserve"><value>Artillerie</value></data>
+  <data name="Report.Contact" xml:space="preserve"><value>Kontakt in {0}: {1}</value></data>
+  <data name="Report.Movement" xml:space="preserve"><value>Bewegung in {0}</value></data>
+  <data name="Report.LastSeen" xml:space="preserve"><value>Zuletzt in {0}: {1}</value></data>
+  <data name="Report.Unknown" xml:space="preserve"><value>nicht erkannt</value></data>
+  <data name="Report.Age" xml:space="preserve"><value>Alter</value></data>
 </root>
