@@ -169,7 +169,7 @@ float4 PSMain(PixelInput input) : SV_Target0
     // The pictures of the plants show their snow already.
     SnowShare = .35;
 #else
-    SnowShare = (1 - material.TeamColor) * (input.UnitLight > 0 ? .55 : 1);
+    SnowShare = (1 - TeamShare(material)) * (input.UnitLight > 0 ? .55 : 1);
 #endif
     float3 color =
         ApplySceneLighting(
