@@ -452,7 +452,8 @@ internal static class FrontendPresentationAdapter
                 new("STUDIO", CreditsModel.Studio),
                 new("LEAD DEVELOPER", CreditsModel.LeadDeveloper),
                 new("FORGELINE VERSION", ClientBuildIdentity.ProductVersion),
-                new("ENGINE", CreditsModel.Engine)
+                new("ENGINE", CreditsModel.Engine),
+                .. CreditsModel.MapData.Select((line, index) => new FrontendDetailLineView(index == 0 ? "MAP DATA" : "", line))
             ],
             "ESC  BACK") with { Kind = FrontendSurfaceKind.Credits };
     }

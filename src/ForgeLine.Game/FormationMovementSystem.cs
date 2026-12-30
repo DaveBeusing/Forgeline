@@ -236,7 +236,7 @@ public sealed class FormationMovementSystem : ISimulationSystem
         {
             EntityId entity = members[index].Entity;
             if (!context.Entities.TryGetComponent(entity, out GroundMovementState movementState) ||
-                movementState.Status != GroundMovementStatus.Stuck ||
+                movementState.Status != GroundMovementStatus.Stuck || IsLed(context, entity) ||
                 !context.Entities.TryGetComponent(entity, out MovementOrder localOrder) ||
                 localOrder.Kind != MovementOrderKind.FormationLocal)
             {
@@ -372,7 +372,7 @@ public sealed class FormationMovementSystem : ISimulationSystem
                     MathF.Max(_options.ArrivalToleranceMeters, member.Movement.StopRadius + 0.25f)
                 : context.Entities.TryGetComponent(member.Entity, out GroundMovementState localState) &&
                   localState.Status == GroundMovementStatus.Arrived;
-            if (!reached)
+            if (!reached || IsLed(context, member.Entity))
             {
                 localSlotsReached = false;
                 break;
@@ -547,6 +547,14 @@ public sealed class FormationMovementSystem : ISimulationSystem
             }
 
             Vector3 slotTarget = _worldSlotBuffer[slotIndex];
+            float speed = effectiveSpeed;
+            if (context.Entities.TryGetComponent(member.Entity, out CoverAdvance advance) && advance.Leads)
+            {
+                // It runs from cover to cover on its own and takes its place again later.
+                slotTarget = advance.Spot;
+                speed = member.MaximumSpeed;
+                allArrived = false;
+            }
             float distance =
                 HorizontalDistance(
                     member.Position,
@@ -563,7 +571,7 @@ public sealed class FormationMovementSystem : ISimulationSystem
             SetFormationConstraint(
                 context,
                 member.Entity,
-                effectiveSpeed);
+                speed);
             SetFormationLocalOrder(
                 context,
                 member.Entity,
@@ -615,6 +623,9 @@ public sealed class FormationMovementSystem : ISimulationSystem
                 members);
         }
     }
+
+    private static bool IsLed(SimulationContext context, EntityId unit) =>
+        context.Entities.TryGetComponent(unit, out CoverAdvance advance) && advance.Leads;
 
     private void ScheduleSharedRoute(
         SimulationContext context,

@@ -555,7 +555,7 @@ public sealed class PlayerTacticalActionReadModel
         5 or 6 or 16 => Artillery.Count,
         8 or 9 or 10 => FirePolicyEligibleCount,
         11 => SuppressiveCount,
-        12 or 13 => CoverEligibleCount,
+        12 or 13 or 17 or 18 or 19 => CoverEligibleCount,
         14 => SmokeReadyCount,
         _ => CombatEligibleCount
     };
@@ -1374,8 +1374,7 @@ internal static partial class PlayerActionSnapshotFactory
                         weaponState.WeaponId,
                         out WeaponDefinition? weapon) ||
                     weapon is null ||
-                    !weapon.Effectiveness.CanEngage(
-                        targetable.Class))
+                    !GarrisonRules.CanFight(entities, weapon.Effectiveness, target, targetable.Class))
                 {
                     continue;
                 }

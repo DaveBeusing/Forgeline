@@ -1,0 +1,123 @@
+using System.Numerics;
+using ForgeLine.Core;
+using ForgeLine.Ecs;
+using ForgeLine.Intelligence;
+using ForgeLine.Simulation;
+
+namespace ForgeLine.Game;
+
+// Detection of units in the air. It feeds the same knowledge as everything else, but ranges and lines differ.
+public sealed partial class BattlefieldIntelligenceSystem
+{
+    /// <summary>From this height above the ground on, radar sees a unit from twice as far.</summary>
+    public const float HighTargetMeters = 80.0f;
+    public const float HighTargetRadarFactor = 2.0f;
+    private const float RadarAntennaMeters = 12.0f;
+
+    private void CollectAirTargets(EntityRegistry entities)
+    {
+        _airTargets.Clear();
+        if (entities.GetComponentCount<AirMovementState>() == 0) return;
+        foreach (EntityId entity in entities.Query<AirMovementState, WorldTransform>(QueryIterationOrder.StableByEntityIndex))
+        {
+            if (!entities.GetComponent<AirMovementState>(entity).IsAirborne ||
+                !entities.TryGetComponent(entity, out IntelligenceSignature signature)) continue;
+            Vector3 position = entities.GetComponent<WorldTransform>(entity).Position;
+            float noise = entities.TryGetComponent(entity, out AirMovement movement) ? movement.NoiseRangeMeters : 0.0f;
+            bool high = _visualOcclusion is null || _visualOcclusion.HeightAboveGround(position) >= HighTargetMeters;
+            _airTargets.Add(new AirTarget(entity, signature, position, noise, high));
+        }
+    }
+
+    private static bool IsAirborne(EntityRegistry entities, EntityId entity) =>
+        entities.TryGetComponent(entity, out AirMovementState state) && state.IsAirborne;
+
+    private void ScanAir(SimulationContext context, EntityId sensorEntity, in VisualSensorState sensor, Vector3 position, ref int budget)
+    {
+        int first = FirstAirTarget(context.Tick, sensorEntity, sensor.UpdateIntervalTicks);
+        for (int index = 0; index < _airTargets.Count; index++)
+        {
+            AirTarget target = _airTargets[(first + index) % _airTargets.Count];
+            if (target.Signature.Faction == sensor.Faction || !target.Signature.VisualDetectable ||
+                VehicleDockPose.HorizontalDistanceSquared(position, target.Position) > sensor.RangeMeters * sensor.RangeMeters) continue;
+            CountCandidate();
+            if (!VisualClear(context, sensor.Faction, sensorEntity, target.Entity, position, target.Position, ref budget)) continue;
+            Observe(context, sensor.Faction, target, IntelligenceState.Identified);
+        }
+    }
+
+    private void ScanAir(SimulationContext context, EntityId sensorEntity, in RadarSensorState sensor, float identificationRange,
+        Vector3 position, ref int budget)
+    {
+        int first = FirstAirTarget(context.Tick, sensorEntity, sensor.UpdateIntervalTicks);
+        for (int index = 0; index < _airTargets.Count; index++)
+        {
+            AirTarget target = _airTargets[(first + index) % _airTargets.Count];
+            if (target.Signature.Faction == sensor.Faction || !target.Signature.RadarDetectable) continue;
+            float range = sensor.DetectionRangeMeters * (target.IsHigh ? HighTargetRadarFactor : 1.0f);
+            float distance = VehicleDockPose.HorizontalDistanceSquared(position, target.Position);
+            if (distance > range * range) continue;
+            CountCandidate();
+            if (!RadarClear(position + Vector3.UnitY * RadarAntennaMeters, target.Position, ref budget)) continue;
+            Observe(context, sensor.Faction, target, distance <= identificationRange * identificationRange
+                ? IntelligenceState.Identified
+                : IntelligenceState.Detected);
+        }
+    }
+
+    // Everyone on the ground who can see can also hear. Hills and woods do not stop the sound.
+    private void ProcessSounds(SimulationContext context)
+    {
+        if (!_airTargets.Exists(static target => target.NoiseRangeMeters > 0.0f)) return;
+        foreach (EntityId listener in context.Entities.Query<VisualSensorState, WorldTransform>(QueryIterationOrder.StableByEntityIndex))
+        {
+            VisualSensorState sensor = context.Entities.GetComponent<VisualSensorState>(listener);
+            if (!IsSensorDue(context.Tick, listener, sensor.UpdateIntervalTicks) || IsAirborne(context.Entities, listener)) continue;
+            Vector3 position = context.Entities.GetComponent<WorldTransform>(listener).Position;
+            foreach (AirTarget target in _airTargets)
+            {
+                if (target.Signature.Faction == sensor.Faction || VehicleDockPose.HorizontalDistanceSquared(position, target.Position) >
+                    target.NoiseRangeMeters * target.NoiseRangeMeters) continue;
+                _intelligence.Hear(sensor.Faction, target.Entity, target.Position, context.Tick);
+            }
+        }
+    }
+
+    // The same rotation as on the ground, so that a small budget reaches every target in turn.
+    private int FirstAirTarget(SimulationTick tick, EntityId sensor, int intervalTicks) => _airTargets.Count == 0
+        ? 0
+        : (int)((tick.Value / (ulong)intervalTicks + sensor.Index) % (ulong)_airTargets.Count);
+
+    private bool RadarClear(Vector3 source, Vector3 target, ref int sensorBudget)
+    {
+        if (_visualOcclusion is null) return true;
+        if (sensorBudget <= 0 || _visualTracesRemaining <= 0) return false;
+        sensorBudget--;
+        _visualTracesRemaining--;
+        return _visualOcclusion.IsTerrainClear(source, target);
+    }
+
+    private void CountCandidate()
+    {
+        _candidatesThisTick++;
+        _totalCandidates++;
+    }
+
+    private void Observe(SimulationContext context, FactionId faction, in AirTarget target, IntelligenceState state)
+    {
+        _intelligence.Observe(faction, target.Entity, target.Signature, target.Position, state, context.Tick, isAir: true);
+        if (state == IntelligenceState.Identified)
+        {
+            _identifiedContactsThisTick++;
+            _totalIdentifiedContacts++;
+        }
+        else
+        {
+            _detectedContactsThisTick++;
+            _totalDetectedContacts++;
+        }
+    }
+
+    private readonly record struct AirTarget(EntityId Entity, IntelligenceSignature Signature, Vector3 Position,
+        float NoiseRangeMeters, bool IsHigh);
+}

@@ -1,0 +1,12 @@
+{
+  "id": "texture.world.winter.trampled_snow",
+  "textureColorSpace": "srgb",
+  "textureEvenPatches": 12,
+  "textureCompressionQuality": "balanced",
+  "textureFormat": "bc7Unorm",
+  "textureGenerateMipmaps": true,
+  "textureMaxDimension": 1024,
+  "textureUsage": "baseColor",
+  "type": "texture",
+  "source": "ground/trampled_snow_base.png"
+}

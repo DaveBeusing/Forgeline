@@ -8,7 +8,8 @@ namespace ForgeLine.Presentation;
 /// One marker above a squad, or above several squads that stand on the same spot of the screen. A <paramref name="Small"/>
 /// one is only a dot: it marks an enemy whose own sign would cover that of a neighbor.
 /// </summary>
-internal readonly record struct InfantryMarker(RtsUiIcon Icon, Vector2 Screen, bool Enemy, bool Selected, bool Small = false)
+internal readonly record struct InfantryMarker(RtsUiIcon Icon, Vector2 Screen, bool Enemy, bool Selected, bool Small = false,
+    bool Air = false)
 {
     internal int Count { get; init; }
     /// <summary>Lowest strength of the own units, or <see cref="OverviewSymbol.Unknown"/>.</summary>
@@ -67,7 +68,7 @@ internal sealed class InfantryMarkers
             RtsUiIcon type = MapSymbolCatalog.Unit(unit);
             float health = !enemy && strengths is not null && strengths.TryGet(instance.Entity, out var member) && member.HasHealth
                 ? (float)member.HealthFraction : OverviewSymbol.Unknown;
-            int covered = Covering(screen, enemy, spacing);
+            int covered = Covering(screen, enemy, instance.UnitFeature.IsAirborne, spacing);
             if (covered >= 0)
             {
                 ref InfantryMarker group = ref _markers[covered];
@@ -82,16 +83,16 @@ internal sealed class InfantryMarkers
                 continue;
             }
             _votes[Count] = 1;
-            _markers[Count++] = new(type, screen, enemy, marked) { Count = 1, Health = health };
+            _markers[Count++] = new(type, screen, enemy, marked, Air: instance.UnitFeature.IsAirborne) { Count = 1, Health = health };
         }
     }
 
-    private int Covering(Vector2 screen, bool enemy, float spacing)
+    private int Covering(Vector2 screen, bool enemy, bool air, float spacing)
     {
         for (int i = 0; i < Count; i++)
         {
             Vector2 offset = Vector2.Abs(_markers[i].Screen - screen);
-            if (!_markers[i].Small && _markers[i].Enemy == enemy && offset.X < spacing && offset.Y < spacing) return i;
+            if (!_markers[i].Small && _markers[i].Enemy == enemy && _markers[i].Air == air && offset.X < spacing && offset.Y < spacing) return i;
         }
         return -1;
     }

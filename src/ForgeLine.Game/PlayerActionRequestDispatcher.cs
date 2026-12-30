@@ -178,6 +178,17 @@ public static class PlayerActionRequestDispatcher
                     request.Kind == PlayerActionRequestKind.UseCover, observedTick);
                 return true;
 
+            case PlayerActionRequestKind.AdvanceBalanced:
+            case PlayerActionRequestKind.AdvanceFast:
+            case PlayerActionRequestKind.AdvanceCareful:
+                receipt = gateway.SubmitAdvance(player, request.TacticalEntities ?? [], request.Kind switch
+                {
+                    PlayerActionRequestKind.AdvanceFast => AdvanceBehaviour.Fast,
+                    PlayerActionRequestKind.AdvanceCareful => AdvanceBehaviour.Careful,
+                    _ => AdvanceBehaviour.Balanced
+                }, observedTick);
+                return true;
+
             case PlayerActionRequestKind.SetFirePolicy:
                 receipt = gateway.SubmitFirePolicy(player, request.TacticalEntities ?? [], request.FirePolicy, observedTick);
                 return true;

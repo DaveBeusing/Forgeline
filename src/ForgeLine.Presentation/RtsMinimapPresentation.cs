@@ -49,7 +49,8 @@ public readonly record struct RtsMinimapSymbol(
     EntityId Entity,
     bool IsCurrent,
     bool IsSelected,
-    bool IsActiveGroup = false)
+    bool IsActiveGroup = false,
+    bool IsAir = false)
 {
     /// <summary>Lines of trenches and walls stay readable as small marks instead of a row of building icons.</summary>
     public bool IsFieldWork { get; init; }
@@ -188,7 +189,8 @@ public static class RtsMinimapModelBuilder
                         instance.Transform.Position,
                         instance.Entity,
                         true,
-                        isSelected)
+                        isSelected,
+                        IsAir: instance.UnitFeature.IsAirborne)
                     { Side = friendly ? MapSide.Own : MapSide.Enemy, Type = MapSymbolCatalog.Unit(instance.UnitFeature.Unit) });
 
                 if (isSelected ||
@@ -329,7 +331,8 @@ public static class RtsMinimapModelBuilder
                         contact.LastKnownPosition,
                         EntityId.Invalid,
                         contact.IsCurrent,
-                        false)
+                        false,
+                        IsAir: contact.IsAir)
                     { Side = MapSymbolCatalog.IsType(type) ? MapSide.Enemy : MapSide.Unknown, Type = type });
             }
         }

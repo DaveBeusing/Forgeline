@@ -37,7 +37,7 @@ public sealed partial class RtsInformationOverlayRenderer
             float strength = marker.Enemy ? enemyStrength : ownStrength;
             if (military)
             {
-                EmitMapSymbol(x, y, size, marker.Enemy ? MapSide.Enemy : MapSide.Own, marker.Icon, false, marker.Selected, false,
+                EmitMapSymbol(x, y, size, marker.Enemy ? MapSide.Enemy : MapSide.Own, marker.Icon, marker.Air, false, marker.Selected, false,
                     marker.Count, marker.Health, scale, strength, width, height);
                 continue;
             }
@@ -53,6 +53,7 @@ public sealed partial class RtsInformationOverlayRenderer
                 EmitQuad(x, y + line, line, size - 2 * line, frame, width, height);
                 EmitQuad(x + size - line, y + line, line, size - 2 * line, frame, width, height);
             }
+            if (marker.Air) EmitAirMark(new(marker.Screen.X, y - 2 * line), size, line, frame, width, height);
             EmitIcon(marker.Icon, x + (size - icon) * .5f, y + scale, icon, width, height, strength);
         }
         foreach (ref readonly InfantryMarker marker in _infantryMarkers.Markers)

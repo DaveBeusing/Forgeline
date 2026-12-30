@@ -47,3 +47,8 @@ have a separate CC0 1.0 dedication. Their synthesis source uses no third-party s
 recordings or sample libraries. The exact notice ships as `ThirdPartyNotices/UiAudio.txt`.
 This dedication applies only to those four cues, not the studio introduction or other
 repository content. See `docs/UiMotionAndAudio.md` for their packaged resource contract.
+
+Maps of real places use open data: © OpenStreetMap contributors, available under
+the Open Database License, taken from releases of the Overture Maps Foundation,
+and heights of Geobasis NRW. The complete notices are
+shipped in `ThirdPartyNotices/MapData.md` and `ThirdPartyNotices/ODbL-1.0.txt`.

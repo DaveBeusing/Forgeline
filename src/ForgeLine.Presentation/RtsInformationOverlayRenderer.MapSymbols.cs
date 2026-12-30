@@ -18,12 +18,12 @@ public sealed partial class RtsInformationOverlayRenderer
     private void EmitMilitarySymbol(in OverviewSymbol symbol, float x, float y, float size, float scale, bool selected, bool hovered,
         bool details, float opacity, int width, int height)
     {
-        EmitMapSymbol(x, y, size, symbol.Side, symbol.Icon, !symbol.Current, selected, hovered, symbol.Count, symbol.Health, scale, opacity, width, height);
+        EmitMapSymbol(x, y, size, symbol.Side, symbol.Icon, symbol.IsAir, !symbol.Current, selected, hovered, symbol.Count, symbol.Health, scale, opacity, width, height);
         if (details && symbol.Readiness < 1)
             EmitQuad(x + 2 * scale, y + size, (size - 4 * scale) * MathF.Max(0, symbol.Readiness), MathF.Max(1, 1.5f * scale),
                 ForgeLineUiPalette.Accent with { W = opacity }, width, height);
         float mark = 12 * scale;
-        if (symbol.Kind is OverviewSymbolKind.Unit or OverviewSymbolKind.Convoy)
+        if (symbol.Kind is OverviewSymbolKind.Unit or OverviewSymbolKind.Convoy or OverviewSymbolKind.AirUnit)
         {
             if (details && symbol.Ammunition < LowAmmunition)
                 EmitIcon(RtsUiIcon.StatusAmmunition, x - mark, y + 2 * scale, mark, width, height, opacity);
@@ -57,7 +57,7 @@ public sealed partial class RtsInformationOverlayRenderer
         EmitSymbolText(_symbolLabel, x + size * .5f, y + size + (symbol.Current ? 3 : 19) * scale, scale, opacity, width, height);
     }
 
-    private void EmitMapSymbol(float x, float y, float size, MapSide side, RtsUiIcon type, bool reported, bool selected, bool hovered,
+    private void EmitMapSymbol(float x, float y, float size, MapSide side, RtsUiIcon type, bool air, bool reported, bool selected, bool hovered,
         int count, float health, float scale, float opacity, int width, int height)
     {
         Vector4 color = MapSymbolCatalog.Color(side, _displaySettings) with { W = opacity };
@@ -72,6 +72,11 @@ public sealed partial class RtsInformationOverlayRenderer
 
         // The rectangle and the square leave room above and below, a diamond and a clover do not.
         float top = y + size * (side switch { MapSide.Own => .2f, MapSide.Neutral => .15f, _ => 0 });
+        if (air)
+        {
+            EmitAirMark(new(x + size * .5f, top - scale), size, MathF.Max(1, 2 * scale), color, width, height);
+            top -= size * .22f + 2 * scale;
+        }
         if (!MapSymbolCatalog.IsStructure(type)) EmitGroupSize(count, x + size * .5f, top - 2 * scale, scale, opacity, width, height);
         if (health >= 1) return;
         float barWidth = size - 2 * scale, barY = y + size * .84f;
@@ -146,6 +151,7 @@ public sealed partial class RtsInformationOverlayRenderer
         float size = (command ? 18 : 12) * scale;
         _skin.Symbol(x - size * .5f, y - size * .5f, size, symbol.Side, symbol.Type, color, !symbol.IsCurrent,
             symbol.IsSelected ? ForgeLineUiPalette.Accent : default, sign: command);
+        if (symbol.IsAir) EmitAirMark(new(x, y - size * .5f), size, MathF.Max(1, scale), color, width, height);
         return true;
     }
 }

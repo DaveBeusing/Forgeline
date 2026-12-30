@@ -73,8 +73,8 @@ public sealed class BattlefieldProductionSkinTests
                 Assert.Equal(12 * 1024 * 1024, hud.SkinDiagnostics.ResidentPageBytes); // three required RGBA8 pages; no HUD portraits
                 Assert.Equal(0, hud.SkinDiagnostics.PortraitBytes);
                 Assert.Equal(4, device.Diagnostics.Resources.LoadedTextureCount); // three shared atlas pages plus one shared font
-                Assert.Equal(8, hud.SkinDiagnostics.Batches);
-                Assert.Equal(32, hud.SkinDiagnostics.Buffers);
+                Assert.Equal(10, hud.SkinDiagnostics.Batches); // map symbols: one batch each for the map and the action ring
+                Assert.Equal(40, hud.SkinDiagnostics.Buffers);
                 long uploads = device.Diagnostics.Resources.TextureUploadCount;
                 var camera = new RtsCamera();
                 foreach (var selected in new[] { Selection, Selection with { DisplayName = new string('W', 300) },
