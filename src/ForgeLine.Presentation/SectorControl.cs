@@ -26,14 +26,38 @@ public enum SectorState : byte
 /// <summary>What the player knows about one sector. Counts of troops do not include buildings without a weapon.</summary>
 public readonly record struct SectorObservation(bool OwnPresence, int OwnTroops, bool EnemyPresence, int EnemyTroops, float VisibleShare);
 
+/// <summary>Who owns a sector in a Front Line match. Both sides always know this.</summary>
+public enum SectorHolder : byte { Nobody, Own, Enemy }
+
+/// <summary>The points of a Front Line match from the view of one player.</summary>
+public readonly record struct FrontLineScore(int Own, int Enemy, int Goal)
+{
+    public string Text => HudText.Format("Goal.Points", Own, Enemy, Goal);
+
+    internal static FrontLineScore? Create(FrontLineReadModel? match, PlayerId player)
+    {
+        if (match is null) return null;
+        int own = 0, enemy = 0;
+        for (int i = 0; i < match.Players.Count; i++)
+            if (match.Players[i] == player) own = match.Points[i];
+            else enemy = Math.Max(enemy, match.Points[i]);
+        return new(own, enemy, match.PointGoal);
+    }
+}
+
 /// <summary><paramref name="Held"/> is true after the sector was secure with own units or buildings in it.</summary>
 public readonly record struct SectorControlReadModel(string Name, Vector3 Position, SectorState State, bool Held,
     SectorObservation Observation)
 {
     /// <summary>A sector that never was in own hands cannot be lost.</summary>
-    public string Label => State == SectorState.Lost && !Held ? "ENEMY HELD" : SectorControlRules.Label(State);
+    public string Label => Front is { } front
+        ? (front.Holder switch { SectorHolder.Own => "OURS", SectorHolder.Enemy => "ENEMY", _ => "OPEN" }) +
+            (State is SectorState.Contested or SectorState.Threatened ? " / " + SectorControlRules.Label(State) : "") + (front.Points > 1 ? " / DOUBLE POINTS" : "")
+        : State == SectorState.Lost && !Held ? "ENEMY HELD" : SectorControlRules.Label(State);
+    /// <summary>The owner in a Front Line match and what the sector is worth. Nothing in every other match.</summary>
+    public (SectorHolder Holder, int Points)? Front { get; init; }
     /// <summary>Name and state for the label in the world.</summary>
-    public string Caption { get; } = $"{Name.ToUpperInvariant()} / {(State == SectorState.Lost && !Held ? "ENEMY HELD" : SectorControlRules.Label(State))}";
+    public string Caption => $"{Name.ToUpperInvariant()} / {Label}";
 }
 
 /// <summary>A piece of the front line. <paramref name="TowardsEnemy"/> has length one.</summary>
@@ -188,13 +212,13 @@ public sealed class SectorControlTracker
             if (entities.HasComponent<WeaponState>(entity)) troops[sector]++;
             _own.Add(point);
         }
-        return Update(session, extraction.Player, context.Tick, rate, _sectors, scenario.Terrain, _own, present, troops, intelligence);
+        return Update(session, extraction.Player, context.Tick, rate, _sectors, scenario.Terrain, _own, present, troops, intelligence, scenario.FrontLine?.Capture());
     }
 
     /// <summary>Evaluates one moment. The inputs hold everything the result depends on, besides the earlier evaluations.</summary>
     internal SectorControlSnapshot Update(SimulationSessionId session, PlayerId player, SimulationTick tick, int ticksPerSecond,
         BattlefieldSectors sectors, ITerrainQuery terrain, IReadOnlyList<Vector2> own, ReadOnlySpan<bool> ownPresence,
-        ReadOnlySpan<int> ownTroops, FactionIntelligenceSnapshot intelligence)
+        ReadOnlySpan<int> ownTroops, FactionIntelligenceSnapshot intelligence, FrontLineReadModel? frontLine = null)
     {
         bool first = _session != session || _player != player || tick.Value < _evaluated.Value || Current is null ||
             !ReferenceEquals(_sectors, sectors) || _states.Length != sectors.Sectors.Length;
@@ -230,8 +254,49 @@ public sealed class SectorControlTracker
 
         var rows = new SectorControlReadModel[_states.Length];
         for (int i = 0; i < rows.Length; i++)
-            rows[i] = new(sectors.Sectors[i].Name, _positions[i], _states[i], _held[i], _observations[i]);
-        return Current = new(tick, rows, _borders, CreateFront(own, sectors.WorldBounds, terrain), _cells, _columns, _rows);
+            rows[i] = frontLine is { } match && match.Owners.Count == rows.Length
+                ? Owned(i, sectors.Sectors[i].Name, player, match)
+                : new(sectors.Sectors[i].Name, _positions[i], _states[i], _held[i], _observations[i]);
+        FrontLineSegment[] front = rows.Length > 0 && rows[0].Front is not null
+            ? CreateOwnedFront(rows, sectors, terrain) : CreateFront(own, sectors.WorldBounds, terrain);
+        return Current = new(tick, rows, _borders, front, _cells, _columns, _rows);
+    }
+
+    // In a Front Line match the owner is public. What the player knows about the fight in it only shows in own sectors.
+    private SectorControlReadModel Owned(int index, string name, PlayerId player, FrontLineReadModel match)
+    {
+        PlayerId owner = match.Owners[index];
+        SectorHolder holder = !owner.IsSpecified ? SectorHolder.Nobody : owner == player ? SectorHolder.Own : SectorHolder.Enemy;
+        bool fight = _states[index] is SectorState.Contested or SectorState.Threatened;
+        SectorState state = fight ? _states[index] : holder switch
+        {
+            SectorHolder.Own => _states[index] == SectorState.Lost ? SectorState.Threatened : SectorState.Secure,
+            SectorHolder.Enemy => SectorState.Lost,
+            _ => SectorState.Unknown
+        };
+        return new(name, _positions[index], state, holder == SectorHolder.Own, _observations[index]) { Front = (holder, match.SectorPoints[index]) };
+    }
+
+    // The front of a Front Line match runs around the own sectors.
+    private static FrontLineSegment[] CreateOwnedFront(SectorControlReadModel[] rows, BattlefieldSectors sectors, ITerrainQuery terrain)
+    {
+        var front = new List<FrontLineSegment>();
+        foreach (BattlefieldSectorBorder border in sectors.Borders)
+        {
+            bool first = rows[border.First].Front?.Holder == SectorHolder.Own, second = rows[border.Second].Front?.Holder == SectorHolder.Own;
+            if (first == second) continue;
+            Vector2 away = Vector2.Normalize(sectors.Sectors[border.Second].Center - sectors.Sectors[border.First].Center);
+            if (second) away = -away;
+            int parts = Math.Max(1, (int)MathF.Ceiling(Vector2.Distance(border.Start, border.End) / 32));
+            Vector3 from = Ground(terrain, border.Start, 1);
+            for (int part = 1; part <= parts && front.Count < MaximumFrontSegments; part++)
+            {
+                Vector3 to = Ground(terrain, Vector2.Lerp(border.Start, border.End, part / (float)parts), 1);
+                front.Add(new(from, to, away));
+                from = to;
+            }
+        }
+        return [.. front];
     }
 
     private void Raise(int sector, SectorState state, BattlefieldSectors sectors, ITerrainQuery terrain, ulong until)

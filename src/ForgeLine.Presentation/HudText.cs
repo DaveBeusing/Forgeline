@@ -24,6 +24,9 @@ internal static class HudText
     /// <summary>The words for a label, or the label itself if it has none.</summary>
     internal static string Get(string label) => Current.Words.GetValueOrDefault(label, label);
 
+    /// <summary>Fills the words for a label. Numbers follow the language of the words.</summary>
+    internal static string Format(string label, params ReadOnlySpan<object?> values) => string.Format(CultureInfo.GetCultureInfo(German ? "de-DE" : "en-US"), Get(label), values);
+
     /// <summary>The short words for the narrow fields of the action ring, or the usual ones. A soft hyphen shows where a word may break.</summary>
     internal static string Short(string label) => Current.Short.GetValueOrDefault(label) ?? Get(label);
 

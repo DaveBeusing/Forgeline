@@ -61,6 +61,7 @@ This catalog groups repository guides, contracts and retained records by topic. 
 | [Cinematic frontend qualification](CinematicFrontendQualification.md) | Qualification / record | `docs/CinematicFrontendQualification.md` |
 | [Tactical command input qualification](CommandInputQualification.md) | Qualification / record | `docs/CommandInputQualification.md` |
 | [FORGELINE Command Interface Visual Language](CommandInterfaceVisualLanguage.md) | Guide / contract | `docs/CommandInterfaceVisualLanguage.md` |
+| [Front Line matches](FrontLineMatches.md) | Guide / contract | `docs/FrontLineMatches.md` |
 | [Frontend layout contract](FrontendLayout.md) | Guide / contract | `docs/FrontendLayout.md` |
 | [Frontend layout qualification](FrontendLayoutQualification.md) | Qualification / record | `docs/FrontendLayoutQualification.md` |
 | [Frontend menu qualification](FrontendMenuQualification.md) | Qualification / record | `docs/FrontendMenuQualification.md` |

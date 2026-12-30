@@ -286,6 +286,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
         LaunchSmokeForSquads(context, controller, owned, intelligence, configuration);
         StormHouses(context, controller, owned, intelligence, configuration);
         HoldHouses(context, controller, owned, intelligence, configuration);
+        TakeSectors(context, controller, owned, configuration);
         if (configuration.Tools.HasFlag(OpponentTools.Transports)) CarrySquads(context, controller, owned, configuration);
         EnsureEconomyPolicies(
             context,
@@ -2018,6 +2019,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 ? SelectDeepOffensiveWaypoint(
                     controller)
                 : stagingObjective;
+        objective = PreferSector(controller, objective, configuration);
 
         AdvanceInLocalGroups(
             context,

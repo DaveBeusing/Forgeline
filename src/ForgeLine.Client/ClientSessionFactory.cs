@@ -27,6 +27,9 @@ internal readonly record struct ClientSessionRequest(
     /// <summary>Commander of all computer opponents in a new match. A restart or a save brings its own.</summary>
     internal OpponentCommanderId Commander { get; init; }
 
+    /// <summary>The points that win a new Front Line match. Zero means Annihilation, and practice always ends in its own way.</summary>
+    internal int PointGoal { get; init; }
+
     internal static ClientSessionRequest Restart(MatchRuntimeSettings settings) =>
         NewGame(settings with { Scheduler = null, SchedulerOwnership = MatchSchedulerOwnership.None }) with { ReloadScenario = true };
 
@@ -146,6 +149,8 @@ internal static class ClientSessionFactory
             if (request.Commander != OpponentCommanderId.None)
                 scenario = OpponentCommanders.Apply(scenario, settings.Participants.Where(p => p.IsComputerControlled && scenario.OpponentConfigurations.ContainsKey(p.Player.Value))
                     .ToDictionary(p => p.Player.Value, _ => request.Commander));
+            if (request.PointGoal > 0 && !PracticeLessons.TryGet(composition.Key, out _))
+                scenario = scenario with { MatchType = SkirmishMatchType.FrontLine, PointGoal = request.PointGoal };
             settings = settings with { Scenario = scenario };
         }
 #if FORGELINE_DEVELOPER_TOOLS

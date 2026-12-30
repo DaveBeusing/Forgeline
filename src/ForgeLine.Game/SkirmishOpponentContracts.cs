@@ -88,6 +88,9 @@ public sealed record SkirmishOpponentConfiguration
     /// <summary>The style of the commander on top of the difficulty.</summary>
     public SkirmishCommanderPolicy Commander { get; init; } = new();
 
+    /// <summary>How much sectors count against the enemy base in a Front Line match. Zero ignores them.</summary>
+    public double SectorGoalWeight { get; init; } = 1;
+
     /// <summary>How long the opponent waits for a tank and a supply truck before it attacks without them.</summary>
     public uint OffensivePatienceTicks { get; init; } = 3_600;
 
@@ -97,6 +100,7 @@ public sealed record SkirmishOpponentConfiguration
         Raids.Validate();
         ArgumentNullException.ThrowIfNull(Commander);
         Commander.Validate();
+        if (!double.IsFinite(SectorGoalWeight) || SectorGoalWeight < 0) throw new ArgumentOutOfRangeException(nameof(SectorGoalWeight));
         if ((Tools & ~OpponentTools.All) != 0) throw new ArgumentOutOfRangeException(nameof(Tools));
         ArgumentOutOfRangeException.ThrowIfZero(ReactionCadenceTicks);
         ValidateFraction(Aggression, nameof(Aggression));
