@@ -78,5 +78,5 @@ internal sealed class ClientGeneratedMapStore(string root, string assetSha256, R
         CreateDecorations(package, profile, package.CreateTerrain(), token);
 
     private static ChunkDecorationProvider CreateDecorations(GeneratedMapPackage package, TerrainPresentationProfile profile, TerrainWorld terrain, CancellationToken token) =>
-        new(new ChunkDecorationSnapshot([.. package.GenerateDecorations(token), .. profile.CreateSurroundingPlants(terrain, token)], package.Definition.Settlement, ground: terrain) { Season = profile.Biome.Season });
+        new(new ChunkDecorationSnapshot([.. package.GenerateDecorations(token), .. profile.CreateSurroundingPlants(terrain, token)], package.Definition.Settlement, ground: terrain, climate: profile.Biome));
 }

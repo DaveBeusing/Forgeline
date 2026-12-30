@@ -2837,5 +2837,53 @@
       142
     ],
     "sha256": "266f02387c737ec12f17b33ddf6f6c0acd3542ab8c065ce5797fc392ee26c4c3"
+  },
+  "yard_pumpkins": {
+    "sizeMeters": [
+      3.04,
+      0.615,
+      2.702
+    ],
+    "centreMeters": [
+      -0.061,
+      0.15
+    ],
+    "triangles": [
+      626,
+      92
+    ],
+    "sha256": "ed6f431dfa6a322a938e70121b1af47978e763e2205f61342861a182fe93f4a8"
+  },
+  "yard_log_pile": {
+    "sizeMeters": [
+      4.213,
+      1.667,
+      2.14
+    ],
+    "centreMeters": [
+      0.0,
+      0.0
+    ],
+    "triangles": [
+      394,
+      22
+    ],
+    "sha256": "97b25c8306a5a56c86efa9d83ca1b2863492a91a3bebc830add6d25640b260c7"
+  },
+  "yard_field_camp": {
+    "sizeMeters": [
+      4.8,
+      1.8,
+      5.05
+    ],
+    "centreMeters": [
+      0.05,
+      0.625
+    ],
+    "triangles": [
+      193,
+      21
+    ],
+    "sha256": "8a08eb3a7151177ca4b2a3ae4eee62861d7c35389848cdbd6bfb3d2d8491396e"
   }
 }

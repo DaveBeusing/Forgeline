@@ -20,7 +20,7 @@ public sealed class SettlementRuntimeIntegrationTests
     [Fact]
     public void AllRealSettlementModelsAndTheirLodsKeepEveryUploadedGpuCornerAndOriginalBounds()
     {
-        Assert.Equal(105, SettlementCatalog.Models.Count);
+        Assert.Equal(108, SettlementCatalog.Models.Count);
         using var stage = new SelectionStage(DirectionalShadowQuality.Disabled);
         using var resources = new RuntimeWorldAssetResources(stage.Graphics, Assets.Value);
         resources.PrepareRequiredAssets(CancellationToken.None);

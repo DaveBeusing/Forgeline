@@ -133,6 +133,9 @@ public static class SettlementCatalog
         new("yard_carpet_rack", SettlementRole.Detail, 2700, 1710, 1000),
         new("yard_trough", SettlementRole.Detail, 2580, 1323, 849),
         new("yard_cart", SettlementRole.Detail, 2220, 1340, 4812),
+        new("yard_pumpkins", SettlementRole.Detail, 3040, 615, 2702),
+        new("yard_log_pile", SettlementRole.Detail, 4213, 1667, 2140),
+        new("yard_field_camp", SettlementRole.Detail, 4800, 1800, 5050),
     ]);
 
     private static readonly Dictionary<string, ushort> Indices =

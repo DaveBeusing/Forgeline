@@ -1,0 +1,12 @@
+{
+  "id": "texture.world.autumn.forest_views",
+  "viewsOf": "material.world.autumn.forest",
+  "textureUsage": "baseColor",
+  "textureColorSpace": "srgb",
+  "type": "texture",
+  "source": "forest.views.json",
+  "textureGenerateMipmaps": true,
+  "textureFormat": "bc7Unorm",
+  "textureMaxMipLevels": 5,
+  "textureCompressionQuality": "fast"
+}

@@ -8,10 +8,10 @@ A map has one of four climates. A climate only changes the picture. Movement, si
 | --- | --- | --- |
 | Summer | none (`biome.temperate.v1`) | nothing, this is the look of every older map |
 | Winter | `biome.winter.v1` | snow on the ground, roofs, trees and vehicles, tracks in the snow, falling snow, bare trees, winter uniforms, cold light, darker water |
-| Autumn | `biome.autumn.v1` | golden ground, colored trees, warm light |
+| Autumn | `biome.autumn.v1` | tall golden grass, trees in many colors, fallen and drifting leaves, moss, pumpkins, wood stacks and camps, rain, low warm sun and ground fog |
 | Desert | `biome.desert.v1` | sandy ground, desert uniforms, strong warm light and haze |
 
-Autumn and desert borrow the temperate ground materials and give them another color. Their own materials and plants follow with the issues of each climate.
+The desert borrows the temperate ground materials and gives them another color. Its own materials and houses follow with its issue.
 
 ## How a map names its climate
 
@@ -26,7 +26,7 @@ The map compiler takes the climate as `--biome-profile biome.winter.v1` and writ
 `BiomeLook` in `ForgeLine.Presentation` describes a climate in one place:
 
 - which material takes the place of each of the eight ground materials, and its color. Grass, crops and reeds take their color from the ground;
-- the season of the forest kit: summer, autumn or bare and frosted;
+- the season of the forest kit: summer, autumn, golden or bare and frosted;
 - how much of the meadow is green or dry;
 - how much snow lies on objects, and if the ground shows tracks;
 - the uniforms of all squads;
@@ -45,7 +45,7 @@ To add a climate, add its profile to `BiomeProfiles`, its look to `BiomeLook`, a
 
 **Tracks.** `GroundTraces` keeps one picture of 512 by 512 points for each 256 m chunk that somebody crossed. Vehicles press two bands into it, soldiers a loose path, and buildings a trodden edge. Only units that the player sees leave tracks, and nothing is drawn through fog where a unit was out of sight. Tracks fade within seven minutes of match time, and a pause stops them. At most 48 chunks have tracks (about 17 MB on the graphics card), then the oldest one makes room. The client gives the graphics card at most one changed picture every sixth frame. Tracks need surface detail, so the Low preset has none.
 
-**Air.** `WinterAir` adds falling snow and white exhaust as particles. The number of flakes is fixed by the particle quality:
+**Air.** `ClimateAir` adds falling snow and white exhaust as particles. The number of flakes is fixed by the particle quality:
 
 | Particle quality | Flakes | Exhaust |
 | --- | --- | --- |
@@ -55,6 +55,27 @@ To add a climate, add its profile to `BiomeProfiles`, its look to `BiomeLook`, a
 | Ultra | 1000 | the same |
 
 Shells throw up snow, and craters and dust are darker than in summer, because the soil under the snow is.
+
+## Autumn
+
+**Ground.** `build/Author-GroundSurfaces.py` writes golden grass for meadows, wet earth for dirt roads and mossy concrete. Fallen leaves are part of the first two. The meadow is mostly tall dry grass. It is not higher than the grass of the other climates, so soldiers stay as readable as before.
+
+**Trees.** The season `Golden` of the forest kit gives every kind of tree its own color: brown oak, copper beech, yellow birch and poplar, red hawthorn. Elder and all conifers stay green. Older maps that name autumn trees keep their former colors.
+
+**Moss.** Houses, walls and other things of the map get moss in joints, on roofs and where rain runs down. The shader paints it by place and direction, so no model or texture exists twice. Units and the buildings of the players have none.
+
+**Harvest.** `SettlementYards` adds wood stacks and pumpkins to yards, pumpkins between the plants of most crop fields and a tent camp on some harvested fields. Like all yard objects they are only part of the picture: navigation, cover and saves do not know them.
+
+**Weather and light.** `BiomeLook.Light` and `BiomeLook.Air` know the time of day:
+
+| Preset | In autumn |
+| --- | --- |
+| Clear day | the sun stands lower and is warmer |
+| Overcast | rain falls, roads and roofs are wet, hollows hold puddles |
+| Dusk | fog lies on the ground |
+| Night | cooler haze, like in summer |
+
+Rain and drifting leaves use the same fixed number of particles as snow (`ClimateAir`): as many drops as flakes, and an eighth as many leaves. At Low there is neither.
 
 ## Pictures
 
