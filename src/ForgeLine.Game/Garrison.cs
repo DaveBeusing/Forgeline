@@ -352,8 +352,9 @@ public sealed class GarrisonSystem : ISimulationSystem
     {
         ArgumentNullException.ThrowIfNull(entities);
         HealthState health = entities.TryGetComponent(unit, out HealthState state) ? state : default;
-        return new(health.Current, health.Maximum, entities.TryGetComponent(unit, out UnitIdentity identity) ? CloseCombatRules.SkillOf(identity.UnitId) : 1,
-            entities.TryGetComponent(unit, out CloseCombat fight) ? fight.Readiness : ReadinessOf(entities, unit));
+        double readiness = entities.TryGetComponent(unit, out CloseCombat fight) ? fight.Readiness : ReadinessOf(entities, unit);
+        if (entities.TryGetComponent(unit, out AssaultKitState kit)) return new(health.Current, health.Maximum, kit.Skill, readiness) { Grenades = kit.StormDamage };
+        return new(health.Current, health.Maximum, entities.TryGetComponent(unit, out UnitIdentity identity) ? CloseCombatRules.SkillOf(identity.Roles) : 1, readiness);
     }
 
     // Grenades go in first, then the squad.
@@ -369,7 +370,8 @@ public sealed class GarrisonSystem : ISimulationSystem
             foreach (EntityId defender in defenders) entities.AddComponent(defender, new CloseCombat(false, 1 - order.Side, ReadinessOf(entities, defender), start));
             _fights.Add(order.Place, [.. defenders]);
         }
-        foreach (EntityId defender in defenders) Hurt(entities, unit, defender, CloseCombatRules.GrenadeDamage / defenders.Length);
+        double grenades = DescribeFighter(entities, unit).Grenades / defenders.Length;
+        foreach (EntityId defender in defenders) Hurt(entities, unit, defender, grenades);
         entities.RemoveComponent<GarrisonOrder>(unit);
         int slot = AttackerSlot;
         while (squads.Exists(other => entities.GetComponent<Garrison>(other).Slot == slot)) slot++;

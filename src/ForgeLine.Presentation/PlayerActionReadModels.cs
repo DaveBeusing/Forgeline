@@ -550,16 +550,51 @@ public sealed class PlayerTacticalActionReadModel
     /// <summary>Selected infantry, which can look for cover by itself.</summary>
     public int CoverEligibleCount { get; }
 
+    /// <summary>Selected units whose weapon reaches the air.</summary>
+    public int AirDefenceCount { get; init; }
+
+    /// <summary>Selected units whose weapon knows several groups of valuable targets.</summary>
+    public int TargetChoiceCount { get; init; }
+
+    /// <summary>Whom all of them take first, or null when they differ.</summary>
+    public TargetChoice? CommonTargetChoice { get; init; }
+
+    /// <summary>Selected drones and teams that have one.</summary>
+    public int DroneCount { get; init; }
+
+    /// <summary>The same, if they can start now or take an order in the air.</summary>
+    public int DroneReadyCount { get; init; }
+
+    /// <summary>The same, while the drone is in the air and does not go down yet.</summary>
+    public int DroneAirborneCount { get; init; }
+
+    public bool DroneWaitsForReplacement { get; init; }
+
+    /// <summary>Selected units in the air.</summary>
+    public int FlyingCount { get; init; }
+
+    /// <summary>Selected units that can break radio links.</summary>
+    public int JammerCount { get; init; }
+
+    /// <summary>The same, if they are switched on.</summary>
+    public int JammerOnCount { get; init; }
+
     public int SmokeLauncherCount { get; }
 
     /// <summary>Selected squads for which a vehicle has a free place.</summary>
     public int BoardingCount { get; init; }
+
+    /// <summary>Selected squads that a selected vehicle or a free truck nearby can bring somewhere.</summary>
+    public int RidingCount { get; init; }
 
     /// <summary>Selected vehicles with squads inside or on their way.</summary>
     public int CarrierCount { get; init; }
 
     /// <summary>Selected squads with losses or wounds.</summary>
     public int HurtInfantryCount { get; init; }
+
+    /// <summary>Selected vehicles that follow the way of advancing too: with side doors once their squads are out, with a missile rack after they have fired.</summary>
+    public int SelfActingVehicleCount { get; init; }
 
     /// <summary>The same squads, or none while the player has no place that sends new soldiers.</summary>
     public int ReinforceableCount { get; init; }
@@ -573,12 +608,21 @@ public sealed class PlayerTacticalActionReadModel
         5 or 6 or 16 => Artillery.Count,
         8 or 9 or 10 => FirePolicyEligibleCount,
         11 => SuppressiveCount,
-        12 or 13 or 17 or 18 or 19 => CoverEligibleCount,
+        12 or 13 => CoverEligibleCount,
+        17 or 18 or 19 => CoverEligibleCount + SelfActingVehicleCount,
         14 => SmokeReadyCount,
         20 or 21 => SmokeLauncherCount,
         22 => BoardingCount,
         23 or 24 => CarrierCount,
         25 => ReinforceableCount,
+        27 or 28 => AirDefenceCount,
+        29 or 30 or 31 => TargetChoiceCount,
+        32 => RidingCount,
+        33 or 34 => DroneReadyCount,
+        35 => DroneAirborneCount,
+        36 or 37 => FlyingCount,
+        38 => JammerCount - JammerOnCount,
+        39 => JammerOnCount,
         _ => CombatEligibleCount
     };
 
@@ -1131,8 +1175,18 @@ internal static partial class PlayerActionSnapshotFactory
         int infantryUnits = 0;
         int smokeLaunchers = 0;
         int smokeReady = 0;
-        int carriers = 0;
+        int carriers = 0, selfActing = 0;
         int hurtInfantry = 0;
+        int airDefence = 0;
+        int choosing = 0;
+        TargetChoice? targetChoice = null;
+        int drones = 0;
+        int dronesReady = 0;
+        int dronesAirborne = 0;
+        int flying = 0;
+        int jammers = 0;
+        int jammersOn = 0;
+        bool droneMissing = false;
         bool observedRetreatRecovery = false;
         bool mixedRetreatRecovery = false;
         RetreatRecoveryReason retreatReason =
@@ -1178,13 +1232,43 @@ internal static partial class PlayerActionSnapshotFactory
                     smokeLaunchers++;
                     if (smoke.Charges > 0) smokeReady++;
                 }
+                if (entities.HasComponent<AirMovementState>(entity) && !entities.HasComponent<StrikeDrone>(entity)) flying++;
+                if (entities.TryGetComponent(entity, out Jammer jammer))
+                {
+                    jammers++;
+                    if (jammer.Wanted) jammersOn++;
+                }
+
+                EntityId drone = entity;
+                bool startsDrone = false;
+                if (entities.TryGetComponent(entity, out DroneLauncher launcher))
+                {
+                    startsDrone = launcher.CanStart(scenario.Simulation.CurrentTick) && !entities.HasComponent<Passenger>(entity);
+                    droneMissing |= !launcher.Active.IsValid && launcher.Stock < 1.0;
+                    drone = launcher.Active;
+                    drones++;
+                }
+                else if (entities.HasComponent<DroneLink>(entity)) drones++;
+
+                bool airborne = entities.IsAlive(drone) && entities.TryGetComponent(drone, out DroneLink link) && link.Phase < DronePhase.Landing;
+                if (airborne) dronesAirborne++;
+                if (airborne || startsDrone) dronesReady++;
                 if (FieldMedicineRules.IsHurtInfantry(entities, entity, out _)) hurtInfantry++;
+                if (entities.TryGetComponent(entity, out TroopCarrier doors) && doors.SideDoors || MissileCarrierSystem.Applies(entities, entity)) selfActing++;
                 if (entities.TryGetComponent(entity, out TroopCarrier carrier) && TransportRules.FreePlaces(entities, entity) < carrier.Capacity) carriers++;
                 if (entities.HasComponent<WeaponState>(entity) && entities.HasComponent<FirePolicyState>(entity) &&
                     (!entities.TryGetComponent(entity, out HealthState policyHealth) || !policyHealth.IsDepleted)) firePolicyEligible++;
                 if (entities.TryGetComponent(entity, out WeaponState armed) &&
-                    scenario.Services.Weapons.TryGet(armed.WeaponId, out WeaponDefinition? suppressive) &&
-                    SuppressiveFire.CanSuppressArea(suppressive!)) suppressiveUnits++;
+                    scenario.Services.Weapons.TryGet(armed.WeaponId, out WeaponDefinition? suppressive))
+                {
+                    if (SuppressiveFire.CanSuppressArea(suppressive!)) suppressiveUnits++;
+                    if ((suppressive!.Effectiveness.ValidTargets & TargetClassMask.Air) != 0) airDefence++;
+                    if (suppressive.PreferredTargets is { Count: > 0 })
+                    {
+                        TargetChoice own = TargetPreference.ChoiceOf(entities, entity);
+                        targetChoice = choosing++ == 0 || targetChoice == own ? own : null;
+                    }
+                }
 
                 if (entities.TryGetComponent(
                         entity,
@@ -1449,9 +1533,22 @@ internal static partial class PlayerActionSnapshotFactory
             smokeLaunchers,
             smokeReady)
         {
+            AirDefenceCount = airDefence,
+            TargetChoiceCount = choosing,
+            CommonTargetChoice = targetChoice,
+            DroneCount = drones,
+            DroneReadyCount = dronesReady,
+            DroneAirborneCount = dronesAirborne,
+            DroneWaitsForReplacement = droneMissing,
+            FlyingCount = flying,
+            JammerCount = jammers,
+            JammerOnCount = jammersOn,
             BoardingCount = infantryUnits == 0 || entities.GetComponentCount<TroopCarrier>() == 0 ? 0
                 : TransportRules.Assign(entities, player, CollectionsMarshal.AsSpan(owned), null).Count,
+            RidingCount = infantryUnits == 0 || entities.GetComponentCount<TroopCarrier>() == 0 ? 0
+                : TransportRules.Assign(entities, player, CollectionsMarshal.AsSpan(owned), null, vehicle => ShuttleRules.IsFree(entities, vehicle)).Count,
             CarrierCount = carriers,
+            SelfActingVehicleCount = selfActing,
             HurtInfantryCount = hurtInfantry,
             ReinforceableCount = hurtInfantry > 0 && FieldMedicineRules.CanReinforce(entities, player) ? hurtInfantry : 0
         };

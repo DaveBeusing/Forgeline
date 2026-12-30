@@ -142,11 +142,62 @@ def draw(g, name):
         g.polygon([(5, 40), (18, 26), (57, 26), (57, 44), (5, 44)]); g.rect(25, 15, 17, 11); g.line([(27, 20), (7, 17)], width=4)
         for x in (12, 23, 34, 45, 54): g.circle(x, 49, 5)
         g.line([(44, 26), (44, 44)], EDGE, 3)
+    elif n == "patrol_vehicle":
+        # Open car with a roll bar and a machine gun above it.
+        g.polygon([(5, 30), (30, 30), (36, 34), (57, 36), (59, 47), (5, 47)]); g.line([(12, 30), (16, 18), (36, 18), (41, 33)], width=4)
+        for x in (17, 47): g.circle(x, 49, 8)
+        g.rect(20, 9, 12, 7); g.line([(32, 12), (54, 12)], width=4)
     elif n == "medic":
         g.rect(8, 20, 48, 34); g.line([(24, 20), (24, 11), (40, 11), (40, 20)], width=5)
         g.line([(32, 27), (32, 47)], EDGE, 8); g.line([(22, 37), (42, 37)], EDGE, 8)
     elif n == "anti_tank":
         g.line([(8, 47), (43, 18)], width=11); g.line([(5, 42), (13, 52)], width=4); g.polygon([(39, 10), (58, 6), (53, 25)]); g.rect(24, 40, 10, 14)
+    elif n == "air_defence":
+        g.rect(11, 38, 42, 9); g.line([(15, 53), (49, 53)], width=8); g.rect(21, 27, 22, 11)
+        g.line([(25, 29), (10, 9)], width=6); g.line([(39, 29), (54, 9)], width=6); g.line([(24, 17), (40, 17)], width=4); g.line([(32, 17), (32, 27)], width=4)
+    elif n == "drone":
+        # Seen from above: four rotors around a small body.
+        for x, y in ((14, 14), (50, 14), (14, 50), (50, 50)): g.line([(32, 32), (x, y)], width=5); g.circle(x, y, 10); g.circle(x, y, 4, EDGE)
+        g.rect(23, 21, 18, 22)
+    elif n == "strike_drone":
+        # The drone from the side, with its charge pointing down at the target.
+        g.rect(23, 16, 18, 9); g.line([(9, 17), (55, 17)], width=5); g.line([(9, 17), (9, 10)], width=4); g.line([(55, 17), (55, 10)], width=4)
+        g.line([(2, 9), (18, 9)], width=4); g.line([(46, 9), (62, 9)], width=4)
+        g.rect(27, 25, 10, 14); g.polygon([(20, 39), (44, 39), (32, 58)])
+    elif n == "jammer":
+        # A mast that sends to both sides, and a stroke through the signal.
+        g.line([(32, 26), (32, 56)], width=6); g.line([(20, 57), (44, 57)], width=5); g.circle(32, 22, 6)
+        for radius in (15, 24):
+            for side in (0, 180):
+                g.line([(32 + math.cos(math.radians(side + a)) * radius, 22 + math.sin(math.radians(side + a)) * radius) for a in range(-42, 43, 12)], width=4)
+        g.line([(10, 46), (54, 4)], EDGE, 9); g.line([(10, 46), (54, 4)], width=4)
+    elif n == "observer":
+        # Binoculars.
+        g.polygon([(16, 13), (28, 13), (30, 36), (8, 36)]); g.polygon([(36, 13), (48, 13), (56, 36), (34, 36)]); g.rect(27, 20, 10, 10)
+        g.circle(18, 41, 13); g.circle(46, 41, 13); g.circle(18, 41, 6, EDGE); g.circle(46, 41, 6, EDGE)
+    elif n == "assault_squad":
+        # A block of explosive with a fuse, and a burst beside it.
+        g.rect(8, 28, 26, 26); g.line([(8, 41), (34, 41)], EDGE, 3); g.line([(21, 27), (21, 18), (31, 11)], width=4)
+        g.polygon([(45, 6), (48, 19), (60, 14), (53, 25), (62, 33), (50, 34), (51, 47), (42, 37), (37, 30), (40, 20)])
+    elif n == "marksman":
+        # Long rifle with a telescope and two legs.
+        g.polygon([(4, 34), (20, 30), (20, 40), (6, 48)]); g.rect(19, 30, 21, 8); g.line([(39, 33), (61, 33)], width=5); g.rect(15, 16, 22, 8); g.rect(36, 13, 7, 14)
+        g.line([(26, 23), (26, 31)], width=4); g.line([(25, 38), (22, 50)], width=6); g.line([(46, 34), (40, 52)], width=4); g.line([(47, 34), (54, 52)], width=4)
+    elif n == "armoured_carrier":
+        # Long sloped hull on four axles with a door in the middle and a small gun on top.
+        g.polygon([(3, 42), (3, 24), (40, 24), (57, 34), (61, 42)]); g.rect(24, 28, 9, 14, EDGE)
+        for x in (10, 23, 38, 51): g.circle(x, 47, 6)
+        g.rect(20, 16, 11, 7); g.line([(31, 19), (50, 19)], width=4)
+    elif n == "missile_carrier":
+        # Short vehicle on two axles with four missiles on a raised launcher.
+        g.polygon([(6, 43), (6, 30), (40, 30), (54, 36), (58, 43)]); g.rect(22, 24, 8, 7)
+        for x in (17, 46): g.circle(x, 47, 7)
+        for y in (9, 17): g.polygon([(6, y), (44, y), (52, y + 3), (44, y + 6), (6, y + 6)])
+    elif n == "troop_truck":
+        # Truck with a curved cover and three heads below it.
+        g.polygon([(4, 45), (4, 19), (10, 11), (30, 11), (37, 19), (37, 45)]); g.polygon([(38, 28), (48, 28), (59, 38), (59, 47), (38, 47)])
+        for x in (12, 21, 30): g.circle(x, 28, 4, EDGE); g.line([(x, 34), (x, 42)], EDGE, 6)
+        g.circle(16, 50, 7); g.circle(48, 50, 7)
     elif n in ("logistics", "truck"):
         g.rect(8, 22, 29, 23); g.polygon([(38, 28), (47, 28), (57, 38), (57, 45), (38, 45)]); g.circle(19, 48, 6); g.circle(47, 48, 6)
     elif n in ("repair", "maintenance"):
@@ -299,10 +350,11 @@ REQUESTS = dict(zip("BeginBuildingPlacement QueueProduction SetProductionPaused 
 REQUESTS["SubmitOperationsRule"] = "utility.settings"
 REQUESTS["RepairBridge"] = "command.repair"
 REQUESTS["SetFirePolicy"] = "command.hold"
-REQUESTS.update({"BeginSuppressAreaTargeting":"command.fire_mission","SubmitSuppressArea":"command.fire_mission","UseCover":"command.hold","StayInPlace":"command.hold","LaunchSmoke":"command.retreat"})
+REQUESTS.update({"BeginSuppressAreaTargeting":"command.fire_mission","SubmitSuppressArea":"command.fire_mission","UseCover":"command.hold","StayInPlace":"command.hold","LaunchSmoke":"command.retreat","BeginProtectTargeting":"command.hold","SubmitProtect":"command.hold"})
 REQUESTS.update({x:"command.attack_move" for x in ("AdvanceBalanced","AdvanceFast","AdvanceCareful")})
 REQUESTS.update({"SmokeWhenAimedAt":"command.retreat","SmokeOnOrder":"command.hold"})
-REQUESTS.update({"BoardVehicles":"command.attack_move","BeginUnloadTargeting":"command.attack_move","SubmitUnload":"command.attack_move"})
+REQUESTS.update({x:"command.attack" for x in ("CrewsFirst","SpecialistsFirst","NearestFirst")})
+REQUESTS.update({"BoardVehicles":"command.attack_move","BeginUnloadTargeting":"command.attack_move","SubmitUnload":"command.attack_move","BeginBringTargeting":"command.attack_move","SubmitBring":"command.attack_move"})
 REQUESTS["SetConveyorRouting"] = "command.priority"
 UTILITY = "settings controls audio muted pause play new_game load save save_return exit return_menu credits display general bindings group rotate research next_item primary_setting secondary_setting decrease increase expand collapse scroll_up scroll_down back forward info formation overlay minimap".split()
 STATUS = "health fuel ammunition power alert damaged maintenance warning critical pending accepted rejected invalid unavailable supplied low unsupplied activate operational construction idle unpowered destroyed partial".split()
@@ -407,7 +459,7 @@ def main():
         ('PauseMenuCommand','src/ForgeLine.UI/PauseMenuModel.cs',{'Resume':'utility.play','SaveGame':'utility.save','SaveAndReturnToMenu':'utility.save_return','ReturnToMenu':'utility.return_menu','Controls':'utility.controls','Settings':'utility.settings','RetryPractice':'utility.play'}),
         ('StrategicOverlayMode','src/ForgeLine.Presentation/RtsInformationLayer.cs',{'Conveyors':'unit_role.logistics','Cargo':'unit_role.logistics','FieldLogistics':'command.supply','Logistics':'unit_role.logistics','Supply':'command.supply','Sensors':'unit_role.reconnaissance','Navigation':'utility.overlay','Power':'building_role.power','All':'utility.overlay','Front':'command.attack'}),
         ('FrontendSettingsSection','src/ForgeLine.UI/FrontendInteraction.cs',{'General':'utility.general','Graphics':'utility.display','Audio':'utility.audio','Bindings':'utility.bindings'}),
-        ('TacticalTargetingMode','src/ForgeLine.Presentation/RtsTacticalTargetingController.cs',{'Attack':'command.attack','AttackMove':'command.attack_move','Retreat':'command.retreat','FireMission':'command.fire_mission','Rally':'command.move','SuppressArea':'command.fire_mission','Unload':'command.attack_move'}),
+        ('TacticalTargetingMode','src/ForgeLine.Presentation/RtsTacticalTargetingController.cs',{'Attack':'command.attack','AttackMove':'command.attack_move','Retreat':'command.retreat','FireMission':'command.fire_mission','Rally':'command.move','SuppressArea':'command.fire_mission','Unload':'command.attack_move','Protect':'command.hold','Drone':'unit_role.drone','DroneCircle':'unit_role.drone','BringTo':'command.attack_move'}),
         ('BattlefieldSupplyStatus','src/ForgeLine.Game/BattlefieldSupplyContracts.cs',{'Supplied':'status.supplied','LowSupply':'status.low','Critical':'status.critical','Unsupplied':'status.unsupplied'}),
         ('PlayerCommandFeedbackState','src/ForgeLine.Game/PlayerExperienceSnapshot.cs',{'Accepted':'status.accepted','Partial':'status.partial','Rejected':'status.rejected'}),
         ('UnitPresentationDamageState','src/ForgeLine.Presentation/UnitPresentationCatalog.cs',{'Intact':'status.operational','Damaged':'status.damaged','Critical':'status.critical','Wreck':'status.destroyed'}),
@@ -419,7 +471,7 @@ def main():
     for member in enum_members('src/ForgeLine.UI/FrontendInteraction.cs','FrontendSettingsField'):
         role='utility.audio' if member.startswith(('UiSound', 'WorldSound', 'MasterSound', 'AlertSound', 'AmbienceSound')) else 'utility.bindings' if member.startswith('Binding') else 'utility.info' if member=='Onboarding' else 'utility.general' if member in ('CameraSpeed','ZoomToPointer','CameraSmoothing','NormalSpeedOnAlert','EdgeScroll','ReducedUiMotion','TooltipDelay') else 'utility.display'
         bindings.append({'domain':'FrontendSettingsField','member':member,'role':role,'availability':'runtime_required','dynamicLabelRequired':True})
-    for identity,role in [(1,'building_role.processing'),(2,'unit_role.logistics'),(3,'unit_role.armor'),(4,'unit_role.reconnaissance')]:
+    for identity,role in [(1,'building_role.processing'),(2,'unit_role.logistics'),(3,'unit_role.armor'),(4,'unit_role.reconnaissance'),(5,'unit_role.drone')]:
         bindings.append({'domain':'TechnologyId','member':str(identity),'role':role,'availability':'runtime_required','dynamicLabelRequired':True})
     catalog={'schemaVersion':1,'purpose':'ui-artwork-authoring-contract','baseSkinCatalog':'../skin.catalog.json',
              'runtimeLoader':'none; ordinary texture compiler definitions only','reviewStatus':'pending_human_review',
@@ -446,6 +498,11 @@ def main():
                                       {'domain':'UnitId','member':'11','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
                                       {'domain':'UnitId','member':'12','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
                                       {'domain':'UnitId','member':'10','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
+                                      {'domain':'UnitId','member':'20','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
+                                      {'domain':'UnitId','member':'40','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
+                                      {'domain':'UnitId','member':'41','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
+                                      {'domain':'UnitId','member':'42','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
+                                      {'domain':'UnitId','member':'43','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
                                       {'role':'cursor.*.p16','reason':'Inspection-only: action badge is too small; intended cursor sizes begin at 24 pixels; no runtime definitions.'},
                                       {'role':'command.patrol','reason':'Legacy icon role exists; no implemented patrol submission; source-only, no texture registration.'}],
              'privacy':'Detected contacts use only generic contact geometry; portraits require permitted identification. Markers never infer an enemy class.',

@@ -66,6 +66,7 @@ public enum WorldAudioCue : byte
     CombatIncomingArtillery,
     EventsVictory,
     EventsDefeat,
+    VehiclesDroneLoop,
 }
 
 public readonly record struct WorldAudioDefinition(WorldAudioCue Cue, string AssetId,
@@ -132,6 +133,7 @@ public static class WorldAudioCatalog
         new(WorldAudioCue.CombatIncomingArtillery, "audio.combat.incoming_artillery", WorldAudioBus.World, false, false, "No authorized incoming-shell warning read model exists."),
         new(WorldAudioCue.EventsVictory, "audio.events.victory", WorldAudioBus.Alerts, false, true, ""),
         new(WorldAudioCue.EventsDefeat, "audio.events.defeat", WorldAudioBus.Alerts, false, true, ""),
+        new(WorldAudioCue.VehiclesDroneLoop, "audio.vehicles.drone_loop", WorldAudioBus.World, true, true, ""),
     ];
     public static ReadOnlySpan<WorldAudioDefinition> All => Definitions;
     public static WorldAudioDefinition Get(WorldAudioCue cue) => cue > WorldAudioCue.None && (int)cue <= Definitions.Length

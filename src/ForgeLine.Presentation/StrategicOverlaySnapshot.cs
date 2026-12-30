@@ -187,6 +187,7 @@ public sealed class StrategicOverlaySnapshot
 
     public StrategicOverlayMode RequestedMode { get; }
     public IReadOnlyList<StrategicTacticalAreaReadModel> TacticalAreas { get; init; } = [];
+    public IReadOnlyList<StrategicAirDefenceReadModel> AirDefences { get; init; } = [];
 
     public IReadOnlyList<StrategicLogisticsNodeReadModel> LogisticsNodes =>
         _logisticsNodes;
@@ -219,7 +220,7 @@ internal static class StrategicOverlaySnapshotFactory
         SimulationContext context,
         PresentationExtractionContext extraction,
         StrategicOverlayMode mode,
-        FactionIntelligenceSnapshot? intelligence, CrossingVisualLayout? crossings)
+        FactionIntelligenceSnapshot? intelligence, CrossingVisualLayout? crossings, KnownAirDefence airDefence)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(extraction);
@@ -287,7 +288,9 @@ internal static class StrategicOverlaySnapshotFactory
         { LogisticsCapacity = all || StrategicLogisticsCapacityFilters.IsLogistics(mode)
             ? StrategicLogisticsCapacityCapture.Capture(context, extraction, crossings) : null,
           TacticalAreas = all || mode == StrategicOverlayMode.Sensors
-            ? Array.AsReadOnly(CaptureTacticalAreas(extraction.Scenario.Terrain, extraction.Scenario.Battlefield.TacticalAreas)) : Array.Empty<StrategicTacticalAreaReadModel>() };
+            ? Array.AsReadOnly(CaptureTacticalAreas(extraction.Scenario.Terrain, extraction.Scenario.Battlefield.TacticalAreas)) : Array.Empty<StrategicTacticalAreaReadModel>(),
+          AirDefences = all || mode == StrategicOverlayMode.Sensors
+            ? airDefence.Capture(context.Entities, extraction.Player, intelligence) : [] };
     }
 
     internal static StrategicTacticalAreaReadModel[] CaptureTacticalAreas(ITerrainQuery terrain, TacticalAreaSet areas)

@@ -14,7 +14,7 @@ Use the guide for your task. The [complete catalog](DocumentationIndex.md) lists
 | Select or generate a battlefield | [Seeded skirmish selection](SeededSkirmishSelection.md) | [Generated packages](GeneratedBattlefieldMaps.md), [Central Divide](CentralDivideBattlefield.md), [Split Basin](SplitBasinBattlefield.md) |
 | Understand simulation | [Simulation runtime](SimulationRuntime.md) | [ECS](Ecs.md), [jobs](JobSystem.md), [presentation](PresentationExtractionAndDebugging.md), [save/load/replay](SaveLoadReplayAndRecovery.md) |
 | Work on rendering | [Graphics](Graphics.md) | [Feature inventory](RendererFeatureInventory.md), [frame composition](RenderPassComposition.md), [scalable rendering](ScalableRendering.md) |
-| Author assets | [Asset pipeline](AssetPipeline.md) | [Blender round-trip](BlenderAssetRoundTrip.md), [buildings](DirectorateBuildingAssets.md), [units](DirectorateUnitAssets.md), [world assets](WorldAssetPresentation.md) |
+| Author assets | [Asset pipeline](AssetPipeline.md) | [Blender round-trip](BlenderAssetRoundTrip.md), [buildings](DirectorateBuildingAssets.md), [units](DirectorateUnitAssets.md), [adding units](AddingUnits.md), [world assets](WorldAssetPresentation.md) |
 | Capture or review results | [Visual review](UiVisualReview.md) | [Windows renderer runbook](WindowsRendererQualification.md), [reference performance](GraphicsReferencePerformance.md), [visual evidence](VisualReferenceEvidence.md) |
 
 ## Gameplay systems
@@ -24,7 +24,7 @@ Use the guide for your task. The [complete catalog](DocumentationIndex.md) lists
 | World and movement | [Terrain](WorldAndTerrain.md), [navigation](HierarchicalNavigation.md), [steering](GroundMovementAndSteering.md), [flight](AirMovement.md), [formations](FormationMovementAndGroupOrders.md) |
 | Industry and transport | [Construction](BuildingPlacementAndConstruction.md), [production](IndustrialProduction.md), [storage](InventoryAndStorage.md), [power](PowerNetworks.md), [conveyors](BaseConveyorLogistics.md), [cargo](CargoTransportOperations.md) |
 | Combat and intelligence | [Combat](CombatExecution.md), [armor](ArmorAndTargetAcquisition.md), [artillery](ArtilleryAndIndirectFire.md), [intelligence](BattlefieldIntelligence.md), [cover](CoverAndVisualOcclusion.md), [opponent](SkirmishOpponent.md) |
-| Commands and operations | [Action menus](WorldAnchoredActionMenus.md), [HUD](HudSurfaceConsolidation.md), [accessibility](GameplayInputAccessibilityAndQualification.md), [operations](ProductionAndLogisticsOperations.md), [alerts and map](ActionableAlertsAndStrategicMap.md) |
+| Commands and operations | [Action menus](WorldAnchoredActionMenus.md), [HUD](HudSurfaceConsolidation.md), [design rules](MilitaryInterface.md), [accessibility](GameplayInputAccessibilityAndQualification.md), [operations](ProductionAndLogisticsOperations.md), [alerts and map](ActionableAlertsAndStrategicMap.md) |
 | Audio | [World events](WorldAudioEvents.md), [spatial playback and controls](SpatialWorldAudio.md) |
 | Recovery and learning | [Save/load/replay](SaveLoadReplayAndRecovery.md), [guided practice](GuidedStrategyPractice.md), [debrief](AfterActionStrategicDebrief.md) |
 
