@@ -1,4 +1,5 @@
 using System.Numerics;
+using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Economy;
 using ForgeLine.Ecs;
@@ -490,7 +491,8 @@ public sealed partial class UnitProductionSystem : ISimulationSystem
 
         if (context.Entities.TryGetComponent(
                 facilityEntity,
-                out UnitProductionRallyPoint rallyPoint))
+                out UnitProductionRallyPoint rallyPoint) &&
+            !ShuttleRules.TryRide(context, facility.Owner, producedUnit, rallyPoint.WorldPosition))
         {
             context.Entities.AddComponent(
                 producedUnit,
@@ -501,9 +503,9 @@ public sealed partial class UnitProductionSystem : ISimulationSystem
                     context.Tick));
         }
 
-        if (definition.Id == UnitIds.ScoutVehicle || definition.Id == UnitIds.SupplyTruck)
+        if (definition.Roles.Has(UnitRole.Scout | UnitRole.SupplyTruck))
             Progress?.Record(context.Tick, facility.Owner,
-                definition.Id == UnitIds.ScoutVehicle ? GameplayProgressKind.ScoutProduced : GameplayProgressKind.SupplyTruckProduced,
+                definition.Roles.Has(UnitRole.Scout) ? GameplayProgressKind.ScoutProduced : GameplayProgressKind.SupplyTruckProduced,
                 facilityEntity, facilityEntity, producedUnit, ((ulong)requestEntity.Generation << 32) | requestEntity.Index, default, 1, definition.Id.Value);
         facility.CompletedUnits++;
         facility.LastCompletedTick = context.Tick;

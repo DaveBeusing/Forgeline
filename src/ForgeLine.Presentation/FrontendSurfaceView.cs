@@ -74,6 +74,8 @@ public readonly record struct FrontendSurfaceView(
     public IReadOnlyList<FrontendMenuEntryView>? SettingsTabs { get; init; }
     public RenderQuality BackgroundQuality { get; init; } = RenderQuality.Medium;
     public FrontendGeometry? Layout { get; init; }
+    /// <summary>Faint grid over the menu picture. High contrast switches it off.</summary>
+    public bool ScreenEffect { get; init; } = true;
     /// <summary>Brightness that is being chosen. It is shown at once and not saved yet.</summary>
     public GraphicsHdrSettings? HdrPreview { get; init; }
     /// <summary>Shows the picture that helps to find the brightest light of the display.</summary>

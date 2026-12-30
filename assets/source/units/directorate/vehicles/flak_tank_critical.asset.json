@@ -1,0 +1,8 @@
+{
+  "id": "unit.directorate.flak_tank.critical",
+  "type": "mesh",
+  "source": "../sources/combat_support/flak_tank/critical.gltf",
+  "materialReferences": [
+    "material.directorate.unit.flak_tank"
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "id": "animation.directorate.assault_squad.fire",
+  "type": "animation",
+  "source": "../authoring/infantry/assault_squad.glb",
+  "skeletalAnimation": true,
+  "animationClip": "fire"
+}

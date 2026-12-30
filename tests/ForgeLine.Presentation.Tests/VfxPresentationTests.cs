@@ -572,7 +572,7 @@ public sealed class VfxPresentationTests
     public void CatalogContainsAllRequiredProductionFamilies()
     {
         Assert.Equal(
-            50,
+            51,
             VfxPresentationCatalog.All.Count);
 
         foreach (VfxPresentationDefinition definition in

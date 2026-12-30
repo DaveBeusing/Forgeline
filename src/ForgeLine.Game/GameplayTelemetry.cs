@@ -359,6 +359,7 @@ public sealed partial class GameplayTelemetryCollector
             UnitIdentity identity =
                 _scenario.Simulation.Entities.GetComponent<UnitIdentity>(
                     entity);
+            if (identity.Roles.Has(UnitRole.Drone)) continue;
 
             _units.Add(
                 entity,
@@ -865,6 +866,7 @@ public sealed partial class GameplayTelemetryCollector
             UnitIdentity identity =
                 _scenario.Simulation.Entities.GetComponent<UnitIdentity>(
                     entity);
+            if (identity.Roles.Has(UnitRole.Drone)) continue;
             var observation =
                 new UnitObservation(
                     controllable.Owner,
@@ -1007,11 +1009,11 @@ public sealed partial class GameplayTelemetryCollector
         UnitId unitId)
     {
         string name =
-            unitId == UnitIds.ScoutVehicle
+            UnitRoles.Of(unitId).Has(UnitRole.Scout)
                 ? GameplayMilestoneNames.FirstScoutProduced
-                : unitId == UnitIds.MainBattleTank
+                : UnitRoles.Of(unitId).Has(UnitRole.BattleTank)
                     ? GameplayMilestoneNames.FirstMainBattleTankProduced
-                    : unitId == UnitIds.MobileArtillery
+                    : UnitRoles.Of(unitId).Has(UnitRole.Artillery)
                         ? GameplayMilestoneNames.FirstArtilleryProduced
                         : string.Empty;
 

@@ -1,0 +1,5 @@
+{
+  "id": "unit.directorate.missile_carrier.collision",
+  "type": "mesh",
+  "source": "../sources/collision_box.gltf"
+}

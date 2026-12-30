@@ -33,7 +33,7 @@ public sealed record CareSnapshot(IReadOnlyList<CareView> Squads)
             if (!ordered && !(recovers && (state.ResourceConsumedThisTick > 0 || selected.Contains(squad)))) continue;
             CareKind kind = !FieldMedicineRules.IsCalm(entities, squad) ? CareKind.UnderFire : !recovers ? CareKind.OnTheWay :
                 state.Status == RepairRecoveryStatus.NoMaterial ? CareKind.NoMaterial : state.ResourceConsumedThisTick > 0 || !ordered && !entities.HasComponent<TreatmentProvider>(state.Provider) ? CareKind.NewSoldiers : CareKind.Treatment;
-            int full = FieldMedicineRules.SoldiersOf(entities.GetComponent<UnitIdentity>(squad).UnitId);
+            int full = entities.GetComponent<UnitIdentity>(squad).Soldiers;
             WorldTransform pose = entities.GetComponent<WorldTransform>(squad);
             (squads ??= []).Add(new(squad, pose.Position, MathF.Abs(pose.Scale.Y), kind, Math.Clamp((int)Math.Ceiling(health.Current / health.Maximum * full - 1e-6), 1, full), full));
         }

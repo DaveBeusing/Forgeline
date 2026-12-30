@@ -12,204 +12,211 @@
       "id": "ui.skin.directorate.panel.primary",
       "file": "panel_primary.png",
       "editableSource": "panel_primary.svg",
-      "width": 256,
+      "width": 128,
       "height": 128,
+      "density": 2,
       "insets": [
-        16,
-        16,
-        16,
-        16
+        40,
+        40,
+        40,
+        40
       ],
       "contentPadding": [
-        16,
-        16,
-        16,
-        16
+        40,
+        40,
+        40,
+        40
       ],
       "minimumSize": [
-        36,
-        36
+        88,
+        88
       ],
       "scaling": "nine_slice",
       "edgePolicy": "stretch",
       "centerPolicy": "stretch",
       "alphaMode": "straight",
-      "sha256": "b92afe47f1c6f117177db956417816fade7d1bf1e8add718d4156a19889e6d20",
-      "editableSha256": "cb541dedd95a7d7b227f6bbece6ec9233e63b1fc37bbb8252e199dce662f9d60"
+      "sha256": "069c37a51f17ba7d3fca23cb4a5684f38f89deccaf7c9d8006d750e8cdc302f2",
+      "editableSha256": "2dae370e7afef455fdd73bb78047f03b188e91cc0be1066804a8e0c5ab09ef7b"
     },
     {
       "id": "ui.skin.directorate.panel.compact",
       "file": "panel_compact.png",
       "editableSource": "panel_compact.svg",
-      "width": 128,
-      "height": 64,
+      "width": 96,
+      "height": 96,
+      "density": 2,
       "insets": [
-        10,
-        10,
-        10,
-        10
-      ],
-      "contentPadding": [
-        10,
-        10,
-        10,
-        10
-      ],
-      "minimumSize": [
+        24,
+        24,
         24,
         24
+      ],
+      "contentPadding": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "minimumSize": [
+        56,
+        56
       ],
       "scaling": "nine_slice",
       "edgePolicy": "stretch",
       "centerPolicy": "stretch",
       "alphaMode": "straight",
-      "sha256": "061d28d651b8b9bcd9c2954d18c45c42f4cb0d7791a8d8735102b2f3a6434670",
-      "editableSha256": "7e396431dc8180f40f105ca9672d907557385fa919b999e39d886a31a1b74504"
+      "sha256": "ae814d70f23c8a3473beaec8ef9af46c5c143d8c40765ff9405b662aaf548472",
+      "editableSha256": "ac9816db4bb1fe6252c57d55494ca257240730be48c972ca773d08c4694ba1c4"
     },
     {
       "id": "ui.skin.directorate.panel.raised",
       "file": "panel_raised.png",
       "editableSource": "panel_raised.svg",
-      "width": 128,
-      "height": 64,
+      "width": 96,
+      "height": 96,
+      "density": 2,
       "insets": [
-        10,
-        10,
-        10,
-        10
-      ],
-      "contentPadding": [
-        10,
-        10,
-        10,
-        10
-      ],
-      "minimumSize": [
+        24,
+        24,
         24,
         24
+      ],
+      "contentPadding": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "minimumSize": [
+        56,
+        56
       ],
       "scaling": "nine_slice",
       "edgePolicy": "stretch",
       "centerPolicy": "stretch",
       "alphaMode": "straight",
-      "sha256": "4e1e978ff98a9d45e49c8a3d983a7f5e1efed3dcb534d5abc3b1b083b229fe86",
-      "editableSha256": "21eb35a7e4f0ad71a03b6e0b399eba2e076f21406028efd999fd11065d3cf082"
+      "sha256": "65de063f8d94d11bb42679ce140e9a4ef29052bd220ed40fc9ddd09ece3cebbf",
+      "editableSha256": "21cf8779be8abf5931af9dea6826d03dadf97e47f4c178b0d1c578af553c33df"
     },
     {
       "id": "ui.skin.directorate.panel.inset",
       "file": "panel_inset.png",
       "editableSource": "panel_inset.svg",
-      "width": 64,
-      "height": 64,
+      "width": 80,
+      "height": 80,
+      "density": 2,
       "insets": [
-        8,
-        8,
-        8,
-        8
+        16,
+        16,
+        16,
+        16
       ],
       "contentPadding": [
-        8,
-        8,
-        8,
-        8
+        16,
+        16,
+        16,
+        16
       ],
       "minimumSize": [
-        20,
-        20
+        40,
+        40
       ],
       "scaling": "nine_slice",
       "edgePolicy": "stretch",
       "centerPolicy": "stretch",
       "alphaMode": "straight",
-      "sha256": "af83bed7fb039615580665ed39aa9c6947ae75027d60bcb3c505ac13d911de4b",
-      "editableSha256": "c445b0186e57ebdaf8c7979860d6dd0b4f85f9a9cd922489d03c77a0e8738c5d"
+      "sha256": "775e3045f895f1dd1e453af47f7416e635d7800e09d5b7fd312f72ec51e9c523",
+      "editableSha256": "b36130d06a4b631061760d4da31da652ad6ba4b125e3db0fe875d95282317126"
     },
     {
       "id": "ui.skin.directorate.panel.dialog",
       "file": "panel_dialog.png",
       "editableSource": "panel_dialog.svg",
-      "width": 256,
-      "height": 160,
+      "width": 128,
+      "height": 128,
+      "density": 2,
       "insets": [
-        16,
-        16,
-        16,
-        16
-      ],
-      "contentPadding": [
-        16,
-        16,
-        16,
-        16
-      ],
-      "minimumSize": [
+        40,
+        40,
         40,
         40
+      ],
+      "contentPadding": [
+        40,
+        40,
+        40,
+        40
+      ],
+      "minimumSize": [
+        88,
+        88
       ],
       "scaling": "nine_slice",
       "edgePolicy": "stretch",
       "centerPolicy": "stretch",
       "alphaMode": "straight",
-      "sha256": "8baa27c62b6c613f9a16b59d566ebdec6615bfb21df78c5ab03f2a4a09ea95fd",
-      "editableSha256": "141169e5c2dc4ab9f087f0bb8006f700fcd6c35bc5ac350523426f196290f6aa"
+      "sha256": "069c37a51f17ba7d3fca23cb4a5684f38f89deccaf7c9d8006d750e8cdc302f2",
+      "editableSha256": "2dae370e7afef455fdd73bb78047f03b188e91cc0be1066804a8e0c5ab09ef7b"
     },
     {
       "id": "ui.skin.directorate.panel.tooltip",
       "file": "panel_tooltip.png",
       "editableSource": "panel_tooltip.svg",
-      "width": 128,
-      "height": 64,
+      "width": 96,
+      "height": 96,
+      "density": 2,
       "insets": [
-        10,
-        10,
-        10,
-        10
-      ],
-      "contentPadding": [
-        10,
-        10,
-        10,
-        10
-      ],
-      "minimumSize": [
+        24,
+        24,
         24,
         24
+      ],
+      "contentPadding": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "minimumSize": [
+        56,
+        56
       ],
       "scaling": "nine_slice",
       "edgePolicy": "stretch",
       "centerPolicy": "stretch",
       "alphaMode": "straight",
-      "sha256": "4e1e978ff98a9d45e49c8a3d983a7f5e1efed3dcb534d5abc3b1b083b229fe86",
-      "editableSha256": "21eb35a7e4f0ad71a03b6e0b399eba2e076f21406028efd999fd11065d3cf082"
+      "sha256": "65de063f8d94d11bb42679ce140e9a4ef29052bd220ed40fc9ddd09ece3cebbf",
+      "editableSha256": "21cf8779be8abf5931af9dea6826d03dadf97e47f4c178b0d1c578af553c33df"
     },
     {
       "id": "ui.skin.directorate.panel.portrait",
       "file": "panel_portrait.png",
       "editableSource": "panel_portrait.svg",
-      "width": 96,
-      "height": 96,
+      "width": 128,
+      "height": 128,
+      "density": 2,
       "insets": [
-        16,
-        16,
-        16,
-        16
+        28,
+        28,
+        28,
+        28
       ],
       "contentPadding": [
-        16,
-        16,
-        16,
-        16
+        28,
+        28,
+        28,
+        28
       ],
       "minimumSize": [
-        40,
-        40
+        80,
+        80
       ],
       "scaling": "nine_slice",
       "edgePolicy": "stretch",
       "centerPolicy": "stretch",
       "alphaMode": "straight",
-      "sha256": "692cba16362ee4944ee9503bcbc8a45a4c371e230f18cf7b8f91df73e13835a9",
-      "editableSha256": "2b4f9a0582d2f034f77cec105565d8795d7ef5ac0811f4ccaa043b19dd085cdb"
+      "sha256": "7af6e2f26d641a0ec060e182179bca3c393ae3b3430200b9fa2d6d94087b0916",
+      "editableSha256": "d715e94ef6f6ed30217ffe4b82b9778d064853fbc5f1d82ff8fe740fa0645300"
     },
     {
       "id": "ui.skin.directorate.panel.minimap",
@@ -217,6 +224,37 @@
       "editableSource": "panel_minimap.svg",
       "width": 128,
       "height": 128,
+      "density": 2,
+      "insets": [
+        28,
+        28,
+        28,
+        28
+      ],
+      "contentPadding": [
+        28,
+        28,
+        28,
+        28
+      ],
+      "minimumSize": [
+        80,
+        80
+      ],
+      "scaling": "nine_slice",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "7af6e2f26d641a0ec060e182179bca3c393ae3b3430200b9fa2d6d94087b0916",
+      "editableSha256": "d715e94ef6f6ed30217ffe4b82b9778d064853fbc5f1d82ff8fe740fa0645300"
+    },
+    {
+      "id": "ui.skin.directorate.panel.resource",
+      "file": "panel_resource.png",
+      "editableSource": "panel_resource.svg",
+      "width": 96,
+      "height": 80,
+      "density": 2,
       "insets": [
         16,
         16,
@@ -228,6 +266,186 @@
         16,
         16,
         16
+      ],
+      "minimumSize": [
+        48,
+        48
+      ],
+      "scaling": "nine_slice",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "2e46f401eda278890f8073497bf9d1d28697c5bee5acae88990c7475fafff60a",
+      "editableSha256": "36312e787ed0c4f12a94e60a86365436fc999dd98dc3d3cfd245f6f59830778c"
+    },
+    {
+      "id": "ui.skin.directorate.panel.banner",
+      "file": "panel_banner.png",
+      "editableSource": "panel_banner.svg",
+      "width": 128,
+      "height": 80,
+      "density": 2,
+      "insets": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "contentPadding": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "minimumSize": [
+        56,
+        56
+      ],
+      "scaling": "nine_slice",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "62e30eb45d6884d98c376e3327b240836a9e7c266b99ae46b4afe3e9bfb09c46",
+      "editableSha256": "e681eedf89e6bcf9c72005f6fcc2615f550171418a78d02783e6662b15a9d1a9"
+    },
+    {
+      "id": "ui.skin.directorate.control.button",
+      "file": "control_button.png",
+      "editableSource": "control_button.svg",
+      "width": 128,
+      "height": 80,
+      "density": 2,
+      "insets": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "contentPadding": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "minimumSize": [
+        56,
+        56
+      ],
+      "scaling": "nine_slice",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "3ecb6db07c86a4412e46e1487e70cb107275378d7976bab380b0c651f35b5102",
+      "editableSha256": "594002d47c88c9110e2ec47450485e3f860e5d9aa7d9316758ad458edfce94a6"
+    },
+    {
+      "id": "ui.skin.directorate.control.button_compact",
+      "file": "control_button_compact.png",
+      "editableSource": "control_button_compact.svg",
+      "width": 96,
+      "height": 56,
+      "density": 2,
+      "insets": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "contentPadding": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "minimumSize": [
+        48,
+        48
+      ],
+      "scaling": "nine_slice",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "c95f237c4771abe4be10cd0990e627f022060f849fb70629236d14fc949941ef",
+      "editableSha256": "5412136108396b15f5a83b1e1eb1654e65c1126d344219d3faa9a2014dbc1a9a"
+    },
+    {
+      "id": "ui.skin.directorate.control.tab",
+      "file": "control_tab.png",
+      "editableSource": "control_tab.svg",
+      "width": 96,
+      "height": 64,
+      "density": 2,
+      "insets": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "contentPadding": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "minimumSize": [
+        48,
+        48
+      ],
+      "scaling": "nine_slice",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "e314fff6ac216aaf54185248d1772f2be8eb2baad629c8320f86e71f9e7b4cb2",
+      "editableSha256": "b3df9b1cf1fdef264da95441f68be752e8bc076b0fef858a1f29741616ee31a1"
+    },
+    {
+      "id": "ui.skin.directorate.control.row",
+      "file": "control_row.png",
+      "editableSource": "control_row.svg",
+      "width": 96,
+      "height": 64,
+      "density": 2,
+      "insets": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "contentPadding": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "minimumSize": [
+        48,
+        48
+      ],
+      "scaling": "nine_slice",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "716c5a1018466ba00fee94cc1ffcd357a80ccb58639d2ff1c07446a86576c98a",
+      "editableSha256": "96d209f3c388398ff38351fb5d4cb38751ec9703ab1caeaf1bd700f37c0a1e6b"
+    },
+    {
+      "id": "ui.skin.directorate.control.row_compact",
+      "file": "control_row_compact.png",
+      "editableSource": "control_row_compact.svg",
+      "width": 80,
+      "height": 48,
+      "density": 2,
+      "insets": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "contentPadding": [
+        12,
+        12,
+        12,
+        12
       ],
       "minimumSize": [
         40,
@@ -237,305 +455,106 @@
       "edgePolicy": "stretch",
       "centerPolicy": "stretch",
       "alphaMode": "straight",
-      "sha256": "e40b0b1474236bef28d2bd23f776cc2c5b4557c66050738e5bab24c24fbbb763",
-      "editableSha256": "881ef862f28f4ec026d832ca10319934b5e64498d3d8e82c49efb651ceca11c6"
-    },
-    {
-      "id": "ui.skin.directorate.panel.resource",
-      "file": "panel_resource.png",
-      "editableSource": "panel_resource.svg",
-      "width": 128,
-      "height": 40,
-      "insets": [
-        10,
-        10,
-        10,
-        10
-      ],
-      "contentPadding": [
-        10,
-        10,
-        10,
-        10
-      ],
-      "minimumSize": [
-        24,
-        24
-      ],
-      "scaling": "nine_slice",
-      "edgePolicy": "stretch",
-      "centerPolicy": "stretch",
-      "alphaMode": "straight",
-      "sha256": "6ddd5f8047ccb91ee9dce90fa1c4da6ee79f17f7d8adc301c6bbc9ac20daef38",
-      "editableSha256": "ef89e1da759b8ee5d41db478be652c08b301732329565c16088853747d7d6f81"
-    },
-    {
-      "id": "ui.skin.directorate.panel.banner",
-      "file": "panel_banner.png",
-      "editableSource": "panel_banner.svg",
-      "width": 256,
-      "height": 48,
-      "insets": [
-        12,
-        12,
-        12,
-        12
-      ],
-      "contentPadding": [
-        12,
-        12,
-        12,
-        12
-      ],
-      "minimumSize": [
-        28,
-        28
-      ],
-      "scaling": "nine_slice",
-      "edgePolicy": "stretch",
-      "centerPolicy": "stretch",
-      "alphaMode": "straight",
-      "sha256": "121948852745564d1cfb95b9e274fae6cd32a2a38a8678e57cbea8162e0b4694",
-      "editableSha256": "f09f61bb8ae41b971161cfdf7019aa51e5dc7415309d8470ff6a33b6a5a65abd"
-    },
-    {
-      "id": "ui.skin.directorate.control.button",
-      "file": "control_button.png",
-      "editableSource": "control_button.svg",
-      "width": 128,
-      "height": 40,
-      "insets": [
-        10,
-        10,
-        10,
-        10
-      ],
-      "contentPadding": [
-        10,
-        10,
-        10,
-        10
-      ],
-      "minimumSize": [
-        28,
-        28
-      ],
-      "scaling": "nine_slice",
-      "edgePolicy": "stretch",
-      "centerPolicy": "stretch",
-      "alphaMode": "straight",
-      "sha256": "e4809348cfae7b0f34f38183c9455c4e6ec3c51bacf1bea11951760bad21dc51",
-      "editableSha256": "d6fff1b8b172f614ec106a9b822c747188fdbdda8f5f4c9b5b2b44b7a1b2328a"
-    },
-    {
-      "id": "ui.skin.directorate.control.button_compact",
-      "file": "control_button_compact.png",
-      "editableSource": "control_button_compact.svg",
-      "width": 96,
-      "height": 28,
-      "insets": [
-        8,
-        8,
-        8,
-        8
-      ],
-      "contentPadding": [
-        8,
-        8,
-        8,
-        8
-      ],
-      "minimumSize": [
-        24,
-        24
-      ],
-      "scaling": "nine_slice",
-      "edgePolicy": "stretch",
-      "centerPolicy": "stretch",
-      "alphaMode": "straight",
-      "sha256": "6da7d89fbfd24a22d40b1978e9e2c78a7128068fe853fb672848a622a7d73604",
-      "editableSha256": "21cf05ac0488e36e67fc4ce5431821618da1db8b07f83e24d4e31fb6ef835ca5"
-    },
-    {
-      "id": "ui.skin.directorate.control.tab",
-      "file": "control_tab.png",
-      "editableSource": "control_tab.svg",
-      "width": 112,
-      "height": 32,
-      "insets": [
-        8,
-        8,
-        8,
-        8
-      ],
-      "contentPadding": [
-        8,
-        8,
-        8,
-        8
-      ],
-      "minimumSize": [
-        24,
-        24
-      ],
-      "scaling": "nine_slice",
-      "edgePolicy": "stretch",
-      "centerPolicy": "stretch",
-      "alphaMode": "straight",
-      "sha256": "1b2123fe43b9e750f289e475432f4341c583bf8be120dbca33f7d0173077fdf3",
-      "editableSha256": "799e84dcaa3dce1ae54904544b5c82c1c5e4c87c67b738bce5eeb32ab298fc1a"
-    },
-    {
-      "id": "ui.skin.directorate.control.row",
-      "file": "control_row.png",
-      "editableSource": "control_row.svg",
-      "width": 192,
-      "height": 32,
-      "insets": [
-        8,
-        8,
-        8,
-        8
-      ],
-      "contentPadding": [
-        8,
-        8,
-        8,
-        8
-      ],
-      "minimumSize": [
-        24,
-        24
-      ],
-      "scaling": "nine_slice",
-      "edgePolicy": "stretch",
-      "centerPolicy": "stretch",
-      "alphaMode": "straight",
-      "sha256": "dc856274df692def922644923589b1fde32901ccc6922a7d9466422e93fa4511",
-      "editableSha256": "13cca7754a36300dbf0966ae3358a316b8e2c6906ea015b0f7743930d78b1037"
-    },
-    {
-      "id": "ui.skin.directorate.control.row_compact",
-      "file": "control_row_compact.png",
-      "editableSource": "control_row_compact.svg",
-      "width": 128,
-      "height": 24,
-      "insets": [
-        6,
-        6,
-        6,
-        6
-      ],
-      "contentPadding": [
-        6,
-        6,
-        6,
-        6
-      ],
-      "minimumSize": [
-        20,
-        20
-      ],
-      "scaling": "nine_slice",
-      "edgePolicy": "stretch",
-      "centerPolicy": "stretch",
-      "alphaMode": "straight",
-      "sha256": "d216c4b66dad6a8dd6072ebb328100483a6db7f489689f2262dd1548c597388f",
-      "editableSha256": "3bde8333a474c1e272de0c4ab11dc21f01475ee95082e15d813a2991df418808"
+      "sha256": "08ebe04e26f0ed4bc12c6ad0d2df549e98bc39d945e30214ba0eb73479459c29",
+      "editableSha256": "b79b2f25c234c93a492922eabac2470af7ebb48714028b23dae8ace3a83e9d8b"
     },
     {
       "id": "ui.skin.directorate.control.input",
       "file": "control_input.png",
       "editableSource": "control_input.svg",
-      "width": 192,
-      "height": 40,
+      "width": 96,
+      "height": 80,
+      "density": 2,
       "insets": [
-        10,
-        10,
-        10,
-        10
+        8,
+        8,
+        8,
+        8
       ],
       "contentPadding": [
-        10,
-        10,
-        10,
-        10
+        12,
+        12,
+        12,
+        12
       ],
       "minimumSize": [
-        28,
-        28
+        56,
+        56
       ],
       "scaling": "nine_slice",
       "edgePolicy": "stretch",
       "centerPolicy": "stretch",
       "alphaMode": "straight",
-      "sha256": "6384167d6633f65017f4dbbd18cb814d3e78747b23bddac81b64f470139d04fa",
-      "editableSha256": "b103a5a5b0e357efc97e91b494790c571e0946f5f1407f5640cad45e74b3b7e0"
+      "sha256": "d82eb593acb57524f4acbfd9042955f3fd23a8dce0434b486a7e0ff2fc28f261",
+      "editableSha256": "0f69eac2f53b2ccfadcd6df3131ba92cf805779a890eec669fdaf285f90850dd"
     },
     {
       "id": "ui.skin.directorate.control.dropdown",
       "file": "control_dropdown.png",
       "editableSource": "control_dropdown.svg",
-      "width": 192,
-      "height": 40,
+      "width": 96,
+      "height": 80,
+      "density": 2,
       "insets": [
-        10,
-        10,
-        10,
-        10
+        8,
+        8,
+        8,
+        8
       ],
       "contentPadding": [
-        10,
-        10,
-        10,
-        10
+        12,
+        12,
+        12,
+        12
       ],
       "minimumSize": [
-        28,
-        28
+        56,
+        56
       ],
       "scaling": "nine_slice",
       "edgePolicy": "stretch",
       "centerPolicy": "stretch",
       "alphaMode": "straight",
-      "sha256": "6384167d6633f65017f4dbbd18cb814d3e78747b23bddac81b64f470139d04fa",
-      "editableSha256": "b103a5a5b0e357efc97e91b494790c571e0946f5f1407f5640cad45e74b3b7e0"
+      "sha256": "d82eb593acb57524f4acbfd9042955f3fd23a8dce0434b486a7e0ff2fc28f261",
+      "editableSha256": "0f69eac2f53b2ccfadcd6df3131ba92cf805779a890eec669fdaf285f90850dd"
     },
     {
       "id": "ui.skin.directorate.control.checkbox",
       "file": "control_checkbox.png",
       "editableSource": "control_checkbox.svg",
-      "width": 24,
-      "height": 24,
+      "width": 48,
+      "height": 48,
+      "density": 2,
       "insets": [
-        6,
-        6,
-        6,
-        6
+        8,
+        8,
+        8,
+        8
       ],
       "contentPadding": [
-        6,
-        6,
-        6,
-        6
+        12,
+        12,
+        12,
+        12
       ],
       "minimumSize": [
-        24,
-        24
+        48,
+        48
       ],
       "scaling": "nine_slice",
       "edgePolicy": "stretch",
       "centerPolicy": "stretch",
       "alphaMode": "straight",
-      "sha256": "202c9c98797d82ac108d50b6a5c6d403ed13682abab97ab7bd716bc862cf70a8",
-      "editableSha256": "b27ce7c2c51a3501987345f9cc4b1c72825d688c49cb9dd3f77b7c66d3ece84a"
+      "sha256": "aef7ad0d42c5ba009610c1f1da7db154b21b6973a64544c5481829e5570639c8",
+      "editableSha256": "2a61aac39ace85b76da88504603ce5f3b5fed3c30f02df1e3fdf633fe5b9dbcf"
     },
     {
       "id": "ui.skin.directorate.control.checkmark",
       "file": "control_checkmark.png",
       "editableSource": "control_checkmark.svg",
-      "width": 24,
-      "height": 24,
+      "width": 48,
+      "height": 48,
+      "density": 2,
       "insets": [
         0,
         0,
@@ -543,57 +562,59 @@
         0
       ],
       "contentPadding": [
-        6,
-        6,
-        6,
-        6
+        12,
+        12,
+        12,
+        12
       ],
       "minimumSize": [
-        24,
-        24
+        48,
+        48
       ],
       "scaling": "fixed",
       "edgePolicy": "stretch",
       "centerPolicy": "stretch",
       "alphaMode": "straight",
-      "sha256": "78f496498afa651721f051649256bfe93298e10f1abe5003542843ac4d86425d",
-      "editableSha256": "715b277f62fe51be27029c96caf8a10841bdc036921d4a78fbca8a563d3a8607"
+      "sha256": "c4d62d0199f0db863aacfe46d7fcf62a0694164adffbfbd1c93468528a38ab5c",
+      "editableSha256": "75c86f5c28d401549445a0c768511ce2a1f0621962068437cf460a8c3488fd78"
     },
     {
       "id": "ui.skin.directorate.control.toggle_track",
       "file": "control_toggle_track.png",
       "editableSource": "control_toggle_track.svg",
-      "width": 48,
-      "height": 24,
+      "width": 96,
+      "height": 48,
+      "density": 2,
       "insets": [
-        6,
-        6,
-        6,
-        6
+        8,
+        8,
+        8,
+        8
       ],
       "contentPadding": [
-        6,
-        6,
-        6,
-        6
+        12,
+        12,
+        12,
+        12
       ],
       "minimumSize": [
-        36,
-        24
+        72,
+        48
       ],
       "scaling": "nine_slice",
       "edgePolicy": "stretch",
       "centerPolicy": "stretch",
       "alphaMode": "straight",
-      "sha256": "5a6bae0e1c3254246af8333a251999d5d3621b753fba671e9465c5e700af4c69",
-      "editableSha256": "ac0ab9bdccf69b5213e9d86f03aa23f42ee3512faf71b3bef54c49531c015710"
+      "sha256": "751cbf0dabd616147076d148a1e5a53a4f91b008bfb9400d471b6c00cda64382",
+      "editableSha256": "6563d89cf794e318a6116f9e958bf200898a6bf0ffba6f4d4c8749d99328d91e"
     },
     {
       "id": "ui.skin.directorate.control.toggle_thumb",
       "file": "control_toggle_thumb.png",
       "editableSource": "control_toggle_thumb.svg",
-      "width": 20,
-      "height": 20,
+      "width": 40,
+      "height": 40,
+      "density": 2,
       "insets": [
         0,
         0,
@@ -601,202 +622,149 @@
         0
       ],
       "contentPadding": [
-        6,
-        6,
-        6,
-        6
+        12,
+        12,
+        12,
+        12
       ],
       "minimumSize": [
-        20,
-        20
+        40,
+        40
       ],
       "scaling": "fixed",
       "edgePolicy": "stretch",
       "centerPolicy": "stretch",
       "alphaMode": "straight",
-      "sha256": "b21ba9cddcb930650259fa04edbc68f8a0dd9e64117d12c59292b5cebada44eb",
-      "editableSha256": "4b26f26c6b12af6a995a092aa0bed6f51a1c13f033965c8415d8532ee5109b72"
+      "sha256": "14a2ccbb785225607c0fe32c8bc2ca1a86bee196a48ae37c4463bb8c998d2a8c",
+      "editableSha256": "9caa1bd4faddb136e1d1c87440d9ebcca5870c806d53a7b42d24a42de726ee58"
     },
     {
       "id": "ui.skin.directorate.control.slider_track",
       "file": "control_slider_track.png",
       "editableSource": "control_slider_track.svg",
-      "width": 128,
-      "height": 12,
+      "width": 64,
+      "height": 24,
+      "density": 2,
       "insets": [
-        4,
-        4,
-        4,
-        4
-      ],
-      "contentPadding": [
         6,
         6,
         6,
         6
       ],
-      "minimumSize": [
+      "contentPadding": [
+        12,
+        12,
         12,
         12
+      ],
+      "minimumSize": [
+        24,
+        24
       ],
       "scaling": "nine_slice",
       "edgePolicy": "stretch",
       "centerPolicy": "stretch",
       "alphaMode": "straight",
-      "sha256": "c9d51e90cb7c7c09a578687328b8df61b5a64644a3e7a4bf13f6ecaa989dedc2",
-      "editableSha256": "89225ae3536e959152220135ed6839ce71aeae114db08958fc81afddcdb87d8d"
+      "sha256": "7051988dbe0e205b5e3e2d0bdc9d206642531eea92ec3653536f4490913184bf",
+      "editableSha256": "f5a85e7e975f2850d0d2fe268797615da2fc663d23a5ec56cc9fee9cab8c5332"
     },
     {
       "id": "ui.skin.directorate.control.slider_thumb",
       "file": "control_slider_thumb.png",
       "editableSource": "control_slider_thumb.svg",
-      "width": 20,
-      "height": 28,
+      "width": 40,
+      "height": 56,
+      "density": 2,
       "insets": [
-        6,
-        6,
-        6,
-        6
+        8,
+        8,
+        8,
+        8
       ],
       "contentPadding": [
-        6,
-        6,
-        6,
-        6
+        12,
+        12,
+        12,
+        12
       ],
       "minimumSize": [
-        20,
-        28
+        40,
+        56
       ],
       "scaling": "nine_slice",
       "edgePolicy": "stretch",
       "centerPolicy": "stretch",
       "alphaMode": "straight",
-      "sha256": "3514036195163542ced596a6a138e12345c74239777e733aba37a67ebf73cd1f",
-      "editableSha256": "7a4451e3b110b287dffa45ae5b4002078df1d2796be798d77e287da595115433"
+      "sha256": "8b574605a83b6c25009cfbb9bb2050b6bd9263287608da42807bbc7babeb8dab",
+      "editableSha256": "9dccddf0b3b714927675581883b42f63fc5729a2c06a95da7b65c11d60a6930f"
     },
     {
       "id": "ui.skin.directorate.control.scrollbar_track",
       "file": "control_scrollbar_track.png",
       "editableSource": "control_scrollbar_track.svg",
-      "width": 12,
-      "height": 96,
+      "width": 24,
+      "height": 64,
+      "density": 2,
       "insets": [
-        4,
-        4,
-        4,
-        4
-      ],
-      "contentPadding": [
         6,
         6,
         6,
         6
       ],
-      "minimumSize": [
+      "contentPadding": [
+        12,
+        12,
         12,
         12
+      ],
+      "minimumSize": [
+        24,
+        24
       ],
       "scaling": "nine_slice",
       "edgePolicy": "stretch",
       "centerPolicy": "stretch",
       "alphaMode": "straight",
-      "sha256": "4de4fb0204bebef47b6b04e9210e84006d2e9fb17d2c849438eeed428be63ed3",
-      "editableSha256": "9d19b3f84ce8dc1fbe2339729bdcab694236d125b4517df3cef4d26cf9bfbc0e"
+      "sha256": "24f46f0730bd68d06e3bfaa10494b2ca9e440d73b00bb6ecb00c91547e311726",
+      "editableSha256": "78e5357754308e419e2552f1bfb87308b46c9ff368a9a2eb67061d2a847e8e74"
     },
     {
       "id": "ui.skin.directorate.control.scrollbar_thumb",
       "file": "control_scrollbar_thumb.png",
       "editableSource": "control_scrollbar_thumb.svg",
-      "width": 12,
-      "height": 32,
+      "width": 24,
+      "height": 64,
+      "density": 2,
       "insets": [
-        4,
-        4,
-        4,
-        4
-      ],
-      "contentPadding": [
         6,
         6,
         6,
         6
       ],
-      "minimumSize": [
+      "contentPadding": [
         12,
-        16
+        12,
+        12,
+        12
+      ],
+      "minimumSize": [
+        24,
+        32
       ],
       "scaling": "nine_slice",
       "edgePolicy": "stretch",
       "centerPolicy": "stretch",
       "alphaMode": "straight",
-      "sha256": "997ad6e81448a29739ebeb4108cba7af8e344ac2563699563997ebe0f4192a48",
-      "editableSha256": "7676e6abae5d5726b1b1521e8c6059932063bf57f531dafa85379bd544613ca7"
+      "sha256": "892488237f156f6f19c39bd9ccf03aea09c532ab592ade92929f8baa783cac4f",
+      "editableSha256": "ea3fcd520c7f432ec7a6c79adf72e70fddc56a3a363210045d8f029a95db9953"
     },
     {
       "id": "ui.skin.directorate.control.separator",
       "file": "control_separator.png",
       "editableSource": "control_separator.svg",
       "width": 64,
-      "height": 4,
-      "insets": [
-        1,
-        1,
-        1,
-        1
-      ],
-      "contentPadding": [
-        0,
-        0,
-        0,
-        0
-      ],
-      "minimumSize": [
-        4,
-        4
-      ],
-      "scaling": "nine_slice",
-      "edgePolicy": "stretch",
-      "centerPolicy": "stretch",
-      "alphaMode": "straight",
-      "sha256": "6a28b6b97b7ca775def780272a6e67e0a1e0bcfc9c876cb4e431675bdb66deb0",
-      "editableSha256": "98100b3d419028f12fdbfaf071f6ad1f4347a17def653434bb572834cbfc3c76"
-    },
-    {
-      "id": "ui.skin.directorate.progress.progress_track",
-      "file": "progress_progress_track.png",
-      "editableSource": "progress_progress_track.svg",
-      "width": 128,
-      "height": 12,
-      "insets": [
-        4,
-        4,
-        4,
-        4
-      ],
-      "contentPadding": [
-        6,
-        6,
-        6,
-        6
-      ],
-      "minimumSize": [
-        12,
-        12
-      ],
-      "scaling": "nine_slice",
-      "edgePolicy": "stretch",
-      "centerPolicy": "stretch",
-      "alphaMode": "straight",
-      "sha256": "c9d51e90cb7c7c09a578687328b8df61b5a64644a3e7a4bf13f6ecaa989dedc2",
-      "editableSha256": "89225ae3536e959152220135ed6839ce71aeae114db08958fc81afddcdb87d8d"
-    },
-    {
-      "id": "ui.skin.directorate.progress.progress_fill",
-      "file": "progress_progress_fill.png",
-      "editableSource": "progress_progress_fill.svg",
-      "width": 64,
       "height": 8,
+      "density": 2,
       "insets": [
         2,
         2,
@@ -810,276 +778,345 @@
         0
       ],
       "minimumSize": [
-        6,
-        6
+        8,
+        8
       ],
       "scaling": "nine_slice",
       "edgePolicy": "stretch",
       "centerPolicy": "stretch",
       "alphaMode": "straight",
-      "sha256": "df9a8d2b4e18bfb6c617e2dc8f2b0a398c6f7ab5d73b46ca8bb8e8d0cf1bdbbd",
-      "editableSha256": "5d38217f8d49d817a2f019c08355fab1758bb7808d1fa5d6adf75db9f4cad3c4"
+      "sha256": "eb261a9e4df0781d3d932323d2b4226de27cc7319d46445c3ef08098cca6312b",
+      "editableSha256": "43b2d64ac3244ca81721a7087a11045e0d0d6e0ed8e806a7feae8ae84f00292f"
+    },
+    {
+      "id": "ui.skin.directorate.progress.progress_track",
+      "file": "progress_progress_track.png",
+      "editableSource": "progress_progress_track.svg",
+      "width": 64,
+      "height": 24,
+      "density": 2,
+      "insets": [
+        6,
+        6,
+        6,
+        6
+      ],
+      "contentPadding": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "minimumSize": [
+        24,
+        24
+      ],
+      "scaling": "nine_slice",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "7051988dbe0e205b5e3e2d0bdc9d206642531eea92ec3653536f4490913184bf",
+      "editableSha256": "f5a85e7e975f2850d0d2fe268797615da2fc663d23a5ec56cc9fee9cab8c5332"
+    },
+    {
+      "id": "ui.skin.directorate.progress.progress_fill",
+      "file": "progress_progress_fill.png",
+      "editableSource": "progress_progress_fill.svg",
+      "width": 64,
+      "height": 16,
+      "density": 2,
+      "insets": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        12,
+        12
+      ],
+      "scaling": "nine_slice",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "24e1a2d16dd0187d0791b5d135ff28cbb946e1c51c2f6de1470c536c00fa8fd2",
+      "editableSha256": "47018a10fdca82d75f79d9145099a4da3f776960b1c447fab2be9023a692b691"
     },
     {
       "id": "ui.skin.directorate.overlay.hover",
       "file": "overlay_hover.png",
       "editableSource": "overlay_hover.svg",
       "width": 128,
-      "height": 40,
+      "height": 80,
+      "density": 2,
       "insets": [
-        10,
-        10,
-        10,
-        10
+        30,
+        30,
+        30,
+        30
       ],
       "contentPadding": [
-        10,
-        10,
-        10,
-        10
+        30,
+        30,
+        30,
+        30
       ],
       "minimumSize": [
-        24,
-        24
+        64,
+        64
       ],
       "scaling": "nine_slice",
       "edgePolicy": "stretch",
       "centerPolicy": "stretch",
       "alphaMode": "straight",
-      "sha256": "7acbf51ead73e23bef9199fc9562b2e27c7f2b54555ca335cb51c94186bd8c01",
-      "editableSha256": "f759c6972905cbd86425d85a92a4641fc2dee766c5b913ff0f2f6ccf7b122d70"
+      "sha256": "4d28e435cfb1bf4ccc7a856134aad8caed70117b41b7cdcd4d1f44931f2bc899",
+      "editableSha256": "f6e78bd50ce2e92b0d2cc47a32f21a527cc283f470eded508bc11a587943a1b5"
     },
     {
       "id": "ui.skin.directorate.overlay.pressed",
       "file": "overlay_pressed.png",
       "editableSource": "overlay_pressed.svg",
       "width": 128,
-      "height": 40,
+      "height": 80,
+      "density": 2,
       "insets": [
-        10,
-        10,
-        10,
-        10
+        30,
+        30,
+        30,
+        30
       ],
       "contentPadding": [
-        10,
-        10,
-        10,
-        10
+        30,
+        30,
+        30,
+        30
       ],
       "minimumSize": [
-        24,
-        24
+        64,
+        64
       ],
       "scaling": "nine_slice",
       "edgePolicy": "stretch",
       "centerPolicy": "stretch",
       "alphaMode": "straight",
-      "sha256": "b8072c30f97679100cb41664988ad2bb918f27ead043ab4f84d221706ad86725",
-      "editableSha256": "3b7b05f9469828e00fecd31c7aae1cad6759c87f17c730dbe9d053f16debb4c1"
+      "sha256": "4282f607443437086022c3c94254d940481ce534020022c11138013bdf51163f",
+      "editableSha256": "7a933955423deacb0d85ec7e4c4c9f883c8291c6785f4d658db44d033467e72c"
     },
     {
       "id": "ui.skin.directorate.overlay.focus",
       "file": "overlay_focus.png",
       "editableSource": "overlay_focus.svg",
       "width": 128,
-      "height": 40,
+      "height": 80,
+      "density": 2,
       "insets": [
-        10,
-        10,
-        10,
-        10
+        30,
+        30,
+        30,
+        30
       ],
       "contentPadding": [
-        10,
-        10,
-        10,
-        10
+        30,
+        30,
+        30,
+        30
       ],
       "minimumSize": [
-        24,
-        24
+        64,
+        64
       ],
       "scaling": "nine_slice",
       "edgePolicy": "stretch",
       "centerPolicy": "stretch",
       "alphaMode": "straight",
-      "sha256": "7031f5952ae597556f86a51b72a8a21228b8117465d571c976b1b9b4602f6afe",
-      "editableSha256": "60c990a251bd7d8db6a721e65f9f14e93743ee4a6316bf82ced32df08a3e3484"
+      "sha256": "f184a010866aa631f878265b29d706d36ff7dcd37d70554e7bf44939d89ca037",
+      "editableSha256": "8cf279bce28dd976df8a5bca4a8299ea2b7ddaf3c1268bc00fc1cc684e8d896a"
     },
     {
       "id": "ui.skin.directorate.overlay.selected",
       "file": "overlay_selected.png",
       "editableSource": "overlay_selected.svg",
       "width": 128,
-      "height": 40,
+      "height": 80,
+      "density": 2,
       "insets": [
-        10,
-        10,
-        10,
-        10
+        30,
+        30,
+        30,
+        30
       ],
       "contentPadding": [
-        10,
-        10,
-        10,
-        10
+        30,
+        30,
+        30,
+        30
       ],
       "minimumSize": [
-        24,
-        24
+        64,
+        64
       ],
       "scaling": "nine_slice",
       "edgePolicy": "stretch",
       "centerPolicy": "stretch",
       "alphaMode": "straight",
-      "sha256": "0bc999acfeec9131f12a085d01ff4e86ad59efb09e76d899e397a01d206ddc2b",
-      "editableSha256": "a644f52aaf235c0e4a9b287b99c3260312d36282bbf042f870cbf7b3dd3f9531"
+      "sha256": "eb465d7adde360228b4820dd86760ec13668b44325bcbacbfe0ef9b715d01f7e",
+      "editableSha256": "15ca5b4ae0f6d47686534b264a9b87f10bbe0362064c9160b342f1887fcbc66a"
     },
     {
       "id": "ui.skin.directorate.overlay.disabled",
       "file": "overlay_disabled.png",
       "editableSource": "overlay_disabled.svg",
       "width": 128,
-      "height": 40,
+      "height": 80,
+      "density": 2,
       "insets": [
-        10,
-        10,
-        10,
-        10
+        30,
+        30,
+        30,
+        30
       ],
       "contentPadding": [
-        10,
-        10,
-        10,
-        10
+        30,
+        30,
+        30,
+        30
       ],
       "minimumSize": [
-        24,
-        24
+        64,
+        64
       ],
       "scaling": "nine_slice",
       "edgePolicy": "stretch",
       "centerPolicy": "stretch",
       "alphaMode": "straight",
-      "sha256": "e1ac85751d153bebcb61e0173b781423a8d7af73620503a1a87750dd48834257",
-      "editableSha256": "7f032798e86256a7eca221a54d1a944881bba47ae24c4300d15e09d11d7d0b4b"
+      "sha256": "a77bcec94625476cc3e9155969d1876a8d8d9ac84c4a76b94aaf5ce4472a1fa3",
+      "editableSha256": "b892b75d60cdc8087a2b6dc821c740b544b2d9b1da4bae816d367fa7e2e5f625"
     },
     {
       "id": "ui.skin.directorate.overlay.warning",
       "file": "overlay_warning.png",
       "editableSource": "overlay_warning.svg",
       "width": 128,
-      "height": 40,
+      "height": 80,
+      "density": 2,
       "insets": [
-        10,
-        10,
-        10,
-        10
+        30,
+        30,
+        30,
+        30
       ],
       "contentPadding": [
-        10,
-        10,
-        10,
-        10
+        30,
+        30,
+        30,
+        30
       ],
       "minimumSize": [
-        24,
-        24
+        64,
+        64
       ],
       "scaling": "nine_slice",
       "edgePolicy": "stretch",
       "centerPolicy": "stretch",
       "alphaMode": "straight",
-      "sha256": "7e1aa1d68f4223a6d6fb913409fc9746b68d65d177188f3773b5b6da7baec123",
-      "editableSha256": "390a4e9d19b5ff13be10d08bd9730b335309eb3c020640b4ac0bd5e4029918cb"
+      "sha256": "c6c0281c1522f507518faba73b12a096b70ccc165a3e5611a1b4bca3d51b8e81",
+      "editableSha256": "4336f8a65b4c674b457f1b54232824357f13a835e7205302f4101c22a6c25bbb"
     },
     {
       "id": "ui.skin.directorate.overlay.error",
       "file": "overlay_error.png",
       "editableSource": "overlay_error.svg",
       "width": 128,
-      "height": 40,
+      "height": 80,
+      "density": 2,
       "insets": [
-        10,
-        10,
-        10,
-        10
+        30,
+        30,
+        30,
+        30
       ],
       "contentPadding": [
-        10,
-        10,
-        10,
-        10
+        30,
+        30,
+        30,
+        30
       ],
       "minimumSize": [
-        24,
-        24
+        64,
+        64
       ],
       "scaling": "nine_slice",
       "edgePolicy": "stretch",
       "centerPolicy": "stretch",
       "alphaMode": "straight",
-      "sha256": "8065f6166bf21a63d8e2d4669161de574b510e8577b3c13592cbce60dadaa3d1",
-      "editableSha256": "80354c1259c56b8da8e8b126a31b14bd1d23eded20e1fbf8857420be7d1ff795"
+      "sha256": "f9a4c3719cc5153132432cbd51fc58a23b5b1ef7c18fa77a3b3f0a3221dcd4b6",
+      "editableSha256": "241b573603c6d0c72bea23a52f801c7ee195efd13d3fa90170c3c280a0746bf3"
     },
     {
       "id": "ui.skin.directorate.overlay.pending",
       "file": "overlay_pending.png",
       "editableSource": "overlay_pending.svg",
       "width": 128,
-      "height": 40,
+      "height": 80,
+      "density": 2,
       "insets": [
-        10,
-        10,
-        10,
-        10
+        30,
+        30,
+        30,
+        30
       ],
       "contentPadding": [
-        10,
-        10,
-        10,
-        10
+        30,
+        30,
+        30,
+        30
       ],
       "minimumSize": [
-        24,
-        24
+        64,
+        64
       ],
       "scaling": "nine_slice",
       "edgePolicy": "stretch",
       "centerPolicy": "stretch",
       "alphaMode": "straight",
-      "sha256": "f1131827775918c83eb08e31180f003e26180d958aaaeeec4861bbdd89efa2f8",
-      "editableSha256": "af130a56c7a5eecea4bd47075e35eea730f245fb2bf351bdf9908ed4ffe5c916"
+      "sha256": "2144046d6d83c31c092696cbea7b6737dce06eb0153d8f10abd314e597964955",
+      "editableSha256": "31481aad71a050b8eb80e1dbdaf7a4411a6c110a9fea837e507f5026ef6b49c8"
     },
     {
       "id": "ui.skin.directorate.overlay.accepted",
       "file": "overlay_accepted.png",
       "editableSource": "overlay_accepted.svg",
       "width": 128,
-      "height": 40,
+      "height": 80,
+      "density": 2,
       "insets": [
-        10,
-        10,
-        10,
-        10
+        30,
+        30,
+        30,
+        30
       ],
       "contentPadding": [
-        10,
-        10,
-        10,
-        10
+        30,
+        30,
+        30,
+        30
       ],
       "minimumSize": [
-        24,
-        24
+        64,
+        64
       ],
       "scaling": "nine_slice",
       "edgePolicy": "stretch",
       "centerPolicy": "stretch",
       "alphaMode": "straight",
-      "sha256": "97b3c2e7da805ecc088a2d7c344c0eb0d340b73e4915c282eba9c77533984de8",
-      "editableSha256": "6b455609a75b5fd6e51a36da1ff13be99fac508914c42a1c98cfd358f44bd157"
+      "sha256": "62595ff143f751dd81481eec4a7e136653190f8bc644f87ce3cbed8e763b57c9",
+      "editableSha256": "6d0ad29f4966f435945f26959650b511f63c8dd66ae3d17dbf60f7125e867cbe"
     }
   ],
   "states": {
@@ -1142,6 +1179,7 @@
     "Control glyphs and live labels are separate; dropdown needs a semantic chevron.",
     "Normal means the base sprite with no overlay; focus and selected may coexist.",
     "Do not scale below minimumSize; choose compact variants or relayout.",
+    "All catalog sizes are source pixels; density is source pixels per logical unit.",
     "Bounds are the full PNG; the outermost pixel perimeter is transparent.",
     "Atlas extrusion, renderer mapping and consumer integration are subsequent work."
   ]

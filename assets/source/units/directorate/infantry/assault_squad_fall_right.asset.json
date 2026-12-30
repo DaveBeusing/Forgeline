@@ -1,0 +1,7 @@
+{
+  "id": "animation.directorate.assault_squad.fall_right",
+  "type": "animation",
+  "source": "../authoring/infantry/assault_squad.glb",
+  "skeletalAnimation": true,
+  "animationClip": "fall_right"
+}

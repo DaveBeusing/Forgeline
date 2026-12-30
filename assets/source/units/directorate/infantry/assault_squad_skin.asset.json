@@ -1,0 +1,62 @@
+{
+  "id": "skin.directorate.assault_squad",
+  "type": "skin",
+  "source": "../authoring/infantry/assault_squad.glb",
+  "materialReferences": [
+    "material.directorate.unit.rifle_squad"
+  ],
+  "animationReferences": [
+    "animation.directorate.assault_squad.idle",
+    "animation.directorate.assault_squad.walk",
+    "animation.directorate.assault_squad.run",
+    "animation.directorate.assault_squad.aim",
+    "animation.directorate.assault_squad.fire",
+    "animation.directorate.assault_squad.reload",
+    "animation.directorate.assault_squad.hit",
+    "animation.directorate.assault_squad.suppression",
+    "animation.directorate.assault_squad.death",
+    "animation.directorate.assault_squad.cover",
+    "animation.directorate.assault_squad.pinned",
+    "animation.directorate.assault_squad.crouch_fire",
+    "animation.directorate.assault_squad.crouch_walk",
+    "animation.directorate.assault_squad.sprint",
+    "animation.directorate.assault_squad.crouch_run",
+    "animation.directorate.assault_squad.crawl",
+    "animation.directorate.assault_squad.step_left",
+    "animation.directorate.assault_squad.step_right",
+    "animation.directorate.assault_squad.step_back",
+    "animation.directorate.assault_squad.turn_left",
+    "animation.directorate.assault_squad.turn_right",
+    "animation.directorate.assault_squad.idle_check",
+    "animation.directorate.assault_squad.idle_radio",
+    "animation.directorate.assault_squad.idle_kneel",
+    "animation.directorate.assault_squad.prone_fire",
+    "animation.directorate.assault_squad.launcher_aim",
+    "animation.directorate.assault_squad.crouch_reload",
+    "animation.directorate.assault_squad.prone_reload",
+    "animation.directorate.assault_squad.signal",
+    "animation.directorate.assault_squad.hit_ahead",
+    "animation.directorate.assault_squad.hit_left",
+    "animation.directorate.assault_squad.hit_right",
+    "animation.directorate.assault_squad.fall_ahead",
+    "animation.directorate.assault_squad.fall_back",
+    "animation.directorate.assault_squad.fall_left",
+    "animation.directorate.assault_squad.fall_right",
+    "animation.directorate.assault_squad.blown_ahead",
+    "animation.directorate.assault_squad.blown_back"
+  ],
+  "sockets": [
+    {
+      "name": "weapon_muzzle",
+      "x": 0.073709,
+      "y": 0.073892,
+      "z": 0.520987
+    }
+  ],
+  "skinSockets": [
+    {
+      "name": "weapon_muzzle",
+      "joint": "member_0_weapon"
+    }
+  ]
+}
