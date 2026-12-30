@@ -96,7 +96,9 @@ public static class StrategicMapAudit
         var starts = map.Starts.OrderBy(s => s.Player.Value).ToArray();
         var resources = map.Resources.OrderBy(r => r.Key, StringComparer.Ordinal).ToArray();
         var gridSettings = new NavigationGridSettings { CellSizeMeters = 16, StaticObstacleClearanceMeters = .5f };
-        var sectors = new NavigationSectorSettings { SectorSizeCells = 8 };
+        // Maps with a river or with bases in opposite corners are turned, not mirrored.
+        bool turned = map.Rivers.Count > 0 || map.Starts.Count == 2 && MathF.Abs(map.Starts[0].Position.Z - map.Starts[1].Position.Z) > 800;
+        var sectors = new NavigationSectorSettings { SectorSizeCells = 8, SplitSectors = map.Rivers.Count > 0 };
         int queryCount = 0;
 
         void Diagnose(string severity, string code, string state, string movement, ulong player,
@@ -168,7 +170,7 @@ public static class StrategicMapAudit
                     foreach (var resource in resources)
                     {
                         // Four-neighbor flood has the same components as no-corner-cut eight-neighbor navigation.
-                        bool approachFound = TryApproach(grid, reachable, resource, out Vector3 approach);
+                        bool approachFound = TryApproach(grid, reachable, resource, turned ? start.Position : null, out Vector3 approach);
                         var route = Route("Resource", resource.Key, approachFound ? approach : resource.Center, approachFound);
                         resourceRoutes.Add(resource.Key, route);
                         if (state.Key == "Baseline" && route.AccessibleDistanceMeters is null)
@@ -317,7 +319,7 @@ public static class StrategicMapAudit
     }
 
     private static bool TryApproach(NavigationGrid grid, bool[] reachable,
-        BattlefieldResourceDepositDefinition resource, out Vector3 approach)
+        BattlefieldResourceDepositDefinition resource, Vector3? nearTo, out Vector3 approach)
     {
         approach = default;
         float maximum = MathF.Max(resource.HalfExtents.X, resource.HalfExtents.Z) + 128;
@@ -333,7 +335,9 @@ public static class StrategicMapAudit
             var center = grid.GetCellCenter(cell);
             float dx = center.X - resource.Center.X, dz = center.Z - resource.Center.Z;
             float squared = dx * dx + dz * dz;
-            if (squared > best || (found && squared == best)) continue;
+            // Of equally close cells the one toward the start counts on turned maps,
+            // because a fixed order would lengthen the way of one side.
+            if (squared > best || (found && squared == best && !(nearTo is { } from && Vector3.DistanceSquared(center, from) < Vector3.DistanceSquared(approach, from)))) continue;
             best = squared;
             approach = center;
             found = true;

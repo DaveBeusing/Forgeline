@@ -1,4 +1,5 @@
 using System.Numerics;
+using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Ecs;
 using ForgeLine.Intelligence;
@@ -23,23 +24,26 @@ public sealed partial class BattlefieldIntelligenceSystem
             if (!entities.GetComponent<AirMovementState>(entity).IsAirborne ||
                 !entities.TryGetComponent(entity, out IntelligenceSignature signature)) continue;
             Vector3 position = entities.GetComponent<WorldTransform>(entity).Position;
-            float noise = entities.TryGetComponent(entity, out AirMovement movement) ? movement.NoiseRangeMeters : 0.0f;
+            bool known = entities.TryGetComponent(entity, out AirMovement movement);
+            float noise = known ? movement.NoiseRangeMeters : 0.0f;
+            float sighting = known && movement.SightingRangeMeters > 0.0f ? movement.SightingRangeMeters : float.PositiveInfinity;
             bool high = _visualOcclusion is null || _visualOcclusion.HeightAboveGround(position) >= HighTargetMeters;
-            _airTargets.Add(new AirTarget(entity, signature, position, noise, high));
+            _airTargets.Add(new AirTarget(entity, signature, position, noise, sighting, high));
         }
     }
 
     private static bool IsAirborne(EntityRegistry entities, EntityId entity) =>
         entities.TryGetComponent(entity, out AirMovementState state) && state.IsAirborne;
 
-    private void ScanAir(SimulationContext context, EntityId sensorEntity, in VisualSensorState sensor, Vector3 position, ref int budget)
+    private void ScanAir(SimulationContext context, EntityId sensorEntity, in VisualSensorState sensor, in Sight sight, ref int budget)
     {
+        Vector3 position = sight.From;
         int first = FirstAirTarget(context.Tick, sensorEntity, sensor.UpdateIntervalTicks);
         for (int index = 0; index < _airTargets.Count; index++)
         {
             AirTarget target = _airTargets[(first + index) % _airTargets.Count];
             if (target.Signature.Faction == sensor.Faction || !target.Signature.VisualDetectable ||
-                VehicleDockPose.HorizontalDistanceSquared(position, target.Position) > sensor.RangeMeters * sensor.RangeMeters) continue;
+                MathF.Min(sight.RangeTo(target.Position), target.SightingRangeMeters) is var range && VehicleDockPose.HorizontalDistanceSquared(position, target.Position) > range * range) continue;
             CountCandidate();
             if (!VisualClear(context, sensor.Faction, sensorEntity, target.Entity, position, target.Position, ref budget)) continue;
             Observe(context, sensor.Faction, target, IntelligenceState.Identified);
@@ -68,7 +72,8 @@ public sealed partial class BattlefieldIntelligenceSystem
     // Everyone on the ground who can see can also hear. Hills and woods do not stop the sound.
     private void ProcessSounds(SimulationContext context)
     {
-        if (!_airTargets.Exists(static target => target.NoiseRangeMeters > 0.0f)) return;
+        CollectLoudShots(context);
+        if (_loudShots.Count == 0 && !_airTargets.Exists(static target => target.NoiseRangeMeters > 0.0f)) return;
         foreach (EntityId listener in context.Entities.Query<VisualSensorState, WorldTransform>(QueryIterationOrder.StableByEntityIndex))
         {
             VisualSensorState sensor = context.Entities.GetComponent<VisualSensorState>(listener);
@@ -79,6 +84,42 @@ public sealed partial class BattlefieldIntelligenceSystem
                 if (target.Signature.Faction == sensor.Faction || VehicleDockPose.HorizontalDistanceSquared(position, target.Position) >
                     target.NoiseRangeMeters * target.NoiseRangeMeters) continue;
                 _intelligence.Hear(sensor.Faction, target.Entity, target.Position, context.Tick);
+            }
+
+            foreach ((EntityId shooter, FactionId side, LoudShot shot) in _loudShots)
+                if (side != sensor.Faction && VehicleDockPose.HorizontalDistanceSquared(position, shot.From) <= shot.HeardMeters * shot.HeardMeters)
+                    _intelligence.Hear(sensor.Faction, shooter, shot.From, context.Tick, isAir: false);
+        }
+    }
+
+    private void CollectLoudShots(SimulationContext context)
+    {
+        _loudShots.Clear();
+        if (context.Entities.GetComponentCount<LoudShot>() == 0) return;
+        foreach (EntityId shooter in context.Entities.Query<LoudShot, Combatant>(QueryIterationOrder.StableByEntityIndex))
+        {
+            LoudShot shot = context.Entities.GetComponent<LoudShot>(shooter);
+            if (shot.IsNoticed(context.Tick)) _loudShots.Add((shooter, context.Entities.GetComponent<Combatant>(shooter).Faction, shot));
+        }
+    }
+
+    // A strong sender tells everybody where it is, but only roughly. Hills and woods do not hide it.
+    private void LocateJammers(SimulationContext context)
+    {
+        EntityRegistry entities = context.Entities;
+        if (entities.GetComponentCount<Jammer>() == 0) return;
+        foreach (EntityId unit in entities.Query<Jammer, WorldTransform>(QueryIterationOrder.StableByEntityIndex))
+        {
+            Jammer jammer = entities.GetComponent<Jammer>(unit);
+            if (!jammer.IsActive || !entities.TryGetComponent(unit, out IntelligenceSignature signature)) continue;
+            Vector3 place = entities.GetComponent<WorldTransform>(unit).Position;
+            float range = jammer.Setup.LocatedFromMeters * jammer.Setup.LocatedFromMeters;
+            foreach (EntityId listener in entities.Query<VisualSensorState, WorldTransform>(QueryIterationOrder.StableByEntityIndex))
+            {
+                VisualSensorState sensor = entities.GetComponent<VisualSensorState>(listener);
+                if (sensor.Faction == signature.Faction || !IsSensorDue(context.Tick, listener, sensor.UpdateIntervalTicks) ||
+                    VehicleDockPose.HorizontalDistanceSquared(entities.GetComponent<WorldTransform>(listener).Position, place) > range) continue;
+                _intelligence.Hear(sensor.Faction, unit, place, context.Tick, isAir: false, Jammer.LocatedCellMeters);
             }
         }
     }
@@ -119,5 +160,5 @@ public sealed partial class BattlefieldIntelligenceSystem
     }
 
     private readonly record struct AirTarget(EntityId Entity, IntelligenceSignature Signature, Vector3 Position,
-        float NoiseRangeMeters, bool IsHigh);
+        float NoiseRangeMeters, float SightingRangeMeters, bool IsHigh);
 }

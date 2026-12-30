@@ -85,7 +85,7 @@ internal sealed class MatchPacingObserver
                 counters.HasSupply = true;
                 if (supply.Status != BattlefieldSupplyStatus.Supplied) counters.Shortage = true;
             }
-            if (entities.TryGetComponent(entity, out UnitIdentity unit) &&
+            if (entities.TryGetComponent(entity, out UnitIdentity unit) && !unit.Roles.Has(UnitRole.Drone) &&
                 _runtime.Services.UnitDefinitions.TryGet(unit.UnitId, out var definition) && definition.CargoCapacity <= 0 &&
                 entities.HasComponent<Combatant>(entity) && entities.TryGetComponent(entity, out WorldTransform transform) &&
                 (!entities.TryGetComponent(entity, out HealthState health) || !health.IsDepleted))

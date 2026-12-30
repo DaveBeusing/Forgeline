@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using ForgeLine.Assets;
+using ForgeLine.Combat;
 using ForgeLine.Economy;
 using ForgeLine.Game;
 using ForgeLine.Input;

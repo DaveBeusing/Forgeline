@@ -1,0 +1,20 @@
+{
+  "id": "mesh.world.settlement.damage.desert_wall_clay.ruined",
+  "type": "mesh",
+  "source": "desert_wall_clay.ruined.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.damage.desert_wall_clay.ruined_lod1",
+      "maxDistance": 200
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.settlement.damage.desert_wall_clay.ruined_lod2",
+      "maxDistance": 600
+    }
+  ]
+}

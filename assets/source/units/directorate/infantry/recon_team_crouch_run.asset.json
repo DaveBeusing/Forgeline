@@ -1,0 +1,7 @@
+{
+  "id": "animation.directorate.recon_team.crouch_run",
+  "type": "animation",
+  "source": "../authoring/infantry/recon_team.glb",
+  "skeletalAnimation": true,
+  "animationClip": "crouch_run"
+}

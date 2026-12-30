@@ -1,0 +1,15 @@
+{
+  "id": "mesh.world.settlement.yard_log_pile",
+  "type": "mesh",
+  "source": "yard_log_pile.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.yard_log_pile_lod1",
+      "maxDistance": 200
+    }
+  ]
+}

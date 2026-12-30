@@ -159,8 +159,10 @@ float4 PSMain(PixelInput input) : SV_Target0
     // Slightly warm, because the sky at dusk and night colors the ground blue.
     // Zero for everything else, and for all when the player turns it off.
     float rim = 1.0f - saturate(dot(worldNormal, PbrNormalize(input.WorldView, worldNormal)));
+    // Things that belong to the map carry a trace of light that only marks them, see ScenerySelection.cs.hlsl.
+    bool old = input.UnitLight > 0 && input.UnitLight < .00075;
     float3 unitLight =
-        input.UnitLight * dot(input.SceneAmbientExposure.rgb, float3(0.2126f, 0.7152f, 0.0722f)) * float3(1.15f, 1.0f, 0.75f) *
+        (old ? 0 : input.UnitLight) * dot(input.SceneAmbientExposure.rgb, float3(0.2126f, 0.7152f, 0.0722f)) * float3(1.15f, 1.0f, 0.75f) *
         (0.2f * (0.25f + baseColor.rgb) * (0.35f + 0.65f * saturate(worldNormal.y)) +
             3.0f * rim * rim * rim * saturate(worldNormal.y + 0.5f));
 #ifdef DECAL
@@ -169,7 +171,8 @@ float4 PSMain(PixelInput input) : SV_Target0
     // The pictures of the plants show their snow already.
     SnowShare = .35;
 #else
-    SnowShare = (1 - TeamShare(material)) * (input.UnitLight > 0 ? .55 : 1);
+    SnowShare = (1 - TeamShare(material)) * (input.UnitLight > 0 && !old ? .55 : 1);
+    MossShare = old ? 1 : 0;
 #endif
     float3 color =
         ApplySceneLighting(

@@ -117,6 +117,10 @@ def loop(kind: str, seconds: float, rng: np.random.Generator) -> np.ndarray:
         if kind.endswith('move'): x+=.16*periodic_noise(n,rng,100,3600)*(1+.2*harmonic(6))
         if kind.startswith('tank'): x+=.15*periodic_noise(n,rng,450,3000)*np.maximum(0,harmonic(9))**8
         return x
+    if kind=='drone':
+        # Four small rotors that never turn at quite the same speed, so they beat against each other.
+        x=sum((.55/(j**1.25))*harmonic(hz*j,.7*i+.4*j)*(1+.12*harmonic(3+i)) for i,hz in enumerate((186,191.5,197,203.25)) for j in range(1,9))
+        return np.tanh(x*.8)*.55+.10*periodic_noise(n,rng,900,6200)*(1+.3*harmonic(5.5))
     f={'extractor':44,'smelter':61,'refinery':47,'factory':73,'power_plant':50,'depot':38,
        'wind':.25,'industrial':42,'battlefield':31}.get(kind,50)
     if kind=='wind':
@@ -266,6 +270,7 @@ def build(root: Path) -> list[dict]:
     add('combat','incoming_artillery',1.4,lambda s,r:mechanism('incoming_artillery',s,r),-16)
     for k in ['victory','defeat']:
         add('events',k,2.7,lambda s,r,k=k:notification(k,s,r),-15,stereo=True,bus='alerts')
+    add('vehicles','drone_loop',4,lambda s,r:loop('drone',s,r),-20,True,event='drone')
     manifest={'schema_version':1,'pack_name':'FORGELINE Industrial Sound Library','design_revision':'1.0.0',
               'reviewed_master':REVISION,'runtime_manifest_supported_by_master':False,
               'authoring':'Original deterministic DSP; no external sound samples.',

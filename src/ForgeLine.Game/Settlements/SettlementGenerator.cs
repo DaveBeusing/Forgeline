@@ -9,23 +9,28 @@ namespace ForgeLine.Game;
 /// </summary>
 public static class SettlementGenerator
 {
+    public const int LowestDensityPermille = 250, HighestDensityPermille = 2000;
     public const string CountrysideProfile = "settlement.countryside.v1";
     public const string TownProfile = "settlement.town.v1";
     public const string IndustrialProfile = "settlement.industrial.v1";
+    /// <summary>Walled yards, markets and palm gardens. Belongs to maps with the desert climate.</summary>
+    public const string DesertProfile = "settlement.desert.v1", DesertTownProfile = "settlement.desert_town.v1";
+
+    public static bool IsDesert(string? id) => id is DesertProfile or DesertTownProfile;
     /// <summary>A later attempt uses other places when the strategic audit rejects a plan. The last ones also move the towns away from the middle and build fewer.</summary>
     public const int MaximumAttempts = 8;
 
-    public static bool IsProfile(string id) => id is CountrysideProfile or TownProfile or IndustrialProfile;
+    public static bool IsProfile(string id) => id is CountrysideProfile or TownProfile or IndustrialProfile || IsDesert(id);
 
     public static SettlementPlan Generate(BattlefieldDefinition map, ITerrainQuery terrain, WorldGenerationRecipe recipe,
-        string profile, int attempt = 0, CancellationToken cancellationToken = default)
+        string profile, int attempt = 0, int densityPermille = 1000, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(terrain);
         ArgumentNullException.ThrowIfNull(recipe);
         ArgumentOutOfRangeException.ThrowIfNegative(attempt);
         if (!IsProfile(profile)) throw new ArgumentException("Unknown settlement profile.", nameof(profile));
-        return new SettlementBuilder(map, terrain, recipe, attempt, cancellationToken).Build(profile);
+        return new SettlementBuilder(map, terrain, recipe, attempt, cancellationToken).Build(profile, densityPermille);
     }
 
     /// <summary>Adds the places to a map: scenery, obstacles and cover.</summary>
@@ -39,7 +44,7 @@ public static class SettlementGenerator
         return new(map.Metadata, map.Starts.ToArray(), map.Resources.ToArray(), map.WorldObjects.ToArray(), map.Sites.ToArray(),
             map.RoadNodes.ToArray(), map.RoadEdges.ToArray(), map.Crossings.ToArray(), map.Objectives.ToArray(),
             [.. map.StaticNavigationObstacles, .. plan.Obstacles], map.TerrainVisual)
-        { MapRevision = mapRevision, TacticalAreas = new([.. map.TacticalAreas.Areas, .. cover]), Settlement = plan };
+        { MapRevision = mapRevision, TacticalAreas = new([.. map.TacticalAreas.Areas, .. cover]), Settlement = plan, Rivers = map.Rivers };
     }
 }
 
@@ -52,7 +57,7 @@ internal sealed class SettlementDraw(WorldGenerationSequence sequence)
     internal T Pick<T>(IReadOnlyList<T> items) => items[Range(0, items.Count - 1)];
 }
 
-internal sealed class SettlementBuilder
+internal sealed partial class SettlementBuilder
 {
     private const int Meter = 1000;
     private const int QuarterTurn = SettlementFrame.Steps / 4, HalfTurn = SettlementFrame.Steps / 2;
@@ -65,6 +70,7 @@ internal sealed class SettlementBuilder
     /// <summary>Links of generated roads are one navigation cell long.</summary>
     private const int LongestCellLink = 24 * Meter;
     private const int FieldTile = 8 * Meter, LargestFieldStep = 450;
+    private const int BridgeBonus = 40;
     private const int SlopeCell = 16;
     private const float SteepestNormal = .9925f;
     private const SettlementUse Occupied = SettlementUse.Reserved | SettlementUse.Road | SettlementUse.Building | SettlementUse.Street | SettlementUse.Object;
@@ -88,6 +94,8 @@ internal sealed class SettlementBuilder
     private readonly bool[] _steep;
     private readonly List<RoadPoint[]> _roads;
     private readonly RoadPoint[] _roadPoints;
+    // Both are empty on a map without a river, whose settlements stay where they always were.
+    private readonly RoadPoint[] _bridgeRoads, _banks;
     private readonly List<SettlementObject> _objects = [];
     private readonly List<SettlementStreet> _streets = [];
     private readonly List<SettlementGround> _grounds = [];
@@ -111,10 +119,29 @@ internal sealed class SettlementBuilder
         Reserve();
         _roads = TraceRoads(map);
         _roadPoints = [.. _roads.SelectMany(r => r)];
+        var bridges = map.Rivers.Count == 0 ? [] : map.Crossings.Select(c => (X: Millimeters(c.Position.X), Z: Millimeters(c.Position.Z))).ToArray();
+        _bridgeRoads = [.. _roadPoints.Where(p => bridges.Any(b => Length(p.X - b.X, p.Z - b.Z) is > 90 * Meter and < 420 * Meter))];
+        _banks = [.. map.Rivers.SelectMany(river => Enumerable.Range(1, _heightMeters / 48 - 1).Select(i =>
+        {
+            RiverPoint before = river.At(i * 48 - 24), at = river.At(i * 48), after = river.At(i * 48 + 24);
+            return new RoadPoint(Millimeters(at.X), Millimeters(at.Z), SettlementFrame.Along(Millimeters(after.X - before.X), Millimeters(after.Z - before.Z)));
+        }))];
     }
 
-    internal SettlementPlan Build(string profile)
+    internal SettlementPlan Build(string profile, int densityPermille = 1000)
     {
+        if (SettlementGenerator.IsDesert(profile))
+        {
+            bool city = profile == SettlementGenerator.DesertTownProfile;
+            Repeat(1, city ? 3 : 0, DesertTown, omitted: Math.Max(0, _attempt - SettlementGenerator.MaximumAttempts / 2));
+            Repeat(2, city ? 3 : 8, DesertVillage);
+            Repeat(5, city ? 8 : 18, DesertFarm);
+            densityPermille = 1000;
+            Repeat(6, 26, DesertGrove);
+            Repeat(8, 220, DesertRocks);
+            for (int road = 0; road < _roads.Count; road++) LineRoad(_roads[road], Draw(7, road), trees: false);
+            return new([.. _objects], [.. _streets], [.. _grounds], [.. _places], [.. _obstacles], _raster);
+        }
         // Numbers for a map of 3072 m; other sizes scale with the area.
         var (villages, towns, estates, factories, farms, fields) = profile switch
         {
@@ -128,6 +155,7 @@ internal sealed class SettlementBuilder
         Repeat(3, factories, Factory);
         Repeat(4, estates, Estate);
         Repeat(5, farms, Farm);
+        densityPermille = 1000;
         Repeat(6, fields, Field);
         for (int road = 0; road < _roads.Count; road++) LineRoad(_roads[road], Draw(7, road));
         return new([.. _objects], [.. _streets], [.. _grounds], [.. _places], [.. _obstacles], _raster);
@@ -136,7 +164,7 @@ internal sealed class SettlementBuilder
         {
             long area = (long)_widthMeters * _heightMeters;
             const long reference = 3072L * 3072;
-            count = count == 0 ? 0 : (int)Math.Max(1, (count * area + reference / 2) / reference) - omitted;
+            count = count == 0 ? 0 : (int)Math.Max(1, (count * area * densityPermille / 1000 + reference / 2) / reference) - omitted;
             for (int index = 0; index < count; index++)
             {
                 _cancellation.ThrowIfCancellationRequested();
@@ -196,7 +224,6 @@ internal sealed class SettlementBuilder
             Area(site.BuildArea.Minimum.X, site.BuildArea.Minimum.Z, site.BuildArea.Maximum.X, site.BuildArea.Maximum.Z, 20 * Meter);
         foreach (var deposit in _map.Resources)
             Area(deposit.Center.X - 60, deposit.Center.Z - 60, deposit.Center.X + 60, deposit.Center.Z + 60, 16 * Meter);
-        // Generated maps have none of these when their settlements are built.
         foreach (var crossing in _map.Crossings)
             Area(crossing.PassageBounds.Minimum.X, crossing.PassageBounds.Minimum.Z, crossing.PassageBounds.Maximum.X, crossing.PassageBounds.Maximum.Z, 60 * Meter);
         foreach (var obstacle in _map.StaticNavigationObstacles)
@@ -224,7 +251,8 @@ internal sealed class SettlementBuilder
     {
         var positions = map.RoadNodes.ToDictionary(n => n.Key, n => (X: Millimeters(n.Position.X), Z: Millimeters(n.Position.Z)), StringComparer.Ordinal);
         // Authored maps draw each link as one straight road between its nodes.
-        if (map.RoadEdges.Any(e => Length(positions[e.DestinationNodeKey].X - positions[e.SourceNodeKey].X,
+        var crossed = map.Crossings.Select(c => c.LogisticsEdgeKey).ToHashSet(StringComparer.Ordinal);
+        if (map.RoadEdges.Any(e => (map.Rivers.Count == 0 || !crossed.Contains(e.Key)) && Length(positions[e.DestinationNodeKey].X - positions[e.SourceNodeKey].X,
             positions[e.DestinationNodeKey].Z - positions[e.SourceNodeKey].Z) > LongestCellLink))
             return [.. map.RoadEdges.Where(e => map.Crossings.All(c => c.LogisticsEdgeKey != e.Key))
                 .Select(e => Straight(positions[e.SourceNodeKey], positions[e.DestinationNodeKey]))];
@@ -232,6 +260,7 @@ internal sealed class SettlementBuilder
         foreach (string key in positions.Keys) neighbors.Add(key, new(StringComparer.Ordinal));
         foreach (var edge in map.RoadEdges)
         {
+            if (crossed.Contains(edge.Key)) continue;
             neighbors[edge.SourceNodeKey].Add(edge.DestinationNodeKey);
             neighbors[edge.DestinationNodeKey].Add(edge.SourceNodeKey);
         }
@@ -377,22 +406,25 @@ internal sealed class SettlementBuilder
     /// The best of several places for a rectangle. Its negative V side faces the road from which it was found.
     /// </summary>
     private SettlementFrame? FindPlace(SettlementDraw draw, long halfU, long halfV, bool onRoad, int minimumDistance = 34, int maximumDistance = 110,
-        int required = 82, int remote = 1, bool central = false)
+        int required = 82, int remote = 1, bool central = false, bool crossing = false)
     {
+        // Towns grow where a road reaches a bridge or a ford.
+        crossing = crossing && _bridgeRoads.Length > 0 && (central || draw.Chance(65));
         SettlementFrame? best = null;
         int bestScore = required - 1;
         for (int candidate = 0; candidate < 64 && (central || bestScore < 98); candidate++)
         {
-            var road = draw.Pick(_roadPoints);
+            var road = draw.Pick(crossing && candidate < 48 ? _bridgeRoads : _roadPoints);
             var frame = new SettlementFrame(road.X, road.Z, road.Step + (draw.Chance(50) ? HalfTurn : 0));
             // The roads of a map leave its middle and its corners empty. Some places lie there on their own.
-            if (!onRoad) frame = candidate % 5 < remote
+            if (!onRoad) frame = candidate % 5 < remote && !(crossing && candidate < 48)
                 ? new(draw.Range(0, _widthMeters) * (long)Meter, draw.Range(0, _heightMeters) * (long)Meter, frame.Step)
                 : frame.At(0, halfV + draw.Range(minimumDistance, maximumDistance) * Meter);
             int score = Score(frame, halfU, halfV, onRoad);
             if (score < required) continue;
             // The largest places belong between the two sides, where the fighting is.
             if (central) score += (int)(60 - Length(frame.X - _widthMeters * 500L, frame.Z - Front(frame.Z)) * 60 / (_widthMeters * 700L));
+            if (central && crossing && candidate < 48) score += BridgeBonus;
             if (score > bestScore) (bestScore, best) = (score, frame);
         }
         return best;
@@ -444,7 +476,7 @@ internal sealed class SettlementBuilder
     private void Village(SettlementDraw draw)
     {
         const int halfU = 140 * Meter, halfV = 104 * Meter;
-        if (FindPlace(draw, halfU, halfV, onRoad: true, required: 70) is not { } frame) return;
+        if (FindPlace(draw, halfU, halfV, onRoad: true, required: 70, crossing: true) is not { } frame) return;
         Claim(SettlementKind.Village, frame, halfU, halfV);
         int ruins = RuinChance(frame);
         foreach (int side in new[] { 0, HalfTurn })
@@ -496,7 +528,7 @@ internal sealed class SettlementBuilder
         foreach (var (c, r) in new[] { (3, 3), (3, 2), (2, 2) })
         {
             (columns, rows) = (c, r);
-            found = FindPlace(draw, columns * pitchU / 2 + 10 * Meter, rows * pitchV / 2 + 10 * Meter, onRoad: false, 26, 200, 80, central: _attempt < SettlementGenerator.MaximumAttempts / 2);
+            found = FindPlace(draw, columns * pitchU / 2 + 10 * Meter, rows * pitchV / 2 + 10 * Meter, onRoad: false, 26, 200, 80, central: _attempt < SettlementGenerator.MaximumAttempts / 2, crossing: true);
             if (found is not null) break;
         }
         if (found is not { } frame) return;
@@ -663,7 +695,14 @@ internal sealed class SettlementBuilder
         {
             int c = draw.Range(7, 15), r = draw.Range(5, 10);
             SettlementFrame frame;
-            if (_farmland.Count > 0 && draw.Chance(80))
+            if (_banks.Length > 0 && draw.Chance(35))
+            {
+                // Long fields follow the banks, where the valley is level.
+                c += 4;
+                var bank = draw.Pick(_banks);
+                frame = new SettlementFrame(bank.X, bank.Z, bank.Step).At(0, (draw.Chance(50) ? 1 : -1) * ((r * tile / 2) + draw.Range(56, 90) * Meter));
+            }
+            else if (_farmland.Count > 0 && draw.Chance(80))
             {
                 // Fields share the direction of their village and lie next to it.
                 var home = draw.Pick(_farmland);
@@ -828,7 +867,7 @@ internal sealed class SettlementBuilder
         return null;
     }
 
-    private void LineRoad(RoadPoint[] road, SettlementDraw draw)
+    private void LineRoad(RoadPoint[] road, SettlementDraw draw, bool trees = true)
     {
         const SettlementUse open = Occupied | SettlementUse.Field | SettlementUse.Place;
         const int poleSpacing = 46 * Meter, treeSpacing = 12 * Meter, section = 170 * Meter;
@@ -848,7 +887,7 @@ internal sealed class SettlementBuilder
                 sincePole = 0;
                 Place("power_pole", frame, 0, side * 20 * Meter, QuarterTurn, draw, 0, Occupied);
             }
-            if (avenue && sinceTree >= treeSpacing)
+            if (trees && avenue && sinceTree >= treeSpacing)
             {
                 sinceTree = 0;
                 foreach (int edge in new[] { -1, 1 })

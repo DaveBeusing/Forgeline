@@ -55,7 +55,18 @@ public enum PlayerActionRequestKind : byte
     BeginUnloadTargeting = 45,
     SubmitUnload = 46,
     /// <summary>Damaged squads go to the nearest place that sends new soldiers.</summary>
-    ReinforceSquads = 47
+    ReinforceSquads = 47,
+    BeginProtectTargeting = 60,
+    SubmitProtect = 61,
+    CrewsFirst = 62,
+    SpecialistsFirst = 63,
+    NearestFirst = 64,
+    BeginBringTargeting = 65,
+    SubmitBring = 66,
+    BeginDroneTargeting = 70,
+    SubmitDrone = 71,
+    SetFlightHeight = 72,
+    SwitchJammer = 73
 }
 
 public readonly record struct PlayerActionRequest(
@@ -99,6 +110,13 @@ public readonly record struct PlayerActionRequest(
         new(PlayerActionRequestKind.SetFirePolicy, BuildingId.None, default, RecipeId.None, UnitId.None,
             default, false, ProductionPriority.Normal, ProductionRequestMode.OneShot, ResourceId.None, 0,
             TacticalEntities: units.ToArray()) { FirePolicy = policy };
+
+    /// <summary>What a drone does at the target, also while the player still looks for one.</summary>
+    public DroneOrderKind Drone { get; init; }
+
+    public FlightHeight FlightHeight { get; init; }
+
+    public bool JammerOn { get; init; }
 
     public bool AppendOrders { get; init; }
     public uint ExpectedInfrastructureRevision { get; init; }
@@ -393,6 +411,13 @@ public readonly record struct PlayerActionRequest(
     public static PlayerActionRequest Unload(IReadOnlyList<EntityId> entities, Vector3 place, FormationTemplate formation, bool underSmoke) =>
         CreateTactical(PlayerActionRequestKind.SubmitUnload, entities, tacticalWorldTarget: place, tacticalFormation: formation) with { Smoke = underSmoke };
 
+    public static PlayerActionRequest BeginBringTargeting(IReadOnlyList<EntityId> entities) =>
+        CreateTactical(PlayerActionRequestKind.BeginBringTargeting, entities);
+
+    /// <summary>Trucks bring the squads to the place.</summary>
+    public static PlayerActionRequest Bring(IReadOnlyList<EntityId> entities, Vector3 place, FormationTemplate formation) =>
+        CreateTactical(PlayerActionRequestKind.SubmitBring, entities, tacticalWorldTarget: place, tacticalFormation: formation);
+
     public static PlayerActionRequest SetCoverUse(IReadOnlyList<EntityId> entities, bool useCover) =>
         CreateTactical(useCover ? PlayerActionRequestKind.UseCover : PlayerActionRequestKind.StayInPlace, entities);
 
@@ -406,6 +431,35 @@ public readonly record struct PlayerActionRequest(
             AdvanceBehaviour.Careful => PlayerActionRequestKind.AdvanceCareful,
             _ => PlayerActionRequestKind.AdvanceBalanced
         }, entities);
+
+    /// <summary>Whom units with a choice between several groups of targets take first.</summary>
+    public static PlayerActionRequest SetTargetChoice(IReadOnlyList<EntityId> entities, TargetChoice choice) =>
+        CreateTactical(choice switch
+        {
+            TargetChoice.SpecialistsFirst => PlayerActionRequestKind.SpecialistsFirst,
+            TargetChoice.Nearest => PlayerActionRequestKind.NearestFirst,
+            _ => PlayerActionRequestKind.CrewsFirst
+        }, entities);
+
+    public static PlayerActionRequest BeginProtectTargeting(IReadOnlyList<EntityId> entities) =>
+        CreateTactical(PlayerActionRequestKind.BeginProtectTargeting, entities);
+
+    /// <summary>The units stay with an own unit and everybody who travels with it.</summary>
+    public static PlayerActionRequest BeginDroneTargeting(IReadOnlyList<EntityId> entities, DroneOrderKind order) =>
+        CreateTactical(PlayerActionRequestKind.BeginDroneTargeting, entities) with { Drone = order };
+
+    /// <summary>Starts the drones of the selected teams, or gives a new task to those in the air.</summary>
+    public static PlayerActionRequest SendDrone(IReadOnlyList<EntityId> entities, DroneOrderKind order, Vector3 place = default, EntityId target = default) =>
+        CreateTactical(PlayerActionRequestKind.SubmitDrone, entities, tacticalWorldTarget: place) with { Drone = order, TacticalTarget = target };
+
+    public static PlayerActionRequest SwitchJammer(IReadOnlyList<EntityId> entities, bool on) =>
+        CreateTactical(PlayerActionRequestKind.SwitchJammer, entities) with { JammerOn = on };
+
+    public static PlayerActionRequest SetFlightHeight(IReadOnlyList<EntityId> entities, FlightHeight height) =>
+        CreateTactical(PlayerActionRequestKind.SetFlightHeight, entities) with { FlightHeight = height };
+
+    public static PlayerActionRequest Protect(IReadOnlyList<EntityId> entities, EntityId target, Vector3 place) =>
+        CreateTactical(PlayerActionRequestKind.SubmitProtect, entities, tacticalWorldTarget: place) with { TacticalTarget = target };
 
     public static PlayerActionRequest BeginSuppressAreaTargeting(
         IReadOnlyList<EntityId> entities) =>

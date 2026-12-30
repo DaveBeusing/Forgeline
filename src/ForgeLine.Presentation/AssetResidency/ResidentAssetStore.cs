@@ -32,15 +32,15 @@ internal sealed partial class ResidentAssetStore : IDisposable
     private long _residentMeshBytes;
     private long _residentClipBytes;
     private long _residentSkinBytes;
-    internal const int MaximumLoadedSkins = 24;
+    internal const int MaximumLoadedSkins = 32;
     internal const long MaximumSkinCacheBytes = 32 * 1024 * 1024;
-    internal const int MaximumLoadedClips = 320;
+    internal const int MaximumLoadedClips = 448;
     internal const long MaximumClipCacheBytes = 32 * 1024 * 1024;
     private bool _disposed;
     private readonly PreparedAssetSet _prepared;
     private long _residentTextureMipBytes;
     private readonly long _residentBudget;
-    // The integrated complete visual catalog has a conservative logical upper bound of 205,589,016 B.
+    // The desert is the climate with the most models of its own and pins 244,514,872 B of meshes and textures.
     // This pinned-payload policy is separate from allocator/VRAM totals and streaming/frame budgets.
     internal const long MaximumResidentBytes = 256 * 1024 * 1024;
     internal bool RequiredReady { get; private set; }

@@ -1,0 +1,8 @@
+{
+  "id": "unit.directorate.missile_carrier.critical",
+  "type": "mesh",
+  "source": "../sources/combat_support/missile_carrier/critical.gltf",
+  "materialReferences": [
+    "material.directorate.unit.missile_carrier"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "mesh.world.settlement.desert_house_tall",
+  "type": "mesh",
+  "source": "desert_house_tall.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ],
+  "lods": [
+    {
+      "level": 1,
+      "assetId": "mesh.world.settlement.desert_house_tall_lod1",
+      "maxDistance": 260
+    },
+    {
+      "level": 2,
+      "assetId": "mesh.world.settlement.desert_house_tall_lod2",
+      "maxDistance": 780
+    },
+    {
+      "level": 3,
+      "assetId": "mesh.world.settlement.desert_house_tall_lod3",
+      "maxDistance": 1560
+    }
+  ]
+}

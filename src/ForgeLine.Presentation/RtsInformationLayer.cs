@@ -1,4 +1,5 @@
 using System.Numerics;
+using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Game;
 
@@ -19,6 +20,17 @@ public enum RtsUiIcon : byte
     UnitReconnaissance,
     UnitArmor,
     UnitArtillery,
+    UnitAirDefence,
+    UnitObserver,
+    UnitMarksman,
+    UnitPatrol,
+    UnitAssault,
+    UnitTroopTruck,
+    UnitArmouredCarrier,
+    UnitMissileCarrier,
+    UnitDrone,
+    UnitStrikeDrone,
+    UnitJammer,
     UnitLogistics,
     UnitRepair,
     UnitMachineGun,
@@ -93,6 +105,15 @@ public enum RtsUiIcon : byte
     SymbolHelicopter,
     SymbolAircraft,
     SymbolDrone,
+    SymbolObserver,
+    SymbolAssault,
+    SymbolPatrolVehicle,
+    SymbolTroopTruck,
+    SymbolTroopCarrier,
+    SymbolMissileCarrier,
+    SymbolDroneTeam,
+    SymbolAttackDrone,
+    SymbolJamming,
     SymbolCommand,
     SymbolRadar,
     SymbolExtraction,
@@ -300,7 +321,8 @@ public static class RtsCursorResolver
                 TacticalTargetingMode.Attack => RtsCursorKind.Attack,
                 TacticalTargetingMode.AttackMove => RtsCursorKind.AttackMove,
                 TacticalTargetingMode.FireMission or TacticalTargetingMode.SuppressArea => RtsCursorKind.Attack,
-                TacticalTargetingMode.Retreat or TacticalTargetingMode.Rally or TacticalTargetingMode.Unload => RtsCursorKind.Move,
+                TacticalTargetingMode.Retreat or TacticalTargetingMode.Rally or TacticalTargetingMode.Unload or TacticalTargetingMode.BringTo or TacticalTargetingMode.Protect or
+                    TacticalTargetingMode.Drone or TacticalTargetingMode.DroneCircle => RtsCursorKind.Move,
                 _ => RtsCursorKind.Default
             };
         }
@@ -392,7 +414,7 @@ public static class RtsUiIconCatalog
         };
 
     public static RtsUiIcon ResolveUnitRole(UnitId unit) =>
-        MapSymbolCatalog.Unit(unit) is var symbol && MapSymbolCatalog.IsType(symbol) ? MapSymbolCatalog.Picture(symbol) : RtsUiIcon.UnitInfantry;
+        UnitPresentationCatalog.TryGet(unit, out UnitPresentationDefinition? definition) ? definition.Icon : RtsUiIcon.UnitInfantry;
 
     public static RtsUiIcon ResolveBuildingRole(BuildingId building) =>
         building.Value >= ConveyorGeometry.MenuBase ? RtsUiIcon.CommandBuild :
@@ -453,6 +475,17 @@ public static class RtsUiIconCatalog
         Add(RtsUiIcon.UnitReconnaissance, "ui.icon.unit_role.reconnaissance", RtsUiGlyph.Reconnaissance, friendly, "RECON");
         Add(RtsUiIcon.UnitArmor, "ui.icon.unit_role.armor", RtsUiGlyph.Armor, friendly, "ARMOR");
         Add(RtsUiIcon.UnitArtillery, "ui.icon.unit_role.artillery", RtsUiGlyph.Artillery, friendly, "ARTY");
+        Add(RtsUiIcon.UnitAirDefence, "ui.icon.unit_role.air_defence", RtsUiGlyph.Artillery, friendly, "FLAK");
+        Add(RtsUiIcon.UnitObserver, "ui.icon.unit_role.observer", RtsUiGlyph.Infantry, friendly, "RC");
+        Add(RtsUiIcon.UnitMarksman, "ui.icon.unit_role.marksman", RtsUiGlyph.Infantry, friendly, "MK");
+        Add(RtsUiIcon.UnitPatrol, "ui.icon.unit_role.patrol_vehicle", RtsUiGlyph.Reconnaissance, friendly, "PV");
+        Add(RtsUiIcon.UnitAssault, "ui.icon.unit_role.assault_squad", RtsUiGlyph.Infantry, friendly, "AS");
+        Add(RtsUiIcon.UnitTroopTruck, "ui.icon.unit_role.troop_truck", RtsUiGlyph.Truck, friendly, "TT");
+        Add(RtsUiIcon.UnitArmouredCarrier, "ui.icon.unit_role.armoured_carrier", RtsUiGlyph.Truck, friendly, "AC");
+        Add(RtsUiIcon.UnitMissileCarrier, "ui.icon.unit_role.missile_carrier", RtsUiGlyph.Armor, friendly, "MC");
+        Add(RtsUiIcon.UnitDrone, "ui.icon.unit_role.drone", RtsUiGlyph.Reconnaissance, friendly, "DR");
+        Add(RtsUiIcon.UnitStrikeDrone, "ui.icon.unit_role.strike_drone", RtsUiGlyph.Reconnaissance, friendly, "SD");
+        Add(RtsUiIcon.UnitJammer, "ui.icon.unit_role.jammer", RtsUiGlyph.Reconnaissance, friendly, "JM");
         Add(RtsUiIcon.UnitLogistics, "ui.icon.unit_role.logistics", RtsUiGlyph.Truck, supply, "LOG");
         Add(RtsUiIcon.UnitRepair, "ui.icon.unit_role.repair", RtsUiGlyph.Repair, supply, "ENG");
         Add(RtsUiIcon.UnitMachineGun, "ui.icon.unit_role.machine_gun", RtsUiGlyph.Infantry, friendly, "MG");

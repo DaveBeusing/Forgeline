@@ -64,11 +64,12 @@ public sealed class ProceduralStrategicLayout
 {
     private readonly BattlefieldDefinition _definition;
 
-    internal ProceduralStrategicLayout(BattlefieldDefinition definition, StrategicReservationMask reservations,
+    internal ProceduralStrategicLayout(BattlefieldDefinition definition, TerrainWorld terrain, StrategicReservationMask reservations,
         WorldGenerationFingerprint fingerprint, StrategicMapAuditReport audit,
         BattlefieldOperationalGeographyReport geography, int attempts)
     {
         _definition = Copy(definition);
+        Terrain = terrain;
         Reservations = reservations;
         Fingerprint = fingerprint;
         Audit = audit;
@@ -78,6 +79,8 @@ public sealed class ProceduralStrategicLayout
 
     // BattlefieldDefinition exposes legacy mutable arrays. Never hand out the retained identity's arrays.
     public BattlefieldDefinition Definition => Copy(_definition);
+    /// <summary>The ground of the map. Rivers cut valleys into the ground of the recipe.</summary>
+    public TerrainWorld Terrain { get; }
     public StrategicReservationMask Reservations { get; }
     public WorldGenerationFingerprint Fingerprint { get; }
     public StrategicMapAuditReport Audit { get; }
@@ -88,7 +91,8 @@ public sealed class ProceduralStrategicLayout
         map.Starts.ToArray(), map.Resources.ToArray(), map.WorldObjects.ToArray(), map.Sites.ToArray(),
         map.RoadNodes.ToArray(), map.RoadEdges.ToArray(), map.Crossings.ToArray(), map.Objectives.ToArray(),
         map.StaticNavigationObstacles.ToArray(), map.TerrainVisual with
-        { MaterialAssetIds = map.TerrainVisual.MaterialAssetIds.ToArray() });
+        { MaterialAssetIds = map.TerrainVisual.MaterialAssetIds.ToArray() })
+        { Rivers = map.Rivers };
 }
 
 public sealed class ProceduralStrategicLayoutResult

@@ -1,4 +1,5 @@
 using System.Numerics;
+using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Game;
 using ForgeLine.Intelligence;
@@ -210,7 +211,7 @@ internal sealed class OverviewSymbols
         {
             // The same rule as the minimap: a currently identified object has its own instance.
             IntelligenceContact contact = intelligence.Contacts[i];
-            if (contact.State != IntelligenceState.Detected && contact.IsCurrent) continue;
+            if (contact.State != IntelligenceState.Detected && contact.IsCurrent || AirGroundMarks.IsOld(contact, intelligence)) continue;
             int index = Find(contact.IsAir ? OverviewSymbolKind.AirContact : OverviewSymbolKind.Contact, contact.LastKnownPosition, cell, ref count);
             if (index < 0) return -1;
             ref Group group = ref _groups[index];

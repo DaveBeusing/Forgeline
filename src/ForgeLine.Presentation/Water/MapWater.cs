@@ -9,6 +9,7 @@ namespace ForgeLine.Presentation;
 /// The river of a map together with the ground it runs through. Inside the blockers, where no unit can go, the drawn
 /// ground is cut down to a gorge. Where a blocker contains a build area, the river runs underground. Everywhere else the drawn ground is the ground of the simulation, and the water is a
 /// shallow layer on top of it.
+/// A map with two rivers has one of these for each. The last one also answers for the ones before it.
 /// </summary>
 public sealed class MapWater
 {
@@ -16,6 +17,7 @@ public sealed class MapWater
     public const float FordableDepthMeters = .6f;
 
     internal const float RowMeters = 4;
+    private const float BlockerRowMeters = 16, ValleyBankMeters = 20, ValleyDrop = .4f;
     private const float BankMeters = 3, BankHeight = .7f, MouthMeters = 72, ShoalMeters = 40, DeckHalfWidth = 9, DeckHalfLength = 21, RoadHalfWidth = 7, DampHeight = 1.1f;
 
     private readonly TerrainWorld _original;
@@ -26,12 +28,21 @@ public sealed class MapWater
     private readonly bool[] _underground;
     private readonly float[] _levels, _slopes, _rapids, _open;
 
-    private MapWater(WaterCourse course, BattlefieldDefinition map, TerrainWorld terrain)
+    // The rivers of generated maps run through a valley of the simulation ground, and their blockers follow every bend.
+    private readonly bool _valley;
+    private readonly AxisAlignedBounds?[] _blockedRows;
+
+    private MapWater(WaterCourse course, BattlefieldDefinition map, TerrainWorld terrain, MapWater? before = null)
     {
-        (Course, _original) = (course, terrain);
+        (Course, Before) = (course, before);
+        _original = before?.Ground ?? terrain;
+        _valley = map.Rivers.Count > 0;
         // Walls of houses are blockers as well, but the river does not run through them.
         _blockers = [.. map.StaticNavigationObstacles.Where(b => course.At(b.Center.Z).Position.X is var x && x > b.Minimum.X && x < b.Maximum.X)];
-        _crossings = [.. map.Crossings];
+        _crossings = [.. map.Crossings.Where(c => !_valley || c.PassageBounds.Minimum.X <= course.At(c.Position.Z).Position.X && c.PassageBounds.Maximum.X >= course.At(c.Position.Z).Position.X)];
+        _blockedRows = _valley ? new AxisAlignedBounds?[(int)MathF.Ceiling(terrain.WorldBounds.Maximum.Z / BlockerRowMeters)] : [];
+        for (int row = 0; row < _blockedRows.Length; row++)
+            _blockedRows[row] = _blockers.Cast<AxisAlignedBounds?>().FirstOrDefault(b => (row + .5f) * BlockerRowMeters is var z && z > b!.Value.Minimum.Z && z < b.Value.Maximum.Z);
         _players = [.. map.Starts.Select(start => start.Player)];
         _buildable = new(map);
         _levels = new float[(int)MathF.Ceiling((terrain.WorldBounds.Maximum.Z - terrain.WorldBounds.Minimum.Z) / RowMeters) + 1];
@@ -43,10 +54,15 @@ public sealed class MapWater
         FillOpenings();
         Ground = Cut();
         for (int row = 0; row < _underground.Length; row++)
-            _underground[row] = Depth(course.At(RowPosition(row)).Position.X, RowPosition(row)) <= 0;
-        Surface = [.. CreateRegions()];
-        Reaches = [.. CreateReaches()];
+            _underground[row] = !_valley && DepthHere(course.At(RowPosition(row)).Position.X, RowPosition(row)) <= 0;
+        Surface = [.. before?.Surface ?? [], .. CreateRegions()];
+        Reaches = [.. before?.Reaches ?? [], .. CreateReaches()];
     }
+
+    /// <summary>The river before this one, on a map with two.</summary>
+    internal MapWater? Before { get; }
+
+    internal IEnumerable<MapWater> Rivers => Before is null ? [this] : [.. Before.Rivers, this];
 
     public WaterCourse Course { get; }
 
@@ -63,8 +79,17 @@ public sealed class MapWater
     internal float RowPosition(int row) => MathF.Min(_original.WorldBounds.Minimum.Z + row * RowMeters, _original.WorldBounds.Maximum.Z);
 
     /// <summary>Null for maps without water.</summary>
-    public static MapWater? Create(BattlefieldDefinition map, TerrainWorld terrain) =>
-        AuthoredWater.Find(map) is { } course ? Create(map, terrain, course) : null;
+    public static MapWater? Create(BattlefieldDefinition map, TerrainWorld terrain)
+    {
+        ArgumentNullException.ThrowIfNull(terrain);
+        MapWater? water = null;
+        foreach (WaterCourse course in AuthoredWater.All(map))
+        {
+            course.Validate();
+            water = new(course, map, terrain, water);
+        }
+        return water;
+    }
 
     public static MapWater Create(BattlefieldDefinition map, TerrainWorld terrain, WaterCourse course)
     {
@@ -81,17 +106,18 @@ public sealed class MapWater
     /// </summary>
     public void Validate()
     {
+        Before?.Validate();
         AxisAlignedBounds bounds = _original.WorldBounds;
         foreach (AxisAlignedBounds blocker in _blockers)
             for (float z = blocker.Minimum.Z + 2; z < blocker.Maximum.Z; z += RowMeters)
-                if (Course.At(z).Position.X is var x && !IsBuildable(x, z, 24) && (x <= blocker.Minimum.X || x >= blocker.Maximum.X || Depth(x, z) <= (MathF.Min(z - blocker.Minimum.Z, blocker.Maximum.Z - z) > ShoalMeters || z < bounds.Minimum.Z + ShoalMeters || z > bounds.Maximum.Z - ShoalMeters ? FordableDepthMeters : 0)))
+                if (Course.At(z).Position.X is var x && !IsBuildable(x, z, 24) && (x <= blocker.Minimum.X || x >= blocker.Maximum.X || DepthHere(x, z) <= (MathF.Min(z - blocker.Minimum.Z, blocker.Maximum.Z - z) > ShoalMeters || z < bounds.Minimum.Z + ShoalMeters || z > bounds.Maximum.Z - ShoalMeters ? FordableDepthMeters : 0)))
                     throw new InvalidOperationException($"River '{Course.Key}' leaves the blocker at z={z:F0} dry.");
         for (float z = bounds.Minimum.Z + 1; z < bounds.Maximum.Z; z += 2)
         {
             WaterPoint middle = Course.At(z);
             for (float x = middle.Position.X - middle.WidthMeters; x <= middle.Position.X + middle.WidthMeters; x += 2)
             {
-                float depth = Depth(x, z);
+                float depth = DepthHere(x, z);
                 if (depth <= 0 || IsBlocked(x, z)) continue;
                 if (Crossing(x, z) is not { } crossing)
                     throw new InvalidOperationException($"River '{Course.Key}' covers open ground at ({x:F0}, {z:F0}).");
@@ -102,14 +128,28 @@ public sealed class MapWater
     }
 
     /// <summary>Depth of the water above the drawn ground. Zero or less on dry ground.</summary>
-    public float Depth(float x, float z) =>
-        Ground.TrySampleHeight(x, z, out float ground) ? SurfaceHeight(x, z) - ground : float.NegativeInfinity;
+    public float Depth(float x, float z) => Nearest(x, z).DepthHere(x, z);
+
+    private float DepthHere(float x, float z) =>
+        Ground.TrySampleHeight(x, z, out float ground) ? SurfaceHere(x, z) - ground : float.NegativeInfinity;
 
     /// <summary>Whether the drawn ground lies clearly below the ground of the simulation.</summary>
-    internal bool IsCut(float x, float z) => _original.TrySampleHeight(x, z, out float before) && Ground.TrySampleHeight(x, z, out float after) && before - after > 1;
+    internal bool IsCut(float x, float z) => Nearest(x, z).IsCutHere(x, z);
+
+    private bool IsCutHere(float x, float z) => _original.TrySampleHeight(x, z, out float before) && Ground.TrySampleHeight(x, z, out float after) && before - after > 1;
 
     /// <summary>Height of the water surface. Next to the river it continues below the ground.</summary>
-    internal float SurfaceHeight(float x, float z)
+    internal float SurfaceHeight(float x, float z) => Nearest(x, z).SurfaceHere(x, z);
+
+    private MapWater Nearest(float x, float z)
+    {
+        MapWater nearest = this;
+        for (MapWater? other = Before; other is not null; other = other.Before)
+            if (MathF.Abs(other.Course.At(z).Position.X - x) < MathF.Abs(nearest.Course.At(z).Position.X - x)) nearest = other;
+        return nearest;
+    }
+
+    private float SurfaceHere(float x, float z)
     {
         WaterPoint middle = Course.At(z);
         float across = MathF.Abs(x - middle.Position.X) / (middle.WidthMeters / 2);
@@ -143,7 +183,9 @@ public sealed class MapWater
     }
 
     /// <summary>One at the water, zero on dry ground above it.</summary>
-    internal float Wetness(float x, float z, float height)
+    internal float Wetness(float x, float z, float height) => Nearest(x, z).WetnessHere(x, z, height);
+
+    private float WetnessHere(float x, float z, float height)
     {
         WaterPoint middle = Course.At(z);
         float across = MathF.Abs(x - middle.Position.X) - middle.WidthMeters / 2;
@@ -154,6 +196,7 @@ public sealed class MapWater
 
     private void FillLevels()
     {
+        if (_valley) { FillValleyLevels(); return; }
         // In a crossing the water follows the ground. Between two crossings it connects their levels.
         for (int row = 0; row < _levels.Length; row++)
         {
@@ -182,6 +225,33 @@ public sealed class MapWater
             int from = Math.Max(0, row - 3), to = Math.Min(_levels.Length - 1, row + 3);
             _slopes[row] = (_levels[to] - _levels[from]) / ((to - from) * RowMeters);
         }
+        FillRapids();
+    }
+
+    /// <summary>The valley already falls evenly, so the water runs just below its floor all the way.</summary>
+    private void FillValleyLevels()
+    {
+        var floor = new float[_levels.Length];
+        for (int row = 0; row < _levels.Length; row++) floor[row] = Height(Course.At(RowPosition(row)).Position.X, RowPosition(row));
+        int dry = int.MaxValue / 2;
+        var near = new int[_levels.Length];
+        for (int row = 0; row < near.Length; row++) near[row] = dry = IsBlockedRow(RowPosition(row)) ? dry + 1 : 0;
+        dry = int.MaxValue / 2;
+        for (int row = near.Length - 1; row >= 0; row--) near[row] = Math.Min(near[row], dry = near[row] == 0 ? 0 : dry + 1);
+        float trend = MathF.Sign(floor[^1] - floor[0]) * .003f;
+        for (int row = 0; row < _levels.Length; row++)
+        {
+            float gorge = near[row] == 0 ? 0 : Smooth(0, 40, near[row] * RowMeters);
+            _levels[row] = floor[row] + float.Lerp(near[row] == 0 ? Course.At(RowPosition(row)).DepthMeters : -.1f, -ValleyDrop, gorge);
+            int from = Math.Max(0, row - 8), to = Math.Min(_levels.Length - 1, row + 8);
+            float slope = (floor[to] - floor[from]) / ((to - from) * RowMeters);
+            _slopes[row] = trend == 0 || MathF.Sign(slope) != MathF.Sign(trend) || MathF.Abs(slope) < MathF.Abs(trend) ? trend : slope;
+        }
+        FillRapids();
+    }
+
+    private void FillRapids()
+    {
         // Rapids begin and end gradually.
         const int reach = 6;
         for (int row = 0; row < _rapids.Length; row++)
@@ -244,7 +314,10 @@ public sealed class MapWater
             return level - middle.DepthMeters * (1 - share * share * share * share);
         }
         if (across <= half + BankMeters) return level + (across - half) / BankMeters * BankHeight;
-        float edge = side < 0 ? blocker.Minimum.X : blocker.Maximum.X, wall = MathF.Abs(edge - middle.Position.X);
+        float edge = side < 0 ? blocker.Minimum.X : blocker.Maximum.X;
+        // The boxes step from cell to cell, the bank does not.
+        if (_valley) edge = side < 0 ? MathF.Max(edge, middle.Position.X - middle.WidthMeters / 2 - ValleyBankMeters) : MathF.Min(edge, middle.Position.X + middle.WidthMeters / 2 + ValleyBankMeters);
+        float wall = MathF.Abs(edge - middle.Position.X);
         float climb = Math.Clamp((across - half - BankMeters) / MathF.Max(wall - half - BankMeters, 1), 0, 1);
         // Ledges and gullies: the wall leans back in some places and stands steep in others.
         climb = Math.Clamp(climb + (Noise(new Vector2(x, z) / 21 + new Vector2(5)) - .5f) * 1.1f * climb * (1 - climb) * 2, 0, 1);
@@ -254,13 +327,21 @@ public sealed class MapWater
     private AxisAlignedBounds? Inside(float x, float z, float margin)
     {
         AxisAlignedBounds map = _original.WorldBounds;
+        if (_valley)
+        {
+            foreach (float along in (ReadOnlySpan<float>)[MathF.Max(z - margin, map.Minimum.Z), MathF.Min(z + margin, map.Maximum.Z)])
+                if (Row(along) is not { } row || x - margin < row.Minimum.X || x + margin > row.Maximum.X) return null;
+            return Row(z);
+        }
         foreach (AxisAlignedBounds blocker in _blockers)
             if (x - margin >= blocker.Minimum.X && x + margin <= blocker.Maximum.X &&
                 MathF.Max(z - margin, map.Minimum.Z) >= blocker.Minimum.Z && MathF.Min(z + margin, map.Maximum.Z) <= blocker.Maximum.Z) return blocker;
         return null;
     }
 
-    private bool IsBlocked(float x, float z) => Array.Exists(_blockers, b => x > b.Minimum.X && x < b.Maximum.X && z >= b.Minimum.Z && z <= b.Maximum.Z);
+    private AxisAlignedBounds? Row(float z) => _blockedRows[Math.Clamp((int)(z / BlockerRowMeters), 0, _blockedRows.Length - 1)];
+
+    private bool IsBlocked(float x, float z) => _valley ? Row(z) is { } row && x >= row.Minimum.X && x <= row.Maximum.X : Array.Exists(_blockers, b => x > b.Minimum.X && x < b.Maximum.X && z >= b.Minimum.Z && z <= b.Maximum.Z);
 
     /// <summary>Whether the river runs through a blocker at this line. The ground next to a crossing is not cut yet.</summary>
     private bool IsBlockedRow(float z) => Inside(Course.At(z).Position.X, z, _original.Chunks[0].Heightfield.SampleSpacing) is not null;
