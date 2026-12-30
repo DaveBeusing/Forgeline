@@ -46,7 +46,7 @@ internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         _text.Begin();
-        if (context.Graphics.Width > 0 && context.Graphics.Height > 0) _skin.Begin(context.Graphics);
+        if (context.Graphics.Width > 0 && context.Graphics.Height > 0) _skin.Begin(context.Graphics, context.Layout.Scale);
         LastRenderedVertexCount = 0;
         LastBounds = default;
         LastLayoutLineCount = 0;
@@ -107,8 +107,8 @@ internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
         if (!view.SelectionStatus) _skin.State(_bounds, resolved.VisualState);
         if (!_skin.Ready) Quad(new HudRect(_bounds.X, _bounds.Y, _bounds.Width, 25 * _scale),
             GameplayHudVisualStyle.PanelHeader with { W = backgroundOpacity });
-        // One short rail beside the title ties the card to its subject.
-        Quad(new HudRect(_bounds.X + _scale, _bounds.Y + 8 * _scale, MathF.Min(2 * _scale, _bounds.Width),
+        // Without the frame, one short rail beside the title ties the card to its subject.
+        if (!_skin.Ready) Quad(new HudRect(_bounds.X + _scale, _bounds.Y + 8 * _scale, MathF.Min(2 * _scale, _bounds.Width),
             MathF.Min(14 * _scale, _bounds.Height * .5f)), GameplayHudVisualStyle.Focus);
         EmitContent(resolved);
         if (!_buffers.TryGetValue(context.Graphics.FrameIndex, out var buffer))
