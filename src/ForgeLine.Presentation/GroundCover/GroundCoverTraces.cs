@@ -105,7 +105,7 @@ internal sealed class GroundCoverTraces
 
     private static int Floor(int value, int size) => value >= 0 ? value / size : -((size - 1 - value) / size);
 
-    private static bool IsVehicle(in InstanceCore instance) =>
+    internal static bool IsVehicle(in InstanceCore instance) =>
         instance.UnitFeature.IsSpecified && !UnitRoles.IsInfantry(instance.UnitFeature.Unit);
 
     internal static bool IsBare(in InstanceCore instance) => instance.BuildingFeature.IsSpecified || instance.InfrastructureFeature.IsSpecified ||

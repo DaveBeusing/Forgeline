@@ -185,7 +185,7 @@ internal sealed class ChunkDecorationResidency
         {
             ref readonly var item = ref chunk.Instances[index];
             if (!ChunkDecorationChunk.IncludedAt(level, item) || removals?.Contains(number, index) == true) continue;
-            RenderInstance original = Describe(chunk, item, chunk.FirstOrdinal + (uint)index, snapshot.Autumn);
+            RenderInstance original = Describe(chunk, item, chunk.FirstOrdinal + (uint)index, snapshot.Season);
             result[written++] = SettlementBuildingDamageRendering.Project(original, snapshot.Settlement, buildings);
         }
         if (written < result.Length) Array.Resize(ref result, written);
@@ -193,13 +193,12 @@ internal sealed class ChunkDecorationResidency
     }
 
     /// <summary>What one item of a chunk looks like.</summary>
-    internal static RenderInstance Describe(ChunkDecorationChunk chunk, in ScatterInstance item, uint ordinal, bool autumnMap)
+    internal static RenderInstance Describe(ChunkDecorationChunk chunk, in ScatterInstance item, uint ordinal, ForestSeason season)
     {
         var species = chunk.Species[item.SpeciesIndex]; var transform = chunk.Transform(item);
         string asset = species.AssetId;
         float pivot = species.PivotHeightPermille / 1000f;
-        bool autumn = autumnMap;
-        if (ForestPalette.Replacement(asset, VegetationRenderSettings.Rank(item.StableId), out bool planted) is { } plant) { asset = plant; autumn |= planted; }
+        if (ForestPalette.Replacement(asset, VegetationRenderSettings.Rank(item.StableId), out bool planted) is { } plant) { asset = plant; if (planted && season == ForestSeason.Summer) season = ForestSeason.Autumn; }
         if (ForestCatalog.Find(asset) is { } model)
         {
             transform = transform with { SizeMeters = ForestPalette.Size(model, transform.SizeMeters.Y) };
@@ -219,7 +218,7 @@ internal sealed class ChunkDecorationResidency
             new(5000u + (uint)visual), RenderMaterialHandle.Default, RenderVisibilityMask.World, ordinal,
             WorldFeature: new(visual, kind, default, Inspectable: false))
             { Decoration = new(item.StableId, asset, pivot, transform.TintMultiplier,
-                item.Classification == ScatterClassification.Landmark) { Autumn = autumn, IsCrop = SettlementDecoration.IsCrop(species.AssetId),
+                item.Classification == ScatterClassification.Landmark) { Season = season, IsCrop = SettlementDecoration.IsCrop(species.AssetId),
                 IsSettlement = species.AssetId.StartsWith(SettlementCatalog.AssetPrefix, StringComparison.Ordinal) } };
     }
 }

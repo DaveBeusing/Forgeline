@@ -214,6 +214,9 @@ jobs:
       - name: Environment variant source contracts
         run: python -m unittest discover -s build/environment-variants -p 'test_*.py' -v
 
+      - name: Real place source contracts
+        run: python -m unittest discover -s build/places -p 'test_*.py' -v
+
       - name: Runtime asset process contracts
         shell: pwsh
         run: ./build/Test-RuntimeAssetPipeline.ps1
