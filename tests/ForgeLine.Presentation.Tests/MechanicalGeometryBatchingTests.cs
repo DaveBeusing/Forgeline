@@ -63,4 +63,35 @@ public sealed class MechanicalGeometryBatchingTests
         var parts = Parts(); MechanicalGeometryBatching.Assign(Mesh(), parts); var copy = parts.ToArray(); MechanicalGeometryBatching.Assign(Mesh(), parts); Assert.Equal(copy, parts);
         MechanicalGeometryBatching.Assign(Mesh(), []);
     }
+
+    [Fact]
+    public void HatchesAndAntennasMoveBehindTheBodyAndKeepTheirTriangles()
+    {
+        uint[] indices = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+        MechanicalPartBinding[] parts =
+        [
+            Part("body", 0, -1, MechanicalMotionKind.Static), Part("wheel", 3, 0, MechanicalMotionKind.Wheel),
+            Part("hatch", 6, 0, MechanicalMotionKind.Hatch), Part("antenna", 9, 0, MechanicalMotionKind.Antenna)
+        ];
+        uint[] before = indices;
+
+        Assert.Equal(9, MechanicalGeometryBatching.JoinFittings(ref indices, parts));
+
+        Assert.Equal([0, 1, 2, 6, 7, 8, 9, 10, 11, 3, 4, 5], indices);
+        Assert.Equal([0, 9, 3, 6], parts.Select(static part => part.Part.FirstIndex));
+        Assert.Equal(Enumerable.Range(0, 12).Select(static i => (uint)i), before);
+    }
+
+    [Fact]
+    public void MeshesWithoutFittingsStayAsTheyAre()
+    {
+        uint[] indices = [0, 1, 2, 3, 4, 5], before = indices;
+        MechanicalPartBinding[] parts = [Part("body", 0, -1, MechanicalMotionKind.Static), Part("wheel", 3, 0, MechanicalMotionKind.Wheel)];
+        Assert.Equal(0, MechanicalGeometryBatching.JoinFittings(ref indices, parts));
+        Assert.Same(before, indices);
+        Assert.Equal(0, MechanicalGeometryBatching.JoinFittings(ref indices, []));
+    }
+
+    private static MechanicalPartBinding Part(string name, int first, int parent, MechanicalMotionKind motion) =>
+        new(new(name, first, 3, parent, motion, null), Vector3.Zero);
 }

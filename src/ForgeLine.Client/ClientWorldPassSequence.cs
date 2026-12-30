@@ -84,7 +84,7 @@ internal static class ClientWorldPassSequence
 
 internal readonly struct ClientWorldPassRecorder(TerrainRenderer terrain, SimpleInstanceRenderer instances,
     ParticleVfxRenderer particles, LocalLightRenderer lights, RenderWorld world, RtsCamera camera, float alpha, double visualSeconds,
-    GroundCoverRenderer? cover = null, WaterRenderer? water = null, KeptShadows? keptShadows = null, AirLightRenderer? air = null, CloudRenderer? clouds = null) : IClientWorldPassRecorder
+    GroundCoverRenderer? cover = null, WaterRenderer? water = null, KeptShadows? keptShadows = null, AirLightRenderer? air = null, CloudRenderer? clouds = null, ReliefStep relief = ReliefStep.None) : IClientWorldPassRecorder
 {
     public int TerrainShadow(IGraphicsCommandContext context, GraphicsDirectionalShadowFrame frame, int maximumDraws, bool kept, out int casters)
     {
@@ -105,7 +105,7 @@ internal readonly struct ClientWorldPassRecorder(TerrainRenderer terrain, Simple
         // Terrain is the first receiver, so the lights of this frame go in right before it.
         lights.Render(context, world, camera, alpha, visualSeconds);
         clouds?.Prepare(context, visualSeconds);
-        air?.Render(context, world, camera, visualSeconds);
+        if (relief < ReliefStep.AirLight) air?.Render(context, world, camera, visualSeconds);
         context.MarkTiming(GraphicsTimingPass.Terrain);
         terrain.Render(context, camera);
     }
@@ -128,7 +128,7 @@ internal readonly struct ClientWorldPassRecorder(TerrainRenderer terrain, Simple
     public void Particles(IGraphicsCommandContext context)
     {
         // Puddles and water lie below every cloud and read the same scene depth, so all share one submission.
-        bool open = terrain.RenderReflections(context, camera);
+        bool open = relief < ReliefStep.Reflections && terrain.RenderReflections(context, camera);
         open |= water?.Render(context, camera, world, visualSeconds, open) ?? false;
         open |= clouds?.Render(context, camera, visualSeconds, open) ?? false;
         particles.Render(context, camera, open);

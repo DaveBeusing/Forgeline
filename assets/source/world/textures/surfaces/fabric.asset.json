@@ -1,0 +1,12 @@
+{
+  "id": "texture.world.surface.fabric",
+  "type": "texture",
+  "source": "fabric.png",
+  "textureUsage": "fineSurface",
+  "textureColorSpace": "linear",
+  "textureGenerateMipmaps": true,
+  "textureMaxDimension": 512,
+  "textureFormat": "bc7Unorm",
+  "textureMaxMipLevels": 8,
+  "textureCompressionQuality": "balanced"
+}

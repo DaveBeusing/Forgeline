@@ -10,7 +10,7 @@ namespace ForgeLine.Client.Tests;
 public sealed class PausedSettingsControllerTests
 {
     [Fact]
-    public void ApplyUpdatesReadableUiImmediatelyAndPersistsNextMatchGraphicsWithoutResettingMatch()
+    public void ApplyUpdatesReadableUiImmediatelyAndPersistsGraphicsThatApplyInTheSameMatch()
     {
         WithController((controller, store, window, current) =>
         {
@@ -23,7 +23,8 @@ public sealed class PausedSettingsControllerTests
             var live = PausedSettingsController.LiveSettings(current, applied);
             Assert.Equal(1.4f, live.UiScale);
             Assert.False(live.ShowOnboarding);
-            Assert.Equal(current.RenderQuality, live.RenderQuality);
+            Assert.Equal(RenderQuality.Low, live.RenderQuality.Quality);
+            Assert.Equal(current.GameplayBindings, live.GameplayBindings);
             Assert.Equal(RenderQuality.Low, store.Load().Settings.RenderQuality.Quality);
             Assert.True(controller.Visible);
             Assert.Equal("BACK TO PAUSE", controller.Surface.SecondaryAction);

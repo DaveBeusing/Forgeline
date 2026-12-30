@@ -99,6 +99,9 @@ internal static class TextureImporter
         reporter.Report("texture-decoded", "completed", id: assetId, path: path,
             detail: $"width={texture.Width} height={texture.Height} rgbaBytes={texture.Pixels.LongLength} targetMax={maxDimension}");
 
+        // The alpha of a relief is free, except in pictures of objects, which keep their depth there.
+        if (picture is null && usage == RuntimeTextureUsage.Normal && IsOpaque(texture)) texture = texture with { TellsSpread = true };
+
         if (maxDimension is int limit)
         {
             if (limit <= 0 || limit > MaxDimension)
@@ -225,7 +228,7 @@ internal static class TextureImporter
             pixels[at + 1] = Encode(y / length);
             pixels[at + 2] = Encode(z / length);
         }
-        return new TextureData(source.Width, source.Height, pixels);
+        return source with { Pixels = pixels };
 
         static byte Encode(float value) => (byte)Math.Clamp(MathF.Round((value + 1) * 127.5f), 0, 255);
     }
@@ -493,7 +496,11 @@ internal static class TextureImporter
                          x) *
                         4);
 
-                if (usage == RuntimeTextureUsage.Normal)
+                if (source.TellsSpread)
+                {
+                    WriteSpreadNormal(source, sourceLeft, sourceTop, sourceRight, sourceBottom, pixels, destinationOffset);
+                }
+                else if (usage == RuntimeTextureUsage.Normal)
                 {
                     WriteNormalPixel(
                         source,
@@ -542,10 +549,7 @@ internal static class TextureImporter
             }
         }
 
-        return new TextureData(
-            width,
-            height,
-            pixels);
+        return new TextureData(width, height, pixels) { TellsSpread = source.TellsSpread };
     }
 
     private static void WriteLinearPixel(
@@ -646,6 +650,36 @@ internal static class TextureImporter
             AverageByte(
                 alphaSum,
                 count);
+    }
+
+    private static bool IsOpaque(TextureData texture)
+    {
+        for (int at = 3; at < texture.Pixels.Length; at += 4) if (texture.Pixels[at] != 255) return false;
+        return true;
+    }
+
+    /// <summary>
+    /// Averages normals and keeps in alpha how much they differ, over all levels: 1 - sqrt(1 - length of their mean). The shader
+    /// widens highlights by it (PbrSpreadRoughness). Otherwise relief that is too small to see would sparkle from far away.
+    /// </summary>
+    private static void WriteSpreadNormal(TextureData source, int left, int top, int right, int bottom, byte[] destination, int destinationOffset)
+    {
+        double x = 0, y = 0, z = 0;
+        for (int sourceY = top; sourceY < bottom; sourceY++)
+        for (int sourceX = left; sourceX < right; sourceX++)
+        {
+            int offset = checked((sourceY * source.Width + sourceX) * 4);
+            double a = DecodeNormalChannel(source.Pixels[offset]), b = DecodeNormalChannel(source.Pixels[offset + 1]), c = DecodeNormalChannel(source.Pixels[offset + 2]);
+            double spread = 1 - source.Pixels[offset + 3] / 255.0, share = (1 - spread * spread) / Math.Max(Math.Sqrt(a * a + b * b + c * c), 1e-12);
+            x += a * share; y += b * share; z += c * share;
+        }
+
+        double length = Math.Sqrt(x * x + y * y + z * z);
+        if (length <= 1e-12) (x, y, z, length) = (0, 0, 1, 1e-12);
+        destination[destinationOffset] = EncodeNormalChannel(x / length);
+        destination[destinationOffset + 1] = EncodeNormalChannel(y / length);
+        destination[destinationOffset + 2] = EncodeNormalChannel(z / length);
+        destination[destinationOffset + 3] = UnitToByte(1 - Math.Sqrt(Math.Max(0, 1 - length / ((right - left) * (bottom - top)))));
     }
 
     private static void WriteNormalPixel(
@@ -960,4 +994,6 @@ internal sealed record TextureData(int Width, int Height, byte[] Pixels)
 {
     /// <summary>Linear brightness of every byte, for colors.</summary>
     internal float[]? Linear { get; init; }
+    /// <summary>Alpha tells how much the averaged normals differ, see WriteSpreadNormal.</summary>
+    internal bool TellsSpread { get; init; }
 }

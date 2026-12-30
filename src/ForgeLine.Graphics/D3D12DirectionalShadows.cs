@@ -237,7 +237,7 @@ internal sealed partial class D3D12GraphicsDevice
             _shadowSamples![_frameIndex] = true;
         }
         _commandList.OMSetRenderTargets(_sceneOutput.Enabled ? SceneRtv :
-            new CpuDescriptorHandle(_rtvHeap.GetCPUDescriptorHandleForHeapStart(), _frameIndex, _rtvDescriptorSize), _dsvHeap.GetCPUDescriptorHandleForHeapStart());
+            PictureRtv, _dsvHeap.GetCPUDescriptorHandleForHeapStart());
         SetWorldViewport();
         _commandList.RSSetScissorRect(Vortice.Mathematics.RectI.FromLTRB(0, 0, WorldWidth, WorldHeight));
         EnterFramePass(GameFramePass.World);
