@@ -35032,6 +35032,13 @@
     },
     {
       "domain": "FrontendSettingsField",
+      "member": "MapSymbols",
+      "role": "utility.display",
+      "availability": "runtime_required",
+      "dynamicLabelRequired": true
+    },
+    {
+      "domain": "FrontendSettingsField",
       "member": "VerticalSync",
       "role": "utility.display",
       "availability": "runtime_required",

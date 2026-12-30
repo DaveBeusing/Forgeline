@@ -288,13 +288,19 @@ The same live match before and after that change, same machine, one run each, fr
 
 One frame during the warmup right at the start took 0.4 to 0.7 seconds in these runs. The runtime translated the code of the whole renderer in it. The published game now brings its code precompiled and draws its first frames behind the loading screen, see [smooth match start](adr/SmoothMatchStart.md).
 
+### Unit symbols
+
+With [military map symbols](MilitaryInterface.md#map-symbols), the default, every unit in sight carries a symbol of 24 px. The frame shows the side, so own vehicles have one too. Enemies carry it from the closest view, own units from 90 m to 160 m on. Units of one side that would cover each other share one symbol: it names the most frequent type, a number and marks above it give the size, and a bar below shows the lowest strength of the own members. [Example with 200 units](evidence/map-symbols/battle.png), above the pictures, below the symbols.
+
 ### Infantry markers
+
+The setting **Map symbols: Pictures** shows simple markers instead.
 
 Both sides drive the same vehicles, so **every enemy unit in sight carries a marker** (16 px) with its role icon and a full frame in the enemy color, from the closest view up to the overview. An own vehicle has none. [Example](evidence/unit-contrast/clear-day.jpg), close and at normal distance.
 
 A soldier is only a few pixels high at normal playing distance. Rifle squads and combat engineers on the own side therefore carry the same marker with an underline instead of a frame. It fades in between 90 m and 160 m, stays through the tactical range and gives way to the overview symbols between 1,000 m and 1,300 m.
 
-Own squads have an underline and enemy squads a full frame, in the colors of the chosen team palette; selected squads use the selection color. Squads that stand on the same spot of the screen share one marker. An enemy that would share one with its neighbor keeps a small red dot of its own, so that it never looks like an own vehicle. At most 256 markers are drawn, and enemies appear only while they are identified and in sight. The Unit Highlights setting applies: "Selected only" marks selected squads and "Off" none.
+In both settings the following rules apply. Own squads with pictures have an underline and enemy squads a full frame, in the colors of the chosen team palette; selected squads use the selection color. Squads that stand on the same spot of the screen share one marker. An enemy that would share one with its neighbor keeps a small red dot of its own, so that it never looks like an own vehicle. At most 256 markers are drawn, and enemies appear only while they are identified and in sight. The Unit Highlights setting applies: "Selected only" marks selected squads and "Off" none.
 
 ### Overview symbols
 
@@ -302,8 +308,8 @@ Between 1,000 m and 1,300 m, symbols fade in for units, convoys, buildings and e
 
 - **Groups** are the cells of a fixed world grid. The cell size doubles with the distance, so that symbols (28 px) are at least about 44 px apart. Panning and rotating therefore never regroup, and zooming in only splits groups. Units, convoys, buildings, units in the air and each enemy kind have separate groups; their symbols move apart where they would overlap.
 - **Limit**: at most 512 symbols. A map that would need more gets larger cells, so nothing is left out.
-- **Content**: the icon of the most frequent role (a command building always wins), the number of members, and for own units the worst health and supply state. Own symbols have an underline and enemy symbols a full frame, so the side does not depend on color. A small roof above the symbol marks [what flies](AirMovement.md#on-the-screen), here and on the markers of the tactical view.
-- **Enemies** follow the minimap rules. Hidden enemies have no symbol, and an enemy construction site appears only while its ground is in sight. Identified ones show role and count, without health. Detected and lost contacts share an anonymous symbol at the reported position; lost ones are fainter.
+- **Content**: the sign of the most frequent type (a command building always wins), the number of members, and for own units the lowest strength and the worst supply state. Below 2,600 m, own groups also show the lowest readiness as a thin white line, low ammunition, and the order if all members share it. The name of the symbol under the pointer appears below it. With the setting Pictures, own symbols have an underline and enemy symbols a full frame, so the side does not depend on color there either. A small roof above the symbol marks [what flies](AirMovement.md#on-the-screen), here and on the markers of the tactical view.
+- **Enemies** follow the minimap rules. Hidden enemies have no symbol, and an enemy construction site appears only while its ground is in sight. Identified ones show type and count, without health. A detected contact has the frame for unknown at the reported position. A lost contact has a broken, hollow frame with its age; it keeps the type only if the last report identified it. [Examples](evidence/map-symbols/overview.png).
 - **Selection**: a click selects exactly the living own members of the symbol, and a box selects the members of every symbol whose centre is inside. Shift completes a partly selected group and removes a fully selected one. Double-click has no extra effect.
 - **Orders** work as usual for the selected units. An attack on an enemy symbol targets the nearest member that the selected units can attack; an anonymous contact only accepts a fire mission.
 

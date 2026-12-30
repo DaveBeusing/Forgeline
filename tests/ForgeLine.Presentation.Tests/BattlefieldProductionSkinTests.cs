@@ -67,17 +67,17 @@ public sealed class BattlefieldProductionSkinTests
         using var device = GraphicsDeviceFactory.CreateForWindow(window, new() { ForceSoftwareAdapter = true, EnableVSync = false, EnableDebugLayer = true });
         var catalog = RuntimeAssetCatalog.Load(RuntimeRoot());
         var logicalSkin = RuntimeUiSkinData.FromPayload(catalog.Read(AssetId.Parse(UiSkinResources.AssetName)).Payload);
-        Assert.Equal(32 * 1024 * 1024, logicalSkin.PageBytes); // eight 1024-pixel pages
+        Assert.Equal(24 * 1024 * 1024, logicalSkin.PageBytes); // six 1024-pixel pages
         for (int session = 0; session < 2; session++)
         {
             using (var hud = new GameplayHudRenderer(device, catalog))
             {
                 Assert.True(hud.SkinDiagnostics.Prepared);
-                Assert.Equal(16 * 1024 * 1024, hud.SkinDiagnostics.ResidentPageBytes); // four required RGBA8 pages; no HUD portraits
+                Assert.Equal(12 * 1024 * 1024, hud.SkinDiagnostics.ResidentPageBytes); // three required RGBA8 pages; no HUD portraits
                 Assert.Equal(0, hud.SkinDiagnostics.PortraitBytes);
-                Assert.Equal(5, device.Diagnostics.Resources.LoadedTextureCount); // four shared atlas pages plus one shared font
-                Assert.Equal(8, hud.SkinDiagnostics.Batches);
-                Assert.Equal(32, hud.SkinDiagnostics.Buffers);
+                Assert.Equal(4, device.Diagnostics.Resources.LoadedTextureCount); // three shared atlas pages plus one shared font
+                Assert.Equal(10, hud.SkinDiagnostics.Batches); // map symbols: one batch each for the map and the action ring
+                Assert.Equal(40, hud.SkinDiagnostics.Buffers);
                 long uploads = device.Diagnostics.Resources.TextureUploadCount;
                 var camera = new RtsCamera();
                 foreach (var selected in new[] { Selection, Selection with { DisplayName = new string('W', 300) },

@@ -54,6 +54,9 @@ public readonly record struct RtsMinimapSymbol(
 {
     /// <summary>Lines of trenches and walls stay readable as small marks instead of a row of building icons.</summary>
     public bool IsFieldWork { get; init; }
+    public MapSide Side { get; init; }
+    /// <summary>Type as far as the player's side knows it.</summary>
+    public RtsUiIcon Type { get; init; }
 
     /// <summary>An own observer points at this enemy.</summary>
     public bool IsMarked { get; init; }
@@ -190,7 +193,8 @@ public static class RtsMinimapModelBuilder
                         instance.Entity,
                         true,
                         isSelected,
-                        IsAir: instance.UnitFeature.IsAirborne));
+                        IsAir: instance.UnitFeature.IsAirborne)
+                    { Side = friendly ? MapSide.Own : MapSide.Enemy, Type = MapSymbolCatalog.Unit(instance.UnitFeature.Unit) });
 
                 if (isSelected ||
                     isActiveGroup)
@@ -237,8 +241,8 @@ public static class RtsMinimapModelBuilder
                         instance.Entity,
                         true,
                         isSelected)
-                    { IsFieldWork = building == BuildingIds.Trench || building == BuildingIds.BarrierWall ||
-                        building == BuildingIds.BarbedWire || building == BuildingIds.TankTraps || building == BuildingIds.Minefield });
+                    { Side = owner == localPlayer ? MapSide.Own : owner.IsSpecified ? MapSide.Enemy : MapSide.Neutral, Type = MapSymbolCatalog.Building(building),
+                        IsFieldWork = MapSymbolCatalog.IsFieldWork(building) });
 
                 if (building == BuildingIds.CommandCore)
                 {
@@ -328,6 +332,7 @@ public static class RtsMinimapModelBuilder
                     continue;
                 }
 
+                RtsUiIcon type = MapSymbolCatalog.Report(contact.IdentityKey);
                 symbols.Add(
                     new RtsMinimapSymbol(
                         RtsMinimapSymbolKind.DetectedContact,
@@ -336,7 +341,8 @@ public static class RtsMinimapModelBuilder
                         EntityId.Invalid,
                         contact.IsCurrent,
                         false,
-                        IsAir: contact.IsAir));
+                        IsAir: contact.IsAir)
+                    { Side = MapSymbolCatalog.IsType(type) ? MapSide.Enemy : MapSide.Unknown, Type = type });
             }
         }
     }

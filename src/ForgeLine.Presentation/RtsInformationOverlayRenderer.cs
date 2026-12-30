@@ -20,6 +20,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
     {
         _displaySettings = settings;
         _text.HighContrast = settings.HighContrast;
+        _skin.SymbolMode = settings.MapSymbols;
     }
     private readonly GameplayHudSkin _skin;
     private readonly IGraphicsPipeline _pipeline;
@@ -53,7 +54,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                 : new RuntimeUiIconPalette(
                     runtimeAssets);
         _text = new UiTextBatch(graphics);
-        try { _skin = new(graphics, runtimeAssets, icons: true, portraits: false, maximumIcons: 4096); }
+        try { _skin = new(graphics, runtimeAssets, icons: true, portraits: false, maximumIcons: 4096, mapSymbols: true); }
         catch { _text.Dispose(); _pipeline.Dispose(); throw; }
     }
 
@@ -565,6 +566,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         if (overlay?.Sectors is { } sectors) EmitSectors(sectors, view.OverlayMode == StrategicOverlayMode.Front, map, model.WorldBounds, scale, width, height);
 
         _skin.IconClip(map);
+        bool military = Military;
         for (int index = 0;
              index < model.Symbols.Count;
              index++)
@@ -584,6 +586,8 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                 (1.0f -
                  normalized.Y) *
                 mapHeight;
+
+            if (military && EmitMinimapSymbol(symbol, x, y, scale, width, height)) continue;
 
             float symbolSize =
                 symbol.Kind is
@@ -628,7 +632,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                 symbol.IsActiveGroup)
             {
                 float bracketSize =
-                    11.0f *
+                    (military ? 18.0f : 11.0f) *
                     scale;
                 float half =
                     bracketSize *
@@ -1098,7 +1102,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                 layout.SafeArea.Width);
         float panelHeight =
             MathF.Min(
-                250.0f * scale,
+                (Military ? 330.0f : 250.0f) * scale,
                 layout.SafeArea.Height);
         float x =
             layout.SafeArea.X +
@@ -1141,6 +1145,8 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                 width,
                 height);
         }
+        if (Military)
+            EmitSymbolLegend(x + 16.0f * scale, y + 292.0f * scale, x + panelWidth - 12.0f * scale, scale, width, height);
     }
 
     private void EmitGameplayLabels(RtsCamera camera, DebugDraw? draw, HudRect notifications, in GameplayHudLayout layout, int width, int height)

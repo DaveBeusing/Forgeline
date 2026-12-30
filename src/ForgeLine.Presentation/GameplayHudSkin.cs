@@ -24,21 +24,24 @@ internal sealed class GameplayHudSkin : IDisposable
     private static readonly Dictionary<string, string> PanelIds = new[] { "panel.primary", "panel.resource", "panel.raised", "panel.compact", "panel.inset", "panel.portrait", "panel.tooltip", "panel.minimap", "control.button_compact", "control.tab" }
         .ToDictionary(static role => role, static role => "ui.skin.directorate." + role, StringComparer.Ordinal);
     private readonly UiSkinResources? _core, _icons, _portraits;
-    private readonly UiSkinBatch? _panels, _symbols, _images;
+    private readonly UiSkinBatch? _panels, _symbols, _marks, _images;
+    /// <summary>Military map symbols, simple pictures, or both. Only the map can show both at once.</summary>
+    internal MapSymbolMode SymbolMode { get; set; }
     internal GameplayHudSkinDiagnostics Diagnostics
     {
         get
         {
-            var core = _panels?.Diagnostics ?? default; var icons = _symbols?.Diagnostics ?? default; var portraits = _images?.Diagnostics ?? default;
-            return new(core.PageBytes, icons.PageBytes, portraits.PageBytes, (_panels is null ? 0 : 1) + (_symbols is null ? 0 : 1) + (_images is null ? 0 : 1),
-                core.BufferCount + icons.BufferCount + portraits.BufferCount, core.Draws + icons.Draws + portraits.Draws,
-                core.Vertices + icons.Vertices + portraits.Vertices, core.VertexUploadBytes + icons.VertexUploadBytes + portraits.VertexUploadBytes,
-                core.MissingAssets + icons.MissingAssets + portraits.MissingAssets, core.DroppedQuads + icons.DroppedQuads + portraits.DroppedQuads);
+            var core = _panels?.Diagnostics ?? default; var icons = _symbols?.Diagnostics ?? default; var marks = _marks?.Diagnostics ?? default; var portraits = _images?.Diagnostics ?? default;
+            return new(Math.Max(core.PageBytes, marks.PageBytes), icons.PageBytes, portraits.PageBytes, (_panels is null ? 0 : 1) + (_symbols is null ? 0 : 1) + (_marks is null ? 0 : 1) + (_images is null ? 0 : 1),
+                core.BufferCount + marks.BufferCount + icons.BufferCount + portraits.BufferCount, core.Draws + marks.Draws + icons.Draws + portraits.Draws,
+                core.Vertices + marks.Vertices + icons.Vertices + portraits.Vertices, core.VertexUploadBytes + marks.VertexUploadBytes + icons.VertexUploadBytes + portraits.VertexUploadBytes,
+                core.MissingAssets + marks.MissingAssets + icons.MissingAssets + portraits.MissingAssets, core.DroppedQuads + marks.DroppedQuads + icons.DroppedQuads + portraits.DroppedQuads);
         }
     }
     internal bool Ready => _panels is not null;
-    internal int Vertices => (_panels?.Diagnostics.Vertices ?? 0) + (_symbols?.Diagnostics.Vertices ?? 0) + (_images?.Diagnostics.Vertices ?? 0);
-    internal GameplayHudSkin(IGraphicsDevice graphics, RuntimeAssetCatalog? catalog, bool icons = false, bool portraits = false, int maximumIcons = 256, bool panels = true)
+    internal bool MapSymbolsReady => _marks is not null;
+    internal int Vertices => (_panels?.Diagnostics.Vertices ?? 0) + (_symbols?.Diagnostics.Vertices ?? 0) + (_marks?.Diagnostics.Vertices ?? 0) + (_images?.Diagnostics.Vertices ?? 0);
+    internal GameplayHudSkin(IGraphicsDevice graphics, RuntimeAssetCatalog? catalog, bool icons = false, bool portraits = false, int maximumIcons = 256, bool panels = true, bool mapSymbols = false)
     {
         if (catalog is null || !graphics.SupportsUiText) return;
         try
@@ -61,6 +64,13 @@ internal sealed class GameplayHudSkin : IDisposable
                     "ui.artwork.directorate.world.attack_move.p32", "ui.artwork.directorate.status.invalid.p32" }) _ = _icons.Sprite(id);
                 _symbols = new(graphics, _icons, maximumQuads: maximumIcons);
             }
+            if (mapSymbols)
+            {
+                // Map symbols share the page of the panels, so they cost no memory of their own.
+                _core ??= new(graphics, catalog);
+                foreach (string id in MapSymbolCatalog.RequiredSprites) _ = _core.Sprite(id);
+                _marks = new(graphics, _core, maximumQuads: Math.Min(UiSkinBatch.MaximumQuads, maximumIcons * 3));
+            }
             if (portraits)
             {
                 _portraits = new(graphics, catalog, UiSkinGroup.Portraits);
@@ -79,6 +89,7 @@ internal sealed class GameplayHudSkin : IDisposable
     {
         _panels?.Begin(context.Width, context.Height, context.FrameIndex, FrameScale(scale));
         _symbols?.Begin(context.Width, context.Height, context.FrameIndex);
+        _marks?.Begin(context.Width, context.Height, context.FrameIndex);
         _images?.Begin(context.Width, context.Height, context.FrameIndex);
     }
     internal static float FrameScale(float scale) => float.IsFinite(scale) ? Math.Clamp(scale, 1, 4) : 1;
@@ -109,15 +120,42 @@ internal sealed class GameplayHudSkin : IDisposable
     }
     internal void State(HudRect r, UiSkinState state, float alpha = 1) => _panels?.Overlay(state, Rect(r), new Vector4(1, 1, 1, Math.Clamp(alpha, 0, 1)));
     internal void PanelClip(HudRect r) => _panels?.SetClip(Rect(r));
-    internal void IconClip(HudRect r) => _symbols?.SetClip(Rect(r));
+    internal void IconClip(HudRect r) { _symbols?.SetClip(Rect(r)); _marks?.SetClip(Rect(r)); }
     internal bool Icon(RtsUiIcon icon, float x, float y, float size, Vector4? tint = null)
     {
         if (_symbols is null) return false;
+        if (MapSymbolCatalog.IsSymbol(icon))
+        {
+            // Lists only name own types.
+            if (SymbolMode != MapSymbolMode.Pictures)
+                return Symbol(x, y, size, MapSide.Own, icon, ForgeLineUiPalette.Own * (tint ?? Vector4.One));
+            icon = MapSymbolCatalog.Picture(icon);
+        }
         string? id = GameplayHudArtwork.Icon(icon, size);
         if (id is null) return false;
         _symbols.Draw(id, new(x,y,size,size), tint ?? Vector4.One);
         return true;
     }
+    /// <summary>
+    /// Frame in the color of the side and a dark sign on it. An old or uncertain report is hollow with a broken frame.
+    /// An <paramref name="outline"/> is a light copy of the frame behind it.
+    /// </summary>
+    internal bool Symbol(float x, float y, float size, MapSide side, RtsUiIcon icon, Vector4 color, bool reported = false, Vector4 outline = default, bool sign = true)
+    {
+        if (_marks is null) return false;
+        var area = new UiSkinRect(x, y, size, size);
+        if (outline.W > 0)
+        {
+            float edge = size * .18f;
+            _marks.Draw(MapSymbolCatalog.Frame(side, false, size), new(x - edge, y - edge, size + 2 * edge, size + 2 * edge), outline);
+        }
+        _marks.Draw(MapSymbolCatalog.Frame(side, reported, size), area, color);
+        if (MapSymbolCatalog.IsStructure(icon)) _marks.Draw(MapSymbolCatalog.Structure(size), area, color);
+        if (sign && MapSymbolCatalog.IsType(icon))
+            _marks.Draw(MapSymbolCatalog.Sign(icon, size), area, reported ? color : ForgeLineUiPalette.TextInverse with { W = color.W });
+        return true;
+    }
+    internal void SymbolPlate(HudRect r, Vector4 color) => _marks?.Draw(MapSymbolCatalog.Plate, Rect(r), color);
     internal void Projected(string id, Vector2 a, Vector2 b, Vector2 c, Vector2 d, Vector4 tint) => _symbols?.DrawProjected(id, a, b, c, d, tint);
     internal void Target(HudRect r) => _symbols?.Draw("ui.artwork.directorate.world.target.p32", Rect(r), Vector4.One);
     internal void Order(HudRect r, in RtsCommandMarkerView marker)
@@ -166,12 +204,12 @@ internal sealed class GameplayHudSkin : IDisposable
         return true;
     }
     internal void FlushPanels(IGraphicsCommandContext context) => _panels?.Flush(context);
-    internal void FlushArtwork(IGraphicsCommandContext context) { _symbols?.Flush(context); _images?.Flush(context); }
+    internal void FlushArtwork(IGraphicsCommandContext context) { _symbols?.Flush(context); _marks?.Flush(context); _images?.Flush(context); }
     internal void Flush(IGraphicsCommandContext context) { FlushPanels(context); FlushArtwork(context); }
     private static UiSkinRect Rect(HudRect r) => new(r.X,r.Y,r.Width,r.Height);
     public void Dispose()
     {
-        _images?.Dispose(); _symbols?.Dispose(); _panels?.Dispose();
+        _images?.Dispose(); _marks?.Dispose(); _symbols?.Dispose(); _panels?.Dispose();
         _portraits?.Dispose(); _icons?.Dispose(); _core?.Dispose();
     }
 }

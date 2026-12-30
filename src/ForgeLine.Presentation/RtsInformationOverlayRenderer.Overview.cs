@@ -32,6 +32,7 @@ public sealed partial class RtsInformationOverlayRenderer
         _skin.IconClip(clip);
         _text.Clip = clip;
         float size = OverviewSymbols.SizePixels * scale, half = size * .5f, line = MathF.Max(1, 2 * scale);
+        bool military = Military;
         ReadOnlySpan<OverviewSymbol> symbols = _overviewSymbols.Symbols;
         for (int i = 0; i < symbols.Length; i++)
         {
@@ -45,6 +46,13 @@ public sealed partial class RtsInformationOverlayRenderer
             Vector4 frame = _overviewSymbols.ContainsAny(i, _overviewSelection) ? RtsSelectionVisualStyle.Selected :
                 i == hovered ? (symbol.Enemy ? RtsSelectionVisualStyle.ForeignHover : RtsSelectionVisualStyle.Hovered) : team;
             frame.W *= opacity; team.W *= opacity;
+            if (military)
+            {
+                EmitMilitarySymbol(symbol, x, y, size, scale, frame == RtsSelectionVisualStyle.Selected with { W = RtsSelectionVisualStyle.Selected.W * opacity },
+                    i == hovered, camera.Distance <= SymbolDetailMeters, strength, width, height);
+                continue;
+            }
+
             EmitQuad(x, y, size, size, new(.025f, .03f, .04f, (_displaySettings.HighContrast ? 1 : .82f) * opacity), width, height);
             // Enemies have a full frame and own symbols an underline, so the side does not depend on color.
             EmitQuad(x, y + size - line, size, line, frame, width, height);
@@ -72,6 +80,14 @@ public sealed partial class RtsInformationOverlayRenderer
             if (symbol.Count > 1)
                 _text.AddCentered(CountLabel(symbol.Count), new(x + size - 10 * scale, y - 5 * scale, 20 * scale, 13 * scale),
                     11 * scale, new(1, 1, 1, opacity), width, height);
+        }
+
+        for (int i = 0; military && i < symbols.Length; i++)
+        {
+            ref readonly OverviewSymbol symbol = ref symbols[i];
+            float x = symbol.Screen.X - half, y = symbol.Screen.Y - half;
+            if (symbol.OnScreen && y >= clip.Y && y + size <= clip.Bottom && !minimap.Intersects(new(x, y, size, size)))
+                EmitMilitaryText(symbol, x, y, size, scale, i == hovered, snapshot, strength, width, height);
         }
 
         _text.Clip = null;
