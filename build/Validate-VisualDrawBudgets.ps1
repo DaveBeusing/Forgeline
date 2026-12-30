@@ -16,9 +16,11 @@ if ($Metrics.visibleTerrainChunks -le 0 -or
     throw "Terrain needs visible chunks and one to $terrainDrawBudget draw calls."
 }
 
-# Retain eleven canonical base batches; each additional LOD can split those same families.
+# Eleven canonical base batches, and four for the antennas and hatches that move on the two trucks of the start.
+# Each additional LOD can split those same families.
 # A LOD with fewer instances cannot introduce more batches than it has instances.
-$instanceBatchBudget = 11
+$canonicalBatches = 15
+$instanceBatchBudget = $canonicalBatches
 $lodProperties = @('lod1Instances', 'lod2Instances')
 $presentLods = @($lodProperties | Where-Object { $null -ne $Metrics.PSObject.Properties[$_] })
 if ($presentLods.Count -ne 0 -and $presentLods.Count -ne 2) {
@@ -32,7 +34,7 @@ foreach ($name in $presentLods) {
         throw 'LOD instance counts must be finite nonnegative integers.'
     }
     $additionalLodInstances += $count
-    $instanceBatchBudget += [Math]::Min(11, $count)
+    $instanceBatchBudget += [Math]::Min($canonicalBatches, $count)
 }
 if ($presentLods.Count -gt 0 -and $additionalLodInstances -gt $Metrics.visibleInstances) {
     throw 'LOD instances exceeded the visible instance count.'
