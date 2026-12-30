@@ -5,8 +5,8 @@
 <data name="MapKind" xml:space="preserve"><value>KARTENQUELLE</value></data>
 <data name="Authored" xml:space="preserve"><value>ERSTELLTE KARTE</value></data>
 <data name="Generated" xml:space="preserve"><value>GENERIERTE KARTE</value></data>
-<data name="Seed" xml:space="preserve"><value>SEED (DEZIMAL / 0x HEX)</value></data>
-<data name="Size" xml:space="preserve"><value>KARTENGROESSE</value></data>
+<data name="Seed" xml:space="preserve"><value>SEED</value></data>
+<data name="Size" xml:space="preserve"><value>KARTENGRÖSSE</value></data>
 <data name="Profile" xml:space="preserve"><value>PROFIL</value></data>
 <data name="Countryside" xml:space="preserve"><value>LANDSTRICH</value></data>
 <data name="Town" xml:space="preserve"><value>STADT</value></data>
@@ -16,49 +16,61 @@
 <data name="Summer" xml:space="preserve"><value>SOMMER</value></data>
 <data name="Winter" xml:space="preserve"><value>WINTER</value></data>
 <data name="Autumn" xml:space="preserve"><value>HERBST</value></data>
-<data name="Desert" xml:space="preserve"><value>WUESTE</value></data>
-<data name="Water" xml:space="preserve"><value>GEWAESSER</value></data>
+<data name="Desert" xml:space="preserve"><value>WÜSTE</value></data>
+<data name="Commander" xml:space="preserve"><value>GEGNERISCHER KOMMANDEUR</value></data>
+<data name="CommanderRandom" xml:space="preserve"><value>ZUFALL</value></data>
+<data name="CommanderHammer" xml:space="preserve"><value>HAMMER / GROSSE PANZERTRUPPE</value></data>
+<data name="CommanderFox" xml:space="preserve"><value>FUCHS / STREIFZÜGE UND FLANKEN</value></data>
+<data name="CommanderWall" xml:space="preserve"><value>MAUER / VERSCHANZT SICH</value></data>
+<data name="CommanderForeman" xml:space="preserve"><value>VORARBEITER / SPÄT STARK</value></data>
+<data name="MatchType" xml:space="preserve"><value>SPIELART</value></data>
+<data name="Annihilation" xml:space="preserve"><value>VERNICHTUNG / ZENTRALE ZERSTÖREN</value></data>
+<data name="FrontLine" xml:space="preserve"><value>FRONTLINIE / {0} PUNKTE</value></data>
+<data name="HoldTheLineEasy" xml:space="preserve"><value>HALTET DIE LINIE / LEICHT</value></data>
+<data name="HoldTheLineStandard" xml:space="preserve"><value>HALTET DIE LINIE / STANDARD</value></data>
+<data name="HoldTheLineHard" xml:space="preserve"><value>HALTET DIE LINIE / SCHWER</value></data>
+<data name="Water" xml:space="preserve"><value>GEWÄSSER</value></data>
 <data name="NoRiver" xml:space="preserve"><value>OHNE FLUSS</value></data>
 <data name="OneRiver" xml:space="preserve"><value>EIN FLUSS</value></data>
-<data name="TwoRivers" xml:space="preserve"><value>ZWEI FLUESSE</value></data>
+<data name="TwoRivers" xml:space="preserve"><value>ZWEI FLÜSSE</value></data>
 <data name="Daylight" xml:space="preserve"><value>TAGESZEIT</value></data>
 <data name="ClearDay" xml:space="preserve"><value>KLARER TAG</value></data>
-<data name="Overcast" xml:space="preserve"><value>BEWOELKT</value></data>
-<data name="Dusk" xml:space="preserve"><value>DAEMMERUNG</value></data>
+<data name="Overcast" xml:space="preserve"><value>BEWÖLKT</value></data>
+<data name="Dusk" xml:space="preserve"><value>DÄMMERUNG</value></data>
 <data name="Night" xml:space="preserve"><value>NACHT</value></data>
 <data name="Players" xml:space="preserve"><value>SPIELER</value></data>
 <data name="Randomize" xml:space="preserve"><value>ZUFALLS-SEED</value></data>
 <data name="Copy" xml:space="preserve"><value>SEED KOPIEREN</value></data>
-<data name="Paste" xml:space="preserve"><value>SEED EINFUEGEN</value></data>
+<data name="Paste" xml:space="preserve"><value>SEED EINFÜGEN</value></data>
 <data name="Action" xml:space="preserve"><value>ENTER / KLICK</value></data>
 <data name="State" xml:space="preserve"><value>VALIDIERUNG</value></data>
 <data name="Draft" xml:space="preserve"><value>NICHT VALIDIERT</value></data>
 <data name="Generating" xml:space="preserve"><value>KARTE WIRD GENERIERT...</value></data>
-<data name="Verifying" xml:space="preserve"><value>PAKET WIRD GEPRUEFT...</value></data>
+<data name="Verifying" xml:space="preserve"><value>PAKET WIRD GEPRÜFT...</value></data>
 <data name="Cancelling" xml:space="preserve"><value>WIRD ABGEBROCHEN...</value></data>
 <data name="Ready" xml:space="preserve"><value>BEREIT</value></data>
-<data name="Failed" xml:space="preserve"><value>KARTE NICHT VERFUEGBAR</value></data>
+<data name="Failed" xml:space="preserve"><value>KARTE NICHT VERFÜGBAR</value></data>
 <data name="Generator" xml:space="preserve"><value>GENERATORVERSION</value></data>
 <data name="Validate" xml:space="preserve"><value>KARTE VALIDIEREN</value></data>
 <data name="Start" xml:space="preserve"><value>STARTEN</value></data>
 <data name="Cancel" xml:space="preserve"><value>ABBRECHEN</value></data>
-<data name="Back" xml:space="preserve"><value>ZURUECK</value></data>
+<data name="Back" xml:space="preserve"><value>ZURÜCK</value></data>
 <data name="SeedError" xml:space="preserve"><value>0..18446744073709551615 ODER 0x + 1..16 HEX-ZIFFERN EINGEBEN</value></data>
-<data name="QualificationError" xml:space="preserve"><value>KARTE NICHT QUALIFIZIERT. SEED ODER GROESSE AENDERN.</value></data>
-<data name="PreparationError" xml:space="preserve"><value>KARTE NICHT PRUEFBAR. ASSETS UND KARTENCACHE PRUEFEN.</value></data>
+<data name="QualificationError" xml:space="preserve"><value>KARTE NICHT QUALIFIZIERT. SEED ODER GRÖSSE ÄNDERN.</value></data>
+<data name="PreparationError" xml:space="preserve"><value>KARTE NICHT PRÜFBAR. ASSETS UND KARTENCACHE PRÜFEN.</value></data>
 <data name="Copied" xml:space="preserve"><value>SEED KOPIERT</value></data>
-<data name="ClipboardError" xml:space="preserve"><value>ZWISCHENABLAGE NICHT VERFUEGBAR ODER SEED ZU LANG</value></data>
+<data name="ClipboardError" xml:space="preserve"><value>ZWISCHENABLAGE NICHT VERFÜGBAR ODER SEED ZU LANG</value></data>
 <data name="Cancelled" xml:space="preserve"><value>GENERIERUNG ABGEBROCHEN</value></data>
-<data name="SizeAdvice" xml:space="preserve"><value>DIESE GROESSE BRAUCHT ETWA {0} GB SPEICHER, DIESER PC HAT {1} GB. VORBEREITUNG: ETWA {2} S.</value></data>
-<data name="GeneratedFooter" xml:space="preserve"><value>TAB / HOCH / RUNTER  FOKUS   LINKS / RECHTS  AENDERN   ENTER  PRUEFEN / STARTEN</value></data>
-<data name="SeedFooter" xml:space="preserve"><value>TAB WEITER   SEED EINGEBEN   STRG+A  ERSETZEN   STRG+C / V  KOPIEREN / EINFUEGEN   RUECKTASTE  LOESCHEN</value></data>
+<data name="SizeAdvice" xml:space="preserve"><value>DIESE GRÖSSE BRAUCHT ETWA {0} GB SPEICHER, DIESER PC HAT {1} GB. VORBEREITUNG: ETWA {2} S.</value></data>
+<data name="GeneratedFooter" xml:space="preserve"><value>TAB / HOCH / RUNTER  FOKUS   LINKS / RECHTS  ÄNDERN   ENTER  PRÜFEN / STARTEN</value></data>
+<data name="SeedFooter" xml:space="preserve"><value>TAB WEITER   SEED EINGEBEN (DEZIMAL / 0x HEX)   STRG+A  ERSETZEN   STRG+C / V  KOPIEREN / EINFÜGEN   RÜCKTASTE  LÖSCHEN</value></data>
 <data name="Preset" xml:space="preserve"><value>VORLAGE</value></data>
 <data name="PresetNone" xml:space="preserve"><value>EIGENE AUSWAHL</value></data>
 <data name="PresetOpenLand" xml:space="preserve"><value>OFFENES LAND</value></data>
-<data name="PresetRiverTowns" xml:space="preserve"><value>STAEDTE AM FLUSS</value></data>
+<data name="PresetRiverTowns" xml:space="preserve"><value>STÄDTE AM FLUSS</value></data>
 <data name="PresetWinterForest" xml:space="preserve"><value>WINTERWALD</value></data>
-<data name="PresetFactories" xml:space="preserve"><value>FABRIKGUERTEL</value></data>
-<data name="PresetDesert" xml:space="preserve"><value>WUESTENBERGE</value></data>
+<data name="PresetFactories" xml:space="preserve"><value>FABRIKGÜRTEL</value></data>
+<data name="PresetDesert" xml:space="preserve"><value>WÜSTENBERGE</value></data>
 <data name="Settlements" xml:space="preserve"><value>ORTE</value></data>
 <data name="NoSettlements" xml:space="preserve"><value>KEINE</value></data>
 <data name="FewSettlements" xml:space="preserve"><value>WENIGE</value></data>
@@ -68,17 +80,17 @@
 <data name="LightForest" xml:space="preserve"><value>LICHT</value></data>
 <data name="NormalForest" xml:space="preserve"><value>NORMAL</value></data>
 <data name="DenseForest" xml:space="preserve"><value>DICHT</value></data>
-<data name="Hills" xml:space="preserve"><value>HUEGEL</value></data>
+<data name="Hills" xml:space="preserve"><value>HÜGEL</value></data>
 <data name="FlatLand" xml:space="preserve"><value>FLACH</value></data>
 <data name="NormalHills" xml:space="preserve"><value>NORMAL</value></data>
 <data name="HighHills" xml:space="preserve"><value>HOCH</value></data>
-<data name="Starts" xml:space="preserve"><value>STARTPLAETZE</value></data>
-<data name="OppositeStarts" xml:space="preserve"><value>GEGENUEBER</value></data>
+<data name="Starts" xml:space="preserve"><value>STARTPLÄTZE</value></data>
+<data name="OppositeStarts" xml:space="preserve"><value>GEGENÜBER</value></data>
 <data name="CornerStarts" xml:space="preserve"><value>ECKEN</value></data>
-<data name="RandomStarts" xml:space="preserve"><value>ZUFAELLIG</value></data>
+<data name="RandomStarts" xml:space="preserve"><value>ZUFÄLLIG</value></data>
 <data name="RandomCombination" xml:space="preserve"><value>ZUFALLSKOMBINATION</value></data>
 <data name="Favorite" xml:space="preserve"><value>GESPEICHERTE KARTE</value></data>
-<data name="FavoriteChoose" xml:space="preserve"><value>AUSWAEHLEN</value></data>
+<data name="FavoriteChoose" xml:space="preserve"><value>AUSWÄHLEN</value></data>
 <data name="FavoriteNone" xml:space="preserve"><value>KEINE GESPEICHERT</value></data>
 <data name="FavoriteName" xml:space="preserve"><value>NAME</value></data>
 <data name="SaveFavorite" xml:space="preserve"><value>DIESE KARTE SPEICHERN</value></data>
@@ -86,17 +98,17 @@
 <data name="FavoriteSaved" xml:space="preserve"><value>KARTE GESPEICHERT</value></data>
 <data name="FavoriteRemoved" xml:space="preserve"><value>KARTE ENTFERNT</value></data>
 <data name="FavoritesFull" xml:space="preserve"><value>ZEHN KARTEN SIND GESPEICHERT. ERST EINE ENTFERNEN.</value></data>
-<data name="NameFooter" xml:space="preserve"><value>NAMEN TIPPEN   RUECKTASTE / ENTF  LOESCHEN   RUNTER  SPEICHERN</value></data>
+<data name="NameFooter" xml:space="preserve"><value>NAMEN TIPPEN   RÜCKTASTE / ENTF  LÖSCHEN   RUNTER  SPEICHERN</value></data>
 <data name="PreviewHint" xml:space="preserve"><value>KARTE VALIDIEREN, UM SIE HIER ZU SEHEN</value></data>
 <data name="LegendOwn" xml:space="preserve"><value>EIGENE BASIS</value></data>
 <data name="LegendOpponent" xml:space="preserve"><value>GEGNER</value></data>
-<data name="LegendTown" xml:space="preserve"><value>GEBAEUDE</value></data>
+<data name="LegendTown" xml:space="preserve"><value>GEBÄUDE</value></data>
 <data name="LegendOre" xml:space="preserve"><value>ERZ</value></data>
-<data name="LegendVolatiles" xml:space="preserve"><value>FLUECHTIGE</value></data>
+<data name="LegendVolatiles" xml:space="preserve"><value>ROHÖL</value></data>
 <data name="LegendSilicates" xml:space="preserve"><value>SILIKATE</value></data>
-<data name="ChangeSettlements" xml:space="preserve"><value>KEINE FAIRE KARTE. WENIGER ORTE ODER ANDEREN SEED WAEHLEN.</value></data>
-<data name="ChangeProfile" xml:space="preserve"><value>KEINE FAIRE KARTE. PROFIL ODER SEED AENDERN.</value></data>
-<data name="ChangeHills" xml:space="preserve"><value>KEIN PLATZ FUER EINE BASIS. FLACHERE HUEGEL ODER ANDEREN SEED WAEHLEN.</value></data>
-<data name="ChangeWater" xml:space="preserve"><value>KEINE FAIRE KARTE. WENIGER FLUESSE ODER ANDEREN SEED WAEHLEN.</value></data>
-<data name="ChangeStarts" xml:space="preserve"><value>KEINE FAIRE KARTE. STARTPLAETZE ODER SEED AENDERN.</value></data>
+<data name="ChangeSettlements" xml:space="preserve"><value>KEINE FAIRE KARTE. WENIGER ORTE ODER ANDEREN SEED WÄHLEN.</value></data>
+<data name="ChangeProfile" xml:space="preserve"><value>KEINE FAIRE KARTE. PROFIL ODER SEED ÄNDERN.</value></data>
+<data name="ChangeHills" xml:space="preserve"><value>KEIN PLATZ FÜR EINE BASIS. FLACHERE HÜGEL ODER ANDEREN SEED WÄHLEN.</value></data>
+<data name="ChangeWater" xml:space="preserve"><value>KEINE FAIRE KARTE. WENIGER FLÜSSE ODER ANDEREN SEED WÄHLEN.</value></data>
+<data name="ChangeStarts" xml:space="preserve"><value>KEINE FAIRE KARTE. STARTPLÄTZE ODER SEED ÄNDERN.</value></data>
 </root>

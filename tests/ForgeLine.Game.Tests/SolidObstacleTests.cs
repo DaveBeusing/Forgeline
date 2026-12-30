@@ -209,7 +209,7 @@ public sealed class SolidObstacleTests
     {
         private static readonly Lazy<Vector3> Site = new(FindOpenGround);
 
-        internal Town(string model, ushort yaw, int reach = 16)
+        internal Town(string model, ushort yaw, int reach = 16, SkirmishOpponentConfiguration? west = null)
         {
             MatchComposition original = ScenarioRegistry.Default.Resolve(CentralDivideScenario.CompositionKey);
             BattlefieldDefinition map = original.Battlefield;
@@ -226,9 +226,13 @@ public sealed class SolidObstacleTests
             var settled = new BattlefieldDefinition(map.Metadata, map.Starts.ToArray(), map.Resources.ToArray(), map.WorldObjects.ToArray(), map.Sites.ToArray(),
                 map.RoadNodes.ToArray(), map.RoadEdges.ToArray(), map.Crossings.ToArray(), map.Objectives.ToArray(),
                 [.. map.StaticNavigationObstacles, .. obstacles], map.TerrainVisual) { Settlement = plan };
-            Match = MatchRuntime.Create(CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Gameplay, 2026,
+            MatchRuntimeSettings settings = CentralDivideScenario.CreateHeadless(MatchScenarioProfile.Gameplay, 2026,
                 composition: original with { Key = "test.solid.town.v1", Battlefield = settled, Identity = null }) with
-                { Participants = CentralDivideScenario.CreateDefaultParticipants(false, false) }, TestContext.Current.CancellationToken);
+                { Participants = CentralDivideScenario.CreateDefaultParticipants(west is not null, false) };
+            // A computer opponent plays the western side.
+            if (west is not null)
+                settings = settings with { Scenario = settings.Scenario with { OpponentConfigurations = new Dictionary<ulong, SkirmishOpponentConfiguration>(settings.Scenario.OpponentConfigurations) { [1] = west } } };
+            Match = MatchRuntime.Create(settings, TestContext.Current.CancellationToken);
         }
 
         internal MatchRuntime Match { get; }

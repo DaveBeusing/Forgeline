@@ -947,6 +947,48 @@
       ],
       "scaling": "fixed",
       "sha256": "cec76ae31b250e6e65a28cc0e1d106afbe6f505293e741e663b91b403811a1a7"
+    },
+    {
+      "id": "ui.plan.directorate.building.helipad",
+      "logicalRole": "plan",
+      "file": "building_helipad.png",
+      "width": 128,
+      "height": 128,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "044443573f3b1f08292440196eaec240d5918c7fa210eed075aae1af049d569c"
+    },
+    {
+      "id": "ui.plan.directorate.building.field_helipad",
+      "logicalRole": "plan",
+      "file": "building_field_helipad.png",
+      "width": 128,
+      "height": 128,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "a3bad48ac0aa7ed231030fe70f6e42ad9f353eb1e9bb9de1a021119a0be38835"
     }
   ]
 }

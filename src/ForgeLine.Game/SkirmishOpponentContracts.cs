@@ -82,6 +82,15 @@ public sealed record SkirmishOpponentConfiguration
 
     public uint ArtilleryCadenceTicks { get; init; } = 80;
 
+    /// <summary>The combat tools that this opponent uses.</summary>
+    public OpponentTools Tools { get; init; } = OpponentTools.All;
+
+    /// <summary>The style of the commander on top of the difficulty.</summary>
+    public SkirmishCommanderPolicy Commander { get; init; } = new();
+
+    /// <summary>How much sectors count against the enemy base in a Front Line match. Zero ignores them.</summary>
+    public double SectorGoalWeight { get; init; } = 1;
+
     /// <summary>How long the opponent waits for a tank and a supply truck before it attacks without them.</summary>
     public uint OffensivePatienceTicks { get; init; } = 3_600;
 
@@ -89,6 +98,10 @@ public sealed record SkirmishOpponentConfiguration
     {
         ArgumentNullException.ThrowIfNull(Raids);
         Raids.Validate();
+        ArgumentNullException.ThrowIfNull(Commander);
+        Commander.Validate();
+        if (!double.IsFinite(SectorGoalWeight) || SectorGoalWeight < 0) throw new ArgumentOutOfRangeException(nameof(SectorGoalWeight));
+        if ((Tools & ~OpponentTools.All) != 0) throw new ArgumentOutOfRangeException(nameof(Tools));
         ArgumentOutOfRangeException.ThrowIfZero(ReactionCadenceTicks);
         ValidateFraction(Aggression, nameof(Aggression));
         ValidateFraction(
@@ -247,6 +260,10 @@ public readonly record struct SkirmishOpponentState(
 
     /// <summary>The current attack goes on without a tank or a supply truck, because waiting for them took too long.</summary>
     public bool LastPush { get; init; }
+
+    /// <summary>Since when the opponent gathers a force that is larger than usual. Zero while it does not, and then it is not written.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public ulong GatheringSince { get; init; }
 
     public static SkirmishOpponentState Initial =>
         new(

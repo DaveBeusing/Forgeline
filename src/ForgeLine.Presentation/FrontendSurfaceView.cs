@@ -86,6 +86,10 @@ public readonly record struct FrontendSurfaceView(
     public int TotalDetailRows { get; init; }
     public int DetailRowOffset { get; init; }
     public bool PauseContext { get; init; }
+    /// <summary>The short code of the page, as the panels of the battlefield interface carry one.</summary>
+    public string Code { get; init; } = string.Empty;
+    /// <summary>Explains the page or the focused row. It stays away if the window has no room for it.</summary>
+    public FrontendPanelView? Info { get; init; }
     /// <summary>The picture of a map beside the rows. Null leaves the place empty.</summary>
     public MapPreviewView? MapPreview { get; init; }
     public bool IsError { get; init; }
@@ -130,21 +134,21 @@ public readonly record struct FrontendSurfaceView(
             progress,
             [],
             [],
-            string.Empty);
+            string.Empty) { Code = "LDG" };
 
     public static FrontendSurfaceView MainMenu(
         IReadOnlyList<FrontendMenuEntryView> entries,
         string productVersion = "") =>
         new(
             FrontendSurfaceKind.MainMenu,
-            string.Empty,
+            "COMMAND POST",
             string.Empty,
             false,
             0f,
             entries,
             [],
             "ENTER  SELECT     UP/DOWN  NAVIGATE",
-            ProductVersion: productVersion);
+            ProductVersion: productVersion) { Code = "CMD" };
 
     public static FrontendSurfaceView PauseMenu(
         IReadOnlyList<FrontendMenuEntryView> entries) =>
@@ -156,7 +160,7 @@ public readonly record struct FrontendSurfaceView(
             0f,
             entries,
             [],
-            "ENTER  SELECT     UP/DOWN  NAVIGATE     ESC  RESUME");
+            "ENTER  SELECT     UP/DOWN  NAVIGATE     ESC  RESUME") { Code = "HLD" };
 
     public FrontendSurfaceView WithInteraction(
         string feedback,

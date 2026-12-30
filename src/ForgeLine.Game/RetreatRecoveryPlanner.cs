@@ -200,8 +200,43 @@ public static class RetreatRecoveryPlanner
                 centroid,
                 providerTransform.Position,
                 bestRange);
+        destination = ClearOfLoadingLanes(entities, providerTransform.Position, destination);
         reason = bestReason;
         return true;
+    }
+
+    // Units that recover stand still for a while. In front of a loading bay they would hold up every truck there,
+    // so they go to the nearest side of the provider that is free, at the same distance.
+    internal static Vector3 ClearOfLoadingLanes(EntityRegistry entities, Vector3 provider, Vector3 destination)
+    {
+        Vector3 offset = destination - provider;
+        for (int step = 0; step < 8; step++)
+        {
+            float angle = (step + 1) / 2 * (MathF.PI / 4) * (step % 2 == 0 ? 1 : -1);
+            Vector3 place = step == 0 ? destination : provider + Vector3.Transform(offset, Quaternion.CreateFromAxisAngle(Vector3.UnitY, angle));
+            if (!StandsInTheWay(entities, place)) return place;
+        }
+        return destination;
+    }
+
+    private static bool StandsInTheWay(EntityRegistry entities, Vector3 place)
+    {
+        const float Clearance = 10, LaneBeyondTheBay = 20, BuildingMargin = 4;
+        foreach (EntityId building in entities.Query<CompletedBuilding, BuildingLoadingDock>(QueryIterationOrder.StableByEntityIndex))
+        {
+            if (!entities.TryGetComponent(building, out WorldTransform transform)) continue;
+            var dock = entities.GetComponent<BuildingLoadingDock>(building);
+            Vector3 forward = Vector3.Transform(dock.Forward, transform.Rotation);
+            Vector3 bay = transform.Position + Vector3.Transform(dock.ServicePosition, transform.Rotation);
+            if (MathF.Abs(place.X - transform.Position.X) < transform.Scale.X * .5f + BuildingMargin &&
+                MathF.Abs(place.Z - transform.Position.Z) < transform.Scale.Z * .5f + BuildingMargin) return true;
+            Vector3 relative = place - bay;
+            relative.Y = 0;
+            float length = dock.ApproachLength + LaneBeyondTheBay;
+            float along = Math.Clamp(Vector3.Dot(relative, forward), -length, length);
+            if ((relative - forward * along).LengthSquared() < Clearance * Clearance) return true;
+        }
+        return false;
     }
 
     private static void ResolveNeeds(

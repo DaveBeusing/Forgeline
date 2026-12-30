@@ -17,6 +17,8 @@ public static class OpponentDifficultyProfiles
         {
             ReactionCadenceTicks = 40, Aggression = .55, ExpansionReadinessThreshold = .65,
             MaximumAttackUnits = 6, MaximumQueuedUnitsPerFacility = 1, ArtilleryCadenceTicks = 160,
+            // No smoke, no mortars, no stormed houses and no field defences.
+            Tools = OpponentTools.SupportTeams | OpponentTools.HoldHouses | OpponentTools.Transports | OpponentTools.Care,
             Raids = new() { MaximumUnits = 2, MaximumContacts = 8, CooldownTicks = 1200, SearchTicks = 160 }
         }),
         new(OpponentDifficultyId.Standard, "skirmish.standard.v1", "Standard", new()),
@@ -41,7 +43,14 @@ public static class OpponentDifficultyProfiles
     public static string Identify(SkirmishOpponentConfiguration configuration)
     {
         ArgumentNullException.ThrowIfNull(configuration);
-        return Profiles.FirstOrDefault(p => p.Configuration == configuration)?.Key ?? "custom";
+        foreach (var profile in Profiles)
+        {
+            if (profile.Configuration == configuration) return profile.Key;
+            if (configuration.Commander.Id != OpponentCommanderId.None && OpponentCommanders.Lead(profile.Configuration, configuration.Commander.Id) == configuration)
+                return profile.Key + "+" + OpponentCommanders.Get(configuration.Commander.Id).Key;
+        }
+
+        return "custom";
     }
 
     public static MatchScenarioSettings Apply(MatchScenarioSettings settings,
@@ -82,6 +91,9 @@ public sealed record OpponentDecisionDiagnostic(
     SkirmishOffensiveAdmissionReason OffensiveAdmission, SkirmishSupplyRequirement SupplyRequirement,
     SkirmishRaidReason RaidAdmission, int ContactBudget)
 {
+    /// <summary>The combat tools that this opponent has used so far, with the reason of the last time.</summary>
+    public IReadOnlyList<OpponentToolUse> Tools { get; init; } = [];
+
     internal static OpponentDecisionDiagnostic From(SkirmishOpponentDebugReadModel observation,
         SkirmishOpponentConfiguration configuration, SimulationTick observedTick)
     {

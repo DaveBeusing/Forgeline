@@ -15,6 +15,14 @@ public readonly record struct LoadGameEntry(
     LoadGameEntryState State,
     string? Detail = null)
 {
+    /// <summary>The map of the match. A generated map is found by its manifest.</summary>
+    public string? CompositionKey { get; init; }
+    public string? ManifestSha256 { get; init; }
+    /// <summary>The name of the map for the player, or empty if the save cannot be read.</summary>
+    public string Place { get; init; } = string.Empty;
+    public DateTime? SavedAt { get; init; }
+    /// <summary>What the player had. Older saves do not say it.</summary>
+    public ForgeLine.Game.MatchSaveSummary? Situation { get; init; }
     public bool CanLoad =>
         State == LoadGameEntryState.Available;
 }

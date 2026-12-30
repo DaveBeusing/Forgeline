@@ -1169,7 +1169,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             scenario.Services.BuildingDefinitions,
             context.Tick,
             scenario.Simulation.Clock.TicksPerSecond);
-        return experience with { Selection = PlayerTacticalProtection.Attach(context.Entities,
+        return experience with { FrontLine = scenario.FrontLine?.Capture(), HoldTheLine = scenario.HoldTheLine?.Capture(), Selection = PlayerTacticalProtection.Attach(context.Entities,
             extraction.Player, experience.Selection, scenario.Services.Cover) };
     }
 

@@ -61,7 +61,7 @@ public sealed class RankPresentationTests
 
     [Theory]
     [InlineData("en", "RANK: VETERAN / DESTROYED 3 / DAMAGE 212 / 50% TO ELITE", "RELOAD -10% / RECOVERY +20% / SIGHT +10%", "ENEMY: RIFLE SQUAD / SEASONED / DESTROYED 1 / DAMAGE 90 / SURVIVED 40 / LOST")]
-    [InlineData("de", "RANG: VETERAN / ZERSTOERT 3 / SCHADEN 212 / 50% BIS ELITE", "NACHLADEN -10% / ERHOLUNG +20% / SICHT +10%", "GEGNER: RIFLE SQUAD / ERFAHREN / ZERSTOERT 1 / SCHADEN 90 / UEBERSTANDEN 40 / VERLOREN")]
+    [InlineData("de", "RANG: VETERAN / ZERSTÖRT 3 / SCHADEN 212 / 50% BIS ELITE", "NACHLADEN -10% / ERHOLUNG +20% / SICHT +10%", "GEGNER: RIFLE SQUAD / ERFAHREN / ZERSTÖRT 1 / SCHADEN 90 / ÜBERSTANDEN 40 / VERLOREN")]
     public void TheTextsNameRankResultsAndBonuses(string culture, string results, string bonuses, string report)
     {
         CultureInfo before = CultureInfo.CurrentUICulture;
