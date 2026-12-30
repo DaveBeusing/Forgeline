@@ -107,7 +107,7 @@ Only selected units get marks, at most 24 targets and 24 results. Results stay f
 
 ![Before on the left, now on the right](evidence/action-ring/before-after.png)
 
-German: [1280 × 720 at 200 %](evidence/action-ring/german-720p.jpg), [3840 × 2160 at 200 %](evidence/action-ring/german-4k.jpg). [Marks on snow and sand](evidence/action-ring/marks-winter-desert.jpg), [pointers](evidence/action-ring/pointers.png).
+German: [1280 × 720 at 200 %](evidence/action-ring/german-720p.jpg), [3840 × 2160 at 200 %](evidence/action-ring/german-4k.jpg). [Marks on snow and sand](evidence/action-ring/marks-winter-desert.jpg), [pointers](evidence/action-ring/pointers.png), [orders for drones, jammers and air defence](evidence/action-ring/new-orders-german.jpg).
 
 - **Ring**: every sector has the sign of its order, one or two words and its key. The sign is the same in the ring, at the pointer and in the hover card. The states are those of the [soft keys](MilitaryInterface.md#soft-keys-and-states); a blocked sector is darker and names its reason in yellow, and the hover card says what helps.
 - **Short words**: `Ring.<label>` in `HudText.resx` holds a shorter word where the label does not fit. A soft hyphen marks where a long word may break. `RadialActionLayoutTests` fail if a word does not fit.
