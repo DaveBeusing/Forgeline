@@ -103,7 +103,7 @@ internal sealed class SettlementBuildingTransitions
             {
                 ref readonly ScatterInstance instance = ref chunk.Instances[index];
                 if (instance.StableId != SettlementDecoration.BuildingIdentity(objectIndex)) continue;
-                standing = ChunkDecorationResidency.Describe(chunk, instance, chunk.FirstOrdinal + (uint)index, _source.Autumn);
+                standing = ChunkDecorationResidency.Describe(chunk, instance, chunk.FirstOrdinal + (uint)index, _source.Season);
                 _standing.Add(objectIndex, standing); return true;
             }
         }
