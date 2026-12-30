@@ -30,7 +30,7 @@ public sealed class WorldPresentationTests
         string hash = MatchAuthoritativeSnapshot.Capture(scenario).ComputeSha256();
         const string historicalSchemaOne = "848FABF78754FA4136EB56D03B5059B5FAA2EC91F2C145CA2FFA022C7251549B";
         const string historicalSchemaTwo = "424C217FBDEB400FFAB3FC5A303C67467C9E3C7F68332AAA69110DF7DADC9729";
-        Assert.Equal(26, MatchAuthoritativeSnapshot.CurrentSchemaVersion);
+        Assert.Equal(27, MatchAuthoritativeSnapshot.CurrentSchemaVersion);
         Assert.NotEqual(historicalSchemaOne, hash);
         Assert.NotEqual(historicalSchemaTwo, hash);
         // Independently captured from the authoritative seed-831 match at tick 4 without an observer.
@@ -44,7 +44,7 @@ public sealed class WorldPresentationTests
             (MatchAuthoritativeSnapshot.Capture(reference) with { SchemaVersion = 23 }).ComputeSha256());
         Assert.Equal("BC8EDCB88890C9C5760AF984E7A7CA41C625C20B2A7309BC8D6249324CA71285",
             (MatchAuthoritativeSnapshot.Capture(reference) with { SchemaVersion = 24 }).ComputeSha256());
-        // Schema 26 only changes the rules of maps with settlements, so everything but the number is the same here.
+        // Schema 26 only changes the rules of maps with settlements and schema 27 only the cover in a fight, so everything but the number is the same here.
         Assert.Equal("BBC4B9D98B40E658A8DFFC8A727DE3B2918F67A70B78317D3E0A184EADD60B1A",
             (MatchAuthoritativeSnapshot.Capture(scenario) with { SchemaVersion = 25 }).ComputeSha256());
         Assert.True(buffer.TryReadLatest(out var snapshot));
