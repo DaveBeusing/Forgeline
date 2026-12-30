@@ -9,15 +9,19 @@ from scipy.ndimage import distance_transform_edt
 
 ROOT = Path(__file__).resolve().parents[1]
 FONTS = ROOT / 'assets/source/ui/fonts'
-SIZE, SPREAD, WIDTH, HEIGHT = 48, 6, 2048, 4096
+SIZE, SPREAD, WIDTH, HEIGHT = 48, 6, 2048, 2560
 # Outlines are rasterized above atlas resolution, then the exact distance is sampled at texel centers.
 OVERSAMPLE = 8
 # Pairs outside this range are rare in interface text and would only enlarge the metrics.
 KERNED = set(range(33,127)) | set(range(192,256)) | {0x2013,0x2014,0x2018,0x2019,0x201c,0x201d,0x2026}
 CODEPOINTS = sorted(set(range(32,127)) | set(range(160,384)) | set(range(0x370,0x500)) | set(map(ord,'\u2013\u2014\u2018\u2019\u201c\u201d\u2022\u2026\u2190\u2191\u2192\u2193\u21b5\u2713\ufffd')))
 
+# Each face lists its files by priority. B612 has the Western European letters, Inter adds the remaining ones for names.
+FACES = (('B612-Regular.ttf','Inter-Medium.ttf'),('B612-Bold.ttf','Inter-Bold.ttf'),('B612Mono-Regular.ttf',))
+
 def tabular_figures(tt):
     """Digits use one common advance, so live quantities do not shift while they change."""
+    if 'GSUB' not in tt: return {}
     table = tt['GSUB'].table
     lookups = {i for r in table.FeatureList.FeatureRecord if r.FeatureTag == 'tnum' for i in r.Feature.LookupListIndex}
     mapping = {}
@@ -28,6 +32,7 @@ def tabular_figures(tt):
 
 def pair_adjustments(tt, ids):
     """Read horizontal pair kerning from the font's GPOS table."""
+    if 'GPOS' not in tt: return {}
     table = tt['GPOS'].table
     lookups = {i for r in table.FeatureList.FeatureRecord if r.FeatureTag == 'kern' for i in r.Feature.LookupListIndex}
     pairs = {}
@@ -55,29 +60,31 @@ def build():
     atlas = np.zeros((HEIGHT, WIDTH), dtype=np.uint8)
     glyphs, kern, files = [], [], []
     x = y = row_height = 0
-    for face, name in enumerate(('Inter-Medium.ttf','Inter-Bold.ttf')):
-        path = FONTS / name
-        tt = TTFont(path)
-        cmap = tt.getBestCmap()
-        upem = tt['head'].unitsPerEm
-        fine = ImageFont.truetype(str(path), SIZE * OVERSAMPLE, layout_engine=ImageFont.Layout.RAQM)
-        figures = tabular_figures(tt)
-        files.append(dict(file=name,sha256=hashlib.sha256(path.read_bytes()).hexdigest(),version=tt['name'].getDebugName(5)))
-        ids = {}
+    for face, names in enumerate(FACES):
+        fonts = []
+        for name in names:
+            path = FONTS / name
+            tt = TTFont(path)
+            fonts.append((tt, tt.getBestCmap(), tabular_figures(tt), {}, ImageFont.truetype(str(path), SIZE * OVERSAMPLE, layout_engine=ImageFont.Layout.RAQM)))
+            if all(entry['file'] != name for entry in files):
+                files.append(dict(file=name,sha256=hashlib.sha256(path.read_bytes()).hexdigest(),version=tt['name'].getDebugName(5)))
         for cp in CODEPOINTS:
-            replacement = cp == 0xfffd and cp not in cmap
-            if cp not in cmap and not replacement: continue
-            # Inter has no U+FFFD, so the visible marker is its question mark inside a drawn frame.
+            replacement = cp == 0xfffd
+            # The visible marker for unknown characters is the question mark of the first font inside a drawn frame.
+            source = fonts[0] if replacement else next((font for font in fonts if cp in font[1]), None)
+            if source is None: continue
+            tt, cmap, figures, ids, fine = source
+            upem = tt['head'].unitsPerEm
             character = '?' if replacement else chr(cp)
             digit = 48 <= cp <= 57
-            features = ['tnum'] if digit else []
+            features = ['tnum'] if digit and figures else []
             glyph_name = figures.get(cmap[cp], cmap[cp]) if digit else cmap[ord(character)]
             fine_box = fine.getbbox(character, anchor='ls', features=features)
             left, top = (int(np.floor(v / OVERSAMPLE)) for v in fine_box[:2])
             right, bottom = (int(np.ceil(v / OVERSAMPLE)) for v in fine_box[2:])
             advance = tt['hmtx'][glyph_name][0] * SIZE / upem
             if replacement: left,top,right,bottom,advance = left-6,top-5,right+6,bottom+5,advance+12
-            if cp in KERNED and not digit: ids[cmap[cp]] = cp
+            if cp in KERNED and not digit and not replacement: ids[cmap[cp]] = cp
             if right == left or bottom == top or character.isspace():
                 glyphs.append(dict(face=face,codepoint=cp,x=0,y=0,width=0,height=0,left=0,top=0,advance=round(advance,6)))
                 continue
@@ -99,13 +106,15 @@ def build():
             atlas[y:y+h,x:x+w]=field
             glyphs.append(dict(face=face,codepoint=cp,x=x,y=y,width=w,height=h,left=left-SPREAD,top=top-SPREAD,advance=round(advance,6)))
             x+=w+2; row_height=max(row_height,h)
-        for (a,b),value in sorted(pair_adjustments(tt, ids).items()):
-            kern.append(dict(face=face,left=a,right=b,adjustment=round(value*SIZE/upem,6)))
-        tt.close()
+        for tt, _, _, ids, _ in fonts:
+            upem = tt['head'].unitsPerEm
+            for (a,b),value in sorted(pair_adjustments(tt, ids).items()):
+                kern.append(dict(face=face,left=a,right=b,adjustment=round(value*SIZE/upem,6)))
+            tt.close()
     alpha=atlas.tobytes()
-    metadata=dict(version=1,resourceId='font.ui.inter',width=WIDTH,height=HEIGHT,pixelSize=SIZE,spread=SPREAD,
+    metadata=dict(version=1,resourceId='font.ui.interface',width=WIDTH,height=HEIGHT,pixelSize=SIZE,spread=SPREAD,
                   ascent=44.554688,lineHeight=55.875,alphaSha256=hashlib.sha256(alpha).hexdigest(),
-                  compositions=[dict(base=ord(parts[0]),mark=ord(parts[1]),composed=cp) for cp in CODEPOINTS if len(parts:=unicodedata.normalize("NFD",chr(cp)))==2],sourceRevision='inter-ui@4.1.1',pillow=pillow_version,sources=files,glyphs=glyphs,kerning=kern)
+                  compositions=[dict(base=ord(parts[0]),mark=ord(parts[1]),composed=cp) for cp in CODEPOINTS if len(parts:=unicodedata.normalize("NFD",chr(cp)))==2],sourceRevision='googlefonts/b612@48ac6ba6, inter-ui@4.1.1',pillow=pillow_version,sources=files,glyphs=glyphs,kerning=kern)
     rgba=np.full((HEIGHT,WIDTH,4),255,dtype=np.uint8);rgba[:,:,3]=atlas
     return alpha, metadata, Image.fromarray(rgba)
 

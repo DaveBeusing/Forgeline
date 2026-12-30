@@ -154,7 +154,7 @@ public sealed partial class StrategicInfrastructureSystem
     private static BridgeRepairFailure CheckEngineer(SimulationContext context, PlayerId player, EntityId engineer,
         AxisAlignedBounds bounds)
     {
-        if (!context.Entities.TryGetComponent(engineer, out UnitIdentity unit) || unit.UnitId != UnitIds.CombatEngineer ||
+        if (!context.Entities.TryGetComponent(engineer, out UnitIdentity unit) || !unit.Roles.Has(UnitRole.Engineer) ||
             !context.Entities.TryGetComponent(engineer, out ControllableEntity control) ||
             !context.Entities.TryGetComponent(engineer, out WorldTransform pose) ||
             !context.Entities.TryGetComponent(engineer, out HealthState health) || health.IsDepleted)

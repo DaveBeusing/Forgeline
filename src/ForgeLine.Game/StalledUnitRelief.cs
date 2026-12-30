@@ -38,7 +38,7 @@ public sealed partial class VehicleDockingService
         foreach (EntityId unit in entities.Query<GroundMovement, WorldTransform>(QueryIterationOrder.StableByEntityIndex))
             // Engineers follow their construction jobs. Pulling them aside would delay the build order.
             // One without a job makes way like everybody else.
-            if (!entities.TryGetComponent(unit, out UnitIdentity identity) || identity.UnitId != UnitIds.CombatEngineer ||
+            if (!entities.TryGetComponent(unit, out UnitIdentity identity) || !identity.Roles.Has(UnitRole.Engineer) ||
                 entities.HasComponent<StalledUnitDetour>(unit) ||
                 !entities.HasComponent<FieldWorkOrder>(unit) && HasArrived(context, unit))
                 _relieved.Add(unit);

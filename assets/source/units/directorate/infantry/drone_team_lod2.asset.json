@@ -1,0 +1,17 @@
+{
+  "id": "unit.directorate.drone_team.lod2",
+  "type": "mesh",
+  "source": "../authoring/infantry/drone_team_lod2.glb",
+  "materialReferences": [
+    "material.directorate.unit.rifle_squad"
+  ],
+  "skinReference": "skin.directorate.drone_team.lod2",
+  "sockets": [
+    {
+      "name": "weapon_muzzle",
+      "x": 0.083627,
+      "y": 0.065119,
+      "z": 0.539142
+    }
+  ]
+}

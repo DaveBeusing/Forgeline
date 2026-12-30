@@ -87,16 +87,23 @@ public sealed class TerrainSurfaceDetailTests
         var terrain = new TerrainWorld(new WorldGridSettings { ChunkSizeMeters = 2048, HeightSamplesPerSide = 2 },
             [new TerrainChunk(new(0, 0), new TerrainHeightfield(2, 2048, new float[4]))]);
         var settings = TerrainSurfaceDetailSettings.Default with { MicroTileMeters = 1 };
-        // Both have detail, so the same instructions run and every bit has to match. Without detail the compiler leaves some
-        // out, and the rest may round a pixel in another way.
+        // Both have detail, so the same instructions run. The software adapter rounds in a different way on some processors,
+        // so a channel may differ by one step. Detail that is still there differs by more, as the near picture shows.
         using var detailed = new TerrainRenderer(graphics, terrain, surfaceDetail: settings) { DebugChunksEnabled = false };
         using var weaker = new TerrainRenderer(graphics, terrain, surfaceDetail: settings with
         {
             MicroColorStrength = settings.MicroColorStrength / 2, MicroNormalStrength = settings.MicroNormalStrength / 2
         }) { DebugChunksEnabled = false };
         for (int place = 0; place < 48; place++)
-            Assert.Equal(Capture(weaker, 1000 + place * 9, place), Capture(detailed, 1000 + place * 9, place));
-        Assert.NotEqual(Capture(weaker, 20, 0), Capture(detailed, 20, 0));
+            Assert.InRange(LargestStep(1000 + place * 9, place), 0, 1);
+        Assert.True(LargestStep(20, 0) > 1);
+
+        int LargestStep(float distance, int place)
+        {
+            byte[] first = Capture(weaker, distance, place), second = Capture(detailed, distance, place);
+            Assert.Equal(first.Length, second.Length);
+            return first.Zip(second, static (a, b) => Math.Abs(a - b)).Max();
+        }
 
         byte[] Capture(TerrainRenderer renderer, float distance, int place)
         {

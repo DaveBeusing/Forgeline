@@ -1,0 +1,5 @@
+{
+  "id": "unit.directorate.attack_drone.collision",
+  "type": "mesh",
+  "source": "../sources/collision_box.gltf"
+}

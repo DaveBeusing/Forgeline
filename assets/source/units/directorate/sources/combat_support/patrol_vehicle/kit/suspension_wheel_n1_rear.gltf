@@ -1,0 +1,131 @@
+{
+  "asset": {
+    "version": "2.0",
+    "generator": "ForgeLine combat and support unit component exporter"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 2832,
+      "uri": "data:application/octet-stream;base64,q6pqvs3MTL601aC+rg5lvh0mVr7rKaC+rNynvoknmb7rKaC+q6qqvuF6lL601aC+rg5lvh0mVr7rKaC+d/NgviP+XL6XVJ6+Ec+lvo2TnL6XVJ6+rNynvoknmb7rKaC+d/NgviP+XL6XVJ6+sXJfvm1/X75605u+rg6lvjHUnb5605u+Ec+lvo2TnL6XVJ6+sXJfvm1/X75605u+d/NgviP+XL5dUpm+Ec+lvo2TnL5dUpm+rg6lvjHUnb5605u+d/NgviP+XL5dUpm+rg5lvh0mVr4KfZe+rNynvoknmb4KfZe+Ec+lvo2TnL5dUpm+rg5lvh0mVr4KfZe+q6pqvs3MTL5B0Za+q6qqvuF6lL5B0Za+rNynvoknmb4KfZe+q6pqvs3MTL5B0Za+p0Zwvn1zQ74KfZe+qXitvjnOj74KfZe+q6qqvuF6lL5B0Za+p0Zwvn1zQ74KfZe+32F0vnabPL5dUpm+RYavvjZijL5dUpm+qXitvjnOj74KfZe+32F0vnabPL5dUpm+pOJ1vi0aOr5605u+p0awvpEhi75605u+RYavvjZijL5dUpm+pOJ1vi0aOr5605u+32F0vnabPL6XVJ6+RYavvjZijL6XVJ6+p0awvpEhi75605u+32F0vnabPL6XVJ6+p0Zwvn1zQ77rKaC+qXitvjnOj77rKaC+RYavvjZijL6XVJ6+p0Zwvn1zQ77rKaC+q6pqvs3MTL601aC+q6qqvuF6lL601aC+qXitvjnOj77rKaC+p0Zwvn1zQ77rKaC+32F0vnabPL6XVJ6+pOJ1vi0aOr5605u+32F0vnabPL5dUpm+p0Zwvn1zQ74KfZe+q6pqvs3MTL5B0Za+rg5lvh0mVr4KfZe+d/NgviP+XL5dUpm+sXJfvm1/X75605u+d/NgviP+XL6XVJ6+rg5lvh0mVr7rKaC+q6pqvs3MTL601aC+q6qqvuF6lL601aC+rNynvoknmb7rKaC+Ec+lvo2TnL6XVJ6+rg6lvjHUnb5605u+Ec+lvo2TnL5dUpm+rNynvoknmb4KfZe+q6qqvuF6lL5B0Za+qXitvjnOj74KfZe+RYavvjZijL5dUpm+p0awvpEhi75605u+RYavvjZijL6XVJ6+qXitvjnOj77rKaC+VgCmPZMhwL1fBn6/VgCmPZMhwL1fBn6/VgCmPZMhwL1fBn6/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"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 864,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 864,
+      "byteLength": 864,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 1728,
+      "byteLength": 576,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 2304,
+      "byteLength": 528,
+      "target": 34963
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 72,
+      "type": "VEC3",
+      "min": [
+        -0.34428903460502625,
+        -0.308259516954422,
+        -0.31413042545318604
+      ],
+      "max": [
+        -0.21821095049381256,
+        -0.18174047768115997,
+        -0.29456523060798645
+      ]
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 72,
+      "type": "VEC3",
+      "min": [
+        -0.8574929237365723,
+        -0.6560810208320618,
+        -0.9922847151756287
+      ],
+      "max": [
+        0.8574929237365723,
+        0.6560810208320618,
+        0.9922847151756287
+      ]
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 72,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5125,
+      "count": 132,
+      "type": "SCALAR"
+    }
+  ],
+  "meshes": [
+    {
+      "name": "suspension_wheel_n1_rear",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "mode": 4
+        }
+      ]
+    }
+  ],
+  "extras": {
+    "coordinates": "Vehicle-local metres; Y above sampled ground, +Z forward; normalized runtime root retains existing movement height offset",
+    "componentHierarchy": [
+      {
+        "name": "suspension_wheel_n1_rear",
+        "parent": null,
+        "sharedModule": null,
+        "firstIndex": 0,
+        "indexCount": 132
+      }
+    ],
+    "gameScaleMeters": [
+      2.4,
+      2.0,
+      4.6
+    ],
+    "heightOffsetMeters": 1.0
+  }
+}

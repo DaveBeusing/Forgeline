@@ -90,7 +90,6 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         _text.Begin();
         _bindings = preAlphaUx.Bindings ?? GameplayBindingRegistry.Default;
         ArgumentNullException.ThrowIfNull(context);
-        if (context.Width > 0 && context.Height > 0) _skin.Begin(context);
         ArgumentNullException.ThrowIfNull(camera);
         ArgumentNullException.ThrowIfNull(snapshot);
         ArgumentNullException.ThrowIfNull(combatGroups);
@@ -119,6 +118,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                 context.Height,
                 dpi,
                 uiScale);
+        _skin.Begin(context, layout.Scale);
         if (view.MinimapEnabled && !view.MinimapBounds.IsEmpty &&
             view.MinimapBounds.X >= layout.SafeArea.X &&
             view.MinimapBounds.Y >= layout.SafeArea.Y &&
@@ -616,6 +616,16 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                 EmitAirMark(new(x, y - symbolSize * .5f - scale), symbolSize, MathF.Max(1, scale), airColor, width, height);
             }
 
+            if (symbol.IsMarked)
+            {
+                // The same cross-hair as on the ground.
+                float thick = MathF.Max(1, 1.5f * scale), part = 4 * scale, gap = symbolSize * .5f + scale;
+                EmitQuad(x - gap - part, y - thick * .5f, part, thick, TargetMarkSnapshot.Color, width, height);
+                EmitQuad(x + gap, y - thick * .5f, part, thick, TargetMarkSnapshot.Color, width, height);
+                EmitQuad(x - thick * .5f, y - gap - part, thick, part, TargetMarkSnapshot.Color, width, height);
+                EmitQuad(x - thick * .5f, y + gap, thick, part, TargetMarkSnapshot.Color, width, height);
+            }
+
             if (symbol.Kind ==
                     RtsMinimapSymbolKind.SelectedGroup &&
                 symbol.IsActiveGroup)
@@ -809,7 +819,8 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             var rect = new HudRect(selector.X + index * (buttonWidth + gap), selector.Y, buttonWidth, selector.Height);
             bool selected = mode == selectedMode || mode == StrategicOverlayMode.Logistics &&
                 StrategicLogisticsCapacityFilters.IsLogistics(selectedMode);
-            if (!_skin.Panel(rect, "control.tab")) EmitQuad(rect.X, rect.Y, rect.Width, rect.Height,
+            // These keys are too narrow for the edge tick of a soft key.
+            if (!_skin.Panel(rect, "panel.inset")) EmitQuad(rect.X, rect.Y, rect.Width, rect.Height,
                 selected ? GameplayHudVisualStyle.PanelSelected : GameplayHudVisualStyle.PanelRaised, width, height);
             float iconSize = (_skin.Ready ? 11 : 8) * scale;
             EmitIcon(RtsStrategicOverlayHudModel.ResolveIcon(mode),
@@ -954,15 +965,13 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             }
             else EmitQuad(button.X, button.Y, button.Width, button.Height, hovered && !selected ?
                 GameplayHudVisualStyle.PanelHovered : GameplayHudVisualStyle.PanelBackground, width, height);
-            // The filled segment and its underline keep the choice readable without color.
+            // The inverted key keeps the choice readable without color.
             if (selected)
             {
                 EmitQuad(button.X + scale, button.Y + scale, button.Width - 2 * scale, button.Height - 2 * scale,
-                    GameplayHudVisualStyle.PanelSelected, width, height);
-                EmitQuad(button.X + scale, button.Bottom - 3 * scale, button.Width - 2 * scale, 2 * scale,
                     GameplayHudVisualStyle.Focus, width, height);
             }
-            Vector4 color = selected ? GameplayHudVisualStyle.Focus : GameplayHudVisualStyle.TextSecondary;
+            Vector4 color = selected ? GameplayHudVisualStyle.TextInverse : GameplayHudVisualStyle.TextSecondary;
             if (!_text.AddCentered(GameSpeed.Labels[step], button, 12.5f * scale, color, width, height, selected))
                 EmitText(GameSpeed.Labels[step], button.X + 6 * scale, button.Y + 6 * scale, button.Right, color, scale, width, height);
         }
@@ -993,11 +1002,11 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             GameplayHudVisualStyle.TextSecondary, scale * .78f, width, height);
     }
 
-    /// <summary>Shared floating surface: raised panel with one short accent rail beside its title.</summary>
+    /// <summary>Shared floating surface: a raised frame, or a plain field with one short rail before the skin is ready.</summary>
     private void EmitSurface(in HudRect bounds, float scale, int width, int height)
     {
-        if (!_skin.Panel(bounds, "panel.raised"))
-            EmitQuad(bounds.X, bounds.Y, bounds.Width, bounds.Height, GameplayHudVisualStyle.PanelBackground, width, height);
+        if (_skin.Panel(bounds, "panel.raised")) return;
+        EmitQuad(bounds.X, bounds.Y, bounds.Width, bounds.Height, GameplayHudVisualStyle.PanelBackground, width, height);
         float rail = MathF.Min(22 * scale, bounds.Height * .5f);
         EmitQuad(bounds.X + scale, bounds.Y + 8 * scale, 2 * scale, rail, GameplayHudVisualStyle.Focus, width, height);
     }
@@ -1285,7 +1294,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         float alpha = placement ? 1 : OnboardingPresentation.BackgroundAlpha;
         if (!_skin.Panel(region, "panel.compact", alpha)) EmitQuad(region.X, region.Y, region.Width, region.Height,
             GameplayHudVisualStyle.PanelBackground with { W = alpha }, width, height);
-        EmitQuad(region.X + scale, region.Y + 32 * scale, 2 * scale, 18 * scale, GameplayHudVisualStyle.Focus, width, height);
+        if (!_skin.Ready) EmitQuad(region.X + scale, region.Y + 32 * scale, 2 * scale, 18 * scale, GameplayHudVisualStyle.Focus, width, height);
         if (!placement && !state.Tab.IsEmpty)
         {
             var contentClip = state.Clip with { X = state.Tab.Right, Width = MathF.Max(0, state.Clip.Right - state.Tab.Right) };
@@ -1621,7 +1630,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         if (!_skin.Tile(slot, slotColor)) EmitQuad(slot.X, slot.Y, slot.Width, slot.Height, slotColor, width, height);
         var text = new HudTextBuilder(buffer);
         text.Append(group.Slot);
-        Vector4 slotText = marked ? ForgeLineUiPalette.BackgroundDeep : GameplayHudVisualStyle.TextPrimary;
+        Vector4 slotText = marked ? GameplayHudVisualStyle.TextInverse : GameplayHudVisualStyle.TextPrimary;
         if (!_text.AddCentered(text.Written, slot, 12 * scale, slotText, width, height, bold: true))
             EmitText(text.Written, slot.X + 4 * scale, slot.Y + 4 * scale, slot.Right, slotText, scale * .7f, width, height);
 
@@ -1631,6 +1640,8 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         text.Append(" / ");
         text.Append(group.MemberCount);
         text.Append(group.MemberCount == 1 ? " UNIT" : " UNITS");
+        // The triangle of an active group keeps its corner.
+        if (marked && _skin.Ready) right -= 10 * GameplayHudSkin.FrameScale(scale);
         float nameRight = right;
         string state = group.IsActive ? "ACTIVE" : group.IsSelected ? "SELECTED" : group.HasOrder ?
             group.MixedOrder ? "MIXED ORDERS" : ResolveOrderLabel(group.Order) : "";
@@ -1670,7 +1681,18 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         EmitQuad(bar.X, bar.Y, bar.Width, bar.Height, ForgeLineUiPalette.BackgroundDeep, width, height);
         if (double.IsFinite(fraction)) EmitQuad(bar.X, bar.Y, bar.Width * (float)Math.Clamp(fraction, 0, 1), bar.Height,
             GameplayHudVisualStyle.ConditionColor(fraction), width, height);
+        EmitScale(bar, GameplayHudVisualStyle.CriticalFraction, width, height);
     }
+
+    /// <summary>A tick at every tenth part below the bar and a taller caution mark at its limit.</summary>
+    private void EmitScale(in HudRect bar, double limit, int width, int height)
+    {
+        for (int i = 1; i < 10; i++)
+            EmitQuad(GameplayHudVisualStyle.ScaleMark(bar, i / 10.0, 1), ForgeLineUiPalette.Edge, width, height);
+        EmitQuad(GameplayHudVisualStyle.ScaleMark(bar, limit, 2), GameplayHudVisualStyle.Warning, width, height);
+    }
+    private void EmitQuad(in HudRect rect, Vector4 color, int width, int height) =>
+        EmitQuad(rect.X, rect.Y, rect.Width, rect.Height, color, width, height);
 
     private static int Percent(
         double value) =>

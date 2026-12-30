@@ -167,13 +167,13 @@ public sealed class WorldHoverExtractionTests
             Participants = CentralDivideScenario.CreateDefaultParticipants(false, false)
         }, TestContext.Current.CancellationToken);
 
-    internal static PresentationSnapshotBuffer Observe(MatchRuntime scenario, PresentationInteractionState interaction)
+    internal static PresentationSnapshotBuffer Observe(MatchRuntime scenario, PresentationInteractionState interaction, PlayerId? player = null)
     {
         var buffer = new PresentationSnapshotBuffer();
         var gateway = new PlayerCommandGateway(scenario.Simulation, scenario.Services.BuildingCommands,
             scenario.BattlefieldRuntime.MatchStateEntity);
         scenario.Simulation.AttachTickObserver(new PresentationExtractor(buffer,
-            new PresentationExtractionContext(scenario, new PlayerId(1), interaction, gateway)));
+            new PresentationExtractionContext(scenario, player ?? new PlayerId(1), interaction, gateway)));
         return buffer;
     }
 

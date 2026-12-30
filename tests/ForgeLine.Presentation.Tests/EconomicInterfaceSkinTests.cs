@@ -139,6 +139,22 @@ public sealed class EconomicInterfaceSkinTests
         { int count = 0; for (int i = 0; i < left.Length; i++) if (left[i] != right[i]) count++; return count; }
     }
     [Fact]
+    public void NativeTooltipWithTheProductionFrameNeedsNoRectanglesOfItsOwn()
+    {
+        using var platform = new WindowsPlatform(); using IWindow window = platform.CreateWindow(new("FORGELINE tooltip skin",1280,720));
+        using var device = GraphicsDeviceFactory.CreateForWindow(window,new() { ForceSoftwareAdapter = true,EnableVSync = false });
+        using var surface = new WorldHoverTooltipSurface(device,RuntimeAssetCatalog.Load(Path.Combine(Root(),"assets/runtime")));
+        device.RenderFrame(GraphicsColor.ForgeLineClear,c =>
+        {
+            var layout = GameplayHudLayout.Create(c.Width,c.Height,96,1);
+            var view = new HoverTooltipView(new(1),new(11,1),default,new(300,300),true,c.Width,c.Height,layout.Scale);
+            surface.Render(new(c,new RtsCamera(),HoverTooltipTests.Snapshot(),new AxisAlignedBounds(new(-1000),new(1000)),RtsInformationLayerView.Empty,default,default,
+                FormationTemplate.Compact,CombatGroupOverviewView.Empty,default,layout,96,1,null,HoverTooltip: view));
+        });
+        Assert.True(surface.SkinDiagnostics.Vertices > 0);
+        Assert.Equal(surface.LastRenderedVertexCount,surface.SkinDiagnostics.Vertices + surface.TextDiagnostics.Vertices);
+    }
+    [Fact]
     public void NativeOperationsRejectsStaleFactsAndSelectionNeverCachesRetiredFacilityData()
     {
         using var platform = new WindowsPlatform(); using IWindow window = platform.CreateWindow(new("FORGELINE operations skin", 1280,720));

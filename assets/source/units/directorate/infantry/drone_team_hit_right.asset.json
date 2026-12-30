@@ -1,0 +1,7 @@
+{
+  "id": "animation.directorate.drone_team.hit_right",
+  "type": "animation",
+  "source": "../authoring/infantry/drone_team.glb",
+  "skeletalAnimation": true,
+  "animationClip": "hit_right"
+}

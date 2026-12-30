@@ -22,7 +22,6 @@ internal sealed partial class OperationsHudSurface
         if(_bounds.IsEmpty || _scale<=0)return;
         var panel=_bounds;_panelOpacity=1;_panelText=true;LastPanelTextSize=MathF.Max(14,14*_scale);
         if(!_skin.Panel(panel,"panel.primary",.9f))Quad(panel,GameplayHudVisualStyle.PanelBackground with {W=.9f});
-        Quad(new HudRect(panel.X+_scale,panel.Y+6*_scale,2*_scale,18*_scale),GameplayHudVisualStyle.Focus);
         var experience=context.Snapshot.PlayerExperience!.Value;
         var report=view.Resolve(context.Snapshot);
         var units=UnitLines(report);
@@ -101,8 +100,10 @@ internal sealed partial class OperationsHudSurface
     {
         var previous=_bounds;_bounds=MatchDebriefLayout.Control(layout,index);_line=0;
         if(!_skin.Panel(_bounds,"control.button_compact",.85f))Quad(_bounds,(selected?GameplayHudVisualStyle.PanelSelected:GameplayHudVisualStyle.PanelRaised) with {W=.85f});
-        if(selected || view.Focus==index)Quad(Rail(_bounds),GameplayHudVisualStyle.Focus);
-        Line(label,enabled);_bounds=previous;
+        if(selected && _skin.Ready)Quad(new(_bounds.X+_scale,_bounds.Y+_scale,_bounds.Width-2*_scale,_bounds.Height-2*_scale),GameplayHudVisualStyle.Focus);
+        else if(selected)Quad(Rail(_bounds),GameplayHudVisualStyle.Focus);
+        else if(view.Focus==index)FocusFrame(_bounds);
+        _inverse=selected && _skin.Ready;Line(label,enabled);_inverse=false;_bounds=previous;
     }
     private void DebriefLine(HudRect panel,float y,ReadOnlySpan<char> text,bool primary=false)
     {var old=_bounds;_bounds=new(panel.X+4*_scale,panel.Y+y*_scale,panel.Width-8*_scale,26*_scale);_line=0;Line(text,primary);_bounds=old;}

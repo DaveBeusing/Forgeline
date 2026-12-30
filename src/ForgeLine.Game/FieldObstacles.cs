@@ -1,6 +1,7 @@
 using System.Numerics;
 using ForgeLine.Combat;
 using ForgeLine.Core;
+using ForgeLine.Economy;
 using ForgeLine.Ecs;
 using ForgeLine.Navigation;
 using ForgeLine.Simulation;
@@ -34,7 +35,10 @@ public readonly record struct Minefield(int Remaining, SimulationTick ReadyAtTic
     private static uint BitOf(PlayerId player) => 1u << (int)(player.Value & 31);
 }
 
-/// <summary>An engineer walks to wire or mines of an enemy, removes them and goes on with what lies next to them.</summary>
+/// <summary>
+/// An engineer walks to wire or mines of an enemy, removes them and goes on with what lies next to them. A squad with an
+/// <see cref="AssaultKitState"/> blows up one obstacle of any kind instead.
+/// </summary>
 /// <param name="Target">The segment to remove next.</param>
 /// <param name="Origin">The place of the first one. The engineer stays near it.</param>
 /// <param name="StartedAtTick">When the way or the work began.</param>
@@ -100,21 +104,44 @@ public static class ObstacleClearing
             entities.TryGetComponent(obstacle, out ControllableEntity control) && control.Owner != player && !Minefield.IsHiddenFrom(entities, obstacle, player);
     }
 
+    /// <summary>Walls, weapon positions and bunkers too, but only with a charge. Trenches stop nobody.</summary>
+    public static bool CanBreach(EntityRegistry entities, EntityId obstacle, PlayerId player)
+    {
+        ArgumentNullException.ThrowIfNull(entities);
+        return CanClear(entities, obstacle, player) || entities.IsAlive(obstacle) && IsSolid(Fortification.KindOf(entities, obstacle)) &&
+            entities.TryGetComponent(obstacle, out ControllableEntity control) && control.Owner != player &&
+            !(entities.TryGetComponent(obstacle, out HealthState health) && health.IsDepleted);
+    }
+
+    public static bool IsSolid(FortificationKind kind) =>
+        kind is FortificationKind.Wall or FortificationKind.TankTrap or FortificationKind.WeaponPosition or FortificationKind.Bunker;
+
+    /// <summary>Whether this unit can open this obstacle.</summary>
+    public static bool CanOpen(EntityRegistry entities, EntityId unit, EntityId obstacle, PlayerId player) =>
+        IsEngineer(entities, unit) ? CanClear(entities, obstacle, player) : entities.HasComponent<AssaultKitState>(unit) && CanBreach(entities, obstacle, player);
+
+    /// <summary>Time that the unit needs next to the obstacle.</summary>
+    public static uint WorkTicks(EntityRegistry entities, EntityId unit, EntityId obstacle)
+    {
+        ArgumentNullException.ThrowIfNull(entities);
+        return entities.TryGetComponent(unit, out AssaultKitState kit) ? kit.ChargeTicks : entities.HasComponent<Minefield>(obstacle) ? MineTicks : WireTicks;
+    }
+
     public static bool IsEngineer(EntityRegistry entities, EntityId unit)
     {
         ArgumentNullException.ThrowIfNull(entities);
-        return entities.TryGetComponent(unit, out UnitIdentity identity) && identity.UnitId == UnitIds.CombatEngineer;
+        return entities.TryGetComponent(unit, out UnitIdentity identity) && identity.Roles.Has(UnitRole.Engineer);
     }
 
     internal static HashSet<EntityId> Order(SimulationContext context, PlayerId owner, ReadOnlySpan<EntityId> units, EntityId obstacle, SimulationTick submittedAt)
     {
         EntityRegistry entities = context.Entities;
         var taken = new HashSet<EntityId>();
-        if (!CanClear(entities, obstacle, owner)) return taken;
+        if (!CanBreach(entities, obstacle, owner)) return taken;
         Vector3 origin = entities.GetComponent<WorldTransform>(obstacle).Position;
         foreach (EntityId unit in units)
         {
-            if (!entities.IsAlive(unit) || !IsEngineer(entities, unit) || entities.HasComponent<Passenger>(unit) ||
+            if (!entities.IsAlive(unit) || !CanOpen(entities, unit, obstacle, owner) || entities.HasComponent<Passenger>(unit) ||
                 !entities.TryGetComponent(unit, out ControllableEntity control) || control.Owner != owner) continue;
             TacticalCommandUtilities.ClearMovementIntent(context, unit);
             VehicleDockingService.Put(entities, unit, new ClearObstacleOrder(obstacle, origin, owner, submittedAt, default, default, false));
@@ -128,7 +155,8 @@ public readonly record struct FieldObstacleMetrics(int Explosions, int Flattened
 
 /// <summary>Finds mines, sets them off, flattens wire under tracks and lets engineers clear both.</summary>
 public sealed class FieldObstacleSystem(
-    FieldObstacleMap map, SpatialGridIndex spatialIndex, CombatRuntime combat, HierarchicalNavigationSystem navigation, ITerrainQuery terrain) : ISimulationSystem
+    FieldObstacleMap map, SpatialGridIndex spatialIndex, CombatRuntime combat, HierarchicalNavigationSystem navigation, ITerrainQuery terrain,
+    InventoryStore inventories) : ISimulationSystem
 {
     private const ulong SightTicks = 10, StepTicks = 2, RetryTicks = 40;
     private const float MinimumSpeed = .5f;
@@ -258,11 +286,11 @@ public sealed class FieldObstacleSystem(
             return;
         }
         Vector3 position = entities.GetComponent<WorldTransform>(engineer).Position;
-        if (!ObstacleClearing.CanClear(entities, order.Target, order.Issuer))
+        if (!ObstacleClearing.CanOpen(entities, engineer, order.Target, order.Issuer))
         {
             if (travels) TacticalCommandUtilities.ClearMovementIntent(context, engineer);
             travels = false;
-            EntityId next = Next(entities, order, position);
+            EntityId next = ObstacleClearing.IsEngineer(entities, engineer) ? Next(entities, order, position) : EntityId.Invalid;
             if (!next.IsValid)
             {
                 entities.RemoveComponent<ClearObstacleOrder>(engineer);
@@ -277,9 +305,16 @@ public sealed class FieldObstacleSystem(
         {
             if (travels) TacticalCommandUtilities.ClearMovementIntent(context, engineer);
             if (!order.Working) order = order with { Working = true, StartedAtTick = context.Tick };
-            uint work = entities.HasComponent<Minefield>(order.Target) ? ObstacleClearing.MineTicks : ObstacleClearing.WireTicks;
-            if (context.Tick.Value >= order.StartedAtTick.Value + work)
+            if (context.Tick.Value >= order.StartedAtTick.Value + ObstacleClearing.WorkTicks(entities, engineer, order.Target))
             {
+                if (entities.TryGetComponent(engineer, out AssaultKitState kit))
+                {
+                    entities.RemoveComponent<ClearObstacleOrder>(engineer);
+                    if (!SetOffCharge(entities, engineer, kit, order.Target, bounds.Center)) return;
+                    UnitExperienceRules.RecordSupport(entities, engineer, engineer, UnitExperienceRules.ClearingPoints, context.Tick);
+                    _cleared++;
+                    return;
+                }
                 combat.QueueRemoval(order.Target);
                 UnitExperienceRules.RecordSupport(entities, engineer, engineer, UnitExperienceRules.ClearingPoints, context.Tick);
                 _cleared++;
@@ -292,6 +327,18 @@ public sealed class FieldObstacleSystem(
             order = order with { StartedAtTick = context.Tick, Meeting = meeting, Working = false };
         }
         entities.SetComponent(engineer, order);
+    }
+
+    private bool SetOffCharge(EntityRegistry entities, EntityId unit, in AssaultKitState kit, EntityId obstacle, Vector3 place)
+    {
+        if (kit.ChargeAmmunition > 0 && (!entities.TryGetComponent(unit, out AmmunitionState ammunition) ||
+            !AmmunitionConsumption.TryConsume(inventories, ammunition, kit.ChargeAmmunition))) return false;
+        // The burst looks and sounds like that of a grenade.
+        combat.RecordImpact(unit, EntityId.Invalid, EntityId.Invalid, kit.Grenade, place);
+        if (ObstacleClearing.IsSolid(Fortification.KindOf(entities, obstacle)))
+            combat.QueueDamage(unit, obstacle, EntityId.Invalid, WeaponId.None, place, Vector3.UnitY, new DamagePayload(kit.ChargeDamage));
+        else combat.QueueRemoval(obstacle);
+        return true;
     }
 
     private EntityId Next(EntityRegistry entities, in ClearObstacleOrder order, Vector3 position)
