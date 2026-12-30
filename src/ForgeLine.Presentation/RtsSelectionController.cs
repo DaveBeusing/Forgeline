@@ -400,7 +400,7 @@ public sealed class RtsSelectionController
     {
         if (world.CurrentSnapshot?.FieldWork is not { Places.Count: > 0 } known) return null;
         bool engineer = false, builder = false, others = false;
-        foreach (EntityId entity in Selection.Entities)
+        foreach (EntityId entity in Selection.AsSpan())
         {
             if (!world.TryGetInterpolatedInstance(entity, 1, out RenderInstance instance) || !MoveOrderPreview.IsMovable(instance)) continue;
             bool digs = UnitRoles.Of(instance.UnitFeature.Unit).Has(UnitRole.Engineer);
@@ -415,7 +415,7 @@ public sealed class RtsSelectionController
     private ObstacleView? PickObstacle(RenderWorld world, Vector3 ground)
     {
         bool engineer = false, charges = false;
-        foreach (EntityId entity in Selection.Entities)
+        foreach (EntityId entity in Selection.AsSpan())
         {
             if (!world.TryGetInterpolatedInstance(entity, 1, out RenderInstance instance) || !MoveOrderPreview.IsMovable(instance)) continue;
             engineer |= UnitRoles.Of(instance.UnitFeature.Unit).Has(UnitRole.Engineer);
