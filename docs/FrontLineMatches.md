@@ -29,6 +29,8 @@ With the default goal of 1,500 points, two equal opponents take 40 to 50 minutes
 
 ## What both sides see
 
+![The front on the minimap](evidence/game-modes/front-on-minimap.jpg)
+
 - The minimap shows `POINTS own : enemy / goal`.
 - The front layer (FRT, or F10) fills own and enemy sectors, names the owner of every sector in the world and marks sectors with double points. The front runs around the own sectors.
 - The owner and the points are public. Claims that are not finished, supply and hidden troops are not. A sector is only marked as contested when the player knows of the enemies in it.
