@@ -19,7 +19,7 @@ inventory. Publish a completed directory atomically and select it through an ato
 pointer. Reject corrupt generations and retain failed staging for diagnosis.
 
 Keep native 4K editable masters and packed procedural Blender projects. The compiler
-continues to derive bounded BC7 2K/1K/512 profiles with semantic mipmaps; smaller
+continues to derive bounded BC7 4K/2K/1K profiles with semantic mipmaps; smaller
 profiles can reduce allocations without discarding the master. Authoring never adds
 an installed-player dependency. Promoting a candidate remains a reviewed source
 change, after native resource/performance checks and human artwork approval.
