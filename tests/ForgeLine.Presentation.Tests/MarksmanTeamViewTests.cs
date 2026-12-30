@@ -1,4 +1,5 @@
 using System.Numerics;
+using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Ecs;
 using ForgeLine.Game;
@@ -90,6 +91,19 @@ public sealed class MarksmanTeamViewTests
         Assert.True(buffer.TryReadLatest(out PresentationSnapshot snapshot));
         WeaponArc arc = Assert.Single(snapshot.SelectedSight!.WeaponArcs);
         Assert.Equal((90f, 320f, 1f), (arc.Degrees, arc.RangeMeters, arc.Ready));
+    }
+
+    [Fact]
+    public void BulletsLookAndSoundLikeBullets()
+    {
+        WeaponCatalog weapons = DirectorateContent.CreateWeaponCatalog();
+        Assert.All(DirectorateContent.CreateUnitCatalog().Definitions.Where(static unit => unit.HasDirectWeapon), unit =>
+        {
+            if (weapons.GetRequired(unit.WeaponId).DeliveryModel != WeaponDeliveryModel.Hitscan) return;
+            Assert.True(VfxPresentationCatalog.ResolveProjectile(unit.WeaponId) is VfxEffectKind.ProjectileBulletTracer or VfxEffectKind.ProjectileMachineGunTracer, unit.Key);
+        });
+        Assert.Equal(VfxEffectKind.MuzzleInfantry, VfxPresentationCatalog.ResolveMuzzle(DirectorateContent.WeaponIds.MarksmanRifle));
+        Assert.Equal(VfxEffectKind.MuzzleInfantry, VfxPresentationCatalog.ResolveMuzzle(DirectorateContent.WeaponIds.ReconCarbine));
     }
 
     private static Vector3 Home(MatchRuntime match, PlayerId side) => match.Simulation.Entities.GetComponent<WorldTransform>(match.GetBase(side).StartingUnits[0]).Position;

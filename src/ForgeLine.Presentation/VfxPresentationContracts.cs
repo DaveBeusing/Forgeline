@@ -190,15 +190,16 @@ public static class VfxPresentationCatalog
             Get(kind).MaximumDistanceMeters;
     }
 
+    /// <summary>Weapons that one soldier fires from the shoulder.</summary>
+    private static bool IsHandheld(WeaponId weapon) =>
+        weapon == DirectorateContent.WeaponIds.Rifle || weapon == DirectorateContent.WeaponIds.EngineerCarbine ||
+        weapon == DirectorateContent.WeaponIds.ReconCarbine || weapon == DirectorateContent.WeaponIds.MarksmanRifle;
+
     public static VfxEffectKind ResolveMuzzle(
         WeaponId weapon) =>
         weapon switch
         {
-            var id when id ==
-                DirectorateContent.WeaponIds.Rifle =>
-                VfxEffectKind.MuzzleInfantry,
-            var id when id ==
-                DirectorateContent.WeaponIds.EngineerCarbine =>
+            var id when IsHandheld(id) =>
                 VfxEffectKind.MuzzleInfantry,
             var id when id ==
                 DirectorateContent.WeaponIds.ScoutAutocannon ||
@@ -219,10 +220,7 @@ public static class VfxPresentationCatalog
         WeaponId weapon) =>
         weapon switch
         {
-            var id when id ==
-                DirectorateContent.WeaponIds.Rifle ||
-                id ==
-                DirectorateContent.WeaponIds.EngineerCarbine =>
+            var id when IsHandheld(id) =>
                 VfxEffectKind.ProjectileBulletTracer,
             var id when id == DirectorateContent.WeaponIds.ScoutAutocannon || id == DirectorateContent.WeaponIds.InfantryAutocannon || id == DirectorateContent.WeaponIds.TwinFlak || id == DirectorateContent.WeaponIds.MachineGun => VfxEffectKind.ProjectileMachineGunTracer,
             var id when id ==
