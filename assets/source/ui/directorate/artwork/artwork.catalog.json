@@ -32845,6 +32845,12 @@
     },
     {
       "domain": "PlayerActionRequestKind",
+      "member": "SwitchJammer",
+      "role": "unit_role.jammer",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "PlayerActionRequestKind",
       "member": "AdvanceBalanced",
       "role": "command.attack_move",
       "availability": "runtime_required"
