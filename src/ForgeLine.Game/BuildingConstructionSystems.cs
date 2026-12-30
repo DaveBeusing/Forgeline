@@ -692,7 +692,8 @@ public sealed class BuildingConstructionSystem : ISimulationSystem
                 definition.Capabilities.HasFlag(BuildingCapability.Extraction) &&
                 site.ExtractedResourceId.IsSpecified
                     ? new[] { site.ExtractedResourceId }
-                    : site.BuildingId == BuildingIds.AidStation ? [ResourceIds.Steel, ResourceIds.Electronics] : null;
+                    : site.BuildingId == BuildingIds.AidStation ? [ResourceIds.Steel, ResourceIds.Electronics]
+                    : site.BuildingId == BuildingIds.FieldHelipad ? [ResourceIds.Fuel, ResourceIds.Ammunition, ResourceIds.Steel] : null;
 
             InventoryId inventoryId =
                 _inventories.CreateInventory(
@@ -810,6 +811,17 @@ public sealed class BuildingConstructionSystem : ISimulationSystem
                     activatedAtTick));
             if (definition.UnitProductionCapabilities.HasFlag(UnitProductionCapability.Infantry))
                 entities.AddComponent(entity, new ReinforcementProvider(inputInventory, site.Owner, FieldMedicineRules.BuildingRangeMeters));
+        }
+
+        if (definition.Capabilities.HasFlag(BuildingCapability.Helipad))
+        {
+            InventoryId stock = entities.GetComponent<InventoryStorage>(entity).InventoryId;
+            entities.AddComponent(entity, new Helipad(stock, site.Owner, EntityId.Invalid));
+            // The crew reaches only what stands on the deck.
+            entities.AddComponent(entity, new RepairProvider(stock, site.Owner, repairRangeMeters: 8.0f, healthPerTick: 1.0, ResourceIds.Steel, resourcePerHealth: 0.2));
+            CreateSupplyStockPolicy(entities, entity, ResourceIds.Fuel, desiredMinimum: 200.0, desiredTarget: 400.0, desiredMaximum: 600.0);
+            CreateSupplyStockPolicy(entities, entity, ResourceIds.Ammunition, desiredMinimum: 150.0, desiredTarget: 300.0, desiredMaximum: 450.0);
+            CreateSupplyStockPolicy(entities, entity, ResourceIds.Steel, desiredMinimum: 40.0, desiredTarget: 80.0, desiredMaximum: 160.0);
         }
 
         if (definition.Capabilities.HasFlag(BuildingCapability.Radar))

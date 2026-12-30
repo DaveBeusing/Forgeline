@@ -58,6 +58,12 @@ public sealed class ResupplyCommand : ISimulationCommand
                 accepted++;
                 continue;
             }
+            if (context.Entities.TryGetComponent(entity, out ControllableEntity flyer) && flyer.IsControllable && flyer.Owner == Issuer &&
+                HelicopterRules.RequestService(context, entity))
+            {
+                accepted++;
+                continue;
+            }
             if (!IsEligibleTarget(context, entity) ||
                 !BattlefieldResupplyPlanner.TryIssueNearestProviderOrder(
                     context,

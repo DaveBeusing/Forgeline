@@ -107,7 +107,8 @@ public sealed class SituationMapTests
         Assert.Superset(new HashSet<string> { "assault_squad", "recon_team", "drone_team", "field_medic" }, Names(1).ToHashSet());
         Assert.Superset(new HashSet<string> { "mobile_artillery", "mortar_team", "flak_tank" }, Names(2).ToHashSet());
         // Only supply, cargo and aircraft stay out of the comparison.
-        Assert.Equal(["attack_drone", "cargo_truck", "recon_drone", "supply_truck"], Names(-1).Order(StringComparer.Ordinal));
+        Assert.All(DirectorateContent.CreateUnitCatalog().Definitions.Where(static d => SituationBalance.Row(d.Id) < 0),
+            static d => Assert.True(d.IsSupplyTruck || d.CargoCapacity > 0 || d.Flight is not null, d.Key));
     }
 
     [Fact]

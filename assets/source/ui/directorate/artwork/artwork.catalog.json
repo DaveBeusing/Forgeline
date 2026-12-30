@@ -35401,6 +35401,13 @@
       "member": "SwitchJammer",
       "role": "unit_role.jammer",
       "availability": "runtime_required"
+    },
+    {
+      "domain": "TechnologyId",
+      "member": "6",
+      "role": "building_role.factory",
+      "availability": "runtime_required",
+      "dynamicLabelRequired": true
     }
   ],
   "referenceOnly": [
@@ -35581,6 +35588,16 @@
     {
       "role": "cursor.*",
       "reason": "Replaced by the pointers of build/Author-MapSymbols.py; kept as a source, no runtime definitions."
+    },
+    {
+      "domain": "BuildingId",
+      "member": "22",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "BuildingId",
+      "member": "23",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     }
   ],
   "privacy": "Detected contacts use only generic contact geometry; portraits require permitted identification. Markers never infer an enemy class.",
