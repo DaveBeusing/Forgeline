@@ -61,12 +61,15 @@ public static class TransportRules
             entities.HasComponent<WeaponState>(unit) && !entities.HasComponent<WeaponSetupState>(unit);
     }
 
-    /// <summary>How much more time a unit needs between its shots, because it fires out of a vehicle.</summary>
+    private const float DrivingSpeed = 1.0f;
+
+    /// <summary>How much more time a unit needs between its shots, because it fires out of a vehicle or while it drives.</summary>
     public static double FireTime(EntityRegistry entities, EntityId unit)
     {
         ArgumentNullException.ThrowIfNull(entities);
         return entities.TryGetComponent(unit, out Passenger passenger) && entities.TryGetComponent(passenger.Vehicle, out TroopCarrier carrier) &&
-            carrier.PassengerFire > 0 ? 1.0 / carrier.PassengerFire : 1;
+            carrier.PassengerFire > 0 ? 1.0 / carrier.PassengerFire :
+            entities.TryGetComponent(unit, out DrivingGun gun) && entities.TryGetComponent(unit, out GroundMovementState movement) && movement.Velocity.LengthSquared() > DrivingSpeed * DrivingSpeed ? 1.0 / gun.FireShare : 1;
     }
 
     /// <summary>Whoever fires out of a vehicle cannot be hit. The answer goes to the vehicle.</summary>

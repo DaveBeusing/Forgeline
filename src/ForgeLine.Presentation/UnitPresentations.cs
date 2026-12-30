@@ -67,6 +67,15 @@ public static partial class UnitPresentationCatalog
                 IdleSound = WorldAudioCue.VehiclesTankIdleLoop, MoveSound = WorldAudioCue.VehiclesTankMoveLoop,
                 IsTracked = true, Vehicle = new(1.05f, .30f, .0075f, .0045f, .075f, .045f, .06f, 1.5f)
             };
+        yield return Vehicle(UnitIds.LightTank, "light_tank", new Vector4(0.28f, 0.31f, 0.26f, 1.0f), 130, 360,
+            ["turret_pivot", "gun_pivot", "weapon_muzzle", "recoil_anchor"], turretPivot: new Vector3(0.0f, 0.08f, -0.02586f))
+            with
+            {
+                Icon = RtsUiIcon.UnitLightTank, Symbol = RtsUiIcon.SymbolLightArmor, ShortName = "LT", SelectionType = SelectionType.Tank,
+                ReadabilityScale = new Vector3(1.15f, 1.20f, 1.30f),
+                IdleSound = WorldAudioCue.VehiclesTankIdleLoop, MoveSound = WorldAudioCue.VehiclesTankMoveLoop,
+                IsTracked = true, Vehicle = new(1.35f, .31f, .0072f, .0055f, .080f, .030f, .06f, 1.35f)
+            };
         yield return Vehicle(UnitIds.MobileArtillery, "self_propelled_artillery", new Vector4(0.29f, 0.31f, 0.27f, 1.0f), 140, 380,
             ["gun_pivot", "weapon_muzzle", "recoil_anchor"], turretPivot: new Vector3(0.0f, 0.24f, -0.04f))
             with

@@ -62,6 +62,10 @@ sessions release all textures/descriptors after idle; warm skin geometry records
 zero managed allocations and no additional texture uploads. These statements are
 about the skin, not all existing world/text/legacy buffers.
 
+The artwork of the new ground units moved the world markers to a further atlas
+page. The atlas now has eight pages. The battlefield interface keeps four of them
+without portraits: core 4 MiB and icons 12 MiB.
+
 The 21 named 1080p states record 2–14 skin draws, 1,512–2,742 skin vertices and 48,384–87,744 vertex-upload bytes per frame. Missing assets and dropped quads are zero. Text/world/legacy geometry is accounted separately in the original records.
 
 At 1920x1080/DPI96/scale1, the Mixed/Supply/Production runs each use 64 warmups and 128 samples (126 GPU samples). GPU p50 is respectively 2.719296/2.658400/2.878688 ms; CPU submission p50 is 7,013.4/5,254.8/7,679.5 microseconds. These are measurements on the recorded hardware, not an approved frame budget.

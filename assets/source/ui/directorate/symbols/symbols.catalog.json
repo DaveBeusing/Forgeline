@@ -10916,6 +10916,72 @@
       "sha256": "74d231f662ce39a67ebfc1a4879f8971ada5079cfdfa64a687414622d16ffa00"
     },
     {
+      "id": "ui.symbol.directorate.order_hunt.p24",
+      "logicalRole": "symbol.order_hunt",
+      "file": "order_hunt_24.png",
+      "editableSource": "order_hunt.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "3ef1c296ce0423b08c9556036cf75caa0243d958484c1f781db55f27c48e3e9d"
+    },
+    {
+      "id": "ui.symbol.directorate.order_hunt.p32",
+      "logicalRole": "symbol.order_hunt",
+      "file": "order_hunt_32.png",
+      "editableSource": "order_hunt.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "ca30d2ab8c81326f172e9938862d455e015231457bd2eff75f29c7f042cd2194"
+    },
+    {
+      "id": "ui.symbol.directorate.order_hunt.p48",
+      "logicalRole": "symbol.order_hunt",
+      "file": "order_hunt_48.png",
+      "editableSource": "order_hunt.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "c062da15fbff1483c8125f56a374b136ce3ddf4c9cc7671f7ed22fa8fe21d678"
+    },
+    {
       "id": "ui.symbol.directorate.cursor_default.p24",
       "logicalRole": "symbol.cursor_default",
       "file": "cursor_default_24.png",

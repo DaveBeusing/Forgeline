@@ -55,6 +55,7 @@ Simulation remains authoritative for movement, combat, health, supply, ownership
 | Troop Truck | `unit.directorate.troop_truck` | the logistics chassis with a curved canvas cover, two rows of benches and an open rear |
 | Armoured Carrier | `unit.directorate.armoured_carrier` | long sloped hull on eight wheels with a door on each side, a rear ramp and a remote heavy machine gun |
 | Missile Carrier | `unit.directorate.missile_carrier` | low four-wheeled vehicle with a sloped cabin in front and four open missiles on a launcher that turns. Missiles that are fired are missing on the rails |
+| Light Tank | `unit.directorate.light_tank` | low wedge on five wheels per side with short skirts, a flat turret and a thin gun with a muzzle brake |
 | Supply Truck | `unit.directorate.supply_truck` | shared heavy logistics chassis with visible supply containers |
 
 Combat Engineer now resolves its dedicated editable infantry family and three
@@ -145,6 +146,7 @@ The LOD0 assets expose the anchors currently required by gameplay or near-term V
 | Troop Truck | `ramp` |
 | Armoured Carrier | `turret_pivot`, `gun_pivot`, `weapon_muzzle`, `ramp` |
 | Missile Carrier | `turret_pivot`, `gun_pivot`, `weapon_muzzle` |
+| Light Tank | `turret_pivot`, `gun_pivot`, `weapon_muzzle`, `recoil_anchor` |
 
 The Asset Compiler stores these sockets in the runtime manifest. The weapon/VFX layer can resolve them later without introducing a second unit-asset naming scheme.
 

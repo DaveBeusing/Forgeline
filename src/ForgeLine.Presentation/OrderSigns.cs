@@ -11,7 +11,7 @@ public enum OrderSign : byte
     Combat, Build, Process, Units, Transport, Supply, Technology,
     Back, Next, Previous, Close, Remove, Settings, More, Less, Priority, Repeat, Automatic, Limits, Apply, Pause, Resume, List, Split, Select, Formation, Lock, Time,
     Protect, AirOnly, HoldForAir, CrewsFirst, SpecialistsFirst, NearestFirst, BringTo,
-    Drone, DroneCircle, DroneBack, FlyLow, FlyHigh, Jam, JamOff
+    Drone, DroneCircle, DroneBack, FlyLow, FlyHigh, Jam, JamOff, Hunt
 }
 
 internal static class OrderSigns
@@ -45,7 +45,7 @@ internal static class OrderSigns
         22 => OrderSign.Board, 23 => OrderSign.Unload, 24 => OrderSign.UnloadSmoke, 25 => OrderSign.Reinforce,
         26 => OrderSign.Protect, 27 => OrderSign.AirOnly, 28 => OrderSign.HoldForAir, 29 => OrderSign.CrewsFirst, 30 => OrderSign.SpecialistsFirst,
         31 => OrderSign.NearestFirst, 32 => OrderSign.BringTo, 33 => OrderSign.Drone, 34 => OrderSign.DroneCircle, 35 => OrderSign.DroneBack,
-        36 => OrderSign.FlyLow, 37 => OrderSign.FlyHigh, 38 => OrderSign.Jam, 39 => OrderSign.JamOff, _ => OrderSign.None
+        36 => OrderSign.FlyLow, 37 => OrderSign.FlyHigh, 38 => OrderSign.Jam, 39 => OrderSign.JamOff, 40 => OrderSign.Hunt, _ => OrderSign.None
     };
 
     /// <summary>The sign of a menu entry, or none if the entry has a picture of its own, such as a building or a unit.</summary>
