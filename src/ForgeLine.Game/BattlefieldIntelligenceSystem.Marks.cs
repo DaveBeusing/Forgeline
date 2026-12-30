@@ -97,6 +97,8 @@ public sealed partial class BattlefieldIntelligenceSystem
         if (!TryGetEnemySignature(entities, observer, faction, target, visual: true, sight, context.Tick, out _, out WorldTransform transform)) return false;
         Vector3 place = transform.Position;
         return Vector3.DistanceSquared(place, sight.From) <= sight.FarthestMeters * sight.FarthestMeters && (_visualOcclusion is null ||
-            _visualOcclusion.Evaluate(sight.From, place, InfantryEyes.Lowered(entities, observer), InfantryEyes.Lowered(entities, target)) == VisualTraceResult.Clear);
+            (IsAirborne(entities, observer) || IsAirborne(entities, target)
+                ? _visualOcclusion.EvaluateInAir(sight.From, place, InfantryEyes.Lowered(entities, observer), InfantryEyes.Lowered(entities, target))
+                : _visualOcclusion.Evaluate(sight.From, place, InfantryEyes.Lowered(entities, observer), InfantryEyes.Lowered(entities, target))) == VisualTraceResult.Clear);
     }
 }

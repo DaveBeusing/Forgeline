@@ -508,6 +508,33 @@ In 50 battles with fixed seeds the team stands 110 to 260 m away from a single t
 
 The computer opponents do not build the team yet.
 
+### Jamming Vehicle
+
+A light vehicle without a weapon that breaks the radio links of drones. It needs no ammunition, but it gives itself away. The Vehicle Factory builds it after the research `Unmanned Systems` (60 Steel, 70 Electronics, 60 Fuel, 8 Ammunition for its one smoke charge).
+
+![A jamming vehicle between two trucks. A drone of each side has lost its link](evidence/jamming-vehicle/active.jpg)
+
+![The vehicle from close by. The purple arcs show that it works](evidence/jamming-vehicle/close.jpg)
+
+| | Value |
+| --- | --- |
+| Reach | 220 m around the vehicle |
+| Start | 2 seconds after it stands and is switched on |
+| Health | 140, armor of a light vehicle |
+| Fuel | 0.15 each second while it works. Without fuel it stops |
+| Located from | 600 m, within a square of 40 m |
+
+- **Switch it** with `JAM RADIO LINKS` and `STOP JAMMING` in the combat ring. While it drives it does not work. After the next halt it starts again by itself.
+- **All drones** inside the circle lose their link, the own ones as well. Recon drones drift and land, attack drones miss their target. A team inside the circle starts no drone.
+- **Guided missiles** that fly through the circle lose their way in 45 of 100 cases.
+- **More than one** jammer in the same place changes nothing.
+- **The other side** sees a broken link above its own drones and teams. From 600 m it also gets a contact without an identity, `RADIO SIGNAL / POSITION ROUGH`. A right-click with artillery on this contact fires at the area, which is small enough for the shells to hit.
+- **The own side** sees the circle around a selected jammer. It has gaps while the jammer does not work.
+
+In `JammingTests`, ten attack drones attack a column of five vehicles. They destroy vehicles worth 313 resources without a jammer and nothing with one. The team can still drive around the circle, wait until the column moves on, or call the artillery.
+
+The computer opponents do not build the vehicle yet.
+
 ![A missile on its way to a tank](evidence/anti-tank-team/missile.jpg)
 
 ### Mortar Team
@@ -534,7 +561,7 @@ The team cannot defend itself, cannot fire at a place that its side has never se
 
 ### Recon Team
 
-Two soldiers with 50 health find the enemy without being seen and point out targets for the guns. The Barracks train them without research for 22 Steel, 24 Electronics, 5 Fuel and 27 Ammunition.
+Two soldiers with 50 health find the enemy without being seen and point out targets for the guns. The Barracks train them without research for 28 Steel, 38 Electronics, 5 Fuel and 27 Ammunition. That includes their [drone](#recon-drone).
 
 ![A recon team in its observation post, with its far sector and a marked enemy](evidence/recon-team/post.jpg)
 
@@ -762,6 +789,62 @@ The answer to bunkers, walls and minefields at the end of a long build-up. The V
 - **It is too heavy for some bridges.** A map can mark a crossing as weak with `IsWeak`. The way of the tank then leads around, and all other vehicles still use the bridge. The tooltip of a bridge says whether it carries all vehicles, and the preview of a move order crosses out the bridges that are too weak. On the existing maps every bridge carries it.
 
 `NavigationMovementClass.Heavy` is the weight class of the tank. `SecondGunSystem` fires the machine gun, `MineRoller` marks vehicles with rollers and `HeavyRepair` holds the factor of the repair. `AssaultTankTests` covers all of this. The computer opponents do not build the vehicle yet.
+
+### Recon Drone
+
+Every recon team carries a drone for a look over the next hill. It is quiet, sees everything within 200 m from above and marks targets like its team.
+
+![A drone hovers over an enemy battery and marks it, a second one flies back](evidence/recon-drone/watch.jpg)
+
+![The drone from close by](evidence/recon-drone/close.jpg)
+
+| | Value |
+| --- | --- |
+| Link | 700 m around the team |
+| Flight | 90 seconds, then 15 seconds for a new battery |
+| Speed and height | 18 m/s, 60 m low or 110 m high |
+| Seen by | eyes within 120 m, radar as usual, nobody hears it |
+| Health | 8 |
+| Replacement | 6 Steel and 14 Electronics, 20 seconds next to a place that sends new soldiers |
+
+- **`DRONE`** in the combat ring (`K`, ninth page) starts it. A click on the ground lets it watch that place, a click on a unit lets it follow the unit. An enemy that nobody sees any more ends that, and the drone watches the last known place.
+- **`DRONE CIRCLE`** flies around a place with a radius of 90 m, **`DRONE BACK`** brings it home. The team or the drone can be selected for all orders. The drone also takes normal move orders.
+- While one of the two is selected, a large circle shows the link, a small one under the drone the remaining time, and the lines below it the ground that it sees. All turn amber near the end.
+- The drone never leaves its link by itself. It flies back in time, also from a task. When the team moves away, it follows.
+- If the team is destroyed or gets too far away, for example in a vehicle, the drone lands where it is and is lost.
+- `FLY LOW` and `FLY HIGH` on the tenth page change the height. High up it is safer from rifles but sees a smaller part of the ground.
+
+**Shooting it down:** rifles need about three seconds on average, machine guns as well, a flak tank one burst of 1.4 seconds. The numbers come from 24 fights each with fixed seeds in `ReconDroneTests`.
+
+The drone is a tool of the team. It does not appear in the production menu, does not count for the army in the statistics and earns no experience. The computer opponents do not use it.
+
+### Drone Team and Attack Drones
+
+Three soldiers carry four small drones with a charge. Each drone flies into a vehicle and is gone afterwards. The team comes from the barracks after the research `Unmanned Systems` at the Radar Installation (50 Steel, 80 Electronics).
+
+![An attack drone dives onto a tank. A red triangle warns of an enemy drone that comes for an own truck](evidence/drone-team/strike.jpg)
+
+| | Value |
+| --- | --- |
+| Team | 34 Steel, 58 Electronics, 5 Fuel and 48 Ammunition, 65 health |
+| Range | 60 to 900 m. Somebody of the own side has to see the target, the team itself does not |
+| Launch | one drone every 10 seconds, at most two in the air, 12 ammunition each |
+| Speed and height | 26 m/s, 40 m above the ground, dives at 34 m/s |
+| Hit | 290 damage from above, less where the armor is thicker. A battle tank dies after two hits, from behind after three |
+| Targets | vehicles only |
+| Health of a drone | 5 |
+| Limit | 24 attack drones of one side in the air |
+
+- **Attack** as with any other weapon: right-click a vehicle, or let the team choose. A dashed amber line shows each own drone and its target. The status of the team counts the drones that are left.
+- **Approach:** a drone normally comes down steeply onto the roof. From behind it flies flat into the engine.
+- **Lost sight:** when nobody sees the target for 3 seconds before the dive, the drone turns back and can be used again. If the target disappears during the dive, behind smoke for example, the drone hits the ground.
+- **Woods** stop every second drone. Houses in the way stop all of them.
+- Without its team a drone goes down where it is.
+- **New drones** come where new soldiers come from: next to a Barracks, a Field Depot or an infantry fighting vehicle. The ammunition comes with the supply trucks.
+
+**What helps against them:** a red triangle appears around an own vehicle as soon as its crew notices a drone, which is at 130 m. A vehicle with a smoke launcher then covers itself, if it has a charge left. Everything that reaches the air shoots at the drones. In `StrikeDroneTests`, ten drones attack a column of five vehicles that have used their smoke. They destroy vehicles worth 313 resources and cost 280. When a flak tank replaces one of the vehicles, they destroy nothing.
+
+The computer opponents do not build the team yet.
 
 ### Infantry Fighting Vehicle
 

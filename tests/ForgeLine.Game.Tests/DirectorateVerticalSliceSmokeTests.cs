@@ -234,8 +234,12 @@ public sealed class DirectorateVerticalSliceSmokeTests
                 Player, capability));
         }
 
+        // A field unit comes from another unit and from no building.
+        UnitDefinition[] built = units.Definitions.Where(static definition =>
+            definition.RequiredProductionCapability != UnitProductionCapability.Field).ToArray();
+        Assert.Equal(24, built.Length);
         // The stock of a facility does not hold the price of every unit at once.
-        foreach (UnitDefinition[] batch in units.Definitions.Chunk(8))
+        foreach (UnitDefinition[] batch in built.Chunk(8))
         {
             uint productionTicks = 0;
             foreach (UnitDefinition definition in batch)

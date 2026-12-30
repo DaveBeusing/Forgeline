@@ -180,6 +180,8 @@ public sealed class BattlefieldDefinition
     public TacticalAreaSet TacticalAreas { get; init; } = TacticalAreaSet.Empty;
     /// <summary>Buildings, streets and fields of a generated map. StaticNavigationObstacles already contains their walls.</summary>
     public SettlementPlan Settlement { get; init; } = SettlementPlan.Empty;
+    /// <summary>Rivers of a generated map. StaticNavigationObstacles and Crossings already contain what they block.</summary>
+    public IReadOnlyList<MapRiver> Rivers { get; init; } = [];
 
     public BattlefieldMapMetadata Metadata { get; }
 

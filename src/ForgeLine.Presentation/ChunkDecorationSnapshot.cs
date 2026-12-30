@@ -34,16 +34,19 @@ public sealed class ChunkDecorationSnapshot
     /// <param name="settlement">Buildings, vehicles, fields and planted trees of the same map.</param>
     /// <param name="keepSettlementTrees">Keeps planted trees and hedges when the small ground detail fades out.</param>
     /// <param name="ground">The ground below the settlement. Without it the yards stay empty.</param>
+    /// <param name="climate">Decides the season of the plants and what lies on fields and in yards.</param>
     public ChunkDecorationSnapshot(IEnumerable<EnvironmentScatterChunk> chunks, SettlementPlan? settlement = null, bool keepSettlementTrees = false,
-        ITerrainQuery? ground = null)
+        ITerrainQuery? ground = null, BiomeLook? climate = null)
     {
         ArgumentNullException.ThrowIfNull(chunks);
+        climate ??= BiomeLook.Temperate;
+        Season = climate.Season;
         var copied = new List<ChunkDecorationChunk>();
         var coordinates = new HashSet<ChunkCoordinate>();
         var identities = new HashSet<ulong>();
         var assets = new HashSet<string>(StringComparer.Ordinal);
         Settlement = settlement ?? SettlementPlan.Empty;
-        var built = SettlementDecoration.CreateChunks(Settlement, keepSettlementTrees, ground);
+        var built = SettlementDecoration.CreateChunks(Settlement, keepSettlementTrees, ground, climate.Harvest);
         foreach (var chunk in chunks)
         {
             ArgumentNullException.ThrowIfNull(chunk);

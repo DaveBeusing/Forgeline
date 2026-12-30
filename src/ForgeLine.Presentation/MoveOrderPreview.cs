@@ -7,7 +7,17 @@ using ForgeLine.World;
 namespace ForgeLine.Presentation;
 
 /// <summary>One place that a unit will take up. A blocked place is moved toward the middle by the simulation.</summary>
-public readonly record struct MovePreviewSlot(Vector3 Position, float HeadingRadians, Vector2 HalfSize, bool Reachable);
+public readonly record struct MovePreviewSlot(Vector3 Position, float HeadingRadians, Vector2 HalfSize, bool Reachable)
+{
+    /// <summary>Where a flying unit is now. Units on the ground find their own way, so they show none.</summary>
+    public Vector3? From { get; init; }
+
+    /// <summary>How high it will fly above this place.</summary>
+    public float HeightMeters { get; init; }
+
+    /// <summary>The circle in which it waits there. Zero for units that hover.</summary>
+    public float TurningRadiusMeters { get; init; }
+}
 
 /// <summary>
 /// Shows where the selected units will stand and face before the order is given. It uses the same slot geometry
@@ -81,6 +91,7 @@ public sealed class MoveOrderPreview
         int blocked = _slots.Count(slot => !slot.Reachable);
         Hint = blocked > 0 ? $"{blocked} OF {_slots.Count} PLACES BLOCKED"
             : IsReversing ? "REVERSE: HALF SPEED, 80 M AT MOST"
+            : _slots.All(slot => slot.From.HasValue) ? $"RELEASE TO FLY THERE, {_slots.Max(slot => slot.HeightMeters):0} M HIGH"
             : _slots.Count == 1 ? "RELEASE TO MOVE AND FACE THIS WAY"
             : $"RELEASE TO FORM A LINE {shape.WidthMeters:0} M WIDE";
         if (ShowsWeakBridges) Hint += " / CROSSED OUT: BRIDGE TOO WEAK";
@@ -135,6 +146,11 @@ public sealed class MoveOrderPreview
             Vector3 tip = Ground(slot.Position + forward * 1.4f + Vector3.Normalize(forward) * 2.5f);
             draw.Line(a, tip, color);
             draw.Line(b, tip, color);
+            if (slot.From is not { } from) continue;
+            Vector3 above = Ground(slot.Position) + Vector3.UnitY * slot.HeightMeters;
+            draw.Line(from, above, color);
+            draw.Line(above, Ground(slot.Position), color);
+            if (slot.TurningRadiusMeters > 0) draw.Circle(above, slot.TurningRadiusMeters, color, 48);
         }
     }
 
@@ -168,7 +184,7 @@ public sealed class MoveOrderPreview
         {
             radius = MathF.Max(radius, unit.Definition.Movement.Radius);
             body = MathF.Max(body, MathF.Max(unit.Definition.Movement.Radius, FormationLayout.BodyRadius(unit.Definition.VisualScale)));
-            slope = MathF.Min(slope, NavigationCapabilities.For(unit.Definition.MovementClass).MaximumSlopeDegrees);
+            if (unit.Definition.Flight is null) slope = MathF.Min(slope, NavigationCapabilities.For(unit.Definition.MovementClass).MaximumSlopeDegrees);
             half = Vector2.Max(half, new Vector2(unit.Definition.VisualScale.X, unit.Definition.VisualScale.Z) * .5f);
         }
         if (_units.Count == 1) local[0] = default;
@@ -180,18 +196,30 @@ public sealed class MoveOrderPreview
             if ((instance.Selectable.Category & ControllableEntityCategory.Building) != 0 && instance.BuildingFeature.Building.IsSpecified)
                 _buildings.Add(BoundsOf(instance.Transform));
         Vector3 forward = MoveShape.Forward(heading);
-        foreach (Vector2 slot in local)
+        for (int index = 0; index < local.Length; index++)
         {
-            Vector3 position = FormationLayout.ToWorld(slot, destination, forward);
-            _slots.Add(new(position, heading, half, IsOpen(position, slope) && !(ShowsWeakBridges && WeakBridges.Any(bridge => position.X >= bridge.Minimum.X && position.X <= bridge.Maximum.X && position.Z >= bridge.Minimum.Z && position.Z <= bridge.Maximum.Z))));
+            Vector3 position = FormationLayout.ToWorld(local[index], destination, forward);
+            _slots.Add(_units[index] is { Definition.Flight: { } flight } unit
+                ? new(position, heading, half, IsInside(position))
+                    { From = unit.Position, HeightMeters = HeightOf(unit.Position, flight), TurningRadiusMeters = flight.TurningRadiusMeters }
+                : new(position, heading, half, IsOpen(position, slope) && !(ShowsWeakBridges && WeakBridges.Any(bridge => position.X >= bridge.Minimum.X && position.X <= bridge.Maximum.X && position.Z >= bridge.Minimum.Z && position.Z <= bridge.Maximum.Z))));
         }
+    }
+
+    private bool IsInside(Vector3 position) =>
+        position.X >= _bounds.Minimum.X && position.X < _bounds.Maximum.X && position.Z >= _bounds.Minimum.Z && position.Z < _bounds.Maximum.Z;
+
+    // The picture knows where the unit is. That tells which of the two heights it flies at.
+    private float HeightOf(Vector3 position, in AirMovement flight)
+    {
+        float height = position.Y - Ground(position).Y;
+        return height - flight.LowHeightMeters > flight.HighHeightMeters - height ? flight.HighHeightMeters : flight.LowHeightMeters;
     }
 
     // The same test that the navigation grid makes for the cell of this position.
     private bool IsOpen(Vector3 position, float maximumSlopeDegrees)
     {
-        if (position.X < _bounds.Minimum.X || position.X >= _bounds.Maximum.X ||
-            position.Z < _bounds.Minimum.Z || position.Z >= _bounds.Maximum.Z) return false;
+        if (!IsInside(position)) return false;
         float x = _bounds.Minimum.X + (MathF.Floor((position.X - _bounds.Minimum.X) / _cellSize) + .5f) * _cellSize;
         float z = _bounds.Minimum.Z + (MathF.Floor((position.Z - _bounds.Minimum.Z) / _cellSize) + .5f) * _cellSize;
         return _terrain.TrySampleNormal(x, z, out Vector3 normal) &&

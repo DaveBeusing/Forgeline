@@ -1,0 +1,11 @@
+{
+  "id": "texture.world.desert.dry_riverbed_normal",
+  "textureColorSpace": "linear",
+  "textureCompressionQuality": "balanced",
+  "textureFormat": "bc7Unorm",
+  "textureGenerateMipmaps": true,
+  "textureMaxDimension": 512,
+  "textureUsage": "normal",
+  "type": "texture",
+  "source": "ground/dry_riverbed_normal.png"
+}

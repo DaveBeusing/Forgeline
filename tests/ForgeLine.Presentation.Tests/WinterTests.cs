@@ -86,22 +86,22 @@ public sealed class WinterTests
     [InlineData(ParticleQuality.Ultra, 300)]
     public void SnowFallsAroundTheCameraInAFixedAmount(ParticleQuality quality, int least)
     {
-        SceneLightingSettings lighting = BiomeLook.For(BiomeProfiles.Winter).Light(SceneLightingSettings.Default);
-        var air = new WinterAir(quality, lighting);
+        SceneLightingSettings lighting = BiomeLook.For(BiomeProfiles.Winter).Light(SceneLightingSettings.Default, MatchDaylight.ClearDay);
+        var air = new ClimateAir(quality, lighting, leaves: false);
         var camera = new RtsCamera(new() { InitialDistance = 120 });
         var tanks = new PresentationSnapshot(new SimulationTick(1), TimeSpan.FromMilliseconds(50), 1, [Tank with { Transform = Tank.Transform with { Position = camera.Position } }]);
         air.Prepare(null, camera, 1);
         int flakes = air.Particles.Length;
-        Assert.InRange(flakes, least, WinterAir.CapacityOf(quality));
+        Assert.InRange(flakes, least, ClimateAir.CapacityOf(quality, lighting, false));
         GraphicsParticle[] before = air.Particles.ToArray();
         air.Prepare(null, camera, 0);
         Assert.Equal(before, air.Particles.ToArray());
         air.Prepare(tanks, camera, 0);
-        Assert.Equal(quality == ParticleQuality.Low ? 0 : flakes + WinterAir.PuffsPerEngine, air.Particles.Length);
+        Assert.Equal(quality == ParticleQuality.Low ? 0 : flakes + ClimateAir.PuffsPerEngine, air.Particles.Length);
         var crowd = new PresentationSnapshot(new SimulationTick(2), TimeSpan.FromMilliseconds(50), 200,
             [.. Enumerable.Range(1, 200).Select(i => Tank with { Entity = new((uint)i, 1), Transform = Tank.Transform with { Position = camera.Position } })]);
         air.Prepare(crowd, camera, .5);
-        Assert.InRange(air.Particles.Length, 0, WinterAir.CapacityOf(quality));
+        Assert.InRange(air.Particles.Length, 0, ClimateAir.CapacityOf(quality, lighting, false));
     }
 
     [Fact]
@@ -120,8 +120,8 @@ public sealed class WinterTests
         Assert.Equal(ImpactSurface.Earth, ImpactSurfaces.FromMaterial("material.world.winter.frozen_mud"));
 
         // Snow shares a constant with the light from the ground. Both have to come out again.
-        SceneLightingSettings winter = BiomeLook.For(BiomeProfiles.Winter).Light(SceneLightingSettings.Default);
-        float shared = winter.GroundAmbientFactor + 2 * SkyLight.PackSnow(winter.Snow);
+        SceneLightingSettings winter = BiomeLook.For(BiomeProfiles.Winter).Light(SceneLightingSettings.Default, MatchDaylight.ClearDay);
+        float shared = winter.GroundAmbientFactor + 2 * SkyLight.PackCover(winter.Snow, winter.Moss, winter.Rain);
         Assert.Equal(SceneLightingSettings.Default.GroundAmbientFactor, shared % 2, 3);
         Assert.Equal(winter.Snow, MathF.Floor(shared / 2) / 15, 1);
     }

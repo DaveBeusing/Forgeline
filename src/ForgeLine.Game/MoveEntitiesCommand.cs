@@ -83,6 +83,15 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
     {
         ArgumentNullException.ThrowIfNull(context);
 
+        if (Shape is { Drone: not DroneOrderKind.None } drone)
+        {
+            // It leaves all other orders of the team alone.
+            AcceptedTargetCount = DroneRules.Order(context, Issuer, _targets, drone.Drone, WorldTarget, drone.DroneTarget ?? EntityId.Invalid);
+            RejectedTargetCount = _targets.Length - AcceptedTargetCount;
+            ExecutedAtTick = context.Tick;
+            return;
+        }
+
         int accepted = 0;
         int rejected = 0;
         var formationTargets = new List<EntityId>(_targets.Length);
@@ -161,6 +170,7 @@ public sealed class MoveEntitiesCommand : ISimulationCommand
 
             if (Shape is { Hunt: true })
                 context.Entities.AddComponent(entity, new HuntOrder(Issuer, WorldTarget, HuntSystem.PostOf(WorldTarget, accepted - 1)));
+            DroneRules.Interrupt(context, entity);
 
             if (company is not null)
             {
@@ -488,6 +498,7 @@ public sealed class StopMovementCommand : ISimulationCommand
             TacticalCommandUtilities.RemoveIfPresent<ProtectOrder>(context, entity);
             TacticalCommandUtilities.RemoveIfPresent<HuntOrder>(context, entity);
             TacticalCommandUtilities.RemoveIfPresent<WithdrawOrder>(context, entity);
+            DroneRules.Interrupt(context, entity);
             TacticalCommandUtilities.ClearMovementIntent(
                 context,
                 entity);

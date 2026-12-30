@@ -32,7 +32,9 @@ public enum PlayerCommandKind : byte
     ConveyorConstruction = 14,
     ConveyorRouting = 15,
     BridgeRepair = 16,
-    QueuedOrders = 17
+    QueuedOrders = 17,
+    FlightHeight = 18,
+    SwitchJammer = 25
 }
 
 public enum PlayerCommandSubmissionFailure : byte
@@ -277,6 +279,28 @@ public sealed class PlayerCommandGateway : ISimulationTickObserver
         _pending.Add(new(correlation, PlayerCommandKind.QueuedOrders, envelope,
             null, null, null, null, null, null, null, QueuedCommand: command));
         return AcceptedReceipt(correlation, PlayerCommandKind.QueuedOrders, source, observedTick, envelope);
+    }
+
+    public PlayerCommandSubmissionReceipt SubmitFlightHeight(PlayerId issuer, ReadOnlySpan<EntityId> units, FlightHeight height, SimulationTick observedTick)
+    {
+        if (!TryBeginSubmission(PlayerCommandKind.FlightHeight, issuer, observedTick,
+            out var correlation, out var targetTick, out var source, out var rejected)) return rejected;
+        var command = new SetFlightHeightCommand(issuer, units, height, observedTick);
+        var envelope = _simulation.SubmitCommand(command, targetTick, source);
+        _pending.Add(new(correlation, PlayerCommandKind.FlightHeight, envelope,
+            null, null, null, null, null, null, null, HeightCommand: command));
+        return AcceptedReceipt(correlation, PlayerCommandKind.FlightHeight, source, observedTick, envelope);
+    }
+
+    public PlayerCommandSubmissionReceipt SubmitJammer(PlayerId issuer, ReadOnlySpan<EntityId> units, bool on, SimulationTick observedTick)
+    {
+        if (!TryBeginSubmission(PlayerCommandKind.SwitchJammer, issuer, observedTick,
+            out var correlation, out var targetTick, out var source, out var rejected)) return rejected;
+        var command = new SwitchJammerCommand(issuer, units, on, observedTick);
+        var envelope = _simulation.SubmitCommand(command, targetTick, source);
+        _pending.Add(new(correlation, PlayerCommandKind.SwitchJammer, envelope,
+            null, null, null, null, null, null, null, JammerCommand: command));
+        return AcceptedReceipt(correlation, PlayerCommandKind.SwitchJammer, source, observedTick, envelope);
     }
 
     public PlayerCommandSubmissionReceipt SubmitBuild(
@@ -1487,6 +1511,24 @@ public sealed class PlayerCommandGateway : ISimulationTickObserver
                     command.AcceptedTargetCount, command.RejectedTargetCount,
                     BuildCommandRejectionReason.None, BuildingPlacementFailureReason.None, command.ExecutedAtTick);
             }
+            case PlayerCommandKind.SwitchJammer:
+            {
+                var command = pending.JammerCommand!;
+                if (command.ExecutedAtTick == SimulationTick.Zero) return null;
+                return new(SessionId, pending.CorrelationId, pending.Kind,
+                    ResolveState(command.AcceptedTargetCount, command.RejectedTargetCount),
+                    command.AcceptedTargetCount, command.RejectedTargetCount,
+                    BuildCommandRejectionReason.None, BuildingPlacementFailureReason.None, command.ExecutedAtTick);
+            }
+            case PlayerCommandKind.FlightHeight:
+            {
+                var command = pending.HeightCommand!;
+                if (command.ExecutedAtTick == SimulationTick.Zero) return null;
+                return new(SessionId, pending.CorrelationId, pending.Kind,
+                    ResolveState(command.AcceptedTargetCount, command.RejectedTargetCount),
+                    command.AcceptedTargetCount, command.RejectedTargetCount,
+                    BuildCommandRejectionReason.None, BuildingPlacementFailureReason.None, command.ExecutedAtTick);
+            }
             case PlayerCommandKind.Movement:
             {
                 MoveEntitiesCommand command =
@@ -1884,7 +1926,7 @@ public sealed class PlayerCommandGateway : ISimulationTickObserver
                     PlayerCommandFeedbackKind.Logistics,
                 PlayerCommandKind.Supply =>
                     PlayerCommandFeedbackKind.Supply,
-                PlayerCommandKind.Tactical =>
+                PlayerCommandKind.Tactical or PlayerCommandKind.FlightHeight or PlayerCommandKind.SwitchJammer =>
                     PlayerCommandFeedbackKind.Tactical,
                 PlayerCommandKind.Artillery =>
                     PlayerCommandFeedbackKind.Artillery,
@@ -1924,7 +1966,9 @@ public sealed class PlayerCommandGateway : ISimulationTickObserver
         ConveyorConstructionCommand? ConveyorCommand = null,
         ConveyorRoutingCommand? RoutingCommand = null,
         QueuedOrdersCommand? QueuedCommand = null,
-        RepairBridgeCommand? BridgeCommand = null)
+        RepairBridgeCommand? BridgeCommand = null,
+        SetFlightHeightCommand? HeightCommand = null,
+        SwitchJammerCommand? JammerCommand = null)
     {
         public static PendingCommand ForOperationsRule(
             PlayerCommandCorrelationId correlation, in SimulationCommandEnvelope envelope,

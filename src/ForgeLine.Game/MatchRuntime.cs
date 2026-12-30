@@ -351,7 +351,8 @@ public sealed class MatchRuntime : IDisposable
             new NavigationSectorSettings
             {
                 SectorSizeCells =
-                    settings.NavigationSectorSizeCells
+                    settings.NavigationSectorSizeCells,
+                SplitSectors = battlefield.Rivers.Count > 0
             };
         NavigationWorld navigationWorld =
             NavigationWorld.Build(
@@ -708,6 +709,8 @@ public sealed class MatchRuntime : IDisposable
             tacticalOpponent,
             new QueuedOrderSystem(intelligence, weapons, artilleryWeapons),
             new ProtectSystem(),
+            new JammingSystem(inventories),
+            new DroneSystem(unitFactory, unitDefinitions, intelligence, inventories, combatRuntime) { CostPolicy = costPolicy },
             tacticalPreparation,
             suppression,
             automaticResupply,
@@ -740,6 +743,12 @@ public sealed class MatchRuntime : IDisposable
             artillery,
             combatExecution,
             new SecondGunSystem(weapons, inventories, combatRuntime, spatialIndex, intelligenceAvailability, terrainLineOfFire),
+            new StrikeDroneSystem(unitFactory, unitDefinitions, weapons, intelligence, inventories, combatRuntime, terrain)
+            {
+                Obstacles = obstacles,
+                Smoke = smokeScreens,
+                Areas = tacticalAreas
+            },
             new FallingWreckSystem(combatRuntime, terrain, spatialIndex),
             damage,
             new SettlementBuildingDamageSystem(settlementBuildings, combatRuntime, weapons, artilleryWeapons),

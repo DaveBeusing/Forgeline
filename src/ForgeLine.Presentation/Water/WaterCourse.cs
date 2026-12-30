@@ -34,7 +34,11 @@ public sealed record WaterCourse(string Key, WaterPoint[] Points, Vector3 Color)
     internal WaterPoint At(float z)
     {
         int next = 0;
-        while (next < Points.Length && Points[next].Position.Y < z) next++;
+        for (int end = Points.Length; next < end;)
+        {
+            int half = (next + end) / 2;
+            if (Points[half].Position.Y < z) next = half + 1; else end = half;
+        }
         if (next == 0 || next == Points.Length)
         {
             WaterPoint end = Points[next == 0 ? 0 : ^1];
@@ -48,11 +52,20 @@ public sealed record WaterCourse(string Key, WaterPoint[] Points, Vector3 Color)
     }
 }
 
-/// <summary>The rivers of the authored maps. They fill the blocked divide and run through both crossings.</summary>
+/// <summary>The rivers of generated and authored maps. Those of the authored maps fill the blocked divide and run through both crossings.</summary>
 public static class AuthoredWater
 {
     private const float GorgeWidth = 56, GorgeDepth = 3.2f, BridgeWidth = 30, BridgeDepth = .3f, FordWidth = 48, FordDepth = .4f;
     private static readonly Vector3 RiverColor = new(.040f, .092f, .080f);
+
+    /// <summary>Every river of a map, or none.</summary>
+    public static IEnumerable<WaterCourse> All(BattlefieldDefinition map)
+    {
+        ArgumentNullException.ThrowIfNull(map);
+        if (map.Rivers.Count > 0)
+            return map.Rivers.Select(river => new WaterCourse(river.Key, [.. river.Points.Select(p => new WaterPoint(new(p.X, p.Z), p.WidthMeters, p.DepthMeters))], RiverColor));
+        return Find(map) is { } course ? [course] : [];
+    }
 
     public static WaterCourse? Find(BattlefieldDefinition map)
     {

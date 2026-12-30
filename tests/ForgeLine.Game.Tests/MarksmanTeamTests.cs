@@ -115,7 +115,7 @@ public sealed class MarksmanTeamTests
         for (int tick = 0; tick < 100 && field.Health(target) == before; tick++) field.Run(1);
         field.Run(2);
         Assert.True(field.Match.Intelligence.TryGetContact(red, IntelligenceContactKey.FromEntity(team), out IntelligenceContact heard));
-        Assert.True(heard is { IsHeard: true, IsAir: false, State: IntelligenceState.Detected, IdentityKey: 0 });
+        Assert.True(heard is { IsHeard: true, IsSignal: false, IsAir: false, State: IntelligenceState.Detected, IdentityKey: 0 });
         Vector3 miss = heard.LastKnownPosition - field.Position(team);
         Assert.InRange(new Vector2(miss.X, miss.Z).Length(), 0, FactionIntelligenceStore.HeardShotCellMeters);
         Assert.False(field.Match.Intelligence.IsEntityCurrentlyIdentified(red, team));

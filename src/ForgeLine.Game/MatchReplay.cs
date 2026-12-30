@@ -27,7 +27,8 @@ public enum ReplayCommandKind : byte
     ConveyorRouting = 16,
     BridgeRepair = 17,
     QueuedOrders = 18,
-    FlightHeight = 19
+    FlightHeight = 19,
+    SwitchJammer = 25
 }
 
 public sealed record RecordedSimulationCommand
@@ -317,6 +318,13 @@ public static class ReplayCommandCodec
                 {
                     Issuer = command.Issuer, Entities = command.Units.ToArray(),
                     SubmittedAtTick = command.SubmittedAtTick.Value, IntValue = (int)command.Height
+                };
+                return true;
+            case SwitchJammerCommand command:
+                recorded = Base(ReplayCommandKind.SwitchJammer) with
+                {
+                    Issuer = command.Issuer, Entities = command.Units.ToArray(),
+                    SubmittedAtTick = command.SubmittedAtTick.Value, IntValue = command.On ? 1 : 0
                 };
                 return true;
             case MoveEntitiesCommand command:
@@ -639,6 +647,8 @@ public static class ReplayCommandCodec
                     command.QueueEdit, command.Patrol, submittedAtTick, scenario.Intelligence),
             ReplayCommandKind.FlightHeight =>
                 new SetFlightHeightCommand(command.Issuer, command.Entities, (FlightHeight)command.IntValue, submittedAtTick),
+            ReplayCommandKind.SwitchJammer =>
+                new SwitchJammerCommand(command.Issuer, command.Entities, command.IntValue == 1, submittedAtTick),
             ReplayCommandKind.Movement =>
                 new MoveEntitiesCommand(
                     command.Issuer,

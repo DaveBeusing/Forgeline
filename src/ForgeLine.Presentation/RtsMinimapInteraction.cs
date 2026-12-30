@@ -622,7 +622,7 @@ public sealed class RtsMinimapInteractionController
                     : RtsCursorKind.Invalid,
             TacticalTargetingMode.AttackMove or TacticalTargetingMode.Hunt =>
                 RtsCursorKind.AttackMove,
-            TacticalTargetingMode.Retreat or TacticalTargetingMode.Unload or TacticalTargetingMode.BringTo =>
+            TacticalTargetingMode.Retreat or TacticalTargetingMode.Unload or TacticalTargetingMode.BringTo or TacticalTargetingMode.Drone or TacticalTargetingMode.DroneCircle =>
                 RtsCursorKind.Move,
             TacticalTargetingMode.SuppressArea =>
                 RtsCursorKind.Attack,
@@ -703,6 +703,11 @@ public sealed class RtsMinimapInteractionController
 
             case TacticalTargetingMode.Hunt:
                 request = PlayerActionRequest.Hunt(tactical.SelectedEntities, worldTarget, formation);
+                return true;
+
+            case TacticalTargetingMode.Drone or TacticalTargetingMode.DroneCircle:
+                request = PlayerActionRequest.SendDrone(tactical.SelectedEntities,
+                    targetingMode == TacticalTargetingMode.Drone ? DroneOrderKind.Watch : DroneOrderKind.Circle, worldTarget);
                 return true;
 
             case TacticalTargetingMode.SuppressArea:

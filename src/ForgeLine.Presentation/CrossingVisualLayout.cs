@@ -80,13 +80,11 @@ internal sealed class CrossingVisualLayout
             float floorOffset=bridge?.72f:.021f;
             result.Crossings.Add(crossing.Key,new(anchor-normal*floorOffset,rotation,
                 new(bridge?18:12,bridge?4:.35f,span.Length())));
-            if(bridge)
+            // Only the first map has ramps of its own. Elsewhere the road leads up to the deck.
+            if(crossing.Key=="crossing.north_bridge")
             {
-                if(crossing.Key=="crossing.north_bridge")
-                {
-                    result.Aprons.Add("kit.bridge-apron.north",Apron(nearTop,nearPath[^1],-direction));
-                    result.Aprons.Add("kit.bridge-apron.south",Apron(farTop,farPath[0],direction));
-                }
+                result.Aprons.Add("kit.bridge-apron.north",Apron(nearTop,nearPath[^1],-direction));
+                result.Aprons.Add("kit.bridge-apron.south",Apron(farTop,farPath[0],direction));
                 AddSurface(nearPath[^1],nearTop);AddSurface(farTop,farPath[0]);
             }
             else

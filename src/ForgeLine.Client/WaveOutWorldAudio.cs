@@ -119,7 +119,7 @@ internal sealed class WaveOutWorldAudio : IDisposable
         _expectedSession = expectedSession;
         _workload=observeWorkload ? new OwnerWorkloadProbe(expectedSession?.Value ?? 0) : null;
         _createOutput = createOutput ?? (() => new WaveOutWorldOutput());
-        _load = load ?? (m => { int clips = WorldAudioClips.Load(m); Console.WriteLine($"[world:audio:library] loaded={clips} expected=56"); lock (_gate) _diagnostics = _diagnostics with { LoadedClips = clips }; });
+        _load = load ?? (m => { int clips = WorldAudioClips.Load(m); Console.WriteLine($"[world:audio:library] loaded={clips} expected={WorldAudioCatalog.All.Length}"); lock (_gate) _diagnostics = _diagnostics with { LoadedClips = clips }; });
         _thread = new Thread(Run) { IsBackground = true, Name = "ForgeLine World Audio" }; _thread.Start();
     }
     internal void Update(PresentationSnapshot? snapshot, RtsCameraState camera, WorldAudioSettings settings, bool active)

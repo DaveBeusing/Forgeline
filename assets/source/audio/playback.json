@@ -336,6 +336,12 @@
       "sha256": "5ee48b00440a4d02f24c6d4aee5feac0981cfd3fb5bf7d18060b452fce392087",
       "loop_start_frame": null,
       "loop_end_frame_exclusive": null
+    },
+    {
+      "id": "audio.vehicles.drone_loop",
+      "sha256": "239485c25665a7be3776f82908bfe8eae066eb5683c9d306165dd3fc0d2dbb00",
+      "loop_start_frame": 0,
+      "loop_end_frame_exclusive": 192000
     }
   ]
 }

@@ -359,6 +359,7 @@ public sealed partial class GameplayTelemetryCollector
             UnitIdentity identity =
                 _scenario.Simulation.Entities.GetComponent<UnitIdentity>(
                     entity);
+            if (identity.Roles.Has(UnitRole.Drone)) continue;
 
             _units.Add(
                 entity,
@@ -865,6 +866,7 @@ public sealed partial class GameplayTelemetryCollector
             UnitIdentity identity =
                 _scenario.Simulation.Entities.GetComponent<UnitIdentity>(
                     entity);
+            if (identity.Roles.Has(UnitRole.Drone)) continue;
             var observation =
                 new UnitObservation(
                     controllable.Owner,

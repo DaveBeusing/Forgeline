@@ -232,8 +232,8 @@ internal static class VisualReferenceCapture
                 var settings = (request.GraphicsSettings ?? new RenderQualitySettings()) with { Quality = quality };
                 BiomeLook biome = BiomeLook.For(request.BiomeProfileId);
                 var composition = ClientRenderConfiguration.Resolve(graphics, settings, display.Width, display.Height,
-                    biome.Light(MatchDaylightPresets.Lighting(request.Daylight, SceneLightingSettings.Default)),
-                    biome.Air(MatchDaylightPresets.Atmosphere(request.Daylight, GraphicsAtmosphereSettings.Default)) with { LocalHaze = request.LocalHaze });
+                    biome.Light(MatchDaylightPresets.Lighting(request.Daylight, SceneLightingSettings.Default), request.Daylight),
+                    biome.Air(MatchDaylightPresets.Atmosphere(request.Daylight, GraphicsAtmosphereSettings.Default), request.Daylight) with { LocalHaze = request.LocalHaze });
                 composition.Apply(graphics);
                 var profile = composition.Profile;
                 lighting = composition.Lighting;

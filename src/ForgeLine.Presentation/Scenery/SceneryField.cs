@@ -62,6 +62,7 @@ internal sealed class SceneryField
                 ref readonly ScatterInstance item = ref chunk.Instances[index];
                 double rank = VegetationRenderSettings.Rank(item.StableId);
                 string? asset = ForestPalette.Replacement(chunk.Species[item.SpeciesIndex].AssetId, rank, out _);
+                if (source.Season == ForestSeason.Dry) asset = ForestPalette.InDryLand(asset ?? chunk.Species[item.SpeciesIndex].AssetId, rank).AssetId;
                 float scale = item.ScalePermille / 1000f;
                 if (!near.TryGetValue((item.SpeciesIndex, asset), out int look)) near.Add((item.SpeciesIndex, asset), look = LookOf(chunk, item, source.Season));
                 if (looks[look].WorldFeature.Kind == WorldPresentationKind.Vegetation && settings.Density < 1 && !(rank < settings.Density)) { _places[first + index] = -1; continue; }

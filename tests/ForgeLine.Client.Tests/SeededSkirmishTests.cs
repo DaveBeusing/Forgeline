@@ -71,8 +71,8 @@ public sealed class SeededSkirmishTests
         draft.AdjustSize(-1); draft.AdjustSize(-1);
         Assert.Equal(16, draft.SizeInChunks);
         // One step back from the first landscape is the last one.
-        draft.AdjustProfile(-1);
-        Assert.Equal(SeededSkirmishProfile.Sparse, draft.Profile);
+        draft.AdjustProfile(-1); draft.AdjustForest(-1);
+        Assert.Equal(SeededSkirmishProfile.Temperate, draft.Profile);
         Assert.True(draft.TryCreateRecipe(out var recipe));
         recipe!.Validate(); Assert.Equal(350, recipe.ScatterDensityPermille); Assert.Equal(17UL, recipe.Terrain.Generation.Seed);
         Assert.Equal(2, draft.Players);
@@ -110,6 +110,25 @@ public sealed class SeededSkirmishTests
         Assert.NotEqual(draft.Profile.ToString(), SeededSkirmishText.Get(draft.Profile.ToString()));
     }
 
+    [Fact]
+    public void TheWaterRowChoosesTheNumberOfRivers()
+    {
+        var draft = new SeededSkirmishModel();
+        Assert.True(draft.TryCreateRecipe(out var dry));
+        foreach (int rivers in (int[])[1, 2, 0])
+        {
+            draft.AdjustWater(1);
+            draft.AdjustSize(rivers == 2 ? 1 : 0);
+            Assert.True(draft.TryCreateRecipe(out var recipe));
+            Assert.Equal(rivers, recipe!.Rivers);
+            Assert.NotEqual(draft.Water.ToString(), SeededSkirmishText.Get(draft.Water.ToString()));
+        }
+        draft.AdjustSize(-1);
+        // Without a river a draft is the recipe that older versions made.
+        Assert.True(draft.TryCreateRecipe(out var again));
+        Assert.Equal(dry, again);
+    }
+
     [Theory]
     [InlineData(0, null, "biome.temperate.v1")]
     [InlineData(1, "biome.winter.v1", "biome.winter.v1")]
@@ -127,12 +146,28 @@ public sealed class SeededSkirmishTests
     }
 
     [Theory]
+    [InlineData(0, "settlement.desert.v1")]
+    [InlineData(1, "settlement.desert_town.v1")]
+    [InlineData(2, "settlement.industrial.v1")]
+    [InlineData(3, null)]
+    public void TheDesertBringsItsOwnSettlements(int steps, string? expected)
+    {
+        var draft = new SeededSkirmishModel();
+        for (int i = 0; i < 3; i++) draft.AdjustClimate(1);
+        for (int i = 0; i < steps; i++) draft.AdjustProfile(1);
+        Assert.True(draft.TryCreateRecipe(out var recipe));
+        Assert.Equal(expected, recipe!.SettlementProfileId);
+    }
+
+    [Theory]
+    [InlineData("settlement.desert.v1")]
+    [InlineData("settlement.desert_town.v1")]
     [InlineData("settlement.countryside.v1")]
     [InlineData("settlement.town.v1")]
     [InlineData("settlement.industrial.v1")]
     public void SettledMapsKeepTheGroundAndSceneryBudgets(string profile)
     {
-        var package = GeneratedMapCompiler.Compile(new() { SettlementProfileId = profile }, Assets, Token);
+        var package = GeneratedMapCompiler.Compile(new() { SettlementProfileId = profile, BiomeProfileId = SettlementGenerator.IsDesert(profile) ? BiomeProfiles.Desert : null }, Assets, Token);
         var ground = ClientGeneratedMapStore.CreateTerrainProfile(package, null);
         var scenery = ClientGeneratedMapStore.CreateDecorations(package, ground, Token).Capture();
         Assert.Equal(package.Manifest.DecorationInstances + SettlementYards.Create(package.Definition.Settlement, package.CreateTerrain()).Length, scenery.InstanceCount);
@@ -178,12 +213,12 @@ public sealed class SeededSkirmishTests
         input.Apply(PlatformInputEvent.MouseButtonChanged(PlatformInputEventKind.MouseButtonDown, PlatformMouseButton.Left, (int)(mode.X + 20), (int)(mode.Y + 10)));
         Assert.Null(controller.Handle(input, layout, false, false, true)); Assert.Equal(SkirmishMapKind.Generated, model.MapKind);
         model.Generated.Complete(new(1, new string('a', 64), new string('b', 64)));
-        for (int row = 12; row < 20; row++)
+        for (int row = NewGameModel.FirstHashRow; row < NewGameModel.GeneratedRowCount; row++)
         {
             model.FocusRow(row); var view = FrontendPresentationAdapter.NewGame(model);
-            Assert.Equal(20, view.TotalDetailRows); Assert.InRange(view.DetailLines.Count, 1, layout.Geometry.VisibleDetailRows);
+            Assert.Equal(NewGameModel.GeneratedRowCount, view.TotalDetailRows); Assert.InRange(view.DetailLines.Count, 1, layout.Geometry.VisibleDetailRows);
             var focused = Assert.Single(view.DetailLines, line => line.IsFocused);
-            Assert.Equal(new string(row < 16 ? 'a' : 'b', 16), focused.Value);
+            Assert.Equal(new string(row < NewGameModel.FirstHashRow + 4 ? 'a' : 'b', 16), focused.Value);
             Assert.True(layout.Geometry.DetailRow(row - model.VisibleStart).Interactive);
         }
     }

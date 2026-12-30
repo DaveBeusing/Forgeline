@@ -26,7 +26,8 @@ public sealed class UnitCompletenessTests
         Assert.NotEqual("UNIT", look.ShortName);
 
         bool infantry = unit.Roles.HasFlag(UnitRole.Infantry);
-        Assert.Equal(!infantry, look.Vehicle.HasValue);
+        // Something that flies does not hang on springs.
+        Assert.Equal(!infantry && unit.Flight is null, look.Vehicle.HasValue);
         Assert.Equal(!infantry, look.IdleSound != WorldAudioCue.None);
         Assert.Equal(!infantry, look.MoveSound != WorldAudioCue.None);
         Assert.Equal(unit.MovementClass is NavigationMovementClass.Tracked or NavigationMovementClass.Heavy, look.IsTracked);
@@ -45,6 +46,13 @@ public sealed class UnitCompletenessTests
         UnitPresentationDefinition[] all = [.. UnitPresentationCatalog.All];
         Assert.Equal(all.Length, all.Select(static unit => unit.ShortName).Distinct(StringComparer.Ordinal).Count());
         Assert.Equal(DirectorateContent.CreateUnitCatalog().Definitions.Select(static unit => unit.Id), all.Select(static unit => unit.Unit));
+    }
+
+    [Fact]
+    public void AllSoldiersOfABattleFitIntoTheMemoryForSkinsAndMotions()
+    {
+        Assert.InRange(SourceAssets.Value.Count(static asset => asset.StartsWith("skin.", StringComparison.Ordinal)), 1, ResidentAssetStore.MaximumLoadedSkins);
+        Assert.InRange(SourceAssets.Value.Count(static asset => asset.StartsWith("animation.", StringComparison.Ordinal)), 1, ResidentAssetStore.MaximumLoadedClips);
     }
 
     private static HashSet<string> ReadSourceAssets()

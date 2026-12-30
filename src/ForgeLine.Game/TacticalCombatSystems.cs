@@ -739,11 +739,11 @@ public sealed class TacticalCombatSystem : ISimulationSystem
                 target);
         bool hasLineOfFire =
             targetAvailable &&
-            _lineOfFire.HasLineOfFire(
+            (!weapon.NeedsLineOfFire || _lineOfFire.HasLineOfFire(
                 entity,
                 target,
                 transform.Position,
-                targetTransform.Position);
+                targetTransform.Position));
 
         if (distanceSquared <= rangeSquared &&
             hasLineOfFire)
@@ -1347,7 +1347,7 @@ public sealed class TacticalCombatSystem : ISimulationSystem
                 !firePolicy.Permits(
                     candidate.Entity,
                     candidate.TargetClass) ||
-                !_lineOfFire.HasLineOfFire(
+                weapon.NeedsLineOfFire && !_lineOfFire.HasLineOfFire(
                     member,
                     candidate.Entity,
                     memberPosition,

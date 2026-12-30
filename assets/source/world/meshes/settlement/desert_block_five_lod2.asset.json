@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.desert_block_five_lod2",
+  "type": "mesh",
+  "source": "desert_block_five_lod2.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

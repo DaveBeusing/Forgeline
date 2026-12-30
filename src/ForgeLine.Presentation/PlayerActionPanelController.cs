@@ -940,7 +940,14 @@ public sealed partial class PlayerActionPanelController
                 30 => PlayerActionRequest.SetTargetChoice(tactical.SelectedEntities, TargetChoice.SpecialistsFirst),
                 31 => PlayerActionRequest.SetTargetChoice(tactical.SelectedEntities, TargetChoice.Nearest),
                 32 => PlayerActionRequest.BeginBringTargeting(tactical.SelectedEntities),
-                33 => PlayerActionRequest.BeginHuntTargeting(tactical.SelectedEntities),
+                33 => PlayerActionRequest.BeginDroneTargeting(tactical.SelectedEntities, DroneOrderKind.Watch),
+                34 => PlayerActionRequest.BeginDroneTargeting(tactical.SelectedEntities, DroneOrderKind.Circle),
+                35 => PlayerActionRequest.SendDrone(tactical.SelectedEntities, DroneOrderKind.Return),
+                36 => PlayerActionRequest.SetFlightHeight(tactical.SelectedEntities, FlightHeight.Low),
+                37 => PlayerActionRequest.SetFlightHeight(tactical.SelectedEntities, FlightHeight.High),
+                38 => PlayerActionRequest.SwitchJammer(tactical.SelectedEntities, on: true),
+                39 => PlayerActionRequest.SwitchJammer(tactical.SelectedEntities, on: false),
+                40 => PlayerActionRequest.BeginHuntTargeting(tactical.SelectedEntities),
                 _ =>
                     default
             };
