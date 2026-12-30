@@ -1672,12 +1672,6 @@
   <data name="Flak Tank" xml:space="preserve"><value>Flak Tank</value></data>
   <data name="Recon Drone" xml:space="preserve"><value>Recon Drone</value></data>
   <data name="Attack Drone" xml:space="preserve"><value>Attack Drone</value></data>
-  <data name="Heavy Armour" xml:space="preserve"><value>Heavy Armour</value></data>
-  <data name="Assault Tank" xml:space="preserve"><value>Assault Tank</value></data>
-  <data name="Unlocks Assault Tank production" xml:space="preserve"><value>Allows you to build assault tanks.</value></data>
-  <data name="HVY" xml:space="preserve"><value>Assault tanks</value></data>
-  <data name="Ring.Assault Tank" xml:space="preserve"><value>Assault Tank</value></data>
-  <data name="Ring.Heavy Armour" xml:space="preserve"><value>Heavy Armour</value></data>
   <data name="Jamming Vehicle" xml:space="preserve"><value>Jamming Vehicle</value></data>
   <data name="Troop Truck" xml:space="preserve"><value>Troop Truck</value></data>
   <data name="Unmanned Systems" xml:space="preserve"><value>Unmanned Systems</value></data>
@@ -2274,4 +2268,18 @@
   <data name="Link.Request" xml:space="preserve"><value>Transport asked for</value></data>
   <data name="Link.Conveyor" xml:space="preserve"><value>Belt</value></data>
   <data name="Link.Network" xml:space="preserve"><value>Connection</value></data>
+  <data name="Heavy Armour" xml:space="preserve"><value>Heavy Armour</value></data>
+  <data name="Assault Tank" xml:space="preserve"><value>Assault Tank</value></data>
+  <data name="Unlocks Assault Tank production" xml:space="preserve"><value>Allows you to build assault tanks.</value></data>
+  <data name="HVY" xml:space="preserve"><value>Assault tanks</value></data>
+  <data name="Ring.Assault Tank" xml:space="preserve"><value>Assault Tank</value></data>
+  <data name="Ring.Heavy Armour" xml:space="preserve"><value>Heavy Armour</value></data>
+  <data name="Menu.BACK TO PAUSE" xml:space="preserve"><value>BACK TO PAUSE</value></data>
+  <data name="Menu.UP/DOWN / WHEEL SCROLL   ESC  BACK TO PAUSE" xml:space="preserve"><value>UP/DOWN / WHEEL SCROLL   ESC  BACK TO PAUSE</value></data>
+  <data name="Menu.SETTINGS APPLY NOW. KEY BINDINGS APPLY NEXT MATCH." xml:space="preserve"><value>SETTINGS APPLY NOW. KEY BINDINGS APPLY NEXT MATCH.</value></data>
+  <data name="Menu.SAVED. KEY BINDINGS APPLY NEXT MATCH." xml:space="preserve"><value>SAVED. KEY BINDINGS APPLY NEXT MATCH.</value></data>
+  <data name="Menu.SETTINGS STORAGE UNAVAILABLE" xml:space="preserve"><value>THE SAVED SETTINGS CANNOT BE READ</value></data>
+  <data name="Menu.DISPLAY RESTORED" xml:space="preserve"><value>DISPLAY RESTORED</value></data>
+  <data name="Menu.COULD NOT APPLY SETTINGS" xml:space="preserve"><value>COULD NOT APPLY SETTINGS</value></data>
+  <data name="Menu.SAVE FAILED - PAUSE TIMEOUT" xml:space="preserve"><value>SAVE FAILED - THE MATCH DID NOT STOP IN TIME</value></data>
 </root>

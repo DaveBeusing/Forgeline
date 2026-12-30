@@ -27,7 +27,8 @@ internal enum UiReferenceScenario
     OperationsRuleDraft, OperationsRulePending, OperationsRuleRejected, OperationsRuleManagedPause, OperationsRuleManualOverride,
     RingConstruction, RingProduction, RingUnits, RingLogistics, RingSupply, RingTactical, RingTechnology, RingParameters,
     RingPending, RingEdge, RingTooltip, RingOpening50, RingClosing50, RingOffscreen, RingSelectionStatus, GroupRing, GroupRingTools, GroupRingPartial, GroupRingEdge, GroupRingStatus,
-    SituationMap, PlanningPause, ProductionOverview, PolicyTemplates, MatchReport, MatchReportLog
+    SituationMap, PlanningPause, ProductionOverview, PolicyTemplates, MatchReport, MatchReportLog,
+    UnitMenu, UnitMenuValues
 }
 
 /// <summary>Named authored read models for the existing reference capture lane; never dispatches input.</summary>
@@ -80,11 +81,11 @@ internal static class UiReferenceStates
             UiReferenceScenario.SettingsBindings => Settings(FrontendSettingsSection.Bindings),
             UiReferenceScenario.BindingConflict => BindingConflict(),
             UiReferenceScenario.DisplayTrial => FrontendPresentationAdapter.Settings(new SettingsModel(ClientSettingsFrontendAdapter.ToSnapshot(new ClientUserSettings())),
-                displayFeedback:"KEEP DISPLAY / 14s",displayPreviewActive:true),
+                displayFeedback:GraphicsSettingsText.Get("DisplayPreview") + " / 14s",displayPreviewActive:true),
             UiReferenceScenario.PauseSettings => Settings(FrontendSettingsSection.General) with { PauseContext = true, SecondaryAction = "BACK TO PAUSE" },
             UiReferenceScenario.MenuReveal => menu with { Motion = new UiMotionView(.5f, .5f, 0) },
-            UiReferenceScenario.Loading => FrontendSurfaceView.Loading("LOADING SAVED MATCH / 75%", true, .75f),
-            UiReferenceScenario.LoadingError => FrontendSurfaceView.Loading("ERROR / SAVED MATCH COULD NOT BE READ / ESC BACK", false, 0) with { IsError = true },
+            UiReferenceScenario.Loading => FrontendSurfaceView.Loading("RESTORING TICK 750 / 1000", true, .75f),
+            UiReferenceScenario.LoadingError => FrontendSurfaceView.Loading("LOAD FAILED - SAVE DATA IS CORRUPT", false, 0) with { IsError = true },
             UiReferenceScenario.NewGame => FrontendPresentationAdapter.NewGame(new NewGameModel()),
             UiReferenceScenario.LoadEmpty => FrontendPresentationAdapter.LoadGame(new LoadGameModel([])),
             UiReferenceScenario.LoadGame or UiReferenceScenario.LoadBroken => FrontendPresentationAdapter.LoadGame(new LoadGameModel(

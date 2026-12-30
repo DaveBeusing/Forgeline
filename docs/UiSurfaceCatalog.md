@@ -2,7 +2,7 @@
 
 [Documentation](README.md) · [Complete catalog](DocumentationIndex.md)
 
-Every surface of the interface: who draws it, where its place comes from, and which of the 101 reference states show it. The look follows the [military interface](MilitaryInterface.md).
+Every surface of the interface: who draws it, where its place comes from, and which of the 103 reference states show it. The look follows the [military interface](MilitaryInterface.md).
 
 <details>
 <summary>On this page</summary>
@@ -27,7 +27,7 @@ The names stand above each picture and belong to `UiReferenceScenario`. The valu
 | Status strip, warnings, pause, contacts | [picture](evidence/interface-review/3-status-and-warnings-english.jpg) | [picture](evidence/interface-review/3-status-and-warnings-german.jpg) |
 | Crew display, groups, aiming, hover card | [picture](evidence/interface-review/4-crew-display-and-groups-english.jpg) | [picture](evidence/interface-review/4-crew-display-and-groups-german.jpg) |
 | Orders for production, logistics, supply, technology | [picture](evidence/interface-review/5-orders-english.jpg) | [picture](evidence/interface-review/5-orders-german.jpg) |
-| Action ring | [picture](evidence/interface-review/6-action-ring-english.jpg) | [picture](evidence/interface-review/6-action-ring-german.jpg) |
+| Action ring, list of units | [picture](evidence/interface-review/6-action-ring-english.jpg) | [picture](evidence/interface-review/6-action-ring-german.jpg) |
 | First steps | [picture](evidence/interface-review/7-first-steps-english.jpg) | [picture](evidence/interface-review/7-first-steps-german.jpg) |
 | Operations, rules, templates, production overview | [picture](evidence/interface-review/8-pages-english.jpg) | [picture](evidence/interface-review/8-pages-german.jpg) |
 | Situation map, report after the match, event log | [picture](evidence/interface-review/9-map-and-report-english.jpg) | [picture](evidence/interface-review/9-map-and-report-german.jpg) |
@@ -70,6 +70,7 @@ The names stand above each picture and belong to `UiReferenceScenario`. The valu
 | Hover card | `WorldHoverTooltipSurface` | `HoverTooltipPlacement` | `GameplayTooltip`, `RingTooltip`, `DockQueueTooltip`, `DockTechnologyTooltip`, `LogisticsPolicyTooltip` |
 | Expected effect of a shot | `AimReadoutSurface` | `HoverTooltipPlacement` | `Targeting` |
 | Page keys and pages | `OperationsHudSurface` | `PageKey`, `OperationsLayout`, `OperationsRulePanelLayout`, `GlobalProductionLayout` | `Operations…`, `NotificationDetails`, `PolicyTemplates`, `ProductionOverview` |
+| List of the units of a factory | `OperationsHudSurface` | `UnitMenuLayout` | `UnitMenu`, `UnitMenuValues`, `RingUnits` |
 | Report after the match | `OperationsHudSurface` | `MatchDebriefLayout` | `MatchReport`, `MatchReportLog` |
 
 `World` is the scene without any interface and has no picture here.

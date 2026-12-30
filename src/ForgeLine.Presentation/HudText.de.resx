@@ -1672,12 +1672,6 @@
   <data name="Flak Tank" xml:space="preserve"><value>Flakpanzer</value></data>
   <data name="Recon Drone" xml:space="preserve"><value>Aufklärungsdrohne</value></data>
   <data name="Attack Drone" xml:space="preserve"><value>Angriffsdrohne</value></data>
-  <data name="Heavy Armour" xml:space="preserve"><value>Schwere Panzerung</value></data>
-  <data name="Assault Tank" xml:space="preserve"><value>Sturmpanzer</value></data>
-  <data name="Unlocks Assault Tank production" xml:space="preserve"><value>Erlaubt den Bau von Sturmpanzern.</value></data>
-  <data name="HVY" xml:space="preserve"><value>Sturmpanzer</value></data>
-  <data name="Ring.Assault Tank" xml:space="preserve"><value>Sturm­panzer</value></data>
-  <data name="Ring.Heavy Armour" xml:space="preserve"><value>Schwere Panzerung</value></data>
   <data name="Jamming Vehicle" xml:space="preserve"><value>Störfahrzeug</value></data>
   <data name="Troop Truck" xml:space="preserve"><value>Truppenlaster</value></data>
   <data name="Unmanned Systems" xml:space="preserve"><value>Unbemannte Systeme</value></data>
@@ -2274,4 +2268,18 @@
   <data name="Link.Request" xml:space="preserve"><value>Transport angefordert</value></data>
   <data name="Link.Conveyor" xml:space="preserve"><value>Förderband</value></data>
   <data name="Link.Network" xml:space="preserve"><value>Verbindung</value></data>
+  <data name="Heavy Armour" xml:space="preserve"><value>Schwere Panzerung</value></data>
+  <data name="Assault Tank" xml:space="preserve"><value>Sturmpanzer</value></data>
+  <data name="Unlocks Assault Tank production" xml:space="preserve"><value>Erlaubt den Bau von Sturmpanzern.</value></data>
+  <data name="HVY" xml:space="preserve"><value>Sturmpanzer</value></data>
+  <data name="Ring.Assault Tank" xml:space="preserve"><value>Sturm­panzer</value></data>
+  <data name="Ring.Heavy Armour" xml:space="preserve"><value>Schwere Panzerung</value></data>
+  <data name="Menu.BACK TO PAUSE" xml:space="preserve"><value>ZURÜCK ZUR PAUSE</value></data>
+  <data name="Menu.UP/DOWN / WHEEL SCROLL   ESC  BACK TO PAUSE" xml:space="preserve"><value>HOCH/RUNTER / MAUSRAD BLÄTTERN   ESC  ZURÜCK ZUR PAUSE</value></data>
+  <data name="Menu.SETTINGS APPLY NOW. KEY BINDINGS APPLY NEXT MATCH." xml:space="preserve"><value>EINSTELLUNGEN GELTEN SOFORT, TASTEN AB DER NÄCHSTEN PARTIE.</value></data>
+  <data name="Menu.SAVED. KEY BINDINGS APPLY NEXT MATCH." xml:space="preserve"><value>GESPEICHERT. TASTEN GELTEN AB DER NÄCHSTEN PARTIE.</value></data>
+  <data name="Menu.SETTINGS STORAGE UNAVAILABLE" xml:space="preserve"><value>DIE GESPEICHERTEN EINSTELLUNGEN SIND NICHT LESBAR</value></data>
+  <data name="Menu.DISPLAY RESTORED" xml:space="preserve"><value>ANZEIGE ZURÜCKGESETZT</value></data>
+  <data name="Menu.COULD NOT APPLY SETTINGS" xml:space="preserve"><value>DIE EINSTELLUNGEN LIESSEN SICH NICHT ÜBERNEHMEN</value></data>
+  <data name="Menu.SAVE FAILED - PAUSE TIMEOUT" xml:space="preserve"><value>SPEICHERN FEHLGESCHLAGEN - DIE PARTIE HIELT NICHT RECHTZEITIG AN</value></data>
 </root>
