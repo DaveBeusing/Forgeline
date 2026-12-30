@@ -111,7 +111,7 @@ public sealed class PlayerActionDockHudTests
                 tactical: tactical);
 
         Assert.Equal(
-            34,
+            36,
             PlayerActionDockInteractionLayout.GetItemCount(
                 PlayerActionPanelMode.Tactical,
                 actions));
