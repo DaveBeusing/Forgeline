@@ -618,7 +618,7 @@ internal static class Program
         if (!side.StrategyAssessmentAvailable)
         {
             Console.WriteLine($"{label}: state={side.StrategicState}; goal={side.ActiveGoal}; assessment=unavailable; " +
-                $"rifle={side.RifleSquads}; scout={side.Scouts}; tank={side.MainBattleTanks}; " +
+                $"rifle={side.RifleSquads}; machineGun={side.MachineGunTeams}; scout={side.Scouts}; tank={side.MainBattleTanks}; " +
                 $"artillery={side.MobileArtillery}; cargo={side.CargoTrucks}; supply={side.SupplyTrucks}; " +
                 $"depots={side.SupplyDepots}; radar={side.Radars}; resupplyOrders={side.ActiveResupplyOrders}; " +
                 $"production=({side.UnitProductionSummary}).");
@@ -627,7 +627,7 @@ internal static class Program
         Console.WriteLine(
             $"{label}: state={side.StrategicState}; goal={side.ActiveGoal}; " +
             $"units={side.TotalUnits}/combat={side.CombatUnits}; " +
-            $"rifle={side.RifleSquads}; scout={side.Scouts}; tank={side.MainBattleTanks}; " +
+            $"rifle={side.RifleSquads}; machineGun={side.MachineGunTeams}; scout={side.Scouts}; tank={side.MainBattleTanks}; " +
             $"artillery={side.MobileArtillery}; cargo={side.CargoTrucks}; supply={side.SupplyTrucks}; " +
             $"facilities={side.UnitProductionFacilities}; depots={side.SupplyDepots}; radar={side.Radars}; " +
             $"steel={side.Steel:F1}; fuel={side.Fuel:F1}; electronics={side.Electronics:F1}; ammo={side.Ammunition:F1}; " +

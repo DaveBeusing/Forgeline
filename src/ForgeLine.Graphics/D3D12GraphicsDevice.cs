@@ -85,6 +85,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
     internal D3D12GraphicsDevice(in GraphicsWindowTarget target, GraphicsConfiguration configuration)
     {
         _configuration = configuration;
+        _temporalFilter = new OwnTemporalFilter(this);
         configuration.Validate();
         if (Volatile.Read(ref s_unretiredDevice) is not null)
         {
@@ -164,6 +165,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
 
                 _swapChain = swapChain.QueryInterface<IDXGISwapChain3>();
             }
+            _windowHandle = target.NativeHandle;
             OpenPresentationSignal();
 
             _frameIndex = checked((int)_swapChain.CurrentBackBufferIndex);
@@ -171,7 +173,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
             _rtvHeap = _device.CreateDescriptorHeap(
                 new DescriptorHeapDescription(
                     DescriptorHeapType.RenderTargetView,
-                    (uint)configuration.BufferCount + 8));
+                    (uint)configuration.BufferCount + 10));
             _rtvDescriptorSize =
                 _device.GetDescriptorHandleIncrementSize(DescriptorHeapType.RenderTargetView);
             _dsvHeap = _device.CreateDescriptorHeap(
@@ -276,12 +278,12 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
                 AmbientOcclusion = OcclusionDiagnostics,
                 Temporal = TemporalDiagnostics,
                 PostProcessing = new(true, _sceneOutput.Enabled ? _postProcessing.Antialiasing : AntialiasingMode.Disabled,
-                    _sceneOutput.ResolutionScale, _sceneTarget is null ? 0 : 1, _sceneTarget is null ? 0 : checked((long)WorldWidth * WorldHeight * 8),
+                    _sceneOutput.ResolutionScale, _sceneTarget is null ? 0 : 1, _sceneTarget is null ? 0 : checked((long)SceneWidth * SceneHeight * 8),
                     0, TemporalAntialiasing ? 2 : 0, _sceneOutput.Enabled ? (_postProcessing.EdgeBlend > 0 ? 5 : 1) * (ScaledScene ? 4 : 1) : 0, _gpuTimingFence, _compositeGpuMilliseconds) { FinishBytes = FinishBytes },
                 Particles = new(_particleDepth, _particleGpuFence, _particleGpu, _particleDepth ? 1 : 0),
                 Frame = new GraphicsFrameDiagnostics(
                     new GraphicsFramePlan(_surfaceLifecycle.Width, _surfaceLifecycle.Height, _configuration.BufferCount, _sceneOutput.Enabled, _directionalShadows.Resolution, _atmosphere.Enabled || _particleDepth, _sceneOutput.ResolutionScale,
-                        Math.Max(1, _directionalShadows.CascadeCount), _ambientOcclusion.Enabled, TemporalAntialiasing, halfSmoke: _sceneOutput.Enabled && _particleDepth),
+                        Math.Max(1, _directionalShadows.CascadeCount), _ambientOcclusion.Enabled, TemporalAntialiasing, halfSmoke: _sceneOutput.Enabled && _particleDepth, enlarges: EnlargesOverTime, contactShadows: _ambientOcclusion.ContactShadows),
                     _cpuTimingSubmission, _worldCpuMilliseconds, _overlayCpuMilliseconds,
                     _gpuTimingFence, _worldGpuMilliseconds, _overlayGpuMilliseconds)
                 {
@@ -375,6 +377,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         _postFrameAttachmentClosed = true;
         ArgumentNullException.ThrowIfNull(description);
         description.Validate();
+        description = ForThisDevice(description);
         long creationStarted = System.Diagnostics.Stopwatch.GetTimestamp();
         if (description.VertexConstantsInBuffer && !_directionalShadows.Enabled)
             throw new NotSupportedException("Buffered frame constants require the directional shadow frame arena.");
@@ -653,6 +656,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         _resources.Collect(GetCompletedFence());
 
         ApplyPendingResize();
+        FollowDisplay();
 
         if (_surfaceLifecycle.IsSuspended)
         {
@@ -687,6 +691,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         _recordedOcclusion = false;
         _temporalView = null;
         _worldShift = default;
+        _enlarged = false;
         _motionRecording = _motionRecorded = _temporalRecorded = _sceneDepthReading = false;
         _recordedAtmosphereApplied = false;
         _recordedAtmosphereDensity = 0;
@@ -699,14 +704,10 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         BeginGpuTiming(
             _frameIndex);
 
-        ID3D12Resource backBuffer = _renderTargets[_frameIndex];
-        BeginFramePasses(backBuffer);
+        BeginFramePasses(WindowPicture);
         EnterFramePass(GameFramePass.Clear);
 
-        CpuDescriptorHandle rtv = new(
-            _rtvHeap.GetCPUDescriptorHandleForHeapStart(),
-            _frameIndex,
-            _rtvDescriptorSize);
+        CpuDescriptorHandle rtv = PictureRtv;
 
         CpuDescriptorHandle dsv =
             _dsvHeap.GetCPUDescriptorHandleForHeapStart();
@@ -761,6 +762,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
             context.Close();
         }
 
+        if (_wide) RecordWideOutput();
         FinishPassTiming();
         EndGpuTiming(
             _frameIndex);
@@ -918,6 +920,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         _reflectionCopy?.Dispose();
         _smokeLayer?.Dispose();
         ReleaseFinishSteps();
+        DisposeWideOutput();
         if (_renderTargets is not null)
         {
             ReleaseRenderTargets();
@@ -1376,7 +1379,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
             _depthTarget!,
             depthViewDescription,
             _dsvHeap.GetCPUDescriptorHandleForHeapStart());
-        if (ScaledScene)
+        if (HasOverlayDepth)
         {
             _device.CreateDepthStencilView(_overlayDepthTarget, depthViewDescription, OverlayDsv);
         }
@@ -1386,6 +1389,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
         CreateTemporalViews();
         CreateReflectionView();
         CreateSmokeView();
+        CreateWideTarget(width, height);
         CreateFinishResources();
         CreateAirResources();
         CreateShadowViews();
@@ -1393,6 +1397,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
 
     private void ReleaseRenderTargets()
     {
+        ReleaseWideTarget();
         ReleaseFinishResources();
         ReleaseAirResources();
         ReleaseSceneViews();
@@ -1435,7 +1440,7 @@ internal sealed partial class D3D12GraphicsDevice : IGraphicsDevice
                 (uint)_configuration.BufferCount,
                 (uint)request.Width,
                 (uint)request.Height,
-                BackBufferFormat,
+                WindowFormat,
                 _swapChainFlags);
 
         if (resizeResult.Failure)

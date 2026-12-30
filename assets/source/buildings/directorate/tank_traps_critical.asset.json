@@ -1,0 +1,8 @@
+{
+  "id": "building.directorate.tank_traps.critical",
+  "type": "mesh",
+  "source": "sources/fortifications/tank_traps_critical.gltf",
+  "materialReferences": [
+    "material.directorate.building.critical"
+  ]
+}

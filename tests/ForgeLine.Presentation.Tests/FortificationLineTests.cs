@@ -135,9 +135,13 @@ public sealed class FortificationLineTests
         field.Press();
         field.Release();
         Assert.Equal(1, field.SubmitRequests());
-        field.Match.Simulation.RunTicks(330, TestContext.Current.CancellationToken);
-
+        field.Match.Simulation.RunTicks(2, TestContext.Current.CancellationToken);
         EntityRegistry entities = field.Match.Simulation.Entities;
+        // The work waits for engineers, so it is finished here.
+        EntityId[] sites = [.. entities.Query<ConstructionSite, Fortification>()];
+        foreach (EntityId site in sites) entities.SetComponent(site, entities.GetComponent<ConstructionSite>(site).Advance(finish: true));
+        field.Match.Simulation.RunTicks(4, TestContext.Current.CancellationToken);
+
         EntityId gun = default;
         foreach (EntityId building in entities.Query<CompletedBuilding>())
             if (entities.GetComponent<CompletedBuilding>(building).BuildingId == BuildingIds.WeaponPosition) gun = building;

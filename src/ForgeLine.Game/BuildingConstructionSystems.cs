@@ -216,7 +216,7 @@ public sealed class BuildingCommandProcessingSystem : ISimulationSystem
             new SpatialEntryMetadata(
                 request.Issuer.Value,
                 (ulong)ControllableEntityCategory.Building,
-                definition.Fortification == FortificationKind.Trench ? SpatialMobility.Passable : SpatialMobility.Static));
+                Fortification.IsPassable(definition.Fortification) ? SpatialMobility.Passable : SpatialMobility.Static));
 
         context.Entities.AddComponent(site, transform);
         context.Entities.AddComponent(site, new VisualIdentity(definition.VisualId));
@@ -227,7 +227,12 @@ public sealed class BuildingCommandProcessingSystem : ISimulationSystem
                 ControllableEntityCategory.Building));
         context.Entities.AddComponent(site, presence);
         if (definition.Fortification != FortificationKind.None)
+        {
             context.Entities.AddComponent(site, new Fortification(definition.Fortification));
+            context.Entities.AddComponent(site, default(SiteCrew));
+        }
+        if (definition.Fortification == FortificationKind.Minefield)
+            context.Entities.AddComponent(site, new Minefield(Minefield.MinesPerSegment, default, 0));
         if (definition.LoadingDock is BuildingLoadingDock dock)
             context.Entities.AddComponent(site, dock);
         context.Entities.AddComponent(
@@ -497,7 +502,15 @@ public sealed class BuildingConstructionSystem : ISimulationSystem
                 continue;
             }
 
-            ConstructionSite advanced = site.Advance(CostPolicy.FinishesInstantly(site.Owner));
+            uint ticks = 1;
+            if (context.Entities.TryGetComponent(entity, out SiteCrew crew))
+            {
+                (int done, int rest) = Math.DivRem(crew.Rest + crew.Work, FieldWork.EngineerWork);
+                ticks = (uint)done;
+                if (rest != crew.Rest) context.Entities.SetComponent(entity, crew with { Rest = rest });
+            }
+
+            ConstructionSite advanced = site.Advance(CostPolicy.FinishesInstantly(site.Owner), ticks);
             if (!advanced.IsComplete)
             {
                 context.Entities.SetComponent(entity, advanced);
@@ -565,6 +578,7 @@ public sealed class BuildingConstructionSystem : ISimulationSystem
                 site.Owner,
                 context.Tick));
         context.Entities.RemoveComponent<ConstructionSite>(entity);
+        if (context.Entities.HasComponent<SiteCrew>(entity)) context.Entities.RemoveComponent<SiteCrew>(entity);
         BuildingCombatInitialization.Initialize(context.Entities, entity, definition);
 
         _completedBuildings++;
@@ -678,7 +692,7 @@ public sealed class BuildingConstructionSystem : ISimulationSystem
                 definition.Capabilities.HasFlag(BuildingCapability.Extraction) &&
                 site.ExtractedResourceId.IsSpecified
                     ? new[] { site.ExtractedResourceId }
-                    : null;
+                    : site.BuildingId == BuildingIds.AidStation ? [ResourceIds.Steel, ResourceIds.Electronics] : null;
 
             InventoryId inventoryId =
                 _inventories.CreateInventory(
@@ -702,6 +716,14 @@ public sealed class BuildingConstructionSystem : ISimulationSystem
                 entities.AddComponent(
                     entity,
                     new LogisticsHub(inventoryId, owner));
+            }
+
+            if (site.BuildingId == BuildingIds.AidStation)
+            {
+                entities.AddComponent(entity, new TreatmentProvider(site.Owner, FieldMedicineRules.BuildingRangeMeters));
+                entities.AddComponent(entity, new ReinforcementProvider(inventoryId, site.Owner, FieldMedicineRules.BuildingRangeMeters));
+                CreateSupplyStockPolicy(entities, entity, ResourceIds.Steel, desiredMinimum: 40, desiredTarget: 80, desiredMaximum: 120);
+                CreateSupplyStockPolicy(entities, entity, ResourceIds.Electronics, desiredMinimum: 15, desiredTarget: 30, desiredMaximum: 45);
             }
 
             if (site.BuildingId == BuildingIds.SupplyDepot)
@@ -786,6 +808,8 @@ public sealed class BuildingConstructionSystem : ISimulationSystem
                     site.Owner,
                     definition.UnitSpawnOffset,
                     activatedAtTick));
+            if (definition.UnitProductionCapabilities.HasFlag(UnitProductionCapability.Infantry))
+                entities.AddComponent(entity, new ReinforcementProvider(inputInventory, site.Owner, FieldMedicineRules.BuildingRangeMeters));
         }
 
         if (definition.Capabilities.HasFlag(BuildingCapability.Radar))

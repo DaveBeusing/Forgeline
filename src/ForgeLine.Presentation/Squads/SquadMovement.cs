@@ -1,5 +1,6 @@
 using System.Numerics;
 using ForgeLine.Core;
+using ForgeLine.Game;
 
 namespace ForgeLine.Presentation.Squads;
 
@@ -16,6 +17,21 @@ internal readonly record struct SquadStep(Vector3 Position, Quaternion Rotation,
     internal bool HasSupport { get; init; }
     /// <summary>The squad aims at a vehicle or a building.</summary>
     internal bool AimsAtArmor { get; init; }
+    /// <summary>The soldiers of a crew with one heavy weapon, see <see cref="SquadSoldiers.CrewOf"/>.</summary>
+    internal int Crew { get; init; }
+    internal bool IsCrew => Crew > 0;
+    /// <summary>The first soldier of the crew has a launcher on his shoulder and not a weapon on the ground.</summary>
+    internal bool SteersMissiles { get; init; }
+    /// <summary>The first soldier of the crew has a mortar, which stands on the ground in front of him.</summary>
+    internal bool HasMortar { get; init; }
+    /// <summary>A missile is on its way and he may not put the launcher down.</summary>
+    internal bool MissileFlies { get; init; }
+    /// <summary>What a medic does with a wounded soldier, who is then the second figure of the squad.</summary>
+    internal MedicPhase Care { get; init; }
+    /// <summary>The ground of the field defence on which the squad works, or null.</summary>
+    internal (Vector2 Low, Vector2 High)? Work { get; init; }
+    /// <summary>The crew has put its weapon down, or is doing so.</summary>
+    internal bool WeaponIsDown { get; init; }
     internal float Speed => Step > 0 ? (float)(Way.Length() / Step) : 0;
 }
 
@@ -32,11 +48,21 @@ internal static class SquadMovement
     private const float FarthestBehind = 2.6f;
     // So long everybody keeps his place in a firefight after the last target is gone. Getting up holds him for this share of the way.
     private const float AlertSeconds = 4, StillGettingUp = .3f;
+    private const float LyingBack = 1.6f, BesideWork = .7f;
     private const int Gunner = 1, Kneeling = 2, LauncherCarrier = 3;
     private const uint BothStagger = 3;
+    private const int Wounded = 1;
+    // From the medic to the feet of the wounded soldier in the mesh. The poses in infantry_poses.py fit to these.
+    private const float DraggedAhead = 1.1f, TreatedAhead = .55f;
 
     // Left and ahead of the squad, in the direction in which it moves or looks.
     private static readonly Vector2[] Wedge = [new(0, 1.5f), new(1.9f, -.1f), new(-1.9f, -.4f), new(.3f, -2)];
+    // The weapon in front, one soldier beside it with the ammunition, and one who watches over both.
+    private static readonly Vector2[] Crew = [new(0, .9f), new(.95f, .35f), new(-1.5f, -.9f), default];
+    // Behind the launcher it is dangerous.
+    private static readonly Vector2[] MissileCrew = [new(-.45f, .5f), new(1, .1f), default, default];
+    // The mortar stands a step ahead of the first soldier. The second one loads it from the side.
+    private static readonly Vector2[] MortarCrew = [new(-.12f, .1f), new(1.05f, 1.05f), new(-1.5f, -.9f), default];
     private static readonly Vector2[] Column = [new(.8f, 2.7f), new(-.8f, .9f), new(.8f, -.9f), new(-.8f, -2.7f)];
     // Waiting soldiers watch all sides.
     private static readonly float[] Watch = [0, 1, -1, 2.6f];
@@ -50,6 +76,12 @@ internal static class SquadMovement
         for (int i = 0; i < SquadSoldiers.Count; i++)
             places[i] = previous is null || !previous[i].IsPresent ? center : old + Turned(previous[i].Place, before);
         FindPlaces(squad, center, yaw, surroundings, places, previous is not null, targets, looks, out bool alongCover);
+        if (squad.Care == MedicPhase.Treating && previous is not null && previous[Wounded].IsPresent)
+        {
+            // He kneels down at the side of the soldier whom he has just brought here.
+            looks[0] = before + previous[Wounded].Turn - MathF.PI / 2;
+            targets[0] = places[Wounded] - Turned(new(0, TreatedAhead), looks[0]);
+        }
 
         bool moves = squad.Speed > MovingSpeed;
         var soldiers = new Soldier[SquadSoldiers.Count];
@@ -96,7 +128,7 @@ internal static class SquadMovement
             speed = velocity.Length();
             // Soldiers look where they go, unless there is somebody to look at.
             bool fights = squad.Input.Aiming || squad.Input.Posture is InfantryPosture.Suppressed or InfantryPosture.Pinned;
-            float wish = speed > .4f && !(fights && speed < InfantryGaits.RunSpeed) ? MathF.Atan2(velocity.X, velocity.Y) : looks[i];
+            float wish = squad.Care == MedicPhase.Dragging && speed > .4f ? MathF.Atan2(-velocity.X, -velocity.Y) : speed > .4f && !(fights && speed < InfantryGaits.RunSpeed) ? MathF.Atan2(velocity.X, velocity.Y) : looks[i];
             float turn = Math.Clamp(MathF.IEEERemainder(wish - look, MathF.Tau), -(speed > .4f ? TurnWhileMoving : TurnWhileStanding) * step, (speed > .4f ? TurnWhileMoving : TurnWhileStanding) * step);
             // A small difference is not worth a step.
             if (speed <= .4f && MathF.Abs(MathF.IEEERemainder(wish - look, MathF.Tau)) < .12f && !InfantryGaits.IsTurn(soldier.Pose.Action)) turn = 0;
@@ -107,14 +139,82 @@ internal static class SquadMovement
             bool signals = i == 0 && moves && !fights && soldier.Velocity.Length() < MovingSpeed && speed >= InfantryGaits.MovingSpeed;
             soldiers[i] = Put(soldier, squad, center, yaw, next, look, motion, surroundings, i, alongCover, signals);
         }
+        if (squad.Care is MedicPhase.Dragging or MedicPhase.Treating && soldiers[0].IsPresent)
+            soldiers[Wounded] = Lay(previous is not null ? previous[Wounded] : default, soldiers[0], squad, center, yaw, before, places[Wounded], surroundings);
         return new(soldiers);
+    }
+
+    /// <summary>The soldier whom a medic pulls behind himself, head first, or treats.</summary>
+    private static Soldier Lay(in Soldier previous, in Soldier medic, in SquadStep squad, Vector2 center, float yaw, float before, Vector2 last, SquadSurroundings surroundings)
+    {
+        Vector2 at = center + Turned(medic.Place, yaw), place = last;
+        float look = yaw + medic.Turn;
+        if (squad.Care == MedicPhase.Dragging)
+        {
+            // The medic has to turn around first.
+            if (!previous.IsPresent && (squad.Speed <= MovingSpeed || Vector2.Dot(Turned(new(0, 1), look), squad.Way) > -.9f * squad.Way.Length())) return default;
+            if (previous.IsPresent)
+            {
+                float most = TurnWhileMoving * (float)squad.Step, now = before + previous.Turn;
+                look = now + Math.Clamp(MathF.IEEERemainder(look - now, MathF.Tau), -most, most);
+            }
+            place = at + Turned(new(0, DraggedAhead), look);
+        }
+        else if (previous.IsPresent) look = before + previous.Turn;
+        else
+        {
+            place = surroundings.KeepOutside(at + Turned(new(0, TreatedAhead), look));
+            look += MathF.PI / 2;
+        }
+        InfantryActionInput input = squad.Input with { Posture = InfantryPosture.Standing, Stance = SoldierStance.Launcher, Signals = false, Hit = false };
+        return new(true, Turned(place - center, -yaw), MathF.IEEERemainder(look - yaw, MathF.Tau), surroundings.RiseAt(place, squad.Position),
+            InfantryAnimationState.Advance(previous.Pose, input, squad.Step, default, -1), default);
+    }
+
+    /// <summary>
+    /// The soldiers of a squad in a building. Nobody sees them walk inside, so they leave one window and turn up at another.
+    /// </summary>
+    internal static SquadSoldiers Hold(SquadSoldiers? previous, Quaternion previousRotation, SquadPost[] posts, in SquadStep squad)
+    {
+        float yaw = YawOf(squad.Rotation), before = YawOf(previousRotation), reach = 0;
+        Vector2 center = new(squad.Position.X, squad.Position.Z);
+        var soldiers = new Soldier[SquadSoldiers.Count];
+        for (int i = 0; i < soldiers.Length; i++)
+        {
+            SquadPost post = posts[i];
+            if (post.Number == 0 || !SquadSoldiers.Stands(i, squad.Strength, squad.Seed)) continue;
+            Soldier last = previous is not null && previous[i].IsPresent && previous[i].Post == post.Number ? previous[i] : default;
+            float look = post.Look;
+            if (last.IsPresent)
+            {
+                float most = TurnWhileStanding * (float)squad.Step, now = before + last.Turn;
+                look = now + Math.Clamp(MathF.IEEERemainder(post.Look - now, MathF.Tau), -most, most);
+            }
+            InfantryPosture posture = squad.Input.Posture;
+            // At a window one stands, behind the edge of a roof one kneels. Under fire both go down.
+            if (posture is InfantryPosture.Standing or InfantryPosture.Cover) posture = post.IsRoof ? InfantryPosture.Cover : InfantryPosture.Standing;
+            InfantryActionInput input = squad.Input with
+            {
+                Posture = posture, Slope = default, Signals = false, Hit = squad.Hit.Force != HitForce.None && Staggers(i, squad),
+                Stance = !post.IsRoof && (i == LauncherCarrier && squad.HasSupport && squad.AimsAtArmor && squad.Input.Aiming || i == 0 && squad.SteersMissiles && squad.WeaponIsDown && (squad.MissileFlies || !squad.Input.Reloading)) ? SoldierStance.Launcher : SoldierStance.None
+            };
+            Vector2 place = new(post.Feet.X, post.Feet.Z);
+            // Who lies down must not stick out of the wall.
+            if (posture == InfantryPosture.Pinned) place -= post.Out * LyingBack;
+            Vector2 away = place - center;
+            float rise = post.Feet.Y - squad.Position.Y;
+            reach = MathF.Max(reach, new Vector2(away.Length(), rise).Length());
+            soldiers[i] = new(true, Turned(away, -yaw), MathF.IEEERemainder(look - yaw, MathF.Tau), rise,
+                InfantryAnimationState.Advance(last.Pose, input, squad.Step, default, squad.ShotAge), default) { Post = post.Number };
+        }
+        return new(soldiers) { Reach = reach };
     }
 
     /// <summary>The soldiers of a squad that was just destroyed fall where they stood.</summary>
     internal static SquadSoldiers Fall(SquadSoldiers standing, SquadHit hit, Vector3 position, Quaternion rotation, SquadSurroundings? surroundings)
     {
         var soldiers = new Soldier[SquadSoldiers.Count];
-        for (int i = 0; i < soldiers.Length; i++) if (standing[i].IsPresent) soldiers[i] = hit.Fell(standing[i], position, YawOf(rotation), surroundings);
+        for (int i = 0; i < soldiers.Length; i++) if (standing[i].IsPresent && standing[i].Post == 0) soldiers[i] = hit.Fell(standing[i], position, YawOf(rotation), surroundings);
         return new(soldiers);
     }
 
@@ -141,13 +241,25 @@ internal static class SquadMovement
     {
         float alert = squad.Input.Aiming ? AlertSeconds : MathF.Max(0, previous.Alert - (float)squad.Step);
         bool settled = alert > 0 && squad.Speed <= MovingSpeed && motion.Speed <= InfantryGaits.MovingSpeed / 2 && squad.Input.Posture is InfantryPosture.Standing or InfantryPosture.Cover;
+        // A crew stays with its weapon, whether somebody is there to shoot at or not.
+        if (squad.IsCrew) settled = squad.WeaponIsDown && squad.Speed <= MovingSpeed && motion.Speed <= InfantryGaits.MovingSpeed / 2 && squad.Input.Posture is (InfantryPosture.Standing or InfantryPosture.Cover);
+        if (squad.Care == MedicPhase.Treating) settled = motion.Speed <= InfantryGaits.MovingSpeed / 2;
+        bool builds = squad.Work is not null && squad.Speed <= MovingSpeed && Builds(number, squad);
+        if (builds) settled = motion.Speed <= InfantryGaits.MovingSpeed / 2;
         InfantryActionInput input = squad.Input with
         {
             Signals = signals,
             Hit = squad.Hit.Force != HitForce.None && Staggers(number, squad),
             Stagger = squad.Hit.Stagger(place, center, look),
+            Builds = builds && settled,
             Stance = !settled ? SoldierStance.None : number switch
             {
+                _ when builds => SoldierStance.Launcher,
+                0 when squad.Care == MedicPhase.Treating => SoldierStance.Launcher,
+                // Between two missiles he takes the empty tube down and gets the next one.
+                0 when squad.SteersMissiles => squad.Input.Reloading && !squad.MissileFlies ? SoldierStance.Kneels : SoldierStance.Launcher,
+                0 when squad.HasMortar => SoldierStance.Launcher,
+                _ when squad.IsCrew => number == 0 && !alongCover ? SoldierStance.Lies : SoldierStance.Kneels,
                 // Behind a wall he could not see anything from the ground.
                 Gunner when squad.HasSupport => alongCover ? SoldierStance.Kneels : SoldierStance.Lies,
                 Kneeling => SoldierStance.Kneels,
@@ -158,6 +270,9 @@ internal static class SquadMovement
         InfantryAnimationPose pose = InfantryAnimationState.Advance(previous.Pose, input, squad.Step, motion, squad.ShotAge);
         return new(true, Turned(place - center, -yaw), MathF.IEEERemainder(look - yaw, MathF.Tau), surroundings.RiseAt(place, squad.Position), pose, Velocity(motion)) { Alert = alert };
     }
+
+    // In infantry_poses.py the leader and the men with the heavy weapons have no picture of this work.
+    private static bool Builds(int soldier, in SquadStep squad) => squad.HasSupport ? soldier == Kneeling : soldier > 0;
 
     // An explosion shakes everybody. A bullet hits one soldier, and sometimes the next one flinches too.
     private static bool Staggers(int soldier, in SquadStep squad)
@@ -189,12 +304,19 @@ internal static class SquadMovement
                 MathF.Abs(Vector2.Dot(road, squad.Way)) > .8f * squad.Way.Length();
             float heading = moves ? MathF.Atan2(squad.Way.X, squad.Way.Y) : yaw;
             bool alert = squad.Input.Aiming || squad.Input.Posture is not InfantryPosture.Standing;
+            // Whoever builds stands at the edge of the work and looks at it. The others of a rifle squad keep watch.
             for (int i = 0; i < targets.Length; i++)
             {
                 uint own = squad.Seed * 0x9E3779B9u + (uint)i * 0x85EBCA77u; own ^= own >> 15;
                 Vector2 loose = column ? default : new Vector2((own & 255) / 255f - .5f, (own >> 8 & 255) / 255f - .5f) * .7f;
-                targets[i] = center + Turned((column ? Column[i] : Wedge[i]) + loose, heading);
-                looks[i] = moves ? heading : alert ? yaw : yaw + Watch[i] + loose.X;
+                targets[i] = center + Turned((column ? Column[i] : squad.SteersMissiles ? MissileCrew[i] : squad.HasMortar ? MortarCrew[i] : squad.IsCrew ? Crew[i] : Wedge[i]) + (squad.IsCrew ? loose * .3f : loose), heading);
+                looks[i] = moves ? heading : squad.HasMortar && squad.WeaponIsDown && i == 1 ? yaw - MathF.PI / 2 : alert || squad.WeaponIsDown ? yaw : yaw + Watch[i] + loose.X;
+                if (moves || squad.Work is not { } work || !Builds(i, squad)) continue;
+                Vector2 edge = Vector2.Clamp(targets[i], work.Low, work.High), away = targets[i] - edge;
+                if (away.LengthSquared() < .01f) continue;
+                Vector2 beside = edge + Vector2.Normalize(away) * MathF.Min(away.Length(), BesideWork);
+                if (Vector2.Distance(beside, center) <= SquadSoldiers.MostDistance) targets[i] = beside;
+                looks[i] = MathF.Atan2(-away.X, -away.Y);
             }
         }
         for (int i = 0; i < targets.Length; i++) targets[i] = surroundings.KeepOutside(targets[i]);
@@ -239,9 +361,20 @@ internal readonly record struct SquadInput(SquadSurroundings? Surroundings, int 
 {
     /// <summary>The position of a squad is this high above its feet.</summary>
     internal float MiddleHeight { get; init; }
+    /// <summary>The windows of a squad in a building, otherwise null.</summary>
+    internal SquadPost[]? Posts { get; init; }
     internal SquadHit Hit { get; init; }
     internal bool HasSupport { get; init; }
     internal bool AimsAtArmor { get; init; }
+    internal int Crew { get; init; }
+    internal bool IsCrew => Crew > 0;
+    internal bool SteersMissiles { get; init; }
+    internal bool HasMortar { get; init; }
+    internal bool MissileFlies { get; init; }
+    internal bool WeaponIsDown { get; init; }
+    internal MedicPhase Care { get; init; }
+    /// <summary>The ground of the field defence on which the squad works, or null.</summary>
+    internal (Vector2 Low, Vector2 High)? Work { get; init; }
     /// <summary>Metres that the soldiers of a wreck have sunk into the ground.</summary>
     internal float Sunk { get; init; }
 }

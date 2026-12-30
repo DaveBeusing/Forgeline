@@ -1,3 +1,4 @@
+using ForgeLine.Graphics;
 using ForgeLine.Game;
 using ForgeLine.Input;
 using ForgeLine.Presentation;
@@ -213,6 +214,17 @@ internal static class FrontendPresentationAdapter
         string Choice<T>(T? requested, T active) where T : struct => requested?.ToString()?.ToUpperInvariant() ?? GraphicsSettingsText.Get("Profile") + " / " + active.ToString()?.ToUpperInvariant();
         string Toggle(bool? requested, bool active) => requested.HasValue ? GraphicsSettingsText.Get(requested.Value ? "On" : "Off") : GraphicsSettingsText.Get("Profile") + " / " + GraphicsSettingsText.Get(active ? "On" : "Off");
         string Share(float? requested, float active) => requested is { } value ? $"{value * 100:0}%" : GraphicsSettingsText.Get("Profile") + $" / {active * 100:0}%";
+        var output = settings.FramePresentation;
+        GraphicsDisplay display = ShownDisplay.Current;
+        bool offersHdr = interaction.HdrOffered, hdr = offersHdr && output.HdrOutput;
+        string Help(FrontendSettingsField field) => field switch
+        {
+            FrontendSettingsField.HdrOutput or FrontendSettingsField.HdrPeak or FrontendSettingsField.HdrInterface when !offersHdr =>
+                display.Hdr == GraphicsHdrState.NotSupported ? "HdrNotSupportedHelp" : "HdrOffInWindowsHelp",
+            FrontendSettingsField.HdrPeak or FrontendSettingsField.HdrInterface when !hdr => "HdrFirstHelp",
+            FrontendSettingsField.Advice when interaction.Advice is null => "AdviceMissingHelp",
+            _ => field + "Help"
+        };
         GameplayAction action = interaction.BindingAction;
         var registry = model.Bindings;
 
@@ -263,7 +275,7 @@ internal static class FrontendPresentationAdapter
                     IsFocused: focused == FrontendSettingsField.BindingKey, CanDecrease: true, CanIncrease: true),
                 new FrontendDetailLineView(GraphicsSettingsText.Get("RenderQuality"), settings.RenderQuality.ToString().ToUpperInvariant(),
                     IsFocused: focused == FrontendSettingsField.RenderQuality, CanDecrease: true, CanIncrease: true),
-                new(GraphicsSettingsText.Get("ResolutionScale"), graphics.ResolutionScale.HasValue ? $"{graphics.ResolutionScale.Value * 100:0}%" : GraphicsSettingsText.Get("Profile") + " / 100%", IsFocused: focused == FrontendSettingsField.ResolutionScale, CanDecrease: true, CanIncrease: true),
+                new(GraphicsSettingsText.Get("ResolutionScale"), graphics.ResolutionScale.HasValue ? $"{graphics.ResolutionScale.Value * 100:0}%" : GraphicsSettingsText.Get("Profile") + $" / {effective.ResolutionScale * 100:0}%", IsFocused: focused == FrontendSettingsField.ResolutionScale, CanDecrease: true, CanIncrease: true),
                 new(GraphicsSettingsText.Get("Antialiasing"), Choice(graphics.Antialiasing, effective.PostProcessing.Antialiasing), IsFocused: focused == FrontendSettingsField.Antialiasing, CanDecrease: true, CanIncrease: true),
                 new(GraphicsSettingsText.Get("Shadows"), Choice(graphics.Shadows, effective.Shadows.Quality), IsFocused: focused == FrontendSettingsField.Shadows, CanDecrease: true, CanIncrease: true),
                 new(GraphicsSettingsText.Get("Textures"), Choice(graphics.Textures, effective.Textures), IsFocused: focused == FrontendSettingsField.Textures, CanDecrease: true, CanIncrease: true),
@@ -304,6 +316,16 @@ internal static class FrontendPresentationAdapter
                 new(GraphicsSettingsText.Get("Sharpness"), Share(graphics.Sharpness, effective.PostProcessing.Sharpness), IsFocused: focused == FrontendSettingsField.Sharpness, CanDecrease: true, CanIncrease: true),
                 new(GraphicsSettingsText.Get("AirLight"), Choice(graphics.AirLight, effective.AirLight), IsFocused: focused == FrontendSettingsField.AirLight, CanDecrease: true, CanIncrease: true),
                 new(GraphicsSettingsText.Get("MovingClouds"), Toggle(graphics.MovingClouds, effective.MovingClouds), IsFocused: focused == FrontendSettingsField.MovingClouds, CanDecrease: true, CanIncrease: true),
+                new(GraphicsSettingsText.Get("HeldFrameRate"), graphics.HeldFrameRate is > 0 and int held ? $"{held}" : "OFF", IsFocused: focused == FrontendSettingsField.HeldFrameRate, CanDecrease: true, CanIncrease: true),
+                new(GraphicsSettingsText.Get("SmallestResolutionScale"), graphics.HeldFrameRate > 0 ? $"{effective.SmallestResolutionScale * 100:0}%" : "-", IsFocused: focused == FrontendSettingsField.SmallestResolutionScale, CanDecrease: true, CanIncrease: true),
+                new(GraphicsSettingsText.Get("HdrOutput"), !offersHdr ? GraphicsSettingsText.Get("HdrNotAvailable") : output.HdrOutput ? "ON" : "OFF", IsFocused: focused == FrontendSettingsField.HdrOutput, CanDecrease: offersHdr, CanIncrease: offersHdr),
+                new(GraphicsSettingsText.Get("HdrPeak"), !hdr ? "-" : output.HdrPeak > 0 ? $"{output.HdrPeak} NITS" : display.PeakNits > 0 ? $"{GraphicsSettingsText.Get("HdrFromDisplay")} / {display.PeakNits:0}" : GraphicsSettingsText.Get("HdrFromDisplay"),
+                    IsFocused: focused == FrontendSettingsField.HdrPeak, CanDecrease: hdr && output.HdrPeak > FramePresentationSettings.HdrPeaks[0], CanIncrease: hdr && output.HdrPeak < FramePresentationSettings.HdrPeaks[^1]),
+                new(GraphicsSettingsText.Get("HdrInterface"), hdr ? $"{output.HdrInterface} NITS" : "-",
+                    IsFocused: focused == FrontendSettingsField.HdrInterface, CanDecrease: hdr && output.HdrInterface > FramePresentationSettings.HdrInterfaces[0], CanIncrease: hdr && output.HdrInterface < FramePresentationSettings.HdrInterfaces[^1]),
+                new(GraphicsSettingsText.Get("OverloadRelief"), graphics.OverloadRelief == false ? "OFF" : "ON", IsFocused: focused == FrontendSettingsField.OverloadRelief, CanDecrease: true, CanIncrease: true),
+                new(GraphicsSettingsText.Get("Advice"), interaction.Advice is { } advice ? Describe(advice) : GraphicsSettingsText.Get("AdviceMissing"),
+                    IsFocused: focused == FrontendSettingsField.Advice, CanDecrease: interaction.Advice.HasValue, CanIncrease: interaction.Advice.HasValue),
             };
         interaction ??= new SettingsInteractionModel();
         foreach (var settingField in Enum.GetValues<FrontendSettingsField>())
@@ -313,12 +335,14 @@ internal static class FrontendPresentationAdapter
                 FrontendSettingsField.BorderlessFullscreen or FrontendSettingsField.EdgeScroll or FrontendSettingsField.Onboarding or
                 FrontendSettingsField.ZoomToPointer or FrontendSettingsField.CameraSmoothing or FrontendSettingsField.NormalSpeedOnAlert or
                 FrontendSettingsField.HighContrast or FrontendSettingsField.WorldSoundEnabled or FrontendSettingsField.ReducedUiMotion or FrontendSettingsField.UiSoundEnabled or FrontendSettingsField.SurfaceDetail or
-                FrontendSettingsField.VerticalSync or FrontendSettingsField.LowDelay or
+                FrontendSettingsField.VerticalSync or FrontendSettingsField.LowDelay or FrontendSettingsField.OverloadRelief or
                 FrontendSettingsField.VegetationMotion or FrontendSettingsField.UnitBrightening or FrontendSettingsField.SoldierMotion or FrontendSettingsField.FallenSoldiers or FrontendSettingsField.MovingClouds or FrontendSettingsField.InformationalAlerts => FrontendValueKind.Toggle,
                 FrontendSettingsField.TooltipDelay or FrontendSettingsField.UiScale or FrontendSettingsField.CameraSpeed or FrontendSettingsField.UiSoundVolume or
-                FrontendSettingsField.MasterSoundVolume or FrontendSettingsField.WorldSoundVolume or FrontendSettingsField.AlertSoundVolume or FrontendSettingsField.AmbienceSoundVolume or FrontendSettingsField.ResolutionScale or
+                FrontendSettingsField.MasterSoundVolume or FrontendSettingsField.WorldSoundVolume or FrontendSettingsField.AlertSoundVolume or FrontendSettingsField.AmbienceSoundVolume or FrontendSettingsField.ResolutionScale or FrontendSettingsField.SmallestResolutionScale or
                 FrontendSettingsField.Glow or FrontendSettingsField.Sharpness => FrontendValueKind.Slider,
                 FrontendSettingsField.BindingKey => FrontendValueKind.Binding,
+                FrontendSettingsField.HdrOutput when offersHdr => FrontendValueKind.Toggle,
+                FrontendSettingsField.HdrInterface when hdr => FrontendValueKind.Slider,
                 _ => FrontendValueKind.Choice
             };
             bool on = settingField switch
@@ -337,10 +361,13 @@ internal static class FrontendPresentationAdapter
                 FrontendSettingsField.SurfaceDetail => graphics.SurfaceDetail ?? effective.TerrainDetail.Enabled,
                 FrontendSettingsField.VerticalSync => settings.FramePresentation.VerticalSync,
                 FrontendSettingsField.LowDelay => settings.FramePresentation.LowDelay,
+                FrontendSettingsField.OverloadRelief => graphics.OverloadRelief != false,
                 FrontendSettingsField.VegetationMotion => graphics.VegetationMotion ?? effective.VegetationMotion,
                 FrontendSettingsField.UnitBrightening => graphics.UnitBrightening ?? effective.UnitBrightening,
                 FrontendSettingsField.SoldierMotion => graphics.SoldierMotion ?? effective.SoldierMotion,
                 FrontendSettingsField.FallenSoldiers => graphics.FallenSoldiers ?? effective.FallenSoldiers,
+                FrontendSettingsField.MovingClouds => graphics.MovingClouds ?? effective.MovingClouds,
+                FrontendSettingsField.HdrOutput => hdr,
                 _ => false
             };
             float normalized = settingField switch
@@ -353,7 +380,9 @@ internal static class FrontendPresentationAdapter
                 FrontendSettingsField.WorldSoundVolume => settings.WorldAudio.World,
                 FrontendSettingsField.AlertSoundVolume => settings.WorldAudio.Alerts,
                 FrontendSettingsField.AmbienceSoundVolume => settings.WorldAudio.Ambience,
-                FrontendSettingsField.ResolutionScale => ((graphics.ResolutionScale ?? 1) - .5f) * 2,
+                FrontendSettingsField.ResolutionScale => (effective.ResolutionScale - .5f) * 2,
+                FrontendSettingsField.SmallestResolutionScale => (effective.SmallestResolutionScale - .5f) * 2,
+                FrontendSettingsField.HdrInterface => (float)Array.IndexOf([.. FramePresentationSettings.HdrInterfaces], output.HdrInterface) / (FramePresentationSettings.HdrInterfaces.Count - 1),
                 FrontendSettingsField.Glow => graphics.Glow ?? effective.PostProcessing.Glow,
                 FrontendSettingsField.Sharpness => graphics.Sharpness ?? effective.PostProcessing.Sharpness,
                 _ => 0
@@ -363,9 +392,13 @@ internal static class FrontendPresentationAdapter
         var visible = interaction.VisibleFields.Select(field => lines[(int)field]).ToArray();
         return FrontendSurfaceView.Detail("SETTINGS", visible,
             displayFeedback ?? (string.IsNullOrEmpty(interaction.BindingFeedback) ?
-                focused is { } field && (field == FrontendSettingsField.OutputResolution || field >= FrontendSettingsField.RenderQuality) ? GraphicsSettingsText.Get(field + "Help") : GraphicsSettingsText.Get("Controls") : interaction.BindingFeedback),
+                focused is { } field && (field == FrontendSettingsField.OutputResolution || field >= FrontendSettingsField.RenderQuality) ? GraphicsSettingsText.Get(Help(field)) : GraphicsSettingsText.Get("Controls") : interaction.BindingFeedback),
             interaction.CanApply == false ? string.Empty : displayPreviewActive ? GraphicsSettingsText.Get("KeepDisplay") : "APPLY") with
         {
+            Note = displayFeedback is null && string.IsNullOrEmpty(interaction.BindingFeedback) && focused is { } noted
+                ? GraphicsSettingEffect.Describe(noted, graphics, settings.WindowWidth, settings.WindowHeight) : string.Empty,
+            HdrPreview = hdr && focused is FrontendSettingsField.HdrPeak or FrontendSettingsField.HdrInterface ? output.Hdr : null,
+            HdrCalibration = hdr && focused == FrontendSettingsField.HdrPeak,
             TotalDetailRows = interaction.SectionFieldCount, DetailRowOffset = interaction.VisibleStart,
             IsError = !interaction.CanApply,
             DisabledPrimaryAction = interaction.CanApply ? "" : "APPLY",
@@ -373,6 +406,9 @@ internal static class FrontendPresentationAdapter
                 section.ToString(), section.ToString().ToUpperInvariant(), true, section == interaction.Section)).ToArray()
         };
     }
+
+    private static string Describe(GraphicsAdvice advice) => advice.Quality.ToString().ToUpperInvariant() +
+        (advice.ResolutionScale is { } scale ? $" / {scale * 100:0}%" : string.Empty) + (advice.FrameLimit > 0 ? $" / {advice.FrameLimit} FPS" : string.Empty);
 
     internal static FrontendSurfaceView Controls(
         RtsCameraBindings bindings,
@@ -437,7 +473,8 @@ internal static class FrontendPresentationAdapter
                 new("STUDIO", CreditsModel.Studio),
                 new("LEAD DEVELOPER", CreditsModel.LeadDeveloper),
                 new("FORGELINE VERSION", ClientBuildIdentity.ProductVersion),
-                new("ENGINE", CreditsModel.Engine)
+                new("ENGINE", CreditsModel.Engine),
+                .. CreditsModel.MapData.Select((line, index) => new FrontendDetailLineView(index == 0 ? "MAP DATA" : "", line))
             ],
             "ESC  BACK") with { Kind = FrontendSurfaceKind.Credits };
     }

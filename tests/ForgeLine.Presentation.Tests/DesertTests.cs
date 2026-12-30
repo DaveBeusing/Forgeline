@@ -51,7 +51,7 @@ public sealed class DesertTests
         SceneLightingSettings light = Desert.Light(MatchDaylightPresets.Lighting(MatchDaylight.ClearDay, SceneLightingSettings.Default), MatchDaylight.ClearDay);
         Assert.True(light.DirectionalColor.Z / light.DirectionalColor.X < .85f * SceneLightingSettings.Default.DirectionalColor.Z / SceneLightingSettings.Default.DirectionalColor.X);
         Assert.True(light.AmbientColor.Z > light.AmbientColor.X * 1.15f);
-        Assert.True(Desert.Dust > 1 && BiomeLook.Temperate.Dust == 1);
+        Assert.True(Desert.RisingDust > 1 && BiomeLook.Temperate.RisingDust == 1);
     }
 
     [Fact]

@@ -21,6 +21,8 @@ public sealed record RuntimeMaterialData(
     public bool Views { get; init; }
     /// <summary>Opaque cloth that takes the color of the team where the alpha of the base color is low.</summary>
     public bool TeamColor { get; init; }
+    /// <summary>What each cell of the textures is made of, row by row, or empty. See <see cref="FineSurfaces"/>.</summary>
+    public IReadOnlyList<FineSurface> Surfaces { get; init; } = [];
 
     public static RuntimeMaterialData FromPayload(
         ReadOnlySpan<byte> payload)
@@ -100,8 +102,17 @@ public sealed record RuntimeMaterialData(
             UvOffset = ReadFiniteVector2(root, "uvOffset"),
             Foliage = ReadFlag(root, "foliage"),
             Views = ReadFlag(root, "views"),
-            TeamColor = ReadFlag(root, "teamColor")
+            TeamColor = ReadFlag(root, "teamColor"),
+            Surfaces = ReadSurfaces(root)
         };
+    }
+
+    private static FineSurface[] ReadSurfaces(JsonElement root)
+    {
+        if (!root.TryGetProperty("fineSurfaces", out JsonElement rows) || rows.ValueKind == JsonValueKind.Null) return [];
+        if (rows.ValueKind != JsonValueKind.Array || rows.EnumerateArray().Any(static row => row.ValueKind != JsonValueKind.String))
+            throw new InvalidDataException("Runtime material property 'fineSurfaces' must contain texts.");
+        return FineSurfaces.Parse([.. rows.EnumerateArray().Select(static row => row.GetString()!)]);
     }
 
     private static bool ReadFlag(JsonElement root, string name) =>

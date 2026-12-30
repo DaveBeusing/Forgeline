@@ -268,7 +268,8 @@ public sealed class WorldTableTests
         for (int i = 0; i < expected.Length; i++)
         {
             int word = i % RowWords;
-            bool same = word < 16 ? MathF.Abs(expected[i] - actual[i]) <= (word >= 12 ? 1e-3f : 1e-4f)
+            // Word 26 is the height of the object, which is measured from its place.
+            bool same = word < 16 || word == 26 ? MathF.Abs(expected[i] - actual[i]) <= (word >= 12 ? 1e-3f : 1e-4f)
                 : BitConverter.SingleToUInt32Bits(expected[i]) == BitConverter.SingleToUInt32Bits(actual[i]);
             Assert.True(same, $"step {step} row {i / RowWords} word {word}: {expected[i]:R} {actual[i]:R}");
         }

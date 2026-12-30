@@ -80,9 +80,13 @@ public sealed class NavigationGrid
         IReadOnlyList<AxisAlignedBounds>? staticObstacles = null,
         NavigationBarriers? barriers = null,
         NavigationPosts? postLayout = null,
-        AxisAlignedBounds[]? posts = null)
+        AxisAlignedBounds[]? posts = null,
+        VehicleObstacles? vehicleObstacles = null,
+        NavigationBarriers? wire = null)
     {
         _postLayout = postLayout;
+        VehicleObstacles = vehicleObstacles;
+        Wire = wire;
         Posts = Array.AsReadOnly(posts ?? []);
         Barriers = barriers;
         Origin = origin;
@@ -94,11 +98,12 @@ public sealed class NavigationGrid
         _blocked = blocked;
         HasExactObstacleGeometry = staticObstacles is not null;
         StaticObstacles = Array.AsReadOnly(staticObstacles?.ToArray() ?? []);
+        ObstaclesOfVehicles = vehicleObstacles is null ? StaticObstacles : [.. StaticObstacles, .. vehicleObstacles.Bounds];
         float padding = settings.StaticObstacleClearanceMeters;
-        _obstacleSides = new Vector128<float>[StaticObstacles.Count];
+        _obstacleSides = new Vector128<float>[ObstaclesOfVehicles.Count];
         for (int index = 0; index < _obstacleSides.Length; index++)
         {
-            AxisAlignedBounds obstacle = StaticObstacles[index];
+            AxisAlignedBounds obstacle = ObstaclesOfVehicles[index];
             _obstacleSides[index] = Vector128.Create(
                 obstacle.Minimum.X - padding, obstacle.Minimum.Z - padding,
                 -(obstacle.Maximum.X + padding), -(obstacle.Maximum.Z + padding));
@@ -110,16 +115,33 @@ public sealed class NavigationGrid
     /// <summary>Walls on the borders between cells, or null without any.</summary>
     public NavigationBarriers? Barriers { get; }
 
+    /// <summary>Tank traps, or null without any. They only stop vehicles.</summary>
+    public VehicleObstacles? VehicleObstacles { get; }
+
+    /// <summary>Barbed wire on the borders between cells, or null without any. It stops nobody but takes time.</summary>
+    public NavigationBarriers? Wire { get; }
+
     /// <summary>Thin posts that leave their cells open. Small cells treat posts as <see cref="StaticObstacles"/> instead.</summary>
     public IReadOnlyList<AxisAlignedBounds> Posts { get; }
 
     /// <summary>Whether no wall or post stands between two neighbouring cells. The cells themselves are not checked.</summary>
-    public bool CanCross(NavigationCellCoordinate from, NavigationCellCoordinate to) =>
+    public bool CanCross(NavigationCellCoordinate from, NavigationCellCoordinate to, in NavigationCapabilities capabilities) =>
+        (capabilities.MovementClass == NavigationMovementClass.Infantry || VehicleObstacles?.Barriers is not { } traps || !traps.Blocks(from, to)) &&
         (Barriers is null || !Barriers.Blocks(from, to)) && (_postLayout is null || !_postLayout.Blocks(from, to));
+
+    /// <summary>What it costs to get through the wire between two neighbouring cells, in cells. Tracks flatten it.</summary>
+    public float CrossingCost(NavigationCellCoordinate from, NavigationCellCoordinate to, in NavigationCapabilities capabilities) =>
+        Wire is null || capabilities.MovementClass == NavigationMovementClass.Tracked || !Wire.Blocks(from, to) ? 0 : WireDetourMeters / Settings.CellSizeMeters;
+
+    /// <summary>A detour of this length is as good as the way through the wire.</summary>
+    public const float WireDetourMeters = 24;
 
     public IReadOnlyList<AxisAlignedBounds> StaticObstacles { get; }
 
-    /// <summary>The padded sides of each static obstacle: lowest X and Z, then the negated highest X and Z.</summary>
+    /// <summary>The same together with the tank traps.</summary>
+    public IReadOnlyList<AxisAlignedBounds> ObstaclesOfVehicles { get; }
+
+    /// <summary>The padded sides of each obstacle of vehicles: lowest X and Z, then the negated highest X and Z.</summary>
     internal ReadOnlySpan<Vector128<float>> ObstacleSides => _obstacleSides;
 
     public Vector2 Origin { get; }
@@ -165,7 +187,45 @@ public sealed class NavigationGrid
 
         return ground.HasTerrain &&
                (_blocked.Length == 0 || !_blocked[index]) &&
+               (capabilities.MovementClass == NavigationMovementClass.Infantry || VehicleObstacles?.Blocks(index) != true) &&
                ground.SlopeDegrees <= capabilities.MaximumSlopeDegrees;
+    }
+
+    /// <summary>True when a soldier can stand here, even if an obstacle elsewhere in the cell blocks it for vehicles.</summary>
+    public bool IsOpenGround(Vector3 position, in NavigationCapabilities capabilities)
+    {
+        if (!TryWorldToCell(position, out NavigationCellCoordinate coordinate)) return false;
+        NavigationCellSample cell = GetCell(coordinate);
+        return cell.HasTerrain && cell.SlopeDegrees <= capabilities.MaximumSlopeDegrees && IsOpenLine(position, position);
+    }
+
+    /// <summary>True when no obstacle stands on the straight line between two places.</summary>
+    /// <param name="vehicle">Tank traps are in the way too.</param>
+    public bool IsOpenLine(Vector3 start, Vector3 end, bool vehicle = false)
+    {
+        float clearance = Settings.StaticObstacleClearanceMeters;
+        foreach (AxisAlignedBounds obstacle in StaticObstacles)
+            if (Crosses(obstacle)) return false;
+        if (vehicle && VehicleObstacles is { } traps)
+            foreach (AxisAlignedBounds trap in traps.Bounds)
+                if (Crosses(trap)) return false;
+        return true;
+
+        bool Crosses(in AxisAlignedBounds obstacle)
+        {
+            float enter = 0, leave = 1;
+            return Clip(start.X, end.X - start.X, obstacle.Minimum.X - clearance, obstacle.Maximum.X + clearance, ref enter, ref leave) &&
+                Clip(start.Z, end.Z - start.Z, obstacle.Minimum.Z - clearance, obstacle.Maximum.Z + clearance, ref enter, ref leave);
+        }
+
+        static bool Clip(float from, float step, float low, float high, ref float enter, ref float leave)
+        {
+            if (MathF.Abs(step) < 1e-6f) return from > low && from < high;
+            float first = (low - from) / step, second = (high - from) / step;
+            enter = MathF.Max(enter, MathF.Min(first, second));
+            leave = MathF.Min(leave, MathF.Max(first, second));
+            return enter < leave;
+        }
     }
 
     public float GetTraversalCost(
@@ -176,6 +236,7 @@ public sealed class NavigationGrid
 
         if (!cell.HasTerrain ||
             cell.StaticBlocked ||
+            capabilities.MovementClass != NavigationMovementClass.Infantry && VehicleObstacles?.Blocks(GetIndex(coordinate)) == true ||
             cell.SlopeDegrees > capabilities.MaximumSlopeDegrees)
         {
             return float.PositiveInfinity;
@@ -302,6 +363,17 @@ public sealed class NavigationGrid
         float.IsFinite(value.Z);
 }
 
+/// <summary>Obstacles that stop vehicles and let infantry pass.</summary>
+/// <param name="bounds">Every one of them.</param>
+/// <param name="barriers">Those on the borders between cells, or null without any.</param>
+/// <param name="blockedCells">The cells of all others, or empty.</param>
+public sealed class VehicleObstacles(IReadOnlyList<AxisAlignedBounds> bounds, NavigationBarriers? barriers, bool[] blockedCells)
+{
+    public IReadOnlyList<AxisAlignedBounds> Bounds { get; } = bounds;
+    public NavigationBarriers? Barriers { get; } = barriers;
+    internal bool Blocks(int cell) => blockedCells.Length != 0 && blockedCells[cell];
+}
+
 public static class NavigationGridBuilder
 {
     public static NavigationGrid Build(
@@ -309,7 +381,9 @@ public static class NavigationGridBuilder
         IEnumerable<AxisAlignedBounds>? staticObstacles = null,
         NavigationGridSettings? settings = null,
         IReadOnlyCollection<AxisAlignedBounds>? walls = null,
-        IReadOnlyCollection<AxisAlignedBounds>? posts = null)
+        IReadOnlyCollection<AxisAlignedBounds>? posts = null,
+        IReadOnlyCollection<AxisAlignedBounds>? traps = null,
+        IReadOnlyCollection<AxisAlignedBounds>? wire = null)
     {
         ArgumentNullException.ThrowIfNull(terrain);
 
@@ -369,6 +443,24 @@ public static class NavigationGridBuilder
                 resolvedSettings.CellSizeMeters, standing, staticBlocked);
         }
 
+        VehicleObstacles? vehicleObstacles = null;
+        var origin = new Vector2(worldBounds.Minimum.X, worldBounds.Minimum.Z);
+        if (traps is { Count: > 0 })
+        {
+            AxisAlignedBounds[] standingTraps = [.. traps];
+            ValidateObstacles(standingTraps);
+            var misplaced = new List<AxisAlignedBounds>();
+            NavigationBarriers? lines = NavigationBarriers.Create(origin, width, height, resolvedSettings.CellSizeMeters, standingTraps, misplaced);
+            vehicleObstacles = new(standingTraps, lines, RasterizeStaticObstacles(worldBounds, width, height, resolvedSettings, [.. misplaced]));
+        }
+        NavigationBarriers? wireLines = null;
+        if (wire is { Count: > 0 })
+        {
+            AxisAlignedBounds[] laid = [.. wire];
+            ValidateObstacles(laid);
+            wireLines = NavigationBarriers.Create(origin, width, height, resolvedSettings.CellSizeMeters, laid);
+        }
+
         return new NavigationGrid(
             new Vector2(
                 worldBounds.Minimum.X,
@@ -378,7 +470,7 @@ public static class NavigationGridBuilder
             resolvedSettings,
             terrain.Settings.ChunkSizeMeters,
             GetGround(terrain, resolvedSettings.CellSizeMeters, width, height),
-            staticBlocked, obstacles, barriers, postLayout, standing);
+            staticBlocked, obstacles, barriers, postLayout, standing, vehicleObstacles, wireLines);
     }
 
     // The heights of a terrain never change, and sampling them takes nearly all the time of a build. Each new

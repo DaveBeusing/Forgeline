@@ -19,7 +19,8 @@ public enum PlayerAlertState : ushort
     CargoFleetShortage = 1 << 5,
     CommandCoreUnderAttack = 1 << 6,
     WorkCompleted = 1 << 7,
-    SectorEndangered = 1 << 8
+    SectorEndangered = 1 << 8,
+    AirAttack = 1 << 9
 }
 
 public enum PlayerCommandFeedbackKind : byte
@@ -178,6 +179,8 @@ public readonly record struct PlayerSelectionSummary(
     public PlayerTacticalProtectionSummary? TacticalProtection { get; init; }
     public PlayerBattlefieldStatus BattlefieldStatus { get; init; }
     public double? Strength { get; init; }
+    /// <summary>Only for a single own unit.</summary>
+    public UnitExperience? Experience { get; init; }
 
     public bool HasSingleEntityDetails =>
         Count == 1;
@@ -763,7 +766,8 @@ public static class PlayerExperienceSnapshotFactory
         {
             BattlefieldStatus = hasSingleEntityDetails
                 ? PlayerBattlefieldStatusCapture.Capture(entities, primary, player) : default,
-            Strength = hasReadiness ? readiness.Strength : null
+            Strength = hasReadiness ? readiness.Strength : null,
+            Experience = hasSingleEntityDetails && entities.TryGetComponent(primary, out UnitExperience experience) ? experience : null
         };
     }
 

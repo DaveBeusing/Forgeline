@@ -78,7 +78,7 @@ Rail-specific movement, road bonuses, air/naval navigation, and faction-specific
 - static obstacle bounds;
 - obstacle clearance.
 
-A [barrier wall](BuildingPlacementAndConstruction.md#walls-and-routes) blocks no cell. It closes the border between two cells, and every search asks `NavigationGrid.CanCross` before it steps across. A diagonal step needs all four borders around its corner.
+A [barrier wall](BuildingPlacementAndConstruction.md#walls-and-routes) blocks no cell. It closes the border between two cells, and every search asks `NavigationGrid.CanCross` before it steps across. A diagonal step needs all four borders around its corner. [Tank traps and wire](BuildingPlacementAndConstruction.md#wire-tank-traps-and-mines) lie on such borders too. Traps close them for vehicles only, and wire makes the step more expensive for infantry and wheels.
 
 The default cell size is 8 m and must divide the world chunk size exactly. Each cell records sampled height, slope, terrain presence, and static blockage.
 
@@ -138,6 +138,8 @@ For entities with `NavigationAgent`, `HierarchicalNavigationSystem` performs the
 9. Publish the next waypoint on a later navigation phase until the route is complete.
 
 Path jobs never mutate transforms or ECS state.
+
+Workers finish in any order, and a match may not depend on it. The simulation therefore settles the end points and the place in the route cache of every search before a worker gets it (`HierarchicalPathfinder.Prepare`), and takes the finished routes in the order of their requests (`CompletedPaths`).
 
 If no scheduler is configured, the same result queue is used and results still enter through the navigation phase boundary.
 

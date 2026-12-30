@@ -278,11 +278,9 @@ public readonly record struct ConstructionSite
             ? 1.0f
             : Math.Clamp((float)ProgressTicks / RequiredTicks, 0.0f, 1.0f);
 
-    public ConstructionSite Advance(bool finish = false)
+    public ConstructionSite Advance(bool finish = false, uint ticks = 1)
     {
-        uint next = !finish && ProgressTicks < RequiredTicks
-            ? ProgressTicks + 1
-            : RequiredTicks;
+        uint next = finish ? RequiredTicks : Math.Min(ProgressTicks + ticks, RequiredTicks);
 
         return new ConstructionSite(
             BuildingId,

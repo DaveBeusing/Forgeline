@@ -77,6 +77,9 @@ public sealed class SkirmishBreachTests
                 Assert.True(scenario.Services.BuildingCommands.TryGetLastResult(scenario.West.Player, out BuildCommandResult result));
                 Assert.True(result.Accepted, $"{position} {orientation} {result.RejectionReason} {result.PlacementFailure}");
             }
+        // Engineers would need many minutes for the whole ring, so it is finished here.
+        foreach (EntityId site in All<ConstructionSite, Fortification>(entities))
+            entities.SetComponent(site, entities.GetComponent<ConstructionSite>(site).Advance(finish: true));
         scenario.Simulation.RunTicks(wall.ConstructionTicks + 3, TestContext.Current.CancellationToken);
         EntityId[] walls = [.. All<Fortification, CompletedBuilding>(entities)];
         Assert.Equal(RingCells * 8, walls.Length);

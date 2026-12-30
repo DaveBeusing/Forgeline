@@ -1,3 +1,4 @@
+using ForgeLine.Graphics;
 namespace ForgeLine.Presentation;
 
 public enum FrontendSurfaceKind : byte
@@ -73,6 +74,12 @@ public readonly record struct FrontendSurfaceView(
     public IReadOnlyList<FrontendMenuEntryView>? SettingsTabs { get; init; }
     public RenderQuality BackgroundQuality { get; init; } = RenderQuality.Medium;
     public FrontendGeometry? Layout { get; init; }
+    /// <summary>Brightness that is being chosen. It is shown at once and not saved yet.</summary>
+    public GraphicsHdrSettings? HdrPreview { get; init; }
+    /// <summary>Shows the picture that helps to find the brightest light of the display.</summary>
+    public bool HdrCalibration { get; init; }
+    /// <summary>A line below the footer, for example what a setting costs.</summary>
+    public string Note { get; init; } = string.Empty;
     public int DetailScroll { get; init; }
     public int TotalDetailRows { get; init; }
     public int DetailRowOffset { get; init; }

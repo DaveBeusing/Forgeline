@@ -132,6 +132,7 @@ internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
         if (resolved.Selection is not null) BlankLine();
         Line(resolved.Role);
         Line(resolved.Status);
+        Line(resolved.FireStatus);
         if (resolved.ProductionOutput is { } output) EmitProductionOutput(output);
         if (resolved.ProductionInput is { MissingInput: true } input) EmitProductionInput(input);
         Line(resolved.ActionTitle, true);
@@ -423,6 +424,12 @@ internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
         }
         var details = world.OwnedDetails;
         Span<char> text = stackalloc char[160];
+        if (world.EnemyRank != UnitRank.None) Line(RankText.Of(world.EnemyRank));
+        if (details.Experience is { } experience)
+        {
+            if (experience.Points > 0) Line(RankText.Results(experience));
+            if (experience.Rank != UnitRank.None) Line(RankText.Bonuses(experience));
+        }
         if (details.TacticalProtection is { } protection)
         {
             if (protection.IsInfantry)

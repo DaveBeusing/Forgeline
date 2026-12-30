@@ -622,7 +622,7 @@ public sealed class RtsMinimapInteractionController
                     : RtsCursorKind.Invalid,
             TacticalTargetingMode.AttackMove =>
                 RtsCursorKind.AttackMove,
-            TacticalTargetingMode.Retreat =>
+            TacticalTargetingMode.Retreat or TacticalTargetingMode.Unload =>
                 RtsCursorKind.Move,
             TacticalTargetingMode.SuppressArea =>
                 RtsCursorKind.Attack,
@@ -691,6 +691,10 @@ public sealed class RtsMinimapInteractionController
                         tactical.SelectedEntities,
                         worldTarget,
                         formation) with { Smoke = smoke };
+                return true;
+
+            case TacticalTargetingMode.Unload:
+                request = PlayerActionRequest.Unload(tactical.SelectedEntities, worldTarget, formation, smoke);
                 return true;
 
             case TacticalTargetingMode.SuppressArea:

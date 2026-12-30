@@ -29,7 +29,7 @@ public static class MatchDebriefSerializer
         using var document = JsonDocument.Parse(bytes, new JsonDocumentOptions { MaxDepth = 8 });
         var root = document.RootElement;
         if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty(nameof(MatchDebriefSummary.SchemaVersion), out var version) ||
-            version.ValueKind != JsonValueKind.Number || !version.TryGetInt32(out int schema) || schema != MatchDebriefSummary.CurrentSchemaVersion)
+            version.ValueKind != JsonValueKind.Number || !version.TryGetInt32(out int schema) || schema is < MatchDebriefSummary.FirstSchemaVersion or > MatchDebriefSummary.CurrentSchemaVersion)
             throw new MatchDebriefFormatException(MatchDebriefReadFailure.UnsupportedVersion);
         if (!root.TryGetProperty(nameof(MatchDebriefSummary.Player), out var player) || player.ValueKind != JsonValueKind.Number || !player.TryGetUInt64(out ulong owner) || owner == 0 || owner != expectedPlayer)
             throw new MatchDebriefFormatException(MatchDebriefReadFailure.ForeignPlayer);

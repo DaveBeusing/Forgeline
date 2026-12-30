@@ -5,7 +5,7 @@ namespace ForgeLine.AssetCompiler;
 
 public static class AssetPipelineCompiler
 {
-    public const string CompilerVersion = "1.15.0";
+    public const string CompilerVersion = "1.16.0";
     public const int RuntimeVersion = RuntimeAssetIntegrity.SupportedRuntimeVersion;
 
     private static readonly JsonSerializerOptions JsonOptions = RuntimeAssetCatalog.CreateJsonOptions();
@@ -407,6 +407,7 @@ public static class AssetPipelineCompiler
                     RuntimeTextureUsage.Normal or
                     RuntimeTextureUsage.Orm or
                     RuntimeTextureUsage.GenericData or
+                    RuntimeTextureUsage.FineSurface or
                     RuntimeTextureUsage.TerrainControl or
                     RuntimeTextureUsage.DisplayImage &&
                 definition.TextureColorSpace != RuntimeTextureColorSpace.Linear)

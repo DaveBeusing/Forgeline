@@ -8,7 +8,8 @@ namespace ForgeLine.Graphics;
 internal sealed partial class D3D12GraphicsDevice
 {
     private GraphicsAtmosphereSettings _atmosphere = GraphicsAtmosphereSettings.Default;
-    private int _atmosphereDepthDescriptor = -1;
+    private int _atmosphereDepthDescriptor = -1, _enlargedDepthDescriptor = -1;
+    private int DepthDescriptor => _enlarged ? _enlargedDepthDescriptor : _atmosphereDepthDescriptor;
     private GraphicsAtmosphereView? _atmosphereView;
     private bool _recordedAtmosphereApplied, _submittedAtmosphereApplied;
     private float _recordedAtmosphereDensity, _submittedAtmosphereDensity;
@@ -61,16 +62,23 @@ internal sealed partial class D3D12GraphicsDevice
 
     private void CreateAtmosphereDepthView()
     {
-        if (!_atmosphere.Enabled && !_particleDepth && !_ambientOcclusion.Enabled && !ScaledScene) return;
-        _atmosphereDepthDescriptor = _shaderResourceDescriptors.Allocate();
-        _device.CreateShaderResourceView(_depthTarget!, new ShaderResourceViewDescription
+        if (!_atmosphere.Enabled && !_particleDepth && !_ambientOcclusion.Enabled && !ScaledScene && !TemporalAntialiasing) return;
+        _atmosphereDepthDescriptor = CreateDepthView(_depthTarget!);
+        if (EnlargesOverTime) _enlargedDepthDescriptor = CreateDepthView(_overlayDepthTarget!);
+    }
+
+    private int CreateDepthView(ID3D12Resource depth)
+    {
+        int descriptor = _shaderResourceDescriptors.Allocate();
+        _device.CreateShaderResourceView(depth, new ShaderResourceViewDescription
         {
             Format = Format.R32_Float, ViewDimension = ShaderResourceViewDimension.Texture2D,
             Shader4ComponentMapping = ShaderComponentMapping.Default,
             Texture2D = new Texture2DShaderResourceView { MipLevels = 1 }
         }, new CpuDescriptorHandle(_shaderResourceHeap.GetCPUDescriptorHandleForHeapStart(),
-            _atmosphereDepthDescriptor, _shaderResourceDescriptorSize));
+            descriptor, _shaderResourceDescriptorSize));
         _peakShaderResourceDescriptorsUsed = Math.Max(_peakShaderResourceDescriptorsUsed, _shaderResourceDescriptors.UsedCount);
+        return descriptor;
     }
 
     private void ReleaseAtmosphereDepthView()
@@ -78,6 +86,8 @@ internal sealed partial class D3D12GraphicsDevice
         if (_atmosphereDepthDescriptor < 0) return;
         _shaderResourceDescriptors.Release(_atmosphereDepthDescriptor);
         _atmosphereDepthDescriptor = -1;
+        if (_enlargedDepthDescriptor >= 0) _shaderResourceDescriptors.Release(_enlargedDepthDescriptor);
+        _enlargedDepthDescriptor = -1;
     }
 
     private void WriteAtmosphereConstants(Span<float> values)

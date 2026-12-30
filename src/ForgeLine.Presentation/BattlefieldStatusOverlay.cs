@@ -87,6 +87,12 @@ internal sealed class BattlefieldStatusOverlay
             string symbol = unit.BattlefieldStatus.Suppression == SuppressionLevel.Pinned ? "P" :
                 critical ? "!" : unit.BattlefieldStatus.Suppression == SuppressionLevel.Suppressed ? "S" :
                 unit.HasSupply && unit.SupplyStatus == BattlefieldSupplyStatus.LowSupply ? "L" : ">";
+            var obstacle = snapshot.FireStatus?.Find(instance.Entity) ?? default;
+            if (obstacle != FireObstacle.None && symbol != "P")
+            {
+                symbol = FireObstacleText.Symbol(obstacle);
+                critical = true;
+            }
             _markers[Count++] = new(position, occupied, label, symbol, critical);
         }
     }

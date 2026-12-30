@@ -213,6 +213,7 @@ public sealed partial class FrontendOverlayRenderer
         Panel(footerRegion with { Y = layout.Footer.Y - 10 * scale, Width = MathF.Min(footerRegion.Width, ruleWidth), Height = 4 * scale }, "control.separator");
         var footer = Wrap(view.Footer, footerRegion.Width / scale, 15);
         for (int i = 0; i < Math.Min(2, footer.Length); i++) Text(footer[i], footerRegion with { Y = layout.Footer.Y + (6 + i * 22) * scale }, ForgeLineUiPalette.TextMuted, 15f / 22);
+        if (!string.IsNullOrEmpty(view.Note)) Text(view.Note, footerRegion with { Y = layout.Footer.Y + 50 * scale }, ForgeLineUiPalette.TextSecondary, 15f / 22);
         if (!string.IsNullOrEmpty(view.Feedback))
         {
             Panel(feedbackRegion, "panel.banner");

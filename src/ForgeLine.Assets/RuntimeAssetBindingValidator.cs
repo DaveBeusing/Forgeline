@@ -34,6 +34,7 @@ internal sealed class RuntimeAssetBindingValidator(RuntimeAssetCatalog catalog)
         Check(material.NormalTexture, RuntimeTextureUsage.Normal, RuntimeTextureColorSpace.Linear);
         Check(material.OrmTexture, RuntimeTextureUsage.Orm, RuntimeTextureColorSpace.Linear);
         Check(material.EmissiveTexture, RuntimeTextureUsage.Emissive, RuntimeTextureColorSpace.Srgb);
+        foreach (AssetId fine in FineSurfaces.TexturesOf(material.Surfaces)) Check(fine, RuntimeTextureUsage.FineSurface, RuntimeTextureColorSpace.Linear);
         _materials[AssetId.Parse(record.Id)] = material;
 
         void Check(AssetId? textureId, RuntimeTextureUsage usage, RuntimeTextureColorSpace colorSpace)
