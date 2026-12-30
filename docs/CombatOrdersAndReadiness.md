@@ -601,7 +601,7 @@ The drone is a tool of the team. It does not appear in the production menu, does
 
 Three soldiers carry four small drones with a charge. Each drone flies into a vehicle and is gone afterwards. The team comes from the barracks after the research `Unmanned Systems` at the Radar Installation (50 Steel, 80 Electronics).
 
-![An attack drone dives onto a tank while its team kneels behind a rise](evidence/drone-team/strike.jpg)
+![An attack drone dives onto a tank. A red triangle warns of an enemy drone that comes for an own truck](evidence/drone-team/strike.jpg)
 
 | | Value |
 | --- | --- |

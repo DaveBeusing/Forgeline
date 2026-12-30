@@ -387,7 +387,8 @@ public sealed class PlayerActionReadModelTests
                 snapshot.PlayerActions?.UnitProduction);
 
         Assert.Equal(
-            scenario.Services.UnitDefinitions.Count,
+            // A drone starts from its team and does not come out of a building.
+            scenario.Services.UnitDefinitions.Definitions.Count(static unit => unit.Link is null),
             units.Units.Count);
         Assert.Equal(
             rallyPoint,
