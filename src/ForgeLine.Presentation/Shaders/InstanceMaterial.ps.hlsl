@@ -163,6 +163,14 @@ float4 PSMain(PixelInput input) : SV_Target0
         input.UnitLight * dot(input.SceneAmbientExposure.rgb, float3(0.2126f, 0.7152f, 0.0722f)) * float3(1.15f, 1.0f, 0.75f) *
         (0.2f * (0.25f + baseColor.rgb) * (0.35f + 0.65f * saturate(worldNormal.y)) +
             3.0f * rim * rim * rim * saturate(worldNormal.y + 0.5f));
+#ifdef DECAL
+    SnowShare = .35;
+#elif defined(FOLIAGE)
+    // The pictures of the plants show their snow already.
+    SnowShare = .35;
+#else
+    SnowShare = (1 - TeamShare(material)) * (input.UnitLight > 0 ? .55 : 1);
+#endif
     float3 color =
         ApplySceneLighting(
             albedo,
