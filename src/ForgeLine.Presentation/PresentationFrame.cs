@@ -66,6 +66,7 @@ internal sealed class PresentationFrame
     internal JammingSnapshot Jamming = JammingSnapshot.Empty;
     internal RankSnapshot Ranks = RankSnapshot.Empty;
     internal CrewDetail? Crew;
+    internal AimSnapshot? Aim;
 
     /// <summary>Starts to collect the completed tick. <paramref name="merge"/> keeps the ticks that nobody prepared.</summary>
     internal void Begin(SimulationContext live, bool copy, bool merge)

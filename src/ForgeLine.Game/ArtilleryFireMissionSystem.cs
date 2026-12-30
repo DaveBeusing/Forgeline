@@ -589,24 +589,7 @@ public sealed class ArtilleryFireMissionSystem : ISimulationSystem
         Vector3 targetPosition,
         bool smoke)
     {
-        float x =
-            targetPosition.X -
-            launchPosition.X;
-        float z =
-            targetPosition.Z -
-            launchPosition.Z;
-        float horizontalDistance =
-            MathF.Sqrt(x * x + z * z);
-        double flightSeconds =
-            horizontalDistance /
-            definition.ProjectileSpeedMetersPerSecond;
-        ulong flightTicks =
-            Math.Max(
-                1UL,
-                checked(
-                    (ulong)Math.Ceiling(
-                        flightSeconds /
-                        context.TickDuration.TotalSeconds)));
+        ulong flightTicks = definition.FlightTicks(launchPosition, targetPosition, context.TickDuration);
         SimulationTick impactTick =
             new(
                 checked(

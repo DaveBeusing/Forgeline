@@ -2099,7 +2099,9 @@ internal sealed class ClientApplication
                 tacticalTargetingView.Mode != TacticalTargetingMode.None || simulationPaused || sightPreview.IsVisible || movePreview.IsVisible ||
                 !window.IsFocused || window.IsMinimized,
                 hudInteraction.PointerCaptured, frameElapsed);
-            presentationInteraction.SetHover(tooltipView.Entity, tooltipView.SessionId);
+            // The tooltip waits while the player picks a target, but the enemy under the pointer still needs its facts.
+            if (tacticalTargetingView.AttackTarget.IsValid && currentSnapshot is not null) presentationInteraction.SetHover(tacticalTargetingView.AttackTarget, currentSnapshot.SessionId);
+            else presentationInteraction.SetHover(tooltipView.Entity, tooltipView.SessionId);
 
             preAlphaUx = preAlphaUx with
             {
@@ -2754,7 +2756,15 @@ internal sealed class ClientApplication
             if (tacticalTargeting.Mode == TacticalTargetingMode.SuppressArea)
                 SuppressedAreaOverlay.DrawPreview(gameplayDraw, terrain, tacticalTargeting.PointerWorldTarget);
             if (tacticalTargeting.Mode == TacticalTargetingMode.FireMission)
-                FireMissionOverlay.DrawPreview(gameplayDraw, terrain, renderWorld.CurrentSnapshot, tacticalTargeting.PointerWorldTarget);
+                FireMissionOverlay.DrawPreview(gameplayDraw, terrain, renderWorld.CurrentSnapshot, tacticalTargeting.MissionTarget);
+        }
+        if (tacticalTargeting.Mode is TacticalTargetingMode.Attack or TacticalTargetingMode.FireMission)
+            TargetMarks.DrawRanges(gameplayDraw, terrain, renderWorld.CurrentSnapshot, minimumMarkerRadius);
+        if (!overviewSymbols)
+        {
+            EntityId pointed = selectionController.HoveredEntity;
+            TargetMarks.Draw(gameplayDraw, renderWorld, alpha, camera, tacticalTargeting.AttackTarget.IsValid ? tacticalTargeting.AttackTarget
+                : renderWorld.CurrentSnapshot?.Aim?.Forecast?.Target == pointed ? pointed : EntityId.Invalid, minimumMarkerRadius);
         }
         SmokeScreenOverlay.Draw(gameplayDraw, terrain, renderWorld.CurrentSnapshot);
         SuppressedAreaOverlay.DrawOrders(gameplayDraw, terrain, renderWorld.CurrentSnapshot,

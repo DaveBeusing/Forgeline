@@ -177,6 +177,9 @@ public sealed class PresentationSnapshot
     /// <summary>The single selected own unit or building, as its crew sees it.</summary>
     public CrewDetail? Crew { get; init; }
 
+    /// <summary>Targets, hits and the expected effect of the selection. Nothing without a selection.</summary>
+    public AimSnapshot? Aim { get; init; }
+
     /// <summary>Wire and mines that the player knows, and the engineers that clear them.</summary>
     public ObstacleSnapshot Obstacles { get; init; } = ObstacleSnapshot.Empty;
 

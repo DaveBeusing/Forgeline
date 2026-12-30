@@ -21,6 +21,7 @@ remain world input. Central outside dismissal preserves the original world gestu
 
 - [Command station](#command-station)
 - [Crew display](#crew-display)
+- [Aiming](#aiming)
 - [Selection and result information](#selection-and-result-information)
 - [Shared responsive layout](#shared-responsive-layout)
 - [Rendering and asset ownership](#rendering-and-asset-ownership)
@@ -68,6 +69,38 @@ The selected unit or building appears at the bottom centre, as its crew sees it.
 - **Size**: 780 × 154 at 1920 × 1080. Beside an open page it moves to the right, and it leaves the screen if there is no readable room. The reduced and the hidden view do not show it.
 
 `CrewDetail` copies the values once per tick for a single own selection, `CrewDisplay` makes the words, and `CrewDisplaySurface` draws them. A new unit or building needs its drawing: run `build/Author-UnitPlans.py`, which reads the types and sizes from the game code and renders the models from above, and then `build/Author-UiAtlas.py`. `CrewDisplayTests` fail if a type has no complete display.
+
+## Aiming
+
+![A tank aims at an infantry fighting vehicle](evidence/target-marks/attack.png)
+
+![Fire mission close to an own squad, German](evidence/target-marks/fire-mission-german.png)
+
+With armed units selected, a panel beside the pointer says what they would do to an identified enemy. It takes the place of the usual tooltip and comes without a delay while the player picks a target.
+
+- **Distance** from the closest unit.
+- **Side that is hit**: front, side, rear or top of the armour, for most of the units.
+- **Cover**: how much of the damage a trench, a house or other cover takes away.
+- **Line of fire**: clear or blocked. The line is only examined once nothing else keeps the unit from firing; then the note below names the reason and what helps.
+- **Effect**: high from 70 % of the damage of the weapon, reduced from 30 %, otherwise hardly any. It is the next hit where both sides stand now, summed over at most 32 units.
+
+`ShotForecaster` asks `HitDamageRules`, the same code with which the simulation resolves a hit, so there is no second formula. `AimTests` fire every tested case and compare.
+
+A fire mission has its own panel, see [Artillery and Indirect Fire](ArtilleryAndIndirectFire.md). While the player picks a target or a place, rings show how far up to six selected weapons reach. Short strokes point into the ground that they cover, and the inner ring is the ground that is too close.
+
+Marks in the world, each with its own shape:
+
+| Mark | Meaning |
+| --- | --- |
+| four corners, white | the enemy under the pointer |
+| small arrow below, red | a target of the selected units |
+| diamond with open sides, yellow | a target that got out of sight, where it was seen last, for 10 seconds |
+| cross with an open middle | hit |
+| stroke that turns back at a line, yellow | the shot bounced off: less than a tenth of the damage got through |
+| small ring | miss |
+| cross in a ring, red | destroyed |
+
+Only selected units get marks, at most 24 targets and 24 results. Results stay for 1.2 seconds and only appear where the own side sees the ground. `AimCapture` reads nothing about an enemy that is not identified in this tick. A lost target keeps its place and its time whatever it does out of sight.
 
 ## Selection and result information
 
