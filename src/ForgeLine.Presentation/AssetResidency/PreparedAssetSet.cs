@@ -14,7 +14,7 @@ internal sealed class PreparedAssetSet
     // The catalog up to the recon team measured 293,438,192 serialized payload bytes. A squad with its skin adds about 4 to 7 MiB.
     // A climate with its own ground and plants adds about 12,000,000.
     // This bounds startup decoding; it is separate from pinned GPU residency and reference frame/memory budgets.
-    internal const long MaximumPayloadBytes = 320 * 1024 * 1024;
+    internal const long MaximumPayloadBytes = 416 * 1024 * 1024;
     // The largest asset is the atlas of the buildings with 4096 texels on each side.
     internal const long MaximumContainerBytes = 24 * 1024 * 1024;
     internal const long StepBytes = 4 * 1024 * 1024;
