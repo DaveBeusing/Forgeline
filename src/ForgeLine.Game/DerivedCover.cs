@@ -254,7 +254,7 @@ public sealed class DerivedCoverSystem : ISimulationSystem
     {
         foreach (CombatEvent item in _combat.Events)
         {
-            if (item.Type != CombatEventType.Impact || !_artillery.TryGet(item.Weapon, out _) ||
+            if (item.Type != CombatEventType.Impact || !_artillery.TryGet(item.Weapon, out ArtilleryWeaponDefinition? shell) || shell!.ReachesBehindCover ||
                 !_terrain.TrySampleHeight(item.Position.X, item.Position.Z, out float ground) || item.Position.Y > ground + RoofMeters ||
                 _craters.Any(crater => Vector2.DistanceSquared(new(crater.Position.X, crater.Position.Z), new(item.Position.X, item.Position.Z)) <
                     CraterSpacingMeters * CraterSpacingMeters)) continue;

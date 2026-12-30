@@ -48,6 +48,7 @@ public static class UnitIds
     public static readonly UnitId ReconTeam = new(21);
     public static readonly UnitId MarksmanTeam = new(22);
     public static readonly UnitId PatrolVehicle = new(23);
+    public static readonly UnitId AssaultSquad = new(24);
 }
 
 [Flags]
@@ -198,6 +199,10 @@ public sealed record UnitDefinition
     /// <summary>Only for weapons that must be set up before they fire.</summary>
     public WeaponSetup? Setup { get; init; }
 
+    /// <summary>Only for squads that throw grenades and place charges. Left out of the content identity while no unit does.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public AssaultKit? Assault { get; init; }
+
     /// <summary>Must be set exactly for units whose weapon fires guided missiles.</summary>
     public bool SteersMissiles { get; init; }
 
@@ -264,6 +269,9 @@ public sealed record UnitDefinition
         ArgumentNullException.ThrowIfNull(ReplacementStock);
         if (ReplacementStock.Any(item => !Costs.Any(cost => cost.ResourceId == item.ResourceId && cost.Quantity >= item.Quantity)))
             throw new InvalidOperationException($"Unit '{Key}' starts with material that its costs do not contain.");
+
+        if (Assault is { } kit && (!kit.IsValid || TargetClass != TargetClass.Infantry))
+            throw new InvalidOperationException($"Unit '{Key}' has an invalid assault kit, or is not on foot.");
 
         if (!RankBonus.IsValid) throw new InvalidOperationException($"Unit '{Key}' has an invalid bonus for its ranks.");
 
