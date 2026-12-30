@@ -10,7 +10,7 @@ public static class SceneCompositeShader
     public static IGraphicsPipeline CreatePipeline(IGraphicsPipelineFactory graphics)
     {
         ArgumentNullException.ThrowIfNull(graphics);
-        return graphics.CreateGraphicsPipeline(Describe(graphics.Atmosphere, graphics.SceneOutput.ResolutionScale < 1, graphics.AmbientOcclusion.Enabled && !graphics.TemporalAntialiasing));
+        return graphics.CreateGraphicsPipeline(Describe(graphics.Atmosphere, graphics.SceneOutput.ResolutionScale < 1 && !graphics.TemporalAntialiasing, graphics.AmbientOcclusion.Enabled && !graphics.TemporalAntialiasing));
     }
 
     internal static GraphicsPipelineDescription Describe(GraphicsAtmosphereSettings atmosphere, bool scaled, bool occlusion = false)

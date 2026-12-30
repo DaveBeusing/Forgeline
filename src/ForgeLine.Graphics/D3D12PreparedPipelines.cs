@@ -19,9 +19,10 @@ internal sealed partial class D3D12GraphicsDevice
         ArgumentNullException.ThrowIfNull(descriptions);
         if (_postFrameTape is not null) return;
         var started = new List<Task>();
-        foreach (GraphicsPipelineDescription description in descriptions)
+        foreach (GraphicsPipelineDescription requested in descriptions)
         {
-            description.Validate();
+            requested.Validate();
+            GraphicsPipelineDescription description = WithTextureDetail(requested);
             string key = GraphicsPipelineKey.Create(description);
             if (_preparedPipelines.ContainsKey(key)) continue;
             Task<NativePipeline> task = Task.Run(() => CreateNativePipeline(description, key));
@@ -41,6 +42,11 @@ internal sealed partial class D3D12GraphicsDevice
             _pipelineCache?.Save();
         }, CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
     }
+
+    // A smaller world would choose coarser textures. The picture that several frames make together has room for the finer ones.
+    private GraphicsPipelineDescription WithTextureDetail(GraphicsPipelineDescription description) =>
+        EnlargesOverTime && description.TargetFormat == GraphicsFrameTargetFormat.Rgba16Float && (description.PixelTextureCount > 0 || description.MaterialTable)
+            ? description with { TextureLevelBias = TextureLevelBias } : description;
 
     private D3D12GraphicsPipeline CreatePreparedOrNew(GraphicsPipelineDescription description, long creationStarted)
     {
@@ -189,6 +195,7 @@ internal sealed partial class D3D12GraphicsDevice
                         TextureAddressMode.Wrap,
                         TextureAddressMode.Wrap,
                         TextureAddressMode.Wrap,
+                        mipLODBias: description.TextureLevelBias,
                         maxAnisotropy: 8,
                         comparisonFunction: ComparisonFunction.Never,
                         shaderVisibility: ShaderVisibility.Pixel),

@@ -673,6 +673,9 @@ internal sealed partial class ClientRenderHost : IDisposable
                 : graphics.Diagnostics.Device.IsSoftwareAdapter ? 1 : HiddenStartFrames;
             bool presentedLastIteration = false, menu = false, active = true;
             using var limiter = new FrameLimiter();
+            // Evidence and tests always show the size that was asked for.
+            var worldSize = _referenceFixture is null && qualityProfile.VariableScale && graphics is IGraphicsFrameObservation
+                ? new HeldFrameRate(graphics, qualityProfile) : null;
             var keptShadows = new KeptShadows();
             var pacing = new FramePacingStatistics();
             bool cycleLoopCompleted=false;
@@ -907,8 +910,10 @@ internal sealed partial class ClientRenderHost : IDisposable
                     lastMeasuredRunningRates = runtimeMetrics;
 
                 ulong presentedBefore = graphics.PresentedFrameCount;
-                int worldWidth = Math.Max(1, (int)Math.Ceiling(width * (double)qualityProfile.ResolutionScale));
-                int worldHeight = Math.Max(1, (int)Math.Ceiling(height * (double)qualityProfile.ResolutionScale));
+                worldSize?.Choose();
+                float worldScale = worldSize?.Scale ?? qualityProfile.ResolutionScale;
+                int worldWidth = Math.Max(1, (int)Math.Ceiling(width * (double)worldScale));
+                int worldHeight = Math.Max(1, (int)Math.Ceiling(height * (double)worldScale));
                 bool keepsShadows = _referenceFixture is null && graphics.MayUseEarlierFrames && shadowSettings.CascadeCount > 1;
                 GraphicsShadowCascades? preparedShadow = shadowSettings.Enabled
                     ? DirectionalShadowProjection.Create(renderCamera, worldWidth, worldHeight, lighting, shadowSettings, keepsShadows) : null;
@@ -922,7 +927,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                 localLights.Steady = current.FeedbackSettings.ReducedMotion;
                 instanceRenderer.AnimateCollapses = current.FeedbackSettings.Animate(qualityProfile.Active);
                 instanceRenderer.ConfigureHighlights(current.UnitHighlights with { Hovered = snapshot.Hover?.Entity ?? default },
-                    current.TacticalDisplay, RtsUiLayout.ScaleForDpi(current.Dpi) * current.UiScale * (float)qualityProfile.ResolutionScale);
+                    current.TacticalDisplay, RtsUiLayout.ScaleForDpi(current.Dpi) * current.UiScale * worldScale);
                 // Particles decide first which effects they draw themselves. The object selection depends on that.
                 particleRenderer.Prepare(renderWorld, renderCamera, worldWidth, worldHeight, particleDelta,
                     _referenceFixture is not null || current.PreAlphaUx.Mode is PreAlphaUxMode.Paused or PreAlphaUxMode.Help || !current.MetricsActive);
@@ -1044,6 +1049,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                 long renderCallStartedAt = Stopwatch.GetTimestamp();
                 graphics.RenderFrame(terrainRenderer.Background, recordFrame);
                 long renderCallEndedAt = Stopwatch.GetTimestamp();
+                if (graphics.PresentedFrameCount > presentedBefore) worldSize?.Submitted();
                 if (_referenceFixture is not null)
                 {
                     fixtureRecord = recordFrame;
@@ -1173,7 +1179,7 @@ internal sealed partial class ClientRenderHost : IDisposable
                         $"particleBytes={particleRenderer.Diagnostics.BufferBytes} " +
                         $"particleGpuMs={diagnostics.Particles?.UpdateAndRenderGpuMilliseconds:F3} " +
                         $"quality={qualityProfile.Active} requestedQuality={qualityProfile.Requested} " +
-                        $"aa={diagnostics.PostProcessing?.Antialiasing} scale={diagnostics.PostProcessing?.ResolutionScale:F2} " +
+                        $"aa={diagnostics.PostProcessing?.Antialiasing} scale={worldScale:F2} " +
                         $"postGpuMs={diagnostics.PostProcessing?.GpuMilliseconds:F3} qualityFallback={qualityProfile.FallbackReason}");
                     nextDiagnosticAt =
                         renderFinishedAt;

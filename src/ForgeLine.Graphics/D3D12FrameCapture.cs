@@ -47,7 +47,7 @@ internal sealed partial class D3D12GraphicsDevice
             {
                 GraphicsCaptureStages.ShadowDepth => _directionalShadows.Enabled ? _shadowTarget! : null,
                 GraphicsCaptureStages.WorldDepth => _sceneOutput.Enabled ? _depthTarget : null,
-                GraphicsCaptureStages.SceneLinear => _sceneOutput.Enabled ? _sceneTarget! : null,
+                GraphicsCaptureStages.SceneLinear => _sceneOutput.Enabled ? FinishedScene : null,
                 GraphicsCaptureStages.ComposedColor => _sceneOutput.Enabled ? _renderTargets[_frameIndex] : null,
                 _ => _renderTargets[_frameIndex]
             };
@@ -128,7 +128,7 @@ internal sealed partial class D3D12GraphicsDevice
                 _captureStages = new();
                 if (_sceneOutput.Enabled)
                 {
-                    AddStageTarget(stages, GraphicsCaptureStages.SceneLinear, _sceneTarget!);
+                    AddStageTarget(stages, GraphicsCaptureStages.SceneLinear, FinishedScene);
                     AddStageTarget(stages, GraphicsCaptureStages.WorldDepth, _depthTarget!);
                     AddStageTarget(stages, GraphicsCaptureStages.ComposedColor, _renderTargets[_frameIndex]);
                 }

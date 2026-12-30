@@ -47,7 +47,7 @@ public static class SceneFinishShaders
     public static IGraphicsPipeline CreateOutput(IGraphicsPipelineFactory graphics)
     {
         ArgumentNullException.ThrowIfNull(graphics);
-        bool scaled = graphics.SceneOutput.ResolutionScale < 1;
+        bool scaled = graphics.SceneOutput.ResolutionScale < 1 && !graphics.TemporalAntialiasing;
         string text = GraphicsShaderText.Read(typeof(SceneFinishShaders).Assembly, "FinishOutput.hlsl");
         return graphics.CreateGraphicsPipeline(new(
             GraphicsShaders.Default.Compile(text, GraphicsShaderStage.Vertex, "VSMain", "FinishOutputVertex.hlsl"),

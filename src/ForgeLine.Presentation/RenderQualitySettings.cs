@@ -11,6 +11,9 @@ public readonly record struct RenderQualitySettings
     public RenderQuality Quality { get; init; } = RenderQuality.Medium;
     public GraphicsPostProcessingSettings ColorGrade { get; init; } = GraphicsPostProcessingSettings.Neutral;
     public float? ResolutionScale { get; init; }
+    /// <summary>Pictures per second that the world gives up size for, down to <see cref="SmallestResolutionScale"/>. Zero keeps the size.</summary>
+    public int? HeldFrameRate { get; init; }
+    public float? SmallestResolutionScale { get; init; }
     public AntialiasingMode? Antialiasing { get; init; }
     public DirectionalShadowQuality? Shadows { get; init; }
     public AmbientOcclusionQuality? AmbientOcclusion { get; init; }
@@ -44,6 +47,9 @@ public readonly record struct RenderQualitySettings
         Environment.Validate(); Vegetation.Validate(); TerrainResidency.Validate();
         if (ResolutionScale is { } scale && (!float.IsFinite(scale) || scale is < .5f or > 1))
             throw new ArgumentOutOfRangeException(nameof(ResolutionScale));
+        if (SmallestResolutionScale is { } smallest && (!float.IsFinite(smallest) || smallest is < GraphicsSceneOutputSettings.SmallestScale or > 1))
+            throw new ArgumentOutOfRangeException(nameof(SmallestResolutionScale));
+        if (HeldFrameRate is { } rate && rate != 0 && rate is < 24 or > 500) throw new ArgumentOutOfRangeException(nameof(HeldFrameRate));
         if (Glow is { } glow && (!float.IsFinite(glow) || glow is < 0 or > 1)) throw new ArgumentOutOfRangeException(nameof(Glow));
         if (Sharpness is { } sharpness && (!float.IsFinite(sharpness) || sharpness is < 0 or > 1)) throw new ArgumentOutOfRangeException(nameof(Sharpness));
         if (Antialiasing is { } aa) Require(aa, nameof(Antialiasing));
@@ -81,12 +87,16 @@ public readonly record struct RenderQualitySettings
             int w = Math.Max(1, (int)Math.Ceiling(width * (double)profile.ResolutionScale));
             int h = Math.Max(1, (int)Math.Ceiling(height * (double)profile.ResolutionScale));
             ulong textureAllowance = (64UL * 1024 * 1024) >> (2 * (int)profile.Textures);
-            return checked((ulong)w * (ulong)h * (8 + 4) +
-                (profile.ResolutionScale < 1 ? (ulong)width * (ulong)height * 4 : 0) + textureAllowance +
-                (profile.AmbientOcclusion.Enabled ? (ulong)w * (ulong)h * 2 : 0) +
+            bool enlarges = profile.PostProcessing.Temporal && (profile.ResolutionScale < 1 || profile.VariableScale);
+            ulong world = checked((ulong)w * (ulong)h);
+            // What follows after a small world was enlarged has the size of the window.
+            if (enlarges) (w, h) = (width, height);
+            return checked(world * (8 + 4) +
+                (profile.ResolutionScale < 1 || enlarges ? (ulong)width * (ulong)height * 4 : 0) + (enlarges ? (ulong)width * (ulong)height * 8 : 0) + textureAllowance +
+                (profile.AmbientOcclusion.Enabled ? world * 2 : 0) +
                 (profile.Reflections ? (ulong)((w + 1) / 2) * (ulong)((h + 1) / 2) * 8 : 0) +
                 // Motion, and the smoothed picture of this frame and of the one before.
-                (profile.PostProcessing.Temporal ? (ulong)w * (ulong)h * (4 + 2 * 8) : 0) +
+                (profile.PostProcessing.Temporal ? world * 4 + (ulong)w * (ulong)h * (2 * 8) : 0) +
                 // The colored picture, two sets of shrinking pictures for the glow, and the color table.
                 (profile.PostProcessing.InSteps ? (ulong)w * (ulong)h * 7 + 256 * 1024 : 0) +
                 (ulong)GraphicsAirFrame.BytesFor(profile.AirLight) + (ulong)profile.Shadows.PayloadBytes + (ulong)profile.Shadows.ConstantUploadPayloadBytes(buffers) +
@@ -110,7 +120,9 @@ public readonly record struct RenderQualitySettings
                 detail = (RenderQuality)Math.Min((int)detail, (int)selected);
             }
             var atmosphere = input.Atmosphere ?? (selected == RenderQuality.Low ? AtmosphereQuality.Disabled : AtmosphereQuality.Height);
-            var aa = input.Antialiasing ?? (selected == RenderQuality.Low ? AntialiasingMode.Disabled :
+            // Several pictures together replace what a smaller one leaves out. Holding a frame rate is only possible that way.
+            bool holds = input.HeldFrameRate > 0;
+            var aa = holds ? AntialiasingMode.Temporal : input.Antialiasing ?? (input.ResolutionScale < 1 ? AntialiasingMode.Temporal : selected == RenderQuality.Low ? AntialiasingMode.Disabled :
                 selected >= RenderQuality.High ? AntialiasingMode.High : AntialiasingMode.Low);
             var occlusion = input.AmbientOcclusion ?? (AmbientOcclusionQuality)tier;
             if (limited) occlusion = (AmbientOcclusionQuality)Math.Min((int)occlusion, tier);
@@ -159,6 +171,8 @@ public readonly record struct RenderQualitySettings
                 AirLight = air,
                 Reflections = linear && !software && selected >= RenderQuality.High,
                 ResolutionScale = linear ? input.ResolutionScale ?? 1 : 1,
+                HeldFrameRate = linear && holds && aa == AntialiasingMode.Temporal ? input.HeldFrameRate!.Value : 0,
+                SmallestResolutionScale = Math.Min(input.SmallestResolutionScale ?? GraphicsSceneOutputSettings.SmallestScale, input.ResolutionScale ?? 1),
                 Textures = linear ? textures : TextureDetailQuality.Quarter,
                 VegetationMotion = !limited || selected != RenderQuality.Low ? input.VegetationMotion ?? selected != RenderQuality.Low : false,
                 GroundCover = new(cover),
@@ -195,6 +209,10 @@ public readonly record struct RenderQualityProfile(RenderQuality Requested, Rend
     /// <summary>Hatches open and antennas sway. Without it they are drawn together with the vehicle.</summary>
     public bool MovingFittings { get; init; } = true;
     public float ResolutionScale { get; init; } = 1;
+    /// <summary>Pictures per second that the size of the world adapts to, or zero for a fixed size.</summary>
+    public int HeldFrameRate { get; init; }
+    public float SmallestResolutionScale { get; init; } = 1;
+    public bool VariableScale => HeldFrameRate > 0 && SmallestResolutionScale < ResolutionScale;
     public TextureDetailQuality Textures { get; init; } = TextureDetailQuality.Full;
     public bool VegetationMotion { get; init; } = true;
     public GroundCoverSettings GroundCover { get; init; }
