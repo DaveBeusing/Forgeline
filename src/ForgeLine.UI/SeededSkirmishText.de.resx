@@ -24,7 +24,7 @@
 <data name="CommanderWall" xml:space="preserve"><value>MAUER / VERSCHANZT SICH</value></data>
 <data name="CommanderForeman" xml:space="preserve"><value>VORARBEITER / SPAET STARK</value></data>
 <data name="MatchType" xml:space="preserve"><value>SPIELART</value></data>
-<data name="Annihilation" xml:space="preserve"><value>VERNICHTUNG / KOMMANDOZENTRALE ZERSTOEREN</value></data>
+<data name="Annihilation" xml:space="preserve"><value>VERNICHTUNG / ZENTRALE ZERSTOEREN</value></data>
 <data name="FrontLine" xml:space="preserve"><value>FRONTLINIE / {0} PUNKTE</value></data>
 <data name="Water" xml:space="preserve"><value>GEWAESSER</value></data>
 <data name="NoRiver" xml:space="preserve"><value>OHNE FLUSS</value></data>
