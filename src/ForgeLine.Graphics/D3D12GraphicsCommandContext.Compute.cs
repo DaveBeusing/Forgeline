@@ -138,6 +138,7 @@ internal sealed partial class D3D12GraphicsCommandContext
 
     public bool CanReadSceneDepth => _owner.CanReadSceneDepth;
     public (int Width, int Height) SceneDepthSize => _owner.SceneDepthSize;
+    public (int Width, int Height) LargestSceneDepthSize => _owner.LargestSceneDepthSize;
 
     public void BeginSceneDepthReading()
     {

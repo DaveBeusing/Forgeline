@@ -54,7 +54,8 @@ internal record struct PartRecord
     internal int Material;
     internal float UnitLight;
     internal uint Object;
-    /// <summary>Whose colors it wears: 0 nobody's, 1 those of the player, 2 those of the enemy.</summary>
+    /// <summary>Whose colors it wears: 0 nobody's, 1 those of the player, 2 those of the enemy. Damage and place above the ground
+    /// follow in higher steps, see SimpleInstanceRenderer.PackedFoot.</summary>
     internal float Team;
 
     internal static PartRecord Create(in Matrix4x4 place, Vector4 color, int material, float unitLight, float team, bool onObject) => new()

@@ -25,6 +25,8 @@ public sealed partial class SimpleInstanceRenderer
     internal ChunkDecorationRenderer? Decorations => _decorations;
     private RuntimeAssetCatalog? _decorationCatalog;
     public ChunkDecorationRenderSettings DecorationSettings { get; set; } = new();
+    /// <summary>Plants and other scenery throw shadows only in the nearest shadow view.</summary>
+    public bool NearPlantShadows { get; set; }
     public ChunkDecorationDiagnostics DecorationDiagnostics => _decorations?.Diagnostics ?? default;
     internal long ResidentInstanceBufferBytes => _frameInstanceBuffers.Values.Sum(b => (long)b.Capacity * InstanceStride) +
         _shadowFrameInstanceBuffers.Values.Sum(b => (long)b.Capacity * InstanceStride) + TableGraphicsBytes;

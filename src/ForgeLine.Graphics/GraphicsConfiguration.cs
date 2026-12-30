@@ -35,6 +35,9 @@ public sealed record GraphicsConfiguration
     /// <summary>Lets the processor write frame data directly into the memory of the graphics card, where the device offers it.</summary>
     public bool FrameDataOnCard { get; init; } = true;
 
+    /// <summary>Notes for each pixel how much of it the interface covers. Pictures for displays with a wide range need it. Colors do not change.</summary>
+    public bool KeepsInterfaceShare { get; init; }
+
     /// <summary>Folder for pipelines that the driver has already translated. Null keeps nothing.</summary>
     public string? PipelineCacheDirectory { get; init; }
 

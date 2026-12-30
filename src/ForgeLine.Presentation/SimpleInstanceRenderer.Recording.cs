@@ -103,7 +103,7 @@ public sealed partial class SimpleInstanceRenderer
                 MatrixRootConstantCount..]);
 
         (constants[30], constants[31]) = _highlights.TeamColors();
-        constants[32] = camera.Position.X; constants[33] = camera.Position.Y; constants[34] = camera.Position.Z;
+        constants[32] = camera.Position.X; constants[33] = camera.Position.Y; constants[34] = camera.Position.Z; constants[35] = PackedDust();
 
         Span<float> highlightConstants = stackalloc float[UnitHighlightPipeline.RootConstantCount];
         constants[..16].CopyTo(highlightConstants);

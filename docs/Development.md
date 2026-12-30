@@ -114,6 +114,8 @@ The CI workflow runs for PRs targeting `master`, pushes to `master`, manual disp
 
 `assets` keeps its result in a cache. The compiler reuses an asset only if the hashes of its sources, its dependencies and its payload match; a change of the compiler starts an empty cache. The nightly run ignores the cache and compiles everything, in the asset tests a second time. `workflow_dispatch` with `fresh` does the same on demand.
 
+A newer push to a pull request stops its older runs. Closing a pull request stops its CI run, because CI on `master` checks the merged state; workflows that run only on pull requests finish.
+
 The workflow also checks save/replay recovery, Public/Developer package boundaries, the extracted Developer demo, fresh-install startup and native/WARP reference captures. Consult the workflow for exact commands and ordering. Native client checks are Windows-specific. Diagnostic artifacts retain failures; package artifacts upload after successful validation.
 
 The terminal gate uses seed **2026**, a **120,000-tick ceiling** and **`--require-terminal`**. Preserve the natural result and configured stock. A forced winner, free resources or shortened replacement workload cannot satisfy it.
