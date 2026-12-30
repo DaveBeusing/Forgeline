@@ -76,6 +76,9 @@ public sealed record UnitPresentationDefinition(
     /// <summary>How heavy the vehicle looks, or nothing for soldiers.</summary>
     internal Vehicles.VehicleTraits? Vehicle { get; init; }
 
+    /// <summary>How it hangs in the air, or nothing for everything that has no rotor.</summary>
+    internal Vehicles.AircraftTraits? Aircraft { get; init; }
+
     public string DamagedAssetId { get; } = MeshAssetId + ".damaged";
 
     public string CriticalAssetId { get; } = MeshAssetId + ".critical";

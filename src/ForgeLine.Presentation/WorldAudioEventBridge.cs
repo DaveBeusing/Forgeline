@@ -13,7 +13,10 @@ internal interface IWorldAudioVisibility { bool Allows(EntityId entity, Vector3 
 internal readonly record struct WorldAudioEntityFacts(EntityId Entity, Vector3 Position,
     UnitFeaturePresentationMetadata Unit, BuildingFeaturePresentationMetadata Building,
     bool Owned, bool Working = false, CargoTransportLifecycleState Cargo = default,
-    UnitSupplyState? Supply = null, double? HealthFraction = null, bool? Moving = null);
+    UnitSupplyState? Supply = null, double? HealthFraction = null, bool? Moving = null, RotorSound? Rotor = null);
+
+/// <summary>What the rotor of a helicopter does. Null for everything else.</summary>
+internal enum RotorSound : byte { Silent = 0, Idle = 1, Flying = 2 }
 
 /// <summary>Single extraction-owner writer. No live simulation reference, device access or simulation RNG.</summary>
 internal sealed class WorldAudioEventBridge(Func<long>? clock = null)
@@ -78,7 +81,15 @@ internal sealed class WorldAudioEventBridge(Func<long>? clock = null)
         bool adjacent = _baseline && same && old.Tick < _tick && old.Tick.Value + 1 >= _firstTick.Value;
         if (old.Facts.Entity.IsValid && !same) _replacedHistory++;
         bool moving = facts.Moving ?? (adjacent && Vector3.DistanceSquared(old.Facts.Position, facts.Position) > .0025f);
-        if (facts.Unit.IsSpecified && !facts.Unit.IsWreck)
+        if (facts.Rotor is { } rotor && facts.Unit is { IsSpecified: true, IsWreck: false })
+        {
+            // The far sound carries over the near one, so a helicopter that comes closer gets louder and clearer.
+            if (rotor != RotorSound.Silent) AddLoop(Vehicle(facts.Unit.Unit, rotor == RotorSound.Flying), facts.Entity, facts.Position);
+            if (rotor == RotorSound.Flying) AddLoop(Cue.VehiclesRotorFarLoop, facts.Entity, facts.Position);
+            if (adjacent && old.Facts.Rotor is { } rotorBefore && (rotor == RotorSound.Silent) != (rotorBefore == RotorSound.Silent))
+                Add(rotor == RotorSound.Silent ? Cue.VehiclesEngineStop : Cue.VehiclesEngineStart, facts.Entity, facts.Position);
+        }
+        else if (facts.Unit.IsSpecified && !facts.Unit.IsWreck)
         {
             var idle = Vehicle(facts.Unit.Unit, false);
             if (idle != Cue.None)

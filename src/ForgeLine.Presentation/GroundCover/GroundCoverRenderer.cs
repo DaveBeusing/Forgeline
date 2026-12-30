@@ -39,6 +39,7 @@ public sealed class GroundCoverRenderer : IDisposable
     private Task<GroundCoverCell[]>? _building;
     private CancellationTokenSource _cancel = new();
     private (Matrix4x4 View, int Traces, int Cells, float Range) _sorted;
+    private readonly Vehicles.Downwash _downwash;
     private int _generation, _cellVersion;
     private ulong _use;
 
@@ -62,6 +63,7 @@ public sealed class GroundCoverRenderer : IDisposable
         (_graphics, _terrain, _materials, _lighting, Settings, _windy) = (graphics, terrain, materials, lighting, settings, wind);
         _steps = new List<GroundCoverPatch>[Steps.Length];
         for (int i = 0; i < _steps.Length; i++) _steps[i] = [];
+        _downwash = new(terrain);
         if (!settings.Enabled) return;
         _pipeline = GroundCoverPipeline.Create(graphics, environment with { ReceivesLocalLights = graphics.LocalLights.Enabled });
         _meshes = [Create(GroundCoverMesh.Near, 0), Create(GroundCoverMesh.Middle, MiddleStep), Create(GroundCoverMesh.Far, FarStep)];
@@ -105,6 +107,7 @@ public sealed class GroundCoverRenderer : IDisposable
 
         IGraphicsBuffer buffer = Fill(context.FrameIndex, patches, out long uploaded);
         Span<float> constants = stackalloc float[GroundCoverPipeline.RootConstantCount];
+        constants.Clear();
         Matrix4x4 view = matrices.ViewProjection;
         MemoryMarshal.Cast<Matrix4x4, float>(MemoryMarshal.CreateReadOnlySpan(ref view, 1)).CopyTo(constants);
         _lighting.WriteShaderConstants(constants[16..]);
@@ -117,7 +120,14 @@ public sealed class GroundCoverRenderer : IDisposable
         constants[39] = _windy ? WindStrength : 0;
         context.MarkTiming(GraphicsTimingPass.Vegetation);
         context.SetPipeline(_pipeline);
-        context.SetVertexConstants(constants);
+        bool downwash = GroundCoverPipeline.HasDownwash(_graphics);
+        if (downwash)
+        {
+            ReadOnlySpan<Vehicles.DownwashSource> sources = _downwash.Update(snapshot, camera.Target, seconds);
+            for (int i = 0; i < sources.Length; i++)
+                (constants[40 + 4 * i], constants[41 + 4 * i], constants[42 + 4 * i], constants[43 + 4 * i]) = (sources[i].Place.X, sources[i].Place.Y, sources[i].Radius, sources[i].Strength);
+        }
+        context.SetVertexConstants(downwash ? constants : constants[..GroundCoverPipeline.BaseConstantCount]);
         long triangles = 0;
         for (int step = 0, offset = 0; step < _steps.Length; offset += _steps[step++].Count)
         {

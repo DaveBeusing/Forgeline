@@ -199,6 +199,7 @@ internal sealed class InstanceMotion
 
     /// <summary>The figures of a squad are posed one by one and reach farther than their unposed mesh.</summary>
     internal bool IsInfantry => _pose.Infantry.IsSpecified;
+    internal Vehicles.AircraftPose Aircraft => _pose.Aircraft;
     internal bool IsDying => _pose.Infantry is { IsSpecified: true, Action: InfantryAction.Death };
 
     internal MechanicalPose PoseAt(double clockSeconds) => _followsClock ? _pose with { Seconds = clockSeconds } : _pose;

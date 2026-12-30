@@ -51,7 +51,7 @@ internal sealed class WorldAudioPlayback(WorldPcmMixer mixer, SimulationSessionI
         {
             if (loops == _loops.Length) break;
             var definition = WorldAudioCatalog.Get(item.Cue);
-            if (definition.Bound && definition.Loop) _loops[loops++] = new((int)item.Cue, item.Entity, 0, item.Position, item.Spatial, (AudioMixBus)definition.Bus, 0);
+            if (definition.Bound && definition.Loop) _loops[loops++] = new((int)item.Cue, item.Entity, 0, item.Position, item.Spatial, (AudioMixBus)definition.Bus, 0) { Reach = definition.Reach };
         }
         mixer.SetLoops(_loops.AsSpan(0, loops));
         int count = _cursor!.CopyFreshEvents(snapshot!, _events, now);

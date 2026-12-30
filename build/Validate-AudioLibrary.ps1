@@ -39,5 +39,5 @@ foreach ($asset in $library.assets) {
     } elseif ($null -ne $asset.loop_start_frame -or $null -ne $asset.loop_end_frame_exclusive) { throw 'One-shot has loop metadata.' }
     $pcmTotal += $pcmBytes
 }
-if ($loopCount -ne 16 -or $pcmTotal -ne 21236160) { throw 'Industrial audio content totals changed without qualification.' }
+if ($loopCount -ne 19 -or $pcmTotal -ne 22388160) { throw 'Industrial audio content totals changed without qualification.' }
 Write-Output "Industrial audio source library: $($ids.Count) unique clips; $loopCount loops; $pcmTotal PCM bytes; hashes and format passed. Gameplay binding remains separate."

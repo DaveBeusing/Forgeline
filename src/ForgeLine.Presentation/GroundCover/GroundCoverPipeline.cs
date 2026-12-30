@@ -6,12 +6,17 @@ namespace ForgeLine.Presentation;
 internal static class GroundCoverPipeline
 {
     // View projection, scene light, camera position, wind and cover settings.
-    internal const int RootConstantCount = 16 + SceneLightingSettings.ShaderConstantCount + 2 + 4 + 4;
+    internal const int BaseConstantCount = 16 + SceneLightingSettings.ShaderConstantCount + 2 + 4 + 4;
+
+    /// <summary>With the air below helicopters, which needs a constant buffer. The Low preset has none and leaves it out.</summary>
+    internal const int RootConstantCount = BaseConstantCount + 4 * Vehicles.Downwash.MaximumSources;
+
+    internal static bool HasDownwash(IGraphicsPipelineFactory graphics) => graphics.DirectionalShadows.Enabled;
 
     internal static IGraphicsPipeline Create(IGraphicsPipelineFactory graphics, WorldEnvironmentSettings environment)
     {
         return graphics.CreateGraphicsPipeline(new GraphicsPipelineDescription(
-            PresentationShaders.Vertex("GroundCover.vs.hlsl", "GroundCoverVertex.hlsl"),
+            PresentationShaders.Vertex("GroundCover.vs.hlsl", "GroundCoverVertex.hlsl", HasDownwash(graphics) ? "#define DOWNWASH 1\n" : ""),
             PresentationShaders.Pixel("GroundCover.ps.hlsl", "GroundCoverPixel.hlsl", environment.ShaderConstants() + PresentationShaders.SceneDefines(graphics)))
         {
             VertexConstantsInBuffer = graphics.DirectionalShadows.Enabled,
@@ -25,7 +30,7 @@ internal static class GroundCoverPipeline
                 PerPatch(0, GraphicsVertexElementFormat.Float4), PerPatch(1, GraphicsVertexElementFormat.Float4),
                 PerPatch(2, GraphicsVertexElementFormat.UInt4), PerPatch(3, GraphicsVertexElementFormat.UInt4)
             ],
-            VertexRootConstantCount = RootConstantCount,
+            VertexRootConstantCount = HasDownwash(graphics) ? RootConstantCount : BaseConstantCount,
             CullMode = GraphicsCullMode.None,
             DepthEnabled = true
         });

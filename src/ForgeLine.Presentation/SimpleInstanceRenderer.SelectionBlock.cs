@@ -363,6 +363,12 @@ public sealed partial class SimpleInstanceRenderer
                 transform = hull * transform; place = hull * place;
             }
 
+            if (instance.MechanicalPose.Aircraft.IsSpecified)
+            {
+                Matrix4x4 hull = instance.MechanicalPose.Aircraft.Hull(Vector3.Abs(instance.Transform.Scale), instance.Transform.Rotation);
+                transform = hull * transform; place = hull * place;
+            }
+
             float motion = MechanicalDetailWeight(diameter, look.Building ? 150 : 90, owner._lodDiameterScale);
             _partSway = swayed;
             var part = new PartSource
@@ -568,6 +574,15 @@ public sealed partial class SimpleInstanceRenderer
                 if (fitted && MechanicalGeometryBatching.IsFitting(parts[i])) continue;
                 if (fitted && i == 0) { AddPart(transforms[0], places[0], mesh, parts.Length, source); continue; }
                 Matrix4x4 offset = Matrix4x4.CreateTranslation(parts[i].GeometryOffset);
+                if (parts[i].Part.Motion is MechanicalMotionKind.Rotor or MechanicalMotionKind.RotorDisc)
+                {
+                    // Shadows come from the blades at every speed. A disc would throw a dark plate on the ground.
+                    float covers = MechanicalTransforms.Coverage(parts[i].Part.Motion, instance.MechanicalPose);
+                    int main = owner._selectionFrame.MainViews, views = (covers > .02f ? source.Views & main : 0) | (parts[i].Part.Motion == MechanicalMotionKind.Rotor ? source.Views & ~main : 0);
+                    if (views != 0) AddPart(offset * transforms[i], offset * places[i], mesh, parts[i].GeometryPartIndex >= 0 ? parts[i].GeometryPartIndex : i,
+                        source with { Views = (byte)views, Color = source.Color with { W = LevelFade.Covering(source.Color.W, covers) } });
+                    continue;
+                }
                 AddPart(offset * transforms[i], offset * places[i], mesh, parts[i].GeometryPartIndex >= 0 ? parts[i].GeometryPartIndex : i, source);
             }
         }

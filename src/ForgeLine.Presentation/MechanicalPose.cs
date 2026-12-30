@@ -19,6 +19,8 @@ public readonly record struct MechanicalPose(
     public InfantryAnimationPose Infantry { get; init; }
     /// <summary>How a vehicle hangs on its springs. Reference scenes without it show a level vehicle.</summary>
     internal VehiclePose Vehicle { get; init; }
+    /// <summary>How a helicopter hangs below its rotor. Reference scenes without it show a level one with a standing rotor.</summary>
+    internal AircraftPose Aircraft { get; init; }
 
     public static MechanicalPose Interpolate(MechanicalPose previous, MechanicalPose current, float alpha)
     {
@@ -32,7 +34,8 @@ public readonly record struct MechanicalPose(
             Elevation = previous.Elevation + (current.Elevation - previous.Elevation) * (float)t,
             Door = previous.Door + (current.Door - previous.Door) * (float)t,
             Infantry = InfantryAnimationPose.Interpolate(previous.Infantry, current.Infantry, (float)t),
-            Vehicle = VehiclePose.Interpolate(previous.Vehicle, current.Vehicle, (float)t)
+            Vehicle = VehiclePose.Interpolate(previous.Vehicle, current.Vehicle, (float)t),
+            Aircraft = AircraftPose.Interpolate(previous.Aircraft, current.Aircraft, (float)t)
         };
     }
 }
@@ -175,6 +178,8 @@ internal static class MechanicalTransforms
                     MechanicalMotionKind.Hatch when vehicle.IsSpecified => Quaternion.CreateFromAxisAngle(Vector3.UnitX, vehicle.Hatch * part.Travel),
                     MechanicalMotionKind.Spade when vehicle.IsSpecified => Quaternion.CreateFromAxisAngle(Vector3.UnitX, vehicle.Spade * part.Travel),
                     MechanicalMotionKind.Gate when vehicle.IsSpecified => Quaternion.CreateFromAxisAngle(Vector3.UnitY, vehicle.Spade * part.Travel),
+                    MechanicalMotionKind.Rotor when pose.Aircraft.IsSpecified => Quaternion.CreateFromAxisAngle(part.Travel > 0 ? Vector3.UnitX : Vector3.UnitY,
+                        (float)Math.IEEERemainder(pose.Aircraft.Turned * part.Rate, Math.Tau)),
                     MechanicalMotionKind.Fan or MechanicalMotionKind.Radar => Quaternion.CreateFromAxisAngle(Vector3.UnitY, phase),
                     MechanicalMotionKind.Crane => Quaternion.CreateFromAxisAngle(Vector3.UnitY, MathF.Sin(phase) * part.Travel),
                     _ => Quaternion.Identity
@@ -202,7 +207,9 @@ internal static class MechanicalTransforms
                 if (binding.ClipTranslation is { } ct) { Vector4 v = ct.Evaluate(clipTime); translation = new(v.X, v.Y, v.Z); }
                 if (binding.ClipRotation is { } cr) { Vector4 v = cr.Evaluate(clipTime); rotation = new(v.X, v.Y, v.Z, v.W); }
             }
-            if (weight <= 0) { rotation = Quaternion.Identity; translation = Vector3.Zero; }
+            // A rotor turns at every distance, because its disc comes and goes with its speed and not with its size.
+            if (part.Motion == MechanicalMotionKind.Rotor) { }
+            else if (weight <= 0) { rotation = Quaternion.Identity; translation = Vector3.Zero; }
             else if (weight < 1) { rotation = Quaternion.Slerp(Quaternion.Identity, rotation, weight); translation *= weight; }
             Matrix4x4 motion = clip is null
                 ? Matrix4x4.CreateTranslation(translation) * MechanicalMotionSpace.Rotation(scale, rotation)
@@ -213,6 +220,17 @@ internal static class MechanicalTransforms
             transforms[i] = local * (root ? world : transforms[part.Parent]);
             if (!places.IsEmpty) places[i] = local * (root ? place : places[part.Parent]);
         }
+    }
+
+    /// <summary>
+    /// Share of the pixels that a part of a rotor covers. Its blades melt into the disc when it gets faster. The pattern of
+    /// the shares is the one of the detail levels, so no part needs to be drawn behind another one.
+    /// </summary>
+    internal static float Coverage(MechanicalMotionKind motion, in MechanicalPose pose)
+    {
+        if (motion is not (MechanicalMotionKind.Rotor or MechanicalMotionKind.RotorDisc)) return 1;
+        float blur = pose.IsSpecified && pose.Aircraft.IsSpecified ? AircraftPose.Blur(pose.Aircraft.Rotor) : 0;
+        return motion == MechanicalMotionKind.Rotor ? 1 - blur : blur * AircraftPose.DiscCoverage;
     }
 
     /// <summary>Way of a track since its links were last in the place of their neighbours, as a share of one link.</summary>

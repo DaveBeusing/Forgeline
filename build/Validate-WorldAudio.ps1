@@ -6,7 +6,7 @@ $sourceRoot = Join-Path $repo 'assets/source/audio'
 $library = Get-Content (Join-Path $sourceRoot 'library.json') -Raw | ConvertFrom-Json
 $playback = Get-Content (Join-Path $sourceRoot 'playback.json') -Raw | ConvertFrom-Json
 $world = @($library.assets | Where-Object bus -ne 'ui')
-if ($playback.schema -ne 1 -or $playback.clips.Count -ne 57 -or $world.Count -ne 57) { throw 'World playback catalog count differs.' }
+if ($playback.schema -ne 1 -or $playback.clips.Count -ne 60 -or $world.Count -ne 60) { throw 'World playback catalog count differs.' }
 $ids = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
 foreach ($clip in $playback.clips) {
     if (-not $ids.Add($clip.id)) { throw 'Duplicate world playback clip.' }
@@ -25,6 +25,6 @@ if ($PublishRoot) {
     $manifest = Join-Path $PublishRoot 'assets/runtime/audio/playback.json'
     if ((Get-FileHash -LiteralPath $manifest).Hash -ne (Get-FileHash -LiteralPath (Join-Path $sourceRoot 'playback.json')).Hash) { throw 'Packaged playback manifest differs.' }
     $count = @(Get-ChildItem -LiteralPath (Join-Path $PublishRoot 'assets/runtime/audio') -Filter '*.wav' -Recurse).Count
-    if ($count -ne 61) { throw "Expected 61 packaged interface/world WAVs, observed $count." }
+    if ($count -ne 64) { throw "Expected 64 packaged interface/world WAVs, observed $count." }
 }
-Write-Output 'World audio playback metadata: 57 clips; identity and frame-based loop endpoints passed.'
+Write-Output 'World audio playback metadata: 60 clips; identity and frame-based loop endpoints passed.'

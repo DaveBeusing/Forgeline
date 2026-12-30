@@ -67,10 +67,17 @@ public enum WorldAudioCue : byte
     EventsVictory,
     EventsDefeat,
     VehiclesDroneLoop,
+    VehiclesRotorLoop,
+    VehiclesRotorFarLoop,
+    VehiclesRotorIdleLoop,
 }
 
 public readonly record struct WorldAudioDefinition(WorldAudioCue Cue, string AssetId,
-    WorldAudioBus Bus, bool Loop, bool Bound, string UnavailableReason = "");
+    WorldAudioBus Bus, bool Loop, bool Bound, string UnavailableReason = "")
+{
+    /// <summary>How much farther than other sounds it can be heard.</summary>
+    public float Reach { get; init; } = 1;
+}
 
 /// <summary>Production IDs only; this catalog neither loads files nor opens an audio device.</summary>
 public static class WorldAudioCatalog
@@ -134,6 +141,9 @@ public static class WorldAudioCatalog
         new(WorldAudioCue.EventsVictory, "audio.events.victory", WorldAudioBus.Alerts, false, true, ""),
         new(WorldAudioCue.EventsDefeat, "audio.events.defeat", WorldAudioBus.Alerts, false, true, ""),
         new(WorldAudioCue.VehiclesDroneLoop, "audio.vehicles.drone_loop", WorldAudioBus.World, true, true, ""),
+        new(WorldAudioCue.VehiclesRotorLoop, "audio.vehicles.rotor_loop", WorldAudioBus.World, true, true, ""),
+        new(WorldAudioCue.VehiclesRotorFarLoop, "audio.vehicles.rotor_far_loop", WorldAudioBus.World, true, true, "") { Reach = 2.5f },
+        new(WorldAudioCue.VehiclesRotorIdleLoop, "audio.vehicles.rotor_idle_loop", WorldAudioBus.World, true, true, ""),
     ];
     public static ReadOnlySpan<WorldAudioDefinition> All => Definitions;
     public static WorldAudioDefinition Get(WorldAudioCue cue) => cue > WorldAudioCue.None && (int)cue <= Definitions.Length

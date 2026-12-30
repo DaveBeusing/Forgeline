@@ -21,7 +21,11 @@ public readonly record struct AudioListener(Vector3 Focus, Vector3 Right, float 
     private static bool Finite(Vector3 v) => float.IsFinite(v.X) && float.IsFinite(v.Y) && float.IsFinite(v.Z);
 }
 public readonly record struct AudioMixSource(int Clip, EntityId Entity, ulong Sequence, Vector3 Position,
-    bool Spatial, AudioMixBus Bus, int Priority);
+    bool Spatial, AudioMixBus Bus, int Priority)
+{
+    /// <summary>How much farther than the range of the listener it can be heard.</summary>
+    public float Reach { get; init; } = 1;
+}
 
 /// <summary>Single-owner 48 kHz stereo mixer. Fixed voice storage, no device, file or simulation access.</summary>
 public sealed class WorldPcmMixer
@@ -63,8 +67,9 @@ public sealed class WorldPcmMixer
         {
             Vector3 offset = source.Position - _listener.Focus;
             float distance = offset.Length();
-            if (!float.IsFinite(distance) || distance >= _listener.Range) return 0;
-            float t = distance / _listener.Range;
+            float range = _listener.Range * source.Reach;
+            if (!float.IsFinite(distance) || !(distance < range)) return 0;
+            float t = distance / range;
             attenuation = (1 - t) * (1 - t);
         }
         return attenuation * _settings.Master * bus;

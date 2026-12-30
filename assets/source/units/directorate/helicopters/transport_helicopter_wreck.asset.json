@@ -1,0 +1,8 @@
+{
+  "id": "unit.directorate.transport_helicopter.wreck",
+  "type": "mesh",
+  "source": "../sources/combat_support/transport_helicopter/wreck.gltf",
+  "materialReferences": [
+    "material.directorate.unit.transport_helicopter"
+  ]
+}
