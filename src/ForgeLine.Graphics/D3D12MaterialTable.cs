@@ -66,7 +66,7 @@ internal sealed partial class D3D12GraphicsDevice
         description.Validate();
         return new(Number(description.BaseColor), Number(description.Normal), Number(description.Orm), Number(description.Emissive),
             description.UvScale, description.Roughness, description.Metallic, description.EmissiveStrength, description.UvOffset,
-            description.TeamColor ? 1 : 0);
+            (description.TeamColor ? 1u << 31 : 0) | (description.FineSurfaces is { } fine ? Number(fine) + 1 : 0));
 
         uint Number(IGraphicsTexture texture)
         {

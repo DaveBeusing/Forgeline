@@ -259,7 +259,7 @@ def audit(root: Path) -> dict:
             if d['type'].lower() == 'texture':
                 usage = d.get('textureUsage', 'baseColor').lower()
                 usages[source].add(usage)
-                required = 'linear' if usage in ('normal', 'orm', 'genericdata', 'terraincontrol', 'displayimage') else 'srgb'
+                required = 'linear' if usage in ('normal', 'orm', 'genericdata', 'finesurface', 'terraincontrol', 'displayimage') else 'srgb'
                 require(d.get('textureColorSpace', 'srgb').lower() == required, f'{usage} texture must use {required} color space')
             require(d.get('scale', 1) == 1, 'non-unit import scale')
         except (ValueError, KeyError, TypeError, OSError) as error:

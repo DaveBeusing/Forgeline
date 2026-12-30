@@ -13,6 +13,7 @@ public enum GraphicsFrameTargetFormat
     Depth32Float,
     Rg16Float,
     R8Unorm,
+    Rg8Unorm,
     Rgb10A2Unorm
 }
 
@@ -33,14 +34,14 @@ public readonly record struct GraphicsFrameTargetDescriptor(
 {
     // Logical texel payload, excluding allocation alignment and driver overhead.
     public long PayloadBytes => checked((long)Width * Height *
-        Format switch { GraphicsFrameTargetFormat.Rgba16Float => 8, GraphicsFrameTargetFormat.R8Unorm => 1, _ => 4 } * ResourceCount);
+        Format switch { GraphicsFrameTargetFormat.Rgba16Float => 8, GraphicsFrameTargetFormat.R8Unorm => 1, GraphicsFrameTargetFormat.Rg8Unorm => 2, _ => 4 } * ResourceCount);
 }
 
 /// <summary>The direct-output frame contract. Contains no transient copies or allocations.</summary>
 public readonly record struct GraphicsFramePlan
 {
     public GraphicsFramePlan(int width, int height, int bufferCount, bool linearScene = false, int shadowResolution = 0, bool sampledDepth = false, float resolutionScale = 1,
-        int shadowCascades = 1, bool ambientOcclusion = false, bool temporal = false, bool reflections = false, bool halfSmoke = false, bool enlarges = false)
+        int shadowCascades = 1, bool ambientOcclusion = false, bool temporal = false, bool reflections = false, bool halfSmoke = false, bool enlarges = false, bool contactShadows = false)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
@@ -62,7 +63,7 @@ public readonly record struct GraphicsFramePlan
         {
             if (!linearScene) throw new ArgumentException("Ambient occlusion requires linear scene composition.", nameof(ambientOcclusion));
             OcclusionSearch = new((worldWidth + 1) / 2, (worldHeight + 1) / 2, GraphicsFrameTargetFormat.Rg16Float, GraphicsFrameTargetLifetime.Surface, 1);
-            Occlusion = new(worldWidth, worldHeight, GraphicsFrameTargetFormat.R8Unorm, GraphicsFrameTargetLifetime.Surface, 1);
+            Occlusion = new(worldWidth, worldHeight, contactShadows ? GraphicsFrameTargetFormat.Rg8Unorm : GraphicsFrameTargetFormat.R8Unorm, GraphicsFrameTargetLifetime.Surface, 1);
         }
         if (temporal)
         {

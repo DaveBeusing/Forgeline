@@ -28,6 +28,7 @@
   "schemaVersion": 1,
   "signaturePolicy": "lf-json-v1",
   "sourceSha": "09036b0261798a90e954adf840b74757384e2365",
-  "sourceSignature": "cb42e5c213f286e1e859ba14ce69f4a0a44046aaf55c7bf1694373244976c41a",
+  "qualifiedSourceSignature": "cb42e5c213f286e1e859ba14ce69f4a0a44046aaf55c7bf1694373244976c41a",
+  "sourceSignature": "e38503b67b54a19eb24366ff4b4fc8488ab38e5b195e109892fe5ba0f48bcafc",
   "status": "review-bound-not-accepted"
 }
