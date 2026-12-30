@@ -12,6 +12,8 @@ public sealed partial class SkirmishOpponentSystem
     /// <summary>A gun reaches the base from far behind the troops that cover it.</summary>
     private const float GunThreatMeters = 900;
     private const int GunHunters = 3;
+    /// <summary>A gun that nobody has seen for so long is somewhere else.</summary>
+    private const ulong GunMemoryTicks = 60 * 20;
 
     // Nobody defends a base for long under artillery fire. The nearest vehicles go for a gun that was identified,
     // while everybody else meets the enemies that come first.
@@ -24,7 +26,8 @@ public sealed partial class SkirmishOpponentSystem
         foreach (IntelligenceContact contact in intelligence.Contacts)
         {
             float distance = HorizontalDistanceSquared(contact.LastKnownPosition, controller.HomePosition);
-            if (!contact.IsIdentified || contact.IdentityKey != UnitIds.MobileArtillery.Value || distance >= nearest) continue;
+            if (!contact.IsIdentified || contact.IdentityKey != UnitIds.MobileArtillery.Value ||
+                context.Tick.Value - contact.LastSeenTick.Value > GunMemoryTicks || distance >= nearest) continue;
             nearest = distance;
             gun = contact;
         }

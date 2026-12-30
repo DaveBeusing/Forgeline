@@ -132,20 +132,15 @@ public sealed class OpponentToolTests
         EntityRegistry entities = match.Simulation.Entities;
         Vector3 home = entities.GetComponent<WorldTransform>(match.GetBase(Computer).CommandCore).Position;
         EntityId tank = Create(match, UnitIds.MainBattleTank, home + new Vector3(160, 0, 160));
-        EntityId squad = Create(match, UnitIds.RifleSquad, home + new Vector3(220, 0, 220), Enemy);
-        EntityId gun = Create(match, UnitIds.MobileArtillery, home + new Vector3(270, 0, 270), Enemy);
+        Create(match, UnitIds.RifleSquad, home + new Vector3(220, 0, 220), Enemy);
+        Vector3 place = home + new Vector3(270, 0, 270);
+        EntityId gun = Create(match, UnitIds.MobileArtillery, place, Enemy);
         bool Hunting() => match.Opponents.CaptureToolUses().Any(use => use.Player == Computer.Value && use.Tool == OpponentTools.HuntGuns && use.Reason == OpponentToolReason.IdentifiedEnemy);
-        for (int step = 0; step < 80 && !Hunting(); step++)
-        {
-            match.Simulation.RunTicks(10, TestContext.Current.CancellationToken);
-            // Everybody stays, whoever shoots.
-            foreach (EntityId unit in new[] { tank, squad, gun })
-                entities.SetComponent(unit, new HealthState(entities.GetComponent<HealthState>(unit).Maximum, entities.GetComponent<HealthState>(unit).Maximum));
-        }
+        for (int step = 0; step < 80 && !Hunting(); step++) match.Simulation.RunTicks(10, TestContext.Current.CancellationToken);
         Assert.True(Hunting());
         // It attacks the gun, or the place where the gun was seen, and not the squad in front of it.
         CombatOrderState order = entities.GetComponent<CombatOrderState>(tank);
-        Assert.True(order.ExplicitTarget == gun || Vector3.Distance(order.Destination, entities.GetComponent<WorldTransform>(gun).Position) < 5, order.ToString());
+        Assert.True(order.ExplicitTarget == gun || Vector2.Distance(new(order.Destination.X, order.Destination.Z), new(place.X, place.Z)) < 5, order.ToString());
     }
 
     [Fact]
