@@ -35,6 +35,7 @@
   - [Troop Truck](#troop-truck)
   - [Armoured Carrier](#armoured-carrier)
   - [Missile Carrier](#missile-carrier)
+  - [Light Tank](#light-tank)
   - [Smoke](#smoke)
   - [Treatment and New Soldiers](#treatment-and-new-soldiers)
 - [Read Models and Diagnostics](#read-models-and-diagnostics)
@@ -738,6 +739,32 @@ A light vehicle with four ready missiles that destroys tanks from far away and d
 Two carriers cost as much as one battle tank. From an ambush 330 m beside its way they destroyed it in all of 12 battles without a loss, with a recon team as their eyes. In the open at 150 m the tank won all of 12 battles.
 
 `UnitDefinition.ChangesPosition` switches on the behaviour and `WeaponDefinition.RoundReloadTicks` the loading one by one. `MissileCarrierSystem` runs in the order phase and keeps both in `MissileRack`. `MissileCarrierTests` plays the battles. The computer opponents do not build the vehicle yet.
+
+### Light Tank
+
+A fast tank that turns flanks, uses gaps and hunts supply. The Vehicle Factory builds it after Industrial Standardization for 124 Steel, 36 Electronics, 64 Fuel and 19 Ammunition, 60% of the price of a battle tank.
+
+![Two light tanks fire at trucks while they drive](evidence/light-tank/hunt.jpg)
+
+| | Value |
+| --- | --- |
+| Speed | 15 m/s, a battle tank drives 10.5 m/s |
+| Health | 320 |
+| Armor | 80 front, 45 side, 32 rear |
+| Gun | 75 mm, 56 damage every 0.8 seconds, penetration 105, range 230 m. No use against infantry |
+| Smoke | Two charges |
+
+- **It fires while it drives** and keeps 85% of its rate of fire. `ATTACK MOVE` does not stop it, so it drives through to the destination and fires on the way.
+- **From the front it needs about 17 hits for a battle tank,** from the side ten. Three battle tanks lost no vehicle to five light tanks for the same price from the front in all of 20 battles. From the side the light tanks won all of 20 battles.
+
+**Hunt:** `HUNT` in the combat ring (`K`) and a click on the ground or the minimap send light tanks to an area.
+
+- They follow identified enemies whose front their gun pierces: trucks, scouts, carriers, artillery and infantry fighting vehicles. They keep about 110 m away and fire on the move.
+- As soon as an identified enemy with a stronger gun can reach them, such as a battle tank or an anti-tank team, they break off and drive out of its reach or behind cover. They do not return into its reach for 25 seconds.
+- They never go farther than 250 m from the middle of the area. If the only way to a target leads out of it, they let it go. Only a supply trip leads them farther away, and they return afterwards.
+- Without a target they wait in the middle of the area. The hunt ends with the next order.
+
+`UnitDefinition.DrivingFire` switches on both. `HuntSystem` runs in the order phase and keeps its state in `HuntOrder`, which is part of a move command as `MoveShape.Hunt`. `LightTankTests` plays the battles. The computer opponents do not build the vehicle yet.
 
 ### Recon Drone
 

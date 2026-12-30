@@ -324,6 +324,9 @@ public sealed class UnitFactory
         if (definition.ChangesPosition)
             _entities.AddComponent(entity, default(MissileRack));
 
+        if (definition.DrivingFire > 0)
+            _entities.AddComponent(entity, new DrivingGun(definition.DrivingFire));
+
         if (definition.HasRadar)
         {
             _entities.AddComponent(

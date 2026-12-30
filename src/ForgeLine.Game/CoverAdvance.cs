@@ -92,7 +92,7 @@ public sealed class CoverAdvanceSystem(
 
     /// <summary>The squad fires on the move instead of stopping: on its way into cover, or because the player wants it to be fast.</summary>
     internal static bool KeepsMoving(EntityRegistry entities, EntityId unit) =>
-        entities.TryGetComponent(unit, out CoverAdvance advance) && advance.Moves || entities.TryGetComponent(unit, out AdvanceStyle style) && style.Behaviour == AdvanceBehaviour.Fast;
+        entities.HasComponent<DrivingGun>(unit) || entities.TryGetComponent(unit, out CoverAdvance advance) && advance.Moves || entities.TryGetComponent(unit, out AdvanceStyle style) && style.Behaviour == AdvanceBehaviour.Fast;
 
     public void Execute(SimulationContext context)
     {

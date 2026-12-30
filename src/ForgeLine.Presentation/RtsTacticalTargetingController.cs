@@ -23,6 +23,7 @@ public enum TacticalTargetingMode : byte
     Protect = 8,
     /// <summary>Picks the place where trucks bring the selected squads.</summary>
     BringTo = 9,
+    Hunt = 10,
     /// <summary>A place to watch, or a unit to follow.</summary>
     Drone = 20,
     /// <summary>A place to fly around.</summary>
@@ -125,6 +126,8 @@ public sealed class RtsTacticalTargetingController
                     TacticalTargetingMode.Protect,
                 PlayerActionRequestKind.BeginBringTargeting =>
                     TacticalTargetingMode.BringTo,
+                PlayerActionRequestKind.BeginHuntTargeting =>
+                    TacticalTargetingMode.Hunt,
                 PlayerActionRequestKind.BeginDroneTargeting =>
                     request.Drone == DroneOrderKind.Circle ? TacticalTargetingMode.DroneCircle : TacticalTargetingMode.Drone,
                 _ =>
@@ -270,7 +273,7 @@ public sealed class RtsTacticalTargetingController
                 viewportWidth,
                 viewportHeight,
                 formation);
-            if (_pendingRequest is { Kind: PlayerActionRequestKind.SubmitAttack or PlayerActionRequestKind.SubmitAttackMove or PlayerActionRequestKind.SubmitUnload or PlayerActionRequestKind.SubmitBring } queued &&
+            if (_pendingRequest is { Kind: PlayerActionRequestKind.SubmitAttack or PlayerActionRequestKind.SubmitAttackMove or PlayerActionRequestKind.SubmitUnload or PlayerActionRequestKind.SubmitBring or PlayerActionRequestKind.SubmitHunt } queued &&
                 input.WasMousePressedWithShift(PlatformMouseButton.Left))
                 _pendingRequest = queued with { AppendOrders = true };
         }
@@ -367,6 +370,7 @@ public sealed class RtsTacticalTargetingController
                 TacticalTargetingMode.SuppressArea or
                 TacticalTargetingMode.Unload or
                 TacticalTargetingMode.BringTo or
+                TacticalTargetingMode.Hunt or
                 TacticalTargetingMode.Drone or
                 TacticalTargetingMode.DroneCircle or
                 TacticalTargetingMode.Retreat =>
@@ -487,6 +491,15 @@ public sealed class RtsTacticalTargetingController
                 if (TryResolveTerrainTarget(camera, terrain, pointer, viewportWidth, viewportHeight, out Vector3 goal))
                 {
                     _pendingRequest = PlayerActionRequest.Bring(_entities, goal, formation);
+                    Complete();
+                }
+
+                break;
+
+            case TacticalTargetingMode.Hunt:
+                if (TryResolveTerrainTarget(camera, terrain, pointer, viewportWidth, viewportHeight, out Vector3 middle))
+                {
+                    _pendingRequest = PlayerActionRequest.Hunt(_entities, middle, formation);
                     Complete();
                 }
 

@@ -1675,6 +1675,18 @@
   <data name="Flak Tank" xml:space="preserve"><value>Flakpanzer</value></data>
   <data name="Recon Drone" xml:space="preserve"><value>Aufklärungsdrohne</value></data>
   <data name="Attack Drone" xml:space="preserve"><value>Angriffsdrohne</value></data>
+  <data name="Light Tank" xml:space="preserve"><value>Leichter Panzer</value></data>
+  <data name="Unlocks Combat Engineer, Flak Tank, Armoured Carrier and Light Tank production (Field Engineering)" xml:space="preserve"><value>Erlaubt die Ausbildung von Pionieren und den Bau von Flakpanzern, Transportpanzern und leichten Panzern.</value></data>
+  <data name="LT" xml:space="preserve"><value>Leichte Panzer</value></data>
+  <data name="HUNT" xml:space="preserve"><value>Gebiet durchkämmen</value></data>
+  <data name="Ring.HUNT" xml:space="preserve"><value>Jagen</value></data>
+  <data name="NO LIGHT TANK" xml:space="preserve"><value>Kein leichter Panzer</value></data>
+  <data name="Ring.NO LIGHT TANK" xml:space="preserve"><value>kein leichter Panzer</value></data>
+  <data name="Ring.Light Tank" xml:space="preserve"><value>Leichter Panzer</value></data>
+  <data name="ON ITS WAY" xml:space="preserve"><value>Auf dem Weg</value></data>
+  <data name="TARGET FOUND" xml:space="preserve"><value>Ziel gefunden</value></data>
+  <data name="BREAKING OFF" xml:space="preserve"><value>Weicht aus</value></data>
+  <data name="WATCHING" xml:space="preserve"><value>Beobachtet</value></data>
   <data name="Jamming Vehicle" xml:space="preserve"><value>Störfahrzeug</value></data>
   <data name="Troop Truck" xml:space="preserve"><value>Truppenlaster</value></data>
   <data name="Unmanned Systems" xml:space="preserve"><value>Unbemannte Systeme</value></data>
