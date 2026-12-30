@@ -69,6 +69,9 @@ public sealed record UnitPresentationDefinition(
     /// <summary>How far the gun can rise, in radians.</summary>
     public float HighestGunRadians { get; init; } = 0.55f;
 
+    /// <summary>Where the second gun fires from, measured in metres from the pivot of the turret.</summary>
+    public Vector3 SecondMuzzle { get; init; }
+
     /// <summary>How heavy the vehicle looks, or nothing for soldiers.</summary>
     internal Vehicles.VehicleTraits? Vehicle { get; init; }
 

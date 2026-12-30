@@ -1308,6 +1308,15 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
                 ? source.Position + Vector3.Transform(new Vector3((item.Tick.Value / 4 % 2 == 0 ? .5f : -.5f) * source.Scale.X, .2f * source.Scale.Y, -.25f * source.Scale.Z), source.Rotation)
                 : ResolveSocketWorldPosition(entities, item.Source, "weapon_muzzle", source.Position, sight,
                     otherBarrel: item.Weapon == DirectorateContent.WeaponIds.TwinFlak && item.Tick.Value % 2 == 1);
+            if (entities.TryGetComponent(item.Source, out SecondGun gun) && gun.Weapon == item.Weapon)
+            {
+                muzzle = SecondMuzzle(entities, item.Source, source, sight);
+                Vector3 way = target.HasValue ? target.Value.Position - muzzle : Vector3.Transform(Vector3.UnitZ, source.Rotation);
+                return new(IsCombatEffectVisible(entities, item, sight), positionVisible, sourceVisible, targetVisible,
+                    IsOwnedAudioEntity(entities, item.Source) || IsPositionVisible(source.Position, sight),
+                    target.HasValue && (IsOwnedAudioEntity(entities, item.Target) || IsPositionVisible(target.Value.Position, sight)),
+                    source, target, muzzle, Quaternion.CreateFromAxisAngle(Vector3.UnitY, MathF.Atan2(way.X, way.Z)), targetClass, default);
+            }
             rotation = source.Rotation * Quaternion.CreateFromYawPitchRoll(ResolveAimYaw(entities, item.Source, sight),
                 -ResolveAimElevation(entities, item.Source, sight), 0);
         }
@@ -1316,6 +1325,14 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
             target.HasValue && (IsOwnedAudioEntity(entities, item.Target) || IsPositionVisible(target.Value.Position, sight)),
             source, target, muzzle, rotation, targetClass,
             item.Type == CombatEventType.Impact ? ResolveImpactSurface(entities, item.Target, item.Position, targetClass, sight) : default) { IsPassengerShot = passenger };
+    }
+
+    // The machine gun stands on the turret and turns with it.
+    private Vector3 SecondMuzzle(EntityRegistry entities, EntityId tank, in WorldTransform hull, PresentationSight? sight)
+    {
+        if (!entities.TryGetComponent(tank, out UnitIdentity identity) || !UnitPresentationCatalog.TryGet(identity.UnitId, out UnitPresentationDefinition? definition)) return hull.Position;
+        Vector3 place = definition!.TurretPivot * hull.Scale + Vector3.Transform(definition.SecondMuzzle, Quaternion.CreateFromAxisAngle(Vector3.UnitY, ResolveAimYaw(entities, tank, sight)));
+        return hull.Position + Vector3.Transform(place, hull.Rotation);
     }
 
     private static bool IsPassengerShot(EntityRegistry entities, in CombatEvent item) => item.Type == CombatEventType.ShotFired &&

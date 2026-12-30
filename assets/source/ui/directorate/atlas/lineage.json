@@ -2708,6 +2708,31 @@
       "sha256": "0df4aca4f128f0ccbfa264f3a5de8be89498db91afa65347dbaa5ea1fa73d07a"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.assault_tank.p16",
+      "source": "artwork/unit_role/assault_tank_16.png",
+      "sha256": "93bb4fe0614fc319323d0a17cba0ef72d0efa3c1570b9ff93aba64e8b1eba7df"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.assault_tank.p24",
+      "source": "artwork/unit_role/assault_tank_24.png",
+      "sha256": "f831f4360f6db9f802dd6a063b270fad0bc962b68cb4e6c2b643cefa9d26f43e"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.assault_tank.p32",
+      "source": "artwork/unit_role/assault_tank_32.png",
+      "sha256": "af49e2504f45e1c9d06825064837f568d8a71764f8bdc3e9ac1ed9b974cbe706"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.assault_tank.p48",
+      "source": "artwork/unit_role/assault_tank_48.png",
+      "sha256": "07c6b443dbbc3052aff531b9b8d67691aa4e634eb26da3183029ff6afb0a0397"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.assault_tank.p64",
+      "source": "artwork/unit_role/assault_tank_64.png",
+      "sha256": "5721ed617bcec461c41ba3cb4ed51c3a2ce241fd2285d2a499f34dad2cf51388"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.infantry.p16",
       "source": "artwork/unit_role/infantry_16.png",
       "sha256": "17f73fa15574935df0b61e669d035d407886f97c015dbce2d62dea5df1e7d3aa"

@@ -181,6 +181,10 @@ def draw(g, name):
         # Low flat hull, a turret far forward and a long thin gun.
         g.polygon([(5, 38), (9, 31), (42, 31), (58, 38), (54, 41), (8, 41)]); g.polygon([(17, 29), (21, 19), (35, 19), (41, 29)]); g.rect(39, 22, 22, 3)
         g.polygon([(8, 44), (55, 44), (49, 54), (14, 54)]); g.rect(9, 14, 2, 15)
+    elif n == "assault_tank":
+        # High slab with a big turret, a short thick gun and rollers in front.
+        g.polygon([(3, 41), (5, 31), (43, 31), (50, 37), (49, 41)]); g.polygon([(9, 29), (12, 15), (33, 15), (39, 22), (38, 29)]); g.rect(39, 19, 20, 6)
+        g.polygon([(5, 44), (47, 44), (42, 55), (10, 55)]); g.rect(49, 38, 7, 4); g.circle(56, 49, 7); g.rect(18, 8, 12, 4)
     elif n == "troop_truck":
         # Truck with a curved cover and three heads below it.
         g.polygon([(4, 45), (4, 19), (10, 11), (30, 11), (37, 19), (37, 45)]); g.polygon([(38, 28), (48, 28), (59, 38), (59, 47), (38, 47)])
