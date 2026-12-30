@@ -73,9 +73,9 @@ public sealed class BattlefieldProductionSkinTests
             using (var hud = new GameplayHudRenderer(device, catalog))
             {
                 Assert.True(hud.SkinDiagnostics.Prepared);
-                Assert.Equal(12 * 1024 * 1024, hud.SkinDiagnostics.ResidentPageBytes); // three required RGBA8 pages; no HUD portraits
+                Assert.Equal(16 * 1024 * 1024, hud.SkinDiagnostics.ResidentPageBytes); // four required RGBA8 pages; no HUD portraits
                 Assert.Equal(0, hud.SkinDiagnostics.PortraitBytes);
-                Assert.Equal(4, device.Diagnostics.Resources.LoadedTextureCount); // three shared atlas pages plus one shared font
+                Assert.Equal(5, device.Diagnostics.Resources.LoadedTextureCount); // four shared atlas pages plus one shared font
                 Assert.Equal(8, hud.SkinDiagnostics.Batches);
                 Assert.Equal(32, hud.SkinDiagnostics.Buffers);
                 long uploads = device.Diagnostics.Resources.TextureUploadCount;
