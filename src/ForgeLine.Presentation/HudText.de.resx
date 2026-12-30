@@ -557,6 +557,12 @@
   <data name="ORDER ATTACK MOVE" xml:space="preserve"><value>Angriffsbewegung</value></data>
   <data name="View.Reduced" xml:space="preserve"><value>Reduzierte Ansicht</value></data>
   <data name="Goal.Points" xml:space="preserve"><value>Punkte {0:N0} : {1:N0} / {2:N0}</value></data>
+  <data name="Goal.TownFalls" xml:space="preserve"><value>Stadt fällt in {0} s</value></data>
+  <data name="Goal.LastAttack" xml:space="preserve"><value>Letzter Angriff {0}, {1}</value></data>
+  <data name="Goal.Attack" xml:space="preserve"><value>Angriff {0}/{1} {2}</value></data>
+  <data name="Goal.NextAttack" xml:space="preserve"><value>Angriff {0}/{1} {2} in {3}</value></data>
+  <data name="Goal.TownHeld" xml:space="preserve"><value>Stadt gehalten</value></data>
+  <data name="Goal.TownLost" xml:space="preserve"><value>Stadt verloren</value></data>
   <data name="Layer.Updating" xml:space="preserve"><value>wird aktualisiert</value></data>
   <data name="Layer.Sectors" xml:space="preserve"><value>Gebiete</value></data>
   <data name="Layer.Marks" xml:space="preserve"><value>Zeichen</value></data>

@@ -55,13 +55,14 @@ public static class MatchGoalText
     {
         ArgumentNullException.ThrowIfNull(match);
         string time = FormattableString.Invariant($"{match.SecondsLeft / 60}:{match.SecondsLeft % 60:00}");
-        if (match.CaptureSeconds > 0) return FormattableString.Invariant($"TOWN FALLS IN {HoldTheLineRules.CaptureSeconds - match.CaptureSeconds} S");
+        if (match.CaptureSeconds > 0) return HudText.Format("Goal.TownFalls", HoldTheLineRules.CaptureSeconds - match.CaptureSeconds);
+        string from = HudText.Get(match.Direction);
         return match.Phase switch
         {
-            HoldTheLinePhase.Attack when match.Attack >= match.Attacks => FormattableString.Invariant($"LAST ATTACK {match.Direction} / {time}"),
-            HoldTheLinePhase.Attack => FormattableString.Invariant($"ATTACK {match.Attack}/{match.Attacks} {match.Direction}"),
-            HoldTheLinePhase.Over => match.Held ? "TOWN HELD" : "TOWN LOST",
-            _ => FormattableString.Invariant($"ATTACK {match.Attack + 1}/{match.Attacks} {match.Direction} IN {time}")
+            HoldTheLinePhase.Attack when match.Attack >= match.Attacks => HudText.Format("Goal.LastAttack", from, time),
+            HoldTheLinePhase.Attack => HudText.Format("Goal.Attack", match.Attack, match.Attacks, from),
+            HoldTheLinePhase.Over => HudText.Get(match.Held ? "Goal.TownHeld" : "Goal.TownLost"),
+            _ => HudText.Format("Goal.NextAttack", match.Attack + 1, match.Attacks, from, time)
         };
     }
 }

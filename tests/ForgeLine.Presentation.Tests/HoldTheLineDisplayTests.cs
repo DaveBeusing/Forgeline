@@ -11,13 +11,13 @@ public sealed class HoldTheLineDisplayTests
     [Fact]
     public void TheMinimapSaysWhatComesNext()
     {
-        Assert.Equal("ATTACK 1/10 WEST IN 1:12", MatchGoalText.HoldTheLine(Start));
-        Assert.Equal("ATTACK 3/10 WEST", MatchGoalText.HoldTheLine(Start with { Phase = HoldTheLinePhase.Attack, Attack = 3 }));
-        Assert.Equal("ATTACK 4/10 EAST IN 0:05", MatchGoalText.HoldTheLine(Start with { Phase = HoldTheLinePhase.Pause, Attack = 3, Direction = "EAST", SecondsLeft = 5 }));
-        Assert.Equal("LAST ATTACK WEST / 1:12", MatchGoalText.HoldTheLine(Start with { Phase = HoldTheLinePhase.Attack, Attack = 10 }));
-        Assert.Equal("TOWN FALLS IN 18 S", MatchGoalText.HoldTheLine(Start with { Phase = HoldTheLinePhase.Attack, Attack = 3, CaptureSeconds = 12 }));
-        Assert.Equal("TOWN HELD", MatchGoalText.HoldTheLine(Start with { Phase = HoldTheLinePhase.Over, Held = true }));
-        Assert.Equal("TOWN LOST", MatchGoalText.HoldTheLine(Start with { Phase = HoldTheLinePhase.Over }));
+        Assert.Equal("Attack 1/10 from the west in 1:12", MatchGoalText.HoldTheLine(Start));
+        Assert.Equal("Attack 3/10 from the west", MatchGoalText.HoldTheLine(Start with { Phase = HoldTheLinePhase.Attack, Attack = 3 }));
+        Assert.Equal("Attack 4/10 from the east in 0:05", MatchGoalText.HoldTheLine(Start with { Phase = HoldTheLinePhase.Pause, Attack = 3, Direction = "EAST", SecondsLeft = 5 }));
+        Assert.Equal("Last attack from the west, 1:12", MatchGoalText.HoldTheLine(Start with { Phase = HoldTheLinePhase.Attack, Attack = 10 }));
+        Assert.Equal("Town falls in 18 s", MatchGoalText.HoldTheLine(Start with { Phase = HoldTheLinePhase.Attack, Attack = 3, CaptureSeconds = 12 }));
+        Assert.Equal("Town held", MatchGoalText.HoldTheLine(Start with { Phase = HoldTheLinePhase.Over, Held = true }));
+        Assert.Equal("Town lost", MatchGoalText.HoldTheLine(Start with { Phase = HoldTheLinePhase.Over }));
     }
 
     [Fact]
