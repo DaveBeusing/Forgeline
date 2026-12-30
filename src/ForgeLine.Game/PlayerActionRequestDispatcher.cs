@@ -22,13 +22,14 @@ public static class PlayerActionRequestDispatcher
                 QueuedOrderEdit.Append, false, observedTick, request.TacticalFormation);
             return true;
         }
-        if (request.Kind is PlayerActionRequestKind.BoardVehicles or PlayerActionRequestKind.SubmitUnload or PlayerActionRequestKind.ReinforceSquads)
+        if (request.Kind is PlayerActionRequestKind.BoardVehicles or PlayerActionRequestKind.SubmitUnload or PlayerActionRequestKind.SubmitBring or PlayerActionRequestKind.ReinforceSquads)
         {
             var shape = new MoveShape
             {
                 Reinforce = request.Kind == PlayerActionRequestKind.ReinforceSquads,
                 Transport = request.Kind == PlayerActionRequestKind.ReinforceSquads ? TransportOrder.None
                     : request.Kind == PlayerActionRequestKind.BoardVehicles ? TransportOrder.Board
+                    : request.Kind == PlayerActionRequestKind.SubmitBring ? TransportOrder.BringTo
                     : request.Smoke ? TransportOrder.UnloadUnderSmoke : TransportOrder.Unload
             };
             receipt = request.AppendOrders
@@ -207,6 +208,17 @@ public static class PlayerActionRequestDispatcher
                     PlayerActionRequestKind.AdvanceFast => AdvanceBehaviour.Fast,
                     PlayerActionRequestKind.AdvanceCareful => AdvanceBehaviour.Careful,
                     _ => AdvanceBehaviour.Balanced
+                }, observedTick);
+                return true;
+
+            case PlayerActionRequestKind.CrewsFirst:
+            case PlayerActionRequestKind.SpecialistsFirst:
+            case PlayerActionRequestKind.NearestFirst:
+                receipt = gateway.SubmitTargetChoice(player, request.TacticalEntities ?? [], request.Kind switch
+                {
+                    PlayerActionRequestKind.SpecialistsFirst => TargetChoice.SpecialistsFirst,
+                    PlayerActionRequestKind.NearestFirst => TargetChoice.Nearest,
+                    _ => TargetChoice.CrewsFirst
                 }, observedTick);
                 return true;
 

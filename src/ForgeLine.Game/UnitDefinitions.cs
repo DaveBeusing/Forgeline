@@ -46,6 +46,12 @@ public static class UnitIds
     public static readonly UnitId FieldMedic = new(12);
     public static readonly UnitId FlakTank = new(20);
     public static readonly UnitId ReconTeam = new(21);
+    public static readonly UnitId MarksmanTeam = new(22);
+    public static readonly UnitId PatrolVehicle = new(23);
+    public static readonly UnitId AssaultSquad = new(24);
+    public static readonly UnitId TroopTruck = new(25);
+    public static readonly UnitId ArmouredCarrier = new(26);
+    public static readonly UnitId MissileCarrier = new(27);
     public static readonly UnitId ReconDrone = new(40);
     public static readonly UnitId DroneTeam = new(41);
     public static readonly UnitId AttackDrone = new(42);
@@ -172,7 +178,7 @@ public sealed record UnitDefinition
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public float StillDetectionFactor { get; init; }
 
-    /// <summary>Only for units that see farther ahead once they stand still. Such a unit also marks targets for the guns.</summary>
+    /// <summary>Only for units that see farther ahead once they stand still. Some of them also mark targets for the guns.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public ObservationSetup? Observation { get; init; }
 
@@ -202,6 +208,33 @@ public sealed record UnitDefinition
     /// <summary>How many squads the vehicle can carry.</summary>
     public int PassengerCapacity { get; init; }
 
+    /// <summary>
+    /// How fast squads inside fire compared with squads outside. 0 means that the vehicle is closed. Left out of the content
+    /// identity while it is not set.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public float PassengerFire { get; init; }
+
+    /// <summary>
+    /// Squads leave on the side away from the enemy, the standing hull is cover, and the vehicle behaves as it was told once they
+    /// are out. Left out of the content identity while it is not set.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool SideDoors { get; init; }
+
+    /// <summary>
+    /// Loads its rack one missile after the other and leaves its place after it has fired. Left out of the content identity
+    /// while it is not set.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool ChangesPosition { get; init; }
+
+    /// <summary>
+    /// Share of its speed that the unit loses beside the roads. Left out of the content identity while it is not set.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public float OffRoadSlowdown { get; init; }
+
     /// <summary>Material for new soldiers that the vehicle carries from the start. Its costs include it.</summary>
     public IReadOnlyList<UnitResourceCost> ReplacementStock { get; init; } = [];
 
@@ -210,6 +243,10 @@ public sealed record UnitDefinition
 
     /// <summary>Only for weapons that must be set up before they fire.</summary>
     public WeaponSetup? Setup { get; init; }
+
+    /// <summary>Only for squads that throw grenades and place charges. Left out of the content identity while no unit does.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public AssaultKit? Assault { get; init; }
 
     /// <summary>Must be set exactly for units whose weapon fires guided missiles.</summary>
     public bool SteersMissiles { get; init; }
@@ -279,9 +316,16 @@ public sealed record UnitDefinition
         }
 
         ArgumentOutOfRangeException.ThrowIfNegative(PassengerCapacity);
+        if (!(OffRoadSlowdown is >= 0 and < 1)) throw new InvalidOperationException($"Unit '{Key}' can lose only a part of its speed beside the roads.");
+        if (!(PassengerFire is >= 0 and <= 1) || PassengerFire > 0 && PassengerCapacity == 0)
+            throw new InvalidOperationException($"Unit '{Key}' lets passengers fire at an invalid speed, or has no room for them.");
+        if (SideDoors && PassengerCapacity == 0) throw new InvalidOperationException($"Unit '{Key}' has doors for squads, but no room for them.");
         ArgumentNullException.ThrowIfNull(ReplacementStock);
         if (ReplacementStock.Any(item => !Costs.Any(cost => cost.ResourceId == item.ResourceId && cost.Quantity >= item.Quantity)))
             throw new InvalidOperationException($"Unit '{Key}' starts with material that its costs do not contain.");
+
+        if (Assault is { } kit && (!kit.IsValid || TargetClass != TargetClass.Infantry))
+            throw new InvalidOperationException($"Unit '{Key}' has an invalid assault kit, or is not on foot.");
 
         if (!RankBonus.IsValid) throw new InvalidOperationException($"Unit '{Key}' has an invalid bonus for its ranks.");
 

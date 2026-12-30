@@ -115,7 +115,7 @@ public sealed class JammingTests
         land.Jam(unit);
         land.Run(4 * Second);
         IntelligenceContact contact = Assert.Single(land.Knowledge.CaptureContacts(BlueSide));
-        Assert.True(contact.IsHeard && !contact.IsAir);
+        Assert.True(contact is { IsHeard: true, IsSignal: true, IsAir: false });
         Assert.Equal(IntelligenceState.Detected, contact.State);
         float error = Vector2.Distance(new(contact.LastKnownPosition.X, contact.LastKnownPosition.Z), new(land.Position(unit).X, land.Position(unit).Z));
         Assert.InRange(error, 1, Jammer.LocatedCellMeters * .71f);

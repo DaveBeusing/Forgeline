@@ -4,7 +4,7 @@ namespace ForgeLine.Presentation;
 
 internal static class NotificationSurfaceVisuals
 {
-    internal const float BackgroundOpacity = .84f;
+    internal const float BackgroundOpacity = .94f;
 }
 
 /// <summary>Decorative, bounded notification visibility. The controller always uses the live layout.</summary>

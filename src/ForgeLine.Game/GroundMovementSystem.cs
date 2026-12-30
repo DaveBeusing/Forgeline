@@ -53,6 +53,9 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
     /// <summary>The wire that slows down whoever walks through it.</summary>
     public FieldObstacleMap? Wire { get; set; }
 
+    /// <summary>Trucks are only fast here.</summary>
+    public RoadMap? Roads { get; set; }
+
     public GroundMovementDebugSnapshot CaptureDebugSnapshot()
     {
         return _lastDebugSnapshot;
@@ -448,6 +451,7 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
             ? MathF.Min(2, movement.MaximumSpeed) : movement.MaximumSpeed;
         if (SettlementBuildings is { } civil && entities.TryGetComponent(entity, out NavigationAgent navigationAgent))
             maximumSpeed *= civil.MaximumSpeedScale(transform.Position, navigationAgent.MovementClass);
+        if (Roads is { } roads && entities.TryGetComponent(entity, out RoadVehicle wheels) && !roads.IsOnRoad(position)) maximumSpeed *= wheels.OffRoadSpeed;
         if (Wire is { IsEmpty: false } wire && wire.Contains(position) && !FieldObstacleMap.Flattens(entities, entity))
         {
             // Whoever runs into the wire is caught at once.
@@ -790,6 +794,7 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
 
         Vector3 steering = Vector3.Zero;
         ReadOnlySpan<EntityId> neighbors = _neighborBuffer.Results;
+        bool withdraws = entities.HasComponent<WithdrawOrder>(entity);
 
         for (int index = 0; index < neighbors.Length; index++)
         {
@@ -813,6 +818,9 @@ public sealed partial class GroundMovementSystem : ISimulationSystem
                 adjustmentCount++;
                 continue;
             }
+
+            // It drives straight past the squads it has let out. Turning away from them would swing the rear against them.
+            if (withdraws && GarrisonRules.IsInfantry(entities, neighbor)) continue;
 
             float neighborRadius = HorizontalRadius(entry.Bounds);
             float influenceRadius = MathF.Max(

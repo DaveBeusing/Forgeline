@@ -20,6 +20,10 @@ RtsUiIcon,UnitMortar,unit_role.mortar,runtime_required
 RtsUiIcon,UnitInfantryVehicle,unit_role.infantry_vehicle,runtime_required
 RtsUiIcon,UnitMedic,unit_role.medic,runtime_required
 RtsUiIcon,UnitObserver,unit_role.observer,runtime_required
+RtsUiIcon,UnitMarksman,unit_role.marksman,runtime_required
+RtsUiIcon,UnitPatrol,unit_role.patrol_vehicle,runtime_required
+RtsUiIcon,UnitAssault,unit_role.assault_squad,runtime_required
+RtsUiIcon,UnitTroopTruck,unit_role.troop_truck,runtime_required
 RtsUiIcon,UnitDrone,unit_role.drone,runtime_required
 RtsUiIcon,UnitStrikeDrone,unit_role.strike_drone,runtime_required
 RtsUiIcon,UnitJammer,unit_role.jammer,runtime_required

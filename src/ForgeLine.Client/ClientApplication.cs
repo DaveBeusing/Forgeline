@@ -2359,6 +2359,7 @@ internal sealed class ClientApplication
             case PlayerActionRequestKind.BeginFireMissionTargeting:
             case PlayerActionRequestKind.BeginSuppressAreaTargeting:
             case PlayerActionRequestKind.BeginUnloadTargeting:
+            case PlayerActionRequestKind.BeginBringTargeting:
             case PlayerActionRequestKind.BeginProtectTargeting:
             case PlayerActionRequestKind.BeginDroneTargeting:
                 if (buildingPlacementController.IsActive)
@@ -2383,13 +2384,13 @@ internal sealed class ClientApplication
         RtsCommandFeedback? marker = request.Kind is PlayerActionRequestKind.SubmitAttack or
             PlayerActionRequestKind.SubmitAttackMove or PlayerActionRequestKind.SubmitRetreat or
             PlayerActionRequestKind.SubmitFireMissionCoordinate or PlayerActionRequestKind.SubmitFireMissionContact or
-            PlayerActionRequestKind.SubmitSuppressArea or PlayerActionRequestKind.SubmitUnload or PlayerActionRequestKind.SubmitProtect or
+            PlayerActionRequestKind.SubmitSuppressArea or PlayerActionRequestKind.SubmitUnload or PlayerActionRequestKind.SubmitBring or PlayerActionRequestKind.SubmitProtect or
             PlayerActionRequestKind.SubmitDrone
             ? tacticalTargetingController.CommandFeedback : null;
         if (request.Kind is PlayerActionRequestKind.SubmitAttackMove or PlayerActionRequestKind.SubmitRetreat or
-            PlayerActionRequestKind.SubmitFireMissionCoordinate or PlayerActionRequestKind.SubmitSuppressArea or PlayerActionRequestKind.SubmitUnload)
+            PlayerActionRequestKind.SubmitFireMissionCoordinate or PlayerActionRequestKind.SubmitSuppressArea or PlayerActionRequestKind.SubmitUnload or PlayerActionRequestKind.SubmitBring)
             marker!.Show(request.TacticalWorldTarget, true,
-                request.Kind is not (PlayerActionRequestKind.SubmitRetreat or PlayerActionRequestKind.SubmitUnload),
+                request.Kind is not (PlayerActionRequestKind.SubmitRetreat or PlayerActionRequestKind.SubmitUnload or PlayerActionRequestKind.SubmitBring),
                 request.Kind == PlayerActionRequestKind.SubmitAttackMove);
         RequireSubmission(
             simulationHost,
@@ -2638,6 +2639,7 @@ internal sealed class ClientApplication
             selectionController.CommandFeedback.IsVisible ||
             renderWorld.CurrentSnapshot?.Strongholds.Occupied.Count > 0 ||
             renderWorld.CurrentSnapshot?.Transports.Carriers.Count > 0 ||
+            renderWorld.CurrentSnapshot?.Racks.Vehicles.Count > 0 ||
             renderWorld.CurrentSnapshot?.Care.Squads.Count > 0 ||
             renderWorld.CurrentSnapshot?.Marks.Targets.Count > 0 ||
             renderWorld.CurrentSnapshot?.Strikes.Strikes.Count > 0 ||
@@ -2659,10 +2661,13 @@ internal sealed class ClientApplication
         plannedOrders.Draw(gameplayDraw);
         // From far away the symbols of the squads say enough.
         if (!overviewSymbols && !buildingPlacementController.IsActive)
+        {
             renderWorld.CurrentSnapshot?.Care.Draw(gameplayDraw);
+            renderWorld.CurrentSnapshot?.Racks.Draw(gameplayDraw);
+        }
         renderWorld.CurrentSnapshot?.Marks.Draw(gameplayDraw);
         if (!overviewSymbols)
-            renderWorld.CurrentSnapshot?.Obstacles.Draw(gameplayDraw, tacticalTargeting.IsActive || selectionController.IsMoveDragging ? null : selectionController.HoveredObstacle);
+            renderWorld.CurrentSnapshot?.Obstacles.Draw(gameplayDraw, tacticalTargeting.IsActive || selectionController.IsMoveDragging ? null : selectionController.HoveredObstacle, selectionController.ObstaclesNeedCharge);
         if (!overviewSymbols)
             renderWorld.CurrentSnapshot?.FieldWork.Draw(gameplayDraw, buildingPlacementController.IsActive || tacticalTargeting.IsActive || selectionController.IsMoveDragging ? null : selectionController.HoveredWork);
         if (!overviewSymbols && !buildingPlacementController.IsActive)
@@ -3909,7 +3914,8 @@ internal sealed class ClientApplication
             }
             detailScroll = Math.Clamp(detailScroll, 0, Math.Max(0, surface.DetailLines.Count - frontendLayout.Geometry.VisibleDetailRows));
             surface = surface with { Layout = frontendLayout.Geometry, DetailScroll = detailScroll,
-                BackgroundQuality = (RenderQuality)settings.Settings.RenderQuality, FeedbackSettings = settings.Settings.FeedbackSettings, FeedbackActive = window.IsFocused && !window.IsMinimized };
+                BackgroundQuality = (RenderQuality)settings.Settings.RenderQuality,
+                ScreenEffect = !settings.Settings.TacticalDisplay.HighContrast, FeedbackSettings = settings.Settings.FeedbackSettings, FeedbackActive = window.IsFocused && !window.IsMinimized };
             if(input.HasPointerPosition) surface = FrontendHitTesting.WithMenuPointer(surface, frontendLayout,
                 input.PointerPosition.X, input.PointerPosition.Y, primaryPointerDown);
             if (input.HasPointerPosition &&

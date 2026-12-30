@@ -42,6 +42,7 @@ public sealed partial class BattlefieldIntelligenceSystem : ISimulationSystem
     private int _visualTracesRemaining;
     private int _sensorSlots, _sensorOrdinal;
     private bool _anyConcealed;
+    private readonly List<(EntityId Shooter, FactionId Side, LoudShot Shot)> _loudShots = [];
     // Who found which enemy. One trace per enemy keeps it in view, and the others are left to look for new ones.
     private readonly Dictionary<EntityId, List<EntityId>> _found = [];
     private readonly List<EntityId> _bridgeCandidates = new(32);

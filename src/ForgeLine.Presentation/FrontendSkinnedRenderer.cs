@@ -48,7 +48,7 @@ public sealed partial class FrontendOverlayRenderer
         float scale = layout.Scale;
         _vertexCount = 0; LastSkinnedControlCount = 0;
         _vertexLimit = MaxVertices;
-        skin.Begin(width, height, context.FrameIndex);
+        skin.Begin(width, height, context.FrameIndex, GameplayHudSkin.FrameScale(scale));
         bool paused = view.Kind == FrontendSurfaceKind.PauseMenu || view.PauseContext;
         bool navigation = view.Kind is FrontendSurfaceKind.MainMenu or FrontendSurfaceKind.PauseMenu;
         bool fullImage = !paused && _background?.Ready == true;
@@ -78,6 +78,7 @@ public sealed partial class FrontendOverlayRenderer
         float textRight = paused ? sheet.Right - 24 * scale : width;
         var footerRegion = layout.Footer with { Width = MathF.Max(1, MathF.Min(layout.Footer.Right, textRight) - layout.Footer.X) };
         var feedbackRegion = layout.Feedback with { Width = MathF.Max(1, MathF.Min(layout.Feedback.Right, textRight) - layout.Feedback.X) };
+        if (fullImage && view.ScreenEffect) ScreenGrid(sheet.Right + 24 * scale);
         int backingVertices = _vertexCount;
         EmitBrandMark(layout.Header, scale, width, height);
 
@@ -92,21 +93,18 @@ public sealed partial class FrontendOverlayRenderer
             {
                 var entry = view.MenuEntries[i]; var row = layout.MenuRow(i);
                 bool focused = entry.IsEnabled && entry.IsFocused;
-                LastSkinnedControlCount++;
+                Control(row, "control.button", entry.IsEnabled, entry.IsHovered && !focused, entry.IsPressed && !focused, false);
                 float reveal = focused ? .6f + .4f * Math.Clamp((view.Motion ?? UiMotionView.Settled).Focus, 0, 1) : 0;
                 if (focused)
                 {
-                    var amber = ForgeLineUiPalette.Accent;
-                    Fill(row, WithOpacity(amber, entry.IsPressed ? .34f : .22f), WithOpacity(amber, 0));
-                    Fill(row with { Y = row.Y + row.Height * (1 - reveal) * .5f, Width = 3 * scale, Height = row.Height * reveal }, amber, amber);
+                    Inverse(row, entry.IsPressed);
+                    Triangle(row.X + 8 * scale, row.Y + row.Height * .5f, 10 * scale * reveal);
                 }
-                else if (entry.IsEnabled && (entry.IsHovered || entry.IsPressed))
-                    Fill(row, new(1, 1, 1, entry.IsPressed ? .12f : .07f), new(1, 1, 1, 0));
                 Row(entry.Label, row with { X = row.X + 24 * scale, Width = row.Width - 150 * scale },
-                    !entry.IsEnabled ? ForgeLineUiPalette.TextDisabled : focused ? ForgeLineUiPalette.TextPrimary : ForgeLineUiPalette.TextSecondary, 22, focused);
+                    !entry.IsEnabled ? ForgeLineUiPalette.TextDisabled : focused ? ForgeLineUiPalette.TextInverse : ForgeLineUiPalette.TextSecondary, 22, focused);
                 if (focused || !entry.IsEnabled)
                     Row(entry.IsEnabled ? "ENTER" : "N/A", row with { X = row.Right - 120 * scale, Width = 100 * scale },
-                        entry.IsEnabled ? ForgeLineUiPalette.Accent : ForgeLineUiPalette.TextDisabled, 12, true, UiTextAlignment.Right);
+                        entry.IsEnabled ? ForgeLineUiPalette.TextInverse : ForgeLineUiPalette.TextDisabled, 12, true, UiTextAlignment.Right);
             }
         }
         else if (view.Kind == FrontendSurfaceKind.Loading)
@@ -123,7 +121,8 @@ public sealed partial class FrontendOverlayRenderer
             {
                 var track = new FrontendRegion(status.X, layout.PrimaryAction.Y, status.Width, 14 * scale);
                 Panel(track, "progress.progress_track");
-                skin.Draw("ui.skin.directorate.progress.progress_fill", Rect(track), ForgeLineUiPalette.Accent, fill: view.Progress);
+                skin.Draw("ui.skin.directorate.progress.progress_fill", Rect(track), ForgeLineUiPalette.Accent, true, view.Progress);
+                Ticks(track);
                 Text($"{Math.Clamp((int)(view.Progress * 100), 0, 100)}%", layout.Feedback, ForgeLineUiPalette.TextPrimary);
             }
         }
@@ -133,9 +132,10 @@ public sealed partial class FrontendOverlayRenderer
                 for (int i = 0; i < Math.Min(4, tabs.Count); i++)
                 {
                     var tab = tabs[i]; var region = layout.SettingsTab(i);
-                    Control(region, "control.tab", tab.IsEnabled, tab.IsHovered, tab.IsPressed, false, tab.IsFocused);
+                    Control(region, "control.tab", tab.IsEnabled, tab.IsHovered, tab.IsPressed, false);
+                    if (tab.IsFocused) Inverse(region, tab.IsPressed);
                     Row(tab.Label, region with { X = region.X + 12 * scale, Width = region.Width - 24 * scale },
-                        tab.IsFocused ? ForgeLineUiPalette.TextPrimary : ForgeLineUiPalette.TextSecondary, 16, tab.IsFocused, UiTextAlignment.Center);
+                        tab.IsFocused ? ForgeLineUiPalette.TextInverse : ForgeLineUiPalette.TextSecondary, 16, tab.IsFocused, UiTextAlignment.Center);
                 }
             if (layout.Controls)
             {
@@ -172,7 +172,8 @@ public sealed partial class FrontendOverlayRenderer
                     var track = new FrontendRegion(value.X + 64 * scale, row.Y + row.Height * .5f - 3 * scale, MathF.Max(1, value.Width - 78 * scale), 6 * scale);
                     valueText = value with { Width = 60 * scale };
                     Panel(track, "control.slider_track");
-                    skin.Draw("ui.skin.directorate.progress.progress_fill", Rect(track), ForgeLineUiPalette.Accent, fill: line.NormalizedValue);
+                    skin.Draw("ui.skin.directorate.progress.progress_fill", Rect(track), ForgeLineUiPalette.Accent, true, line.NormalizedValue);
+                    Ticks(track);
                     Panel(new(track.X + Math.Clamp(line.NormalizedValue, 0, 1) * MathF.Max(0, track.Width - 12 * scale), track.Y - 6 * scale, 12 * scale, 18 * scale), "control.slider_thumb");
                 }
                 Row(line.Value, valueText with { Y = row.Y, Height = row.Height }, line.IsWarning ? ForgeLineUiPalette.Warning : line.IsFocused ? ForgeLineUiPalette.Accent : ForgeLineUiPalette.TextPrimary, 18, line.IsFocused);
@@ -220,7 +221,12 @@ public sealed partial class FrontendOverlayRenderer
             Row(view.Feedback, feedbackRegion with { X = feedbackRegion.X + 16 * scale, Width = feedbackRegion.Width - 32 * scale },
                 view.IsError || view.LoadingIsError ? ForgeLineUiPalette.Warning : ForgeLineUiPalette.TextSecondary, 15);
         }
-        if (!string.IsNullOrEmpty(view.ProductVersion)) Text($"VERSION {view.ProductVersion}", layout.Footer with { Y = height - 40 * scale }, ForgeLineUiPalette.TextDisabled, .55f);
+        if (!string.IsNullOrEmpty(view.ProductVersion))
+        {
+            var identifier = UiTypography.Style(UiTextRole.Identifier);
+            _text.Add($"VERSION {view.ProductVersion}", layout.Footer.X, height - 40 * scale, identifier.Size * scale, ForgeLineUiPalette.TextDisabled,
+                width, height, MathF.Max(1, layout.Footer.Width), identifier.Bold, mono: identifier.Mono);
+        }
 
         // Upload colored backing/branding once, before binding it; preserve the native write guard.
         IGraphicsBuffer? buffer = null;
@@ -234,11 +240,34 @@ public sealed partial class FrontendOverlayRenderer
         void Colored(int start, int count) { context.SetPipeline(_pipeline); context.SetVertexBuffer(buffer!, VertexStride); context.Draw(count, start); }
         void Text(string text, FrontendRegion region, Vector4 color, float factor = 1) =>
             EmitText(text, region.X, region.Y, color, width, height, scale * factor, MathF.Max(1, region.Width / (scale * factor)));
+        // A faint grid over the picture only. Text never stands on it.
+        void ScreenGrid(float left)
+        {
+            float step = 64 * scale, unit = MathF.Max(1, MathF.Round(scale));
+            var line = WithOpacity(ForgeLineUiPalette.Edge, .07f);
+            for (float x = MathF.Ceiling(left / step) * step; x < width; x += step) Fill(new(MathF.Round(x), 0, unit, height), line, line);
+            for (float y = step; y < height; y += step) Fill(new(left, MathF.Round(y), width - left, unit), line, line);
+        }
         void Fill(FrontendRegion region, Vector4 from, Vector4 to)
         {
             float left = region.X / width * 2 - 1, right = region.Right / width * 2 - 1;
             float top = 1 - region.Y / height * 2, bottom = 1 - region.Bottom / height * 2;
             EmitGradient(new(left, top), new(right, bottom), from, to);
+        }
+        // The active key is filled with the text color. Contact dims it slightly.
+        void Inverse(FrontendRegion region, bool contact)
+        {
+            var color = (ForgeLineUiPalette.Accent * (contact ? .86f : 1)) with { W = 1 };
+            Fill(region with { X = region.X + scale, Y = region.Y + scale, Width = region.Width - 2 * scale, Height = region.Height - 2 * scale }, color, color);
+        }
+        void Triangle(float x, float y, float size) => EmitTriangle(x / width * 2 - 1, 1 - (y - size * .5f) / height * 2,
+            (x + size * .8f) / width * 2 - 1, 1 - y / height * 2, x / width * 2 - 1, 1 - (y + size * .5f) / height * 2, ForgeLineUiPalette.TextInverse);
+        // Bars carry a tick at every tenth part.
+        void Ticks(FrontendRegion track)
+        {
+            float unit = MathF.Max(1, MathF.Round(scale));
+            for (int i = 1; i < 10; i++)
+                Fill(new(MathF.Round(track.X + track.Width * i / 10), track.Bottom + 2 * unit, unit, 3 * unit), ForgeLineUiPalette.Edge, ForgeLineUiPalette.Edge);
         }
         // Vertically centered single line, independent of the row height.
         void Row(string text, FrontendRegion region, Vector4 color, float size, bool bold = false, UiTextAlignment alignment = UiTextAlignment.Left)
@@ -270,11 +299,10 @@ public sealed partial class FrontendOverlayRenderer
         void Action(string label, FrontendRegion region, bool selected, bool hover, bool pressed)
         {
             if (string.IsNullOrEmpty(label)) return;
-            Control(region, "control.button", true, hover, pressed, selected);
-            if (selected) Fill(region with { X = region.X + 2 * scale, Y = region.Y + 2 * scale, Width = region.Width - 4 * scale, Height = region.Height - 4 * scale },
-                WithOpacity(ForgeLineUiPalette.Accent, hover ? .34f : .22f), WithOpacity(ForgeLineUiPalette.Accent, hover ? .26f : .14f));
+            Control(region, "control.button", true, hover && !selected, pressed && !selected, false);
+            if (selected) Inverse(region, hover || pressed);
             Row(label, region with { X = region.X + 16 * scale, Width = region.Width - 32 * scale },
-                selected ? ForgeLineUiPalette.TextPrimary : ForgeLineUiPalette.TextSecondary, 17, true, UiTextAlignment.Center);
+                selected ? ForgeLineUiPalette.TextInverse : ForgeLineUiPalette.TextSecondary, 17, true, UiTextAlignment.Center);
         }
     }
     private static UiSkinRect Rect(FrontendRegion region) => new(region.X, region.Y, region.Width, region.Height);

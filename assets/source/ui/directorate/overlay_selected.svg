@@ -1,3 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="40" viewBox="0 0 128 40">
-<rect x="7" y="36" width="114" height="2" rx="1" fill="rgb(242, 184, 67)" fill-opacity="1.0000"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="80" viewBox="0 0 64 40">
+<path d="M63.5,0.5 63.5,39.5 0.5,39.5 0.5,0.5Z M62.5,1.5 62.5,38.5 1.5,38.5 1.5,1.5Z" fill-rule="evenodd" fill="rgb(233, 239, 236)" fill-opacity="1.0000"/>
+<polygon points="3.5,0.5 3.5,39.5 0.5,39.5 0.5,0.5" fill="rgb(233, 239, 236)" fill-opacity="1.0000"/>
+<polygon points="51.5,4 58.5,8.5 51.5,13" fill="rgb(233, 239, 236)" fill-opacity="1.0000"/>
 </svg>

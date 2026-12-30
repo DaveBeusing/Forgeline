@@ -8,7 +8,8 @@ using ForgeLine.Simulation;
 namespace ForgeLine.Game;
 
 /// <summary>Whoever stands still in this unit sees farther after a while, but only ahead.</summary>
-public sealed record ObservationSetup(int Ticks, float ArcDegrees, float RangeMeters)
+/// <param name="MarksTargets">Whether the unit also points out targets for the guns.</param>
+public sealed record ObservationSetup(int Ticks, float ArcDegrees, float RangeMeters, bool MarksTargets = true)
 {
     public bool IsValid => Ticks > 0 && float.IsFinite(ArcDegrees) && ArcDegrees is > 0 and <= 360 && float.IsFinite(RangeMeters) && RangeMeters > 0;
 }
@@ -32,6 +33,15 @@ public readonly record struct Concealment(float RangeFactor, SimulationTick Last
     /// <summary>The part of the range that is left to an enemy who looks for this unit.</summary>
     public static float FactorOf(EntityRegistry entities, EntityId unit, SimulationTick now) =>
         entities.TryGetComponent(unit, out Concealment concealment) && concealment.IsHidden(now) ? concealment.RangeFactor : 1.0f;
+}
+
+/// <summary>A single loud shot. Enemies nearby know for a while where it came from, and the unit is no longer hidden.</summary>
+/// <param name="From">Where the unit stood when it fired.</param>
+public readonly record struct LoudShot(float HeardMeters, Vector3 From, SimulationTick FiredAt)
+{
+    public const int NoticedTicks = 3 * FixedTickClock.DefaultTicksPerSecond;
+
+    public bool IsNoticed(SimulationTick now) => now.Value <= FiredAt.Value + NoticedTicks;
 }
 
 /// <summary>The unit points at one enemy that it sees. Fire missions of its side come down closer to that enemy.</summary>
@@ -131,6 +141,8 @@ public sealed class ReconnaissanceSystem : ISimulationSystem
             movement.Status == GroundMovementStatus.Moving &&
             !(entities.TryGetComponent(unit, out TacticalMovementConstraint constraint) && !constraint.CanMove));
 
+    // A slow single shot counts from the shot itself, a burst until the weapon is loaded again.
     private static bool HasJustFired(EntityRegistry entities, EntityId unit, SimulationTick now) =>
+        entities.TryGetComponent(unit, out LoudShot shot) ? now.Value <= shot.FiredAt.Value + 1 :
         entities.TryGetComponent(unit, out WeaponState weapon) && (weapon.NextFireTick > now || weapon.ReloadUntilTick > now);
 }

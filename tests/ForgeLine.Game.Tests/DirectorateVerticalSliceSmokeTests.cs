@@ -248,7 +248,7 @@ public sealed class DirectorateVerticalSliceSmokeTests
         // A field unit comes from another unit and from no building.
         UnitDefinition[] built = units.Definitions.Where(static definition =>
             definition.RequiredProductionCapability != UnitProductionCapability.Field).ToArray();
-        Assert.Equal(16, built.Length);
+        Assert.Equal(22, built.Length);
         foreach (UnitDefinition definition in built)
         {
             EntityId facility =
@@ -275,7 +275,7 @@ public sealed class DirectorateVerticalSliceSmokeTests
             TestContext.Current.CancellationToken);
 
         Assert.Equal(
-            14L,
+            20L,
             unitProduction.Metrics.CompletedUnits);
 
         var createdUnits =
@@ -303,7 +303,7 @@ public sealed class DirectorateVerticalSliceSmokeTests
                 simulation.Entities.HasComponent<IntelligenceSignature>(entity));
         }
 
-        Assert.Equal(14, createdUnits.Count);
+        Assert.Equal(22, createdUnits.Count);
         Assert.True(
             simulation.Entities.HasComponent<WeaponState>(
                 createdUnits[UnitIds.RifleSquad]));

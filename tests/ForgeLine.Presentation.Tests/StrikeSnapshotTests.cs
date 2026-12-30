@@ -24,7 +24,7 @@ public sealed class StrikeSnapshotTests
         Assert.EndsWith("DRONES 3/4, 1 IN THE AIR", field.Status(field.Team), StringComparison.Ordinal);
         Assert.Contains("TO TARGET", field.Status(strike.Drone), StringComparison.Ordinal);
         // It flies by itself, so its height is not for the player to choose.
-        Assert.Equal("NOTHING FLIES", PlayerActionDockHudModel.ResolveItemState(PlayerActionPanelMode.Tactical, 33, field.Snapshot.PlayerActions).DisabledReason);
+        Assert.Equal("NOTHING FLIES", PlayerActionDockHudModel.ResolveItemState(PlayerActionPanelMode.Tactical, 37, field.Snapshot.PlayerActions).DisabledReason);
         var world = new RenderWorld();
         field.Show(world);
         var draw = new DebugDraw { Enabled = true };

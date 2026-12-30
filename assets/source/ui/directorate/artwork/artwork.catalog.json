@@ -19037,6 +19037,191 @@
       "availability": "runtime_required"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.armoured_carrier.p16",
+      "logicalRole": "unit_role.armoured_carrier",
+      "file": "unit_role/armoured_carrier_16.png",
+      "editableSource": "unit_role/armoured_carrier.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        16,
+        16
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "f172768d61a58b8ca9841aeb87f543fc6c171066c6b482904e90adc2ede9b9ed",
+      "editableSha256": "dfabe694479cacad5c2dabc1478258c2a9fbd9387b66ee5684462b77cbe126ba",
+      "visibleBounds": [
+        1,
+        3,
+        15,
+        15
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.armoured_carrier.p24",
+      "logicalRole": "unit_role.armoured_carrier",
+      "file": "unit_role/armoured_carrier_24.png",
+      "editableSource": "unit_role/armoured_carrier.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        24,
+        24
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "315b2d86873fff88e45892a0560e7d032e836da7c9a7633c42342ff96a42ff8e",
+      "editableSha256": "dfabe694479cacad5c2dabc1478258c2a9fbd9387b66ee5684462b77cbe126ba",
+      "visibleBounds": [
+        1,
+        5,
+        23,
+        22
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.armoured_carrier.p32",
+      "logicalRole": "unit_role.armoured_carrier",
+      "file": "unit_role/armoured_carrier_32.png",
+      "editableSource": "unit_role/armoured_carrier.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        32,
+        32
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "1cdcd764748f0c9fcfe74809d17f01497d57165626cfdd12f2c6293073541300",
+      "editableSha256": "dfabe694479cacad5c2dabc1478258c2a9fbd9387b66ee5684462b77cbe126ba",
+      "visibleBounds": [
+        1,
+        7,
+        31,
+        30
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.armoured_carrier.p48",
+      "logicalRole": "unit_role.armoured_carrier",
+      "file": "unit_role/armoured_carrier_48.png",
+      "editableSource": "unit_role/armoured_carrier.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        48,
+        48
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "5bfb387034db5fd5187dc5fdf7f289b450dec5d01413f9dd4617c144d5856f07",
+      "editableSha256": "dfabe694479cacad5c2dabc1478258c2a9fbd9387b66ee5684462b77cbe126ba",
+      "visibleBounds": [
+        1,
+        9,
+        47,
+        44
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.armoured_carrier.p64",
+      "logicalRole": "unit_role.armoured_carrier",
+      "file": "unit_role/armoured_carrier_64.png",
+      "editableSource": "unit_role/armoured_carrier.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        64,
+        64
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "76d9f67a7846747de3fc52b6137599141d5b9b64ced531ced524526a3188236f",
+      "editableSha256": "dfabe694479cacad5c2dabc1478258c2a9fbd9387b66ee5684462b77cbe126ba",
+      "visibleBounds": [
+        1,
+        15,
+        63,
+        58
+      ],
+      "availability": "runtime_required"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.artillery.p16",
       "logicalRole": "unit_role.artillery",
       "file": "unit_role/artillery_16.png",
@@ -19222,10 +19407,10 @@
       "availability": "runtime_required"
     },
     {
-      "id": "ui.artwork.directorate.unit_role.drone.p16",
-      "logicalRole": "unit_role.drone",
-      "file": "unit_role/drone_16.png",
-      "editableSource": "unit_role/drone.svg",
+      "id": "ui.artwork.directorate.unit_role.assault_squad.p16",
+      "logicalRole": "unit_role.assault_squad",
+      "file": "unit_role/assault_squad_16.png",
+      "editableSource": "unit_role/assault_squad.svg",
       "width": 16,
       "height": 16,
       "insets": [
@@ -19248,21 +19433,21 @@
       "edgePolicy": "stretch",
       "centerPolicy": "stretch",
       "alphaMode": "straight",
-      "sha256": "836e827b105777cffbc98d5d1bd9d082c5881aa264438c21169b0c581a850e32",
-      "editableSha256": "7b91c37bb3a22f4b3bf3cb72c2636ae0bcd74affa14321ee7ba42f6894f7fe32",
+      "sha256": "5d9ff580107f982b07d6d12653cf2dcf796db2915de64f23793eb812bedc9311",
+      "editableSha256": "44fbc4d9d733b76baefd72a841a8ef8423d4d2fd2f22284edb68f3684c6ef1be",
       "visibleBounds": [
         1,
         1,
         15,
-        15
+        14
       ],
       "availability": "runtime_required"
     },
     {
-      "id": "ui.artwork.directorate.unit_role.drone.p24",
-      "logicalRole": "unit_role.drone",
-      "file": "unit_role/drone_24.png",
-      "editableSource": "unit_role/drone.svg",
+      "id": "ui.artwork.directorate.unit_role.assault_squad.p24",
+      "logicalRole": "unit_role.assault_squad",
+      "file": "unit_role/assault_squad_24.png",
+      "editableSource": "unit_role/assault_squad.svg",
       "width": 24,
       "height": 24,
       "insets": [
@@ -19285,21 +19470,21 @@
       "edgePolicy": "stretch",
       "centerPolicy": "stretch",
       "alphaMode": "straight",
-      "sha256": "62ff66744ab27b1da2652ef6962e5f5d6719fa360ce43a7c767d183c3985cc55",
-      "editableSha256": "7b91c37bb3a22f4b3bf3cb72c2636ae0bcd74affa14321ee7ba42f6894f7fe32",
+      "sha256": "fc25f7466b98bf9f0017e9c2122c155225ff1d5c692fa1790a352038b9fa5f06",
+      "editableSha256": "44fbc4d9d733b76baefd72a841a8ef8423d4d2fd2f22284edb68f3684c6ef1be",
       "visibleBounds": [
-        1,
-        1,
+        2,
+        2,
         23,
-        23
+        21
       ],
       "availability": "runtime_required"
     },
     {
-      "id": "ui.artwork.directorate.unit_role.drone.p32",
-      "logicalRole": "unit_role.drone",
-      "file": "unit_role/drone_32.png",
-      "editableSource": "unit_role/drone.svg",
+      "id": "ui.artwork.directorate.unit_role.assault_squad.p32",
+      "logicalRole": "unit_role.assault_squad",
+      "file": "unit_role/assault_squad_32.png",
+      "editableSource": "unit_role/assault_squad.svg",
       "width": 32,
       "height": 32,
       "insets": [
@@ -19322,21 +19507,21 @@
       "edgePolicy": "stretch",
       "centerPolicy": "stretch",
       "alphaMode": "straight",
-      "sha256": "2195a690ec7309ee7a2c3953fafea3d0506ff77fa3cf81ec3648468434e8c9e6",
-      "editableSha256": "7b91c37bb3a22f4b3bf3cb72c2636ae0bcd74affa14321ee7ba42f6894f7fe32",
+      "sha256": "0f5b71a2a514f4893159e64fae7019334fb57e0460bcb6126dd29532d4b2a016",
+      "editableSha256": "44fbc4d9d733b76baefd72a841a8ef8423d4d2fd2f22284edb68f3684c6ef1be",
       "visibleBounds": [
         1,
-        1,
+        2,
         31,
-        31
+        30
       ],
       "availability": "runtime_required"
     },
     {
-      "id": "ui.artwork.directorate.unit_role.drone.p48",
-      "logicalRole": "unit_role.drone",
-      "file": "unit_role/drone_48.png",
-      "editableSource": "unit_role/drone.svg",
+      "id": "ui.artwork.directorate.unit_role.assault_squad.p48",
+      "logicalRole": "unit_role.assault_squad",
+      "file": "unit_role/assault_squad_48.png",
+      "editableSource": "unit_role/assault_squad.svg",
       "width": 48,
       "height": 48,
       "insets": [
@@ -19359,21 +19544,21 @@
       "edgePolicy": "stretch",
       "centerPolicy": "stretch",
       "alphaMode": "straight",
-      "sha256": "a89bd9afb237473a8af2fd633ea3dfa1c168f357126f2d7b88a081681ad63cb3",
-      "editableSha256": "7b91c37bb3a22f4b3bf3cb72c2636ae0bcd74affa14321ee7ba42f6894f7fe32",
+      "sha256": "a6636a5048d3b01e1e7a243ce06fa63c858441c1ad4e3021e62e6f0dbc925a74",
+      "editableSha256": "44fbc4d9d733b76baefd72a841a8ef8423d4d2fd2f22284edb68f3684c6ef1be",
       "visibleBounds": [
-        1,
-        1,
+        5,
+        2,
         47,
-        47
+        42
       ],
       "availability": "runtime_required"
     },
     {
-      "id": "ui.artwork.directorate.unit_role.drone.p64",
-      "logicalRole": "unit_role.drone",
-      "file": "unit_role/drone_64.png",
-      "editableSource": "unit_role/drone.svg",
+      "id": "ui.artwork.directorate.unit_role.assault_squad.p64",
+      "logicalRole": "unit_role.assault_squad",
+      "file": "unit_role/assault_squad_64.png",
+      "editableSource": "unit_role/assault_squad.svg",
       "width": 64,
       "height": 64,
       "insets": [
@@ -19396,13 +19581,13 @@
       "edgePolicy": "stretch",
       "centerPolicy": "stretch",
       "alphaMode": "straight",
-      "sha256": "8ad950135f9cee3bdc92020ae0e835591ce2e5147b1d9ef92b13e728c1ed15ed",
-      "editableSha256": "7b91c37bb3a22f4b3bf3cb72c2636ae0bcd74affa14321ee7ba42f6894f7fe32",
+      "sha256": "0df4aca4f128f0ccbfa264f3a5de8be89498db91afa65347dbaa5ea1fa73d07a",
+      "editableSha256": "44fbc4d9d733b76baefd72a841a8ef8423d4d2fd2f22284edb68f3684c6ef1be",
       "visibleBounds": [
-        1,
-        1,
+        6,
+        5,
         63,
-        63
+        56
       ],
       "availability": "runtime_required"
     },
@@ -19777,191 +19962,6 @@
       "availability": "runtime_required"
     },
     {
-      "id": "ui.artwork.directorate.unit_role.jammer.p16",
-      "logicalRole": "unit_role.jammer",
-      "file": "unit_role/jammer_16.png",
-      "editableSource": "unit_role/jammer.svg",
-      "width": 16,
-      "height": 16,
-      "insets": [
-        0,
-        0,
-        0,
-        0
-      ],
-      "contentPadding": [
-        0,
-        0,
-        0,
-        0
-      ],
-      "minimumSize": [
-        16,
-        16
-      ],
-      "scaling": "fixed",
-      "edgePolicy": "stretch",
-      "centerPolicy": "stretch",
-      "alphaMode": "straight",
-      "sha256": "a5a4e3db1420b663fa3dbaec7de616895b71c61fd6904e51623920ebd9d0d33f",
-      "editableSha256": "1ca42a91f236968301ae882a09a180a376e1c20183561a7305bd86d38316c5d2",
-      "visibleBounds": [
-        1,
-        1,
-        15,
-        15
-      ],
-      "availability": "runtime_required"
-    },
-    {
-      "id": "ui.artwork.directorate.unit_role.jammer.p24",
-      "logicalRole": "unit_role.jammer",
-      "file": "unit_role/jammer_24.png",
-      "editableSource": "unit_role/jammer.svg",
-      "width": 24,
-      "height": 24,
-      "insets": [
-        0,
-        0,
-        0,
-        0
-      ],
-      "contentPadding": [
-        0,
-        0,
-        0,
-        0
-      ],
-      "minimumSize": [
-        24,
-        24
-      ],
-      "scaling": "fixed",
-      "edgePolicy": "stretch",
-      "centerPolicy": "stretch",
-      "alphaMode": "straight",
-      "sha256": "2263270d698c6a73ecc923ec866a703a15cb1cc99570a57cbf3da0ce7631ddff",
-      "editableSha256": "1ca42a91f236968301ae882a09a180a376e1c20183561a7305bd86d38316c5d2",
-      "visibleBounds": [
-        1,
-        1,
-        23,
-        23
-      ],
-      "availability": "runtime_required"
-    },
-    {
-      "id": "ui.artwork.directorate.unit_role.jammer.p32",
-      "logicalRole": "unit_role.jammer",
-      "file": "unit_role/jammer_32.png",
-      "editableSource": "unit_role/jammer.svg",
-      "width": 32,
-      "height": 32,
-      "insets": [
-        0,
-        0,
-        0,
-        0
-      ],
-      "contentPadding": [
-        0,
-        0,
-        0,
-        0
-      ],
-      "minimumSize": [
-        32,
-        32
-      ],
-      "scaling": "fixed",
-      "edgePolicy": "stretch",
-      "centerPolicy": "stretch",
-      "alphaMode": "straight",
-      "sha256": "1596a683a1e688e5c05818a398601055423af59ecead409b653c48d028c44fb8",
-      "editableSha256": "1ca42a91f236968301ae882a09a180a376e1c20183561a7305bd86d38316c5d2",
-      "visibleBounds": [
-        2,
-        1,
-        31,
-        31
-      ],
-      "availability": "runtime_required"
-    },
-    {
-      "id": "ui.artwork.directorate.unit_role.jammer.p48",
-      "logicalRole": "unit_role.jammer",
-      "file": "unit_role/jammer_48.png",
-      "editableSource": "unit_role/jammer.svg",
-      "width": 48,
-      "height": 48,
-      "insets": [
-        0,
-        0,
-        0,
-        0
-      ],
-      "contentPadding": [
-        0,
-        0,
-        0,
-        0
-      ],
-      "minimumSize": [
-        48,
-        48
-      ],
-      "scaling": "fixed",
-      "edgePolicy": "stretch",
-      "centerPolicy": "stretch",
-      "alphaMode": "straight",
-      "sha256": "114f9a5f5c7ff06e26e287c7a72ac3de06e2ec7f3989d1c7008e2919ecc4fd60",
-      "editableSha256": "1ca42a91f236968301ae882a09a180a376e1c20183561a7305bd86d38316c5d2",
-      "visibleBounds": [
-        1,
-        1,
-        47,
-        47
-      ],
-      "availability": "runtime_required"
-    },
-    {
-      "id": "ui.artwork.directorate.unit_role.jammer.p64",
-      "logicalRole": "unit_role.jammer",
-      "file": "unit_role/jammer_64.png",
-      "editableSource": "unit_role/jammer.svg",
-      "width": 64,
-      "height": 64,
-      "insets": [
-        0,
-        0,
-        0,
-        0
-      ],
-      "contentPadding": [
-        0,
-        0,
-        0,
-        0
-      ],
-      "minimumSize": [
-        64,
-        64
-      ],
-      "scaling": "fixed",
-      "edgePolicy": "stretch",
-      "centerPolicy": "stretch",
-      "alphaMode": "straight",
-      "sha256": "4141f700ddf806f3b14ded625503c3f6f8a87ee5c99b44bf6c7bb219c2ea89aa",
-      "editableSha256": "1ca42a91f236968301ae882a09a180a376e1c20183561a7305bd86d38316c5d2",
-      "visibleBounds": [
-        3,
-        1,
-        62,
-        62
-      ],
-      "availability": "runtime_required"
-    },
-    {
       "id": "ui.artwork.directorate.unit_role.logistics.p16",
       "logicalRole": "unit_role.logistics",
       "file": "unit_role/logistics_16.png",
@@ -20332,6 +20332,191 @@
       "availability": "runtime_required"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.marksman.p16",
+      "logicalRole": "unit_role.marksman",
+      "file": "unit_role/marksman_16.png",
+      "editableSource": "unit_role/marksman.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        16,
+        16
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "371298f0489642a412b070cee4e20d1991a7b7d0591d3a320f984ec08b718c22",
+      "editableSha256": "c7dcb06a3d3e1f7d4de07b522150f9251937db33e768e4e515eb4af08a261153",
+      "visibleBounds": [
+        1,
+        3,
+        15,
+        14
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.marksman.p24",
+      "logicalRole": "unit_role.marksman",
+      "file": "unit_role/marksman_24.png",
+      "editableSource": "unit_role/marksman.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        24,
+        24
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "4649a4248b8be61386f97e66f13e8d731ee0c664d702f12e96738c9b2b106a4a",
+      "editableSha256": "c7dcb06a3d3e1f7d4de07b522150f9251937db33e768e4e515eb4af08a261153",
+      "visibleBounds": [
+        1,
+        4,
+        23,
+        21
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.marksman.p32",
+      "logicalRole": "unit_role.marksman",
+      "file": "unit_role/marksman_32.png",
+      "editableSource": "unit_role/marksman.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        32,
+        32
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "4ee3d3cb251a9b0aea4b6ff192d38e26521ded8d27f7ec80fd52e5f45fb0f7b2",
+      "editableSha256": "c7dcb06a3d3e1f7d4de07b522150f9251937db33e768e4e515eb4af08a261153",
+      "visibleBounds": [
+        1,
+        6,
+        31,
+        29
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.marksman.p48",
+      "logicalRole": "unit_role.marksman",
+      "file": "unit_role/marksman_48.png",
+      "editableSource": "unit_role/marksman.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        48,
+        48
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "76c65e77c8af106ce980353e5ebdc7c573f7039891d02f7c925c1a505d6418a9",
+      "editableSha256": "c7dcb06a3d3e1f7d4de07b522150f9251937db33e768e4e515eb4af08a261153",
+      "visibleBounds": [
+        1,
+        9,
+        47,
+        41
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.marksman.p64",
+      "logicalRole": "unit_role.marksman",
+      "file": "unit_role/marksman_64.png",
+      "editableSource": "unit_role/marksman.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        64,
+        64
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "a86572d98cc74f667f8054a51561984342f1edcc782d019dfbe576caa3714489",
+      "editableSha256": "c7dcb06a3d3e1f7d4de07b522150f9251937db33e768e4e515eb4af08a261153",
+      "visibleBounds": [
+        1,
+        12,
+        62,
+        55
+      ],
+      "availability": "runtime_required"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.medic.p16",
       "logicalRole": "unit_role.medic",
       "file": "unit_role/medic_16.png",
@@ -20513,6 +20698,191 @@
         7,
         58,
         56
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.missile_carrier.p16",
+      "logicalRole": "unit_role.missile_carrier",
+      "file": "unit_role/missile_carrier_16.png",
+      "editableSource": "unit_role/missile_carrier.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        16,
+        16
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "28726ed78ec3768068ca0218f1ed48a6328d076e72b6af328e8ef8253e2f79b2",
+      "editableSha256": "5b6b03e4d54be8f95a3ab9d65bffaafc050086c2c44706e4c5505cbeee1d31e9",
+      "visibleBounds": [
+        1,
+        2,
+        15,
+        15
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.missile_carrier.p24",
+      "logicalRole": "unit_role.missile_carrier",
+      "file": "unit_role/missile_carrier_24.png",
+      "editableSource": "unit_role/missile_carrier.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        24,
+        24
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "5e803d631e63cd81182fb6b34107cf8493f6208bc1358cdce459146315334038",
+      "editableSha256": "5b6b03e4d54be8f95a3ab9d65bffaafc050086c2c44706e4c5505cbeee1d31e9",
+      "visibleBounds": [
+        1,
+        1,
+        23,
+        22
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.missile_carrier.p32",
+      "logicalRole": "unit_role.missile_carrier",
+      "file": "unit_role/missile_carrier_32.png",
+      "editableSource": "unit_role/missile_carrier.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        32,
+        32
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "4413309b1c3eda59ed1f825ad7a02fb856a3855e0a9a1945f4dbaf9b29a6121a",
+      "editableSha256": "5b6b03e4d54be8f95a3ab9d65bffaafc050086c2c44706e4c5505cbeee1d31e9",
+      "visibleBounds": [
+        1,
+        3,
+        30,
+        31
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.missile_carrier.p48",
+      "logicalRole": "unit_role.missile_carrier",
+      "file": "unit_role/missile_carrier_48.png",
+      "editableSource": "unit_role/missile_carrier.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        48,
+        48
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "212a73d8643ec7c07d7effbc86de0be41fdacdc6f98282e02186ca23f464759e",
+      "editableSha256": "5b6b03e4d54be8f95a3ab9d65bffaafc050086c2c44706e4c5505cbeee1d31e9",
+      "visibleBounds": [
+        3,
+        6,
+        45,
+        45
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.missile_carrier.p64",
+      "logicalRole": "unit_role.missile_carrier",
+      "file": "unit_role/missile_carrier_64.png",
+      "editableSource": "unit_role/missile_carrier.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        64,
+        64
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "79d51c9049803ddcf828c7bc4cdfff702114a563d9fe2b39e076f7281dae59b1",
+      "editableSha256": "5b6b03e4d54be8f95a3ab9d65bffaafc050086c2c44706e4c5505cbeee1d31e9",
+      "visibleBounds": [
+        4,
+        8,
+        59,
+        58
       ],
       "availability": "runtime_required"
     },
@@ -20887,6 +21257,191 @@
       "availability": "runtime_required"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.patrol_vehicle.p16",
+      "logicalRole": "unit_role.patrol_vehicle",
+      "file": "unit_role/patrol_vehicle_16.png",
+      "editableSource": "unit_role/patrol_vehicle.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        16,
+        16
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "467d9799abf45f4679c98067fdd4cbdc9185a2dd91676fe5617b9761d89fbccf",
+      "editableSha256": "d399b9421c8b9bfb15942ae9b3d6f034e9a5c68615c21a0f9ecc5893cc89768d",
+      "visibleBounds": [
+        1,
+        2,
+        15,
+        15
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.patrol_vehicle.p24",
+      "logicalRole": "unit_role.patrol_vehicle",
+      "file": "unit_role/patrol_vehicle_24.png",
+      "editableSource": "unit_role/patrol_vehicle.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        24,
+        24
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "d55fb7127a86930e483d0d688b186097b9f82eae716fc45a159f6bccb08500d1",
+      "editableSha256": "d399b9421c8b9bfb15942ae9b3d6f034e9a5c68615c21a0f9ecc5893cc89768d",
+      "visibleBounds": [
+        1,
+        1,
+        23,
+        23
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.patrol_vehicle.p32",
+      "logicalRole": "unit_role.patrol_vehicle",
+      "file": "unit_role/patrol_vehicle_32.png",
+      "editableSource": "unit_role/patrol_vehicle.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        32,
+        32
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "0e8801621506ef6d2472c24ffd6a2196fa82708c8ecb0b34c6a8e3134191d20e",
+      "editableSha256": "d399b9421c8b9bfb15942ae9b3d6f034e9a5c68615c21a0f9ecc5893cc89768d",
+      "visibleBounds": [
+        1,
+        2,
+        31,
+        31
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.patrol_vehicle.p48",
+      "logicalRole": "unit_role.patrol_vehicle",
+      "file": "unit_role/patrol_vehicle_48.png",
+      "editableSource": "unit_role/patrol_vehicle.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        48,
+        48
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "f374981303cd484618def8a2c6af62bb20fbd2227c6d5c5ffb7126900191a774",
+      "editableSha256": "d399b9421c8b9bfb15942ae9b3d6f034e9a5c68615c21a0f9ecc5893cc89768d",
+      "visibleBounds": [
+        2,
+        4,
+        47,
+        46
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.patrol_vehicle.p64",
+      "logicalRole": "unit_role.patrol_vehicle",
+      "file": "unit_role/patrol_vehicle_64.png",
+      "editableSource": "unit_role/patrol_vehicle.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        64,
+        64
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "dc11268d6e8fe8602886e7a54eaefc80d0f2af9752256f24b98ff01d3e55bb11",
+      "editableSha256": "d399b9421c8b9bfb15942ae9b3d6f034e9a5c68615c21a0f9ecc5893cc89768d",
+      "visibleBounds": [
+        3,
+        8,
+        62,
+        62
+      ],
+      "availability": "runtime_required"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.reconnaissance.p16",
       "logicalRole": "unit_role.reconnaissance",
       "file": "unit_role/reconnaissance_16.png",
@@ -21257,10 +21812,10 @@
       "availability": "runtime_required"
     },
     {
-      "id": "ui.artwork.directorate.unit_role.strike_drone.p16",
-      "logicalRole": "unit_role.strike_drone",
-      "file": "unit_role/strike_drone_16.png",
-      "editableSource": "unit_role/strike_drone.svg",
+      "id": "ui.artwork.directorate.unit_role.troop_truck.p16",
+      "logicalRole": "unit_role.troop_truck",
+      "file": "unit_role/troop_truck_16.png",
+      "editableSource": "unit_role/troop_truck.svg",
       "width": 16,
       "height": 16,
       "insets": [
@@ -21283,21 +21838,21 @@
       "edgePolicy": "stretch",
       "centerPolicy": "stretch",
       "alphaMode": "straight",
-      "sha256": "4790bc45a38dbdbfcf909ceca143491233ce651e90742f3f071aa061d896d41e",
-      "editableSha256": "29ee774bf2677317f69cdab7d94bbc2b74f7c3710fc433a84f943ca4e9502908",
+      "sha256": "035cda65c304d34c0d0d4356f0a52b62650737d7c6eb7cd5a7cec61be128a170",
+      "editableSha256": "36826b872f81155fe740744a4ff2a3e7695202bff24df56fb7df18b51048772e",
       "visibleBounds": [
         1,
-        1,
+        2,
         15,
         15
       ],
       "availability": "runtime_required"
     },
     {
-      "id": "ui.artwork.directorate.unit_role.strike_drone.p24",
-      "logicalRole": "unit_role.strike_drone",
-      "file": "unit_role/strike_drone_24.png",
-      "editableSource": "unit_role/strike_drone.svg",
+      "id": "ui.artwork.directorate.unit_role.troop_truck.p24",
+      "logicalRole": "unit_role.troop_truck",
+      "file": "unit_role/troop_truck_24.png",
+      "editableSource": "unit_role/troop_truck.svg",
       "width": 24,
       "height": 24,
       "insets": [
@@ -21320,21 +21875,21 @@
       "edgePolicy": "stretch",
       "centerPolicy": "stretch",
       "alphaMode": "straight",
-      "sha256": "7d7ae4ef2a88754619cbcc8f0303c9a269b3ffe3a7d3ffe1d018a770b53c4698",
-      "editableSha256": "29ee774bf2677317f69cdab7d94bbc2b74f7c3710fc433a84f943ca4e9502908",
+      "sha256": "cdbb6f4d1012d70d917a5e6482f78b338d99b2f30614d873c4fddb9806e4f4b2",
+      "editableSha256": "36826b872f81155fe740744a4ff2a3e7695202bff24df56fb7df18b51048772e",
       "visibleBounds": [
         1,
-        2,
+        3,
         23,
         23
       ],
       "availability": "runtime_required"
     },
     {
-      "id": "ui.artwork.directorate.unit_role.strike_drone.p32",
-      "logicalRole": "unit_role.strike_drone",
-      "file": "unit_role/strike_drone_32.png",
-      "editableSource": "unit_role/strike_drone.svg",
+      "id": "ui.artwork.directorate.unit_role.troop_truck.p32",
+      "logicalRole": "unit_role.troop_truck",
+      "file": "unit_role/troop_truck_32.png",
+      "editableSource": "unit_role/troop_truck.svg",
       "width": 32,
       "height": 32,
       "insets": [
@@ -21357,21 +21912,21 @@
       "edgePolicy": "stretch",
       "centerPolicy": "stretch",
       "alphaMode": "straight",
-      "sha256": "ceba9a829bcbe66e39b042ee4836def91f0489ed7a45840d21b8295252b98c7a",
-      "editableSha256": "29ee774bf2677317f69cdab7d94bbc2b74f7c3710fc433a84f943ca4e9502908",
+      "sha256": "6402373e71f5c16f125473d86fad9a4566a1b58a4996377407036477fa84efed",
+      "editableSha256": "36826b872f81155fe740744a4ff2a3e7695202bff24df56fb7df18b51048772e",
       "visibleBounds": [
         1,
-        2,
+        5,
         31,
-        30
+        31
       ],
       "availability": "runtime_required"
     },
     {
-      "id": "ui.artwork.directorate.unit_role.strike_drone.p48",
-      "logicalRole": "unit_role.strike_drone",
-      "file": "unit_role/strike_drone_48.png",
-      "editableSource": "unit_role/strike_drone.svg",
+      "id": "ui.artwork.directorate.unit_role.troop_truck.p48",
+      "logicalRole": "unit_role.troop_truck",
+      "file": "unit_role/troop_truck_48.png",
+      "editableSource": "unit_role/troop_truck.svg",
       "width": 48,
       "height": 48,
       "insets": [
@@ -21394,21 +21949,21 @@
       "edgePolicy": "stretch",
       "centerPolicy": "stretch",
       "alphaMode": "straight",
-      "sha256": "cc8b6988c66432fe0b0ad77ef798b9fff30f8d70fc13eca7c251d8fff19e532c",
-      "editableSha256": "29ee774bf2677317f69cdab7d94bbc2b74f7c3710fc433a84f943ca4e9502908",
+      "sha256": "1306747e1be1ed84fe5fa0080564630ace24c04e4435a7f6fbeb1ebf99cb6174",
+      "editableSha256": "36826b872f81155fe740744a4ff2a3e7695202bff24df56fb7df18b51048772e",
       "visibleBounds": [
-        1,
-        4,
-        47,
-        44
+        2,
+        7,
+        46,
+        46
       ],
       "availability": "runtime_required"
     },
     {
-      "id": "ui.artwork.directorate.unit_role.strike_drone.p64",
-      "logicalRole": "unit_role.strike_drone",
-      "file": "unit_role/strike_drone_64.png",
-      "editableSource": "unit_role/strike_drone.svg",
+      "id": "ui.artwork.directorate.unit_role.troop_truck.p64",
+      "logicalRole": "unit_role.troop_truck",
+      "file": "unit_role/troop_truck_64.png",
+      "editableSource": "unit_role/troop_truck.svg",
       "width": 64,
       "height": 64,
       "insets": [
@@ -21431,13 +21986,13 @@
       "edgePolicy": "stretch",
       "centerPolicy": "stretch",
       "alphaMode": "straight",
-      "sha256": "b0f5a4a04bf0cf5a8ccc86e01d01d4264092686b3bcda6aac2d7b0d38dc8ddd7",
-      "editableSha256": "29ee774bf2677317f69cdab7d94bbc2b74f7c3710fc433a84f943ca4e9502908",
+      "sha256": "04c0196e84a4dd2e36c88e1088a622cee220d43e2b81db9014135082eff03cb6",
+      "editableSha256": "36826b872f81155fe740744a4ff2a3e7695202bff24df56fb7df18b51048772e",
       "visibleBounds": [
-        1,
-        5,
-        63,
-        59
+        2,
+        10,
+        61,
+        61
       ],
       "availability": "runtime_required"
     },
@@ -32055,6 +32610,561 @@
       "meshRuntimeHash": "c185763583d7f719ac911dadcb74682bab6929fb11c2ccfeadf3ee96c6e0637d",
       "requiresIdentifiedPermittedReadModel": true,
       "nativeCaptureFile": "building_13_256.png"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.drone.p16",
+      "logicalRole": "unit_role.drone",
+      "file": "unit_role/drone_16.png",
+      "editableSource": "unit_role/drone.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        16,
+        16
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "836e827b105777cffbc98d5d1bd9d082c5881aa264438c21169b0c581a850e32",
+      "editableSha256": "7b91c37bb3a22f4b3bf3cb72c2636ae0bcd74affa14321ee7ba42f6894f7fe32",
+      "visibleBounds": [
+        1,
+        1,
+        15,
+        15
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.drone.p24",
+      "logicalRole": "unit_role.drone",
+      "file": "unit_role/drone_24.png",
+      "editableSource": "unit_role/drone.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        24,
+        24
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "62ff66744ab27b1da2652ef6962e5f5d6719fa360ce43a7c767d183c3985cc55",
+      "editableSha256": "7b91c37bb3a22f4b3bf3cb72c2636ae0bcd74affa14321ee7ba42f6894f7fe32",
+      "visibleBounds": [
+        1,
+        1,
+        23,
+        23
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.drone.p32",
+      "logicalRole": "unit_role.drone",
+      "file": "unit_role/drone_32.png",
+      "editableSource": "unit_role/drone.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        32,
+        32
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "2195a690ec7309ee7a2c3953fafea3d0506ff77fa3cf81ec3648468434e8c9e6",
+      "editableSha256": "7b91c37bb3a22f4b3bf3cb72c2636ae0bcd74affa14321ee7ba42f6894f7fe32",
+      "visibleBounds": [
+        1,
+        1,
+        31,
+        31
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.drone.p48",
+      "logicalRole": "unit_role.drone",
+      "file": "unit_role/drone_48.png",
+      "editableSource": "unit_role/drone.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        48,
+        48
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "a89bd9afb237473a8af2fd633ea3dfa1c168f357126f2d7b88a081681ad63cb3",
+      "editableSha256": "7b91c37bb3a22f4b3bf3cb72c2636ae0bcd74affa14321ee7ba42f6894f7fe32",
+      "visibleBounds": [
+        1,
+        1,
+        47,
+        47
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.drone.p64",
+      "logicalRole": "unit_role.drone",
+      "file": "unit_role/drone_64.png",
+      "editableSource": "unit_role/drone.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        64,
+        64
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "8ad950135f9cee3bdc92020ae0e835591ce2e5147b1d9ef92b13e728c1ed15ed",
+      "editableSha256": "7b91c37bb3a22f4b3bf3cb72c2636ae0bcd74affa14321ee7ba42f6894f7fe32",
+      "visibleBounds": [
+        1,
+        1,
+        63,
+        63
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.strike_drone.p16",
+      "logicalRole": "unit_role.strike_drone",
+      "file": "unit_role/strike_drone_16.png",
+      "editableSource": "unit_role/strike_drone.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        16,
+        16
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "4790bc45a38dbdbfcf909ceca143491233ce651e90742f3f071aa061d896d41e",
+      "editableSha256": "29ee774bf2677317f69cdab7d94bbc2b74f7c3710fc433a84f943ca4e9502908",
+      "visibleBounds": [
+        1,
+        1,
+        15,
+        15
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.strike_drone.p24",
+      "logicalRole": "unit_role.strike_drone",
+      "file": "unit_role/strike_drone_24.png",
+      "editableSource": "unit_role/strike_drone.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        24,
+        24
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "7d7ae4ef2a88754619cbcc8f0303c9a269b3ffe3a7d3ffe1d018a770b53c4698",
+      "editableSha256": "29ee774bf2677317f69cdab7d94bbc2b74f7c3710fc433a84f943ca4e9502908",
+      "visibleBounds": [
+        1,
+        2,
+        23,
+        23
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.strike_drone.p32",
+      "logicalRole": "unit_role.strike_drone",
+      "file": "unit_role/strike_drone_32.png",
+      "editableSource": "unit_role/strike_drone.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        32,
+        32
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "ceba9a829bcbe66e39b042ee4836def91f0489ed7a45840d21b8295252b98c7a",
+      "editableSha256": "29ee774bf2677317f69cdab7d94bbc2b74f7c3710fc433a84f943ca4e9502908",
+      "visibleBounds": [
+        1,
+        2,
+        31,
+        30
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.strike_drone.p48",
+      "logicalRole": "unit_role.strike_drone",
+      "file": "unit_role/strike_drone_48.png",
+      "editableSource": "unit_role/strike_drone.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        48,
+        48
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "cc8b6988c66432fe0b0ad77ef798b9fff30f8d70fc13eca7c251d8fff19e532c",
+      "editableSha256": "29ee774bf2677317f69cdab7d94bbc2b74f7c3710fc433a84f943ca4e9502908",
+      "visibleBounds": [
+        1,
+        4,
+        47,
+        44
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.strike_drone.p64",
+      "logicalRole": "unit_role.strike_drone",
+      "file": "unit_role/strike_drone_64.png",
+      "editableSource": "unit_role/strike_drone.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        64,
+        64
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "b0f5a4a04bf0cf5a8ccc86e01d01d4264092686b3bcda6aac2d7b0d38dc8ddd7",
+      "editableSha256": "29ee774bf2677317f69cdab7d94bbc2b74f7c3710fc433a84f943ca4e9502908",
+      "visibleBounds": [
+        1,
+        5,
+        63,
+        59
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.jammer.p16",
+      "logicalRole": "unit_role.jammer",
+      "file": "unit_role/jammer_16.png",
+      "editableSource": "unit_role/jammer.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        16,
+        16
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "a5a4e3db1420b663fa3dbaec7de616895b71c61fd6904e51623920ebd9d0d33f",
+      "editableSha256": "1ca42a91f236968301ae882a09a180a376e1c20183561a7305bd86d38316c5d2",
+      "visibleBounds": [
+        1,
+        1,
+        15,
+        15
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.jammer.p24",
+      "logicalRole": "unit_role.jammer",
+      "file": "unit_role/jammer_24.png",
+      "editableSource": "unit_role/jammer.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        24,
+        24
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "2263270d698c6a73ecc923ec866a703a15cb1cc99570a57cbf3da0ce7631ddff",
+      "editableSha256": "1ca42a91f236968301ae882a09a180a376e1c20183561a7305bd86d38316c5d2",
+      "visibleBounds": [
+        1,
+        1,
+        23,
+        23
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.jammer.p32",
+      "logicalRole": "unit_role.jammer",
+      "file": "unit_role/jammer_32.png",
+      "editableSource": "unit_role/jammer.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        32,
+        32
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "1596a683a1e688e5c05818a398601055423af59ecead409b653c48d028c44fb8",
+      "editableSha256": "1ca42a91f236968301ae882a09a180a376e1c20183561a7305bd86d38316c5d2",
+      "visibleBounds": [
+        2,
+        1,
+        31,
+        31
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.jammer.p48",
+      "logicalRole": "unit_role.jammer",
+      "file": "unit_role/jammer_48.png",
+      "editableSource": "unit_role/jammer.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        48,
+        48
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "114f9a5f5c7ff06e26e287c7a72ac3de06e2ec7f3989d1c7008e2919ecc4fd60",
+      "editableSha256": "1ca42a91f236968301ae882a09a180a376e1c20183561a7305bd86d38316c5d2",
+      "visibleBounds": [
+        1,
+        1,
+        47,
+        47
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.jammer.p64",
+      "logicalRole": "unit_role.jammer",
+      "file": "unit_role/jammer_64.png",
+      "editableSource": "unit_role/jammer.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        64,
+        64
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "4141f700ddf806f3b14ded625503c3f6f8a87ee5c99b44bf6c7bb219c2ea89aa",
+      "editableSha256": "1ca42a91f236968301ae882a09a180a376e1c20183561a7305bd86d38316c5d2",
+      "visibleBounds": [
+        3,
+        1,
+        62,
+        62
+      ],
+      "availability": "runtime_required"
     }
   ],
   "bindings": [
@@ -32207,23 +33317,44 @@
     },
     {
       "domain": "RtsUiIcon",
-      "member": "UnitDrone",
-      "role": "unit_role.drone",
-      "legacyAssetId": "ui.icon.unit_role.drone",
+      "member": "Marksman",
+      "role": "unit_role.marksman",
+      "legacyAssetId": "ui.icon.unit_role.marksman",
       "availability": "runtime_required"
     },
     {
       "domain": "RtsUiIcon",
-      "member": "UnitStrikeDrone",
-      "role": "unit_role.strike_drone",
-      "legacyAssetId": "ui.icon.unit_role.strike_drone",
+      "member": "UnitPatrol",
+      "role": "unit_role.patrol_vehicle",
+      "legacyAssetId": "ui.icon.unit_role.patrol_vehicle",
       "availability": "runtime_required"
     },
     {
       "domain": "RtsUiIcon",
-      "member": "UnitJammer",
-      "role": "unit_role.jammer",
-      "legacyAssetId": "ui.icon.unit_role.jammer",
+      "member": "Icon",
+      "role": "unit_role.assault_squad",
+      "legacyAssetId": "ui.icon.unit_role.assault_squad",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "RtsUiIcon",
+      "member": "UnitTroopTruck",
+      "role": "unit_role.troop_truck",
+      "legacyAssetId": "ui.icon.unit_role.troop_truck",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "RtsUiIcon",
+      "member": "UnitArmouredCarrier",
+      "role": "unit_role.armoured_carrier",
+      "legacyAssetId": "ui.icon.unit_role.armoured_carrier",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "RtsUiIcon",
+      "member": "Icon",
+      "role": "unit_role.missile_carrier",
+      "legacyAssetId": "ui.icon.unit_role.missile_carrier",
       "availability": "runtime_required"
     },
     {
@@ -32827,26 +33958,20 @@
     },
     {
       "domain": "PlayerActionRequestKind",
-      "member": "BeginDroneTargeting",
-      "role": "unit_role.drone",
+      "member": "CrewsFirst",
+      "role": "command.attack",
       "availability": "runtime_required"
     },
     {
       "domain": "PlayerActionRequestKind",
-      "member": "SubmitDrone",
-      "role": "unit_role.drone",
+      "member": "SpecialistsFirst",
+      "role": "command.attack",
       "availability": "runtime_required"
     },
     {
       "domain": "PlayerActionRequestKind",
-      "member": "SetFlightHeight",
-      "role": "command.move",
-      "availability": "runtime_required"
-    },
-    {
-      "domain": "PlayerActionRequestKind",
-      "member": "SwitchJammer",
-      "role": "unit_role.jammer",
+      "member": "NearestFirst",
+      "role": "command.attack",
       "availability": "runtime_required"
     },
     {
@@ -33213,18 +34338,6 @@
       "domain": "TacticalTargetingMode",
       "member": "Protect",
       "role": "command.hold",
-      "availability": "runtime_required"
-    },
-    {
-      "domain": "TacticalTargetingMode",
-      "member": "Drone",
-      "role": "unit_role.drone",
-      "availability": "runtime_required"
-    },
-    {
-      "domain": "TacticalTargetingMode",
-      "member": "DroneCircle",
-      "role": "unit_role.drone",
       "availability": "runtime_required"
     },
     {
@@ -33704,13 +34817,6 @@
       "dynamicLabelRequired": true
     },
     {
-      "domain": "TechnologyId",
-      "member": "5",
-      "role": "unit_role.drone",
-      "availability": "runtime_required",
-      "dynamicLabelRequired": true
-    },
-    {
       "domain": "PauseMenuCommand",
       "member": "RetryPractice",
       "role": "utility.play",
@@ -33862,12 +34968,6 @@
       "domain": "GameplayAction",
       "member": "Protect",
       "role": "command.hold",
-      "availability": "runtime_required"
-    },
-    {
-      "domain": "GameplayAction",
-      "member": "Drone",
-      "role": "unit_role.drone",
       "availability": "runtime_required"
     },
     {
@@ -34044,6 +35144,76 @@
       "role": "utility.display",
       "availability": "runtime_required",
       "dynamicLabelRequired": true
+    },
+    {
+      "domain": "RtsUiIcon",
+      "member": "UnitDrone",
+      "role": "unit_role.drone",
+      "legacyAssetId": "ui.icon.unit_role.drone",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "PlayerActionRequestKind",
+      "member": "BeginDroneTargeting",
+      "role": "unit_role.drone",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "PlayerActionRequestKind",
+      "member": "SubmitDrone",
+      "role": "unit_role.drone",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "PlayerActionRequestKind",
+      "member": "SetFlightHeight",
+      "role": "command.move",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "TacticalTargetingMode",
+      "member": "Drone",
+      "role": "unit_role.drone",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "TacticalTargetingMode",
+      "member": "DroneCircle",
+      "role": "unit_role.drone",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "GameplayAction",
+      "member": "Drone",
+      "role": "unit_role.drone",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "RtsUiIcon",
+      "member": "UnitStrikeDrone",
+      "role": "unit_role.strike_drone",
+      "legacyAssetId": "ui.icon.unit_role.strike_drone",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "TechnologyId",
+      "member": "5",
+      "role": "unit_role.drone",
+      "availability": "runtime_required",
+      "dynamicLabelRequired": true
+    },
+    {
+      "domain": "RtsUiIcon",
+      "member": "UnitJammer",
+      "role": "unit_role.jammer",
+      "legacyAssetId": "ui.icon.unit_role.jammer",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "PlayerActionRequestKind",
+      "member": "SwitchJammer",
+      "role": "unit_role.jammer",
+      "availability": "runtime_required"
     }
   ],
   "referenceOnly": [
