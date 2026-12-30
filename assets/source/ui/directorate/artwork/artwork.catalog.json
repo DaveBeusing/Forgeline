@@ -33771,11 +33771,6 @@
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     },
     {
-      "domain": "UnitId",
-      "member": "40",
-      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
-    },
-    {
       "role": "cursor.*.p16",
       "reason": "Inspection-only: action badge is too small; intended cursor sizes begin at 24 pixels; no runtime definitions."
     },
