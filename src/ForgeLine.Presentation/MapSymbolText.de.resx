@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+<resheader name="resmimetype"><value>text/microsoft-resx</value></resheader><resheader name="version"><value>2.0</value></resheader>
+  <data name="Own" xml:space="preserve"><value>EIGENE</value></data>
+  <data name="Enemy" xml:space="preserve"><value>GEGNER</value></data>
+  <data name="Neutral" xml:space="preserve"><value>NEUTRAL</value></data>
+  <data name="Unknown" xml:space="preserve"><value>UNBEKANNT</value></data>
+  <data name="Report" xml:space="preserve"><value>ALTE MELDUNG</value></data>
+  <data name="SymbolUnidentified" xml:space="preserve"><value>NICHT ERKANNT</value></data>
+  <data name="SymbolInfantry" xml:space="preserve"><value>INFANTERIE</value></data>
+  <data name="SymbolMachineGun" xml:space="preserve"><value>MASCHINENGEWEHR</value></data>
+  <data name="SymbolAntiTank" xml:space="preserve"><value>PANZERABWEHR</value></data>
+  <data name="SymbolMortar" xml:space="preserve"><value>MÖRSER</value></data>
+  <data name="SymbolMarksman" xml:space="preserve"><value>SCHARFSCHÜTZE</value></data>
+  <data name="SymbolMedic" xml:space="preserve"><value>SANITÄTER</value></data>
+  <data name="SymbolEngineer" xml:space="preserve"><value>PIONIERE</value></data>
+  <data name="SymbolReconnaissance" xml:space="preserve"><value>AUFKLÄRUNG</value></data>
+  <data name="SymbolArmor" xml:space="preserve"><value>PANZER</value></data>
+  <data name="SymbolLightArmor" xml:space="preserve"><value>LEICHTER PANZER</value></data>
+  <data name="SymbolHeavyArmor" xml:space="preserve"><value>STURMPANZER</value></data>
+  <data name="SymbolInfantryCarrier" xml:space="preserve"><value>SCHÜTZENPANZER</value></data>
+  <data name="SymbolArtillery" xml:space="preserve"><value>ARTILLERIE</value></data>
+  <data name="SymbolAirDefence" xml:space="preserve"><value>FLUGABWEHR</value></data>
+  <data name="SymbolCargo" xml:space="preserve"><value>FRACHT</value></data>
+  <data name="SymbolSupply" xml:space="preserve"><value>VERSORGUNGSFAHRZEUG</value></data>
+  <data name="SymbolHelicopter" xml:space="preserve"><value>HUBSCHRAUBER</value></data>
+  <data name="SymbolAircraft" xml:space="preserve"><value>FLUGZEUG</value></data>
+  <data name="SymbolDrone" xml:space="preserve"><value>DROHNE</value></data>
+  <data name="SymbolObserver" xml:space="preserve"><value>BEOBACHTER</value></data>
+  <data name="SymbolAssault" xml:space="preserve"><value>STURMTRUPP</value></data>
+  <data name="SymbolPatrolVehicle" xml:space="preserve"><value>PATROUILLENWAGEN</value></data>
+  <data name="SymbolTroopTruck" xml:space="preserve"><value>MANNSCHAFTSWAGEN</value></data>
+  <data name="SymbolTroopCarrier" xml:space="preserve"><value>TRANSPORTPANZER</value></data>
+  <data name="SymbolMissileCarrier" xml:space="preserve"><value>RAKETENJAGDPANZER</value></data>
+  <data name="SymbolDroneTeam" xml:space="preserve"><value>DROHNENTRUPP</value></data>
+  <data name="SymbolAttackDrone" xml:space="preserve"><value>ANGRIFFSDROHNE</value></data>
+  <data name="SymbolJamming" xml:space="preserve"><value>STÖRFAHRZEUG</value></data>
+  <data name="SymbolCommand" xml:space="preserve"><value>FÜHRUNG</value></data>
+  <data name="SymbolRadar" xml:space="preserve"><value>RADAR</value></data>
+  <data name="SymbolExtraction" xml:space="preserve"><value>FÖRDERUNG</value></data>
+  <data name="SymbolSmelter" xml:space="preserve"><value>SCHMELZE</value></data>
+  <data name="SymbolRefinery" xml:space="preserve"><value>RAFFINERIE</value></data>
+  <data name="SymbolElectronics" xml:space="preserve"><value>ELEKTRONIK</value></data>
+  <data name="SymbolAmmunition" xml:space="preserve"><value>MUNITIONSFABRIK</value></data>
+  <data name="SymbolVehicleProduction" xml:space="preserve"><value>FAHRZEUGFABRIK</value></data>
+  <data name="SymbolInfantryProduction" xml:space="preserve"><value>KASERNE</value></data>
+  <data name="SymbolStorage" xml:space="preserve"><value>LAGER</value></data>
+  <data name="SymbolLogisticsHub" xml:space="preserve"><value>LOGISTIKZENTRUM</value></data>
+  <data name="SymbolSupplyDepot" xml:space="preserve"><value>NACHSCHUBLAGER</value></data>
+  <data name="SymbolPower" xml:space="preserve"><value>ENERGIE</value></data>
+  <data name="SymbolFortification" xml:space="preserve"><value>BEFESTIGUNG</value></data>
+  <data name="SymbolGunPosition" xml:space="preserve"><value>GESCHÜTZSTELLUNG</value></data>
+  <data name="SymbolAidStation" xml:space="preserve"><value>SANITÄTSSTATION</value></data>
+  <data name="SymbolBarbedWire" xml:space="preserve"><value>STACHELDRAHT</value></data>
+  <data name="SymbolTankTraps" xml:space="preserve"><value>PANZERSPERREN</value></data>
+  <data name="SymbolMinefield" xml:space="preserve"><value>MINENFELD</value></data>
+  <data name="SymbolBunker" xml:space="preserve"><value>BUNKER</value></data>
+</root>

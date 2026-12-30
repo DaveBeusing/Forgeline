@@ -124,7 +124,7 @@ public sealed class RadialActionLayoutTests
         int width, int height, uint dpi, float uiScale)
     {
         var hud = GameplayHudLayout.Create(width, height, dpi, uiScale);
-        Span<HudRect> occupied = stackalloc HudRect[8];
+        Span<HudRect> occupied = stackalloc HudRect[9];
 
         RadialActionLayout.ResolveObstacles(occupied, hud);
         Assert.True(occupied[7].IsEmpty);

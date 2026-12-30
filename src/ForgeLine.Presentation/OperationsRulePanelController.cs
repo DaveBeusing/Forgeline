@@ -370,7 +370,7 @@ internal sealed class OperationsRulePanelController
         if (view.Data is not null)
             for (int i = 0; i < view.Data.Rules.Count; i++)
                 if (view.Data.Rules[i].Definition.Id == view.Draft.Id)
-                    return FormattableString.Invariant($"RULE {i + 1}/{view.Data.Rules.Count} / R{view.ExpectedRevision}");
+                    return FormattableString.Invariant($"{HudText.Get("RULE")} {i + 1} / {view.Data.Rules.Count}");
         return "RULE UNAVAILABLE / RELOAD";
     }
 
@@ -379,11 +379,11 @@ internal sealed class OperationsRulePanelController
         var d = view.Draft;
         return view.Field switch
         {
-            0 => "MIN " + d.Minimum.ToString("G", CultureInfo.InvariantCulture),
-            1 => "TARGET " + d.Target.ToString("G", CultureInfo.InvariantCulture),
-            2 => "MAX " + d.Maximum.ToString("G", CultureInfo.InvariantCulture),
-            3 => "PRIORITY " + d.Priority,
-            _ => FormattableString.Invariant($"COOLDOWN {d.CooldownTicks} TICKS / {d.CooldownTicks * (view.Data?.TickDuration.TotalSeconds ?? 0):0.###}s")
+            0 => HudText.Get("MIN") + " " + d.Minimum.ToString("G", CultureInfo.InvariantCulture),
+            1 => HudText.Get("TARGET") + " " + d.Target.ToString("G", CultureInfo.InvariantCulture),
+            2 => HudText.Get("MAX") + " " + d.Maximum.ToString("G", CultureInfo.InvariantCulture),
+            3 => HudText.Get("PRIORITY") + " " + d.Priority,
+            _ => FormattableString.Invariant($"{HudText.Get("COOLDOWN")} {d.CooldownTicks * (view.Data?.TickDuration.TotalSeconds ?? 0):0.#} s")
         };
     }
 }

@@ -139,13 +139,13 @@ internal static class PlayerHoverSummaryFactory
             scenario.Services.UnitDefinitions.TryGet(unit.UnitId, out var unitDefinition))
         {
             name = unitDefinition.DisplayName;
-            icon = RtsUiIconCatalog.ResolveUnitRole(unit.UnitId);
+            icon = RtsUiIconCatalog.ResolveUnitSymbol(unit.UnitId);
         }
         else if (entities.TryGetComponent(entity, out CompletedBuilding building) &&
             scenario.Services.BuildingDefinitions.TryGet(building.BuildingId, out var buildingDefinition))
         {
             name = buildingDefinition.DisplayName;
-            icon = RtsUiIconCatalog.ResolveBuildingRole(building.BuildingId);
+            icon = RtsUiIconCatalog.ResolveBuildingSymbol(building.BuildingId);
         }
         return new(entity, scenario.Simulation.SessionId, context.Tick, PlayerHoverCategory.IdentifiedContact,
             name, icon, PlayerSelectionSummary.Empty) { EnemyRank = UnitExperienceRules.RankOf(entities, entity) };

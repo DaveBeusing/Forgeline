@@ -16,6 +16,10 @@ public readonly record struct ActionableAlert(AlertIdentity Identity, AlertSever
 {
     /// <summary>The place for FOCUS when the alert is about an area and not about one entity.</summary>
     public Vector3? Position { get; init; }
+    /// <summary>Where it happens: the area, or where the entity is now.</summary>
+    public Vector3? Place { get; init; }
+    /// <summary>The square of the map around the place.</summary>
+    public string Square { get; init; } = "";
     public bool CanFocus => Target.IsValid || Position.HasValue;
 }
 
@@ -50,6 +54,17 @@ public sealed class ActionableAlertSnapshot
             ? alert with { Label = FormattableString.Invariant($"{alert.Label} / {powerGroups} SHARED CAUSE(S){(causes.Limited ? " / LIMITED" : "")}"),
                 Target = causes.NextPowerMember(default) } : alert).ToArray(), Changes, Preferences);
     }
+    internal ActionableAlertSnapshot WithPlaces(EntityRegistry entities, in ForgeLine.World.AxisAlignedBounds world)
+    {
+        var placed = new ActionableAlert[Alerts.Count];
+        for (int i = 0; i < placed.Length; i++)
+        {
+            ActionableAlert alert = Alerts[i];
+            Vector3? place = alert.Position ?? (entities.IsAlive(alert.Target) && entities.TryGetComponent(alert.Target, out WorldTransform at) ? at.Position : null);
+            placed[i] = alert with { Place = place, Square = place is { } here ? MapGrid.Name(world, here) : "" };
+        }
+        return new(Session, Tick, Player, placed, Changes, Preferences);
+    }
     public static ActionableAlertSnapshot? Resolve(PresentationSnapshot? snapshot) =>
         snapshot is { SessionId.IsSpecified: true, PlayerExperience: { } experience, Alerts: { } alerts } &&
         alerts.Session == snapshot.SessionId && alerts.Tick == snapshot.Tick && experience.Tick == snapshot.Tick &&
@@ -82,6 +97,11 @@ public sealed class AlertLifecycleTracker
         8 => PlayerAlertState.SectorEndangered, 9 => PlayerAlertState.AirAttack,
         _ => PlayerAlertState.None
     };
+    internal static int Slot(PlayerAlertState kind)
+    {
+        for (int i = 0; i < Categories; i++) if (Kind(i) == kind) return i;
+        return 0;
+    }
     public static AlertSeverity Severity(PlayerAlertState kind) => kind switch
     {
         PlayerAlertState.CommandCoreDestroyed or PlayerAlertState.CommandCoreUnderAttack or

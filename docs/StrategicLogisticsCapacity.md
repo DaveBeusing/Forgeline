@@ -4,7 +4,7 @@
 
 ## Controls and network meaning
 
-Choose LOG in the existing minimap selector. Repeated LOG clicks filter All networks, Local conveyors, Regional Cargo, Field service orders, then All networks. F10 cycles these views before the existing Supply/Sensors/Navigation/Power/All views; OFF removes the overlay. Existing mode numeric identities are preserved. F11 remains independent minimap visibility. No additional binding, routing rule or action hierarchy is introduced.
+Choose LOG in the existing minimap selector. Repeated LOG clicks filter All networks, Local conveyors, Regional Cargo, Field service orders, then All networks. OFF removes the overlay. The situation map (F10) shows them all in its Supply layer. Existing mode numeric identities are preserved. F11 remains independent minimap visibility. No additional binding, routing rule or action hierarchy is introduced.
 
 - BELT: solid lines and triangular markers describe actual owned conveyor output connections. The copied current-tick transfer rate is OUT/s; BUF is physical buffer quantity/capacity, including reserved material. It is not available stock or a delivery promise.
 - CARGO: dashed lines and square markers describe known owned GroundRoad topology and its configured rated capacity. RESV is scheduled capacity utilization from a matching current-tick capacity observation, not physical delivered throughput. A road is not a belt and a configured road is not a predicted truck path.
