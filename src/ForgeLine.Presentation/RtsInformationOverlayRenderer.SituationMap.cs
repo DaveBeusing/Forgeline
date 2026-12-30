@@ -75,7 +75,7 @@ public sealed partial class RtsInformationOverlayRenderer
 
         float y = places.LayerKey(SituationMapLayout.Layers - 1).Bottom + 18 * s, x = places.LayerPanel.X + 14 * s, step = 28 * s;
         if (y + 6 * step > places.LayerPanel.Bottom) return;
-        _text.Add(HudText.Get("Map.Symbols"), x, y, 13 * s, ForgeLineUiPalette.TextSecondary, width, height);
+        _text.Add(HudText.Get("Map.Symbols"), x, y, 14 * s, ForgeLineUiPalette.TextSecondary, width, height);
         for (int i = 0; i < 5; i++)
         {
             MapSide side = i < 4 ? (MapSide)i : MapSide.Enemy;
@@ -93,14 +93,14 @@ public sealed partial class RtsInformationOverlayRenderer
         bool hovered = map.HasPointer && key.Contains(map.PointerPosition);
         if (on || hovered) EmitQuad(new(key.X + s, key.Y + s, key.Width - 2 * s, key.Height - 2 * s), on ? GameplayHudVisualStyle.Focus : GameplayHudVisualStyle.PanelHovered, width, height);
         Vector4 color = on ? GameplayHudVisualStyle.TextInverse : GameplayHudVisualStyle.TextPrimary;
-        float promptWidth = UiFontMetrics.Default.Measure(prompt, 13 * s, true), room = key.Width - 32 * s - promptWidth;
+        float promptWidth = UiFontMetrics.Default.Measure(prompt, 14 * s, true), room = key.Width - 32 * s - promptWidth;
         bool two = help.Length > 0 && key.Height >= 38 * s;
         float middle = key.Y + key.Height * .5f;
         Fitted(label, key.X + 11 * s, two ? middle - 18 * s : middle - 10 * s, 15 * s, on);
-        if (two) Fitted(help, key.X + 11 * s, middle + 1 * s, 12.5f * s, false);
+        if (two) Fitted(help, key.X + 11 * s, middle + 1 * s, 14 * s, false);
         var box = new HudRect(key.Right - promptWidth - 15 * s, middle - 9 * s, promptWidth + 8 * s, 18 * s);
         EmitFrame(box, 1, color with { W = .6f }, width, height);
-        _text.AddCentered(prompt, box, 13 * s, color, width, height, true);
+        _text.AddCentered(prompt, box, 14 * s, color, width, height, true);
 
         void Fitted(string words, float x, float y, float size, bool bold)
         {
@@ -423,7 +423,7 @@ public sealed partial class RtsInformationOverlayRenderer
             }
             y += 27 * s;
         }
-        _text.Add(HudText.Get("Map.BalanceNote"), area.X, y + 2 * s, 12.5f * s, ForgeLineUiPalette.TextMuted, width, height, area.Width);
+        _text.Add(HudText.Get("Map.BalanceNote"), area.X, y + 2 * s, 14 * s, ForgeLineUiPalette.TextMuted, width, height, area.Width);
     }
 
     private static string DigitLabel(int digit) => digit switch { 1 => "1", 2 => "2", 3 => "3", 4 => "4", 5 => "5", 6 => "6", 7 => "7", 8 => "8", _ => "9" };

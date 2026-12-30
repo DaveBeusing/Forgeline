@@ -150,7 +150,8 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             }
             EmitGameplayLabels(camera, gameplayOverlay, ActionableAlertLayout.Resolve(snapshot, layout).PaintedBounds, layout, context.Width, context.Height);
         }
-        if (view.MinimapEnabled)
+        // The report after a match covers the middle of the screen and needs no small map beside it.
+        if (view.MinimapEnabled && (preAlphaUx.Debrief is not { } report || !report.IsCurrent(snapshot)))
         {
             RtsMinimapFrame minimap =
                 _minimapScratch.Update(
@@ -993,7 +994,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                     GameplayHudVisualStyle.Focus, width, height);
             }
             Vector4 color = selected ? GameplayHudVisualStyle.TextInverse : GameplayHudVisualStyle.TextSecondary;
-            if (!_text.AddCentered(GameSpeed.Labels[step], button, 12.5f * scale, color, width, height, selected))
+            if (!_text.AddCentered(GameSpeed.Labels[step], button, 14 * scale, color, width, height, selected))
                 EmitText(GameSpeed.Labels[step], button.X + 6 * scale, button.Y + 6 * scale, button.Right, color, scale, width, height);
         }
         if (!speed.IsBehind) return;
@@ -1001,7 +1002,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         var text = new HudTextBuilder(buffer);
         text.Append(HudText.Get("Speed.Real"));
         text.Append(" ");
-        text.Append(speed.Achieved.GetValueOrDefault());
+        text.Append(speed.Achieved.GetValueOrDefault().ToString("0.0", HudText.Numbers));
         text.Append("x");
         EmitText(text.Written, layout.GameSpeedStepBounds(GameSpeed.Steps.Length - 1).Right + 8 * scale, row.Y + 6 * scale,
             row.Right, GameplayHudVisualStyle.Warning, scale, width, height);
@@ -1023,7 +1024,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         float x = bounds.X + 12 * scale, right = bounds.Right - 6 * scale;
         EmitText(text.Written, x, bounds.Y + 7 * scale, right, GameplayHudVisualStyle.TextPrimary, scale, width, height);
         EmitText(PauseHint(), x, bounds.Y + 28 * scale, right,
-            GameplayHudVisualStyle.TextSecondary, scale * .78f, width, height);
+            GameplayHudVisualStyle.TextSecondary, scale, width, height);
     }
 
     /// <summary>Shared floating surface: a raised frame, or a plain field with one short rail before the skin is ready.</summary>
@@ -1426,8 +1427,8 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         var label = new HudTextBuilder(buffer);
         label.Append(HudText.Get("Card.Section")); label.Append(" "); label.Append(view.Guidance.Section + 1); label.Append(" / "); label.Append(view.Guidance.SectionCount);
         label.Append(", "); label.Append(HudText.Get("Card.Page")); label.Append(" "); label.Append(view.Guidance.Page + 1); label.Append(" / "); label.Append(view.Guidance.PageCount);
-        if (!_text.Add(label.Written, panel.X + 10, panel.Bottom - 15, 14, GameplayHudVisualStyle.TextPrimary, width, height, MathF.Max(1, panel.Width - 20)))
-            EmitText(label.Written, panel.X + 10, panel.Bottom - 15, panel.Right - 10,
+        if (!_text.Add(label.Written, panel.X + 10, panel.Bottom - 20, 14, GameplayHudVisualStyle.TextPrimary, width, height, MathF.Max(1, panel.Width - 20)))
+            EmitText(label.Written, panel.X + 10, panel.Bottom - 20, panel.Right - 10,
                 GameplayHudVisualStyle.TextPrimary, 14 / UiTypography.Style(UiTextRole.Telemetry).Size, width, height);
         _text.Clip = state.Clip; _guidanceClip = state.Clip;
         if (!state.Tab.IsEmpty)
@@ -1578,16 +1579,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             return;
         }
 
-        const float BaseRowHeight = 43.0f;
-        float padding =
-            5.0f *
-            scale;
-        float headerHeight =
-            18.0f *
-            scale;
-        float rowHeight =
-            BaseRowHeight *
-            scale;
+        float padding = GameplayHudLayout.GroupPadding * scale, headerHeight = GameplayHudLayout.GroupHeader * scale, rowHeight = GameplayHudLayout.GroupRow * scale;
         int visibleRows =
             Math.Min(
                 assigned,
@@ -1621,7 +1613,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         header.Append(HudText.Get("COMBAT GROUPS"));
         header.Append(" ");
         header.Append(assigned);
-        float headerSize = 11 * scale;
+        float headerSize = 14 * scale;
         if (!_text.Add(header.Written, region.X + padding + 3 * scale, region.Y + 5 * scale, headerSize,
             GameplayHudVisualStyle.TextSecondary, width, height, region.Width * .7f, bold: true, tracking: .6f * scale))
             EmitText(header.Written, region.X + padding, region.Y + 5 * scale, region.Right - padding,
@@ -1659,16 +1651,16 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         if (!_skin.Control(card, selected: marked))
             EmitQuad(card.X, card.Y, card.Width, card.Height,
                 marked ? GameplayHudVisualStyle.PanelSelected : GameplayHudVisualStyle.PanelRaised, width, height);
-        var slot = new HudRect(card.X + 5 * scale, card.Y + 5 * scale, 16 * scale, 16 * scale);
+        var slot = new HudRect(card.X + 5 * scale, card.Y + 4 * scale, 19 * scale, 19 * scale);
         Vector4 slotColor = marked ? GameplayHudVisualStyle.Focus : GameplayHudVisualStyle.ResourceTile(default);
         if (!_skin.Tile(slot, slotColor)) EmitQuad(slot.X, slot.Y, slot.Width, slot.Height, slotColor, width, height);
         var text = new HudTextBuilder(buffer);
         text.Append(group.Slot);
         Vector4 slotText = marked ? GameplayHudVisualStyle.TextInverse : GameplayHudVisualStyle.TextPrimary;
-        if (!_text.AddCentered(text.Written, slot, 12 * scale, slotText, width, height, bold: true))
+        if (!_text.AddCentered(text.Written, slot, 14 * scale, slotText, width, height, bold: true))
             EmitText(text.Written, slot.X + 4 * scale, slot.Y + 4 * scale, slot.Right, slotText, scale * .7f, width, height);
 
-        float line = 12 * scale, textX = slot.Right + 6 * scale, right = card.Right - 6 * scale;
+        float line = 14 * scale, textX = slot.Right + 6 * scale, right = card.Right - 6 * scale;
         text = new HudTextBuilder(buffer);
         // A group without a name of its own shows the word in the player's language.
         if (group.Label.StartsWith("GROUP ", StringComparison.Ordinal) && int.TryParse(group.Label.AsSpan(6), out int number) && number == group.Slot) { text.Append(HudText.Get("Group.Name")); text.Append(" "); text.Append(group.Slot); }
@@ -1684,16 +1676,16 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             HudText.Get(group.MixedOrder ? "MIXED ORDERS" : ResolveOrderLabel(group.Order)) : "";
         if (state.Length > 0 && _text.Ready)
         {
-            float stateWidth = MathF.Min(card.Width * .4f, UiFontMetrics.Default.Measure(state, 10.5f * scale) + scale);
+            float stateWidth = MathF.Min(card.Width * .4f, UiFontMetrics.Default.Measure(state, line) + scale);
             nameRight = right - stateWidth - 6 * scale;
-            _text.Add(state, right - stateWidth, card.Y + 6 * scale, 10.5f * scale,
+            _text.Add(state, right - stateWidth, card.Y + 5 * scale, line,
                 marked ? GameplayHudVisualStyle.Focus : GameplayHudVisualStyle.TextSecondary, width, height, stateWidth);
         }
         if (!_text.Add(text.Written, textX, card.Y + 5 * scale, line, GameplayHudVisualStyle.TextPrimary, width, height,
             MathF.Max(1, nameRight - textX), bold: true))
             EmitText(text.Written, textX, card.Y + 5 * scale, right, GameplayHudVisualStyle.TextPrimary, scale * .7f, width, height);
 
-        float third = (card.Width - 10 * scale) / 3, meterY = card.Y + 23 * scale;
+        float third = (card.Width - 10 * scale) / 3, meterY = card.Y + 25 * scale;
         int column = 0;
         if (group.HasHealth) EmitGroupMeter("HP", group.Health, card.X + 5 * scale + third * column++, meterY, third, scale, buffer, width, height);
         if (group.HasSupply)
@@ -1713,9 +1705,9 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
         text.Append(" ");
         text.Append(Percent(fraction));
         text.Append("%");
-        if (!_text.Add(text.Written, x, y - 2 * scale, 9.5f * scale, GameplayHudVisualStyle.TextSecondary, width, height, columnWidth - 4 * scale))
+        if (!_text.Add(text.Written, x, y, 14 * scale, GameplayHudVisualStyle.TextSecondary, width, height, columnWidth - 4 * scale))
             EmitText(text.Written, x, y - scale, x + columnWidth, GameplayHudVisualStyle.TextSecondary, scale * .55f, width, height);
-        var bar = new HudRect(x, y + 11 * scale, columnWidth - 6 * scale, MathF.Max(2, 3 * scale));
+        var bar = new HudRect(x, y + 18 * scale, columnWidth - 6 * scale, MathF.Max(2, 3 * scale));
         EmitQuad(bar.X, bar.Y, bar.Width, bar.Height, ForgeLineUiPalette.BackgroundDeep, width, height);
         if (double.IsFinite(fraction)) EmitQuad(bar.X, bar.Y, bar.Width * (float)Math.Clamp(fraction, 0, 1), bar.Height,
             GameplayHudVisualStyle.ConditionColor(fraction), width, height);

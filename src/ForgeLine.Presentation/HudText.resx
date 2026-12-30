@@ -56,8 +56,8 @@
   <data name="CORE UNDER ATTACK" xml:space="preserve"><value>Command core under attack</value></data>
   <data name="CORE DAMAGED" xml:space="preserve"><value>Command core damaged</value></data>
   <data name="WORK COMPLETED" xml:space="preserve"><value>Finished</value></data>
-  <data name="UNIT(S)" xml:space="preserve"><value>new units</value></data>
-  <data name="BUILDING(S)" xml:space="preserve"><value>new buildings</value></data>
+  <data name="UNIT(S)" xml:space="preserve"><value>units</value></data>
+  <data name="BUILDING(S)" xml:space="preserve"><value>buildings</value></data>
   <data name="SUPPLY CRITICAL" xml:space="preserve"><value>Units run out of supplies</value></data>
   <data name="SUPPLY CRITICAL / UNSUPPLIED" xml:space="preserve"><value>Units without supplies</value></data>
   <data name="PRODUCTION BLOCKED" xml:space="preserve"><value>Production stopped</value></data>
@@ -2228,7 +2228,7 @@
   <data name="Goal.TownFalls" xml:space="preserve"><value>Town falls in {0} s</value></data>
   <data name="Goal.LastAttack" xml:space="preserve"><value>Last attack {0}, {1}</value></data>
   <data name="Goal.Attack" xml:space="preserve"><value>Attack {0}/{1} {2}</value></data>
-  <data name="Goal.NextAttack" xml:space="preserve"><value>Attack {0}/{1} {2} in {3}</value></data>
+  <data name="Goal.NextAttack" xml:space="preserve"><value>{0} of {1} {2} in {3}</value></data>
   <data name="Goal.TownHeld" xml:space="preserve"><value>Town held</value></data>
   <data name="Goal.TownLost" xml:space="preserve"><value>Town lost</value></data>
   <data name="Menu.# MIN" xml:space="preserve"><value># MIN</value></data>

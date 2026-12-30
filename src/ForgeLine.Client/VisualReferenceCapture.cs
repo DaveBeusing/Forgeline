@@ -355,51 +355,18 @@ internal static class VisualReferenceCapture
                     }
                     var border = new DebugDraw { Enabled = true };
                     if (ground.PresentationProfile.Surroundings is { } surroundings) new MapBorderLine(surroundings).Draw(border, camera, default, default);
-                    var information = sharedFixture?.Information ?? RtsInformationLayerView.Empty with { SelectedEntities = selected,
-                        Cursor = uiScenario == UiReferenceScenario.Targeting ? RtsCursorKind.Attack : RtsCursorKind.Default,
-                        HasPointer = uiScenario == UiReferenceScenario.Targeting, PointerPosition = new(display.Width * .5f, display.Height * .5f) };
-                    var targeting = uiScenario == UiReferenceScenario.Targeting ? new TacticalTargetingView(TacticalTargetingMode.Attack, 2, 1, 1, 0)
-                    { HasPointerTarget = true, PointerTargetValid = true, PointerWorldTarget = fixture.Target } : default;
-                    var captureUx = UiReferenceStates.IsOnboarding(uiScenario) || uiScenario is >= UiReferenceScenario.GroupRing ? default(PreAlphaUxView) with
-                    {
-                        ShowOnboarding = true,
-                        Guidance = new EarlyGameGuidanceController().Update(snapshot, true, layout: GameplayHudLayout.Create(display.Width, display.Height, rasterDpi, uiScale)),
-                        Onboarding = OnboardingPresentation.Resolve(GameplayHudLayout.Create(display.Width, display.Height, rasterDpi, uiScale),
-                            UiReferenceStates.OnboardingCollapse(uiScenario), detailed: true)
-                    } : default(PreAlphaUxView) with { Placement = fixture.Overlay?.Placement ?? default };
-                    var hover = uiScenario == UiReferenceScenario.GameplayTooltip ? new HoverTooltipView(snapshot.SessionId, default, default,
-                        new(display.Width * .65f, display.Height * .6f), true, display.Width, display.Height,
-                        GameplayHudLayout.Create(display.Width, display.Height, rasterDpi, uiScale).Scale,
-                        panel.Mode, DockControl: 2, DockIndex: 0) : default;
-                    if (uiScenario is UiReferenceScenario.DockQueueTooltip or UiReferenceScenario.DockTechnologyTooltip or UiReferenceScenario.LogisticsPolicyTooltip)
-                        hover = new(snapshot.SessionId,default,default,new(display.Width * .65f,display.Height * .45f),true,display.Width,display.Height,
-                            GameplayHudLayout.Create(display.Width,display.Height,rasterDpi,uiScale).Scale,
-                            DockMode:panel.Mode,DockControl:2,DockIndex:panel.SelectedIndex);
-                    if (uiScenario==UiReferenceScenario.RingTooltip && panel.Ring.Geometry.IsValid)
-                        hover=new(snapshot.SessionId,default,default,panel.Ring.Geometry.LabelCenter(0),true,display.Width,display.Height,
-                            GameplayHudLayout.Create(display.Width,display.Height,rasterDpi,uiScale).Scale,panel.Mode,DockControl:2,DockIndex:0);
-                    var operations = uiScenario == UiReferenceScenario.NotificationDetails
-                        ? new OperationsView(true, Session: snapshot.SessionId, Notifications: true) : uiScenario is UiReferenceScenario.Operations or UiReferenceScenario.OperationsEmpty or UiReferenceScenario.OperationsMissing
-                        ? new OperationsView(true,Session:snapshot.SessionId,Selected:snapshot.Operations is { Facilities.Count: > 0 } ops ? ops.Facilities[0].Entity : default) : default;
-                    if (UiReferenceStates.IsRules(uiScenario)) operations = UiReferenceStates.RuleView(snapshot, uiScenario);
-                    var groups = uiScenario == UiReferenceScenario.GroupSummary ? new CombatGroupOverviewView(
-                        [default(CombatGroupSummaryReadModel) with { Slot = 1, Label = "Armoured support", MemberCount = 3,
-                            IsActive = true, IsSelected = true, HasHealth = true, Health = .4, HasSupply = true,
-                            SupplyStatus = BattlefieldSupplyStatus.Critical, Fuel = .12, Ammunition = .08,
-                            HasReadiness = true, Readiness = .31, HasFormation = true, Formation = FormationTemplate.Wedge }], []) : CombatGroupOverviewView.Empty;
-                    if ((uiScenario == UiReferenceScenario.SelectedGroup || panel.Ring.Group is not null) && SelectedCombatGroup.Resolve(snapshot) is { } groupMembers)
-                    {
-                        var selectedUnits = new SelectionSet(); selectedUnits.Replace(groupMembers.EligibleEntities.ToArray());
-                        groups = new CombatGroupOverviewView([], [], SelectedCombatGroup.Create(groupMembers, selectedUnits));
-                    }
+                    var view = UiReferenceView.Create(snapshot, uiScenario, panel, GameplayHudLayout.Create(display.Width, display.Height, rasterDpi, uiScale), selected, fixture.Target);
+                    var (information, targeting, captureUx, hover, operations, groups) = view;
+                    if (sharedFixture is not null) information = sharedFixture.Information;
+                    if (captureUx == default) captureUx = captureUx with { Placement = fixture.Overlay?.Placement ?? default };
                     int recordFrameIndex = -1;
                     captureInputs.Clear();
                     Action<IGraphicsCommandContext> record = context =>
                     {
                         recordFrameIndex = context.FrameIndex;
-                        if (frontend is not null && frontendView is { Kind: not FrontendSurfaceKind.PauseMenu, PauseContext: false } view)
+                        if (frontend is not null && frontendView is { Kind: not FrontendSurfaceKind.PauseMenu, PauseContext: false } page)
                         {
-                            context.BeginPass(GraphicsFramePass.Overlay); frontend.Render(context, view); return;
+                            context.BeginPass(GraphicsFramePass.Overlay); frontend.Render(context, page); return;
                         }
                         if (materialReference is not null)
                         {

@@ -50,7 +50,7 @@ public readonly record struct SituationMapLayout(HudRect LayerPanel, HudRect Map
         float top = layout.TopStatusBar.IsEmpty ? layout.SafeArea.Y : layout.TopStatusBar.Bottom + layout.Gap;
         var area = new HudRect(layout.SafeArea.X, top, layout.SafeArea.Width, layout.SafeArea.Bottom - top);
         if (area.IsEmpty) return default;
-        float scale = MathF.Min(layout.Scale, MathF.Min(area.Width / 1180, area.Height / 560)), gap = MathF.Min(layout.Gap, 12 * scale), left = 236 * scale, right = 372 * scale;
+        float scale = MathF.Min(layout.Scale, MathF.Min(area.Width / 1200, area.Height / 560)), gap = MathF.Min(layout.Gap, 12 * scale), left = 256 * scale, right = 372 * scale;
         float width = world.Maximum.X - world.Minimum.X, depth = world.Maximum.Z - world.Minimum.Z, aspect = width > 0 && depth > 0 ? width / depth : 1;
         float height = area.Height - (Header + Footer) * scale, room = area.Width - left - right - 2 * gap - 2 * Padding * scale;
         // A square map leaves room beside it. Long reports use it better than an empty border.

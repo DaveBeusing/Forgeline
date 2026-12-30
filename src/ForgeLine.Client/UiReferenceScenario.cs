@@ -26,7 +26,8 @@ internal enum UiReferenceScenario
     OnboardingOpening25, OnboardingOpening50, OnboardingOpening75,
     OperationsRuleDraft, OperationsRulePending, OperationsRuleRejected, OperationsRuleManagedPause, OperationsRuleManualOverride,
     RingConstruction, RingProduction, RingUnits, RingLogistics, RingSupply, RingTactical, RingTechnology, RingParameters,
-    RingPending, RingEdge, RingTooltip, RingOpening50, RingClosing50, RingOffscreen, RingSelectionStatus, GroupRing, GroupRingTools, GroupRingPartial, GroupRingEdge, GroupRingStatus
+    RingPending, RingEdge, RingTooltip, RingOpening50, RingClosing50, RingOffscreen, RingSelectionStatus, GroupRing, GroupRingTools, GroupRingPartial, GroupRingEdge, GroupRingStatus,
+    SituationMap, PlanningPause, ProductionOverview, PolicyTemplates, MatchReport, MatchReportLog
 }
 
 /// <summary>Named authored read models for the existing reference capture lane; never dispatches input.</summary>
@@ -217,6 +218,16 @@ internal static class UiReferenceStates
                 alerts: new(snapshot.SessionId, snapshot.Tick, experience.Player, alerts));
             if (state != UiReferenceScenario.NotificationsExpanded) panel = default;
         }
+        if (state is UiReferenceScenario.ProductionOverview or UiReferenceScenario.PolicyTemplates)
+            snapshot = BattlefieldHudCapture.State(snapshot, state == UiReferenceScenario.ProductionOverview ? "Queues" : "Production");
+        if (state is UiReferenceScenario.MatchReport or UiReferenceScenario.MatchReportLog)
+        {
+            MatchDebriefSummary report = UiReferenceView.Report(snapshot);
+            var end = new SimulationTick(report.ObservedThroughTick);
+            snapshot = new(end, snapshot.TickDuration, snapshot.SimulationEntityCount, snapshot.Instances, snapshot.Intelligence, snapshot.SessionId,
+                snapshot.PlayerExperience!.Value with { Tick = end, MatchStatus = PlayerMatchStatus.Victory, Selection = PlayerSelectionSummary.Empty }) { MatchDebrief = report };
+        }
+        if (state >= UiReferenceScenario.SituationMap) panel = default;
         return (snapshot, panel);
     }
 

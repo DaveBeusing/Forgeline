@@ -10,7 +10,7 @@
   <data name="Strip.Goal" xml:space="preserve"><value>Ziel: feindliche Zentrale</value></data>
   <data name="Strip.GoalHidden" xml:space="preserve"><value>Nicht gefunden</value></data>
   <data name="Strip.GoalFound" xml:space="preserve"><value>Gefunden</value></data>
-  <data name="Strip.Unknown" xml:space="preserve"><value>Keine Daten</value></data>
+  <data name="Strip.Unknown" xml:space="preserve"><value>Fehlt</value></data>
   <data name="Strip.WaitingMatch" xml:space="preserve"><value>Warten auf die Partie</value></data>
   <data name="Strip.WaitingPlayer" xml:space="preserve"><value>Warten auf Daten</value></data>
   <data name="Ferrous Ore" xml:space="preserve"><value>Eisenerz</value></data>
@@ -56,8 +56,8 @@
   <data name="CORE UNDER ATTACK" xml:space="preserve"><value>Zentrale wird angegriffen</value></data>
   <data name="CORE DAMAGED" xml:space="preserve"><value>Zentrale beschädigt</value></data>
   <data name="WORK COMPLETED" xml:space="preserve"><value>Fertig</value></data>
-  <data name="UNIT(S)" xml:space="preserve"><value>neue Einheiten</value></data>
-  <data name="BUILDING(S)" xml:space="preserve"><value>neue Gebäude</value></data>
+  <data name="UNIT(S)" xml:space="preserve"><value>Einheiten</value></data>
+  <data name="BUILDING(S)" xml:space="preserve"><value>Gebäude</value></data>
   <data name="SUPPLY CRITICAL" xml:space="preserve"><value>Einheiten geht der Nachschub aus</value></data>
   <data name="SUPPLY CRITICAL / UNSUPPLIED" xml:space="preserve"><value>Einheiten ohne Nachschub</value></data>
   <data name="PRODUCTION BLOCKED" xml:space="preserve"><value>Produktion steht</value></data>
@@ -1577,8 +1577,8 @@
   <data name="Card.PREV" xml:space="preserve"><value>Zurück</value></data>
   <data name="Card.NEXT" xml:space="preserve"><value>Weiter</value></data>
   <data name="Card.READ" xml:space="preserve"><value>Gelesen</value></data>
-  <data name="Card.PAGE &lt;" xml:space="preserve"><value>Seite zurück</value></data>
-  <data name="Card.PAGE &gt;" xml:space="preserve"><value>Seite vor</value></data>
+  <data name="Card.PAGE &lt;" xml:space="preserve"><value>&lt; Seite</value></data>
+  <data name="Card.PAGE &gt;" xml:space="preserve"><value>Seite &gt;</value></data>
   <data name="Card.LATER" xml:space="preserve"><value>Später</value></data>
   <data name="Card.Section" xml:space="preserve"><value>Karte</value></data>
   <data name="Card.Page" xml:space="preserve"><value>Seite</value></data>
@@ -2228,7 +2228,7 @@
   <data name="Goal.TownFalls" xml:space="preserve"><value>Stadt fällt in {0} s</value></data>
   <data name="Goal.LastAttack" xml:space="preserve"><value>Letzter Angriff {0}, {1}</value></data>
   <data name="Goal.Attack" xml:space="preserve"><value>Angriff {0}/{1} {2}</value></data>
-  <data name="Goal.NextAttack" xml:space="preserve"><value>Angriff {0}/{1} {2} in {3}</value></data>
+  <data name="Goal.NextAttack" xml:space="preserve"><value>{0} von {1} {2} in {3}</value></data>
   <data name="Goal.TownHeld" xml:space="preserve"><value>Stadt gehalten</value></data>
   <data name="Goal.TownLost" xml:space="preserve"><value>Stadt verloren</value></data>
   <data name="Menu.# MIN" xml:space="preserve"><value># MIN.</value></data>

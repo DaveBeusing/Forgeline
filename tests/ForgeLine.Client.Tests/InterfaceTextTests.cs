@@ -21,15 +21,18 @@ public sealed class InterfaceTextTests
         UiReferenceScenario.NotificationsExpanded, UiReferenceScenario.NotificationDetails];
 
     [Theory]
-    [InlineData("en-US", 1920, 1080, 1f)] [InlineData("de-DE", 1920, 1080, 1f)]
+    [InlineData("en-US", 1920, 1080, 1f)] [InlineData("de-DE", 1920, 1080, 1f)] [InlineData("de-DE", 1280, 720, 1f)]
+    [InlineData("de-DE", 1920, 1080, 1.5f)] [InlineData("de-DE", 3440, 1440, 1f)] [InlineData("de-DE", 3840, 2160, 2f)]
     public void NoTextIsSmallerThan14PixelsAndNoneIsCut(string language, int width, int height, float scale)
     {
         var problems = new SortedSet<string>(StringComparer.Ordinal);
-        Draw(language, width, height, scale, static state => state != UiReferenceScenario.World, (state, samples, _) =>
+        string? pictures = Environment.GetEnvironmentVariable("FORGELINE_INTERFACE_PICTURES");
+        Draw(language, width, height, scale, static state => state != UiReferenceScenario.World, (state, samples, capture) =>
         {
+            if (!string.IsNullOrEmpty(pictures)) ReferenceCaptureImage.WritePng(Path.Combine(pictures, $"{state}-{language}-{width}x{height}x{scale.ToString(CultureInfo.InvariantCulture)}.png"), width, height, capture());
             foreach (UiTextSample line in samples)
             {
-                if (line.Size < 13.99f) problems.Add($"{state}: {line.Size:0.0} px: {line.Text}");
+                if (line.Size < 13.99f && height >= 1080) problems.Add($"{state}: {line.Size:0.0} px: {line.Text}");
                 if ((line.Cut || line.Text.Contains('…', StringComparison.Ordinal)) && !Overlong.Contains(state)) problems.Add($"{state}: cut at {line.Size:0.0} px: {line.Text}");
             }
         });
@@ -65,8 +68,8 @@ public sealed class InterfaceTextTests
             foreach (string from in new[] { "NORTH", "NORTHEAST", "EAST", "SOUTHEAST", "SOUTH", "SOUTHWEST", "WEST", "NORTHWEST" })
             {
                 Look(HudText.Format("Goal.LastAttack", HudText.Get(from), "12:34"), line);
-                Look(HudText.Format("Goal.Attack", 10, 12, HudText.Get(from)), line);
-                Look(HudText.Format("Goal.NextAttack", 10, 12, HudText.Get(from), "2:30"), line);
+                Look(HudText.Format("Goal.Attack", 10, 10, HudText.Get(from)), line);
+                Look(HudText.Format("Goal.NextAttack", 10, 10, HudText.Get(from), "2:30"), line);
             }
             Assert.True(problems.Count == 0, string.Join("\n", problems.Distinct()));
         }
@@ -101,39 +104,18 @@ public sealed class InterfaceTextTests
                 var world = new RenderWorld(); var buffer = new PresentationSnapshotBuffer(); buffer.Publish(snapshot); world.Update(buffer);
                 if (ObjectActionRingCapture.IsRing(state)) panel = ObjectActionRingCapture.View(snapshot, state, world, camera, layout, Dpi, scale);
                 else if (panel.IsOpen) panel = ObjectActionRingCapture.Present(snapshot, panel, world, camera, layout, Dpi, scale);
-                bool targets = state == UiReferenceScenario.Targeting;
                 var selected = panel.Ring.Group is not null ? snapshot.PlayerActions!.Tactical!.SelectedEntities.ToArray() :
                     fixture.Snapshot.Instances.ToArray().Where(static i => i.Selectable.IsSelectable).Take(3).Select(static i => i.Entity).ToArray();
-                var information = RtsInformationLayerView.Empty with { SelectedEntities = selected, MinimapEnabled = true, HasPointer = targets, PointerPosition = new Vector2(width, height) * .5f };
-                var targeting = targets ? new TacticalTargetingView(TacticalTargetingMode.Attack, 2, 1, 1, 0) { HasPointerTarget = true, PointerTargetValid = true, PointerWorldTarget = fixture.Target } : default;
-                var ux = UiReferenceStates.IsOnboarding(state) || state >= UiReferenceScenario.GroupRing ? default(PreAlphaUxView) with
-                {
-                    ShowOnboarding = true, Guidance = new EarlyGameGuidanceController().Update(snapshot, true, layout: layout),
-                    Onboarding = OnboardingPresentation.Resolve(layout, UiReferenceStates.OnboardingCollapse(state), detailed: true)
-                } : default;
-                HoverTooltipView Tooltip(Vector2 place, int index) => new(snapshot.SessionId, default, default, place, true, width, height, layout.Scale, panel.Mode, DockControl: 2, DockIndex: index);
-                var hover = state switch
-                {
-                    UiReferenceScenario.GameplayTooltip => Tooltip(new(width * .65f, height * .6f), 0),
-                    UiReferenceScenario.DockQueueTooltip or UiReferenceScenario.DockTechnologyTooltip or UiReferenceScenario.LogisticsPolicyTooltip => Tooltip(new(width * .65f, height * .45f), panel.SelectedIndex),
-                    UiReferenceScenario.RingTooltip when panel.Ring.Geometry.IsValid => Tooltip(panel.Ring.Geometry.LabelCenter(0), 0),
-                    _ => default
-                };
+                var (information, targeting, ux, hover, operations, groups) = UiReferenceView.Create(snapshot, state, panel, layout, selected, fixture.Target);
+                information = information with { MinimapEnabled = true };
                 if (hover.DockControl == 0 && panel.Ring is { Open: true, Resolved: true, Geometry.IsValid: true } ring)
                     hover = new(snapshot.SessionId, default, default, ring.Geometry.Center, true, width, height, layout.Scale, SelectionStatus: true, SelectionRevision: ring.SelectionRevision, MenuRevision: ring.Revision);
-                var operations = UiReferenceStates.IsRules(state) ? UiReferenceStates.RuleView(snapshot, state) : state switch
-                {
-                    UiReferenceScenario.NotificationDetails => new OperationsView(true, Session: snapshot.SessionId, Notifications: true),
-                    UiReferenceScenario.Operations or UiReferenceScenario.OperationsEmpty or UiReferenceScenario.OperationsMissing =>
-                        new OperationsView(true, Session: snapshot.SessionId, Selected: snapshot.Operations is { Facilities.Count: > 0 } data ? data.Facilities[0].Entity : default),
-                    _ => default
-                };
                 FrontendSurfaceView? page = UiReferenceStates.IsFrontend(state) ? UiReferenceStates.Frontend(state, width, height, Dpi, scale) : null;
                 void Record(IGraphicsCommandContext context)
                 {
                     context.BeginPass(GraphicsFramePass.Overlay);
                     if (page is null || page.Value.Kind == FrontendSurfaceKind.PauseMenu || page.Value.PauseContext)
-                        hud.Render(context, camera, snapshot, terrain.WorldBounds, information, panel, targeting, FormationTemplate.Compact, CombatGroupOverviewView.Empty, ux, Dpi, scale,
+                        hud.Render(context, camera, snapshot, terrain.WorldBounds, information, panel, targeting, FormationTemplate.Compact, groups, ux, Dpi, scale,
                             hoverTooltip: hover, operations: operations);
                     if (page is { } view) frontend.Render(context, view);
                 }

@@ -113,6 +113,7 @@ public readonly record struct GameplayHudLayout(
     public HudRect NotificationBounds(bool expanded = false) => AlertStack;
     public float NotificationScale => MathF.Min(Scale, AlertStack.Width / 380);
     public float GroupOverviewScale => MathF.Min(Scale, 1.25f);
+    internal const float GroupHeader = 23, GroupRow = 52, GroupPadding = 5;
     public HudRect GroupOverviewBounds(CombatGroupOverviewView? groups)
     {
         if(groups is null || SecondaryView.IsEmpty) return default;
@@ -120,8 +121,8 @@ public readonly record struct GameplayHudLayout(
         for(int i=0;i<groups.Groups.Count;i++) if(groups.Groups[i].IsAssigned) assigned++;
         float scale=GroupOverviewScale;
         float available=MathF.Max(0,SecondaryView.Height);
-        int rows=Math.Min(assigned,Math.Max(0,(int)MathF.Floor((available-28*scale)/(43*scale))));
-        return rows==0 ? default : SecondaryView with {Width=MathF.Min(SecondaryView.Width, 440*scale), Height=(28+43*rows)*scale};
+        int rows=Math.Min(assigned,Math.Max(0,(int)MathF.Floor((available-(GroupHeader+2*GroupPadding)*scale)/(GroupRow*scale))));
+        return rows==0 ? default : SecondaryView with {Width=MathF.Min(SecondaryView.Width, 440*scale), Height=(GroupHeader+2*GroupPadding+GroupRow*rows)*scale};
     }
 
     /// <summary>The control group slot whose card contains the position, or -1.</summary>
@@ -129,8 +130,7 @@ public readonly record struct GameplayHudLayout(
     {
         HudRect panel = GroupOverviewBounds(groups);
         if (groups is null || !panel.Contains(position)) return -1;
-        // Header of 18 and padding of 5 units above rows of 43 units, as drawn by the overview.
-        int row = (int)MathF.Floor((position.Y - panel.Y - 23 * GroupOverviewScale) / (43 * GroupOverviewScale));
+        int row = (int)MathF.Floor((position.Y - panel.Y - (GroupHeader + GroupPadding) * GroupOverviewScale) / (GroupRow * GroupOverviewScale));
         if (row < 0) return -1;
         foreach (CombatGroupSummaryReadModel group in groups.Groups)
             if (group.IsAssigned && row-- == 0) return group.Slot;
@@ -206,7 +206,7 @@ public readonly record struct GameplayHudLayout(
         var alerts = new HudRect(safe.Right - notificationWidth, notificationTop, notificationWidth,
             MathF.Min(224 * MathF.Max(1, MathF.Min(scale, notificationWidth / 380)), MathF.Max(0, map.Y - gap - notificationTop)));
         float leftWidth = MathF.Max(0, safe.Width - MathF.Min(1216 * scale, safe.Width * .70f) - gap);
-        float secondaryHeight = MathF.Min(180 * MathF.Min(scale, 1.25f), safe.Height * .30f);
+        float secondaryHeight = MathF.Min(190 * MathF.Min(scale, 1.25f), safe.Height * .30f);
         var secondary = new HudRect(safe.X, safe.Bottom - secondaryHeight, leftWidth, secondaryHeight);
         return new(viewportWidth, viewportHeight, scale, safe, top, alerts, map, secondary);
     }

@@ -24,7 +24,7 @@ internal static class ObjectActionRingCapture
     internal static (PresentationSnapshot Snapshot, PlayerActionPanelView Panel) Fixture(PresentationSnapshot source,
         UiReferenceScenario state, int width, int height, uint dpi, float scale)
     {
-        if (state is >= UiReferenceScenario.GroupRing or UiReferenceScenario.SelectedGroup or UiReferenceScenario.MixedSelection) return (GroupActionRingCapture.Fixture(source,state),default);
+        if (state is >= UiReferenceScenario.GroupRing and <= UiReferenceScenario.GroupRingStatus or UiReferenceScenario.SelectedGroup or UiReferenceScenario.MixedSelection) return (GroupActionRingCapture.Fixture(source,state),default);
         var player=source.PlayerExperience!.Value.Player;
         bool unit = Mode(state) is PlayerActionPanelMode.Tactical or PlayerActionPanelMode.Supply;
         var category = unit ? ControllableEntityCategory.Unit : ControllableEntityCategory.Building;
@@ -47,7 +47,7 @@ internal static class ObjectActionRingCapture
     internal static PlayerActionPanelView View(PresentationSnapshot snapshot, UiReferenceScenario state, RenderWorld world,
         RtsCamera camera, in GameplayHudLayout layout, uint dpi = 96, float scale = 1)
     {
-        if (state is >= UiReferenceScenario.GroupRing or UiReferenceScenario.SelectedGroup or UiReferenceScenario.MixedSelection) return GroupActionRingCapture.View(snapshot,state,world,camera,layout,dpi,scale);
+        if (state is >= UiReferenceScenario.GroupRing and <= UiReferenceScenario.GroupRingStatus or UiReferenceScenario.SelectedGroup or UiReferenceScenario.MixedSelection) return GroupActionRingCapture.View(snapshot,state,world,camera,layout,dpi,scale);
         var entity=snapshot.PlayerExperience!.Value.Selection.PrimaryEntity;
         if (!world.TryGetInterpolatedInstance(entity,1,out var actor)) throw new InvalidDataException("Ring fixture anchor absent.");
         camera.CenterOn(actor.Transform.Position);
