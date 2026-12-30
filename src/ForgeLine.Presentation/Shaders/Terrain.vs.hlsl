@@ -80,6 +80,8 @@ VertexOutput VSMain(VertexInput input)
     output.Tile = input.Patch.Tile;
     output.TileTextures = input.Patch.Textures;
     output.Detail = input.Patch.Detail;
+    // The traces take the free bits above the flags.
+    output.Detail.x |= input.Palette.w << 12;
     // The fraction carries the overview muting; the mode checks round it away.
     output.Debug = float2(DebugFlags & 1, float((DebugFlags >> 1) & 0x7fu) + float((DebugFlags >> 8) & 0xffu) / 1024.0f);
     bool coarse = (input.Patch.Detail.x & TerrainCoarse) != 0;

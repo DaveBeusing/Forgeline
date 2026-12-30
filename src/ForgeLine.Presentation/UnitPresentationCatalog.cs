@@ -54,6 +54,9 @@ public readonly record struct UnitFeaturePresentationMetadata(
 {
     public static UnitFeaturePresentationMetadata None => default;
 
+    /// <summary>In the air right now. A unit that has landed or fallen is not.</summary>
+    public bool IsAirborne { get; init; }
+
     public bool IsSpecified =>
         Unit.IsSpecified;
 

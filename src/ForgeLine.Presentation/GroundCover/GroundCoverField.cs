@@ -131,18 +131,20 @@ internal sealed class GroundCoverField
         _materials.CalculateMaterialWeights(position, normal, weights);
         Vector4 color = _materials.SampleBaseColor(position, normal);
         // Reeds stand in shallow water, nothing grows in deep water.
-        Vector3 growth = _materials.Water?.Depth(point.X, point.Y) is > .3f ? Vector3.Zero : Growth(weights);
+        Vector3 growth = _materials.Water?.Depth(point.X, point.Y) is > .3f ? Vector3.Zero : Growth(weights, _materials.Biome.Meadow);
         corner = new(height, growth, GroundCoverPatch.Pack(new(color.X, color.Y, color.Z)));
         return true;
     }
 
     /// <summary>Shares of meadow grass, dry grass and reeds on a mixture of ground materials.</summary>
-    internal static Vector3 Growth(ReadOnlySpan<float> weights)
+    /// <param name="meadow">The shares of the meadow that are green and dry in this climate.</param>
+    internal static Vector3 Growth(ReadOnlySpan<float> weights, Vector2 meadow)
     {
         float built = weights[(int)TerrainMaterialSlot.IndustrialGround] + weights[(int)TerrainMaterialSlot.Concrete] +
             weights[(int)TerrainMaterialSlot.Scorched] + weights[(int)TerrainMaterialSlot.Gravel];
         float open = (1 - Smooth(.08f, .4f, built)) * (1 - Smooth(.2f, .6f, weights[(int)TerrainMaterialSlot.Rock]));
-        return new Vector3(Smooth(.1f, .5f, weights[(int)TerrainMaterialSlot.GrassGround]),
+        float grass = Smooth(.1f, .5f, weights[(int)TerrainMaterialSlot.GrassGround]);
+        return new Vector3(grass * meadow.X, grass * meadow.Y +
             .45f * Smooth(.25f, .6f, weights[(int)TerrainMaterialSlot.Dirt]), .35f * Smooth(.35f, .75f, weights[(int)TerrainMaterialSlot.Mud])) * open;
     }
 

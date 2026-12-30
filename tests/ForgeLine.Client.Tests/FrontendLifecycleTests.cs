@@ -6,14 +6,15 @@ namespace ForgeLine.Client.Tests;
 public sealed class FrontendLifecycleTests
 {
     [Fact]
-    public void CreditsExposeOnlyStudioLeadAndEngineIdentity()
+    public void CreditsNameStudioLeadEngineAndMapData()
     {
         Assert.Equal("FORGELINE", CreditsModel.ProductName);
         Assert.Equal("Build. Supply. Conquer.", CreditsModel.Tagline);
         Assert.Equal("Undefined Behavior Studios", CreditsModel.Studio);
         Assert.Equal("Dave Beusing", CreditsModel.LeadDeveloper);
         Assert.Equal("ForgeLine Engine", CreditsModel.Engine);
-        Assert.Equal(3, CreditsModel.Sections.Count);
+        Assert.Equal(4, CreditsModel.Sections.Count);
+        Assert.Contains("© OpenStreetMap contributors (ODbL)", CreditsModel.MapData);
     }
 
     [Fact]
