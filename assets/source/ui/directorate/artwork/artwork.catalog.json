@@ -32797,7 +32797,7 @@
     },
     {
       "domain": "RtsUiIcon",
-      "member": "Icon",
+      "member": "UnitMissileCarrier",
       "role": "unit_role.missile_carrier",
       "legacyAssetId": "ui.icon.unit_role.missile_carrier",
       "availability": "runtime_required"
@@ -34695,6 +34695,11 @@
     {
       "domain": "UnitId",
       "member": "26",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
+      "member": "27",
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     },
     {
