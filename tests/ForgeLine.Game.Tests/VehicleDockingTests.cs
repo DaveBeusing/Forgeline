@@ -488,6 +488,27 @@ public sealed class VehicleDockingTests
     }
 
     [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TroopsAreAskedAsideLaterThanTrucks(bool truck)
+    {
+        var fixture = new Fixture();
+        var entities = fixture.Simulation.Entities;
+        var start = new Vector3(200, 0, 200);
+        fixture.SetTruck(start, 0, 0);
+        entities.AddComponent(fixture.Truck, GroundMovement.CreateDefault());
+        if (truck) entities.AddComponent(fixture.Truck, new SupplyTruck(new InventoryId(1), new(1), 10, 10, 100, 100));
+        else if (entities.HasComponent<CargoTransport>(fixture.Truck)) entities.RemoveComponent<CargoTransport>(fixture.Truck);
+        VehicleDockingService.Put(entities, fixture.Truck, new MovementOrder(new(1), start + Vector3.UnitX * 300, SimulationTick.Zero, SimulationTick.Zero));
+
+        for (int tick = 0; tick <= VehicleDockingService.StallTicks; tick++) fixture.Step(fixture.Docks.RelieveStalledUnits);
+        Assert.Equal(truck, entities.HasComponent<StalledUnitDetour>(fixture.Truck));
+        if (truck) return;
+        for (int tick = 0; tick <= VehicleDockingService.StallTicks * 2; tick++) fixture.Step(fixture.Docks.RelieveStalledUnits);
+        Assert.True(entities.HasComponent<StalledUnitDetour>(fixture.Truck));
+    }
+
+    [Theory]
     [InlineData(GroundMovementStatus.TacticallyPaused, true)]
     [InlineData(GroundMovementStatus.Arrived, false)]
     public void ATruckStoppedOnTheWayToItsQueuePlaceStepsAside(GroundMovementStatus status, bool stepsAside)

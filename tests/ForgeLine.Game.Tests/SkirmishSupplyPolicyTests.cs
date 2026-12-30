@@ -972,6 +972,57 @@ public sealed class SkirmishSupplyPolicyTests
     }
 
     [Theory]
+    [InlineData(0, true)]
+    [InlineData(100, false)]
+    public void AnEmptyAmmunitionPlantComesBeforeTheTanks(double stored, bool plantFirst)
+    {
+        var settings = CentralDivideScenario.CreateSettings(MatchScenarioProfile.Validation);
+        using var scenario = CentralDivideScenario.Create(settings with
+        {
+            OpponentConfigurations = new Dictionary<ulong, SkirmishOpponentConfiguration>(settings.OpponentConfigurations)
+            {
+                [1] = settings.OpponentConfigurations[1] with { ReactionCadenceTicks = 1 }
+            }
+        });
+        var entities = scenario.Simulation.Entities;
+        var side = scenario.GetBase(new ForgeLine.Game.PlayerId(1));
+        Assert.True(scenario.Inventories.Remove(side.StartingInventory, ResourceIds.Ammunition,
+            scenario.Inventories.GetAvailableQuantity(side.StartingInventory, ResourceIds.Ammunition) - stored).Succeeded);
+        Vector3 position = entities.GetComponent<WorldTransform>(side.CommandCore).Position;
+        scenario.UnitFactory.Create(DirectorateContent.CreateUnitCatalog()[UnitIds.SupplyTruck], position + Vector3.UnitX * 200, side.Player);
+        for (int truck = 0; truck < 4; truck++)
+            scenario.UnitFactory.Create(DirectorateContent.CreateUnitCatalog()[UnitIds.CargoTruck], position + new Vector3(220, 0, truck * 20), side.Player);
+
+        var plantInput = scenario.Inventories.CreateInventory(new InventorySpecification(1_000));
+        EntityId plant = Building(BuildingIds.AmmunitionPlant, plantInput);
+        entities.AddComponent(plant, new ProductionFacility(plantInput, scenario.Inventories.CreateInventory(new InventorySpecification(1_000)),
+            ProductionCapability.AmmunitionProcessing, SimulationTick.Zero));
+        var factoryInput = scenario.Inventories.CreateInventory(new InventorySpecification(4_000));
+        EntityId factory = Building(BuildingIds.VehicleFactory, factoryInput);
+        entities.AddComponent(factory, new UnitProductionFacility(factoryInput, UnitProductionCapability.Vehicle, side.Player, Vector3.UnitZ * 32, SimulationTick.Zero));
+        scenario.Simulation.SubmitCommand(new QueueUnitProductionCommand(side.Player, factory, UnitIds.MainBattleTank, SimulationTick.Zero, ProductionPriority.High),
+            SimulationTick.Zero.Next());
+        scenario.Simulation.RunTicks(4, TestContext.Current.CancellationToken);
+
+        Assert.Equal(ProductionStatus.NoInput, entities.GetComponent<ProductionFacility>(plant).Status);
+        Assert.Equal(LogisticsStockPriority.Critical, FindStockPolicy(entities, plant, ResourceIds.Steel).Priority);
+        Assert.Equal(plantFirst ? LogisticsStockPriority.High : LogisticsStockPriority.Critical, FindStockPolicy(entities, factory, ResourceIds.Steel).Priority);
+
+        EntityId Building(BuildingId id, InventoryId input)
+        {
+            EntityId building = entities.CreateEntity();
+            entities.AddComponent(building, entities.GetComponent<WorldTransform>(side.CommandCore));
+            entities.AddComponent(building, new CompletedBuilding(id, side.Player, SimulationTick.Zero));
+            entities.AddComponent(building, new ControllableEntity(side.Player, ControllableEntityCategory.Building));
+            entities.AddComponent(building, new InventoryStorage(input));
+            entities.AddComponent(building, entities.GetComponent<PowerNetworkMembership>(side.CommandCore));
+            entities.AddComponent(building, new PowerGenerator(500));
+            entities.AddComponent(building, new PowerConsumer(1, PowerPriority.Industrial));
+            return building;
+        }
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void SatisfiedUnitCostDoesNotKeepOptionalStockBufferCritical(bool queuedSuccessor)

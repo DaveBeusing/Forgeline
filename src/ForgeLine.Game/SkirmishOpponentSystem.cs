@@ -3571,10 +3571,12 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                  GetUnitCount(owned, UnitIds.ScoutVehicle) < 1 ||
                  GetUnitCount(owned, UnitIds.MainBattleTank) < configuration.MinimumObjectivePressureUnits);
             int initialInfantry = ResolveOffensiveInfantryTarget(owned, configuration);
-            bool formingInitialForce = plannedUnit == UnitIds.RifleSquad &&
+            // Once the first tanks stand, a barracks that waits for a little ammunition would hold up all infantry for good.
+            bool formingInitialForce = facility.Supports(UnitProductionCapability.Infantry) && plannedUnit.IsSpecified &&
                 facility.Status == UnitProductionStatus.NoInput &&
                 context.Entities.TryGetComponent(entity, out PowerConsumer productionPower) && productionPower.State == PowerOperationalState.Powered &&
-                GetUnitCount(owned, UnitIds.RifleSquad) < initialInfantry;
+                (plannedUnit != UnitIds.RifleSquad || GetUnitCount(owned, UnitIds.RifleSquad) < initialInfantry ||
+                 GetUnitCount(owned, UnitIds.MainBattleTank) >= configuration.MinimumObjectivePressureUnits);
             LogisticsStockPriority productionPriority =
                 ammunitionRecoveryRequired && !cargoFleetRecovery
                     ? LogisticsStockPriority.High
