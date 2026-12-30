@@ -11,12 +11,14 @@ internal sealed partial class ResourcePowerHudRenderer
     internal const double FlashesPerSecond = 3;
     private const float StripCaption = 14, StripValue = 20;
     private readonly ResourceTrend _trend = new();
+    private readonly ValueFlash _flash = new(ResourceStripLayout.Resources);
 
     internal static bool FlashLit(TimeSpan time) => time.TotalSeconds * FlashesPerSecond % 1 < .5;
 
     private void EmitStatusStrip(PresentationSnapshot snapshot, in PlayerExperienceSnapshot experience,
-        in GameplayHudLayout layout, int width, int height)
+        in GameplayHudLayout layout, int width, int height, TimeSpan now, bool animate)
     {
+        _flash.Begin(snapshot.SessionId, now, animate);
         _trend.Update(snapshot.SessionId, experience.Tick, snapshot.TickDuration, experience.Resources);
         var strip = ResourceStripLayout.Create(layout);
         if (strip.Scale <= 0) return;
@@ -41,9 +43,10 @@ internal sealed partial class ResourcePowerHudRenderer
         {
             double amount = ResourcePowerHudModel.GetResourceQuantity(experience.Resources, i);
             bool attention = _trend.IsShort(i, amount);
+            float light = _flash.Light(i, amount);
             if (reduced && !attention) continue;
             var cell = Place(strip.Resource(i));
-            Field(cell, ResourcePowerHudModel.GetResourceLabel(i), Quantity(buffer, amount, cell.Width / _scale), attention, null, _trend.Direction(i));
+            Field(cell, ResourcePowerHudModel.GetResourceLabel(i), Quantity(buffer, amount, cell.Width / _scale), attention, null, _trend.Direction(i), light: light);
         }
         bool constrained = experience.Power.IsConstrained;
         if (!reduced || constrained)
@@ -76,7 +79,7 @@ internal sealed partial class ResourcePowerHudRenderer
         }
         _scale = previous;
 
-        void Field(HudRect cell, string caption, ReadOnlySpan<char> value, bool attention, float? bar, TrendDirection? trend, bool enemy = false)
+        void Field(HudRect cell, string caption, ReadOnlySpan<char> value, bool attention, float? bar, TrendDirection? trend, bool enemy = false, float light = 0)
         {
             if (reduced)
             {
@@ -88,6 +91,7 @@ internal sealed partial class ResourcePowerHudRenderer
                 if (cell.X > strip.Bounds.X + 1) EmitQuad(cell.X, cell.Y, MathF.Max(1, MathF.Round(_scale)), cell.Height, GameplayHudVisualStyle.QuietBorder, width, height);
                 if (cell.Y > strip.Bounds.Y + 1) EmitQuad(cell.X, cell.Y, cell.Width, MathF.Max(1, MathF.Round(_scale)), GameplayHudVisualStyle.QuietBorder, width, height);
             }
+            if (light > 0) EmitQuad(cell.X, cell.Y, cell.Width, cell.Height, TextColor with { W = .3f * light }, width, height);
             float padding = 9 * _scale, line = UiFontMetrics.Default.Description.LineHeight / UiFontMetrics.Default.Description.PixelSize;
             float captionSize = MathF.Max(11, StripCaption * _scale), valueSize = StripValue * _scale;
             float top = cell.Y + (cell.Height - (captionSize + valueSize) * line) * .5f, x = cell.X + padding, right = cell.Right - padding;

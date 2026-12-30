@@ -14,7 +14,8 @@ public static class TargetMarks
 
     /// <param name="aimed">The enemy under the pointer.</param>
     /// <param name="unit">The size of a small mark at the place that the camera looks at, in metres.</param>
-    public static void Draw(DebugDraw draw, RenderWorld world, float alpha, RtsCamera camera, EntityId aimed, float unit)
+    /// <param name="spread">How far the corners around that enemy still stand out, see <see cref="TargetLock"/>.</param>
+    public static void Draw(DebugDraw draw, RenderWorld world, float alpha, RtsCamera camera, EntityId aimed, float unit, float spread = 1)
     {
         ArgumentNullException.ThrowIfNull(draw);
         ArgumentNullException.ThrowIfNull(world);
@@ -25,7 +26,7 @@ public static class TargetMarks
         if (aimed.IsValid && world.TryGetInterpolatedInstance(aimed, alpha, out RenderInstance target))
         {
             (Vector3 middle, float size) = Frame(target, unit);
-            pen.Corners(middle, size * 1.2f, ForgeLineUiPalette.TextPrimary);
+            pen.Corners(middle, size * 1.2f * spread, ForgeLineUiPalette.TextPrimary);
         }
         foreach (AimMark mark in aim.Marks)
         {

@@ -1,4 +1,5 @@
 using ForgeLine.Audio;
+using ForgeLine.Core;
 using ForgeLine.Game;
 using ForgeLine.Presentation;
 using ForgeLine.Simulation;
@@ -18,6 +19,10 @@ internal sealed class UiInteractionFeedback
     private SimulationTick _lastTick;
     private PlayerActionPanelMode _mode;
     private PlayerCommandFeedback _result;
+    /// <summary>A pointer that sweeps over many targets does not rattle.</summary>
+    internal static readonly TimeSpan TargetGap = TimeSpan.FromMilliseconds(400);
+    private EntityId _aimed;
+    private TimeSpan? _acquiredAt;
     internal UiAudioCue Cue { get; private set; }
     internal bool ResetAudio { get; private set; }
 
@@ -52,7 +57,7 @@ internal sealed class UiInteractionFeedback
     }
 
     internal PlayerActionPanelView Gameplay(in PlayerActionPanelView panel, PresentationSnapshot snapshot,
-        TimeSpan now, bool active, UiFeedbackSettings settings, RenderQuality quality)
+        TimeSpan now, bool active, UiFeedbackSettings settings, RenderQuality quality, EntityId aimed = default)
     {
         bool sessionChanged = !_seen || _cancelled || _session != snapshot.SessionId;
         if (sessionChanged) { _result = default; _lastTick = default; }
@@ -71,7 +76,10 @@ internal sealed class UiInteractionFeedback
         ResetAudio = !eligible || sessionChanged;
         Cue = !eligible || sessionChanged ? UiAudioCue.None : changed ?
             result.State == PlayerCommandFeedbackState.Accepted ? UiAudioCue.Accepted : UiAudioCue.Rejected :
-            pending && !_pending ? UiAudioCue.Intent : reveal || focused ? UiAudioCue.Navigation : UiAudioCue.None;
+            pending && !_pending ? UiAudioCue.Intent : reveal || focused ? UiAudioCue.Navigation :
+            aimed.IsValid && aimed != _aimed && (_acquiredAt is not { } last || now - last >= TargetGap) ? UiAudioCue.TargetAcquired : UiAudioCue.None;
+        if (Cue == UiAudioCue.TargetAcquired) _acquiredAt = now;
+        _aimed = aimed;
         if (!eligible || sessionChanged) _motion.Cancel();
         var motion = _motion.Update(now, reveal, focused, changed, eligible && settings.Animate(quality));
         _cancelled = false;

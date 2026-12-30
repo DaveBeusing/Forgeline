@@ -20,7 +20,7 @@ internal sealed class UiAudioMailbox
 
     internal void Offer(UiAudioRequest request)
     {
-        if (request.Cue is <= UiAudioCue.None or > UiAudioCue.Rejected) return;
+        if (request.Cue is <= UiAudioCue.None or > UiAudioCue.TargetAcquired) return;
         if (_pending.Cue != UiAudioCue.None)
         {
             Dropped++;

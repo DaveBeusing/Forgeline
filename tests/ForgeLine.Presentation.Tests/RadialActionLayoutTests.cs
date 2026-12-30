@@ -244,19 +244,19 @@ public sealed class RadialActionLayoutTests
     }
 
     [Theory] [InlineData(false)] [InlineData(true)]
-    public void FirstOwnedContextOpensWithTheSame160MillisecondAlphaTrack(bool reduced)
+    public void FirstOwnedContextOpensWithTheSame150MillisecondAlphaTrack(bool reduced)
     {
         var motion=new ObjectActionRingMotion();var start=TimeSpan.FromSeconds(1);
         motion.Update(default,start,!reduced);
         var ring=new ObjectActionRingView(new(1,1),new(1),1,1,true,true,new(new(500,500),new(500,500),80,176,8),true);
         var opened=start+TimeSpan.FromMilliseconds(16);
         Assert.Equal(reduced ? 1:0,motion.Update(ring,opened,!reduced).Opacity);
-        Assert.Equal(reduced ? 1:.5f,motion.Update(ring,opened+TimeSpan.FromMilliseconds(80),!reduced).Opacity);
-        Assert.Equal(1,motion.Update(ring,opened+TimeSpan.FromMilliseconds(160),!reduced).Opacity);
+        Assert.Equal(reduced ? 1:.5f,motion.Update(ring,opened+TimeSpan.FromMilliseconds(75),!reduced).Opacity);
+        Assert.Equal(1,motion.Update(ring,opened+TimeSpan.FromMilliseconds(150),!reduced).Opacity);
     }
 
     [Fact]
-    public void CloseReleasesOwnershipAtOnceWhileAlphaFadesFor160Milliseconds()
+    public void CloseReleasesOwnershipAtOnceWhileAlphaFadesFor150Milliseconds()
     {
         var motion = new ObjectActionRingMotion();
         var open = new ObjectActionRingView(default,default,1,1,true,true,new(new(500,500),new(500,500),60,150,8),true);
@@ -264,8 +264,8 @@ public sealed class RadialActionLayoutTests
         motion.Update(open,start,true);
         var closing = motion.Update(open with { Open=false },start + TimeSpan.FromMilliseconds(16),true);
         Assert.False(closing.Open); Assert.Equal(1,closing.Opacity);
-        Assert.InRange(motion.Update(open with { Open=false },start+TimeSpan.FromMilliseconds(96),true).Opacity,.49f,.51f);
-        Assert.Equal(0,motion.Update(open with { Open=false },start+TimeSpan.FromMilliseconds(176),true).Opacity);
+        Assert.InRange(motion.Update(open with { Open=false },start+TimeSpan.FromMilliseconds(91),true).Opacity,.49f,.51f);
+        Assert.Equal(0,motion.Update(open with { Open=false },start+TimeSpan.FromMilliseconds(166),true).Opacity);
         Assert.Equal(1,motion.Update(open,start+TimeSpan.FromMilliseconds(192),false).Opacity);
     }
     [Fact]

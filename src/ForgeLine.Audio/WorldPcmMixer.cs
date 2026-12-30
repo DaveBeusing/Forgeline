@@ -73,7 +73,7 @@ public sealed class WorldPcmMixer
     {
         float score = Score(source);
         if (score <= .0001f || _clips[source.Clip]!.LoopStartFrame.HasValue) { DroppedShots++; return; }
-        int start = source.Bus == AudioMixBus.Alerts ? 24 : 0, end = source.Bus == AudioMixBus.Alerts ? 28 : 24;
+        int start = source.Bus == AudioMixBus.Alerts ? 24 : 0, end = source.Bus == AudioMixBus.Alerts ? 25 : 24;
         int slot = -1;
         for (int i = start; i < end; i++)
         {
@@ -81,6 +81,8 @@ public sealed class WorldPcmMixer
             if (slot < 0 || _voices[i].Source.Priority < _voices[slot].Source.Priority ||
                 _voices[i].Source.Priority == _voices[slot].Source.Priority && Score(_voices[i].Source) < Score(_voices[slot].Source)) slot = i;
         }
+        // One alert at a time: with the interface cue at most two sounds outside the battlefield. Only a graver alert interrupts.
+        if (source.Bus == AudioMixBus.Alerts && _voices[slot].Active && _voices[slot].Source.Priority >= source.Priority) { DroppedShots++; return; }
         if (_voices[slot].Active && (_voices[slot].Source.Priority > source.Priority ||
             _voices[slot].Source.Priority == source.Priority && Score(_voices[slot].Source) > score)) { DroppedShots++; return; }
         _voices[slot] = new() { Active = true, Wanted = true, Source = source };

@@ -60,7 +60,8 @@ public sealed class WorldAudioMixerTests
         Assert.Equal(24, m.ActiveVoices);
         m.Play(Source(priority: 1)); Assert.Equal(24, m.ActiveVoices);
         for (uint i = 1; i <= 1000; i++) m.Play(Source(bus: AudioMixBus.Alerts, priority: 2, entity: i));
-        Assert.Equal(28, m.ActiveVoices);
+        // One alert at a time. With the interface cue there are never more than two sounds outside the battlefield.
+        Assert.Equal(25, m.ActiveVoices);
         for (uint i = 1; i <= 24; i++) m.Play(Source(priority: 1, entity: i));
         long before = m.DroppedShots; for (uint i = 1; i <= 1000; i++) m.Play(Source(entity: i));
         Assert.True(m.DroppedShots >= before + 1000);
@@ -130,6 +131,34 @@ public sealed class WorldAudioMixerTests
         p.Update(Packet(0, tick: 4, player: 2), Listener, Settings, true, 0); Assert.False(p.Active);
     }
     [Fact]
+    public void OnlyAGraverAlertInterruptsAndTheSameAlertIsNotRepeatedAtOnce()
+    {
+        var m = new WorldPcmMixer();
+        foreach (var cue in new[] { WorldAudioCue.AlertsUnitReady, WorldAudioCue.AlertsWarning, WorldAudioCue.AlertsBaseUnderAttack }) m.SetClip((int)cue, Clip(frames: 24000));
+        var p = new WorldAudioPlayback(m); ulong tick = 1; long second = Stopwatch.Frequency;
+        int Step(long now, params WorldAudioCue[] cues)
+        {
+            tick++;
+            var exp = default(PlayerExperienceSnapshot) with { Player = new(1), Tick = new(tick), MatchStatus = PlayerMatchStatus.Active };
+            var events = cues.Select((cue, i) => new WorldAudioEvent(tick * 10 + (ulong)i, new(tick), new(tick + 5), cue, default, default, false, now)).ToArray();
+            long before = m.DroppedShots;
+            p.Update(new(new(tick), TimeSpan.FromMilliseconds(50), 0, [], sessionId: new(1), playerExperience: exp)
+                { WorldAudio = new(new(1), new(1), new(tick), events, [], default, now) }, Listener, Settings, true, now);
+            return (int)(m.DroppedShots - before);
+        }
+        void Silence() { var block = new short[960]; for (int i = 0; i < 60; i++) m.Render(block); Assert.Equal(0, m.ActiveVoices); }
+        Step(second);
+        Step(second, WorldAudioCue.AlertsUnitReady); Assert.Equal(1, m.ActiveVoices);
+        Assert.Equal(0, Step(second, WorldAudioCue.AlertsWarning)); Assert.Equal(1, m.ActiveVoices);
+        Assert.Equal(0, Step(second, WorldAudioCue.AlertsBaseUnderAttack)); Assert.Equal(1, m.ActiveVoices);
+        Silence();
+        // Every one of them sounded just now.
+        Step(second * 2, WorldAudioCue.AlertsUnitReady, WorldAudioCue.AlertsWarning, WorldAudioCue.AlertsBaseUnderAttack); Assert.Equal(0, m.ActiveVoices);
+        Step(second * 6, WorldAudioCue.AlertsUnitReady, WorldAudioCue.AlertsWarning, WorldAudioCue.AlertsBaseUnderAttack); Assert.Equal(1, m.ActiveVoices); Silence();
+        Step(second * 12, WorldAudioCue.AlertsBaseUnderAttack); Assert.Equal(1, m.ActiveVoices);
+        Assert.Equal(1, Step(second * 12, WorldAudioCue.AlertsWarning)); Assert.Equal(1, m.ActiveVoices);
+    }
+    [Fact]
     public void DuplicatePacketsDoNotReplayShotsAndStaleEventsCannotStart()
     {
         var m = PlaybackMixer(); var p = new WorldAudioPlayback(m); p.Update(Packet(0), Listener, Settings, true, 0);
@@ -169,7 +198,7 @@ public sealed class WorldAudioMixerTests
     [Fact]
     public void RuntimeManifestLoadsAllClipsAndChecksSourceHashes()
     {
-        string root = RepositoryRoot(); var m = new WorldPcmMixer(); Assert.Equal(57, WorldAudioClips.Load(m, Path.Combine(root, "assets/source/audio")));
+        string root = RepositoryRoot(); var m = new WorldPcmMixer(); Assert.Equal(58, WorldAudioClips.Load(m, Path.Combine(root, "assets/source/audio")));
         using var manifest = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(root, "assets/source/audio/playback.json")));
         using var source = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(root, "assets/source/audio/library.json")));
         var originals = source.RootElement.GetProperty("assets").EnumerateArray().ToDictionary(x => x.GetProperty("id").GetString()!);
@@ -193,7 +222,7 @@ public sealed class WorldAudioMixerTests
                 string path = Path.Combine(directory, relative); Directory.CreateDirectory(Path.GetDirectoryName(path)!); File.Copy(Path.Combine(source, relative), path);
             }
             File.WriteAllBytes(Path.Combine(directory, "combat/rifle_fire_01.wav"), new byte[44]);
-            var mixer = new WorldPcmMixer(); Assert.Equal(56, WorldAudioClips.Load(mixer, directory)); mixer.Configure(Listener, Settings);
+            var mixer = new WorldPcmMixer(); Assert.Equal(57, WorldAudioClips.Load(mixer, directory)); mixer.Configure(Listener, Settings);
             mixer.Play(Source()); Assert.Equal(0, mixer.ActiveVoices);
         }
         finally { Directory.Delete(directory, true); }
@@ -257,7 +286,7 @@ public sealed class WorldAudioMixerTests
     [Fact(Explicit = true)]
     public void NativeWorldMixerStreamsAndReleasesOnTheRealDevice()
     {
-        var mixer = new WorldPcmMixer(); Assert.Equal(56, WorldAudioClips.Load(mixer, Path.Combine(RepositoryRoot(), "assets/source/audio")));
+        var mixer = new WorldPcmMixer(); Assert.Equal(57, WorldAudioClips.Load(mixer, Path.Combine(RepositoryRoot(), "assets/source/audio")));
         mixer.Configure(Listener, Settings with { Master = .08f });
         mixer.SetLoops([new((int)WorldAudioCue.VehiclesScoutIdleLoop, new(1, 1), 0, new(30, 0, 0), true, AudioMixBus.World, 0)]);
         var output = new WaveOutWorldOutput(); var block = new short[960]; var timer = Stopwatch.StartNew(); int blocks = 0;

@@ -3,8 +3,8 @@
 [Documentation](README.md) · [Complete catalog](DocumentationIndex.md)
 
 The Windows player mixes the authorized [world event layer](WorldAudioEvents.md)
-into 48 kHz stereo PCM16 on a dedicated audio owner. It ships 57 world WAVs and
-`audio/playback.json` alongside the existing four interface cues. The separate
+into 48 kHz stereo PCM16 on a dedicated audio owner. It ships 58 world WAVs and
+`audio/playback.json` alongside the five interface cues. The separate
 studio intro stream and interface owner keep their behavior. The authoring
 `library.json` remains source metadata; the compiled graphics asset catalog is
 not used to decode or import audio at runtime.
@@ -32,7 +32,7 @@ HRTF, Doppler or hidden-world queries.
 | --- | --- |
 | PCM library | At most 24 MiB decoded PCM, 4 MiB per clip; manifest at most 64 KiB |
 | World one-shots | 24 voices; combat can replace decorative activity; weaker voices lose admission |
-| Alerts/results | Four reserved voices, independent of world pressure |
+| Alerts/results | One reserved voice, independent of world pressure; only a graver [level](UiMotionAndAudio.md#warning-levels) interrupts it |
 | Selected loops | Up to 16 nearest/audible candidates, including protected global ambience beds |
 | Total voice storage | 64 fixed entries, including slots for fading old loops |
 | Native output | Three reusable 480-frame stereo blocks; at most 30 ms queued PCM |

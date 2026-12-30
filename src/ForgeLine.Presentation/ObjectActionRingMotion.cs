@@ -5,7 +5,7 @@ public readonly record struct RingMotionViewport(int Width, int Height, uint Dpi
 /// <summary>One bounded alpha track. Geometry never scales or moves because of animation.</summary>
 public sealed class ObjectActionRingMotion
 {
-    public static readonly TimeSpan Duration = TimeSpan.FromMilliseconds(160);
+    public static readonly TimeSpan Duration = UiMotionTimeline.Longest;
     private ObjectActionRingView _visual;
     private TimeSpan _last, _started;
     private bool _initialized, _open;
