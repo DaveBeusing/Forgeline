@@ -984,8 +984,8 @@ public sealed partial class ClientSimulationHostTests
 
     private sealed class FaultingSystem(
         SimulationTick faultAtTick,
-        ManualResetEventSlim hostReady,
-        CancellationToken cancellationToken) :
+        ManualResetEventSlim? hostReady = null,
+        CancellationToken cancellationToken = default) :
         ISimulationSystem
     {
         public SimulationPhase Phase =>
@@ -997,7 +997,7 @@ public sealed partial class ClientSimulationHostTests
             if (context.Tick ==
                 faultAtTick)
             {
-                hostReady.Wait(cancellationToken);
+                hostReady?.Wait(cancellationToken);
                 throw new InvalidOperationException(
                     "controlled simulation failure");
             }
