@@ -597,7 +597,7 @@ Four soldiers in heavy armour take what riflemen only hold: houses, trenches and
 
 An open car with a machine gun on its roof brings one squad anywhere fast. The Vehicle Factory builds it without research for 50 Steel, 16 Electronics, 42 Fuel and 28 Ammunition, which is 70% of the price of a scout vehicle.
 
-![A patrol vehicle with a squad on board fires on the move](evidence/patrol-vehicle/driving.jpg)
+![Two patrol vehicles pass an engineer team, one with a squad on board](evidence/patrol-vehicle/driving.jpg)
 
 | | Value |
 | --- | --- |
