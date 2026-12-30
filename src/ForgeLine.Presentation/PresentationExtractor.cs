@@ -1692,7 +1692,7 @@ public sealed partial class PresentationExtractor : IPresentationSource, IDecalV
         float distance = delta.Length();
         if (!float.IsFinite(distance) || distance <= .001f) return;
         bool flak = weapon == DirectorateContent.WeaponIds.TwinFlak, machineGun = flak || weapon == DirectorateContent.WeaponIds.ScoutAutocannon || weapon == DirectorateContent.WeaponIds.InfantryAutocannon ||
-            weapon == DirectorateContent.WeaponIds.MachineGun || weapon == DirectorateContent.WeaponIds.PatrolMachineGun;
+            weapon == DirectorateContent.WeaponIds.MachineGun || weapon == DirectorateContent.WeaponIds.PatrolMachineGun || weapon == DirectorateContent.WeaponIds.HeavyMachineGun;
         float spacing = MathF.Max(flak ? 16 : machineGun ? 8 : 14, distance / (flak ? 8 : 16));
         float streak = flak ? 7 : machineGun ? 3 : 4.5f;
         // The streams of two fast guns never stop, so their streaks move on from shot to shot.
