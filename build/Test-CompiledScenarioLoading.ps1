@@ -11,6 +11,10 @@ function Invoke-Headless([string[]]$Arguments) {
     & dotnet run --project $project --configuration $Configuration --no-build -- @Arguments
     if ($LASTEXITCODE -ne 0) { throw "Compiled scenario command failed: $Arguments" }
 }
+# Read from the source, so a new save format does not need a change here.
+$serializer = Get-Content -LiteralPath (Join-Path $repoRoot 'src/ForgeLine.Game/MatchPersistenceSerializer.cs') -Raw
+if ($serializer -notmatch 'const int CurrentSchemaVersion = (\d+);') { throw 'The save format version was not found.' }
+$schemaVersion = [int]$Matches[1]
 foreach ($key in @('central-divide.directorate.v1', 'split-basin.directorate.v1', 'central-divide.settled.v1', 'split-basin.settled.v1', 'practice.command-recon.v1', 'practice.build-production.v1', 'practice.supply-recovery.v1')) {
     $save = Join-Path $output "$key.save.json"
     $replay = Join-Path $output "$key.replay.json"
@@ -18,7 +22,7 @@ foreach ($key in @('central-divide.directorate.v1', 'split-basin.directorate.v1'
     Invoke-Headless @('--load-input', $save)
     Invoke-Headless @('--replay-input', $replay)
     $savedPayload = (Get-Content -LiteralPath $save -Raw | ConvertFrom-Json).Payload | ConvertFrom-Json
-    if ($savedPayload.SchemaVersion -ne 16 -or $savedPayload.Configuration.CompositionKey -ne $key -or
+    if ($savedPayload.SchemaVersion -ne $schemaVersion -or $savedPayload.Configuration.CompositionKey -ne $key -or
         $savedPayload.Configuration.Identity.MapSha256.Length -ne 64 -or $savedPayload.Configuration.Identity.ContentSha256.Length -ne 64) {
         throw 'The headless save did not preserve the complete registered scenario identity.'
     }
