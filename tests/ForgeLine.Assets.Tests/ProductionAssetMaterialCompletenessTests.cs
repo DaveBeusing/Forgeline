@@ -39,7 +39,7 @@ public sealed class ProductionAssetMaterialCompletenessTests
             Assert.Equal(usage == "baseColor" ? "srgb" : "linear", root.GetProperty("textureColorSpace").GetString());
             masters++;
         }
-        Assert.Equal(42, masters);
+        Assert.Equal(57, masters);
     }
 
     private static bool IsSurfaceMaster(string source) => IsGround(source) || source.Contains("production", StringComparison.Ordinal);
@@ -94,8 +94,8 @@ public sealed class ProductionAssetMaterialCompletenessTests
                 productionResidentBytes += texture.ResidentByteCount;
                 productionTextureCount++;
             }
-            Assert.Equal(42, productionTextureCount);
-            Assert.Equal(56_607_760L, productionResidentBytes);
+            Assert.Equal(57, productionTextureCount);
+            Assert.Equal(67_093_920L, productionResidentBytes);
 
             RuntimeAssetRecord[] productionMeshes =
                 catalog.Manifest.Assets

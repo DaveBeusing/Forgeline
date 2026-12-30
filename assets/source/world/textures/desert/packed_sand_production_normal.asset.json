@@ -1,0 +1,11 @@
+{
+  "id": "texture.world.desert.packed_sand_normal",
+  "textureColorSpace": "linear",
+  "textureCompressionQuality": "balanced",
+  "textureFormat": "bc7Unorm",
+  "textureGenerateMipmaps": true,
+  "textureMaxDimension": 512,
+  "textureUsage": "normal",
+  "type": "texture",
+  "source": "ground/packed_sand_normal.png"
+}

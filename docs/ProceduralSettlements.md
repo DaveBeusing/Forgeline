@@ -19,6 +19,8 @@ New Game offers five landscapes for a generated map. The first three set `Settle
 | Countryside | `settlement.countryside.v1` | 6 villages, 14 farms, about 80 fields, one factory and one housing estate |
 | Town | `settlement.town.v1` | up to 3 towns with 4 to 9 blocks, 4 estates, 2 villages, 2 factories, 6 farms |
 | Industry | `settlement.industrial.v1` | 7 factories, 3 estates, 3 villages, 6 farms |
+| Desert countryside | `settlement.desert.v1` | 8 villages of walled yards, 18 single yards, palm gardens; only with the [desert climate](MapClimates.md#desert) |
+| Desert town | `settlement.desert_town.v1` | up to 3 towns with 16 to 30 plots, 3 villages, 8 single yards; only with the desert climate |
 | Nature, Nature / Sparse | none | the terrain without settlements, as before |
 
 Other sizes scale these numbers with the area. A place is left out when the map has no free, level ground for it.
@@ -75,7 +77,7 @@ To write the files again after an intended change, run the [map compiler](Develo
 
 ## Models
 
-`python build/Author-Settlement.py` creates all 108 models and one shared texture atlas from [`settlement.kit.json`](../assets/source/world/authoring/settlement.kit.json). It needs NumPy and Pillow. Each recipe has a seed, a size and materials. A variant names another recipe with `like` and changes some values.
+`python build/Author-Settlement.py` creates all 131 models and one shared texture atlas from [`settlement.kit.json`](../assets/source/world/authoring/settlement.kit.json). It needs NumPy and Pillow. Each recipe has a seed, a size and materials. A variant names another recipe with `like` and changes some values.
 
 | Part of the generator | Contents |
 | --- | --- |

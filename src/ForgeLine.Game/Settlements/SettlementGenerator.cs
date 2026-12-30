@@ -12,10 +12,14 @@ public static class SettlementGenerator
     public const string CountrysideProfile = "settlement.countryside.v1";
     public const string TownProfile = "settlement.town.v1";
     public const string IndustrialProfile = "settlement.industrial.v1";
+    /// <summary>Walled yards, markets and palm gardens. Belongs to maps with the desert climate.</summary>
+    public const string DesertProfile = "settlement.desert.v1", DesertTownProfile = "settlement.desert_town.v1";
+
+    public static bool IsDesert(string? id) => id is DesertProfile or DesertTownProfile;
     /// <summary>A later attempt uses other places when the strategic audit rejects a plan. The last ones also move the towns away from the middle and build fewer.</summary>
     public const int MaximumAttempts = 8;
 
-    public static bool IsProfile(string id) => id is CountrysideProfile or TownProfile or IndustrialProfile;
+    public static bool IsProfile(string id) => id is CountrysideProfile or TownProfile or IndustrialProfile || IsDesert(id);
 
     public static SettlementPlan Generate(BattlefieldDefinition map, ITerrainQuery terrain, WorldGenerationRecipe recipe,
         string profile, int attempt = 0, CancellationToken cancellationToken = default)
@@ -52,7 +56,7 @@ internal sealed class SettlementDraw(WorldGenerationSequence sequence)
     internal T Pick<T>(IReadOnlyList<T> items) => items[Range(0, items.Count - 1)];
 }
 
-internal sealed class SettlementBuilder
+internal sealed partial class SettlementBuilder
 {
     private const int Meter = 1000;
     private const int QuarterTurn = SettlementFrame.Steps / 4, HalfTurn = SettlementFrame.Steps / 2;
@@ -115,6 +119,17 @@ internal sealed class SettlementBuilder
 
     internal SettlementPlan Build(string profile)
     {
+        if (SettlementGenerator.IsDesert(profile))
+        {
+            bool city = profile == SettlementGenerator.DesertTownProfile;
+            Repeat(1, city ? 3 : 0, DesertTown, omitted: Math.Max(0, _attempt - SettlementGenerator.MaximumAttempts / 2));
+            Repeat(2, city ? 3 : 8, DesertVillage);
+            Repeat(5, city ? 8 : 18, DesertFarm);
+            Repeat(6, 26, DesertGrove);
+            Repeat(8, 220, DesertRocks);
+            for (int road = 0; road < _roads.Count; road++) LineRoad(_roads[road], Draw(7, road), trees: false);
+            return new([.. _objects], [.. _streets], [.. _grounds], [.. _places], [.. _obstacles], _raster);
+        }
         // Numbers for a map of 3072 m; other sizes scale with the area.
         var (villages, towns, estates, factories, farms, fields) = profile switch
         {
@@ -828,7 +843,7 @@ internal sealed class SettlementBuilder
         return null;
     }
 
-    private void LineRoad(RoadPoint[] road, SettlementDraw draw)
+    private void LineRoad(RoadPoint[] road, SettlementDraw draw, bool trees = true)
     {
         const SettlementUse open = Occupied | SettlementUse.Field | SettlementUse.Place;
         const int poleSpacing = 46 * Meter, treeSpacing = 12 * Meter, section = 170 * Meter;
@@ -848,7 +863,7 @@ internal sealed class SettlementBuilder
                 sincePole = 0;
                 Place("power_pole", frame, 0, side * 20 * Meter, QuarterTurn, draw, 0, Occupied);
             }
-            if (avenue && sinceTree >= treeSpacing)
+            if (trees && avenue && sinceTree >= treeSpacing)
             {
                 sinceTree = 0;
                 foreach (int edge in new[] { -1, 1 })

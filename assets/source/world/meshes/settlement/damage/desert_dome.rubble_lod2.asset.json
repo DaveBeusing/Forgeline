@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.damage.desert_dome.rubble_lod2",
+  "type": "mesh",
+  "source": "desert_dome.rubble_lod2.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

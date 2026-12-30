@@ -35,6 +35,13 @@ GOLDEN = {
     'hazel': ((178, 138, 40), (150, 132, 46), (124, 118, 46)), 'hawthorn': ((140, 46, 30), (160, 66, 34), (118, 76, 36)),
     'elder': ((84, 106, 44), (100, 116, 48), (132, 122, 48)),
 }
+# Plants of a dry country. Their cells follow all others, so that the older plants keep their pictures.
+GREENS = {
+    'palm': ('frond', .11, 0, ((92, 112, 62), (108, 126, 74), (126, 138, 86))),
+    'acacia': ('oval', .035, 1500, ((86, 102, 48), (102, 116, 58), (118, 126, 70))),
+    'thorn': ('thorns', .05, 11, ((112, 114, 74), (128, 126, 86), (142, 132, 96))),
+}
+LEAVES |= {name: (*recipe, recipe[-1]) for name, recipe in GREENS.items()}
 TWIG, FROST = (74, 64, 54), (206, 212, 220)
 BARK = {
     # name: (colour, light colour, pattern)
@@ -44,8 +51,10 @@ BARK = {
     'bark_pine': ((122, 84, 58), (156, 110, 76), 'plates'),
     'wood_dead': ((132, 124, 110), (164, 156, 142), 'ridged'),
     'wood_cut': ((168, 138, 98), (194, 166, 124), 'rings'),
+    'bark_palm': ((112, 88, 62), (150, 124, 92), 'scales'),
+    'dates': ((132, 70, 26), (186, 112, 42), 'smooth'),
 }
-CELLS = {name: index for index, name in enumerate([*LEAVES, *BARK])}
+CELLS = {name: index for index, name in enumerate(sorted([*LEAVES, *BARK], key=lambda name: name in GREENS or name in ('bark_palm', 'dates')))}
 if len(CELLS) > GRID * GRID:
     raise ValueError('Forest atlas is full')
 
@@ -84,8 +93,8 @@ class Cluster:
         self.cover = Image.new('L', (self.side, self.side), 0)
         self.normal = Image.new('RGB', (self.side, self.side), (128, 128, 255))
         self.pens = [ImageDraw.Draw(image) for image in (*self.colour, self.cover, self.normal)]
-        getattr(self, {'branch': 'branch', 'tuft': 'tufts'}.get(self.shape, 'leaves'))()
-        self.winter = self.snow() if self.shape in ('branch', 'tuft') else self.twigs()
+        getattr(self, {'branch': 'branch', 'tuft': 'tufts', 'frond': 'frond', 'thorns': 'thorns'}.get(self.shape, 'leaves'))()
+        self.winter = self.snow() if self.shape in ('branch', 'tuft', 'frond', 'thorns') else self.twigs()
 
     def paint(self, kind, points, tilt, light, pick, width=1, wood=False):
         colours = [(92, 80, 62)] * len(self.palettes) if wood else [palette[pick % 3] for palette in self.palettes]
@@ -153,6 +162,43 @@ class Cluster:
             x, y = side / 2 + reach * math.cos(angle), side / 2 + reach * math.sin(angle)
             self.paint('line', [(side / 2, side / 2), (x, y)], (0, 0), .7, 0, 7, True)
             self.needles(x, y, angle, side * self.length * .72, math.pi * .8, 70, .6 + .5 * i / self.count)
+
+    def frond(self):
+        """One leaf of a date palm from the bottom of the cell to its top: narrow stiff leaflets on both sides of a rib."""
+        rng, side = self.rng, self.side
+        for t in np.linspace(.04, 1, 58):
+            y = side * (.96 - .84 * t)
+            reach = side * .40 * min(1, .35 + t * 2.4) * min(1, (1.12 - t) * 2.2)
+            for sign in (-1, 1):
+                angle = -math.pi / 2 + sign * (1.02 - .62 * t + rng.normal(0, .07))
+                length = reach * rng.uniform(.85, 1.08)
+                c, s = math.cos(angle), math.sin(angle)
+                w = side * .0095
+                x = side / 2
+                outline = [(x - s * w * .6, y + c * w * .6), (x + c * length * .4 - s * w, y + s * length * .4 + c * w), (x + c * length, y + s * length),
+                           (x + c * length * .4 + s * w, y + s * length * .4 - c * w), (x + s * w * .6, y - c * w * .6)]
+                self.paint('polygon', outline, (sign * .4, rng.normal(0, .2)), rng.uniform(.72, 1.1), rng.integers(3))
+        self.paint('line', [(side / 2, side * .97), (side / 2, side * .12)], (0, 0), 1.25, 1, 16)
+
+    def thorns(self):
+        """Tangled dry twigs with tiny leaves."""
+        rng, side = self.rng, self.side
+
+        def grow(x, y, angle, length, width):
+            for _ in range(4):
+                end = x + length / 4 * math.cos(angle), y + length / 4 * math.sin(angle)
+                self.paint('line', [(x, y), end], rng.normal(0, .3, 2), rng.uniform(.9, 1.35), 0, width, True)
+                for _ in range(5):
+                    a, t = rng.uniform(0, math.tau), rng.uniform()
+                    px, py = x + (end[0] - x) * t, y + (end[1] - y) * t
+                    self.paint('polygon', leaf_outline('oval', side * self.length * rng.uniform(.6, 1.1), a, px, py), rng.normal(0, .4, 2), rng.uniform(.7, 1.15), rng.integers(3))
+                (x, y), angle = end, angle + rng.normal(0, .25)
+                if width > 6:
+                    for sign in (-1, 1):
+                        grow(x, y, angle + sign * rng.uniform(.5, 1.1), length * rng.uniform(.4, .62), max(6, int(width * .6)))
+
+        for i in range(self.count):
+            grow(side / 2, side / 2, math.tau * i / self.count + rng.uniform(-.25, .25), side * rng.uniform(.26, .36), 15)
 
     def snow(self):
         """The same needles, white where the light falls: they lie above the others."""
@@ -251,6 +297,11 @@ def bark(name):
     elif pattern == 'rings':
         radius = np.hypot(u - .5, v - .5)
         height = .5 + .5 * np.sin(radius * 150 + 2 * smooth_noise(rng, 3, 3))
+    elif pattern == 'scales':
+        # The stubs of old leaves in turned rows.
+        row = np.floor(v * 9)
+        across, down = (u * 6 + row % 2 * .5) % 1 - .5, (v * 9) % 1
+        height = np.clip(1.1 - np.abs(across) * 1.5 - down * .8, 0, 1) + .12 * smooth_noise(rng, 24, 24)
     else:
         height = .5 + .5 * smooth_noise(rng, 6, 6)
     shade = height * .8 + .2 * (.5 + .5 * smooth_noise(rng, 24, 24))
@@ -259,9 +310,9 @@ def bark(name):
         marks = smooth_noise(rng, 5, 28, 2) > .42
         colour[marks] = colour[marks] * .3
         height = np.where(marks, 0, height)
-    if pattern == 'ridged' or pattern == 'plates':
+    if pattern in ('ridged', 'plates', 'scales'):
         colour *= (.55 + .45 * np.clip(height, 0, 1))[..., None]
-    strength = {'ridged': 7, 'plates': 6, 'rings': 1.5}.get(pattern, 2)
+    strength = {'ridged': 7, 'plates': 6, 'scales': 6, 'rings': 1.5}.get(pattern, 2)
     dx = (np.roll(height, -1, 1) - np.roll(height, 1, 1)) * strength
     dy = (np.roll(height, -1, 0) - np.roll(height, 1, 0)) * strength
     normal = np.dstack((-dx, dy, np.ones_like(dx)))

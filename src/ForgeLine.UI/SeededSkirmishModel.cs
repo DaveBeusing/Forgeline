@@ -103,6 +103,9 @@ public sealed class SeededSkirmishModel
             },
             SettlementProfileId = Profile switch
             {
+                // The desert has villages and towns of its own. Factories look the same everywhere.
+                SeededSkirmishProfile.Countryside when Climate == SeededSkirmishClimate.Desert => SettlementGenerator.DesertProfile,
+                SeededSkirmishProfile.Town when Climate == SeededSkirmishClimate.Desert => SettlementGenerator.DesertTownProfile,
                 SeededSkirmishProfile.Countryside => SettlementGenerator.CountrysideProfile,
                 SeededSkirmishProfile.Town => SettlementGenerator.TownProfile,
                 SeededSkirmishProfile.Industrial => SettlementGenerator.IndustrialProfile,

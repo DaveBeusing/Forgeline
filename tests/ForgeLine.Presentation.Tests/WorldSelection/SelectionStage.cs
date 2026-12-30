@@ -50,6 +50,9 @@ internal sealed class SelectionStage : IDisposable
     internal SimpleInstanceRenderer CreateRenderer(RuntimeAssetCatalog? assets = null) =>
         new(Graphics, assets, unitHighlights: true) { SelectsOnCard = true, WritesFromTables = true, BlendsLevels = false };
 
+    /// <summary>Loads the models of a climate in both devices. Call it before a renderer is created.</summary>
+    internal void Use(BiomeLook climate) { climate.Configure(Graphics); climate.Configure(_reference); }
+
     internal SimpleInstanceRenderer CreateReference(RuntimeAssetCatalog? assets = null) => new(_reference, assets, unitHighlights: true) { SelectsOnCard = false };
 
     internal static GraphicsShadowCascades Shadows(in ViewRequest request, IGraphicsDevice graphics) =>

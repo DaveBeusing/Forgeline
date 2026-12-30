@@ -20,7 +20,7 @@ internal static class SettlementYards
     private static readonly ushort[][] Families = CreateFamilies();
     private static readonly byte[] Brightness = [255, 236, 216];
 
-    private enum Yard { None, House, Farm, Ruin, Block, Shop, Works }
+    private enum Yard { None, House, Farm, Ruin, Block, Shop, Works, Compound }
 
     private readonly record struct Choice(string Name, int Weight, bool AtWall = false);
 
@@ -51,6 +51,12 @@ internal static class SettlementYards
     [
         new("pallets", 4, AtWall: true), new("pipes", 3), new("cable_drum", 3), new("barrels", 4, AtWall: true), new("scrap", 3),
         new("dumpster", 2, AtWall: true), new("transformer", 1), new("antenna", 1)
+    ];
+
+    private static readonly Choice[] Compound =
+    [
+        new("woodpile", 3, AtWall: true), new("laundry", 4), new("cart", 3), new("trough", 2), new("barrels", 3, AtWall: true), new("bench", 3, AtWall: true),
+        new("pallets", 1, AtWall: true)
     ];
 
     /// <summary>The objects of the plan in their final look, followed by the yard objects.</summary>
@@ -115,6 +121,7 @@ internal static class SettlementYards
                 Yard.Block => (Block, 9),
                 Yard.Shop => (Shop, 4),
                 Yard.Works => (Works, 8),
+                Yard.Compound => (Compound, 6),
                 _ => ([], 0)
             };
             var random = new YardRandom(building.X, building.Z, 2);
@@ -218,7 +225,10 @@ internal static class SettlementYards
     private static Yard Classify(string name) => name switch
     {
         "house_farm" or "barn_red" or "barn_dark" => Yard.Farm,
-        "house_shell" or "house_shell_low" or "apartment_hit" or "hall_hit" => Yard.Ruin,
+        "house_shell" or "house_shell_low" or "apartment_hit" or "hall_hit" or "desert_ruin" or "desert_ruin_low" => Yard.Ruin,
+        "desert_workshop" => Yard.Works,
+        _ when name.StartsWith("desert_block_", StringComparison.Ordinal) || name == "desert_market" => Yard.Shop,
+        _ when name.StartsWith("desert_house", StringComparison.Ordinal) || name.StartsWith("desert_court_", StringComparison.Ordinal) => Yard.Compound,
         _ when name.StartsWith("house_", StringComparison.Ordinal) => Yard.House,
         _ when name.StartsWith("apartment_", StringComparison.Ordinal) => Yard.Block,
         _ when name.StartsWith("shop_", StringComparison.Ordinal) || name == "office" => Yard.Shop,

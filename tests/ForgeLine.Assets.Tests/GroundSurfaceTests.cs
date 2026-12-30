@@ -9,12 +9,14 @@ public sealed class GroundSurfaceTests
 {
     private static readonly string[] Names = ["bedrock", "concrete_base", "cracked_earth", "crushed_gravel", "dark_ash", "dry_dirt", "rocky_scrub"];
     private static readonly string[] Winter = ["fresh_snow", "trampled_snow", "frozen_mud"], Autumn = ["golden_grass", "wet_dirt", "mossy_concrete"];
+    private static readonly string[] Desert = ["fine_sand", "packed_sand", "gravel_plain", "dry_riverbed", "desert_rock"];
 
     [Fact]
     public void GroundHasReliefTilesWithoutASeamAndHidesItsRepetition()
     {
         string textures = Path.Combine(AppContext.BaseDirectory, "../../../../../assets/source/world/textures");
-        (string Folder, string Name)[] surfaces = [.. Names.Select(name => ("terrain", name)), .. Winter.Select(name => ("winter", name)), .. Autumn.Select(name => ("autumn", name))];
+        (string Folder, string Name)[] surfaces = [.. Names.Select(name => ("terrain", name)), .. Winter.Select(name => ("winter", name)), .. Autumn.Select(name => ("autumn", name)),
+            .. Desert.Select(name => ("desert", name))];
         string root = Path.Combine(Path.GetTempPath(), "forgeline-ground-" + Guid.NewGuid().ToString("N"));
         string source = Path.Combine(root, "source"), runtime = Path.Combine(root, "runtime");
         Directory.CreateDirectory(source);

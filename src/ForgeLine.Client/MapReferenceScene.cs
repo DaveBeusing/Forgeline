@@ -65,6 +65,13 @@ internal static class MapReferenceScene
             })], sessionId: last.SessionId);
     }
 
+    /// <summary>The middle of the first desert village, which has no fields around it.</summary>
+    private static Vector3 FindYards(SettlementPlan plan)
+    {
+        SettlementPlace village = plan.Places.First(place => place.Kind == SettlementKind.Village);
+        return new(village.X / 1000f, 0, village.Z / 1000f);
+    }
+
     internal static VisualReferenceScene Create(VisualReferenceSceneKind kind, RuntimeAssetCatalog? assets, string? biomeProfileId = null, CancellationToken token = default)
     {
         TerrainPresentationProfile? profile = null;
@@ -82,15 +89,16 @@ internal static class MapReferenceScene
             case VisualReferenceSceneKind.MapGenerated:
             case VisualReferenceSceneKind.MapForest:
             case VisualReferenceSceneKind.MapFields:
+                bool desert = biomeProfileId == BiomeProfiles.Desert;
                 // The package is only looked at, never stored, so it needs no real asset identity.
                 GeneratedMapPackage package = GeneratedMapCompiler.Compile(kind != VisualReferenceSceneKind.MapGenerated
-                    ? new() { ScatterProfileId = EnvironmentScatterProfile.TemperateWoodsId, SettlementProfileId = SettlementGenerator.CountrysideProfile, BiomeProfileId = biomeProfileId }
+                    ? new() { ScatterProfileId = EnvironmentScatterProfile.TemperateWoodsId, SettlementProfileId = desert ? SettlementGenerator.DesertProfile : SettlementGenerator.CountrysideProfile, BiomeProfileId = biomeProfileId }
                     : new() { BiomeProfileId = biomeProfileId }, new string('0', 64), token);
                 composition = package.CreateComposition();
                 generated = package;
                 profile = ClientGeneratedMapStore.CreateTerrainProfile(package, assets);
                 if (kind == VisualReferenceSceneKind.MapForest) focus = FindForestEdge(package);
-                if (kind == VisualReferenceSceneKind.MapFields) focus = SettlementFields.FindHarvest(package.Definition.Settlement);
+                if (kind == VisualReferenceSceneKind.MapFields) focus = desert ? FindYards(package.Definition.Settlement) : SettlementFields.FindHarvest(package.Definition.Settlement);
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(kind));

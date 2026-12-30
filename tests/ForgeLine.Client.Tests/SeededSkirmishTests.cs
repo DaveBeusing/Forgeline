@@ -127,12 +127,28 @@ public sealed class SeededSkirmishTests
     }
 
     [Theory]
+    [InlineData(0, "settlement.desert.v1")]
+    [InlineData(1, "settlement.desert_town.v1")]
+    [InlineData(2, "settlement.industrial.v1")]
+    [InlineData(3, null)]
+    public void TheDesertBringsItsOwnSettlements(int steps, string? expected)
+    {
+        var draft = new SeededSkirmishModel();
+        for (int i = 0; i < 3; i++) draft.AdjustClimate(1);
+        for (int i = 0; i < steps; i++) draft.AdjustProfile(1);
+        Assert.True(draft.TryCreateRecipe(out var recipe));
+        Assert.Equal(expected, recipe!.SettlementProfileId);
+    }
+
+    [Theory]
+    [InlineData("settlement.desert.v1")]
+    [InlineData("settlement.desert_town.v1")]
     [InlineData("settlement.countryside.v1")]
     [InlineData("settlement.town.v1")]
     [InlineData("settlement.industrial.v1")]
     public void SettledMapsKeepTheGroundAndSceneryBudgets(string profile)
     {
-        var package = GeneratedMapCompiler.Compile(new() { SettlementProfileId = profile }, Assets, Token);
+        var package = GeneratedMapCompiler.Compile(new() { SettlementProfileId = profile, BiomeProfileId = SettlementGenerator.IsDesert(profile) ? BiomeProfiles.Desert : null }, Assets, Token);
         var ground = ClientGeneratedMapStore.CreateTerrainProfile(package, null);
         var scenery = ClientGeneratedMapStore.CreateDecorations(package, ground, Token).Capture();
         Assert.Equal(package.Manifest.DecorationInstances + SettlementYards.Create(package.Definition.Settlement, package.CreateTerrain()).Length, scenery.InstanceCount);

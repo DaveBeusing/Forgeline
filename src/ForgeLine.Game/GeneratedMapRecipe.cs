@@ -64,6 +64,8 @@ public sealed record GeneratedMapRecipe
             TacticalProfileId != "tactical.site-cover.v1" || !EnvironmentScatterProfile.IsKnown(ScatterProfileId) ||
             MaterialProfileId != "terrain.biome.v1" ||
             SettlementProfileId is not null && !SettlementGenerator.IsProfile(SettlementProfileId) ||
+            // The desert settlement uses models that no other climate loads.
+            SettlementGenerator.IsDesert(SettlementProfileId) && BiomeProfileId != BiomeProfiles.Desert ||
             !BiomeProfiles.IsValidChoice(BiomeProfileId))
             throw new InvalidDataException("Unsupported generated map size or profile; geography version 1 requires 8..16 and version 2 requires 17..32 zero-origin chunks per axis.");
         _ = EnvironmentScatterProfile.ForMap(ScatterProfileId, ScatterDensityPermille, MaximumScatterInstances);
