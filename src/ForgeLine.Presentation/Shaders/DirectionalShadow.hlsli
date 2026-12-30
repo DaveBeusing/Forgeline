@@ -1,4 +1,5 @@
 #include "ShadowReceiver.hlsli"
+#include "Clouds.hlsli"
 #if LOCAL_LIGHTS
 #include "LocalLightFrame.hlsli"
 #endif
@@ -11,7 +12,10 @@ cbuffer ShadowFrame : register(b1) {
     float4 ShadowLayout;       // number of views, filter radius in texels, start and end of the blend
 #if LOCAL_LIGHTS
     LOCAL_LIGHT_FRAME
+#else
+    float4 LocalLightRoom[5];
 #endif
+    float4 CloudFrame;         // see Clouds.hlsli
 };
 #if LOCAL_LIGHTS
 #include "LocalLightLists.hlsli"
@@ -64,7 +68,7 @@ float2 SampleDirectionalShadow(float3 position, float3 normal, float3 lightDirec
     p.du = ddx(uv); p.dv = ddy(uv);
     p.slope = float2(ddx(p.depth), ddy(p.depth));
     p.bias = 0.03 + 0.1 * (1 - saturate(dot(normal, lightDirection)));
-    if (p.depth <= 0 || p.depth >= 1) return float2(1, 1);
+    if (p.depth <= 0 || p.depth >= 1) return float2(CloudSun(position, lightDirection, CloudFrame), 1);
     // The nearest view that contains the point counts. Close to its border the next one takes over.
     float open = 1;
     float2 result = 0;
@@ -76,6 +80,7 @@ float2 SampleDirectionalShadow(float3 position, float3 normal, float3 lightDirec
         open -= share;
     }
     float visibility = result.x + open;
+    visibility = lerp(1, visibility, ShadowParameters.w) * CloudSun(position, lightDirection, CloudFrame);
     // Contact is local to an actual depth blocker and changes ambient by at most 15%.
-    return float2(lerp(1, visibility, ShadowParameters.w), 1 - result.y * ShadowParameters.w * ShadowParameters.z);
+    return float2(visibility, 1 - result.y * ShadowParameters.w * ShadowParameters.z);
 }

@@ -354,6 +354,15 @@ internal sealed class CargoFuelServiceController(
             return;
         }
 
+        if (service.Phase == CargoFuelServicePhase.ToProvider && !entities.HasComponent<CargoFuelReserveRelease>(truck) &&
+            CargoDeliveryFuelPolicy.RequiresRefueling(entities, inventories, truck))
+        {
+            // The way to the waiting place turned out longer than the way to the bay, and the tank is too empty for it.
+            // Asking for the same route again would never end, so the truck sets off and crawls the last part.
+            CargoDeliveryFuelPolicy.ClearTravelState(entities, truck);
+            entities.AddComponent(truck, new CargoFuelReserveRelease(context.Tick));
+        }
+
         bool docked = docks.Approach(context, truck, service.Provider, cargo.Owner);
         CargoDeliveryFuelPolicy.PrepareDockMovement(context, inventories, truck);
         if (!docked) return;

@@ -31,7 +31,7 @@ public sealed class GraphicsSettingsTests
                 Textures = TextureDetailQuality.Half, SurfaceDetail = false, VegetationMotion = false,
                 Atmosphere = AtmosphereQuality.Distance, Particles = ParticleQuality.Low, ObjectDetail = RenderQuality.High,
                 AmbientOcclusion = AmbientOcclusionQuality.High, UnitBrightening = false, GroundCover = GroundCoverDensity.High, SoldierMotion = false, FallenSoldiers = false,
-                Glow = .25f, Sharpness = 1, AirLight = AirLightQuality.High };
+                Glow = .25f, Sharpness = 1, AirLight = AirLightQuality.High, MovingClouds = false };
             store.Save(new() { RenderQuality = graphics, SceneExposure = 1.3f });
             var adapter = new ClientSettingsFrontendAdapter(new ClientSettingsStore(root));
             var model = adapter.Load();
@@ -59,6 +59,8 @@ public sealed class GraphicsSettingsTests
             Assert.Null(saved.RenderQuality.GroundCover);
             Assert.Null(saved.RenderQuality.SoldierMotion);
             Assert.Null(saved.RenderQuality.FallenSoldiers);
+            Assert.Null(saved.RenderQuality.MovingClouds);
+            Assert.NotEqual("MovingCloudsHelp", GraphicsSettingsText.Get("MovingCloudsHelp"));
             editor.Focus(FrontendSettingsField.AirLight);
             foreach (AirLightQuality? next in (AirLightQuality?[])[AirLightQuality.Off, AirLightQuality.Normal, AirLightQuality.High, null])
             {
@@ -141,7 +143,7 @@ public sealed class GraphicsSettingsTests
         var options = new Dictionary<string, string> { ["FORGELINE_RENDER_QUALITY"] = "Ultra",
             ["FORGELINE_RENDER_SCALE"] = "0.5", ["FORGELINE_SHADOW_QUALITY"] = "High", ["FORGELINE_TEXTURE_QUALITY"] = "Half",
             ["FORGELINE_AMBIENT_OCCLUSION"] = "High", ["FORGELINE_UNIT_BRIGHTENING"] = "false", ["FORGELINE_GROUND_COVER"] = "Low", ["FORGELINE_SOLDIER_MOTION"] = "false",
-            ["FORGELINE_FALLEN_SOLDIERS"] = "false", ["FORGELINE_GLOW"] = "0", ["FORGELINE_SHARPNESS"] = "0.75", ["FORGELINE_AIR_LIGHT"] = "Off" };
+            ["FORGELINE_FALLEN_SOLDIERS"] = "false", ["FORGELINE_GLOW"] = "0", ["FORGELINE_SHARPNESS"] = "0.75", ["FORGELINE_AIR_LIGHT"] = "Off", ["FORGELINE_MOVING_CLOUDS"] = "false" };
         var requested = ClientGraphicsOverrides.Read(saved, key => options.GetValueOrDefault(key));
         Assert.Equal(RenderQuality.Ultra, requested.Quality);
         Assert.Equal(.5f, requested.ResolutionScale);
@@ -151,6 +153,7 @@ public sealed class GraphicsSettingsTests
         Assert.Equal(GroundCoverDensity.Low, requested.GroundCover);
         Assert.False(requested.SoldierMotion);
         Assert.False(requested.FallenSoldiers);
+        Assert.False(requested.MovingClouds);
         Assert.Equal((0f, .75f), (requested.Glow, requested.Sharpness));
         Assert.Equal(AirLightQuality.Off, requested.AirLight);
         Assert.Equal(RenderQuality.Low, requested.Resolve(true, true, 640, 360, 3).Active);
