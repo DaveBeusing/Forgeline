@@ -33132,7 +33132,7 @@
     },
     {
       "domain": "RtsUiIcon",
-      "member": "Marksman",
+      "member": "UnitMarksman",
       "role": "unit_role.marksman",
       "legacyAssetId": "ui.icon.unit_role.marksman",
       "availability": "runtime_required"
@@ -33146,7 +33146,7 @@
     },
     {
       "domain": "RtsUiIcon",
-      "member": "Icon",
+      "member": "UnitAssault",
       "role": "unit_role.assault_squad",
       "legacyAssetId": "ui.icon.unit_role.assault_squad",
       "availability": "runtime_required"
@@ -33167,7 +33167,7 @@
     },
     {
       "domain": "RtsUiIcon",
-      "member": "Icon",
+      "member": "UnitMissileCarrier",
       "role": "unit_role.missile_carrier",
       "legacyAssetId": "ui.icon.unit_role.missile_carrier",
       "availability": "runtime_required"
@@ -33984,6 +33984,30 @@
       "availability": "runtime_required"
     },
     {
+      "domain": "PlayerActionRequestKind",
+      "member": "BeginBringTargeting",
+      "role": "command.attack_move",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "PlayerActionRequestKind",
+      "member": "SubmitBring",
+      "role": "command.attack_move",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "PlayerActionRequestKind",
+      "member": "BeginHuntTargeting",
+      "role": "command.attack_move",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "PlayerActionRequestKind",
+      "member": "SubmitHunt",
+      "role": "command.attack_move",
+      "availability": "runtime_required"
+    },
+    {
       "domain": "MainMenuCommand",
       "member": "Continue",
       "role": "utility.play",
@@ -34172,6 +34196,18 @@
     {
       "domain": "TacticalTargetingMode",
       "member": "Unload",
+      "role": "command.attack_move",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "TacticalTargetingMode",
+      "member": "BringTo",
+      "role": "command.attack_move",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "TacticalTargetingMode",
+      "member": "Hunt",
       "role": "command.attack_move",
       "availability": "runtime_required"
     },
@@ -35033,12 +35069,72 @@
     },
     {
       "domain": "UnitId",
+      "member": "10",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
+      "member": "11",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
+      "member": "12",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
       "member": "20",
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     },
     {
       "domain": "UnitId",
       "member": "21",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
+      "member": "22",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
+      "member": "23",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
+      "member": "24",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
+      "member": "25",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
+      "member": "26",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
+      "member": "27",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
+      "member": "28",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
+      "member": "8",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
+      "member": "9",
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     },
     {
@@ -35064,31 +35160,6 @@
     {
       "domain": "BuildingId",
       "member": "21",
-      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
-    },
-    {
-      "domain": "UnitId",
-      "member": "10",
-      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
-    },
-    {
-      "domain": "UnitId",
-      "member": "11",
-      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
-    },
-    {
-      "domain": "UnitId",
-      "member": "12",
-      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
-    },
-    {
-      "domain": "UnitId",
-      "member": "8",
-      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
-    },
-    {
-      "domain": "UnitId",
-      "member": "9",
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     },
     {
