@@ -1979,7 +1979,15 @@ internal sealed class ClientApplication
                 movePreview.Draw(gameplayDraw);
                 if (!RtsOverviewDetail.ShowsSymbols(camera))
                     AirGroundMarks.Draw(gameplayDraw, renderWorld, renderAlpha, terrainWorld, LocalPlayer, _settings.TacticalDisplay);
-                if (selectedSight is not null) WeaponArc.Draw(gameplayDraw, selectedSight.WeaponArcs, terrainWorld);
+                if (selectedSight is not null)
+                {
+                    WeaponArc.Draw(gameplayDraw, selectedSight.WeaponArcs, terrainWorld);
+                    if (tacticalTargetingView is { HasPointerTarget: true, Mode: TacticalTargetingMode.Drone or TacticalTargetingMode.DroneCircle })
+                        DroneOverlay.DrawPreview(gameplayDraw, selectedSight.Drones, terrainWorld, tacticalTargetingView.PointerWorldTarget,
+                            tacticalTargetingView.Mode == TacticalTargetingMode.DroneCircle);
+                    else DroneOverlay.Draw(gameplayDraw, selectedSight.Drones, renderWorld, renderAlpha, terrainWorld);
+                }
+
                 if (selectedSight is { SelectionHasInfantry: true })
                 {
                     RtsStrategicOverlayVisualization.DrawCoverSpots(gameplayDraw, selectedSight.CoverSpots);
@@ -2350,6 +2358,7 @@ internal sealed class ClientApplication
             case PlayerActionRequestKind.BeginSuppressAreaTargeting:
             case PlayerActionRequestKind.BeginUnloadTargeting:
             case PlayerActionRequestKind.BeginProtectTargeting:
+            case PlayerActionRequestKind.BeginDroneTargeting:
                 if (buildingPlacementController.IsActive)
                 {
                     buildingPlacementController.Cancel(
@@ -2372,7 +2381,8 @@ internal sealed class ClientApplication
         RtsCommandFeedback? marker = request.Kind is PlayerActionRequestKind.SubmitAttack or
             PlayerActionRequestKind.SubmitAttackMove or PlayerActionRequestKind.SubmitRetreat or
             PlayerActionRequestKind.SubmitFireMissionCoordinate or PlayerActionRequestKind.SubmitFireMissionContact or
-            PlayerActionRequestKind.SubmitSuppressArea or PlayerActionRequestKind.SubmitUnload or PlayerActionRequestKind.SubmitProtect
+            PlayerActionRequestKind.SubmitSuppressArea or PlayerActionRequestKind.SubmitUnload or PlayerActionRequestKind.SubmitProtect or
+            PlayerActionRequestKind.SubmitDrone
             ? tacticalTargetingController.CommandFeedback : null;
         if (request.Kind is PlayerActionRequestKind.SubmitAttackMove or PlayerActionRequestKind.SubmitRetreat or
             PlayerActionRequestKind.SubmitFireMissionCoordinate or PlayerActionRequestKind.SubmitSuppressArea or PlayerActionRequestKind.SubmitUnload)

@@ -60,7 +60,9 @@ internal static class PlayerActionDockHudModel
             20 => compact ? "Smk auto" : "Smoke by itself", 21 => compact ? "Smk ord" : "Smoke on order",
             22 => "Board", 23 => compact ? "Unl" : "Unload here", 24 => compact ? "Unl smk" : "Unload in smoke",
             25 => compact ? "Reinf" : "Reinforce",
-            26 => "Protect", 27 => "Air only", 28 => compact ? "Hold air" : "Hold for air", _ => ""
+            26 => "Protect", 27 => "Air only", 28 => compact ? "Hold air" : "Hold for air",
+            29 => "Drone", 30 => compact ? "Dr circ" : "Drone circle", 31 => compact ? "Dr back" : "Drone back",
+            32 => "Fly low", 33 => "Fly high", _ => ""
         };
     }
 
@@ -224,6 +226,8 @@ internal static class PlayerActionDockHudModel
                         RtsUiIcon.CommandCancel,
                     7 =>
                         RtsUiIcon.CommandSupply,
+                    29 or 30 or 31 => RtsUiIcon.UnitDrone,
+                    32 or 33 => RtsUiIcon.CommandMove,
                     _ =>
                         RtsUiIcon.CursorInvalid
                 };
@@ -373,6 +377,11 @@ internal static class PlayerActionDockHudModel
                     26 => "PROTECT",
                     27 => "AIR TARGETS ONLY",
                     28 => "HOLD FOR AIR TARGETS",
+                    29 => "DRONE: WATCH OR FOLLOW",
+                    30 => "DRONE: CIRCLE AN AREA",
+                    31 => "DRONE: COME BACK",
+                    32 => "FLY LOW",
+                    33 => "FLY HIGH",
                     _ =>
                         string.Empty
                 };
@@ -1381,6 +1390,18 @@ internal static class PlayerActionDockHudModel
 
         if (index == 25 && tactical.ReinforceableCount == 0)
             return PlayerActionDockItemState.Disabled(tactical.CoverEligibleCount == 0 ? "NO INFANTRY" : tactical.HurtInfantryCount == 0 ? "NO LOSSES" : "NEEDS AID STATION, BARRACKS OR IFV");
+
+        if (index is >= 29 and <= 31 && tactical.DroneCount == 0)
+            return PlayerActionDockItemState.Disabled("NO DRONE");
+
+        if (index is 29 or 30 && tactical.DroneReadyCount == 0)
+            return PlayerActionDockItemState.Disabled(tactical.DroneWaitsForReplacement ? "DRONE LOST / NEEDS SUPPLY" : "DRONE NOT READY");
+
+        if (index == 31 && tactical.DroneAirborneCount == 0)
+            return PlayerActionDockItemState.Disabled("NO DRONE IN THE AIR");
+
+        if (index is 32 or 33 && tactical.FlyingCount == 0)
+            return PlayerActionDockItemState.Disabled("NOTHING FLIES");
 
         if (index is 20 or 21 && tactical.SmokeLauncherCount == 0)
             return PlayerActionDockItemState.Disabled("NO SMOKE LAUNCHER");

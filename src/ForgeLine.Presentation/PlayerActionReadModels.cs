@@ -553,6 +553,20 @@ public sealed class PlayerTacticalActionReadModel
     /// <summary>Selected units whose weapon reaches the air.</summary>
     public int AirDefenceCount { get; init; }
 
+    /// <summary>Selected drones and teams that have one.</summary>
+    public int DroneCount { get; init; }
+
+    /// <summary>The same, if they can start now or take an order in the air.</summary>
+    public int DroneReadyCount { get; init; }
+
+    /// <summary>The same, while the drone is in the air and does not go down yet.</summary>
+    public int DroneAirborneCount { get; init; }
+
+    public bool DroneWaitsForReplacement { get; init; }
+
+    /// <summary>Selected units in the air.</summary>
+    public int FlyingCount { get; init; }
+
     public int SmokeLauncherCount { get; }
 
     /// <summary>Selected squads for which a vehicle has a free place.</summary>
@@ -583,6 +597,9 @@ public sealed class PlayerTacticalActionReadModel
         23 or 24 => CarrierCount,
         25 => ReinforceableCount,
         27 or 28 => AirDefenceCount,
+        29 or 30 => DroneReadyCount,
+        31 => DroneAirborneCount,
+        32 or 33 => FlyingCount,
         _ => CombatEligibleCount
     };
 
@@ -1138,6 +1155,11 @@ internal static partial class PlayerActionSnapshotFactory
         int carriers = 0;
         int hurtInfantry = 0;
         int airDefence = 0;
+        int drones = 0;
+        int dronesReady = 0;
+        int dronesAirborne = 0;
+        int flying = 0;
+        bool droneMissing = false;
         bool observedRetreatRecovery = false;
         bool mixedRetreatRecovery = false;
         RetreatRecoveryReason retreatReason =
@@ -1183,6 +1205,21 @@ internal static partial class PlayerActionSnapshotFactory
                     smokeLaunchers++;
                     if (smoke.Charges > 0) smokeReady++;
                 }
+                if (entities.HasComponent<AirMovementState>(entity)) flying++;
+                EntityId drone = entity;
+                bool startsDrone = false;
+                if (entities.TryGetComponent(entity, out DroneLauncher launcher))
+                {
+                    startsDrone = launcher.CanStart(scenario.Simulation.CurrentTick) && !entities.HasComponent<Passenger>(entity);
+                    droneMissing |= !launcher.Active.IsValid && launcher.Stock < 1.0;
+                    drone = launcher.Active;
+                    drones++;
+                }
+                else if (entities.HasComponent<DroneLink>(entity)) drones++;
+
+                bool airborne = entities.IsAlive(drone) && entities.TryGetComponent(drone, out DroneLink link) && link.Phase < DronePhase.Landing;
+                if (airborne) dronesAirborne++;
+                if (airborne || startsDrone) dronesReady++;
                 if (FieldMedicineRules.IsHurtInfantry(entities, entity, out _)) hurtInfantry++;
                 if (entities.TryGetComponent(entity, out TroopCarrier carrier) && TransportRules.FreePlaces(entities, entity) < carrier.Capacity) carriers++;
                 if (entities.HasComponent<WeaponState>(entity) && entities.HasComponent<FirePolicyState>(entity) &&
@@ -1458,6 +1495,11 @@ internal static partial class PlayerActionSnapshotFactory
             smokeReady)
         {
             AirDefenceCount = airDefence,
+            DroneCount = drones,
+            DroneReadyCount = dronesReady,
+            DroneAirborneCount = dronesAirborne,
+            DroneWaitsForReplacement = droneMissing,
+            FlyingCount = flying,
             BoardingCount = infantryUnits == 0 || entities.GetComponentCount<TroopCarrier>() == 0 ? 0
                 : TransportRules.Assign(entities, player, CollectionsMarshal.AsSpan(owned), null).Count,
             CarrierCount = carriers,

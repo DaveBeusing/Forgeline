@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace ForgeLine.Input;
 
-public enum GameplayAction : byte { Build, Process, Units, Logistics, Supply, Combat, Technology, NextItem, PrimarySetting, SecondarySetting, Decrease, Increase, Activate, CancelJob, FocusBase, Formation, Overlay, Minimap, Pause, CorePlacement, PowerPlacement, ExtractorPlacement, StoragePlacement, SmelterPlacement, RotatePlacement, Demolish, Attack, AttackMove, Stop, Hold, Retreat, FireMission, CancelFireMission, RetreatToRecovery, NextAlert, SlowerGame, FasterGame, SightPreview, ReverseMove, SuppressArea, FollowSelection, Protect }
+public enum GameplayAction : byte { Build, Process, Units, Logistics, Supply, Combat, Technology, NextItem, PrimarySetting, SecondarySetting, Decrease, Increase, Activate, CancelJob, FocusBase, Formation, Overlay, Minimap, Pause, CorePlacement, PowerPlacement, ExtractorPlacement, StoragePlacement, SmelterPlacement, RotatePlacement, Demolish, Attack, AttackMove, Stop, Hold, Retreat, FireMission, CancelFireMission, RetreatToRecovery, NextAlert, SlowerGame, FasterGame, SightPreview, ReverseMove, SuppressArea, FollowSelection, Protect, Drone }
 public enum GameplayBindingScope : byte { Global, Dock }
 public readonly record struct GameplayBindingDefinition(GameplayAction Action, PlatformKey DefaultKey, string Label, GameplayBindingScope Scope);
 public readonly record struct GameplayBindingOverride(GameplayAction Action, PlatformKey Key);
@@ -85,7 +85,8 @@ public sealed class GameplayBindingRegistry
         new(GameplayAction.ReverseMove, PlatformKey.X, "HOLD TO REVERSE", GameplayBindingScope.Global),
         new(GameplayAction.SuppressArea, PlatformKey.Unknown, "SUPPRESS AREA", GameplayBindingScope.Global),
         new(GameplayAction.FollowSelection, PlatformKey.J, "FOLLOW SELECTION", GameplayBindingScope.Global),
-        new(GameplayAction.Protect, PlatformKey.Unknown, "PROTECT", GameplayBindingScope.Global)
+        new(GameplayAction.Protect, PlatformKey.Unknown, "PROTECT", GameplayBindingScope.Global),
+        new(GameplayAction.Drone, PlatformKey.Unknown, "DRONE", GameplayBindingScope.Global)
     ];
     public static IReadOnlyList<GameplayBindingDefinition> Definitions { get; } = Array.AsReadOnly(DefinitionsArray);
     public static GameplayBindingRegistry Default { get; } = new(new());
@@ -145,10 +146,11 @@ public sealed class GameplayBindingRegistry
         6 => GameplayAction.CancelFireMission, 7 => GameplayAction.RetreatToRecovery,
         11 => GameplayAction.SuppressArea,
         26 => GameplayAction.Protect,
+        29 => GameplayAction.Drone,
         _ => throw new ArgumentOutOfRangeException(nameof(itemIndex))
     };
     /// <summary>The three engagement settings between the orders have no keys of their own.</summary>
-    public static bool HasTacticalAction(int itemIndex) => itemIndex is >= 0 and < 8 or 11 or 26;
+    public static bool HasTacticalAction(int itemIndex) => itemIndex is >= 0 and < 8 or 11 or 26 or 29;
     public string TacticalShortcut(int itemIndex) => Key(TacticalAction(itemIndex)) == PlatformKey.Unknown
         ? TacticalPrompt : Prompt(TacticalAction(itemIndex));
     public PlatformKey Key(GameplayAction action) => _keys[(int)action];

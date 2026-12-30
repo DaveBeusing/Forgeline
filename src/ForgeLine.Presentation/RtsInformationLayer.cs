@@ -21,6 +21,7 @@ public enum RtsUiIcon : byte
     UnitArtillery,
     UnitAirDefence,
     UnitObserver,
+    UnitDrone,
     UnitLogistics,
     UnitRepair,
     UnitMachineGun,
@@ -262,7 +263,8 @@ public static class RtsCursorResolver
                 TacticalTargetingMode.Attack => RtsCursorKind.Attack,
                 TacticalTargetingMode.AttackMove => RtsCursorKind.AttackMove,
                 TacticalTargetingMode.FireMission or TacticalTargetingMode.SuppressArea => RtsCursorKind.Attack,
-                TacticalTargetingMode.Retreat or TacticalTargetingMode.Rally or TacticalTargetingMode.Unload or TacticalTargetingMode.Protect => RtsCursorKind.Move,
+                TacticalTargetingMode.Retreat or TacticalTargetingMode.Rally or TacticalTargetingMode.Unload or TacticalTargetingMode.Protect or
+                    TacticalTargetingMode.Drone or TacticalTargetingMode.DroneCircle => RtsCursorKind.Move,
                 _ => RtsCursorKind.Default
             };
         }
@@ -425,6 +427,7 @@ public static class RtsUiIconCatalog
         Add(RtsUiIcon.UnitArtillery, "ui.icon.unit_role.artillery", RtsUiGlyph.Artillery, friendly, "ARTY");
         Add(RtsUiIcon.UnitAirDefence, "ui.icon.unit_role.air_defence", RtsUiGlyph.Artillery, friendly, "FLAK");
         Add(RtsUiIcon.UnitObserver, "ui.icon.unit_role.observer", RtsUiGlyph.Infantry, friendly, "RC");
+        Add(RtsUiIcon.UnitDrone, "ui.icon.unit_role.drone", RtsUiGlyph.Reconnaissance, friendly, "DR");
         Add(RtsUiIcon.UnitLogistics, "ui.icon.unit_role.logistics", RtsUiGlyph.Truck, supply, "LOG");
         Add(RtsUiIcon.UnitRepair, "ui.icon.unit_role.repair", RtsUiGlyph.Repair, supply, "ENG");
         Add(RtsUiIcon.UnitMachineGun, "ui.icon.unit_role.machine_gun", RtsUiGlyph.Infantry, friendly, "MG");

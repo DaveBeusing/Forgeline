@@ -65,6 +65,14 @@ public static partial class UnitPresentationCatalog
                 IsTracked = true, Vehicle = new(1.20f, .30f, .0075f, .0050f, .075f, .004f, .06f, 1.45f),
                 HighestGunRadians = MechanicalTransforms.MostFlakElevation
             };
+        yield return Vehicle(UnitIds.ReconDrone, "recon_drone", new Vector4(0.30f, 0.33f, 0.29f, 1.0f), 90, 240,
+            ["sensor_origin"])
+            with
+            {
+                Icon = RtsUiIcon.UnitDrone, ShortName = "DRONE", SelectionType = SelectionType.Scout,
+                ReadabilityScale = new Vector3(2.0f, 3.0f, 2.0f),
+                IdleSound = WorldAudioCue.VehiclesDroneLoop, MoveSound = WorldAudioCue.VehiclesDroneLoop
+            };
         yield return Vehicle(UnitIds.CargoTruck, "cargo_truck", new Vector4(0.33f, 0.35f, 0.30f, 1.0f), 130, 360,
             ["cargo_load"])
             with

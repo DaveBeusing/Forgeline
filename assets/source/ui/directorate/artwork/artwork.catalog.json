@@ -19222,6 +19222,191 @@
       "availability": "runtime_required"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.drone.p16",
+      "logicalRole": "unit_role.drone",
+      "file": "unit_role/drone_16.png",
+      "editableSource": "unit_role/drone.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        16,
+        16
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "836e827b105777cffbc98d5d1bd9d082c5881aa264438c21169b0c581a850e32",
+      "editableSha256": "7b91c37bb3a22f4b3bf3cb72c2636ae0bcd74affa14321ee7ba42f6894f7fe32",
+      "visibleBounds": [
+        1,
+        1,
+        15,
+        15
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.drone.p24",
+      "logicalRole": "unit_role.drone",
+      "file": "unit_role/drone_24.png",
+      "editableSource": "unit_role/drone.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        24,
+        24
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "62ff66744ab27b1da2652ef6962e5f5d6719fa360ce43a7c767d183c3985cc55",
+      "editableSha256": "7b91c37bb3a22f4b3bf3cb72c2636ae0bcd74affa14321ee7ba42f6894f7fe32",
+      "visibleBounds": [
+        1,
+        1,
+        23,
+        23
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.drone.p32",
+      "logicalRole": "unit_role.drone",
+      "file": "unit_role/drone_32.png",
+      "editableSource": "unit_role/drone.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        32,
+        32
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "2195a690ec7309ee7a2c3953fafea3d0506ff77fa3cf81ec3648468434e8c9e6",
+      "editableSha256": "7b91c37bb3a22f4b3bf3cb72c2636ae0bcd74affa14321ee7ba42f6894f7fe32",
+      "visibleBounds": [
+        1,
+        1,
+        31,
+        31
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.drone.p48",
+      "logicalRole": "unit_role.drone",
+      "file": "unit_role/drone_48.png",
+      "editableSource": "unit_role/drone.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        48,
+        48
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "a89bd9afb237473a8af2fd633ea3dfa1c168f357126f2d7b88a081681ad63cb3",
+      "editableSha256": "7b91c37bb3a22f4b3bf3cb72c2636ae0bcd74affa14321ee7ba42f6894f7fe32",
+      "visibleBounds": [
+        1,
+        1,
+        47,
+        47
+      ],
+      "availability": "runtime_required"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.drone.p64",
+      "logicalRole": "unit_role.drone",
+      "file": "unit_role/drone_64.png",
+      "editableSource": "unit_role/drone.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimumSize": [
+        64,
+        64
+      ],
+      "scaling": "fixed",
+      "edgePolicy": "stretch",
+      "centerPolicy": "stretch",
+      "alphaMode": "straight",
+      "sha256": "8ad950135f9cee3bdc92020ae0e835591ce2e5147b1d9ef92b13e728c1ed15ed",
+      "editableSha256": "7b91c37bb3a22f4b3bf3cb72c2636ae0bcd74affa14321ee7ba42f6894f7fe32",
+      "visibleBounds": [
+        1,
+        1,
+        63,
+        63
+      ],
+      "availability": "runtime_required"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.infantry.p16",
       "logicalRole": "unit_role.infantry",
       "file": "unit_role/infantry_16.png",
@@ -31652,6 +31837,13 @@
     },
     {
       "domain": "RtsUiIcon",
+      "member": "UnitDrone",
+      "role": "unit_role.drone",
+      "legacyAssetId": "ui.icon.unit_role.drone",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "RtsUiIcon",
       "member": "BuildingCommand",
       "role": "building_role.command",
       "legacyAssetId": "ui.icon.building_role.command",
@@ -32251,6 +32443,24 @@
     },
     {
       "domain": "PlayerActionRequestKind",
+      "member": "BeginDroneTargeting",
+      "role": "unit_role.drone",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "PlayerActionRequestKind",
+      "member": "SubmitDrone",
+      "role": "unit_role.drone",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "PlayerActionRequestKind",
+      "member": "SetFlightHeight",
+      "role": "command.move",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "PlayerActionRequestKind",
       "member": "AdvanceBalanced",
       "role": "command.attack_move",
       "availability": "runtime_required"
@@ -32613,6 +32823,18 @@
       "domain": "TacticalTargetingMode",
       "member": "Protect",
       "role": "command.hold",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "TacticalTargetingMode",
+      "member": "Drone",
+      "role": "unit_role.drone",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "TacticalTargetingMode",
+      "member": "DroneCircle",
+      "role": "unit_role.drone",
       "availability": "runtime_required"
     },
     {
@@ -33246,6 +33468,12 @@
       "availability": "runtime_required"
     },
     {
+      "domain": "GameplayAction",
+      "member": "Drone",
+      "role": "unit_role.drone",
+      "availability": "runtime_required"
+    },
+    {
       "domain": "FrontendSettingsField",
       "member": "NotificationMode",
       "role": "utility.display",
@@ -33485,6 +33713,11 @@
     {
       "domain": "UnitId",
       "member": "21",
+      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
+    },
+    {
+      "domain": "UnitId",
+      "member": "40",
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     },
     {

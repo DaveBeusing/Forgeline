@@ -30,6 +30,7 @@ Rules ask for a role and never for a fixed ID. A new unit takes part in every ru
 | Mortar Team | Infantry, support weapon | Its crew stays at one weapon |
 | Field Medic | Infantry, medic | Follows and treats squads |
 | Recon Team | Infantry, scout | Counts for the first reconnaissance |
+| Recon Drone | Drone, scout | A recon team starts it. It does not count as a combat unit |
 | Scout Vehicle | Scout | Counts for the first reconnaissance |
 | Main Battle Tank | Battle tank | Counts for the first tank |
 | Mobile Artillery | Artillery | Shows its aim while a fire mission runs |
