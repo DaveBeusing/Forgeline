@@ -128,7 +128,7 @@ internal sealed partial class D3D12GraphicsDevice
         tape.Pass(_postFrameTapeInvocation, shadow ? PostFrameTapePass.Shadow : particle ? PostFrameTapePass.Particle :
             overlay ? PostFrameTapePass.Overlay : PostFrameTapePass.OpaqueWorld, true);
         uint color = shadow ? 0 : overlay || !_sceneOutput.Enabled ? TapeRawIdentity(_renderTargets[_frameIndex], (ulong)_frameIndex) :
-            TapeRawIdentity(_sceneTarget!, ulong.MaxValue);
+            TapeRawIdentity(_enlarged ? _enlargedTarget! : _sceneTarget!, ulong.MaxValue);
         uint depth = particle ? 0 : shadow ? TapeRawIdentity(_shadowTarget!, ulong.MaxValue, (ulong)_shadowDescriptor) :
             TapeRawIdentity(overlay && _overlayDepthTarget is not null ? _overlayDepthTarget : _depthTarget!, ulong.MaxValue);
         tape.OwnerPostcondition(_postFrameTapeInvocation, source, PostFrameTapeBinding.RenderTarget, 0, color);
@@ -230,12 +230,12 @@ internal sealed partial class D3D12GraphicsDevice
         {
             CoverageMode = _postFrameCoverageMode,
             Invocation = _postFrameCoverageMode is null ? 0 : _postFrameInvocation,
-            SceneWitness = _postFrameCoverageMode is null ? null : _sceneTarget,
+            SceneWitness = _postFrameCoverageMode is null ? null : FinishedScene,
             ShadowWitness = _postFrameCoverageMode is null ? null : _shadowTarget,
             FinalDepthWitness = _postFrameCoverageMode is null ? null : _overlayDepthTarget ?? _depthTarget,
             WorldDepthWitness = _postFrameCoverageMode is null ? null : _depthTarget,
-            WorldWidth = _postFrameCoverageMode is null ? 0 : WorldWidth,
-            WorldHeight = _postFrameCoverageMode is null ? 0 : WorldHeight,
+            WorldWidth = _postFrameCoverageMode is null ? 0 : SceneWidth,
+            WorldHeight = _postFrameCoverageMode is null ? 0 : SceneHeight,
             ShadowWidth = _postFrameCoverageMode is null ? 0 : _directionalShadows.MapWidth,
             ShadowHeight = _postFrameCoverageMode is null ? 0 : _directionalShadows.Resolution,
             ShadowRecorded = _postFrameCoverageMode is not null && _shadowRecorded
@@ -256,7 +256,7 @@ internal sealed partial class D3D12GraphicsDevice
         if (stamp.CoverageMode is not null && (!GraphicsPostFrameSnapshotModes.IsSupported(stamp.CoverageMode) ||
             !_postFrameInvocationOpen || !string.Equals(stamp.CoverageMode, _postFrameCoverageMode, StringComparison.Ordinal) ||
             stamp.Invocation != _postFrameInvocation || !stamp.ShadowRecorded || stamp.SceneWitness is null || stamp.ShadowWitness is null || stamp.FinalDepthWitness is null ||
-            !ReferenceEquals(stamp.SceneWitness, _sceneTarget) || !ReferenceEquals(stamp.ShadowWitness, _shadowTarget) ||
+            !ReferenceEquals(stamp.SceneWitness, FinishedScene) || !ReferenceEquals(stamp.ShadowWitness, _shadowTarget) ||
             !ReferenceEquals(stamp.FinalDepthWitness, _overlayDepthTarget ?? _depthTarget) || !ReferenceEquals(stamp.WorldDepthWitness, _depthTarget)))
             throw new InvalidOperationException("Snapshot v2 required retained attachment witnesses are missing or stale.");
         if (stamp.CoverageMode == GraphicsPostFrameSnapshotModes.OpaqueStateAndRetainedAttachments &&

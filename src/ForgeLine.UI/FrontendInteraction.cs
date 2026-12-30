@@ -22,7 +22,7 @@ public enum FrontendSettingsField : byte
     DisplayPreset = 28, HighContrast = 29, TeamPalette = 30, ResetAccessibility = 31, NotificationMode = 32, InformationalAlerts = 33,
     ZoomToPointer = 34, CameraSmoothing = 35, NormalSpeedOnAlert = 36, UnitHighlights = 37,
     VerticalSync = 38, FrameLimit = 39, LowDelay = 40, AmbientOcclusion = 41, UnitBrightening = 42, GroundCover = 43, SoldierMotion = 44, FallenSoldiers = 45,
-    Glow = 46, Sharpness = 47, AirLight = 48, MovingClouds = 49
+    Glow = 46, Sharpness = 47, AirLight = 48, MovingClouds = 49, HeldFrameRate = 50, SmallestResolutionScale = 51
 }
 
 public enum FrontendSettingsSection : byte { General, Graphics, Audio, Bindings }
@@ -37,7 +37,7 @@ public sealed class SettingsInteractionModel
          FrontendSettingsField.TooltipDelay, FrontendSettingsField.TooltipTextSize,
          FrontendSettingsField.DisplayPreset, FrontendSettingsField.HighContrast, FrontendSettingsField.TeamPalette, FrontendSettingsField.UnitHighlights, FrontendSettingsField.ResetAccessibility,
          FrontendSettingsField.NormalSpeedOnAlert, FrontendSettingsField.NotificationMode, FrontendSettingsField.InformationalAlerts],
-        [FrontendSettingsField.RenderQuality, FrontendSettingsField.VerticalSync, FrontendSettingsField.FrameLimit, FrontendSettingsField.LowDelay, FrontendSettingsField.ResolutionScale, FrontendSettingsField.Antialiasing, FrontendSettingsField.Sharpness, FrontendSettingsField.Glow,
+        [FrontendSettingsField.RenderQuality, FrontendSettingsField.VerticalSync, FrontendSettingsField.FrameLimit, FrontendSettingsField.LowDelay, FrontendSettingsField.ResolutionScale, FrontendSettingsField.HeldFrameRate, FrontendSettingsField.SmallestResolutionScale, FrontendSettingsField.Antialiasing, FrontendSettingsField.Sharpness, FrontendSettingsField.Glow,
          FrontendSettingsField.Shadows, FrontendSettingsField.AmbientOcclusion, FrontendSettingsField.Textures, FrontendSettingsField.ObjectDetail,
          FrontendSettingsField.SurfaceDetail, FrontendSettingsField.VegetationMotion, FrontendSettingsField.Atmosphere, FrontendSettingsField.AirLight, FrontendSettingsField.MovingClouds, FrontendSettingsField.Particles, FrontendSettingsField.UnitBrightening,
          FrontendSettingsField.GroundCover, FrontendSettingsField.SoldierMotion, FrontendSettingsField.FallenSoldiers],
@@ -210,9 +210,17 @@ public sealed class SettingsInteractionModel
                 model.SetRenderQuality((FrontendRenderQuality)(((int)settings.RenderQuality + Math.Sign(direction) + 4) % 4));
                 break;
             case FrontendSettingsField.ResolutionScale:
-                float?[] scales = [null, .5f, .75f, 1f];
+                float?[] scales = [null, .5f, .67f, .75f, 1f];
                 int scaleIndex = Array.IndexOf(scales, graphics.ResolutionScale);
                 model.SetGraphicsSettings(graphics with { ResolutionScale = scales[(scaleIndex + Math.Sign(direction) + scales.Length) % scales.Length] });
+                break;
+            case FrontendSettingsField.HeldFrameRate:
+                int?[] rates = [null, 30, 60, 90, 120, 144];
+                model.SetGraphicsSettings(graphics with { HeldFrameRate = rates[(Math.Max(0, Array.IndexOf(rates, graphics.HeldFrameRate)) + Math.Sign(direction) + rates.Length) % rates.Length] });
+                break;
+            case FrontendSettingsField.SmallestResolutionScale:
+                float?[] smallest = [null, .6f, .67f, .75f, .85f];
+                model.SetGraphicsSettings(graphics with { SmallestResolutionScale = smallest[(Math.Max(0, Array.IndexOf(smallest, graphics.SmallestResolutionScale)) + Math.Sign(direction) + smallest.Length) % smallest.Length] });
                 break;
             case FrontendSettingsField.Antialiasing:
                 model.SetGraphicsSettings(graphics with { Antialiasing = Cycle(graphics.Antialiasing, direction) }); break;

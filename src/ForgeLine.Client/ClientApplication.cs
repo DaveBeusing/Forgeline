@@ -1978,9 +1978,12 @@ internal sealed class ClientApplication
                 movePreview.Draw(gameplayDraw);
                 if (!RtsOverviewDetail.ShowsSymbols(camera))
                     AirGroundMarks.Draw(gameplayDraw, renderWorld, renderAlpha, terrainWorld, LocalPlayer, _settings.TacticalDisplay);
-                if (selectedSight is { SelectionHasInfantry: true } &&
-                    informationLayer.OverlayMode is not (StrategicOverlayMode.Sensors or StrategicOverlayMode.All))
-                    RtsStrategicOverlayVisualization.DrawAreas(gameplayDraw, coverAreas);
+                if (selectedSight is { SelectionHasInfantry: true })
+                {
+                    RtsStrategicOverlayVisualization.DrawCoverSpots(gameplayDraw, selectedSight.CoverSpots);
+                    if (informationLayer.OverlayMode is not (StrategicOverlayMode.Sensors or StrategicOverlayMode.All))
+                        RtsStrategicOverlayVisualization.DrawAreas(gameplayDraw, coverAreas);
+                }
 
                 BuildDevelopmentDebugOverlay(
                     debugDraw,

@@ -50,6 +50,7 @@ public sealed class InfantryCoverSystem(
     private readonly HashSet<EntityId> _repairing = [];
     private readonly HashSet<(int X, int Z)> _taken = [];
     private readonly List<(float Distance, Vector3 Spot)> _spots = [];
+    private readonly List<CoverSpot> _nearbyCover = [];
     private readonly SpatialQueryBuffer _nearby = new();
     private readonly bool _mapHasCover = cover.Areas.Areas.Any(area => area.InfantryDamageMultiplier < 1);
     private ulong _totalMoves;
@@ -61,7 +62,7 @@ public sealed class InfantryCoverSystem(
     public void Execute(SimulationContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        if (!_mapHasCover && cover.Built.Count == 0 && context.Entities.GetComponentCount<CoverReaction>() == 0) return;
+        if (!_mapHasCover && cover.Built.Count == 0 && cover.SpotCount == 0 && context.Entities.GetComponentCount<CoverReaction>() == 0) return;
         EntityRegistry entities = context.Entities;
         int moving = 0, inCover = 0, evaluated = 0;
         _taken.Clear();
@@ -143,13 +144,15 @@ public sealed class InfantryCoverSystem(
         EntityRegistry entities = context.Entities;
         previous = entities.TryGetComponent(unit, out CoverReaction reaction) ? reaction : null;
         if (previous is { } known && (known.Status == CoverReactionStatus.Moving ||
-            known.Status == CoverReactionStatus.NoCover && context.Tick.Value - known.ChangedAt.Value < RetryTicks)) return false;
+            context.Tick.Value - known.ChangedAt.Value < RetryTicks)) return false;
         if (!entities.TryGetComponent(unit, out WorldTransform pose) || !entities.HasComponent<GroundMovement>(unit) ||
             !entities.HasComponent<NavigationAgent>(unit) ||
             !entities.TryGetComponent(unit, out ControllableEntity control) || !control.IsControllable ||
             entities.TryGetComponent(unit, out HealthState health) && health.IsDepleted ||
             HasOrder(context, unit, ignoreMovement: false)) return false;
-        return IsCoverNear(pose.Position) && cover.ProtectionAt(pose.Position).DamageMultiplier >= 1;
+        // A wall on the wrong side does not count, so a squad that is flanked looks for a better place.
+        return IsCoverNear(pose.Position) &&
+            cover.ProtectionAt(pose.Position, entities.GetComponent<SuppressionState>(unit).FireDirection).DamageMultiplier >= 1;
     }
 
     private bool HasOrder(SimulationContext context, EntityId unit, bool ignoreMovement)
@@ -177,7 +180,8 @@ public sealed class InfantryCoverSystem(
             if (area.InfantryDamageMultiplier < 1 && IsWithinRadius(area.Bounds, position)) return true;
         foreach (BuiltCover trench in cover.Built)
             if (IsWithinRadius(trench.Bounds, position)) return true;
-        return false;
+        cover.FindSpots(position, RadiusMeters, _nearbyCover);
+        return _nearbyCover.Count > 0;
     }
 
     private static bool IsWithinRadius(in AxisAlignedBounds bounds, Vector3 position)
@@ -205,11 +209,12 @@ public sealed class InfantryCoverSystem(
                 if (distance < .01f || Vector2.Dot(travel, Flat(fire)) < -MaximumAdvanceMeters) continue;
                 // The near edge must be covered too, because a unit stops a little before its target.
                 Vector2 back = travel / distance * EdgeMarginMeters;
-                if (cover.ProtectionAt(candidate).DamageMultiplier >= 1 ||
-                    cover.ProtectionAt(candidate - new Vector3(back.X, 0, back.Y)).DamageMultiplier >= 1) continue;
+                if (cover.ProtectionAllAround(candidate).DamageMultiplier >= 1 ||
+                    cover.ProtectionAllAround(candidate - new Vector3(back.X, 0, back.Y)).DamageMultiplier >= 1) continue;
                 _spots.Add((distance, candidate));
             }
         AddTrenchSpots(position, anchor, fire);
+        AddDerivedSpots(position, anchor, fire);
         _spots.Sort(static (left, right) => (left.Distance, left.Spot.X, left.Spot.Z).CompareTo((right.Distance, right.Spot.X, right.Spot.Z)));
         foreach ((float distance, Vector3 candidate) in _spots)
         {
@@ -236,16 +241,37 @@ public sealed class InfantryCoverSystem(
         }
     }
 
+    // Beside walls, wrecks and trees and in craters, as long as they stand between the squad and the fire.
+    private void AddDerivedSpots(Vector3 position, Vector3 anchor, Vector3 fire)
+    {
+        Vector2 flight = Flat(fire);
+        bool known = flight.LengthSquared() > 1e-6f;
+        if (known) flight = Vector2.Normalize(flight);
+        cover.FindSpots(anchor, RadiusMeters, _nearbyCover);
+        foreach (CoverSpot found in _nearbyCover)
+        {
+            Vector3 place = found.Position with { Y = position.Y };
+            if (known && !found.Stops(flight) || _taken.Contains(Cell(place))) continue;
+            Vector2 travel = Flat(place - position);
+            float distance = travel.Length();
+            if (distance < .01f || Vector2.Dot(travel, Flat(fire)) < -MaximumAdvanceMeters) continue;
+            _spots.Add((distance, place));
+        }
+    }
+
     // A detour would leave the squad in the open for longer than cover is worth.
     private bool IsDirect(Vector3 start, Vector3 end, float distance, in NavigationCapabilities capabilities)
     {
         NavigationGrid grid = navigation.World.Grid;
         if (!grid.TryWorldToCell(start, out NavigationCellCoordinate previous)) return false;
+        // Beside a house the cells are blocked, but there is room on foot.
+        bool open = grid.IsOpenGround(end, capabilities) && grid.IsOpenLine(start, end);
         int steps = Math.Max(1, (int)MathF.Ceiling(distance / PathStepMeters));
         for (int step = 1; step <= steps; step++)
         {
             if (!grid.TryWorldToCell(Vector3.Lerp(start, end, step / (float)steps), out NavigationCellCoordinate cell) ||
-                !grid.IsTraversable(cell, capabilities) || !grid.CanCross(previous, cell)) return false;
+                !(open ? grid.GetCell(cell).HasTerrain && grid.GetCell(cell).SlopeDegrees <= capabilities.MaximumSlopeDegrees
+                    : grid.IsTraversable(cell, capabilities)) || !grid.CanCross(previous, cell)) return false;
             previous = cell;
         }
         return true;

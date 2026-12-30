@@ -356,14 +356,13 @@ Infantry without an order runs into free [cover](CoverAndVisualOcclusion.md#infa
 - A squad reacts to a hit or a near shot of the last 2 seconds if it stands in the open, is not pinned and has nothing to do. Stopped squads and squads whose attack or attack move is over count as idle.
 - It takes the nearest free spot inside a cover area, at most 30 m from the place where the player left it. The way must be straight and passable. A spot more than 5 m closer to the fire is not used, because running at the shooter is worse than staying.
 - Spots lie on a 6 m grid. A squad reserves its spot until it gets another order, so two squads never share one.
-- Once in cover the squad stays there. If no spot is free it stays where it is and looks again after 5 seconds. It never moves farther than 30 m from the original place, however often it is shot at.
+- Once in cover the squad stays there as long as it protects against the fire. If no spot is free it stays where it is and looks again after 5 seconds. It never moves farther than 30 m from the original place, however often it is shot at.
 - Each trench segment has room for one squad at its centre. The other rules stay the same.
+- Places [beside walls, wrecks, trees and in craters](CoverAndVisualOcclusion.md#cover-beside-walls-wrecks-trees-and-in-craters) count too, but only if the obstacle stands towards the fire. A squad in cover on the wrong side looks for a better place after 5 seconds.
 - Hold Position, Retreat, Attack, an attack move under way, a move, a formation, a queue, a resupply trip and a bridge repair always win. Any newer order also ends a run that is under way.
 - At most 32 squads search in one tick. The others follow in the next ticks.
 
 The combat ring has two settings for it (`K`, fourth page): `USE COVER`, the default, and `HOLD EXACT POSITION`, which keeps a squad where it stands until the setting is changed back. The status of a selected squad reads `TAKING COVER` with a line to the spot, then `IDLE — TOOK COVER`, or `IDLE — HOLDS EXACT POSITION`.
-
-The current maps have few cover areas, so most fights happen too far away from one to trigger this.
 
 ![A squad is ordered out of cover and runs back on its own](evidence/infantry-cover/returns-to-cover.jpg)
 

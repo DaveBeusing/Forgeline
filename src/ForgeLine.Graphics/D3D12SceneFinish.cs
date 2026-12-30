@@ -59,12 +59,12 @@ internal sealed partial class D3D12GraphicsDevice
     private void CreateFinishResources()
     {
         if (!FinishesInSteps) return;
-        int width = HalfOf(WorldWidth), height = HalfOf(WorldHeight);
+        int width = HalfOf(SceneWidth), height = HalfOf(SceneHeight);
         // The widest glow spans the same share of the picture at every resolution.
         int sizes = Math.Clamp(System.Numerics.BitOperations.Log2((uint)Math.Min(width, height)) - 2, 1, MostGlowSizes);
         var glow = new GraphicsWritableTextureDescription(width, height, GraphicsWritableTextureFormat.Rg11B10Float, sizes);
         _finish = new(CreateWritableTexture(glow), CreateWritableTexture(glow with { MipCount = Math.Max(1, sizes - 1) }),
-            CreateWritableTexture(new(WorldWidth, WorldHeight, GraphicsWritableTextureFormat.Rgb10A2Unorm)),
+            CreateWritableTexture(new(SceneWidth, SceneHeight, GraphicsWritableTextureFormat.Rgb10A2Unorm)),
             CreateWritableTexture(new(SceneFinishShaders.TableSize * SceneFinishShaders.TableSize, SceneFinishShaders.TableSize, GraphicsWritableTextureFormat.Rgba16Float)),
             CreateBuffer(new(SceneFinishShaders.BrightnessBins * 4) { Writable = true }), CreateBuffer(new(16) { Writable = true }));
         _tableContent = null;
@@ -107,11 +107,11 @@ internal sealed partial class D3D12GraphicsDevice
         context.SetComputePipeline(steps.Colors);
         context.SetComputeConstants(MemoryMarshal.Cast<float, uint>(constants));
         context.SetComputeBuffer(0, use.Eye);
-        context.SetComputeTarget(0, DeclaredTarget(GameFrameTarget.Scene), _sceneDescriptor);
+        context.SetComputeTarget(0, DeclaredTarget(SceneTarget), SceneDescriptor);
         context.SetComputeTexture(1, glow);
         context.SetComputeTexture(2, use.Table);
         int slot = 3;
-        if (_atmosphere.Enabled) context.SetComputeTarget(slot++, DeclaredTarget(GameFrameTarget.Depth), _atmosphereDepthDescriptor);
+        if (_atmosphere.Enabled) context.SetComputeTarget(slot++, DeclaredTarget(_enlarged ? GameFrameTarget.OverlayDepth : GameFrameTarget.Depth), DepthDescriptor);
         if (_ambientOcclusion.Enabled && !TemporalAntialiasing) context.SetComputeTarget(slot++, DeclaredTarget(GameFrameTarget.Occlusion), _occlusionDescriptor);
         if (ShowsAir) context.SetComputeTexture(slot, _air!.Sum);
         context.SetComputeWritableTexture(0, use.Picture);
@@ -126,7 +126,7 @@ internal sealed partial class D3D12GraphicsDevice
         if (_forgetsBrightness) { context.ClearBuffer(use.Bins); context.ClearBuffer(use.Eye); _forgetsBrightness = false; }
         context.SetComputePipeline(steps.Count);
         context.SetComputeConstants([(uint)WorldWidth, (uint)WorldHeight, BrightnessColumns, BrightnessRows]);
-        context.SetComputeTarget(0, DeclaredTarget(GameFrameTarget.Scene), _sceneDescriptor);
+        context.SetComputeTarget(0, DeclaredTarget(SceneTarget), SceneDescriptor);
         context.SetComputeWritableBuffer(0, use.Bins);
         Dispatch(context, BrightnessColumns, BrightnessRows);
         GraphicsExposureRange range = _postProcessing.Look.Exposure;
@@ -142,7 +142,7 @@ internal sealed partial class D3D12GraphicsDevice
         GraphicsWritableTextureDescription size = use.Glow.Description;
         context.SetComputePipeline(steps.Start);
         context.SetComputeConstants([(uint)WorldWidth, (uint)WorldHeight, (uint)size.Width, (uint)size.Height, Bits(_sceneOutput.Exposure), Bits(GlowKnee), Bits(GlowBrightest)]);
-        context.SetComputeTarget(0, DeclaredTarget(GameFrameTarget.Scene), _sceneDescriptor);
+        context.SetComputeTarget(0, DeclaredTarget(SceneTarget), SceneDescriptor);
         context.SetComputeWritableTexture(0, use.Glow);
         Dispatch(context, size.Width, size.Height);
         if (size.MipCount == 1) return use.Glow;
@@ -204,7 +204,7 @@ internal sealed partial class D3D12GraphicsDevice
         _commandList.IASetPrimitiveTopology(PrimitiveTopology.TriangleList);
         _commandList.SetDescriptorHeaps(_shaderResourceHeap);
         _commandList.SetGraphicsRootDescriptorTable(1, ShaderViewHandle(picture.ReadDescriptor(null)));
-        if (ScaledScene) _commandList.SetGraphicsRootDescriptorTable(2, ShaderViewHandle(_atmosphereDepthDescriptor));
+        if (ScaledScene) _commandList.SetGraphicsRootDescriptorTable(2, ShaderViewHandle(DepthDescriptor));
         ReadOnlySpan<float> constants = [_surfaceLifecycle.Width, _surfaceLifecycle.Height, _postProcessing.EdgeBlend, _postProcessing.DetailStrength, 1, 0, 0, 0];
         RecordCaptureInput(MemoryMarshal.AsBytes(constants));
         _commandList.SetGraphicsRoot32BitConstants(0, constants);

@@ -58,6 +58,8 @@ dotnet run -c Release --project benchmarks/ForgeLine.Rendering.Benchmarks -- --f
 
 There is no setting for the springs, because turning them off would save nothing that can be noticed.
 
+The hatch and the antennas need two draws of their own for every kind of truck in view, and three for the scout. With **Object detail** on Low they stay at rest and are drawn together with the body, so a vehicle needs no more draws than before it had them. For this, `MechanicalGeometryBatching.JoinFittings` puts their triangles right behind those of the body when a mesh is loaded.
+
 ## Check it
 
 The reference scene `VehicleMotion` shows eight vehicles in the middle of a movement: a braking tank, a truck in a turn, a gun that has just fired, a scout in a crater, a tank that fires to the side, a tank on the edge of a crater, a calm truck and a gun that turns.

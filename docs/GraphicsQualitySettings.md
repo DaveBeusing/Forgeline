@@ -28,7 +28,7 @@ All presets default to 100% world resolution. Ultra retains more object detail; 
 
 ## Independent controls and persistence
 
-`RenderQualitySettings` owns nullable overrides for `resolutionScale` (finite 0.5–1), `antialiasing` (Disabled/Low/High/Temporal), `shadows` (Disabled/Low/Medium/High), `ambientOcclusion` (Disabled/Low/High), `textures` (Full/Half/Quarter), `objectDetail` (Low/Medium/High/Ultra), `surfaceDetail`, `vegetationMotion`, `unitBrightening` (on in every preset), `soldierMotion` (off in Low), `glow` and `sharpness` (both 0–1, 0.5 from Medium on and 0 in Low), `movingClouds` (off in Low), `airLight` (Off/Normal/High: Off in Low, Normal in Medium, High above), `groundCover` (Off/Low/Medium/High), `atmosphere` (Disabled/Distance/Height) and `particles` (Disabled/Low/Medium/High/Ultra). The frontend offers resolution steps 50/75/100%; fixture requests can use the full validated range. Low and High are the bounded spatial filter. Temporal blends several pictures, see [Temporal antialiasing](adr/TemporalAntialiasing.md); no preset selects it. Cosmetic decals are implemented through the instance path and have no independent settings row. Deferred rendering techniques likewise have no settings row. The [renderer feature inventory](RendererFeatureInventory.md) maps production consumers, optional paths, tests and native qualification limits.
+`RenderQualitySettings` owns nullable overrides for `resolutionScale` (finite 0.5–1), `antialiasing` (Disabled/Low/High/Temporal), `shadows` (Disabled/Low/Medium/High), `ambientOcclusion` (Disabled/Low/High), `textures` (Full/Half/Quarter), `objectDetail` (Low/Medium/High/Ultra), `surfaceDetail`, `vegetationMotion`, `unitBrightening` (on in every preset), `soldierMotion` (off in Low), `glow` and `sharpness` (both 0–1, 0.5 from Medium on and 0 in Low), `movingClouds` (off in Low), `airLight` (Off/Normal/High: Off in Low, Normal in Medium, High above), `groundCover` (Off/Low/Medium/High), `atmosphere` (Disabled/Distance/Height) and `particles` (Disabled/Low/Medium/High/Ultra). The frontend offers resolution steps 50/67/75/100%; fixture requests can use the full validated range. Low and High are the bounded spatial filter. Temporal blends several pictures, see [Temporal antialiasing](adr/TemporalAntialiasing.md); no preset selects it, but a world resolution below 100% uses it unless another mode is chosen. `heldFrameRate` (0 or 24–500, off by default) and `smallestResolutionScale` (0.5–1) are described under [Hold a frame rate](#hold-a-frame-rate). Cosmetic decals are implemented through the instance path and have no independent settings row. Deferred rendering techniques likewise have no settings row. The [renderer feature inventory](RendererFeatureInventory.md) maps production consumers, optional paths, tests and native qualification limits.
 
 Texture detail sets the maximum supplied mip detail, dropping at most one or two top levels. Small textures retain a usable mip; compressed top levels must preserve legal BC7 block dimensions. During a match, [asset streaming](adr/DetailAsNeeded.md) selects resident texture and mesh detail within its quality-dependent budget. The texture setting and streaming budget are separate controls. Captures load full detail subject to the selected texture setting.
 
@@ -47,6 +47,15 @@ These settings are stored under `framePresentation` in the settings file and app
 | Low delay | on, off | off |
 
 For a display with a variable refresh rate, switch vertical sync off and choose a limit just below its refresh rate: 141 for 144 Hz, 162 for 165 Hz, 237 for 240 Hz. Menus never use more than 60 frames per second and an inactive window never more than 30.
+
+### Hold a frame rate
+
+| Setting | Values | Default |
+| --- | --- | --- |
+| Hold frame rate | off, 30, 60, 90, 120, 144 | off |
+| Smallest world resolution | 50, 60, 67, 75, 85% | 50% |
+
+When the graphics card needs too long for a picture, the world gets smaller and several pictures together still make one of full size. It grows again when there is time left. **World resolution** is the upper limit. The interface, markers and particles always have full size. The setting turns on temporal antialiasing and applies from the next match. It does not help when the processor is the limit. The reasons are in [the decision record](adr/SharpPictureFromSmallerFrames.md).
 
 ## Applying and reverting
 
@@ -84,7 +93,7 @@ At reduced world resolution, world color and depth use ceil(output × scale), wh
 
 Build the exact clean source and qualify canonical assets before capturing. Run hardware workloads sequentially; do not overlap builds or GPU tests. Existing development environment overrides remain available, including `FORGELINE_RENDER_QUALITY`. Prefer typed fixture settings for reproducible per-feature comparisons; manifests record requested settings, effective profile, fallback and actual resource dimensions.
 
-Development overrides use `FORGELINE_RENDER_SCALE` (invariant decimal 0.5–1), `FORGELINE_ANTIALIASING`, `FORGELINE_SHADOW_QUALITY`, `FORGELINE_AMBIENT_OCCLUSION`, `FORGELINE_TEXTURE_QUALITY`, `FORGELINE_OBJECT_DETAIL`, `FORGELINE_ATMOSPHERE_QUALITY`, `FORGELINE_PARTICLE_QUALITY`, `FORGELINE_LOCAL_LIGHTS`, `FORGELINE_SURFACE_DETAIL`, `FORGELINE_VEGETATION_MOTION`, `FORGELINE_GROUND_COVER`, `FORGELINE_SOLDIER_MOTION`, `FORGELINE_FALLEN_SOLDIERS`, `FORGELINE_MOVING_CLOUDS`, `FORGELINE_GLOW`, `FORGELINE_SHARPNESS` (both decimal 0–1) and `FORGELINE_UNIT_BRIGHTENING`. Enum values match the typed controls above; boolean values are `true`/`false`. Invalid values fail validation before renderer construction, and environment choices do not overwrite saved preferences.
+Development overrides use `FORGELINE_RENDER_SCALE` (invariant decimal 0.5–1), `FORGELINE_ANTIALIASING`, `FORGELINE_SHADOW_QUALITY`, `FORGELINE_AMBIENT_OCCLUSION`, `FORGELINE_TEXTURE_QUALITY`, `FORGELINE_OBJECT_DETAIL`, `FORGELINE_ATMOSPHERE_QUALITY`, `FORGELINE_PARTICLE_QUALITY`, `FORGELINE_LOCAL_LIGHTS`, `FORGELINE_SURFACE_DETAIL`, `FORGELINE_VEGETATION_MOTION`, `FORGELINE_GROUND_COVER`, `FORGELINE_SOLDIER_MOTION`, `FORGELINE_FALLEN_SOLDIERS`, `FORGELINE_MOVING_CLOUDS`, `FORGELINE_HELD_FRAME_RATE` (whole number), `FORGELINE_SMALLEST_RENDER_SCALE` (decimal 0.5–1), `FORGELINE_GLOW`, `FORGELINE_SHARPNESS` (both decimal 0–1) and `FORGELINE_UNIT_BRIGHTENING`. Enum values match the typed controls above; boolean values are `true`/`false`. Invalid values fail validation before renderer construction, and environment choices do not overwrite saved preferences.
 
 ```powershell
 dotnet build ForgeLine.sln --configuration Release
@@ -120,4 +129,4 @@ Release builds, architecture/version checks, policy, migration, native scaling/d
 
 Additive schema 3 fields environment, vegetation and terrainResidency preserve neutral defaults and survive preset changes. Invalid values use existing graphics quarantine. Weather controls are development/configuration inputs with the normal next-session lifecycle; no new UI rows are introduced. See [World environment rendering](WorldEnvironmentRendering.md) for bounds and fallback.
 
-Depth-guided spatial reconstruction uses existing scene/depth, retains native overlays and adds no history target. Temporal upscaling remains an evaluated deferral. Large worlds use [indirect draws](adr/ObjectsChosenByTheGraphicsCard.md). See [scalable rendering](ScalableRendering.md) for evidence and limitations.
+A smaller world is enlarged [over several pictures](adr/SharpPictureFromSmallerFrames.md). With a spatial antialiasing mode, the depth-guided reconstruction of a single picture remains; it uses existing scene/depth, retains native overlays and adds no history target. Large worlds use [indirect draws](adr/ObjectsChosenByTheGraphicsCard.md). See [scalable rendering](ScalableRendering.md) for evidence and limitations.

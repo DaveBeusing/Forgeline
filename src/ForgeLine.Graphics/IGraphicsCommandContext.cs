@@ -140,6 +140,8 @@ public interface IGraphicsCommandContext
     bool CanReadSceneDepth => false;
     /// <summary>Size of the depth picture of the world.</summary>
     (int Width, int Height) SceneDepthSize => (0, 0);
+    /// <summary>The size that <see cref="SceneDepthSize"/> can reach in later frames without new settings.</summary>
+    (int Width, int Height) LargestSceneDepthSize => SceneDepthSize;
     // Between these calls compute steps can read the depth of what the world has drawn so far, and nothing can be drawn.
     void BeginSceneDepthReading() => throw ComputeUnsupported();
     void EndSceneDepthReading() => throw ComputeUnsupported();

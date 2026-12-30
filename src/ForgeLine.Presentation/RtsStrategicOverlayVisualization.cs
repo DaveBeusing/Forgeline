@@ -450,6 +450,39 @@ public static class RtsStrategicOverlayVisualization
         DrawTacticalAreas(draw, areas, compact: false);
     }
 
+    /// <summary>
+    /// Draws a bracket on the ground for every place beside cover. It opens to the side that is not protected.
+    /// Heavy cover has a second line, so the difference does not depend on colour. Craters have a closed ring.
+    /// </summary>
+    public static void DrawCoverSpots(DebugDraw draw, IReadOnlyList<CoverSpot> spots)
+    {
+        ArgumentNullException.ThrowIfNull(draw);
+        ArgumentNullException.ThrowIfNull(spots);
+        foreach (CoverSpot spot in spots)
+        {
+            Vector4 color = spot.IsHeavy ? new(.36f, .86f, .62f, .9f) : new(.95f, .8f, .4f, .8f);
+            Vector3 place = spot.Position + Vector3.UnitY * .25f;
+            if (spot.ProtectsAllAround)
+            {
+                for (int i = 0; i < 6; i++) draw.Line(place + Around(i), place + Around(i + 1), color);
+                continue;
+            }
+            var ahead = new Vector3(spot.Facing.X, 0, spot.Facing.Y);
+            var side = new Vector3(-ahead.Z, 0, ahead.X);
+            Vector3 left = place + ahead * .9f - side * 1.3f, right = place + ahead * .9f + side * 1.3f;
+            draw.Line(left, right, color);
+            draw.Line(left, left - ahead * .9f, color);
+            draw.Line(right, right - ahead * .9f, color);
+            if (spot.IsHeavy) draw.Line(left - ahead * .3f, right - ahead * .3f, color);
+        }
+
+        static Vector3 Around(int corner)
+        {
+            (float sin, float cos) = MathF.SinCos(corner * MathF.PI / 3);
+            return new(cos * 1.4f, 0, sin * 1.4f);
+        }
+    }
+
     // Names and states belong to the front layer. With all layers on, only the front itself is drawn.
     private static void DrawSectors(DebugDraw draw, SectorControlSnapshot sectors, bool frontOnly)
     {

@@ -33,18 +33,32 @@ public static class SolidObstacles
         {
             SolidBox walls = Of(map.Settlement.Objects[house.ObjectIndex]);
             if (houses.GetCondition(house.ObjectIndex).Stage != SettlementBuildingStage.Rubble) boxes.Add(walls);
-            else if (house.RetainsCore)
-                boxes.Add(walls with { Half = walls.Half * CoreShare, Top = walls.Bottom + (walls.Top - walls.Bottom) * CoreShare });
+            else if (TryCore(walls, houses, house.ObjectIndex, out SolidBox core)) boxes.Add(core);
         }
         foreach (BattlefieldWorldObjectDefinition item in map.WorldObjects)
-        {
-            bool rock = item.Visual is WorldVisualId.PropRock or WorldVisualId.PropRockSlab or WorldVisualId.PropRockSpire;
-            if (!rock && item.Visual is not (WorldVisualId.PropBarrier or WorldVisualId.PropBarrierModule)) continue;
-            if (!terrain.TrySampleHeight(item.Position.X, item.Position.Z, out float ground)) continue;
-            Vector2 half = new Vector2(item.Scale.X, item.Scale.Z) * (rock ? .5f * RockShare : .5f);
-            boxes.Add(new(new(item.Position.X, item.Position.Z), Across(item.RotationDegrees * (MathF.PI / 180)), half, ground, ground + item.Scale.Y));
-        }
+            if (TryOf(item, terrain, out SolidBox box)) boxes.Add(box);
         return [.. boxes];
+    }
+
+    internal static bool IsRock(WorldVisualId visual) => visual is WorldVisualId.PropRock or WorldVisualId.PropRockSlab or WorldVisualId.PropRockSpire;
+
+    /// <summary>The large rocks and the barriers that belong to a map.</summary>
+    internal static bool TryOf(in BattlefieldWorldObjectDefinition item, ITerrainQuery terrain, out SolidBox box)
+    {
+        box = default;
+        bool rock = IsRock(item.Visual);
+        if (!rock && item.Visual is not (WorldVisualId.PropBarrier or WorldVisualId.PropBarrierModule) ||
+            !terrain.TrySampleHeight(item.Position.X, item.Position.Z, out float ground)) return false;
+        Vector2 half = new Vector2(item.Scale.X, item.Scale.Z) * (rock ? .5f * RockShare : .5f);
+        box = new(new(item.Position.X, item.Position.Z), Across(item.RotationDegrees * (MathF.PI / 180)), half, ground, ground + item.Scale.Y);
+        return true;
+    }
+
+    /// <summary>What is left of a tall house after its collapse.</summary>
+    internal static bool TryCore(in SolidBox walls, SettlementBuildingState houses, int house, out SolidBox core)
+    {
+        core = walls with { Half = walls.Half * CoreShare, Top = walls.Bottom + (walls.Top - walls.Bottom) * CoreShare };
+        return houses.Buildings.First(item => item.ObjectIndex == house).RetainsCore;
     }
 
     /// <summary>The walls of a house, which stand at any angle to the axes of the map.</summary>

@@ -7,9 +7,11 @@ internal sealed partial class D3D12GraphicsDevice
 {
     private bool _sceneDepthReading;
 
-    internal bool CanReadSceneDepth => _atmosphereDepthDescriptor >= 0;
+    internal bool CanReadSceneDepth => DepthDescriptor >= 0;
     internal (int Width, int Height) SceneDepthSize => (WorldWidth, WorldHeight);
-    internal int SceneDepthDescriptor => _atmosphereDepthDescriptor;
+    internal (int Width, int Height) LargestSceneDepthSize => (GraphicsFramePlan.ScaledDimension(_surfaceLifecycle.Width, _sceneOutput.ResolutionScale),
+        GraphicsFramePlan.ScaledDimension(_surfaceLifecycle.Height, _sceneOutput.ResolutionScale));
+    internal int SceneDepthDescriptor => DepthDescriptor;
     internal ID3D12Resource SceneDepthForReading => _sceneDepthReading ? _depthTarget!
         : throw new InvalidOperationException("Begin to read the scene depth first.");
 

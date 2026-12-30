@@ -16,13 +16,13 @@ float PSMain(Output input) : SV_Target0 {
     float slope = min(change.x, change.y) + min(change.z, change.w);
     float tolerance = 0.002 * away + 4 * slope;
 
-    uint width, height;
-    Occlusion.GetDimensions(width, height);
+    // The scene may fill only a part of its targets.
+    int2 occlusionSize = (last + 2) >> 1;
     int2 first = (pixel >> 1) - 2 + (pixel & 1);
     float2 sum = 0;
     for (int y = 0; y < 4; y++)
     for (int x = 0; x < 4; x++) {
-        float2 found = Occlusion.Load(int3(clamp(first + int2(x, y), 0, int2(width, height) - 1), 0));
+        float2 found = Occlusion.Load(int3(clamp(first + int2(x, y), 0, occlusionSize - 1), 0));
         float weight = saturate(1.5 - abs(found.y - away) / tolerance) + 1e-4;
         sum += float2(found.x, 1) * weight;
     }
