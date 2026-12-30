@@ -50,58 +50,58 @@ internal sealed class UiTextBatch : IDisposable
     }
     public void Begin() { ObjectDisposedException.ThrowIf(_disposed, this); _count = 0; _missing = 0; _dropped = 0; }
     public bool Add(ReadOnlySpan<char> text, float x, float y, float size, Vector4 color, int width, int height,
-        float maximumWidth = float.MaxValue, bool bold = false, UiTextAlignment alignment = UiTextAlignment.Left, bool baseline = false, bool centerInkBounds = false, float tracking = 0)
+        float maximumWidth = float.MaxValue, bool bold = false, UiTextAlignment alignment = UiTextAlignment.Left, bool baseline = false, bool centerInkBounds = false, float tracking = 0, bool mono = false)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         if (!Ready) return false;
         UiFontMetrics.ValidateSize(size);
         if (width <= 0 || height <= 0 || !float.IsFinite(x) || !float.IsFinite(y) || !float.IsFinite(maximumWidth) || maximumWidth <= 0) return true;
-        var font = UiFontMetrics.Default; float scale = size / font.Description.PixelSize;
+        var font = UiFontMetrics.Default; float scale = size / font.Description.PixelSize; int face = UiFontMetrics.Face(bold, mono);
         maximumWidth = MathF.Min(maximumWidth, MathF.Max(0, width - x));
         int offset = 0;
         while (offset < text.Length)
         {
             int newline = text[offset..].IndexOf('\n'); int length = newline < 0 ? text.Length - offset : newline;
             ReadOnlySpan<char> line = text.Slice(offset, length).TrimEnd('\r');
-            float measured = font.Measure(line, size, bold) + tracking * line.Length;
+            float measured = font.Measure(line, size, bold, mono) + tracking * line.Length;
             bool truncate = measured > maximumWidth;
             float ellipsis = 0;
             int prefix = line.Length;
             if (truncate)
             {
-                ellipsis = font.Measure("\u2026", size, bold);
+                ellipsis = font.Measure("\u2026", size, bold, mono);
                 float fit = MathF.Max(0, maximumWidth - ellipsis);
-                prefix = font.FitPrefix(line, fit, size, bold);
-                while (tracking > 0 && prefix > 0 && font.Measure(line[..prefix], size, bold) + tracking * prefix > fit) prefix--;
-                measured = font.Measure(line[..prefix], size, bold) + tracking * prefix + ellipsis;
+                prefix = font.FitPrefix(line, fit, size, bold, mono);
+                while (tracking > 0 && prefix > 0 && font.Measure(line[..prefix], size, bold, mono) + tracking * prefix > fit) prefix--;
+                measured = font.Measure(line[..prefix], size, bold, mono) + tracking * prefix + ellipsis;
             }
-            var bounds = centerInkBounds ? font.MeasureLineBounds(line[..prefix], size, bold) : default;
+            var bounds = centerInkBounds ? font.MeasureLineBounds(line[..prefix], size, bold, mono) : default;
             float centeredWidth = truncate ? MathF.Max(measured, bounds.Right + ellipsis) - bounds.X : bounds.Width;
             float cursor = x + (alignment == UiTextAlignment.Center ? (maximumWidth - (centerInkBounds ? centeredWidth : measured)) * .5f - (centerInkBounds ? bounds.X : 0) : alignment == UiTextAlignment.Right ? maximumWidth - measured : 0);
             int previous = 0;
             for (int index = 0; index < prefix;)
             {
                 int cp = font.Next(line, ref index); if (cp == '\r') continue; if (cp == '\t') cp = ' ';
-                var glyph = font.Glyph(cp, bold, out bool missing); if (missing) _missing++;
-                cursor += font.Kern(previous, glyph.Codepoint, bold) * scale;
+                var glyph = font.Glyph(cp, face, out bool missing); if (missing) _missing++;
+                cursor += font.Kern(previous, glyph.Codepoint, face) * scale;
                 Emit(glyph, cursor, y, size, color, width, height, x + maximumWidth, baseline);
                 cursor += glyph.Advance * scale + tracking; previous = glyph.Codepoint;
             }
-            if (truncate && ellipsis <= maximumWidth) Emit(font.Glyph(0x2026, bold, out _), cursor, y, size, color, width, height, x + maximumWidth, baseline);
+            if (truncate && ellipsis <= maximumWidth) Emit(font.Glyph(0x2026, face, out _), cursor, y, size, color, width, height, x + maximumWidth, baseline);
             offset += length + (newline < 0 ? 0 : 1); y += font.Description.LineHeight * scale;
             if (newline < 0 || y >= height) break;
         }
         return true;
     }
     public bool AddCentered(ReadOnlySpan<char> text, in HudRect bounds, float size, Vector4 color,
-        int width, int height, bool bold = false)
+        int width, int height, bool bold = false, bool mono = false)
     {
         if (bounds.IsEmpty) return Ready;
         var font = UiFontMetrics.Default;
         float blockHeight = font.Description.LineHeight * size / font.Description.PixelSize;
         foreach (char c in text) if (c == '\n') blockHeight += font.Description.LineHeight * size / font.Description.PixelSize;
         return Add(text, bounds.X, bounds.Y + (bounds.Height - blockHeight) * .5f, size, color,
-            width, height, bounds.Width, bold, UiTextAlignment.Center, centerInkBounds: true);
+            width, height, bounds.Width, bold, UiTextAlignment.Center, centerInkBounds: true, mono: mono);
     }
 
     private void Emit(UiFontGlyph glyph, float x, float y, float size, Vector4 color, int width, int height, float right, bool baseline)

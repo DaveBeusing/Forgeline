@@ -386,5 +386,110 @@
       25
     ],
     "sha256": "a977eacdb6a88c73788ba928eb495186da8416065b8a8fcfd27413ec236151c7"
+  },
+  "palm_a": {
+    "sizeMeters": [
+      7.194,
+      11.052,
+      7.194
+    ],
+    "footMeters": 0.26,
+    "triangles": [
+      828,
+      198,
+      46,
+      2
+    ],
+    "sha256": "f98a9a87c7271e0e6fa4b30d6b4ff52c46fe13824a53029b33027d9e8774bf15"
+  },
+  "palm_b": {
+    "sizeMeters": [
+      6.925,
+      8.802,
+      6.925
+    ],
+    "footMeters": 0.259,
+    "triangles": [
+      764,
+      190,
+      42,
+      2
+    ],
+    "sha256": "f3e86a26d2a7d46b54be987ec3dd1cdaea578bb4fc0ff0343d86ed26d5ad311b"
+  },
+  "palm_c": {
+    "sizeMeters": [
+      8.395,
+      13.56,
+      8.395
+    ],
+    "footMeters": 0.262,
+    "triangles": [
+      860,
+      202,
+      50,
+      2
+    ],
+    "sha256": "9d67df6b4a67c4f986f03d13edc6cb9586f7a2e918aae3e1e90f246fc3c3a0fa"
+  },
+  "acacia_a": {
+    "sizeMeters": [
+      11.285,
+      6.612,
+      11.285
+    ],
+    "footMeters": 0.261,
+    "triangles": [
+      1644,
+      374,
+      100,
+      2
+    ],
+    "sha256": "f91da31946045408150bb545c9389b2bd166566cda19ecd6f4b3ac92d0fe6530"
+  },
+  "acacia_b": {
+    "sizeMeters": [
+      8.509,
+      5.494,
+      8.509
+    ],
+    "footMeters": 0.265,
+    "triangles": [
+      1644,
+      374,
+      100,
+      2
+    ],
+    "sha256": "3f627f387126567e9128f5bb20a181a44bffff1d24fe06e37535e6152c5b6ed3"
+  },
+  "thorn_a": {
+    "sizeMeters": [
+      4.056,
+      2.184,
+      4.056
+    ],
+    "footMeters": 0.353,
+    "triangles": [
+      646,
+      122,
+      30,
+      2
+    ],
+    "sha256": "7ba3c1d938db4b71e0a2c8e7e2d72b053dcb1dd64bacfbfe1efc5054881d89c0"
+  },
+  "thorn_b": {
+    "sizeMeters": [
+      2.984,
+      2.082,
+      2.984
+    ],
+    "footMeters": 0.555,
+    "triangles": [
+      644,
+      120,
+      30,
+      2
+    ],
+    "sha256": "d5a269f2de737e5d5a421a9cd53e69c602038de2769781367273407d1d0cfa35"
   }
 }

@@ -1,0 +1,8 @@
+{
+  "id": "mesh.world.settlement.desert_wall_stone_lod2",
+  "type": "mesh",
+  "source": "desert_wall_stone_lod2.glb",
+  "materialReferences": [
+    "material.world.settlement"
+  ]
+}

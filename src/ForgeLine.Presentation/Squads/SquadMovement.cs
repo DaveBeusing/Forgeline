@@ -24,6 +24,8 @@ internal readonly record struct SquadStep(Vector3 Position, Quaternion Rotation,
     internal bool SteersMissiles { get; init; }
     /// <summary>The first soldier of the crew has a mortar, which stands on the ground in front of him.</summary>
     internal bool HasMortar { get; init; }
+    /// <summary>Nobody lies down, because everybody looks up or prepares the next drone.</summary>
+    internal bool SteersDrones { get; init; }
     /// <summary>A missile is on its way and he may not put the launcher down.</summary>
     internal bool MissileFlies { get; init; }
     /// <summary>What a medic does with a wounded soldier, who is then the second figure of the squad.</summary>
@@ -259,7 +261,7 @@ internal static class SquadMovement
                 // Between two missiles he takes the empty tube down and gets the next one.
                 0 when squad.SteersMissiles => squad.Input.Reloading && !squad.MissileFlies ? SoldierStance.Kneels : SoldierStance.Launcher,
                 0 when squad.HasMortar => SoldierStance.Launcher,
-                _ when squad.IsCrew => number == 0 && !alongCover ? SoldierStance.Lies : SoldierStance.Kneels,
+                _ when squad.IsCrew => number == 0 && !alongCover && !squad.SteersDrones ? SoldierStance.Lies : SoldierStance.Kneels,
                 // Behind a wall he could not see anything from the ground.
                 Gunner when squad.HasSupport => alongCover ? SoldierStance.Kneels : SoldierStance.Lies,
                 Kneeling => SoldierStance.Kneels,
@@ -370,6 +372,7 @@ internal readonly record struct SquadInput(SquadSurroundings? Surroundings, int 
     internal bool IsCrew => Crew > 0;
     internal bool SteersMissiles { get; init; }
     internal bool HasMortar { get; init; }
+    internal bool SteersDrones { get; init; }
     internal bool MissileFlies { get; init; }
     internal bool WeaponIsDown { get; init; }
     internal MedicPhase Care { get; init; }

@@ -252,7 +252,7 @@ This is the V1 indirect-fire travel model. It is deterministic-friendly and give
 
 Dispersion is applied once when a shell is spawned.
 
-The offset uses the simulation-owned deterministic random source and a uniform-disc distribution inside the configured dispersion radius. A weapon with an `ObservedDispersionRadiusMeters` uses that radius if the own side sees the target place at the moment of the shot. While the player aims, a circle shows the radius that applies, with its size, such as `SCATTER 6 M`.
+The offset uses the simulation-owned deterministic random source and a uniform-disc distribution inside the configured dispersion radius. A weapon with an `ObservedDispersionRadiusMeters` uses that radius if the own side sees the target place at the moment of the shot. A [recon team](CombatOrdersAndReadiness.md#recon-team) that marks an enemy within 40 m of the target place halves the radius. While the player aims, a circle shows the radius that applies, with its size, such as `SCATTER 6 M`.
 
 The resulting coordinate becomes the shell's immutable impact target.
 

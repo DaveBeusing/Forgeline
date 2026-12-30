@@ -31,12 +31,16 @@ public sealed class NewGameModel
     public bool SeedSelectAll { get; set; } = true;
     public int FocusedRow { get; private set; } = 1;
     public int VisibleCapacity { get; set; } = 7;
-    public int RowCount => MapKind == SkirmishMapKind.Generated ? 21 : 6 + (string.IsNullOrEmpty(SelectedScenario.Description) ? 0 : 1);
+    public int RowCount => MapKind == SkirmishMapKind.Generated ? GeneratedRowCount : 6 + (string.IsNullOrEmpty(SelectedScenario.Description) ? 0 : 1);
     public int SeedRow => MapKind == SkirmishMapKind.Generated ? 1 : RowCount - 2;
     public int MapKindRow => MapKind == SkirmishMapKind.Generated ? 0 : RowCount - 1;
-    public int DaylightRow => MapKind == SkirmishMapKind.Generated ? 5 : RowCount - 3;
-    public int CommanderRow => MapKind == SkirmishMapKind.Generated ? 6 : RowCount - 4;
-    public const int ProfileRow = 3, ClimateRow = 4, RandomizeRow = 8, CopyRow = 9, PasteRow = 10;
+    public int DaylightRow => MapKind == SkirmishMapKind.Generated ? 11 : RowCount - 3;
+    public int CommanderRow => MapKind == SkirmishMapKind.Generated ? 12 : RowCount - 4;
+    // The rows of a generated map. Every choice between the first and the last one changes with left and right.
+    public const int PresetRow = 2, SizeRow = 3, ProfileRow = 4, SettlementsRow = 5, ClimateRow = 6, ForestRow = 7, HillsRow = 8, WaterRow = 9, StartsRow = 10,
+        RandomizeRow = 14, RandomCombinationRow = 15, FavoriteRow = 16, FavoriteNameRow = 17, SaveFavoriteRow = 18, RemoveFavoriteRow = 19,
+        CopyRow = 20, PasteRow = 21, FirstHashRow = 24, GeneratedRowCount = 32;
+    public const int FirstChoiceRow = PresetRow, LastChoiceRow = StartsRow;
     public int VisibleStart => Math.Clamp(FocusedRow - Math.Clamp(VisibleCapacity, 1, 7) + 1, 0, Math.Max(0, RowCount - Math.Clamp(VisibleCapacity, 1, 7)));
     public void FocusRow(int row) => FocusedRow = Math.Clamp(row, 0, RowCount - 1);
     public void MoveFocus(int direction) => FocusRow((FocusedRow + Math.Sign(direction) + RowCount) % RowCount);

@@ -16,6 +16,7 @@
 - [Contextual Operations access](#contextual-operations-access)
 - [Sustained cargo fleet capacity warning](#sustained-cargo-fleet-capacity-warning)
 - [Operational attention controls](#operational-attention-controls)
+- [Air attack warning](#air-attack-warning)
 
 </details>
 
@@ -53,7 +54,7 @@ The alert stack keeps the existing critical/warning/information text, icons and 
 
 The right-hand notification stack owns authoritative alert cards and local command feedback. The separate left-hand placement hint is rendered as one status row when the authorized placement preview is current; onboarding remains unchanged. Cards have one horizontal, vertically centered icon/text/action flow with measured typography and a one-line ellipsis. A truncated alert exposes MORE alongside the existing FOCUS/OPS navigation when space permits; authorized full content remains available through Operations Notifications. Local contextual messages also use the same bounded row and full-detail path.
 
-The background material uses 0.84 alpha independently from full-opacity severity rails, icons, text and compact action buttons. A bounded 180 ms SmoothStep runs on monotone presentation time for changed/current visual identities. Resolved cards relinquish capture immediately; any outgoing decoration contains only a noninteractive panel, never stale alert text or target details. Reduced Motion, Low mode, focus/pause suppression, clock discontinuity and display/session change settle immediately. Alert prioritization, lifecycle identities and simulation requests are unchanged. Real D3D12 capture and human readability acceptance for this revision must be recorded separately from historical evidence.
+The background material uses 0.94 alpha independently from full-opacity severity rails, icons, text and compact action buttons. A bounded 180 ms SmoothStep runs on monotone presentation time for changed/current visual identities. Resolved cards relinquish capture immediately; any outgoing decoration contains only a noninteractive panel, never stale alert text or target details. Reduced Motion, Low mode, focus/pause suppression, clock discontinuity and display/session change settle immediately. Alert prioritization, lifecycle identities and simulation requests are unchanged. Real D3D12 capture and human readability acceptance for this revision must be recorded separately from historical evidence.
 
  Navigation and relevance
 
@@ -112,7 +113,7 @@ A sector that was in own hands and becomes threatened or lost raises one warning
 
 ## Costs and qualification
 
-Alert capture runs at the existing completed-tick cadence (20 Hz for canonical matches), scans owned controllable candidates once and retains at most nine records. Source scan cost scales with candidates; no constant-time extraction claim is made. Existing strategic capture and geometry caps are preserved. The added brownout shape adds four lines per retained brownout marker, at most 128 markers in Power or 48 in All. The retained HUD reads copied lists and performs no live ECS query.
+Alert capture runs at the existing completed-tick cadence (20 Hz for canonical matches), scans owned controllable candidates once and retains at most ten records. Source scan cost scales with candidates; no constant-time extraction claim is made. Existing strategic capture and geometry caps are preserved. The added brownout shape adds four lines per retained brownout marker, at most 128 markers in Power or 48 in All. The retained HUD reads copied lists and performs no live ECS query.
 
 `ActionableAlertTests` and `StrategicMapExperienceTests` cover deduplication, resolution/recurrence, session/rollback, destruction, ownership, lifecycle input guards, unavailable destinations, compact geometry, strategic freshness, immutable lists and brownout shape. Existing minimap, display, intelligence and client journeys remain regression gates. `--alert-map-hotpaths artifacts/alert-map-hotpaths.json` measures active-alert full HUD/minimap plus idle alert input at 1/10/100/1000 entities across all seven layers and both dock states, with five active conditions, one
 command result and one local navigation result, with 128 warmups and 256 samples. The report includes visible cards, CPU draw/vertex/upload counts. These null
@@ -202,3 +203,14 @@ camera fallback. F1 developer controls and radial/minimap ownership remain uncha
 
 See [the bounded attention decision](adr/BoundedOperationalAlertAttention.md) and
 [executed qualification](OperationalAlertQualification.md) for validation and limitations.
+
+## Air attack warning
+
+`AirAttackTracker` raises one warning while the own side knows an enemy in the air that it saw or heard during the last two seconds. The label names the direction from the own Command Core to the closest one, such as `AIR ATTACK / NORTHEAST`. Without a Command Core the direction is left out.
+
+- North is the same side as in the names of places such as North Bridge.
+- FOCUS moves the camera to the last known place. That place is as rough as the knowledge is.
+- A pause of up to 15 seconds belongs to the same attack. After that the next contact is a new warning.
+- Enemies that are not detected never raise it.
+
+`AirDisplayTests` covers the warning, the symbols and the marks on the ground.

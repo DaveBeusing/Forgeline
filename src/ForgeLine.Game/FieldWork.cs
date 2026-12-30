@@ -87,7 +87,7 @@ public static class FieldWork
     public static int WorkOf(EntityRegistry entities, EntityId unit)
     {
         ArgumentNullException.ThrowIfNull(entities);
-        return !entities.TryGetComponent(unit, out UnitIdentity identity) ? 0 : identity.UnitId == UnitIds.CombatEngineer ? EngineerWork : identity.UnitId == UnitIds.RifleSquad ? SquadWork : 0;
+        return !entities.TryGetComponent(unit, out UnitIdentity identity) ? 0 : identity.Roles.Has(UnitRole.Engineer) ? EngineerWork : identity.Roles.Has(UnitRole.LineInfantry) ? SquadWork : 0;
     }
 
     /// <summary>What this unit can do at a field defence of its player.</summary>

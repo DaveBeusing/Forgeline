@@ -32,7 +32,9 @@ public enum WeaponDeliveryModel : byte
     Hitscan = 0,
     PhysicalProjectile = 1,
     /// <summary>A projectile that its shooter steers until it hits.</summary>
-    GuidedMissile = 2
+    GuidedMissile = 2,
+    /// <summary>Starts a drone that flies to the target by itself. The drone is a unit and can be shot down.</summary>
+    AttackDrone = 3
 }
 
 public sealed class WeaponDefinition
@@ -152,6 +154,53 @@ public sealed class WeaponDefinition
 
     /// <summary>Without it, the weapon suppresses only through the damage it does.</summary>
     public WeaponSuppression? Suppression { get; }
+
+    /// <summary>
+    /// How well bullets hit something in flight. Without it they never miss, as on the ground. Left out of the
+    /// content identity while no weapon has it.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public AirAccuracy? AirAccuracy { get; init; }
+
+    /// <summary>Shells burst next to targets in flight. Left out of the content identity while no weapon does it.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public AirBurst? AirBurst { get; init; }
+
+    /// <summary>Range against everything on the ground when it is shorter than the range in the air.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public float? GroundRangeMeters { get; init; }
+
+    /// <summary>How fast the gun turns towards its target. Without it the weapon fires in every direction at once.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public float? TraverseRadiansPerSecond { get; init; }
+
+    /// <summary>
+    /// Whom the weapon is for, the most valuable group first. Everybody else comes after them. Left out of the content
+    /// identity while no weapon has it.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<UnitRole>? PreferredTargets { get; init; }
+
+    /// <summary>
+    /// The magazine is a rack that is loaded one round after the other, each in this time, while the rest stays ready to fire.
+    /// Without it the whole magazine is changed when it is empty.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? RoundReloadTicks { get; init; }
+
+    /// <summary>How far away enemies hear where a single shot came from. Without it nobody takes notice of it.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public float? HeardMeters { get; init; }
+
+    /// <summary>A gun that is made for the air leaves targets on the ground as soon as something flies in range.</summary>
+    public bool Prefers(TargetClass target) => AirBurst is not null && TargetClassRules.IsAir(target);
+
+    /// <summary>A drone flies over everything that stops a shot.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool NeedsLineOfFire => DeliveryModel != WeaponDeliveryModel.AttackDrone;
+
+    public float RangeAgainst(TargetClass? target) =>
+        GroundRangeMeters is { } ground && !(target is { } known && TargetClassRules.IsAir(known)) ? ground : RangeMeters;
 }
 
 public sealed class WeaponCatalog

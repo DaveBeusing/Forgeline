@@ -20,7 +20,7 @@ internal static class SettlementYards
     private static readonly ushort[][] Families = CreateFamilies();
     private static readonly byte[] Brightness = [255, 236, 216];
 
-    private enum Yard { None, House, Farm, Ruin, Block, Shop, Works }
+    private enum Yard { None, House, Farm, Ruin, Block, Shop, Works, Compound }
 
     private readonly record struct Choice(string Name, int Weight, bool AtWall = false);
 
@@ -35,6 +35,8 @@ internal static class SettlementYards
         new("woodpile", 3, AtWall: true), new("cart", 4), new("trough", 4), new("coop", 3), new("well", 2), new("barrels", 2, AtWall: true),
         new("pallets", 2, AtWall: true), new("vegetable_bed", 2), new("scrap", 1), new("greenhouse", 1)
     ];
+    private static readonly Choice[] HarvestHouse = [.. House, new("log_pile", 5), new("pumpkins", 6)];
+    private static readonly Choice[] HarvestFarm = [.. Farm, new("log_pile", 6), new("pumpkins", 5)];
     private static readonly Choice[] Ruin = [new("scrap", 4), new("barrels", 1), new("pallets", 1), new("bins", 1)];
     private static readonly Choice[] Block =
     [
@@ -51,12 +53,19 @@ internal static class SettlementYards
         new("dumpster", 2, AtWall: true), new("transformer", 1), new("antenna", 1)
     ];
 
+    private static readonly Choice[] Compound =
+    [
+        new("woodpile", 3, AtWall: true), new("laundry", 4), new("cart", 3), new("trough", 2), new("barrels", 3, AtWall: true), new("bench", 3, AtWall: true),
+        new("pallets", 1, AtWall: true)
+    ];
+
     /// <summary>The objects of the plan in their final look, followed by the yard objects.</summary>
-    internal static SettlementObject[] Create(SettlementPlan plan, ITerrainQuery? ground)
+    /// <param name="harvest">Adds stacked wood, pumpkins on the fields and camps on harvested land.</param>
+    internal static SettlementObject[] Create(SettlementPlan plan, ITerrainQuery? ground, bool harvest = false)
     {
         SettlementObject[] result = [.. plan.Objects];
         Vary(result);
-        return ground is null || result.Length == 0 ? result : [.. result, .. Furnish(plan, ground)];
+        return ground is null || result.Length == 0 ? result : [.. result, .. Furnish(plan, ground, harvest)];
     }
 
     private static void Vary(SettlementObject[] objects)
@@ -95,7 +104,7 @@ internal static class SettlementYards
         static (int, int) Cell(int x, int z) => (x / (int)(NeighborMeters * 1000), z / (int)(NeighborMeters * 1000));
     }
 
-    private static List<SettlementObject> Furnish(SettlementPlan plan, ITerrainQuery ground)
+    private static List<SettlementObject> Furnish(SettlementPlan plan, ITerrainQuery ground, bool harvest)
     {
         var space = new YardSpace(plan);
         var result = new List<SettlementObject>();
@@ -106,12 +115,13 @@ internal static class SettlementYards
             Yard yard = Classify(model.Name);
             var (choices, count) = yard switch
             {
-                Yard.House => (House, 6),
-                Yard.Farm => (Farm, 6),
+                Yard.House => (harvest ? HarvestHouse : House, harvest ? 8 : 6),
+                Yard.Farm => (harvest ? HarvestFarm : Farm, harvest ? 8 : 6),
                 Yard.Ruin => (Ruin, 3),
                 Yard.Block => (Block, 9),
                 Yard.Shop => (Shop, 4),
                 Yard.Works => (Works, 8),
+                Yard.Compound => (Compound, 6),
                 _ => ([], 0)
             };
             var random = new YardRandom(building.X, building.Z, 2);
@@ -126,6 +136,7 @@ internal static class SettlementYards
             }
         }
         foreach (SettlementStreet street in plan.Streets) FurnishStreet(street, space, ground, result);
+        if (harvest) FurnishFields(plan, ground, result);
         return result;
     }
 
@@ -181,10 +192,43 @@ internal static class SettlementYards
         }
     }
 
+    /// <summary>Pumpkins between the plants of most crop fields, and a camp on a part of the harvested ones.</summary>
+    private static void FurnishFields(SettlementPlan plan, ITerrainQuery ground, List<SettlementObject> result)
+    {
+        ushort pumpkins = SettlementCatalog.IndexOf(Prefix + "pumpkins"), camp = SettlementCatalog.IndexOf(Prefix + "field_camp");
+        ushort crop = SettlementCatalog.IndexOf("field_crop"), wheat = SettlementCatalog.IndexOf("field_wheat");
+        var tall = new YardSpace(plan, objectsOnly: true);
+        var free = new YardSpace(SettlementPlan.Empty);
+        foreach (SettlementGround field in plan.Grounds.Where(g => g.Kind == SettlementGroundKind.Field))
+        {
+            var random = new YardRandom(field.X, field.Z, 4);
+            var footprint = new GroundFootprint(new Vector2(field.X, field.Z) / 1000, field.HalfWidth / 1000f, field.HalfDepth / 1000f, Radians(field.YawCentidegrees));
+            SettlementObject[] plants = [.. plan.Objects.Where(o => (o.Model == crop || o.Model == wheat) && footprint.Contains(new Vector2(o.X, o.Z) / 1000))];
+            if (plants.Length == 0)
+            {
+                if (random.Next(2) != 0) continue;
+                for (int attempt = 0; attempt < 8; attempt++)
+                {
+                    Vector2 place = footprint.Center + Turn(new((random.Unit() * 1.4f - .7f) * footprint.HalfWidth, (random.Unit() * 1.4f - .7f) * footprint.HalfDepth), footprint.Yaw);
+                    if (!tall.TryUse(camp, place, random.Unit() * MathF.Tau, random.Next(3), ground, out SettlementObject tent)) continue;
+                    result.Add(tent);
+                    break;
+                }
+            }
+            else if (plants[0].Model == crop && random.Next(3) != 0)
+                foreach (SettlementObject plant in plants)
+                    if (free.TryUse(pumpkins, new Vector2(plant.X, plant.Z) / 1000 + new Vector2(random.Unit() - .5f, random.Unit() - .5f) * 3,
+                        random.Unit() * MathF.Tau, random.Next(3), ground, out SettlementObject item)) result.Add(item);
+        }
+    }
+
     private static Yard Classify(string name) => name switch
     {
         "house_farm" or "barn_red" or "barn_dark" => Yard.Farm,
-        "house_shell" or "house_shell_low" or "apartment_hit" or "hall_hit" => Yard.Ruin,
+        "house_shell" or "house_shell_low" or "apartment_hit" or "hall_hit" or "desert_ruin" or "desert_ruin_low" => Yard.Ruin,
+        "desert_workshop" => Yard.Works,
+        _ when name.StartsWith("desert_block_", StringComparison.Ordinal) || name == "desert_market" => Yard.Shop,
+        _ when name.StartsWith("desert_house", StringComparison.Ordinal) || name.StartsWith("desert_court_", StringComparison.Ordinal) => Yard.Compound,
         _ when name.StartsWith("house_", StringComparison.Ordinal) => Yard.House,
         _ when name.StartsWith("apartment_", StringComparison.Ordinal) => Yard.Block,
         _ when name.StartsWith("shop_", StringComparison.Ordinal) || name == "office" => Yard.Shop,
@@ -242,7 +286,8 @@ internal static class SettlementYards
         private const float CellMeters = 32;
         private readonly Dictionary<(int, int), List<GroundFootprint>> _taken = [];
 
-        internal YardSpace(SettlementPlan plan)
+        /// <param name="objectsOnly">Fields and tracks count as free ground.</param>
+        internal YardSpace(SettlementPlan plan, bool objectsOnly = false)
         {
             foreach (SettlementObject item in plan.Objects) Add(Footprint(item.Model, new Vector2(item.X, item.Z) / 1000, Radians(item.YawCentidegrees), item.ScalePermille / 1000f));
             foreach (SettlementStreet street in plan.Streets)
@@ -251,7 +296,7 @@ internal static class SettlementYards
                 Add(new((street.Start + street.End) / 2, street.WidthMeters / 2 + .3f, along.Length() / 2 + street.WidthMeters / 2, MathF.Atan2(along.X, along.Y)));
             }
             // The way into a farm stays open.
-            foreach (SettlementGround ground in plan.Grounds.Where(g => g.Kind is SettlementGroundKind.Track or SettlementGroundKind.Field))
+            foreach (SettlementGround ground in plan.Grounds.Where(g => g.Kind == SettlementGroundKind.Track || g.Kind == SettlementGroundKind.Field && !objectsOnly))
                 Add(new(new Vector2(ground.X, ground.Z) / 1000, ground.HalfWidth / 1000f, ground.HalfDepth / 1000f, Radians(ground.YawCentidegrees)));
         }
 

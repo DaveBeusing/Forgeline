@@ -1,0 +1,8 @@
+{
+  "id": "unit.directorate.recon_team.wreck",
+  "type": "mesh",
+  "materialReferences": [
+    "material.directorate.unit.rifle_squad"
+  ],
+  "source": "../authoring/infantry/recon_team_wreck.glb"
+}

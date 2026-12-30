@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Numerics;
+using ForgeLine.Combat;
 using ForgeLine.Core;
 using ForgeLine.Ecs;
 using ForgeLine.Navigation;
@@ -61,7 +62,7 @@ public sealed partial class HierarchicalNavigationSystem
 
     private bool UsesVehicleKernel(SimulationContext context, EntityId entity) =>
         VehicleRoutingConnected && context.Entities.TryGetComponent(entity, out UnitIdentity unit) &&
-        (unit.UnitId == UnitIds.CargoTruck || unit.UnitId == UnitIds.SupplyTruck) &&
+        unit.Roles.Has(UnitRole.Truck) &&
         context.Entities.TryGetComponent(entity, out NavigationAgent agent) &&
         agent.MovementClass == NavigationMovementClass.Wheeled;
 
@@ -200,7 +201,7 @@ public sealed partial class HierarchicalNavigationSystem
                 NavigationPath? path = advance.Status == NavigationSearchStatus.Found && advance.Route is { } proposal
                     ? NavigationPath.FromProposal(proposal, work.Snapshot.Grid) : null;
                 var request = context.Entities.GetComponent<NavigationPendingPath>(entity).Request;
-                _completed.Enqueue(new(request, new(request.NavigationVersion, advance.FailureReason, path),
+                _completed.Add(new(request, new(request.NavigationVersion, advance.FailureReason, path),
                     Stopwatch.GetElapsedTime(work.StartedAt)));
                 if (advance.Status == NavigationSearchStatus.BudgetExhausted)
                     _fleetScheduler.Cancel(work.Bound.Binding);
@@ -258,10 +259,10 @@ public sealed partial class HierarchicalNavigationSystem
         var binding = work.Bound.Binding;
         var request = new NavigationPathRequest(binding.RequestId, binding.Requester, work.Bound.Search.Start.Position,
             binding.OriginalOrder.WorldTarget, work.Bound.Search.Capabilities, work.Bound.Search.Revision.Geometry);
-        _completed.Enqueue(new(request, new(request.NavigationVersion, failure, null), TimeSpan.Zero));
+        _completed.Add(new(request, new(request.NavigationVersion, failure, null), TimeSpan.Zero));
     }
     private void CompleteVehicleFailure(in NavigationPendingPath pending, NavigationFailureReason failure) =>
-        _completed.Enqueue(new(pending.Request, new(pending.Request.NavigationVersion, failure, null), TimeSpan.Zero));
+        _completed.Add(new(pending.Request, new(pending.Request.NavigationVersion, failure, null), TimeSpan.Zero));
 
     internal object CaptureRoutingState() => new
     {

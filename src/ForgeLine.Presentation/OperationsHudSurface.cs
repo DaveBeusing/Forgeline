@@ -38,7 +38,7 @@ internal sealed partial class OperationsHudSurface : IGameplayHudSurface
     internal float LastPanelTextSize { get; private set; }
     internal float LastPanelOpacity => _panelOpacity;
     private float _minimumTextScale;
-    private bool _panelText;
+    private bool _panelText, _inverse;
     internal HudRect LastVisiblePanelBounds { get; private set; }
     public void Render(in GameplayHudRenderContext context)
     {
@@ -47,7 +47,7 @@ internal sealed partial class OperationsHudSurface : IGameplayHudSurface
         _minimumTextScale = MathF.Min(1, context.Layout.Scale);
         _width = context.Graphics.Width; _height = context.Graphics.Height;
         if (_width <= 0 || _height <= 0) return;
-        _skin.Begin(context.Graphics);
+        _skin.Begin(context.Graphics, context.Layout.Scale);
         _count = 0; _line = 0;
         _scale = OperationsLayout.Scale(context.Layout);
         _bounds = OperationsLayout.Panel(context.Layout);
@@ -96,7 +96,6 @@ internal sealed partial class OperationsHudSurface : IGameplayHudSurface
                     !_skin.Panel(header, "panel.raised", OperationsPanelVisuals.BackgroundOpacity * _panelOpacity))
                     Quad(header, GameplayHudVisualStyle.PanelHeader with
                         { W = OperationsPanelVisuals.BackgroundOpacity * _panelOpacity });
-                Quad(new HudRect(_bounds.X + _scale, _bounds.Y + 5 * _scale, 2 * _scale, 14 * _scale), GameplayHudVisualStyle.Focus);
                 var surface = _bounds;
                 _bounds = surface with { Y = surface.Y + 25 * _scale, Height = surface.Height - 25 * _scale };
                 Control(context.Layout, 16, "QUEUES >", selected: view.QueueEntryFocused);
@@ -317,7 +316,7 @@ internal sealed partial class OperationsHudSurface : IGameplayHudSurface
             if (!_skin.Panel(bounds, "control.button_compact", OperationsPanelVisuals.BackgroundOpacity * _panelOpacity))
                 Quad(bounds, (focused ? GameplayHudVisualStyle.PanelSelected : GameplayHudVisualStyle.PanelRaised)
                     with { W = OperationsPanelVisuals.BackgroundOpacity * _panelOpacity });
-            if (focused) Quad(Rail(bounds), GameplayHudVisualStyle.Focus);
+            if (focused) FocusFrame(bounds);
             string label = i switch
             {
                 0 => "BACK",
@@ -393,8 +392,14 @@ internal sealed partial class OperationsHudSurface : IGameplayHudSurface
     };
     /// <summary>Inset state mark that follows the rounded control edge.</summary>
     private HudRect Rail(in HudRect bounds) => new(bounds.X + _scale, bounds.Y + 4 * _scale, 2 * _scale, MathF.Max(1, bounds.Height - 8 * _scale));
+    private void FocusFrame(in HudRect bounds)
+    {
+        if (_skin.Ready) _skin.State(bounds, UiSkinState.Focus, _panelOpacity);
+        else Quad(Rail(bounds), GameplayHudVisualStyle.Focus);
+    }
+    /// <summary>An active key is inverted, so it also stands out without color.</summary>
     private void Control(in GameplayHudLayout layout, int index, ReadOnlySpan<char> label, bool selected = false, bool blocked = false,
-        bool enabled = true, RtsUiIcon? icon = null, HudRect? bounds = null)
+        bool enabled = true, RtsUiIcon? icon = null, HudRect? bounds = null, bool focused = false)
     {
         var previous = _bounds; int line = _line;
         _bounds = bounds ?? OperationsLayout.Control(layout, index); _line = 0;
@@ -402,7 +407,14 @@ internal sealed partial class OperationsHudSurface : IGameplayHudSurface
         if (!_skin.Panel(_bounds, "control.button_compact", OperationsPanelVisuals.BackgroundOpacity * _panelOpacity))
             Quad(_bounds, (selected ? GameplayHudVisualStyle.PanelSelected : GameplayHudVisualStyle.PanelRaised)
                 with { W = OperationsPanelVisuals.BackgroundOpacity * _panelOpacity });
-        if (selected || blocked)
+        bool inverse = selected && _skin.Ready;
+        // Icons lie below the fill, so they keep their own dark field in front of it.
+        float field = icon.HasValue ? 20 * _scale : _scale;
+        if (inverse) Quad(new(_bounds.X + field, _bounds.Y + _scale, _bounds.Width - field - _scale, _bounds.Height - 2 * _scale),
+            GameplayHudVisualStyle.Focus with { W = _panelOpacity });
+        if (focused && !inverse) FocusFrame(_bounds);
+        if (blocked && _skin.Ready && !inverse) _skin.State(_bounds, UiSkinState.Warning, _panelOpacity);
+        else if (selected && !inverse || blocked)
         {
             var rail = Rail(_bounds);
             Quad(rail, blocked ? GameplayHudVisualStyle.Warning : GameplayHudVisualStyle.Focus);
@@ -410,7 +422,11 @@ internal sealed partial class OperationsHudSurface : IGameplayHudSurface
         }
         if (icon.HasValue && _skin.Icon(icon.Value, _bounds.X + 5 * _scale, _bounds.Y + 3 * _scale, 14 * _scale))
             _bounds = _bounds with { X = _bounds.X + 16 * _scale, Width = _bounds.Width - 16 * _scale };
+        // The caution picture keeps its corner free of letters.
+        if (blocked && _skin.Ready && !inverse) _bounds = _bounds with { Width = _bounds.Width - 10 * _scale };
+        _inverse = inverse;
         Line(label, enabled, fit: true);
+        _inverse = false;
         _bounds = previous; _line = line;
     }
     private void Line(ReadOnlySpan<char> text, bool primary = false, bool fit = false)
@@ -434,7 +450,8 @@ internal sealed partial class OperationsHudSurface : IGameplayHudSurface
         float y = _bounds.Y + (_panelText ? 4 : 2) * _scale + _line++ * leading;
         if (y + size > _bounds.Bottom - (_panelText ? 2 * _scale : 0)) return;
         int characters = Math.Min(68, Math.Max(0, (int)((_bounds.Width - 16 * _scale) / (6.4f * _scale))));
-        var color = primary ? GameplayHudVisualStyle.TextPrimary : GameplayHudVisualStyle.TextSecondary;
+        var color = _inverse ? GameplayHudVisualStyle.TextInverse :
+            primary ? GameplayHudVisualStyle.TextPrimary : GameplayHudVisualStyle.TextSecondary;
         if (_text.Add(text, x, y, size, color, _width, _height,
             MathF.Max(0, _bounds.Right - padding - x), bold: primary)) return;
         for (int i = 0; i < Math.Min(text.Length, characters); i++)

@@ -137,7 +137,7 @@ internal sealed class ClientApplication
         bool showSplash = splashBypassReason is null;
         _startup.Begin(StartupPhase.BootRenderer);
         using var bootRenderer = new ClientFrontendRenderHost(bootstrapTarget, _startup,
-            ClientStartupLoop.InitialSurface(showSplash), asynchronousStartup: true, framePresentation: () => _settings.FramePresentation);
+            ClientStartupLoop.InitialSurface(showSplash), asynchronousStartup: true, framePresentation: () => _settings.FramePresentation, measures: smokeTest ? null : NeedsMeasurement);
         {
             string startupSaveDirectory = ResolveSaveDirectory();
             using var coordinator = new ClientStartupCoordinator<RuntimeAssetCatalog, IReadOnlyList<LoadGameEntry>>(
@@ -514,8 +514,8 @@ internal sealed class ClientApplication
         // Saves and replays bring their own time of day in the scenario settings.
         MatchDaylight daylight = scenario.RuntimeSettings.Scenario.Daylight;
         BiomeLook biome = loadedSession.TerrainProfile?.Biome ?? BiomeLook.Temperate;
-        SceneLightingSettings lighting = biome.Light(MatchDaylightPresets.Lighting(daylight, _settings.CreateSceneLightingSettings()));
-        SceneAtmosphereSettings atmosphere = biome.Air(MatchDaylightPresets.Atmosphere(daylight, _settings.SceneAtmosphere));
+        SceneLightingSettings lighting = biome.Light(MatchDaylightPresets.Lighting(daylight, _settings.CreateSceneLightingSettings()), daylight);
+        SceneAtmosphereSettings atmosphere = biome.Air(MatchDaylightPresets.Atmosphere(daylight, _settings.SceneAtmosphere), daylight);
         using var renderHost =
             new ClientRenderHost(
                 graphicsTarget,
@@ -633,7 +633,7 @@ internal sealed class ClientApplication
         var gameSpeedMonitor = new GameSpeedMonitor();
         var criticalAlertSpeed = new CriticalAlertSpeedTrigger();
         bool pauseControlsVisible = false;
-        using var pauseSettings = new PausedSettingsController(window, _settings, CreateSettingsAdapter());
+        using var pauseSettings = new PausedSettingsController(window, _settings, CreateSettingsAdapter()) { Advice = AdviceFor(window) };
         string pauseMenuFeedback = string.Empty;
         FormationTemplate activeFormation =
             FormationTemplate.Compact;
@@ -827,6 +827,7 @@ internal sealed class ClientApplication
                 if (applied is not null)
                 {
                     _settings = PausedSettingsController.LiveSettings(_settings, applied);
+                    _ = renderHost.TryApplyQuality(_settings.CreateRenderQualitySettings());
                     presentationInteraction.SetNotificationPreferences(_settings.Notifications);
                     camera.ConfigureControls(_settings.EdgeScrollEnabled, _settings.CameraPanSpeedMultiplier,
                         _settings.ZoomToPointerEnabled, _settings.CameraSmoothingTimeSeconds);
@@ -1976,7 +1977,19 @@ internal sealed class ClientApplication
                     RtsOverviewDetail.ShowsSymbols(camera));
                 if (sightPreview.IsVisible) sightPreview.DrawRanges(gameplayDraw);
                 movePreview.Draw(gameplayDraw);
-                if (selectedSight is not null) WeaponArc.Draw(gameplayDraw, selectedSight.WeaponArcs, terrainWorld);
+                if (!RtsOverviewDetail.ShowsSymbols(camera))
+                    AirGroundMarks.Draw(gameplayDraw, renderWorld, renderAlpha, terrainWorld, LocalPlayer, _settings.TacticalDisplay);
+                renderWorld.CurrentSnapshot?.Strikes.Draw(gameplayDraw, renderWorld, renderAlpha);
+                renderWorld.CurrentSnapshot?.Jamming.Draw(gameplayDraw, renderWorld, renderAlpha, terrainWorld);
+                if (selectedSight is not null)
+                {
+                    WeaponArc.Draw(gameplayDraw, selectedSight.WeaponArcs, terrainWorld);
+                    if (tacticalTargetingView is { HasPointerTarget: true, Mode: TacticalTargetingMode.Drone or TacticalTargetingMode.DroneCircle })
+                        DroneOverlay.DrawPreview(gameplayDraw, selectedSight.Drones, terrainWorld, tacticalTargetingView.PointerWorldTarget,
+                            tacticalTargetingView.Mode == TacticalTargetingMode.DroneCircle);
+                    else DroneOverlay.Draw(gameplayDraw, selectedSight.Drones, renderWorld, renderAlpha, terrainWorld);
+                }
+
                 if (selectedSight is { SelectionHasInfantry: true })
                 {
                     RtsStrategicOverlayVisualization.DrawCoverSpots(gameplayDraw, selectedSight.CoverSpots);
@@ -2346,6 +2359,9 @@ internal sealed class ClientApplication
             case PlayerActionRequestKind.BeginFireMissionTargeting:
             case PlayerActionRequestKind.BeginSuppressAreaTargeting:
             case PlayerActionRequestKind.BeginUnloadTargeting:
+            case PlayerActionRequestKind.BeginBringTargeting:
+            case PlayerActionRequestKind.BeginProtectTargeting:
+            case PlayerActionRequestKind.BeginDroneTargeting:
                 if (buildingPlacementController.IsActive)
                 {
                     buildingPlacementController.Cancel(
@@ -2368,12 +2384,13 @@ internal sealed class ClientApplication
         RtsCommandFeedback? marker = request.Kind is PlayerActionRequestKind.SubmitAttack or
             PlayerActionRequestKind.SubmitAttackMove or PlayerActionRequestKind.SubmitRetreat or
             PlayerActionRequestKind.SubmitFireMissionCoordinate or PlayerActionRequestKind.SubmitFireMissionContact or
-            PlayerActionRequestKind.SubmitSuppressArea or PlayerActionRequestKind.SubmitUnload
+            PlayerActionRequestKind.SubmitSuppressArea or PlayerActionRequestKind.SubmitUnload or PlayerActionRequestKind.SubmitBring or PlayerActionRequestKind.SubmitProtect or
+            PlayerActionRequestKind.SubmitDrone
             ? tacticalTargetingController.CommandFeedback : null;
         if (request.Kind is PlayerActionRequestKind.SubmitAttackMove or PlayerActionRequestKind.SubmitRetreat or
-            PlayerActionRequestKind.SubmitFireMissionCoordinate or PlayerActionRequestKind.SubmitSuppressArea or PlayerActionRequestKind.SubmitUnload)
+            PlayerActionRequestKind.SubmitFireMissionCoordinate or PlayerActionRequestKind.SubmitSuppressArea or PlayerActionRequestKind.SubmitUnload or PlayerActionRequestKind.SubmitBring)
             marker!.Show(request.TacticalWorldTarget, true,
-                request.Kind is not (PlayerActionRequestKind.SubmitRetreat or PlayerActionRequestKind.SubmitUnload),
+                request.Kind is not (PlayerActionRequestKind.SubmitRetreat or PlayerActionRequestKind.SubmitUnload or PlayerActionRequestKind.SubmitBring),
                 request.Kind == PlayerActionRequestKind.SubmitAttackMove);
         RequireSubmission(
             simulationHost,
@@ -2622,7 +2639,11 @@ internal sealed class ClientApplication
             selectionController.CommandFeedback.IsVisible ||
             renderWorld.CurrentSnapshot?.Strongholds.Occupied.Count > 0 ||
             renderWorld.CurrentSnapshot?.Transports.Carriers.Count > 0 ||
+            renderWorld.CurrentSnapshot?.Racks.Vehicles.Count > 0 ||
             renderWorld.CurrentSnapshot?.Care.Squads.Count > 0 ||
+            renderWorld.CurrentSnapshot?.Marks.Targets.Count > 0 ||
+            renderWorld.CurrentSnapshot?.Strikes.Strikes.Count > 0 ||
+            renderWorld.CurrentSnapshot?.Jamming.IsEmpty == false ||
             renderWorld.CurrentSnapshot?.FieldWork.Work.Count > 0 ||
             renderWorld.CurrentSnapshot?.Obstacles is { } known && known.Obstacles.Count + known.Clearing.Count > 0 ||
             strategicOverlayMode !=
@@ -2640,9 +2661,13 @@ internal sealed class ClientApplication
         plannedOrders.Draw(gameplayDraw);
         // From far away the symbols of the squads say enough.
         if (!overviewSymbols && !buildingPlacementController.IsActive)
+        {
             renderWorld.CurrentSnapshot?.Care.Draw(gameplayDraw);
+            renderWorld.CurrentSnapshot?.Racks.Draw(gameplayDraw);
+        }
+        renderWorld.CurrentSnapshot?.Marks.Draw(gameplayDraw);
         if (!overviewSymbols)
-            renderWorld.CurrentSnapshot?.Obstacles.Draw(gameplayDraw, tacticalTargeting.IsActive || selectionController.IsMoveDragging ? null : selectionController.HoveredObstacle);
+            renderWorld.CurrentSnapshot?.Obstacles.Draw(gameplayDraw, tacticalTargeting.IsActive || selectionController.IsMoveDragging ? null : selectionController.HoveredObstacle, selectionController.ObstaclesNeedCharge);
         if (!overviewSymbols)
             renderWorld.CurrentSnapshot?.FieldWork.Draw(gameplayDraw, buildingPlacementController.IsActive || tacticalTargeting.IsActive || selectionController.IsMoveDragging ? null : selectionController.HoveredWork);
         if (!overviewSymbols && !buildingPlacementController.IsActive)
@@ -3495,6 +3520,29 @@ internal sealed class ClientApplication
         return new(new ClientSettingsStore(Directory.GetParent(directory)?.FullName ?? directory));
     }
 
+    private bool NeedsMeasurement(string adapter) => _settings.Machine?.Adapter != adapter;
+
+    private GraphicsAdvice? AdviceFor(IWindow window) => _settings.Machine is { Teraflops: > 0 } machine
+        ? GraphicsAdvice.For(machine, window.ClientSize.Width, window.ClientSize.Height, WindowsDisplay.RefreshRate(window.NativeHandle.Value)) : null;
+
+    /// <summary>Remembers the graphics card. In the first start its advice becomes the settings.</summary>
+    private void FollowMachine(MachineMeasurement machine, IWindow window, SettingsModel shown)
+    {
+        ClientUserSettings before = _settings;
+        _settings = _settings with { Machine = machine };
+        GraphicsAdvice? advice = AdviceFor(window);
+        Console.WriteLine($"[graphics:advice] adapter=\"{machine.Adapter}\" teraflops={machine.Teraflops:F1} advice={advice}");
+        try
+        {
+            // Without a speed nothing changes, not even in the first start.
+            ClientUserSettings saved = CreateSettingsAdapter().Remember(machine, advice);
+            _settings = _settings with { RenderQuality = saved.RenderQuality, FramePresentation = saved.FramePresentation, FollowsAdvice = saved.FollowsAdvice };
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { Console.Error.WriteLine($"[settings:advice-failed] {error.Message}"); }
+        if (_settings.RenderQuality != before.RenderQuality) shown.SetGraphicsSettings(_settings.CreateRenderQualitySettings());
+        if (_settings.FramePresentation != before.FramePresentation) shown.SetFramePresentation(_settings.FramePresentation);
+    }
+
     private FrontendSessionSelectionResult RunFrontendSessionSelection(
         IWindow window,
         GameFrontendShell shell,
@@ -3510,7 +3558,7 @@ internal sealed class ClientApplication
             new LoadGameModel(startupSaves);
         using var newGameSelection = new NewGameSelectionController(newGame, generatedMaps ??
             new ClientGeneratedMapStore(Path.Combine(ResolveSaveDirectory(), "generated-maps"), menuAssets?.Manifest.ContentSignature ?? string.Empty, menuAssets),
-            new WindowsSeedClipboard(window.NativeHandle.Value));
+            new WindowsSeedClipboard(window.NativeHandle.Value), settings: new SkirmishSettingsStore(Path.Combine(ResolveSaveDirectory(), SkirmishSettingsStore.FileName)));
         var settingsInteraction =
             new SettingsInteractionModel();
         var settings = new SettingsModel(ClientSettingsFrontendAdapter.ToSnapshot(_settings));
@@ -3541,7 +3589,7 @@ internal sealed class ClientApplication
                 window.IsMinimized ||
                 window.ClientSize.IsEmpty);
         using ClientFrontendRenderHost? ownedRenderer = initialRenderer is null
-            ? new ClientFrontendRenderHost(target, _startup, asynchronousStartup: true, framePresentation: () => _settings.FramePresentation) : null;
+            ? new ClientFrontendRenderHost(target, _startup, asynchronousStartup: true, framePresentation: () => _settings.FramePresentation, measures: NeedsMeasurement) : null;
         ClientFrontendRenderHost renderer = initialRenderer ?? ownedRenderer!;
         renderer.SetMenuAssets(menuAssets);
         _startup.End(StartupPhase.Frontend);
@@ -3575,6 +3623,9 @@ internal sealed class ClientApplication
                 continue;
             }
             settingsInteraction.VisibleCapacity = frontendLayout.Geometry.VisibleDetailRows;
+            settingsInteraction.HdrOffered = ShownDisplay.OffersHdr;
+            if (renderer.Measured is { } measured && _settings.Machine != measured) FollowMachine(measured, window, settings);
+            settingsInteraction.Advice = AdviceFor(window);
             bool enter =
                 ConsumeKeyPress(
                     input,
@@ -3863,7 +3914,8 @@ internal sealed class ClientApplication
             }
             detailScroll = Math.Clamp(detailScroll, 0, Math.Max(0, surface.DetailLines.Count - frontendLayout.Geometry.VisibleDetailRows));
             surface = surface with { Layout = frontendLayout.Geometry, DetailScroll = detailScroll,
-                BackgroundQuality = (RenderQuality)settings.Settings.RenderQuality, FeedbackSettings = settings.Settings.FeedbackSettings, FeedbackActive = window.IsFocused && !window.IsMinimized };
+                BackgroundQuality = (RenderQuality)settings.Settings.RenderQuality,
+                ScreenEffect = !settings.Settings.TacticalDisplay.HighContrast, FeedbackSettings = settings.Settings.FeedbackSettings, FeedbackActive = window.IsFocused && !window.IsMinimized };
             if(input.HasPointerPosition) surface = FrontendHitTesting.WithMenuPointer(surface, frontendLayout,
                 input.PointerPosition.X, input.PointerPosition.Y, primaryPointerDown);
             if (input.HasPointerPosition &&

@@ -1052,6 +1052,261 @@
       "form": "cart",
       "seed": 126,
       "distance": 200
+    },
+    "yard_pumpkins": {
+      "form": "pumpkins",
+      "seed": 127,
+      "distance": 160
+    },
+    "yard_log_pile": {
+      "form": "log_pile",
+      "seed": 128,
+      "distance": 200
+    },
+    "yard_field_camp": {
+      "form": "field_camp",
+      "seed": 129,
+      "distance": 240
+    },
+    "desert_house_small": {
+      "form": "adobe",
+      "seed": 301,
+      "wall": "clay",
+      "blocks": [
+        [-4.5, -3.5, 4.5, 3.5, 0, 1]
+      ],
+      "leaf": "door_blue",
+      "wear": 0.15
+    },
+    "desert_house": {
+      "form": "adobe",
+      "seed": 302,
+      "wall": "clay",
+      "blocks": [
+        [-5.5, -4, 5.5, 4, 0, 1],
+        [-5.5, -4, -0.5, 1, 1, 1]
+      ],
+      "leaf": "door_brown",
+      "stairs": true,
+      "wear": 0.15
+    },
+    "desert_house_wide": {
+      "form": "adobe",
+      "seed": 303,
+      "wall": "lime",
+      "blocks": [
+        [-7, -4, 7, 3, 0, 1]
+      ],
+      "arcade": true,
+      "leaf": "door_blue",
+      "shutter": "shutter_blue",
+      "wear": 0.15
+    },
+    "desert_house_tall": {
+      "form": "adobe",
+      "seed": 304,
+      "wall": "lime",
+      "blocks": [
+        [-5, -4.5, 5, 4.5, 0, 2]
+      ],
+      "leaf": "door_green",
+      "shutter": "shutter_green",
+      "wear": 0.15
+    },
+    "desert_house_step": {
+      "form": "adobe",
+      "seed": 305,
+      "wall": "clay",
+      "blocks": [
+        [-6.5, -5, 6.5, 5, 0, 1],
+        [-6.5, -5, 2.5, 3, 1, 1]
+      ],
+      "leaf": "door_brown",
+      "shutter": "shutter_brown",
+      "wear": 0.15
+    },
+    "desert_court_small": {
+      "form": "adobe",
+      "seed": 306,
+      "wall": "clay",
+      "blocks": [
+        [-9, -6, 9, 0, 0, 1],
+        [-9, 0, -4, 6, 0, 1],
+        [4, 0, 9, 6, 0, 1]
+      ],
+      "leaf": "door_blue",
+      "stairs": false,
+      "wear": 0.15
+    },
+    "desert_court_large": {
+      "form": "adobe",
+      "seed": 307,
+      "wall": "lime",
+      "blocks": [
+        [-13, -6.5, 13, 0.5, 0, 2],
+        [-13, 0.5, -6, 6.5, 0, 1],
+        [6, 0.5, 13, 6.5, 0, 1]
+      ],
+      "leaf": "door_green",
+      "shutter": "shutter_green",
+      "wear": 0.15
+    },
+    "desert_block_two": {
+      "form": "adobe",
+      "seed": 308,
+      "wall": "clay",
+      "blocks": [
+        [-8, -5.5, 8, 5.5, 0, 2]
+      ],
+      "windows": 0.7,
+      "awning": "awning_green",
+      "front": "shopfront",
+      "sign": "sign_green",
+      "wear": 0.15
+    },
+    "desert_block_three": {
+      "form": "adobe",
+      "seed": 309,
+      "wall": "lime",
+      "blocks": [
+        [-8, -6, 8, 6, 0, 3]
+      ],
+      "windows": 0.75,
+      "awning": "awning_red",
+      "front": "shopfront",
+      "sign": "sign_red",
+      "shutter": "shutter_brown",
+      "wear": 0.15
+    },
+    "desert_block_four": {
+      "form": "adobe",
+      "seed": 310,
+      "wall": "clay",
+      "blocks": [
+        [-10, -6, 10, 6, 0, 3],
+        [-10, -6, 4, 6, 3, 1]
+      ],
+      "windows": 0.75,
+      "awning": "awning_red",
+      "front": "shopfront",
+      "sign": "sign_blue",
+      "distance": 320,
+      "wear": 0.15
+    },
+    "desert_block_five": {
+      "form": "adobe",
+      "seed": 311,
+      "wall": "sandstone",
+      "blocks": [
+        [-9, -6, 9, 6, 0, 4],
+        [-9, -6, 3, 2, 4, 1]
+      ],
+      "windows": 0.8,
+      "awning": "awning_green",
+      "front": "shopfront",
+      "sign": "sign_yellow",
+      "distance": 320,
+      "wear": 0.15
+    },
+    "desert_workshop": {
+      "form": "adobe",
+      "seed": 312,
+      "wall": "sandstone",
+      "blocks": [
+        [-8, -5, 8, 4, 0, 1],
+        [2, -5, 8, 1, 1, 1]
+      ],
+      "front": "roller_door",
+      "windows": 0.3,
+      "sign": "sign_blue",
+      "things": false,
+      "wear": 0.15
+    },
+    "desert_market": {
+      "form": "adobe",
+      "seed": 313,
+      "wall": "sandstone",
+      "blocks": [
+        [-9, -5, 9, 3, 0, 1],
+        [-3, -5, 3, 1, 1, 1]
+      ],
+      "arcade": true,
+      "windows": 0.4,
+      "things": false,
+      "wear": 0.15
+    },
+    "desert_stalls": {
+      "form": "stalls",
+      "seed": 314,
+      "distance": 200
+    },
+    "desert_water_tower": {
+      "form": "cistern",
+      "seed": 315,
+      "wall": "sandstone",
+      "width": 5,
+      "height": 13,
+      "wear": 0.15
+    },
+    "desert_dome": {
+      "form": "landmark",
+      "seed": 316,
+      "wall": "lime",
+      "width": 18,
+      "depth": 15,
+      "tower": 25,
+      "distance": 420,
+      "wear": 0.15
+    },
+    "desert_ruin": {
+      "form": "shell",
+      "seed": 317,
+      "width": 12,
+      "depth": 9,
+      "storeys": 2,
+      "wall": "clay",
+      "wear": 0.15
+    },
+    "desert_ruin_low": {
+      "form": "shell",
+      "seed": 318,
+      "width": 10,
+      "depth": 8,
+      "storeys": 1,
+      "wall": "sandstone",
+      "wear": 0.15
+    },
+    "desert_wall_clay": {
+      "form": "yard_wall",
+      "seed": 319,
+      "wall": "clay",
+      "height": 2.5,
+      "distance": 200
+    },
+    "desert_wall_stone": {
+      "form": "yard_wall",
+      "seed": 320,
+      "wall": "sandstone",
+      "height": 2.2,
+      "distance": 200
+    },
+    "desert_gate": {
+      "form": "gate",
+      "seed": 321,
+      "wall": "clay",
+      "width": 17,
+      "height": 3.3,
+      "distance": 200
+    },
+    "desert_garden": {
+      "form": "garden",
+      "seed": 322,
+      "distance": 160
+    },
+    "desert_boulders": {
+      "form": "boulders",
+      "seed": 323,
+      "distance": 200
     }
   }
 }

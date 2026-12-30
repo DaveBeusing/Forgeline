@@ -1,7 +1,8 @@
 """Paint the forest atlas: leaf clusters and bark.
 
 Leaves, needles and bark are drawn from fixed seeds with NumPy and Pillow. No photo, scan or outside texture is used.
-Summer and autumn share the layout, the normals and the surface image, so only the colours differ.
+All seasons share the layout, the normals and the surface image. Summer, autumn and golden autumn differ in their colours. In winter
+leafy clusters are bare twigs with frost, and needles carry snow.
 """
 import math
 import zlib
@@ -12,7 +13,7 @@ GRID = 8             # cells per side
 CELL = 256           # final pixels per cell
 SCALE = 4            # clusters are drawn at four times the size
 GUTTER = 8           # final pixels around a cell that the geometry never samples
-SEASONS = ('summer', 'autumn')
+SEASONS = ('summer', 'autumn', 'golden', 'winter')
 
 # name: (leaf shape, leaf length as share of the cell, number of leaves, summer colours, autumn colours)
 LEAVES = {
@@ -27,6 +28,21 @@ LEAVES = {
     'elder': ('oval', .12, 200, ((66, 98, 44), (82, 112, 52), (96, 122, 60)), ((128, 122, 50), (112, 112, 48), (142, 118, 52))),
     'juniper': ('tuft', .13, 44, ((62, 82, 58), (76, 94, 66), (88, 106, 74)), ((66, 82, 58), (80, 94, 64), (92, 104, 72))),
 }
+# The colours of a clear October. Elder keeps its leaves green the longest, and so do all conifers.
+GOLDEN = {
+    'oak': ((122, 72, 30), (152, 92, 36), (116, 98, 42)), 'beech': ((168, 78, 30), (190, 98, 36), (142, 62, 30)),
+    'birch': ((196, 152, 40), (212, 172, 56), (172, 140, 44)), 'poplar': ((206, 170, 52), (188, 156, 48), (150, 140, 54)),
+    'hazel': ((178, 138, 40), (150, 132, 46), (124, 118, 46)), 'hawthorn': ((140, 46, 30), (160, 66, 34), (118, 76, 36)),
+    'elder': ((84, 106, 44), (100, 116, 48), (132, 122, 48)),
+}
+# Plants of a dry country. Their cells follow all others, so that the older plants keep their pictures.
+GREENS = {
+    'palm': ('frond', .11, 0, ((92, 112, 62), (108, 126, 74), (126, 138, 86))),
+    'acacia': ('oval', .035, 1500, ((86, 102, 48), (102, 116, 58), (118, 126, 70))),
+    'thorn': ('thorns', .05, 11, ((112, 114, 74), (128, 126, 86), (142, 132, 96))),
+}
+LEAVES |= {name: (*recipe, recipe[-1]) for name, recipe in GREENS.items()}
+TWIG, FROST = (74, 64, 54), (206, 212, 220)
 BARK = {
     # name: (colour, light colour, pattern)
     'bark_oak': ((86, 76, 62), (118, 106, 88), 'ridged'),
@@ -35,8 +51,10 @@ BARK = {
     'bark_pine': ((122, 84, 58), (156, 110, 76), 'plates'),
     'wood_dead': ((132, 124, 110), (164, 156, 142), 'ridged'),
     'wood_cut': ((168, 138, 98), (194, 166, 124), 'rings'),
+    'bark_palm': ((112, 88, 62), (150, 124, 92), 'scales'),
+    'dates': ((132, 70, 26), (186, 112, 42), 'smooth'),
 }
-CELLS = {name: index for index, name in enumerate([*LEAVES, *BARK])}
+CELLS = {name: index for index, name in enumerate(sorted([*LEAVES, *BARK], key=lambda name: name in GREENS or name in ('bark_palm', 'dates')))}
 if len(CELLS) > GRID * GRID:
     raise ValueError('Forest atlas is full')
 
@@ -68,16 +86,18 @@ class Cluster:
 
     def __init__(self, name):
         self.shape, self.length, self.count, *self.palettes = LEAVES[name]
+        self.palettes.append(GOLDEN.get(name, self.palettes[1]))
         self.rng = np.random.default_rng(zlib.crc32(name.encode()))
         self.side = CELL * SCALE
-        self.colour = [Image.new('RGB', (self.side, self.side)) for _ in SEASONS]
+        self.colour = [Image.new('RGB', (self.side, self.side)) for _ in self.palettes]
         self.cover = Image.new('L', (self.side, self.side), 0)
         self.normal = Image.new('RGB', (self.side, self.side), (128, 128, 255))
         self.pens = [ImageDraw.Draw(image) for image in (*self.colour, self.cover, self.normal)]
-        getattr(self, {'branch': 'branch', 'tuft': 'tufts'}.get(self.shape, 'leaves'))()
+        getattr(self, {'branch': 'branch', 'tuft': 'tufts', 'frond': 'frond', 'thorns': 'thorns'}.get(self.shape, 'leaves'))()
+        self.winter = self.snow() if self.shape in ('branch', 'tuft', 'frond', 'thorns') else self.twigs()
 
     def paint(self, kind, points, tilt, light, pick, width=1, wood=False):
-        colours = [(92, 80, 62)] * 2 if wood else [palette[pick % 3] for palette in self.palettes]
+        colours = [(92, 80, 62)] * len(self.palettes) if wood else [palette[pick % 3] for palette in self.palettes]
         fills = [tuple(int(min(255, c * light)) for c in colour) for colour in colours]
         n = np.array((tilt[0], tilt[1], 1.0))
         n /= np.linalg.norm(n)
@@ -143,22 +163,89 @@ class Cluster:
             self.paint('line', [(side / 2, side / 2), (x, y)], (0, 0), .7, 0, 7, True)
             self.needles(x, y, angle, side * self.length * .72, math.pi * .8, 70, .6 + .5 * i / self.count)
 
+    def frond(self):
+        """One leaf of a date palm from the bottom of the cell to its top: narrow stiff leaflets on both sides of a rib."""
+        rng, side = self.rng, self.side
+        for t in np.linspace(.04, 1, 58):
+            y = side * (.96 - .84 * t)
+            reach = side * .40 * min(1, .35 + t * 2.4) * min(1, (1.12 - t) * 2.2)
+            for sign in (-1, 1):
+                angle = -math.pi / 2 + sign * (1.02 - .62 * t + rng.normal(0, .07))
+                length = reach * rng.uniform(.85, 1.08)
+                c, s = math.cos(angle), math.sin(angle)
+                w = side * .0095
+                x = side / 2
+                outline = [(x - s * w * .6, y + c * w * .6), (x + c * length * .4 - s * w, y + s * length * .4 + c * w), (x + c * length, y + s * length),
+                           (x + c * length * .4 + s * w, y + s * length * .4 - c * w), (x + s * w * .6, y - c * w * .6)]
+                self.paint('polygon', outline, (sign * .4, rng.normal(0, .2)), rng.uniform(.72, 1.1), rng.integers(3))
+        self.paint('line', [(side / 2, side * .97), (side / 2, side * .12)], (0, 0), 1.25, 1, 16)
+
+    def thorns(self):
+        """Tangled dry twigs with tiny leaves."""
+        rng, side = self.rng, self.side
+
+        def grow(x, y, angle, length, width):
+            for _ in range(4):
+                end = x + length / 4 * math.cos(angle), y + length / 4 * math.sin(angle)
+                self.paint('line', [(x, y), end], rng.normal(0, .3, 2), rng.uniform(.9, 1.35), 0, width, True)
+                for _ in range(5):
+                    a, t = rng.uniform(0, math.tau), rng.uniform()
+                    px, py = x + (end[0] - x) * t, y + (end[1] - y) * t
+                    self.paint('polygon', leaf_outline('oval', side * self.length * rng.uniform(.6, 1.1), a, px, py), rng.normal(0, .4, 2), rng.uniform(.7, 1.15), rng.integers(3))
+                (x, y), angle = end, angle + rng.normal(0, .25)
+                if width > 6:
+                    for sign in (-1, 1):
+                        grow(x, y, angle + sign * rng.uniform(.5, 1.1), length * rng.uniform(.4, .62), max(6, int(width * .6)))
+
+        for i in range(self.count):
+            grow(side / 2, side / 2, math.tau * i / self.count + rng.uniform(-.25, .25), side * rng.uniform(.26, .36), 15)
+
+    def snow(self):
+        """The same needles, white where the light falls: they lie above the others."""
+        colour = np.asarray(self.colour[0], float)
+        light = colour.max(2) / 110
+        load = np.clip((light - .42) * 1.9, 0, .88)[..., None]
+        return Image.fromarray(np.uint8(colour * .8 * (1 - load) + np.array(FROST, float) * load)), self.cover
+
+    def twigs(self):
+        """A bare branch: side twigs that fork twice, with frost on their upper side."""
+        rng, side = np.random.default_rng(self.count), self.side
+        colour, cover = Image.new('RGB', (side, side)), Image.new('L', (side, side), 0)
+        pens = ImageDraw.Draw(colour), ImageDraw.Draw(cover)
+
+        def grow(x, y, angle, length, width):
+            for _ in range(4):
+                end = x + length / 4 * math.cos(angle), y + length / 4 * math.sin(angle)
+                pens[1].line([(x, y), end], fill=255, width=width)
+                shade = rng.uniform(.8, 1.15)
+                pens[0].line([(x, y), end], fill=tuple(int(c * shade) for c in TWIG), width=width)
+                if rng.uniform() < .75:
+                    lift = width * .3
+                    pens[0].line([(x, y - lift), (end[0], end[1] - lift)], fill=tuple(int(c * min(1, shade + .05)) for c in FROST), width=max(2, width // 2))
+                (x, y), angle = end, angle + rng.normal(0, .16)
+                if width > 6:
+                    for sign in (-1, 1):
+                        grow(x, y, angle + sign * rng.uniform(.4, .9), length * rng.uniform(.38, .6), max(6, int(width * .62)))
+
+        for i in range(9):
+            grow(side / 2, side / 2, math.tau * i / 9 + rng.uniform(-.25, .25), side * rng.uniform(.30, .40), 17)
+        return colour, cover
+
     def finish(self):
         """Colour without a dark edge: covered pixels spread their colour into the gaps."""
         size = (CELL, CELL)
         # Neighbouring cells never touch, not even in the smallest picture of the texture.
         edge = GUTTER * SCALE // 2
-        frame = Image.new('L', self.cover.size, 0)
-        frame.paste(self.cover.crop((edge, edge, self.side - edge, self.side - edge)), (edge, edge))
-        self.cover = frame
-        cover = np.asarray(self.cover, float) / 255
-        small_cover = np.asarray(self.cover.resize(size, Image.BOX), float) / 255
-        result = []
-        for image in (*self.colour, self.normal):
-            pixels = np.asarray(image, float) * cover[..., None]
+        result, covers = [], []
+        for image, cover in (*((image, self.cover) for image in self.colour), self.winter, (self.normal, self.cover)):
+            frame = Image.new('L', cover.size, 0)
+            frame.paste(cover.crop((edge, edge, self.side - edge, self.side - edge)), (edge, edge))
+            small_cover = np.asarray(frame.resize(size, Image.BOX), float) / 255
+            pixels = np.asarray(image, float) * (np.asarray(frame, float) / 255)[..., None]
             small = pixels.reshape(CELL, SCALE, CELL, SCALE, 3).mean((1, 3))
             result.append(fill_gaps(small, small_cover))
-        return result[:2], small_cover, result[2]
+            covers.append(small_cover)
+        return result[:-1], covers[:-1], result[-1]
 
 
 def fill_gaps(premultiplied, cover):
@@ -210,6 +297,11 @@ def bark(name):
     elif pattern == 'rings':
         radius = np.hypot(u - .5, v - .5)
         height = .5 + .5 * np.sin(radius * 150 + 2 * smooth_noise(rng, 3, 3))
+    elif pattern == 'scales':
+        # The stubs of old leaves in turned rows.
+        row = np.floor(v * 9)
+        across, down = (u * 6 + row % 2 * .5) % 1 - .5, (v * 9) % 1
+        height = np.clip(1.1 - np.abs(across) * 1.5 - down * .8, 0, 1) + .12 * smooth_noise(rng, 24, 24)
     else:
         height = .5 + .5 * smooth_noise(rng, 6, 6)
     shade = height * .8 + .2 * (.5 + .5 * smooth_noise(rng, 24, 24))
@@ -218,9 +310,9 @@ def bark(name):
         marks = smooth_noise(rng, 5, 28, 2) > .42
         colour[marks] = colour[marks] * .3
         height = np.where(marks, 0, height)
-    if pattern == 'ridged' or pattern == 'plates':
+    if pattern in ('ridged', 'plates', 'scales'):
         colour *= (.55 + .45 * np.clip(height, 0, 1))[..., None]
-    strength = {'ridged': 7, 'plates': 6, 'rings': 1.5}.get(pattern, 2)
+    strength = {'ridged': 7, 'plates': 6, 'scales': 6, 'rings': 1.5}.get(pattern, 2)
     dx = (np.roll(height, -1, 1) - np.roll(height, 1, 1)) * strength
     dy = (np.roll(height, -1, 0) - np.roll(height, 1, 0)) * strength
     normal = np.dstack((-dx, dy, np.ones_like(dx)))
@@ -237,19 +329,19 @@ class Atlas:
         self.normal = np.full((size, size, 3), (128, 128, 255), np.uint8)
         self.orm = np.full((size, size, 3), (255, 215, 0), np.uint8)
         for name in LEAVES:
-            colours, cover, normal = Cluster(name).finish()
-            self.store(CELLS[name], dict(zip(SEASONS, colours)), cover, normal)
+            colours, covers, normal = Cluster(name).finish()
+            self.store(CELLS[name], dict(zip(SEASONS, colours)), covers, normal)
         for name in BARK:
             colour, normal, occlusion = bark(name)
-            self.store(CELLS[name], dict.fromkeys(SEASONS, colour), np.ones((CELL, CELL)), normal, occlusion)
+            self.store(CELLS[name], dict.fromkeys(SEASONS, colour), [np.ones((CELL, CELL))] * len(SEASONS), normal, occlusion)
 
     def area(self, index):
         row, column = divmod(index, GRID)
         return np.s_[row * CELL:(row + 1) * CELL, column * CELL:(column + 1) * CELL]
 
-    def store(self, index, colours, cover, normal=None, occlusion=None):
+    def store(self, index, colours, covers, normal=None, occlusion=None):
         area = self.area(index)
-        for season, colour in colours.items():
+        for (season, colour), cover in zip(colours.items(), covers):
             self.base[season][area] = np.clip(np.dstack((colour, cover * 255)) + .5, 0, 255).astype(np.uint8)
         if normal is not None:
             self.normal[area] = np.clip(normal + .5, 0, 255).astype(np.uint8)

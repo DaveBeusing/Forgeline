@@ -115,7 +115,7 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
                 ArtilleryWeaponDefinition? artillery = null;
                 bool shell = _artilleryWeapons?.TryGet(request.Weapon, out artillery) == true, inside = context.Entities.HasComponent<Garrison>(request.Target);
                 if (shell && inside) continue;
-                double multiplier = shell ? _cover.FragmentMultiplierAt(pose.Position)
+                double multiplier = shell ? artillery!.ReachesBehindCover ? 1 : _cover.FragmentMultiplierAt(pose.Position)
                     : Protection(context, request.Target, pose.Position, request.IncomingDirection);
                 if (shell && multiplier < 1) multiplier *= artillery!.EntrenchedDamageMultiplier;
                 if (multiplier < 1) resolvedDamage = new DamagePayload(resolvedDamage.Amount * multiplier);
@@ -232,6 +232,8 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
 
     private WeaponEffectiveness ResolveEffectiveness(WeaponId weapon)
     {
+        if (weapon == DirectorateContent.WeaponIds.FallingWreck) return FallingWreckSystem.Effectiveness;
+
         if (_weapons is not null &&
             _weapons.TryGet(
                 weapon,
@@ -397,7 +399,7 @@ public sealed class CombatDamageResolutionSystem : ISimulationSystem
             request.Target,
             policy with
             {
-                RetaliationTarget = request.Source
+                RetaliationTarget = TransportRules.Outside(context.Entities, request.Source)
             });
     }
 }

@@ -87,7 +87,7 @@ public sealed class GroundCoverTests
         {
             var weights = new float[TerrainPresentationProfile.MaterialSlotCount];
             foreach (var (slot, share) in ground) weights[(int)slot] = share;
-            return GroundCoverField.Growth(weights);
+            return GroundCoverField.Growth(weights, BiomeLook.Temperate.Meadow);
         }
         Assert.Equal(1, Growth((TerrainMaterialSlot.GrassGround, .8f), (TerrainMaterialSlot.Dirt, .2f)).X, 3);
         Assert.InRange(Growth((TerrainMaterialSlot.Dirt, 1)).Y, .3f, .6f);
@@ -205,6 +205,18 @@ public sealed class GroundCoverTests
                 Assert.InRange(cover.Diagnostics.Triangles, distance > 400 ? 0 : 1, distance > 400 ? 0 : 2_500_000);
             }
             Assert.Equal(pictures[0], pictures[1]);
+            if (distance == 200)
+            {
+                using var relieved = new GroundCoverRenderer(graphics, map.Terrain, map.Materials, SceneLightingSettings.Default, new(GroundCoverDensity.Medium), new(), wind: true) { Complete = true };
+                byte[] Draw() => graphics.CaptureFrame(GraphicsColor.ForgeLineClear, context => relieved.Render(context, camera, world, 3));
+                Assert.Equal(pictures[0], Draw());
+                long all = relieved.Diagnostics.Triangles;
+                relieved.Shortened = true;
+                Assert.NotEqual(pictures[0], Draw());
+                Assert.InRange(relieved.Diagnostics.Triangles, 0, all - 1);
+                relieved.Shortened = false;
+                Assert.Equal(pictures[0], Draw());
+            }
             if (distance > 400) empty = pictures[0]; else Assert.NotEqual(pictures[0], empty ?? []);
         }
         // Beyond its range the cover is gone.

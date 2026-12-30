@@ -1,0 +1,8 @@
+{
+  "id": "unit.directorate.patrol_vehicle.lod1",
+  "type": "mesh",
+  "source": "../sources/combat_support/patrol_vehicle/lod1.gltf",
+  "materialReferences": [
+    "material.directorate.unit.patrol_vehicle"
+  ]
+}

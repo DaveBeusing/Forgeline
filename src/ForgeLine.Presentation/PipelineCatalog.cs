@@ -76,6 +76,7 @@ public static class PipelineCatalog
         ParticleClouds.CreatePipeline(recorder);
         SceneFinishShaders.CreateAll(recorder);
         AirVolumeShaders.CreateAll(recorder);
+        SpeedTest.CreatePipeline(recorder);
         return recorder.ComputeDescriptions;
     }
 
@@ -85,13 +86,13 @@ public static class PipelineCatalog
     /// </summary>
     public static IEnumerable<Func<IReadOnlyList<GraphicsPipelineDescription>>> DescribeAll()
     {
-        var known = new HashSet<(bool Linear, bool Shadows, bool Lights, bool Atmosphere, bool Scaled, bool Detail, AmbientOcclusionQuality Occlusion, bool Temporal, bool Reflections)>();
+        var known = new HashSet<(bool Linear, bool Shadows, bool Lights, bool Atmosphere, bool Scaled, bool Detail, GraphicsAmbientOcclusionSettings Occlusion, bool Temporal, bool Reflections)>();
         foreach (RenderQuality quality in Enum.GetValues<RenderQuality>())
         foreach (DirectionalShadowQuality? shadows in (DirectionalShadowQuality?[])[null, DirectionalShadowQuality.Disabled, DirectionalShadowQuality.Medium])
         foreach (AtmosphereQuality? atmosphere in (AtmosphereQuality?[])[null, AtmosphereQuality.Disabled, AtmosphereQuality.Height])
         foreach (bool? lights in (bool?[])[null, false, true])
         foreach (bool? detail in (bool?[])[null, false, true])
-        foreach (AmbientOcclusionQuality? occlusion in (AmbientOcclusionQuality?[])[null, AmbientOcclusionQuality.Disabled, AmbientOcclusionQuality.Low, AmbientOcclusionQuality.High])
+        foreach (AmbientOcclusionQuality? occlusion in (AmbientOcclusionQuality?[])[null, AmbientOcclusionQuality.Disabled, AmbientOcclusionQuality.Low, AmbientOcclusionQuality.High, AmbientOcclusionQuality.Ultra])
         foreach (float scale in (float[])[1, .75f])
         foreach (bool temporal in (bool[])[false, true])
         foreach (bool supported in (bool[])[false, true])
@@ -99,24 +100,29 @@ public static class PipelineCatalog
             RenderQualityProfile profile = new RenderQualitySettings
             {
                 Quality = quality, Shadows = shadows, Atmosphere = atmosphere, LocalLights = lights, SurfaceDetail = detail, AmbientOcclusion = occlusion, ResolutionScale = scale,
-                Antialiasing = temporal ? AntialiasingMode.Temporal : null
+                // Without a choice, smaller pictures are smoothed over time as well.
+                Antialiasing = temporal ? AntialiasingMode.Temporal : scale < 1 ? AntialiasingMode.Low : null
             }.Resolve(supported, software: false, 1920, 1080, 3);
             // A device may lack local lights although the profile asks for them.
             foreach (bool lit in profile.LocalLights.Enabled ? (bool[])[false, true] : [false])
             {
                 if (!known.Add((profile.LinearScene, profile.Shadows.Enabled, lit, profile.Atmosphere != AtmosphereQuality.Disabled,
-                    profile.ResolutionScale < 1, profile.TerrainDetail.Enabled, profile.AmbientOcclusion.Quality, profile.PostProcessing.Temporal, profile.Reflections))) continue;
-                var settings = new GraphicsPipelineRecorder(new(profile.LinearScene, 1, true, profile.ResolutionScale),
+                    profile.ResolutionScale < 1, profile.TerrainDetail.Enabled, profile.AmbientOcclusion, profile.PostProcessing.Temporal, profile.Reflections))) continue;
+                var settings = new GraphicsPipelineRecorder(new(profile.LinearScene, 1, true, profile.ResolutionScale, profile.VariableScale),
                     GraphicsAtmosphereSettings.Default with { Quality = profile.Atmosphere }, profile.Shadows,
                     lit ? profile.LocalLights : default, profile.AmbientOcclusion, profile.PostProcessing.Temporal, profile.Reflections);
                 yield return () =>
                 {
-                    IReadOnlyList<GraphicsPipelineDescription> match = Describe(settings, profile.TerrainDetail, new());
+                    IReadOnlyList<GraphicsPipelineDescription> match = Describe(settings, profile.TerrainDetail, profile.Environment);
                     // The device creates its composition as soon as it gets the scene settings.
                     if (settings.SceneOutput.Enabled)
                     {
                         SceneCompositeShader.CreatePipeline(settings);
                         SceneFinishShaders.CreateOutput(settings);
+                        // A display with a wide brightness range can come at any time.
+                        SceneFinishShaders.CreateOutput(settings, wide: true);
+                        SceneFinishShaders.CreateWideOutput(settings, scene: true);
+                        SceneFinishShaders.CreateWideOutput(settings, scene: false);
                         SceneBackgroundShader.CreatePipeline(settings);
                     }
                     if (settings.AmbientOcclusion.Enabled)

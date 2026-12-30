@@ -27,7 +27,8 @@ public enum ReplayCommandKind : byte
     ConveyorRouting = 16,
     BridgeRepair = 17,
     QueuedOrders = 18,
-    FlightHeight = 19
+    FlightHeight = 19,
+    SwitchJammer = 25
 }
 
 public sealed record RecordedSimulationCommand
@@ -314,6 +315,13 @@ public static class ReplayCommandCodec
                 {
                     Issuer = command.Issuer, Entities = command.Units.ToArray(),
                     SubmittedAtTick = command.SubmittedAtTick.Value, IntValue = (int)command.Height
+                };
+                return true;
+            case SwitchJammerCommand command:
+                recorded = Base(ReplayCommandKind.SwitchJammer) with
+                {
+                    Issuer = command.Issuer, Entities = command.Units.ToArray(),
+                    SubmittedAtTick = command.SubmittedAtTick.Value, IntValue = command.On ? 1 : 0
                 };
                 return true;
             case MoveEntitiesCommand command:
@@ -635,6 +643,8 @@ public static class ReplayCommandCodec
                     command.QueueEdit, command.Patrol, submittedAtTick, scenario.Intelligence),
             ReplayCommandKind.FlightHeight =>
                 new SetFlightHeightCommand(command.Issuer, command.Entities, (FlightHeight)command.IntValue, submittedAtTick),
+            ReplayCommandKind.SwitchJammer =>
+                new SwitchJammerCommand(command.Issuer, command.Entities, command.IntValue == 1, submittedAtTick),
             ReplayCommandKind.Movement =>
                 new MoveEntitiesCommand(
                     command.Issuer,
@@ -934,10 +944,10 @@ public static class ReplayCommandCodec
         MatchRuntime scenario) =>
         command.TacticalOperation switch
         {
-            PlayerTacticalActionOperation.HoldFire or PlayerTacticalActionOperation.ReturnFire or PlayerTacticalActionOperation.FireAtWill =>
+            PlayerTacticalActionOperation.HoldFire or PlayerTacticalActionOperation.ReturnFire or PlayerTacticalActionOperation.FireAtWill or
+                PlayerTacticalActionOperation.AirOnly or PlayerTacticalActionOperation.HoldForAir =>
                 PlayerTacticalActionCommand.SetFirePolicy(command.Issuer, command.Entities,
-                    command.TacticalOperation switch { PlayerTacticalActionOperation.HoldFire => FirePolicy.HoldFire,
-                        PlayerTacticalActionOperation.ReturnFire => FirePolicy.ReturnFire, _ => FirePolicy.FireAtWill },
+                    FirePolicyRules.PolicyOf(command.TacticalOperation),
                     submittedAtTick, scenario.Intelligence, scenario.Services.Weapons, scenario.Services.ArtilleryWeapons),
             PlayerTacticalActionOperation.Attack =>
                 PlayerTacticalActionCommand.Attack(
@@ -1022,6 +1032,14 @@ public static class ReplayCommandCodec
                         PlayerTacticalActionOperation.AdvanceFast => AdvanceBehaviour.Fast,
                         PlayerTacticalActionOperation.AdvanceCareful => AdvanceBehaviour.Careful,
                         _ => AdvanceBehaviour.Balanced
+                    },
+                    submittedAtTick, scenario.Intelligence, scenario.Services.Weapons, scenario.Services.ArtilleryWeapons),
+            PlayerTacticalActionOperation.CrewsFirst or PlayerTacticalActionOperation.SpecialistsFirst or PlayerTacticalActionOperation.NearestFirst =>
+                PlayerTacticalActionCommand.SetTargetChoice(command.Issuer, command.Entities, command.TacticalOperation switch
+                    {
+                        PlayerTacticalActionOperation.SpecialistsFirst => TargetChoice.SpecialistsFirst,
+                        PlayerTacticalActionOperation.NearestFirst => TargetChoice.Nearest,
+                        _ => TargetChoice.CrewsFirst
                     },
                     submittedAtTick, scenario.Intelligence, scenario.Services.Weapons, scenario.Services.ArtilleryWeapons),
             PlayerTacticalActionOperation.SuppressArea =>

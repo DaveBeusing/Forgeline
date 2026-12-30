@@ -79,8 +79,12 @@ internal static class HoverTooltipResolver
             {
                 var contact = intelligence.Contacts[i];
                 if (contact.ContactKey == view.Contact && contact.IsCurrent && contact.State == IntelligenceState.Detected)
-                    return new("UNKNOWN CONTACT", "DETECTED", "IDENTITY UNAVAILABLE", "",
-                        FireStatus: snapshot.FireStatus is { Armed: > 0 } ? FireObstacleText.Get(new(FireObstacle.NotIdentified)) : "", WrapDetails: true);
+                {
+                    string fire = snapshot.FireStatus is { Armed: > 0 } ? FireObstacleText.Get(new(FireObstacle.NotIdentified)) : "";
+                    return contact.IsAir
+                        ? new("AIR CONTACT", contact.IsHeard ? "HEARD / POSITION ROUGH" : "DETECTED", "IDENTITY UNAVAILABLE", "", FireStatus: fire, WrapDetails: true)
+                        : new("UNKNOWN CONTACT", contact.IsSignal ? "RADIO SIGNAL / POSITION ROUGH" : contact.IsHeard ? "SHOT HEARD / POSITION ROUGH" : "DETECTED", "IDENTITY UNAVAILABLE", "", FireStatus: fire, WrapDetails: true);
+                }
             }
             return null;
         }
@@ -116,6 +120,8 @@ internal static class HoverTooltipResolver
         }
         foreach (CarrierView carrier in snapshot.Transports.Carriers)
             if (carrier.Vehicle == world.Entity) explanation = TransportText.Places(carrier.Inside, carrier.Expected, carrier.Capacity) + (explanation.Length > 0 ? ". " + explanation : "");
+        foreach (MissileRackView rack in snapshot.Racks.Vehicles)
+            if (rack.Vehicle == world.Entity) explanation = MissileRackText.Of(rack) + (explanation.Length > 0 ? ". " + explanation : "");
         foreach (ObstacleView obstacle in snapshot.Obstacles.Obstacles)
             if (obstacle.Entity == world.Entity) explanation = ObstacleText.Remaining(obstacle);
         if(world.Category==PlayerHoverCategory.Conveyor) explanation=world.Requirement;

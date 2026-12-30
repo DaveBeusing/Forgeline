@@ -93,13 +93,13 @@ internal sealed partial class OperationsHudSurface
 
     private void ProductionControl(in GameplayHudLayout layout, in GlobalProductionView view, int index,
         ReadOnlySpan<char> text, bool enabled = true, bool selected = false, bool blocked = false) =>
-        Control(layout, index, text, selected || view.Focus == index, blocked, enabled,
-            bounds: GlobalProductionLayout.Control(layout, index));
+        Control(layout, index, text, selected, blocked, enabled,
+            bounds: GlobalProductionLayout.Control(layout, index), focused: view.Focus == index);
     private void ProductionLine(HudRect panel, float y, ReadOnlySpan<char> text, bool primary = false)
     { var previous = _bounds; _bounds = new(panel.X, panel.Y+y*_scale, panel.Width, 22*_scale); _line=0; Line(text,primary); _bounds=previous; }
     private static string FilterLabel(GlobalProductionFilter filter) => filter switch
     { GlobalProductionFilter.Selected=>"SELECTED", GlobalProductionFilter.Infantry=>"INFANTRY", GlobalProductionFilter.Vehicles=>"VEHICLES", GlobalProductionFilter.Logistics=>"LOGISTICS", GlobalProductionFilter.Blocked=>"BLOCKED", _=>"ALL" };
-    private static string ShortUnit(UnitId unit) => unit == UnitIds.MainBattleTank ? "MBT" : unit == UnitIds.ScoutVehicle ? "SCOUT" : unit == UnitIds.RifleSquad ? "RIFLE" : unit == UnitIds.MachineGunTeam ? "MG" : unit == UnitIds.AntiTankTeam ? "AT" : unit == UnitIds.MortarTeam ? "MORTAR" : unit == UnitIds.InfantryFightingVehicle ? "IFV" : unit == UnitIds.FieldMedic ? "MEDIC" : unit == UnitIds.CargoTruck ? "CARGO" : unit == UnitIds.SupplyTruck ? "SUPPLY" : "UNIT";
+    private static string ShortUnit(UnitId unit) => UnitPresentationCatalog.TryGet(unit, out UnitPresentationDefinition? definition) ? definition.ShortName : "UNIT";
     private static string RoleLabel(UnitProductionCapability capability) => capability switch
     { UnitProductionCapability.Infantry=>"INF", UnitProductionCapability.Vehicle=>"VEH", UnitProductionCapability.Logistics=>"LOG", _=>"MIXED" };
     private static string StatusLabel(UnitProductionStatus status) => status switch

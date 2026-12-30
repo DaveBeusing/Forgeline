@@ -32,7 +32,7 @@ internal sealed class SceneryField
     private readonly int[] _firstPlaces;
 
     internal readonly record struct ChunkLook(AxisAlignedBounds Bounds, int Look, float Scale);
-    private readonly record struct LookKey(string Asset, bool Autumn, WorldVisualId Visual, WorldPresentationKind Kind, float Pivot, Vector3 Size, bool Crop, bool Settlement);
+    private readonly record struct LookKey(string Asset, ForestSeason Season, WorldVisualId Visual, WorldPresentationKind Kind, float Pivot, Vector3 Size, bool Crop, bool Settlement);
 
     internal int PlaceOf(int chunk, int item) => _places[_firstPlaces[chunk] + item];
 
@@ -62,8 +62,9 @@ internal sealed class SceneryField
                 ref readonly ScatterInstance item = ref chunk.Instances[index];
                 double rank = VegetationRenderSettings.Rank(item.StableId);
                 string? asset = ForestPalette.Replacement(chunk.Species[item.SpeciesIndex].AssetId, rank, out _);
+                if (source.Season == ForestSeason.Dry) asset = ForestPalette.InDryLand(asset ?? chunk.Species[item.SpeciesIndex].AssetId, rank).AssetId;
                 float scale = item.ScalePermille / 1000f;
-                if (!near.TryGetValue((item.SpeciesIndex, asset), out int look)) near.Add((item.SpeciesIndex, asset), look = LookOf(chunk, item, source.Autumn));
+                if (!near.TryGetValue((item.SpeciesIndex, asset), out int look)) near.Add((item.SpeciesIndex, asset), look = LookOf(chunk, item, source.Season));
                 if (looks[look].WorldFeature.Kind == WorldPresentationKind.Vegetation && settings.Density < 1 && !(rank < settings.Density)) { _places[first + index] = -1; continue; }
                 largest[look] = MathF.Max(largest.GetValueOrDefault(look), scale);
                 ScatterTransform transform = chunk.Transform(item);
@@ -126,13 +127,13 @@ internal sealed class SceneryField
         Items = [.. items]; Clusters = [.. clusters]; Looks = [.. looks]; ChunkLooks = [.. chunkLooks];
         BuildingDamageLooks = [.. damageLooks]; BuildingPlaces = buildingPlaces;
 
-        int LookOf(ChunkDecorationChunk chunk, in ScatterInstance item, bool autumn)
+        int LookOf(ChunkDecorationChunk chunk, in ScatterInstance item, ForestSeason season)
         {
-            RenderInstance sample = ChunkDecorationResidency.Describe(chunk, item, 0, autumn);
+            RenderInstance sample = ChunkDecorationResidency.Describe(chunk, item, 0, season);
             Vector3 size = sample.Transform.Scale / (item.ScalePermille / 1000f);
             // Rounded, because the same species at another size must not become another look.
             size = new(MathF.Round(size.X, 3), MathF.Round(size.Y, 3), MathF.Round(size.Z, 3));
-            var key = new LookKey(sample.Decoration.MeshAssetId!, sample.Decoration.Autumn, sample.WorldFeature.Visual, sample.WorldFeature.Kind,
+            var key = new LookKey(sample.Decoration.MeshAssetId!, sample.Decoration.Season, sample.WorldFeature.Visual, sample.WorldFeature.Kind,
                 sample.Decoration.PivotHeight, size, sample.Decoration.IsCrop, sample.Decoration.IsSettlement);
             if (known.TryGetValue(key, out int look)) return look;
             if (looks.Count == ushort.MaxValue) throw new InvalidOperationException("The scenery has too many different looks.");
