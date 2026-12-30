@@ -1,0 +1,8 @@
+{
+  "id": "unit.directorate.jamming_vehicle.wreck",
+  "type": "mesh",
+  "source": "../sources/combat_support/jamming_vehicle/wreck.gltf",
+  "materialReferences": [
+    "material.directorate.unit.jamming_vehicle"
+  ]
+}

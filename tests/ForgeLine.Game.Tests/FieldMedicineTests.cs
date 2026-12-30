@@ -242,7 +242,7 @@ public sealed class FieldMedicineTests
 
     private static double Share(EntityRegistry entities, EntityId unit) => entities.GetComponent<HealthState>(unit) is var health ? health.Current / health.Maximum : 0;
 
-    private static int Soldiers(EntityRegistry entities, EntityId unit) => (int)Math.Ceiling(Share(entities, unit) * FieldMedicineRules.SoldiersOf(entities.GetComponent<UnitIdentity>(unit).UnitId) - 1e-6);
+    private static int Soldiers(EntityRegistry entities, EntityId unit) => (int)Math.Ceiling(Share(entities, unit) * entities.GetComponent<UnitIdentity>(unit).Soldiers - 1e-6);
 
     private static double Cost(UnitDefinition definition, ResourceId resource) => definition.Costs.Single(cost => cost.ResourceId == resource).Quantity;
 

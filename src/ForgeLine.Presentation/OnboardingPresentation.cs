@@ -11,7 +11,7 @@ public readonly record struct OnboardingPresentation(OnboardingPhase Phase, HudR
     public const int ContractVersion = 2;
     public bool Detailed { get; init; }
     public int FocusControl { get; init; } = -1;
-    public const float BackgroundAlpha = .84f;
+    public const float BackgroundAlpha = .94f;
     public const float TabWidth = 56;
     public static readonly TimeSpan Duration = TimeSpan.FromMilliseconds(220);
     public string AccessibleName => Collapse > 0 ? "Restore onboarding hint" : "Minimize onboarding hint";

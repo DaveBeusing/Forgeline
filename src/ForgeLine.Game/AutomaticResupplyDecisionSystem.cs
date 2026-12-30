@@ -426,7 +426,9 @@ public sealed class AutomaticResupplyDecisionSystem : ISimulationSystem
     {
         if (!entities.TryGetComponent(
                 entity,
-                out AmmunitionState ammunition))
+                out AmmunitionState ammunition) ||
+            // It has no weapon.
+            entities.TryGetComponent(entity, out UnitIdentity unit) && unit.Roles.Has(UnitRole.TroopTruck))
         {
             return false;
         }

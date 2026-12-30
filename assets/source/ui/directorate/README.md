@@ -1,6 +1,6 @@
 # Directorate skin production sources
 
-These 37 native-size text-free PNGs and their editable SVG masters are original
+These 37 text-free PNGs, drawn with two pixels per logical unit, and their editable SVG masters are original
 geometric redraws following the imported reference direction. No reference pixels,
 labels, marks, illustrative quantities or gameplay data are incorporated.
 

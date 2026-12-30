@@ -63,8 +63,9 @@ def main():
                     page.paste(image.getpixel((sx, sy)), (x + dx, y + dy, x + dx + PAD, y + dy + PAD))
             inset = lambda values: dict(zip(["left", "top", "right", "bottom"], values))
             hotspot = entry.get("hotspot", [-1, -1])
+            density = entry.get("density", 1)
             sprites.append({"id": entry["id"], "page": len(pages) - 1, "x": x + PAD, "y": y + PAD,
-                "width": w, "height": h, "logicalWidth": w, "logicalHeight": h, "padding": PAD,
+                "width": w, "height": h, "logicalWidth": w / density if density > 1 else w, "logicalHeight": h / density if density > 1 else h, "padding": PAD,
                 "insets": inset(entry["insets"]), "contentPadding": inset(entry["contentPadding"]),
                 "nineSlice": entry["scaling"] == "nine_slice", "hotspotX": hotspot[0], "hotspotY": hotspot[1]})
             lineage.append({"id": entry["id"], "source": path.relative_to(BASE).as_posix(), "sha256": entry["sha256"]})

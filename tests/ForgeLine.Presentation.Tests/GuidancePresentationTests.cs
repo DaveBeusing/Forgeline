@@ -98,7 +98,7 @@ public sealed class GuidancePresentationTests
         Assert.True(bar.Width > 200);
         Assert.Equal(OnboardingPresentation.Resolve(layout, 0).Panel.Y, bar.Y);
         Assert.True(bar.Bottom < OnboardingPresentation.Resolve(layout, 0).Panel.Bottom);
-        Assert.Equal(.84f, NotificationSurfaceVisuals.BackgroundOpacity);
+        Assert.Equal(.94f, NotificationSurfaceVisuals.BackgroundOpacity);
         var outside = new Vector2(bar.X + 10, bar.Bottom + 10);
         Assert.False(HudInteractionContext.CapturesWorldPointer(new InputState(), layout, false,
             guidanceVisible: false, onboarding: null));

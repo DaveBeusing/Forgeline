@@ -1,0 +1,7 @@
+{
+  "id": "animation.directorate.drone_team.sprint",
+  "type": "animation",
+  "source": "../authoring/infantry/drone_team.glb",
+  "skeletalAnimation": true,
+  "animationClip": "sprint"
+}

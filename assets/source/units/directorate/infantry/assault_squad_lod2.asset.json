@@ -1,0 +1,17 @@
+{
+  "id": "unit.directorate.assault_squad.lod2",
+  "type": "mesh",
+  "source": "../authoring/infantry/assault_squad_lod2.glb",
+  "materialReferences": [
+    "material.directorate.unit.rifle_squad"
+  ],
+  "skinReference": "skin.directorate.assault_squad.lod2",
+  "sockets": [
+    {
+      "name": "weapon_muzzle",
+      "x": 0.073709,
+      "y": 0.073892,
+      "z": 0.520987
+    }
+  ]
+}
