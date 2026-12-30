@@ -56,14 +56,14 @@ public sealed class ActionableAlertSnapshot
         alerts.Player == experience.Player ? alerts : null;
 }
 
-/// <summary>Nine live categories and tick-based attention transitions; no persistent incident log.</summary>
+/// <summary>Ten live categories and tick-based attention transitions; no persistent incident log.</summary>
 public sealed class AlertLifecycleTracker
 {
-    public const int Categories = 9;
+    public const int Categories = 10;
     private readonly SimulationTick[] _started = new SimulationTick[Categories], _lastSeen = new SimulationTick[Categories], _resolvedAt = new SimulationTick[Categories];
     private readonly bool[] _active = new bool[Categories], _known = new bool[Categories], _resolved = new bool[Categories];
     private readonly ulong[] _causes = new ulong[Categories];
-    private readonly AlertObservation[] _observations = new AlertObservation[5];
+    private readonly AlertObservation[] _observations = new AlertObservation[6];
     private SimulationSessionId _session;
     private PlayerId _player;
     private SimulationTick _tick, _producerTick;
@@ -79,7 +79,7 @@ public sealed class AlertLifecycleTracker
         2 => PlayerAlertState.SupplyCritical, 3 => PlayerAlertState.ProductionBlocked,
         4 => PlayerAlertState.LowPower, 5 => PlayerAlertState.CargoFleetShortage,
         6 => PlayerAlertState.CommandCoreUnderAttack, 7 => PlayerAlertState.WorkCompleted,
-        8 => PlayerAlertState.SectorEndangered,
+        8 => PlayerAlertState.SectorEndangered, 9 => PlayerAlertState.AirAttack,
         _ => PlayerAlertState.None
     };
     public static AlertSeverity Severity(PlayerAlertState kind) => kind switch
@@ -158,6 +158,7 @@ public sealed class AlertLifecycleTracker
         PlayerAlertState.ProductionBlocked => "PRODUCTION BLOCKED",
         PlayerAlertState.CargoFleetShortage => "INSUFFICIENT CARGO TRANSPORT CAPACITY",
         PlayerAlertState.SectorEndangered => "SECTOR ENDANGERED",
+        PlayerAlertState.AirAttack => "AIR ATTACK",
         _ => "POWER CONSTRAINED"
     };
     public static OperationsCategory Category(PlayerAlertState kind) => kind switch
@@ -182,7 +183,8 @@ public sealed class AlertLifecycleTracker
 
     internal ActionableAlertSnapshot Capture(SimulationContext context, PresentationExtractionContext extraction,
         in PlayerExperienceSnapshot experience, IReadOnlyList<CombatEvent> events, SimulationTick first,
-        CargoFleetCapacityObservation? fleet = null, NotificationPreferences? preferences = null, SectorAlert? sector = null)
+        CargoFleetCapacityObservation? fleet = null, NotificationPreferences? preferences = null, SectorAlert? sector = null,
+        AirAttackAlert? air = null)
     {
         var session = extraction.Scenario.Simulation.SessionId;
         Prepare(session, experience.Player, context.Tick);
@@ -229,6 +231,12 @@ public sealed class AlertLifecycleTracker
         {
             effective = effective with { Alerts = effective.Alerts | PlayerAlertState.SectorEndangered };
             observations[4] = new(PlayerAlertState.SectorEndangered, endangered.Cause, endangered.Label, endangered.Position);
+        }
+        observations[5] = default;
+        if (air is { } attack)
+        {
+            effective = effective with { Alerts = effective.Alerts | PlayerAlertState.AirAttack };
+            observations[5] = new(PlayerAlertState.AirAttack, attack.Cause, attack.Label, attack.Position);
         }
         return Capture(session, effective, targets, fleet, observations, rate, preferences);
     }

@@ -77,7 +77,9 @@ internal static class HoverTooltipResolver
             {
                 var contact = intelligence.Contacts[i];
                 if (contact.ContactKey == view.Contact && contact.IsCurrent && contact.State == IntelligenceState.Detected)
-                    return new("UNKNOWN CONTACT", "DETECTED", "IDENTITY UNAVAILABLE", "");
+                    return contact.IsAir
+                        ? new("AIR CONTACT", contact.IsHeard ? "HEARD / POSITION ROUGH" : "DETECTED", "IDENTITY UNAVAILABLE", "")
+                        : new("UNKNOWN CONTACT", "DETECTED", "IDENTITY UNAVAILABLE", "");
             }
             return null;
         }

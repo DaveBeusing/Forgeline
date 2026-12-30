@@ -56,6 +56,15 @@ Flying units are not supplied by trucks and depots on the ground.
 - Radar, sight and sound have their own rules for units in the air. See [Detection in the air](BattlefieldIntelligence.md#detection-in-the-air).
 - Weapons still treat them like any other unit. That changes with combat in the air.
 
+## On the screen
+
+- A line leads from the unit straight down to the ground and ends in a circle, in the color of its side. In the overview the symbols replace both.
+- On the map, on the minimap and on the unit markers of the tactical view a small roof above the symbol marks everything that flies. It is a shape and not a color, so it works in every color mode. Units in the air and on the ground form separate groups.
+- A contact without an identification shows the usual contact symbol with the roof, a circle on the ground and the tooltip `AIR CONTACT`. It has no line, because its height is not known. A contact that was only heard gets a circle of 64 m.
+- `AIR ATTACK` warns about known enemies in the air. See [Air attack warning](ActionableAlertsAndStrategicMap.md#air-attack-warning).
+
+All of it reads the snapshot of the own side, so nothing that is still hidden can be seen this way.
+
 ## Saves and replays
 
 The switch between low and high is recorded as command kind 19. State in the air is rebuilt from the commands and is part of the checked state. A match without flying units has the same content identity and the same state hashes as before.
