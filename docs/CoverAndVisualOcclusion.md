@@ -42,6 +42,7 @@ Besides the outlined areas and trenches, a squad finds cover beside almost every
 | Stone and concrete fences from 1.2 m height, large rocks, wrecks of vehicles and burnt cars | 55 % | wrecks stay until the end of the match |
 | Rubble of a collapsed house, hedges, rows of trees, lower fences | 75 % | a row has trees at most 11 m apart |
 | Craters | 75 % | against fire from all sides, and shell fragments too |
+| Old trenches of the [battlefield arrangement](ProceduralSettlements.md#arrangement-of-the-battlefield) | 75 % | against fire from all sides |
 
 - A spot protects against shots that come within 60 degrees of the direction of its obstacle. Fire from the side or from behind does full damage, so flanking works. Areas, trenches and craters protect on all sides.
 - A squad uses a spot within 3.2 m. The strongest protection counts and nothing adds up.

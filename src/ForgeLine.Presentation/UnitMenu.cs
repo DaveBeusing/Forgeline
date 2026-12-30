@@ -110,12 +110,14 @@ public static class UnitMenuText
 {
     private static readonly ResourceManager Resources = new("ForgeLine.Presentation.UnitMenuText", typeof(UnitMenuText).Assembly);
 
-    private static readonly string[] s_groups = [.. Enum.GetValues<UnitGroup>().Select(static group => "Group" + (int)group)];
-    private static readonly string[] s_short = [.. Enum.GetValues<UnitGroup>().Select(static group => "Short" + (int)group)];
+    // The bar of the selection asks for these in every frame, so the names are not put together again.
+    private static readonly string[] GroupKeys = Keys("Group"), ShortKeys = Keys("Short");
 
-    public static string Group(UnitGroup group) => Text(s_groups[(int)group]);
+    public static string Group(UnitGroup group) => Text(GroupKeys[(int)group]);
 
-    public static string ShortGroup(UnitGroup group) => Text(s_short[(int)group]);
+    public static string ShortGroup(UnitGroup group) => Text(ShortKeys[(int)group]);
+
+    private static string[] Keys(string prefix) => [.. Enumerable.Range(0, UnitGroups.Count).Select(group => prefix + group.ToString(CultureInfo.InvariantCulture))];
 
     /// <summary>What stands in the way of an order, or nothing. The price then stands in its place.</summary>
     internal static string Obstacle(PlayerUnitProductionActionReadModel unit)

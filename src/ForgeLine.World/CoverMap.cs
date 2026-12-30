@@ -5,7 +5,7 @@ namespace ForgeLine.World;
 /// <summary>Cover that players built. It is stored by grid cell, so the number of trenches does not slow down a check.</summary>
 public readonly record struct BuiltCover(AxisAlignedBounds Bounds, double InfantryDamageMultiplier);
 
-public enum CoverKind : byte { House, Building, Wall, Fence, Rock, Wreck, Rubble, Trees, Hedge, Crater, Vehicle }
+public enum CoverKind : byte { House, Building, Wall, Fence, Rock, Wreck, Rubble, Trees, Hedge, Crater, Vehicle, Trench }
 
 /// <summary>A place beside something that stops fire.</summary>
 /// <param name="Position">Where the squad stands.</param>
