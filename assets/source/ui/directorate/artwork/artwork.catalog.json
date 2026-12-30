@@ -34163,11 +34163,6 @@
     },
     {
       "domain": "UnitId",
-      "member": "40",
-      "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
-    },
-    {
-      "domain": "UnitId",
       "member": "41",
       "reason": "Portrait awaits a capture on reference hardware; the interface shows the role icon."
     },
