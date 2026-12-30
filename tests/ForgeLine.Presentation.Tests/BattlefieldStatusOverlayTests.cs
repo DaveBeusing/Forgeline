@@ -85,7 +85,7 @@ public sealed class BattlefieldStatusOverlayTests
         var overlay = new BattlefieldStatusOverlay();
         Update(snapshot, view);
         Assert.Equal(1, overlay.Count); // Identical projected positions collapse behind the selected priority.
-        Assert.Contains("CANNOT FIRE", overlay.Markers[0].Label);
+        Assert.Contains(HudText.Get("CANNOT FIRE / AMMO / RESUPPLY"), overlay.Markers[0].Label);
         Assert.True(overlay.Markers[0].Critical);
         Update(snapshot, view with { SelectedEntities = [], OverlayMode = StrategicOverlayMode.None });
         Assert.Equal(0, overlay.Count);

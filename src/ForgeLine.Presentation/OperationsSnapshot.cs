@@ -114,7 +114,7 @@ internal static class OperationsSnapshotFactory
                 if(rows.Count<OperationsSnapshot.MaximumFacilities || entity == focused)
                 {
                     if (rows.Count == OperationsSnapshot.MaximumFacilities) rows.RemoveAt(rows.Count - 1);
-                    rows.Add(new(entity,"Conveyor / "+ConveyorGeometry.Slug(conveyor.Placement.Module),
+                    rows.Add(new(entity,"Conveyor / "+ConveyorGeometry.Name(conveyor.Placement.Module),
                         OperationsCategory.Logistics,belt.Status.ToString(),
                         belt.Status is ConveyorLinkStatus.Structural or ConveyorLinkStatus.Flowing?"":"Conveyor"+belt.Status,
                         flow is {} f?FormattableString.Invariant($"{observedCause}; IN {f.InputPerSecond:0.##}/s OUT {f.OutputPerSecond:0.##}/s"):"STRUCTURAL PART / NO CARGO",

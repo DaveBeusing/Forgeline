@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using ForgeLine.Assets;
+using ForgeLine.Core;
 using ForgeLine.Game;
 using ForgeLine.Graphics;
 
@@ -152,6 +153,16 @@ internal static class ResourcePowerHudModel
             _ => throw new ArgumentOutOfRangeException(
                 nameof(index))
         };
+
+    public static RtsUiIcon GetResourceIcon(ForgeLine.Core.ResourceId resource) =>
+        resource == ResourceIds.FerrousOre ? RtsUiIcon.ResourceFerrousOre :
+        resource == ResourceIds.Volatiles ? RtsUiIcon.ResourceVolatiles :
+        resource == ResourceIds.Silicates ? RtsUiIcon.ResourceSilicates :
+        resource == ResourceIds.RareElements ? RtsUiIcon.ResourceRareElements :
+        resource == ResourceIds.Steel ? RtsUiIcon.ResourceSteel :
+        resource == ResourceIds.Fuel ? RtsUiIcon.ResourceFuel :
+        resource == ResourceIds.Electronics ? RtsUiIcon.ResourceElectronics :
+        resource == ResourceIds.Ammunition ? RtsUiIcon.ResourceAmmunition : RtsUiIcon.None;
 
     public static double GetResourceQuantity(
         in PlayerResourceSummary resources,

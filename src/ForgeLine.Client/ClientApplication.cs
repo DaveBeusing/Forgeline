@@ -1999,7 +1999,7 @@ internal sealed class ClientApplication
                     informationLayer.OverlayMode,
                     RtsStrategicOverlayHudModel.IsCurrent(currentSnapshot, informationLayer.OverlayMode) ? currentSnapshot?.StrategicOverlay : null,
                     camera.GetMatrices(Math.Max(1,window.ClientSize.Width),Math.Max(1,window.ClientSize.Height)).ViewProjection,
-                    RtsOverviewDetail.ShowsSymbols(camera));
+                    RtsOverviewDetail.ShowsSymbols(camera), prototypeBattlefield);
                 if (sightPreview.IsVisible) sightPreview.DrawRanges(gameplayDraw);
                 movePreview.Draw(gameplayDraw);
                 if (!RtsOverviewDetail.ShowsSymbols(camera))
@@ -2077,7 +2077,9 @@ internal sealed class ClientApplication
                             PlayerActionPanelMode.Supply,
                         selectionController.PointerMovementTargetValid,
                         PointerCaptured: !gameplayActive || simulationPaused || !window.IsFocused || uiPointerCaptured || buildingPlacementController.AwaitingResult,
-                        MovementSelectionSupported: RtsCursorResolver.CanMoveSelection(currentSnapshot, selectionController.Selection, LocalPlayer)));
+                        MovementSelectionSupported: RtsCursorResolver.CanMoveSelection(currentSnapshot, selectionController.Selection, LocalPlayer),
+                        EnterOffered: selectionController.HoveredCarrier is not null || selectionController.HoveredStronghold is not null,
+                        WorkOffered: selectionController.HoveredObstacle is not null || selectionController.HoveredWork is not null));
             tacticalCursors.Update(cursor, window.Dpi, _settings.UiScale,
                 gameplayActive && !simulationPaused && window.IsFocused && !window.IsMinimized && !uiPointerCaptured && inputState.HasPointerPosition);
             var informationView =
@@ -2652,7 +2654,8 @@ internal sealed class ClientApplication
         StrategicOverlayMode strategicOverlayMode,
         StrategicOverlaySnapshot? strategicOverlaySnapshot,
         Matrix4x4 viewProjection,
-        bool overviewSymbols)
+        bool overviewSymbols,
+        BattlefieldDefinition battlefield)
     {
         gameplayDraw.Clear();
 
@@ -2706,18 +2709,8 @@ internal sealed class ClientApplication
 
         Vector4 selectedColor = RtsSelectionVisualStyle.Selected;
         Vector4 hoveredColor = RtsSelectionVisualStyle.Hovered;
-        Vector4 placementValidColor =
-            new(
-                0.15f,
-                1.0f,
-                0.35f,
-                1.0f);
-        Vector4 placementInvalidColor =
-            new(
-                1.0f,
-                0.2f,
-                0.15f,
-                1.0f);
+        Vector4 placementValidColor = RtsSelectionVisualStyle.Selected;
+        Vector4 placementInvalidColor = RtsSelectionVisualStyle.Blocked;
 
         if (buildingPlacementController.GridCenter is { } gridCenter)
             ConstructionGridOverlay.Draw(gameplayDraw, terrain, gridCenter);
@@ -2730,6 +2723,7 @@ internal sealed class ClientApplication
                 placementPreview,
                 placementValidColor,
                 placementInvalidColor);
+            PlacementSurvey.Draw(gameplayDraw, placementPreview, battlefield.RoadNodes, terrain, camera, minimumMarkerRadius);
         }
 
         if (buildingPlacementController.IsDrawingLines)
@@ -2757,16 +2751,7 @@ internal sealed class ClientApplication
                 gameplayDraw,
                 tacticalTargeting.PointerWorldTarget,
                 tacticalTargeting.PointerTargetValid,
-                new Vector4(
-                    1.0f,
-                    0.72f,
-                    0.18f,
-                    1.0f),
-                new Vector4(
-                    1.0f,
-                    0.18f,
-                    0.12f,
-                    1.0f));
+                RtsSelectionVisualStyle.Queued, RtsSelectionVisualStyle.Blocked);
             if (tacticalTargeting.Mode == TacticalTargetingMode.SuppressArea)
                 SuppressedAreaOverlay.DrawPreview(gameplayDraw, terrain, tacticalTargeting.PointerWorldTarget);
             if (tacticalTargeting.Mode == TacticalTargetingMode.FireMission)
