@@ -237,6 +237,12 @@ internal sealed class GameplayHudSkin : IDisposable
             _panels.Draw("ui.skin.directorate.progress.progress_fill", Rect(r), tint, sliced, (float)Math.Clamp(fraction,0,1));
         return true;
     }
+    /// <summary>A thin line between two parts of a panel.</summary>
+    internal bool Rule(HudRect r, Vector4 color)
+    {
+        _panels?.Draw("ui.skin.directorate.progress.progress_fill", Rect(r), color, false);
+        return _panels is not null;
+    }
     internal void FlushPanels(IGraphicsCommandContext context) => _panels?.Flush(context);
     internal void FlushArtwork(IGraphicsCommandContext context) { _symbols?.Flush(context); _marks?.Flush(context); _images?.Flush(context); }
     internal void Flush(IGraphicsCommandContext context) { FlushPanels(context); FlushArtwork(context); }

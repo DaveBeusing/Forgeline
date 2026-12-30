@@ -435,7 +435,7 @@ internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
         if (y + 7 * _scale > _bounds.Bottom - 4 * _scale) return;
         // A fine line leads the eye from the name to the value.
         float from = left + (labelWidth - indent + 5) * _scale, to = right - (valueWidth + 5) * _scale;
-        if (to - from > 8 * _scale) Quad(new HudRect(from, y + 10 * _scale, to - from, MathF.Max(1, _scale)), GameplayHudVisualStyle.TextSecondary with { W = .22f });
+        if (to - from > 8 * _scale) Rule(new HudRect(from, y + 10 * _scale, to - from, MathF.Max(1, _scale)), GameplayHudVisualStyle.TextSecondary with { W = .22f });
         _text.Add(label, left, y, size * _scale, GameplayHudVisualStyle.TextSecondary, _width, _height, right - left);
         _text.Add(value, right - valueWidth * _scale, y, size * _scale, warning ? GameplayHudVisualStyle.Warning : GameplayHudVisualStyle.TextPrimary, _width, _height, valueWidth * _scale + 2, bold: true);
     }
@@ -444,7 +444,7 @@ internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
     {
         if (_line >= MaximumLines - 1) return;
         if (!_measuring)
-            Quad(new HudRect(_bounds.X + 8 * _scale, _bounds.Y + (8 + _line * Leading + 7) * _scale, _bounds.Width - 16 * _scale, MathF.Max(1, _scale)), GameplayHudVisualStyle.TextSecondary with { W = .5f });
+            Rule(new HudRect(_bounds.X + 8 * _scale, _bounds.Y + (8 + _line * Leading + 7) * _scale, _bounds.Width - 16 * _scale, MathF.Max(1, _scale)), GameplayHudVisualStyle.TextSecondary with { W = .5f });
         _line++;
         Line(HudText.Get(label), true);
     }
@@ -527,6 +527,11 @@ internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
                     Quad(new HudRect(x + (i * 6.4f + pixel % 5) * _scale,
                         y + pixel / 5 * _scale, _scale, _scale), color);
         }
+    }
+
+    private void Rule(HudRect rect, Vector4 color)
+    {
+        if (!_skin.Rule(rect, color)) Quad(rect, color);
     }
 
     private void Quad(HudRect rect, Vector4 color)
