@@ -1672,6 +1672,12 @@
   <data name="Flak Tank" xml:space="preserve"><value>Flakpanzer</value></data>
   <data name="Recon Drone" xml:space="preserve"><value>Aufklärungsdrohne</value></data>
   <data name="Attack Drone" xml:space="preserve"><value>Angriffsdrohne</value></data>
+  <data name="Heavy Armour" xml:space="preserve"><value>Schwere Panzerung</value></data>
+  <data name="Assault Tank" xml:space="preserve"><value>Sturmpanzer</value></data>
+  <data name="Unlocks Assault Tank production" xml:space="preserve"><value>Erlaubt den Bau von Sturmpanzern.</value></data>
+  <data name="HVY" xml:space="preserve"><value>Sturmpanzer</value></data>
+  <data name="Ring.Assault Tank" xml:space="preserve"><value>Sturm­panzer</value></data>
+  <data name="Ring.Heavy Armour" xml:space="preserve"><value>Schwere Panzerung</value></data>
   <data name="Jamming Vehicle" xml:space="preserve"><value>Störfahrzeug</value></data>
   <data name="Troop Truck" xml:space="preserve"><value>Truppenlaster</value></data>
   <data name="Unmanned Systems" xml:space="preserve"><value>Unbemannte Systeme</value></data>

@@ -68,7 +68,8 @@ public enum PlayerActionRequestKind : byte
     BeginDroneTargeting = 70,
     SubmitDrone = 71,
     SetFlightHeight = 72,
-    SwitchJammer = 73
+    SwitchJammer = 73,
+    RepeatUnitProduction = 69
 }
 
 public readonly record struct PlayerActionRequest(
@@ -104,6 +105,9 @@ public readonly record struct PlayerActionRequest(
     EntityId[]? ConvoyEscorts = null,
     EntityId ConvoyGroup = default)
 {
+    /// <summary>Units in one production order.</summary>
+    public int UnitCount { get; init; }
+
     /// <summary>Retreat behind smoke, or a fire mission with smoke rounds.</summary>
     public bool Smoke { get; init; }
 
@@ -217,7 +221,8 @@ public readonly record struct PlayerActionRequest(
     public static PlayerActionRequest QueueUnitProduction(
         EntityId facility,
         UnitId unitId,
-        ProductionPriority priority) =>
+        ProductionPriority priority,
+        int count = 1) =>
         new(
             PlayerActionRequestKind.QueueUnitProduction,
             BuildingId.None,
@@ -229,7 +234,12 @@ public readonly record struct PlayerActionRequest(
             priority,
             ProductionRequestMode.OneShot,
             ResourceId.None,
-            0.0);
+            0.0) { UnitCount = count };
+
+    /// <summary>The factory keeps building this unit. Without a unit the repeat order ends.</summary>
+    public static PlayerActionRequest RepeatUnitProduction(EntityId facility, UnitId unitId) =>
+        new(PlayerActionRequestKind.RepeatUnitProduction, BuildingId.None, facility, RecipeId.None, unitId, EntityId.Invalid,
+            false, ProductionPriority.Normal, ProductionRequestMode.OneShot, ResourceId.None, 0);
 
     public static PlayerActionRequest CancelUnitProduction(
         EntityId requestEntity) =>

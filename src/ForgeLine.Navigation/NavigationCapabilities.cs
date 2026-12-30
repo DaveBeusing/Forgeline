@@ -4,7 +4,9 @@ public enum NavigationMovementClass : byte
 {
     Infantry = 1,
     Wheeled = 2,
-    Tracked = 3
+    Tracked = 3,
+    /// <summary>On tracks, but too heavy for some bridges.</summary>
+    Heavy = 4
 }
 
 public readonly record struct NavigationCapabilities
@@ -53,6 +55,8 @@ public readonly record struct NavigationCapabilities
                 new NavigationCapabilities(movementClass, 24.0f, 1.5f),
             NavigationMovementClass.Tracked =>
                 new NavigationCapabilities(movementClass, 35.0f, 1.0f),
+            NavigationMovementClass.Heavy =>
+                new NavigationCapabilities(movementClass, 30.0f, 1.25f),
             _ => throw new ArgumentOutOfRangeException(
                 nameof(movementClass),
                 movementClass,

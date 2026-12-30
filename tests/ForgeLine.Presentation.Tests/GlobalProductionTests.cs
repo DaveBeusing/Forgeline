@@ -57,7 +57,7 @@ public sealed class GlobalProductionTests
         factories[0] = factories[0] with { Name="changed" }; orders[0] = orders[0] with { Name="changed" };
         Assert.Equal((60d,40d),data.Sum(ResourceIds.Steel,GlobalProductionFilter.All,[]));
         Assert.Equal((60d,40d),data.Sum(ResourceIds.Steel,GlobalProductionFilter.Selected,[new(1,1),new(2,1)]));
-        Assert.Equal((0d,0d),data.Sum(ResourceIds.Steel,GlobalProductionFilter.Vehicles,[]));
+        Assert.Equal((0d,0d),data.Sum(ResourceIds.Steel,GlobalProductionFilter.LightVehicles,[]));
         Assert.Equal(20,data.Factories[0].Orders[0].Materials[0].Required);
         Assert.Equal("Factory",data.Factories[0].Name);
         Assert.Equal("Rifle Squad",data.Factories[0].Orders[0].Name);

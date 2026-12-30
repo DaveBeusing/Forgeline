@@ -47,6 +47,7 @@ The initial Directorate catalog is:
 | Unmanned Systems | Warfare | Mechanized Warfare (T2) | Industrial Standardization | Radar | 50 Steel, 80 Electronics | 150 | Drone Team in the Barracks, Jamming Vehicle in the Vehicle Factory |
 | Rotor Flight | Warfare | Mechanized Warfare (T2) | Industrial Standardization | Radar | 100 Steel, 90 Electronics | 180 | Helipad, Field Helipad and all helicopters |
 | Sensor Fusion | Intelligence | Mechanized Warfare (T2) | Industrial Standardization | Radar | 60 Steel, 70 Electronics | 140 | Owned powered radar identification x1.25, capped at detection |
+| Heavy Armour | Warfare | Mechanized Warfare (T2) | Mechanized Systems | Vehicle Factory | 260 Steel, 110 Electronics | 400 | Assault Tank production |
 
 All current definitions require full configured power availability at their facility. These entries exist to validate the progression architecture and do not represent the final production tree.
 
@@ -123,7 +124,7 @@ The technology state is session-local because it lives in the simulation entity 
 
 ## Current scope boundary
 
-All four representative technologies now have product consumers. Logistics Coordination supplies bounded splitter preference through the normal command and snapshot paths. Manual routing, UI and Save/Replay acceptance of this change remain outstanding. The existing paid normal-profile tests specify two research investments, physical Cargo-supplied artillery and active/completed research reconstruction without extra initial stock. Current baseline CI fails the Mechanized Systems completion assertion; those tests are behavioral references, not acceptance of this correction. No universal research timing or final balance guarantee is established.
+All five representative technologies now have product consumers. Logistics Coordination supplies bounded splitter preference through the normal command and snapshot paths. Manual routing, UI and Save/Replay acceptance of this change remain outstanding. The existing paid normal-profile tests specify two research investments, physical Cargo-supplied artillery and active/completed research reconstruction without extra initial stock. Current baseline CI fails the Mechanized Systems completion assertion; those tests are behavioral references, not acceptance of this correction. No universal research timing or final balance guarantee is established.
 
 This work does not add universal credits, wall-clock research, campaign/meta progression, a final T0–T5 tree or final balance values. Native visuals, physical D3D12 performance and human gameplay acceptance remain separate from automated behavior evidence.
 

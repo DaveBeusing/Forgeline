@@ -236,7 +236,7 @@ public sealed class LightTankTests
 
     private static float Flat(Vector3 a, Vector3 b) => Vector2.Distance(new(a.X, a.Z), new(b.X, b.Z));
 
-    private sealed class Field : IDisposable
+    internal sealed class Field : IDisposable
     {
         private readonly MatchRuntime _match;
         private readonly Vector2 _middle, _ahead, _across;

@@ -447,6 +447,10 @@ public sealed class VehicleRoutingKernel : INavigationSearchKernel<VehicleRoutin
             }
             if (_state.Obstacle < _grid.ObstaclesOfVehicles.Count + _grid.Posts.Count)
                 return ClearsPost(_grid.Posts[_state.Obstacle++ - _grid.ObstaclesOfVehicles.Count]);
+            if (Request.Capabilities.MovementClass == NavigationMovementClass.Heavy && _grid.WeakBridges is { } weak)
+                foreach (var span in weak.Bounds)
+                    if (span.Minimum.X <= _state.SweepMaximum.X && span.Maximum.X >= _state.SweepMinimum.X &&
+                        span.Minimum.Z <= _state.SweepMaximum.Y && span.Maximum.Z >= _state.SweepMinimum.Y && !IsDepartureFrom(span, 0)) return false;
             complete = true;
             return true;
         }

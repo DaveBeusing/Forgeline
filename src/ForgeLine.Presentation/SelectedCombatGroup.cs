@@ -5,23 +5,10 @@ using ForgeLine.Simulation;
 
 namespace ForgeLine.Presentation;
 
-/// <summary>The places in the bar that counts the selected units, from left to right.</summary>
-public enum SelectionType : byte
-{
-    Infantry = 0,
-    Engineer = 1,
-    Scout = 2,
-    Tank = 3,
-    Artillery = 4,
-    Cargo = 5,
-    Supply = 6,
-    Other = 7
-}
-
 /// <summary>Selection aggregates from copied, owned, live members; missing components never contribute zero.</summary>
 public sealed class SelectedCombatGroup
 {
-    private readonly int[] _composition = new int[8];
+    private readonly int[] _composition = new int[UnitGroups.Count];
     public SimulationTick Tick { get; private init; }
     public int TotalCount { get; private init; }
     public int LiveCount { get; private set; }
@@ -56,19 +43,9 @@ public sealed class SelectedCombatGroup
     public EntityId DamagedMember { get; private set; }
     public EntityId UnsuppliedMember { get; private set; }
 
-    public int Composition(int index) => index is >= 0 and < 8 ? _composition[index] : 0;
-    public static int TypeIndex(UnitId unit) => (int)(UnitPresentationCatalog.TryGet(unit, out UnitPresentationDefinition? definition) ? definition.SelectionType : SelectionType.Other);
-    public static string TypeLabel(int index) => index switch
-    {
-        0 => "INF",
-        1 => "ENG",
-        2 => "SCOUT",
-        3 => "TANK",
-        4 => "ART",
-        5 => "CARGO",
-        6 => "SUPPLY",
-        _ => "OTHER"
-    };
+    public int Composition(int index) => index is >= 0 and < UnitGroups.Count ? _composition[index] : 0;
+    public static int TypeIndex(UnitId unit) => (int)(UnitPresentationCatalog.TryGet(unit, out UnitPresentationDefinition? definition) ? definition.Group : UnitGroup.LightVehicle);
+    public static string TypeLabel(int index) => UnitMenuText.ShortGroup((UnitGroup)index);
 
     public static CombatGroupOperationalSnapshot? Resolve(PresentationSnapshot? snapshot) =>
         snapshot is { SessionId.IsSpecified: true, CombatGroups: { } members, PlayerExperience: { IsMatchComplete: false } experience } &&

@@ -48,6 +48,12 @@ public sealed class MoveOrderPreview
         _cellSize = navigationCellSizeMeters;
     }
 
+    /// <summary>Bridges that do not carry heavy vehicles.</summary>
+    public IReadOnlyCollection<AxisAlignedBounds> WeakBridges { get; init; } = [];
+
+    /// <summary>A selected vehicle is too heavy for some bridges, and the picture crosses them out.</summary>
+    public bool ShowsWeakBridges { get; private set; }
+
     public IReadOnlyList<MovePreviewSlot> Slots => _slots;
     public bool IsVisible => _slots.Count > 0;
 
@@ -64,7 +70,7 @@ public sealed class MoveOrderPreview
         ArgumentNullException.ThrowIfNull(world);
         bool wasVisible = IsVisible;
         _slots.Clear();
-        IsReversing = false;
+        IsReversing = ShowsWeakBridges = false;
         Hint = string.Empty;
         if (target is not { } destination || world.CurrentSnapshot is null) return wasVisible;
         _units.Clear();
@@ -73,6 +79,7 @@ public sealed class MoveOrderPreview
                 Units.TryGet(instance.UnitFeature.Unit, out UnitDefinition? definition))
                 _units.Add((instance.Transform.Position, MoveShape.Heading(Vector3.Transform(Vector3.UnitZ, instance.Transform.Rotation)), definition));
         if (_units.Count == 0) return wasVisible;
+        ShowsWeakBridges = WeakBridges.Count > 0 && _units.Any(static unit => unit.Definition.MovementClass == NavigationMovementClass.Heavy);
 
         float? facing = ResolveReverse(ref destination, shape);
         if (facing is null)
@@ -87,6 +94,7 @@ public sealed class MoveOrderPreview
             : _slots.All(slot => slot.From.HasValue) ? $"RELEASE TO FLY THERE, {_slots.Max(slot => slot.HeightMeters):0} M HIGH"
             : _slots.Count == 1 ? "RELEASE TO MOVE AND FACE THIS WAY"
             : $"RELEASE TO FORM A LINE {shape.WidthMeters:0} M WIDE";
+        if (ShowsWeakBridges) Hint += " / CROSSED OUT: BRIDGE TOO WEAK";
         return true;
     }
 
@@ -110,6 +118,13 @@ public sealed class MoveOrderPreview
     public void Draw(DebugDraw draw)
     {
         ArgumentNullException.ThrowIfNull(draw);
+        if (ShowsWeakBridges)
+            foreach (AxisAlignedBounds bridge in WeakBridges)
+            {
+                Vector3 a = Ground(new(bridge.Minimum.X, 0, bridge.Minimum.Z)), b = Ground(new(bridge.Maximum.X, 0, bridge.Minimum.Z));
+                Vector3 c = Ground(new(bridge.Maximum.X, 0, bridge.Maximum.Z)), d = Ground(new(bridge.Minimum.X, 0, bridge.Maximum.Z));
+                foreach ((Vector3 from, Vector3 to) in (ReadOnlySpan<(Vector3, Vector3)>)[(a, b), (b, c), (c, d), (d, a), (a, c), (b, d)]) draw.Line(from, to, BlockedColor);
+            }
         foreach (MovePreviewSlot slot in _slots)
         {
             Vector4 color = !slot.Reachable ? BlockedColor : IsReversing ? ReverseColor : ReachableColor;
@@ -187,7 +202,7 @@ public sealed class MoveOrderPreview
             _slots.Add(_units[index] is { Definition.Flight: { } flight } unit
                 ? new(position, heading, half, IsInside(position))
                     { From = unit.Position, HeightMeters = HeightOf(unit.Position, flight), TurningRadiusMeters = flight.TurningRadiusMeters }
-                : new(position, heading, half, IsOpen(position, slope)));
+                : new(position, heading, half, IsOpen(position, slope) && !(ShowsWeakBridges && WeakBridges.Any(bridge => position.X >= bridge.Minimum.X && position.X <= bridge.Maximum.X && position.Z >= bridge.Minimum.Z && position.Z <= bridge.Maximum.Z))));
         }
     }
 
