@@ -19,5 +19,11 @@
   "uvOffset": [
     0.018,
     0.518
+  ],
+  "fineSurfaces": [
+    "pmrf",
+    "-pcm",
+    "pmwc",
+    "---p"
   ]
 }

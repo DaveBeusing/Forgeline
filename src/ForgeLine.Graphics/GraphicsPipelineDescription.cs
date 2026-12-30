@@ -95,7 +95,7 @@ public sealed record GraphicsPipelineDescription(
         if (DepthTest != GraphicsDepthTest.Visible && (!DepthEnabled || DepthAlwaysPass || TargetFormat == GraphicsFrameTargetFormat.Depth32Float))
             throw new ArgumentException("Read-only depth tests require a color pipeline with depth enabled.");
         if (TargetFormat is not (GraphicsFrameTargetFormat.Rgba8Unorm or GraphicsFrameTargetFormat.Rgb10A2Unorm or GraphicsFrameTargetFormat.Rgba16Float or GraphicsFrameTargetFormat.Depth32Float or
-            GraphicsFrameTargetFormat.Rg16Float or GraphicsFrameTargetFormat.R8Unorm))
+            GraphicsFrameTargetFormat.Rg16Float or GraphicsFrameTargetFormat.R8Unorm or GraphicsFrameTargetFormat.Rg8Unorm))
             throw new ArgumentOutOfRangeException(nameof(TargetFormat));
         if (TargetFormat == GraphicsFrameTargetFormat.Depth32Float && (!DepthEnabled || AlphaBlendEnabled || DirectionalShadowReceiver))
             throw new ArgumentException("Shadow depth pipelines require depth writes and cannot blend or sample themselves.");
