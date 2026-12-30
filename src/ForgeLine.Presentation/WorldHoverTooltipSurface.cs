@@ -111,16 +111,20 @@ internal sealed class WorldHoverTooltipSurface : IGameplayHudSurface
         if (!_skin.Ready) Quad(new HudRect(_bounds.X + _scale, _bounds.Y + 8 * _scale, MathF.Min(2 * _scale, _bounds.Width),
             MathF.Min(14 * _scale, _bounds.Height * .5f)), GameplayHudVisualStyle.Focus);
         EmitContent(resolved);
-        if (!_buffers.TryGetValue(context.Graphics.FrameIndex, out var buffer))
-        {
-            buffer = _graphics.CreateBuffer(new GraphicsBufferDescription(MaxVertices * 24UL, GraphicsBufferMemory.Upload));
-            _buffers.Add(context.Graphics.FrameIndex, buffer);
-        }
         _skin.Flush(context.Graphics);
-        buffer.SetData<TooltipVertex>(_vertices.AsSpan(0, _count));
-        context.Graphics.SetPipeline(_pipeline);
-        context.Graphics.SetVertexBuffer(buffer, 24);
-        context.Graphics.Draw(_count);
+        // With the skin, frame and text come from the atlas, and only a few cards draw shapes of their own.
+        if (_count > 0)
+        {
+            if (!_buffers.TryGetValue(context.Graphics.FrameIndex, out var buffer))
+            {
+                buffer = _graphics.CreateBuffer(new GraphicsBufferDescription(MaxVertices * 24UL, GraphicsBufferMemory.Upload));
+                _buffers.Add(context.Graphics.FrameIndex, buffer);
+            }
+            buffer.SetData<TooltipVertex>(_vertices.AsSpan(0, _count));
+            context.Graphics.SetPipeline(_pipeline);
+            context.Graphics.SetVertexBuffer(buffer, 24);
+            context.Graphics.Draw(_count);
+        }
         _text.Render(context.Graphics);
         LastRenderedVertexCount = _count + _text.VertexCount + _skin.Vertices;
         LastBounds = _bounds;
