@@ -260,7 +260,7 @@ internal static class VisualReferenceCapture
                     {
                     using var meshes = new SimpleInstanceRenderer(graphics, catalog, lighting: lighting,
                         lodDiameterScale: profile.LodDiameterScale, textureDetail: profile.Textures, vegetationMotion: profile.VegetationMotion,
-                        environment: profile.Environment, vegetation: profile.Vegetation) { Camouflage = biome.Camouflage };
+                        environment: profile.Environment, vegetation: profile.Vegetation) { Camouflage = biome.Camouflage, Dust = biome.Dust };
                     // Uniforms show their side, but nothing is marked.
                     meshes.ConfigureHighlights(new(VisualReferenceScene.OwnSide), new() { UnitHighlights = UnitHighlightMode.Off }, 1);
                     // A picture is complete at once; the budgets that spread decoration over many frames do not apply.
@@ -411,7 +411,7 @@ internal static class VisualReferenceCapture
                             composition.Atmosphere.Enabled ? SceneAtmosphereSettings.CreateView(camera, context.Width, context.Height) : null,
                             profile.Shadows.Enabled ? ShadowViews() : null,
                             profile.Shadows, ref worldPasses,
-                            graphics.AmbientOcclusion.Enabled ? GraphicsAmbientOcclusionView.From(camera.GetMatrices(context.Width, context.Height).Projection, camera.Distance) : null,
+                            graphics.AmbientOcclusion.Enabled ? ClientRenderHost.OcclusionView(camera.GetMatrices(context.Width, context.Height), camera.Distance, lighting) : null,
                             ClientTemporalView.From(graphics, camera, world, context.Width, context.Height));
                         if (border.Lines.Length > 0) borderRenderer.Render(context, camera, border);
                         if (fixture.Overlay is null) selection.Render(context, camera, indicators);

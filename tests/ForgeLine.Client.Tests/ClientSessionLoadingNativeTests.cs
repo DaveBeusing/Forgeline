@@ -128,6 +128,28 @@ public sealed class ClientSessionLoadingNativeTests
         {
             Assert.Equal(StartupReadiness.Ready, diagnostics.SessionReadiness);
             Assert.True(diagnostics.Has(StartupPhase.FirstGameplayFrame, 1));
+            return;
+        }
+        // The same match goes on with other graphics settings.
+        var quality = new RenderQualitySettings();
+        foreach (RenderQualitySettings changed in (RenderQualitySettings[])
+            [quality with { Quality = RenderQuality.Ultra, Shadows = DirectionalShadowQuality.Disabled },
+             quality with { Quality = RenderQuality.Low, ObjectDetail = RenderQuality.Low, SurfaceDetail = false }])
+        {
+            int before = renderer.QualityChanges;
+            Assert.True(renderer.TryApplyQuality(changed));
+            timeout.Restart();
+            while (renderer.QualityChanges == before) Step();
+            long frames = renderer.Health.CompletedFrames;
+            while (renderer.Health.CompletedFrames < frames + 3) Step();
+        }
+        Assert.Equal(2, renderer.QualityChanges);
+
+        void Step()
+        {
+            Assert.True(Pump()); renderer.ThrowIfFaulted(); simulation.ThrowIfFaulted();
+            renderer.Publish(Frame(null));
+            platform.WaitForEvents(TimeSpan.FromMilliseconds(16));
         }
     }
 }
