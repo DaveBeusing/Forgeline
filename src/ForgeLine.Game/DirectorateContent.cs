@@ -20,6 +20,8 @@ public static class DirectorateContent
         public static readonly WeaponId AntiTankMissile = new(20_006);
         public static readonly WeaponId MobileArtillery = new(21_001);
         public static readonly WeaponId Mortar = new(21_002);
+        /// <summary>Not a weapon that fires. It names what a unit that falls from the sky destroys.</summary>
+        public static readonly WeaponId FallingWreck = new(29_001);
     }
 
     public static class ArmorIds
@@ -227,7 +229,7 @@ public static class DirectorateContent
                 dispersionRadiusMeters: 8.0f,
                 effectiveness:
                     new WeaponEffectiveness(
-                        TargetClassMask.All,
+                        TargetClassMask.Ground,
                         penetration: 125.0),
                 smokeRadiusMeters: 16.0f));
 
