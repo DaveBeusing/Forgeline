@@ -143,6 +143,18 @@ Frames follow the public standard, filled with the colour of the side and with a
 
 Old and uncertain reports are not filled, and their frame is broken. Their age stands beside them. Dots above the frame give the size of a group, the bar below its strength. A symbol never shows more than the player's side knows.
 
+[Table of all symbols](evidence/map-symbols/table.png). They are drawn by `build/Author-MapSymbols.py`; afterwards `build/Author-UiAtlas.py` packs them. `MapSymbolCatalog` assigns a sign to every unit and building type.
+
+A new type needs a line there, otherwise `MapSymbolTests` fails. Signs for machine gun, anti-tank, mortar, marksman, medic, light tank, infantry carrier, air defence, helicopter, aircraft and drone are ready. A new sign needs a drawing in the script, an entry in `RtsUiIcon` in the same order, a simple picture in `MapSymbolCatalog.Picture`, and its name in both `MapSymbolText` files.
+
+| Members | Mark above the frame |
+| ---: | :--- |
+| 2 to 3 | two dots |
+| 4 to 9 | three dots |
+| 10 to 29 | one stroke |
+| 30 to 89 | two strokes |
+| 90 and more | three strokes |
+
 ## Warnings
 
 | Level | Mark | Meaning | Behaviour |

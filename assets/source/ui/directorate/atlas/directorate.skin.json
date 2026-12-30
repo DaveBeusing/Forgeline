@@ -1008,6 +1008,5492 @@
       "hotspotY": -1
     },
     {
+      "id": "ui.symbol.directorate.frame_enemy.p64",
+      "page": 0,
+      "x": 834,
+      "y": 302,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.frame_enemy_reported.p64",
+      "page": 0,
+      "x": 902,
+      "y": 302,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.frame_neutral.p64",
+      "page": 0,
+      "x": 2,
+      "y": 434,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.frame_neutral_reported.p64",
+      "page": 0,
+      "x": 70,
+      "y": 434,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.frame_own.p64",
+      "page": 0,
+      "x": 138,
+      "y": 434,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.frame_own_reported.p64",
+      "page": 0,
+      "x": 206,
+      "y": 434,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.frame_unknown.p64",
+      "page": 0,
+      "x": 274,
+      "y": 434,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.frame_unknown_reported.p64",
+      "page": 0,
+      "x": 342,
+      "y": 434,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_air_defence.p64",
+      "page": 0,
+      "x": 410,
+      "y": 434,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_aircraft.p64",
+      "page": 0,
+      "x": 478,
+      "y": 434,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_ammunition.p64",
+      "page": 0,
+      "x": 546,
+      "y": 434,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_anti_tank.p64",
+      "page": 0,
+      "x": 614,
+      "y": 434,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_armor.p64",
+      "page": 0,
+      "x": 682,
+      "y": 434,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_artillery.p64",
+      "page": 0,
+      "x": 750,
+      "y": 434,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_cargo.p64",
+      "page": 0,
+      "x": 818,
+      "y": 434,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_command.p64",
+      "page": 0,
+      "x": 886,
+      "y": 434,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_drone.p64",
+      "page": 0,
+      "x": 954,
+      "y": 434,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_electronics.p64",
+      "page": 0,
+      "x": 2,
+      "y": 502,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_engineer.p64",
+      "page": 0,
+      "x": 70,
+      "y": 502,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_extraction.p64",
+      "page": 0,
+      "x": 138,
+      "y": 502,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_fortification.p64",
+      "page": 0,
+      "x": 206,
+      "y": 502,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_gun_position.p64",
+      "page": 0,
+      "x": 274,
+      "y": 502,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_helicopter.p64",
+      "page": 0,
+      "x": 342,
+      "y": 502,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_infantry.p64",
+      "page": 0,
+      "x": 410,
+      "y": 502,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_infantry_carrier.p64",
+      "page": 0,
+      "x": 478,
+      "y": 502,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_infantry_production.p64",
+      "page": 0,
+      "x": 546,
+      "y": 502,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_light_armor.p64",
+      "page": 0,
+      "x": 614,
+      "y": 502,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_logistics_hub.p64",
+      "page": 0,
+      "x": 682,
+      "y": 502,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_machine_gun.p64",
+      "page": 0,
+      "x": 750,
+      "y": 502,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_marksman.p64",
+      "page": 0,
+      "x": 818,
+      "y": 502,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_medic.p64",
+      "page": 0,
+      "x": 886,
+      "y": 502,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_mortar.p64",
+      "page": 0,
+      "x": 954,
+      "y": 502,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_power.p64",
+      "page": 0,
+      "x": 2,
+      "y": 570,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_radar.p64",
+      "page": 0,
+      "x": 70,
+      "y": 570,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_reconnaissance.p64",
+      "page": 0,
+      "x": 138,
+      "y": 570,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_refinery.p64",
+      "page": 0,
+      "x": 206,
+      "y": 570,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_smelter.p64",
+      "page": 0,
+      "x": 274,
+      "y": 570,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_storage.p64",
+      "page": 0,
+      "x": 342,
+      "y": 570,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_supply.p64",
+      "page": 0,
+      "x": 410,
+      "y": 570,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_supply_depot.p64",
+      "page": 0,
+      "x": 478,
+      "y": 570,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_vehicle_production.p64",
+      "page": 0,
+      "x": 546,
+      "y": 570,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.structure.p64",
+      "page": 0,
+      "x": 614,
+      "y": 570,
+      "width": 64,
+      "height": 64,
+      "logicalWidth": 64,
+      "logicalHeight": 64,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.frame_enemy.p48",
+      "page": 0,
+      "x": 682,
+      "y": 570,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.frame_enemy_reported.p48",
+      "page": 0,
+      "x": 734,
+      "y": 570,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.frame_neutral.p48",
+      "page": 0,
+      "x": 786,
+      "y": 570,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.frame_neutral_reported.p48",
+      "page": 0,
+      "x": 838,
+      "y": 570,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.frame_own.p48",
+      "page": 0,
+      "x": 890,
+      "y": 570,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.frame_own_reported.p48",
+      "page": 0,
+      "x": 942,
+      "y": 570,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.frame_unknown.p48",
+      "page": 0,
+      "x": 2,
+      "y": 638,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.frame_unknown_reported.p48",
+      "page": 0,
+      "x": 54,
+      "y": 638,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_air_defence.p48",
+      "page": 0,
+      "x": 106,
+      "y": 638,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_aircraft.p48",
+      "page": 0,
+      "x": 158,
+      "y": 638,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_ammunition.p48",
+      "page": 0,
+      "x": 210,
+      "y": 638,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_anti_tank.p48",
+      "page": 0,
+      "x": 262,
+      "y": 638,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_armor.p48",
+      "page": 0,
+      "x": 314,
+      "y": 638,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_artillery.p48",
+      "page": 0,
+      "x": 366,
+      "y": 638,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_cargo.p48",
+      "page": 0,
+      "x": 418,
+      "y": 638,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_command.p48",
+      "page": 0,
+      "x": 470,
+      "y": 638,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_drone.p48",
+      "page": 0,
+      "x": 522,
+      "y": 638,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_electronics.p48",
+      "page": 0,
+      "x": 574,
+      "y": 638,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_engineer.p48",
+      "page": 0,
+      "x": 626,
+      "y": 638,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_extraction.p48",
+      "page": 0,
+      "x": 678,
+      "y": 638,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_fortification.p48",
+      "page": 0,
+      "x": 730,
+      "y": 638,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_gun_position.p48",
+      "page": 0,
+      "x": 782,
+      "y": 638,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_helicopter.p48",
+      "page": 0,
+      "x": 834,
+      "y": 638,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_infantry.p48",
+      "page": 0,
+      "x": 886,
+      "y": 638,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_infantry_carrier.p48",
+      "page": 0,
+      "x": 938,
+      "y": 638,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_infantry_production.p48",
+      "page": 0,
+      "x": 2,
+      "y": 690,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_light_armor.p48",
+      "page": 0,
+      "x": 54,
+      "y": 690,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_logistics_hub.p48",
+      "page": 0,
+      "x": 106,
+      "y": 690,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_machine_gun.p48",
+      "page": 0,
+      "x": 158,
+      "y": 690,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_marksman.p48",
+      "page": 0,
+      "x": 210,
+      "y": 690,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_medic.p48",
+      "page": 0,
+      "x": 262,
+      "y": 690,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_mortar.p48",
+      "page": 0,
+      "x": 314,
+      "y": 690,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_power.p48",
+      "page": 0,
+      "x": 366,
+      "y": 690,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_radar.p48",
+      "page": 0,
+      "x": 418,
+      "y": 690,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_reconnaissance.p48",
+      "page": 0,
+      "x": 470,
+      "y": 690,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_refinery.p48",
+      "page": 0,
+      "x": 522,
+      "y": 690,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_smelter.p48",
+      "page": 0,
+      "x": 574,
+      "y": 690,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_storage.p48",
+      "page": 0,
+      "x": 626,
+      "y": 690,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_supply.p48",
+      "page": 0,
+      "x": 678,
+      "y": 690,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_supply_depot.p48",
+      "page": 0,
+      "x": 730,
+      "y": 690,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_vehicle_production.p48",
+      "page": 0,
+      "x": 782,
+      "y": 690,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.structure.p48",
+      "page": 0,
+      "x": 834,
+      "y": 690,
+      "width": 48,
+      "height": 48,
+      "logicalWidth": 48,
+      "logicalHeight": 48,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.frame_enemy.p32",
+      "page": 0,
+      "x": 886,
+      "y": 690,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.frame_enemy_reported.p32",
+      "page": 0,
+      "x": 922,
+      "y": 690,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.frame_neutral.p32",
+      "page": 0,
+      "x": 958,
+      "y": 690,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.frame_neutral_reported.p32",
+      "page": 0,
+      "x": 2,
+      "y": 742,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.frame_own.p32",
+      "page": 0,
+      "x": 38,
+      "y": 742,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.frame_own_reported.p32",
+      "page": 0,
+      "x": 74,
+      "y": 742,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.frame_unknown.p32",
+      "page": 0,
+      "x": 110,
+      "y": 742,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.frame_unknown_reported.p32",
+      "page": 0,
+      "x": 146,
+      "y": 742,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_air_defence.p32",
+      "page": 0,
+      "x": 182,
+      "y": 742,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_aircraft.p32",
+      "page": 0,
+      "x": 218,
+      "y": 742,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_ammunition.p32",
+      "page": 0,
+      "x": 254,
+      "y": 742,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_anti_tank.p32",
+      "page": 0,
+      "x": 290,
+      "y": 742,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_armor.p32",
+      "page": 0,
+      "x": 326,
+      "y": 742,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_artillery.p32",
+      "page": 0,
+      "x": 362,
+      "y": 742,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_cargo.p32",
+      "page": 0,
+      "x": 398,
+      "y": 742,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_command.p32",
+      "page": 0,
+      "x": 434,
+      "y": 742,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_drone.p32",
+      "page": 0,
+      "x": 470,
+      "y": 742,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_electronics.p32",
+      "page": 0,
+      "x": 506,
+      "y": 742,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_engineer.p32",
+      "page": 0,
+      "x": 542,
+      "y": 742,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_extraction.p32",
+      "page": 0,
+      "x": 578,
+      "y": 742,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_fortification.p32",
+      "page": 0,
+      "x": 614,
+      "y": 742,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_gun_position.p32",
+      "page": 0,
+      "x": 650,
+      "y": 742,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_helicopter.p32",
+      "page": 0,
+      "x": 686,
+      "y": 742,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_infantry.p32",
+      "page": 0,
+      "x": 722,
+      "y": 742,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_infantry_carrier.p32",
+      "page": 0,
+      "x": 758,
+      "y": 742,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_infantry_production.p32",
+      "page": 0,
+      "x": 794,
+      "y": 742,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_light_armor.p32",
+      "page": 0,
+      "x": 830,
+      "y": 742,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_logistics_hub.p32",
+      "page": 0,
+      "x": 866,
+      "y": 742,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_machine_gun.p32",
+      "page": 0,
+      "x": 902,
+      "y": 742,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_marksman.p32",
+      "page": 0,
+      "x": 938,
+      "y": 742,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_medic.p32",
+      "page": 0,
+      "x": 974,
+      "y": 742,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_mortar.p32",
+      "page": 0,
+      "x": 2,
+      "y": 778,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_power.p32",
+      "page": 0,
+      "x": 38,
+      "y": 778,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_radar.p32",
+      "page": 0,
+      "x": 74,
+      "y": 778,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_reconnaissance.p32",
+      "page": 0,
+      "x": 110,
+      "y": 778,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_refinery.p32",
+      "page": 0,
+      "x": 146,
+      "y": 778,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_smelter.p32",
+      "page": 0,
+      "x": 182,
+      "y": 778,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_storage.p32",
+      "page": 0,
+      "x": 218,
+      "y": 778,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_supply.p32",
+      "page": 0,
+      "x": 254,
+      "y": 778,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_supply_depot.p32",
+      "page": 0,
+      "x": 290,
+      "y": 778,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_vehicle_production.p32",
+      "page": 0,
+      "x": 326,
+      "y": 778,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.structure.p32",
+      "page": 0,
+      "x": 362,
+      "y": 778,
+      "width": 32,
+      "height": 32,
+      "logicalWidth": 32,
+      "logicalHeight": 32,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.frame_enemy.p24",
+      "page": 0,
+      "x": 398,
+      "y": 778,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.frame_enemy_reported.p24",
+      "page": 0,
+      "x": 426,
+      "y": 778,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.frame_neutral.p24",
+      "page": 0,
+      "x": 454,
+      "y": 778,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.frame_neutral_reported.p24",
+      "page": 0,
+      "x": 482,
+      "y": 778,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.frame_own.p24",
+      "page": 0,
+      "x": 510,
+      "y": 778,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.frame_own_reported.p24",
+      "page": 0,
+      "x": 538,
+      "y": 778,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.frame_unknown.p24",
+      "page": 0,
+      "x": 566,
+      "y": 778,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.frame_unknown_reported.p24",
+      "page": 0,
+      "x": 594,
+      "y": 778,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_air_defence.p24",
+      "page": 0,
+      "x": 622,
+      "y": 778,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_aircraft.p24",
+      "page": 0,
+      "x": 650,
+      "y": 778,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_ammunition.p24",
+      "page": 0,
+      "x": 678,
+      "y": 778,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_anti_tank.p24",
+      "page": 0,
+      "x": 706,
+      "y": 778,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_armor.p24",
+      "page": 0,
+      "x": 734,
+      "y": 778,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_artillery.p24",
+      "page": 0,
+      "x": 762,
+      "y": 778,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_cargo.p24",
+      "page": 0,
+      "x": 790,
+      "y": 778,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_command.p24",
+      "page": 0,
+      "x": 818,
+      "y": 778,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_drone.p24",
+      "page": 0,
+      "x": 846,
+      "y": 778,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_electronics.p24",
+      "page": 0,
+      "x": 874,
+      "y": 778,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_engineer.p24",
+      "page": 0,
+      "x": 902,
+      "y": 778,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_extraction.p24",
+      "page": 0,
+      "x": 930,
+      "y": 778,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_fortification.p24",
+      "page": 0,
+      "x": 958,
+      "y": 778,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_gun_position.p24",
+      "page": 0,
+      "x": 986,
+      "y": 778,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_helicopter.p24",
+      "page": 0,
+      "x": 2,
+      "y": 814,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_infantry.p24",
+      "page": 0,
+      "x": 30,
+      "y": 814,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_infantry_carrier.p24",
+      "page": 0,
+      "x": 58,
+      "y": 814,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_infantry_production.p24",
+      "page": 0,
+      "x": 86,
+      "y": 814,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_light_armor.p24",
+      "page": 0,
+      "x": 114,
+      "y": 814,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_logistics_hub.p24",
+      "page": 0,
+      "x": 142,
+      "y": 814,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_machine_gun.p24",
+      "page": 0,
+      "x": 170,
+      "y": 814,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_marksman.p24",
+      "page": 0,
+      "x": 198,
+      "y": 814,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_medic.p24",
+      "page": 0,
+      "x": 226,
+      "y": 814,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_mortar.p24",
+      "page": 0,
+      "x": 254,
+      "y": 814,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_power.p24",
+      "page": 0,
+      "x": 282,
+      "y": 814,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_radar.p24",
+      "page": 0,
+      "x": 310,
+      "y": 814,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_reconnaissance.p24",
+      "page": 0,
+      "x": 338,
+      "y": 814,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_refinery.p24",
+      "page": 0,
+      "x": 366,
+      "y": 814,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_smelter.p24",
+      "page": 0,
+      "x": 394,
+      "y": 814,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_storage.p24",
+      "page": 0,
+      "x": 422,
+      "y": 814,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_supply.p24",
+      "page": 0,
+      "x": 450,
+      "y": 814,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_supply_depot.p24",
+      "page": 0,
+      "x": 478,
+      "y": 814,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_vehicle_production.p24",
+      "page": 0,
+      "x": 506,
+      "y": 814,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.structure.p24",
+      "page": 0,
+      "x": 534,
+      "y": 814,
+      "width": 24,
+      "height": 24,
+      "logicalWidth": 24,
+      "logicalHeight": 24,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.frame_enemy.p16",
+      "page": 0,
+      "x": 562,
+      "y": 814,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.frame_enemy_reported.p16",
+      "page": 0,
+      "x": 582,
+      "y": 814,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.frame_neutral.p16",
+      "page": 0,
+      "x": 602,
+      "y": 814,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.frame_neutral_reported.p16",
+      "page": 0,
+      "x": 622,
+      "y": 814,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.frame_own.p16",
+      "page": 0,
+      "x": 642,
+      "y": 814,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.frame_own_reported.p16",
+      "page": 0,
+      "x": 662,
+      "y": 814,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.frame_unknown.p16",
+      "page": 0,
+      "x": 682,
+      "y": 814,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.frame_unknown_reported.p16",
+      "page": 0,
+      "x": 702,
+      "y": 814,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.plate.p16",
+      "page": 0,
+      "x": 722,
+      "y": 814,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_air_defence.p16",
+      "page": 0,
+      "x": 742,
+      "y": 814,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_aircraft.p16",
+      "page": 0,
+      "x": 762,
+      "y": 814,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_ammunition.p16",
+      "page": 0,
+      "x": 782,
+      "y": 814,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_anti_tank.p16",
+      "page": 0,
+      "x": 802,
+      "y": 814,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_armor.p16",
+      "page": 0,
+      "x": 822,
+      "y": 814,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_artillery.p16",
+      "page": 0,
+      "x": 842,
+      "y": 814,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_cargo.p16",
+      "page": 0,
+      "x": 862,
+      "y": 814,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_command.p16",
+      "page": 0,
+      "x": 882,
+      "y": 814,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_drone.p16",
+      "page": 0,
+      "x": 902,
+      "y": 814,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_electronics.p16",
+      "page": 0,
+      "x": 922,
+      "y": 814,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_engineer.p16",
+      "page": 0,
+      "x": 942,
+      "y": 814,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_extraction.p16",
+      "page": 0,
+      "x": 962,
+      "y": 814,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_fortification.p16",
+      "page": 0,
+      "x": 982,
+      "y": 814,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_gun_position.p16",
+      "page": 0,
+      "x": 1002,
+      "y": 814,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_helicopter.p16",
+      "page": 0,
+      "x": 2,
+      "y": 842,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_infantry.p16",
+      "page": 0,
+      "x": 22,
+      "y": 842,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_infantry_carrier.p16",
+      "page": 0,
+      "x": 42,
+      "y": 842,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_infantry_production.p16",
+      "page": 0,
+      "x": 62,
+      "y": 842,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_light_armor.p16",
+      "page": 0,
+      "x": 82,
+      "y": 842,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_logistics_hub.p16",
+      "page": 0,
+      "x": 102,
+      "y": 842,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_machine_gun.p16",
+      "page": 0,
+      "x": 122,
+      "y": 842,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_marksman.p16",
+      "page": 0,
+      "x": 142,
+      "y": 842,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_medic.p16",
+      "page": 0,
+      "x": 162,
+      "y": 842,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_mortar.p16",
+      "page": 0,
+      "x": 182,
+      "y": 842,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_power.p16",
+      "page": 0,
+      "x": 202,
+      "y": 842,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_radar.p16",
+      "page": 0,
+      "x": 222,
+      "y": 842,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_reconnaissance.p16",
+      "page": 0,
+      "x": 242,
+      "y": 842,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_refinery.p16",
+      "page": 0,
+      "x": 262,
+      "y": 842,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_smelter.p16",
+      "page": 0,
+      "x": 282,
+      "y": 842,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_storage.p16",
+      "page": 0,
+      "x": 302,
+      "y": 842,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_supply.p16",
+      "page": 0,
+      "x": 322,
+      "y": 842,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_supply_depot.p16",
+      "page": 0,
+      "x": 342,
+      "y": 842,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.sign_vehicle_production.p16",
+      "page": 0,
+      "x": 362,
+      "y": 842,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
+      "id": "ui.symbol.directorate.structure.p16",
+      "page": 0,
+      "x": 382,
+      "y": 842,
+      "width": 16,
+      "height": 16,
+      "logicalWidth": 16,
+      "logicalHeight": 16,
+      "padding": 2,
+      "insets": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "contentPadding": {
+        "left": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0
+      },
+      "nineSlice": false,
+      "hotspotX": -1,
+      "hotspotY": -1
+    },
+    {
       "id": "ui.artwork.directorate.building_role.command.p16",
       "page": 1,
       "x": 2,

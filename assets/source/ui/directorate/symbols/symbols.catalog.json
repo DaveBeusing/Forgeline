@@ -1,0 +1,4649 @@
+{
+  "schemaVersion": 1,
+  "purpose": "map-symbol-authoring-contract",
+  "provenance": "Drawn by build/Author-MapSymbols.py.",
+  "sprites": [
+    {
+      "id": "ui.symbol.directorate.frame_own.p16",
+      "logicalRole": "symbol.frame_own",
+      "file": "frame_own_16.png",
+      "editableSource": "frame_own.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "cd3afc0d8df483f68a34658105fc3b756981479fe63d7de407e085d083cb032e"
+    },
+    {
+      "id": "ui.symbol.directorate.frame_own.p24",
+      "logicalRole": "symbol.frame_own",
+      "file": "frame_own_24.png",
+      "editableSource": "frame_own.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "50d22f3604ec530c15db663d4b82ac051ad017526979c77da20907d4841ada91"
+    },
+    {
+      "id": "ui.symbol.directorate.frame_own.p32",
+      "logicalRole": "symbol.frame_own",
+      "file": "frame_own_32.png",
+      "editableSource": "frame_own.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "37048e0a915480b1d2c1c6ec200ed72b15f528217bc0223ca6c25f4c9ae1b614"
+    },
+    {
+      "id": "ui.symbol.directorate.frame_own.p48",
+      "logicalRole": "symbol.frame_own",
+      "file": "frame_own_48.png",
+      "editableSource": "frame_own.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "5edb65c4d777882090eff06be48828e5f500621fff7975728ee4e9b4467c4f17"
+    },
+    {
+      "id": "ui.symbol.directorate.frame_own.p64",
+      "logicalRole": "symbol.frame_own",
+      "file": "frame_own_64.png",
+      "editableSource": "frame_own.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "aec8d82658de1cbdd26659628a54fc5f98460e193b46640774020c0c3b7f8c2e"
+    },
+    {
+      "id": "ui.symbol.directorate.frame_own_reported.p16",
+      "logicalRole": "symbol.frame_own_reported",
+      "file": "frame_own_reported_16.png",
+      "editableSource": "frame_own_reported.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "e5cccb72dc9a495fee4ec45f70cd880cdbfaef91c4df53d06daf01db70224e5b"
+    },
+    {
+      "id": "ui.symbol.directorate.frame_own_reported.p24",
+      "logicalRole": "symbol.frame_own_reported",
+      "file": "frame_own_reported_24.png",
+      "editableSource": "frame_own_reported.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "fe0ac20659363fc2abe6d68227f0bc83b7895bb5bee8c05d0dc13a849116e302"
+    },
+    {
+      "id": "ui.symbol.directorate.frame_own_reported.p32",
+      "logicalRole": "symbol.frame_own_reported",
+      "file": "frame_own_reported_32.png",
+      "editableSource": "frame_own_reported.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "fd1bbc074072e06beee2e97bc2405b324f7ceb51c3110f0bc431eb4c3c62f913"
+    },
+    {
+      "id": "ui.symbol.directorate.frame_own_reported.p48",
+      "logicalRole": "symbol.frame_own_reported",
+      "file": "frame_own_reported_48.png",
+      "editableSource": "frame_own_reported.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "c4806a4c18a5f62d5c875674ae0f66abd512666b42d79f571151069ede5a98b1"
+    },
+    {
+      "id": "ui.symbol.directorate.frame_own_reported.p64",
+      "logicalRole": "symbol.frame_own_reported",
+      "file": "frame_own_reported_64.png",
+      "editableSource": "frame_own_reported.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "887c58421d2c1f1de37ce9cf2d2f147a55746d54b1cd7187e8ea763010304110"
+    },
+    {
+      "id": "ui.symbol.directorate.frame_enemy.p16",
+      "logicalRole": "symbol.frame_enemy",
+      "file": "frame_enemy_16.png",
+      "editableSource": "frame_enemy.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "93bf5bf8588af12a2a15e83b645a8da6cab2245d39e009e7a6cab7de14438c32"
+    },
+    {
+      "id": "ui.symbol.directorate.frame_enemy.p24",
+      "logicalRole": "symbol.frame_enemy",
+      "file": "frame_enemy_24.png",
+      "editableSource": "frame_enemy.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "bb0f371d43ed429adce4c0dea4d3906eb00c87b01cdfd1e66278e95b2e062d27"
+    },
+    {
+      "id": "ui.symbol.directorate.frame_enemy.p32",
+      "logicalRole": "symbol.frame_enemy",
+      "file": "frame_enemy_32.png",
+      "editableSource": "frame_enemy.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "b7d7830dc0bbf90eb27bdd14a0a45ecd143350374b14d9896c33f3e647226f8f"
+    },
+    {
+      "id": "ui.symbol.directorate.frame_enemy.p48",
+      "logicalRole": "symbol.frame_enemy",
+      "file": "frame_enemy_48.png",
+      "editableSource": "frame_enemy.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "c321c8ae4cfe0ee3e9b0faa7c6e06ec6f3a17782c3d59dc2c960dafd2345c087"
+    },
+    {
+      "id": "ui.symbol.directorate.frame_enemy.p64",
+      "logicalRole": "symbol.frame_enemy",
+      "file": "frame_enemy_64.png",
+      "editableSource": "frame_enemy.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "6b18802d12b841f9aeba7de0171f91ae45b17a3235252a804662255e3276bb16"
+    },
+    {
+      "id": "ui.symbol.directorate.frame_enemy_reported.p16",
+      "logicalRole": "symbol.frame_enemy_reported",
+      "file": "frame_enemy_reported_16.png",
+      "editableSource": "frame_enemy_reported.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "4de14ab41596a08b8c3a0b4ba61cdf62883fc29619ed82a4e8eeb7c8552f5dc2"
+    },
+    {
+      "id": "ui.symbol.directorate.frame_enemy_reported.p24",
+      "logicalRole": "symbol.frame_enemy_reported",
+      "file": "frame_enemy_reported_24.png",
+      "editableSource": "frame_enemy_reported.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "bf3552758a28c9a652c51bee4269ee9b84a3a6b4b4e280dbb92e6db5b78e3c55"
+    },
+    {
+      "id": "ui.symbol.directorate.frame_enemy_reported.p32",
+      "logicalRole": "symbol.frame_enemy_reported",
+      "file": "frame_enemy_reported_32.png",
+      "editableSource": "frame_enemy_reported.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "4a86f456be7dc9341a7bafcaee1bed91842d7ebb738f051f2049332f9ab47323"
+    },
+    {
+      "id": "ui.symbol.directorate.frame_enemy_reported.p48",
+      "logicalRole": "symbol.frame_enemy_reported",
+      "file": "frame_enemy_reported_48.png",
+      "editableSource": "frame_enemy_reported.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "6aec41471df369dbe15c23bf74dc7f00cd8b66ba879a74171b184ce61ff84087"
+    },
+    {
+      "id": "ui.symbol.directorate.frame_enemy_reported.p64",
+      "logicalRole": "symbol.frame_enemy_reported",
+      "file": "frame_enemy_reported_64.png",
+      "editableSource": "frame_enemy_reported.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "061c82b249b75640b5233e2b851dec249c5ee91129be5274cd7cc068ecc49c42"
+    },
+    {
+      "id": "ui.symbol.directorate.frame_neutral.p16",
+      "logicalRole": "symbol.frame_neutral",
+      "file": "frame_neutral_16.png",
+      "editableSource": "frame_neutral.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "c269b37a9711474cc063128eb225e0ff6e4d93f162d59604bf810fcca924d6c7"
+    },
+    {
+      "id": "ui.symbol.directorate.frame_neutral.p24",
+      "logicalRole": "symbol.frame_neutral",
+      "file": "frame_neutral_24.png",
+      "editableSource": "frame_neutral.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "767fb52e12315328596675b923df301feab69b6e15e457cb222bb2fcc23db76a"
+    },
+    {
+      "id": "ui.symbol.directorate.frame_neutral.p32",
+      "logicalRole": "symbol.frame_neutral",
+      "file": "frame_neutral_32.png",
+      "editableSource": "frame_neutral.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "d873e52dd4cd207aa75e23d6552f288f07c51848b13ce26d79dbaec04e57e07a"
+    },
+    {
+      "id": "ui.symbol.directorate.frame_neutral.p48",
+      "logicalRole": "symbol.frame_neutral",
+      "file": "frame_neutral_48.png",
+      "editableSource": "frame_neutral.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "a4079053c4490531c9a25d232e72130d31ad3579e38f90218000fa7ec25c1afc"
+    },
+    {
+      "id": "ui.symbol.directorate.frame_neutral.p64",
+      "logicalRole": "symbol.frame_neutral",
+      "file": "frame_neutral_64.png",
+      "editableSource": "frame_neutral.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "64a22555ab3e8f679daadb997b274250ddbc44967be5628ffc04e5a5630646c2"
+    },
+    {
+      "id": "ui.symbol.directorate.frame_neutral_reported.p16",
+      "logicalRole": "symbol.frame_neutral_reported",
+      "file": "frame_neutral_reported_16.png",
+      "editableSource": "frame_neutral_reported.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "ee073cdd2e401073f5ad0a89d01699b6d7e77f27d081b8e2526bc0531590f89d"
+    },
+    {
+      "id": "ui.symbol.directorate.frame_neutral_reported.p24",
+      "logicalRole": "symbol.frame_neutral_reported",
+      "file": "frame_neutral_reported_24.png",
+      "editableSource": "frame_neutral_reported.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "0d5d28bdf20a2cd90a75fe2a97bb39c34e94db041bd69aa2669d2ce8beeb3798"
+    },
+    {
+      "id": "ui.symbol.directorate.frame_neutral_reported.p32",
+      "logicalRole": "symbol.frame_neutral_reported",
+      "file": "frame_neutral_reported_32.png",
+      "editableSource": "frame_neutral_reported.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "4de68ee0fd0d74922aae58af583b96aafa4b489e680aa55408a6ee6af2b94bec"
+    },
+    {
+      "id": "ui.symbol.directorate.frame_neutral_reported.p48",
+      "logicalRole": "symbol.frame_neutral_reported",
+      "file": "frame_neutral_reported_48.png",
+      "editableSource": "frame_neutral_reported.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "48c0aa533c202d4f5f2ef331dea8e73f1f691d06329d333792a345dcbcb66711"
+    },
+    {
+      "id": "ui.symbol.directorate.frame_neutral_reported.p64",
+      "logicalRole": "symbol.frame_neutral_reported",
+      "file": "frame_neutral_reported_64.png",
+      "editableSource": "frame_neutral_reported.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "043523c5f0b23ac007668008b1f9101e502e15a8a2e769a43c400d0034082d85"
+    },
+    {
+      "id": "ui.symbol.directorate.frame_unknown.p16",
+      "logicalRole": "symbol.frame_unknown",
+      "file": "frame_unknown_16.png",
+      "editableSource": "frame_unknown.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "4247f94e66fc1924b85f200f8e6e1723603d33f357ee65993791f579c299c994"
+    },
+    {
+      "id": "ui.symbol.directorate.frame_unknown.p24",
+      "logicalRole": "symbol.frame_unknown",
+      "file": "frame_unknown_24.png",
+      "editableSource": "frame_unknown.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "3db3b4a6288add61ef0714fe08c030c6206e1a6e168875c2d8b541c6168c6471"
+    },
+    {
+      "id": "ui.symbol.directorate.frame_unknown.p32",
+      "logicalRole": "symbol.frame_unknown",
+      "file": "frame_unknown_32.png",
+      "editableSource": "frame_unknown.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "4158d9d00b9e12892cd501c2cdd34ab61711b5d11ac8e8be06059e38df9b91af"
+    },
+    {
+      "id": "ui.symbol.directorate.frame_unknown.p48",
+      "logicalRole": "symbol.frame_unknown",
+      "file": "frame_unknown_48.png",
+      "editableSource": "frame_unknown.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "533bc6f1eb248152920c53282282ac88fcb6c26a2f105918da7a8130467e471c"
+    },
+    {
+      "id": "ui.symbol.directorate.frame_unknown.p64",
+      "logicalRole": "symbol.frame_unknown",
+      "file": "frame_unknown_64.png",
+      "editableSource": "frame_unknown.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "780138ff923a61b3dc7c5d4cb6460dd47d3c610cff6124c94ef0d86aa0ed9265"
+    },
+    {
+      "id": "ui.symbol.directorate.frame_unknown_reported.p16",
+      "logicalRole": "symbol.frame_unknown_reported",
+      "file": "frame_unknown_reported_16.png",
+      "editableSource": "frame_unknown_reported.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "8f8c389c737a068f06885c4282f37b2ffeed049c0746fed9efb3eca421a25a62"
+    },
+    {
+      "id": "ui.symbol.directorate.frame_unknown_reported.p24",
+      "logicalRole": "symbol.frame_unknown_reported",
+      "file": "frame_unknown_reported_24.png",
+      "editableSource": "frame_unknown_reported.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "6b069cc711f82ecd0715d8486e210c56a180aa8aae2880459fd27378de76be5a"
+    },
+    {
+      "id": "ui.symbol.directorate.frame_unknown_reported.p32",
+      "logicalRole": "symbol.frame_unknown_reported",
+      "file": "frame_unknown_reported_32.png",
+      "editableSource": "frame_unknown_reported.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "b95afee2d4f9a290e17a33548d8bc5b5b6387495232126a0fec6ad1505f7d583"
+    },
+    {
+      "id": "ui.symbol.directorate.frame_unknown_reported.p48",
+      "logicalRole": "symbol.frame_unknown_reported",
+      "file": "frame_unknown_reported_48.png",
+      "editableSource": "frame_unknown_reported.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "f2c5f4d62c6e35a8575bce69708ce660feb8b40c7f629faf8986b4f04f1ee3ab"
+    },
+    {
+      "id": "ui.symbol.directorate.frame_unknown_reported.p64",
+      "logicalRole": "symbol.frame_unknown_reported",
+      "file": "frame_unknown_reported_64.png",
+      "editableSource": "frame_unknown_reported.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "49773b9d8c594e3c02e7ccef73968e538a6cedb3ea08b194ac7914732e22d421"
+    },
+    {
+      "id": "ui.symbol.directorate.plate.p16",
+      "logicalRole": "symbol.plate",
+      "file": "plate_16.png",
+      "editableSource": "plate.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "8cce60052e08828a3bafc5a74665510101e25ccfd1544950762385a0c94ce9dc"
+    },
+    {
+      "id": "ui.symbol.directorate.structure.p16",
+      "logicalRole": "symbol.structure",
+      "file": "structure_16.png",
+      "editableSource": "structure.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "4fc11729a180c59fc3bc09a96381dc237d42459e805f8c2ec72ef49e86da37f3"
+    },
+    {
+      "id": "ui.symbol.directorate.structure.p24",
+      "logicalRole": "symbol.structure",
+      "file": "structure_24.png",
+      "editableSource": "structure.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "ac53ab7a18a74caf3b8232e8d36f228b52bfa1aa3954c5b74fc7aa43df126678"
+    },
+    {
+      "id": "ui.symbol.directorate.structure.p32",
+      "logicalRole": "symbol.structure",
+      "file": "structure_32.png",
+      "editableSource": "structure.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "43c801ef38cbcd02e594979d8fe2189f5dc301f052cd583c85b7a5cb41fe4303"
+    },
+    {
+      "id": "ui.symbol.directorate.structure.p48",
+      "logicalRole": "symbol.structure",
+      "file": "structure_48.png",
+      "editableSource": "structure.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "964e5510baa930c88101ba78c9bb6e58f688a98699a73a28560e9f32cf140a12"
+    },
+    {
+      "id": "ui.symbol.directorate.structure.p64",
+      "logicalRole": "symbol.structure",
+      "file": "structure_64.png",
+      "editableSource": "structure.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "9f59c53d38553c43fa0b1c650cc12e59f650a94d4792dd4d8d94bec23b2120de"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_infantry.p16",
+      "logicalRole": "symbol.sign_infantry",
+      "file": "sign_infantry_16.png",
+      "editableSource": "sign_infantry.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "ff0a7663c2cdfc79060213022bc9ad5596997f1efcf2f9913c5a954771689fc0"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_infantry.p24",
+      "logicalRole": "symbol.sign_infantry",
+      "file": "sign_infantry_24.png",
+      "editableSource": "sign_infantry.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "4ae5e487b306dc11d2764f16fdff3659cc5c25d6c6335bcade7a0d518200bafd"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_infantry.p32",
+      "logicalRole": "symbol.sign_infantry",
+      "file": "sign_infantry_32.png",
+      "editableSource": "sign_infantry.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "6e3bf3f1dc70d73b1177172529812b466b490f2782d1b5ee5b23bd6803fcb8b4"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_infantry.p48",
+      "logicalRole": "symbol.sign_infantry",
+      "file": "sign_infantry_48.png",
+      "editableSource": "sign_infantry.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "9f3150a8d84b1866d25d6b2b2fca69d899742cea9452d9d55866e45a260094fd"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_infantry.p64",
+      "logicalRole": "symbol.sign_infantry",
+      "file": "sign_infantry_64.png",
+      "editableSource": "sign_infantry.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "32047048857321121b3fd526bd2c87525b574c6c8b9ea759d78f20d31fec62b3"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_machine_gun.p16",
+      "logicalRole": "symbol.sign_machine_gun",
+      "file": "sign_machine_gun_16.png",
+      "editableSource": "sign_machine_gun.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "70f09d6e3f925b790ed3c9c5bf20a6116e9a3a51e80d1eb01f858f86eca5ca8a"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_machine_gun.p24",
+      "logicalRole": "symbol.sign_machine_gun",
+      "file": "sign_machine_gun_24.png",
+      "editableSource": "sign_machine_gun.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "eb77a3d153eb4d5f30a7d20e18115ebd186fc7be61d140cc9ba1d8a43ea181d3"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_machine_gun.p32",
+      "logicalRole": "symbol.sign_machine_gun",
+      "file": "sign_machine_gun_32.png",
+      "editableSource": "sign_machine_gun.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "21586b874a12f4c0e233798981f128be567ae57cc3688715399e1876331c040a"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_machine_gun.p48",
+      "logicalRole": "symbol.sign_machine_gun",
+      "file": "sign_machine_gun_48.png",
+      "editableSource": "sign_machine_gun.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "bb6e7e3de3c82dc3f4a13cae35850e2eac2395ae53ceea006a0fa08592078742"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_machine_gun.p64",
+      "logicalRole": "symbol.sign_machine_gun",
+      "file": "sign_machine_gun_64.png",
+      "editableSource": "sign_machine_gun.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "52c32459ba2ed6ff183cfaa17eb50a22a90f890243340f5e8bf2805b99b8da2a"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_anti_tank.p16",
+      "logicalRole": "symbol.sign_anti_tank",
+      "file": "sign_anti_tank_16.png",
+      "editableSource": "sign_anti_tank.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "f67d050cb2c66a061b6ef16439d5628ec945326df235aa20b382f0da8c80d6bc"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_anti_tank.p24",
+      "logicalRole": "symbol.sign_anti_tank",
+      "file": "sign_anti_tank_24.png",
+      "editableSource": "sign_anti_tank.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "667549a92ce7edbeb506a97f407b8ff0b3f68f3bdcc84bdc6a8c85c52a3a994a"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_anti_tank.p32",
+      "logicalRole": "symbol.sign_anti_tank",
+      "file": "sign_anti_tank_32.png",
+      "editableSource": "sign_anti_tank.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "a7413596361747230883afe985f4e9452a8d279095d19836352634006243e78f"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_anti_tank.p48",
+      "logicalRole": "symbol.sign_anti_tank",
+      "file": "sign_anti_tank_48.png",
+      "editableSource": "sign_anti_tank.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "8b5787369fc064869be8c606a9c4f3e190ad229907427151ce6dc4366ca94544"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_anti_tank.p64",
+      "logicalRole": "symbol.sign_anti_tank",
+      "file": "sign_anti_tank_64.png",
+      "editableSource": "sign_anti_tank.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "2ba7903b7088e2077a0dfff62b1fdfdc4354a077679c895eb5866c167bbca7f2"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_mortar.p16",
+      "logicalRole": "symbol.sign_mortar",
+      "file": "sign_mortar_16.png",
+      "editableSource": "sign_mortar.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "61f8b58b6c029d26d99ccd25d8bb8afb7a740590f7e50c068ee2bffa2f56fe47"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_mortar.p24",
+      "logicalRole": "symbol.sign_mortar",
+      "file": "sign_mortar_24.png",
+      "editableSource": "sign_mortar.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "bf1c7c06f192799143912a234e896e34ac4c2398bf67a9c8e0fb923b33615403"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_mortar.p32",
+      "logicalRole": "symbol.sign_mortar",
+      "file": "sign_mortar_32.png",
+      "editableSource": "sign_mortar.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "966404c1802b8ecc7f50fbd040425401dc3aa42282f1faca275606e9def7f4e3"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_mortar.p48",
+      "logicalRole": "symbol.sign_mortar",
+      "file": "sign_mortar_48.png",
+      "editableSource": "sign_mortar.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "df293e6a1f7159b86d2987a893a35668d7c94acdf795924b347a489ff10a26ba"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_mortar.p64",
+      "logicalRole": "symbol.sign_mortar",
+      "file": "sign_mortar_64.png",
+      "editableSource": "sign_mortar.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "4e75a2cb18af40e73f1f8602f64fb162f33898861404ca58204a0c295b8c7b7f"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_marksman.p16",
+      "logicalRole": "symbol.sign_marksman",
+      "file": "sign_marksman_16.png",
+      "editableSource": "sign_marksman.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "3fea002fb75b31697cf7951a2d9aae26bae469e7eefb0a22077d541bf2a920a9"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_marksman.p24",
+      "logicalRole": "symbol.sign_marksman",
+      "file": "sign_marksman_24.png",
+      "editableSource": "sign_marksman.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "e50b35a568213cd244ef8dd71b05257f6892136e1dc3d960bee956b2f1f65063"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_marksman.p32",
+      "logicalRole": "symbol.sign_marksman",
+      "file": "sign_marksman_32.png",
+      "editableSource": "sign_marksman.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "6a8e786f56d966a163cb59c75794f08cea34db6470cc99ceb38bf2fae5f56225"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_marksman.p48",
+      "logicalRole": "symbol.sign_marksman",
+      "file": "sign_marksman_48.png",
+      "editableSource": "sign_marksman.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "984480f72b8d612f88495cee607e908f79def863e764b488ea61ebd1395aab2a"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_marksman.p64",
+      "logicalRole": "symbol.sign_marksman",
+      "file": "sign_marksman_64.png",
+      "editableSource": "sign_marksman.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "cbce0a349ab7fe37917b850a72aa5f539cd32a3e498a87c7853341deee58713b"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_medic.p16",
+      "logicalRole": "symbol.sign_medic",
+      "file": "sign_medic_16.png",
+      "editableSource": "sign_medic.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "2e2d4492b78c3cd60cf7e27cb3620c7f41d4b8f3805a0926f1e3b0f92fe166f3"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_medic.p24",
+      "logicalRole": "symbol.sign_medic",
+      "file": "sign_medic_24.png",
+      "editableSource": "sign_medic.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "83d8ed4eb80a363b30ff9cab18efa3a335b3c1fd6762a2da6dc786850fce244b"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_medic.p32",
+      "logicalRole": "symbol.sign_medic",
+      "file": "sign_medic_32.png",
+      "editableSource": "sign_medic.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "6a7c125fbeaf8ed21dca9a638bca11db3093230c7dc776bc316e6068700afe96"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_medic.p48",
+      "logicalRole": "symbol.sign_medic",
+      "file": "sign_medic_48.png",
+      "editableSource": "sign_medic.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "2236b62d975dce263afdebc05ef1305501313e58b09c8a82a6221e4372c604b7"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_medic.p64",
+      "logicalRole": "symbol.sign_medic",
+      "file": "sign_medic_64.png",
+      "editableSource": "sign_medic.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "72de2174fc0a7e40130ff7395232e7b7236944f2ba6ae90e9cc68cf120e754ba"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_engineer.p16",
+      "logicalRole": "symbol.sign_engineer",
+      "file": "sign_engineer_16.png",
+      "editableSource": "sign_engineer.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "07c265c3daac869d0f96c5aad398ede71e4fc164d4af429d32b1656c9b60cc64"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_engineer.p24",
+      "logicalRole": "symbol.sign_engineer",
+      "file": "sign_engineer_24.png",
+      "editableSource": "sign_engineer.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "70225b3cd656c095c3e1527e2d10dbcc56e60021397d0f9e441bed3c5f21bdc8"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_engineer.p32",
+      "logicalRole": "symbol.sign_engineer",
+      "file": "sign_engineer_32.png",
+      "editableSource": "sign_engineer.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "3dd0614340207f4a7ce62276d3243b078938c5c776f872bc2a6e0826d1b1c3a5"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_engineer.p48",
+      "logicalRole": "symbol.sign_engineer",
+      "file": "sign_engineer_48.png",
+      "editableSource": "sign_engineer.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "79835546d2d2d2e04ddc4dd7fe8df5f757eeca615d673d09b52fe49706011fdf"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_engineer.p64",
+      "logicalRole": "symbol.sign_engineer",
+      "file": "sign_engineer_64.png",
+      "editableSource": "sign_engineer.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "bbe0ff6e4c178983ec5fd650c539ec3e8529705b61d187e1b6237206a3e94cbe"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_reconnaissance.p16",
+      "logicalRole": "symbol.sign_reconnaissance",
+      "file": "sign_reconnaissance_16.png",
+      "editableSource": "sign_reconnaissance.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "5a716d3d43a668b6c17c8d61a91a9c5ef3286de5c613f45d89d1052f444c21a5"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_reconnaissance.p24",
+      "logicalRole": "symbol.sign_reconnaissance",
+      "file": "sign_reconnaissance_24.png",
+      "editableSource": "sign_reconnaissance.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "f8a5c9828c512efd46c38d705970116afd53e91f3646808dac87dbca691c2870"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_reconnaissance.p32",
+      "logicalRole": "symbol.sign_reconnaissance",
+      "file": "sign_reconnaissance_32.png",
+      "editableSource": "sign_reconnaissance.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "72aece3db12fa56105feddbea1415b93cecb83308db0a5d4bd209d6f81e3079a"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_reconnaissance.p48",
+      "logicalRole": "symbol.sign_reconnaissance",
+      "file": "sign_reconnaissance_48.png",
+      "editableSource": "sign_reconnaissance.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "22cd893ef12dc5ba57e3df49ebe65726af4cf516cf18c23e70ecb5f3dd72ddec"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_reconnaissance.p64",
+      "logicalRole": "symbol.sign_reconnaissance",
+      "file": "sign_reconnaissance_64.png",
+      "editableSource": "sign_reconnaissance.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "141dc4a4047af04b9927549248f09da8ac46a4ff32be5b4979e258c41d325b19"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_armor.p16",
+      "logicalRole": "symbol.sign_armor",
+      "file": "sign_armor_16.png",
+      "editableSource": "sign_armor.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "14e4b373ebcecec70fecea8b3ff509a33a27f09cf6adf5224e279befa138c62e"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_armor.p24",
+      "logicalRole": "symbol.sign_armor",
+      "file": "sign_armor_24.png",
+      "editableSource": "sign_armor.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "bccb4676cf72831b66ec119895c97bcb112a7da122946f631b8061f5d8297c54"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_armor.p32",
+      "logicalRole": "symbol.sign_armor",
+      "file": "sign_armor_32.png",
+      "editableSource": "sign_armor.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "27b2effd2373827cf965c029aae5e6fd66922ab0cacb690f51d78db005ba618c"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_armor.p48",
+      "logicalRole": "symbol.sign_armor",
+      "file": "sign_armor_48.png",
+      "editableSource": "sign_armor.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "0db48d9834bd9537eae6f41c7a019f18e63ed36cd3ecd4e69ef10d2c8b7303b1"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_armor.p64",
+      "logicalRole": "symbol.sign_armor",
+      "file": "sign_armor_64.png",
+      "editableSource": "sign_armor.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "84e7f2901a87dad3e236244bb8a2f488d5a85fc23dde5cc13bdb7bfc9d116b3c"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_light_armor.p16",
+      "logicalRole": "symbol.sign_light_armor",
+      "file": "sign_light_armor_16.png",
+      "editableSource": "sign_light_armor.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "fd63574d398a565112512d63182ee9896e467b30f95ce6e7e02fbcb36ac062cf"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_light_armor.p24",
+      "logicalRole": "symbol.sign_light_armor",
+      "file": "sign_light_armor_24.png",
+      "editableSource": "sign_light_armor.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "95642ddf80bc2f374496ef73a21b897b00071d00ca380b0d6c9bbd6beab500c5"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_light_armor.p32",
+      "logicalRole": "symbol.sign_light_armor",
+      "file": "sign_light_armor_32.png",
+      "editableSource": "sign_light_armor.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "2f5c36908c98f492a46685d4c183f0fe1fe5bedefade301396ce46e54b146354"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_light_armor.p48",
+      "logicalRole": "symbol.sign_light_armor",
+      "file": "sign_light_armor_48.png",
+      "editableSource": "sign_light_armor.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "53c9b5b56f127f9fc76894fac208c6676df1f8e166aa56738d0ca6b0937187f0"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_light_armor.p64",
+      "logicalRole": "symbol.sign_light_armor",
+      "file": "sign_light_armor_64.png",
+      "editableSource": "sign_light_armor.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "6e3294c59ca32cdef1e5bef376a0a48e4591f3d21b11b19b57863d344b58dbd3"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_infantry_carrier.p16",
+      "logicalRole": "symbol.sign_infantry_carrier",
+      "file": "sign_infantry_carrier_16.png",
+      "editableSource": "sign_infantry_carrier.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "6ffe6a724c64bf01bbc70b40119e4d770464fc75caea1b5c15b89f331bfac32e"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_infantry_carrier.p24",
+      "logicalRole": "symbol.sign_infantry_carrier",
+      "file": "sign_infantry_carrier_24.png",
+      "editableSource": "sign_infantry_carrier.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "1999611107ad96be94fc504389caf54ef9c42fde62430c0a275b911969e4714f"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_infantry_carrier.p32",
+      "logicalRole": "symbol.sign_infantry_carrier",
+      "file": "sign_infantry_carrier_32.png",
+      "editableSource": "sign_infantry_carrier.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "e1c6ecdcb8036f13d4d07b7a583adba07f1ce57e2772646af2f43153040da9f8"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_infantry_carrier.p48",
+      "logicalRole": "symbol.sign_infantry_carrier",
+      "file": "sign_infantry_carrier_48.png",
+      "editableSource": "sign_infantry_carrier.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "e80df5d1a72e9567f204e45bf19974f8aad8b0a946ec1fc6d0c339bec2f3c982"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_infantry_carrier.p64",
+      "logicalRole": "symbol.sign_infantry_carrier",
+      "file": "sign_infantry_carrier_64.png",
+      "editableSource": "sign_infantry_carrier.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "7fc163d333a6a031b36497129a35395bb3f12afdf4d9e581da2bb17028e50109"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_artillery.p16",
+      "logicalRole": "symbol.sign_artillery",
+      "file": "sign_artillery_16.png",
+      "editableSource": "sign_artillery.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "f750f12c518f65ba2e3b07e3c7c7e3c2bd4dde92feeacd8defcfd4d078918696"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_artillery.p24",
+      "logicalRole": "symbol.sign_artillery",
+      "file": "sign_artillery_24.png",
+      "editableSource": "sign_artillery.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "b4662fd24daf2d571107c4b9cb0d9ffb94f8d05d13c1e2fbbd8b39f0cbf46ec4"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_artillery.p32",
+      "logicalRole": "symbol.sign_artillery",
+      "file": "sign_artillery_32.png",
+      "editableSource": "sign_artillery.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "338f8c8cf6be6e3a193e7da10c2d91ef8351528685b29753535802aef65cb0a7"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_artillery.p48",
+      "logicalRole": "symbol.sign_artillery",
+      "file": "sign_artillery_48.png",
+      "editableSource": "sign_artillery.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "1b775290bfbf7189c965224695617f575a386297a94c23990e0beaa24db2eb36"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_artillery.p64",
+      "logicalRole": "symbol.sign_artillery",
+      "file": "sign_artillery_64.png",
+      "editableSource": "sign_artillery.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "1078ccaa5fab7acc0a76abfd80a360d0846487b3c56afd9c3aa287b272246d21"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_air_defence.p16",
+      "logicalRole": "symbol.sign_air_defence",
+      "file": "sign_air_defence_16.png",
+      "editableSource": "sign_air_defence.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "0392e9622db6fa18971e2e3a91e4dc13a4ba8871f9e5b76ceb3c4b3d94356105"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_air_defence.p24",
+      "logicalRole": "symbol.sign_air_defence",
+      "file": "sign_air_defence_24.png",
+      "editableSource": "sign_air_defence.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "43e6d7bafe24508b0d7b87315f4c9505dd7925ed7e58fe8f9902a57730356c71"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_air_defence.p32",
+      "logicalRole": "symbol.sign_air_defence",
+      "file": "sign_air_defence_32.png",
+      "editableSource": "sign_air_defence.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "2d1a0d66f021d6b20372dd5f0f4bd4b2e1e357b363a9ab2f51eae2595c3f2b79"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_air_defence.p48",
+      "logicalRole": "symbol.sign_air_defence",
+      "file": "sign_air_defence_48.png",
+      "editableSource": "sign_air_defence.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "95173fdd1cb7a0195413cbce9ffabf1bf51fbacf378706a6d6d8892b059eae38"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_air_defence.p64",
+      "logicalRole": "symbol.sign_air_defence",
+      "file": "sign_air_defence_64.png",
+      "editableSource": "sign_air_defence.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "7461c8ac20f794c9d20f8036b7977a0ffa9cac88378982c6464e83dc9d374ba8"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_cargo.p16",
+      "logicalRole": "symbol.sign_cargo",
+      "file": "sign_cargo_16.png",
+      "editableSource": "sign_cargo.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "fc17eae24fe996a293cc6de3cd853b167db3c6eb99f184384c6f7d7a701ec889"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_cargo.p24",
+      "logicalRole": "symbol.sign_cargo",
+      "file": "sign_cargo_24.png",
+      "editableSource": "sign_cargo.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "ae9533d33843e68afde27d9205437f5440633ec307864fa6ac53583ecb44ada6"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_cargo.p32",
+      "logicalRole": "symbol.sign_cargo",
+      "file": "sign_cargo_32.png",
+      "editableSource": "sign_cargo.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "fcbfe0d5e4ff36290b0fbfcaa298709145cbb5840810219b3bfac3fde4883a96"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_cargo.p48",
+      "logicalRole": "symbol.sign_cargo",
+      "file": "sign_cargo_48.png",
+      "editableSource": "sign_cargo.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "0c3a827cc3b77cca131c07a287dfdeec3b8df97d1bd3dc26246ed94af71c823b"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_cargo.p64",
+      "logicalRole": "symbol.sign_cargo",
+      "file": "sign_cargo_64.png",
+      "editableSource": "sign_cargo.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "187f1a9a6f6f35d793a54b3c91071401f222ccdcace0bc0d3484c997063950ac"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_supply.p16",
+      "logicalRole": "symbol.sign_supply",
+      "file": "sign_supply_16.png",
+      "editableSource": "sign_supply.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "f5797339fc0242ffaed20eff81f18d5ba002123a21582ff735d5314b753d022e"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_supply.p24",
+      "logicalRole": "symbol.sign_supply",
+      "file": "sign_supply_24.png",
+      "editableSource": "sign_supply.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "8627367c1aaa2e53e111936c32dc9c85a12d96b860195fa48f317cd55bdbd989"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_supply.p32",
+      "logicalRole": "symbol.sign_supply",
+      "file": "sign_supply_32.png",
+      "editableSource": "sign_supply.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "fd60abfa6224063a6b2b3124f919e98b722890c3b35eb10be2870cebec8c6dba"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_supply.p48",
+      "logicalRole": "symbol.sign_supply",
+      "file": "sign_supply_48.png",
+      "editableSource": "sign_supply.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "8ca56cbb338ac88bd00597606180a79cd313a00d130e70d1f2485cf9c2400091"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_supply.p64",
+      "logicalRole": "symbol.sign_supply",
+      "file": "sign_supply_64.png",
+      "editableSource": "sign_supply.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "eb335cf33d937b65b747d6220ff5be238ae56df789501893bf94b1549e183998"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_helicopter.p16",
+      "logicalRole": "symbol.sign_helicopter",
+      "file": "sign_helicopter_16.png",
+      "editableSource": "sign_helicopter.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "23749ef1909e5a6a086789e771091dc52ba271e2c43027f4a285dbba357cc6a6"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_helicopter.p24",
+      "logicalRole": "symbol.sign_helicopter",
+      "file": "sign_helicopter_24.png",
+      "editableSource": "sign_helicopter.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "d4e0dcc35a70b2d514a947112fe9e8b808ff3b15a908660f3bde29586139c976"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_helicopter.p32",
+      "logicalRole": "symbol.sign_helicopter",
+      "file": "sign_helicopter_32.png",
+      "editableSource": "sign_helicopter.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "871c1182cd73c25476a099ed94e27dc7e6f54efbc19df1d21b8dc353a60142be"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_helicopter.p48",
+      "logicalRole": "symbol.sign_helicopter",
+      "file": "sign_helicopter_48.png",
+      "editableSource": "sign_helicopter.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "b92002fd862da5c20c7d6b281db3e1ada201336ac29dde68420e4ad5bb7e2e24"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_helicopter.p64",
+      "logicalRole": "symbol.sign_helicopter",
+      "file": "sign_helicopter_64.png",
+      "editableSource": "sign_helicopter.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "a156b5ab97cc5ac80d645d12cbae67b048a315802bdab06da0b9e219067a5bd2"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_aircraft.p16",
+      "logicalRole": "symbol.sign_aircraft",
+      "file": "sign_aircraft_16.png",
+      "editableSource": "sign_aircraft.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "7a57bb874e4851bea8874b8978368321cbc556a1413ff04cb9558bc2fec78285"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_aircraft.p24",
+      "logicalRole": "symbol.sign_aircraft",
+      "file": "sign_aircraft_24.png",
+      "editableSource": "sign_aircraft.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "71164102e065b21feb52f913644929e2a5903c36b23c06d28ba01c5d645f021c"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_aircraft.p32",
+      "logicalRole": "symbol.sign_aircraft",
+      "file": "sign_aircraft_32.png",
+      "editableSource": "sign_aircraft.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "d68822c2559484f24d05acae2ec86bd1d55f915e01c073bec9393667585b49bc"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_aircraft.p48",
+      "logicalRole": "symbol.sign_aircraft",
+      "file": "sign_aircraft_48.png",
+      "editableSource": "sign_aircraft.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "5aab4bb4d913bd1ffedc07a636d6278039ca9059cf9f15704af0f824eb2cfc12"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_aircraft.p64",
+      "logicalRole": "symbol.sign_aircraft",
+      "file": "sign_aircraft_64.png",
+      "editableSource": "sign_aircraft.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "4d8f83100df6c0053061ef8c26cc1156c5d2a465a02bca4333d18844fd5eb7a8"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_drone.p16",
+      "logicalRole": "symbol.sign_drone",
+      "file": "sign_drone_16.png",
+      "editableSource": "sign_drone.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "1a6d692bee7e9e09a81918b0c1f49fae7648b583aa1b07a5f8f067cc84f899d2"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_drone.p24",
+      "logicalRole": "symbol.sign_drone",
+      "file": "sign_drone_24.png",
+      "editableSource": "sign_drone.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "7b2e32344b2ae1b7f7c5d2376af2fd5886cea8bc34706c23e9308ad4b43dfb5a"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_drone.p32",
+      "logicalRole": "symbol.sign_drone",
+      "file": "sign_drone_32.png",
+      "editableSource": "sign_drone.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "71686c0dc694e7147eabd3b42e2061065fddbff37cfa40a90adfc975686b162f"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_drone.p48",
+      "logicalRole": "symbol.sign_drone",
+      "file": "sign_drone_48.png",
+      "editableSource": "sign_drone.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "433542aad95c52c22736cc365c08b16f2dd78e08dbef21ffad6f1a5eb935ff3a"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_drone.p64",
+      "logicalRole": "symbol.sign_drone",
+      "file": "sign_drone_64.png",
+      "editableSource": "sign_drone.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "50fee8a0b0a2b45c982dc3b09c34cb6a06c9a861448ef7f2b5fd63a9633f732a"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_command.p16",
+      "logicalRole": "symbol.sign_command",
+      "file": "sign_command_16.png",
+      "editableSource": "sign_command.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "711736aaf71de488278e9026671d3c283fcb18b522aea029da1fa51d0439cd11"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_command.p24",
+      "logicalRole": "symbol.sign_command",
+      "file": "sign_command_24.png",
+      "editableSource": "sign_command.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "b16ae2084f43b0641d18ea0a36741d65ca32e00eebec6f607ef42b967ac1ddeb"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_command.p32",
+      "logicalRole": "symbol.sign_command",
+      "file": "sign_command_32.png",
+      "editableSource": "sign_command.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "17dd7c1c4c805920551b203b24cbc5c011e265ed808bed13f5e6779cf130ac60"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_command.p48",
+      "logicalRole": "symbol.sign_command",
+      "file": "sign_command_48.png",
+      "editableSource": "sign_command.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "68c12794e13f0c6dabaacdc1ff22c086781719d3da91c3bc2b6d64fe8882569e"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_command.p64",
+      "logicalRole": "symbol.sign_command",
+      "file": "sign_command_64.png",
+      "editableSource": "sign_command.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "7cb769bf843414513b66cd52612ada4d524c2289529b70cc1a45c45c2f23817d"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_radar.p16",
+      "logicalRole": "symbol.sign_radar",
+      "file": "sign_radar_16.png",
+      "editableSource": "sign_radar.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "dad1d5e1d8b67edf72942807d79d80d2862a8bacb2a307585a6bd603ee81d744"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_radar.p24",
+      "logicalRole": "symbol.sign_radar",
+      "file": "sign_radar_24.png",
+      "editableSource": "sign_radar.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "6b42de814b7a5ad6d19c7a387931474ab4571aeb37f94b9ffda07e73d0b9f1ce"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_radar.p32",
+      "logicalRole": "symbol.sign_radar",
+      "file": "sign_radar_32.png",
+      "editableSource": "sign_radar.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "5b6c979eb73dd5c7e3da356cba4cea46d5f53821e2118f7c32cf3e49f0f3210f"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_radar.p48",
+      "logicalRole": "symbol.sign_radar",
+      "file": "sign_radar_48.png",
+      "editableSource": "sign_radar.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "e23a6dca6a8ec8444c00b2e428af0afde4c816d6dd0917e4b944c9c232efb1c2"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_radar.p64",
+      "logicalRole": "symbol.sign_radar",
+      "file": "sign_radar_64.png",
+      "editableSource": "sign_radar.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "5d0cf48433788db74930a00afe137e6c1b44bdd3b710a098c881228af9fbfbea"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_extraction.p16",
+      "logicalRole": "symbol.sign_extraction",
+      "file": "sign_extraction_16.png",
+      "editableSource": "sign_extraction.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "97e74260f01eeb0b3df5c9b54bf41755852b6eebdf05e13ddcb333029cea68fb"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_extraction.p24",
+      "logicalRole": "symbol.sign_extraction",
+      "file": "sign_extraction_24.png",
+      "editableSource": "sign_extraction.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "66fa1690f07d68bea8e252e80900aad7bc3655467a607f8df15e8f90a39621ba"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_extraction.p32",
+      "logicalRole": "symbol.sign_extraction",
+      "file": "sign_extraction_32.png",
+      "editableSource": "sign_extraction.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "3e36a146b55c5199ab675a0835ff4ea2b3a9effd5f4fab64f80bfe95c5e68439"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_extraction.p48",
+      "logicalRole": "symbol.sign_extraction",
+      "file": "sign_extraction_48.png",
+      "editableSource": "sign_extraction.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "3354848cd580661518804f3bff685e1da1e905e9b005f65f24cdc3dc92533d4d"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_extraction.p64",
+      "logicalRole": "symbol.sign_extraction",
+      "file": "sign_extraction_64.png",
+      "editableSource": "sign_extraction.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "3abe8389f3cb1ccf12212999d0eb090e13afb6c26a07cefa04e69e7409b9d4eb"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_smelter.p16",
+      "logicalRole": "symbol.sign_smelter",
+      "file": "sign_smelter_16.png",
+      "editableSource": "sign_smelter.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "0a9ee7906ddb518aedaa896ffc41637ac7346407ccad94e993e81e91647a8c70"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_smelter.p24",
+      "logicalRole": "symbol.sign_smelter",
+      "file": "sign_smelter_24.png",
+      "editableSource": "sign_smelter.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "63037c60c614d6a21ab993969ea5f4ef5b4053a28e84d4fb98702a9d0d7ea9ec"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_smelter.p32",
+      "logicalRole": "symbol.sign_smelter",
+      "file": "sign_smelter_32.png",
+      "editableSource": "sign_smelter.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "dde556a69fe216b78992b1d21619e04cd2bf03996d5808cb1e29a3f699d46da5"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_smelter.p48",
+      "logicalRole": "symbol.sign_smelter",
+      "file": "sign_smelter_48.png",
+      "editableSource": "sign_smelter.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "7148b01a5acda4d1f8c96394c439f7a3a0f30feb14f4a7843a41af9aece52781"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_smelter.p64",
+      "logicalRole": "symbol.sign_smelter",
+      "file": "sign_smelter_64.png",
+      "editableSource": "sign_smelter.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "52f3a36ebe2c593a5cef381cbf0d8cfbb2b33d6c4e5553f3f22e544cf688ab6a"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_refinery.p16",
+      "logicalRole": "symbol.sign_refinery",
+      "file": "sign_refinery_16.png",
+      "editableSource": "sign_refinery.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "7b85e4edab726846182da4aa30d240946893e91fe993972bf55846e03a93b9cf"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_refinery.p24",
+      "logicalRole": "symbol.sign_refinery",
+      "file": "sign_refinery_24.png",
+      "editableSource": "sign_refinery.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "ad8f7446f50498bef22c590f8347bb5f93740deeef5bfa655301cb497590eaa5"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_refinery.p32",
+      "logicalRole": "symbol.sign_refinery",
+      "file": "sign_refinery_32.png",
+      "editableSource": "sign_refinery.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "7aec1c24267c19516f4df887c2bafc2a2edebb7526b8db242f8e535885879f6f"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_refinery.p48",
+      "logicalRole": "symbol.sign_refinery",
+      "file": "sign_refinery_48.png",
+      "editableSource": "sign_refinery.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "651366e15d6f577b31d0217cb99a2ddbd0c368500862349257b76c3d3f3c28da"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_refinery.p64",
+      "logicalRole": "symbol.sign_refinery",
+      "file": "sign_refinery_64.png",
+      "editableSource": "sign_refinery.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "d21bacb9acce802eb1e96fd51b52fba2a10c8665e4afed90481f19dd0f79e48c"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_electronics.p16",
+      "logicalRole": "symbol.sign_electronics",
+      "file": "sign_electronics_16.png",
+      "editableSource": "sign_electronics.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "30e61e6b1fb55998a4c2d280cf600c8e3d463d85e41ddc328dbf8767ee221f94"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_electronics.p24",
+      "logicalRole": "symbol.sign_electronics",
+      "file": "sign_electronics_24.png",
+      "editableSource": "sign_electronics.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "e59013eb15df15542d8923c627a33211a5eb517b77554ce3a8aecf6d2c17fc4f"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_electronics.p32",
+      "logicalRole": "symbol.sign_electronics",
+      "file": "sign_electronics_32.png",
+      "editableSource": "sign_electronics.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "2c03ff006bed62895b4663ba51c4ffed1d277d2149924488f86155080fae5c66"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_electronics.p48",
+      "logicalRole": "symbol.sign_electronics",
+      "file": "sign_electronics_48.png",
+      "editableSource": "sign_electronics.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "7e1a4efdfaa90c1238aeb8d82a10317d84fb0b4b6ddb02ca494dc324c60266a9"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_electronics.p64",
+      "logicalRole": "symbol.sign_electronics",
+      "file": "sign_electronics_64.png",
+      "editableSource": "sign_electronics.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "d7dc3acc1894d9dc6b5d8c813f8f1760d91aac2f64dc1f150c9a5e4284cfa2e0"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_ammunition.p16",
+      "logicalRole": "symbol.sign_ammunition",
+      "file": "sign_ammunition_16.png",
+      "editableSource": "sign_ammunition.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "857642533989fe8c6311aaab6ca2af4a20fd26359003de80bf26f9d5e981dd21"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_ammunition.p24",
+      "logicalRole": "symbol.sign_ammunition",
+      "file": "sign_ammunition_24.png",
+      "editableSource": "sign_ammunition.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "1cbbf04459cd32371a3a4590680b3ff014c8854bb428127c8ec6d1c6dede8011"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_ammunition.p32",
+      "logicalRole": "symbol.sign_ammunition",
+      "file": "sign_ammunition_32.png",
+      "editableSource": "sign_ammunition.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "2bb397879ed3e1016d2375f589103caae2f14c97d3a11b9709f1819c0f5867ec"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_ammunition.p48",
+      "logicalRole": "symbol.sign_ammunition",
+      "file": "sign_ammunition_48.png",
+      "editableSource": "sign_ammunition.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "2ac6ea1503bd51f4452e1e831454e06aedacb3e6da8ee0d04702bbdabbf6d92a"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_ammunition.p64",
+      "logicalRole": "symbol.sign_ammunition",
+      "file": "sign_ammunition_64.png",
+      "editableSource": "sign_ammunition.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "059cb1824866b181dcc598974ae3cff9e7051df27a3c8eb9c3be1355928f8dec"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_vehicle_production.p16",
+      "logicalRole": "symbol.sign_vehicle_production",
+      "file": "sign_vehicle_production_16.png",
+      "editableSource": "sign_vehicle_production.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "5bb4cbfeee3cfe9fe4e7d552731bb3840e5ebb62e505f5758a15210e1d4de819"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_vehicle_production.p24",
+      "logicalRole": "symbol.sign_vehicle_production",
+      "file": "sign_vehicle_production_24.png",
+      "editableSource": "sign_vehicle_production.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "266aa6fdcd1132c941394799593df8cc04af8c35444240b0de17a39108ee3e53"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_vehicle_production.p32",
+      "logicalRole": "symbol.sign_vehicle_production",
+      "file": "sign_vehicle_production_32.png",
+      "editableSource": "sign_vehicle_production.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "610a4606713d52ef96a807c69462d02189173d9e14ac88e2b2d9f9959a03fde3"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_vehicle_production.p48",
+      "logicalRole": "symbol.sign_vehicle_production",
+      "file": "sign_vehicle_production_48.png",
+      "editableSource": "sign_vehicle_production.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "a9453e6e84b94d36ebf99380962164448facbc47c69a7afdf89d6384bc72dc47"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_vehicle_production.p64",
+      "logicalRole": "symbol.sign_vehicle_production",
+      "file": "sign_vehicle_production_64.png",
+      "editableSource": "sign_vehicle_production.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "70c63ecaa6fffd6ab470130fd034865e6d57bf09e8f0d8edc3bee54a27d05d86"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_infantry_production.p16",
+      "logicalRole": "symbol.sign_infantry_production",
+      "file": "sign_infantry_production_16.png",
+      "editableSource": "sign_infantry_production.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "5e2e76f7203a7e64d284695fd57958463c8b4ef9d735b3948a01b5121390a651"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_infantry_production.p24",
+      "logicalRole": "symbol.sign_infantry_production",
+      "file": "sign_infantry_production_24.png",
+      "editableSource": "sign_infantry_production.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "42dc4116a88f8f181cf797f5d08db7ef4152af3b59f652ff44c649f933e89574"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_infantry_production.p32",
+      "logicalRole": "symbol.sign_infantry_production",
+      "file": "sign_infantry_production_32.png",
+      "editableSource": "sign_infantry_production.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "22c62ad2069d1e9cde14d6c593d9ade5abcace28dc0155910959f747d5a1ea3f"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_infantry_production.p48",
+      "logicalRole": "symbol.sign_infantry_production",
+      "file": "sign_infantry_production_48.png",
+      "editableSource": "sign_infantry_production.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "17c8cd71700185a7180d70ce6882407f4c962a529b8d01e72c3742b4a50053ee"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_infantry_production.p64",
+      "logicalRole": "symbol.sign_infantry_production",
+      "file": "sign_infantry_production_64.png",
+      "editableSource": "sign_infantry_production.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "ba904585877160a70395683d84d5089bca8a635ba8d677373d2177ea006efa9c"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_storage.p16",
+      "logicalRole": "symbol.sign_storage",
+      "file": "sign_storage_16.png",
+      "editableSource": "sign_storage.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "1638c5d9c9bd1c6bb44ba9e2585c4f549db2dacb0ab055a0b62efb53568b9b58"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_storage.p24",
+      "logicalRole": "symbol.sign_storage",
+      "file": "sign_storage_24.png",
+      "editableSource": "sign_storage.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "5f2c2f0771ad601950d6bd197fa64b5f176a027bf47248145cfcc53b62b71d6e"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_storage.p32",
+      "logicalRole": "symbol.sign_storage",
+      "file": "sign_storage_32.png",
+      "editableSource": "sign_storage.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "60b0291f6978a9942bd7edaeb0f1cf220d8ecde86ba358c95ebcd60653ab49c4"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_storage.p48",
+      "logicalRole": "symbol.sign_storage",
+      "file": "sign_storage_48.png",
+      "editableSource": "sign_storage.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "a9e8cdc0050fe5f9ce3fb349e18762031c283ea3a9c12f02a830d42a202ac287"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_storage.p64",
+      "logicalRole": "symbol.sign_storage",
+      "file": "sign_storage_64.png",
+      "editableSource": "sign_storage.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "932bc435438c8793d7f01b4d1e2c3ff70f86dde8d18f08482eeb7832447bf39a"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_logistics_hub.p16",
+      "logicalRole": "symbol.sign_logistics_hub",
+      "file": "sign_logistics_hub_16.png",
+      "editableSource": "sign_logistics_hub.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "2031621e51e8d82c31b71e918400831733bc4c34d2be176af0d319d61bd8fb93"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_logistics_hub.p24",
+      "logicalRole": "symbol.sign_logistics_hub",
+      "file": "sign_logistics_hub_24.png",
+      "editableSource": "sign_logistics_hub.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "b9086642e25a8c6b2d15f964d9aff65f37ffd06a6e4d48e92e24c869b04911a6"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_logistics_hub.p32",
+      "logicalRole": "symbol.sign_logistics_hub",
+      "file": "sign_logistics_hub_32.png",
+      "editableSource": "sign_logistics_hub.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "ed9f936cfdd99c7a9b5c5ab7b61974732cd61e05f468ded9d59b0e90cfeb5880"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_logistics_hub.p48",
+      "logicalRole": "symbol.sign_logistics_hub",
+      "file": "sign_logistics_hub_48.png",
+      "editableSource": "sign_logistics_hub.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "c819779999e2dfb274ebaaf074b1db471589e5503edf13cc0fcb3c310ebc087d"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_logistics_hub.p64",
+      "logicalRole": "symbol.sign_logistics_hub",
+      "file": "sign_logistics_hub_64.png",
+      "editableSource": "sign_logistics_hub.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "63b98642d449ca22dbb055a49fcaf0d524959fdfa1e9b0655a8d060f605fd0fd"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_supply_depot.p16",
+      "logicalRole": "symbol.sign_supply_depot",
+      "file": "sign_supply_depot_16.png",
+      "editableSource": "sign_supply_depot.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "f5797339fc0242ffaed20eff81f18d5ba002123a21582ff735d5314b753d022e"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_supply_depot.p24",
+      "logicalRole": "symbol.sign_supply_depot",
+      "file": "sign_supply_depot_24.png",
+      "editableSource": "sign_supply_depot.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "8627367c1aaa2e53e111936c32dc9c85a12d96b860195fa48f317cd55bdbd989"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_supply_depot.p32",
+      "logicalRole": "symbol.sign_supply_depot",
+      "file": "sign_supply_depot_32.png",
+      "editableSource": "sign_supply_depot.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "fd60abfa6224063a6b2b3124f919e98b722890c3b35eb10be2870cebec8c6dba"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_supply_depot.p48",
+      "logicalRole": "symbol.sign_supply_depot",
+      "file": "sign_supply_depot_48.png",
+      "editableSource": "sign_supply_depot.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "8ca56cbb338ac88bd00597606180a79cd313a00d130e70d1f2485cf9c2400091"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_supply_depot.p64",
+      "logicalRole": "symbol.sign_supply_depot",
+      "file": "sign_supply_depot_64.png",
+      "editableSource": "sign_supply_depot.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "eb335cf33d937b65b747d6220ff5be238ae56df789501893bf94b1549e183998"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_power.p16",
+      "logicalRole": "symbol.sign_power",
+      "file": "sign_power_16.png",
+      "editableSource": "sign_power.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "69c925158e792e0e5760fcc90294d57d335b58ba7a0c4767e8f2acce4ca9f731"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_power.p24",
+      "logicalRole": "symbol.sign_power",
+      "file": "sign_power_24.png",
+      "editableSource": "sign_power.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "0ce45a520b837bdbc9d7b082fe6f4a5e0fec9a36fdde9c368bf36de72c257f45"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_power.p32",
+      "logicalRole": "symbol.sign_power",
+      "file": "sign_power_32.png",
+      "editableSource": "sign_power.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "1e7376847c1e4e8f87dec8f2bfd83744b650119a9b097960f4d8e743b5d409fc"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_power.p48",
+      "logicalRole": "symbol.sign_power",
+      "file": "sign_power_48.png",
+      "editableSource": "sign_power.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "6fd9fa2b90f702ef6716be357ecf83a4e593d0aa453998b465ad0262402f6d07"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_power.p64",
+      "logicalRole": "symbol.sign_power",
+      "file": "sign_power_64.png",
+      "editableSource": "sign_power.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "ea31c664c388e37850590e87325f532a853d41d0ab892d9ccd5a2016f1874ac5"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_fortification.p16",
+      "logicalRole": "symbol.sign_fortification",
+      "file": "sign_fortification_16.png",
+      "editableSource": "sign_fortification.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "6eba248cd559f07c6a8b5610f23a8996938d3e5f15f2375d9e278703832fec71"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_fortification.p24",
+      "logicalRole": "symbol.sign_fortification",
+      "file": "sign_fortification_24.png",
+      "editableSource": "sign_fortification.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "4b5f857c79c5af10d3243f233e2529be33950a509c8f5d295fbf1f1f507f33c9"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_fortification.p32",
+      "logicalRole": "symbol.sign_fortification",
+      "file": "sign_fortification_32.png",
+      "editableSource": "sign_fortification.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "9e7ca4e25b5601e907751ba37a53b0e31cea3d4c2db4101becae5a36508109ec"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_fortification.p48",
+      "logicalRole": "symbol.sign_fortification",
+      "file": "sign_fortification_48.png",
+      "editableSource": "sign_fortification.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "2e1c7bb8a458f555987adf3e7e7fb14d14fb79026be76797edb0c5a907a35bc6"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_fortification.p64",
+      "logicalRole": "symbol.sign_fortification",
+      "file": "sign_fortification_64.png",
+      "editableSource": "sign_fortification.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "fac5a2e2bbfdab825fbe97db07b8296b10bbac2254bfd24ed50cf4e7b05734b3"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_gun_position.p16",
+      "logicalRole": "symbol.sign_gun_position",
+      "file": "sign_gun_position_16.png",
+      "editableSource": "sign_gun_position.svg",
+      "width": 16,
+      "height": 16,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "d22142fb58af8e21a6b19c8463a3dc663f089c514d1ac74e602af50d2aa37a35"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_gun_position.p24",
+      "logicalRole": "symbol.sign_gun_position",
+      "file": "sign_gun_position_24.png",
+      "editableSource": "sign_gun_position.svg",
+      "width": 24,
+      "height": 24,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "d489cec0c780ffbaf407d6f2f7185e8f0321077f057722bb24f5d6e24d131743"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_gun_position.p32",
+      "logicalRole": "symbol.sign_gun_position",
+      "file": "sign_gun_position_32.png",
+      "editableSource": "sign_gun_position.svg",
+      "width": 32,
+      "height": 32,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "888e7a54eccef9ab3b0bdf0db3a58067b48c8a681894760c49117340571541cd"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_gun_position.p48",
+      "logicalRole": "symbol.sign_gun_position",
+      "file": "sign_gun_position_48.png",
+      "editableSource": "sign_gun_position.svg",
+      "width": 48,
+      "height": 48,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "7352e33dcdac36ea5931a9e1a71c582693229b7995cf60b8a7f47db6e9f6b15e"
+    },
+    {
+      "id": "ui.symbol.directorate.sign_gun_position.p64",
+      "logicalRole": "symbol.sign_gun_position",
+      "file": "sign_gun_position_64.png",
+      "editableSource": "sign_gun_position.svg",
+      "width": 64,
+      "height": 64,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "ee10b6e164a3b2d4cb969e5b75d7c290f0334c64393b27f4f1cdf4f596120dae"
+    }
+  ]
+}

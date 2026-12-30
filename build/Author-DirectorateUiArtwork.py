@@ -31,7 +31,7 @@ def sha(path):
 class Glyph:
     def __init__(self, size, drawing=None, factor=1, offset=(0, 0)):
         self.size = size
-        self.drawing = drawing or skin.Drawing(size, size)
+        self.drawing = drawing or skin.Drawing(size, size, density=1)
         self.factor, self.offset = factor, offset
 
     def points(self, points):

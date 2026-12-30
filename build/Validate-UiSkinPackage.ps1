@@ -42,7 +42,7 @@ foreach ($record in $manifest.assets) {
 }
 foreach ($file in Get-ChildItem -LiteralPath $PublishRoot -File -Recurse) {
     if ($file.Extension -in '.png', '.svg', '.ttf' -or $file.Name -like '*.asset.json' -or
-        $file.Name -in 'skin.catalog.json', 'artwork.catalog.json', 'directorate.skin.json', 'lineage.json' -or $file.Name -like 'ForgeLine.AssetCompiler*' -or $file.Name -like 'ForgeLine.UiArtwork*') {
+        $file.Name -in 'skin.catalog.json', 'artwork.catalog.json', 'symbols.catalog.json', 'directorate.skin.json', 'lineage.json' -or $file.Name -like 'ForgeLine.AssetCompiler*' -or $file.Name -like 'ForgeLine.UiArtwork*') {
         throw "Authoring-only content entered player package: $($file.FullName)"
     }
 }

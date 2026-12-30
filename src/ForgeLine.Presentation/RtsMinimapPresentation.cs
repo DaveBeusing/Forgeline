@@ -53,6 +53,9 @@ public readonly record struct RtsMinimapSymbol(
 {
     /// <summary>Lines of trenches and walls stay readable as small marks instead of a row of building icons.</summary>
     public bool IsFieldWork { get; init; }
+    public MapSide Side { get; init; }
+    /// <summary>Type as far as the player's side knows it.</summary>
+    public RtsUiIcon Type { get; init; }
 }
 
 public sealed class RtsMinimapModel
@@ -185,7 +188,8 @@ public static class RtsMinimapModelBuilder
                         instance.Transform.Position,
                         instance.Entity,
                         true,
-                        isSelected));
+                        isSelected)
+                    { Side = friendly ? MapSide.Own : MapSide.Enemy, Type = MapSymbolCatalog.Unit(instance.UnitFeature.Unit) });
 
                 if (isSelected ||
                     isActiveGroup)
@@ -232,7 +236,8 @@ public static class RtsMinimapModelBuilder
                         instance.Entity,
                         true,
                         isSelected)
-                    { IsFieldWork = building == BuildingIds.Trench || building == BuildingIds.BarrierWall });
+                    { Side = owner == localPlayer ? MapSide.Own : owner.IsSpecified ? MapSide.Enemy : MapSide.Neutral, Type = MapSymbolCatalog.Building(building),
+                        IsFieldWork = building == BuildingIds.Trench || building == BuildingIds.BarrierWall });
 
                 if (building == BuildingIds.CommandCore)
                 {
@@ -316,6 +321,7 @@ public static class RtsMinimapModelBuilder
                     continue;
                 }
 
+                RtsUiIcon type = MapSymbolCatalog.Report(contact.IdentityKey);
                 symbols.Add(
                     new RtsMinimapSymbol(
                         RtsMinimapSymbolKind.DetectedContact,
@@ -323,7 +329,8 @@ public static class RtsMinimapModelBuilder
                         contact.LastKnownPosition,
                         EntityId.Invalid,
                         contact.IsCurrent,
-                        false));
+                        false)
+                    { Side = MapSymbolCatalog.IsType(type) ? MapSide.Enemy : MapSide.Unknown, Type = type });
             }
         }
     }

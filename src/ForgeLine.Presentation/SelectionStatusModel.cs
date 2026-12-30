@@ -28,13 +28,13 @@ internal static class SelectionInspectorHudModel
     {
         if (selection.CommonUnitId.IsSpecified)
         {
-            return RtsUiIconCatalog.ResolveUnitRole(
+            return RtsUiIconCatalog.ResolveUnitSymbol(
                 selection.CommonUnitId);
         }
 
         if (selection.CommonBuildingId.IsSpecified)
         {
-            return RtsUiIconCatalog.ResolveBuildingRole(
+            return RtsUiIconCatalog.ResolveBuildingSymbol(
                 selection.CommonBuildingId);
         }
 
