@@ -66,6 +66,22 @@ public sealed class AirCombatTests
     }
 
     [Fact]
+    public void TargetsOnTheGroundAreHitEveryTime()
+    {
+        var battle = new Battle(HitscanGun(new AirAccuracy(.3f, 1)));
+        battle.Gun(new(300, 0, 300), battle.Stand(new(300, 0, 400), new(1), 100_000, 100_000));
+        int shots = 0, hits = 0;
+        for (int tick = 0; tick < 200; tick++)
+        {
+            battle.Tick();
+            shots += battle.Count(CombatEventType.ShotFired);
+            hits += battle.Count(CombatEventType.DamageApplied);
+        }
+        Assert.True(shots > 30);
+        Assert.Equal(shots, hits);
+    }
+
+    [Fact]
     public void ShellsAreAimedAheadOfAFlyingTarget()
     {
         var shell = new WeaponDefinition(Gun, 400, 5, 1, new DamagePayload(10), WeaponDeliveryModel.PhysicalProjectile,
