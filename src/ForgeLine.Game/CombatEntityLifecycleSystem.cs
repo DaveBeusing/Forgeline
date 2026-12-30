@@ -147,6 +147,8 @@ public sealed class CombatEntityLifecycleSystem : ISimulationSystem
             new UnitWreckPresentationIdentity(
                 unit.UnitId,
                 unit.ContentFaction) { SourceEntity = destroyedEntity });
+        if (FallingWreck.Of(context.Entities, destroyedEntity) is { } falling)
+            context.Entities.AddComponent(wreck, falling);
 
         if (context.Entities.TryGetComponent(
                 destroyedEntity,
