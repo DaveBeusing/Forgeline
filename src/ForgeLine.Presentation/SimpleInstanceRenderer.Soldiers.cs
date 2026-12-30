@@ -14,6 +14,9 @@ public sealed partial class SimpleInstanceRenderer
     /// <summary>Off, soldiers move with fewer poses and change their posture without steps.</summary>
     public bool SoldierMotion { get; set; } = true;
 
+    /// <summary>Off, hatches stay shut, antennas stay stiff, and both are drawn together with the vehicle.</summary>
+    public bool MovingFittings { get; set; } = true;
+
     private readonly SoldierPoses _poses;
     private readonly List<PoseNumbers> _poseNumbers = [];
     private long _posedSelection = -1;
