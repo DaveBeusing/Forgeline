@@ -640,9 +640,9 @@ Trees, bushes, dead trunks and stumps come from one kit of 26 models with leaves
 - **Shadows:** shadows are cut out like the leaves and use the third level or a coarser one. The card turns to the light and shows what the light sees.
 - **Wind:** the whole plant bends in the wave of the wind, as before. View cards stand still, because at their size a crown would move by less than a pixel.
 - **Places:** new skirmish maps use the profile `scatter.temperate.v2` with woods, clearings and rows of trees, see [Deterministic environment scatter](EnvironmentScatter.md#version-2-woods). Older maps and saves keep every place. `ForestPalette` only shows a new plant of the same height there.
-- Plants stay a picture. They do not block movement or sight, as before.
+- Plants do not block movement or sight, as before.
 - **Far away:** the graphics card chooses the visible plants from the whole map. Where trees become tiny, some leave one after another and the others grow a little, so a wood looks equally dense. Forests stay visible in the whole-map overview.
-- **Buildings and craters:** plants under buildings, roads and conveyors go away and do not come back during the match. Craters take grass, bushes and crops, trees stay.
+- **Buildings and craters:** plants under buildings, roads and conveyors go away and do not come back during the match. Craters take grass, bushes and crops. Vehicles and shells [knock over and burn](BreakableScenery.md) what stands in their way.
 - **Less work for the graphics card:** the setting **Object detail** chooses how early a tree changes to a coarser level. The preset `Low` changes earliest.
 
 The reasons are in the decision records about [the forest kit](adr/ForestKitAndWoods.md) and [plants placed by the graphics card](adr/PlantsPlacedByTheGraphicsCard.md).
