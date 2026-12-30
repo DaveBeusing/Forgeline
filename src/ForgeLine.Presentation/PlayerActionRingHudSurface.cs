@@ -46,7 +46,7 @@ internal sealed class PlayerActionRingHudSurface : IGameplayHudSurface
 
 internal sealed partial class PlayerActionRingHudRenderer : IDisposable
 {
-    internal const int MaxVertices = 4_096;
+    internal const int MaxVertices = 8_192;
     private const int VertexStride = 24;
     private static readonly Vector4 TextColor =
         GameplayHudVisualStyle.TextPrimary;
@@ -60,6 +60,7 @@ internal sealed partial class PlayerActionRingHudRenderer : IDisposable
     {
         _displaySettings = settings;
         _text.HighContrast = settings.HighContrast;
+        _skin.SymbolMode = settings.MapSymbols;
     }
     private readonly GameplayHudSkin _skin;
     private readonly IGraphicsPipeline _pipeline;
@@ -84,7 +85,7 @@ internal sealed partial class PlayerActionRingHudRenderer : IDisposable
             FlatColorPipeline.Create(
                 graphics);
         _text = new UiTextBatch(graphics);
-        try { _skin = new(graphics, runtimeAssets, icons: true, maximumIcons: 8, panels: false); }
+        try { _skin = new(graphics, runtimeAssets, icons: true, maximumIcons: 64, panels: false, mapSymbols: true); }
         catch { _text.Dispose(); _pipeline.Dispose(); throw; }
     }
 

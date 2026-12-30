@@ -11,6 +11,9 @@ public readonly record struct PlacementContextFeedbackView(
     SimulationSessionId SessionId = default, SimulationTick Tick = default,
     string PortInformation = "")
 {
+    /// <summary>What the building needs from the power network and what is free there.</summary>
+    public string Power { get; init; } = "";
+    public PlacementContextFeedbackView() : this(default, "", "", "") { }
     public bool Visible => State != PlacementContextState.None;
 }
 
@@ -28,7 +31,7 @@ public static class PlacementContextFeedback
         }
         if (controller.AwaitingResult)
             return new(PlacementContextState.Pending, "BUILDING PLACEMENT", "BUILD REQUEST PENDING",
-                "WAIT FOR THE AUTHORITATIVE RESULT", SessionId: snapshot?.SessionId ?? default, Tick: snapshot?.Tick ?? default);
+                "WAIT A MOMENT", SessionId: snapshot?.SessionId ?? default, Tick: snapshot?.Tick ?? default);
         var view = Resolve(controller.ActiveBuilding, controller.PreviewFreshness, controller.Preview, snapshot);
         return view with { Hint = controller.Bindings.Text(view.Hint) };
     }
@@ -43,9 +46,9 @@ public static class PlacementContextFeedback
             captured.Preview == current)
         {
             if (current.ConveyorInput is { } input)
-                ports = $"IN FLOW {ConveyorPortText.Direction(input.Facing, true)} ACCEPTS {current.ConveyorInputMaterials}";
+                ports = $"{HudText.Get("Placement.In")} {ConveyorPortText.Compass(input.Facing, true)}: {current.ConveyorInputMaterials}";
             if (current.ConveyorOutput is { } output)
-                ports += (ports.Length > 0 ? "; " : "") + $"OUT FLOW {ConveyorPortText.Direction(output.Facing, false)} CARRIES {current.ConveyorOutputMaterials}";
+                ports += (ports.Length > 0 ? "; " : "") + $"{HudText.Get("Placement.Out")} {ConveyorPortText.Compass(output.Facing, false)}: {current.ConveyorOutputMaterials}";
         }
         return view with { SessionId = snapshot?.SessionId ?? default, Tick = snapshot?.Tick ?? default, PortInformation = ports };
     }
@@ -58,6 +61,18 @@ public static class PlacementContextFeedback
         return null;
     }
 
+    private static (string Text, bool Enough) Power(BuildingId building, PresentationSnapshot? snapshot)
+    {
+        if (snapshot?.PlayerExperience is not { } experience || experience.Tick != snapshot.Tick ||
+            PlacementSurvey.Definition(building) is not { } definition) return ("", true);
+        if (definition.PowerGeneration > 0) return ($"ADDS {definition.PowerGeneration:0} POWER", true);
+        if (definition.PowerDemand <= 0) return ("", true);
+        double free = Math.Max(0, experience.Power.Generation - experience.Power.Demand);
+        return definition.PowerDemand <= free
+            ? ($"NEEDS {definition.PowerDemand:0} POWER, {Math.Floor(free):0} FREE", true)
+            : ($"NEEDS {definition.PowerDemand:0} POWER, ONLY {Math.Floor(free):0} FREE", false);
+    }
+
     private static PlacementContextFeedbackView ResolveCore(BuildingId building, PlacementPreviewFreshness freshness,
         BuildingPlacementPreview? preview, PresentationSnapshot? snapshot)
     {
@@ -65,9 +80,9 @@ public static class PlacementContextFeedback
         PlayerConstructionActionReadModel? action = FindAction(building, snapshot);
         string title = action?.DisplayName ?? "BUILDING PLACEMENT";
         if (freshness == PlacementPreviewFreshness.Stale)
-            return new(PlacementContextState.Stale, title, "STALE PREVIEW", "WAIT FOR THE CURRENT LOCATION CHECK");
+            return new(PlacementContextState.Stale, title, "CHECKING THE LOCATION", "WAIT A MOMENT");
         if (freshness != PlacementPreviewFreshness.Current || preview is not { } current || current.BuildingId != building)
-            return new(PlacementContextState.Pending, title, "PLACEMENT CHECK PENDING", "MOVE THE POINTER TO A BUILDABLE LOCATION");
+            return new(PlacementContextState.Pending, title, "CHECKING THE LOCATION", "MOVE THE POINTER TO A BUILDABLE LOCATION");
         if (!current.IsValid)
             return new(PlacementContextState.Invalid, title, PlayerActionDockHudModel.ResolvePlacementFailureLabel(current.Failure),
                 current.Failure == BuildingPlacementFailureReason.TechnologyRequired
@@ -76,8 +91,9 @@ public static class PlacementContextFeedback
                     ? "PLACE THE EXTRACTOR ON A RESOURCE DEPOSIT" : "CHOOSE ANOTHER LOCATION / Q E ROTATE");
         if (action is { HasRequiredResources: false })
             return new(PlacementContextState.MissingMaterials, title, "MISSING CORE MATERIALS", "REPLENISH COMMAND CORE CONSTRUCTION STOCK", action.Costs);
-        return new(PlacementContextState.Valid, title, "LOCATION VALID AT CAPTURED TICK",
-            "LEFT CLICK REQUEST / Q E ROTATE / ESC CANCEL", action?.Costs);
+        (string power, bool enough) = Power(building, snapshot);
+        return new(enough ? PlacementContextState.Valid : PlacementContextState.Warning, title, "LOCATION FREE",
+            "LEFT CLICK REQUEST / Q E ROTATE / ESC CANCEL", action?.Costs) { Power = power };
     }
 }
 

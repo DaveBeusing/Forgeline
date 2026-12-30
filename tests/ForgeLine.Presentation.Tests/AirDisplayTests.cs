@@ -67,12 +67,12 @@ public sealed class AirDisplayTests
         {
             Assert.True(symbol.IsContact);
             Assert.Equal(EntityId.Invalid, symbol.Representative);
-            Assert.Equal(RtsUiIcon.MinimapDetectedContact, symbol.Icon);
+            Assert.Equal((RtsUiIcon.SymbolUnidentified, MapSide.Unknown), (symbol.Icon, symbol.Side));
         });
 
         RtsMinimapSymbol[] map = [.. Minimap(snapshot)];
         Assert.Equal(2, map.Count(symbol => symbol.IsAir));
-        Assert.All(map, symbol => Assert.Equal((EntityId.Invalid, RtsUiIcon.MinimapDetectedContact), (symbol.Entity, symbol.Icon)));
+        Assert.All(map, symbol => Assert.Equal((EntityId.Invalid, RtsUiIcon.MinimapDetectedContact, MapSide.Unknown), (symbol.Entity, symbol.Icon, symbol.Side)));
     }
 
     [Fact]

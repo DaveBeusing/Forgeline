@@ -4,7 +4,7 @@
 <resheader name="version"><value>2.0</value></resheader>
 <data name="Group0" xml:space="preserve"><value>INFANTERIE</value></data>
 <data name="Group1" xml:space="preserve"><value>LEICHTE FAHRZEUGE</value></data>
-<data name="Group2" xml:space="preserve"><value>PANZER UND GESCHUETZE</value></data>
+<data name="Group2" xml:space="preserve"><value>PANZER UND GESCHÜTZE</value></data>
 <data name="Group3" xml:space="preserve"><value>TRANSPORT UND NACHSCHUB</value></data>
 <data name="Group4" xml:space="preserve"><value>FLUGABWEHR</value></data>
 <data name="Group5" xml:space="preserve"><value>DROHNEN</value></data>
@@ -30,7 +30,7 @@
 <data name="Health" xml:space="preserve"><value>LEBEN</value></data>
 <data name="Good" xml:space="preserve"><value>STARK: {0}</value></data>
 <data name="Weak" xml:space="preserve"><value>SCHWACH: {0}</value></data>
-<data name="Unmeasured" xml:space="preserve"><value>KEINE KLARE STAERKE ODER SCHWAECHE</value></data>
+<data name="Unmeasured" xml:space="preserve"><value>KEINE KLARE STÄRKE ODER SCHWÄCHE</value></data>
 <data name="Unarmed" xml:space="preserve"><value>UNBEWAFFNET</value></data>
 <data name="Keys" xml:space="preserve"><value>1-0 BAUEN / UMSCHALT 5 / STRG 10</value></data>
 <data name="RepeatKeys" xml:space="preserve"><value>STRG+UMSCHALT+1-0 SERIE / {0} WERTE</value></data>

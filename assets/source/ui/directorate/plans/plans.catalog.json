@@ -1,0 +1,1015 @@
+{
+  "schemaVersion": 1,
+  "purpose": "unit-plan-authoring-contract",
+  "provenance": "Drawn by build/Author-UnitPlans.py from the game models.",
+  "sprites": [
+    {
+      "id": "ui.plan.directorate.unit.recon_drone",
+      "logicalRole": "plan",
+      "file": "unit_recon_drone.png",
+      "width": 192,
+      "height": 192,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "16bc0ed26b5d23d2d97b31f28ce4ad8d9a0a028bdec6db4d8984204aad7b34dd"
+    },
+    {
+      "id": "ui.plan.directorate.unit.attack_drone",
+      "logicalRole": "plan",
+      "file": "unit_attack_drone.png",
+      "width": 192,
+      "height": 192,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "bb35193efb0a42f7430b70c423bb413184e2b4e5f059ba902a05e96830230e7d"
+    },
+    {
+      "id": "ui.plan.directorate.unit.jamming_vehicle",
+      "logicalRole": "plan",
+      "file": "unit_jamming_vehicle.png",
+      "width": 192,
+      "height": 192,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "33ad29b0fea264aad8cad3698fb3bed02fb442883b7bfc1d4abe335a276f3549"
+    },
+    {
+      "id": "ui.plan.directorate.unit.scout_vehicle",
+      "logicalRole": "plan",
+      "file": "unit_scout_vehicle.png",
+      "width": 192,
+      "height": 192,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "973b24c048d4d6c9b3c064f65d389d96cdafc7c876d3deef1e57e324fbdf9a01"
+    },
+    {
+      "id": "ui.plan.directorate.unit.scout_vehicle.turret",
+      "logicalRole": "plan",
+      "file": "unit_scout_vehicle_turret.png",
+      "width": 192,
+      "height": 192,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "bf76414e56c3c7389da6bcdf19e5c0038baeddfa5c5c9f97fe782f1b50f2fe06"
+    },
+    {
+      "id": "ui.plan.directorate.unit.patrol_vehicle",
+      "logicalRole": "plan",
+      "file": "unit_patrol_vehicle.png",
+      "width": 192,
+      "height": 192,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "7870d20bd892695642ef016dab9668fc8c306b34e7a348f92be49a310d5f6017"
+    },
+    {
+      "id": "ui.plan.directorate.unit.patrol_vehicle.turret",
+      "logicalRole": "plan",
+      "file": "unit_patrol_vehicle_turret.png",
+      "width": 192,
+      "height": 192,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "80deecd5e6e67ccf0124e26f5b2465fe7b703915848abf42c6b8651cbafaaf8f"
+    },
+    {
+      "id": "ui.plan.directorate.unit.troop_truck",
+      "logicalRole": "plan",
+      "file": "unit_troop_truck.png",
+      "width": 192,
+      "height": 192,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "64c61ca28be5a30cea3929e3b30a38f00f0df92312d8d2ed7a6019393581621e"
+    },
+    {
+      "id": "ui.plan.directorate.unit.armoured_carrier",
+      "logicalRole": "plan",
+      "file": "unit_armoured_carrier.png",
+      "width": 192,
+      "height": 192,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "dc61e6f0f5cc397b39038f559dfc5d149623a8656408c465407b892dc501bc1e"
+    },
+    {
+      "id": "ui.plan.directorate.unit.armoured_carrier.turret",
+      "logicalRole": "plan",
+      "file": "unit_armoured_carrier_turret.png",
+      "width": 192,
+      "height": 192,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "79013271f6c95c7d4d3a347a83dde744ea6527a715a7919542220e14aae74325"
+    },
+    {
+      "id": "ui.plan.directorate.unit.missile_carrier",
+      "logicalRole": "plan",
+      "file": "unit_missile_carrier.png",
+      "width": 192,
+      "height": 192,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "331e5c5dbbf3eeca19517803cabef394e2208a038ee0cf7c22acdd4aaa38fbd1"
+    },
+    {
+      "id": "ui.plan.directorate.unit.missile_carrier.turret",
+      "logicalRole": "plan",
+      "file": "unit_missile_carrier_turret.png",
+      "width": 192,
+      "height": 192,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "db5237c71fa262b52133714e3ebac45f158c1465dda0e94ee52ec2dcc50b5560"
+    },
+    {
+      "id": "ui.plan.directorate.unit.infantry_fighting_vehicle",
+      "logicalRole": "plan",
+      "file": "unit_infantry_fighting_vehicle.png",
+      "width": 192,
+      "height": 192,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "9fa3f981bdb31cdd14f6f3234ebf21e0770c623eb3bfb0a662ec356a49492986"
+    },
+    {
+      "id": "ui.plan.directorate.unit.infantry_fighting_vehicle.turret",
+      "logicalRole": "plan",
+      "file": "unit_infantry_fighting_vehicle_turret.png",
+      "width": 192,
+      "height": 192,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "678829c5368417524c006145f48dc68531978f532443e59a167e0349b378f104"
+    },
+    {
+      "id": "ui.plan.directorate.unit.flak_tank",
+      "logicalRole": "plan",
+      "file": "unit_flak_tank.png",
+      "width": 192,
+      "height": 192,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "e6f6d705dca4980132d7fc8e0319ba0f92aa75e6bd113ae30bead437540b5431"
+    },
+    {
+      "id": "ui.plan.directorate.unit.flak_tank.turret",
+      "logicalRole": "plan",
+      "file": "unit_flak_tank_turret.png",
+      "width": 192,
+      "height": 192,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "d07cfc457f96df4c7f723bd965ec37a7962a2ffdce121f2875e6ed7447077aad"
+    },
+    {
+      "id": "ui.plan.directorate.unit.main_battle_tank",
+      "logicalRole": "plan",
+      "file": "unit_main_battle_tank.png",
+      "width": 192,
+      "height": 192,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "ff39d92fd6c2567ee98ce1fc0b7bb7a582b083f4a1e2e59770e05b3bd616356a"
+    },
+    {
+      "id": "ui.plan.directorate.unit.main_battle_tank.turret",
+      "logicalRole": "plan",
+      "file": "unit_main_battle_tank_turret.png",
+      "width": 192,
+      "height": 192,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "08b244e71e554e7c008253fcda170032cca3a4ff536413661084d4b792f0db6c"
+    },
+    {
+      "id": "ui.plan.directorate.unit.light_tank",
+      "logicalRole": "plan",
+      "file": "unit_light_tank.png",
+      "width": 192,
+      "height": 192,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "3ea9c589619deeb1dbb6f8ebdcccfcec75f5502e160ec555852ad6e743acaaa6"
+    },
+    {
+      "id": "ui.plan.directorate.unit.light_tank.turret",
+      "logicalRole": "plan",
+      "file": "unit_light_tank_turret.png",
+      "width": 192,
+      "height": 192,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "89c9ecbff8fbc528677e3ffab4a97e58abaf83f2e5e2ec8786bdc79ab76b372d"
+    },
+    {
+      "id": "ui.plan.directorate.unit.assault_tank",
+      "logicalRole": "plan",
+      "file": "unit_assault_tank.png",
+      "width": 192,
+      "height": 192,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "21301f19f3be08bf99f896d83fdde50540c1b4d9b676efb2e3b4dccd7f9474cd"
+    },
+    {
+      "id": "ui.plan.directorate.unit.assault_tank.turret",
+      "logicalRole": "plan",
+      "file": "unit_assault_tank_turret.png",
+      "width": 192,
+      "height": 192,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "0ad319f497eb7347cb8965461c749f29011efa6e11319af32099afbfddbe5636"
+    },
+    {
+      "id": "ui.plan.directorate.unit.self_propelled_artillery",
+      "logicalRole": "plan",
+      "file": "unit_self_propelled_artillery.png",
+      "width": 192,
+      "height": 192,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "dae7c5a9000e55f351223a895f6cf28bafc411778361eb0e83f3cc50583fee3a"
+    },
+    {
+      "id": "ui.plan.directorate.unit.self_propelled_artillery.turret",
+      "logicalRole": "plan",
+      "file": "unit_self_propelled_artillery_turret.png",
+      "width": 192,
+      "height": 192,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "05aff99cdbdf7c0eaadca3de0e1fd05444bc2557dfed8922a7a03b94425e1fd2"
+    },
+    {
+      "id": "ui.plan.directorate.unit.cargo_truck",
+      "logicalRole": "plan",
+      "file": "unit_cargo_truck.png",
+      "width": 192,
+      "height": 192,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "2e145023d8032e6ea97c94ec85cfdff0cece1eddd82cf7d1b0f41165f2db0a08"
+    },
+    {
+      "id": "ui.plan.directorate.unit.supply_truck",
+      "logicalRole": "plan",
+      "file": "unit_supply_truck.png",
+      "width": 192,
+      "height": 192,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "47581641e2b6acea2eec7d8d9e47afbe7967a001dc89378d4d55fa2feebedad2"
+    },
+    {
+      "id": "ui.plan.directorate.building.command_core",
+      "logicalRole": "plan",
+      "file": "building_command_core.png",
+      "width": 128,
+      "height": 128,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "0b145ef930651ca217b7f167be1777963e34bb5dc3313ec45df3828262ddaf67"
+    },
+    {
+      "id": "ui.plan.directorate.building.power_plant",
+      "logicalRole": "plan",
+      "file": "building_power_plant.png",
+      "width": 128,
+      "height": 128,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "f63c139a020d78703e1d3679d644588e2915ff6f11a2560d4177c6ab05e0c8dd"
+    },
+    {
+      "id": "ui.plan.directorate.building.extractor",
+      "logicalRole": "plan",
+      "file": "building_extractor.png",
+      "width": 128,
+      "height": 128,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "4c20c95d7542ed94e0143880714ce2a4305fd69549b61f35f51c9212310a1ce0"
+    },
+    {
+      "id": "ui.plan.directorate.building.storage_depot",
+      "logicalRole": "plan",
+      "file": "building_storage_depot.png",
+      "width": 128,
+      "height": 128,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "29dea753af2e516fe5c72653879875638c56b4b159121b453c7133d447889f1c"
+    },
+    {
+      "id": "ui.plan.directorate.building.logistics_hub",
+      "logicalRole": "plan",
+      "file": "building_logistics_hub.png",
+      "width": 128,
+      "height": 128,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "b924127e5b70dd926b4c2bdce29151eee175dcab97e716929c3a4c5f88e11ff6"
+    },
+    {
+      "id": "ui.plan.directorate.building.supply_depot",
+      "logicalRole": "plan",
+      "file": "building_supply_depot.png",
+      "width": 128,
+      "height": 128,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "6e8998d4efe76721ce3d1f2e6713d362db32aa8ddb378959713fe1eeba8a61f6"
+    },
+    {
+      "id": "ui.plan.directorate.building.smelter",
+      "logicalRole": "plan",
+      "file": "building_smelter.png",
+      "width": 128,
+      "height": 128,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "b7db986a94c0564651434201c120cd73a84e4560652fa8c4afd36b5443d25919"
+    },
+    {
+      "id": "ui.plan.directorate.building.fuel_refinery",
+      "logicalRole": "plan",
+      "file": "building_fuel_refinery.png",
+      "width": 128,
+      "height": 128,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "3f49fdf4a40e73185ebb4c21925209cc78bec968583fd996d55c9fab58d782a5"
+    },
+    {
+      "id": "ui.plan.directorate.building.electronics_plant",
+      "logicalRole": "plan",
+      "file": "building_electronics_plant.png",
+      "width": 128,
+      "height": 128,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "35f3b42e5bd0c7ac38b1c1650c9404644db991cde9152c33c571b100e11b9f7e"
+    },
+    {
+      "id": "ui.plan.directorate.building.ammunition_plant",
+      "logicalRole": "plan",
+      "file": "building_ammunition_plant.png",
+      "width": 128,
+      "height": 128,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "4715aac4ee9c73ea2f6cdf53c720b716f443d23427efcb17376146c372bc842e"
+    },
+    {
+      "id": "ui.plan.directorate.building.barracks",
+      "logicalRole": "plan",
+      "file": "building_barracks.png",
+      "width": 128,
+      "height": 128,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "3301685355c143784c6004e72b0a6c33b2f0123f4d393c4d7a4336ad07dbf9cb"
+    },
+    {
+      "id": "ui.plan.directorate.building.vehicle_factory",
+      "logicalRole": "plan",
+      "file": "building_vehicle_factory.png",
+      "width": 128,
+      "height": 128,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "47d17887ebb277d90393d56ee991104c8ad5a466cf701b8fc78c7ab037616911"
+    },
+    {
+      "id": "ui.plan.directorate.building.radar",
+      "logicalRole": "plan",
+      "file": "building_radar.png",
+      "width": 128,
+      "height": 128,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "86a5c4d9bc779913961e8b582384e87a4236ac7ef0a0a05406f6d64e1e5cc91b"
+    },
+    {
+      "id": "ui.plan.directorate.building.trench",
+      "logicalRole": "plan",
+      "file": "building_trench.png",
+      "width": 128,
+      "height": 128,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "99761c125b8f25c06e1872198446cd8d9dc8a25a78b16f97a7e7845427e1ddf8"
+    },
+    {
+      "id": "ui.plan.directorate.building.barrier_wall",
+      "logicalRole": "plan",
+      "file": "building_barrier_wall.png",
+      "width": 128,
+      "height": 128,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "2f38a3fa827db87c914259ea5f4f484f60b5c568860680a5fb6317d501838558"
+    },
+    {
+      "id": "ui.plan.directorate.building.weapon_position",
+      "logicalRole": "plan",
+      "file": "building_weapon_position.png",
+      "width": 128,
+      "height": 128,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "ccc6ac04beb2ea97268797dbb20c2f2ab0b747cee29f004db9395c3455e64846"
+    },
+    {
+      "id": "ui.plan.directorate.building.barbed_wire",
+      "logicalRole": "plan",
+      "file": "building_barbed_wire.png",
+      "width": 128,
+      "height": 128,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "4cff0316a2d4363def75d08b07d0f521b0522522cf1eb074f9ddc1692fd3dfba"
+    },
+    {
+      "id": "ui.plan.directorate.building.tank_traps",
+      "logicalRole": "plan",
+      "file": "building_tank_traps.png",
+      "width": 128,
+      "height": 128,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "11401b45a1357c6ad5b2f5b00d1ba3b72134b08448669c1971c06848fb2557e5"
+    },
+    {
+      "id": "ui.plan.directorate.building.minefield",
+      "logicalRole": "plan",
+      "file": "building_minefield.png",
+      "width": 128,
+      "height": 128,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "c5bf500b59d99aa86ae0e64669c4141bbf7682b60c74c8954901ce35da153a24"
+    },
+    {
+      "id": "ui.plan.directorate.building.bunker",
+      "logicalRole": "plan",
+      "file": "building_bunker.png",
+      "width": 128,
+      "height": 128,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "8bdc7843f6c6ac9eaf0227006f7629f5c87c109a53369fd41cb8e0e96105d0d4"
+    },
+    {
+      "id": "ui.plan.directorate.building.air_defence_position",
+      "logicalRole": "plan",
+      "file": "building_air_defence_position.png",
+      "width": 128,
+      "height": 128,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "bdae1638511df68d41bfc70f7ca1ae8abf2d4cd2ddb791217cca1e4b0c4c0b38"
+    },
+    {
+      "id": "ui.plan.directorate.building.aid_station",
+      "logicalRole": "plan",
+      "file": "building_aid_station.png",
+      "width": 128,
+      "height": 128,
+      "insets": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "contentPadding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "scaling": "fixed",
+      "sha256": "cec76ae31b250e6e65a28cc0e1d106afbe6f505293e741e663b91b403811a1a7"
+    }
+  ]
+}

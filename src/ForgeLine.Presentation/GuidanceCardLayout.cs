@@ -6,7 +6,9 @@ public static class GuidanceCardLayout
 {
     public const float Header = 110;
     public const float Footer = 76;
-    public static float TextSize(in GameplayHudLayout layout) => Math.Clamp(16 * MathF.Min(layout.Scale, 1.25f), 14, 20);
+    // A low screen keeps the smaller size, so that a lesson does not break into too many pages.
+    public static float TextSize(in GameplayHudLayout layout) =>
+        Math.Clamp(16 * MathF.Min(MathF.Min(layout.Scale, 1.25f), layout.SafeArea.Height / 720), 14, 20);
     public static int BodyRows(in GameplayHudLayout layout) => Math.Max(1,
         (int)((GameplayGuidanceLayout.Resolve(layout, true).Height - Header - Footer) / (TextSize(layout) * 1.4f)));
     public static HudRect Control(in OnboardingPresentation state, int index)
@@ -22,7 +24,7 @@ public static class GuidanceCardLayout
         0 => GuidanceNavigation.PreviousSection, 1 => GuidanceNavigation.NextSection, 2 => GuidanceNavigation.Read,
         3 => GuidanceNavigation.PreviousPage, 4 => GuidanceNavigation.NextPage, 5 => GuidanceNavigation.Later, _ => GuidanceNavigation.None
     };
-    public static string Label(int index) => index switch { 0 => "PREV", 1 => "NEXT", 2 => "READ", 3 => "PAGE <", 4 => "PAGE >", 5 => "LATER", _ => "MINIMIZE" };
+    public static string Label(int index) => index switch { 0 => "Card.PREV", 1 => "Card.NEXT", 2 => "Card.READ", 3 => "Card.PAGE <", 4 => "Card.PAGE >", _ => "Card.LATER" };
     internal static IReadOnlyList<string> Pages(string body, in GameplayHudLayout layout)
     {
         var rect = GameplayGuidanceLayout.Resolve(layout, true);

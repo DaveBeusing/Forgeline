@@ -30,12 +30,12 @@ public sealed class UiArtworkCoverageTests
         JsonElement[] bindings = document.RootElement.GetProperty("bindings").EnumerateArray().ToArray();
         HashSet<string> roles = document.RootElement.GetProperty("sprites").EnumerateArray().Select(static s => s.GetProperty("logicalRole").GetString()!).ToHashSet(StringComparer.Ordinal);
         Type[] domains = [typeof(RtsUiIcon), typeof(GameplayAction), typeof(PlayerActionRequestKind), typeof(MainMenuCommand), typeof(PauseMenuCommand),
-            typeof(StrategicOverlayMode), typeof(FrontendSettingsSection), typeof(FrontendSettingsField), typeof(RtsCursorKind), typeof(RtsMinimapSymbolKind),
+            typeof(StrategicOverlayMode), typeof(FrontendSettingsSection), typeof(FrontendSettingsField), typeof(RtsMinimapSymbolKind),
             typeof(TacticalTargetingMode), typeof(BattlefieldSupplyStatus), typeof(PlayerCommandFeedbackState), typeof(UnitPresentationDamageState), typeof(BuildingPresentationState)];
         foreach (Type domain in domains)
         {
             JsonElement[] actual = bindings.Where(b => b.GetProperty("domain").GetString() == domain.Name).ToArray();
-            string[] expected = Enum.GetNames(domain).Where(static n => n != "None").Order(StringComparer.Ordinal).ToArray();
+            string[] expected = Enum.GetNames(domain).Where(n => n != "None" && !(domain == typeof(RtsUiIcon) && MapSymbolCatalog.IsSymbol(Enum.Parse<RtsUiIcon>(n)))).Order(StringComparer.Ordinal).ToArray();
             Assert.Equal(expected, actual.Select(static b => b.GetProperty("member").GetString()).Order(StringComparer.Ordinal).ToArray());
             foreach (JsonElement binding in actual) Assert.Contains(binding.GetProperty("role").GetString()!, roles);
         }
@@ -44,6 +44,17 @@ public sealed class UiArtworkCoverageTests
             JsonElement binding = Assert.Single(bindings, b => b.GetProperty("domain").GetString() == nameof(RtsUiIcon) && b.GetProperty("member").GetString() == definition.Icon.ToString());
             Assert.Equal(definition.AssetId, binding.GetProperty("legacyAssetId").GetString());
         }
+    }
+
+    [Fact]
+    public void EveryMapSymbolComesFromItsOwnCatalog()
+    {
+        using JsonDocument document = JsonDocument.Parse(File.ReadAllText(Path.Combine(Root, "assets/source/ui/directorate/symbols/symbols.catalog.json")));
+        // Every order and every form of the pointer has its sign in the same catalog.
+        Assert.Equal(Enum.GetNames<RtsCursorKind>().Select(OrderSigns.FileName), TacticalCursorSet.Roles);
+        IEnumerable<string> pointers = TacticalCursorSet.Roles.SelectMany(static role => TacticalCursorSet.Sizes.Select(size => $"ui.symbol.directorate.cursor_{role}.p{size}"));
+        Assert.Equal(MapSymbolCatalog.RequiredSprites.Concat(OrderSigns.RequiredSprites).Concat(pointers).Order(StringComparer.Ordinal),
+            document.RootElement.GetProperty("sprites").EnumerateArray().Select(static s => s.GetProperty("id").GetString()).Order(StringComparer.Ordinal));
     }
 
     [Fact]
@@ -67,7 +78,7 @@ public sealed class UiArtworkCoverageTests
             !waitingUnits.Contains(u.Id.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))))
             Verify("unit", unit.Id.Value, unit.Key, UnitPresentationCatalog.Get(unit.Id).MeshAssetId);
         string[] waiting = Waiting(nameof(BuildingId));
-        Assert.Equal(["14", "15", "16", "17", "18", "19", "20", "21"], waiting);
+        Assert.Equal(["14", "15", "16", "17", "18", "19", "20", "21", "24"], waiting);
         Assert.DoesNotContain(portraits, p => p.GetProperty("gameplayKind").GetString() == "building" &&
             waiting.Contains(p.GetProperty("gameplayId").GetUInt32().ToString(System.Globalization.CultureInfo.InvariantCulture)));
         foreach (BuildingDefinition building in DirectorateContent.CreateBuildingCatalog().Definitions.Where(b =>

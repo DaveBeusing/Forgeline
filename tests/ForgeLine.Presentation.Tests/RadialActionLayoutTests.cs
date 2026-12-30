@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Numerics;
 using Xunit;
 using ForgeLine.Core;
@@ -87,12 +88,40 @@ public sealed class RadialActionLayoutTests
             Assert.True(adjusted.Center.X+adjusted.OuterRadius+MathF.Max(8,layout.Gap)+cardWidth <= layout.SafeArea.Right+1);
     }
 
-    [Fact]
-    public void CompactTacticalTitlesRemainDistinctBeforeTooltipExpansion()
+    [Theory]
+    [InlineData("en-US")]
+    [InlineData("de-DE")]
+    public void NamesInTheRingStayDistinctAndFitTwoLines(string culture)
     {
-        var titles=Enumerable.Range(0,8).Select(i=>PlayerActionDockHudModel.ResolveRingItemTitle(PlayerActionPanelMode.Tactical,i,null,true)).ToArray();
-        Assert.Equal(8,titles.Distinct(StringComparer.OrdinalIgnoreCase).Count());
-        Assert.All(titles,title=>Assert.InRange(title.Length,1,5));
+        var before = CultureInfo.CurrentUICulture;
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
+        try
+        {
+            var actions = new PlayerActionSnapshot(new(1), new(2), [], 0, null, null,
+                tactical: new([new(1, 1)], 1, 1, 0, 0, 0, false, false, default, default, [], []));
+            string[][] menus =
+            [
+                [.. Enumerable.Range(0, 26).Select(i => PlayerActionDockHudModel.ResolveItemTitle(PlayerActionPanelMode.Tactical, i, actions))],
+                [.. InitialBuildingDefinitions.CreateCatalog().Definitions.Select(definition => definition.DisplayName)],
+                [.. DirectorateContent.CreateUnitCatalog().Definitions.Select(definition => definition.DisplayName)],
+                [.. DirectorateTechnologyDefinitions.CreateCatalog().Definitions.Select(definition => definition.DisplayName)],
+                [.. Enum.GetValues<ConveyorModule>().Select(module => "Conveyor / " + ConveyorGeometry.Name(module))]
+            ];
+            Span<Range> lines = stackalloc Range[2];
+            var tight = new List<string>();
+            foreach (var menu in menus)
+            {
+                var names = menu.Select(HudText.Short).ToArray();
+                Assert.Equal(names.Length, names.Distinct(StringComparer.OrdinalIgnoreCase).Count());
+                foreach (string name in names)
+                {
+                    PlayerActionRingHudRenderer.WrapRing(name, 76, 1, true, lines, out float size);
+                    if (size != 14) tight.Add(name);
+                }
+            }
+            Assert.True(tight.Count == 0, "Longer than two lines of 14 pixels: " + string.Join(", ", tight));
+        }
+        finally { CultureInfo.CurrentUICulture = before; }
     }
 
     [Fact]
@@ -124,7 +153,7 @@ public sealed class RadialActionLayoutTests
         int width, int height, uint dpi, float uiScale)
     {
         var hud = GameplayHudLayout.Create(width, height, dpi, uiScale);
-        Span<HudRect> occupied = stackalloc HudRect[8];
+        Span<HudRect> occupied = stackalloc HudRect[9];
 
         RadialActionLayout.ResolveObstacles(occupied, hud);
         Assert.True(occupied[7].IsEmpty);

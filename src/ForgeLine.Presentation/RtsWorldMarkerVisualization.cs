@@ -80,9 +80,10 @@ public static class RtsWorldMarkerVisualization
         Vector3 elevated = position + Vector3.UnitY * 0.2f;
         if (valid)
         {
-            draw.Circle(elevated, 4.0f, color, 20);
-            draw.Line(elevated - Vector3.UnitX * 6.0f, elevated + Vector3.UnitX * 6.0f, color);
-            draw.Line(elevated - Vector3.UnitZ * 6.0f, elevated + Vector3.UnitZ * 6.0f, color);
+            // The corners of a selection frame, closed around the place, and a cross in the middle.
+            DrawFrame(draw, elevated, 6.0f, color);
+            draw.Line(elevated - Vector3.UnitX * 1.5f, elevated + Vector3.UnitX * 1.5f, color);
+            draw.Line(elevated - Vector3.UnitZ * 1.5f, elevated + Vector3.UnitZ * 1.5f, color);
             return;
         }
         Vector3 diagonal = new(4.0f, 0.0f, 4.0f);
@@ -91,10 +92,23 @@ public static class RtsWorldMarkerVisualization
         draw.Line(elevated - antiDiagonal, elevated + antiDiagonal, color);
     }
 
+    /// <summary>Four corners around a place on the ground, eight lines.</summary>
+    internal static void DrawFrame(DebugDraw draw, Vector3 middle, float half, Vector4 color)
+    {
+        float arm = half * 0.6f;
+        for (int corner = 0; corner < 4; corner++)
+        {
+            float x = corner is 0 or 3 ? -1 : 1, z = corner < 2 ? -1 : 1;
+            Vector3 outer = middle + new Vector3(x * half, 0, z * half);
+            draw.Line(outer, outer - Vector3.UnitX * (x * arm), color);
+            draw.Line(outer, outer - Vector3.UnitZ * (z * arm), color);
+        }
+    }
+
     public static void DrawInvalidFootprint(DebugDraw draw, in AxisAlignedBounds bounds, Vector4 color)
     {
         ArgumentNullException.ThrowIfNull(draw);
-        float y = bounds.Maximum.Y + 0.1f;
+        float y = bounds.Minimum.Y + 0.1f;
         draw.Line(new(bounds.Minimum.X, y, bounds.Minimum.Z), new(bounds.Maximum.X, y, bounds.Maximum.Z), color);
         draw.Line(new(bounds.Minimum.X, y, bounds.Maximum.Z), new(bounds.Maximum.X, y, bounds.Minimum.Z), color);
     }

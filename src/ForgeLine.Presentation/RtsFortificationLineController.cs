@@ -106,7 +106,7 @@ public sealed class RtsFortificationLineController
         SimulationTick tick = snapshot?.Tick ?? default;
         const string hint = "HOLD LEFT AND DRAG A LINE / Q E ROTATE / ESC CANCEL";
         if (!Current)
-            return new(PlacementContextState.Pending, title, "PLACEMENT CHECK PENDING", hint, SessionId: session, Tick: tick);
+            return new(PlacementContextState.Pending, title, "CHECKING THE LOCATION", hint, SessionId: session, Tick: tick);
 
         int valid = Segments.Count(static segment => segment.IsValid);
         if (valid == 0)

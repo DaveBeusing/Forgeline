@@ -281,7 +281,11 @@ internal static class VisualReferenceCapture
                     using var water = new WaterRenderer(graphics, ground.PresentationProfile.Water, lighting, profile.TerrainDetail, profile.VegetationMotion, ground.PresentationProfile.Surroundings) { Color = biome.Water };
                     try
                     {
-                    using var hud = new GameplayHudRenderer(graphics, catalog) { River = ground.PresentationProfile.Water?.Reaches ?? [] };
+                    using var hud = new GameplayHudRenderer(graphics, catalog)
+                    {
+                        Chart = uiScenario == UiReferenceScenario.World ? null : Task.FromResult(MapChart.Create(fixture.Map?.Battlefield ?? CentralDivideBattlefield.Create(),
+                            terrain, ground.PresentationProfile.Water?.Reaches ?? [], fixture.Snapshot.ChunkDecorations))
+                    };
                     try
                     {
                     using var frontend = UiReferenceStates.IsFrontend(uiScenario) ? new FrontendOverlayRenderer(graphics) : null;
@@ -299,7 +303,7 @@ internal static class VisualReferenceCapture
                         while (frontend.BackgroundDiagnostics.State == "Loading" && deadline.Elapsed < TimeSpan.FromSeconds(15));
                         if (frontend.BackgroundDiagnostics.State != "Ready") throw new InvalidDataException("Requested cinematic background is unavailable.");
                     }
-                    using var selection = new DebugDrawRenderer(graphics, depthEnabled: false, lineWidthPixels: 3);
+                    using var selection = new DebugDrawRenderer(graphics, depthEnabled: false, lineWidthPixels: 3, edgePixels: RtsSelectionVisualStyle.EdgePixels);
                     using var borderRenderer = new DebugDrawRenderer(graphics, depthEnabled: true, lineWidthPixels: 2);
                     try
                     {
@@ -420,7 +424,7 @@ internal static class VisualReferenceCapture
                         if (panel.Ring.UsesRing)
                         {
                             var ringLayout=GameplayHudLayout.Create(context.Width,context.Height,rasterDpi,uiScale);
-                            Span<HudRect> ringOccupied=stackalloc HudRect[8];
+                            Span<HudRect> ringOccupied=stackalloc HudRect[9];
                             RadialActionLayout.ResolveObstacles(ringOccupied,ringLayout,captureUx.Onboarding,operations,groups,ActionableAlertLayout.Resolve(snapshot,ringLayout),panel.UnitMenu);
                             panel=panel with { Ring=panel.Ring.Project(world,camera,1,snapshot,ringLayout,ringOccupied) };
                         }

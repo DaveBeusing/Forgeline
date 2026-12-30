@@ -6,10 +6,14 @@ namespace ForgeLine.Presentation;
 public readonly record struct RadialActionLayout(Vector2 Anchor, Vector2 Center, float InnerRadius, float OuterRadius, int Count)
 {
     public const float GapRadians = .045f;
+    /// <summary>Depth of the controls at scale 1. Where it does not fit, the ring gets as narrow as <see cref="CompactDepth"/>.</summary>
+    private const float Depth = 116, CompactDepth = 96;
+    /// <summary>Size of the text and the signs. Without a value it follows from the depth.</summary>
+    public float ContentScale { get => field > 0 ? field : (OuterRadius - InnerRadius) / CompactDepth; init; }
     public bool IsValid => Count is >= 1 and <= 8 && float.IsFinite(Center.X) && float.IsFinite(Center.Y) &&
         float.IsFinite(Anchor.X) && float.IsFinite(Anchor.Y) && float.IsFinite(InnerRadius) &&
         float.IsFinite(OuterRadius) && InnerRadius > 0 && OuterRadius > InnerRadius;
-    public float LabelHalfWidth => InnerRadius < 80 * ((OuterRadius - InnerRadius) / 96) ? 30 * ((OuterRadius - InnerRadius) / 96) : 38 * ((OuterRadius - InnerRadius) / 96);
+    public float LabelHalfWidth => (OuterRadius - InnerRadius) / CompactDepth * (InnerRadius < 80 * ContentScale ? 30 : 38);
     public float Step => MathF.Tau / Count;
     public float Start(int slot) => -MathF.PI / 2 - Step / 2 + slot * Step + GapRadians / 2;
     public float End(int slot) => Start(slot) + Step - GapRadians;
@@ -49,14 +53,15 @@ public readonly record struct RadialActionLayout(Vector2 Anchor, Vector2 Center,
     public static void ResolveObstacles(Span<HudRect> occupied, in GameplayHudLayout layout,
         OnboardingPresentation? onboarding = null, OperationsView operations = default, CombatGroupOverviewView? groups = null, NotificationStackLayout? notifications = null, UnitMenuView unitMenu = default)
     {
-        if (occupied.Length != 8) throw new ArgumentException("Ring obstacle storage must contain eight rectangles.",nameof(occupied));
+        if (occupied.Length != 9) throw new ArgumentException("Ring obstacle storage must contain nine rectangles.",nameof(occupied));
         occupied[0]=layout.TopStatusBar;
         occupied[1]=layout.GroupOverviewBounds(groups);
         occupied[2]=layout.Minimap;
-        occupied[3]=default;
+        occupied[3]=layout.PageKeyColumn;
         occupied[4]=notifications?.PaintedBounds ?? layout.NotificationBounds();
         occupied[5]=onboarding?.VisiblePanel ?? default;
         occupied[6]=onboarding?.Tab ?? default;
+        occupied[8]=layout.CrewBounds;
         occupied[7]=operations.Open && !operations.Suppressed ? OperationsLayout.Panel(layout) : unitMenu.Open ? unitMenu.Bounds : default;
     }
 
@@ -67,13 +72,8 @@ public readonly record struct RadialActionLayout(Vector2 Anchor, Vector2 Center,
             footprintRadius < 0 || !float.IsFinite(hud.Scale) || hud.Scale <= 0 || count is < 1 or > 8 ||
             !hud.SafeArea.Contains(anchor)) return default;
         float preferred = Math.Clamp(hud.Scale, 1, 1.75f);
-        for (int attempt = 0; attempt < 5; attempt++)
-        {
-            float scale = preferred + (1 - preferred) * attempt / 4;
-            float inner = Math.Clamp(footprintRadius + 10 * scale, 80 * scale, (100 - attempt * 5) * scale);
-            var fit = TryFit(anchor, inner, inner + 96 * scale, hud.SafeArea, occupied, count);
-            if (fit.IsValid) return fit;
-        }
+        var regular = TryFitDepths(anchor, footprintRadius, preferred, hud.SafeArea, occupied, count);
+        if (regular.IsValid) return regular;
         // Preserve fourteen-pixel type and the full control band; a narrower label box
         // permits the compact inner hole when expanded hints occupy the left corner.
         return TryFit(anchor, 60, 156, hud.SafeArea, occupied, count);
@@ -92,16 +92,26 @@ public readonly record struct RadialActionLayout(Vector2 Anchor, Vector2 Center,
         {
             Width = MathF.Max(0, hud.SafeArea.Width - inspectorWidth - gap)
         };
-        float preferred = Math.Clamp(hud.Scale, 1, 1.75f);
+        var regular = TryFitDepths(anchor, footprintRadius, Math.Clamp(hud.Scale, 1, 1.75f), restricted, occupied, 8);
+        if (regular.IsValid) return regular;
+        var compact = TryFit(anchor, 60, 156, restricted, occupied, 8);
+        return compact.IsValid ? compact : ordinary;
+    }
+
+    private static RadialActionLayout TryFitDepths(Vector2 anchor, float footprintRadius, float preferred, in HudRect safe,
+        ReadOnlySpan<HudRect> occupied, int count)
+    {
+        float hole = Math.Clamp(footprintRadius + 10 * preferred, 80 * preferred, 100 * preferred);
+        var wide = TryFit(anchor, hole, hole + Depth * preferred, safe, occupied, count);
+        if (wide.IsValid) return wide with { ContentScale = preferred };
         for (int attempt = 0; attempt < 5; attempt++)
         {
             float scale = preferred + (1 - preferred) * attempt / 4;
             float inner = Math.Clamp(footprintRadius + 10 * scale, 80 * scale, (100 - attempt * 5) * scale);
-            var fit = TryFit(anchor, inner, inner + 96 * scale, restricted, occupied, 8);
+            var fit = TryFit(anchor, inner, inner + CompactDepth * scale, safe, occupied, count);
             if (fit.IsValid) return fit;
         }
-        var compact = TryFit(anchor, 60, 156, restricted, occupied, 8);
-        return compact.IsValid ? compact : ordinary;
+        return default;
     }
 
     private static RadialActionLayout TryFit(Vector2 anchor, float inner, float outer, in HudRect safe,

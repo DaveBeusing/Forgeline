@@ -37,6 +37,7 @@ internal sealed class WindowsWindow : IWindow
     private WindowsWindowIcons? _icons;
     private readonly Dictionary<WindowCursorImage, nint> _cursors = new();
     private nint _cursor;
+    private const int MaximumCursors = 64; // sixteen forms in four sizes
     internal nint CursorHandle => _cursor;
     internal int CursorCount => _cursors.Count;
 
@@ -55,7 +56,7 @@ internal sealed class WindowsWindow : IWindow
         nint next = 0;
         if (image is not null && !_cursors.TryGetValue(image, out next))
         {
-            if (_cursors.Count >= 44) throw new InvalidOperationException("Native pointer cache capacity exceeded.");
+            if (_cursors.Count >= MaximumCursors) throw new InvalidOperationException("Native pointer cache capacity exceeded.");
             byte[] bytes = image.Resource();
             next = WindowsNative.CreateIconFromResourceEx(bytes, (uint)bytes.Length, 0, 0x00030000, image.Size, image.Size, 0);
             if (next == 0) throw CreateLastErrorException("Unable to create the native tactical cursor.");
@@ -503,6 +504,8 @@ internal sealed class WindowsWindow : IWindow
                 if (_isFocused) EnqueueObservedInput(PlatformInputEvent.Text((char)wParam));
                 return 0;
 
+            // Windows reports F10 as a system key, because it opens the menu of a window. Combinations with Alt stay with Windows.
+            case WindowsNative.WmSysKeyDown when wParam == WindowsNative.VkF10:
             case WindowsNative.WmKeyDown:
                 if (TryMapKey(wParam, lParam, out PlatformKey keyDown))
                 {
@@ -513,6 +516,7 @@ internal sealed class WindowsWindow : IWindow
 
                 break;
 
+            case WindowsNative.WmSysKeyUp when wParam == WindowsNative.VkF10:
             case WindowsNative.WmKeyUp:
                 if (TryMapKey(wParam, lParam, out PlatformKey keyUp))
                 {

@@ -17,23 +17,21 @@ internal sealed class PolicyTemplateDetailText
         if (_initialized && _view == view && _width == width && _size == size) return;
         _initialized = true; _view = view; _width = width; _size = size;
         var text = new StringBuilder();
-        text.AppendLine(view.Feedback);
-        text.Append("SLOT ").Append(view.Slot + 1).Append(view.Dirty ? " / LOCAL DRAFT" :
-            view.Saved ? " / SAVED LOCALLY" : " / EMPTY").Append(" / ").AppendLine(view.Draft.Label);
-        if (view.Rows.Count == 0)
-            text.AppendLine("Select one source and COPY SOURCE repeatedly to choose its resource or recipe. Adjust fields, SAVE SLOT, select target facilities, PREVIEW, then APPLY PREVIEW. Saving alone sends no command.");
+        Line(HudText.Say(view.Feedback));
+        Line($"{HudText.Get("Template.Place")} {view.Slot + 1}: {view.Draft.Label}");
+        if (view.Rows.Count == 0) Line(HudText.Get("Template.Help"));
         else
             for (int i = 0; i < view.Rows.Count; i++)
             {
                 var row = view.Rows[i];
-                text.Append("TARGET ").Append(i + 1).Append('/').Append(view.Rows.Count).Append(' ')
-                    .Append(row.Name).Append(" / ").AppendLine(row.State.ToString());
-                text.Append("BEFORE: ").AppendLine(row.Before);
-                text.Append("AFTER: ").AppendLine(row.After);
-                text.AppendLine(row.Reason.Length == 0 ? "READY / NOTHING APPLIED BY PREVIEW" : row.Reason);
+                Line($"{i + 1} / {view.Rows.Count} {row.Name}: {HudText.Get("Row." + row.State)}");
+                Line($"{HudText.Get("Template.Before")}: {row.Before}");
+                Line($"{HudText.Get("Template.After")}: {row.After}");
+                Line(row.Reason.Length == 0 ? HudText.Get("Template.Ready") : HudText.Say(row.Reason));
             }
-        if (view.Omitted > 0) text.Append(view.Omitted).AppendLine(" selected targets omitted: maximum 32. They receive no command.");
-        text.AppendLine("Queue confirmation is not manufactured stock or delivered cargo. Existing queues, active rules and manually disabled policies are preserved. Rejections are never automatically retried.");
+        if (view.Omitted > 0) Line($"{view.Omitted} {HudText.Get("Template.Omitted")}");
+        Line(HudText.Get("Template.Note"));
+        void Line(string line) => text.Append(line).Append('\n');
         string content = text.ToString();
         int count = 0, offset = 0;
         while (offset < content.Length)

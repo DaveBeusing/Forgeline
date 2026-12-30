@@ -86,7 +86,58 @@ public enum RtsUiIcon : byte
     StatusFuel,
     StatusAmmunition,
     StatusPower,
-    StatusAlert
+    StatusAlert,
+    // Military map symbols: units first, then everything from SymbolCommand on is a building.
+    SymbolUnidentified,
+    SymbolInfantry,
+    SymbolMachineGun,
+    SymbolAntiTank,
+    SymbolMortar,
+    SymbolMarksman,
+    SymbolMedic,
+    SymbolEngineer,
+    SymbolReconnaissance,
+    SymbolArmor,
+    SymbolLightArmor,
+    SymbolHeavyArmor,
+    SymbolInfantryCarrier,
+    SymbolArtillery,
+    SymbolAirDefence,
+    SymbolCargo,
+    SymbolSupply,
+    SymbolHelicopter,
+    SymbolAircraft,
+    SymbolDrone,
+    SymbolObserver,
+    SymbolAssault,
+    SymbolPatrolVehicle,
+    SymbolTroopTruck,
+    SymbolTroopCarrier,
+    SymbolMissileCarrier,
+    SymbolDroneTeam,
+    SymbolAttackDrone,
+    SymbolJamming,
+    SymbolCommand,
+    SymbolRadar,
+    SymbolExtraction,
+    SymbolSmelter,
+    SymbolRefinery,
+    SymbolElectronics,
+    SymbolAmmunition,
+    SymbolVehicleProduction,
+    SymbolInfantryProduction,
+    SymbolStorage,
+    SymbolLogisticsHub,
+    SymbolSupplyDepot,
+    SymbolPower,
+    SymbolFortification,
+    SymbolGunPosition,
+    SymbolFlakPosition,
+    SymbolAidStation,
+    SymbolBarbedWire,
+    SymbolTankTraps,
+    SymbolMinefield,
+    SymbolBunker
 }
 
 public enum RtsUiGlyph : byte
@@ -180,7 +231,11 @@ public enum RtsCursorKind : byte
     Supply,
     Invalid,
     Pan,
-    DragSelect
+    DragSelect,
+    /// <summary>A click sends the selected squads into this vehicle or position.</summary>
+    Enter,
+    /// <summary>A click names an area, not one target.</summary>
+    AreaFire
 }
 
 public enum StrategicOverlayMode : byte
@@ -233,7 +288,9 @@ public readonly record struct RtsCursorContext(
     bool MovementTargetValid = true,
     bool PointerCaptured = false,
     bool MovementSelectionSupported = true,
-    bool SupplyTargetSupported = false);
+    bool SupplyTargetSupported = false,
+    bool EnterOffered = false,
+    bool WorkOffered = false);
 
 public static class RtsCursorResolver
 {
@@ -273,7 +330,7 @@ public static class RtsCursorResolver
             {
                 TacticalTargetingMode.Attack => RtsCursorKind.Attack,
                 TacticalTargetingMode.AttackMove or TacticalTargetingMode.Hunt => RtsCursorKind.AttackMove,
-                TacticalTargetingMode.FireMission or TacticalTargetingMode.SuppressArea => RtsCursorKind.Attack,
+                TacticalTargetingMode.FireMission or TacticalTargetingMode.SuppressArea => RtsCursorKind.AreaFire,
                 TacticalTargetingMode.Retreat or TacticalTargetingMode.Rally or TacticalTargetingMode.Unload or TacticalTargetingMode.BringTo or TacticalTargetingMode.Protect or
                     TacticalTargetingMode.Drone or TacticalTargetingMode.DroneCircle => RtsCursorKind.Move,
                 _ => RtsCursorKind.Default
@@ -284,6 +341,9 @@ public static class RtsCursorResolver
         {
             return RtsCursorKind.Supply;
         }
+
+        if (context.EnterOffered) return RtsCursorKind.Enter;
+        if (context.WorkOffered) return RtsCursorKind.Repair;
 
         if (context.HoveredSelectable)
         {
@@ -325,15 +385,20 @@ public static class RtsUiIconCatalog
         Definitions.Values;
 
     public static RtsUiIconDefinition Get(RtsUiIcon icon) =>
-        Definitions.TryGetValue(icon, out RtsUiIconDefinition definition)
+        TryGet(icon, out RtsUiIconDefinition definition)
             ? definition
             : throw new KeyNotFoundException(
                 $"RTS UI icon '{icon}' has no definition.");
 
     public static bool TryGet(
         RtsUiIcon icon,
-        out RtsUiIconDefinition definition) =>
-        Definitions.TryGetValue(icon, out definition);
+        out RtsUiIconDefinition definition)
+    {
+        if (!MapSymbolCatalog.IsSymbol(icon)) return Definitions.TryGetValue(icon, out definition);
+        // Without prepared artwork a symbol falls back to the glyph of its simple picture.
+        definition = Definitions[MapSymbolCatalog.Picture(icon)] with { Icon = icon, ShortLabel = MapSymbolCatalog.Label(icon) };
+        return true;
+    }
 
     public static RtsUiIcon ResolveCursor(RtsCursorKind cursor) =>
         cursor switch
@@ -365,28 +430,14 @@ public static class RtsUiIconCatalog
         UnitPresentationCatalog.TryGet(unit, out UnitPresentationDefinition? definition) ? definition.Icon : RtsUiIcon.UnitInfantry;
 
     public static RtsUiIcon ResolveBuildingRole(BuildingId building) =>
-        building.Value>=ConveyorGeometry.MenuBase ? RtsUiIcon.CommandBuild :
-        building switch
-        {
-            var id when id == BuildingIds.CommandCore || id == BuildingIds.Radar =>
-                RtsUiIcon.BuildingCommand,
-            var id when id == BuildingIds.Extractor => RtsUiIcon.BuildingExtraction,
-            var id when id == BuildingIds.Smelter ||
-                        id == BuildingIds.Refinery ||
-                        id == BuildingIds.ElectronicsPlant ||
-                        id == BuildingIds.AmmunitionPlant =>
-                RtsUiIcon.BuildingProcessing,
-            var id when id == BuildingIds.VehicleFactory || id == BuildingIds.Barracks =>
-                RtsUiIcon.BuildingFactory,
-            var id when id == BuildingIds.StorageDepot => RtsUiIcon.BuildingStorage,
-            var id when id == BuildingIds.SupplyDepot || id == BuildingIds.LogisticsHub || id == BuildingIds.AidStation =>
-                RtsUiIcon.BuildingSupply,
-            var id when id == BuildingIds.PowerPlant => RtsUiIcon.BuildingPower,
-            var id when id == BuildingIds.Trench || id == BuildingIds.BarrierWall || id == BuildingIds.BarbedWire || id == BuildingIds.TankTraps || id == BuildingIds.Minefield || id == BuildingIds.Bunker => RtsUiIcon.CommandHold,
-            var id when id == BuildingIds.WeaponPosition => RtsUiIcon.UnitArtillery,
-            var id when id == BuildingIds.AirDefencePosition => RtsUiIcon.UnitAirDefence,
-            _ => RtsUiIcon.BuildingStorage
-        };
+        building.Value >= ConveyorGeometry.MenuBase ? RtsUiIcon.CommandBuild :
+        MapSymbolCatalog.Building(building) is var symbol && MapSymbolCatalog.IsType(symbol) ? MapSymbolCatalog.Picture(symbol) : RtsUiIcon.BuildingStorage;
+
+    /// <summary>The military symbol of a unit type for lists. Settings can show it as a simple picture.</summary>
+    public static RtsUiIcon ResolveUnitSymbol(UnitId unit) => MapSymbolCatalog.Unit(unit);
+
+    public static RtsUiIcon ResolveBuildingSymbol(BuildingId building) =>
+        building.Value >= ConveyorGeometry.MenuBase ? RtsUiIcon.CommandBuild : MapSymbolCatalog.Building(building);
 
     public static RtsUiIcon ResolveWorldResource(WorldVisualId visual) =>
         visual switch

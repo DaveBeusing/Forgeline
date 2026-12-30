@@ -352,7 +352,7 @@ def enum_members(path, name):
 GAMEPLAY = dict(zip("Build Process Units Logistics Supply Combat Technology NextItem PrimarySetting SecondarySetting Decrease Increase Activate CancelJob FocusBase Formation Overlay Minimap Pause CorePlacement PowerPlacement ExtractorPlacement StoragePlacement SmelterPlacement RotatePlacement Demolish".split(),
                     "command.build building_role.processing unit_role.infantry unit_role.logistics command.supply command.attack utility.research utility.next_item utility.primary_setting utility.secondary_setting utility.decrease utility.increase status.activate command.cancel building_role.command utility.formation utility.overlay utility.minimap utility.pause building_role.command building_role.power building_role.extraction building_role.storage building_role.processing utility.rotate status.destroyed".split()))
 GAMEPLAY.update({"Attack":"command.attack","AttackMove":"command.attack_move","Stop":"command.stop","Hold":"command.hold","Retreat":"command.retreat","FireMission":"command.fire_mission","CancelFireMission":"command.cancel","RetreatToRecovery":"command.retreat"})
-GAMEPLAY.update({"NextAlert":"utility.next_item","SlowerGame":"utility.decrease","FasterGame":"utility.increase","SightPreview":"utility.overlay","ReverseMove":"command.retreat","SuppressArea":"command.fire_mission","FollowSelection":"utility.group"})
+GAMEPLAY.update({"NextAlert":"utility.next_item","SlowerGame":"utility.decrease","FasterGame":"utility.increase","SightPreview":"utility.overlay","ReverseMove":"command.retreat","SuppressArea":"command.fire_mission","AcknowledgeAlerts":"utility.info","ReducedInterface":"utility.display","HideInterface":"utility.display","FollowSelection":"utility.group"})
 REQUESTS = dict(zip("BeginBuildingPlacement QueueProduction SetProductionPaused CancelProduction QueueUnitProduction CancelUnitProduction SetStockPolicy RemoveStockPolicy SetAutomaticResupplyPolicy RequestResupply BeginAttackTargeting BeginAttackMoveTargeting SubmitStopCombat SubmitHoldPosition BeginRetreatTargeting BeginFireMissionTargeting CancelFireMission SubmitAttack SubmitAttackMove SubmitRetreat SubmitFireMissionCoordinate SubmitFireMissionContact Surrender SetSupplyPriority SubmitRetreatToRecovery StartTechnologyResearch CancelTechnologyResearch CreateCargoConvoy DissolveCargoConvoy".split(),
                     "command.build building_role.factory command.production_pause command.cancel_production command.unit_production command.cancel_unit_production command.stock command.remove_stock command.automatic_resupply command.supply command.attack command.attack_move command.stop command.hold command.retreat command.fire_mission command.cancel_fire_mission command.attack command.attack_move command.retreat command.fire_mission command.fire_mission command.surrender command.priority command.recovery utility.research command.cancel_research utility.group command.cancel".split()))
 REQUESTS.update({"RepeatUnitProduction":"utility.next_item"})
@@ -404,7 +404,7 @@ def author_role(role, entries):
                'width':size,'height':size,'insets':[0]*4,'contentPadding':[0]*4,'minimumSize':[size,size],
                'scaling':'fixed','edgePolicy':'stretch','centerPolicy':'stretch','alphaMode':'straight',
                'sha256':sha(file),'editableSha256':sha(master),'visibleBounds':list(image.getbbox()),
-               'availability':'intentionally_unavailable' if unavailable else 'inspection_only' if family=='cursor' and size==16 else 'runtime_required'}
+               'availability':'intentionally_unavailable' if unavailable else 'inspection_only' if family=='cursor' else 'runtime_required'}
         if family=='cursor':
             entry['hotspot']=[round(8*size/64),round(6*size/64)];entry['activation']='source_only_no_cursor_enabled'
             entry['minimumIntendedDisplaySize']=24
@@ -475,7 +475,6 @@ def main():
         ('BuildingPresentationState','src/ForgeLine.Presentation/BuildingPresentationCatalog.cs',{'ConstructionFoundation':'status.construction','ConstructionFrame':'status.construction','ConstructionShell':'status.construction','Operational':'status.operational','Idle':'status.idle','Unpowered':'status.unpowered','Damaged':'status.damaged','Critical':'status.critical','Destroyed':'status.destroyed'})]:
         assert set(mapping)==set(enum_members(path,domain))-{'None'}
         bindings.extend({'domain':domain,'member':member,'role':role,'availability':'runtime_required'} for member,role in mapping.items())
-    bindings.extend({'domain':'RtsCursorKind','member':name,'role':f'cursor.{name.lower() if name not in ("AttackMove","DragSelect") else {"AttackMove":"attack_move","DragSelect":"drag_select"}[name]}','availability':'runtime_required'} for name in enum_members('src/ForgeLine.Presentation/RtsInformationLayer.cs','RtsCursorKind'))
     bindings.extend({'domain':'RtsMinimapSymbolKind','member':member,'role':role.replace('minimap.','marker.'),'availability':'runtime_required'} for member,role in [(name.removeprefix('Minimap'),role) for name,role in legacy if role.startswith('minimap.')])
     for member in enum_members('src/ForgeLine.UI/FrontendInteraction.cs','FrontendSettingsField'):
         role='utility.audio' if member.startswith(('UiSound', 'WorldSound', 'MasterSound', 'AlertSound', 'AmbienceSound')) else 'utility.bindings' if member.startswith('Binding') else 'utility.info' if member=='Onboarding' else 'utility.general' if member in ('CameraSpeed','ZoomToPointer','CameraSmoothing','NormalSpeedOnAlert','EdgeScroll','ReducedUiMotion','TooltipDelay') else 'utility.display'
@@ -507,12 +506,12 @@ def main():
                                       {'domain':'UnitId','member':'11','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
                                       {'domain':'UnitId','member':'12','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
                                       {'domain':'UnitId','member':'10','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
+                                      {'role':'cursor.*','reason':'Replaced by the pointers of build/Author-MapSymbols.py; kept as a source, no runtime definitions.'},
                                       {'domain':'UnitId','member':'20','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
                                       {'domain':'UnitId','member':'40','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
                                       {'domain':'UnitId','member':'41','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
                                       {'domain':'UnitId','member':'42','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
                                       {'domain':'UnitId','member':'43','reason':'Portrait awaits a capture on reference hardware; the interface shows the role icon.'},
-                                      {'role':'cursor.*.p16','reason':'Inspection-only: action badge is too small; intended cursor sizes begin at 24 pixels; no runtime definitions.'},
                                       {'role':'command.patrol','reason':'Legacy icon role exists; no implemented patrol submission; source-only, no texture registration.'}],
              'privacy':'Detected contacts use only generic contact geometry; portraits require permitted identification. Markers never infer an enemy class.',
              'nativePortraitCapture':capture}

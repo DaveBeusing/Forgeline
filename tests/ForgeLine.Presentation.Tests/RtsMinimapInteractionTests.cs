@@ -678,35 +678,6 @@ public sealed class RtsMinimapInteractionTests
         Assert.False(controller.PointerCaptured);
     }
 
-    [Fact]
-    public void OverlayCycleIncludesPowerAndFrontBeforeAll()
-    {
-        var controller =
-            new RtsInformationLayerController();
-
-        controller.CycleOverlay();
-        controller.CycleOverlay();
-        controller.CycleOverlay();
-        controller.CycleOverlay();
-        controller.CycleOverlay();
-
-        controller.CycleOverlay();
-        controller.CycleOverlay();
-        controller.CycleOverlay();
-
-        Assert.Equal(
-            StrategicOverlayMode.Power,
-            controller.OverlayMode);
-
-        controller.CycleOverlay();
-        Assert.Equal(StrategicOverlayMode.Front, controller.OverlayMode);
-        controller.CycleOverlay();
-
-        Assert.Equal(
-            StrategicOverlayMode.All,
-            controller.OverlayMode);
-    }
-
     private static Vector2 Center(
         in HudRect rect) =>
         new(

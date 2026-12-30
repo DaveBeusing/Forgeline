@@ -64,9 +64,9 @@ All sizes are given for 1920 × 1080 and grow with the interface scale.
 | Page keys | left edge, 176 × 36 each |
 | Warnings | upper right, 380 wide |
 | Map | lower right, 280 wide |
-| Selected unit or building | bottom centre, 880 × 178 |
+| Selected unit or building | bottom centre, 780 × 154 |
 | Groups | lower left, 440 wide |
-| Covered part of the picture | at most 22 %, with a selection |
+| Covered part of the picture | at most 22 % at 1920 × 1080, without an open page |
 
 The middle of the picture stays free. A panel that opens on demand uses the left side and does not move the others.
 
@@ -143,15 +143,29 @@ Frames follow the public standard, filled with the colour of the side and with a
 
 Old and uncertain reports are not filled, and their frame is broken. Their age stands beside them. Dots above the frame give the size of a group, the bar below its strength. A symbol never shows more than the player's side knows.
 
+[Table of all symbols](evidence/map-symbols/table.png). They are drawn by `build/Author-MapSymbols.py`; afterwards `build/Author-UiAtlas.py` packs them. `MapSymbolCatalog` assigns a sign to every unit and building type.
+
+A new type needs a line there, otherwise `MapSymbolTests` fails. Signs for machine gun, anti-tank, mortar, marksman, medic, light tank, infantry carrier, air defence, helicopter, aircraft and drone are ready. A new sign needs a drawing in the script, an entry in `RtsUiIcon` in the same order, a simple picture in `MapSymbolCatalog.Picture`, and its name in both `MapSymbolText` files.
+
+| Members | Mark above the frame |
+| ---: | :--- |
+| 2 to 3 | two dots |
+| 4 to 9 | three dots |
+| 10 to 29 | one stroke |
+| 30 to 89 | two strokes |
+| 90 and more | three strokes |
+
 ## Warnings
 
 | Level | Mark | Meaning | Behaviour |
 | :--- | :--- | :--- | :--- |
-| Warning | red square | Act now, or something is lost | On top, tinted field, may flash 3 to 5 times per second until acknowledged |
+| Warning | red square | Act now, or something is lost | On top, tinted field, flashes 3 times per second until acknowledged |
 | Caution | yellow triangle | Something is slowed down | Steady |
 | Advice | white ring | Good to know | Steady, leaves by itself |
 
 Each entry names the problem in one line and the place in a second one. At most three are visible, the most important one first. Nothing flashes when reduced motion is on. The titles are 15 pixels high and smaller than the standard asks for warnings, because the picture must stay free; mark, field and sound make up for it.
+
+The [command station](GraphicalBattlefieldHud.md#command-station), the [crew display](GraphicalBattlefieldHud.md#crew-display), the [marks and words for aiming](GraphicalBattlefieldHud.md#aiming), the [action ring and the hover card](GraphicalBattlefieldHud.md#action-ring-and-hover-card), the [situation map](GraphicalBattlefieldHud.md#situation-map) and the [warning panel](ActionableAlertsAndStrategicMap.md#warning-panel) follow these rules in the game.
 
 ## Motion and sound
 

@@ -179,7 +179,7 @@ internal static class BattlefieldHudCapture
         var alerts = new AlertLifecycleTracker().Capture(source.SessionId, experience, [default, default, owned, owned, owned]);
         var operations = new OperationsSnapshot(source.SessionId, source.Tick, experience.Player,
             [new(owned, "Vehicle Factory", OperationsCategory.Production, "BLOCKED", "STEEL SHORTAGE",
-                "Required steel is below the captured queue requirement.", 2, 12, 200, 500, 300, null, null, PlayerActionPanelMode.UnitProduction)],
+                "INPUT STOCK INSUFFICIENT - CHECK LOGISTICS", 2, 12, 200, 500, 300, null, null, PlayerActionPanelMode.UnitProduction)],
             [new(ResourceIds.Steel, "Steel", 12, null)], [], 1, 0);
         if (state.StartsWith("Queues", StringComparison.Ordinal))
         {

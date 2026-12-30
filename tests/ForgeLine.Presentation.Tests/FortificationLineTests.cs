@@ -158,7 +158,8 @@ public sealed class FortificationLineTests
             .Select(position => field.Match.Terrain.TrySampleHeight(position.X, position.Z, out float ground) ? position with { Y = ground + .9f } : position)
             .First(position => sight.HasLineOfFire(gun, enemy, source.Position, position));
         entities.SetComponent(enemy, entities.GetComponent<WorldTransform>(enemy) with { Position = place });
-        // The twin gun needs time to turn.
+        // The twin gun needs time to turn, and the squad has to survive that.
+        entities.SetComponent(enemy, new HealthState(100_000, 100_000));
         field.Match.Simulation.RunTicks(position == BuildingIds.AirDefencePosition ? 70UL : 12, TestContext.Current.CancellationToken);
 
         RenderInstance instance = field.Instance(gun);
@@ -213,12 +214,13 @@ public sealed class FortificationLineTests
         cover = field.Snapshot.PlacementPreview!.Value.AirCover!;
         Assert.Equal(350, Assert.Single(cover.Guards).RangeMeters);
         Assert.DoesNotContain(cover.Gaps, gap => Vector3.Distance(gap.Position, home) < 1);
-        var draw = new DebugDraw();
+        var draw = new DebugDraw { Enabled = true };
         cover.Draw(draw, field.Match.Terrain);
         Assert.Contains(draw.Labels, label => label.Text == FieldWorkText.AirRange(320));
 
-        InventoryId magazine = entities.GetComponent<AmmunitionState>(flak).InventoryId;
-        field.Match.Inventories.Remove(magazine, ResourceIds.Ammunition, field.Match.Inventories.GetQuantity(magazine, ResourceIds.Ammunition));
+        // The core would fill it up again.
+        foreach (InventoryId stock in new[] { entities.GetComponent<InventoryStorage>(field.Core).InventoryId, entities.GetComponent<AmmunitionState>(flak).InventoryId })
+            field.Match.Inventories.Remove(stock, ResourceIds.Ammunition, field.Match.Inventories.GetQuantity(stock, ResourceIds.Ammunition));
         field.Tick();
         field.Tick();
         Assert.Empty(field.Snapshot.PlacementPreview!.Value.AirCover!.Guards);

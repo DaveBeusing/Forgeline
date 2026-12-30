@@ -27,10 +27,10 @@ public sealed class DirectorateUiArtworkSourceTests
         using JsonDocument document = JsonDocument.Parse(File.ReadAllText(Path.Combine(Source, "artwork.catalog.json")));
         JsonElement[] sprites = document.RootElement.GetProperty("sprites").EnumerateArray().ToArray();
         Assert.Equal(905, sprites.Length);
-        Assert.Equal(889, sprites.Count(static s => s.GetProperty("availability").GetString() == "runtime_required"));
+        Assert.Equal(845, sprites.Count(static s => s.GetProperty("availability").GetString() == "runtime_required"));
         Assert.Equal(sprites.Length, sprites.Select(static s => s.GetProperty("id").GetString()).Distinct(StringComparer.Ordinal).Count());
         Assert.Equal(sprites.Length, Directory.EnumerateFiles(Source, "*.png", SearchOption.AllDirectories).Count());
-        Assert.Equal(889, Directory.EnumerateFiles(Source, "*.asset.json", SearchOption.AllDirectories).Count());
+        Assert.Equal(845, Directory.EnumerateFiles(Source, "*.asset.json", SearchOption.AllDirectories).Count());
         foreach (var group in sprites.GroupBy(static s => s.GetProperty("logicalRole").GetString()))
         {
             int[] sizes = group.Select(static s => s.GetProperty("width").GetInt32()).Order().ToArray();

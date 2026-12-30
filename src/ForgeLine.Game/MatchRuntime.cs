@@ -837,6 +837,7 @@ public sealed class MatchRuntime : IDisposable
         services.ConveyorFlow = conveyorFlow;
         services.CoverAdvance = coverAdvance;
         services.FireObstacles = new FireObstacleFinder(weapons, inventories, intelligence, intelligenceAvailability, terrainLineOfFire);
+        services.Shots = new ShotForecaster(weapons, new(weapons, armor, artilleryWeapons, cover), intelligence);
         services.InfantryCover = infantryCover;
         services.Cover = cover;
         services.Obstacles = obstacles;
