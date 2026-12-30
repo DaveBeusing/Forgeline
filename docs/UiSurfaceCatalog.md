@@ -95,7 +95,7 @@ The names stand above each picture and belong to `UiReferenceScenario`. The valu
 | Colour blindness and grey | `build/Inspect-MilitaryInterfaceColors.py` in CI. Where colours come close, the shape differs |
 | Reduced motion | `UiMotionTests` and `GameplayGuidanceInteractionTests` |
 
-The time of the graphics card for the interface at 1440p in the large battle has not been measured on the reference computer yet. The limit is 1.0 ms.
+The time of the graphics card for the interface at 1440p in the large battle has not been measured on the reference computer yet (issue #827). The limit is 1.0 ms.
 
 To draw the pictures again, set `FORGELINE_INTERFACE_PICTURES` to an empty folder and run `InterfaceTextTests`. `FORGELINE_INTERFACE_COST` names a file for bytes, processor time and corner points of every state.
 
