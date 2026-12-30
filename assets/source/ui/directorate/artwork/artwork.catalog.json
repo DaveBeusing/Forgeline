@@ -33408,6 +33408,18 @@
       "availability": "runtime_required"
     },
     {
+      "domain": "PlayerActionRequestKind",
+      "member": "BeginBringTargeting",
+      "role": "command.attack_move",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "PlayerActionRequestKind",
+      "member": "SubmitBring",
+      "role": "command.attack_move",
+      "availability": "runtime_required"
+    },
+    {
       "domain": "MainMenuCommand",
       "member": "Continue",
       "role": "utility.play",
@@ -33596,6 +33608,12 @@
     {
       "domain": "TacticalTargetingMode",
       "member": "Unload",
+      "role": "command.attack_move",
+      "availability": "runtime_required"
+    },
+    {
+      "domain": "TacticalTargetingMode",
+      "member": "BringTo",
       "role": "command.attack_move",
       "availability": "runtime_required"
     },
