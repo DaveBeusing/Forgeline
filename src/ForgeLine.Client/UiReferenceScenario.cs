@@ -209,7 +209,7 @@ internal static class UiReferenceStates
                 { Kind = PlayerCommandFeedbackKind.Construction, State = PlayerCommandFeedbackState.Rejected,
                     RejectedTargets = 1, ResolvedAtTick = snapshot.Tick } };
             var captured = new AlertLifecycleTracker().Capture(snapshot.SessionId, experience, []);
-            var alerts = captured.Alerts.Select((alert, index) => index == 2 ? alert with
+            var alerts = captured.Alerts.Select((alert, index) => index == 2 && state is not UiReferenceScenario.NotificationsCollapsed ? alert with
                 { Label = "SUPPLY CRITICAL / Main Battle Tank formation: ammunition unavailable at the assigned depot. Restore the existing supply route before the next engagement." } : alert).ToArray();
             snapshot = new(snapshot.Tick, snapshot.TickDuration, snapshot.SimulationEntityCount, snapshot.Instances,
                 snapshot.Intelligence, snapshot.SessionId, experience, playerActions: snapshot.PlayerActions,

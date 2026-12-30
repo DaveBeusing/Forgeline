@@ -71,7 +71,7 @@ internal sealed class OperationsWorldOverlaySurface : IGameplayHudSurface
             if (linkLabelCount < _linkLabels.Length)
             {
                 Vector2 middle = (link.Start + link.End) * .5f;
-                var bounds = new HudRect(middle.X, middle.Y, 148 * scale, 18 * scale);
+                var bounds = new HudRect(middle.X, middle.Y, 190 * scale, 19 * scale);
                 bool available = Available(bounds, context.Layout.SafeArea, occupied, ring);
                 for (int i = 0; i < linkLabelCount; i++)
                     if (bounds.Intersects(_linkLabels[i])) available = false;
@@ -79,9 +79,9 @@ internal sealed class OperationsWorldOverlaySurface : IGameplayHudSurface
                 {
                     _linkLabels[linkLabelCount++] = bounds;
                     Quad(bounds, new(.035f, .05f, .055f, .87f));
-                    _text.Add(!link.Enabled ? "DISABLED LINK" : link.Loaded ? "LOADED CARGO" :
-                        link.Request ? "TRANSPORT REQUEST" : link.Conveyor ? "CONVEYOR CONNECTION" : "NETWORK LINK", bounds.X + 3 * scale,
-                        bounds.Y + 2 * scale, 11 * scale, color with { W = 1 }, _width, _height, bounds.Width - 6 * scale);
+                    _text.Add(HudText.Get(!link.Enabled ? "Link.Disabled" : link.Loaded ? "Link.Loaded" :
+                        link.Request ? "Link.Request" : link.Conveyor ? "Link.Conveyor" : "Link.Network"), bounds.X + 3 * scale,
+                        bounds.Y + scale, 14 * scale, color with { W = 1 }, _width, _height, bounds.Width - 6 * scale);
                 }
             }
         }
@@ -116,10 +116,10 @@ internal sealed class OperationsWorldOverlaySurface : IGameplayHudSurface
             _labels[labelCount++] = bounds;
             Quad(bounds, new(.035f, .05f, .055f, .87f));
             _text.Add(HudText.Get(marker.Facility?.Name ?? "Mark.Place"), bounds.X + 5 * scale, bounds.Y + 3 * scale,
-                13 * scale, color, _width, _height, bounds.Width - 10 * scale, bold: true);
+                14 * scale, color, _width, _height, bounds.Width - 10 * scale, bold: true);
             int count = Caption(marker, context.Snapshot.Operations, caption);
             _text.Add(caption[..count], bounds.X + 5 * scale, bounds.Y + 22 * scale,
-                12 * scale, GameplayHudVisualStyle.TextPrimary, _width, _height, bounds.Width - 10 * scale);
+                14 * scale, GameplayHudVisualStyle.TextPrimary, _width, _height, bounds.Width - 10 * scale);
         }
         if (_count > 0)
         {

@@ -496,16 +496,16 @@
   <data name="NAVIGATION" xml:space="preserve"><value>Movement</value></data>
   <data name="FRONT LINE" xml:space="preserve"><value>Front line</value></data>
   <data name="ALL LAYERS" xml:space="preserve"><value>All layers</value></data>
-  <data name="LOG: FILTER / X BLOCK / ? UNKNOWN" xml:space="preserve"><value>Click for the next kind. X blocked, ? unknown</value></data>
+  <data name="LOG: FILTER / X BLOCK / ? UNKNOWN" xml:space="preserve"><value>Click: next kind. X blocked</value></data>
   <data name="LOG: NEXT / SOLID BELT / X BLOCK" xml:space="preserve"><value>Solid line: belt. X blocked</value></data>
-  <data name="LOG: NEXT / DASH ROAD / RESV LOAD" xml:space="preserve"><value>Dashed line: road. Percent: planned load</value></data>
-  <data name="LOG: NEXT / DOT ORDER / RATE N/A" xml:space="preserve"><value>Dotted line: a supply truck on its way</value></data>
-  <data name="! CRITICAL P PIN S SUP L LOW" xml:space="preserve"><value>! critical, P pinned, S suppressed, L low</value></data>
+  <data name="LOG: NEXT / DASH ROAD / RESV LOAD" xml:space="preserve"><value>Dashed: road. Percent: load</value></data>
+  <data name="LOG: NEXT / DOT ORDER / RATE N/A" xml:space="preserve"><value>Dotted line: supply truck</value></data>
+  <data name="! CRITICAL P PIN S SUP L LOW" xml:space="preserve"><value>! critical, P and S under fire, L low</value></data>
   <data name="GREEN COVER / AMBER SCREEN / RANGES" xml:space="preserve"><value>Green: cover. Amber: hidden from sight</value></data>
   <data name="BOX SECTOR POINT PORTAL" xml:space="preserve"><value>Box: area. Point: passage</value></data>
-  <data name="X OFF DIAMOND BROWNOUT" xml:space="preserve"><value>X no power, diamond: too little power</value></data>
-  <data name="S SAFE C FIGHT T THREAT L LOST" xml:space="preserve"><value>S safe, C fighting, T threatened, L lost</value></data>
-  <data name="LOCAL STATES - LOAD N/A" xml:space="preserve"><value>Marks of all layers together</value></data>
+  <data name="X OFF DIAMOND BROWNOUT" xml:space="preserve"><value>X no power, diamond: too little</value></data>
+  <data name="S SAFE C FIGHT T THREAT L LOST" xml:space="preserve"><value>S safe, C fight, T threat, L lost</value></data>
+  <data name="LOCAL STATES - LOAD N/A" xml:space="preserve"><value>Marks of all layers</value></data>
   <data name="Speed.Real" xml:space="preserve"><value>really</value></data>
   <data name="Pause.Title" xml:space="preserve"><value>Paused</value></data>
   <data name="Pause.Order" xml:space="preserve"><value>order planned</value></data>
@@ -681,10 +681,10 @@
   <data name="Aim.Minimum" xml:space="preserve"><value>Min</value></data>
   <data name="Aim.Maximum" xml:space="preserve"><value>Max</value></data>
   <data name="Layer.Transport" xml:space="preserve"><value>Haul</value></data>
-  <data name="Layer.Supply" xml:space="preserve"><value>Supp</value></data>
+  <data name="Layer.Supply" xml:space="preserve"><value>Supply</value></data>
   <data name="Layer.Sight" xml:space="preserve"><value>Sight</value></data>
   <data name="Layer.Movement" xml:space="preserve"><value>Move</value></data>
-  <data name="Layer.Energy" xml:space="preserve"><value>Pwr</value></data>
+  <data name="Layer.Energy" xml:space="preserve"><value>Power</value></data>
   <data name="Layer.Front" xml:space="preserve"><value>Front</value></data>
   <data name="Layer.All" xml:space="preserve"><value>All</value></data>
   <data name="Layer.Off" xml:space="preserve"><value>Off</value></data>
@@ -833,7 +833,7 @@
   <data name="SELECT PROCESSOR" xml:space="preserve"><value>Select a processing facility</value></data>
   <data name="SELECT FACTORY" xml:space="preserve"><value>Select a factory</value></data>
   <data name="TECH REQUIRED" xml:space="preserve"><value>Research missing</value></data>
-  <data name="CANCEL ONLY" xml:space="preserve"><value>Can only be cancelled</value></data>
+  <data name="CANCEL ONLY" xml:space="preserve"><value>Cancel only</value></data>
   <data name="SELECT BRIDGE" xml:space="preserve"><value>Select a bridge</value></data>
   <data name="CAPACITY BELOW 50" xml:space="preserve"><value>Storage too small</value></data>
   <data name="READ ONLY" xml:space="preserve"><value>Only for information</value></data>
@@ -865,7 +865,7 @@
   <data name="FIELD" xml:space="preserve"><value>Which value</value></data>
   <data name="AUTO" xml:space="preserve"><value>By itself</value></data>
   <data name="INVALID" xml:space="preserve"><value>Not possible</value></data>
-  <data name="PREREQUISITE" xml:space="preserve"><value>Earlier research missing</value></data>
+  <data name="PREREQUISITE" xml:space="preserve"><value>Research missing</value></data>
   <data name="NO FACILITY" xml:space="preserve"><value>Building missing</value></data>
   <data name="NO INVENTORY" xml:space="preserve"><value>Storage missing</value></data>
   <data name="MATERIALS" xml:space="preserve"><value>Material missing</value></data>
@@ -1737,7 +1737,7 @@
   <data name="WATCH" xml:space="preserve"><value>Watch</value></data>
   <data name="RADIO SIGNAL / POSITION ROUGH" xml:space="preserve"><value>Radio signal, rough position</value></data>
   <data name="SHOT HEARD / POSITION ROUGH" xml:space="preserve"><value>Shot heard, rough position</value></data>
-  <data name="RANGES / RED FLAK / GREEN OWN" xml:space="preserve"><value>Ranges, enemy air defence red, own green</value></data>
+  <data name="RANGES / RED FLAK / GREEN OWN" xml:space="preserve"><value>Air defence: red enemy, green own</value></data>
   <data name="Unlocks Drone Team production in the Barracks and Jamming Vehicle production in the Vehicle Factory" xml:space="preserve"><value>Allows you to train drone teams and to build jamming vehicles.</value></data>
   <data name="Unlocks Mobile Artillery and Missile Carrier production" xml:space="preserve"><value>Allows you to build mobile artillery and missile carriers.</value></data>
   <data name="Crew.InTheAir" xml:space="preserve"><value>In the air</value></data>
@@ -2266,4 +2266,9 @@
   <data name="PAD WITHOUT AMMUNITION" xml:space="preserve"><value>pad without ammunition</value></data>
   <data name="Unlocks the Helipad, the Field Helipad and all helicopters" xml:space="preserve"><value>Allows you to build helipads, field helipads and helicopters.</value></data>
   <data name="RESERVED / HELICOPTER INBOUND" xml:space="preserve"><value>Helicopter on its way</value></data>
+  <data name="Link.Disabled" xml:space="preserve"><value>Connection off</value></data>
+  <data name="Link.Loaded" xml:space="preserve"><value>Load on its way</value></data>
+  <data name="Link.Request" xml:space="preserve"><value>Transport asked for</value></data>
+  <data name="Link.Conveyor" xml:space="preserve"><value>Belt</value></data>
+  <data name="Link.Network" xml:space="preserve"><value>Connection</value></data>
 </root>

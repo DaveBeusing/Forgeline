@@ -108,10 +108,10 @@ public sealed partial class FrontendOverlayRenderer
                     Inverse(row, entry.IsPressed);
                     Triangle(row.X + 8 * scale, row.Y + row.Height * .5f, 10 * scale * reveal);
                 }
-                Row(entry.Label, row with { X = row.X + 24 * scale, Width = row.Width - 150 * scale },
+                Row(entry.Label, row with { X = row.X + 24 * scale, Width = row.Width - (entry.IsEnabled ? 150 : 186) * scale },
                     !entry.IsEnabled ? ForgeLineUiPalette.TextDisabled : focused ? ForgeLineUiPalette.TextInverse : ForgeLineUiPalette.TextSecondary, 22, focused);
                 if (focused || !entry.IsEnabled)
-                    Row(entry.IsEnabled ? "ENTER" : "N/A", row with { X = row.Right - 120 * scale, Width = 100 * scale },
+                    Row(entry.IsEnabled ? "ENTER" : "N/A", row with { X = row.Right - 156 * scale, Width = 136 * scale },
                         entry.IsEnabled ? ForgeLineUiPalette.TextInverse : ForgeLineUiPalette.TextDisabled, 14, true, UiTextAlignment.Right);
             }
             if (view.Info is { } start) InfoPanel(start, view.Kind == FrontendSurfaceKind.MainMenu ? layout.MenuInfo : default);
@@ -331,7 +331,7 @@ public sealed partial class FrontendOverlayRenderer
         // The code of a page or a panel, as on the panels of the battlefield interface.
         float Code(string code, float x, float y, float side)
         {
-            float letters = side * .56f / scale, wide = UiFontMetrics.Default.Measure(code, letters * scale, true) + side * .6f;
+            float letters = side * .6f / scale, wide = UiFontMetrics.Default.Measure(code, letters * scale, true) + side * .6f;
             var region = new FrontendRegion(x, y, wide, side);
             Fill(region, ForgeLineUiPalette.Accent, ForgeLineUiPalette.Accent);
             float line = UiFontMetrics.Default.Description.LineHeight / UiFontMetrics.Default.Description.PixelSize * letters * scale;

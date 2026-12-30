@@ -440,9 +440,6 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             return;
         }
 
-        HudRect selector =
-            RtsMinimapInteractionLayout.GetSelectorRect(
-                layout);
         HudRect legend =
             RtsMinimapInteractionLayout.GetLegendRect(
                 layout);
@@ -460,7 +457,7 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
 
         EmitOverlaySelector(
             view.OverlayMode,
-            selector,
+            layout,
             scale,
             width,
             height);
@@ -791,34 +788,31 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
 
     private void EmitOverlaySelector(
         StrategicOverlayMode selectedMode,
-        in HudRect selector,
+        in GameplayHudLayout layout,
         float scale,
         int width,
         int height)
     {
-        const int Count = RtsStrategicOverlayHudModel.SelectorButtonCount;
+        HudRect selector = RtsMinimapInteractionLayout.GetSelectorRect(layout);
         if (!_skin.Ready) EmitQuad(selector.X, selector.Y, selector.Width, selector.Height,
             GameplayHudVisualStyle.PanelBackground, width, height);
-        float gap = 2 * scale;
-        float buttonWidth = MathF.Max(0, (selector.Width - gap * (Count - 1)) / Count);
-        for (int index = 0; index < Count; index++)
+        for (int index = 0; index < RtsStrategicOverlayHudModel.SelectorButtonCount; index++)
         {
             StrategicOverlayMode mode = RtsStrategicOverlayHudModel.ModeForButton(index);
-            var rect = new HudRect(selector.X + index * (buttonWidth + gap), selector.Y, buttonWidth, selector.Height);
+            HudRect rect = RtsMinimapInteractionLayout.GetSelectorButtonRect(layout, index);
             bool selected = mode == selectedMode || mode == StrategicOverlayMode.Logistics &&
                 StrategicLogisticsCapacityFilters.IsLogistics(selectedMode);
             // These keys are too narrow for the edge tick of a soft key.
             if (!_skin.Panel(rect, "panel.inset")) EmitQuad(rect.X, rect.Y, rect.Width, rect.Height,
                 selected ? GameplayHudVisualStyle.PanelSelected : GameplayHudVisualStyle.PanelRaised, width, height);
-            float iconSize = (_skin.Ready ? 11 : 8) * scale;
-            EmitIcon(RtsStrategicOverlayHudModel.ResolveIcon(mode),
-                _skin.Ready ? rect.X + (rect.Width - iconSize) * .5f : rect.X + 2 * scale,
-                rect.Y + (_skin.Ready ? 1 : 3) * scale, iconSize, width, height, selected ? 1 : .72f);
+            float iconSize = 13 * scale;
+            EmitIcon(RtsStrategicOverlayHudModel.ResolveIcon(mode), rect.X + 4 * scale, rect.Y + (rect.Height - iconSize) * .5f,
+                iconSize, width, height, selected ? 1 : .72f);
             string label = HudText.Get(RtsStrategicOverlayHudModel.ResolveShortLabel(mode));
             Vector4 color = selected ? GameplayHudVisualStyle.TextPrimary : GameplayHudVisualStyle.TextSecondary;
-            var caption = new HudRect(rect.X, rect.Y + 11 * scale, rect.Width, 11 * scale);
-            if (!_text.AddCentered(label, caption, 9.5f * scale, color, width, height, selected))
-                EmitText(label, rect.X + 12 * scale, rect.Y + 5 * scale, rect.Right - scale, color, scale * .62f, width, height);
+            var caption = new HudRect(rect.X + 19 * scale, rect.Y, rect.Width - 21 * scale, rect.Height);
+            if (!_text.AddCentered(label, caption, 14 * scale, color, width, height, selected))
+                EmitText(label, caption.X, rect.Y + 2 * scale, rect.Right - scale, color, scale, width, height);
             // The underline keeps the active view readable without color.
             if (selected) EmitQuad(rect.X + 2 * scale, rect.Bottom - 2 * scale, rect.Width - 4 * scale, 2 * scale,
                 GameplayHudVisualStyle.Focus, width, height);
@@ -867,11 +861,10 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
                 if (overlay.LogisticsCapacity is { } capacity && (capacity.Omitted > 0 || capacity.ScanLimited)) { text.Append(" "); text.Append(HudText.Get("Layer.More")); }
             }
         }
-        float fittedScale = MathF.Min(scale * .8f, legend.Height / 30);
-        EmitText(text.Written, legend.X + 6 * scale, legend.Y + 2 * scale, legend.Right - 4 * scale,
-            GameplayHudVisualStyle.TextPrimary, fittedScale, width, height);
-        EmitText(LayerLegend(mode), legend.X + 6 * scale, legend.Y + 15 * scale, legend.Right - 4 * scale,
-            GameplayHudVisualStyle.TextSecondary, fittedScale, width, height);
+        EmitText(text.Written, legend.X + 6 * scale, legend.Y + 1 * scale, legend.Right - 4 * scale,
+            GameplayHudVisualStyle.TextPrimary, scale, width, height);
+        EmitText(LayerLegend(mode), legend.X + 6 * scale, legend.Y + 19 * scale, legend.Right - 4 * scale,
+            GameplayHudVisualStyle.TextSecondary, scale, width, height);
     }
 
     private string LayerLegend(StrategicOverlayMode mode)

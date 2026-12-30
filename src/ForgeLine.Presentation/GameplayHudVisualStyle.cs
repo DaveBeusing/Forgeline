@@ -21,7 +21,7 @@ internal static class GameplayHudVisualStyle
     public const float MinimumSafeMargin = 8.0f;
     public const float SafeMargin = 12.0f;
     public const float TopStatusBarHeight = 36.0f;
-    public const float MinimapSize = 220.0f;
+    public const float MinimapSize = 280.0f;
     public const float SelectionInspectorWidth = 360.0f;
     public const float SelectionInspectorHeight = 112.0f;
     public const float ActionDockWidth = 608.0f;

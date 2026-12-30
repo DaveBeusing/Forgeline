@@ -191,7 +191,7 @@
   <data name="NO POWER" xml:space="preserve"><value>Kein Strom</value></data>
   <data name="NO INPUT" xml:space="preserve"><value>Material fehlt</value></data>
   <data name="NO SOURCE STOCK" xml:space="preserve"><value>Quelle ist leer</value></data>
-  <data name="NO ROUTE" xml:space="preserve"><value>Keine Verbindung</value></data>
+  <data name="NO ROUTE" xml:space="preserve"><value>Kein Weg</value></data>
   <data name="NO TRUCK" xml:space="preserve"><value>Kein freier Lkw</value></data>
   <data name="CAPACITY" xml:space="preserve"><value>Weg ist überlastet</value></data>
   <data name="WAITING FOR BAY" xml:space="preserve"><value>Wartet auf Ladeplatz</value></data>
@@ -267,7 +267,7 @@
   <data name="Depleted" xml:space="preserve"><value>Leer</value></data>
   <data name="SourceEmpty" xml:space="preserve"><value>Quelle leer</value></data>
   <data name="DestinationFull" xml:space="preserve"><value>Ziel voll</value></data>
-  <data name="NoRoute" xml:space="preserve"><value>Keine Verbindung</value></data>
+  <data name="NoRoute" xml:space="preserve"><value>Kein Weg</value></data>
   <data name="CapacitySaturated" xml:space="preserve"><value>Überlastet</value></data>
   <data name="NoSourceSurplus" xml:space="preserve"><value>Nichts übrig</value></data>
   <data name="NoTruckAvailable" xml:space="preserve"><value>Kein freier Lkw</value></data>
@@ -496,16 +496,16 @@
   <data name="NAVIGATION" xml:space="preserve"><value>Bewegung</value></data>
   <data name="FRONT LINE" xml:space="preserve"><value>Frontlinie</value></data>
   <data name="ALL LAYERS" xml:space="preserve"><value>Alle Ebenen</value></data>
-  <data name="LOG: FILTER / X BLOCK / ? UNKNOWN" xml:space="preserve"><value>Klick zeigt die nächste Art. X blockiert, ? unbekannt</value></data>
+  <data name="LOG: FILTER / X BLOCK / ? UNKNOWN" xml:space="preserve"><value>Klick: nächste Art. X blockiert</value></data>
   <data name="LOG: NEXT / SOLID BELT / X BLOCK" xml:space="preserve"><value>Volle Linie: Band. X blockiert</value></data>
-  <data name="LOG: NEXT / DASH ROAD / RESV LOAD" xml:space="preserve"><value>Gestrichelt: Straße. Prozent: geplante Last</value></data>
-  <data name="LOG: NEXT / DOT ORDER / RATE N/A" xml:space="preserve"><value>Gepunktet: Versorger unterwegs</value></data>
-  <data name="! CRITICAL P PIN S SUP L LOW" xml:space="preserve"><value>! kritisch, P festgenagelt, S unterdrückt, L knapp</value></data>
+  <data name="LOG: NEXT / DASH ROAD / RESV LOAD" xml:space="preserve"><value>Gestrichelt: Straße. Prozent: Last</value></data>
+  <data name="LOG: NEXT / DOT ORDER / RATE N/A" xml:space="preserve"><value>Gepunktet: Versorger</value></data>
+  <data name="! CRITICAL P PIN S SUP L LOW" xml:space="preserve"><value>! kritisch, P und S im Feuer, L knapp</value></data>
   <data name="GREEN COVER / AMBER SCREEN / RANGES" xml:space="preserve"><value>Grün: Deckung. Gelb: Sichtschutz</value></data>
   <data name="BOX SECTOR POINT PORTAL" xml:space="preserve"><value>Kasten: Gebiet. Punkt: Durchgang</value></data>
-  <data name="X OFF DIAMOND BROWNOUT" xml:space="preserve"><value>X kein Strom, Raute: zu wenig Strom</value></data>
-  <data name="S SAFE C FIGHT T THREAT L LOST" xml:space="preserve"><value>S sicher, C umkämpft, T bedroht, L verloren</value></data>
-  <data name="LOCAL STATES - LOAD N/A" xml:space="preserve"><value>Zeichen aller Ebenen zusammen</value></data>
+  <data name="X OFF DIAMOND BROWNOUT" xml:space="preserve"><value>X kein Strom, Raute: zu wenig</value></data>
+  <data name="S SAFE C FIGHT T THREAT L LOST" xml:space="preserve"><value>S sicher, C Kampf, T Gefahr, L weg</value></data>
+  <data name="LOCAL STATES - LOAD N/A" xml:space="preserve"><value>Zeichen aller Ebenen</value></data>
   <data name="Speed.Real" xml:space="preserve"><value>wirklich</value></data>
   <data name="Pause.Title" xml:space="preserve"><value>Pause</value></data>
   <data name="Pause.Order" xml:space="preserve"><value>Befehl geplant</value></data>
@@ -681,7 +681,7 @@
   <data name="Aim.Minimum" xml:space="preserve"><value>Min.</value></data>
   <data name="Aim.Maximum" xml:space="preserve"><value>Max.</value></data>
   <data name="Layer.Transport" xml:space="preserve"><value>Lkw</value></data>
-  <data name="Layer.Supply" xml:space="preserve"><value>Vers</value></data>
+  <data name="Layer.Supply" xml:space="preserve"><value>Vers.</value></data>
   <data name="Layer.Sight" xml:space="preserve"><value>Sicht</value></data>
   <data name="Layer.Movement" xml:space="preserve"><value>Weg</value></data>
   <data name="Layer.Energy" xml:space="preserve"><value>Netz</value></data>
@@ -833,7 +833,7 @@
   <data name="SELECT PROCESSOR" xml:space="preserve"><value>Verarbeitung auswählen</value></data>
   <data name="SELECT FACTORY" xml:space="preserve"><value>Fabrik auswählen</value></data>
   <data name="TECH REQUIRED" xml:space="preserve"><value>Forschung fehlt</value></data>
-  <data name="CANCEL ONLY" xml:space="preserve"><value>Nur abbrechen möglich</value></data>
+  <data name="CANCEL ONLY" xml:space="preserve"><value>Nur Abbruch</value></data>
   <data name="SELECT BRIDGE" xml:space="preserve"><value>Brücke auswählen</value></data>
   <data name="CAPACITY BELOW 50" xml:space="preserve"><value>Lager zu klein</value></data>
   <data name="READ ONLY" xml:space="preserve"><value>Nur zur Ansicht</value></data>
@@ -1737,7 +1737,7 @@
   <data name="WATCH" xml:space="preserve"><value>Beobachten</value></data>
   <data name="RADIO SIGNAL / POSITION ROUGH" xml:space="preserve"><value>Funksignal, ungefähre Position</value></data>
   <data name="SHOT HEARD / POSITION ROUGH" xml:space="preserve"><value>Schuss gehört, ungefähre Position</value></data>
-  <data name="RANGES / RED FLAK / GREEN OWN" xml:space="preserve"><value>Reichweiten, feindliche Flugabwehr rot, eigene grün</value></data>
+  <data name="RANGES / RED FLAK / GREEN OWN" xml:space="preserve"><value>Flugabwehr: rot Feind, grün eigene</value></data>
   <data name="Unlocks Drone Team production in the Barracks and Jamming Vehicle production in the Vehicle Factory" xml:space="preserve"><value>Erlaubt die Ausbildung von Drohnentrupps und den Bau von Störfahrzeugen.</value></data>
   <data name="Unlocks Mobile Artillery and Missile Carrier production" xml:space="preserve"><value>Erlaubt den Bau von Panzerhaubitzen und Raketenjagdpanzern.</value></data>
   <data name="Crew.InTheAir" xml:space="preserve"><value>In der Luft</value></data>
@@ -2266,4 +2266,9 @@
   <data name="PAD WITHOUT AMMUNITION" xml:space="preserve"><value>Platz ohne Munition</value></data>
   <data name="Unlocks the Helipad, the Field Helipad and all helicopters" xml:space="preserve"><value>Erlaubt den Bau von Landeplätzen, Feldlandeplätzen und Hubschraubern.</value></data>
   <data name="RESERVED / HELICOPTER INBOUND" xml:space="preserve"><value>Hubschrauber im Anflug</value></data>
+  <data name="Link.Disabled" xml:space="preserve"><value>Verbindung aus</value></data>
+  <data name="Link.Loaded" xml:space="preserve"><value>Ladung unterwegs</value></data>
+  <data name="Link.Request" xml:space="preserve"><value>Transport angefordert</value></data>
+  <data name="Link.Conveyor" xml:space="preserve"><value>Förderband</value></data>
+  <data name="Link.Network" xml:space="preserve"><value>Verbindung</value></data>
 </root>
