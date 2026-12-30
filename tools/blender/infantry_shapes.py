@@ -328,6 +328,32 @@ def helmet(detail, team=True):
     return mesh
 
 
+def field_hat(detail):
+    """Soft hat with a wide brim, which looks round from above. The band has the colour of the team."""
+    sides = (16, 9, 6)[detail]
+    brim = loft([ring(1.662, .188, .205, -.004), ring(1.676, .184, .201, -.004), ring(1.688, .112, .132, -.004)], sides, 'roll', HEAD, caps=(True, False), v_range=(1, .5))
+    # The brim droops at the sides.
+    for index, (corners, crease) in enumerate(brim.triangles):
+        brim.triangles[index] = (tuple((p - (0, .030 * (abs(p[0]) / .188) ** 2, 0), uv, w) for p, uv, w in corners), crease)
+    rows = [ring(1.682, .112, .132, -.004), ring(1.745, .107, .126, -.005), ring(1.785, .088, .106, -.006), ring(1.800, .050, .062, -.006)]
+    mesh = brim.join(loft([rows[k] for k in ((0, 1, 2, 3), (0, 1, 3), (0, 3))[detail]], sides, 'helmet', HEAD, caps=(False, True), v_range=(1, 0)))
+    grow = (.004, .005, .006)[detail]
+    return mesh.join(loft([ring(1.686, .112 + grow, .132 + grow, -.004), ring(1.728, .108 + grow, .128 + grow, -.005)], sides, 'team', HEAD))
+
+
+def camouflage_cape(detail):
+    """Cloth with ragged strips over the back. It breaks the outline of a soldier who lies on the ground."""
+    back = (math.pi * -.50, math.pi * .50); sides = (12, 7, 4)[detail]
+    rows = [(1.452, .150, .115, -.018), (1.34, .235, .185, -.03), (1.10, .235, .205, -.035), (.86, .225, .200, -.035)]
+    mesh = loft([ring(y, x, z, c) for y, x, z, c in (rows if detail < 2 else rows[::3])], sides, 'pack', SPINE, closed=False, arc=back)
+    if detail == 2: return mesh
+    for index in range((26, 9)[detail]):
+        angle = -1.45 + 2.9 * ((index * .618) % 1); height = .90 + .52 * ((index * .381 + .2) % 1); share = min(1., (1.46 - height) / .13)
+        x, z = math.sin(angle) * (.15 + .09 * share), -.03 - math.cos(angle) * (.115 + .085 * share)
+        mesh.join(block((x, height, z), (.045 + .02 * (index % 3), .15 + .03 * (index % 4), .012), ('roll', 'pouch', 'pack')[index % 3], SPINE, 0, turn(Y, -angle) @ turn(X, .18) @ turn(Z, .5 * ((index * .73) % 1) - .25)))
+    return mesh
+
+
 def goggles(detail, raised):
     if detail == 2: return Mesh()
     y, z, tilt = (1.705, .135, -.35) if raised else (1.637, .096, 0)
@@ -383,7 +409,7 @@ def pouches(detail, kind):
         mesh.join(pouch((.085, 1.15, .188), (.13, .14, .075), SPINE, 0, detail), pouch((-.085, 1.15, .188), (.13, .14, .075), SPINE, 0, detail))
     else:
         for x in (-.092, 0, .092): mesh.join(pouch((x, 1.155, .18), (.078, .135, .042), SPINE, 0, detail))
-        if not detail and kind == 'leader': mesh.join(block((-.07, 1.315, .176), (.07, .08, .03), 'polymer', SPINE, .008), block((.07, 1.31, .172), (.10, .09, .02), 'lens', SPINE, .006))
+        if not detail and kind in ('leader', 'observer', 'signaller'): mesh.join(block((-.07, 1.315, .176), (.07, .08, .03), 'polymer', SPINE, .008), block((.07, 1.31, .172), (.10, .09, .02), 'lens', SPINE, .006))
     if detail: return mesh.join(pouch((.185, 1.0, .02), (.07, .12, .12), PELVIS, 0, detail), pouch((-.185, 1.0, .02), (.07, .12, .12), PELVIS, 0, detail))
     mesh.join(pouch((.178, 1.0, .045), (.085, .12, .055), PELVIS, 1.35, 0), pouch((.165, 1.0, -.06), (.08, .10, .06), PELVIS, 2.0, 0),
               pouch((-.165, 1.0, -.06), (.08, .10, .06), PELVIS, -2.0, 0))
@@ -420,6 +446,18 @@ def cross(centre, arm, across, up, joints, detail):
 
 
 def backpack(detail, kind):
+    if kind == 'observer':
+        # Under the cape there is room for a flat pouch only.
+        return camouflage_cape(detail)
+    if kind == 'signaller':
+        # A radio in a frame, with a long antenna and a folded one beside it.
+        mesh = block((0, 1.21, -.225), (.30, .34, .15), 'polymer', SPINE, .02 if not detail else 0)
+        mesh.join(tube((.11, 1.36, -.24), (.17, 2.38, -.42), .009, (5, 3, 3)[detail], 'polymer', SPINE, .004))
+        if detail < 2: mesh.join(tube((-.17, 1.445, -.215), (.17, 1.445, -.215), .056, (12, 6)[detail], 'roll', SPINE))
+        if not detail:
+            mesh.join(block((0, 1.30, -.302), (.20, .08, .012), 'steel', SPINE), *(tube((x, 1.30, -.305), (x, 1.30, -.325), .014, 8, 'metal', SPINE) for x in (-.06, 0, .06)),
+                      tube((-.13, 1.02, -.27), (-.13, 1.40, -.27), .010, 6, 'paint', SPINE), pouch((.175, 1.16, -.21), (.055, .2, .11), SPINE))
+        return mesh
     if kind == 'medic':
         # A tall pack that opens at the back. The cross is on top too, because the squad is seen from above.
         mesh = block((0, 1.25, -.24), (.33, .43, .18), 'pack', SPINE, .035 if not detail else 0)
@@ -492,6 +530,15 @@ def rifle(detail, length=.52, stock=True):
 
 
 def carbine(detail): return rifle(detail, .40)
+
+
+def scoped_carbine(detail):
+    """Carbine with a long telescope, a silencer and strips of cloth around the barrel."""
+    w = WEAPON; mesh = rifle(detail, .42); sides = (9, 5, 4)[detail]
+    mesh.join(tube((0, .068, .40), (0, .068, .60), .024, sides, 'polymer', w), tube((0, .165, -.09), (0, .165, .17), .021, sides, 'polymer', w), tube((0, .165, .16), (0, .165, .25), .031, sides, 'polymer', w))
+    if detail < 2: mesh.join(*(block((0, .125, z), (.026, .05, .03), 'metal', w) for z in (-.02, .10)))
+    if not detail: mesh.join(block((0, .165, .2505), (.042, .042, .002), 'lens', w), *(block((0, .068, z), (.056, .054, .035), cell, w, .006, turn(Z, z * 9)) for z, cell in ((.30, 'roll'), (.44, 'pouch'), (.53, 'roll'))))
+    return mesh
 
 
 def machine_gun(detail):
@@ -579,10 +626,11 @@ def medical_case(detail, w=WEAPON):
     return mesh
 
 
-WEAPONS = dict(rifle=rifle, carbine=carbine, machine_gun=machine_gun, launcher=launcher, mortar=mortar, missile_launcher=missile_launcher, medical_case=medical_case)
+WEAPONS = dict(rifle=rifle, carbine=carbine, machine_gun=machine_gun, launcher=launcher, mortar=mortar, missile_launcher=missile_launcher, medical_case=medical_case,
+               scoped_carbine=scoped_carbine)
 # Grip of the left hand and the end of the barrel, in the frame of the weapon.
 GRIPS = dict(rifle=((0, .012, .255), (0, .068, .52)), carbine=((0, .012, .235), (0, .068, .40)), machine_gun=((0, .01, .30), (0, .072, .76)), launcher=((0, -.09, .22), (0, 0, .53)),
-             missile_launcher=((0, -.105, .22), (0, 0, .66)), medical_case=((0, -.035, .07), (0, 0, .18)))
+             missile_launcher=((0, -.105, .22), (0, 0, .66)), medical_case=((0, -.035, .07), (0, 0, .18)), scoped_carbine=((0, .012, .235), (0, .068, .60)))
 # The figures of each squad: role, weapon.
 SQUADS = dict(rifle_squad=(('leader', 'carbine'), ('gunner', 'machine_gun'), ('rifleman', 'rifle'), ('launcher', 'rifle')),
               combat_engineer=(('leader', 'carbine'), ('engineer', 'carbine'), ('engineer', 'rifle'), ('engineer', 'carbine')),
@@ -590,12 +638,14 @@ SQUADS = dict(rifle_squad=(('leader', 'carbine'), ('gunner', 'machine_gun'), ('r
               anti_tank_team=(('missile_gunner', 'carbine'), ('missile_loader', 'carbine')),
               mortar_team=(('mortar_gunner', 'carbine'), ('mortar_loader', 'carbine'), ('leader', 'carbine')),
               # The second figure is the soldier whom the medic pulls away and treats.
-              field_medic=(('medic', 'medical_case'), ('wounded', 'rifle')))
+              field_medic=(('medic', 'medical_case'), ('wounded', 'rifle')),
+              recon_team=(('observer', 'scoped_carbine'), ('signaller', 'carbine')))
 
 
 def figure(role, weapon, detail, engineers=False):
     """One soldier with the equipment of a role. The weapon stays in its own frame; the pose puts it into the hands."""
     engineer = engineers or role == 'engineer'
-    parts = dict(body=body(detail), helmet=helmet(detail).join(goggles(detail, not engineer)), vest=vest(detail), team=team_marks(detail),
+    head = field_hat(detail) if role in ('observer', 'signaller') else helmet(detail).join(goggles(detail, not engineer))
+    parts = dict(body=body(detail), helmet=head, vest=vest(detail), team=team_marks(detail),
                  pouches=pouches(detail, role), backpack=backpack(detail, 'engineer' if engineer and role != 'leader' else role), weapon=WEAPONS[weapon](detail))
     return parts

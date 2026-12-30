@@ -60,6 +60,7 @@ internal sealed class PresentationFrame
     internal FireStatusSnapshot? FireStatus;
     internal TransportSnapshot Transports = TransportSnapshot.Empty;
     internal CareSnapshot Care = CareSnapshot.Empty;
+    internal TargetMarkSnapshot Marks = TargetMarkSnapshot.Empty;
     internal RankSnapshot Ranks = RankSnapshot.Empty;
 
     /// <summary>Starts to collect the completed tick. <paramref name="merge"/> keeps the ticks that nobody prepared.</summary>

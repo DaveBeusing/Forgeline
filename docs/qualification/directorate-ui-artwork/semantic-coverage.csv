@@ -19,6 +19,7 @@ RtsUiIcon,UnitAntiTank,unit_role.anti_tank,runtime_required
 RtsUiIcon,UnitMortar,unit_role.mortar,runtime_required
 RtsUiIcon,UnitInfantryVehicle,unit_role.infantry_vehicle,runtime_required
 RtsUiIcon,UnitMedic,unit_role.medic,runtime_required
+RtsUiIcon,UnitObserver,unit_role.observer,runtime_required
 RtsUiIcon,BuildingCommand,building_role.command,runtime_required
 RtsUiIcon,BuildingExtraction,building_role.extraction,runtime_required
 RtsUiIcon,BuildingProcessing,building_role.processing,runtime_required

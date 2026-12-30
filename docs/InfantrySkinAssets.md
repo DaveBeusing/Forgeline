@@ -2,7 +2,7 @@
 
 [Documentation](README.md) · [Complete catalog](DocumentationIndex.md)
 
-Rifle squads and combat engineers consist of four modelled soldiers each, machine gun teams and mortar teams of three and anti-tank teams of two. A field medic is alone. Their editable Blender masters are in `assets/source/units/directorate/authoring/infantry`. All three detail levels reference `skin.directorate.*` assets and share the 38 `animation.directorate.*` clips of their role. Each squad remains one simulation entity. Footprint, collision and all gameplay values are the same as before.
+Rifle squads and combat engineers consist of four modelled soldiers each, machine gun teams and mortar teams of three, anti-tank teams and recon teams of two. A field medic is alone. Their editable Blender masters are in `assets/source/units/directorate/authoring/infantry`. All three detail levels reference `skin.directorate.*` assets and share the 38 `animation.directorate.*` clips of their role. Each squad remains one simulation entity. Footprint, collision and all gameplay values are the same as before.
 
 ## The soldiers
 
@@ -18,6 +18,8 @@ Rifle squads and combat engineers consist of four modelled soldiers each, machin
 | Loader of the anti-tank team | Carbine | Two sealed missiles across the back |
 | Gunner of the mortar team | Carbine, slung while the mortar is set up | Mortar with base plate and two legs, on the back or on the ground before him |
 | Loader of the mortar team | Carbine | Three mortar bombs across the back |
+| Observer of the recon team | Carbine with a telescope and a silencer | Soft wide hat, ragged cape over the back |
+| Signaller of the recon team | Carbine | Soft wide hat, radio with a long antenna |
 | Field medic | Case with a handle, no weapon | Tall pack with a pale cross on its back and top |
 | Wounded soldier | Assault rifle on the chest | Lies on the back. Belongs to the mesh of the medic and is only shown while the medic works |
 
@@ -28,6 +30,7 @@ Rifle squads and combat engineers consist of four modelled soldiers each, machin
 | Machine gun team, triangles | 12,640 | 3,180 | 978 |
 | Anti-tank team, triangles | 8,752 | 2,348 | 712 |
 | Mortar team, triangles | 13,184 | 3,438 | 1,092 |
+| Recon team, triangles | 8,368 | 2,312 | 754 |
 | Field medic with the wounded soldier, triangles | 8,088 | 2,080 | 640 |
 
 `infantry_shapes.py` builds the bodies, the equipment and the weapons, `infantry_poses.py` the actions, `infantry_textures.py` the painted atlas, and `infantry_models.py` turns them into Blender files. Everything is original. There are no real insignia.

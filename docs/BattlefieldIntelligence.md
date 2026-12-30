@@ -120,6 +120,12 @@ A visual scan therefore:
 3. requires an admitted clear visual trace through authored screens and sampled terrain, then records an `Identified` contact at the observed simulation position;
 4. updates faction visual terrain coverage.
 
+### Hidden units and observation posts
+
+- `UnitDefinition.StillDetectionFactor` is the part of their range from which enemies detect a unit that neither moved nor fired for three seconds (`Concealment`). It applies to visual sensors and radar. Camouflage nets work in the same way, and the stronger of both counts.
+- `UnitDefinition.Observation` gives a unit that stands still a longer range within a sector (`ObservationPost`). The sector points where the unit looks. Terrain, woods and smoke block it as usual, and the fog of war opens only where it reaches.
+- Such a unit also marks one identified enemy that it sees itself (`TargetMarker`). At the end of the sensors phase each mark gets one visual trace of its own. `FactionIntelligenceStore.Marks` holds the marks of the current tick, and [fire missions](ArtilleryAndIndirectFire.md) scatter half as much within 40 m of one.
+
 The ECS fallback remains available for headless compositions without a spatial index.
 
 ## Controlled Update Frequency

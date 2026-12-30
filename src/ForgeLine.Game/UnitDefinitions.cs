@@ -45,6 +45,7 @@ public static class UnitIds
     public static readonly UnitId InfantryFightingVehicle = new(11);
     public static readonly UnitId FieldMedic = new(12);
     public static readonly UnitId FlakTank = new(20);
+    public static readonly UnitId ReconTeam = new(21);
 }
 
 [Flags]
@@ -141,6 +142,17 @@ public sealed record UnitDefinition
     public float VisualSensorRangeMeters { get; init; }
 
     public int VisualSensorUpdateIntervalTicks { get; init; } = 1;
+
+    /// <summary>
+    /// The part of their range from which enemies detect the unit while it neither moves nor fires. 0 means that it cannot
+    /// hide. Left out of the content identity while it is not set.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public float StillDetectionFactor { get; init; }
+
+    /// <summary>Only for units that see farther ahead once they stand still. Such a unit also marks targets for the guns.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ObservationSetup? Observation { get; init; }
 
     public float RadarDetectionRangeMeters { get; init; }
 
@@ -322,6 +334,18 @@ public sealed record UnitDefinition
         {
             throw new InvalidOperationException(
                 $"Unit '{Key}' has an invalid visual sensor range.");
+        }
+
+        if (!float.IsFinite(StillDetectionFactor) || StillDetectionFactor is < 0.0f or >= 1.0f)
+        {
+            throw new InvalidOperationException(
+                $"Unit '{Key}' has an invalid detection range while it is still.");
+        }
+
+        if (Observation is { } observation && (!observation.IsValid || observation.RangeMeters < VisualSensorRangeMeters))
+        {
+            throw new InvalidOperationException(
+                $"Unit '{Key}' has an invalid observation post.");
         }
 
         if (VisualSensorRangeMeters > 0.0f &&

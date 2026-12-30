@@ -2808,6 +2808,31 @@
       "sha256": "1872048e89a410a1efd5afe7f3d83016028ae5223bbb63b608191046074100f6"
     },
     {
+      "id": "ui.artwork.directorate.unit_role.observer.p16",
+      "source": "artwork/unit_role/observer_16.png",
+      "sha256": "f1c08d1b5863297ed80648efca4b083678c689d368325bbc250bf72ff5f37f1f"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.observer.p24",
+      "source": "artwork/unit_role/observer_24.png",
+      "sha256": "3a85c14224b655e8906dafb9b0da46a739733274117a933ea801e13027b1709d"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.observer.p32",
+      "source": "artwork/unit_role/observer_32.png",
+      "sha256": "63c1ab4320257b51cf62b11f22e0920aa9f76e46cf04e682be81b104a9d91f56"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.observer.p48",
+      "source": "artwork/unit_role/observer_48.png",
+      "sha256": "df34a28d5ba7033cabfc53faf86eb451bee8a06f925431381b845e1a1866d122"
+    },
+    {
+      "id": "ui.artwork.directorate.unit_role.observer.p64",
+      "source": "artwork/unit_role/observer_64.png",
+      "sha256": "e01f630fe79df12c8a8caf1cef8d1cefd4cc130cf555dfc0d84fca9d6d5e97d9"
+    },
+    {
       "id": "ui.artwork.directorate.unit_role.reconnaissance.p16",
       "source": "artwork/unit_role/reconnaissance_16.png",
       "sha256": "d4e20f8af3f5461c5c6fe5a0cb5bad5dc360452fe5918808bc5a09c65644fd3a"

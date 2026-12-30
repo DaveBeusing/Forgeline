@@ -150,6 +150,10 @@ def draw(g, name):
     elif n == "air_defence":
         g.rect(11, 38, 42, 9); g.line([(15, 53), (49, 53)], width=8); g.rect(21, 27, 22, 11)
         g.line([(25, 29), (10, 9)], width=6); g.line([(39, 29), (54, 9)], width=6); g.line([(24, 17), (40, 17)], width=4); g.line([(32, 17), (32, 27)], width=4)
+    elif n == "observer":
+        # Binoculars.
+        g.polygon([(16, 13), (28, 13), (30, 36), (8, 36)]); g.polygon([(36, 13), (48, 13), (56, 36), (34, 36)]); g.rect(27, 20, 10, 10)
+        g.circle(18, 41, 13); g.circle(46, 41, 13); g.circle(18, 41, 6, EDGE); g.circle(46, 41, 6, EDGE)
     elif n in ("logistics", "truck"):
         g.rect(8, 22, 29, 23); g.polygon([(38, 28), (47, 28), (57, 38), (57, 45), (38, 45)]); g.circle(19, 48, 6); g.circle(47, 48, 6)
     elif n in ("repair", "maintenance"):

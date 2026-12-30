@@ -557,14 +557,16 @@ public sealed class ArtilleryFireMissionSystem : ISimulationSystem
         return target;
     }
 
-    /// <summary>How far from the target a round can come down now. Sight of the target reduces it.</summary>
+    /// <summary>How far from the target a round can come down now. Sight of the target reduces it, and so does an observer who marks it.</summary>
     public static float ScatterRadius(FactionIntelligenceStore intelligence, FactionId side, ArtilleryWeaponDefinition weapon, Vector3 target)
     {
         ArgumentNullException.ThrowIfNull(intelligence);
         ArgumentNullException.ThrowIfNull(weapon);
-        return side.IsSpecified && weapon.ObservedDispersionRadiusMeters < weapon.DispersionRadiusMeters &&
+        if (!side.IsSpecified) return weapon.DispersionRadiusMeters;
+        float radius = weapon.ObservedDispersionRadiusMeters < weapon.DispersionRadiusMeters &&
             intelligence.GetTerrainState(side, intelligence.WorldToCell(target)) == IntelligenceState.Visible
             ? weapon.ObservedDispersionRadiusMeters : weapon.DispersionRadiusMeters;
+        return intelligence.IsMarked(side, target, TargetMarker.RadiusMeters) ? radius * TargetMarker.ScatterFactor : radius;
     }
 
     private static FactionId FactionOf(EntityRegistry entities, EntityId unit) =>

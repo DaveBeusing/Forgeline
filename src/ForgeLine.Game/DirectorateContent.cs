@@ -20,6 +20,7 @@ public static class DirectorateContent
         public static readonly WeaponId AntiTankMissile = new(20_006);
         public static readonly WeaponId InfantryAutocannon = new(20_007);
         public static readonly WeaponId TwinFlak = new(20_020);
+        public static readonly WeaponId ReconCarbine = new(20_021);
         public static readonly WeaponId MobileArtillery = new(21_001);
         public static readonly WeaponId Mortar = new(21_002);
         /// <summary>Not a weapon that fires. It names what a unit that falls from the sky destroys.</summary>
@@ -83,7 +84,8 @@ public static class DirectorateContent
                 new(UnitIds.MortarTeam, ContentAvailabilityTier.IndustrialFoundation),
                 new(UnitIds.InfantryFightingVehicle, ContentAvailabilityTier.MechanizedWarfare),
                 new(UnitIds.FieldMedic, ContentAvailabilityTier.IndustrialFoundation),
-                new(UnitIds.FlakTank, ContentAvailabilityTier.IndustrialFoundation)
+                new(UnitIds.FlakTank, ContentAvailabilityTier.IndustrialFoundation),
+                new(UnitIds.ReconTeam, ContentAvailabilityTier.IndustrialFoundation)
             ]
         };
 
@@ -105,7 +107,8 @@ public static class DirectorateContent
             CreateMortarTeam(),
             CreateInfantryFightingVehicle(),
             CreateFieldMedic(),
-            CreateFlakTank()
+            CreateFlakTank(),
+            CreateReconTeam()
         ]);
 
     public static WeaponCatalog CreateWeaponCatalog()
@@ -145,6 +148,23 @@ public static class DirectorateContent
                         TargetClassMask.LightVehicle,
                         penetration: 22.0),
                 suppression: new WeaponSuppression(perShot: 0.12, radiusMeters: 12.0f)));
+
+        catalog.Add(
+            new WeaponDefinition(
+                WeaponIds.ReconCarbine,
+                rangeMeters: 100.0f,
+                fireIntervalTicks: 7,
+                ammunitionPerShot: 1.0,
+                new DamagePayload(5.0),
+                WeaponDeliveryModel.Hitscan,
+                magazineSize: 6,
+                reloadTicks: 30,
+                effectiveness:
+                    new WeaponEffectiveness(
+                        TargetClassMask.Infantry |
+                        TargetClassMask.LightVehicle,
+                        penetration: 16.0),
+                suppression: new WeaponSuppression(perShot: 0.08, radiusMeters: 5.0f)));
 
         catalog.Add(
             new WeaponDefinition(
@@ -665,6 +685,54 @@ public static class DirectorateContent
             InitialFuelFraction = 0.5,
             InitialAmmunitionFraction = 0.0,
             TargetPriority = 0
+        };
+
+    private static UnitDefinition CreateReconTeam() =>
+        new()
+        {
+            Id = UnitIds.ReconTeam,
+            Faction = FactionId,
+            Key = "directorate.unit.recon_team",
+            DisplayName = "Recon Team",
+            RequiredProductionCapability = UnitProductionCapability.Infantry,
+            ProductionTicks = 110,
+            Costs =
+            [
+                new UnitResourceCost(ResourceIds.Steel, 22.0),
+                new UnitResourceCost(ResourceIds.Electronics, 24.0),
+                new UnitResourceCost(ResourceIds.Fuel, 5.0),
+                new UnitResourceCost(ResourceIds.Ammunition, 27.0)
+            ],
+            MovementClass = NavigationMovementClass.Infantry,
+            Movement =
+                new GroundMovement(
+                    maximumSpeed: 7.6f,
+                    acceleration: 9.0f,
+                    deceleration: 11.0f,
+                    turnRateRadiansPerSecond: MathF.PI * 1.6f,
+                    radius: 0.8f,
+                    stopRadius: 0.6f,
+                    separationRadius: 2.2f,
+                    obstacleLookAhead: 4.0f,
+                    maximumSlopeDegrees: 45.0f,
+                    heightOffset: 0.9f),
+            VisualScale = new Vector3(1.8f, 1.8f, 1.8f),
+            VisualId = 221,
+            Roles = UnitRole.Infantry | UnitRole.Scout,
+            Soldiers = 2,
+            TargetClass = TargetClass.Infantry,
+            MaximumHealth = 50.0,
+            ArmorProfileId = ArmorIds.Infantry,
+            WeaponId = WeaponIds.ReconCarbine,
+            VisualSensorRangeMeters = 220.0f,
+            StillDetectionFactor = 0.5f,
+            Observation = new ObservationSetup(Ticks: 80, ArcDegrees: 120.0f, RangeMeters: 360.0f),
+            FuelCapacity = 10.0,
+            AmmunitionCapacity = 36.0,
+            FuelConsumptionPerMeter = 0.004,
+            InitialFuelFraction = 0.5,
+            InitialAmmunitionFraction = 0.75,
+            TargetPriority = 45
         };
 
     private static UnitDefinition CreateScoutVehicle() =>
