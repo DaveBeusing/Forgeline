@@ -806,14 +806,10 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             // These keys are too narrow for the edge tick of a soft key.
             if (!_skin.Panel(rect, "panel.inset")) EmitQuad(rect.X, rect.Y, rect.Width, rect.Height,
                 selected ? GameplayHudVisualStyle.PanelSelected : GameplayHudVisualStyle.PanelRaised, width, height);
-            float iconSize = 13 * scale;
-            EmitIcon(RtsStrategicOverlayHudModel.ResolveIcon(mode), rect.X + 4 * scale, rect.Y + (rect.Height - iconSize) * .5f,
-                iconSize, width, height, selected ? 1 : .72f);
             string label = HudText.Get(RtsStrategicOverlayHudModel.ResolveShortLabel(mode));
             Vector4 color = selected ? GameplayHudVisualStyle.TextPrimary : GameplayHudVisualStyle.TextSecondary;
-            var caption = new HudRect(rect.X + 19 * scale, rect.Y, rect.Width - 21 * scale, rect.Height);
-            if (!_text.AddCentered(label, caption, 14 * scale, color, width, height, selected))
-                EmitText(label, caption.X, rect.Y + 2 * scale, rect.Right - scale, color, scale, width, height);
+            if (!_text.AddCentered(label, rect, 14 * scale, color, width, height, selected))
+                EmitText(label, rect.X + 2 * scale, rect.Y + 2 * scale, rect.Right - scale, color, scale, width, height);
             // The underline keeps the active view readable without color.
             if (selected) EmitQuad(rect.X + 2 * scale, rect.Bottom - 2 * scale, rect.Width - 4 * scale, 2 * scale,
                 GameplayHudVisualStyle.Focus, width, height);
@@ -838,35 +834,23 @@ public sealed partial class RtsInformationOverlayRenderer : IDisposable
             width,
             height);
 
-        Span<char> buffer = stackalloc char[96];
-        var text = new HudTextBuilder(buffer);
-        // The goal matters more than the name of the layer.
-        if (goal is not null && mode is StrategicOverlayMode.None or StrategicOverlayMode.Front) text.Append(goal);
-        else text.Append(HudText.Get(RtsStrategicOverlayHudModel.Label(mode)));
-        if (mode != StrategicOverlayMode.None && (goal is null || mode != StrategicOverlayMode.Front))
+        ReadOnlySpan<char> rest = LegendText(mode, overlay is not null, goal);
+        // The key of the open layer already shows its name.
+        float room = LegendRoom(legend, scale);
+        for (int line = 0; line < 2 && !rest.IsEmpty; line++)
         {
-            if (overlay is null) { text.Append(", "); text.Append(HudText.Get("Layer.Updating")); }
-            else
-            {
-                int count = mode switch
-                {
-                    StrategicOverlayMode.Logistics or StrategicOverlayMode.Conveyors or StrategicOverlayMode.Cargo or StrategicOverlayMode.FieldLogistics => CountLogisticsSamples(overlay.LogisticsCapacity, mode),
-                    StrategicOverlayMode.Supply => overlay.Supply.Count,
-                    StrategicOverlayMode.Sensors => overlay.Sensors.Count,
-                    StrategicOverlayMode.Navigation => overlay.NavigationSectors.Count,
-                    StrategicOverlayMode.Power => overlay.PowerEntities.Count,
-                    StrategicOverlayMode.Front => overlay.Sectors?.Sectors.Count ?? 0,
-                    _ => overlay.LogisticsNodes.Count + overlay.Supply.Count + overlay.PowerEntities.Count
-                };
-                text.Append(", "); text.Append(count); text.Append(" "); text.Append(HudText.Get(mode == StrategicOverlayMode.Front ? "Layer.Sectors" : "Layer.Marks"));
-                if (overlay.LogisticsCapacity is { } capacity && (capacity.Omitted > 0 || capacity.ScanLimited)) { text.Append(" "); text.Append(HudText.Get("Layer.More")); }
-            }
+            ReadOnlySpan<char> words = NotificationText.Line(rest, room, 14 * scale, out int consumed);
+            EmitText(words, legend.X + 5 * scale, legend.Y + (1 + 18 * line) * scale, legend.Right, GameplayHudVisualStyle.TextPrimary, scale, width, height);
+            rest = rest[consumed..];
         }
-        EmitText(text.Written, legend.X + 6 * scale, legend.Y + 1 * scale, legend.Right - 4 * scale,
-            GameplayHudVisualStyle.TextPrimary, scale, width, height);
-        EmitText(LayerLegend(mode), legend.X + 6 * scale, legend.Y + 19 * scale, legend.Right - 4 * scale,
-            GameplayHudVisualStyle.TextSecondary, scale, width, height);
     }
+
+    internal static float LegendRoom(in HudRect legend, float scale) => legend.Width - 9 * scale;
+
+    /// <summary>The goal of the match while no other layer is open, otherwise what the signs of the layer mean. It has two lines.</summary>
+    private string LegendText(StrategicOverlayMode mode, bool current, string? goal) =>
+        goal is not null && mode is (StrategicOverlayMode.None or StrategicOverlayMode.Front) ? goal :
+        mode != StrategicOverlayMode.None && !current ? HudText.Get("Layer.Updating") : LayerLegend(mode);
 
     private string LayerLegend(StrategicOverlayMode mode)
     {

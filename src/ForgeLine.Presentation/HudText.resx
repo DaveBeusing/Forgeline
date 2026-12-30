@@ -496,16 +496,16 @@
   <data name="NAVIGATION" xml:space="preserve"><value>Movement</value></data>
   <data name="FRONT LINE" xml:space="preserve"><value>Front line</value></data>
   <data name="ALL LAYERS" xml:space="preserve"><value>All layers</value></data>
-  <data name="LOG: FILTER / X BLOCK / ? UNKNOWN" xml:space="preserve"><value>Click: next kind. X blocked</value></data>
+  <data name="LOG: FILTER / X BLOCK / ? UNKNOWN" xml:space="preserve"><value>Click for the next kind. X blocked, ? unknown</value></data>
   <data name="LOG: NEXT / SOLID BELT / X BLOCK" xml:space="preserve"><value>Solid line: belt. X blocked</value></data>
-  <data name="LOG: NEXT / DASH ROAD / RESV LOAD" xml:space="preserve"><value>Dashed: road. Percent: load</value></data>
-  <data name="LOG: NEXT / DOT ORDER / RATE N/A" xml:space="preserve"><value>Dotted line: supply truck</value></data>
-  <data name="! CRITICAL P PIN S SUP L LOW" xml:space="preserve"><value>! critical, P and S under fire, L low</value></data>
+  <data name="LOG: NEXT / DASH ROAD / RESV LOAD" xml:space="preserve"><value>Dashed line: road. Percent: planned load</value></data>
+  <data name="LOG: NEXT / DOT ORDER / RATE N/A" xml:space="preserve"><value>Dotted line: a supply truck on its way</value></data>
+  <data name="! CRITICAL P PIN S SUP L LOW" xml:space="preserve"><value>! critical, P pinned, S suppressed, L low</value></data>
   <data name="GREEN COVER / AMBER SCREEN / RANGES" xml:space="preserve"><value>Green: cover. Amber: hidden from sight</value></data>
   <data name="BOX SECTOR POINT PORTAL" xml:space="preserve"><value>Box: area. Point: passage</value></data>
-  <data name="X OFF DIAMOND BROWNOUT" xml:space="preserve"><value>X no power, diamond: too little</value></data>
-  <data name="S SAFE C FIGHT T THREAT L LOST" xml:space="preserve"><value>S safe, C fight, T threat, L lost</value></data>
-  <data name="LOCAL STATES - LOAD N/A" xml:space="preserve"><value>Marks of all layers</value></data>
+  <data name="X OFF DIAMOND BROWNOUT" xml:space="preserve"><value>X no power, diamond: too little power</value></data>
+  <data name="S SAFE C FIGHT T THREAT L LOST" xml:space="preserve"><value>S safe, C fighting, T threatened, L lost</value></data>
+  <data name="LOCAL STATES - LOAD N/A" xml:space="preserve"><value>Marks of all layers together</value></data>
   <data name="Speed.Real" xml:space="preserve"><value>really</value></data>
   <data name="Pause.Title" xml:space="preserve"><value>Paused</value></data>
   <data name="Pause.Order" xml:space="preserve"><value>order planned</value></data>
@@ -1737,7 +1737,7 @@
   <data name="WATCH" xml:space="preserve"><value>Watch</value></data>
   <data name="RADIO SIGNAL / POSITION ROUGH" xml:space="preserve"><value>Radio signal, rough position</value></data>
   <data name="SHOT HEARD / POSITION ROUGH" xml:space="preserve"><value>Shot heard, rough position</value></data>
-  <data name="RANGES / RED FLAK / GREEN OWN" xml:space="preserve"><value>Air defence: red enemy, green own</value></data>
+  <data name="RANGES / RED FLAK / GREEN OWN" xml:space="preserve"><value>Ranges. Enemy air defence red, own green</value></data>
   <data name="Unlocks Drone Team production in the Barracks and Jamming Vehicle production in the Vehicle Factory" xml:space="preserve"><value>Allows you to train drone teams and to build jamming vehicles.</value></data>
   <data name="Unlocks Mobile Artillery and Missile Carrier production" xml:space="preserve"><value>Allows you to build mobile artillery and missile carriers.</value></data>
   <data name="Crew.InTheAir" xml:space="preserve"><value>In the air</value></data>
@@ -2228,7 +2228,7 @@
   <data name="Goal.TownFalls" xml:space="preserve"><value>Town falls in {0} s</value></data>
   <data name="Goal.LastAttack" xml:space="preserve"><value>Last attack {0}, {1}</value></data>
   <data name="Goal.Attack" xml:space="preserve"><value>Attack {0}/{1} {2}</value></data>
-  <data name="Goal.NextAttack" xml:space="preserve"><value>{0} of {1} {2} in {3}</value></data>
+  <data name="Goal.NextAttack" xml:space="preserve"><value>Attack {0}/{1} {2} in {3}</value></data>
   <data name="Goal.TownHeld" xml:space="preserve"><value>Town held</value></data>
   <data name="Goal.TownLost" xml:space="preserve"><value>Town lost</value></data>
   <data name="Menu.# MIN" xml:space="preserve"><value># MIN</value></data>

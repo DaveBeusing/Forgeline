@@ -57,19 +57,21 @@ public sealed class InterfaceTextTests
                 "SUPPLY CRITICAL / UNSUPPLIED", "WORK COMPLETED / 12 UNIT(S) / 12 BUILDING(S)", "AIR ATTACK / NORTHEAST"]);
             float title = ActionableAlertLayout.TitleWidth(layout);
             foreach (string warning in warnings) Look(HudText.Say(warning), title);
-            float line = RtsMinimapInteractionLayout.GetLegendRect(layout).Width - 10 * HudInformationLayout.MinimapScale(layout);
-            foreach (StrategicOverlayMode mode in Enum.GetValues<StrategicOverlayMode>())
+            float line = RtsInformationOverlayRenderer.LegendRoom(RtsMinimapInteractionLayout.GetLegendRect(layout), HudInformationLayout.MinimapScale(layout));
+            void Lines(string text)
             {
-                Look(HudText.Get(RtsStrategicOverlayHudModel.Label(mode)) + ", 128 " + HudText.Get(mode == StrategicOverlayMode.Front ? "Layer.Sectors" : "Layer.Marks"), line);
-                if (mode != StrategicOverlayMode.None) Look(HudText.Get(RtsStrategicOverlayHudModel.Legend(mode)), line);
+                NotificationText.Line(text, line, 14, out int first);
+                NotificationText.Line(text.AsSpan(first), line, 14, out int second);
+                if (first + second < text.Length) problems.Add("More than two lines: " + text);
             }
-            Look(HudText.Format("Goal.Points", 1000, 1000, 1000), line);
-            Look(HudText.Format("Goal.TownFalls", 60), line);
+            foreach (StrategicOverlayMode mode in Enum.GetValues<StrategicOverlayMode>().Where(static mode => mode != StrategicOverlayMode.None)) Lines(HudText.Get(RtsStrategicOverlayHudModel.Legend(mode)));
+            Lines(HudText.Format("Goal.Points", 1000, 1000, 1000));
+            Lines(HudText.Format("Goal.TownFalls", 60));
             foreach (string from in new[] { "NORTH", "NORTHEAST", "EAST", "SOUTHEAST", "SOUTH", "SOUTHWEST", "WEST", "NORTHWEST" })
             {
-                Look(HudText.Format("Goal.LastAttack", HudText.Get(from), "12:34"), line);
-                Look(HudText.Format("Goal.Attack", 10, 10, HudText.Get(from)), line);
-                Look(HudText.Format("Goal.NextAttack", 10, 10, HudText.Get(from), "2:30"), line);
+                Lines(HudText.Format("Goal.LastAttack", HudText.Get(from), "12:34"));
+                Lines(HudText.Format("Goal.Attack", 10, 10, HudText.Get(from)));
+                Lines(HudText.Format("Goal.NextAttack", 10, 10, HudText.Get(from), "2:30"));
             }
             Assert.True(problems.Count == 0, string.Join("\n", problems.Distinct()));
         }

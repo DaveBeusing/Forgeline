@@ -113,7 +113,7 @@ public readonly record struct GameplayHudLayout(
     public HudRect NotificationBounds(bool expanded = false) => AlertStack;
     public float NotificationScale => MathF.Min(Scale, AlertStack.Width / 380);
     public float GroupOverviewScale => MathF.Min(Scale, 1.25f);
-    internal const float GroupHeader = 23, GroupRow = 52, GroupPadding = 5;
+    internal const float GroupHeader = 21, GroupRow = 50, GroupPadding = 4;
     public HudRect GroupOverviewBounds(CombatGroupOverviewView? groups)
     {
         if(groups is null || SecondaryView.IsEmpty) return default;
@@ -206,7 +206,7 @@ public readonly record struct GameplayHudLayout(
         var alerts = new HudRect(safe.Right - notificationWidth, notificationTop, notificationWidth,
             MathF.Min(224 * MathF.Max(1, MathF.Min(scale, notificationWidth / 380)), MathF.Max(0, map.Y - gap - notificationTop)));
         float leftWidth = MathF.Max(0, safe.Width - MathF.Min(1216 * scale, safe.Width * .70f) - gap);
-        float secondaryHeight = MathF.Min(190 * MathF.Min(scale, 1.25f), safe.Height * .30f);
+        float secondaryHeight = MathF.Min(180 * MathF.Min(scale, 1.25f), safe.Height * .30f);
         var secondary = new HudRect(safe.X, safe.Bottom - secondaryHeight, leftWidth, secondaryHeight);
         return new(viewportWidth, viewportHeight, scale, safe, top, alerts, map, secondary);
     }
