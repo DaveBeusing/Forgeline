@@ -266,7 +266,7 @@ public sealed partial class SimpleInstanceRenderer
             ref readonly SelectionFrame frame = ref owner._selectionFrame;
             bool effect = instance.VfxFeature.IsSpecified, decal = instance.DecalFeature.IsSpecified, unit = instance.UnitFeature.IsSpecified;
             SelectedLook look = default;
-            look.Mesh = look.Material = look.Attachment = look.Turret = look.FadeMesh = look.ShadowMesh = -1;
+            look.Mesh = look.Material = look.Attachment = look.Nets = look.TrenchStart = look.TrenchEnd = look.Turret = look.FadeMesh = look.ShadowMesh = -1;
             look.RetainedLod = -1;
             bool drawn = ResolveLook(input, instance, diameter, past?.Level ?? 0, views, firstViews, ref look);
             float skinDetail = instance.MechanicalPose.Infantry.IsSpecified ? MechanicalDetailWeight(diameter, SkinPresentationBounds.PosedPixels, owner._lodDiameterScale) : -1;
@@ -371,14 +371,21 @@ public sealed partial class SimpleInstanceRenderer
                 Root = rootIndex, FreePlace = free, Views = (byte)views, Foreground = unit || effect,
                 Decal = textured && (decal || instance.WorldFeature.Kind == WorldPresentationKind.Decal),
                 Material = textured ? look.Material : -1, Color = color, Motion = motion, Diameter = diameter,
-                Team = owner._highlights.TeamOf(instance),
+                Team = owner._highlights.TeamOf(instance) + TeamSteps * MathF.Round(WearOf(instance) * WearSteps), Height = HeightOf(instance),
                 // On snow the shader has to know the units, even without a light for them.
                 Light = unit && !instance.UnitFeature.IsWreck ? MathF.Max(owner._lighting.UnitLight, owner._lighting.Snow > 0 ? .001f : 0) :
                     infrastructure && !instance.InfrastructureFeature.CastsShadow ? GroundLit : instance.Decoration.StableId != 0 ? OldThing : 0,
                 SkinDetail = skinDetail
             };
             if (look.Forest) AddForest(transform, place, look, part, frame.MainViews);
+            else if (look.TrenchStart >= 0 && look.TrenchEnd >= 0)
+            {
+                Matrix4x4 start = instance.BuildingFeature.Joints.Half(0).Place, end = instance.BuildingFeature.Joints.Half(1).Place;
+                AddPart(start * transform, start * place, look.TrenchStart, -1, part);
+                AddPart(end * transform, end * place, look.TrenchEnd, -1, part);
+            }
             else AddParts(instance, transform, place, look.Mesh, part);
+            if (look.Nets >= 0) AddPart(transform, place, look.Nets, -1, part with { Foreground = false, Decal = false, SkinDetail = -1 });
             if (look.Turret >= 0)
             {
                 Matrix4x4 hinge = CreateHinge(transform, look.TurretPivot, instance.UnitFeature.AimYawRadians * motion);
@@ -438,6 +445,12 @@ public sealed partial class SimpleInstanceRenderer
                 CountLod(views, (int)lod);
                 if (look.Building && BuildingPresentationCatalog.ResolveStateAttachmentAssetId(instance.BuildingFeature) is { } state)
                     look.Attachment = FindMesh(state);
+                if (BuildingPresentationCatalog.ResolveNetsAssetId(instance.BuildingFeature) is { } nets) look.Nets = FindMesh(nets);
+                if (instance.BuildingFeature.Joints.IsSpecified && owner._runtimeAssets is not null)
+                {
+                    look.TrenchStart = FindMesh(TrenchJoints.MeshAssetId(instance.BuildingFeature.Joints.Half(0).Piece, (int)lod));
+                    look.TrenchEnd = FindMesh(TrenchJoints.MeshAssetId(instance.BuildingFeature.Joints.Half(1).Piece, (int)lod));
+                }
             }
             else if (instance.VfxFeature.IsSpecified)
             {
@@ -576,8 +589,9 @@ public sealed partial class SimpleInstanceRenderer
             if (source.Moves)
                 Moving.Add(new(mesh >= 0 ? owner._passMeshEntries[mesh].Id : default, geometryPart, _partSway.HasValue, _partSway ?? default));
             int material = source.Material >= 0 ? owner.MaterialOf(source.Material).TableIndex : 0;
-            Data.Add(CreateInstanceRenderData(transform, source.Color, material, source.Light, source.Team));
-            Records.Add(PartRecord.Create(place, source.Color, material, source.Light, source.Team, onObject: !source.FreePlace));
+            float foot = source.Height > 0 ? PackedFoot(place.M42 + .5f) : 0, team = source.Team + foot;
+            Data.Add(CreateInstanceRenderData(transform, source.Color, material, source.Light, team, foot > 0 ? source.Height : 0));
+            Records.Add(PartRecord.Create(place, source.Color, material, source.Light, team, onObject: !source.FreePlace));
             if (skinned || source.Foreground) Special.Add(position);
             if (skinned) return;
             bool foreground = source.Foreground && !source.Decal;

@@ -8,7 +8,7 @@ namespace ForgeLine.Presentation.Vehicles;
 /// <param name="Lift">Metres between the ground and the middle of the instance.</param>
 internal readonly record struct VehicleStep(GroundBoard Ground, double Travel, double Turned, double Step, float Lift, bool Shot, float AimYaw)
 {
-    /// <summary>Stands ready to shoot with its spade in the ground.</summary>
+    /// <summary>Stands ready to shoot with its spade in the ground, or with its ramp down for its passengers.</summary>
     internal bool Deployed { get; init; }
     /// <summary>Has something to aim at or was just hit, so the crew keeps its hatches closed.</summary>
     internal bool Alert { get; init; }
@@ -30,7 +30,7 @@ internal sealed record VehicleBody(GroundBoard Ground, float Pitch, float Roll, 
     // Steering at a walking pace must not look like a sharp turn.
     private const double MostAcceleration = 25;
 
-    /// <summary>1 when the spade of a gun is in the ground.</summary>
+    /// <summary>1 when the spade of a gun is in the ground or the ramp of a troop carrier is down.</summary>
     internal float Spade { get; init; }
     /// <summary>1 when the hatch of the commander is open.</summary>
     internal float Hatch { get; init; }

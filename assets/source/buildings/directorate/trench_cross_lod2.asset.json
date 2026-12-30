@@ -1,0 +1,8 @@
+{
+  "id": "building.directorate.trench_cross.lod2",
+  "type": "mesh",
+  "source": "sources/fortifications/trench_cross_lod2.gltf",
+  "materialReferences": [
+    "material.directorate.building.structural"
+  ]
+}

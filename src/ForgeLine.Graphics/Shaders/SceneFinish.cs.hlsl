@@ -2,6 +2,7 @@
 #include "Depth.hlsli"
 #include "SceneColor.hlsli"
 #include "LookTable.hlsli"
+#include "WideRange.hlsli"
 #if AIR
 #include "AirVolume.hlsli"
 #endif
@@ -10,6 +11,8 @@ cbuffer Constants : register(b0) {
     float4 Camera; float4 ColorDensity; float4 Fog;
     float GlowStrength; float GlowLimit; float Adapts; float Shifted;
     uint2 Size;
+    // Brightest light of the display, where ordinary white is one.
+    float WidePeak; float Unused;
 #if AIR
     // Nearest distance, slices per doubling of the distance, and one if this frame has lit air.
     float4 AirRange; uint4 AirSize;
@@ -23,10 +26,11 @@ Texture2D<float4> Colors : register(t2, space1);
 Texture2D<float> Depth : register(t3, space1);
 #endif
 #if OCCLUSION
+#include "SceneShade.hlsli"
 #if ATMOSPHERE
-Texture2D<float> Occlusion : register(t4, space1);
+Texture2D<float2> Occlusion : register(t4, space1);
 #else
-Texture2D<float> Occlusion : register(t3, space1);
+Texture2D<float2> Occlusion : register(t3, space1);
 #endif
 #if AIR
 Texture2D<float4> Air : register(t5, space1);
@@ -39,7 +43,11 @@ Texture2D<float4> Air : register(t4, space1);
 #endif
 bool Authored(float alpha) { return alpha < 0; }
 #endif
+#if WIDE
+RWTexture2D<float4> Target : register(u0, space1);
+#else
 RWTexture2D<unorm float4> Target : register(u0, space1);
+#endif
 SamplerState Smooth : register(s0);
 
 [numthreads(8, 8, 1)]
@@ -50,7 +58,7 @@ void CSMain(uint3 id : SV_DispatchThreadID) {
     if (Authored(scene.a)) { Target[id.xy] = float4(scene.rgb, 0); return; }
     float3 value = scene.rgb;
 #if OCCLUSION
-    value *= 1 - saturate(scene.a) * (1 - Occlusion.Load(uint3(id.xy, 0)));
+    value = ShadeScene(scene, Occlusion.Load(uint3(id.xy, 0)));
 #endif
     float2 place = (id.xy + .5) / Size;
 #if ATMOSPHERE
@@ -75,5 +83,10 @@ void CSMain(uint3 id : SV_DispatchThreadID) {
         float3 glow = Glow.SampleLevel(Smooth, place, 0);
         value += glow * (GlowStrength * GlowLimit / (GlowLimit + Luma(glow)));
     }
+#if WIDE
+    // Alpha holds how much brighter than the ordinary picture this place gets.
+    Target[id.xy] = float4(LookUp(Colors, Smooth, value), WideGain(value, Settings.y, WidePeak));
+#else
     Target[id.xy] = float4(LookUp(Colors, Smooth, value), 1);
+#endif
 }

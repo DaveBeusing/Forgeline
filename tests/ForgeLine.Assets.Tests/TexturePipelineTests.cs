@@ -366,6 +366,45 @@ public sealed class TexturePipelineTests
     }
 
     [Fact]
+    public void ReliefTellsInEverySmallerLevelHowMuchItsNormalsDiffer()
+    {
+        using var workspace = new TextureWorkspace();
+        // The left half waves by 30 degrees, the right half is even.
+        const int size = 8;
+        var pixels = new byte[size * size * 4];
+        for (int i = 0; i < size * size; i++)
+        {
+            int x = i % size;
+            double slope = x < size / 2 ? (x % 2 == 0 ? -.5 : .5) : 0;
+            (pixels[i * 4], pixels[i * 4 + 1], pixels[i * 4 + 2], pixels[i * 4 + 3]) =
+                ((byte)Math.Round((slope + 1) * 127.5), 128, (byte)Math.Round((Math.Sqrt(1 - slope * slope) + 1) * 127.5), 255);
+        }
+        workspace.WriteTexture("texture.test.relief", RuntimeTextureUsage.Normal, RuntimeTextureColorSpace.Linear, size, size, pixels);
+        Assert.True(workspace.Compile().Success);
+        RuntimeTextureData relief = workspace.ReadTexture("texture.test.relief");
+        Assert.All(relief.Mips[0].Pixels.Where((_, i) => i % 4 == 3), alpha => Assert.Equal(255, alpha));
+        double wave = Math.Cos(Math.PI / 6);
+        for (int level = 1; level < 3; level++)
+        {
+            RuntimeTextureMipLevel mip = relief.Mips[level];
+            Assert.InRange(MeanLength(mip.Pixels[3]), wave - .01, wave + .01);
+            Assert.InRange(MeanLength(mip.Pixels[mip.Width * 4 - 1]), .9995, 1);
+        }
+        Assert.InRange(MeanLength(relief.Mips[3].Pixels[3]), (1 + wave) / 2 - .01, (1 + wave) / 2 + .01);
+
+        static double MeanLength(byte alpha) => 1 - Math.Pow(1 - alpha / 255.0, 2);
+    }
+
+    [Fact]
+    public void ReliefWithItsOwnAlphaKeepsIt()
+    {
+        using var workspace = new TextureWorkspace();
+        workspace.WriteTexture("texture.test.height", RuntimeTextureUsage.Normal, RuntimeTextureColorSpace.Linear, 2, 1, [255, 128, 128, 100, 128, 255, 128, 200]);
+        Assert.True(workspace.Compile().Success);
+        Assert.Equal(150, workspace.ReadTexture("texture.test.height").Mips[1].Pixels[3]);
+    }
+
+    [Fact]
     public void NormalMapMipsAreRenormalized()
     {
         using var workspace =

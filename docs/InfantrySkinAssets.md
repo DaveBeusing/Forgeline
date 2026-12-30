@@ -2,7 +2,7 @@
 
 [Documentation](README.md) · [Complete catalog](DocumentationIndex.md)
 
-Rifle squads and combat engineers consist of four modelled soldiers each. Their editable Blender masters are in `assets/source/units/directorate/authoring/infantry`. All three detail levels reference `skin.directorate.*` assets and share the 38 `animation.directorate.*` clips of their role. Each squad remains one simulation entity. Footprint, collision and all gameplay values are the same as before.
+Rifle squads and combat engineers consist of four modelled soldiers each, machine gun teams and mortar teams of three and anti-tank teams of two. A field medic is alone. Their editable Blender masters are in `assets/source/units/directorate/authoring/infantry`. All three detail levels reference `skin.directorate.*` assets and share the 38 `animation.directorate.*` clips of their role. Each squad remains one simulation entity. Footprint, collision and all gameplay values are the same as before.
 
 ## The soldiers
 
@@ -13,13 +13,22 @@ Rifle squads and combat engineers consist of four modelled soldiers each. Their 
 | Rifleman | Assault rifle | Magazine pouches, light pack with bedroll |
 | Rifleman with launcher | Assault rifle | Launcher tube across the back |
 | Combat engineer | Carbine or rifle | Goggles over the eyes, tool pack with shovel and bolt cutter |
-
-The masters also contain a mortar. No unit uses it yet.
+| Loader of the machine gun team | Carbine | Two ammunition boxes across the back |
+| Gunner of the anti-tank team | Carbine, slung while he aims | Thick launch tube with a large sight, on the back or on the shoulder |
+| Loader of the anti-tank team | Carbine | Two sealed missiles across the back |
+| Gunner of the mortar team | Carbine, slung while the mortar is set up | Mortar with base plate and two legs, on the back or on the ground before him |
+| Loader of the mortar team | Carbine | Three mortar bombs across the back |
+| Field medic | Case with a handle, no weapon | Tall pack with a pale cross on its back and top |
+| Wounded soldier | Assault rifle on the chest | Lies on the back. Belongs to the mesh of the medic and is only shown while the medic works |
 
 | Per squad | Near | Middle | Far |
 | --- | ---: | ---: | ---: |
 | Rifle squad, triangles | 17,120 | 4,272 | 1,310 |
 | Combat engineers, triangles | 17,384 | 4,480 | 1,340 |
+| Machine gun team, triangles | 12,640 | 3,180 | 978 |
+| Anti-tank team, triangles | 8,752 | 2,348 | 712 |
+| Mortar team, triangles | 13,184 | 3,438 | 1,092 |
+| Field medic with the wounded soldier, triangles | 8,088 | 2,080 | 640 |
 
 `infantry_shapes.py` builds the bodies, the equipment and the weapons, `infantry_poses.py` the actions, `infantry_textures.py` the painted atlas, and `infantry_models.py` turns them into Blender files. Everything is original. There are no real insignia.
 
@@ -49,7 +58,7 @@ An armband is less than a pixel wide from far away. Between 50 and 110 m the who
 
 ## Rig and compiler
 
-Compiler 1.15.0 supports the bounded optional skin subset described in [the decision](adr/BoundedInfantrySkinning.md). Each figure has pelvis, spine, neck, head, left/right upper arms, forearms, hands, thighs, shins and feet, and a joint for its weapon. The soldier with the launcher has one more for the tube. Four figures share one armature with 69 joints, the engineers with 68. Joint TR uses metre coordinates and unit scale. glTF inverse binds must be finite, invertible and match the rest hierarchy; weights must be nonnegative and sum to one, with at most four influences. Float `WEIGHTS_0` and unsigned byte/short `JOINTS_0` are supported. Morphs, sparse/normalized accessors, second influence sets, non-unit scale animation, required extensions and retargeting are rejected. Constant unit-scale channels exported by Blender are validated then omitted.
+Compiler 1.16.0 supports the bounded optional skin subset described in [the decision](adr/BoundedInfantrySkinning.md). Each figure has pelvis, spine, neck, head, left/right upper arms, forearms, hands, thighs, shins and feet, and a joint for its weapon. The soldier with the launcher has one more for the tube. Four figures share one armature with 69 joints, the engineers with 68. Joint TR uses metre coordinates and unit scale. glTF inverse binds must be finite, invertible and match the rest hierarchy; weights must be nonnegative and sum to one, with at most four influences. Float `WEIGHTS_0` and unsigned byte/short `JOINTS_0` are supported. Morphs, sparse/normalized accessors, second influence sets, non-unit scale animation, required extensions and retargeting are rejected. Constant unit-scale channels exported by Blender are validated then omitted.
 
 Skin container type 6 carries an independent version-2 bounded payload including bind geometry, joint hierarchy, inverse binds, weights and sockets. Mesh payload version 2 remains unchanged. Existing rigid Animation version 1 remains byte-compatible; skeletal Animation version 2 adds the complete bind-rig SHA-256 signature before the common clip data. A clip selects one named action from the source GLB through `skeletalAnimation: true` and `animationClip`. References participate in normal dependency hashing, incremental builds, sealing and source-less validation. Rebuild/reinstall a complete matching catalog/player when a version or dependency fails; the player never compiles sources.
 
@@ -69,7 +78,7 @@ The graphics card moves the vertices. For every picture the processor only works
 
 The same formation [at 120 m](evidence/infantry-skinning/before-after-120m.jpg), enlarged three times, and [at 420 m](evidence/infantry-skinning/before-after-420m.jpg), enlarged six times.
 
-`Posing.hlsli` is the only place in the shaders that moves soldiers. The five pipelines that draw them are the usual ones, compiled with `POSED`. The mesh keeps its vertices, and a second stream adds joints and weights with 8 bytes per vertex. Weights have 8 bits and add up to 255. Skins on the processor stay within the limits of eight assets and 32 MiB, clips within 128 clips and 16 MiB. The shot-socket reader still caches at most eight skins and fire clips. Diagnostics report posed squads, squads that stand still because of the limit, and the bytes of the joints.
+`Posing.hlsli` is the only place in the shaders that moves soldiers. The five pipelines that draw them are the usual ones, compiled with `POSED`. The mesh keeps its vertices, and a second stream adds joints and weights with 8 bytes per vertex. Weights have 8 bits and add up to 255. Skins on the processor stay within the limits of sixteen assets and 32 MiB, clips within 256 clips and 32 MiB. One kind of squad has three skins and 38 clips with about 5 MiB. The shot-socket reader still caches at most eight skins and fire clips. Diagnostics report posed squads, squads that stand still because of the limit, and the bytes of the joints.
 
 The detail levels change at 90 and 28 pixels on screen with hysteresis. All of them have the same joints and play the same clips, so what a squad does stays readable at every playing distance. The far level uses 12 poses per second. Squads move down to 3 pixels, which is further away than the normal camera ever gets, and fade into the standing figures just before that. The `weapon_muzzle` socket sits at the tip of the first soldier's barrel and follows the weapon joint at the completed-tick fire pose, so the flash leaves the visible barrel. Authoritative hit trajectories remain independent. The clips keep the hands on the weapon and the feet on the ground when they are authored. At runtime only [changes of posture](#movement) place feet anew. Where each soldier stands follows from the [formation](#formation-and-losses). There is no ragdoll.
 

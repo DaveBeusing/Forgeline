@@ -271,7 +271,7 @@ public sealed class FortificationTests
     private static Vector2 Flat(Vector3 value) => new(value.X, value.Z);
 
     /// <summary>A real match with an open field that is far from both bases.</summary>
-    private sealed class Field : IDisposable
+    internal sealed class Field : IDisposable
     {
         public Field()
         {
@@ -297,9 +297,12 @@ public sealed class FortificationTests
             BuildingDefinition definition = Match.Services.BuildingDefinitions[building];
             position = ConstructionGrid.Snap(position, definition, orientation);
             Submit(new BuildCommand(Blue, building, position, orientation, Core, Match.Simulation.CurrentTick, playerGrid: true));
-            Run((int)definition.ConstructionTicks + 3);
+            Run(1);
             Assert.True(Match.Services.BuildingCommands.TryGetLastResult(Blue, out BuildCommandResult result));
             Assert.True(result.Accepted, $"{result.RejectionReason} {result.PlacementFailure}");
+            // Most tests are not about the builders, so the site grows by itself like any other building.
+            if (Entities.HasComponent<SiteCrew>(result.CreatedSite)) Entities.RemoveComponent<SiteCrew>(result.CreatedSite);
+            Run((int)definition.ConstructionTicks + 2);
             Assert.True(Entities.HasComponent<CompletedBuilding>(result.CreatedSite));
             return result.CreatedSite;
         }
@@ -345,12 +348,12 @@ public sealed class FortificationTests
         }
 
         /// <summary>Whether the way across the line of the walls is open at this distance from the centre.</summary>
-        public bool CanCross(float offset)
+        public bool CanCross(float offset, NavigationMovementClass movement = NavigationMovementClass.Wheeled)
         {
             NavigationGrid grid = Match.Services.Navigation.World.Grid;
             Assert.True(grid.TryWorldToCell(Center + new Vector3(offset, 0, -8), out NavigationCellCoordinate near));
             Assert.True(grid.TryWorldToCell(Center + new Vector3(offset, 0, 8), out NavigationCellCoordinate far));
-            return grid.CanCross(near, far);
+            return grid.CanCross(near, far, NavigationCapabilities.For(movement));
         }
 
         public Vector3 Position(EntityId entity) => Entities.GetComponent<WorldTransform>(entity).Position;

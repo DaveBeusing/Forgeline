@@ -28,7 +28,7 @@ public sealed record BiomeLook
         Temperate,
         new()
         {
-            Id = BiomeProfiles.Winter, Camouflage = UnitCamouflage.Winter, Season = ForestSeason.Winter,
+            Id = BiomeProfiles.Winter, Camouflage = UnitCamouflage.Winter, Season = ForestSeason.Winter, Dust = new(.60f, .64f, .68f),
             Ground =
             [
                 new(TerrainMaterialSlot.GrassGround, TerrainMaterialSlot.Concrete, Vector3.One) { Own = "material.world.winter.fresh_snow" },
@@ -41,7 +41,7 @@ public sealed record BiomeLook
         },
         new()
         {
-            Id = BiomeProfiles.Autumn, Season = ForestSeason.Golden,
+            Id = BiomeProfiles.Autumn, Season = ForestSeason.Golden, Dust = new(.200f, .140f, .085f),
             Ground =
             [
                 new(TerrainMaterialSlot.GrassGround, TerrainMaterialSlot.GrassGround, Vector3.One) { Own = "material.world.autumn.golden_grass" },
@@ -54,7 +54,7 @@ public sealed record BiomeLook
         },
         new()
         {
-            Id = BiomeProfiles.Desert, Camouflage = UnitCamouflage.Desert,
+            Id = BiomeProfiles.Desert, Camouflage = UnitCamouflage.Desert, Dust = new(.46f, .34f, .20f),
             Ground =
             [
                 new(TerrainMaterialSlot.GrassGround, TerrainMaterialSlot.Dirt, new(1, .90f, .70f)), new(TerrainMaterialSlot.Dirt, TerrainMaterialSlot.Gravel, new(1, .86f, .64f)),
@@ -89,6 +89,8 @@ public sealed record BiomeLook
     internal float FogAtDusk { get; init; } = 1;
     /// <summary>The uniforms of all squads.</summary>
     public UnitCamouflage Camouflage { get; init; }
+    /// <summary>The color of the dust that vehicles and buildings take from the ground, linear.</summary>
+    public Vector3 Dust { get; init; } = new(.205f, .160f, .108f);
     /// <summary>The color of rivers, or null for the one that the map brings.</summary>
     public Vector3? Water { get; init; }
     /// <summary>Colors of sunlight, sky light and haze against the same time of day in the temperate climate, up to 1.</summary>

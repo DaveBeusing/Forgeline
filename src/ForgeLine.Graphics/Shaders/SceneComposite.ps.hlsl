@@ -11,7 +11,8 @@ Texture2D<float4> Scene : register(t0);
 Texture2D<float> Depth : register(t1);
 #endif
 #if OCCLUSION
-Texture2D<float> Occlusion : register(t2);
+#include "SceneShade.hlsli"
+Texture2D<float2> Occlusion : register(t2);
 // Alpha holds the share of sky light. Particles may move an authored value towards zero.
 bool Authored(float alpha) { return alpha<=-1; }
 #else
@@ -31,7 +32,7 @@ float3 DisplayLinear(float4 scene, int2 pixel, Output input, uint2 dimensions) {
     if(Authored(scene.a)) return Decode(scene.rgb);
     float3 value=scene.rgb;
 #if OCCLUSION
-    value*=1-saturate(scene.a)*(1-Occlusion.Load(int3(pixel,0)));
+    value=ShadeScene(scene,Occlusion.Load(int3(pixel,0)));
 #endif
 #if ATMOSPHERE
     float depth=input.Post.w>0 ? DepthInside(Depth,pixel,int2(dimensions)) : Depth.Load(int3(pixel,0));

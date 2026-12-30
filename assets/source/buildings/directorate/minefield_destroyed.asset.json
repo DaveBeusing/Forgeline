@@ -1,0 +1,8 @@
+{
+  "id": "building.directorate.minefield.destroyed",
+  "type": "mesh",
+  "source": "sources/fortifications/minefield_destroyed.gltf",
+  "materialReferences": [
+    "material.directorate.building.destroyed"
+  ]
+}

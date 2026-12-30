@@ -65,7 +65,7 @@
     }
   ],
   "portableSourceKitSha256": "395b9987d1163f88a1e749eef8fd0d28227bdaf4437ff534ae6e477c8b56f22f",
-  "portableSourceSignature": "c6929ffe4337a29ee814ddd1e31bf0c1ba16438f072c0603330c592f40572699",
+  "portableSourceSignature": "66c72b3404b9197400ced939d7cd1b072fd2061acae11db76326e30fdd3fcbaf",
   "schemaVersion": 1,
   "sourceAttributesExact": true,
   "sourceKit": "units/directorate/authoring/scout_vehicle.kit.json",

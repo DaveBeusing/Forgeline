@@ -166,7 +166,7 @@ internal sealed class SoldierPoses(IGraphicsDevice graphics) : IBlockWork, IDisp
         uint seed = Mix(squad.Entity.Index * 0x9E3779B1u ^ squad.Entity.Generation * 0x85EBCA77u ^ squad.Identity);
         bool coarse = squad.Coarse || squad.Simple;
         int joints = skin.Parents.Length;
-        bool alone = pose.Soldiers is not null && skin.FigureCount == SquadSoldiers.Count;
+        bool alone = pose.Soldiers is not null && skin.FigureCount <= SquadSoldiers.Count;
         for (int figure = 0; figure < skin.FigureCount; figure++)
         {
             if (!alone) { PoseFigure(squad, seed, figure, coarse, target); continue; }

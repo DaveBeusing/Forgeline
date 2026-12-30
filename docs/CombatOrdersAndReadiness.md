@@ -22,7 +22,12 @@
 - [Unit Readiness](#unit-readiness)
 - [Group Readiness](#group-readiness)
 - [Suppression and Recovery](#suppression-and-recovery)
+  - [Machine Gun Team](#machine-gun-team)
+  - [Anti-Tank Team](#anti-tank-team)
+  - [Mortar Team](#mortar-team)
+  - [Infantry Fighting Vehicle](#infantry-fighting-vehicle)
   - [Smoke](#smoke)
+  - [Treatment and New Soldiers](#treatment-and-new-soldiers)
 - [Read Models and Diagnostics](#read-models-and-diagnostics)
 - [Tactical Test Opponent](#tactical-test-opponent)
 - [Development Battle](#development-battle)
@@ -104,6 +109,7 @@ OrderProcessing
     QueuedOrderSystem (bounded deferred intent)
     TacticalOrderPreparationSystem
     InfantryCoverSystem (idle infantry under fire)
+    CoverAdvanceSystem (infantry on an attack move)
         ↓
 AiDecisions
     TacticalTestOpponentSystem
@@ -275,6 +281,7 @@ Shots of direct weapons also suppress enemy infantry they do not hit. The effect
 | --- | --- | --- | --- |
 | Rifle squad | 0.18 | 8 m | yes |
 | Combat engineer carbine | 0.14 | 8 m | yes |
+| Machine gun team | 0.12, up to 6.7 shots per second | 12 m | yes |
 | Scout autocannon | 0.16 | 8 m | yes |
 | Main battle cannon | 0.40 | 12 m | no |
 
@@ -317,18 +324,204 @@ Infantry without an order runs into free [cover](CoverAndVisualOcclusion.md#infa
 - A squad reacts to a hit or a near shot of the last 2 seconds if it stands in the open, is not pinned and has nothing to do. Stopped squads and squads whose attack or attack move is over count as idle.
 - It takes the nearest free spot inside a cover area, at most 30 m from the place where the player left it. The way must be straight and passable. A spot more than 5 m closer to the fire is not used, because running at the shooter is worse than staying.
 - Spots lie on a 6 m grid. A squad reserves its spot until it gets another order, so two squads never share one.
-- Once in cover the squad stays there. If no spot is free it stays where it is and looks again after 5 seconds. It never moves farther than 30 m from the original place, however often it is shot at.
+- Once in cover the squad stays there as long as it protects against the fire. If no spot is free it stays where it is and looks again after 5 seconds. It never moves farther than 30 m from the original place, however often it is shot at.
 - Each trench segment has room for one squad at its centre. The other rules stay the same.
+- Places [beside walls, wrecks, trees and in craters](CoverAndVisualOcclusion.md#cover-beside-walls-wrecks-trees-and-in-craters) count too, but only if the obstacle stands towards the fire. A squad in cover on the wrong side looks for a better place after 5 seconds.
 - Hold Position, Retreat, Attack, an attack move under way, a move, a formation, a queue, a resupply trip and a bridge repair always win. Any newer order also ends a run that is under way.
 - At most 32 squads search in one tick. The others follow in the next ticks.
 
 The combat ring has two settings for it (`K`, fourth page): `USE COVER`, the default, and `HOLD EXACT POSITION`, which keeps a squad where it stands until the setting is changed back. The status of a selected squad reads `TAKING COVER` with a line to the spot, then `IDLE — TOOK COVER`, or `IDLE — HOLDS EXACT POSITION`.
 
-The current maps have few cover areas, so most fights happen too far away from one to trigger this.
-
 ![A squad is ordered out of cover and runs back on its own](evidence/infantry-cover/returns-to-cover.jpg)
 
 In this test scene the selected squad gets a move order into the open (left). It counts as under fire there and runs back into cover (right).
+
+### Advancing Under Fire
+
+`CoverAdvanceSystem` leads infantry on an attack move while enemies are near. The player chooses how with three entries of the combat ring (`K`, fifth page). The setting stays until it is changed.
+
+| Setting | What the squad does |
+| --- | --- |
+| `ADVANCE BALANCED` (default) | Stops for enemies. A squad in the open runs to cover up to 10 m away and fires from there. |
+| `ADVANCE FAST` | Goes straight on and fires on the move. |
+| `ADVANCE CAREFUL` | Like balanced, but runs up to 15 m for cover and lays smoke towards the fire when it is hit in the open and nobody in the group sees an enemy. Each squad does this at most every 45 seconds. |
+
+- The formation stays together. Squads with a target fire, the others come up with the group.
+- Cover must stand towards the enemy, reach him with the squad's weapon, be free, and lie at most 30 m from the shared route. A squad on its own gets such a route when it meets an enemy. The way must be straight and passable, so no stage starts a long search for a route.
+- A squad that is nearly pinned on its way runs back to its last cover if that is closer than the next one. In cover it waits until it is calmer.
+- After 60 seconds without getting on or having a target a squad goes straight on until its next order.
+- At most 32 squads look for cover in one tick.
+- Plain move orders, retreats and all other orders are not touched by the setting.
+
+The status of a selected squad reads `RUNNING TO COVER` or `FALLING BACK TO COVER`, and its order line bends over that cover.
+
+How much it helps, measured with 50 attacks of 8 squads over 300 m against 6 squads that hold a village from heavy cover: balanced loses 169 of 760 health points on average and fast 194, that is 13 % less. In a second series with other states of the match it was 5 % less, and careful lost 6 % less. The reason is that a squad in the open lasts only about 4 seconds under the fire of one other squad, and that a run of 10 m takes 1.5 of them. Splitting the group into halves that take turns was tried first and lost far more, because the halves met the enemy one after the other.
+
+One tick with 200 squads that advance into a village held by 200 others takes 18.1 ms with balanced and 18.2 ms with fast (`CoverAdvanceBenchmarks`, 4 shared cores), so the difference is lost in the noise. A tick may take 50 ms.
+
+### Infantry In Buildings
+
+Select infantry and right click on a house. The outline and `ENTER 1/2` show which building it is and how many of its places are taken. The squads walk to the door on the street side and disappear inside. Shift adds the building to a queue. Other units of the selection stop in front of it.
+
+| Building | Squads |
+| --- | --- |
+| Houses, shops, halls and barns | 1 to 6: one, and one more for every 300 m² of all floors together |
+| Own Command Core, Barracks, Supply Depot, Storage Depot and Logistics Hub | 2 |
+| Towers, silos, tanks, sheds and everything smaller than 60 m² | none |
+
+- Walls keep off 60 % of direct fire. Cover beside the house does not add to that.
+- The first squad takes the highest floor, the next ones the floors below it. From an upper floor a squad sees 20 % farther.
+- Squads fire to all sides. They hold their place: they shoot at what they see but never run after it.
+- A squad takes a quarter of the damage that the building takes. Guns that cannot hit infantry, such as the cannon of a tank, may fire at a building with enemies inside for this reason, also on their own and for computer opponents. The enemy has to be identified first.
+- When a house collapses, every squad inside loses 60 % of its full strength. The survivors lie pinned next to the rubble.
+- Any movement order makes a squad leave through the door. An order for another building leads it straight there.
+- Enemies share a building only while they fight for it. Whoever comes to a full building, or to an occupied one without an order to storm it, stops at its door.
+- Supply, repair and selection work as outside: the squad stays the same unit at a place inside the walls.
+
+Above a building with known squads stands `SQUADS 1/2`, or `ENEMY SQUADS 1` as long as they are identified. Nothing shows enemies that nobody has seen. Soldiers stand at the windows of their floor, on the side of their target or spread over all sides. The first squad of a building with a flat roof kneels behind its edge. The generator of the settlement models writes the places of all windows to `windows.json`. Models without known windows, such as player buildings, show no soldiers, only the flashes of their shots.
+
+![Squads at the windows and on the roof of an apartment block](evidence/occupied-buildings/apartment-block.jpg)
+
+`GarrisonSystem` runs in the order phase before movement. The state is one component for the way to the door and one for the place inside. Capacity, floors and doors follow from the map.
+
+### Storming A Building
+
+A right click with infantry on a house with known enemies is an order to storm it. The badge shows the odds first, for example `ASSAULT EVEN 48 %, MAY BE MORE`. They come from 200 fights with the same rules, the selected squads and the enemies that the player has identified. `MAY BE MORE` means that the house has room for squads that nobody has seen. The outline is green from 65 % on, yellow in between and red up to 35 %.
+
+1. Every squad takes the nearest door. Each house has one to the street and one on the opposite side. A door that the defenders fire out of counts as 60 m farther.
+2. The squad gets its grenades ready at the door for 2 seconds. Until then any other order calls the assault off.
+3. The grenades cost the defenders 10 health per attacking squad. Then they fight inside. Nobody takes orders or shoots out of the windows until it is over. As many attackers as the house has places fight at once. The others wait at the door and follow.
+4. A squad that has lost three quarters of its health gives up. Attackers run out through the door they came through, defenders through the other one. After 22 seconds the weaker side gives up in any case. If the house collapses, everybody is thrown out.
+
+Strength is health. Engineers count 70 %, defenders 30 % more, suppressed squads 60 % and pinned ones 35 % of it. What counts is the suppression at the start. Each side lands a burst in one of four seconds, so the smaller one keeps a chance. Share of assaults that succeed out of 500, with rifle squads in full health:
+
+| Attackers : defenders | Ready defenders | Suppressed | Pinned |
+| --- | ---: | ---: | ---: |
+| 1 : 2 | 2 % | 6 % | 27 % |
+| 2 : 3 | 11 % | 27 % | 71 % |
+| 1 : 1 or 2 : 2 | 48 % | 78 % | 99 % |
+| 3 : 2 | 88 % | 99 % | 100 % |
+| 2 : 1 | 98 % | 100 % | 100 % |
+
+During the fight the badge says `FIGHT INSIDE`, and grenades and shots flash out of the windows, but only while the player knows one of the squads inside. Player buildings, such as a Command Core, cannot be stormed.
+
+![The odds of storming an apartment block with two known enemy squads on the roof and at the windows](evidence/building-assault/outlook.jpg)
+
+The rules are in `CloseCombatRules`. `GarrisonSystem` runs them for the match.
+
+### Machine Gun Team
+
+A machine gun team stops an advance instead of winning a duel. Three soldiers with 80 health carry a belt-fed gun that reaches 220 m and suppresses everything within 12 m of a hit. The gun has to be set up first and then covers one direction only.
+
+| State | What it does | Changes when |
+| --- | --- | --- |
+| Packed | The team moves and cannot fire | It stops: setting up begins |
+| Setting up | 3 seconds, no fire. The gun points at the ordered or found target, otherwise ahead | Time is up: ready |
+| Ready | Fires at targets within 45° to either side | It moves: packed at once |
+
+- **Turning** the gun takes as long as setting it up. The team turns for an attack order, for [Suppress Area](#suppress-area), and when it is shot at from a direction the gun does not cover. It does not turn by itself towards an enemy that merely passes at its side.
+- **Weakness:** a squad that comes from the side has 3 seconds without return fire. A squad that walks straight into the gun is pinned at about 140 m, before its rifles reach. `WeaponSetupTests` plays both approaches with 50 seeds.
+- **Display:** the arc of a selected team shows on the ground. While the gun is being set up, the arc fills. `NOT SET UP` and `OUTSIDE ITS ARC` name the [reason](BattlefieldStatusReadability.md#why-a-unit-does-not-fire) when the team does not fire.
+- **In buildings** a team fights like other infantry, with the same setup time.
+
+A unit definition with a `Setup` has these rules. Time and angle are part of the content identity. The state is a component, so it is part of every checkpoint.
+
+![Two selected teams: one is ready, the other is still setting up](evidence/machine-gun-team/arcs.jpg)
+
+### Anti-Tank Team
+
+Two soldiers with 60 health steer a missile into a vehicle up to 300 m away. They can do nothing against infantry. The team needs [Mechanized Systems](CentralDivideScenario.md) and comes from the Barracks.
+
+| | Value |
+| --- | --- |
+| Range | 40 to 300 m |
+| Damage | 290 before armor |
+| Reload | 9 seconds |
+| Missiles | 4, each costs 10 ammunition |
+| Flight | 120 m/s |
+| Setting up | 2 seconds, then 60° to either side, as with the [machine gun team](#machine-gun-team) |
+
+A tank survives two hits from the front. Two hits from the side or the rear destroy it. The normal armor rule decides that.
+
+The team steers the missile until it hits, so it has to stand still and see its target. A missile that is lost never comes back: it turns away and falls to the ground. The status of the selected team names the reason for 5 seconds.
+
+| Reason | What happened |
+| --- | --- |
+| `SMOKE IN BETWEEN` | Smoke hides the target. The missile misses in every case |
+| `TARGET OUT OF SIGHT` | A house, a wall or a hill came in between |
+| `CREW PINNED DOWN` | Fire pinned the team |
+| `CREW MOVED` | The team got another order |
+| `TARGET ALREADY DESTROYED` | Somebody else was faster |
+
+**Smoke against missiles:** tanks and scouts launch their smoke by themselves one second after a missile is fired at them, if they have a charge. A missile from less than about 120 m arrives before the smoke. `SMOKE ON ORDER ONLY` in the combat ring (`K`, sixth page) keeps the charges for the player, `SMOKE WHEN AIMED AT` is the default. The setting belongs to each vehicle and is saved. The vehicles of all sides follow the same rule.
+
+In 50 battles with fixed seeds the team stands 110 to 260 m away from a single tank that uses its smoke. After 90 seconds it has destroyed the tank 31 times from the side and 3 times from the front. A tank that drives at the team from the front always gets through, because its smoke stops the first missiles. A rifle squad that attacks the team wins all 50 fights without a loss. `GuidedMissileTests` plays all of them.
+
+The computer opponents do not build the team yet.
+
+![A missile on its way to a tank](evidence/anti-tank-team/missile.jpg)
+
+### Mortar Team
+
+Three soldiers with 70 health fire bombs over houses, walls and hills. The team keeps infantry down that no direct fire can reach. It needs Field Engineering and comes from the Barracks.
+
+| | Value |
+| --- | --- |
+| Range | 60 to 350 m |
+| Damage | 45 within 9 m, less towards the edge |
+| Reload | 5 seconds |
+| Rounds | 24, each costs 2 ammunition |
+| Scatter | 6 m while the own side sees the target, otherwise 12 m |
+| Setting up | 3 seconds, then 45° to either side |
+| Suppression | Every burst within 24 m |
+
+Order it like [artillery](ArtilleryAndIndirectFire.md): select the team, choose the fire mission and click the ground. The circle at the pointer shows where the bombs can land. Its color and size change with the sight on that place. The order stops the team, turns the weapon and sets it up. Any order to move ends it. The smoke fire mission works as well.
+
+![A mortar crew on a street right after a shot: the gunner and the loader kneel at the tube, a third soldier secures](evidence/mortar-team/firing-crew.jpg)
+
+**Against a trench:** the bombs pin a squad in a trench within three rounds, but 85% of their damage stays outside. In 50 shellings with all 24 rounds and fixed seeds the mortar never destroyed the squad, which kept 36% of its health on average. In the open nobody survived. To take the trench, send a rifle squad while the bombs fall. `MortarTeamTests` plays all of them.
+
+The team cannot defend itself, cannot fire at a place that its side has never seen, and cannot enter a house. The computer opponents do not build it yet.
+
+### Infantry Fighting Vehicle
+
+The Vehicle Factory builds the `Infantry Fighting Vehicle` after Mechanized Systems. It carries two squads of any infantry
+to the front at 13.5 m/s, which is about twice as fast as they walk, and supports them with an autocannon.
+
+![An infantry fighting vehicle on a village street with its ramp down while a squad gets out](evidence/infantry-fighting-vehicle/ramp-down.jpg)
+
+**Getting in:** select squads and right-click a vehicle with free places, or select squads and vehicles together and choose
+`BOARD` in the command ring. Every squad takes the nearest vehicle that has a place left. Without a selected vehicle, own ones
+within 120 m count. The vehicle stops, waits and lowers its ramp when the first squad is 14 m away.
+
+**Getting out:** `UNLOAD HERE` and `UNLOAD UNDER SMOKE` ask for a place on the ground or on the minimap. The vehicle drives
+there, lowers its ramp and lets the squads out one after the other. If other vehicles block the last 25 m, it stops there.
+If there is no way at all, the squads get out after ten seconds and walk the rest. With smoke it first launches one of its two
+charges. All three orders can be queued.
+
+**Inside:** the squads keep their health and supplies, burn no fuel, and can neither be hit nor see, fire or be selected. The
+vehicle shows `SQUADS 1/2`, and its places when the pointer rests on it.
+
+**When the vehicle is destroyed**, every squad lies pinned next to the wreck and loses 60% of its full health. Whoever had less
+than that dies. The place is searched in rings around the ramp and has to be open ground in a straight line from the vehicle,
+so nobody ends up behind a wall, in a house or in a river next to a bridge. If there is no such place, the squad gets the
+place of the vehicle itself.
+
+| Rule | Value |
+| --- | ---: |
+| Squads per vehicle | 2 |
+| Ramp opens or closes | 1 s |
+| Time between two squads | 0.8 s |
+| Health lost with the vehicle | 60% of the full health |
+| Autocannon | 18 damage, 72 penetration, 200 m, 4 shots per second, suppresses within 9 m |
+
+**Computer opponent:** it builds two vehicles once its first attack force stands. Squads that set out for a goal more than 500 m
+away ride there and get out 180 m before it, or at once when the vehicle has lost 40% of its health. Until all of them are out,
+neither the squads nor the vehicle get other orders.
+
+`TroopTransportSystem` runs in the order phase before movement. A passenger keeps its entity and only loses the components with
+which it moves, sees, fires and can be hit. It gets them back from its definition. Infantry walks around the oriented hull of
+such a vehicle instead of around a circle, because the way to the ramp leads close along it.
 
 ### Smoke
 
@@ -351,9 +544,97 @@ The combat ring has three orders for it (`K`, fourth and fifth page):
 
 A vehicle carries 2 charges. Vehicles closer than 10 m to a wall of the same tick share it and keep their charge. A [supply provider](BattlefieldSupply.md#smoke-charges) refills them. At most 64 clouds exist at once; a new one then replaces the cloud that would end first.
 
-The computer opponents do not use smoke yet.
+The computer opponents only use the smoke that their vehicles launch by themselves [against missiles](#anti-tank-team).
 
-`RepairRecoverySystem` runs in the Supply phase after damage resolution. Owned damaged units inside an owned `RepairProvider` radius consume physical Steel from that provider's authoritative inventory and restore bounded Health. Command Cores and completed Supply Depots are the first recovery providers. Repair never creates material implicitly: a provider can restore Health only from Steel that physically exists in its inventory, so recovery remains coupled to the existing production/logistics economy without adding automatic high-priority transport demand.
+### Treatment and New Soldiers
+
+An experienced squad is worth keeping, so there are two ways back to full strength. Treatment is free but ends at 60% of the
+full health. Everything above that are new soldiers, who are paid from the stock of the place that sends them.
+
+![A medic kneels beside a wounded soldier at the edge of a village street](evidence/field-medicine/medic-at-work.jpg)
+
+| Place | Range | Treats | Sends new soldiers |
+| --- | ---: | --- | --- |
+| [Aid Station](BuildingPlacementAndConstruction.md#field-defences) | 35 m | yes | yes, from its own stock |
+| Barracks | 35 m | no | yes, from its own stock |
+| Infantry Fighting Vehicle | 15 m | no | yes, from 24 Steel and 6 Electronics on board, which a supply provider refills |
+| Field Medic | at the squad | only soldiers who still stand | no |
+
+**Order:** `REINFORCE` in the combat ring (`K`) sends every damaged squad of the selection to the nearest place that has
+material, and on to the next one if that runs out. The squad stays there until it is complete and leaves with the next order. Squads that are in range anyway are
+treated without an order, but get no new soldiers before they are ordered to, or retreat there.
+
+**Price:** the lost share of the price of the squad in Steel and Electronics, and three times the build time of that share. A rifle
+squad with one soldier left pays 18 Steel and 4.5 Electronics instead of 24 and 6. Nothing is restored
+before the material has left the stock. Without material the squad still gets the free treatment and shows what is missing.
+
+**Under fire** neither treatment nor reinforcement goes on. A squad counts as calm when it is not suppressed and has no target.
+
+**Retreat to recovery** leads infantry to the nearest of these buildings and vehicles to the nearest place with Steel. A mixed
+group goes where most of its damaged units find help. The Steel repair at Command Cores and Supply Depots now only works for
+vehicles.
+
+**Field Medic:** the Barracks train one unarmed soldier after Field Engineering. Without orders the medic stays within 16 m
+of the nearest squad and looks for wounded soldiers in squads within 40 m that are not in a fight. The medic pulls one of them behind the nearest cover,
+walking backwards, and treats the soldier for four seconds. After that nobody who still stands in the squad is wounded, but no one who
+fell comes back. Every order of the player goes first, and `HOLD` keeps the medic within 20 m. Other units pick a medic last
+as a target.
+
+| Rule | Value |
+| --- | ---: |
+| Free treatment | up to 60% of the full health, 2% per second |
+| New soldiers | up to 100%, three times the build time |
+| Treatment by a medic | 4 s, up to the full health of the soldiers who still stand |
+
+**Computer opponent:** squads below 60% health go for new soldiers if a place with material is within 350 m, and return to the
+fight if it runs out. It trains one Field Medic.
+
+**On the map** each squad that recovers shows a line above it, such as `NEW SOLDIERS 3/4`. The figures of the squad follow its health,
+so the new ones walk up from behind.
+
+`FieldMedicineSystem` runs in the Supply phase right after the repair of vehicles. The wounded soldier whom a medic treats is only a
+figure of the picture. In the simulation the squad stays one unit and only its health changes.
+
+### Clearing Obstacles
+
+Combat Engineers remove [barbed wire and mines](BuildingPlacementAndConstruction.md#wire-tank-traps-and-mines) of an enemy with a right click.
+
+### Experience and Ranks
+
+Units that survive become more valuable. Every unit has a `UnitExperience` component. `UnitExperienceRules` is the only place that hands out points and adds up bonuses.
+
+| Points for | Amount |
+| --- | --- |
+| Damage to an enemy unit | 100 for as much damage as the unit has health itself |
+| Damage to an enemy building | a quarter of that |
+| Damage from the enemy that the unit survives | half of that |
+| Fuel or ammunition for another unit under fire | up to 40 for a complete filling |
+| A squad treated by a medic within 10 seconds after a hit | 8 |
+| An obstacle cleared by engineers under fire | 15 |
+
+A unit counts as under fire for 10 seconds after a hit or after shots that suppressed it. Hits on the own side, bridges and damage without an attacker give nothing. The highest number of points is 600.
+
+| Rank | From | Reload | Recovery from suppression | Sight |
+| --- | ---: | ---: | ---: | ---: |
+| Seasoned | 100 | 5 % faster | 10 % faster | 5 % farther |
+| Veteran | 250 | 10 % faster | 20 % faster | 10 % farther |
+| Elite | 450 | 15 % faster | 30 % faster | 15 % farther |
+
+The bonus per rank is `UnitDefinition.RankBonus`, so a unit type can have its own values. Weapons that hold a single round reload between their shots, so the bonus also shortens the time between those shots. The same goes for artillery. Weapons with a magazine only get a shorter pause for the change.
+
+New soldiers bring no experience. A squad that replaces half of its soldiers keeps half of its points and may lose a rank. Treatment and repairs cost none.
+
+The simulation is deterministic, so without chance the better of two equal units always wins. A test lets an elite tank and a new one notice each other at a random time within six seconds. The elite tank wins about 60 % of 200 such duels. Between rifle squads the first volley decides more, because it pins the other squad before anybody reloads. There an elite squad wins 53 % when one side fires up to half a second earlier.
+
+The status card and the tooltip show the rank, the results, the way to the next rank and the bonuses of an own unit. One to three golden stripes above selected units show the rank. The tooltip of an enemy shows its rank only while the unit is identified. The report after the match names the [three best units of each side](AfterActionStrategicDebrief.md#best-units).
+
+![Selected units with golden stripes above them](evidence/unit-experience/rank-marks.jpg)
+
+The rules cost two component lookups for each hit and one for each shot, each suppressed squad and each sensor update. There is no setting for them because they are part of the simulation.
+
+### Repair of Vehicles
+
+`RepairRecoverySystem` runs in the Supply phase after damage resolution. Owned damaged vehicles inside an owned `RepairProvider` radius consume physical Steel from that provider's authoritative inventory and restore bounded Health. Command Cores and completed Supply Depots are the first recovery providers. Repair never creates material implicitly: a provider can restore Health only from Steel that physically exists in its inventory, so recovery remains coupled to the existing production/logistics economy without adding automatic high-priority transport demand. Infantry recovers in [another way](#treatment-and-new-soldiers).
 
 Destroyed units are never repaired, and missing repair material produces an explicit `NoMaterial` recovery state.
 
@@ -432,11 +713,11 @@ Benchmark timing remains measurement evidence rather than a hardware-sensitive C
 
 ## Deferred Work
 
-The first tactical layer deliberately leaves strategic/campaign opponent planning, morale beyond the current suppression model, veterancy, moving between covers, flanking, dedicated maintenance resources, mobile repair specialization, faction-specific doctrine, multiplayer, and final combat-command UI polish to later work.
+The first tactical layer deliberately leaves strategic/campaign opponent planning, morale beyond the current suppression model, flanking, dedicated maintenance resources, mobile repair specialization, faction-specific doctrine, multiplayer, and final combat-command UI polish to later work.
 
 ## Human Player Tactical Controls
 
-The human player uses the same authoritative tactical commands as the simulation systems: Attack, AttackMove, Stop, Hold Position, Retreat, Retreat to Recovery, Suppress Area, and the cover settings. `K` opens the combat section of the shared action palette. `Tab` selects an action and `Enter` activates it. Attack, AttackMove, Retreat, Fire Mission, and Suppress Area enter an explicit target mode; Stop, Hold Position, Retreat to Recovery, and fire-mission cancellation submit immediately. The optional Formation binding starts unbound; another permitted key can cycle Compact, Line, Column and Wedge. F3-F9 are retired. The selected formation remains preserved for AttackMove and Retreat.
+The human player uses the same authoritative tactical commands as the simulation systems: Attack, AttackMove, Stop, Hold Position, Retreat, Retreat to Recovery, Suppress Area, the cover settings, and how infantry advances. `K` opens the combat section of the shared action palette. `Tab` selects an action and `Enter` activates it. Attack, AttackMove, Retreat, Fire Mission, and Suppress Area enter an explicit target mode; Stop, Hold Position, Retreat to Recovery, and fire-mission cancellation submit immediately. The optional Formation binding starts unbound; another permitted key can cycle Compact, Line, Column and Wedge. F3-F9 are retired. The selected formation remains preserved for AttackMove and Retreat.
 
 `PlayerActionRequestDispatcher` and `PlayerActionRequest` live in the cross-platform game layer and are shared by the Windows client, interaction tests, and the bounded headless player-acceptance flow. They submit resolved player actions through `PlayerCommandGateway`; simulation commands remain the only tactical state authority. The gateway reports accepted, partial, and rejected target counts plus a causal tactical failure such as missing current identification, incompatible target class, unavailable artillery target, or range failure.
 

@@ -258,6 +258,10 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 context,
                 owned,
                 intelligence);
+        SendForReplacements(context, controller, owned);
+        SendEngineers(context, controller, owned);
+        if (context.Entities.GetComponentCount<TroopCarrier>() + context.Entities.GetComponentCount<ReinforceOrder>() + context.Entities.GetComponentCount<ClearObstacleOrder>() > 0)
+            owned.CombatUnits.RemoveAll(unit => HasOwnTask(context.Entities, unit));
 
         bool raiding = context.Entities.TryGetComponent(controllerEntity, out SkirmishRaidState raid) && raid.IsActive;
         if (!raiding)
@@ -271,6 +275,8 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             _raids is not null && configuration.Raids.Enabled);
         ClearIdleDockObstruction(context, controller, owned);
         ClearParkedGuard(context, controller, owned);
+        PlaceMachineGunTeams(context, controller, owned, configuration);
+        CarrySquads(context, controller, owned, configuration);
         EnsureEconomyPolicies(
             context,
             controller,
@@ -693,7 +699,8 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             UnitId unitId =
                 identity.UnitId;
 
-            if (unitId == UnitIds.CargoTruck ||
+            // Medics look for their squads themselves.
+            if (unitId == UnitIds.FieldMedic || unitId == UnitIds.CargoTruck ||
                 unitId == UnitIds.SupplyTruck)
             {
                 continue;
@@ -2938,7 +2945,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                             : combatResupplyPolicy;
             if (owned.FinishingUnits.Contains(unit))
                 resupplyPolicy = finishingResupplyPolicy;
-            else if (hasIdentity && unitId == UnitIds.RifleSquad && IsEscorted(context, owned, unit))
+            else if (hasIdentity && (unitId == UnitIds.RifleSquad || unitId == UnitIds.MachineGunTeam) && IsEscorted(context, owned, unit))
                 resupplyPolicy = escortedResupplyPolicy;
             else if (hasIdentity && unitId == UnitIds.MobileArtillery && IsEscorted(context, owned, unit))
                 resupplyPolicy = escortedGunResupplyPolicy;
@@ -4820,6 +4827,9 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
             UnitIds.ScoutVehicle,
             UnitIds.MainBattleTank,
             UnitIds.MobileArtillery,
+            UnitIds.InfantryFightingVehicle,
+            UnitIds.MachineGunTeam,
+            UnitIds.FieldMedic,
             UnitIds.CombatEngineer
         ];
 
@@ -4829,6 +4839,9 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                 [UnitIds.RifleSquad] = HasLiveCoreAssaultForce(owned, configuration)
                     ? Math.Max(6, ResolveOffensiveInfantryTarget(owned, configuration))
                     : ResolveOffensiveInfantryTarget(owned, configuration),
+                [UnitIds.MachineGunTeam] = HasLiveCoreAssaultForce(owned, configuration) ? MachineGunTeams : 0,
+                [UnitIds.FieldMedic] = HasLiveCoreAssaultForce(owned, configuration) ? 1 : 0,
+                [UnitIds.InfantryFightingVehicle] = HasLiveCoreAssaultForce(owned, configuration) ? TroopCarriers : 0,
                 [UnitIds.CombatEngineer] = 1,
                 [UnitIds.ScoutVehicle] = HasLiveCoreAssaultForce(owned, configuration) ? 2 : 1,
                 [UnitIds.CargoTruck] = HasLiveCoreAssaultForce(owned, configuration)
@@ -6458,6 +6471,7 @@ public sealed partial class SkirmishOpponentSystem : ISimulationSystem
                         break;
 
                     case RetreatRecoveryReason.Repair:
+                    case RetreatRecoveryReason.Care:
                         repair = true;
                         break;
 

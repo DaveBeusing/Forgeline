@@ -22,6 +22,9 @@ public readonly record struct SolidBox(Vector2 Middle, Vector2 Across, Vector2 H
         return MathF.Abs(local.X) <= Half.X && MathF.Abs(local.Y) <= Half.Y;
     }
 
+    /// <summary>Metres from the middle along the first and the second side.</summary>
+    public Vector2 ToPlan(Vector2 point) => ToLocal(point);
+
     internal Vector2 ToLocal(Vector2 point)
     {
         Vector2 way = point - Middle;
@@ -29,7 +32,7 @@ public readonly record struct SolidBox(Vector2 Middle, Vector2 Across, Vector2 H
     }
 
     /// <summary>The part of the way at which a straight line enters the box, from 0 to 1.</summary>
-    internal bool TryEnter(Vector3 start, Vector3 end, out float entry)
+    public bool TryEnter(Vector3 start, Vector3 end, out float entry)
     {
         Vector2 from = ToLocal(new(start.X, start.Z)), way = ToLocal(new(end.X, end.Z)) - from;
         float leaves = 1;

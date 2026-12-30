@@ -1,0 +1,7 @@
+{
+  "id": "animation.directorate.machine_gun_team.hit",
+  "type": "animation",
+  "source": "../authoring/infantry/machine_gun_team.glb",
+  "skeletalAnimation": true,
+  "animationClip": "hit"
+}

@@ -929,6 +929,15 @@ public sealed partial class PlayerActionPanelController
                 14 => PlayerActionRequest.LaunchSmoke(tactical.SelectedEntities),
                 15 => PlayerActionRequest.BeginRetreatTargeting(tactical.SelectedEntities) with { Smoke = true },
                 16 => PlayerActionRequest.BeginFireMissionTargeting(tactical.SelectedEntities) with { Smoke = true },
+                17 => PlayerActionRequest.SetAdvance(tactical.SelectedEntities, AdvanceBehaviour.Fast),
+                18 => PlayerActionRequest.SetAdvance(tactical.SelectedEntities, AdvanceBehaviour.Balanced),
+                19 => PlayerActionRequest.SetAdvance(tactical.SelectedEntities, AdvanceBehaviour.Careful),
+                20 => PlayerActionRequest.SetAutomaticSmoke(tactical.SelectedEntities, automatic: true),
+                21 => PlayerActionRequest.SetAutomaticSmoke(tactical.SelectedEntities, automatic: false),
+                22 => PlayerActionRequest.BoardVehicles(tactical.SelectedEntities),
+                23 => PlayerActionRequest.BeginUnloadTargeting(tactical.SelectedEntities, underSmoke: false),
+                24 => PlayerActionRequest.BeginUnloadTargeting(tactical.SelectedEntities, underSmoke: true),
+                25 => PlayerActionRequest.ReinforceSquads(tactical.SelectedEntities),
                 _ =>
                     default
             };

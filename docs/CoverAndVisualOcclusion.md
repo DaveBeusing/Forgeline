@@ -16,7 +16,7 @@ Hold G to see what the selected unit can see and hit, and Shift+G to see the sam
 | Red stripes | in range, but terrain, a house or a screen blocks everything |
 | No color | out of range |
 
-Labeled rings show the exact ranges. Artillery fires over terrain, so it only shows its minimum and maximum range. With several units selected, the first own unit that can see or fire counts. While infantry is selected, all cover areas are outlined with their damage reduction, without opening the Sensors layer. [Preview with a screen and terrain in the way](evidence/sight-preview/screen-and-ridge.jpg).
+Labeled rings show the exact ranges. Artillery fires over terrain, so it only shows its minimum and maximum range. With several units selected, the first own unit that can see or fire counts. While infantry is selected, all cover areas are outlined with their damage reduction, without opening the Sensors layer. Brackets on the ground mark up to 64 places beside walls, wrecks and trees and in craters within 40 m of the first selected squad. The closed side of a bracket points at the obstacle and is the side that protects. A second line means heavy cover, a ring is a crater. [Preview with a screen and terrain in the way](evidence/sight-preview/screen-and-ridge.jpg).
 
 The preview asks VisualOcclusionPolicy and TerrainLineOfFirePolicy, the same rules as the simulation, in its own instances on the client thread. It reads only public map data, the houses that still stand, the buildings that the player sees and the copied ranges of the own unit, so it uses nothing from the sensors' trace budget and reveals nothing about enemies. It checks 96 directions with 32 steps each, at most 512 cells per client update, and shows a new picture once it is complete. Targets are assumed to be as low as the lowest unit (0.9 m), so taller units can be visible where the preview shows blocked ground, but never the other way round. At the longest range a cell is about 10 m by 21 m, so the edges of blocked ground are approximate.
 
@@ -28,9 +28,30 @@ TacticalAreaDefinition is explicit authored World data. A covered Infantry targe
 
 Completed [trenches](BuildingPlacementAndConstruction.md#field-defences) are cover as well, with a multiplier of 0.6. `CoverMap` combines them with the authored areas and always uses the stronger protection. They do not count towards the limit of 32 areas and never hide anything. See [the decision](adr/BuiltCoverOutsideAuthoredAreas.md).
 
-The existing damage owner applies this after directional armor and before Health, suppression, retaliation and destruction. Suppression from damage consequently follows the actual reduced health loss. Suppression from [shots that land nearby](CombatOrdersAndReadiness.md#suppressive-fire) is multiplied by the same value, taken at the position of the infantry that is suppressed. Each path applies cover once: damage carries it through the lost health, nearby fire carries it directly, and a unit that is hit takes the stronger of the two instead of their sum. Only normal known direct weapons participate. Artillery/area damage, vehicles, buildings, bridges and developer damage do not receive this modifier. Cover neither blocks a projectile nor adds weapon accuracy, morale, movement or supply effects.
+The existing damage owner applies this after directional armor and before Health, suppression, retaliation and destruction. Suppression from damage consequently follows the actual reduced health loss. Suppression from [shots that land nearby](CombatOrdersAndReadiness.md#suppressive-fire) is multiplied by the same value, taken at the position of the infantry that is suppressed. Each path applies cover once: damage carries it through the lost health, nearby fire carries it directly, and a unit that is hit takes the stronger of the two instead of their sum. Only normal known direct weapons participate. Vehicles, buildings, bridges and developer damage do not receive this modifier. Shell fragments are only reduced by trenches and craters. Cover neither blocks a projectile nor adds weapon accuracy, morale, movement or supply effects.
 
-Cover and screens are independent fields. A green area need not conceal anyone; an amber screen need not reduce damage. Decorative trees, rubble, materials, meshes, shadows and atmospheric fog have no implicit protection or intelligence effects.
+Cover and screens are independent fields. A green area need not conceal anyone; an amber screen need not reduce damage. Materials, meshes, shadows, atmospheric fog and the small scattered stones and trees of the vegetation have no implicit protection or intelligence effects.
+
+## Cover beside walls, wrecks, trees and in craters
+
+Besides the outlined areas and trenches, a squad finds cover beside almost everything that would stop a bullet. `DerivedCoverSystem` places one spot for every 6 m along each side of an obstacle and keeps them up to date in `CoverMap`:
+
+| Obstacle | Direct damage | Notes |
+| --- | ---: | --- |
+| Houses, finished buildings of all players, barrier walls | 55 % | every side that is at least 2.4 m long |
+| Stone and concrete fences from 1.2 m height, large rocks, wrecks of vehicles and burnt cars | 55 % | wrecks stay until the end of the match |
+| Rubble of a collapsed house, hedges, rows of trees, lower fences | 75 % | a row has trees at most 11 m apart |
+| Craters | 75 % | against fire from all sides, and shell fragments too |
+
+- A spot protects against shots that come within 60 degrees of the direction of its obstacle. Fire from the side or from behind does full damage, so flanking works. Areas, trenches and craters protect on all sides.
+- A squad uses a spot within 3.2 m. The strongest protection counts and nothing adds up.
+- Artillery shells that burst on the ground leave craters. New ones within 4 m of an old one do not count, and at most 256 are kept: the oldest is forgotten first. Only the crater positions are saved, in the domain `world.craters.v1`, and only if there are any. All other spots follow from the map and from what is saved already.
+- Houses block whole cells of the navigation grid. A route on foot now ends at the requested place if the ground there is free and nothing stands between it and the middle of the next free cell. Before, it ended in that middle, up to 16 m away from the wall. Vehicles are not affected.
+- Idle squads under fire look for spots like for any other cover, but only for those on the right side. A squad whose wall is on the wrong side looks again after five seconds.
+- A squad [inside a building](CombatOrdersAndReadiness.md#infantry-in-buildings) has the protection of its walls (40 % damage) instead.
+- Squads that stand at a spot kneel behind it. Squads that only walk past stay on their feet.
+
+`CoverSpotBenchmarks` measures 10,000 spots in the same container. A thousand hits on infantry take 0.05 ms, all searches that one tick allows take 0.05 ms, and a new crater takes 0.05 ms.
 
 ## Visual sensing and radar
 

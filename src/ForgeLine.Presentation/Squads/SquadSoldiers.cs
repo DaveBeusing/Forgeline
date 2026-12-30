@@ -1,4 +1,6 @@
 using System.Numerics;
+using ForgeLine.Core;
+using ForgeLine.Game;
 
 namespace ForgeLine.Presentation.Squads;
 
@@ -18,6 +20,8 @@ internal readonly record struct Soldier(bool IsPresent, Vector2 Place, float Tur
     internal float Sunk { get; init; }
     /// <summary>Seconds for which he still keeps the place from which he fought.</summary>
     internal float Alert { get; init; }
+    /// <summary>His window or place on a roof, see <see cref="SquadPost.Number"/>. 0 in the open.</summary>
+    internal int Post { get; init; }
 }
 
 /// <summary>
@@ -26,7 +30,13 @@ internal readonly record struct Soldier(bool IsPresent, Vector2 Place, float Tur
 /// </summary>
 internal sealed class SquadSoldiers(Soldier[] soldiers) : IEquatable<SquadSoldiers>
 {
+    /// <summary>The most soldiers in a squad.</summary>
     internal const int Count = 4;
+    /// <summary>
+    /// The soldiers of a crew that carries one heavy weapon together, or 0 for any other squad. The first one serves the
+    /// weapon.
+    /// </summary>
+    internal static int CrewOf(UnitId unit) => unit == UnitIds.MachineGunTeam || unit == UnitIds.MortarTeam ? 3 : unit == UnitIds.AntiTankTeam ? 2 : unit == UnitIds.FieldMedic ? 1 : 0;
     /// <summary>No soldier goes farther from the middle of his squad.</summary>
     internal const float MostDistance = 4;
     /// <summary>Metres to the left and ahead at which the figures stand in the mesh. PLACES in infantry_poses.py has the same.</summary>
@@ -34,14 +44,19 @@ internal sealed class SquadSoldiers(Soldier[] soldiers) : IEquatable<SquadSoldie
 
     internal ReadOnlySpan<Soldier> All => soldiers;
     internal Soldier this[int index] => soldiers[index];
+    /// <summary>Metres from the middle of the squad to the farthest soldier in a building. 0 in the open.</summary>
+    internal float Reach { get; init; }
 
     public bool Equals(SquadSoldiers? other) => ReferenceEquals(this, other) || other is not null && All.SequenceEqual(other.All);
     public override bool Equals(object? obj) => Equals(obj as SquadSoldiers);
     public override int GetHashCode() => HashCode.Combine(soldiers[0].Place, soldiers[1].Place, soldiers[2].Place, soldiers[3].Place);
 
     /// <summary>Soldiers who can still be seen standing. One is left as long as the squad lives.</summary>
-    internal static int Strength(double health, double maximum) =>
-        !(maximum > 0) || !(health > 0) ? 0 : Math.Clamp((int)Math.Ceiling(health / maximum * Count - 1e-9), 1, Count);
+    internal static int Strength(double health, double maximum, int count = Count) =>
+        !(maximum > 0) || !(health > 0) ? 0 : Math.Clamp((int)Math.Ceiling(health / maximum * count - 1e-9), 1, count);
+
+    /// <summary>The places that a crew leaves empty. These seeds put them last in the order of <see cref="Stands"/>.</summary>
+    internal static uint CrewSeed(uint seed, int crew) => unchecked(seed - seed % 6 + (crew == 2 || (seed >> 4 & 1) == 0 ? 0u : 4u));
 
     /// <summary>
     /// Whether a soldier is among the first <paramref name="strength"/>. The leader is the last to fall, because the squad
@@ -65,7 +80,7 @@ internal sealed class SquadSoldiers(Soldier[] soldiers) : IEquatable<SquadSoldie
         return found.IsPresent;
     }
 
-    internal static Soldier Interpolate(in Soldier before, in Soldier now, float alpha) => !before.IsPresent || !now.IsPresent ? now : now with
+    internal static Soldier Interpolate(in Soldier before, in Soldier now, float alpha) => !before.IsPresent || !now.IsPresent || before.Post != now.Post ? now : now with
     {
         Place = Vector2.Lerp(before.Place, now.Place, alpha),
         Turn = before.Turn + MathF.IEEERemainder(now.Turn - before.Turn, MathF.Tau) * alpha,

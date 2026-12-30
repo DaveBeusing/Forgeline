@@ -71,7 +71,7 @@ public sealed class SuppressionSystem : ISimulationSystem
                 SuppressionRules.Decay(
                     previous,
                     profile,
-                    context.TickDuration,
+                    context.TickDuration * UnitExperienceRules.FactorsOf(context.Entities, entity).Recovery,
                     context.Tick);
 
             if (current != previous)

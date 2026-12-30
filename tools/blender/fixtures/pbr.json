@@ -1,4 +1,4 @@
-{"schemaVersion":1,"masterSize":4096,"runtimeCaps":{"base":2048,"normal":1024,"orm":512},"seed":1701,"recipes":{
+{"schemaVersion":1,"masterSize":4096,"runtimeCaps":{"base":4096,"normal":2048,"orm":1024},"seed":1701,"recipes":{
 "painted_armor":{"cell":0,"baseLinear":[0.095,0.112,0.053],"roughness":0.72,"metallic":0,"heightMetres":0.00018,"frequency":64},
 "gunmetal":{"cell":1,"baseLinear":[0.30,0.32,0.34],"roughness":0.56,"metallic":1,"heightMetres":0.00012,"frequency":96},
 "rubber":{"cell":2,"baseLinear":[0.012,0.015,0.015],"roughness":0.94,"metallic":0,"heightMetres":0.0003,"frequency":48},

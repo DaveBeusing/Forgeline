@@ -37,6 +37,10 @@ public sealed partial class ClientSimulationHostTests
         return permission;
     }
 
+    // A picture is prepared beside the simulation and arrives some time after its tick.
+    private static void AssertPictureArrives(ClientHostFixture fixture, SimulationTick tick) =>
+        Assert.True(SpinWait.SpinUntil(() => fixture.Snapshots.TryReadLatest(out var snapshot) && snapshot.Tick == tick, TestTimeout));
+
     private static ClientDeveloperControlCompletion ReadControl(ClientSimulationHost host)
     {
         ClientDeveloperControlCompletion completion = default;
@@ -75,8 +79,7 @@ public sealed partial class ClientSimulationHostTests
         Assert.Equal(TimeSpan.FromMilliseconds(50), host.CaptureControlStatus().TickDuration);
         Assert.True(host.IsPaused);
         Assert.Equal(MatchLifecyclePhase.Paused, fixture.Scenario.GetMatchState().Lifecycle);
-        Assert.True(fixture.Snapshots.TryReadLatest(out var snapshot));
-        Assert.Equal(completion.CompletedTick, snapshot.Tick);
+        AssertPictureArrives(fixture, completion.CompletedTick);
         Assert.Equal(0u, host.CaptureControlStatus().RemainingSteps);
         Assert.Equal(0, host.OutstandingHostMessages);
     }
@@ -281,8 +284,7 @@ public sealed partial class ClientSimulationHostTests
         Assert.Equal(0u, completion.CompletedSteps);
         Assert.Equal(1UL, completion.CompletedTick.Value);
         Assert.True(host.WaitForFault(TestTimeout));
-        Assert.True(fixture.Snapshots.TryReadLatest(out var snapshot));
-        Assert.Equal(1UL, snapshot.Tick.Value);
+        AssertPictureArrives(fixture, new(1));
     }
 
     private sealed class TerminalStepSystem : ISimulationSystem
