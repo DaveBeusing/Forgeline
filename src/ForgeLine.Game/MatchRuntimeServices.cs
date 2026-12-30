@@ -102,6 +102,9 @@ public sealed class MatchRuntimeServices
 
     public SettlementBuildingState SettlementBuildings { get; internal set; } = null!;
     public SettlementBuildingKnowledge SettlementKnowledge { get; internal set; } = null!;
+    /// <summary>Where vehicles and explosions have broken plants and small objects.</summary>
+    public SceneryDamage Scenery { get; internal set; } = null!;
+    public SceneryKnowledge SceneryKnowledge { get; internal set; } = null!;
 
     public ConveyorSimulationSystem ConveyorFlow { get; internal set; } = null!;
 
