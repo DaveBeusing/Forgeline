@@ -715,6 +715,7 @@ public sealed class MatchRuntime : IDisposable
             tacticalCombat,
             artillery,
             combatExecution,
+            new FallingWreckSystem(combatRuntime, terrain, spatialIndex),
             damage,
             new SettlementBuildingDamageSystem(settlementBuildings, combatRuntime, weapons, artilleryWeapons),
             battlefieldSupply,

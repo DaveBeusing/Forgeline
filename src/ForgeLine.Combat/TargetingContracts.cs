@@ -8,7 +8,10 @@ public enum TargetClass : byte
     Infantry = 0,
     LightVehicle = 1,
     ArmoredVehicle = 2,
-    Structure = 3
+    Structure = 3,
+    Drone = 4,
+    Helicopter = 5,
+    Aircraft = 6
 }
 
 [Flags]
@@ -19,7 +22,12 @@ public enum TargetClassMask : byte
     LightVehicle = 1 << 1,
     ArmoredVehicle = 1 << 2,
     Structure = 1 << 3,
-    All = Infantry | LightVehicle | ArmoredVehicle | Structure
+    Drone = 1 << 4,
+    Helicopter = 1 << 5,
+    Aircraft = 1 << 6,
+    Ground = Infantry | LightVehicle | ArmoredVehicle | Structure,
+    Air = Drone | Helicopter | Aircraft,
+    All = Ground | Air
 }
 
 public static class TargetClassRules
@@ -31,6 +39,9 @@ public static class TargetClassRules
             TargetClass.LightVehicle => TargetClassMask.LightVehicle,
             TargetClass.ArmoredVehicle => TargetClassMask.ArmoredVehicle,
             TargetClass.Structure => TargetClassMask.Structure,
+            TargetClass.Drone => TargetClassMask.Drone,
+            TargetClass.Helicopter => TargetClassMask.Helicopter,
+            TargetClass.Aircraft => TargetClassMask.Aircraft,
             _ => throw new ArgumentOutOfRangeException(nameof(targetClass))
         };
 }

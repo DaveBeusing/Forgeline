@@ -12,6 +12,7 @@ public sealed class CombatExecutionSystem : ISimulationSystem
 {
     private const float DirectionEpsilonSquared = 0.000001f;
     private const float SegmentEpsilon = 0.000001f;
+    private const float MissMeters = 5.0f;
 
     private readonly WeaponCatalog _weapons;
     private readonly InventoryStore _inventories;
@@ -331,7 +332,18 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                 sourceTransform.Position,
                 definition.AmmunitionPerShot);
 
-            if (definition.DeliveryModel ==
+            bool inFlight = context.Entities.TryGetComponent(target, out AirMovementState air) && air.IsAirborne;
+            Vector3 flight = inFlight
+                ? air.Velocity
+                : Vector3.Zero;
+
+            if (definition.DeliveryModel == WeaponDeliveryModel.Hitscan && inFlight &&
+                definition.AirAccuracy is { } accuracy && !accuracy.Hits(entity, target, context.Tick, delta, flight))
+            {
+                // It passes behind the target, which has moved on.
+                _runtime.RecordImpact(entity, EntityId.Invalid, EntityId.Invalid, definition.Id, MissedPoint(targetTransform.Position, delta, flight));
+            }
+            else if (definition.DeliveryModel ==
                 WeaponDeliveryModel.Hitscan)
             {
                 _runtime.RecordImpact(
@@ -355,7 +367,7 @@ public sealed class CombatExecutionSystem : ISimulationSystem
             {
                 Vector3 direction =
                     CreateProjectileDirection(
-                        delta,
+                        delta + flight * FlightSeconds(delta, flight, definition.ProjectileSpeedMetersPerSecond),
                         sourceTransform.Rotation);
 
                 _projectileSpawns.Add(
@@ -443,6 +455,21 @@ public sealed class CombatExecutionSystem : ISimulationSystem
                 SuppressAreaCommand.HoldPosition(context, entity, order);
             }
         }
+    }
+
+    private static Vector3 MissedPoint(Vector3 target, Vector3 delta, Vector3 flight)
+    {
+        Vector3 behind = flight.LengthSquared() > 1.0f ? -Vector3.Normalize(flight) : Vector3.UnitY;
+        return target + behind * MissMeters + delta * 0.1f;
+    }
+
+    /// <summary>Seconds until a shot meets a target that keeps its speed, or zero when it never does.</summary>
+    private static float FlightSeconds(Vector3 delta, Vector3 velocity, float speed)
+    {
+        float a = speed * speed - velocity.LengthSquared();
+        if (velocity == Vector3.Zero || a <= 0.0f) return 0.0f;
+        float b = Vector3.Dot(delta, velocity);
+        return (b + MathF.Sqrt(b * b + a * delta.LengthSquared())) / a;
     }
 
     private static WeaponState AfterShot(
