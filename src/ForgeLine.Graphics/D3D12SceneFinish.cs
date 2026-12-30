@@ -20,7 +20,7 @@ internal sealed partial class D3D12GraphicsDevice
     private bool _forgetsBrightness;
     private long _brightnessMeasured;
 
-    private bool FinishesInSteps => _sceneOutput.Enabled && _postProcessing.InSteps;
+    private bool FinishesInSteps => _sceneOutput.Enabled && (_postProcessing.InSteps || _wide);
 
     /// <summary>Tests move the clock on their own. Normally the time between two frames counts.</summary>
     internal float? BrightnessStepSeconds { get; set; }
@@ -64,7 +64,7 @@ internal sealed partial class D3D12GraphicsDevice
         int sizes = Math.Clamp(System.Numerics.BitOperations.Log2((uint)Math.Min(width, height)) - 2, 1, MostGlowSizes);
         var glow = new GraphicsWritableTextureDescription(width, height, GraphicsWritableTextureFormat.Rg11B10Float, sizes);
         _finish = new(CreateWritableTexture(glow), CreateWritableTexture(glow with { MipCount = Math.Max(1, sizes - 1) }),
-            CreateWritableTexture(new(SceneWidth, SceneHeight, GraphicsWritableTextureFormat.Rgb10A2Unorm)),
+            CreateWritableTexture(new(SceneWidth, SceneHeight, _wide ? GraphicsWritableTextureFormat.Rgba16Float : GraphicsWritableTextureFormat.Rgb10A2Unorm)),
             CreateWritableTexture(new(SceneFinishShaders.TableSize * SceneFinishShaders.TableSize, SceneFinishShaders.TableSize, GraphicsWritableTextureFormat.Rgba16Float)),
             CreateBuffer(new(SceneFinishShaders.BrightnessBins * 4) { Writable = true }), CreateBuffer(new(16) { Writable = true }));
         _tableContent = null;
@@ -79,7 +79,7 @@ internal sealed partial class D3D12GraphicsDevice
         ReleaseFinishSteps();
         if (!FinishesInSteps) return;
         _finishSteps = new(Step("GlowStart"), Step("GlowShrink"), Step("GlowGrow"), Step("BrightnessCount"), Step("BrightnessAdapt"), Step("LookTable"),
-            SceneFinishShaders.CreateColors(this, _atmosphere, _ambientOcclusion.Enabled && !TemporalAntialiasing), (D3D12GraphicsPipeline)SceneFinishShaders.CreateOutput(this));
+            SceneFinishShaders.CreateColors(this, _atmosphere, _ambientOcclusion.Enabled && !TemporalAntialiasing, _wide), (D3D12GraphicsPipeline)SceneFinishShaders.CreateOutput(this, _wide));
 
         IGraphicsComputePipeline Step(string name) => SceneFinishShaders.CreateStep(this, name);
     }
@@ -103,7 +103,7 @@ internal sealed partial class D3D12GraphicsDevice
         if (ShowsAir) WriteAirRange(constants[SceneFinishShaders.ConstantCount..]);
         constants[32] = strength; constants[33] = GlowLimit; constants[34] = adapts ? 1 : 0; constants[35] = TemporalAntialiasing ? 1 : 0;
         MemoryMarshal.Cast<float, uint>(constants)[36] = (uint)WorldWidth; MemoryMarshal.Cast<float, uint>(constants)[37] = (uint)WorldHeight;
-        constants[38] = constants[39] = 0;
+        constants[38] = _wide ? WidePeakNits / GraphicsHdrSettings.PaperWhite : 0; constants[39] = 0;
         context.SetComputePipeline(steps.Colors);
         context.SetComputeConstants(MemoryMarshal.Cast<float, uint>(constants));
         context.SetComputeBuffer(0, use.Eye);
